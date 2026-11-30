@@ -1,7 +1,8 @@
-// Every page.evaluate the runner makes — boot, settle snapshot, adapter
-// probe, rAF probe, the priceFrame call. Node-side orchestration is run.ts.
+// Every page.evaluate this folder makes — boot, settle, probes, priceFrame —
+// the --url preflight, and visitSettled, the per-vantage visit survivors.ts
+// and pipelines/ share. See README.md.
 
-import type { BrowserContext, Page } from 'playwright';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import type {
   PriceFrameOptions, PriceFrameRow,
 } from '../../src/client/debug/frame-cost/frame-cost';
@@ -11,7 +12,7 @@ import type { Stellata } from '../../src/client/stellata';
 import { GATE_ELEMENT_ID } from '../../src/client/webgpu/gate/gate-advice-pure';
 import type { PassCounter } from './dwell/dwell-pure';
 import { GATE_BOOT_PREFIX, bootFailure } from './run-pure';
-import type { AdapterProbe, WebGlProbe, WebGpuProbe } from './schema';
+import type { AdapterProbe, Viewport, WebGlProbe, WebGpuProbe } from './schema';
 import type { Backend } from './scenarios';
 import { settleVerdict, type GateSnapshot } from './settle-pure';
 
@@ -23,6 +24,21 @@ export class SettleTimeout extends Error {}
 /** The switches every Chromium this folder launches needs to reach a real
  *  GPU adapter. Composed with any `--chrome-arg` the caller typed. */
 export const DEFAULT_CHROME_ARGS = ['--ignore-gpu-blocklist', '--enable-unsafe-webgpu'];
+const REACHABILITY_TIMEOUT_MS = 5000;
+
+/** Why `url` cannot be served from, or null when it can. */
+export async function unreachableUrl(url: string): Promise<string | null> {
+  let reason: string;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(REACHABILITY_TIMEOUT_MS) });
+    if (response.ok) return null;
+    reason = `HTTP ${response.status}`;
+  } catch (e) {
+    reason = (e as Error).message;
+  }
+  return `${url} is not reachable (${reason}). Nothing here starts a dev server — point --url at the one that is running.`;
+}
+
 export const BOOT_TIMEOUT_MS = 120_000;
 export const SETTLE_TIMEOUT_MS = 120_000;
 
@@ -56,7 +72,11 @@ export async function bootScenario(page: Page, url: string, { backend, timeoutMs
     const w = window as unknown as Partial<PerfWindow>;
     const booted = document.getElementById('loading') === null && w.debug !== undefined && w.stellata !== undefined;
     return booted ? 'ok' : null;
-  }, { id: GATE_ELEMENT_ID, prefix: GATE_BOOT_PREFIX }, { timeout: timeoutMs, polling: 250 });
+  }, { id: GATE_ELEMENT_ID, prefix: GATE_BOOT_PREFIX }, { timeout: timeoutMs, polling: 250 }).catch(async (e: unknown) => {
+    if (!(e instanceof Error && e.name === 'TimeoutError')) throw e;
+    const status = await page.evaluate(() => document.getElementById('loading-status')?.textContent ?? '(no #loading-status)');
+    throw new BootError(`not booted after ${timeoutMs} ms — loading status "${status.trim()}"`);
+  });
   const failure = bootFailure((await outcome.jsonValue()) as string);
   if (failure !== null) throw new BootError(failure);
 
@@ -100,6 +120,55 @@ export async function awaitSettle(page: Page, { quietMs, timeoutMs, pollMs = 250
     }
     await page.waitForTimeout(pollMs);
   }
+}
+
+/** The settle the non-clock instruments wait for; no timing rides on it. */
+export const NON_CLOCK_QUIET_MS = 1500;
+
+export interface SettledVisit {
+  readonly page: Page;
+  readonly settleMs: number;
+}
+
+export interface VisitOptions {
+  readonly viewport: Viewport;
+  /** Runs on the fresh page before it navigates, so a listener sees the boot. */
+  readonly beforeBoot?: (page: Page) => void;
+}
+
+/** One canon vantage in its own context: boot, settle, `read`, close. */
+export async function visitSettled<T>(
+  browser: Browser,
+  url: string,
+  { viewport, beforeBoot }: VisitOptions,
+  read: (visit: SettledVisit) => Promise<T>,
+): Promise<T> {
+  const context = await browser.newContext({
+    viewport: { width: viewport.width, height: viewport.height },
+    deviceScaleFactor: viewport.dpr,
+  });
+  try {
+    await seedDismissals(context);
+    const page = await context.newPage();
+    beforeBoot?.(page);
+    await bootScenario(page, url, { backend: 'webgpu', timeoutMs: BOOT_TIMEOUT_MS });
+    const settleMs = await awaitSettle(page, { quietMs: NON_CLOCK_QUIET_MS, timeoutMs: SETTLE_TIMEOUT_MS });
+    return await read({ page, settleMs });
+  } finally {
+    await context.close();
+  }
+}
+
+/** Resolves once the device has finished every submitted command and a task
+ *  has run after it, so a device error dispatched late has been logged. */
+export function drainDevice(page: Page): Promise<void> {
+  return page.evaluate(async () => {
+    const renderer = (window as unknown as PerfWindow).stellata.renderer as unknown as {
+      backend: { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
+    };
+    await renderer.backend.device.queue.onSubmittedWorkDone();
+    await new Promise((done) => { setTimeout(done, 0); });
+  });
 }
 
 export function probeAdapters(page: Page): Promise<AdapterProbe> {

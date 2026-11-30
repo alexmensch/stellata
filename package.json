@@ -86,6 +86,7 @@
     "typecheck": "tsc --noEmit",
     "perf": "tsx scripts/util/launch.ts scripts/perf/run.ts",
     "survivors": "tsx scripts/util/launch.ts scripts/perf/survivors.ts",
+    "check:pipelines": "tsx scripts/util/launch.ts scripts/perf/pipelines/pipelines.ts",
     "perf:pin": "tsx scripts/util/launch.ts scripts/perf/pin.ts",
     "perf:synthetic": "tsx scripts/util/launch.ts scripts/perf/synthetic-catalog/build-synthetic-catalog.ts",
     "test": "vitest run",
