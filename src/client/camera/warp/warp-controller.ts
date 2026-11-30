@@ -472,11 +472,8 @@ export class WarpController {
         // clean.
         state.dest.emitFocusEvents();
         if (state.dest.kind === 'star') {
-          // Mid-Fly recentre put the destination's baseline at local
-          // (0,0,0); B (read from the star buffer) is its LIVE position
-          // (baseline + orbital perturbation). Park the target on the live
-          // position and the camera at the arrival orbit distance so the
-          // pin engages once the next walk perturbs the buffer to match.
+          // B is the destination's drawn slot, which the mid-Fly recentre
+          // put at ≈ local (0,0,0); target on it is what engages the pin.
           const forward = new THREE.Vector3().subVectors(B, state.pStart).normalize();
           this.deps.controls.target.copy(B);
           this.deps.camera.position.copy(B).addScaledVector(forward, -state.endOffset);
@@ -523,8 +520,8 @@ export class WarpController {
       dest.applyFocus();
     }
     this.deps.setFocalBodyHidden(target);
-    // Park at the new anchor's LIVE local position (a star's baseline +
-    // orbital perturbation; a planet's body-field position) — observe
+    // Park at the new anchor's LIVE local position (a star as drawn,
+    // orbital motion included; a planet's body-field position) — observe
     // stands the camera on the object, not the local origin. Quaternion
     // preserved from the post-arrival slerp end state.
     dest.localPositionInto(this.deps.camera.position);
@@ -571,7 +568,7 @@ export class WarpController {
     // `controls.target.copy(B)` at startWarp set target from a Vector3
     // derived via `_localPositions` (Float32) — the value has ~|B|·1e-7
     // ULP relative to true B. The recentre then shifts target by a
-    // delta computed fresh in float64 from raw catalog reads, leaving
+    // delta computed fresh in float64 from the destination's anchor, leaving
     // target at `(true_B − rounded_B)` which is the ULP residual.
     // lengthSq = ~|B|²·1e-14 fails the 1e-12 pin guard on any non-
     // trivial warp (Sol→Rigel: ~|265pc|²·1e-14 ≈ 7e-10, ~700× over
