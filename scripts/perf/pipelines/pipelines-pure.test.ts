@@ -4,6 +4,7 @@ import {
   describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, pageErrorDiagnostic, parsePipelinesArgs,
   pipelineExitCode, type VisitResult,
 } from './pipelines-pure';
+import { describeWebGpu } from '../run-pure';
 import type { AdapterProbe, WebGpuProbe } from '../schema';
 
 describe('parsePipelinesArgs', () => {
@@ -30,8 +31,8 @@ const SOFTWARE_GL = { renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device
 const HARDWARE_GL = { renderer: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)', vendor: 'Apple', timerQuery: false };
 const METAL: AdapterProbe = { webgl: HARDWARE_GL, webgpu: webgpu('apple', 'metal-3') };
 const SWIFTSHADER: AdapterProbe = { webgl: SOFTWARE_GL, webgpu: webgpu('google', 'swiftshader') };
-const METAL_NAME = 'apple metal-3';
-const SWIFTSHADER_NAME = 'google swiftshader';
+const METAL_NAME = describeWebGpu(METAL.webgpu);
+const SWIFTSHADER_NAME = describeWebGpu(SWIFTSHADER.webgpu);
 
 describe('isRendererDiagnostic', () => {
   it('takes three’s pipeline failures and uncaptured device errors', () => {

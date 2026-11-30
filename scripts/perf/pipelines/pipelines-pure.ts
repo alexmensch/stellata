@@ -2,7 +2,7 @@
 
 import { parseArgs } from 'node:util';
 import { ARG_DEFAULTS, ArgError, withoutPassthroughDash } from '../args';
-import { softwareWebGpu } from '../run-pure';
+import { describeWebGpu, softwareWebGpu } from '../run-pure';
 import type { AdapterProbe, Viewport } from '../schema';
 import type { ScenarioName } from '../scenarios';
 
@@ -58,7 +58,7 @@ export function judgeVisit(
   probe: AdapterProbe,
   requireSoftware: boolean,
 ): VisitOutcome {
-  const adapter = [probe.webgpu?.vendor, probe.webgpu?.architecture].filter(Boolean).join(' ') || 'unknown';
+  const adapter = describeWebGpu(probe.webgpu);
   if (requireSoftware && softwareWebGpu(probe.webgpu) === null) return { kind: 'not-software', adapter };
   if (diagnostics.length > 0) return { kind: 'diagnostics', adapter, lines: diagnostics };
   return { kind: 'clean', adapter };

@@ -100,15 +100,18 @@ export function bufferShortfall(
   );
 }
 
+export function describeWebGpu(p: WebGpuProbe | null): string {
+  return p
+    ? `${p.description || p.device || '(unnamed)'} · ${p.vendor}/${p.architecture} · ` +
+      `fallback ${p.isFallbackAdapter} · timestampsAvailable ${p.timestampsAvailable ?? 'unread'}`
+    : 'no adapter';
+}
+
 export function describeProbe(p: AdapterProbe): string {
   const webgl = p.webgl
     ? `${p.webgl.renderer} · ${p.webgl.vendor}`
     : 'no WebGL2 context';
-  const webgpu = p.webgpu
-    ? `${p.webgpu.description || p.webgpu.device || '(unnamed)'} · ${p.webgpu.vendor}/${p.webgpu.architecture} · ` +
-      `fallback ${p.webgpu.isFallbackAdapter} · timestampsAvailable ${p.webgpu.timestampsAvailable ?? 'unread'}`
-    : 'no adapter';
-  return `webgl : ${webgl}\nwebgpu: ${webgpu}`;
+  return `webgl : ${webgl}\nwebgpu: ${describeWebGpu(p.webgpu)}`;
 }
 
 /**
