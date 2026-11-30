@@ -7,7 +7,7 @@ const RESOURCE = 'resource: built on first use or attach, nulled by dispose; rea
 const SEAM = 'install seam: null is "nothing installed"';
 
 export const NULLABLE_FIELDS: Readonly<Record<string, string>> = {
-  'BinaryOrbitField.focalChainIdx': CACHE,
+  'BinaryOrbitField.focalDepIdx': CACHE,
   'BinaryOrbitField.lastFocalIdx': CACHE,
   'EclipsePhotometryField.lastNowMs': CACHE,
   'HeldOrbitPose.held': IN_FLIGHT,
