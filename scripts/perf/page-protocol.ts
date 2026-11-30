@@ -72,7 +72,11 @@ export async function bootScenario(page: Page, url: string, { backend, timeoutMs
     const w = window as unknown as Partial<PerfWindow>;
     const booted = document.getElementById('loading') === null && w.debug !== undefined && w.stellata !== undefined;
     return booted ? 'ok' : null;
-  }, { id: GATE_ELEMENT_ID, prefix: GATE_BOOT_PREFIX }, { timeout: timeoutMs, polling: 250 });
+  }, { id: GATE_ELEMENT_ID, prefix: GATE_BOOT_PREFIX }, { timeout: timeoutMs, polling: 250 }).catch(async (e: unknown) => {
+    if (!(e instanceof Error && e.name === 'TimeoutError')) throw e;
+    const status = await page.evaluate(() => document.getElementById('loading-status')?.textContent ?? '(no #loading-status)');
+    throw new BootError(`not booted after ${timeoutMs} ms — loading status "${status.trim()}"`);
+  });
   const failure = bootFailure((await outcome.jsonValue()) as string);
   if (failure !== null) throw new BootError(failure);
 
