@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import type { TrackballControls } from 'three/examples/jsm/controls/TrackballControls.js';
 import type { FloatingOrigin } from '../../frame/floating-origin';
-import type { WalkedPositionInto } from '../../binaries/binaries-attachment';
+import type { WalkedPositions } from '../../binaries/binaries-attachment';
 import type { Catalog } from '../../loaders/catalog-loader';
 import type { StarFrame } from '../../star-pipeline/star-frame/star-frame';
 import type { StellataEventMap } from '../../stellata';
@@ -110,7 +110,7 @@ export interface FocusControllerDeps {
    *  registry. Lazy for the same construction-cycle reason: the star
    *  provider's focusParkDistance closes back over this controller. */
   getFocusables: () => FocusableProviders;
-  walkedPosition: Late<WalkedPositionInto>;
+  walkedPositions: Late<WalkedPositions>;
 }
 
 
@@ -286,7 +286,8 @@ export class FocusController implements FocusOps {
 
   /** Where star `idx` is drawn, float64 absolute — README.md#pin-to-center-upinfocustocenter. */
   starLiveAbsoluteInto(idx: number, out: THREE.Vector3): THREE.Vector3 {
-    if (this.walkOwnsSlot(idx, out)) return out;
+    const walked = this.deps.walkedPositions.state();
+    if (walked.status === 'ready' && walked.value.into(idx, out)) return out;
     return this.deps.frameAnchor.stars.absolutePositionInto(idx, out);
   }
 
@@ -298,12 +299,9 @@ export class FocusController implements FocusOps {
   /** focal-ride/README.md#the-epoch-follow */
   epochFollowedStar(): number | null {
     const focal = this.focusedStar;
-    return focal === null || this.walkOwnsSlot(focal, this.tmpLive) ? null : focal;
-  }
-
-  private walkOwnsSlot(idx: number, out: THREE.Vector3): boolean {
-    const live = this.deps.walkedPosition.state();
-    return live.status === 'ready' && live.value(idx, out);
+    if (focal === null) return null;
+    const walked = this.deps.walkedPositions.state();
+    return walked.status === 'ready' && walked.value.walks(focal) ? null : focal;
   }
 
   /** Focal object's live local position into `out`; false when no

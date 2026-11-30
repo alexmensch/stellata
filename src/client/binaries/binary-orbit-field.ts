@@ -58,7 +58,7 @@ export interface BinaryOrbitFieldOptions {
 const DELTA_OUT: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
 const SYSTEM_XYZ: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
 
-interface SlotXyz { x: number; y: number; z: number }
+interface LiveSlot { x: number; y: number; z: number; gen: number }
 
 export class BinaryOrbitField {
   private opts: BinaryOrbitFieldOptions;
@@ -71,8 +71,10 @@ export class BinaryOrbitField {
   // gates so the focal-frame ride reads a continuous perturbation.
   private focalChainRelIdx = new Set<number>();
   private focalChainIdx: number | null = null;
-  // Reused by liveAbsoluteInto across calls; cleared per call.
-  private slotLive = new Map<number, SlotXyz>();
+  // liveAbsoluteInto's replay slots, retained across calls; an entry whose
+  // `gen` is not the current call's has not been reset for it yet.
+  private slotLive = new Map<number, LiveSlot>();
+  private slotLiveGen = 0;
 
   // Static-frame skip state. When the previous update() evaluated zero
   // Kepler relations (everything gated out or sub-pixel-suppressed),
@@ -356,42 +358,37 @@ export class BinaryOrbitField {
     return true;
   }
 
+  /** True when an orbit relation writes star `idx`'s slot — exactly when
+   *  `liveAbsoluteInto` answers. */
+  walksSlot(idx: number): boolean {
+    return this.memberOrdinal.has(idx);
+  }
+
   /** README.md#hierarchical-walk. `out` untouched on false. */
   liveAbsoluteInto(idx: number, t: number, out: THREE.Vector3): boolean {
+    if (!this.walksSlot(idx)) return false;
     const chain = idx === this.focalChainIdx
       ? this.focalChainRelIdx
       : focalChainRelationSet(this.opts.binaries, idx);
-    if (chain.size === 0) return false;
     const tJd = tToJdUt(t);
     const epochJyr = julianYearOfJd(tJd);
-    const { basePositions: base, velocities: vel } = this.opts;
-    const live = this.slotLive;
-    live.clear();
-    const slot = (i: number): SlotXyz => {
-      let v = live.get(i);
-      if (!v) {
-        v = advancedPositionInto(base, vel, epochJyr, i * 3, { x: 0, y: 0, z: 0 });
-        live.set(i, v);
-      }
-      return v;
-    };
+    this.slotLiveGen++;
     for (let i = 0; i < this.relations.length; i++) {
       const rc = this.relations[i];
       if (!chain.has(rc.relationIdx)) continue;
       const r = this.opts.binaries.relations[rc.relationIdx];
       this.evaluateDelta(rc, r, tJd);
       const q = rc.elements.q;
-      const p = slot(r.primaryIdx);
+      const p = this.liveSlot(r.primaryIdx, epochJyr);
       p.x -= DELTA_OUT.x * q;
       p.y -= DELTA_OUT.y * q;
       p.z -= DELTA_OUT.z * q;
-      const s = slot(r.secondaryIdx);
+      const s = this.liveSlot(r.secondaryIdx, epochJyr);
       s.x = p.x + rc.baseDiffPc.x + DELTA_OUT.x;
       s.y = p.y + rc.baseDiffPc.y + DELTA_OUT.y;
       s.z = p.z + rc.baseDiffPc.z + DELTA_OUT.z;
     }
-    const f = live.get(idx);
-    if (!f) return false;
+    const f = this.liveSlot(idx, epochJyr);
     out.set(f.x, f.y, f.z);
     return true;
   }
@@ -502,6 +499,19 @@ export class BinaryOrbitField {
    *  secondary) plus their `parentRelation` ancestors, so the mini-walk
    *  and the LOD-gate exemption both see every relation that contributes
    *  to the focal's rendered position. */
+  private liveSlot(i: number, epochJyr: number): LiveSlot {
+    let v = this.slotLive.get(i);
+    if (!v) {
+      v = { x: 0, y: 0, z: 0, gen: -1 };
+      this.slotLive.set(i, v);
+    }
+    if (v.gen !== this.slotLiveGen) {
+      advancedPositionInto(this.opts.basePositions, this.opts.velocities, epochJyr, i * 3, v);
+      v.gen = this.slotLiveGen;
+    }
+    return v;
+  }
+
   private ensureFocalChain(focalIdx: number | null): void {
     if (focalIdx === this.focalChainIdx) return;
     this.focalChainIdx = focalIdx;

@@ -989,6 +989,26 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
     expect(field.liveAbsoluteInto(99, tNonZero, out)).toBe(false);
     expect(out.toArray()).toEqual([9, 9, 9]);
   });
+
+  it('walksSlot answers exactly where liveAbsoluteInto does', () => {
+    const fx = makeFixture();
+    const field = new BinaryOrbitField(fx);
+    const out = new THREE.Vector3();
+    for (let idx = 0; idx < fx.localPositions.length / 3 + 1; idx++) {
+      expect(field.walksSlot(idx)).toBe(field.liveAbsoluteInto(idx, tNonZero, out));
+    }
+  });
+
+  it('liveAbsoluteInto answers the same position on repeat calls', () => {
+    const fx = makeFixture();
+    const field = new BinaryOrbitField(fx);
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    field.liveAbsoluteInto(1, tNonZero, a);
+    field.liveAbsoluteInto(2, tNonZero, b);
+    field.liveAbsoluteInto(1, tNonZero, b);
+    expect(b.toArray()).toEqual(a.toArray());
+  });
 });
 
 describe('BinaryOrbitField.update — epoch drift precision', () => {

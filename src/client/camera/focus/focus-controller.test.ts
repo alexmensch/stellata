@@ -12,7 +12,7 @@ import {
   GLOBAL_MIN_DIST_PC,
   PIN_ENGAGE_THRESHOLD_SQ_PC,
 } from './focus-controller';
-import type { WalkedPositionInto } from '../../binaries/binaries-attachment';
+import type { WalkedPositions } from '../../binaries/binaries-attachment';
 import { LateCell } from '../../util/late/late';
 import { lateReady } from '../../util/late/late-fixture';
 import { makeAimStub, makeControlsStub, makeObserveControlsStub } from '../camera-test-stubs';
@@ -190,6 +190,7 @@ interface Harness {
   setCameraMode: (m: CameraMode) => void;
   getCameraMode: () => CameraMode;
   pert: { fn: (idx: number, out: THREE.Vector3) => boolean };
+  walked: WalkedPositions;
   planetField: PlanetBodyField;
   shells: ShellRegistry;
 }
@@ -214,6 +215,14 @@ function makeHarness(opts: {
   };
   const frame = makeFrameAnchor(catalog, pert);
   const liveScratch = new THREE.Vector3();
+  const walked: WalkedPositions = {
+    walks: (idx) => pert.fn(idx, liveScratch),
+    into: (idx, out) => {
+      if (!pert.fn(idx, liveScratch)) return false;
+      frame.anchor.stars.absolutePositionInto(idx, out).add(liveScratch);
+      return true;
+    },
+  };
   const uHide = { value: -1 };
   const bus = new EventBus<StellataEventMap>();
 
@@ -349,13 +358,9 @@ function makeHarness(opts: {
     getWarp: () => warp,
     getObserve: () => observe,
     getFocusables: () => focusables,
-    walkedPosition: opts.perturbationPending
-      ? new LateCell<WalkedPositionInto>()
-      : lateReady<WalkedPositionInto>((idx, out) => {
-        if (!pert.fn(idx, liveScratch)) return false;
-        frame.anchor.stars.absolutePositionInto(idx, out).add(liveScratch);
-        return true;
-      }),
+    walkedPositions: opts.perturbationPending
+      ? new LateCell<WalkedPositions>()
+      : lateReady<WalkedPositions>(walked),
   };
 
   const focus = new FocusController(deps);
@@ -377,6 +382,7 @@ function makeHarness(opts: {
     setCameraMode: (m) => focus.setCameraModeValue(m),
     getCameraMode: () => focus.getCameraMode(),
     pert,
+    walked,
     planetField,
     shells,
   };
@@ -683,7 +689,9 @@ describe('FocusController — live focal position (binary members)', () => {
     h.focus.setFocus(2);
     expect(h.focus.epochFollowedStar()).toBe(2);
     h.focus.setFocus(1);
+    const replay = vi.spyOn(h.walked, 'into');
     expect(h.focus.epochFollowedStar()).toBeNull();
+    expect(replay).not.toHaveBeenCalled();
   });
 
   it('epochFollowedStar follows a would-be walked focal while binaries are pending', () => {

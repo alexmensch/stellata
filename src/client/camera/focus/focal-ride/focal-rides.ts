@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import type { CadenceReport } from '../../../render-gate/cadence/clock-cadence-pure';
 import type { CadenceCtx, SceneLayer } from '../../../scene/scene-layer';
 import type { ObserveTransition } from '../../observe/observe-transition';
-import type { WalkedPositionInto } from '../../../binaries/binaries-attachment';
+import type { WalkedPositions } from '../../../binaries/binaries-attachment';
 import type { FocusController } from '../focus-controller';
 import { KIND_TRAITS, type FocusableProviders } from '../focus-target';
 import { focalRideStep } from './focal-ride-pure';
@@ -50,10 +50,10 @@ export class FocalRides {
     this.offFocus = deps.onFocus(() => this.reseedMoving());
   }
 
-  rideBinaryFocal(walkedPosition: WalkedPositionInto): void {
+  rideBinaryFocal(walkedPositions: WalkedPositions): void {
     const d = this.deps;
     const focal = d.focus.getFocusedStar();
-    const walked = focal !== null && walkedPosition(focal, this.focalLive);
+    const walked = focal !== null && walkedPositions.into(focal, this.focalLive);
     if (!walked) this.focalLive.set(0, 0, 0);
 
     const live = focal !== null

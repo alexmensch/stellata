@@ -85,10 +85,11 @@ part out as a projection of it (`mapLate`, [Late values](../util/late/README.md)
 
 - `data` — the table. The star module, the multi-star system membership, ORB
   and the star local cluster read it; `absent` when the artifact is missing.
-- `walkedPosition` — the orbit walk's `liveAbsoluteInto` bound to the current
-  sim time: where a pair member is drawn, in float64 absolute coordinates.
-  The focus controller anchors the floating origin on it, and the focal ride
-  is handed the same function.
+- `walkedPositions` — which stars the orbit walk places (`walksSlot`) and,
+  through `liveAbsoluteInto` bound to the current sim time, where it draws
+  them in float64 absolute coordinates. The focus controller anchors the
+  floating origin on it and skips the epoch follow for those stars; the focal
+  ride is handed the same object.
 - `rate` — the binaries' cadence report, the faster of the walk and the
   photometry; still until attached. Every layer anchored on a binary member
   declares it ([Anchored content](../scene/README.md#anchored-content-declares-its-anchors-rate)).
@@ -102,7 +103,7 @@ a settled camera draws no frame otherwise, and the pairs would wait for the
 user to move.
 
 **The frame order is the entry's**: walk, then the focal ride (the shell's
-`rideFocal`, handed `walkedPosition`'s function), then photometry, whose
+`rideFocal`, handed `walkedPositions`), then photometry, whose
 line of sight reads the camera the ride moved, then the paths. The scene
 registry places the entry after every moving-body field and before the
 frame's last camera write ([How the shell uses it](../scene/README.md#how-the-shell-uses-it)).

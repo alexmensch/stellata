@@ -510,7 +510,7 @@ export class Stellata {
       getWarp: () => this.warp,
       getObserve: () => this.observe,
       getFocusables: () => this.focusables,
-      walkedPosition: this.binaries.walkedPosition,
+      walkedPositions: this.binaries.walkedPositions,
     });
     this.focusables = collectFocusables(this.kinds);
     this.warp = new WarpController({

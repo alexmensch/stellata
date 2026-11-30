@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { fakeChromeLineMaterials } from '../chrome-lines/chrome-lines-mock';
 import { CADENCE_REPORT_STILL, type CadenceReport } from '../render-gate/cadence/clock-cadence-pure';
 import { makeCadenceCtx, makeFrameCtx } from '../scene/frame-ctx-mock';
-import type { WalkedPositionInto } from './binaries-attachment';
+import type { WalkedPositions } from './binaries-attachment';
 import type { SettledState } from '../util/late/late';
 import { BinariesAttachment, type BinariesAttachmentDeps } from './binaries-attachment';
 import type { BinariesData } from './binaries-loader';
@@ -26,6 +26,7 @@ vi.mock('./binary-orbit-field', () => ({
     recenter() { log.push('orbits.recenter'); }
     markBaselinesDirty() { log.push('orbits.markBaselinesDirty'); }
     cadenceReport() { return ORBIT_REPORT; }
+    walksSlot(idx: number) { return idx !== 3; }
     liveAbsoluteInto(idx: number, t: number, out: THREE.Vector3) {
       out.set(idx, t, 0);
       return true;
@@ -67,7 +68,7 @@ const COUNT = 4;
 function rig() {
   const focusHandlers = new Set<() => void>();
   const state = {
-    focused: null as number | null, t: 0, rode: [] as WalkedPositionInto[],
+    focused: null as number | null, t: 0, rode: [] as WalkedPositions[],
     invalidations: [] as string[],
   };
   const attrs = {
@@ -102,7 +103,7 @@ function rig() {
       focusHandlers.add(handler);
       return () => focusHandlers.delete(handler);
     },
-    rideFocal: (walkedPosition) => { state.rode.push(walkedPosition); log.push('ride'); },
+    rideFocal: (walkedPositions) => { state.rode.push(walkedPositions); log.push('ride'); },
     invalidate: (reason) => { state.invalidations.push(reason); },
   };
   const attachment = new BinariesAttachment(deps);
@@ -128,7 +129,7 @@ describe('BinariesAttachment before a table lands', () => {
   it('reads as pending, walks nothing and reports a still rate', () => {
     const r = rig();
     expect(r.attachment.data.state().status).toBe('pending');
-    expect(r.attachment.walkedPosition.state().status).toBe('pending');
+    expect(r.attachment.walkedPositions.state().status).toBe('pending');
     r.attachment.entry.update?.(makeFrameCtx(r.camera));
     expect(log).toEqual(['paths.update']);
     expect(r.paths.updates).toEqual([null]);
@@ -152,7 +153,7 @@ describe('BinariesAttachment.attach', () => {
     const binaries = table();
     r.attachment.attach(binaries);
     expect(seen).toEqual([{ status: 'ready', value: binaries }]);
-    expect(r.attachment.walkedPosition.state().status).toBe('ready');
+    expect(r.attachment.walkedPositions.state().status).toBe('ready');
     expect(log).toEqual(['orbits.new', 'orbits.recenter', 'eclipse.new']);
     expect(r.state.invalidations).toEqual(['attach:binaries']);
   });
@@ -163,7 +164,7 @@ describe('BinariesAttachment.attach', () => {
     log.length = 0;
     r.attachment.attach(null);
     expect(r.attachment.data.state().status).toBe('absent');
-    expect(r.attachment.walkedPosition.state().status).toBe('absent');
+    expect(r.attachment.walkedPositions.state().status).toBe('absent');
     expect(log).toEqual(['orbits.dispose', 'eclipse.dispose']);
     expect(r.state.invalidations).toEqual(['attach:binaries', 'attach:binaries']);
     expect(r.attachment.rate(makeCadenceCtx(r.camera))).toBe(CADENCE_REPORT_STILL);
@@ -211,12 +212,14 @@ describe('BinariesAttachment per frame', () => {
     const r = rig();
     r.attachment.attach(table());
     r.attachment.entry.update?.(makeFrameCtx(r.camera));
-    const late = r.attachment.walkedPosition.state();
+    const late = r.attachment.walkedPositions.state();
     expect(late.status === 'ready' && late.value).toBe(r.state.rode[0]);
     r.state.t = 42;
     const out = new THREE.Vector3();
-    expect(r.state.rode[0](1, out)).toBe(true);
+    expect(r.state.rode[0].into(1, out)).toBe(true);
     expect(out.toArray()).toEqual([1, 42, 0]);
+    expect(r.state.rode[0].walks(1)).toBe(true);
+    expect(r.state.rode[0].walks(3)).toBe(false);
   });
 
   it('rates the faster of the orbit walk and the photometry, channel by channel', () => {
