@@ -1,5 +1,5 @@
 // The perf runner: human-armed, Chrome only, clocks only. Protocol, flags
-// and exit codes: README.md. One of the tree's two Playwright value imports.
+// and exit codes: README.md.
 
 import { accessSync, constants, existsSync, mkdirSync, statSync, unlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';

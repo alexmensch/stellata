@@ -15,15 +15,15 @@ agent-facing procedure is the `stellata-perf` skill.
 scripts/perf/
   run.ts                    The runner: preflight (flags → URL reachable →
                             marker consumed), launch, per-scenario loop,
-                            exit codes. One of the tree's two Playwright
-                            value imports; never imported by a test.
+                            exit codes. Imports Playwright as a value, so
+                            never imported by a test.
   pin.ts                    `pnpm run perf:pin`: the pin from saved run
                             files, offline — no browser, no arm.
                             pins/README.md#from-saved-runs.
   survivors.ts              `pnpm run survivors`: debug.survivors() at the
                             canon vantages. Reads no clock and is not a cost
-                            instrument (README.md#survivor-counts--the-one-entry-point-here-that-is-not-a-cost-instrument). The other
-                            Playwright value import; not imported by a test.
+                            instrument (README.md#survivor-counts--the-one-entry-point-here-that-is-not-a-cost-instrument). Imports
+                            Playwright as a value; not imported by a test.
   checkout.ts (+ test)      What run.ts and pin.ts share about the checkout:
                             root, main checkout, git provenance, the pin's
                             read / compare / write, and readJsonFlag, the
@@ -47,7 +47,9 @@ scripts/perf/
                             scenarioUrl().
   page-protocol.ts          Every page.evaluate: boot, gate snapshot, adapter
                             probe, rAF probe, drawing-buffer read, the
-                            priceFrame call, the dwell loop.
+                            priceFrame call, the dwell loop. Also
+                            visitSettled, the boot-and-settle survivors and
+                            pipelines/ share.
   measure.ts (+ test)       What each mode does to a settled page.
   schema.ts (+ test)        The on-disk record types, PERF_SCHEMA,
                             SURVIVORS_SCHEMA and assertPerfFile. Owns the
@@ -89,6 +91,8 @@ scripts/perf/
   pins/                     The committed per-GPU pin: adapterSlug,
                             pinFromRuns, compareToPin, the ceiling. Own
                             README.
+  pipelines/                `pnpm run check:pipelines`: every boot-time
+                            WebGPU pipeline compiles. Own README.
 ```
 
 ## Survivor counts — the one entry point here that is not a cost instrument

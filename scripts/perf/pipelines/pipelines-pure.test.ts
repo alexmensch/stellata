@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { ARG_DEFAULTS, ArgError } from '../args';
+import {
+  describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, parsePipelinesArgs,
+  pipelineExitCode, type VisitResult,
+} from './pipelines-pure';
+
+describe('parsePipelinesArgs', () => {
+  it('defaults to the dev server on whatever adapter the host gives', () => {
+    expect(parsePipelinesArgs([])).toEqual({ url: ARG_DEFAULTS.url, software: false });
+  });
+
+  it('drops the -- that pnpm run forwards and reads --software', () => {
+    expect(parsePipelinesArgs(['--', '--url', 'http://localhost:5199', '--software']))
+      .toEqual({ url: 'http://localhost:5199', software: true });
+  });
+
+  it('refuses an unknown flag rather than ignoring it', () => {
+    expect(() => parsePipelinesArgs(['--scenario', 'lg'])).toThrow(ArgError);
+  });
+});
+
+const FAILED = 'THREE.WebGPURenderer: Compute pipeline creation failed (computePipeline_compute_x): bad';
+const UNCAPTURED = 'THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid ComputePipeline]';
+const METAL = { name: 'apple metal-3', isSoftware: false };
+const SWIFTSHADER = { name: 'google swiftshader', isSoftware: true };
+
+describe('isRendererDiagnostic', () => {
+  it('takes three’s pipeline failures and uncaptured device errors', () => {
+    expect(isRendererDiagnostic('error', FAILED)).toBe(true);
+    expect(isRendererDiagnostic('error', UNCAPTURED)).toBe(true);
+  });
+
+  it('leaves other errors and the same text at other levels alone', () => {
+    expect(isRendererDiagnostic('warning', FAILED)).toBe(false);
+    expect(isRendererDiagnostic('error', 'Failed to load resource: 404')).toBe(false);
+    expect(isRendererDiagnostic('error', 'THREE.WebGPURendererX: not the renderer')).toBe(false);
+    expect(isRendererDiagnostic('error', ` ${FAILED}`)).toBe(false);
+  });
+});
+
+describe('judgeVisit', () => {
+  it('is clean with no diagnostics on the adapter it was asked for', () => {
+    expect(judgeVisit([], SWIFTSHADER, true)).toEqual({ kind: 'clean', adapter: SWIFTSHADER.name });
+    expect(judgeVisit([], METAL, false)).toEqual({ kind: 'clean', adapter: METAL.name });
+  });
+
+  it('carries every diagnostic line', () => {
+    expect(judgeVisit([FAILED, UNCAPTURED], METAL, false))
+      .toEqual({ kind: 'diagnostics', adapter: METAL.name, lines: [FAILED, UNCAPTURED] });
+  });
+
+  it('refuses a hardware adapter when SwiftShader was required, diagnostics or not', () => {
+    expect(judgeVisit([], METAL, true)).toEqual({ kind: 'not-software', adapter: METAL.name });
+    expect(judgeVisit([FAILED], METAL, true).kind).toBe('not-software');
+  });
+});
+
+describe('pipelineExitCode', () => {
+  const clean: VisitResult = { scenario: 'sol', outcome: { kind: 'clean', adapter: METAL.name } };
+
+  it('is 0 only when every vantage is clean', () => {
+    expect(pipelineExitCode([clean, { ...clean, scenario: 'lg' }])).toBe(0);
+  });
+
+  it('is 1 on any other outcome', () => {
+    for (const outcome of [
+      { kind: 'diagnostics', adapter: METAL.name, lines: [FAILED] },
+      { kind: 'boot-failed', reason: 'gate: no-adapter' },
+      { kind: 'not-software', adapter: METAL.name },
+    ] as const) {
+      expect(pipelineExitCode([clean, { scenario: 'lg', outcome }])).toBe(1);
+    }
+  });
+});
+
+describe('describeOutcome', () => {
+  it('prints each repeated diagnostic once, with the total', () => {
+    const text = describeOutcome({
+      scenario: 'sol',
+      outcome: { kind: 'diagnostics', adapter: METAL.name, lines: [UNCAPTURED, FAILED, UNCAPTURED] },
+    });
+    expect(text.split('\n')).toEqual([
+      `sol: 3 renderer diagnostic(s), 2 distinct, on ${METAL.name}`,
+      `  ${UNCAPTURED}`,
+      `  ${FAILED}`,
+    ]);
+  });
+
+  it('keeps first-seen order when collapsing', () => {
+    expect(distinctLines(['b', 'a', 'b'])).toEqual(['b', 'a']);
+  });
+});
