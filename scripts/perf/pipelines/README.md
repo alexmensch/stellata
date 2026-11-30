@@ -51,8 +51,7 @@ pnpm run check:pipelines -- [--url http://localhost:5173] [--software]
 ```
 
 **`build-catalog` runs it with `--software`, on SwiftShader** (Chromium's
-CPU rasteriser, for WebGPU and WebGL alike: the boot's attitude indicator
-needs a WebGL context too), against a Vite server over the built artifacts.
+CPU WebGPU adapter), against a Vite server over the built artifacts.
 Chromium validates WGSL with its own compiler before any adapter sees it,
 and the app requests no limits above the defaults, so SwiftShader reports
 what a GPU reports: on Apple Metal and SwiftShader alike, a store through

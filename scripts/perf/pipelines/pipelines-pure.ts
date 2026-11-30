@@ -28,12 +28,9 @@ const THREE_ERROR = /^THREE\./;
 
 export const PIPELINE_VIEWPORT: Viewport = { width: 640, height: 400, dpr: 1 };
 
-/** Puts WebGPU and WebGL both on SwiftShader, whatever GPU the host has. The
- *  boot also creates a WebGL renderer, and without the unsafe flag a GPU-less
- *  Linux Chromium refuses it a context, so main() throws and never boots. */
-export const SOFTWARE_ADAPTER_ARGS = [
-  '--use-webgpu-adapter=swiftshader', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
-];
+/** Puts Chromium on SwiftShader, its CPU WebGPU adapter, whatever GPU the
+ *  host has. */
+export const SOFTWARE_ADAPTER_ARGS = ['--use-webgpu-adapter=swiftshader'];
 
 export function isRendererDiagnostic(type: string, text: string): boolean {
   return type === 'error' && THREE_ERROR.test(text);
