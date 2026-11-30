@@ -22,9 +22,12 @@ Each vantage goes through `visitSettled` (`../page-protocol.ts`), the boot
 and render-gate settle `pnpm run survivors` uses, at `PIPELINE_VIEWPORT`:
 pipelines do not depend on pixel count, and a software rasteriser's boot
 does — SwiftShader takes 40–75 s per vantage at the runner's 4 Mpx default
-and 10–13 s at 640 × 400. It reads only the renderer's error channel: console errors carrying
-three's `THREE.WebGPURenderer` prefix, which covers a failed pipeline, its
-WGSL diagnostics and every uncaptured device error. Exit **0** clean · **1**
+and 10–13 s at 640 × 400. It reads no pixels and no clock, only two error channels:
+every console error three logs (its `THREE.` prefix — a failed pipeline,
+its WGSL diagnostics, every uncaptured device error, and the node-graph and
+binding errors `THREE.TSL` and the `THREE.WebGPU*Utils` report), plus every
+uncaught page exception, since a node-graph build that throws never reaches
+the WGSL compiler. Exit **0** clean · **1**
 any diagnostic, a boot that failed or never settled, or `--software`
 landing on a hardware adapter · **2** bad flags.
 

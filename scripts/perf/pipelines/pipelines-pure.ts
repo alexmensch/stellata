@@ -23,9 +23,7 @@ export function parsePipelinesArgs(argv: readonly string[]): PipelinesArgs {
   }
 }
 
-/** three's `error()` prefixes every WebGPURenderer report with this: a
- *  failed pipeline, its WGSL diagnostics, and every uncaptured device error. */
-const RENDERER_DIAGNOSTIC = /^THREE\.WebGPURenderer\b/;
+const THREE_ERROR = /^THREE\./;
 
 export const PIPELINE_VIEWPORT: Viewport = { width: 640, height: 400, dpr: 1 };
 
@@ -34,7 +32,13 @@ export const PIPELINE_VIEWPORT: Viewport = { width: 640, height: 400, dpr: 1 };
 export const SOFTWARE_ADAPTER_ARGS = ['--use-webgpu-adapter=swiftshader'];
 
 export function isRendererDiagnostic(type: string, text: string): boolean {
-  return type === 'error' && RENDERER_DIAGNOSTIC.test(text);
+  return type === 'error' && THREE_ERROR.test(text);
+}
+
+/** An uncaught exception in the page: a node-graph build throws before any
+ *  WGSL reaches the device. */
+export function pageErrorDiagnostic(message: string): string {
+  return `uncaught: ${message}`;
 }
 
 export type VisitOutcome =

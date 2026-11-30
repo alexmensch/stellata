@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARG_DEFAULTS, ArgError } from '../args';
 import {
-  describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, parsePipelinesArgs,
+  describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, pageErrorDiagnostic, parsePipelinesArgs,
   pipelineExitCode, type VisitResult,
 } from './pipelines-pure';
 
@@ -31,11 +31,26 @@ describe('isRendererDiagnostic', () => {
     expect(isRendererDiagnostic('error', UNCAPTURED)).toBe(true);
   });
 
+  it('takes the node-graph and binding errors three reports under its other prefixes', () => {
+    for (const text of [
+      'THREE.TSL: Unsupported type "vec5".',
+      'THREE.WebGPUBindingUtils: Unsupported binding "x".',
+      'THREE.WebGPUPipelineUtils: Invalid depth function.',
+      'THREE.WebGPUNodes: bad node',
+      'THREE.WebGPUUniformsGroup: bad group',
+    ]) expect(isRendererDiagnostic('error', text)).toBe(true);
+  });
+
   it('leaves other errors and the same text at other levels alone', () => {
     expect(isRendererDiagnostic('warning', FAILED)).toBe(false);
     expect(isRendererDiagnostic('error', 'Failed to load resource: 404')).toBe(false);
-    expect(isRendererDiagnostic('error', 'THREE.WebGPURendererX: not the renderer')).toBe(false);
     expect(isRendererDiagnostic('error', ` ${FAILED}`)).toBe(false);
+  });
+});
+
+describe('pageErrorDiagnostic', () => {
+  it('marks an uncaught page exception as a diagnostic line', () => {
+    expect(pageErrorDiagnostic('Invalid node chaining')).toBe('uncaught: Invalid node chaining');
   });
 });
 

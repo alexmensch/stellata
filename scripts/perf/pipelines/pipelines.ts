@@ -8,7 +8,7 @@ import { BROWSER_CHANNEL, softwareRenderer } from '../run-pure';
 import { SCENARIOS, SCENARIO_NAMES, scenarioUrl, type ScenarioName } from '../scenarios';
 import {
   PIPELINE_VIEWPORT, SOFTWARE_ADAPTER_ARGS, describeOutcome, isRendererDiagnostic, judgeVisit,
-  parsePipelinesArgs, pipelineExitCode, type PipelinesArgs, type VisitOutcome, type VisitResult,
+  pageErrorDiagnostic, parsePipelinesArgs, pipelineExitCode, type PipelinesArgs, type VisitOutcome, type VisitResult,
 } from './pipelines-pure';
 
 async function visit(
@@ -22,9 +22,12 @@ async function visit(
       browser, scenarioUrl(args.url, SCENARIOS[scenario].blob),
       {
         viewport: PIPELINE_VIEWPORT,
-        beforeBoot: (page) => page.on('console', (m) => {
-          if (isRendererDiagnostic(m.type(), m.text())) diagnostics.push(m.text());
-        }),
+        beforeBoot: (page) => {
+          page.on('console', (m) => {
+            if (isRendererDiagnostic(m.type(), m.text())) diagnostics.push(m.text());
+          });
+          page.on('pageerror', (error) => { diagnostics.push(pageErrorDiagnostic(error.message)); });
+        },
       },
       // The probe comes after the settle, so every pipeline the vantage
       // builds has reported; its WebGL branch opens a throwaway context.
