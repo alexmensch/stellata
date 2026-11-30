@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { MULTIPLES_TSV } from '../../binaries/multiples-tsv';
 import { CNS5 as CNS5_SOURCE } from '../../catalog/classic-ids/cns5-source';
 import { REASON_CODES } from '../../catalog/lineage/reason-codes/reason-codes-tsv';
+import { PAIRS_IDENTITY, PAIRS_STAGE_LINES } from '../../catalog/lineage/stage-lineage-source';
 import { MEMBERSHIP_MANIFEST } from '../../catalog/membership/membership-manifest-tsv';
 import { entryClosure, packageScripts } from '../../util/import-closure';
 import { LAUNCHER } from '../../util/import-closure-pure';
@@ -63,7 +64,9 @@ describe('the step table', () => {
     ]));
     expect(edgeFiles('lineage:codes', 'build:catalog')).toEqual([REASON_CODES.file]);
     expect(edgeFiles('build:membership', 'build:binaries')).toEqual([MEMBERSHIP_MANIFEST.file]);
-    expect(edgeFiles('build:binaries', 'build:catalog')).toEqual([MULTIPLES_TSV.file]);
+    expect(edgeFiles('build:binaries', 'build:catalog')).toEqual([
+      PAIRS_IDENTITY.file, PAIRS_STAGE_LINES.file, MULTIPLES_TSV.file,
+    ]);
   });
 
   it('orders a describing bake after the writer of the file it projects', () => {
