@@ -201,8 +201,21 @@ describe('auditBindingIntegrity', () => {
     expect(as.map((c) => [c.gaia?.value, c.gaia?.via])).toEqual([[SA, 'simbad_xid'], [SA, 'simbad_xid']]);
   });
 
-  it('keeps the blend skip when one side has no identity of its own', () => {
+  it('gives the source to the side SIMBAD names when it lists the other with none, over decisive geometry (π Cep)', () => {
     const x = xids(xid(BI_WDS, 'A', null), xid(BI_WDS, 'B', SX));
+    const { verdicts, audited, idx } = audit(blendRows, [biAstro(SX, 0, -9.7), biAstro(SC, 0, 0)], { xids: x });
+    const v = ofShape(verdicts, 'source_letters');
+    expect(v).toHaveLength(1);
+    expect(v[0].verdict).toBe('identity_refuted');
+    expect(v[0].winner?.label).toBe('B');
+    expect(v[0].action).toEqual({ kind: 'unbind', targets: [{ token: 'A', sourceId: SX }] });
+    const after = componentsOf(enforceBindingVerdicts(audited, idx));
+    expect(after.find((c) => c.component === 'B')?.gaia?.value).toBe(SX);
+    expect(after.filter((c) => c.component === 'A').map((c) => c.gaia)).toEqual([null, null]);
+  });
+
+  it('keeps the blend skip when SIMBAD lists only one side', () => {
+    const x = new Map([[componentKey(BI_WDS, 'B'), xid(BI_WDS, 'B', SX)]]);
     const { verdicts } = audit(blendRows, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)], { xids: x });
     const v = ofShape(verdicts, 'source_letters');
     expect(v).toHaveLength(1);

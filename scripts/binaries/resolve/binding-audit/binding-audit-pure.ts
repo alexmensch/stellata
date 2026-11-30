@@ -206,7 +206,7 @@ export type VerdictAction = RebindAction | UnbindAction;
 /** What enforcement does on each verdict; null for a skipped conflict. */
 interface ActionOf {
   geometric: VerdictAction;
-  identity_refuted: RebindAction;
+  identity_refuted: VerdictAction;
   unbound_ambiguous: UnbindAction;
   skipped_no_reference: null;
   skipped_photocentre_blend: null;
@@ -344,37 +344,38 @@ function decide(candidates: readonly BindingCandidate[]): BindingCandidate | nul
   return null;
 }
 
-/** SIMBAD's curated source for the component, directly or through its HIP. */
+/** SIMBAD's curated source for the component, directly or through its HIP:
+ *  `unlisted` when SIMBAD has no row for it, null when its row names none. */
 function xidOwnSource(
   wdsId: string, token: string, indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): string | null {
+): string | null | 'unlisted' {
   const xid = xids.get(componentKey(wdsId, token));
-  if (xid === undefined) return null;
+  if (xid === undefined) return 'unlisted';
   if (xid.gaiaSourceId !== null) return xid.gaiaSourceId;
   if (xid.hip === null) return null;
   return sourceForHip(xid.hip, indices);
 }
 
-/** A measured-pair "blend" where SIMBAD gives exactly one side the contested
- *  source and the other side a different one is a cross-walk mis-match. The
- *  loser must be one token: rebinding re-homes one letter. */
+/** README.md#binding-integrity-audit-enforced: `rebind` re-homes one loser token; `sole` unbinds the loser. */
 function refutePhotocentreBlend(
   ctx: SystemContext, cands: readonly BindingCandidate[], src: string,
   indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): { owner: BindingCandidate; rebind: RebindAction } | null {
+): { owner: BindingCandidate; kind: 'rebind' | 'sole'; action: VerdictAction } | null {
   if (cands.length !== 2) return null;
   const own = cands.map((c) => xidOwnSource(ctx.wdsId, c.label, indices, xids));
-  if (own.some((o) => o === null)) return null;
   const owners = cands.filter((_c, i) => own[i] === src);
   if (owners.length !== 1) return null;
   const owner = owners[0];
   const loserIdx = cands.findIndex((c) => c !== owner);
   const loser = cands[loserIdx];
-  const loserSource = own[loserIdx]!;
-  if (loserSource === src || loser.tokens.length !== 1) return null;
+  const loserSource = own[loserIdx];
+  if (loserSource === null) {
+    return { owner, kind: 'sole', action: { kind: 'unbind', targets: loser.tokens.map((token) => ({ token, sourceId: src })) } };
+  }
+  if (loserSource === 'unlisted' || loserSource === src || loser.tokens.length !== 1) return null;
   const letter = loser.tokens[0];
   const via = ctx.tokenSources.get(letter)?.get(loserSource) ?? 'simbad_xid';
-  return { owner, rebind: { kind: 'rebind', letter, sourceId: loserSource, via } };
+  return { owner, kind: 'rebind', action: { kind: 'rebind', letter, sourceId: loserSource, via } };
 }
 
 function auditSystem(
@@ -417,16 +418,18 @@ function auditSystem(
     });
     const winner = decide(cands);
     const isBlend = ctx.blendSources.has(src);
+    const refutation = isBlend ? refutePhotocentreBlend(ctx, cands, src, indices, xids) : null;
     const decisive = winner !== null
       && (!isBlend || (Number.isFinite(winner.errArcsec) && winner.errArcsec <= ARBITRATION_BLEND_FLOOR_ARCSEC));
-    if (decisive) {
+    if (refutation?.kind === 'sole') {
+      verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
+    } else if (decisive) {
       const targets = cands.filter((c) => c !== winner).flatMap((c) => c.tokens.map((token) => ({ token, sourceId: src })));
       verdict('source_letters', 'geometric', contested, weighed, ref, winner, cands, { kind: 'unbind', targets });
     } else if (isBlend) {
-      const refutation = refutePhotocentreBlend(ctx, cands, src, indices, xids);
       if (refutation !== null) {
-        identityRebound.add(refutation.rebind.letter);
-        verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.rebind);
+        if (refutation.action.kind === 'rebind') identityRebound.add(refutation.action.letter);
+        verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
       } else {
         for (const c of cands) for (const t of c.tokens) blendLetters.add(t);
         verdict('source_letters', 'skipped_photocentre_blend', contested, weighed, ref, winner, cands, null);

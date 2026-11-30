@@ -38,8 +38,8 @@ The tests build their systems with `../resolve-fixture.ts`.
 verdicts are data (counts, the review TSV, the request's audit candidates),
 and enforcement is a separate pass over the components. Each verdict carries
 one `action`: a `rebind` (a decisive letter→sources verdict, an identity
-refutation), an `unbind` of its losing bindings, or none (a skipped
-conflict).
+refutation re-homing its loser), an `unbind` of its losing bindings, or none
+(a skipped conflict).
 
 ## Binding-integrity audit (enforced)
 
@@ -80,7 +80,11 @@ crosswalk mis-match — a component with its own resolved identity is
 not inside a photocentre — so the loser rebinds to its own source and
 the owner keeps the contested one (`identity_refuted`; 36 Oph, μ Dra,
 HD 70492: Gaia's HIP best-neighbour put the primary on the secondary's
-source while SIMBAD carries both components distinctly). Chain
+source while SIMBAD carries both components distinctly). When SIMBAD
+lists the other side with no source at all, Gaia never resolved it: the
+owner keeps the source and the loser unbinds, ahead of geometry however
+decisive (π Cep: chain geometry through C 58″ off put A's G = 4.3 source
+on B). A side SIMBAD does not list leaves the blend skipped. Chain
 geometry through a wide reference is too noisy for the 1″ floor in
 exactly these systems, which is why identity gets to overrule it. A
 letter_sources conflict on a letter that is itself part of a skipped
