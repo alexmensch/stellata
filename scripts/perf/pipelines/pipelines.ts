@@ -2,7 +2,7 @@
 
 import { chromium, type Browser } from 'playwright';
 import {
-  BootError, DEFAULT_CHROME_ARGS, SettleTimeout, probeAdapters, unreachableUrl, visitSettled,
+  BootError, DEFAULT_CHROME_ARGS, SettleTimeout, drainDevice, probeAdapters, unreachableUrl, visitSettled,
 } from '../page-protocol';
 import { BROWSER_CHANNEL } from '../run-pure';
 import { SCENARIOS, SCENARIO_NAMES, scenarioUrl, type ScenarioName } from '../scenarios';
@@ -29,9 +29,8 @@ async function visit(
           page.on('pageerror', (error) => { diagnostics.push(pageErrorDiagnostic(error.message)); });
         },
       },
-      // The probe comes after the settle, so every pipeline the vantage
-      // builds has reported; its WebGL branch opens a throwaway context.
       async ({ page }) => {
+        await drainDevice(page);
         return judgeVisit(diagnostics, await probeAdapters(page), args.software);
       });
   } catch (e) {

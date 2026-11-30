@@ -155,6 +155,18 @@ export async function visitSettled<T>(
   }
 }
 
+/** Resolves once the device has finished every submitted command and a task
+ *  has run after it, so a device error dispatched late has been logged. */
+export function drainDevice(page: Page): Promise<void> {
+  return page.evaluate(async () => {
+    const renderer = (window as unknown as PerfWindow).stellata.renderer as unknown as {
+      backend: { device: { queue: { onSubmittedWorkDone(): Promise<void> } } };
+    };
+    await renderer.backend.device.queue.onSubmittedWorkDone();
+    await new Promise((done) => { setTimeout(done, 0); });
+  });
+}
+
 export function probeAdapters(page: Page): Promise<AdapterProbe> {
   return page.evaluate(async () => {
     const s = (window as unknown as PerfWindow).stellata;
