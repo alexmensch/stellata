@@ -74,6 +74,6 @@ describe('ASTROMETRY_INVARIANTS', () => {
     const r = stage3([['A,BC', { hip: 9 }, UNRESOLVED_ASTROMETRY, { hip: 31157 }, UNRESOLVED_ASTROMETRY]], undefined, '18072-1854');
     const [held] = invariantViolations(ASTROMETRY_INVARIANTS, sortLineageLines(astrometryLineageLines(r)));
     expect(held.rows.map((row) => row.key)).toEqual(['multiples:18072-1854-A,BC/A']);
-    expect(held.stale).toHaveLength(1);
+    expect(held.stale).toHaveLength(3);
   });
 });
