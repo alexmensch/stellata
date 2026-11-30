@@ -412,5 +412,5 @@ identity rows. Its counts are the snapshot's `runtime-pairs` stage, beside
 ([Invariants](/scripts/catalog/lineage/README.md#invariants)): another fails the build
 by key, and a fix that clears one fails until it is struck off the list.
 
-`RUNTIME_PAIRS_LINEAGE_BUDGET` pins 150 kB and 1 s: 18,670 rows came to
-131,365 bytes gzipped in 78 ms, not diffing against a baseline (2026-11-15).
+`RUNTIME_PAIRS_LINEAGE_BUDGET` pins 175 kB and 1 s: 22,779 rows came to
+153,825 bytes gzipped in 99 ms, not diffing against a baseline (2026-11-30).

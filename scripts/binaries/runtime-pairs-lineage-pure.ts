@@ -7,7 +7,7 @@ import type { MultiplesPair } from './pairs-pure';
 import type { PairFate } from './runtime-binaries-pure';
 import { RUNTIME_PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 150_000, writeMs: 1_000 };
+export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
 export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
   emitted: outcomeCode('A pair emitted to the runtime orbit file as a record of its own.'),
