@@ -4,7 +4,9 @@ import { chromium, type Page } from 'playwright';
 import { survivorPct, type SurvivorReport } from '../../src/client/debug/survivor-counts';
 import { ARG_DEFAULTS, parseSurvivorsArgs, type SurvivorsArgs } from './args';
 import { gitMeta } from './checkout';
-import { DEFAULT_CHROME_ARGS, probeAdapters, visitSettled, type PerfWindow } from './page-protocol';
+import {
+  DEFAULT_CHROME_ARGS, probeAdapters, unreachableUrl, visitSettled, type PerfWindow,
+} from './page-protocol';
 import { writeRunFile } from './run-file/run-file';
 import { BROWSER_CHANNEL, runProvenance } from './run-pure';
 import {
@@ -45,6 +47,11 @@ export async function main(): Promise<number> {
   } catch (e) {
     console.error(`${e instanceof Error ? e.message : String(e)}\n`
       + 'usage: pnpm run survivors -- [--url <base>] [--json <path.json.gz>]');
+    return 2;
+  }
+  const down = await unreachableUrl(args.url);
+  if (down !== null) {
+    console.error(`survivors: ${down}`);
     return 2;
   }
 

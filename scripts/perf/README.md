@@ -126,9 +126,9 @@ pnpm run survivors -- [--url http://localhost:5173] [--json <path>.json.gz]
 ```
 
 It visits every canon vantage on WebGPU at the runner's own default viewport
-and device pixel ratio, so there is nothing to select. An unknown flag is a
-usage error, exit 2 — `parseArgs` runs `strict` here for the same reason the
-runner's does. Exit 1 is a boot that came up without the seam.
+and device pixel ratio, so there is nothing to select. An unknown flag or an
+unreachable `--url` is a usage error, exit 2 — `parseArgs` runs `strict` here
+for the same reason the runner's does. Exit 1 is a boot that came up without the seam.
 
 **`--json` writes schema `stellata-survivors/1`**: the `run` provenance block
 a perf file carries — timestamps, argv, the commit pair and dirty flag,

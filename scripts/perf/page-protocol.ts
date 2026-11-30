@@ -1,6 +1,6 @@
-// Every page.evaluate this folder makes — boot, settle snapshot, adapter
-// probe, rAF probe, the priceFrame call — and visitSettled, the per-vantage
-// visit survivors.ts and pipelines/ share. See README.md.
+// Every page.evaluate this folder makes — boot, settle, probes, priceFrame —
+// the --url preflight, and visitSettled, the per-vantage visit survivors.ts
+// and pipelines/ share. See README.md.
 
 import type { Browser, BrowserContext, Page } from 'playwright';
 import type {
@@ -24,6 +24,21 @@ export class SettleTimeout extends Error {}
 /** The switches every Chromium this folder launches needs to reach a real
  *  GPU adapter. Composed with any `--chrome-arg` the caller typed. */
 export const DEFAULT_CHROME_ARGS = ['--ignore-gpu-blocklist', '--enable-unsafe-webgpu'];
+const REACHABILITY_TIMEOUT_MS = 5000;
+
+/** Why `url` cannot be served from, or null when it can. */
+export async function unreachableUrl(url: string): Promise<string | null> {
+  let reason: string;
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(REACHABILITY_TIMEOUT_MS) });
+    if (response.ok) return null;
+    reason = `HTTP ${response.status}`;
+  } catch (e) {
+    reason = (e as Error).message;
+  }
+  return `${url} is not reachable (${reason}). Nothing here starts a dev server — point --url at the one that is running.`;
+}
+
 export const BOOT_TIMEOUT_MS = 120_000;
 export const SETTLE_TIMEOUT_MS = 120_000;
 

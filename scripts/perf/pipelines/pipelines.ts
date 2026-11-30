@@ -2,7 +2,7 @@
 
 import { chromium, type Browser } from 'playwright';
 import {
-  BootError, DEFAULT_CHROME_ARGS, SettleTimeout, probeAdapters, visitSettled,
+  BootError, DEFAULT_CHROME_ARGS, SettleTimeout, probeAdapters, unreachableUrl, visitSettled,
 } from '../page-protocol';
 import { BROWSER_CHANNEL } from '../run-pure';
 import { SCENARIOS, SCENARIO_NAMES, scenarioUrl, type ScenarioName } from '../scenarios';
@@ -47,6 +47,11 @@ export async function main(): Promise<number> {
   } catch (e) {
     console.error(`${e instanceof Error ? e.message : String(e)}\n`
       + 'usage: pnpm run check:pipelines -- [--url http://localhost:5173] [--software]');
+    return 2;
+  }
+  const down = await unreachableUrl(args.url);
+  if (down !== null) {
+    console.error(`check:pipelines: ${down}`);
     return 2;
   }
 

@@ -53,6 +53,7 @@ import {
   readRecordCount,
   runDifferential,
   seedDismissals,
+  unreachableUrl,
 } from './page-protocol';
 import {
   PERF_SCHEMA,
@@ -70,7 +71,6 @@ import {
 
 const MARKER = resolve(REPO_ROOT, PERF_GO_MARKER_NAME);
 const MARKER_MAX_AGE_MS = PERF_GO_MAX_AGE_S * 1000;
-const REACHABILITY_TIMEOUT_MS = 5000;
 
 const EXIT = { ok: 0, failed: 1, usage: 2, unarmed: 3 } as const;
 
@@ -83,15 +83,6 @@ function consumeMarker(): MarkerVerdict {
   const ageMs = exists ? Date.now() - statSync(MARKER).mtimeMs : 0;
   if (exists) unlinkSync(MARKER);
   return markerVerdict(exists, ageMs, MARKER_MAX_AGE_MS);
-}
-
-async function unreachable(url: string): Promise<string | null> {
-  try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(REACHABILITY_TIMEOUT_MS) });
-    return response.ok ? null : `HTTP ${response.status}`;
-  } catch (e) {
-    return (e as Error).message;
-  }
 }
 
 function priceFrameOptions(a: RunArgs): PriceFrameOptions {
@@ -430,9 +421,9 @@ export async function main(): Promise<number> {
     return EXIT.ok;
   }
 
-  const down = await unreachable(args.url);
+  const down = await unreachableUrl(args.url);
   if (down !== null) {
-    console.error(`perf: ${args.url} is not reachable (${down}). The runner never starts a dev server — point --url at the one that is running.`);
+    console.error(`perf: ${down}`);
     return EXIT.usage;
   }
 
