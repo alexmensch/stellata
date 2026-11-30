@@ -190,4 +190,6 @@ jobs:
           fi
           pnpm exec vite --port 5199 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
           for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:5199/app && break; sleep 1; done
-          pnpm run check:pipelines -- --url http://localhost:5199 --software
+          pnpm run check:pipelines -- --url http://localhost:5199 --software || {
+            echo '--- vite log ---'; cat "$RUNNER_TEMP/vite.log"; exit 1
+          }
