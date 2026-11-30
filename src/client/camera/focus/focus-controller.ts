@@ -433,7 +433,8 @@ export class FocusController implements FocusOps {
     this.deps.bus.emit('state');
   }
 
-  /** Star-focused recentre: pivot the floating origin onto the star AND update the focus-state book-keeping (focusedStar, per-star
+  /** Star-focused recentre: pivot the floating origin onto the star AND
+   *  update the focus-state book-keeping (focusedStar, per-star
    *  minDistance, planet-system reload). No 'focus' / 'state' event
    *  emit — setFocus fires those when the camera has landed. */
   private recenterFocusToStar(newIdx: number): THREE.Vector3 | null {
