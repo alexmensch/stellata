@@ -55,7 +55,8 @@ runner refuses the attitude indicator's WebGL context ("OES_packed_depth_stencil
 support is required", with or without `--use-angle=swiftshader
 --enable-unsafe-swiftshader`), so `main()` throws and no vantage boots;
 stellata-8cg.81 takes that last WebGL renderer out of boot, which unblocks it.
-Run it against the dev server before pushing a render-path change.
+Run it without `--software` against the dev server before pushing a
+render-path change ([Render rules](/docs/render-rules.md)).
 
 **`--software` runs it on SwiftShader** (Chromium's CPU WebGPU adapter).
 Chromium validates WGSL with its own compiler before any adapter sees it,

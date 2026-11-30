@@ -22,6 +22,12 @@ linear in pixels — and the largest costs are passes that touch every
 pixel whether or not anything visible is in them. Doing less work per
 pixel and skipping work that cannot reach a pixel is the whole programme.
 
+**Before pushing a render-path change, run `pnpm run check:pipelines` on
+the real GPU (no `--software`)** against the dev server. It boots every
+canon vantage and fails on any pipeline the device rejects — a class tsc
+and vitest cannot see. No CI job runs it until stellata-uadc.79
+([WebGPU pipelines compile](/scripts/perf/pipelines/README.md)).
+
 ## 1. Draw at visible count, not catalogue count
 
 **Rule.** An instanced population feeds its draw a compacted index of the
