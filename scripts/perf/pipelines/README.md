@@ -19,10 +19,20 @@ builds the pipeline. A pipeline built only on interaction — chart mode,
 OBSERVE, the extinction refill a camera move triggers — is outside it.
 
 Each vantage goes through `visitSettled` (`../page-protocol.ts`), the boot
-and render-gate settle `pnpm run survivors` uses, at `PIPELINE_VIEWPORT`:
-pipelines do not depend on pixel count, and a software rasteriser's boot
-does — SwiftShader takes 40–75 s per vantage at the runner's 4 Mpx default
-and 10–13 s at 640 × 400. A settled gate says the app stopped asking for
+and render-gate settle `pnpm run survivors` uses, at `PIPELINE_VIEWPORT`
+(640 × 400, dpr 1). A software rasteriser's boot scales with pixel count —
+SwiftShader takes 40–75 s per vantage at the runner's 4 Mpx default and
+10–13 s here — and the pipeline set barely does: the only part that tracks
+resolution is the exposure reduction chain
+(`/src/client/webgpu/hdr/reduction-webgpu.ts`), whose level count follows
+`reductionChainSizes` and whose every level bakes its source size into its
+shader. 640 × 400 builds four levels — the first, two fp16 middle levels,
+the fp32 tile level — so every level shape compiles; a larger frame adds
+middle levels that differ only in those constants. Measured by listing
+three's pipeline cache at `sol` and `mw120`, 640 × 400 @1 against
+1280 × 800 @2 on SwiftShader: compute and vertex programs identical, two
+more fragment programs and two more pipelines at the larger size, both
+reduction levels. A settled gate says the app stopped asking for
 frames, not that the device has reported, so the verdict waits for
 `drainDevice` — the queue's submitted work done, then one task. It reads no
 pixels and no clock, only two error channels:
