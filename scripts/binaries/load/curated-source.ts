@@ -1,8 +1,8 @@
-// The binaries pipeline's three hand-curated tables, declared.
+// The binaries pipeline's hand-curated tables, declared.
 
 import { defineSource } from '../../util/sources/source';
 import {
-  parseAstrometryExclusions, parseComponentSptypeOverrides, parseOrb6ComponentOverrides,
+  parseAstrometryExclusions, parseComponentSptypeOverrides, parseOpticalPairRejections, parseOrb6ComponentOverrides,
 } from './curated-pure';
 
 const HINT = 'It is hand-curated: complete or correct the row, or comment it out with `#` (data/binaries/README.md).';
@@ -23,4 +23,10 @@ export const ASTROMETRY_EXCLUSIONS = defineSource({
   file: 'data/binaries/astrometry_exclusions.tsv',
   hint: HINT,
   parse: (input) => parseAstrometryExclusions(input.text(), input),
+});
+
+export const OPTICAL_PAIR_REJECTIONS = defineSource({
+  file: 'data/binaries/optical_pair_rejections.tsv',
+  hint: HINT,
+  parse: (input) => parseOpticalPairRejections(input.text(), input),
 });

@@ -49,6 +49,9 @@ function opticalTiers<const T extends { readonly [K in keyof T]: TierProperties<
 
 /** Each tag, in the cascade's order, whether it keeps the pair, and its lineage code's description (`../pairs-lineage-pure.ts`). */
 export const OPTICAL_VIA_PROPERTIES = opticalTiers({
+  curated_rejected: {
+    physical: false, description: 'Stage 5 rejected the pair: the literature refutes it, listed in data/binaries/optical_pair_rejections.tsv.',
+  },
   wds_notes_kept: {
     physical: true, description: `Stage 5 kept the pair on a WDS note flag marking it physical (${listed(WDS_NOTES_PHYSICAL_CHARS)}).`,
   },
@@ -214,11 +217,13 @@ export interface PairContext {
   readonly systemPm: PmAnchor | null;
   readonly totalMassMsun: number;
   readonly orbitalPmBudgetKmS: number;
+  readonly curatedRejection: boolean;
 }
 
 /** The tiers in order; the first verdict wins. */
 export function classifyPairOptical(p: DecomposedPair, ctx: PairContext, indices: IdentifierIndices): OpticalVia {
   const { pair, primary, secondary } = p;
+  if (ctx.curatedRejection) return 'curated_rejected';
   const notes = [...pair.notes.toUpperCase()];
   if (notes.some((ch) => WDS_NOTES_OPTICAL_CHARS.has(ch))) return 'wds_notes_rejected';
   if (notes.some((ch) => WDS_NOTES_PHYSICAL_CHARS.has(ch))) return 'wds_notes_kept';

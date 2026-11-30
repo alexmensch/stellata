@@ -12,12 +12,14 @@ import { SIMBAD_WDS_XIDS } from '../../catalog/membership/binding/simbad-wds-xid
 import { bandCheck, type RowBand } from '../../refresh/pull/gates-pure';
 import type { Check } from '../../util/emit-artifacts';
 import { fold } from '../../util/counts/tally-pure';
-import type { ComponentKey, DiscovererKey } from '../component-tokens-pure';
+import type { ComponentKey, DiscovererKey, PairRowKey } from '../component-tokens-pure';
 import { parseAthygRows, type AthygRow } from './athyg-pure';
 import {
   BLANK_RESCUE_OUTCOMES, rescueBlankComponents, type BlankRescueDecision,
 } from './blank-rescue-pure';
-import { ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, ORB6_COMPONENT_OVERRIDES } from './curated-source';
+import {
+  ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
+} from './curated-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
   buildIndices, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
@@ -74,6 +76,7 @@ export interface Stage1Inputs {
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
   readonly astrometryExclusions: ReadonlyMap<string, string>;
+  readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
   readonly simbadSptypeByOid: ReadonlyMap<number, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
@@ -99,6 +102,8 @@ export interface ReferenceCatalogs {
   /** README.md#the-manifest */
   readonly manifestStars: readonly ManifestStar[];
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
+  /** Pair rows Stage 5 rejects before any measured tier, each with its reason. */
+  readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
   readonly wdsDedup: readonly WdsDedupDecision[];
   readonly orb6Grades: readonly Orb6GradeOutcome[];
   readonly orb6Overrides: readonly Orb6OverrideOutcome[];
@@ -160,6 +165,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     indices: Object.freeze(indices),
     manifestStars: manifest.stars,
     simbadWdsXids: inputs.simbadWdsXids,
+    opticalPairRejections: inputs.opticalPairRejections,
     wdsDedup: Object.freeze([...deduped.decisions]),
     orb6Grades: Object.freeze([...inputs.orb6.grades]),
     orb6Overrides: Object.freeze([...overridden.outcomes]),
@@ -194,6 +200,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     nss: parseNssOrbits(GAIA_NSS.read(), GAIA_NSS),
     astrometry,
     astrometryExclusions: ASTROMETRY_EXCLUSIONS.read(),
+    opticalPairRejections: OPTICAL_PAIR_REJECTIONS.read(),
     simbadWdsXids: simbadXids,
     simbadSptypeByOid: SIMBAD_WDS_SPTYPE.read(),
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),

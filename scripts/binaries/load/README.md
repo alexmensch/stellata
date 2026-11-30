@@ -23,10 +23,12 @@ scripts/binaries/load/
                                the MscLookup, and the MSC element checks
                                (period, t0, renderable).
   msc-source.ts                MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS.
-  curated-pure.ts              The three hand-curated tables.
+  curated-pure.ts              The four hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
-                               ASTROMETRY_EXCLUSIONS.
+                               ASTROMETRY_EXCLUSIONS,
+                               OPTICAL_PAIR_REJECTIONS (Stage 5's
+                               curated tier, carried through).
   gaia-pure.ts                 The curated astrometry exclusions and the NSS
                                orbit columns; NSS_SOLUTION_TYPES, one table naming
                                what each solution type's columns constrain,
@@ -60,7 +62,7 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty inputs. Seven are declared here. The WDS summary and ORB6 are
+Twenty-one inputs. Eight are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
 pull reads too, with the duplicate-row collapse and `measuredOffset`. Eight are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG

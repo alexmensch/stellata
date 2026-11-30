@@ -14,7 +14,9 @@ import { columnTable } from '../util/tsv/table-pure';
 import { componentKey } from './component-tokens-pure';
 import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
-import { ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, ORB6_COMPONENT_OVERRIDES } from './load/curated-source';
+import {
+  ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
+} from './load/curated-source';
 import { mscPairKey } from './load/msc-pure';
 import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
 import { runStages, type StageResults } from './build-binaries';
@@ -43,7 +45,7 @@ import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term
 import { TYCHO2 } from '../catalog/tycho2-source';
 
 const INPUTS = [
-  WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS,
+  WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
   MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
   ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
 ];

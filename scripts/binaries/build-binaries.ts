@@ -61,7 +61,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const orbits = attachStage4(astrometry, reference);
   for (const line of stage4Report(orbits)) log(line);
   const masses = pairMasses(astrometry.pairs, reference.indices);
-  const optical = attachStage5(astrometry, orbits, masses, reference.indices);
+  const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
   for (const line of stage5Report(optical)) log(line);
   const multiples = attachStage6(astrometry, orbits, optical, reference);
   for (const line of stage6Report(multiples)) log(line);

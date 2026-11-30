@@ -33,6 +33,7 @@ function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
       ['99', gaia5pRow({ sourceId: '99' })],
     ]),
     astrometryExclusions: new Map([['99', 'blend']]),
+    opticalPairRejections: new Map(),
     simbadWdsXids: new Map(),
     simbadSptypeByOid: new Map(),
     componentSptypeOverrides: new Map(),

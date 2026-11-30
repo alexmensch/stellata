@@ -149,6 +149,17 @@ Europhysics Letters 97, 34008 · [doi:10.1209/0295-5075/97/34008](https://doi.or
 | B-V -> Teff relation | Teff = 4600 (1/(0.92(B-V)+1.7) + 1/(0.92(B-V)+0.62)) K | verified | p. 4, eq. 14 | “it can be use to estimate the temperature from the widely used color index B − V … After this fine tuning, the final result is:” |
 | B-V -> Teff relation derived from black-body colour temperatures (eq. 14: eq. 12 with γ fine-tuned), reported comparable to published stellar relations; no validity range stated | Teff = 4600 (1/(0.92(B-V)+1.7) + 1/(0.92(B-V)+0.62)) | verified | p. 4, eq. (14) | “After this fine tuning, the final result is: … comparable to other results in the literature (for a com- … parison, see [8] where B − V vs. T data for different stars … are represented together with several fittings)” |
 
+<a id="benedict1999"></a>
+### Benedict 1999 — Interferometric Astrometry of Proxima Centauri and Barnard's Star Using Hubble Space Telescope Fine Guidance Sensor 3: Detection Limits for Substellar Companions
+
+AJ 118, 1086 (1999) · [arXiv:astro-ph/9905318](https://arxiv.org/abs/astro-ph/9905318)
+
+- **Copy:** not held — added without a copy; needs a download from arXiv
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| The possible companion to Proxima Cen detected by the HST FOS in coronagraphic mode is not confirmed by FGS astrometry |  | unverified |  |  |
+
 <a id="benedict2002"></a>
 ### Benedict 2002 — Astrometry with the Hubble Space Telescope: A Parallax of the Fundamental Distance Calibrator delta Cephei
 
@@ -1957,6 +1968,17 @@ ApJ 500, 525 · [doi:10.1086/305772](https://doi.org/10.1086/305772) · [arXiv:a
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | polar reddening: the map's own E(B−V) at the Galactic poles, and the older values it reviews | E(B−V) = 0.015 (NGP) / 0.018 (SGP); older claims E(B−V) ≈ 0.02–0.05 (A(B) ≈ 0.1–0.2), some none | verified | p. 35, Sect. 7.3; p. 34 | “Our estimated reddening, averaged over 10◦ in diameter, is E(B−V ) = 0.015 mag at the NGP and E(B−V ) = 0.018 mag at the SGP … Some authors have claimed that the Galactic poles are essentially free of reddening, whereas others claim a reddening of order E(B−V ) ≈ 0.02 − 0.05 mag, corresponding to an extinction A(B) ≈ 0.1 − 0.2 mag.” |
+
+<a id="schultz1998"></a>
+### Schultz 1998 — A Possible Companion to Proxima Centauri
+
+AJ 115, 345-350 (1998)
+
+- **Copy:** not held — added without a copy; needs a hand download
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| HST FOS coronagraphic images show excess light interpretable as a substellar object within 0.5″ of Proxima Cen |  | unverified |  |  |
 
 <a id="simondiaz2011"></a>
 ### Simón-Díaz 2011 — A third massive star component in the σ Orionis AB system

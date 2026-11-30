@@ -44,6 +44,7 @@ interface Case {
   primaryAst?: ComponentAstrometry;
   secondaryAst?: ComponentAstrometry;
   systemPm?: PairContext['systemPm'];
+  curatedRejection?: boolean;
 }
 
 function classify(c: Case = {}) {
@@ -63,8 +64,15 @@ function classify(c: Case = {}) {
     systemPm: c.systemPm ?? null,
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     orbitalPmBudgetKmS: c.budget ?? 0,
+    curatedRejection: c.curatedRejection ?? false,
   }, ix);
 }
+
+describe('classifyPairOptical: curated rejection', () => {
+  it('rejects a listed pair before any other tier, a WDS physical flag and an orbit included', () => {
+    expect(classify({ curatedRejection: true, notes: 'V   ', orbitVia: 'orb6' })).toBe('curated_rejected');
+  });
+});
 
 describe('classifyPairOptical: WDS notes', () => {
   it('keeps on T / V / Z, rejects on S / U / X / Y, and a reject char wins', () => {
@@ -294,7 +302,7 @@ describe('orbitalPmBudgetKmS', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
+      'curated_rejected', 'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
     ]);
   });
 });

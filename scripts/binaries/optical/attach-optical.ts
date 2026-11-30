@@ -4,6 +4,7 @@ import { fold, share, sumOf, type Share } from '../../util/counts/tally-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { systemParallaxAnchors, systemPmAnchors } from '../astrometry/system-anchors-pure';
+import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
@@ -18,6 +19,7 @@ export interface Stage5Result {
 /** `masses` is each pair's total mass in M☉ (`../masses/`). */
 export function attachStage5(
   stage3: Stage3Result, stage4: Stage4Result, masses: ReadonlyMap<DecomposedPair, number>, indices: IdentifierIndices,
+  rejections: ReadonlyMap<PairRowKey, string>,
 ): Stage5Result {
   const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry);
   const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
@@ -33,6 +35,7 @@ export function attachStage5(
       systemPm: pmAnchors.get(wdsId) ?? null,
       totalMassMsun: masses.get(p)!,
       orbitalPmBudgetKmS: orbitalPmBudgetKmS(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
+      curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
     }, indices));
   }
   return Object.freeze({ optical });
