@@ -45,7 +45,7 @@ export function pageErrorDiagnostic(message: string): string {
 export type VisitOutcome =
   | { readonly kind: 'clean'; readonly adapter: string }
   | { readonly kind: 'diagnostics'; readonly adapter: string; readonly lines: readonly string[] }
-  | { readonly kind: 'boot-failed'; readonly reason: string }
+  | { readonly kind: 'boot-failed'; readonly reason: string; readonly consoleTail: readonly string[] }
   | { readonly kind: 'not-software'; readonly adapter: string };
 
 export interface VisitResult {
@@ -62,6 +62,12 @@ export function judgeVisit(
   if (requireSoftware && softwareWebGpu(probe.webgpu) === null) return { kind: 'not-software', adapter };
   if (diagnostics.length > 0) return { kind: 'diagnostics', adapter, lines: diagnostics };
   return { kind: 'clean', adapter };
+}
+
+const BOOT_CONSOLE_TAIL = 20;
+
+export function bootFailed(reason: string, consoleLines: readonly string[]): VisitOutcome {
+  return { kind: 'boot-failed', reason, consoleTail: consoleLines.slice(-BOOT_CONSOLE_TAIL) };
 }
 
 export function pipelineExitCode(results: readonly VisitResult[]): 0 | 1 {
@@ -83,7 +89,7 @@ export function describeOutcome({ scenario, outcome }: VisitResult): string {
         + `on ${outcome.adapter}\n${distinct.map((l) => `  ${l}`).join('\n')}`;
     }
     case 'boot-failed':
-      return `${scenario}: boot failed — ${outcome.reason}`;
+      return [`${scenario}: boot failed — ${outcome.reason}`, ...outcome.consoleTail.map((l) => `  ${l}`)].join('\n');
     case 'not-software':
       return `${scenario}: --software asked for SwiftShader and the page got ${outcome.adapter}`;
   }

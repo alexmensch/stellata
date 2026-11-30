@@ -7,7 +7,7 @@ import {
 import { BROWSER_CHANNEL } from '../run-pure';
 import { SCENARIOS, SCENARIO_NAMES, scenarioUrl, type ScenarioName } from '../scenarios';
 import {
-  PIPELINE_VIEWPORT, SOFTWARE_ADAPTER_ARGS, describeOutcome, isRendererDiagnostic, judgeVisit,
+  PIPELINE_VIEWPORT, SOFTWARE_ADAPTER_ARGS, bootFailed, describeOutcome, isRendererDiagnostic, judgeVisit,
   pageErrorDiagnostic, parsePipelinesArgs, pipelineExitCode, type PipelinesArgs, type VisitOutcome, type VisitResult,
 } from './pipelines-pure';
 
@@ -17,6 +17,7 @@ async function visit(
   scenario: ScenarioName,
 ): Promise<VisitOutcome> {
   const diagnostics: string[] = [];
+  const consoleLines: string[] = [];
   try {
     return await visitSettled(
       browser, scenarioUrl(args.url, SCENARIOS[scenario].blob),
@@ -24,6 +25,7 @@ async function visit(
         viewport: PIPELINE_VIEWPORT,
         beforeBoot: (page) => {
           page.on('console', (m) => {
+            consoleLines.push(`[${m.type()}] ${m.text()}`);
             if (isRendererDiagnostic(m.type(), m.text())) diagnostics.push(m.text());
           });
           page.on('pageerror', (error) => { diagnostics.push(pageErrorDiagnostic(error.message)); });
@@ -34,7 +36,7 @@ async function visit(
         return judgeVisit(diagnostics, await probeAdapters(page), args.software);
       });
   } catch (e) {
-    if (e instanceof BootError || e instanceof SettleTimeout) return { kind: 'boot-failed', reason: e.message };
+    if (e instanceof BootError || e instanceof SettleTimeout) return bootFailed(e.message, consoleLines);
     throw e;
   }
 }

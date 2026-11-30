@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ARG_DEFAULTS, ArgError } from '../args';
 import {
-  describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, pageErrorDiagnostic, parsePipelinesArgs,
+  bootFailed, describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, pageErrorDiagnostic, parsePipelinesArgs,
   pipelineExitCode, type VisitResult,
 } from './pipelines-pure';
 import { describeWebGpu } from '../run-pure';
@@ -95,7 +95,7 @@ describe('pipelineExitCode', () => {
   it('is 1 on any other outcome', () => {
     for (const outcome of [
       { kind: 'diagnostics', adapter: METAL_NAME, lines: [FAILED] },
-      { kind: 'boot-failed', reason: 'gate: no-adapter' },
+      { kind: 'boot-failed', reason: 'gate: no-adapter', consoleTail: [] },
       { kind: 'not-software', adapter: METAL_NAME },
     ] as const) {
       expect(pipelineExitCode([clean, { scenario: 'lg', outcome }])).toBe(1);
@@ -113,6 +113,15 @@ describe('describeOutcome', () => {
       `sol: 3 renderer diagnostic(s), 2 distinct, on ${METAL_NAME}`,
       `  ${UNCAPTURED}`,
       `  ${FAILED}`,
+    ]);
+  });
+
+  it('prints a boot failure with the last console lines the page logged', () => {
+    const lines = Array.from({ length: 25 }, (_, i) => `[log] line ${i}`);
+    const text = describeOutcome({ scenario: 'sol', outcome: bootFailed('not booted after 120000 ms', lines) });
+    expect(text.split('\n')).toEqual([
+      'sol: boot failed — not booted after 120000 ms',
+      ...lines.slice(5).map((l) => `  ${l}`),
     ]);
   });
 
