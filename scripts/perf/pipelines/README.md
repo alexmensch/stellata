@@ -35,16 +35,16 @@ more fragment programs and two more pipelines at the larger size, both
 reduction levels. A settled gate says the app stopped asking for
 frames, not that the device has reported, so the verdict waits for
 `drainDevice` — the queue's submitted work done, then one task. It reads no
-pixels and no clock, only two error channels:
-every console error three logs (its `THREE.` prefix — a failed pipeline,
-its WGSL diagnostics, every uncaptured device error, and the node-graph and
-binding errors `THREE.TSL` and the `THREE.WebGPU*Utils` report), plus every
-uncaught page exception, since a node-graph build that throws never reaches
-the WGSL compiler. Exit **0** clean · **1**
-any diagnostic, a boot that failed or never settled, or `--software`
-landing on a hardware WebGPU adapter (judged on WebGPU alone: WebGL's
-renderer says nothing about which adapter WebGPU got) · **2** bad flags or an unreachable
-`--url`.
+pixels and no clock, only two error channels: every console error three
+logs (its `THREE.` prefix — a failed pipeline, its WGSL diagnostics, every
+uncaptured device error, and the node-graph and binding errors `THREE.TSL`
+and the `THREE.WebGPU*Utils` report), plus every uncaught page exception,
+since a node-graph build that throws never reaches the WGSL compiler.
+
+Exit **0** clean · **1** any diagnostic, a boot that failed or never
+settled, or `--software` landing on a hardware WebGPU adapter (judged on
+WebGPU alone: WebGL's renderer says nothing about which adapter WebGPU got)
+· **2** bad flags or an unreachable `--url`.
 
 ```
 pnpm run check:pipelines -- [--url http://localhost:5173] [--software]
