@@ -339,6 +339,7 @@ placement re-applied on top of the fresh baselines.
 `cadenceReport(ctx)` prices the pairs the walk animated, off `ΔR`
 differenced over the last rendered frame rather than the periapsis peak
 the LOD gate holds. `../render-gate/cadence/README.md` owns it.
+
 ## Partial re-upload
 
 The walk can only touch the ~6.5k catalog slots that are members of a
