@@ -4,10 +4,10 @@ import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
-import type { ComponentAstrometry, PairAstrometry } from '../astrometry/routes-pure';
+import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
-import type { Parallax, PmAnchor } from '../astrometry/system-anchors-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
+import { GAIA_ASTROMETRY, type GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
@@ -112,10 +112,26 @@ export function cpmBaselineVerdict(pair: WdsPair, pmraMasyr: number | null, pmde
   return null;
 }
 
-/** Its Gaia 5p row, unless the catalogue's distrust gate flags the fit: an untrusted parallax tiers as no Gaia row. */
-function trustedGaiaFor(c: ResolvedComponent, indices: IdentifierIndices): GaiaAstrometryRow | null {
-  const row = c.gaia === null ? undefined : indices.srcToAstrometry.get(c.gaia.value);
-  return row === undefined || gaia5pUnreliable(row) ? null : row;
+function gaiaFor(c: ResolvedComponent, indices: IdentifierIndices): GaiaAstrometryRow | null {
+  return c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
+}
+
+/** README.md#distrusted-gaia-fits: flagged by the catalogue's gate and not refit to an NSS centre of mass. */
+export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<IdentifierIndices, 'srcToNss'>): boolean {
+  return gaia5pUnreliable(row) && !indices.srcToNss.has(row.ref.row);
+}
+
+function measuredOffDistrustedGaia(a: MeasuredAstrometry, indices: IdentifierIndices): boolean {
+  if (a.from.source !== GAIA_ASTROMETRY || a.from.kind !== 'one') return false;
+  const row = indices.srcToAstrometry.get(a.from.row as string);
+  return row !== undefined && gaiaFitDistrusted(row, indices);
+}
+
+/** A side's Stage 3 parallax as the system anchor may carry it: one read off a distrusted Gaia fit yields to the star's HIP2 row, else to nothing. */
+export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
+  if (!measuredOffDistrustedGaia(a, indices)) return measuredParallax(a);
+  const side = sideParallax(c, indices);
+  return side.kind === 'measured' ? side.parallax : null;
 }
 
 function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
@@ -123,14 +139,18 @@ function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax 
   return row === undefined || row.plxMas === null ? null : { parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas };
 }
 
-/** Its trusted Gaia 5p row's positive parallax, else its HIP2 row's. */
-function ownParallax(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  const gaia = trustedGaiaFor(c, indices);
-  if (gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0) {
-    return { parallaxMas: gaia.parallaxMas, parallaxErrorMas: gaia.parallaxErrorMas };
+/** A side's parallax as a rejection may read it: a trusted Gaia fit, else its HIP2 row; `distrusted` when only a distrusted fit measures it. */
+type SideParallax = { readonly kind: 'measured'; readonly parallax: Parallax } | { readonly kind: 'distrusted' | 'none' };
+
+function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): SideParallax {
+  const gaia = gaiaFor(c, indices);
+  const gaiaPositive = gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0;
+  if (gaiaPositive && !gaiaFitDistrusted(gaia, indices)) {
+    return { kind: 'measured', parallax: { parallaxMas: gaia.parallaxMas!, parallaxErrorMas: gaia.parallaxErrorMas } };
   }
   const hip2 = hip2Anchor(c, indices);
-  return hip2 !== null && hip2.parallaxMas > 0.0 ? hip2 : null;
+  if (hip2 !== null && hip2.parallaxMas > 0.0) return { kind: 'measured', parallax: hip2 };
+  return { kind: gaiaPositive ? 'distrusted' : 'none' };
 }
 
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
@@ -164,10 +184,14 @@ export function pairBeyondSeparationLimit(
   rhoArcsec: number | null, indices: IdentifierIndices,
 ): boolean {
   for (const [c, other] of [[primary, secondary], [secondary, primary]] as const) {
-    const own = ownParallax(c, indices);
-    if (own === null || own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
+    const side = sideParallax(c, indices);
+    if (side.kind !== 'measured') continue;
+    const own = side.parallax;
+    if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
     if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
-    const otherPar = ownParallax(other, indices) ?? systemParallax;
+    const otherSide = sideParallax(other, indices);
+    if (otherSide.kind === 'distrusted') continue;
+    const otherPar = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
     if (otherPar === null || otherPar.parallaxMas <= 0.0) continue;
     if (separationExceedsLimit(own, otherPar, rhoArcsec)) return true;
   }
@@ -235,13 +259,17 @@ export function classifyPairOptical(p: DecomposedPair, ctx: PairContext, indices
 
   if (pairBeyondSeparationLimit(primary, secondary, ctx.systemParallax, pair.rhoLast, indices)) return 'sep_limit_rejected';
 
-  const pGaia = trustedGaiaFor(primary, indices);
-  const sGaia = trustedGaiaFor(secondary, indices);
-  if (pGaia !== null && sGaia !== null) {
-    const v = bothGaiaVerdict(pGaia, sGaia, pair.rhoLast, ctx.totalMassMsun, ctx.orbitalPmBudgetKmS);
-    if (v !== null) return `gaia_${v}`;
+  const pRow = gaiaFor(primary, indices);
+  const sRow = gaiaFor(secondary, indices);
+  if (pRow !== null && sRow !== null) {
+    const v = bothGaiaVerdict(pRow, sRow, pair.rhoLast, ctx.totalMassMsun, ctx.orbitalPmBudgetKmS);
+    const distrusted = gaiaFitDistrusted(pRow, indices) || gaiaFitDistrusted(sRow, indices);
+    if (v === 'kept' || (v === 'rejected' && !distrusted)) return `gaia_${v}`;
   }
 
+  const trusted = (row: GaiaAstrometryRow | null) => (row === null || gaiaFitDistrusted(row, indices) ? null : row);
+  const pGaia = trusted(pRow);
+  const sGaia = trusted(sRow);
   for (const [gaia, saturatedGaia, saturated] of [[sGaia, pGaia, primary], [pGaia, sGaia, secondary]] as const) {
     if (gaia === null || saturatedGaia !== null) continue;
     const anchor = hip2Anchor(saturated, indices);

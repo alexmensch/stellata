@@ -8,7 +8,7 @@ import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { classifyPairOptical, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './optical-tiers-pure';
+import { anchorParallax, classifyPairOptical, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './optical-tiers-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
 
 export interface Stage5Result {
@@ -21,7 +21,7 @@ export function attachStage5(
   stage3: Stage3Result, stage4: Stage4Result, masses: ReadonlyMap<DecomposedPair, number>, indices: IdentifierIndices,
   rejections: ReadonlyMap<PairRowKey, string>,
 ): Stage5Result {
-  const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry);
+  const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry, (a, c) => anchorParallax(a, c, indices));
   const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
   const optical = new Map<DecomposedPair, OpticalVia>();

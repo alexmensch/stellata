@@ -90,12 +90,14 @@ A pair whose own two sides measured nothing still has a distance: its
 system's. `systemParallaxAnchors` (the parallax with its error) and
 `systemPmAnchors` each walk the pairs in order and keep, per WDS id, the first side — primary,
 then secondary — that measures the quantity, so a later all-unresolved row
-reads an earlier row's value. Each quantity picks independently, so a
+reads an earlier row's value. A caller may read each side its own way
+(`systemParallaxAnchors`' `read`, Stage 3's measurement by default). Each quantity picks independently, so a
 system's parallax and its proper motion can come from different components.
 Stage 4's NSS separation gate reads the parallax anchor
 ([What each route decides](../orbits/README.md#what-each-route-decides)); Stage 5's
-separation-limit test reads it with its error, its common-proper-motion test
-the PM anchor.
+separation-limit test reads it with its error, through its own reading
+([Distrusted Gaia fits](../optical/README.md#distrusted-gaia-fits)), its
+common-proper-motion test the PM anchor.
 
 ## Counts
 

@@ -14,6 +14,7 @@ import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { nssRow } from '../orbits/nss-fixture';
 import {
   bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
   pairBeyondSeparationLimit, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
@@ -45,6 +46,7 @@ interface Case {
   secondaryAst?: ComponentAstrometry;
   systemPm?: PairContext['systemPm'];
   curatedRejection?: boolean;
+  nss?: readonly string[];
 }
 
 function classify(c: Case = {}) {
@@ -56,6 +58,7 @@ function classify(c: Case = {}) {
   const ix = indices({
     srcToAstrometry: new Map((c.rows ?? []).map((r) => [r.ref.row, r])),
     hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
+    srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
   });
   return classifyPairOptical(p, {
     orbitVia: c.orbitVia ?? 'none',
@@ -119,6 +122,14 @@ describe('classifyPairOptical: both Gaia', () => {
       .toBe('gaia_rejected');
   });
 
+  it('keeps on a both-Gaia agreement whatever the fits\' flags, and never rejects on a flagged one', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.05, ruwe: 3.0 }, { parallaxMas: 10.01, parallaxErrorMas: 0.05 })).toBe('gaia_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5, ruwe: 3.0 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('mag_heuristic_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('sep_limit_rejected');
+  });
+
   it('lets an orbit on file override a both-Gaia disagreement', () => {
     expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.001 }, { parallaxMas: 10.05, parallaxErrorMas: 0.001 }, { orbitVia: 'orb6' })).toBe('orbit_kept');
   });
@@ -137,6 +148,12 @@ describe('classifyPairOptical: separation limit', () => {
       .toBe('mag_heuristic_kept');
     expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('mag_heuristic_kept');
     expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], systemParallax: plx(100.0, 0.05), ...mags }))
+      .toBe('mag_heuristic_kept');
+  });
+
+  it('never lets the system anchor stand in for a side measured only by a distrusted fit', () => {
+    const rows = [pollux, gaiaRow('1', { parallaxMas: 96.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
+    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, systemParallax: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
       .toBe('mag_heuristic_kept');
   });
 
@@ -170,13 +187,14 @@ describe('classifyPairOptical: asymmetric Gaia + HIP2', () => {
     expect(classify({ primaryGaia: '1', secondaryHip: 2, rows: [row('1')], hip2: [[2, 10.01]] })).toBe('asymm_kept');
   });
 
-  it('reads a Gaia fit the distrust gate flags as no Gaia row, so HIP2 stands in (ρ Her AB)', () => {
-    const rhoHer = (ruwe: number) => classify({
-      primaryGaia: '1', primaryHip: 85112, secondaryGaia: '2', rhoLast: 4.5, hip2: [[85112, 8.29, 0.33]],
+  it('never rejects on a distrusted Gaia fit: HIP2 stands in, an NSS refit stays trusted (ρ Her AB)', () => {
+    const rhoHer = (ruwe: number, nss: readonly string[] = []) => classify({
+      primaryGaia: '1', primaryHip: 85112, secondaryGaia: '2', rhoLast: 4.5, hip2: [[85112, 8.29, 0.33]], nss,
       rows: [gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe }), gaiaRow('2', { parallaxMas: 8.911, parallaxErrorMas: 0.078 })],
     });
     expect(rhoHer(1.0)).toBe('sep_limit_rejected');
     expect(rhoHer(1.909)).toBe('asymm_kept');
+    expect(rhoHer(1.909, ['1'])).toBe('sep_limit_rejected');
   });
 
   it('keeps a 3σ HIP2-vs-Gaia offset worth under 1 pc (AU Mic)', () => {
