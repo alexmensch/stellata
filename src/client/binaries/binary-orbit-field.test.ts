@@ -1011,6 +1011,56 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
   });
 });
 
+describe('BinaryOrbitField — a sibling pair sharing the focal primary', () => {
+  // Relation 0 (P↔S1) walks before relation 1 (P↔S2).
+  function siblingFixture() {
+    const positions = new Float32Array([2, 0, 0, 2, 1e-4, 0, 2, 0, 1e-4]);
+    const local = new Float32Array(positions);
+    const suppress = new Float32Array(3);
+    const orbit = (secondaryIdx: number, aAU: number): BinaryRelation => ({
+      primaryIdx: 0, secondaryIdx,
+      flags: FLAG_HAS_ORBIT | FLAG_HAS_INCLINATION,
+      parentRelation: NO_PARENT,
+      pDays: 365.25 * 100, tJd: J2000_JD, e: 0.2, aAU,
+      iRad: 0.5, omegaRad: 0.3, OmegaRad: 0.4, q: 0.4,
+      sepArcsec: 5.0, paDeg: 90.0, sepPaEpochJd: J2000_JD,
+    });
+    const binaries: BinariesData = {
+      version: 1,
+      relations: [orbit(1, 30), orbit(2, 10)],
+      primaryIdxToRelations: new Map([[0, [0, 1]]]),
+      secondaryIdxToRelations: new Map([[1, [0]], [2, [1]]]),
+    };
+    return {
+      binaries,
+      absolutePositions: positions,
+      basePositions: new Float32Array(positions),
+      velocities: new Float32Array(positions.length),
+      absoluteMags: new Float32Array([2, 4, 4]),
+      localPositions: local,
+      compositeSuppress: suppress,
+      iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
+      iCompositeSuppressAttr: new THREE.InstancedBufferAttribute(suppress, 1),
+    };
+  }
+  const tNonZero = (J2000_JD - 2440587.5) * 86400 + 12 * 365.25 * 86400;
+  const F32_TOL_PC = 3e-7;
+
+  it.each([
+    ['close, every pair Kepler-active', new THREE.Vector3(1.999, 0, 0)],
+    ['far, every pair sub-pixel unless exempt', new THREE.Vector3(2, 0, 900)],
+  ])('liveAbsoluteInto(S2) is the drawn slot with the camera %s', (_label, camera) => {
+    const fx = siblingFixture();
+    const field = new BinaryOrbitField(fx);
+    field.update(tNonZero, camera, 15, 1080, 0.8, 2);
+    const live = new THREE.Vector3();
+    expect(field.liveAbsoluteInto(2, tNonZero, live)).toBe(true);
+    expect(Math.abs(live.x - fx.localPositions[6])).toBeLessThan(F32_TOL_PC);
+    expect(Math.abs(live.y - fx.localPositions[7])).toBeLessThan(F32_TOL_PC);
+    expect(Math.abs(live.z - fx.localPositions[8])).toBeLessThan(F32_TOL_PC);
+  });
+});
+
 describe('BinaryOrbitField.update — epoch drift precision', () => {
   it.each([null, 0, 1] as const)('focal=%s: a drifting system advances smoothly, not on the float32 abs grid', (focal) => {
     // Primary ~18 pc out — where the float32 absolute ULP (~2.1e-6 pc ≈

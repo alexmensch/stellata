@@ -78,8 +78,8 @@ delta to the gate and the cadence
 ([The focal ride](../../../render-gate/README.md#the-focal-ride)).
 
 `liveAbsoluteInto(focalIdx, t, out)` supplies the focal's position in
-**float64** absolute coordinates: it replays the focal's slot-chain
-([Hierarchical walk](../../../binaries/README.md#hierarchical-walk)) off the exact-time space-motion advance,
+**float64** absolute coordinates: it replays every relation reaching the
+focal's slot ([Hierarchical walk](../../../binaries/README.md#hierarchical-walk)) off the exact-time space-motion advance,
 matching the walk's float32-written slot within the position quantum and
 continuous in `t`. Its per-frame change drives the ride, so the ride
 carries the focal's steady drift through space as well as its orbit — a

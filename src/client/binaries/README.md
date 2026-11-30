@@ -55,8 +55,10 @@ star catalog records.
   `cadenceReport` each have a section below.
 - `focal-chain.ts` — `focalChainRelationSet(binaries, focalIdx)`: the
   relation-index set on a focal star's slot-chain (focal as primary or
-  secondary, plus `parentRelation` ancestors). Shared by
-  `BinaryOrbitField`'s LOD-exemption walk and the orbit-path layer.
+  secondary, plus `parentRelation` ancestors) — the pairs the orbit-path
+  layer draws. `slotDependencyRelationSet` is the wider set the walk's LOD
+  exemption and `liveAbsoluteInto` read: every relation whose write reaches
+  the star's slot ([Walk-active LOD](#walk-active-lod)).
   `innermostRelationOf` is the narrower question — the deepest pair a star
   is itself a member of, ancestors excluded ([Which pair a star rides](#which-pair-a-star-rides)).
 - `binary-system-membership.ts` — the multi-star implementation of the
@@ -301,17 +303,23 @@ Beyond that, the screen-separation gate fires before Kepler runs:
    primary by `q_outer·ΔR_outer` — an AU-scale, super-pixel snap when the
    tight inner pair crossed the gate on zoom-out (Algol Aa2 at ~60-75 AU).
 
-   Relations on the **focal star's slot-chain** are EXEMPT from ALL
-   THREE gates (horizon, magnitude, sub-pixel). The chain is every
-   relation that writes the focal's slot — focal as primary or secondary
-   — plus their `parentRelation` ancestors (precomputed when `focalIdx`
-   changes). Their ΔR feeds the focal-frame ride, so it must stay
-   continuous in `t`: a gate firing mid-focus would snap the focal to its
-   baseline and jolt the camera (the old hard switch step-jumped the
-   partner at a per-system camera distance on zoom-out — ~75 AU for
-   Algol's tight pair, ~800 AU for Capella's). A ≤3-relation chain's
-   Kepler solves are cheap. Non-chain relations gate freely — they can't
-   touch the focal's slot.
+   **Every relation whose write reaches the focal's slot** is EXEMPT from
+   ALL THREE gates (horizon, magnitude, sub-pixel) —
+   `slotDependencyRelationSet`, precomputed when `focalIdx` changes. That
+   is the focal's slot-chain (focal as primary or secondary, plus
+   `parentRelation` ancestors) and also any **earlier sibling pair sharing a
+   primary** on it: the walk moves that primary by the sibling's split
+   before the focal's own pair reads it, so the sibling is part of where
+   the focal is drawn although it is no ancestor. A reverse sweep of the
+   walk order finds both: a relation counts if it assigns a needed
+   secondary (whose primary then becomes needed) or moves a needed primary.
+   Their ΔR feeds the focal-frame ride, so it must stay continuous in `t`:
+   a gate firing mid-focus would snap the focal to its baseline and jolt
+   the camera (the old hard switch step-jumped the partner at a per-system
+   camera distance on zoom-out — ~75 AU for Algol's tight pair, ~800 AU for
+   Capella's). The set is a handful of relations, so its Kepler solves are
+   cheap. Every other relation gates freely — it can't reach the focal's
+   slot.
 
 **Static-frame skip.** When the previous `update()` evaluated zero
 Kepler relations (everything gated out or sub-pixel-suppressed — the
@@ -392,12 +400,16 @@ offset stays clean of the parent. (`sCoeff − pCoeff =
 special-case.)
 
 `liveAbsoluteInto` answers where a star is drawn by replaying the walk in
-float64 absolute coordinates: it resets each slot on the star's chain (the
-relations writing its slot plus their `parentRelation` ancestors) to the
-exact-time advance, then in topological order accumulates `−q·ΔR` onto each
-primary and assigns `primary + baseDiffPc + ΔR` to each secondary. It runs
-the walk's own formulas over the walk's own inputs, so it equals the written
+float64 absolute coordinates: it resets each slot the star's
+`slotDependencyRelationSet` touches to the exact-time advance, then in walk
+order accumulates `−q·ΔR` onto each primary and assigns
+`primary + baseDiffPc + ΔR` to each secondary. It evaluates every one of
+those relations, which is what the walk does **once the star is the focal**
+(all of them are then gate-exempt), so for the focal it equals the written
 slot plus `worldOffset` within the float32 quantum — the property the
 floating-origin anchor, the focal ride and the pin all rest on
-([`camera/focus/README.md`](../camera/focus/README.md)). For a star no orbit relation writes it
-answers false, and the star frame's position is the answer.
+([`camera/focus/README.md`](../camera/focus/README.md)). For any other star it is where the walk
+will draw it once focused; the slot can lag it while a gate holds one of
+those relations, by the sub-pixel `ΔR` that gate drops. For a star no orbit
+relation writes it answers false, and the star frame's position is the
+answer.

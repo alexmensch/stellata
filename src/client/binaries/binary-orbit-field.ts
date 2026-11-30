@@ -7,7 +7,7 @@ import { tToJdUt } from '../solar-system/time/time';
 import { julianYearOfJd } from '../../astro-core/precession';
 import { advancedPositionInto, writeAdvancedLocal } from '../loaders/epoch-advance-pure';
 import { type BinariesData, type BinaryRelation } from './binaries-loader';
-import { focalChainRelationSet } from './focal-chain';
+import { slotDependencyRelationSet } from './focal-chain';
 import {
   buildOrbitRelationCaches,
   evaluateOrbitRelationDeltaPc,
@@ -68,9 +68,10 @@ export class BinaryOrbitField {
   private suppressUploader: DirtyItemUploader;
 
   // Rebuilt only when the focal index changes. Members bypass all LOD
-  // gates so the focal-frame ride reads a continuous perturbation.
-  private focalChainRelIdx = new Set<number>();
-  private focalChainIdx: number | null = null;
+  // gates so the focal-frame ride reads a continuous position.
+  private focalDepRelIdx = new Set<number>();
+  private focalDepIdx: number | null = null;
+  private readonly walkOrder: readonly number[];
   // liveAbsoluteInto's replay slots, retained across calls; an entry whose
   // `gen` is not the current call's has not been reset for it yet.
   private slotLive = new Map<number, LiveSlot>();
@@ -127,6 +128,7 @@ export class BinaryOrbitField {
       opts.binaries,
       opts.absolutePositions,
     );
+    this.walkOrder = this.relations.map((rc) => rc.relationIdx);
     const memberSlots = orbitMemberSlots(this.relations, opts.binaries);
     this.positionUploader = new DirtyItemUploader(opts.iPositionAttr, memberSlots);
     this.suppressUploader = new DirtyItemUploader(opts.iCompositeSuppressAttr, memberSlots);
@@ -218,7 +220,7 @@ export class BinaryOrbitField {
     this.activeRelations.length = 0;
 
     const tJd = tToJdUt(t);
-    this.ensureFocalChain(focalIdx);
+    this.ensureFocalDeps(focalIdx);
     let keplerCount = 0;
     const pxPerRad = viewportPx / Math.max(fovYRad, 1e-9);
     const wox = this.worldOffset.x;
@@ -262,11 +264,9 @@ export class BinaryOrbitField {
       const aPy = local[pBase + 1];
       const aPz = local[pBase + 2];
 
-      // Chain ΔR feeds the focal-frame ride, which the camera tracks per
-      // frame; a gate firing mid-focus would snap the focal to its baseline
-      // and jolt the camera.
-      const onFocalChain = focalIdx !== null && this.focalChainRelIdx.has(rc.relationIdx);
-      if (!onFocalChain) {
+      // README.md#walk-active-lod — the focal's dependencies never gate.
+      const reachesFocal = focalIdx !== null && this.focalDepRelIdx.has(rc.relationIdx);
+      if (!reachesFocal) {
         // Primary's camera distance — magnitude + horizon filters share it.
         const dx = aPx - cameraPos.x;
         const dy = aPy - cameraPos.y;
@@ -367,9 +367,9 @@ export class BinaryOrbitField {
   /** README.md#hierarchical-walk. `out` untouched on false. */
   liveAbsoluteInto(idx: number, t: number, out: THREE.Vector3): boolean {
     if (!this.walksSlot(idx)) return false;
-    const chain = idx === this.focalChainIdx
-      ? this.focalChainRelIdx
-      : focalChainRelationSet(this.opts.binaries, idx);
+    const chain = idx === this.focalDepIdx
+      ? this.focalDepRelIdx
+      : slotDependencyRelationSet(this.opts.binaries, this.walkOrder, idx);
     const tJd = tToJdUt(t);
     const epochJyr = julianYearOfJd(tJd);
     this.slotLiveGen++;
@@ -476,8 +476,8 @@ export class BinaryOrbitField {
     // No GPU/three.js resources held internally — the star pipeline
     // owns the attribute lifecycle. Method exists for parity with the
     // other field classes' lifecycle contract.
-    this.focalChainRelIdx.clear();
-    this.focalChainIdx = null;
+    this.focalDepRelIdx.clear();
+    this.focalDepIdx = null;
     this.slotLive.clear();
     this.baselinesDirty = true;
     this.lastKeplerCount = -1;
@@ -494,11 +494,6 @@ export class BinaryOrbitField {
 
   // ── private ─────────────────────────────────────────────────────────
 
-  /** Rebuild `focalChainRelIdx` when the focal index changes. The chain
-   *  is every relation writing the focal's slot (focal as primary or
-   *  secondary) plus their `parentRelation` ancestors, so the mini-walk
-   *  and the LOD-gate exemption both see every relation that contributes
-   *  to the focal's rendered position. */
   private liveSlot(i: number, epochJyr: number): LiveSlot {
     let v = this.slotLive.get(i);
     if (!v) {
@@ -512,10 +507,12 @@ export class BinaryOrbitField {
     return v;
   }
 
-  private ensureFocalChain(focalIdx: number | null): void {
-    if (focalIdx === this.focalChainIdx) return;
-    this.focalChainIdx = focalIdx;
-    this.focalChainRelIdx = focalChainRelationSet(this.opts.binaries, focalIdx);
+  private ensureFocalDeps(focalIdx: number | null): void {
+    if (focalIdx === this.focalDepIdx) return;
+    this.focalDepIdx = focalIdx;
+    this.focalDepRelIdx = focalIdx === null
+      ? new Set()
+      : slotDependencyRelationSet(this.opts.binaries, this.walkOrder, focalIdx);
   }
 
   private evaluateDelta(
