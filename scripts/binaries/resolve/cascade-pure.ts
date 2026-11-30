@@ -344,10 +344,12 @@ export function resolveViaPosition(
   const sides = componentSides(pairs);
   const w = working(pairs);
   const out = w.components;
+  const primaryOf = new Map<Draft, Draft>(w.pairs.map((p) => [p.secondary, p.primary]));
   for (const m of matches) {
     if (m.origin.kind !== 'own') continue;
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
+    if (star.gaia !== null && primaryOf.get(c)?.gaia?.value === star.gaia) continue;
     if (c.hip === null && star.hip !== null) c.hip = own(star.hip);
     if (star.gaia !== null) c.gaia = ownGaia(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm');
   }

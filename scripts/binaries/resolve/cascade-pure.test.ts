@@ -374,6 +374,14 @@ describe('resolveViaPosition', () => {
     expect([r.secondary.gaia, r.secondary.hip]).toEqual([null, null]);
   });
 
+  it('binds no secondary to the source its pair primary already holds (Proxima Cb)', () => {
+    const pair = pairAt({ wdsId: '14396-6050', components: 'Ca,Cb', ra: 217.4296, dec: -62.6795, rhoLast: 0.3, thetaLast: 0 });
+    const stars = [starAt({ ra: 217.4296, dec: -62.6795, gaia: '5853498713190525696', hip: 70890 })];
+    const primary = { gaiaSourceId: '5853498713190525696', resolveVia: 'ccdm_hip' as const, hip: 70890 };
+    const { pairs: [r] } = resolveViaPosition([decomposed(pair, { primary, secondary: {} })], stars);
+    expect([r.secondary.gaia, r.secondary.hip]).toEqual([null, null]);
+  });
+
   it('leaves a bound component alone', () => {
     const pair = pairAt({ components: 'AB', ra: 100, dec: 0 });
     const { pairs: [r] } = resolveViaPosition(
