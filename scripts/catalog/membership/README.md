@@ -372,11 +372,12 @@ arithmetic and label-flips replay:
   bare, while exactly one other record holds its designation.
 - **(iii)** the built catalogue's designation multiset equals the manifest's
   over the records the build produces — **every manifest row less the [§ 6.1](/docs/catalog-driver.md#61-record-parity)
-  parks**, with no exclusions. The three the gate used to carry (spine-origin
-  rows only, plus the dropped review bindings and dropped HD labels the
-  spine-driven build still shipped) went when `readStars` swapped onto the
-  manifest: the build now reads the same cells the manifest publishes, so a
-  dropped label is dropped in both. Needs a built catalogue, so it self-skips
+  parks**, with no exclusions; the build reads the same cells the manifest
+  publishes, so a dropped label is dropped in both. A row placement defers
+  ships as the companion record promotion mints for its Gaia source
+  ([Per-row pipeline](../parse/README.md#per-row-pipeline)), so a
+  companion-only record holding an unparked manifest Gaia source counts
+  too, less any synthetic key no stored same-as edge bridges. Needs a built catalogue, so it self-skips
   in the bare `test` job and runs in `build-catalog`'s full vitest.
 - **The two joins.** Every disposition names a queue row on the same record
   and the same derived id, and every disposed row ships the value its
