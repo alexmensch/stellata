@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { wdsPair } from '../../wds/wds-fixture';
-import type { DecomposedPair } from '../resolve/components-pure';
+import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
 import { decomposed } from '../resolve/resolve-fixture';
 import { measured } from './astrometry-fixture';
-import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type PairAstrometry } from './routes-pure';
-import { positiveParallaxMas, systemParallaxAnchors, systemPmAnchors } from './system-anchors-pure';
+import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type MeasuredAstrometry, type PairAstrometry } from './routes-pure';
+import { measuredParallax, positiveParallaxMas, systemParallaxAnchors, systemPmAnchors } from './system-anchors-pure';
 
 function system(rows: readonly (readonly [string, ComponentAstrometry, ComponentAstrometry])[]) {
   const pairs: DecomposedPair[] = rows.map(([components]) => decomposed(wdsPair({ wdsId: 'PX-1', components })));
@@ -28,6 +28,12 @@ describe('systemParallaxAnchors: which side and row anchor', () => {
     expect(systemParallaxAnchors(both.pairs, both.astrometry).get('PX-1')?.parallaxMas).toBe(10);
     const secondary = system([['AB', UNRESOLVED_ASTROMETRY, measured({ parallaxMas: 20 })]]);
     expect(systemParallaxAnchors(secondary.pairs, secondary.astrometry).get('PX-1')?.parallaxMas).toBe(20);
+  });
+
+  it('reads each side as the caller weighs it, passing over one it reads as nothing', () => {
+    const both = system([['AB', measured({ parallaxMas: 10 }), measured({ parallaxMas: 20 })]]);
+    const read = (a: MeasuredAstrometry, c: ResolvedComponent) => (c.component === 'A' ? null : measuredParallax(a));
+    expect(systemParallaxAnchors(both.pairs, both.astrometry, read).get('PX-1')?.parallaxMas).toBe(20);
   });
 
   it('lets the first pair row anchor a later all-unresolved row, and the first resolved row anchor an earlier one', () => {
