@@ -191,6 +191,7 @@ interface Harness {
   getCameraMode: () => CameraMode;
   pert: { fn: (idx: number, out: THREE.Vector3) => boolean };
   walked: WalkedPositions;
+  walkedCell: LateCell<WalkedPositions> | null;
   planetField: PlanetBodyField;
   shells: ShellRegistry;
 }
@@ -215,6 +216,7 @@ function makeHarness(opts: {
   };
   const frame = makeFrameAnchor(catalog, pert);
   const liveScratch = new THREE.Vector3();
+  const walkedCell = opts.perturbationPending ? new LateCell<WalkedPositions>() : null;
   const walked: WalkedPositions = {
     walks: (idx) => pert.fn(idx, liveScratch),
     into: (idx, out) => {
@@ -358,9 +360,7 @@ function makeHarness(opts: {
     getWarp: () => warp,
     getObserve: () => observe,
     getFocusables: () => focusables,
-    walkedPositions: opts.perturbationPending
-      ? new LateCell<WalkedPositions>()
-      : lateReady<WalkedPositions>(walked),
+    walkedPositions: walkedCell ?? lateReady<WalkedPositions>(walked),
   };
 
   const focus = new FocusController(deps);
@@ -383,6 +383,7 @@ function makeHarness(opts: {
     getCameraMode: () => focus.getCameraMode(),
     pert,
     walked,
+    walkedCell,
     planetField,
     shells,
   };
@@ -692,6 +693,43 @@ describe('FocusController — live focal position (binary members)', () => {
     const replay = vi.spyOn(h.walked, 'into');
     expect(h.focus.epochFollowedStar()).toBeNull();
     expect(replay).not.toHaveBeenCalled();
+  });
+
+  it('a focus taken before binaries land owes the live anchor until the origin moves', () => {
+    const h = makeHarness({ perturbationPending: true });
+    const P = new THREE.Vector3(1e-4, 0, 0);
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.copy(P); return true; }
+      return false;
+    };
+    h.focus.setFocus(1);
+    const out = new THREE.Vector3();
+    expect(h.focus.provisionalAnchorInto(out)).toBe(false);
+    h.walkedCell!.land(h.walked);
+    expect(h.focus.provisionalAnchorInto(out)).toBe(true);
+    const live = h.frame.anchor.stars.absolutePositionInto(1, new THREE.Vector3()).add(P);
+    expect(out.toArray()).toEqual(live.toArray());
+    h.frame.anchor.origin.recenterTo(out);
+    expect(h.focus.provisionalAnchorInto(out)).toBe(false);
+  });
+
+  it('a focus taken after binaries land owes nothing', () => {
+    const h = makeHarness();
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.set(1e-4, 0, 0); return true; }
+      return false;
+    };
+    h.focus.setFocus(1);
+    expect(h.focus.provisionalAnchorInto(new THREE.Vector3())).toBe(false);
+  });
+
+  it('a provisional anchor is dropped with its focus', () => {
+    const h = makeHarness({ perturbationPending: true });
+    h.pert.fn = (_idx, out) => { out.set(1e-4, 0, 0); return true; };
+    h.focus.setFocus(1);
+    h.focus.setFocus(null);
+    h.walkedCell!.land(h.walked);
+    expect(h.focus.provisionalAnchorInto(new THREE.Vector3())).toBe(false);
   });
 
   it('epochFollowedStar follows a would-be walked focal while binaries are pending', () => {

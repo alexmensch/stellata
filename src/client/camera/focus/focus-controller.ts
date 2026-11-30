@@ -134,6 +134,9 @@ export class FocusController implements FocusOps {
   private planetSystem: LateState<PlanetSystem> = NO_PLANET_SYSTEM;
   private planetSystemToken = 0;
   private focusLerpState: FocusLerpState | null = null;
+  // A star focus taken while the walked positions were pending, and the
+  // origin it anchored on then — README.md#pin-to-center-upinfocustocenter.
+  private provisionalAnchor: { idx: number; at: THREE.Vector3 } | null = null;
 
   // Scratch — only safe inside its single synchronous call site.
   private readonly tmpRecenter = new THREE.Vector3();
@@ -296,6 +299,15 @@ export class FocusController implements FocusOps {
     return this.starLiveAbsoluteInto(idx, out).sub(this.deps.frameAnchor.origin.worldOffset);
   }
 
+  /** focal-ride/README.md#binary-focal-ride-no-rebase */
+  provisionalAnchorInto(out: THREE.Vector3): boolean {
+    const p = this.provisionalAnchor;
+    if (p === null || p.idx !== this.focusedStar) return false;
+    if (!this.deps.frameAnchor.origin.worldOffset.equals(p.at)) return false;
+    const walked = this.deps.walkedPositions.state();
+    return walked.status === 'ready' && walked.value.into(p.idx, out);
+  }
+
   /** focal-ride/README.md#the-epoch-follow */
   epochFollowedStar(): number | null {
     const focal = this.focusedStar;
@@ -425,9 +437,11 @@ export class FocusController implements FocusOps {
    *  minDistance, planet-system reload). No 'focus' / 'state' event
    *  emit — setFocus fires those when the camera has landed. */
   private recenterFocusToStar(newIdx: number): THREE.Vector3 | null {
-    const delta = this.deps.frameAnchor.origin.recenterTo(
-      this.starLiveAbsoluteInto(newIdx, this.tmpRecenter),
-    );
+    const { origin } = this.deps.frameAnchor;
+    const delta = origin.recenterTo(this.starLiveAbsoluteInto(newIdx, this.tmpRecenter));
+    this.provisionalAnchor = this.deps.walkedPositions.state().status === 'pending'
+      ? { idx: newIdx, at: origin.worldOffset.clone() }
+      : null;
     this.focused = { kind: 'star', idx: newIdx };
     this.deps.controls.minDistance = this.deps.getFocusables().star.orbitFloor(newIdx);
     this.refreshPlanetSystem(newIdx);

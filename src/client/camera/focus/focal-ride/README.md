@@ -120,6 +120,14 @@ benefits with no per-kind code. The shared origin is the one precision
 lever a per-shader pin (`uPinFocusToCenter`) can't generalise; that pin
 still handles the separate close-approach-at-origin case ([Pin-to-center](../README.md#pin-to-center-upinfocustocenter)).
 
+The policy has one other reason to recentre, checked first and under the
+same camera-busy gate: a **provisional anchor**. A star focus taken before
+the orbit walk's positions landed anchored on the systemic position, and
+`FocusController.provisionalAnchorInto` hands the policy the live one until
+the origin has moved off the provisional point — a camera-geometry test
+would never fire for it, since the offset (Mizar: 0.037 AU) sits far below
+the drift ratio at any zoom.
+
 ## The epoch follow
 
 A scrubbed clock crossing an epoch bucket moves every star's baseline at

@@ -398,10 +398,14 @@ position (`starLivePositionInto`, which the anchor makes ≈ 0) and
 `camera.position` shifts by the same delta, clearing target's own float32
 residual for every caller of `setFocus`. The per-frame ride then maintains
 #4. The live position arrives as a `Late` (binaries land in wave 2): a
-focus taken while it is pending anchors on the systemic position, and the
-ride's seed frame — the first after binaries land — re-snaps target onto
-the live slot, leaving the origin on the systemic position until the next
-recentre.
+focus taken while it is pending — a share link restored off the
+catalogue's first chunk is the common case — anchors provisionally on the
+systemic position. Once binaries land, `provisionalAnchorInto` answers the
+star's live position for as long as the origin still sits on that
+provisional one, and the focal anchor policy recentres onto it on the first
+frame no camera animation is running
+([Binary focal ride](focal-ride/README.md#binary-focal-ride-no-rebase)); the ride's seed frame re-snaps target
+onto the live slot.
 
 Limitations: pan moves target away → pin disengages (intentional;
 post-pan the focused star isn't at view centre). Doesn't fire in

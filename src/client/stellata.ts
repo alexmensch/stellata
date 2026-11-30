@@ -786,6 +786,7 @@ export class Stellata {
         || this.aim.isObserveAimActive()
         || this.focus.isFocusLerpActive()
         || this.observe.isAnyActive(),
+      provisionalAnchorInto: (out) => this.focus.provisionalAnchorInto(out),
       cameraPosition: this.camera.position,
       orbitTarget: this.controls.target,
       worldOffset: this.floatingOrigin.worldOffset,

@@ -24,6 +24,7 @@ export const NULLABLE_FIELDS: Readonly<Record<string, string>> = {
   'FocusController.vector': SELECTION,
   'FocusController.planetSystemHost': SELECTION,
   'FocusController.focusLerpState': IN_FLIGHT,
+  'FocusController.provisionalAnchor': 'state: null is "the origin sits on a final anchor", its own answer',
   'ObserveControls.activePointerId': IN_FLIGHT,
   'ObserveTransition.state': IN_FLIGHT,
   'WarpController.state': IN_FLIGHT,

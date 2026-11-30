@@ -13,6 +13,9 @@ export interface FocalAnchorDeps {
    *  frame and re-snap themselves, so a recentre under them fights the
    *  animation. */
   isCameraBusy(): boolean;
+  /** The focal's final anchor, while the origin sits on a provisional one
+   *  (`FocusController.provisionalAnchorInto`). */
+  provisionalAnchorInto(out: THREE.Vector3): boolean;
   /** Live references, all in the renderer's local frame. */
   cameraPosition: THREE.Vector3;
   orbitTarget: THREE.Vector3;
@@ -30,6 +33,7 @@ export interface FocalAnchorDeps {
 export function makeFocalAnchorPolicy(deps: FocalAnchorDeps): AnchorPolicy {
   return (out) => {
     if (!deps.hasHardFocus() || deps.isCameraBusy()) return null;
+    if (deps.provisionalAnchorInto(out)) return out;
     const eye = deps.cameraPosition.distanceTo(deps.orbitTarget);
     if (!shouldRecenterFocalOrigin(deps.cameraPosition.length(), eye)) return null;
     return out.copy(deps.orbitTarget).add(deps.worldOffset);
