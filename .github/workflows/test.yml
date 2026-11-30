@@ -170,11 +170,24 @@ jobs:
       - name: Deploy asset sizes
         if: ${{ !cancelled() && steps.deploy-build.outcome == 'success' }}
         run: pnpm run check:asset-sizes
+      - id: playwright
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - id: playwright-cache
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       # see /scripts/perf/pipelines/README.md
       - name: WebGPU pipelines compile
         if: ${{ !cancelled() && steps.built.outcome == 'success' }}
         run: |
-          pnpm exec playwright install --with-deps chromium
+          if [ "${{ steps.playwright-cache.outputs.cache-hit }}" = 'true' ]; then
+            pnpm exec playwright install-deps chromium
+          else
+            pnpm exec playwright install --with-deps chromium
+          fi
           pnpm exec vite --port 5199 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
           for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:5199/app && break; sleep 1; done
           pnpm run check:pipelines -- --url http://localhost:5199 --software
