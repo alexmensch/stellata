@@ -4,7 +4,7 @@ import { chromium, type Browser } from 'playwright';
 import {
   BootError, DEFAULT_CHROME_ARGS, SettleTimeout, probeAdapters, visitSettled,
 } from '../page-protocol';
-import { BROWSER_CHANNEL, softwareRenderer } from '../run-pure';
+import { BROWSER_CHANNEL } from '../run-pure';
 import { SCENARIOS, SCENARIO_NAMES, scenarioUrl, type ScenarioName } from '../scenarios';
 import {
   PIPELINE_VIEWPORT, SOFTWARE_ADAPTER_ARGS, describeOutcome, isRendererDiagnostic, judgeVisit,
@@ -32,9 +32,7 @@ async function visit(
       // The probe comes after the settle, so every pipeline the vantage
       // builds has reported; its WebGL branch opens a throwaway context.
       async ({ page }) => {
-        const probe = await probeAdapters(page);
-        const name = [probe.webgpu?.vendor, probe.webgpu?.architecture].filter(Boolean).join(' ') || 'unknown';
-        return judgeVisit(diagnostics, { name, isSoftware: softwareRenderer(probe) !== null }, args.software);
+        return judgeVisit(diagnostics, await probeAdapters(page), args.software);
       });
   } catch (e) {
     if (e instanceof BootError || e instanceof SettleTimeout) return { kind: 'boot-failed', reason: e.message };

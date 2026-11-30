@@ -4,6 +4,7 @@ import {
   describeOutcome, distinctLines, isRendererDiagnostic, judgeVisit, pageErrorDiagnostic, parsePipelinesArgs,
   pipelineExitCode, type VisitResult,
 } from './pipelines-pure';
+import type { AdapterProbe, WebGpuProbe } from '../schema';
 
 describe('parsePipelinesArgs', () => {
   it('defaults to the dev server on whatever adapter the host gives', () => {
@@ -22,8 +23,15 @@ describe('parsePipelinesArgs', () => {
 
 const FAILED = 'THREE.WebGPURenderer: Compute pipeline creation failed (computePipeline_compute_x): bad';
 const UNCAPTURED = 'THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Invalid ComputePipeline]';
-const METAL = { name: 'apple metal-3', isSoftware: false };
-const SWIFTSHADER = { name: 'google swiftshader', isSoftware: true };
+function webgpu(vendor: string, architecture: string): WebGpuProbe {
+  return { vendor, architecture, device: '', description: '', isFallbackAdapter: false, timestampsAvailable: null };
+}
+const SOFTWARE_GL = { renderer: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', vendor: 'Google', timerQuery: false };
+const HARDWARE_GL = { renderer: 'ANGLE (Apple, ANGLE Metal Renderer: Apple M2)', vendor: 'Apple', timerQuery: false };
+const METAL: AdapterProbe = { webgl: HARDWARE_GL, webgpu: webgpu('apple', 'metal-3') };
+const SWIFTSHADER: AdapterProbe = { webgl: SOFTWARE_GL, webgpu: webgpu('google', 'swiftshader') };
+const METAL_NAME = 'apple metal-3';
+const SWIFTSHADER_NAME = 'google swiftshader';
 
 describe('isRendererDiagnostic', () => {
   it('takes three’s pipeline failures and uncaptured device errors', () => {
@@ -56,23 +64,28 @@ describe('pageErrorDiagnostic', () => {
 
 describe('judgeVisit', () => {
   it('is clean with no diagnostics on the adapter it was asked for', () => {
-    expect(judgeVisit([], SWIFTSHADER, true)).toEqual({ kind: 'clean', adapter: SWIFTSHADER.name });
-    expect(judgeVisit([], METAL, false)).toEqual({ kind: 'clean', adapter: METAL.name });
+    expect(judgeVisit([], SWIFTSHADER, true)).toEqual({ kind: 'clean', adapter: SWIFTSHADER_NAME });
+    expect(judgeVisit([], METAL, false)).toEqual({ kind: 'clean', adapter: METAL_NAME });
   });
 
   it('carries every diagnostic line', () => {
     expect(judgeVisit([FAILED, UNCAPTURED], METAL, false))
-      .toEqual({ kind: 'diagnostics', adapter: METAL.name, lines: [FAILED, UNCAPTURED] });
+      .toEqual({ kind: 'diagnostics', adapter: METAL_NAME, lines: [FAILED, UNCAPTURED] });
   });
 
   it('refuses a hardware adapter when SwiftShader was required, diagnostics or not', () => {
-    expect(judgeVisit([], METAL, true)).toEqual({ kind: 'not-software', adapter: METAL.name });
+    expect(judgeVisit([], METAL, true)).toEqual({ kind: 'not-software', adapter: METAL_NAME });
     expect(judgeVisit([FAILED], METAL, true).kind).toBe('not-software');
+  });
+
+  it('judges software-ness on the WebGPU adapter alone, whatever WebGL fell back to', () => {
+    const glFellBack: AdapterProbe = { webgl: SOFTWARE_GL, webgpu: webgpu('apple', 'metal-3') };
+    expect(judgeVisit([], glFellBack, true)).toEqual({ kind: 'not-software', adapter: METAL_NAME });
   });
 });
 
 describe('pipelineExitCode', () => {
-  const clean: VisitResult = { scenario: 'sol', outcome: { kind: 'clean', adapter: METAL.name } };
+  const clean: VisitResult = { scenario: 'sol', outcome: { kind: 'clean', adapter: METAL_NAME } };
 
   it('is 0 only when every vantage is clean', () => {
     expect(pipelineExitCode([clean, { ...clean, scenario: 'lg' }])).toBe(0);
@@ -80,9 +93,9 @@ describe('pipelineExitCode', () => {
 
   it('is 1 on any other outcome', () => {
     for (const outcome of [
-      { kind: 'diagnostics', adapter: METAL.name, lines: [FAILED] },
+      { kind: 'diagnostics', adapter: METAL_NAME, lines: [FAILED] },
       { kind: 'boot-failed', reason: 'gate: no-adapter' },
-      { kind: 'not-software', adapter: METAL.name },
+      { kind: 'not-software', adapter: METAL_NAME },
     ] as const) {
       expect(pipelineExitCode([clean, { scenario: 'lg', outcome }])).toBe(1);
     }
@@ -93,10 +106,10 @@ describe('describeOutcome', () => {
   it('prints each repeated diagnostic once, with the total', () => {
     const text = describeOutcome({
       scenario: 'sol',
-      outcome: { kind: 'diagnostics', adapter: METAL.name, lines: [UNCAPTURED, FAILED, UNCAPTURED] },
+      outcome: { kind: 'diagnostics', adapter: METAL_NAME, lines: [UNCAPTURED, FAILED, UNCAPTURED] },
     });
     expect(text.split('\n')).toEqual([
-      `sol: 3 renderer diagnostic(s), 2 distinct, on ${METAL.name}`,
+      `sol: 3 renderer diagnostic(s), 2 distinct, on ${METAL_NAME}`,
       `  ${UNCAPTURED}`,
       `  ${FAILED}`,
     ]);

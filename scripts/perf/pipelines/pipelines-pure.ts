@@ -2,7 +2,8 @@
 
 import { parseArgs } from 'node:util';
 import { ARG_DEFAULTS, ArgError, withoutPassthroughDash } from '../args';
-import type { Viewport } from '../schema';
+import { softwareWebGpu } from '../run-pure';
+import type { AdapterProbe, Viewport } from '../schema';
 import type { ScenarioName } from '../scenarios';
 
 export interface PipelinesArgs {
@@ -52,20 +53,15 @@ export interface VisitResult {
   readonly outcome: VisitOutcome;
 }
 
-export interface AdapterSeen {
-  /** What the page's WebGPU adapter calls itself. */
-  readonly name: string;
-  readonly isSoftware: boolean;
-}
-
 export function judgeVisit(
   diagnostics: readonly string[],
-  adapter: AdapterSeen,
+  probe: AdapterProbe,
   requireSoftware: boolean,
 ): VisitOutcome {
-  if (requireSoftware && !adapter.isSoftware) return { kind: 'not-software', adapter: adapter.name };
-  if (diagnostics.length > 0) return { kind: 'diagnostics', adapter: adapter.name, lines: diagnostics };
-  return { kind: 'clean', adapter: adapter.name };
+  const adapter = [probe.webgpu?.vendor, probe.webgpu?.architecture].filter(Boolean).join(' ') || 'unknown';
+  if (requireSoftware && softwareWebGpu(probe.webgpu) === null) return { kind: 'not-software', adapter };
+  if (diagnostics.length > 0) return { kind: 'diagnostics', adapter, lines: diagnostics };
+  return { kind: 'clean', adapter };
 }
 
 export function pipelineExitCode(results: readonly VisitResult[]): 0 | 1 {

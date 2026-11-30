@@ -29,7 +29,8 @@ binding errors `THREE.TSL` and the `THREE.WebGPU*Utils` report), plus every
 uncaught page exception, since a node-graph build that throws never reaches
 the WGSL compiler. Exit **0** clean · **1**
 any diagnostic, a boot that failed or never settled, or `--software`
-landing on a hardware adapter · **2** bad flags.
+landing on a hardware WebGPU adapter (judged on WebGPU alone: a GPU-less
+host's WebGL is always SwiftShader) · **2** bad flags.
 
 ```
 pnpm run check:pipelines -- [--url http://localhost:5173] [--software]
