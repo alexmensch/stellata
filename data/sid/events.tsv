@@ -7207,3 +7207,37 @@ sid	date	event	code	params	successor	build_version
 986355	2026-11-18	mint	promotion.minted.synthetic	{"key":"multiples:07006+3157-AB/B"}		7.2.6
 986356	2026-11-18	mint	promotion.minted.synthetic	{"key":"multiples:22522-1730-AB/B"}		7.2.6
 984228	2026-11-18	merge	promotion.adopted.own-id	{"key":"multiples:22266-1645-AB/B"}	305546	7.2.6
+287673	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:20205+5336/BU  663/AC"}		7.2.6
+315292	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:20205+5336/BU  663/AB"}		7.2.6
+319357	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:05207+3726/TRN  18/AC"}		7.2.6
+320305	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:15294+4743/BU  944/AB"}		7.2.6
+322937	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:12046-6820/SHT  44/AB"}		7.2.6
+193218	2026-11-30	reinstate	promotion.minted.synthetic	{"key":"multiples:02020+0246-AB/B"}		7.2.6
+986357	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:19414+3023-Aa,Ab/Ab"}		7.2.6
+986358	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:19389+1626-Aa,Ab/Ab"}		7.2.6
+986359	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:11319-3436-Aa,Ab/Ab"}		7.2.6
+986360	2026-11-30	mint	promotion.minted.keyed	{"key":"multiples:14325+4911-BC/B"}		7.2.6
+986361	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:18051+3819-Aa,Ab/Ab"}		7.2.6
+986362	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:00304-6236-Aa,Ab/Ab"}		7.2.6
+326092	2026-11-30	reinstate	promotion.minted.synthetic	{"key":"multiples:15164+1648-Ba,Bb/Bb"}		7.2.6
+986363	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:20202+3838-Aa,Ab/Ab"}		7.2.6
+986364	2026-11-30	mint	promotion.minted.keyed	{"key":"multiples:04078+6220-Pa,Pb/Pa"}		7.2.6
+986365	2026-11-30	mint	promotion.minted.keyed	{"key":"multiples:15589-2607-Ba,Bb/Ba"}		7.2.6
+986366	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:22441-5413-Aa,Ab/Ab"}		7.2.6
+986367	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:12431-7458-Aa,Ab/Ab"}		7.2.6
+986368	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:13454+2857-Aa,Ab/Ab"}		7.2.6
+986369	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:04328+2253-Aa,Ab/Ab"}		7.2.6
+986370	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:22173-0847-Ba,Bb/Bb"}		7.2.6
+986371	2026-11-30	mint	promotion.minted.keyed	{"key":"multiples:00057+4549-Ca,Cb/Ca"}		7.2.6
+986372	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:16270-2446-Aa,Ab/Ab"}		7.2.6
+986373	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:15304+3935-Aa,Ab/Ab"}		7.2.6
+986374	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:15589+0231-Aa,Ab/Ab"}		7.2.6
+986375	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:21371+0033-Aa,Ab/Ab"}		7.2.6
+986376	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:16228-2326-Aa,Ab/Ab"}		7.2.6
+986377	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:20379-6038-Ba,Bb/Bb"}		7.2.6
+986378	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:21568+0017-Aa,Ab/Ab"}		7.2.6
+986379	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:16244+3250-Ba,Bb/Bb"}		7.2.6
+986380	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:14069+1547-Ba,Bb/Bb"}		7.2.6
+986381	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:04328+2253-Ba,Bb/Bb"}		7.2.6
+986382	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:21568+0017-Ba,Bb/Bb"}		7.2.6
+986383	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:17141+2807-Ba,Bb/Bb"}		7.2.6
