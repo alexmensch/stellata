@@ -88,7 +88,7 @@ baked a twin 93 AU off its own original and `binaries.bin` drew the pair's
 468-yr orbit between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
 as the row's own component, that record IS the component. Counted
-`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->3<!-- /count -->: p Eri B, `f Pup C`, `α Psc` B), each
+`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->2<!-- /count -->: p Eri B, `f Pup C`), each
 a mis-keyed multiples.tsv row upstream and a named exception in
 [Promotion's invariants](../promotion-lineage/README.md#promotions-invariants).
 The letters themselves are contested — WDS, the authority and Gliese disagree

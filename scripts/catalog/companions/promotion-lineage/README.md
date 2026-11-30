@@ -121,7 +121,7 @@ the rows of each code a known defect produces, so a new one fails the build by
 name:
 
 - `dropped.anchor-is-component` and `adopted.sameas-bridge`: none but the
-  `multiples.tsv` rows named, by row key — the three mis-keyed rows and the
+  `multiples.tsv` rows named, by row key — the two mis-keyed rows and the
   six bridged ones. Another row onto the same record still fails. A fix
   upstream that clears one fails the check until the row is struck off its
   list.

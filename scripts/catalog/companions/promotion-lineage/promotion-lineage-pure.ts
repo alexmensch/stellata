@@ -136,7 +136,6 @@ type LiveBranch = Parameters<typeof PROMOTION_CODES.liveCode>[0];
 
 const MISKEYED_ANCHOR_ROWS = new Map([
   ['multiples:01398-5612-AB/B', 'p Eri B, onto its anchor spine:8830'],
-  ['multiples:02020+0246-AB/B', 'α Psc B, onto its anchor spine:10740'],
   ['multiples:07374-3458-AC/C', 'f Pup C, onto its anchor spine:90217'],
 ]);
 
