@@ -170,3 +170,11 @@ jobs:
       - name: Deploy asset sizes
         if: ${{ !cancelled() && steps.deploy-build.outcome == 'success' }}
         run: pnpm run check:asset-sizes
+      # see /scripts/perf/pipelines/README.md
+      - name: WebGPU pipelines compile
+        if: ${{ !cancelled() && steps.built.outcome == 'success' }}
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec vite --port 5199 --strictPort > "$RUNNER_TEMP/vite.log" 2>&1 &
+          for _ in $(seq 60); do curl -sf -o /dev/null http://localhost:5199/app && break; sleep 1; done
+          pnpm run check:pipelines -- --url http://localhost:5199 --software

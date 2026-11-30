@@ -154,6 +154,9 @@ fan-out of jobs beyond the bare checks:
     `dist/`: fails on any file past Cloudflare Workers' 25 MiB per-asset
     limit, warns past 80 % of it. `deploy.yml` runs the same check before
     `wrangler versions upload`.
+  - `WebGPU pipelines compile` — boots the app on SwiftShader at every
+    canon vantage and fails on any renderer diagnostic
+    ([WebGPU pipelines compile](/scripts/perf/pipelines/README.md)).
 
   Each check gates on `build:data`, not on the others, so all report
   when one fails. They share the build's runner rather than downloading its
