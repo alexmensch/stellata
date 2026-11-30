@@ -1,11 +1,12 @@
-// The identity propagations: one letter one star across a system's rows, ρ = 0 blends, synthesized-pair seeds, downward re-homing. See README.md.
+// The identity propagations: one letter one star across a system's rows, ρ = 0 blends, synthesized-pair seeds, parent SIMBAD sources, downward re-homing. See README.md.
 
 import {
-  canonicalCompLetter, componentKey, parentComponentToken, subcomponentTopLetter, type ComponentKey,
+  canonicalCompLetter, componentKey, isComponentToken, parentComponentToken, subcomponentTopLetter, type ComponentKey,
 } from '../component-tokens-pure';
+import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { WdsPair } from '../../wds/wds-pure';
 import {
-  findOwningPair, inheritAs, pairsByDiscoverer, priorityOf, working,
+  componentSides, findOwningPair, inheritAs, ownGaia, pairsByDiscoverer, priorityOf, working,
   type Bound, type DecomposedPair, type Draft, type GaiaBinding, type ResolvedComponent,
 } from './components-pure';
 import { inheritedFrom, type IdOrigin, type InheritanceKind } from '../multiples-record-pure';
@@ -156,6 +157,32 @@ export function inheritDownwardParentBindings(
     const origin = inheritedFrom(parent, 'parent');
     c.gaia = inheritAs(binding.gaia, origin);
     if (c.hip === null && binding.hip !== null) c.hip = inheritAs(binding.hip, origin);
+    seeded.push(c);
+  }
+  return { pairs: w.pairs, seeded };
+}
+
+/** README.md#the-order-of-the-passes. Holders are read before the pass binds, so unbound siblings all take the source. */
+export function inheritParentSimbadSources(
+  pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
+): { pairs: readonly DecomposedPair[]; seeded: readonly ResolvedComponent[] } {
+  const holders = new Map<string, string[]>();
+  for (const { component: c } of componentSides(pairs)) {
+    if (c.gaia === null) continue;
+    const key = `${c.wdsId}\t${c.gaia.value}`;
+    holders.set(key, [...(holders.get(key) ?? []), c.component]);
+  }
+  const w = working(pairs);
+  const seeded: Draft[] = [];
+  for (const c of w.components) {
+    if (c.gaia !== null || !isComponentToken(c.component)) continue;
+    const parent = parentComponentToken(c.component);
+    if (parent === null) continue;
+    const source = xids.get(componentKey(c.wdsId, parent))?.gaiaSourceId ?? null;
+    if (source === null) continue;
+    const held = holders.get(`${c.wdsId}\t${source}`) ?? [];
+    if (held.some((t) => t !== c.component && parentComponentToken(t) === parent)) continue;
+    c.gaia = inheritAs(ownGaia(source, 'simbad_xid'), inheritedFrom(parent, 'parent'));
     seeded.push(c);
   }
   return { pairs: w.pairs, seeded };

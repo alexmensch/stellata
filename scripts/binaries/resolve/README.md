@@ -47,6 +47,7 @@ scripts/binaries/resolve/
   propagate-pure.ts            propagateWithinSystem,
                                propagateBlendIdentity,
                                seedSynthesizedComponentBindings,
+                               inheritParentSimbadSources,
                                inheritDownwardParentBindings.
   binding-audit-pure.ts        auditBindingIntegrity (the verdicts) and
                                enforceBindingVerdicts (applying them),
@@ -93,7 +94,9 @@ parent folder's `build-binaries.test.ts`.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner
-   pairs.
+   pairs; then `inheritParentSimbadSources`: a sub-letter still unbound takes
+   the source SIMBAD gives its parent letter unless a sibling sub-letter
+   holds it, tagged `simbad_xid`, and the letter smear re-runs.
 5. `auditBindingIntegrity` over the seeded components, then
    `enforceBindingVerdicts`, which re-runs the propagations over the systems
    it touched.
@@ -115,7 +118,7 @@ does. Every tier binds `own`; a rebind by the audit is
 | --- | --- | --- |
 | `blend` | `propagateBlendIdentity`; Stage 3's AT-HYG fallback at ρ = 0 | a ρ = 0 pair's primary |
 | `letter` | `propagateWithinSystem` (A ← Aa) | the sub-letter donor |
-| `parent` | `seedSynthesizedComponentBindings` (primary), `inheritDownwardParentBindings`, Stage 3's NSS inner pairs | the parent token |
+| `parent` | `seedSynthesizedComponentBindings` (primary), `inheritParentSimbadSources`, `inheritDownwardParentBindings`, Stage 3's NSS inner pairs | the parent token |
 | `partner` | `seedSynthesizedComponentBindings` (secondary); Stage 3's AT-HYG fallback at a measured or unmeasured ρ | the pair's primary |
 
 The same-letter smear across a letter's rows copies the origin unchanged:
