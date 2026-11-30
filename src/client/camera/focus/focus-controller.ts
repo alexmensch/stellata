@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { TrackballControls } from 'three/examples/jsm/controls/TrackballControls.js';
 import type { FloatingOrigin } from '../../frame/floating-origin';
+import type { WalkedPositionInto } from '../../binaries/binaries-attachment';
 import type { Catalog } from '../../loaders/catalog-loader';
 import type { StarFrame } from '../../star-pipeline/star-frame/star-frame';
 import type { StellataEventMap } from '../../stellata';
@@ -109,11 +110,9 @@ export interface FocusControllerDeps {
    *  registry. Lazy for the same construction-cycle reason: the star
    *  provider's focusParkDistance closes back over this controller. */
   getFocusables: () => FocusableProviders;
-  liveAbsolute: Late<StarLiveAbsoluteInto>;
+  walkedPosition: Late<WalkedPositionInto>;
 }
 
-/** False when no orbit relation writes the star's slot. */
-export type StarLiveAbsoluteInto = (idx: number, out: THREE.Vector3) => boolean;
 
 export type CameraMode = 'navigate' | 'observe';
 
@@ -303,7 +302,7 @@ export class FocusController implements FocusOps {
   }
 
   private walkOwnsSlot(idx: number, out: THREE.Vector3): boolean {
-    const live = this.deps.liveAbsolute.state();
+    const live = this.deps.walkedPosition.state();
     return live.status === 'ready' && live.value(idx, out);
   }
 

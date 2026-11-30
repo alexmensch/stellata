@@ -331,7 +331,7 @@ export class Stellata {
     // Closures deref lazily, so owners built below are fine; `binaries` is read now.
     this.kinds.star.setRuntime({
       localPositionInto: (idx, out) => this.starFrame.localPositionInto(idx, out),
-      liveAbsolutePositionInto: (idx, out) => this.focus.starLiveAbsoluteInto(idx, out),
+      starLiveAbsoluteInto: (idx, out) => this.focus.starLiveAbsoluteInto(idx, out),
       parkDistForStar: (idx) => this.focus.parkDistForStar(idx),
       renderedSizePx: (idx) => this.starPipeline.renderedSizePx(idx),
       peakDiscSizePx: (idx) => this.starPipeline.peakDiscSizePx(idx),
@@ -510,7 +510,7 @@ export class Stellata {
       getWarp: () => this.warp,
       getObserve: () => this.observe,
       getFocusables: () => this.focusables,
-      liveAbsolute: this.binaries.liveAbsolute,
+      walkedPosition: this.binaries.walkedPosition,
     });
     this.focusables = collectFocusables(this.kinds);
     this.warp = new WarpController({

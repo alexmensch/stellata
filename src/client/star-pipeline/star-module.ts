@@ -37,7 +37,7 @@ import { PUBLIC_FILES } from '../../catalog-format/public-artifacts/public-artif
 export interface StarModuleRuntime {
   /** Local-frame position of star `idx` into `out` (StarFrame). */
   localPositionInto(idx: number, out: THREE.Vector3): THREE.Vector3;
-  liveAbsolutePositionInto(idx: number, out: THREE.Vector3): THREE.Vector3;
+  starLiveAbsoluteInto(idx: number, out: THREE.Vector3): THREE.Vector3;
   /** Auto-park distance for star `idx` (FocusController). */
   parkDistForStar(idx: number): number;
   /** Rendered disc diameter in CSS px — the shader-sizing CPU mirror. */
@@ -209,7 +209,7 @@ export function createStarKindModule(): StarKindModule {
     focusable: (): FocusableProvider => ({
       anchorInto: (idx, out) => {
         if (!catalog || !runtime || !isDecodedRecord(catalog, idx)) return false;
-        runtime.liveAbsolutePositionInto(idx, out);
+        runtime.starLiveAbsoluteInto(idx, out);
         return true;
       },
       localPositionInto: (idx, out) => {

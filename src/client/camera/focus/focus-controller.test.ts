@@ -6,13 +6,13 @@ import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   FocusController,
-  type StarLiveAbsoluteInto,
   type FocusControllerDeps,
   type CameraMode,
   type FrameAnchor,
   GLOBAL_MIN_DIST_PC,
   PIN_ENGAGE_THRESHOLD_SQ_PC,
 } from './focus-controller';
+import type { WalkedPositionInto } from '../../binaries/binaries-attachment';
 import { LateCell } from '../../util/late/late';
 import { lateReady } from '../../util/late/late-fixture';
 import { makeAimStub, makeControlsStub, makeObserveControlsStub } from '../camera-test-stubs';
@@ -349,9 +349,9 @@ function makeHarness(opts: {
     getWarp: () => warp,
     getObserve: () => observe,
     getFocusables: () => focusables,
-    liveAbsolute: opts.perturbationPending
-      ? new LateCell<StarLiveAbsoluteInto>()
-      : lateReady<StarLiveAbsoluteInto>((idx, out) => {
+    walkedPosition: opts.perturbationPending
+      ? new LateCell<WalkedPositionInto>()
+      : lateReady<WalkedPositionInto>((idx, out) => {
         if (!pert.fn(idx, liveScratch)) return false;
         frame.anchor.stars.absolutePositionInto(idx, out).add(liveScratch);
         return true;
