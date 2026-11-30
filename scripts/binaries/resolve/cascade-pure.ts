@@ -14,7 +14,7 @@ import { measuredOffset, splitComponents, type Orb6Entry, type WdsPair } from '.
 import {
   WDS_PRECISE_COORD_EPOCH, chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
-import { pairPositionMatches } from './position-match-pure';
+import { POSITION_MATCH_TOLERANCE_ARCSEC, pairPositionMatches } from './position-match-pure';
 import { ARBITRATION_RUNNERUP_FACTOR } from './binding-audit-pure';
 import {
   componentSides, findOwningPair, own, ownGaia, pairRows, pairsByDiscoverer, unresolvedComponent, working,
@@ -344,12 +344,14 @@ export function resolveViaPosition(
   const sides = componentSides(pairs);
   const w = working(pairs);
   const out = w.components;
-  const primaryOf = new Map<Draft, Draft>(w.pairs.map((p) => [p.secondary, p.primary]));
+  const primaryBeyondBlend = new Map<Draft, Draft>(w.pairs
+    .filter((p) => p.pair.rhoLast !== null && p.pair.rhoLast > POSITION_MATCH_TOLERANCE_ARCSEC)
+    .map((p) => [p.secondary, p.primary]));
   for (const m of matches) {
     if (m.origin.kind !== 'own') continue;
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
-    if (star.gaia !== null && primaryOf.get(c)?.gaia?.value === star.gaia) continue;
+    if (star.gaia !== null && primaryBeyondBlend.get(c)?.gaia?.value === star.gaia) continue;
     if (c.hip === null && star.hip !== null) c.hip = own(star.hip);
     if (star.gaia !== null) c.gaia = ownGaia(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm');
   }

@@ -7,6 +7,7 @@ import {
   buildSystemLetterPositions, groupOrb6ByPair, resolveComponent, resolveViaCcdm, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
 import { componentsOf, resolveViaOf } from './components-pure';
+import { POSITION_MATCH_TOLERANCE_ARCSEC } from './position-match-pure';
 import { alone, decomposed, hip2At, indices, lone, pairAt, ids, resolved, starAt, xid } from './resolve-fixture';
 import { OWN } from '../multiples-record-pure';
 import { simbadSourceLetters, type SimbadSourceLetters } from './sibling-identity-pure';
@@ -374,12 +375,21 @@ describe('resolveViaPosition', () => {
     expect([r.secondary.gaia, r.secondary.hip]).toEqual([null, null]);
   });
 
-  it('binds no secondary to the source its pair primary already holds (Proxima Cb)', () => {
-    const pair = pairAt({ wdsId: '14396-6050', components: 'Ca,Cb', ra: 217.4296, dec: -62.6795, rhoLast: 0.3, thetaLast: 0 });
-    const stars = [starAt({ ra: 217.4296, dec: -62.6795, gaia: '5853498713190525696', hip: 70890 })];
-    const primary = { gaiaSourceId: '5853498713190525696', resolveVia: 'ccdm_hip' as const, hip: 70890 };
-    const { pairs: [r] } = resolveViaPosition([decomposed(pair, { primary, secondary: {} })], stars);
-    expect([r.secondary.gaia, r.secondary.hip]).toEqual([null, null]);
+  describe('a secondary landing on the source its pair primary already holds', () => {
+    const run = (rhoLast: number) => {
+      const pair = pairAt({ components: 'AB', ra: 100, dec: 0, rhoLast, thetaLast: 0 });
+      const stars = [starAt({ ra: 100, dec: rhoLast / 3600, gaia: '111', hip: 290 })];
+      const primary = { gaiaSourceId: '111', resolveVia: 'ccdm_hip' as const, hip: 290 };
+      return resolveViaPosition([decomposed(pair, { primary, secondary: {} })], stars).pairs[0].secondary;
+    };
+
+    it('binds nothing past the match tolerance: the prediction found the wrong star (00030+0723 C)', () => {
+      expect(run(POSITION_MATCH_TOLERANCE_ARCSEC + 1).gaia).toBeNull();
+    });
+
+    it('binds the blend within it, as an unresolved pair shares one source', () => {
+      expect(run(0.1).gaia?.value).toBe('111');
+    });
   });
 
   it('leaves a bound component alone', () => {
