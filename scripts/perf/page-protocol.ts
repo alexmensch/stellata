@@ -1,5 +1,6 @@
-// Every page.evaluate the runner makes — boot, settle snapshot, adapter
-// probe, rAF probe, the priceFrame call. Node-side orchestration is run.ts.
+// Every page.evaluate this folder makes — boot, settle snapshot, adapter
+// probe, rAF probe, the priceFrame call — and visitSettled, the per-vantage
+// visit survivors.ts and pipelines/ share. See README.md.
 
 import type { Browser, BrowserContext, Page } from 'playwright';
 import type {
