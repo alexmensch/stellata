@@ -47,7 +47,11 @@ stage (`../masses/`).
 
 The parallax tiers (separation limit, both-Gaia, asymmetric) read each side's
 own Gaia 5p row and HIP2 row from the identifier indices, not the route Stage
-3 picked. Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
+3 picked. A Gaia fit the catalogue's distrust gate flags (`gaia5pUnreliable`:
+RUWE > 1.4 or ipd_frac_multi_peak > 2%) tiers as no Gaia row at all, so HIP2
+or the system anchor stands in: an unresolved inner companion corrupts the
+parallax these tiers judge on (ρ Her A, itself a 0.3″ pair, reads 1 mas
+nearer than B and HIP2). Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
 motion therefore does not reach the escape-velocity gate; whether it should is
 `stellata-hhaw.45.17.13`, open.
 

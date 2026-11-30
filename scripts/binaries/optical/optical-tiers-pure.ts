@@ -1,6 +1,7 @@
 // Stage 5's tiers for one pair: physical or optical, tagged with the tier that decided. See README.md.
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
+import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
 import type { ComponentAstrometry, PairAstrometry } from '../astrometry/routes-pure';
@@ -111,8 +112,10 @@ export function cpmBaselineVerdict(pair: WdsPair, pmraMasyr: number | null, pmde
   return null;
 }
 
-function gaiaFor(c: ResolvedComponent, indices: IdentifierIndices): GaiaAstrometryRow | null {
-  return c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
+/** Its Gaia 5p row, unless the catalogue's distrust gate flags the fit: an untrusted parallax tiers as no Gaia row. */
+function trustedGaiaFor(c: ResolvedComponent, indices: IdentifierIndices): GaiaAstrometryRow | null {
+  const row = c.gaia === null ? undefined : indices.srcToAstrometry.get(c.gaia.value);
+  return row === undefined || gaia5pUnreliable(row) ? null : row;
 }
 
 function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
@@ -120,9 +123,9 @@ function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax 
   return row === undefined || row.plxMas === null ? null : { parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas };
 }
 
-/** Its Gaia 5p row's positive parallax, else its HIP2 row's. */
+/** Its trusted Gaia 5p row's positive parallax, else its HIP2 row's. */
 function ownParallax(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  const gaia = gaiaFor(c, indices);
+  const gaia = trustedGaiaFor(c, indices);
   if (gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0) {
     return { parallaxMas: gaia.parallaxMas, parallaxErrorMas: gaia.parallaxErrorMas };
   }
@@ -232,8 +235,8 @@ export function classifyPairOptical(p: DecomposedPair, ctx: PairContext, indices
 
   if (pairBeyondSeparationLimit(primary, secondary, ctx.systemParallax, pair.rhoLast, indices)) return 'sep_limit_rejected';
 
-  const pGaia = gaiaFor(primary, indices);
-  const sGaia = gaiaFor(secondary, indices);
+  const pGaia = trustedGaiaFor(primary, indices);
+  const sGaia = trustedGaiaFor(secondary, indices);
   if (pGaia !== null && sGaia !== null) {
     const v = bothGaiaVerdict(pGaia, sGaia, pair.rhoLast, ctx.totalMassMsun, ctx.orbitalPmBudgetKmS);
     if (v !== null) return `gaia_${v}`;

@@ -32,7 +32,7 @@ interface Case {
   primaryHip?: number | null;
   secondaryHip?: number | null;
   rows?: readonly GaiaAstrometryRow[];
-  hip2?: readonly (readonly [number, number])[];
+  hip2?: readonly (readonly [hip: number, plxMas: number, plxErrorMas?: number])[];
   magPri?: number | null;
   magSec?: number | null;
   orbitVia?: OrbitVia;
@@ -55,7 +55,7 @@ function classify(c: Case = {}) {
   const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
   const ix = indices({
     srcToAstrometry: new Map((c.rows ?? []).map((r) => [r.ref.row, r])),
-    hip2: new Map((c.hip2 ?? []).map(([hip, plxMas]) => [hip, hip2AstrometryRow({ plxMas })])),
+    hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
   });
   return classifyPairOptical(p, {
     orbitVia: c.orbitVia ?? 'none',
@@ -168,6 +168,15 @@ describe('classifyPairOptical: asymmetric Gaia + HIP2', () => {
     const row = (id: string) => gaiaRow(id, { parallaxMas: 10.0, parallaxErrorMas: 0.1 });
     expect(classify({ primaryHip: 1, secondaryGaia: '2', rows: [row('2')], hip2: [[1, 10.01]] })).toBe('asymm_kept');
     expect(classify({ primaryGaia: '1', secondaryHip: 2, rows: [row('1')], hip2: [[2, 10.01]] })).toBe('asymm_kept');
+  });
+
+  it('reads a Gaia fit the distrust gate flags as no Gaia row, so HIP2 stands in (ρ Her AB)', () => {
+    const rhoHer = (ruwe: number) => classify({
+      primaryGaia: '1', primaryHip: 85112, secondaryGaia: '2', rhoLast: 4.5, hip2: [[85112, 8.29, 0.33]],
+      rows: [gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe }), gaiaRow('2', { parallaxMas: 8.911, parallaxErrorMas: 0.078 })],
+    });
+    expect(rhoHer(1.0)).toBe('sep_limit_rejected');
+    expect(rhoHer(1.909)).toBe('asymm_kept');
   });
 
   it('keeps a 3σ HIP2-vs-Gaia offset worth under 1 pc (AU Mic)', () => {
