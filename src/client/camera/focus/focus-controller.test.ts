@@ -255,10 +255,10 @@ function makeHarness(opts: {
   };
   const focusables: FocusableProviders = {
     star: {
+      // The shell wires the star provider's anchor to the same accessor.
       anchorInto: (idx, out) => {
         if (idx < 0 || idx >= catalog.count) return false;
-        const p = catalog.positions;
-        out.set(p[idx * 3], p[idx * 3 + 1], p[idx * 3 + 2]);
+        focus.starLiveAbsoluteInto(idx, out);
         return true;
       },
       localPositionInto: (idx, out) => {
@@ -885,6 +885,18 @@ describe('FocusController.makeFocusTarget — star round-trip', () => {
     expect(out.x).toBe(50);
     expect(out.y).toBe(0);
     expect(out.z).toBe(0);
+  });
+
+  it('anchorInto of a walked star is its live position, not its systemic one', () => {
+    const h = makeHarness();
+    const P = new THREE.Vector3(1e-4, -2e-4, 3e-5);
+    h.pert.fn = (idx, out) => {
+      if (idx === 2) { out.copy(P); return true; }
+      return false;
+    };
+    const out = new THREE.Vector3();
+    h.focus.makeFocusTarget({ kind: 'star', idx: 2 })!.anchorInto(out);
+    expect(out.toArray()).toEqual(new THREE.Vector3(50, 0, 0).add(P).toArray());
   });
 
   it('physicalRadius applies the MIN_PHYSICAL_RADIUS_R_SUN floor', () => {
