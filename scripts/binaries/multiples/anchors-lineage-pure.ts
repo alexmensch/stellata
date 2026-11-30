@@ -60,9 +60,9 @@ export function anchorsLineageLines(anchors: ReadonlyMap<string, SystemAnchor>):
 }
 
 const UNREACHED: readonly (readonly [wdsId: string, components: string, anchor: string, boundPrimary: string])[] = [
-  ['04327+2553', 'Aa,Ab', 'Aa', 'Ba'], ['05352-0523', 'AB', 'A', 'D'], ['05353-0521', 'AB', 'A', 'H'], ['05353-0524', 'AB', 'A', 'Ia'],
+  ['05352-0523', 'AB', 'A', 'D'], ['05353-0521', 'AB', 'A', 'H'], ['05353-0524', 'AB', 'A', 'Ia'],
   ['05354-0517', 'AB', 'A', 'C'], ['05354-0522', 'Aa,Ab', 'Aa', 'Ba'], ['05416-0153', 'AB', 'A', 'C'], ['10379+4407', 'BE', 'B', 'Ca'],
-  ['13122+3214', 'Aa,Ab', 'Aa', 'Ba'], ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'], ['22545+1517', 'AB', 'A', 'Ca'],
+  ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'], ['22545+1517', 'AB', 'A', 'Ca'],
 ];
 
 export const ANCHORS_INVARIANTS: readonly LineageInvariant[] = [

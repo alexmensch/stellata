@@ -125,7 +125,7 @@ is cited as evidence, so trace reaches the system from any primary it names.
 | `anchors.binding.<kind>` | every system, once, one code per `anchorBindings` kind ([The shape of a result](#the-shape-of-a-result)); `re-basable` and `promotion-anchor-unreached` name the bound primary |
 
 `ANCHORS_INVARIANTS` allows a `binding.promotion-anchor-unreached` row only
-for the 12 systems it names, where no measured edge links the anchor to the
+for the 10 systems it names, where no measured edge links the anchor to the
 primary promotion anchors on, so promotion refuses every member's offset
 ([Invariants](/scripts/catalog/lineage/README.md#invariants)). Making Stage 6
 rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
