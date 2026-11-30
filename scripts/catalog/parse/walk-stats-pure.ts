@@ -4,7 +4,7 @@ import { parkedRecord } from '../distance/placement-lineage-pure';
 import { placementDerivedFold, type PlacementDerivedCounts } from '../distance/placement-counts-pure';
 import type { ParkedRecord } from '../distance/parallax/parked-ledger-pure';
 import { GALACTIC_ESCAPE_VELOCITY_KM_S, VELOCITY_SANITY_CEILING_KM_S } from '../distance/velocity';
-import type { RowOutcome, WalkedStar } from './stars-parse';
+import type { DeferredIdentity, RowOutcome, WalkedStar } from './stars-parse';
 
 export const VELOCITY_ABOVE_ESCAPE_SAMPLE_CAP = 25;
 
@@ -13,6 +13,8 @@ export interface WalkStats {
   /** The record-parity dropped list (/docs/catalog-driver.md#61-record-parity) — enumerated, because these rows leave the
    *  catalogue and nothing else records that they existed. */
   parked: ParkedRecord[];
+  /** Keyed on the Gaia source the companion promotion mints for each deferred row. */
+  deferred: ReadonlyMap<string, DeferredIdentity>;
   placementDerived: PlacementDerivedCounts;
   velocityClampedSample: string[];    // per-clamped-star "id: speed @ dist" for build-log review
   velocityAboveEscapeSample: string[]; // capped sample of above-escape stars for build-log review
@@ -27,6 +29,7 @@ function sampleLabel({ printedName, hip, gaiaSourceId }: WalkedStar): string {
 export function walkStatsFold(): { add(outcome: RowOutcome): void; result(): WalkStats } {
   let total = 0;
   const parked: ParkedRecord[] = [];
+  const deferred = new Map<string, DeferredIdentity>();
   const derived = placementDerivedFold();
   const velocityClampedSample: string[] = [];
   const velocityAboveEscapeSample: string[] = [];
@@ -50,9 +53,10 @@ export function walkStatsFold(): { add(outcome: RowOutcome): void; result(): Wal
       total++;
       if (outcome.kind === 'shipped') addShipped(outcome);
       else if (outcome.kind === 'parked') parked.push(parkedRecord(outcome.placement));
+      else deferred.set(outcome.identity.gaiaSourceId, outcome.identity);
     },
     result: () => ({
-      total, parked, placementDerived: derived.result(),
+      total, parked, deferred, placementDerived: derived.result(),
       velocityClampedSample, velocityAboveEscapeSample, rvRadialRejectedSample,
     }),
   };

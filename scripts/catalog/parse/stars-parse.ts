@@ -227,6 +227,17 @@ export interface ShippedFacts {
   readonly speedKmS: number;
 }
 
+/** The manifest's identifier cells a walked record carries, which a deferred row's companion carries in its place. */
+export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc'>;
+
+export interface DeferredIdentity extends RowDesignations {
+  readonly gaiaSourceId: string;
+}
+
+function rowDesignations(row: ManifestRecord): RowDesignations {
+  return { hip: row.hip, hd: row.hd, hr: row.hr, flam: row.flam, hdAlt: row.hdAlt, hrAlt: row.hrAlt, gl: row.gl, tyc: row.tyc };
+}
+
 /** One manifest row resolved: parked, deferred to the companion promotion
  *  mints for it, or a record with the provenance of each field. No row is
  *  dropped — a row past MAX_DIST_PC throws. */
@@ -240,6 +251,7 @@ export type RowOutcome =
     readonly kind: 'deferred';
     readonly placement: DeferredPlacement;
     readonly brightness: null;
+    readonly identity: DeferredIdentity;
   }
   | {
     readonly kind: 'shipped';
@@ -393,7 +405,12 @@ export function rowResolver({
     );
     if (plxRes.via === 'none' && plxRes.refusals.length === 0
         && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
-      return { kind: 'deferred', placement: { kind: 'deferred-to-component', key, parallax: plxRes }, brightness: null };
+      return {
+        kind: 'deferred',
+        placement: { kind: 'deferred-to-component', key, parallax: plxRes },
+        brightness: null,
+        identity: { ...rowDesignations(row), gaiaSourceId },
+      };
     }
     // Not a `dropped` gate: a park is a deliberate record-parity ledger entry (/docs/catalog-driver.md#61-record-parity).
     if (plxRes.via === 'none') {
@@ -595,14 +612,7 @@ export function rowResolver({
       conIndex,
       flags: row.isSol ? FLAG_IS_SOL : 0,
       printedName: proper,
-      hip,
-      hd: row.hd,
-      hr: row.hr,
-      flam: row.flam,
-      hdAlt: row.hdAlt,
-      hrAlt: row.hrAlt,
-      gl: simbadKeys.gl,
-      tyc: simbadKeys.tyc,
+      ...rowDesignations(row),
       gaiaSourceId,
       spectDisplay: spectral.via === 'none' ? null : spectral.value.spectDisplay,
       plxDistPc,

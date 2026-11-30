@@ -47,6 +47,7 @@ import {
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
 import { isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
 import type { ParkedRefusals } from './identity/parked-refusals';
+import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
@@ -304,6 +305,7 @@ interface PromotionState {
   existingDimMembers: Set<string>;
   gaiaAstrometry: Map<string, GaiaAstrometryRow>;
   synthGaiaBridges: Map<string, string>;
+  deferred: ReadonlyMap<string, DeferredIdentity>;
   /** Members already re-curated this run and where their brightness came
    *  from, so a member reached from two cursors is repositioned once and
    *  every registration of it reads the same source. */
@@ -546,6 +548,10 @@ function promoteRow(
     ? NO_DESIGNATION_CON : inheritedDesignationCon(inheritAnchor.desigCon);
 
   const mintRadius = physicalRadius(absmag, spectral.info);
+  const deferred = companionGaia === null ? undefined : state.deferred.get(companionGaia);
+  const designations: RowDesignations = deferred === undefined
+    ? { hip: companionHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null }
+    : { ...deferred, hip: deferred.hip ?? companionHip };
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
     vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
@@ -564,14 +570,7 @@ function promoteRow(
     gould: null,
     gouldHalf: null,
     aliases: [],
-    hip: companionHip,
-    hd: null,
-    hr: null,
-    hdAlt: [],
-    hrAlt: [],
-    flam: null,
-    gl: null,
-    tyc: null,
+    ...designations,
     gaiaSourceId: companionGaia,
     spectDisplay: spectral.display,
     plxDistPc: null,
@@ -611,7 +610,7 @@ function promoteRow(
     if (bucket) bucket.push(cand);
     else state.gaiaPhotometryByBackingSource.set(row.gaiaSourceId, [cand]);
   }
-  state.minted.register(newIdx, { gaia: companionGaia, hip: companionHip, synth: usesSynth ? synthId : null });
+  state.minted.register(newIdx, { gaia: companionGaia, hip: designations.hip, synth: usesSynth ? synthId : null });
   return {
     kind: 'minted',
     idx: newIdx,
@@ -627,6 +626,8 @@ export interface PromotionInputs {
   parked: ParkedRefusals;
   gaiaAstrometry: Map<string, GaiaAstrometryRow>;
   synthGaiaBridges: Map<string, string>;
+  /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
+  deferred: ReadonlyMap<string, DeferredIdentity>;
 }
 
 export function promoteCompanions(

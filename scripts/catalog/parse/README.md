@@ -154,7 +154,8 @@ source a single-component `multiples.tsv` secondary carries as its own — not
 its pair primary's, and never a compound's (BC), which promotion does not
 mint (`companionOwnGaiaSources`) — **defers** under
 `placement.deferred.binary-component`:
-companion promotion mints that component carrying the source, so the record
+companion promotion mints that component carrying the source and the row's
+identifier cells (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
 mint leaves its SID with no decision, and allocation fails naming it. A
 **park** (steps 0, 1 and 2) is a membership decision: the row reaches no parallax, no V, or no
