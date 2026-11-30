@@ -7241,3 +7241,10 @@ sid	date	event	code	params	successor	build_version
 986381	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:04328+2253-Ba,Bb/Bb"}		7.2.6
 986382	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:21568+0017-Ba,Bb/Bb"}		7.2.6
 986383	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:17141+2807-Ba,Bb/Bb"}		7.2.6
+227658	2026-11-30	merge	promotion.adopted.own-id	{"key":"multiples:22047-3839-AB/B"}	235790	7.2.6
+230064	2026-11-30	merge	allocation.merged.same-class	{"key":"multiples:03424-8001-Ba,Bb/Bb"}	243011	7.2.6
+295699	2026-11-30	merge	promotion.adopted.own-id	{"key":"multiples:09364+1856-AB/B"}	191968	7.2.6
+327440	2026-11-30	retire	pairs.rejected.mag-heuristic	{"key":"wds:20315+3347/LAF  62/AC"}		7.2.6
+986321	2026-11-30	retire	pairs.rejected.curated	{"key":"wds:14396-6050/SCZ   1/Ca,Cb"}		7.2.6
+986384	2026-11-30	mint	promotion.minted.synthetic	{"key":"multiples:19591+7630-AC/C"}		7.2.6
+986385	2026-11-30	mint	promotion.minted.keyed	{"key":"multiples:03424-8001-AB/B"}		7.2.6
