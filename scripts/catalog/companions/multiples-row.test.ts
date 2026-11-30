@@ -14,4 +14,12 @@ describe('companionOwnGaiaSources', () => {
     ];
     expect([...companionOwnGaiaSources(rows)]).toEqual(['2']);
   });
+
+  it('takes no compound secondary\'s source, which promotion never mints (23175+1652 BC)', () => {
+    const rows = [
+      multiplesRow({ systemId: 'X-A,BC', comp: 'A', orbitRole: 'primary', gaiaSourceId: '1' }),
+      multiplesRow({ systemId: 'X-A,BC', comp: 'BC', orbitRole: 'secondary', gaiaSourceId: '2' }),
+    ];
+    expect([...companionOwnGaiaSources(rows)]).toEqual([]);
+  });
 });

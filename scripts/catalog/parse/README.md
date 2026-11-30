@@ -150,8 +150,9 @@ label-merge/README.md).
 
 **A row leaves the walk without a record only by parking or deferring.** A
 row step 0 reaches with no parallax published and no refusal, whose Gaia
-source a `multiples.tsv` secondary carries as its own — not its pair
-primary's (`companionOwnGaiaSources`) — **defers** under
+source a single-component `multiples.tsv` secondary carries as its own — not
+its pair primary's, and never a compound's (BC), which promotion does not
+mint (`companionOwnGaiaSources`) — **defers** under
 `placement.deferred.binary-component`:
 companion promotion mints that component carrying the source, so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
