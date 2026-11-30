@@ -23,9 +23,11 @@ answers the same instant
 
 Above the gate — every tick, rendered or not:
 
-1. **Epoch step.** `StarFrame.advanceEpochTo(t, focusedStar)`; when it
-   crosses a bucket, invalidate the gate (`'epoch-bucket'`), re-key the
-   extinction prepass, and hand the focal star's displacement to
+1. **Epoch step.** `StarFrame.advanceEpochTo(t, epochFollowedStar)` —
+   the focal star unless the orbit walk places it, whose drift the binary
+   ride carries instead; when it crosses a bucket, invalidate the gate
+   (`'epoch-bucket'`), re-key the extinction prepass, and hand that star's
+   displacement to
    `FocalRides.followEpochStep`
    ([The epoch follow](../../camera/focus/focal-ride/README.md#the-epoch-follow)).
 2. **Origin.** `FloatingOrigin.tick()`; a recentre reseeds the

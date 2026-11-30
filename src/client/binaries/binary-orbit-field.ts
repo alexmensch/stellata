@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { ARCSEC_TO_RAD } from '../../astro-core/astronomy-constants';
 import { tToJdUt } from '../solar-system/time/time';
 import { julianYearOfJd } from '../../astro-core/precession';
-import { writeAdvancedLocal } from '../loaders/epoch-advance-pure';
+import { advancedPositionInto, writeAdvancedLocal } from '../loaders/epoch-advance-pure';
 import { type BinariesData, type BinaryRelation } from './binaries-loader';
 import { focalChainRelationSet } from './focal-chain';
 import {
@@ -35,8 +35,8 @@ export interface BinaryOrbitFieldOptions {
    *  rides `OrbitRelationCache.baseDiffPc` + ΔR(t). */
   absolutePositions: Float32Array;
   /** Immutable J2016.0 catalog baseline (count × 3) + per-star space-motion
-   *  velocities (pc/yr). Unfocused, relations reset their local slots from
-   *  these in float64 via `writeAdvancedLocal` rather than from the float32
+   *  velocities (pc/yr). Relations reset their local slots from these in
+   *  float64 via `writeAdvancedLocal` rather than from the float32
    *  `absolutePositions`. See README.md#walk-active-lod. */
   basePositions: Float32Array;
   velocities: Float32Array;
@@ -58,7 +58,7 @@ export interface BinaryOrbitFieldOptions {
 const DELTA_OUT: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
 const SYSTEM_XYZ: { x: number; y: number; z: number } = { x: 0, y: 0, z: 0 };
 
-interface SlotPert { x: number; y: number; z: number }
+interface SlotXyz { x: number; y: number; z: number }
 
 export class BinaryOrbitField {
   private opts: BinaryOrbitFieldOptions;
@@ -71,8 +71,8 @@ export class BinaryOrbitField {
   // gates so the focal-frame ride reads a continuous perturbation.
   private focalChainRelIdx = new Set<number>();
   private focalChainIdx: number | null = null;
-  // Reused by focalPerturbationInto across frames; cleared per call.
-  private slotPert = new Map<number, SlotPert>();
+  // Reused by liveAbsoluteInto across calls; cleared per call.
+  private slotLive = new Map<number, SlotXyz>();
 
   // Static-frame skip state. When the previous update() evaluated zero
   // Kepler relations (everything gated out or sub-pixel-suppressed),
@@ -222,7 +222,6 @@ export class BinaryOrbitField {
     const wox = this.worldOffset.x;
     const woy = this.worldOffset.y;
     const woz = this.worldOffset.z;
-    const abs = this.opts.absolutePositions;
     const base = this.opts.basePositions;
     const vel = this.opts.velocities;
     const epochJyr = julianYearOfJd(tJd);
@@ -241,25 +240,9 @@ export class BinaryOrbitField {
       // suppress so transient active→inactive transitions don't leave stale
       // state behind. This also restores the parent-perturbation baseline
       // for hierarchical walks — the inner-pair pass below ADDs onto the
-      // slot the outer pass wrote first.
-      //
-      // Unfocused: reconstruct the baseline in float64 off base + velocities
-      // (writeAdvancedLocal), NOT from the float32 absolute. Focused: reset
-      // from the absolute so the shell's epoch-follow camera move cancels and
-      // the focal stays pinned. See README.md#walk-active-lod.
-      const pBase = pIdx * 3;
-      const sBase = sIdx * 3;
-      if (focalIdx !== null) {
-        local[pBase + 0] = abs[pBase + 0] - wox;
-        local[pBase + 1] = abs[pBase + 1] - woy;
-        local[pBase + 2] = abs[pBase + 2] - woz;
-        local[sBase + 0] = abs[sBase + 0] - wox;
-        local[sBase + 1] = abs[sBase + 1] - woy;
-        local[sBase + 2] = abs[sBase + 2] - woz;
-      } else {
-        writeAdvancedLocal(base, vel, epochJyr, pBase, wox, woy, woz, local);
-        writeAdvancedLocal(base, vel, epochJyr, sBase, wox, woy, woz, local);
-      }
+      // slot the outer pass wrote first. README.md#walk-active-lod.
+      writeAdvancedLocal(base, vel, epochJyr, pIdx * 3, wox, woy, woz, local);
+      writeAdvancedLocal(base, vel, epochJyr, sIdx * 3, wox, woy, woz, local);
       suppress[sIdx] = 0;
     }
 
@@ -373,58 +356,43 @@ export class BinaryOrbitField {
     return true;
   }
 
-  /** Total float64 perturbation of the focal star's slot from its catalog
-   *  baseline at time `t`, written into `out`. Returns false (and zeros
-   *  `out`) when the focal is in no orbit relation. Equals the walk's
-   *  written `localPositions[focal] − baselineLocal` within float32
-   *  quantization and is continuous in `t`.
-   *
-   *  Drives the focal-frame ride in the integration shell: the camera
-   *  tracks this displacement so the pinned star stays glued to NDC
-   *  centre without the walk rebasing its slot. Independent of `update()`
-   *  — replays the focal chain in float64 (chain length ≤ 3) so the ride
-   *  never accumulates float32 grid noise into the camera. */
-  focalPerturbationInto(focalIdx: number, t: number, out: THREE.Vector3): boolean {
-    this.ensureFocalChain(focalIdx);
-    out.set(0, 0, 0);
-    if (this.focalChainRelIdx.size === 0) return false;
+  /** README.md#hierarchical-walk. `out` untouched on false. */
+  liveAbsoluteInto(idx: number, t: number, out: THREE.Vector3): boolean {
+    const chain = idx === this.focalChainIdx
+      ? this.focalChainRelIdx
+      : focalChainRelationSet(this.opts.binaries, idx);
+    if (chain.size === 0) return false;
     const tJd = tToJdUt(t);
-    const abs = this.opts.absolutePositions;
-    this.slotPert.clear();
+    const epochJyr = julianYearOfJd(tJd);
+    const { basePositions: base, velocities: vel } = this.opts;
+    const live = this.slotLive;
+    live.clear();
+    const slot = (i: number): SlotXyz => {
+      let v = live.get(i);
+      if (!v) {
+        v = advancedPositionInto(base, vel, epochJyr, i * 3, { x: 0, y: 0, z: 0 });
+        live.set(i, v);
+      }
+      return v;
+    };
     for (let i = 0; i < this.relations.length; i++) {
       const rc = this.relations[i];
-      if (!this.focalChainRelIdx.has(rc.relationIdx)) continue;
+      if (!chain.has(rc.relationIdx)) continue;
       const r = this.opts.binaries.relations[rc.relationIdx];
-      const pIdx = r.primaryIdx;
-      const sIdx = r.secondaryIdx;
-      const pBase = pIdx * 3;
-      const sBase = sIdx * 3;
       this.evaluateDelta(rc, r, tJd);
-      // Primary accumulates −q·ΔR onto whatever a parent relation already
-      // wrote into its slot; the secondary tracks primary + baseDiffPc +
-      // ΔR. Same formulas the float32 walk applies, in topological order.
-      // The secondary's DISPLACEMENT from its baked baseline picks up
-      // corr = baseDiffPc − bakedDiff — the elements-alone anchor moving
-      // it off the (possibly disagreeing) baked WDS placement — so the
-      // ride keeps controls.target on the star even when the focal is a
-      // secondary of a mismatched pair.
       const q = rc.elements.q;
-      const pPrev = this.slotPert.get(pIdx);
-      const px = (pPrev ? pPrev.x : 0) - DELTA_OUT.x * q;
-      const py = (pPrev ? pPrev.y : 0) - DELTA_OUT.y * q;
-      const pz = (pPrev ? pPrev.z : 0) - DELTA_OUT.z * q;
-      if (pPrev) { pPrev.x = px; pPrev.y = py; pPrev.z = pz; }
-      else this.slotPert.set(pIdx, { x: px, y: py, z: pz });
-      const sPrev = this.slotPert.get(sIdx);
-      const sx = px + DELTA_OUT.x + (rc.baseDiffPc.x - (abs[sBase + 0] - abs[pBase + 0]));
-      const sy = py + DELTA_OUT.y + (rc.baseDiffPc.y - (abs[sBase + 1] - abs[pBase + 1]));
-      const sz = pz + DELTA_OUT.z + (rc.baseDiffPc.z - (abs[sBase + 2] - abs[pBase + 2]));
-      if (sPrev) { sPrev.x = sx; sPrev.y = sy; sPrev.z = sz; }
-      else this.slotPert.set(sIdx, { x: sx, y: sy, z: sz });
+      const p = slot(r.primaryIdx);
+      p.x -= DELTA_OUT.x * q;
+      p.y -= DELTA_OUT.y * q;
+      p.z -= DELTA_OUT.z * q;
+      const s = slot(r.secondaryIdx);
+      s.x = p.x + rc.baseDiffPc.x + DELTA_OUT.x;
+      s.y = p.y + rc.baseDiffPc.y + DELTA_OUT.y;
+      s.z = p.z + rc.baseDiffPc.z + DELTA_OUT.z;
     }
-    const fp = this.slotPert.get(focalIdx);
-    if (!fp) return false;
-    out.set(fp.x, fp.y, fp.z);
+    const f = live.get(idx);
+    if (!f) return false;
+    out.set(f.x, f.y, f.z);
     return true;
   }
 
@@ -513,7 +481,7 @@ export class BinaryOrbitField {
     // other field classes' lifecycle contract.
     this.focalChainRelIdx.clear();
     this.focalChainIdx = null;
-    this.slotPert.clear();
+    this.slotLive.clear();
     this.baselinesDirty = true;
     this.lastKeplerCount = -1;
     this.lastCamPos.set(NaN, NaN, NaN);

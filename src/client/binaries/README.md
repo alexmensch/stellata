@@ -85,9 +85,10 @@ part out as a projection of it (`mapLate`, [Late values](../util/late/README.md)
 
 - `data` — the table. The star module, the multi-star system membership, ORB
   and the star local cluster read it; `absent` when the artifact is missing.
-- `focalPerturbation` — the orbit walk's `focalPerturbationInto` bound to the
-  current sim time, which the focus controller reads to place a focused member
-  on its live orbit. The focal ride is handed the same function.
+- `liveAbsolute` — the orbit walk's `liveAbsoluteInto` bound to the current
+  sim time: where a pair member is drawn, in float64 absolute coordinates.
+  The focus controller anchors the floating origin on it, and the focal ride
+  is handed the same function.
 - `rate` — the binaries' cadence report, the faster of the walk and the
   photometry; still until attached. Every layer anchored on a binary member
   declares it ([Anchored content](../scene/README.md#anchored-content-declares-its-anchors-rate)).
@@ -101,7 +102,7 @@ a settled camera draws no frame otherwise, and the pairs would wait for the
 user to move.
 
 **The frame order is the entry's**: walk, then the focal ride (the shell's
-`rideFocal`, handed `focalPerturbation`'s function), then photometry, whose
+`rideFocal`, handed `liveAbsolute`'s function), then photometry, whose
 line of sight reads the camera the ride moved, then the paths. The scene
 registry places the entry after every moving-body field and before the
 frame's last camera write ([How the shell uses it](../scene/README.md#how-the-shell-uses-it)).
@@ -214,15 +215,13 @@ The epoch-advance (`loaders/epoch-advance-pure.ts`) shifts
 primary slot this field reads. That ordering holds per frame under time
 scrubbing too: the frame loop's epoch step runs at the top of every tick,
 rewriting `catalog.positions` + `_localPositions` off the immutable
-J2016.0 baseline, and this field's walk then re-perturbs its active
-slots on top of the fresh baselines in the same frame. Unfocused, that
-slot-reset baseline is reconstructed in float64 off the J2016.0 baseline
-+ velocities rather than read from the float32 `catalog.positions`
-([Walk-active LOD](#walk-active-lod)). When a star is focused every relation instead resets
-from `catalog.positions`, so the whole scene rides the same absolute the
-shell's epoch-follow moves the camera by (`focalPerturbationInto`'s
-`bakedDiff` also reads the live `catalog.positions`) — the two cancel and
-the focal stays pinned. The systemic-velocity invariant keeps every
+J2016.0 baseline, and this field's walk then rewrites every member slot in
+the same frame — but at the **exact** clock time, in float64, not at the
+epoch step's bucket ([Walk-active LOD](#walk-active-lod)). A pair member therefore drifts
+continuously while every other star moves in bucket steps, focused or not.
+A focused member's camera follows it the same way: the epoch step skips a
+walked focal, and the focal ride carries its continuous drift instead
+([The epoch follow](../camera/focus/focal-ride/README.md#the-epoch-follow)). The systemic-velocity invariant keeps every
 `has_orbit` pair's baked diff constant under the advance, so no cache here
 is epoch-keyed. (The one deliberate exception: `baseDiffPc`'s ICRS
 tangent basis is built from the primary's attach-time direction — stale
@@ -247,22 +246,22 @@ positions).
 ### Focal-frame ride
 
 The walk never rebases a focused member onto the origin; the camera rides
-its perturbed position instead, reading `focalPerturbationInto` below
+its live position instead, reading `liveAbsoluteInto` below
 ([Binary focal ride](../camera/focus/focal-ride/README.md#binary-focal-ride-no-rebase)).
 
 ## Walk-active LOD
 
 Each frame the walk first resets every relation's primary + secondary
 local slots to their unperturbed systemic baseline (then the passes
-below ADD orbital perturbation on top). **Unfocused** that reset is
-`(base + v·Δt) − worldOffset` computed in float64 (`writeAdvancedLocal`
-off the immutable J2016.0 baseline + velocities), NOT `catalog.positions
-− worldOffset`: the float32 absolute ULP is ~0.4 AU at 28 pc, so the
-rounded-absolute path snaps a drifting system onto that grid under time
-scrub (the reported unfocused-system teleport). **When a star is focused**
-every relation resets from `catalog.positions` instead — see [Composition
-with proper-motion propagation](#composition-with-proper-motion-propagation) for why the whole focused scene must ride
-the absolute.
+below ADD orbital perturbation on top). That reset is
+`(base + v·Δt) − worldOffset` at the exact clock time, computed in float64
+(`writeAdvancedLocal` off the immutable J2016.0 baseline + velocities),
+NOT `catalog.positions − worldOffset`: the float32 absolute ULP is ~0.4 AU
+at 28 pc, so the rounded-absolute path snaps a drifting system onto that
+grid under time scrub, and gives each member of a pair its own independent
+rounding. **The reset is the same whether or not a star is focused** —
+no member slot ever reads the float32 absolute, so a focused member and
+its companions share one precision.
 
 Two filters on top of the instrument's visibility bound gate per-frame Kepler
 evaluation:
@@ -391,15 +390,13 @@ offset stays clean of the parent. (`sCoeff − pCoeff =
 1` — one formula, one regime — the barycentric split, with no focal
 special-case.)
 
-`focalPerturbationInto` reconstructs a hierarchical focal's float64
-displacement the same way: it walks the focal's chain (the writing
-relation plus its `parentRelation` ancestors) in topological order,
-accumulating `−q·ΔR` onto each primary slot and assigning
-`primary + ΔR + (baseDiffPc − bakedDiff)` to each secondary. The trailing
-`corr = baseDiffPc − bakedDiff` is the elements-alone anchor shifting the
-secondary off its baked placement — for Algol's collocated Aa2 that is
-the full `baseDiffPc_inner`. It is the same value the walk writes into
-the buffer (the walk anchors the secondary on `baseDiffPc` too), so the
-ride tracks the true perturbed position; without `corr` the ride would
-leave `controls.target` off a focused secondary of a mismatched pair by
-that constant, silently disengaging the pin ([`camera/focus/README.md`](../camera/focus/README.md)).
+`liveAbsoluteInto` answers where a star is drawn by replaying the walk in
+float64 absolute coordinates: it resets each slot on the star's chain (the
+relations writing its slot plus their `parentRelation` ancestors) to the
+exact-time advance, then in topological order accumulates `−q·ΔR` onto each
+primary and assigns `primary + baseDiffPc + ΔR` to each secondary. It runs
+the walk's own formulas over the walk's own inputs, so it equals the written
+slot plus `worldOffset` within the float32 quantum — the property the
+floating-origin anchor, the focal ride and the pin all rest on
+([`camera/focus/README.md`](../camera/focus/README.md)). For a star no orbit relation writes it
+answers false, and the star frame's position is the answer.

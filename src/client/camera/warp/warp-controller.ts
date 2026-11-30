@@ -484,11 +484,7 @@ export class WarpController {
         }
       } else if (state.dest.kind === 'star') {
         this.deps.focus.setFocus(state.dest.idx);
-        // setFocus recentred onto the destination and snapped
-        // controls.target onto its live local position (baseline +
-        // orbital perturbation) in float64 — no |AB|·1e-7 residual to
-        // clean up. Park the camera at the arrival orbit distance relative
-        // to that target; forward is a frame-invariant normalised delta.
+        // forward is a frame-invariant normalised delta.
         const forward = new THREE.Vector3().subVectors(B, state.pStart).normalize();
         this.deps.camera.position.copy(this.deps.controls.target).addScaledVector(forward, -state.endOffset);
         this.deps.camera.lookAt(this.deps.controls.target);

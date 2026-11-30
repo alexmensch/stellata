@@ -6,7 +6,7 @@ import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   FocusController,
-  type FocalPerturbationInto,
+  type StarLiveAbsoluteInto,
   type FocusControllerDeps,
   type CameraMode,
   type FrameAnchor,
@@ -213,6 +213,7 @@ function makeHarness(opts: {
     fn: () => false,
   };
   const frame = makeFrameAnchor(catalog, pert);
+  const liveScratch = new THREE.Vector3();
   const uHide = { value: -1 };
   const bus = new EventBus<StellataEventMap>();
 
@@ -348,9 +349,13 @@ function makeHarness(opts: {
     getWarp: () => warp,
     getObserve: () => observe,
     getFocusables: () => focusables,
-    focalPerturbation: opts.perturbationPending
-      ? new LateCell<FocalPerturbationInto>()
-      : lateReady<FocalPerturbationInto>((idx, out) => pert.fn(idx, out)),
+    liveAbsolute: opts.perturbationPending
+      ? new LateCell<StarLiveAbsoluteInto>()
+      : lateReady<StarLiveAbsoluteInto>((idx, out) => {
+        if (!pert.fn(idx, liveScratch)) return false;
+        frame.anchor.stars.absolutePositionInto(idx, out).add(liveScratch);
+        return true;
+      }),
   };
 
   const focus = new FocusController(deps);
@@ -643,7 +648,7 @@ describe('FocusController.pinnedStar', () => {
 });
 
 describe('FocusController — live focal position (binary members)', () => {
-  it('setFocus snaps controls.target onto baseline + perturbation, preserving the pose', () => {
+  it('setFocus anchors the origin on baseline + perturbation, preserving the pose', () => {
     const h = makeHarness();
     const P = new THREE.Vector3(1e-4, 2e-4, -3e-5);
     h.pert.fn = (idx, out) => {
@@ -654,16 +659,38 @@ describe('FocusController — live focal position (binary members)', () => {
     h.camera.position.set(10, 0, 0.5);
     h.controls.target.copy(h.frame.anchor.stars.localPositionInto(1, new THREE.Vector3()));
     const eyeBefore = h.camera.position.clone().sub(h.controls.target);
+    const live = h.frame.anchor.stars.absolutePositionInto(1, new THREE.Vector3()).add(P);
 
     h.focus.setFocus(1);
 
-    // Target lands on the live local position (baseline 0 after recenter + P).
-    expect(h.controls.target.x).toBeCloseTo(P.x, 9);
-    expect(h.controls.target.y).toBeCloseTo(P.y, 9);
-    expect(h.controls.target.z).toBeCloseTo(P.z, 9);
-    // Camera-to-target vector preserved — the snap doesn't move the view.
+    // The origin sits ON the star, so target and the star both land at the
+    // local origin and camera-from-origin is the eye distance alone.
+    expect(h.frame.worldOffset.toArray()).toEqual(live.toArray());
+    expect(h.controls.target.toArray()).toEqual([0, 0, 0]);
+    expect(h.frame.anchor.stars.localPositionInto(1, new THREE.Vector3()).length()).toBeLessThan(1e-12);
     const eyeAfter = h.camera.position.clone().sub(h.controls.target);
     expect(eyeAfter.distanceTo(eyeBefore)).toBeLessThan(1e-9);
+    expect(h.camera.position.length()).toBeCloseTo(eyeBefore.length(), 9);
+  });
+
+  it('epochFollowedStar hands the epoch step a plain focal, never a walked one', () => {
+    const h = makeHarness();
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.set(1e-4, 0, 0); return true; }
+      return false;
+    };
+    expect(h.focus.epochFollowedStar()).toBeNull();
+    h.focus.setFocus(2);
+    expect(h.focus.epochFollowedStar()).toBe(2);
+    h.focus.setFocus(1);
+    expect(h.focus.epochFollowedStar()).toBeNull();
+  });
+
+  it('epochFollowedStar follows a would-be walked focal while binaries are pending', () => {
+    const h = makeHarness({ perturbationPending: true });
+    h.pert.fn = (_idx, out) => { out.set(1e-4, 0, 0); return true; };
+    h.focus.setFocus(1);
+    expect(h.focus.epochFollowedStar()).toBe(1);
   });
 
   it('setFocus before binaries land snaps onto the bare baseline', () => {
@@ -683,7 +710,10 @@ describe('FocusController — live focal position (binary members)', () => {
       return false;
     };
     h.focus.setFocus(1);
-    expect(h.controls.target.x).toBeCloseTo(P.x, 9);
+    expect(h.focus.pinnedStar()).toBe(1);
+    // The orbit then carries the star (and the ride, target) off the origin.
+    P.set(9e-5, 0, 0);
+    h.controls.target.x += 4e-5;
     expect(h.focus.pinnedStar()).toBe(1);
     // Pan the target off the star past the engage threshold → disengage.
     h.controls.target.x += 1e-3;

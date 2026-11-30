@@ -77,13 +77,14 @@ Both rides reach the camera through one ride step, which also hands the
 delta to the gate and the cadence
 ([The focal ride](../../../render-gate/README.md#the-focal-ride)).
 
-`focalPerturbationInto(focalIdx, t, out)` supplies that drift in
-**float64**: it replays the focal's slot-chain ([Walk-active LOD](../../../binaries/README.md#walk-active-lod)) in
-double precision and returns the focal's total displacement from its
-catalog baseline — matching the walk's float32-written slot within the
-position quantum, continuous in `t`. `setFocus` reads it to snap
-`controls.target` onto the star's live position; a per-frame delta then
-drives the ride. On the frame the focal changes, the ride re-snaps
+`liveAbsoluteInto(focalIdx, t, out)` supplies the focal's position in
+**float64** absolute coordinates: it replays the focal's slot-chain
+([Hierarchical walk](../../../binaries/README.md#hierarchical-walk)) off the exact-time space-motion advance,
+matching the walk's float32-written slot within the position quantum and
+continuous in `t`. Its per-frame change drives the ride, so the ride
+carries the focal's steady drift through space as well as its orbit — a
+walked focal has no other epoch follow ([The epoch follow](#the-epoch-follow)). `setFocus`
+anchors the floating origin on the same value. On the frame the focal changes, the ride re-snaps
 `controls.target` onto the star's **live `_localPositions` slot** rather
 than trusting that focus-entry snap — under fast scrub sim-time advances
 between the focus event and the next frame, so the event-time sample goes
@@ -124,7 +125,11 @@ still handles the separate close-approach-at-origin case ([Pin-to-center](../REA
 A scrubbed clock crossing an epoch bucket moves every star's baseline at
 once (`../../../star-pipeline/star-frame/README.md`), the focal star's
 included, so `followEpochStep` carries the camera by the focal's
-space-motion step. It shares the rides' pose translate — camera, orbit
+space-motion step. **Only a focal the orbit walk does not place**: a pair
+member's slot drifts at the exact clock time rather than in bucket steps
+([Walk-active LOD](../../../binaries/README.md#walk-active-lod)), and the binary ride already carries
+that drift, so `FocusController.epochFollowedStar` hands the step no focal
+for it — following both would move the camera twice. It shares the rides' pose translate — camera, orbit
 target, both transition caches and the gate's `rebasePose` — so the three
 writers cannot drift apart, and it is skipped during warp like the rides.
 The rebase makes it correct on either side of the gate's `tick`: below,

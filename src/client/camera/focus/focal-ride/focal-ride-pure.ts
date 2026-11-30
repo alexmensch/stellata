@@ -33,10 +33,11 @@ export interface FocalRideInputs {
   rideFocalIdx: number | null;
   /** True while a warp owns the camera — the ride never translates then. */
   warpActive: boolean;
-  /** This frame's focal perturbation from catalog baseline (float64). */
-  focalPert: Vec3;
-  /** Perturbation already baked into camera / target / pose caches. */
-  lastAppliedPert: Vec3;
+  /** This frame's focal position (float64), in a frame the caller holds
+   *  fixed between steady frames. */
+  focalPos: Vec3;
+  /** Focal position the camera / target / pose caches already follow. */
+  lastAppliedPos: Vec3;
   /** Focal star's live local position from the star buffer — the point the
    *  focus ring, disc pin, and picker all resolve to, and what the seed
    *  frame snaps onto. */
@@ -56,7 +57,7 @@ export interface FocalRideStep {
   readonly dx: number;
   readonly dy: number;
   readonly dz: number;
-  /** New `lastAppliedPert` to store. */
+  /** New `lastAppliedPos` to store. */
   readonly px: number;
   readonly py: number;
   readonly pz: number;
@@ -70,9 +71,8 @@ export interface FocalRideStep {
 /**
  * One frame of the focal-frame ride.
  *
- * - **Steady focal** (same star, no warp): translate by the perturbation
- *   change since last frame, so orbital drift accumulates onto the pose
- *   while any user pan offset is preserved.
+ * - **Steady focal** (same star, no warp): translate by `focalPos −
+ *   lastAppliedPos`, preserving any user pan offset.
  * - **Seed frame** (focal just changed, no warp): snap the point parked on
  *   the star — `target` in navigate, `cameraPosition` in observe — onto its
  *   live buffer position.
@@ -80,9 +80,9 @@ export interface FocalRideStep {
  */
 export function focalRideStep(i: FocalRideInputs): FocalRideStep {
   const seed = i.focal !== i.rideFocalIdx;
-  const px = i.focalPert.x;
-  const py = i.focalPert.y;
-  const pz = i.focalPert.z;
+  const px = i.focalPos.x;
+  const py = i.focalPos.y;
+  const pz = i.focalPos.z;
   if (i.warpActive || seed) {
     const reSnap = seed && !i.warpActive && i.focal !== null;
     const from = i.observeMode ? i.cameraPosition : i.target;
@@ -96,9 +96,9 @@ export function focalRideStep(i: FocalRideInputs): FocalRideStep {
     };
   }
   return {
-    dx: px - i.lastAppliedPert.x,
-    dy: py - i.lastAppliedPert.y,
-    dz: pz - i.lastAppliedPert.z,
+    dx: px - i.lastAppliedPos.x,
+    dy: py - i.lastAppliedPos.y,
+    dz: pz - i.lastAppliedPos.z,
     px, py, pz,
     rideFocalIdx: i.focal,
     steady: true,

@@ -75,7 +75,7 @@ export interface FocusOps {
   /** Build a FocusTarget for `target`, or null when its layer hasn't
    *  loaded or the index is out of range. */
   makeFocusTarget(target: Target): FocusTarget | null;
-  /** Star's live local position (catalog baseline + orbital perturbation)
+  /** Star's live local position (`starLiveAbsoluteInto` − worldOffset)
    *  in float64, written into `out`. Correct even right after a recentre,
    *  before the walk perturbs the buffer. */
   starLivePositionInto(idx: number, out: THREE.Vector3): THREE.Vector3;
@@ -109,13 +109,11 @@ export interface FocusControllerDeps {
    *  registry. Lazy for the same construction-cycle reason: the star
    *  provider's focusParkDistance closes back over this controller. */
   getFocusables: () => FocusableProviders;
-  focalPerturbation: Late<FocalPerturbationInto>;
+  liveAbsolute: Late<StarLiveAbsoluteInto>;
 }
 
-/** Focal star's float64 orbital perturbation from its catalog baseline at
- *  the current sim time, written into `out`; false when the star is in no
- *  binary relation. */
-export type FocalPerturbationInto = (idx: number, out: THREE.Vector3) => boolean;
+/** False when no orbit relation writes the star's slot. */
+export type StarLiveAbsoluteInto = (idx: number, out: THREE.Vector3) => boolean;
 
 export type CameraMode = 'navigate' | 'observe';
 
@@ -141,7 +139,6 @@ export class FocusController implements FocusOps {
   // Scratch — only safe inside its single synchronous call site.
   private readonly tmpRecenter = new THREE.Vector3();
   private readonly tmpLive = new THREE.Vector3();
-  private readonly tmpPert = new THREE.Vector3();
 
   constructor(deps: FocusControllerDeps) {
     this.deps = deps;
@@ -288,19 +285,26 @@ export class FocusController implements FocusOps {
 
   // ─── frame anchor + vector slot delegation ─────────────────────────
 
-  /** Star `idx`'s live local position in float64: its catalog baseline in
-   *  the current floating-origin frame PLUS its orbital perturbation.
-   *  Computed from the catalog + worldOffset (not the star buffer), so it
-   *  is correct even right after a recentre — before the walk has
-   *  perturbed the buffer slot — and never double-counts the perturbation.
-   *  The one place "where does the focal star actually sit" is answered. */
+  /** Where star `idx` is drawn, float64 absolute — README.md#pin-to-center-upinfocustocenter. */
+  starLiveAbsoluteInto(idx: number, out: THREE.Vector3): THREE.Vector3 {
+    if (this.walkOwnsSlot(idx, out)) return out;
+    return this.deps.frameAnchor.stars.absolutePositionInto(idx, out);
+  }
+
+  /** Never reads the star buffer, which trails a recentre until the walk runs. */
   starLivePositionInto(idx: number, out: THREE.Vector3): THREE.Vector3 {
-    const { origin, stars } = this.deps.frameAnchor;
-    stars.absolutePositionInto(idx, out).sub(origin.worldOffset);
-    const pert = this.deps.focalPerturbation.state();
-    // Pending answers the bare baseline: README.md#pin-to-center-upinfocustocenter.
-    if (pert.status === 'ready' && pert.value(idx, this.tmpPert)) out.add(this.tmpPert);
-    return out;
+    return this.starLiveAbsoluteInto(idx, out).sub(this.deps.frameAnchor.origin.worldOffset);
+  }
+
+  /** focal-ride/README.md#the-epoch-follow */
+  epochFollowedStar(): number | null {
+    const focal = this.focusedStar;
+    return focal === null || this.walkOwnsSlot(focal, this.tmpLive) ? null : focal;
+  }
+
+  private walkOwnsSlot(idx: number, out: THREE.Vector3): boolean {
+    const live = this.deps.liveAbsolute.state();
+    return live.status === 'ready' && live.value(idx, out);
   }
 
   /** Focal object's live local position into `out`; false when no
@@ -368,15 +372,7 @@ export class FocusController implements FocusOps {
     // transition.
     if (idx !== null) {
       this.recenterFocusToStar(idx);
-      // Snap controls.target onto the focal star's LIVE local position
-      // (catalog baseline + current orbital perturbation) and shift the
-      // camera by the same delta so the camera-to-target relationship —
-      // and thus the user-visible pose — is preserved. The buffer hasn't
-      // been perturbed yet this frame, so the perturbation comes from the
-      // float64 accessor. For a non-orbiting star pert is zero and this
-      // lands target at (0,0,0), clearing the Sol-catalog-offset and
-      // long-warp Float32 residuals that would otherwise disengage the
-      // pin. The focal-frame ride keeps target glued to the star after.
+      // README.md#pin-to-center-upinfocustocenter, residual #2.
       const live = this.starLivePositionInto(idx, this.tmpLive);
       const t = this.deps.controls.target;
       this.deps.camera.position.x += live.x - t.x;
@@ -428,13 +424,13 @@ export class FocusController implements FocusOps {
     this.deps.bus.emit('state');
   }
 
-  /** Star-focused recentre: pivot the floating origin onto catalog[idx]
-   *  AND update the focus-state book-keeping (focusedStar, per-star
+  /** Star-focused recentre: pivot the floating origin onto the star AND update the focus-state book-keeping (focusedStar, per-star
    *  minDistance, planet-system reload). No 'focus' / 'state' event
    *  emit — setFocus fires those when the camera has landed. */
   private recenterFocusToStar(newIdx: number): THREE.Vector3 | null {
-    const { origin, stars } = this.deps.frameAnchor;
-    const delta = origin.recenterTo(stars.absolutePositionInto(newIdx, this.tmpRecenter));
+    const delta = this.deps.frameAnchor.origin.recenterTo(
+      this.starLiveAbsoluteInto(newIdx, this.tmpRecenter),
+    );
     this.focused = { kind: 'star', idx: newIdx };
     this.deps.controls.minDistance = this.deps.getFocusables().star.orbitFloor(newIdx);
     this.refreshPlanetSystem(newIdx);

@@ -626,7 +626,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
   it('focusing an inner member is a no-op on the buffer (no rebase — barycentric always)', () => {
     // The focal star no longer rebases: focus=Aa2, focus=Aa1, and unfocus
     // all write byte-identical positions. Focus→unfocus is a pure state
-    // change; the camera rides the focal via focalPerturbationInto instead.
+    // change; the camera rides the focal via liveAbsoluteInto instead.
     const fxF = makeAlgolFixture();
     new BinaryOrbitField(fxF).update(tQuarter, closeCamera, 15, 1080, 0.8, 1);
     const fxN = makeAlgolFixture();
@@ -645,18 +645,20 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
     expect(innerSep).toBeLessThan(OUTER_PERTURB_PC * 0.1);
   });
 
-  it('focalPerturbationInto(Aa2) includes the outer −q·ΔR term via the parent chain', () => {
+  it('liveAbsoluteInto(Aa2) includes the outer −q·ΔR term via the parent chain', () => {
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
     field.update(tQuarter, closeCamera, 15, 1080, 0.8, 1);
     const pert = new THREE.Vector3();
-    expect(field.focalPerturbationInto(1, tQuarter, pert)).toBe(true);
-    // Equals the walk's written displacement within the float32 grid
-    // quantum at the fixture's 2.64 pc (≈1.6e-7 pc/axis).
+    expect(field.liveAbsoluteInto(1, tQuarter, pert)).toBe(true);
+    // Float32 quantum at the fixture's 2.64 pc is ≈1.6e-7 pc/axis.
     const F32_TOL = 3e-7;
-    expect(Math.abs(pert.x - (fx.localPositions[3] - fx.absolutePositions[3]))).toBeLessThan(F32_TOL);
-    expect(Math.abs(pert.y - (fx.localPositions[4] - fx.absolutePositions[4]))).toBeLessThan(F32_TOL);
-    expect(Math.abs(pert.z - (fx.localPositions[5] - fx.absolutePositions[5]))).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.x - fx.localPositions[3])).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.y - fx.localPositions[4])).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.z - fx.localPositions[5])).toBeLessThan(F32_TOL);
+    pert.x -= fx.absolutePositions[3];
+    pert.y -= fx.absolutePositions[4];
+    pert.z -= fx.absolutePositions[5];
     // Chain includes the outer relation: pert magnitude exceeds the
     // inner-only envelope, so Aa2 rides the outer barycentre too.
     expect(pert.length()).toBeGreaterThan(INNER_DISPLACEMENT_PC);
@@ -692,16 +694,16 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
       .toBeLessThanOrEqual(0.5 * INNER_DISPLACEMENT_PC + F32_TOL);
   });
 
-  it('focalPerturbationInto(Aa1) matches the shared-primary displacement', () => {
+  it('liveAbsoluteInto(Aa1) matches the shared-primary slot', () => {
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
     field.update(tQuarter, closeCamera, 15, 1080, 0.8, 0);
     const pert = new THREE.Vector3();
-    expect(field.focalPerturbationInto(0, tQuarter, pert)).toBe(true);
+    expect(field.liveAbsoluteInto(0, tQuarter, pert)).toBe(true);
     const F32_TOL = 3e-7;
-    expect(Math.abs(pert.x - (fx.localPositions[0] - fx.absolutePositions[0]))).toBeLessThan(F32_TOL);
-    expect(Math.abs(pert.y - (fx.localPositions[1] - fx.absolutePositions[1]))).toBeLessThan(F32_TOL);
-    expect(Math.abs(pert.z - (fx.localPositions[2] - fx.absolutePositions[2]))).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.x - fx.localPositions[0])).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.y - fx.localPositions[1])).toBeLessThan(F32_TOL);
+    expect(Math.abs(pert.z - fx.localPositions[2])).toBeLessThan(F32_TOL);
   });
 });
 
@@ -870,7 +872,7 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
   // The focal star no longer rebases to the local origin. The walk writes
   // the same barycentric split whether or not a pair member is focused, so
   // focus→unfocus is a no-op on positions; the camera tracks the focal via
-  // focalPerturbationInto (the focal-frame ride in the integration shell).
+  // liveAbsoluteInto (the focal-frame ride in the integration shell).
 
   // One-relation fixture: avoids the makeFixture()'s nested inner pair
   // bleeding into the primary's slot and confusing the q-scaling ratio.
@@ -938,19 +940,21 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
     },
   );
 
-  it('focalPerturbationInto: primary = −q·ΔR, secondary = (1−q)·ΔR, each matching the walk', () => {
+  it('liveAbsoluteInto: primary moves −q·ΔR, secondary (1−q)·ΔR, each matching the walk', () => {
     const fx = singleRelationFixture(0.4);
     const field = new BinaryOrbitField(fx);
     field.update(tNonZero, closeCamera, 15, 1080, 0.8, 0);
 
     const pPert = new THREE.Vector3();
     const sPert = new THREE.Vector3();
-    expect(field.focalPerturbationInto(0, tNonZero, pPert)).toBe(true);
-    expect(field.focalPerturbationInto(1, tNonZero, sPert)).toBe(true);
+    expect(field.liveAbsoluteInto(0, tNonZero, pPert)).toBe(true);
+    expect(field.liveAbsoluteInto(1, tNonZero, sPert)).toBe(true);
 
-    // Each matches the walk's written displacement within the float32 quantum.
-    expect(Math.abs(pPert.x - (fx.localPositions[0] - fx.absolutePositions[0]))).toBeLessThan(F32_TOL_PC);
-    expect(Math.abs(sPert.x - (fx.localPositions[3] - fx.absolutePositions[3]))).toBeLessThan(F32_TOL_PC);
+    // Each matches the walk's written slot within the float32 quantum.
+    expect(Math.abs(pPert.x - fx.localPositions[0])).toBeLessThan(F32_TOL_PC);
+    expect(Math.abs(sPert.x - fx.localPositions[3])).toBeLessThan(F32_TOL_PC);
+    pPert.sub(new THREE.Vector3().fromArray(fx.absolutePositions, 0));
+    sPert.sub(new THREE.Vector3().fromArray(fx.absolutePositions, 3));
 
     // Primary and secondary orbital motions are anti-parallel with
     // magnitude ratio q : (1−q). The secondary's total displacement also
@@ -968,27 +972,27 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
     expect(pPert.clone().normalize().dot(sOrbital.clone().normalize())).toBeCloseTo(-1, 5);
   });
 
-  it('focalPerturbationInto is continuous across consecutive sim times', () => {
+  it('liveAbsoluteInto is continuous across consecutive sim times', () => {
     const fx = singleRelationFixture(0.4);
     const field = new BinaryOrbitField(fx);
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
-    field.focalPerturbationInto(0, tNonZero, a);
-    field.focalPerturbationInto(0, tNonZero + 3600, b); // +1 hour on a 100-yr orbit
+    field.liveAbsoluteInto(0, tNonZero, a);
+    field.liveAbsoluteInto(0, tNonZero + 3600, b); // +1 hour on a 100-yr orbit
     expect(b.distanceTo(a)).toBeLessThan(1e-8);
   });
 
-  it('focalPerturbationInto returns false + zeroed out for a star in no relation', () => {
+  it('liveAbsoluteInto returns false + leaves out untouched for a star in no relation', () => {
     const fx = singleRelationFixture(0.4);
     const field = new BinaryOrbitField(fx);
     const out = new THREE.Vector3(9, 9, 9);
-    expect(field.focalPerturbationInto(99, tNonZero, out)).toBe(false);
-    expect(out.equals(new THREE.Vector3(0, 0, 0))).toBe(true);
+    expect(field.liveAbsoluteInto(99, tNonZero, out)).toBe(false);
+    expect(out.toArray()).toEqual([9, 9, 9]);
   });
 });
 
 describe('BinaryOrbitField.update — epoch drift precision', () => {
-  it('unfocused: a drifting system advances smoothly, not on the float32 abs grid', () => {
+  it.each([null, 0, 1] as const)('focal=%s: a drifting system advances smoothly, not on the float32 abs grid', (focal) => {
     // Primary ~18 pc out — where the float32 absolute ULP (~2.1e-6 pc ≈
     // 0.4 AU) dwarfs a tight binary orbit. Resetting the local slot from
     // `abs − origin` snaps the whole system onto that grid as it drifts
@@ -1028,6 +1032,7 @@ describe('BinaryOrbitField.update — epoch drift precision', () => {
     field.recenter(new THREE.Vector3(D, 0, 0)); // origin on the primary
     const camera = new THREE.Vector3(1e-4, 0, 0); // ~20 AU: super-pixel, Kepler active
 
+    const live = new THREE.Vector3();
     let prevX: number | null = null;
     let firstX: number | null = null;
     let lastX = 0;
@@ -1042,8 +1047,11 @@ describe('BinaryOrbitField.update — epoch drift precision', () => {
       const years = 10 + k * (1.5 / 300);
       const tSec = (J2000_JD - 2440587.5) * 86400 + years * 365.25 * 86400;
       advancePositionsToEpoch(base, vel, julianYearOfJd(tToJdUt(tSec)), positions);
-      field.update(tSec, camera, 15, 1080, 0.8, null);
+      field.update(tSec, camera, 15, 1080, 0.8, focal);
       const x = local[0];
+      // The live position the camera anchors on IS the drawn slot.
+      expect(field.liveAbsoluteInto(0, tSec, live)).toBe(true);
+      expect(Math.abs(live.x - D - x)).toBeLessThan(1e-11);
       if (prevX !== null) maxStepAu = Math.max(maxStepAu, Math.abs(x - prevX) / AU_PC);
       if (firstX === null) firstX = x;
       lastX = x;
