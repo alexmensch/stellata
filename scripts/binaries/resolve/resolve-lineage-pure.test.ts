@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
-import { auditBindingIntegrity, bindingIntegrityCounts, enforceBindingVerdicts, verdictTouches } from './binding-audit-pure';
+import { auditBindingIntegrity, bindingIntegrityCounts, enforceBindingVerdicts, verdictTouches } from './binding-audit/binding-audit-pure';
 import type { CascadeRefusal } from './cascade-pure';
 import { BI_WDS, astrometryMap, biAstro, biSystem, indices, type BiRow } from './resolve-fixture';
 import {

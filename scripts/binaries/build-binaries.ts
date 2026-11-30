@@ -12,7 +12,7 @@ import { PAIRS_CODES, PAIRS_LINEAGE_BUDGET, pairsIdentity, pairsLineageLines } f
 import { identityText } from '../catalog/lineage/identity/identity-pure';
 import { binariesCounts } from './counts/binaries-counts';
 import { MULTIPLES_TSV } from './multiples-tsv';
-import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './resolve/binding-verdicts-tsv';
+import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './resolve/binding-audit/binding-verdicts-tsv';
 import { attachStage3, type Stage3Result } from './astrometry/attach-astrometry';
 import {
   ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,

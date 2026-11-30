@@ -1,19 +1,19 @@
 // The binding-integrity audit: verdicts on one source across disjoint letters and one letter across sources, then their enforcement. See README.md#the-binding-integrity-audit.
 
-import { canonicalCompLetter, componentKey, compoundContains, relatedHier, type ComponentKey } from '../component-tokens-pure';
-import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
-import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
-import type { SimbadWdsXid } from '../load/simbad-pure';
-import { measuredOffset, type WdsPair } from '../../wds/wds-pure';
-import { fold } from '../../util/counts/tally-pure';
-import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
-import { compareSourceIds } from '../../util/tsv/table-pure';
-import { tangentOffset } from '../sky-geometry-pure';
-import { ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from './components-pure';
-import type { GaiaVia } from '../multiples-record-pure';
-import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from './propagate-pure';
-import { addTo, groupBy, pushTo } from '../../util/map-buckets-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { canonicalCompLetter, componentKey, compoundContains, relatedHier, type ComponentKey } from '../../component-tokens-pure';
+import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
+import { sourceForHip, type IdentifierIndices } from '../../load/indices-pure';
+import type { SimbadWdsXid } from '../../load/simbad-pure';
+import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
+import { fold } from '../../../util/counts/tally-pure';
+import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
+import { compareSourceIds } from '../../../util/tsv/table-pure';
+import { tangentOffset } from '../../sky-geometry-pure';
+import { ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import type { GaiaVia } from '../../multiples-record-pure';
+import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
+import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
+import type { GaiaAstrometryRow } from '../../../catalog/sources/gaia-astrometry-source';
 
 export const BINDING_SHAPES = ['source_letters', 'letter_sources'] as const;
 export type BindingShape = (typeof BINDING_SHAPES)[number];
@@ -198,7 +198,7 @@ export interface TokenBinding {
   readonly sourceId: string;
 }
 
-/** Every instance of the letter: README.md#choices-the-outputs-rest-on */
+/** Every instance of the letter: ../README.md#choices-the-outputs-rest-on */
 type RebindAction = { readonly kind: 'rebind'; readonly letter: string; readonly sourceId: string; readonly via: GaiaVia };
 type UnbindAction = { readonly kind: 'unbind'; readonly targets: readonly TokenBinding[] };
 export type VerdictAction = RebindAction | UnbindAction;

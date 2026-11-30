@@ -94,7 +94,7 @@ function wdsComponentsDisjoint(a: string, b: string): boolean {
 }
 
 /** Sibling-letter attribution gate — the catalog-boundary mirror of the
- *  binaries pipeline's identity refutation (binaries/resolve/binding-audit-pure.ts): true
+ *  binaries pipeline's identity refutation (binaries/resolve/binding-audit/binding-audit-pure.ts): true
  *  when SIMBAD's WDS cross-IDs give one component letter sole ownership
  *  of `sourceId` while the row's own identity points at a different
  *  letter of the same system. Gaia's HIP best-neighbour cross-walk (and

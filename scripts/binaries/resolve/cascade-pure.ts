@@ -15,7 +15,7 @@ import {
   WDS_PRECISE_COORD_EPOCH, chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
 import { POSITION_MATCH_TOLERANCE_ARCSEC, pairPositionMatches } from './position-match-pure';
-import { ARBITRATION_RUNNERUP_FACTOR } from './binding-audit-pure';
+import { ARBITRATION_RUNNERUP_FACTOR } from './binding-audit/binding-audit-pure';
 import {
   componentSides, findOwningPair, own, ownGaia, pairRows, pairsByDiscoverer, unresolvedComponent, working,
   type DecomposedPair, type Draft, type ResolvedComponent,

@@ -11,7 +11,7 @@ import { fold } from '../../util/counts/tally-pure';
 import {
   auditBindingIntegrity, bindingAuditSourceIds,
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
-} from './binding-audit-pure';
+} from './binding-audit/binding-audit-pure';
 import {
   CASCADE_GATES, groupOrb6ByPair, resolveComponent, resolveViaCcdm, resolveViaPosition, resolveViaSimbad,
   type CascadeGate, type CascadeRefusal,
@@ -83,7 +83,7 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   });
 }
 
-/** Refused and weighed sources stay in: README.md#binding-integrity-audit-enforced */
+/** Refused and weighed sources stay in: binding-audit/README.md#binding-integrity-audit-enforced */
 export function astrometryRequestIds(result: Stage2Result, indices: IdentifierIndices): Set<string> {
   const ids = new Set<string>();
   for (const p of result.pairs) {

@@ -1,7 +1,7 @@
 // Stage 2's build-log lines, read off the Stage2Result it returned.
 
 import { count, countsListed } from '../build-log-pure';
-import { BINDING_INTEGRITY_COUNT_KEYS, bindingIntegrityCounts } from './binding-audit-pure';
+import { BINDING_INTEGRITY_COUNT_KEYS, bindingIntegrityCounts } from './binding-audit/binding-audit-pure';
 import { refusalTally, type Stage2Result } from './resolve-pairs';
 
 export function stage2Report(result: Stage2Result): string[] {

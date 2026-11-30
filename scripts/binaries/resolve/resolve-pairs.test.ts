@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { componentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
-import type { BindingVerdict } from './binding-audit-pure';
+import type { BindingVerdict } from './binding-audit/binding-audit-pure';
 import { componentsOf, resolveViaOf, type DecomposedPair } from './components-pure';
 import { astrometryRequestIds, resolveCascade, type Stage2Result } from './resolve-pairs';
 import { decomposed, indices, ids, xid, type Side } from './resolve-fixture';

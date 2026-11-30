@@ -14,7 +14,7 @@ import { componentRowKey as rowKey } from '../multiples-row-key-pure';
 import {
   BINDING_SHAPES, BINDING_VERDICTS, VERDICT_PARTS, bindingIntegrityCounts,
   type BindingShape, type BindingVerdictKind, type VerdictPart, type VerdictTouch,
-} from './binding-audit-pure';
+} from './binding-audit/binding-audit-pure';
 import { CASCADE_GATES, type CascadeGate } from './cascade-pure';
 import { componentSides, resolveViaOf, valueOf, type ResolvedComponent } from './components-pure';
 import type { Stage2Result } from './resolve-pairs';

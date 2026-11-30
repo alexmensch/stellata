@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { componentKey } from '../component-tokens-pure';
-import type { SimbadWdsXid } from '../load/simbad-pure';
+import { componentKey } from '../../component-tokens-pure';
+import type { SimbadWdsXid } from '../../load/simbad-pure';
 import {
   auditBindingIntegrity, bfsOffset, bindingAuditSourceIds, bindingIntegrityCounts, enforceBindingVerdicts, verdictTouches,
   type BindingCandidate, type BindingVerdict, type Edge,
 } from './binding-audit-pure';
-import { componentsOf, resolveViaOf } from './components-pure';
-import { BI_WDS, astrometryMap, biAstro, biSystem, indices, xid, ids, type BiRow } from './resolve-fixture';
-import { OWN } from '../multiples-record-pure';
+import { componentsOf, resolveViaOf } from '../components-pure';
+import { BI_WDS, astrometryMap, biAstro, biSystem, indices, xid, ids, type BiRow } from '../resolve-fixture';
+import { OWN } from '../../multiples-record-pure';
 
 describe('bfsOffset', () => {
   const edge = (eastArcsec: number, epoch: number): Edge => ({ eastArcsec, northArcsec: 0, epoch });
