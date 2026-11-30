@@ -37,6 +37,7 @@ import { PUBLIC_FILES } from '../../catalog-format/public-artifacts/public-artif
 export interface StarModuleRuntime {
   /** Local-frame position of star `idx` into `out` (StarFrame). */
   localPositionInto(idx: number, out: THREE.Vector3): THREE.Vector3;
+  /** Where star `idx` is drawn, float64 absolute (FocusController). */
   starLiveAbsoluteInto(idx: number, out: THREE.Vector3): THREE.Vector3;
   /** Auto-park distance for star `idx` (FocusController). */
   parkDistForStar(idx: number): number;
