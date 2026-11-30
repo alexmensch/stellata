@@ -28,7 +28,7 @@ import { groupBy } from '../../util/map-buckets-pure';
 
 export const CASCADE_GATES = [
   'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
-  'hip_of_disjoint_star',
+  'hip_of_disjoint_star', 'hip_manifest_elsewhere',
 ] as const;
 export type CascadeGate = (typeof CASCADE_GATES)[number];
 

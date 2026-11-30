@@ -20,7 +20,7 @@ import { decompose, freezePairs, type DecomposedPair, type ResolvedComponent } f
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { refuseHipsOfDisjointStars, simbadSourceLetters } from './sibling-identity-pure';
+import { refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars, simbadSourceLetters } from './sibling-identity-pure';
 
 export interface CascadeInputs {
   readonly pairs: readonly WdsPair[];
@@ -73,9 +73,10 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   const disjoint = refuseHipsOfDisjointStars(
     enforceBindingVerdicts(audit, reference.indices), reference.indices, reference.simbadWdsXids, reference.orb6,
   );
+  const manifestHips = refuseCrosswalkHipsTheManifestPlaces(disjoint.pairs, reference.indices);
   return Object.freeze({
-    pairs: freezePairs(disjoint.pairs),
-    refusals: Object.freeze([...cascade.refusals, ...disjoint.refused]),
+    pairs: freezePairs(manifestHips.pairs),
+    refusals: Object.freeze([...cascade.refusals, ...disjoint.refused, ...manifestHips.refused]),
     synthesizedSeeds: Object.freeze([...seeds.seeded]),
     verdicts: Object.freeze([...audit.verdicts]),
     touches: Object.freeze(verdictTouches(audit)),

@@ -120,3 +120,24 @@ export function refuseHipsOfDisjointStars(
   }
   return { pairs: w.pairs, refused };
 }
+
+/** README.md#a-hip-follows-its-star: the manifest's binding of a HIP outranks the CCDM route's cross-walk. */
+export function refuseCrosswalkHipsTheManifestPlaces(
+  pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
+): { pairs: readonly DecomposedPair[]; refused: readonly CascadeRefusal[] } {
+  const held = new Set(componentSides(pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
+  const w = working(pairs);
+  const refused: CascadeRefusal[] = [];
+  for (const p of w.pairs) {
+    for (const c of [p.primary, p.secondary]) {
+      if (c.hip === null || c.gaia === null || c.gaia.via !== 'ccdm_hip') continue;
+      const hip = c.hip.value;
+      const manifest = indices.hipToManifestGaia.get(hip);
+      if (manifest === undefined || manifest === c.gaia.value || indices.hipToGaia.get(hip) !== c.gaia.value) continue;
+      if (!held.has(`${c.wdsId}\t${manifest}`)) continue;
+      c.hip = null;
+      refused.push({ gate: 'hip_manifest_elsewhere', pair: p.pair, component: c.component, hip });
+    }
+  }
+  return { pairs: w.pairs, refused };
+}

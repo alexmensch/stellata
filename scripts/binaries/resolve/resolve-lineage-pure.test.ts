@@ -59,6 +59,7 @@ describe('resolveCounts', () => {
       { gate: 'manifest_hip_sibling_claimed', pair: ab, component: 'A', hip: 11 },
       { gate: 'position_match_sibling_claimed', pair: ab, component: 'A', hip: 9 },
       { gate: 'hip_of_disjoint_star', pair: ab, component: 'B', hip: 10 },
+      { gate: 'hip_manifest_elsewhere', pair: ab, component: 'B', hip: 12 },
     ]);
     const c = castor();
     expect(c.touches).toHaveLength(3);
@@ -67,6 +68,7 @@ describe('resolveCounts', () => {
       ccdm_sibling_owned_rejected: 1,
       position_match_sibling_claimed_rejected: 1,
       hip_of_disjoint_star_rejected: 1,
+      hip_manifest_elsewhere_rejected: 1,
       ...bindingIntegrityCounts([...r.verdicts, ...c.verdicts]),
     });
   });

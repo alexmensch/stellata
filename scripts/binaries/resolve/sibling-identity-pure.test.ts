@@ -3,7 +3,7 @@ import { componentKey } from '../component-tokens-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
 import { componentsOf, type DecomposedPair } from './components-pure';
 import { decomposed, indices, xid } from './resolve-fixture';
-import { refuseHipsOfDisjointStars } from './sibling-identity-pure';
+import { refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars } from './sibling-identity-pure';
 
 const WDS = '08159-3056';
 const A_SOURCE = '5548310466041819392';
@@ -106,5 +106,36 @@ describe('refuseHipsOfDisjointStars', () => {
       hd69445({ gaiaSourceId: B_SOURCE, hip: HIP }), indices({ hipToGaia: new Map([[HIP, '9']]) }), new Map(), [],
     );
     expect(r.refused).toEqual([]);
+  });
+});
+
+describe('refuseCrosswalkHipsTheManifestPlaces', () => {
+  const SYSTEM = '03424-8001';
+  const CROSSWALK = '4625495029774048000';
+  const MANIFEST = '4625495029775798656';
+  const HIP_B = 17321;
+  const pairs = (bVia: 'ccdm_hip' | 'simbad_xid') => {
+    const ccdm = { gaiaSourceId: CROSSWALK, resolveVia: bVia, hip: HIP_B };
+    return [
+      decomposed(wdsPair({ wdsId: SYSTEM, components: 'AB' }), { secondary: ccdm }),
+      decomposed(wdsPair({ wdsId: SYSTEM, components: 'Ba,Bb' }), {
+        primary: ccdm, secondary: { gaiaSourceId: MANIFEST, resolveVia: 'position_pm', hip: HIP_B },
+      }),
+    ];
+  };
+  const ix = indices({ hipToGaia: new Map([[HIP_B, CROSSWALK]]), hipToManifestGaia: new Map([[HIP_B, MANIFEST]]) });
+
+  it('takes HIP 17321 off B and Ba, bound through the cross-walk, while Bb holds the manifest\'s source', () => {
+    const r = refuseCrosswalkHipsTheManifestPlaces(pairs('ccdm_hip'), ix);
+    expect(r.refused.map((x) => [x.gate, x.pair.components, x.component])).toEqual([
+      ['hip_manifest_elsewhere', 'AB', 'B'], ['hip_manifest_elsewhere', 'Ba,Bb', 'Ba'],
+    ]);
+    expect(componentsOf(r.pairs).find((c) => c.component === 'Bb')?.hip?.value).toBe(HIP_B);
+  });
+
+  it('leaves a component another tier bound, and one whose system holds no manifest source', () => {
+    expect(refuseCrosswalkHipsTheManifestPlaces(pairs('simbad_xid'), ix).refused).toEqual([]);
+    const elsewhere = indices({ hipToGaia: new Map([[HIP_B, CROSSWALK]]), hipToManifestGaia: new Map([[HIP_B, '1']]) });
+    expect(refuseCrosswalkHipsTheManifestPlaces(pairs('ccdm_hip'), elsewhere).refused).toEqual([]);
   });
 });
