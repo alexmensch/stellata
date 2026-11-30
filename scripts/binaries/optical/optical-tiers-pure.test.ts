@@ -16,7 +16,7 @@ import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { nssRow } from '../orbits/nss-fixture';
 import {
-  bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
+  anchorParallax, bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
   pairBeyondSeparationLimit, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
 } from './optical-tiers-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
@@ -149,6 +149,18 @@ describe('classifyPairOptical: separation limit', () => {
     expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('mag_heuristic_kept');
     expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], systemParallax: plx(100.0, 0.05), ...mags }))
       .toBe('mag_heuristic_kept');
+  });
+
+  it('anchors on a distrusted fit\'s HIP2 row, else on nothing, and on a trusted fit as measured', () => {
+    const ix = (ruwe: number, hip2: boolean) => indices({
+      srcToAstrometry: new Map([['1', gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]]),
+      hip2: new Map(hip2 ? [[85112, hip2AstrometryRow({ plxMas: 8.29, plxErrorMas: 0.33 })]] : []),
+    });
+    const a = measured({ parallaxMas: 9.949, parallaxErrorMas: 0.215 });
+    const c = decomposed(wdsPair({}), { primary: { ...sourced('1'), hip: 85112 } }).primary;
+    expect(anchorParallax(a, c, ix(1.909, true))).toEqual(plx(8.29, 0.33));
+    expect(anchorParallax(a, c, ix(1.909, false))).toBeNull();
+    expect(anchorParallax(a, c, ix(1.0, true))).toEqual(plx(9.949, 0.215));
   });
 
   it('never lets the system anchor stand in for a side measured only by a distrusted fit', () => {

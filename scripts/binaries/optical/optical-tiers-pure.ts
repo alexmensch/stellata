@@ -7,7 +7,7 @@ import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-con
 import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
-import { GAIA_ASTROMETRY, type GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
@@ -122,7 +122,7 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
 }
 
 function measuredOffDistrustedGaia(a: MeasuredAstrometry, indices: IdentifierIndices): boolean {
-  if (a.from.source !== GAIA_ASTROMETRY || a.from.kind !== 'one') return false;
+  if (a.astrometryVia !== 'gaia_5p' || a.from.kind !== 'one') return false;
   const row = indices.srcToAstrometry.get(a.from.row as string);
   return row !== undefined && gaiaFitDistrusted(row, indices);
 }
