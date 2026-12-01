@@ -34,11 +34,25 @@ export interface MscOrbitRow {
   readonly perUnit: string;
   readonly t0: number | null;
   readonly e: number | null;
-  readonly aArcsec: number | null;
+  readonly a: MscSemimajorAxis | null;
   readonly nodeDeg: number | null;
   readonly longpDeg: number | null;
   readonly inclDeg: number | null;
   readonly note: string;
+}
+
+/** A row whose note opens `DR3 ` restates a Gaia DR3 two-body solution, so its
+ *  a is the photocentre's a0, never the relative orbit's: ../orbits/README.md#what-each-route-decides */
+export interface MscSemimajorAxis {
+  readonly arcsec: number;
+  readonly of: 'relative' | 'photocentre';
+}
+
+const GAIA_DR3_NOTE_PREFIX = 'DR3 ';
+
+export function mscSemimajorAxis(arcsec: number | null, note: string): MscSemimajorAxis | null {
+  if (arcsec === null) return null;
+  return { arcsec, of: note.startsWith(GAIA_DR3_NOTE_PREFIX) ? 'photocentre' : 'relative' };
 }
 
 export type MscOrbitKey = Pick<MscOrbitRow, 'wdsId' | 'syst'>;
@@ -122,17 +136,18 @@ export function parseMscOrbits(text: string, from: Declared & RowKeyed<MscOrbitK
     const wdsId = row.text('wds_id');
     const syst = row.text('syst');
     if (wdsId === null || syst === null) continue;
+    const note = orEmpty(row.text('note'));
     out.push({ line: row.line, key: { wdsId, syst }, row: {
       wdsId, syst,
       per: row.float('per'),
       perUnit: orEmpty(row.text('per_unit')),
       t0: row.float('t0'),
       e: row.float('e'),
-      aArcsec: row.float('a_arcsec'),
+      a: mscSemimajorAxis(row.float('a_arcsec'), note),
       nodeDeg: row.float('node_deg'),
       longpDeg: row.float('longp_deg'),
       inclDeg: row.float('incl_deg'),
-      note: orEmpty(row.text('note')),
+      note,
     } });
   }
   return withGroupOrigins(from, out);

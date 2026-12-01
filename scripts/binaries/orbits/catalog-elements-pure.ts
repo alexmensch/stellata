@@ -80,7 +80,7 @@ export function mscToCanonicalElements(row: MscOrbitRow, plxMas: number | null):
     pDays,
     tJd: mscT0Jd(row.t0),
     e: row.e,
-    aAu: row.aArcsec !== null && plxMas !== null && plxMas > 0 ? (row.aArcsec * 1000.0) / plxMas : null,
+    aAu: row.a?.of === 'relative' && plxMas !== null && plxMas > 0 ? (row.a.arcsec * 1000.0) / plxMas : null,
     iRad: degToRad(row.inclDeg),
     periastronRad: degToRad(row.longpDeg),
     nodeRad: degToRad(row.nodeDeg),
@@ -101,7 +101,7 @@ export function pickBestOrb6(entries: readonly Orb6Entry[]): Orb6Entry {
 }
 
 function completeness(r: MscOrbitRow): number {
-  return [r.per, r.t0, r.e, r.aArcsec, r.nodeDeg, r.longpDeg, r.inclDeg].filter((v) => v !== null).length;
+  return [r.per, r.t0, r.e, r.a, r.nodeDeg, r.longpDeg, r.inclDeg].filter((v) => v !== null).length;
 }
 
 /** The most complete element set; the last of equals, since the MSC appends

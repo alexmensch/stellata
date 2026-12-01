@@ -217,7 +217,7 @@ describe('MSC tables', () => {
       'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tv0_kms\tnode_flag\tnote',
       '23300+5833\tAa,Ab\t6.0663\td\t40087.1914\t0.25\t\t\t31.4\t\t56.7\t\t-13.4\tB\tSB9_1445',
     ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
-    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', aArcsec: null, longpDeg: 31.4 });
+    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', a: null, longpDeg: 31.4 });
   });
 
   it('founds the rows sharing wds_id and syst on one group holding only those key fields', () => {
