@@ -38,6 +38,8 @@ import {
 } from './ledger-rows-pure';
 import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { milliCell } from '../../util/tsv/artifact-pure';
+import { parseComponentRowKey } from '../../binaries/multiples-row-key-pure';
+import { hipOfDesignation } from '../../sid/sid-pure';
 
 export const MEMBERSHIP_LINEAGE_BUDGET = { gzipBytes: 41_000_000, writeMs: 20_000 };
 
@@ -1087,11 +1089,11 @@ export function identityLookup(
 export function componentsOfBindingLineage(rows: Iterable<LineageRow>): MultiplesComponent[] {
   const out: MultiplesComponent[] = [];
   for (const row of rows) {
-    if (!row.code.startsWith('component-binding.hip.') || !row.key.startsWith('multiples:')) continue;
+    if (!row.code.startsWith('component-binding.hip.')) continue;
+    const component = parseComponentRowKey(row.key);
     const hip = paramsOf(row).hip;
-    if (hip === undefined) continue;
-    const slash = row.key.lastIndexOf('/');
-    out.push({ systemId: row.key.slice('multiples:'.length, slash), comp: row.key.slice(slash + 1), hip: Number(hip.slice('hip:'.length)) });
+    if (component === null || hip === undefined) continue;
+    out.push({ ...component, hip: hipOfDesignation(hip) });
   }
   return out;
 }

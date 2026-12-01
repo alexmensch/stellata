@@ -183,12 +183,13 @@ scripts/binaries/
                                   droppedPairSample, the capped sample of
                                   a gate's dropped pairs.
   multiples-row-key-pure.ts       MULTIPLES_ROW_KEY, that rowKey, for code
-                                  that cites a row without reading the file
+    (+ test)                      that cites a row without reading the file
                                   (promotion's origin keys), so it never
                                   reaches the codec; componentRowKey, one
                                   pair row's component as that key's text,
                                   the key the resolve and astrometry stages
-                                  write.
+                                  write, and parseComponentRowKey, its
+                                  inverse.
   build-runtime-binaries.ts        build:binaries-runtime: multiples.tsv +
                                   the catalogue's pair ends →
                                   public/binaries.bin and the runtime-pairs

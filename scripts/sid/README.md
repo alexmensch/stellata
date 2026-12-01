@@ -15,7 +15,8 @@ sid-pure.ts               Pure algebra: designation grammar (/docs/sid.md#3-desi
                           it, /docs/sid.md#41-same-as-equivalence-graph), per-record designation
                           extraction (starDesignations) and the HIP and
                           synthetic designations' one spellings
-                          (hipDesignation, synthDesignation),
+                          (hipDesignation and its inverse
+                          hipOfDesignation, synthDesignation),
                           parsers for every registry file, each taking
                           the declared file it reads (readTable in
                           exact mode, which also owns the LF / final-

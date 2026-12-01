@@ -7,6 +7,8 @@ import {
   checkAppendOnly,
   compareDesignations,
   computeLedgerHead,
+  hipDesignation,
+  hipOfDesignation,
   sha256OfDataLines,
   syntheticGaiaBridges,
   sameAsClasses,
@@ -26,6 +28,14 @@ import { LEDGERS, ledgerFile } from './ledger-tsv';
 import { CATALOG_PARTITION } from '../../src/catalog-format/pipeline-outputs/data-files';
 
 const LEDGER = LEDGERS[CATALOG_PARTITION];
+
+describe('hipOfDesignation', () => {
+  it('inverts hipDesignation and refuses any other designation', () => {
+    expect(hipOfDesignation(hipDesignation(32349))).toBe(32349);
+    expect(() => hipOfDesignation('hd:48915')).toThrow(/not a HIP/);
+    expect(() => hipOfDesignation('hip:x')).toThrow(/not a HIP/);
+  });
+});
 
 describe('designation grammar', () => {
   it('accepts namespace:key with no whitespace', () => {
