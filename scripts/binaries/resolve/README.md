@@ -251,7 +251,11 @@ the manifest's), unless an ORB6 row's primary or SIMBAD's cross-IDs name the
 HIP on the component's letter, its parent or a sub-letter. A HIP SIMBAD gives
 to two hierarchy-disjoint letters of one system (θ¹ Ori A and B both carry
 HIP 26220, usually a pair Hipparcos measured as one star) is no SIMBAD
-witness for either. It runs last
+witness for either. An ORB6 primary is no witness for a HIP SIMBAD gives a
+hierarchy-disjoint letter: ORB6 prints the system's HIP and HD on an inner
+orbit (s Eri's Ba,Bb row carries A's HIP 12413, HD 16754 and V 4.75). A
+letter SIMBAD gives the HIP's source counts as its holder even when no pair
+row names it (s Eri A sits only in standalone rows). It runs last
 because the audit can unbind the source a HIP arrived with after propagation
 has already copied the HIP up and down the letter's line: HD 69445
 (08159-3056) Bb's position match landed on A's star and took HIP 40476; the

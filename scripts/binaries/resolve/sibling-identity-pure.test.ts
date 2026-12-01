@@ -85,6 +85,37 @@ describe('refuseHipsOfDisjointStars', () => {
     expect(r.refused).toEqual([]);
   });
 
+  describe('s Eri (02398-4254): ORB6 prints A\'s HIP 12413 on its Ba,Bb orbit, SIMBAD gives it to A', () => {
+    const SERI = '02398-4254';
+    const SERI_A = '4946915263923114368';
+    const SERI_B = '4946915641880235904';
+    const SERI_HIP = 12413;
+    const baBb = [decomposed(wdsPair({ wdsId: SERI, components: 'Ba,Bb' }), {
+      primary: { gaiaSourceId: SERI_B, gaiaOrigin: parentB, hip: SERI_HIP },
+      secondary: { gaiaSourceId: SERI_B, gaiaOrigin: parentB },
+    })];
+    const orb6 = [orb6Entry({ wdsId: SERI, components: 'Ba,Bb', hip: SERI_HIP })];
+    const simbadA = new Map([[componentKey(SERI, 'A'), xid(SERI, 'A', SERI_A, SERI_HIP)]]);
+    const crosswalk = indices({ hipToGaia: new Map([[SERI_HIP, SERI_A]]) });
+
+    it('takes the HIP off Ba: SIMBAD names A, which sits in no pair row, as holding the HIP\'s source', () => {
+      const r = refuseHipsOfDisjointStars(baBb, crosswalk, simbadA, orb6);
+      expect(hips(r.pairs)).toEqual(['Ba:-', 'Bb:-']);
+      expect(r.refused.map((x) => [x.component, x.hip])).toEqual([['Ba', SERI_HIP]]);
+    });
+
+    it('keeps ORB6\'s witness where SIMBAD gives the HIP to no disjoint letter', () => {
+      const r = refuseHipsOfDisjointStars(baBb, crosswalk, new Map(), orb6);
+      expect(r.refused).toEqual([]);
+    });
+
+    it('keeps ORB6\'s witness where SIMBAD gives the HIP to the orbit\'s own line', () => {
+      const simbadB = new Map([[componentKey(SERI, 'B'), xid(SERI, 'B', SERI_A, SERI_HIP)]]);
+      const r = refuseHipsOfDisjointStars(baBb, crosswalk, simbadB, orb6);
+      expect(r.refused).toEqual([]);
+    });
+  });
+
   it('keeps the HIP on a component Gaia does not separate from the HIP\'s star', () => {
     const r = refuseHipsOfDisjointStars(
       hd69445({ gaiaSourceId: A_SOURCE, hip: HIP }), indices({ hipToGaia: new Map([[HIP, A_SOURCE]]) }), new Map(), [],

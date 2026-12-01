@@ -76,15 +76,31 @@ function hipAttestations(
   const simbad: HipAttestation[] = [];
   for (const x of xids.values()) if (x.hip !== null) simbad.push({ wdsId: x.wdsId, token: x.component, hip: x.hip });
   const simbadBySystem = groupBy(simbad, (a) => a.wdsId);
-  const all = simbad.filter((a) => !simbadBySystem.get(a.wdsId)!.some(
+  const witnesses = simbad.filter((a) => !simbadBySystem.get(a.wdsId)!.some(
     (b) => b.hip === a.hip && !tokensShareIdentity(a.token, b.token),
   ));
+  const simbadWitnessBySystem = groupBy(witnesses, (a) => a.wdsId);
+  const all = [...witnesses];
   for (const e of orb6) {
     if (e.hip === null) continue;
     const tokens = splitComponents(e.components);
-    if (tokens !== null) all.push({ wdsId: e.wdsId, token: tokens[0], hip: e.hip });
+    if (tokens === null) continue;
+    const orb6Attestation = { wdsId: e.wdsId, token: tokens[0], hip: e.hip };
+    const simbadPlacesElsewhere = (simbadWitnessBySystem.get(e.wdsId) ?? []).some(
+      (s) => s.hip === e.hip && !tokensShareIdentity(s.token, orb6Attestation.token),
+    );
+    if (!simbadPlacesElsewhere) all.push(orb6Attestation);
   }
   return groupBy(all, (a) => a.wdsId);
+}
+
+function simbadHoldersOutsidePairRows(
+  pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
+): SourceLetters {
+  const pairTokens = new Set(working(pairs).components.map((c) => `${c.wdsId}\t${c.component}`));
+  return simbadSourceLetters(new Map(
+    [...xids].filter(([, x]) => !pairTokens.has(`${x.wdsId}\t${x.component}`)),
+  ));
 }
 
 /** Runs after the audit's enforcement: README.md#a-hip-follows-its-star */
@@ -93,6 +109,7 @@ export function refuseHipsOfDisjointStars(
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
 ): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
   const holders = componentSourceLetters(pairs);
+  const simbadHolders = simbadHoldersOutsidePairRows(pairs, xids);
   const attested = hipAttestations(xids, orb6);
   const w = working(pairs);
   const refused: HipRefusal[] = [];
@@ -102,7 +119,10 @@ export function refuseHipsOfDisjointStars(
       const hip = c.hip.value;
       const source = sourceForHip(hip, indices);
       if (source === null || source === c.gaia.value) continue;
-      const holderTokens = holders.get(c.wdsId)?.get(source) ?? [];
+      const holderTokens = [
+        ...holders.get(c.wdsId)?.get(source) ?? [],
+        ...simbadHolders.get(c.wdsId)?.get(source) ?? [],
+      ];
       if (!holderTokens.some((t) => !tokensShareIdentity(t, c.component))) continue;
       if ((attested.get(c.wdsId) ?? []).some((a) => a.hip === hip && relatedHier(a.token, c.component))) continue;
       dropHip(c);
