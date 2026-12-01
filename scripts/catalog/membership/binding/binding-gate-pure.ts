@@ -1,6 +1,7 @@
 // See README.md#both-gates-weigh-every-candidate.
 
 import type { ColumnTable } from '../../../util/tsv/table-pure';
+import { addTo } from '../../../util/map-buckets-pure';
 import type { PrintedV, PrintedVLookups } from '../../photometry/v-magnitude-pure';
 
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
@@ -73,11 +74,7 @@ export function parseSimbadWdsXidsTsv(table: ColumnTable): SimbadWdsXidIndex {
 export function sourcesWithSiblingComponent(index: SimbadWdsXidIndex): Set<string> {
   const componentsByWds = new Map<string, Set<string>>();
   for (const attrs of [...index.bySource.values(), ...index.byHip.values()]) {
-    for (const { wdsId, component } of attrs) {
-      let comps = componentsByWds.get(wdsId);
-      if (comps === undefined) componentsByWds.set(wdsId, (comps = new Set()));
-      comps.add(component);
-    }
+    for (const { wdsId, component } of attrs) addTo(componentsByWds, wdsId, component);
   }
   const out = new Set<string>();
   for (const [sourceId, attrs] of index.bySource) {
