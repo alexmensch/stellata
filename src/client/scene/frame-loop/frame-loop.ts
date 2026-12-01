@@ -88,8 +88,7 @@ export class FrameLoop {
 
   get realtimeFramesNeeded(): boolean { return this.realtimeNeeded; }
 
-  /** The frame's last camera write, then the frustum refresh every camera
-   *  reader below it depends on (README.md#the-frustum). */
+  // README.md#the-frustum
   lastCameraWriteEntry(write: () => void): SceneLayer {
     return {
       timeBehaviour: { kind: 'static' },
@@ -97,6 +96,7 @@ export class FrameLoop {
       update: () => {
         write();
         this.frameCtx.frustum.refresh(this.deps.camera);
+        this.deps.uniforms.uCameraPos.value.copy(this.deps.camera.position);
       },
       dispose: () => {},
     };
@@ -172,7 +172,6 @@ export class FrameLoop {
     // README.md#pacing — before the frame's first pass, compute included.
     d.webgpu.startTimestampFrame();
     perfMark('pre-render');
-    d.uniforms.uCameraPos.value.copy(d.camera.position);
     d.uniforms.uPinFocusToCenter.value = d.focus.pinnedStar() ?? NO_INSTANCE;
     d.uniforms.uModelDays.value = tToJdUt(this.frameCtx.t) - J2000_JD;
     d.uniforms.uModelDaysPerRealSec.value = Math.abs(d.clock.getRate()) / 86400;
