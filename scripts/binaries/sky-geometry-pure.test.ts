@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { unitVectorFromRaDec } from '../../src/astro-core/equatorial-basis';
 import {
-  chordSqForTolerance, directionsWithin, distancePc, predictSecondaryPosition,
+  chordSqForTolerance, directionsWithin, predictSecondaryPosition,
   tangentOffset,
 } from './sky-geometry-pure';
 
@@ -40,14 +40,5 @@ describe('directionsWithin', () => {
     expect(directionsWithin(at, east(1), 2)).toBe(true);
     expect(directionsWithin(at, east(5), 2)).toBe(false);
     expect(chordSqForTolerance(0)).toBe(0);
-  });
-});
-
-describe('distancePc', () => {
-  it('inverts a positive parallax and refuses the rest', () => {
-    expect(distancePc(100)).toBe(10);
-    expect(distancePc(0)).toBeNull();
-    expect(distancePc(-1)).toBeNull();
-    expect(distancePc(null)).toBeNull();
   });
 });
