@@ -93,8 +93,8 @@ then secondary — that measures the quantity, so a later all-unresolved row
 reads an earlier row's value. A caller may read each side its own way
 (`systemParallaxAnchors`' `read`, Stage 3's measurement by default). Each quantity picks independently, so a
 system's parallax and its proper motion can come from different components.
-Stage 4's NSS separation gate reads the parallax anchor
-([What each route decides](../orbits/README.md#what-each-route-decides)); Stage 5's
+Stage 4 reads the parallax anchor as a pair's distance when neither side
+measured one ([The shape of a result](../orbits/README.md#the-shape-of-a-result)); Stage 5's
 separation-limit test reads it with its error, through its own reading
 ([Distrusted Gaia fits](../optical/README.md#distrusted-gaia-fits)), its
 common-proper-motion test the PM anchor.
