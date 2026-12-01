@@ -89,10 +89,10 @@ describe('the compute floor', () => {
     }
   });
 
-  it('holds every vantage under the whole-frame floor, so the cap binds nowhere', () => {
+  // A compute mark owes no second cold run only while this holds.
+  it('holds every vantage under the whole-frame floor, so no compute row is looser than a frame row', () => {
     for (const name of SCENARIO_NAMES) {
-      expect([name, computeFloorMs(name, 1)]).toEqual([name, COMPUTE_GATE[name].scatterFloorMs]);
-      expect(COMPUTE_GATE[name].scatterFloorMs).toBeLessThan(DWELL_FLOOR_MS);
+      expect([name, COMPUTE_GATE[name].scatterFloorMs < DWELL_FLOOR_MS]).toEqual([name, true]);
     }
   });
 

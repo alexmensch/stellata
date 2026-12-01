@@ -134,9 +134,11 @@ in the dear mode and holds within 0.06 ms. At mw120 the order reverses: the
 dear mode is a large minority, the median follows its share, and the p10 sits
 in the cheap mode on every run.
 
-**`computeFloorMs` caps the floor at `DWELL_FLOOR_MS`**, so no compute row is
-ever looser than a frame row, however wide a re-derivation finds its scatter.
-It binds at no vantage today: every floor above is at or under 0.10.
+**Every compute floor sits under `DWELL_FLOOR_MS`**, so no compute row is
+looser than a frame row, and `floors.test.ts` fails a re-derivation that
+would reach it. That is what lets a compute mark stand on one run
+([What a mark means](/RELEASING.md#what-a-mark-means)); a vantage whose
+steadier statistic still scatters past 0.25 reopens that rule.
 
 A real per-frame cost lifts both statistics — the frames of either mode pay
 it — so the choice is of which scatter to band, not of what the row can see.

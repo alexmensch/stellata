@@ -46,7 +46,7 @@ export function dwellFloorMs(baselineMs: number): number {
 
 /** README.md#the-compute-floor */
 export function computeFloorMs(name: ScenarioName, baselineMs: number): number {
-  return floorFor(Math.min(COMPUTE_GATE[name].scatterFloorMs, DWELL_FLOOR_MS), baselineMs);
+  return floorFor(COMPUTE_GATE[name].scatterFloorMs, baselineMs);
 }
 
 /** Uncapped, and half a step wide of its constant — README.md#the-cpu-floor. */
