@@ -11,7 +11,7 @@ import {
   percentile,
 } from '../../../src/client/debug/frame-cost/frame-cost-pure';
 import type { FramePacing } from '../../../src/client/scene/frame-loop/frame-loop';
-import { computeFloorMs, cpuFloorMs, dwellFloorMs } from '../floors/floors';
+import { COMPUTE_GATE, computeFloorMs, cpuFloorMs, dwellFloorMs, type ComputeStatistic } from '../floors/floors';
 import type { ScenarioName } from '../scenarios';
 import { ascending } from '../../../src/astro-core/order-pure';
 
@@ -220,7 +220,7 @@ export function classClock(samples: readonly number[]): ClassClock {
  *  every table, and `gatingClock` returns it alongside the clock itself so no
  *  caller re-derives the choice. */
 export type DwellMetric =
-  'gpu-p50' | 'gpu-plain-p50' | 'wall-p50' | 'throughput-mean' | 'compute-p10' | 'cpu-p50';
+  'gpu-p50' | 'gpu-plain-p50' | 'wall-p50' | 'throughput-mean' | `compute-${ComputeStatistic}` | 'cpu-p50';
 
 /** Row-key suffix (`mw120|webgpu|compute`). Its own key, so a mark on the
  *  frame and one on the compute pass are accepted separately. */
@@ -403,13 +403,24 @@ export const GPU_PLAIN_FRAME_JUDGEMENT = gpuFrameJudgement<GpuFrameReading & { r
   'gpu-plain-p50', (r) => r.plain,
 );
 
-/** `../pins/README.md#the-compute-row` */
-export const COMPUTE_JUDGEMENT: RowJudgement<{ readonly clock: { readonly p90: number }; readonly floor: FrameFloor }> = {
-  metric: 'compute-p10',
-  printsFloor: false,
-  side: (r) => ({ valueMs: r.floor.p10, standardErrorMs: 0, p10: r.floor.p10, p90: r.clock.p90 }),
-  floorMs: (name, baseline) => computeFloorMs(name, baseline.valueMs),
-};
+export interface ComputeReading {
+  readonly clock: { readonly p50: number; readonly p90: number };
+  readonly floor: FrameFloor;
+}
+
+/** The vantage's own statistic and floor, the floor alone being the band —
+ *  `../floors/README.md#the-compute-floor`. */
+export function computeJudgement(name: ScenarioName): RowJudgement<ComputeReading> {
+  const { statistic } = COMPUTE_GATE[name];
+  return {
+    metric: `compute-${statistic}`,
+    printsFloor: statistic !== 'p10',
+    side: (r) => ({
+      valueMs: statistic === 'p10' ? r.floor.p10 : r.clock.p50, standardErrorMs: 0, p10: r.floor.p10, p90: r.clock.p90,
+    }),
+    floorMs: (_name, baseline) => computeFloorMs(name, baseline.valueMs),
+  };
+}
 
 /** The frame a CPU-bound test divides by; undefined off GPU pacing. */
 export function throughputFrameMs(

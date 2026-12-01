@@ -141,35 +141,38 @@ was resolved reads as until it is re-taken. The side with no reading prints
 a whole column of untaken rows reads as a column of moves. A context refused
 for its frame carries no compute row: the refusals are facts about the run.
 
-**The row is gated on its p10, not its median, because the stream holds two
-modes and the median is a statistic of their share.** Every WebGPU compute
-stream carries one population near a floor value and a dearer one about
-0.22 ms above it at earth, interleaved at a scale of one to three frames.
-A dear sample sits on a frame whose render time is unchanged — 13.06 ms
-against 12.68 at earth, the cheap frames split by their own sample's mode —
-so it is not the GPU downclocking, and it is uncorrelated with the readback
-class. The share of the dear mode runs **0 % to 58 % across runs of identical
-code**, and the median follows it: on the M4, earth's p50 spanned 0.169 ms
-over the gate's own comparable population while its p10 spanned 0.057. On the
-M6 the order reverses at earth and sol (p50 0.025 / 0.044, p10 0.359 / 0.396)
-and holds at mw120 (0.137 / 0.019); the row keeps one statistic for every
-vantage.
+**The stream holds two modes, and the row gates on whichever statistic of
+it does not follow their share — the p10 at some vantages, the median at
+others.** Every WebGPU compute stream carries one population near a floor
+value and a dearer one about 0.22 ms above it at earth, interleaved at a
+scale of one to three frames. A dear sample sits on a frame whose render
+time is unchanged — 13.06 ms against 12.68 at earth, the cheap frames split
+by their own sample's mode — so it is not the GPU downclocking, and it is
+uncorrelated with the readback class. The share of the dear mode runs **0 %
+to 58 % across runs of identical code on the M4**, where the median followed
+it and the p10 did not. On the M6 the share sits at 83–96 % at sol, earth
+and lg, so there the median is deep in the dear mode and steady while the
+p10 straddles the boundary and flips run to run; at mw120 it is a large
+minority and the M4's order holds. So the statistic is chosen per vantage,
+by which spans less over the comparable population
+([The compute floor](../floors/README.md#the-compute-floor) has the table),
+and the `metric` column names it: `compute-p10` or `compute-p50`.
 
-Nothing inside a run separates them. Every one of those runs reads
+Nothing inside a run separates the modes. Every one of those runs reads
 `stateGuard: steady`, and the quarter medians of the 58 % run are flat
 (0.557 / 0.568 / 0.580 / 0.535) because every quarter holds both modes. A
 longer dwell does not settle it either: the interleave is already at frame
 scale and the level is flat across the dwell's deciles, so what varies is the
 share **between** runs, which no dwell length reaches.
 
-**The floor is this row's own, one number per vantage**, with its
-derivation and the cap that binds at sol: [The compute floor](../floors/README.md#the-compute-floor).
+**The floor is this row's own, one number per vantage**, derived beside the
+statistic: [The compute floor](../floors/README.md#the-compute-floor).
 
 **The dear mode is printed, never gated.** `spread` is `p90 − p10` on the same
 stream, and its delta sits beside every dwell row in both tables. A pass that
 genuinely costs more on some frames than others — work deliberately spread
 across frames, as the extinction refill is — lifts that column and leaves the
-p10, which is a reading worth having rather than scatter to divide out. What
+gated statistic, which is a reading worth having rather than scatter to divide out. What
 the gate refuses to do is mark on it, because a coincidence of timing moves
 the same number.
 
@@ -286,7 +289,8 @@ a pin run reads `steady`.
   `·` ungated with its wall p50 shown as context. The `metric` column
   names which statistic the row was judged on, and it is not the same at
   every row: `gpu-plain-p50` where the vantage draws two pass classes and
-  `compute-p10` on a compute row ([The compute row](#the-compute-row)).
+  `compute-p10` or `compute-p50` on a compute row, by vantage
+  ([The compute row](#the-compute-row)).
 - <a id="ungated-vantages"></a>**Ungated vantages, and `lg` is one under rAF pacing.** `RAF_UNGATED_SCENARIOS`
   maps a vantage the band never marks on an rAF-paced row to the reason,
   which the row's note prints; `ungatedBecause` is the one reading of it, by
@@ -347,8 +351,10 @@ a pin run reads `steady`.
   floor's own repeat scatter is wider than the median's at earth and sol, so
   it is the discriminator, not the gate. The p10 and not the single fastest
   frame, which is noisier again — repeat-pair |Δ| tails of 1.473 ms against
-  1.353. Blank on a compute row, where the p10 *is* the metric and the column
-  would restate `delta`, and on throughput and CPU rows, which keep no
+  1.353. Blank on a `compute-p10` row, where the p10 *is* the metric and the
+  column would restate `delta`; on a `compute-p50` row it is how a crossing
+  of the stream's modes reads — a large floor move under a `~`. Blank on
+  throughput and CPU rows too, which keep no
   per-frame floor. `frameFloor` lives in `../dwell/dwell-pure.ts`
   because `--baseline` prints the same column off the same statistic
   ([Comparing against a baseline](../README.md#comparing-against-a-baseline)), and a reader asking "cost

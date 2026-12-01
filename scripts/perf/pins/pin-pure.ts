@@ -8,7 +8,7 @@ import {
   type DiffRefusal, type Verdict,
 } from '../diff/diff-pure';
 import {
-  COMPUTE_JUDGEMENT, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
+  computeJudgement, COMPUTE_ROW, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT, GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT,
   computeClock, cpuClock, frameFloor, gatingClock, recordedPacing, throughputFrameMs, throughputMs,
   type DwellMetric, type DwellSummary, type FrameFloor, type GpuFrameReading, type RowJudgement, type StateGuard,
 } from '../dwell/dwell-pure';
@@ -656,7 +656,7 @@ function computeStreamRows(pinned: PinRow, dwell: DwellRecord): PinVerdictRow[] 
   return [streamRow(pinned, {
     key: `${pinned.key}|${COMPUTE_ROW}`,
     stream: 'compute',
-    judgement: COMPUTE_JUDGEMENT,
+    judgement: computeJudgement(pinned.name),
     pinned: computeReading(pinnedCompute, pinned.computeFloor ?? null),
     current: computeReading(compute, frameFloor(dwell.computeMs)),
     ungatedContext: null,

@@ -7,13 +7,20 @@ import type { ScenarioName } from '../scenarios';
 export const DWELL_FLOOR_MS = 0.25;
 export const DWELL_FLOOR_FRACTION = 0.01;
 
-/** 1.5× each vantage's p10 scatter, rounded up to 0.05 — README.md#the-compute-floor. */
-export const COMPUTE_SCATTER_FLOOR_MS: Readonly<Record<ScenarioName, number>> = {
-  mw120: 0.05,
-  sol: 0.60,
-  earth: 0.55,
-  mw50: 0.05,
-  lg: 0.05,
+export type ComputeStatistic = 'p10' | 'p50';
+
+export interface ComputeGate {
+  readonly statistic: ComputeStatistic;
+  readonly scatterFloorMs: number;
+}
+
+/** README.md#the-compute-floor */
+export const COMPUTE_GATE: Readonly<Record<ScenarioName, ComputeGate>> = {
+  mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
+  sol: { statistic: 'p50', scatterFloorMs: 0.10 },
+  earth: { statistic: 'p50', scatterFloorMs: 0.05 },
+  mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
+  lg: { statistic: 'p50', scatterFloorMs: 0.05 },
 };
 
 /** Chrome's `performance.now()` resolution: every cpu-p50 is a whole number of these. */
@@ -22,10 +29,10 @@ export const CPU_CLOCK_STEP_MS = 0.1;
 /** 1.5× each vantage's cpu-p50 scatter, rounded up to whole clock steps and
  *  never under one — README.md#the-cpu-floor. */
 export const CPU_SCATTER_FLOOR_MS: Readonly<Record<ScenarioName, number>> = {
-  mw120: 1.7,
+  mw120: 1.5,
   sol: 0.3,
   earth: 0.2,
-  mw50: 0.3,
+  mw50: 0.2,
   lg: 0.1,
 };
 
@@ -39,7 +46,7 @@ export function dwellFloorMs(baselineMs: number): number {
 
 /** README.md#the-compute-floor */
 export function computeFloorMs(name: ScenarioName, baselineMs: number): number {
-  return floorFor(Math.min(COMPUTE_SCATTER_FLOOR_MS[name], DWELL_FLOOR_MS), baselineMs);
+  return floorFor(COMPUTE_GATE[name].scatterFloorMs, baselineMs);
 }
 
 /** Uncapped, and half a step wide of its constant — README.md#the-cpu-floor. */
