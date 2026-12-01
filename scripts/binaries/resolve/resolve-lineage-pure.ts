@@ -15,7 +15,7 @@ import {
   BINDING_SHAPES, BINDING_VERDICTS, VERDICT_PARTS, bindingIntegrityCounts,
   type BindingShape, type BindingVerdictKind, type VerdictPart, type VerdictTouch,
 } from './binding-audit/binding-audit-pure';
-import { CASCADE_GATES, type CascadeGate } from './cascade-pure';
+import { STAGE2_GATES, type Stage2Gate } from './components-pure';
 import { componentSides, resolveViaOf, valueOf, type ResolvedComponent } from './components-pure';
 import type { Stage2Result } from './resolve-pairs';
 import { RESOLVE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
@@ -34,7 +34,7 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
   unresolved: 'The component has no Gaia source: every tier missed, or the audit unbound it.',
 };
 
-const GATE_DESCRIPTIONS: Record<CascadeGate, string> = {
+const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   orb6_hip_off_coord: 'An ORB6 HIP refused before any tier: its position sits over 5′ from the pair\'s WDS coordinate.',
   manifest_hip_sibling_claimed: 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
   ccdm_sibling_owned: 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
@@ -91,7 +91,7 @@ const RETIRED_7_2_3 = retired('7.2.3');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
-  ...taggedCodes('refused.', CASCADE_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
+  ...taggedCodes('refused.', STAGE2_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
   'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_3),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_3),

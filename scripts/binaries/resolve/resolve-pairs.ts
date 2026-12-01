@@ -13,10 +13,11 @@ import {
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
 } from './binding-audit/binding-audit-pure';
 import {
-  CASCADE_GATES, groupOrb6ByPair, resolveComponent, resolveViaCcdm, resolveViaPosition, resolveViaSimbad,
-  type CascadeGate, type CascadeRefusal,
+  groupOrb6ByPair, resolveComponent, resolveViaCcdm, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
-import { decompose, freezePairs, type DecomposedPair, type ResolvedComponent } from './components-pure';
+import {
+  STAGE2_GATES, decompose, freezePairs, type DecomposedPair, type ResolvedComponent, type Stage2Gate, type Stage2Refusal,
+} from './components-pure';
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
@@ -32,10 +33,10 @@ export interface CascadeInputs {
 
 export function resolveCascade(
   inputs: CascadeInputs,
-): { pairs: readonly DecomposedPair[]; refusals: readonly CascadeRefusal[] } {
+): { pairs: readonly DecomposedPair[]; refusals: readonly Stage2Refusal[] } {
   const orb6ByPair = groupOrb6ByPair(inputs.orb6);
   const simbadLetters = simbadSourceLetters(inputs.simbadWdsXids);
-  const offCoord: CascadeRefusal[] = [];
+  const offCoord: Stage2Refusal[] = [];
   const first = decompose(inputs.pairs, (pair, token, isPrimary) => {
     const { component, refused } = resolveComponent(
       pair, token, isPrimary, orb6ByPair.get(pairRowKey(pair.wdsId, pair.components)) ?? [], inputs.indices,
@@ -56,7 +57,7 @@ export function resolveCascade(
 export interface Stage2Result {
   readonly pairs: readonly DecomposedPair[];
   /** One per candidate a cascade gate refused, in gate order. */
-  readonly refusals: readonly CascadeRefusal[];
+  readonly refusals: readonly Stage2Refusal[];
   /** Synthesized pairs' components the seeding pass bound. */
   readonly synthesizedSeeds: readonly ResolvedComponent[];
   readonly verdicts: readonly BindingVerdict[];
@@ -94,6 +95,6 @@ export function astrometryRequestIds(result: Stage2Result, indices: IdentifierIn
   return ids;
 }
 
-export function refusalTally(result: Stage2Result): Record<CascadeGate, number> {
-  return fold(CASCADE_GATES, result.refusals, (r) => r.gate);
+export function refusalTally(result: Stage2Result): Record<Stage2Gate, number> {
+  return fold(STAGE2_GATES, result.refusals, (r) => r.gate);
 }

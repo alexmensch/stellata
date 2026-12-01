@@ -25,13 +25,14 @@ scripts/binaries/resolve/
                                componentSides (each component with the
                                row that produced it: the one component
                                order), findOwningPair,
-                               RESOLVE_VIA_PRIORITY.
+                               RESOLVE_VIA_PRIORITY; STAGE2_GATES and
+                               the Stage2Refusal each gate records, the
+                               cascade's and the post-audit passes' alike.
   cascade-pure.ts              The tiers: resolveComponent (ORB6 HIP,
                                manifest HIP), resolveViaSimbad,
-                               resolveViaCcdm, resolveViaPosition; the
-                               CascadeRefusal each gate records (the ORB6
-                               HIP's coordinate check, the three
-                               sibling-identity guards).
+                               resolveViaCcdm, resolveViaPosition, and
+                               their gates (the ORB6 HIP's coordinate
+                               check, the three sibling-identity guards).
   position-match-pure.ts       The position match, over any MatchStar
                                list: the 1° grid, the nearest-star search
                                by reading, pairPositionMatches. Stage 2
@@ -152,7 +153,7 @@ joins the stage to component-binding and promotion on the key.
 | Code | Written for |
 | --- | --- |
 | `resolve.tier.<tag>` | every component of every decomposing pair row, once: its `resolve_via` ([What each tier decides](#what-each-tier-decides)), underscores as dashes, with its Gaia source and `hip:` in `params`; a rebound component carries its donor's tier |
-| `resolve.refused.<gate>` | each candidate HIP a cascade gate refused (`CascadeRefusal`): `orb6-hip-off-coord`, `manifest-hip-sibling-claimed`, `ccdm-sibling-owned`, `position-match-sibling-claimed`, `hip-of-disjoint-star`, `hip-manifest-elsewhere` |
+| `resolve.refused.<gate>` | each candidate HIP a Stage 2 gate refused (`Stage2Refusal`): `orb6-hip-off-coord`, `manifest-hip-sibling-claimed`, `ccdm-sibling-owned`, `position-match-sibling-claimed`, `hip-of-disjoint-star`, `hip-manifest-elsewhere` |
 | `resolve.audit.<shape>.<verdict>.<part>` | each component holding a binding an audit verdict weighed (`verdictTouches`), as `won` (it keeps the source), `refused` (it loses it) or `skipped` (unchanged); `params` carry the verdict's `wds`, `contested` label, `reference` letter and `reference_gaia`, `winner`, and the component's own `gaia` |
 
 A `refused` part and every gate code are in the refusal role. The stage
