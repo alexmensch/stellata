@@ -88,8 +88,7 @@ export class FrameLoop {
 
   get realtimeFramesNeeded(): boolean { return this.realtimeNeeded; }
 
-  /** The frame's last camera write, then the frustum refresh every camera
-   *  reader below it depends on (README.md#the-frustum). */
+  // README.md#the-frustum
   lastCameraWriteEntry(write: () => void): SceneLayer {
     return {
       timeBehaviour: { kind: 'static' },
@@ -97,6 +96,7 @@ export class FrameLoop {
       update: () => {
         write();
         this.frameCtx.frustum.refresh(this.deps.camera);
+        this.deps.uniforms.uCameraPos.value.copy(this.deps.camera.position);
       },
       dispose: () => {},
     };
@@ -178,8 +178,6 @@ export class FrameLoop {
     // Here, not by either publisher: each would drop the other's entries.
     d.occluders.beginFrame();
     d.layers.updateAll(this.frameCtx);
-    // After the fan-out, never with the uniforms above: README.md#the-tick.
-    d.uniforms.uCameraPos.value.copy(d.camera.position);
     d.extinction.update(this.frameCtx);
     d.cadence.refresh({
       t: this.frameCtx.t,

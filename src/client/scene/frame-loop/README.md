@@ -49,12 +49,9 @@ Below the gate — rendered frames only:
 
 7. Per-frame uniform writes: the focused-star pin, the model clock.
 8. `OccluderSet.beginFrame()`, then the scene-layer fan-out
-   (`layers.updateAll`), then the camera-position uniform, then the
-   extinction prepass. The camera-position copy waits for the fan-out
-   because the focal rides move the camera inside it: every star's
-   distance, and so the focal's disc size, is measured from that uniform,
-   and a pre-ride copy puts the focal a frame of its motion away — a disc
-   shrunk several-fold at fast scrub.
+   (`layers.updateAll`), then the extinction prepass. The camera-position
+   uniform is written inside the fan-out, by `lastCameraWriteEntry`
+   ([The frustum](#the-frustum)).
 9. `ClockCadence.refresh` — after the fan-out, so every rate report reads
    this frame's positions.
 10. `ExposureFrameStep.measure` — after the fan-out and before the first
@@ -151,3 +148,10 @@ after the frame's last camera write (the orbit lock), so every frustum test
 registered below it reads the pose this frame renders
 ([Camera writes, then camera reads](../README.md#camera-writes-then-camera-reads)).
 A frustum read before that entry throws. `dispose()` invalidates it too.
+
+The same entry copies `camera.position` into `uCameraPos`. Every star's
+distance, and so a focused star's disc size, is measured from that uniform,
+so it has to be the pose the frame draws: a copy taken before the fan-out's
+camera writes put a focused binary member a frame of its motion away — a
+disc shrunk several-fold at fast scrub. An entry above the lock reads
+`ctx.camera.position`, never the uniform, which still holds last frame's.
