@@ -92,7 +92,7 @@ blend is skipped for the same reason; one an identity refutation
 rebound is fully resolved and emits no second verdict. All other
 ambiguous conflicts unbind every contested binding conservatively.
 
-Enforcement (`apply=True`) is live: losers unbind (gaia → None; hip →
+Enforcement: losers unbind (gaia → None; hip →
 None when it cross-walks to the contested source or is a HIP the
 winning component also carries — the shared blend-HIP), then the
 propagation passes re-run and sub-letters orphaned *within an enforced
@@ -105,6 +105,3 @@ audit surface). Every source the audit weighed stays in the Gaia
 astrometry request (`bindingAuditSourceIds`), kept or unbound: the
 audit can only unbind a source whose astrometry is in the pull, so
 dropping its losers from the request re-binds them on the next refresh.
-This is what re-homes the ~7 duplicate-relation
-mis-associations the writer previously collapsed; a source cannot be
-two stars at measured different separations.
