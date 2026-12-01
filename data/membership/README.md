@@ -133,7 +133,8 @@ sibling-unrendered.tsv   Regular git. Hand-curated: the Gaia sources SIMBAD's
                          HD/HR numbers, since the one record holds both
                          components' light. 2 rows (HIP 10382, HIP 68964);
                          sibling-rendered.test.ts fails on a listed source
-                         SIMBAD stops naming or multiples.tsv gives a sibling.
+                         SIMBAD stops naming, or once every sibling SIMBAD
+                         names has a pair in multiples.tsv.
 ```
 
 The five ledgers above that `build:membership` writes, and

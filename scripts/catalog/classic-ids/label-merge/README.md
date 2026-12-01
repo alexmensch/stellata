@@ -100,9 +100,11 @@ gives a sibling `multiples.tsv` renders no pair for (`siblingRenderedSourceIds`,
 `../../membership/sibling-rendered-source.ts`).
 `../../membership/sibling-rendered.test.ts` holds both lists to the committed
 `multiples.tsv` — a rendered-listed source with no sibling there, an
-unrendered-listed one that gains a sibling or that SIMBAD stops naming, or a
-shipped alias on a source `multiples.tsv` gives a sibling neither names, fails
-it. It is keyed on the SYSTEM rather than the
+unrendered-listed one none of whose SIMBAD-named siblings is left without a
+pair, or that SIMBAD stops naming, or a shipped alias on a source
+`multiples.tsv` gives a sibling no list names, fails it. An unrendered-listed
+source may also have a drawn sibling: HIP 68964's D is drawn, while B, the
+HJ 4642 component, has no pair. It is keyed on the SYSTEM rather than the
 source_id — a secondary routinely carries its own source_id or none, so
 grouping by source_id misses the sibling on exactly the resolved pairs this
 asks about. It reads no `multiples.tsv`: `build:binaries` reads the manifest
@@ -112,7 +114,8 @@ Promotion can still decline to render a member row, so the set is a
 deliberate **superset** of what ships — 35 withheld
 (<!-- count:membership-manifest/membership.label.extra-sibling-rendered.hd -->34<!-- /count --> hd + the <!-- count:membership-manifest/membership.label.extra-sibling-rendered.hr -->1<!-- /count --> hr) across the records whose system names a sibling. HD 13729 (on HIP 10382) and
 HD 122939 (on HIP 68964) ship as aliases: SIMBAD names a sibling binaries
-keeps no pair for, so their one record holds both components' light.
+keeps no pair for, so their one record holds both components' light. SIMBAD
+files HD 122939 on the A object itself, beside HD 122938.
 
 An alias also clears [The collision guard](#the-collision-guard)'s rule, which the guard itself
 cannot apply — aliases are not display cells, so its tally never sees them.

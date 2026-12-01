@@ -21,7 +21,7 @@ function siblingList(file: string) {
 /** Sources with a rendered sibling SIMBAD's WDS cross-IDs do not name. */
 export const SIBLING_RENDERED = siblingList('data/membership/sibling-rendered.tsv');
 
-/** Sources SIMBAD's WDS cross-IDs give a sibling that binaries renders no pair for. */
+/** Sources SIMBAD's WDS cross-IDs give a sibling that binaries renders no pair for; another, drawn sibling does not disqualify one. */
 export const SIBLING_UNRENDERED = siblingList('data/membership/sibling-unrendered.tsv');
 
 export function siblingRenderedSourceIds(
