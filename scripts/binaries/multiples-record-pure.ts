@@ -24,8 +24,9 @@ export type OrbitVia = (typeof ORBIT_VIA)[number];
 
 /** `hasElements`: the route selected orbital elements. `regime`: the legacy
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
- *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a —
- *  never on a visual orbit, whose pair carries a measured placement. */
+ *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a; a
+ *  visual orbit gets only a Kepler a in place of an overweight one:
+ *  multiples/README.md#what-each-column-carries */
 export const ORBIT_VIA_PROPERTIES = {
   orb6: { hasElements: true, regime: 2, estimatedElements: false },
   gaia_nss: { hasElements: true, regime: 2, estimatedElements: true },

@@ -329,7 +329,8 @@ Three system-level mechanisms run at emit time:
   blank.
 - **Renderable-element finalization.** After the q backfill,
   `orbitFields` backstops the quantities the runtime's
-  `has_orbit` contract requires, for the NON-VISUAL orbit routes only
+  `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
+  visual exception below)
   (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating for visual
@@ -343,12 +344,14 @@ Three system-level mechanisms run at emit time:
   convention; `a_AU` ← Kepler `a³ = M_total·P²` with
   `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
   orbit source published no relative semi-major axis (every NSS
-  solution type; ORB6 rows whose a″→AU conversion lacked a parallax).
+  solution type; ORB6 non-visual rows whose a″→AU conversion had no
+  distance).
   The one visual exception is an a Stage 4 withheld as overweight
   ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
   distance was not the pair's, so the converted a was already the
   contradiction, and the Kepler a (q as backfilled, no ⅓ default — no q,
-  no estimate) is the pair's only physical size.
+  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
