@@ -45,6 +45,14 @@ describe('resolveLineageRows', () => {
     ]);
   });
 
+  it('cites a refused Gaia source bare, as the tier rows do', () => {
+    const ab = biSystem([['AB', 3.0, 0.0, [SA, null], [SX, null]]])[0].pair;
+    const r = geometric([{ gate: 'position_match_primary_source', pair: ab, component: 'B', sourceId: SA }]);
+    expect([...resolveLineageRows(r)].filter((row) => row.role === 'refused' && row.code.startsWith('resolve.refused.'))
+      .map((row) => [row.key, row.code, row.params]))
+      .toEqual([[`multiples:${BI_WDS}-AB/B`, 'resolve.refused.position-match-primary-source', `{"gaia":"${SA}"}`]]);
+  });
+
   it('writes lines the stage writer accepts', () => {
     expect(() => stageLineageText(RESOLVE_CODES, sortLineageLines(resolveLineageLines(castor())))).not.toThrow();
   });
@@ -60,6 +68,7 @@ describe('resolveCounts', () => {
       { gate: 'position_match_sibling_claimed', pair: ab, component: 'A', hip: 9 },
       { gate: 'hip_of_disjoint_star', pair: ab, component: 'B', hip: 10 },
       { gate: 'hip_manifest_elsewhere', pair: ab, component: 'B', hip: 12 },
+      { gate: 'position_match_primary_source', pair: ab, component: 'B', sourceId: SA },
     ]);
     const c = castor();
     expect(c.touches).toHaveLength(3);
@@ -69,6 +78,7 @@ describe('resolveCounts', () => {
       position_match_sibling_claimed_rejected: 1,
       hip_of_disjoint_star_rejected: 1,
       hip_manifest_elsewhere_rejected: 1,
+      position_match_primary_source_rejected: 1,
       ...bindingIntegrityCounts([...r.verdicts, ...c.verdicts]),
     });
   });

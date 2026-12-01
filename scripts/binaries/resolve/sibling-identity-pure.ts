@@ -5,7 +5,7 @@ import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
-import type { Stage2Refusal } from './components-pure';
+import type { HipRefusal } from './components-pure';
 import { componentSides, working, type DecomposedPair, type ResolvedComponent } from './components-pure';
 
 /** wds_id → HIP → the letter tokens bound to it. */
@@ -94,7 +94,7 @@ function hipAttestations(
 export function refuseHipsOfDisjointStars(
   pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
-): { pairs: readonly DecomposedPair[]; refused: readonly Stage2Refusal[] } {
+): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
   const holders = new Map<string, Map<string, string[]>>();
   for (const c of componentSides(pairs).map((s) => s.component)) {
     if (c.gaia === null) continue;
@@ -104,7 +104,7 @@ export function refuseHipsOfDisjointStars(
   }
   const attested = hipAttestations(xids, orb6);
   const w = working(pairs);
-  const refused: Stage2Refusal[] = [];
+  const refused: HipRefusal[] = [];
   for (const p of w.pairs) {
     for (const c of [p.primary, p.secondary]) {
       if (c.hip === null || c.gaia === null) continue;
@@ -124,10 +124,10 @@ export function refuseHipsOfDisjointStars(
 /** README.md#a-hip-follows-its-star: the manifest's binding of a HIP outranks the CCDM route's cross-walk. */
 export function refuseCrosswalkHipsTheManifestPlaces(
   pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
-): { pairs: readonly DecomposedPair[]; refused: readonly Stage2Refusal[] } {
+): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
   const held = new Set(componentSides(pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
   const w = working(pairs);
-  const refused: Stage2Refusal[] = [];
+  const refused: HipRefusal[] = [];
   for (const p of w.pairs) {
     for (const c of [p.primary, p.secondary]) {
       if (c.hip === null || c.gaia === null || c.gaia.via !== 'ccdm_hip') continue;

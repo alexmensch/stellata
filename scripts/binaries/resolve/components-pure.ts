@@ -8,18 +8,24 @@ import { groupBy } from '../../util/map-buckets-pure';
 
 export const STAGE2_GATES = [
   'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
-  'hip_of_disjoint_star', 'hip_manifest_elsewhere',
+  'hip_of_disjoint_star', 'hip_manifest_elsewhere', 'position_match_primary_source',
 ] as const;
 export type Stage2Gate = (typeof STAGE2_GATES)[number];
 
-/** A candidate HIP a Stage 2 gate refused for one side of one pair row. */
-export interface Stage2Refusal {
-  readonly gate: Stage2Gate;
+/** The gates that refuse a Gaia source rather than a HIP. */
+type SourceGate = 'position_match_primary_source';
+export type HipGate = Exclude<Stage2Gate, SourceGate>;
+
+interface RefusalSite {
   readonly pair: WdsPair;
   /** As the components field writes it. */
   readonly component: string;
-  readonly hip: number;
 }
+
+export type HipRefusal = RefusalSite & { readonly gate: HipGate; readonly hip: number };
+
+/** A candidate a Stage 2 gate refused for one side of one pair row. */
+export type Stage2Refusal = HipRefusal | (RefusalSite & { readonly gate: SourceGate; readonly sourceId: string });
 
 /** Lower is stronger evidence. */
 export const RESOLVE_VIA_PRIORITY: ReadonlyMap<ResolveVia, number> = new Map(RESOLVE_VIA.map((tag, i) => [tag, i]));

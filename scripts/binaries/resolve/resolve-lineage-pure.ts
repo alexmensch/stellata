@@ -1,4 +1,4 @@
-// Stage 2's decisions per WDS component as the resolve lineage stage: its tier, each candidate a cascade gate refused, its part in each audit verdict. See README.md#resolve-lineage.
+// Stage 2's decisions per WDS component as the resolve lineage stage: its tier, each candidate a Stage 2 gate refused, its part in each audit verdict. See README.md#resolve-lineage.
 
 import {
   foldStageLines, lineageLineCode, lineageLineParams, parseParams, stageLines, stageRow,
@@ -41,6 +41,7 @@ const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   position_match_sibling_claimed: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
   hip_of_disjoint_star: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
   hip_manifest_elsewhere: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  position_match_primary_source: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
 };
 
 const SHAPE_TEXT: Record<BindingShape, string> = {
@@ -128,7 +129,8 @@ export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusa
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
   }
   for (const r of result.refusals) {
-    yield stageRow(RESOLVE_CODES, rowKey(r.pair, r.component), `refused.${kebab(r.gate)}`, { hip: hipDesignation(r.hip) }, []);
+    const params = r.gate === 'position_match_primary_source' ? idParams(r.sourceId, null) : idParams(null, r.hip);
+    yield stageRow(RESOLVE_CODES, rowKey(r.pair, r.component), `refused.${kebab(r.gate)}`, params, []);
   }
   for (const t of result.touches) {
     const branch = auditBranch(t.verdict.shape, t.verdict.verdict, t.part);
@@ -160,6 +162,7 @@ export function resolveCounts(lines: readonly LineageLine[]) {
     position_match_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-sibling-claimed')],
     hip_of_disjoint_star_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-of-disjoint-star')],
     hip_manifest_elsewhere_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-manifest-elsewhere')],
+    position_match_primary_source_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-primary-source')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };
 }

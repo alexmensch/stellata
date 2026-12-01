@@ -25,7 +25,7 @@ import {
   type HipClaims, type SimbadSourceLetters,
 } from './sibling-identity-pure';
 import { groupBy } from '../../util/map-buckets-pure';
-import type { Stage2Gate, Stage2Refusal } from './components-pure';
+import type { HipGate, HipRefusal, Stage2Refusal } from './components-pure';
 
 export function groupOrb6ByPair(orb6: readonly Orb6Entry[]): ReadonlyMap<PairRowKey, readonly Orb6Entry[]> {
   return groupBy(orb6, (e) => pairRowKey(e.wdsId, e.components));
@@ -99,7 +99,7 @@ export function resolveComponent(
 ): { component: ResolvedComponent; refused: readonly Stage2Refusal[] } {
   const base = unresolvedComponent(pair, component, isPrimary);
   const candidates: number[] = [];
-  const refused: Stage2Refusal[] = [];
+  const refused: HipRefusal[] = [];
   const hdByHip = new Map<number, number | null>();
   const bound = (c: ResolvedComponent) => ({ component: c, refused });
   if (isPrimary) {
@@ -252,10 +252,10 @@ function bindCcdmHip(c: Draft, hip: number, gaia: string | null): void {
  *  skipped: their prediction sits on the primary. */
 export function resolveViaCcdm(
   pairs: readonly DecomposedPair[], indices: IdentifierIndices, simbadLetters: SimbadSourceLetters,
-): { pairs: readonly DecomposedPair[]; rejected: readonly Stage2Refusal[] } {
+): { pairs: readonly DecomposedPair[]; rejected: readonly HipRefusal[] } {
   const w = working(pairs);
   const out = w.components;
-  const rejected: Stage2Refusal[] = [];
+  const rejected: HipRefusal[] = [];
   if (indices.ccdmToHips.size === 0) return { pairs: w.pairs, rejected };
   const rows = pairRows(pairs);
   const sides = componentSides(pairs);
@@ -263,7 +263,7 @@ export function resolveViaCcdm(
   const letterPositions = buildSystemLetterPositions(rows);
   const claims = buildSystemHipClaims(out);
   const primaryHipByPair = new Map<WdsPair, number>();
-  const refuse = (i: number, gate: Stage2Gate, hip: number) =>
+  const refuse = (i: number, gate: HipGate, hip: number) =>
     rejected.push({ gate, pair: sides[i].row, component: out[i].component, hip });
   const ccdmPick = (i: number, q: CcdmQuery): CcdmPick => {
     const pick = ccdmCandidateHip(q, indices, letterPositions.get(q.wdsId), claims, simbadLetters);
@@ -333,16 +333,19 @@ export function resolveViaPosition(
   const primaryBeyondBlend = new Map<Draft, Draft>(w.pairs
     .filter((p) => p.pair.rhoLast !== null && p.pair.rhoLast > POSITION_MATCH_TOLERANCE_ARCSEC)
     .map((p) => [p.secondary, p.primary]));
+  const rejected = siblingClaimed.map((s): Stage2Refusal => ({
+    gate: 'position_match_sibling_claimed', pair: sides[s.componentIdx].row, component: out[s.componentIdx].component, hip: s.hip,
+  }));
   for (const m of matches) {
     if (m.origin.kind !== 'own') continue;
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
-    if (star.gaia !== null && primaryBeyondBlend.get(c)?.gaia?.value === star.gaia) continue;
+    if (star.gaia !== null && primaryBeyondBlend.get(c)?.gaia?.value === star.gaia) {
+      rejected.push({ gate: 'position_match_primary_source', pair: sides[m.componentIdx].row, component: c.component, sourceId: star.gaia });
+      continue;
+    }
     if (c.hip === null && star.hip !== null) c.hip = own(star.hip);
     if (star.gaia !== null) c.gaia = ownGaia(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm');
   }
-  const rejected = siblingClaimed.map((s): Stage2Refusal => ({
-    gate: 'position_match_sibling_claimed', pair: sides[s.componentIdx].row, component: out[s.componentIdx].component, hip: s.hip,
-  }));
   return { pairs: w.pairs, rejected };
 }

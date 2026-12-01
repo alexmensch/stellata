@@ -376,19 +376,24 @@ describe('resolveViaPosition', () => {
   });
 
   describe('a secondary landing on the source its pair primary already holds', () => {
-    const run = (rhoLast: number) => {
-      const pair = pairAt({ components: 'AB', ra: 100, dec: 0, rhoLast, thetaLast: 0 });
-      const stars = [starAt({ ra: 100, dec: rhoLast / 3600, gaia: '111', hip: 290 })];
+    const pairOf = (rhoLast: number) => pairAt({ components: 'AB', ra: 100, dec: 0, rhoLast, thetaLast: 0 });
+    const run = (pair: WdsPair) => {
+      const stars = [starAt({ ra: 100, dec: pair.rhoLast! / 3600, gaia: '111', hip: 290 })];
       const primary = { gaiaSourceId: '111', resolveVia: 'ccdm_hip' as const, hip: 290 };
-      return resolveViaPosition([decomposed(pair, { primary, secondary: {} })], stars).pairs[0].secondary;
+      return resolveViaPosition([decomposed(pair, { primary, secondary: {} })], stars);
     };
 
-    it('binds nothing past the match tolerance: the prediction found the wrong star (00030+0723 C)', () => {
-      expect(run(POSITION_MATCH_TOLERANCE_ARCSEC + 1).gaia).toBeNull();
+    it('binds nothing past the match tolerance, and refuses the source: the prediction found the wrong star (00030+0723 C)', () => {
+      const pair = pairOf(POSITION_MATCH_TOLERANCE_ARCSEC + 1);
+      const r = run(pair);
+      expect(r.pairs[0].secondary.gaia).toBeNull();
+      expect(r.rejected).toEqual([{ gate: 'position_match_primary_source', pair, component: 'B', sourceId: '111' }]);
     });
 
     it('binds the blend within it, as an unresolved pair shares one source', () => {
-      expect(run(0.1).gaia?.value).toBe('111');
+      const r = run(pairOf(0.1));
+      expect(r.pairs[0].secondary.gaia?.value).toBe('111');
+      expect(r.rejected).toEqual([]);
     });
   });
 
