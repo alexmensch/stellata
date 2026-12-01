@@ -6,8 +6,8 @@ import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
 import {
-  componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
-  type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceLetters,
+  componentSourceHoldings, componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
+  type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceHolding, type SourceLetters,
 } from './components-pure';
 
 /** wds_id → HIP → the letter tokens bound to it. */
@@ -49,10 +49,14 @@ export function hipClaimedByDisjointLetter(
 /** The letter tokens SIMBAD's WDS cross-IDs give each source. */
 export type SimbadSourceLetters = SourceLetters;
 
-export function simbadSourceLetters(xids: ReadonlyMap<ComponentKey, SimbadWdsXid>): SimbadSourceLetters {
-  return sourceLetters([...xids.values()].flatMap((x) => (
+function simbadSourceHoldings(xids: Iterable<SimbadWdsXid>): readonly SourceHolding[] {
+  return [...xids].flatMap((x) => (
     x.gaiaSourceId === null ? [] : [{ wdsId: x.wdsId, source: x.gaiaSourceId, token: x.component }]
-  )));
+  ));
+}
+
+export function simbadSourceLetters(xids: ReadonlyMap<ComponentKey, SimbadWdsXid>): SimbadSourceLetters {
+  return sourceLetters(simbadSourceHoldings(xids.values()));
 }
 
 /** SIMBAD gives the source only to letters hierarchy-disjoint from `token`; a token with no capital is never refused. */
@@ -94,11 +98,13 @@ function hipAttestations(
   return groupBy(all, (a) => a.wdsId);
 }
 
-function simbadHoldersOutsidePairRows(
+/** README.md#a-hip-follows-its-star: a letter a pair row names holds what its rows bind; any other, what SIMBAD gives it. */
+function sourceHolders(
   pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
 ): SourceLetters {
   const named = new Set(componentsOf(pairs).map((c) => componentKey(c.wdsId, c.component)));
-  return simbadSourceLetters(new Map([...xids].filter(([k]) => !named.has(k))));
+  const unnamed = [...xids].flatMap(([k, x]) => (named.has(k) ? [] : [x]));
+  return sourceLetters([...componentSourceHoldings(pairs), ...simbadSourceHoldings(unnamed)]);
 }
 
 /** Runs after the audit's enforcement: README.md#a-hip-follows-its-star */
@@ -106,8 +112,7 @@ export function refuseHipsOfDisjointStars(
   pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
 ): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
-  const holders = componentSourceLetters(pairs);
-  const simbadHolders = simbadHoldersOutsidePairRows(pairs, xids);
+  const holders = sourceHolders(pairs, xids);
   const attested = hipAttestations(xids, orb6);
   const w = working(pairs);
   const refused: HipRefusal[] = [];
@@ -117,10 +122,7 @@ export function refuseHipsOfDisjointStars(
       const hip = c.hip.value;
       const source = sourceForHip(hip, indices);
       if (source === null || source === c.gaia.value) continue;
-      const holderTokens = [
-        ...holders.get(c.wdsId)?.get(source) ?? [],
-        ...simbadHolders.get(c.wdsId)?.get(source) ?? [],
-      ];
+      const holderTokens = holders.get(c.wdsId)?.get(source) ?? [];
       if (!holderTokens.some((t) => !tokensShareIdentity(t, c.component))) continue;
       if ((attested.get(c.wdsId) ?? []).some((a) => a.hip === hip && relatedHier(a.token, c.component))) continue;
       dropHip(c);

@@ -140,9 +140,7 @@ export interface Working {
 /** wds_id → Gaia source → the letter tokens holding it. */
 export type SourceLetters = ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
 
-export function sourceLetters(
-  holdings: Iterable<{ readonly wdsId: string; readonly source: string; readonly token: string }>,
-): SourceLetters {
+export function sourceLetters(holdings: Iterable<SourceHolding>): SourceLetters {
   const out = new Map<string, Map<string, string[]>>();
   for (const { wdsId, source, token } of holdings) {
     let bySource = out.get(wdsId);
@@ -153,10 +151,20 @@ export function sourceLetters(
 }
 
 /** Each system's bound Gaia sources and the components holding them, in component order. */
-export function componentSourceLetters(pairs: readonly DecomposedPair[]): SourceLetters {
-  return sourceLetters(componentSides(pairs).flatMap(({ component: c }) => (
+export interface SourceHolding {
+  readonly wdsId: string;
+  readonly source: string;
+  readonly token: string;
+}
+
+export function componentSourceHoldings(pairs: readonly DecomposedPair[]): readonly SourceHolding[] {
+  return componentSides(pairs).flatMap(({ component: c }) => (
     c.gaia === null ? [] : [{ wdsId: c.wdsId, source: c.gaia.value, token: c.component }]
-  )));
+  ));
+}
+
+export function componentSourceLetters(pairs: readonly DecomposedPair[]): SourceLetters {
+  return sourceLetters(componentSourceHoldings(pairs));
 }
 
 export function working(pairs: readonly DecomposedPair[]): Working {
