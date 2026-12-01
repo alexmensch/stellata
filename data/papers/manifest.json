@@ -1175,6 +1175,14 @@
       "bytes": 770793
     }
   ],
+  "schultz1998": [
+    {
+      "file": "schultz1998.pdf",
+      "source_url": "https://articles.adsabs.harvard.edu/pdf/1998AJ....115..345S",
+      "sha256": "019c9d5b2e51dc223ed9d8e638f46bf78149f9c539350200527c16e81db28493",
+      "bytes": 365154
+    }
+  ],
   "simondiaz2011": [
     {
       "file": "simondiaz2011.pdf",

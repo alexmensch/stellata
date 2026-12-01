@@ -1973,13 +1973,14 @@ ApJ 500, 525 · [doi:10.1086/305772](https://doi.org/10.1086/305772) · [arXiv:a
 <a id="schultz1998"></a>
 ### Schultz 1998 — A Possible Companion to Proxima Centauri
 
-AJ 115, 345-350 (1998)
+AJ 115, 345-350 (1998) · [1998AJ....115..345S](https://ui.adsabs.harvard.edu/abs/1998AJ....115..345S)
 
-- **Copy:** not held — added without a copy; needs a hand download
+- **Copy:** `ADS scan of published article`
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
-| HST FOS coronagraphic images show excess light interpretable as a substellar object within 0.5″ of Proxima Cen |  | unverified |  |  |
+| HST FOS coronagraphic images show excess light interpretable as a substellar object within 0.5″ of Proxima Cen | 0.5″ | verified | p. 345 | “show excess light that can be interpreted as being from a substellar object within” |
+| The feature's separation from Proxima Cen on the two FOS images (Table 1) | 0.23 ± 0.05″ (1996 Jul 1), 0.34 ± 0.05″ (1996 Oct 13) | verified | p. 347 | “PROXIMA CENTAURI COMPANION POSITIONS” |
 
 <a id="simondiaz2011"></a>
 ### Simón-Díaz 2011 — A third massive star component in the σ Orionis AB system
