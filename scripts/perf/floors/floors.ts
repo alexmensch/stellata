@@ -18,10 +18,10 @@ export interface ComputeGate {
  *  scatter rounded up to 0.05 — README.md#the-compute-floor. */
 export const COMPUTE_GATE: Readonly<Record<ScenarioName, ComputeGate>> = {
   mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
-  sol: { statistic: 'p10', scatterFloorMs: 0.60 },
-  earth: { statistic: 'p10', scatterFloorMs: 0.55 },
+  sol: { statistic: 'p10', scatterFloorMs: 0.65 },
+  earth: { statistic: 'p10', scatterFloorMs: 0.60 },
   mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
-  lg: { statistic: 'p10', scatterFloorMs: 0.05 },
+  lg: { statistic: 'p10', scatterFloorMs: 0.60 },
 };
 
 /** Chrome's `performance.now()` resolution: every cpu-p50 is a whole number of these. */
@@ -30,8 +30,8 @@ export const CPU_CLOCK_STEP_MS = 0.1;
 /** 1.5× each vantage's cpu-p50 scatter, rounded up to whole clock steps and
  *  never under one — README.md#the-cpu-floor. */
 export const CPU_SCATTER_FLOOR_MS: Readonly<Record<ScenarioName, number>> = {
-  mw120: 1.7,
-  sol: 0.3,
+  mw120: 2.0,
+  sol: 0.5,
   earth: 0.2,
   mw50: 0.3,
   lg: 0.1,

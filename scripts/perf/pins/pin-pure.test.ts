@@ -869,9 +869,9 @@ describe('a GPU-paced pin — throughput, CPU and the bottleneck', () => {
   it("bands the CPU row on its vantage's own floor, in both gates", () => {
     const mw120 = compareToPin(pinOf([paced(9, 1.6, 'mw120')]), file([paced(9, 2.6, 'mw120')])).rows[1];
     expect([mw120.key, mw120.verdict, mw120.bandMs]).toEqual(['mw120|webgpu|cpu', 'same', cpuFloorMs('mw120', 1.6)]);
-    const sol = compareToPin(pinOf([paced(5, 1.3)]), file([paced(5, 1.7)])).rows[1];
+    const sol = compareToPin(pinOf([paced(5, 1.3)]), file([paced(5, 1.9)])).rows[1];
     expect([sol.verdict, sol.bandMs]).toEqual(['dearer', cpuFloorMs('sol', 1.3)]);
-    expect(diffRuns(file([paced(5, 1.3)]), file([paced(5, 1.7)])).rows[1].bandMs).toBe(sol.bandMs);
+    expect(diffRuns(file([paced(5, 1.3)]), file([paced(5, 1.9)])).rows[1].bandMs).toBe(sol.bandMs);
   });
 
   it('reads a move of the floor in whole clock steps the same wherever it starts, in both gates', () => {

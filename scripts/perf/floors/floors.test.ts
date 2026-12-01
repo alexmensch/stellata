@@ -18,6 +18,14 @@ const POPULATION_RUNS = [
   '.perf-runs/2026-11-04/8cg-49-38-tier1-1.json.gz',
   '.perf-runs/2026-11-04/8cg-49-38-tier1-2.json.gz',
   '.perf-runs/2026-11-04/8cg-49-38-m6-check.json.gz',
+  '.perf-runs/2026-11-04/hhaw-45-15-tier1.json.gz',
+  '.perf-runs/2026-11-05/hhaw-45-36-tier1.json.gz',
+  '.perf-runs/2026-11-05/hhaw-45-46-1-pin.json.gz',
+  '.perf-runs/2026-11-11/hhaw-45-17-3-tier1.json.gz',
+  '.perf-runs/2026-11-14/hhaw-45-92-tier1.json.gz',
+  '.perf-runs/2026-12-01/uadc30-tier1.json.gz',
+  '.perf-runs/2026-12-01/uadc30-tier1-run2.json.gz',
+  '.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz',
 ];
 
 const POPULATION: readonly ScenarioRecord[] = POPULATION_RUNS
@@ -57,11 +65,10 @@ describe('the whole-frame floor — one number, both gates', () => {
 describe('the compute floor', () => {
   it("is the vantage's own, not the whole-frame constant", () => {
     expect(Object.fromEntries(SCENARIO_NAMES.map((n) => [n, COMPUTE_GATE[n].scatterFloorMs]))).toEqual({
-      mw120: 0.05, sol: 0.60, earth: 0.55, mw50: 0.05, lg: 0.05,
+      mw120: 0.05, sol: 0.65, earth: 0.60, mw50: 0.05, lg: 0.60,
     });
     expect(computeFloorMs('mw120', 0.413)).toBe(0.05);
     expect(computeFloorMs('mw50', 0.439)).toBe(0.05);
-    expect(computeFloorMs('lg', 0.430)).toBe(0.05);
   });
 
   // A table that does not re-derive is one a later session re-litigates.
@@ -76,6 +83,7 @@ describe('the compute floor', () => {
   it('caps every vantage at the whole-frame floor, so no compute row is looser than a frame row', () => {
     expect(computeFloorMs('sol', 0.736)).toBe(DWELL_FLOOR_MS);
     expect(computeFloorMs('earth', 0.664)).toBe(DWELL_FLOOR_MS);
+    expect(computeFloorMs('lg', 0.430)).toBe(DWELL_FLOOR_MS);
   });
 
   it('keeps the 1 % term, which binds on a compute row that has run away', () => {
@@ -85,8 +93,8 @@ describe('the compute floor', () => {
 
 describe('the CPU floor', () => {
   it("is the vantage's own, uncapped", () => {
-    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 1.7, sol: 0.3, earth: 0.2, mw50: 0.3, lg: 0.1 });
-    expect(cpuFloorMs('mw120', 1.6)).toBeCloseTo(1.75, 12);
+    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 2.0, sol: 0.5, earth: 0.2, mw50: 0.3, lg: 0.1 });
+    expect(cpuFloorMs('mw120', 1.6)).toBeCloseTo(2.05, 12);
     expect(cpuFloorMs('lg', 1.1)).toBeCloseTo(0.15, 12);
   });
 

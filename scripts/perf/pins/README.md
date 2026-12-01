@@ -151,9 +151,9 @@ so it is not the GPU downclocking, and it is uncorrelated with the readback
 class. The share of the dear mode runs **0 % to 58 % across runs of identical
 code**, and the median follows it: on the M4, earth's p50 spanned 0.169 ms
 over the gate's own comparable population while its p10 spanned 0.057. On the
-M6 the order reverses at earth and sol (p50 0.025 / 0.044, p10 0.359 / 0.396)
-and holds at mw120 (0.137 / 0.019); the row keeps one statistic for every
-vantage.
+M6 the order reverses at earth, sol and lg (p50 0.025 / 0.056 / 0.024, p10
+0.368 / 0.403 / 0.395) and holds at mw120 (0.155 / 0.027); the row keeps one
+statistic for every vantage.
 
 Nothing inside a run separates them. Every one of those runs reads
 `stateGuard: steady`, and the quarter medians of the 58 % run are flat

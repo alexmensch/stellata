@@ -263,8 +263,8 @@ vantage. The floor covers sampling; the position refusal above covers
 the run-condition difference that exceeds it.
 
 A frame row is floored at `max(0.25 ms, 1 % of the baseline)`. A compute row
-takes **its vantage's own** floor as its whole band — 0.05 ms at mw120,
-mw50 and lg, the 0.25 cap at earth and sol — because one constant cannot fit
+takes **its vantage's own** floor as its whole band — 0.05 ms at mw120
+and mw50, the 0.25 cap at earth, sol and lg — because one constant cannot fit
 the scatter across the five ([The compute floor](scripts/perf/floors/README.md#the-compute-floor),
 [The compute row](scripts/perf/pins/README.md#the-compute-row)). What the 0.25 cap
 holds: [The compute floor](scripts/perf/floors/README.md#the-compute-floor). A `|cpu` row
@@ -402,8 +402,8 @@ would end the gate rather than tighten it. A second run is the only thing
 that separates the two, and nothing inside a single run does: `iqrMs`, the
 resolved-sample count and the state guard each read the wandered runs as
 sound (stellata-8cg.74). A **compute** row needs no such re-run where its
-floor covers its own measured p10 scatter — mw120, mw50 and lg on the M6 —
-but sol and earth are capped at 0.25 under theirs, so a compute mark there,
+floor covers its own measured p10 scatter — mw120 and mw50 on the M6 —
+but sol, earth and lg are capped at 0.25 under theirs, so a compute mark there,
 either direction, owes the second cold run a frame row does
 ([The compute floor](scripts/perf/floors/README.md#the-compute-floor)). A ceiling crossing
 needs none, being a collapse rather than a move.
