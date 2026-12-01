@@ -9,31 +9,43 @@ import {
   COMPUTE_GATE, type ComputeStatistic, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
 } from './floors';
 
-/** The comparable population both per-vantage floors are derived from: every
- *  GPU-paced M6 dwell a gate would compare against the pin. README.md. */
-const POPULATION_RUNS = [
-  '.perf-runs/2026-11-03/8cg-49-42-gpu-all-3.json.gz',
-  '.perf-runs/2026-11-03/8cg-49-42-gpu-all-4.json.gz',
-  '.perf-runs/2026-11-04/8cg-49-38-m6-pin.json.gz',
-  '.perf-runs/2026-11-04/8cg-49-38-tier1-1.json.gz',
-  '.perf-runs/2026-11-04/8cg-49-38-tier1-2.json.gz',
-  '.perf-runs/2026-11-04/8cg-49-38-m6-check.json.gz',
-  '.perf-runs/2026-11-04/hhaw-45-15-tier1.json.gz',
-  '.perf-runs/2026-11-05/hhaw-45-36-tier1.json.gz',
-  '.perf-runs/2026-11-05/hhaw-45-46-1-pin.json.gz',
-  '.perf-runs/2026-11-11/hhaw-45-17-3-tier1.json.gz',
-  '.perf-runs/2026-11-14/hhaw-45-92-tier1.json.gz',
-  '.perf-runs/2026-12-01/uadc30-tier1.json.gz',
-  '.perf-runs/2026-12-01/uadc30-tier1-run2.json.gz',
-  '.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz',
+/** Every GPU-paced M6 dwell a gate would compare against the pin, grouped by
+ *  frame-path-identical tree. README.md#the-comparable-population. */
+const POPULATION_GROUPS: readonly (readonly string[])[] = [
+  ['.perf-runs/2026-11-03/8cg-49-42-gpu-all-3.json.gz', '.perf-runs/2026-11-03/8cg-49-42-gpu-all-4.json.gz'],
+  [
+    '.perf-runs/2026-11-04/8cg-49-38-m6-pin.json.gz', '.perf-runs/2026-11-04/8cg-49-38-tier1-1.json.gz',
+    '.perf-runs/2026-11-04/8cg-49-38-tier1-2.json.gz', '.perf-runs/2026-11-04/8cg-49-38-m6-check.json.gz',
+  ],
+  ['.perf-runs/2026-11-04/hhaw-45-15-tier1.json.gz'],
+  ['.perf-runs/2026-11-05/hhaw-45-36-tier1.json.gz'],
+  ['.perf-runs/2026-11-05/hhaw-45-46-1-pin.json.gz'],
+  ['.perf-runs/2026-11-11/hhaw-45-17-3-tier1.json.gz'],
+  ['.perf-runs/2026-11-14/hhaw-45-92-tier1.json.gz'],
+  ['.perf-runs/2026-12-01/uadc30-tier1.json.gz', '.perf-runs/2026-12-01/uadc30-tier1-run2.json.gz'],
+  ['.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz'],
 ];
 
-const POPULATION: readonly ScenarioRecord[] = POPULATION_RUNS
-  .flatMap((path) => assertPerfFile(readJsonFile(path), path).scenarios);
+const GROUPS: readonly (readonly ScenarioRecord[])[] = POPULATION_GROUPS
+  .map((group) => group.flatMap((path) => assertPerfFile(readJsonFile(path), path).scenarios));
 
-function spanOf(name: ScenarioName, read: (r: ScenarioRecord) => number): number {
-  const values = POPULATION.filter((r) => r.name === name).map(read);
-  return Math.max(...values) - Math.min(...values);
+const POPULATION: readonly ScenarioRecord[] = GROUPS.flat();
+
+type Read = (r: ScenarioRecord) => number;
+
+function spanIn(rows: readonly ScenarioRecord[], name: ScenarioName, read: Read): number | null {
+  const values = rows.filter((r) => r.name === name).map(read);
+  return values.length < 2 ? null : Math.max(...values) - Math.min(...values);
+}
+
+/** How far the statistic moves across every run: what chooses the statistic. */
+function populationSpan(name: ScenarioName, read: Read): number {
+  return spanIn(POPULATION, name, read)!;
+}
+
+/** How far it moves between runs of one tree: what a floor covers. */
+function repeatSpan(name: ScenarioName, read: Read): number {
+  return Math.max(...GROUPS.map((g) => spanIn(g, name, read)).filter((s): s is number => s !== null));
 }
 
 describe('the floor population', () => {
@@ -76,14 +88,15 @@ describe('the compute floor', () => {
   });
 
   // A table that does not re-derive is one a later session re-litigates.
-  it('gates each vantage on whichever of p10 and p50 spans less, floored at 1.5× that span up to 0.05', () => {
-    const statistics: Record<ComputeStatistic, (r: ScenarioRecord) => number> = {
+  it('gates each vantage on whichever of p10 and p50 spans less over the population, floored at 1.5× its repeat span up to 0.05', () => {
+    const statistics: Record<ComputeStatistic, Read> = {
       p10: (r) => frameFloor(r.dwell!.computeMs)!.p10,
       p50: (r) => r.dwell!.computeStats!.p50,
     };
     for (const name of SCENARIO_NAMES) {
-      const [p10, p50] = [spanOf(name, statistics.p10), spanOf(name, statistics.p50)];
-      const [statistic, span] = p10 <= p50 ? ['p10', p10] as const : ['p50', p50] as const;
+      const statistic: ComputeStatistic =
+        populationSpan(name, statistics.p10) <= populationSpan(name, statistics.p50) ? 'p10' : 'p50';
+      const span = repeatSpan(name, statistics[statistic]);
       const derived = Number((Math.ceil(Number((1.5 * span / 0.05).toFixed(9))) * 0.05).toFixed(2));
       expect([name, COMPUTE_GATE[name]]).toEqual([name, { statistic, scatterFloorMs: derived }]);
     }
@@ -103,14 +116,14 @@ describe('the compute floor', () => {
 
 describe('the CPU floor', () => {
   it("is the vantage's own, uncapped", () => {
-    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 2.0, sol: 0.5, earth: 0.2, mw50: 0.3, lg: 0.1 });
-    expect(cpuFloorMs('mw120', 1.6)).toBeCloseTo(2.05, 12);
+    expect(CPU_SCATTER_FLOOR_MS).toEqual({ mw120: 1.5, sol: 0.3, earth: 0.2, mw50: 0.2, lg: 0.1 });
+    expect(cpuFloorMs('mw120', 1.6)).toBeCloseTo(1.55, 12);
     expect(cpuFloorMs('lg', 1.1)).toBeCloseTo(0.15, 12);
   });
 
-  it('holds each constant at 1.5× its cpu-p50 span over the population, in whole clock steps', () => {
+  it('holds each constant at 1.5× its cpu-p50 repeat span, in whole clock steps', () => {
     for (const name of SCENARIO_NAMES) {
-      const steps = Math.round(spanOf(name, (r) => r.dwell!.cpuStats!.p50) / CPU_CLOCK_STEP_MS);
+      const steps = Math.round(repeatSpan(name, (r) => r.dwell!.cpuStats!.p50) / CPU_CLOCK_STEP_MS);
       const derived = Number((Math.max(1, Math.ceil(1.5 * steps)) * CPU_CLOCK_STEP_MS).toFixed(1));
       expect([name, CPU_SCATTER_FLOOR_MS[name]]).toEqual([name, derived]);
     }

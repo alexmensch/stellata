@@ -29,10 +29,10 @@ export const CPU_CLOCK_STEP_MS = 0.1;
 /** 1.5× each vantage's cpu-p50 scatter, rounded up to whole clock steps and
  *  never under one — README.md#the-cpu-floor. */
 export const CPU_SCATTER_FLOOR_MS: Readonly<Record<ScenarioName, number>> = {
-  mw120: 2.0,
-  sol: 0.5,
+  mw120: 1.5,
+  sol: 0.3,
   earth: 0.2,
-  mw50: 0.3,
+  mw50: 0.2,
   lg: 0.1,
 };
 
