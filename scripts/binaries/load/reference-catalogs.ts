@@ -42,6 +42,7 @@ import { ORB6, WDS_SUMM } from '../../wds/wds-source';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import { addMagnitudeTermAstrometry } from '../../catalog/membership/magnitude-term/magnitude-term';
+import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/magnitude-term-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
@@ -187,7 +188,8 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
 export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Promise<ReferenceCatalogs> {
   const simbadXids = parseSimbadWdsXids(SIMBAD_WDS_XIDS.read());
   const astrometry = GAIA_ASTROMETRY.read();
-  if (manifest === 'read') await addMagnitudeTermAstrometry(astrometry);
+  const records = manifest === 'read' ? [...artifactRows(MEMBERSHIP_MANIFEST)] : [];
+  await addMagnitudeTermAstrometry(astrometry, magnitudeTermSourceIds(records));
   return assembleReferenceCatalogs({
     wdsSumm: WDS_SUMM.read(),
     orb6: ORB6.read(),
@@ -206,7 +208,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records: artifactRows(MEMBERSHIP_MANIFEST), tycho2: TYCHO2.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read() }
       : { kind: 'withheld' },
   });
 }

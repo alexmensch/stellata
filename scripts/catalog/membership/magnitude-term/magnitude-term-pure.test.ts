@@ -4,6 +4,7 @@ import {
   MAGNITUDE_FLOOR_V,
   MAGNITUDE_PULL_G_BOUND,
   magnitudeTermSourceId,
+  magnitudeTermSourceIds,
   magnitudeTermNewcomers,
   magnitudeVerdict,
   selectMagnitudeTerm,
@@ -146,6 +147,14 @@ describe('magnitudeTermSourceId', () => {
   it('takes the magnitude rows and leaves the primaries alone', () => {
     expect(magnitudeTermSourceId({ term: 'magnitude', gaiaSourceId: '2' })).toBe('2');
     expect(magnitudeTermSourceId({ term: 'primaries', gaiaSourceId: '1' })).toBeNull();
+  });
+});
+
+describe('magnitudeTermSourceIds', () => {
+  it('collects the magnitude rows\' sources out of a record list', () => {
+    expect([...magnitudeTermSourceIds([
+      { term: 'magnitude', gaiaSourceId: '2' }, { term: 'primaries', gaiaSourceId: '1' }, { term: 'magnitude', gaiaSourceId: '3' },
+    ])]).toEqual(['2', '3']);
   });
 });
 

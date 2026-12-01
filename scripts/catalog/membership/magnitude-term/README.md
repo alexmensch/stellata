@@ -13,7 +13,9 @@ scripts/catalog/membership/magnitude-term/
   magnitude-term-pure.ts        MAGNITUDE_FLOOR_V, the per-row verdict over
     (+ test)                    the Riello transform, the row fold the
                                 whole-text and line-fed streaming readers
-                                share, and the union's dedupe. Pure.
+                                share, the union's dedupe, and the term's
+                                source_ids out of manifest records
+                                (magnitudeTermSourceIds). Pure.
   magnitude-rows-pure.ts        magnitudeTermRows: the term's manifest rows
                                 and their admission outcomes, each citing the
                                 primaries row that left its source unshipped.
@@ -33,8 +35,10 @@ scripts/catalog/membership/magnitude-term/
   magnitude-term.ts             The record build's streaming reads: the 5p
                                 astrometry over the pull, and the term's own
                                 source_ids out of the manifest;
-                                addMagnitudeTermAstrometry, the term's rows
-                                into a Gaia astrometry map.
+                                addMagnitudeTermAstrometry, a keep-set's
+                                pull rows into a Gaia astrometry map. The
+                                binaries build takes its keep-set off the
+                                manifest records it already holds.
   magnitude-term-gate.test.ts   The floor measured over the COMMITTED pull and
                                 manifest, pinning the four figures
                                 data/gaia/README.md states. LFS-gated.

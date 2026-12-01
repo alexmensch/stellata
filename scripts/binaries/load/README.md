@@ -130,8 +130,9 @@ terms, as a star the position tier matches (`manifestStars`,
 Hipparcos-2 and Tycho-2, then advances it to the WDS epoch on the motion
 that solution states; a record none of them places is no star. The Gaia
 map is the post-exclusion pull with the magnitude term's rows added where
-the pull holds none (`addMagnitudeTermAstrometry`), the record build's
-same two files, so Stage 3 routes a source the term admitted. A HIP on two
+the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
+`term=magnitude` sources of the same one read of the manifest), the record
+build's same two files, so Stage 3 routes a source the term admitted. A HIP on two
 records stops the build.
 
 `build:astrometry-request` runs Stages 1–2 with the manifest withheld
