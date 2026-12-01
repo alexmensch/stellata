@@ -35,7 +35,7 @@ function makeMockCatalog(loadedCount = 4): MockCatalog {
 function makeRuntime(overrides: Partial<StarModuleRuntime> = {}): StarModuleRuntime {
   return {
     localPositionInto: (idx, out) => out.set(idx, 0, 0),
-    absolutePositionInto: (idx, out) => out.set(0, idx, 0),
+    starLiveAbsoluteInto: (idx, out) => out.set(0, idx, 0),
     parkDistForStar: () => 1.5,
     renderedSizePx: () => 12,
     peakDiscSizePx: () => 9,

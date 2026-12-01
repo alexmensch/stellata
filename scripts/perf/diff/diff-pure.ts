@@ -7,7 +7,7 @@ import {
 } from '../../../src/client/debug/frame-cost/passes/passes-pure';
 import type { FramePacing } from '../../../src/client/scene/frame-loop/frame-loop';
 import {
-  COMPUTE_JUDGEMENT, COMPUTE_ROW, CPU_BOUND_SHARE, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT,
+  computeJudgement, COMPUTE_ROW, CPU_BOUND_SHARE, CPU_JUDGEMENT, CPU_ROW, GPU_FRAME_JUDGEMENT,
   GPU_PLAIN_FRAME_JUDGEMENT, THROUGHPUT_JUDGEMENT, WALL_JUDGEMENT, classClock, computeClock, cpuClock,
   frameFloor, gatingClock, pointMove, recordedPacing, sampleClasses, spreadMove, throughputFrameMs,
   type ClassClock, type DwellMetric, type GatedSide, type GatingClock, type RowBanding, type RowJudgement,
@@ -480,12 +480,13 @@ function computeRow(
   if (fa === null || fb === null) {
     return [{
       key: `${key}|${COMPUTE_ROW}`,
-      reason: 'one run retained no compute samples, so the p10 the row is gated on cannot be read',
+      reason: 'one run retained no compute samples, so the compute row\'s p10 cannot be read',
     }];
   }
+  const judgement = computeJudgement(name);
   return [judgedRow(
-    `${key}|${COMPUTE_ROW}`, name, COMPUTE_JUDGEMENT,
-    COMPUTE_JUDGEMENT.side({ clock: ca, floor: fa }), COMPUTE_JUDGEMENT.side({ clock: cb, floor: fb }),
+    `${key}|${COMPUTE_ROW}`, name, judgement,
+    judgement.side({ clock: ca, floor: fa }), judgement.side({ clock: cb, floor: fb }),
   )];
 }
 

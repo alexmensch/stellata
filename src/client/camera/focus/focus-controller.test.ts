@@ -6,13 +6,13 @@ import { describe, it, expect, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   FocusController,
-  type FocalPerturbationInto,
   type FocusControllerDeps,
   type CameraMode,
   type FrameAnchor,
   GLOBAL_MIN_DIST_PC,
   PIN_ENGAGE_THRESHOLD_SQ_PC,
 } from './focus-controller';
+import type { WalkedPositions } from '../../binaries/binaries-attachment';
 import { LateCell } from '../../util/late/late';
 import { lateReady } from '../../util/late/late-fixture';
 import { makeAimStub, makeControlsStub, makeObserveControlsStub } from '../camera-test-stubs';
@@ -190,6 +190,8 @@ interface Harness {
   setCameraMode: (m: CameraMode) => void;
   getCameraMode: () => CameraMode;
   pert: { fn: (idx: number, out: THREE.Vector3) => boolean };
+  walked: WalkedPositions;
+  walkedCell: LateCell<WalkedPositions> | null;
   planetField: PlanetBodyField;
   shells: ShellRegistry;
 }
@@ -213,6 +215,16 @@ function makeHarness(opts: {
     fn: () => false,
   };
   const frame = makeFrameAnchor(catalog, pert);
+  const liveScratch = new THREE.Vector3();
+  const walkedCell = opts.perturbationPending ? new LateCell<WalkedPositions>() : null;
+  const walked: WalkedPositions = {
+    walks: (idx) => pert.fn(idx, liveScratch),
+    into: (idx, out) => {
+      if (!pert.fn(idx, liveScratch)) return false;
+      frame.anchor.stars.absolutePositionInto(idx, out).add(liveScratch);
+      return true;
+    },
+  };
   const uHide = { value: -1 };
   const bus = new EventBus<StellataEventMap>();
 
@@ -243,10 +255,10 @@ function makeHarness(opts: {
   };
   const focusables: FocusableProviders = {
     star: {
+      // The shell wires the star provider's anchor to the same accessor.
       anchorInto: (idx, out) => {
         if (idx < 0 || idx >= catalog.count) return false;
-        const p = catalog.positions;
-        out.set(p[idx * 3], p[idx * 3 + 1], p[idx * 3 + 2]);
+        focus.starLiveAbsoluteInto(idx, out);
         return true;
       },
       localPositionInto: (idx, out) => {
@@ -348,9 +360,7 @@ function makeHarness(opts: {
     getWarp: () => warp,
     getObserve: () => observe,
     getFocusables: () => focusables,
-    focalPerturbation: opts.perturbationPending
-      ? new LateCell<FocalPerturbationInto>()
-      : lateReady<FocalPerturbationInto>((idx, out) => pert.fn(idx, out)),
+    walkedPositions: walkedCell ?? lateReady<WalkedPositions>(walked),
   };
 
   const focus = new FocusController(deps);
@@ -372,6 +382,8 @@ function makeHarness(opts: {
     setCameraMode: (m) => focus.setCameraModeValue(m),
     getCameraMode: () => focus.getCameraMode(),
     pert,
+    walked,
+    walkedCell,
     planetField,
     shells,
   };
@@ -643,7 +655,7 @@ describe('FocusController.pinnedStar', () => {
 });
 
 describe('FocusController — live focal position (binary members)', () => {
-  it('setFocus snaps controls.target onto baseline + perturbation, preserving the pose', () => {
+  it('setFocus anchors the origin on baseline + perturbation, preserving the pose', () => {
     const h = makeHarness();
     const P = new THREE.Vector3(1e-4, 2e-4, -3e-5);
     h.pert.fn = (idx, out) => {
@@ -654,16 +666,77 @@ describe('FocusController — live focal position (binary members)', () => {
     h.camera.position.set(10, 0, 0.5);
     h.controls.target.copy(h.frame.anchor.stars.localPositionInto(1, new THREE.Vector3()));
     const eyeBefore = h.camera.position.clone().sub(h.controls.target);
+    const live = h.frame.anchor.stars.absolutePositionInto(1, new THREE.Vector3()).add(P);
 
     h.focus.setFocus(1);
 
-    // Target lands on the live local position (baseline 0 after recenter + P).
-    expect(h.controls.target.x).toBeCloseTo(P.x, 9);
-    expect(h.controls.target.y).toBeCloseTo(P.y, 9);
-    expect(h.controls.target.z).toBeCloseTo(P.z, 9);
-    // Camera-to-target vector preserved — the snap doesn't move the view.
+    // The origin sits ON the star, so target and the star both land at the
+    // local origin and camera-from-origin is the eye distance alone.
+    expect(h.frame.worldOffset.toArray()).toEqual(live.toArray());
+    expect(h.controls.target.toArray()).toEqual([0, 0, 0]);
+    expect(h.frame.anchor.stars.localPositionInto(1, new THREE.Vector3()).length()).toBeLessThan(1e-12);
     const eyeAfter = h.camera.position.clone().sub(h.controls.target);
     expect(eyeAfter.distanceTo(eyeBefore)).toBeLessThan(1e-9);
+    expect(h.camera.position.length()).toBeCloseTo(eyeBefore.length(), 9);
+  });
+
+  it('epochFollowedStar hands the epoch step a plain focal, never a walked one', () => {
+    const h = makeHarness();
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.set(1e-4, 0, 0); return true; }
+      return false;
+    };
+    expect(h.focus.epochFollowedStar()).toBeNull();
+    h.focus.setFocus(2);
+    expect(h.focus.epochFollowedStar()).toBe(2);
+    h.focus.setFocus(1);
+    const replay = vi.spyOn(h.walked, 'into');
+    expect(h.focus.epochFollowedStar()).toBeNull();
+    expect(replay).not.toHaveBeenCalled();
+  });
+
+  it('a focus taken before binaries land owes the live anchor until the origin moves', () => {
+    const h = makeHarness({ perturbationPending: true });
+    const P = new THREE.Vector3(1e-4, 0, 0);
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.copy(P); return true; }
+      return false;
+    };
+    h.focus.setFocus(1);
+    const out = new THREE.Vector3();
+    expect(h.focus.provisionalAnchorInto(out)).toBe(false);
+    h.walkedCell!.land(h.walked);
+    expect(h.focus.provisionalAnchorInto(out)).toBe(true);
+    const live = h.frame.anchor.stars.absolutePositionInto(1, new THREE.Vector3()).add(P);
+    expect(out.toArray()).toEqual(live.toArray());
+    h.frame.anchor.origin.recenterTo(out);
+    expect(h.focus.provisionalAnchorInto(out)).toBe(false);
+  });
+
+  it('a focus taken after binaries land owes nothing', () => {
+    const h = makeHarness();
+    h.pert.fn = (idx, out) => {
+      if (idx === 1) { out.set(1e-4, 0, 0); return true; }
+      return false;
+    };
+    h.focus.setFocus(1);
+    expect(h.focus.provisionalAnchorInto(new THREE.Vector3())).toBe(false);
+  });
+
+  it('a provisional anchor is dropped with its focus', () => {
+    const h = makeHarness({ perturbationPending: true });
+    h.pert.fn = (_idx, out) => { out.set(1e-4, 0, 0); return true; };
+    h.focus.setFocus(1);
+    h.focus.setFocus(null);
+    h.walkedCell!.land(h.walked);
+    expect(h.focus.provisionalAnchorInto(new THREE.Vector3())).toBe(false);
+  });
+
+  it('epochFollowedStar follows a would-be walked focal while binaries are pending', () => {
+    const h = makeHarness({ perturbationPending: true });
+    h.pert.fn = (_idx, out) => { out.set(1e-4, 0, 0); return true; };
+    h.focus.setFocus(1);
+    expect(h.focus.epochFollowedStar()).toBe(1);
   });
 
   it('setFocus before binaries land snaps onto the bare baseline', () => {
@@ -683,7 +756,10 @@ describe('FocusController — live focal position (binary members)', () => {
       return false;
     };
     h.focus.setFocus(1);
-    expect(h.controls.target.x).toBeCloseTo(P.x, 9);
+    expect(h.focus.pinnedStar()).toBe(1);
+    // The orbit then carries the star (and the ride, target) off the origin.
+    P.set(9e-5, 0, 0);
+    h.controls.target.x += 4e-5;
     expect(h.focus.pinnedStar()).toBe(1);
     // Pan the target off the star past the engage threshold → disengage.
     h.controls.target.x += 1e-3;
@@ -809,6 +885,18 @@ describe('FocusController.makeFocusTarget — star round-trip', () => {
     expect(out.x).toBe(50);
     expect(out.y).toBe(0);
     expect(out.z).toBe(0);
+  });
+
+  it('anchorInto of a walked star is its live position, not its systemic one', () => {
+    const h = makeHarness();
+    const P = new THREE.Vector3(1e-4, -2e-4, 3e-5);
+    h.pert.fn = (idx, out) => {
+      if (idx === 2) { out.copy(P); return true; }
+      return false;
+    };
+    const out = new THREE.Vector3();
+    h.focus.makeFocusTarget({ kind: 'star', idx: 2 })!.anchorInto(out);
+    expect(out.toArray()).toEqual(new THREE.Vector3(50, 0, 0).add(P).toArray());
   });
 
   it('physicalRadius applies the MIN_PHYSICAL_RADIUS_R_SUN floor', () => {

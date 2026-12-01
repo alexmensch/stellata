@@ -113,11 +113,12 @@ must not reseed, because `focalRideStep` owns those transitions.
 
 ### Focus, unfocus, and the default load
 
-`FocusController.setFocus(idx)` recentres the origin on focus, then
-snaps `controls.target` onto the focal star's **live** local position
-(catalog baseline + orbital perturbation), not the bare local origin —
-a binary member sits at its perturbed position. For a non-orbiting star
-that live position IS the local origin. **Unfocus does *not* recenter**
+`FocusController.setFocus(idx)` recentres the origin onto the focal
+star's **live** position — where it is drawn, orbital motion included,
+never a binary member's systemic position — then snaps `controls.target`
+onto it, which clears target's own float32 residual. The star provider's
+`anchorInto` answers the same live position, so a warp's mid-flight
+recentre lands on the drawn star too. **Unfocus does *not* recenter**
 — `worldOffset` stays at the former focal object so
 camera/target/iPosition all remain in their float32-clean local frame.
 Recentering on unfocus used to cause a visible jump (the `idx===null`

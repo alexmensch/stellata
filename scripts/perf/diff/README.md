@@ -48,8 +48,9 @@ off the same statistic as the pin's — `frameFloor` is in
 `../dwell/dwell-pure.ts` so both read one implementation, because a reader
 asking "cost or wander?" must not have to ask it differently of the two
 tables. Blank on a differential row, on a wall-gated dwell where the p10 is
-quantised to the refresh interval exactly as the median is, and on a compute
-row where the p10 is the metric and the column would restate `delta`.
+quantised to the refresh interval exactly as the median is, and on a
+`compute-p10` row where the p10 is the metric and the column would restate
+`delta`.
 
 **The `spread` column is `p90 − p10`, and never marks either.** It is the
 reading the gated statistic is chosen not to follow: some frames got dearer
@@ -92,11 +93,12 @@ vantage; here there is a refusal list to say it in.
 
 <a id="the-compute-passes-are-a-second-dwell-row-keyed-compute"></a>**The compute passes are a second dwell row, keyed `|compute`.** Where both
 runs carry the compute stream ([The compute row](../pins/README.md#the-compute-row)) it is
-judged on `compute-p10` and banded on **that vantage's own floor** and nothing
-else — the stream holds two overlapping modes whose share varies between runs
-of identical code, so its median is a statistic of that share, while the p10
-is not. Why the whole-frame constant does not fit it:
-[The compute floor](../floors/README.md#the-compute-floor). One side alone refuses the
+judged on **that vantage's own statistic**, `compute-p10` or `compute-p50`,
+and banded on its own floor and nothing else — the stream holds two
+overlapping modes whose share varies between runs of identical code, and
+which of the two statistics follows that share depends on where the share
+sits at the vantage. The statistic, the floor and why the whole-frame
+constant does not fit: [The compute floor](../floors/README.md#the-compute-floor). One side alone refuses the
 row and leaves the frame row standing — an archive written before the compute
 pool was resolved carries no stream, and a run since does; neither side
 prints no compute row at all. A frame row that is refused takes its compute
