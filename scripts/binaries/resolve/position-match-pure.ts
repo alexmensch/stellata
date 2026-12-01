@@ -31,6 +31,9 @@ export type StarGrid = ReadonlyMap<number, readonly number[]>;
 
 const cellKey = (raCell: number, decCell: number): number => raCell * 1000 + decCell;
 
+/** Cells searched past the query's neighbours each way: a high-PM star gridded at its catalogue position (README.md#the-position-match). */
+const GRID_PAD_CELLS = 1;
+
 export function buildStarGrid(stars: readonly MatchStar[]): StarGrid {
   const grid = new Map<number, number[]>();
   stars.forEach((s, i) => pushTo(grid, cellKey(Math.trunc(s.raDeg) % 360, Math.trunc(s.decDeg) + 90), i));
@@ -42,14 +45,15 @@ export function findNearestStar(
   excludeIdx: number | null, reading: number,
 ): number | null {
   const cosDec = Math.max(Math.cos(pos.decDeg * DEG_TO_RAD), COS_DEC_FLOOR);
-  const raWindow = Math.max(1, Math.ceil(1 / cosDec)) + 1;
+  const raWindow = Math.max(1, Math.ceil(1 / cosDec)) + GRID_PAD_CELLS;
+  const decWindow = 1 + GRID_PAD_CELLS;
   const baseRa = Math.trunc(pos.raDeg) % 360;
   const baseDec = Math.trunc(pos.decDeg) + 90;
   const q = unitVectorFromRaDec(pos.raDeg, pos.decDeg);
 
   let bestIdx: number | null = null;
   let best = Infinity;
-  for (let dDec = -2; dDec <= 2; dDec++) {
+  for (let dDec = -decWindow; dDec <= decWindow; dDec++) {
     for (let dRa = -raWindow; dRa <= raWindow; dRa++) {
       const raCell = pyMod(baseRa + dRa, 360);
       for (const i of grid.get(cellKey(raCell, baseDec + dDec)) ?? []) {
