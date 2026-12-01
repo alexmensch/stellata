@@ -5,7 +5,8 @@ Promotion of `data/binaries/multiples.tsv` secondaries into first-class
 it. This is the seam where bugs in the binary-system pipeline
 (`scripts/binaries/README.md`) become user-visible.
 
-**Promotion names nothing.** A minted record carries no printed name: what it
+**Promotion names nothing.** A minted record carries no printed name but the
+`proper` cell of a deferred manifest row it ships as: what it
 displays is composed post-sort from its structured designation set and its
 WDS component letter, by the one ladder the runtime renders with
 (`../naming/README.md`). So "Sirius B" is not a string this folder writes —
@@ -314,7 +315,7 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `originKey` | per-component | the row's own `multiples.tsv` key, `multiples:<system_id>/<comp>` ([Identity](../lineage/identity/README.md)). Build-time only. |
 | `companionIdx` | post-pass | set by geometric binary inference ([Geometric binary inference](../multiplicity/README.md#geometric-binary-inference)). |
 | `periodDays`, `amplitudeMag`, `varType`, `gcvsName` | post-pass | the GCVS cross-match attaches them after the sort, as on every record ([Field groups](../record/README.md#field-groups)). |
-| `hd`, `hr`, `flam`, `bayer`, `gl`, `tyc` | unset | not carried on multiples.tsv rows. A keyed mint of the Gaia source a deferred manifest row holds is that row's record, so it carries the row's `hip`, `hd`, `hr`, `hdAlt`, `hrAlt`, `flam`, `gl` and `tyc` ([Per-row pipeline](../parse/README.md#per-row-pipeline)); `bayer` stays unset. `hdAlt`/`hrAlt` are empty for a different reason — deliberately not inherited: an anchor's alternative HD is often the pair's OTHER component number, which makes handing it to this record tempting and wrong. The overlay asserts both numbers against one Gaia source and names no component, so attributing one here would invent evidence (`../classic-ids/label-merge/README.md`). |
+| `hd`, `hr`, `flam`, `bayer`, `gl`, `tyc` | unset | not carried on multiples.tsv rows. A keyed mint of the Gaia source a deferred manifest row holds is that row's record, so it carries the row's `hip`, `hd`, `hr`, `hdAlt`, `hrAlt`, `flam`, `gl`, `tyc` and printed `proper` ([Per-row pipeline](../parse/README.md#per-row-pipeline)); `bayer` stays unset. The row and its `multiples.tsv` row naming different HIPs for the source stops the build. `hdAlt`/`hrAlt` are empty for a different reason — deliberately not inherited: an anchor's alternative HD is often the pair's OTHER component number, which makes handing it to this record tempting and wrong. The overlay asserts both numbers against one Gaia source and names no component, so attributing one here would invent evidence (`../classic-ids/label-merge/README.md`). |
 
 ### Where the display name comes from
 

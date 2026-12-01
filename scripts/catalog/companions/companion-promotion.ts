@@ -549,8 +549,13 @@ function promoteRow(
 
   const mintRadius = physicalRadius(absmag, spectral.info);
   const deferred = companionGaia === null ? undefined : state.deferred.get(companionGaia);
+  if (deferred !== undefined && deferred.hip !== null && companionHip !== null && deferred.hip !== companionHip) {
+    throw new Error(
+      `companion promotion: Gaia ${companionGaia} is HIP ${deferred.hip} on its deferred manifest row but HIP ${companionHip} on multiples.tsv ${row.systemId} ${row.comp}`,
+    );
+  }
   const designations: RowDesignations = deferred === undefined
-    ? { hip: companionHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null }
+    ? { hip: companionHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
     : { ...deferred, hip: deferred.hip ?? companionHip };
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
@@ -561,7 +566,6 @@ function promoteRow(
     conIndex,
     desigCon,
     flags,
-    printedName: null,
     iauName: null,
     eponym: null,
     bayer: null,

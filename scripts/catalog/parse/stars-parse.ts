@@ -228,14 +228,17 @@ export interface ShippedFacts {
 }
 
 /** The manifest's identifier cells a walked record carries, which a deferred row's companion carries in its place. */
-export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc'>;
+export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc' | 'printedName'>;
 
 export interface DeferredIdentity extends RowDesignations {
   readonly gaiaSourceId: string;
 }
 
 function rowDesignations(row: ManifestRecord): RowDesignations {
-  return { hip: row.hip, hd: row.hd, hr: row.hr, flam: row.flam, hdAlt: row.hdAlt, hrAlt: row.hrAlt, gl: row.gl, tyc: row.tyc };
+  return {
+    hip: row.hip, hd: row.hd, hr: row.hr, flam: row.flam, hdAlt: row.hdAlt, hrAlt: row.hrAlt, gl: row.gl, tyc: row.tyc,
+    printedName: row.proper,
+  };
 }
 
 /** One manifest row resolved: parked, deferred to the companion promotion
@@ -380,7 +383,6 @@ export function rowResolver({
     const rvRejected = radialTermExceedsCeiling(resolvedRvKmS);
     const rvKmS = rvRejected ? null : resolvedRvKmS;
 
-    const { proper } = row;
     const tycho2Row = simbadKeys.tyc !== null
       ? directions.tycho2.get(simbadKeys.tyc) ?? null
       : null;
@@ -611,7 +613,6 @@ export function rowResolver({
       physicalRadius: radius.rSun,
       conIndex,
       flags: row.isSol ? FLAG_IS_SOL : 0,
-      printedName: proper,
       ...rowDesignations(row),
       gaiaSourceId,
       spectDisplay: spectral.via === 'none' ? null : spectral.value.spectDisplay,
