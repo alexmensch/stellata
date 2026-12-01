@@ -356,11 +356,11 @@ function xidOwnSource(
   return sourceForHip(xid.hip, indices);
 }
 
-/** README.md#binding-integrity-audit-enforced: `rebind` re-homes one loser token; `sole` unbinds the loser. */
+/** README.md#binding-integrity-audit-enforced: a `rebind` re-homes one loser token; an `unbind` means SIMBAD lists the loser with no source. */
 function refutePhotocentreBlend(
   ctx: SystemContext, cands: readonly BindingCandidate[], src: string,
   indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): { owner: BindingCandidate; kind: 'rebind' | 'sole'; action: VerdictAction } | null {
+): { owner: BindingCandidate; action: VerdictAction } | null {
   if (cands.length !== 2) return null;
   const own = cands.map((c) => xidOwnSource(ctx.wdsId, c.label, indices, xids));
   const owners = cands.filter((_c, i) => own[i] === src);
@@ -370,12 +370,12 @@ function refutePhotocentreBlend(
   const loser = cands[loserIdx];
   const loserSource = own[loserIdx];
   if (loserSource === null) {
-    return { owner, kind: 'sole', action: { kind: 'unbind', targets: loser.tokens.map((token) => ({ token, sourceId: src })) } };
+    return { owner, action: { kind: 'unbind', targets: loser.tokens.map((token) => ({ token, sourceId: src })) } };
   }
   if (loserSource === 'unlisted' || loserSource === src || loser.tokens.length !== 1) return null;
   const letter = loser.tokens[0];
   const via = ctx.tokenSources.get(letter)?.get(loserSource) ?? 'simbad_xid';
-  return { owner, kind: 'rebind', action: { kind: 'rebind', letter, sourceId: loserSource, via } };
+  return { owner, action: { kind: 'rebind', letter, sourceId: loserSource, via } };
 }
 
 function auditSystem(
@@ -421,7 +421,7 @@ function auditSystem(
     const refutation = isBlend ? refutePhotocentreBlend(ctx, cands, src, indices, xids) : null;
     const decisive = winner !== null
       && (!isBlend || (Number.isFinite(winner.errArcsec) && winner.errArcsec <= ARBITRATION_BLEND_FLOOR_ARCSEC));
-    if (refutation?.kind === 'sole') {
+    if (refutation?.action.kind === 'unbind') {
       verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
     } else if (decisive) {
       const targets = cands.filter((c) => c !== winner).flatMap((c) => c.tokens.map((token) => ({ token, sourceId: src })));
