@@ -19,7 +19,6 @@ describe('orb6ToCanonicalElements', () => {
     expect(o.aAu).toBeCloseTo((17.493 * 1000) / 755, 12);
     expect(o.iRad).toBeCloseTo(79 * DEG_TO_RAD, 12);
     expect(o.tJd).toBeCloseTo(jdOfJulianYear(1875.66), 6);
-    expect(o.distancePc).toBeCloseTo(1000 / 755, 12);
   });
 
   it('reads days, milliarcseconds and a truncated JD (Algol Aa1,Aa2 stores 41771.353 for HJD 2441771.353)', () => {
@@ -54,7 +53,7 @@ describe('orb6ToCanonicalElements', () => {
 
   it('drops a and the distance without a parallax, or a for an unknown a unit, keeping the angles', () => {
     const o = orb6ToCanonicalElements(orb6Entry(), null)!;
-    expect([o.aAu, o.distancePc]).toEqual([null, null]);
+    expect(o.aAu).toBeNull();
     expect([o.iRad, o.nodeRad, o.periastronRad]).toEqual([90 * DEG_TO_RAD, 45 * DEG_TO_RAD, 30 * DEG_TO_RAD]);
     expect(orb6ToCanonicalElements(orb6Entry({ aUnit: '5' }), 10)!.aAu).toBeNull();
     expect(orb6ToCanonicalElements(orb6Entry({ aVal: 2, aUnit: 'M' }), 10)!.aAu).toBe(0.2);
@@ -80,7 +79,7 @@ describe('pickBestOrb6', () => {
 describe('mscToCanonicalElements', () => {
   it('converts a spectroscopic row without geometry', () => {
     const o = mscToCanonicalElements(mscOrbit(), null)!;
-    expect(o).toMatchObject({ pDays: 6.0663, e: 0.25, iRad: null, nodeRad: null, aAu: null, q: null, distancePc: null });
+    expect(o).toMatchObject({ pDays: 6.0663, e: 0.25, iRad: null, nodeRad: null, aAu: null, q: null });
     expect(o.tJd).toBeCloseTo(2440087.19, 6);
     expect(o.periastronRad).toBe(31.4 * DEG_TO_RAD);
   });

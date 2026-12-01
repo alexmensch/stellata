@@ -163,8 +163,8 @@ describe('attachStage6 — q and the estimated elements', () => {
     ],
   });
   const at100 = { astrometry: [measured({ parallaxMas: 100 }), measured({ parallaxMas: 100 })] as const };
-  const orb6Visual = elements({ pDays: 29133.07, e: 0.5, aAu: 23.0, iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3, distancePc: 1.3 });
-  const nss = elements({ pDays: 1.0, e: 0.1, aAu: 0.1, iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3, q: 0.85, distancePc: 26.2 });
+  const orb6Visual = elements({ pDays: 29133.07, e: 0.5, aAu: 23.0, iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3 });
+  const nss = elements({ pDays: 1.0, e: 0.1, aAu: 0.1, iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3, q: 0.85 });
 
   it('fills a visual orbit\'s q from both spectral types (α Cen)', () => {
     const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', 'K1V'));

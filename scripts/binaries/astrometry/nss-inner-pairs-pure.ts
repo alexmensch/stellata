@@ -71,8 +71,7 @@ function nssVerdict(carrier: Carrier, existing: ReadonlySet<string>, nss: NssOrb
   if (children === null) return { outcome: 'skipped_token_shape' };
   if (existing.has(children[0]) || existing.has(children[1])) return { outcome: 'skipped_children_exist' };
   if (!nssInRegime(nss)) return { outcome: 'skipped_out_of_regime' };
-  const ast = carrier.astrometry;
-  const e = nssToCanonicalElements(nss, ast.astrometryVia === 'unresolved' ? null : ast.parallaxMas);
+  const e = nssToCanonicalElements(nss);
   if (e === null || e.pDays === null || e.tJd === null || e.e === null || (e.periastronRad === null && e.e !== 0)) {
     return { outcome: 'skipped_incomplete_elements' };
   }

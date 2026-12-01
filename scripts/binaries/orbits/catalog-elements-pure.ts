@@ -4,7 +4,6 @@ import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astron
 import type { Orb6Entry } from '../../wds/wds-pure';
 import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
 import { mscPeriodDays, mscT0Jd, type MscOrbitRow } from '../load/msc-pure';
-import { distancePc } from '../sky-geometry-pure';
 import type { OrbitElements } from './nss-elements-pure';
 
 /** Grades 1-5 are visual orbits; 7 (photometric / eclipsing, undocumented in
@@ -70,7 +69,6 @@ export function orb6ToCanonicalElements(entry: Orb6Entry, plxMas: number | null)
     periastronRad: degToRad(entry.periastronDeg),
     nodeRad: degToRad(entry.nodeDeg),
     q: null,
-    distancePc: distancePc(plxMas),
   };
 }
 
@@ -87,7 +85,6 @@ export function mscToCanonicalElements(row: MscOrbitRow, plxMas: number | null):
     periastronRad: degToRad(row.longpDeg),
     nodeRad: degToRad(row.nodeDeg),
     q: null,
-    distancePc: distancePc(plxMas),
   };
 }
 

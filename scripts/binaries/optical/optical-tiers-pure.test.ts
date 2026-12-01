@@ -313,7 +313,7 @@ describe('orbitalPmBudgetKmS', () => {
   const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }));
   const aaAb = decomposed(wdsPair({ wdsId: W, components: 'Aa,Ab', rhoLast: 0.0 }));
   const spectroscopic: OrbitElements = {
-    pDays: 6.066, tJd: null, e: null, aAu: 0.08, iRad: null, periastronRad: null, nodeRad: null, q: null, distancePc: null,
+    pDays: 6.066, tJd: null, e: null, aAu: 0.08, iRad: null, periastronRad: null, nodeRad: null, q: null,
   };
   const orbits = new Map<DecomposedPair, PairOrbit>([[ac, NO_ORBIT], [ab, NO_ORBIT], [aaAb, { orbitVia: 'msc', elements: spectroscopic }]]);
   const masses = new Map([[ac, 1.2], [ab, 1.6], [aaAb, 1.5]]);

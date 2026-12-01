@@ -128,7 +128,7 @@ function nssCandidates(
         if (other.gaia !== null && other.gaia.value !== source) return passed('partner_distinct_source');
         if (!nssInRegime(row)) return passed('out_of_regime');
         if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas)) return passed('separation_inconsistent');
-        return readable(nssToCanonicalElements(row, plxMas));
+        return readable(nssToCanonicalElements(row));
       },
     });
   }

@@ -5,7 +5,6 @@ import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { GAIA_DR3_REF_EPOCH } from '../../catalog/distance/direction-cascade';
 import { NSS_SOLUTION_TYPES, type NssOrbitRow } from '../load/gaia-pure';
 import { pyMod } from '../../../src/astro-core/angles';
-import { distancePc } from '../sky-geometry-pure';
 
 /** NSS `t_periastron` counts days from here. */
 export const GAIA_DR3_REF_EPOCH_JD = jdOfJulianYear(GAIA_DR3_REF_EPOCH);
@@ -27,7 +26,6 @@ export interface OrbitElements {
   readonly nodeRad: number | null;
   /** M₂ / (M₁ + M₂). */
   readonly q: number | null;
-  readonly distancePc: number | null;
 }
 
 export interface Campbell {
@@ -69,7 +67,7 @@ function rowCampbell(row: NssOrbitRow): Campbell | null {
 const degToRad = (deg: number | null): number | null => (deg === null ? null : deg * DEG_TO_RAD);
 
 /** README.md#conventions-the-outputs-rest-on */
-export function nssToCanonicalElements(row: NssOrbitRow, plxMas: number | null): OrbitElements | null {
+export function nssToCanonicalElements(row: NssOrbitRow): OrbitElements | null {
   const kind = NSS_SOLUTION_TYPES.get(row.solutionType)?.kind;
   if (kind === undefined) return null;
   const angles = ((): Pick<OrbitElements, 'iRad' | 'periastronRad' | 'nodeRad'> => {
@@ -92,7 +90,6 @@ export function nssToCanonicalElements(row: NssOrbitRow, plxMas: number | null):
     aAu: null,
     ...angles,
     q: m !== null && m > 0 ? m / (1 + m) : null,
-    distancePc: distancePc(plxMas),
   };
 }
 

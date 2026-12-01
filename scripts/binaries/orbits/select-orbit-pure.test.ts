@@ -139,7 +139,7 @@ describe('selectOrbit', () => {
   it('reads the parallax from the secondary when the primary is unresolved', () => {
     const p = decomposed(wdsPair({ rhoLast: null }), { primary: { gaiaSourceId: '42' } });
     const o = selectOrbit(p, { primary: UNRESOLVED_ASTROMETRY, secondary: ast(4) }, { orb6: [orb6Entry()], msc: [], systemParallaxMas: 99 }, new Map()).orbit;
-    expect(elementsOf(o)!.distancePc).toBe(250);
+    expect(elementsOf(o)!.aAu).toBeCloseTo(1000 / 4, 9);
   });
 
   it('converts ORB6\'s angular a on the system parallax when neither side measured one (ψ Ser Ba,Bb)', () => {

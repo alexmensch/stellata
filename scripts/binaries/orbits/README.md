@@ -128,7 +128,7 @@ baseline (2026-11-16).
 ## What each route decides
 
 Picks the most-trustworthy set of orbital elements per pair, then
-converts to a canonical (P, T, e, a, i, ω, Ω, q, distance) tuple. Routes
+converts to a canonical (P, T, e, a, i, ω, Ω, q) tuple. Routes
 in `ORBIT_VIA`, in priority order:
 
 | Route | When |
