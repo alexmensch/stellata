@@ -9,7 +9,7 @@ import { fold } from '../../../util/counts/tally-pure';
 import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { compareSourceIds } from '../../../util/tsv/table-pure';
 import { tangentOffset } from '../../sky-geometry-pure';
-import { ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import { dropHip, ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
 import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
@@ -506,7 +506,7 @@ function winnerHips(v: BindingVerdict, ctx: SystemContext, out: readonly DraftPa
 /** gaia always clears; a HIP clears only when it cross-walks to the contested
  *  source or the winner carries it too, else the loser would resolve straight back. */
 function unbindComponent(c: Draft, winner: ReadonlySet<number>, indices: IdentifierIndices): void {
-  if (c.hip !== null && (indices.hipToGaia.get(c.hip.value) === c.gaia?.value || winner.has(c.hip.value))) c.hip = null;
+  if (c.hip !== null && (indices.hipToGaia.get(c.hip.value) === c.gaia?.value || winner.has(c.hip.value))) dropHip(c);
   c.gaia = null;
 }
 

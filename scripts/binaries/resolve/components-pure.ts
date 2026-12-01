@@ -83,6 +83,12 @@ export interface ResolvedComponent {
 
 export type Draft = { -readonly [K in keyof ResolvedComponent]: ResolvedComponent[K] };
 
+/** The HD is ORB6's for the HIP, so it leaves with it. */
+export function dropHip(c: Draft): void {
+  c.hip = null;
+  c.hd = null;
+}
+
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {
     wdsId: pair.wdsId, discoverer: pair.discoverer, component, isPrimary,

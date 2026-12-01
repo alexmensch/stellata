@@ -237,6 +237,9 @@ takes both.
 
 ## A HIP follows its star
 
+Wherever Stage 2 takes a HIP off a component (these two passes, the audit's
+unbinding), the HD ORB6 printed for that HIP leaves with it (`dropHip`).
+
 After enforcement, `refuseHipsOfDisjointStars` takes a HIP off every
 component that holds a Gaia source of its own while a hierarchy-disjoint
 letter of the system holds the HIP's source (Gaia's HIP cross-walk, else

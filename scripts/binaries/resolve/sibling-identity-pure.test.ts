@@ -12,7 +12,7 @@ const HIP = 40476;
 const row = (components: string) => wdsPair({ wdsId: WDS, discoverer: 'BU  454', components });
 const parentB = { kind: 'inherited', from: 'B', how: 'parent' } as const;
 
-function hd69445(b: { gaiaSourceId: string | null; hip: number | null }) {
+function hd69445(b: { gaiaSourceId: string | null; hip: number | null; hd?: number }) {
   return [
     decomposed(row('AB'), {
       primary: { gaiaSourceId: A_SOURCE },
@@ -38,6 +38,13 @@ describe('refuseHipsOfDisjointStars', () => {
       ['hip_of_disjoint_star', 'AB', 'B', HIP],
       ['hip_of_disjoint_star', 'Ba,Bb', 'Bb', HIP],
     ]);
+  });
+
+  it('takes the HD ORB6 printed for the HIP with it', () => {
+    const r = refuseHipsOfDisjointStars(
+      hd69445({ gaiaSourceId: B_SOURCE, hip: HIP, hd: 69445 }), indices({ hipToGaia: new Map([[HIP, A_SOURCE]]) }), new Map(), [],
+    );
+    expect(componentsOf(r.pairs).find((c) => c.component === 'B')!.hd).toBeNull();
   });
 
   it('reads the manifest\'s source for a HIP the cross-walk misses', () => {

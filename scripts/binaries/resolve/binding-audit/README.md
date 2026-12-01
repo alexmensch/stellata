@@ -92,7 +92,7 @@ blend is skipped for the same reason; one an identity refutation
 rebound is fully resolved and emits no second verdict. All other
 ambiguous conflicts unbind every contested binding conservatively.
 
-Enforcement: losers unbind (gaia → None; hip →
+Enforcement: losers unbind (gaia → None; hip, with its ORB6 HD, →
 None when it cross-walks to the contested source or is a HIP the
 winning component also carries — the shared blend-HIP), then the
 propagation passes re-run and sub-letters orphaned *within an enforced
