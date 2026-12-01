@@ -82,8 +82,9 @@ well as noise, which bounds the noise from above. A run added to the
 population is added to that list.
 
 **mw120's main thread holds two modes, near 1.4 and near 3.0 ms, and the
-share between them is set per run.** One pin run held the upper mode on 30 %
-of its frames, the next five runs on 54–68 %, every run's quarters flat. So its
+share between them is set per run.** Of the six 2026-11-03/04 runs, the
+`8cg-49-38` pin held the upper mode on 30 % of its frames and the other five
+on 54–68 %, every run's quarters flat. So its
 median, its p10 and its mean all step together with the share, and no
 statistic of that stream holds still across runs of identical code. The
 floor covers the step rather than refusing the row, so mw120's CPU row is
