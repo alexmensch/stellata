@@ -156,6 +156,17 @@ describe('refuseHipsOfDisjointStars', () => {
     expect(r.refused).toEqual([]);
   });
 
+  it('reads a letter a pair row names by its rows, not by the source SIMBAD gives it', () => {
+    const pairs = [decomposed(row('AB'), {
+      primary: { gaiaSourceId: '9' }, secondary: { gaiaSourceId: B_SOURCE, hip: HIP },
+    })];
+    const r = refuseHipsOfDisjointStars(
+      pairs, indices({ hipToGaia: new Map([[HIP, A_SOURCE]]) }),
+      new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', A_SOURCE)]]), [],
+    );
+    expect(r.refused).toEqual([]);
+  });
+
   it('keeps the HIP when no letter of the system holds its source', () => {
     const r = refuseHipsOfDisjointStars(
       hd69445({ gaiaSourceId: B_SOURCE, hip: HIP }), indices({ hipToGaia: new Map([[HIP, '9']]) }), new Map(), [],
