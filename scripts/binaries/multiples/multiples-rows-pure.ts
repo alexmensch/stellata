@@ -6,6 +6,7 @@ import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { athygRowFor, resolveSpect } from '../components/component-spect-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { fromGaia, type ComponentAstrometry, type PairAstrometry } from '../astrometry/routes-pure';
+import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
@@ -36,11 +37,12 @@ export interface ScenePosition {
 
 /** The position at the scene epoch; null without a measured position and a positive parallax. */
 export function positionPc(a: ComponentAstrometry): ScenePosition | null {
-  if (a.astrometryVia === 'unresolved' || a.parallaxMas === null || a.parallaxMas <= 0) return null;
+  const plxMas = positiveParallaxMas(a);
+  if (plxMas === null || a.astrometryVia === 'unresolved') return null;
   const u = directionAtEpoch(
     { raDeg: a.raDeg, decDeg: a.decDeg }, { pmRaMasyr: a.pmraMasyr, pmDecMasyr: a.pmdecMasyr }, a.refEpoch, CATALOG_SCENE_EPOCH,
   );
-  const distPc = 1000.0 / a.parallaxMas;
+  const distPc = 1000.0 / plxMas;
   return { xPc: u.x * distPc, yPc: u.y * distPc, zPc: u.z * distPc, distPc };
 }
 
