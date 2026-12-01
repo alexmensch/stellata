@@ -72,7 +72,9 @@ reader chooses what a withheld a means (`measuredAu` reads it as none). It
 can only mean a distance that is not the
 pair's, a system anchor read off a discordant wide companion
 (22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
-that misfits. Stage 6 estimates it by Kepler from the period, on every route
+that misfits. Stage 6 estimates it by Kepler from the period: on a visual
+orbit at the pair's own q, no q leaving it unsized; on an estimating route
+through that route's usual backstops, q defaulting to ⅓
 ([What each column carries](../multiples/README.md#what-each-column-carries)). An emitted periastron
 epoch outside the plausible window (`../epochs-pure.ts`'s `isPlausibleT0Jd`,
 1700–2600) throws in `selectOrbit`. The year and MSC readings refuse one, but
