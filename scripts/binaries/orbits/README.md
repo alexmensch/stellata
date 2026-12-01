@@ -184,7 +184,7 @@ mass ratio AND a flux ratio we don't reliably have per pair, so `a_AU`
 is left `None` here; Stage 6's `orbitFields`
 estimates it from Kepler's third law for the non-visual routes
 ([Stage 6](../multiples/README.md#what-each-column-carries)). The MSC restates
-some of these solutions (a `note` opening `DR3 `: `AORB`, `ASB1`, `NSS`), its
+some of these solutions (a `note` opening `DR3 ` or `NSS `: `AORB`, `ASB1`), its
 `a_arcsec` then the same a0; its reader types each a `relative` or
 `photocentre` (`mscSemimajorAxis`, `../load/msc-pure.ts`) and the MSC route
 converts only a relative one, leaving the rest to the same Kepler estimate. The plane angles `i` /

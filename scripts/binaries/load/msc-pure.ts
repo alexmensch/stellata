@@ -41,18 +41,19 @@ export interface MscOrbitRow {
   readonly note: string;
 }
 
-/** A row whose note opens `DR3 ` restates a Gaia DR3 two-body solution, so its
- *  a is the photocentre's a0, never the relative orbit's: ../orbits/README.md#what-each-route-decides */
+/** A row whose note opens `DR3 ` or `NSS ` restates a Gaia DR3 two-body
+ *  solution, so its a is the photocentre's a0, never the relative orbit's:
+ *  ../orbits/README.md#what-each-route-decides */
 export interface MscSemimajorAxis {
   readonly arcsec: number;
   readonly of: 'relative' | 'photocentre';
 }
 
-const GAIA_DR3_NOTE_PREFIX = 'DR3 ';
+const GAIA_DR3_NOTE_PREFIXES = ['DR3 ', 'NSS '] as const;
 
 export function mscSemimajorAxis(arcsec: number | null, note: string): MscSemimajorAxis | null {
   if (arcsec === null) return null;
-  return { arcsec, of: note.startsWith(GAIA_DR3_NOTE_PREFIX) ? 'photocentre' : 'relative' };
+  return { arcsec, of: GAIA_DR3_NOTE_PREFIXES.some((p) => note.startsWith(p)) ? 'photocentre' : 'relative' };
 }
 
 export type MscOrbitKey = Pick<MscOrbitRow, 'wdsId' | 'syst'>;

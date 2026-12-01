@@ -9,9 +9,11 @@ import {
 import { TRUNCATED_JD_TO_JD_OFFSET } from '../epochs-pure';
 
 describe('mscSemimajorAxis', () => {
-  it('reads a row whose note opens "DR3 " as Gaia\'s photocentre a0, every other a as the relative orbit\'s', () => {
+  it('reads a row whose note opens "DR3 " or "NSS " as Gaia\'s photocentre a0, every other a as the relative orbit\'s', () => {
     expect(mscSemimajorAxis(0.0083, 'DR3 AORB, blended')).toEqual({ arcsec: 0.0083, of: 'photocentre' });
     expect(mscSemimajorAxis(0.0065, 'DR3 ASB1')).toEqual({ arcsec: 0.0065, of: 'photocentre' });
+    expect(mscSemimajorAxis(0.0007, 'NSS AORB')).toEqual({ arcsec: 0.0007, of: 'photocentre' });
+    expect(mscSemimajorAxis(0.9255, 'NSS ASB1')).toEqual({ arcsec: 0.9255, of: 'photocentre' });
     expect(mscSemimajorAxis(0.12, 'Tok 2023, DR3+speckle')).toEqual({ arcsec: 0.12, of: 'relative' });
     expect(mscSemimajorAxis(1.126, '')).toEqual({ arcsec: 1.126, of: 'relative' });
     expect(mscSemimajorAxis(null, 'DR3 AORB')).toBeNull();
