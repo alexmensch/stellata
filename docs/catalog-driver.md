@@ -563,9 +563,9 @@ Whatever the pull does not reach goes through the two seams that exist:
 coded settlements and review queues of `data/membership/merge-divergence.tsv`.
 
 **The licence does not leave with the spine.** `scripts/binaries/build-binaries.ts`
-Stages 1–3 parse `data/athyg/athyg_33_classic_ids.csv` on the `build:binaries`
-path — identifier binding, `athyg_gaia_native` bindings, the `athyg_position`
-fallback — so `multiples.tsv` and every companion built from it inherit
+Stages 1 and 3 parse `data/athyg/athyg_33_classic_ids.csv` on the `build:binaries`
+path — Stage 1's identifier indices and Stage 3's `athyg_position`
+fallback; Stage 2 binds through the membership manifest — so `multiples.tsv` and every companion built from it inherit
 CC-BY-SA-4.0 through the CSV whatever `17.7` deletes. Severing that read is
 `17.9`, and `17.7` depends on it: the licence is restated once, after the
 last AT-HYG read is gone, never as an interim statement naming the binaries

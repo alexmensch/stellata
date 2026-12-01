@@ -20,9 +20,9 @@ describe('stage3Rates', () => {
       .toEqual({ gaia_resolve_rate: { kind: 'rated', value: 0.625 }, hip2_fallback_rate: { kind: 'rated', value: 0.25 } });
   });
 
-  it('counts every tier but unresolved as Gaia-resolved, ccdm_hip and the position_* tiers included', () => {
+  it('counts every tier but unresolved as Gaia-resolved, manifest_hip, ccdm_hip and the position_* tiers included', () => {
     const tiers = {
-      resolution_orb6_hip: 1, resolution_athyg_gaia_native: 1, resolution_simbad_xid: 1, resolution_ccdm_hip: 1,
+      resolution_orb6_hip: 1, resolution_manifest_hip: 1, resolution_simbad_xid: 1, resolution_ccdm_hip: 1,
       resolution_position_pm: 2, resolution_position_nopm: 2, resolution_unresolved: 8,
     };
     expect(stage3Rates(counts({ components_total: 16, ...tiers })).gaia_resolve_rate).toEqual({ kind: 'rated', value: 0.5 });
