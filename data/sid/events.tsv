@@ -8541,3 +8541,4 @@ sid	date	event	code	params	successor	build_version
 987593	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:05254-0047-AC/C"}		7.2.6
 987594	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:11093-7630-AB/B"}		7.2.6
 987595	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:18214-1852-AC/C"}		7.2.6
+987596	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:08317+1924-Ba,Bb/Ba"}		7.2.9
