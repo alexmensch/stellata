@@ -25,7 +25,11 @@ scripts/binaries/resolve/
                                componentSides (each component with the
                                row that produced it: the one component
                                order), findOwningPair,
-                               RESOLVE_VIA_PRIORITY; STAGE2_GATES and
+                               RESOLVE_VIA_PRIORITY; SourceLetters
+                               (a system's sources and the letters
+                               holding each), built by sourceLetters, and
+                               componentSourceLetters over the
+                               components; STAGE2_GATES and
                                the Stage2Refusal each gate records, the
                                cascade's and the post-audit passes' alike.
   cascade-pure.ts              The tiers: resolveComponent (ORB6 HIP,

@@ -5,8 +5,10 @@ import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
-import type { HipRefusal } from './components-pure';
-import { componentSides, dropHip, working, type DecomposedPair, type ResolvedComponent } from './components-pure';
+import {
+  componentSourceLetters, dropHip, sourceLetters, working,
+  type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceLetters,
+} from './components-pure';
 
 /** wds_id → HIP → the letter tokens bound to it. */
 export type HipClaims = Map<string, Map<number, Set<string>>>;
@@ -44,18 +46,13 @@ export function hipClaimedByDisjointLetter(
   return true;
 }
 
-/** wds_id → Gaia source → the letter tokens SIMBAD's WDS cross-IDs give it. */
-export type SimbadSourceLetters = ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
+/** The letter tokens SIMBAD's WDS cross-IDs give each source. */
+export type SimbadSourceLetters = SourceLetters;
 
 export function simbadSourceLetters(xids: ReadonlyMap<ComponentKey, SimbadWdsXid>): SimbadSourceLetters {
-  const out = new Map<string, Map<string, string[]>>();
-  for (const x of xids.values()) {
-    if (x.gaiaSourceId === null) continue;
-    let bySource = out.get(x.wdsId);
-    if (!bySource) out.set(x.wdsId, (bySource = new Map()));
-    bySource.set(x.gaiaSourceId, [...(bySource.get(x.gaiaSourceId) ?? []), x.component]);
-  }
-  return out;
+  return sourceLetters([...xids.values()].flatMap((x) => (
+    x.gaiaSourceId === null ? [] : [{ wdsId: x.wdsId, source: x.gaiaSourceId, token: x.component }]
+  )));
 }
 
 /** SIMBAD gives the source only to letters hierarchy-disjoint from `token`; a token with no capital is never refused. */
@@ -95,13 +92,7 @@ export function refuseHipsOfDisjointStars(
   pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
 ): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
-  const holders = new Map<string, Map<string, string[]>>();
-  for (const c of componentSides(pairs).map((s) => s.component)) {
-    if (c.gaia === null) continue;
-    let bySource = holders.get(c.wdsId);
-    if (!bySource) holders.set(c.wdsId, (bySource = new Map()));
-    bySource.set(c.gaia.value, [...(bySource.get(c.gaia.value) ?? []), c.component]);
-  }
+  const holders = componentSourceLetters(pairs);
   const attested = hipAttestations(xids, orb6);
   const w = working(pairs);
   const refused: HipRefusal[] = [];
@@ -125,7 +116,7 @@ export function refuseHipsOfDisjointStars(
 export function refuseCrosswalkHipsTheManifestPlaces(
   pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
 ): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
-  const held = new Set(componentSides(pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
+  const held = componentSourceLetters(pairs);
   const w = working(pairs);
   const refused: HipRefusal[] = [];
   for (const p of w.pairs) {
@@ -134,7 +125,7 @@ export function refuseCrosswalkHipsTheManifestPlaces(
       const hip = c.hip.value;
       const manifest = indices.hipToManifestGaia.get(hip);
       if (manifest === undefined || manifest === c.gaia.value || indices.hipToGaia.get(hip) !== c.gaia.value) continue;
-      if (!held.has(`${c.wdsId}\t${manifest}`)) continue;
+      if (!held.get(c.wdsId)?.has(manifest)) continue;
       dropHip(c);
       refused.push({ gate: 'hip_manifest_elsewhere', pair: p.pair, component: c.component, hip });
     }

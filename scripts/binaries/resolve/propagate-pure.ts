@@ -6,7 +6,7 @@ import {
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { WdsPair } from '../../wds/wds-pure';
 import {
-  componentSides, findOwningPair, inheritAs, ownGaia, pairsByDiscoverer, priorityOf, working,
+  componentSourceLetters, findOwningPair, inheritAs, ownGaia, pairsByDiscoverer, priorityOf, working,
   type Bound, type DecomposedPair, type Draft, type GaiaBinding, type ResolvedComponent,
 } from './components-pure';
 import { inheritedFrom, type IdOrigin, type InheritanceKind } from '../multiples-record-pure';
@@ -166,12 +166,7 @@ export function inheritDownwardParentBindings(
 export function inheritParentSimbadSources(
   pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
 ): { pairs: readonly DecomposedPair[]; seeded: readonly ResolvedComponent[] } {
-  const holders = new Map<string, string[]>();
-  for (const { component: c } of componentSides(pairs)) {
-    if (c.gaia === null) continue;
-    const key = `${c.wdsId}\t${c.gaia.value}`;
-    holders.set(key, [...(holders.get(key) ?? []), c.component]);
-  }
+  const holders = componentSourceLetters(pairs);
   const w = working(pairs);
   const seeded: Draft[] = [];
   for (const c of w.components) {
@@ -180,7 +175,7 @@ export function inheritParentSimbadSources(
     if (parent === null) continue;
     const source = xids.get(componentKey(c.wdsId, parent))?.gaiaSourceId ?? null;
     if (source === null) continue;
-    const held = holders.get(`${c.wdsId}\t${source}`) ?? [];
+    const held = holders.get(c.wdsId)?.get(source) ?? [];
     if (held.some((t) => t !== c.component && parentComponentToken(t) === parent)) continue;
     c.gaia = inheritAs(ownGaia(source, 'simbad_xid'), inheritedFrom(parent, 'parent'));
     seeded.push(c);

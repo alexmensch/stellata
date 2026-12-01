@@ -4,7 +4,7 @@ import { discovererKey, type DiscovererKey } from '../component-tokens-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import { splitComponents, type WdsPair } from '../../wds/wds-pure';
 import { OWN, RESOLVE_VIA, type GaiaVia, type IdOrigin, type ResolveVia } from '../multiples-record-pure';
-import { groupBy } from '../../util/map-buckets-pure';
+import { groupBy, pushTo } from '../../util/map-buckets-pure';
 
 export const STAGE2_GATES = [
   'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
@@ -135,6 +135,28 @@ export interface DraftPair {
 export interface Working {
   readonly pairs: readonly DraftPair[];
   readonly components: readonly Draft[];
+}
+
+/** wds_id → Gaia source → the letter tokens holding it. */
+export type SourceLetters = ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
+
+export function sourceLetters(
+  holdings: Iterable<{ readonly wdsId: string; readonly source: string; readonly token: string }>,
+): SourceLetters {
+  const out = new Map<string, Map<string, string[]>>();
+  for (const { wdsId, source, token } of holdings) {
+    let bySource = out.get(wdsId);
+    if (!bySource) out.set(wdsId, (bySource = new Map()));
+    pushTo(bySource, source, token);
+  }
+  return out;
+}
+
+/** Each system's bound Gaia sources and the components holding them, in component order. */
+export function componentSourceLetters(pairs: readonly DecomposedPair[]): SourceLetters {
+  return sourceLetters(componentSides(pairs).flatMap(({ component: c }) => (
+    c.gaia === null ? [] : [{ wdsId: c.wdsId, source: c.gaia.value, token: c.component }]
+  )));
 }
 
 export function working(pairs: readonly DecomposedPair[]): Working {
