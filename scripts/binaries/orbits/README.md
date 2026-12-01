@@ -14,7 +14,8 @@ the candidates passed over as the `orbits` lineage stage:
 
 ```
 scripts/binaries/orbits/
-  nss-elements-pure.ts (+ test)  OrbitElements; thieleInnesToCampbell;
+  nss-elements-pure.ts (+ test)  OrbitElements and its a (OrbitA,
+                                 measuredA, measuredAu); thieleInnesToCampbell;
                                  nssToCanonicalElements; nssInRegime, the
                                  detectability regime (P < 3 yr or a0 < 1″).
   nss-fixture.ts                 Test-only: tiFromCampbell (the forward
@@ -25,8 +26,10 @@ scripts/binaries/orbits/
                                  pair's rows.
   select-orbit-pure.ts (+ test)  PairOrbit; selectOrbit, the cascade for
                                  one pair, and the candidates it weighed
-                                 (orbitPassRules); nssSeparationConsistent
-                                 and keplerSemimajorAxisAu.
+                                 (orbitPassRules); MAX_SYSTEM_MASS_MSUN and
+                                 the overweight-a withhold;
+                                 nssSeparationConsistent and
+                                 keplerSemimajorAxisAu.
   attach-orbits.ts (+ test)      attachStage4 (every pair's candidates,
                                  then selectOrbit), Stage4Result (each
                                  pair's OrbitDecision), orbitOf, orbitTally,
@@ -63,8 +66,10 @@ parallax: the distance a side with no measurement of its own is placed on
 (`system_inherited`), so ORB6's and the MSC's angular `a` convert to AU on it
 (ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
 it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
-(`overweightA`) is withheld, the rest of the orbit kept, and the decision
-names it (`overweightAAu`): it can only mean a distance that is not the
+is withheld, the rest of the orbit kept: the elements' `a` turns from
+`measured` to `withheld_overweight`, keeping the value (`OrbitA`), so every
+reader chooses what a withheld a means (`measuredAu` reads it as none). It
+can only mean a distance that is not the
 pair's, a system anchor read off a discordant wide companion
 (22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
 that misfits. Stage 6 estimates it by Kepler from the period, on every route
@@ -122,7 +127,7 @@ baseline (2026-11-16).
   Thiele-Innes rows, none shipped today).
 - **`t_periastron` counts days from J2016.0**, `GAIA_DR3_REF_EPOCH_JD`,
   derived from `../../catalog/distance/`'s `GAIA_DR3_REF_EPOCH`.
-- **`aAu` is always null** for an NSS solution: Stage 6 estimates it from
+- **`a` is always null** for an NSS solution: Stage 6 estimates it from
   Kepler's third law.
 - **A solution type `NSS_SOLUTION_TYPES` (`../load/gaia-pure.ts`) does not
   name converts to null**, and a row stating neither a period nor a

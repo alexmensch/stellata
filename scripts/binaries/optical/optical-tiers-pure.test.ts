@@ -11,7 +11,7 @@ import { gaia5pRow } from '../load/load-fixture';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import type { OrbitVia } from '../multiples-record-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
-import type { OrbitElements } from '../orbits/nss-elements-pure';
+import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { nssRow } from '../orbits/nss-fixture';
@@ -313,7 +313,7 @@ describe('orbitalPmBudgetKmS', () => {
   const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }));
   const aaAb = decomposed(wdsPair({ wdsId: W, components: 'Aa,Ab', rhoLast: 0.0 }));
   const spectroscopic: OrbitElements = {
-    pDays: 6.066, tJd: null, e: null, aAu: 0.08, iRad: null, periastronRad: null, nodeRad: null, q: null,
+    pDays: 6.066, tJd: null, e: null, a: measuredA(0.08), iRad: null, periastronRad: null, nodeRad: null, q: null,
   };
   const orbits = new Map<DecomposedPair, PairOrbit>([[ac, NO_ORBIT], [ab, NO_ORBIT], [aaAb, { orbitVia: 'msc', elements: spectroscopic }]]);
   const masses = new Map([[ac, 1.2], [ab, 1.6], [aaAb, 1.5]]);

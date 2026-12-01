@@ -12,13 +12,29 @@ export const GAIA_DR3_REF_EPOCH_JD = jdOfJulianYear(GAIA_DR3_REF_EPOCH);
 export const NSS_PERIOD_THRESHOLD_DAYS = 3 * DAYS_PER_JULIAN_YEAR;
 export const NSS_SEPARATION_THRESHOLD_MAS = 1000;
 
+/** The relative orbit's a in AU: `measured`, converted on the pair's distance,
+ *  or `withheld_overweight`, a conversion heavier than any plausible system
+ *  (../orbits/README.md#the-shape-of-a-result). */
+export type OrbitA =
+  | { readonly kind: 'measured'; readonly au: number }
+  | { readonly kind: 'withheld_overweight'; readonly au: number };
+
+export function measuredA(au: number | null): OrbitA | null {
+  return au === null ? null : { kind: 'measured', au };
+}
+
+/** The a a reader may draw or weigh with; null for none and for a withheld one. */
+export function measuredAu(e: OrbitElements): number | null {
+  return e.a?.kind === 'measured' ? e.a.au : null;
+}
+
 /** The days / JD / radians the runtime orbit reads; null where the solution
  *  does not constrain the element. */
 export interface OrbitElements {
   readonly pDays: number | null;
   readonly tJd: number | null;
   readonly e: number | null;
-  readonly aAu: number | null;
+  readonly a: OrbitA | null;
   readonly iRad: number | null;
   /** ω, the argument of periastron. */
   readonly periastronRad: number | null;
@@ -87,7 +103,7 @@ export function nssToCanonicalElements(row: NssOrbitRow): OrbitElements | null {
     pDays: row.period,
     tJd: row.tPeriastron === null ? null : row.tPeriastron + GAIA_DR3_REF_EPOCH_JD,
     e: row.eccentricity,
-    aAu: null,
+    a: null,
     ...angles,
     q: m !== null && m > 0 ? m / (1 + m) : null,
   };

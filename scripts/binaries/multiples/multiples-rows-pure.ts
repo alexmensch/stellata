@@ -13,7 +13,8 @@ import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
 import { massOf, massRatio, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
 import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields, type PhotometryVia } from '../multiples-record-pure';
-import { keplerSemimajorAxisAu, type OrbitDecision, type PairOrbit } from '../orbits/select-orbit-pure';
+import { measuredAu } from '../orbits/nss-elements-pure';
+import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
 import { ownGaia, valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
 import { gaiaPhotometryAbsmagCi } from './gaia-photometry-pure';
@@ -151,9 +152,7 @@ export interface PairOrbitFields {
  *  the estimated-element routes only — q and a circular ω backstopped, and a
  *  Kepler a there or where Stage 4 withheld an overweight one:
  *  README.md#what-each-column-carries */
-export function orbitFields(
-  orbit: PairOrbit, primarySpect: string, secondarySpect: string, aWithheld: boolean,
-): PairOrbitFields {
+export function orbitFields(orbit: PairOrbit, primarySpect: string, secondarySpect: string): PairOrbitFields {
   if (orbit.orbitVia === 'none') return { fields: NO_ORBIT_FIELDS, masses: NO_MASS_READS };
   const el = orbit.elements;
   const estimated = ORBIT_VIA_PROPERTIES[orbit.orbitVia].estimatedElements;
@@ -167,7 +166,8 @@ export function orbitFields(
     qUse = q === null ? 'unfed' : 'fed';
   }
   let omegaRad = el.periastronRad;
-  let aAU = el.aAu;
+  const aWithheld = el.a?.kind === 'withheld_overweight';
+  let aAU = measuredAu(el);
   let aVia: MultiplesRecord['aVia'] = aAU === null ? 'none' : 'catalog';
   if (estimated) {
     q ??= UNKNOWN_COMPANION_MASS_RATIO_Q;
@@ -222,10 +222,8 @@ export interface PairRows {
 
 /** A kept pair's two records; null when neither side nor the system has a position. */
 export function pairRows(
-  p: DecomposedPair, astrometry: PairAstrometry, decision: Pick<OrbitDecision, 'orbit' | 'overweightAAu'>,
-  systemAnchor: ScenePosition | null, ctx: PairRowsContext,
+  p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit, systemAnchor: ScenePosition | null, ctx: PairRowsContext,
 ): PairRows | null {
-  const { orbit } = decision;
   const { indices, anchors } = ctx;
   const ps = pairSide(p.primary, astrometry.primary, indices);
   const ss = pairSide(p.secondary, astrometry.secondary, indices);
@@ -239,7 +237,7 @@ export function pairRows(
   }, indices);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
-  const { fields, masses } = orbitFields(orbit, pri.spect, sec.spect, decision.overweightAAu !== null);
+  const { fields, masses } = orbitFields(orbit, pri.spect, sec.spect);
   const shared = {
     systemId: pairSystemId(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,

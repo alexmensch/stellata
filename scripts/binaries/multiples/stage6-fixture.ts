@@ -17,7 +17,7 @@ import { attachStage6, type Stage6Result } from './attach-multiples';
 
 export function elements(over: Partial<OrbitElements> = {}): OrbitElements {
   return {
-    pDays: 365.25, tJd: 2451545.0, e: 0.1, aAu: null, iRad: null, periastronRad: 0.5, nodeRad: null, q: null,
+    pDays: 365.25, tJd: 2451545.0, e: 0.1, a: null, iRad: null, periastronRad: 0.5, nodeRad: null, q: null,
     ...over,
   };
 }
@@ -48,7 +48,7 @@ export function runStage6(
   };
   return attachStage6(
     stage3,
-    { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, overweightAAu: null, candidates: [] }])) },
+    { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
     { optical: new Map(pairs.map((p, i) => [p, specs[i].optical ?? 'wds_notes_kept'])) },
     { indices: ix, simbadWdsXids: xids },
   );

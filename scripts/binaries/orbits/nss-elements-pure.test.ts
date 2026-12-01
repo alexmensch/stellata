@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import {
-  GAIA_DR3_REF_EPOCH_JD, NSS_PERIOD_THRESHOLD_DAYS, nssInRegime, nssToCanonicalElements, thieleInnesToCampbell,
+  GAIA_DR3_REF_EPOCH_JD, NSS_PERIOD_THRESHOLD_DAYS, measuredAu, nssInRegime, nssToCanonicalElements, thieleInnesToCampbell,
 } from './nss-elements-pure';
 import { nssOrbitalRow, nssRow, tiFromCampbell } from './nss-fixture';
 
@@ -52,7 +52,7 @@ describe('nssToCanonicalElements', () => {
     expect(o.pDays).toBe(730.5);
     expect(o.tJd).toBe(200 + GAIA_DR3_REF_EPOCH_JD);
     expect(o.e).toBe(0.3);
-    expect(o.aAu).toBeNull();
+    expect(measuredAu(o)).toBeNull();
     expect(o.iRad).toBeCloseTo(60 * DEG_TO_RAD, 9);
     expect(o.nodeRad).toBeCloseTo(30 * DEG_TO_RAD, 9);
     expect(o.periastronRad).toBeCloseTo(120 * DEG_TO_RAD, 9);
@@ -65,7 +65,7 @@ describe('nssToCanonicalElements', () => {
 
   it('keeps the angles of a Thiele-Innes solution', () => {
     const o = nssToCanonicalElements(nssOrbitalRow({ aMas: 20 }))!;
-    expect(o.aAu).toBeNull();
+    expect(measuredAu(o)).toBeNull();
     expect(o.iRad).not.toBeNull();
     expect(o.nodeRad).not.toBeNull();
     expect(o.periastronRad).not.toBeNull();
@@ -77,7 +77,7 @@ describe('nssToCanonicalElements', () => {
     const row = nssOrbitalRow({ aMas: a0Mas, iDeg: 45 });
     const c = thieleInnesToCampbell(row.aThieleInnes!, row.bThieleInnes!, row.fThieleInnes!, row.gThieleInnes!)!;
     expect(c.aMas).toBeCloseTo(a0Mas, 9);
-    expect(nssToCanonicalElements(row)!.aAu).toBeNull();
+    expect(measuredAu(nssToCanonicalElements(row)!)).toBeNull();
   });
 
   it('reads an eclipsing solution\'s stored inclination and ω, leaving a and Ω unconstrained', () => {
@@ -87,7 +87,7 @@ describe('nssToCanonicalElements', () => {
     expect(o.pDays).toBe(1.5);
     expect(o.iRad).toBe(89.5 * DEG_TO_RAD);
     expect(o.periastronRad).toBe(45 * DEG_TO_RAD);
-    expect(o.aAu).toBeNull();
+    expect(measuredAu(o)).toBeNull();
     expect(o.nodeRad).toBeNull();
   });
 
@@ -104,13 +104,13 @@ describe('nssToCanonicalElements', () => {
     expect(o.periastronRad).toBe(75 * DEG_TO_RAD);
     expect(o.iRad).toBeNull();
     expect(o.nodeRad).toBeNull();
-    expect(o.aAu).toBeNull();
+    expect(measuredAu(o)).toBeNull();
   });
 
   it('gives a compact SB1C nothing past P, T and e', () => {
     const o = nssToCanonicalElements(nssRow({ solutionType: 'SB1C', period: 12, tPeriastron: 3, eccentricity: 0.05 }))!;
     expect(o.pDays).toBe(12);
-    expect([o.periastronRad, o.iRad, o.nodeRad, o.aAu]).toEqual([null, null, null, null]);
+    expect([o.periastronRad, o.iRad, o.nodeRad, measuredAu(o)]).toEqual([null, null, null, null]);
   });
 
   it('returns null for a solution type it does not name', () => {
