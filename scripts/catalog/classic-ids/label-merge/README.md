@@ -56,7 +56,7 @@ to the record's alias list — `hdAlt` / `hrAlt`, queued as `extra-alias`. The
 record answers to every one of them: they become extra keys on the search
 index's `hdMap` / `hrMap` ([Star search](/src/client/typeahead/README.md#star-search)) and
 extra `hd:` / `hr:` designations in its same-as class ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)).
-The overlay asserts 130 such values today (129 hd + 1 hr); **93 are carried**,
+The overlay asserts 130 such values today (129 hd + 1 hr); **<!-- count:membership-manifest/membership.label.extra-alias.hd -->95<!-- /count --> are carried**,
 and which ones is the next section's rule.
 
 **HD and HR are the only fields with an alias list**, and that follows from the
@@ -85,7 +85,7 @@ without saying which component is which. Three outcomes:
 
 Where the pair is unresolved the single record **is** the granularity the
 catalogue has, and answering to both numbers is accurate rather than sloppy:
-**None of 93 of the 95 has a `multiples.tsv` row at all**, so no separation,
+**93 of the 95 have no `multiples.tsv` row at all**, so no separation,
 position angle or component magnitude exists to split them with, and the two HD
 numbers are the entire trace of duplicity; the other two carry a standalone row
 and no pair (below).
@@ -157,7 +157,7 @@ and each figure refutes a cheaper rule that looks available:
 - **The four left have no committed route at all**: HD 19135, 91173, 171397 and
   174639 are distinct SIMBAD objects that no second Tycho entry names.
 
-None of the 36 is searchable today, and the six with a row of their own are why
+None of the 34 is searchable today, and the six with a row of their own are why
 that is a distance problem rather than a label one: all six park
 `no_parallax_published`, so the row that names the number builds no record
 (`stellata-hooj.13`).
