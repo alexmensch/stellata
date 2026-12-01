@@ -68,8 +68,8 @@ request ([A view change is a refill request](#a-view-change-is-a-refill-request-
 **The view is `update()`'s only input**: the absolute camera the displacement
 gate measures is summed from the same pair (`cameraAbsInto`), so the two
 cannot disagree about where the camera is.
-The shell runs the prepass after the ride fan-out and the compaction after
-that (`../../../stellata.ts` `animate`): the request the prepass raises
+The frame loop runs the prepass after the ride fan-out and the compaction
+after that ([The tick](../../../scene/frame-loop/README.md#the-tick)): the request the prepass raises
 from this frame's camera is what the compaction answers in this frame.
 
 ### Counting the in-frame population
