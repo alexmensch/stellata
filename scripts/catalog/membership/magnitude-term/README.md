@@ -13,7 +13,9 @@ scripts/catalog/membership/magnitude-term/
   magnitude-term-pure.ts        MAGNITUDE_FLOOR_V, the per-row verdict over
     (+ test)                    the Riello transform, the row fold the
                                 whole-text and line-fed streaming readers
-                                share, and the union's dedupe. Pure.
+                                share, the union's dedupe, and the term's
+                                source_ids out of manifest records
+                                (magnitudeTermSourceIds). Pure.
   magnitude-rows-pure.ts        magnitudeTermRows: the term's manifest rows
                                 and their admission outcomes, each citing the
                                 primaries row that left its source unshipped.
@@ -32,7 +34,11 @@ scripts/catalog/membership/magnitude-term/
                                 read build:membership's output.
   magnitude-term.ts             The record build's streaming reads: the 5p
                                 astrometry over the pull, and the term's own
-                                source_ids out of the manifest.
+                                source_ids out of the manifest;
+                                addMagnitudeTermAstrometry, a keep-set's
+                                pull rows into a Gaia astrometry map. The
+                                binaries build takes its keep-set off the
+                                manifest records it already holds.
   magnitude-term-gate.test.ts   The floor measured over the COMMITTED pull and
                                 manifest, pinning the four figures
                                 data/gaia/README.md states. LFS-gated.
@@ -141,9 +147,9 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | in both | 327,701 | 327,701 | 331,695 |
 | source_id union | 973,222 | 973,222 | 973,603 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,554 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->3,507<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,172<!-- /count --> synthetic |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,665<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,451<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − 10,313 |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->979,523<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,070<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -165,8 +171,8 @@ rows reach the record only through a stored same-as edge
 
 | reason | today | at `V <= 11` | now |
 |---|---|---|---|
-| `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,390<!-- /count --> |
-| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,285<!-- /count --> |
+| `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,210<!-- /count --> |
+| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,274<!-- /count --> |
 | `no_v_magnitude` | 688 | 688 | <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> |
 | `no_position` | 1 | 1 | <!-- count:build-catalog/placement.park.no-position -->1<!-- /count --> |
 
@@ -269,7 +275,7 @@ decision.
 29.8 → 66.9 MB gz, 2.24×, but the loader paints from the first transport chunk
 and fills behind it ([On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking),
 [Progressive catalog load](../../../../src/client/loaders/README.md#progressive-catalog-load)). That
-chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records to apparent
+chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,412<!-- /count --> records to apparent
 V 6.62 at either depth: the naked-eye sky arrives at the speed it always did
 and the depth streams in. Summed over nine separately-compressed chunks the
 transfer is 65.72 MB gz rather than the 62.4 MB the table's single-blob

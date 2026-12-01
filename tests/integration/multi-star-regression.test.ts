@@ -89,9 +89,11 @@ const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
 // Pinned so a NEW disagreement fails. Not a one-way ratchet, and re-pinning it
 // reflexively defeats the test: it FALLS as baked placements are curated toward
 // R(epoch) and as pairs stop being emitted, and RISES when pairs enter the
-// sweep for the first time — new coverage, not a placement regression. Say
-// which of the two moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1441;
+// sweep for the first time — new coverage, not a placement regression. It also
+// moves either way when a swept pair's a changes: an overweight a re-estimated
+// by Kepler disagrees with a bake placed on the same discordant system
+// parallax anchor. Say which moved it before changing the number.
+const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1449;
 
 // ---- Corpus row types ----------------------------------------------------
 

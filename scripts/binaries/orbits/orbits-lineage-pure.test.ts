@@ -53,6 +53,14 @@ describe('orbitsLineageRows', () => {
     ]);
   });
 
+  it('writes a withheld a beside the source, naming the a and citing the chosen row', () => {
+    const rows = [...orbitsLineageRows(stage4({ orb6: [orb6Entry({ aVal: 10 })] }))];
+    expect(rows.map((r) => [r.role, r.code, r.evidence.map((e) => e.split(':')[0]).join('|')])).toEqual([
+      ['outcome', 'orbits.source.orb6', 'orb6'], ['refused', 'orbits.a-withheld.overweight', 'orb6'],
+    ]);
+    expect(JSON.parse(rows[1].params).a_au).toBe('1000.000');
+  });
+
   it('writes lines the stage writer accepts', () => {
     expect(() => stageLineageText(ORBITS_CODES, sortLineageLines(orbitsLineageLines(stage4({ nss: true }, {}))))).not.toThrow();
   });

@@ -383,8 +383,8 @@ term floored at the vantage's own constant plus half a clock step, on a `|cpu`
 row ([The CPU floor](scripts/perf/floors/README.md#the-cpu-floor)) — or when it
 crosses the
 ceiling — 33.4 ms at any canon vantage, two 60 Hz intervals of hardware
-time — whatever the band says and whether or not the vantage is gated. mw50's throughput at 13.147 is the
-nearest row today, 20.25 ms under. `✓` is cheaper, `~` is not resolved — not "no
+time — whatever the band says and whether or not the vantage is gated. mw50's throughput mean at 13.308 is the
+nearest row today, 20.09 ms under. `✓` is cheaper, `~` is not resolved — not "no
 change". The `floor` column beside `delta` — how far the 10th-percentile
 frame moved — never marks; it says whether a `✗` lifted every frame or
 only the slow half ([Reading](scripts/perf/pins/README.md#reading---against-pin) `--against-pin`).

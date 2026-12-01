@@ -62,7 +62,11 @@ scripts/catalog/membership/
                                   log's summary, and the change
                                   report's multiples join, which reads the
                                   baseline's identity file only for a key
-                                  the build lacks.
+                                  the build lacks and the multiples.tsv
+                                  components off the baseline's
+                                  component-binding lineage stage, never
+                                  multiples.tsv itself
+                                  (/scripts/pipeline/README.md#loops-through-committed-files).
   membership-manifest-pure.ts     buildMembership: wiring only. Applies the
     (+ test)                      corrections, checks the pair dispositions'
                                   photometry, then runs each phase in order
@@ -88,6 +92,12 @@ scripts/catalog/membership/
                                   spine ↔ manifest matcher, and
                                   withRecordMoves, the spine rows as the
                                   pair rule's HIP moves leave them. Pure.
+  sibling-rendered-source.ts      SIBLING_RENDERED and SIBLING_UNRENDERED,
+    (+ sibling-rendered.test.ts)  the curated corrections to SIMBAD's
+                                  sibling word, and siblingRenderedSourceIds,
+                                  the set they compose; its test holds both
+                                  files to multiples.tsv
+                                  (../classic-ids/label-merge/README.md#an-alias-stops-at-the-blend).
   pair-review-dispositions-       The pair-review queue's dispositions:
     pure.ts (+ test)              columns, reader and its checks, the
                                   tycho2_photometry recomputation, and
@@ -96,7 +106,8 @@ scripts/catalog/membership/
   build-membership-manifest.ts    `pnpm run build:membership` — loads the
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
-                                  multiples.tsv, both queues' dispositions
+                                  the curated sibling lists,
+                                  both queues' dispositions
                                   and SIMBAD's TYC→HD pull, and emits data/membership/ plus the label
                                   merge's queue
                                   (data/classic-ids/label_flips.tsv) and its
@@ -361,11 +372,12 @@ arithmetic and label-flips replay:
   bare, while exactly one other record holds its designation.
 - **(iii)** the built catalogue's designation multiset equals the manifest's
   over the records the build produces — **every manifest row less the [§ 6.1](/docs/catalog-driver.md#61-record-parity)
-  parks**, with no exclusions. The three the gate used to carry (spine-origin
-  rows only, plus the dropped review bindings and dropped HD labels the
-  spine-driven build still shipped) went when `readStars` swapped onto the
-  manifest: the build now reads the same cells the manifest publishes, so a
-  dropped label is dropped in both. Needs a built catalogue, so it self-skips
+  parks**, with no exclusions; the build reads the same cells the manifest
+  publishes, so a dropped label is dropped in both. A row placement defers
+  ships as the companion record promotion mints for its Gaia source
+  ([Per-row pipeline](../parse/README.md#per-row-pipeline)), so a
+  companion-only record holding an unparked manifest Gaia source counts
+  too, less any synthetic key no stored same-as edge bridges. Needs a built catalogue, so it self-skips
   in the bare `test` job and runs in `build-catalog`'s full vitest.
 - **The two joins.** Every disposition names a queue row on the same record
   and the same derived id, and every disposed row ships the value its

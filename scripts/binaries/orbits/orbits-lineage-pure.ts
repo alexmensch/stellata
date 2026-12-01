@@ -51,6 +51,9 @@ const PASS_CODES = Object.fromEntries(ORBIT_VIA_ON_FILE.flatMap((route) => orbit
 export const ORBITS_CODES = stageCodes(ORBITS_LINEAGE.stage, {
   ...taggedCodes('source.', ORBIT_VIA, (via) => outcomeCode(SOURCE_TEXT[via])),
   ...PASS_CODES,
+  'a-withheld.overweight': refusalCode(
+    'The chosen orbit\'s a, converted on the pair\'s distance, implies a system heavier than any plausible one at its period; a is withheld.',
+  ),
 });
 
 export function* orbitsLineageRows(result: Stage4Result): Generator<LineageRow> {
@@ -59,6 +62,9 @@ export function* orbitsLineageRows(result: Stage4Result): Generator<LineageRow> 
     const params = pairParams(p);
     const chosen = candidates.filter((c) => c.verdict === 'chosen').map((c) => sourceRowRefText(c.from));
     yield stageRow(ORBITS_CODES, key, `source.${kebab(orbit.orbitVia)}`, params, chosen);
+    if (orbit.orbitVia !== 'none' && orbit.elements.a?.kind === 'withheld_overweight') {
+      yield stageRow(ORBITS_CODES, key, 'a-withheld.overweight', { ...params, a_au: orbit.elements.a.au.toFixed(3) }, chosen);
+    }
     for (const c of candidates) {
       if (c.verdict === 'chosen') continue;
       yield stageRow(ORBITS_CODES, key, passBranch(c.route, c.verdict), params, [sourceRowRefText(c.from)]);

@@ -1,8 +1,10 @@
-// The three hand-curated binaries tables: ORB6 component overrides, component spectral types, astrometry exclusions.
+// The hand-curated binaries tables: ORB6 component overrides, component spectral types, astrometry exclusions, optical pair rejections.
 
 import type { Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
-import { componentKey, discovererKey, type ComponentKey, type DiscovererKey } from '../component-tokens-pure';
+import {
+  componentKey, discovererKey, pairRowKey, type ComponentKey, type DiscovererKey, type PairRowKey,
+} from '../component-tokens-pure';
 
 export function parseOrb6ComponentOverrides(text: string, from: Declared): Map<DiscovererKey, string> {
   const out = new Map<DiscovererKey, string>();
@@ -29,6 +31,16 @@ export function parseAstrometryExclusions(text: string, from: Declared): Map<str
   const columns = ['gaia_source_id', 'reason'] as const;
   for (const row of readTable({ ...from, columns, comments: true }, text)) {
     out.set(row.requiredSourceId('gaia_source_id'), row.text('reason') ?? '');
+  }
+  return out;
+}
+
+/** Pair row → reason, for WDS rows the literature refutes as physical pairs (Proxima's SCZ 1). */
+export function parseOpticalPairRejections(text: string, from: Declared): Map<PairRowKey, string> {
+  const out = new Map<PairRowKey, string>();
+  const columns = ['wds_id', 'components', 'reason'] as const;
+  for (const row of readTable({ ...from, columns, comments: true }, text)) {
+    out.set(pairRowKey(row.requiredText('wds_id'), row.requiredText('components')), row.requiredText('reason'));
   }
   return out;
 }

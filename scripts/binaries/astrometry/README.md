@@ -58,8 +58,8 @@ pair to measure ρ on.
 ## The AT-HYG position fallback
 
 A component the cascade leaves `unresolved` is position-matched against
-AT-HYG through Stage 2's `pairAthygMatches`
-([The AT-HYG position match](../resolve/README.md#the-at-hyg-position-match)),
+AT-HYG through Stage 2's `pairPositionMatches`
+([The position match](../resolve/README.md#the-position-match)),
 with inheritance: a secondary whose own predicted match misses takes its
 primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The matched row becomes the
 component's `athyg` when it had none, so `routePairs` returns new pairs; a row with no positive distance is
@@ -90,12 +90,14 @@ A pair whose own two sides measured nothing still has a distance: its
 system's. `systemParallaxAnchors` (the parallax with its error) and
 `systemPmAnchors` each walk the pairs in order and keep, per WDS id, the first side — primary,
 then secondary — that measures the quantity, so a later all-unresolved row
-reads an earlier row's value. Each quantity picks independently, so a
+reads an earlier row's value. A caller may read each side its own way
+(`systemParallaxAnchors`' `read`, Stage 3's measurement by default). Each quantity picks independently, so a
 system's parallax and its proper motion can come from different components.
-Stage 4's NSS separation gate reads the parallax anchor
-([What each route decides](../orbits/README.md#what-each-route-decides)); Stage 5's
-separation-limit test reads it with its error, its common-proper-motion test
-the PM anchor.
+Stage 4 reads the parallax anchor as a pair's distance when neither side
+measured one ([The shape of a result](../orbits/README.md#the-shape-of-a-result)); Stage 5's
+separation-limit test reads it with its error, through its own reading
+([Distrusted Gaia fits](../optical/README.md#distrusted-gaia-fits)), its
+common-proper-motion test the PM anchor.
 
 ## Counts
 
@@ -142,10 +144,10 @@ both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
 key that sums Stage 2's refusals with them.
 
-`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 12 it
-names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): 8 bind a
-HIP that HIP2 does not carry, 3 an AT-HYG row whose match the sibling guard
-refused, and Sirius B a Gaia source the astrometry pull lacks. A new one fails
+`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
+names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
+a HIP that HIP2 does not carry, and Sirius B, with its sub-letters Ba and Bb,
+a Gaia source the astrometry pull lacks. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
 `ASTROMETRY_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 91,172 rows came to

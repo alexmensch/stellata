@@ -1,6 +1,7 @@
 // See README.md#both-gates-weigh-every-candidate.
 
 import type { ColumnTable } from '../../../util/tsv/table-pure';
+import { addTo } from '../../../util/map-buckets-pure';
 import type { PrintedV, PrintedVLookups } from '../../photometry/v-magnitude-pure';
 
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
@@ -69,6 +70,19 @@ export function parseSimbadWdsXidsTsv(table: ColumnTable): SimbadWdsXidIndex {
   return { bySource, byHip, primarySourceLetterByWds };
 }
 
+/** Every source SIMBAD attributes to a WDS system it lists another component of. */
+export function sourcesWithSiblingComponent(index: SimbadWdsXidIndex): Set<string> {
+  const componentsByWds = new Map<string, Set<string>>();
+  for (const attrs of [...index.bySource.values(), ...index.byHip.values()]) {
+    for (const { wdsId, component } of attrs) addTo(componentsByWds, wdsId, component);
+  }
+  const out = new Set<string>();
+  for (const [sourceId, attrs] of index.bySource) {
+    if (attrs.some(({ wdsId }) => componentsByWds.get(wdsId)!.size > 1)) out.add(sourceId);
+  }
+  return out;
+}
+
 /** 'A' vs 'B' are disjoint siblings; 'A' vs 'Aa' are one lineage (the
  *  sub-letter carries the parent's light), so only a non-prefix-related
  *  pair counts as a different star. */
@@ -77,7 +91,7 @@ function wdsComponentsDisjoint(a: string, b: string): boolean {
 }
 
 /** Sibling-letter attribution gate — the catalog-boundary mirror of the
- *  binaries pipeline's identity refutation (binaries/resolve/binding-audit-pure.ts): true
+ *  binaries pipeline's identity refutation (binaries/resolve/binding-audit/binding-audit-pure.ts): true
  *  when SIMBAD's WDS cross-IDs give one component letter sole ownership
  *  of `sourceId` while the row's own identity points at a different
  *  letter of the same system. Gaia's HIP best-neighbour cross-walk (and

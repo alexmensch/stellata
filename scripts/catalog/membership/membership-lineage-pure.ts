@@ -38,6 +38,8 @@ import {
 } from './ledger-rows-pure';
 import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { milliCell } from '../../util/tsv/artifact-pure';
+import { parseComponentRowKey } from '../../binaries/multiples-row-key-pure';
+import { hipOfDesignation } from '../../sid/sid-pure';
 
 export const MEMBERSHIP_LINEAGE_BUDGET = { gzipBytes: 41_000_000, writeMs: 20_000 };
 
@@ -1083,8 +1085,21 @@ export function identityLookup(
   };
 }
 
+/** /scripts/binaries/resolve/README.md#binding-lineage */
+export function componentsOfBindingLineage(rows: Iterable<LineageRow>): MultiplesComponent[] {
+  const out: MultiplesComponent[] = [];
+  for (const row of rows) {
+    if (!row.code.startsWith('component-binding.hip.')) continue;
+    const component = parseComponentRowKey(row.key);
+    const hip = paramsOf(row).hip;
+    if (component === null || hip === undefined) continue;
+    out.push({ ...component, hip: hipOfDesignation(hip) });
+  }
+  return out;
+}
+
 /** The change report's `multiples` column: the multiples.tsv components the
- *  record's HIP names. */
+ *  record's HIP names, as the baseline's component-binding stage records them. */
 export function multiplesComponentJoin(
   identityOf: (key: string) => IdentityRow | undefined, multiples: readonly MultiplesComponent[],
 ): DiffJoin {

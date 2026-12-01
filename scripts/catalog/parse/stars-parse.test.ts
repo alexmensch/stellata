@@ -207,6 +207,32 @@ describe('readStars Gaia source_id', () => {
   });
 });
 
+describe('readStars defers a parallax-less companion to promotion', () => {
+  const sourceId = '1001390591638167296';
+  const walk = (companionGaiaSources: ReadonlySet<string>) => readStarsDiscarding(
+    manifestRows([{ ...AT_ORIGIN_SIGHTLINE, gl: '', gaia_source_id: sourceId }]),
+    {
+      ...BASE_OPTIONS,
+      directions: AT_ORIGIN_DIRECTIONS(),
+      companionGaiaSources,
+    },
+  );
+
+  it('neither parks nor ships a row whose Gaia source a companion carries as its own', () => {
+    const { stars, stats, counts } = walk(new Set([sourceId]));
+    expect(stars).toHaveLength(0);
+    expect(stats.parked).toHaveLength(0);
+    expect(counts[placement('deferred.binary-component')]).toBe(1);
+    expect(counts[placement('park.no-parallax-published')]).toBe(0);
+  });
+
+  it('parks the same row when no companion carries its source', () => {
+    const { stats, counts } = walk(new Set());
+    expect(stats.parked.map((p) => p.reason)).toEqual(['no_parallax_published']);
+    expect(counts[placement('deferred.binary-component')]).toBe(0);
+  });
+});
+
 describe('readStars manifest labels', () => {
   it('carries the alias lists and the cascade diagnostics onto the record', () => {
     const { stars } = readStarsDiscarding(

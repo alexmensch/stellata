@@ -8,7 +8,7 @@ import type { MscLookup } from '../load/msc-pure';
 import { OPTICAL_VIA_PROPERTIES, type OpticalVia } from '../optical/optical-tiers-pure';
 import { pySum } from '../python-float-pure';
 import { groupBy } from '../../util/map-buckets-pure';
-import { addEdge, addNewestEdge, pairVector, walk, type Edge } from '../resolve/binding-audit-pure';
+import { addEdge, addNewestEdge, pairVector, walk, type Edge } from '../resolve/binding-audit/binding-audit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { tangentToPolar, type PolarOffset, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
 import type { WdsPair } from '../../wds/wds-pure';

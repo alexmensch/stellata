@@ -27,7 +27,7 @@ export function blankPair(wdsId: string, discoverer = 'TST   1'): WdsPair {
 export function orb6Entry(over: Partial<Orb6Entry> = {}): Orb6Entry {
   const fields = {
     wdsId: '00000+0000', discoverer: 'TST   1', components: 'AB', hd: null, hip: null,
-    pVal: 50.0, pUnit: 'y', aVal: 1.0, aUnit: 'a', iDeg: 90.0, nodeDeg: 45.0, periastronDeg: 30.0,
+    pVal: 50.0, pUnit: 'y', aVal: 0.2, aUnit: 'a', iDeg: 90.0, nodeDeg: 45.0, periastronDeg: 30.0,
     e: 0.5, t0Val: 1990.0, t0Unit: 'y', grade: 2, ref: 'Ref2020', precise: null,
     ...over,
   };

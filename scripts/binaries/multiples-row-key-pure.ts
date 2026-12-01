@@ -12,6 +12,14 @@ export function pairSystemId(pair: { readonly wdsId: string; readonly components
   return `${pair.wdsId}-${pair.components}`;
 }
 
+/** componentRowKey's inverse: null for any other key. */
+export function parseComponentRowKey(key: string): { readonly systemId: string; readonly comp: string } | null {
+  const prefix = `${MULTIPLES_ROW_KEY.id}:`;
+  const slash = key.lastIndexOf('/');
+  if (!key.startsWith(prefix) || slash < prefix.length) return null;
+  return { systemId: key.slice(prefix.length, slash), comp: key.slice(slash + 1) };
+}
+
 /** The text of the row `multiples.tsv` writes for one component of one pair row. */
 export function componentRowKey(pair: { readonly wdsId: string; readonly components: string }, component: string): string {
   return rowKeyText(MULTIPLES_ROW_KEY, { systemId: pairSystemId(pair), comp: component });

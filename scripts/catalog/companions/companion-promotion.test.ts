@@ -14,6 +14,7 @@ import {
   ANCHOR_DIM_MAX_FIT_RESIDUAL_MAG, componentDepth, GAIA_BLEND_MAX_SEP_ARCSEC, PRINTED_BLEND_MAX_SEP_ARCSEC,
 } from './post-passes/anchor-dim';
 import { emptyParkedRefusals, parkedRefusals } from './identity/parked-refusals';
+import type { DeferredIdentity } from '../parse/stars-parse';
 import { projectFromSepPa } from './placement/placement';
 import {
   FLAG_BINARY_COMPANION_ONLY,
@@ -65,6 +66,7 @@ function inputs(overrides: Partial<PromotionInputs> = {}): PromotionInputs {
     parked: emptyParkedRefusals(),
     gaiaAstrometry: new Map(),
     synthGaiaBridges: new Map(),
+    deferred: new Map(),
     ...overrides,
   };
 }
@@ -321,6 +323,47 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
     // Without the flag the blend absmag would (wrongly) win as 'own'.
     expect(imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, false)?.source)
       .toBe('own');
+  });
+});
+
+describe('a deferred record shipped as its companion', () => {
+  const rows = (abHip?: number) => [
+    multiplesRow({
+      systemId: '05123-0212-Aa,Ab', comp: 'Aa', hip: 24000, gaiaSourceId: '3214697293514063000',
+      x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100, absmag: 2.0, spect: 'B9',
+      source: 'athyg', photometryVia: 'athyg_own', orbitRole: 'primary', sepArcsec: 2.0, paDeg: 90, dmag: 1.5,
+    }),
+    multiplesRow({
+      systemId: '05123-0212-Aa,Ab', comp: 'Ab', gaiaSourceId: '3214697293514063616', hip: abHip,
+      x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100, photometryVia: 'athyg_system_inherited', orbitRole: 'secondary',
+      sepArcsec: 2.0, paDeg: 90, dmag: 1.5,
+    }),
+  ];
+  const anchor = () => makeStar({ hip: 24000, gaiaSourceId: '3214697293514063000', absmag: 2.0, x: 100, y: 0, z: 0 });
+  const deferred: DeferredIdentity = {
+    gaiaSourceId: '3214697293514063616', hip: null, hd: 33754, hr: null, flam: null,
+    hdAlt: [], hrAlt: [], gl: null, tyc: '4755-226-1', printedName: null,
+  };
+  const withDeferred = (d: DeferredIdentity) => inputs({ deferred: new Map([[d.gaiaSourceId, d]]) });
+
+  it('carries the deferred row\'s designations onto the keyed mint (HD 33754)', () => {
+    const { newStars } = promote(rows(), [anchor()], withDeferred(deferred));
+    expect(newStars).toHaveLength(1);
+    expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hd: 33754, tyc: '4755-226-1', hip: null });
+  });
+
+  it('carries its printed proper name too', () => {
+    const { newStars } = promote(rows(), [anchor()], withDeferred({ ...deferred, printedName: 'Test Star' }));
+    expect(newStars[0].printedName).toBe('Test Star');
+  });
+
+  it('refuses to mint when the deferred row and multiples.tsv name different HIPs for the source', () => {
+    expect(() => promote(rows(24001), [anchor()], withDeferred({ ...deferred, hip: 24002 }))).toThrow(/HIP 24002 .* HIP 24001/);
+  });
+
+  it('mints no catalogue designation without a deferred row', () => {
+    const { newStars } = promote(rows(), [anchor()], inputs());
+    expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hd: null, tyc: null });
   });
 });
 

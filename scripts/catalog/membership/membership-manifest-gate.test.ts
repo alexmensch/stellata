@@ -434,11 +434,6 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       const { bySynth } = JSON.parse(readFileSync(resolve(REPO_ROOT, BUILD_FILES.catalogRowIndexMap), 'utf-8')) as {
         bySynth: Record<string, number>;
       };
-      const fromBuild = tally(
-        catalogRecordDesignations(catalog, searchIndex, bySynth)
-          .filter((r) => (r.flags & FLAG_BINARY_COMPANION_ONLY) === 0)
-          .map((r) => r.designations),
-      );
       const parked = new Set(parseParkedRecordsTsv(
         readFileSync(resolve(REPO_ROOT, PARKED_LEDGER.file), 'utf-8'),
       ).map((r) => r.recordKey));
@@ -464,6 +459,17 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
         }
         return designations;
       };
+      const bridgedSynth = new Set(bridgedSynthByGaia.values());
+      // A row placement defers ships as the companion promotion mints for its Gaia source (/scripts/catalog/parse/README.md#per-row-pipeline).
+      const manifestGaia = new Set(manifest.filter((row) => !parked.has(recordKey(row)))
+        .flatMap(manifestDesignations).filter((d) => d.startsWith('gaia_dr3:')));
+      const fromBuild = tally(
+        catalogRecordDesignations(catalog, searchIndex, bySynth).flatMap((r) => {
+          if ((r.flags & FLAG_BINARY_COMPANION_ONLY) === 0) return [r.designations];
+          return r.designations.some((d) => manifestGaia.has(d))
+            ? [r.designations.filter((d) => !d.startsWith('synth:') || bridgedSynth.has(d))] : [];
+        }),
+      );
       const fromManifest = tally(
         manifest.filter((row) => !parked.has(recordKey(row))).map(withBridgedSynth),
       );

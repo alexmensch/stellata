@@ -223,9 +223,12 @@ astronomer-relevant summary:
    ω = π/2, which places conjunction (the eclipse, for edge-on
    systems) at the fitted T₀, matching the minimum-epoch convention
    eclipser ephemerides use. ORB6 *visual* orbits get none of these
-   estimates: their pairs carry real measured placements, and a
-   guessed mass ratio would move a rendered pair off its published
-   geometry.
+   estimates, with one exception: their pairs carry real measured
+   placements, and a guessed mass ratio would move a rendered pair off
+   its published geometry. The exception is an a whose conversion on the
+   pair's distance implies a system heavier than 150 M☉, a distance that
+   is not the pair's: it is withheld and replaced by the Kepler a at the
+   pair's own q, never a guessed one.
 5. **Classify each pair as physical or optical** via a tiered
    cascade — WDS Notes flag chars confirm or reject directly when
    set; the orbit-on-file override keeps pairs Stage 4 produced real

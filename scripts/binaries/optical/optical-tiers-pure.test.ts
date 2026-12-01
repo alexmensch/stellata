@@ -11,11 +11,12 @@ import { gaia5pRow } from '../load/load-fixture';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import type { OrbitVia } from '../multiples-record-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
-import type { OrbitElements } from '../orbits/nss-elements-pure';
+import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { nssRow } from '../orbits/nss-fixture';
 import {
-  bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
+  anchorParallax, bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
   pairBeyondSeparationLimit, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
 } from './optical-tiers-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
@@ -32,7 +33,7 @@ interface Case {
   primaryHip?: number | null;
   secondaryHip?: number | null;
   rows?: readonly GaiaAstrometryRow[];
-  hip2?: readonly (readonly [number, number])[];
+  hip2?: readonly (readonly [hip: number, plxMas: number, plxErrorMas?: number])[];
   magPri?: number | null;
   magSec?: number | null;
   orbitVia?: OrbitVia;
@@ -44,6 +45,8 @@ interface Case {
   primaryAst?: ComponentAstrometry;
   secondaryAst?: ComponentAstrometry;
   systemPm?: PairContext['systemPm'];
+  curatedRejection?: boolean;
+  nss?: readonly string[];
 }
 
 function classify(c: Case = {}) {
@@ -54,7 +57,8 @@ function classify(c: Case = {}) {
   const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
   const ix = indices({
     srcToAstrometry: new Map((c.rows ?? []).map((r) => [r.ref.row, r])),
-    hip2: new Map((c.hip2 ?? []).map(([hip, plxMas]) => [hip, hip2AstrometryRow({ plxMas })])),
+    hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
+    srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
   });
   return classifyPairOptical(p, {
     orbitVia: c.orbitVia ?? 'none',
@@ -63,8 +67,15 @@ function classify(c: Case = {}) {
     systemPm: c.systemPm ?? null,
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     orbitalPmBudgetKmS: c.budget ?? 0,
+    curatedRejection: c.curatedRejection ?? false,
   }, ix);
 }
+
+describe('classifyPairOptical: curated rejection', () => {
+  it('rejects a listed pair before any other tier, a WDS physical flag and an orbit included', () => {
+    expect(classify({ curatedRejection: true, notes: 'V   ', orbitVia: 'orb6' })).toBe('curated_rejected');
+  });
+});
 
 describe('classifyPairOptical: WDS notes', () => {
   it('keeps on T / V / Z, rejects on S / U / X / Y, and a reject char wins', () => {
@@ -111,6 +122,14 @@ describe('classifyPairOptical: both Gaia', () => {
       .toBe('gaia_rejected');
   });
 
+  it('keeps on a both-Gaia agreement whatever the fits\' flags, and never rejects on a flagged one', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.05, ruwe: 3.0 }, { parallaxMas: 10.01, parallaxErrorMas: 0.05 })).toBe('gaia_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5, ruwe: 3.0 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('mag_heuristic_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('sep_limit_rejected');
+  });
+
   it('lets an orbit on file override a both-Gaia disagreement', () => {
     expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.001 }, { parallaxMas: 10.05, parallaxErrorMas: 0.001 }, { orbitVia: 'orb6' })).toBe('orbit_kept');
   });
@@ -129,6 +148,24 @@ describe('classifyPairOptical: separation limit', () => {
       .toBe('mag_heuristic_kept');
     expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('mag_heuristic_kept');
     expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], systemParallax: plx(100.0, 0.05), ...mags }))
+      .toBe('mag_heuristic_kept');
+  });
+
+  it('anchors on a distrusted fit\'s HIP2 row, else on nothing, and on a trusted fit as measured', () => {
+    const ix = (ruwe: number, hip2: boolean) => indices({
+      srcToAstrometry: new Map([['1', gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]]),
+      hip2: new Map(hip2 ? [[85112, hip2AstrometryRow({ plxMas: 8.29, plxErrorMas: 0.33 })]] : []),
+    });
+    const a = measured({ parallaxMas: 9.949, parallaxErrorMas: 0.215 });
+    const c = decomposed(wdsPair({}), { primary: { ...sourced('1'), hip: 85112 } }).primary;
+    expect(anchorParallax(a, c, ix(1.909, true))).toEqual(plx(8.29, 0.33));
+    expect(anchorParallax(a, c, ix(1.909, false))).toBeNull();
+    expect(anchorParallax(a, c, ix(1.0, true))).toEqual(plx(9.949, 0.215));
+  });
+
+  it('never lets the system anchor stand in for a side measured only by a distrusted fit', () => {
+    const rows = [pollux, gaiaRow('1', { parallaxMas: 96.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
+    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, systemParallax: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
       .toBe('mag_heuristic_kept');
   });
 
@@ -160,6 +197,16 @@ describe('classifyPairOptical: asymmetric Gaia + HIP2', () => {
     const row = (id: string) => gaiaRow(id, { parallaxMas: 10.0, parallaxErrorMas: 0.1 });
     expect(classify({ primaryHip: 1, secondaryGaia: '2', rows: [row('2')], hip2: [[1, 10.01]] })).toBe('asymm_kept');
     expect(classify({ primaryGaia: '1', secondaryHip: 2, rows: [row('1')], hip2: [[2, 10.01]] })).toBe('asymm_kept');
+  });
+
+  it('never rejects on a distrusted Gaia fit: HIP2 stands in, an NSS refit stays trusted (ρ Her AB)', () => {
+    const rhoHer = (ruwe: number, nss: readonly string[] = []) => classify({
+      primaryGaia: '1', primaryHip: 85112, secondaryGaia: '2', rhoLast: 4.5, hip2: [[85112, 8.29, 0.33]], nss,
+      rows: [gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe }), gaiaRow('2', { parallaxMas: 8.911, parallaxErrorMas: 0.078 })],
+    });
+    expect(rhoHer(1.0)).toBe('sep_limit_rejected');
+    expect(rhoHer(1.909)).toBe('asymm_kept');
+    expect(rhoHer(1.909, ['1'])).toBe('sep_limit_rejected');
   });
 
   it('keeps a 3σ HIP2-vs-Gaia offset worth under 1 pc (AU Mic)', () => {
@@ -266,7 +313,7 @@ describe('orbitalPmBudgetKmS', () => {
   const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }));
   const aaAb = decomposed(wdsPair({ wdsId: W, components: 'Aa,Ab', rhoLast: 0.0 }));
   const spectroscopic: OrbitElements = {
-    pDays: 6.066, tJd: null, e: null, aAu: 0.08, iRad: null, periastronRad: null, nodeRad: null, q: null, distancePc: null,
+    pDays: 6.066, tJd: null, e: null, a: measuredA(0.08), iRad: null, periastronRad: null, nodeRad: null, q: null,
   };
   const orbits = new Map<DecomposedPair, PairOrbit>([[ac, NO_ORBIT], [ab, NO_ORBIT], [aaAb, { orbitVia: 'msc', elements: spectroscopic }]]);
   const masses = new Map([[ac, 1.2], [ab, 1.6], [aaAb, 1.5]]);
@@ -294,7 +341,7 @@ describe('orbitalPmBudgetKmS', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
+      'curated_rejected', 'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
     ]);
   });
 });

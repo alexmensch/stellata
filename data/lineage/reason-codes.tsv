@@ -445,6 +445,7 @@ naming.name.own.gould	naming	none	outcome	live		7.1.17	The record displays the h
 naming.name.own.iau	naming	none	outcome	live		7.1.17	The record displays the highest tier of the naming ladder it carries in its own right: its IAU WGSN approved name.
 naming.name.own.override	naming	none	outcome	live		7.1.17	The record displays the highest tier of the naming ladder it carries in its own right: its curated override name.
 naming.name.unlabelled	naming	none	outcome	live		7.1.12	The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.
+orbits.a-withheld.overweight	orbits	none	refused	live		7.2.10	The chosen orbit's a, converted on the pair's distance, implies a system heavier than any plausible one at its period; a is withheld.
 orbits.passed.gaia-nss.out-of-regime	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: outside Gaia's astrometric-detectability regime.
 orbits.passed.gaia-nss.outranked	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: outranked by the orbit a higher route chose.
 orbits.passed.gaia-nss.partner-distinct-source	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: interior to its side, the pair's other side being a different Gaia source.
@@ -482,10 +483,12 @@ pairs.optical.wds-notes-kept	pairs	none	outcome	live		7.1.24	Stage 5 kept the pa
 pairs.optical.wds-notes-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair on a WDS note flag marking it optical (S, U, X, Y).
 pairs.rejected.asymm	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.cpm-baseline	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair: its WDS separation drifted as a background star's would. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
+pairs.rejected.curated	pairs	retire	outcome	live		7.2.10	Stage 5 rejected the pair: the literature refutes it, listed in data/binaries/optical_pair_rejections.tsv. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.gaia	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair on both sides' Gaia parallaxes or its escape-velocity gate. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.mag-heuristic	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.sep-limit	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair: its components sit over 1 pc apart in 3D. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.wds-notes	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair on a WDS note flag marking it optical (S, U, X, Y). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
+placement.deferred.binary-component	placement	none	outcome	live		7.2.10	No parallax tier reaches the record, but a multiples.tsv secondary carries its Gaia source as its own, so companion promotion places it from its pair.
 placement.direction.cns5	placement	none	outcome	live		7.1.6	The record's own GJ in CNS5, which no tier above reaches.
 placement.direction.curated	placement	none	outcome	live		7.1.6	Sol: the direction is arbitrary at distance zero.
 placement.direction.gaia-2p	placement	none	outcome	live		7.1.6	The record's own Gaia DR3 position-only solution, which no Hipparcos-2 row covers.
@@ -610,12 +613,20 @@ resolve.audit.source-letters.identity-refuted.won	resolve	none	outcome	live		7.1
 resolve.audit.source-letters.skipped-no-reference.skipped	resolve	none	outcome	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, left as bound: no uncontested astrometric reference letter; this component keeps its source unchanged.
 resolve.audit.source-letters.skipped-photocentre-blend.skipped	resolve	none	outcome	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, left as bound: a photocentre blend; this component keeps its source unchanged.
 resolve.audit.source-letters.unbound-ambiguous.refused	resolve	none	refused	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, with no decisive candidate; this component's binding to the source is refused.
-resolve.refused.athyg-match-sibling-claimed	resolve	none	refused	live		7.1.30	An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
+resolve.refused.athyg-match-sibling-claimed	resolve	none	refused	retired	7.2.10	7.1.30	An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
 resolve.refused.ccdm-sibling-owned	resolve	none	refused	live		7.1.30	A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.
+resolve.refused.hip-manifest-elsewhere	resolve	none	refused	live		7.2.10	A HIP refused after the audit: the CCDM route bound the component through Gaia's HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.
+resolve.refused.hip-of-disjoint-star	resolve	none	refused	live		7.2.10	A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP's source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component's letter, its parent or a sub-letter.
+resolve.refused.manifest-hip-sibling-claimed	resolve	none	refused	live		7.2.10	A manifest HIP route refused: SIMBAD's WDS cross-IDs give the manifest's source for the HIP to a hierarchy-disjoint letter of the system.
 resolve.refused.orb6-hip-off-coord	resolve	none	refused	live		7.1.30	An ORB6 HIP refused before any tier: its position sits over 5′ from the pair's WDS coordinate.
-resolve.tier.athyg-gaia-native	resolve	none	outcome	live		7.1.30	The component's Gaia source is an AT-HYG row's own gaia cell, reached through a HIP or a position match.
+resolve.refused.position-match-primary-source	resolve	none	refused	live		7.2.10	A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.
+resolve.refused.position-match-sibling-claimed	resolve	none	refused	live		7.2.10	A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
+resolve.tier.athyg-gaia-native	resolve	none	outcome	retired	7.2.10	7.1.30	The component's Gaia source is an AT-HYG row's own gaia cell, reached through a HIP or a position match.
 resolve.tier.ccdm-hip	resolve	none	outcome	live		7.1.30	The component's Gaia source came through a CCDM sibling HIP near its WDS position.
+resolve.tier.manifest-hip	resolve	none	outcome	live		7.2.10	The component's Gaia source is the membership manifest's derived source for its pair's ORB6 HIP, which Gaia's HIP cross-walk misses.
 resolve.tier.orb6-hip	resolve	none	outcome	live		7.1.30	The component's Gaia source came through its pair's ORB6 HIP and Gaia's HIP cross-walk.
+resolve.tier.position-nopm	resolve	none	outcome	live		7.2.10	The component's WDS position matched a membership manifest star placed by an owned source stating no proper motion.
+resolve.tier.position-pm	resolve	none	outcome	live		7.2.10	The component's WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.
 resolve.tier.simbad-xid	resolve	none	outcome	live		7.1.30	The component's Gaia source is SIMBAD's per-component cross-ID for it.
 resolve.tier.unresolved	resolve	none	outcome	live		7.1.30	The component has no Gaia source: every tier missed, or the audit unbound it.
 runtime-pairs.dropped.degenerate-idx	runtime-pairs	none	outcome	live		7.1.27	A pair whose two ends resolve to one catalogue record.

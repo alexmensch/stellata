@@ -17,7 +17,7 @@ import { attachStage6, type Stage6Result } from './attach-multiples';
 
 export function elements(over: Partial<OrbitElements> = {}): OrbitElements {
   return {
-    pDays: 365.25, tJd: 2451545.0, e: 0.1, aAu: null, iRad: null, periastronRad: 0.5, nodeRad: null, q: null, distancePc: 10.0,
+    pDays: 365.25, tJd: 2451545.0, e: 0.1, a: null, iRad: null, periastronRad: 0.5, nodeRad: null, q: null,
     ...over,
   };
 }

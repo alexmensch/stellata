@@ -1,6 +1,6 @@
 # Binary-system pipeline output + curated inputs
 
-Pipeline-derived output plus two hand-curated inputs. Lives alongside
+Pipeline-derived output plus hand-curated inputs. Lives alongside
 its source folders under `data/` so the binary-system pipeline's data
 stays in one place.
 
@@ -31,7 +31,7 @@ orb6_component_overrides.tsv    Hand-curated WDS component letters for
                                 (wds_id, discoverer); applied before
                                 orphan sub-pair synthesis; every entry
                                 cites its literature source through the
-                                citation index. Plain git, as above.
+                                citation index. Plain git, not LFS.
 astrometry_exclusions.tsv       Hand-curated Gaia DR3 source_ids whose
                                 5p astrometry is unusable — a companion
                                 blended with a Gaia-saturating primary
@@ -41,6 +41,14 @@ astrometry_exclusions.tsv       Hand-curated Gaia DR3 source_ids whose
                                 (epoch-clean). Identity preserved; only
                                 the position is suppressed. Every entry
                                 cites why. LFS (data/binaries/*.tsv).
+optical_pair_rejections.tsv     Hand-curated WDS pair rows the
+                                literature refutes as physical pairs
+                                (Proxima's SCZ 1 Ca,Cb). Stage 5's first
+                                tier rejects them (`curated_rejected`),
+                                so no listed secondary is drawn. Keyed
+                                on (wds_id, components); every entry
+                                cites its refutation through the
+                                citation index. Plain git, as above.
 spot_check_ground_truth.tsv     SIMBAD-verified expected Stage 2
                                 resolutions for ~90 well-known
                                 (wds_id, component) rows. Read by the
