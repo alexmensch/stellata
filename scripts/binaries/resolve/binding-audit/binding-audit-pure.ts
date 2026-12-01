@@ -472,8 +472,6 @@ function auditSystem(
   return verdicts;
 }
 
-/** Every contradiction the cascade and propagation left, per system in
- *  wds_id order, arbitrated against WDS (ρ, θ) geometry. */
 /** The pairs audited, their per-system contexts, and the verdicts: what enforcement acts on. */
 export interface BindingAudit {
   readonly pairs: readonly DecomposedPair[];
@@ -489,8 +487,6 @@ export function auditBindingIntegrity(
   return { pairs, systems, verdicts };
 }
 
-/** Every HIP the winning cluster carries, read as enforcement has left them,
- *  plus the winner source's cross-walk HIP. */
 const instance = (pairs: readonly DraftPair[], i: Instance): Draft => pairs[i.pairIdx][i.side];
 
 function winnerHips(v: BindingVerdict, ctx: SystemContext, out: readonly DraftPair[], indices: IdentifierIndices): Set<number> {
