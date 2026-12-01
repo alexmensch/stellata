@@ -269,6 +269,18 @@ describe('FrameLoop lastCameraWriteEntry', () => {
     expect(deps.camera.position.toArray()).toEqual([9, 9, 9]);
     expect(uniforms.uCameraPos.value.toArray()).toEqual([9, 9, 9]);
   });
+
+  it('the camera uniform matches the camera at the compaction and the draw', () => {
+    const { loop, deps, uniforms } = harness();
+    const entry = loop.lastCameraWriteEntry(() => { deps.camera.position.set(5, 6, 7); });
+    (deps.layers as { updateAll: (ctx: FrameCtx) => void }).updateAll = (ctx) => { entry.update!(ctx); };
+    const matches: boolean[] = [];
+    const check = () => { matches.push(uniforms.uCameraPos.value.equals(deps.camera.position)); };
+    (deps.starPipeline as { update: () => void }).update = check;
+    (deps.webgpu.renderer as unknown as { render: () => void }).render = check;
+    loop.start();
+    expect(matches).toEqual([true, true]);
+  });
 });
 
 describe('FrameLoop dispose', () => {
