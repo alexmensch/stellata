@@ -141,9 +141,13 @@ would reach it. That is what lets a compute mark stand on one run
 ([What a mark means](/RELEASING.md#what-a-mark-means)); a vantage whose
 steadier statistic still scatters past 0.25 reopens that rule.
 
-A real per-frame cost lifts both statistics — the frames of either mode pay
-it — so the choice is of which scatter to band, not of what the row can see.
-Where the gated statistic is the p50, the `floor` column prints the p10's
+A cost that every frame pays shifts every percentile with it, so for that
+kind of cost the choice is of which scatter to band, not of what the row can
+see. A cost confined to some frames is another matter, and unmeasured here:
+it moves whichever percentiles those frames occupy, so it can lift the
+median and leave the p10 or the reverse. Work spread across frames, as the
+extinction refill is, reads first in `spread`, which is printed on every row
+and never gated. Where the gated statistic is the p50, the `floor` column prints the p10's
 move, which is how a mode crossing reads on a table: a large floor move under
 a `~`.
 
