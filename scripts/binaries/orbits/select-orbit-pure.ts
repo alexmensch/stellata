@@ -21,9 +21,9 @@ export type PairOrbit =
 
 export const NO_ORBIT: PairOrbit = Object.freeze({ orbitVia: 'none' });
 
-/** The separation gate's Kepler bound: no plausible system is heavier, and a
- *  bound orbit's projected separation stays inside this multiple of it. */
-export const NSS_MAX_SYSTEM_MASS_MSUN = 150.0;
+/** No plausible system is heavier; NSS_SEPARATION_SANITY_RATIO is how far past
+ *  its Kepler a a bound orbit's projected separation may reach. */
+export const MAX_SYSTEM_MASS_MSUN = 150.0;
 export const NSS_SEPARATION_SANITY_RATIO = 3.0;
 
 /** a³ = M·P², solar units; null for a non-positive input. */
@@ -39,7 +39,7 @@ export function nssSeparationConsistent(row: NssOrbitRow, rhoArcsec: number | nu
   if (rhoArcsec === null || rhoArcsec <= 0) return true;
   if (plxMas === null || plxMas <= 0) return true;
   if (row.period === null) return true;
-  const aMaxAu = keplerSemimajorAxisAu(row.period, NSS_MAX_SYSTEM_MASS_MSUN);
+  const aMaxAu = keplerSemimajorAxisAu(row.period, MAX_SYSTEM_MASS_MSUN);
   if (aMaxAu === null) return true;
   return rhoArcsec * (1000.0 / plxMas) <= NSS_SEPARATION_SANITY_RATIO * aMaxAu;
 }

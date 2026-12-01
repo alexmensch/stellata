@@ -147,7 +147,7 @@ partner that shares the blended source or resolved to nothing slips
 through. `nssSeparationConsistent` is the backstop: it projects the
 pair's WDS ρ to AU at the system distance and rejects the orbit when that
 exceeds `NSS_SEPARATION_SANITY_RATIO` × a Kepler upper-bound relative
-semi-major axis (at `NSS_MAX_SYSTEM_MASS_MSUN`) for the NSS period — a
+semi-major axis (at `MAX_SYSTEM_MASS_MSUN`) for the NSS period — a
 bound orbit's projected separation can't outrun its apastron. Sub-
 resolution / synthesized inner pairs carry ρ = 0 and are exempt (the
 orbit's true home). Canonical failure: υ⁴ Eri, where the 0.97-day inner
