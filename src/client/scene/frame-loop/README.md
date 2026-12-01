@@ -47,10 +47,14 @@ Above the gate — every tick, rendered or not:
 
 Below the gate — rendered frames only:
 
-7. Per-frame uniform writes: camera position, the focused-star pin, the
-   model clock.
+7. Per-frame uniform writes: the focused-star pin, the model clock.
 8. `OccluderSet.beginFrame()`, then the scene-layer fan-out
-   (`layers.updateAll`), then the extinction prepass.
+   (`layers.updateAll`), then the camera-position uniform, then the
+   extinction prepass. The camera-position copy waits for the fan-out
+   because the focal rides move the camera inside it: every star's
+   distance, and so the focal's disc size, is measured from that uniform,
+   and a pre-ride copy puts the focal a frame of its motion away — a disc
+   shrunk several-fold at fast scrub.
 9. `ClockCadence.refresh` — after the fan-out, so every rate report reads
    this frame's positions.
 10. `ExposureFrameStep.measure` — after the fan-out and before the first

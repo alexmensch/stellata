@@ -172,13 +172,14 @@ export class FrameLoop {
     // README.md#pacing — before the frame's first pass, compute included.
     d.webgpu.startTimestampFrame();
     perfMark('pre-render');
-    d.uniforms.uCameraPos.value.copy(d.camera.position);
     d.uniforms.uPinFocusToCenter.value = d.focus.pinnedStar() ?? NO_INSTANCE;
     d.uniforms.uModelDays.value = tToJdUt(this.frameCtx.t) - J2000_JD;
     d.uniforms.uModelDaysPerRealSec.value = Math.abs(d.clock.getRate()) / 86400;
     // Here, not by either publisher: each would drop the other's entries.
     d.occluders.beginFrame();
     d.layers.updateAll(this.frameCtx);
+    // After the fan-out, never with the uniforms above: README.md#the-tick.
+    d.uniforms.uCameraPos.value.copy(d.camera.position);
     d.extinction.update(this.frameCtx);
     d.cadence.refresh({
       t: this.frameCtx.t,

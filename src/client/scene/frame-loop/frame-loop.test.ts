@@ -191,6 +191,15 @@ describe('FrameLoop tick', () => {
     expect(uniforms.uCameraPos.value.toArray()).toEqual([1, 2, 2]);
   });
 
+  it('copies the camera position after the fan-out, so a ride inside it reaches the shaders', () => {
+    const { loop, uniforms, deps } = harness();
+    (deps.layers as { updateAll: (ctx: FrameCtx) => void }).updateAll = () => {
+      deps.camera.position.set(5, 6, 7);
+    };
+    loop.start();
+    expect(uniforms.uCameraPos.value.toArray()).toEqual([5, 6, 7]);
+  });
+
   it('writes the disabled pin sentinel when the pin is not engaged', () => {
     const { loop, uniforms } = harness({ pinnedStar: null });
     loop.start();
