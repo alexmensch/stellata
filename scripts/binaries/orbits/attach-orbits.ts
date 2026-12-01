@@ -22,9 +22,11 @@ export function orbitOf(result: Stage4Result, p: DecomposedPair): PairOrbit {
   return result.decisions.get(p)!.orbit;
 }
 
-function frozen({ orbit, candidates }: OrbitDecision): OrbitDecision {
+function frozen({ orbit, overweightAAu, candidates }: OrbitDecision): OrbitDecision {
   if (orbit.orbitVia !== 'none') Object.freeze(orbit.elements);
-  return Object.freeze({ orbit: Object.freeze(orbit), candidates: Object.freeze(candidates.map((c) => Object.freeze(c))) });
+  return Object.freeze({
+    orbit: Object.freeze(orbit), overweightAAu, candidates: Object.freeze(candidates.map((c) => Object.freeze(c))),
+  });
 }
 
 export function attachStage4(stage3: Stage3Result, reference: ReferenceCatalogs): Stage4Result {

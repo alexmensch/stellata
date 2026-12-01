@@ -81,6 +81,8 @@ function orbitCandidate<R extends OrbitViaOnFile>(route: R, from: AnySourceRowRe
 
 export interface OrbitDecision {
   readonly orbit: PairOrbit;
+  /** The chosen orbit's a, withheld for implying a system past MAX_SYSTEM_MASS_MSUN; null when none was. */
+  readonly overweightAAu: number | null;
   /** In the cascade's order; exactly one is `chosen` unless the orbit is `none`. */
   readonly candidates: readonly OrbitCandidate[];
 }
@@ -137,6 +139,13 @@ function nssCandidates(
 
 const subResolution = (rho: number | null): boolean => rho === null || rho <= 0;
 
+/** An a heavier than any plausible system at its period: README.md#the-shape-of-a-result */
+function overweightA(e: OrbitElements): number | null {
+  if (e.aAu === null || e.pDays === null) return null;
+  const bound = keplerSemimajorAxisAu(e.pDays, MAX_SYSTEM_MASS_MSUN);
+  return bound !== null && e.aAu > bound ? e.aAu : null;
+}
+
 function mscCandidates(p: DecomposedPair, rows: readonly MscOrbitRow[], plxMas: number | null): RouteCandidate<'msc'>[] {
   if (rows.length === 0) return [];
   const best = pickBestMsc(rows);
@@ -160,6 +169,7 @@ export function selectOrbit(
     msc: () => mscCandidates(p, candidates.msc, plxMas),
   };
   let orbit: PairOrbit = NO_ORBIT;
+  let overweightAAu: number | null = null;
   const weighed: OrbitCandidate[] = [];
   const weighRoute = <R extends OrbitViaOnFile>(route: R): void => {
     for (const c of routes[route]()) {
@@ -176,10 +186,11 @@ export function selectOrbit(
       if (elements.pDays !== null && elements.tJd !== null && !isPlausibleT0Jd(elements.tJd)) {
         throw new Error(`Stage 4 periastron epoch out of range for ${p.pair.wdsId}/${p.pair.components} via ${route}: T_jd=${elements.tJd}`);
       }
-      orbit = { orbitVia: route, elements };
+      overweightAAu = overweightA(elements);
+      orbit = { orbitVia: route, elements: overweightAAu === null ? elements : { ...elements, aAu: null } };
       weighed.push(orbitCandidate(route, c.from, 'chosen'));
     }
   };
   for (const route of ORBIT_VIA_ON_FILE) weighRoute(route);
-  return { orbit, candidates: weighed };
+  return { orbit, overweightAAu, candidates: weighed };
 }

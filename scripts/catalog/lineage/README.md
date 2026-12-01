@@ -351,8 +351,8 @@ keyed on its `multiples.tsv` row. Its contract lives beside its module, in
 ## The orbits stage
 
 `build:binaries` writes it after astrometry: each pair's Stage 4 orbit source,
-citing the row chosen, and every candidate row passed over with the rule that
-passed it, keyed on the pair's founding row. Its contract lives beside its
+citing the row chosen, every candidate row passed over with the rule that
+passed it, and an a withheld as overweight, keyed on the pair's founding row. Its contract lives beside its
 module, in [Orbits lineage](/scripts/binaries/orbits/README.md#orbits-lineage).
 
 ## The pairs stage

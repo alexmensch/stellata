@@ -62,7 +62,13 @@ distance is its primary's parallax, else its secondary's, else that system
 parallax: the distance a side with no measurement of its own is placed on
 (`system_inherited`), so ORB6's and the MSC's angular `a` convert to AU on it
 (ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
-it. An emitted periastron
+it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
+(`overweightA`) is withheld, the rest of the orbit kept, and the decision
+names it (`overweightAAu`): it can only mean a distance that is not the
+pair's, a system anchor read off a discordant wide companion
+(22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
+that misfits. Stage 6's Kepler estimate then fills it on the routes that
+estimate. An emitted periastron
 epoch outside the plausible window (`../epochs-pure.ts`'s `isPlausibleT0Jd`,
 1700–2600) throws in `selectOrbit`. The year and MSC readings refuse one, but
 ORB6's `d` / `m` epochs and NSS's `t_periastron` are taken as stated, so a
@@ -94,6 +100,7 @@ identifiers.
 | --- | --- |
 | `orbits.source.<via>` | every pair, once, one code per `ORBIT_VIA` tag, underscores as dashes; its evidence is the chosen row, none for `none` or where that row is the key itself (an MSC inner pair) |
 | `orbits.passed.<route>.<rule>` | each candidate the cascade passed over, one code per rule `orbitPassRules` gives the route; its evidence is the candidate's row |
+| `orbits.a-withheld.overweight` | a pair whose chosen orbit's a was withheld as overweight, its `a_au` in `params`; its evidence is the chosen row |
 
 `orbitsCounts` folds the `orbit_*` snapshot keys from the `source` codes.
 `ORBITS_INVARIANTS` holds the four `unreadable` codes, an orbit row on file

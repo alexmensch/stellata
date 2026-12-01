@@ -445,6 +445,7 @@ naming.name.own.gould	naming	none	outcome	live		7.1.17	The record displays the h
 naming.name.own.iau	naming	none	outcome	live		7.1.17	The record displays the highest tier of the naming ladder it carries in its own right: its IAU WGSN approved name.
 naming.name.own.override	naming	none	outcome	live		7.1.17	The record displays the highest tier of the naming ladder it carries in its own right: its curated override name.
 naming.name.unlabelled	naming	none	outcome	live		7.1.12	The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.
+orbits.a-withheld.overweight	orbits	none	refused	live		7.2.9	The chosen orbit's a, converted on the pair's distance, implies a system heavier than any plausible one at its period; a is withheld.
 orbits.passed.gaia-nss.out-of-regime	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: outside Gaia's astrometric-detectability regime.
 orbits.passed.gaia-nss.outranked	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: outranked by the orbit a higher route chose.
 orbits.passed.gaia-nss.partner-distinct-source	orbits	none	refused	live		7.1.30	A Gaia NSS solution passed over: interior to its side, the pair's other side being a different Gaia source.
