@@ -1,12 +1,12 @@
 // The sibling-identity guards: a HIP another, hierarchy-disjoint letter of the system binds, or whose star it holds, is not ours. See README.md.
 
-import { compoundContains, relatedHier, tokenLetters, type ComponentKey } from '../component-tokens-pure';
+import { componentKey, compoundContains, relatedHier, tokenLetters, type ComponentKey } from '../component-tokens-pure';
 import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
 import {
-  componentSourceLetters, dropHip, sourceLetters, working,
+  componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
   type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceLetters,
 } from './components-pure';
 
@@ -97,10 +97,8 @@ function hipAttestations(
 function simbadHoldersOutsidePairRows(
   pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
 ): SourceLetters {
-  const pairTokens = new Set(working(pairs).components.map((c) => `${c.wdsId}\t${c.component}`));
-  return simbadSourceLetters(new Map(
-    [...xids].filter(([, x]) => !pairTokens.has(`${x.wdsId}\t${x.component}`)),
-  ));
+  const named = new Set(componentsOf(pairs).map((c) => componentKey(c.wdsId, c.component)));
+  return simbadSourceLetters(new Map([...xids].filter(([k]) => !named.has(k))));
 }
 
 /** Runs after the audit's enforcement: README.md#a-hip-follows-its-star */
