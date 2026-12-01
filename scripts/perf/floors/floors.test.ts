@@ -6,7 +6,7 @@ import { readJsonFile } from '../run-file/run-file';
 import { SCENARIO_NAMES, type ScenarioName } from '../scenarios';
 import { assertPerfFile, type ScenarioRecord } from '../schema';
 import {
-  COMPUTE_GATE, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
+  COMPUTE_GATE, type ComputeStatistic, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
 } from './floors';
 
 /** The comparable population both per-vantage floors are derived from: every
@@ -64,26 +64,36 @@ describe('the whole-frame floor — one number, both gates', () => {
 
 describe('the compute floor', () => {
   it("is the vantage's own, not the whole-frame constant", () => {
-    expect(Object.fromEntries(SCENARIO_NAMES.map((n) => [n, COMPUTE_GATE[n].scatterFloorMs]))).toEqual({
-      mw120: 0.05, sol: 0.65, earth: 0.60, mw50: 0.05, lg: 0.60,
+    expect(COMPUTE_GATE).toEqual({
+      mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
+      sol: { statistic: 'p50', scatterFloorMs: 0.10 },
+      earth: { statistic: 'p50', scatterFloorMs: 0.05 },
+      mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
+      lg: { statistic: 'p50', scatterFloorMs: 0.05 },
     });
     expect(computeFloorMs('mw120', 0.413)).toBe(0.05);
-    expect(computeFloorMs('mw50', 0.439)).toBe(0.05);
+    expect(computeFloorMs('sol', 0.946)).toBe(0.10);
   });
 
   // A table that does not re-derive is one a later session re-litigates.
-  it('holds each constant at 1.5× its p10 span over the population, up to 0.05', () => {
+  it('gates each vantage on whichever of p10 and p50 spans less, floored at 1.5× that span up to 0.05', () => {
+    const statistics: Record<ComputeStatistic, (r: ScenarioRecord) => number> = {
+      p10: (r) => frameFloor(r.dwell!.computeMs)!.p10,
+      p50: (r) => r.dwell!.computeStats!.p50,
+    };
     for (const name of SCENARIO_NAMES) {
-      const span = spanOf(name, (r) => frameFloor(r.dwell!.computeMs)!.p10);
+      const [p10, p50] = [spanOf(name, statistics.p10), spanOf(name, statistics.p50)];
+      const [statistic, span] = p10 <= p50 ? ['p10', p10] as const : ['p50', p50] as const;
       const derived = Number((Math.ceil(Number((1.5 * span / 0.05).toFixed(9))) * 0.05).toFixed(2));
-      expect([name, COMPUTE_GATE[name]]).toEqual([name, { statistic: 'p10', scatterFloorMs: derived }]);
+      expect([name, COMPUTE_GATE[name]]).toEqual([name, { statistic, scatterFloorMs: derived }]);
     }
   });
 
-  it('caps every vantage at the whole-frame floor, so no compute row is looser than a frame row', () => {
-    expect(computeFloorMs('sol', 0.736)).toBe(DWELL_FLOOR_MS);
-    expect(computeFloorMs('earth', 0.664)).toBe(DWELL_FLOOR_MS);
-    expect(computeFloorMs('lg', 0.430)).toBe(DWELL_FLOOR_MS);
+  it('holds every vantage under the whole-frame floor, so the cap binds nowhere', () => {
+    for (const name of SCENARIO_NAMES) {
+      expect([name, computeFloorMs(name, 1)]).toEqual([name, COMPUTE_GATE[name].scatterFloorMs]);
+      expect(COMPUTE_GATE[name].scatterFloorMs).toBeLessThan(DWELL_FLOOR_MS);
+    }
   });
 
   it('keeps the 1 % term, which binds on a compute row that has run away', () => {

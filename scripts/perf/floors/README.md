@@ -95,65 +95,66 @@ unchanged code whenever the pin and the run caught different shares.
 
 ## The compute floor
 
-**The compute row's floor is its own, one number per vantage** —
-`COMPUTE_GATE`'s `scatterFloorMs`, keyed on the vantage the way
-`RAF_UNGATED_SCENARIOS` keys lg's stand-down, and applied by both gates
-through `computeFloorMs`. Why that row gates on its p10 rather than its
-median: [The compute row](../pins/README.md#the-compute-row).
+**The compute row's statistic and floor are its own, one pair per vantage** —
+`COMPUTE_GATE`, keyed on the vantage the way `RAF_UNGATED_SCENARIOS` keys
+lg's stand-down, and applied by both gates through `computeJudgement`
+(`../dwell/dwell-pure.ts`) and `computeFloorMs`. Why the stream needs a
+choice at all: [The compute row](../pins/README.md#the-compute-row).
 
 ```
-        p10 span   FLOOR       p50 span
-mw120     0.027     0.05         0.155
-mw50      0.014     0.05         0.026
-earth     0.368     0.25         0.025   capped
-sol       0.403     0.25         0.056   capped
-lg        0.395     0.25         0.024   capped
+        p10 span   p50 span   GATES ON   FLOOR
+mw120     0.027      0.155      p10       0.05
+sol       0.403      0.056      p50       0.10
+earth     0.368      0.025      p50       0.05
+mw50      0.014      0.026      p10       0.05
+lg        0.395      0.024      p50       0.05
 ```
 
-The span is of the whole comparable population, which bounds the noise from
-above by containing any real change as well. That population is every row a
-gate would actually compare against the M6 pin — GPU-paced, 960 frames,
-4.096 Mpx, canon position, one catalogue, no setup lever, **and its frame row
-steady**, the last because a trending context is refused rather than banded
+**Each vantage gates on whichever of the two spans less, and its floor is
+1.5× that span rounded up to 0.05.** `floors.test.ts` derives both columns
+from the population, so a run added to it can move a vantage from one
+statistic to the other and the test names the move. The span is of the whole
+comparable population, which bounds the noise from above by containing any
+real change as well. That population is every row a gate would actually
+compare against the M6 pin — GPU-paced, 960 frames, 4.096 Mpx, canon
+position, one catalogue, no setup lever, **and its frame row steady**, the
+last because a trending context is refused rather than banded
 ([State guard](../pins/README.md#state-guard)): the runs
-[The CPU floor](#the-cpu-floor) names. Each constant is 1.5× the p10 span
-rounded up to 0.05 — so `COMPUTE_GATE` holds 0.65 at sol, 0.60 at earth
-and lg, and
-the FLOOR column is what `computeFloorMs` applies after **capping at
-`DWELL_FLOOR_MS`**. The cap is what holds every compute row at or under the
-whole-frame floor, however wide its own scatter runs — a re-derivation can
-loosen a row but never past 0.25 —
-and it binds at sol, earth and lg: each is banded at 0.25 under its own
-measured scatter — 0.403 at sol (p10 0.437–0.840), 0.368 at earth
-(0.447–0.815), 0.395 at lg (0.430–0.825) — so a repeat pair can mark any of
-them on nothing. That is the cost of the cap, and the operator rule pays it: a compute
-mark at sol or earth, `✓` or `✗`, owes a second cold run before it stands
-([What a mark means](/RELEASING.md#what-a-mark-means)). Both tables key on every canon vantage and on
-nothing else: `assertPerfFile` and `assertPinFile` refuse a file naming any
-other scenario, so no lookup here meets one.
+[The CPU floor](#the-cpu-floor) names. Both tables key on every canon
+vantage and on nothing else: `assertPerfFile` and `assertPinFile` refuse a
+file naming any other scenario, so no lookup here meets one.
 
-**On the M6 the p10 is not the quieter statistic at every vantage.** At earth
-and sol the p50 spans an order of magnitude less than the p10; at mw120 the
-reverse. The row gates on the p10 everywhere, one statistic for every
-vantage, so that column is a reading, not the gate.
+**The p10 spans ~0.4 ms at sol, earth and lg because it sits on a mode
+boundary there.** The stream holds a cheap mode near 0.40–0.45 ms and a dear
+one near 0.75–1.0; at those three vantages the cheap mode is 4–17 % of the
+stream, so the 10th percentile lands in one mode or the other run to run on
+identical code — sol 0.777 then 0.466 on two runs of one commit
+(`.perf-runs/2026-12-01/uadc30-tier1{,-run2}.json.gz`). The median sits deep
+in the dear mode and holds within 0.06 ms. At mw120 the order reverses: the
+dear mode is a large minority, the median follows its share, and the p10 sits
+in the cheap mode on every run.
 
-The p10 keeps the sensitivity the median had and adds some. A real per-frame
-cost lifts it: earth's compute reads 0.351 plain and 3.100 under
-`--force-recompute`, and the extinction-refill pair moved it 0.081 — a change
-the median missed against earth's M4 floor of 0.10 while reading 0.117. Under
-the M6 floor of 0.25 (capped from 0.60) that move reads `~` as well.
+**`computeFloorMs` caps the floor at `DWELL_FLOOR_MS`**, so no compute row is
+ever looser than a frame row, however wide a re-derivation finds its scatter.
+It binds at no vantage today: every floor above is at or under 0.10.
 
-**The floor IS the whole band on this row.** The p10's own sampling term runs
-an order of magnitude under every constant above, and the constants are
-measured repeat scatter, which contains it; so the two-sigma term would change
-no verdict and is not taken. The 1 % term survives for a row that has run
-away — under `--force-recompute` mw120's compute reads 13.17 ms, where 1 % is
-0.132 and the vantage floor is not what binds.
+A real per-frame cost lifts both statistics — the frames of either mode pay
+it — so the choice is of which scatter to band, not of what the row can see.
+Where the gated statistic is the p50, the `floor` column prints the p10's
+move, which is how a mode crossing reads on a table: a large floor move under
+a `~`.
+
+**The floor IS the whole band on this row.** The gated statistic's own
+sampling term runs an order of magnitude under every constant above, and the
+constants are measured repeat scatter, which contains it; so the two-sigma
+term would change no verdict and is not taken. The 1 % term survives for a
+row that has run away — under `--force-recompute` mw120's compute reads
+13.17 ms, where 1 % is 0.132 and the vantage floor is not what binds.
 
 The whole-frame `max(0.25 ms, 1 % × pinned)` does not transfer to this row:
 it was drawn from how far two cold **whole-frame** dwells of one tree
-disagree — a 10–30 ms reading. On the M6 the compute row's own p10 scatter
-runs 0.014 ms at mw50 to 0.403 at sol, a factor of about 30 across the five, so
-that one constant would read as 18× the noise at mw50 and 0.62× it at sol. At
-mw120 the compaction could have got most of the way to twice as dear and
-printed `~`, which is the row's whole purpose missed.
+disagree — a 10–30 ms reading. On the M6 the gated statistic's scatter runs
+0.014 ms at mw50 to 0.056 at sol, so that one constant would read as 18× the
+noise at mw50 and 4.5× it at sol. At mw120 the compaction could have got most
+of the way to twice as dear and printed `~`, which is the row's whole purpose
+missed.

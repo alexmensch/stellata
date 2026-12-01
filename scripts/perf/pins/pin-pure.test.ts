@@ -563,15 +563,25 @@ describe('compareToPin', () => {
       const diff = compareToPin(pinOf([SOL_COMPUTE]), file([solCompute(21.8, 1.7)]));
       expect(diff.rows.map((r) => [r.key, r.metric, r.verdict])).toEqual([
         ['sol|webgpu', 'gpu-p50', 'same'],
-        ['sol|webgpu|compute', 'compute-p10', 'dearer'],
+        ['sol|webgpu|compute', 'compute-p50', 'dearer'],
       ]);
       expect(diff.rows[1].bandMs).toBe(computeFloorMs('sol', 1.4));
       expect(pinDiffFails(diff)).toBe(true);
       expect(unacceptedMarks(diff, {})).toEqual(['sol|webgpu|compute']);
       expect(unacceptedMarks(diff, { 'sol|webgpu': { bead: 'b' } })).toEqual(['sol|webgpu|compute']);
       expect(unacceptedMarks(diff, { 'sol|webgpu|compute': { bead: 'b' } })).toEqual([]);
-      expect(compareToPin(pinOf([SOL_COMPUTE]), file([solCompute(21.8, 1.5)])).rows[1].verdict).toBe('same');
+      expect(compareToPin(pinOf([SOL_COMPUTE]), file([solCompute(21.8, 1.45)])).rows[1].verdict).toBe('same');
       expect(compareToPin(pinOf([SOL_COMPUTE]), file([solCompute(21.8, 1.1)])).rows[1].verdict).toBe('cheaper');
+    });
+
+    // sol pinned and on main: `.perf-runs/2026-12-01/8cg-49-50-m6-pin.json.gz`.
+    it('reads the median at sol through a p10 that crossed modes, printing the crossing in the floor column', () => {
+      const sol = (p10: number, p50: number) => scenario('sol', 'webgpu', withCompute(
+        dwell(stats(25.2), stats(21.8)), stats(p50), [p10, ...Array.from({ length: 9 }, () => p50)],
+      ));
+      const compute = compareToPin(pinOf([sol(0.467, 0.946)]), file([sol(0.840, 0.951)])).rows[1]!;
+      expect([compute.metric, compute.verdict]).toEqual(['compute-p50', 'same']);
+      expect(compute.floorDeltaMs).toBeCloseTo(0.373, 9);
     });
 
     // Both gates read one implementation of the floor, so the tighter cannot
@@ -627,7 +637,7 @@ describe('compareToPin', () => {
       expect([wander.key, wander.verdict]).toEqual(['lg|webgpu|compute', 'ungated']);
       expect(wander.note).toContain(RAF_UNGATED_SCENARIOS.lg);
       const hot = compareToPin(pinOf([lgCompute(1.4)]), file([lgCompute(33.5)])).rows[1];
-      expect([hot.verdict, hot.note]).toEqual(['dearer', 'compute-p10 over the 33.4 ms ceiling']);
+      expect([hot.verdict, hot.note]).toEqual(['dearer', 'compute-p50 over the 33.4 ms ceiling']);
     });
 
     it('reads the p10 through a duty-cycle crossing the median marks on', () => {
@@ -927,10 +937,11 @@ describe('a GPU-paced pin — throughput, CPU and the bottleneck', () => {
     ['GPU-paced', (frameMs: number, cpuMs: number): ScenarioRecord => {
       const s = paced(frameMs, cpuMs);
       return { ...s, dwell: withCompute(s.dwell!, stats(0.4)) };
-    }, 5, 6, ['throughput-mean', 'compute-p10', 'cpu-p50']],
-    ['rAF-paced', rafPaced('sol', [-1, -0.5, 0, 0.5, 1]), 12, 13, ['gpu-p50', 'compute-p10', 'cpu-p50']],
+    }, 5, 6, ['throughput-mean', 'compute-p50', 'cpu-p50']],
+    ['rAF-paced', rafPaced('sol', [-1, -0.5, 0, 0.5, 1]), 12, 13, ['gpu-p50', 'compute-p50', 'cpu-p50']],
     ['rAF-paced, split frame', rafPaced('earth', [-0.3, -0.1, 0, 0.1, 0.2, 40, 41], splitCounts(4, 10)), 12, 13,
-      ['gpu-plain-p50', 'compute-p10', 'cpu-p50']],
+      ['gpu-plain-p50', 'compute-p50', 'cpu-p50']],
+    ['rAF-paced, p10-gated', rafPaced('mw120', [-1, -0.5, 0, 0.5, 1]), 12, 13, ['gpu-p50', 'compute-p10', 'cpu-p50']],
   ] as const)('judges the same rows in the same order as --baseline does, %s', (_, at, before, after, metrics) => {
     const againstPin = compareToPin(pinOf([at(before, 2)]), file([at(after, 2)]));
     const againstRun = diffRuns(file([at(before, 2)]), file([at(after, 2)]));

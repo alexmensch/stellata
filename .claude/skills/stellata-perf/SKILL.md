@@ -131,7 +131,8 @@ already follows the table; this is for every other session.
   the statistic each row was marked on — `throughput-mean` on a GPU-paced
   frame row with `cpu-p50` on its `|cpu` row, `gpu-p50` (or `gpu-plain-p50`
   where the vantage draws two pass classes) on an rAF-paced one, and
-  `compute-p10` on the `<scenario>|webgpu|compute` row beside it, and the `spread` column never
+  `compute-p10` or `compute-p50` (by vantage) on the `<scenario>|webgpu|compute`
+  row beside it, and the `spread` column never
   marks at all. A `✗` exits 1, and so does a refused row — a run whose rows were
   all refused shows a table with no `✗` in it. Taking the pin in the same
   run as `--against-pin` needs `--accept <row>:<bead>` for each `✗` — the
@@ -233,9 +234,8 @@ mw120 while it was defeated at sol. The frame band sits under its own repeat
 scatter: 4 of 9 same-tree pairs at mw120 and 6 of 11 at sol land outside it,
 reaching 1.272 ms. So re-arm the identical command and quote both runs;
 [What a mark means](/RELEASING.md#what-a-mark-means) is the rule and stellata-8cg.74 the
-evidence. Compute rows are floored per vantage against exactly this scatter
-and need no second run — except at sol, earth and lg, whose floors are capped
-under their scatter: a compute mark there, either way, gets the second run too.
+evidence. Compute rows are judged on a per-vantage statistic floored against
+its own measured scatter and need no second run.
 
 **Warm machine.** Never run the test suite in the minutes before arming. Rule
 out the scene first, it is cheap: exposure limitMag, recordCount, pass counts

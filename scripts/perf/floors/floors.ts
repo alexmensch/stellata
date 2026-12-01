@@ -14,14 +14,13 @@ export interface ComputeGate {
   readonly scatterFloorMs: number;
 }
 
-/** Per vantage, the compute-stream statistic the row gates on and 1.5× its
- *  scatter rounded up to 0.05 — README.md#the-compute-floor. */
+/** README.md#the-compute-floor */
 export const COMPUTE_GATE: Readonly<Record<ScenarioName, ComputeGate>> = {
   mw120: { statistic: 'p10', scatterFloorMs: 0.05 },
-  sol: { statistic: 'p10', scatterFloorMs: 0.65 },
-  earth: { statistic: 'p10', scatterFloorMs: 0.60 },
+  sol: { statistic: 'p50', scatterFloorMs: 0.10 },
+  earth: { statistic: 'p50', scatterFloorMs: 0.05 },
   mw50: { statistic: 'p10', scatterFloorMs: 0.05 },
-  lg: { statistic: 'p10', scatterFloorMs: 0.60 },
+  lg: { statistic: 'p50', scatterFloorMs: 0.05 },
 };
 
 /** Chrome's `performance.now()` resolution: every cpu-p50 is a whole number of these. */

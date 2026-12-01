@@ -480,7 +480,7 @@ function computeRow(
   if (fa === null || fb === null) {
     return [{
       key: `${key}|${COMPUTE_ROW}`,
-      reason: 'one run retained no compute samples, so the p10 the row is gated on cannot be read',
+      reason: 'one run retained no compute samples, so the compute row\'s p10 cannot be read',
     }];
   }
   const judgement = computeJudgement(name);
