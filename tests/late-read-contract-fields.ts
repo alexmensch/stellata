@@ -7,7 +7,7 @@ const RESOURCE = 'resource: built on first use or attach, nulled by dispose; rea
 const SEAM = 'install seam: null is "nothing installed"';
 
 export const NULLABLE_FIELDS: Readonly<Record<string, string>> = {
-  'BinaryOrbitField.focalChainIdx': CACHE,
+  'BinaryOrbitField.focalDepIdx': CACHE,
   'BinaryOrbitField.lastFocalIdx': CACHE,
   'EclipsePhotometryField.lastNowMs': CACHE,
   'HeldOrbitPose.held': IN_FLIGHT,
@@ -24,6 +24,7 @@ export const NULLABLE_FIELDS: Readonly<Record<string, string>> = {
   'FocusController.vector': SELECTION,
   'FocusController.planetSystemHost': SELECTION,
   'FocusController.focusLerpState': IN_FLIGHT,
+  'FocusController.provisionalAnchor': 'state: null is "the origin sits on a final anchor", its own answer',
   'ObserveControls.activePointerId': IN_FLIGHT,
   'ObserveTransition.state': IN_FLIGHT,
   'WarpController.state': IN_FLIGHT,

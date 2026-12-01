@@ -87,8 +87,10 @@ epoch-advance-pure.ts    space-motion propagation:
                          `writeAdvancedLocal` forms one star's local-frame
                          position `(base + v·Δt) − origin` in float64 —
                          `BinaryOrbitField`'s per-frame reset uses it so a
-                         drifting unfocused pair doesn't snap onto the float32
-                         absolute grid (`../binaries/README.md#walk-active-lod`).
+                         drifting pair doesn't snap onto the float32
+                         absolute grid (`../binaries/README.md#walk-active-lod`);
+                         `advancedPositionInto` is the same advance left
+                         absolute, for the walk's live-position replay.
                          Pure +
                          vitest-pinned; the sky-position corpus drives the
                          SAME function end-to-end. See

@@ -57,8 +57,8 @@ origin, and parking a camera exactly on an un-recentred object would
 sit in the float32 cancellation regime.
 
 **Camera state on enter:** position lerps to the focal object's
-**live** local position (a star's catalog baseline + orbital
-perturbation; a planet's body-field position) over
+**live** local position (a star's position as drawn, orbital motion
+included; a planet's body-field position) over
 `OBSERVE_TRANSITION_MS = 1800 ms`. Parking at the bare origin would
 leave the camera off an orbiting focal. The focal body stays visible
 across the glide and is hidden via `setFocalBodyHidden` only at
@@ -378,8 +378,8 @@ the share blob in any camera mode, encoded as SIDs at bit 19.
 `observe-transition.ts` reuses one state slot for three kinds:
 
 - **`enter`** — animated navigate → observe entry. Lerps
-  `camera.position` to the focal star's live local position (baseline +
-  perturbation, via `ObserveFocusOps.focalLocalPositionInto`) over
+  `camera.position` to the focal star's live local position (as drawn,
+  orbital motion included, via `ObserveFocusOps.focalLocalPositionInto`) over
   `OBSERVE_TRANSITION_MS = 1800` with an inline time-smoothstep. The
   focal-frame ride translates the in-flight `fromPos`/`toPos` so the
   glide stays locked to the star.

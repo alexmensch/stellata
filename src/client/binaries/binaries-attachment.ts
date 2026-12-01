@@ -1,7 +1,6 @@
 // See README.md#the-attachment.
 
 import type * as THREE from 'three';
-import type { FocalPerturbationInto } from '../camera/focus/focus-controller';
 import type { ChromeLineMaterials } from '../chrome-lines/chrome-line-materials';
 import type { SharedUniforms } from '../frame/shared-uniforms';
 import type { Catalog } from '../loaders/catalog-loader';
@@ -21,6 +20,14 @@ import {
   type EclipseRelationDebugRow,
 } from './eclipse/eclipse-photometry';
 import { BinaryOrbitPathLayer } from './orbit-paths/binary-orbit-path-layer';
+
+/** Where the orbit walk draws a star, for the stars it places. */
+export interface WalkedPositions {
+  /** True when an orbit relation writes star `idx`'s slot. */
+  walks(idx: number): boolean;
+  /** Float64 absolute at the current sim time; false exactly when `walks` is. */
+  into(idx: number, out: THREE.Vector3): boolean;
+}
 
 export type BinaryStarAttributes =
   Pick<StarSourceAttributes, 'iPositionAttr' | 'iCompositeSuppressAttr' | 'iEclipseDimAttr'>;
@@ -42,7 +49,7 @@ export interface BinariesAttachmentDeps {
   onFocus: (handler: () => void) => () => void;
   /** Runs after the orbit walk and before eclipse photometry, whose line of
    *  sight reads the camera this moves. */
-  rideFocal: (perturbation: FocalPerturbationInto) => void;
+  rideFocal: (walkedPositions: WalkedPositions) => void;
   invalidate: (reason: string) => void;
 }
 
@@ -50,7 +57,7 @@ interface Attached {
   readonly data: BinariesData;
   readonly orbits: BinaryOrbitField;
   readonly eclipse: EclipsePhotometryField;
-  readonly perturbation: FocalPerturbationInto;
+  readonly walkedPositions: WalkedPositions;
 }
 
 export class BinariesAttachment {
@@ -60,8 +67,8 @@ export class BinariesAttachment {
 
   private readonly attached = new LateCell<Attached>();
   readonly data: Late<BinariesData> = mapLate(this.attached, (a) => a.data);
-  readonly focalPerturbation: Late<FocalPerturbationInto> =
-    mapLate(this.attached, (a) => a.perturbation);
+  readonly walkedPositions: Late<WalkedPositions> =
+    mapLate(this.attached, (a) => a.walkedPositions);
 
   private readonly compositeSuppress: Float32Array;
   private readonly eclipseDim: Float32Array;
@@ -144,13 +151,15 @@ export class BinariesAttachment {
       eclipseDimBuffer: this.eclipseDim,
       iEclipseDimAttr: attrs.iEclipseDimAttr,
     });
-    const perturbation: FocalPerturbationInto =
-      (idx, out) => orbits.focalPerturbationInto(idx, this.deps.getT(), out);
+    const walkedPositions: WalkedPositions = {
+      walks: (idx) => orbits.walksSlot(idx),
+      into: (idx, out) => orbits.liveAbsoluteInto(idx, this.deps.getT(), out),
+    };
     this.disposeFields();
     // see eclipse/README.md#partial-re-upload
     this.eclipseDim.fill(1);
     uploadFull(attrs.iEclipseDimAttr);
-    this.attached.land({ data: binaries, orbits, eclipse, perturbation });
+    this.attached.land({ data: binaries, orbits, eclipse, walkedPositions });
     this.deps.invalidate('attach:binaries');
   }
 
@@ -192,7 +201,7 @@ export class BinariesAttachment {
       deps.uniforms.uFovYRad.value,
       deps.focusedStar(),
     );
-    deps.rideFocal(a.perturbation);
+    deps.rideFocal(a.walkedPositions);
     a.eclipse.update(deps.getT(), deps.camera.position, deps.thresholdMag(), performance.now());
   }
 

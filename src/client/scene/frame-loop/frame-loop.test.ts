@@ -13,7 +13,7 @@ interface Knobs {
   epochStep: boolean;
   recentred: boolean;
   pinnedStar: number | null;
-  focusedStar: number | null;
+  epochFollowedStar: number | null;
 }
 
 const FIXED_CLOCK = {
@@ -23,7 +23,7 @@ const FIXED_CLOCK = {
 function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] = FIXED_CLOCK) {
   const knobs: Knobs = {
     render: true, animating: false, realtime: false, epochStep: false,
-    recentred: false, pinnedStar: null, focusedStar: 7, ...overrides,
+    recentred: false, pinnedStar: null, epochFollowedStar: 7, ...overrides,
   };
   const log: string[] = [];
   const note = (name: string) => () => { log.push(name); };
@@ -75,7 +75,7 @@ function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] =
     },
     cameraStep: { advance: () => { log.push('cameraStep'); return knobs.animating; } },
     focus: {
-      getFocusedStar: () => knobs.focusedStar,
+      epochFollowedStar: () => knobs.epochFollowedStar,
       pinnedStar: () => knobs.pinnedStar,
     },
     warp: { isActive: () => true },
