@@ -121,15 +121,15 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
   return gaia5pUnreliable(row) && !indices.srcToNss.has(row.ref.row);
 }
 
-function measuredOffDistrustedGaia(a: MeasuredAstrometry, indices: IdentifierIndices): boolean {
-  if (a.astrometryVia !== 'gaia_5p' || a.from.kind !== 'one') return false;
-  const row = indices.srcToAstrometry.get(a.from.row as string);
-  return row !== undefined && gaiaFitDistrusted(row, indices);
+function measuredOffDistrustedGaia(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): boolean {
+  if (a.astrometryVia !== 'gaia_5p') return false;
+  const row = gaiaFor(c, indices);
+  return row !== null && gaiaFitDistrusted(row, indices);
 }
 
 /** A side's Stage 3 parallax as the system anchor may carry it: one read off a distrusted Gaia fit yields to the star's HIP2 row, else to nothing. */
 export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  if (!measuredOffDistrustedGaia(a, indices)) return measuredParallax(a);
+  if (!measuredOffDistrustedGaia(a, c, indices)) return measuredParallax(a);
   const side = sideParallax(c, indices);
   return side.kind === 'measured' ? side.parallax : null;
 }
