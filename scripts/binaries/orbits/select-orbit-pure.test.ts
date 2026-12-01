@@ -141,6 +141,13 @@ describe('selectOrbit', () => {
     const o = selectOrbit(p, { primary: UNRESOLVED_ASTROMETRY, secondary: ast(4) }, { orb6: [orb6Entry()], msc: [], systemParallaxMas: 99 }, new Map()).orbit;
     expect(elementsOf(o)!.distancePc).toBe(250);
   });
+
+  it('converts ORB6\'s angular a on the system parallax when neither side measured one (ψ Ser Ba,Bb)', () => {
+    const p = decomposed(wdsPair({ components: 'Ba,Bb', rhoLast: 0.1 }), { primary: { gaiaSourceId: '42' } });
+    const unresolved = { primary: UNRESOLVED_ASTROMETRY, secondary: UNRESOLVED_ASTROMETRY };
+    const o = selectOrbit(p, unresolved, { orb6: [orb6Entry({ aVal: 0.1267, aUnit: 'a' })], msc: [], systemParallaxMas: 67.6 }, new Map()).orbit;
+    expect(elementsOf(o)!.aAu).toBeCloseTo(0.1267 * 1000 / 67.6, 9);
+  });
 });
 
 describe('selectOrbit — the candidates it weighed', () => {

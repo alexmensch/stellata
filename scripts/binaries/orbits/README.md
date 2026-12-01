@@ -57,8 +57,12 @@ candidate below the winner being `outranked` unweighed.
 `attachStage4` gathers each pair's candidates: its ORB6 rows by (WDS id,
 components field), its MSC rows by its tokens with the secondary's WDS
 truncation re-anchored (`canonicalCompLetter`), and its system's parallax
-([System anchors](../astrometry/README.md#system-anchors)), which the NSS
-separation gate reads when neither side measured one. An emitted periastron
+([System anchors](../astrometry/README.md#system-anchors)). The pair's
+distance is its primary's parallax, else its secondary's, else that system
+parallax: the distance a side with no measurement of its own is placed on
+(`system_inherited`), so ORB6's and the MSC's angular `a` convert to AU on it
+(ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
+it. An emitted periastron
 epoch outside the plausible window (`../epochs-pure.ts`'s `isPlausibleT0Jd`,
 1700–2600) throws in `selectOrbit`. The year and MSC readings refuse one, but
 ORB6's `d` / `m` epochs and NSS's `t_periastron` are taken as stated, so a

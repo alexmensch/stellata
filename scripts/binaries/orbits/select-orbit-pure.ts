@@ -48,7 +48,7 @@ export function nssSeparationConsistent(row: NssOrbitRow, rhoArcsec: number | nu
 export interface OrbitCandidates {
   readonly orb6: readonly Orb6Entry[];
   readonly msc: readonly MscOrbitRow[];
-  /** The separation gate's distance when neither side measured one. */
+  /** The pair's distance when neither side measured one: README.md#the-shape-of-a-result */
   readonly systemParallaxMas: number | null;
 }
 
@@ -112,7 +112,7 @@ function orb6Candidates<R extends 'orb6' | 'orb6_spectroscopic'>(
 /** An NSS orbit is its source's own; a partner that is a different source
  *  means the orbit is interior to this side (../astrometry/'s NSS inner pairs). */
 function nssCandidates(
-  p: DecomposedPair, plxMas: number | null, systemParallaxMas: number | null, srcToNss: ReadonlyMap<string, NssOrbitRow>,
+  p: DecomposedPair, plxMas: number | null, srcToNss: ReadonlyMap<string, NssOrbitRow>,
 ): RouteCandidate<'gaia_nss'>[] {
   const out: RouteCandidate<'gaia_nss'>[] = [];
   const seen = new Set<string>();
@@ -127,7 +127,7 @@ function nssCandidates(
       weigh: () => {
         if (other.gaia !== null && other.gaia.value !== source) return passed('partner_distinct_source');
         if (!nssInRegime(row)) return passed('out_of_regime');
-        if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas ?? systemParallaxMas)) return passed('separation_inconsistent');
+        if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas)) return passed('separation_inconsistent');
         return readable(nssToCanonicalElements(row, plxMas));
       },
     });
@@ -151,10 +151,11 @@ function mscCandidates(p: DecomposedPair, rows: readonly MscOrbitRow[], plxMas: 
 export function selectOrbit(
   p: DecomposedPair, astrometry: PairAstrometry, candidates: OrbitCandidates, srcToNss: ReadonlyMap<string, NssOrbitRow>,
 ): OrbitDecision {
-  const plxMas = positiveParallaxMas(astrometry.primary) ?? positiveParallaxMas(astrometry.secondary);
+  const plxMas = positiveParallaxMas(astrometry.primary) ?? positiveParallaxMas(astrometry.secondary)
+    ?? candidates.systemParallaxMas;
   const routes: { readonly [R in OrbitViaOnFile]: () => readonly RouteCandidate<R>[] } = {
     orb6: () => orb6Candidates(candidates.orb6, ORB6_VISUAL_GRADES, plxMas),
-    gaia_nss: () => nssCandidates(p, plxMas, candidates.systemParallaxMas, srcToNss),
+    gaia_nss: () => nssCandidates(p, plxMas, srcToNss),
     orb6_spectroscopic: () => orb6Candidates(candidates.orb6, ORB6_SPECTROSCOPIC_GRADES, plxMas),
     msc: () => mscCandidates(p, candidates.msc, plxMas),
   };
