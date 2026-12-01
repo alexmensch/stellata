@@ -345,7 +345,7 @@ primary's own coordinate, so a nearest-neighbour pick can only
 coin-flip onto a sibling component's identity (1 Equ Ab once bound
 B's HIP 103569 and B's AT-HYG photometry this way). Instead,
 `propagateBlendIdentity` gives a secondary that bound nothing of
-its own the primary's gaia / hip / AT-HYG row — the WDS blend
+its own the primary's gaia / hip (the AT-HYG row is Stage 3's) — the WDS blend
 convention (Castor CIA 29 lists HIP 36850 on both sides of Aa,Ab) —
 and `propagateWithinSystem` re-runs so the blend binding reaches
 the letter's other pair rows. Secondaries carrying ANY binding of
