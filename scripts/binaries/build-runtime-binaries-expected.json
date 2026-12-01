@@ -2,8 +2,8 @@
   "stages": {
     "encode": {
       "pairs_total": 22789,
-      "pairs_with_orbit": 3430,
-      "pairs_with_inclination": 2886,
+      "pairs_with_orbit": 3442,
+      "pairs_with_inclination": 2898,
       "pairs_inner_of_hierarchy": 2374
     },
     "runtime-pairs": {
