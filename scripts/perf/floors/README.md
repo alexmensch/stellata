@@ -8,8 +8,8 @@ and read: [Reading the table](../diff/README.md#reading-the-table) and
 ```
 scripts/perf/floors/
   floors.ts (+ test)    DWELL_FLOOR_MS / DWELL_FLOOR_FRACTION, the
-                        per-vantage COMPUTE_SCATTER_FLOOR_MS and
-                        CPU_SCATTER_FLOOR_MS, CPU_CLOCK_STEP_MS, and the
+                        per-vantage COMPUTE_GATE (statistic and floor)
+                        and CPU_SCATTER_FLOOR_MS, CPU_CLOCK_STEP_MS, and the
                         three functions both gates band through
                         (dwellFloorMs, computeFloorMs, cpuFloorMs). The test
                         derives both per-vantage tables from the archived
@@ -92,7 +92,7 @@ unchanged code whenever the pin and the run caught different shares.
 ## The compute floor
 
 **The compute row's floor is its own, one number per vantage** —
-`COMPUTE_SCATTER_FLOOR_MS`, keyed on the vantage the way
+`COMPUTE_GATE`'s `scatterFloorMs`, keyed on the vantage the way
 `RAF_UNGATED_SCENARIOS` keys lg's stand-down, and applied by both gates
 through `computeFloorMs`. Why that row gates on its p10 rather than its
 median: [The compute row](../pins/README.md#the-compute-row).
@@ -113,7 +113,7 @@ gate would actually compare against the M6 pin — GPU-paced, 960 frames,
 steady**, the last because a trending context is refused rather than banded
 ([State guard](../pins/README.md#state-guard)): the six runs
 [The CPU floor](#the-cpu-floor) names. Each constant is 1.5× the p10 span
-rounded up to 0.05 — so `COMPUTE_SCATTER_FLOOR_MS` holds 0.60 at sol and
+rounded up to 0.05 — so `COMPUTE_GATE` holds 0.60 at sol and
 0.55 at earth, and
 the FLOOR column is what `computeFloorMs` applies after **capping at
 `DWELL_FLOOR_MS`**. The cap is what holds every compute row at or under the

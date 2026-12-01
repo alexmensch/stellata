@@ -6,7 +6,7 @@ import { readJsonFile } from '../run-file/run-file';
 import { SCENARIO_NAMES, type ScenarioName } from '../scenarios';
 import { assertPerfFile, type ScenarioRecord } from '../schema';
 import {
-  COMPUTE_SCATTER_FLOOR_MS, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
+  COMPUTE_GATE, CPU_CLOCK_STEP_MS, CPU_SCATTER_FLOOR_MS, DWELL_FLOOR_FRACTION, DWELL_FLOOR_MS, computeFloorMs, cpuFloorMs, dwellFloorMs,
 } from './floors';
 
 /** The comparable population both per-vantage floors are derived from: every
@@ -56,7 +56,7 @@ describe('the whole-frame floor — one number, both gates', () => {
 
 describe('the compute floor', () => {
   it("is the vantage's own, not the whole-frame constant", () => {
-    expect(COMPUTE_SCATTER_FLOOR_MS).toEqual({
+    expect(Object.fromEntries(SCENARIO_NAMES.map((n) => [n, COMPUTE_GATE[n].scatterFloorMs]))).toEqual({
       mw120: 0.05, sol: 0.60, earth: 0.55, mw50: 0.05, lg: 0.05,
     });
     expect(computeFloorMs('mw120', 0.413)).toBe(0.05);
@@ -69,7 +69,7 @@ describe('the compute floor', () => {
     for (const name of SCENARIO_NAMES) {
       const span = spanOf(name, (r) => frameFloor(r.dwell!.computeMs)!.p10);
       const derived = Number((Math.ceil(Number((1.5 * span / 0.05).toFixed(9))) * 0.05).toFixed(2));
-      expect([name, COMPUTE_SCATTER_FLOOR_MS[name]]).toEqual([name, derived]);
+      expect([name, COMPUTE_GATE[name]]).toEqual([name, { statistic: 'p10', scatterFloorMs: derived }]);
     }
   });
 
