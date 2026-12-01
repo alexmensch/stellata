@@ -344,6 +344,11 @@ Three system-level mechanisms run at emit time:
   `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
   orbit source published no relative semi-major axis (every NSS
   solution type; ORB6 rows whose a″→AU conversion lacked a parallax).
+  The one visual exception is an a Stage 4 withheld as overweight
+  ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
+  distance was not the pair's, so the converted a was already the
+  contradiction, and the Kepler a (q as backfilled, no ⅓ default — no q,
+  no estimate) is the pair's only physical size.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)

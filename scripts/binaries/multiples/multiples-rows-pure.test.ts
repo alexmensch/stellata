@@ -59,30 +59,43 @@ describe('orbitFields — the estimated-element backstops', () => {
   const nss = (over: Parameters<typeof elements>[0] = {}) => ({ orbitVia: 'gaia_nss' as const, elements: elements(over) });
 
   it('derives a Kepler a at the default q', () => {
-    const f = orbitFields(nss(), 'G2V', '').fields;
+    const f = orbitFields(nss(), 'G2V', '', false).fields;
     expect(f.q).toBe(UNKNOWN_COMPANION_MASS_RATIO_Q);
     expect(f.aAU).toBeCloseTo(1.5 ** (1 / 3), 9);
     expect(f.aVia).toBe('kepler_mass_estimate');
   });
 
   it('leaves a catalogue a and q alone', () => {
-    const f = orbitFields(nss({ aAu: 23.0, q: 0.4 }), 'G2V', '').fields;
+    const f = orbitFields(nss({ aAu: 23.0, q: 0.4 }), 'G2V', '', false).fields;
     expect([f.aAU, f.aVia, f.q]).toEqual([23.0, 'catalog', 0.4]);
   });
 
   it('backfills a circular orbit\'s ω, never an eccentric one\'s', () => {
-    expect(orbitFields(nss({ e: 0.0, periastronRad: null }), 'G2V', '').fields.omegaRad).toBe(CIRCULAR_ORBIT_OMEGA_RAD);
-    expect(orbitFields(nss({ e: 0.3, periastronRad: null }), 'G2V', '').fields.omegaRad).toBeNull();
+    expect(orbitFields(nss({ e: 0.0, periastronRad: null }), 'G2V', '', false).fields.omegaRad).toBe(CIRCULAR_ORBIT_OMEGA_RAD);
+    expect(orbitFields(nss({ e: 0.3, periastronRad: null }), 'G2V', '', false).fields.omegaRad).toBeNull();
   });
 
   it('takes the default primary mass for an unparseable type', () => {
-    expect(orbitFields(nss(), '', '').fields.aAU).toBeCloseTo(1.5 ** (1 / 3), 9);
+    expect(orbitFields(nss(), '', '', false).fields.aAU).toBeCloseTo(1.5 ** (1 / 3), 9);
   });
 
   it('backstops nothing without an orbit, or on a visual orbit', () => {
-    expect(orbitFields({ orbitVia: 'none' }, 'G2V', '').fields).toMatchObject({ q: null, aAU: null, aVia: 'none' });
-    const visual = orbitFields({ orbitVia: 'orb6' satisfies OrbitViaOnFile, elements: elements({ e: 0.0, periastronRad: null }) }, 'G2V', '').fields;
+    expect(orbitFields({ orbitVia: 'none' }, 'G2V', '', false).fields).toMatchObject({ q: null, aAU: null, aVia: 'none' });
+    const visual = orbitFields({ orbitVia: 'orb6' satisfies OrbitViaOnFile, elements: elements({ e: 0.0, periastronRad: null }) }, 'G2V', '', false).fields;
     expect([visual.q, visual.aAU, visual.omegaRad]).toEqual([null, null, null]);
+  });
+
+  it('estimates a visual orbit\'s a by Kepler where Stage 4 withheld it as overweight, and backstops nothing else (05025+4105 AB)', () => {
+    const visual = { orbitVia: 'orb6' as const, elements: elements({ e: 0.0, periastronRad: null, q: 0.5 }) };
+    const withheld = orbitFields(visual, 'G2V', '', true).fields;
+    expect([withheld.aVia, withheld.q, withheld.omegaRad]).toEqual(['kepler_mass_estimate', 0.5, null]);
+    expect(withheld.aAU).toBeCloseTo(2 ** (1 / 3), 9);
+    expect(orbitFields(visual, 'G2V', '', false).fields.aAU).toBeNull();
+  });
+
+  it('estimates no withheld a without a q to split the mass by', () => {
+    const visual = { orbitVia: 'orb6' as const, elements: elements({}) };
+    expect(orbitFields(visual, '', '', true).fields).toMatchObject({ aAU: null, aVia: 'none' });
   });
 });
 
@@ -91,20 +104,20 @@ describe('orbitFields — the masses read', () => {
   const reads = (m: PairMassReads) => [m.primary && [m.primary.mass.kind, m.primary.q, m.primary.a], m.secondary && [m.secondary.mass.kind, m.secondary.q, m.secondary.a]];
 
   it('reads both sides for the q backfill and the primary again for the Kepler a', () => {
-    expect(reads(orbitFields(nss(), 'G2V', 'K1V').masses)).toEqual([['main_sequence', 'fed', 'fed'], ['main_sequence', 'fed', null]]);
+    expect(reads(orbitFields(nss(), 'G2V', 'K1V', false).masses)).toEqual([['main_sequence', 'fed', 'fed'], ['main_sequence', 'fed', null]]);
   });
 
   it('says q came from no mass when either side has none, so the default q stood in', () => {
-    expect(reads(orbitFields(nss(), 'G2V', 'L4').masses)).toEqual([['main_sequence', 'unfed', 'fed'], ['unparsed', 'unfed', null]]);
+    expect(reads(orbitFields(nss(), 'G2V', 'L4', false).masses)).toEqual([['main_sequence', 'unfed', 'fed'], ['unparsed', 'unfed', null]]);
   });
 
   it('says the default primary mass stood in for a Kepler a when the primary has no type', () => {
-    expect(reads(orbitFields(nss(), '', 'K1V').masses)).toEqual([['no_type', 'unfed', 'default'], ['main_sequence', 'unfed', null]]);
+    expect(reads(orbitFields(nss(), '', 'K1V', false).masses)).toEqual([['no_type', 'unfed', 'default'], ['main_sequence', 'unfed', null]]);
   });
 
   it('reads no mass where the orbit publishes q and a, or there is no orbit', () => {
-    expect(reads(orbitFields(nss({ aAu: 23.0, q: 0.4 }), 'G2V', '').masses)).toEqual([null, null]);
-    expect(reads(orbitFields({ orbitVia: 'none' }, 'G2V', '').masses)).toEqual([null, null]);
+    expect(reads(orbitFields(nss({ aAu: 23.0, q: 0.4 }), 'G2V', '', false).masses)).toEqual([null, null]);
+    expect(reads(orbitFields({ orbitVia: 'none' }, 'G2V', '', false).masses)).toEqual([null, null]);
   });
 });
 

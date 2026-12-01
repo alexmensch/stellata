@@ -67,8 +67,8 @@ it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
 names it (`overweightAAu`): it can only mean a distance that is not the
 pair's, a system anchor read off a discordant wide companion
 (22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
-that misfits. Stage 6's Kepler estimate then fills it on the routes that
-estimate. An emitted periastron
+that misfits. Stage 6 estimates it by Kepler from the period, on every route
+([What each column carries](../multiples/README.md#what-each-column-carries)). An emitted periastron
 epoch outside the plausible window (`../epochs-pure.ts`'s `isPlausibleT0Jd`,
 1700–2600) throws in `selectOrbit`. The year and MSC readings refuse one, but
 ORB6's `d` / `m` epochs and NSS's `t_periastron` are taken as stated, so a
