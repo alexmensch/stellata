@@ -154,11 +154,12 @@ Europhysics Letters 97, 34008 · [doi:10.1209/0295-5075/97/34008](https://doi.or
 
 AJ 118, 1086 (1999) · [arXiv:astro-ph/9905318](https://arxiv.org/abs/astro-ph/9905318)
 
-- **Copy:** not held — added without a copy; needs a download from arXiv
+- **Copy:** `submittedVersion`
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
-| The possible companion to Proxima Cen detected by the HST FOS in coronagraphic mode is not confirmed by FGS astrometry |  | unverified |  |  |
+| The possible companion to Proxima Cen detected by the HST FOS in coronagraphic mode is not confirmed by FGS astrometry |  | verified | p. 2 | “A possible companion to Proxima Cen detected by the HST FOS used in a coronagraphic mode (Schultz et al. 1998) is not confirmed by our astrometric data” |
+| A subsequent HST WFPC-2 study also failed to confirm the companion |  | verified | p. 2 | “A subsequent study using HST WFPC-2 (Golimowski & Schroeder 1998) also failed to confirm this companion” |
 
 <a id="benedict2002"></a>
 ### Benedict 2002 — Astrometry with the Hubble Space Telescope: A Parallax of the Fundamental Distance Calibrator delta Cephei

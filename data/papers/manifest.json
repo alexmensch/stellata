@@ -71,6 +71,14 @@
       "bytes": 283855
     }
   ],
+  "benedict1999": [
+    {
+      "file": "benedict1999.pdf",
+      "source_url": "https://arxiv.org/pdf/astro-ph/9905318",
+      "sha256": "41cdb1c862df7219258af18bcd4ee69ae0d00f62575169ccfd80bd52bfa01010",
+      "bytes": 507818
+    }
+  ],
   "benedict2002": [
     {
       "file": "benedict2002.pdf",

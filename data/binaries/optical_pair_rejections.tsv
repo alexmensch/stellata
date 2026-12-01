@@ -10,4 +10,4 @@
 #   components  — the row's WDS components field as written (e.g. "Ca,Cb").
 #   reason      — why it is not a pair, citing the literature.
 wds_id	components	reason
-14396-6050	Ca,Cb	Proxima's claimed 0.3″ companion (SCZ 1): excess light in HST FOS coronagraphic images, Schultz 1998 (/data/papers/index.md#schultz1998), not confirmed by HST FGS astrometry, Benedict 1999 (/data/papers/index.md#benedict1999), nor by later HST imaging; read as an instrumental effect
+14396-6050	Ca,Cb	Proxima's claimed 0.3″ companion (SCZ 1): excess light in HST FOS coronagraphic images, Schultz 1998 (/data/papers/index.md#schultz1998), not confirmed by HST FGS astrometry, Benedict 1999 (/data/papers/index.md#benedict1999), nor by later HST WFPC-2 imaging, which Benedict 1999 reports; read as an instrumental effect
