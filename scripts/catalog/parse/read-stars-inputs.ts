@@ -23,7 +23,6 @@ import { STELLARIUM } from './constellations/stellarium-source';
 import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry } from '../membership/magnitude-term/magnitude-term';
-import { MAGNITUDE_FLOOR_V } from '../membership/magnitude-term/magnitude-term-pure';
 import type { ReadStarsOptions } from './stars-parse';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
@@ -133,11 +132,9 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
     tycho2: timed('Parsing Tycho-2 astrometry and BT/VT photometry', () => TYCHO2.read(), entries),
     cns5: timed('Parsing CNS5 astrometry', () => cns5AstrometryByGj(CNS5.read()), entries),
   };
-  if (MAGNITUDE_FLOOR_V !== null) {
-    const done = timer('Parsing Gaia DR3 5p astrometry (magnitude term)');
-    const { added, requested } = await addMagnitudeTermAstrometry(directions.gaiaAstrometry);
-    done(`${added} of ${requested} sources`);
-  }
+  const done = timer('Parsing Gaia DR3 5p astrometry (magnitude term)');
+  const { added, requested } = await addMagnitudeTermAstrometry(directions.gaiaAstrometry);
+  done(`${added} of ${requested} sources`);
 
   const { vmag: hipVMag, bv: hipBv } = timed(
     'Parsing printed Hipparcos V magnitudes and colours',
