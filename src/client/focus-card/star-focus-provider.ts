@@ -52,7 +52,9 @@ export function createStarFocusProvider(
   config: StarFocusProviderConfig,
 ): FocusCardProvider<'star'> {
   const { catalog, starLabels, spectralMap, searchEntries } = config;
-  const nameCtx = { starLabels, gaiaSourceId: catalog.gaiaSourceId, sid: catalog.sid };
+  const nameCtx = {
+    starLabels, gaiaSourceId: catalog.gaiaSourceId, sid: catalog.sid, flags: catalog.flags,
+  };
 
   return {
     kind: 'star',

@@ -174,6 +174,9 @@ record's photometry, and each is pinned by its own suite:
   no-light member ([Eclipse photometry](../binaries/eclipse/README.md)).
 - **Orbit paths** — the companion's loop is omitted and the primary's
   drawn ([No-light members](../binaries/orbit-paths/README.md#no-light-members)).
+- **Companion listing** — `companionNames` marks it "not drawn,
+  brightness not measured" on the primary's focus and hover cards
+  (`../format/README.md`).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 
