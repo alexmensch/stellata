@@ -4,7 +4,7 @@ import {
   linkTablesFrom, partitionRow, type KeyCell, type LinkTables,
 } from '../../spine/association-audit-pure';
 import { rowIndexByTyc, spineIds, type SpineIds, type SpineRow } from '../../spine/inherited-spine-pure';
-import type { PrimaryTables, SpineKeys } from '../../spine/primaries-audit-pure';
+import { bareGjKey, type PrimaryTables } from '../../spine/primaries-audit-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { GlieseRow, V70aAstrometry } from '../../gliese-parse-pure';
 import type { Tycho2Row } from '../../tycho2-parse';
@@ -25,9 +25,6 @@ import type { PairDisposition, PairDispositionBasis } from '../pair-review-dispo
 export const DERIVED_ONLY_CELLS = ['hip', 'hd', 'hr', 'gl'] as const satisfies readonly KeyCell[];
 export type DerivedOnlyCell = (typeof DERIVED_ONLY_CELLS)[number];
 
-/** Whether another spine row already carries a derived-only value. */
-export const HELD_STATES = ['free', 'held'] as const;
-export type HeldState = (typeof HELD_STATES)[number];
 
 /** A primary's link from one cell of the row to another: `to` is the cell
  *  it fills, `from` the cell it reads. */
@@ -55,6 +52,41 @@ type DiffersQueueReason =
 export type DiffersVerdict<C extends DiffersCell = DiffersCell> =
   | { readonly settled: DiffersSettlement<C> }
   | { readonly queued: DiffersQueueReason };
+
+/** see README.md#settling-a-derived-only-cell */
+export const DERIVED_ONLY_CONFIRMS_BY_CELL = {
+  hip: [],
+  hd: ['close-pair-uncontested'],
+  hr: ['v50-pair'],
+  gl: ['cns5-source'],
+} as const satisfies { [C in DiffersCell]: readonly DiffersSettlement<C>[] };
+export type DerivedOnlyConfirm<C extends DerivedOnlyCell = DerivedOnlyCell> = (typeof DERIVED_ONLY_CONFIRMS_BY_CELL)[C][number];
+/** see README.md#settling-a-derived-only-cell */
+export const DERIVED_ONLY_MOVES_BY_CELL = {
+  hip: [],
+  hd: [],
+  hr: ['v50-pair'],
+  gl: ['cns5-source'],
+} as const satisfies { [C in DerivedOnlyCell]: readonly DerivedOnlyConfirm<C>[] };
+export type DerivedOnlyMove<C extends DerivedOnlyCell = DerivedOnlyCell> = (typeof DERIVED_ONLY_MOVES_BY_CELL)[C][number];
+export type DerivedOnlyQueueReason =
+  | DiffersQueueReason | 'close-pair-refuse' | 'close-pair-held' | 'both-confirmed' | 'several-holders' | 'ships-other';
+/** `fills`: no other record ships the value and the rule names this record. `holder`: another record ships
+ *  it and the rule stands by that record. `moves`: the rule names this record and not the holder. */
+export type DerivedOnlyVerdict<C extends DerivedOnlyCell = DerivedOnlyCell> =
+  | { readonly settled: 'shipped' }
+  | { readonly fills: DerivedOnlyConfirm<C> }
+  | { readonly holder: DiffersSettlement<C> }
+  | { readonly moves: DerivedOnlyMove<C>; readonly from: string }
+  | { readonly queued: DerivedOnlyQueueReason; readonly held: boolean };
+
+type DerivedOnlyOf<C extends DerivedOnlyCell> = {
+  readonly kind: 'derived-only';
+  readonly cell: C;
+  readonly value: string;
+  readonly verdict: DerivedOnlyVerdict<C>;
+};
+type DerivedOnly = { [C in DerivedOnlyCell]: DerivedOnlyOf<C> }[DerivedOnlyCell];
 
 /** What settles an unlinked cell without review, per cell: `not-shipped` where an earlier rule already
  *  moved the spine's value off the record, else the differs rule for that cell, and for a GJ the positional
@@ -112,7 +144,7 @@ export type MergeDivergence =
     readonly basis: PairDispositionBasis;
     readonly onto: PairDisposedTarget;
   }
-  | { readonly kind: 'derived-only'; readonly cell: DerivedOnlyCell; readonly value: string; readonly held: HeldState }
+  | DerivedOnly
   | Differs;
 
 /** What HIP2's position found where it named no one entry. */
@@ -155,7 +187,8 @@ export interface PairLinks {
 }
 
 export interface MergeLinks extends PairLinks {
-  held: SpineKeys;
+  /** Every spine record that answers to the value in the cell, as shipped. */
+  holders: (cell: DerivedOnlyCell, value: string) => readonly HolderCells[];
   closePair: ClosePairWitnesses;
   positional: {
     v70a: (gl: string) => V70aAstrometry | null;
@@ -435,22 +468,21 @@ export function applyEveryPairMove(
 }
 
 /** Each cell the spine row leaves empty that a primary's link fills, from the row's derived HIP. */
-function derivedOnlyCells(row: SpineRow, { hd }: SpineIds, hip: number | null, m: MergeLinks): MergeDivergence[] {
+function derivedOnlyCells(
+  row: SpineRow, { hd }: SpineIds, hip: number | null, shipped: ShippedCells, m: MergeLinks,
+): MergeDivergence[] {
   const out: MergeDivergence[] = [];
   const hds = new Set<number>(row.tyc === '' ? [] : m.links.tycHd.get(row.tyc) ?? []);
   if (hip !== null) for (const d of m.links.hipHd.get(hip) ?? []) hds.add(d);
   if (hd !== null) hds.add(hd);
-  const derivedOnly = (cell: DerivedOnlyCell, values: Iterable<string>, isHeld: (v: string) => boolean): void => {
+  const derivedOnly = (cell: DerivedOnlyCell, values: Iterable<string>): void => {
     for (const value of [...new Set(values)].sort()) {
-      out.push({ kind: 'derived-only', cell, value, held: isHeld(value) ? 'held' : 'free' });
+      out.push({ kind: 'derived-only', cell, value, verdict: derivedOnlyVerdict(cell, value, shipped, m) } as DerivedOnly);
     }
   };
-  if (row.hip === '' && hip !== null) derivedOnly('hip', [String(hip)], (v) => m.held.hip.has(Number(v)));
-  if (hd === null) derivedOnly('hd', [...hds].map(String), (v) => m.held.hd.has(Number(v)));
-  if (row.hr === '') {
-    const hrs = [...hds].map((d) => m.hdHr.get(d)).filter((r): r is number => r !== undefined);
-    derivedOnly('hr', hrs.map(String), (v) => m.held.hr.has(Number(v)));
-  }
+  if (row.hip === '' && hip !== null) derivedOnly('hip', [String(hip)]);
+  if (hd === null) derivedOnly('hd', [...hds].map(String));
+  if (row.hr === '') derivedOnly('hr', [...hds].flatMap((d) => one(m.hdHr.get(d))).map(String));
   if (row.gl === '') {
     const gls = [
       ...(hip === null ? [] : m.cns5ByHip.get(hip) ?? []),
@@ -461,15 +493,104 @@ function derivedOnlyCells(row: SpineRow, { hd }: SpineIds, hip: number | null, m
       const key = normaliseGjKey(gl);
       if (key !== null && !byKey.has(key)) byKey.set(key, gl);
     }
-    derivedOnly('gl', byKey.values(), (v) => m.held.glKeys.has(normaliseGjKey(v)!));
+    derivedOnly('gl', byKey.values());
   }
   return out;
+}
+
+const one = <T>(v: T | undefined): T[] => (v === undefined ? [] : [v]);
+
+/** The record as it would ship carrying `value` in `cell`. */
+function carrying(record: ShippedCells, cell: DerivedOnlyCell, value: string): ShippedCells {
+  return cell === 'gl' ? { ...record, gl: value } : { ...record, [cell]: Number(value) };
+}
+
+/** see README.md#settling-a-derived-only-cell */
+function derivedOnlyVerdict<C extends DerivedOnlyCell>(
+  cell: C, value: string, shipped: ShippedCells, m: MergeLinks,
+): DerivedOnlyVerdict<C> {
+  if (answersTo(shipped)[cell].some((h) => confirmsLabel(cell, value, h))) return { settled: 'shipped' };
+  const rule: (s: ShippedCells, m: MergeLinks) => DiffersVerdict<C> = DIFFERS_VERDICT[cell];
+  const own = rule(carrying(shipped, cell, value), m);
+  const confirms = DERIVED_ONLY_CONFIRMS_BY_CELL[cell] as readonly DiffersSettlement<C>[];
+  const ownConfirm = 'settled' in own && confirms.includes(own.settled) ? own.settled as DerivedOnlyConfirm<C> : null;
+  const ownQueue: DerivedOnlyQueueReason = 'queued' in own ? own.queued : 'close-pair-refuse';
+  const holders = m.holders(cell, value).filter((h) => h !== shipped);
+  if (ownConfirm !== null && answersTo(shipped)[cell].length > 0) return { queued: 'ships-other', held: holders.length > 0 };
+  if (holders.length === 0) return ownConfirm === null ? { queued: ownQueue, held: false } : { fills: ownConfirm };
+  if (holders.length > 1) return { queued: 'several-holders', held: true };
+  const theirs = rule(carrying(holders[0], cell, value), m);
+  if ('settled' in theirs) return ownConfirm === null ? { holder: theirs.settled } : { queued: 'both-confirmed', held: true };
+  if (ownConfirm === null) return { queued: ownQueue, held: true };
+  const moves = DERIVED_ONLY_MOVES_BY_CELL[cell] as readonly DerivedOnlyConfirm<C>[];
+  return moves.includes(ownConfirm)
+    ? { moves: ownConfirm as DerivedOnlyMove<C>, from: holders[0].originKey }
+    : { queued: 'close-pair-held', held: true };
+}
+
+/** The fills and moves as edited records, by origin key. see README.md#settling-a-derived-only-cell */
+export function derivedLabelEdits(
+  verdicts: readonly { readonly key: string; readonly divergence: MergeDivergence }[],
+  records: readonly HolderCells[],
+): Map<string, ShippedCells> {
+  const byKey = new Map(records.map((r) => [r.originKey, r]));
+  const edited = new Map<string, ShippedCells>();
+  const edit = (key: string, change: (r: ShippedCells) => ShippedCells): void => {
+    const record = edited.get(key) ?? byKey.get(key);
+    if (record === undefined) throw new Error(`derived-only: no spine record ${key} to edit`);
+    edited.set(key, change(record));
+  };
+  for (const { key, divergence: d } of verdicts) {
+    if (d.kind !== 'derived-only' || !('fills' in d.verdict || 'moves' in d.verdict)) continue;
+    const { cell, value } = d;
+    edit(key, (r) => {
+      if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
+      return carrying(r, cell, value);
+    });
+    if ('moves' in d.verdict) edit(d.verdict.from, (r) => without(r, cell, value));
+  }
+  return edited;
+}
+
+/** The record with `value` gone from the cell, its first surviving alias promoted into the display cell. */
+function without(record: ShippedCells, cell: DerivedOnlyCell, value: string): ShippedCells {
+  const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
+  if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
+  if (cell === 'gl' || cell === 'hip') return { ...record, [cell]: null };
+  const nums = kept.map(Number);
+  return cell === 'hd' ? { ...record, hd: nums[0] ?? null, hdAlt: nums.slice(1) } : { ...record, hr: nums[0] ?? null, hrAlt: nums.slice(1) };
+}
+
+/** Every shipped record by each value it answers to, for `MergeLinks.holders`. */
+export function shippedHolders(records: readonly HolderCells[]): MergeLinks['holders'] {
+  const byCell: Record<DerivedOnlyCell, Map<string, HolderCells[]>> = {
+    hip: new Map(), hd: new Map(), hr: new Map(), gl: new Map(),
+  };
+  const glBase = (gl: string): string | null => {
+    const key = normaliseGjKey(gl);
+    return key === null ? null : bareGjKey(key);
+  };
+  for (const r of records) {
+    const values = answersTo(r);
+    for (const cell of ['hip', 'hd', 'hr'] as const) for (const v of values[cell]) push(byCell[cell], v, r);
+    for (const gl of values.gl) {
+      const base = glBase(gl);
+      if (base !== null) push(byCell.gl, base, r);
+    }
+  }
+  return (cell, value) => {
+    if (cell !== 'gl') return byCell[cell].get(value) ?? [];
+    const base = glBase(value);
+    return (base === null ? [] : byCell.gl.get(base) ?? []).filter((r) => confirmsLabel('gl', value, r.gl!));
+  };
 }
 
 type LinkKey = DiffersLink['key'];
 
 /** The record as the spine side ships it: what `differs` holds the primaries' links against. */
 export type ShippedCells = Pick<ManifestRecord, 'tyc' | 'hip' | 'hd' | 'hdAlt' | 'hr' | 'hrAlt' | 'gl' | 'gaiaSourceId'>;
+/** A record another's derived-only value may be held by, with the origin key a move names it by. */
+export type HolderCells = ShippedCells & Pick<ManifestRecord, 'originKey'>;
 
 const CLOSE_PAIR_QUEUE = {
   unanswered: 'close-pair-unanswered',
@@ -548,7 +669,6 @@ function differsOf<L extends DiffersLink>(
 function differsCells(
   row: SpineRow, { hip, hd }: SpineIds, shipped: ShippedCells, inPair: boolean, m: MergeLinks,
 ): MergeDivergence[] {
-  const one = (v: number | undefined): number[] => (v === undefined ? [] : [v]);
   const derivedBy = {
     'hip<tyc': () => one(m.links.tycHip.get(row.tyc)),
     'hd<tyc': () => (inPair ? [] : [...(m.links.tycHd.get(row.tyc) ?? [])]),
@@ -587,7 +707,7 @@ export function mergeDivergences(
   return [
     ...unlinked,
     ...(verdict === null ? [] : [verdict]),
-    ...derivedOnlyCells(row, ids, pair.hip, m),
+    ...derivedOnlyCells(row, ids, pair.hip, shipped, m),
     ...differsCells(row, ids, shipped, received || verdict !== null, m),
   ];
 }

@@ -73,14 +73,16 @@ scripts/catalog/membership/
                                   — the pair rule, binding/spine-settle and
                                   the spine side (repeated until SIMBAD's
                                   check refuses no move), the merge
-                                  derivation, the
+                                  derivation, the spine side again with its
+                                  derived-only edits, the
                                   fold check,
                                   additions/admission, the magnitude rows —
                                   and joins their rows,
                                   outcomes and identity rows. The test
                                   covers every phase through it. Pure.
   spine-side-pure.ts              The spine side: the label merge on the
-                                  settled bindings, the unattested labels
+                                  settled bindings, the derived-only label
+                                  edits over it, the unattested labels
                                   dropped, one manifest row per kept spine
                                   row, the label flips' outcomes. Pure.
   label-attestation-pure.ts       Which labels a row keeps

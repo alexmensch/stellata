@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  mergeDivergences, pairLinksFrom, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
@@ -37,7 +37,8 @@ import {
   sortManifestRecords,
   type ManifestRecord,
 } from './membership-manifest-tsv';
-import { spineSide } from './spine-side-pure';
+import { spineSide, type LabelEdit } from './spine-side-pure';
+import type { SpineSettlement } from './binding/spine-settle-pure';
 import { foldOutcomes } from './spine-corrections/fold-check-pure';
 import {
   applySpineCorrections, SPINE_CORRECTION_CELLS, type SpineCorrectionRow,
@@ -100,24 +101,26 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
+  const runSpineSide = (rows: readonly SpineRow[], settled: SpineSettlement['rows'], labelEdits: ReadonlyMap<string, LabelEdit>) =>
+    spineSide({
+      kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
+      siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
+    });
   const pair = settlePairRule(
     correctedSpine.kept, pairLinks, (row) => derive(row).derived.sourceId, input.pairDispositions, tycHds,
     (rows) => {
       const settlement = settleSpineBindings({
         kept: rows, keyOf, derive, dispositions: input.dispositions, evidence, tables,
       });
-      const spine = spineSide({
-        kept: rows, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
-        siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx,
-      });
+      const spine = runSpineSide(rows, settlement.rows, new Map());
       return { value: { settlement, spine }, shippedHd: (i) => spine.rows[i].hd };
     },
   );
-  const { rows: kept, decided, received, value: { settlement, spine } } = pair;
+  const { rows: kept, decided, received, value: { settlement, spine: merged } } = pair;
   const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
-    held: keptKeys,
+    holders: shippedHolders(merged.rows),
     closePair: {
       iv25Hds: (tyc: string) => pairLinks.links.tycHd.get(tyc),
       simbadTycHd: input.simbadTycHd,
@@ -128,11 +131,16 @@ export function buildMembership(input: MembershipInput): MembershipResult {
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
     },
   };
-  const merge: KeyedOutcome[] = kept.flatMap((row, i) => mergeDivergences(
-    row, spine.rows[i], mergeLinks, decided.get(i), received.has(i),
-  ).map(
-    (divergence) => ({ key: keyOf(i), outcome: { kind: 'merge', divergence } }),
-  ));
+  const divergences = kept.flatMap((row, i) => mergeDivergences(
+    row, merged.rows[i], mergeLinks, decided.get(i), received.has(i),
+  ).map((divergence) => ({ key: keyOf(i), divergence })));
+  const merge: KeyedOutcome[] = divergences.map(({ key, divergence }) => ({ key, outcome: { kind: 'merge', divergence } }));
+  // The pair rule's SIMBAD check read these records' labels as merged, so none of its records may be edited.
+  const edits = derivedLabelEdits(divergences, merged.rows);
+  for (const i of [...decided.keys(), ...received]) {
+    if (edits.has(keyOf(i))) throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record and takes no label edit`);
+  }
+  const spine = edits.size === 0 ? merged : runSpineSide(kept, settlement.rows, edits);
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
     tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,

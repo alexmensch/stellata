@@ -30,8 +30,7 @@ import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import { PAIR_REVIEW } from './pair-review-tsv';
-import { mergeDivergences, pairLinksFrom, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
-import { spineKeys } from '../spine/primaries-audit-pure';
+import { mergeDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
 import {
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
@@ -1100,14 +1099,14 @@ describe('codecs', () => {
       tycho2: new Map([...tables.tycho2, ['4-1-1', tycho2(9, 90)], ['4-2-1', tycho2(9)]]),
     };
     const closePair = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
-    const m = { ...pairLinksFrom(t), held: spineKeys(spine), closePair, positional: { v70a: () => null, tycho2: () => undefined } };
+    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePair, positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null };
     const derivedOnly = (row: SpineRow) => mergeDivergences(row, shipsNothing, m)
-      .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}:${d.held}`] : []));
-    expect(derivedOnly(spineRow({ tyc: '4-1-1' }))).toEqual(['hip:90:free', 'hd:300:free', 'gl:GJ 9390A:free']);
-    expect(derivedOnly(spineRow({ tyc: '4-2-1' }))).toEqual(['hd:301:free', 'gl:GJ 3002:free']);
-    expect(derivedOnly(spineRow({ tyc: '2-1-1', hd: '60' }))).toEqual(['hip:30:free', 'hr:2:free']);
-    expect(derivedOnly(spineRow({ tyc: '7-7-1', hip: '20' }))).toEqual(['gl:GJ 165AB:free']);
+      .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));
+    expect(derivedOnly(spineRow({ tyc: '4-1-1' }))).toEqual(['hip:90', 'hd:300', 'gl:GJ 9390A']);
+    expect(derivedOnly(spineRow({ tyc: '4-2-1' }))).toEqual(['hd:301', 'gl:GJ 3002']);
+    expect(derivedOnly(spineRow({ tyc: '2-1-1', hd: '60' }))).toEqual(['hip:30', 'hr:2']);
+    expect(derivedOnly(spineRow({ tyc: '7-7-1', hip: '20' }))).toEqual(['gl:GJ 165AB']);
   });
 
   it('cites what HIP2\'s position found on an unwitnessed queue row', () => {
@@ -1138,7 +1137,8 @@ describe('codecs', () => {
         kind: 'pair-review', hip: 70, entries: ['1-1-1', '1-1-2'], reason: 'unwitnessed',
         position: { kind: 'several', tycs: ['1-1-1', '1-1-2'], separations: hip2Near },
       }),
-      merge({ kind: 'derived-only', cell: 'hd', value: '400', held: 'free' }),
+      merge({ kind: 'derived-only', cell: 'hd', value: '400', verdict: { queued: 'no-rule', held: false } }),
+      merge({ kind: 'derived-only', cell: 'hd', value: '401', verdict: { settled: 'shipped' } }),
       merge({
         kind: 'unlinked', cell: 'gl', witnessed: 'tyc+hip | gl', published: 'tyc | hip | gl',
         verdict: { queued: 'v70a-none' }, separations: [{ tyc: '1-1-1', separationArcsec: 20.71 }],
@@ -1152,7 +1152,7 @@ describe('codecs', () => {
     expect(ledger).toEqual(expect.arrayContaining([
       { ...ids, divergence: 'pair_moves', cells: 'hip', derived: '1-1-3', evidence: '5' },
       { ...ids, divergence: 'pair_moves', cells: 'hip', derived: '1-1-4', evidence: '1-1-4 0.013"|1-1-1 2.810"' },
-      { ...ids, divergence: 'derived_only', cells: 'hd', derived: '400', evidence: 'free' },
+      { ...ids, divergence: 'derived_only', cells: 'hd', derived: '400', evidence: 'free; no-rule' },
       { ...ids, divergence: 'unlinked', cells: 'gl', derived: 'tyc+hip | gl', evidence: 'tyc | hip | gl; v70a-none; v70a 20.7"' },
     ]));
     expect(pairReview).toEqual([{ ...ids, entries: ['1-1-1', '1-1-2'], reason: 'unwitnessed' }]);

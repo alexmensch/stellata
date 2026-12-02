@@ -2,9 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
-import { spineKeys } from '../../spine/primaries-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, simbadRefusedMoves,
+  applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -52,7 +51,7 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
     cns5ByHip: new Map([[20, ['GJ 1234']]]),
     v70aByHd: new Map([[300, ['GJ 1234']]]),
     cns5BySource: new Map(),
-    held: spineKeys(spine),
+    holders: shippedHolders(spine.map((r) => ({ ...shippedAsIs(r), originKey: `spine:${r.tyc}` }))),
     closePair: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
     positional: { v70a: () => null, tycho2: () => undefined },
   };
@@ -368,7 +367,7 @@ describe('mergeDivergences', () => {
 
   it('derives a shared HIP onto a HIP-less spine entry only when the pair rule names it', () => {
     const owned = divergences(row({ tyc: B }), mergeLinks(links({ [B]: 'S1' })));
-    expect(owned).toContainEqual({ kind: 'derived-only', cell: 'hip', value: '10', held: 'free' });
+    expect(owned).toContainEqual({ kind: 'derived-only', cell: 'hip', value: '10', verdict: { queued: 'no-rule', held: false } });
     const other = divergences(row({ tyc: A }), mergeLinks(links({ [B]: 'S1' })));
     expect(other.filter((x) => x.kind === 'derived-only' && x.cell === 'hip')).toEqual([]);
   });
@@ -377,11 +376,85 @@ describe('mergeDivergences', () => {
     const spine = [row({ tyc: '9-9-9', hr: '9' })];
     const d = divergences(row({ tyc: '2-2-2' }), mergeLinks(links({}), spine));
     expect(d).toEqual([
-      { kind: 'derived-only', cell: 'hip', value: '20', held: 'free' },
-      { kind: 'derived-only', cell: 'hd', value: '300', held: 'free' },
-      { kind: 'derived-only', cell: 'hr', value: '9', held: 'held' },
-      { kind: 'derived-only', cell: 'gl', value: 'GJ 1234', held: 'free' },
+      { kind: 'derived-only', cell: 'hip', value: '20', verdict: { queued: 'no-rule', held: false } },
+      { kind: 'derived-only', cell: 'hd', value: '300', verdict: { queued: 'close-pair-unanswered', held: false } },
+      { kind: 'derived-only', cell: 'hr', value: '9', verdict: { queued: 'no-rule', held: true } },
+      { kind: 'derived-only', cell: 'gl', value: 'GJ 1234', verdict: { queued: 'no-rule', held: false } },
     ]);
+  });
+
+  describe('settles a derived-only GJ by CNS5\'s row for the record\'s own source', () => {
+    const own = row({ tyc: '2-2-2', gaia_source_id: 'S2' });
+    const holder = row({ tyc: '9-9-9', gl: 'GJ 1234', gaia_source_id: 'S9' });
+    const other = row({ tyc: '8-8-8', gl: 'Gl 1234', gaia_source_id: 'S8' });
+    const gl = (spine: readonly SpineRow[], cns5: Record<string, string>, shipped = shippedAsIs(own)) => divergences(
+      own, { ...mergeLinks(links({}), spine), cns5BySource: new Map(Object.entries(cns5).map(([k, v]) => [k, [v]])) },
+      undefined, false, shipped,
+    ).flatMap((d) => (d.kind === 'derived-only' && d.cell === 'gl' ? [d.verdict] : []));
+
+    it('as shipped where the record already answers to it', () => {
+      expect(gl([], {}, { ...shippedAsIs(own), gl: 'GJ 1234' })).toEqual([{ settled: 'shipped' }]);
+    });
+    it('fills it where no other record ships it and CNS5 names the record', () => {
+      expect(gl([], { S2: 'GJ 1234' })).toEqual([{ fills: 'cns5-source' }]);
+      expect(gl([], {})).toEqual([{ queued: 'no-rule', held: false }]);
+    });
+    it('leaves it on the record that ships it where CNS5 names that record, in either GJ form', () => {
+      expect(gl([holder], { S9: 'GJ 1234' })).toEqual([{ holder: 'cns5-source' }]);
+      expect(gl([other], { S8: 'GJ 1234' })).toEqual([{ holder: 'cns5-source' }]);
+    });
+    it('moves it where CNS5 names this record and not the holder', () => {
+      expect(gl([holder], { S2: 'GJ 1234' })).toEqual([{ moves: 'cns5-source', from: 'spine:9-9-9' }]);
+    });
+    it('queues it where CNS5 names both records, neither, or two records ship it', () => {
+      expect(gl([holder], { S2: 'GJ 1234', S9: 'GJ 1234' })).toEqual([{ queued: 'both-confirmed', held: true }]);
+      expect(gl([holder], {})).toEqual([{ queued: 'no-rule', held: true }]);
+      expect(gl([holder, other], { S2: 'GJ 1234' })).toEqual([{ queued: 'several-holders', held: true }]);
+    });
+  });
+
+  it('fills an HD both of the record\'s TYC witnesses name, and never moves one off another record', () => {
+    const own = row({ tyc: '2-2-2', gaia_source_id: 'S2' });
+    const closePair = {
+      iv25Hds: () => new Set([300]),
+      simbadTycHd: new Map([['2-2-2', { hdIdents: ['300'], simbadOid: 1, mainId: null }]]),
+      simbadObjectOf: () => undefined,
+    };
+    const hd = (spine: readonly SpineRow[]) => divergences(own, { ...mergeLinks(links({}), spine), closePair })
+      .flatMap((x) => (x.kind === 'derived-only' && x.cell === 'hd' ? [x.verdict] : []));
+    expect(hd([])).toEqual([{ fills: 'close-pair-uncontested' }]);
+    expect(hd([row({ tyc: '9-9-9', hip: '90', hd: '300' })])).toEqual([{ queued: 'close-pair-held', held: true }]);
+  });
+
+  describe('derivedLabelEdits', () => {
+    const record = (originKey: string, cells: Partial<ShippedCells>) => ({
+      tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey, ...cells,
+    });
+    const derivedOnly = (cell: 'hd' | 'hr' | 'gl', value: string, verdict: unknown) =>
+      ({ kind: 'derived-only', cell, value, verdict }) as MergeDivergence;
+
+    it('puts a fill on its record and a move on its record, off the one it leaves', () => {
+      const edits = derivedLabelEdits([
+        { key: 'a', divergence: derivedOnly('hd', '300', { fills: 'close-pair-uncontested' }) },
+        { key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) },
+        { key: 'd', divergence: derivedOnly('hr', '9', { moves: 'v50-pair', from: 'e' }) },
+        { key: 'a', divergence: derivedOnly('gl', 'GJ 1', { queued: 'no-rule', held: false }) },
+      ], [record('a', {}), record('b', {}), record('c', { gl: 'Gl 854' }), record('d', {}), record('e', { hr: 9, hrAlt: [10] })]);
+      expect(Object.fromEntries([...edits].map(([k, r]) => [k, { hd: r.hd, hr: r.hr, hrAlt: r.hrAlt, gl: r.gl }]))).toEqual({
+        a: { hd: 300, hr: null, hrAlt: [], gl: null },
+        b: { hd: null, hr: null, hrAlt: [], gl: 'GJ 854' },
+        c: { hd: null, hr: null, hrAlt: [], gl: null },
+        d: { hd: null, hr: 9, hrAlt: [], gl: null },
+        e: { hd: null, hr: 10, hrAlt: [], gl: null },
+      });
+    });
+
+    it('refuses a fill into a filled cell, and a move off a record not shipping the value', () => {
+      expect(() => derivedLabelEdits([{ key: 'a', divergence: derivedOnly('hd', '300', { fills: 'close-pair-uncontested' }) }], [record('a', { hd: 5 })]))
+        .toThrow(/a takes hd 300 into a cell it already fills/);
+      expect(() => derivedLabelEdits([{ key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) }], [record('b', {}), record('c', {})]))
+        .toThrow(/moving gl GJ 854 off a record that does not ship it/);
+    });
   });
 
   it('reports the identifiers only AT-HYG associates, one divergence per cell', () => {

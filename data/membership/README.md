@@ -104,9 +104,11 @@ merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          pair_moves · derived_only · differs — with the
                          derived value and its witness. Its pair_moves rows
                          are the HIP moves onto another spine record the
-                         pair rule applies, which parity gate (i) reads; the
-                         other kinds move no manifest row and are the surface
-                         the switch off the spine settles
+                         pair rule applies, which parity gate (i) reads; a
+                         derived_only row is a GJ moved between records or a
+                         cell queued for review, and the other kinds move no
+                         manifest row: the surface the switch off the spine
+                         settles
                          (/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger).
 pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
