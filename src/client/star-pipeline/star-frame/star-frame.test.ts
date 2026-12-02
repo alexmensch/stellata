@@ -10,6 +10,7 @@ import { StarFrame } from './star-frame';
 import { buildSharedUniforms } from '../../frame/shared-uniforms';
 import { DEFAULT_FILTER } from '../../filters/filter-state';
 import { physSizeElisionBoundPx } from '../perceptual-disc/phys-size-elision-pure';
+import { FLAG_NO_LIGHT } from '../../../catalog-format/record/catalog-pure';
 
 const T_LOAD = julianEpochYearToT(2016.0);
 
@@ -60,6 +61,14 @@ describe('StarFrame construction', () => {
     expect(frame.logRadii[1]).toBeCloseTo(2, 12);
     expect(Array.from(frame.lumClassF32)).toEqual([255, 255]);
     expect(frame.maxPhysicalRadiusPc).toBeCloseTo(100 * R_SUN_PC, 12);
+  });
+
+  it('marks each no-light record in the iNoLight buffer', () => {
+    const catalog = makeCatalog([[1, 0, 0], [2, 0, 0], [3, 0, 0]]);
+    catalog.flags[1] = FLAG_NO_LIGHT;
+    const { frame } = makeFrame(catalog);
+
+    expect(Array.from(frame.noLight)).toEqual([0, 1, 0]);
   });
 
   it('fills the local buffer without firing the write callback', () => {

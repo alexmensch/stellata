@@ -32,7 +32,7 @@ src/client/webgpu/star/
                                only, each drawn indirect off its tier's
                                args slot.
   star-visibility-tsl.ts       The dust-independent prefilter's four
-                               terms, the two bounds re-tested after
+    (+ test)                   terms, the two bounds re-tested after
                                extinction, and the clock-independent form
                                the A_V cache gates on (README.md#dust-extinction--two-tiers-one-gate).
   star-vertex-tsl.ts           `solveStarTsl`, the per-star solve the
@@ -177,15 +177,18 @@ resolved star index — `tables.stat(self, field)` for the static record,
 ones, `av.element(self)` for extinction. The mirror reads the same tables
 at its `iSourceIdx`. Two kinds of table:
 
-- **The static record table** — the nine load-time scalars plus the two
-  pulsation components, interleaved once at construction into one float
-  table of `STAR_STATIC_STRIDE` (12) floats per star, roster order, pad
-  slot zero. The stride rounds the roster's eleven fields up to whole
-  vec4s for headroom, not for alignment — scalar reads out of a float
-  table need none — so a twelfth static field costs no bytes and a
-  thirteenth takes the stride to 16, costing a whole vec4 rather than a
-  slot: 16 B per star, 5.9 MiB at today's count. Built from the
-  catalogue and star-frame arrays; never written again.
+- **The static record table** — the nine load-time scalars, the two
+  pulsation components and `iNoLight`, interleaved once at construction
+  into one float table of `STAR_STATIC_STRIDE` (12) floats per star,
+  roster order. The roster's twelve fields fill the stride exactly — whole
+  vec4s, not for alignment, since scalar reads out of a float table need
+  none — so a thirteenth static field takes the stride to 16, costing a
+  whole vec4 rather than a slot: 16 B per star, 5.9 MiB at today's count.
+  Built from the catalogue and star-frame arrays; never written again.
+  `iNoLight` is 1 on a [no-light record](/src/catalog-format/record/README.md#no-light-records), and
+  `starVisibilityTsl`'s `alive()` refuses it ahead of the other four
+  terms, so the compaction kernel never lists it, no pass draws it, chart
+  mode included, and the extinction cache never marches it.
 - **The forwarded tables** — `iPosition`, `iCompositeSuppress`,
   `iEclipseDim`, `iSuppressPulsation`. `StarPipeline` builds them through
   `../../star-pipeline/star-source-attributes.ts` as plain

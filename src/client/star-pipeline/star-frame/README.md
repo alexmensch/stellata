@@ -50,7 +50,8 @@ actually are:
   `bucketEpochJyr` bucket and reports the focal star's space-motion
   delta so the shell can translate the camera by it.
 - **Derived per-instance buffers.** `logRadii`, `lumClassF32`,
-  `distSol`, `teffApsis`, and `maxPhysicalRadiusPc`, all computed
+  `distSol`, `teffApsis`, `noLight` (the `iNoLight` table field, from
+  the record's [no-light flag](/src/catalog-format/record/README.md#no-light-records)) and `maxPhysicalRadiusPc`, all computed
   off the *advanced* positions, so `StarPipeline`'s attributes and
   every downstream consumer inherit current-epoch positions by
   construction.

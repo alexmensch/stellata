@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { julianYearOfJd } from '../../../astro-core/precession';
 import { sortedDistRange } from '../../camera/controls/star-geometry';
 import type { Catalog } from '../../loaders/catalog-loader';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import { mergeSortedByDistance } from './star-frame-pure';
 import {
   advancePositionsToEpoch,
@@ -64,6 +65,8 @@ export class StarFrame {
   readonly distSol: Float32Array;
   /** Per-star best Apsis Teff (K); 0 = no Apsis solution. */
   readonly teffApsis: Float32Array;
+  /** 1 on a no-light record, else 0 — the `iNoLight` table field. */
+  readonly noLight: Float32Array;
   /** Largest physicalRadius in the catalog, in pc, at each star's pulsation
    *  PEAK — a window solved from it must not move as a star breathes
    *  (`../../camera/controls/README.md#the-live-versus-peak-pair-and-which-one-a-caller-owes`). The
@@ -128,6 +131,7 @@ export class StarFrame {
     this.lumClassF32 = new Float32Array(catalog.count);
     this.distSol = new Float32Array(catalog.count).fill(Infinity);
     this.teffApsis = new Float32Array(catalog.count);
+    this.noLight = new Float32Array(catalog.count);
     this.localPositions = new Float32Array(catalog.count * 3);
     this.sortedByDistFromSol = new Uint32Array(catalog.count);
     // Both sentinels: README.md#absorbing-a-chunk.
@@ -179,6 +183,7 @@ export class StarFrame {
       const z = catalog.positions[i * 3 + 2];
       this.distSol[i] = Math.sqrt(x * x + y * y + z * z);
       this.teffApsis[i] = bestApsisTeff(catalog.teffGspphot[i], catalog.teffGspspec[i]);
+      this.noLight[i] = recordHasLight(catalog.flags[i]) ? 0 : 1;
     }
     this._maxPhysicalRadiusPc = maxPhysicalRadius * R_SUN_PC;
     this.derivedCount = end;
