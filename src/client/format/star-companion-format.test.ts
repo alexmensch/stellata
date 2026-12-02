@@ -6,11 +6,13 @@ import {
 import { FLAG_HAS_ORBIT, FLAG_HAS_INCLINATION } from '../../catalog-format/binaries/binaries-format';
 import { makeBinaries, makeRelation } from '../binaries/binary-relation-fixture';
 import { lateReady } from '../util/late/late-fixture';
+import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
 import {
   collapsedClusterIndices,
   companionLines,
   companionNames,
   companionOfLines,
+  NOT_DRAWN_SUFFIX,
   resolveStarName,
   systemMemberIndices,
   type CompanionFormatContext,
@@ -30,6 +32,7 @@ function ctxOf(
     starLabels: LABELS,
     gaiaSourceId: new BigUint64Array(4),
     sid: new Uint32Array([101, 102, 103, 104]),
+    flags: new Uint8Array(4),
     binaries: lateReady(makeBinaries(rels)).state(),
     nowJd: J2000_JD,
     ...over,
@@ -186,6 +189,15 @@ describe('companionNames / companionLines', () => {
 
   it('names every companion the star is primary of, in relation order', () => {
     expect(companionNames(0, ctxOf(rels))).toEqual(['Sirius B', 'Sirius C']);
+  });
+
+  it('marks a no-light companion as not drawn, keeping its label', () => {
+    const flags = Uint8Array.from([0, 0, FLAG_NO_LIGHT, 0]);
+    expect(companionNames(0, ctxOf(rels, { flags }))).toEqual([
+      'Sirius B',
+      `Sirius C${NOT_DRAWN_SUFFIX}`,
+    ]);
+    expect(NOT_DRAWN_SUFFIX).toBe(' — not drawn, brightness not measured');
   });
 
   it('returns nothing for a star that is nobody’s primary', () => {

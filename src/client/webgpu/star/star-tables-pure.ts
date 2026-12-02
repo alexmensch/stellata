@@ -3,9 +3,7 @@
 
 import { STAR_STATIC_FIELDS, type StarStaticField } from '../star-attribute-roster';
 
-/** Padded to whole vec4s for headroom, not alignment — scalar reads out of a
- *  float table need none. A twelfth static field costs no bytes; a thirteenth
- *  takes the stride to 16, so sixteen bytes per star. */
+/** README.md#star-tables--every-per-star-field-is-a-storage-read. */
 export const STAR_STATIC_STRIDE = Math.ceil(STAR_STATIC_FIELDS.length / 4) * 4;
 
 export function staticSlot(field: StarStaticField): number {
@@ -21,7 +19,7 @@ export function staticElement(idx: number, field: StarStaticField): number {
 
 export type StaticFieldSources = Readonly<Record<StarStaticField, ArrayLike<number>>>;
 
-/** Pad slots stay 0. */
+/** Any pad slot stays 0. */
 export function buildStaticTable(sources: StaticFieldSources, count: number): Float32Array {
   const table = new Float32Array(count * STAR_STATIC_STRIDE);
   writeStaticTable(sources, table, count, 0, count);
@@ -29,7 +27,7 @@ export function buildStaticTable(sources: StaticFieldSources, count: number): Fl
 }
 
 /** `buildStaticTable` over one record window. The table is a COPY of the
- *  eleven source columns, so a progressive load that refills the columns
+ *  twelve source columns, so a progressive load that refills the columns
  *  alone never reaches the GPU — the window has to be re-interleaved and
  *  its range flagged on the storage attribute. */
 export function writeStaticTable(

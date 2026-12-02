@@ -33,7 +33,7 @@ export type BinaryStarAttributes =
   Pick<StarSourceAttributes, 'iPositionAttr' | 'iCompositeSuppressAttr' | 'iEclipseDimAttr'>;
 
 export interface BinariesAttachmentDeps {
-  catalog: Pick<Catalog, 'count' | 'positions' | 'velocities' | 'absmag' | 'physicalRadius'>;
+  catalog: Pick<Catalog, 'count' | 'positions' | 'velocities' | 'absmag' | 'flags' | 'physicalRadius'>;
   basePositions: Float32Array;
   localPositions: Float32Array;
   /** Built over `sourceArrays()`, so it can only be read after construction. */
@@ -88,6 +88,7 @@ export class BinariesAttachment {
       whenReady(this.attached.state(), (a) => a.data, null),
       deps.focusedStar(),
       deps.catalog.positions,
+      deps.catalog.flags,
     );
     this.unsubscribe = [deps.onFocus(refreshOrbitPaths), this.data.observe(refreshOrbitPaths)];
     this.entry = {
@@ -136,6 +137,7 @@ export class BinariesAttachment {
       basePositions: this.deps.basePositions,
       velocities: catalog.velocities,
       absoluteMags: catalog.absmag,
+      flags: catalog.flags,
       localPositions,
       compositeSuppress: this.compositeSuppress,
       iPositionAttr: attrs.iPositionAttr,
@@ -147,6 +149,7 @@ export class BinariesAttachment {
       absolutePositions: catalog.positions,
       localPositions,
       absoluteMags: catalog.absmag,
+      flags: catalog.flags,
       physicalRadiusSolar: catalog.physicalRadius,
       eclipseDimBuffer: this.eclipseDim,
       iEclipseDimAttr: attrs.iEclipseDimAttr,

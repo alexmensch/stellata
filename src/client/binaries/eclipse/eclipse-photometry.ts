@@ -19,6 +19,7 @@ import {
 import { DirtyItemUploader } from '../../util/attribute-upload';
 import { AU_PC, R_SUN_PC } from '../../../astro-core/astronomy-constants';
 import { tToJdUt } from '../../solar-system/time/time';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import {
   VISIBILITY_HORIZON_PC,
   ECLIPSE_DIM_TAU_S,
@@ -42,6 +43,8 @@ export interface EclipsePhotometryFieldOptions {
   localPositions: Float32Array;
   /** Catalog-wide absolute magnitudes; drives the primary-visibility LOD. */
   absoluteMags: Float32Array;
+  /** Catalog record flags; a pair with a no-light member is never cached. */
+  flags: Uint8Array;
   /** Promoted to parsecs through `R_SUN_PC` at cache build. */
   physicalRadiusSolar: Float32Array;
   /** Per-instance multiplicative dim factor on the back component's flux.
@@ -317,12 +320,13 @@ export class EclipsePhotometryField {
   private buildCache(): Int32Array {
     const abs = this.opts.absolutePositions;
     const radSolar = this.opts.physicalRadiusSolar;
-    const orbitCaches = buildOrbitRelationCaches(
-      this.opts.binaries,
-      abs,
-    );
+    const { binaries, flags } = this.opts;
+    const orbitCaches = buildOrbitRelationCaches(binaries, abs).filter((orbit) => {
+      const r = binaries.relations[orbit.relationIdx];
+      return recordHasLight(flags[r.primaryIdx]) && recordHasLight(flags[r.secondaryIdx]);
+    });
     for (const orbit of orbitCaches) {
-      const r = this.opts.binaries.relations[orbit.relationIdx];
+      const r = binaries.relations[orbit.relationIdx];
       const pBase = r.primaryIdx * 3;
       const rPriPc = radSolar[r.primaryIdx] * R_SUN_PC;
       const rSecPc = radSolar[r.secondaryIdx] * R_SUN_PC;
@@ -352,6 +356,6 @@ export class EclipsePhotometryField {
         sinLimit,
       });
     }
-    return orbitMemberSlots(orbitCaches, this.opts.binaries);
+    return orbitMemberSlots(orbitCaches, binaries);
   }
 }

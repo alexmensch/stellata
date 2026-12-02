@@ -134,7 +134,10 @@ observe mode.
 tier re-rank + within-kind dedup over stars + Sol's planets + every
 kind-module row — clouds, Local Group objects, boundary shells, and
 the deep-space probes arrive via each module's `searchEntries()` leg,
-so the runner takes no per-kind parameters). Fuzzy hits re-rank at equal (bucketed) Fuse score: exact
+so the runner takes no per-kind parameters). A
+[no-light star](../star-pipeline/README.md#no-light-stars) answers no query:
+the runner leaves it out of the Fuse corpus, the Flamsteed hits and every
+direct-ID result, so its index row and identifier maps stay as built. Fuzzy hits re-rank at equal (bucketed) Fuse score: exact
 label > query-is-prefix > plain name/alias > constellation-expansion
 label ("Gamma Andromeda" — fuzzy-searchable but never outranking the
 Andromeda Galaxy for the bare constellation-name query), then shorter
@@ -280,7 +283,8 @@ dispatching to it has to admit both, where its three siblings take bare digits.
 `GL_QUERY_RE` and `normalizeGlKey` build off one `GL_PREFIX`, so the spellings
 the dispatcher accepts and the one the key strips cannot drift apart.
 
-**Gliese is the one identifier form whose miss falls through to fuzzy**, and
+**Gliese is the one identifier form whose miss falls through to fuzzy** — a
+hit on a no-light record counts as a miss — and
 the three above it are right to answer empty. A component holding no
 designation of its own borrows its anchor's Gliese base and appends its letter
 — `GJ 3915 Ab`, `Gl 791.2 B` — so that string is a label the composer emitted,

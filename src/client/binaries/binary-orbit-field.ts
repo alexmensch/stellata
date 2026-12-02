@@ -20,6 +20,7 @@ import {
   VISIBILITY_HORIZON_PC,
 } from './binary-tuning';
 import { apparentMagnitude, SOFT_TAPER_MARGIN_MAG } from '../../astro-core/perceptual-magnitude';
+import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 import {
   CADENCE_REPORT_STILL,
   fasterRate,
@@ -43,6 +44,8 @@ export interface BinaryOrbitFieldOptions {
   /** Catalog-wide absolute magnitudes, length = catalog.count. Drives
    *  the per-relation primary-visibility LOD. */
   absoluteMags: Float32Array;
+  /** Catalog record flags, length = catalog.count. */
+  flags: Uint8Array;
   /** The star pipeline's `iPosition` attribute backs this buffer. Mutated
    *  in place each frame for active relations. */
   localPositions: Float32Array;
@@ -72,6 +75,11 @@ export class BinaryOrbitField {
   private focalDepRelIdx = new Set<number>();
   private focalDepIdx: number | null = null;
   private readonly walkOrder: readonly number[];
+  /** Per cache slot: the member whose magnitude gates the pair, or -1 when
+   *  neither member has light. README.md#walk-active-lod. */
+  private readonly gateStar: Int32Array;
+  /** README.md#walk-active-lod. */
+  private readonly mergesWhenCollapsed: Uint8Array;
   // liveAbsoluteInto's replay slots, retained across calls; an entry whose
   // `gen` is not the current call's has not been reset for it yet.
   private slotLive = new Map<number, LiveSlot>();
@@ -129,6 +137,17 @@ export class BinaryOrbitField {
       opts.absolutePositions,
     );
     this.walkOrder = this.relations.map((rc) => rc.relationIdx);
+    this.gateStar = Int32Array.from(this.relations, (rc) => {
+      const r = opts.binaries.relations[rc.relationIdx];
+      if (recordHasLight(opts.flags[r.primaryIdx])) return r.primaryIdx;
+      if (recordHasLight(opts.flags[r.secondaryIdx])) return r.secondaryIdx;
+      return -1;
+    });
+    this.mergesWhenCollapsed = Uint8Array.from(this.relations, (rc) => {
+      const r = opts.binaries.relations[rc.relationIdx];
+      return recordHasLight(opts.flags[r.primaryIdx]) && recordHasLight(opts.flags[r.secondaryIdx])
+        ? 1 : 0;
+    });
     const memberSlots = orbitMemberSlots(this.relations, opts.binaries);
     this.positionUploader = new DirtyItemUploader(opts.iPositionAttr, memberSlots);
     this.suppressUploader = new DirtyItemUploader(opts.iCompositeSuppressAttr, memberSlots);
@@ -273,7 +292,9 @@ export class BinaryOrbitField {
         const dz = aPz - cameraPos.z;
         const dCamPc = Math.sqrt(dx * dx + dy * dy + dz * dz);
         if (dCamPc > VISIBILITY_HORIZON_PC) continue;
-        const appMag = apparentMagnitude(absMags[pIdx], dCamPc);
+        const gateIdx = this.gateStar[i];
+        if (gateIdx < 0) continue;
+        const appMag = apparentMagnitude(absMags[gateIdx], dCamPc);
         if (appMag > thresholdMag + SOFT_TAPER_MARGIN_MAG) continue;
         activeCount++;
         // Peak angular separation envelope. AU / pc converts to arcsec
@@ -287,7 +308,7 @@ export class BinaryOrbitField {
           // ΔR) — same anchor as the active walk, so crossing the gate never
           // steps the secondary by baseDiffPc − bakedDiff. aPx carries any
           // parent perturbation, which the secondary inherits.
-          suppress[sIdx] = 1;
+          suppress[sIdx] = this.mergesWhenCollapsed[i];
           local[sBase + 0] = aPx + rc.baseDiffPc.x;
           local[sBase + 1] = aPy + rc.baseDiffPc.y;
           local[sBase + 2] = aPz + rc.baseDiffPc.z;

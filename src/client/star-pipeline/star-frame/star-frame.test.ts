@@ -10,6 +10,7 @@ import { StarFrame } from './star-frame';
 import { buildSharedUniforms } from '../../frame/shared-uniforms';
 import { DEFAULT_FILTER } from '../../filters/filter-state';
 import { physSizeElisionBoundPx } from '../perceptual-disc/phys-size-elision-pure';
+import { FLAG_NO_LIGHT } from '../../../catalog-format/record/catalog-pure';
 
 const T_LOAD = julianEpochYearToT(2016.0);
 
@@ -62,6 +63,14 @@ describe('StarFrame construction', () => {
     expect(frame.maxPhysicalRadiusPc).toBeCloseTo(100 * R_SUN_PC, 12);
   });
 
+  it('marks each no-light record in the iNoLight buffer', () => {
+    const catalog = makeCatalog([[1, 0, 0], [2, 0, 0], [3, 0, 0]]);
+    catalog.flags[1] = FLAG_NO_LIGHT;
+    const { frame } = makeFrame(catalog);
+
+    expect(Array.from(frame.noLight)).toEqual([0, 1, 0]);
+  });
+
   it('fills the local buffer without firing the write callback', () => {
     // The callback is a GPU-upload side channel and the shell builds the
     // pipeline it uploads to AFTER this class, so a notify here dereferences
@@ -90,6 +99,23 @@ describe('StarFrame construction', () => {
     walked = [];
     frame.forEachStarNearCamera(1e6, (i) => { walked.push(i); return false; });
     expect(walked.sort()).toEqual([0, 1, 2]);
+  });
+
+  it('leaves no-light records out of the proximity index and the radius bound', () => {
+    const catalog = makeCatalog([[3, 0, 0], [0, 5, 0], [0, 0, 7], [9, 0, 0]], [1, 500, 2, 3], 2);
+    catalog.flags[1] = FLAG_NO_LIGHT;
+    catalog.flags[2] = FLAG_NO_LIGHT;
+    const { frame } = makeFrame(catalog);
+    catalog.loadedCount = 4;
+    frame.absorbRecords();
+
+    expect(Array.from(frame.sortedByDistFromSol.subarray(0, 2))).toEqual([0, 3]);
+    expect(Array.from(frame.sortedDistFromSol)).toEqual([3, 9, Infinity, Infinity]);
+    const walked: number[] = [];
+    frame.forEachStarNearCamera(1e6, (i) => { walked.push(i); return false; });
+    expect(walked).toEqual([0, 3]);
+    expect(frame.maxPhysicalRadiusPc).toBeCloseTo(3 * R_SUN_PC, 12);
+    expect(Array.from(frame.distSol)).toEqual([3, 5, 7, 9]);
   });
 
   it('snapshots an immutable J2016.0 baseline and advances the catalog to t', () => {

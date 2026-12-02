@@ -93,7 +93,7 @@ emissivity counts them twice. The band therefore multiplies the emissivity
 at each step by one minus the catalogue's measured share of the model's
 light there — a table over distance from Sol and |sin b|, read off the
 built catalogue ([The resolution hole](/src/astro-core/milkyway/calibration/README.md#the-resolution-hole--the-band-marches-the-model-minus-the-drawn-stars)).
-At V ≤ 11 the hole removes **<!-- count:milkyway-sightlines/holeShareOfModelPct d2 -->0.35<!-- /count --> %** of the model's
+At V ≤ 11 the hole removes **<!-- count:milkyway-sightlines/holeShareOfModelPct d2 -->0.34<!-- /count --> %** of the model's
 light over the tabulated volume — about the catalogue's own light there,
 the shell average being blind to structure in longitude — while the
 catalogue carries **<!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->77<!-- /count --> %** of [Leinert 1998](/data/papers/index.md#leinert1998)'s total starlight at the pole, where

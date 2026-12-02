@@ -155,7 +155,11 @@ over `TargetKind` — **adding a focusable kind without a provider fails
 `tsc`**, the same compile-time contract `FocusCardProviders` and
 `KIND_TRAITS` carry; `focus-target.test.ts` pins all of them with
 `@ts-expect-error`. Each provider holds every per-kind leg the
-kind-agnostic code dispatches through: `anchorInto` (absolute recentre
+kind-agnostic code dispatches through: `focusable` (whether the object
+may take focus at all — `FocusController.locateFocusable` refuses every
+entry, `flyTo` / `setOrbitTarget` / `makeFocusTarget`, on false, so the
+geometry legs stay truthful for an object that answers it; kinds whose
+every loaded object qualifies share `EVERY_OBJECT_FOCUSABLE`), `anchorInto` (absolute recentre
 anchor), `localPositionInto`, `focusParkDistance` (the landing distance
 of every park), `orbitFloor` (the manual-zoom floor a focus applies),
 `arrivalRadiusPc` (angular-size ease input; null → log-d fallback),

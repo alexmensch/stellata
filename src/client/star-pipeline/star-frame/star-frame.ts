@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { julianYearOfJd } from '../../../astro-core/precession';
 import { sortedDistRange } from '../../camera/controls/star-geometry';
 import type { Catalog } from '../../loaders/catalog-loader';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import { mergeSortedByDistance } from './star-frame-pure';
 import {
   advancePositionsToEpoch,
@@ -64,6 +65,8 @@ export class StarFrame {
   readonly distSol: Float32Array;
   /** Per-star best Apsis Teff (K); 0 = no Apsis solution. */
   readonly teffApsis: Float32Array;
+  /** 1 on a no-light record, else 0 — the `iNoLight` table field. */
+  readonly noLight: Float32Array;
   /** Largest physicalRadius in the catalog, in pc, at each star's pulsation
    *  PEAK — a window solved from it must not move as a star breathes
    *  (`../../camera/controls/README.md#the-live-versus-peak-pair-and-which-one-a-caller-owes`). The
@@ -74,12 +77,12 @@ export class StarFrame {
    *  `iPosition` attribute. Rewritten in place. */
   readonly localPositions: Float32Array;
 
-  /** Catalog indices ordered by ascending distance from Sol, with that
-   *  distance in the parallel array. Sol distance is intrinsic (absolute
-   *  catalog positions) and therefore stable across floating-origin
-   *  recenters, so the index is built once. `sortedDistRange` slices it
-   *  for the near-camera walk here and for the Picker's distSol-filter
-   *  window. */
+  /** Drawn catalog indices — no-light records left out — ordered by
+   *  ascending distance from Sol, with that distance in the parallel
+   *  array. Sol distance is intrinsic (absolute catalog positions) and
+   *  therefore stable across floating-origin recenters, so the index is
+   *  built once. `sortedDistRange` slices it for the near-camera walk here
+   *  and for the Picker's distSol-filter window. */
   readonly sortedByDistFromSol: Uint32Array;
   readonly sortedDistFromSol: Float32Array;
 
@@ -106,6 +109,8 @@ export class StarFrame {
   /** Records folded into the derived buffers and the proximity index so
    *  far — `catalog.loadedCount` at the last `absorbRecords`. */
   private derivedCount = 0;
+  /** Slots of the proximity index filled — the drawn records among them. */
+  private indexedCount = 0;
 
   constructor(opts: StarFrameOptions) {
     const { catalog, uniforms, worldOffset, cameraPosition, t, onLocalPositionsWritten } = opts;
@@ -128,6 +133,7 @@ export class StarFrame {
     this.lumClassF32 = new Float32Array(catalog.count);
     this.distSol = new Float32Array(catalog.count).fill(Infinity);
     this.teffApsis = new Float32Array(catalog.count);
+    this.noLight = new Float32Array(catalog.count);
     this.localPositions = new Float32Array(catalog.count * 3);
     this.sortedByDistFromSol = new Uint32Array(catalog.count);
     // Both sentinels: README.md#absorbing-a-chunk.
@@ -168,23 +174,26 @@ export class StarFrame {
 
     let maxPhysicalRadius = this._maxPhysicalRadiusPc / R_SUN_PC;
     for (let i = first; i < end; i++) {
+      const lit = recordHasLight(catalog.flags[i]);
       const r = Math.max(catalog.physicalRadius[i], MIN_PHYSICAL_RADIUS_R_SUN);
       this.logRadii[i] = Math.log10(r);
       const rPeak = r * peakAmplitudeFactor(
         catalog.pulsRho[i], catalog.amplitudeMag[i], catalog.periodDays[i]);
-      if (rPeak > maxPhysicalRadius) maxPhysicalRadius = rPeak;
+      if (lit && rPeak > maxPhysicalRadius) maxPhysicalRadius = rPeak;
       this.lumClassF32[i] = catalog.luminosityClass[i];
       const x = catalog.positions[i * 3];
       const y = catalog.positions[i * 3 + 1];
       const z = catalog.positions[i * 3 + 2];
       this.distSol[i] = Math.sqrt(x * x + y * y + z * z);
       this.teffApsis[i] = bestApsisTeff(catalog.teffGspphot[i], catalog.teffGspspec[i]);
+      this.noLight[i] = lit ? 0 : 1;
     }
     this._maxPhysicalRadiusPc = maxPhysicalRadius * R_SUN_PC;
     this.derivedCount = end;
 
-    mergeSortedByDistance(
-      this.distSol, this.sortedByDistFromSol, this.sortedDistFromSol, first, end,
+    this.indexedCount = mergeSortedByDistance(
+      this.distSol, this.sortedByDistFromSol, this.sortedDistFromSol,
+      this.indexedCount, first, end, (i) => recordHasLight(catalog.flags[i]),
     );
     // Only the new window needs writing — the prefix already sits at this
     // origin — unless an epoch advance left the whole buffer stale, in

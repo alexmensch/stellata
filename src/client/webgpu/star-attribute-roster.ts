@@ -8,7 +8,7 @@
 export const STAR_STATIC_FIELDS = [
   'iAbsmag', 'iCi', 'iSpectClass', 'iLogRadius', 'iPeriodDays',
   'iAmplitudeMag', 'iLumClass', 'iDistSol', 'iTeffApsis',
-  'iPulsRho', 'iPulsColorSwing',
+  'iPulsRho', 'iPulsColorSwing', 'iNoLight',
 ] as const;
 
 export type StarStaticField = (typeof STAR_STATIC_FIELDS)[number];
