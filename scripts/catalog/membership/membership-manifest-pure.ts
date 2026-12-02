@@ -135,10 +135,11 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     row, merged.rows[i], mergeLinks, decided.get(i), received.has(i),
   ).map((divergence) => ({ key: keyOf(i), divergence })));
   const merge: KeyedOutcome[] = divergences.map(({ key, divergence }) => ({ key, outcome: { kind: 'merge', divergence } }));
-  // The pair rule's SIMBAD check read these records' labels as merged, so none of its records may be edited.
   const edits = derivedLabelEdits(divergences, merged.rows);
   for (const i of [...decided.keys(), ...received]) {
-    if (edits.has(keyOf(i))) throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record and takes no label edit`);
+    if (edits.has(keyOf(i))) {
+      throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
+    }
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, settlement.rows, edits);
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
