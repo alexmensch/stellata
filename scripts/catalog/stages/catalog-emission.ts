@@ -77,7 +77,8 @@ export interface PreAllocation {
   readonly promotion: Omit<PromotionStage, 'promoted'>;
   readonly sorted: Sorted<Star>;
   readonly multiplesRows: MultiplesTsvRow[];
-  /** Each record's apparent-V sort key, in record order. */
+  /** Each lit record's apparent-V sort key, in record order — the
+   *  no-light tail takes none (/src/catalog-format/record/README.md#record-order). */
   readonly sortedKey: readonly number[];
   readonly passes: SortedPasses;
   readonly apsisMap: ReadStarsInputs['apsisMap'];
@@ -154,7 +155,8 @@ type EmissionOf<T> = T extends StageLineageSpec<infer F, infer S> ? StageLineage
 
 interface CatalogEmissionInputs {
   readonly catalog: Finalised;
-  /** Each record's apparent-V sort key, in record order. */
+  /** Each lit record's apparent-V sort key, in record order — the
+   *  no-light tail takes none (/src/catalog-format/record/README.md#record-order). */
   readonly sortedKey: readonly number[];
   readonly encoded: EncodedCatalog;
   readonly apsisMap: ReadStarsInputs['apsisMap'];
@@ -204,7 +206,7 @@ function assembleEmission({
   // /src/catalog-format/record/README.md#on-disk-transport-chunking is measured from this line.
   const chunkRows = chunkBytes.map((_, i) => {
     const n = recordsThroughChunk(i);
-    return `${i} ${n} records to V ${sortedKey[n - 1]?.toFixed(2) ?? '—'}`;
+    return `${i} ${n} records to V ${sortedKey[Math.min(n, sortedKey.length) - 1]?.toFixed(2) ?? '—'}`;
   });
   console.log(`  transport chunks — ${chunkRows.join(' · ')}`);
   const sidSuccessors = sidSuccessorPairs(sidEvents);
