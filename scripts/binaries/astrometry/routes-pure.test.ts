@@ -18,6 +18,7 @@ import { angularSeparationArcsec, raDecFromUnitVector, unitVectorFromRaDec } fro
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 import type { GlieseMeasurement } from '../load/manifest-stars-pure';
 import { GLIESE } from '../../catalog/gliese-source';
+import { GL_863_1_A } from '../../catalog/gliese-fixture';
 import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
 
 const hip2Map = (rows: readonly (readonly [number, Partial<Hip2AstrometryRow>])[]): Map<number, Hip2AstrometryRow> =>
@@ -120,16 +121,16 @@ describe('routeAstrometry', () => {
 });
 
 describe('routeAstrometry — the Gliese route', () => {
-  const GL_863_1_A = { raB1950Deg: 337.708, decB1950Deg: 53.535, pmArcsecYr: 1.318, pmPaDeg: 86.1 };
-  const v70a = (astrometryB1950: GlieseMeasurement['astrometryB1950'] = GL_863_1_A): GlieseMeasurement =>
-    ({ parallax: { mas: 45.8, errMas: 3.0 }, astrometryB1950, ref: sourceRowRef(GLIESE, '863.1A') });
-  const positionOnly = gaia5pRow({ sourceId: '1000', raDeg: 338.2468, decDeg: 53.7951, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
+  const v70a = (astrometryB1950: GlieseMeasurement['astrometryB1950'] = GL_863_1_A.astrometryB1950): GlieseMeasurement =>
+    ({ parallax: GL_863_1_A.parallax, astrometryB1950, ref: sourceRowRef(GLIESE, GL_863_1_A.key) });
+  const { raDeg, decDeg } = GL_863_1_A.gaiaJ2016;
+  const positionOnly = gaia5pRow({ sourceId: '1000', raDeg, decDeg, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
 
   it('reads V/70A\'s own place, carried to J2000, for a HIP neither Gaia nor HIP2 measures (22329+5348 A)', () => {
     const a = measured(routeAstrometry(resolved({ hip: 111293 }), null, indices({ hipToGliese: new Map([[111293, v70a()]]) })));
-    const at = v70aJ2000At(GL_863_1_A, 2000);
+    const at = v70aJ2000At(GL_863_1_A.astrometryB1950, 2000);
     expect(a).toMatchObject({
-      astrometryVia: 'gliese_trigonometric', parallaxMas: 45.8, parallaxErrorMas: 3.0, refEpoch: 2000,
+      astrometryVia: 'gliese_trigonometric', parallaxMas: GL_863_1_A.parallax.mas, parallaxErrorMas: GL_863_1_A.parallax.errMas, refEpoch: 2000,
       raDeg: at.raDeg, decDeg: at.decDeg, pmraMasyr: at.pmRaMasyr, pmdecMasyr: at.pmDecMasyr,
     });
     expect(a.from.map(sourceRowRefText)).toEqual(['v70a:863.1A']);
@@ -139,9 +140,9 @@ describe('routeAstrometry — the Gliese route', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
       srcToAstrometry: astrometryMap([positionOnly]), srcToGliese: new Map([['1000', v70a()]]),
     })));
-    const at = v70aJ2000At(GL_863_1_A, 2016);
+    const at = v70aJ2000At(GL_863_1_A.astrometryB1950, 2016);
     expect(a).toMatchObject({
-      astrometryVia: 'gliese_trigonometric', raDeg: 338.2468, decDeg: 53.7951, refEpoch: 2016, parallaxMas: 45.8,
+      astrometryVia: 'gliese_trigonometric', raDeg, decDeg, refEpoch: 2016, parallaxMas: GL_863_1_A.parallax.mas,
       pmraMasyr: at.pmRaMasyr, pmdecMasyr: at.pmDecMasyr,
     });
     expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);

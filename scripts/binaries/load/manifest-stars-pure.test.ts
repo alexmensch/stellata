@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { angularSeparationArcsec, unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pRow } from './load-fixture';
 import { emptyGlieseIndex, parseGlieseTsv } from '../../catalog/gliese-parse-pure';
-import { glieseTsv } from '../../catalog/gliese-fixture';
+import { GL_863_1_A, GL_863_1_A_TSV_ROW, glieseTsv } from '../../catalog/gliese-fixture';
 import { GLIESE } from '../../catalog/gliese-source';
 import { hip2At } from '../resolve/resolve-fixture';
 import { buildManifestIndex, type ManifestPositionSources } from './manifest-stars-pure';
@@ -52,13 +52,13 @@ describe('buildManifestIndex', () => {
 
   it('keys each record\'s V/70A trigonometric parallax on its HIP and its source, never an estimated one', () => {
     const gliese = parseGlieseTsv(glieseTsv(
-      ['Gl 863.1', 'A', '10.84', '', '', '45.8', '3.0', '', '', '337.708', '53.535', '1.318', '86.1'].join('\t'),
+      GL_863_1_A_TSV_ROW,
       ['Gl 9', '', '9.0', '', '', '20.0', '4.0', 'r'].join('\t'),
     ), GLIESE);
     const idx = index([
       record({ hip: 111293, gl: 'Gl 863.1A' }), record({ gaiaSourceId: '5', gl: 'Gl 863.1A' }), record({ hip: 9, gl: 'Gl 9' }),
     ], sources(), gliese);
-    expect(idx.hipToGliese.get(111293)?.parallax).toEqual({ mas: 45.8, errMas: 3.0 });
+    expect(idx.hipToGliese.get(111293)?.parallax).toEqual(GL_863_1_A.parallax);
     expect(idx.srcToGliese.get('5')?.ref.row).toBe('863.1A');
     expect(idx.hipToGliese.has(9)).toBe(false);
   });

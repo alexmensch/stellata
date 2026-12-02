@@ -194,7 +194,9 @@ scripts/catalog/
   gliese-fixture.ts               Test-only V/70A table text, its header
                                   written once for the spine/ and
                                   membership/ suites, and the GlieseRow
-                                  builder distance/ and parse/ suites use.
+                                  builder distance/ and parse/ suites use;
+                                  Gl 863.1 A (GL_863_1_A) for the V/70A
+                                  astrometry and binaries Gliese-route suites.
   catalog-lookup.ts (+ test)      Reads a built catalog back (loadCatalog) — the
                                   shared reader for verify-catalog, the frozen
                                   corpora, validate-simbad-sample, trace.
