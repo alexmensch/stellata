@@ -7,11 +7,20 @@ import {
 } from '../../util/sources/row-ref-pure';
 import { readTable, tableLineReader, type TableRow } from '../../util/tsv/table-pure';
 
+/** A solution that fits parallax and proper motion, with the colour its fit used: measured for a 5p, fitted for a 6p. */
+export type GaiaFittedSolution =
+  | { readonly kind: 'five-parameter'; readonly nuEffUsedInAstrometry: number }
+  | { readonly kind: 'six-parameter'; readonly pseudocolour: number };
+
+export type GaiaSolution = { readonly kind: 'two-parameter' } | GaiaFittedSolution;
+
 /** 5p astrometry row from `data/gaia/gaia_dr3_astrometry.tsv`.
  *  ra/dec are at J2016.0. `parallaxMas === null` marks a 2p
  *  (position-only) solution — Gaia detected the source but could not
  *  fit parallax + PM. */
 export interface GaiaAstrometryRow {
+  solution: GaiaSolution;
+  eclLatDeg: number;
   raDeg: number;
   decDeg: number;
   parallaxMas: number | null;
@@ -38,11 +47,27 @@ export interface GaiaAstrometryRow {
 
 const ASTROMETRY_COLUMNS = [
   'source_id', 'ra', 'dec', 'parallax', 'parallax_error', 'pmra', 'pmdec',
-  'ref_epoch', 'ruwe', 'ipd_frac_multi_peak', 'phot_g_mean_mag', 'phot_bp_mean_mag',
-  'phot_rp_mean_mag', 'radial_velocity', 'radial_velocity_error',
+  'ref_epoch', 'ruwe', 'ipd_frac_multi_peak', 'astrometric_params_solved', 'nu_eff_used_in_astrometry',
+  'pseudocolour', 'ecl_lat', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag', 'radial_velocity',
+  'radial_velocity_error',
 ] as const;
 
 type AstrometryRow = TableRow<(typeof ASTROMETRY_COLUMNS)[number]>;
+
+/** DR3's `astrometric_params_solved` (3, 31, 95) with the colour its fit used; a row the release cannot publish throws. */
+function parseSolution(row: AstrometryRow, sourceId: string): GaiaSolution {
+  const solved = row.float('astrometric_params_solved');
+  const nu = row.float('nu_eff_used_in_astrometry');
+  const pseudocolour = row.float('pseudocolour');
+  const fitted = row.float('parallax') !== null;
+  if (solved === 3 && !fitted) return { kind: 'two-parameter' };
+  if (solved === 31 && fitted && nu !== null) return { kind: 'five-parameter', nuEffUsedInAstrometry: nu };
+  if (solved === 95 && fitted && pseudocolour !== null) return { kind: 'six-parameter', pseudocolour };
+  throw new Error(
+    `Gaia DR3 ${sourceId}: astrometric_params_solved ${solved ?? 'null'} with parallax ${fitted ? 'present' : 'absent'}, `
+    + `nu_eff_used_in_astrometry ${nu ?? 'null'} and pseudocolour ${pseudocolour ?? 'null'} names no DR3 solution`,
+  );
+}
 
 /** source_id stays a string — Gaia IDs exceed Number.MAX_SAFE_INTEGER, so a
  *  numeric parse would corrupt the key. */
@@ -59,7 +84,11 @@ function foldAstrometryRow(
   const decDeg = row.float('dec');
   const refEpoch = row.float('ref_epoch');
   if (raDeg === null || decDeg === null || refEpoch === null) return;
+  const eclLatDeg = row.float('ecl_lat');
+  if (eclLatDeg === null) throw new Error(`Gaia DR3 ${sourceId}: a position with no ecl_lat`);
   onRow(sourceId, {
+    solution: parseSolution(row, sourceId),
+    eclLatDeg,
     raDeg,
     decDeg,
     parallaxMas: row.float('parallax'),
