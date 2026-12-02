@@ -44,9 +44,9 @@ scripts/binaries/astrometry/
 (Gaia J2016.0, HIP2 and AT-HYG J1991.25, V/70A carried to J2000.0), the
 parallax and proper motion it states, each null where it states none, and
 `from`, the rows they are read off (`gaia-dr3-astrometry:`, `i311:`, `v70a:`
-or `athyg:`; the Gliese route over a position-only Gaia row cites both). A position-only Gaia row with no
-HIP2 cover stays `gaia_5p` with a null parallax, so Stage 6 keeps its
-position. `routePairs` returns the pairs and a map from each to its
+or `athyg:`; the Gliese route over a position-only Gaia row cites both). A
+position-only Gaia row with no HIP2 cover stays `gaia_5p` with a null
+parallax, so Stage 6 keeps its position. `routePairs` returns the pairs and a map from each to its
 `PairAstrometry`; the map's keys are the returned pairs, not Stage 2's.
 
 ## The gates are the catalogue's
@@ -71,8 +71,9 @@ epoch and takes V/70A's parallax and proper motion; one with none takes
 V/70A's own B1950 place, carried by its motion to J2000.0 and precessed
 (`v70aJ2000At`, `/scripts/catalog/gliese-astrometry-pure.ts`). The motion
 is rotated into J2000 with the frame, so its position angle differs from
-V/70A's printed one by a fraction of a degree. A row with no V/70A astrometry and no Gaia row has no
-place, and the component stays `unresolved`.
+V/70A's printed one by a fraction of a degree. A row with no V/70A
+astrometry and no Gaia row has no place, and the component stays
+`unresolved`.
 
 A record whose letter V/70A has no row for reads another row of the system
 ([The join key](/data/gliese/README.md#the-join-key)): the system entry

@@ -163,7 +163,7 @@ describe('routeAstrometry — the Gliese route', () => {
   });
 });
 
-const ab =(components: string, rhoLast: number | null, primary: Side, secondary: Side = {}): DecomposedPair =>
+const ab = (components: string, rhoLast: number | null, primary: Side, secondary: Side = {}): DecomposedPair =>
   decomposed(wdsPair({ wdsId: 'X', discoverer: 'D', components, rhoLast, thetaLast: 0, precise: null }), {
     primary: { gaiaSourceId: null, ...primary },
     secondary: { gaiaSourceId: null, ...secondary },
