@@ -113,25 +113,30 @@ export interface CompanionAbsmag {
 export const OWN_BRIGHTNESS_ABSMAG_SOURCES: ReadonlySet<CompanionAbsmagSource> =
   new Set(['dmag_imputed', 'own', 'wds_mag']);
 
-// Null means no honest brightness source, and the caller drops the row —
-// except where the pair has a renderable orbit binaries.bin must keep
-// addressing, which keeps the inherited twin and tags it.
-//
-// anchorDmagApplies is false for a pair-row-primary escape: that row's Δmag
-// spans the SUB-pair it heads, not the anchor→row separation.
-// ownPhotometryIsAnchorBlend is true when the escape row's only ids were
-// inherited, so its "own" photometry was reached through the anchor's
-// identifier and IS the anchor's blend.
 function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+export interface ImputeContext {
+  /** False for a pair-row-primary escape: that row's Δmag spans the SUB-pair
+   *  it heads, not the anchor→row separation. */
+  readonly anchorDmagApplies: boolean;
+  /** True when the escape row's only ids were inherited, so its "own"
+   *  photometry was reached through the anchor's identifier and IS the
+   *  anchor's blend. */
+  readonly ownPhotometryIsAnchorBlend: boolean;
+}
+
+const SECONDARY_ROW: ImputeContext = { anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false };
+
+// Null means no honest brightness source, and the caller drops the row —
+// except where the pair has a renderable orbit binaries.bin must keep
+// addressing, which keeps the inherited twin and tags it.
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  anchorDmagApplies = true,
-  ownPhotometryIsAnchorBlend = false,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
   const primaryAbsmag = primary?.absmag ?? null;
   const dmag = secondary.dmag;
@@ -500,10 +505,10 @@ function promoteRow(
     return { kind: 'dropped', reason: 'no-position' };
   }
   let spectral = resolveCompanionSpectral(row);
-  const imputed = imputeCompanionAbsmag(
-    row, anchorPrimaryRow, spectral.info, !isPairRowPrimary,
-    isPairRowPrimary && idsInheritedFromAnchor,
-  );
+  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral.info, {
+    anchorDmagApplies: !isPairRowPrimary,
+    ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
+  });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
   }

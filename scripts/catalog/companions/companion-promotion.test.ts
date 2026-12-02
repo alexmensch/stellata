@@ -39,6 +39,8 @@ import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { enterPhase } from '../record/record-phase';
 
+const ESCAPE_ROW = { anchorDmagApplies: false, ownPhotometryIsAnchorBlend: false } as const;
+
 /** promoteCompanions plus its lineage folded per code, as the build folds it. */
 function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: PromotionInputs) {
   const result = promoteCompanions(rows, enterPhase('named', stars), inputs);
@@ -255,7 +257,7 @@ describe('imputeCompanionAbsmag', () => {
       comp: 'B', absmag: null, dmag: 1.64,
       photometryVia: 'none', spectVia: 'simbad', spect: 'DA2.9',
     });
-    const r = imputeCompanionAbsmag(keidB, primary, classifyFromSimbad('DA2.9')!, false);
+    const r = imputeCompanionAbsmag(keidB, primary, classifyFromSimbad('DA2.9')!, ESCAPE_ROW);
     expect(r?.source).toBe('anchor_collocated');
     expect(r?.absmag).toBe(1.45);
     const asSecondary = imputeCompanionAbsmag(keidB, primary, classifyFromSimbad('DA2.9')!);
@@ -267,7 +269,7 @@ describe('imputeCompanionAbsmag', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: 8.0, dmag: 1.64, photometryVia: 'athyg_own',
     });
-    const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN, false);
+    const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN, ESCAPE_ROW);
     expect(r?.source).toBe('own');
     expect(r?.absmag).toBe(8.0);
   });
@@ -289,7 +291,7 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
       orbitRole: 'primary', photometryVia: 'none', absmag: null,
       magPri: 1.55, magSec: 4.8, distPc: 100,
     });
-    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, false);
+    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, ESCAPE_ROW);
     expect(out?.source).toBe('wds_mag');
     expect(out?.absmag).toBeCloseTo(1.55 - 5, 6);
   });
@@ -317,11 +319,11 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
       orbitRole: 'primary', photometryVia: 'athyg_own', absmag: -3.77,
       magPri: 1.55, distPc: 100,
     });
-    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, false, true);
+    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, { anchorDmagApplies: false, ownPhotometryIsAnchorBlend: true });
     expect(out?.source).toBe('wds_mag');
     expect(out?.absmag).toBeCloseTo(-3.45, 6);
     // Without the flag the blend absmag would (wrongly) win as 'own'.
-    expect(imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, false)?.source)
+    expect(imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, ESCAPE_ROW)?.source)
       .toBe('own');
   });
 });
