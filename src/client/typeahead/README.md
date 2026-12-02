@@ -134,7 +134,10 @@ observe mode.
 tier re-rank + within-kind dedup over stars + Sol's planets + every
 kind-module row — clouds, Local Group objects, boundary shells, and
 the deep-space probes arrive via each module's `searchEntries()` leg,
-so the runner takes no per-kind parameters). Fuzzy hits re-rank at equal (bucketed) Fuse score: exact
+so the runner takes no per-kind parameters). A
+[no-light star](../star-pipeline/README.md#no-light-stars) answers no query:
+the runner leaves it out of the Fuse corpus, the Flamsteed hits and every
+direct-ID result, so its index row and identifier maps stay as built. Fuzzy hits re-rank at equal (bucketed) Fuse score: exact
 label > query-is-prefix > plain name/alias > constellation-expansion
 label ("Gamma Andromeda" — fuzzy-searchable but never outranking the
 Andromeda Galaxy for the bare constellation-name query), then shorter

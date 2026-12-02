@@ -165,6 +165,8 @@ record's photometry, and each is pinned by its own suite:
 - **Focus, pin, photometry** — `star-module.ts`'s focusable legs answer
   unavailable, which every focus path (click, search, URL, warp) already
   refuses on; `photometry` answers null.
+- **Search** — `createSearchRunner` drops it from every result path
+  ([Star search](../typeahead/README.md#star-search)).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

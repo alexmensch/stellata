@@ -8,6 +8,7 @@ import { SEARCH_DEBOUNCE_MS, TYPEAHEAD_MAX_RESULTS } from './typeahead-util';
 import { Typeahead, TypeaheadGroup } from './typeahead';
 import {
   NO_CONSTELLATION_INDEX,
+  recordHasLight,
   type SearchEntry,
 } from '../../catalog-format/record/catalog-pure';
 import {
@@ -73,6 +74,9 @@ export function createSearchRunner(
     }
   }
 
+  const drawn = (e: FuzzyEntry): boolean =>
+    e.kind !== 'star' || recordHasLight(catalog.flags[e.index]);
+
   // Threshold 0.25 trims the long tail of loose matches (e.g. "alpha cen"
   // used to dredge up "Aldebaran" via shared letters). 0.35 was too lenient
   // for short queries against a few-thousand-entry corpus.
@@ -80,7 +84,7 @@ export function createSearchRunner(
   // re-rank below (a 4-word "Andromeda XIX Dwarf Spheroidal" scores
   // worse than a 2-word expansion label for the same match quality);
   // the tier sort's label-length tiebreak owns that job instead.
-  const fuse = new Fuse(fuzzyEntries, {
+  const fuse = new Fuse(fuzzyEntries.filter(drawn), {
     keys: ['label'],
     threshold: 0.25,
     ignoreLocation: true,
@@ -126,17 +130,18 @@ export function createSearchRunner(
     return glCells.get(idx);
   };
 
-  const directResult = (idx: number, label: string): FuzzyEntry => {
+  const directResults = (idx: number | undefined, label: string): FuzzyEntry[] => {
+    if (idx === undefined || !recordHasLight(catalog.flags[idx])) return [];
     const conIdx = catalog.constellation[idx];
     const con = conIdx !== NO_CONSTELLATION_INDEX ? catalog.constellations[conIdx] : null;
     const name = catalog.names.get(idx);
-    return {
+    return [{
       kind: 'star',
       index: idx,
       label,
       primary: name ? `${name} (${label})` : label,
       displayCon: con?.name ?? '',
-    };
+    }];
   };
 
   // Run a query, dispatching to direct-lookup maps when the form matches,
@@ -161,8 +166,7 @@ export function createSearchRunner(
     for (const { re, map, prefix } of idPatterns) {
       const m = trimmed.match(re);
       if (m) {
-        const idx = map.get(Number(m[1]));
-        return idx !== undefined ? [directResult(idx, `${prefix} ${m[1]}`)] : [];
+        return directResults(map.get(Number(m[1])), `${prefix} ${m[1]}`);
       }
     }
     // Gaia: "Gaia 4472…", "Gaia DR3 4472…", or a bare 19-digit source_id
@@ -170,15 +174,13 @@ export function createSearchRunner(
     const gaiaMatch =
       trimmed.match(/^gaia\s*(?:dr\s*3\s*)?(\d+)$/i) ?? trimmed.match(/^(\d{19})$/);
     if (gaiaMatch) {
-      const idx = gaiaLookup(BigInt(gaiaMatch[1]));
-      return idx !== undefined ? [directResult(idx, `Gaia DR3 ${gaiaMatch[1]}`)] : [];
+      return directResults(gaiaLookup(BigInt(gaiaMatch[1])), `Gaia DR3 ${gaiaMatch[1]}`);
     }
     // Stellata ID: "SID 216867" / "SID #216867" — the frozen fallback
     // identifier every card can display (docs/sid.md).
     const sidMatch = trimmed.match(/^sid\s*#?\s*(\d+)$/i);
     if (sidMatch) {
-      const idx = sidLookup(Number(sidMatch[1]));
-      return idx !== undefined ? [directResult(idx, `SID #${sidMatch[1]}`)] : [];
+      return directResults(sidLookup(Number(sidMatch[1])), `SID #${sidMatch[1]}`);
     }
     // Gliese: "Gl 559A", "GJ 581", "Gliese 411", "Gl 563.2A", "GJ 2060AB"
     const glMatch = trimmed.match(GL_QUERY_RE);
@@ -186,7 +188,7 @@ export function createSearchRunner(
       const idx = glMap.get(normalizeGlKey(glMatch[1]));
       if (idx !== undefined) {
         const cell = glCellOf(idx);
-        if (cell !== undefined) return [directResult(idx, cell)];
+        if (cell !== undefined) return directResults(idx, cell);
       }
       // Unlike its three siblings above, a miss does NOT answer empty: a
       // component with no designation of its own borrows its anchor's Gliese
@@ -198,8 +200,8 @@ export function createSearchRunner(
     const flamMatch = trimmed.match(/^(\d+)\s+([A-Za-z]+)$/);
     if (flamMatch) {
       const key = `${flamMatch[1]} ${flamMatch[2].toLowerCase()}`;
-      const hits = flamMap.get(key);
-      if (hits) return hits.slice(0, TYPEAHEAD_MAX_RESULTS);
+      const hits = flamMap.get(key)?.filter(drawn);
+      if (hits?.length) return hits.slice(0, TYPEAHEAD_MAX_RESULTS);
       // Fall through to fuzzy — maybe "58 Ori" is a partial match on a label.
     }
 
