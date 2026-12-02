@@ -262,7 +262,7 @@ The authority states which constellation its own designation is named for,
 so `applyStarNames` writes it as the top tier of the cascade the label
 merge started ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
 so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,044<!-- /count --> records render against the constellation of the
-authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->937<!-- /count --> against its Gould one. One
+authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. One
 `uint8` serves one designation and the tier that COMPOSES the label owns
 it, so where the authority's Bayer names a different constellation from
 the record's Flamsteed number — 16 Lyn is also ψ¹⁰ Aur,
