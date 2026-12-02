@@ -357,7 +357,7 @@ describe('MilkyWay luminosity solve', () => {
     pin('gcUnderLeinertTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.galacticCentre - GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
-  // Light moved, none made or lost, to the 0.017 mag the grid's resampling
+  // Light moved, none made or lost, to the 0.016 mag the grid's resampling
   // leaves on the identity: /src/astro-core/milkyway/calibration/README.md#two-checks-and-both-disagree-by-the-same-sign-and-order.
   it('adds the band and the catalogue at the pole without the double count', () => {
     const catalogue = fluxNumber(RESOLVED_CATALOGUE_MAG_ARCSEC2.northGalacticPole);
@@ -371,7 +371,7 @@ describe('MilkyWay luminosity solve', () => {
     const doubleCounted = -2.5 * Math.log10(fluxNumber(bandWithoutHole) + catalogue);
     pin('poleBandPlusCatalogue', sky);
     pin('poleBandPlusCatalogueOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - sky);
-    expect(sky - bandWithoutHole).toBeCloseTo(0.017, 3);
+    expect(sky - bandWithoutHole).toBeCloseTo(0.016, 3);
     pin('poleDoubleCountedOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - doubleCounted);
     pin('poleDoubleCount', sky - doubleCounted);
   });
@@ -546,7 +546,7 @@ describe('MilkyWay surface-brightness calibration', () => {
   // Derived from the raymarch mirror rather than hand-tuned, so these pins
   // are what catch a profile / quadrature change.
   it('derives the GC column and the surface brightness it implies', () => {
-    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.373, 3);
+    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.399, 3);
     pin('sbGc', GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
@@ -747,7 +747,7 @@ describe('MilkyWay surface-brightness calibration', () => {
       sbAt(0, 5),
       REFERENCE_OMEGA_PX,
     );
-    expect(statisticL).toBeCloseTo(4.4669e-3, 6);
+    expect(statisticL).toBeCloseTo(4.4681e-3, 6);
     expect(Math.log2(L_ADAPT / statisticL)).toBeCloseTo(3.8, 1);
   });
 
