@@ -41,7 +41,7 @@ scripts/binaries/astrometry/
 `ComponentAstrometry` is either `unresolved`, carrying nothing, or a
 `MeasuredAstrometry`: a position, the measuring catalogue's own epoch
 (Gaia J2016.0, HIP2 and AT-HYG J1991.25), the parallax and proper motion
-it states, each null where it states none, and `from`, the row they are read
+it states, each null where it states none, and `from`, the rows they are read
 off (`gaia-dr3-astrometry:`, `i311:` or `athyg:`). A position-only Gaia row with no
 HIP2 cover stays `gaia_5p` with a null parallax, so Stage 6 keeps its
 position. `routePairs` returns the pairs and a map from each to its

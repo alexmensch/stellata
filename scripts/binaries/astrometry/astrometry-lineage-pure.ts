@@ -56,7 +56,7 @@ export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'ast
     for (const [c, side] of [[p.primary, a.primary], [p.secondary, a.secondary]] as const) {
       const key = componentRowKey(p.pair, c.component);
       rowOf.set(c, key);
-      const evidence = side.astrometryVia === 'unresolved' ? [] : [sourceRowRefText(side.from)];
+      const evidence = side.astrometryVia === 'unresolved' ? [] : side.from.map(sourceRowRefText);
       yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), idParams(c), evidence);
     }
   }

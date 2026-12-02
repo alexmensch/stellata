@@ -44,7 +44,7 @@ describe('routeAstrometry', () => {
     expect(a.astrometryVia).toBe('hip2_long_baseline');
     expect(a.pmraMasyr).toBe(-546);
     expect(a.refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
-    expect(sourceRowRefText(a.from)).toBe('i311:32349');
+    expect(a.from.map(sourceRowRefText)).toEqual(['i311:32349']);
   });
 
   it('falls back to HIP2 when the source is outside the pull', () => {
@@ -73,7 +73,7 @@ describe('routeAstrometry', () => {
     const row = gaia5pRow({ sourceId: '42', raDeg: 12, pmraMasyr: 7 });
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '42' }), null, indices({ srcToAstrometry: astrometryMap([row]) })));
     expect(a).toMatchObject({ astrometryVia: 'gaia_5p', raDeg: 12, pmraMasyr: 7, refEpoch: 2016 });
-    expect(sourceRowRefText(a.from)).toBe('gaia-dr3-astrometry:42');
+    expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:42']);
   });
 
   it('tags an NSS source with an unreliable 5p fit gaia_nss_systemic, on either indicator', () => {
@@ -190,7 +190,7 @@ describe('routePairs — the AT-HYG position fallback', () => {
     expect([a.primary.astrometryVia, a.secondary.astrometryVia]).toEqual(['athyg_position', 'athyg_position']);
     expect(measured(a.primary).parallaxMas).toBeCloseTo(1000 / 10.4, 9);
     expect(measured(a.primary).refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
-    expect(sourceRowRefText(measured(a.secondary).from)).toBe('athyg:61174');
+    expect(measured(a.secondary).from.map(sourceRowRefText)).toEqual(['athyg:61174']);
   });
 
   it('records the matched row on a component that had none, and only there', () => {

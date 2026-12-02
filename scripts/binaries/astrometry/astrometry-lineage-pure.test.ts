@@ -29,7 +29,7 @@ function stage3(rows: readonly (readonly [string, Side, ComponentAstrometry, Sid
   return { pairs, astrometry, siblingClaimed };
 }
 
-const hip2 = measured({ astrometryVia: 'hip2_long_baseline', from: sourceRowRef(HIP2, 32349) });
+const hip2 = measured({ astrometryVia: 'hip2_long_baseline', from: [sourceRowRef(HIP2, 32349)] });
 
 describe('astrometryLineageRows', () => {
   it('writes each component\'s route under its multiples.tsv row, citing the row it read', () => {

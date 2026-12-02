@@ -29,8 +29,8 @@ export interface MeasuredAstrometry {
   readonly pmdecMasyr: number | null;
   /** The measuring catalogue's own epoch; Stage 6 advances the position to the scene epoch. */
   readonly refEpoch: number;
-  /** The row the values are read off. */
-  readonly from: AnySourceRowRef;
+  /** The rows the values are read off. */
+  readonly from: readonly AnySourceRowRef[];
 }
 
 export type ComponentAstrometry = MeasuredAstrometry | { readonly astrometryVia: 'unresolved' };
@@ -48,14 +48,14 @@ export const HIP2_COMPANION_SEPARATION_ARCSEC = 5.0;
 export function fromGaia(row: GaiaAstrometryRow, astrometryVia: 'gaia_5p' | 'gaia_nss_systemic'): MeasuredAstrometry {
   return Object.freeze({
     astrometryVia, raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.parallaxMas, parallaxErrorMas: row.parallaxErrorMas,
-    pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, refEpoch: row.refEpoch, from: row.ref,
+    pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, refEpoch: row.refEpoch, from: [row.ref],
   });
 }
 
 function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
   return Object.freeze({
     astrometryVia: 'hip2_long_baseline', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas,
-    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDeMasyr, refEpoch: HIP2_REF_EPOCH, from: row.ref,
+    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDeMasyr, refEpoch: HIP2_REF_EPOCH, from: [row.ref],
   });
 }
 
@@ -80,17 +80,20 @@ export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
   return Object.freeze({
     astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
-    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: row.ref,
+    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: [row.ref],
   });
 }
 
-function componentHip2(c: ResolvedComponent, indices: IdentifierIndices): Hip2AstrometryRow | null {
+function componentHip2(c: RoutedIdentifiers, indices: IdentifierIndices): Hip2AstrometryRow | null {
   const hip = valueOf(c.hip) ?? (c.gaia === null ? null : indices.srcToHip.get(c.gaia.value) ?? null);
   return hip === null ? null : indices.hipToHip2.get(hip) ?? null;
 }
 
+/** What a route reads of a component: a pair side, or a standalone row's own identifiers. */
+export type RoutedIdentifiers = Pick<ResolvedComponent, 'gaia' | 'hip'>;
+
 /** README.md#what-each-route-decides */
-export function routeAstrometry(c: ResolvedComponent, minRhoArcsec: number | null, indices: IdentifierIndices): ComponentAstrometry {
+export function routeAstrometry(c: RoutedIdentifiers, minRhoArcsec: number | null, indices: IdentifierIndices): ComponentAstrometry {
   const gaia = c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
   if (gaia === null || gaia.parallaxMas === null) {
     const hip2 = componentHip2(c, indices);
