@@ -11,7 +11,7 @@ import type { Tycho2Row } from '../../tycho2-parse';
 import {
   hipparcosAstrometry, witnessHipparcos, witnessV70a, type WitnessSeparation, type WitnessVerdict,
 } from '../positional-witness/positional-witness-pure';
-import { confirmsLabel, formatGlieseDisplay } from '../../classic-ids/label-merge/label-merge-pure';
+import { aliasValues, confirmsLabel, formatGlieseDisplay, withAliasValues } from '../../classic-ids/label-merge/label-merge-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
 import {
   closePairHdVerdict, type ClosePairVerdict, type ClosePairWitnesses,
@@ -557,8 +557,7 @@ function without(record: ShippedCells, cell: DerivedOnlyCell, value: string): Sh
   const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
   if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
   if (cell === 'gl' || cell === 'hip') return { ...record, [cell]: null };
-  const nums = kept.map(Number);
-  return cell === 'hd' ? { ...record, hd: nums[0] ?? null, hdAlt: nums.slice(1) } : { ...record, hr: nums[0] ?? null, hrAlt: nums.slice(1) };
+  return withAliasValues(record, cell, kept.map(Number));
 }
 
 /** Every shipped record by each value it answers to, for `MergeLinks.holders`. */
@@ -621,8 +620,8 @@ const DIFFERS_VERDICT: { [C in DiffersCell]: (shipped: ShippedCells, m: MergeLin
 function answersTo(shipped: ShippedCells): Record<DiffersCell, readonly string[]> {
   return {
     hip: shipped.hip === null ? [] : [String(shipped.hip)],
-    hd: [shipped.hd, ...shipped.hdAlt].filter((v) => v !== null).map(String),
-    hr: [shipped.hr, ...shipped.hrAlt].filter((v) => v !== null).map(String),
+    hd: aliasValues(shipped, 'hd').map(String),
+    hr: aliasValues(shipped, 'hr').map(String),
     gl: shipped.gl === null ? [] : [shipped.gl],
   };
 }

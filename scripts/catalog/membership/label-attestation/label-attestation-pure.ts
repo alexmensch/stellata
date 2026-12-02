@@ -9,6 +9,7 @@ import {
   type PrimaryTables,
   type RowAttestation,
 } from '../../spine/primaries-audit-pure';
+import { aliasValues, withAliasValues } from '../../classic-ids/label-merge/label-merge-pure';
 import type { LabelDropCell, LabelDropReason } from '../ledger-rows-pure';
 import type { KeyedOutcome } from '../membership-lineage-pure';
 import { MEMBERSHIP_MANIFEST, joinManifestValues, type ManifestRecord } from '../membership-manifest-tsv';
@@ -53,8 +54,7 @@ export function attestedLabels(
 ): AttestedRow & { drops: LabelDrop[]; simbadSilentHds: string[] } {
   const drops: LabelDrop[] = [];
   const simbadSilentHds: string[] = [];
-  const hds = row.hd === null ? row.hdAlt : [row.hd, ...row.hdAlt];
-  const attestedHds = hds.filter((hd) => {
+  const attestedHds = aliasValues(row, 'hd').filter((hd) => {
     if (attestHd(hd, idx, tables) === null) {
       drops.push({ cell: 'hd', value: String(hd), reason: 'hd_unattested' });
       return false;
@@ -65,7 +65,7 @@ export function attestedLabels(
     drops.push({ cell: 'hd', value: String(hd), reason: 'hd_other_hip' });
     return false;
   });
-  const hdKept = attestRow({ ...row, hd: attestedHds[0] ?? null, hdAlt: attestedHds.slice(1) }, tables, idx);
+  const hdKept = attestRow(withAliasValues(row, 'hd', attestedHds), tables, idx);
   if (row.flam === null || hdKept.attestation.attestation.flam !== null) return { ...hdKept, drops, simbadSilentHds };
   drops.push({ cell: 'flam', value: String(row.flam), reason: 'flamsteed_unattested' });
   return { ...attestRow({ ...hdKept.row, flam: null }, tables, idx), drops, simbadSilentHds };
