@@ -45,7 +45,7 @@ simbad_sourced_distances.tsv
                          record (build-catalog/distSimbadPlx counts them); a
                          row carrying neither cell addresses no record
                          (`stellata-hooj.15`).
-binding-review.tsv       Regular git. The 360 spine rows and addition
+binding-review.tsv       Regular git. The 359 spine rows and addition
                          groups the derivation cannot settle alone or a
                          review already settled — contested · collision ·
                          unconfirmed · disposed — with every source's
@@ -72,8 +72,8 @@ binding-review-dispositions.tsv
                          (tycho2_position · v70a_astrometry ·
                          simbad_dr2_object · gaia_photometry · pair_component
                          · shared_source) and the
-                         measured evidence. 58 rows:
-                         10 take the derived id, 4 ship none (44 Boo,
+                         measured evidence. 57 rows:
+                         9 take the derived id, 4 ship none (44 Boo,
                          GJ 3775, GJ 3981, psi Vel), 44 another — 31 of those an id
                          only the cited basis stands behind
                          (membership.disposition.asserted). A kept value rides the manifest

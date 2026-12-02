@@ -299,9 +299,8 @@ reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-10 keep the derived id, 44 another and 4 none. The ten
-are HIP 69894 (the pair-review move's own entry, which the position witness
-now binds), the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
+9 keep the derived id, 44 another and 4 none. The nine
+are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC
 cross-match picks), and GJ 1001 and GJ 3527 — bare cells the SIMBAD route

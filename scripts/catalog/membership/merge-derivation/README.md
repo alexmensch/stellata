@@ -208,8 +208,7 @@ one star drawn twice. Each such move therefore takes a binding disposition
 beside it, keeping the entry's own TYC cross-match on `tycho2_position`
 (HIP 19464, 102396). Where the position witness binds that source on its own,
 the gates no longer refuse the Gaia move, so the rule moves the record itself
-and the HIP leaves the queue: HIP 69894, whose binding disposition now restates
-the derived source.
+and the HIP leaves the queue with no disposition of either kind: HIP 69894.
 
 **A disposition onto an addition's entry moves the whole record.** Where the
 kept entry is no spine record's but an addition's, the record and its labels
