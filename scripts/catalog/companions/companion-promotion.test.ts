@@ -6,7 +6,7 @@ import {
   decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
-  imputeCompanionAbsmag, companionCi, isDisjointSingleLetter, promoteCompanions, type PromotionInputs,
+  imputeCompanionAbsmag, companionCi, isDisjointSingleLetter, promoteCompanions, SECONDARY_ROW, type PromotionInputs,
 } from './companion-promotion';
 import { parseMultiplesTsv, type MultiplesTsvRow } from './multiples-row';
 import { adjustMinted, recuratedRecords, type MintedBrightness } from './promotion-outcome';
@@ -19,6 +19,7 @@ import { projectFromSepPa } from './placement/placement';
 import {
   FLAG_BINARY_COMPANION_ONLY,
   FLAG_BINARY_COMPANION_SYNTHETIC,
+  FLAG_NO_LIGHT,
   SOLAR_BV_FALLBACK,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
@@ -39,7 +40,7 @@ import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { enterPhase } from '../record/record-phase';
 
-const ESCAPE_ROW = { anchorDmagApplies: false, ownPhotometryIsAnchorBlend: false } as const;
+const ESCAPE_ROW = { ...SECONDARY_ROW, anchorDmagApplies: false } as const;
 
 /** promoteCompanions plus its lineage folded per code, as the build folds it. */
 function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: PromotionInputs) {
@@ -273,6 +274,56 @@ describe('imputeCompanionAbsmag', () => {
     expect(r?.source).toBe('own');
     expect(r?.absmag).toBe(8.0);
   });
+
+  describe('off a no-light anchor', () => {
+    const NO_LIGHT_ANCHOR = { ...SECONDARY_ROW, anchorIsNoLight: true } as const;
+
+    it('reads no Δmag off it, falling to the row own WDS magnitude', () => {
+      const sec = multiplesRow({
+        comp: 'B', absmag: 1.45, dmag: 9.91, magSec: 9.5, distPc: 10,
+        photometryVia: 'athyg_system_inherited',
+      });
+      expect(imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN)?.source).toBe('dmag_imputed');
+      expect(imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN, NO_LIGHT_ANCHOR)).toEqual({ absmag: 9.5, source: 'wds_mag' });
+    });
+
+    it('never falls back to its collocated magnitude', () => {
+      const keidB = multiplesRow({
+        comp: 'B', absmag: null, dmag: 1.64,
+        photometryVia: 'none', spectVia: 'simbad', spect: 'DA2.9',
+      });
+      expect(
+        imputeCompanionAbsmag(keidB, primary, SPECTRAL_UNKNOWN, { ...NO_LIGHT_ANCHOR, anchorDmagApplies: false }),
+      ).toBeNull();
+    });
+  });
+});
+
+describe('a pair anchored on a no-light record', () => {
+  const rows = () => [
+    multiplesRow({
+      systemId: '06451-1643-AB', orbitRole: 'primary', comp: 'A', hip: 32349,
+      x_pc: 0, y_pc: 0, z_pc: 2.637, distPc: 2.637, absmag: 1.45, photometryVia: 'athyg_own',
+    }),
+    multiplesRow({
+      systemId: '06451-1643-AB', orbitRole: 'secondary', comp: 'B', absmag: 1.45, dmag: 2,
+      distPc: 2.637, sepArcsec: 5, paDeg: 90, photometryVia: 'athyg_system_inherited',
+    }),
+  ];
+  const anchor = (flags: number) => makeStar({ x: 0, y: 0, z: 2.637, absmag: 1.45, hip: 32349, flags });
+
+  it('takes no light off it and is counted', () => {
+    const { codes, stats, newStars } = promote(rows(), [anchor(FLAG_NO_LIGHT)], inputs());
+    expect(newStars).toHaveLength(0);
+    expect(codes['promotion.dropped.no-absmag']).toBe(1);
+    expect(stats.companionAnchorNoLight).toBe(1);
+  });
+
+  it('reads the Δmag off a lit one', () => {
+    const { codes, stats } = promote(rows(), [anchor(0)], inputs());
+    expect(codes['promotion.brightness.dmag-imputed']).toBe(1);
+    expect(stats.companionAnchorNoLight).toBe(0);
+  });
 });
 
 describe('imputeCompanionAbsmag wds_mag tier', () => {
@@ -319,7 +370,7 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
       orbitRole: 'primary', photometryVia: 'athyg_own', absmag: -3.77,
       magPri: 1.55, distPc: 100,
     });
-    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, { anchorDmagApplies: false, ownPhotometryIsAnchorBlend: true });
+    const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, { ...ESCAPE_ROW, ownPhotometryIsAnchorBlend: true });
     expect(out?.source).toBe('wds_mag');
     expect(out?.absmag).toBeCloseTo(-3.45, 6);
     // Without the flag the blend absmag would (wrongly) win as 'own'.

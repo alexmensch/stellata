@@ -215,6 +215,7 @@
     },
     "promotion-derived": {
       "companionRepositionedInnerToParent": 150,
+      "companionAnchorNoLight": 0,
       "companionBlendDimSkipped": 7,
       "companionBlendDimUnfit": 44,
       "companionBlendDimOutside": 1685,

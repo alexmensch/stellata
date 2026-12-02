@@ -97,6 +97,7 @@ export interface PromotedRow {
  *  Each folds from a post-pass's outcomes — post-passes/README.md. */
 export type PromotionStats = {
   companionRepositionedInnerToParent: number;
+  companionAnchorNoLight: number;
   companionBlendDimSkipped: number;
   companionBlendDimUnfit: number;
   companionBlendDimOutside: number;

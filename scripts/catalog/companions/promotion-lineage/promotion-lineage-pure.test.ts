@@ -161,6 +161,7 @@ describe('promotion count block', () => {
   it('summarises the families as the build log has them', () => {
     const derived: PromotionStats = {
       companionRepositionedInnerToParent: 0,
+      companionAnchorNoLight: 0,
       companionBlendDimSkipped: 0, companionBlendDimUnfit: 0, companionBlendDimOutside: 0,
       companionBlendDimGaiaResolved: 0, companionBlendDimBeyondSeparation: 0, companionBlendDimMisfit: 0,
     };

@@ -232,6 +232,13 @@ Per-row gates and resolution:
   brightness (`promotion.brightness.anchor-collocated`) rather than a
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
+- <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
+  anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
+  — a mint reused as a later cursor's anchor, or an escape row's — and then
+  nothing is read off the anchor's magnitude: neither `primary + Δmag` path
+  nor the collocated fallback (`ImputeContext.anchorIsNoLight`), and anchor
+  flux conservation skips it (`anchorMagIsCatalogued`). Counted
+  `companionAnchorNoLight`, one per such cursor, pinned in the snapshot.
 - **Anchor flux conservation and blend split (post-passes).** A member whose
   light is inside its anchor's catalogued magnitude dims the anchor, decided
   per anchor by a joint subset solve; records sharing one unresolved Gaia

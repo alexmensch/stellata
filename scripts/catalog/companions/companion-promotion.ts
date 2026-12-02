@@ -5,6 +5,7 @@
 import {
   FLAG_BINARY_COMPANION_ONLY,
   FLAG_BINARY_COMPANION_SYNTHETIC,
+  recordHasLight,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import {
@@ -125,9 +126,12 @@ export interface ImputeContext {
    *  photometry was reached through the anchor's identifier and IS the
    *  anchor's blend. */
   readonly ownPhotometryIsAnchorBlend: boolean;
+  readonly anchorIsNoLight: boolean;
 }
 
-const SECONDARY_ROW: ImputeContext = { anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false };
+export const SECONDARY_ROW: ImputeContext = {
+  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchorIsNoLight: false,
+};
 
 // Null means no honest brightness source, and the caller drops the row —
 // except where the pair has a renderable orbit binaries.bin must keep
@@ -136,9 +140,9 @@ export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  { anchorDmagApplies, ownPhotometryIsAnchorBlend }: ImputeContext = SECONDARY_ROW,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchorIsNoLight }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = primary?.absmag ?? null;
+  const primaryAbsmag = anchorIsNoLight ? null : primary?.absmag ?? null;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -362,6 +366,10 @@ function registerExistingMemberForAnchorDim(
   });
 }
 
+function isNoLight(star: NamedStar | null): boolean {
+  return star !== null && !recordHasLight(star.flags);
+}
+
 function deExtinctCompanionAbsmag(imputed: CompanionAbsmag, av: number): number {
   return companionAbsmagIsObserved(imputed.source) ? imputed.absmag - av : imputed.absmag;
 }
@@ -429,7 +437,9 @@ function recurateExistingMember(
   }
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
-  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral);
+  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
+    ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
+  });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecurationSource(imputed.source)) {
     const source = imputed.source;
@@ -508,6 +518,7 @@ function promoteRow(
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
+    anchorIsNoLight: isNoLight(anchorStar),
   });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
@@ -664,7 +675,7 @@ export function promoteCompanions(
   const starAt = (idx: number): NamedStar =>
     idx < existingStars.length ? existingStars[idx] : state.newStars[idx - existingStars.length];
 
-  const { promoted, slots, systemic } = walkCursors(index, state, starAt);
+  const { promoted, slots, systemic, noLightAnchors } = walkCursors(index, state, starAt);
 
   const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, starAt);
   systemic.reconcile(starAt);
@@ -688,14 +699,17 @@ export function promoteCompanions(
     return r;
   });
   return {
-    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts), rows, rewrites: state.rewrites,
+    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites,
   };
 }
 
-function promotionStats(reHomed: readonly NamedStar[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[]): PromotionStats {
+function promotionStats(
+  reHomed: readonly NamedStar[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[], noLightAnchors: number,
+): PromotionStats {
   const dim = fold(ANCHOR_DIM_VERDICTS, dimVerdicts, (v) => v.verdict);
   return {
     companionRepositionedInnerToParent: reHomed.length,
+    companionAnchorNoLight: noLightAnchors,
     companionBlendDimSkipped: dim.skipped,
     companionBlendDimUnfit: dim.unfit,
     companionBlendDimOutside: dim.outside,
@@ -710,7 +724,9 @@ function walkCursors(
   index: SystemIndex,
   state: PromotionState,
   starAt: (idx: number) => NamedStar,
-): { promoted: Map<MultiplesTsvRow, PromotedRow>; slots: ComponentSlots; systemic: SystemicGroups } {
+): {
+  promoted: Map<MultiplesTsvRow, PromotedRow>; slots: ComponentSlots; systemic: SystemicGroups; noLightAnchors: number;
+} {
   const promoted = new Map<MultiplesTsvRow, PromotedRow>();
   const record = (r: PromotedRow): void => {
     if (promoted.has(r.row)) throw new Error(`promotion decided ${r.row.systemId}/${r.row.comp} twice`);
@@ -718,6 +734,7 @@ function walkCursors(
   };
   const slots = new ComponentSlots();
   const systemic = new SystemicGroups();
+  let noLightAnchors = 0;
   const keyAt = (idx: number | null): string | null => (idx === null ? null : starAt(idx).originKey);
   const unpaired = (row: MultiplesTsvRow): PromotedRow => (
     {
@@ -788,6 +805,7 @@ function walkCursors(
       });
     }
     if (primaryCatalogIdx !== null) slots.claimByPrimary(cursorRoot, cursor.primary.comp, primaryCatalogIdx);
+    if (isNoLight(anchorStar)) noLightAnchors++;
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -838,7 +856,7 @@ function walkCursors(
       }
     }
   }
-  return { promoted, slots, systemic };
+  return { promoted, slots, systemic, noLightAnchors };
 }
 
 interface EscapeAnchor {
