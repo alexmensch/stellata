@@ -62,7 +62,6 @@ function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
   });
 }
 
-
 /** README.md#the-gliese-route: Gaia's position-only row where one is bound, else V/70A's own place at J2000. */
 function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): MeasuredAstrometry | null {
   const refEpoch = gaia?.refEpoch ?? J2000_JYEAR;
@@ -77,8 +76,12 @@ function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): Measu
   });
 }
 
+function componentHip(c: RoutedIdentifiers, indices: IdentifierIndices): number | null {
+  return valueOf(c.hip) ?? (c.gaia === null ? null : indices.srcToHip.get(c.gaia.value) ?? null);
+}
+
 function componentGliese(c: RoutedIdentifiers, indices: IdentifierIndices): GlieseMeasurement | null {
-  const hip = valueOf(c.hip);
+  const hip = componentHip(c, indices);
   const byHip = hip === null ? undefined : indices.hipToGliese.get(hip);
   return byHip ?? (c.gaia === null ? null : indices.srcToGliese.get(c.gaia.value) ?? null);
 }
@@ -109,7 +112,7 @@ export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
 }
 
 function componentHip2(c: RoutedIdentifiers, indices: IdentifierIndices): Hip2AstrometryRow | null {
-  const hip = valueOf(c.hip) ?? (c.gaia === null ? null : indices.srcToHip.get(c.gaia.value) ?? null);
+  const hip = componentHip(c, indices);
   return hip === null ? null : indices.hipToHip2.get(hip) ?? null;
 }
 

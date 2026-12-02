@@ -148,6 +148,14 @@ describe('routeAstrometry — the Gliese route', () => {
     expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);
   });
 
+  it('finds the V/70A row through the HIP a bound source cross-matches to, as HIP2 does', () => {
+    const a = routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), hipToGaia: new Map([[111293, '1000']]),
+      hipToGliese: new Map([[111293, v70a()]]),
+    }));
+    expect(a.astrometryVia).toBe('gliese_trigonometric');
+  });
+
   it('ranks HIP2 and a Gaia parallax above it, and has no place without a Gaia row or V/70A astrometry', () => {
     const viaHip2 = routeAstrometry(resolved({ hip: 7 }), null, indices({ hip2: hip2Map([[7, {}]]), hipToGliese: new Map([[7, v70a()]]) }));
     expect(viaHip2.astrometryVia).toBe('hip2_long_baseline');
