@@ -91,9 +91,7 @@ function membershipOf(
   isCollapsed: (i: number) => boolean,
 ): SystemMembershipRegistry {
   const reg = new SystemMembershipRegistry();
-  reg.register(createBinarySystemMembership({
-    binaries: lateReady(binaries), isCollapsed, catalog: { flags: new Uint8Array(3) },
-  }));
+  reg.register(createBinarySystemMembership({ binaries: lateReady(binaries), isCollapsed }));
   return reg;
 }
 

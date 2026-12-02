@@ -177,8 +177,10 @@ record's photometry, and each is pinned by its own suite:
 - **Companion listing** — `companionNames` marks it "not drawn,
   brightness not measured" on the primary's focus and hover cards
   (`../format/README.md`).
-- **Hover roster** — the binary membership provider never counts it in
-  a collapsed cluster (`../system-membership/README.md`).
+- **Composite merge, hover roster** — the orbit walk never marks a pair
+  with a no-light member as one merged point, so its lit member keeps its
+  disc and the roster and Picker never collapse onto it
+  ([Walk-active LOD](../binaries/README.md#walk-active-lod)).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

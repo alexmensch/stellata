@@ -78,6 +78,8 @@ export class BinaryOrbitField {
   /** Per cache slot: the member whose magnitude gates the pair, or -1 when
    *  neither member has light. README.md#walk-active-lod. */
   private readonly gateStar: Int32Array;
+  /** README.md#walk-active-lod. */
+  private readonly mergesWhenCollapsed: Uint8Array;
   // liveAbsoluteInto's replay slots, retained across calls; an entry whose
   // `gen` is not the current call's has not been reset for it yet.
   private slotLive = new Map<number, LiveSlot>();
@@ -140,6 +142,11 @@ export class BinaryOrbitField {
       if (recordHasLight(opts.flags[r.primaryIdx])) return r.primaryIdx;
       if (recordHasLight(opts.flags[r.secondaryIdx])) return r.secondaryIdx;
       return -1;
+    });
+    this.mergesWhenCollapsed = Uint8Array.from(this.relations, (rc) => {
+      const r = opts.binaries.relations[rc.relationIdx];
+      return recordHasLight(opts.flags[r.primaryIdx]) && recordHasLight(opts.flags[r.secondaryIdx])
+        ? 1 : 0;
     });
     const memberSlots = orbitMemberSlots(this.relations, opts.binaries);
     this.positionUploader = new DirtyItemUploader(opts.iPositionAttr, memberSlots);
@@ -301,7 +308,7 @@ export class BinaryOrbitField {
           // ΔR) — same anchor as the active walk, so crossing the gate never
           // steps the secondary by baseDiffPc − bakedDiff. aPx carries any
           // parent perturbation, which the secondary inherits.
-          suppress[sIdx] = 1;
+          suppress[sIdx] = this.mergesWhenCollapsed[i];
           local[sBase + 0] = aPx + rc.baseDiffPc.x;
           local[sBase + 1] = aPy + rc.baseDiffPc.y;
           local[sBase + 2] = aPz + rc.baseDiffPc.z;

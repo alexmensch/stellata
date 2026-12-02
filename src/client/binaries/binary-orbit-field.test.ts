@@ -1293,10 +1293,13 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
 });
 
 describe('BinaryOrbitField with a no-light member', () => {
-  function pairField(mags: [number, number], flags: [number, number]) {
+  function pairField(
+    mags: [number, number],
+    flags: [number, number],
+    suppress = new Float32Array(2),
+  ) {
     const positions = new Float32Array([2.0, 0.0, 0.0, 2.0, 1e-4, 0.0]);
     const local = new Float32Array(positions);
-    const suppress = new Float32Array(2);
     const rel: BinaryRelation = {
       primaryIdx: 0, secondaryIdx: 1,
       flags: FLAG_HAS_ORBIT | FLAG_HAS_INCLINATION,
@@ -1342,5 +1345,17 @@ describe('BinaryOrbitField with a no-light member', () => {
     const dark: [number, number] = [FLAG_NO_LIGHT, FLAG_NO_LIGHT];
     expect(activeCount(pairField([2, 2], dark))).toBe(0);
     expect(activeCount(pairField([2, 2], dark), 0)).toBe(1);
+  });
+
+  it('marks a sub-pixel pair merged only when both members are lit', () => {
+    const farCamera = new THREE.Vector3(0, 0, -900);
+    const suppressAfter = (flags: [number, number]) => {
+      const suppress = new Float32Array(2);
+      pairField([2, 2], flags, suppress).update(t, farCamera, 15, 1080, 0.8);
+      return suppress[1];
+    };
+    expect(suppressAfter([0, 0])).toBe(1);
+    expect(suppressAfter([FLAG_NO_LIGHT, 0])).toBe(0);
+    expect(suppressAfter([0, FLAG_NO_LIGHT])).toBe(0);
   });
 });

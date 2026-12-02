@@ -462,7 +462,6 @@ export class Stellata {
       createBinarySystemMembership({
         binaries: this.binaries.data,
         isCollapsed: (i) => this.binaries.isCompositeSuppressed(i),
-        catalog: this.catalog,
       }),
     );
     this.systemMembership.register(

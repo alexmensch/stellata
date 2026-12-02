@@ -284,7 +284,11 @@ Beyond that, the screen-separation gate fires before Kepler runs:
 3. Peak angular separation `a·(1+e)/d_cam_pc · ARCSEC_TO_RAD · pxPerRad`.
    When the worst-case peak is below `SUB_PIXEL_THRESHOLD_PX` (= 1.5 px)
    the relation skips Kepler entirely and sets
-   `iCompositeSuppress[secondaryIdx] = 1`. The star shader's existing
+   `iCompositeSuppress[secondaryIdx] = 1` — only when both members are
+   lit: with a [no-light](../star-pipeline/README.md#no-light-stars) member
+   there is one drawn point, not a composite, so it keeps its disc and
+   `isCompositeSuppressed` (the hover roster's collapse verdict) stays
+   false. The star shader's existing
    off-screen-sentinel block then collapses the disc (mode 1) and core
    depth-mask (mode 2) passes for that instance; the additive glow
    pass (mode 0) still runs so the two near-coincident point sources
