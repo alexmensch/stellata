@@ -23,8 +23,9 @@ describe('buildManifestIndex', () => {
     expect([...idx.hipToGaia]).toEqual([[1, '11']]);
   });
 
-  it('throws on a HIP two records carry', () => {
+  it('throws on a HIP or a Gaia source two records carry', () => {
     expect(() => index([record({ hip: 1 }), record({ hip: 1 })], sources())).toThrow(/HIP 1 on two records/);
+    expect(() => index([record({ gaiaSourceId: '5' }), record({ hip: 2, gaiaSourceId: '5' })], sources())).toThrow(/source 5 on two records/);
   });
 
   it('places a record by its Gaia row, else its HIP2 row, and leaves out one no source places', () => {

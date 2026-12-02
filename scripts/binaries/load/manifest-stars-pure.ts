@@ -42,7 +42,7 @@ function glieseMeasurement(row: GlieseRow | null): GlieseMeasurement | null {
   return { parallax: { mas: row.parallax.mas, errMas: row.parallax.errMas }, astrometryB1950: row.astrometryB1950, ref: row.ref };
 }
 
-/** A record no source places takes no part in the match. A HIP on two records throws. */
+/** A record no source places takes no part in the match. A HIP or a Gaia source on two records throws. */
 export function buildManifestIndex(
   records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl'>>, sources: ManifestPositionSources,
   gliese: GlieseIndex,
@@ -52,6 +52,7 @@ export function buildManifestIndex(
   const hipToGliese = new Map<number, GlieseMeasurement>();
   const srcToGliese = new Map<string, GlieseMeasurement>();
   const seenHips = new Set<number>();
+  const seenSources = new Set<string>();
   const stars: ManifestStar[] = [];
   for (const r of records) {
     const v70a = glieseMeasurement(lookupGliese(gliese, r.gl));
@@ -61,7 +62,11 @@ export function buildManifestIndex(
       if (r.gaiaSourceId !== null) hipToGaia.set(r.hip, r.gaiaSourceId);
       if (v70a !== null) hipToGliese.set(r.hip, v70a);
     }
-    if (v70a !== null && r.gaiaSourceId !== null && !srcToGliese.has(r.gaiaSourceId)) srcToGliese.set(r.gaiaSourceId, v70a);
+    if (r.gaiaSourceId !== null) {
+      if (seenSources.has(r.gaiaSourceId)) throw new Error(`membership manifest: source ${r.gaiaSourceId} on two records`);
+      seenSources.add(r.gaiaSourceId);
+      if (v70a !== null) srcToGliese.set(r.gaiaSourceId, v70a);
+    }
     const resolved = resolveDirection(
       { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, curated: null }, lookups,
     );
