@@ -33,7 +33,7 @@ export interface MeasuredAstrometry {
   /** The measuring catalogue's own epoch; Stage 6 advances the position to the scene epoch. */
   readonly refEpoch: number;
   /** The rows the values are read off. */
-  readonly from: readonly AnySourceRowRef[];
+  readonly from: readonly [AnySourceRowRef, ...AnySourceRowRef[]];
 }
 
 export type ComponentAstrometry = MeasuredAstrometry | { readonly astrometryVia: 'unresolved' };
@@ -49,14 +49,14 @@ export interface PairAstrometry {
 export const HIP2_COMPANION_SEPARATION_ARCSEC = 5.0;
 
 export function fromGaia(row: GaiaAstrometryRow, astrometryVia: 'gaia_5p' | 'gaia_nss_systemic'): MeasuredAstrometry {
-  return Object.freeze({
+  return Object.freeze<MeasuredAstrometry>({
     astrometryVia, raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.parallaxMas, parallaxErrorMas: row.parallaxErrorMas,
     pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, refEpoch: row.refEpoch, from: [row.ref],
   });
 }
 
 function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
-  return Object.freeze({
+  return Object.freeze<MeasuredAstrometry>({
     astrometryVia: 'hip2_long_baseline', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas,
     pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDeMasyr, refEpoch: HIP2_REF_EPOCH, from: [row.ref],
   });
@@ -69,7 +69,7 @@ function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): Measu
   const v70a = g.astrometryB1950 === null ? null : v70aJ2000At(g.astrometryB1950, refEpoch);
   const position = gaia ?? v70a;
   if (position === null) return null;
-  return Object.freeze({
+  return Object.freeze<MeasuredAstrometry>({
     astrometryVia: 'gliese_trigonometric', raDeg: position.raDeg, decDeg: position.decDeg,
     parallaxMas: g.parallax.mas, parallaxErrorMas: g.parallax.errMas,
     pmraMasyr: v70a?.pmRaMasyr ?? null, pmdecMasyr: v70a?.pmDecMasyr ?? null, refEpoch,
@@ -102,7 +102,7 @@ export function athygMatchStars(athyg: readonly AthygRow[]): readonly MatchStar[
 /** Null for a row with no positive distance: it carries no parallax. */
 export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
-  return Object.freeze({
+  return Object.freeze<MeasuredAstrometry>({
     astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
     pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: [row.ref],
   });
