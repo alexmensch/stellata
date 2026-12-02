@@ -187,36 +187,35 @@ describe('BinaryOrbitPathLayer.update — observing from a member', () => {
 });
 
 describe('BinaryOrbitPathLayer — a no-light member', () => {
+  const PRIMARY_SEMI_PC = PAIR_Q * AU_PC;
   const SECONDARY_SEMI_PC = (1 - PAIR_Q) * AU_PC;
 
-  function loops(layer: BinaryOrbitPathLayer): { primary: boolean; secondary: boolean } {
-    const [primary, secondary] = layer.group.children[0].children;
-    return { primary: primary.visible, secondary: secondary.visible };
+  function drawnExtentPc(layer: BinaryOrbitPathLayer, cam: THREE.PerspectiveCamera): number {
+    const out: MemberSphere[] = [];
+    layer.collectSpheres(cam, out);
+    expect(out).toHaveLength(1);
+    return out[0].radiusPc;
   }
 
-  it('draws the primary’s loop and omits the no-light companion’s', () => {
+  it('builds and draws the primary’s loop alone, sized to it', () => {
     const layer = new BinaryOrbitPathLayer(chromeLines());
     layer.setSystem(SINGLE, 0, ABS, Uint8Array.from([0, FLAG_NO_LIGHT]));
     const cam = CLOSE();
     layer.update(OFFSETS, LOCAL, cam, VIEWPORT_H, NO_ANCHOR);
-    expect(loops(layer)).toEqual({ primary: true, secondary: false });
-    const out: MemberSphere[] = [];
-    layer.collectSpheres(cam, out);
-    expect(out).toEqual([{
-      distPc: cam.position.distanceTo(BARYCENTRE),
-      radiusPc: PAIR_Q * AU_PC * RING_EXTENT_MARGIN,
-    }]);
+    const loops = layer.group.children[0].children;
+    expect(loops).toHaveLength(1);
+    expect(loops[0].visible).toBe(true);
+    expect(drawnExtentPc(layer, cam)).toBe(PRIMARY_SEMI_PC * RING_EXTENT_MARGIN);
     layer.dispose();
   });
 
-  it('keeps the drawn loop through an OBSERVE anchor on the other member', () => {
+  it('keeps the lit secondary’s loop through an OBSERVE anchor on the no-light primary', () => {
     const layer = new BinaryOrbitPathLayer(chromeLines());
     layer.setSystem(SINGLE, 1, ABS, Uint8Array.from([FLAG_NO_LIGHT, 0]));
-    layer.update(OFFSETS, LOCAL, CLOSE(), VIEWPORT_H, 0);
-    expect(loops(layer)).toEqual({ primary: false, secondary: true });
-    const out: MemberSphere[] = [];
-    layer.collectSpheres(CLOSE(), out);
-    expect(out[0].radiusPc).toBe(SECONDARY_SEMI_PC * RING_EXTENT_MARGIN);
+    const cam = CLOSE();
+    layer.update(OFFSETS, LOCAL, cam, VIEWPORT_H, 0);
+    expect(layer.group.children[0].children).toHaveLength(1);
+    expect(drawnExtentPc(layer, cam)).toBe(SECONDARY_SEMI_PC * RING_EXTENT_MARGIN);
     layer.dispose();
   });
 
