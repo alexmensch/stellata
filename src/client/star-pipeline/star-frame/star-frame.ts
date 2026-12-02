@@ -78,11 +78,11 @@ export class StarFrame {
   readonly localPositions: Float32Array;
 
   /** Drawn catalog indices — no-light records left out — ordered by
-   *  ascending distance from Sol, with that distance in the parallel array. Sol distance is intrinsic (absolute
-   *  catalog positions) and therefore stable across floating-origin
-   *  recenters, so the index is built once. `sortedDistRange` slices it
-   *  for the near-camera walk here and for the Picker's distSol-filter
-   *  window. */
+   *  ascending distance from Sol, with that distance in the parallel
+   *  array. Sol distance is intrinsic (absolute catalog positions) and
+   *  therefore stable across floating-origin recenters, so the index is
+   *  built once. `sortedDistRange` slices it for the near-camera walk here
+   *  and for the Picker's distSol-filter window. */
   readonly sortedByDistFromSol: Uint32Array;
   readonly sortedDistFromSol: Float32Array;
 
