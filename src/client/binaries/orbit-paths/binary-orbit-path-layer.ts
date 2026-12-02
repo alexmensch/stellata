@@ -8,6 +8,7 @@ import { AU_PC } from '../../../astro-core/astronomy-constants';
 import { type BinariesData } from '../binaries-loader';
 import { keplerRelationParams, relationIndicesInBounds } from '../orbit-relation-cache';
 import { keplerChainRelationIdxs, buildBinaryOrbitRingPoints } from './binary-orbit-path-pure';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import type { ChromeLineMaterial, ChromeLineMaterials } from '../../chrome-lines/chrome-line-materials';
 import {
   makeOrbitLineLoop,
@@ -40,6 +41,9 @@ interface OrbitPathPair {
   readonly relationIdx: number;
   readonly primaryIdx: number;
   readonly secondaryIdx: number;
+  /** README.md#no-light-members. */
+  readonly primaryLit: boolean;
+  readonly secondaryLit: boolean;
   /** Secondary mass fraction M_s/(M_p+M_s); drives the barycentre split. */
   readonly q: number;
   readonly e: number;
@@ -87,6 +91,7 @@ export class BinaryOrbitPathLayer {
     binaries: BinariesData | null,
     focalIdx: number | null,
     absolutePositions: Float32Array,
+    flags: Uint8Array,
   ): void {
     this.disposePairs();
     if (binaries === null) {
@@ -98,6 +103,9 @@ export class BinaryOrbitPathLayer {
       const params = keplerRelationParams(r);
       if (params === null) continue;
       if (!relationIndicesInBounds(r, absolutePositions.length)) continue;
+      const primaryLit = recordHasLight(flags[r.primaryIdx]);
+      const secondaryLit = recordHasLight(flags[r.secondaryIdx]);
+      if (!primaryLit && !secondaryLit) continue;
       const pBase = r.primaryIdx * 3;
       const { primary, secondary } = buildBinaryOrbitRingPoints(
         params.elements,
@@ -117,6 +125,8 @@ export class BinaryOrbitPathLayer {
         relationIdx: ri,
         primaryIdx: r.primaryIdx,
         secondaryIdx: r.secondaryIdx,
+        primaryLit,
+        secondaryLit,
         q: params.elements.q,
         e: params.elements.e,
         primarySemiPc: params.elements.q * aPc,
@@ -172,8 +182,8 @@ export class BinaryOrbitPathLayer {
         localPositions[sB + 1] - secondaryFrac * _offset.y,
         localPositions[sB + 2] - secondaryFrac * _offset.z,
       );
-      const primaryDrawn = observeAnchorStar !== p.primaryIdx;
-      const secondaryDrawn = observeAnchorStar !== p.secondaryIdx;
+      const primaryDrawn = p.primaryLit && observeAnchorStar !== p.primaryIdx;
+      const secondaryDrawn = p.secondaryLit && observeAnchorStar !== p.secondaryIdx;
       p.primaryLoop.visible = primaryDrawn;
       p.secondaryLoop.visible = secondaryDrawn;
       p.drawnSemiPc = Math.max(

@@ -88,6 +88,7 @@ export class BinariesAttachment {
       whenReady(this.attached.state(), (a) => a.data, null),
       deps.focusedStar(),
       deps.catalog.positions,
+      deps.catalog.flags,
     );
     this.unsubscribe = [deps.onFocus(refreshOrbitPaths), this.data.observe(refreshOrbitPaths)];
     this.entry = {

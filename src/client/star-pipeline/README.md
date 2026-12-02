@@ -172,6 +172,8 @@ record's photometry, and each is pinned by its own suite:
   the drawn primary keeps its orbital motion.
 - **Eclipse dim** — `EclipsePhotometryField` caches no pair with a
   no-light member ([Eclipse photometry](../binaries/eclipse/README.md)).
+- **Orbit paths** — the companion's loop is omitted and the primary's
+  drawn ([No-light members](../binaries/orbit-paths/README.md#no-light-members)).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

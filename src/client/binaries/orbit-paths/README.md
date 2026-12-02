@@ -76,6 +76,13 @@ system draws, never every catalog pair.
   larger **drawn** ellipse, so the bracket is not sized around the hidden
   one. The rule is shared with every line layer:
   [The observe anchor in line layers](../../camera/observe/README.md#the-observe-anchor-in-line-layers).
+- <a id="no-light-members"></a>**No-light members.** A
+  [no-light](../../star-pipeline/README.md#no-light-stars) member's loop is
+  never drawn, while its partner's still is: the primary's measured
+  orbital motion is real, and the hidden loop would trace a star nothing
+  draws. It folds into the same drawn-loop test as the observe anchor, so
+  the size gate and the extent read the remaining ellipse; a pair with
+  neither member lit builds nothing. `setSystem` takes the catalog flags.
 - **Tier 2** (`has_orbit`, no measured inclination) draws too: period
   and semi-major axis are real, but the orbit plane is the galactic-Z
   fallback, so the ellipse *orientation* is not physical — size and
