@@ -85,6 +85,10 @@ system entry — `Gl 165A` reads the `Gl 165 AB` row — which is why a V from
 this tier is a **system blend** (`vTierIsSystemBlend`). Both derived keys are
 sound for what this tier serves: a blended V is what the fallback advertises,
 and a parallax read off the system entry is a distance the components share.
+The binaries Gliese route places a star rather than blending one, so
+`lookupGlieseOwnRow` keeps only a row whose `Comp` holds every letter of the
+cell (`Gl 165A` still reads `Gl 165 AB`), or an unsplit row for a bare cell;
+the alphabetically-first-component key never reaches it.
 
 ## The parallax is half the column, and the other half is not astrometry
 

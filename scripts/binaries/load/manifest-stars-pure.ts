@@ -3,7 +3,7 @@
 import { directionAtEpoch, raDecFromUnitVector } from '../../../src/astro-core/equatorial-basis';
 import { resolveDirection, type DirectionLookups } from '../../catalog/distance/direction-cascade';
 import type { MeasuredParallax } from '../../catalog/cited-parallax';
-import { lookupGliese, type GlieseIndex, type GlieseRow, type V70aAstrometry } from '../../catalog/gliese-parse-pure';
+import { lookupGlieseOwnRow, type GlieseIndex, type GlieseRow, type V70aAstrometry } from '../../catalog/gliese-parse-pure';
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import type { MatchStar } from '../resolve/position-match-pure';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
@@ -36,7 +36,7 @@ export const WITHHELD_MANIFEST: ManifestIndex = Object.freeze({
 
 export type ManifestPositionSources = Pick<DirectionLookups, 'gaiaAstrometry' | 'hip2' | 'nss' | 'tycho2'>;
 
-/** The record's own `gl` cell read the catalogue's way (`lookupGliese`); an estimated parallax is none. */
+/** The V/70A row measuring the record's own star (`lookupGlieseOwnRow`); an estimated parallax is none. */
 function glieseMeasurement(row: GlieseRow | null): GlieseMeasurement | null {
   if (row === null || row.parallax === null || !row.parallax.trigonometric) return null;
   return { parallax: { mas: row.parallax.mas, errMas: row.parallax.errMas }, astrometryB1950: row.astrometryB1950, ref: row.ref };
@@ -55,7 +55,7 @@ export function buildManifestIndex(
   const seenSources = new Set<string>();
   const stars: ManifestStar[] = [];
   for (const r of records) {
-    const v70a = glieseMeasurement(lookupGliese(gliese, r.gl));
+    const v70a = glieseMeasurement(lookupGlieseOwnRow(gliese, r.gl));
     if (r.hip !== null) {
       if (seenHips.has(r.hip)) throw new Error(`membership manifest: HIP ${r.hip} on two records`);
       seenHips.add(r.hip);

@@ -139,7 +139,7 @@ build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
 
 Stage 3's Gliese route reads it a third time: each record's `gl` cell
-through the catalogue's `lookupGliese`, kept where V/70A states a
+through `lookupGlieseOwnRow` (the row measuring its own star), kept where V/70A states a
 trigonometric parallax, keyed on the record's HIP and on its source
 (`hipToGliese`, `srcToGliese`; [The Gliese route](../astrometry/README.md#the-gliese-route)).
 

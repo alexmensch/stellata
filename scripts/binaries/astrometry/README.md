@@ -62,7 +62,7 @@ pair to measure ρ on.
 A component neither Gaia nor HIP2 gives a parallax reads the
 [Gliese 1991](/data/papers/index.md#gliese1991) V/70A row of the manifest
 record holding its HIP, else its Gaia source: the record's own `gl` cell
-through the catalogue's `lookupGliese` ([The join key](/data/gliese/README.md#the-join-key)),
+through `lookupGlieseOwnRow` ([The join key](/data/gliese/README.md#the-join-key)),
 indexed at Stage 1 (`buildManifestIndex`'s `hipToGliese` / `srcToGliese`).
 Only a trigonometric parallax counts
 ([The parallax is half the column](/data/gliese/README.md#the-parallax-is-half-the-column-and-the-other-half-is-not-astrometry)).
@@ -75,11 +75,12 @@ V/70A's printed one by a fraction of a degree. A row with no V/70A
 astrometry and no Gaia row has no place, and the component stays
 `unresolved`.
 
-A record whose letter V/70A has no row for reads another row of the system
-([The join key](/data/gliese/README.md#the-join-key)): the system entry
-where V/70A never split it, else the **alphabetically first component**, a
-different star. One manifest record takes the second today, GJ 282C
-(`Gl 282 A`), and no component of it reaches this route.
+The route reads only a row that measures the record's own star
+(`lookupGlieseOwnRow`): one whose `Comp` holds every letter of the record's
+cell, or an unsplit row for a bare cell. The rows `lookupGliese` falls back
+to otherwise ([The join key](/data/gliese/README.md#the-join-key)) are
+refused: a system row not listing the letter, or the **alphabetically first
+component**, a different star (GJ 282C would read `Gl 282 A`).
 
 ## The AT-HYG position fallback
 

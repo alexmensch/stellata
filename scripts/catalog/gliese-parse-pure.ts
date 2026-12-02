@@ -141,7 +141,21 @@ export function parseGlieseTsv(text: string, from: Declared & RowKeyed<string>):
  *  letter V/70A has no row for is /data/gliese/README.md#the-join-key. A V
  *  tier reading it must treat the value as a system blend (`vTierIsSystemBlend`). */
 export function lookupGliese(index: GlieseIndex, gl: string | null): GlieseRow | null {
+  return lookupByKey(index, normaliseGjKey(gl));
+}
+
+/** See /scripts/binaries/astrometry/README.md#the-gliese-route. */
+export function lookupGlieseOwnRow(index: GlieseIndex, gl: string | null): GlieseRow | null {
   const key = normaliseGjKey(gl);
+  const row = lookupByKey(index, key);
+  if (row === null || key === null) return null;
+  const letters = /[A-Z]+$/.exec(key)?.[0] ?? '';
+  const comp = row.comp.replace(/\s+/g, '').toUpperCase();
+  const covers = comp === '' ? letters === '' : letters !== '' && [...letters].every((l) => comp.includes(l));
+  return covers ? row : null;
+}
+
+function lookupByKey(index: GlieseIndex, key: string | null): GlieseRow | null {
   if (key === null) return null;
   const exact = index.byKey.get(key);
   if (exact !== undefined) return exact;
