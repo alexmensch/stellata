@@ -20,6 +20,7 @@ import { ARCSEC_PER_DEG } from '../../../src/astro-core/astronomy-constants';
 import { pushTo } from '../../util/map-buckets-pure';
 import type { ComponentKey } from '../component-tokens-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { calibrateGaiaRow, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 
 export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmIndex {
   const hipToCcdm = new Map<number, string>();
@@ -37,7 +38,7 @@ export function indices(over: {
   hipToManifestGaia?: ReadonlyMap<number, string>;
   hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
   srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
-  srcToAstrometry?: ReadonlyMap<string, GaiaAstrometryRow>;
+  srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
   srcToNss?: ReadonlyMap<string, NssOrbitRow>;
@@ -200,6 +201,6 @@ export function biSystem(rows: readonly BiRow[], wdsId = BI_WDS): DecomposedPair
     decomposed(biPair(wdsId, comps, rho, theta), { primary: biSide(p), secondary: biSide(s) }));
 }
 
-export function astrometryMap(rows: readonly GaiaAstrometryRow[]): Map<string, GaiaAstrometryRow> {
-  return new Map(rows.map((r) => [r.ref.row, r]));
+export function astrometryMap(rows: readonly GaiaAstrometryRow[]): Map<string, CalibratedGaiaRow> {
+  return new Map(rows.map((r) => [r.ref.row, calibrateGaiaRow(r)]));
 }

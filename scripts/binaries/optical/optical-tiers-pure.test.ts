@@ -13,7 +13,7 @@ import type { OrbitVia } from '../multiples-record-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { nssRow } from '../orbits/nss-fixture';
 import {
   anchorParallax, bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
@@ -56,7 +56,7 @@ function classify(c: Case = {}) {
   });
   const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
   const ix = indices({
-    srcToAstrometry: new Map((c.rows ?? []).map((r) => [r.ref.row, r])),
+    srcToAstrometry: astrometryMap(c.rows ?? []),
     hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
     srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
   });
@@ -153,7 +153,7 @@ describe('classifyPairOptical: separation limit', () => {
 
   it('anchors on a distrusted fit\'s HIP2 row, else on nothing, and on a trusted fit as measured', () => {
     const ix = (ruwe: number, hip2: boolean) => indices({
-      srcToAstrometry: new Map([['1', gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]]),
+      srcToAstrometry: astrometryMap([gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]),
       hip2: new Map(hip2 ? [[85112, hip2AstrometryRow({ plxMas: 8.29, plxErrorMas: 0.33 })]] : []),
     });
     const a = measured({ parallaxMas: 9.949, parallaxErrorMas: 0.215 });
@@ -278,7 +278,7 @@ describe('pairBeyondSeparationLimit', () => {
   const ANCHOR = plx(96.5, 0.3);
   const run = (rows: readonly GaiaAstrometryRow[], p: string | null, s: string | null, anchor: Parallax | null, rho: number) => {
     const pair = decomposed(wdsPair(), { primary: sourced(p), secondary: sourced(s) });
-    return pairBeyondSeparationLimit(pair.primary, pair.secondary, anchor, rho, indices({ srcToAstrometry: new Map(rows.map((r) => [r.ref.row, r])) }));
+    return pairBeyondSeparationLimit(pair.primary, pair.secondary, anchor, rho, indices({ srcToAstrometry: astrometryMap(rows) }));
   };
 
   it('splits a companion from the anchor its partner inherits (Pollux F)', () => {
