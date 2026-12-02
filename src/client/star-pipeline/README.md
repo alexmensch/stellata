@@ -177,6 +177,8 @@ record's photometry, and each is pinned by its own suite:
 - **Companion listing** — `companionNames` marks it "not drawn,
   brightness not measured" on the primary's focus and hover cards
   (`../format/README.md`).
+- **Hover roster** — the binary membership provider never counts it in
+  a collapsed cluster (`../system-membership/README.md`).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

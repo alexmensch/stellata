@@ -45,7 +45,9 @@ Sol's probes tomorrow. Two consumers drive the shape:
 
 - **Binaries** — `../binaries/binary-system-membership.ts`, wrapping
   the relation-graph walk in `../format/star-companion-format.ts` over
-  `binaries.bin` + the orbit walk's live `isCompositeSuppressed`.
+  `binaries.bin` + the orbit walk's live `isCompositeSuppressed`. A
+  [no-light](../star-pipeline/README.md#no-light-stars) member renders
+  nothing, so it never counts as collapsed whatever the walk marks.
 - **Planet systems** — `../solar-system/planet-system-membership.ts`,
   over `PlanetBodyField`'s attached hosts, one hierarchy level per
   target: host → planets, planet → its moons; a collapsed moon is
