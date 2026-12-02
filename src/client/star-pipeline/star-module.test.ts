@@ -214,7 +214,7 @@ describe('star kind module', () => {
     expect(f.planetSystemHost?.(2)).toBe(2);
   });
 
-  it('a no-light star is not focusable, pinnable or photometric', async () => {
+  it('a no-light star is not focusable, pinnable or photometric, but keeps its position', async () => {
     const { m, cat } = await loadedModule();
     cat.flags[1] = FLAG_NO_LIGHT;
     m.attach(makeKindContext());
@@ -222,13 +222,14 @@ describe('star kind module', () => {
     const f = m.focusable();
     const out = new THREE.Vector3();
 
-    expect(f.anchorInto(1, out)).toBe(false);
-    expect(f.localPositionInto(1, out)).toBe(false);
+    expect(f.focusable(1)).toBe(false);
+    expect(f.anchorInto(1, out)).toBe(true);
+    expect(f.localPositionInto(1, out)).toBe(true);
     expect(m.photometry(1)).toBeNull();
     expect(f.arrivalRadiusPc?.(1)).toBeNull();
     expect(f.chartPlateauDistance?.(1, 2)).toBeNull();
     expect(m.pinnable(1)).toBe(false);
-    expect(f.localPositionInto(2, out)).toBe(true);
+    expect(f.focusable(2)).toBe(true);
     expect(m.pinnable(2)).toBe(true);
   });
 

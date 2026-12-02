@@ -162,9 +162,10 @@ record's photometry, and each is pinned by its own suite:
 - **Pick, hover, local pass, core mask** — the proximity index holds lit
   records only ([The star frame](star-frame/README.md#the-star-frame)); `StarLocalCluster.addMember`
   refuses the host and chain triggers that bypass it.
-- **Focus, pin, photometry** — `star-module.ts`'s focusable legs answer
-  unavailable, which every focus path (click, search, URL, warp) already
-  refuses on; `photometry` answers null.
+- **Focus, pin, photometry** — `star-module.ts`'s `focusable` leg answers
+  false, which every focus path (click, search, URL, warp) refuses on
+  ([FocusableProviders](../camera/focus/README.md#focusableproviders--the-kind-agnostic-geometry-registry)); its position legs stay truthful;
+  `pinnable` answers false and `photometry` null.
 - **Search** — `createSearchRunner` drops it from every result path
   ([Star search](../typeahead/README.md#star-search)).
 - **Orbit walk** — `BinaryOrbitField`'s magnitude gate reads a lit

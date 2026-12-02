@@ -80,11 +80,12 @@ export function isHardTarget(t: Target | null): t is HardTarget {
  *  Star-only affordances are getFocusedStar() guards, never provider
  *  legs — see README.md#focusableproviders--the-kind-agnostic-geometry-registry before adding one. */
 export interface FocusableProvider {
+  /** README.md#focusableproviders--the-kind-agnostic-geometry-registry. */
+  focusable(idx: number): boolean;
   /** Absolute-space anchor (catalog-frame parsecs) — the
    *  `FloatingOrigin.recenterTo` input when a hard kind is focused and when the
    *  warp's mid-Fly recentre pivots onto the object. False when the
-   *  layer hasn't loaded, the index is out of range, or the object is not
-   *  focusable (out untouched) — every focus path refuses on it. */
+   *  layer hasn't loaded or the index is out of range (out untouched). */
   anchorInto(idx: number, out: THREE.Vector3): boolean;
   /** Floating-frame position; same false-on-unavailable contract as
    *  `anchorInto`. */
@@ -120,6 +121,9 @@ export interface FocusableProvider {
    *  Sol), or null to detach (soft kinds). */
   planetSystemHost(idx: number): number | null;
 }
+
+/** The `focusable` leg of a kind whose every loaded object takes focus. */
+export const EVERY_OBJECT_FOCUSABLE = (): boolean => true;
 
 /** EXHAUSTIVE over TargetKind — adding a focusable kind without a
  *  provider fails tsc, same contract shape as FocusCardProviders.

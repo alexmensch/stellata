@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { softOrbitFloor } from '../camera/focus/focus-controller';
-import type { FocusableProvider } from '../camera/focus/focus-target';
+import { EVERY_OBJECT_FOCUSABLE, type FocusableProvider } from '../camera/focus/focus-target';
 import { parkDistance } from '../camera/focus/focus-transition';
 import { createLgFocusProvider } from '../focus-card/lg-focus-provider';
 import type { FocusCardProvider } from '../focus-card/focus-card-types';
@@ -157,6 +157,7 @@ export function createLgKindModule(): LgKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => {
         const obj = catalog?.objects[idx];
         if (!obj) return false;

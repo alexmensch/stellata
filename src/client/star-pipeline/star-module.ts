@@ -213,13 +213,14 @@ export function createStarKindModule(): StarKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: (idx) => catalog !== null && isDrawnStar(catalog, idx),
       anchorInto: (idx, out) => {
-        if (!catalog || !runtime || !isDrawnStar(catalog, idx)) return false;
+        if (!catalog || !runtime || !isDecodedRecord(catalog, idx)) return false;
         runtime.starLiveAbsoluteInto(idx, out);
         return true;
       },
       localPositionInto: (idx, out) => {
-        if (!catalog || !runtime || !isDrawnStar(catalog, idx)) return false;
+        if (!catalog || !runtime || !isDecodedRecord(catalog, idx)) return false;
         runtime.localPositionInto(idx, out);
         return true;
       },
