@@ -67,10 +67,28 @@ export function writeAdvancedLocal(
   oz: number,
   localOut: Float32Array,
 ): void {
+  advancedPositionInto(basePositions, velocities, epochJyr, i3, ADVANCED);
+  localOut[i3] = ADVANCED.x - ox;
+  localOut[i3 + 1] = ADVANCED.y - oy;
+  localOut[i3 + 2] = ADVANCED.z - oz;
+}
+
+const ADVANCED = { x: 0, y: 0, z: 0 };
+
+/** Star `i3`'s (its ×3 flat offset) absolute position at `epochJyr`,
+ *  `base + v·Δt`, left in float64. */
+export function advancedPositionInto<T extends { x: number; y: number; z: number }>(
+  basePositions: Float32Array,
+  velocities: Float32Array,
+  epochJyr: number,
+  i3: number,
+  out: T,
+): T {
   const dt = epochJyr - CATALOG_SCENE_EPOCH;
-  localOut[i3] = basePositions[i3] + velocities[i3] * dt - ox;
-  localOut[i3 + 1] = basePositions[i3 + 1] + velocities[i3 + 1] * dt - oy;
-  localOut[i3 + 2] = basePositions[i3 + 2] + velocities[i3 + 2] * dt - oz;
+  out.x = basePositions[i3] + velocities[i3] * dt;
+  out.y = basePositions[i3 + 1] + velocities[i3 + 1] * dt;
+  out.z = basePositions[i3 + 2] + velocities[i3 + 2] * dt;
+  return out;
 }
 
 /** Largest space-motion speed (pc/yr) in a flat `count × 3` velocity

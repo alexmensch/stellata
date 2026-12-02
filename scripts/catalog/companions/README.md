@@ -5,7 +5,8 @@ Promotion of `data/binaries/multiples.tsv` secondaries into first-class
 it. This is the seam where bugs in the binary-system pipeline
 (`scripts/binaries/README.md`) become user-visible.
 
-**Promotion names nothing.** A minted record carries no printed name: what it
+**Promotion names nothing.** A minted record carries no printed name but the
+`proper` cell of a deferred manifest row it ships as: what it
 displays is composed post-sort from its structured designation set and its
 WDS component letter, by the one ladder the runtime renders with
 (`../naming/README.md`). So "Sirius B" is not a string this folder writes —
@@ -42,7 +43,12 @@ scripts/catalog/companions/
                                   (../../binaries/multiples-tsv.ts) and
                                   hands promotion each row with its anchor
                                   offset already parsed, never the raw
-                                  anchor cells.
+                                  anchor cells. companionOwnGaiaSources:
+                                  the sources single-component
+                                  secondaries carry as their own, which
+                                  the record walk defers to
+                                  promotion
+                                  (../parse/README.md#per-row-pipeline).
   subfolder-boundary.test.ts      No file under a subfolder imports
                                   companion-promotion.ts: the wiring
                                   imports them, never the reverse.
@@ -92,8 +98,8 @@ and never reach the anchor's record.
 `companion-promotion.ts` runs BEFORE the record sort. It reads the
 binaries pipeline output and adds first-class catalog records for
 the secondary of every physical pair whose identifier isn't already
-a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->3.5k<!-- /count --> companions
-via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->11.2k<!-- /count --> via synthetic identifiers
+a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.7k<!-- /count --> companions
+via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.5k<!-- /count --> via synthetic identifiers
 in the current build (Sirius B, Achird B, Porrima B, Fomalhaut C, Algol Ab, …;
 see [Promotion identity](identity/README.md)).
 
@@ -252,7 +258,7 @@ Per-row gates and resolution:
   evolved companions but strictly less wrong than the primary's type;
   curated overrides / SIMBAD per-component types take precedence, and
   no `spectDisplay` is claimed for the estimate. Counted
-  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->13.4k<!-- /count --> minted records). Rows
+  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->15.8k<!-- /count --> minted records). Rows
   with neither fall back to `SPECTRAL_UNKNOWN`.
 Promoted records carry `FLAG_BINARY_COMPANION_ONLY = 0x08`, and
 additionally `FLAG_BINARY_COMPANION_SYNTHETIC = 0x20` when the
@@ -309,7 +315,7 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `originKey` | per-component | the row's own `multiples.tsv` key, `multiples:<system_id>/<comp>` ([Identity](../lineage/identity/README.md)). Build-time only. |
 | `companionIdx` | post-pass | set by geometric binary inference ([Geometric binary inference](../multiplicity/README.md#geometric-binary-inference)). |
 | `periodDays`, `amplitudeMag`, `varType`, `gcvsName` | post-pass | the GCVS cross-match attaches them after the sort, as on every record ([Field groups](../record/README.md#field-groups)). |
-| `hd`, `hr`, `flam`, `bayer`, `gl`, `tyc` | unset | not carried on multiples.tsv rows. `hdAlt`/`hrAlt` are empty for a different reason — deliberately not inherited: an anchor's alternative HD is often the pair's OTHER component number, which makes handing it to this record tempting and wrong. The overlay asserts both numbers against one Gaia source and names no component, so attributing one here would invent evidence (`../classic-ids/label-merge/README.md`). |
+| `hd`, `hr`, `flam`, `bayer`, `gl`, `tyc` | unset | not carried on multiples.tsv rows. A keyed mint of the Gaia source a deferred manifest row holds is that row's record, so it carries the row's `hip`, `hd`, `hr`, `hdAlt`, `hrAlt`, `flam`, `gl`, `tyc` and printed `proper` ([Per-row pipeline](../parse/README.md#per-row-pipeline)); `bayer` stays unset. The row and its `multiples.tsv` row naming different HIPs for the source stops the build. `hdAlt`/`hrAlt` are empty for a different reason — deliberately not inherited: an anchor's alternative HD is often the pair's OTHER component number, which makes handing it to this record tempting and wrong. The overlay asserts both numbers against one Gaia source and names no component, so attributing one here would invent evidence (`../classic-ids/label-merge/README.md`). |
 
 ### Where the display name comes from
 

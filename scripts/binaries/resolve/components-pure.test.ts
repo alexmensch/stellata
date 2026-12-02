@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { wdsPair } from '../../wds/wds-fixture';
-import { RESOLVE_VIA } from '../multiples-record-pure';
-import { RESOLVE_VIA_PRIORITY, componentSides, componentsOf, decompose, freezePairs, unresolvedComponent } from './components-pure';
+import { OWN, RESOLVE_VIA } from '../multiples-record-pure';
+import {
+  RESOLVE_VIA_PRIORITY, componentSides, componentSourceLetters, componentsOf, decompose, freezePairs, unresolvedComponent,
+} from './components-pure';
 
 describe('RESOLVE_VIA_PRIORITY', () => {
   it('ranks ccdm_hip after simbad_xid and before the position tiers', () => {
@@ -44,6 +46,18 @@ describe('componentSides', () => {
     const sides = componentSides(pairs);
     expect(sides.map((s) => `${s.row.wdsId}/${s.component.component}`)).toEqual(['W1/A', 'W1/B', 'W2/Aa', 'W2/Ab']);
     expect(sides.map((s) => s.component)).toEqual(componentsOf(pairs));
+  });
+});
+
+describe('componentSourceLetters', () => {
+  it('lists each system\'s sources with every component holding one, in component order', () => {
+    const rows = [wdsPair({ wdsId: 'W1', components: 'AB' }), wdsPair({ wdsId: 'W1', components: 'AC' })];
+    const pairs = decompose(rows, (pair, token, isPrimary) => ({
+      ...unresolvedComponent(pair, token, isPrimary),
+      gaia: token === 'C' ? null : { value: token === 'B' ? '2' : '1', origin: OWN, via: 'simbad_xid' as const },
+    }));
+    const letters = componentSourceLetters(pairs);
+    expect([...letters.get('W1')!]).toEqual([['1', ['A', 'A']], ['2', ['B']]]);
   });
 });
 

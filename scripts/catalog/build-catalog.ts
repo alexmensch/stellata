@@ -44,6 +44,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     parked: parkedRefusals(walk.stats.parked),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     synthGaiaBridges,
+    deferred: walk.stats.deferred,
   }, walk.manifestFounded, naming.coherenceVerdicts);
   const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
   const { records, ...passes } = sortedPasses(sorted, {

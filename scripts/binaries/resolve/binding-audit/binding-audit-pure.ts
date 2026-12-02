@@ -1,19 +1,19 @@
 // The binding-integrity audit: verdicts on one source across disjoint letters and one letter across sources, then their enforcement. See README.md#the-binding-integrity-audit.
 
-import { canonicalCompLetter, componentKey, compoundContains, relatedHier, type ComponentKey } from '../component-tokens-pure';
-import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
-import type { IdentifierIndices } from '../load/indices-pure';
-import type { SimbadWdsXid } from '../load/simbad-pure';
-import { measuredOffset, type WdsPair } from '../../wds/wds-pure';
-import { fold } from '../../util/counts/tally-pure';
-import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
-import { compareSourceIds } from '../../util/tsv/table-pure';
-import { tangentOffset } from '../sky-geometry-pure';
-import { ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from './components-pure';
-import type { GaiaVia } from '../multiples-record-pure';
-import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from './propagate-pure';
-import { addTo, groupBy, pushTo } from '../../util/map-buckets-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { canonicalCompLetter, componentKey, compoundContains, relatedHier, type ComponentKey } from '../../component-tokens-pure';
+import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
+import { sourceForHip, type IdentifierIndices } from '../../load/indices-pure';
+import type { SimbadWdsXid } from '../../load/simbad-pure';
+import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
+import { fold } from '../../../util/counts/tally-pure';
+import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
+import { compareSourceIds } from '../../../util/tsv/table-pure';
+import { tangentOffset } from '../../sky-geometry-pure';
+import { dropHip, ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import type { GaiaVia } from '../../multiples-record-pure';
+import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
+import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
+import type { GaiaAstrometryRow } from '../../../catalog/sources/gaia-astrometry-source';
 
 export const BINDING_SHAPES = ['source_letters', 'letter_sources'] as const;
 export type BindingShape = (typeof BINDING_SHAPES)[number];
@@ -198,7 +198,7 @@ export interface TokenBinding {
   readonly sourceId: string;
 }
 
-/** Every instance of the letter: README.md#choices-the-outputs-rest-on */
+/** Every instance of the letter: ../README.md#choices-the-outputs-rest-on */
 type RebindAction = { readonly kind: 'rebind'; readonly letter: string; readonly sourceId: string; readonly via: GaiaVia };
 type UnbindAction = { readonly kind: 'unbind'; readonly targets: readonly TokenBinding[] };
 export type VerdictAction = RebindAction | UnbindAction;
@@ -206,7 +206,7 @@ export type VerdictAction = RebindAction | UnbindAction;
 /** What enforcement does on each verdict; null for a skipped conflict. */
 interface ActionOf {
   geometric: VerdictAction;
-  identity_refuted: RebindAction;
+  identity_refuted: VerdictAction;
   unbound_ambiguous: UnbindAction;
   skipped_no_reference: null;
   skipped_photocentre_blend: null;
@@ -344,37 +344,38 @@ function decide(candidates: readonly BindingCandidate[]): BindingCandidate | nul
   return null;
 }
 
-/** SIMBAD's curated source for the component, directly or through its HIP. */
+/** SIMBAD's curated source for the component, directly or through its HIP:
+ *  `unlisted` when SIMBAD has no row for it, null when its row names none. */
 function xidOwnSource(
   wdsId: string, token: string, indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): string | null {
+): string | null | 'unlisted' {
   const xid = xids.get(componentKey(wdsId, token));
-  if (xid === undefined) return null;
+  if (xid === undefined) return 'unlisted';
   if (xid.gaiaSourceId !== null) return xid.gaiaSourceId;
   if (xid.hip === null) return null;
-  return indices.hipToGaia.get(xid.hip) ?? indices.hipToAthyg.get(xid.hip)?.gaia ?? null;
+  return sourceForHip(xid.hip, indices);
 }
 
-/** A measured-pair "blend" where SIMBAD gives exactly one side the contested
- *  source and the other side a different one is a cross-walk mis-match. The
- *  loser must be one token: rebinding re-homes one letter. */
+/** README.md#binding-integrity-audit-enforced: a `rebind` re-homes one loser token; an `unbind` means SIMBAD lists the loser with no source. */
 function refutePhotocentreBlend(
   ctx: SystemContext, cands: readonly BindingCandidate[], src: string,
   indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): { owner: BindingCandidate; rebind: RebindAction } | null {
+): { owner: BindingCandidate; action: VerdictAction } | null {
   if (cands.length !== 2) return null;
   const own = cands.map((c) => xidOwnSource(ctx.wdsId, c.label, indices, xids));
-  if (own.some((o) => o === null)) return null;
   const owners = cands.filter((_c, i) => own[i] === src);
   if (owners.length !== 1) return null;
   const owner = owners[0];
   const loserIdx = cands.findIndex((c) => c !== owner);
   const loser = cands[loserIdx];
-  const loserSource = own[loserIdx]!;
-  if (loserSource === src || loser.tokens.length !== 1) return null;
+  const loserSource = own[loserIdx];
+  if (loserSource === null) {
+    return { owner, action: { kind: 'unbind', targets: loser.tokens.map((token) => ({ token, sourceId: src })) } };
+  }
+  if (loserSource === 'unlisted' || loserSource === src || loser.tokens.length !== 1) return null;
   const letter = loser.tokens[0];
   const via = ctx.tokenSources.get(letter)?.get(loserSource) ?? 'simbad_xid';
-  return { owner, rebind: { kind: 'rebind', letter, sourceId: loserSource, via } };
+  return { owner, action: { kind: 'rebind', letter, sourceId: loserSource, via } };
 }
 
 function auditSystem(
@@ -417,16 +418,18 @@ function auditSystem(
     });
     const winner = decide(cands);
     const isBlend = ctx.blendSources.has(src);
+    const refutation = isBlend ? refutePhotocentreBlend(ctx, cands, src, indices, xids) : null;
     const decisive = winner !== null
       && (!isBlend || (Number.isFinite(winner.errArcsec) && winner.errArcsec <= ARBITRATION_BLEND_FLOOR_ARCSEC));
-    if (decisive) {
+    if (refutation?.action.kind === 'unbind') {
+      verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
+    } else if (decisive) {
       const targets = cands.filter((c) => c !== winner).flatMap((c) => c.tokens.map((token) => ({ token, sourceId: src })));
       verdict('source_letters', 'geometric', contested, weighed, ref, winner, cands, { kind: 'unbind', targets });
     } else if (isBlend) {
-      const refutation = refutePhotocentreBlend(ctx, cands, src, indices, xids);
       if (refutation !== null) {
-        identityRebound.add(refutation.rebind.letter);
-        verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.rebind);
+        if (refutation.action.kind === 'rebind') identityRebound.add(refutation.action.letter);
+        verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
       } else {
         for (const c of cands) for (const t of c.tokens) blendLetters.add(t);
         verdict('source_letters', 'skipped_photocentre_blend', contested, weighed, ref, winner, cands, null);
@@ -469,8 +472,6 @@ function auditSystem(
   return verdicts;
 }
 
-/** Every contradiction the cascade and propagation left, per system in
- *  wds_id order, arbitrated against WDS (ρ, θ) geometry. */
 /** The pairs audited, their per-system contexts, and the verdicts: what enforcement acts on. */
 export interface BindingAudit {
   readonly pairs: readonly DecomposedPair[];
@@ -486,8 +487,6 @@ export function auditBindingIntegrity(
   return { pairs, systems, verdicts };
 }
 
-/** Every HIP the winning cluster carries, read as enforcement has left them,
- *  plus the winner source's cross-walk HIP. */
 const instance = (pairs: readonly DraftPair[], i: Instance): Draft => pairs[i.pairIdx][i.side];
 
 function winnerHips(v: BindingVerdict, ctx: SystemContext, out: readonly DraftPair[], indices: IdentifierIndices): Set<number> {
@@ -507,7 +506,7 @@ function winnerHips(v: BindingVerdict, ctx: SystemContext, out: readonly DraftPa
 /** gaia always clears; a HIP clears only when it cross-walks to the contested
  *  source or the winner carries it too, else the loser would resolve straight back. */
 function unbindComponent(c: Draft, winner: ReadonlySet<number>, indices: IdentifierIndices): void {
-  if (c.hip !== null && (indices.hipToGaia.get(c.hip.value) === c.gaia?.value || winner.has(c.hip.value))) c.hip = null;
+  if (c.hip !== null && (indices.hipToGaia.get(c.hip.value) === c.gaia?.value || winner.has(c.hip.value))) dropHip(c);
   c.gaia = null;
 }
 

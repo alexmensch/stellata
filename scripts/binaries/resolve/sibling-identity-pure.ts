@@ -1,7 +1,14 @@
-// The sibling-identity guard: a HIP another, hierarchy-disjoint letter of the system already binds is not ours. See README.md.
+// The sibling-identity guards: a HIP another, hierarchy-disjoint letter of the system binds, or whose star it holds, is not ours. See README.md.
 
-import { compoundContains, relatedHier, tokenLetters } from '../component-tokens-pure';
-import type { ResolvedComponent } from './components-pure';
+import { componentKey, compoundContains, relatedHier, tokenLetters, type ComponentKey } from '../component-tokens-pure';
+import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
+import type { SimbadWdsXid } from '../load/simbad-pure';
+import { groupBy } from '../../util/map-buckets-pure';
+import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
+import {
+  componentSourceHoldings, componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
+  type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceHolding, type SourceLetters,
+} from './components-pure';
 
 /** wds_id → HIP → the letter tokens bound to it. */
 export type HipClaims = Map<string, Map<number, Set<string>>>;
@@ -37,4 +44,111 @@ export function hipClaimedByDisjointLetter(
     if (partnerToken !== null && tokensShareIdentity(tok, partnerToken)) return false;
   }
   return true;
+}
+
+/** The letter tokens SIMBAD's WDS cross-IDs give each source. */
+export type SimbadSourceLetters = SourceLetters;
+
+function simbadSourceHoldings(xids: Iterable<SimbadWdsXid>): readonly SourceHolding[] {
+  return [...xids].flatMap((x) => (
+    x.gaiaSourceId === null ? [] : [{ wdsId: x.wdsId, source: x.gaiaSourceId, token: x.component }]
+  ));
+}
+
+export function simbadSourceLetters(xids: ReadonlyMap<ComponentKey, SimbadWdsXid>): SimbadSourceLetters {
+  return sourceLetters(simbadSourceHoldings(xids.values()));
+}
+
+/** SIMBAD gives the source only to letters hierarchy-disjoint from `token`; a token with no capital is never refused. */
+export function sourceClaimedByDisjointLetter(
+  letters: SimbadSourceLetters, wdsId: string, source: string, token: string,
+): boolean {
+  if (tokenLetters(token).size === 0) return false;
+  const claimants = letters.get(wdsId)?.get(source) ?? [];
+  return claimants.length > 0 && !claimants.some((t) => tokensShareIdentity(t, token));
+}
+
+interface HipAttestation {
+  readonly wdsId: string;
+  readonly token: string;
+  readonly hip: number;
+}
+
+function hipAttestations(
+  xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
+): ReadonlyMap<string, readonly HipAttestation[]> {
+  const simbad: HipAttestation[] = [];
+  for (const x of xids.values()) if (x.hip !== null) simbad.push({ wdsId: x.wdsId, token: x.component, hip: x.hip });
+  const simbadBySystem = groupBy(simbad, (a) => a.wdsId);
+  const witnesses = simbad.filter((a) => !simbadBySystem.get(a.wdsId)!.some(
+    (b) => b.hip === a.hip && !tokensShareIdentity(a.token, b.token),
+  ));
+  const simbadWitnessBySystem = groupBy(witnesses, (a) => a.wdsId);
+  const all = [...witnesses];
+  for (const e of orb6) {
+    if (e.hip === null) continue;
+    const tokens = splitComponents(e.components);
+    if (tokens === null) continue;
+    const orb6Attestation = { wdsId: e.wdsId, token: tokens[0], hip: e.hip };
+    const simbadPlacesElsewhere = (simbadWitnessBySystem.get(e.wdsId) ?? []).some(
+      (s) => s.hip === e.hip && !tokensShareIdentity(s.token, orb6Attestation.token),
+    );
+    if (!simbadPlacesElsewhere) all.push(orb6Attestation);
+  }
+  return groupBy(all, (a) => a.wdsId);
+}
+
+/** README.md#a-hip-follows-its-star: a letter a pair row names holds what its rows bind; any other, what SIMBAD gives it. */
+function sourceHolders(
+  pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
+): SourceLetters {
+  const named = new Set(componentsOf(pairs).map((c) => componentKey(c.wdsId, c.component)));
+  const unnamed = [...xids].flatMap(([k, x]) => (named.has(k) ? [] : [x]));
+  return sourceLetters([...componentSourceHoldings(pairs), ...simbadSourceHoldings(unnamed)]);
+}
+
+/** Runs after the audit's enforcement: README.md#a-hip-follows-its-star */
+export function refuseHipsOfDisjointStars(
+  pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
+  xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, orb6: readonly Orb6Entry[],
+): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
+  const holders = sourceHolders(pairs, xids);
+  const attested = hipAttestations(xids, orb6);
+  const w = working(pairs);
+  const refused: HipRefusal[] = [];
+  for (const p of w.pairs) {
+    for (const c of [p.primary, p.secondary]) {
+      if (c.hip === null || c.gaia === null) continue;
+      const hip = c.hip.value;
+      const source = sourceForHip(hip, indices);
+      if (source === null || source === c.gaia.value) continue;
+      const holderTokens = holders.get(c.wdsId)?.get(source) ?? [];
+      if (!holderTokens.some((t) => !tokensShareIdentity(t, c.component))) continue;
+      if ((attested.get(c.wdsId) ?? []).some((a) => a.hip === hip && relatedHier(a.token, c.component))) continue;
+      dropHip(c);
+      refused.push({ gate: 'hip_of_disjoint_star', pair: p.pair, component: c.component, hip });
+    }
+  }
+  return { pairs: w.pairs, refused };
+}
+
+/** README.md#a-hip-follows-its-star: the manifest's binding of a HIP outranks the CCDM route's cross-walk. */
+export function refuseCrosswalkHipsTheManifestPlaces(
+  pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>,
+): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
+  const held = componentSourceLetters(pairs);
+  const w = working(pairs);
+  const refused: HipRefusal[] = [];
+  for (const p of w.pairs) {
+    for (const c of [p.primary, p.secondary]) {
+      if (c.hip === null || c.gaia === null || c.gaia.via !== 'ccdm_hip') continue;
+      const hip = c.hip.value;
+      const manifest = indices.hipToManifestGaia.get(hip);
+      if (manifest === undefined || manifest === c.gaia.value || indices.hipToGaia.get(hip) !== c.gaia.value) continue;
+      if (!held.get(c.wdsId)?.has(manifest)) continue;
+      dropHip(c);
+      refused.push({ gate: 'hip_manifest_elsewhere', pair: p.pair, component: c.component, hip });
+    }
+  }
+  return { pairs: w.pairs, refused };
 }

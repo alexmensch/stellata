@@ -263,11 +263,12 @@ vantage. The floor covers sampling; the position refusal above covers
 the run-condition difference that exceeds it.
 
 A frame row is floored at `max(0.25 ms, 1 % of the baseline)`. A compute row
-takes **its vantage's own** floor as its whole band — 0.05 ms at mw120,
-mw50 and lg, the 0.25 cap at earth and sol — because one constant cannot fit
-the scatter across the five ([The compute floor](scripts/perf/floors/README.md#the-compute-floor),
-[The compute row](scripts/perf/pins/README.md#the-compute-row)). What the 0.25 cap
-holds: [The compute floor](scripts/perf/floors/README.md#the-compute-floor). A `|cpu` row
+is judged on **its vantage's own** statistic and takes its vantage's own
+floor as its whole band — the p10 at mw120 and mw50, the median at sol,
+earth and lg; 0.05 ms everywhere but sol's 0.10 — because neither one
+statistic nor one constant fits the stream across the five
+([The compute floor](scripts/perf/floors/README.md#the-compute-floor),
+[The compute row](scripts/perf/pins/README.md#the-compute-row)). A `|cpu` row
 takes its vantage's own floor too, uncapped and under the two-sigma term
 ([The CPU floor](scripts/perf/floors/README.md#the-cpu-floor)).
 
@@ -301,8 +302,8 @@ are summed, and each marks whatever the others say.
 not the same at every row. A GPU-paced frame row reads `throughput-mean`
 and its main-thread row `cpu-p50`. An rAF-paced frame row reads `gpu-p50`, except where the
 vantage draws two pass classes — `earth` alone — where it reads the plain
-class, `gpu-plain-p50`. A compute row reads `compute-p10`. Both exceptions
-exist for one reason: a stream holding two populations has a median that
+class, `gpu-plain-p50`. A compute row reads `compute-p10` or `compute-p50`,
+by vantage. Both exceptions exist for one reason: a stream holding two populations has a median that
 follows their share rather than the work, so it marks on unchanged code when
 a run happens to land the other side of the halfway point. Both classes and
 both ends are still recorded, and the `spread` column (`p90 − p10`) prints
@@ -382,8 +383,8 @@ term floored at the vantage's own constant plus half a clock step, on a `|cpu`
 row ([The CPU floor](scripts/perf/floors/README.md#the-cpu-floor)) — or when it
 crosses the
 ceiling — 33.4 ms at any canon vantage, two 60 Hz intervals of hardware
-time — whatever the band says and whether or not the vantage is gated. mw50's throughput at 13.147 is the
-nearest row today, 20.25 ms under. `✓` is cheaper, `~` is not resolved — not "no
+time — whatever the band says and whether or not the vantage is gated. mw50's throughput mean at 13.308 is the
+nearest row today, 20.09 ms under. `✓` is cheaper, `~` is not resolved — not "no
 change". The `floor` column beside `delta` — how far the 10th-percentile
 frame moved — never marks; it says whether a `✗` lifted every frame or
 only the slow half ([Reading](scripts/perf/pins/README.md#reading---against-pin) `--against-pin`).
@@ -401,12 +402,10 @@ band, reaching 1.272 ms at mw120 — 7 % of the frame, so a floor covering it
 would end the gate rather than tighten it. A second run is the only thing
 that separates the two, and nothing inside a single run does: `iqrMs`, the
 resolved-sample count and the state guard each read the wandered runs as
-sound (stellata-8cg.74). A **compute** row needs no such re-run where its
-floor covers its own measured p10 scatter — mw120, mw50 and lg on the M6 —
-but sol and earth are capped at 0.25 under theirs, so a compute mark there,
-either direction, owes the second cold run a frame row does
+sound (stellata-8cg.74). A **compute** row needs no such re-run: every
+vantage's floor covers the measured scatter of the statistic it gates on
 ([The compute floor](scripts/perf/floors/README.md#the-compute-floor)). A ceiling crossing
-needs none, being a collapse rather than a move.
+needs none either, being a collapse rather than a move.
 
 **The floor is measured, and lg is the reason it is not one number.** Two
 cold pins taken on identical code — 2026-09-05 and 2026-09-06, `--mode

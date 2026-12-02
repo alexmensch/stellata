@@ -88,7 +88,7 @@ baked a twin 93 AU off its own original and `binaries.bin` drew the pair's
 468-yr orbit between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
 as the row's own component, that record IS the component. Counted
-`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->3<!-- /count -->: p Eri B, `f Pup C`, `α Psc` B), each
+`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->2<!-- /count -->: p Eri B, `f Pup C`), each
 a mis-keyed multiples.tsv row upstream and a named exception in
 [Promotion's invariants](../promotion-lineage/README.md#promotions-invariants).
 The letters themselves are contested — WDS, the authority and Gliese disagree
@@ -117,7 +117,7 @@ Bb) as well as siblings re-serving the refusal (WDS 01425+5000 comp B). Runs
 **before** the inheritance gates strip the ids, which would leave a synth
 record at whatever the row states. Counted per astrometry route,
 `promotion.dropped.parked-record.other-route`
-(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->8<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
+(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->16<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
 counts refused rows carrying an owned id on a per-component route — what a
 non-zero means, the tolerance and the wider-join caveat in
 [Companion promotion](../../distance/parallax/README.md#companion-promotion-may-not-walk-a-refused-measurement-back-in).

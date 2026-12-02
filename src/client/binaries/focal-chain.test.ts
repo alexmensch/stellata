@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { type BinariesData } from './binaries-loader';
 import { NO_PARENT } from '../../catalog-format/binaries/binaries-format';
-import { makeRelation } from './binary-relation-fixture';
-import { focalChainRelationSet } from './focal-chain';
+import { makeBinaries, makeRelation } from './binary-relation-fixture';
+import { focalChainRelationSet, slotDependencyRelationSet } from './focal-chain';
 
 // Hierarchy: outer pair 0↔2 (relation 0), inner pair 0↔1 (relation 1,
 // child of 0). Star 3 is an unrelated control.
@@ -33,5 +33,36 @@ describe('focalChainRelationSet', () => {
 
   it('a focused outer secondary pulls only its own relation', () => {
     expect(focalChainRelationSet(HIERARCHY, 2)).toEqual(new Set([0]));
+  });
+});
+
+describe('slotDependencyRelationSet', () => {
+  // Two siblings share primary 0: pair 0↔1 walks before pair 0↔2, so the
+  // walk has already moved 0 by pair 0↔1's split when it places 2.
+  const SIBLINGS = makeBinaries([
+    makeRelation({ primaryIdx: 0, secondaryIdx: 1 }),
+    makeRelation({ primaryIdx: 0, secondaryIdx: 2 }),
+  ]);
+
+  it('agrees with focalChainRelationSet on a pure hierarchy', () => {
+    for (const idx of [0, 1, 2, 3]) {
+      expect(slotDependencyRelationSet(HIERARCHY, [0, 1], idx))
+        .toEqual(focalChainRelationSet(HIERARCHY, idx));
+    }
+  });
+
+  it('adds the earlier sibling that moves a shared primary', () => {
+    expect(focalChainRelationSet(SIBLINGS, 2)).toEqual(new Set([1]));
+    expect(slotDependencyRelationSet(SIBLINGS, [0, 1], 2)).toEqual(new Set([0, 1]));
+  });
+
+  it('drops a later sibling, which writes the primary only after the star is placed', () => {
+    expect(slotDependencyRelationSet(SIBLINGS, [0, 1], 1)).toEqual(new Set([0]));
+    expect(slotDependencyRelationSet(SIBLINGS, [0, 1], 0)).toEqual(new Set([0, 1]));
+  });
+
+  it('only follows relations the walk runs', () => {
+    expect(slotDependencyRelationSet(SIBLINGS, [1], 2)).toEqual(new Set([1]));
+    expect(slotDependencyRelationSet(SIBLINGS, [], 2).size).toBe(0);
   });
 });

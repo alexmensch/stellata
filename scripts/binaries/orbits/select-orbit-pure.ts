@@ -21,9 +21,9 @@ export type PairOrbit =
 
 export const NO_ORBIT: PairOrbit = Object.freeze({ orbitVia: 'none' });
 
-/** The separation gate's Kepler bound: no plausible system is heavier, and a
- *  bound orbit's projected separation stays inside this multiple of it. */
-export const NSS_MAX_SYSTEM_MASS_MSUN = 150.0;
+/** No plausible system is heavier; NSS_SEPARATION_SANITY_RATIO is how far past
+ *  its Kepler a a bound orbit's projected separation may reach. */
+export const MAX_SYSTEM_MASS_MSUN = 150.0;
 export const NSS_SEPARATION_SANITY_RATIO = 3.0;
 
 /** a³ = M·P², solar units; null for a non-positive input. */
@@ -39,7 +39,7 @@ export function nssSeparationConsistent(row: NssOrbitRow, rhoArcsec: number | nu
   if (rhoArcsec === null || rhoArcsec <= 0) return true;
   if (plxMas === null || plxMas <= 0) return true;
   if (row.period === null) return true;
-  const aMaxAu = keplerSemimajorAxisAu(row.period, NSS_MAX_SYSTEM_MASS_MSUN);
+  const aMaxAu = keplerSemimajorAxisAu(row.period, MAX_SYSTEM_MASS_MSUN);
   if (aMaxAu === null) return true;
   return rhoArcsec * (1000.0 / plxMas) <= NSS_SEPARATION_SANITY_RATIO * aMaxAu;
 }
@@ -48,7 +48,7 @@ export function nssSeparationConsistent(row: NssOrbitRow, rhoArcsec: number | nu
 export interface OrbitCandidates {
   readonly orb6: readonly Orb6Entry[];
   readonly msc: readonly MscOrbitRow[];
-  /** The separation gate's distance when neither side measured one. */
+  /** The pair's distance when neither side measured one: README.md#the-shape-of-a-result */
   readonly systemParallaxMas: number | null;
 }
 
@@ -112,7 +112,7 @@ function orb6Candidates<R extends 'orb6' | 'orb6_spectroscopic'>(
 /** An NSS orbit is its source's own; a partner that is a different source
  *  means the orbit is interior to this side (../astrometry/'s NSS inner pairs). */
 function nssCandidates(
-  p: DecomposedPair, plxMas: number | null, systemParallaxMas: number | null, srcToNss: ReadonlyMap<string, NssOrbitRow>,
+  p: DecomposedPair, plxMas: number | null, srcToNss: ReadonlyMap<string, NssOrbitRow>,
 ): RouteCandidate<'gaia_nss'>[] {
   const out: RouteCandidate<'gaia_nss'>[] = [];
   const seen = new Set<string>();
@@ -127,8 +127,8 @@ function nssCandidates(
       weigh: () => {
         if (other.gaia !== null && other.gaia.value !== source) return passed('partner_distinct_source');
         if (!nssInRegime(row)) return passed('out_of_regime');
-        if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas ?? systemParallaxMas)) return passed('separation_inconsistent');
-        return readable(nssToCanonicalElements(row, plxMas));
+        if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas)) return passed('separation_inconsistent');
+        return readable(nssToCanonicalElements(row));
       },
     });
   }
@@ -136,6 +136,13 @@ function nssCandidates(
 }
 
 const subResolution = (rho: number | null): boolean => rho === null || rho <= 0;
+
+/** The elements, their a withheld when heavier than any plausible system at its period: README.md#the-shape-of-a-result */
+function withholdOverweightA(e: OrbitElements): OrbitElements {
+  if (e.a?.kind !== 'measured' || e.pDays === null) return e;
+  const bound = keplerSemimajorAxisAu(e.pDays, MAX_SYSTEM_MASS_MSUN);
+  return bound !== null && e.a.au > bound ? { ...e, a: { kind: 'withheld_overweight', au: e.a.au } } : e;
+}
 
 function mscCandidates(p: DecomposedPair, rows: readonly MscOrbitRow[], plxMas: number | null): RouteCandidate<'msc'>[] {
   if (rows.length === 0) return [];
@@ -151,10 +158,11 @@ function mscCandidates(p: DecomposedPair, rows: readonly MscOrbitRow[], plxMas: 
 export function selectOrbit(
   p: DecomposedPair, astrometry: PairAstrometry, candidates: OrbitCandidates, srcToNss: ReadonlyMap<string, NssOrbitRow>,
 ): OrbitDecision {
-  const plxMas = positiveParallaxMas(astrometry.primary) ?? positiveParallaxMas(astrometry.secondary);
+  const plxMas = positiveParallaxMas(astrometry.primary) ?? positiveParallaxMas(astrometry.secondary)
+    ?? candidates.systemParallaxMas;
   const routes: { readonly [R in OrbitViaOnFile]: () => readonly RouteCandidate<R>[] } = {
     orb6: () => orb6Candidates(candidates.orb6, ORB6_VISUAL_GRADES, plxMas),
-    gaia_nss: () => nssCandidates(p, plxMas, candidates.systemParallaxMas, srcToNss),
+    gaia_nss: () => nssCandidates(p, plxMas, srcToNss),
     orb6_spectroscopic: () => orb6Candidates(candidates.orb6, ORB6_SPECTROSCOPIC_GRADES, plxMas),
     msc: () => mscCandidates(p, candidates.msc, plxMas),
   };
@@ -175,7 +183,7 @@ export function selectOrbit(
       if (elements.pDays !== null && elements.tJd !== null && !isPlausibleT0Jd(elements.tJd)) {
         throw new Error(`Stage 4 periastron epoch out of range for ${p.pair.wdsId}/${p.pair.components} via ${route}: T_jd=${elements.tJd}`);
       }
-      orbit = { orbitVia: route, elements };
+      orbit = { orbitVia: route, elements: withholdOverweightA(elements) };
       weighed.push(orbitCandidate(route, c.from, 'chosen'));
     }
   };

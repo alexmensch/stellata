@@ -11,7 +11,9 @@ build-only `build/catalog-row-index-map.json` and `build/catalog-pair-ends.json`
 Run via `pnpm run build:catalog`.
 
 Membership is `data/membership/membership-manifest.tsv` less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks,
-and nothing else — `data/athyg/` left this build's input set entirely. Classic
+and nothing else — `data/athyg/` left this build's input set entirely. A row
+the walk defers to a companion ships as the companion promotion mints
+([Per-row pipeline](parse/README.md#per-row-pipeline)). Classic
 designations arrive already merged, so this build applies no label layer of its
 own. Contract: `docs/catalog-driver.md`; term: `membership/README.md`.
 
@@ -253,7 +255,7 @@ through `GAIA_APSIS` (`record/gaia-apsis-source.ts`) into a `Map<source_id, Apsi
 `encodeCatalog` (`record/encode-catalog-pure.ts`) writes
 seven `float32` Apsis fields per record into the v6 binary (offsets
 52–79; see [Binary catalog format](../../src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest) above). Coverage: 98.7% of records
-match an Apsis row (<!-- count:build-catalog/apsisMatched -->967,448<!-- /count --> of <!-- count:build-catalog/recordCount -->979,604<!-- /count -->); 88.3% of the catalogue has a
+match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,750<!-- /count --> of <!-- count:build-catalog/recordCount -->982,070<!-- /count -->); 88.3% of the catalogue has a
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as

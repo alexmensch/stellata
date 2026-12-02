@@ -11,8 +11,9 @@ import { mscOrbit } from '../load/load-fixture';
 import type { MscOrbitRow } from '../load/msc-pure';
 import { decomposed, type Side } from '../resolve/resolve-fixture';
 import { nssOrbitalRow } from './nss-fixture';
+import { measuredAu } from './nss-elements-pure';
 import {
-  keplerSemimajorAxisAu, nssSeparationConsistent, selectOrbit, type OrbitDecision, type PairOrbit,
+  MAX_SYSTEM_MASS_MSUN, keplerSemimajorAxisAu, nssSeparationConsistent, selectOrbit, type OrbitDecision, type PairOrbit,
 } from './select-orbit-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 
@@ -52,13 +53,13 @@ describe('selectOrbit', () => {
   it('ranks an ORB6 visual orbit over an in-regime NSS orbit, keeping ORB6\'s a', () => {
     const o = select({ nss: [nss()], orb6: [orb6Entry({ grade: 1, ref: 'Hei2020' })] });
     expect(via(o)).toBe('orb6');
-    expect(elementsOf(o)!.aAu).not.toBeNull();
+    expect(measuredAu(elementsOf(o)!)).not.toBeNull();
   });
 
   it('lets NSS claim a pair without a visual orbit, with no a', () => {
     const o = select({ nss: [nss()] });
     expect(via(o)).toBe('gaia_nss');
-    expect(elementsOf(o)!.aAu).toBeNull();
+    expect(measuredAu(elementsOf(o)!)).toBeNull();
   });
 
   it('keeps an NSS orbit outside both regime gates off the pair, and admits a long period with a sub-arcsec a0', () => {
@@ -139,7 +140,35 @@ describe('selectOrbit', () => {
   it('reads the parallax from the secondary when the primary is unresolved', () => {
     const p = decomposed(wdsPair({ rhoLast: null }), { primary: { gaiaSourceId: '42' } });
     const o = selectOrbit(p, { primary: UNRESOLVED_ASTROMETRY, secondary: ast(4) }, { orb6: [orb6Entry()], msc: [], systemParallaxMas: 99 }, new Map()).orbit;
-    expect(elementsOf(o)!.distancePc).toBe(250);
+    expect(measuredAu(elementsOf(o)!)).toBeCloseTo(0.2 * 1000 / 4, 9);
+  });
+
+  it('converts ORB6\'s angular a on the system parallax when neither side measured one (ψ Ser Ba,Bb)', () => {
+    const p = decomposed(wdsPair({ components: 'Ba,Bb', rhoLast: 0.1 }), { primary: { gaiaSourceId: '42' } });
+    const unresolved = { primary: UNRESOLVED_ASTROMETRY, secondary: UNRESOLVED_ASTROMETRY };
+    const o = selectOrbit(p, unresolved, { orb6: [orb6Entry({ aVal: 0.1267, aUnit: 'a' })], msc: [], systemParallaxMas: 67.6 }, new Map()).orbit;
+    expect(measuredAu(elementsOf(o)!)).toBeCloseTo(0.1267 * 1000 / 67.6, 9);
+  });
+
+  describe('an a heavier than any plausible system (22329+5348 Aa,Ab on a 1145 pc anchor)', () => {
+    const p = decomposed(wdsPair({ components: 'Aa,Ab', rhoLast: 0.4 }), { primary: { gaiaSourceId: '42' } });
+    const unresolved = { primary: UNRESOLVED_ASTROMETRY, secondary: UNRESOLVED_ASTROMETRY };
+    const decideAt = (systemParallaxMas: number) =>
+      selectOrbit(p, unresolved, { orb6: [orb6Entry({ pVal: 52.5, aVal: 0.495 })], msc: [], systemParallaxMas }, new Map());
+
+    it('withholds the a and names it, keeping the rest of the orbit', () => {
+      const d = decideAt(0.8735);
+      expect(via(d.orbit)).toBe('orb6');
+      expect(measuredAu(elementsOf(d.orbit)!)).toBeNull();
+      expect(elementsOf(d.orbit)!.pDays).not.toBeNull();
+      expect(elementsOf(d.orbit)!.a).toEqual({ kind: 'withheld_overweight', au: expect.closeTo(0.495 * 1000 / 0.8735, 6) });
+    });
+
+    it('keeps an a just inside the Kepler bound for MAX_SYSTEM_MASS_MSUN', () => {
+      const boundAu = keplerSemimajorAxisAu(52.5 * DAYS_PER_JULIAN_YEAR, MAX_SYSTEM_MASS_MSUN)!;
+      const d = decideAt((0.495 * 1000) / (boundAu * 0.999));
+      expect(elementsOf(d.orbit)!.a).toEqual({ kind: 'measured', au: expect.closeTo(boundAu * 0.999, 6) });
+    });
   });
 });
 

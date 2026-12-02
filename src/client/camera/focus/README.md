@@ -124,7 +124,7 @@ interface FocusTarget {
 
 | Method | Role |
 |---|---|
-| `anchorInto` | Input to `FloatingOrigin.recenterTo`. The floating origin lands here when the object is focused. |
+| `anchorInto` | Input to `FloatingOrigin.recenterTo`. The floating origin lands here when the object is focused, so it must be where the object is DRAWN — a binary member's live position, orbital motion included, never its systemic one. |
 | `localPositionInto` | Per-frame `camera.lookAt(...)` source during warp Fly. Also used by overlays that project the object's position, and as the warp's source-`A` / dest-`B` derivation in `warpTo`. |
 | `parkRadius` | The warp computes `pStart` / `pEnd` as `anchor − travelDir · parkRadius()` for source and destination respectively — symmetric across both endpoints. |
 | `applyFocus` | Writes the focus `Target` slot (cross-kind displacement is structural), applies the provider's `orbitFloor`, and attaches or detaches the planet system per its `planetSystemHost`. One shared implementation for every kind. **No events fire.** |
@@ -217,9 +217,11 @@ pose-preserving target snap). Both take a `HardTarget` and share
 `parkOnFocalTarget` — the same lerp-in / snap / stay-put ladder the soft
 leg runs, differing only in its `bidirectional` flag — so a fourth hard
 kind supplies only its provider legs and traits row. The one star-only
-branch: the star's target snap runs through `setFocus`, whose float64
-live-position accessor (baseline + orbital perturbation) the provider's
-buffer-read leg can't replace — see [Pin-to-center](#pin-to-center-upinfocustocenter). Displacing a
+branch: a star focus runs through `setFocus`, whose float64 live position
+(`starLiveAbsoluteInto`: the orbit walk's replay for a pair member, the star
+frame's position otherwise) the provider's buffer-read leg can't replace.
+The star provider's `anchorInto` reads the same accessor, so a warp's
+mid-flight recentre lands on the drawn star too — see [Pin-to-center](#pin-to-center-upinfocustocenter). Displacing a
 non-star hard focus — `setFocus(null)`, a soft kind, or Esc — runs the
 same detach side effects a star unfocus does (floor clamp to
 `min(GLOBAL_MIN_DIST_PC, eye)`, planet-system detach).
@@ -343,11 +345,10 @@ is null. The pin engages iff
 && !aim.isActive() && !focusLerpState
 && controls.target.distanceToSquared(focalLivePos) < 1e-12`,
 where `focalLivePos` is the focal star's LIVE local position read from
-`_localPositions` (catalog baseline + orbital perturbation). For a
-non-orbiting star that reduces to the local origin, so the check is the
-historic `target ≈ origin` test; for a binary member it tracks the
-star's perturbed position, which the focal-frame ride keeps
-`controls.target` glued to.
+`_localPositions` (where the star is drawn, orbital motion included). At
+focus time the origin is anchored on that same point, so the check starts
+as `target ≈ origin`; as a binary member's orbit and space motion carry it
+off, the focal-frame ride keeps `controls.target` glued to it.
 
 The `warp.isRecenteredToDest()` clause relaxes the pin guard for the
 post-recentre window of warp Fly: after the mid-Fly recentre the
@@ -377,26 +378,34 @@ silently disengages the pin. Residual sources that have bitten this:
 3. **Unfocus from close approach.** `setFocus(null)` leaves
    `worldOffset` put (no `recenterTo(0,0,0)`).
 4. **Orbital drift of a binary focal.** The focal star moves along its
-   orbit each frame; a static target would fall off it. The binary focal
-   ride ([Binary focal ride](focal-ride/README.md#binary-focal-ride-no-rebase)) translates `controls.target` by the star's
-   per-frame perturbation so target stays on the star.
+   orbit, and drifts through space at the exact clock time, each frame; a
+   static target would fall off it. The binary focal ride
+   ([Binary focal ride](focal-ride/README.md#binary-focal-ride-no-rebase)) translates `controls.target` by the star's
+   per-frame change of live position so target stays on the star.
 5. **Space-motion re-advance under time scrubbing.** A scrubbed clock
-   re-runs the epoch-advance pass, moving the focal star's baseline
-   mid-focus. `FocalRides.followEpochStep` translates camera, target,
-   and the in-flight transition pose caches by the focal's exact
+   re-runs the epoch-advance pass, moving a non-orbiting focal star's
+   baseline mid-focus. `FocalRides.followEpochStep` translates camera,
+   target, and the in-flight transition pose caches by the focal's exact
    space-motion delta from `StarFrame.advanceEpochTo`, in the same step
    ([The epoch follow](focal-ride/README.md#the-epoch-follow)).
 
-**Fix for #1, #2, #4** lives at the choke point in
-`FocusController.setFocus`'s `idx !== null` branch: after
-the recentre, snap target onto the focal's live local position
-(`starLivePositionInto` = catalog baseline in the current frame +
-float64 orbital perturbation) and shift `camera.position` by the same
-delta (preserving the cam-to-target offset). Eliminates the residuals
-for every caller of `setFocus`; the per-frame ride then maintains #4.
-The perturbation arrives as a `Late` (binaries land in wave 2): a focus
-taken while it is pending snaps onto the bare baseline, and the ride's
-seed frame — the first after binaries land — re-snaps it onto the live slot.
+**#1 and #4 are closed at the anchor**: `setFocus` recentres onto
+`starLiveAbsoluteInto` — the star frame's position for a non-orbiting star,
+the orbit walk's float64 replay for a pair member — so the origin lands on
+the star as drawn, and camera-from-origin is the eye distance alone. **#2
+is closed by the snap** after it: target moves onto the focal's live local
+position (`starLivePositionInto`, which the anchor makes ≈ 0) and
+`camera.position` shifts by the same delta, clearing target's own float32
+residual for every caller of `setFocus`. The per-frame ride then maintains
+#4. The live position arrives as a `Late` (binaries land in wave 2): a
+focus taken while it is pending — a share link restored off the
+catalogue's first chunk is the common case — anchors provisionally on the
+systemic position. Once binaries land, `provisionalAnchorInto` answers the
+star's live position for as long as the origin still sits on that
+provisional one, and the focal anchor policy recentres onto it on the first
+frame no camera animation is running
+([Binary focal ride](focal-ride/README.md#binary-focal-ride-no-rebase)); the ride's seed frame re-snaps target
+onto the live slot.
 
 Limitations: pan moves target away → pin disengages (intentional;
 post-pan the focused star isn't at view centre). Doesn't fire in

@@ -10,6 +10,7 @@ function harness(overrides: Partial<FocalAnchorDeps> = {}) {
   const deps: FocalAnchorDeps = {
     hasHardFocus: () => true,
     isCameraBusy: () => false,
+    provisionalAnchorInto: () => false,
     cameraPosition: new THREE.Vector3(DRIFTED, 0, 0),
     orbitTarget: new THREE.Vector3(DRIFTED - EYE, 0, 0),
     worldOffset: new THREE.Vector3(1000, 0, 0),
@@ -28,6 +29,24 @@ describe('makeFocalAnchorPolicy', () => {
 
   it('declines with nothing hard-focused', () => {
     const { policy, out } = harness({ hasHardFocus: () => false });
+    expect(policy(out)).toBeNull();
+  });
+
+  it('names a provisional anchor\'s final position before any drift', () => {
+    const { policy, out } = harness({
+      provisionalAnchorInto: (o) => { o.set(7, 8, 9); return true; },
+      cameraPosition: new THREE.Vector3(EYE, 0, 0),
+      orbitTarget: new THREE.Vector3(0, 0, 0),
+    });
+    expect(policy(out)).toBe(out);
+    expect(out.toArray()).toEqual([7, 8, 9]);
+  });
+
+  it('holds a provisional anchor while the camera is busy', () => {
+    const { policy, out } = harness({
+      isCameraBusy: () => true,
+      provisionalAnchorInto: (o) => { o.set(7, 8, 9); return true; },
+    });
     expect(policy(out)).toBeNull();
   });
 

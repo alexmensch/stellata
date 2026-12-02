@@ -66,7 +66,9 @@ attribute writers here.
   `card()`'s `tablesComplete` leg answers whether they are all
   in, which is what withholds a half-built card. The render layers are
   `StarPipeline`'s, not the module's (`attach` returns null), and the legs
-  reach them — StarFrame positions, the focus controller's park solve, the
+  reach them — StarFrame local positions, the focus controller's live
+  position (the `anchorInto` leg: where a star is drawn, orbital motion
+  included) and park solve, the
   pipeline's rendered and peak-disc size, the Picker's star pick, the
   binaries table — through the single `StarModuleRuntime` the shell
   injects. `photometry()` is

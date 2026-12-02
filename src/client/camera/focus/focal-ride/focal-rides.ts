@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import type { CadenceReport } from '../../../render-gate/cadence/clock-cadence-pure';
 import type { CadenceCtx, SceneLayer } from '../../../scene/scene-layer';
 import type { ObserveTransition } from '../../observe/observe-transition';
-import type { FocalPerturbationInto, FocusController } from '../focus-controller';
+import type { WalkedPositions } from '../../../binaries/binaries-attachment';
+import type { FocusController } from '../focus-controller';
 import { KIND_TRAITS, type FocusableProviders } from '../focus-target';
 import { focalRideStep } from './focal-ride-pure';
 
@@ -26,8 +27,8 @@ export interface FocalRidesDeps {
 export class FocalRides {
   readonly movingEntry: SceneLayer;
 
-  private readonly focalPert = new THREE.Vector3();
-  private readonly lastAppliedPert = new THREE.Vector3();
+  private readonly focalLive = new THREE.Vector3();
+  private readonly lastAppliedPos = new THREE.Vector3();
   private readonly rideDelta = new THREE.Vector3();
   private readonly rideLive = new THREE.Vector3();
   private rideFocalIdx: number | null = null;
@@ -49,11 +50,11 @@ export class FocalRides {
     this.offFocus = deps.onFocus(() => this.reseedMoving());
   }
 
-  rideBinaryFocal(perturbation: FocalPerturbationInto): void {
+  rideBinaryFocal(walkedPositions: WalkedPositions): void {
     const d = this.deps;
     const focal = d.focus.getFocusedStar();
-    const hasPert = focal !== null && perturbation(focal, this.focalPert);
-    if (!hasPert) this.focalPert.set(0, 0, 0);
+    const walked = focal !== null && walkedPositions.into(focal, this.focalLive);
+    if (!walked) this.focalLive.set(0, 0, 0);
 
     const live = focal !== null
       ? d.starLocalPositionInto(focal, this.rideLive)
@@ -62,15 +63,15 @@ export class FocalRides {
       focal,
       rideFocalIdx: this.rideFocalIdx,
       warpActive: d.warpActive(),
-      focalPert: this.focalPert,
-      lastAppliedPert: this.lastAppliedPert,
+      focalPos: this.focalLive,
+      lastAppliedPos: this.lastAppliedPos,
       liveLocal: live,
       target: d.orbitTarget,
       cameraPosition: d.cameraPosition,
       observeMode: d.focus.getCameraMode() === 'observe',
     });
     this.rideFocalIdx = step.rideFocalIdx;
-    this.lastAppliedPert.set(step.px, step.py, step.pz);
+    this.lastAppliedPos.set(step.px, step.py, step.pz);
     this.rideDelta.set(step.dx, step.dy, step.dz);
     this.applyRideDelta(this.rideDelta, step.steady);
   }
@@ -86,8 +87,8 @@ export class FocalRides {
 
   private dispose(): void {
     this.offFocus();
-    this.focalPert.set(0, 0, 0);
-    this.lastAppliedPert.set(0, 0, 0);
+    this.focalLive.set(0, 0, 0);
+    this.lastAppliedPos.set(0, 0, 0);
     this.rideFocalIdx = null;
     this.movingLast.set(0, 0, 0);
     this.movingIdx = null;
@@ -110,8 +111,8 @@ export class FocalRides {
       focal: idx,
       rideFocalIdx: this.movingIdx,
       warpActive: d.warpActive(),
-      focalPert: live,
-      lastAppliedPert: this.movingLast,
+      focalPos: live,
+      lastAppliedPos: this.movingLast,
       liveLocal: live,
       target: d.orbitTarget,
       cameraPosition: d.cameraPosition,

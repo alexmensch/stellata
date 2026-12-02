@@ -160,8 +160,9 @@ arise.
 bursts (mw120 deltas p10 1.6, p50 9.0, p90 17.8 ms), so any per-frame
 median is a statistic of the burst pattern. A median of 8-frame window
 means is too: at mw50 it moved 0.300 ms between two cold runs of
-identical code, where the mean moved 0.105. Over the six comparable M6
-runs (`../floors/README.md#the-cpu-floor` lists them) the mean spans 0.020 ms
+identical code, where the mean moved 0.105. Over six comparable M6 runs
+(`.perf-runs/2026-11-03/8cg-49-42-gpu-all-{3,4}.json.gz`,
+`.perf-runs/2026-11-04/8cg-49-38-{m6-pin,tier1-1,tier1-2,m6-check}.json.gz`) the mean spans 0.020 ms
 at lg, 0.066 at earth, 0.070 at sol, 0.235 at mw120 and 0.372 at mw50 — the
 last two the pin run reading low, inside the band on the check sweep. `throughputStats` summarises those
 `THROUGHPUT_WINDOW_FRAMES` (8) window means for what the mean cannot carry:

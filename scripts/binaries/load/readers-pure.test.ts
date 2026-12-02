@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { columnTable } from '../../util/tsv/table-pure';
-import { componentKey, discovererKey } from '../component-tokens-pure';
+import { componentKey, discovererKey, pairRowKey } from '../component-tokens-pure';
 import { parseAthygRows } from './athyg-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
 import {
-  parseAstrometryExclusions, parseComponentSptypeOverrides, parseOrb6ComponentOverrides,
+  parseAstrometryExclusions, parseComponentSptypeOverrides, parseOpticalPairRejections, parseOrb6ComponentOverrides,
 } from './curated-pure';
 import { parseNssOrbits } from './gaia-pure';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
@@ -90,6 +90,11 @@ describe('curated tables', () => {
       '# preamble\ngaia_source_id\tcomponent\twds_id\treason\n2947050466531873024\tB\t06451-1643\tSirius B blended\n', FIXTURE,
     );
     expect(out.get('2947050466531873024')).toContain('Sirius B');
+  });
+
+  it('reads optical pair rejections by pair row', () => {
+    const out = parseOpticalPairRejections('# preamble\nwds_id\tcomponents\treason\n14396-6050\tCa,Cb\trefuted\n', FIXTURE);
+    expect([...out]).toEqual([[pairRowKey('14396-6050', 'Ca,Cb'), 'refuted']]);
   });
 });
 
@@ -212,7 +217,7 @@ describe('MSC tables', () => {
       'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tv0_kms\tnode_flag\tnote',
       '23300+5833\tAa,Ab\t6.0663\td\t40087.1914\t0.25\t\t\t31.4\t\t56.7\t\t-13.4\tB\tSB9_1445',
     ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
-    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', aArcsec: null, longpDeg: 31.4 });
+    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', a: null, longpDeg: 31.4 });
   });
 
   it('founds the rows sharing wds_id and syst on one group holding only those key fields', () => {

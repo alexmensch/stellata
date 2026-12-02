@@ -22,7 +22,7 @@ export function mscSystem(over: Partial<MscSystemRow> = {}): MscSystemRow {
 export function mscOrbit(over: Partial<MscOrbitRow> = {}): MscOrbitRow {
   const fields = {
     wdsId: '10000+0000', syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', t0: 40087.19, e: 0.25,
-    aArcsec: null, nodeDeg: null, longpDeg: 31.4, inclDeg: null, note: '',
+    a: null, nodeDeg: null, longpDeg: 31.4, inclDeg: null, note: '',
     ...over,
   };
   return { ...fields, origin: over.origin ?? groupRowRef(MSC_ORBITS, fields, [1]) };

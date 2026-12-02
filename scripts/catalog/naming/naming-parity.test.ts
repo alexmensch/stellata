@@ -33,9 +33,9 @@ const MANIFEST = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 /** Published names reaching no record: the wgsnFaints hosts whose only key
  *  was a survey id the normaliser drops (they name stars outside the
  *  catalogue), plus `Red Rectangle`, which names the nebula around HD 44179
- *  rather than the star (/docs/star-naming.md#2-authority--one-source-approves-names-everything-else-compiles-them). RATCHET DOWN — it last
- *  moved when the membership manifest admitted a record for one of them. */
-const PUBLISHED_NAMES_UNREACHED = 54;
+ *  rather than the star (/docs/star-naming.md#2-authority--one-source-approves-names-everything-else-compiles-them), and `Alula Australis B`,
+ *  unreachable while ξ UMa ships without its pairs to compose it. RATCHET DOWN. */
+const PUBLISHED_NAMES_UNREACHED = 55;
 const FIXTURES_READY = existsSync(publicFile(PUBLIC_FILES.searchIndex))
   && existsSync(resolve(REPO_ROOT, BUILD_FILES.catalogRowIndexMap))
   && existsSync(publicFile(PUBLIC_FILES.constellations))

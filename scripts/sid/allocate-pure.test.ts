@@ -236,7 +236,7 @@ describe('allocate: SIDs that leave the build', () => {
       ledger: [row(1, 'hip:1'), row(2, 'hd:9'), row(3, 'hip:3')],
     }));
     expect(errors).toEqual([
-      'sid 2 (hd:9) left the build: 2 objects now carry its key, so it names none of them; a bridge in sameas-overrides.tsv to the one it was must say which',
+      'sid 2 (hd:9) left the build: 2 objects now carry its key, so it names none of them; a bridge in sameas-overrides.tsv to the one it was must say which: spine:1 {hip:1, hd:9}; spine:3 {hip:3, hd:9}',
     ]);
   });
 
@@ -347,9 +347,19 @@ describe('settleRemoval', () => {
 });
 
 describe('mergeSurvivor', () => {
-  it('keeps the classical key over a lower Gaia SID, else the oldest', () => {
+  it('keeps the classical key over a lower Gaia SID', () => {
     expect(mergeSurvivor([row(5, 'gaia_dr3:1'), row(9, 'hd:2')]).sid).toBe(9);
     expect(mergeSurvivor([row(9, 'hd:2'), row(7, 'hip:3')]).sid).toBe(7);
-    expect(mergeSurvivor([row(9, 'gaia_dr3:1'), row(4, 'synth:x')]).sid).toBe(4);
+  });
+
+  it('keeps the ladder-higher namespace over an older SID', () => {
+    expect(mergeSurvivor([row(9, 'gaia_dr3:1'), row(4, 'synth:x')]).sid).toBe(9);
+    expect(mergeSurvivor([row(4, 'synth:x'), row(9, 'gaia_dr3:1'), row(2, 'synth:y')]).sid).toBe(9);
+  });
+
+  it('keeps the oldest SID within one non-classical rank', () => {
+    expect(mergeSurvivor([row(9, 'gaia_dr3:1'), row(4, 'gaia_dr3:2')]).sid).toBe(4);
+    expect(mergeSurvivor([row(9, 'gaia_dr3:1'), row(4, 'gaia_dr4:2')]).sid).toBe(4);
+    expect(mergeSurvivor([row(9, 'synth:a'), row(4, 'synth:b')]).sid).toBe(4);
   });
 });

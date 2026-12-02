@@ -71,6 +71,14 @@
       "bytes": 283855
     }
   ],
+  "benedict1999": [
+    {
+      "file": "benedict1999.pdf",
+      "source_url": "https://arxiv.org/pdf/astro-ph/9905318",
+      "sha256": "41cdb1c862df7219258af18bcd4ee69ae0d00f62575169ccfd80bd52bfa01010",
+      "bytes": 507818
+    }
+  ],
   "benedict2002": [
     {
       "file": "benedict2002.pdf",
@@ -1165,6 +1173,14 @@
       "source_url": "https://arxiv.org/pdf/astro-ph/9710327",
       "sha256": "e2c383d16427224b10efc55e7fdadc8f24936c77b03bdd2c29df8bd44dea60f7",
       "bytes": 770793
+    }
+  ],
+  "schultz1998": [
+    {
+      "file": "schultz1998.pdf",
+      "source_url": "https://articles.adsabs.harvard.edu/pdf/1998AJ....115..345S",
+      "sha256": "019c9d5b2e51dc223ed9d8e638f46bf78149f9c539350200527c16e81db28493",
+      "bytes": 365154
     }
   ],
   "simondiaz2011": [

@@ -13,7 +13,7 @@ interface Knobs {
   epochStep: boolean;
   recentred: boolean;
   pinnedStar: number | null;
-  focusedStar: number | null;
+  epochFollowedStar: number | null;
 }
 
 const FIXED_CLOCK = {
@@ -23,7 +23,7 @@ const FIXED_CLOCK = {
 function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] = FIXED_CLOCK) {
   const knobs: Knobs = {
     render: true, animating: false, realtime: false, epochStep: false,
-    recentred: false, pinnedStar: null, focusedStar: 7, ...overrides,
+    recentred: false, pinnedStar: null, epochFollowedStar: 7, ...overrides,
   };
   const log: string[] = [];
   const note = (name: string) => () => { log.push(name); };
@@ -75,7 +75,7 @@ function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] =
     },
     cameraStep: { advance: () => { log.push('cameraStep'); return knobs.animating; } },
     focus: {
-      getFocusedStar: () => knobs.focusedStar,
+      epochFollowedStar: () => knobs.epochFollowedStar,
       pinnedStar: () => knobs.pinnedStar,
     },
     warp: { isActive: () => true },
@@ -188,7 +188,6 @@ describe('FrameLoop tick', () => {
     expect(uniforms.uPinFocusToCenter.value).toBe(7);
     expect(uniforms.uModelDays.value).toBeCloseTo(0, 6);
     expect(uniforms.uModelDaysPerRealSec.value).toBe(1);
-    expect(uniforms.uCameraPos.value.toArray()).toEqual([1, 2, 2]);
   });
 
   it('writes the disabled pin sentinel when the pin is not engaged', () => {
@@ -254,8 +253,8 @@ describe('FrameLoop GLSL residents check', () => {
 });
 
 describe('FrameLoop lastCameraWriteEntry', () => {
-  it('runs the write, then leaves the frustum valid for the readers below', () => {
-    const { loop, deps } = harness();
+  it('runs the write, then leaves the frustum valid and the camera uniform current for the readers below', () => {
+    const { loop, deps, uniforms } = harness();
     const entry = loop.lastCameraWriteEntry(() => { deps.camera.position.set(9, 9, 9); });
     let validBefore = true;
     let validAfter = false;
@@ -268,6 +267,19 @@ describe('FrameLoop lastCameraWriteEntry', () => {
     expect(validBefore).toBe(false);
     expect(validAfter).toBe(true);
     expect(deps.camera.position.toArray()).toEqual([9, 9, 9]);
+    expect(uniforms.uCameraPos.value.toArray()).toEqual([9, 9, 9]);
+  });
+
+  it('the camera uniform matches the camera at the compaction and the draw', () => {
+    const { loop, deps, uniforms } = harness();
+    const entry = loop.lastCameraWriteEntry(() => { deps.camera.position.set(5, 6, 7); });
+    (deps.layers as { updateAll: (ctx: FrameCtx) => void }).updateAll = (ctx) => { entry.update!(ctx); };
+    const matches: boolean[] = [];
+    const check = () => { matches.push(uniforms.uCameraPos.value.equals(deps.camera.position)); };
+    (deps.starPipeline as { update: () => void }).update = check;
+    (deps.webgpu.renderer as unknown as { render: () => void }).render = check;
+    loop.start();
+    expect(matches).toEqual([true, true]);
   });
 });
 

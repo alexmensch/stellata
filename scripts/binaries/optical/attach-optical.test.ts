@@ -27,7 +27,7 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
       ['3', gaia5pRow({ sourceId: '3', parallaxMas: 21.25, parallaxErrorMas: 0.05, pmraMasyr: 1.0, pmdecMasyr: 0.0 })],
     ]),
   });
-  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, new Map(pairs.map((p, i) => [p, masses[i]])), ix);
+  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, new Map(pairs.map((p, i) => [p, masses[i]])), ix, new Map());
 }
 
 const side = (gaiaSourceId: string) => ({ gaiaSourceId, resolveVia: 'orb6_hip' as const });
@@ -44,7 +44,7 @@ describe('attachStage5', () => {
     const tally = opticalTally(run([ac], [1.2]));
     expect(tally.gaia_rejected).toBe(1);
     expect(tally.mag_heuristic_kept).toBe(0);
-    expect(Object.keys(tally)).toHaveLength(12);
+    expect(Object.keys(tally)).toHaveLength(13);
     expect(stage5Rates(tally).optical_rejected_rate).toEqual({ kind: 'rated', value: 1 });
   });
 
@@ -54,7 +54,7 @@ describe('attachStage5', () => {
 
   it('logs the cascade, the rate, and no sample line when the separation gate dropped nothing', () => {
     expect(stage5Report(run([ac, ab], [1.2, 1.6]))).toEqual([
-      expect.stringMatching(/^optical-pair cascade: wds_notes_kept=0, .*gaia_kept=2,/),
+      expect.stringMatching(/^optical-pair cascade: curated_rejected=0, wds_notes_kept=0, .*gaia_kept=2,/),
       'optical rejected rate: 0.0% (0 / 2)',
     ]);
   });

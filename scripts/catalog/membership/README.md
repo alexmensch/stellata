@@ -62,7 +62,11 @@ scripts/catalog/membership/
                                   log's summary, and the change
                                   report's multiples join, which reads the
                                   baseline's identity file only for a key
-                                  the build lacks.
+                                  the build lacks and the multiples.tsv
+                                  components off the baseline's
+                                  component-binding lineage stage, never
+                                  multiples.tsv itself
+                                  (/scripts/pipeline/README.md#loops-through-committed-files).
   membership-manifest-pure.ts     buildMembership: wiring only. Applies the
     (+ test)                      corrections, checks the pair dispositions'
                                   witnesses, then runs each phase in order
@@ -88,6 +92,12 @@ scripts/catalog/membership/
                                   spine ↔ manifest matcher, and
                                   withRecordMoves, the spine rows as the
                                   pair rule's HIP moves leave them. Pure.
+  sibling-rendered-source.ts      SIBLING_RENDERED and SIBLING_UNRENDERED,
+    (+ sibling-rendered.test.ts)  the curated corrections to SIMBAD's
+                                  sibling word, and siblingRenderedSourceIds,
+                                  the set they compose; its test holds both
+                                  files to multiples.tsv
+                                  (../classic-ids/label-merge/README.md#an-alias-stops-at-the-blend).
   pair-review-dispositions-       The pair-review queue's dispositions:
     pure.ts (+ test)              columns, closed basis set, reader,
                                   requireWitnessedKeeps (every basis
@@ -97,7 +107,8 @@ scripts/catalog/membership/
   build-membership-manifest.ts    `pnpm run build:membership` — loads the
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
-                                  multiples.tsv, both queues' dispositions
+                                  the curated sibling lists,
+                                  both queues' dispositions
                                   and SIMBAD's TYC→HD pull, and emits data/membership/ plus the label
                                   merge's queue
                                   (data/classic-ids/label_flips.tsv) and its
@@ -173,7 +184,8 @@ gaia_source_id  binding  routes  term  origin_key
   source SIMBAD's frozen cross-IDs hold under the record's own HIP, TYC or GJ,
   through the same gates), `reviewed` (the value a row of
   `data/membership/binding-review-dispositions.tsv` settles on stated
-  evidence), or `none`. [Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)
+  evidence), `position_witnessed` (the floor source HIP2's carried position
+  lands on, nothing else binding; [The position witness](binding/README.md#the-position-witness)), or `none`. [Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)
   is the rule.
 - `term` is which side of [§ 1](/docs/catalog-driver.md#1-the-driver-model)'s union admitted the
   row — `primaries` or `magnitude`; `magnitude-term/README.md` owns the
@@ -209,7 +221,7 @@ cells — the property replayed by [Parity is the manifest's gate now](../spine/
 The record build reads the manifest's cells as final and
 runs no merge of its own.
 
-Keying on the derivation is what lets a filled binding carry labels: <!-- count:membership-manifest/membership.binding.ships-none -->364<!-- /count --> spine
+Keying on the derivation is what lets a filled binding carry labels: <!-- count:membership-manifest/membership.binding.ships-none -->181<!-- /count --> spine
 rows reach no source against the frozen column's 1,371, and the difference is
 where the overlay can now speak. It moves five cells today — HD 2094 onto
 HIP 1997, whose own addition row folds away as a component (a [§ 7](/docs/catalog-driver.md#7-identity-and-ordering-rules) merge,
@@ -237,8 +249,9 @@ a code with a winner names the highest-precedence source proposing it
 | `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,284<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->768<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->838<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,685<!-- /count --> | one source survives both gates, with no passing rival |
 | `rescued.<lead>` | tyc <!-- count:membership-manifest/membership.binding.rescued.tyc -->2<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.rescued.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.rescued.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.rescued.simbad -->1<!-- /count --> | every candidate failed a gate, and the component witness binds ([Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)) |
 | `identified.<lead>` | tyc <!-- count:membership-manifest/membership.binding.identified.tyc -->22<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.identified.hip -->2<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.identified.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.identified.simbad -->4<!-- /count --> | every candidate failed a gate, and SIMBAD's one object for the HIP and the HIP's own position both name one the magnitude gate refused ([Identity outranks a blended magnitude](binding/README.md#identity-outranks-a-blended-magnitude)) |
-| `refused` | <!-- count:membership-manifest/membership.binding.refused -->404<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
-| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->217<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->24<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
+| `positioned` | <!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->15<!-- /count --> | nothing binds, and HIP2's position carried to Gaia's epoch lands within 1″ of a floor source, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
+| `refused` | <!-- count:membership-manifest/membership.binding.refused -->217<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
+| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->219<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->24<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
 | `collision` | <!-- count:membership-manifest/membership.binding.collision -->0<!-- /count --> | a second row derives the same source; both withheld and queued |
 | `sol` | <!-- count:membership-manifest/membership.binding.sol -->1<!-- /count --> | |
 
@@ -360,11 +373,12 @@ arithmetic and label-flips replay:
   bare, while exactly one other record holds its designation.
 - **(iii)** the built catalogue's designation multiset equals the manifest's
   over the records the build produces — **every manifest row less the [§ 6.1](/docs/catalog-driver.md#61-record-parity)
-  parks**, with no exclusions. The three the gate used to carry (spine-origin
-  rows only, plus the dropped review bindings and dropped HD labels the
-  spine-driven build still shipped) went when `readStars` swapped onto the
-  manifest: the build now reads the same cells the manifest publishes, so a
-  dropped label is dropped in both. Needs a built catalogue, so it self-skips
+  parks**, with no exclusions; the build reads the same cells the manifest
+  publishes, so a dropped label is dropped in both. A row placement defers
+  ships as the companion record promotion mints for its Gaia source
+  ([Per-row pipeline](../parse/README.md#per-row-pipeline)), so a
+  companion-only record holding an unparked manifest Gaia source counts
+  too, less any synthetic key no stored same-as edge bridges. Needs a built catalogue, so it self-skips
   in the bare `test` job and runs in `build-catalog`'s full vitest.
 - **The two joins.** Every disposition names a queue row on the same record
   and the same derived id, and every disposed row ships the value its

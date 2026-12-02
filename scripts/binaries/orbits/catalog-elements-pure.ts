@@ -4,8 +4,7 @@ import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astron
 import type { Orb6Entry } from '../../wds/wds-pure';
 import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
 import { mscPeriodDays, mscT0Jd, type MscOrbitRow } from '../load/msc-pure';
-import { distancePc } from '../sky-geometry-pure';
-import type { OrbitElements } from './nss-elements-pure';
+import { measuredA, type OrbitElements } from './nss-elements-pure';
 
 /** Grades 1-5 are visual orbits; 7 (photometric / eclipsing, undocumented in
  *  the format text), 8 (interferometric) and 9 (astrometric / spectroscopic) are not. */
@@ -65,12 +64,11 @@ export function orb6ToCanonicalElements(entry: Orb6Entry, plxMas: number | null)
     pDays,
     tJd: orb6T0Jd(entry),
     e: entry.e,
-    aAu: orb6SemimajorAu(entry, plxMas),
+    a: measuredA(orb6SemimajorAu(entry, plxMas)),
     iRad: degToRad(entry.iDeg),
     periastronRad: degToRad(entry.periastronDeg),
     nodeRad: degToRad(entry.nodeDeg),
     q: null,
-    distancePc: distancePc(plxMas),
   };
 }
 
@@ -82,12 +80,11 @@ export function mscToCanonicalElements(row: MscOrbitRow, plxMas: number | null):
     pDays,
     tJd: mscT0Jd(row.t0),
     e: row.e,
-    aAu: row.aArcsec !== null && plxMas !== null && plxMas > 0 ? (row.aArcsec * 1000.0) / plxMas : null,
+    a: measuredA(row.a?.of === 'relative' && plxMas !== null && plxMas > 0 ? (row.a.arcsec * 1000.0) / plxMas : null),
     iRad: degToRad(row.inclDeg),
     periastronRad: degToRad(row.longpDeg),
     nodeRad: degToRad(row.nodeDeg),
     q: null,
-    distancePc: distancePc(plxMas),
   };
 }
 
@@ -104,7 +101,7 @@ export function pickBestOrb6(entries: readonly Orb6Entry[]): Orb6Entry {
 }
 
 function completeness(r: MscOrbitRow): number {
-  return [r.per, r.t0, r.e, r.aArcsec, r.nodeDeg, r.longpDeg, r.inclDeg].filter((v) => v !== null).length;
+  return [r.per, r.t0, r.e, r.a, r.nodeDeg, r.longpDeg, r.inclDeg].filter((v) => v !== null).length;
 }
 
 /** The most complete element set; the last of equals, since the MSC appends

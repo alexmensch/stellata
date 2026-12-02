@@ -21,7 +21,7 @@ import type {
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
 
-export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 1_870_000, writeMs: 10_000 };
+export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_040_000, writeMs: 10_000 };
 
 const RETIRED_7_1_8 = retired('7.1.8');
 const RETIRED_7_1_20 = retired('7.1.20');
@@ -136,7 +136,6 @@ type LiveBranch = Parameters<typeof PROMOTION_CODES.liveCode>[0];
 
 const MISKEYED_ANCHOR_ROWS = new Map([
   ['multiples:01398-5612-AB/B', 'p Eri B, onto its anchor spine:8830'],
-  ['multiples:02020+0246-AB/B', 'α Psc B, onto its anchor spine:10740'],
   ['multiples:07374-3458-AC/C', 'f Pup C, onto its anchor spine:90217'],
 ]);
 
@@ -144,7 +143,6 @@ const SAMEAS_BRIDGED_ROWS = new Map([
   ['multiples:00047+3416-Da,Db/Db', 'bridged to gaia-dr3:2875176250406193920'],
   ['multiples:01178+4901-Ca,Cb/Cb', 'bridged to gaia-dr3:403123332598347392'],
   ['multiples:12357-1650-Ba,Bb/Bb', 'bridged to gaia-dr3:3523321789291000448'],
-  ['multiples:20450+1244-AB/B', 'bridged to gaia-dr3:1755189379660877312'],
   ['multiples:21221+1948-Ba,Bb/Bb', 'bridged to gaia-dr3:1790202571530814464'],
   ['multiples:21334+3058-Ba,Bb/Bb', 'bridged to gaia-dr3:1850540432473446528'],
   ['multiples:22450+6808-Ca,Cb/Cb', 'bridged to gaia-dr3:2224986268437189888'],

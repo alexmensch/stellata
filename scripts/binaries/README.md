@@ -1,7 +1,8 @@
 # Catalogue cross-match — binary-system pipeline
 
-`build:binaries`: how WDS pairs cross-match against ORB6 + AT-HYG + CCDM +
-HIP2 + Gaia (xmatches, NSS, 5p astrometry) + SIMBAD WDS cross-IDs + SIMBAD
+`build:binaries`: how WDS pairs cross-match against ORB6 + the membership
+manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
+astrometry, the magnitude pull) + SIMBAD WDS cross-IDs + SIMBAD
 per-component spectra + Tokovinin's Multiple Star Catalog (MSC) to produce
 `data/binaries/multiples.tsv`, and how `build:binaries-runtime` turns that
 into `public/binaries.bin`. The science of *why* the choices are made (Gaia
@@ -157,8 +158,7 @@ scripts/binaries/
                                   (wds_id, discoverer), pairRowKey
                                   (wds_id, components field).
   sky-geometry-pure.ts (+ test)   The geometry the stages share:
-                                  tangentOffset, distancePc (1000 /
-                                  parallax), unitChordSq / directionsWithin
+                                  tangentOffset, unitChordSq / directionsWithin
                                   (a tolerance test without trig),
                                   predictSecondaryPosition (a WDS ρ, θ
                                   offset), and the AT-HYG / WDS
@@ -182,12 +182,13 @@ scripts/binaries/
                                   droppedPairSample, the capped sample of
                                   a gate's dropped pairs.
   multiples-row-key-pure.ts       MULTIPLES_ROW_KEY, that rowKey, for code
-                                  that cites a row without reading the file
+    (+ test)                      that cites a row without reading the file
                                   (promotion's origin keys), so it never
                                   reaches the codec; componentRowKey, one
                                   pair row's component as that key's text,
                                   the key the resolve and astrometry stages
-                                  write.
+                                  write, and parseComponentRowKey, its
+                                  inverse.
   build-runtime-binaries.ts        build:binaries-runtime: multiples.tsv +
                                   the catalogue's pair ends →
                                   public/binaries.bin and the runtime-pairs
@@ -243,7 +244,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 `build/catalog-pair-ends.json` as hand-offs:
 
 1. **Binary-system pipeline** (`build-binaries.ts`). Reads WDS + ORB6 +
-   AT-HYG + CCDM + HIP2 + Gaia (xmatches, NSS, 5p astrometry) + SIMBAD WDS
+   the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
+   (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
    cross-IDs + SIMBAD per-component spectra + the MSC. Emits
    `data/binaries/multiples.tsv` — two rows per kept physical pair, plus
    standalone rows for SIMBAD-known WDS components the pair walk didn't
@@ -338,7 +340,10 @@ name the SAME physical link at different granularity (18025+4414 `AB` vs
 two DISTINCT stars collapsed onto one record — each a missing minted slot.
 Those rows are `runtime-pairs.dropped.duplicate-relation`, and the stage's
 invariant allows only the rows it names: θ¹ Ori's `Bb,Bc` / `Bb,Bd`, whose
-Ba/Bb sub-letter blend the inner-pair hierarchy owns
+Ba/Bb sub-letter blend the inner-pair hierarchy owns, and 07096+3828's
+`A,BD`, whose `BD` shares one Gaia source with `BC` and `B` — two compounds
+overlapping on a letter, which the token test cannot call one link
+(stellata-hooj.17.9.6 classifies them by evidence)
 ([Runtime-pairs lineage](#runtime-pairs-lineage)).
 
 ## Pairs lineage
@@ -403,9 +408,9 @@ carry), so trace joins it to promotion and component-binding on the key.
 Every code is an outcome with no removal effect, and the stage writes no
 identity rows. Its counts are the snapshot's `runtime-pairs` stage, beside
 `encode`'s pair flags. `RUNTIME_PAIRS_INVARIANTS` allows a
-`dropped.duplicate-relation` row only for the two θ¹ Ori rows it names
+`dropped.duplicate-relation` row only for the three rows it names
 ([Invariants](/scripts/catalog/lineage/README.md#invariants)): another fails the build
 by key, and a fix that clears one fails until it is struck off the list.
 
-`RUNTIME_PAIRS_LINEAGE_BUDGET` pins 150 kB and 1 s: 18,670 rows came to
-131,365 bytes gzipped in 78 ms, not diffing against a baseline (2026-11-15).
+`RUNTIME_PAIRS_LINEAGE_BUDGET` pins 175 kB and 1 s: 22,779 rows came to
+153,825 bytes gzipped in 99 ms, not diffing against a baseline (2026-11-30).

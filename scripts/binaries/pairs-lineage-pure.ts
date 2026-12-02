@@ -34,13 +34,17 @@ const rejectionTier = <V extends RejectedVia>(via: V): RejectionTier<V> => via.r
 const REJECTION_TIERS = OPTICAL_REJECT_VIA.map(rejectionTier);
 
 const RETIRED_7_1_31 = retired('7.1.31');
+/** The rejecting tags whose `optical.*` codes retired at 7.1.31, when a rejection became `rejected.*`. */
+const OPTICAL_REJECT_VIA_7_1_31 = [
+  'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
+] as const satisfies readonly RejectedVia[];
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
   ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], (b) => outcomeCode(UNPAIRED_BLANKS[b])),
   ...taggedCodes('optical.', OPTICAL_KEPT_VIA, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description)),
-  ...taggedCodes('optical.', OPTICAL_REJECT_VIA, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description, 'none', RETIRED_7_1_31)),
+  ...taggedCodes('optical.', OPTICAL_REJECT_VIA_7_1_31, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description, 'none', RETIRED_7_1_31)),
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),

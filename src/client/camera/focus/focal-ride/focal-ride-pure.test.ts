@@ -13,8 +13,8 @@ function base(over: Partial<FocalRideInputs> = {}): FocalRideInputs {
     focal: 1,
     rideFocalIdx: 1,
     warpActive: false,
-    focalPert: V(0, 0, 0),
-    lastAppliedPert: V(0, 0, 0),
+    focalPos: V(0, 0, 0),
+    lastAppliedPos: V(0, 0, 0),
     liveLocal: V(0, 0, 0),
     target: V(0, 0, 0),
     cameraPosition: V(0, 0, 0),
@@ -26,8 +26,8 @@ function base(over: Partial<FocalRideInputs> = {}): FocalRideInputs {
 describe('focalRideStep', () => {
   it('steady focal: translates by the per-frame perturbation change', () => {
     const s = focalRideStep(base({
-      focalPert: V(5, 7, -3),
-      lastAppliedPert: V(4, 7, -1),
+      focalPos: V(5, 7, -3),
+      lastAppliedPos: V(4, 7, -1),
     }));
     expect([s.dx, s.dy, s.dz]).toEqual([1, 0, -2]);
     expect([s.px, s.py, s.pz]).toEqual([5, 7, -3]);
@@ -39,8 +39,8 @@ describe('focalRideStep', () => {
     // target sits away from liveLocal (user panned); steady frame must not
     // yank it back — it only adds the orbital drift.
     const s = focalRideStep(base({
-      focalPert: V(2, 0, 0),
-      lastAppliedPert: V(2, 0, 0),
+      focalPos: V(2, 0, 0),
+      lastAppliedPos: V(2, 0, 0),
       liveLocal: V(0, 0, 0),
       target: V(9, 9, 9),
     }));
@@ -54,7 +54,7 @@ describe('focalRideStep', () => {
     const s = focalRideStep(base({
       focal: 1,
       rideFocalIdx: null,
-      focalPert: V(3, -1, 4),
+      focalPos: V(3, -1, 4),
       liveLocal: V(3, -1, 4),
       target: V(0.5, 0, 0.5), // stale event-time snap
     }));
@@ -68,7 +68,7 @@ describe('focalRideStep', () => {
   it('seed frame is a no-op translate when target already matches live', () => {
     const s = focalRideStep(base({
       rideFocalIdx: null,
-      focalPert: V(3, -1, 4),
+      focalPos: V(3, -1, 4),
       liveLocal: V(3, -1, 4),
       target: V(3, -1, 4),
     }));
@@ -79,7 +79,7 @@ describe('focalRideStep', () => {
     // The look pin's parsec must not reach the delta.
     const s = focalRideStep(base({
       rideFocalIdx: null,
-      focalPert: V(3, -1, 4),
+      focalPos: V(3, -1, 4),
       liveLocal: V(3, -1, 4),
       target: V(4, -1, 4), // camera + 1 pc forward
       cameraPosition: V(3, -1, 4),
@@ -95,7 +95,7 @@ describe('focalRideStep', () => {
     // see README.md#binary-focal-ride-no-rebase
     const s = focalRideStep(base({
       rideFocalIdx: null,
-      focalPert: V(3, -1, 4),
+      focalPos: V(3, -1, 4),
       liveLocal: V(3, -1, 4),
       target: V(1, 0, 0), // look pin, parsec-ahead and irrelevant
       cameraPosition: V(0, 0, 0), // parked on the unperturbed baseline
@@ -109,7 +109,7 @@ describe('focalRideStep', () => {
       warpActive: true,
       focal: 2,
       rideFocalIdx: 1, // focal also changed, but warp wins
-      focalPert: V(5, 5, 5),
+      focalPos: V(5, 5, 5),
       liveLocal: V(9, 9, 9),
       target: V(0, 0, 0),
     }));
@@ -122,7 +122,7 @@ describe('focalRideStep', () => {
     const s = focalRideStep(base({
       focal: null,
       rideFocalIdx: 1,
-      focalPert: V(0, 0, 0),
+      focalPos: V(0, 0, 0),
       liveLocal: V(0, 0, 0),
       target: V(4, 4, 4),
     }));
