@@ -269,8 +269,9 @@ those fields matches on `recordHasLight(flags)` before reading them, and the
 viewer neither draws, picks, searches nor focuses such a record; the drawn
 primary's companion list names it as not drawn
 ([No-light stars](/src/client/star-pipeline/README.md#no-light-stars) lists each viewer reader).
-The build's boundary fade sweep skips it too
-([`scripts/catalog/boundaries/`](/scripts/catalog/boundaries/README.md)). It sorts after every
+The build's boundary fade sweep and the band's resolved-light measure skip it
+too ([`scripts/catalog/boundaries/`](/scripts/catalog/boundaries/README.md),
+[`scripts/milkyway-calibration/`](/scripts/milkyway-calibration/README.md)). It sorts after every
 lit record ([Record order](#record-order)).
 
 ### On-disk transport chunking

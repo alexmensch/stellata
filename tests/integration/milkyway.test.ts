@@ -399,7 +399,7 @@ describe('MilkyWay luminosity solve', () => {
     expect(m31ApparentV - galaxyFromM31).toBeCloseTo(0.361, 3);
 
     const cells = buildHoleCells(
-      { x: new Float32Array(0), y: new Float32Array(0), z: new Float32Array(0), absmag: new Float32Array(0), count: 0 },
+      { x: new Float32Array(0), y: new Float32Array(0), z: new Float32Array(0), absmag: new Float32Array(0), flags: new Uint8Array(0), count: 0 },
       [1, 0, 0, 0, 1, 0, 0, 0, 1],
     );
     const holeShare =
