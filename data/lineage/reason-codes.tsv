@@ -60,6 +60,14 @@ anchors.chosen.sole	anchors	none	outcome	live		7.1.30	The system's anchor: its o
 anchors.ranked-out.alphabetical	anchors	none	refused	live		7.1.30	A kept-pair primary the anchor outranked on alphabetical order.
 anchors.ranked-out.length	anchors	none	refused	live		7.1.30	A kept-pair primary the anchor outranked on its token length, a shallower component.
 anchors.ranked-out.letter	anchors	none	refused	live		7.1.30	A kept-pair primary the anchor outranked on its top-level letter.
+astrometry.calibration.inflation.applied	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax error is scaled by El-Badry 2021's f(G), floored at 1; the source is in the fit's sample (RUWE < 1.4, no companion within 5″).
+astrometry.calibration.inflation.applied.lower-limit	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax error is scaled by El-Badry 2021's f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit's sample.
+astrometry.calibration.inflation.not-applied.g-magnitude-out-of-range	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax error is left as published: its G is outside the inflation fit's 7 < G < 21.
+astrometry.calibration.inflation.not-applied.no-g-magnitude	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax error is left as published: its row carries no G magnitude for the El-Badry 2021 inflation.
+astrometry.calibration.zero-point.applied	astrometry	none	outcome	live		7.3.0	The Lindegren 2021 zero-point is subtracted from the component's Gaia parallax.
+astrometry.calibration.zero-point.not-applied.colour-out-of-range	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax is left as published: its colour is outside the zero-point's range (νeff 1.1–1.9 for a 5p fit, pseudocolour 1.24–1.72 for a 6p).
+astrometry.calibration.zero-point.not-applied.g-magnitude-out-of-range	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax is left as published: its G is outside the zero-point's 6 < G < 21.
+astrometry.calibration.zero-point.not-applied.no-g-magnitude	astrometry	none	outcome	live		7.3.0	The component's Gaia parallax is left as published: its row carries no G magnitude for the Lindegren 2021 zero-point.
 astrometry.refused.athyg-match-sibling-claimed	astrometry	none	refused	live		7.1.30	An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
 astrometry.route.athyg-position	astrometry	none	outcome	live		7.1.30	An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.
 astrometry.route.gaia-5p	astrometry	none	outcome	live		7.1.30	The component's own Gaia 5p row.

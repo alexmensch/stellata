@@ -145,7 +145,7 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
   it('counts the committed count snapshot, byte for byte as a refresh writes it', () => {
     const binding = foldStageLines(BINDING_CODES, bindingLineageLines(results.multiples.rows));
     const resolve = resolveCounts(resolveLineageLines(results.resolved));
-    const astrometry = astrometryCounts(astrometryLineageLines(results.astrometry));
+    const astrometry = astrometryCounts(astrometryLineageLines(results.astrometry, results.reference.indices.srcToAstrometry));
     const orbits = orbitsCounts(orbitsLineageLines(results.orbits));
     const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(results));
     expect(asWritten(binariesCounts(results, { binding, resolve, astrometry, orbits, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
