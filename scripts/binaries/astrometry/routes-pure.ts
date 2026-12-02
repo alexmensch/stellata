@@ -8,8 +8,7 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { GlieseMeasurement } from '../load/manifest-stars-pure';
 import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
-import { J2000_JD } from '../../../src/astro-core/astronomy-constants';
-import { julianYearOfJd } from '../../../src/astro-core/precession';
+import { J2000_JYEAR } from '../../../src/astro-core/astronomy-constants';
 import { ASTROMETRY_VIA, type AstrometryVia } from '../multiples-record-pure';
 import { pairPositionMatches, type MatchStar, type SiblingClaimedMatch } from '../resolve/position-match-pure';
 import {
@@ -63,11 +62,10 @@ function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
   });
 }
 
-const J2000_JULIAN_YEAR = julianYearOfJd(J2000_JD);
 
 /** README.md#the-gliese-route: Gaia's position-only row where one is bound, else V/70A's own place at J2000. */
 function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): MeasuredAstrometry | null {
-  const refEpoch = gaia?.refEpoch ?? J2000_JULIAN_YEAR;
+  const refEpoch = gaia?.refEpoch ?? J2000_JYEAR;
   const v70a = g.astrometryB1950 === null ? null : v70aJ2000At(g.astrometryB1950, refEpoch);
   const position = gaia ?? v70a;
   if (position === null) return null;
