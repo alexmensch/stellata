@@ -12,6 +12,9 @@ membership's second term.
 gaia_dr3_hip_xmatch.tsv                ~3.7 MB, LFS. HIP → DR3 source_id.
 gaia_dr3_tyc_xmatch.tsv                ~106 MB, LFS. Tycho-2 → DR3 source_id.
 gaia_dr3_astrometry.tsv        ~58 MB, LFS. 5p astrometry +
+                                       the solution type, the colour its
+                                       fit used and ecl_lat (the
+                                       zero-point's inputs) +
                                        radial_velocity{,_error} for every
                                        requested source_id (389,666
                                        rows) — tier 1 of the direction, rv, V
