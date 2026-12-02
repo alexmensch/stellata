@@ -317,13 +317,17 @@ type DerivedOnlyBranch = {
     | `merge.derived-only.${C}.moves.${DerivedOnlyMove<C>}`
     | `merge.derived-only.${C}.holder.${DiffersSettlement<C>}`;
 }[DerivedOnlyCell];
-function derivedOnlyBranch<C extends DerivedOnlyCell>(c: C, v: DerivedOnlyVerdict<C>): DerivedOnlyBranch {
-  const at = `merge.derived-only.${c}`;
-  if ('settled' in v) return `${at}.shipped` as DerivedOnlyBranch;
-  if ('fills' in v) return `${at}.fills.${v.fills}` as DerivedOnlyBranch;
-  if ('holder' in v) return `${at}.holder.${v.holder}` as DerivedOnlyBranch;
-  if ('moves' in v) return `${at}.moves.${v.moves}` as DerivedOnlyBranch;
-  return `${at}.queued` as DerivedOnlyBranch;
+const derivedOnlyBranch = (c: DerivedOnlyCell, outcome: 'shipped' | 'queued'): DerivedOnlyBranch =>
+  `merge.derived-only.${c}.${outcome}`;
+const derivedOnlyRuleBranch = <C extends DerivedOnlyCell>(
+  c: C, outcome: 'fills' | 'moves' | 'holder', rule: DiffersSettlement<C>,
+): DerivedOnlyBranch => `merge.derived-only.${c}.${outcome}.${rule}` as DerivedOnlyBranch;
+function derivedOnlyVerdictBranch(c: DerivedOnlyCell, v: DerivedOnlyVerdict): DerivedOnlyBranch {
+  if ('settled' in v) return derivedOnlyBranch(c, 'shipped');
+  if ('fills' in v) return derivedOnlyRuleBranch(c, 'fills', v.fills);
+  if ('holder' in v) return derivedOnlyRuleBranch(c, 'holder', v.holder);
+  if ('moves' in v) return derivedOnlyRuleBranch(c, 'moves', v.moves);
+  return derivedOnlyBranch(c, 'queued');
 }
 type DiffersBranch = `merge.differs.${DiffersLink['to']}.${DiffersLink['from']}`;
 const differsBranch = (l: DiffersLink): DiffersBranch => `merge.differs.${l.to}.${l.from}`;
@@ -438,23 +442,23 @@ const MERGE_BRANCHES: readonly {
     const confirms = DERIVED_ONLY_CONFIRMS_BY_CELL[c] as readonly DerivedOnlyConfirm[];
     return [
       {
-        branch: derivedOnlyBranch(c, { settled: 'shipped' }), of: 'derived-only' as const, ledger: null,
+        branch: derivedOnlyBranch(c, 'shipped'), of: 'derived-only' as const, ledger: null,
         description: `${at}, and the record already answers to the value after the label merge, whose row is the decision.`,
       },
       {
-        branch: derivedOnlyBranch(c, { queued: 'no-rule', held: false }), of: 'derived-only' as const, ledger: 'derived_only' as const,
+        branch: derivedOnlyBranch(c, 'queued'), of: 'derived-only' as const, ledger: 'derived_only' as const,
         description: `${at}, and no rule settles which record the value belongs to: it is queued for review and the shipped cells stand.`,
       },
       ...confirms.map((s) => ({
-        branch: derivedOnlyBranch(c, { fills: s }), of: 'derived-only' as const, ledger: null,
+        branch: derivedOnlyRuleBranch(c, 'fills', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; no other spine record ships it, and ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}: the record takes the value.`,
       })),
       ...(DERIVED_ONLY_MOVES_BY_CELL[c] as readonly DerivedOnlyMove[]).map((s) => ({
-        branch: derivedOnlyBranch(c, { moves: s, from: '' }), of: 'derived-only' as const, ledger: 'derived_only' as const,
+        branch: derivedOnlyRuleBranch(c, 'moves', s), of: 'derived-only' as const, ledger: 'derived_only' as const,
         description: `${at}; another spine record ships it, ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}, and the rule does not stand by the other record: the value moves onto this record.`,
       })),
       ...(DIFFERS_SETTLEMENTS_BY_CELL[c] as readonly DiffersSettlement[]).map((s) => ({
-        branch: derivedOnlyBranch(c, { holder: s }), of: 'derived-only' as const, ledger: null,
+        branch: derivedOnlyRuleBranch(c, 'holder', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; another spine record ships it, and for that record ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: it keeps the value.`,
       })),
     ];
@@ -881,7 +885,7 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
     case 'pair-review':
       return row(key, PAIR_REVIEW_BRANCHES[d.reason], { cells: 'hip', derived: d.entries.join('|'), evidence: pairQueuedEvidence(d) });
     case 'derived-only':
-      return row(key, derivedOnlyBranch(d.cell, d.verdict as DerivedOnlyVerdict), {
+      return row(key, derivedOnlyVerdictBranch(d.cell, d.verdict), {
         cells: d.cell, derived: d.value, evidence: derivedOnlyEvidence(d.verdict),
       });
     case 'differs': {
