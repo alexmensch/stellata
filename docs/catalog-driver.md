@@ -447,7 +447,7 @@ primaries disagree with it there: IV/25 gives the HD to the other entry on 451
 (a one-off measurement over the uncorrected spine, 2026-11-14, not
 regenerated), while over the
 corrected rows Gaia's two cross-matches put the HIP's source on the spine's
-entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->4,603<!-- /count -->, on the other entry for the <!-- count:membership-manifest/membership.merge.pair.moves -->164<!-- /count --> the rule moves (plus the
+entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->4,603<!-- /count -->, on the other entry for the <!-- count:membership-manifest/membership.merge.pair.moves -->165<!-- /count --> the rule moves (plus the
 one move onto another record, and the <!-- count:membership-manifest/membership.merge.pair.review.gate-refused -->1<!-- /count --> the binding gates and <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->6<!-- /count --> SIMBAD contradict that no disposition settles yet, below), and on no
 single entry for the rest. Where Gaia cross-matches the HIP to no source at
 all, HIP2's position confirms the spine's entry for <!-- count:membership-manifest/membership.merge.pair.position.confirmed -->988<!-- /count --> and moves

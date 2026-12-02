@@ -196,8 +196,8 @@ or `simbad_refused` row the position has not yet voted.
 other entry alone; a `several`, `none` or uncarried position leaves
 photometry to decide. Where the two agree the disposition takes
 `tycho2_photometry`; where the position names the entry photometry does not
-favour, it takes `hip2_position` — HIP 3885, 36914 and 102396, whose `VT`
-offsets favour the other entry by 0.009, 0.048 and 0.013 mag against a
+favour, it takes `hip2_position` — HIP 3885 and 102396, whose `VT`
+offsets favour the other entry by 0.009 and 0.013 mag against a
 Hipparcos V that blends both.
 
 **A disposition places the record; it does not bind it.** The binding
@@ -214,8 +214,12 @@ and the HIP leaves the queue with no disposition of either kind: HIP 69894.
 kept entry is no spine record's but an addition's, the record and its labels
 move there. The label merge then gives it the entry's own HD and HR only where
 IV/25's HD for the entry wins the overlay, and the vacated entry is admitted
-again under the record's old labels — HIP 3885 and 36914, which therefore end
-as the HIP moving between two records. Where the overlay does not flip, the
+again under the record's old labels — HIP 3885, which therefore ends as the
+HIP moving between two records. HIP 36914 needs no disposition: once IV/25's
+crossed HD 62153 / 62154 are corrected
+([Crossed HD numbers in IV/25](../../classic-ids/README.md#crossed-hd-numbers-in-iv25)),
+SIMBAD names its HIP2 entry by the record's own HD and the rule's position
+move stands. Where the overlay does not flip, the
 addition folds into the record and its own HD and HR leave the catalogue.
 Moving only the HIP onto an addition is `stellata-hooj.17.11.5.5`; until it
 lands, such a row stays queued (HIP 83608, 84405, 110778).
