@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   VAR_TYPE_UNKNOWN,
   VAR_TYPE_ECLIPSING,
+  FLAG_NO_LIGHT,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   binaryPrimaries,
@@ -23,8 +24,8 @@ import {
 import { enterPhase } from '../record/record-phase';
 
 describe('binary-flags-pure / inferBinaries', () => {
-  function makeStar(opts: BinaryStar): BinaryStar {
-    return opts;
+  function makeStar(opts: Omit<BinaryStar, 'flags'>): BinaryStar {
+    return { ...opts, flags: 0 };
   }
   const geometricClaims = (stars: BinaryStar[]) =>
     groupPrimaryClaims(stars, inferBinaries(enterPhase('sorted', stars)).mutual, new Set()).claims;
@@ -173,7 +174,7 @@ describe('binary-flags-pure / binaryPrimaries', () => {
   });
 
   it('orders the precedence by argument order alone: swapping two claimants swaps who wins a contested group', () => {
-    const stars = [{ absmag: 2 }, { absmag: 5 }];
+    const stars = [{ absmag: 2, flags: 0 }, { absmag: 5, flags: 0 }];
     const groupClaim = (claimed: ReadonlySet<number>) => groupPrimaryClaims(stars, [[0, 1]], claimed);
     const dimmerFirst = () => ({ claims: [1], counts: null });
     expect([...binaryPrimaries(dimmerFirst, groupClaim).primaries]).toEqual([1]);
@@ -205,8 +206,8 @@ describe('binary-flags-pure / buildHipToIndex', () => {
 });
 
 describe('binary-flags-pure / groupPrimaryClaims', () => {
-  type Slim = { absmag: number; hip: number | null };
-  const s = (absmag: number, hip: number | null): Slim => ({ absmag, hip });
+  type Slim = { absmag: number; flags: number; hip: number | null };
+  const s = (absmag: number, hip: number | null): Slim => ({ absmag, flags: 0, hip });
   const none = new Set<number>();
   const groups = (stars: Slim[], hips: number[][]) => resolveGroups(hips, buildHipToIndex(enterPhase('sorted', stars)));
 
@@ -277,9 +278,13 @@ describe('binary-flags-pure / groupPrimaryClaims', () => {
 });
 
 describe('binary-flags-pure / pickBrightest', () => {
-  const s = (absmag: number) => ({ absmag });
+  const s = (absmag: number, flags = 0) => ({ absmag, flags });
   it('returns the lowest-absmag index', () => {
     expect(pickBrightest([s(4), s(2), s(6)], [0, 1, 2])).toBe(1);
+  });
+  it('never picks a no-light record, whose absmag is no measurement', () => {
+    expect(pickBrightest([s(4), s(Number.NaN, FLAG_NO_LIGHT), s(-9, FLAG_NO_LIGHT)], [0, 1, 2])).toBe(0);
+    expect(pickBrightest([s(Number.NaN, FLAG_NO_LIGHT)], [0])).toBe(-1);
   });
   it('returns -1 for an empty index list', () => {
     expect(pickBrightest([s(4)], [])).toBe(-1);
@@ -306,7 +311,7 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
   // evidence — the canonical optical double.
   function make(overrides: Partial<OpticalDoubleStar>[] = []): OpticalDoubleStar[] {
     const base: OpticalDoubleStar = {
-      absmag: 0, x: 0, y: 0, z: 0, hip: null, gaiaSourceId: null,
+      absmag: 0, flags: 0, x: 0, y: 0, z: 0, hip: null, gaiaSourceId: null,
       distVia: 'bailer_jones', varType: VAR_TYPE_UNKNOWN,
     };
     const stars: OpticalDoubleStar[] = [
@@ -349,9 +354,9 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
   });
   it('measures the NEAREST sibling — a near Gaia-quality partner keeps the wings even beside a far one', () => {
     const stars: OpticalDoubleStar[] = [
-      { absmag: 0, x: 0, y: 0, z: 0, hip: 100, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 },
-      { absmag: 1, x: 0.3, y: 0, z: 0, hip: 200, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // bound
-      { absmag: 2, x: 900, y: 0, z: 0, hip: 300, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // background
+      { absmag: 0, flags: 0, x: 0, y: 0, z: 0, hip: 100, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 },
+      { absmag: 1, flags: 0, x: 0.3, y: 0, z: 0, hip: 200, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // bound
+      { absmag: 2, flags: 0, x: 900, y: 0, z: 0, hip: 300, gaiaSourceId: null, distVia: 'bailer_jones', varType: 0 }, // background
     ];
     expect(isOpticalDoubleMember(0, [0, 1, 2], stars, ctx())).toBe(false);
   });

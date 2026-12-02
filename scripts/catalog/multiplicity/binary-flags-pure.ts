@@ -2,6 +2,7 @@
 
 import {
   VAR_TYPE_ECLIPSING,
+  recordHasLight,
   type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
@@ -20,18 +21,20 @@ export interface BinaryStar {
   readonly y: number;
   readonly z: number;
   readonly absmag: number;
+  readonly flags: number;
 }
 
-// Index of the brightest (lowest absmag) star in `indices`, or -1 when
-// empty. Single point of truth for the "primary = brightest of group"
+// Index of the brightest (lowest absmag) lit star in `indices`, or -1 when
+// none is. Single point of truth for the "primary = brightest of group"
 // convention every claimant of FLAG_BINARY_PRIMARY shares.
 export function pickBrightest(
-  stars: readonly Pick<BinaryStar, 'absmag'>[],
+  stars: readonly Pick<BinaryStar, 'absmag' | 'flags'>[],
   indices: readonly number[],
 ): number {
   let bestIdx = -1;
   let bestMag = Infinity;
   for (const i of indices) {
+    if (!recordHasLight(stars[i].flags)) continue;
     const m = stars[i].absmag;
     if (m < bestMag) {
       bestMag = m;
@@ -72,7 +75,7 @@ export type SuppressPredicate = (
 
 /** README.md#ccdm-double-star-cross-match. */
 export function groupPrimaryClaims(
-  stars: readonly Pick<BinaryStar, 'absmag'>[],
+  stars: readonly Pick<BinaryStar, 'absmag' | 'flags'>[],
   groups: readonly (readonly number[])[],
   claimed: ReadonlySet<number>,
   suppress?: SuppressPredicate,
@@ -139,6 +142,7 @@ export function hasGaiaQualityDistance(distVia: DistVia | null): boolean {
 
 export interface OpticalDoubleStar {
   absmag: number;
+  flags: number;
   x: number;
   y: number;
   z: number;

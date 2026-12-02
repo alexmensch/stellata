@@ -239,7 +239,9 @@ once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
 both the wings claim and system membership.
 `ccdmClaims` (`visual-doubles.ts`, over `groupPrimaryClaims`) then walks
 each group, skips it when any member is already claimed, picks the
-**brightest** catalog member (lowest `absmag`), and — unless the
+**brightest** catalog member (lowest `absmag`, among
+[lit](/src/catalog-format/record/README.md#no-light-records) records only:
+`pickBrightest`), and — unless the
 optical-double gate above vetoes it — claims only that one, so each
 Hipparcos-resolved system contributes exactly one chart-mode wings
 glyph, matching the geometric claim's mutual-primary semantics. CCDM

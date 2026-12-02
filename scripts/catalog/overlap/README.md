@@ -23,7 +23,9 @@ scripts/catalog/overlap/
 After the record sort, build-catalog counts every pair of records whose
 centres sit closer than the sum of their physical radii — a star drawn inside
 another — at the 32-bit positions `catalog.bin` ships, where two records the
-build keeps 1 AU apart at 1 kpc collapse onto one point.
+build keeps 1 AU apart at 1 kpc collapse onto one point. A
+[no-light record](/src/catalog-format/record/README.md#no-light-records) is
+drawn nowhere and has no radius, so it is in no pair.
 
 A pair is exempt only when a chain of renderable orbits fixes their relative
 position — one record an ancestor of the other along (primary, secondary)
