@@ -542,9 +542,14 @@ export function derivedLabelEdits(
     if (record === undefined) throw new Error(`derived-only: no spine record ${key} to edit`);
     edited.set(key, change(record));
   };
+  const landedOn = new Map<string, string>();
   for (const { key, divergence: d } of verdicts) {
     if (d.kind !== 'derived-only' || !('fills' in d.verdict || 'moves' in d.verdict)) continue;
     const { cell, value } = d;
+    const landing = `${cell}:${cell === 'gl' ? normaliseGjKey(value) ?? value : value}`;
+    const other = landedOn.get(landing);
+    if (other !== undefined && other !== key) throw new Error(`derived-only: ${cell} ${value} lands on both ${other} and ${key}`);
+    landedOn.set(landing, key);
     edit(key, (r) => {
       if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
       return carrying(r, cell, value);

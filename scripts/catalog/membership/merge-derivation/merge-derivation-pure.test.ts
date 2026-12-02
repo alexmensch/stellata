@@ -455,6 +455,10 @@ describe('mergeDivergences', () => {
         .toThrow(/a takes hd 300 into a cell it already fills/);
       expect(() => derivedLabelEdits([{ key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) }], [record('b', {}), record('c', {})]))
         .toThrow(/moving gl GJ 854 off a record that does not ship it/);
+      expect(() => derivedLabelEdits([
+        { key: 'a', divergence: derivedOnly('hr', '9', { fills: 'v50-pair' }) },
+        { key: 'b', divergence: derivedOnly('hr', '9', { fills: 'v50-pair' }) },
+      ], [record('a', {}), record('b', {})])).toThrow(/hr 9 lands on both a and b/);
     });
   });
 

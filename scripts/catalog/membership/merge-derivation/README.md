@@ -321,7 +321,9 @@ record's own source names it — GJ 1150, 854 and 369, each also by its HIP.
 The queue reasons are the `differs` ones plus `close-pair-refuse`,
 `close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
 rule confirms the value but the record's single cell already ships another).
-`derivedLabelEdits` turns the fills and moves into cell edits by origin key, and
+`derivedLabelEdits` turns the fills and moves into cell edits by origin key,
+failing where two of them land one value on two records (each verdict read the
+holders before any edit), and
 `buildMembership` runs the spine side again with them applied after the label
 merge, so attestation and the additions see the edited records. A record the
 pair rule moved, disposed or refused, or one that received a HIP, takes no
