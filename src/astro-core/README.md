@@ -56,7 +56,7 @@ Each has its own README.
   half-turn, does not.
 - `astronomy-constants.ts` (+ test) — `AU_PER_PC` / `AU_PC` / `AU_KM` /
   `KM_PC` / `R_SUN_PC` / `SUN_ABSMAG_V` / `MIN_PHYSICAL_RADIUS_R_SUN` /
-  `DEG_TO_RAD` / `RAD_TO_DEG` / `ARCSEC_PER_DEG` / `ARCSEC_TO_RAD` / `MAS_TO_RAD` / `J2000_JD` / `J2000_OBLIQUITY_RAD` /
+  `DEG_TO_RAD` / `RAD_TO_DEG` / `ARCSEC_PER_DEG` / `ARCSEC_TO_RAD` / `MAS_TO_RAD` / `J2000_JD` / `J2000_JYEAR` / `J2000_OBLIQUITY_RAD` /
   `HIPPARCOS_EPOCH_JYEAR` / `DAYS_PER_JULIAN_YEAR` / `SECONDS_PER_DAY` / `KM_S_PER_AU_YR` / `LIGHT_TIME_PER_AU_S` /
   `RA_HOURS_TO_DEG`.
   Canonical values, one definition each, so client / build-script /
@@ -76,7 +76,10 @@ Each has its own README.
   so it stays a unit vector through the poles. `unitVectorFromRaDec` is
   the `u` component alone and `raDecFromUnitVector` its inverse (ra
   wrapped to [0, 360)); `SkyPosition` is the `{raDeg, decDeg}` pair both
-  sides speak. `offsetDirection(pos, eastRad, northRad)` moves a
+  sides speak. `alongBasis(basis, radial, east, north)` is the one
+  composition of a vector from its basis components (space velocity,
+  companion offsets, orbit projection, a motion vector), and `dot` reads a
+  component back off an axis. `offsetDirection(pos, eastRad, northRad)` moves a
   direction by an east / north offset: linear along the tangent
   basis and renormalised (the gnomonic projection's inverse, so an offset
   `t` lands at angle `atan t`), exact in cos δ and stable through the

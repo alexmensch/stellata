@@ -2,7 +2,7 @@
 // — the first-order tier under HIP2 in the direction, PM and V cascades (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers).
 // See data/tycho2/README.md.
 
-import { HIPPARCOS_EPOCH_JYEAR } from '../../src/astro-core/astronomy-constants';
+import { HIPPARCOS_EPOCH_JYEAR, J2000_JYEAR } from '../../src/astro-core/astronomy-constants';
 import type { SkyPosition } from '../../src/astro-core/equatorial-basis';
 import type { Declared } from '../util/sources/source';
 import { sourceRowRef, type RowKeyed, type OneRowRef } from '../util/sources/row-ref-pure';
@@ -35,7 +35,7 @@ const SUPPL1_COLUMNS = [
  *  every row by `2000 - ep_ra`, which reaches 81.7 years on this table and
  *  32.2 across the direction tier's own cohort
  *  (/data/tycho2/README.md#which-position-to-propagate-from). */
-export const TYCHO2_MEAN_EPOCH = 2000.0;
+export const TYCHO2_MEAN_EPOCH = J2000_JYEAR;
 
 /** The supplement's observed epoch; a main row carries its own
  *  (/data/tycho2/README.md#which-position-to-propagate-from). */
