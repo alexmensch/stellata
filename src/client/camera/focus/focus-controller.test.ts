@@ -18,7 +18,13 @@ import { lateReady } from '../../util/late/late-fixture';
 import { makeAimStub, makeControlsStub, makeObserveControlsStub } from '../camera-test-stubs';
 import type { ObserveTransition } from '../observe/observe-transition';
 import type { WarpController } from '../warp/warp-controller';
-import type { FocusableProvider, FocusableProviders } from './focus-target';
+import {
+  EVERY_OBJECT_FOCUSABLE,
+  type FocusableProvider,
+  type FocusableProviders,
+  type Target,
+  type TargetKind,
+} from './focus-target';
 import { ShellRegistry, type ShellInstance } from '../../fresnel-shell/shell-registry';
 import { PlanetBodyField } from '../../solar-system/planets/planet-body-field';
 const planetSystemLoad = vi.hoisted(() => ({ fails: false }));
@@ -200,6 +206,7 @@ function makeHarness(opts: {
   mode?: CameraMode;
   catalog?: Catalog;
   perturbationPending?: boolean;
+  unfocusable?: readonly Target[];
 } = {}): Harness {
   const catalog = opts.catalog ?? makeCatalog();
   const camera = new THREE.PerspectiveCamera(60, 1, 1e-10, 100_000);
@@ -242,7 +249,10 @@ function makeHarness(opts: {
   // focal position, park distance, orbit floor, and planet-system host
   // through this registry for every kind, so a stubbed leg would
   // silently answer for the field.
-  const softProvider: FocusableProvider = {
+  const focusableAs = (kind: TargetKind) => (idx: number) =>
+    !(opts.unfocusable ?? []).some((t) => t.kind === kind && t.idx === idx);
+  const softProvider = (kind: TargetKind): FocusableProvider => ({
+    focusable: focusableAs(kind),
     anchorInto: (_idx, out) => { out.set(1, 2, 3).add(frame.worldOffset); return true; },
     localPositionInto: (_idx, out) => { out.set(1, 2, 3); return true; },
     focusParkDistance: () => 1,
@@ -252,9 +262,10 @@ function makeHarness(opts: {
     peakDiscSizePx: () => 10,
     chartPlateauDistance: () => null,
     planetSystemHost: () => null,
-  };
+  });
   const focusables: FocusableProviders = {
     star: {
+      focusable: focusableAs('star'),
       // The shell wires the star provider's anchor to the same accessor.
       anchorInto: (idx, out) => {
         if (idx < 0 || idx >= catalog.count) return false;
@@ -276,9 +287,10 @@ function makeHarness(opts: {
       chartPlateauDistance: () => null,
       planetSystemHost: (idx) => idx,
     },
-    cloud: softProvider,
-    lg: softProvider,
+    cloud: softProvider('cloud'),
+    lg: softProvider('lg'),
     planet: {
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => planetField.planetAbsolutePositionInto(idx, out),
       localPositionInto: (idx, out) => planetField.planetLocalPositionInto(idx, out),
       focusParkDistance: (idx) => {
@@ -299,6 +311,7 @@ function makeHarness(opts: {
       planetSystemHost: (idx) => planetField.hostPlanetOf(idx)?.hostStarIdx ?? null,
     },
     shell: {
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => shells.at(idx)?.centerAbsInto(out) ?? false,
       localPositionInto: (idx, out) => shells.localPositionInto(idx, frame.worldOffset, out),
       focusParkDistance: (idx) => shells.focusParkDistancePc(idx),
@@ -310,6 +323,7 @@ function makeHarness(opts: {
       planetSystemHost: () => null,
     },
     probe: {
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => {
         if (!probeField.localPositionInto(idx, out)) return false;
         out.add(frame.worldOffset);
@@ -906,6 +920,51 @@ describe('FocusController.makeFocusTarget — star round-trip', () => {
     const r = target.physicalRadius();
     expect(r).not.toBeNull();
     expect(r!).toBeGreaterThan(0);
+  });
+});
+
+describe('FocusController — an object that may not take focus', () => {
+  const refused: Target = { kind: 'star', idx: 2 };
+
+  it('focusStar leaves focus, origin and camera untouched', () => {
+    const h = makeHarness({ unfocusable: [refused] });
+    h.camera.position.set(0, 0, 1000);
+    h.busEvents.length = 0;
+    h.focus.focusStar(refused.idx);
+    expect(h.focus.getFocusedTarget()).toBeNull();
+    expect(h.frame.worldOffset.toArray()).toEqual([0, 0, 0]);
+    expect(h.focus.isFocusLerpActive()).toBe(false);
+    expect(h.busEvents).toEqual([]);
+  });
+
+  it('flyTo and setOrbitTarget refuse it and keep the prior focus', () => {
+    const h = makeHarness({ unfocusable: [refused] });
+    h.focus.setFocus(0);
+    h.busEvents.length = 0;
+    h.focus.flyTo(refused);
+    h.focus.setOrbitTarget(refused);
+    expect(h.focus.getFocusedTarget()).toEqual({ kind: 'star', idx: 0 });
+    expect(h.busEvents).toEqual([]);
+  });
+
+  it('makeFocusTarget builds no warp target for it', () => {
+    const h = makeHarness({ unfocusable: [refused] });
+    expect(h.focus.makeFocusTarget(refused)).toBeNull();
+  });
+
+  it('a soft kind refuses through the same leg', () => {
+    const cloud: Target = { kind: 'cloud', idx: 0 };
+    const h = makeHarness({ unfocusable: [cloud] });
+    h.focus.flyTo(cloud);
+    h.focus.setOrbitTarget(cloud);
+    expect(h.focus.getFocusedTarget()).toBeNull();
+    expect(h.focus.makeFocusTarget(cloud)).toBeNull();
+  });
+
+  it('a sibling of the refused object still takes focus', () => {
+    const h = makeHarness({ unfocusable: [refused] });
+    h.focus.focusStar(1);
+    expect(h.focus.getFocusedStar()).toBe(1);
   });
 });
 

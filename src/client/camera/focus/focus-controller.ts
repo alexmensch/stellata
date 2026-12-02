@@ -19,6 +19,7 @@ import {
   isHardTarget,
   targetsEqual,
   type FocusableProviders,
+  type FocusableProvider,
   type FocusTarget,
   type HardTarget,
   type Target,
@@ -545,6 +546,13 @@ export class FocusController implements FocusOps {
 
   // ─── click/select-driven focus paths ───────────────────────────────
 
+  /** Leaves the target's local position in `tmpLive` for the caller. */
+  private locateFocusable(target: Target): FocusableProvider | null {
+    const provider = this.deps.getFocusables()[target.kind];
+    return provider.focusable(target.idx) && provider.localPositionInto(target.idx, this.tmpLive)
+      ? provider : null;
+  }
+
   /** The star leg of `focusHardTarget`, public for the double-click /
    *  URL-restore call sites that carry a bare catalog index. */
   focusStar(starIndex: number, opts: { animate?: boolean } = {}): void {
@@ -569,8 +577,8 @@ export class FocusController implements FocusOps {
    * object.
    */
   private focusHardTarget(target: HardTarget, opts: { animate?: boolean } = {}): void {
-    const provider = this.deps.getFocusables()[target.kind];
-    if (!provider.localPositionInto(target.idx, this.tmpLive)) return;
+    const provider = this.locateFocusable(target);
+    if (provider === null) return;
     if (this.deps.getWarp().isActive()) return;
     this.cancelUnfocusLerp();
     this.cancelFocusLerp();
@@ -720,8 +728,8 @@ export class FocusController implements FocusOps {
     // setFocus(null) below leaves worldOffset alone, so no frame-shift
     // handling is needed — the provider's local position is valid in
     // the current local frame both before and after the focus clear.
-    const provider = this.deps.getFocusables()[target.kind];
-    if (!provider.localPositionInto(target.idx, this.tmpLive)) return;
+    const provider = this.locateFocusable(target);
+    if (provider === null) return;
     if (this.deps.getWarp().isActive()) return;
     this.cancelUnfocusLerp();
     this.cancelFocusLerp();
@@ -757,8 +765,8 @@ export class FocusController implements FocusOps {
    *  so the provider's local position is read in whatever frame the
    *  displacement left current. */
   setOrbitTarget(target: Target): void {
-    const provider = this.deps.getFocusables()[target.kind];
-    if (!provider.localPositionInto(target.idx, this.tmpLive)) return;
+    const provider = this.locateFocusable(target);
+    if (provider === null) return;
     if (isHardTarget(target)) {
       this.deps.controls.target.copy(this.tmpLive);
       this.deps.controls.update();
@@ -872,8 +880,8 @@ export class FocusController implements FocusOps {
    *  tsc-enforced. Null when the target's layer hasn't loaded or the
    *  index is out of range. */
   makeFocusTarget(target: Target): FocusTarget | null {
-    const provider = this.deps.getFocusables()[target.kind];
-    if (!provider.localPositionInto(target.idx, this.tmpLive)) return null;
+    const provider = this.locateFocusable(target);
+    if (provider === null) return null;
     const { kind, idx } = target;
     return {
       kind,

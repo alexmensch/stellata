@@ -1,7 +1,9 @@
 # Constellation-boundary artifact — build stage
 
 `build-boundaries-artifact.ts` sweeps the shipped star population for fade
-samples and renders `public/constellation-boundaries.json`. Called from
+samples — every record with a measured brightness (`recordHasLight`; a
+[no-light record](/src/catalog-format/record/README.md#no-light-records) has no apparent
+magnitude to sample) — and renders `public/constellation-boundaries.json`. Called from
 `../stages/catalog-emission.ts`, which hands it the lookup ([Cost](#cost)) and writes
 the result with its other outputs. Its report carries `BoundariesCounts`, the
 snapshot's boundaries count block, and `boundaryArtifactSummary` is the build

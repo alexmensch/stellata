@@ -6,6 +6,7 @@ import {
   FLAG_BINARY_PRIMARY,
   NO_CONSTELLATION_INDEX,
   VAR_TYPE_ECLIPSING,
+  FLAG_NO_LIGHT,
 } from '../../../catalog-format/record/catalog-pure';
 import { makeEmptyCatalog } from '../../loaders/catalog-mock';
 import {
@@ -31,7 +32,18 @@ import type { CloudCatalog } from '../../molecular-clouds/cloud-loader';
 import { makeMockCatalog, makeMockCloud } from '../../molecular-clouds/cloud-mock';
 import { ascending } from '../../../astro-core/order-pure';
 
+function appMagOf(positions: Float32Array, absmag: Float32Array): number {
+  const m = computeAppMag(0, positions, { absmag, flags: new Uint8Array(absmag.length) });
+  if (m === null) throw new Error('lit fixture star read as no-light');
+  return m;
+}
+
 describe('chart-labels / computeAppMag', () => {
+  it('is null for a no-light record, whatever its absmag', () => {
+    const cat = { absmag: new Float32Array([-5]), flags: new Uint8Array([FLAG_NO_LIGHT]) };
+    expect(computeAppMag(0, new Float32Array([10, 0, 0]), cat)).toBeNull();
+  });
+
   it('equals absmag at exactly 10 pc (distance modulus = 0)', () => {
     // Distance modulus is m - M = 5(log10(d) - 1). At d=10 pc, modulus=0,
     // so apparent magnitude == absolute magnitude. This is the definition
@@ -39,20 +51,20 @@ describe('chart-labels / computeAppMag', () => {
     // gate.
     const positions = new Float32Array([10, 0, 0]);
     const absmag = new Float32Array([4.83]);
-    expect(computeAppMag(0, positions, absmag)).toBeCloseTo(4.83, 5);
+    expect(appMagOf(positions, absmag)).toBeCloseTo(4.83, 5);
   });
 
   it('is dimmer (larger magnitude) at greater distance', () => {
     const absmag = new Float32Array([4.83]);
-    const near = computeAppMag(0, new Float32Array([5, 0, 0]), absmag);
-    const far = computeAppMag(0, new Float32Array([100, 0, 0]), absmag);
+    const near = appMagOf(new Float32Array([5, 0, 0]), absmag);
+    const far = appMagOf(new Float32Array([100, 0, 0]), absmag);
     expect(far).toBeGreaterThan(near);
   });
 
   it('is brighter (smaller magnitude) at smaller distance', () => {
     const absmag = new Float32Array([4.83]);
-    const at1 = computeAppMag(0, new Float32Array([1, 0, 0]), absmag);
-    const at100 = computeAppMag(0, new Float32Array([100, 0, 0]), absmag);
+    const at1 = appMagOf(new Float32Array([1, 0, 0]), absmag);
+    const at100 = appMagOf(new Float32Array([100, 0, 0]), absmag);
     // At 1 pc the star appears 5 mag brighter than at 10 pc;
     // at 100 pc it appears 5 mag dimmer.
     expect(at1).toBeCloseTo(4.83 - 5, 4);
@@ -62,9 +74,9 @@ describe('chart-labels / computeAppMag', () => {
   it('changes by 5 magnitudes per 10× distance change', () => {
     // Distance modulus formula: 5 mag per decade.
     const absmag = new Float32Array([0]);
-    const m10 = computeAppMag(0, new Float32Array([10, 0, 0]), absmag);
-    const m100 = computeAppMag(0, new Float32Array([100, 0, 0]), absmag);
-    const m1000 = computeAppMag(0, new Float32Array([1000, 0, 0]), absmag);
+    const m10 = appMagOf(new Float32Array([10, 0, 0]), absmag);
+    const m100 = appMagOf(new Float32Array([100, 0, 0]), absmag);
+    const m1000 = appMagOf(new Float32Array([1000, 0, 0]), absmag);
     expect(m100 - m10).toBeCloseTo(5, 5);
     expect(m1000 - m100).toBeCloseTo(5, 5);
   });
@@ -74,14 +86,14 @@ describe('chart-labels / computeAppMag', () => {
     // contract is to skip the modulus and return absmag directly.
     const positions = new Float32Array([0, 0, 0]);
     const absmag = new Float32Array([4.83]);
-    expect(computeAppMag(0, positions, absmag)).toBeCloseTo(4.83, 5);
+    expect(appMagOf(positions, absmag)).toBeCloseTo(4.83, 5);
   });
 
   it('is monotonic non-decreasing in radial distance', () => {
     const absmag = new Float32Array([0]);
     let prev = -Infinity;
     for (const d of [0.1, 1, 5, 10, 50, 100, 500, 1000, 10000]) {
-      const m = computeAppMag(0, new Float32Array([d, 0, 0]), absmag);
+      const m = appMagOf(new Float32Array([d, 0, 0]), absmag);
       expect(m).toBeGreaterThanOrEqual(prev);
       prev = m;
     }
@@ -90,9 +102,9 @@ describe('chart-labels / computeAppMag', () => {
   it('uses 3D radial distance, not just one axis', () => {
     const absmag = new Float32Array([0]);
     // Same total radius via different axes — expect the same magnitude.
-    const along = computeAppMag(0, new Float32Array([10, 0, 0]), absmag);
-    const diag = computeAppMag(0, new Float32Array([6, 8, 0]), absmag); // hypot=10
-    const xyz = computeAppMag(0, new Float32Array([2, 6, 7.745966]), absmag); // hypot≈10
+    const along = appMagOf(new Float32Array([10, 0, 0]), absmag);
+    const diag = appMagOf(new Float32Array([6, 8, 0]), absmag); // hypot=10
+    const xyz = appMagOf(new Float32Array([2, 6, 7.745966]), absmag); // hypot≈10
     expect(along).toBeCloseTo(diag, 4);
     expect(along).toBeCloseTo(xyz, 4);
   });
@@ -523,7 +535,7 @@ describe('chart-labels / ChartLabels lifecycle', () => {
   interface HarnessPatch {
     /** One star per entry, at `[0, 0, -distPc]` so it projects to screen
      *  centre. `con` is the byte-34 index the membership walk buckets by. */
-    stars?: { con: number; absmag: number; distPc: number }[];
+    stars?: { con: number; absmag: number; distPc: number; noLight?: boolean }[];
     names?: Map<number, string>;
     constellations?: { code: string; name: string }[];
     anchors?: { code: string; name: string; conIndex: number; position: THREE.Vector3 }[];
@@ -550,16 +562,14 @@ describe('chart-labels / ChartLabels lifecycle', () => {
       names: patch.names ?? new Map<number, string>(),
       constellations: patch.constellations ?? ([] as unknown[]),
       get constellation() { tableBuilds++; return constellation; },
-      // With no star names, no Bayer glyphs and no variables, the only readers
-      // are the glyph pass — once per tick, unconditionally — and the member
-      // walk, once per member star. So the per-frame delta is 1 with the walk
-      // skipped and 1 + one-per-star with it running.
+      // With no star names, no Bayer glyphs and no variables, the member walk
+      // is the only reader, once per member star.
       get absmag() { absmagReads++; return absmag; },
       spectClass: new Uint8Array(stars.length),
       periodDays: new Float32Array(stars.length),
       amplitudeMag: new Float32Array(stars.length),
       varType: new Uint8Array(stars.length),
-      flags: new Uint8Array(stars.length),
+      flags: new Uint8Array(stars.map((s) => (s.noLight ? FLAG_NO_LIGHT : 0))),
       positions,
       complete,
     };
@@ -939,12 +949,25 @@ describe('chart-labels / ChartLabels lifecycle', () => {
       labels.dispose();
     });
 
+    it('never names a region on a no-light member, however bright its absmag', () => {
+      const groups = installDomStubs();
+      const h = anchorHarness({
+        stars: [
+          { con: SERPENS, absmag: -10, distPc: 10, noLight: true },
+          { con: ORION, absmag: 1, distPc: 10 },
+        ],
+      });
+      const labels = new ChartLabels(h.stellata, h.distSol);
+      labels.start(h.ctx);
+      h.emit('frame');
+
+      expect(drawnLabels(groups.get('chart-con-labels')!)).toEqual(['ORION']);
+      labels.dispose();
+    });
+
     // The member walk is the largest single chart-mode CPU cost, so it must not
     // run when the declutter floor withholds the names.
     it('skips the member walk entirely when no name is drawn', () => {
-      // Two member stars, so a frame that walks them costs the glyph pass'
-      // single unconditional read plus two.
-      const GLYPH_PASS_READ = 1;
       function readsForOneFrame(patch: HarnessPatch): number {
         installDomStubs();
         const h = anchorHarness(patch);
@@ -959,8 +982,8 @@ describe('chart-labels / ChartLabels lifecycle', () => {
 
       expect(readsForOneFrame({
         detailPermits: (id) => id !== 'chartConstellationNames',
-      })).toBe(GLYPH_PASS_READ);
-      expect(readsForOneFrame({})).toBe(GLYPH_PASS_READ + 2);
+      })).toBe(0);
+      expect(readsForOneFrame({})).toBe(2);
     });
 
     // The sentinels are stamped only where the walk runs. Stamping them on a

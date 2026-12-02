@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { softOrbitFloor } from '../camera/focus/focus-controller';
-import type { FocusableProvider } from '../camera/focus/focus-target';
+import { EVERY_OBJECT_FOCUSABLE, type FocusableProvider } from '../camera/focus/focus-target';
 import { createShellFocusProvider } from '../focus-card/shell-focus-provider';
 import type { FocusCardProvider } from '../focus-card/focus-card-types';
 import { formatShellHover } from '../hover/formatters/shell-hover-format';
@@ -178,6 +178,7 @@ export function createShellKindModule(): ShellKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => registry.at(idx)?.centerAbsInto(out) ?? false,
       localPositionInto: (idx, out) =>
         registry.localPositionInto(idx, ctx!.getWorldOffset(), out),

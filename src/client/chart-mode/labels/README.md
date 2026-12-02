@@ -78,7 +78,7 @@ Cauda; the flux-weighted centroid it replaced put a single "SERPENS" in
 the gap between them, which is Ophiuchus.
 
 Visibility still gates on the members: `min(appMag) ≤ uLimitMag` over
-every star byte 34 assigns to the constellation, so a region whose stars
+every lit star byte 34 assigns to the constellation, so a region whose stars
 are all under the limit goes unnamed (both Serpens labels share one gate —
 one constellation, one member set). The full member walk is what fixed a
 bug where constellations with no single dominant intrinsic-brightest star

@@ -553,6 +553,7 @@ describe.runIf(FIXTURES_READY)('multi-star regression corpus', () => {
           basePositions: new Float32Array(abs),
           velocities: new Float32Array(abs.length),
           absoluteMags: catalogAbsoluteMags(catalog),
+          flags: catalogFlags(catalog),
           localPositions: local,
           compositeSuppress: suppress,
           iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
@@ -883,4 +884,10 @@ function catalogAbsoluteMags(cat: Catalog): Float32Array {
   const mags = new Float32Array(cat.count);
   for (const r of cat.records()) mags[r.i] = r.absmag;
   return mags;
+}
+
+function catalogFlags(cat: Catalog): Uint8Array {
+  const flags = new Uint8Array(cat.count);
+  for (const r of cat.records()) flags[r.i] = r.flags;
+  return flags;
 }

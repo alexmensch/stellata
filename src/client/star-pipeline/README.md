@@ -148,6 +148,48 @@ the binary walk, eclipse photometry and path-layer update, and
 (the compaction dispatch, after `syncUniformNodes` and before the
 render), `setMonochrome`, `dispose`.
 
+## No-light stars
+
+A [no-light record](/src/catalog-format/record/README.md#no-light-records) is a catalogued companion with no measured
+light of its own. The viewer does not draw, pick, search or focus it, and
+it has no card; the drawn primary keeps its measured orbital motion and
+lists it. Each reader matches on `recordHasLight` before it touches the
+record's photometry, and each is pinned by its own suite:
+
+- **Drawing** — `iNoLight` in the static table; `starVisibilityTsl`
+  refuses it, so no pass and no chart disc lists it
+  ([Star tables](../webgpu/star/README.md#star-tables--every-per-star-field-is-a-storage-read)).
+- **Pick, hover, local pass, core mask** — the proximity index holds lit
+  records only ([The star frame](star-frame/README.md#the-star-frame)); `StarLocalCluster.addMember`
+  refuses the host and chain triggers that bypass it.
+- **Focus, pin, photometry** — `star-module.ts`'s `focusable` leg answers
+  false, which every focus path (click, search, URL, warp) refuses on
+  ([FocusableProviders](../camera/focus/README.md#focusableproviders--the-kind-agnostic-geometry-registry)); its position legs stay truthful;
+  `pinnable` answers false and `photometry` null.
+- **Search** — `createSearchRunner` drops it from every result path
+  ([Star search](../typeahead/README.md#star-search)).
+- **Orbit walk** — `BinaryOrbitField`'s magnitude gate reads a lit
+  member ([Walk-active LOD](../binaries/README.md#walk-active-lod)), so
+  the drawn primary keeps its orbital motion.
+- **Eclipse dim** — `EclipsePhotometryField` caches no pair with a
+  no-light member ([Eclipse photometry](../binaries/eclipse/README.md)).
+- **Orbit paths** — the companion's loop is omitted and the primary's
+  drawn ([No-light members](../binaries/orbit-paths/README.md#no-light-members)).
+- **Companion listing** — `companionNames` marks it "not drawn,
+  brightness not measured" on the primary's focus and hover cards
+  (`../format/README.md`).
+- **Composite merge, hover roster** — the orbit walk never marks a pair
+  with a no-light member as one merged point, so its lit member keeps its
+  disc and the roster and Picker never collapse onto it
+  ([Walk-active LOD](../binaries/README.md#walk-active-lod)).
+- **Chart labels** — `computeAppMag` answers null, so no name, Bayer
+  glyph, ring or wing draws for it and no constellation is named on it.
+
+The CPU size path (`star-physics.ts`) and the star card carry no gate of
+their own: every caller reaches a star through the proximity index, a
+local-pass member or a focus target, and none of those holds a no-light
+record.
+
 ## Physical-luminance emission
 
 Stars emit into the scene-wide HDR unit ([Unit](../../astro-core/emission/README.md#unit--what-an-emitting-layer-writes)).

@@ -22,12 +22,14 @@ import {
   resolvedLightFraction,
 } from '../../src/astro-core/milkyway/calibration/resolved-fraction-pure';
 import { ARCSEC_TO_RAD } from '../../src/astro-core/astronomy-constants';
+import { recordHasLight } from '../../src/catalog-format/record/catalog-pure';
 import type { CatalogColumns } from '../catalog/columns/catalog-columns';
 import { share, type Share } from '../util/counts/tally-pure';
 
 /** The record columns the measurement reads: position (Sol at the origin, ICRS
- *  axes) and absmag, intrinsic — the build already subtracted the Sol→star A_V. */
-export const STAR_FIELDS = ['x', 'y', 'z', 'absmag'] as const;
+ *  axes), absmag, intrinsic — the build already subtracted the Sol→star A_V —
+ *  and the flags that say whether absmag was measured at all. */
+export const STAR_FIELDS = ['x', 'y', 'z', 'absmag', 'flags'] as const;
 
 export type StarColumns = CatalogColumns<(typeof STAR_FIELDS)[number]>;
 
@@ -53,6 +55,7 @@ export function capSurfaceBrightness(
   let flux = 0;
   let count = 0;
   for (let i = 0; i < stars.count; i++) {
+    if (!recordHasLight(stars.flags[i])) continue;
     const x = stars.x[i];
     const y = stars.y[i];
     const z = stars.z[i];
@@ -153,6 +156,7 @@ export function buildHoleCells(
   const catalogue = new Float64Array(shells * bands);
   const count = new Uint32Array(shells * bands);
   for (let i = 0; i < stars.count; i++) {
+    if (!recordHasLight(stars.flags[i])) continue;
     const x = stars.x[i];
     const y = stars.y[i];
     const z = stars.z[i];

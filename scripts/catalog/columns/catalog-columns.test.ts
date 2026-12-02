@@ -52,6 +52,14 @@ describe('readCatalogColumns', () => {
     expect([...columns.absmag]).toEqual([4.75, 0.5]);
     expect(Object.keys(columns).sort()).toEqual(['absmag', 'count', 'x', 'z']);
   });
+
+  it('decodes an integer column into its own width', async () => {
+    const columns = await readCatalogColumns(['flags', 'sid'], writeFixtureCatalogue(dir, [SOL, VEGA]));
+    expect(columns.flags).toBeInstanceOf(Uint8Array);
+    expect([...columns.flags]).toEqual([0, 0]);
+    expect(columns.sid).toBeInstanceOf(Uint32Array);
+    expect([...columns.sid]).toEqual([1, 1]);
+  });
 });
 
 describe('catalogColumnsProjection', () => {

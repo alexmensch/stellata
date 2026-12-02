@@ -50,7 +50,8 @@ actually are:
   `bucketEpochJyr` bucket and reports the focal star's space-motion
   delta so the shell can translate the camera by it.
 - **Derived per-instance buffers.** `logRadii`, `lumClassF32`,
-  `distSol`, `teffApsis`, and `maxPhysicalRadiusPc`, all computed
+  `distSol`, `teffApsis`, `noLight` (the `iNoLight` table field, from
+  the record's [no-light flag](/src/catalog-format/record/README.md#no-light-records)) and `maxPhysicalRadiusPc`, all computed
   off the *advanced* positions, so `StarPipeline`'s attributes and
   every downstream consumer inherit current-epoch positions by
   construction.
@@ -60,7 +61,11 @@ actually are:
 - **Proximity queries.** The Sol-distance-sorted index and
   `forEachStarNearCamera` / `discWindowPcFor` / `shouldEnableCoreMask`
   built on it ([Star rendering](/src/client/star-pipeline/README.md#star-rendering-instanced-quads-three-passes), core depth-mask). `Picker` slices the
-  same index for its distSol-filter window.
+  same index for its distSol-filter window. **The index holds drawn
+  records only**: a [no-light record](/src/catalog-format/record/README.md#no-light-records) is never merged into it,
+  so the pick, the local-pass member scan and the core-mask gate cannot
+  reach one, and `maxPhysicalRadiusPc` is taken over lit records alone,
+  since a no-light radius is no measurement.
 - **The physical-size window.** `syncPhysSizeWindow()` — [below](#the-physical-size-window).
 
 ## The physical-size window
@@ -139,7 +144,9 @@ decoded prefix decides where the search stops:
   walk sees *no* stars, so the core-mask gate never fires for the whole load.
 
 `mergeSortedByDistance` (`star-frame-pure.ts`) takes that as its contract —
-`Infinity` past `end` on entry, and the same on exit.
+`Infinity` past the indexed count on entry, and the same on exit. The
+indexed count trails the decoded count by the no-light records it left out,
+so the merge returns it rather than assuming `end`.
 
 Filling `distSol` alone is the trap, because it looks sufficient: an
 undecoded record does sort past every window, but only the *sorted* array is

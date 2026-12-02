@@ -12,7 +12,7 @@ tyc2_hd.tsv                        ~7.4 MB, LFS. HD ↔ Tycho-2 (353,527 rows;
                                    with the corrections below applied).
 tyc2_hd_corrections.tsv            Hand-curated. One row per IV/25 row whose
                                    HD belongs to the other entry of a
-                                   Tycho-2 pair; two rows, one swap
+                                   Tycho-2 pair; four rows, two swaps
                                    (/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections

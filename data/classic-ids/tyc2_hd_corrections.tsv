@@ -13,7 +13,14 @@ tyc	printed_hd	hd
 #   HIP 47108 (HD 83231 in I/239) sits on 7167-1508-1 by HIP2's position, and
 #   HD 83232's star is Gaia DR3 5632003160847347712 on 7167-716-1.
 #
+#   HD 62153 / HD 62154 (CD-73 375). IV/25 gives 9191-1378-1 HD 62153 and
+#   9191-1378-2 HD 62154; SIMBAD names 9191-1378-2 CD-73 375A HD 62153 and
+#   9191-1378-1 CD-73 375B HD 62154. HIP 36914 (HD 62153 in I/239) sits on
+#   9191-1378-2 by HIP2's position.
+#
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25.
 7167-716-1	83231	83232
 7167-1508-1	83232	83231
+9191-1378-1	62153	62154
+9191-1378-2	62154	62153

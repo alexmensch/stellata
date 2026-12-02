@@ -9,8 +9,9 @@ projection it records
 - `catalog-buffer.ts` — `readCatalogBuffer`: the manifest's transport chunks
   read and reassembled into one buffer. `../catalog-lookup.ts`,
   `../validate/record-parity.ts` and the column reader below read through it.
-- `catalog-columns.ts` (+ test) — `readCatalogColumns`: float32 record
-  columns, each decoded whole (`decodeRecordColumn`), the reader for a bake
+- `catalog-columns.ts` (+ test) — `readCatalogColumns`: numeric record
+  columns, each decoded whole (`decodeRecordColumn`) into a typed array of
+  its own wire width, the reader for a bake
   that measures the catalogue (`/scripts/milkyway-calibration/`); and
   `catalogColumnsProjection`, the same columns hashed as that bake's
   `describe`, with `requestFrom` naming the manifest so the bake orders after

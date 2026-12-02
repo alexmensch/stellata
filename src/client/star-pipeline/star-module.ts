@@ -33,6 +33,7 @@ import { MIN_PHYSICAL_RADIUS_R_SUN, R_SUN_PC } from '../../astro-core/astronomy-
 import type { Late, LateState } from '../util/late/late';
 import { catalogSidDomain } from '../loaders/catalog-sid-domain';
 import { PUBLIC_FILES } from '../../catalog-format/public-artifacts/public-artifacts';
+import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 
 export interface StarModuleRuntime {
   /** Local-frame position of star `idx` into `out` (StarFrame). */
@@ -116,7 +117,11 @@ export function createStarKindModule(): StarKindModule {
   const binariesState = (): LateState<BinariesData> =>
     (runtime ? runtime.binaries.state() : { status: 'pending' });
 
-  const photometryOf = (idx: number) => (catalog && isDecodedRecord(catalog, idx)
+  // A no-light star is not focusable, pinnable or photometric: README.md#no-light-stars.
+  const isDrawnStar = (cat: Catalog, idx: number): boolean =>
+    isDecodedRecord(cat, idx) && recordHasLight(cat.flags[idx]);
+
+  const photometryOf = (idx: number) => (catalog && isDrawnStar(catalog, idx)
     ? {
       absMag: catalog.absmag[idx],
       radiusPc: Math.max(catalog.physicalRadius[idx], MIN_PHYSICAL_RADIUS_R_SUN) * R_SUN_PC,
@@ -208,6 +213,7 @@ export function createStarKindModule(): StarKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: (idx) => catalog !== null && isDrawnStar(catalog, idx),
       anchorInto: (idx, out) => {
         if (!catalog || !runtime || !isDecodedRecord(catalog, idx)) return false;
         runtime.starLiveAbsoluteInto(idx, out);
@@ -229,9 +235,10 @@ export function createStarKindModule(): StarKindModule {
       arrivalRadiusPc: (idx) => photometryOf(idx)?.radiusPc ?? null,
       renderedSizePx: (idx) => runtime?.renderedSizePx(idx) ?? 0,
       peakDiscSizePx: (idx) => runtime?.peakDiscSizePx(idx) ?? 0,
-      chartPlateauDistance: (idx, magBright) => (catalog
-        ? chartPlateauDistancePc(catalog.absmag[idx], magBright)
-        : null),
+      chartPlateauDistance: (idx, magBright) => {
+        const photometry = photometryOf(idx);
+        return photometry ? chartPlateauDistancePc(photometry.absMag, magBright) : null;
+      },
       planetSystemHost: (idx) => idx,
     }),
 
@@ -280,7 +287,7 @@ export function createStarKindModule(): StarKindModule {
     }),
 
     pinnable: (idx) =>
-      catalog !== null && isDecodedRecord(catalog, idx) && catalog.sid[idx] !== 0,
+      catalog !== null && isDrawnStar(catalog, idx) && catalog.sid[idx] !== 0,
 
     // The star corpus enters through buildSearchIndex's richer channel
     // (designation-tier fuzzy labels + the direct-lookup ID maps that

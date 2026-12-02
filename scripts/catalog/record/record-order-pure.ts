@@ -2,7 +2,7 @@
 // brightest first — and Sol's place first once they are. See ../../../src/catalog-format/record/README.md#record-order.
 
 import { apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
-import { FLAG_IS_SOL, SOL_RECORD_INDEX } from '../../../src/catalog-format/record/catalog-pure';
+import { FLAG_IS_SOL, SOL_RECORD_INDEX, recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
 import { enterPhase, type Records, type Sorted } from './record-phase';
 
 export interface ApparentOrderStar {
@@ -21,21 +21,30 @@ export function apparentVFromSol(star: ApparentOrderStar, avSolToStar: number): 
   return apparentMagnitude(star.absmag, Math.hypot(star.x, star.y, star.z)) + avSolToStar;
 }
 
-/** A NaN key scrambles the whole sort, so each key is checked finite before it. */
+/** A NaN key scrambles the whole sort, so each key is checked finite before
+ *  it. A no-light record has no key and follows every lit one, in input
+ *  order; `sortedKey` covers the lit prefix alone. */
 export function sortByApparentV<S extends ApparentOrderStar & { readonly flags: number }>(
   records: Records<'promoted', S>,
   avSolToStar: (record: S) => number,
 ): { sorted: Sorted<S>; sortedKey: number[] } {
   const key = new Float64Array(records.length);
+  const lit: number[] = [];
+  const dark: number[] = [];
   records.forEach((record, i) => {
+    if (!recordHasLight(record.flags)) {
+      dark.push(i);
+      return;
+    }
     const v = apparentVFromSol(record, avSolToStar(record));
     if (!Number.isFinite(v)) throw new Error(`Record ${i} has a non-finite apparent V sort key: ${v}`);
     key[i] = v;
+    lit.push(i);
   });
-  const order = Array.from(records.keys()).sort((a, b) => key[a] - key[b]);
-  const sorted = order.map((i) => records[i]);
+  lit.sort((a, b) => key[a] - key[b]);
+  const sorted = [...lit, ...dark].map((i) => records[i]);
   assertSolFirst(sorted);
-  return { sorted: enterPhase('sorted', sorted), sortedKey: order.map((i) => key[i]) };
+  return { sorted: enterPhase('sorted', sorted), sortedKey: lit.map((i) => key[i]) };
 }
 
 /** Throws unless exactly one record is flagged Sol and it sorted to SOL_RECORD_INDEX. */

@@ -8542,3 +8542,9 @@ sid	date	event	code	params	successor	build_version
 987594	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:11093-7630-AB/B"}		7.2.6
 987595	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:18214-1852-AC/C"}		7.2.6
 987596	2026-12-01	mint	promotion.minted.keyed	{"key":"multiples:08317+1924-Ba,Bb/Ba"}		7.2.9
+54296	2026-12-02	merge	allocation.merged.same-class	{"key":"spine:279029"}	27525	7.3.0
+227796	2026-12-02	merge	allocation.merged.same-class	{"key":"spine:24760"}	191572	7.3.0
+360516	2026-12-02	merge	allocation.merged.same-class	{"key":"spine:4572"}	118657	7.3.0
+987597	2026-12-02	mint	membership.admit.hd-link-gap.crosswalk-gated	{"key":"iv25:1745-2183-1"}		7.3.0
+987598	2026-12-02	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:6480764736635589504"}		7.3.0
+987599	2026-12-02	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:150031179113325056"}		7.3.0
