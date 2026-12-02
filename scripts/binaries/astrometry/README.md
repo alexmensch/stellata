@@ -72,9 +72,13 @@ V/70A's own B1950 place, carried by its motion to J2000.0 and precessed
 (`v70aJ2000At`, `/scripts/catalog/gliese-astrometry-pure.ts`). The motion
 is rotated into J2000 with the frame, so its position angle differs from
 V/70A's printed one by a fraction of a degree. A row with no V/70A astrometry and no Gaia row has no
-place, and the component stays `unresolved`. A record naming a component
-V/70A never resolved reads the system entry, so its parallax is the
-system's.
+place, and the component stays `unresolved`.
+
+A record whose letter V/70A has no row for reads another row of the system
+([The join key](/data/gliese/README.md#the-join-key)): the system entry
+where V/70A never split it, else the **alphabetically first component**, a
+different star. One manifest record takes the second today, GJ 282C
+(`Gl 282 A`), and no component of it reaches this route.
 
 ## The AT-HYG position fallback
 

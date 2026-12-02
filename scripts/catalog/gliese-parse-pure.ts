@@ -137,10 +137,9 @@ export function parseGlieseTsv(text: string, from: Declared & RowKeyed<string>):
   return index;
 }
 
-/** The record's V/70A entry, keyed on its own `gl` cell. A cell naming a
- *  component V/70A did not resolve falls back to the system entry — `Gl 165A`
- *  reaches the `Gl 165 AB` row — which is why every tier reading this must
- *  treat the value as a system blend (`vTierIsSystemBlend`). */
+/** The record's V/70A entry, keyed on its own `gl` cell; the fallback for a
+ *  letter V/70A has no row for is /data/gliese/README.md#the-join-key. A V
+ *  tier reading it must treat the value as a system blend (`vTierIsSystemBlend`). */
 export function lookupGliese(index: GlieseIndex, gl: string | null): GlieseRow | null {
   const key = normaliseGjKey(gl);
   if (key === null) return null;
