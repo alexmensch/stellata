@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import {
   CATALOG_MANIFEST_FILENAME,
+  FLAG_NO_LIGHT,
   type SearchEntry,
 } from '../../catalog-format/record/catalog-pure';
 import type { BinariesData } from '../binaries/binaries-loader';
@@ -211,6 +212,24 @@ describe('star kind module', () => {
     );
     expect(f.chartPlateauDistance?.(0, 2)).toBeGreaterThan(0);
     expect(f.planetSystemHost?.(2)).toBe(2);
+  });
+
+  it('a no-light star is not focusable, pinnable or photometric', async () => {
+    const { m, cat } = await loadedModule();
+    cat.flags[1] = FLAG_NO_LIGHT;
+    m.attach(makeKindContext());
+    m.setRuntime(makeRuntime());
+    const f = m.focusable();
+    const out = new THREE.Vector3();
+
+    expect(f.anchorInto(1, out)).toBe(false);
+    expect(f.localPositionInto(1, out)).toBe(false);
+    expect(m.photometry(1)).toBeNull();
+    expect(f.arrivalRadiusPc?.(1)).toBeNull();
+    expect(f.chartPlateauDistance?.(1, 2)).toBeNull();
+    expect(m.pinnable(1)).toBe(false);
+    expect(f.localPositionInto(2, out)).toBe(true);
+    expect(m.pinnable(2)).toBe(true);
   });
 
   it('hover pick IS the runtime star pick; format answers a payload', async () => {

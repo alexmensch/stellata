@@ -148,6 +148,24 @@ the binary walk, eclipse photometry and path-layer update, and
 (the compaction dispatch, after `syncUniformNodes` and before the
 render), `setMonochrome`, `dispose`.
 
+## No-light stars
+
+A [no-light record](/src/catalog-format/record/README.md#no-light-records) is a catalogued companion with no measured
+light of its own. The viewer does not draw, pick, search or focus it, and
+it has no card; the drawn primary keeps its measured orbital motion and
+lists it. Each reader matches on `recordHasLight` before it touches the
+record's photometry, and each is pinned by its own suite:
+
+- **Drawing** — `iNoLight` in the static table; `starVisibilityTsl`
+  refuses it, so no pass and no chart disc lists it
+  ([Star tables](../webgpu/star/README.md#star-tables--every-per-star-field-is-a-storage-read)).
+- **Pick, hover, local pass, core mask** — the proximity index holds lit
+  records only ([The star frame](star-frame/README.md#the-star-frame)); `StarLocalCluster.addMember`
+  refuses the host and chain triggers that bypass it.
+- **Focus, pin, photometry** — `star-module.ts`'s focusable legs answer
+  unavailable, which every focus path (click, search, URL, warp) already
+  refuses on; `photometry` answers null.
+
 ## Physical-luminance emission
 
 Stars emit into the scene-wide HDR unit ([Unit](../../astro-core/emission/README.md#unit--what-an-emitting-layer-writes)).

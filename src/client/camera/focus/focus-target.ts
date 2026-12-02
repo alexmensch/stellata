@@ -83,7 +83,8 @@ export interface FocusableProvider {
   /** Absolute-space anchor (catalog-frame parsecs) — the
    *  `FloatingOrigin.recenterTo` input when a hard kind is focused and when the
    *  warp's mid-Fly recentre pivots onto the object. False when the
-   *  layer hasn't loaded or the index is out of range (out untouched). */
+   *  layer hasn't loaded, the index is out of range, or the object is not
+   *  focusable (out untouched) — every focus path refuses on it. */
   anchorInto(idx: number, out: THREE.Vector3): boolean;
   /** Floating-frame position; same false-on-unavailable contract as
    *  `anchorInto`. */
