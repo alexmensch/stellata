@@ -471,7 +471,7 @@ export function applyEveryPairMove(
 
 /** Each cell the spine row leaves empty that a primary's link fills, from the row's derived HIP. */
 function derivedOnlyCells(
-  row: SpineRow, { hd }: SpineIds, hip: number | null, shipped: ShippedCells, m: MergeLinks,
+  row: SpineRow, { hd }: SpineIds, hip: number | null, shipped: HolderCells, m: MergeLinks,
 ): MergeDivergence[] {
   const out: MergeDivergence[] = [];
   const hds = new Set<number>(row.tyc === '' ? [] : m.links.tycHd.get(row.tyc) ?? []);
@@ -509,7 +509,7 @@ function carrying(record: ShippedCells, cell: DerivedOnlyCell, value: string): S
 
 /** see README.md#settling-a-derived-only-cell */
 function derivedOnlyVerdict<C extends DerivedOnlyCell>(
-  cell: C, value: string, shipped: ShippedCells, m: MergeLinks,
+  cell: C, value: string, shipped: HolderCells, m: MergeLinks,
 ): DerivedOnlyVerdict<C> {
   if (answersTo(shipped)[cell].some((h) => confirmsLabel(cell, value, h))) return { settled: 'shipped' };
   const rule: (s: ShippedCells, m: MergeLinks) => DiffersVerdict<C> = DIFFERS_VERDICT[cell];
@@ -517,7 +517,7 @@ function derivedOnlyVerdict<C extends DerivedOnlyCell>(
   const confirms = DERIVED_ONLY_CONFIRMS_BY_CELL[cell] as readonly DiffersSettlement<C>[];
   const ownConfirm = 'settled' in own && confirms.includes(own.settled) ? own.settled as DerivedOnlyConfirm<C> : null;
   const ownQueue: DerivedOnlyQueueReason = 'queued' in own ? own.queued : own.settled as DerivedOnlyRefusal;
-  const holders = m.holders(cell, value).filter((h) => h !== shipped);
+  const holders = m.holders(cell, value).filter((h) => h.originKey !== shipped.originKey);
   if (ownConfirm !== null && answersTo(shipped)[cell].length > 0) return { queued: 'ships-other', held: holders.length > 0 };
   if (holders.length === 0) return ownConfirm === null ? { queued: ownQueue, held: false } : { fills: ownConfirm };
   if (holders.length > 1) return { queued: 'several-holders', held: true };
@@ -693,7 +693,7 @@ function differsCells(
 /** `decided` is `applyPairRule`'s verdict on this row, which `row` already carries;
  *  `received`, whether a HIP moved onto it, whose verdict is on the row it left. */
 export function mergeDivergences(
-  row: SpineRow, shipped: ShippedCells, m: MergeLinks, decided?: PairDecision, received = false,
+  row: SpineRow, shipped: HolderCells, m: MergeLinks, decided?: PairDecision, received = false,
 ): MergeDivergence[] {
   const partition = partitionRow(row, m.links);
   const unlinked: MergeDivergence[] = partition === null ? [] : partition.minority.witnessed.map((cell) => unlinkedOf(

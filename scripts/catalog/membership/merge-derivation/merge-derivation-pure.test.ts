@@ -4,7 +4,7 @@ import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
   applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits,
-  type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells,
+  type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import type { WitnessVerdict } from '../positional-witness/positional-witness-pure';
@@ -51,7 +51,7 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
     cns5ByHip: new Map([[20, ['GJ 1234']]]),
     v70aByHd: new Map([[300, ['GJ 1234']]]),
     cns5BySource: new Map(),
-    holders: shippedHolders(spine.map((r) => ({ ...shippedAsIs(r), originKey: `spine:${r.tyc}` }))),
+    holders: shippedHolders(spine.map(shippedAsIs)),
     closePair: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
     positional: { v70a: () => null, tycho2: () => undefined },
   };
@@ -60,10 +60,11 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
 const num = (cell: string): number | null => (cell === '' ? null : Number(cell));
 
 /** The row shipped with the labels it carries, as when the label merge moves none. */
-function shippedAsIs(r: SpineRow): ShippedCells {
+function shippedAsIs(r: SpineRow): HolderCells {
   return {
     tyc: r.tyc === '' ? null : r.tyc, hip: num(r.hip), hd: num(r.hd), hr: num(r.hr),
     gl: r.gl === '' ? null : r.gl, hdAlt: [], hrAlt: [], gaiaSourceId: r.gaia_source_id === '' ? null : r.gaia_source_id,
+    originKey: `spine:${r.tyc}`,
   };
 }
 
