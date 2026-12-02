@@ -30,7 +30,7 @@ parked record `.gaia-5p` or `.other-route` by route), then a facet row, effect
 `constellation.*`, `desig-con.*`, `fit.owned`), so every per-row count is a
 code's line count.
 
-A mint's facets are its brightness lineage, since the record walk's
+A lit mint's facets are its brightness lineage, since the record walk's
 [brightness-colour stage](../../photometry/README.md#brightness-colour-lineage)
 never sees it: the absmag source (`brightness.*`), a row for the post-pass,
 if any, that changed that absmag after the mint — at most one, since blend
@@ -45,7 +45,9 @@ minted position corrected (`dust.edenhofer2024.absmag-and-ci`,
 B−V are intrinsic), its `params.av` in brightness-colour's format
 (`dustParams`). Their evidence is the outcome
 row's: the photometry is the row's own, and the anchor a Δmag reads is cited
-there.
+there. A [no-light](../README.md#no-light-companions) mint's one brightness
+facet is `brightness.no-light`: it has no colour or A_V to name, and no size
+row, since nothing sized it.
 
 Every record promotion sizes or re-sizes also gets rows keyed on its own
 origin key — a mint's is its row, a re-curated or dimmed record's its
@@ -103,7 +105,7 @@ membership's.
 Measured 2026-11-18: 134,776 rows over the <!-- count:build-binaries/multiples_rows_emitted -->52,610<!-- /count --> `multiples.tsv` rows —
 among them 31,564 facet rows (two, colour and dust, per minted record), 17,820
 size rows (one per record promotion sized, by its last pass:
-<!-- count:build-catalog/promotion.size.mint -->14,806<!-- /count --> mint,
+<!-- count:build-catalog/promotion.size.mint -->14,277<!-- /count --> mint,
 <!-- count:build-catalog/promotion.size.anchor-re-split -->2,048<!-- /count --> anchor re-split,
 <!-- count:build-catalog/promotion.size.anchor-dimmed -->1,988<!-- /count --> anchor-dimmed,
 <!-- count:build-catalog/promotion.size.blend-split -->262<!-- /count --> blend-split,
@@ -127,9 +129,10 @@ name:
   list.
 - `brightness.anchor-collocated`: none.
 
-`brightness.inherited-twin` (<!-- count:build-catalog/promotion.brightness.inherited-twin -->529<!-- /count -->)
+`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->529<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
-row: each is a pair with a renderable orbit whose companion has no published
-per-component type yet. Curating types into
+row: each is a pair with a renderable orbit whose companion has no
+per-component light yet. Curating types into
 `data/binaries/component_sptype_overrides.tsv` shrinks it; at zero it becomes
-a must-not-appear invariant.
+a must-not-appear invariant. `../blend-value-gate.test.ts`
+pins the same population in the built catalogue.

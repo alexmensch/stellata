@@ -68,6 +68,11 @@ scripts/catalog/companions/
                                   observed, so carry the A_V that
                                   de-extinction subtracts: read by the mint
                                   and by promotion's dust row.
+  blend-value-gate.test.ts        The built catalogue's no-light companions,
+                                  pinned toBe(N) and ratcheted down as
+                                  curation gives them light of their own
+                                  (#no-light-companions); self-skips
+                                  without a built catalogue.
   multiples-fixture.ts            Default-valued MultiplesTsvRow factory.
                                   A module, NOT an export from
                                   companion-promotion.test.ts: importing one
@@ -149,9 +154,8 @@ Per-row gates and resolution:
   rejects both — the brighter star's light inside the detection window — and
   BP/RP see more of it than G does. With no curated source the member keeps
   its own apparent brightness across the move (absmag shifts by the distance
-  modulus and the A_V difference, colour untouched), never a row's `own` or
-  inherited-twin magnitude: those were derived at the rejected fit's distance
-  or are the anchor's light. The spectral type is measured elsewhere and
+  modulus and the A_V difference, colour untouched), never a row's `own`
+  magnitude, derived at the rejected fit's distance. The spectral type is measured elsewhere and
   stays the record's own; the physical radius re-derives against it. The record keeps its identifiers and its first-class membership, so
   this adds no star and retires none. Sirius B is the case: 11.1″ from a
   star 9.91 mag brighter, RUWE 2.42 and a blended image on 18% of transits,
@@ -214,10 +218,8 @@ Per-row gates and resolution:
   the primary's −0.11). A row with none of those has NO honest
   brightness source: returning the inherited value minted
   full-luminosity twins (Betelgeuse Ab). Those rows drop — unless the
-  pair carries a renderable orbit binaries.bin must keep addressing,
-  where the twin is kept and counted
-  (`promotion.brightness.inherited-twin`, a genuine count:
-  [Promotion's invariants](promotion-lineage/README.md#promotions-invariants)). For a **pair-row-primary
+  pair carries a renderable orbit binaries.bin must keep addressing; then
+  the row mints a [no-light companion](#no-light-companions). For a **pair-row-primary
   escape** the row's Δmag describes the sub-pair it heads, not the
   anchor→row separation (40 Eri B's Δmag is the B→C delta), so both
   `primary + Δmag` paths are suppressed; and when the escape row carries
@@ -232,6 +234,18 @@ Per-row gates and resolution:
   brightness (`promotion.brightness.anchor-collocated`) rather than a
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
+- <a id="no-light-companions"></a>**No-light companions.** A row whose
+  photometry is the system's (`athyg_system_inherited`), with no Δmag, no
+  WDS magnitude of its own and no per-component type, but a renderable
+  orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
+  `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
+  `SPECTRAL_UNKNOWN` — no measurement, never the system's value. It keeps
+  its position, velocity and identifiers, so its orbit and its primary's
+  stay addressable; the viewer draws neither it nor its loop, and its
+  primary keeps the whole system's light. It writes
+  `promotion.brightness.no-light` and no colour, dust or size row
+  ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)), and
+  joins no post-pass. 53 Aqr Ab and Rasalgethi Bb are the cases.
 - <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
   anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
   — a mint reused as a later cursor's anchor, or an escape row's — and then
@@ -266,7 +280,7 @@ Per-row gates and resolution:
   curated overrides / SIMBAD per-component types take precedence, and
   no `spectDisplay` is claimed for the estimate. Counted
   `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->15.8k<!-- /count --> minted records). Rows
-  with neither fall back to `SPECTRAL_UNKNOWN`.
+  with neither, and every no-light companion, take `SPECTRAL_UNKNOWN`.
 Promoted records carry `FLAG_BINARY_COMPANION_ONLY = 0x08`, and
 additionally `FLAG_BINARY_COMPANION_SYNTHETIC = 0x20` when the
 record lacks own gaia/hip and is addressed exclusively through a
@@ -313,11 +327,11 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `distVia` | inherited | the anchor's tier, since the record sits at the anchor's distance — the optical-double suppression must weigh both members the same way. Null with no anchor, never `none`: that is a membership event, and this record ships. |
 | `x/y/z` | system-derived | anchor ICRS position + WDS (ρ, θ) tangent projection at the anchor's distance. |
 | `hip`, `gaiaSourceId` | per-component | the row's own id — stripped to `null` (→ `synth-<wds_id>-<comp>`) when it equals the anchor's shared id, per the [inheritance gates](identity/README.md#gaia-and-hip-inheritance-gates). |
-| `absmag` | per-component | Stage-5 decomposition / dmag / blend split. |
-| `ci` | per-component | own observed B–V, else [Ballesteros 2012](/data/papers/index.md#ballesteros2012) from the resolved spectral type. |
-| `spectral`, `spectDisplay` | per-component | SIMBAD/curated type, else a main-sequence estimate from the own M_V. |
-| `physicalRadius` | per-component | Stefan-Boltzmann from the per-component absmag + Teff. |
-| `flags` | per-component | `FLAG_BINARY_COMPANION_ONLY` (+ `_SYNTHETIC`). |
+| `absmag` | per-component | Stage-5 decomposition / dmag / blend split; NaN on a [no-light companion](#no-light-companions). |
+| `ci` | per-component | own observed B–V, else [Ballesteros 2012](/data/papers/index.md#ballesteros2012) from the resolved spectral type; NaN on a no-light companion. |
+| `spectral`, `spectDisplay` | per-component | SIMBAD/curated type, else a main-sequence estimate from the own M_V; `SPECTRAL_UNKNOWN` on a no-light companion. |
+| `physicalRadius` | per-component | Stefan-Boltzmann from the per-component absmag + Teff; NaN on a no-light companion. |
+| `flags` | per-component | `FLAG_BINARY_COMPANION_ONLY` (+ `_SYNTHETIC`, + `FLAG_NO_LIGHT`). |
 | `syntheticId` | per-component | `synth-<wds_id>-<comp>` when no own id survives the gates. |
 | `originKey` | per-component | the row's own `multiples.tsv` key, `multiples:<system_id>/<comp>` ([Identity](../lineage/identity/README.md)). Build-time only. |
 | `companionIdx` | post-pass | set by geometric binary inference ([Geometric binary inference](../multiplicity/README.md#geometric-binary-inference)). |

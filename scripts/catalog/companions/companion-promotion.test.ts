@@ -6,10 +6,10 @@ import {
   decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
-  imputeCompanionAbsmag, companionCi, isDisjointSingleLetter, promoteCompanions, SECONDARY_ROW, type PromotionInputs,
+  imputeCompanionAbsmag, companionCi, isDisjointSingleLetter, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
 } from './companion-promotion';
 import { parseMultiplesTsv, type MultiplesTsvRow } from './multiples-row';
-import { adjustMinted, recuratedRecords, type MintedBrightness } from './promotion-outcome';
+import { adjustMinted, recuratedRecords, type LitBrightness } from './promotion-outcome';
 import {
   ANCHOR_DIM_MAX_FIT_RESIDUAL_MAG, componentDepth, GAIA_BLEND_MAX_SEP_ARCSEC, PRINTED_BLEND_MAX_SEP_ARCSEC,
 } from './post-passes/anchor-dim';
@@ -41,6 +41,8 @@ import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { enterPhase } from '../record/record-phase';
 
 const ESCAPE_ROW = { ...SECONDARY_ROW, anchorDmagApplies: false } as const;
+
+const litAbsmag = (r: CompanionAbsmag | null): number | undefined => (r === null || r.source === 'no_light' ? undefined : r.absmag);
 
 /** promoteCompanions plus its lineage folded per code, as the build folds it. */
 function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: PromotionInputs) {
@@ -159,7 +161,7 @@ describe('imputeCompanionAbsmag', () => {
       photometryVia: 'athyg_system_inherited',
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN);
-    expect(r?.absmag).toBeCloseTo(11.36, 4);
+    expect(litAbsmag(r)).toBeCloseTo(11.36, 4);
     expect(r?.source).toBe('dmag_imputed');
   });
 
@@ -169,7 +171,7 @@ describe('imputeCompanionAbsmag', () => {
       photometryVia: 'athyg_own',
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN);
-    expect(r?.absmag).toBe(11.18);
+    expect(litAbsmag(r)).toBe(11.18);
     expect(r?.source).toBe('own');
   });
 
@@ -179,7 +181,7 @@ describe('imputeCompanionAbsmag', () => {
       photometryVia: 'none',
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN);
-    expect(r?.absmag).toBeCloseTo(11.36, 4);
+    expect(litAbsmag(r)).toBeCloseTo(11.36, 4);
     expect(r?.source).toBe('dmag_imputed');
   });
 
@@ -202,7 +204,7 @@ describe('imputeCompanionAbsmag', () => {
     const r = imputeCompanionAbsmag(sec, primary, info);
     expect(r?.source).toBe('spectral');
     // K0IV = midpoint of K0V (5.9) and K0III (0.7).
-    expect(r?.absmag).toBeCloseTo(3.3, 4);
+    expect(litAbsmag(r)).toBeCloseTo(3.3, 4);
   });
 
   it('never lets the inherited absmag win over the spectral branch', () => {
@@ -214,19 +216,17 @@ describe('imputeCompanionAbsmag', () => {
     const info = classifyFromSimbad('M3V')!;
     const r = imputeCompanionAbsmag(sec, primary, info);
     expect(r?.source).toBe('spectral');
-    expect(r!.absmag).toBeGreaterThan(9);
+    expect(litAbsmag(r)).toBeGreaterThan(9);
   });
 
-  it('keeps the inherited twin ONLY for orbital pairs with no per-component type', () => {
+  it('keeps an orbital pair with only the system light as a no-light companion, carrying no magnitude', () => {
     const sec = multiplesRow({
       comp: '2', absmag: -0.112, dmag: null,
       photometryVia: 'athyg_system_inherited',
       spectVia: 'athyg', spect: 'B8V',
       ...ORBIT_ELEMENTS,
     });
-    const r = imputeCompanionAbsmag(sec, primary, classifyFromSimbad('B8V')!);
-    expect(r?.source).toBe('inherited_twin');
-    expect(r?.absmag).toBe(-0.112);
+    expect(imputeCompanionAbsmag(sec, primary, classifyFromSimbad('B8V')!)).toEqual({ source: 'no_light' });
   });
 
   it('drops the invented twin when the pair has no renderable orbit', () => {
@@ -260,10 +260,10 @@ describe('imputeCompanionAbsmag', () => {
     });
     const r = imputeCompanionAbsmag(keidB, primary, classifyFromSimbad('DA2.9')!, ESCAPE_ROW);
     expect(r?.source).toBe('anchor_collocated');
-    expect(r?.absmag).toBe(1.45);
+    expect(litAbsmag(r)).toBe(1.45);
     const asSecondary = imputeCompanionAbsmag(keidB, primary, classifyFromSimbad('DA2.9')!);
     expect(asSecondary?.source).toBe('dmag_imputed');
-    expect(asSecondary?.absmag).toBeCloseTo(3.09, 4);
+    expect(litAbsmag(asSecondary)).toBeCloseTo(3.09, 4);
   });
 
   it('pair-row-primary escape still prefers the row own absmag when present', () => {
@@ -272,7 +272,7 @@ describe('imputeCompanionAbsmag', () => {
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN, ESCAPE_ROW);
     expect(r?.source).toBe('own');
-    expect(r?.absmag).toBe(8.0);
+    expect(litAbsmag(r)).toBe(8.0);
   });
 
   describe('off a no-light anchor', () => {
@@ -296,6 +296,43 @@ describe('imputeCompanionAbsmag', () => {
         imputeCompanionAbsmag(keidB, primary, SPECTRAL_UNKNOWN, { ...NO_LIGHT_ANCHOR, anchorDmagApplies: false }),
       ).toBeNull();
     });
+  });
+});
+
+describe('a no-light companion (53 Aqr Ab)', () => {
+  const rows = () => [
+    multiplesRow({
+      systemId: '22265-1645-AB', orbitRole: 'primary', comp: 'A', hip: 110778,
+      x_pc: 0, y_pc: 0, z_pc: 19.9, distPc: 19.9, absmag: 3.94, spect: 'G1V', photometryVia: 'athyg_own',
+    }),
+    multiplesRow({
+      systemId: '22265-1645-AB', orbitRole: 'secondary', comp: 'B', absmag: 3.94, dmag: null, spect: 'G1V',
+      spectVia: 'athyg', distPc: 19.9, sepArcsec: 1.3, paDeg: 90, photometryVia: 'athyg_system_inherited',
+      ...ORBIT_ELEMENTS,
+    }),
+  ];
+  const anchor = () => makeStar({ x: 0, y: 0, z: 19.9, absmag: 3.94, hip: 110778, vVia: 'gaia_riello' });
+
+  it('mints a record flagged no-light whose photometric fields carry no measurement', () => {
+    const { newStars, codes, rewrites } = promote(rows(), [anchor()], inputs());
+    expect(newStars).toHaveLength(1);
+    const [b] = newStars;
+    expect(b.flags & FLAG_NO_LIGHT).toBe(FLAG_NO_LIGHT);
+    expect(b.flags & FLAG_BINARY_COMPANION_ONLY).toBe(FLAG_BINARY_COMPANION_ONLY);
+    expect([b.absmag, b.ci, b.physicalRadius].every(Number.isNaN)).toBe(true);
+    expect(b.spectral).toEqual(SPECTRAL_UNKNOWN);
+    expect(b.spectDisplay).toBeNull();
+    expect(codes['promotion.brightness.no-light']).toBe(1);
+    expect(codes['promotion.colour.none']).toBe(0);
+    expect(codes['promotion.dust.edenhofer2024.not-applied']).toBe(0);
+    expect(codes['promotion.size.mint']).toBe(0);
+    expect(rewrites.has(b)).toBe(false);
+  });
+
+  it('leaves its anchor undimmed: it carries none of the light', () => {
+    const a = anchor();
+    promote(rows(), [a], inputs());
+    expect(a.absmag).toBe(3.94);
   });
 });
 
@@ -344,7 +381,7 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
     });
     const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, ESCAPE_ROW);
     expect(out?.source).toBe('wds_mag');
-    expect(out?.absmag).toBeCloseTo(1.55 - 5, 6);
+    expect(litAbsmag(out)).toBeCloseTo(1.55 - 5, 6);
   });
 
   it('wds_mag beats the spectral calibration but loses to dmag imputation', () => {
@@ -372,7 +409,7 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
     });
     const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, { ...ESCAPE_ROW, ownPhotometryIsAnchorBlend: true });
     expect(out?.source).toBe('wds_mag');
-    expect(out?.absmag).toBeCloseTo(-3.45, 6);
+    expect(litAbsmag(out)).toBeCloseTo(-3.45, 6);
     // Without the flag the blend absmag would (wrongly) win as 'own'.
     expect(imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, ESCAPE_ROW)?.source)
       .toBe('own');
@@ -1208,7 +1245,7 @@ describe('anchor flux dimming', () => {
 
 describe('adjustMinted', () => {
   it('records one post-pass and refuses a second', () => {
-    const b: MintedBrightness = { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null };
+    const b: LitBrightness = { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null };
     adjustMinted(b, { pass: 'blend-split', n: 2 });
     expect(b.adjustment).toEqual({ pass: 'blend-split', n: 2 });
     expect(() => adjustMinted(b, { pass: 'anchor-re-split', anchorIdx: 1 })).toThrow(/anchor-re-split after blend-split/);

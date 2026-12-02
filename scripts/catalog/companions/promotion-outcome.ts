@@ -36,8 +36,10 @@ export type RowOutcome =
   /** `ownStar`: the record is the row's star (`isRowStar`). */
   | { kind: 'pair-anchor'; ownStar: boolean };
 
-export interface MintedBrightness {
-  source: CompanionAbsmagSource;
+export type MintedBrightness = LitBrightness | { source: 'no_light' };
+
+export interface LitBrightness {
+  source: LitAbsmagSource;
   spectMsFromOwnAbsmag: boolean;
   ci: CompanionCiVia;
   /** The Sol-to-star A_V at the minted position, whether or not either value took it. */
@@ -74,7 +76,7 @@ export function recuratedRecords(rewrites: ReadonlyMap<NamedStar, Readonly<Recor
 }
 
 /** Blend split takes only `own` mints and the anchor re-split only `dmag_imputed` ones, so a second pass is a bug. */
-export function adjustMinted(b: MintedBrightness, a: MintedAdjustment): void {
+export function adjustMinted(b: LitBrightness, a: MintedAdjustment): void {
   if (b.adjustment !== null) {
     throw new Error(`minted record adjusted by ${a.pass} after ${b.adjustment.pass}`);
   }
@@ -116,17 +118,15 @@ export type CompanionCiVia = 'own' | 'spectral_derived' | 'none';
  *  distance (M = m − 5·log₁₀(d/10)) — fires when both Δmag paths are
  *  unavailable, ahead of the spectral calibration;
  *  `spectral` = class→M_V from the row's per-component spectral type;
- *  `inherited_twin` = the inherited primary absmag kept ONLY because
- *  the pair has a renderable orbit (dropping the record would also
- *  drop its orbit/eclipse from binaries.bin) and no honest brightness
- *  source exists yet; `anchor_collocated` = a pair-row-primary escape
- *  falling back to the anchor's brightness (see imputeCompanionAbsmag). */
-export type CompanionAbsmagSource =
+ *  `anchor_collocated` = a pair-row-primary escape falling back to the
+ *  anchor's brightness; `no_light`: README.md#no-light-companions. */
+export type CompanionAbsmagSource = LitAbsmagSource | 'no_light';
+
+export type LitAbsmagSource =
   | 'dmag_imputed'
   | 'own'
   | 'wds_mag'
   | 'spectral'
-  | 'inherited_twin'
   | 'anchor_collocated';
 
 /** Where a re-curated member's brightness came from: a curated source, or

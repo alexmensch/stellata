@@ -9,7 +9,7 @@ import { SEEDED_BRANCH, seededCodeCheck } from '../../lineage/count-block-fixtur
 import { makeStar } from '../../parse/star-fixture';
 import type { RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type {
-  MintedBrightness, PromotedRow, PromotionStats, RecordRewrite, RowOutcome,
+  LitBrightness, PromotedRow, PromotionStats, RecordRewrite, RowOutcome,
 } from '../promotion-outcome';
 import { multiplesRow } from '../multiples-fixture';
 import {
@@ -22,7 +22,7 @@ const promoted = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}): Prom
   { row, via: 'secondary', outcome, anchor: 'spine:7', systemAnchor: 'spine:7', synthKey: 'synth-22266-1645-B', ...anchors }
 );
 const recordKey = (idx: number): string => `spine:${idx}`;
-const own: MintedBrightness = { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0.12345, adjustment: null };
+const own: LitBrightness = { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0.12345, adjustment: null };
 const rowsOf = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}) => decisionRows(promotionDecision(promoted(outcome, anchors), recordKey));
 const outcomeRow = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}) => rowsOf(outcome, anchors)[0];
 
@@ -69,6 +69,13 @@ describe('promotionDecision', () => {
     expect(() => stageLineageText(PROMOTION_CODES, sortLineageLines(LINES))).not.toThrow();
   });
 
+  it('writes a no-light mint\'s one brightness facet, and no colour or dust row', () => {
+    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: true })
+      .map((r) => r.code)).toEqual([
+      'promotion.minted.synthetic', 'promotion.brightness.no-light', 'promotion.constellation.split-from-anchor',
+    ]);
+  });
+
   it('writes a facet row with no evidence, and params only on the dust row', () => {
     const facets = rowsOf(OUTCOMES[6]).slice(1);
     expect(facets.map((r) => [r.code, paramsOf(r), r.evidence])).toEqual([
@@ -79,7 +86,7 @@ describe('promotionDecision', () => {
   });
 
   it('writes the post-pass that changed the minted absmag beside its source', () => {
-    const adjusted = (brightness: MintedBrightness) => rowsOf({
+    const adjusted = (brightness: LitBrightness) => rowsOf({
       kind: 'minted', idx: 6, synthetic: false, constellationSplit: false, brightness,
     }).slice(1, 3).map((r) => [r.code, paramsOf(r)]);
     expect(adjusted({ ...own, adjustment: { pass: 'blend-split', n: 3 } })).toEqual([
@@ -336,7 +343,7 @@ describe('PROMOTION_INVARIANTS', () => {
   });
 
   it('names an unlisted row onto a listed row\'s record, and every anchor-collocated mint', () => {
-    const anchorCollocated: MintedBrightness = { ...own, source: 'anchor_collocated' };
+    const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
       ...linesOf([...miskeyed, 'multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
       ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
