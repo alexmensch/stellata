@@ -101,6 +101,23 @@ describe('StarFrame construction', () => {
     expect(walked.sort()).toEqual([0, 1, 2]);
   });
 
+  it('leaves no-light records out of the proximity index and the radius bound', () => {
+    const catalog = makeCatalog([[3, 0, 0], [0, 5, 0], [0, 0, 7], [9, 0, 0]], [1, 500, 2, 3], 2);
+    catalog.flags[1] = FLAG_NO_LIGHT;
+    catalog.flags[2] = FLAG_NO_LIGHT;
+    const { frame } = makeFrame(catalog);
+    catalog.loadedCount = 4;
+    frame.absorbRecords();
+
+    expect(Array.from(frame.sortedByDistFromSol.subarray(0, 2))).toEqual([0, 3]);
+    expect(Array.from(frame.sortedDistFromSol)).toEqual([3, 9, Infinity, Infinity]);
+    const walked: number[] = [];
+    frame.forEachStarNearCamera(1e6, (i) => { walked.push(i); return false; });
+    expect(walked).toEqual([0, 3]);
+    expect(frame.maxPhysicalRadiusPc).toBeCloseTo(3 * R_SUN_PC, 12);
+    expect(Array.from(frame.distSol)).toEqual([3, 5, 7, 9]);
+  });
+
   it('snapshots an immutable J2016.0 baseline and advances the catalog to t', () => {
     const catalog = makeCatalog([[0, 0, 0]]);
     catalog.velocities[0] = 2; // pc/yr along +x
