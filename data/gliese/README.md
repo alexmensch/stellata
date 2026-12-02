@@ -108,15 +108,13 @@ awk -F'\t' 'NR>1{c[$13]++} END{for(k in c) print (k==""?"(trigonometric)":k), c[
   data/gliese/gliese_v70a.tsv
 ```
 
-**So `parseGlieseTsv` represents `plxMas` only where `n_plx` is blank**, and
-nulls it everywhere else — a photometric parallax is unrepresentable rather
-than merely discouraged, the same shape `citedParallax` gives an uncited value.
-That is what makes the parallax cascade's exemption honest: it excuses this
-tier from both skip rules because nothing later withdrew the measurement, and a
-colour-magnitude estimate is not a measurement that could be withdrawn. It is
-also **circular** for this build in a way the skip rules do not otherwise
-reach: a distance from spectral type and colour, inverted and then used to
-derive the record's own absolute magnitude, assumes the answer.
+**So `parseGlieseTsv` tags every parallax with `trigonometric`** (`n_plx`
+blank), and each consumer gates on the flag rather than on the value. An
+estimate is **circular** for this build: a distance from spectral type and
+colour, inverted and then used to derive the record's own absolute magnitude,
+assumes the answer. The parallax cascade therefore ranks it as its own tier,
+`gliese_photometric_plx`, below every measurement; the binaries Gliese route
+takes only `trigonometric` rows, and an estimate there is no route at all.
 
 Verified against the catalogue's own statement rather than trusted: on the
 1,905 blank rows `plx_mas` equals the row's `trplx_mas` on 1,898, and not one
@@ -151,9 +149,9 @@ the newer catalogue does not retire this one.
 
 - `scripts/catalog/gliese-parse.ts` → the V cascade's `gliese` tier
   ([The V cascade](/scripts/catalog/photometry/README.md#the-v-cascade)) and the parallax
-  cascade's trigonometric tier
-  (`scripts/catalog/distance/parallax/README.md`). `vmag`, `bv`, `sp` and the
-  `n_plx`-gated `plx_mas` / `e_plx_mas` are read; the parser adds a field per
+  cascade's `gliese_plx` and `gliese_photometric_plx` tiers
+  (`scripts/catalog/distance/parallax/README.md`). `vmag`, `bv`, `sp` and
+  `plx_mas` / `e_plx_mas`, tagged by `n_plx`, are read; the parser adds a field per
   bead, the same terms as `data/simbad/simbad_values.tsv`.
 - `scripts/binaries/load/manifest-stars-pure.ts` → the binaries Stage 3
   Gliese route: each manifest record's trigonometric `plx_mas` / `e_plx_mas`
