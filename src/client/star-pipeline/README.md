@@ -182,6 +182,11 @@ record's photometry, and each is pinned by its own suite:
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 
+The CPU size path (`star-physics.ts`) and the star card carry no gate of
+their own: every caller reaches a star through the proximity index, a
+local-pass member or a focus target, and none of those holds a no-light
+record.
+
 ## Physical-luminance emission
 
 Stars emit into the scene-wide HDR unit ([Unit](../../astro-core/emission/README.md#unit--what-an-emitting-layer-writes)).
