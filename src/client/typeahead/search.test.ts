@@ -870,8 +870,19 @@ describe('search / no-light records', () => {
   const run = createSearchRunner(assumeComplete(catalog as unknown as Catalog), raw);
   const indices = (q: string) => run(q).map((e) => e.index);
 
-  it.each([['HIP 101'], ['Gl 1B'], ['SID 11']])('resolves %s to nothing', (q) => {
+  it.each([['HIP 101'], ['SID 11']])('resolves %s to nothing', (q) => {
     expect(run(q)).toEqual([]);
+  });
+
+  it('falls a Gliese key on a no-light record through to fuzzy', () => {
+    const composite: SearchEntry[] = [
+      { i: 0, gl: 'GJ 3915', c: 0, cl: 'A', cp: 0 },
+      { i: 1, gl: 'GJ 3915B', c: 0 },
+      { i: 2, c: 0, cl: 'B', cp: 0 },
+    ];
+    const cat = { ...makeEmptyCatalog(3), flags: Uint8Array.from([0, FLAG_NO_LIGHT, 0]) };
+    const search = createSearchRunner(assumeComplete(cat as unknown as Catalog), composite);
+    expect(search('GJ 3915B')[0]?.index).toBe(2);
   });
 
   it('answers the lit record alone on every other path', () => {

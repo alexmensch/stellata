@@ -283,7 +283,8 @@ dispatching to it has to admit both, where its three siblings take bare digits.
 `GL_QUERY_RE` and `normalizeGlKey` build off one `GL_PREFIX`, so the spellings
 the dispatcher accepts and the one the key strips cannot drift apart.
 
-**Gliese is the one identifier form whose miss falls through to fuzzy**, and
+**Gliese is the one identifier form whose miss falls through to fuzzy** — a
+hit on a no-light record counts as a miss — and
 the three above it are right to answer empty. A component holding no
 designation of its own borrows its anchor's Gliese base and appends its letter
 — `GJ 3915 Ab`, `Gl 791.2 B` — so that string is a label the composer emitted,

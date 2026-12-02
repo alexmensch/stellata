@@ -188,7 +188,10 @@ export function createSearchRunner(
       const idx = glMap.get(normalizeGlKey(glMatch[1]));
       if (idx !== undefined) {
         const cell = glCellOf(idx);
-        if (cell !== undefined) return directResults(idx, cell);
+        if (cell !== undefined) {
+          const hit = directResults(idx, cell);
+          if (hit.length > 0) return hit;
+        }
       }
       // Unlike its three siblings above, a miss does NOT answer empty: a
       // component with no designation of its own borrows its anchor's Gliese
