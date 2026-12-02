@@ -412,6 +412,23 @@ describe('mergeDivergences', () => {
       expect(gl([holder], {})).toEqual([{ queued: 'no-rule', held: true }]);
       expect(gl([holder, other], { S2: 'GJ 1234' })).toEqual([{ queued: 'several-holders', held: true }]);
     });
+    it('queues it where CNS5 names the record but its one GJ cell already ships another', () => {
+      expect(gl([], { S2: 'GJ 1234' }, { ...shippedAsIs(own), gl: 'GJ 99' })).toEqual([{ queued: 'ships-other', held: false }]);
+    });
+  });
+
+  describe('settles a derived-only HR by V/50\'s pairing with the record\'s shipped HD', () => {
+    const own = row({ tyc: '2-2-2' });
+    const hr = (spine: readonly SpineRow[]) => divergences(
+      own, mergeLinks(links({}), spine), undefined, false, { ...shippedAsIs(own), hd: 300 },
+    ).flatMap((d) => (d.kind === 'derived-only' && d.cell === 'hr' ? [d.verdict] : []));
+
+    it('fills it where no other record ships it', () => {
+      expect(hr([])).toEqual([{ fills: 'v50-pair' }]);
+    });
+    it('moves it off a record V/50 does not pair it with', () => {
+      expect(hr([row({ tyc: '9-9-9', hr: '9' })])).toEqual([{ moves: 'v50-pair', from: 'spine:9-9-9' }]);
+    });
   });
 
   it('fills an HD both of the record\'s TYC witnesses name, and never moves one off another record', () => {
@@ -425,6 +442,20 @@ describe('mergeDivergences', () => {
       .flatMap((x) => (x.kind === 'derived-only' && x.cell === 'hd' ? [x.verdict] : []));
     expect(hd([])).toEqual([{ fills: 'close-pair-uncontested' }]);
     expect(hd([row({ tyc: '9-9-9', hip: '90', hd: '300' })])).toEqual([{ queued: 'close-pair-held', held: true }]);
+  });
+
+  it('leaves a derived-only HD on a holder its own TYC witnesses name, and queues one the rule refuses', () => {
+    const own = row({ tyc: '2-2-2', gaia_source_id: 'S2' });
+    const answered = (tycs: readonly string[], hd = '300') =>
+      new Map(tycs.map((tyc) => [tyc, { hdIdents: [hd], simbadOid: 1, mainId: null }]));
+    const hd = (spine: readonly SpineRow[], closePair: MergeLinks['closePair']) =>
+      divergences(own, { ...mergeLinks(links({}), spine), closePair })
+        .flatMap((x) => (x.kind === 'derived-only' && x.cell === 'hd' ? [x.verdict] : []));
+    const holder = row({ tyc: '9-9-9', hd: '300' });
+    expect(hd([holder], { iv25Hds: () => new Set([300]), simbadTycHd: answered(['9-9-9']), simbadObjectOf: () => undefined }))
+      .toEqual([{ holder: 'close-pair-uncontested' }]);
+    expect(hd([], { iv25Hds: () => new Set([301]), simbadTycHd: answered(['2-2-2'], '301'), simbadObjectOf: () => 2 }))
+      .toEqual([{ queued: 'close-pair-refuse', held: false }]);
   });
 
   describe('derivedLabelEdits', () => {
