@@ -153,11 +153,8 @@ export function catalogEmission(
 
 type EmissionOf<T> = T extends StageLineageSpec<infer F, infer S> ? StageLineageEmission<F, S> : never;
 
-interface CatalogEmissionInputs {
+interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly catalog: Finalised;
-  /** Each lit record's apparent-V sort key, in record order — the
-   *  no-light tail takes none (/src/catalog-format/record/README.md#record-order). */
-  readonly sortedKey: readonly number[];
   readonly encoded: EncodedCatalog;
   readonly apsisMap: ReadStarsInputs['apsisMap'];
   readonly gspcMap: ReadStarsInputs['gspcMap'];
