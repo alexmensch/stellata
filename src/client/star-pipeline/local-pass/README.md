@@ -75,6 +75,10 @@ disc-pass split × `RESOLVED_DISC_MIN_PX`, evaluated on the
 `renderedSizeComponents` CPU mirror). The scan window reuses the
 core-mask gate's sorted-distance walk
 (`StarFrame.forEachStarNearCamera` — `../frame/README.md`).
+**A [no-light star](/src/catalog-format/record/README.md#no-light-records) joins from no trigger**: the host and the chain name
+stars directly, outside the proximity index that already leaves it out, so
+`addMember` refuses it — it has no disc to mirror and no radius to bracket
+or occlude.
 
 Every member's disc is also published as a label occluder
 (`../../occlusion/README.md`): a member resolves as a disc by
