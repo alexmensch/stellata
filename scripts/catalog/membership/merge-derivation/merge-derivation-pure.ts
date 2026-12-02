@@ -69,8 +69,10 @@ export const DERIVED_ONLY_MOVES_BY_CELL = {
   gl: ['cns5-source'],
 } as const satisfies { [C in DerivedOnlyCell]: readonly DerivedOnlyConfirm<C>[] };
 export type DerivedOnlyMove<C extends DerivedOnlyCell = DerivedOnlyCell> = (typeof DERIVED_ONLY_MOVES_BY_CELL)[C][number];
+/** A settlement that decides a differs cell but never confirms a derived-only value. */
+type DerivedOnlyRefusal = Exclude<DiffersSettlement, DerivedOnlyConfirm>;
 export type DerivedOnlyQueueReason =
-  | DiffersQueueReason | 'close-pair-refuse' | 'close-pair-held' | 'both-confirmed' | 'several-holders' | 'ships-other';
+  | DiffersQueueReason | DerivedOnlyRefusal | 'close-pair-held' | 'both-confirmed' | 'several-holders' | 'ships-other';
 /** `fills`: no other record ships the value and the rule names this record. `holder`: another record ships
  *  it and the rule stands by that record. `moves`: the rule names this record and not the holder. */
 export type DerivedOnlyVerdict<C extends DerivedOnlyCell = DerivedOnlyCell> =
@@ -514,7 +516,7 @@ function derivedOnlyVerdict<C extends DerivedOnlyCell>(
   const own = rule(carrying(shipped, cell, value), m);
   const confirms = DERIVED_ONLY_CONFIRMS_BY_CELL[cell] as readonly DiffersSettlement<C>[];
   const ownConfirm = 'settled' in own && confirms.includes(own.settled) ? own.settled as DerivedOnlyConfirm<C> : null;
-  const ownQueue: DerivedOnlyQueueReason = 'queued' in own ? own.queued : 'close-pair-refuse';
+  const ownQueue: DerivedOnlyQueueReason = 'queued' in own ? own.queued : own.settled as DerivedOnlyRefusal;
   const holders = m.holders(cell, value).filter((h) => h !== shipped);
   if (ownConfirm !== null && answersTo(shipped)[cell].length > 0) return { queued: 'ships-other', held: holders.length > 0 };
   if (holders.length === 0) return ownConfirm === null ? { queued: ownQueue, held: false } : { fills: ownConfirm };
