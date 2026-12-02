@@ -64,7 +64,7 @@ describe('astrometryCounts', () => {
     ], 5);
     expect(astrometryCounts(astrometryLineageLines(r))).toEqual({
       astrometry_gaia_nss_systemic: 0, astrometry_hip2_long_baseline: 0, astrometry_gaia_5p: 2,
-      astrometry_athyg_position: 0, astrometry_unresolved: 2,
+      astrometry_gliese_trigonometric: 0, astrometry_athyg_position: 0, astrometry_unresolved: 2,
     });
   });
 });

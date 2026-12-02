@@ -16,6 +16,9 @@ import { nssRow } from '../orbits/nss-fixture';
 import { athygDirectionAtEpoch, minRhoPerSource, routeAstrometry, routePairs, type ComponentAstrometry, type MeasuredAstrometry } from './routes-pure';
 import { angularSeparationArcsec, raDecFromUnitVector, unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
+import type { GlieseMeasurement } from '../load/manifest-stars-pure';
+import { GLIESE } from '../../catalog/gliese-source';
+import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
 
 const hip2Map = (rows: readonly (readonly [number, Partial<Hip2AstrometryRow>])[]): Map<number, Hip2AstrometryRow> =>
   new Map(rows.map(([hip, over]) => [hip, hip2AstrometryRow({ ref: sourceRowRef(HIP2, hip), ...over })]));
@@ -116,7 +119,50 @@ describe('routeAstrometry', () => {
   });
 });
 
-const ab = (components: string, rhoLast: number | null, primary: Side, secondary: Side = {}): DecomposedPair =>
+describe('routeAstrometry — the Gliese route', () => {
+  const GL_863_1_A = { raB1950Deg: 337.708, decB1950Deg: 53.535, pmArcsecYr: 1.318, pmPaDeg: 86.1 };
+  const v70a = (astrometryB1950: GlieseMeasurement['astrometryB1950'] = GL_863_1_A): GlieseMeasurement =>
+    ({ parallax: { mas: 45.8, errMas: 3.0 }, astrometryB1950, ref: sourceRowRef(GLIESE, '863.1A') });
+  const positionOnly = gaia5pRow({ sourceId: '1000', raDeg: 338.2468, decDeg: 53.7951, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
+
+  it('reads V/70A\'s own place, carried to J2000, for a HIP neither Gaia nor HIP2 measures (22329+5348 A)', () => {
+    const a = measured(routeAstrometry(resolved({ hip: 111293 }), null, indices({ hipToGliese: new Map([[111293, v70a()]]) })));
+    const at = v70aJ2000At(GL_863_1_A, 2000);
+    expect(a).toMatchObject({
+      astrometryVia: 'gliese_trigonometric', parallaxMas: 45.8, parallaxErrorMas: 3.0, refEpoch: 2000,
+      raDeg: at.raDeg, decDeg: at.decDeg, pmraMasyr: at.pmRaMasyr, pmdecMasyr: at.pmDecMasyr,
+    });
+    expect(a.from.map(sourceRowRefText)).toEqual(['v70a:863.1A']);
+  });
+
+  it('keeps a position-only Gaia row\'s place and epoch, with V/70A\'s parallax and motion, citing both', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), srcToGliese: new Map([['1000', v70a()]]),
+    })));
+    const at = v70aJ2000At(GL_863_1_A, 2016);
+    expect(a).toMatchObject({
+      astrometryVia: 'gliese_trigonometric', raDeg: 338.2468, decDeg: 53.7951, refEpoch: 2016, parallaxMas: 45.8,
+      pmraMasyr: at.pmRaMasyr, pmdecMasyr: at.pmDecMasyr,
+    });
+    expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);
+  });
+
+  it('ranks HIP2 and a Gaia parallax above it, and has no place without a Gaia row or V/70A astrometry', () => {
+    const viaHip2 = routeAstrometry(resolved({ hip: 7 }), null, indices({ hip2: hip2Map([[7, {}]]), hipToGliese: new Map([[7, v70a()]]) }));
+    expect(viaHip2.astrometryVia).toBe('hip2_long_baseline');
+    const viaGaia = routeAstrometry(resolved({ gaiaSourceId: '42' }), null, indices({
+      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '42' })]), srcToGliese: new Map([['42', v70a()]]),
+    }));
+    expect(viaGaia.astrometryVia).toBe('gaia_5p');
+    expect(routeAstrometry(resolved({ hip: 7 }), null, indices({ hipToGliese: new Map([[7, v70a(null)]]) })).astrometryVia).toBe('unresolved');
+    const noMotion = measured(routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), srcToGliese: new Map([['1000', v70a(null)]]),
+    })));
+    expect([noMotion.astrometryVia, noMotion.pmraMasyr, noMotion.pmdecMasyr]).toEqual(['gliese_trigonometric', null, null]);
+  });
+});
+
+const ab =(components: string, rhoLast: number | null, primary: Side, secondary: Side = {}): DecomposedPair =>
   decomposed(wdsPair({ wdsId: 'X', discoverer: 'D', components, rhoLast, thetaLast: 0, precise: null }), {
     primary: { gaiaSourceId: null, ...primary },
     secondary: { gaiaSourceId: null, ...secondary },

@@ -6,6 +6,10 @@ import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import type { AthygRow } from '../load/athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { IdentifierIndices } from '../load/indices-pure';
+import type { GlieseMeasurement } from '../load/manifest-stars-pure';
+import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
+import { J2000_JD } from '../../../src/astro-core/astronomy-constants';
+import { julianYearOfJd } from '../../../src/astro-core/precession';
 import { ASTROMETRY_VIA, type AstrometryVia } from '../multiples-record-pure';
 import { pairPositionMatches, type MatchStar, type SiblingClaimedMatch } from '../resolve/position-match-pure';
 import {
@@ -59,6 +63,28 @@ function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
   });
 }
 
+const J2000_JULIAN_YEAR = julianYearOfJd(J2000_JD);
+
+/** README.md#the-gliese-route: Gaia's position-only row where one is bound, else V/70A's own place at J2000. */
+function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): MeasuredAstrometry | null {
+  const refEpoch = gaia?.refEpoch ?? J2000_JULIAN_YEAR;
+  const v70a = g.astrometryB1950 === null ? null : v70aJ2000At(g.astrometryB1950, refEpoch);
+  const position = gaia ?? v70a;
+  if (position === null) return null;
+  return Object.freeze({
+    astrometryVia: 'gliese_trigonometric', raDeg: position.raDeg, decDeg: position.decDeg,
+    parallaxMas: g.parallax.mas, parallaxErrorMas: g.parallax.errMas,
+    pmraMasyr: v70a?.pmRaMasyr ?? null, pmdecMasyr: v70a?.pmDecMasyr ?? null, refEpoch,
+    from: gaia === null ? [g.ref] : [gaia.ref, g.ref],
+  });
+}
+
+function componentGliese(c: RoutedIdentifiers, indices: IdentifierIndices): GlieseMeasurement | null {
+  const hip = valueOf(c.hip);
+  const byHip = hip === null ? undefined : indices.hipToGliese.get(hip);
+  return byHip ?? (c.gaia === null ? null : indices.srcToGliese.get(c.gaia.value) ?? null);
+}
+
 export function athygDirectionAtEpoch(row: AthygRow, targetEpoch: number): UnitVector {
   return directionAtEpoch(
     { raDeg: row.raDeg, decDeg: row.decDeg },
@@ -98,6 +124,9 @@ export function routeAstrometry(c: RoutedIdentifiers, minRhoArcsec: number | nul
   if (gaia === null || gaia.parallaxMas === null) {
     const hip2 = componentHip2(c, indices);
     if (hip2 !== null) return fromHip2(hip2);
+    const gliese = componentGliese(c, indices);
+    const viaGliese = gliese === null ? null : fromGliese(gliese, gaia);
+    if (viaGliese !== null) return viaGliese;
     if (gaia === null) return UNRESOLVED_ASTROMETRY;
   }
   if (indices.srcToNss.has(gaia.ref.row) && gaia5pUnreliable(gaia)) return fromGaia(gaia, 'gaia_nss_systemic');

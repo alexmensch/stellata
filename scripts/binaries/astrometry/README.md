@@ -21,8 +21,9 @@ scripts/binaries/astrometry/
                                the routes as the astrometry lineage stage
                                (#astrometry-lineage).
   routes-pure.ts (+ test)      ComponentAstrometry, ROUTED_VIA,
-                               routeAstrometry (the Gaia / HIP2 cascade
-                               for one component), minRhoPerSource, and
+                               routeAstrometry (the Gaia / HIP2 / Gliese
+                               cascade for one component: a pair side or a
+                               standalone row), minRhoPerSource, and
                                routePairs: the cascade over every pair,
                                then the AT-HYG position fallback.
   nss-inner-pairs-pure.ts      synthesizeNssInnerPairs: a component whose
@@ -40,9 +41,10 @@ scripts/binaries/astrometry/
 
 `ComponentAstrometry` is either `unresolved`, carrying nothing, or a
 `MeasuredAstrometry`: a position, the measuring catalogue's own epoch
-(Gaia J2016.0, HIP2 and AT-HYG J1991.25), the parallax and proper motion
-it states, each null where it states none, and `from`, the rows they are read
-off (`gaia-dr3-astrometry:`, `i311:` or `athyg:`). A position-only Gaia row with no
+(Gaia J2016.0, HIP2 and AT-HYG J1991.25, V/70A carried to J2000.0), the
+parallax and proper motion it states, each null where it states none, and
+`from`, the rows they are read off (`gaia-dr3-astrometry:`, `i311:`, `v70a:`
+or `athyg:`; the Gliese route over a position-only Gaia row cites both). A position-only Gaia row with no
 HIP2 cover stays `gaia_5p` with a null parallax, so Stage 6 keeps its
 position. `routePairs` returns the pairs and a map from each to its
 `PairAstrometry`; the map's keys are the returned pairs, not Stage 2's.
@@ -54,6 +56,25 @@ The RUWE and ipd_frac_multi_peak indicators (`gaia5pUnreliable`) and the
 `../../catalog/distance/`, so a star both pipelines route goes the same way
 in each. Only the 5″ companion gate is Stage 3's own: the catalogue has no
 pair to measure ρ on.
+
+## The Gliese route
+
+A component neither Gaia nor HIP2 gives a parallax reads the
+[Gliese 1991](/data/papers/index.md#gliese1991) V/70A row of the manifest
+record holding its HIP, else its Gaia source: the record's own `gl` cell
+through the catalogue's `lookupGliese` ([The join key](/data/gliese/README.md#the-join-key)),
+indexed at Stage 1 (`buildManifestIndex`'s `hipToGliese` / `srcToGliese`).
+Only a trigonometric parallax counts
+([The parallax is half the column](/data/gliese/README.md#the-parallax-is-half-the-column-and-the-other-half-is-not-astrometry)).
+A component bound to a Gaia position-only row keeps that row's place and
+epoch and takes V/70A's parallax and proper motion; one with none takes
+V/70A's own B1950 place, carried by its motion to J2000.0 and precessed
+(`v70aJ2000At`, `/scripts/catalog/gliese-astrometry-pure.ts`). The motion
+is rotated into J2000 with the frame, so its position angle differs from
+V/70A's printed one by a fraction of a degree. A row with no V/70A astrometry and no Gaia row has no
+place, and the component stays `unresolved`. A record naming a component
+V/70A never resolved reads the system entry, so its parallax is the
+system's.
 
 ## The AT-HYG position fallback
 
@@ -135,7 +156,7 @@ AT-HYG row (`athyg:<id>`).
 
 | Code | Written for |
 | --- | --- |
-| `astrometry.route.<via>` | every component a route measured, once, one code per measured `ROUTED_VIA` tag, underscores as dashes; its evidence is the row the values are read off (`from`) |
+| `astrometry.route.<via>` | every component a route measured, once, one code per measured `ROUTED_VIA` tag, underscores as dashes; its evidence is the rows the values are read off (`from`) |
 | `astrometry.route.unresolved.nothing-bound` / `.identifier-bound` | a component no route reached, split by whether it binds a Gaia source, HIP or AT-HYG row |
 | `astrometry.refused.athyg-match-sibling-claimed` | an AT-HYG fallback match the sibling-identity guard refused, with the `hip:` another letter binds |
 
@@ -178,8 +199,9 @@ astrometric measurement for it. Routes in `ROUTED_VIA`:
 | `hip2_long_baseline` (orbit-corrupted PM) | The system has any pair with min ρ ≤ 5″ AND `|pmRA_gaia − pmRA_hip2| > 50 mas/yr` OR same on Dec. Hipparcos averages a different window of the orbit than Gaia's 2014–2017 mission baseline; for bright close binaries with both available, HIP2 is closer to the systemic motion. |
 | `gaia_5p` | Default. The 5p row is clean and no orbit-correction signal fires. |
 | `hip2_long_baseline` (Gaia-saturated) | The component has no usable Gaia parallax — either no Gaia source resolved at all (Sirius A, α Cen, Algol, Procyon) or the Gaia row exists with ra/dec but `parallax=NULL` because Gaia couldn't fit a 5p solution (Castor STF1110 AB). HIP is known and HIP2 covers it; HIP2 is the only parallax source available. |
-| `athyg_position` | Post-pass after the Gaia / HIP2 cascade. For components still `unresolved`, the WDS precise_coord position-matches an AT-HYG row (dual-epoch: PM-propagated J1991.25→J2000 then unpropagated for GJ-anchored rows that store ra/dec at J2000). Position comes from the row's stored ra/dec; parallax = 1000/dist_pc. Canonical case: ξ UMa — Gaia source absent from `gaia_dr3_astrometry.tsv` (G≈4.3 saturated), HIP 55203 absent from the committed HIP2 TSV, but AT-HYG carries the GJ-anchored distance 10.42 pc. |
-| `unresolved` | None of Gaia 5p, HIP2, or the AT-HYG position-match reach the component. |
+| `gliese_trigonometric` | No usable Gaia parallax and no HIP2 row, and the component's manifest record names a V/70A row with a trigonometric parallax ([The Gliese route](#the-gliese-route)). 22329+5348 A (Gl 863.1 A, 45.8 ± 3.0 mas); GJ 1245 A over its Gaia position-only row. |
+| `athyg_position` | Post-pass after the Gaia / HIP2 / Gliese cascade, pair sides only. For components still `unresolved`, the WDS precise_coord position-matches an AT-HYG row (dual-epoch: PM-propagated J1991.25→J2000 then unpropagated for GJ-anchored rows that store ra/dec at J2000). Position comes from the row's stored ra/dec; parallax = 1000/dist_pc. Canonical case: ξ UMa — Gaia source absent from `gaia_dr3_astrometry.tsv` (G≈4.3 saturated), HIP 55203 absent from the committed HIP2 TSV, but AT-HYG carries the GJ-anchored distance 10.42 pc. |
+| `unresolved` | None of Gaia 5p, HIP2, V/70A, or the AT-HYG position-match reach the component. |
 
 The HIP2-discrepancy 5″ gate runs against the **minimum** WDS ρ across
 every pair row a source_id participates in. A primary that's in both a

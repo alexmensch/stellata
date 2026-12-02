@@ -23,9 +23,9 @@ in right ascension, so a position is good to ~6–10″. VizieR serves them as
 degrees computed from that printing and declares them to 0.001° (`F8.3`),
 the precision they are written at: at most 1.8″ from the computed degrees,
 inside the printing's own grain. `pm_arcsec_yr` and
-`pm_pa_deg` are the total proper motion and its position angle. No value
-cascade reads them: they are the frozen witness the binding review is
-measured against — a spine `gaia_source_id` only AT-HYG asserts, on a
+`pm_pa_deg` are the total proper motion and its position angle. The
+catalogue's value cascades do not read them: they are the frozen witness the
+binding review is measured against — a spine `gaia_source_id` only AT-HYG asserts, on a
 GJ-keyed record, is kept where V/70A's position propagated to Gaia's epoch
 and its proper motion match the Gaia source
 (`data/membership/README.md`). The four name columns (`dm`, `giclas`,
@@ -33,7 +33,10 @@ and its proper motion match the Gaia source
 reads the four astrometry columns into `astrometryB1950`, null on the 51
 rows missing any of them, for the
 [positional witness](/scripts/catalog/membership/positional-witness/README.md#the-two-witnesses);
-it reads none of the name columns.
+it reads none of the name columns. The binaries pipeline's Gliese route
+reads them as a component's place and motion
+([The Gliese route](/scripts/binaries/astrometry/README.md#the-gliese-route)),
+through `v70aJ2000At` (`/scripts/catalog/gliese-astrometry-pure.ts`).
 
 ## Why this table exists at all
 
@@ -152,6 +155,10 @@ the newer catalogue does not retire this one.
   (`scripts/catalog/distance/parallax/README.md`). `vmag`, `bv`, `sp` and the
   `n_plx`-gated `plx_mas` / `e_plx_mas` are read; the parser adds a field per
   bead, the same terms as `data/simbad/simbad_values.tsv`.
+- `scripts/binaries/load/manifest-stars-pure.ts` → the binaries Stage 3
+  Gliese route: each manifest record's trigonometric `plx_mas` / `e_plx_mas`
+  and B1950 astrometry
+  ([The Gliese route](/scripts/binaries/astrometry/README.md#the-gliese-route)).
 - `scripts/catalog/spine/association-audit-pure.ts` → the GJ↔HD link of the
   spine's association audit ([The association audit](/scripts/catalog/spine/README.md#the-association-audit)),
   which is what `hd` is on the parsed row for.
