@@ -16,14 +16,19 @@ import type { SpineRow } from '../spine/inherited-spine-pure';
 import { textCell } from '../../util/tsv/table-pure';
 import { addKeyed, type PrimaryIndex, type PrimaryTables } from '../spine/primaries-audit-pure';
 import type { SpineSettlement } from './binding/spine-settle-pure';
-import { attestedLabels, routedRow } from './label-attestation-pure';
+import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
 import { primariesManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
+
+export type LabelEdit = Pick<LabelMergeRecord, 'hip' | 'hd' | 'hr' | 'gl'> & {
+  readonly hdAlt: readonly number[];
+  readonly hrAlt: readonly number[];
+};
 
 export interface SpineSide {
   /** Per kept spine row, in order. */
   rows: ManifestRecord[];
-  /** The label merge's records, before the unattested labels leave. */
+  /** The label merge's records with the derived-only edits, before the unattested labels leave. */
   records: LabelMergeRecord[];
   mergeCounts: LabelMergeCounts;
   outcomes: KeyedOutcome[];
@@ -38,18 +43,25 @@ export function spineSide(input: {
   siblingRenderedSourceIds: ReadonlySet<string>;
   tables: PrimaryTables;
   idx: PrimaryIndex;
+  /** The identifier cells a derived-only verdict sets, by origin key, over the merge's
+   *  (merge-derivation/README.md#settling-a-derived-only-cell). */
+  labelEdits: ReadonlyMap<string, LabelEdit>;
 }): SpineSide {
   const { kept, keyOf, settled, overlay, tables, idx } = input;
   // The merge keys on the DERIVED binding, so the labels a record takes are the
   // ones the overlay hangs on the source it is actually bound to.
   const spineSides = kept.map((row, i) => spineLabelMergeRecord(row, settled[i].ships.value));
-  const records = spineSides.map((s) => s.record);
+  const merged = spineSides.map((s) => s.record);
   const merge = mergeClassicIdLabels({
-    records,
+    records: merged,
     labels: spineSides.map((s) => s.label),
     overlay,
     overrides: input.overrides,
     siblingRenderedSourceIds: input.siblingRenderedSourceIds,
+  });
+  const records = merged.map((r, i) => {
+    const e = input.labelEdits.get(keyOf(i));
+    return e === undefined ? r : { ...r, hip: e.hip, hd: e.hd, hdAlt: [...e.hdAlt], hr: e.hr, hrAlt: [...e.hrAlt], gl: e.gl };
   });
   const outcomes: KeyedOutcome[] = [];
   const shippedHdsByHip = new Map<number, Set<number>>();

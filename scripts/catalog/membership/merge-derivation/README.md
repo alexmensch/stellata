@@ -4,8 +4,10 @@
 row left after the corrections ([Correcting a merge decision](../spine-corrections/README.md#correcting-a-merge-decision)),
 what the primaries' own links derive for its identifier cells, and where that
 departs from the merge decision the spine records. **The pair rule is applied**
-([Applying the pair rule](#applying-the-pair-rule)); every other divergence
-changes no manifest row yet. Its output is the divergence ledger that `stellata-hooj.17.11` switches
+([Applying the pair rule](#applying-the-pair-rule)), and so are the
+derived-only fills and moves
+([Settling a derived-only cell](#settling-a-derived-only-cell)); no other
+divergence changes a manifest row. Its output is the divergence ledger that `stellata-hooj.17.11` switches
 the build onto: every row of it becomes an evidenced correction, a review
 queue row, or a manifest change with a lineage row, and the spine stops being
 read for merge decisions. The plan it serves is
@@ -25,7 +27,10 @@ scripts/catalog/membership/merge-derivation/
                              simbadRefusedMoves and requestedTycHds (SIMBAD's
                              TYC→HD check on the applied moves) and
                              mergeDivergences, one row's divergences with
-                             each differs and unlinked cell's verdict. Pure.
+                             each differs, unlinked and derived-only cell's
+                             verdict, shippedHolders (the records shipping
+                             each value) and derivedLabelEdits (the fills
+                             and moves as cell edits). Pure.
 ```
 
 `../membership-manifest-pure.ts` applies the pair rule to the kept spine rows
@@ -234,12 +239,14 @@ cells like the other ledgers, one row per divergence:
 |---|---|---|---|
 | `unlinked` | one cell outside the row's largest connected group | the witnessed partition | the published partition, the queue reason, and the positional witness's separation where it ran |
 | `pair_moves` | `hip` | the entry the pair rule moved the HIP onto, another spine record's | the HIP's Gaia source |
-| `derived_only` | the cell | the value a primary's link puts there | `held` if another spine row carries it, else `free` |
+| `derived_only` | the cell | the value a primary's link puts there | `held` if another spine record ships it, else `free`; the queue reason, or for a move the confirming rule and the record the value left |
 | `differs` | the cell the spine fills | the values a primary's link puts there, none of them one the record ships | the cell the link reads, and the value the record ships (`none` where a label rule emptied it) |
 
 `unlinked` is the association audit's `witnessed` residual over the corrected
 rows, one row per cell, and only for a cell no rule settles
-([Settling an unlinked cell](#settling-an-unlinked-cell)). `derived_only` covers a cell the spine leaves empty and a primary fills:
+([Settling an unlinked cell](#settling-an-unlinked-cell)). `derived_only` covers a cell the spine leaves empty and a primary fills,
+ledgered only where a rule moves the value between records or none settles it
+([Settling a derived-only cell](#settling-a-derived-only-cell)):
 a HIP through Tycho-2's column (only on the entry the pair rule names), an HD
 through IV/25 or the HIP's I/239 and IV/27A links, an HR through V/50, a GJ
 through CNS5's `hip` or V/70A's `HD`, each GJ written in the record's own
@@ -285,6 +292,44 @@ the evidence's last field:
 HD: the rule's move set, which reaches the build through
 `classic_id_overrides.tsv` after review, as the rule's other moves do), or
 `no-rule`.
+
+## Settling a derived-only cell
+
+A `derived_only` value is held against the record **as shipped**, as a
+`differs` cell is, and weighed by the same per-cell rule, asked of the record
+as if it carried the value (`DERIVED_ONLY_CONFIRMS_BY_CELL`: the close-pair
+rule's `uncontested` for `hd`, `v50-pair` for `hr`, `cns5-source` for `gl`;
+`close-pair-refuse` names the record's TYC as the crossed cell, so it never
+confirms). The owner's, 2026-12-02. Codes `merge.derived-only.<cell>.<verdict>`:
+
+| Verdict | When | Effect | Ledgered |
+|---|---|---|---|
+| `shipped` | the record already answers to the value after the label merge | none; the merge's row is the decision | no |
+| `fills.<rule>` | no other spine record ships it, the rule names this record, and its cell is empty | the record takes the value | no |
+| `holder.<settlement>` | another spine record ships it, and the `differs` rule settles that record | it keeps the value | no |
+| `moves.<rule>` | another record ships it, the rule names this record and does not settle the holder | the value moves onto this record and off the holder | yes |
+| `queued` | anything else | none; the shipped cells stand | yes |
+
+**The close-pair rule moves no HD between records** (`DERIVED_ONLY_MOVES_BY_CELL`,
+the owner's, 2026-12-02): it reads only the Tycho-2 entries' witnesses, while
+the holder is a HIP Hipparcos resolved, whose HD I/239 prints. On the seven
+HDs it would have moved, SIMBAD's own HIP object contradicted two (HD 53404
+is HIP 34008's companion `53404B`; HD 223621 would land on the fainter star).
+Such a cell queues as `close-pair-held`. A GJ moves where CNS5's row for the
+record's own source names it — GJ 1150, 854 and 369, each also by its HIP.
+
+The queue reasons are the `differs` ones plus `close-pair-refuse`,
+`close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
+rule confirms the value but the record's single cell already ships another).
+`derivedLabelEdits` turns the fills and moves into cell edits by origin key,
+failing where two of them land one value on two records (each verdict read the
+holders before any edit), and
+`buildMembership` runs the spine side again with them applied after the label
+merge, so attestation and the additions see the edited records. A record the
+pair rule moved, disposed or refused, or one that received a HIP, takes no
+edit: the rule's SIMBAD check read its labels as merged, and the build fails
+rather than edit one. A row queued without a move keeps its entry and takes
+edits like any other (HIP 90153's HD 313300).
 
 ## Settling an unlinked cell
 

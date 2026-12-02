@@ -37,7 +37,7 @@ import {
   type RowDeriver,
   type UnshippedCandidate,
 } from '../binding/binding-outcomes-pure';
-import { attestRow, routedRow } from '../label-attestation-pure';
+import { attestRow, routedRow } from '../label-attestation/label-attestation-pure';
 import type { AdditionReason } from '../ledger-rows-pure';
 import {
   LED_ADDITION_OUTCOMES,
