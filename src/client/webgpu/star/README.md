@@ -186,8 +186,7 @@ at its `iSourceIdx`. Two kinds of table:
   whole vec4 rather than a slot: 16 B per star, 5.9 MiB at today's count.
   Built from the catalogue and star-frame arrays; never written again.
   `iNoLight` is 1 on a [no-light record](/src/catalog-format/record/README.md#no-light-records), and
-  `starVisibilityTsl`'s `alive()` refuses it ahead of the other four
-  terms, so the compaction kernel never lists it, no pass draws it, chart
+  `starVisibilityTsl`'s `alive()` refuses it, so the compaction kernel never lists it, no pass draws it, chart
   mode included, and the extinction cache never marches it.
 - **The forwarded tables** — `iPosition`, `iCompositeSuppress`,
   `iEclipseDim`, `iSuppressPulsation`. `StarPipeline` builds them through
