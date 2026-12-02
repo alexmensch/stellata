@@ -16,7 +16,7 @@ import type { SpineRow } from '../spine/inherited-spine-pure';
 import { textCell } from '../../util/tsv/table-pure';
 import { addKeyed, type PrimaryIndex, type PrimaryTables } from '../spine/primaries-audit-pure';
 import type { SpineSettlement } from './binding/spine-settle-pure';
-import { attestedLabels, routedRow } from './label-attestation-pure';
+import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
 import { primariesManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
 

@@ -182,7 +182,7 @@ export const DISPOSITION_QUEUES = ['queued', 'settled'] as const;
 export type DispositionQueue = (typeof DISPOSITION_QUEUES)[number];
 type DispositionBranch = `disposition.${BindingDisposition}.${DispositionQueue}`;
 
-/** The classical cells a manifest row can ship unattested: `hd` and `flam` leave the row instead (README.md#the-unattested-labels-leave-the-row). */
+/** The classical cells a manifest row can ship unattested: `hd` and `flam` leave the row instead (label-attestation/README.md#the-unattested-labels-leave-the-row). */
 export const UNATTESTED_CELLS = ['hip', 'hr', 'gl', 'proper'] as const satisfies readonly IdentifierCell[];
 export type UnattestedCell = (typeof UNATTESTED_CELLS)[number];
 

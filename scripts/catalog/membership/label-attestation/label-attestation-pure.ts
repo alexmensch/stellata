@@ -8,10 +8,10 @@ import {
   type IdentifierCell,
   type PrimaryTables,
   type RowAttestation,
-} from '../spine/primaries-audit-pure';
-import type { LabelDropCell, LabelDropReason } from './ledger-rows-pure';
-import type { KeyedOutcome } from './membership-lineage-pure';
-import { MEMBERSHIP_MANIFEST, joinManifestValues, type ManifestRecord } from './membership-manifest-tsv';
+} from '../../spine/primaries-audit-pure';
+import type { LabelDropCell, LabelDropReason } from '../ledger-rows-pure';
+import type { KeyedOutcome } from '../membership-lineage-pure';
+import { MEMBERSHIP_MANIFEST, joinManifestValues, type ManifestRecord } from '../membership-manifest-tsv';
 
 export interface LabelDrop {
   cell: LabelDropCell;

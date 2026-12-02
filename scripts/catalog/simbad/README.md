@@ -76,7 +76,7 @@ reaches 212 in Puppis, 89 in Centaurus and two numbers in Dorado, so SIMBAD's
 `171 Pup` on HIP 37853 passes where the IAU WGSN designates the star
 `171 G. Pup`, a Gould number. Both wait for a primary edition of the catalogue
 (`stellata-hooj.46.3`); `build:membership` never fills an empty cell from
-SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/README.md#simbad-attests-it-never-fills)).
+SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/label-attestation/README.md#simbad-attests-it-never-fills)).
 
 ## The refused numbers
 
