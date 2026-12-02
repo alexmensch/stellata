@@ -35,6 +35,11 @@ Records are sorted by **apparent V from Sol at J2016.0, brightest first**, by
 so the Sol→star A_V the build subtracted is added back before the distance
 modulus, and a reddened star sorts as faint as it looks.
 
+A [no-light record](#no-light-records) has no apparent V, so it takes no
+key: every one sorts after the last lit record, in the order the build
+handed them over (the sort is stable). Nothing it carries reaches the sky a
+prefix paints, so the tail is where it costs the progressive load nothing.
+
 **Each key is checked finite before the sort, not after it.** A comparator
 sort is monotone by construction, so a pass over the sorted result can only
 fail on a `NaN` key — and cannot, because `NaN` compares false in both
@@ -125,7 +130,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           designation is *named* for is a separate field,
                           search-index `dc` ([Search index](#search-index-publicsearch-indexjson)).
   - 35    `uint8`        flags (bit 0=has_name, 1=is_sol, 2=has_bayer,
-                          4=is_binary_primary). `has_name` means an authority
+                          4=is_binary_primary, 6=no_light — [No-light records](#no-light-records)). `has_name` means an authority
                           NAMED this star — the name table carries the naming
                           ladder's authority tiers alone (`../../../scripts/catalog/naming/README.md`).
                           `encodeCatalog` derives three bits: `has_name` from
@@ -241,7 +246,7 @@ parallel typed arrays and does so **column-at-a-time** — one kind
 dispatch per column, then a tight constant-getter loop, which decodes the
 390k-record catalog ~35% faster than a per-record pass over every field.
 The *record reader surface* block of `src/catalog-format/record/catalog-pure.test.ts` pins the
-two read shapes against each other and against the writer. Free flag bits today are `0x40`, `0x80` (see
+two read shapes against each other and against the writer. The free flag bit today is `0x80` (see
 `FLAG_*` exports). `0x08` is `FLAG_BINARY_COMPANION_ONLY` — set on
 records added by `companion-promotion.ts`. `0x20` is
 `FLAG_BINARY_COMPANION_SYNTHETIC` — set additionally when the
@@ -253,6 +258,18 @@ stripping output land here). Bits come from the
 `RESERVED_FLAG_BITS` pool — no `BINARY_VERSION` bump needed.
 Layout consistency is pinned by the `binary-format constants`
 block in `src/catalog-format/record/catalog-pure.test.ts`.
+
+### No-light records
+
+`0x40` is `FLAG_NO_LIGHT`: a catalogued member with no per-component light
+evidence. It keeps its record — position, orbit, identifiers — but its
+`absmag`, `ci`, `physRadius` and spectral bytes carry no measurement. The
+flag is the state; no reader infers it from a magnitude. Every reader of
+those fields matches on `recordHasLight(flags)` before reading them, and the
+viewer neither draws, picks, searches nor focuses such a record; the drawn
+primary's companion list names it as not drawn
+([No-light stars](/src/client/star-pipeline/README.md#no-light-stars) lists each reader). It sorts after every
+lit record ([Record order](#record-order)).
 
 ### On-disk transport chunking
 
