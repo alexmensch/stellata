@@ -170,6 +170,8 @@ record's photometry, and each is pinned by its own suite:
 - **Orbit walk** — `BinaryOrbitField`'s magnitude gate reads a lit
   member ([Walk-active LOD](../binaries/README.md#walk-active-lod)), so
   the drawn primary keeps its orbital motion.
+- **Eclipse dim** — `EclipsePhotometryField` caches no pair with a
+  no-light member ([Eclipse photometry](../binaries/eclipse/README.md)).
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

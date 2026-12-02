@@ -148,6 +148,7 @@ export class BinariesAttachment {
       absolutePositions: catalog.positions,
       localPositions,
       absoluteMags: catalog.absmag,
+      flags: catalog.flags,
       physicalRadiusSolar: catalog.physicalRadius,
       eclipseDimBuffer: this.eclipseDim,
       iEclipseDimAttr: attrs.iEclipseDimAttr,
