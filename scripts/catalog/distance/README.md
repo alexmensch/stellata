@@ -4,8 +4,9 @@ Direction resolution, build-time de-extinction, and the multi-layer
 distance-override stack that refines the parallax cascade's inverted
 distances.
 
-Five subfolders carry their own topic and their own README: `parallax/`,
-which owns the measured parallax every distance inverts; `refinement/`, the
+Six subfolders carry their own topic and their own README: `parallax/`,
+which owns the measured parallax every distance inverts; `gaia-calibration/`,
+the published zero-point and error inflation of a Gaia DR3 parallax; `refinement/`, the
 override stack above it and the authoring discipline for adding a layer
 (read it before touching the stack); the space-motion velocity's two
 fall-backs, `radial-velocity/` and `pm-rescue/`; and `dust/`, the build-time
@@ -51,6 +52,11 @@ scripts/catalog/distance/
                                   SIMBAD-sourced exclusion list). Its own
                                   README; refinement/'s override stack sits
                                   above it.
+  gaia-calibration/               The Lindegren 2021 zero-point and El-Badry
+                                  2021 error inflation of a Gaia DR3
+                                  parallax, each range a state, and the
+                                  calibrated row build:binaries loads. Its
+                                  own README.
   refinement/                     The override stack — Bailer-Jones, the LMC
                                   kinematic snap, the bounded-scope cutoff —
                                   its authoring discipline, and the
