@@ -271,7 +271,10 @@ evaluation:
 
 1. Primary's apparent magnitude vs `uThresholdMag + 0.5` — the star
    shader's soft-taper kill condition, mirrored through
-   `drawCutoffMag`.
+   `drawCutoffMag`. A [no-light](../star-pipeline/README.md#no-light-stars)
+   primary has no magnitude to test, so the pair gates on its secondary;
+   with neither member lit nothing it moves is drawn, and it never
+   evaluates.
 2. Primary's camera distance vs `VISIBILITY_HORIZON_PC` (= 1000 pc).
    Past that the orbit subtends a fraction of a milliarcsecond even
    for wide-separation pairs.

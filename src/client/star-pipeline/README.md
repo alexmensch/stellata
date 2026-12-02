@@ -167,6 +167,9 @@ record's photometry, and each is pinned by its own suite:
   refuses on; `photometry` answers null.
 - **Search** — `createSearchRunner` drops it from every result path
   ([Star search](../typeahead/README.md#star-search)).
+- **Orbit walk** — `BinaryOrbitField`'s magnitude gate reads a lit
+  member ([Walk-active LOD](../binaries/README.md#walk-active-lod)), so
+  the drawn primary keeps its orbital motion.
 - **Chart labels** — `computeAppMag` answers null, so no name, Bayer
   glyph, ring or wing draws for it and no constellation is named on it.
 

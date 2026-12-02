@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import * as THREE from 'three';
 import { BinaryOrbitField } from './binary-orbit-field';
+import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
 import {
   type BinariesData,
   type BinaryRelation,
@@ -57,6 +58,7 @@ function makeFixture(): {
   basePositions: Float32Array;
   velocities: Float32Array;
   absoluteMags: Float32Array;
+  flags: Uint8Array;
   localPositions: Float32Array;
   compositeSuppress: Float32Array;
   iPositionAttr: THREE.InstancedBufferAttribute;
@@ -134,6 +136,7 @@ function makeFixture(): {
     basePositions: new Float32Array(positions),
     velocities: new Float32Array(positions.length),
     absoluteMags: mags,
+    flags: new Uint8Array(mags.length),
     localPositions: local,
     compositeSuppress: suppress,
     iPositionAttr,
@@ -392,6 +395,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
       basePositions: new Float32Array(positions),
       velocities: new Float32Array(positions.length),
       absoluteMags: mags,
+      flags: new Uint8Array(mags.length),
       localPositions: local, compositeSuppress: suppress,
       iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
       iCompositeSuppressAttr: new THREE.InstancedBufferAttribute(suppress, 1),
@@ -547,6 +551,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
       basePositions: new Float32Array(positions),
       velocities: new Float32Array(positions.length),
       absoluteMags: mags,
+      flags: new Uint8Array(mags.length),
       localPositions: local,
       compositeSuppress: suppress,
       iPositionAttr,
@@ -843,6 +848,7 @@ describe('BinaryOrbitField — physical sanity (Sirius-shaped)', () => {
       basePositions: new Float32Array(positions),
       velocities: new Float32Array(positions.length),
       absoluteMags: mags,
+      flags: new Uint8Array(mags.length),
       localPositions: local,
       compositeSuppress: suppress,
       iPositionAttr,
@@ -915,6 +921,7 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
       basePositions: new Float32Array(positions),
       velocities: new Float32Array(positions.length),
       absoluteMags: mags,
+      flags: new Uint8Array(mags.length),
       localPositions: local,
       compositeSuppress: suppress,
       iPositionAttr,
@@ -1037,6 +1044,7 @@ describe('BinaryOrbitField — a sibling pair sharing the focal primary', () => 
       basePositions: new Float32Array(positions),
       velocities: new Float32Array(positions.length),
       absoluteMags: new Float32Array([2, 4, 4]),
+      flags: new Uint8Array(3),
       localPositions: local,
       compositeSuppress: suppress,
       iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
@@ -1095,7 +1103,7 @@ describe('BinaryOrbitField.update — epoch drift precision', () => {
     const field = new BinaryOrbitField({
       binaries, absolutePositions: positions,
       basePositions: base, velocities: vel,
-      absoluteMags: mags, localPositions: local, compositeSuppress: suppress,
+      absoluteMags: mags, flags: new Uint8Array(mags.length), localPositions: local, compositeSuppress: suppress,
       iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
       iCompositeSuppressAttr: new THREE.InstancedBufferAttribute(suppress, 1),
     });
@@ -1281,5 +1289,58 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
     field.update(t0, idleCamera, 15, 1080, 0.8);
     expect(fx.localPositions[2 * 3]).toBe(placedX);
     expect(fx.compositeSuppress[2]).toBe(1);
+  });
+});
+
+describe('BinaryOrbitField with a no-light member', () => {
+  function pairField(mags: [number, number], flags: [number, number]) {
+    const positions = new Float32Array([2.0, 0.0, 0.0, 2.0, 1e-4, 0.0]);
+    const local = new Float32Array(positions);
+    const suppress = new Float32Array(2);
+    const rel: BinaryRelation = {
+      primaryIdx: 0, secondaryIdx: 1,
+      flags: FLAG_HAS_ORBIT | FLAG_HAS_INCLINATION,
+      parentRelation: NO_PARENT,
+      pDays: 365.25 * 100, tJd: J2000_JD, e: 0.2, aAU: 20.0,
+      iRad: 0.5, omegaRad: 0.3, OmegaRad: 0.4, q: 0.4,
+      sepArcsec: 10.0, paDeg: 90.0, sepPaEpochJd: J2000_JD,
+    };
+    return new BinaryOrbitField({
+      binaries: {
+        version: 1,
+        relations: [rel],
+        primaryIdxToRelations: new Map([[0, [0]]]),
+        secondaryIdxToRelations: new Map([[1, [0]]]),
+      },
+      absolutePositions: positions,
+      basePositions: new Float32Array(positions),
+      velocities: new Float32Array(positions.length),
+      absoluteMags: new Float32Array(mags),
+      flags: Uint8Array.from(flags),
+      localPositions: local, compositeSuppress: suppress,
+      iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
+      iCompositeSuppressAttr: new THREE.InstancedBufferAttribute(suppress, 1),
+    });
+  }
+  const camera = new THREE.Vector3(0, 0, 0);
+  const t = (J2000_JD - 2440587.5) * 86400;
+  const THRESHOLD = 6;
+  const activeCount = (field: BinaryOrbitField, focalIdx: number | null = null) =>
+    field.update(t, camera, THRESHOLD, 1080, 0.8, focalIdx);
+
+  it('gates on the primary while it has light', () => {
+    expect(activeCount(pairField([2, 30], [0, FLAG_NO_LIGHT]))).toBe(1);
+    expect(activeCount(pairField([30, 2], [0, FLAG_NO_LIGHT]))).toBe(0);
+  });
+
+  it('gates on the lit secondary when the primary has none', () => {
+    expect(activeCount(pairField([30, 2], [FLAG_NO_LIGHT, 0]))).toBe(1);
+    expect(activeCount(pairField([2, 30], [FLAG_NO_LIGHT, 0]))).toBe(0);
+  });
+
+  it('never evaluates a pair with no light, unless it reaches the focal', () => {
+    const dark: [number, number] = [FLAG_NO_LIGHT, FLAG_NO_LIGHT];
+    expect(activeCount(pairField([2, 2], dark))).toBe(0);
+    expect(activeCount(pairField([2, 2], dark), 0)).toBe(1);
   });
 });
