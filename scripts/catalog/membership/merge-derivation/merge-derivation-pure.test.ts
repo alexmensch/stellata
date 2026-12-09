@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -472,13 +472,20 @@ describe('mergeDivergences', () => {
         { key: 'd', divergence: derivedOnly('hr', '9', { moves: 'v50-pair', from: 'e' }) },
         { key: 'a', divergence: derivedOnly('gl', 'GJ 1', { queued: 'no-rule', held: false }) },
       ], [record('a', {}), record('b', {}), record('c', { gl: 'Gl 854' }), record('d', {}), record('e', { hr: 9, hrAlt: [10] })]);
-      expect(Object.fromEntries([...edits].map(([k, r]) => [k, { hd: r.hd, hr: r.hr, hrAlt: r.hrAlt, gl: r.gl }]))).toEqual({
-        a: { hd: 300, hr: null, hrAlt: [], gl: null },
-        b: { hd: null, hr: null, hrAlt: [], gl: 'GJ 854' },
-        c: { hd: null, hr: null, hrAlt: [], gl: null },
-        d: { hd: null, hr: 9, hrAlt: [], gl: null },
-        e: { hd: null, hr: 10, hrAlt: [], gl: null },
+      expect(Object.fromEntries(edits)).toEqual({
+        a: [{ cell: 'hd', change: 'add', value: '300' }],
+        b: [{ cell: 'gl', change: 'add', value: 'GJ 854' }],
+        c: [{ cell: 'gl', change: 'remove', value: 'GJ 854' }],
+        d: [{ cell: 'hr', change: 'add', value: '9' }],
+        e: [{ cell: 'hr', change: 'remove', value: '9' }],
       });
+      expect(applyLabelEdits(record('e', { hr: 9, hrAlt: [10] }), edits.get('e')!, 'e')).toMatchObject({ hr: 10, hrAlt: [] });
+    });
+
+    it('changes only the edited cell, so a label attestation will drop is still there for it to drop', () => {
+      const merged = record('a', { hd: 5, hdAlt: [6], hr: 7 });
+      expect(applyLabelEdits(merged, [{ cell: 'gl', change: 'add', value: 'GJ 1' }], 'a'))
+        .toEqual({ ...merged, gl: 'GJ 1' });
     });
 
     it('refuses a fill into a filled cell, and a move off a record not shipping the value', () => {

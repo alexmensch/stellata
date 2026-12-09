@@ -503,7 +503,7 @@ function derivedOnlyCells(
 const one = <T>(v: T | undefined): T[] => (v === undefined ? [] : [v]);
 
 /** The record as it would ship carrying `value` in `cell`. */
-function carrying(record: ShippedCells, cell: DerivedOnlyCell, value: string): ShippedCells {
+function carrying<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
   return cell === 'gl' ? { ...record, gl: value } : { ...record, [cell]: Number(value) };
 }
 
@@ -530,17 +530,28 @@ function derivedOnlyVerdict<C extends DerivedOnlyCell>(
     : { queued: 'close-pair-held', held: true };
 }
 
-/** The fills and moves as edited records, by origin key. see README.md#settling-a-derived-only-cell */
+/** One derived-only change to one cell of a record: a fill or a move's landing adds, a move's departure removes. */
+export interface LabelEdit {
+  readonly cell: DerivedOnlyCell;
+  readonly change: 'add' | 'remove';
+  readonly value: string;
+}
+
+/** The identifier cells a derived-only edit reads and writes. */
+type LabelCells = Pick<ShippedCells, 'hip' | 'hd' | 'hdAlt' | 'hr' | 'hrAlt' | 'gl'>;
+
+/** see README.md#settling-a-derived-only-cell */
 export function derivedLabelEdits(
   verdicts: readonly { readonly key: string; readonly divergence: MergeDivergence }[],
   records: readonly HolderCells[],
-): Map<string, ShippedCells> {
-  const byKey = new Map(records.map((r) => [r.originKey, r]));
-  const edited = new Map<string, ShippedCells>();
-  const edit = (key: string, change: (r: ShippedCells) => ShippedCells): void => {
-    const record = edited.get(key) ?? byKey.get(key);
+): Map<string, LabelEdit[]> {
+  const shipped = new Map<string, LabelCells>(records.map((r) => [r.originKey, r]));
+  const edits = new Map<string, LabelEdit[]>();
+  const edit = (key: string, e: LabelEdit): void => {
+    const record = shipped.get(key);
     if (record === undefined) throw new Error(`derived-only: no spine record ${key} to edit`);
-    edited.set(key, change(record));
+    shipped.set(key, applyLabelEdits(record, [e], key));
+    edits.set(key, [...(edits.get(key) ?? []), e]);
   };
   const landedOn = new Map<string, string>();
   for (const { key, divergence: d } of verdicts) {
@@ -550,17 +561,23 @@ export function derivedLabelEdits(
     const other = landedOn.get(landing);
     if (other !== undefined && other !== key) throw new Error(`derived-only: ${cell} ${value} lands on both ${other} and ${key}`);
     landedOn.set(landing, key);
-    edit(key, (r) => {
-      if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
-      return carrying(r, cell, value);
-    });
-    if ('moves' in d.verdict) edit(d.verdict.from, (r) => without(r, cell, value));
+    edit(key, { cell, change: 'add', value });
+    if ('moves' in d.verdict) edit(d.verdict.from, { cell, change: 'remove', value });
   }
-  return edited;
+  return edits;
+}
+
+/** The record with each edit applied in order; throws on an add into a filled cell or a remove of a value it lacks. */
+export function applyLabelEdits<R extends LabelCells>(record: R, edits: readonly LabelEdit[], key: string): R {
+  return edits.reduce((r, { cell, change, value }) => {
+    if (change === 'remove') return without(r, cell, value);
+    if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
+    return carrying(r, cell, value);
+  }, record);
 }
 
 /** The record with `value` gone from the cell, its first surviving alias promoted into the display cell. */
-function without(record: ShippedCells, cell: DerivedOnlyCell, value: string): ShippedCells {
+function without<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
   const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
   if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
   if (cell === 'gl' || cell === 'hip') return { ...record, [cell]: null };
@@ -624,7 +641,7 @@ const DIFFERS_VERDICT: { [C in DiffersCell]: (shipped: ShippedCells, m: MergeLin
 };
 
 /** Every value the record answers to in each label cell: display and aliases. */
-function answersTo(shipped: ShippedCells): Record<DiffersCell, readonly string[]> {
+function answersTo(shipped: LabelCells): Record<DiffersCell, readonly string[]> {
   return {
     hip: shipped.hip === null ? [] : [String(shipped.hip)],
     hd: aliasValues(shipped, 'hd').map(String),

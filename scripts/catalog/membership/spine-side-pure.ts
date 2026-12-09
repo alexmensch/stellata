@@ -18,12 +18,8 @@ import { addKeyed, type PrimaryIndex, type PrimaryTables } from '../spine/primar
 import type { SpineSettlement } from './binding/spine-settle-pure';
 import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
+import { applyLabelEdits, type LabelEdit } from './merge-derivation/merge-derivation-pure';
 import { primariesManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
-
-export type LabelEdit = Pick<LabelMergeRecord, 'hip' | 'hd' | 'hr' | 'gl'> & {
-  readonly hdAlt: readonly number[];
-  readonly hrAlt: readonly number[];
-};
 
 export interface SpineSide {
   /** Per kept spine row, in order. */
@@ -43,9 +39,9 @@ export function spineSide(input: {
   siblingRenderedSourceIds: ReadonlySet<string>;
   tables: PrimaryTables;
   idx: PrimaryIndex;
-  /** The identifier cells a derived-only verdict sets, by origin key, over the merge's
+  /** The derived-only edits by origin key, applied over the merge's cells before attestation
    *  (merge-derivation/README.md#settling-a-derived-only-cell). */
-  labelEdits: ReadonlyMap<string, LabelEdit>;
+  labelEdits: ReadonlyMap<string, readonly LabelEdit[]>;
 }): SpineSide {
   const { kept, keyOf, settled, overlay, tables, idx } = input;
   // The merge keys on the DERIVED binding, so the labels a record takes are the
@@ -61,7 +57,7 @@ export function spineSide(input: {
   });
   const records = merged.map((r, i) => {
     const e = input.labelEdits.get(keyOf(i));
-    return e === undefined ? r : { ...r, hip: e.hip, hd: e.hd, hdAlt: [...e.hdAlt], hr: e.hr, hrAlt: [...e.hrAlt], gl: e.gl };
+    return e === undefined ? r : applyLabelEdits(r, e, keyOf(i));
   });
   const outcomes: KeyedOutcome[] = [];
   const shippedHdsByHip = new Map<number, Set<number>>();

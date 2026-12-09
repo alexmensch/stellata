@@ -29,8 +29,9 @@ scripts/catalog/membership/merge-derivation/
                              mergeDivergences, one row's divergences with
                              each differs, unlinked and derived-only cell's
                              verdict, shippedHolders (the records shipping
-                             each value) and derivedLabelEdits (the fills
-                             and moves as cell edits). Pure.
+                             each value), derivedLabelEdits (the fills
+                             and moves as per-cell edits) and
+                             applyLabelEdits. Pure.
 ```
 
 `../membership-manifest-pure.ts` applies the pair rule to the kept spine rows
@@ -321,11 +322,14 @@ record's own source names it — GJ 1150, 854 and 369, each also by its HIP.
 The queue reasons are the `differs` ones plus `close-pair-refuse`,
 `close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
 rule confirms the value but the record's single cell already ships another).
-`derivedLabelEdits` turns the fills and moves into cell edits by origin key,
-failing where two of them land one value on two records (each verdict read the
-holders before any edit), and
-`buildMembership` runs the spine side again with them applied after the label
-merge, so attestation and the additions see the edited records. A record the
+`derivedLabelEdits` turns the fills and moves into per-cell edits by origin
+key — one value added or removed — failing where two of them land one value on
+two records (each verdict read the holders before any edit), and
+`buildMembership` runs the spine side again with them applied
+(`applyLabelEdits`) to the label merge's records, before attestation. Each
+edit touches its own cell alone, so a label attestation drops is still there
+to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
+fills but attestation emptied fails the build rather than replacing it. A record the
 pair rule moved, disposed or refused, or one that received a HIP, takes no
 edit: the rule's SIMBAD check read its labels as merged, and the build fails
 rather than edit one. A row queued without a move keeps its entry and takes

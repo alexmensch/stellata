@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
@@ -37,7 +37,7 @@ import {
   sortManifestRecords,
   type ManifestRecord,
 } from './membership-manifest-tsv';
-import { spineSide, type LabelEdit } from './spine-side-pure';
+import { spineSide } from './spine-side-pure';
 import type { SpineSettlement } from './binding/spine-settle-pure';
 import { foldOutcomes } from './spine-corrections/fold-check-pure';
 import {
@@ -101,7 +101,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
-  const runSpineSide = (rows: readonly SpineRow[], settled: SpineSettlement['rows'], labelEdits: ReadonlyMap<string, LabelEdit>) =>
+  const runSpineSide = (rows: readonly SpineRow[], settled: SpineSettlement['rows'], labelEdits: ReadonlyMap<string, readonly LabelEdit[]>) =>
     spineSide({
       kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
       siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
