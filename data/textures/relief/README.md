@@ -63,7 +63,7 @@ owns the derivation and the per-body contract.
 - Measured area-weighted tilt off the local vertical, over the same
   ±85° window, ships in `relief.json` and is pinned by
   `/tests/integration/dem-relief.test.ts`: median / p90 of **3.27° / 11.66°** (Moon),
-  **1.14° / 3.94°** (Mercury), **0.44° / 2.58°** (Mars), **0.0° / 0.52°**
+  **1.14° / 3.94°** (Mercury), **0.44° / 2.57°** (Mars), **0.0° / 0.52°**
   (Earth, all-texel — see the Earth note below for why that row is not
   comparable). The ordering Moon ≫ Mercury > Mars holds at every map
   width, which is why the Moon is the body this work is scoped around —
@@ -234,7 +234,7 @@ the derivation, on the same four bodies and the same frozen DEMs.
 - **The march starts two output texels out and steps at the DEM's own
   resolution from there** — two independent parameters, and only the first
   moved. `HORIZON_MARCH_START_TEXELS` sets the near bound: 10.7 km on the Moon,
-  15.0 on Mercury, 20.8 on Mars, 19.5 on Earth, past both the normal map's
+  15.0 on Mercury, 20.8 on Mars, 19.6 on Earth, past both the normal map's
   domain and what the colour map can draw. It used to be one DEM texel, 2.7 km, and that single step
   set **35 %** of every stored value — a third of the cast shadows thrown by a
   caster no camera distance can resolve, and double-counted against the facet
@@ -360,8 +360,8 @@ geometric albedo and ρ·F the shadow-to-lit ratio the fill term produces:
 |---|---|---|---|---|---|
 | Moon | 0.00239 | 0.0445 | 0.1424 | 0.53 % | 1.71 % |
 | Mercury | 0.00021 | 0.0114 | 0.1069 | 0.16 % | 1.52 % |
-| Mars | 0.00003 | 0.0082 | 0.0781 | 0.14 % | 1.33 % |
-| Earth | 0.00000 | 0.0021 | 0.0463 | 0.09 % | 2.01 % |
+| Mars | 0.00003 | 0.0082 | 0.0779 | 0.14 % | 1.32 % |
+| Earth | 0.00000 | 0.0021 | 0.0462 | 0.09 % | 2.01 % |
 
 **What it buys.** Against the far-field-only factor the horizon planes give,
 ρ·F p99 roughly doubles on every body — the Moon 0.28 % → 0.53 %, Mercury

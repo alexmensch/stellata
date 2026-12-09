@@ -61,7 +61,7 @@ describe('planet focus-card provider', () => {
     // Breadcrumb: header names the body, this line its parent.
     expect(content.identityLines[0]).toBe('Orbiting Sol');
     expect(content.identityLines[1]).toBe('Rocky planet');
-    expect(rowValue(content.rows, 'Radius')).toBe('1.00 R⊕ (6,371 km)');
+    expect(rowValue(content.rows, 'Radius')).toBe('1.00 R⊕ (6,378 km)');
     expect(rowValue(content.rows, 'Distance')).toBe('0.500 AU');
     expect(rowValue(content.rows, 'App mag')).toBe('-3.9');
     expect(rowValue(content.rows, 'Period')).toBe('1.00 yr');

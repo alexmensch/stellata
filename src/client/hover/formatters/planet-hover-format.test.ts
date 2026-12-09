@@ -70,7 +70,7 @@ describe('formatPlanetHover', () => {
     expect(out.lines).toEqual([
       '1.0 AU · Vmag -4.0',
       'Period 1.00 yr',
-      'Radius 1.00 R⊕ (6,371 km)',
+      'Radius 1.00 R⊕ (6,378 km)',
     ]);
   });
 
@@ -85,7 +85,7 @@ describe('formatPlanetHover', () => {
     expect(out.lines).toEqual([
       '5.2 AU · Vmag -2.7',
       'Period 12 yr',
-      'Radius 11.0 R⊕ (69,911 km)',
+      'Radius 11.2 R⊕ (71,492 km)',
     ]);
   });
 
@@ -109,7 +109,7 @@ describe('formatPlanetHover', () => {
     expect(out.lines).toEqual([
       '1.0 AU',
       'Period 1.00 yr',
-      'Radius 1.00 R⊕ (6,371 km)',
+      'Radius 1.00 R⊕ (6,378 km)',
     ]);
   });
 

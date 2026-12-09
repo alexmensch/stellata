@@ -53,9 +53,7 @@ export type PlanetType = 'rocky' | 'gas_giant' | 'ice_giant' | 'icy';
 
 export interface Planet {
   readonly name: string;
-  // Equatorial radius in km. Conversion to parsecs (for `θ = 2·atan(R/d)`
-  // disc sizing) is the renderer's responsibility — keep the canonical
-  // unit human-readable here.
+  // Equatorial radius in km; the mean for a body with no `flattening`.
   readonly radiusKm: number;
   // Polar flattening f = (R_eq − R_pol) / R_eq, NASA fact sheets.
   // Omitted = spherical; the mesh renderer scales its polar axis by
@@ -286,11 +284,9 @@ function solPositionsAt(t: number, out: Float64Array): void {
   }
 }
 
-// Radii from NASA planetary fact sheets (equatorial). Semi-major axes and
-// eccentricities from JPL DE440 mean elements at J2000. Colours are observation-derived representative tones — pixel-
-// accurate texturing depends on the future planet-as-object epic
-// clearing its design gate; for now bodies are flat-
-// coloured discs.
+// Radii from NASA planetary fact sheets: equatorial wherever `flattening` is
+// set, since f is defined on it; mean otherwise. Semi-major axes and
+// eccentricities from JPL DE440 mean elements at J2000.
 export const SOL_PLANETS: readonly Planet[] = [
   {
     name: 'Mercury',
@@ -372,7 +368,7 @@ export const SOL_PLANETS: readonly Planet[] = [
   },
   {
     name: 'Jupiter',
-    radiusKm: 69911,
+    radiusKm: 71492,
     flattening: 0.06487,
     gravParamGM: 126686534,
     semiMajorAxisAu: 5.203,
@@ -386,7 +382,7 @@ export const SOL_PLANETS: readonly Planet[] = [
   },
   {
     name: 'Saturn',
-    radiusKm: 58232,
+    radiusKm: 60268,
     flattening: 0.09796,
     gravParamGM: 37931207,
     semiMajorAxisAu: 9.537,
@@ -411,7 +407,7 @@ export const SOL_PLANETS: readonly Planet[] = [
   // alphaMaxDeg=0 sentinel, same as Pluto and every exoplanet.
   {
     name: 'Uranus',
-    radiusKm: 25362,
+    radiusKm: 25559,
     flattening: 0.02293,
     gravParamGM: 5793939,
     semiMajorAxisAu: 19.191,
@@ -425,7 +421,7 @@ export const SOL_PLANETS: readonly Planet[] = [
   },
   {
     name: 'Neptune',
-    radiusKm: 24622,
+    radiusKm: 24764,
     flattening: 0.01708,
     gravParamGM: 6836529,
     semiMajorAxisAu: 30.069,
