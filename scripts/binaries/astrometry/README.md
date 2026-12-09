@@ -183,9 +183,9 @@ a HIP that HIP2 does not carry, and Sirius B, with its sub-letters Ba and Bb,
 a Gaia source the astrometry pull lacks. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
-`ASTROMETRY_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 91,172 rows came to
-1,112,130 bytes gzipped in 192 ms, not diffing against a baseline
-(2026-11-16).
+`ASTROMETRY_LINEAGE_BUDGET` pins 2.85 MB and 2 s: 188,343 rows, 97,092 of
+them the two calibration rows of 48,546 Gaia-bound components, came to
+2,425,975 bytes gzipped in 778 ms, diffing against a baseline (2026-12-09).
 
 ## Choices the outputs rest on
 
