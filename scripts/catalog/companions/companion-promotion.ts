@@ -110,8 +110,9 @@ export type CompanionAbsmag = LitAbsmag | NoLightBrightness;
  *  reproduces the anchor's brightness, so deriving a type from it would
  *  just re-mint the primary; `spectral` is itself type-derived and would be
  *  circular. */
-export const OWN_BRIGHTNESS_ABSMAG_SOURCES: ReadonlySet<CompanionAbsmagSource> =
-  new Set(['dmag_imputed', 'own', 'wds_mag']);
+function isOwnBrightnessSource(source: CompanionAbsmagSource): source is 'dmag_imputed' | 'own' | 'wds_mag' {
+  return source === 'dmag_imputed' || source === 'own' || source === 'wds_mag';
+}
 
 function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
@@ -393,11 +394,11 @@ function ownFitFailsAnchorGrade(
   return g !== undefined && !isCoherenceAnchorGrade(g);
 }
 
-function isCuratedRecurationSource(
-  source: CompanionAbsmagSource,
-): source is Exclude<RecuratedBrightness, 'held'> {
-  return source === 'dmag_imputed' || source === 'wds_mag'
-    || source === 'spectral';
+function isCuratedRecuration(
+  imputed: CompanionAbsmag,
+): imputed is LitAbsmag & { source: Exclude<RecuratedBrightness, 'held'> } {
+  return imputed.source === 'dmag_imputed' || imputed.source === 'wds_mag'
+    || imputed.source === 'spectral';
 }
 
 /** Applied in place, so this adds no star and retires none.
@@ -443,7 +444,7 @@ function recurateExistingMember(
     ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
   });
   let change: HeldRecordBrightness;
-  if (imputed !== null && imputed.source !== 'no_light' && isCuratedRecurationSource(imputed.source)) {
+  if (imputed !== null && isCuratedRecuration(imputed)) {
     const source = imputed.source;
     const wdsMag = rowOwnWdsMag(row);
     const absmag = source === 'wds_mag' && wdsMag !== null
@@ -526,7 +527,7 @@ function litPhotometry(
   // is intrinsic M_V.
   const absmag = deExtinctCompanionAbsmag(imputed, av);
   const spectMsFromOwnAbsmag = !PER_COMPONENT_SPECT_VIA.has(row.spectVia)
-    && OWN_BRIGHTNESS_ABSMAG_SOURCES.has(imputed.source);
+    && isOwnBrightnessSource(imputed.source);
   const spectral = spectMsFromOwnAbsmag ? { info: spectralFromAbsmag(absmag), display: null } : rowSpectral;
   const ci = companionCi(row, spectral.info, av);
   const radius = physicalRadius(absmag, spectral.info);
@@ -546,16 +547,17 @@ function registerLitMint(
 ): void {
   const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
   const { brightness, spectral, av } = photometry;
+  const { source } = brightness;
   recordRewrite(state, minted, 'mint', photometry.radius);
   // post-passes/README.md#anchor-flux-conservation.
-  if (OWN_BRIGHTNESS_ABSMAG_SOURCES.has(brightness.source)
+  if (isOwnBrightnessSource(source)
       && anchorCatalogIdx !== null && anchorStar !== null
       && anchorMagIsCatalogued(anchorStar)) {
     state.anchorDimCandidates.push({
       anchorIdx: anchorCatalogIdx,
       member: minted,
       memberSpectral: spectral.info,
-      source: brightness.source as 'wds_mag' | 'dmag_imputed' | 'own',
+      source,
       dmag: row.dmag,
       structural: idsInheritedFromAnchor,
       ...anchorDimGeometry(row, anchorPrimaryRow),
