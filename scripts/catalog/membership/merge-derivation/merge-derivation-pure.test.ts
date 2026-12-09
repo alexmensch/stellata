@@ -235,6 +235,22 @@ describe('applyPairRule with dispositions', () => {
     expect(received).toEqual(new Set([1]));
   });
 
+  it('takes only the HIP off the record when IV/25 gives the kept entry an HD of its own, the record staying put', () => {
+    const kept = [row({ tyc: A, hip: '10', hd: '200', hr: '8' })];
+    const { rows, decided, received } = applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B));
+    expect(rows).toEqual([row({ tyc: A, hd: '200', hr: '8' })]);
+    expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
+    expect(received).toEqual(new Set());
+  });
+
+  it('moves the whole record where IV/25 calls the kept entry by the record\'s own HD, or the record has none', () => {
+    for (const hd of ['100', '']) {
+      const { rows, decided } = applyPairRule([row({ tyc: A, hip: '10', hd })], mergeLinks(queued), () => null, new Set(), dispose(B));
+      expect(rows).toEqual([row({ tyc: B, hip: '10', hd })]);
+      expect(decided.get(0)).toMatchObject({ onto: 'entry' });
+    }
+  });
+
   it('refuses a disposition over a pair it no longer restates', () => {
     const kept = [row({ tyc: A, hip: '10' })];
     expect(() => applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B, [A, '1-1-9'])))

@@ -221,15 +221,19 @@ are corrected
 SIMBAD names its HIP2 entry by the record's own HD and the rule's position
 move stands.
 
-**A disposition onto an addition's entry moves the whole record.** Where the
-kept entry is no spine record's but an addition's, the record and its labels
-move there. The label merge then gives it the entry's own HD and HR only where
-IV/25's HD for the entry wins the overlay, and the vacated entry is admitted
-again under the record's old labels — HIP 3885, which therefore ends as the
-HIP moving between two records. Where the overlay does not flip, the
-addition folds into the record and its own HD and HR leave the catalogue.
-Moving only the HIP onto an addition is `stellata-hooj.17.11.5.5`; until it
-lands, such a row stays queued (HIP 83608, 84405, 110778).
+**A disposition onto a star with its own HD moves only the HIP.** Where the
+kept entry is no spine record's and IV/25 (as corrected) gives it an HD the
+record does not ship, the entry is a star of its own: the HIP leaves the
+record (`merge.pair.disposed-addition`, ledgered as `pair_moves` so gate (i)
+matches the spine row on its remaining designations), the record keeps its
+entry, its labels and its own binding, and admission gives the HIP to the
+entry's addition through Tycho-2's `hip` column, now that no record claims it.
+The addition then carries the HIP's SID key, so the SID follows the HIP
+([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
+would instead fold the addition into it as a component, its own HD and HR
+leaving the catalogue. Where IV/25 calls the kept entry by the record's own HD,
+or prints none, the record is the entry's star and moves whole, as a Gaia move
+would.
 
 ## The divergence ledger
 

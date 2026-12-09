@@ -300,7 +300,7 @@ arithmetic and label-flips replay:
   pinned and whose every pair is checked, so a second row landing on someone
   else's record still fails. Each row is matched on the designations its
   record answers to once the pair rule has moved a HIP onto another spine
-  record (`withRecordMoves`, over the ledgered moves, count pinned;
+  record, or off it for an addition (`withRecordMoves`, over the ledgered moves, count pinned;
   [Applying the pair rule](merge-derivation/README.md#applying-the-pair-rule)).
   `matchSpineToManifest` resolves it through the classes SID allocation
   resolves a record by — `sameAsClasses` (`../../sid/sid-pure.ts`) over the

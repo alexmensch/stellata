@@ -103,8 +103,9 @@ merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          primaries' own links derive — unlinked ·
                          pair_moves · derived_only · differs — with the
                          derived value and its witness. Its pair_moves rows
-                         are the HIP moves onto another spine record the
-                         pair rule applies, which parity gate (i) reads; a
+                         are the pair rule's HIP moves onto another spine
+                         record, or off it for an addition's own star,
+                         which parity gate (i) reads; a
                          derived_only row is a value moved between records or a
                          cell queued for review, and the other kinds move no
                          manifest row: the surface the switch off the spine

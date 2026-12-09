@@ -61,10 +61,10 @@ export function withRecordMoves(
   for (const move of moves) {
     const from = move.tyc === null ? undefined : byTyc.get(move.tyc);
     const to = byTyc.get(move.derived);
-    if (from === undefined || to === undefined || out[from].hip === '' || out[to].hip !== '') {
-      throw new Error(`pair move ${move.tyc} -> ${move.derived} names no HIP-carrying spine row and HIP-less receiver`);
+    if (from === undefined || out[from].hip === '' || (to !== undefined && out[to].hip !== '')) {
+      throw new Error(`pair move ${move.tyc} -> ${move.derived} names no HIP-carrying spine row, or a receiver with a HIP of its own`);
     }
-    out[to] = { ...out[to], hip: out[from].hip };
+    if (to !== undefined) out[to] = { ...out[to], hip: out[from].hip };
     out[from] = { ...out[from], hip: '' };
   }
   return out;

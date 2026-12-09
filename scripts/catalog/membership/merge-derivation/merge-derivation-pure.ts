@@ -167,8 +167,8 @@ export type PairWitness =
 
 export const PAIR_MOVE_TARGETS = ['entry', 'record'] as const;
 export type PairMoveTarget = (typeof PAIR_MOVE_TARGETS)[number];
-/** `stays` when the disposition keeps the entry the row already sits on. */
-export const PAIR_DISPOSED_TARGETS = ['stays', ...PAIR_MOVE_TARGETS] as const;
+/** see README.md#disposing-a-queued-pair */
+export const PAIR_DISPOSED_TARGETS = ['stays', 'addition', ...PAIR_MOVE_TARGETS] as const;
 export type PairDisposedTarget = (typeof PAIR_DISPOSED_TARGETS)[number];
 /** What `applyPairRule` decided on a row the Gaia test would move, or a disposition settled. */
 export type PairDecision = Extract<MergeDivergence, { kind: 'pair-moves' | 'pair-review' | 'pair-disposed' }>;
@@ -351,9 +351,12 @@ function applyMoves(
     }
     return { j, receiver: j === undefined ? { ...row, tyc: owner } : { ...kept[j], hip: String(hip) } };
   };
-  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): PairMoveTarget => {
+  const claim = (owner: string): void => {
     if (owners.has(owner)) throw new Error(`pair rule: two HIPs move onto Tycho-2 entry ${owner}`);
     owners.add(owner);
+  };
+  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): PairMoveTarget => {
+    claim(owner);
     if (j === undefined) {
       rows[i] = receiver;
       return 'entry';
@@ -362,6 +365,16 @@ function applyMoves(
     rows[j] = receiver;
     received.add(j);
     return 'record';
+  };
+  const isOwnHdStar = (row: SpineRow, entry: string): boolean => {
+    const hd = spineIds(row).hd;
+    const entryHds = m.links.tycHd.get(entry);
+    return !byTyc.has(entry) && hd !== null && entryHds !== undefined && entryHds.size > 0 && !entryHds.has(hd);
+  };
+  const leaveHip = (i: number, entry: string): 'addition' => {
+    claim(entry);
+    rows[i] = { ...rows[i], hip: '' };
+    return 'addition';
   };
   kept.forEach((row, i) => {
     const verdict = pairVerdict(row, spineIds(row).hip, m).divergence;
@@ -375,7 +388,9 @@ function applyMoves(
         throw new Error(`pair-review disposition for HIP ${hip} restates ${d.entries.join('|')}, but the pair is ${entries.join('|')}: review it again`);
       }
       disposed.add(hip);
-      const onto = d.keepEntry === row.tyc ? 'stays' : place(i, d.keepEntry, receiverOf(row, hip, d.keepEntry));
+      const onto = d.keepEntry === row.tyc ? 'stays'
+        : isOwnHdStar(row, d.keepEntry) ? leaveHip(i, d.keepEntry)
+          : place(i, d.keepEntry, receiverOf(row, hip, d.keepEntry));
       decided.set(i, { kind: 'pair-disposed', hip, keep: d.keepEntry, basis: d.basis, onto });
       return;
     }

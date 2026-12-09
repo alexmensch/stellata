@@ -1242,6 +1242,14 @@ describe('withRecordMoves', () => {
     expect(matchSpineToManifest(spine.map(spineDesignations), manifest, []).manifestIndex).toEqual([1, 1]);
   });
 
+  it('matches the spine row on its remaining designations when the HIP leaves for an addition on no spine row', () => {
+    const lone = [spineRow({ tyc: '8-1-2', hip: '77', hd: '60' })];
+    const withAddition = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-3', hip: '77', hd: '62' })];
+    const moved = withRecordMoves(lone, [{ tyc: '8-1-2', derived: '8-1-3' }]);
+    expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' })]);
+    expect(matchSpineToManifest(moved.map(spineDesignations), withAddition, []).manifestIndex).toEqual([0]);
+  });
+
   it('refuses a move naming no spine row, or one onto a row that carries a HIP', () => {
     expect(() => withRecordMoves(spine, [{ tyc: '8-1-9', derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
     expect(() => withRecordMoves(spine, [{ tyc: '8-1-1', derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
@@ -1433,9 +1441,12 @@ describe('buildMembership — the pair rule', () => {
         hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
       }]]),
     });
-    expect(hip90(disposed)?.tyc).toBe('5-5-2');
+    expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', hd: 501, term: 'primaries' });
+    expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
-    expect(codes(disposed)['merge.pair.disposed']).toBe(1);
+    expect(codes(disposed)['merge.pair.disposed-addition']).toBe(1);
+    expect(disposed.mergeDivergence.filter((r) => r.divergence === 'pair_moves').map((r) => [r.tyc, r.derived]))
+      .toEqual([['5-5-1', '5-5-2']]);
   });
 
   it('refuses a derived-only edit on a record the pair rule moved', () => {
