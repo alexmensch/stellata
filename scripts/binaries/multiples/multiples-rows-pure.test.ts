@@ -1,7 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
-import { HIP2 } from '../../catalog/sources/hip2-source';
-import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { measuredA, type OrbitA } from '../orbits/nss-elements-pure';
 
 import { AU_PER_PC, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
@@ -133,16 +130,5 @@ describe('standaloneRow', () => {
       offsets: new Map([[componentKey(W, 'X'), { sepArcsec: 12.0, paDeg: 30.0 }]]),
     });
     expect([r.anchorComp, r.anchorSepArcsec, r.anchorPaDeg]).toEqual(['Aa', 12.0, 30.0]);
-  });
-
-  it('runs Stage 3\'s cascade: a HIP with no Gaia source places off its HIP2 row, ahead of the system anchor', () => {
-    const anchor = { xPc: 1, yPc: 0, zPc: 0, distPc: 1 };
-    const hip2 = new Map([[677, hip2AstrometryRow({ ref: sourceRowRef(HIP2, 677), plxMas: 33.62 })]]);
-    const noAnchors = { choices: new Map(), offsets: new Map() };
-    const r = standaloneRow(xid('00084+2905', 'A', null, 677), anchor, indices({ hip2 }), noAnchors);
-    expect(r.astrometryVia).toBe('hip2_long_baseline');
-    expect(r.distPc).toBeCloseTo(1000 / 33.62, 9);
-    const bare = standaloneRow(xid('00084+2905', 'A', null, 678), anchor, indices({ hip2 }), noAnchors);
-    expect([bare.astrometryVia, bare.distPc]).toEqual(['system_inherited', 1]);
   });
 });

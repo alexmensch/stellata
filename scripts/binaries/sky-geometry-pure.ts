@@ -1,6 +1,6 @@
 // Sky geometry the binaries stages share: the tangent-plane offset, chord tolerance tests, WDS (ρ, θ) prediction, parallax distance.
 
-import { ARCSEC_PER_DEG, DEG_TO_RAD, HIPPARCOS_EPOCH_JYEAR, J2000_JYEAR } from '../../src/astro-core/astronomy-constants';
+import { ARCSEC_PER_DEG, DEG_TO_RAD, HIPPARCOS_EPOCH_JYEAR } from '../../src/astro-core/astronomy-constants';
 import type { SkyPosition, TangentOffset, UnitVector } from '../../src/astro-core/equatorial-basis';
 import type { MeasuredOffset } from '../wds/wds-pure';
 import { pyMod } from '../../src/astro-core/angles';
@@ -12,7 +12,7 @@ export const ATHYG_REFERENCE_EPOCH = HIPPARCOS_EPOCH_JYEAR;
 
 /** WDS precise_coord (cols 113-130) is one J2000 system coordinate shared by
  *  every pair row of a system, whatever each row's `date_last`. */
-export const WDS_PRECISE_COORD_EPOCH = J2000_JYEAR;
+export const WDS_PRECISE_COORD_EPOCH = 2000.0;
 
 export const COS_DEC_FLOOR = 1e-3;
 

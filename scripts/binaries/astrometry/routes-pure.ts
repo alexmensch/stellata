@@ -6,9 +6,6 @@ import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import type { AthygRow } from '../load/athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { IdentifierIndices } from '../load/indices-pure';
-import type { GlieseMeasurement } from '../load/manifest-stars-pure';
-import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
-import { J2000_JYEAR } from '../../../src/astro-core/astronomy-constants';
 import { ASTROMETRY_VIA, type AstrometryVia } from '../multiples-record-pure';
 import { pairPositionMatches, type MatchStar, type SiblingClaimedMatch } from '../resolve/position-match-pure';
 import {
@@ -32,8 +29,8 @@ export interface MeasuredAstrometry {
   readonly pmdecMasyr: number | null;
   /** The measuring catalogue's own epoch; Stage 6 advances the position to the scene epoch. */
   readonly refEpoch: number;
-  /** The rows the values are read off. */
-  readonly from: readonly [AnySourceRowRef, ...AnySourceRowRef[]];
+  /** The row the values are read off. */
+  readonly from: AnySourceRowRef;
 }
 
 export type ComponentAstrometry = MeasuredAstrometry | { readonly astrometryVia: 'unresolved' };
@@ -49,41 +46,17 @@ export interface PairAstrometry {
 export const HIP2_COMPANION_SEPARATION_ARCSEC = 5.0;
 
 export function fromGaia(row: GaiaAstrometryRow, astrometryVia: 'gaia_5p' | 'gaia_nss_systemic'): MeasuredAstrometry {
-  return Object.freeze<MeasuredAstrometry>({
+  return Object.freeze({
     astrometryVia, raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.parallaxMas, parallaxErrorMas: row.parallaxErrorMas,
-    pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, refEpoch: row.refEpoch, from: [row.ref],
+    pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, refEpoch: row.refEpoch, from: row.ref,
   });
 }
 
 function fromHip2(row: Hip2AstrometryRow): MeasuredAstrometry {
-  return Object.freeze<MeasuredAstrometry>({
+  return Object.freeze({
     astrometryVia: 'hip2_long_baseline', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas,
-    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDeMasyr, refEpoch: HIP2_REF_EPOCH, from: [row.ref],
+    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDeMasyr, refEpoch: HIP2_REF_EPOCH, from: row.ref,
   });
-}
-
-/** README.md#the-gliese-route: Gaia's position-only row where one is bound, else V/70A's own place at J2000. */
-function fromGliese(g: GlieseMeasurement, gaia: GaiaAstrometryRow | null): MeasuredAstrometry | null {
-  const refEpoch = gaia?.refEpoch ?? J2000_JYEAR;
-  const v70a = g.astrometryB1950 === null ? null : v70aJ2000At(g.astrometryB1950, refEpoch);
-  const position = gaia ?? v70a;
-  if (position === null) return null;
-  return Object.freeze<MeasuredAstrometry>({
-    astrometryVia: 'gliese_trigonometric', raDeg: position.raDeg, decDeg: position.decDeg,
-    parallaxMas: g.parallax.mas, parallaxErrorMas: g.parallax.errMas,
-    pmraMasyr: v70a?.pmRaMasyr ?? null, pmdecMasyr: v70a?.pmDecMasyr ?? null, refEpoch,
-    from: gaia === null ? [g.ref] : [gaia.ref, g.ref],
-  });
-}
-
-function componentHip(c: RoutedIdentifiers, indices: IdentifierIndices): number | null {
-  return valueOf(c.hip) ?? (c.gaia === null ? null : indices.srcToHip.get(c.gaia.value) ?? null);
-}
-
-function componentGliese(c: RoutedIdentifiers, indices: IdentifierIndices): GlieseMeasurement | null {
-  const hip = componentHip(c, indices);
-  const byHip = hip === null ? undefined : indices.hipToGliese.get(hip);
-  return byHip ?? (c.gaia === null ? null : indices.srcToGliese.get(c.gaia.value) ?? null);
 }
 
 export function athygDirectionAtEpoch(row: AthygRow, targetEpoch: number): UnitVector {
@@ -105,29 +78,23 @@ export function athygMatchStars(athyg: readonly AthygRow[]): readonly MatchStar[
 /** Null for a row with no positive distance: it carries no parallax. */
 export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
-  return Object.freeze<MeasuredAstrometry>({
+  return Object.freeze({
     astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
-    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: [row.ref],
+    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: row.ref,
   });
 }
 
-function componentHip2(c: RoutedIdentifiers, indices: IdentifierIndices): Hip2AstrometryRow | null {
-  const hip = componentHip(c, indices);
+function componentHip2(c: ResolvedComponent, indices: IdentifierIndices): Hip2AstrometryRow | null {
+  const hip = valueOf(c.hip) ?? (c.gaia === null ? null : indices.srcToHip.get(c.gaia.value) ?? null);
   return hip === null ? null : indices.hipToHip2.get(hip) ?? null;
 }
 
-/** What a route reads of a component: a pair side, or a standalone row's own identifiers. */
-export type RoutedIdentifiers = Pick<ResolvedComponent, 'gaia' | 'hip'>;
-
 /** README.md#what-each-route-decides */
-export function routeAstrometry(c: RoutedIdentifiers, minRhoArcsec: number | null, indices: IdentifierIndices): ComponentAstrometry {
+export function routeAstrometry(c: ResolvedComponent, minRhoArcsec: number | null, indices: IdentifierIndices): ComponentAstrometry {
   const gaia = c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
   if (gaia === null || gaia.parallaxMas === null) {
     const hip2 = componentHip2(c, indices);
     if (hip2 !== null) return fromHip2(hip2);
-    const gliese = componentGliese(c, indices);
-    const viaGliese = gliese === null ? null : fromGliese(gliese, gaia);
-    if (viaGliese !== null) return viaGliese;
     if (gaia === null) return UNRESOLVED_ASTROMETRY;
   }
   if (indices.srcToNss.has(gaia.ref.row) && gaia5pUnreliable(gaia)) return fromGaia(gaia, 'gaia_nss_systemic');

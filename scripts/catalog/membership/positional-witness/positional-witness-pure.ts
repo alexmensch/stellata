@@ -1,10 +1,12 @@
 // The positional witness. See README.md.
 
 import {
-  angularSeparationArcsec, skyPositionAtEpoch, unitVectorFromRaDec,
+  angularSeparationArcsec, polarToTangent, skyPositionAtEpoch, unitVectorFromRaDec,
   type SkyPosition, type UnitVector,
 } from '../../../../src/astro-core/equatorial-basis';
-import { v70aPositionAt } from '../../gliese-astrometry-pure';
+import {
+  besselianEpochToJd, julianYearOfJd, precessionRotationFromJ2000, unprecessRaDec,
+} from '../../../../src/astro-core/precession';
 import { ascending } from '../../../../src/astro-core/order-pure';
 import type { V70aAstrometry } from '../../gliese-parse-pure';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
@@ -16,6 +18,10 @@ export const V70A_WITNESS_TOLERANCE_ARCSEC = 15;
 
 /** See README.md#the-tolerances. */
 export const HIPPARCOS_WITNESS_TOLERANCE_ARCSEC = 0.4;
+
+const B1950_JD = besselianEpochToJd(1950);
+const B1950_JULIAN_YEAR = julianYearOfJd(B1950_JD);
+const B1950_TO_J2000 = precessionRotationFromJ2000(B1950_JD);
 
 export interface WitnessSeparation {
   tyc: string;
@@ -59,6 +65,18 @@ function separationFromObserved(at: PositionAt, observed: ObservedPosition): num
 function separationFromSingleStar(at: PositionAt, entry: Tycho2Row): number {
   if (entry.isPhotocentre || entry.fromIcrs) return separationFromObserved(at, entry.observed);
   return separationArcsec(at(entry.epoch), entry);
+}
+
+/** Carried in the B1950 frame, then precessed: README.md#the-two-witnesses. */
+function v70aPositionAt(astrometry: V70aAstrometry, epoch: number): SkyPosition {
+  const { eastArcsec, northArcsec } = polarToTangent(astrometry.pmArcsecYr, astrometry.pmPaDeg);
+  const carried = skyPositionAtEpoch(
+    { raDeg: astrometry.raB1950Deg, decDeg: astrometry.decB1950Deg },
+    { pmRaMasyr: eastArcsec * 1000, pmDecMasyr: northArcsec * 1000 },
+    B1950_JULIAN_YEAR,
+    epoch,
+  );
+  return unprecessRaDec(B1950_TO_J2000, carried);
 }
 
 export function witnessV70a(

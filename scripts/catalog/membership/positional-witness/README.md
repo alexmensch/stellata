@@ -60,8 +60,7 @@ those 1,046 lacks one.
 **V/70A** (`witnessV70a`) — the GJ cell's B1950 position, carried by its own
 total proper motion and position angle from B1950.0 to the entry's epoch in
 the B1950 frame, then precessed to J2000 with the IAU 1976 angles
-(`/src/astro-core/precession.ts`), through `v70aPositionAt`
-(`../../gliese-astrometry-pure.ts`). The entry's place is its mean position at
+(`/src/astro-core/precession.ts`). The entry's place is its mean position at
 J2000, or its observed cell at that cell's own epochs where it has no mean
 solution or the mean solution is a photocentre. The FK4 → FK5 frame terms (the E-terms of
 aberration, ≤ 0.34″, and the FK4 equinox offset, ~0.5″) are left out: they

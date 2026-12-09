@@ -226,8 +226,8 @@
       "overlap.inside": 56
     },
     "multiplicity": {
-      "binaryPairs": 15279,
-      "binaryMutualPairs": 7149,
+      "binaryPairs": 15277,
+      "binaryMutualPairs": 7148,
       "ccdmGroups": 12496,
       "ccdmResolved": 12390,
       "ccdmFlagged": 9449,
@@ -246,7 +246,7 @@
       "systemsWithCcdm": 517,
       "systemsWithGeometric": 44,
       "systemCcdmOpticalMembers": 967,
-      "systemGeometricLentDropped": 11,
+      "systemGeometricLentDropped": 10,
       "companionEclipsingPartner": 1530,
       "companionSimbadMultiple": 10407,
       "companionCcdm": 11362

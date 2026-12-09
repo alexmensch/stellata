@@ -48,7 +48,6 @@ export const MAS_TO_RAD = Math.PI / (180.0 * 3600.0 * 1000.0);
 // Julian Date of the J2000.0 epoch (2000 Jan 1.5 TT). Anchor for
 // JD-offset wire formats and the JD ↔ Julian-year converter in stage 6.
 export const J2000_JD = 2451545.0;
-export const J2000_JYEAR = 2000.0;
 
 // J2000 obliquity of the ecliptic (IAU) — the tilt between the ICRS
 // equatorial and ecliptic planes, about the +X (vernal equinox) axis.

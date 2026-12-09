@@ -185,18 +185,10 @@ scripts/catalog/
                                   V cascade, trigonometric tier of parallax;
                                   its B1950 astrometry feeds
                                   membership/positional-witness/.
-  gliese-astrometry-pure.ts       V/70A's B1950 position carried by its
-    (+ test)                      own motion to an epoch and precessed to
-                                  J2000 (v70aPositionAt), and the same
-                                  with the motion rotated into J2000
-                                  (v70aJ2000At). FK4 → FK5 terms left out:
-                                  membership/positional-witness/README.md#the-two-witnesses.
   gliese-fixture.ts               Test-only V/70A table text, its header
                                   written once for the spine/ and
                                   membership/ suites, and the GlieseRow
-                                  builder distance/ and parse/ suites use;
-                                  Gl 863.1 A (GL_863_1_A) for the V/70A
-                                  astrometry and binaries Gliese-route suites.
+                                  builder distance/ and parse/ suites use.
   catalog-lookup.ts (+ test)      Reads a built catalog back (loadCatalog) — the
                                   shared reader for verify-catalog, the frozen
                                   corpora, validate-simbad-sample, trace.
