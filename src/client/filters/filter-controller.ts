@@ -17,6 +17,7 @@ import {
   setStarKMultiplier as patchStarKMultiplier,
 } from './filter-state';
 import { type InstrumentName } from '../../astro-core/instruments';
+import { fovYRadOf } from '../frame/shared-uniforms';
 import type { DetailLevel, RenderStyle } from '../scene/declutter/scene-elements';
 import type { SceneDeclutter } from '../scene/declutter/scene-declutter';
 
@@ -134,7 +135,7 @@ export class FilterController {
     if (this.deps.camera.fov === fov) return;
     this.deps.camera.fov = fov;
     this.deps.camera.updateProjectionMatrix();
-    this.deps.uniforms.uFovYRad.value = (fov * Math.PI) / 180;
+    this.deps.uniforms.uFovYRad.value = fovYRadOf(fov);
     this.deps.refreshOrbitFloor();
     this.recomputeStarPxSizes();
   }

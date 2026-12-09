@@ -17,6 +17,11 @@ import { MIRROR_CAPACITY } from '../star-pipeline/local-pass/star-mirror-slots';
  *  planet glare's `uHideIdx`) naming no instance. */
 export const NO_INSTANCE = -1;
 
+/** `uFovYRad`'s value for a camera FOV in degrees. */
+export function fovYRadOf(fovDeg: number): number {
+  return (fovDeg * Math.PI) / 180;
+}
+
 export interface SharedUniformsOptions {
   pixelRatio: number;
   /** Camera vertical FOV in radians — mirrored from `camera.fov`
