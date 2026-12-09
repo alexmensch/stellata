@@ -191,7 +191,7 @@ describe('companionNames / companionLines', () => {
     expect(companionNames(0, ctxOf(rels))).toEqual(['Sirius B', 'Sirius C']);
   });
 
-  it('marks a no-light companion as not drawn, keeping its label', () => {
+  it('marks a no-light companion as of unknown brightness, keeping its label', () => {
     const flags = Uint8Array.from([0, 0, FLAG_NO_LIGHT, 0]);
     expect(companionNames(0, ctxOf(rels, { flags }))).toEqual([
       'Sirius B',
