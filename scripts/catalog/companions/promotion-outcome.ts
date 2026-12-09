@@ -36,7 +36,16 @@ export type RowOutcome =
   /** `ownStar`: the record is the row's star (`isRowStar`). */
   | { kind: 'pair-anchor'; ownStar: boolean };
 
-export type MintedBrightness = LitBrightness | { source: 'no_light' };
+export type MintedBrightness = LitBrightness | NoLightBrightness;
+
+export interface NoLightBrightness {
+  source: 'no_light';
+}
+
+export interface LitAbsmag {
+  absmag: number;
+  source: LitAbsmagSource;
+}
 
 export interface LitBrightness {
   source: LitAbsmagSource;

@@ -40,7 +40,7 @@ import { snapPhotometry } from '../multiplicity/system-coherence';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
-  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmagSource,
+  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass,
 } from './promotion-outcome';
@@ -103,7 +103,7 @@ export function companionCi(
 }
 
 
-export type CompanionAbsmag = { absmag: number; source: LitAbsmagSource } | { source: 'no_light' };
+export type CompanionAbsmag = LitAbsmag | NoLightBrightness;
 
 /** Absmag sources that measure THIS component's own light — the gate for
  *  the MS-from-own-absmag spectral re-derivation. `anchor_collocated`
@@ -372,7 +372,7 @@ function isNoLight(star: NamedStar | null): boolean {
   return star !== null && !recordHasLight(star.flags);
 }
 
-function deExtinctCompanionAbsmag(imputed: { absmag: number; source: LitAbsmagSource }, av: number): number {
+function deExtinctCompanionAbsmag(imputed: LitAbsmag, av: number): number {
   return companionAbsmagIsObserved(imputed.source) ? imputed.absmag - av : imputed.absmag;
 }
 
@@ -508,7 +508,7 @@ interface PhotometricFields {
 
 type MintPhotometry =
   | PhotometricFields & { kind: 'lit'; radius: RadiusResolution; brightness: LitBrightness; av: number }
-  | PhotometricFields & { kind: 'no-light'; brightness: { source: 'no_light' } };
+  | PhotometricFields & { kind: 'no-light'; brightness: NoLightBrightness };
 
 /** README.md#no-light-companions: every photometric field carries no measurement. */
 const NO_LIGHT_PHOTOMETRY: MintPhotometry = {
@@ -518,7 +518,7 @@ const NO_LIGHT_PHOTOMETRY: MintPhotometry = {
 
 function litPhotometry(
   row: MultiplesTsvRow,
-  imputed: { absmag: number; source: LitAbsmagSource },
+  imputed: LitAbsmag,
   rowSpectral: ResolvedSpectral,
   av: number,
 ): Extract<MintPhotometry, { kind: 'lit' }> {
