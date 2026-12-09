@@ -330,16 +330,16 @@ describe('FrameLoop — every camera- and exposure-derived slot equals its sourc
     };
     d.starPipeline.update = checkAt('compaction');
     (deps.webgpu.renderer as unknown as { render: () => void }).render = checkAt('draw');
-    return { ...h, sources, stale };
+    return { ...h, exposure, stale };
   }
 
   it('after the tick moves the camera, the exposure and the size window', () => {
-    const { loop, deps, sources, stale } = derivedHarness();
+    const { loop, deps, exposure, stale } = derivedHarness();
     const before = deps.camera.position.clone();
-    const exposureBefore = sources.exposure.getExposure();
+    const exposureBefore = exposure.getExposure();
     loop.start();
     expect(deps.camera.position.toArray()).toEqual([before.x + 1, before.y + 1, before.z]);
-    expect(sources.exposure.getExposure()).not.toBe(exposureBefore);
+    expect(exposure.getExposure()).not.toBe(exposureBefore);
     expect(stale).toEqual([]);
   });
 });

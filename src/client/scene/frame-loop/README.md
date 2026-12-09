@@ -169,9 +169,14 @@ disc shrunk several-fold at fast scrub. An entry above the lock reads
 which shared-uniform slots follow the camera or the exposure: `uCameraPos`,
 `uFovYRad`, `uSizeMin` / `uSizeMax`, `uOmegaPxArcsec2`, `uPhysSizeWindowPc`,
 and `ExposureController`'s five. Each maps to its source — the camera, or
-the owner's own answer (`ExposureController.getExposure`,
-`StarFrame.physSizeWindowPc`) — so a slot added to that set is a line
-there, not a second list.
+the owner's own answer (`StarFrame.physSizeWindowPc`).
+
+**The exposure half is complete by construction**: its five entries read
+`ExposureController.slotValues()`, the same record the controller's own
+write applies, and are typed over `ExposureUniforms` with no optional key,
+so a slot added to the controller fails to compile until it has an entry
+here. **The camera half is a convention**: no type names "the slots that
+follow the camera", so a new one is added to `CAMERA_DERIVED_SLOTS` by hand.
 
 `frame-loop.test.ts` runs a tick over the real uniform map, the real TSL
 node mirror and a real `ExposureController`, moves each source at the step

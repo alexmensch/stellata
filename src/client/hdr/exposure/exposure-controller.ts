@@ -26,6 +26,8 @@ export interface ExposureUniforms {
   uCullMag: { value: number };
 }
 
+export type ExposureSlotValues = { [K in keyof ExposureUniforms]: number };
+
 export interface ExposureControllerDeps {
   uniforms: ExposureUniforms;
   /** Fired on user-driven changes (instrument, EV) so URL sync and the
@@ -106,13 +108,20 @@ export class ExposureController {
     return sceneExposure(this.getLimitMag(), this.dm, this.ev);
   }
 
+  slotValues(): ExposureSlotValues {
+    return {
+      uExposure: this.getExposure(),
+      uOmegaSummationArcsec2: summationSolidAngleFor(this.instrument),
+      uLimitMag: this.getLimitMag(),
+      uThresholdMag: this.getThresholdMag(),
+      uCullMag: cullMagFor(this.getLimitMag()),
+    };
+  }
+
   private write(): void {
-    const u = this.deps.uniforms;
-    const limitMag = this.getLimitMag();
-    u.uLimitMag.value = limitMag;
-    u.uThresholdMag.value = thresholdMagFor(limitMag, this.ev);
-    u.uCullMag.value = cullMagFor(limitMag);
-    u.uExposure.value = this.getExposure();
-    u.uOmegaSummationArcsec2.value = summationSolidAngleFor(this.instrument);
+    const values = this.slotValues();
+    for (const k of Object.keys(values) as (keyof ExposureUniforms)[]) {
+      this.deps.uniforms[k].value = values[k];
+    }
   }
 }
