@@ -286,12 +286,12 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
 /** Every eclipsing record no earlier claimant took (../parse/gcvs/README.md): eclipsers surface as multi-star
  *  systems, not intrinsic-variable rings. */
 export function eclipsingClaims(
-  stars: Sorted<{ readonly varType: number }>,
+  stars: Sorted<{ readonly varType: number; readonly flags: number }>,
   claimed: ReadonlySet<number>,
 ): PrimaryClaims<Pick<MultiplicityCounts, 'eclipsingWinged'>> {
   const claims: number[] = [];
   stars.forEach((s, i) => {
-    if (s.varType === VAR_TYPE_ECLIPSING && !claimed.has(i)) claims.push(i);
+    if (s.varType === VAR_TYPE_ECLIPSING && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
   });
   return { claims, counts: { eclipsingWinged: claims.length } };
 }

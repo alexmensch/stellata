@@ -365,11 +365,15 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
 describe('binary-flags-pure / eclipsingClaims', () => {
   it('claims each eclipsing record no earlier claimant took, and counts only those', () => {
     const stars = enterPhase('sorted', [
-      { varType: VAR_TYPE_ECLIPSING },
-      { varType: VAR_TYPE_ECLIPSING },
-      { varType: 0 },
+      { varType: VAR_TYPE_ECLIPSING, flags: 0 },
+      { varType: VAR_TYPE_ECLIPSING, flags: 0 },
+      { varType: 0, flags: 0 },
     ]);
     expect(eclipsingClaims(stars, new Set([1]))).toEqual({ claims: [0], counts: { eclipsingWinged: 1 } });
+  });
+  it('never claims a no-light record, which is not drawn', () => {
+    const stars = enterPhase('sorted', [{ varType: VAR_TYPE_ECLIPSING, flags: FLAG_NO_LIGHT }]);
+    expect(eclipsingClaims(stars, new Set())).toEqual({ claims: [], counts: { eclipsingWinged: 0 } });
   });
 });
 
