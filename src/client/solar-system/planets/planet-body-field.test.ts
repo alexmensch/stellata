@@ -34,6 +34,7 @@ import { DEFAULT_FILTER } from '../../filters/filter-state';
 import { instrumentLimitMag } from '../../../astro-core/instruments';
 import { cullMagFor, exposureForMagLimit } from '../../hdr/exposure/exposure-epoch';
 import { makePlanetFieldUniforms } from './planet-field-uniforms-fixture';
+import { discRadiusKm } from './spheroid-pure';
 
 const STUB_LIMIT_MAG = instrumentLimitMag(DEFAULT_FILTER.instrument);
 
@@ -64,18 +65,20 @@ function hostRelPositions(f: PlanetBodyField, host: number): number[] | null {
   return out;
 }
 
+const JUPITER_DISC_PC = discRadiusKm(SOL_BODIES.find((b) => b.name === 'Jupiter')!) * KM_PC;
+
 describe('cullDistancePc', () => {
   it('returns zero for a host with no reflectance proxy', () => {
     expect(cullDistancePc(4.83, 0, 6.5)).toBe(0);
   });
 
   it('reproduces Jupiter-from-Sol at a 6.5 cull bound (~290 AU)', () => {
-    // Jupiter: p=0.538, R=69911 km, a=5.203 AU. Sol M=4.83. 6.5 is an
+    // Jupiter: p=0.538, disc radius from the table, a=5.203 AU. Sol M=4.83. 6.5 is an
     // arbitrary bound for exercising the closed form, not the shipped
     // one; 290 AU is comfortably sub-parsec and within the focus zoom
     // range.
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const d = cullDistancePc(4.83, refl, 6.5);
     const dAu = d / AU_PC;
@@ -85,7 +88,7 @@ describe('cullDistancePc', () => {
 
   it('grows with the cull magnitude (deeper bound → see further)', () => {
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const naked = cullDistancePc(4.83, refl, 6.5);
     const all = cullDistancePc(4.83, refl, 15);
@@ -99,7 +102,7 @@ describe('cullDistancePc', () => {
     // gets a smaller cull distance because the host illumination is
     // weaker.
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const sunCull = cullDistancePc(4.83, refl, 6.5);
     const fainterCull = cullDistancePc(7.0, refl, 6.5);
