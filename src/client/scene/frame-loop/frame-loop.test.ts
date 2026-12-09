@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { DEFAULT_FILTER } from '../../filters/filter-state';
-import { buildSharedUniforms, fovYRadOf, NO_INSTANCE } from '../../frame/shared-uniforms';
+import { buildSharedUniforms, NO_INSTANCE } from '../../frame/shared-uniforms';
 import { ExposureController } from '../../hdr/exposure/exposure-controller';
 import { makeHdrEmitterUniforms } from '../../hdr/hdr-emitter-uniforms';
 import { tToJdUt, VirtualClock } from '../../solar-system/time/time';
@@ -289,7 +289,7 @@ describe('FrameLoop — every camera- and exposure-derived slot equals its sourc
     const h = harness();
     const { deps, loop } = h;
     const shared = buildSharedUniforms({
-      pixelRatio: 2, fovYRad: fovYRadOf(deps.camera.fov), viewportW: 1600, viewportH: 900,
+      pixelRatio: 2, fovYRad: THREE.MathUtils.degToRad(deps.camera.fov), viewportW: 1600, viewportH: 900,
       hdr: makeHdrEmitterUniforms(),
     });
     const registry = buildSharedUniformNodes(shared);

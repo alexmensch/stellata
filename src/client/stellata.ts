@@ -84,7 +84,7 @@ import { SceneDeclutter } from './scene/declutter/scene-declutter';
 import { FrameLoop } from './scene/frame-loop/frame-loop';
 import { StarPipeline } from './star-pipeline/star-pipeline';
 import { StarFrame } from './star-pipeline/star-frame/star-frame';
-import { buildSharedUniforms, fovYRadOf, type SharedUniforms } from './frame/shared-uniforms';
+import { buildSharedUniforms, type SharedUniforms } from './frame/shared-uniforms';
 import { FloatingOrigin } from './frame/floating-origin';
 import { ExtinctionAttachment } from './star-pipeline/extinction/extinction-attachment';
 import { BinariesAttachment } from './binaries/binaries-attachment';
@@ -275,7 +275,7 @@ export class Stellata {
 
     const sharedUniforms = buildSharedUniforms({
       pixelRatio: this.renderer.getPixelRatio(),
-      fovYRad: fovYRadOf(this.camera.fov),
+      fovYRad: THREE.MathUtils.degToRad(this.camera.fov),
       viewportW: window.innerWidth,
       viewportH: window.innerHeight,
       hdr: this.hdr.emitterUniforms,

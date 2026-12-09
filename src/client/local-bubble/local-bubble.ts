@@ -150,7 +150,7 @@ export function createLocalBubbleLabel(
         ctx.getWorldOffset(),
         ctx.camera.position,
         window.innerHeight,
-        ctx.camera.fov * Math.PI / 180,
+        THREE.MathUtils.degToRad(ctx.camera.fov),
       ),
   });
 }

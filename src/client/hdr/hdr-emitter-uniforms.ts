@@ -46,7 +46,7 @@ export function makeHdrEmitterUniforms(): HdrEmitterUniforms {
     uHighlightDesat: { value: HIGHLIGHT_DESAT },
     uExposure: { value: BASE_EPOCH_EXPOSURE },
     uOmegaPxArcsec2: {
-      value: pixelSolidAngleArcsec2(angularToPx(1000, (DEFAULT_FOV * Math.PI) / 180)),
+      value: pixelSolidAngleArcsec2(angularToPx(1000, THREE.MathUtils.degToRad(DEFAULT_FOV))),
     },
     uOmegaSummationArcsec2: { value: DEFAULT_SUMMATION_ARCSEC2 },
   };
