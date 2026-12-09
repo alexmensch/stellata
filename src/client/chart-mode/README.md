@@ -198,7 +198,10 @@ The disc-pass branch hard-clips at `vAppMag > uLimitMag` (no soft
 taper, since a sub-pixel fade-in band reads as a hard cutoff anyway
 on a paper chart). Chart reads the *instrument* limit, not the
 trim-following `uThresholdMag`: it is deliberately non-photometric and
-inherits no exposure state at all.
+inherits no exposure state at all. The EV trim is frozen while chart is on —
+the slider and its reset link are disabled and `+` / `-` / `=` and R leave it
+alone, so leaving chart restores it
+([The EV trim freezes in chart mode](../ui/README.md#the-ev-trim-freezes-in-chart-mode)).
 
 ## Chart treatments — Milky Way isobar + cloud outlines
 

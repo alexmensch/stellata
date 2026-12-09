@@ -840,6 +840,7 @@ input[type="range"]::-moz-range-thumb {
   border: none;
   border-radius: 0;
 }
+input[type="range"]:disabled { opacity: 0.45; cursor: default; }
 
 .range-row {
   display: grid;

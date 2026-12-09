@@ -11,6 +11,7 @@ import {
   makeDoubleTapGate,
 } from './keyboard-shortcuts-pure';
 import { steppedEv } from '../hdr/exposure/exposure-epoch';
+import { trimEv } from './ev-trim';
 import { toggleFullscreen } from './fullscreen';
 import { toggleControlsHidden } from './controls-hidden';
 
@@ -253,15 +254,15 @@ export function bindKeyboardShortcuts(
         e.preventDefault();
         break;
       case '+':
-        stellata.exposure.setEv(steppedEv(stellata.exposure.getEv(), +1));
+        trimEv(stellata, steppedEv(stellata.exposure.getEv(), +1));
         e.preventDefault();
         break;
       case '-':
-        stellata.exposure.setEv(steppedEv(stellata.exposure.getEv(), -1));
+        trimEv(stellata, steppedEv(stellata.exposure.getEv(), -1));
         e.preventDefault();
         break;
       case '=':
-        stellata.exposure.setEv(0);
+        trimEv(stellata, 0);
         e.preventDefault();
         break;
     }
@@ -286,7 +287,7 @@ function cycleDetailLevel(stellata: Stellata) {
 // Calls the same APIs the per-row reset buttons in controls.ts use.
 function resetCameraSection(stellata: Stellata) {
   stellata.setCameraFov(DEFAULT_FOV);
-  stellata.exposure.setEv(0);
+  trimEv(stellata, 0);
   stellata.filters.setStarKMultiplier(stellata.filters.getStarKMultiplierDefault());
 }
 

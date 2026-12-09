@@ -46,8 +46,8 @@ registry only describes what to display.
 | `F` `F` | Double-tap: toggle browser fullscreen (`fullscreen.ts`) — works in every mode. Single `F` opens Find in observe mode only, deferred by the double-tap window so the second press can take fullscreen instead. `F` is the only key left with that deferral. |
 | `U` | Show/hide the controls — the top-right stack and the bottom-left Instruments panel (`controls-hidden.ts`) |
 | `K` | Open the display-calibration screen (`../calibration/README.md`) — also reachable from the panel's Camera section |
-| `+` / `-` | EV trim ± one 1/3-stop grid step (`steppedEv`; clamped to ±`EV_MAX_STOPS` by `ExposureController.setEv`) |
-| `=` | Reset the EV trim to 0 |
+| `+` / `-` | EV trim ± one 1/3-stop grid step (`steppedEv`; clamped to ±`EV_MAX_STOPS` by `ExposureController.setEv`). Inert in chart mode ([The EV trim freezes in chart mode](#the-ev-trim-freezes-in-chart-mode)) |
+| `=` | Reset the EV trim to 0. Inert in chart mode, like `+` / `-` |
 | `?` | Open the keyboard-shortcuts help modal (the full shortcut list) |
 | `Esc` | Priority chain below: modal close → cascade (observe→navigate → clear destination → clear focus, uniform across focusable kinds) |
 
@@ -132,8 +132,9 @@ The shared `bindRelocateModal` helper closes on:
 
 R resets only the sliders under the panel's Camera section — FOV, EV trim,
 exaggeration — by calling the same APIs that the per-row reset link buttons
-use: `setCameraFov(DEFAULT_FOV)`, `setEv(0)`,
-`setStarKMultiplier(getStarKMultiplierDefault())`. Instrument / focus /
+use: `setCameraFov(DEFAULT_FOV)`, `trimEv(stellata, 0)`,
+`setStarKMultiplier(getStarKMultiplierDefault())`. In chart mode the EV leg
+is a no-op, so R resets FOV and exaggeration and leaves the frozen trim alone. Instrument / focus /
 overlays / camera position are deliberately *not* touched — those are user
 choices, not "default view" state.
 
@@ -227,7 +228,7 @@ preserved-but-frozen, and the panel CSS leans on the standard
   keyed to a class only the retired `showConstellation` toggle ever set, so
   the constellation picker is now always enabled.
 
-Two specific freezes use this:
+Three specific freezes use this:
 
 - **Not in observe mode** disables `#show-chart` — chart mode is
   observe-only, and `f.chart` is preserved across the freeze.
@@ -238,15 +239,26 @@ Two specific freezes use this:
   Both ride `'focus'` / `'cameraMode'`
   rather than the per-frame path, since neither turns on camera distance any
   more.
+- **Chart mode** disables the EV slider and its reset link
+  ([The EV trim freezes in chart mode](#the-ev-trim-freezes-in-chart-mode)), riding `'filter'`;
+  `input[type="range"]:disabled` carries the fade.
 
-The third — chart mode freezing the galactic-glow checkbox — went with that
-checkbox: the band is physical light on the declutter floor, not an
-overlay, so there is no longer a value to preserve across the flip.
-
-**Put the explanatory `title` on the row, not the disabled control.** Both
-`#show-chart-row` and `#coord-sphere-row` carry it on the wrapper: a disabled
+**Put the explanatory `title` on the row, not the disabled control.**
+`#show-chart-row`, `#coord-sphere-row` and `#ev-row` carry it on the wrapper: a disabled
 form control suppresses pointer events in some engines, so a tooltip attached
 to it goes quiet exactly when it is the only thing explaining the state.
+
+## The EV trim freezes in chart mode
+
+Chart is non-photometric ([Chart-mode disc rendering](../chart-mode/README.md#chart-mode-disc-rendering--flat-hard-edged--per-vertex-aa)),
+so the trim has nothing to act on there. `ev-trim.ts` owns the rule:
+`evTrimFrozen(filter)` is true while `chart` is on, and `trimEv` is the one
+user-facing EV writer — the slider, its reset link, `+` / `-` / `=` and R all
+call it, and it does nothing while frozen. The trim itself is kept, so
+leaving chart restores it. URL restore is the one other `setEv` caller: it
+restores state rather than trimming it. `ev-trim.test.ts` pins that list of
+writers by reading the source, so a new control that calls `setEv` directly
+fails the suite.
 
 ## Reverse-sync (DOM ← FilterState)
 
