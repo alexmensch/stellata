@@ -369,7 +369,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
     const primaryAppMag = apparentMagnitude(makeFixture().absoluteMags[0], 900);
     const limitMag = primaryAppMag + 1;
-    const visibleThreshold = primaryAppMag + 1;
+    const visibleThreshold = primaryAppMag;
     const trimmedThreshold = primaryAppMag - 2;
     const suppressAt = (threshold: number, chart: boolean) => {
       const fx = makeFixture();
@@ -377,9 +377,9 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
         t, camera, drawCutoffMag(limitMag, threshold, chart), 1080, 0.8);
       return fx.compositeSuppress[2];
     };
-    expect(suppressAt(visibleThreshold, true)).toBe(1);
-    expect(suppressAt(trimmedThreshold, true)).toBe(1);
+    expect(suppressAt(visibleThreshold, false)).toBe(1);
     expect(suppressAt(trimmedThreshold, false)).toBe(0);
+    expect(suppressAt(trimmedThreshold, true)).toBe(1);
   });
 
   it('collapse of a MISMATCHED pair anchors on baseDiffPc, not the baked slot diff', () => {
