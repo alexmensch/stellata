@@ -180,7 +180,7 @@ and the full-Moon calibration (−12.7) anchors the underlying flux.
 
 ### Apparent-magnitude formula
 
-For a planet of geometric albedo `p` and equatorial radius `R`, with
+For a planet of geometric albedo `p` and disc radius `R`, with
 the viewer at distance `d_vp` from the planet and the host at `d_hp`
 from the planet:
 
@@ -189,6 +189,14 @@ m_host_at_planet = M_host + 5·log10(d_hp / 10pc)
 m_planet         = m_host_at_planet
                  − 2.5·log10( p · (R/d_vp)² · φ(α) )
 ```
+
+**`R` is `planets/spheroid-pure.ts:discRadiusKm`, `R_eq·√(1 − f)`, never
+`radiusKm`**: the equator-on disc's area-equivalent radius, the one
+[Mallama 2017](/data/papers/index.md#mallama2017) Eq. 4 defines `p` against (Saturn's
+"average disk radius … 57,240 km including oblateness"). Pairing `p` with
+the equatorial radius over-states a giant's flux by `1/(1 − f)` — Saturn
+0.11 mag. The resolved mesh needs no such term: it draws the true spheroid,
+whose equator-on area is that same disc.
 
 The viewer→host distance cancels out of the physical formula and must
 not appear in either the shader or the CPU mirror: observe mode parks

@@ -29,6 +29,7 @@ import {
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { angleBetweenRad } from '../../../astro-core/angles';
 import { MESH_FADE_MIN_PX } from './mesh-crossfade';
+import { discRadiusKm } from './spheroid-pure';
 import {
   orbitPlaneNormalInto,
   orbitalPlaneNormalFor,
@@ -123,6 +124,9 @@ const INSTANCE_ATTR_SPECS = attrSpecs({
   localRel: { dims: 3 },
   hostLocalPos: { dims: 3 },
   radius: { dims: 1 },
+  /** The glare's reflected-flux radius (`discRadiusKm`); `radius` is the
+   *  equatorial one the shadow casters and the mesh read. */
+  discRadius: { dims: 1 },
   colour: { dims: 3 },
   solidity: { dims: 1 },
   albedo: { dims: 1 },
@@ -356,7 +360,7 @@ export class PlanetBodyField {
     let brightestReflectance = 0;
     for (const planet of ps.planets) {
       const aPc = planet.semiMajorAxisAu * AU_PC;
-      const RoverA = (planet.radiusKm * KM_PC) / Math.max(aPc, 1e-30);
+      const RoverA = (discRadiusKm(planet) * KM_PC) / Math.max(aPc, 1e-30);
       const phiZero = alphaZeroPhaseFactor(planet.phaseCoefficients);
       const ringMax = maxRingSystemFluxFactor(
         planet.rings?.systemPhotometry, planet.phaseCoefficients,
@@ -782,18 +786,17 @@ export class PlanetBodyField {
     const phi =
       phaseFactorAt(planet.phaseCoefficients, alpha) +
       this.ringFluxOf(host, planetIdx, alpha, dvx, dvy, dvz);
-    const radiusPc = planet.radiusKm * KM_PC;
     const appMag = planetApparentMagnitude(
       host.hostAbsmag,
       dVp,
       dHp,
       planet.albedo,
-      radiusPc,
+      discRadiusKm(planet) * KM_PC,
       phi,
     );
     return {
       appMag, planetX, planetY, planetZ, dVp,
-      physDiscPx: this.physDiscPx(radiusPc, dVp),
+      physDiscPx: this.physDiscPx(planet.radiusKm * KM_PC, dVp),
     };
   }
 
@@ -1001,7 +1004,7 @@ export class PlanetBodyField {
     const i = instanceIdx - host.startInstance;
     const { appMag, dVp } = this.evalPlanetView(host, i, cameraPosLocal);
     if (dVp <= 0 || appMag > this.drawCutoffMag()) return 0;
-    return this.discPixelSize(host.ps.planets[i].radiusKm * KM_PC, dVp, appMag);
+    return this.discPixelSize(discRadiusKm(host.ps.planets[i]) * KM_PC, dVp, appMag);
   }
 
   /** Physical (true angular-diameter) disc size in px, excluding the
@@ -1369,8 +1372,7 @@ export class PlanetBodyField {
       if (!projectToScreenInto(v, camera, viewportW, viewportH, screen)) return;
       const pxDist = Math.hypot(cursorX - screen[0], cursorY - screen[1]);
 
-      const radiusPc = host.ps.planets[i].radiusKm * KM_PC;
-      const pxSize = this.discPixelSize(radiusPc, dVp, appMag);
+      const pxSize = this.discPixelSize(discRadiusKm(host.ps.planets[i]) * KM_PC, dVp, appMag);
       const hitRadius = discHitRadiusPx(pxSize);
 
       if (pxDist > enclosureRadiusPx(hitRadius, pxThreshold)) return;
@@ -1556,6 +1558,7 @@ export class PlanetBodyField {
     for (let i = 0; i < host.count; i++) {
       const planet = host.ps.planets[i];
       this.bufs.radius[baseScalar + i] = planet.radiusKm * KM_PC;
+      this.bufs.discRadius[baseScalar + i] = discRadiusKm(planet) * KM_PC;
       this.bufs.colour[baseVec3 + i * 3 + 0] = planet.colour[0];
       this.bufs.colour[baseVec3 + i * 3 + 1] = planet.colour[1];
       this.bufs.colour[baseVec3 + i * 3 + 2] = planet.colour[2];

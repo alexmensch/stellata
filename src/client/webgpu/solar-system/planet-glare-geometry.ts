@@ -32,7 +32,7 @@ export interface PlanetGlareBuild {
 }
 
 /**
- * Interleave `colour.rgb + solidity` and `radius, albedo, hostAbsmag, c7`
+ * Interleave `colour.rgb + solidity` and `discRadius, albedo, hostAbsmag, c7`
  * into their vec4s. Every scalar here is written by the field's
  * `writeHostStaticAttributes` alone, so this runs on a layout change only.
  *
@@ -53,7 +53,7 @@ export function packGlareLayout(
     cs[i * 4 + 1] = bufs.colour[i * 3 + 1];
     cs[i * 4 + 2] = bufs.colour[i * 3 + 2];
     cs[i * 4 + 3] = bufs.solidity[i];
-    body[i * 4 + 0] = bufs.radius[i];
+    body[i * 4 + 0] = bufs.discRadius[i];
     body[i * 4 + 1] = bufs.albedo[i];
     body[i * 4 + 2] = bufs.hostAbsmag[i];
     body[i * 4 + 3] = bufs.phaseC[i];

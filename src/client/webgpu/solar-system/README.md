@@ -143,7 +143,7 @@ buffers, so it is the one surface that builds a geometry of its own.
 | `iHostLocalPos`, `iLocalRel` | vec3 each | the field's arrays, by reference |
 | `iPhaseCoefsA`, `iPhaseCoefsB` | vec4 each | the field's arrays, by reference |
 | `iColourSolidity` | `colour.rgb`, `solidity` | packed |
-| `iBody` | `radiusPc`, `albedoP`, `hostAbsmag`, `c7` | packed |
+| `iBody` | `discRadiusPc` (`discRadiusKm`, the radius the albedo is defined against), `albedoP`, `hostAbsmag`, `c7` | packed |
 | `iDyn` | `ringFlux`, `eclipseDim` | packed, per frame |
 
 Only Mercury carries a degree-7 phase term, so `c7` rides `iBody.w`

@@ -19,6 +19,7 @@ function makeBuffers(capacity: number): PlanetGlareBuffers {
     localRel: per(3),
     hostLocalPos: per(3),
     radius: per(1),
+    discRadius: per(1),
     colour: per(3),
     solidity: per(1),
     albedo: per(1),
@@ -97,7 +98,7 @@ describe('the WebGPU reflected-glare layer', () => {
     const b = state.bufs;
     b.colour.set([0.1, 0.2, 0.3], 3);
     b.solidity[1] = 0.4;
-    b.radius[1] = 5;
+    b.discRadius[1] = 5;
     b.albedo[1] = 6;
     b.hostAbsmag[1] = 7;
     b.phaseC[1] = 8;
@@ -201,7 +202,7 @@ describe('the WebGPU reflected-glare layer', () => {
     // only place the new body's albedo and radius can land.
     const { layer, state } = makeLayer(8, 1);
     draw(layer);
-    state.bufs.radius[1] = 11;
+    state.bufs.discRadius[1] = 11;
     state.bufs.albedo[1] = 12;
     state.count = 2;
     state.layout++;

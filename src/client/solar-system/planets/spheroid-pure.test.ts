@@ -1,6 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { SOL_PLANETS } from '../planet-system';
-import { polarRadiusRatio } from './spheroid-pure';
+import { discRadiusKm, polarRadiusRatio } from './spheroid-pure';
+
+describe('discRadiusKm', () => {
+  it('is Saturn’s 57,240 km — the disc Mallama 2017 Eq. 4 defines its albedo against', () => {
+    const saturn = SOL_PLANETS.find((p) => p.name === 'Saturn')!;
+    expect(Math.round(discRadiusKm(saturn))).toBe(57240);
+  });
+
+  it('is radiusKm for a body with no published flattening', () => {
+    expect(discRadiusKm({ radiusKm: 6052 })).toBe(6052);
+  });
+});
 
 describe('polarRadiusRatio', () => {
   it('is 1 for a body with no published flattening', () => {
