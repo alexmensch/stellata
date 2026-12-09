@@ -238,7 +238,8 @@ Per-row gates and resolution:
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
 - <a id="no-light-companions"></a>**No-light companions.** A row whose
-  photometry is the system's (`athyg_system_inherited`), with no Δmag, no
+  photometry is the system's (`athyg_system_inherited`), with no usable
+  Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
   orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
   `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
