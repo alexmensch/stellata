@@ -1437,6 +1437,11 @@ describe('buildMembership — the pair rule', () => {
     expect(disposed.pairReview).toEqual([]);
     expect(codes(disposed)['merge.pair.disposed']).toBe(1);
   });
+
+  it('refuses a derived-only edit on a record the pair rule moved', () => {
+    const t = { ...pairTables, cns5: [...pairTables.cns5, { cns5: 9, gj: '900', gjComp: null, gaiaSourceId: '5050', hip: 90, astrometry: null }] };
+    expect(() => buildMembership({ ...pairInput, tables: t })).toThrow(/is a pair-rule record/);
+  });
 });
 
 describe('buildMembership — derived-only edits', () => {
