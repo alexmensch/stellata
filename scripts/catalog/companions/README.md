@@ -71,7 +71,10 @@ scripts/catalog/companions/
   blend-value-gate.test.ts        The built catalogue's no-light companions,
                                   pinned toBe(N) and ratcheted down as
                                   curation gives them light of their own
-                                  (#no-light-companions); self-skips
+                                  (#no-light-companions), and the lit
+                                  `athyg_system_inherited` companions
+                                  shipping brighter than their primary,
+                                  pinned the same way; self-skips
                                   without a built catalogue.
   multiples-fixture.ts            Default-valued MultiplesTsvRow factory.
                                   A module, NOT an export from
