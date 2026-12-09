@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
-import { calibrateGaiaRow } from './calibrated-row-pure';
+import { calibrateGaiaRow, onCommonFooting } from './calibrated-row-pure';
 import { elBadryF } from './error-inflation-pure';
 
 describe('calibrateGaiaRow', () => {
@@ -26,5 +26,37 @@ describe('calibrateGaiaRow', () => {
     const row = calibrateGaiaRow(gaiaAstrometryRow({ gMag: 12 }));
     expect(row.parallaxMas).toBeNull();
     expect(row.parallaxCalibration).toEqual({ kind: 'no-parallax' });
+  });
+});
+
+describe('onCommonFooting', () => {
+  const faint = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 9.002, parallaxErrorMas: 0.017, gMag: 11.8 }));
+
+  it('keeps both rows calibrated where both took each step', () => {
+    const other = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 9.1, parallaxErrorMas: 0.02, gMag: 12.4 }));
+    expect(onCommonFooting(faint, other)).toEqual([
+      { parallaxMas: faint.parallaxMas, parallaxErrorMas: faint.parallaxErrorMas },
+      { parallaxMas: other.parallaxMas, parallaxErrorMas: other.parallaxErrorMas },
+    ]);
+  });
+
+  it('compares published values when one side is too bright for both steps: γ¹ For A at G 5.86', () => {
+    const bright = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 8.9169, parallaxErrorMas: 0.0285, gMag: 5.86 }));
+    expect(onCommonFooting(bright, faint)).toEqual([
+      { parallaxMas: 8.9169, parallaxErrorMas: 0.0285 },
+      { parallaxMas: 9.002, parallaxErrorMas: 0.017 },
+    ]);
+  });
+
+  it('shares the zero-point but not the inflation when one side sits at G 6–7: 27 G. Eri A at G 6.37', () => {
+    const bright = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 25.5427, parallaxErrorMas: 0.1697, gMag: 6.37 }));
+    expect(onCommonFooting(bright, faint)).toEqual([
+      { parallaxMas: bright.parallaxMas, parallaxErrorMas: 0.1697 },
+      { parallaxMas: faint.parallaxMas, parallaxErrorMas: 0.017 },
+    ]);
+  });
+
+  it('has nothing to compare against a position-only row', () => {
+    expect(onCommonFooting(faint, calibrateGaiaRow(gaiaAstrometryRow({ gMag: 12 })))).toBeNull();
   });
 });

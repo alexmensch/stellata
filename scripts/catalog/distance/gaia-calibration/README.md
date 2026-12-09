@@ -12,7 +12,7 @@ the calibrated pair.
 |---|---|
 | `zero-point-pure.ts` | `lindegrenZeroPoint`: the parallax bias Z5 / Z6 of [Lindegren 2021](/data/papers/index.md#lindegren2021), Tables 9 and 10, eq. (A.1), and its range |
 | `error-inflation-pure.ts` | `elBadryInflation`: the error factor f(G) of [El-Badry 2021](/data/papers/index.md#elbadry2021), eq. 16, its range, and `elBadryFitSample`, whether a source meets the fit's sample cuts |
-| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration` |
+| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration`; `onCommonFooting`: two rows' parallaxes made comparable ([Comparing two rows](#comparing-two-rows)) |
 
 ## The zero-point
 
@@ -46,3 +46,15 @@ gets f(G), and its lineage marks the factor a lower limit
 ([Astrometry lineage](/scripts/binaries/astrometry/README.md#astrometry-lineage)).
 The RUWE threshold is `GAIA_RUWE_UNRELIABLE_THRESHOLD` from
 `../gaia-distrust.ts`.
+
+## Comparing two rows
+
+**A comparison of two Gaia parallaxes keeps a step only where both rows took
+it** (`onCommonFooting`): the zero-point where both are in its range, the
+inflation where both are, otherwise each side's published value. A row
+outside a step's range still carries Gaia's bias or under-stated error, just
+unmodelled, so correcting one side alone opens a gap neither measurement
+shows: γ¹ For B alone taking −0.023 mas moved the pair's parallax gap from
+2.56σ to 3.10σ. Binaries Stage 5 compares every pair of Gaia rows this way
+([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows)); a single
+row's distance keeps both steps.

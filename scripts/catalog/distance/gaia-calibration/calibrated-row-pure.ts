@@ -36,3 +36,22 @@ export function calibrateGaiaRow(row: GaiaAstrometryRow): CalibratedGaiaRow {
   };
   return Object.freeze(calibrated);
 }
+
+export interface FootedParallax {
+  readonly parallaxMas: number;
+  readonly parallaxErrorMas: number | null;
+}
+
+/** Two rows' parallaxes with each calibration step kept only where both rows took it; null when either has no parallax. */
+export function onCommonFooting(a: CalibratedGaiaRow, b: CalibratedGaiaRow): readonly [FootedParallax, FootedParallax] | null {
+  const ca = a.parallaxCalibration;
+  const cb = b.parallaxCalibration;
+  if (ca.kind === 'no-parallax' || cb.kind === 'no-parallax') return null;
+  const zeroPointShared = ca.zeroPoint.kind === 'applied' && cb.zeroPoint.kind === 'applied';
+  const inflationShared = ca.inflation.kind === 'applied' && cb.inflation.kind === 'applied';
+  const footed = (row: CalibratedGaiaRow, c: Extract<GaiaParallaxCalibration, { kind: 'calibrated' }>): FootedParallax => ({
+    parallaxMas: zeroPointShared ? row.parallaxMas! : c.publishedParallaxMas,
+    parallaxErrorMas: inflationShared ? row.parallaxErrorMas : c.publishedErrorMas,
+  });
+  return [footed(a, ca), footed(b, cb)];
+}
