@@ -72,7 +72,10 @@ sampling.
 Surface-brightness ratios stay implicit: each star is its own
 instance with its own absmag, and dimming the back's flux by the
 geometric area fraction gives the right composite when the two
-sum additively in the glow pass. Limb darkening is not modelled
+sum additively in the glow pass. A pair with a
+[no-light](../../star-pipeline/README.md#no-light-stars) member is never
+cached: neither its light nor its radius is measured, so there is no disc
+to occlude with and no flux to dim. Limb darkening is not modelled
 (uniform disc surface brightness).
 
 #### Anti-strobe smoothing

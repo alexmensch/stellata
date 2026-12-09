@@ -13,14 +13,16 @@ import {
   type BoundaryArtifact,
   type FadeSample,
 } from '../../../src/catalog-format/boundaries/boundaries-artifact-pure';
+import { recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
 
-/** The per-record inputs the fade table needs: where the star is and how
- *  bright it looks from Sol. */
+/** The per-record inputs the fade table needs: where the star is, how
+ *  bright it looks from Sol, and whether it has a measured brightness. */
 export interface BoundaryFadeStar {
   x: number;
   y: number;
   z: number;
   absmag: number;
+  flags: number;
 }
 
 /** The boundaries stage's count block. */
@@ -61,6 +63,7 @@ export function collectFadeSamples(
 ): FadeSample[] {
   const samples: FadeSample[] = [];
   for (const s of stars) {
+    if (!recordHasLight(s.flags)) continue;
     const distPc = Math.hypot(s.x, s.y, s.z);
     if (distPc === 0) continue;
     const nearestDeg = distanceToNearestEdgeDeg(raDecFromUnitVector({

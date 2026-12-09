@@ -83,6 +83,7 @@ function rig() {
       positions: new Float32Array(COUNT * 3),
       velocities: new Float32Array(COUNT * 3),
       absmag: new Float32Array(COUNT),
+      flags: new Uint8Array(COUNT),
       physicalRadius: new Float32Array(COUNT),
     },
     basePositions: new Float32Array(COUNT * 3),

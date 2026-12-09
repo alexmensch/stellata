@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { softOrbitFloor } from '../camera/focus/focus-controller';
-import type { FocusableProvider } from '../camera/focus/focus-target';
+import { EVERY_OBJECT_FOCUSABLE, type FocusableProvider } from '../camera/focus/focus-target';
 import { parkDistance } from '../camera/focus/focus-transition';
 import { createCloudFocusProvider } from '../focus-card/cloud-focus-provider';
 import type { FocusCardProvider } from '../focus-card/focus-card-types';
@@ -141,6 +141,7 @@ export function createCloudKindModule(): CloudKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => layer?.focusCenterAbsInto(idx, out) ?? false,
       localPositionInto: (idx, out) =>
         layer?.cloudLocalPositionInto(idx, ctx!.getWorldOffset(), out) ?? false,

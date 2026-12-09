@@ -25,6 +25,7 @@ export interface StarLayerSources {
   lumClassF32: Float32Array;
   distSol: Float32Array;
   teffApsis: Float32Array;
+  noLight: Float32Array;
   boundingSphereRadiusPc: number;
   /** The shell-owned attributes the forwarded tables wrap.
    *  See README.md#star-tables--every-per-star-field-is-a-storage-read. */
@@ -47,6 +48,7 @@ export function staticFieldSources(s: StarLayerSources): StaticFieldSources {
     iTeffApsis: s.teffApsis,
     iPulsRho: s.catalog.pulsRho,
     iPulsColorSwing: s.catalog.pulsColorSwing,
+    iNoLight: s.noLight,
   };
 }
 

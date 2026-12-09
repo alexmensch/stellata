@@ -12,8 +12,10 @@ import {
   FLAG_BINARY_COMPANION_ONLY,
   FLAG_BINARY_COMPANION_SYNTHETIC,
   FLAG_BINARY_PRIMARY,
+  FLAG_NO_LIGHT,
   FLAGS,
   RESERVED_FLAG_BITS,
+  recordHasLight,
   HEADER_LAYOUT,
   RECORD_LAYOUT,
   HEADER_FIELD_SIZES,
@@ -173,6 +175,15 @@ describe('catalog-pure / binary-format constants', () => {
     expect(FLAG_BINARY_COMPANION_ONLY).toBe(FLAGS.binaryCompanionOnly);
     expect(FLAG_BINARY_PRIMARY).toBe(FLAGS.binaryPrimary);
     expect(FLAG_BINARY_COMPANION_SYNTHETIC).toBe(FLAGS.binaryCompanionSynthetic);
+    expect(FLAG_NO_LIGHT).toBe(FLAGS.noLight);
+  });
+
+  it('recordHasLight reads the no-light bit alone', () => {
+    expect(FLAG_NO_LIGHT).toBe(0x40);
+    expect(recordHasLight(0)).toBe(true);
+    expect(recordHasLight(0xff & ~FLAG_NO_LIGHT)).toBe(true);
+    expect(recordHasLight(FLAG_NO_LIGHT)).toBe(false);
+    expect(recordHasLight(FLAG_NO_LIGHT | FLAG_BINARY_COMPANION_ONLY)).toBe(false);
   });
 
   it('RESERVED_FLAG_BITS does not collide with any registered FLAGS value', () => {

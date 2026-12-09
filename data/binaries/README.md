@@ -11,7 +11,7 @@ multiples.tsv                   build:binaries output. Two rows per
                                 /scripts/binaries/load/README.md#sub-pair-synthesis),
                                 plus standalone rows for
                                 SIMBAD-known components the pair walk
-                                didn't reach. ~7 MB, LFS.
+                                didn't reach. ~12 MB, LFS.
 component_sptype_overrides.tsv  Hand-curated per-component MK types for
                                 components no machine source carries
                                 (Algol Aa2 K0IV, δ Vel Ab, σ Ori Ab,

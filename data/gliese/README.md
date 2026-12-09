@@ -23,9 +23,9 @@ in right ascension, so a position is good to ~6–10″. VizieR serves them as
 degrees computed from that printing and declares them to 0.001° (`F8.3`),
 the precision they are written at: at most 1.8″ from the computed degrees,
 inside the printing's own grain. `pm_arcsec_yr` and
-`pm_pa_deg` are the total proper motion and its position angle. No value
-cascade reads them: they are the frozen witness the binding review is
-measured against — a spine `gaia_source_id` only AT-HYG asserts, on a
+`pm_pa_deg` are the total proper motion and its position angle. The
+catalogue's value cascades do not read them: they are the frozen witness the
+binding review is measured against — a spine `gaia_source_id` only AT-HYG asserts, on a
 GJ-keyed record, is kept where V/70A's position propagated to Gaia's epoch
 and its proper motion match the Gaia source
 (`data/membership/README.md`). The four name columns (`dm`, `giclas`,
@@ -33,7 +33,10 @@ and its proper motion match the Gaia source
 reads the four astrometry columns into `astrometryB1950`, null on the 51
 rows missing any of them, for the
 [positional witness](/scripts/catalog/membership/positional-witness/README.md#the-two-witnesses);
-it reads none of the name columns.
+it reads none of the name columns. The binaries pipeline's Gliese route
+reads them as a component's place and motion
+([The Gliese route](/scripts/binaries/astrometry/README.md#the-gliese-route)),
+through `v70aJ2000At` (`/scripts/catalog/gliese-astrometry-pure.ts`).
 
 ## Why this table exists at all
 
@@ -82,6 +85,10 @@ system entry — `Gl 165A` reads the `Gl 165 AB` row — which is why a V from
 this tier is a **system blend** (`vTierIsSystemBlend`). Both derived keys are
 sound for what this tier serves: a blended V is what the fallback advertises,
 and a parallax read off the system entry is a distance the components share.
+The binaries Gliese route places a star rather than blending one, so
+`lookupGlieseOwnRow` keeps only a row whose `Comp` holds every letter of the
+cell (`Gl 165A` still reads `Gl 165 AB`), or an unsplit row for a bare cell;
+the alphabetically-first-component key never reaches it.
 
 ## The parallax is half the column, and the other half is not astrometry
 
@@ -105,15 +112,13 @@ awk -F'\t' 'NR>1{c[$13]++} END{for(k in c) print (k==""?"(trigonometric)":k), c[
   data/gliese/gliese_v70a.tsv
 ```
 
-**So `parseGlieseTsv` represents `plxMas` only where `n_plx` is blank**, and
-nulls it everywhere else — a photometric parallax is unrepresentable rather
-than merely discouraged, the same shape `citedParallax` gives an uncited value.
-That is what makes the parallax cascade's exemption honest: it excuses this
-tier from both skip rules because nothing later withdrew the measurement, and a
-colour-magnitude estimate is not a measurement that could be withdrawn. It is
-also **circular** for this build in a way the skip rules do not otherwise
-reach: a distance from spectral type and colour, inverted and then used to
-derive the record's own absolute magnitude, assumes the answer.
+**So `parseGlieseTsv` tags every parallax with `trigonometric`** (`n_plx`
+blank), and each consumer gates on the flag rather than on the value. An
+estimate is **circular** for this build: a distance from spectral type and
+colour, inverted and then used to derive the record's own absolute magnitude,
+assumes the answer. The parallax cascade therefore ranks it as its own tier,
+`gliese_photometric_plx`, below every measurement; the binaries Gliese route
+takes only `trigonometric` rows, and an estimate there is no route at all.
 
 Verified against the catalogue's own statement rather than trusted: on the
 1,905 blank rows `plx_mas` equals the row's `trplx_mas` on 1,898, and not one
@@ -148,10 +153,14 @@ the newer catalogue does not retire this one.
 
 - `scripts/catalog/gliese-parse.ts` → the V cascade's `gliese` tier
   ([The V cascade](/scripts/catalog/photometry/README.md#the-v-cascade)) and the parallax
-  cascade's trigonometric tier
-  (`scripts/catalog/distance/parallax/README.md`). `vmag`, `bv`, `sp` and the
-  `n_plx`-gated `plx_mas` / `e_plx_mas` are read; the parser adds a field per
+  cascade's `gliese_plx` and `gliese_photometric_plx` tiers
+  (`scripts/catalog/distance/parallax/README.md`). `vmag`, `bv`, `sp` and
+  `plx_mas` / `e_plx_mas`, tagged by `n_plx`, are read; the parser adds a field per
   bead, the same terms as `data/simbad/simbad_values.tsv`.
+- `scripts/binaries/load/manifest-stars-pure.ts` → the binaries Stage 3
+  Gliese route: each manifest record's trigonometric `plx_mas` / `e_plx_mas`
+  and B1950 astrometry
+  ([The Gliese route](/scripts/binaries/astrometry/README.md#the-gliese-route)).
 - `scripts/catalog/spine/association-audit-pure.ts` → the GJ↔HD link of the
   spine's association audit ([The association audit](/scripts/catalog/spine/README.md#the-association-audit)),
   which is what `hd` is on the parsed row for.

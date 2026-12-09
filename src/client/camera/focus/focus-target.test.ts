@@ -3,6 +3,7 @@ import type { FocusableProvider, FocusableProviders, TargetKind } from './focus-
 import { KIND_TRAITS, isHardTarget, targetListsEqual, targetsEqual, type Target } from './focus-target';
 
 const provider: FocusableProvider = {
+  focusable: () => true,
   anchorInto: () => false,
   localPositionInto: () => false,
   focusParkDistance: () => 1,

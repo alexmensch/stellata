@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
 import type { BoundaryArtifact } from '../../../src/catalog-format/boundaries/boundaries-artifact-pure';
-import { boundaryArtifactSummary } from './build-boundaries-artifact';
+import { FLAG_NO_LIGHT } from '../../../src/catalog-format/record/catalog-pure';
+import { boundaryArtifactSummary, collectFadeSamples } from './build-boundaries-artifact';
+
+describe('collectFadeSamples', () => {
+  const lit = { x: 10, y: 0, z: 0, absmag: 0, flags: 0 };
+  const sample = (flags: number) =>
+    collectFadeSamples([lit, { x: 0, y: 20, z: 0, absmag: 1, flags }], () => 1);
+
+  it('samples every lit record off Sol', () => {
+    expect(sample(0)).toHaveLength(2);
+  });
+
+  it('skips a no-light record, whose absmag measures nothing', () => {
+    const samples = sample(FLAG_NO_LIGHT);
+    expect(samples).toHaveLength(1);
+    expect(samples[0].appMag).toBe(0);
+  });
+});
 
 describe('boundaryArtifactSummary', () => {
   it('states the counts, the size and the faintest fade row', () => {

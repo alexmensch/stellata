@@ -23,6 +23,7 @@ const ROUTE_DESCRIPTIONS: Record<MeasuredVia, string> = {
   gaia_nss_systemic: 'The component\'s Gaia 5p row, read as the NSS orbit\'s systemic motion: the source carries an NSS orbit and its 5p fit is unreliable.',
   hip2_long_baseline: 'The component\'s HIP2 row: Gaia has no usable parallax for it, or a close pair\'s Gaia and HIP2 proper motions disagree.',
   gaia_5p: 'The component\'s own Gaia 5p row.',
+  gliese_trigonometric: 'The trigonometric parallax and proper motion Gliese 1991 (/data/papers/index.md#gliese1991; VizieR V/70A) prints for the component\'s catalogue record, placed at its Gaia position where Gaia gives one: neither Gaia nor HIP2 measures its parallax.',
   athyg_position: 'An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.',
 };
 
@@ -56,7 +57,7 @@ export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'ast
     for (const [c, side] of [[p.primary, a.primary], [p.secondary, a.secondary]] as const) {
       const key = componentRowKey(p.pair, c.component);
       rowOf.set(c, key);
-      const evidence = side.astrometryVia === 'unresolved' ? [] : [sourceRowRefText(side.from)];
+      const evidence = side.astrometryVia === 'unresolved' ? [] : side.from.map(sourceRowRefText);
       yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), idParams(c), evidence);
     }
   }

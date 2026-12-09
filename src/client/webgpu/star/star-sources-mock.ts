@@ -29,6 +29,7 @@ export function makeStarLayerSources(count = 4): {
       lumClassF32: new Float32Array(count),
       distSol: new Float32Array(count),
       teffApsis: new Float32Array(count),
+      noLight: new Float32Array(count),
       boundingSphereRadiusPc: CATALOG_BOUNDING_RADIUS_PC,
       ...buildStarSourceAttributes(arrays),
     },

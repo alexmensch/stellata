@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Share } from '../util/counts/tally-pure';
 import { R0_PC } from '../../src/astro-core/galactic-coords';
+import { FLAG_NO_LIGHT } from '../../src/catalog-format/record/catalog-pure';
 import { bulgeDensity, discDensity } from '../../src/astro-core/milkyway/column/milkyway-column-pure';
 import {
   RESOLVED_HOLE_BANDS,
@@ -27,12 +28,13 @@ import {
 const IDENTITY: Rotation3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
 const COARSE = { directions: 400, radialSteps: 2 };
 
-function stars(rows: [number, number, number, number][]): StarColumns {
+function stars(rows: [number, number, number, number, number?][]): StarColumns {
   return {
     x: Float32Array.from(rows.map((r) => r[0])),
     y: Float32Array.from(rows.map((r) => r[1])),
     z: Float32Array.from(rows.map((r) => r[2])),
     absmag: Float32Array.from(rows.map((r) => r[3])),
+    flags: Uint8Array.from(rows.map((r) => r[4] ?? 0)),
     count: rows.length,
   };
 }
@@ -57,6 +59,12 @@ describe('cap surface brightness', () => {
     );
     expect(row.stars).toBe(1);
     expect(row.magArcsec2).toBeCloseTo(29.022, 3);
+  });
+
+  it('sums no light from a no-light record', () => {
+    const lit = capSurfaceBrightness(stars([[100, 0, 0, 0]]), [1, 0, 0]);
+    const withDark = capSurfaceBrightness(stars([[100, 0, 0, 0], [100, 1, 0, -5, FLAG_NO_LIGHT]]), [1, 0, 0]);
+    expect(withDark).toEqual(lit);
   });
 
   it('is de-extincted: the same star twice as far reads 1.505 mag fainter', () => {
@@ -98,6 +106,13 @@ describe('hole cells on the table’s own edges', () => {
     expect(lit.map((c) => [c.shell, c.band, c.stars, c.catalogue])).toEqual([
       [6, 0, 1, 100],
       [16, RESOLVED_HOLE_BANDS - 1, 1, expect.closeTo(1, 12)],
+    ]);
+  });
+
+  it('bins no no-light record', () => {
+    const cells = buildHoleCells(stars([[50, 0, 0, 0], [51, 0, 0, -5, FLAG_NO_LIGHT]]), IDENTITY, COARSE);
+    expect(cells.filter((c) => c.stars > 0).map((c) => [c.shell, c.band, c.stars, c.catalogue])).toEqual([
+      [6, 0, 1, 100],
     ]);
   });
 

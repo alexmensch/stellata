@@ -2,7 +2,7 @@
 // the deep-space-probe kind. See ./README.md.
 
 import type * as THREE from 'three';
-import type { FocusableProvider } from '../../camera/focus/focus-target';
+import { EVERY_OBJECT_FOCUSABLE, type FocusableProvider } from '../../camera/focus/focus-target';
 import {
   discHitRadiusPx,
   pickFromCandidates,
@@ -158,6 +158,7 @@ export function createProbeKindModule(): ProbeKindModule {
     },
 
     focusable: (): FocusableProvider => ({
+      focusable: EVERY_OBJECT_FOCUSABLE,
       anchorInto: (idx, out) => {
         if (!field?.localPositionInto(idx, out)) return false;
         out.add(ctx!.getWorldOffset());
