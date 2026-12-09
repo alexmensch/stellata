@@ -858,6 +858,15 @@ function derivedOnlyEvidence(v: DerivedOnlyVerdict): string {
   return `${v.held ? 'held' : 'free'}; ${v.queued}`;
 }
 
+const DERIVED_ONLY_MOVE_EVIDENCE = /^held; [^;]+; from (\S+)$/;
+
+/** A `derived_only` ledger row's move read back from `derivedOnlyEvidence`: `value` left the record keyed `from`. */
+export function derivedOnlyMoveOf(r: MergeDivergenceRow): { cell: string; value: string; from: string } | null {
+  if (r.divergence !== 'derived_only') return null;
+  const m = DERIVED_ONLY_MOVE_EVIDENCE.exec(r.evidence);
+  return m === null ? null : { cell: r.cells, value: r.derived, from: m[1] };
+}
+
 function mergeRow(key: string, d: MergeDivergence): LineageRow {
   switch (d.kind) {
     case 'unlinked': {

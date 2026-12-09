@@ -216,8 +216,10 @@ star — which is the one thing AT-HYG supplies that no primary does
 through `mergeClassicIdLabels`, **keyed on the binding derived below and never
 on the frozen cell**, and this build writes the resulting
 `data/classic-ids/label_flips.tsv`. **The merge happens once, here**, and one
-producer is what says that queue enumerates every departure from the spine's
-cells — the property replayed by [Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now).
+producer is what says that queue, with the derived-only fills and moves applied
+after it ([Settling a derived-only cell](merge-derivation/README.md#settling-a-derived-only-cell)),
+enumerates every departure from the spine's cells — the property
+[Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now) rests on.
 The record build reads the manifest's cells as final and
 runs no merge of its own.
 

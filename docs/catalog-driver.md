@@ -1072,11 +1072,14 @@ test fixture:
 2. <a id="62-label-parity"></a>**Label parity.** Per-identifier coverage must not regress; every
    previously-named record keeps a name or is listed with a reason.
    Overlay-vs-spine designation flips are enumerated with disposition
-   ([§ 4](#4-how-hd-reaches-gaia) precedence) — `data/classic-ids/label_flips.tsv` is that ledger, and it
-   is the COMPLETE delta: the spine's designation multiset replayed through it
-   must equal the manifest's, which the built catalogue is then held to, and
-   that chain is what keeps "every SID is preserved by construction" checkable
-   now that labels are no longer the spine's verbatim.
+   ([§ 4](#4-how-hd-reaches-gaia) precedence) — `data/classic-ids/label_flips.tsv` is that ledger, and with
+   the derived-only fills and moves applied after the merge
+   ([Settling a derived-only cell](/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell))
+   it is the COMPLETE delta: `scripts/catalog/classic-ids/parity-ledger.test.ts`
+   holds every SID canonical key either removes to a same-as bridge, gate (i)
+   holds the manifest to the spine and (iii) the built catalogue to the
+   manifest, and that chain is what keeps "every SID is preserved by
+   construction" checkable now that labels are no longer the spine's verbatim.
 3. <a id="63-field-parity"></a>**Field parity.** |ΔV|, |Δabsmag|, |Δci| distributions pinned
    (p50/p99/max) once reviewed; spectral-string change count pinned.
 4. The dropped and merged lists must agree row-for-row with any SID
