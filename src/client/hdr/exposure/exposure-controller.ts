@@ -102,7 +102,6 @@ export class ExposureController {
     this.deps.uniforms.uExposure.value = this.getExposure();
   }
 
-  /** The scalar `uExposure` carries: instrument, adaptation and trim. */
   getExposure(): number {
     return sceneExposure(this.getLimitMag(), this.dm, this.ev);
   }

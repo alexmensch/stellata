@@ -314,7 +314,6 @@ export class StarFrame {
     );
   }
 
-  /** The window `syncPhysSizeWindow` writes, from the live disc uniforms. */
   physSizeWindowPc(): number {
     return this.discWindowPcFor(physSizeElisionBoundPx(
       this.uniforms.uSizeMin.value,
