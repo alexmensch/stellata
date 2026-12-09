@@ -5,7 +5,7 @@ import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { athygRowFor, resolveSpect } from '../components/component-spect-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
-import { fromGaia, type ComponentAstrometry, type PairAstrometry } from '../astrometry/routes-pure';
+import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
@@ -259,14 +259,17 @@ export function pairRows(
 export function standaloneRow(
   xid: SimbadWdsXid, systemAnchor: ScenePosition | null, indices: IdentifierIndices, anchors: AnchorOffsets,
 ): MultiplesRecord {
-  const gaia = xid.gaiaSourceId === null ? undefined : indices.srcToAstrometry.get(xid.gaiaSourceId);
-  const own = gaia === undefined ? null : positionPc(fromGaia(gaia, 'gaia_5p'));
-  const { position, astrometryVia } = place(own, gaia === undefined ? 'unresolved' : 'gaia_5p', systemAnchor);
+  const ids: RoutedIdentifiers = {
+    gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
+    hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
+  };
+  const astrometry = routeAstrometry(ids, null, indices);
+  const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
   const { spect, spectVia } = resolveSpect(xid.wdsId, xid.component, null, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: null,
-    ...hipFields(xid.hip === null ? null : { value: xid.hip, origin: OWN }),
-    ...gaiaFields(xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid')),
+    ...hipFields(ids.hip),
+    ...gaiaFields(ids.gaia),
     ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, source: 'simbad', regime: 0,
     astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,

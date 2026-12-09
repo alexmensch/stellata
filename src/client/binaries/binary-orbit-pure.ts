@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { AU_PC } from '../../astro-core/astronomy-constants';
 import { solveKepler } from '../../astro-core/kepler-solver';
-import { equatorialTangentBasisAt } from '../../astro-core/equatorial-basis';
+import { alongBasis, equatorialTangentBasisAt } from '../../astro-core/equatorial-basis';
 import { GAL_TO_ICRS } from '../../astro-core/galactic-coords';
 
 export interface Vec3 { x: number; y: number; z: number; }
@@ -124,12 +124,7 @@ export function projectSkyToICRS(
 ): Vec3 {
   const at = equatorialTangentBasisAt(systemXyzPc.x, systemXyzPc.y, systemXyzPc.z);
   if (at === null) return { x: 0, y: 0, z: 0 };
-  const { u, east, north } = at.basis;
-  return {
-    x: northPc * north.x + eastPc * east.x + radialPc * u.x,
-    y: northPc * north.y + eastPc * east.y + radialPc * u.y,
-    z: northPc * north.z + eastPc * east.z + radialPc * u.z,
-  };
+  return alongBasis(at.basis, radialPc, eastPc, northPc);
 }
 
 const gal4 = new THREE.Vector4();
