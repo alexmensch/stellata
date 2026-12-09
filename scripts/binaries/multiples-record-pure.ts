@@ -7,7 +7,8 @@ export const RESOLVE_VIA = [
   'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
-  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'athyg_position', 'unresolved', 'system_inherited',
+  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'gliese_trigonometric', 'athyg_position', 'unresolved',
+  'system_inherited',
 ] as const;
 export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none'] as const;
 export const SPECT_VIA = ['curated', 'simbad', 'msc', 'athyg', 'none'] as const;
