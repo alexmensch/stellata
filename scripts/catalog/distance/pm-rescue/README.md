@@ -51,7 +51,7 @@ candidate is a refusal on the result, not a tier: `pmRescueOutcome` splits the
 |---|---|---|
 | `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->100<!-- /count -->** |
 | `cns5` | its own GJ, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.cns5 -->22<!-- /count -->** |
-| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->133<!-- /count -->** |
+| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->132<!-- /count -->** |
 | `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->69<!-- /count -->** |
 | `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->63<!-- /count -->** |
 
