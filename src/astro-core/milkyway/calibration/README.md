@@ -245,9 +245,17 @@ centre is the nearest two kiloparsecs, so it dims <!-- count:milkyway-sightlines
 anticentre <!-- count:milkyway-sightlines/holeDimsAnticentre d2 -->0.62<!-- /count -->, b = 30 <!-- count:milkyway-sightlines/holeDimsB30 d2 -->0.58<!-- /count -->, the pole <!-- count:milkyway-sightlines/holeDimsNgp d2 -->0.83<!-- /count -->, b = 5 —
 where the column reaches through the plane — <!-- count:milkyway-sightlines/holeDimsB5 d2 -->0.19<!-- /count -->.
 
+**Band plus catalogue at the pole reads <!-- count:milkyway-sightlines/poleIdentityResidual d3 -->0.039<!-- /count --> mag fainter than the band
+without the hole**, where moving light from the march into the points
+would leave it unchanged. The hole is a shell × |sin b| average and the cap
+a 10° patch, so where the cap holds less catalogue light than its band's
+average the hole removes light the cap does not give back; the cube's
+resampling is the other contributor. How the gap splits between the two is
+not measured.
+
 **From Sol, at any epoch the clock reaches, the sky's total does not
-move**: its light shifts from the smooth march into the points, and the
-two columns above are that check measured. The epoch is free because
+move** beyond that gap: its light shifts from the smooth march into the
+points, and the two columns above are that check measured. The epoch is free because
 5,000 yr of proper motion is sub-parsec for the whole catalogue against a
 tenth-dex shell, so no star changes cell. **From outside the Galaxy the
 claim is not yet measured.** What is pinned there is the band alone,

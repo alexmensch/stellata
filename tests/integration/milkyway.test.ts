@@ -357,9 +357,7 @@ describe('MilkyWay luminosity solve', () => {
     pin('gcUnderLeinertTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.galacticCentre - GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
-  // Light moved, none made or lost, to 0.039 mag: about 0.016 the grid's resampling leaves on the
-  // identity, the rest the 10° pole cap holding less catalogue light than the hole's shell average
-  // removes: /src/astro-core/milkyway/calibration/README.md#two-checks-and-both-disagree-by-the-same-sign-and-order.
+  // /src/astro-core/milkyway/calibration/README.md#the-resolution-hole--the-band-marches-the-model-minus-the-drawn-stars
   it('adds the band and the catalogue at the pole without the double count', () => {
     const catalogue = fluxNumber(RESOLVED_CATALOGUE_MAG_ARCSEC2.northGalacticPole);
     const sky = -2.5 * Math.log10(fluxNumber(sbAt(0, 90)) + catalogue);
@@ -372,6 +370,7 @@ describe('MilkyWay luminosity solve', () => {
     const doubleCounted = -2.5 * Math.log10(fluxNumber(bandWithoutHole) + catalogue);
     pin('poleBandPlusCatalogue', sky);
     pin('poleBandPlusCatalogueOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - sky);
+    pin('poleIdentityResidual', sky - bandWithoutHole);
     expect(sky - bandWithoutHole).toBeCloseTo(0.039, 3);
     pin('poleDoubleCountedOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - doubleCounted);
     pin('poleDoubleCount', sky - doubleCounted);
