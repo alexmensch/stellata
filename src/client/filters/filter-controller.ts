@@ -109,7 +109,7 @@ export class FilterController {
   // Switch observing instrument. The footprint window rides the record,
   // so `setFilter`'s uniform write picks it up from the new instrument.
   setInstrument(name: InstrumentName): void {
-    const sizes = this.computeStarPxSizes(name);
+    const sizes = this.starPxSizes(name);
     this.setFilter({
       instrument: name,
       sizeMin: sizes.sizeMinPx,
@@ -121,11 +121,11 @@ export class FilterController {
   // construction. `starPxSizes` floors sizeMax at sizeMin, so no clamp
   // belongs here.
   recomputeStarPxSizes(): void {
-    const sizes = this.computeStarPxSizes(this.filter.instrument);
+    const sizes = this.starPxSizes();
     this.setFilter({ sizeMin: sizes.sizeMinPx, sizeMax: sizes.sizeMaxPx });
   }
 
-  private computeStarPxSizes(name: InstrumentName) {
+  starPxSizes(name: InstrumentName = this.filter.instrument) {
     return starPxSizes(name, this.deps.camera.fov, window.innerHeight);
   }
 

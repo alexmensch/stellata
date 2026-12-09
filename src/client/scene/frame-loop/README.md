@@ -169,7 +169,9 @@ disc shrunk several-fold at fast scrub. An entry above the lock reads
 which shared-uniform slots follow the camera or the exposure: `uCameraPos`,
 `uFovYRad`, `uSizeMin` / `uSizeMax`, `uOmegaPxArcsec2`, `uPhysSizeWindowPc`,
 and `ExposureController`'s five. Each maps to its source — the camera, or
-the owner's own answer (`StarFrame.physSizeWindowPc`).
+the answer its writer writes from (`FilterController.starPxSizes`, the
+shell's `pxPerRadian`, `StarFrame.physSizeWindowPc`), so no slot's formula
+is written a second time here.
 
 **The exposure half is complete by construction**: its five entries read
 `ExposureController.slotValues()`, the same record the controller's own

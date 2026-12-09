@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { DEFAULT_FILTER } from '../../filters/filter-state';
+import { angularToPx } from '../../camera/controls/star-geometry';
+import { DEFAULT_FILTER, starPxSizes } from '../../filters/filter-state';
 import { buildSharedUniforms, NO_INSTANCE } from '../../frame/shared-uniforms';
 import { ExposureController } from '../../hdr/exposure/exposure-controller';
 import { makeHdrEmitterUniforms } from '../../hdr/hdr-emitter-uniforms';
@@ -281,6 +282,7 @@ describe('FrameLoop lastCameraWriteEntry', () => {
 describe('FrameLoop — every camera- and exposure-derived slot equals its source where the frame reads it', () => {
   const DERIVED = Object.keys(FRAME_DERIVED_SLOTS) as FrameDerivedSlot[];
   type SlotValue = number | THREE.Vector3;
+  const VIEWPORT_H = 900;
 
   const sameValue = (a: SlotValue, b: SlotValue) =>
     typeof a === 'number' ? Object.is(a, b) : a.equals(b as THREE.Vector3);
@@ -289,7 +291,7 @@ describe('FrameLoop — every camera- and exposure-derived slot equals its sourc
     const h = harness();
     const { deps, loop } = h;
     const shared = buildSharedUniforms({
-      pixelRatio: 2, fovYRad: THREE.MathUtils.degToRad(deps.camera.fov), viewportW: 1600, viewportH: 900,
+      pixelRatio: 2, fovYRad: THREE.MathUtils.degToRad(deps.camera.fov), viewportW: 1600, viewportH: VIEWPORT_H,
       hdr: makeHdrEmitterUniforms(),
     });
     const registry = buildSharedUniformNodes(shared);
@@ -298,7 +300,8 @@ describe('FrameLoop — every camera- and exposure-derived slot equals its sourc
     const sources: FrameDerivedSources = {
       camera: deps.camera,
       exposure,
-      filters: { getFilter: () => DEFAULT_FILTER },
+      filters: { starPxSizes: () => starPxSizes(DEFAULT_FILTER.instrument, deps.camera.fov, VIEWPORT_H) },
+      pxPerRadian: () => angularToPx(VIEWPORT_H, THREE.MathUtils.degToRad(deps.camera.fov)),
       starFrame: { physSizeWindowPc: () => physSizeWindowPc },
     };
     const sourceOf = (k: FrameDerivedSlot): SlotValue => FRAME_DERIVED_SLOTS[k](sources, shared);
