@@ -3,9 +3,9 @@
     "data/gaia/gaia_astrometry_source_id_request.tsv": "7c018d5d798fe26446a699e121977ab0fe2766a2"
   },
   "outputs": {
-    "data/gaia/gaia_dr3_astrometry.tsv": "96458ca4734a5cb2601c03d9f16742d9b19f59b3"
+    "data/gaia/gaia_dr3_astrometry.tsv": "b82270c98a17bd438133332e6a7b41850e35940b"
   },
-  "query": "f2e070f7d20c5703d4e8a57b397fde4ed4821620",
+  "query": "7725aa18e67e80280cf683f4c5c843543b6f6327",
   "answeredBy": [
     "ESA-sync"
   ],
