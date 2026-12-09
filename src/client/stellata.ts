@@ -275,7 +275,7 @@ export class Stellata {
 
     const sharedUniforms = buildSharedUniforms({
       pixelRatio: this.renderer.getPixelRatio(),
-      fovYRad: (this.camera.fov * Math.PI) / 180,
+      fovYRad: THREE.MathUtils.degToRad(this.camera.fov),
       viewportW: window.innerWidth,
       viewportH: window.innerHeight,
       hdr: this.hdr.emitterUniforms,

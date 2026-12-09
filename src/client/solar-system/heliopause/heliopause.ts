@@ -107,7 +107,7 @@ export function isHeliopauseApexVisible(ctx: KindContext, shells: ShellRegistry)
       ctx.getWorldOffset(),
       ctx.camera.position,
       window.innerHeight,
-      ctx.camera.fov * Math.PI / 180,
+      THREE.MathUtils.degToRad(ctx.camera.fov),
     );
 }
 
