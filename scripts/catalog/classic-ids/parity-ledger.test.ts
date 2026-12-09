@@ -38,7 +38,7 @@ const review = ROUTE_DISAGREEMENTS_REVIEW.read();
 describe('HD/HIP route-disagreement review', () => {
   it('disposes every queue row, and nothing else', () => {
     expect(review.map((r) => r.key).sort()).toEqual([...queueKeys].sort());
-    expect(queueKeys).toHaveLength(21);
+    expect(queueKeys).toHaveLength(20);
   });
 
   it('uses closed verdicts, and notes every identity event', () => {
@@ -262,7 +262,7 @@ describe.skipIf(!spineReadable)('the dispositions, against the spine', () => {
 
   it('backs no-identity-event: one record holds both of a disagreement\'s designations', () => {
     expect([...pairHolders].filter(([, holders]) => holders !== 1)).toEqual([]);
-    expect(pairHolders.size).toBe(21);
+    expect(pairHolders.size).toBe(20);
   });
 
   it('backs out-of-scope: no record carries an HD-less V/50 HR number', () => {

@@ -117,7 +117,7 @@ stands. The shipped HD is an output of the label merge, which runs on the
 moved rows, so `settlePairRule` runs the pair rule, the binding settlement
 and the merge, takes the refused HIPs out of the move set
 (`simbadRefusedMoves`), and runs them again until no move is refused; each
-pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->6<!-- /count --> are refused and
+pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->2<!-- /count --> are refused and
 undisposed today. Measured 2026-11-17 over the 8 refused then,
 two of them position moves (HIP 83608, HIP 110778): two passes, the first
 refusing all of them and the second none, each pass re-deriving the spine's

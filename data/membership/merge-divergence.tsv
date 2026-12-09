@@ -1,7 +1,6 @@
 tyc	hip	hd	gl	gaia_source_id	divergence	cells	derived	evidence
 	111293		Gl 863.1A		unlinked	hip	gl | hip	gl | hip; no-rule
 1003-1434-1	85229			4542224169482067840	derived_only	hd	157789	held; close-pair-held
-1066-3553-1	97473	187260		4304528687797449984	differs	hd	187259	from hip; ships 187260; close-pair-split
 1239-817-1	17336	23052		44171372114396032	derived_only	gl	GJ 10515	free; no-rule
 1430-175-1	53953		GJ 1141B	3969885761146749824	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 48.7"
 1430-440-1	53947		GJ 1141A	3969885761146749952	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 35.6"
@@ -26,7 +25,6 @@ tyc	hip	hd	gl	gaia_source_id	divergence	cells	derived	evidence
 2644-1084-1	94273		GJ 4103	2043281904549577856	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 258.4"
 2695-4139-1	102488	197989	Gl 806.1A	1869302503206674304	differs	gl	GJ 9707A|GJ 9707B	from hip; ships Gl 806.1A; no-rule
 2761-8-1	112823		GJ 42991	1903592044608940032	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 507.5"
-2772-917-1	118281	224636	GJ 4384A	2875096978193873024	differs	hd	224635	from hip; ships 224636; close-pair-split
 2851-2168-1	14576	19356			derived_only	gl	GJ 9110	free; no-rule
 2858-2673-1	13802	18281		433622720000360832	differs	hd	18282	from tyc; ships 18281; close-pair-split
 2858-2674-1	13804	18282		433622720000360960	differs	hd	18281	from tyc; ships 18282; close-pair-split

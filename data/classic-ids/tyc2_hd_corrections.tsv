@@ -18,9 +18,25 @@ tyc	printed_hd	hd
 #   9191-1378-1 CD-73 375B HD 62154. HIP 36914 (HD 62153 in I/239) sits on
 #   9191-1378-2 by HIP2's position.
 #
+#   gamma Ari (HD 11502 / 11503), HD 48766 / 48767, pi Aql (HD 187259 /
+#   187260), HD 224635 / 224636. IV/25 and SIMBAD swap each pair's HDs, and
+#   SIMBAD's lettering wins (stellata-hooj.17.11.5.4, owner 2026-12-09):
+#   wherever the two stars' brightness differs measurably, V/50's magnitude
+#   and ADS letter put the HD on SIMBAD's entry (HD 224635 on the brighter
+#   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
+#   1066-3553-2), never on IV/25's.
+#
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25.
 7167-716-1	83231	83232
 7167-1508-1	83232	83231
 9191-1378-1	62153	62154
 9191-1378-2	62154	62153
+1209-1833-1	11503	11502
+1209-1835-1	11502	11503
+3770-2146-1	48767	48766
+3770-2146-2	48766	48767
+1066-3553-1	187259	187260
+1066-3553-2	187260	187259
+2772-917-1	224635	224636
+2772-1532-1	224636	224635
