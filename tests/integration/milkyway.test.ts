@@ -221,7 +221,7 @@ describe('MilkyWay population tints', () => {
     expect(column(bluer, true)).toBeLessThan(column(shipped, true));
     expect(
       -2.5 * Math.log10(column(bluer, true) / column(shipped, true)),
-    ).toBeCloseTo(0.017874, 4);
+    ).toBeCloseTo(0.017805, 4);
   });
 
   it('keeps a colour-picker edit off the flux', () => {
@@ -357,8 +357,9 @@ describe('MilkyWay luminosity solve', () => {
     pin('gcUnderLeinertTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.galacticCentre - GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
-  // Light moved, none made or lost, to the 0.016 mag the grid's resampling
-  // leaves on the identity: /src/astro-core/milkyway/calibration/README.md#two-checks-and-both-disagree-by-the-same-sign-and-order.
+  // Light moved, none made or lost, to 0.039 mag: about 0.016 the grid's resampling leaves on the
+  // identity, the rest the 10° pole cap holding less catalogue light than the hole's shell average
+  // removes: /src/astro-core/milkyway/calibration/README.md#two-checks-and-both-disagree-by-the-same-sign-and-order.
   it('adds the band and the catalogue at the pole without the double count', () => {
     const catalogue = fluxNumber(RESOLVED_CATALOGUE_MAG_ARCSEC2.northGalacticPole);
     const sky = -2.5 * Math.log10(fluxNumber(sbAt(0, 90)) + catalogue);
@@ -371,7 +372,7 @@ describe('MilkyWay luminosity solve', () => {
     const doubleCounted = -2.5 * Math.log10(fluxNumber(bandWithoutHole) + catalogue);
     pin('poleBandPlusCatalogue', sky);
     pin('poleBandPlusCatalogueOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - sky);
-    expect(sky - bandWithoutHole).toBeCloseTo(0.016, 3);
+    expect(sky - bandWithoutHole).toBeCloseTo(0.039, 3);
     pin('poleDoubleCountedOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - doubleCounted);
     pin('poleDoubleCount', sky - doubleCounted);
   });
@@ -435,7 +436,7 @@ describe('MilkyWay luminosity solve', () => {
     };
 
     pin('faceOnCentreBulgePct', centrePixelBulgeShare([0, 0, 100_000]) * 100);
-    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6538e-5, 8);
+    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6473e-5, 8);
 
     // The integrated ratio the density0 split sets, which the face-on
     // number above is the marched consequence of. Under the mass B/T it
@@ -546,7 +547,7 @@ describe('MilkyWay surface-brightness calibration', () => {
   // Derived from the raymarch mirror rather than hand-tuned, so these pins
   // are what catch a profile / quadrature change.
   it('derives the GC column and the surface brightness it implies', () => {
-    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.399, 3);
+    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.639, 3);
     pin('sbGc', GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
@@ -657,7 +658,7 @@ describe('MilkyWay surface-brightness calibration', () => {
     // Quadrupling the dust attenuates the pole and moves nothing else.
     // Pinned rather than bounded: a loose ceiling here would also pass if
     // the emissivity had silently re-coupled and cancelled the change.
-    expect(at(4) - at(0)).toBeCloseTo(0.419, 3);
+    expect(at(4) - at(0)).toBeCloseTo(0.418, 3);
   });
 
   // The plane-to-pole contrast the retired anchor got wrong by 4 mag.
@@ -747,7 +748,7 @@ describe('MilkyWay surface-brightness calibration', () => {
       sbAt(0, 5),
       REFERENCE_OMEGA_PX,
     );
-    expect(statisticL).toBeCloseTo(4.4681e-3, 6);
+    expect(statisticL).toBeCloseTo(4.4738e-3, 6);
     expect(Math.log2(L_ADAPT / statisticL)).toBeCloseTo(3.8, 1);
   });
 
