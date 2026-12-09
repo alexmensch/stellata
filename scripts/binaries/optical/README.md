@@ -70,6 +70,18 @@ pair, reads 1 mas nearer than B and its own HIP2 row).
 motion therefore does not reach the escape-velocity gate; whether it should is
 `stellata-hhaw.45.17.13`, open.
 
+### Comparing two Gaia rows
+
+Every Gaia row arrives calibrated from Stage 1
+([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)),
+but **a tier comparing two Gaia rows reads them on their common footing**
+(`onCommonFooting`): a calibration step counts only where both rows took it,
+else both sides' published values. The separation limit (both sides measured
+by Gaia) and the both-Gaia tier, its collocation test included, compare this
+way. A Gaia row against a HIP2 row or the system anchor stays calibrated.
+γ¹ For AB is the pin: B alone taking the zero-point split a pair WDS has
+moving together since 1880.
+
 ## Counts
 
 `opticalTally` folds every pair's tag through the one tally helper;

@@ -17,8 +17,9 @@ import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-
 import { nssRow } from '../orbits/nss-fixture';
 import {
   anchorParallax, bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
-  pairBeyondSeparationLimit, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
+  pairBeyondSeparationLimit, RADIAL_SEPARATION_SIGMA, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
 } from './optical-tiers-pure';
+import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
 
 const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
@@ -99,7 +100,8 @@ describe('classifyPairOptical: both Gaia', () => {
   });
 
   it('rejects a beyond-limit disagreement (reachable only below tier 3\'s poe floor)', () => {
-    expect(bothGaiaVerdict(gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.001 }), gaiaRow('2', { parallaxMas: 5.0, parallaxErrorMas: 0.001 }), null, 6.0, 0))
+    const calibrated = (id: string, parallaxMas: number) => calibrateGaiaRow(gaiaRow(id, { parallaxMas, parallaxErrorMas: 0.001 }));
+    expect(bothGaiaVerdict(calibrated('1', 10.0), calibrated('2', 5.0), null, 6.0, 0))
       .toBe('rejected');
   });
 
@@ -128,6 +130,15 @@ describe('classifyPairOptical: both Gaia', () => {
       .toBe('mag_heuristic_kept');
     expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
       .toBe('sep_limit_rejected');
+  });
+
+  it('compares two Gaia rows on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
+    const gamma1For = { primaryGaia: '1', secondaryGaia: '2', rhoLast: 12.1, magPri: 6.14, magSec: 12.7 };
+    const a = { parallaxMas: 8.9169, parallaxErrorMas: 0.0285, pmraMasyr: -51.2188, pmdecMasyr: -128.2369, ruwe: 1.1085, gMag: 5.859436, eclLatDeg: -38.73 };
+    const b = { parallaxMas: 9.002, parallaxErrorMas: 0.017, pmraMasyr: -48.8819, pmdecMasyr: -128.6144, ruwe: 1.3567, gMag: 11.809315, eclLatDeg: -38.73 };
+    expect(classify({ ...gamma1For, rows: [gaiaRow('1', a), gaiaRow('2', b)] })).toBe('gaia_kept');
+    const bAlone = calibrateGaiaRow(gaiaRow('2', b));
+    expect(Math.abs(bAlone.parallaxMas! - a.parallaxMas) / Math.hypot(a.parallaxErrorMas, bAlone.parallaxErrorMas!)).toBeGreaterThan(RADIAL_SEPARATION_SIGMA);
   });
 
   it('lets an orbit on file override a both-Gaia disagreement', () => {
