@@ -30,7 +30,7 @@ import { bindModeToggle } from './camera/controls/mode-toggle';
 import { maybeShowInfoModal } from './modals/info-modal';
 import { maybeShowMobileAdvisory } from './modals/mobile-advisory';
 import { bindBrandModals } from './modals/brand-modal';
-import { bindKeyboardShortcuts } from './ui/keyboard-shortcuts';
+import { bindKeyboardShortcuts } from './ui/keyboard-shortcuts/keyboard-shortcuts';
 import { bindControlsHideToggle } from './ui/controls-hidden';
 import { bindIdleCursor } from './ui/presence/idle-cursor';
 import { bindFullscreenWakeLock } from './ui/presence/fullscreen-wake-lock';
