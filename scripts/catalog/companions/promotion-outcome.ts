@@ -92,7 +92,6 @@ export function adjustMinted(b: LitBrightness, a: MintedAdjustment): void {
   b.adjustment = a;
 }
 
-
 /** See promotion-lineage/README.md. */
 export interface PromotedRow {
   row: MultiplesTsvRow;

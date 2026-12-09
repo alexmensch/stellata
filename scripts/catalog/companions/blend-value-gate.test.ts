@@ -25,11 +25,11 @@ describe.skipIf(skip)('blend-value gate', () => {
     columns = await readCatalogColumns(['flags', 'absmag', 'ci', 'physRadius']);
   }, 120000);
 
-  const noLight = (): number[] => Array.from({ length: columns.count }, (_, i) => i)
-    .filter((i) => !recordHasLight(columns.flags[i]));
+  const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
+    .filter((i) => recordHasLight(columns.flags[i]) === lit);
 
   it('withholds light from 529 components, every one a promoted companion carrying no measurement', () => {
-    const dark = noLight();
+    const dark = records(false);
     expect(dark).toHaveLength(529);
     expect(dark.length).toBe(committedBuildCounts()['promotion.brightness.no-light']);
     for (const i of dark) {
@@ -39,8 +39,7 @@ describe.skipIf(skip)('blend-value gate', () => {
   });
 
   it('gives every lit record a measured magnitude', () => {
-    const lit = Array.from({ length: columns.count }, (_, i) => i).filter((i) => recordHasLight(columns.flags[i]));
-    expect(lit.filter((i) => !Number.isFinite(columns.absmag[i]))).toEqual([]);
+    expect(records(true).filter((i) => !Number.isFinite(columns.absmag[i]))).toEqual([]);
   });
 
   it('anchors no pair on a no-light record', () => {

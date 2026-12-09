@@ -21,7 +21,6 @@ describe('physicalOverlaps', () => {
     expect(physicalOverlaps(enterPhase('sorted', [star(5), dark, star(5)]), none)).toEqual([[0, 2]]);
   });
 
-
   it('flags two stars whose discs intersect', () => {
     expect(physicalOverlaps(enterPhase('sorted', [star(0), star(1.5 * R_SUN_PC)]), none)).toEqual([[0, 1]]);
   });

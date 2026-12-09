@@ -511,7 +511,6 @@ type MintPhotometry =
   | PhotometricFields & { kind: 'lit'; radius: RadiusResolution; brightness: LitBrightness; av: number }
   | PhotometricFields & { kind: 'no-light'; brightness: NoLightBrightness };
 
-/** README.md#no-light-companions: every photometric field carries no measurement. */
 const NO_LIGHT_PHOTOMETRY: MintPhotometry = {
   kind: 'no-light', absmag: Number.NaN, ci: Number.NaN, physicalRadius: Number.NaN,
   spectral: { info: SPECTRAL_UNKNOWN, display: null }, brightness: { source: 'no_light' },
