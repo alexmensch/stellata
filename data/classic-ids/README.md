@@ -47,12 +47,13 @@ rejected_bindings.tsv              Pipeline-derived review queue —
 label_flips.tsv                    Pipeline-derived, and by
                                    `build:membership` rather than by this
                                    folder's build — that is where the merge
-                                   runs. EVERY departure of the shipped labels
-                                   from the spine's, with a disposition each —
-                                   the parity ledger
-                                   `/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change` requires, and
-                                   the delta the spine's designation-multiset
-                                   gate replays.
+                                   runs. EVERY departure the merge makes from
+                                   the spine's labels, with a disposition
+                                   each — the parity ledger
+                                   `/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change` requires;
+                                   the derived-only fills and moves applied
+                                   after the merge are lineage rows instead
+                                   (/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell).
 classic_id_overrides.tsv           Hand-curated. 20 rows; the escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
