@@ -85,7 +85,8 @@ src/client/solar-system/
 `planet-system.ts` defines the contract every host's planet system
 satisfies:
 
-- `Planet` — name, equatorial radius (km), semi-major axis (AU),
+- `Planet` — name, equatorial radius (km; the mean for a body with no
+  `flattening`), semi-major axis (AU),
   eccentricity, type (`rocky` / `gas_giant` / `ice_giant` / `icy`),
   representative RGB colour — **linear**, and the eight
   index-calibrated moons take theirs from the same measured target their
