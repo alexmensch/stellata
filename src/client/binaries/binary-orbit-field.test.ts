@@ -17,6 +17,8 @@ import { tToJdUt } from '../solar-system/time/time';
 import { julianYearOfJd } from '../../astro-core/precession';
 import { advancePositionsToEpoch } from '../loaders/epoch-advance-pure';
 import { SUB_PIXEL_THRESHOLD_PX } from './binary-tuning';
+import { drawCutoffMag } from '../hdr/exposure/exposure-epoch';
+import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
 import {
   evaluateOrbitSkyAU,
   evaluateOrbitInPlaneAU,
@@ -360,6 +362,24 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     expect(fx.localPositions[6]).toBe(fx.absolutePositions[6]);
     expect(fx.localPositions[7]).toBe(fx.absolutePositions[7]);
     expect(fx.localPositions[8]).toBe(fx.absolutePositions[8]);
+  });
+
+  it('in chart mode the composite verdict ignores the EV threshold', () => {
+    const camera = new THREE.Vector3(0, 0, -900);
+    const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
+    const primaryAppMag = apparentMagnitude(makeFixture().absoluteMags[0], 900);
+    const limitMag = primaryAppMag + 1;
+    const visibleThreshold = primaryAppMag + 1;
+    const trimmedThreshold = primaryAppMag - 2;
+    const suppressAt = (threshold: number, chart: boolean) => {
+      const fx = makeFixture();
+      new BinaryOrbitField(fx).update(
+        t, camera, drawCutoffMag(limitMag, threshold, chart), 1080, 0.8);
+      return fx.compositeSuppress[2];
+    };
+    expect(suppressAt(visibleThreshold, true)).toBe(1);
+    expect(suppressAt(trimmedThreshold, true)).toBe(1);
+    expect(suppressAt(trimmedThreshold, false)).toBe(0);
   });
 
   it('collapse of a MISMATCHED pair anchors on baseDiffPc, not the baked slot diff', () => {
