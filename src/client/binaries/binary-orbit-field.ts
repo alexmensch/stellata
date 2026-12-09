@@ -19,7 +19,7 @@ import {
   SUB_PIXEL_THRESHOLD_PX,
   VISIBILITY_HORIZON_PC,
 } from './binary-tuning';
-import { apparentMagnitude, SOFT_TAPER_MARGIN_MAG } from '../../astro-core/perceptual-magnitude';
+import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
 import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 import {
   CADENCE_REPORT_STILL,
@@ -125,7 +125,7 @@ export class BinaryOrbitField {
   private cadenceCacheFrame = -1;
   private cadenceCache: CadenceReport = CADENCE_REPORT_STILL;
   private lastCamPos = new THREE.Vector3(NaN, NaN, NaN);
-  private lastThresholdMag = NaN;
+  private lastDrawCutoffMag = NaN;
   private lastViewportPx = NaN;
   private lastFovYRad = NaN;
   private lastFocalIdx: number | null = null;
@@ -193,9 +193,9 @@ export class BinaryOrbitField {
 
   /** Per-frame walk + perturbation pass.
    *
-   *  - `thresholdMag` is the exposure bound, never a visibility test —
-   *    relations whose primary sits below it (m_app > thresholdMag + 0.5,
-   *    matching the shader's soft-taper kill) skip Kepler eval entirely.
+   *  - `drawCutoffMag` is the faintest magnitude the render style draws
+   *    (`drawCutoffMag` in exposure-epoch.ts) — relations whose primary is
+   *    fainter skip Kepler eval and composite suppression entirely.
    *  - `viewportPx` is the GL canvas's pixel height; `fovYRad` the
    *    camera's vertical field of view. Together they convert an angle
    *    in radians to pixels: `pxPerRad = viewportPx / fovYRad`.
@@ -207,7 +207,7 @@ export class BinaryOrbitField {
   update(
     t: number,
     cameraPos: Readonly<THREE.Vector3>,
-    thresholdMag: number,
+    drawCutoffMag: number,
     viewportPx: number,
     fovYRad: number,
     focalIdx: number | null = null,
@@ -216,7 +216,7 @@ export class BinaryOrbitField {
       !this.baselinesDirty
       && this.lastKeplerCount === 0
       && focalIdx === this.lastFocalIdx
-      && thresholdMag === this.lastThresholdMag
+      && drawCutoffMag === this.lastDrawCutoffMag
       && viewportPx === this.lastViewportPx
       && fovYRad === this.lastFovYRad
       && cameraPos.equals(this.lastCamPos)
@@ -295,7 +295,7 @@ export class BinaryOrbitField {
         const gateIdx = this.gateStar[i];
         if (gateIdx < 0) continue;
         const appMag = apparentMagnitude(absMags[gateIdx], dCamPc);
-        if (appMag > thresholdMag + SOFT_TAPER_MARGIN_MAG) continue;
+        if (appMag > drawCutoffMag) continue;
         activeCount++;
         // Peak angular separation envelope. AU / pc converts to arcsec
         // because 1 AU subtends 1″ at 1 pc by definition.
@@ -351,7 +351,7 @@ export class BinaryOrbitField {
     this.lastKeplerCount = keplerCount;
     this.lastActiveCount = activeCount;
     this.lastCamPos.copy(cameraPos);
-    this.lastThresholdMag = thresholdMag;
+    this.lastDrawCutoffMag = drawCutoffMag;
     this.lastViewportPx = viewportPx;
     this.lastFovYRad = fovYRad;
     this.lastFocalIdx = focalIdx;

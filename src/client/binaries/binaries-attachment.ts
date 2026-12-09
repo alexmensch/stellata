@@ -43,7 +43,8 @@ export interface BinariesAttachmentDeps {
   camera: THREE.PerspectiveCamera;
   worldOffset: Readonly<THREE.Vector3>;
   getT: () => number;
-  thresholdMag: () => number;
+  /** The faintest magnitude the current render style draws. */
+  drawCutoffMag: () => number;
   focusedStar: () => number | null;
   observeAnchorStar: () => number | null;
   onFocus: (handler: () => void) => () => void;
@@ -185,7 +186,7 @@ export class BinariesAttachment {
    *  sim time. Empty until a table is attached. */
   eclipseDebugRows(starIdx: number | null): EclipseRelationDebugRow[] {
     return whenReady(this.attached.state(), (a) => a.eclipse.debugRows(
-      this.deps.getT(), this.deps.camera.position, this.deps.thresholdMag(), starIdx,
+      this.deps.getT(), this.deps.camera.position, this.deps.drawCutoffMag(), starIdx,
     ), []);
   }
 
@@ -199,13 +200,13 @@ export class BinariesAttachment {
     a.orbits.update(
       deps.getT(),
       deps.camera.position,
-      deps.thresholdMag(),
+      deps.drawCutoffMag(),
       deps.uniforms.uViewport.value.y,
       deps.uniforms.uFovYRad.value,
       deps.focusedStar(),
     );
     deps.rideFocal(a.walkedPositions);
-    a.eclipse.update(deps.getT(), deps.camera.position, deps.thresholdMag(), performance.now());
+    a.eclipse.update(deps.getT(), deps.camera.position, deps.drawCutoffMag(), performance.now());
   }
 
   private disposeFields(): void {

@@ -97,7 +97,7 @@ function rig() {
     camera,
     worldOffset: new THREE.Vector3(),
     getT: () => state.t,
-    thresholdMag: () => 6,
+    drawCutoffMag: () => 6.5,
     focusedStar: () => state.focused,
     observeAnchorStar: () => null,
     onFocus: (handler) => {
