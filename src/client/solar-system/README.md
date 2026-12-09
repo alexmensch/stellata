@@ -194,7 +194,11 @@ m_planet         = m_host_at_planet
 **`R` is `planets/spheroid-pure.ts:discRadiusKm`, `R_eq·√(1 − f)`, never
 `radiusKm`**: the equator-on disc's area-equivalent radius, the one
 [Mallama 2017](/data/papers/index.md#mallama2017) Eq. 4 defines `p` against (Saturn's
-"average disk radius … 57,240 km including oblateness"). Pairing `p` with
+"average disk radius … 57,240 km including oblateness"). The paper states it
+for Saturn only; its Table 3 reference V and Table 6's solar V through Eq. 4
+with this radius reproduce Table 7's V albedos for all eight planets to three
+decimals, where the equatorial radius misses Jupiter by 0.035 and Saturn by
+0.049. Pairing `p` with
 the equatorial radius over-states a giant's flux by `1/(1 − f)` — Saturn
 0.11 mag. The resolved mesh needs no such term: it draws the true spheroid,
 whose equator-on area is that same disc.
