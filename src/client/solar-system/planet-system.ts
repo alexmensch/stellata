@@ -396,7 +396,7 @@ export const SOL_PLANETS: readonly Planet[] = [
     rotation: SATURN_ROTATION,
     terminatorSoftness: 0.02,
     // Radial span of the shipped ring profile (/data/textures/README.md#artifact-contract)
-    // — D-ring inner edge to F-ring outer.
+    // — C-ring inner edge to F-ring outer.
     rings: {
       innerRadiusKm: 74510,
       outerRadiusKm: 140390,
