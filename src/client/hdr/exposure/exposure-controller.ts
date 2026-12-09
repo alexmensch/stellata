@@ -99,10 +99,11 @@ export class ExposureController {
     const cut = Math.min(0, dm);
     if (this.dm === cut) return;
     this.dm = cut;
-    this.deps.uniforms.uExposure.value = this.exposure();
+    this.deps.uniforms.uExposure.value = this.getExposure();
   }
 
-  private exposure(): number {
+  /** The scalar `uExposure` carries: instrument, adaptation and trim. */
+  getExposure(): number {
     return sceneExposure(this.getLimitMag(), this.dm, this.ev);
   }
 
@@ -112,7 +113,7 @@ export class ExposureController {
     u.uLimitMag.value = limitMag;
     u.uThresholdMag.value = thresholdMagFor(limitMag, this.ev);
     u.uCullMag.value = cullMagFor(limitMag);
-    u.uExposure.value = this.exposure();
+    u.uExposure.value = this.getExposure();
     u.uOmegaSummationArcsec2.value = summationSolidAngleFor(this.instrument);
   }
 }
