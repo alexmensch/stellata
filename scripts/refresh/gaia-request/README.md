@@ -28,8 +28,9 @@ of the frozen dry-run pair.
 - `gaia-request-outputs.ts` — the three `declareOutputs`.
 - `refresh-gaia-{astrometry-catalog,gspc,dr2-neighbourhood}.ts` —
   one entry per step, each building its `Pull` over its request.
-- `gaia-request.test.ts` — replies recorded from ESA on 2026-11-08 for each
-  table's spot rows, and ARI's for the DR2 boolean: each formats to lines of
+- `gaia-request.test.ts` — replies recorded from ESA for each table's spot
+  rows (astrometry on 2026-12-09, GSPC and DR2 on 2026-11-08), and ARI's for
+  the DR2 boolean: each formats to lines of
   the committed table, byte for byte, and passes its spot rows. It also
   holds each committed table in its sort key's order. Replies are inline,
   not files, for the reason [gaia-whole-table/](../gaia-whole-table/README.md)
