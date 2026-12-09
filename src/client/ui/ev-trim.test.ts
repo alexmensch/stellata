@@ -47,7 +47,7 @@ function sourceFiles(dir: string): string[] {
 describe('user-facing EV writes', () => {
   it('reach the exposure controller only through trimEv, or as URL restore', () => {
     const writers = sourceFiles(CLIENT_ROOT)
-      .filter((path) => /\bexposure\.setEv\(/.test(readFileSync(path, 'utf8')))
+      .filter((path) => /\.setEv\(/.test(readFileSync(path, 'utf8')))
       .map((path) => relative(CLIENT_ROOT, path).split('\\').join('/'))
       .sort();
     expect(writers).toEqual(SET_EV_WRITERS);
