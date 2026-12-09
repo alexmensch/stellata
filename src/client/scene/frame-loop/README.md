@@ -187,7 +187,9 @@ the adaptation cut in step 10, the size window's inputs before step 11),
 and asserts at the compaction dispatch and at the draw that every declared
 slot's **node** equals its source. A copy taken above a later source write,
 a write landing after the node sync, or a sync moved past the compaction
-each fails it. Slots whose sources move only on events (FOV, resize,
-instrument, trim) are checked for agreement, but no step in the harness
-moves them: a tick step that starts moving one moves it in the harness too,
-or the test cannot see the order it needs.
+each fails it. The harness seeds only `CAMERA_DERIVED_SLOTS`, whose
+writers it does not run; the exposure slots hold what the real controller
+wrote. Slots whose sources move only on events (FOV, resize, instrument,
+trim) are checked for agreement, but no step in the harness moves them: a
+tick step that starts moving one moves it in the harness too, or the test
+cannot see the order it needs.

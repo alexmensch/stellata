@@ -10,7 +10,7 @@ import { buildSharedUniformNodes } from '../../webgpu/tsl/shared-uniform-nodes';
 import { J2000_JD } from '../../../astro-core/astronomy-constants';
 import type { FrameCtx } from '../scene-layer';
 import {
-  FRAME_DERIVED_SLOTS, type FrameDerivedSlot, type FrameDerivedSources,
+  CAMERA_DERIVED_SLOTS, FRAME_DERIVED_SLOTS, type FrameDerivedSlot, type FrameDerivedSources,
 } from './frame-derived-slots';
 import { FrameLoop, GPU_FRAMES_IN_FLIGHT, type FrameLoopDeps } from './frame-loop';
 
@@ -305,7 +305,7 @@ describe('FrameLoop — every camera- and exposure-derived slot equals its sourc
       starFrame: { physSizeWindowPc: () => physSizeWindowPc },
     };
     const sourceOf = (k: FrameDerivedSlot): SlotValue => FRAME_DERIVED_SLOTS[k](sources, shared);
-    for (const k of DERIVED) {
+    for (const k of Object.keys(CAMERA_DERIVED_SLOTS) as (keyof typeof CAMERA_DERIVED_SLOTS)[]) {
       const slot = shared[k] as { value: SlotValue };
       const want = sourceOf(k);
       if (typeof want === 'number') slot.value = want;
