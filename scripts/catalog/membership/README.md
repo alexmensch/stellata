@@ -72,10 +72,10 @@ scripts/catalog/membership/
                                   witnesses, then runs each phase in order
                                   — the pair rule, binding/spine-settle and
                                   the spine side (repeated until SIMBAD's
-                                  check refuses no move), the merge
-                                  derivation, the spine side again with its
-                                  derived-only edits, the
-                                  fold check,
+                                  check refuses no move), the derived-only
+                                  verdicts, the spine side again with their
+                                  edits, the rest of the merge derivation
+                                  on the edited records, the fold check,
                                   additions/admission, the magnitude rows —
                                   and joins their rows,
                                   outcomes and identity rows. The test

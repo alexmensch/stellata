@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -71,7 +71,7 @@ function shippedAsIs(r: SpineRow): HolderCells {
 function divergences(
   r: SpineRow, m: MergeLinks, decided?: PairDecision, received = false, shipped = shippedAsIs(r),
 ): MergeDivergence[] {
-  return mergeDivergences(r, shipped, m, decided, received);
+  return mergeDivergences(r, shipped, derivedOnlyDivergences(r, shipped, m), m, decided, received);
 }
 
 describe('hdToHr', () => {

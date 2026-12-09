@@ -329,7 +329,10 @@ two records (each verdict read the holders before any edit), and
 (`applyLabelEdits`) to the label merge's records, before attestation. Each
 edit touches its own cell alone, so a label attestation drops is still there
 to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
-fills but attestation emptied fails the build rather than replacing it. A record the
+fills but attestation emptied fails the build rather than replacing it.
+The derived-only verdicts read the records before any edit; the `unlinked`
+and `differs` cells are weighed against them after, so a record a move took
+a value off reads that cell as `not-shipped`. A record the
 pair rule moved, disposed or refused, or one that received a HIP, takes no
 edit: the rule's SIMBAD check read its labels as merged, and the build fails
 rather than edit one. A row queued without a move keeps its entry and takes
@@ -345,7 +348,7 @@ value standing while it waits.
 
 | Cell | Settles as |
 |---|---|
-| any | `not-shipped`: an earlier rule — the pair rule, the label merge or a label drop — already moved the spine's value off the record, and that rule's row is the decision |
+| any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop or a derived-only move — already moved the spine's value off the record, and that rule's row is the decision |
 | `hd`, `hr` | the `differs` rule for the cell, above |
 | `gl` | `cns5-source`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
 | `tyc`, `hip` | no rule |

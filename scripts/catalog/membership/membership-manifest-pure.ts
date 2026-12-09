@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, derivedOnlyDivergences, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
@@ -131,17 +131,19 @@ export function buildMembership(input: MembershipInput): MembershipResult {
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
     },
   };
-  const divergences = kept.flatMap((row, i) => mergeDivergences(
-    row, merged.rows[i], mergeLinks, decided.get(i), received.has(i),
-  ).map((divergence) => ({ key: keyOf(i), divergence })));
-  const merge: KeyedOutcome[] = divergences.map(({ key, divergence }) => ({ key, outcome: { kind: 'merge', divergence } }));
-  const edits = derivedLabelEdits(divergences, merged.rows);
+  const derivedOnly = kept.map((row, i) => derivedOnlyDivergences(row, merged.rows[i], mergeLinks));
+  const edits = derivedLabelEdits(
+    derivedOnly.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
+  );
   for (const i of [...decided.keys(), ...received]) {
     if (edits.has(keyOf(i))) {
       throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
     }
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, settlement.rows, edits);
+  const merge: KeyedOutcome[] = kept.flatMap((row, i) => mergeDivergences(
+    row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
+  ).map((divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } })));
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
     tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,

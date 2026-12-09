@@ -30,7 +30,7 @@ import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import { PAIR_REVIEW } from './pair-review-tsv';
-import { mergeDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
+import { derivedOnlyDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
 import {
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
@@ -1101,7 +1101,7 @@ describe('codecs', () => {
     const closePair = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
     const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePair, positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
-    const derivedOnly = (row: SpineRow) => mergeDivergences(row, shipsNothing, m)
+    const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
       .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));
     expect(derivedOnly(spineRow({ tyc: '4-1-1' }))).toEqual(['hip:90', 'hd:300', 'gl:GJ 9390A']);
     expect(derivedOnly(spineRow({ tyc: '4-2-1' }))).toEqual(['hd:301', 'gl:GJ 3002']);
@@ -1436,5 +1436,36 @@ describe('buildMembership — the pair rule', () => {
     expect(hip90(disposed)?.tyc).toBe('5-5-2');
     expect(disposed.pairReview).toEqual([]);
     expect(codes(disposed)['merge.pair.disposed']).toBe(1);
+  });
+});
+
+describe('buildMembership — derived-only edits', () => {
+  /** HIP 80 bound to 8080, which CNS5 numbers GJ 900; HIP 81 on TYC 8-2-1, bound to 8181, ships Gl 900,
+   *  which no primary links to the rest of its row. */
+  const moveTables: PrimaryTables = {
+    ...tables,
+    cns5: [...tables.cns5, { cns5: 8, gj: '900', gjComp: null, gaiaSourceId: '8080', hip: 80, astrometry: null }],
+    hipI239: new Set([...tables.hipI239, 80, 81]),
+    tycho2: new Map([...tables.tycho2, ['8-1-1', tycho2(9, 80)], ['8-2-1', tycho2(9, 81)]]),
+    tycToSource: new Map([...tables.tycToSource, ['8-1-1', '8080'], ['8-2-1', '8181']]),
+    hipToSource: new Map([...tables.hipToSource, [80, '8080'], [81, '8181']]),
+  };
+  const moved = buildMembership({
+    ...input,
+    spine: [...spine, spineRow({ tyc: '8-1-1', hip: '80' }), spineRow({ tyc: '8-2-1', hip: '81', gl: 'Gl 900' })],
+    tables: moveTables,
+    evidence: gateEvidence(moveTables, new Map([['777', 14.0]]), new Map(), new Set(['888', '6060', '777', '8080', '8181'])),
+  });
+  const onTyc = (tyc: string) => moved.rows.find((r) => r.tyc === tyc);
+
+  it('moves a GJ CNS5 places on this record by its own source off the record holding it', () => {
+    expect(codes(moved)['merge.derived-only.gl.moves.cns5-source']).toBe(1);
+    expect(onTyc('8-1-1')?.gl).toBe('GJ 900');
+    expect(onTyc('8-2-1')?.gl).toBeNull();
+  });
+
+  it('weighs the holder\'s unlinked GJ against the record after the move', () => {
+    expect(codes(moved)['merge.unlinked.gl.not-shipped']).toBe(1);
+    expect(codes(moved)['merge.unlinked.gl.queued']).toBe(0);
   });
 });

@@ -714,12 +714,20 @@ function differsCells(
 
 /** `decided` is `applyPairRule`'s verdict on this row, which `row` already carries;
  *  `received`, whether a HIP moved onto it, whose verdict is on the row it left. */
+/** One row's derived-only cells, weighed against the record as the label merge ships it, before any edit. */
+export function derivedOnlyDivergences(row: SpineRow, merged: HolderCells, m: MergeLinks): MergeDivergence[] {
+  const ids = spineIds(row);
+  return derivedOnlyCells(row, ids, pairVerdict(row, ids.hip, m).hip, merged, m);
+}
+
+/** One row's divergences; the unlinked and differs cells are weighed against the record after the derived-only edits. */
 export function mergeDivergences(
-  row: SpineRow, shipped: HolderCells, m: MergeLinks, decided?: PairDecision, received = false,
+  row: SpineRow, edited: HolderCells, derivedOnly: readonly MergeDivergence[], m: MergeLinks,
+  decided?: PairDecision, received = false,
 ): MergeDivergence[] {
   const partition = partitionRow(row, m.links);
   const unlinked: MergeDivergence[] = partition === null ? [] : partition.minority.witnessed.map((cell) => unlinkedOf(
-    cell, row, { witnessed: partition.partition.witnessed, published: partition.partition.published }, shipped, m,
+    cell, row, { witnessed: partition.partition.witnessed, published: partition.partition.published }, edited, m,
   ));
   const ids = spineIds(row);
   const pair = pairVerdict(row, ids.hip, m);
@@ -730,7 +738,7 @@ export function mergeDivergences(
   return [
     ...unlinked,
     ...(verdict === null ? [] : [verdict]),
-    ...derivedOnlyCells(row, ids, pair.hip, shipped, m),
-    ...differsCells(row, ids, shipped, received || verdict !== null, m),
+    ...derivedOnly,
+    ...differsCells(row, ids, edited, received || verdict !== null, m),
   ];
 }
