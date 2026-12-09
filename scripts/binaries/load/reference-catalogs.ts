@@ -44,8 +44,6 @@ import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membersh
 import { addMagnitudeTermAstrometry } from '../../catalog/membership/magnitude-term/magnitude-term';
 import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/magnitude-term-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
-import { GLIESE } from '../../catalog/gliese-source';
-import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
 import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './manifest-stars-pure';
@@ -63,10 +61,7 @@ export const ROW_BANDS = {
 
 /** README.md#the-manifest */
 export type ManifestInput =
-  | {
-    readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex;
-  }
+  | { readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row> }
   | { readonly kind: 'withheld' };
 
 /** Everything Stage 1 read, before any of it is combined. */
@@ -140,7 +135,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hip2: inputs.hip2,
     nss: new Map([...inputs.nss].map(([sourceId, row]) => [sourceId, row.origin])),
     tycho2: inputs.manifest.tycho2,
-  }, inputs.manifest.gliese);
+  });
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
   const indices = buildIndices({
@@ -148,8 +143,6 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hip2: inputs.hip2,
     hipToGaia: inputs.hipToGaia,
     hipToManifestGaia: manifest.hipToGaia,
-    hipToGliese: manifest.hipToGliese,
-    srcToGliese: manifest.srcToGliese,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
     srcToAstrometry,
@@ -215,7 +208,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read() }
       : { kind: 'withheld' },
   });
 }

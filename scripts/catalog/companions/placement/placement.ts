@@ -2,7 +2,7 @@
 
 import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
 import { ARCSEC_TO_RAD } from '../../../../src/astro-core/astronomy-constants';
-import { alongBasis, equatorialTangentBasisAt, polarToTangent } from '../../../../src/astro-core/equatorial-basis';
+import { equatorialTangentBasisAt, polarToTangent } from '../../../../src/astro-core/equatorial-basis';
 import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../../multiplicity/binary-flags-pure';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { rebasedAnchorOffset } from './anchor-offset-pure';
@@ -43,15 +43,14 @@ export function projectFromSepPa(
 ): CompanionPlacement | null {
   const at = equatorialTangentBasisAt(primaryX, primaryY, primaryZ);
   if (at === null) return null;
-  const { basis, rPc: distPc } = at;
+  const { basis: { east, north }, rPc: distPc } = at;
   const offset = polarToTangent(sepArcsec, paDeg);
   const offsetN = offset.northArcsec * ARCSEC_TO_RAD;
   const offsetE = offset.eastArcsec * ARCSEC_TO_RAD;
   // Small-angle: linear in parsecs at the primary's distance.
-  const offsetRad = alongBasis(basis, 0, offsetE, offsetN);
-  const cx = primaryX + offsetRad.x * distPc;
-  const cy = primaryY + offsetRad.y * distPc;
-  const cz = primaryZ + offsetRad.z * distPc;
+  const cx = primaryX + (offsetN * north.x + offsetE * east.x) * distPc;
+  const cy = primaryY + (offsetN * north.y + offsetE * east.y) * distPc;
+  const cz = primaryZ + (offsetN * north.z + offsetE * east.z) * distPc;
   return {
     x: cx,
     y: cy,

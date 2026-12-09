@@ -310,11 +310,7 @@ Three system-level mechanisms run at emit time:
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else
-  `unresolved` (a HIP alone binds no tier, as on a pair row). Its
-  astrometry is Stage 3's cascade over SIMBAD's Gaia source and HIP
-  (`routeAstrometry`, [What each route decides](../astrometry/README.md#what-each-route-decides)),
-  with no pair ρ, so the close-pair HIP2 test never fires; a row the
-  cascade leaves without a position inherits its system's.
+  `unresolved` (a HIP alone binds no tier, as on a pair row).
 - **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
   no `q` (visual ORB6 with no spectroscopic counterpart),
   `spectralMass` in `../masses/mass-estimate-pure.ts` parses each

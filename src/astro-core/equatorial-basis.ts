@@ -104,21 +104,11 @@ export function angularSeparationArcsec(a: UnitVector, b: UnitVector): number {
   return angleBetweenRad(a.x, a.y, a.z, b.x, b.y, b.z) / ARCSEC_TO_RAD;
 }
 
-/** `radial`·u + `east`·east + `north`·north, summed in that order. */
-export function alongBasis({ u, east, north }: TangentBasis, radial: number, e: number, n: number): UnitVector {
-  return {
-    x: radial * u.x + e * east.x + n * north.x,
-    y: radial * u.y + e * east.y + n * north.y,
-    z: radial * u.z + e * east.z + n * north.z,
-  };
-}
-
-export function dot(a: UnitVector, b: UnitVector): number {
-  return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
 export function offsetDirection(pos: SkyPosition, eastRad: number, northRad: number): UnitVector {
-  const { x, y, z } = alongBasis(equatorialTangentBasis(pos.raDeg, pos.decDeg), 1, eastRad, northRad);
+  const { u, east, north } = equatorialTangentBasis(pos.raDeg, pos.decDeg);
+  const x = u.x + eastRad * east.x + northRad * north.x;
+  const y = u.y + eastRad * east.y + northRad * north.y;
+  const z = u.z + eastRad * east.z + northRad * north.z;
   const norm = Math.hypot(x, y, z);
   return { x: x / norm, y: y / norm, z: z / norm };
 }
