@@ -36,9 +36,9 @@ describe('StarTables forwarded attributes', () => {
   // them, so a field the graph reads without a roster entry fails to
   // compile. What a type cannot say is that neither roster silently
   // shrank.
-  it('partition every per-star field, four forwarded and eleven static', () => {
+  it('partition every per-star field, four forwarded and twelve static', () => {
     expect(STAR_FORWARDED_ATTRIBUTES).toHaveLength(4);
-    expect(STAR_STATIC_FIELDS).toHaveLength(11);
+    expect(STAR_STATIC_FIELDS).toHaveLength(12);
     const both = STAR_FORWARDED_ATTRIBUTES.filter(
       (n) => (STAR_STATIC_FIELDS as readonly string[]).includes(n));
     expect(both, 'a field in both rosters uploads twice and diverges').toEqual([]);

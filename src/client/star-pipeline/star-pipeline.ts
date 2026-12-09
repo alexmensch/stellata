@@ -89,6 +89,7 @@ export class StarPipeline {
       lumClassF32: frame.lumClassF32,
       distSol: frame.distSol,
       teffApsis: frame.teffApsis,
+      noLight: frame.noLight,
       boundingSphereRadiusPc: CATALOG_BOUNDING_RADIUS_PC,
       ...this.attributes,
     });

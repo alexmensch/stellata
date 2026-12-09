@@ -12,6 +12,7 @@ import {
 import type { LocalCluster } from '../../local-depth/local-depth-pass';
 import type { MemberSphere } from '../../local-depth/bracket/slice-pure';
 import type { Catalog } from '../../loaders/catalog-loader';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import type { OccluderSet } from '../../occlusion/occluder-set';
 import { MIN_PHYSICAL_RADIUS_R_SUN, R_SUN_PC } from '../../../astro-core/astronomy-constants';
 import type { Late } from '../../util/late/late';
@@ -198,6 +199,7 @@ export class StarLocalCluster implements LocalCluster {
 
   private addMember(idx: number): void {
     if (this.members.length >= MIRROR_CAPACITY || this.memberSet.has(idx)) return;
+    if (!recordHasLight(this.deps.catalog.flags[idx])) return;
     this.members.push(idx);
     this.memberSet.add(idx);
   }

@@ -72,7 +72,7 @@ astrometry.refused.athyg-match-sibling-claimed	astrometry	none	refused	live		7.1
 astrometry.route.athyg-position	astrometry	none	outcome	live		7.1.30	An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.
 astrometry.route.gaia-5p	astrometry	none	outcome	live		7.1.30	The component's own Gaia 5p row.
 astrometry.route.gaia-nss-systemic	astrometry	none	outcome	live		7.1.30	The component's Gaia 5p row, read as the NSS orbit's systemic motion: the source carries an NSS orbit and its 5p fit is unreliable.
-astrometry.route.gliese-trigonometric	astrometry	none	outcome	live		7.3.0	The trigonometric parallax and proper motion Gliese 1991 (V/70A) prints for the component's catalogue record, placed at its Gaia position where Gaia gives one: neither Gaia nor HIP2 measures its parallax.
+astrometry.route.gliese-trigonometric	astrometry	none	outcome	live		7.3.1	The trigonometric parallax and proper motion Gliese 1991 (/data/papers/index.md#gliese1991; VizieR V/70A) prints for the component's catalogue record, placed at its Gaia position where Gaia gives one: neither Gaia nor HIP2 measures its parallax.
 astrometry.route.hip2-long-baseline	astrometry	none	outcome	live		7.1.30	The component's HIP2 row: Gaia has no usable parallax for it, or a close pair's Gaia and HIP2 proper motions disagree.
 astrometry.route.unresolved.identifier-bound	astrometry	none	outcome	live		7.1.30	No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.
 astrometry.route.unresolved.nothing-bound	astrometry	none	outcome	live		7.1.30	No route reached the component, which binds no Gaia source, HIP or AT-HYG row.

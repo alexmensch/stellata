@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import * as THREE from 'three';
 import { EclipsePhotometryField } from './eclipse-photometry';
 import { DIM_FLOOR } from './eclipse-photometry-pure';
+import { FLAG_NO_LIGHT } from '../../../catalog-format/record/catalog-pure';
 import {
   type BinariesData,
   type BinaryRelation,
@@ -21,6 +22,7 @@ interface FixtureSpec {
   rel?: Partial<BinaryRelation>;
   /** Absolute positions for [primary, secondary, control]. */
   positions: Float32Array;
+  flags?: Uint8Array;
 }
 
 /** 3 stars (primary, secondary, control), one has_orbit pair.
@@ -63,6 +65,7 @@ function makeFixture(spec: FixtureSpec) {
     absolutePositions,
     localPositions,
     absoluteMags,
+    flags: spec.flags ?? new Uint8Array(3),
     physicalRadiusSolar,
     eclipseDimBuffer,
     iEclipseDimAttr,
@@ -75,9 +78,10 @@ function makeFixture(spec: FixtureSpec) {
  *  is behind the primary (receding radial), at T+3P/4 in front. The
  *  secondary is baked at the pair's T-epoch offset (+a north) so the
  *  rendered offset equals R(t) exactly. */
-function edgeOnFixture() {
+function edgeOnFixture(flags?: Uint8Array) {
   const aPc = 1 * AU_PC;
   return makeFixture({
+    flags,
     positions: new Float32Array([
       10, 0, 0,
       10, 0, Math.fround(aPc),
@@ -113,6 +117,15 @@ describe('EclipsePhotometryField construction', () => {
       physicalDiscSum / minSep,
       10,
     );
+  });
+});
+
+describe('EclipsePhotometryField with a no-light member', () => {
+  it.each([
+    ['primary', Uint8Array.from([FLAG_NO_LIGHT, 0, 0])],
+    ['secondary', Uint8Array.from([0, FLAG_NO_LIGHT, 0])],
+  ])('caches no pair whose %s has no light', (_, flags) => {
+    expect(new EclipsePhotometryField(edgeOnFixture(flags)).cachedRelations).toHaveLength(0);
   });
 });
 

@@ -22,8 +22,8 @@ record, so the table reads stale until a plain run.
 
 ```
 scripts/milkyway-calibration/
-  measure-resolved-light.ts   Entry point. Reads the four record columns the
-                              measurement needs (xyz, absmag), prints every
+  measure-resolved-light.ts   Entry point. Reads the five record columns the
+                              measurement needs (xyz, absmag, flags), prints every
                               figure, and writes
                               src/astro-core/milkyway/calibration/resolved-hole-table.ts;
                               its describe is the same columns' projection.
@@ -66,7 +66,8 @@ reads stale there and fails the build.
 Both sides of the ratio are luminosities in the band's own flux unit,
 `100·10^(−0.4·M_V)` per star and `ρ₀ × shape` per pc³ for the model:
 
-- **Catalogue** — every record binned by its distance from Sol and its
+- **Catalogue** — every record with a measured brightness (`recordHasLight`;
+  the caps match on it too) binned by its distance from Sol and its
   |sin b| from Sol, summing `starLuminosity(absmag)`. Intrinsic magnitudes,
   matching the model's intrinsic emissivity; the dust is applied to both
   later, in the march.

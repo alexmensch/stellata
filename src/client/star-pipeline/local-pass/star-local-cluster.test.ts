@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { makeEmptyCatalog } from '../../loaders/catalog-mock';
+import type { Catalog } from '../../loaders/catalog-loader';
+import { FLAG_NO_LIGHT } from '../../../catalog-format/record/catalog-pure';
 import { type BinariesData } from '../../binaries/binaries-loader';
 import { FLAG_HAS_ORBIT } from '../../../catalog-format/binaries/binaries-format';
 import { makeRelation } from '../../binaries/binary-relation-fixture';
@@ -52,6 +54,7 @@ function makeBinaries(relations = [makeRelation({ primaryIdx: 4, secondaryIdx: 5
 
 interface Fixture {
   cluster: StarLocalCluster;
+  catalog: Catalog;
   binaries: LateCell<BinariesData>;
   mirror: FakeMirror;
   uniform: { value: Int32Array };
@@ -91,8 +94,9 @@ function makeFixture(): Fixture {
   const radiusFactors = new Map<number, number>();
   const hiddenStarIdx = { value: -1 };
   const binaries = new LateCell<BinariesData>();
+  const catalog = makeEmptyCatalog(STAR_COUNT);
   const cluster = new StarLocalCluster(mirror, pathLayer, uniform, {
-    catalog: makeEmptyCatalog(STAR_COUNT),
+    catalog,
     binaries,
     localPositions: () => new Float32Array(STAR_COUNT * 3),
     renderedSizeComponents: (idx, out) => {
@@ -112,6 +116,7 @@ function makeFixture(): Fixture {
   });
   return {
     cluster,
+    catalog,
     binaries,
     mirror,
     uniform,
@@ -195,6 +200,19 @@ describe('StarLocalCluster membership', () => {
     fx.pathsVisible.value = true;
     fx.cluster.update(fx.camera, fx.frame);
     expect(members(fx)).toEqual([4, 5]);
+  });
+
+  it('never mirrors a no-light star, from any trigger', () => {
+    fx.catalog.flags[5] = FLAG_NO_LIGHT;
+    fx.catalog.flags[7] = FLAG_NO_LIGHT;
+    fx.binaries.land(makeBinaries());
+    fx.frame.focalIdx = 4;
+    fx.pathsVisible.value = true;
+    fx.cluster.setHostMember(7);
+    fx.nearStars.push(5);
+    resolvedDisc(fx, 5);
+    fx.cluster.update(fx.camera, fx.frame);
+    expect(members(fx)).toEqual([4]);
   });
 
   it('picks the chain up on the first frame after the table lands', () => {

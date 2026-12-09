@@ -333,9 +333,12 @@ numbers between IV/25's own rows and never mints or drops one.
 `classic-ids-parse.test.ts` checks every corrected HD is the one SIMBAD names
 for the entry.
 
-One pair today, HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
+Two pairs today. HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
 it the HIP 47108 record that HIP2's position puts on `7167-1508-1` takes over
-the entry IV/25 calls HD 83232, and HD 83232 ships on no star. The coded rule
+the entry IV/25 calls HD 83232, and HD 83232 ships on no star. HD 62153 /
+HD 62154 (CD-73 375, `9191-1378-2` / `9191-1378-1`): without it the HIP 36914
+record on `9191-1378-2` ships HD 62154, and both stars compose the Gould
+designation 15 G. Vol. The coded rule
 for the whole class, which would retire this file, is `stellata-hooj.46.4`.
 
 ## Counts and the parity measurement

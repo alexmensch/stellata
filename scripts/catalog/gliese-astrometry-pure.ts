@@ -1,7 +1,7 @@
 // V/70A's B1950 astrometry carried to an epoch on the J2000 equator. See /data/gliese/README.md#the-astrometry-and-cross-name-columns.
 
 import {
-  equatorialTangentBasis, polarToTangent, skyPositionAtEpoch, type SkyPosition, type UnitVector,
+  alongBasis, dot, equatorialTangentBasis, polarToTangent, skyPositionAtEpoch, type SkyPosition,
 } from '../../src/astro-core/equatorial-basis';
 import {
   besselianEpochToJd, julianYearOfJd, precessionRotationFromJ2000, unprecessDirection, unprecessRaDec,
@@ -31,19 +31,13 @@ export interface V70aJ2000Astrometry extends SkyPosition {
   readonly pmDecMasyr: number;
 }
 
-const along = (v: UnitVector, axis: UnitVector): number => v.x * axis.x + v.y * axis.y + v.z * axis.z;
-
 /** `v70aPositionAt`, with the proper motion rotated into the J2000 frame there. */
 export function v70aJ2000At(a: V70aAstrometry, epoch: number): V70aJ2000Astrometry {
   const pm = b1950ProperMotion(a);
   const carried = carriedB1950(a, epoch);
-  const { east, north } = equatorialTangentBasis(carried.raDeg, carried.decDeg);
-  const motion = unprecessDirection(B1950_TO_J2000, {
-    x: pm.pmRaMasyr * east.x + pm.pmDecMasyr * north.x,
-    y: pm.pmRaMasyr * east.y + pm.pmDecMasyr * north.y,
-    z: pm.pmRaMasyr * east.z + pm.pmDecMasyr * north.z,
-  });
+  const motion = unprecessDirection(B1950_TO_J2000,
+    alongBasis(equatorialTangentBasis(carried.raDeg, carried.decDeg), 0, pm.pmRaMasyr, pm.pmDecMasyr));
   const position = unprecessRaDec(B1950_TO_J2000, carried);
   const j2000 = equatorialTangentBasis(position.raDeg, position.decDeg);
-  return { ...position, pmRaMasyr: along(motion, j2000.east), pmDecMasyr: along(motion, j2000.north) };
+  return { ...position, pmRaMasyr: dot(motion, j2000.east), pmDecMasyr: dot(motion, j2000.north) };
 }

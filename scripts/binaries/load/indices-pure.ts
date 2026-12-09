@@ -105,8 +105,8 @@ export interface IndexInputs {
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
-  readonly hipToManifestGliese: ReadonlyMap<number, GlieseMeasurement>;
-  readonly srcToManifestGliese: ReadonlyMap<string, GlieseMeasurement>;
+  readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
+  readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -155,8 +155,8 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToAthyg,
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
-    hipToGliese: inputs.hipToManifestGliese,
-    srcToGliese: inputs.srcToManifestGliese,
+    hipToGliese: inputs.hipToGliese,
+    srcToGliese: inputs.srcToGliese,
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,
     simbadWdsSpectra: inputs.simbadWdsSpectra,

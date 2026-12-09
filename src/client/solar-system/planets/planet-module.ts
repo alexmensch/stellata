@@ -2,7 +2,7 @@
 // lifecycle, and every capability leg of the planet kind. See ./README.md.
 
 import * as THREE from 'three';
-import type { FocusableProvider } from '../../camera/focus/focus-target';
+import { EVERY_OBJECT_FOCUSABLE, type FocusableProvider } from '../../camera/focus/focus-target';
 import * as starPhysics from '../../camera/controls/star-physics';
 import { createPlanetFocusProvider } from '../../focus-card/planet-focus-provider';
 import type { FocusCardProvider } from '../../focus-card/focus-card-types';
@@ -204,6 +204,7 @@ export function createPlanetKindModule(): PlanetKindModule {
       const renderedSizePx = (idx: number) =>
         field?.renderedPlanetSizePx(idx, ctx!.camera.position) ?? 0;
       return {
+        focusable: EVERY_OBJECT_FOCUSABLE,
         anchorInto: (idx, out) => field?.planetAbsolutePositionInto(idx, out) ?? false,
         localPositionInto: (idx, out) => field?.planetLocalPositionInto(idx, out) ?? false,
         focusParkDistance: (idx) => {
