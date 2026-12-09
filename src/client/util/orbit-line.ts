@@ -26,7 +26,7 @@ export const ORBIT_LINE_COLOUR = 0x88aacc;
  *  and viewport height. Pair with `angularRadiusPx` for the on-screen size
  *  visibility gate shared by the orbit overlays. */
 export function pixelsPerRadian(fovDeg: number, viewportHeightPx: number): number {
-  return pixelsPerRadianFromFovRad((fovDeg * Math.PI) / 180, viewportHeightPx);
+  return pixelsPerRadianFromFovRad(THREE.MathUtils.degToRad(fovDeg), viewportHeightPx);
 }
 
 export function pixelsPerRadianFromFovRad(fovRad: number, viewportHeightPx: number): number {
