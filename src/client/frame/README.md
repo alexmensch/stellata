@@ -248,3 +248,8 @@ The renderer mirrors this map as TSL uniform nodes
 ([Shared uniform nodes](../webgpu/tsl/README.md#shared-uniform-nodes)); a key-parity test pins
 the mirror, so adding a slot here fails CI until the node counterpart
 exists.
+
+**A slot that follows the camera or the exposure is declared in
+`FRAME_DERIVED_SLOTS`** with its source, and the frame loop's test holds
+its node equal to that source wherever the frame reads it
+([Derived slots](../scene/frame-loop/README.md#derived-slots)).

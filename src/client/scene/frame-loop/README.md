@@ -13,6 +13,9 @@ registers its `lastCameraWriteEntry`, and calls `start()`.
   (built once, mutated in place each tick), the epoch-follow step, and the
   first-frame GLSL residents check
   ([No GLSL material may reach a WebGPU boot](../README.md#no-glsl-material-may-reach-a-webgpu-boot)).
+- `frame-derived-slots.ts` — `FRAME_DERIVED_SLOTS`, every shared-uniform
+  slot that follows the camera or the exposure, mapped to its source
+  ([Derived slots](#derived-slots)).
 
 ## The tick
 
@@ -73,6 +76,10 @@ A layer needing either reads it on the GPU — the uniform node syncs after
 step 10 — or derives a fresh copy itself, as `PlanetMeshLayer` does for the
 view matrix. A baked stale exposure is a feedback loop, not a lag
 ([Measure at the base exposure](../../hdr/exposure/reduction/README.md#measure-at-the-base-exposure-not-the-live-one)).
+
+**The order is enforced for the shared slots, not only stated here.**
+[Derived slots](#derived-slots) is the test; a layer's own baked copy, as
+above, is outside its reach.
 
 The perf HUD's sections (`frame.total`, `controls.update`, `pre-render`,
 `star.compaction`, `submit.*`, `frame.handlers`) bracket these steps
@@ -155,3 +162,25 @@ so it has to be the pose the frame draws: a copy taken before the fan-out's
 camera writes put a focused binary member a frame of its motion away — a
 disc shrunk several-fold at fast scrub. An entry above the lock reads
 `ctx.camera.position`, never the uniform, which still holds last frame's.
+
+## Derived slots
+
+`FRAME_DERIVED_SLOTS` (`frame-derived-slots.ts`) is the one declaration of
+which shared-uniform slots follow the camera or the exposure: `uCameraPos`,
+`uFovYRad`, `uSizeMin` / `uSizeMax`, `uOmegaPxArcsec2`, `uPhysSizeWindowPc`,
+and `ExposureController`'s five. Each maps to its source — the camera, or
+the owner's own answer (`ExposureController.getExposure`,
+`StarFrame.physSizeWindowPc`) — so a slot added to that set is a line
+there, not a second list.
+
+`frame-loop.test.ts` runs a tick over the real uniform map, the real TSL
+node mirror and a real `ExposureController`, moves each source at the step
+that moves it in the shipped tick (the camera in step 4 and under the lock,
+the adaptation cut in step 10, the size window's inputs before step 11),
+and asserts at the compaction dispatch and at the draw that every declared
+slot's **node** equals its source. A copy taken above a later source write,
+a write landing after the node sync, or a sync moved past the compaction
+each fails it. Slots whose sources move only on events (FOV, resize,
+instrument, trim) are checked for agreement, but no step in the harness
+moves them: a tick step that starts moving one moves it in the harness too,
+or the test cannot see the order it needs.
