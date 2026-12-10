@@ -80,22 +80,19 @@ on the disabled button — see [Disabled-control styling](#disabled-control-styl
 
 `controls.ts` toggles native `.disabled` on inputs whose state is
 preserved-but-frozen, and the panel CSS leans on the standard
-`:disabled` selectors so each fade lives in one place. A fade reads
-`--disabled-opacity` (`../styles.css` `:root`), so every disabled control
-dims alike:
+`:disabled` selectors so each fade lives in one place:
 
 - `.checkbox-row input[type="checkbox"]:not(:disabled):hover` — only
   *enabled* checkboxes pick up the hover border, so a disabled box
   doesn't look interactive.
-- `.checkbox-row input[type="checkbox"]:disabled` — `--disabled-opacity` +
-  muted border so the box itself reads as disabled (matches the
-  faded label text).
+- `.checkbox-row input[type="checkbox"]:disabled` — `--disabled-opacity`
+  (`../styles.css` `:root`) + muted border so the box itself reads as
+  disabled.
 - `.checkbox-row input[type="checkbox"]:disabled + span` — opacity
   0.55 on the label.
-- `.con-typeahead input:disabled` — the fade on the typeahead input. The
-  `#con-picker.disabled .sub-label` companion rule is **deleted**: it was
-  keyed to a class only the retired `showConstellation` toggle ever set, so
-  the constellation picker is now always enabled.
+- `.link-btn:disabled` and `input[type="range"]:disabled` —
+  `--disabled-opacity`.
+- `.con-typeahead input:disabled` — the fade on the typeahead input.
 
 Three specific freezes use this:
 
@@ -109,8 +106,7 @@ Three specific freezes use this:
   rather than the per-frame path, since neither turns on camera distance any
   more.
 - **Chart mode** disables the EV slider and its reset link
-  ([The EV trim freezes in chart mode](#the-ev-trim-freezes-in-chart-mode)), riding `'filter'`;
-  `input[type="range"]:disabled` carries the fade.
+  ([The EV trim freezes in chart mode](#the-ev-trim-freezes-in-chart-mode)), riding `'filter'`.
 
 **Put the explanatory `title` on the row, not the disabled control.**
 `#show-chart-row`, `#coord-sphere-row` and `#ev-row` carry it on the wrapper: a disabled
