@@ -253,7 +253,7 @@ describe('applyPairRule with dispositions', () => {
   });
 
   it('moves the whole record where IV/25 gives either entry no HD, or both the same one', () => {
-    for (const hds of [{ [B]: [100] }, { [A]: [200] }, { [A]: [100], [B]: [100] }]) {
+    for (const hds of [{ [B]: [100] }, { [A]: [200] }, { [A]: [100], [B]: [100] }] as Record<string, number[]>[]) {
       const { rows, decided } = applyPairRule(
         [row({ tyc: A, hip: '10', hd: '200' })], mergeLinks(withIv25(hds)), () => null, new Set(), dispose(B),
       );
