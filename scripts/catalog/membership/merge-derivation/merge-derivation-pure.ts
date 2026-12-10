@@ -367,9 +367,9 @@ function applyMoves(
     return 'record';
   };
   const isOwnHdStar = (row: SpineRow, entry: string): boolean => {
-    const hd = spineIds(row).hd;
-    const entryHds = m.links.tycHd.get(entry);
-    return !byTyc.has(entry) && hd !== null && entryHds !== undefined && entryHds.size > 0 && !entryHds.has(hd);
+    const rowHds = m.links.tycHd.get(row.tyc) ?? new Set<number>();
+    const entryHds = m.links.tycHd.get(entry) ?? new Set<number>();
+    return !byTyc.has(entry) && rowHds.size > 0 && entryHds.size > 0 && [...entryHds].every((hd) => !rowHds.has(hd));
   };
   const leaveHip = (i: number, entry: string): 'addition' => {
     claim(entry);

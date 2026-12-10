@@ -235,18 +235,28 @@ describe('applyPairRule with dispositions', () => {
     expect(received).toEqual(new Set([1]));
   });
 
-  it('takes only the HIP off the record when IV/25 gives the kept entry an HD of its own, the record staying put', () => {
-    const kept = [row({ tyc: A, hip: '10', hd: '200', hr: '8' })];
-    const { rows, decided, received } = applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B));
-    expect(rows).toEqual([row({ tyc: A, hd: '200', hr: '8' })]);
-    expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
-    expect(received).toEqual(new Set());
+  const withIv25 = (hds: Record<string, number[]>): LinkTables => ({
+    ...queued,
+    tycHd: new Map(Object.entries(hds).map(([tyc, ns]) => [tyc, new Set(ns)])),
   });
 
-  it('moves the whole record where IV/25 calls the kept entry by the record\'s own HD, or the record has none', () => {
-    for (const hd of ['100', '']) {
-      const { rows, decided } = applyPairRule([row({ tyc: A, hip: '10', hd })], mergeLinks(queued), () => null, new Set(), dispose(B));
-      expect(rows).toEqual([row({ tyc: B, hip: '10', hd })]);
+  it('takes only the HIP off the record when IV/25 gives each entry an HD of its own, whatever HD the spine row carries', () => {
+    for (const hd of ['200', '100', '']) {
+      const kept = [row({ tyc: A, hip: '10', hd, hr: '8' })];
+      const m = mergeLinks(withIv25({ [A]: [200], [B]: [100] }));
+      const { rows, decided, received } = applyPairRule(kept, m, () => null, new Set(), dispose(B));
+      expect(rows).toEqual([row({ tyc: A, hd, hr: '8' })]);
+      expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
+      expect(received).toEqual(new Set());
+    }
+  });
+
+  it('moves the whole record where IV/25 gives either entry no HD, or both the same one', () => {
+    for (const hds of [{ [B]: [100] }, { [A]: [200] }, { [A]: [100], [B]: [100] }]) {
+      const { rows, decided } = applyPairRule(
+        [row({ tyc: A, hip: '10', hd: '200' })], mergeLinks(withIv25(hds)), () => null, new Set(), dispose(B),
+      );
+      expect(rows).toEqual([row({ tyc: B, hip: '10', hd: '200' })]);
       expect(decided.get(0)).toMatchObject({ onto: 'entry' });
     }
   });

@@ -222,8 +222,8 @@ SIMBAD names its HIP2 entry by the record's own HD and the rule's position
 move stands.
 
 **A disposition onto a star with its own HD moves only the HIP.** Where the
-kept entry is no spine record's and IV/25 (as corrected) gives it an HD the
-record does not ship, the entry is a star of its own: the HIP leaves the
+kept entry is no spine record's and IV/25 (as corrected) gives both entries
+HDs, none shared, the entry is a star of its own: the HIP leaves the
 record (`merge.pair.disposed-addition`, ledgered as `pair_moves` so gate (i)
 matches the spine row on its remaining designations), the record keeps its
 entry, its labels and its own binding, and admission gives the HIP to the
@@ -231,9 +231,10 @@ entry's addition through Tycho-2's `hip` column, now that no record claims it.
 The addition then carries the HIP's SID key, so the SID follows the HIP
 ([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
 would instead fold the addition into it as a component, its own HD and HR
-leaving the catalogue. Where IV/25 calls the kept entry by the record's own HD,
-or prints none, the record is the entry's star and moves whole, as a Gaia move
-would.
+leaving the catalogue. The selector reads IV/25's HDs for the two entries,
+never the spine row's HD cell: 36 Oph's spine row carries B's HD 155885 on
+A's entry. Where IV/25 gives either entry no HD, or both one HD, the record is
+the entry's star and moves whole, as a Gaia move would.
 
 ## The divergence ledger
 
