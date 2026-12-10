@@ -16,7 +16,8 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  type PairDecision,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
@@ -101,18 +102,21 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
-  const runSpineSide = (rows: readonly SpineRow[], settled: SpineSettlement['rows'], labelEdits: ReadonlyMap<string, readonly LabelEdit[]>) =>
-    spineSide({
-      kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
-      siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
-    });
+  const runSpineSide = (
+    rows: readonly SpineRow[], decided: ReadonlyMap<number, PairDecision>, settled: SpineSettlement['rows'],
+    labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
+  ) => spineSide({
+    kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
+    siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
+    hipsForAdditions: hipsForAdditions(decided),
+  });
   const pair = settlePairRule(
     correctedSpine.kept, pairLinks, (row) => derive(row).derived.sourceId, input.pairDispositions, tycHds,
-    (rows) => {
+    ({ rows, decided }) => {
       const settlement = settleSpineBindings({
         kept: rows, keyOf, derive, dispositions: input.dispositions, evidence, tables,
       });
-      const spine = runSpineSide(rows, settlement.rows, new Map());
+      const spine = runSpineSide(rows, decided, settlement.rows, new Map());
       return { value: { settlement, spine }, shippedHd: (i) => spine.rows[i].hd };
     },
   );
@@ -140,7 +144,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
       throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
     }
   }
-  const spine = edits.size === 0 ? merged : runSpineSide(kept, settlement.rows, edits);
+  const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);
   const merge: KeyedOutcome[] = kept.flatMap((row, i) => mergeDivergences(
     row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
   ).map((divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } })));

@@ -405,6 +405,11 @@ function applyMoves(
   return { rows, decided, received, disposed };
 }
 
+/** The HIPs a disposition took off a spine record for the kept entry's addition. see README.md#disposing-a-queued-pair */
+export function hipsForAdditions(decided: ReadonlyMap<number, PairDecision>): Set<number> {
+  return new Set([...decided.values()].flatMap((d) => (d.kind === 'pair-disposed' && d.onto === 'addition' ? [d.hip] : [])));
+}
+
 /** One pass of the pair rule; a disposition it leaves unused is `settlePairRule`'s to refuse.
  *  see README.md#applying-the-pair-rule */
 export function applyPairRule(
@@ -460,12 +465,12 @@ export function settlePairRule<T>(
   binds: (row: SpineRow) => string | null,
   dispositions: ReadonlyMap<number, PairDisposition>,
   tycHds: (tyc: string) => readonly number[],
-  downstream: (rows: readonly SpineRow[]) => { value: T; shippedHd: (row: number) => number | null },
+  downstream: (pair: PairRuleResult) => { value: T; shippedHd: (row: number) => number | null },
 ): PairRuleResult & { value: T } {
   const refused = new Set<number>();
   for (;;) {
     const pair = applyPairRule(kept, m, binds, refused, dispositions);
-    const { value, shippedHd } = downstream(pair.rows);
+    const { value, shippedHd } = downstream(pair);
     const newlyRefused = simbadRefusedMoves(pair.rows, pair.decided, shippedHd, tycHds);
     if (newlyRefused.size === 0) {
       requireDispositionsUsed(dispositions, pair.disposed);

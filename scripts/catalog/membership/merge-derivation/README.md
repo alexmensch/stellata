@@ -228,6 +228,9 @@ record (`merge.pair.disposed-addition`, ledgered as `pair_moves` so gate (i)
 matches the spine row on its remaining designations), the record keeps its
 entry, its labels and its own binding, and admission gives the HIP to the
 entry's addition through Tycho-2's `hip` column, now that no record claims it.
+The label merge holds the HIP as the addition's (`hipsForAdditions`), so no
+overlay route puts it back on the record
+([The collision guard](../../classic-ids/label-merge/README.md#the-collision-guard)).
 The addition then carries the HIP's SID key, so the SID follows the HIP
 ([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
 would instead fold the addition into it as a component, its own HD and HR

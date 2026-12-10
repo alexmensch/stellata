@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -248,6 +248,7 @@ describe('applyPairRule with dispositions', () => {
       expect(rows).toEqual([row({ tyc: A, hd, hr: '8' })]);
       expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
       expect(received).toEqual(new Set());
+      expect(hipsForAdditions(decided)).toEqual(new Set([10]));
     }
   });
 
@@ -258,6 +259,7 @@ describe('applyPairRule with dispositions', () => {
       );
       expect(rows).toEqual([row({ tyc: B, hip: '10', hd: '200' })]);
       expect(decided.get(0)).toMatchObject({ onto: 'entry' });
+      expect(hipsForAdditions(decided)).toEqual(new Set());
     }
   });
 
@@ -279,7 +281,7 @@ describe('settlePairRule', () => {
   const dispose = (keepEntry: string): ReadonlyMap<number, PairDisposition> => new Map([
     [10, { hip: 10, entries: [A, B], keepEntry, basis: 'pair_component' as const, evidence: 'sep 0.2"' }],
   ]);
-  const shipsOwnHd = (rows: readonly SpineRow[]) => ({ value: rows, shippedHd: (i: number) => Number(rows[i].hd) });
+  const shipsOwnHd = ({ rows }: { rows: readonly SpineRow[] }) => ({ value: rows, shippedHd: (i: number) => Number(rows[i].hd) });
   const named = (hds: Record<string, number[]>) => (tyc: string): readonly number[] => hds[tyc] ?? [];
   const kept = [row({ tyc: A, hip: '10', hd: '100' })];
 
