@@ -80,12 +80,14 @@ on the disabled button — see [Disabled-control styling](#disabled-control-styl
 
 `controls.ts` toggles native `.disabled` on inputs whose state is
 preserved-but-frozen, and the panel CSS leans on the standard
-`:disabled` selectors so each fade lives in one place:
+`:disabled` selectors so each fade lives in one place. A fade reads
+`--disabled-opacity` (`../styles.css` `:root`), so every disabled control
+dims alike:
 
 - `.checkbox-row input[type="checkbox"]:not(:disabled):hover` — only
   *enabled* checkboxes pick up the hover border, so a disabled box
   doesn't look interactive.
-- `.checkbox-row input[type="checkbox"]:disabled` — opacity 0.45 +
+- `.checkbox-row input[type="checkbox"]:disabled` — `--disabled-opacity` +
   muted border so the box itself reads as disabled (matches the
   faded label text).
 - `.checkbox-row input[type="checkbox"]:disabled + span` — opacity

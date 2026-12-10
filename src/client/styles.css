@@ -15,6 +15,7 @@
   /* Both fixed panel stacks are this wide — the settings column top-right
      and the instruments panel bottom-left, so the two read as one system. */
   --panel-width: 280px;
+  --disabled-opacity: 0.45;
 }
 
 * { box-sizing: border-box; }
@@ -521,7 +522,7 @@ body[data-controls-hidden] .controls-restore-btn { display: flex; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.scrubber-btn:disabled { opacity: 0.4; cursor: default; }
+.scrubber-btn:disabled { opacity: var(--disabled-opacity); cursor: default; }
 .scrubber-btn:disabled:hover { color: var(--fg-dim); border-color: var(--border); }
 .scrubber-jump { display: flex; gap: 4px; align-items: center; }
 .scrubber-jump input {
@@ -840,7 +841,7 @@ input[type="range"]::-moz-range-thumb {
   border: none;
   border-radius: 0;
 }
-input[type="range"]:disabled { opacity: 0.45; cursor: default; }
+input[type="range"]:disabled { opacity: var(--disabled-opacity); cursor: default; }
 
 .range-row {
   display: grid;
@@ -962,7 +963,7 @@ input[type="range"]:disabled { opacity: 0.45; cursor: default; }
   text-transform: inherit;
 }
 .link-btn:hover { color: var(--accent); }
-.link-btn:disabled { opacity: 0.4; cursor: default; }
+.link-btn:disabled { opacity: var(--disabled-opacity); cursor: default; }
 .link-btn:disabled:hover { color: var(--fg-dim); }
 .row-actions .sep { opacity: 0.4; margin: 0 4px; }
 .detail-stop.on,
@@ -1885,7 +1886,7 @@ body.monochrome .warp-btn:hover {
   border-color: var(--accent);
 }
 .checkbox-row input[type="checkbox"]:disabled {
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
   border-color: var(--border);
 }
 .checkbox-row input[type="checkbox"]:checked::after,
