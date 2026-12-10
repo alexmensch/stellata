@@ -98,7 +98,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
     positionWitness: pairLinks.positionWitness,
   });
-  const derive = rowDeriver(tables, idx, evidence, input.positions);
+  const derive = rowDeriver(tables, idx, evidence, input.positions, new Set(input.pairDispositions.keys()));
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
 

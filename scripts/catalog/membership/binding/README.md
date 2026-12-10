@@ -151,6 +151,16 @@ re-bound 32 such rows onto a companion. A HIP SIMBAD gives to the other
 component alone still refuses. The overlay gate weighs each source alone, with
 no rival to defer to, so it applies no rescue.
 
+<a id="a-pair-disposition-names-the-hips-star"></a>**A pair disposition names the HIP's star, so the sibling arm does not key
+on that HIP.** A [pair-review disposition](../merge-derivation/README.md#disposing-a-queued-pair)
+is the authority on which Tycho-2 entry carries a HIP; SIMBAD lettering the HIP
+as the other component is the question it already settled. `rowDeriver`
+weighs a row carrying a disposed HIP with no HIP for the sibling arm, while the
+magnitude arm and the witnesses read the HIP as usual. 36 Oph is the case:
+SIMBAD files HIP 84405 under A, the disposition puts it on B on Hipparcos's
+position and Gaia's HIP cross-match, and keyed on the HIP the arm refused B its
+own source, which came back through the magnitude term unnamed.
+
 ## Identity outranks a blended magnitude
 
 **A refused source that SIMBAD and the HIP's own position both name is the

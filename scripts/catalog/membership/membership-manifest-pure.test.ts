@@ -1449,6 +1449,30 @@ describe('buildMembership — the pair rule', () => {
       .toEqual([['5-5-1', '5-5-2']]);
   });
 
+  it('binds the star a disposition gave the HIP its own source, though SIMBAD letters the HIP the other star', () => {
+    const wdsXids = {
+      bySource: new Map([['5050', [{ wdsId: '00005+0005', component: 'B' }]]]),
+      byHip: new Map([[90, [{ wdsId: '00005+0005', component: 'A' }]]]),
+      primarySourceLetterByWds: new Map(),
+    };
+    const lettered = (pairDispositions: typeof pairInput.pairDispositions) => buildMembership({
+      ...pairInput,
+      simbadTycHd: simbadNames('502'),
+      evidence: bindingEvidence(
+        new Map([['777', 14.0], ['5050', 8.6]]), wdsXids,
+        printedVLookups(new Map(), pairTables.tycho2, pairTables.gliese), new Set(['888', '6060', '777', '5050']),
+      ),
+      pairDispositions,
+    });
+    const disposed = lettered(new Map([[90, {
+      hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
+    }]]));
+    expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
+    expect(codes(disposed)['addition-binding.gate-sibling']).toBe(0);
+    const undisposed = lettered(new Map());
+    expect(undisposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
+  });
+
   it('refuses a derived-only edit on a record the pair rule moved', () => {
     const t = { ...pairTables, cns5: [...pairTables.cns5, { cns5: 9, gj: '900', gjComp: null, gaiaSourceId: '5050', hip: 90, astrometry: null }] };
     expect(() => buildMembership({ ...pairInput, tables: t })).toThrow(/is a pair-rule record/);
