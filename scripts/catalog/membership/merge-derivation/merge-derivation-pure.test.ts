@@ -640,6 +640,15 @@ describe('settling an unlinked cell', () => {
       .toEqual({ settled: 'close-pair-uncontested' });
   });
 
+  it('settles a TYC whose record the label merge relabelled to the entry\'s own HD and HR, and only then', () => {
+    const mixed = row({ tyc: '2-2-2', hd: '100', hr: '7' });
+    const m = mergeLinks(links({}));
+    const ships = (hd: number, hr: number) => ({ ...shippedAsIs(mixed), hd, hr });
+    expect(unlinked(mixed, m, ships(300, 9))).toMatchObject([{ cell: 'tyc', verdict: { settled: 'entry-relabelled' } }]);
+    expect(unlinked(mixed, m)).toMatchObject([{ cell: 'tyc', verdict: { queued: 'no-rule' } }]);
+    expect(unlinked(mixed, m, ships(300, 7))).toMatchObject([{ cell: 'tyc', verdict: { queued: 'no-rule' } }]);
+  });
+
   it('settles an HR V/50 pairs with the shipped HD, and queues a HIP on no rule', () => {
     const hrRow = row({ tyc: '2-2-2', hd: '300', hr: '9' });
     expect(unlinked(hrRow, mergeLinks(links({})))).toMatchObject([{ cell: 'hr', verdict: { settled: 'v50-pair' } }]);

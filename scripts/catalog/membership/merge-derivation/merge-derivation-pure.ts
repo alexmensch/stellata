@@ -94,7 +94,7 @@ type DerivedOnly = { [C in DerivedOnlyCell]: DerivedOnlyOf<C> }[DerivedOnlyCell]
  *  moved the spine's value off the record, else the differs rule for that cell, and for a GJ the positional
  *  witness. see README.md#settling-an-unlinked-cell */
 export const UNLINKED_SETTLEMENTS_BY_CELL = {
-  tyc: ['not-shipped'],
+  tyc: ['not-shipped', 'entry-relabelled'],
   hip: ['not-shipped'],
   hd: ['not-shipped', ...DIFFERS_SETTLEMENTS_BY_CELL.hd],
   hr: ['not-shipped', ...DIFFERS_SETTLEMENTS_BY_CELL.hr],
@@ -686,6 +686,17 @@ function v70aVerdict(shipped: ShippedCells, m: MergeLinks): Pick<UnlinkedOf<'gl'
 }
 
 /** see README.md#settling-an-unlinked-cell */
+function relabelledOntoEntry(row: SpineRow, shipped: ShippedCells, m: MergeLinks): boolean {
+  const entryHds = [...(m.links.tycHd.get(row.tyc) ?? [])];
+  const own = { hd: entryHds, hr: entryHds.flatMap((hd) => one(m.hdHr.get(hd))) };
+  const held = answersTo(shipped);
+  const ships = (cell: 'hd' | 'hr', value: string): boolean => held[cell].some((h) => confirmsLabel(cell, value, h));
+  const replaced = (cell: 'hd' | 'hr'): boolean => row[cell] === ''
+    || (!ships(cell, row[cell]) && own[cell].some((v) => ships(cell, String(v))));
+  return (row.hd !== '' || row.hr !== '') && replaced('hd') && replaced('hr');
+}
+
+/** see README.md#settling-an-unlinked-cell */
 function unlinkedOf(
   cell: KeyCell, row: SpineRow, partition: { witnessed: string; published: string }, shipped: ShippedCells, m: MergeLinks,
 ): Unlinked {
@@ -694,7 +705,9 @@ function unlinkedOf(
     ? shipped.tyc === row.tyc
     : answersTo(shipped)[cell].some((h) => confirmsLabel(cell, row[cell], h));
   if (!shipsSpineValue) return { ...base, cell, verdict: { settled: 'not-shipped' } };
-  if (cell === 'tyc') return { ...base, cell, verdict: { queued: 'no-rule' } };
+  if (cell === 'tyc') {
+    return { ...base, cell, verdict: relabelledOntoEntry(row, shipped, m) ? { settled: 'entry-relabelled' } : { queued: 'no-rule' } };
+  }
   const judged = carrying(shipped, cell, row[cell]);
   const verdict = DIFFERS_VERDICT[cell](judged, m);
   if (cell === 'gl' && !('settled' in verdict)) return { ...base, cell, ...v70aVerdict(judged, m) };

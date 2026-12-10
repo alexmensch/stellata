@@ -372,6 +372,7 @@ const UNLINKED_SETTLEMENT_DESCRIPTIONS = {
   ...DIFFERS_SETTLEMENT_DESCRIPTIONS,
   'not-shipped': 'an earlier rule — the pair rule, the label merge or a label drop — already moved the spine\'s value off the record, and that rule\'s row is the decision',
   'v70a-position': 'V/70A\'s position for the shipped GJ, carried to the record\'s own Tycho-2 entry, lands inside the witness tolerance',
+  'entry-relabelled': 'the label merge replaced every HD and HR the spine row carried with the Tycho-2 entry\'s own, each a recorded label flip, so the record ships the entry\'s star under its own names',
 } as const satisfies Record<UnlinkedSettlement, string>;
 
 const unlinkedPrefix = (c: KeyCell): string =>
