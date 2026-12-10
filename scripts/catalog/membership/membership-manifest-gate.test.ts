@@ -131,7 +131,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let corrected: SpineRow[];
   let folds: SpineFold[];
   let manifest: ManifestRecord[];
-  let recordMoves: { tyc: string | null; derived: string }[];
+  let recordMoves: { tyc: string | null; hd: number | null; gl: string | null; derived: string }[];
   /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
   let moved: SpineRow[];
   let match: SpineMatch;

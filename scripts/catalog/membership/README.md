@@ -302,6 +302,10 @@ arithmetic and label-flips replay:
   record answers to once the pair rule has moved a HIP onto another spine
   record, or off it for an addition (`withRecordMoves`, over the ledgered moves, count pinned;
   [Applying the pair rule](merge-derivation/README.md#applying-the-pair-rule)).
+  A row the HIP left for an addition takes its record's own HD and GJ off the
+  ledger row: with the HIP gone its HD is its canonical key, and the spine's
+  HD can be the sibling's (65 Psc's HD 4757, 36 Oph A's HD 155885), which the
+  label merge handed to the addition.
   `matchSpineToManifest` resolves it through the classes SID allocation
   resolves a record by — `sameAsClasses` (`../../sid/sid-pure.ts`) over the
   manifest's designations plus `data/sid/sameas-overrides.tsv`, ambiguous
