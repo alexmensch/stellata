@@ -21,7 +21,9 @@ spectral-format.ts        formatSpectral(raw, spectClass, lumClass,
                           (src/catalog-format/spectral/); the label is a
                           string cleanup, not a parse.
 physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
-                          is already solar radii; planets "X R⊕ (km)"),
+                          is already solar radii; planets "X R⊕ (km)",
+                          R⊕ being Earth's model equatorial radius from
+                          RELIEF_BODIES, so Earth reads exactly 1),
                           axis pairs, apparent-mag-from-camera (always
                           shown; "—" only for degenerate distances),
                           signed magnitude, variability line, coarse
