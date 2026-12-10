@@ -306,7 +306,7 @@ export class PlanetBodyField {
   private cadenceCache: CadenceReport = CADENCE_REPORT_STILL;
   // Reusable scratch — avoids per-frame allocation in update().
   private rotateTmp = new THREE.Vector3();
-  private ringPoleTmp = { x: 0, y: 0, z: 1 };
+  private bodyPoleTmp = { x: 0, y: 0, z: 1 };
   // Bumped by every attach / detach / grow — the three events that can
   // reallocate a buffer or move a body between slots. The WebGPU glare
   // layer rebuilds its packed attributes on a change.
@@ -521,21 +521,21 @@ export class PlanetBodyField {
     perfMeasure('solar.bodies');
   }
 
-  /** Ring-plane normal of one of the host's bodies at `lastT`, into
-   *  `ringPoleTmp`. IAU pole where the body publishes elements, the
-   *  host's orbital-plane normal otherwise — the same fallback ladder
-   *  `planet-mesh-layer.ts` poses the resolved annulus on, so the
-   *  point-source ring term and the drawn annulus cannot disagree about
-   *  where the ring plane is. */
-  private ringPoleInto(host: AttachedHost, planet: Planet): void {
+  /** North pole (and ring-plane normal) of one of the host's bodies at
+   *  `lastT`, into `bodyPoleTmp`. IAU pole where the body publishes
+   *  elements, the host's orbital-plane normal otherwise — the same fallback
+   *  ladder `planet-mesh-layer.ts` poses the resolved mesh and annulus on, so
+   *  the point-source terms and the drawn body cannot disagree about which
+   *  way it faces. */
+  private bodyPoleInto(host: AttachedHost, planet: Planet): void {
     if (planet.rotation) {
-      poleVectorAt(planet.rotation, this.lastT, this.ringPoleTmp);
+      poleVectorAt(planet.rotation, this.lastT, this.bodyPoleTmp);
       return;
     }
     this.rotateTmp.set(0, 0, 1).applyQuaternion(host.orientation);
-    this.ringPoleTmp.x = this.rotateTmp.x;
-    this.ringPoleTmp.y = this.rotateTmp.y;
-    this.ringPoleTmp.z = this.rotateTmp.z;
+    this.bodyPoleTmp.x = this.rotateTmp.x;
+    this.bodyPoleTmp.y = this.rotateTmp.y;
+    this.bodyPoleTmp.z = this.rotateTmp.z;
   }
 
   /** One body's ring flux in the globe's α = 0 flux unit, from the viewer's and
@@ -555,8 +555,8 @@ export class PlanetBodyField {
     const planet = host.ps.planets[planetIdx];
     const photometry = planet.rings?.systemPhotometry;
     if (!photometry) return 0;
-    this.ringPoleInto(host, planet);
-    const { x: px, y: py, z: pz } = this.ringPoleTmp;
+    this.bodyPoleInto(host, planet);
+    const { x: px, y: py, z: pz } = this.bodyPoleTmp;
     const base = (host.startInstance + planetIdx) * 3;
     return ringFluxFor(
       photometry,
