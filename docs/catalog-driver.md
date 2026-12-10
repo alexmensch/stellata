@@ -431,9 +431,9 @@ queueing the rest with the shipped value standing
 
 | Pattern | Settled | Queued |
 |---|---|---|
-| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->28<!-- /count --> the label merge already relabelled (CNS5 renumberings, and the A/B swaps of Gl 150.1, 421 and 563.2); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->1<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry | <!-- count:membership-manifest/membership.merge.unlinked.gl.queued -->24<!-- /count -->: 23 the witness puts outside its 15″ (20.7″–652″), 1 with no V/70A position |
+| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->31<!-- /count --> an earlier rule already relabelled (the label merge's CNS5 renumberings and A/B swaps of Gl 150.1, 421 and 563.2; the derived-only moves of GJ 1150, 854 and 369); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->1<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry | <!-- count:membership-manifest/membership.merge.unlinked.gl.queued -->21<!-- /count -->: 20 the witness puts outside its 15″ (20.7″–652″), 1 with no V/70A position |
 | `hip` with a GJ only | — | Gl 863.1A / HIP 111293: no Tycho-2 entry and no Gaia source; SIMBAD's object is the GJ 863.1 pair, which Gaia DR3 resolves into two 2-parameter sources 0.44″ apart |
-| `hd` off TYC+HIP | <!-- count:membership-manifest/membership.merge.unlinked.hd.not-shipped -->2<!-- /count --> already off the record: HD 96600 on HIP 54335 as another HIP's ([The unattested labels leave the row](/scripts/catalog/membership/README.md#the-unattested-labels-leave-the-row)), HD 336196 on HIP 90265 as [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s transcription | — |
+| `hd` off TYC+HIP | <!-- count:membership-manifest/membership.merge.unlinked.hd.not-shipped -->2<!-- /count --> already off the record: HD 96600 on HIP 54335 as another HIP's ([The unattested labels leave the row](/scripts/catalog/membership/label-attestation/README.md#the-unattested-labels-leave-the-row)), HD 336196 on HIP 90265 as [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s transcription | — |
 | `hr` off TYC+HIP+HD | <!-- count:membership-manifest/membership.merge.unlinked.hr.v50-pair -->1<!-- /count -->: HR 4401, which V/50 pairs with the HD 99104 the record ships | — |
 | `hip` off TYC+HD+HR+GJ | — | HIP 55203 on ξ UMa A, the pair Hipparcos measured as one: I/239 and IV/27A give its HD to B, SIMBAD the HIP to the system ([The identifier columns are read, never re-derived](/scripts/catalog/spine/README.md#the-identifier-columns-are-read-never-re-derived)) |
 
@@ -1072,11 +1072,14 @@ test fixture:
 2. <a id="62-label-parity"></a>**Label parity.** Per-identifier coverage must not regress; every
    previously-named record keeps a name or is listed with a reason.
    Overlay-vs-spine designation flips are enumerated with disposition
-   ([§ 4](#4-how-hd-reaches-gaia) precedence) — `data/classic-ids/label_flips.tsv` is that ledger, and it
-   is the COMPLETE delta: the spine's designation multiset replayed through it
-   must equal the manifest's, which the built catalogue is then held to, and
-   that chain is what keeps "every SID is preserved by construction" checkable
-   now that labels are no longer the spine's verbatim.
+   ([§ 4](#4-how-hd-reaches-gaia) precedence) — `data/classic-ids/label_flips.tsv` is that ledger, and with
+   the derived-only fills and moves applied after the merge
+   ([Settling a derived-only cell](/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell))
+   it is the COMPLETE delta: `scripts/catalog/classic-ids/parity-ledger.test.ts`
+   holds every SID canonical key either removes to a same-as bridge, gate (i)
+   holds the manifest to the spine and (iii) the built catalogue to the
+   manifest, and that chain is what keeps "every SID is preserved by
+   construction" checkable now that labels are no longer the spine's verbatim.
 3. <a id="63-field-parity"></a>**Field parity.** |ΔV|, |Δabsmag|, |Δci| distributions pinned
    (p50/p99/max) once reviewed; spectral-string change count pinned.
 4. The dropped and merged lists must agree row-for-row with any SID

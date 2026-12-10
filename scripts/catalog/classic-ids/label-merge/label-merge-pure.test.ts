@@ -13,6 +13,7 @@ import {
 import { fold } from '../../../util/counts/tally-pure';
 import {
   ALIAS_FIELDS,
+  aliasValues,
   LABEL_DISPOSITIONS,
   LABEL_FIELD_SPECS,
   LABEL_FIELDS,
@@ -20,6 +21,7 @@ import {
   mergeClassicIdLabels,
   parseLabelOverridesTsv,
   spineDesignationsRemovedBy,
+  withAliasValues,
   type LabelDisposition,
   type LabelField,
   type LabelFlip,
@@ -467,5 +469,19 @@ describe('designation constellation from IV/27A', () => {
   it('refuses a cst naming no IAU-88 constellation, naming the row, instead of guessing', () => {
     expect(() => buildDesignationConIndex([{ hd: 1, hip: 1, bayer: 'alf', flamsteed: null, cst: 'Xyz' }]))
       .toThrow(/HD 1 names cst "Xyz", which is no IAU-88 constellation/);
+  });
+});
+
+describe('alias fields', () => {
+  const cells = { hd: 10, hdAlt: [11, 12], hr: null, hrAlt: [7] };
+
+  it('reads every value a field answers to, the displayed one first', () => {
+    expect(aliasValues(cells, 'hd')).toEqual([10, 11, 12]);
+    expect(aliasValues(cells, 'hr')).toEqual([7]);
+  });
+
+  it('writes the first value to the display cell and the rest as aliases, leaving the other field', () => {
+    expect(withAliasValues(cells, 'hd', [12])).toEqual({ ...cells, hd: 12, hdAlt: [] });
+    expect(withAliasValues(cells, 'hr', [])).toEqual({ ...cells, hr: null, hrAlt: [] });
   });
 });
