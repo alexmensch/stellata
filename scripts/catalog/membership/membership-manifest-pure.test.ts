@@ -1449,7 +1449,7 @@ describe('buildMembership — the pair rule', () => {
       .toEqual([['5-5-1', '5-5-2']]);
   });
 
-  it('binds the star a disposition gave the HIP its own source, though SIMBAD letters the HIP the other star', () => {
+  it('binds the star a disposition gave a gate-refused HIP its own source, though SIMBAD letters the HIP the other star', () => {
     const wdsXids = {
       bySource: new Map([['5050', [{ wdsId: '00005+0005', component: 'B' }]]]),
       byHip: new Map([[90, [{ wdsId: '00005+0005', component: 'A' }]]]),
@@ -1457,7 +1457,6 @@ describe('buildMembership — the pair rule', () => {
     };
     const lettered = (pairDispositions: typeof pairInput.pairDispositions) => buildMembership({
       ...pairInput,
-      simbadTycHd: simbadNames('502'),
       evidence: bindingEvidence(
         new Map([['777', 14.0], ['5050', 8.6]]), wdsXids,
         printedVLookups(new Map(), pairTables.tycho2, pairTables.gliese), new Set(['888', '6060', '777', '5050']),
@@ -1470,6 +1469,7 @@ describe('buildMembership — the pair rule', () => {
     expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
     expect(codes(disposed)['addition-binding.gate-sibling']).toBe(0);
     const undisposed = lettered(new Map());
+    expect(undisposed.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'gate_refused']]);
     expect(undisposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
   });
 

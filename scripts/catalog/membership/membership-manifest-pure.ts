@@ -98,7 +98,8 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
     positionWitness: pairLinks.positionWitness,
   });
-  const derive = rowDeriver(tables, idx, evidence, input.positions, new Set(input.pairDispositions.keys()));
+  const deriveSettled = rowDeriver(tables, idx, evidence, input.positions);
+  const derivePairRule = deriveSettled(new Set());
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
@@ -111,16 +112,16 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     hipsForAdditions: hipsForAdditions(decided),
   });
   const pair = settlePairRule(
-    correctedSpine.kept, pairLinks, (row) => derive(row).derived.sourceId, input.pairDispositions, tycHds,
-    ({ rows, decided }) => {
+    correctedSpine.kept, pairLinks, (row) => derivePairRule(row).derived.sourceId, input.pairDispositions, tycHds,
+    ({ rows, decided, disposed }) => {
       const settlement = settleSpineBindings({
-        kept: rows, keyOf, derive, dispositions: input.dispositions, evidence, tables,
+        kept: rows, keyOf, derive: deriveSettled(disposed), dispositions: input.dispositions, evidence, tables,
       });
       const spine = runSpineSide(rows, decided, settlement.rows, new Map());
       return { value: { settlement, spine }, shippedHd: (i) => spine.rows[i].hd };
     },
   );
-  const { rows: kept, decided, received, value: { settlement, spine: merged } } = pair;
+  const { rows: kept, decided, received, disposed, value: { settlement, spine: merged } } = pair;
   const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
@@ -150,7 +151,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   ).map((divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } })));
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
-    tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,
+    tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive: deriveSettled(disposed), keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
   const primariesRows = [...spine.rows, ...additions.rows];

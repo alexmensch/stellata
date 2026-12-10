@@ -154,9 +154,11 @@ no rival to defer to, so it applies no rescue.
 <a id="a-pair-disposition-names-the-hips-star"></a>**A pair disposition names the HIP's star, so the sibling arm does not key
 on that HIP.** A [pair-review disposition](../merge-derivation/README.md#disposing-a-queued-pair)
 is the authority on which Tycho-2 entry carries a HIP; SIMBAD lettering the HIP
-as the other component is the question it already settled. `rowDeriver`
-weighs a row carrying a disposed HIP with no HIP for the sibling arm, while the
-magnitude arm and the witnesses read the HIP as usual. 36 Oph is the case:
+as the other component is the question it already settled. Once the pair rule
+has run, `rowDeriver` weighs a row carrying a HIP a disposition settled with no
+HIP for the sibling arm, while the magnitude arm and the witnesses read the HIP
+as usual. The pair rule's own gate check keeps the arm: its refusal is what
+queues the HIP for the disposition to settle. 36 Oph is the case:
 SIMBAD files HIP 84405 under A, the disposition puts it on B on Hipparcos's
 position and Gaia's HIP cross-match, and keyed on the HIP the arm refused B its
 own source, which came back through the magnitude term unnamed.
