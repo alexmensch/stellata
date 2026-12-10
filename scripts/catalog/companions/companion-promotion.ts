@@ -5,6 +5,8 @@
 import {
   FLAG_BINARY_COMPANION_ONLY,
   FLAG_BINARY_COMPANION_SYNTHETIC,
+  FLAG_NO_LIGHT,
+  recordHasLight,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import {
@@ -38,7 +40,8 @@ import { snapPhotometry } from '../multiplicity/system-coherence';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
-  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type MintedBrightness,
+  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
+  type LitBrightness,
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass,
 } from './promotion-outcome';
 import {
@@ -100,40 +103,47 @@ export function companionCi(
 }
 
 
-export interface CompanionAbsmag {
-  absmag: number;
-  source: CompanionAbsmagSource;
-}
+export type CompanionAbsmag = LitAbsmag | NoLightBrightness;
 
 /** Absmag sources that measure THIS component's own light — the gate for
- *  the MS-from-own-absmag spectral re-derivation. `inherited_twin` and
- *  `anchor_collocated` reproduce the anchor's brightness, so deriving a
- *  type from them would just re-mint the primary; `spectral` is itself
- *  type-derived and would be circular. */
-export const OWN_BRIGHTNESS_ABSMAG_SOURCES: ReadonlySet<CompanionAbsmagSource> =
-  new Set(['dmag_imputed', 'own', 'wds_mag']);
+ *  the MS-from-own-absmag spectral re-derivation. `anchor_collocated`
+ *  reproduces the anchor's brightness, so deriving a type from it would
+ *  just re-mint the primary; `spectral` is itself type-derived and would be
+ *  circular. */
+function isOwnBrightnessSource(source: CompanionAbsmagSource): source is 'dmag_imputed' | 'own' | 'wds_mag' {
+  return source === 'dmag_imputed' || source === 'own' || source === 'wds_mag';
+}
 
-// Null means no honest brightness source, and the caller drops the row —
-// except where the pair has a renderable orbit binaries.bin must keep
-// addressing, which keeps the inherited twin and tags it.
-//
-// anchorDmagApplies is false for a pair-row-primary escape: that row's Δmag
-// spans the SUB-pair it heads, not the anchor→row separation.
-// ownPhotometryIsAnchorBlend is true when the escape row's only ids were
-// inherited, so its "own" photometry was reached through the anchor's
-// identifier and IS the anchor's blend.
 function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+export interface ImputeContext {
+  /** False for a pair-row-primary escape: that row's Δmag spans the SUB-pair
+   *  it heads, not the anchor→row separation. */
+  readonly anchorDmagApplies: boolean;
+  /** True when the escape row's only ids were inherited, so its "own"
+   *  photometry was reached through the anchor's identifier and IS the
+   *  anchor's blend. */
+  readonly ownPhotometryIsAnchorBlend: boolean;
+  readonly anchorIsNoLight: boolean;
+}
+
+export const SECONDARY_ROW: ImputeContext = {
+  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchorIsNoLight: false,
+};
+
+// Null means no honest brightness source, and the caller drops the row —
+// except where the pair has a renderable orbit binaries.bin must keep
+// addressing and the row carries only the system's light: that mints a
+// no-light record (README.md#no-light-companions).
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  anchorDmagApplies = true,
-  ownPhotometryIsAnchorBlend = false,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchorIsNoLight }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = primary?.absmag ?? null;
+  const primaryAbsmag = anchorIsNoLight ? null : primary?.absmag ?? null;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -163,7 +173,7 @@ export function imputeCompanionAbsmag(
   }
   if (inheritedPhotometry && secondary.absmag !== null
       && hasRenderableOrbit(secondary)) {
-    return { absmag: secondary.absmag, source: 'inherited_twin' };
+    return { source: 'no_light' };
   }
   if (!anchorDmagApplies && primaryAbsmag !== null) {
     return { absmag: primaryAbsmag, source: 'anchor_collocated' };
@@ -194,10 +204,12 @@ function anchorDimGeometry(row: MultiplesTsvRow, anchorRow: MultiplesTsvRow): {
   };
 }
 
-function resolveCompanionSpectral(row: MultiplesTsvRow): {
+interface ResolvedSpectral {
   info: SpectralInfo;
   display: string | null;
-} {
+}
+
+function resolveCompanionSpectral(row: MultiplesTsvRow): ResolvedSpectral {
   const raw = row.spect.trim();
   if (raw) {
     const parsed = classifyFromSimbad(raw);
@@ -279,10 +291,10 @@ interface PromoteRowContext {
 
 type DimCandidate = AnchorDimCandidate & {
   /** Null for a member already in the catalogue. */
-  minted: MintedBrightness | null;
+  minted: LitBrightness | null;
 };
 
-type SplitCandidate = BlendSplitCandidate & { brightness: MintedBrightness };
+type SplitCandidate = BlendSplitCandidate & { brightness: LitBrightness };
 
 interface PromotionState {
   index: SystemIndex;
@@ -357,7 +369,11 @@ function registerExistingMemberForAnchorDim(
   });
 }
 
-function deExtinctCompanionAbsmag(imputed: CompanionAbsmag, av: number): number {
+function isNoLight(star: NamedStar | null): boolean {
+  return star !== null && !recordHasLight(star.flags);
+}
+
+function deExtinctCompanionAbsmag(imputed: LitAbsmag, av: number): number {
   return companionAbsmagIsObserved(imputed.source) ? imputed.absmag - av : imputed.absmag;
 }
 
@@ -378,11 +394,11 @@ function ownFitFailsAnchorGrade(
   return g !== undefined && !isCoherenceAnchorGrade(g);
 }
 
-function isCuratedRecurationSource(
-  source: CompanionAbsmag['source'],
-): source is Exclude<RecuratedBrightness, 'held'> {
-  return source === 'dmag_imputed' || source === 'wds_mag'
-    || source === 'spectral';
+function isCuratedRecuration(
+  imputed: CompanionAbsmag,
+): imputed is LitAbsmag & { source: Exclude<RecuratedBrightness, 'held'> } {
+  return imputed.source === 'dmag_imputed' || imputed.source === 'wds_mag'
+    || imputed.source === 'spectral';
 }
 
 /** Applied in place, so this adds no star and retires none.
@@ -424,9 +440,11 @@ function recurateExistingMember(
   }
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
-  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral);
+  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
+    ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
+  });
   let change: HeldRecordBrightness;
-  if (imputed !== null && isCuratedRecurationSource(imputed.source)) {
+  if (imputed !== null && isCuratedRecuration(imputed)) {
     const source = imputed.source;
     const wdsMag = rowOwnWdsMag(row);
     const absmag = source === 'wds_mag' && wdsMag !== null
@@ -482,6 +500,80 @@ function inheritAnchorDesignationCon(
   return member.desigCon.via !== 'none';
 }
 
+interface PhotometricFields {
+  absmag: number;
+  ci: number;
+  physicalRadius: number;
+  spectral: ResolvedSpectral;
+}
+
+type MintPhotometry =
+  | PhotometricFields & { kind: 'lit'; radius: RadiusResolution; brightness: LitBrightness; av: number }
+  | PhotometricFields & { kind: 'no-light'; brightness: NoLightBrightness };
+
+const NO_LIGHT_PHOTOMETRY: MintPhotometry = {
+  kind: 'no-light', absmag: Number.NaN, ci: Number.NaN, physicalRadius: Number.NaN,
+  spectral: { info: SPECTRAL_UNKNOWN, display: null }, brightness: { source: 'no_light' },
+};
+
+function litPhotometry(
+  row: MultiplesTsvRow,
+  imputed: LitAbsmag,
+  rowSpectral: ResolvedSpectral,
+  av: number,
+): Extract<MintPhotometry, { kind: 'lit' }> {
+  // Runs before the MS re-derivation below, whose MV_MS_TABLE calibration
+  // is intrinsic M_V.
+  const absmag = deExtinctCompanionAbsmag(imputed, av);
+  const spectMsFromOwnAbsmag = !PER_COMPONENT_SPECT_VIA.has(row.spectVia)
+    && isOwnBrightnessSource(imputed.source);
+  const spectral = spectMsFromOwnAbsmag ? { info: spectralFromAbsmag(absmag), display: null } : rowSpectral;
+  const ci = companionCi(row, spectral.info, av);
+  const radius = physicalRadius(absmag, spectral.info);
+  return {
+    kind: 'lit', absmag, ci: ci.value, physicalRadius: radius.rSun, spectral, radius, av,
+    brightness: { source: imputed.source, spectMsFromOwnAbsmag, ci: ci.via, av, adjustment: null },
+  };
+}
+
+/** A lit mint's size row and its post-pass candidacies. */
+function registerLitMint(
+  ctx: PromoteRowContext,
+  state: PromotionState,
+  minted: NamedStar,
+  photometry: Extract<MintPhotometry, { kind: 'lit' }>,
+  idsInheritedFromAnchor: boolean,
+): void {
+  const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
+  const { brightness, spectral, av } = photometry;
+  const { source } = brightness;
+  recordRewrite(state, minted, 'mint', photometry.radius);
+  // post-passes/README.md#anchor-flux-conservation.
+  if (isOwnBrightnessSource(source)
+      && anchorCatalogIdx !== null && anchorStar !== null
+      && anchorMagIsCatalogued(anchorStar)) {
+    state.anchorDimCandidates.push({
+      anchorIdx: anchorCatalogIdx,
+      member: minted,
+      memberSpectral: spectral.info,
+      source,
+      dmag: row.dmag,
+      structural: idsInheritedFromAnchor,
+      ...anchorDimGeometry(row, anchorPrimaryRow),
+      av,
+      minted: brightness,
+    });
+  }
+  // post-passes/README.md#blend-split: keyed on the source before the strip.
+  if (brightness.source === 'own' && row.photometryVia === PHOTOMETRY_VIA_GAIA
+      && row.gaiaSourceId !== null) {
+    const bucket = state.gaiaPhotometryByBackingSource.get(row.gaiaSourceId);
+    const cand: SplitCandidate = { star: minted, spectral: spectral.info, brightness };
+    if (bucket) bucket.push(cand);
+    else state.gaiaPhotometryByBackingSource.set(row.gaiaSourceId, [cand]);
+  }
+}
+
 /** Shared by the secondary loop and the pair-row-primary escape; only the
  *  position and anchor sources differ between them. */
 function promoteRow(
@@ -499,28 +591,18 @@ function promoteRow(
   if (position === null) {
     return { kind: 'dropped', reason: 'no-position' };
   }
-  let spectral = resolveCompanionSpectral(row);
-  const imputed = imputeCompanionAbsmag(
-    row, anchorPrimaryRow, spectral.info, !isPairRowPrimary,
-    isPairRowPrimary && idsInheritedFromAnchor,
-  );
+  const rowSpectral = resolveCompanionSpectral(row);
+  const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
+    anchorDmagApplies: !isPairRowPrimary,
+    ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
+    anchorIsNoLight: isNoLight(anchorStar),
+  });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
   }
-  let absmag = imputed.absmag;
-  // Runs before the MS re-derivation below, whose MV_MS_TABLE calibration
-  // is intrinsic M_V.
-  const av = avSolToStar(state.dustGrid, position.x, position.y, position.z);
-  absmag = deExtinctCompanionAbsmag(imputed, av);
-  const spectMsFromOwnAbsmag = !PER_COMPONENT_SPECT_VIA.has(row.spectVia)
-    && OWN_BRIGHTNESS_ABSMAG_SOURCES.has(imputed.source);
-  if (spectMsFromOwnAbsmag) {
-    spectral = { info: spectralFromAbsmag(absmag), display: null };
-  }
-  const ci = companionCi(row, spectral.info, av);
-  const brightness: MintedBrightness = {
-    source: imputed.source, spectMsFromOwnAbsmag, ci: ci.via, av, adjustment: null,
-  };
+  const photometry = imputed.source === 'no_light'
+    ? NO_LIGHT_PHOTOMETRY
+    : litPhotometry(row, imputed, rowSpectral, avSolToStar(state.dustGrid, position.x, position.y, position.z));
   // README.md#promoted-companion-field-inheritance.
   const inheritAnchor = anchorStar ?? systemAnchorStar;
   const anchorVel = inheritAnchor
@@ -542,12 +624,12 @@ function promoteRow(
   }
   let flags = FLAG_BINARY_COMPANION_ONLY;
   if (usesSynth) flags |= FLAG_BINARY_COMPANION_SYNTHETIC;
+  if (photometry.kind === 'no-light') flags |= FLAG_NO_LIGHT;
 
   const conIndex = state.conAssignment.indexAt(position.x, position.y, position.z);
   const desigCon = inheritAnchor === null
     ? NO_DESIGNATION_CON : inheritedDesignationCon(inheritAnchor.desigCon);
 
-  const mintRadius = physicalRadius(absmag, spectral.info);
   const deferred = companionGaia === null ? undefined : state.deferred.get(companionGaia);
   if (deferred !== undefined && deferred.hip !== null && companionHip !== null && deferred.hip !== companionHip) {
     throw new Error(
@@ -560,9 +642,9 @@ function promoteRow(
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
     vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
-    absmag, ci: ci.value,
-    spectral: spectral.info,
-    physicalRadius: mintRadius.rSun,
+    absmag: photometry.absmag, ci: photometry.ci,
+    spectral: photometry.spectral.info,
+    physicalRadius: photometry.physicalRadius,
     conIndex,
     desigCon,
     flags,
@@ -576,7 +658,7 @@ function promoteRow(
     aliases: [],
     ...designations,
     gaiaSourceId: companionGaia,
-    spectDisplay: spectral.display,
+    spectDisplay: photometry.spectral.display,
     plxDistPc: null,
     plxVia: null,
     distVia: inheritAnchor?.distVia ?? null,
@@ -585,41 +667,16 @@ function promoteRow(
     originKey: promotionOriginKey(row),
   });
   const newIdx = state.existingStarsLength + state.newStars.length - 1;
-  recordRewrite(state, state.newStars[state.newStars.length - 1], 'mint', mintRadius);
-  // post-passes/README.md#anchor-flux-conservation.
-  if (OWN_BRIGHTNESS_ABSMAG_SOURCES.has(imputed.source)
-      && anchorCatalogIdx !== null && anchorStar !== null
-      && anchorMagIsCatalogued(anchorStar)) {
-    state.anchorDimCandidates.push({
-      anchorIdx: anchorCatalogIdx,
-      member: state.newStars[state.newStars.length - 1],
-      memberSpectral: spectral.info,
-      source: imputed.source as 'wds_mag' | 'dmag_imputed' | 'own',
-      dmag: row.dmag,
-      structural: idsInheritedFromAnchor,
-      ...anchorDimGeometry(row, anchorPrimaryRow),
-      av,
-      minted: brightness,
-    });
-  }
-  // post-passes/README.md#blend-split: keyed on the source before the strip.
-  if (imputed.source === 'own' && row.photometryVia === PHOTOMETRY_VIA_GAIA
-      && row.gaiaSourceId !== null) {
-    const bucket = state.gaiaPhotometryByBackingSource.get(row.gaiaSourceId);
-    const cand: SplitCandidate = {
-      star: state.newStars[state.newStars.length - 1],
-      spectral: spectral.info,
-      brightness,
-    };
-    if (bucket) bucket.push(cand);
-    else state.gaiaPhotometryByBackingSource.set(row.gaiaSourceId, [cand]);
+  const minted = state.newStars[state.newStars.length - 1];
+  if (photometry.kind === 'lit') {
+    registerLitMint(ctx, state, minted, photometry, idsInheritedFromAnchor);
   }
   state.minted.register(newIdx, { gaia: companionGaia, hip: designations.hip, synth: usesSynth ? synthId : null });
   return {
     kind: 'minted',
     idx: newIdx,
     synthetic: usesSynth,
-    brightness,
+    brightness: photometry.brightness,
     constellationSplit: inheritAnchor !== null && conIndex !== inheritAnchor.conIndex,
   };
 }
@@ -659,7 +716,7 @@ export function promoteCompanions(
   const starAt = (idx: number): NamedStar =>
     idx < existingStars.length ? existingStars[idx] : state.newStars[idx - existingStars.length];
 
-  const { promoted, slots, systemic } = walkCursors(index, state, starAt);
+  const { promoted, slots, systemic, noLightAnchors } = walkCursors(index, state, starAt);
 
   const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, starAt);
   systemic.reconcile(starAt);
@@ -683,14 +740,17 @@ export function promoteCompanions(
     return r;
   });
   return {
-    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts), rows, rewrites: state.rewrites,
+    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites,
   };
 }
 
-function promotionStats(reHomed: readonly NamedStar[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[]): PromotionStats {
+function promotionStats(
+  reHomed: readonly NamedStar[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[], noLightAnchors: number,
+): PromotionStats {
   const dim = fold(ANCHOR_DIM_VERDICTS, dimVerdicts, (v) => v.verdict);
   return {
     companionRepositionedInnerToParent: reHomed.length,
+    companionAnchorNoLight: noLightAnchors,
     companionBlendDimSkipped: dim.skipped,
     companionBlendDimUnfit: dim.unfit,
     companionBlendDimOutside: dim.outside,
@@ -705,7 +765,9 @@ function walkCursors(
   index: SystemIndex,
   state: PromotionState,
   starAt: (idx: number) => NamedStar,
-): { promoted: Map<MultiplesTsvRow, PromotedRow>; slots: ComponentSlots; systemic: SystemicGroups } {
+): {
+  promoted: Map<MultiplesTsvRow, PromotedRow>; slots: ComponentSlots; systemic: SystemicGroups; noLightAnchors: number;
+} {
   const promoted = new Map<MultiplesTsvRow, PromotedRow>();
   const record = (r: PromotedRow): void => {
     if (promoted.has(r.row)) throw new Error(`promotion decided ${r.row.systemId}/${r.row.comp} twice`);
@@ -713,6 +775,7 @@ function walkCursors(
   };
   const slots = new ComponentSlots();
   const systemic = new SystemicGroups();
+  let noLightAnchors = 0;
   const keyAt = (idx: number | null): string | null => (idx === null ? null : starAt(idx).originKey);
   const unpaired = (row: MultiplesTsvRow): PromotedRow => (
     {
@@ -783,6 +846,7 @@ function walkCursors(
       });
     }
     if (primaryCatalogIdx !== null) slots.claimByPrimary(cursorRoot, cursor.primary.comp, primaryCatalogIdx);
+    if (isNoLight(anchorStar)) noLightAnchors++;
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -833,7 +897,7 @@ function walkCursors(
       }
     }
   }
-  return { promoted, slots, systemic };
+  return { promoted, slots, systemic, noLightAnchors };
 }
 
 interface EscapeAnchor {
