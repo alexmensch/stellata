@@ -7,7 +7,7 @@
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "request": "7d9721d7ac3e920343aa27f28293c3ff16719eb0",
+  "request": "6c5411c4fe5a35733f12d874b1ac44a7a0f6d0fe",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/gaia/gaia_dr3_astrometry.tsv",

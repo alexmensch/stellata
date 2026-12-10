@@ -200,7 +200,7 @@ membership change that moves its key fails until the key follows.
 
 ## Measured coverage
 
-The unioned table reaches **<!-- count:build-catalog/namingBayer -->2,046<!-- /count -->** records. The Bayer cells AT-HYG printed
+The unioned table reaches **<!-- count:build-catalog/namingBayer -->2,045<!-- /count -->** records. The Bayer cells AT-HYG printed
 that it reaches no record with are the rows of `data/naming/bayer_drops.tsv`,
 each frozen with its reason: one today, ξ UMa on HD 98230, `sibling_holds`
 (the authority keys ξ UMa on the A record, so B takes the system's
@@ -261,7 +261,7 @@ records hold. Sol carries `SOL_PROPER_NAME`: no catalogue names it.
 The authority states which constellation its own designation is named for,
 so `applyStarNames` writes it as the top tier of the cascade the label
 merge started ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
-so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,046<!-- /count --> records render against the constellation of the
+so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,045<!-- /count --> records render against the constellation of the
 authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. One
 `uint8` serves one designation and the tier that COMPOSES the label owns
 it, so where the authority's Bayer names a different constellation from

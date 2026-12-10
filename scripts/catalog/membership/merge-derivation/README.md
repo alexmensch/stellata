@@ -117,7 +117,7 @@ stands. The shipped HD is an output of the label merge, which runs on the
 moved rows, so `settlePairRule` runs the pair rule, the binding settlement
 and the merge, takes the refused HIPs out of the move set
 (`simbadRefusedMoves`), and runs them again until no move is refused; each
-pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->2<!-- /count --> are refused and
+pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->0<!-- /count --> are refused and
 undisposed today. Measured 2026-11-17 over the 8 refused then,
 two of them position moves (HIP 83608, HIP 110778): two passes, the first
 refusing all of them and the second none, each pass re-deriving the spine's
@@ -206,13 +206,16 @@ favour, it takes `hip2_position` — HIP 3885 and 102396, whose `VT`
 offsets favour the other entry by 0.009 and 0.013 mag against a
 Hipparcos V that blends both.
 
-**A disposition places the record; it does not bind it.** The binding
-derivation still gates the moved record's candidates, and a `gate_refused`
-row's new entry carries exactly the source the gates refused, so the record
-would ship no source while that source stays an unnamed magnitude-term row —
-one star drawn twice. Each such move therefore takes a binding disposition
-beside it, keeping the entry's own TYC cross-match on `tycho2_position`
-(HIP 19464, 102396). Where the position witness binds that source on its own,
+**A disposition places the record; the binding derivation still gates it.** A
+`gate_refused` row's new entry carries exactly the source the gates refused.
+Where the sibling arm refused it — SIMBAD lettering the HIP as the other
+component — the arm no longer keys on a HIP a disposition settled
+([A pair disposition names the HIP's star](../binding/README.md#a-pair-disposition-names-the-hips-star)),
+so the record binds the entry's own source (HIP 19464, 102396, 84405). Where
+the magnitude arm refused it, the record would ship no source while that
+source stays an unnamed magnitude-term row — one star drawn twice — so the move
+takes a binding disposition beside it keeping the entry's own TYC cross-match;
+none does today. Where the position witness binds that source on its own,
 the gates no longer refuse the Gaia move, so the rule moves the record itself
 and the HIP leaves the queue with no disposition of either kind: HIP 69894.
 HIP 36914 needs no disposition either: once IV/25's crossed HD 62153 / 62154

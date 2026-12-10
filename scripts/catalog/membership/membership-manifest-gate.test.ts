@@ -74,7 +74,7 @@ const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const POSITIONED_ROWS = 187;
 const SIBLING_COMPANION_ROWS = 23;
-const POSITION_DISPUTED_ROWS = 16;
+const POSITION_DISPUTED_ROWS = 15;
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();

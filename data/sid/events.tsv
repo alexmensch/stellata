@@ -8548,3 +8548,9 @@ sid	date	event	code	params	successor	build_version
 987597	2026-12-02	mint	membership.admit.hd-link-gap.crosswalk-gated	{"key":"iv25:1745-2183-1"}		7.3.0
 987598	2026-12-02	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:6480764736635589504"}		7.3.0
 987599	2026-12-02	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:150031179113325056"}		7.3.0
+388112	2026-12-10	merge	allocation.merged.same-class	{"key":"iv25:3890-1396-2"}	268830	7.3.3
+388737	2026-12-10	merge	allocation.merged.same-class	{"key":"iv25:6385-1461-1"}	305546	7.3.3
+388946	2026-12-10	merge	allocation.merged.same-class	{"key":"iv25:6820-326-2"}	317371	7.3.3
+987600	2026-12-10	mint	membership.admit.spine.crosswalk-gated	{"key":"spine:192148"}		7.3.3
+269990	2026-12-10	reinstate	membership.admit.spine.crosswalk-gated	{"key":"spine:189385"}		7.3.3
+306920	2026-12-10	reinstate	membership.admit.spine.simbad-corroborated	{"key":"spine:299069"}		7.3.3
