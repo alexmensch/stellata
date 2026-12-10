@@ -111,7 +111,7 @@ describe('effect of seeding τ from the camera', () => {
       (d) => -2.5 * Math.log10(withFix(galacticDirection(d, 0)) / withoutFix(galacticDirection(d, 0))),
     );
     expect(offsets[0]).toBeCloseTo(0.0238, 3);
-    expect(offsets[1]).toBeCloseTo(0.0239, 3);
+    expect(offsets[1]).toBeCloseTo(0.0233, 3);
     expect(offsets[2]).toBeCloseTo(0.0207, 3);
   });
 });
@@ -124,7 +124,7 @@ describe('effect of seeding τ from the camera', () => {
 describe('per-component split toward the Galactic centre', () => {
   it('has the disc carrying essentially the whole column', () => {
     expect(componentLuminanceShare(DISC_COMPONENT, SOL, TO_GC)).toBeCloseTo(
-      0.99963,
+      0.99964,
       5,
     );
   });

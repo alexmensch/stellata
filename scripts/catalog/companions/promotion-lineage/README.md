@@ -30,7 +30,7 @@ parked record `.gaia-5p` or `.other-route` by route), then a facet row, effect
 `constellation.*`, `desig-con.*`, `fit.owned`), so every per-row count is a
 code's line count.
 
-A mint's facets are its brightness lineage, since the record walk's
+A lit mint's facets are its brightness lineage, since the record walk's
 [brightness-colour stage](../../photometry/README.md#brightness-colour-lineage)
 never sees it: the absmag source (`brightness.*`), a row for the post-pass,
 if any, that changed that absmag after the mint — at most one, since blend
@@ -45,7 +45,9 @@ minted position corrected (`dust.edenhofer2024.absmag-and-ci`,
 B−V are intrinsic), its `params.av` in brightness-colour's format
 (`dustParams`). Their evidence is the outcome
 row's: the photometry is the row's own, and the anchor a Δmag reads is cited
-there.
+there. A [no-light](../README.md#no-light-companions) mint's one brightness
+facet is `brightness.no-light`: it has no colour or A_V to name, and no size
+row, since nothing sized it.
 
 Every record promotion sizes or re-sizes also gets rows keyed on its own
 origin key — a mint's is its row, a re-curated or dimmed record's its
@@ -100,18 +102,14 @@ row that merely cites another stage's star. A cloud's or Local Group
 object's is its sibling allocation stage's; every other record's is
 membership's.
 
-Measured 2026-11-18: 134,776 rows over the <!-- count:build-binaries/multiples_rows_emitted -->52,610<!-- /count --> `multiples.tsv` rows —
-among them 31,564 facet rows (two, colour and dust, per minted record), 17,820
-size rows (one per record promotion sized, by its last pass:
-<!-- count:build-catalog/promotion.size.mint -->14,806<!-- /count --> mint,
-<!-- count:build-catalog/promotion.size.anchor-re-split -->2,048<!-- /count --> anchor re-split,
-<!-- count:build-catalog/promotion.size.anchor-dimmed -->1,988<!-- /count --> anchor-dimmed,
-<!-- count:build-catalog/promotion.size.blend-split -->262<!-- /count --> blend-split,
-<!-- count:build-catalog/promotion.size.recurated -->66<!-- /count --> recurated) and 2,172 held-record brightness rows — and 49,298
-identity rows (the 15,782 minted companions and the 33,516 rows promotion
-retires, parks or merges), 1.89 MB gzipped in 0.19 s (header, diff, write and
-invariants; 45 ms of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins
-2.04 MB and 10 s. A CI run with a diff took
+Measured 2026-12-09: 142,046 rows over the 52,610 `multiples.tsv` rows —
+among them 33,174 facet rows (two, colour and dust, per lit minted record),
+18,641 size rows (one per record promotion sized, by its last pass: 14,277
+mint, 2,048 anchor re-split, 1,988 anchor-dimmed, 262 blend-split, 66
+recurated) and 2,064 held-record brightness rows — and 51,108 identity rows
+(the 17,116 minted companions and the 33,992 rows promotion retires, parks or
+merges), 1.99 MB gzipped in 0.20 s (header, diff, write and invariants; 41 ms
+of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins 2.04 MB and 10 s. A CI run with a diff took
 6.9 s (2026-11-07), almost all of it the baseline phase.
 
 ## Promotion's invariants
@@ -127,9 +125,10 @@ name:
   list.
 - `brightness.anchor-collocated`: none.
 
-`brightness.inherited-twin` (<!-- count:build-catalog/promotion.brightness.inherited-twin -->529<!-- /count -->)
+`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->529<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
-row: each is a pair with a renderable orbit whose companion has no published
-per-component type yet. Curating types into
+row: each is a pair with a renderable orbit whose companion has no
+per-component light yet. Curating types into
 `data/binaries/component_sptype_overrides.tsv` shrinks it; at zero it becomes
-a must-not-appear invariant.
+a must-not-appear invariant. `../blend-value-gate.test.ts`
+pins the same population in the built catalogue.

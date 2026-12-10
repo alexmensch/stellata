@@ -75,8 +75,8 @@ star-companion-format.ts  Binary-role card lines, read from
                           companionNames (primary side — both cards
                           render them under a "Known companions"
                           label; a no-light companion carries
-                          NOT_DRAWN_SUFFIX, "— not drawn, brightness not
-                          measured"), and the hover-composed
+                          UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
+                          brightness)"), and the hover-composed
                           companionLines.
                           Hover and focus card call the same functions
                           so the visual-vs-orbit tiering never forks.
