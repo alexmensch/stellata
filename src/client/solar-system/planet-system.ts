@@ -54,8 +54,8 @@ export type PlanetType = 'rocky' | 'gas_giant' | 'ice_giant' | 'icy';
 export interface Planet {
   readonly name: string;
   // Equatorial radius in km; the mean for a body with no `flattening`.
-  // Reflected flux pairs `albedo` with `discRadiusKm`
-  // (planets/spheroid-pure.ts), never with this.
+  // Reflected flux pairs `albedo` with `discRadiusKm` from the viewer's
+  // latitude (planets/spheroid-pure.ts), never with this.
   readonly radiusKm: number;
   // Polar flattening f = (R_eq − R_pol) / R_eq, NASA fact sheets.
   // Omitted = spherical; the mesh renderer scales its polar axis by

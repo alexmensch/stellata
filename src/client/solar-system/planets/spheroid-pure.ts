@@ -18,8 +18,15 @@ export function polarRadiusRatio(planet: Pick<Planet, 'flattening'>): number {
   return 1 - (planet.flattening ?? 0);
 }
 
-/** `R_eq · √(1 − f)`, the radius `albedo` is defined against — see
- *  ../README.md#apparent-magnitude-formula. */
-export function discRadiusKm(planet: Pick<Planet, 'radiusKm' | 'flattening'>): number {
-  return planet.radiusKm * Math.sqrt(polarRadiusRatio(planet));
+/** `sin β` seen from over a pole, where the projected disc is largest. */
+export const POLE_ON = 1;
+
+/** See ../README.md#apparent-magnitude-formula. */
+export function discRadiusKm(
+  planet: Pick<Planet, 'radiusKm' | 'flattening'>,
+  sinViewLatitude: number,
+): number {
+  const q = polarRadiusRatio(planet);
+  const s2 = sinViewLatitude * sinViewLatitude;
+  return planet.radiusKm * Math.sqrt(Math.sqrt(s2 + q * q * (1 - s2)));
 }

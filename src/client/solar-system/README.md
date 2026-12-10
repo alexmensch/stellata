@@ -191,17 +191,27 @@ m_planet         = m_host_at_planet
                  − 2.5·log10( p · (R/d_vp)² · φ(α) )
 ```
 
-**`R` is `planets/spheroid-pure.ts:discRadiusKm`, `R_eq·√(1 − f)`, never
-`radiusKm`**: the equator-on disc's area-equivalent radius, the one
+**`R` is `planets/spheroid-pure.ts:discRadiusKm`, never `radiusKm`**: the
+radius of the circle with the area of the spheroid's projected disc seen from
+the viewer's latitude β above the body's equator,
+`R_eq·(sin²β + (1 − f)²·cos²β)^¼`, with β taken against the pole the mesh is
+posed on. Equator-on that is `R_eq·√(1 − f)`, the radius
 [Mallama 2017](/data/papers/index.md#mallama2017) Eq. 4 defines `p` against (Saturn's
 "average disk radius … 57,240 km including oblateness"). The paper states it
 for Saturn only; its Table 3 reference V and Table 6's solar V through Eq. 4
 with this radius reproduce Table 7's V albedos for all eight planets to three
 decimals, where the equatorial radius misses Jupiter by 0.035 and Saturn by
-0.049. Pairing `p` with
-the equatorial radius over-states a giant's flux by `1/(1 − f)` — Saturn
-0.11 mag. The resolved mesh needs no such term: it draws the true spheroid,
-whose equator-on area is that same disc.
+0.049. Pole-on it is the full `R_eq`. The resolved mesh needs no such term:
+it draws the true spheroid, whose projected area is this disc from every
+latitude, so the glare→mesh hand-off holds its flux from any vantage. A fixed
+equator-on radius would leave a pole-on viewer a step of
+`2.5·log10(1/(1 − f))` mag at the hand-off — Saturn 0.11, Jupiter 0.07.
+
+The radius is camera-dependent, so it rides the glare's per-frame data
+(`iDyn.z`, [The glare packs](../webgpu/solar-system/README.md#the-glare-packs)),
+written by `PlanetBodyField` for every body of an in-range host each frame;
+the glare's on-screen size reads `R_eq`, the radius the mesh's presence band
+reads.
 
 The viewer→host distance cancels out of the physical formula and must
 not appear in either the shader or the CPU mirror: observe mode parks
@@ -242,7 +252,7 @@ d_cull = 10 pc · √(p · (R/a)²) · 10^((uCullMag − M_host) / 5)
 
 where `(R/a)` for the brightest body (proxy for "roundtrip flux")
 makes the formula geometry-independent, folded with each body's
-brightest attainable phase and ring-tilt boost — MAXIMA, or a Saturn
+brightest attainable phase, ring-tilt boost and pole-on disc — MAXIMA, or a Saturn
 parked near a ring-plane crossing would be culled at a distance it
 becomes visible from once the rings open.
 `PlanetBodyField.setCullMag` recomputes the cache on every instrument

@@ -143,8 +143,8 @@ buffers, so it is the one surface that builds a geometry of its own.
 | `iHostLocalPos`, `iLocalRel` | vec3 each | the field's arrays, by reference |
 | `iPhaseCoefsA`, `iPhaseCoefsB` | vec4 each | the field's arrays, by reference |
 | `iColourSolidity` | `colour.rgb`, `solidity` | packed |
-| `iBody` | `discRadiusPc` (`discRadiusKm`, the radius the albedo is defined against), `albedoP`, `hostAbsmag`, `c7` | packed |
-| `iDyn` | `ringFlux`, `eclipseDim` | packed, per frame |
+| `iBody` | `radiusPc` (equatorial: the glare's size), `albedoP`, `hostAbsmag`, `c7` | packed |
+| `iDyn` | `ringFlux`, `eclipseDim`, `viewDiscRadius` (`discRadiusKm` from the live camera's latitude: the flux radius) | packed, per frame |
 
 Only Mercury carries a degree-7 phase term, so `c7` rides `iBody.w`
 rather than a buffer of its own — which is what fits the table in 8.
@@ -155,8 +155,9 @@ lands in both. The other three interleave, so they cannot share.
 
 **The re-pack splits on the field's own seam, not on a dirty-track.**
 `PlanetBodyField.writeHostStaticAttributes` fires on attach / detach /
-grow — exactly what `layoutVersion` reports — while `writeHostPositions`
-and the dim / ring-flux blends fire every frame. So `iPhaseCoefsA`,
+grow — exactly what `layoutVersion` reports — while `writeHostPositions`,
+`writeViewTerms` (ring flux and disc radius) and the dim blend fire every
+frame. So `iPhaseCoefsA`,
 `iPhaseCoefsB`, `iColourSolidity` and `iBody` re-pack and re-upload only
 when a body joins or leaves, and a steady frame pays three attributes:
 

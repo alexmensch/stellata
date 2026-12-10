@@ -23,7 +23,8 @@ export interface PlanetGlareBuild {
    *  change, never per frame. */
   perLayout: THREE.InstancedBufferAttribute[];
   /** Attributes that carry a new value every rendered frame: the ephemeris
-   *  walk's `iLocalRel`, the ring-flux / eclipse-dim pair, and
+   *  walk's `iLocalRel`, the ring-flux / eclipse-dim / view-disc-radius
+   *  triple, and
    *  `iHostLocalPos` — which a floating-origin recentre rewrites WITHOUT
    *  bumping `layoutVersion`, so it cannot ride the list above. */
   perFrame: THREE.InstancedBufferAttribute[];
@@ -32,7 +33,7 @@ export interface PlanetGlareBuild {
 }
 
 /**
- * Interleave `colour.rgb + solidity` and `discRadius, albedo, hostAbsmag, c7`
+ * Interleave `colour.rgb + solidity` and `radius, albedo, hostAbsmag, c7`
  * into their vec4s. Every scalar here is written by the field's
  * `writeHostStaticAttributes` alone, so this runs on a layout change only.
  *
@@ -53,14 +54,15 @@ export function packGlareLayout(
     cs[i * 4 + 1] = bufs.colour[i * 3 + 1];
     cs[i * 4 + 2] = bufs.colour[i * 3 + 2];
     cs[i * 4 + 3] = bufs.solidity[i];
-    body[i * 4 + 0] = bufs.discRadius[i];
+    body[i * 4 + 0] = bufs.radius[i];
     body[i * 4 + 1] = bufs.albedo[i];
     body[i * 4 + 2] = bufs.hostAbsmag[i];
     body[i * 4 + 3] = bufs.phaseC[i];
   }
 }
 
-/** `ringFlux, eclipseDim` into its vec2 — the only pack the frame pays. */
+/** `ringFlux, eclipseDim, viewDiscRadius` into its vec3 — the only pack the
+ *  frame pays. */
 export function packGlareFrame(
   build: PlanetGlareBuild,
   bufs: PlanetGlareBuffers,
@@ -68,8 +70,9 @@ export function packGlareFrame(
 ): void {
   const dyn = build.dyn.array as Float32Array;
   for (let i = 0; i < count; i++) {
-    dyn[i * 2 + 0] = bufs.ringFlux[i];
-    dyn[i * 2 + 1] = bufs.eclipseDim[i];
+    dyn[i * 3 + 0] = bufs.ringFlux[i];
+    dyn[i * 3 + 1] = bufs.eclipseDim[i];
+    dyn[i * 3 + 2] = bufs.viewDiscRadius[i];
   }
 }
 
@@ -97,7 +100,7 @@ export function buildPlanetGlareGeometry(
   const phaseB = shared('iPhaseCoefsB', bufs.phaseB, 4);
   const colourSolidity = packed('iColourSolidity', 4);
   const body = packed('iBody', 4);
-  const dyn = packed('iDyn', 2);
+  const dyn = packed('iDyn', 3);
 
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
   return {
