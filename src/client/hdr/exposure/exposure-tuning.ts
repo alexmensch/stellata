@@ -19,7 +19,7 @@ import {
 } from './scene-adaptation-pure';
 
 function readState(stellata: Stellata): ExposureReadout {
-  const { adaptation, exposure, hdr } = stellata;
+  const { adaptation, exposure, filters, hdr } = stellata;
   const tuning = adaptation.getTuning();
   return {
     measurement: adaptation.branches(),
@@ -27,7 +27,7 @@ function readState(stellata: Stellata): ExposureReadout {
     parkPhase: adaptation.getParkPhase(),
     limitMag: exposure.getLimitMag(),
     ev: exposure.getEv(),
-    effectiveLimitMag: exposure.getEffectiveLimitMag(),
+    effectiveLimitMag: exposure.getEffectiveLimitMag(filters.getFilter().chart),
     exposure: hdr.emitterUniforms.uExposure.value,
     whitePoint: tuning.whitePoint,
     extendedThresholdSb: extendedThresholdSbFor(exposure.getInstrument()),

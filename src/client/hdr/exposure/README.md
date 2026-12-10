@@ -113,8 +113,10 @@ stops, so the visible faint edge is always the taper and can never be a
 frame, so a cull, a footprint window, or any dirty-tracked cache keyed on
 it would thrash — and the dark-adapted limit is a property of the
 instrument, not of what happens to be in frame.
-`getEffectiveLimitMag()` (`uThresholdMag + dm`) is the one place
-adaptation moves a magnitude, and it feeds the readout and nothing else.
+`getEffectiveLimitMag(chart)` (`uThresholdMag + dm`) is the one place
+adaptation moves a magnitude, and it feeds the readouts and nothing else.
+In chart it returns `uLimitMag`, the cutoff chart draws to, so no readout
+names a trimmed limit chart is not showing.
 The prohibition is on **cached and per-frame** consumers, which is what
 would thrash — an on-demand consumer that recomputes from scratch and
 stores nothing may read adaptation, and the pick paths do, through the

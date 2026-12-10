@@ -108,10 +108,17 @@ describe('ExposureController', () => {
 
   it('reports the effective limit as threshold plus adaptation', () => {
     const { controller } = harness();
-    expect(controller.getEffectiveLimitMag()).toBe(LIMIT);
+    expect(controller.getEffectiveLimitMag(false)).toBe(LIMIT);
     controller.setEv(1);
     controller.setAdaptation(-6);
-    expect(controller.getEffectiveLimitMag()).toBeCloseTo(LIMIT + MAG_PER_STOP - 6, 12);
+    expect(controller.getEffectiveLimitMag(false)).toBeCloseTo(LIMIT + MAG_PER_STOP - 6, 12);
+  });
+
+  it('reports the instrument limit in chart, whatever the trim and adaptation', () => {
+    const { controller } = harness();
+    controller.setEv(-1);
+    controller.setAdaptation(-6);
+    expect(controller.getEffectiveLimitMag(true)).toBe(LIMIT);
   });
 
   it('fires onChange for user intent only, never per frame', () => {

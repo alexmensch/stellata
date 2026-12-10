@@ -216,7 +216,10 @@ export function bindControls(stellata: Stellata) {
   // mutation events the rest of the panel syncs on. Write-on-change keeps
   // it off the per-frame DOM path.
   const syncEvReadout = () => {
-    const text = evLabel(stellata.exposure.getEv(), stellata.exposure.getEffectiveLimitMag());
+    const text = evLabel(
+      stellata.exposure.getEv(),
+      stellata.exposure.getEffectiveLimitMag(stellata.filters.getFilter().chart),
+    );
     if (evReadout.textContent !== text) evReadout.textContent = text;
   };
 
