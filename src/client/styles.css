@@ -902,7 +902,7 @@ input[type="range"]:disabled { opacity: var(--disabled-opacity); cursor: default
 .con-typeahead input:focus { border-color: var(--border-strong); }
 .con-typeahead input:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
 }
 @media (pointer: coarse) {
   .con-typeahead input { font-size: 16px; }
@@ -999,7 +999,7 @@ input[type="range"]:disabled { opacity: var(--disabled-opacity); cursor: default
   color: var(--accent);
 }
 .toggle-btn:disabled {
-  opacity: 0.35;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 .toggle-btn:disabled:hover { color: var(--fg-dim); }
@@ -1661,7 +1661,7 @@ body.monochrome #con-results {
   cursor: not-allowed;
 }
 .checkbox-row input[type="checkbox"]:disabled + span {
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 

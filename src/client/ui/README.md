@@ -80,19 +80,17 @@ on the disabled button — see [Disabled-control styling](#disabled-control-styl
 
 `controls.ts` toggles native `.disabled` on inputs whose state is
 preserved-but-frozen, and the panel CSS leans on the standard
-`:disabled` selectors so each fade lives in one place:
+`:disabled` selectors so each fade lives in one place. Every fade reads
+`--disabled-opacity` (`../styles.css` `:root`), so disabled controls dim
+alike:
 
 - `.checkbox-row input[type="checkbox"]:not(:disabled):hover` — only
   *enabled* checkboxes pick up the hover border, so a disabled box
   doesn't look interactive.
-- `.checkbox-row input[type="checkbox"]:disabled` — `--disabled-opacity`
-  (`../styles.css` `:root`) + muted border so the box itself reads as
-  disabled.
-- `.checkbox-row input[type="checkbox"]:disabled + span` — opacity
-  0.55 on the label.
-- `.link-btn:disabled` and `input[type="range"]:disabled` —
-  `--disabled-opacity`.
-- `.con-typeahead input:disabled` — the fade on the typeahead input.
+- `.checkbox-row input[type="checkbox"]:disabled` — the fade + a muted
+  border so the box itself reads as disabled; `… + span` fades its label.
+- `.link-btn:disabled`, `.toggle-btn:disabled`, `.scrubber-btn:disabled`,
+  `input[type="range"]:disabled` and `.con-typeahead input:disabled`.
 
 Three specific freezes use this:
 
