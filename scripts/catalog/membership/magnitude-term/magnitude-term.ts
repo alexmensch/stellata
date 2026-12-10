@@ -7,12 +7,13 @@ import {
 } from '../../sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { MAGNITUDE_PULL } from './magnitude-pull-source';
-import { magnitudeTermSourceId } from './magnitude-term-pure';
+import { MAGNITUDE_FLOOR_V, magnitudeTermSourceId } from './magnitude-term-pure';
 
 /** The term's own manifest rows, streamed: the record build needs this keep-set
- *  before it walks the manifest, and the file runs to tens of megabytes. */
+ *  before it walks the manifest, and the file runs to tens of megabytes. Reads nothing with the floor off. */
 export async function readMagnitudeTermSourceIds(): Promise<Set<string>> {
   const out = new Set<string>();
+  if (MAGNITUDE_FLOOR_V === null) return out;
   await streamArtifact(MEMBERSHIP_MANIFEST, (row) => {
     const sourceId = magnitudeTermSourceId(row);
     if (sourceId !== null) out.add(sourceId);
@@ -29,4 +30,17 @@ export async function readMagnitudeTermAstrometry(
   const acc = gaiaAstrometryAccumulator(MAGNITUDE_PULL, keep);
   await MAGNITUDE_PULL.read(acc.line);
   return acc.result();
+}
+
+/** README.md#the-astrometry-comes-with-it */
+export async function addMagnitudeTermAstrometry(
+  gaia: Map<string, GaiaAstrometryRow>, keep: ReadonlySet<string>,
+): Promise<{ added: number; requested: number }> {
+  let added = 0;
+  for (const [sourceId, row] of await readMagnitudeTermAstrometry(keep)) {
+    if (gaia.has(sourceId)) continue;
+    gaia.set(sourceId, row);
+    added++;
+  }
+  return { added, requested: keep.size };
 }

@@ -20,13 +20,9 @@ import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
-import { readMultiplesTsv } from '../companions/multiples-row';
+import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
-import {
-  readMagnitudeTermAstrometry,
-  readMagnitudeTermSourceIds,
-} from '../membership/magnitude-term/magnitude-term';
-import { MAGNITUDE_FLOOR_V } from '../membership/magnitude-term/magnitude-term-pure';
+import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
@@ -136,17 +132,9 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
     tycho2: timed('Parsing Tycho-2 astrometry and BT/VT photometry', () => TYCHO2.read(), entries),
     cns5: timed('Parsing CNS5 astrometry', () => cns5AstrometryByGj(CNS5.read()), entries),
   };
-  if (MAGNITUDE_FLOOR_V !== null) {
-    const done = timer('Parsing Gaia DR3 5p astrometry (magnitude term)');
-    const keep = await readMagnitudeTermSourceIds();
-    let added = 0;
-    for (const [sourceId, row] of await readMagnitudeTermAstrometry(keep)) {
-      if (directions.gaiaAstrometry.has(sourceId)) continue;
-      directions.gaiaAstrometry.set(sourceId, row);
-      added++;
-    }
-    done(`${added} of ${keep.size} sources`);
-  }
+  const done = timer('Parsing Gaia DR3 5p astrometry (magnitude term)');
+  const { added, requested } = await addMagnitudeTermAstrometry(directions.gaiaAstrometry, await readMagnitudeTermSourceIds());
+  done(`${added} of ${requested} sources`);
 
   const { vmag: hipVMag, bv: hipBv } = timed(
     'Parsing printed Hipparcos V magnitudes and colours',
@@ -155,9 +143,11 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   );
   const gliese = timed('Parsing printed Gliese V/70A values', () => GLIESE.read(), (g) => `${g.rowCount} rows`);
 
+  const multiples = readMultiplesTsv();
+  const companionGaiaSources = companionOwnGaiaSources(multiples);
   const pairMemberParallax = timed(
     'Indexing bound-pair sibling parallaxes',
-    () => buildPairMemberParallaxIndex(readMultiplesTsv(), directions.gaiaAstrometry),
+    () => buildPairMemberParallaxIndex(multiples, directions.gaiaAstrometry),
     ({ entryCount, refused }) => `${entryCount} anchor-grade siblings; refused `
       + `no-parallax ${refused.noParallax}, `
       + `not-anchor-grade ${refused.notAnchorGrade}, `
@@ -200,6 +190,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, pairMemberParallax, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, pairMemberParallax, companionGaiaSources, dustGrid, conAssignment, counts,
   };
 }

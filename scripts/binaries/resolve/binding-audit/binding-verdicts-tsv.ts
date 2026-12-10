@@ -1,7 +1,7 @@
 // Codec for build/binding-integrity-verdicts.tsv, the binding audit's review surface. See README.md#files-in-this-area.
 
-import { defineArtifact } from '../../util/tsv/artifact-pure';
-import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
+import { defineArtifact } from '../../../util/tsv/artifact-pure';
+import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
 import { BINDING_SHAPES, BINDING_VERDICTS, byError, type BindingShape, type BindingVerdict, type BindingVerdictKind } from './binding-audit-pure';
 
 export interface BindingVerdictRow {

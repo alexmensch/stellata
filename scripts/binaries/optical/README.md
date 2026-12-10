@@ -47,7 +47,26 @@ stage (`../masses/`).
 
 The parallax tiers (separation limit, both-Gaia, asymmetric) read each side's
 own Gaia 5p row and HIP2 row from the identifier indices, not the route Stage
-3 picked. Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
+3 picked.
+
+### Distrusted Gaia fits
+
+A Gaia fit the catalogue's distrust gate flags (`gaia5pUnreliable`: RUWE >
+1.4 or ipd_frac_multi_peak > 2%), and that no NSS solution refits to its
+centre of mass (`gaiaFitDistrusted`), may keep a pair but never reject one.
+An unresolved inner companion skews such a parallax, which splits a real pair
+far more often than it joins two unrelated stars (ρ Her A, itself a 0.3″
+pair, reads 1 mas nearer than B and its own HIP2 row).
+
+- **Rejections read trusted parallaxes only** (`sideParallax`): a clean Gaia
+  fit, else the star's own HIP2 row. A side measured only by a distrusted fit
+  cannot reject, and the system anchor never stands in for it.
+- **The system anchor** Stage 5 reads (`anchorParallax`) swaps a parallax
+  Stage 3 read off a distrusted fit for that star's HIP2 row, else passes to
+  the next side, so a flagged primary never anchors its own companions.
+- **Agreement still keeps**: the both-Gaia tier keeps on concordant fits
+  whatever their flags, and drops to the tiers below only where a flagged fit
+  would reject. Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
 motion therefore does not reach the escape-velocity gate; whether it should is
 `stellata-hhaw.45.17.13`, open.
 
@@ -77,6 +96,7 @@ optical and tags the decision with the tier that decided
 
 | Tier | Tag | Rule |
 | --- | --- | --- |
+| 0 | `curated_rejected` | The pair row is listed in `data/binaries/optical_pair_rejections.tsv`: published follow-up refutes the companion (Proxima's SCZ 1 Ca,Cb). Rejects before any other tier, a physical WDS flag or an orbit included. |
 | 1 | `wds_notes_kept` / `_rejected` | WDS Notes flag chars: `{T, V, Z}` keep, `{S, U, X, Y}` reject. Other chars silent — tier falls through. |
 | 2 | `orbit_kept` | Stage 4 selected real orbital elements — every `ORBIT_VIA` member but `none` (gaia_nss, orb6, orb6_spectroscopic, msc). An empirical orbit fit is the strongest evidence of physical association and wins over every gate below, including the separation limit — a close pair's Gaia parallaxes are routinely blend-corrupted, so a few-pc parallax split does not beat a tracked relative orbit, and NSS orbits that could leak onto a genuinely wide (unbound) companion are already blocked upstream by Stage 4's separation-sanity gate. Needed for Sirius A-B (grade-2 ORB6 orbit past a 9.9-mag WD gap) and the nearby CPM pairs (η Cas, 61 Cyg, Struve 2398) whose orbital PM split would otherwise trip the velocity gate. |
 | 3 | `sep_limit_rejected` | The pair's two components sit more than the physical bound-pair limit apart in 3D (`SEPARATION_LIMIT_PC = 1.0`) — a line-of-sight optical double. Each component's distance is its own parallax (Gaia or HIP2), or the system parallax anchor when it has none; the on-sky term is the WDS ρ at the reference distance, the radial term the parallax-derived depth gap counted only when significant (`RADIAL_SEPARATION_SIGMA = 3.0` of the combined error). Fires off a well-measured own parallax (`SEPARATION_POE_MIN = 5.0`). Pollux F: own ~297 pc vs its partner's inherited ~10.4 pc. |

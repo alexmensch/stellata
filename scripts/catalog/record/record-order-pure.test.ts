@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { FLAG_IS_SOL } from '../../../src/catalog-format/record/catalog-pure';
+import { FLAG_IS_SOL, FLAG_NO_LIGHT } from '../../../src/catalog-format/record/catalog-pure';
 import { apparentVFromSol, assertSolFirst, sortByApparentV } from './record-order-pure';
 import { enterPhase } from './record-phase';
 
@@ -31,5 +31,21 @@ describe('sortByApparentV', () => {
     expect(() => sortByApparentV(enterPhase('promoted', [record(0, 4.83, FLAG_IS_SOL), record(10, NaN)]), () => 0))
       .toThrow('Record 1 has a non-finite apparent V sort key');
     expect(() => sortByApparentV(enterPhase('promoted', [record(10, 5)]), () => 0)).toThrow('found 0');
+  });
+
+  it('sorts no-light records after every lit one, in input order, and keys only the lit', () => {
+    const sol = record(0, 4.83, FLAG_IS_SOL);
+    const faint = record(1000, 10);
+    const darkA = record(1, NaN, FLAG_NO_LIGHT);
+    const darkB = record(2, -30, FLAG_NO_LIGHT);
+    const seen: unknown[] = [];
+    const { sorted, sortedKey } = sortByApparentV(
+      enterPhase('promoted', [darkA, faint, darkB, sol]),
+      (r) => { seen.push(r); return 0; },
+    );
+    expect([...sorted]).toEqual([sol, faint, darkA, darkB]);
+    expect(sortedKey).toEqual([apparentVFromSol(sol, 0), apparentVFromSol(faint, 0)]);
+    expect(seen).not.toContain(darkA);
+    expect(seen).not.toContain(darkB);
   });
 });

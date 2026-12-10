@@ -140,6 +140,15 @@ export function magnitudeTermSourceId(
   return row.term === 'magnitude' ? row.gaiaSourceId : null;
 }
 
+export function magnitudeTermSourceIds(rows: Iterable<Pick<ManifestRecord, 'term' | 'gaiaSourceId'>>): Set<string> {
+  const out = new Set<string>();
+  for (const row of rows) {
+    const sourceId = magnitudeTermSourceId(row);
+    if (sourceId !== null) out.add(sourceId);
+  }
+  return out;
+}
+
 export function magnitudeTermNewcomers(
   keptSourceIds: ReadonlySet<string>,
   boundSourceIds: ReadonlySet<string>,

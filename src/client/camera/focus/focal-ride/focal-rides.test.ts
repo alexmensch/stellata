@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
+import type { WalkedPositions } from '../../../binaries/binaries-attachment';
 import type { CameraMode } from '../focus-controller';
 import type { FrameCtx } from '../../../scene/scene-layer';
 import type { FocusableProviders, Target } from '../focus-target';
@@ -78,11 +79,14 @@ function rig(): Rig {
   };
 }
 
-const pertOf = (p: THREE.Vector3 | null) => (_idx: number, out: THREE.Vector3) => {
-  if (p === null) return false;
-  out.copy(p);
-  return true;
-};
+const pertOf = (p: THREE.Vector3 | null): WalkedPositions => ({
+  walks: () => p !== null,
+  into: (_idx, out) => {
+    if (p === null) return false;
+    out.copy(p);
+    return true;
+  },
+});
 
 const frame = {} as FrameCtx;
 const xyz = (v: THREE.Vector3) => [v.x, v.y, v.z];

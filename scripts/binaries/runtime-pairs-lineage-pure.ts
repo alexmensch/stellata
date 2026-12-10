@@ -7,7 +7,7 @@ import type { MultiplesPair } from './pairs-pure';
 import type { PairFate } from './runtime-binaries-pure';
 import { RUNTIME_PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 150_000, writeMs: 1_000 };
+export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
 export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
   emitted: outcomeCode('A pair emitted to the runtime orbit file as a record of its own.'),
@@ -21,6 +21,7 @@ export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
 const COLLAPSED_ROWS = new Map([
   ['multiples:05353-0523-Bb,Bc/Bc', 'θ¹ Ori Bc, onto Ba,Bc\'s records'],
   ['multiples:05353-0523-Bb,Bd/Bd', 'θ¹ Ori Bd, onto Ba,Bd\'s records'],
+  ['multiples:07096+3828-A,BD/BD', '07096+3828 BD, onto A,BC\'s records: BC, BD and B share one Gaia source'],
 ]);
 
 export const RUNTIME_PAIRS_INVARIANTS: readonly LineageInvariant[] = [

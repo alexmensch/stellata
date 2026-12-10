@@ -76,7 +76,7 @@ reaches 212 in Puppis, 89 in Centaurus and two numbers in Dorado, so SIMBAD's
 `171 Pup` on HIP 37853 passes where the IAU WGSN designates the star
 `171 G. Pup`, a Gould number. Both wait for a primary edition of the catalogue
 (`stellata-hooj.46.3`); `build:membership` never fills an empty cell from
-SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/README.md#simbad-attests-it-never-fills)).
+SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/label-attestation/README.md#simbad-attests-it-never-fills)).
 
 ## The refused numbers
 
@@ -92,15 +92,15 @@ row shows in CI's regenerate-and-diff; its codec is
 ## What the TYC → HD pull adjudicates
 
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
-over the 331,760 manifest rows carrying both a TYC and an HD that this file
+over the 331,763 manifest rows carrying both a TYC and an HD that this file
 answers for, IV/25 read with its curated corrections
 ([Crossed HD numbers in IV/25](../classic-ids/README.md#crossed-hd-numbers-in-iv25)) — the two classes, and only the first is reachable without it:
 
-- **SIMBAD shares no HD with IV/25 on the row's own TYC — 218 rows.** IV/25 is
+- **SIMBAD shares no HD with IV/25 on the row's own TYC — 216 rows.** IV/25 is
   internally consistent on every one (`n_hd=1 n_tyc=1`, and its HD→TYC
   direction agrees with its TYC→HD one), so **no committed table could detect
   this class**. It splits two ways, and the split is the load-bearing part:
-  - **209** where the manifest faithfully carries IV/25's HD and SIMBAD
+  - **207** where the manifest faithfully carries IV/25's HD and SIMBAD
     rejects both. Many are mutual swaps between a pair's two entries, and the
     set is full of named stars: τ Oph, ξ Sco and ε² Lyr (both entries of
     each), 20 Lyn, 8 Lac, 65 Psc, 55 Eri, ε Ari, μ¹ Cyg.

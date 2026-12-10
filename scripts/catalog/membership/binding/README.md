@@ -13,8 +13,10 @@ scripts/catalog/membership/binding/
                                 through: `BindingEvidence`, the G − V threshold
                                 and `gMinusVRejects`, the one comparison the
                                 binaries load stage's gate calls too,
-                                SIMBAD's WDS cross-ID index and the
-                                sibling-letter check over it, and
+                                SIMBAD's WDS cross-ID index, the
+                                sibling-letter check over it and
+                                `sourcesWithSiblingComponent`, which the
+                                label merge's sibling rule reads, and
                                 `weighBinding`'s verdict. Pure.
   simbad-wds-xids-source.ts     SIMBAD_WDS_XIDS, declared
                                 (../../../util/sources/) as a column
@@ -22,7 +24,8 @@ scripts/catalog/membership/binding/
                                 simbad-wds-sptype pull's oid request and
                                 the binaries load stage each read it.
   binding-evidence.ts           Loads the gate's own evidence — G per source
-                                and SIMBAD's WDS component cross-IDs — and
+                                and SIMBAD's WDS component cross-IDs, which
+                                it also returns bare — and
                                 `loadHipVMag`, and the identity and position
                                 witnesses' positions (`positionEvidence`: HIP2,
                                 the Gaia astrometry and the floor's sources
@@ -195,7 +198,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->15<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->16<!-- /count --> more
 queued as disputed, and the rest's only such source is a companion the
 sibling arm refuses (below). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -292,12 +295,11 @@ record's Gaia DR2 id names the record and carries its DR3 renumbering), `gaia_ph
 candidate), `pair_component` (a pair's components: which one the record is,
 the HIP and SIMBAD's letters deciding, or none where the record is the system
 Gaia resolves), `shared_source` (one source two records
-reach, held by the one whose light it is), `tycho2_photometry` (of a Tycho-2
-pair's entries, the one whose `VT` is nearest the HIP's printed V; the
-pair-review dispositions use it, and the build recomputes it,
-[Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
+reach, held by the one whose light it is). The pair-review dispositions keep
+a set of their own
+([Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-9 keep the derived id, 42 another and 3 none. The nine
+9 keep the derived id, 44 another and 4 none. The nine
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC

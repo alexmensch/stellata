@@ -3,7 +3,7 @@
 // cannot be imported without launching.
 
 import type { GpuFrameMethod } from '../../src/client/debug/frame-cost/frame-cost-pure';
-import type { AdapterProbe, GitProvenance, RunProvenance } from './schema';
+import type { AdapterProbe, GitProvenance, RunProvenance, WebGpuProbe } from './schema';
 import type { Backend, ScenarioName } from './scenarios';
 
 /** Names a renderer that is not the GPU. Nothing measured on one counts, so
@@ -66,13 +66,20 @@ export function planContexts(
     .flatMap(({ name, backend }) => order.map((readbackEvery) => ({ name, backend, readbackEvery })));
 }
 
-/** The offending renderer string, or null. A fallback adapter counts even
- *  when it names no software rasteriser: it is not the device's own GPU. */
-export function softwareRenderer(p: AdapterProbe): string | null {
-  const candidates = [p.webgl?.renderer, p.webgpu?.description, p.webgpu?.device];
-  const hit = candidates.find((s) => s !== undefined && SOFTWARE_RENDERER.test(s));
+/** The offending WebGPU adapter string, or null. A fallback adapter counts
+ *  even when it names no software rasteriser: it is not the device's own GPU. */
+export function softwareWebGpu(p: WebGpuProbe | null): string | null {
+  if (p === null) return null;
+  const hit = [p.description, p.device, p.architecture].find((s) => SOFTWARE_RENDERER.test(s));
   if (hit !== undefined) return hit;
-  return p.webgpu?.isFallbackAdapter ? 'WebGPU fallback adapter' : null;
+  return p.isFallbackAdapter ? 'WebGPU fallback adapter' : null;
+}
+
+/** The offending renderer string on either API, or null. */
+export function softwareRenderer(p: AdapterProbe): string | null {
+  const gl = p.webgl?.renderer;
+  if (gl !== undefined && SOFTWARE_RENDERER.test(gl)) return gl;
+  return softwareWebGpu(p.webgpu);
 }
 
 /** The app caps its pixel ratio, so a `--dpr` past the cap draws at the cap
@@ -93,15 +100,18 @@ export function bufferShortfall(
   );
 }
 
+export function describeWebGpu(p: WebGpuProbe | null): string {
+  return p
+    ? `${p.description || p.device || '(unnamed)'} · ${p.vendor}/${p.architecture} · ` +
+      `fallback ${p.isFallbackAdapter} · timestampsAvailable ${p.timestampsAvailable ?? 'unread'}`
+    : 'no adapter';
+}
+
 export function describeProbe(p: AdapterProbe): string {
   const webgl = p.webgl
     ? `${p.webgl.renderer} · ${p.webgl.vendor}`
     : 'no WebGL2 context';
-  const webgpu = p.webgpu
-    ? `${p.webgpu.description || p.webgpu.device || '(unnamed)'} · ${p.webgpu.vendor}/${p.webgpu.architecture} · ` +
-      `fallback ${p.webgpu.isFallbackAdapter} · timestampsAvailable ${p.webgpu.timestampsAvailable ?? 'unread'}`
-    : 'no adapter';
-  return `webgl : ${webgl}\nwebgpu: ${webgpu}`;
+  return `webgl : ${webgl}\nwebgpu: ${describeWebGpu(p.webgpu)}`;
 }
 
 /**

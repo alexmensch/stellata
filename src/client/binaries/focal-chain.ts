@@ -29,6 +29,28 @@ export function focalChainRelationSet(
   return out;
 }
 
+/** `walkOrder` is relation indices in walk order — README.md#walk-active-lod. */
+export function slotDependencyRelationSet(
+  binaries: BinariesData,
+  walkOrder: readonly number[],
+  idx: number,
+): Set<number> {
+  const out = new Set<number>();
+  const needed = new Set<number>([idx]);
+  for (let k = walkOrder.length - 1; k >= 0; k--) {
+    const ri = walkOrder[k];
+    const { primaryIdx, secondaryIdx } = binaries.relations[ri];
+    if (needed.has(secondaryIdx)) {
+      needed.delete(secondaryIdx);
+      needed.add(primaryIdx);
+      out.add(ri);
+    } else if (needed.has(primaryIdx)) {
+      out.add(ri);
+    }
+  }
+  return out;
+}
+
 /** The innermost pair `starIdx` is itself a member of, or `NO_PARENT` when
  *  it is a member of none. Ancestors are excluded, unlike
  *  `focalChainRelationSet` — README.md#which-pair-a-star-rides. */

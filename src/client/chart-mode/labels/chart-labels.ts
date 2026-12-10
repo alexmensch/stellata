@@ -5,6 +5,7 @@ import { mark as perfMark, measure as perfMeasure } from '../../debug/perf-hud';
 import {
   FLAG_BINARY_PRIMARY,
   NO_CONSTELLATION_INDEX,
+  recordHasLight,
   VAR_TYPE_ECLIPSING,
 } from '../../../catalog-format/record/catalog-pure';
 import type { CompleteCatalog } from '../../loaders/catalog-loader';
@@ -567,8 +568,8 @@ export class ChartLabels {
     perfMark('chart.names');
     if (showStarNames) for (const [idx, name] of cat.names) {
       if (!this.projectStarInto(idx, positions, camera, w, h, xy)) continue;
-      const appMag = computeAppMag(idx, positions, cat.absmag);
-      if (appMag > limitMag) continue;
+      const appMag = computeAppMag(idx, positions, cat);
+      if (appMag === null || appMag > limitMag) continue;
       const offset = starLabelOffsetPx(discPxFor(appMag));
       // Priority: brightness tie-break inside the kind.
       this.addCandidate(
@@ -588,8 +589,8 @@ export class ChartLabels {
     if (showBayer) for (const [idx, info] of ctx.bayerMap) {
       if (seen.has(idx)) continue;
       if (!this.projectStarInto(idx, positions, camera, w, h, xy)) continue;
-      const appMag = computeAppMag(idx, positions, cat.absmag);
-      if (appMag > limitMag) continue;
+      const appMag = computeAppMag(idx, positions, cat);
+      if (appMag === null || appMag > limitMag) continue;
       const offset = starLabelOffsetPx(discPxFor(appMag));
       // Priority: ranks after named stars; brightness tie-break inside the kind.
       this.addCandidate(
@@ -634,8 +635,8 @@ export class ChartLabels {
       for (const m of tables.value.conStars.values()) {
         let minAppMag = Infinity;
         for (const i of m.stars) {
-          const appMag = computeAppMag(i, positions, cat.absmag);
-          if (appMag < minAppMag) minAppMag = appMag;
+          const appMag = computeAppMag(i, positions, cat);
+          if (appMag !== null && appMag < minAppMag) minAppMag = appMag;
         }
         m.minAppMag = minAppMag;
       }
@@ -776,7 +777,6 @@ export class ChartLabels {
     // CPU) — see BINARY_WING_MIN_EXTENSION_PX for the visual margin that
     // covers the resulting CPU/GPU disc-size mismatch.
     if (this.eligibleDirty) this.rebuildEligible();
-    const absmag = cat.absmag;
 
     // Variable stars — outer ring at the max-brightness extreme of the
     // variability sine. Inner disc keeps pulsing on the GPU side, so the
@@ -789,7 +789,8 @@ export class ChartLabels {
     perfMark('chart.glyphs.var');
     if (showVariableRings && this.variableEligible) {
       for (const idx of this.variableEligible) {
-        const appMag = computeAppMag(idx, positions, absmag);
+        const appMag = computeAppMag(idx, positions, cat);
+        if (appMag === null) continue;
         const amp = cat.amplitudeMag[idx];
         const ringMag = appMag - amp * 0.5;
         // Magnitude gate hoisted above the projection — projectStarInto's
@@ -838,9 +839,9 @@ export class ChartLabels {
     perfMark('chart.glyphs.bin');
     if (showVariableRings && this.binaryEligible) {
       for (const idx of this.binaryEligible) {
-        const appMag = computeAppMag(idx, positions, absmag);
+        const appMag = computeAppMag(idx, positions, cat);
         // Magnitude gate before the projection — same reasoning as above.
-        if (appMag > limitMag) continue;
+        if (appMag === null || appMag > limitMag) continue;
         const discPx = discPxFor(appMag);
         const ext = discPx * BINARY_WING_EXTENSION_RATIO;
         if (ext < BINARY_WING_MIN_EXTENSION_PX) continue;
@@ -903,18 +904,20 @@ export function projectVecInto(
 // extinction would matter at the boundary but the goal here is to track
 // the slider, not to simulate). Position is in local frame (renderer
 // coords); since the camera also operates in local frame the resulting
-// distance is what the viewer sees.
+// distance is what the viewer sees. Null for a no-light record, which
+// takes no label or glyph.
 export function computeAppMag(
   idx: number,
   positions: ArrayLike<number>,
-  absmag: ArrayLike<number>,
-): number {
+  cat: { readonly absmag: ArrayLike<number>; readonly flags: ArrayLike<number> },
+): number | null {
+  if (!recordHasLight(cat.flags[idx])) return null;
   const x = positions[idx * 3];
   const y = positions[idx * 3 + 1];
   const z = positions[idx * 3 + 2];
   const d = Math.sqrt(x * x + y * y + z * z);
-  if (d <= 0) return absmag[idx]; // Sol-on-Sol or origin: distance modulus → 0
-  return apparentMagnitude(absmag[idx], d);
+  if (d <= 0) return cat.absmag[idx]; // Sol-on-Sol or origin: distance modulus → 0
+  return apparentMagnitude(cat.absmag[idx], d);
 }
 
 // Approximate label box on the first frame the candidate survives. SVG's

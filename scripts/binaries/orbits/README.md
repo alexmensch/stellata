@@ -14,7 +14,8 @@ the candidates passed over as the `orbits` lineage stage:
 
 ```
 scripts/binaries/orbits/
-  nss-elements-pure.ts (+ test)  OrbitElements; thieleInnesToCampbell;
+  nss-elements-pure.ts (+ test)  OrbitElements and its a (OrbitA,
+                                 measuredA, measuredAu); thieleInnesToCampbell;
                                  nssToCanonicalElements; nssInRegime, the
                                  detectability regime (P < 3 yr or a0 < 1″).
   nss-fixture.ts                 Test-only: tiFromCampbell (the forward
@@ -25,8 +26,10 @@ scripts/binaries/orbits/
                                  pair's rows.
   select-orbit-pure.ts (+ test)  PairOrbit; selectOrbit, the cascade for
                                  one pair, and the candidates it weighed
-                                 (orbitPassRules); nssSeparationConsistent
-                                 and keplerSemimajorAxisAu.
+                                 (orbitPassRules); MAX_SYSTEM_MASS_MSUN and
+                                 the overweight-a withhold;
+                                 nssSeparationConsistent and
+                                 keplerSemimajorAxisAu.
   attach-orbits.ts (+ test)      attachStage4 (every pair's candidates,
                                  then selectOrbit), Stage4Result (each
                                  pair's OrbitDecision), orbitOf, orbitTally,
@@ -57,8 +60,22 @@ candidate below the winner being `outranked` unweighed.
 `attachStage4` gathers each pair's candidates: its ORB6 rows by (WDS id,
 components field), its MSC rows by its tokens with the secondary's WDS
 truncation re-anchored (`canonicalCompLetter`), and its system's parallax
-([System anchors](../astrometry/README.md#system-anchors)), which the NSS
-separation gate reads when neither side measured one. An emitted periastron
+([System anchors](../astrometry/README.md#system-anchors)). The pair's
+distance is its primary's parallax, else its secondary's, else that system
+parallax: the distance a side with no measurement of its own is placed on
+(`system_inherited`), so ORB6's and the MSC's angular `a` convert to AU on it
+(ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
+it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
+is withheld, the rest of the orbit kept: the elements' `a` turns from
+`measured` to `withheld_overweight`, keeping the value (`OrbitA`), so every
+reader chooses what a withheld a means (`measuredAu` reads it as none). It
+can only mean a distance that is not the
+pair's, a system anchor read off a discordant wide companion
+(22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
+that misfits. Stage 6 estimates it by Kepler from the period: on a visual
+orbit at the pair's own q, no q leaving it unsized; on an estimating route
+through that route's usual backstops, q defaulting to ⅓
+([What each column carries](../multiples/README.md#what-each-column-carries)). An emitted periastron
 epoch outside the plausible window (`../epochs-pure.ts`'s `isPlausibleT0Jd`,
 1700–2600) throws in `selectOrbit`. The year and MSC readings refuse one, but
 ORB6's `d` / `m` epochs and NSS's `t_periastron` are taken as stated, so a
@@ -90,6 +107,7 @@ identifiers.
 | --- | --- |
 | `orbits.source.<via>` | every pair, once, one code per `ORBIT_VIA` tag, underscores as dashes; its evidence is the chosen row, none for `none` or where that row is the key itself (an MSC inner pair) |
 | `orbits.passed.<route>.<rule>` | each candidate the cascade passed over, one code per rule `orbitPassRules` gives the route; its evidence is the candidate's row |
+| `orbits.a-withheld.overweight` | a pair whose chosen orbit's a was withheld as overweight, its `a_au` in `params`; its evidence is the chosen row |
 
 `orbitsCounts` folds the `orbit_*` snapshot keys from the `source` codes.
 `ORBITS_INVARIANTS` holds the four `unreadable` codes, an orbit row on file
@@ -111,7 +129,7 @@ baseline (2026-11-16).
   Thiele-Innes rows, none shipped today).
 - **`t_periastron` counts days from J2016.0**, `GAIA_DR3_REF_EPOCH_JD`,
   derived from `../../catalog/distance/`'s `GAIA_DR3_REF_EPOCH`.
-- **`aAu` is always null** for an NSS solution: Stage 6 estimates it from
+- **`a` is always null** for an NSS solution: Stage 6 estimates it from
   Kepler's third law.
 - **A solution type `NSS_SOLUTION_TYPES` (`../load/gaia-pure.ts`) does not
   name converts to null**, and a row stating neither a period nor a
@@ -124,7 +142,7 @@ baseline (2026-11-16).
 ## What each route decides
 
 Picks the most-trustworthy set of orbital elements per pair, then
-converts to a canonical (P, T, e, a, i, ω, Ω, q, distance) tuple. Routes
+converts to a canonical (P, T, e, a, i, ω, Ω, q) tuple. Routes
 in `ORBIT_VIA`, in priority order:
 
 | Route | When |
@@ -143,7 +161,7 @@ partner that shares the blended source or resolved to nothing slips
 through. `nssSeparationConsistent` is the backstop: it projects the
 pair's WDS ρ to AU at the system distance and rejects the orbit when that
 exceeds `NSS_SEPARATION_SANITY_RATIO` × a Kepler upper-bound relative
-semi-major axis (at `NSS_MAX_SYSTEM_MASS_MSUN`) for the NSS period — a
+semi-major axis (at `MAX_SYSTEM_MASS_MSUN`) for the NSS period — a
 bound orbit's projected separation can't outrun its apastron. Sub-
 resolution / synthesized inner pairs carry ρ = 0 and are exempt (the
 orbit's true home). Canonical failure: υ⁴ Eri, where the 0.97-day inner
@@ -165,7 +183,11 @@ a0 → 0 for near-equal-brightness pairs. Reconstructing `a_rel` needs a
 mass ratio AND a flux ratio we don't reliably have per pair, so `a_AU`
 is left `None` here; Stage 6's `orbitFields`
 estimates it from Kepler's third law for the non-visual routes
-([Stage 6](../multiples/README.md#what-each-column-carries)). The plane angles `i` /
+([Stage 6](../multiples/README.md#what-each-column-carries)). The MSC restates
+some of these solutions (a `note` opening `DR3 ` or `NSS `: `AORB`, `ASB1`), its
+`a_arcsec` then the same a0; its reader types each a `relative` or
+`photocentre` (`mscSemimajorAxis`, `../load/msc-pure.ts`) and the MSC route
+converts only a relative one, leaving the rest to the same Kepler estimate. The plane angles `i` /
 `Ω` are shared between the photocentre and relative orbits and
 populate as-is; `ω` is the photocentre's, which sits π away from the
 secondary's relative-orbit ω whenever the primary carries most of the

@@ -62,41 +62,50 @@ scripts/catalog/membership/
                                   log's summary, and the change
                                   report's multiples join, which reads the
                                   baseline's identity file only for a key
-                                  the build lacks.
+                                  the build lacks and the multiples.tsv
+                                  components off the baseline's
+                                  component-binding lineage stage, never
+                                  multiples.tsv itself
+                                  (/scripts/pipeline/README.md#loops-through-committed-files).
   membership-manifest-pure.ts     buildMembership: wiring only. Applies the
     (+ test)                      corrections, checks the pair dispositions'
-                                  photometry, then runs each phase in order
+                                  witnesses, then runs each phase in order
                                   — the pair rule, binding/spine-settle and
                                   the spine side (repeated until SIMBAD's
-                                  check refuses no move), the merge
-                                  derivation, the
-                                  fold check,
+                                  check refuses no move), the derived-only
+                                  verdicts, the spine side again with their
+                                  edits, the rest of the merge derivation
+                                  on the edited records, the fold check,
                                   additions/admission, the magnitude rows —
                                   and joins their rows,
                                   outcomes and identity rows. The test
                                   covers every phase through it. Pure.
   spine-side-pure.ts              The spine side: the label merge on the
-                                  settled bindings, the unattested labels
+                                  settled bindings, the derived-only label
+                                  edits over it, the unattested labels
                                   dropped, one manifest row per kept spine
                                   row, the label flips' outcomes. Pure.
-  label-attestation-pure.ts       Which labels a row keeps
-                                  (attestedLabels, the kept row with its own
-                                  attestation) and its routes column with
-                                  the unattested outcomes (routedRow), for
-                                  spine rows and additions alike. Pure.
   spine-match-pure.ts             matchSpineToManifest, the parity gate's
                                   spine ↔ manifest matcher, and
                                   withRecordMoves, the spine rows as the
                                   pair rule's HIP moves leave them. Pure.
+  sibling-rendered-source.ts      SIBLING_RENDERED and SIBLING_UNRENDERED,
+    (+ sibling-rendered.test.ts)  the curated corrections to SIMBAD's
+                                  sibling word, and siblingRenderedSourceIds,
+                                  the set they compose; its test holds both
+                                  files to multiples.tsv
+                                  (../classic-ids/label-merge/README.md#an-alias-stops-at-the-blend).
   pair-review-dispositions-       The pair-review queue's dispositions:
-    pure.ts (+ test)              columns, reader and its checks, the
-                                  tycho2_photometry recomputation, and
+    pure.ts (+ test)              columns, closed basis set, reader,
+                                  requireWitnessedKeeps (every basis
+                                  recomputed), and
   pair-review-dispositions-       PAIR_REVIEW_DISPOSITIONS, declared
     source.ts                     (merge-derivation/README.md#disposing-a-queued-pair).
   build-membership-manifest.ts    `pnpm run build:membership` — loads the
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
-                                  multiples.tsv, both queues' dispositions
+                                  the curated sibling lists,
+                                  both queues' dispositions
                                   and SIMBAD's TYC→HD pull, and emits data/membership/ plus the label
                                   merge's queue
                                   (data/classic-ids/label_flips.tsv) and its
@@ -130,6 +139,9 @@ scripts/catalog/membership/
   additions/                      The primaries' rows the spine lacks: their
                                   items, grouping, admission and outcomes.
                                   Own README.
+  label-attestation/              Which classical labels a row keeps and the
+                                  primary attesting each; the unattested
+                                  ones leave the row. Own README.
   binding/                        A row's gaia_source_id from committed
                                   evidence alone: the four sources, both
                                   gates, the outcomes the derivation
@@ -204,8 +216,10 @@ star — which is the one thing AT-HYG supplies that no primary does
 through `mergeClassicIdLabels`, **keyed on the binding derived below and never
 on the frozen cell**, and this build writes the resulting
 `data/classic-ids/label_flips.tsv`. **The merge happens once, here**, and one
-producer is what says that queue enumerates every departure from the spine's
-cells — the property replayed by [Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now).
+producer is what says that queue, with the derived-only fills and moves applied
+after it ([Settling a derived-only cell](merge-derivation/README.md#settling-a-derived-only-cell)),
+enumerates every departure from the spine's cells — the property
+[Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now) rests on.
 The record build reads the manifest's cells as final and
 runs no merge of its own.
 
@@ -237,9 +251,9 @@ a code with a winner names the highest-precedence source proposing it
 | `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,284<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->768<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->838<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,685<!-- /count --> | one source survives both gates, with no passing rival |
 | `rescued.<lead>` | tyc <!-- count:membership-manifest/membership.binding.rescued.tyc -->2<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.rescued.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.rescued.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.rescued.simbad -->1<!-- /count --> | every candidate failed a gate, and the component witness binds ([Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)) |
 | `identified.<lead>` | tyc <!-- count:membership-manifest/membership.binding.identified.tyc -->22<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.identified.hip -->2<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.identified.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.identified.simbad -->4<!-- /count --> | every candidate failed a gate, and SIMBAD's one object for the HIP and the HIP's own position both name one the magnitude gate refused ([Identity outranks a blended magnitude](binding/README.md#identity-outranks-a-blended-magnitude)) |
-| `positioned` | <!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->15<!-- /count --> | nothing binds, and HIP2's position carried to Gaia's epoch lands within 1″ of a floor source, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
-| `refused` | <!-- count:membership-manifest/membership.binding.refused -->217<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
-| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->219<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->24<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
+| `positioned` | <!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->16<!-- /count --> | nothing binds, and HIP2's position carried to Gaia's epoch lands within 1″ of a floor source, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
+| `refused` | <!-- count:membership-manifest/membership.binding.refused -->218<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
+| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->217<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->24<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
 | `collision` | <!-- count:membership-manifest/membership.binding.collision -->0<!-- /count --> | a second row derives the same source; both withheld and queued |
 | `sol` | <!-- count:membership-manifest/membership.binding.sol -->1<!-- /count --> | |
 
@@ -256,45 +270,8 @@ dispositions that settle them and outrank it wherever one keys a row — is
 
 ## The unattested labels leave the row
 
-**A label no primary attests leaves the row.** After the merge, an HD —
-display cell or alias — that IV/25, V/50 and I/239's own `HD` column all
-lack, and a Flamsteed number IV/27A, WGSN and SIMBAD's accepted numbers
-([Which SIMBAD numbers are Flamsteed numbers](../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers))
-all lack for the star, are emptied into `data/membership/label-drops.tsv`: one
-row per cell, keyed on the manifest row as it stands afterwards, under
-`hd_unattested` or `flamsteed_unattested`. Today that is <!-- count:membership-manifest/membership.label-drop.hd-unattested -->1<!-- /count --> HD — HD 336196
-on HIP 90265, where I/239 prints HD 336187 — and <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> Flamsteed numbers the
-rule refuses (`1 Ara`, `11 Sgr`, `18 UMi`, each on `flamsteed-refusals.tsv`).
-
-**An attested HD that is another HIP's leaves the row too** (`hd_other_hip`):
-I/239 prints no HD for the record's own HIP, both I/239's `HD` column and
-SIMBAD's identifier pull give the HD to a different HIP, and the spine record
-carrying that HIP ships the HD after the label merge. The drop therefore only
-ever removes a second copy of a designation another record keeps. Where the
-other record ships a different HD, or I/239 prints another HD for the record's
-own HIP, the two records hold a swapped or split pair, which is the close-pair
-rule's question, not a drop. SIMBAD's identifier pull covers only the objects
-`simbad_sptype` reached, so where it holds no object for the other HIP the HD
-stays and the row says so in lineage
-(`label-drop.not-taken.hd-simbad-silent`, <!-- count:membership-manifest/membership.label-drop.not-taken.hd-simbad-silent -->0<!-- /count --> today) rather than reading
-SIMBAD's silence as dissent. Today <!-- count:membership-manifest/membership.label-drop.hd-other-hip -->1<!-- /count -->: HD 96600 on HIP 54335,
-which I/239 and SIMBAD both give to HIP 54355.
-
-<a id="simbad-attests-it-never-fills"></a>**SIMBAD attests a Flamsteed
-cell; it never supplies one.** IV/27A's own Flamsteed column reaches 212 in
-Puppis and 89 in Centaurus, so the rule's range admits numbers the IAU WGSN
-designates as Gould numbers (`171 G. Pup`) and cannot tell the two apart; a
-SIMBAD number agreeing with a cell the record already carries is two
-witnesses, a SIMBAD number alone is one. Filling an empty cell waits on a
-primary Flamsteed edition (`stellata-hooj.46.3`).
-
-**No dropped label keys its record**, which is the same question [§ 7](/docs/catalog-driver.md#7-identity-and-ordering-rules) asks
-of a dropped binding and the reason neither queue writes a SID event. A
-Flamsteed number is not a designation at all, so it cannot move a key. An
-HD can, so the gate states the rule rather than the coincidence: whatever keys
-the row after the drop must already outrank the cell it lost. Dropping the
-display HD promotes the first surviving alias into it, so the cell a record
-publishes stays the one a primary attests.
+A label no primary attests, or an HD that is another HIP's, leaves the row for
+`label-drops.tsv`: [Label attestation](label-attestation/README.md#the-unattested-labels-leave-the-row).
 
 ## Correcting a merge decision
 
@@ -361,11 +338,12 @@ arithmetic and label-flips replay:
   bare, while exactly one other record holds its designation.
 - **(iii)** the built catalogue's designation multiset equals the manifest's
   over the records the build produces — **every manifest row less the [§ 6.1](/docs/catalog-driver.md#61-record-parity)
-  parks**, with no exclusions. The three the gate used to carry (spine-origin
-  rows only, plus the dropped review bindings and dropped HD labels the
-  spine-driven build still shipped) went when `readStars` swapped onto the
-  manifest: the build now reads the same cells the manifest publishes, so a
-  dropped label is dropped in both. Needs a built catalogue, so it self-skips
+  parks**, with no exclusions; the build reads the same cells the manifest
+  publishes, so a dropped label is dropped in both. A row placement defers
+  ships as the companion record promotion mints for its Gaia source
+  ([Per-row pipeline](../parse/README.md#per-row-pipeline)), so a
+  companion-only record holding an unparked manifest Gaia source counts
+  too, less any synthetic key no stored same-as edge bridges. Needs a built catalogue, so it self-skips
   in the bare `test` job and runs in `build-catalog`'s full vitest.
 - **The two joins.** Every disposition names a queue row on the same record
   and the same derived id, and every disposed row ships the value its

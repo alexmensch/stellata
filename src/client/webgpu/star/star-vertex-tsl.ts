@@ -175,7 +175,9 @@ export function solveStarTsl(
     });
   }
 
-  const vis = starVisibilityTsl(u, stat('iSpectClass'), stat('iDistSol'), appMag, pass);
+  const vis = starVisibilityTsl(
+    u, stat('iSpectClass'), stat('iDistSol'), stat('iNoLight'), appMag, pass,
+  );
   const chart = vis.chart;
 
   // The prepass kernel gates its march on these same four terms.

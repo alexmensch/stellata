@@ -13,6 +13,9 @@ registers its `lastCameraWriteEntry`, and calls `start()`.
   (built once, mutated in place each tick), the epoch-follow step, and the
   first-frame GLSL residents check
   ([No GLSL material may reach a WebGPU boot](../README.md#no-glsl-material-may-reach-a-webgpu-boot)).
+- `frame-derived-slots.ts` — `FRAME_DERIVED_SLOTS`, every shared-uniform
+  slot that follows the camera or the exposure, mapped to its source
+  ([Derived slots](#derived-slots)).
 
 ## The tick
 
@@ -23,9 +26,11 @@ answers the same instant
 
 Above the gate — every tick, rendered or not:
 
-1. **Epoch step.** `StarFrame.advanceEpochTo(t, focusedStar)`; when it
-   crosses a bucket, invalidate the gate (`'epoch-bucket'`), re-key the
-   extinction prepass, and hand the focal star's displacement to
+1. **Epoch step.** `StarFrame.advanceEpochTo(t, epochFollowedStar)` —
+   the focal star unless the orbit walk places it, whose drift the binary
+   ride carries instead; when it crosses a bucket, invalidate the gate
+   (`'epoch-bucket'`), re-key the extinction prepass, and hand that star's
+   displacement to
    `FocalRides.followEpochStep`
    ([The epoch follow](../../camera/focus/focal-ride/README.md#the-epoch-follow)).
 2. **Origin.** `FloatingOrigin.tick()`; a recentre reseeds the
@@ -45,10 +50,11 @@ Above the gate — every tick, rendered or not:
 
 Below the gate — rendered frames only:
 
-7. Per-frame uniform writes: camera position, the focused-star pin, the
-   model clock.
+7. Per-frame uniform writes: the focused-star pin, the model clock.
 8. `OccluderSet.beginFrame()`, then the scene-layer fan-out
-   (`layers.updateAll`), then the extinction prepass.
+   (`layers.updateAll`), then the extinction prepass. The camera-position
+   uniform is written inside the fan-out, by `lastCameraWriteEntry`
+   ([The frustum](#the-frustum)).
 9. `ClockCadence.refresh` — after the fan-out, so every rate report reads
    this frame's positions.
 10. `ExposureFrameStep.measure` — after the fan-out and before the first
@@ -70,6 +76,10 @@ A layer needing either reads it on the GPU — the uniform node syncs after
 step 10 — or derives a fresh copy itself, as `PlanetMeshLayer` does for the
 view matrix. A baked stale exposure is a feedback loop, not a lag
 ([Measure at the base exposure](../../hdr/exposure/reduction/README.md#measure-at-the-base-exposure-not-the-live-one)).
+
+**The order is enforced for the shared slots, not only stated here.**
+[Derived slots](#derived-slots) is the test; a layer's own baked copy, as
+above, is outside its reach.
 
 The perf HUD's sections (`frame.total`, `controls.update`, `pre-render`,
 `star.compaction`, `submit.*`, `frame.handlers`) bracket these steps
@@ -145,3 +155,41 @@ after the frame's last camera write (the orbit lock), so every frustum test
 registered below it reads the pose this frame renders
 ([Camera writes, then camera reads](../README.md#camera-writes-then-camera-reads)).
 A frustum read before that entry throws. `dispose()` invalidates it too.
+
+The same entry copies `camera.position` into `uCameraPos`. Every star's
+distance, and so a focused star's disc size, is measured from that uniform,
+so it has to be the pose the frame draws: a copy taken before the fan-out's
+camera writes put a focused binary member a frame of its motion away — a
+disc shrunk several-fold at fast scrub. An entry above the lock reads
+`ctx.camera.position`, never the uniform, which still holds last frame's.
+
+## Derived slots
+
+`FRAME_DERIVED_SLOTS` (`frame-derived-slots.ts`) is the one declaration of
+which shared-uniform slots follow the camera or the exposure: `uCameraPos`,
+`uFovYRad`, `uSizeMin` / `uSizeMax`, `uOmegaPxArcsec2`, `uPhysSizeWindowPc`,
+and `ExposureController`'s five. Each maps to its source — the camera, or
+the answer its writer writes from (`FilterController.starPxSizes`, the
+shell's `pxPerRadian`, `StarFrame.physSizeWindowPc`), so no slot's formula
+is written a second time here.
+
+**The exposure half is complete by construction**: its five entries read
+`ExposureController.slotValues()`, the same record the controller's own
+write applies, and are typed over `ExposureUniforms` with no optional key,
+so a slot added to the controller fails to compile until it has an entry
+here. **The camera half is a convention**: no type names "the slots that
+follow the camera", so a new one is added to `CAMERA_DERIVED_SLOTS` by hand.
+
+`frame-loop.test.ts` runs a tick over the real uniform map, the real TSL
+node mirror and a real `ExposureController`, moves each source at the step
+that moves it in the shipped tick (the camera in step 4 and under the lock,
+the adaptation cut in step 10, the size window's inputs before step 11),
+and asserts at the compaction dispatch and at the draw that every declared
+slot's **node** equals its source. A copy taken above a later source write,
+a write landing after the node sync, or a sync moved past the compaction
+each fails it. The harness seeds only `CAMERA_DERIVED_SLOTS`, whose
+writers it does not run; the exposure slots hold what the real controller
+wrote. Slots whose sources move only on events (FOV, resize, instrument,
+trim) are checked for agreement, but no step in the harness moves them: a
+tick step that starts moving one moves it in the harness too, or the test
+cannot see the order it needs.

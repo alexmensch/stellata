@@ -53,8 +53,3 @@ export function predictSecondaryPosition(primary: SkyPosition, { rhoArcsec, thet
     decDeg: primary.decDeg + rhoDeg * Math.cos(thetaRad),
   };
 }
-
-/** 1000 / parallax; null for an absent or non-positive parallax. */
-export function distancePc(plxMas: number | null): number | null {
-  return plxMas === null || plxMas <= 0 ? null : 1000 / plxMas;
-}

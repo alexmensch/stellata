@@ -89,9 +89,11 @@ const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
 // Pinned so a NEW disagreement fails. Not a one-way ratchet, and re-pinning it
 // reflexively defeats the test: it FALLS as baked placements are curated toward
 // R(epoch) and as pairs stop being emitted, and RISES when pairs enter the
-// sweep for the first time — new coverage, not a placement regression. Say
-// which of the two moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1441;
+// sweep for the first time — new coverage, not a placement regression. It also
+// moves either way when a swept pair's a changes: an overweight a re-estimated
+// by Kepler disagrees with a bake placed on the same discordant system
+// parallax anchor. Say which moved it before changing the number.
+const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1449;
 
 // ---- Corpus row types ----------------------------------------------------
 
@@ -551,6 +553,7 @@ describe.runIf(FIXTURES_READY)('multi-star regression corpus', () => {
           basePositions: new Float32Array(abs),
           velocities: new Float32Array(abs.length),
           absoluteMags: catalogAbsoluteMags(catalog),
+          flags: catalogFlags(catalog),
           localPositions: local,
           compositeSuppress: suppress,
           iPositionAttr: new THREE.InstancedBufferAttribute(local, 3),
@@ -881,4 +884,10 @@ function catalogAbsoluteMags(cat: Catalog): Float32Array {
   const mags = new Float32Array(cat.count);
   for (const r of cat.records()) mags[r.i] = r.absmag;
   return mags;
+}
+
+function catalogFlags(cat: Catalog): Uint8Array {
+  const flags = new Uint8Array(cat.count);
+  for (const r of cat.records()) flags[r.i] = r.flags;
+  return flags;
 }

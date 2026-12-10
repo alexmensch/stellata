@@ -148,18 +148,18 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353364);
-      expect(counts.answered).toBe(331760);
+      expect(counts.bothCells).toBe(353367);
+      expect(counts.answered).toBe(331763);
       expect(counts.silent).toBe(21604);
     });
 
-    it('finds 218 dissents, every one on an internally consistent IV/25 entry', () => {
-      expect(counts.dissent).toBe(218);
+    it('finds 216 dissents, every one on an internally consistent IV/25 entry', () => {
+      expect(counts.dissent).toBe(216);
       expect(counts.dissentInconsistent).toBe(0);
     });
 
-    it('splits them 209 manifest-faithful / 9 vindicating the manifest', () => {
-      expect(counts.faithful).toBe(209);
+    it('splits them 207 manifest-faithful / 9 vindicating the manifest', () => {
+      expect(counts.faithful).toBe(207);
       expect(counts.vindicating).toBe(9);
       expect(counts.faithful + counts.vindicating).toBe(counts.dissent);
     });

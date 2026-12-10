@@ -1,0 +1,13 @@
+# Hand-curated WDS pair rows the literature refutes as physical pairs.
+# Stage 5 rejects a listed row before any other tier, so it never reaches
+# multiples.tsv and promotion never draws its secondary. Add a row only
+# where published follow-up refutes the companion itself — a pair the
+# measured-evidence tiers misjudge belongs to those tiers, not here. Every
+# row cites the refutation through the citation index.
+#
+# Schema (3 tab-separated columns):
+#   wds_id      — WDS positional anchor (e.g. "14396-6050").
+#   components  — the row's WDS components field as written (e.g. "Ca,Cb").
+#   reason      — why it is not a pair, citing the literature.
+wds_id	components	reason
+14396-6050	Ca,Cb	Proxima's claimed companion (SCZ 1), within 0.5″ (0.23″ and 0.34″ on its two images): excess light in HST FOS coronagraphic images, Schultz 1998 (/data/papers/index.md#schultz1998), not confirmed by HST FGS astrometry, Benedict 1999 (/data/papers/index.md#benedict1999), nor by later HST WFPC-2 imaging, which Benedict 1999 reports

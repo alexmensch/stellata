@@ -51,11 +51,11 @@ describe.skipIf(!available)('sid ledger guard', () => {
     expect(wrong.map((e) => `${e.event} of sid ${e.sid}: ${e.code}`)).toEqual([]);
   });
 
-  it('retired state carries over from the migrated retirement files, plus the pair rule\'s 48 merges, the identity witness\'s 18, the position moves\' 27, HD 83232\'s 1 and the position witness\'s 84', () => {
+  it('retired state carries over from the migrated retirement files, plus the pair rule\'s 48 merges, the identity witness\'s 18, the position moves\' 27, HD 83232\'s 1, the position witness\'s 84, the manifest-bound Stage 2\'s 805 (464 merges, 394 retirements, 53 reinstated), and the disposed pair moves\' 3 merges', () => {
     const rows = allEvents();
-    expect(retiredSids(rows).size).toBe(4011);
-    expect(sidSuccessorPairs(rows).length).toBe(3769);
-    expect(new Set(rows.filter((e) => e.event === 'reinstate').map((e) => e.sid)).size).toBe(20);
+    expect(retiredSids(rows).size).toBe(4819);
+    expect(sidSuccessorPairs(rows).length).toBe(4231);
+    expect(new Set(rows.filter((e) => e.event === 'reinstate').map((e) => e.sid)).size).toBe(73);
   });
 
   it('stored same-as edges and the mint lists parse under the designation grammar', () => {

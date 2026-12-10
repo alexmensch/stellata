@@ -45,7 +45,9 @@ Sol's probes tomorrow. Two consumers drive the shape:
 
 - **Binaries** — `../binaries/binary-system-membership.ts`, wrapping
   the relation-graph walk in `../format/star-companion-format.ts` over
-  `binaries.bin` + the orbit walk's live `isCompositeSuppressed`.
+  `binaries.bin` + the orbit walk's live `isCompositeSuppressed`, which
+  marks a pair merged only when both members are drawn
+  ([Walk-active LOD](../binaries/README.md#walk-active-lod)).
 - **Planet systems** — `../solar-system/planet-system-membership.ts`,
   over `PlanetBodyField`'s attached hosts, one hierarchy level per
   target: host → planets, planet → its moons; a collapsed moon is

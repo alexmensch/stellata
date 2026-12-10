@@ -7,6 +7,7 @@ import { J2000_JD } from '../../astro-core/astronomy-constants';
 import type { SearchEntry } from '../typeahead/search';
 import type { BinariesData, BinaryRelation } from '../binaries/binaries-loader';
 import { NO_PARENT } from '../../catalog-format/binaries/binaries-format';
+import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
 import type { LateState } from '../util/late/late';
 import { KMS_PER_PC_YR } from '../format/velocity-format';
 import {
@@ -177,6 +178,11 @@ describe('createStarFocusProvider', () => {
     expect(rowValue(out.rows, 'Known companions')).toBe('Star B\nStar C');
     // Primary side renders as a row, not a full-width line block.
     expect(out.lines).toHaveLength(0);
+
+    const config = buildConfig({ binaries: () => ({ status: 'ready', value: binaries }) });
+    config.catalog.flags[2] = FLAG_NO_LIGHT;
+    expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Known companions'))
+      .toBe('Star B\nStar C (unknown brightness)');
   });
 
   it('appends a live companion block when binaries carry the star', () => {

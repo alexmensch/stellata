@@ -4,7 +4,7 @@ import { isComponentToken } from './component-tokens-pure';
 
 export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
-  'orb6_hip', 'athyg_gaia_native', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
+  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
   'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'athyg_position', 'unresolved', 'system_inherited',
@@ -16,22 +16,17 @@ export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 
 export type ResolveVia = (typeof RESOLVE_VIA)[number];
-/** Tags no tier binds yet: resolve/README.md#what-each-tier-decides */
-export const RESERVED_RESOLVE_VIA = ['position_pm', 'position_nopm'] as const satisfies readonly ResolveVia[];
-export type ReservedResolveVia = (typeof RESERVED_RESOLVE_VIA)[number];
-export function isReservedResolveVia(via: ResolveVia): via is ReservedResolveVia {
-  return (RESERVED_RESOLVE_VIA as readonly ResolveVia[]).includes(via);
-}
-/** The tier of a bound Gaia source: every tag but `unresolved` and the reserved ones. */
-export type GaiaVia = Exclude<ResolveVia, 'unresolved' | ReservedResolveVia>;
+/** The tier of a bound Gaia source: every tag but `unresolved`. */
+export type GaiaVia = Exclude<ResolveVia, 'unresolved'>;
 export type AstrometryVia = (typeof ASTROMETRY_VIA)[number];
 
 export type OrbitVia = (typeof ORBIT_VIA)[number];
 
 /** `hasElements`: the route selected orbital elements. `regime`: the legacy
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
- *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a —
- *  never on a visual orbit, whose pair carries a measured placement. */
+ *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a; a
+ *  visual orbit gets only a Kepler a in place of an overweight one:
+ *  multiples/README.md#what-each-column-carries */
 export const ORBIT_VIA_PROPERTIES = {
   orb6: { hasElements: true, regime: 2, estimatedElements: false },
   gaia_nss: { hasElements: true, regime: 2, estimatedElements: true },

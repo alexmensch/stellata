@@ -59,20 +59,21 @@ export function anchorsLineageLines(anchors: ReadonlyMap<string, SystemAnchor>):
   return stageLines(ANCHORS_CODES, anchorsLineageRows(anchors));
 }
 
-const UNREACHED: readonly (readonly [wdsId: string, components: string, anchor: string, boundPrimary: string])[] = [
-  ['00108+5846', 'AB', 'A', 'Ca'], ['01155-4549', 'AB', 'A', 'Ca'], ['02007+0456', 'AB', 'A', 'Da'], ['04327+2553', 'Aa,Ab', 'Aa', 'Ba'],
-  ['05154+3241', 'BC', 'B', 'Ca'], ['05352-0523', 'AB', 'A', 'D'], ['05353-0521', 'AB', 'A', 'H'], ['05353-0524', 'AB', 'A', 'Ia'],
-  ['05354-0517', 'AB', 'A', 'C'], ['05354-0522', 'Aa,Ab', 'Aa', 'Ba'], ['05407-4327', 'A,BC', 'A', 'Ba'], ['05416-0153', 'AB', 'A', 'C'],
-  ['08399+1933', 'AB', 'A', 'Ca'], ['13122+3214', 'Aa,Ab', 'Aa', 'Ba'], ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'],
-  ['19306+2817', 'Aa,Ab', 'Aa', 'Ba'], ['21065+2655', 'AB', 'A', 'Ba'], ['22545+1517', 'AB', 'A', 'Ca'],
+const UNREACHED: readonly (readonly [wdsId: string, components: string, anchor: string, boundPrimary: string, via?: string])[] = [
+  ['00026+5942', 'AB', 'A', 'C'], ['02561+2003', 'AB', 'A', 'Ca'], ['05352-0523', 'AB', 'A', 'D'], ['05353-0521', 'AB', 'A', 'H'], ['05353-0524', 'AB', 'A', 'Ia'],
+  ['05354-0517', 'AB', 'A', 'C'], ['05354-0522', 'Aa,Ab', 'Aa', 'Ba'], ['05416-0153', 'AB', 'A', 'C'], ['10379+4407', 'BE', 'B', 'Ca'],
+  ['15158+1345', 'AB', 'A', 'Ba'], ['16312-2434', 'AB', 'A', 'Ba'], ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'],
+  ['22042+4633', 'AB,CD', 'AB', 'C', 'CD'], ['22545+1517', 'AB', 'A', 'Ca'],
 ];
 
 export const ANCHORS_INVARIANTS: readonly LineageInvariant[] = [
   namedExceptionsInvariant(
     ANCHORS_CODES, 'binding.promotion-anchor-unreached',
     'promotion can re-base every system\'s offsets onto its anchor, but the systems named',
-    new Map(UNREACHED.map(([wdsId, components, anchor, boundPrimary]) => [
-      componentRowKey({ wdsId, components }, anchor), `no measured edge links anchor ${anchor} to ${boundPrimary}, the bound primary promotion anchors on`,
+    new Map(UNREACHED.map(([wdsId, components, anchor, boundPrimary, via]) => [
+      componentRowKey({ wdsId, components }, anchor), via === undefined
+        ? `no measured edge links anchor ${anchor} to ${boundPrimary}, the bound primary promotion anchors on`
+        : `the chain reaches ${via} but does not descend it to ${boundPrimary}, the bound primary promotion anchors on`,
     ])),
   ),
 ];

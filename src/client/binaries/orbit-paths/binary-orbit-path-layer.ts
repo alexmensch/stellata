@@ -8,6 +8,7 @@ import { AU_PC } from '../../../astro-core/astronomy-constants';
 import { type BinariesData } from '../binaries-loader';
 import { keplerRelationParams, relationIndicesInBounds } from '../orbit-relation-cache';
 import { keplerChainRelationIdxs, buildBinaryOrbitRingPoints } from './binary-orbit-path-pure';
+import { recordHasLight } from '../../../catalog-format/record/catalog-pure';
 import type { ChromeLineMaterial, ChromeLineMaterials } from '../../chrome-lines/chrome-line-materials';
 import {
   makeOrbitLineLoop,
@@ -50,8 +51,9 @@ interface OrbitPathPair {
    *  on-screen-size gate's proxy and the extent sphere's base. */
   drawnSemiPc: number;
   readonly group: THREE.Group;
-  readonly primaryLoop: THREE.Line;
-  readonly secondaryLoop: THREE.Line;
+  /** Null for a no-light member — README.md#no-light-members. */
+  readonly primaryLoop: THREE.Line | null;
+  readonly secondaryLoop: THREE.Line | null;
 }
 
 /**
@@ -87,6 +89,7 @@ export class BinaryOrbitPathLayer {
     binaries: BinariesData | null,
     focalIdx: number | null,
     absolutePositions: Float32Array,
+    flags: Uint8Array,
   ): void {
     this.disposePairs();
     if (binaries === null) {
@@ -98,6 +101,9 @@ export class BinaryOrbitPathLayer {
       const params = keplerRelationParams(r);
       if (params === null) continue;
       if (!relationIndicesInBounds(r, absolutePositions.length)) continue;
+      const primaryLit = recordHasLight(flags[r.primaryIdx]);
+      const secondaryLit = recordHasLight(flags[r.secondaryIdx]);
+      if (!primaryLit && !secondaryLit) continue;
       const pBase = r.primaryIdx * 3;
       const { primary, secondary } = buildBinaryOrbitRingPoints(
         params.elements,
@@ -106,11 +112,14 @@ export class BinaryOrbitPathLayer {
         ORBIT_LINE_SEGMENTS,
       );
       const g = new THREE.Group();
-      const primaryLoop = makeOrbitLineLoop(primary, this.stroke.material, this.group.renderOrder);
-      const secondaryLoop =
-        makeOrbitLineLoop(secondary, this.stroke.material, this.group.renderOrder);
-      g.add(primaryLoop);
-      g.add(secondaryLoop);
+      const loopIf = (lit: boolean, points: typeof primary): THREE.Line | null => {
+        if (!lit) return null;
+        const loop = makeOrbitLineLoop(points, this.stroke.material, this.group.renderOrder);
+        g.add(loop);
+        return loop;
+      };
+      const primaryLoop = loopIf(primaryLit, primary);
+      const secondaryLoop = loopIf(secondaryLit, secondary);
       this.group.add(g);
       const aPc = params.elements.a * AU_PC;
       this.pairs.push({
@@ -172,10 +181,10 @@ export class BinaryOrbitPathLayer {
         localPositions[sB + 1] - secondaryFrac * _offset.y,
         localPositions[sB + 2] - secondaryFrac * _offset.z,
       );
-      const primaryDrawn = observeAnchorStar !== p.primaryIdx;
-      const secondaryDrawn = observeAnchorStar !== p.secondaryIdx;
-      p.primaryLoop.visible = primaryDrawn;
-      p.secondaryLoop.visible = secondaryDrawn;
+      const primaryDrawn = p.primaryLoop !== null && observeAnchorStar !== p.primaryIdx;
+      const secondaryDrawn = p.secondaryLoop !== null && observeAnchorStar !== p.secondaryIdx;
+      if (p.primaryLoop) p.primaryLoop.visible = primaryDrawn;
+      if (p.secondaryLoop) p.secondaryLoop.visible = secondaryDrawn;
       p.drawnSemiPc = Math.max(
         primaryDrawn ? p.primarySemiPc : 0,
         secondaryDrawn ? p.secondarySemiPc : 0,
@@ -227,8 +236,8 @@ export class BinaryOrbitPathLayer {
   private disposePairs(): void {
     for (const p of this.pairs) {
       this.group.remove(p.group);
-      p.primaryLoop.geometry.dispose();
-      p.secondaryLoop.geometry.dispose();
+      p.primaryLoop?.geometry.dispose();
+      p.secondaryLoop?.geometry.dispose();
     }
     this.pairs = [];
   }

@@ -239,7 +239,9 @@ once (`resolveGroups`: deduplicated, ascending, empty groups dropped) for
 both the wings claim and system membership.
 `ccdmClaims` (`visual-doubles.ts`, over `groupPrimaryClaims`) then walks
 each group, skips it when any member is already claimed, picks the
-**brightest** catalog member (lowest `absmag`), and — unless the
+**brightest** catalog member (lowest `absmag`, among
+[lit](/src/catalog-format/record/README.md#no-light-records) records only:
+`pickBrightest`), and — unless the
 optical-double gate above vetoes it — claims only that one, so each
 Hipparcos-resolved system contributes exactly one chart-mode wings
 glyph, matching the geometric claim's mutual-primary semantics. CCDM
@@ -264,7 +266,7 @@ and the precedence is that call's argument order:
 1. **Geometric** — `groupPrimaryClaims` over the mutual pairs, the brighter of each
    ([Geometric binary inference](#geometric-binary-inference)).
 2. **CCDM** — `ccdmClaims` ([CCDM double-star cross-match](#ccdm-double-star-cross-match)).
-3. **Eclipsing** — `eclipsingClaims`, every `VAR_TYPE_ECLIPSING` record
+3. **Eclipsing** — `eclipsingClaims`, every lit `VAR_TYPE_ECLIPSING` record
    not yet claimed (`../parse/gcvs/README.md`).
 4. **Renderable companions** — `renderableCompanionClaims`
    ([Renderable-companion wings](../companions/record-index/README.md#renderable-companion-wings)).

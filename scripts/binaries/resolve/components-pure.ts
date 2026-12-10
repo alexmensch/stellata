@@ -4,7 +4,28 @@ import { discovererKey, type DiscovererKey } from '../component-tokens-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import { splitComponents, type WdsPair } from '../../wds/wds-pure';
 import { OWN, RESOLVE_VIA, type GaiaVia, type IdOrigin, type ResolveVia } from '../multiples-record-pure';
-import { groupBy } from '../../util/map-buckets-pure';
+import { groupBy, pushTo } from '../../util/map-buckets-pure';
+
+export const STAGE2_GATES = [
+  'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
+  'hip_of_disjoint_star', 'hip_manifest_elsewhere', 'position_match_primary_source',
+] as const;
+export type Stage2Gate = (typeof STAGE2_GATES)[number];
+
+/** The gates that refuse a Gaia source rather than a HIP. */
+type SourceGate = 'position_match_primary_source';
+export type HipGate = Exclude<Stage2Gate, SourceGate>;
+
+interface RefusalSite {
+  readonly pair: WdsPair;
+  /** As the components field writes it. */
+  readonly component: string;
+}
+
+export type HipRefusal = RefusalSite & { readonly gate: HipGate; readonly hip: number };
+
+/** A candidate a Stage 2 gate refused for one side of one pair row. */
+export type Stage2Refusal = HipRefusal | (RefusalSite & { readonly gate: SourceGate; readonly sourceId: string });
 
 /** Lower is stronger evidence. */
 export const RESOLVE_VIA_PRIORITY: ReadonlyMap<ResolveVia, number> = new Map(RESOLVE_VIA.map((tag, i) => [tag, i]));
@@ -62,6 +83,12 @@ export interface ResolvedComponent {
 
 export type Draft = { -readonly [K in keyof ResolvedComponent]: ResolvedComponent[K] };
 
+/** The HD is ORB6's for the HIP, so it leaves with it. */
+export function dropHip(c: Draft): void {
+  c.hip = null;
+  c.hd = null;
+}
+
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {
     wdsId: pair.wdsId, discoverer: pair.discoverer, component, isPrimary,
@@ -108,6 +135,36 @@ export interface DraftPair {
 export interface Working {
   readonly pairs: readonly DraftPair[];
   readonly components: readonly Draft[];
+}
+
+/** wds_id → Gaia source → the letter tokens holding it. */
+export type SourceLetters = ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>;
+
+export function sourceLetters(holdings: Iterable<SourceHolding>): SourceLetters {
+  const out = new Map<string, Map<string, string[]>>();
+  for (const { wdsId, source, token } of holdings) {
+    let bySource = out.get(wdsId);
+    if (!bySource) out.set(wdsId, (bySource = new Map()));
+    pushTo(bySource, source, token);
+  }
+  return out;
+}
+
+/** Each system's bound Gaia sources and the components holding them, in component order. */
+export interface SourceHolding {
+  readonly wdsId: string;
+  readonly source: string;
+  readonly token: string;
+}
+
+export function componentSourceHoldings(pairs: readonly DecomposedPair[]): readonly SourceHolding[] {
+  return componentSides(pairs).flatMap(({ component: c }) => (
+    c.gaia === null ? [] : [{ wdsId: c.wdsId, source: c.gaia.value, token: c.component }]
+  ));
+}
+
+export function componentSourceLetters(pairs: readonly DecomposedPair[]): SourceLetters {
+  return sourceLetters(componentSourceHoldings(pairs));
 }
 
 export function working(pairs: readonly DecomposedPair[]): Working {

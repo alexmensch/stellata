@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BROWSER_CHANNEL, GATE_BOOT_PREFIX, bootFailure, bufferShortfall, describeProbe,
   markerVerdict, planContexts, readbackOrder, runProvenance, softwareRenderer,
+  softwareWebGpu,
 } from './run-pure';
 import { SCENARIO_NAMES, TIER1_SCENARIOS } from './scenarios';
 import type { AdapterProbe, GitProvenance } from './schema';
@@ -80,6 +81,16 @@ describe('softwareRenderer — nothing measured on one counts', () => {
   it('catches a software name that only the WebGPU side carries', () => {
     expect(softwareRenderer(probe({ webgl: false, description: 'SwiftShader' }))).toBe('SwiftShader');
     expect(softwareRenderer(probe({ description: '', device: 'llvmpipe' }))).toBe('llvmpipe');
+  });
+
+  it('catches a software rasteriser the WebGPU adapter names only as its architecture', () => {
+    const webgpu = { vendor: 'google', architecture: 'swiftshader', device: '', description: '', isFallbackAdapter: false, timestampsAvailable: null };
+    expect(softwareRenderer({ webgl: null, webgpu })).toBe('swiftshader');
+    expect(softwareWebGpu(webgpu)).toBe('swiftshader');
+  });
+
+  it('softwareWebGpu ignores the WebGL side', () => {
+    expect(softwareWebGpu(probe({ renderer: 'SwiftShader Device (Subzero)' }).webgpu)).toBeNull();
   });
 
   it('catches a fallback adapter that names no rasteriser at all', () => {

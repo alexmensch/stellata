@@ -166,6 +166,8 @@ const NULLABLE_SHELL_RETURNS: Readonly<Record<string, string>> = {
   'focus.hardFocusParkDist': NO_SELECTION,
   'focus.makeFocusTarget': 'verdict: null is "this target cannot be focused"',
   'focus.pinnedStar': 'verdict: null is "the pin is disengaged"',
+  'focus.epochFollowedStar':
+    'verdict: null is "the epoch step carries no star" — pending binaries answer the focal',
   'focus.currentFocusTarget': NO_SELECTION,
   'warp.getWarpInfo': 'verdict: null is "no warp in flight"',
   'warp.getWarpPhase': 'verdict: null is "no warp in flight"',

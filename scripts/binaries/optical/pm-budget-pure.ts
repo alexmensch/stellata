@@ -1,5 +1,6 @@
 // The orbital-PM budget: the motion a pair's components carry from tighter sub-pairs they host. See README.md#what-each-tier-decides.
 
+import { measuredAu } from '../orbits/nss-elements-pure';
 import { compoundContains, pairComponentTokens, relatedHier } from '../component-tokens-pure';
 import type { PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
@@ -35,7 +36,8 @@ export function orbitalPmBudgetKmS(
     const elements = orbit.orbitVia === 'none' ? null : orbit.elements;
     if (elements !== null && elements.pDays !== null && elements.pDays < ESCAPE_GATE_PM_AVERAGING_PERIOD_DAYS) continue;
     let rAu: number | null = null;
-    if (elements !== null && elements.aAu !== null && elements.aAu > 0.0) rAu = elements.aAu;
+    const aAu = elements === null ? null : measuredAu(elements);
+    if (aAu !== null && aAu > 0.0) rAu = aAu;
     else if (rhoQ > 0.0 && dPc !== null) rAu = rhoQ * dPc;
     const rEff = rAu === null ? ESCAPE_GATE_SUBSYSTEM_FLOOR_SEP_AU : Math.max(rAu, ESCAPE_GATE_SUBSYSTEM_FLOOR_SEP_AU);
     budget += CIRCULAR_KM_S_1AU_1MSUN * Math.sqrt(masses.get(q)! / rEff);

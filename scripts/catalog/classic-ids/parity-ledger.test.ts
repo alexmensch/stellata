@@ -13,8 +13,10 @@ import { LEDGERS } from '../../sid/ledger-tsv';
 import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { BSC5 } from './bsc5-source';
 import {
-  spineDesignationsRemovedBy,
+  confirmsLabel, spineDesignationsRemovedBy, type LabelField,
 } from './label-merge/label-merge-pure';
+import { MERGE_DIVERGENCE } from '../membership/merge-divergence-tsv';
+import { derivedOnlyMoveOf } from '../membership/membership-lineage-pure';
 import { LABEL_FLIPS } from './label-merge/label-flips-tsv';
 import { ROUTE_DISAGREEMENTS_REVIEW } from './route-disagreements-review-source';
 import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
@@ -64,8 +66,20 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
       SAMEAS_OVERRIDES.read().flatMap((e) => [e.a, e.b]),
     );
     const flips = readArtifact(LABEL_FLIPS);
-    const removedCanonical = spineDesignationsRemovedBy(flips)
-      .filter((d) => canonical.has(d));
+    // The derived-only moves run after the merge, so they are not label
+    // flips (../membership/merge-derivation/README.md#settling-a-derived-only-cell).
+    const moves = readArtifact(MERGE_DIVERGENCE).flatMap((r) => {
+      const m = derivedOnlyMoveOf(r);
+      return m === null ? [] : [m];
+    });
+    expect(moves.map((m) => `${m.cell} ${m.value}`).sort()).toEqual(['gl GJ 1150', 'gl GJ 369', 'gl GJ 854']);
+    const keyValue = (d: string) => d.slice(d.indexOf(':') + 1).replace(/_/g, ' ');
+    const removedByMoves = [...canonical].filter((d) => moves.some((m) =>
+      d.startsWith(`${m.cell}:`) && confirmsLabel(m.cell as LabelField, m.value, keyValue(d))));
+    const removedCanonical = [
+      ...spineDesignationsRemovedBy(flips).filter((d) => canonical.has(d)),
+      ...removedByMoves,
+    ];
 
     // A removed key the primaries then ADMIT is not an orphan needing a
     // bridge — it is the merge handing a mis-attributed designation back to
@@ -92,9 +106,15 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
       'gl:Gl_231.3',
     ]);
     // Pinned, not merely allowed: every one of these is a designation two
-    // records could answer to, so the set growing is a collision-guard
+    // records could answer to, so any change to the set is a collision-guard
     // question, not routine drift.
-    expect(reOwned.length).toBe(26);
+    expect(reOwned.sort()).toEqual([
+      'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:155885', 'hd:164668',
+      'hd:165189', 'hd:166479', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
+      'hd:297632', 'hd:30020', 'hd:32447', 'hd:42126', 'hd:5788', 'hd:58634',
+      'hd:71150', 'hd:76369', 'hd:82072', 'hd:82383', 'hd:93340',
+      'hd:99044', 'hd:99103',
+    ]);
     expect(reOwned.filter((d) => bridgeEndpoints.has(d))).toEqual([]);
   });
 });

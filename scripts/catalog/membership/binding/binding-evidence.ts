@@ -7,7 +7,7 @@ import { GAIA_ASTROMETRY } from '../../sources/gaia-astrometry-source';
 import { HIP_PHOTOMETRY } from '../../photometry/hip-photometry-source';
 import type { PrintedHipValue } from '../../photometry/hip-photometry-parse-pure';
 import type { PrintedVLookups } from '../../photometry/v-magnitude-pure';
-import { bindingEvidence, parseSimbadWdsXidsTsv, type BindingEvidence } from './binding-gate-pure';
+import { bindingEvidence, parseSimbadWdsXidsTsv, type BindingEvidence, type SimbadWdsXidIndex } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 import type { PositionEvidence } from './binding-derivation-pure';
@@ -23,6 +23,7 @@ export function loadHipVMag(): Map<number, PrintedHipValue> {
 export function loadBindingEvidence(printedV: PrintedVLookups): {
   evidence: BindingEvidence;
   gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  wdsXids: SimbadWdsXidIndex;
 } {
   const gaiaAstrometry = GAIA_ASTROMETRY.read();
   const wdsXids = parseSimbadWdsXidsTsv(SIMBAD_WDS_XIDS.read());
@@ -30,7 +31,7 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   for (const [sourceId, row] of gaiaAstrometry) {
     if (row.gMag !== null) sourceGMag.set(sourceId, row.gMag);
   }
-  return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry };
+  return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
 /** HIP2's J1991.25 positions and Gaia's, for the identity witness; the floor's sources near each HIP, for the position witness. */

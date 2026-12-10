@@ -20,6 +20,7 @@ import {
 import { displayNamesFromSearchIndex } from '../../catalog-format/naming/star-naming-pure';
 import type { SearchIndex as SearchIndexLike } from '../../catalog-format/naming/search-corpus';
 import { makeEmptyCatalog } from '../loaders/catalog-mock';
+import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
 import { assumeComplete, type Catalog } from '../loaders/catalog-loader';
 import { KIND_ROSTER, type KindModules } from '../kinds/kind-modules';
 import type { KindSearchEntry, ObjectKindModule } from '../kinds/kind-module';
@@ -852,5 +853,42 @@ describe('search / Gliese-based component composites', () => {
   it('still resolves the anchors through the map', () => {
     expect(run('GJ 3915')[0].index).toBe(0);
     expect(run('Gl 791.2')[0].index).toBe(2);
+  });
+});
+
+describe('search / no-light records', () => {
+  const raw: SearchEntry[] = [
+    { i: 0, p: 'Lumen', hip: 100, gl: 'Gl 1A', f: 7, c: 0 },
+    { i: 1, p: 'Lumen Dark', hip: 101, gl: 'Gl 1B', f: 7, c: 0 },
+  ];
+  const catalog = {
+    ...makeEmptyCatalog(2),
+    constellations: [{ code: 'Ori', name: 'Orion' }],
+    flags: Uint8Array.from([0, FLAG_NO_LIGHT]),
+    sid: Uint32Array.from([10, 11]),
+  };
+  const run = createSearchRunner(assumeComplete(catalog as unknown as Catalog), raw);
+  const indices = (q: string) => run(q).map((e) => e.index);
+
+  it.each([['HIP 101'], ['SID 11']])('resolves %s to nothing', (q) => {
+    expect(run(q)).toEqual([]);
+  });
+
+  it('falls a Gliese key on a no-light record through to fuzzy', () => {
+    const composite: SearchEntry[] = [
+      { i: 0, gl: 'GJ 3915', c: 0, cl: 'A', cp: 0 },
+      { i: 1, gl: 'GJ 3915B', c: 0 },
+      { i: 2, c: 0, cl: 'B', cp: 0 },
+    ];
+    const cat = { ...makeEmptyCatalog(3), flags: Uint8Array.from([0, FLAG_NO_LIGHT, 0]) };
+    const search = createSearchRunner(assumeComplete(cat as unknown as Catalog), composite);
+    expect(search('GJ 3915B')[0]?.index).toBe(2);
+  });
+
+  it('answers the lit record alone on every other path', () => {
+    expect(indices('HIP 100')).toEqual([0]);
+    expect(indices('SID 10')).toEqual([0]);
+    expect(indices('7 Ori')).toEqual([0]);
+    expect(indices('Lumen')).toEqual([0]);
   });
 });

@@ -15,7 +15,8 @@ scripts/catalog/record/
                                   and the tags' constructors (#record-phases).
   record-order-pure.ts (+ test)   `apparentVFromSol` — the key the build sorts
                                   records on — `sortByApparentV`, the sort
-                                  that hands on `Sorted` records, and
+                                  that hands on `Sorted` records (no-light
+                                  records last, keyless), and
                                   `assertSolFirst`, throwing unless exactly
                                   one record carries FLAG_IS_SOL and it sorted
                                   to SOL_RECORD_INDEX (record 0, stated in

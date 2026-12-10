@@ -74,7 +74,7 @@ const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const POSITIONED_ROWS = 187;
 const SIBLING_COMPANION_ROWS = 23;
-const POSITION_DISPUTED_ROWS = 15;
+const POSITION_DISPUTED_ROWS = 16;
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();
@@ -132,6 +132,8 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let folds: SpineFold[];
   let manifest: ManifestRecord[];
   let recordMoves: { tyc: string | null; derived: string }[];
+  /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
+  let moved: SpineRow[];
   let match: SpineMatch;
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
@@ -146,8 +148,9 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     ));
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
     recordMoves = readArtifact(MERGE_DIVERGENCE).filter((d) => d.divergence === 'pair_moves');
+    moved = withRecordMoves(corrected, recordMoves);
     match = matchSpineToManifest(
-      withRecordMoves(corrected, recordMoves).map(spineDesignations),
+      moved.map(spineDesignations),
       manifest,
       SAMEAS_OVERRIDES.read(),
     );
@@ -370,15 +373,17 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // Every disposed row ships the value its disposition settled on, under
   // `reviewed`, or none — and no `reviewed` binding exists without one.
   it('carries every disposed binding as reviewed, and no other', () => {
-    // Keyed on the CORRECTED cells: a disposition adjudicates the row the
-    // generator derived from, and a `set` correction moves that key.
+    // Keyed on the row the generator derived from: the corrected cells with
+    // every pair move applied — the HIP moves `moved` carries, and the TYC the
+    // manifest row ended on.
     const bySpineKey = new Map<string, ManifestRecord>();
-    corrected.forEach((row, i) => {
+    moved.forEach((row, i) => {
       const target = match.manifestIndex[i];
-      if (target !== null) bySpineKey.set(bindingReviewKey(row), manifest[target]);
+      if (target !== null) bySpineKey.set(bindingReviewKey({ ...row, tyc: manifest[target].tyc ?? '' }), manifest[target]);
     });
     for (const [key, d] of dispositions) {
-      const row = bySpineKey.get(key)!;
+      const row = bySpineKey.get(key);
+      if (row === undefined) throw new Error(`binding disposition ${key} keys no derived spine row`);
       const value = d.keep_source_id;
       expect([row.gaiaSourceId, row.binding], key)
         .toEqual([value === '' ? null : value, value === '' ? 'none' : 'reviewed']);
@@ -434,11 +439,6 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       const { bySynth } = JSON.parse(readFileSync(resolve(REPO_ROOT, BUILD_FILES.catalogRowIndexMap), 'utf-8')) as {
         bySynth: Record<string, number>;
       };
-      const fromBuild = tally(
-        catalogRecordDesignations(catalog, searchIndex, bySynth)
-          .filter((r) => (r.flags & FLAG_BINARY_COMPANION_ONLY) === 0)
-          .map((r) => r.designations),
-      );
       const parked = new Set(parseParkedRecordsTsv(
         readFileSync(resolve(REPO_ROOT, PARKED_LEDGER.file), 'utf-8'),
       ).map((r) => r.recordKey));
@@ -464,6 +464,17 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
         }
         return designations;
       };
+      const bridgedSynth = new Set(bridgedSynthByGaia.values());
+      // A row placement defers ships as the companion promotion mints for its Gaia source (/scripts/catalog/parse/README.md#per-row-pipeline).
+      const manifestGaia = new Set(manifest.filter((row) => !parked.has(recordKey(row)))
+        .flatMap(manifestDesignations).filter((d) => d.startsWith('gaia_dr3:')));
+      const fromBuild = tally(
+        catalogRecordDesignations(catalog, searchIndex, bySynth).flatMap((r) => {
+          if ((r.flags & FLAG_BINARY_COMPANION_ONLY) === 0) return [r.designations];
+          return r.designations.some((d) => manifestGaia.has(d))
+            ? [r.designations.filter((d) => !d.startsWith('synth:') || bridgedSynth.has(d))] : [];
+        }),
+      );
       const fromManifest = tally(
         manifest.filter((row) => !parked.has(recordKey(row))).map(withBridgedSynth),
       );

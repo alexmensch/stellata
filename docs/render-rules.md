@@ -22,6 +22,12 @@ linear in pixels — and the largest costs are passes that touch every
 pixel whether or not anything visible is in them. Doing less work per
 pixel and skipping work that cannot reach a pixel is the whole programme.
 
+**Before pushing a render-path change, run `pnpm run check:pipelines` on
+the real GPU (no `--software`)** against the dev server. It boots every
+canon vantage and fails on any pipeline the device rejects — a class tsc
+and vitest cannot see. No CI job runs it until stellata-uadc.79
+([WebGPU pipelines compile](/scripts/perf/pipelines/README.md)).
+
 ## 1. Draw at visible count, not catalogue count
 
 **Rule.** An instanced population feeds its draw a compacted index of the
@@ -396,10 +402,10 @@ at the canonical vantages is what explains a row that moved.
   render pool alone — the meaning every pin row and archived dwell carries.
   The compute pool (the star compaction every frame, the extinction
   prepass on recompute frames) is resolved in the same cycle and lands as
-  `gpu.compute` / `compute-p10`, gated by the pin under its own key and on
-  its vantage's own floor, tighter than the frame's at three of the five —
-  the p10 and not the median, because that stream holds two overlapping
-  modes whose share varies between runs of identical code
+  `gpu.compute`, gated by the pin under its own key, on its vantage's own
+  statistic and floor, tighter than the frame's at all five — the p10 or
+  the median by vantage, because that stream holds two overlapping modes
+  whose share varies between runs of identical code
   ([The compute row](/scripts/perf/pins/README.md#the-compute-row)). Never
   sum the two into a frame total, and never read a compute dispatch off
   the frame row: a kernel that moved work out of a render pass shows as

@@ -4,8 +4,10 @@
 row left after the corrections ([Correcting a merge decision](../spine-corrections/README.md#correcting-a-merge-decision)),
 what the primaries' own links derive for its identifier cells, and where that
 departs from the merge decision the spine records. **The pair rule is applied**
-([Applying the pair rule](#applying-the-pair-rule)); every other divergence
-changes no manifest row yet. Its output is the divergence ledger that `stellata-hooj.17.11` switches
+([Applying the pair rule](#applying-the-pair-rule)), and so are the
+derived-only fills and moves
+([Settling a derived-only cell](#settling-a-derived-only-cell)); no other
+divergence changes a manifest row. Its output is the divergence ledger that `stellata-hooj.17.11` switches
 the build onto: every row of it becomes an evidenced correction, a review
 queue row, or a manifest change with a lineage row, and the spine stops being
 read for merge decisions. The plan it serves is
@@ -25,7 +27,11 @@ scripts/catalog/membership/merge-derivation/
                              simbadRefusedMoves and requestedTycHds (SIMBAD's
                              TYC→HD check on the applied moves) and
                              mergeDivergences, one row's divergences with
-                             each differs and unlinked cell's verdict. Pure.
+                             each differs, unlinked and derived-only cell's
+                             verdict, shippedHolders (the records shipping
+                             each value), derivedLabelEdits (the fills
+                             and moves as per-cell edits) and
+                             applyLabelEdits. Pure.
 ```
 
 `../membership-manifest-pure.ts` applies the pair rule to the kept spine rows
@@ -111,8 +117,8 @@ stands. The shipped HD is an output of the label merge, which runs on the
 moved rows, so `settlePairRule` runs the pair rule, the binding settlement
 and the merge, takes the refused HIPs out of the move set
 (`simbadRefusedMoves`), and runs them again until no move is refused; each
-pass only adds HIPs, so it ends. Measured 2026-11-17 over the
-<!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->8<!-- /count --> refused today,
+pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->6<!-- /count --> are refused and
+undisposed today. Measured 2026-11-17 over the 8 refused then,
 two of them position moves (HIP 83608, HIP 110778): two passes, the first
 refusing all of them and the second none, each pass re-deriving the spine's
 bindings. Each is refused again with every other already refused, and none of
@@ -154,8 +160,12 @@ row it lists until a disposition settles it.
 
 `data/membership/pair-review-dispositions.tsv` is hand-written and read by
 `build:membership`, which never writes it: `hip`, `entries` (the queue row's,
-restated), `keep_entry`, `basis` and `evidence`, the shape and closed `basis`
-set of the binding queue's dispositions ([A disposition is the authority](../binding/README.md#a-disposition-is-the-authority-wherever-one-keys-a-row)).
+restated), `keep_entry`, `basis` and `evidence`, the shape of the binding
+queue's dispositions ([A disposition is the authority](../binding/README.md#a-disposition-is-the-authority-wherever-one-keys-a-row))
+with a closed `basis` set of its own (`PAIR_DISPOSITION_BASES`):
+`tycho2_photometry` and `hip2_position`, both recomputed below, and
+`pair_component` (the HIP names the unresolved system; which entry carries it
+rests on the evidence alone).
 A disposition is the authority: the build puts the HIP on `keep_entry` the way
 a Gaia move would — the record onto that entry, or the HIP onto the spine
 record already there — and no gate weighs it again (`merge.pair.disposed`,
@@ -168,7 +178,7 @@ later pass queues it.
 
 **`tycho2_photometry` is recomputed, not taken on trust.** A disposition on
 that basis keeps the entry whose `VT` is nearest Hipparcos's printed V for the
-HIP, and `requirePhotometricKeeps` fails the build where it does not, where
+HIP, and `requireWitnessedKeeps` fails the build where it does not, where
 the two nearest tie, or where either magnitude is missing. It reads `VT`, not
 the Johnson V the printed-V cascade reduces from `BT` and `VT`: Tycho-2 prints
 no `BT` for the fainter entry of most close pairs, and a ranking of two
@@ -176,6 +186,50 @@ entries against one V needs no colour term. It settles the pairs neither Gaia no
 Tycho-2 entries closer together than Hipparcos's position can separate, or a
 resolved pair Gaia names no source for. Settling the
 queue is `stellata-hooj.17.11.5`.
+
+**`hip2_position` is recomputed too.** A disposition on that basis keeps the
+entry HIP2's carried position falls on alone, inside the Hipparcos tolerance
+([The two witnesses](../positional-witness/README.md#the-two-witnesses)), and
+`requireWitnessedKeeps` fails the build where the witness returns `none`,
+`several`, another entry, or nothing to carry. It settles the queued rows a
+second witness contradicts Gaia on, or Gaia cannot separate: the pair rule
+asks HIP2's position only where Gaia names no source, so on a `gate_refused`
+or `simbad_refused` row the position has not yet voted.
+
+**A position on one entry alone outranks photometry** (the owner's,
+2026-11-18). `requireWitnessedKeeps` asks HIP2's position of every
+`tycho2_photometry` disposition too, and fails one whose position matches the
+other entry alone; a `several`, `none` or uncarried position leaves
+photometry to decide. Where the two agree the disposition takes
+`tycho2_photometry`; where the position names the entry photometry does not
+favour, it takes `hip2_position` — HIP 3885 and 102396, whose `VT`
+offsets favour the other entry by 0.009 and 0.013 mag against a
+Hipparcos V that blends both.
+
+**A disposition places the record; it does not bind it.** The binding
+derivation still gates the moved record's candidates, and a `gate_refused`
+row's new entry carries exactly the source the gates refused, so the record
+would ship no source while that source stays an unnamed magnitude-term row —
+one star drawn twice. Each such move therefore takes a binding disposition
+beside it, keeping the entry's own TYC cross-match on `tycho2_position`
+(HIP 19464, 102396). Where the position witness binds that source on its own,
+the gates no longer refuse the Gaia move, so the rule moves the record itself
+and the HIP leaves the queue with no disposition of either kind: HIP 69894.
+HIP 36914 needs no disposition either: once IV/25's crossed HD 62153 / 62154
+are corrected
+([Crossed HD numbers in IV/25](../../classic-ids/README.md#crossed-hd-numbers-in-iv25)),
+SIMBAD names its HIP2 entry by the record's own HD and the rule's position
+move stands.
+
+**A disposition onto an addition's entry moves the whole record.** Where the
+kept entry is no spine record's but an addition's, the record and its labels
+move there. The label merge then gives it the entry's own HD and HR only where
+IV/25's HD for the entry wins the overlay, and the vacated entry is admitted
+again under the record's old labels — HIP 3885, which therefore ends as the
+HIP moving between two records. Where the overlay does not flip, the
+addition folds into the record and its own HD and HR leave the catalogue.
+Moving only the HIP onto an addition is `stellata-hooj.17.11.5.5`; until it
+lands, such a row stays queued (HIP 83608, 84405, 110778).
 
 ## The divergence ledger
 
@@ -186,12 +240,14 @@ cells like the other ledgers, one row per divergence:
 |---|---|---|---|
 | `unlinked` | one cell outside the row's largest connected group | the witnessed partition | the published partition, the queue reason, and the positional witness's separation where it ran |
 | `pair_moves` | `hip` | the entry the pair rule moved the HIP onto, another spine record's | the HIP's Gaia source |
-| `derived_only` | the cell | the value a primary's link puts there | `held` if another spine row carries it, else `free` |
+| `derived_only` | the cell | the value a primary's link puts there | `held` if another spine record ships it, else `free`; the queue reason, or for a move the confirming rule and the record the value left |
 | `differs` | the cell the spine fills | the values a primary's link puts there, none of them one the record ships | the cell the link reads, and the value the record ships (`none` where a label rule emptied it) |
 
 `unlinked` is the association audit's `witnessed` residual over the corrected
 rows, one row per cell, and only for a cell no rule settles
-([Settling an unlinked cell](#settling-an-unlinked-cell)). `derived_only` covers a cell the spine leaves empty and a primary fills:
+([Settling an unlinked cell](#settling-an-unlinked-cell)). `derived_only` covers a cell the spine leaves empty and a primary fills,
+ledgered only where a rule moves the value between records or none settles it
+([Settling a derived-only cell](#settling-a-derived-only-cell)):
 a HIP through Tycho-2's column (only on the entry the pair rule names), an HD
 through IV/25 or the HIP's I/239 and IV/27A links, an HR through V/50, a GJ
 through CNS5's `hip` or V/70A's `HD`, each GJ written in the record's own
@@ -238,6 +294,50 @@ HD: the rule's move set, which reaches the build through
 `classic_id_overrides.tsv` after review, as the rule's other moves do), or
 `no-rule`.
 
+## Settling a derived-only cell
+
+A `derived_only` value is held against the record **as shipped**, as a
+`differs` cell is, and weighed by the same per-cell rule, asked of the record
+as if it carried the value (`DERIVED_ONLY_CONFIRMS_BY_CELL`: the close-pair
+rule's `uncontested` for `hd`, `v50-pair` for `hr`, `cns5-source` for `gl`;
+`close-pair-refuse` names the record's TYC as the crossed cell, so it never
+confirms). The owner's, 2026-12-02. Codes `merge.derived-only.<cell>.<verdict>`:
+
+| Verdict | When | Effect | Ledgered |
+|---|---|---|---|
+| `shipped` | the record already answers to the value after the label merge | none; the merge's row is the decision | no |
+| `fills.<rule>` | no other spine record ships it, the rule names this record, and its cell is empty | the record takes the value | no |
+| `holder.<settlement>` | another spine record ships it, and the `differs` rule settles that record | it keeps the value | no |
+| `moves.<rule>` | another record ships it, the rule names this record and does not settle the holder | the value moves onto this record and off the holder | yes |
+| `queued` | anything else | none; the shipped cells stand | yes |
+
+**The close-pair rule moves no HD between records** (`DERIVED_ONLY_MOVES_BY_CELL`,
+the owner's, 2026-12-02): it reads only the Tycho-2 entries' witnesses, while
+the holder is a HIP Hipparcos resolved, whose HD I/239 prints. On the seven
+HDs it would have moved, SIMBAD's own HIP object contradicted two (HD 53404
+is HIP 34008's companion `53404B`; HD 223621 would land on the fainter star).
+Such a cell queues as `close-pair-held`. A GJ moves where CNS5's row for the
+record's own source names it — GJ 1150, 854 and 369, each also by its HIP.
+
+The queue reasons are the `differs` ones plus `close-pair-refuse`,
+`close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
+rule confirms the value but the record's single cell already ships another).
+`derivedLabelEdits` turns the fills and moves into per-cell edits by origin
+key — one value added or removed — failing where two of them land one value on
+two records (each verdict read the holders before any edit), and
+`buildMembership` runs the spine side again with them applied
+(`applyLabelEdits`) to the label merge's records, before attestation. Each
+edit touches its own cell alone, so a label attestation drops is still there
+to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
+fills but attestation emptied fails the build rather than replacing it.
+The derived-only verdicts read the records before any edit; the `unlinked`
+and `differs` cells are weighed against them after, so a record a move took
+a value off reads that cell as `not-shipped`. A record the
+pair rule moved, disposed or refused, or one that received a HIP, takes no
+edit: the rule's SIMBAD check read its labels as merged, and the build fails
+rather than edit one. A row queued without a move keeps its entry and takes
+edits like any other (HIP 90153's HD 313300).
+
 ## Settling an unlinked cell
 
 An `unlinked` cell — one only AT-HYG joins to the rest of its row — is weighed
@@ -248,7 +348,7 @@ value standing while it waits.
 
 | Cell | Settles as |
 |---|---|
-| any | `not-shipped`: an earlier rule — the pair rule, the label merge or a label drop — already moved the spine's value off the record, and that rule's row is the decision |
+| any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop or a derived-only move — already moved the spine's value off the record, and that rule's row is the decision |
 | `hd`, `hr` | the `differs` rule for the cell, above |
 | `gl` | `cns5-source`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
 | `tyc`, `hip` | no rule |

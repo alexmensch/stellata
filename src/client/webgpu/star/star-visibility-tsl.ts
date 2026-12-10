@@ -51,9 +51,11 @@ export function starVisibilityTsl(
   u: StarVisibilityUniforms,
   spectClass: NF,
   distSol: NF,
+  noLight: NF,
   appMag: NF,
   pass: StarPass,
 ): StarVisibility {
+  const lit = noLight.lessThan(0.5);
   const spectOk = u.uSpectMask
     .bitAnd(uint(1).shiftLeft(uint(spectClass)))
     .notEqual(uint(0));
@@ -70,7 +72,7 @@ export function starVisibilityTsl(
     chart,
     magOk,
     taperAlive,
-    alive: () => spectOk.and(distOk).and(magOk()).and(taperAlive()),
+    alive: () => lit.and(spectOk).and(distOk).and(magOk()).and(taperAlive()),
   };
 }
 
@@ -90,6 +92,6 @@ export function starCacheVisibleTsl(
   const appMag = appMagAtTsl(stat('iAbsmag'), dPc)
     .sub(stat('iAmplitudeMag').mul(0.5));
   return starVisibilityTsl(
-    u, stat('iSpectClass'), stat('iDistSol'), float(appMag), STAR_PASS_GLOW,
+    u, stat('iSpectClass'), stat('iDistSol'), stat('iNoLight'), float(appMag), STAR_PASS_GLOW,
   ).alive();
 }

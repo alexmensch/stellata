@@ -125,8 +125,9 @@ is cited as evidence, so trace reaches the system from any primary it names.
 | `anchors.binding.<kind>` | every system, once, one code per `anchorBindings` kind ([The shape of a result](#the-shape-of-a-result)); `re-basable` and `promotion-anchor-unreached` name the bound primary |
 
 `ANCHORS_INVARIANTS` allows a `binding.promotion-anchor-unreached` row only
-for the 19 systems it names, where no measured edge links the anchor to the
-primary promotion anchors on, so promotion refuses every member's offset
+for the 15 systems it names, where no measured edge links the anchor to the
+primary promotion anchors on, or (22042+4633) the chain reaches a compound
+token, CD, but does not descend it to its member C, so promotion refuses every member's offset
 ([Invariants](/scripts/catalog/lineage/README.md#invariants)). Making Stage 6
 rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
@@ -151,7 +152,7 @@ spectral type, and the read's `q` and `a`
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 19 it names:
+`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 24 it names:
 L and T dwarfs and types whose class sits in parentheses. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
@@ -328,7 +329,8 @@ Three system-level mechanisms run at emit time:
   blank.
 - **Renderable-element finalization.** After the q backfill,
   `orbitFields` backstops the quantities the runtime's
-  `has_orbit` contract requires, for the NON-VISUAL orbit routes only
+  `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
+  visual exception below)
   (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating for visual
@@ -342,7 +344,14 @@ Three system-level mechanisms run at emit time:
   convention; `a_AU` ← Kepler `a³ = M_total·P²` with
   `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
   orbit source published no relative semi-major axis (every NSS
-  solution type; ORB6 rows whose a″→AU conversion lacked a parallax).
+  solution type; ORB6 non-visual rows whose a″→AU conversion had no
+  distance).
+  The one visual exception is an a Stage 4 withheld as overweight
+  ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
+  distance was not the pair's, so the converted a was already the
+  contradiction, and the Kepler a (q as backfilled, no ⅓ default — no q,
+  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)

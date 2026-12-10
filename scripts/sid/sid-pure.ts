@@ -94,6 +94,14 @@ export function hipDesignation(hip: number): string {
   return `hip:${hip}`;
 }
 
+/** hipDesignation's inverse; throws on any other designation. */
+export function hipOfDesignation(d: string): number {
+  const { ns, key } = parseDesignation(d);
+  const hip = Number(key);
+  if (ns !== 'hip' || !Number.isInteger(hip) || hip <= 0) throw new Error(`designation "${d}": not a HIP`);
+  return hip;
+}
+
 /** A runtime synthetic id (`synth-<wds_id>-<comp>`) as its `synth:` designation. */
 export function synthDesignation(syntheticId: string): string {
   if (!syntheticId.startsWith(SYNTH_RUNTIME_PREFIX)) {

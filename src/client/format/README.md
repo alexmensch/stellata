@@ -74,7 +74,10 @@ star-companion-format.ts  Binary-role card lines, read from
                           "Orbits <A>" blocks with per-tier detail),
                           companionNames (primary side — both cards
                           render them under a "Known companions"
-                          label), and the hover-composed companionLines.
+                          label; a no-light companion carries
+                          UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
+                          brightness)"), and the hover-composed
+                          companionLines.
                           Hover and focus card call the same functions
                           so the visual-vs-orbit tiering never forks.
                           The binaries slot arrives as its `LateState`

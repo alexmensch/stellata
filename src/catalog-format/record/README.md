@@ -35,6 +35,11 @@ Records are sorted by **apparent V from Sol at J2016.0, brightest first**, by
 so the Sol→star A_V the build subtracted is added back before the distance
 modulus, and a reddened star sorts as faint as it looks.
 
+A [no-light record](#no-light-records) has no apparent V, so it takes no
+key: every one sorts after the last lit record, in the order the build
+handed them over (the sort is stable). Nothing it carries reaches the sky a
+prefix paints, so the tail is where it costs the progressive load nothing.
+
 **Each key is checked finite before the sort, not after it.** A comparator
 sort is monotone by construction, so a pass over the sorted result can only
 fail on a `NaN` key — and cannot, because `NaN` compares false in both
@@ -125,7 +130,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           designation is *named* for is a separate field,
                           search-index `dc` ([Search index](#search-index-publicsearch-indexjson)).
   - 35    `uint8`        flags (bit 0=has_name, 1=is_sol, 2=has_bayer,
-                          4=is_binary_primary). `has_name` means an authority
+                          4=is_binary_primary, 6=no_light — [No-light records](#no-light-records)). `has_name` means an authority
                           NAMED this star — the name table carries the naming
                           ladder's authority tiers alone (`../../../scripts/catalog/naming/README.md`).
                           `encodeCatalog` derives three bits: `has_name` from
@@ -241,7 +246,7 @@ parallel typed arrays and does so **column-at-a-time** — one kind
 dispatch per column, then a tight constant-getter loop, which decodes the
 390k-record catalog ~35% faster than a per-record pass over every field.
 The *record reader surface* block of `src/catalog-format/record/catalog-pure.test.ts` pins the
-two read shapes against each other and against the writer. Free flag bits today are `0x40`, `0x80` (see
+two read shapes against each other and against the writer. The free flag bit today is `0x80` (see
 `FLAG_*` exports). `0x08` is `FLAG_BINARY_COMPANION_ONLY` — set on
 records added by `companion-promotion.ts`. `0x20` is
 `FLAG_BINARY_COMPANION_SYNTHETIC` — set additionally when the
@@ -253,6 +258,21 @@ stripping output land here). Bits come from the
 `RESERVED_FLAG_BITS` pool — no `BINARY_VERSION` bump needed.
 Layout consistency is pinned by the `binary-format constants`
 block in `src/catalog-format/record/catalog-pure.test.ts`.
+
+### No-light records
+
+`0x40` is `FLAG_NO_LIGHT`: a catalogued member with no per-component light
+evidence. It keeps its record — position, orbit, identifiers — but its
+`absmag`, `ci`, `physRadius` and spectral bytes carry no measurement. The
+flag is the state; no reader infers it from a magnitude. Every reader of
+those fields matches on `recordHasLight(flags)` before reading them, and the
+viewer neither draws, picks, searches nor focuses such a record; the drawn
+primary's companion list names it with "(unknown brightness)"
+([No-light stars](/src/client/star-pipeline/README.md#no-light-stars) lists each viewer reader).
+The build's boundary fade sweep and the band's resolved-light measure skip it
+too ([`scripts/catalog/boundaries/`](/scripts/catalog/boundaries/README.md),
+[`scripts/milkyway-calibration/`](/scripts/milkyway-calibration/README.md)). It sorts after every
+lit record ([Record order](#record-order)).
 
 ### On-disk transport chunking
 
@@ -271,7 +291,7 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records, 717 KB gzipped, ending at apparent V 6.62** — in
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,412<!-- /count --> records, 717 KB gzipped, ending at apparent V 6.62** — in
   apparent-V order ([Record order](#record-order)) that is the naked-eye sky, and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
@@ -283,12 +303,12 @@ limit). Two things follow from the ramp, and both are the point:
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~168k records instead, ~0.3 mag apiece at this density. Measured,
-  cumulative, today's <!-- count:build-catalog/recordCount -->979,523<!-- /count -->-record build; the build prints this table's
+  cumulative, today's <!-- count:build-catalog/recordCount -->982,070<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
   | --- | --- | --- | --- | --- | --- |
-  | 0 | 1 MiB | 717 KB | 717 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> | 6.62 |
+  | 0 | 1 MiB | 717 KB | 717 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,412<!-- /count --> | 6.62 |
   | 1 | 2 MiB | 1.48 MB | 2.19 MB | 31,384 | 7.63 |
   | 2 | 4 MiB | 2.93 MB | 5.12 MB | 73,327 | 8.43 |
   | 3 | 8 MiB | 5.77 MB | 10.89 MB | 157,213 | 9.17 |
@@ -296,7 +316,7 @@ limit). Two things follow from the ramp, and both are the point:
   | 5 | 16 MiB | 11.20 MB | 33.42 MB | 492,757 | 10.33 |
   | 6 | 16 MiB | 11.16 MB | 44.59 MB | 660,529 | 10.64 |
   | 7 | 16 MiB | 11.16 MB | 55.75 MB | 828,301 | 10.88 |
-  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->979,523<!-- /count --> | 32.21 |
+  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->982,070<!-- /count --> | 32.21 |
 
   The last row's faintest V is an LMC-distance record at the 50 kpc cutoff,
   not a bad sort — the column is each chunk's faintest, so it tracks the
@@ -385,7 +405,7 @@ Coverage is bounded by what decomposes in `multiples.tsv`
 dropdown's context line; `dc` is the constellation a designation is *named*
 for, and is the one every alias and display label is built against. `dc`
 ships only where the two diverge AND the entry carries a
-constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->69<!-- /count -->** entries,
+constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->68<!-- /count -->** entries,
 `designationConMismatch` — so the reader's `designationConIndex(dc, c)`
 fallback carries the rest at no wire cost. The cascade behind the field:
 [The designation constellation](../../../scripts/catalog/naming/README.md#the-designation-constellation).

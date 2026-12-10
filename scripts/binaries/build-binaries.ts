@@ -12,7 +12,7 @@ import { PAIRS_CODES, PAIRS_LINEAGE_BUDGET, pairsIdentity, pairsLineageLines } f
 import { identityText } from '../catalog/lineage/identity/identity-pure';
 import { binariesCounts } from './counts/binaries-counts';
 import { MULTIPLES_TSV } from './multiples-tsv';
-import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './resolve/binding-verdicts-tsv';
+import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './resolve/binding-audit/binding-verdicts-tsv';
 import { attachStage3, type Stage3Result } from './astrometry/attach-astrometry';
 import {
   ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,
@@ -52,16 +52,16 @@ export interface StageResults {
 }
 
 export async function runStages(log: (line: string) => void): Promise<StageResults> {
-  const reference = await loadReferenceCatalogs();
+  const reference = await loadReferenceCatalogs('read');
   for (const line of stage1Report(reference)) log(line);
   const resolved = resolveStage2(reference);
   for (const line of stage2Report(resolved)) log(line);
   const astrometry = attachStage3(resolved, reference);
-  for (const line of stage3Report(reference, resolved, astrometry)) log(line);
+  for (const line of stage3Report(reference, astrometry)) log(line);
   const orbits = attachStage4(astrometry, reference);
   for (const line of stage4Report(orbits)) log(line);
   const masses = pairMasses(astrometry.pairs, reference.indices);
-  const optical = attachStage5(astrometry, orbits, masses, reference.indices);
+  const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
   for (const line of stage5Report(optical)) log(line);
   const multiples = attachStage6(astrometry, orbits, optical, reference);
   for (const line of stage6Report(multiples)) log(line);
