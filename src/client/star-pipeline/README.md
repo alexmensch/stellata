@@ -175,8 +175,8 @@ record's photometry, and each is pinned by its own suite:
   no-light member ([Eclipse photometry](../binaries/eclipse/README.md)).
 - **Orbit paths** — the companion's loop is omitted and the primary's
   drawn ([No-light members](../binaries/orbit-paths/README.md#no-light-members)).
-- **Companion listing** — `companionNames` marks it "not drawn,
-  brightness not measured" on the primary's focus and hover cards
+- **Companion listing** — `companionNames` marks it "(unknown
+  brightness)" on the primary's focus and hover cards
   (`../format/README.md`).
 - **Composite merge, hover roster** — the orbit walk never marks a pair
   with a no-light member as one merged point, so its lit member keeps its

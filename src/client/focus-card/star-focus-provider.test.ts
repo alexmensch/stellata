@@ -182,7 +182,7 @@ describe('createStarFocusProvider', () => {
     const config = buildConfig({ binaries: () => ({ status: 'ready', value: binaries }) });
     config.catalog.flags[2] = FLAG_NO_LIGHT;
     expect(rowValue(createStarFocusProvider(config).format(0).rows, 'Known companions'))
-      .toBe('Star B\nStar C — not drawn, brightness not measured');
+      .toBe('Star B\nStar C (unknown brightness)');
   });
 
   it('appends a live companion block when binaries carry the star', () => {
