@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { ARCSEC_TO_RAD } from '../../astro-core/astronomy-constants';
 import { tToJdUt } from '../solar-system/time/time';
+import type { DrawCutoffMag } from '../hdr/exposure/exposure-epoch';
 import { julianYearOfJd } from '../../astro-core/precession';
 import { advancedPositionInto, writeAdvancedLocal } from '../loaders/epoch-advance-pure';
 import { type BinariesData, type BinaryRelation } from './binaries-loader';
@@ -207,7 +208,7 @@ export class BinaryOrbitField {
   update(
     t: number,
     cameraPos: Readonly<THREE.Vector3>,
-    drawCutoffMag: number,
+    drawCutoffMag: DrawCutoffMag,
     viewportPx: number,
     fovYRad: number,
     focalIdx: number | null = null,

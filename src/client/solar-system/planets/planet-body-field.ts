@@ -41,7 +41,7 @@ import {
   perceptualAppSizePx,
   perceptualDmEff,
 } from '../../star-pipeline/perceptual-disc/perceptual-disc-pure';
-import { drawCutoffMag } from '../../hdr/exposure/exposure-epoch';
+import { drawCutoffMag, type DrawCutoffMag } from '../../hdr/exposure/exposure-epoch';
 import { emitterPutsInkOnScreen } from '../../hdr/exposure/visibility/emitter-visibility-pure';
 import { pixelsPerRadianFromUniforms } from '../../util/orbit-line';
 import {
@@ -984,7 +984,7 @@ export class PlanetBodyField {
    *  everything else fades out over the taper past the just-visible
    *  threshold. Every "is this drawn, so is it pickable?" gate reads
    *  this, so none of them can drift from the shader. */
-  private drawCutoffMag(): number {
+  private drawCutoffMag(): DrawCutoffMag {
     return drawCutoffMag(
       this.magShared.uLimitMag.value,
       this.magShared.uThresholdMag.value,

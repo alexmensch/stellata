@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { type BinariesData } from '../binaries-loader';
+import type { DrawCutoffMag } from '../../hdr/exposure/exposure-epoch';
 import {
   blendDimBuffer,
   dimBlendFactor,
@@ -140,7 +141,7 @@ export class EclipsePhotometryField {
   update(
     t: number,
     cameraPos: Readonly<THREE.Vector3>,
-    drawCutoffMag: number,
+    drawCutoffMag: DrawCutoffMag,
     nowMs: number,
   ): void {
     const tJd = tToJdUt(t);
@@ -215,7 +216,7 @@ export class EclipsePhotometryField {
   debugRows(
     t: number,
     cameraPos: Readonly<THREE.Vector3>,
-    drawCutoffMag: number,
+    drawCutoffMag: DrawCutoffMag,
     starIdx: number | null,
   ): EclipseRelationDebugRow[] {
     const tJd = tToJdUt(t);
@@ -266,7 +267,7 @@ export class EclipsePhotometryField {
     rc: EclipseRelationCache,
     tJd: number,
     cameraPos: Readonly<THREE.Vector3>,
-    drawCutoffMag: number,
+    drawCutoffMag: DrawCutoffMag,
   ): RelationEval {
     const local = this.opts.localPositions;
     const abs = this.opts.absolutePositions;

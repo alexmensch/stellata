@@ -21,6 +21,8 @@ src/client/hdr/exposure/
                              and the threshold / cull / draw-cutoff
                              magnitudes. No shader side — the shaders only
                              ever read the resulting scalars.
+  draw-cutoff-fixture.ts     Test-only: cutoffAt(mag), a DrawCutoffMag
+                             minted through drawCutoffMag.
   exposure-controller.ts     ExposureController — sole writer of
     (+ test)                 uExposure and the three magnitude bounds,
                              and the effective-limit readout's source.
@@ -84,6 +86,12 @@ function of filter state alone.
 | `uThresholdMag` | `m_lim + MAG_PER_STOP·ev` | the fragment taper, and every CPU "is it drawn?" prefilter via `drawCutoffMag` — a bound, never a visibility test ([What "visible" means to a pick path](visibility/README.md#what-visible-means-to-a-pick-path)) |
 | `uCullMag` | `m_lim + 3·MAG_PER_STOP + 0.5` = 10.56 | the vertex cull, nothing else |
 | `uOmegaSummationArcsec2` | `10^(0.4·(S_lim − m_lim))` = 4.7863e5 arcsec² | both volumetric emitters' display gain (and the never-drawn MW chart isobar) |
+
+**Every CPU "is it drawn?" prefilter takes a `DrawCutoffMag`**, a branded
+number only `drawCutoffMag` returns, so the compiler rejects
+`getThresholdMag()` or any other stand-in at those sites: in chart the
+threshold is not where stars stop. The chart flag passed in is still the
+caller's to get right.
 
 **`uOmegaSummationArcsec2` is static in the exposure state, and that is
 the point.** It is the offset between two *thresholds* — the point-source

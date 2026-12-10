@@ -2,6 +2,7 @@
 
 import type * as THREE from 'three';
 import type { ChromeLineMaterials } from '../chrome-lines/chrome-line-materials';
+import type { DrawCutoffMag } from '../hdr/exposure/exposure-epoch';
 import type { SharedUniforms } from '../frame/shared-uniforms';
 import type { Catalog } from '../loaders/catalog-loader';
 import {
@@ -44,7 +45,7 @@ export interface BinariesAttachmentDeps {
   worldOffset: Readonly<THREE.Vector3>;
   getT: () => number;
   /** The faintest magnitude the current render style draws. */
-  drawCutoffMag: () => number;
+  drawCutoffMag: () => DrawCutoffMag;
   focusedStar: () => number | null;
   observeAnchorStar: () => number | null;
   onFocus: (handler: () => void) => () => void;

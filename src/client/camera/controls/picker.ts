@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Catalog } from '../../loaders/catalog-loader';
 import type { FilterState } from '../../filters/filter-state';
+import type { DrawCutoffMag } from '../../hdr/exposure/exposure-epoch';
 import type { TargetKind } from '../focus/focus-target';
 import type { KindPick } from '../../kinds/kind-module';
 import { DCAM_LOG_FLOOR_PC } from '../timing';
@@ -57,7 +58,7 @@ export interface PickerDeps {
   // it omits — dust extinction, the adaptation cut, the faint-end toe —
   // only ever dims, so nothing drawn can fall outside it; `resolveStarPick`
   // is the gate that actually decides. `ExposureController.drawCutoffMag`.
-  drawCutoffMagFn: (chart: boolean) => number;
+  drawCutoffMagFn: (chart: boolean) => DrawCutoffMag;
   // Whether the renderer puts a pixel on screen for this star, and the
   // disc radius it actually draws — the terms the prefilter above cannot
   // see. Threaded as a callback so Picker stays decoupled from material
