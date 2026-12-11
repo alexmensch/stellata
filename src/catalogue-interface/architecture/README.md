@@ -214,8 +214,10 @@ one step:
    duplicated; they gain a call into the store writer.
 2. A comparison builds every new-path artefact into its own directory and
    compares it byte for byte with the old path's, in CI on every pull
-   request. An artefact with no exporter yet is reported as pending, never
-   skipped. The same holds for count snapshots, ledger views and the
+   request. Its roster is the step table's declared outputs of the old
+   path, so an artefact with no exporter yet is reported as pending, never
+   skipped, and the pending set is pinned: a new old-path output fails the
+   comparison until it has an exporter. The same holds for count snapshots, ledger views and the
    run-to-run diff.
 3. With every artefact matching, one change points the viewer's build at
    the exporters. Its revert restores the old path.
@@ -237,6 +239,10 @@ switch keeps to four rules:
   generator reads a wire flag or a placeholder as a fact.
 - No new emitter, public artefact or `build/` hand-off file is added to the
   old path.
+
+The comparison's pinned roster enforces the last. The first three are
+conventions until the runtime parameter declarations, the relation move and
+the domain-record cleanup each replace one with a type.
 
 ## Extension points
 
@@ -277,4 +283,5 @@ content hash that names the data keep three additions cheap:
   resolution; one display-name composer; one encoder per wire format.
 - **Enforcement** — generated types and exhaustive unions by the compiler;
   the import boundary, the version, determinism and the shadow comparison by
-  tests. Nothing rests on convention.
+  tests. Three rules rest on convention until their types land
+  ([While both paths exist](#while-both-paths-exist)).
