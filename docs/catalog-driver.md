@@ -908,7 +908,7 @@ Measured exposure and expected coverage (2026-08-14; pins in
   returning through a courier (σ Ori Aa's 328.947368 pc is 3.0400000 mas,
   the refused HIP2 number to eight significant figures). Promotion now
   refuses a parked record, and the tier supplies an owned distance where
-  a bound sibling carries a clean DR3 fit: σ Ori ships at HIP 26551 D's
+  a bound sibling carries a clean DR3 fit: the tier lends σ Ori HIP 26551 D's
   zero-point-corrected 399.1 ± 9.9 pc, against an orbital parallax of 387.5 ± 1.3 pc
   ([Schaefer 2016](/data/papers/index.md#schaefer2016)) agreeing at 1.16 σ. Of the 44 parked rows multiples.tsv
   covers, 15 have a sibling carrying its own source_id and 8 rescue; the
