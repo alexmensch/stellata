@@ -15,6 +15,7 @@
   /* Both fixed panel stacks are this wide — the settings column top-right
      and the instruments panel bottom-left, so the two read as one system. */
   --panel-width: 280px;
+  --disabled-opacity: 0.45;
 }
 
 * { box-sizing: border-box; }
@@ -521,7 +522,7 @@ body[data-controls-hidden] .controls-restore-btn { display: flex; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.scrubber-btn:disabled { opacity: 0.4; cursor: default; }
+.scrubber-btn:disabled { opacity: var(--disabled-opacity); cursor: default; }
 .scrubber-btn:disabled:hover { color: var(--fg-dim); border-color: var(--border); }
 .scrubber-jump { display: flex; gap: 4px; align-items: center; }
 .scrubber-jump input {
@@ -840,6 +841,7 @@ input[type="range"]::-moz-range-thumb {
   border: none;
   border-radius: 0;
 }
+input[type="range"]:disabled { opacity: var(--disabled-opacity); cursor: default; }
 
 .range-row {
   display: grid;
@@ -900,7 +902,7 @@ input[type="range"]::-moz-range-thumb {
 .con-typeahead input:focus { border-color: var(--border-strong); }
 .con-typeahead input:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
 }
 @media (pointer: coarse) {
   .con-typeahead input { font-size: 16px; }
@@ -961,7 +963,7 @@ input[type="range"]::-moz-range-thumb {
   text-transform: inherit;
 }
 .link-btn:hover { color: var(--accent); }
-.link-btn:disabled { opacity: 0.4; cursor: default; }
+.link-btn:disabled { opacity: var(--disabled-opacity); cursor: default; }
 .link-btn:disabled:hover { color: var(--fg-dim); }
 .row-actions .sep { opacity: 0.4; margin: 0 4px; }
 .detail-stop.on,
@@ -997,7 +999,7 @@ input[type="range"]::-moz-range-thumb {
   color: var(--accent);
 }
 .toggle-btn:disabled {
-  opacity: 0.35;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 .toggle-btn:disabled:hover { color: var(--fg-dim); }
@@ -1659,7 +1661,7 @@ body.monochrome #con-results {
   cursor: not-allowed;
 }
 .checkbox-row input[type="checkbox"]:disabled + span {
-  opacity: 0.55;
+  opacity: var(--disabled-opacity);
   cursor: not-allowed;
 }
 
@@ -1884,7 +1886,7 @@ body.monochrome .warp-btn:hover {
   border-color: var(--accent);
 }
 .checkbox-row input[type="checkbox"]:disabled {
-  opacity: 0.45;
+  opacity: var(--disabled-opacity);
   border-color: var(--border);
 }
 .checkbox-row input[type="checkbox"]:checked::after,

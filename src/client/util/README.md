@@ -171,7 +171,7 @@ the build pipeline, so they live in `/src/astro-core/`.
   fails any other `window` assignment under `src/client`. `pagehide` deletes every exposed name, and
   drops the held release once it has run. `signal` aborts on that same
   `pagehide`: a `window` / `document` listener nothing else removes passes
-  it (`../ui/keyboard-shortcuts.ts`, `../camera/warp/warp-button.ts`,
+  it (`../ui/keyboard-shortcuts/keyboard-shortcuts.ts`, `../camera/warp/warp-button.ts`,
   `../calibration/calibration-overlay.ts`), and the same test file fails
   one that does neither.
   **Why**: Safari keeps part of each reloaded page resident in the same

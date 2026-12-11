@@ -41,6 +41,7 @@ import { NAMING_DUPLICATES } from '../../scripts/catalog/naming/naming-duplicate
 import { REPO_ROOT, publicFile } from '../../scripts/util/paths';
 import { PUBLIC_FILES } from '../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../src/catalog-format/pipeline-outputs/build-files';
+import { cutoffAt } from '../../src/client/hdr/exposure/draw-cutoff-fixture';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CORPUS_TSV = resolve(__dirname, '../../scripts/catalog/companions/multi-star-regression.tsv');
@@ -570,7 +571,7 @@ describe.runIf(FIXTURES_READY)('multi-star regression corpus', () => {
         const TOL_AU = 0.05;
         for (let k = 0; k < 48; k++) {
           const tJd = relation.tJd + (relation.pDays * k) / 48;
-          field.update((tJd - 2440587.5) * 86400, camera, 15, 1080, 0.8, focalIdx);
+          field.update((tJd - 2440587.5) * 86400, camera, cutoffAt(15), 1080, 0.8, focalIdx);
           const sepAu = Math.hypot(
             local[sBase] - local[pBase],
             local[sBase + 1] - local[pBase + 1],

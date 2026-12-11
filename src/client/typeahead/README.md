@@ -187,7 +187,7 @@ ranking never diverges between them. The find picker differs only in its
 `onSelect`: it resolves the pick to a local position and calls
 `stellata.aimAt` — pointing the camera without focus, warp, or travel —
 and its widget is relocated into the shared `#kb-modal` card by the
-keyboard-shortcut handler (see [Keyboard shortcuts](../ui/README.md#keyboard-shortcuts)).
+keyboard-shortcut handler (see [Keyboard shortcuts](../ui/keyboard-shortcuts/README.md)).
 
 GCVS variable-star designations (`g` field: `R CrB`, `VY CMa`, `V645 Cen`)
 are Fuse-fuzzy like Bayer/proper names — `buildGcvsLabels` emits both the

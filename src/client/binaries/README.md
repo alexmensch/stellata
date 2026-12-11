@@ -269,9 +269,13 @@ its companions share one precision.
 Two filters on top of the instrument's visibility bound gate per-frame Kepler
 evaluation:
 
-1. Primary's apparent magnitude vs `uThresholdMag + 0.5` — the star
-   shader's soft-taper kill condition, mirrored through
-   `drawCutoffMag`. A [no-light](../star-pipeline/README.md#no-light-stars)
+1. Primary's apparent magnitude vs `drawCutoffMag` — the faintest
+   magnitude the current render style draws: the soft-taper kill
+   (`uThresholdMag + 0.5`) in colour, the instrument's `uLimitMag` in chart,
+   which inherits no exposure state. Gating chart on the live threshold
+   drops a pair whose primary chart still draws, and with it the composite
+   suppression, so the secondary's own disc pops in at an EV step. Eclipse
+   photometry gates on the same cutoff. A [no-light](../star-pipeline/README.md#no-light-stars)
    primary has no magnitude to test, so the pair gates on its secondary;
    with neither member lit nothing it moves is drawn, and it never
    evaluates.
