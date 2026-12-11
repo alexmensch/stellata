@@ -129,9 +129,7 @@ screenshots/            Marketing + README hero images.
 ```
 
 The catalogue store's design gate lives with its interface, in
-[`src/catalogue-interface/architecture/`](../src/catalogue-interface/architecture/README.md):
-modules and their allowed imports, the build-store parts and the published
-store, the published schema's shape, the shadow build.
+[`src/catalogue-interface/architecture/`](../src/catalogue-interface/architecture/README.md).
 
 For project conventions and the top-level folder layout, see
 [`AGENTS.md`](../AGENTS.md). For science / data / formula citations,
