@@ -1,5 +1,5 @@
-// Oblate-body geometry shared by the mesh scale, the ring shader and the
-// atmosphere march, so the three cannot describe different spheroids.
+// Oblate-body geometry shared by the mesh scale, the ring shader, the
+// atmosphere march and the reflected-flux terms, so none describes a different spheroid.
 
 import type { Planet } from '../planet-system';
 
@@ -16,4 +16,17 @@ import type { Planet } from '../planet-system';
  */
 export function polarRadiusRatio(planet: Pick<Planet, 'flattening'>): number {
   return 1 - (planet.flattening ?? 0);
+}
+
+/** `sin β` seen from over a pole, where the projected disc is largest. */
+export const POLE_ON = 1;
+
+/** See ../README.md#apparent-magnitude-formula. */
+export function discRadiusKm(
+  planet: Pick<Planet, 'radiusKm' | 'flattening'>,
+  sinViewLatitude: number,
+): number {
+  const q = polarRadiusRatio(planet);
+  const s2 = sinViewLatitude * sinViewLatitude;
+  return planet.radiusKm * Math.sqrt(Math.sqrt(s2 + q * q * (1 - s2)));
 }
