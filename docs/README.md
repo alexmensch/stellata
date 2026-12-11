@@ -129,6 +129,9 @@ science-multiple-star-pipeline.md  Binary/multiple detection
 screenshots/            Marketing + README hero images.
 ```
 
+The catalogue store's design gate lives with its interface, in
+[`src/catalogue-interface/architecture/`](../src/catalogue-interface/architecture/README.md).
+
 For project conventions and the top-level folder layout, see
 [`AGENTS.md`](../AGENTS.md). For science / data / formula citations,
 see [`SCIENCE.md`](../SCIENCE.md).
