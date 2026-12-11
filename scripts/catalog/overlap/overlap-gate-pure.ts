@@ -65,7 +65,7 @@ export function physicalOverlaps(
     if (records[i].physicalRadius > maxRadius) maxRadius = records[i].physicalRadius;
   }
   const maxReach = 2 * maxRadius * R_SUN_PC;
-  const placed = records.map((r) => ({ ...position(r), physicalRadius: r.physicalRadius }));
+  const placed = records.map(position);
   const order = drawn.sort((i, j) => placed[i].x - placed[j].x);
   const out: Array<[number, number]> = [];
   for (let s = 0; s < order.length; s++) {
@@ -73,7 +73,7 @@ export function physicalOverlaps(
     for (let t = s + 1; t < order.length; t++) {
       const b = placed[order[t]];
       if (b.x - a.x >= maxReach) break;
-      const reach = (a.physicalRadius + b.physicalRadius) * R_SUN_PC;
+      const reach = (records[order[s]].physicalRadius + records[order[t]].physicalRadius) * R_SUN_PC;
       if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) >= reach) continue;
       const i = Math.min(order[s], order[t]);
       const j = Math.max(order[s], order[t]);
