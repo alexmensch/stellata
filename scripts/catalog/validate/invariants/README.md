@@ -111,10 +111,11 @@ One Gaia source, one record; one star's light, one drawn point.
 A system's components sum to the light measured for it, none is brighter than
 the blend it was split from, and no light is counted twice.
 
-- **One violation:** a system whose components' summed flux exceeds the
-  blended measurement by more than its error, or a component brighter than its
-  blend, or a blend's light drawn on a record whose components are drawn as
-  well.
+- **One violation:** a system whose components' summed flux differs from the
+  blended measurement by more than its error, either way — a shortfall is
+  light lost unless the missing component ships as a record carrying no
+  light — or a component brighter than its blend, or a blend's light drawn on
+  a record whose components are drawn as well.
 - **Reads:** `catalog.bin` (V per record), `multiples.tsv` (the blend each
   component was split from), the manifest.
 - **Folds in:** promotion's zero-pin on `brightness.anchor-collocated` stays
