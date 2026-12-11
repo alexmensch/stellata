@@ -195,8 +195,10 @@ leaves undefined, leaves every output byte-identical.
 - **Test:** beside each pipeline's own build test, one reversal per input
   file. The binaries NSS reversal in `scripts/binaries/build-binaries.test.ts`
   is the shape and the only one today.
-- **Count:** the input files not yet under a reversal test, listed in the
-  test, shrinking to none.
+- **Count:** computed, never listed by hand: each step's input files as the
+  pipeline derives them ([Step table](../../../pipeline/step-table/README.md),
+  `scripts/util/sources/declared-inputs.ts`), less those a reversal test
+  covers, shrinking to none.
 - **Mechanism beads:** `stellata-hooj.43.6` (every binaries input survives a
   file-reversal test). The catalogue's inputs have none filed.
 
@@ -209,8 +211,9 @@ stage meets a missing row it then treats as "not measured".
   ([Invariants](../../lineage/README.md#invariants)), as membership's
   `binding.unweighed-no-pulled-row`, classic-IDs' `unweighed-no-pulled-row`
   and placement's `distance.bailer-jones-absent` already are.
-- **Count:** the pull → consumer edges without an invariant, inventoried by
-  the follow-up bead and shrinking to none.
+- **Count:** computed, never listed by hand: the pull → reading-step edges
+  the step table derives, less those a zero-pin lineage invariant covers,
+  shrinking to none.
 - **Mechanism beads:** none filed.
 
 ## Filing a bug against a rule
