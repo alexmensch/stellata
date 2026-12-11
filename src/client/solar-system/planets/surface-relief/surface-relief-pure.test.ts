@@ -419,11 +419,11 @@ describe('the limb bound on how far relief may light', () => {
     const pins: Record<string, [number, number]> = {
       moon: [6.3603, 8.6469],
       mercury: [3.4694, 5.1479],
-      mars: [6.3956, 7.5316],
+      mars: [6.3898, 7.5248],
       // Earth's two bounds COINCIDE: its DEM is clamped at the sea surface,
       // so there is no basin for a summit to stand over. The taper band it
       // renders with is widened at the uniform instead — see below.
-      earth: [2.9325, 2.9325],
+      earth: [2.9309, 2.9309],
     };
     expect(Object.keys(pins).sort()).toEqual(Object.keys(RELIEF_BODIES).sort());
     for (const [name, [full, none]] of Object.entries(pins)) {

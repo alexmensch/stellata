@@ -1,6 +1,7 @@
 /** Physical record overlaps: README.md#overlap-gate. */
 
 import { R_SUN_PC } from '../../../src/astro-core/astronomy-constants';
+import { recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
 import type { Sorted } from '../record/record-phase';
 
 export interface OverlapRecord {
@@ -9,6 +10,7 @@ export interface OverlapRecord {
   z: number;
   /** Solar radii. */
   physicalRadius: number;
+  flags: number;
 }
 
 export type OverlapExemption = (a: number, b: number) => boolean;
@@ -37,21 +39,22 @@ export function orbitChainExemption(
 }
 
 /** Index pairs `[i, j]`, `i < j`, of records drawn inside one another at the
- *  32-bit positions catalog.bin ships. */
+ *  32-bit positions catalog.bin ships. A no-light record is drawn nowhere. */
 export function physicalOverlaps(
   records: Sorted<OverlapRecord>,
   exempt: OverlapExemption,
 ): Array<[number, number]> {
+  const drawn = Array.from(records.keys()).filter((i) => recordHasLight(records[i].flags));
   let maxRadius = 0;
-  for (const r of records) {
-    if (r.physicalRadius > maxRadius) maxRadius = r.physicalRadius;
+  for (const i of drawn) {
+    if (records[i].physicalRadius > maxRadius) maxRadius = records[i].physicalRadius;
   }
   const maxReach = 2 * maxRadius * R_SUN_PC;
   const shipped = records.map((r) => ({
     x: Math.fround(r.x), y: Math.fround(r.y), z: Math.fround(r.z),
     physicalRadius: r.physicalRadius,
   }));
-  const order = Array.from(shipped.keys()).sort((i, j) => shipped[i].x - shipped[j].x);
+  const order = drawn.sort((i, j) => shipped[i].x - shipped[j].x);
   const out: Array<[number, number]> = [];
   for (let s = 0; s < order.length; s++) {
     const a = shipped[order[s]];

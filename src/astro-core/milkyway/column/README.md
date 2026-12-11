@@ -158,8 +158,8 @@ pinned against dense reference marches in
 
 Blast radius is narrow by construction: only a component the camera is
 outside of pays anything, so sightlines that miss the bulge proxy
-(anticentre, NGP) are bit-identical. The GC sightline dims 0.013 mag,
-tapering to 0.011 mag by l = 30° (pinned).
+(anticentre, NGP) are bit-identical. The GC sightline dims 0.024 mag,
+tapering to 0.021 mag by l = 30° (pinned).
 
 The [Edenhofer 2024](/data/papers/index.md#edenhofer2024) voxel grid is **not sampled here yet**, but both the decision and
 the mechanism are settled ([The dust stack](/docs/science-galactic-structure.md#the-dust-stack--sources-domains-and-the-partition)).

@@ -29,6 +29,7 @@ import {
 import type { CadenceCtx } from '../../scene/scene-layer';
 import { angleBetweenRad } from '../../../astro-core/angles';
 import { MESH_FADE_MIN_PX } from './mesh-crossfade';
+import { discRadiusKm, POLE_ON } from './spheroid-pure';
 import {
   orbitPlaneNormalInto,
   orbitalPlaneNormalFor,
@@ -123,6 +124,8 @@ const INSTANCE_ATTR_SPECS = attrSpecs({
   localRel: { dims: 3 },
   hostLocalPos: { dims: 3 },
   radius: { dims: 1 },
+  /** Per frame — ../README.md#apparent-magnitude-formula. */
+  viewDiscRadius: { dims: 1 },
   colour: { dims: 3 },
   solidity: { dims: 1 },
   albedo: { dims: 1 },
@@ -302,7 +305,7 @@ export class PlanetBodyField {
   private cadenceCache: CadenceReport = CADENCE_REPORT_STILL;
   // Reusable scratch — avoids per-frame allocation in update().
   private rotateTmp = new THREE.Vector3();
-  private ringPoleTmp = { x: 0, y: 0, z: 1 };
+  private bodyPoleTmp = { x: 0, y: 0, z: 1 };
   // Bumped by every attach / detach / grow — the three events that can
   // reallocate a buffer or move a body between slots. The WebGPU glare
   // layer rebuilds its packed attributes on a change.
@@ -356,7 +359,7 @@ export class PlanetBodyField {
     let brightestReflectance = 0;
     for (const planet of ps.planets) {
       const aPc = planet.semiMajorAxisAu * AU_PC;
-      const RoverA = (planet.radiusKm * KM_PC) / Math.max(aPc, 1e-30);
+      const RoverA = (discRadiusKm(planet, POLE_ON) * KM_PC) / Math.max(aPc, 1e-30);
       const phiZero = alphaZeroPhaseFactor(planet.phaseCoefficients);
       const ringMax = maxRingSystemFluxFactor(
         planet.rings?.systemPhotometry, planet.phaseCoefficients,
@@ -508,7 +511,7 @@ export class PlanetBodyField {
       if (dToHost > host.cullDistance) continue;
       if (host.positionsAt) this.writeHostPositions(host, t);
       this.collectEclipseDimTargets(host, camera.position);
-      this.writeRingFluxes(host, camera.position);
+      this.writeViewTerms(host, camera.position);
     }
 
     const blend = dimBlendFactor(nowMs, this.lastDimNowMs, ECLIPSE_DIM_TAU_S);
@@ -517,21 +520,21 @@ export class PlanetBodyField {
     perfMeasure('solar.bodies');
   }
 
-  /** Ring-plane normal of one of the host's bodies at `lastT`, into
-   *  `ringPoleTmp`. IAU pole where the body publishes elements, the
-   *  host's orbital-plane normal otherwise — the same fallback ladder
-   *  `planet-mesh-layer.ts` poses the resolved annulus on, so the
-   *  point-source ring term and the drawn annulus cannot disagree about
-   *  where the ring plane is. */
-  private ringPoleInto(host: AttachedHost, planet: Planet): void {
+  /** North pole (and ring-plane normal) of one of the host's bodies at
+   *  `lastT`, into `bodyPoleTmp`. IAU pole where the body publishes
+   *  elements, the host's orbital-plane normal otherwise — the same fallback
+   *  ladder `planet-mesh-layer.ts` poses the resolved mesh and annulus on, so
+   *  the point-source terms and the drawn body cannot disagree about which
+   *  way it faces. */
+  private bodyPoleInto(host: AttachedHost, planet: Planet): void {
     if (planet.rotation) {
-      poleVectorAt(planet.rotation, this.lastT, this.ringPoleTmp);
+      poleVectorAt(planet.rotation, this.lastT, this.bodyPoleTmp);
       return;
     }
     this.rotateTmp.set(0, 0, 1).applyQuaternion(host.orientation);
-    this.ringPoleTmp.x = this.rotateTmp.x;
-    this.ringPoleTmp.y = this.rotateTmp.y;
-    this.ringPoleTmp.z = this.rotateTmp.z;
+    this.bodyPoleTmp.x = this.rotateTmp.x;
+    this.bodyPoleTmp.y = this.rotateTmp.y;
+    this.bodyPoleTmp.z = this.rotateTmp.z;
   }
 
   /** One body's ring flux in the globe's α = 0 flux unit, from the viewer's and
@@ -551,8 +554,8 @@ export class PlanetBodyField {
     const planet = host.ps.planets[planetIdx];
     const photometry = planet.rings?.systemPhotometry;
     if (!photometry) return 0;
-    this.ringPoleInto(host, planet);
-    const { x: px, y: py, z: pz } = this.ringPoleTmp;
+    this.bodyPoleInto(host, planet);
+    const { x: px, y: py, z: pz } = this.bodyPoleTmp;
     const base = (host.startInstance + planetIdx) * 3;
     return ringFluxFor(
       photometry,
@@ -568,19 +571,38 @@ export class PlanetBodyField {
     );
   }
 
-  /** Refresh `iRingFlux` for one host's ringed bodies against the live
+  /** `(dvx, dvy, dvz)` is planet minus viewer. */
+  private viewDiscRadiusPc(
+    host: AttachedHost,
+    planet: Planet,
+    dvx: number,
+    dvy: number,
+    dvz: number,
+  ): number {
+    if (!planet.flattening) return planet.radiusKm * KM_PC;
+    this.bodyPoleInto(host, planet);
+    const { x: px, y: py, z: pz } = this.bodyPoleTmp;
+    const d = Math.sqrt(dvx * dvx + dvy * dvy + dvz * dvz);
+    const sinLat = d > 0 ? (dvx * px + dvy * py + dvz * pz) / d : 0;
+    return discRadiusKm(planet, sinLat) * KM_PC;
+  }
+
+  /** Refresh the camera-dependent per-instance terms — every body's
+   *  `viewDiscRadius`, and `ringFlux` for the ringed ones — against the live
    *  camera. */
-  private writeRingFluxes(
+  private writeViewTerms(
     host: AttachedHost,
     cameraPos: Readonly<THREE.Vector3>,
   ): void {
     for (let i = 0; i < host.count; i++) {
-      if (!host.ps.planets[i].rings?.systemPhotometry) continue;
+      const planet = host.ps.planets[i];
       const idx = host.startInstance + i;
       const base = idx * 3;
       const dvx = host.hostLocalPos.x + this.localRel64[base + 0] - cameraPos.x;
       const dvy = host.hostLocalPos.y + this.localRel64[base + 1] - cameraPos.y;
       const dvz = host.hostLocalPos.z + this.localRel64[base + 2] - cameraPos.z;
+      this.bufs.viewDiscRadius[idx] = this.viewDiscRadiusPc(host, planet, dvx, dvy, dvz);
+      if (!planet.rings?.systemPhotometry) continue;
       const alpha = phaseAngleFor(
         dvx, dvy, dvz,
         host.hostLocalPos.x - cameraPos.x,
@@ -782,18 +804,17 @@ export class PlanetBodyField {
     const phi =
       phaseFactorAt(planet.phaseCoefficients, alpha) +
       this.ringFluxOf(host, planetIdx, alpha, dvx, dvy, dvz);
-    const radiusPc = planet.radiusKm * KM_PC;
     const appMag = planetApparentMagnitude(
       host.hostAbsmag,
       dVp,
       dHp,
       planet.albedo,
-      radiusPc,
+      this.viewDiscRadiusPc(host, planet, dvx, dvy, dvz),
       phi,
     );
     return {
       appMag, planetX, planetY, planetZ, dVp,
-      physDiscPx: this.physDiscPx(radiusPc, dVp),
+      physDiscPx: this.physDiscPx(planet.radiusKm * KM_PC, dVp),
     };
   }
 
@@ -1369,8 +1390,7 @@ export class PlanetBodyField {
       if (!projectToScreenInto(v, camera, viewportW, viewportH, screen)) return;
       const pxDist = Math.hypot(cursorX - screen[0], cursorY - screen[1]);
 
-      const radiusPc = host.ps.planets[i].radiusKm * KM_PC;
-      const pxSize = this.discPixelSize(radiusPc, dVp, appMag);
+      const pxSize = this.discPixelSize(host.ps.planets[i].radiusKm * KM_PC, dVp, appMag);
       const hitRadius = discHitRadiusPx(pxSize);
 
       if (pxDist > enclosureRadiusPx(hitRadius, pxThreshold)) return;

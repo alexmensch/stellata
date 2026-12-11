@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { R_SUN_PC } from '../../../src/astro-core/astronomy-constants';
+import { FLAG_NO_LIGHT } from '../../../src/catalog-format/record/catalog-pure';
 import {
   orbitChainExemption,
   overlapLabel,
@@ -9,12 +10,17 @@ import {
 import { enterPhase } from '../record/record-phase';
 
 function star(x: number, physicalRadius = 1): OverlapRecord {
-  return { x, y: 10, z: 0, physicalRadius };
+  return { x, y: 10, z: 0, physicalRadius, flags: 0 };
 }
 
 const none = () => false;
 
 describe('physicalOverlaps', () => {
+  it('never counts a no-light record, whose radius is no measurement', () => {
+    const dark: OverlapRecord = { ...star(5, Number.NaN), flags: FLAG_NO_LIGHT };
+    expect(physicalOverlaps(enterPhase('sorted', [star(5), dark, star(5)]), none)).toEqual([[0, 2]]);
+  });
+
   it('flags two stars whose discs intersect', () => {
     expect(physicalOverlaps(enterPhase('sorted', [star(0), star(1.5 * R_SUN_PC)]), none)).toEqual([[0, 1]]);
   });

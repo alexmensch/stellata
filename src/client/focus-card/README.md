@@ -215,7 +215,7 @@ new term needs its own bump and its own pin.
   brightness-derived class, radius, live camera distance, temperature
   — Gaia teff or "~" spectral-class-derived, abs mag, live camera
   apparent mag, variability, space velocity, "Known companions" names
-  (a no-light one marked not drawn, via `../format/`),
+  (a no-light one marked "(unknown brightness)", via `../format/`),
   coarse provenance — omitted for Sol, constellation). Companion-of
   blocks ("Orbits <A> · ρ …") render as full-width live lines below
   the rows.
