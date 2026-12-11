@@ -88,14 +88,15 @@ viewer's exporters never import the catalogue's code, and the catalogue
 never imports an exporter.
 
 The generators stay where they are (`scripts/catalog/`, `scripts/binaries/`,
-`scripts/sid/`, `scripts/clouds/`, `scripts/local-group/`) and call the
-store writer. The wire layouts and codecs under `/src/catalog-format/` are
+`scripts/sid/`, `scripts/clouds/`, `scripts/local-group/`), and each step
+among them that declares a part calls the store writer. The wire layouts and codecs under `/src/catalog-format/` are
 the viewer's: an exporter imports them, and no second encoder exists.
 
 ## Artefacts
 
-**Build-store parts.** One per generator step, written by that step alone
-through the store writer: the step's finalised objects, their identity rows
+**Build-store parts.** One per step that finalises objects or writes
+lineage — the step-table entries that declare a part — written by that step
+alone through the store writer: the step's finalised objects, their identity rows
 and its lineage. A part holds everything the step decided, including source
 rows that never received a SID.
 
@@ -285,7 +286,7 @@ content hash that names the data keep three additions cheap:
   interface for the shape of published data, the viewer for rendering and
   wire needs, astro-core for physics, a baker for its asset.
 - **What varies today** — the registry's kinds justify per-kind detail tables; seven
-  exported artefacts justify one reader; three allocating steps justify
+  exported artefacts justify one reader; several part-writing steps justify
   parts with one writer each. A second consumer is not built for.
 - **Copies** — one diff, which the command-line tool calls; one pair
   resolution; one display-name composer; one encoder per wire format.
