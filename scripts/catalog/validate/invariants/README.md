@@ -46,10 +46,14 @@ The rule's test recomputes the rows from `public/` and:
 1. fails on any row the committed file does not carry, naming it — a new
    violation never lands silently;
 2. fails on any committed row no longer produced, naming it — a fixed
-   violation is struck from the file in the change that fixes it, so the file
-   only shrinks;
+   violation is struck from the file in the change that fixes it;
 3. pins the file's row count with `toBe(N)`. A change that removes one
    violation and adds another moves no count but fails on step 1.
+
+A fix only ever strikes rows. A row is added only by a change that widens
+what the rule can see — a deeper pull, new WDS rows, a check extended to a
+case it missed — and that change says so; a widened sweep finding more is new
+coverage, not a regression.
 
 The file is the review surface: a diff to it names every row a change fixed
 or broke. A count says a number moved; the file says which rows moved it,
