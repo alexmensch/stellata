@@ -18,8 +18,9 @@ they exist they are the authority and this file describes them.
   ([Versioning](#versioning)).
 - **A source tag sits beside the value it tags**, named `<value>_source`,
   its values the generator's own tier list (`DIST_VIA_VALUES`,
-  `V_VIA_VALUES`, …). The finalised hand-off the store writer reads carries
-  each one.
+  `V_VIA_VALUES`, …) less the list's own absent member (`none`, `zero`):
+  NULL is a tag's only absent state, so a tag that can be absent is marked
+  `NULL`. The finalised hand-off the store writer reads carries each one.
 - **Frames, vantages and epochs are in the name or the unit.** Positions
   are ICRS equatorial Cartesian parsecs with the origin at Sol, stated at
   `CATALOG_SCENE_EPOCH` (J2016.0); velocities are pc/yr in the same frame.
@@ -88,22 +89,23 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `light` | `measured` \| `none` | `none` is a catalogued member with no per-component light evidence. The light columns — `v_mag_sol`, `av_sol_j2016`, `absmag`, `ci`, the `spectral_*` columns, `luminosity_class`, `wd_temperature_index`, `teff_k` and `radius_rsun`, each with its source, route or basis — are all NULL then, and some are NULL on a lit star too |
 | `x_pc`, `y_pc`, `z_pc` | float64 | at J2016.0; the Sun is `(0, 0, 0)` |
 | `vx_pc_yr`, `vy_pc_yr`, `vz_pc_yr` | float64 | space motion; pair members share one systemic velocity |
-| `velocity_source`, `rv_source` | tags | `VELOCITY_VIA_VALUES`, `RV_VIA_VALUES` |
-| `distance_source` | tag | `DIST_VIA_VALUES`: the parallax tier or override layer |
-| `direction_source`, `pm_rescue_source` | tags | `DIRECTION_VIA_VALUES`, `PM_RESCUE_VIA_VALUES` (`NULL` where no rescue ran) |
+| `velocity_source`, `rv_source` | tags `NULL` | `VELOCITY_VIA_VALUES`, `RV_VIA_VALUES` |
+| `distance_source` | tag `NULL` | `DIST_VIA_VALUES`: the parallax tier or override layer; NULL on a promoted companion with no anchor tier to inherit |
+| `direction_source` | tag | `DIRECTION_VIA_VALUES` |
+| `pm_rescue_source` | tag `NULL` | `PM_RESCUE_VIA_VALUES`; NULL where no rescue answered |
 | `v_mag_sol` | float64 `NULL` | apparent Johnson V as measured |
 | `v_mag_sol_source` | tag `NULL` | `V_VIA_VALUES` |
 | `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); zero where the line misses the cube, NULL on no light |
 | `absmag` | float64 `NULL` | intrinsic, de-extincted — vantage-free; the viewer re-adds extinction per frame |
 | `ci` | float64 `NULL` | intrinsic B−V |
-| `ci_source` | tag `NULL` | `CI_VIA_VALUES`; NULL where no tier answers |
+| `ci_source` | tag `NULL` | `CI_VIA_VALUES` |
 | `spectral_class` | `mk` \| `carbon` \| `wolf-rayet` \| `white-dwarf` `NULL` | NULL is unknown |
 | `spectral_letter` | text `NULL` | O–M on `mk` |
 | `spectral_subclass` | float64 `NULL` | as stated; NULL where the source stated none |
 | `luminosity_class` | text `NULL` | MK roman numeral as stated |
 | `wd_temperature_index` | float64 `NULL` | [Sion 1983](/data/papers/index.md#sion) index on `white-dwarf` |
 | `spectral_text` | text `NULL` | the designation the resolver settled on, as `search-index.json` `s` carries it |
-| `spectral_source` | tag | `SPECTRAL_VIA_VALUES` |
+| `spectral_source` | tag `NULL` | `SPECTRAL_VIA_VALUES` |
 | `teff_k` | float64 `NULL` | the star's one effective temperature, by `teff_route`; NULL on an unknown class with no Apsis value |
 | `teff_route` | `apsis-gspphot` \| `apsis-gspspec` \| `class-table` \| `white-dwarf-sion` \| `wolf-rayet-ramp` `NULL` | |
 | `class_basis` | `stated` \| `default` `NULL` | on the three table routes: whether the tables read the stated subclass or white-dwarf index, or `DEFAULT_SUBCLASS` for one the source left out |
