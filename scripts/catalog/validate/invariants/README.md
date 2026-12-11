@@ -219,7 +219,9 @@ leaves undefined, leaves every output byte-identical.
 - **Count:** computed, never listed by hand: each step's input files as the
   pipeline derives them ([Step table](../../../pipeline/step-table/README.md),
   `scripts/util/sources/declared-inputs.ts`), less those a reversal test
-  covers, shrinking to none.
+  covers, shrinking to none. A reversal test names its input by the input's
+  own source constant, passed to one shared reversal helper, so coverage is
+  the set of constants the helper was called with — never a list of names.
 - **Mechanism beads:** `stellata-hooj.43.6` (every binaries input survives a
   file-reversal test). The catalogue's inputs have none filed.
 
@@ -234,7 +236,8 @@ stage meets a missing row it then treats as "not measured".
   and placement's `distance.bailer-jones-absent` already are.
 - **Count:** computed, never listed by hand: the pull → reading-step edges
   the step table derives, less those a zero-pin lineage invariant covers,
-  shrinking to none.
+  shrinking to none. Each such invariant declares, beside itself, the source
+  constant of the pull it guards; coverage is read from those declarations.
 - **Mechanism beads:** none filed.
 
 ## Filing a bug against a rule
