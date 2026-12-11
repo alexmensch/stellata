@@ -30,6 +30,12 @@ const summary = (s: Size) => sizeLineageRows(s).map((r) => ({
   role: r.role, code: r.code.slice(`${SIZE_CODES.stage}.`.length), params: paramsOf(r), evidence: r.evidence,
 }));
 
+describe('SIZE_CODES', () => {
+  it('declares every code\'s params', () => {
+    expect(SIZE_CODES.codes.filter((code) => SIZE_CODES.declaredParams(code) === undefined)).toEqual([]);
+  });
+});
+
 describe('sizeLineageRows', () => {
   it('writes the class-table route with the absmag, the class-index reading and the class\'s rows', () => {
     const info = classifyFromSimbad('G2V')!;
