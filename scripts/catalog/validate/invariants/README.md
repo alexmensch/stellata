@@ -101,8 +101,8 @@ One Gaia source, one record; one star's light, one drawn point.
   <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
-  is also a row here. `validate:record-parity`'s "a SID two records carry" stays an
-  identity check.
+  is also a row here. `validate:record-parity`'s "a SID two records carry"
+  stays an identity check.
 - **Test bead:** `stellata-hooj.62.2`.
 - **Mechanism beads:** none filed.
 
@@ -136,8 +136,8 @@ listing moves it to a secondary.
   witnesses places on another record
   ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
   Where the order's measured ranks are silent and the curated listings
-  disagree, nothing decides which star carries the number: the record ships as it is
-  and is a row of rule 3's file with the reason code `undecided`, counted in
+  disagree, nothing decides which star carries the number: the record ships
+  as it is and is a row of rule 3's file with the reason code `undecided`, counted in
   its pin and told apart from violations by that code, until a measurement
   settles it.
 - **Reads:** `catalog.bin` with its search index (HD and HR resolve there),
