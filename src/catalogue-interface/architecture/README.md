@@ -74,9 +74,9 @@ catalogue.
 The reader is one access layer bound to a set of table declarations. Bound
 to the interface's own, it is the only way into a published store; the
 catalogue binds the same layer to its lineage declarations to read a part.
-On open it checks the interface
-version and the content hash recorded in `meta` and refuses a mismatch. It
-is shaped by the viewer's questions: one object by SID or by any identifier,
+On open it checks the interface version and refuses a mismatch, and it
+exposes the content hash recorded in `meta` as the store's identity. It is
+shaped by the viewer's questions: one object by SID or by any identifier,
 with its identifiers and relations, and a scan per kind for an exporter.
 
 ### Folders
@@ -137,7 +137,17 @@ it provides:
 The content hash in `meta` is the hash of the **canonical dump**: every
 table's rows but `meta`'s, sorted by primary key, as typed text. It names the data, so it
 is the same under any library version and any physical layout, and it is
-what a consumer checks and what a distribution is keyed on.
+what a consumer shows as the catalogue it was built from and what a
+distribution is keyed on.
+
+Each check on a store has one owner, and opening it is none of them:
+
+| Check | Owner |
+| --- | --- |
+| the recorded hash is the hash of the rows | assembly, its only writer; a test recomputes it from a built store, and the command-line tool's `verify` recomputes it on demand |
+| the file is the one assembly wrote | the step stamp, which hashes its bytes; a changed store is stale and rebuilt |
+| an exporter read the store its outputs came from | the same stamp, as the exporter's input |
+| a store from outside the build is the one asked for | whatever brings it in verifies it once, there |
 
 ## Published schema
 
@@ -285,7 +295,7 @@ content hash that names the data keep three additions cheap:
   legal-looking number; `kind` and `state` carry an unknown variant a
   consumer must match; a successor exists on a merged object and on no
   other; a store is absent or complete; the reader throws on a
-  version or hash mismatch and never returns a partial view; an artefact
+  version mismatch and never returns a partial view; an artefact
   with no exporter is `pending` in the comparison, a state of its own.
 - **When it is true** — a part exists once its step exits; assembly runs
   after every part and the registry; an exporter runs after assembly. The
