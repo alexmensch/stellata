@@ -220,7 +220,7 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
   through the per-star extinction prepass, the band's remainder through its
   march.
 
-**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,104<!-- /count --> records), not authored.**
+**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,206<!-- /count --> records), not authored.**
 Within 200 pc the catalogue carries the whole of the model's light — the
 model's emissivity at Sol is right to a few percent, which is the one
 sightline-free check the solve has. From there the share falls with
@@ -292,7 +292,7 @@ does converge as its cells shrink.
 **Resampling the table onto the 64-cube is the price**, measured against the
 shipped table over the 32-step log march, emissivity-weighted and dust-free,
 worst of eight sightlines and concentrated at the poles: far above the
-half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00036<!-- /count --> mag worst, pinned) and far under what a single
+half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00040<!-- /count --> mag worst, pinned) and far under what a single
 scalar rescale of the hole would cost. It is a field in galactocentric
 space, so it is right from every vantage, not just Sol's.
 
@@ -347,7 +347,7 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count --> is *no
 | | mag/arcsec² |
 | --- | --- |
 | [Leinert 1998](/data/papers/index.md#leinert1998) Table 24, NGP — **total** starlight | 23.83 |
-| The <!-- count:build-catalog/recordCount -->982,104<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.156<!-- /count --> |
+| The <!-- count:build-catalog/recordCount -->982,206<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.156<!-- /count --> |
 | Residual left for the diffuse band | **<!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count -->** |
 
 **The catalogue rows are measured by the `measure:band-resolved` bake, into
