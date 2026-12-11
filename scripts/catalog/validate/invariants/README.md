@@ -211,7 +211,10 @@ one space velocity, plus orbital motion.
 
 - **One violation:** a pair whose stars' radii sum to more than its periastron
   distance, or a pair carrying more than one drawn orbit, or an inner pair
-  whose apoastron reaches its outer orbit's periastron.
+  whose apoastron reaches its outer orbit's periastron. Contact binaries sit
+  near the radius limit and shipped radii derive from absolute magnitude, so
+  the allowance on radii is set from the measured distribution when the test
+  lands, never picked.
 - **Reads:** `binaries.bin` (relations, elements), `catalog.bin` (radii).
 - **Folds in:** nothing measures it today.
 - **Test bead:** `stellata-hooj.62.8`.
