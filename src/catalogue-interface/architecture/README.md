@@ -122,7 +122,7 @@ it provides:
   hashes bytes.
 
 The content hash in `meta` is the hash of the **canonical dump**: every
-table's rows sorted by primary key, as typed text. It names the data, so it
+table's rows but `meta`'s, sorted by primary key, as typed text. It names the data, so it
 is the same under any library version and any physical layout, and it is
 what a consumer checks and what a distribution is keyed on.
 
