@@ -19,7 +19,7 @@ function star(x: number, physicalRadius = 1): OverlapRecord {
 const none = () => false;
 const asStored: OverlapPosition = ({ x, y, z }) => ({ x, y, z });
 
-function gate(records: OverlapRecord[], exempt: OverlapExemption = none, position = shippedPosition) {
+function gate(records: OverlapRecord[], position = shippedPosition, exempt: OverlapExemption = none) {
   return physicalOverlaps(enterPhase('sorted', records), position, exempt);
 }
 
@@ -49,8 +49,8 @@ describe('physicalOverlaps', () => {
   it('judges the positions its caller gives', () => {
     const oneAuPc = 1 / 206264.806;
     const apart = [star(1000), star(1000 + oneAuPc)];
-    expect(gate(apart, none, shippedPosition)).toEqual([[0, 1]]);
-    expect(gate(apart, none, asStored)).toEqual([]);
+    expect(gate(apart, shippedPosition)).toEqual([[0, 1]]);
+    expect(gate(apart, asStored)).toEqual([]);
   });
 
   it('returns index pairs in record order whatever the sweep order', () => {
@@ -61,28 +61,28 @@ describe('physicalOverlaps', () => {
 
 describe('orbitChainExemption', () => {
   it('exempts a collocated pair a renderable orbit animates apart', () => {
-    expect(gate([star(5), star(5)], orbitChainExemption([[1, 0]])))
+    expect(gate([star(5), star(5)], shippedPosition, orbitChainExemption([[1, 0]])))
       .toEqual([]);
   });
 
   it('exempts only the orbit pair, not a third star on the same spot', () => {
-    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1]])))
+    expect(gate([star(5), star(5), star(5)], shippedPosition, orbitChainExemption([[0, 1]])))
       .toEqual([[0, 2], [1, 2]]);
   });
 
   it('exempts a chain of orbits, ancestor against descendant', () => {
-    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1], [1, 2]])))
+    expect(gate([star(5), star(5), star(5)], shippedPosition, orbitChainExemption([[0, 1], [1, 2]])))
       .toEqual([]);
   });
 
   it('flags two siblings of one primary on one spot', () => {
-    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1], [0, 2]])))
+    expect(gate([star(5), star(5), star(5)], shippedPosition, orbitChainExemption([[0, 1], [0, 2]])))
       .toEqual([[1, 2]]);
   });
 
   it('flags members of two separate hierarchies on one spot', () => {
     const records = [star(5), star(5), star(5), star(5)];
-    expect(gate(records, orbitChainExemption([[0, 1], [2, 3]])))
+    expect(gate(records, shippedPosition, orbitChainExemption([[0, 1], [2, 3]])))
       .toEqual([[0, 2], [0, 3], [1, 2], [1, 3]]);
   });
 });
