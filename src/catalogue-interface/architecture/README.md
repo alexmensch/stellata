@@ -23,7 +23,7 @@ distribution are [extension points](#extension-points).
 
 ## Modules
 
-| Module | Owns | May import |
+| Module | Owns | Imports, once the old path is deleted |
 | --- | --- | --- |
 | **catalogue** | the generators of every SID-bearing kind, the SID registry, lineage, the store writer and assembly step, the inspect and diff command-line tool, expectation tests, committed ledgers and count snapshots | itself, catalogue-interface, astro-core |
 | **catalogue-interface** | the published-table declarations; the table definitions, TypeScript row types and canonical dump generated from them; the version; the typed reader | nothing |
@@ -34,6 +34,13 @@ distribution are [extension points](#extension-points).
 
 Every step is written with the build tooling, so the catalogue, the viewer's
 exporters and the bakers all import it; it imports none of them.
+
+The boundary test's table is the authority for what a tree may import
+([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)); the
+column above is the state it reaches. While the old output path exists, the
+catalogue, the viewer and the build tooling also import
+`/src/catalog-format/`, and that table carries the allowance until the
+deletion removes it.
 
 astro-core never depends on the catalogue: a module generated from a built
 catalogue belongs to whichever side measured it.
