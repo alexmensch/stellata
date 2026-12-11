@@ -165,6 +165,12 @@ AT-HYG row (`athyg:<id>`).
 | `astrometry.route.<via>` | every component a route measured, once, one code per measured `ROUTED_VIA` tag, underscores as dashes; its evidence is the rows the values are read off (`from`) |
 | `astrometry.route.unresolved.nothing-bound` / `.identifier-bound` | a component no route reached, split by whether it binds a Gaia source, HIP or AT-HYG row |
 | `astrometry.refused.athyg-match-sibling-claimed` | an AT-HYG fallback match the sibling-identity guard refused, with the `hip:` another letter binds |
+| `astrometry.calibration.zero-point.applied` / `.not-applied.<reason>` | every component binding a Gaia row with a parallax, whatever its route: the Lindegren zero-point (`zero_point_mas`), or why the parallax stays as published ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)) |
+| `astrometry.calibration.inflation.applied` / `.applied.lower-limit` / `.not-applied.<reason>` | the same components: El-Badry's error `factor`, a lower limit where RUWE ≥ 1.4 or the source's closest WDS companion is at ≤ 5″ (`minRhoPerSource`), or why the error stays as published |
+
+Both calibration rows cite the Gaia row as evidence. They record the values
+Stage 1 already calibrated, so a route that reads the Gaia row reads the
+corrected pair.
 
 `astrometryCounts` folds the `astrometry_*` snapshot keys from the lines,
 both unresolved codes into `astrometry_unresolved`. The fallback's refusals
@@ -177,9 +183,9 @@ a HIP that HIP2 does not carry, and Sirius B, with its sub-letters Ba and Bb,
 a Gaia source the astrometry pull lacks. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
-`ASTROMETRY_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 91,172 rows came to
-1,112,130 bytes gzipped in 192 ms, not diffing against a baseline
-(2026-11-16).
+`ASTROMETRY_LINEAGE_BUDGET` pins 2.85 MB and 2 s: 188,343 rows, 97,092 of
+them the two calibration rows of 48,546 Gaia-bound components, came to
+2,425,975 bytes gzipped in 778 ms, diffing against a baseline (2026-12-09).
 
 ## Choices the outputs rest on
 

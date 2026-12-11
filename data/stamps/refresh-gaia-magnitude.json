@@ -1,9 +1,9 @@
 {
   "inputs": {},
   "outputs": {
-    "data/gaia/gaia_dr3_magnitude_pull.tsv": "cfd3b261fe0e21c26c187bd56e648c1a5adc7458"
+    "data/gaia/gaia_dr3_magnitude_pull.tsv": "fa33497ee41786c41f45784e011ec3c0d2ef70e1"
   },
-  "query": "a1f8c8330fbd400dcfc9f0d69672b91b3d37f239",
+  "query": "4efeefab522d97452af44f7f622939af4705a412",
   "answeredBy": [
     "ESA-sync"
   ],

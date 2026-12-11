@@ -88,7 +88,7 @@ export async function main(): Promise<void> {
     spec: RESOLVE_LINEAGE, codes: RESOLVE_CODES, lines: () => resolveLineageLines(resolved), budget: RESOLVE_LINEAGE_BUDGET, invariants: RESOLVE_INVARIANTS,
   }), resolveCounts);
   const astrometry = foldedStageLineage(binariesRun(inputs, {
-    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed), budget: ASTROMETRY_LINEAGE_BUDGET,
+    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed, reference.indices.srcToAstrometry), budget: ASTROMETRY_LINEAGE_BUDGET,
     invariants: ASTROMETRY_INVARIANTS,
   }), astrometryCounts);
   const orbits = foldedStageLineage(binariesRun(inputs, {

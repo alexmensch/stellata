@@ -344,8 +344,9 @@ beside its module, in
 ## The astrometry stage
 
 `build:binaries` writes it after resolve: each WDS component's Stage 3 route,
-citing the row it read, and each AT-HYG match the sibling guard refused,
-keyed on its `multiples.tsv` row. Its contract lives beside its module, in
+citing the row it read, each AT-HYG match the sibling guard refused, and the
+zero-point and error inflation of each bound Gaia parallax, keyed on its
+`multiples.tsv` row. Its contract lives beside its module, in
 [Astrometry lineage](/scripts/binaries/astrometry/README.md#astrometry-lineage).
 
 ## The orbits stage

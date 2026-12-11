@@ -8,6 +8,7 @@ import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '..
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
@@ -112,7 +113,7 @@ export function cpmBaselineVerdict(pair: WdsPair, pmraMasyr: number | null, pmde
   return null;
 }
 
-function gaiaFor(c: ResolvedComponent, indices: IdentifierIndices): GaiaAstrometryRow | null {
+function gaiaFor(c: ResolvedComponent, indices: IdentifierIndices): CalibratedGaiaRow | null {
   return c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
 }
 
@@ -139,18 +140,25 @@ function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax 
   return row === undefined || row.plxMas === null ? null : { parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas };
 }
 
-/** A side's parallax as a rejection may read it: a trusted Gaia fit, else its HIP2 row; `distrusted` when only a distrusted fit measures it. */
-type SideParallax = { readonly kind: 'measured'; readonly parallax: Parallax } | { readonly kind: 'distrusted' | 'none' };
+/** A side's parallax as a rejection may read it: a trusted Gaia fit (`gaia`, its row), else its HIP2 row; `distrusted` when only a distrusted fit measures it. */
+type SideParallax =
+  | { readonly kind: 'measured'; readonly parallax: Parallax; readonly gaia: CalibratedGaiaRow | null }
+  | { readonly kind: 'distrusted' | 'none' };
 
 function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): SideParallax {
   const gaia = gaiaFor(c, indices);
   const gaiaPositive = gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0;
   if (gaiaPositive && !gaiaFitDistrusted(gaia, indices)) {
-    return { kind: 'measured', parallax: { parallaxMas: gaia.parallaxMas!, parallaxErrorMas: gaia.parallaxErrorMas } };
+    return { kind: 'measured', parallax: { parallaxMas: gaia.parallaxMas!, parallaxErrorMas: gaia.parallaxErrorMas }, gaia };
   }
   const hip2 = hip2Anchor(c, indices);
-  if (hip2 !== null && hip2.parallaxMas > 0.0) return { kind: 'measured', parallax: hip2 };
+  if (hip2 !== null && hip2.parallaxMas > 0.0) return { kind: 'measured', parallax: hip2, gaia: null };
   return { kind: gaiaPositive ? 'distrusted' : 'none' };
+}
+
+/** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */
+function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other: Parallax, otherGaia: CalibratedGaiaRow | null): readonly [Parallax, Parallax] {
+  return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
 }
 
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
@@ -186,13 +194,14 @@ export function pairBeyondSeparationLimit(
   for (const [c, other] of [[primary, secondary], [secondary, primary]] as const) {
     const side = sideParallax(c, indices);
     if (side.kind !== 'measured') continue;
-    const own = side.parallax;
-    if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
-    if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
     const otherSide = sideParallax(other, indices);
     if (otherSide.kind === 'distrusted') continue;
-    const otherPar = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
-    if (otherPar === null || otherPar.parallaxMas <= 0.0) continue;
+    const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
+    if (otherMeasured === null) continue;
+    const [own, otherPar] = compared(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
+    if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
+    if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
+    if (otherPar.parallaxMas <= 0.0) continue;
     if (separationExceedsLimit(own, otherPar, rhoArcsec)) return true;
   }
   return false;
@@ -208,20 +217,21 @@ function positivelyCollocated(p: Parallax, s: Parallax): boolean {
 }
 
 export function bothGaiaVerdict(
-  p: GaiaAstrometryRow, s: GaiaAstrometryRow, rhoArcsec: number | null, totalMassMsun: number, orbitalPmBudgetKmS: number,
+  p: CalibratedGaiaRow, s: CalibratedGaiaRow, rhoArcsec: number | null, totalMassMsun: number, orbitalPmBudgetKmS: number,
 ): TierVerdict {
-  if (p.parallaxMas === null || s.parallaxMas === null || p.parallaxErrorMas === null || s.parallaxErrorMas === null) return null;
-  const pPar = { parallaxMas: p.parallaxMas, parallaxErrorMas: p.parallaxErrorMas };
-  const sPar = { parallaxMas: s.parallaxMas, parallaxErrorMas: s.parallaxErrorMas };
-  const nonPositive = p.parallaxMas <= 0.0 || s.parallaxMas <= 0.0;
-  const sigmaCombined = Math.hypot(p.parallaxErrorMas, s.parallaxErrorMas);
-  if (Math.abs(p.parallaxMas - s.parallaxMas) >= BOTH_GAIA_PLX_GATE_SIGMA * sigmaCombined) {
+  const footed = onCommonFooting(p, s);
+  if (footed === null) return null;
+  const [pPar, sPar] = footed;
+  if (pPar.parallaxErrorMas === null || sPar.parallaxErrorMas === null) return null;
+  const nonPositive = pPar.parallaxMas <= 0.0 || sPar.parallaxMas <= 0.0;
+  const sigmaCombined = Math.hypot(pPar.parallaxErrorMas, sPar.parallaxErrorMas);
+  if (Math.abs(pPar.parallaxMas - sPar.parallaxMas) >= BOTH_GAIA_PLX_GATE_SIGMA * sigmaCombined) {
     if (nonPositive || separationExceedsLimit(pPar, sPar, rhoArcsec)) return 'rejected';
   }
   if (nonPositive) return 'kept';
   if (p.pmraMasyr === null || s.pmraMasyr === null || p.pmdecMasyr === null || s.pmdecMasyr === null) return 'kept';
   const dpm = Math.hypot(p.pmraMasyr - s.pmraMasyr, p.pmdecMasyr - s.pmdecMasyr);
-  const dPc = 2000.0 / (p.parallaxMas + s.parallaxMas);
+  const dPc = 2000.0 / (pPar.parallaxMas + sPar.parallaxMas);
   const vEscape = escapeVelocityKmS(totalMassMsun, separationAu(pPar, sPar, rhoArcsec));
   if (vEscape === null) return 'kept';
   const budget = orbitalPmBudgetKmS > 0.0 && positivelyCollocated(pPar, sPar) ? orbitalPmBudgetKmS : 0.0;

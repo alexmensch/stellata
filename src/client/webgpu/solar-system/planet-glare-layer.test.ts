@@ -19,6 +19,7 @@ function makeBuffers(capacity: number): PlanetGlareBuffers {
     localRel: per(3),
     hostLocalPos: per(3),
     radius: per(1),
+    viewDiscRadius: per(1),
     colour: per(3),
     solidity: per(1),
     albedo: per(1),
@@ -103,13 +104,14 @@ describe('the WebGPU reflected-glare layer', () => {
     b.phaseC[1] = 8;
     b.ringFlux[1] = 9;
     b.eclipseDim[1] = 0.5;
+    b.viewDiscRadius[1] = 4;
     draw(layer);
     const at = (n: string) => layer.mesh.geometry.getAttribute(n).array as Float32Array;
     expect([...at('iColourSolidity').slice(4, 8)]).toEqual([
       expect.closeTo(0.1), expect.closeTo(0.2), expect.closeTo(0.3), expect.closeTo(0.4),
     ]);
     expect([...at('iBody').slice(4, 8)]).toEqual([5, 6, 7, 8]);
-    expect([...at('iDyn').slice(2, 4)]).toEqual([9, 0.5]);
+    expect([...at('iDyn').slice(3, 6)]).toEqual([9, 0.5, 4]);
   });
 
   it('tracks the live count and the two slot uniforms every frame', () => {
@@ -172,7 +174,8 @@ describe('the WebGPU reflected-glare layer', () => {
 
     const steady = versions();
     draw(layer);
-    // The ephemeris walk, the ring-flux / eclipse-dim blend, and the slot
+    // The ephemeris walk, the ring-flux / eclipse-dim blend with the
+    // camera-latitude disc radius, and the slot
     // a floating-origin recentre rewrites with no layout bump.
     expect(bumpedSince(steady)).toEqual(['iDyn', 'iHostLocalPos', 'iLocalRel']);
 

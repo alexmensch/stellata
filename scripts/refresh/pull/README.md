@@ -126,7 +126,7 @@ smallest `--max-old-space-size` the replay completes in, bisected to about
 At 60 bytes per cell the 3,481 MiB budget (0.85 of the runner's 4,096 MiB,
 [CI heap budget](../../util/heap-budget/README.md)) holds about 60.8 M cells,
 tyc's line about 60.7 M, so the cap is **60 M**.
-Bounds today: magnitude 25.1 M ((1,273,000 + 48,000) × 19), tyc-xmatch
+Bounds today: magnitude 30.4 M ((1,273,000 + 48,000) × 23), tyc-xmatch
 12.9 M ((2,530,000 + 48,000) × 5). A table with wider text cells costs more
 per cell, so a pull near the cap is re-measured, not assumed.
 
@@ -246,8 +246,9 @@ CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
 naming the clause it rejected (`queryStatus`). A message naming a query fault
 (unknown column, parse error, …) is `TapRefused` on any status, since a 5xx
-can carry one; otherwise a 5xx, a network failure, a 2xx in another format
-than asked or a FITS reply cut short is transient (retried through the archive's delays, then the next mirror), and
+can carry one; otherwise a 5xx, a 429 (ESA's anonymous job queue full), a
+network failure, a 2xx in another format than asked or a FITS reply cut short
+is transient (retried through the archive's delays, then the next mirror), and
 any other 4xx is refused. Only the parsed message is matched: a proxy's HTML
 page saying "not found" is about the service and must still fall back. An
 HTML page is reported by its text.

@@ -327,6 +327,14 @@
       "bytes": 6980483
     }
   ],
+  "elbadry2021": [
+    {
+      "file": "elbadry2021.pdf",
+      "source_url": "https://arxiv.org/pdf/2101.05282",
+      "sha256": "ec019e9eff08c80fdf4ee63001a3365a85604f06294d4ff519b0de05ef1bc9fc",
+      "bytes": 4141234
+    }
+  ],
   "esa1997": [
     {
       "file": "esa1997.pdf",
@@ -829,6 +837,12 @@
       "source_url": "https://arxiv.org/pdf/2012.01742",
       "sha256": "29f4e07d8a887de601d935db8e61f758c1e9103b91138140e6c2407a24fc4150",
       "bytes": 10476846
+    },
+    {
+      "file": "lindegren2021.page.txt",
+      "source_url": "https://files.pythonhosted.org/packages/source/g/gaiadr3-zeropoint/gaiadr3_zeropoint-0.1.0.tar.gz",
+      "sha256": "90c255d0b3c11f96b234f16dab5550be4440056f173c6b86e4b1340f478212c7",
+      "bytes": 13803
     }
   ],
   "makarov2014": [

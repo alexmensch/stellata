@@ -267,7 +267,7 @@ evidence. It keeps its record — position, orbit, identifiers — but its
 flag is the state; no reader infers it from a magnitude. Every reader of
 those fields matches on `recordHasLight(flags)` before reading them, and the
 viewer neither draws, picks, searches nor focuses such a record; the drawn
-primary's companion list names it as not drawn
+primary's companion list names it with "(unknown brightness)"
 ([No-light stars](/src/client/star-pipeline/README.md#no-light-stars) lists each viewer reader).
 The build's boundary fade sweep and the band's resolved-light measure skip it
 too ([`scripts/catalog/boundaries/`](/scripts/catalog/boundaries/README.md),
@@ -303,7 +303,7 @@ limit). Two things follow from the ramp, and both are the point:
   which is a near-constant perceptual step (a magnitude is ~2.5× the count,
   so a doubling is ~0.75 mag). Past the 16 MiB ceiling each chunk is a flat
   ~168k records instead, ~0.3 mag apiece at this density. Measured,
-  cumulative, today's <!-- count:build-catalog/recordCount -->982,070<!-- /count -->-record build; the build prints this table's
+  cumulative, today's <!-- count:build-catalog/recordCount -->982,104<!-- /count -->-record build; the build prints this table's
   `records` and `faintest V` columns on every run:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
@@ -316,7 +316,7 @@ limit). Two things follow from the ramp, and both are the point:
   | 5 | 16 MiB | 11.20 MB | 33.42 MB | 492,757 | 10.33 |
   | 6 | 16 MiB | 11.16 MB | 44.59 MB | 660,529 | 10.64 |
   | 7 | 16 MiB | 11.16 MB | 55.75 MB | 828,301 | 10.88 |
-  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->982,070<!-- /count --> | 32.21 |
+  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->982,104<!-- /count --> | 32.21 |
 
   The last row's faintest V is an LMC-distance record at the 50 kpc cutoff,
   not a bad sort — the column is each chunk's faintest, so it tracks the

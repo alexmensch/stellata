@@ -121,9 +121,10 @@ describe('cadence vantage 2 — focused Earth at closest approach', () => {
 
   it('the ridden focal contributes NO translation — only its own rotation', async () => {
     const { field, report } = await earthVantage();
-    // omega·atan(R/d)·pxPerRadian for Earth alone: 7.29212e-5 rad/s over an
-    // angular radius of atan(6371/15800) = 0.383518 rad.
-    const earthSpin = 7.292115e-5 * Math.atan(6371 / D_KM) * ACCEPTANCE_PX_PER_RADIAN;
+    // omega·atan(R/d)·pxPerRadian for Earth alone: 7.29212e-5 rad/s over its
+    // equatorial angular radius from 15 800 km.
+    const earthR = SOL_BODIES.find((b) => b.name === 'Earth')!.radiusKm;
+    const earthSpin = 7.292115e-5 * Math.atan(earthR / D_KM) * ACCEPTANCE_PX_PER_RADIAN;
     expect(report.screenPxPerSimS).toBeCloseTo(earthSpin, 4);
     field.dispose();
   });
@@ -131,12 +132,12 @@ describe('cadence vantage 2 — focused Earth at closest approach', () => {
   it('the frame budget is seconds, not the 0.038 s the population bound gave', async () => {
     const { field, report } = await earthVantage();
     const budget = budgetOf(report);
-    expect(budget).toBeCloseTo(4.335, 2);
+    expect(budget).toBeCloseTo(4.332, 2);
     // The mandate quotes 4.9-8.3 s for this vantage. That band is the same
-    // physics at the un-halved threshold (8.67 s here) with a small-angle
+    // physics at the un-halved threshold (8.66 s here) with a small-angle
     // disc radius R/d in place of atan(R/d); the shipped number is half of
     // it by the safety factor, and 114x what #408 computed.
-    expect(budget * 2).toBeCloseTo(8.67, 2);
+    expect(budget * 2).toBeCloseTo(8.66, 2);
     expect(clockFrameDue(1, T0 + 4, T0, budget)).toBe(false);
     field.dispose();
   });
@@ -187,7 +188,7 @@ describe('cadence vantage 3 — focused Io at 3 000 km, Jupiter entering the vie
     // it (17.33 km/s over 421 700 km) plus its own 9.925 h rotation across
     // its angular radius. The mandate's example took the min of the two,
     // which under-counts a feature on the limb carrying both.
-    expect(budget).toBeCloseTo(1.717, 2);
+    expect(budget).toBeCloseTo(1.701, 2);
     expect(budget).toBeLessThan(5.404);
     field.dispose();
   });

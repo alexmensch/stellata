@@ -32,7 +32,7 @@ describe('the limb path is why the umbra is red', () => {
   it('amplifies the vertical column ~70x on Earth', () => {
     // sqrt(2*pi*R/H). This one factor is what turns a blue optical depth of
     // 0.22 — which barely tints the sky — into 15.6, extinction by 6e6.
-    expect(limbColumnRatio(earth.radiusKm, atmo.rayleighHeightKm)).toBeCloseTo(70.7, 1);
+    expect(limbColumnRatio(earth.radiusKm, atmo.rayleighHeightKm)).toBeCloseTo(70.8, 1);
   });
 
   it('blocks the surface-grazing ray outright, aerosol first', () => {

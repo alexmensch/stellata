@@ -6,6 +6,7 @@ import { buildIndices, parseCcdmIndex, scrubAthygGaia, type IndexInputs } from '
 import { FIXTURE, athygRow, gaia5pRow } from './load-fixture';
 import type { AthygRow } from './athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { astrometryMap } from '../resolve/resolve-fixture';
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
@@ -18,7 +19,7 @@ function indices(over: Partial<IndexInputs> = {}) {
 }
 
 function withGate(athyg: AthygRow[], hipToGaia: Map<number, string>, astrometry: GaiaAstrometryRow[]) {
-  const srcToAstrometry = new Map(astrometry.map((r) => [r.ref.row, r]));
+  const srcToAstrometry = astrometryMap(astrometry);
   const scrubbed = scrubAthygGaia(athyg, srcToAstrometry);
   return { scrubbed, idx: indices({ athyg: scrubbed.rows, hipToGaia, srcToAstrometry, athygGaiaMagRejected: scrubbed.rejected }) };
 }

@@ -13,12 +13,13 @@ import type { OrbitVia } from '../multiples-record-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { nssRow } from '../orbits/nss-fixture';
 import {
   anchorParallax, bothGaiaVerdict, CIRCULAR_KM_S_1AU_1MSUN, classifyPairOptical, cpmBaselineVerdict, escapeVelocityKmS, OPTICAL_REJECT_VIA,
-  pairBeyondSeparationLimit, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
+  pairBeyondSeparationLimit, RADIAL_SEPARATION_SIGMA, separationAu, separationExceedsLimit, transverseVelocityKmS, type PairContext,
 } from './optical-tiers-pure';
+import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
 
 const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
@@ -56,7 +57,7 @@ function classify(c: Case = {}) {
   });
   const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
   const ix = indices({
-    srcToAstrometry: new Map((c.rows ?? []).map((r) => [r.ref.row, r])),
+    srcToAstrometry: astrometryMap(c.rows ?? []),
     hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
     srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
   });
@@ -99,7 +100,8 @@ describe('classifyPairOptical: both Gaia', () => {
   });
 
   it('rejects a beyond-limit disagreement (reachable only below tier 3\'s poe floor)', () => {
-    expect(bothGaiaVerdict(gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.001 }), gaiaRow('2', { parallaxMas: 5.0, parallaxErrorMas: 0.001 }), null, 6.0, 0))
+    const calibrated = (id: string, parallaxMas: number) => calibrateGaiaRow(gaiaRow(id, { parallaxMas, parallaxErrorMas: 0.001 }));
+    expect(bothGaiaVerdict(calibrated('1', 10.0), calibrated('2', 5.0), null, 6.0, 0))
       .toBe('rejected');
   });
 
@@ -130,6 +132,15 @@ describe('classifyPairOptical: both Gaia', () => {
       .toBe('sep_limit_rejected');
   });
 
+  it('compares two Gaia rows on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
+    const gamma1For = { primaryGaia: '1', secondaryGaia: '2', rhoLast: 12.1, magPri: 6.14, magSec: 12.7 };
+    const a = { parallaxMas: 8.9169, parallaxErrorMas: 0.0285, pmraMasyr: -51.2188, pmdecMasyr: -128.2369, ruwe: 1.1085, gMag: 5.859436, eclLatDeg: -38.73 };
+    const b = { parallaxMas: 9.002, parallaxErrorMas: 0.017, pmraMasyr: -48.8819, pmdecMasyr: -128.6144, ruwe: 1.3567, gMag: 11.809315, eclLatDeg: -38.73 };
+    expect(classify({ ...gamma1For, rows: [gaiaRow('1', a), gaiaRow('2', b)] })).toBe('gaia_kept');
+    const bAlone = calibrateGaiaRow(gaiaRow('2', b));
+    expect(Math.abs(bAlone.parallaxMas! - a.parallaxMas) / Math.hypot(a.parallaxErrorMas, bAlone.parallaxErrorMas!)).toBeGreaterThan(RADIAL_SEPARATION_SIGMA);
+  });
+
   it('lets an orbit on file override a both-Gaia disagreement', () => {
     expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.001 }, { parallaxMas: 10.05, parallaxErrorMas: 0.001 }, { orbitVia: 'orb6' })).toBe('orbit_kept');
   });
@@ -153,7 +164,7 @@ describe('classifyPairOptical: separation limit', () => {
 
   it('anchors on a distrusted fit\'s HIP2 row, else on nothing, and on a trusted fit as measured', () => {
     const ix = (ruwe: number, hip2: boolean) => indices({
-      srcToAstrometry: new Map([['1', gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]]),
+      srcToAstrometry: astrometryMap([gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe })]),
       hip2: new Map(hip2 ? [[85112, hip2AstrometryRow({ plxMas: 8.29, plxErrorMas: 0.33 })]] : []),
     });
     const a = measured({ parallaxMas: 9.949, parallaxErrorMas: 0.215 });
@@ -278,7 +289,7 @@ describe('pairBeyondSeparationLimit', () => {
   const ANCHOR = plx(96.5, 0.3);
   const run = (rows: readonly GaiaAstrometryRow[], p: string | null, s: string | null, anchor: Parallax | null, rho: number) => {
     const pair = decomposed(wdsPair(), { primary: sourced(p), secondary: sourced(s) });
-    return pairBeyondSeparationLimit(pair.primary, pair.secondary, anchor, rho, indices({ srcToAstrometry: new Map(rows.map((r) => [r.ref.row, r])) }));
+    return pairBeyondSeparationLimit(pair.primary, pair.secondary, anchor, rho, indices({ srcToAstrometry: astrometryMap(rows) }));
   };
 
   it('splits a companion from the anchor its partner inherits (Pollux F)', () => {

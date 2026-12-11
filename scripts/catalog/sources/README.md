@@ -22,6 +22,12 @@ scripts/catalog/sources/
                                   row without holding it
                                   (gaiaAstrometryLineReader). The binaries
                                   read their rows through the same fold.
+                                  A row's `solution` is a union: 2p, or a
+                                  5p / 6p fit carrying the colour it used
+                                  (νeff / pseudocolour); a row whose
+                                  `astrometric_params_solved`, parallax and
+                                  colour disagree, or a position with no
+                                  `ecl_lat`, stops the read.
   hip2-source.ts (+ test)         HIP2 and Hip2AstrometryRow. The parse also
                                   lists every HIP the table publishes,
                                   positioned or not, for

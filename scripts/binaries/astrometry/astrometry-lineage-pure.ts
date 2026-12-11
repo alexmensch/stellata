@@ -11,10 +11,15 @@ import { componentRowKey } from '../multiples-row-key-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import { componentIdParams } from '../resolve/resolve-lineage-pure';
 import type { Stage3Result } from './attach-astrometry';
-import { ROUTED_VIA, type ComponentAstrometry, type RoutedVia } from './routes-pure';
+import { ROUTED_VIA, minRhoPerSource, type ComponentAstrometry, type RoutedVia } from './routes-pure';
+import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import {
+  ERROR_INFLATION_NOT_APPLIED, elBadryFitSample, type ErrorInflation, type ErrorInflationNotApplied,
+} from '../../catalog/distance/gaia-calibration/error-inflation-pure';
+import { ZERO_POINT_NOT_APPLIED, type ZeroPoint, type ZeroPointNotApplied } from '../../catalog/distance/gaia-calibration/zero-point-pure';
 import { ASTROMETRY_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const ASTROMETRY_LINEAGE_BUDGET = { gzipBytes: 1_300_000, writeMs: 2_000 };
+export const ASTROMETRY_LINEAGE_BUDGET = { gzipBytes: 2_850_000, writeMs: 2_000 };
 
 type MeasuredVia = Exclude<RoutedVia, 'unresolved'>;
 const MEASURED_VIA = ROUTED_VIA.filter((v): v is MeasuredVia => v !== 'unresolved');
@@ -27,14 +32,60 @@ const ROUTE_DESCRIPTIONS: Record<MeasuredVia, string> = {
   athyg_position: 'An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.',
 };
 
+const ZERO_POINT_DESCRIPTIONS: Record<ZeroPointNotApplied, string> = {
+  'no-g-magnitude': 'The component\'s Gaia parallax is left as published: its row carries no G magnitude for the Lindegren 2021 zero-point.',
+  'g-magnitude-out-of-range': 'The component\'s Gaia parallax is left as published: its G is outside the zero-point\'s 6 < G < 21.',
+  'colour-out-of-range': 'The component\'s Gaia parallax is left as published: its colour is outside the zero-point\'s range (νeff 1.1–1.9 for a 5p fit, pseudocolour 1.24–1.72 for a 6p).',
+};
+
+const INFLATION_DESCRIPTIONS: Record<ErrorInflationNotApplied, string> = {
+  'no-g-magnitude': 'The component\'s Gaia parallax error is left as published: its row carries no G magnitude for the El-Badry 2021 inflation.',
+  'g-magnitude-out-of-range': 'The component\'s Gaia parallax error is left as published: its G is outside the inflation fit\'s 7 < G < 21.',
+};
+
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
   ...taggedCodes('route.', MEASURED_VIA, (via) => outcomeCode(ROUTE_DESCRIPTIONS[via])),
   'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
+  'calibration.zero-point.applied': outcomeCode('The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
+  ...taggedCodes('calibration.zero-point.not-applied.', ZERO_POINT_NOT_APPLIED, (r) => outcomeCode(ZERO_POINT_DESCRIPTIONS[r])),
+  'calibration.inflation.applied': outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1; the source is in the fit\'s sample (RUWE < 1.4, no companion within 5″).'),
+  'calibration.inflation.applied.lower-limit': outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit\'s sample.'),
+  ...taggedCodes('calibration.inflation.not-applied.', ERROR_INFLATION_NOT_APPLIED, (r) => outcomeCode(INFLATION_DESCRIPTIONS[r])),
 });
 
 type AstrometryBranch = Parameters<typeof ASTROMETRY_CODES.code>[0];
+
+const PARAM_DECIMALS = 4;
+
+function zeroPointRow(z: ZeroPoint): [AstrometryBranch, LineageParams] {
+  if (z.kind === 'not-applied') return [`calibration.zero-point.not-applied.${z.reason}`, {}];
+  return ['calibration.zero-point.applied', { zero_point_mas: z.zeroPointMas.toFixed(PARAM_DECIMALS) }];
+}
+
+function inflationRow(inflation: ErrorInflation, fitSample: boolean): [AstrometryBranch, LineageParams] {
+  if (inflation.kind === 'not-applied') return [`calibration.inflation.not-applied.${inflation.reason}`, {}];
+  const factor = { factor: inflation.factor.toFixed(PARAM_DECIMALS) };
+  return [fitSample ? 'calibration.inflation.applied' : 'calibration.inflation.applied.lower-limit', factor];
+}
+
+/** Both calibration steps of the Gaia row a component binds, where that row carries a parallax. */
+function* calibrationRows(
+  key: string, c: ResolvedComponent, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>, minRho: ReadonlyMap<string, number>,
+): Generator<LineageRow> {
+  if (c.gaia === null) return;
+  const sourceId = c.gaia.value;
+  const row = srcToAstrometry.get(sourceId);
+  if (row === undefined || row.parallaxCalibration.kind === 'no-parallax') return;
+  const calibration = row.parallaxCalibration;
+  const evidence = [sourceRowRefText(row.ref)];
+  const steps = [
+    zeroPointRow(calibration.zeroPoint),
+    inflationRow(calibration.inflation, elBadryFitSample(row.ruwe, minRho.get(sourceId) ?? null)),
+  ];
+  for (const [branch, params] of steps) yield stageRow(ASTROMETRY_CODES, key, branch, { ...idParams(c), ...params }, evidence);
+}
 
 const bound = (c: ResolvedComponent): boolean => c.gaia !== null || c.hip !== null || c.athyg !== null;
 
@@ -50,8 +101,13 @@ function idParams(c: ResolvedComponent): LineageParams {
   };
 }
 
-export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'astrometry' | 'siblingClaimed'>): Generator<LineageRow> {
+type LineageInput = Pick<Stage3Result, 'pairs' | 'astrometry' | 'siblingClaimed'>;
+
+export function* astrometryLineageRows(
+  result: LineageInput, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>,
+): Generator<LineageRow> {
   const rowOf = new Map<ResolvedComponent, string>();
+  const minRho = minRhoPerSource(result.pairs);
   for (const p of result.pairs) {
     const a = result.astrometry.get(p)!;
     for (const [c, side] of [[p.primary, a.primary], [p.secondary, a.secondary]] as const) {
@@ -59,6 +115,7 @@ export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'ast
       rowOf.set(c, key);
       const evidence = side.astrometryVia === 'unresolved' ? [] : side.from.map(sourceRowRefText);
       yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), idParams(c), evidence);
+      yield* calibrationRows(key, c, srcToAstrometry, minRho);
     }
   }
   for (const s of result.siblingClaimed) {
@@ -66,8 +123,8 @@ export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'ast
   }
 }
 
-export function astrometryLineageLines(result: Pick<Stage3Result, 'pairs' | 'astrometry' | 'siblingClaimed'>): LineageLine[] {
-  return stageLines(ASTROMETRY_CODES, astrometryLineageRows(result));
+export function astrometryLineageLines(result: LineageInput, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>): LineageLine[] {
+  return stageLines(ASTROMETRY_CODES, astrometryLineageRows(result, srcToAstrometry));
 }
 
 /** The `astrometry_*` count-snapshot keys, one per route, from the stage's lines: both unresolved codes count as `unresolved`. */

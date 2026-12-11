@@ -221,7 +221,9 @@ export function queryStatus(body: string): { readonly value: string; readonly me
   return match ? { value: match[1], message: (match[2] ?? '').replace(/\s+/g, ' ').trim() } : null;
 }
 
-/** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or the status is a 4xx. */
+const TOO_MANY_REQUESTS = 429;
+
+/** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or the status is a 4xx other than 429. */
 export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
   const body = replyText(reply);
   const status = queryStatus(body);
@@ -229,7 +231,8 @@ export function replyError(reply: HttpReply, label: string): TapRefused | TapTra
   const detail = (status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim()).slice(0, DETAIL_CHARS);
   const report = `${label}: HTTP ${reply.status}, ${detail}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
-  return reply.status >= 500 || reply.status < 400 ? new TapTransient(report) : new TapRefused(report);
+  const transient = reply.status >= 500 || reply.status < 400 || reply.status === TOO_MANY_REQUESTS;
+  return transient ? new TapTransient(report) : new TapRefused(report);
 }
 
 /** The most rows a mirror returns from one sync query, from its `/capabilities`; `null` when it declares none. */

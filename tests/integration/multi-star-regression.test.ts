@@ -92,8 +92,11 @@ const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
 // sweep for the first time — new coverage, not a placement regression. It also
 // moves either way when a swept pair's a changes: an overweight a re-estimated
 // by Kepler disagrees with a bake placed on the same discordant system
-// parallax anchor. Say which moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1449;
+// parallax anchor. And it moves when a nearby pair's member parallaxes shift
+// by less than their combined error, as Groombridge 34 B's does against A:
+// their depth offset is noise, so the flip is neither coverage nor a placement
+// to curate. Say which moved it before changing the number.
+const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1450;
 
 // ---- Corpus row types ----------------------------------------------------
 

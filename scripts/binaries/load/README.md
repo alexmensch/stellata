@@ -87,7 +87,11 @@ one before:
 2. Synthesize the ORB6 orphan pairs, from the curated ORB6.
 3. Drop the curated astrometry exclusions, then the magnitude gate empties
    refused AT-HYG `gaia` cells; place the manifest's stars; the indices are
-   built from the scrubbed rows and the manifest's HIP → source map.
+   built from the scrubbed rows and the manifest's HIP → source map. Every
+   kept Gaia row enters `srcToAstrometry` calibrated
+   ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)):
+   its `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
+   published one kept on `parallaxCalibration`.
 4. Rescue blank-components rows, over the WDS rows and the orphans (an orphan's
    donor row is not rescued), and align blank ORB6 rows to AB.
 5. Synthesize the MSC inner pairs, which see the rescued AB rows.
