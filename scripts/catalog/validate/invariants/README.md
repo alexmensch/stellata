@@ -1,10 +1,10 @@
 # Catalogue invariants
 
-Whole-catalogue rules the shipped artifacts must satisfy. Each catalogue rule
-is checked over every record by one test that names every violating row and
-pins their count; the build rules guard the build that produces them. A catalogue bug found by
-eye on one star is one row of a rule's count, and a fix is judged by that
-count across the catalogue, not by the one star.
+Whole-catalogue rules the shipped artifacts must satisfy. Each catalogue
+rule is checked over every record by one test that names every violating row
+and pins their count; the build rules guard the build that produces them. A
+catalogue bug found by eye on one star is one row of a rule's count, and a
+fix is judged by that count across the catalogue, not by the one star.
 
 The hooj stage epics group work by the pipeline stage that does it; these
 rules group it by what is broken, so a recurring cause shows as one count
@@ -98,10 +98,10 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs) stays
-  as the overlap stage's tripwire. It counts stars drawn inside one another,
-  which is a different fact: any of its pairs that is one star twice is also a
-  row here. `validate:record-parity`'s "a SID two records carry" stays an
+  <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs)
+  stays as the overlap stage's tripwire. It counts stars drawn inside one
+  another, which is a different fact: any of its pairs that is one star twice
+  is also a row here. `validate:record-parity`'s "a SID two records carry" stays an
   identity check.
 - **Test bead:** `stellata-hooj.62.2`.
 - **Mechanism beads:** none filed.
@@ -134,9 +134,9 @@ listing moves it to a secondary.
 - **One violation:** an identifier carried by more than one record and not
   marked as the system's, or an identifier on a record that the order of
   witnesses places on another record
-  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)). Where
-  the order's measured ranks are silent and the curated listings disagree,
-  nothing decides which star carries the number: the record ships as it is
+  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  Where the order's measured ranks are silent and the curated listings
+  disagree, nothing decides which star carries the number: the record ships as it is
   and is a row of rule 3's file with the reason code `undecided`, counted in
   its pin and told apart from violations by that code, until a measurement
   settles it.
@@ -255,9 +255,9 @@ stage meets a missing row it then treats as "not measured".
 A catalogue bug found by eye is checked against the rules before it is filed.
 
 - **It is a row in a rule's file:** file it under its stage epic as the
-  `stellata-hooj` epic's description says, `related` to the rule's test bead, and `caused-by` the
-  mechanism that drives the count down once one is identified
-  (the `code-craft` skill's Bug classes). Its fix strikes the row.
+  `stellata-hooj` epic's description says, `related` to the rule's test bead,
+  and `caused-by` the mechanism that drives the count down once one is
+  identified (the `code-craft` skill's Bug classes). Its fix strikes the row.
 - **It breaks a rule but is not a row:** the rule's check misses it. Fix the
   check first, then the bug arrives as a row.
 - **It breaks no adopted rule:** file it as usual. A third instance of one
