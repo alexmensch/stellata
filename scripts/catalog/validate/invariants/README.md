@@ -142,8 +142,8 @@ listing moves it to a secondary.
   stays a tally of conflicts it left unsettled
   ([Binding audit](/scripts/binaries/resolve/binding-audit/README.md)); each
   leaves one Gaia source on two components, so each is also a row here.
-- **Needs first:** a blend mark on the record format. Until it exists, every
-  shared number counts.
+- **Needs first:** a blend mark on the record format (`stellata-hooj.62.11`).
+  Until it exists, every shared number counts.
 - **Mechanism beads:** `stellata-hooj.46.4` (close pairs whose cross-index
   gives the sibling's HD/HR), `stellata-hooj.17.11.10` (one calibrated
   probabilistic cross-match replaces the component, identity and position
