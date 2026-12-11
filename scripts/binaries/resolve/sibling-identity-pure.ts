@@ -180,9 +180,13 @@ export function placeHipsOnHipparcosReference(
     }
   }
   for (const c of w.components) {
-    if (c.hip !== null || c.gaia === null) continue;
+    if (c.gaia === null) continue;
     const arrival = arriving.get(`${c.wdsId}\t${c.gaia.value}`);
     if (arrival === undefined) continue;
+    if (c.hip !== null) {
+      if (c.hip.value === arrival.hip) continue;
+      throw new Error(`${c.wdsId} ${c.component}: HIP ${arrival.hip} arrives on a component holding HIP ${c.hip.value}`);
+    }
     c.hip = own(arrival.hip);
     c.hd = arrival.hd;
   }

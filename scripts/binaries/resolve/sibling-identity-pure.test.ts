@@ -247,6 +247,11 @@ describe('placeHipsOnHipparcosReference', () => {
     })).refused).toEqual([]);
   });
 
+  it('throws rather than drop a HIP whose reference letter already holds another', () => {
+    const clash = oph().map((p, i) => (i === 0 ? { ...p, secondary: { ...p.secondary, hip: { value: 1, origin: p.primary.hip!.origin } } } : p));
+    expect(() => placeHipsOnHipparcosReference(clash, reference('B', 0.0148))).toThrow(/HIP 84405 arrives on a component holding HIP 1/);
+  });
+
   it('leaves a HIP already on the reference letter', () => {
     expect(placeHipsOnHipparcosReference(oph(), indices({
       hipToGaia: new Map([[HIP_OPH, A]]), hipMatchArcsec: new Map([[HIP_OPH, 0.01]]), hipReferenceComponent: new Map([[HIP_OPH, 'A']]),
