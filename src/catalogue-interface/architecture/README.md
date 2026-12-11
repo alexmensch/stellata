@@ -45,7 +45,7 @@ deletion removes it.
 
 Which module each `scripts/`, `data/` and `/src/catalog-format/` folder
 belongs to is one destination table, beside the published schema's column
-inventory.
+inventory ([Destinations](../schema/README.md#destinations)).
 
 astro-core never depends on the catalogue: a module generated from a built
 catalogue belongs to whichever side measured it.
