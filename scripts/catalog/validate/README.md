@@ -39,8 +39,9 @@ scripts/catalog/validate/
                                   catalogues. Pure. README.md#additive-mode-record-parity.
   record-parity.ts                pnpm run validate:record-parity — the CLI
                                   over two built artifact directories.
-  invariants/                     Whole-catalogue rules, one violations
-                                  file and pinned count each
+  invariants/                     Whole-catalogue rules: a violations
+                                  file and pinned count per catalogue
+                                  rule, a test per build rule
                                   (invariants/README.md).
 ```
 
