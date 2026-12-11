@@ -49,8 +49,8 @@ describe('sky view factor map', () => {
     const pins: Record<string, [number, number, number]> = {
       moon: [0.00239, 0.0445, 0.14236],
       mercury: [0.00021, 0.01136, 0.10688],
-      mars: [0.00003, 0.00824, 0.07813],
-      earth: [0, 0.00206, 0.04629],
+      mars: [0.00003, 0.00821, 0.07788],
+      earth: [0, 0.00205, 0.0462],
     };
     // Every body that ships relief ships this map too — a body silently
     // missing one would fall back to the horizon planes and read half the

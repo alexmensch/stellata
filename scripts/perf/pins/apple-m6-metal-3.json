@@ -17,15 +17,15 @@
     }
   },
   "git": {
-    "commit": "a71ad51970abf053fc6b2c4723abe7da0833ba88",
+    "commit": "01d485f9aee0730c771604799393778d111d05ff",
     "dirty": false,
     "mainCommit": "a92e327ea753bf96c0e3aed473ac33e5543684a0",
     "mainReachable": false
   },
   "version": "7.3.2",
-  "takenAt": "2026-12-09T15:26:42.452Z",
+  "takenAt": "2026-12-10T12:36:40.887Z",
   "sourceRuns": [
-    ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+    ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
   ],
   "rows": [
     {
@@ -42,50 +42,50 @@
       "pacing": "gpu",
       "method": "raf-delta",
       "wall": {
-        "p50": 8.599999904632568,
-        "p90": 17.799999713897705,
-        "iqrMs": 15.5,
+        "p50": 8.5,
+        "p90": 17.700000286102295,
+        "iqrMs": 15.400000095367432,
         "samples": 960,
         "stateGuard": "steady",
         "vsyncClamped": false
       },
       "gpu": {
-        "p50": 12.296894,
-        "p90": 21.746292,
-        "iqrMs": 0.427702,
-        "samples": 271,
+        "p50": 12.302104,
+        "p90": 21.988912999999997,
+        "iqrMs": 7.041019000000002,
+        "samples": 272,
         "stateGuard": "steady"
       },
       "gpuFloor": {
-        "p10": 12.158274
+        "p10": 12.160399
       },
       "gpuClasses": null,
       "compute": {
-        "p50": 0.455284,
-        "p90": 1.44227,
-        "iqrMs": 0.194164,
-        "samples": 271,
+        "p50": 0.461993,
+        "p90": 1.443062,
+        "iqrMs": 0.22020400000000007,
+        "samples": 272,
         "stateGuard": "steady"
       },
       "computeFloor": {
-        "p10": 0.399328
+        "p10": 0.399661
       },
       "throughput": {
-        "p50": 9.3125,
-        "p90": 10.537500023841858,
-        "iqrMs": 1.7999999523162842,
+        "p50": 9.300000011920929,
+        "p90": 10.512500047683716,
+        "iqrMs": 1.837499976158142,
         "samples": 120,
         "stateGuard": "steady",
-        "meanMs": 9.376979166766008
+        "meanMs": 9.415937500198682
       },
       "cpu": {
-        "p50": 1.799999713897705,
-        "p90": 3.0999999046325684,
+        "p50": 2,
+        "p90": 3,
         "iqrMs": 1.0999999046325684,
         "samples": 960,
         "stateGuard": "steady"
       },
-      "sourceRun": ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+      "sourceRun": ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
     },
     {
       "key": "sol|webgpu",
@@ -94,7 +94,7 @@
       "bufferMpx": 4.096,
       "recordCount": 982070,
       "position": 2,
-      "idleRafMs": 16.699999999999818,
+      "idleRafMs": 16.69999999999891,
       "readbackPerFrame": 0.25,
       "splitFrame": false,
       "frames": 960,
@@ -103,48 +103,48 @@
       "wall": {
         "p50": 4.699999809265137,
         "p90": 9.099999904632568,
-        "iqrMs": 1,
+        "iqrMs": 1.0999999046325684,
         "samples": 960,
         "stateGuard": "steady",
         "vsyncClamped": false
       },
       "gpu": {
-        "p50": 6.193320999999999,
-        "p90": 6.511024,
-        "iqrMs": 0.3146610000000001,
-        "samples": 285,
+        "p50": 6.470401000000001,
+        "p90": 6.709856,
+        "iqrMs": 0.2875810000000003,
+        "samples": 282,
         "stateGuard": "steady"
       },
       "gpuFloor": {
-        "p10": 5.870288
+        "p10": 6.062241
       },
       "gpuClasses": null,
       "compute": {
-        "p50": 0.922985,
-        "p90": 1.048567,
-        "iqrMs": 0.11308200000000002,
-        "samples": 285,
+        "p50": 0.87532,
+        "p90": 1.033276,
+        "iqrMs": 0.14353899999999997,
+        "samples": 282,
         "stateGuard": "steady"
       },
       "computeFloor": {
-        "p10": 0.708905
+        "p10": 0.686905
       },
       "throughput": {
-        "p50": 4.762499988079071,
-        "p90": 5.399999976158142,
-        "iqrMs": 0.38749998807907104,
+        "p50": 4.762500047683716,
+        "p90": 5.387500047683716,
+        "iqrMs": 0.3500000238418579,
         "samples": 120,
         "stateGuard": "steady",
-        "meanMs": 4.826770833631357
+        "meanMs": 4.790937500198682
       },
       "cpu": {
-        "p50": 1.3999996185302734,
-        "p90": 1.5999999046325684,
-        "iqrMs": 0.3000001907348633,
+        "p50": 1.0999999046325684,
+        "p90": 1.4000000953674316,
+        "iqrMs": 0.2999997138977051,
         "samples": 960,
         "stateGuard": "steady"
       },
-      "sourceRun": ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+      "sourceRun": ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
     },
     {
       "key": "earth|webgpu",
@@ -162,60 +162,60 @@
       "wall": {
         "p50": 4.599999904632568,
         "p90": 9.199999809265137,
-        "iqrMs": 1.0999999046325684,
+        "iqrMs": 1.1999998092651367,
         "samples": 960,
         "stateGuard": "steady",
         "vsyncClamped": false
       },
       "gpu": {
-        "p50": 6.931852,
-        "p90": 28.828307999999996,
-        "iqrMs": 19.291413,
-        "samples": 281,
+        "p50": 6.911644,
+        "p90": 28.792519,
+        "iqrMs": 0.7052359999999993,
+        "samples": 279,
         "stateGuard": "steady"
       },
       "gpuFloor": {
-        "p10": 6.631857999999999
+        "p10": 6.641525
       },
       "gpuClasses": {
-        "cutMs": 16.8054305,
+        "cutMs": 16.733535,
         "plain": {
-          "p50": 6.861647,
-          "iqrMs": 0.2449129999999995,
+          "p50": 6.849646,
+          "iqrMs": 0.2193309999999995,
           "samples": 210
         },
         "dear": {
-          "p50": 28.647564,
-          "iqrMs": 0.6627800000000015,
-          "samples": 71
+          "p50": 28.71352,
+          "iqrMs": 0.5984490000000022,
+          "samples": 69
         }
       },
       "compute": {
-        "p50": 0.943277,
-        "p90": 1.037276,
-        "iqrMs": 0.10574899999999998,
-        "samples": 281,
+        "p50": 0.952319,
+        "p90": 1.044234,
+        "iqrMs": 0.12012299999999998,
+        "samples": 279,
         "stateGuard": "steady"
       },
       "computeFloor": {
-        "p10": 0.827112
+        "p10": 0.810988
       },
       "throughput": {
-        "p50": 4.762500047683716,
-        "p90": 5.337500035762787,
-        "iqrMs": 0.32499998807907104,
+        "p50": 4.75,
+        "p90": 5.324999988079071,
+        "iqrMs": 0.30000001192092896,
         "samples": 120,
         "stateGuard": "steady",
-        "meanMs": 4.812291666368643
+        "meanMs": 4.794791666666667
       },
       "cpu": {
         "p50": 1.299999713897705,
-        "p90": 1.5999999046325684,
-        "iqrMs": 0.2999997138977051,
+        "p90": 1.5,
+        "iqrMs": 0.3000001907348633,
         "samples": 960,
         "stateGuard": "steady"
       },
-      "sourceRun": ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+      "sourceRun": ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
     },
     {
       "key": "mw50|webgpu",
@@ -231,50 +231,50 @@
       "pacing": "gpu",
       "method": "raf-delta",
       "wall": {
-        "p50": 12.199999809265137,
-        "p90": 24.700000286102295,
-        "iqrMs": 21.200000286102295,
+        "p50": 12,
+        "p90": 24.59999990463257,
+        "iqrMs": 21.59999990463257,
         "samples": 960,
         "stateGuard": "steady",
         "vsyncClamped": false
       },
       "gpu": {
-        "p50": 18.934545,
-        "p90": 33.623611999999994,
-        "iqrMs": 0.5282440000000008,
-        "samples": 264,
+        "p50": 18.952961000000002,
+        "p90": 34.153853,
+        "iqrMs": 0.24524500000000415,
+        "samples": 262,
         "stateGuard": "steady"
       },
       "gpuFloor": {
-        "p10": 18.735839
+        "p10": 18.746088999999998
       },
       "gpuClasses": null,
       "compute": {
-        "p50": 0.484533,
-        "p90": 1.82439,
-        "iqrMs": 0.175663,
-        "samples": 264,
+        "p50": 0.469368,
+        "p90": 1.683432,
+        "iqrMs": 0.158582,
+        "samples": 262,
         "stateGuard": "steady"
       },
       "computeFloor": {
-        "p10": 0.414702
+        "p10": 0.416534
       },
       "throughput": {
-        "p50": 13.274999976158142,
-        "p90": 14.487499952316284,
-        "iqrMs": 1.175000011920929,
+        "p50": 12.75,
+        "p90": 14.387499988079071,
+        "iqrMs": 1.412500023841858,
         "samples": 120,
         "stateGuard": "steady",
-        "meanMs": 13.13687500009934
+        "meanMs": 12.834999999900658
       },
       "cpu": {
-        "p50": 2.9000000953674316,
-        "p90": 3.5,
-        "iqrMs": 1.3999996185302734,
+        "p50": 2,
+        "p90": 3.4000000953674316,
+        "iqrMs": 1.8000001907348633,
         "samples": 960,
-        "stateGuard": "trending"
+        "stateGuard": "steady"
       },
-      "sourceRun": ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+      "sourceRun": ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
     },
     {
       "key": "lg|webgpu",
@@ -291,49 +291,49 @@
       "method": "raf-delta",
       "wall": {
         "p50": 3.9000000953674316,
-        "p90": 7.800000190734863,
-        "iqrMs": 0.9000000953674316,
+        "p90": 8,
+        "iqrMs": 1,
         "samples": 960,
         "stateGuard": "steady",
         "vsyncClamped": false
       },
       "gpu": {
-        "p50": 6.971686,
-        "p90": 7.90288,
-        "iqrMs": 0.9285279999999991,
-        "samples": 292,
+        "p50": 6.771063999999999,
+        "p90": 7.83488,
+        "iqrMs": 0.754988,
+        "samples": 285,
         "stateGuard": "steady"
       },
       "gpuFloor": {
-        "p10": 3.469531
+        "p10": 3.472157
       },
       "gpuClasses": null,
       "compute": {
-        "p50": 1.013692,
-        "p90": 1.141691,
-        "iqrMs": 0.12729100000000004,
-        "samples": 292,
+        "p50": 1.020484,
+        "p90": 1.1659,
+        "iqrMs": 0.13133000000000006,
+        "samples": 285,
         "stateGuard": "steady"
       },
       "computeFloor": {
-        "p10": 0.424286
+        "p10": 0.45091
       },
       "throughput": {
-        "p50": 3.975000023841858,
-        "p90": 4.137500047683716,
-        "iqrMs": 0.2124999761581421,
+        "p50": 4.025000035762787,
+        "p90": 4.1875,
+        "iqrMs": 0.17499995231628418,
         "samples": 120,
         "stateGuard": "steady",
-        "meanMs": 3.967604166766008
+        "meanMs": 4.012187499801318
       },
       "cpu": {
-        "p50": 0.9000000953674316,
+        "p50": 1,
         "p90": 1.200000286102295,
-        "iqrMs": 0.5999999046325684,
+        "iqrMs": 0.39999961853027344,
         "samples": 960,
         "stateGuard": "steady"
       },
-      "sourceRun": ".perf-runs/2026-12-09/hooj-44-4-1-tier2-rerun.json.gz"
+      "sourceRun": ".perf-runs/2026-12-10/uadc-33-tier2.json.gz"
     }
   ],
   "accepted": {}

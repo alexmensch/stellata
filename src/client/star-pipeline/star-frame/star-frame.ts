@@ -314,14 +314,17 @@ export class StarFrame {
     );
   }
 
-  /** Writes `uPhysSizeWindowPc` from the live disc uniforms — the single
-   *  writer of that slot (README.md#the-physical-size-window). */
-  syncPhysSizeWindow(): void {
-    this.uniforms.uPhysSizeWindowPc.value = this.discWindowPcFor(physSizeElisionBoundPx(
+  physSizeWindowPc(): number {
+    return this.discWindowPcFor(physSizeElisionBoundPx(
       this.uniforms.uSizeMin.value,
       this.uniforms.uDistNMin.value,
       this.uniforms.uDistNMax.value,
     ));
+  }
+
+  /** The single writer of `uPhysSizeWindowPc` (README.md#the-physical-size-window). */
+  syncPhysSizeWindow(): void {
+    this.uniforms.uPhysSizeWindowPc.value = this.physSizeWindowPc();
   }
 
   /**
