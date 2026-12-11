@@ -148,7 +148,11 @@ listing moves it to a secondary.
   pair's stated separation — R(epoch) from the orbit where one is drawn,
   else the WDS separation at its epoch — by more than the allowance. The
   offset is 3D, since the camera can sit anywhere: a pair split in depth is a
-  violation even when its projected separation is right.
+  violation even when its projected separation is right. A WDS separation is
+  measured on the sky, and the true separation is larger by a factor the
+  orientation hides, so the WDS half bounds depth by the pair's combined
+  distance error rather than by the separation. Both allowances are set from
+  the measured distribution when the test lands, never picked.
 - **Reads:** `catalog.bin` positions, `binaries.bin` relations and elements,
   `multiples.tsv` separations.
 - **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (orbit pairs
