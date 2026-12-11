@@ -212,13 +212,14 @@ every other tier pinned at 0. A parallax with no stated error
 cannot contradict, so it snaps.
 
 The threshold sits in a measured gap over every row the cone + PM gate
-admits: the <!-- count:build-catalog/placement.distance.lmc-kinematic -->168<!-- /count --> genuine members all lie within **3.2σ**, the <!-- count:build-catalog/lmcParallaxRefusedByDistVia.bailer_jones -->11<!-- /count -->
-captures at **44.7σ to 338σ** (274 pc to 1,419 pc, every RUWE but one
-≤ 1.25). The members' side includes 24 rows whose Gaia DR3 parallax is
-negative — consistent with the LMC, but unusable for inversion — so the
-cascade resolved them on HIP2 or SIMBAD instead, e.g. HIP 23527 at
-4.01 ± 2.34 mas (1.7σ), which inverts to 249 pc — a value whose error
-bar, not its inversion, is what the gate reads.
+admits, measured 2026-12-11 on the calibrated parallaxes
+([Gaia DR3 parallax calibration](../gaia-calibration/README.md)): the 156
+members the Gaia tier resolves all lie within **4.1σ**, the <!-- count:build-catalog/lmcParallaxRefusedByDistVia.bailer_jones -->11<!-- /count -->
+captures at **39.9σ to 304σ** (274 pc to 1,406 pc, every RUWE but one
+≤ 1.25). Twelve members carry no positive Gaia parallax, even
+corrected, so the cascade resolved them on SIMBAD (11) or HIP2 instead,
+e.g. HIP 23527 at 4.01 ± 2.34 mas (1.7σ), which inverts to 249 pc — a
+value whose error bar, not its inversion, is what the gate reads.
 
 The override **must** run after Layer 1: LMC supergiants typically
 carry Gaia source_ids that B-J's map covers, so Layer 1 fires on
