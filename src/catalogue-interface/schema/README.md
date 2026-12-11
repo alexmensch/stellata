@@ -311,8 +311,9 @@ are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
 
 ### `clouds.json` and `local-group.json`
 
-Data: every column in [`cloud`](#cloud) and [`galaxy`](#galaxy); `name`
-and `aliases` are identifiers. Wire: `version`, `count`, each row's array
+Data: every column in [`cloud`](#cloud) and [`galaxy`](#galaxy); `name`,
+`aliases` and `id` are identifiers (`id` in the `cloud` / `lg` namespace,
+the registry's canonical key); `sid` is `objects.sid`. Wire: `version`, `count`, each row's array
 packing, `distance` (the centroid's norm), `sigmaS` (the class's σ_s from
 the noise model), `seed` (a hash of the key), `inGrid` (the centroid
 against the dust cube), the whole noise model and `envelopeFadeStart`.
