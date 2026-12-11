@@ -563,7 +563,8 @@ promotion.brightness.anchor-collocated	promotion	none	outcome	live		7.1.20	The m
 promotion.brightness.anchor-re-split	promotion	none	outcome	live		7.1.21	The anchor its magnitude difference is read off was dimmed to remove its members' light, so the minted record's absolute magnitude is re-split from the anchor's new one.
 promotion.brightness.blend-split	promotion	none	outcome	live		7.1.21	The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.
 promotion.brightness.dmag-imputed	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is its anchor's absolute magnitude plus the pair's magnitude difference.
-promotion.brightness.inherited-twin	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is the primary's inherited magnitude, kept because the pair has a renderable orbit.
+promotion.brightness.inherited-twin	promotion	none	outcome	retired	7.3.1	7.1.20	The minted record's absolute magnitude is the primary's inherited magnitude, kept because the pair has a renderable orbit.
+promotion.brightness.no-light	promotion	none	outcome	live		7.3.1	The pair has a renderable orbit but the row carries only its system's light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.
 promotion.brightness.own	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is the row's own photometry.
 promotion.brightness.spectral	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is its per-component spectral type's absolute magnitude.
 promotion.brightness.wds-mag	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is the row's own WDS magnitude at the system's distance.
