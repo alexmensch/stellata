@@ -133,7 +133,13 @@ listing moves it to a secondary.
 - **Folds in:** retires the HD, HR and HIP rows of `naming-duplicates.tsv`.
   Two zero-pins stay: `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (no promoted companion's
   HIP resolves to another record) and the corpus-wide "no two corpus records
-  share a HIP" check.
+  share a HIP" check. `FOUR_WITNESS_MOVE`
+  (`scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`) stays as the
+  close-pair HD rule's own reach list: it names the entries a decision moves,
+  not violations. The binding audit's `arbitration_skipped_no_reference`
+  stays a tally of conflicts it left unsettled
+  ([Binding audit](/scripts/binaries/resolve/binding-audit/README.md)); each
+  leaves one Gaia source on two components, so each is also a row here.
 - **Needs first:** a blend mark on the record format. Until it exists, every
   shared number counts.
 - **Mechanism beads:** `stellata-hooj.46.4` (close pairs whose cross-index
@@ -158,7 +164,10 @@ listing moves it to a secondary.
 - **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (orbit pairs
   whose baked placement misses R(epoch) by more than 0.5·a,
   `tests/integration/multi-star-regression.test.ts`) into the orbit half of
-  this count.
+  this count. The overlap gate's named pairs
+  ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
+  stage's tripwire: two stars drawn inside each other may each still sit at
+  their stated separation from their own anchor.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 
