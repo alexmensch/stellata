@@ -3,7 +3,9 @@
 import { fold } from '../../util/counts/tally-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 import { readTable, readTableLines, type TableSpec } from '../../util/tsv/table-pure';
-import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';
+import type {
+  CodeParams, DeclaresAllParams, StageCodes, StageCounts,
+} from './reason-codes/reason-codes-pure';
 import { declaredParams, type ParamDeclarations } from './reason-codes/code-params-pure';
 
 export const LINEAGE_ROLES = ['outcome', 'refused'] as const;
@@ -105,9 +107,12 @@ export interface RowCoder<B extends string> {
   declaredParams(code: string): ParamDeclarations | undefined;
 }
 
+/** The params a row of branch `B` of `C` carries: its code's declared type in a stage whose every code declares its params, else any params. */
+export type RowParams<C, B extends string> = DeclaresAllParams<C> extends true ? CodeParams<C, B> : LineageParams;
+
 /** A row of `codes`' stage, its role its code's declared one, its params checked against and ordered by its code's declaration when it has one, and its evidence `evidenceTexts`': the one way a stage builds its rows. */
-export function stageRow<B extends string>(
-  codes: RowCoder<B>, key: string, branch: B, params: LineageParams,
+export function stageRow<B extends string, C extends RowCoder<B>>(
+  codes: C, key: string, branch: B, params: RowParams<C, B>,
   evidence: readonly string[],
 ): LineageRow {
   const code = codes.code(branch);

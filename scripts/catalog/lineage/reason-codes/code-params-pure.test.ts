@@ -3,7 +3,7 @@ import {
   declaredParams, decimalParam, enumParam, optional, textParam, type ParamValues,
 } from './code-params-pure';
 import { outcomeCode, stageCodes, withParams, type CodeParams } from './reason-codes-pure';
-import { stageRow } from '../lineage-row-pure';
+import { stageRow, type LineageParams, type RowParams } from '../lineage-row-pure';
 
 const DECLARED = {
   absmag: decimalParam(2),
@@ -54,6 +54,15 @@ describe('the param type derives from the declaration', () => {
     expectTypeOf<ParamValues<typeof DECLARED>>().toEqualTypeOf<
       { readonly absmag: string; readonly kind: 'a' | 'b'; readonly note?: string }
     >();
+  });
+
+  it('types stageRow\'s params by declaration only in a stage whose every code declares', () => {
+    const declaring = stageCodes('demo', { declared: withParams(outcomeCode('A declared code.'), DECLARED) });
+    const mixed = stageCodes('demo', {
+      declared: withParams(outcomeCode('A declared code.'), DECLARED), undeclared: outcomeCode('An undeclared code.'),
+    });
+    expectTypeOf<RowParams<typeof declaring, 'declared'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
+    expectTypeOf<RowParams<typeof mixed, 'declared'>>().toEqualTypeOf<LineageParams>();
   });
 
   it('reads a stage code\'s declared params', () => {

@@ -54,6 +54,8 @@ snake_case, which `withParams` checks. That declaration is the one owner:
 - **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
   the object a branch's rows carry, an enum param typed as its value union,
   an optional one as an optional key; a stage writes no param type by hand.
+  `stageRow` takes that type for its params in a stage whose every code
+  declares them (`DeclaresAllParams`), and any params in another.
 - **`stageRow` enforces it.** A row of a code that declares params is
   refused for an undeclared, missing or ill-typed param, naming its code and
   key, and its params are written in declaration order, so one payload has

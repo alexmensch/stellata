@@ -105,6 +105,10 @@ export interface StageCodes<
   declaredParams(code: string): ParamDeclarations | undefined;
 }
 
+/** Whether every code of `C` declares its params, decided by the stage alone so a generic branch still resolves. */
+export type DeclaresAllParams<C> =
+  C extends { readonly declarations: infer D } ? D[keyof D] extends { readonly params: ParamDeclarations } ? true : false : false;
+
 /** The param object a row of branch `B` of `C` carries, derived from its declaration. */
 export type CodeParams<C, B extends string> =
   C extends { readonly declarations: infer D }
