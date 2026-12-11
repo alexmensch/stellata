@@ -1,7 +1,8 @@
 # Validation harness
 
-The Tier-A/B validation harness for a built catalogue: `verify-catalog`
-structural checks, the SIMBAD-sample cross-check, and the frozen
+The Tier-A/B validation harness for a built catalogue: `verify-catalog`'s
+diagnostic printout, the SIMBAD-sample cross-check, the whole-catalogue
+invariants, and the frozen
 regression corpora that pin named stars, sky positions, and
 cross-language parser parity.
 
