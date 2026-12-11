@@ -235,8 +235,8 @@ stage meets a missing row it then treats as "not measured".
 
 A catalogue bug found by eye is checked against the rules before it is filed.
 
-- **It is a row in a rule's file:** file it under its stage epic as the hooj
-  filing rules say, `related` to the rule's bead, and `caused-by` the
+- **It is a row in a rule's file:** file it under its stage epic as the
+  `stellata-hooj` epic's description says, `related` to the rule's bead, and `caused-by` the
   mechanism that drives the count down once one is identified
   (the `code-craft` skill's Bug classes). Its fix strikes the row.
 - **It breaks a rule but is not a row:** the rule's check misses it. Fix the
