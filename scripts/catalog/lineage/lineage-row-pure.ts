@@ -112,7 +112,7 @@ export function stageRow<B extends string>(
 ): LineageRow {
   const code = codes.code(branch);
   const declared = codes.declaredParams(code);
-  const written = declared === undefined ? params : declaredParams(declared, params, `${code} (key ${key})`);
+  const written = declared === undefined ? params : declaredParams(declared, params, () => `${code} (key ${key})`);
   return {
     stage: codes.stage, key, role: codes.roleOf(code), code, params: paramsText(written), evidence: evidenceTexts(key, evidence),
   };

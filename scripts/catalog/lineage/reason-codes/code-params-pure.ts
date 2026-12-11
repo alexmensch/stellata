@@ -44,22 +44,24 @@ export type ParamValues<P extends ParamDeclarations> = Flat<
 
 type Flat<T> = { [K in keyof T]: T[K] };
 
-const DECIMAL_PATTERNS = new Map<number, RegExp>();
-
-function decimalPattern(places: number): RegExp {
-  let pattern = DECIMAL_PATTERNS.get(places);
-  if (pattern === undefined) {
-    pattern = new RegExp(`^-?\\d+\\.\\d{${places}}$`);
-    DECIMAL_PATTERNS.set(places, pattern);
-  }
-  return pattern;
+interface CompiledParam {
+  readonly name: string;
+  readonly optional: boolean;
+  readonly type: ParamType;
+  readonly accepts: (value: string) => boolean;
 }
 
-function matches(type: ParamType, value: string): boolean {
+function checker(type: ParamType): (value: string) => boolean {
   switch (type.kind) {
-    case 'text': return true;
-    case 'decimal': return decimalPattern(type.places).test(value);
-    case 'enum': return type.values.includes(value);
+    case 'text': return () => true;
+    case 'decimal': {
+      const pattern = new RegExp(`^-?\\d+\\.\\d{${type.places}}$`);
+      return (value) => pattern.test(value);
+    }
+    case 'enum': {
+      const values = new Set(type.values);
+      return (value) => values.has(value);
+    }
     default: {
       const unmapped: never = type;
       throw new Error(`param type with no check: ${JSON.stringify(unmapped)}`);
@@ -67,22 +69,33 @@ function matches(type: ParamType, value: string): boolean {
   }
 }
 
-/** `params` checked against `declared` and rebuilt in declaration order; throws naming `where` on an undeclared, missing or ill-typed param. */
-export function declaredParams(
-  declared: ParamDeclarations, params: Readonly<Record<string, string>>, where: string,
-): Readonly<Record<string, string>> {
-  for (const name of Object.keys(params)) {
-    if (!Object.hasOwn(declared, name)) throw new Error(`${where}: param "${name}" is not declared`);
+const COMPILED = new WeakMap<ParamDeclarations, readonly CompiledParam[]>();
+
+function compiled(declared: ParamDeclarations): readonly CompiledParam[] {
+  let params = COMPILED.get(declared);
+  if (params === undefined) {
+    params = Object.entries(declared).map(([name, p]) => ({ name, optional: p.optional, type: p.type, accepts: checker(p.type) }));
+    COMPILED.set(declared, params);
   }
+  return params;
+}
+
+/** `params` checked against `declared` and rebuilt in declaration order; throws naming `where()` on an undeclared, missing or ill-typed param. */
+export function declaredParams(
+  declared: ParamDeclarations, params: Readonly<Record<string, string>>, where: () => string,
+): Readonly<Record<string, string>> {
   const ordered: Record<string, string> = {};
-  for (const [name, param] of Object.entries(declared)) {
-    const value = params[name];
+  for (const param of compiled(declared)) {
+    const value = params[param.name];
     if (value === undefined) {
-      if (!param.optional) throw new Error(`${where}: required param "${name}" is missing`);
+      if (!param.optional) throw new Error(`${where()}: required param "${param.name}" is missing`);
       continue;
     }
-    if (!matches(param.type, value)) throw new Error(`${where}: param "${name}" = "${value}" is not a ${JSON.stringify(param.type)}`);
-    ordered[name] = value;
+    if (!param.accepts(value)) throw new Error(`${where()}: param "${param.name}" = "${value}" is not a ${JSON.stringify(param.type)}`);
+    ordered[param.name] = value;
+  }
+  for (const name in params) {
+    if (!Object.hasOwn(declared, name)) throw new Error(`${where()}: param "${name}" is not declared`);
   }
   return ordered;
 }

@@ -13,32 +13,32 @@ const DECLARED = {
 
 describe('declaredParams', () => {
   it('rebuilds the params in declaration order, leaving an absent optional out', () => {
-    expect(Object.keys(declaredParams(DECLARED, { kind: 'a', absmag: '1.25' }, 'w'))).toEqual(['absmag', 'kind']);
-    expect(declaredParams(DECLARED, { note: 'x', kind: 'b', absmag: '-0.50' }, 'w'))
+    expect(Object.keys(declaredParams(DECLARED, { kind: 'a', absmag: '1.25' }, () => 'w'))).toEqual(['absmag', 'kind']);
+    expect(declaredParams(DECLARED, { note: 'x', kind: 'b', absmag: '-0.50' }, () => 'w'))
       .toEqual({ absmag: '-0.50', kind: 'b', note: 'x' });
   });
 
   it('refuses an undeclared param', () => {
-    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'a', extra: 'x' }, 'w'))
+    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'a', extra: 'x' }, () => 'w'))
       .toThrow('w: param "extra" is not declared');
   });
 
   it('refuses a missing required param', () => {
-    expect(() => declaredParams(DECLARED, { absmag: '1.00' }, 'w')).toThrow('w: required param "kind" is missing');
+    expect(() => declaredParams(DECLARED, { absmag: '1.00' }, () => 'w')).toThrow('w: required param "kind" is missing');
   });
 
   it('refuses a value outside its enum', () => {
-    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'c' }, 'w')).toThrow('param "kind" = "c"');
+    expect(() => declaredParams(DECLARED, { absmag: '1.00', kind: 'c' }, () => 'w')).toThrow('param "kind" = "c"');
   });
 
   it('refuses a decimal with other than its declared places', () => {
     for (const absmag of ['1.0', '1.000', '1', 'NaN', '1e3']) {
-      expect(() => declaredParams(DECLARED, { absmag, kind: 'a' }, 'w')).toThrow(`param "absmag" = "${absmag}"`);
+      expect(() => declaredParams(DECLARED, { absmag, kind: 'a' }, () => 'w')).toThrow(`param "absmag" = "${absmag}"`);
     }
   });
 
   it('holds no params for a code declaring none', () => {
-    expect(declaredParams({}, {}, 'w')).toEqual({});
+    expect(declaredParams({}, {}, () => 'w')).toEqual({});
   });
 });
 
