@@ -43,29 +43,26 @@ type SizeParams<B extends Branch> = CodeParams<typeof SIZE_CODES, B>;
 
 const absmagText = (value: number): string => value.toFixed(ABSMAG_PARAM_DECIMALS);
 
+type Route = RadiusResolution['route'];
+
+const clampParam = (c: RadiusClamp | null) => (c === null ? {} : { clamp: c });
+
+const ROUTE_PARAMS: { readonly [R in Route]: (radius: Extract<RadiusResolution, { route: R }>) => SizeParams<R> } = {
+  'white-dwarf': () => ({}),
+  'apsis-teff': (r) => ({
+    absmag: absmagText(r.absmag), solution: r.teff.solution, class_index: r.classIndex, ...clampParam(r.clamp),
+  }),
+  'class-teff': (r) => ({ absmag: absmagText(r.absmag), class_index: r.classIndex, ...clampParam(r.clamp) }),
+  'non-finite-luminosity': (r) => ({ absmag: absmagText(r.absmag) }),
+};
+
 /** A radius's route and the inputs it rests on, as params: what size and
  *  promotion both write for a Stefan-Boltzmann, white-dwarf or stand-in radius. */
-export type RadiusRouteParams = {
-  [R in RadiusResolution['route']]: { readonly route: R } & SizeParams<R>
-}[RadiusResolution['route']];
+export type RadiusRouteParams = { [R in Route]: { readonly route: R } & SizeParams<R> }[Route];
 
 export function radiusRouteParams(radius: RadiusResolution): RadiusRouteParams {
-  const clamp = (c: RadiusClamp | null) => (c === null ? {} : { clamp: c });
-  switch (radius.route) {
-    case 'white-dwarf': return { route: radius.route };
-    case 'apsis-teff':
-      return {
-        route: radius.route, absmag: absmagText(radius.absmag), solution: radius.teff.solution,
-        class_index: radius.classIndex, ...clamp(radius.clamp),
-      };
-    case 'class-teff':
-      return { route: radius.route, absmag: absmagText(radius.absmag), class_index: radius.classIndex, ...clamp(radius.clamp) };
-    case 'non-finite-luminosity': return { route: radius.route, absmag: absmagText(radius.absmag) };
-    default: {
-      const unmapped: never = radius;
-      throw new Error(`radius route with no params: ${JSON.stringify(unmapped)}`);
-    }
-  }
+  const params = (ROUTE_PARAMS[radius.route] as (r: RadiusResolution) => object)(radius);
+  return { route: radius.route, ...params } as RadiusRouteParams;
 }
 
 /** See README.md#size-lineage. */
@@ -87,26 +84,24 @@ export function sizeLineageRows({ key, radius, apsis, classEvidence }: Size): Li
   for (const solution of apsis?.outOfWindow ?? []) {
     push('refused.apsis-teff-out-of-window', { solution }, apsisRefs);
   }
-  const { route: _, ...params } = radiusRouteParams(radius);
-
   switch (radius.route) {
     case 'white-dwarf':
       if (radius.refusedTeff !== null) {
         push('refused.apsis-teff-white-dwarf', { solution: radius.refusedTeff.solution }, apsisRefs);
       }
-      push('white-dwarf', {}, classEvidence);
+      push('white-dwarf', ROUTE_PARAMS['white-dwarf'](radius), classEvidence);
       return out;
     case 'apsis-teff':
-      push('apsis-teff', params as SizeParams<'apsis-teff'>, [...apsisRefs, ...classEvidence]);
+      push('apsis-teff', ROUTE_PARAMS['apsis-teff'](radius), [...apsisRefs, ...classEvidence]);
       return out;
     case 'class-teff':
       if (radius.refusedTeff !== null) {
         push('refused.apsis-teff-wolf-rayet', { solution: radius.refusedTeff.solution }, apsisRefs);
       }
-      push('class-teff', params as SizeParams<'class-teff'>, classEvidence);
+      push('class-teff', ROUTE_PARAMS['class-teff'](radius), classEvidence);
       return out;
     case 'non-finite-luminosity':
-      push('non-finite-luminosity', params as SizeParams<'non-finite-luminosity'>, classEvidence);
+      push('non-finite-luminosity', ROUTE_PARAMS['non-finite-luminosity'](radius), classEvidence);
       return out;
     default: {
       const unmapped: never = radius;
