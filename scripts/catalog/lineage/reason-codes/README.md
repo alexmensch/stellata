@@ -20,7 +20,15 @@ scripts/catalog/lineage/reason-codes/
                                  StageCounts, a stage's count block type;
                                  codeCount, a count block read by live
                                  branch (LiveBranchOf), as each stage's log
-                                 summary reads it.
+                                 summary reads it; withParams, a code's
+                                 param declarations, and CodeParams, the
+                                 param type a branch's rows carry, derived
+                                 from them (#declared-params).
+  code-params-pure.ts (+ test)   textParam, decimalParam, enumParam and
+                                 optional, the param declarations;
+                                 ParamValues, the type one derives;
+                                 declaredParams, the check and order
+                                 stageRow applies.
   reason-code-list-pure.ts       reasonCodeList, the generated list, and
                                  appendOnlyViolations.
   reason-codes-tsv.ts            REASON_CODES, the list's codec;
@@ -33,6 +41,31 @@ scripts/catalog/lineage/reason-codes/
   reason-codes.test.ts           The list equals its generation, and is
                                  append-only against the merge-base.
 ```
+
+## Declared params
+
+A code declares its `params` at runtime beside its description
+(`withParams(outcomeCode(…), { absmag: decimalParam(4), clamp:
+optional(enumParam(RADIUS_CLAMPS)) })`): each param's name, its type — free
+`text`, a `decimal` written to a fixed number of places, or an `enum` over a
+value list — and whether it is optional. A param name is lowercase
+snake_case, which `withParams` checks. That declaration is the one owner:
+
+- **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
+  the object a branch's rows carry, an enum param typed as its value union,
+  an optional one as an optional key; a stage writes no param type by hand.
+  `stageRow` takes that type for its params in a stage whose every code
+  declares them (`DeclaresAllParams`), and any params in another.
+- **`stageRow` enforces it.** A row of a code that declares params is
+  refused for an undeclared, missing or ill-typed param, naming its code and
+  key, and its params are written in declaration order, so one payload has
+  one text by construction.
+- **The build store's lineage tables are to be generated from it**
+  ([One owner per fact](/src/catalogue-interface/architecture/README.md#one-owner-per-fact)).
+
+A code with no params declares `{}`. A code without `withParams` declares
+nothing, and `stageRow` writes its params as given: size declares every
+code's params; the other stages are converted one by one.
 
 ## The rules
 
