@@ -82,6 +82,14 @@ scripts/binaries/
                                   byte, and runs the spot-check
                                   (pnpm run test:spotcheck,
                                   resolve/README.md#the-spot-check).
+  build-binaries-nss-tie-order    The stages again with each Gaia NSS
+    .test.ts                      source's solutions reversed: multiples.tsv
+                                  must not move. Its own file because two
+                                  full runs in one worker exceed Node's
+                                  4 GiB default heap.
+  build-binaries-inputs-fixture   Test-only: BUILD_BINARIES_INPUTS, every
+    .ts                           committed input a full run reads, which
+                                  both suites skip without.
   binaries-outputs.ts             BINARIES_LINEAGE, the lineage stages it
                                   writes, and BINARIES_OUTPUTS, its
                                   declaration, derived from that list.

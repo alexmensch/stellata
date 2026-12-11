@@ -1,25 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
-import { GAIA_HIP_XMATCH } from '../catalog/parse/gaia-hip-xmatch-source';
-import { GAIA_TYC_XMATCH } from '../catalog/parse/gaia-tyc-xmatch-source';
-import { GAIA_NSS } from '../catalog/sources/gaia-nss-source';
-import { HIP2 } from '../catalog/sources/hip2-source';
-import { HIP_CCDM } from '../catalog/multiplicity/hip-ccdm-source';
-import { ATHYG_CLASSIC_IDS } from '../catalog/spine/athyg-classic-ids-source';
-import { SIMBAD_WDS_XIDS } from '../catalog/membership/binding/simbad-wds-xids-source';
 import { isReadable } from '../util/sources/source';
-import { columnTable } from '../util/tsv/table-pure';
 import { componentKey } from './component-tokens-pure';
-import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
-import {
-  ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
-} from './load/curated-source';
 import { mscPairKey } from './load/msc-pure';
-import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
 import { runStages, type StageResults } from './build-binaries';
+import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -37,24 +25,14 @@ import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
-import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
-import { ORB6, WDS_SUMM } from '../wds/wds-source';
-import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
-import { MAGNITUDE_PULL } from '../catalog/membership/magnitude-term/magnitude-pull-source';
 import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term/magnitude-term';
-import { TYCHO2 } from '../catalog/tycho2-source';
 
-const INPUTS = [
-  WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
-  MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
-  ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
-];
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
 
 const asWritten = (snapshot: unknown): string => `${JSON.stringify(snapshot, null, 2)}\n`;
 
-describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(isReadable))('Stages 1..6 through the shell, over the committed inputs', () => {
+describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(isReadable))('Stages 1..6 through the shell, over the committed inputs', () => {
   let c: ReferenceCatalogs;
   let r: Stage2Result;
   let s3: Stage3Result;
@@ -150,37 +128,4 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
     const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(results));
     expect(asWritten(binariesCounts(results, { binding, resolve, astrometry, orbits, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
   });
-});
-
-/** The NSS file with each source's rows reversed in the slots they hold. */
-function reverseNssTieOrder(text: string): { text: string; reordered: number } {
-  const [header, ...rows] = text.split('\n');
-  const sourceIdColumn = header.split('\t').indexOf('source_id');
-  if (sourceIdColumn < 0) throw new Error('NSS header has no source_id column');
-  const slots = new Map<string, number[]>();
-  rows.forEach((row, i) => {
-    if (row === '') return;
-    const sourceId = row.split('\t')[sourceIdColumn];
-    slots.set(sourceId, [...(slots.get(sourceId) ?? []), i]);
-  });
-  const out = [...rows];
-  let reordered = 0;
-  for (const at of slots.values()) {
-    if (at.length < 2) continue;
-    reordered++;
-    at.forEach((slot, k) => { out[slot] = rows[at[at.length - 1 - k]]; });
-  }
-  return { text: [header, ...out].join('\n'), reordered };
-}
-
-describe.skipIf(![...INPUTS, SPOT_CHECK_GROUND_TRUTH].every(isReadable))('the NSS file\'s tie order', () => {
-  afterEach(() => { vi.restoreAllMocks(); });
-
-  it('leaves multiples.tsv byte for byte when each source\'s solutions are reversed', async () => {
-    const shuffled = reverseNssTieOrder(readRepoFile(GAIA_NSS.file));
-    expect(shuffled.reordered).toBeGreaterThan(0);
-    vi.spyOn(GAIA_NSS, 'read').mockReturnValue(columnTable(GAIA_NSS, shuffled.text));
-    const { multiples } = await runStages(() => {});
-    expect(MULTIPLES_TSV.serialize(multiples.rows) === readFileSync(MULTIPLES_TSV_PATH, 'utf8')).toBe(true);
-  }, 120_000);
 });
