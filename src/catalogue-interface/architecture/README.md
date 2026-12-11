@@ -14,8 +14,8 @@ changes details, not the structure.
    on its own output, in catalogue terms. Each consumer tests its own
    ingestion. Neither is checked through the other's presentation.
 3. **Consumers own their formats.** `catalog.bin`, `binaries.bin`,
-   `search-index.json` and the clouds and Local Group JSON are the viewer's
-   wire formats. A change to one reaches the catalogue only when the data
+   `search-index.json` and the clouds and Local Group JSON are among the
+   viewer's wire formats. A change to one reaches the catalogue only when the data
    changes.
 
 The viewer is the one consumer. SID pages, the public release and pinned
@@ -285,8 +285,8 @@ content hash that names the data keep three additions cheap:
 - **Why each module changes** — the catalogue for data and science, the
   interface for the shape of published data, the viewer for rendering and
   wire needs, astro-core for physics, a baker for its asset.
-- **What varies today** — the registry's kinds justify per-kind detail tables; seven
-  exported artefacts justify one reader; several part-writing steps justify
+- **What varies today** — the registry's kinds justify per-kind detail tables; the
+  comparison's roster of exported artefacts justifies one reader; several part-writing steps justify
   parts with one writer each. A second consumer is not built for.
 - **Copies** — one diff, which the command-line tool calls; one pair
   resolution; one display-name composer; one encoder per wire format.
