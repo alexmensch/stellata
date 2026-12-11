@@ -128,7 +128,7 @@ what a consumer checks and what a distribution is keyed on.
 | --- | --- |
 | `objects` | `sid`, `kind`, `state`, `successor_sid` |
 | `identifiers` | every designation of every object, with its namespace |
-| one detail table per kind | that kind's fields |
+| detail tables | each kind's fields; a table's declaration names the kinds it holds |
 | `relations` | one pair model for every relation between two objects |
 | `meta` | interface version, content hash |
 
@@ -141,6 +141,8 @@ Rules:
   source tag**, whether or not the viewer reads it.
 - **NULL, never a placeholder value.** A sentinel, a flag bit or a
   quantised stand-in is wire, and exists only in an exporter.
+- **`kind` is the SID registry's kind**, declared once in the interface;
+  the registry imports the list.
 - **`kind` and `state` are tagged unions with an unknown variant**, so a
   reader built before a kind was added still opens a store that has it.
 - **A derived value names its vantage and its epoch.** A value as seen from
@@ -163,6 +165,7 @@ schema the switchover ships.
 | a published table's columns | its declaration in the interface | table definitions, row types and the dump are generated |
 | a build-store lineage table | the stage's reason codes and their runtime parameter declarations | generated; a parameter's TypeScript type is derived from its declaration |
 | the interface version | the interface | forced by the schema-hash test |
+| the list of kinds | the interface's declarations entry | the SID registry imports it; a detail table names the kinds it holds |
 | the published store's file name | the interface's declarations entry | `build:store` and every exporter declare the file from it, which is what orders them; the step table's outputs rule admits the interface tree |
 | a part's file name | the catalogue | read by assembly alone |
 | which identifiers name an object, and their authority | the catalogue | the viewer composes a label from them |
@@ -266,7 +269,7 @@ content hash that names the data keep three additions cheap:
 - **Why each module changes** — the catalogue for data and science, the
   interface for the shape of published data, the viewer for rendering and
   wire needs, astro-core for physics, a baker for its asset.
-- **What varies today** — five kinds justify a detail table per kind; seven
+- **What varies today** — the registry's kinds justify per-kind detail tables; seven
   exported artefacts justify one reader; three allocating steps justify
   parts with one writer each. A second consumer is not built for.
 - **Copies** — one diff, which the command-line tool calls; one pair
