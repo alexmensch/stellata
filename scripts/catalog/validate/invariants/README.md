@@ -134,8 +134,9 @@ listing moves it to a secondary.
   ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)). Where
   the order's measured ranks are silent and the curated listings disagree,
   nothing decides which star carries the number: the record ships as it is
-  and is an **undecided** row, kept apart from the violations, until a
-  measurement settles it.
+  and is a row of rule 3's file with the reason code `undecided`, counted in
+  its pin and told apart from violations by that code, until a measurement
+  settles it.
 - **Reads:** `catalog.bin` with its search index (HD and HR resolve there),
   `multiples.tsv` (per-component HIP and HD), the manifest.
 - **Folds in:** retires the HD, HR and HIP rows of `naming-duplicates.tsv`.
