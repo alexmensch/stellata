@@ -1,7 +1,8 @@
 # Validation harness
 
-The Tier-A/B validation harness for a built catalogue: `verify-catalog`
-structural checks, the SIMBAD-sample cross-check, and the frozen
+The Tier-A/B validation harness for a built catalogue: `verify-catalog`'s
+diagnostic printout, the SIMBAD-sample cross-check, the whole-catalogue
+invariants, and the frozen
 regression corpora that pin named stars, sky positions, and
 cross-language parser parity.
 
@@ -9,8 +10,8 @@ cross-language parser parity.
 
 ```
 scripts/catalog/validate/
-  verify-catalog.ts               Structural + invariant checks over a
-                                  built catalog.bin. Excluded from the
+  verify-catalog.ts               Diagnostic printout over a built
+                                  catalog.bin; asserts nothing. Excluded from the
                                   vitest run (it is a CLI, not a test).
   validate-simbad-sample.ts       pnpm run validate:simbad — cross-checks a
     (+ test)                      built catalog against the frozen SIMBAD
@@ -39,6 +40,10 @@ scripts/catalog/validate/
                                   catalogues. Pure. README.md#additive-mode-record-parity.
   record-parity.ts                pnpm run validate:record-parity — the CLI
                                   over two built artifact directories.
+  invariants/                     Whole-catalogue rules: a violations
+                                  file and pinned count per catalogue
+                                  rule, a test per build rule
+                                  (invariants/README.md).
 ```
 
 ## Validation harness

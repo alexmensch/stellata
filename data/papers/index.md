@@ -1459,6 +1459,19 @@ E. Mamajek, online table (version 2022.04.16) · [pas.rochester.edu/~emamajek/EE
 | dwarf masses M0V–M9V (Msun column) | 0.57, 0.50, 0.44, 0.37, 0.23, 0.162, 0.102, 0.090, 0.085, 0.079 M☉ | verified | l. 91-109 | “z-Y  Msun  #SpT” … “M0V    3850  3.585” |
 | dwarf M_V at subclasses 0/5/9 (Mv column; O at 5/9 only) | O5V −5.35, O9V −4.20; B0V −3.90, B5V −0.85, B9V 0.50; A0V 0.99, A5V 2.01, A9V 2.43; F0V 2.57, F5V 3.37, F9V 4.25; G0V 4.48, G5V 4.98, G9V 5.55; K0V 5.78, K5V 7.28, K9V 8.56; M0V 8.80, M5V 14.15, M9V 19.40 | verified | l. 26-109 | “#SpT   Teff  logT   BCv    logL   Mbol R_Rsun   Mv” … “M5V    3060  3.486 -3.11  -2.52  11.04  0.196  14.15” |
 
+<a id="mardling2001"></a>
+### Mardling 2001 — Tidal interactions in star cluster simulations
+
+MNRAS 321, 398-420 (2001) · [doi:10.1046/j.1365-8711.2001.03974.x](https://doi.org/10.1046/j.1365-8711.2001.03974.x) · [2001MNRAS.321..398M](https://ui.adsabs.harvard.edu/abs/2001MNRAS.321..398M)
+
+- **Copy:** `publishedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| stability criterion for a hierarchical triple: outer periastron over inner semimajor axis must exceed C[(1 + q_out)(1 + e_out)/(1 − e_out)^1/2]^2/5, eq. (90); below it one body can be expected to escape; inner eccentricity and mass ratio do not enter | C ≈ 2.8 | verified | p. 413, eq. (90) | “2:8 is determined empirically. Note that the inner eccentricity and mass ratio do not appear explicitly in this expression.” … “to suffer the escape of one body. This formula holds for” |
+| eq. (90) is derived for coplanar prograde motion |  | verified | p. 413 | “outer eccentricities, although only for coplanar prograde motion.” |
+| inclined and retrograde systems are more stable: linear reduction factor on the critical periastron | f = 1 − 0.3 i/180 (i in degrees) | verified | p. 414 | “ad hoc linear reduction factor” … “to account for the increased stability of inclined and retrograde” |
+
 <a id="martins2005"></a>
 ### Martins 2005 — A new calibration of stellar parameters of Galactic O stars
 
