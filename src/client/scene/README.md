@@ -249,6 +249,9 @@ directions:
 - A camera *write* above a read is fine, so the writes go first: the two
   focal rides, then the lock.
 
+For the shared uniform map the rule is a test, not only this prose:
+[Derived slots](frame-loop/README.md#derived-slots).
+
 **What the entries above the lock may rely on.** They read
 `camera.position` only, for distance-based sizing and culling — never the
 frustum or `uCameraPos`, which the lock's entry refreshes

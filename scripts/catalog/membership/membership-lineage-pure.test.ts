@@ -1,8 +1,23 @@
 import { describe, expect, it } from 'vitest';
 
 import type { IdentityRow } from '../lineage/identity/identity-pure';
-import { componentsOfBindingLineage, identityLookup, multiplesComponentJoin } from './membership-lineage-pure';
+import { componentsOfBindingLineage, derivedOnlyMoveOf, identityLookup, multiplesComponentJoin } from './membership-lineage-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
+import type { MergeDivergenceRow } from './ledger-rows-pure';
+
+describe('derivedOnlyMoveOf', () => {
+  const ledgerRow = (divergence: MergeDivergenceRow['divergence'], evidence: string): MergeDivergenceRow =>
+    ({ tyc: null, hip: 109980, hd: null, gl: 'GJ 854', gaiaSourceId: null, divergence, cells: 'gl', derived: 'GJ 854', evidence });
+
+  it('reads a move back, and nothing from a fill, a holder or a queued row', () => {
+    expect(derivedOnlyMoveOf(ledgerRow('derived_only', 'held; cns5-source; from spine:297388')))
+      .toEqual({ cell: 'gl', value: 'GJ 854', from: 'spine:297388' });
+    for (const evidence of ['free; cns5-source', 'held; cns5-source', 'held; close-pair-held', 'free; no-rule']) {
+      expect(derivedOnlyMoveOf(ledgerRow('derived_only', evidence))).toBeNull();
+    }
+    expect(derivedOnlyMoveOf(ledgerRow('differs', 'held; cns5-source; from spine:1'))).toBeNull();
+  });
+});
 
 const identity = (key: string, hip: string): IdentityRow =>
   ({ key, tyc: '', hip, hd: '', gl: '', gaia_source_id: '', designations: [] });
