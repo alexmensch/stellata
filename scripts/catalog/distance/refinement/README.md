@@ -269,5 +269,6 @@ Both sections carry hand-edited `reason` strings ("LMC kinematic snap
 legitimate", "ρ Cas yellow hypergiant — SIMBAD's 1/π is the noisy
 Hipparcos value") that survive `UPDATE_SNAPSHOTS=1` refreshes
 via `mergeReasonsFromSnapshot`. A new outlier fails the build until
-the snapshot is refreshed and a rationale is filled in; a removed or
-changed outlier likewise.
+the snapshot is refreshed, and the refresh leaves its `reason` empty, which
+`distance-regression-check.test.ts` fails until a rationale is filled in; a
+removed or changed outlier fails the build likewise.
