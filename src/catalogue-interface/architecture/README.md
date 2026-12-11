@@ -142,6 +142,10 @@ Rules:
   its build-store part only.
 - **Every value the generator finalises for an object is published, with its
   source tag**, whether or not the viewer reads it.
+- **An `objects` row is a union on `state`**: only a merged object carries
+  a successor, in the generated row type and in the table's own constraint.
+- **A shipped object has exactly one detail row**, in the table its kind
+  names.
 - **NULL, never a placeholder value.** A sentinel, a flag bit or a
   quantised stand-in is wire, and exists only in an exporter.
 - **`kind` is the SID registry's kind**, declared once in the interface;
@@ -265,7 +269,8 @@ content hash that names the data keep three additions cheap:
   Nothing is kept in step by a test where it can be generated.
 - **Wrong states the types exclude** — an absent value is NULL, never a
   legal-looking number; `kind` and `state` carry an unknown variant a
-  consumer must match; a store is absent or complete; the reader throws on a
+  consumer must match; a successor exists on a merged object and on no
+  other; a store is absent or complete; the reader throws on a
   version or hash mismatch and never returns a partial view; an artefact
   with no exporter is `pending` in the comparison, a state of its own.
 - **When it is true** — a part exists once its step exits; assembly runs
