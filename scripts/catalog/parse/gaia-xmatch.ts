@@ -75,15 +75,15 @@ function bestNeighbourAccumulator<K>(
   };
 }
 
-function parseBestNeighbourTsv<K>(
+function foldBestNeighbourTsv<K>(
   text: string,
   spec: BestNeighbourSpec<K>,
   from: Declared,
   keep?: ReadonlySet<K>,
-): Map<K, string> {
+) {
   const acc = bestNeighbourAccumulator(spec, from, keep);
   for (const line of text.split(/\r?\n/)) acc.line(line);
-  return acc.result();
+  return acc;
 }
 
 export interface HipCrossMatch {
@@ -93,8 +93,7 @@ export interface HipCrossMatch {
 }
 
 export function parseGaiaHipXmatchTsv(text: string, from: Declared): HipCrossMatch {
-  const acc = bestNeighbourAccumulator(HIP_SPEC, from);
-  for (const line of text.split(/\r?\n/)) acc.line(line);
+  const acc = foldBestNeighbourTsv(text, HIP_SPEC, from);
   return { sources: acc.result(), arcsec: acc.arcsec() };
 }
 
@@ -103,7 +102,7 @@ export function parseGaiaTycXmatchTsv(
   from: Declared,
   keep?: ReadonlySet<string>,
 ): Map<string, string> {
-  return parseBestNeighbourTsv(text, TYC_SPEC, from, keep);
+  return foldBestNeighbourTsv(text, TYC_SPEC, from, keep).result();
 }
 
 /** Streamed because gaia_dr3_tyc_xmatch.tsv is ~106 MB — reading it as one
