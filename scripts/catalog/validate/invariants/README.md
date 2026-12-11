@@ -92,7 +92,8 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Reads:** `catalog.bin`, the membership manifest (each record's binding).
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
-  ([Overlap gate](../../overlap/README.md#overlap-gate), 27 named pairs) stays
+  ([Overlap gate](../../overlap/README.md#overlap-gate),
+  <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs) stays
   as the overlap stage's tripwire. It counts stars drawn inside one another,
   which is a different fact: any of its pairs that is one star twice is also a
   row here. `validate:record-parity`'s "a SID two records carry" stays an
@@ -150,11 +151,10 @@ listing moves it to a secondary.
   violation even when its projected separation is right.
 - **Reads:** `catalog.bin` positions, `binaries.bin` relations and elements,
   `multiples.tsv` separations.
-- **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (1,449 orbit
-  pairs whose baked placement misses R(epoch) by more than 0.5·a,
+- **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (orbit pairs
+  whose baked placement misses R(epoch) by more than 0.5·a,
   `tests/integration/multi-star-regression.test.ts`) into the orbit half of
-  this count. The WDS half replaces the 2,915-pair depth figure, which was
-  measured once in a bead (`stellata-hhaw.45.95`) and is not pinned anywhere.
+  this count.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 
@@ -170,7 +170,9 @@ one space velocity, plus orbital motion.
   `multiples.tsv` (membership).
 - **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
   `anchor-unplaced` stay as tripwires. Coherence's
-  `kept.significant-depth` (1,206 members kept at their own distance) is a
+  `kept.significant-depth`
+  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,206<!-- /count -->
+  members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.
 - **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
