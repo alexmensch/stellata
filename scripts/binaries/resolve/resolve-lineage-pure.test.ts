@@ -78,6 +78,7 @@ describe('resolveCounts', () => {
       position_match_sibling_claimed_rejected: 1,
       hip_of_disjoint_star_rejected: 1,
       hip_manifest_elsewhere_rejected: 1,
+      hip_not_hipparcos_reference_rejected: 0,
       position_match_primary_source_rejected: 1,
       ...bindingIntegrityCounts([...r.verdicts, ...c.verdicts]),
     });

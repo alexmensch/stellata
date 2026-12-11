@@ -21,7 +21,9 @@ import {
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars, simbadSourceLetters } from './sibling-identity-pure';
+import {
+  placeHipsOnHipparcosReference, refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars, simbadSourceLetters,
+} from './sibling-identity-pure';
 
 export interface CascadeInputs {
   readonly pairs: readonly WdsPair[];
@@ -75,9 +77,10 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
     enforceBindingVerdicts(audit, reference.indices), reference.indices, reference.simbadWdsXids, reference.orb6,
   );
   const manifestHips = refuseCrosswalkHipsTheManifestPlaces(disjoint.pairs, reference.indices);
+  const hipparcosHips = placeHipsOnHipparcosReference(manifestHips.pairs, reference.indices);
   return Object.freeze({
-    pairs: freezePairs(manifestHips.pairs),
-    refusals: Object.freeze([...cascade.refusals, ...disjoint.refused, ...manifestHips.refused]),
+    pairs: freezePairs(hipparcosHips.pairs),
+    refusals: Object.freeze([...cascade.refusals, ...disjoint.refused, ...manifestHips.refused, ...hipparcosHips.refused]),
     synthesizedSeeds: Object.freeze([...seeds.seeded]),
     verdicts: Object.freeze([...audit.verdicts]),
     touches: Object.freeze(verdictTouches(audit)),

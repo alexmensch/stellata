@@ -19,6 +19,7 @@
       "position_match_primary_source_rejected": 38,
       "hip_of_disjoint_star_rejected": 153,
       "hip_manifest_elsewhere_rejected": 14,
+      "hip_not_hipparcos_reference_rejected": 18,
       "athyg_match_sibling_claimed_rejected": 65,
       "decomposing_pairs": 45593,
       "components_total": 91186,
@@ -56,20 +57,20 @@
       "multiples_rows_emitted": 52610,
       "multiples_astrometry_system_inherited": 11853,
       "multiples_standalone_emitted": 7032,
-      "multiples_hd_populated": 16735,
+      "multiples_hd_populated": 16723,
       "multiples_sep_arcsec_populated": 45082,
       "multiples_pa_deg_populated": 45076,
       "multiples_sep_pa_epoch_populated": 43586,
       "multiples_dmag_populated": 42590,
-      "multiples_orbit_q_populated": 7556,
+      "multiples_orbit_q_populated": 7554,
       "a_via_catalog": 6366,
       "a_via_kepler_mass_estimate": 2038,
       "a_via_none": 44206,
       "spect_curated": 9,
       "spect_simbad": 11706,
       "spect_msc": 4080,
-      "spect_athyg": 9435,
-      "spect_none": 27380
+      "spect_athyg": 9432,
+      "spect_none": 27383
     },
     "component-binding": {
       "component-binding.gaia.own": 37951,
@@ -80,10 +81,10 @@
       "component-binding.gaia.unbound": 11918,
       "component-binding.hip.own": 14699,
       "component-binding.hip.inherited.blend": 823,
-      "component-binding.hip.inherited.letter": 122,
-      "component-binding.hip.inherited.parent": 335,
+      "component-binding.hip.inherited.letter": 120,
+      "component-binding.hip.inherited.parent": 331,
       "component-binding.hip.inherited.partner": 34,
-      "component-binding.hip.unbound": 36597
+      "component-binding.hip.unbound": 36603
     },
     "pairs": {
       "pairs.duplicate-row": 1,

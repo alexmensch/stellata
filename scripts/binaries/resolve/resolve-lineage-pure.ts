@@ -41,6 +41,7 @@ const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   position_match_sibling_claimed: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
   hip_of_disjoint_star: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
   hip_manifest_elsewhere: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  hip_not_hipparcos_reference: 'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
   position_match_primary_source: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
 };
 
@@ -162,6 +163,7 @@ export function resolveCounts(lines: readonly LineageLine[]) {
     position_match_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-sibling-claimed')],
     hip_of_disjoint_star_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-of-disjoint-star')],
     hip_manifest_elsewhere_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-manifest-elsewhere')],
+    hip_not_hipparcos_reference_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-not-hipparcos-reference')],
     position_match_primary_source_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-primary-source')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };

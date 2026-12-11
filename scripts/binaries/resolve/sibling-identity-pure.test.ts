@@ -3,7 +3,9 @@ import { componentKey } from '../component-tokens-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
 import { componentsOf, type DecomposedPair } from './components-pure';
 import { decomposed, indices, xid } from './resolve-fixture';
-import { refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars } from './sibling-identity-pure';
+import {
+  HIPPARCOS_REFERENCE_MATCH_ARCSEC, placeHipsOnHipparcosReference, refuseCrosswalkHipsTheManifestPlaces, refuseHipsOfDisjointStars,
+} from './sibling-identity-pure';
 
 const WDS = '08159-3056';
 const A_SOURCE = '5548310466041819392';
@@ -203,5 +205,51 @@ describe('refuseCrosswalkHipsTheManifestPlaces', () => {
     expect(refuseCrosswalkHipsTheManifestPlaces(pairs('simbad_xid'), ix).refused).toEqual([]);
     const elsewhere = indices({ hipToGaia: new Map([[HIP_B, CROSSWALK]]), hipToManifestGaia: new Map([[HIP_B, '1']]) });
     expect(refuseCrosswalkHipsTheManifestPlaces(pairs('ccdm_hip'), elsewhere).refused).toEqual([]);
+  });
+});
+
+describe('placeHipsOnHipparcosReference', () => {
+  const OPH = '17153-2636';
+  const A = '4109030160308320128';
+  const B = '4109030160308317312';
+  const C = '4109034455276324608';
+  const HIP_OPH = 84405;
+  const oph = (bSource: string = B) => [
+    decomposed(wdsPair({ wdsId: OPH, components: 'AB' }), {
+      primary: { gaiaSourceId: A, resolveVia: 'simbad_xid', hip: HIP_OPH, hd: 155885 },
+      secondary: { gaiaSourceId: bSource, resolveVia: 'simbad_xid' },
+    }),
+    decomposed(wdsPair({ wdsId: OPH, components: 'AC' }), {
+      primary: { gaiaSourceId: A, resolveVia: 'simbad_xid', hip: HIP_OPH, hd: 155885 },
+      secondary: { gaiaSourceId: C, resolveVia: 'simbad_xid', hip: 84478, hd: 156026 },
+    }),
+  ];
+  const reference = (letter: string, matchArcsec: number) => indices({
+    hipToGaia: new Map([[HIP_OPH, B]]),
+    hipMatchArcsec: new Map([[HIP_OPH, matchArcsec]]),
+    hipReferenceComponent: new Map([[HIP_OPH, letter]]),
+  });
+  const labels = (pairs: readonly DecomposedPair[]) =>
+    componentsOf(pairs).map((c) => `${c.component}:${c.hip?.value ?? '-'}:${c.hd ?? '-'}`);
+
+  it('moves HIP 84405 and HD 155885 off 36 Oph A onto B, which Hipparcos names and Gaia matches at 0.015″', () => {
+    const r = placeHipsOnHipparcosReference(oph(), reference('B', 0.0148));
+    expect(labels(r.pairs)).toEqual(['A:-:-', 'B:84405:155885', 'A:-:-', 'C:84478:156026']);
+    expect(r.refused.map((x) => [x.gate, x.pair.components, x.component, x.hip])).toEqual([
+      ['hip_not_hipparcos_reference', 'AB', 'A', HIP_OPH], ['hip_not_hipparcos_reference', 'AC', 'A', HIP_OPH],
+    ]);
+  });
+
+  it('leaves the HIP where the match is not tight, or Gaia gives the source to two letters', () => {
+    expect(placeHipsOnHipparcosReference(oph(), reference('B', HIPPARCOS_REFERENCE_MATCH_ARCSEC)).refused).toEqual([]);
+    expect(placeHipsOnHipparcosReference(oph(A), indices({
+      hipToGaia: new Map([[HIP_OPH, A]]), hipMatchArcsec: new Map([[HIP_OPH, 0.01]]), hipReferenceComponent: new Map([[HIP_OPH, 'B']]),
+    })).refused).toEqual([]);
+  });
+
+  it('leaves a HIP already on the reference letter', () => {
+    expect(placeHipsOnHipparcosReference(oph(), indices({
+      hipToGaia: new Map([[HIP_OPH, A]]), hipMatchArcsec: new Map([[HIP_OPH, 0.01]]), hipReferenceComponent: new Map([[HIP_OPH, 'A']]),
+    })).refused).toEqual([]);
   });
 });

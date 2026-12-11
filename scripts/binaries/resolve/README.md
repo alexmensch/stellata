@@ -47,8 +47,9 @@ scripts/binaries/resolve/
                                sourceClaimedByDisjointLetter, the guard
                                on a manifest source (manifest HIP and
                                CCDM routes);
-                               refuseHipsOfDisjointStars, the post-audit
-                               HIP check (#a-hip-follows-its-star).
+                               refuseHipsOfDisjointStars and
+                               placeHipsOnHipparcosReference, the post-audit
+                               HIP checks (#a-hip-follows-its-star).
   propagate-pure.ts            propagateWithinSystem,
                                propagateBlendIdentity,
                                seedSynthesizedComponentBindings,
@@ -94,7 +95,7 @@ parent folder's `build-binaries.test.ts`.
 5. `auditBindingIntegrity` over the seeded components, then
    `enforceBindingVerdicts`, which re-runs the propagations over the systems
    it touched.
-6. `refuseHipsOfDisjointStars`, then `refuseCrosswalkHipsTheManifestPlaces` ([A HIP follows its star](#a-hip-follows-its-star)).
+6. `refuseHipsOfDisjointStars`, `refuseCrosswalkHipsTheManifestPlaces`, then `placeHipsOnHipparcosReference` ([A HIP follows its star](#a-hip-follows-its-star)).
 
 A pass reaches a component through its pair. One that works per component
 iterates `working(pairs).components`, a view of the same drafts in pair
@@ -157,7 +158,7 @@ joins the stage to component-binding and promotion on the key.
 | Code | Written for |
 | --- | --- |
 | `resolve.tier.<tag>` | every component of every decomposing pair row, once: its `resolve_via` ([What each tier decides](#what-each-tier-decides)), underscores as dashes, with its Gaia source and `hip:` in `params`; a rebound component carries its donor's tier |
-| `resolve.refused.<gate>` | each candidate a Stage 2 gate refused (`Stage2Refusal`), its `hip:` in `params`: `orb6-hip-off-coord`, `manifest-hip-sibling-claimed`, `ccdm-sibling-owned`, `position-match-sibling-claimed`, `hip-of-disjoint-star`, `hip-manifest-elsewhere`; or its bare Gaia source: `position-match-primary-source` |
+| `resolve.refused.<gate>` | each candidate a Stage 2 gate refused (`Stage2Refusal`), its `hip:` in `params`: `orb6-hip-off-coord`, `manifest-hip-sibling-claimed`, `ccdm-sibling-owned`, `position-match-sibling-claimed`, `hip-of-disjoint-star`, `hip-manifest-elsewhere`, `hip-not-hipparcos-reference`; or its bare Gaia source: `position-match-primary-source` |
 | `resolve.audit.<shape>.<verdict>.<part>` | each component holding a binding an audit verdict weighed (`verdictTouches`), as `won` (it keeps the source), `refused` (it loses it) or `skipped` (unchanged); `params` carry the verdict's `wds`, `contested` label, `reference` letter and `reference_gaia`, `winner`, and the component's own `gaia` |
 
 A `refused` part and every gate code are in the refusal role. The stage
@@ -205,7 +206,7 @@ cleaner one would move a row; changing one is a correctness item of its own:
 
 `resolveCounts` returns the count-snapshot keys this stage's code alone
 produces — `manifest_hip_sibling_claimed_rejected`, `ccdm_sibling_owned_rejected`, `position_match_sibling_claimed_rejected`,
-`position_match_primary_source_rejected`, `hip_of_disjoint_star_rejected`, `hip_manifest_elsewhere_rejected` and the seven binding-integrity keys
+`position_match_primary_source_rejected`, `hip_of_disjoint_star_rejected`, `hip_manifest_elsewhere_rejected`, `hip_not_hipparcos_reference_rejected` and the seven binding-integrity keys
 — folded from the resolve stage's lines ([Resolve lineage](#resolve-lineage)).
 The snapshot's other
 `resolve` keys also count Stage 3's work, so Stage 3's `stage3Counts` returns
@@ -273,6 +274,17 @@ component holding the cross-walk's source loses the HIP when the manifest
 binds it to another source a component of the system holds, related letter
 or not. 03424-8001: HIP 17321 (HD 24428) leaves B and Ba for Bb, the source
 the manifest binds. Counted `hip_manifest_elsewhere_rejected`.
+
+Last, `placeHipsOnHipparcosReference` applies [§ 9's order of witnesses](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it):
+where Hipparcos's own record names the component a double-star entry's
+astrometry refers to (`hipparcosReference`, `../load/`), Gaia's HIP
+cross-match lands on that letter's source within 0.1″
+(`HIPPARCOS_REFERENCE_MATCH_ARCSEC`) and no other letter of the system holds
+the source, every other letter's copy of the HIP leaves, with its HD, and
+lands on the letter holding the source if it has none. 36 Oph (17153-2636):
+HIP 84405 and HD 155885 leave A for B. Eight systems today. Counted
+`hip_not_hipparcos_reference_rejected`. Where any of the three is missing the
+HIP stays as bound.
 
 ## The binding-integrity audit
 
