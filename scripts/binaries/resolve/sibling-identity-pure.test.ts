@@ -252,6 +252,28 @@ describe('placeHipsOnHipparcosReference', () => {
     expect(() => placeHipsOnHipparcosReference(clash, reference('B', 0.0148))).toThrow(/HIP 84405 arrives on a component holding HIP 1/);
   });
 
+  it('drops B and Ba\'s copies of HIP 14194 and its HD while A, the reference letter, keeps them', () => {
+    const SYS = '03030-0205';
+    const A_SRC = '5186859453068675456';
+    const B_SRC = '5186859453068675712';
+    const copy = { hip: 14194, hd: 18975 };
+    const pairs = [
+      decomposed(wdsPair({ wdsId: SYS, components: 'AB' }), {
+        primary: { gaiaSourceId: A_SRC, resolveVia: 'simbad_xid', ...copy },
+        secondary: { gaiaSourceId: B_SRC, resolveVia: 'simbad_xid', ...copy },
+      }),
+      decomposed(wdsPair({ wdsId: SYS, components: 'Ba,Bb' }), {
+        primary: { gaiaSourceId: B_SRC, resolveVia: 'simbad_xid', ...copy },
+        secondary: { gaiaSourceId: B_SRC, resolveVia: 'position_pm' },
+      }),
+    ];
+    const r = placeHipsOnHipparcosReference(pairs, indices({
+      hipToGaia: new Map([[14194, A_SRC]]), hipMatchArcsec: new Map([[14194, 0.0007]]), hipReferenceComponent: new Map([[14194, 'A']]),
+    }));
+    expect(labels(r.pairs)).toEqual(['A:14194:18975', 'B:-:-', 'Ba:-:-', 'Bb:-:-']);
+    expect(r.refused.map((x) => x.component)).toEqual(['B', 'Ba']);
+  });
+
   it('leaves a HIP already on the reference letter', () => {
     expect(placeHipsOnHipparcosReference(oph(), indices({
       hipToGaia: new Map([[HIP_OPH, A]]), hipMatchArcsec: new Map([[HIP_OPH, 0.01]]), hipReferenceComponent: new Map([[HIP_OPH, 'A']]),
