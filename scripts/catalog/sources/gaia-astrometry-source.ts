@@ -1,4 +1,4 @@
-// Gaia DR3 5p astrometry: the row schema, its parse, and the declared table.
+// Gaia DR3 astrometry: the row schema, its parse, and the declared table.
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { defineSource, type Declared } from '../../util/sources/source';
@@ -14,10 +14,7 @@ export type GaiaFittedSolution =
 
 export type GaiaSolution = { readonly kind: 'two-parameter' } | GaiaFittedSolution;
 
-/** 5p astrometry row from `data/gaia/gaia_dr3_astrometry.tsv`.
- *  ra/dec are at J2016.0. `parallaxMas === null` marks a 2p
- *  (position-only) solution — Gaia detected the source but could not
- *  fit parallax + PM. */
+/** One row of `data/gaia/gaia_dr3_astrometry.tsv`, ra/dec at J2016.0; which fit it carries is `solution`. */
 export interface GaiaAstrometryRow {
   solution: GaiaSolution;
   eclLatDeg: number;
