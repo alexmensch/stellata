@@ -5,6 +5,9 @@ import {
   orbitChainExemption,
   overlapLabel,
   physicalOverlaps,
+  shippedPosition,
+  type OverlapExemption,
+  type OverlapPosition,
   type OverlapRecord,
 } from './overlap-gate-pure';
 import { enterPhase } from '../record/record-phase';
@@ -14,65 +17,72 @@ function star(x: number, physicalRadius = 1): OverlapRecord {
 }
 
 const none = () => false;
+const asStored: OverlapPosition = ({ x, y, z }) => ({ x, y, z });
+
+function gate(records: OverlapRecord[], exempt: OverlapExemption = none, position = shippedPosition) {
+  return physicalOverlaps(enterPhase('sorted', records), position, exempt);
+}
 
 describe('physicalOverlaps', () => {
   it('never counts a no-light record, whose radius is no measurement', () => {
     const dark: OverlapRecord = { ...star(5, Number.NaN), flags: FLAG_NO_LIGHT };
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), dark, star(5)]), none)).toEqual([[0, 2]]);
+    expect(gate([star(5), dark, star(5)])).toEqual([[0, 2]]);
   });
 
   it('flags two stars whose discs intersect', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(0), star(1.5 * R_SUN_PC)]), none)).toEqual([[0, 1]]);
+    expect(gate([star(0), star(1.5 * R_SUN_PC)])).toEqual([[0, 1]]);
   });
 
   it('flags two unrelated records on one spot', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), star(5)]), none)).toEqual([[0, 1]]);
+    expect(gate([star(5), star(5)])).toEqual([[0, 1]]);
   });
 
   it('passes stars just clear of each other', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(0), star(2.01 * R_SUN_PC)]), none)).toEqual([]);
+    expect(gate([star(0), star(2.01 * R_SUN_PC)])).toEqual([]);
   });
 
   it('measures reach from the sum of both radii', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(0, 100), star(100.5 * R_SUN_PC, 1)]), none))
+    expect(gate([star(0, 100), star(100.5 * R_SUN_PC, 1)]))
       .toEqual([[0, 1]]);
   });
 
-  it('judges the 32-bit positions catalog.bin ships, not the build\'s 64-bit ones', () => {
+  it('judges the positions its caller gives', () => {
     const oneAuPc = 1 / 206264.806;
-    expect(physicalOverlaps(enterPhase('sorted', [star(1000), star(1000 + oneAuPc)]), none)).toEqual([[0, 1]]);
+    const apart = [star(1000), star(1000 + oneAuPc)];
+    expect(gate(apart, none, shippedPosition)).toEqual([[0, 1]]);
+    expect(gate(apart, none, asStored)).toEqual([]);
   });
 
   it('returns index pairs in record order whatever the sweep order', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(3 * R_SUN_PC), star(2.5 * R_SUN_PC)]), none))
+    expect(gate([star(3 * R_SUN_PC), star(2.5 * R_SUN_PC)]))
       .toEqual([[0, 1]]);
   });
 });
 
 describe('orbitChainExemption', () => {
   it('exempts a collocated pair a renderable orbit animates apart', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), star(5)]), orbitChainExemption([[1, 0]])))
+    expect(gate([star(5), star(5)], orbitChainExemption([[1, 0]])))
       .toEqual([]);
   });
 
   it('exempts only the orbit pair, not a third star on the same spot', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), star(5), star(5)]), orbitChainExemption([[0, 1]])))
+    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1]])))
       .toEqual([[0, 2], [1, 2]]);
   });
 
   it('exempts a chain of orbits, ancestor against descendant', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), star(5), star(5)]), orbitChainExemption([[0, 1], [1, 2]])))
+    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1], [1, 2]])))
       .toEqual([]);
   });
 
   it('flags two siblings of one primary on one spot', () => {
-    expect(physicalOverlaps(enterPhase('sorted', [star(5), star(5), star(5)]), orbitChainExemption([[0, 1], [0, 2]])))
+    expect(gate([star(5), star(5), star(5)], orbitChainExemption([[0, 1], [0, 2]])))
       .toEqual([[1, 2]]);
   });
 
   it('flags members of two separate hierarchies on one spot', () => {
     const records = [star(5), star(5), star(5), star(5)];
-    expect(physicalOverlaps(enterPhase('sorted', records), orbitChainExemption([[0, 1], [2, 3]])))
+    expect(gate(records, orbitChainExemption([[0, 1], [2, 3]])))
       .toEqual([[0, 2], [0, 3], [1, 2], [1, 3]]);
   });
 });

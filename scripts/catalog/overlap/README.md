@@ -8,8 +8,10 @@ catalogue — whatever placement rule put them there.
 ```
 scripts/catalog/overlap/
   overlap-gate-pure.ts (+ test)   physicalOverlaps: record pairs closer than
-                                  the sum of their radii, less those an orbit
-                                  chain separates; orbitChainExemption, the
+                                  the sum of their radii at the positions its
+                                  caller gives, less those an orbit chain
+                                  separates; shippedPosition, catalog.bin's
+                                  32-bit position; orbitChainExemption, the
                                   exemption; overlapLabel, a record's name
                                   in the build log.
   overlap-lineage-pure.ts         OVERLAP_CODES, overlapLineageLines and
@@ -22,8 +24,9 @@ scripts/catalog/overlap/
 
 After the record sort, build-catalog counts every pair of records whose
 centres sit closer than the sum of their physical radii — a star drawn inside
-another — at the 32-bit positions `catalog.bin` ships, where two records the
-build keeps 1 AU apart at 1 kpc collapse onto one point. A
+another — at the positions its caller gives. build-catalog passes
+`shippedPosition`, the 32-bit positions `catalog.bin` ships, where two records
+the build keeps 1 AU apart at 1 kpc collapse onto one point. A
 [no-light record](/src/catalog-format/record/README.md#no-light-records) is
 drawn nowhere and has no radius, so it is in no pair.
 
