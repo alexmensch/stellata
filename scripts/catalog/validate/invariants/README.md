@@ -129,10 +129,10 @@ listing moves it to a secondary.
   ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
 - **Reads:** `catalog.bin` with its search index (HD and HR resolve there),
   `multiples.tsv` (per-component HIP and HD), the manifest.
-- **Folds in:** retires `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (promoted companions
-  whose HIP resolves to another record) and the HD, HR and HIP rows of
-  `naming-duplicates.tsv`. The corpus-wide "no two corpus records share a
-  HIP" check stays as the corpus's own guard.
+- **Folds in:** retires the HD, HR and HIP rows of `naming-duplicates.tsv`.
+  Two zero-pins stay: `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (no promoted companion's
+  HIP resolves to another record) and the corpus-wide "no two corpus records
+  share a HIP" check.
 - **Needs first:** a blend mark on the record format. Until it exists, every
   shared number counts.
 - **Mechanism beads:** `stellata-hooj.46.4` (close pairs whose cross-index
