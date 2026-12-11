@@ -4,6 +4,7 @@ import { fold } from '../../util/counts/tally-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 import { readTable, readTableLines, type TableSpec } from '../../util/tsv/table-pure';
 import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';
+import { declaredParams, type ParamDeclarations } from './reason-codes/code-params-pure';
 
 export const LINEAGE_ROLES = ['outcome', 'refused'] as const;
 export type LineageRole = (typeof LINEAGE_ROLES)[number];
@@ -101,16 +102,19 @@ export interface RowCoder<B extends string> {
   readonly stage: string;
   code(branch: B): string;
   roleOf(code: string): LineageRole;
+  declaredParams(code: string): ParamDeclarations | undefined;
 }
 
-/** A row of `codes`' stage, its role its code's declared one and its evidence `evidenceTexts`': the one way a stage builds its rows. */
+/** A row of `codes`' stage, its role its code's declared one, its params checked against and ordered by its code's declaration when it has one, and its evidence `evidenceTexts`': the one way a stage builds its rows. */
 export function stageRow<B extends string>(
   codes: RowCoder<B>, key: string, branch: B, params: LineageParams,
   evidence: readonly string[],
 ): LineageRow {
   const code = codes.code(branch);
+  const declared = codes.declaredParams(code);
+  const written = declared === undefined ? params : declaredParams(declared, params, `${code} (key ${key})`);
   return {
-    stage: codes.stage, key, role: codes.roleOf(code), code, params: paramsText(params), evidence: evidenceTexts(key, evidence),
+    stage: codes.stage, key, role: codes.roleOf(code), code, params: paramsText(written), evidence: evidenceTexts(key, evidence),
   };
 }
 
