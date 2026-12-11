@@ -32,9 +32,15 @@ export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows exte
   readonly params?: ParamDeclarations;
 }
 
+/** A param name is a column name, and a name starting with a letter keeps object key order its declaration order. */
+const PARAM_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
+
 export function withParams<D extends CodeDeclaration, const P extends ParamDeclarations>(
   declaration: D, params: P,
 ): Omit<D, 'params'> & { readonly params: P } {
+  for (const name of Object.keys(params)) {
+    if (!PARAM_NAME.test(name)) throw new Error(`param "${name}" is not a lowercase snake_case word`);
+  }
   return { ...declaration, params };
 }
 

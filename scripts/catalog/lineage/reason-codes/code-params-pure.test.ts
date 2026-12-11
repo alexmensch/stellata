@@ -80,3 +80,11 @@ describe('stageRow over a code that declares its params', () => {
     expect(stageRow(codes, 'k', 'undeclared', { b: '1', a: '2' }, []).params).toBe('{"b":"1","a":"2"}');
   });
 });
+
+describe('withParams', () => {
+  it('refuses a param name that is not lowercase snake_case', () => {
+    for (const name of ['2', 'Absmag', 'class-index', '_x', 'a__b']) {
+      expect(() => withParams(outcomeCode('A code.'), { [name]: textParam() })).toThrow(`param "${name}"`);
+    }
+  });
+});

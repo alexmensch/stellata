@@ -48,7 +48,8 @@ A code declares its `params` at runtime beside its description
 (`withParams(outcomeCode(…), { absmag: decimalParam(4), clamp:
 optional(enumParam(RADIUS_CLAMPS)) })`): each param's name, its type — free
 `text`, a `decimal` written to a fixed number of places, or an `enum` over a
-value list — and whether it is optional. That declaration is the one owner:
+value list — and whether it is optional. A param name is lowercase
+snake_case, which `withParams` checks. That declaration is the one owner:
 
 - **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
   the object a branch's rows carry, an enum param typed as its value union,
