@@ -51,10 +51,13 @@ The RUWE threshold is `GAIA_RUWE_UNRELIABLE_THRESHOLD` from
 
 **A comparison of two Gaia parallaxes keeps a step only where both rows took
 it** (`onCommonFooting`): the zero-point where both are in its range, the
-inflation where both are, otherwise each side's published value. A row
-outside a step's range still carries Gaia's bias or under-stated error, just
-unmodelled, so correcting one side alone opens a gap neither measurement
-shows: γ¹ For B alone taking −0.023 mas moved the pair's parallax gap from
-2.56σ to 3.10σ. Binaries Stage 5 compares every pair of Gaia rows this way
+inflation where both are, otherwise each side's published value. For the
+zero-point this is forced: a row outside its range still carries Gaia's bias,
+just unmodelled, so correcting one side alone opens a gap neither measurement
+shows — γ¹ For B alone taking −0.023 mas moved the pair's parallax gap from
+2.56σ to 3.10σ. The inflation cannot open a gap, since one side's larger error
+only widens the combined one; it is matched by decision, so that every
+quantity in a comparison stands on one footing, and a side the inflation
+reaches alone compares on its published, stricter error. Binaries Stage 5 compares every pair of Gaia rows this way
 ([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows)); a single
 row's distance keeps both steps.
