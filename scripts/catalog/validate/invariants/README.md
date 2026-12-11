@@ -89,11 +89,13 @@ count is pinned by its follow-up bead at the build its test first runs on.
 
 One Gaia source, one record; one star's light, one drawn point.
 
-- **One violation:** a pair of drawn records that are one star — two records
-  bound to one Gaia source, or a record bound to no source whose position and
-  brightness are a source another record already draws (the unnamed
+- **One violation:** a pair of drawn records that are one star where no
+  shared identifier reveals it: a record bound to no source whose position
+  and brightness are a source another record already draws (the unnamed
   magnitude-term row left behind when a named record binds the wrong star of
-  a pair).
+  a pair). Two records bound to one Gaia source share an identifier, so rule 3
+  counts them; this rule's check leaves out every pair that shares a binding,
+  and a test in the shared module holds that no pair is a row of both.
 - **Reads:** `catalog.bin`, the membership manifest (each record's binding).
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
