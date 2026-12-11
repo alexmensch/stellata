@@ -19,7 +19,9 @@ export interface CalibratedGaiaRow extends GaiaAstrometryRow {
   readonly parallaxCalibration: GaiaParallaxCalibration;
 }
 
-export function calibrateGaiaRow(row: GaiaAstrometryRow): CalibratedGaiaRow {
+export type PublishedGaiaRow = GaiaAstrometryRow & { readonly parallaxCalibration?: never };
+
+export function calibrateGaiaRow(row: PublishedGaiaRow): CalibratedGaiaRow {
   if (row.solution.kind === 'two-parameter' || row.parallaxMas === null) {
     const calibrated: CalibratedGaiaRow = { ...row, parallaxCalibration: { kind: 'no-parallax' } };
     return Object.freeze(calibrated);
