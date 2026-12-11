@@ -12,6 +12,7 @@ import { EV_MAX_STOPS, EV_STEP_STOPS, steppedEv } from '../../hdr/exposure/expos
 import { DETAIL_LEVELS } from '../../scene/declutter/scene-elements';
 import { fmtDist, onUnitChange, getUnit } from '../../ui/distance-util';
 import { bindStopControl, syncStopControl } from '../../ui/stop-control';
+import { evTrimFrozen, trimEv } from '../../ui/ev-trim';
 import { bindConstellationTypeahead } from '../../typeahead/constellation-typeahead';
 
 const SPECT_LABELS: { key: string; label: string; bit: number }[] = [
@@ -53,6 +54,8 @@ export function evLabel(ev: number, effectiveLimitMag: number): string {
   return `${stops} EV · stars to m ${effectiveLimitMag.toFixed(1)}`;
 }
 
+const EV_FROZEN_TITLE = 'Chart mode is non-photometric: exposure does not apply';
+
 export function bindControls(stellata: Stellata) {
   const distMin = document.getElementById('dist-min') as HTMLInputElement;
   const distMax = document.getElementById('dist-max') as HTMLInputElement;
@@ -70,6 +73,8 @@ export function bindControls(stellata: Stellata) {
   const exag = document.getElementById('exag') as HTMLInputElement;
   const ev = document.getElementById('ev') as HTMLInputElement;
   const evReadout = document.getElementById('ev-readout')!;
+  const evReset = document.getElementById('ev-reset') as HTMLButtonElement;
+  const evRow = document.getElementById('ev-row')!;
 
   distMin.max = String(SLIDER_STEPS);
   distMax.max = String(SLIDER_STEPS);
@@ -157,10 +162,10 @@ export function bindControls(stellata: Stellata) {
   // the grid (stepUp accumulation), and 0 is the value the readout
   // formats without a sign.
   ev.addEventListener('input', () => {
-    stellata.exposure.setEv(steppedEv(Number(ev.value), 0));
+    trimEv(stellata, steppedEv(Number(ev.value), 0));
   });
-  document.getElementById('ev-reset')!.addEventListener('click', () => {
-    stellata.exposure.setEv(0);
+  evReset.addEventListener('click', () => {
+    trimEv(stellata, 0);
   });
 
   // Reverse sync: any filter change (user input, URL restore, presets) updates
@@ -200,6 +205,10 @@ export function bindControls(stellata: Stellata) {
 
     const evVal = stellata.exposure.getEv();
     if (Math.abs(Number(ev.value) - evVal) > 1e-6) ev.value = String(evVal);
+    const evFrozen = evTrimFrozen(f);
+    ev.disabled = evFrozen;
+    evReset.disabled = evFrozen;
+    evRow.title = evFrozen ? EV_FROZEN_TITLE : '';
     syncEvReadout();
   };
 
@@ -207,7 +216,10 @@ export function bindControls(stellata: Stellata) {
   // mutation events the rest of the panel syncs on. Write-on-change keeps
   // it off the per-frame DOM path.
   const syncEvReadout = () => {
-    const text = evLabel(stellata.exposure.getEv(), stellata.exposure.getEffectiveLimitMag());
+    const text = evLabel(
+      stellata.exposure.getEv(),
+      stellata.exposure.getEffectiveLimitMag(stellata.filters.getFilter().chart),
+    );
     if (evReadout.textContent !== text) evReadout.textContent = text;
   };
 

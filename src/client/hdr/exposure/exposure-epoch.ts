@@ -60,6 +60,10 @@ export function cullMagFor(limitMag: number): number {
   return thresholdMagFor(limitMag, EV_MAX_STOPS) + SOFT_TAPER_MARGIN_MAG;
 }
 
+declare const drawCutoffBrand: unique symbol;
+/** Produced only by `drawCutoffMag` below — never cast a number to it. */
+export type DrawCutoffMag = number & { readonly [drawCutoffBrand]: true };
+
 /**
  * The taper's far endpoint: past this the fragment shaders emit nothing
  * at all. A **conservative prefilter**, not a visibility test — at the
@@ -75,8 +79,8 @@ export function drawCutoffMag(
   limitMag: number,
   thresholdMag: number,
   chart: boolean,
-): number {
-  return chart ? limitMag : thresholdMag + SOFT_TAPER_MARGIN_MAG;
+): DrawCutoffMag {
+  return (chart ? limitMag : thresholdMag + SOFT_TAPER_MARGIN_MAG) as DrawCutoffMag;
 }
 
 /** The default instrument at EV 0 on an unadapted frame — every light
