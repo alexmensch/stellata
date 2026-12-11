@@ -20,7 +20,7 @@ import { ARCSEC_PER_DEG } from '../../../src/astro-core/astronomy-constants';
 import { pushTo } from '../../util/map-buckets-pure';
 import type { ComponentKey } from '../component-tokens-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import { calibrateGaiaRow, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import { calibrateGaiaRows, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 
 export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmIndex {
   const hipToCcdm = new Map<number, string>();
@@ -202,5 +202,5 @@ export function biSystem(rows: readonly BiRow[], wdsId = BI_WDS): DecomposedPair
 }
 
 export function astrometryMap(rows: readonly GaiaAstrometryRow[]): Map<string, CalibratedGaiaRow> {
-  return new Map(rows.map((r) => [r.ref.row, calibrateGaiaRow(r)]));
+  return calibrateGaiaRows(rows.map((r) => [r.ref.row, r] as const));
 }

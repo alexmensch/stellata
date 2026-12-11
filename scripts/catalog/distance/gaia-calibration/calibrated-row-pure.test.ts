@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
-import { calibrateGaiaRow, onCommonFooting, type CalibratedGaiaRow } from './calibrated-row-pure';
+import { calibrateGaiaRow, calibrateGaiaRows, onCommonFooting, type CalibratedGaiaRow } from './calibrated-row-pure';
 import { elBadryF } from './error-inflation-pure';
 
 describe('calibrateGaiaRow', () => {
@@ -30,6 +30,16 @@ describe('calibrateGaiaRow', () => {
 
   it('refuses, at compile time, a row already calibrated', () => {
     expectTypeOf<CalibratedGaiaRow>().not.toMatchTypeOf<Parameters<typeof calibrateGaiaRow>[0]>();
+  });
+});
+
+describe('calibrateGaiaRows', () => {
+  it('calibrates every row under its own key', () => {
+    const published = gaiaAstrometryRow({ parallaxMas: 10, parallaxErrorMas: 0.02, gMag: 13.1 });
+    const rows = calibrateGaiaRows([['1', published], ['2', gaiaAstrometryRow({ gMag: 12 })]]);
+    expect([...rows.keys()]).toEqual(['1', '2']);
+    expect(rows.get('1')).toEqual(calibrateGaiaRow(published));
+    expect(rows.get('2')?.parallaxCalibration).toEqual({ kind: 'no-parallax' });
   });
 });
 

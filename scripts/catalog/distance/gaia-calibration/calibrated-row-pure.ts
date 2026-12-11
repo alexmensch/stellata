@@ -39,6 +39,12 @@ export function calibrateGaiaRow(row: PublishedGaiaRow): CalibratedGaiaRow {
   return Object.freeze(calibrated);
 }
 
+export function calibrateGaiaRows(rows: Iterable<readonly [string, PublishedGaiaRow]>): Map<string, CalibratedGaiaRow> {
+  const calibrated = new Map<string, CalibratedGaiaRow>();
+  for (const [sourceId, row] of rows) calibrated.set(sourceId, calibrateGaiaRow(row));
+  return calibrated;
+}
+
 export interface FootedParallax {
   readonly parallaxMas: number;
   readonly parallaxErrorMas: number | null;
