@@ -30,6 +30,10 @@ distribution are [extension points](#extension-points).
 | **astro-core** | shared physics and primitives | itself |
 | **viewer** | its exporters, the wire layouts, the display-name composer, the float32 packing check, ingestion tests, and the browser app | itself, catalogue-interface, astro-core |
 | **bakers** | the offline bakes that write the assets no SID names: the dust grid, textures, surface meshes | itself, astro-core |
+| **build tooling** | the step table and runner, artefact emission, stamps and source declarations (`scripts/pipeline/`, `scripts/util/`) | itself, astro-core |
+
+Every step is written with the build tooling, so the catalogue, the viewer's
+exporters and the bakers all import it; it imports none of them.
 
 astro-core never depends on the catalogue: a module generated from a built
 catalogue belongs to whichever side measured it.
@@ -63,9 +67,12 @@ scripts/catalogue-store/    catalogue: store writer, build:store assembly,
 scripts/viewer-export/      viewer: exporters, packing check, ingestion tests
 ```
 
-Each is a tree of its own in `/scripts/util/source-trees.ts`, with its row in
-the boundary test's table ([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)),
-so the import rules above are checked by a test from the first file. The
+Each becomes a tree of its own in `/scripts/util/source-trees.ts`, with its
+row in the boundary test's table ([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)),
+in the change that lands its first file, so the import rules above are
+checked by a test from that file on. The build tooling is carved out of
+`scripts/` as a tree in the change that lands the first exporter, which is
+the first module that may import the tooling and not the generators. The
 viewer's exporters never import the catalogue's code, and the catalogue
 never imports an exporter.
 
