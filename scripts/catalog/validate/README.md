@@ -9,8 +9,8 @@ cross-language parser parity.
 
 ```
 scripts/catalog/validate/
-  verify-catalog.ts               Structural + invariant checks over a
-                                  built catalog.bin. Excluded from the
+  verify-catalog.ts               Diagnostic printout over a built
+                                  catalog.bin; asserts nothing. Excluded from the
                                   vitest run (it is a CLI, not a test).
   validate-simbad-sample.ts       pnpm run validate:simbad — cross-checks a
     (+ test)                      built catalog against the frozen SIMBAD
