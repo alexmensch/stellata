@@ -104,7 +104,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `pm_rescue_source` | tag `NULL` | `PM_RESCUE_VIA_VALUES`; NULL where no rescue answered |
 | `v_mag_sol` | float64 `NULL` | apparent Johnson V as measured |
 | `v_mag_sol_source` | tag `NULL` | `V_VIA_VALUES` |
-| `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); zero where the line misses the cube, NULL on no light |
+| `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); only the stretch of the line inside the cube contributes, so a line that misses it removed zero; NULL on no light |
 | `absmag` | float64 `NULL` | intrinsic, de-extincted — vantage-free; the viewer re-adds extinction per frame |
 | `ci` | float64 `NULL` | intrinsic B−V |
 | `ci_source` | tag `NULL` | `CI_VIA_VALUES` |
