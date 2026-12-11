@@ -5,28 +5,32 @@
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 451232.798,
       "finalDist": 1107.626,
-      "logRatio": -2.61
+      "logRatio": -2.61,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0356 ± 0.2643 mas) and the Lindegren 2021 zero-point lifts it to 0.0022 mas (S/N 0.01, RUWE 8.62), so the naive inversion runs to 451,233 pc. The photogeometric posterior returns 1,108 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:1831063138053073920",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 179459.366,
       "finalDist": 2574.858,
-      "logRatio": -1.843
+      "logRatio": -1.843,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0502 ± 0.1491 mas) and the Lindegren 2021 zero-point lifts it to 0.0056 mas (S/N 0.03, RUWE 7.1404), so the naive inversion runs to 179,459 pc. The photogeometric posterior returns 2,575 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:1994835979117594240",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 235690.317,
       "finalDist": 2000.225,
-      "logRatio": -2.071
+      "logRatio": -2.071,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0155 ± 0.3028 mas) and the Lindegren 2021 zero-point lifts it to 0.0042 mas (S/N 0.01, RUWE 17.4666), so the naive inversion runs to 235,690 pc. The photogeometric posterior returns 2,000 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:2055312588987471360",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 441190.66,
       "finalDist": 1197.556,
-      "logRatio": -2.566
+      "logRatio": -2.566,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.017 ± 0.2434 mas) and the Lindegren 2021 zero-point lifts it to 0.0023 mas (S/N 0.01, RUWE 16.7956), so the naive inversion runs to 441,191 pc. The photogeometric posterior returns 1,198 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:2073674467533440000",
@@ -41,56 +45,64 @@
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 55735.978,
       "finalDist": 1413.653,
-      "logRatio": -1.596
+      "logRatio": -1.596,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0004 ± 0.2321 mas) and the Lindegren 2021 zero-point lifts it to 0.0179 mas (S/N 0.07, RUWE 11.5211), so the naive inversion runs to 55,736 pc. The photogeometric posterior returns 1,414 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:3114729387073788928",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 314743.807,
       "finalDist": 2304.028,
-      "logRatio": -2.135
+      "logRatio": -2.135,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0467 ± 0.2131 mas) and the Lindegren 2021 zero-point lifts it to 0.0032 mas (S/N 0.01, RUWE 8.6145), so the naive inversion runs to 314,744 pc. The photogeometric posterior returns 2,304 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:3441342240981136128",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 144162.375,
       "finalDist": 1134.431,
-      "logRatio": -2.104
+      "logRatio": -2.104,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0331 ± 0.2756 mas) and the Lindegren 2021 zero-point lifts it to 0.0069 mas (S/N 0.02, RUWE 7.4169), so the naive inversion runs to 144,162 pc. The photogeometric posterior returns 1,134 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:393977079487969920",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 194570.038,
       "finalDist": 1006.083,
-      "logRatio": -2.286
+      "logRatio": -2.286,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0145 ± 0.4819 mas) and the Lindegren 2021 zero-point lifts it to 0.0051 mas (S/N 0.01, RUWE 22.3498), so the naive inversion runs to 194,570 pc. The photogeometric posterior returns 1,006 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:398834550052070272",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 232026.624,
       "finalDist": 3716.281,
-      "logRatio": -1.795
+      "logRatio": -1.795,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0196 ± 0.3988 mas) and the Lindegren 2021 zero-point lifts it to 0.0043 mas (S/N 0.01, RUWE 12.9416), so the naive inversion runs to 232,027 pc. The photogeometric posterior returns 3,716 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:454821853944586240",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 1169489.771,
       "finalDist": 3198.415,
-      "logRatio": -2.563
+      "logRatio": -2.563,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0235 ± 0.1147 mas) and the Lindegren 2021 zero-point lifts it to 0.0009 mas (S/N 0.01, RUWE 7.9977), so the naive inversion runs to 1,169,490 pc. The photogeometric posterior returns 3,198 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:4638467544702324864",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 528595.454,
       "finalDist": 9060.005,
-      "logRatio": -1.766
+      "logRatio": -1.766,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.045 ± 0.0226 mas) and the Lindegren 2021 zero-point lifts it to 0.0019 mas (S/N 0.07, RUWE 1.1151), so the naive inversion runs to 528,595 pc. The photogeometric posterior returns 9,060 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4651834616802932608",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 315004.884,
       "finalDist": 6059.937,
-      "logRatio": -1.716
+      "logRatio": -1.716,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0413 ± 0.0375 mas) and the Lindegren 2021 zero-point lifts it to 0.0032 mas (S/N 0.07, RUWE 1.012), so the naive inversion runs to 315,005 pc. The photogeometric posterior returns 6,060 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4655036845657109504",
@@ -113,14 +125,16 @@
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 857808.617,
       "finalDist": 7794.057,
-      "logRatio": -2.042
+      "logRatio": -2.042,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0444 ± 0.0203 mas) and the Lindegren 2021 zero-point lifts it to 0.0012 mas (S/N 0.05, RUWE 0.9019), so the naive inversion runs to 857,809 pc. The photogeometric posterior returns 7,794 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4659428084625280768",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 11302356.182,
       "finalDist": 1057.913,
-      "logRatio": -4.029
+      "logRatio": -4.029,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0397 ± 0.0268 mas) and the Lindegren 2021 zero-point lifts it to 0.0001 mas (S/N 0.00, RUWE 0.9861), so the naive inversion runs to 11,302,356 pc. The photogeometric posterior returns 1,058 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4660167682327779328",
@@ -175,14 +189,16 @@
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 71263.646,
       "finalDist": 796.581,
-      "logRatio": -1.952
+      "logRatio": -1.952,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0065 ± 0.7398 mas) and the Lindegren 2021 zero-point lifts it to 0.0140 mas (S/N 0.02, RUWE 39.4113), so the naive inversion runs to 71,264 pc. The photogeometric posterior returns 797 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:5718202398568454144",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 170358.309,
       "finalDist": 1329.505,
-      "logRatio": -2.108
+      "logRatio": -2.108,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0134 ± 0.2128 mas) and the Lindegren 2021 zero-point lifts it to 0.0059 mas (S/N 0.02, RUWE 10.2461), so the naive inversion runs to 170,358 pc. The photogeometric posterior returns 1,330 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:5736183158888276864",
@@ -197,49 +213,56 @@
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 180174.39,
       "finalDist": 918.659,
-      "logRatio": -2.293
+      "logRatio": -2.293,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0079 ± 0.67 mas) and the Lindegren 2021 zero-point lifts it to 0.0056 mas (S/N 0.01, RUWE 50.0204), so the naive inversion runs to 180,174 pc. The photogeometric posterior returns 919 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:5856575490251768704",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 87869.436,
       "finalDist": 977.337,
-      "logRatio": -1.954
+      "logRatio": -1.954,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0023 ± 0.4454 mas) and the Lindegren 2021 zero-point lifts it to 0.0114 mas (S/N 0.02, RUWE 27.1946), so the naive inversion runs to 87,869 pc. The photogeometric posterior returns 977 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:5942569084937842048",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 65682.593,
       "finalDist": 1877.719,
-      "logRatio": -1.544
+      "logRatio": -1.544,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0129 ± 0.2977 mas) and the Lindegren 2021 zero-point lifts it to 0.0152 mas (S/N 0.05, RUWE 16.9401), so the naive inversion runs to 65,683 pc. The photogeometric posterior returns 1,878 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:6074721242904770688",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 60119.155,
       "finalDist": 1186.197,
-      "logRatio": -1.705
+      "logRatio": -1.705,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0046 ± 0.3529 mas) and the Lindegren 2021 zero-point lifts it to 0.0166 mas (S/N 0.04, RUWE 24.16), so the naive inversion runs to 60,119 pc. The photogeometric posterior returns 1,186 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:648914587142166016",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 104365.213,
       "finalDist": 625.977,
-      "logRatio": -2.222
+      "logRatio": -2.222,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0239 ± 0.6092 mas) and the Lindegren 2021 zero-point lifts it to 0.0096 mas (S/N 0.01, RUWE 32.902), so the naive inversion runs to 104,365 pc. The photogeometric posterior returns 626 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:71551543811486336",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 40862.144,
       "finalDist": 1288.07,
-      "logRatio": -1.501
+      "logRatio": -1.501,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0147 ± 0.4721 mas) and the Lindegren 2021 zero-point lifts it to 0.0245 mas (S/N 0.05, RUWE 26.0234), so the naive inversion runs to 40,862 pc. The photogeometric posterior returns 1,288 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:83339957728648448",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 5687.552,
       "finalDist": 174.282,
-      "logRatio": -1.514
+      "logRatio": -1.514,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the calibrated DR3 parallax is 0.1758 ± 0.5160 mas (S/N 0.34, RUWE 25.0311), so the naive inversion runs to 5,688 pc. The photogeometric posterior returns 174 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     }
   ],
   "simbad": [
