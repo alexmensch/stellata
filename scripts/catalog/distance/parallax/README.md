@@ -121,10 +121,11 @@ place a member either.
 σ Orionis is the case the tier was built for. Its own source publishes no
 parallax at all and reads `ipd_frac_multi_peak` 37; HIP2 states 3.04 ± 8.92 mas
 (S/N 0.34), which the floor refuses. The same WDS root holds HIP 26551 D on its
-own clean 5p solution — 2.4744 ± 0.0622 mas, RUWE 1.0689, `ipd` 0 — inverting
-to 404.1 ± 10.2 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
+own clean 5p solution — 2.4744 ± 0.0622 mas published, RUWE 1.0689, `ipd` 0,
+2.5054 mas once the zero-point is applied (G 6.77, below El-Badry's
+inflation range) — inverting to 399.1 ± 9.9 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
 parallax, 387.5 ± 1.3 pc,
-agrees at 1.62 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
+agrees at 1.16 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
 
 <a id="the-tiers-reach-is-bounded-by-measurement-quality-not-by-our-request"></a>**The tier's reach is bounded by measurement quality, not by our request**, and
 the index counts that where it decides it rather than over the parked set —
@@ -133,10 +134,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,397<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,328<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,398<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,326<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
 | `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,706<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->2<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
@@ -245,7 +246,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->389<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->383<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 

@@ -51,8 +51,6 @@ describe('pair-member-parallax / the sibling a member borrows from', () => {
     expect(lookupPairMemberParallax(index, BLEND_SOURCE, 26549)).toEqual({
       sourceId: SIBLING_SOURCE, mas: sibling.parallaxMas, errMas: SIBLING_ERR, ref: sibling.ref,
     });
-    // 1000 / 2.4744 = 404.1 pc, against the 328.9 the S/N floor refused.
-    expect(1000 / SIBLING_PLX).toBeCloseTo(404.14, 2);
   });
 
   it('reaches a member by its own HIP as well as its own source_id — the '

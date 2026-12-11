@@ -196,8 +196,8 @@ Constants in `distance-overrides-pure.ts`:
 | `LMC_PARALLAX_CONSISTENCY_SIGMA` | 10 | Errors above `LMC_PARALLAX_MAS` past which a row's own parallax refuses the snap. |
 
 Every row inside the cone writes its verdict, so the cone's candidates are
-the snap plus its three refusals. At `V ≤ 11` it snaps **<!-- count:build-catalog/placement.distance.lmc-kinematic -->111<!-- /count -->**;
-**<!-- count:build-catalog/placement.distance.lmc-refused-pm-outside-gate -->14,428<!-- /count -->** fail the PM tolerance (MW halo / runaway stars whose PMs sit
+the snap plus its three refusals. At `V ≤ 11` it snaps **<!-- count:build-catalog/placement.distance.lmc-kinematic -->168<!-- /count -->**;
+**<!-- count:build-catalog/placement.distance.lmc-refused-pm-outside-gate -->14,439<!-- /count -->** fail the PM tolerance (MW halo / runaway stars whose PMs sit
 far from the LMC bulk centroid), **<!-- count:build-catalog/placement.distance.lmc-refused-no-pm -->2<!-- /count -->** carries no PM to test, and the
 own-parallax refusals follow.
 
@@ -212,7 +212,7 @@ every other tier pinned at 0. A parallax with no stated error
 cannot contradict, so it snaps.
 
 The threshold sits in a measured gap over every row the cone + PM gate
-admits: the <!-- count:build-catalog/placement.distance.lmc-kinematic -->111<!-- /count --> genuine members all lie within **3.2σ**, the <!-- count:build-catalog/lmcParallaxRefusedByDistVia.bailer_jones -->11<!-- /count -->
+admits: the <!-- count:build-catalog/placement.distance.lmc-kinematic -->168<!-- /count --> genuine members all lie within **3.2σ**, the <!-- count:build-catalog/lmcParallaxRefusedByDistVia.bailer_jones -->11<!-- /count -->
 captures at **44.7σ to 338σ** (274 pc to 1,419 pc, every RUWE but one
 ≤ 1.25). The members' side includes 24 rows whose Gaia DR3 parallax is
 negative — consistent with the LMC, but unusable for inversion — so the
