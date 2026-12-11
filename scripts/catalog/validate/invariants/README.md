@@ -122,10 +122,7 @@ listing moves it to a secondary.
 - **One violation:** an identifier carried by more than one record and not
   marked as the system's, or an identifier on a record that the order of
   witnesses places on another record
-  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it):
-  the issuing catalogue's record, then a position measurement with brightness
-  breaking ties, then curated cross-identifications only where both are
-  silent).
+  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
 - **Reads:** `catalog.bin` with its search index (HD and HR resolve there),
   `multiples.tsv` (per-component HIP and HD), the manifest.
 - **Folds in:** retires `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (promoted companions
