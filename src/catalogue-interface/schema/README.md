@@ -92,7 +92,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `direction_source`, `pm_rescue_source` | tags | `DIRECTION_VIA_VALUES`, `PM_RESCUE_VIA_VALUES` (`NULL` where no rescue ran) |
 | `v_mag` | float64 `NULL` | apparent Johnson V as measured |
 | `v_source` | tag `NULL` | `V_VIA_VALUES` |
-| `av_sol_j2016` | float64 `NULL` | the Edenhofer 2024 A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); zero where the line misses the cube, NULL on no light |
+| `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); zero where the line misses the cube, NULL on no light |
 | `absmag` | float64 `NULL` | intrinsic, de-extincted — vantage-free; the viewer re-adds extinction per frame |
 | `ci` | float64 `NULL` | intrinsic B−V |
 | `ci_source` | tag `NULL` | `CI_VIA_VALUES`; NULL where no tier answers |
@@ -100,7 +100,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `spectral_letter` | text `NULL` | O–M on `mk` |
 | `spectral_subclass` | float64 `NULL` | as stated; NULL where the source stated none |
 | `luminosity_class` | text `NULL` | MK roman numeral as stated |
-| `wd_temperature_index` | float64 `NULL` | Sion 1983 index on `white-dwarf` |
+| `wd_temperature_index` | float64 `NULL` | [Sion 1983](/data/papers/index.md#sion) index on `white-dwarf` |
 | `spectral_text` | text `NULL` | the designation the resolver settled on, as `search-index.json` `s` carries it |
 | `spectral_source` | tag | `SPECTRAL_VIA_VALUES` |
 | `teff_k` | float64 `NULL` | the one effective temperature the radius chain used |
@@ -119,7 +119,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 temperature the radius chain takes: the measured Gaia DR3 Apsis value
 inside the 2–60 kK window (gspphot, else gspspec), else the class-table
 value (`T_TABLES` in `/src/catalog-format/spectral/physical-radius.ts`); a
-white dwarf takes Sion 1983's `50400 / index` and a Wolf-Rayet its own ramp,
+white dwarf takes [Sion 1983](/data/papers/index.md#sion)'s `50400 / index` and a Wolf-Rayet its own ramp,
 overriding Apsis. One temperature per star, so the focus card, the radius
 and the colour agree; the card marks every route but the two `apsis-*`
 as estimated (stellata-hhaw.62.29). The class is the spectral resolver's
@@ -136,7 +136,7 @@ stored structured: nothing parses `spectral_text` again.
 | `quat_x`, `quat_y`, `quat_z`, `quat_w` | float64 | local frame → ICRS |
 | `source` | `Z2021T1` \| `Z2020` | |
 | `cloud_class` | `dark` \| `sf` \| `hii` | |
-| `mass_msun` | float64 `NULL` | Zucker 2021 Table 3 `mass_nicest`; Z2021 clouds only |
+| `mass_msun` | float64 `NULL` | [Zucker 2021](/data/papers/index.md#zucker2021) Table 3 `mass_nicest`; Z2021 clouds only |
 | `mass_leike_msun`, `ak_peak` | float64 `NULL` | calibration anchors; NULL unless profiled |
 | `n0_cal`, `u_env`, `r_flat`, `p` | float64 | the calibrated density model ([§ 4](/docs/science-molecular-clouds.md#4-per-cloud-density-model--the-presence-pass-field)) |
 
