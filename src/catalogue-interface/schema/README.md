@@ -125,7 +125,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | which bound of `[0.08, 2500]` clamped it |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
-| `variability_type` | `VAR_TYPE_*` names `NULL` | NULL when GCVS names no variability |
+| `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN` `NULL` | NULL when GCVS names no variability, or none of its families |
 | `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none |
 
 **Temperature and class** (owner, B1, 2026-12-11). `teff_k` is the
@@ -265,7 +265,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | 35 bit 5 | binary_companion_synthetic | wire — derived: a `synth` identifier and no other |
 | 35 bit 6 | no_light | data — `light` |
 | 36 | variability amplitude (0.05 mag) | data — `variability_amplitude_mag`; quantisation and `0` are wire |
-| 37 | variability type | data — `variability_type` |
+| 37 | variability type | data — `variability_type`; `0` is wire |
 | 38–39 | variability period (0.1 d) | data — `variability_period_d`; quantisation and `0` are wire |
 | 40–43 | HIP | data — `hip` identifier; `0` is wire |
 | 44–51 | Gaia DR3 source_id | data — `gaia_dr3` identifier; `0` is wire |
