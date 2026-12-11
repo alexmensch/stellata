@@ -228,7 +228,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | name table | wire — the display names, composed per stellata-hhaw.62.37 |
 | manifest `chunkBytes`, `totalBytes` | wire — transport chunking |
 | manifest `sidSuccessors` | data — `objects.successor_sid` |
-| record order (apparent V from Sol, brightest first) | wire — the exporter computes it from `v_mag` |
+| record order (apparent V from Sol at J2016.0, brightest first) | wire — the exporter computes the key from `absmag`, `av_sol_j2016` and the position (`apparentVFromSol`); no-light records sort last, keyless |
 
 ### `catalog.bin` record
 
