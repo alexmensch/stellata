@@ -1165,6 +1165,10 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
    column, ORB6's HIP. They record what someone concluded, not what was
    measured. They decide only where ranks 1 and 2 are silent. A disagreement
    between two of them is settled at rank 1 or 2, never by preferring one.
+   Where ranks 1 and 2 are silent and the curated listings disagree, nothing
+   decides: the identifiers ship as they are and the pair is an undecided row
+   in the catalogue invariants' identifier rule until a measurement settles
+   it.
 4. **A blend keeps its number as the system's.** Where the issuing catalogue
    measured several stars as one entry (a match farther off than its stars'
    separation, or stars closer than it resolved), the identifier names the
