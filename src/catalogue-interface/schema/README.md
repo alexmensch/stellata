@@ -67,8 +67,8 @@ it left and why. So a detail column that every shipped object has is
 `NOT NULL` with nothing to except.
 
 Today: <!-- count:build-catalog/recordCount -->982,070<!-- /count --> shipped
-star records; the 2026-12-11 build parks 457 SIDs (`allocation.parked`);
-`data/sid/events.tsv` records 4,236 merges, 656 retirements and 73
+star records; the build parks <!-- count:build-catalog/allocation.parked -->457<!-- /count --> SIDs; on 2026-12-11 the `event`
+column of `data/sid/events.tsv` counts 4,236 merges, 656 retirements and 73
 reinstatements.
 
 ## Detail tables — one per kind
@@ -80,7 +80,7 @@ relation to its host; the Sun is a `star` row. A new kind — a cluster or
 association (stellata-jwh4), say — adds one table at a minor version. Each
 declaration names its one kind, so the compiler pairs tables with kinds.
 
-| Kind | Table | Registry rows today |
+| Kind | Table | Rows in the `data/sid/ledger*.tsv` `kind` column, 2026-12-11 |
 | --- | --- | --- |
 | `star` | `star` | 987,346 (the Sun among them) |
 | `cloud` | `cloud` | 96 |
