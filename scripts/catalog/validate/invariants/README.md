@@ -211,9 +211,13 @@ one space velocity, plus orbital motion.
 
 ### 6. A hierarchy is physically possible
 
+Physically possible means dynamically stable, not merely non-crossing.
+
 - **One violation:** a pair whose stars' radii sum to more than its periastron
-  distance, or a pair carrying more than one drawn orbit, or an inner pair
-  whose apoastron reaches its outer orbit's periastron. Contact binaries sit
+  distance, or a pair carrying more than one drawn orbit, or a hierarchical
+  triple whose outer periastron falls inside the stability limit of
+  [Mardling 2001](/data/papers/index.md#mardling2001) (eq. 90, with its
+  inclination factor), below which one body escapes. Contact binaries sit
   near the radius limit and shipped radii derive from absolute magnitude, so
   the allowance on radii is set from the measured distribution when the test
   lands, never picked.
