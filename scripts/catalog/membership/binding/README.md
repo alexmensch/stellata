@@ -110,7 +110,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->217<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->81<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->216<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->75<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -150,6 +150,18 @@ while its HIP, HD and HR name the unresolved AB, and letting the TYC win
 re-bound 32 such rows onto a companion. A HIP SIMBAD gives to the other
 component alone still refuses. The overlay gate weighs each source alone, with
 no rival to defer to, so it applies no rescue.
+
+<a id="a-pair-disposition-names-the-hips-star"></a>**A pair disposition names the HIP's star, so the sibling arm does not key
+on that HIP.** A [pair-review disposition](../merge-derivation/README.md#disposing-a-queued-pair)
+is the authority on which Tycho-2 entry carries a HIP; SIMBAD lettering the HIP
+as the other component is the question it already settled. Once the pair rule
+has run, `rowDeriver` weighs a row carrying a HIP a disposition settled with no
+HIP for the sibling arm, while the magnitude arm and the witnesses read the HIP
+as usual. The pair rule's own gate check keeps the arm: its refusal is what
+queues the HIP for the disposition to settle. 36 Oph is the case:
+SIMBAD files HIP 84405 under A, the disposition puts it on B on Hipparcos's
+position and Gaia's HIP cross-match, and keyed on the HIP the arm refused B its
+own source, which came back through the magnitude term unnamed.
 
 ## Identity outranks a blended magnitude
 
@@ -198,7 +210,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->16<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->15<!-- /count --> more
 queued as disputed, and the rest's only such source is a companion the
 sibling arm refuses (below). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -299,7 +311,7 @@ reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-9 keep the derived id, 44 another and 4 none. The nine
+9 keep the derived id, 42 another and 4 none. The nine
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC

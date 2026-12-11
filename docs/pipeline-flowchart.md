@@ -253,7 +253,7 @@ and for stars the cross-indexes miss, AT-HYG's frozen cells remain the
 fallback.
 
 **Names.** The IAU working group on star names is the only authority on
-what a star is called: it supplies the <!-- count:build-catalog/namingIauNamed -->447<!-- /count --> approved proper names the
+what a star is called: it supplies the <!-- count:build-catalog/namingIauNamed -->448<!-- /count --> approved proper names the
 catalogue carries and the Greek-letter Bayer designations for the
 naked-eye sky. The build compiles its lists into lookup tables, and a
 star's displayed name follows a fixed ladder — approved name, then Bayer,
@@ -363,7 +363,7 @@ genuinely measured depth (Alpha Centauri and Proxima) survives.
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,665<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->12,451<!-- /count --> addressed by a synthetic key), positioned from the measured
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,665<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->12,452<!-- /count --> addressed by a synthetic key), positioned from the measured
 separation and angle off their primary, and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with
 no defensible brightness source is dropped rather than faked. A

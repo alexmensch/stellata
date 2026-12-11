@@ -48,8 +48,11 @@ scripts/catalog/parse/
                                   walk now serves the GCVS byGaia bridge in
                                   ../stages/sorted-stage.ts, not the record walk. The
                                   TYC reader streams and takes a keep-set —
-                                  its table is 2.5 M rows. The binaries
-                                  pipeline's Stage 1 reads both walks too.
+                                  its table is 2.5 M rows. The HIP walk also
+                                  states each chosen match's angular
+                                  distance (`HipCrossMatch.arcsec`). The
+                                  binaries pipeline's Stage 1 reads both
+                                  walks too.
   gcvs/                           GCVS variable-star parsing and the
                                   variability cross-match, with its own
                                   README. Read by build-catalog only.

@@ -23,13 +23,15 @@ import type { BindingReviewCells, KeyedOutcome, RefusalSubject } from '../member
 
 export type RowDeriver = (row: BindingCells) => { derived: DerivedBinding; gate: RowGateEvidence };
 
-/** The one derivation every primaries row — spine or addition — binds through. */
+/** The one derivation every primaries row — spine or addition — binds through, given the HIPs a pair
+ *  disposition settled (README.md#a-pair-disposition-names-the-hips-star). */
 export function rowDeriver(
   tables: PrimaryTables, idx: PrimaryIndex, evidence: BindingEvidence, positions: PositionEvidence,
-): RowDeriver {
+): (pairDisposedHips: ReadonlySet<number>) => RowDeriver {
   const simbad = indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless);
-  return (row) => {
-    const gate = rowGateEvidence(row, evidence, simbad, positions);
+  return (pairDisposedHips) => (row) => {
+    const own = rowGateEvidence(row, evidence, simbad, positions);
+    const gate = own.hip !== null && pairDisposedHips.has(own.hip) ? { ...own, hip: null } : own;
     return { derived: deriveBinding(bindingCandidates(row, tables, idx.cns5ByOwnKey, simbad), gate), gate };
   };
 }

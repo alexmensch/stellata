@@ -12,8 +12,8 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          the primary attesting each cell, `term` — which
                          side of /docs/catalog-driver.md#1-the-driver-model's union admitted
                          the row — and `origin_key`, the record's lineage
-                         key. 975,157 rows: 376,923 `primaries` and
-                         598,234 `magnitude` at the V <= 11 floor
+                         key. 975,157 rows: 376,927 `primaries` and
+                         598,230 `magnitude` at the V <= 11 floor
                          (scripts/catalog/membership/magnitude-term/README.md).
 additions-ledger.tsv     LFS. The /docs/catalog-driver.md#61-record-parity ledger for everything the
                          primaries admit that the spine lacked: one row per
@@ -72,9 +72,9 @@ binding-review-dispositions.tsv
                          (tycho2_position · v70a_astrometry ·
                          simbad_dr2_object · gaia_photometry · pair_component
                          · shared_source) and the
-                         measured evidence. 57 rows:
+                         measured evidence. 55 rows:
                          9 take the derived id, 4 ship none (44 Boo,
-                         GJ 3775, GJ 3981, psi Vel), 44 another — 31 of those an id
+                         GJ 3775, GJ 3981, psi Vel), 42 another — 31 of those an id
                          only the cited basis stands behind
                          (membership.disposition.asserted). A kept value rides the manifest
                          as binding=reviewed.
@@ -103,8 +103,9 @@ merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          primaries' own links derive — unlinked ·
                          pair_moves · derived_only · differs — with the
                          derived value and its witness. Its pair_moves rows
-                         are the HIP moves onto another spine record the
-                         pair rule applies, which parity gate (i) reads; a
+                         are the pair rule's HIP moves onto another spine
+                         record, or off it for an addition's own star,
+                         which parity gate (i) reads; a
                          derived_only row is a value moved between records or a
                          cell queued for review, and the other kinds move no
                          manifest row: the surface the switch off the spine
@@ -116,8 +117,8 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          (/scripts/catalog/membership/merge-derivation/README.md#the-pair-review-queue).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
-                         HIP ships on, as the authority: 19 rows,
-                         16 on `tycho2_photometry`, 2 on `hip2_position`,
+                         HIP ships on, as the authority: 22 rows,
+                         16 on `tycho2_photometry`, 5 on `hip2_position`,
                          1 on `pair_component`
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-pair).
 sibling-rendered.tsv     Regular git. Hand-curated: the Gaia sources whose

@@ -332,7 +332,7 @@ so attaching one another record holds would cost that record its key. The claim
 set is the spine's after the label merge and grows as each group is admitted,
 so an earlier addition blocks a later one exactly as a spine row does. That
 lands its records under four reasons — `hd_link_gap` 54,813 · `hd_omitted` 5,063 ·
-`hip_omitted` 425 · `cns5_census` 3,352 — and ledgers **<!-- count:membership-manifest/membership.component -->287<!-- /count -->** groups as
+`hip_omitted` 425 · `cns5_census` 3,352 — and ledgers **<!-- count:membership-manifest/membership.component -->283<!-- /count -->** groups as
 `component:<anchor>`, not as records. They are not the ~90 bright-double
 secondaries above, which reach the manifest as HD-addition records or as second
 HD numbers on spine TYCs: five are the second of such a pair with neither
@@ -431,7 +431,7 @@ queueing the rest with the shipped value standing
 
 | Pattern | Settled | Queued |
 |---|---|---|
-| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->31<!-- /count --> an earlier rule already relabelled (the label merge's CNS5 renumberings and A/B swaps of Gl 150.1, 421 and 563.2; the derived-only moves of GJ 1150, 854 and 369); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->1<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry | <!-- count:membership-manifest/membership.merge.unlinked.gl.queued -->21<!-- /count -->: 20 the witness puts outside its 15″ (20.7″–652″), 1 with no V/70A position |
+| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->31<!-- /count --> an earlier rule already relabelled (the label merge's CNS5 renumberings and A/B swaps of Gl 150.1, 421 and 563.2; the derived-only moves of GJ 1150, 854 and 369); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->2<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry | <!-- count:membership-manifest/membership.merge.unlinked.gl.queued -->21<!-- /count -->: 20 the witness puts outside its 15″ (20.7″–652″), 1 with no V/70A position |
 | `hip` with a GJ only | — | Gl 863.1A / HIP 111293: no Tycho-2 entry and no Gaia source; SIMBAD's object is the GJ 863.1 pair, which Gaia DR3 resolves into two 2-parameter sources 0.44″ apart |
 | `hd` off TYC+HIP | <!-- count:membership-manifest/membership.merge.unlinked.hd.not-shipped -->2<!-- /count --> already off the record: HD 96600 on HIP 54335 as another HIP's ([The unattested labels leave the row](/scripts/catalog/membership/label-attestation/README.md#the-unattested-labels-leave-the-row)), HD 336196 on HIP 90265 as [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s transcription | — |
 | `hr` off TYC+HIP+HD | <!-- count:membership-manifest/membership.merge.unlinked.hr.v50-pair -->1<!-- /count -->: HR 4401, which V/50 pairs with the HD 99104 the record ships | — |
@@ -447,8 +447,8 @@ primaries disagree with it there: IV/25 gives the HD to the other entry on 451
 (a one-off measurement over the uncorrected spine, 2026-11-14, not
 regenerated), while over the
 corrected rows Gaia's two cross-matches put the HIP's source on the spine's
-entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->4,603<!-- /count -->, on the other entry for the <!-- count:membership-manifest/membership.merge.pair.moves -->165<!-- /count --> the rule moves (plus the
-one move onto another record, and the <!-- count:membership-manifest/membership.merge.pair.review.gate-refused -->1<!-- /count --> the binding gates and <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->6<!-- /count --> SIMBAD contradict that no disposition settles yet, below), and on no
+entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->4,603<!-- /count -->, on the other entry for the <!-- count:membership-manifest/membership.merge.pair.moves -->169<!-- /count --> the rule moves (plus the
+one move onto another record, and the <!-- count:membership-manifest/membership.merge.pair.review.gate-refused -->0<!-- /count --> the binding gates and <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->0<!-- /count --> SIMBAD contradict that no disposition settles yet, below), and on no
 single entry for the rest. Where Gaia cross-matches the HIP to no source at
 all, HIP2's position confirms the spine's entry for <!-- count:membership-manifest/membership.merge.pair.position.confirmed -->988<!-- /count --> and moves
 <!-- count:membership-manifest/membership.merge.pair.position.moves -->44<!-- /count --> records onto the other. The rule (the owner's, 2026-11-14, extended
@@ -469,7 +469,7 @@ measures the rest in a shadow that moves no row, and writes
 
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
-| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — the merge decision, the correction key (`spine-corrections.tsv`), and the label merge's backstop where the overlay asserts nothing (hip <!-- count:membership-manifest/labelSpineOnly.hip -->18,500<!-- /count --> · hd <!-- count:membership-manifest/labelSpineOnly.hd -->12,699<!-- /count --> · hr <!-- count:membership-manifest/labelSpineOnly.hr -->1,698<!-- /count --> · gl <!-- count:membership-manifest/labelSpineOnly.gl -->1,222<!-- /count --> rows, `labelSpineOnly`); gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->21<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs); `build:astrometry-request` (spine TYCs narrow the cross-walk; the derivation's candidates) | the link graph above, seeded one row per Tycho-2 star / I/239 HIP / CNS5 entry the way the additions already are ([The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission)), the pair rule above, and every row of `merge-divergence.tsv` settled by a coded rule in lineage, queued for review, or a ledgered manifest change | `stellata-hooj.17.2` (the shadow and its ledger) → `stellata-hooj.17.11` (the switch) |
+| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — the merge decision, the correction key (`spine-corrections.tsv`), and the label merge's backstop where the overlay asserts nothing (hip <!-- count:membership-manifest/labelSpineOnly.hip -->18,498<!-- /count --> · hd <!-- count:membership-manifest/labelSpineOnly.hd -->12,699<!-- /count --> · hr <!-- count:membership-manifest/labelSpineOnly.hr -->1,697<!-- /count --> · gl <!-- count:membership-manifest/labelSpineOnly.gl -->1,222<!-- /count --> rows, `labelSpineOnly`); gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs); `build:astrometry-request` (spine TYCs narrow the cross-walk; the derivation's candidates) | the link graph above, seeded one row per Tycho-2 star / I/239 HIP / CNS5 entry the way the additions already are ([The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission)), the pair rule above, and every row of `merge-divergence.tsv` settled by a coded rule in lineage, queued for review, or a ledgered manifest change | `stellata-hooj.17.2` (the shadow and its ledger) → `stellata-hooj.17.11` (the switch) |
 | `flam` | merge backstop (<!-- count:membership-manifest/labelSpineOnly.flam -->692<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
 | `proper` | the `Sol` sentinel (`isSol` in the spine, manifest and derivation codecs and in `readStars`); copied to the manifest; companion promotion's name fallback and collocated-double probe (`readStars`' `printedName`). **Naming reads none of it — `17.3.2` landed** | Sol → the generator emits its one row. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)). Companions → `stellata-hooj.17.14` | `stellata-hooj.17.11.4` (Sol), `stellata-hooj.17.14` |
@@ -1146,6 +1146,34 @@ keep-list file separate from the membership term; re-deriving a Gaia
 designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), it never binds one.
 
 ## 9. Testing a proposed identifier rule before building it
+
+**Which witness decides an identifier's star.** When sources put one HIP, HD,
+HR or GJ on different stars of a system, rank the evidence, highest first:
+
+1. **The catalogue that issued the identifier, as it recorded it.** A HIP
+   means what Hipparcos measured: its own position, and for a double-star
+   entry the component its astrometry refers to. An HD means the star the HD
+   catalogue printed. A component letter is the one WDS assigns.
+2. **A position measurement.** The issuing catalogue's position, carried to
+   the other catalogue's epoch with the star's proper motion, landing on one
+   source well inside the separation of the system's stars. For HIP, Gaia's
+   cross-match distance is that measurement: HIP 84405 lands 0.015″ from
+   36 Oph B. Where positions cannot separate the stars, measured brightness
+   against each component breaks the tie
+   ([Crossed HD numbers in IV/25](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25)).
+3. **Curated cross-identifications** — SIMBAD, IV/25, IV/27A, I/239's HD
+   column, ORB6's HIP. They record what someone concluded, not what was
+   measured. They decide only where ranks 1 and 2 are silent. A disagreement
+   between two of them is settled at rank 1 or 2, never by preferring one.
+   Where ranks 1 and 2 are silent and the curated listings disagree, nothing
+   decides: the identifiers ship as they are and the pair is an undecided row
+   in the catalogue invariants' identifier rule until a measurement settles
+   it.
+4. **A blend keeps its number as the system's.** Where the issuing catalogue
+   measured several stars as one entry (a match farther off than its stars'
+   separation, or stars closer than it resolved), the identifier names the
+   system. It ships on the primary, and no curated listing moves it to a
+   secondary.
 
 Measure a rule's **premise**, not just its acceptance afterwards. A stated rule
 in this space routinely rests on a claim a second witness refutes, and the

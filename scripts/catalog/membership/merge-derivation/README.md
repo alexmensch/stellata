@@ -117,7 +117,7 @@ stands. The shipped HD is an output of the label merge, which runs on the
 moved rows, so `settlePairRule` runs the pair rule, the binding settlement
 and the merge, takes the refused HIPs out of the move set
 (`simbadRefusedMoves`), and runs them again until no move is refused; each
-pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->6<!-- /count --> are refused and
+pass only adds HIPs, so it ends. <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->0<!-- /count --> are refused and
 undisposed today. Measured 2026-11-17 over the 8 refused then,
 two of them position moves (HIP 83608, HIP 110778): two passes, the first
 refusing all of them and the second none, each pass re-deriving the spine's
@@ -206,13 +206,16 @@ favour, it takes `hip2_position` — HIP 3885 and 102396, whose `VT`
 offsets favour the other entry by 0.009 and 0.013 mag against a
 Hipparcos V that blends both.
 
-**A disposition places the record; it does not bind it.** The binding
-derivation still gates the moved record's candidates, and a `gate_refused`
-row's new entry carries exactly the source the gates refused, so the record
-would ship no source while that source stays an unnamed magnitude-term row —
-one star drawn twice. Each such move therefore takes a binding disposition
-beside it, keeping the entry's own TYC cross-match on `tycho2_position`
-(HIP 19464, 102396). Where the position witness binds that source on its own,
+**A disposition places the record; the binding derivation still gates it.** A
+`gate_refused` row's new entry carries exactly the source the gates refused.
+Where the sibling arm refused it — SIMBAD lettering the HIP as the other
+component — the arm no longer keys on a HIP a disposition settled
+([A pair disposition names the HIP's star](../binding/README.md#a-pair-disposition-names-the-hips-star)),
+so the record binds the entry's own source (HIP 19464, 102396, 84405). Where
+the magnitude arm refused it, the record would ship no source while that
+source stays an unnamed magnitude-term row — one star drawn twice — so the move
+takes a binding disposition beside it keeping the entry's own TYC cross-match;
+none does today. Where the position witness binds that source on its own,
 the gates no longer refuse the Gaia move, so the rule moves the record itself
 and the HIP leaves the queue with no disposition of either kind: HIP 69894.
 HIP 36914 needs no disposition either: once IV/25's crossed HD 62153 / 62154
@@ -221,15 +224,23 @@ are corrected
 SIMBAD names its HIP2 entry by the record's own HD and the rule's position
 move stands.
 
-**A disposition onto an addition's entry moves the whole record.** Where the
-kept entry is no spine record's but an addition's, the record and its labels
-move there. The label merge then gives it the entry's own HD and HR only where
-IV/25's HD for the entry wins the overlay, and the vacated entry is admitted
-again under the record's old labels — HIP 3885, which therefore ends as the
-HIP moving between two records. Where the overlay does not flip, the
-addition folds into the record and its own HD and HR leave the catalogue.
-Moving only the HIP onto an addition is `stellata-hooj.17.11.5.5`; until it
-lands, such a row stays queued (HIP 83608, 84405, 110778).
+**A disposition onto a star with its own HD moves only the HIP.** Where the
+kept entry is no spine record's and IV/25 (as corrected) gives both entries
+HDs, none shared, the entry is a star of its own: the HIP leaves the
+record (`merge.pair.disposed-addition`, ledgered as `pair_moves` so gate (i)
+matches the spine row on its remaining designations), the record keeps its
+entry, its labels and its own binding, and admission gives the HIP to the
+entry's addition through Tycho-2's `hip` column, now that no record claims it.
+The label merge holds the HIP as the addition's (`hipsForAdditions`), so no
+overlay route puts it back on the record
+([The collision guard](../../classic-ids/label-merge/README.md#the-collision-guard)).
+The addition then carries the HIP's SID key, so the SID follows the HIP
+([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
+would instead fold the addition into it as a component, its own HD and HR
+leaving the catalogue. The selector reads IV/25's HDs for the two entries,
+never the spine row's HD cell: 36 Oph's spine row carries B's HD 155885 on
+A's entry. Where IV/25 gives either entry no HD, or both one HD, the record is
+the entry's star and moves whole, as a Gaia move would.
 
 ## The divergence ledger
 
@@ -351,7 +362,8 @@ value standing while it waits.
 | any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop or a derived-only move — already moved the spine's value off the record, and that rule's row is the decision |
 | `hd`, `hr` | the `differs` rule for the cell, above |
 | `gl` | `cns5-source`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
-| `tyc`, `hip` | no rule |
+| `tyc` | `entry-relabelled`: the label merge replaced every HD and HR the spine row carried with the entry's own (IV/25's HD, V/50's HR for it), each a `label_flips.tsv` row, so the record ships the entry's star under its own names; the spine rows of 65 Psc (HIP 3885) and 36 Oph (HIP 84405) put one star's Tycho-2 entry beside the other's HD and HR |
+| `hip` | no rule |
 
 A GJ the witness cannot settle queues as `v70a-none` (the entry is outside the
 tolerance), `no-v70a-astrometry` (V/70A prints no position for it) or

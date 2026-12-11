@@ -8,7 +8,7 @@ import { groupBy, pushTo } from '../../util/map-buckets-pure';
 
 export const STAGE2_GATES = [
   'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
-  'hip_of_disjoint_star', 'hip_manifest_elsewhere', 'position_match_primary_source',
+  'hip_of_disjoint_star', 'hip_manifest_elsewhere', 'hip_not_hipparcos_reference', 'position_match_primary_source',
 ] as const;
 export type Stage2Gate = (typeof STAGE2_GATES)[number];
 

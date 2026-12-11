@@ -1,13 +1,13 @@
 {
   "inputs": {},
   "outputs": {
-    "data/simbad/simbad_values.tsv": "b43071801b355bfb971bb4cdb0bf3ef40b86314d"
+    "data/simbad/simbad_values.tsv": "fd4ebd6b0075a43fe076aadd8dbc100a949b478e"
   },
   "query": "9824f09ba2af64af04b6ff4be993b96036c97dc4",
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "request": "eb02901799c4c1ca85ffa939eeb590fcf81faf96",
+  "request": "6c5411c4fe5a35733f12d874b1ac44a7a0f6d0fe",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/gaia/gaia_dr3_astrometry.tsv",

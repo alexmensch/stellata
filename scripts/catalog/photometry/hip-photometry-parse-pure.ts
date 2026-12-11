@@ -5,7 +5,7 @@ import { sourceRowRef, type RowKeyed } from '../../util/sources/row-ref-pure';
 import type { CitedValue } from '../cascade-result';
 import { readTable } from '../../util/tsv/table-pure';
 
-const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd'] as const;
+const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd', 'm_hip'] as const;
 
 /** A printed value with the I/239 row it was read from. */
 export type PrintedHipValue = CitedValue<number>;
@@ -30,6 +30,8 @@ export interface HipPhotometryTables {
   hips: Set<number>;
   hds: Set<number>;
   hdByHip: Map<number, number>;
+  /** see /data/hipparcos/README.md#hip_main_vmagtsv (`m_hip`) */
+  referenceComponent: Map<number, string>;
 }
 
 /** One printed value for a record's own HIP, `null` where the record has no
@@ -49,6 +51,7 @@ export function parseHipPhotometryTsv(text: string, from: Declared & RowKeyed<nu
   const hips = new Set<number>();
   const hds = new Set<number>();
   const hdByHip = new Map<number, number>();
+  const referenceComponent = new Map<number, string>();
   for (const row of readTable({ ...from, columns: HIP_PHOTOMETRY_COLUMNS }, text)) {
     const hip = row.int('hip');
     const hd = row.int('hd');
@@ -56,11 +59,13 @@ export function parseHipPhotometryTsv(text: string, from: Declared & RowKeyed<nu
     if (hd !== null) hds.add(hd);
     if (hip !== null && hd !== null) hdByHip.set(hip, hd);
     if (hip === null || hip <= 0) continue;
+    const letters = row.raw('m_hip');
+    if (letters.length >= 2) referenceComponent.set(hip, letters[0]);
     const ref = sourceRowRef(from, hip);
     const v = row.float('vmag');
     if (v !== null && !vmag.has(hip)) vmag.set(hip, { value: v, ref });
     const colour = row.float('bv');
     if (colour !== null && !bv.has(hip)) bv.set(hip, { value: colour, ref });
   }
-  return { vmag, bv, hips, hds, hdByHip };
+  return { vmag, bv, hips, hds, hdByHip, referenceComponent };
 }

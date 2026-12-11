@@ -33,6 +33,8 @@ export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmI
 export function indices(over: {
   athyg?: readonly AthygRow[];
   hipToGaia?: ReadonlyMap<number, string>;
+  hipMatchArcsec?: ReadonlyMap<number, number>;
+  hipReferenceComponent?: ReadonlyMap<number, string>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
   srcToAstrometry?: ReadonlyMap<string, GaiaAstrometryRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
@@ -47,6 +49,8 @@ export function indices(over: {
     athyg: over.athyg ?? [],
     hip2: over.hip2 ?? new Map(),
     hipToGaia: over.hipToGaia ?? new Map(),
+    hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
+    hipReferenceComponent: over.hipReferenceComponent ?? new Map(),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),

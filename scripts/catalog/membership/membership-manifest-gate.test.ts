@@ -74,7 +74,7 @@ const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const POSITIONED_ROWS = 187;
 const SIBLING_COMPANION_ROWS = 23;
-const POSITION_DISPUTED_ROWS = 16;
+const POSITION_DISPUTED_ROWS = 15;
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();
@@ -131,7 +131,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let corrected: SpineRow[];
   let folds: SpineFold[];
   let manifest: ManifestRecord[];
-  let recordMoves: { tyc: string | null; derived: string }[];
+  let recordMoves: { tyc: string | null; hd: number | null; gl: string | null; derived: string }[];
   /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
   let moved: SpineRow[];
   let match: SpineMatch;

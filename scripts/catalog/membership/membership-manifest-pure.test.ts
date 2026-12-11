@@ -1236,15 +1236,25 @@ describe('withRecordMoves', () => {
   const manifest = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-1', hip: '77', hd: '61' })];
 
   it('matches both spine rows on their own records once the HIP has moved', () => {
-    const moved = withRecordMoves(spine, [{ tyc: '8-1-2', derived: '8-1-1' }]);
+    const moved = withRecordMoves(spine, [{ tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]);
     expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' }), spineRow({ tyc: '8-1-1', hip: '77', hd: '61' })]);
     expect(matchSpineToManifest(moved.map(spineDesignations), manifest, []).manifestIndex).toEqual([0, 1]);
     expect(matchSpineToManifest(spine.map(spineDesignations), manifest, []).manifestIndex).toEqual([1, 1]);
   });
 
+  it('matches the spine row on its record\'s own HD when the HIP leaves for an addition on no spine row', () => {
+    const withAddition = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-3', hip: '77', hd: '62' })];
+    for (const hd of ['60', '62']) {
+      const lone = [spineRow({ tyc: '8-1-2', hip: '77', hd })];
+      const moved = withRecordMoves(lone, [{ tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]);
+      expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' })]);
+      expect(matchSpineToManifest(moved.map(spineDesignations), withAddition, []).manifestIndex).toEqual([0]);
+    }
+  });
+
   it('refuses a move naming no spine row, or one onto a row that carries a HIP', () => {
-    expect(() => withRecordMoves(spine, [{ tyc: '8-1-9', derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
-    expect(() => withRecordMoves(spine, [{ tyc: '8-1-1', derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
+    expect(() => withRecordMoves(spine, [{ tyc: '8-1-9', hd: null, gl: null, derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
+    expect(() => withRecordMoves(spine, [{ tyc: '8-1-1', hd: 61, gl: null, derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
   });
 });
 
@@ -1433,9 +1443,36 @@ describe('buildMembership — the pair rule', () => {
         hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
       }]]),
     });
-    expect(hip90(disposed)?.tyc).toBe('5-5-2');
+    expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', hd: 501, term: 'primaries' });
+    expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
-    expect(codes(disposed)['merge.pair.disposed']).toBe(1);
+    expect(codes(disposed)['merge.pair.disposed-addition']).toBe(1);
+    expect(disposed.mergeDivergence.filter((r) => r.divergence === 'pair_moves').map((r) => [r.tyc, r.derived]))
+      .toEqual([['5-5-1', '5-5-2']]);
+  });
+
+  it('binds the star a disposition gave a gate-refused HIP its own source, though SIMBAD letters the HIP the other star', () => {
+    const wdsXids = {
+      bySource: new Map([['5050', [{ wdsId: '00005+0005', component: 'B' }]]]),
+      byHip: new Map([[90, [{ wdsId: '00005+0005', component: 'A' }]]]),
+      primarySourceLetterByWds: new Map(),
+    };
+    const lettered = (pairDispositions: typeof pairInput.pairDispositions) => buildMembership({
+      ...pairInput,
+      evidence: bindingEvidence(
+        new Map([['777', 14.0], ['5050', 8.6]]), wdsXids,
+        printedVLookups(new Map(), pairTables.tycho2, pairTables.gliese), new Set(['888', '6060', '777', '5050']),
+      ),
+      pairDispositions,
+    });
+    const disposed = lettered(new Map([[90, {
+      hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
+    }]]));
+    expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
+    expect(codes(disposed)['addition-binding.gate-sibling']).toBe(0);
+    const undisposed = lettered(new Map());
+    expect(undisposed.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'gate_refused']]);
+    expect(undisposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
   });
 
   it('refuses a derived-only edit on a record the pair rule moved', () => {

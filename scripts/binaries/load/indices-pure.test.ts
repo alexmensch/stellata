@@ -9,7 +9,7 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
-    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipToManifestGaia: new Map(), tycToGaia: new Map(), srcToNss: new Map(),
+    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), tycToGaia: new Map(), srcToNss: new Map(),
     srcToAstrometry: new Map(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(), athygGaiaMagRejected: [],
     msc: buildMscLookup([], [], []),
@@ -24,6 +24,15 @@ function withGate(athyg: AthygRow[], hipToGaia: Map<number, string>, astrometry:
 }
 
 describe('buildIndices', () => {
+  it('pairs a Hipparcos reference letter with the gated cross-match and its distance, only where all three exist', () => {
+    const idx = indices({
+      hipToGaia: new Map([[84405, '4109030160308317312'], [7, '70']]),
+      hipMatchArcsec: new Map([[84405, 0.0148], [9, 0.5]]),
+      hipReferenceComponent: new Map([[84405, 'B'], [7, 'A'], [9, 'A']]),
+    });
+    expect([...idx.hipparcosReference]).toEqual([[84405, { letter: 'B', source: '4109030160308317312', matchArcsec: 0.0148 }]]);
+  });
+
   it('builds the three AT-HYG views', () => {
     const idx = indices({
       athyg: [

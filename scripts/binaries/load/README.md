@@ -45,7 +45,10 @@ scripts/binaries/load/
   indices-pure.ts (+ test)     IdentifierIndices, the CCDM index, and the
                                magnitude gate (scrubAthygGaia, and the HIP
                                cross-walk's inside buildIndices);
-                               sourceForHip, a HIP's Gaia source.
+                               sourceForHip, a HIP's Gaia source;
+                               hipparcosReference, each double-star HIP's
+                               reference letter beside its gated match and
+                               the match's distance.
   manifest-stars-pure.ts       buildManifestIndex: each HIP's derived
     (+ test)                   source and every placed manifest star
                                (#the-manifest); WITHHELD_MANIFEST.
@@ -63,11 +66,12 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-one inputs. Eight are declared here. The WDS summary and ORB6 are
+Twenty-two inputs. Eight are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Eight are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. Nine are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
-(`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), HIP2,
+(`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
+Hipparcos main slice (`../../catalog/photometry/`), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), and the three the manifest's

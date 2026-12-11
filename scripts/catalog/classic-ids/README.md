@@ -334,12 +334,25 @@ numbers between IV/25's own rows and never mints or drops one.
 `classic-ids-parse.test.ts` checks every corrected HD is the one SIMBAD names
 for the entry.
 
-Two pairs today. HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
+**Where IV/25 and SIMBAD swap a pair's two HDs, SIMBAD's lettering wins** (the
+owner's, 2026-12-09). Brightness is the measured tie-breaker: over the 16 HIP
+pairs whose two catalogues each give both entries one HD and swap them, V/50's
+magnitude and ADS component letter against each entry's `VT` back SIMBAD on
+all five it can separate and IV/25 on none; the other eleven print one
+combined magnitude or differ by under ~0.15 mag. I/239's HD for the HIP is no
+witness here ([I/239's HD for a HIP is not a fourth opinion](../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
+
+Six pairs today. HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
 it the HIP 47108 record that HIP2's position puts on `7167-1508-1` takes over
 the entry IV/25 calls HD 83232, and HD 83232 ships on no star. HD 62153 /
 HD 62154 (CD-73 375, `9191-1378-2` / `9191-1378-1`): without it the HIP 36914
 record on `9191-1378-2` ships HD 62154, and both stars compose the Gould
-designation 15 G. Vol. The coded rule
+designation 15 G. Vol. γ Ari (HD 11502 / 11503), HD 48766 / 48767, π Aql
+(HD 187259 / 187260) and HD 224635 / 224636: Gaia and HIP2 put each HIP on
+the star SIMBAD calls by the other HD. Corrected, the pair rule's ordinary
+move carries the record onto that star and the label merge gives it the
+entry's own HD and HR; the vacated entry is admitted as a record of its own
+([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)). The coded rule
 for the whole class, which would retire this file, is `stellata-hooj.46.4`.
 
 ## Counts and the parity measurement

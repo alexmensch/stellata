@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -235,6 +235,34 @@ describe('applyPairRule with dispositions', () => {
     expect(received).toEqual(new Set([1]));
   });
 
+  const withIv25 = (hds: Record<string, number[]>): LinkTables => ({
+    ...queued,
+    tycHd: new Map(Object.entries(hds).map(([tyc, ns]) => [tyc, new Set(ns)])),
+  });
+
+  it('takes only the HIP off the record when IV/25 gives each entry an HD of its own, whatever HD the spine row carries', () => {
+    for (const hd of ['200', '100', '']) {
+      const kept = [row({ tyc: A, hip: '10', hd, hr: '8' })];
+      const m = mergeLinks(withIv25({ [A]: [200], [B]: [100] }));
+      const { rows, decided, received } = applyPairRule(kept, m, () => null, new Set(), dispose(B));
+      expect(rows).toEqual([row({ tyc: A, hd, hr: '8' })]);
+      expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
+      expect(received).toEqual(new Set());
+      expect(hipsForAdditions(decided)).toEqual(new Set([10]));
+    }
+  });
+
+  it('moves the whole record where IV/25 gives either entry no HD, or both the same one', () => {
+    for (const hds of [{ [B]: [100] }, { [A]: [200] }, { [A]: [100], [B]: [100] }] as Record<string, number[]>[]) {
+      const { rows, decided } = applyPairRule(
+        [row({ tyc: A, hip: '10', hd: '200' })], mergeLinks(withIv25(hds)), () => null, new Set(), dispose(B),
+      );
+      expect(rows).toEqual([row({ tyc: B, hip: '10', hd: '200' })]);
+      expect(decided.get(0)).toMatchObject({ onto: 'entry' });
+      expect(hipsForAdditions(decided)).toEqual(new Set());
+    }
+  });
+
   it('refuses a disposition over a pair it no longer restates', () => {
     const kept = [row({ tyc: A, hip: '10' })];
     expect(() => applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B, [A, '1-1-9'])))
@@ -253,7 +281,7 @@ describe('settlePairRule', () => {
   const dispose = (keepEntry: string): ReadonlyMap<number, PairDisposition> => new Map([
     [10, { hip: 10, entries: [A, B], keepEntry, basis: 'pair_component' as const, evidence: 'sep 0.2"' }],
   ]);
-  const shipsOwnHd = (rows: readonly SpineRow[]) => ({ value: rows, shippedHd: (i: number) => Number(rows[i].hd) });
+  const shipsOwnHd = ({ rows }: { rows: readonly SpineRow[] }) => ({ value: rows, shippedHd: (i: number) => Number(rows[i].hd) });
   const named = (hds: Record<string, number[]>) => (tyc: string): readonly number[] => hds[tyc] ?? [];
   const kept = [row({ tyc: A, hip: '10', hd: '100' })];
 
@@ -610,6 +638,15 @@ describe('settling an unlinked cell', () => {
     };
     expect(unlinked(hdRow, m, { ...shippedAsIs(hdRow), hd: 300, hdAlt: [999] })[0].verdict)
       .toEqual({ settled: 'close-pair-uncontested' });
+  });
+
+  it('settles a TYC whose record the label merge relabelled to the entry\'s own HD and HR, and only then', () => {
+    const mixed = row({ tyc: '2-2-2', hd: '100', hr: '7' });
+    const m = mergeLinks(links({}));
+    const ships = (hd: number, hr: number) => ({ ...shippedAsIs(mixed), hd, hr });
+    expect(unlinked(mixed, m, ships(300, 9))).toMatchObject([{ cell: 'tyc', verdict: { settled: 'entry-relabelled' } }]);
+    expect(unlinked(mixed, m)).toMatchObject([{ cell: 'tyc', verdict: { queued: 'no-rule' } }]);
+    expect(unlinked(mixed, m, ships(300, 7))).toMatchObject([{ cell: 'tyc', verdict: { queued: 'no-rule' } }]);
   });
 
   it('settles an HR V/50 pairs with the shipped HD, and queues a HIP on no rule', () => {

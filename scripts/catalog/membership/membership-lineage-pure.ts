@@ -31,7 +31,7 @@ import {
   UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement,
   type MergeDivergence,
-  type PairQueued, type PairWitness, type UnlinkedSettlement,
+  type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
@@ -372,6 +372,7 @@ const UNLINKED_SETTLEMENT_DESCRIPTIONS = {
   ...DIFFERS_SETTLEMENT_DESCRIPTIONS,
   'not-shipped': 'an earlier rule — the pair rule, the label merge or a label drop — already moved the spine\'s value off the record, and that rule\'s row is the decision',
   'v70a-position': 'V/70A\'s position for the shipped GJ, carried to the record\'s own Tycho-2 entry, lands inside the witness tolerance',
+  'entry-relabelled': 'the label merge replaced every HD and HR the spine row carried with the Tycho-2 entry\'s own, each a recorded label flip, so the record ships the entry\'s star under its own names',
 } as const satisfies Record<UnlinkedSettlement, string>;
 
 const unlinkedPrefix = (c: KeyCell): string =>
@@ -379,10 +380,18 @@ const unlinkedPrefix = (c: KeyCell): string =>
 
 type MergeBranch =
   | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
-  | 'merge.pair.disposed' | 'merge.pair.disposed-record'
+  | PairDisposedBranch
   | 'merge.pair.position.confirmed' | 'merge.pair.position.moves' | 'merge.pair.position.moves-record'
   | UnlinkedQueuedBranch | UnlinkedSettledBranch
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
+
+const PAIR_DISPOSED_BRANCHES = {
+  stays: 'merge.pair.disposed',
+  entry: 'merge.pair.disposed',
+  record: 'merge.pair.disposed-record',
+  addition: 'merge.pair.disposed-addition',
+} as const satisfies Record<PairDisposedTarget, string>;
+type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedTarget];
 
 const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
 
@@ -432,6 +441,10 @@ const MERGE_BRANCHES: readonly {
   {
     branch: 'merge.pair.disposed-record', of: 'pair-disposed', ledger: 'pair_moves',
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition moves the HIP onto the entry another spine record sits on.`,
+  },
+  {
+    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'pair_moves',
+    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
   },
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
@@ -888,7 +901,7 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       });
     }
     case 'pair-disposed':
-      return row(key, d.onto === 'record' ? 'merge.pair.disposed-record' : 'merge.pair.disposed', {
+      return row(key, PAIR_DISPOSED_BRANCHES[d.onto], {
         cells: 'hip', derived: d.keep, evidence: d.basis,
       });
     case 'pair-review':

@@ -94,7 +94,7 @@ const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
 // moves either way when a swept pair's a changes: an overweight a re-estimated
 // by Kepler disagrees with a bake placed on the same discordant system
 // parallax anchor. Say which moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1449;
+const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1448;
 
 // ---- Corpus row types ----------------------------------------------------
 
