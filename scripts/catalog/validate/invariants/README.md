@@ -37,8 +37,9 @@ Every catalogue rule has one **violations file**,
 violating record or pair, keyed on the record's SID (or the pair's two SIDs,
 in byte order) with the reason code and the measured values that make it a
 violation. One command, `pnpm run build:invariants`, added with the first
-rule's test, writes every rule's file from the built artifacts; it runs after
-`build:binaries-runtime`, since several rules read `binaries.bin`. Rules share
+rule's test, writes every rule's file from the built artifacts. It is a
+pipeline step whose inputs include `binaries.bin`, so the step table orders
+it. Rules share
 one pure module for reading the artifacts and diffing a file, and each rule
 adds one entry to it.
 
