@@ -38,7 +38,7 @@ function bestNeighbourAccumulator<K>(
   from: Declared,
   keep?: ReadonlySet<K>,
 ) {
-  const best = new Map<K, { ang: number; src: string }>();
+  const best = new Map<K, { ang: number | null; src: string }>();
 
   const fold = (row: TableRow<string>): void => {
     const keyRaw = row.raw(spec.keyColumn);
@@ -47,9 +47,9 @@ function bestNeighbourAccumulator<K>(
     const key = spec.parseKey(keyRaw);
     if (key === null) return;
     if (keep && !keep.has(key)) return;
-    const ang = row.float(ANG_COL) ?? Number.POSITIVE_INFINITY;
+    const ang = row.float(ANG_COL);
     const prev = best.get(key);
-    if (!prev || ang < prev.ang) best.set(key, { ang, src });
+    if (!prev || (ang ?? Number.POSITIVE_INFINITY) < (prev.ang ?? Number.POSITIVE_INFINITY)) best.set(key, { ang, src });
   };
 
   const read = tableLineReader(
@@ -63,6 +63,13 @@ function bestNeighbourAccumulator<K>(
       read.finish();
       const out = new Map<K, string>();
       for (const [key, { src }] of best) out.set(key, src);
+      return out;
+    },
+    /** Each key's chosen match's `angular_distance`, where the table states one. */
+    arcsec(): Map<K, number> {
+      read.finish();
+      const out = new Map<K, number>();
+      for (const [key, { ang }] of best) if (ang !== null) out.set(key, ang);
       return out;
     },
   };
@@ -79,8 +86,16 @@ function parseBestNeighbourTsv<K>(
   return acc.result();
 }
 
-export function parseGaiaHipXmatchTsv(text: string, from: Declared): Map<number, string> {
-  return parseBestNeighbourTsv(text, HIP_SPEC, from);
+export interface HipCrossMatch {
+  readonly sources: Map<number, string>;
+  /** HIP → the chosen match's angular distance in arcsec, where the table states one. */
+  readonly arcsec: Map<number, number>;
+}
+
+export function parseGaiaHipXmatchTsv(text: string, from: Declared): HipCrossMatch {
+  const acc = bestNeighbourAccumulator(HIP_SPEC, from);
+  for (const line of text.split(/\r?\n/)) acc.line(line);
+  return { sources: acc.result(), arcsec: acc.arcsec() };
 }
 
 export function parseGaiaTycXmatchTsv(

@@ -7,6 +7,7 @@ import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { HIP_CCDM } from '../../catalog/multiplicity/hip-ccdm-source';
+import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
 import { SIMBAD_WDS_XIDS } from '../../catalog/membership/binding/simbad-wds-xids-source';
 import { bandCheck, type RowBand } from '../../refresh/pull/gates-pure';
@@ -73,6 +74,8 @@ export interface Stage1Inputs {
   readonly ccdm: CcdmIndex;
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
+  readonly hipMatchArcsec: ReadonlyMap<number, number>;
+  readonly hipReferenceComponent: ReadonlyMap<number, string>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
@@ -142,6 +145,8 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     athyg: scrubbed.rows,
     hip2: inputs.hip2,
     hipToGaia: inputs.hipToGaia,
+    hipMatchArcsec: inputs.hipMatchArcsec,
+    hipReferenceComponent: inputs.hipReferenceComponent,
     hipToManifestGaia: manifest.hipToGaia,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
@@ -187,6 +192,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
  *  withheld manifest reads neither it nor the astrometry only it selects. */
 export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Promise<ReferenceCatalogs> {
   const simbadXids = parseSimbadWdsXids(SIMBAD_WDS_XIDS.read());
+  const hipMatch = GAIA_HIP_XMATCH.read();
   const astrometry = GAIA_ASTROMETRY.read();
   const records = manifest === 'read' ? [...artifactRows(MEMBERSHIP_MANIFEST)] : [];
   await addMagnitudeTermAstrometry(astrometry, magnitudeTermSourceIds(records));
@@ -197,7 +203,9 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     athyg: parseAthygRows(ATHYG_CLASSIC_IDS.read(), ATHYG_CLASSIC_IDS),
     ccdm: parseCcdmIndex(HIP_CCDM.read()),
     hip2: HIP2.read().astrometry,
-    hipToGaia: GAIA_HIP_XMATCH.read(),
+    hipToGaia: hipMatch.sources,
+    hipMatchArcsec: hipMatch.arcsec,
+    hipReferenceComponent: HIP_PHOTOMETRY.read().referenceComponent,
     tycToGaia: await GAIA_TYC_XMATCH.read(),
     nss: parseNssOrbits(GAIA_NSS.read(), GAIA_NSS),
     astrometry,

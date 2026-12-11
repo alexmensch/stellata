@@ -20,6 +20,6 @@ export async function loadClassicIdCrossWalks(): Promise<OverlayWalks> {
     bsc5: BSC5.read(),
     cns5: CNS5.read(),
     tycToSource: await GAIA_TYC_XMATCH.read(new Set(tyc2Hd.map((r) => r.tyc))),
-    hipToSource: GAIA_HIP_XMATCH.read(),
+    hipToSource: GAIA_HIP_XMATCH.read().sources,
   };
 }

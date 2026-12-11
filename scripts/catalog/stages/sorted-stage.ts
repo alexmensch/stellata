@@ -120,7 +120,7 @@ function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
   const gcvsData = GCVS.read();
   const xref = GCVS_CROSSID.read();
   const tX = Date.now();
-  const hipToGaia = GAIA_HIP_XMATCH.read();
+  const hipToGaia = GAIA_HIP_XMATCH.read().sources;
   console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${Date.now() - tX}ms`);
   bridgeGcvsByGaia(xref, hipToGaia);
   const variable = applyVariability(sorted, gcvsData, xref);
