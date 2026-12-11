@@ -31,6 +31,9 @@ Cloudflare Worker entry, browser client, and the public content site.
 - `catalog-format/` — what the pipeline writes and `client/` reads: the
   record layout and codec, artefact schemas, and the naming and spectral
   rules both apply. `client/` reaches pipeline code only through it.
+- `catalogue-interface/` — the published interface of the catalogue store,
+  and the store's architecture (`catalogue-interface/architecture/`). It
+  imports nothing.
 - `site/` — the public content pages, the homepage at `/` among them.
   Authored HTML with one progressive-enhancement script, built by `vite.site.config.ts` into
   the same `dist/` **after** the app build, which is the pass that empties
