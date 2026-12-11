@@ -52,7 +52,8 @@ shells. A kind's generator belongs to the catalogue.
 ### The interface has two entries
 
 - **Declarations** — the table declarations, the generated row types, the
-  version, and the `kind` and `state` unions. Browser-safe: it opens no
+  version, the `kind` and `state` unions, and the published store's file
+  name. Browser-safe: it opens no
   file. The viewer's browser code imports only this.
 - **Reader** — opens a store. Node-only. The viewer's exporters and the
   catalogue's own tools import it.
@@ -162,6 +163,8 @@ schema the switchover ships.
 | a published table's columns | its declaration in the interface | table definitions, row types and the dump are generated |
 | a build-store lineage table | the stage's reason codes and their runtime parameter declarations | generated; a parameter's TypeScript type is derived from its declaration |
 | the interface version | the interface | forced by the schema-hash test |
+| the published store's file name | the interface's declarations entry | `build:store` and every exporter declare the file from it, which is what orders them; the step table's outputs rule admits the interface tree |
+| a part's file name | the catalogue | read by assembly alone |
 | which identifiers name an object, and their authority | the catalogue | the viewer composes a label from them |
 | which relations exist between objects | the catalogue's resolved pairs | an exporter packs what it reads |
 | the order SIDs are minted in | a key the catalogue owns | independent of any draw order |
