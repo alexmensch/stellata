@@ -28,6 +28,15 @@ they exist they are the authority and this file describes them.
   camera. A value **as seen from Sol** ends `_sol`, and `_sol_j2016` when
   it is stated at J2016.0 rather than at its measurement's own epoch.
   Everything else is vantage-free.
+- **A column group that exists only on one variant is a union on its
+  discriminator**, in the generated row type and in the table's constraint,
+  as `objects` is on `state`: on `star`, `light` over the light columns,
+  `spectral_class` over `spectral_letter`, `spectral_subclass` and
+  `luminosity_class` (`mk`) and `wd_temperature_index` (`white-dwarf`),
+  `teff_route` over `teff_k` and `class_basis`, `radius_route` over
+  `radius_rsun` and `radius_clamp`, a source tag over its value; on
+  `galaxy`, `emission_family` over the `emission_*` columns; on
+  `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
 
