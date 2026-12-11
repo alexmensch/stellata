@@ -1,7 +1,7 @@
 /** Physical record overlaps: README.md#overlap-gate. */
 
 import { R_SUN_PC } from '../../../src/astro-core/astronomy-constants';
-import { recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
+import { RECORD_FIELD_KINDS, recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
 import type { Sorted } from '../record/record-phase';
 
 export interface OverlapPoint {
@@ -18,8 +18,13 @@ export interface OverlapRecord extends OverlapPoint {
 
 export type OverlapPosition = (record: OverlapRecord) => OverlapPoint;
 
+// `kind` ties the rounding to catalog.bin's wire type: changing it there fails the typecheck here.
+const asShipped = (_kind: 'f32', value: number): number => Math.fround(value);
+
 export const shippedPosition: OverlapPosition = (r) => ({
-  x: Math.fround(r.x), y: Math.fround(r.y), z: Math.fround(r.z),
+  x: asShipped(RECORD_FIELD_KINDS.x, r.x),
+  y: asShipped(RECORD_FIELD_KINDS.y, r.y),
+  z: asShipped(RECORD_FIELD_KINDS.z, r.z),
 });
 
 export type OverlapExemption = (a: number, b: number) => boolean;
