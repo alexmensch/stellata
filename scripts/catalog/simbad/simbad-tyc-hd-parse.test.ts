@@ -148,8 +148,8 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353364);
-      expect(counts.answered).toBe(331760);
+      expect(counts.bothCells).toBe(353367);
+      expect(counts.answered).toBe(331763);
       expect(counts.silent).toBe(21604);
     });
 

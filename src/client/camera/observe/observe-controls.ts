@@ -263,7 +263,7 @@ export class ObserveControls {
     const h = window.innerHeight;
     const xn = (clientX / w) * 2 - 1;
     const yn = -(clientY / h) * 2 + 1;
-    const tanHalfFov = Math.tan((this.camera.fov * Math.PI) / 360);
+    const tanHalfFov = Math.tan(THREE.MathUtils.degToRad(this.camera.fov) / 2);
     const aspect = this.camera.aspect;
     out.set(xn * tanHalfFov * aspect, yn * tanHalfFov, -1);
     out.applyQuaternion(this.camera.quaternion).normalize();

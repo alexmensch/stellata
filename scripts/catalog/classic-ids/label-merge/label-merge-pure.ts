@@ -61,6 +61,22 @@ export type AliasField = (typeof ALIAS_FIELDS)[number];
 export const ALIAS_DISPOSITIONS = ['extra-alias', 'extra-sibling-rendered'] as const satisfies readonly LabelDisposition[];
 export type AliasDisposition = (typeof ALIAS_DISPOSITIONS)[number];
 
+/** A record's alias fields: each a displayed value and the further values it answers to. */
+export type AliasCells = Pick<LabelMergeRecord, 'hd' | 'hdAlt' | 'hr' | 'hrAlt'>;
+
+/** Every value an alias field answers to, the displayed one first. */
+export function aliasValues(r: AliasCells, field: AliasField): number[] {
+  const [shown, alt] = field === 'hd' ? [r.hd, r.hdAlt] : [r.hr, r.hrAlt];
+  return shown === null ? [...alt] : [shown, ...alt];
+}
+
+/** The record with the field answering to `values`: the first displayed, the rest as aliases. */
+export function withAliasValues<R extends AliasCells>(r: R, field: AliasField, values: readonly number[]): R {
+  const shown = values[0] ?? null;
+  const alt = values.slice(1);
+  return field === 'hd' ? { ...r, hd: shown, hdAlt: alt } : { ...r, hr: shown, hrAlt: alt };
+}
+
 /** The fields a disposition can be written on. */
 export function dispositionFields(d: LabelDisposition): readonly LabelField[] {
   return (ALIAS_DISPOSITIONS as readonly string[]).includes(d) ? ALIAS_FIELDS : LABEL_FIELDS;

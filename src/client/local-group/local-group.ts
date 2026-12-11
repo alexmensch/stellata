@@ -187,7 +187,7 @@ export class LocalGroupLayer {
     const cursorY = clientY - rect.top;
     const viewportW = rect.width;
     const viewportH = rect.height;
-    const fovYRad = (camera.fov * Math.PI) / 180;
+    const fovYRad = THREE.MathUtils.degToRad(camera.fov);
     const pxPerRad = viewportH / fovYRad;
     const camPos = camera.position;
     const v = new THREE.Vector3();
@@ -417,7 +417,7 @@ export function computeVisibleLabelsInto(
   if (cap === 0) return;
   while (rankedIds.length < cap) { rankedIds.push(''); rankedPx.push(0); }
 
-  const pxPerRad = params.viewportHeightPx / ((params.fovDeg * Math.PI) / 180);
+  const pxPerRad = params.viewportHeightPx / THREE.MathUtils.degToRad(params.fovDeg);
   let count = 0;
   for (const cand of candidates) {
     // Move candidate to the renderer's local-world frame (subtract
