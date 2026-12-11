@@ -8554,3 +8554,4 @@ sid	date	event	code	params	successor	build_version
 987600	2026-12-10	mint	membership.admit.spine.crosswalk-gated	{"key":"spine:192148"}		7.3.3
 269990	2026-12-10	reinstate	membership.admit.spine.crosswalk-gated	{"key":"spine:189385"}		7.3.3
 306920	2026-12-10	reinstate	membership.admit.spine.simbad-corroborated	{"key":"spine:299069"}		7.3.3
+280181	2026-12-11	reinstate	promotion.minted.synthetic	{"key":"multiples:16253-4909-Ba,Bb/Bb"}		7.3.4
