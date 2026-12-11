@@ -18,7 +18,8 @@ changes details, not the structure.
    viewer's wire formats. A change to one reaches the catalogue only when the data
    changes.
 
-The viewer is the one consumer. SID pages, the public release and pinned
+The viewer is the consumer, with the bakes that need catalogue data
+([A bake reads its own projection](#a-bake-reads-its-own-projection)). SID pages, the public release and pinned
 distribution are [extension points](#extension-points).
 
 ## Modules
@@ -29,7 +30,7 @@ distribution are [extension points](#extension-points).
 | **catalogue-interface** | the published-table declarations; the table definitions, TypeScript row types and canonical dump generated from them; the version; the typed reader | nothing |
 | **astro-core** | shared physics and primitives | itself |
 | **viewer** | its exporters, the wire layouts, the display-name composer, the float32 packing check, ingestion tests, and the browser app | itself, catalogue-interface, astro-core |
-| **bakers** | the offline bakes that write the assets no SID names: the dust grid, textures, surface meshes | itself, astro-core |
+| **bakers** | the offline bakes that write assets which are not objects: the dust grid, textures, surface meshes | itself, catalogue-interface, astro-core |
 | **build tooling** | the step table and runner, artefact emission, stamps and source declarations (`scripts/pipeline/`, `scripts/util/`) | itself, astro-core |
 
 Every step is written with the build tooling, so the catalogue, the viewer's
@@ -52,6 +53,14 @@ catalogue belongs to whichever side measured it.
 The catalogue's scope is every SID-bearing object: stars and their
 components, clouds, Local Group objects, Sol-system objects and boundary
 shells. A kind's generator belongs to the catalogue.
+
+### A bake reads its own projection
+
+A bake that needs catalogue data reads a file written for it by an exporter
+of its own, which reads the published store through the reader. No bake
+reads a viewer artefact or a generator's side file, so a change to the
+viewer's wire format never reaches a bake. A bake generates nothing in the
+catalogue.
 
 ### The interface has two entries
 
@@ -291,7 +300,7 @@ content hash that names the data keep three additions cheap:
   wire needs, astro-core for physics, a baker for its asset.
 - **What varies today** — the registry's kinds justify per-kind detail tables; the
   comparison's roster of exported artefacts justifies one reader; several part-writing steps justify
-  parts with one writer each. A second consumer is not built for.
+  parts with one writer each. The viewer's exporters and the bakes' projections read through one reader.
 - **Copies** — one diff, which the command-line tool calls; one pair
   resolution; one display-name composer; one encoder per wire format.
 - **Enforcement** — generated types and exhaustive unions by the compiler;
