@@ -1,7 +1,8 @@
 # Catalogue invariants
 
-Whole-catalogue rules the shipped artifacts must satisfy, each checked over
-every record by one test whose count may only fall. A catalogue bug found by
+Whole-catalogue rules the shipped artifacts must satisfy. Each catalogue rule
+is checked over every record by one test that names every violating row and
+pins their count; the build rules guard the build that produces them. A catalogue bug found by
 eye on one star is one row of a rule's count, and a fix is judged by that
 count across the catalogue, not by the one star.
 
