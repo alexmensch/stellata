@@ -55,10 +55,13 @@ shells. A kind's generator belongs to the catalogue.
   version, the `kind` and `state` unions, and the published store's file
   name. Browser-safe: it opens no
   file. The viewer's browser code imports only this.
-- **Reader** — opens a store. Node-only. The viewer's exporters and the
+- **Reader** — opens a published store or a part. Node-only. The viewer's exporters and the
   catalogue's own tools import it.
 
-The reader is the only way into a store. On open it checks the interface
+The reader is one access layer bound to a set of table declarations. Bound
+to the interface's own, it is the only way into a published store; the
+catalogue binds the same layer to its lineage declarations to read a part.
+On open it checks the interface
 version and the content hash recorded in `meta` and refuses a mismatch. It
 is shaped by the viewer's questions: one object by SID or by any identifier,
 with its identifiers and relations, and a scan per kind for an exporter.
@@ -180,8 +183,8 @@ reader refuses a store of another major, or of a minor below its own.
 - **The catalogue, on its own output.** The command-line tool answers by SID
   or any stored identifier: the object, its kind and state, identifiers,
   relations and the lineage decisions behind it, with build-store-only rows
-  on request and machine-readable output. Expectation tests read the store
-  through the reader and are keyed on identifiers, never on a display label.
+  on request and machine-readable output. Expectation tests read the
+  published store through the reader and are keyed on identifiers, never on a display label.
 - **The viewer, on its ingestion.** Tests over the exporters assert what
   the viewer shows and packs: the composed label, the packed position, the
   wire bytes.
