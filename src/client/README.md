@@ -18,7 +18,7 @@ themselves.
   the palette** — it `@import`s `src/design-tokens.css`, shared with the
   public site (`src/site/README.md`), and keeps only the app-specific
   tokens (`--danger`, the page margins the hover engine reads,
-  `--panel-width`). A colour changed in one surface's own stylesheet
+  `--panel-width`, `--disabled-opacity`). A colour changed in one surface's own stylesheet
   drifts the two apart; change the token file.
   **Only the critical kind module may reject out of `main.ts`'s boot
   `Promise.all`** — the star catalog, whose absence leaves nothing to
