@@ -85,7 +85,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | --- | --- | --- |
 | `sid` | integer, primary key | |
 | `record_origin` | `walked` \| `promoted` | read off the manifest, or minted by companion promotion |
-| `light` | `measured` \| `none` | `none` is a catalogued member with no per-component light evidence; every light column below is NULL exactly then |
+| `light` | `measured` \| `none` | `none` is a catalogued member with no per-component light evidence. The light columns — `v_mag_sol`, `av_sol_j2016`, `absmag`, `ci`, the `spectral_*` columns, `luminosity_class`, `wd_temperature_index`, `teff_k` and `radius_rsun`, each with its source, route or basis — are all NULL then, and some are NULL on a lit star too |
 | `x_pc`, `y_pc`, `z_pc` | float64 | at J2016.0; the Sun is `(0, 0, 0)` |
 | `vx_pc_yr`, `vy_pc_yr`, `vz_pc_yr` | float64 | space motion; pair members share one systemic velocity |
 | `velocity_source`, `rv_source` | tags | `VELOCITY_VIA_VALUES`, `RV_VIA_VALUES` |
