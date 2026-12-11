@@ -142,7 +142,7 @@ export const HIP_MAIN_VMAG = wholeTable(
   'I/239/hip_main',
   [
     vizierColumn('HIP', 'hip'), vizierColumn('Vmag', 'vmag', VMAG_DECIMALS), vizierColumn('B-V', 'bv', VMAG_DECIMALS),
-    vizierColumn('HD', 'hd'),
+    vizierColumn('HD', 'hd'), vizierColumn('m_HIP', 'm_hip'),
   ],
   [integer('hip')],
   { min: 117_000, max: 119_000 },
@@ -150,6 +150,7 @@ export const HIP_MAIN_VMAG = wholeTable(
     spot('hip', '32349', { vmag: near(-1.44, 0.005), bv: near(0.009, 0.005) }),
     spot('hip', '71683', { vmag: near(-0.01, 0.005), bv: near(0.71, 0.005) }),
     spot('hip', '91262', { vmag: near(0.03, 0.005), bv: near(0, 0.005) }),
+    spot('hip', '84405', { m_hip: 'BA' }),
   ],
 );
 
