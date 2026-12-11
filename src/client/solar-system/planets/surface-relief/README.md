@@ -103,7 +103,7 @@ different scales:
   out to the body's limb bound, at half the DEM's width in 8 azimuths. It
   excludes the ground at your feet, because that is the normal map's job at
   four times the resolution — 10.7 km on the Moon, 15.0 on Mercury, 20.8 on
-  Mars, 19.5 on Earth.
+  Mars, 19.6 on Earth.
 
 **Where the march starts is a physical claim, not a tuning knob.** It used to
 begin one DEM texel out, 2.7 km on the Moon, and that first step alone set
@@ -266,8 +266,8 @@ the shadow-to-lit ratio, against what the horizon planes alone gave:
 |---|---|---|---|---|---|
 | Moon | 0.0445 | 0.1424 | 0.53 % | 1.71 % | 0.28 % |
 | Mercury | 0.0114 | 0.1069 | 0.16 % | 1.52 % | 0.08 % |
-| Mars | 0.0082 | 0.0781 | 0.14 % | 1.33 % | 0.05 % |
-| Earth | 0.0021 | 0.0463 | 0.09 % | 2.01 % | 0.02 % |
+| Mars | 0.0082 | 0.0779 | 0.14 % | 1.32 % | 0.05 % |
+| Earth | 0.0021 | 0.0462 | 0.09 % | 2.01 % | 0.02 % |
 
 **The 1.4 % worked example is now inside the data.** It assumes
 `F = sin²20°` = 0.117; the shipped Moon map reaches 0.142, where the far-field

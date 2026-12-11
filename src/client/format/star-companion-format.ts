@@ -127,14 +127,14 @@ export function companionOfLines(idx: number, ctx: CompanionFormatContext): stri
   return companionOfAllLines(relationsOf(ctx, 'secondaryIdxToRelations', idx), ctx);
 }
 
-export const NOT_DRAWN_SUFFIX = ' — not drawn, brightness not measured';
+export const UNKNOWN_BRIGHTNESS_SUFFIX = ' (unknown brightness)';
 
 /** Names of every companion for which the star is the PRIMARY, in
  *  relation order. */
 export function companionNames(idx: number, ctx: CompanionFormatContext): string[] {
   return relationsOf(ctx, 'primaryIdxToRelations', idx).map((rel) => {
     const name = resolveStarName(ctx, rel.secondaryIdx);
-    return recordHasLight(ctx.flags[rel.secondaryIdx]) ? name : name + NOT_DRAWN_SUFFIX;
+    return recordHasLight(ctx.flags[rel.secondaryIdx]) ? name : name + UNKNOWN_BRIGHTNESS_SUFFIX;
   });
 }
 

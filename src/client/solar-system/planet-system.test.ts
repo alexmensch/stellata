@@ -252,14 +252,22 @@ describe('SOL_PLANETS data', () => {
     }
   });
 
-  it('radii match published equatorial / mean values (within 1 km)', () => {
-    const expected: Record<string, number> = {
-      Mercury: 2440, Venus: 6052, Earth: 6371, Mars: 3390,
-      Jupiter: 69911, Saturn: 58232, Uranus: 25362, Neptune: 24622,
-      Pluto: 1188,
+  it('every flattened body carries its equatorial radius, the one f is defined on', () => {
+    // NASA Planetary Fact Sheet equatorial radii. The volumetric means sit
+    // below these by R_eq·(1 − (1 − f)^⅓), 2.2 % on Jupiter.
+    const equatorial: Record<string, number> = {
+      Earth: 6378.137, Mars: 3396.2,
+      Jupiter: 71492, Saturn: 60268, Uranus: 25559, Neptune: 24764,
     };
-    for (const p of SOL_PLANETS) {
-      expect(p.radiusKm).toBeCloseTo(expected[p.name], 0);
+    const flattened = SOL_BODIES.filter((b) => b.flattening !== undefined);
+    expect(flattened.map((b) => b.name)).toEqual(Object.keys(equatorial));
+    for (const b of flattened) expect(b.radiusKm, b.name).toBe(equatorial[b.name]);
+  });
+
+  it('every spherical planet carries its mean radius', () => {
+    const mean: Record<string, number> = { Mercury: 2440, Venus: 6052, Pluto: 1188 };
+    for (const p of SOL_PLANETS.filter((b) => b.flattening === undefined)) {
+      expect(p.radiusKm, p.name).toBe(mean[p.name]);
     }
   });
 });

@@ -21,7 +21,9 @@ spectral-format.ts        formatSpectral(raw, spectClass, lumClass,
                           (src/catalog-format/spectral/); the label is a
                           string cleanup, not a parse.
 physical-format.ts        Radii (stars "X R☉" — catalog physicalRadius
-                          is already solar radii; planets "X R⊕ (km)"),
+                          is already solar radii; planets "X R⊕ (km)",
+                          R⊕ being Earth's model equatorial radius from
+                          RELIEF_BODIES, so Earth reads exactly 1),
                           axis pairs, apparent-mag-from-camera (always
                           shown; "—" only for degenerate distances),
                           signed magnitude, variability line, coarse
@@ -75,8 +77,8 @@ star-companion-format.ts  Binary-role card lines, read from
                           companionNames (primary side — both cards
                           render them under a "Known companions"
                           label; a no-light companion carries
-                          NOT_DRAWN_SUFFIX, "— not drawn, brightness not
-                          measured"), and the hover-composed
+                          UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
+                          brightness)"), and the hover-composed
                           companionLines.
                           Hover and focus card call the same functions
                           so the visual-vs-orbit tiering never forks.

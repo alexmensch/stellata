@@ -1,11 +1,11 @@
 // Physical-quantity display formatting shared by the hover and focus
 // cards — radii, extents, magnitudes, coarse provenance. See ./README.md.
 
+import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
 import { fmtDist } from '../ui/distance-util';
 
-/** Mean Earth radius, km (IUGG). Planet radii display in Earth radii. */
-export const EARTH_RADIUS_KM = 6371;
+const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
 
 /** Thousands-separated integer. Deterministic across locales
  *  (`toLocaleString` varies between environments and breaks golden tests
