@@ -36,12 +36,14 @@ Every catalogue rule has one **violations file**,
 `scripts/catalog/validate/invariants/<rule>.tsv`, committed: one row per
 violating record or pair, keyed on the record's SID (or the pair's two SIDs,
 in byte order) with the reason code and the measured values that make it a
-violation. One command, `pnpm run build:invariants`, added with the first
-rule's test, writes every rule's file from the built artifacts. It is a
-pipeline step whose inputs include `binaries.bin`, so the step table orders
-it. Rules share
-one pure module for reading the artifacts and diffing a file, and each rule
-adds one entry to it.
+violation. Rules share one pure module that reads the built artifacts,
+computes a rule's rows and diffs them against its file; each rule adds one
+entry to it. The files are written by the tests' update mode
+(`vitest --update`, through that module), never by a pipeline step: a step
+with committed outputs would be gated a second time by the pipeline's
+committed-output check
+([`--verify-committed`](../../../pipeline/README.md)), so the test stays
+the one gate.
 
 The rule's test recomputes the rows from `public/` and:
 
