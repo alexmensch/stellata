@@ -152,11 +152,12 @@ Rules:
   ([Adding a future object type](/docs/sid.md#10-adding-a-future-object-type--the-recipe))
   plus one detail-table declaration plus one generator module.
 
-The interface's version moves when the declared schema's hash moves, and a
-test fails the build otherwise. A new column or a new kind is a minor
-version; a removal or a retype is a major one. The interface is at version 0
-while the viewer still builds from the old output path, and version 1 is the
-schema the switchover ships.
+The interface's version is `major.minor`. It moves when the declared
+schema's hash moves, and a test fails the build otherwise. A new column or a
+new kind is a minor version; a removal or a retype is a major one. The major
+is 0 while the viewer still builds from the old output path, where any
+change moves the minor, and 1.0 is the schema the switchover ships. The
+reader refuses a store of another major, or of a minor below its own.
 
 ## One owner per fact
 
