@@ -47,7 +47,7 @@ they exist they are the authority and this file describes them.
 | `sid` | integer, primary key | the frozen Stellata ID |
 | `kind` | `kind` union | the SID registry's kind |
 | `state` | `state` union | `shipped`, `parked`, `merged`, `retired` |
-| `canonical_key` | text | the registry ledger's key (`hip:117863`, `sol:sun`, `lg:andromeda-01`) |
+| `canonical_key` | text | the registry ledger's key the SID was minted under (`hip:117863`, `sol:sun`, `lg:andromeda-01`), frozen; `identifiers` holds the designations the object carries now, that one among them while it still names the object |
 | `first_seen` | date | the ledger's `first_seen` |
 | `settled_code` | text `NULL` | the reason code of the decision that took the object out of service; set iff `state` is not `shipped` |
 | `successor_sid` | integer `NULL` | set iff `state` is `merged` |
