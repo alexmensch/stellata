@@ -316,13 +316,13 @@ every package, which stays at the root through stellata-hhaw.51.
 
 | Folder | Destination |
 | --- | --- |
-| `record/` | viewer; `CATALOG_SCENE_EPOCH` and `DIST_VIA_VALUES` move to the interface |
+| `record/` | per export group: the column vocabularies (`CATALOG_SCENE_EPOCH`, `DIST_VIA_VALUES`, the `VAR_TYPE_*` names, `MULTIPLICITY_*`) → interface, each as its column's enum; the curated Sol constants (`SOL_PROPER_NAME`, `SOL_*_V_MAGNITUDE`) → catalogue; the layout, codes, sentinels, chunk plan and `SearchEntry` → viewer |
 | `naming/` | viewer — the composer (stellata-hhaw.62.37) |
-| `spectral/` | catalogue — the MK parser and radius chain; `spectral-record-bytes.ts` is viewer wire |
+| `spectral/` | catalogue — the MK parser and radius chain; `spectral-record-bytes.ts` and the shader's `LUM_CLASS_*` byte codes are viewer wire. The focus card's `classifyFromSimbad` / `tempKelvin` imports leave with stellata-hhaw.62.29 and .30 |
 | `binaries/`, `boundaries/`, `clouds/`, `local-group/`, `public-artifacts/` | viewer |
 | `ephemerides/`, `probes/` | viewer |
 | `system-membership/` | stellata-hhaw.62.32 |
-| `pipeline-outputs/` | catalogue — names of the generators' own files |
+| `pipeline-outputs/` | build tooling — the step table imports it at load, and every generator may import the tooling |
 | `baker-artifacts/` | viewer — the asset headers its loaders check and `CLOUDS_JSON_SCHEMA`; `ZUCKER_PROFILED_SCHEMA` is bakers, the dust bake's projection (stellata-hhaw.62.42). The Python bakers read `/src/astro-core/baker-constants.json` itself |
 
 ### `data/`
