@@ -360,9 +360,9 @@ describe('parallax-cascade / the bound-sibling tier', () => {
   it('places a record no owned tier reached on its sibling\'s clean fit — this '
     + 'is what keeps sigma Orionis', () => {
     const res = resolveParallax(
-      { ...NONE, gaia: calibratedGaiaRow({ parallaxMas: null }), pairMember: sibling(2.4744) });
+      { ...NONE, gaia: calibratedGaiaRow({ parallaxMas: null }), pairMember: sibling(2.5054269309370705) });
     expect(res.via).toBe('pair_member_parallax');
-    expect(1000 / (plxMas(res) as number)).toBeCloseTo(404.14, 2);
+    expect(1000 / (plxMas(res) as number)).toBe(399.1335718683217);
     expect(refusedMas(res)).toEqual([]);
   });
 

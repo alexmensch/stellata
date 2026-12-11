@@ -23,7 +23,8 @@ const clean = (
   overrides: Partial<GaiaAstrometryRow> = {},
 ): CalibratedGaiaRow => calibratedGaiaRow({
   parallaxMas: SIBLING_PLX, parallaxErrorMas: SIBLING_ERR,
-  ruwe: 1.0689, ipdFracMultiPeak: 0, gMag: 6.5,
+  solution: { kind: 'five-parameter', nuEffUsedInAstrometry: 1.8363 }, eclLatDeg: -25.930286,
+  ruwe: 1.0689, ipdFracMultiPeak: 0, gMag: 6.771705,
   ...overrides,
 });
 
@@ -47,7 +48,8 @@ describe('pair-member-parallax / the sibling a member borrows from', () => {
   it('lends the clean sibling fit, calibrated, to the member Gaia fitted no parallax for', () => {
     const sibling = clean();
     const index = sigmaOri(new Map([[SIBLING_SOURCE, sibling]]));
-    expect(sibling.parallaxMas).toBeGreaterThan(SIBLING_PLX);
+    expect(sibling.parallaxMas).toBe(2.5054269309370705);
+    expect(1000 / sibling.parallaxMas!).toBe(399.1335718683217);
     expect(lookupPairMemberParallax(index, BLEND_SOURCE, 26549)).toEqual({
       sourceId: SIBLING_SOURCE, mas: sibling.parallaxMas, errMas: SIBLING_ERR, ref: sibling.ref,
     });
