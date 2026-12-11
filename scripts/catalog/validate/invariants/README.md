@@ -201,7 +201,7 @@ one space velocity, plus orbital motion.
 - **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
   `anchor-unplaced` stay as tripwires. Coherence's
   `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,206<!-- /count -->
+  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,135<!-- /count -->
   members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.
