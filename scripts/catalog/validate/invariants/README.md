@@ -102,6 +102,7 @@ One Gaia source, one record; one star's light, one drawn point.
   which is a different fact: any of its pairs that is one star twice is also a
   row here. `validate:record-parity`'s "a SID two records carry" stays an
   identity check.
+- **Test bead:** `stellata-hooj.62.2`.
 - **Mechanism beads:** none filed.
 
 ### 2. Light is conserved
@@ -118,6 +119,7 @@ the blend it was split from, and no light is counted twice.
 - **Folds in:** promotion's zero-pin on `brightness.anchor-collocated` stays
   as a tripwire. No non-zero count exists today. The error allowance is set
   from the measured distribution when the test lands, never picked.
+- **Test bead:** `stellata-hooj.62.3`.
 - **Mechanism beads:** `stellata-hooj.44.4` (no component ships a value
   measured for its blend).
 
@@ -151,6 +153,7 @@ listing moves it to a secondary.
   leaves one Gaia source on two components, so each is also a row here.
 - **Needs first:** a blend mark on the record format (`stellata-hooj.62.11`).
   Until it exists, every shared number counts.
+- **Test bead:** `stellata-hooj.62.4`.
 - **Mechanism beads:** `stellata-hooj.46.4` (close pairs whose cross-index
   gives the sibling's HD/HR), `stellata-hooj.17.11.10` (one calibrated
   probabilistic cross-match replaces the component, identity and position
@@ -177,6 +180,7 @@ listing moves it to a secondary.
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at
   their stated separation from their own anchor.
+- **Test bead:** `stellata-hooj.62.6`.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 
@@ -197,6 +201,7 @@ one space velocity, plus orbital motion.
   members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.
+- **Test bead:** `stellata-hooj.62.7`.
 - **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
   source).
 
@@ -207,6 +212,7 @@ one space velocity, plus orbital motion.
   whose apoastron reaches its outer orbit's periastron.
 - **Reads:** `binaries.bin` (relations, elements), `catalog.bin` (radii).
 - **Folds in:** nothing measures it today.
+- **Test bead:** `stellata-hooj.62.8`.
 - **Mechanism beads:** none filed.
 
 ### 7. Output does not depend on input row order (build rule)
@@ -223,6 +229,7 @@ leaves undefined, leaves every output byte-identical.
   covers, shrinking to none. A reversal test names its input by the input's
   own source constant, passed to one shared reversal helper, so coverage is
   the set of constants the helper was called with — never a list of names.
+- **Test bead:** `stellata-hooj.62.9`.
 - **Mechanism beads:** `stellata-hooj.43.6` (every binaries input survives a
   file-reversal test). The catalogue's inputs have none filed.
 
@@ -239,6 +246,7 @@ stage meets a missing row it then treats as "not measured".
   the step table derives, less those a zero-pin lineage invariant covers,
   shrinking to none. Each such invariant declares, beside itself, the source
   constant of the pull it guards; coverage is read from those declarations.
+- **Test bead:** `stellata-hooj.62.10`.
 - **Mechanism beads:** none filed.
 
 ## Filing a bug against a rule
@@ -246,7 +254,7 @@ stage meets a missing row it then treats as "not measured".
 A catalogue bug found by eye is checked against the rules before it is filed.
 
 - **It is a row in a rule's file:** file it under its stage epic as the
-  `stellata-hooj` epic's description says, `related` to the rule's bead, and `caused-by` the
+  `stellata-hooj` epic's description says, `related` to the rule's test bead, and `caused-by` the
   mechanism that drives the count down once one is identified
   (the `code-craft` skill's Bug classes). Its fix strikes the row.
 - **It breaks a rule but is not a row:** the rule's check misses it. Fix the
