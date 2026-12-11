@@ -305,6 +305,13 @@ describe('pairBeyondSeparationLimit', () => {
     expect(run([gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], null, '2', ANCHOR, 57.3)).toBe(false);
     expect(run([], null, null, ANCHOR, 57.3)).toBe(false);
   });
+
+  it('judges a side positive on the parallax it is compared at, not the one its calibration reaches', () => {
+    const bright = gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.05, gMag: 5.5 });
+    const faint = gaiaRow('2', { parallaxMas: -0.01, parallaxErrorMas: 0.02, gMag: 13.0 });
+    expect(calibrateGaiaRow(faint).parallaxMas).toBeGreaterThan(0.0);
+    expect(run([bright, faint], '1', '2', null, 5.0)).toBe(false);
+  });
 });
 
 describe('escape and transverse velocity', () => {
