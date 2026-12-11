@@ -60,8 +60,8 @@ snake_case, which `withParams` checks. That declaration is the one owner:
   refused for an undeclared, missing or ill-typed param, naming its code and
   key, and its params are written in declaration order, so one payload has
   one text by construction.
-- **A table schema can be generated from it**: the catalogue store's
-  lineage tables take their columns from it.
+- **The build store's lineage tables are to be generated from it**
+  ([One owner per fact](/src/catalogue-interface/architecture/README.md#one-owner-per-fact)).
 
 A code with no params declares `{}`. A code without `withParams` declares
 nothing, and `stageRow` writes its params as given: size declares every
