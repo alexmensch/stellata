@@ -279,8 +279,9 @@ Last, `placeHipsOnHipparcosReference` applies [§ 9's order of witnesses](/docs/
 where Hipparcos's own record names the component a double-star entry's
 astrometry refers to (`hipparcosReference`, `../load/`), Gaia's HIP
 cross-match lands on that letter's source within 0.1″
-(`HIPPARCOS_REFERENCE_MATCH_ARCSEC`) and no other letter of the system holds
-the source, every other letter's copy of the HIP leaves, with its HD, and
+(`HIPPARCOS_REFERENCE_MATCH_ARCSEC`) and no letter outside that one's line
+holds the source (a blend token such as `AB` holding it leaves the HIP as
+bound), every other letter's copy of the HIP leaves, with its HD, and
 lands on the letter holding the source if it has none. 36 Oph (17153-2636):
 HIP 84405 and HD 155885 leave A for B. Eight systems today. Counted
 `hip_not_hipparcos_reference_rejected`. Where any of the three is missing the

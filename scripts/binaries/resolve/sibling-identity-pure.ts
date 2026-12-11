@@ -170,7 +170,7 @@ export function placeHipsOnHipparcosReference(
       const ref = indices.hipparcosReference.get(hip);
       if (ref === undefined || ref.matchArcsec >= HIPPARCOS_REFERENCE_MATCH_ARCSEC) continue;
       const holders = held.get(c.wdsId)?.get(ref.source) ?? [];
-      if (holders.length === 0 || !holders.every((t) => tokensShareIdentity(t, ref.letter))) continue;
+      if (holders.length === 0 || !holders.every((t) => relatedHier(t, ref.letter))) continue;
       if (tokensShareIdentity(c.component, ref.letter)) continue;
       const key = `${c.wdsId}\t${ref.source}`;
       const prior = arriving.get(key);

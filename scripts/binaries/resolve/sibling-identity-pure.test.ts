@@ -274,6 +274,14 @@ describe('placeHipsOnHipparcosReference', () => {
     expect(r.refused.map((x) => x.component)).toEqual(['B', 'Ba']);
   });
 
+  it('leaves the HIP where a blend token holds the reference source', () => {
+    const blend = [...oph(), decomposed(wdsPair({ wdsId: OPH, components: 'AB,C' }), {
+      primary: { gaiaSourceId: B, resolveVia: 'simbad_xid' },
+      secondary: { gaiaSourceId: C, resolveVia: 'simbad_xid' },
+    })];
+    expect(placeHipsOnHipparcosReference(blend, reference('B', 0.0148)).refused).toEqual([]);
+  });
+
   it('leaves a HIP already on the reference letter', () => {
     expect(placeHipsOnHipparcosReference(oph(), indices({
       hipToGaia: new Map([[HIP_OPH, A]]), hipMatchArcsec: new Map([[HIP_OPH, 0.01]]), hipReferenceComponent: new Map([[HIP_OPH, 'A']]),
