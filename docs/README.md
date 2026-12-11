@@ -58,7 +58,8 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         primaries-derived membership manifest, frozen-CDS
                         classic-ID label overlay, HD→Gaia join route,
                         bright / no-Gaia rescue tiers, record-parity
-                        contract, SID migration policy. Spans
+                        contract, SID migration policy, and which
+                        witness decides an identifier's star. Spans
                         scripts/catalog/, scripts/refresh/, data/,
                         url-state, and the SID ledger.
 star-naming.md          Design gate for the naming-authority epic:

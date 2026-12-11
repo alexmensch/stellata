@@ -1147,6 +1147,30 @@ designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-
 
 ## 9. Testing a proposed identifier rule before building it
 
+**Which witness decides an identifier's star.** When sources put one HIP, HD,
+HR or GJ on different stars of a system, rank the evidence, highest first:
+
+1. **The catalogue that issued the identifier, as it recorded it.** A HIP
+   means what Hipparcos measured: its own position, and for a double-star
+   entry the component its astrometry refers to. An HD means the star the HD
+   catalogue printed. A component letter is the one WDS assigns.
+2. **A position measurement.** The issuing catalogue's position, carried to
+   the other catalogue's epoch with the star's proper motion, landing on one
+   source well inside the separation of the system's stars. For HIP, Gaia's
+   cross-match distance is that measurement: HIP 84405 lands 0.015″ from
+   36 Oph B. Where positions cannot separate the stars, measured brightness
+   against each component breaks the tie
+   ([Crossed HD numbers in IV/25](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25)).
+3. **Curated cross-identifications** — SIMBAD, IV/25, IV/27A, I/239's HD
+   column, ORB6's HIP. They record what someone concluded, not what was
+   measured. They decide only where ranks 1 and 2 are silent. A disagreement
+   between two of them is settled at rank 1 or 2, never by preferring one.
+4. **A blend keeps its number as the system's.** Where the issuing catalogue
+   measured several stars as one entry (a match farther off than its stars'
+   separation, or stars closer than it resolved), the identifier names the
+   system. It ships on the primary, and no curated listing moves it to a
+   secondary.
+
 Measure a rule's **premise**, not just its acceptance afterwards. A stated rule
 in this space routinely rests on a claim a second witness refutes, and the
 measurement is cheaper than the implementation plus the revert.
