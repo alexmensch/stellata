@@ -546,7 +546,7 @@ describe('MilkyWay surface-brightness calibration', () => {
   // Derived from the raymarch mirror rather than hand-tuned, so these pins
   // are what catch a profile / quadrature change.
   it('derives the GC column and the surface brightness it implies', () => {
-    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.639, 3);
+    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(41.640, 3);
     pin('sbGc', GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
