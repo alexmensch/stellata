@@ -18,9 +18,10 @@ scripts/catalog/validate/invariants/
                      lives, how a bug is filed against one.
 ```
 
-Each rule's test lands here with its own follow-up bead
+Each catalogue rule's test lands here with its test bead
 ([The rules](#the-rules)); the shared shape is
-[How a rule is counted](#how-a-rule-is-counted).
+[How a rule is counted](#how-a-rule-is-counted). Build rules' tests sit
+beside the pipeline they constrain.
 
 ## Two kinds of rule
 
