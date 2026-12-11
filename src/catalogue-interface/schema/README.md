@@ -323,7 +323,7 @@ every package, which stays at the root through stellata-hhaw.51.
 | `ephemerides/`, `probes/` | viewer |
 | `system-membership/` | stellata-hhaw.62.32 |
 | `pipeline-outputs/` | catalogue — names of the generators' own files |
-| `baker-artifacts/` | open: imported by the viewer, the clouds generator and astro-core |
+| `baker-artifacts/` | viewer — the asset headers its loaders check and `CLOUDS_JSON_SCHEMA`; `ZUCKER_PROFILED_SCHEMA` is bakers, the dust bake's projection (stellata-hhaw.62.42). The Python bakers read `/src/astro-core/baker-constants.json` itself |
 
 ### `data/`
 
@@ -342,7 +342,7 @@ every package, which stays at the root through stellata-hhaw.51.
 | --- | --- |
 | catalogue | `binaries`, `catalog`, `clouds`, `distance-validation`, `local-group`, `refresh`, `sid`, `wds` |
 | viewer | `ephemerides`, `probes`, `icons`, `site`, `perf`, `viewer-export` |
-| bakers | `cloud-surfaces`, `colour`, `dust`, `local-bubble`, `textures`, `milkyway-calibration` (reads `catalog.bin` today; gains its own projection) |
+| bakers | `cloud-surfaces`, `colour`, `dust`, `local-bubble`, `textures`, `milkyway-calibration` (it reads `catalog.bin` and the dust bake reads `zucker-profiled.json` today; each gains its own projection, stellata-hhaw.62.42) |
 | build tooling | `pipeline`, `util` |
 | repo | `ci`, `doc-figures`, `hooks`, `og`, `release`, and the root scripts (`heavy.sh`, `build-seed.sh`, `run-queue.sh`) |
 
