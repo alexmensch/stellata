@@ -493,7 +493,7 @@ export function runDwell(page: Page, params: DwellParams): Promise<DwellRaw> {
         live.computePasses = 0;
       }
       readbacks = s.reduction.readbackRequests - readbacksBefore;
-      effectiveLimitMag = s.exposure.getEffectiveLimitMag();
+      effectiveLimitMag = s.exposure.getEffectiveLimitMag(s.filters.getFilter().chart);
     } finally {
       rateDuring = clock.getRate();
       s.framePacing.setPacing('raf');

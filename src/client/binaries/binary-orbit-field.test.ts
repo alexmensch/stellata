@@ -17,6 +17,8 @@ import { tToJdUt } from '../solar-system/time/time';
 import { julianYearOfJd } from '../../astro-core/precession';
 import { advancePositionsToEpoch } from '../loaders/epoch-advance-pure';
 import { SUB_PIXEL_THRESHOLD_PX } from './binary-tuning';
+import { drawCutoffMag } from '../hdr/exposure/exposure-epoch';
+import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
 import {
   evaluateOrbitSkyAU,
   evaluateOrbitInPlaneAU,
@@ -24,6 +26,7 @@ import {
   projectGalacticPlaneToICRS,
 } from './binary-orbit-pure';
 import { orbitMemberSlots, relationToElements } from './orbit-relation-cache';
+import { cutoffAt } from '../hdr/exposure/draw-cutoff-fixture';
 
 /** Bake the secondary's catalog xyz at primary + projected R(sepPaEpoch)
  *  so the fixture is a realistic measured pair — its baked placement
@@ -182,7 +185,7 @@ describe('BinaryOrbitField construction', () => {
       // update() over the poisoned relation must leave localPositions
       // finite at the primary's slot.
       f.update(
-        0, new THREE.Vector3(0, 0, 0), 10, 1000, Math.PI / 4,
+        0, new THREE.Vector3(0, 0, 0), cutoffAt(10), 1000, Math.PI / 4,
       );
       const base = fx.binaries.relations[0].primaryIdx * 3;
       expect(Number.isFinite(fx.localPositions[base + 0])).toBe(true);
@@ -203,7 +206,7 @@ describe('BinaryOrbitField.update — visibility filters', () => {
   it('camera past VISIBILITY_HORIZON_PC: zero active relations, positions unchanged', () => {
     const camera = new THREE.Vector3(0, 0, 1e6);
     const t = (J2000_JD - 2440587.5) * 86400 + 365.25 * 86400; // +1 yr
-    const active = field.update(t, camera, 15, 1080, 0.8);
+    const active = field.update(t, camera, cutoffAt(15), 1080, 0.8);
     expect(active).toBe(0);
     // Positions stay at J2000-minus-worldOffset (= absolute, since
     // worldOffset is zero).
@@ -217,7 +220,7 @@ describe('BinaryOrbitField.update — visibility filters', () => {
     // visibility kill engages.
     const camera = new THREE.Vector3(0, 0, 0);
     const t = (J2000_JD - 2440587.5) * 86400 + 365.25 * 86400;
-    const active = field.update(t, camera, -10, 1080, 0.8);
+    const active = field.update(t, camera, cutoffAt(-10), 1080, 0.8);
     expect(active).toBe(0);
     for (let i = 0; i < fx.localPositions.length; i++) {
       expect(fx.localPositions[i]).toBe(fx.absolutePositions[i]);
@@ -256,7 +259,7 @@ describe('BinaryOrbitField.update — Tier 1 perturbation', () => {
 
   it('t = J2000: outer relative offset = R(epoch) = baseDiffPc; collocated inner renders at R(t)', () => {
     const tJ2000Unix = (J2000_JD - 2440587.5) * 86400;
-    field.update(tJ2000Unix, closeCamera, 15, 1080, 0.8);
+    field.update(tJ2000Unix, closeCamera, cutoffAt(15), 1080, 0.8);
     // Control (star 3, in no relation) stays exactly at baseline.
     for (let c = 0; c < 3; c++) {
       expect(fx.localPositions[9 + c]).toBeCloseTo(fx.absolutePositions[9 + c], 10);
@@ -286,7 +289,7 @@ describe('BinaryOrbitField.update — Tier 1 perturbation', () => {
     const periodS = inner.pDays * 86400;
     const t0 = (J2000_JD - 2440587.5) * 86400;
     for (let k = 0; k < 16; k++) {
-      field.update(t0 + (k / 16) * periodS, closeCamera, 15, 1080, 0.8);
+      field.update(t0 + (k / 16) * periodS, closeCamera, cutoffAt(15), 1080, 0.8);
       const off = Math.hypot(...relOffset(fx, 1, 0)) / AU_PC;
       expect(off).toBeGreaterThan(aAU * (1 - inner.e) - F32_TOL_AU);
       expect(off).toBeLessThan(aAU * (1 + inner.e) + F32_TOL_AU);
@@ -295,7 +298,7 @@ describe('BinaryOrbitField.update — Tier 1 perturbation', () => {
 
   it('t = J2000 + ¼ period: outer relative offset moves off baseDiffPc by an orbital ΔR', () => {
     const tQuarter = (J2000_JD - 2440587.5) * 86400 + 0.25 * 365.25 * 100 * 86400;
-    field.update(tQuarter, closeCamera, 15, 1080, 0.8);
+    field.update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8);
     const bd = field.cachedRelations[0].baseDiffPc;
     const rel = relOffset(fx, 2, 0);
     const dR = Math.hypot(rel[0] - bd.x, rel[1] - bd.y, rel[2] - bd.z);
@@ -312,7 +315,7 @@ describe('BinaryOrbitField.update — Tier 1 perturbation', () => {
     fx.binaries.relations[1].flags &= ~FLAG_HAS_ORBIT;
     const solo = new BinaryOrbitField(fx);
     const tNext = (J2000_JD - 2440587.5) * 86400 + 365.25 * 100 * 86400;
-    solo.update(tNext, closeCamera, 15, 1080, 0.8);
+    solo.update(tNext, closeCamera, cutoffAt(15), 1080, 0.8);
     const bd = solo.cachedRelations[0].baseDiffPc;
     const rel = relOffset(fx, 2, 0);
     expect(Math.abs(rel[0] - bd.x)).toBeLessThan(REL_TOL_PC);
@@ -327,7 +330,7 @@ describe('BinaryOrbitField.update — Tier 1 perturbation', () => {
     const startV = fx.iPositionAttr.version;
     const startS = fx.iCompositeSuppressAttr.version;
     const t = (J2000_JD - 2440587.5) * 86400 + 365.25 * 86400;
-    field.update(t, closeCamera, 15, 1080, 0.8);
+    field.update(t, closeCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.iPositionAttr.version).toBe(startV + 1);
     expect(fx.iCompositeSuppressAttr.version).toBe(startS + 1);
   });
@@ -348,7 +351,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     // — at dCam=900 pc, peakArcsec ≈ 0.013, peakPx ≈ 0.09. Suppress active.
     const camera = new THREE.Vector3(0, 0, -900);
     const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
-    const active = field.update(t, camera, 15, 1080, 0.8);
+    const active = field.update(t, camera, cutoffAt(15), 1080, 0.8);
     // Both relations (outer + inner) share the same primary at 900 pc,
     // pass mag + horizon, and increment activeCount before the sub-pixel
     // suppress branch fires.
@@ -360,6 +363,24 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     expect(fx.localPositions[6]).toBe(fx.absolutePositions[6]);
     expect(fx.localPositions[7]).toBe(fx.absolutePositions[7]);
     expect(fx.localPositions[8]).toBe(fx.absolutePositions[8]);
+  });
+
+  it('in chart mode the composite verdict ignores the EV threshold', () => {
+    const camera = new THREE.Vector3(0, 0, -900);
+    const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
+    const primaryAppMag = apparentMagnitude(makeFixture().absoluteMags[0], 900);
+    const limitMag = primaryAppMag + 1;
+    const visibleThreshold = primaryAppMag;
+    const trimmedThreshold = primaryAppMag - 2;
+    const suppressAt = (threshold: number, chart: boolean) => {
+      const fx = makeFixture();
+      new BinaryOrbitField(fx).update(
+        t, camera, drawCutoffMag(limitMag, threshold, chart), 1080, 0.8);
+      return fx.compositeSuppress[2];
+    };
+    expect(suppressAt(visibleThreshold, false)).toBe(1);
+    expect(suppressAt(trimmedThreshold, false)).toBe(0);
+    expect(suppressAt(trimmedThreshold, true)).toBe(1);
   });
 
   it('collapse of a MISMATCHED pair anchors on baseDiffPc, not the baked slot diff', () => {
@@ -412,7 +433,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
 
     const camera = new THREE.Vector3(0, 0, -900);
     const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
-    field.update(t, camera, 15, 1080, 0.8);
+    field.update(t, camera, cutoffAt(15), 1080, 0.8);
     expect(suppress[1]).toBe(1);
     // Collapsed offset == baseDiffPc (active-walk anchor), NOT bakedDiff.
     const off = [local[3] - local[0], local[4] - local[1], local[5] - local[2]];
@@ -437,7 +458,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     // Focused on the outer secondary (catalog idx 2): its relation keeps
     // evaluating Kepler — no composite suppress, primary carries −q·ΔR —
     // even though the pair is sub-pixel at this camera distance.
-    field.update(t, camera, 15, 1080, 0.8, 2);
+    field.update(t, camera, cutoffAt(15), 1080, 0.8, 2);
     expect(fx.compositeSuppress[2]).toBe(0);
     const jumpMag = Math.hypot(
       fx.localPositions[0] - fx.absolutePositions[0],
@@ -447,7 +468,7 @@ describe('BinaryOrbitField.update — sub-pixel suppress', () => {
     expect(jumpMag).toBeGreaterThan(0);
 
     // Unfocused at the same camera: the gate applies as before.
-    field.update(t, camera, 15, 1080, 0.8, null);
+    field.update(t, camera, cutoffAt(15), 1080, 0.8, null);
     expect(fx.compositeSuppress[2]).toBe(1);
     expect(fx.localPositions[0]).toBe(fx.absolutePositions[0]);
   });
@@ -462,14 +483,14 @@ describe('BinaryOrbitField.update — hierarchical walk', () => {
     const camera = new THREE.Vector3(1.999, 0, 0);
     // Pick t so both outer (P=100yr) and inner (P=2.87d) are off-periapsis.
     const tAfter = (J2000_JD - 2440587.5) * 86400 + 25 * 365.25 * 86400;
-    field.update(tAfter, camera, 15, 1080, 0.8);
+    field.update(tAfter, camera, cutoffAt(15), 1080, 0.8);
     // Aa1's slot (catalog idx 0) is touched by BOTH outer and inner.
     // Pull the inner-only contribution out by running a second field
     // that DROPS the outer relation, then comparing.
     const fx2 = makeFixture();
     fx2.binaries.relations[0].flags &= ~FLAG_HAS_ORBIT;
     const field2 = new BinaryOrbitField(fx2);
-    field2.update(tAfter, camera, 15, 1080, 0.8);
+    field2.update(tAfter, camera, cutoffAt(15), 1080, 0.8);
     const innerOnlyP = [
       fx2.localPositions[0] - fx2.absolutePositions[0],
       fx2.localPositions[1] - fx2.absolutePositions[1],
@@ -578,7 +599,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
   it('inner-pair relative offset stays ~ΔR_inner regardless of outer phase (no focal)', () => {
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
-    field.update(tQuarter, closeCamera, 15, 1080, 0.8);
+    field.update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8);
     const innerSep = Math.hypot(
       fx.localPositions[3] - fx.localPositions[0],
       fx.localPositions[4] - fx.localPositions[1],
@@ -600,7 +621,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
     const gatedCamera = new THREE.Vector3(2.639, 0, 0);
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
-    field.update(tQuarter, gatedCamera, 15, 1080, 0.8);
+    field.update(tQuarter, gatedCamera, cutoffAt(15), 1080, 0.8);
 
     // Inner secondary Kepler is skipped (composite-suppressed)...
     expect(fx.compositeSuppress[1]).toBe(1);
@@ -633,9 +654,9 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
     // all write byte-identical positions. Focus→unfocus is a pure state
     // change; the camera rides the focal via liveAbsoluteInto instead.
     const fxF = makeAlgolFixture();
-    new BinaryOrbitField(fxF).update(tQuarter, closeCamera, 15, 1080, 0.8, 1);
+    new BinaryOrbitField(fxF).update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8, 1);
     const fxN = makeAlgolFixture();
-    new BinaryOrbitField(fxN).update(tQuarter, closeCamera, 15, 1080, 0.8, null);
+    new BinaryOrbitField(fxN).update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8, null);
     for (let i = 0; i < fxF.localPositions.length; i++) {
       expect(fxF.localPositions[i]).toBe(fxN.localPositions[i]);
     }
@@ -653,7 +674,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
   it('liveAbsoluteInto(Aa2) includes the outer −q·ΔR term via the parent chain', () => {
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
-    field.update(tQuarter, closeCamera, 15, 1080, 0.8, 1);
+    field.update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8, 1);
     const pert = new THREE.Vector3();
     expect(field.liveAbsoluteInto(1, tQuarter, pert)).toBe(true);
     // Float32 quantum at the fixture's 2.64 pc is ≈1.6e-7 pc/axis.
@@ -675,7 +696,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
     const r = new THREE.Vector3();
     // No walk has run, so there is no ΔR to hand out.
     expect(field.relationOffsetPcInto(0, r)).toBe(false);
-    field.update(tQuarter, closeCamera, 15, 1080, 0.8);
+    field.update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8);
     // Both pairs are circular, so |R(t)| is the semi-major axis at any t.
     expect(field.relationOffsetPcInto(0, r)).toBe(true);
     expect(r.length()).toBeCloseTo(2.8 * AU_PC, 12);
@@ -702,7 +723,7 @@ describe('BinaryOrbitField.update — hierarchical inner-pair physics', () => {
   it('liveAbsoluteInto(Aa1) matches the shared-primary slot', () => {
     const fx = makeAlgolFixture();
     const field = new BinaryOrbitField(fx);
-    field.update(tQuarter, closeCamera, 15, 1080, 0.8, 0);
+    field.update(tQuarter, closeCamera, cutoffAt(15), 1080, 0.8, 0);
     const pert = new THREE.Vector3();
     expect(field.liveAbsoluteInto(0, tQuarter, pert)).toBe(true);
     const F32_TOL = 3e-7;
@@ -741,13 +762,13 @@ describe('BinaryOrbitField — stored-separation epoch baseline', () => {
 
     // At J2000 (≠ stored epoch) the pair has moved off the baseline: the
     // rendered offset R(J2000) differs from R(EPOCH_JD) = baseDiffPc.
-    field.update(toUnix(J2000_JD), closeCamera, 15, 1080, 0.8);
+    field.update(toUnix(J2000_JD), closeCamera, cutoffAt(15), 1080, 0.8);
     const rJ2000 = relOuter(fx);
     expect(Math.hypot(rJ2000[0] - bd.x, rJ2000[1] - bd.y, rJ2000[2] - bd.z))
       .toBeGreaterThan(1e-7);
 
     // At the stored epoch ΔR = 0, so the rendered offset is baseDiffPc.
-    field.update(toUnix(EPOCH_JD), closeCamera, 15, 1080, 0.8);
+    field.update(toUnix(EPOCH_JD), closeCamera, cutoffAt(15), 1080, 0.8);
     const rEpoch = relOuter(fx);
     expect(Math.abs(rEpoch[0] - bd.x)).toBeLessThan(REL_TOL_PC);
     expect(Math.abs(rEpoch[1] - bd.y)).toBeLessThan(REL_TOL_PC);
@@ -758,7 +779,7 @@ describe('BinaryOrbitField — stored-separation epoch baseline', () => {
     const fx = epochFixture(FLAG_HAS_ORBIT);
     const field = new BinaryOrbitField(fx);
     const bd = field.cachedRelations[0].baseDiffPc;
-    field.update(toUnix(EPOCH_JD), closeCamera, 15, 1080, 0.8);
+    field.update(toUnix(EPOCH_JD), closeCamera, cutoffAt(15), 1080, 0.8);
     const rEpoch = relOuter(fx);
     expect(Math.abs(rEpoch[0] - bd.x)).toBeLessThan(REL_TOL_PC);
     expect(Math.abs(rEpoch[1] - bd.y)).toBeLessThan(REL_TOL_PC);
@@ -771,7 +792,7 @@ describe('BinaryOrbitField — stored-separation epoch baseline', () => {
     const field = new BinaryOrbitField(fx);
     const bd = field.cachedRelations[0].baseDiffPc;
     // Baseline epoch falls back to J2000 → ΔR = 0 there → offset = baseDiffPc.
-    field.update(toUnix(J2000_JD), closeCamera, 15, 1080, 0.8);
+    field.update(toUnix(J2000_JD), closeCamera, cutoffAt(15), 1080, 0.8);
     const rEpoch = relOuter(fx);
     expect(Math.abs(rEpoch[0] - bd.x)).toBeLessThan(REL_TOL_PC);
     expect(Math.abs(rEpoch[1] - bd.y)).toBeLessThan(REL_TOL_PC);
@@ -786,7 +807,7 @@ describe('BinaryOrbitField.recenter', () => {
     field.recenter(new THREE.Vector3(2, 0, 0));
     const camera = new THREE.Vector3(0, 0, 0);
     const t = (J2000_JD - 2440587.5) * 86400 + 50 * 365.25 * 86400;
-    field.update(t, camera, 15, 1080, 0.8);
+    field.update(t, camera, cutoffAt(15), 1080, 0.8);
     // The primary (idx 0) catalog xyz is (2, 0, 0). After a recenter to
     // (2, 0, 0) its local-frame baseline is (0, 0, 0) plus the
     // perturbation. So localPositions[0] should be tiny.
@@ -860,7 +881,7 @@ describe('BinaryOrbitField — physical sanity (Sirius-shaped)', () => {
     const camera = new THREE.Vector3(2.63, 0, 0);
     for (let k = 0; k < 32; k++) {
       const t = (J2000_JD - 2440587.5) * 86400 + (k / 32) * 50.13 * 365.25 * 86400;
-      field.update(t, camera, 15, 1080, 0.8);
+      field.update(t, camera, cutoffAt(15), 1080, 0.8);
       const sOffset = Math.hypot(
         local[3] - positions[3],
         local[4] - positions[4],
@@ -938,9 +959,9 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
     'focal=%d writes a byte-identical buffer to unfocused (barycentric always)',
     (focal) => {
       const fxF = singleRelationFixture(0.4);
-      new BinaryOrbitField(fxF).update(tNonZero, closeCamera, 15, 1080, 0.8, focal);
+      new BinaryOrbitField(fxF).update(tNonZero, closeCamera, cutoffAt(15), 1080, 0.8, focal);
       const fxN = singleRelationFixture(0.4);
-      new BinaryOrbitField(fxN).update(tNonZero, closeCamera, 15, 1080, 0.8, null);
+      new BinaryOrbitField(fxN).update(tNonZero, closeCamera, cutoffAt(15), 1080, 0.8, null);
       for (let i = 0; i < fxF.localPositions.length; i++) {
         expect(fxF.localPositions[i]).toBe(fxN.localPositions[i]);
       }
@@ -950,7 +971,7 @@ describe('BinaryOrbitField.update — no focal rebase (barycentric always)', () 
   it('liveAbsoluteInto: primary moves −q·ΔR, secondary (1−q)·ΔR, each matching the walk', () => {
     const fx = singleRelationFixture(0.4);
     const field = new BinaryOrbitField(fx);
-    field.update(tNonZero, closeCamera, 15, 1080, 0.8, 0);
+    field.update(tNonZero, closeCamera, cutoffAt(15), 1080, 0.8, 0);
 
     const pPert = new THREE.Vector3();
     const sPert = new THREE.Vector3();
@@ -1060,7 +1081,7 @@ describe('BinaryOrbitField — a sibling pair sharing the focal primary', () => 
   ])('liveAbsoluteInto(S2) is the drawn slot with the camera %s', (_label, camera) => {
     const fx = siblingFixture();
     const field = new BinaryOrbitField(fx);
-    field.update(tNonZero, camera, 15, 1080, 0.8, 2);
+    field.update(tNonZero, camera, cutoffAt(15), 1080, 0.8, 2);
     const live = new THREE.Vector3();
     expect(field.liveAbsoluteInto(2, tNonZero, live)).toBe(true);
     expect(Math.abs(live.x - fx.localPositions[6])).toBeLessThan(F32_TOL_PC);
@@ -1125,7 +1146,7 @@ describe('BinaryOrbitField.update — epoch drift precision', () => {
       const years = 10 + k * (1.5 / 300);
       const tSec = (J2000_JD - 2440587.5) * 86400 + years * 365.25 * 86400;
       advancePositionsToEpoch(base, vel, julianYearOfJd(tToJdUt(tSec)), positions);
-      field.update(tSec, camera, 15, 1080, 0.8, focal);
+      field.update(tSec, camera, cutoffAt(15), 1080, 0.8, focal);
       const x = local[0];
       // The live position the camera anchors on IS the drawn slot.
       expect(field.liveAbsoluteInto(0, tSec, live)).toBe(true);
@@ -1168,11 +1189,11 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
   };
 
   it('skips the walk + re-upload on identical inputs once zero Kepler evals settled', () => {
-    const first = field.update(t0, idleCamera, 15, 1080, 0.8);
+    const first = field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.compositeSuppress[1]).toBe(1);
     expect(fx.compositeSuppress[2]).toBe(1);
     const before = versions();
-    const second = field.update(t0 + 3600, idleCamera, 15, 1080, 0.8);
+    const second = field.update(t0 + 3600, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(second).toBe(first);
     expect(versions()).toEqual(before);
     expect(fx.compositeSuppress[1]).toBe(1);
@@ -1181,23 +1202,23 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
 
   it('never skips while any relation is Kepler-active (focused orbit keeps animating)', () => {
     const closeCamera = new THREE.Vector3(1.999, 0, 0);
-    field.update(t0, closeCamera, 15, 1080, 0.8);
-    expect(walkRan((f) => f.update(t0 + 3600, closeCamera, 15, 1080, 0.8))).toBe(true);
+    field.update(t0, closeCamera, cutoffAt(15), 1080, 0.8);
+    expect(walkRan((f) => f.update(t0 + 3600, closeCamera, cutoffAt(15), 1080, 0.8))).toBe(true);
   });
 
   it.each([
     ['camera moves', (f: BinaryOrbitField) =>
-      f.update(t0, new THREE.Vector3(0.1, 0, 0), 15, 1080, 0.8)],
+      f.update(t0, new THREE.Vector3(0.1, 0, 0), cutoffAt(15), 1080, 0.8)],
     ['threshold magnitude moves', (f: BinaryOrbitField) =>
-      f.update(t0, idleCamera, 14, 1080, 0.8)],
+      f.update(t0, idleCamera, cutoffAt(14), 1080, 0.8)],
     ['viewport changes', (f: BinaryOrbitField) =>
-      f.update(t0, idleCamera, 15, 2160, 0.8)],
+      f.update(t0, idleCamera, cutoffAt(15), 2160, 0.8)],
     ['fov changes', (f: BinaryOrbitField) =>
-      f.update(t0, idleCamera, 15, 1080, 0.4)],
+      f.update(t0, idleCamera, cutoffAt(15), 1080, 0.4)],
     ['focal changes', (f: BinaryOrbitField) =>
-      f.update(t0, idleCamera, 15, 1080, 0.8, 0)],
+      f.update(t0, idleCamera, cutoffAt(15), 1080, 0.8, 0)],
   ] as const)('re-runs when %s', (_name, call) => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(walkRan(call)).toBe(true);
   });
 
@@ -1205,30 +1226,30 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
     ['markBaselinesDirty', (f: BinaryOrbitField) => f.markBaselinesDirty()],
     ['recenter', (f: BinaryOrbitField) => f.recenter(new THREE.Vector3(1, 0, 0))],
   ] as const)('%s forces the next update to walk again', (_name, poke) => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     poke(field);
-    expect(walkRan((f) => f.update(t0, idleCamera, 15, 1080, 0.8))).toBe(true);
+    expect(walkRan((f) => f.update(t0, idleCamera, cutoffAt(15), 1080, 0.8))).toBe(true);
   });
 
   it('a walk reproducing the previous frame\'s buffers uploads nothing', () => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     const before = versions();
     // Camera motion alone: the walk re-runs (gates re-evaluate) but every
     // suppressed placement lands on the same float32 value as last frame.
-    field.update(t0, new THREE.Vector3(0.1, 0, 0), 15, 1080, 0.8);
-    field.update(t0, new THREE.Vector3(0.2, 0, 0), 15, 1080, 0.8);
+    field.update(t0, new THREE.Vector3(0.1, 0, 0), cutoffAt(15), 1080, 0.8);
+    field.update(t0, new THREE.Vector3(0.2, 0, 0), cutoffAt(15), 1080, 0.8);
     expect(versions()).toEqual(before);
     expect(fx.iPositionAttr.updateRanges).toHaveLength(0);
   });
 
   it('re-uploads a moved member as a bounded range, never the whole buffer', () => {
     const closeCamera = new THREE.Vector3(1.999, 0, 0);
-    field.update(t0, closeCamera, 15, 1080, 0.8);
+    field.update(t0, closeCamera, cutoffAt(15), 1080, 0.8);
     // Stand in for the renderer's upload, which consumes both attributes.
     fx.iPositionAttr.clearUpdateRanges();
     fx.iCompositeSuppressAttr.clearUpdateRanges();
     // A day advances the P = 2.87 d inner pair by a third of its orbit.
-    field.update(t0 + 86400, closeCamera, 15, 1080, 0.8);
+    field.update(t0 + 86400, closeCamera, cutoffAt(15), 1080, 0.8);
     const ranges = fx.iPositionAttr.updateRanges;
     expect(ranges).toHaveLength(1);
     // Slots 0-2 are the pair members; the control star at slot 3 is not in
@@ -1243,11 +1264,11 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
     ['markBaselinesDirty', (f: BinaryOrbitField) => f.markBaselinesDirty()],
     ['recenter', (f: BinaryOrbitField) => f.recenter(new THREE.Vector3(1, 0, 0))],
   ] as const)('%s uploads in full — a wholesale rewrite reaches untracked stars', (_name, poke) => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     fx.iPositionAttr.clearUpdateRanges();
     const version = fx.iPositionAttr.version;
     poke(field);
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.iPositionAttr.updateRanges).toHaveLength(0);
     // Strictly greater, not merely non-empty: the walk reproduces the
     // previous values here, so a dropped forceFull would leave the version
@@ -1257,10 +1278,10 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
 
   it('a flipped suppress verdict re-uploads as a bounded range', () => {
     const closeCamera = new THREE.Vector3(1.999, 0, 0);
-    field.update(t0, closeCamera, 15, 1080, 0.8);
+    field.update(t0, closeCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.compositeSuppress[2]).toBe(0);
     fx.iCompositeSuppressAttr.clearUpdateRanges();
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.compositeSuppress[2]).toBe(1);
     // Slot 0 is the shared primary and never suppresses; the control star
     // at slot 3 is untracked, so no range can reach it.
@@ -1268,12 +1289,12 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
   });
 
   it('a wholesale localPositions rewrite does not force the suppress buffer up', () => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     fx.iCompositeSuppressAttr.clearUpdateRanges();
     const version = fx.iCompositeSuppressAttr.version;
     fx.localPositions.set(fx.absolutePositions);
     field.markBaselinesDirty();
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     // The shell rewrites localPositions only — the gate verdicts this walk
     // reproduces are already on the GPU.
     expect(fx.iCompositeSuppressAttr.updateRanges).toHaveLength(0);
@@ -1281,12 +1302,12 @@ describe('BinaryOrbitField.update — static-frame skip', () => {
   });
 
   it('markBaselinesDirty walk restores suppressed placements over a wholesale buffer rewrite', () => {
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     const placedX = fx.localPositions[2 * 3];
     // Epoch re-advance / recentre stand-in: every slot back to bare baseline.
     fx.localPositions.set(fx.absolutePositions);
     field.markBaselinesDirty();
-    field.update(t0, idleCamera, 15, 1080, 0.8);
+    field.update(t0, idleCamera, cutoffAt(15), 1080, 0.8);
     expect(fx.localPositions[2 * 3]).toBe(placedX);
     expect(fx.compositeSuppress[2]).toBe(1);
   });
@@ -1329,7 +1350,7 @@ describe('BinaryOrbitField with a no-light member', () => {
   const t = (J2000_JD - 2440587.5) * 86400;
   const THRESHOLD = 6;
   const activeCount = (field: BinaryOrbitField, focalIdx: number | null = null) =>
-    field.update(t, camera, THRESHOLD, 1080, 0.8, focalIdx);
+    field.update(t, camera, cutoffAt(THRESHOLD), 1080, 0.8, focalIdx);
 
   it('gates on the primary while it has light', () => {
     expect(activeCount(pairField([2, 30], [0, FLAG_NO_LIGHT]))).toBe(1);
@@ -1351,7 +1372,7 @@ describe('BinaryOrbitField with a no-light member', () => {
     const farCamera = new THREE.Vector3(0, 0, -900);
     const suppressAfter = (flags: [number, number]) => {
       const suppress = new Float32Array(2);
-      pairField([2, 2], flags, suppress).update(t, farCamera, 15, 1080, 0.8);
+      pairField([2, 2], flags, suppress).update(t, farCamera, cutoffAt(15), 1080, 0.8);
       return suppress[1];
     };
     expect(suppressAfter([0, 0])).toBe(1);

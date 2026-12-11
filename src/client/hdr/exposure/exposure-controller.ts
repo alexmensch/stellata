@@ -9,6 +9,7 @@ import {
 import {
   cullMagFor,
   drawCutoffMag,
+  type DrawCutoffMag,
   EV_MAX_STOPS,
   sceneExposure,
   thresholdMagFor,
@@ -63,12 +64,12 @@ export class ExposureController {
 
   /** The bound every CPU "is it drawn?" test gates on — a conservative
    *  superset of what renders, never a visibility test. */
-  drawCutoffMag(chart: boolean): number {
+  drawCutoffMag(chart: boolean): DrawCutoffMag {
     return drawCutoffMag(this.getLimitMag(), this.getThresholdMag(), chart);
   }
 
-  /** What the observer can actually perceive this frame — adaptation
-   *  folded in.
+  /** Where stars stop on screen this frame: adaptation folded in, or in
+   *  chart the instrument limit, which chart draws to whatever the trim.
    *
    *  **Nothing cached or per-frame may key on it**: adaptation moves
    *  every frame, so a cull, a footprint window or any dirty-tracked
@@ -78,7 +79,9 @@ export class ExposureController {
    *  exactly that. They reach adaptation through `uExposure` and
    *  `emitter-visibility-pure.ts` rather than through this readout,
    *  which stays a magnitude for the panel to print. */
-  getEffectiveLimitMag(): number { return this.getThresholdMag() + this.dm; }
+  getEffectiveLimitMag(chart: boolean): number {
+    return chart ? this.getLimitMag() : this.getThresholdMag() + this.dm;
+  }
 
   setInstrument(name: InstrumentName): void {
     if (this.instrument === name) return;

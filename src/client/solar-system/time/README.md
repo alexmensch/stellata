@@ -288,7 +288,7 @@ at 1×.
 
 While the scrubber is open, `←`/`→` rewind/fast-forward, `Space` toggles
 play/pause, and `Backspace` resets. These dispatch from the central
-`../../ui/keyboard-shortcuts.ts` (not a second keydown listener) through the
+`../../ui/keyboard-shortcuts/keyboard-shortcuts.ts` (not a second keydown listener) through the
 widget's `stepBack` / `stepForward` / `togglePlay` / `reset` — the same
 `press(action)` path the buttons use. The dispatcher's `targetIsEditable`
 guard suppresses those transport actions while the jump field has focus,
