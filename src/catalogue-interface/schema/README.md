@@ -104,8 +104,9 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `wd_temperature_index` | float64 `NULL` | [Sion 1983](/data/papers/index.md#sion) index on `white-dwarf` |
 | `spectral_text` | text `NULL` | the designation the resolver settled on, as `search-index.json` `s` carries it |
 | `spectral_source` | tag | `SPECTRAL_VIA_VALUES` |
-| `teff_k` | float64 `NULL` | the one effective temperature the radius chain used |
+| `teff_k` | float64 `NULL` | the star's one effective temperature, by `teff_route`; NULL on an unknown class with no Apsis value |
 | `teff_route` | `apsis-gspphot` \| `apsis-gspspec` \| `class-table` \| `white-dwarf-sion` \| `wolf-rayet-ramp` `NULL` | |
+| `class_basis` | `stated` \| `default` `NULL` | on the three table routes: whether the tables read the stated subclass or white-dwarf index, or `DEFAULT_SUBCLASS` for one the source left out |
 | `teff_gspphot_k`, `logg_gspphot`, `mh_gspphot`, `azero_gspphot` | float64 `NULL` | Gaia DR3 Apsis gspphot, as published |
 | `teff_gspspec_k`, `logg_gspspec`, `mh_gspspec` | float64 `NULL` | Gaia DR3 Apsis gspspec, as published |
 | `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity` and on no light |
@@ -117,12 +118,14 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none |
 
 **Temperature and class** (owner, B1, 2026-12-11). `teff_k` is the
-temperature the radius chain takes: the measured Gaia DR3 Apsis value
-inside the 2–60 kK window (gspphot, else gspspec), else the class-table
-value (`T_TABLES` in `/src/catalog-format/spectral/physical-radius.ts`); a
+measured Gaia DR3 Apsis value inside the 2–60 kK window (gspphot, else
+gspspec), else the class-table value (`tempKelvin` over `T_TABLES` in
+`/src/catalog-format/spectral/physical-radius.ts`) — the same pick the
+radius chain makes, whose white-dwarf branch reads no temperature. A
 white dwarf takes [Sion 1983](/data/papers/index.md#sion)'s `50400 / index` and a Wolf-Rayet its own ramp,
-overriding Apsis. One temperature per star, so the focus card, the radius
-and the colour agree; the card marks every route but the two `apsis-*`
+overriding Apsis. An unknown class has no table row but the neutral
+5000 K stand-in, so its `teff_k` is NULL unless Apsis measured one. One
+temperature per star, so the focus card, the radius and the colour agree; the card marks every route but the two `apsis-*`
 as estimated (stellata-hhaw.62.29). The class is the spectral resolver's
 `SpectralInfo` ([`SpectralInfo` is a variant](/src/catalog-format/spectral/README.md#spectralinfo-is-a-variant)),
 stored structured: nothing parses `spectral_text` again.
