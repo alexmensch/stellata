@@ -24,7 +24,8 @@ they exist they are the authority and this file describes them.
   are ICRS equatorial Cartesian parsecs with the origin at Sol, stated at
   `CATALOG_SCENE_EPOCH` (J2016.0); velocities are pc/yr in the same frame.
   Those are a frame, not a vantage: the viewer propagates them from any
-  camera. A value **as seen from Sol at J2016.0** ends `_sol_j2016`.
+  camera. A value **as seen from Sol** ends `_sol`, and `_sol_j2016` when
+  it is stated at J2016.0 rather than at its measurement's own epoch.
   Everything else is vantage-free.
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
@@ -90,8 +91,8 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `velocity_source`, `rv_source` | tags | `VELOCITY_VIA_VALUES`, `RV_VIA_VALUES` |
 | `distance_source` | tag | `DIST_VIA_VALUES`: the parallax tier or override layer |
 | `direction_source`, `pm_rescue_source` | tags | `DIRECTION_VIA_VALUES`, `PM_RESCUE_VIA_VALUES` (`NULL` where no rescue ran) |
-| `v_mag` | float64 `NULL` | apparent Johnson V as measured |
-| `v_source` | tag `NULL` | `V_VIA_VALUES` |
+| `v_mag_sol` | float64 `NULL` | apparent Johnson V as measured |
+| `v_mag_sol_source` | tag `NULL` | `V_VIA_VALUES` |
 | `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); zero where the line misses the cube, NULL on no light |
 | `absmag` | float64 `NULL` | intrinsic, de-extincted — vantage-free; the viewer re-adds extinction per frame |
 | `ci` | float64 `NULL` | intrinsic B−V |
@@ -156,7 +157,7 @@ each: `cloud_sid`, `ordinal`, `name`, `x_pc`, `y_pc`, `z_pc`,
 | `quat_x`, `quat_y`, `quat_z`, `quat_w` | float64 | |
 | `source` | `LVDB` \| `OVERRIDE` | |
 | `emission_family` | `sersic` \| `disc` | |
-| `v_mag` | float64 | integrated apparent V |
+| `v_mag_sol` | float64 | integrated apparent V |
 | `colour` | text `NULL` | |
 | `emission_*` | float64 `NULL` | Sérsic (`reff_a/b/c_pc`, `n`, `bn`, `pn`, `u_max`, `density0`) or disc (`rd_pc`, `zd_pc`, `r_env_pc`, `z_env_pc`, `density0`) per family, the other family's NULL; the M31 bulge in `bulge_*` with the Sérsic set |
 
@@ -263,7 +264,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 Fields on the record no byte carries: `hdAlt` / `hrAlt`, `tyc`,
 `printedName`, `syntheticId`, `gcvsName` and the naming fields are
 identifiers; `spectral` is the `spectral_*` columns; `distVia` and `vVia`
-are `distance_source` and `v_source`. `plxDistPc`, `plxVia` and
+are `distance_source` and `v_mag_sol_source`. `plxDistPc`, `plxVia` and
 `originKey` are lineage: the pre-override inversion and the key lineage
 cites a row by.
 
