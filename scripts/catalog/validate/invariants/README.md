@@ -1,0 +1,220 @@
+# Catalogue invariants
+
+Whole-catalogue rules the shipped artifacts must satisfy, each checked over
+every record by one test whose count may only fall. A catalogue bug found by
+eye on one star is one row of a rule's count, and a fix is judged by that
+count across the catalogue, not by the one star.
+
+The hooj stage epics group work by the pipeline stage that does it; these
+rules group it by what is broken, so a recurring cause shows as one count
+instead of several beads in several stages' vocabularies.
+
+## Files in this area
+
+```
+scripts/catalog/validate/invariants/
+  README.md          This design: the rules, their counts, where each test
+                     lives, how a bug is filed against one.
+```
+
+Each rule's test lands here with its own follow-up bead
+([The rules](#the-rules)); the shared shape is
+[How a rule is counted](#how-a-rule-is-counted).
+
+## Two kinds of rule
+
+- **Catalogue rules (1–6)** are about records. Each counts violating records,
+  or pairs of records, in the built artifacts, and pins that count.
+- **Build rules (7–8)** are about the build, not any one record. Each is
+  checked by its own test beside the pipeline it constrains, with no
+  per-record count.
+
+## How a rule is counted
+
+Every catalogue rule has one **violations file**,
+`scripts/catalog/validate/invariants/<rule>.tsv`, committed: one row per
+violating record or pair, keyed on the record's SID (or the pair's two SIDs,
+in byte order) with the reason code and the measured values that make it a
+violation. One command, `pnpm run build:invariants`, added with the first
+rule's test, writes every rule's file from the built artifacts; it runs after
+`build:binaries-runtime`, since several rules read `binaries.bin`. Rules share
+one pure module for reading the artifacts and diffing a file, and each rule
+adds one entry to it.
+
+The rule's test recomputes the rows from `public/` and:
+
+1. fails on any row the committed file does not carry, naming it — a new
+   violation never lands silently;
+2. fails on any committed row no longer produced, naming it — a fixed
+   violation is struck from the file in the change that fixes it, so the file
+   only shrinks;
+3. pins the file's row count with `toBe(N)`. A change that removes one
+   violation and adds another moves no count but fails on step 1.
+
+The file is the review surface: a diff to it names every row a change fixed
+or broke. A count says a number moved; the file says which rows moved it,
+which is the reason [Invariants](../../lineage/README.md#invariants) gives
+for never pinning a count alone.
+
+**One count per rule.** A pinned non-zero count elsewhere that measures the
+same violation retires into the rule's file when its test lands (each rule
+says which). A zero-pin tripwire on one stage's cause — a lineage invariant
+that fails the build the moment that cause appears — stays: it names the
+stage, and the rule's file names the record.
+
+**Keyed on SID, never on record index.** Records sort by apparent V, so any
+membership change re-sorts the array
+([Record order](../../../../src/catalog-format/record/README.md#record-order)).
+
+**A system** is one WDS root as `multiples.tsv` groups it. The star-groupings
+design (`stellata-jwh4.1`) re-scopes this; the counts that read it (rules 2,
+4, 5, 6) are re-pinned deliberately when it lands.
+
+## The rules
+
+Counts named below are the partial measures that exist today, from
+`build-catalog-expected.json` and the test constants named. Each rule's own
+count is pinned by its follow-up bead at the build its test first runs on.
+
+### 1. No physical star is drawn twice
+
+One Gaia source, one record; one star's light, one drawn point.
+
+- **One violation:** a pair of drawn records that are one star — two records
+  bound to one Gaia source, or a record bound to no source whose position and
+  brightness are a source another record already draws (the unnamed
+  magnitude-term row left behind when a named record binds the wrong star of
+  a pair).
+- **Reads:** `catalog.bin`, the membership manifest (each record's binding).
+- **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
+  belongs to rule 3. The overlap gate
+  ([Overlap gate](../../overlap/README.md#overlap-gate), 27 named pairs) stays
+  as the overlap stage's tripwire. It counts stars drawn inside one another,
+  which is a different fact: any of its pairs that is one star twice is also a
+  row here. `validate:record-parity`'s "a SID two records carry" stays an
+  identity check.
+- **Mechanism beads:** none filed.
+
+### 2. Light is conserved
+
+A system's components sum to the light measured for it, none is brighter than
+the blend it was split from, and no light is counted twice.
+
+- **One violation:** a system whose components' summed flux exceeds the
+  blended measurement by more than its error, or a component brighter than its
+  blend, or a blend's light drawn on a record whose components are drawn as
+  well.
+- **Reads:** `catalog.bin` (V per record), `multiples.tsv` (the blend each
+  component was split from), the manifest.
+- **Folds in:** promotion's zero-pin on `brightness.anchor-collocated` stays
+  as a tripwire. No non-zero count exists today. The error allowance is set
+  from the measured distribution when the test lands, never picked.
+- **Mechanism beads:** `stellata-hooj.44.4` (no component ships a value
+  measured for its blend).
+
+### 3. Each identifier names one component, or is marked a blend
+
+Each HD, HR, HIP and Gaia number names exactly one component. Where the
+issuing catalogue measured an unresolved blend, the number stays a marked
+system label instead.
+
+- **One violation:** an identifier carried by more than one record and not
+  marked as a blend label, or an identifier on a record that the order of
+  witnesses places on another record
+  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+- **Reads:** `catalog.bin` with its search index (HD and HR resolve there),
+  `multiples.tsv` (per-component HIP and HD), the manifest.
+- **Folds in:** retires `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (promoted companions
+  whose HIP resolves to another record) and the HD, HR and HIP rows of
+  `naming-duplicates.tsv`. The corpus-wide "no two corpus records share a
+  HIP" check stays as the corpus's own guard.
+- **Needs first:** a blend mark on the record format. Until it exists, every
+  shared number counts.
+- **Mechanism beads:** `stellata-hooj.46.4` (close pairs whose cross-index
+  gives the sibling's HD/HR), `stellata-hooj.17.11.10` (one calibrated
+  probabilistic cross-match replaces the component, identity and position
+  witnesses).
+
+### 4. Each component sits within its stated separation of its own anchor
+
+- **One violation:** a component record whose drawn offset from the anchor of
+  its own pair (not another component of the system) disagrees with the
+  pair's stated separation — R(epoch) from the orbit where one is drawn,
+  else the WDS separation at its epoch — by more than the allowance. The
+  offset is 3D, since the camera can sit anywhere: a pair split in depth is a
+  violation even when its projected separation is right.
+- **Reads:** `catalog.bin` positions, `binaries.bin` relations and elements,
+  `multiples.tsv` separations.
+- **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (1,449 orbit
+  pairs whose baked placement misses R(epoch) by more than 0.5·a,
+  `tests/integration/multi-star-regression.test.ts`) into the orbit half of
+  this count. The WDS half replaces the 2,915-pair depth figure, which was
+  measured once in a bead (`stellata-hhaw.45.95`) and is not pinned anywhere.
+- **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
+  comes from its own witness relative to its own anchor).
+
+### 5. One system shares one distance and one velocity
+
+Within errors, every member of a system sits at one distance and moves with
+one space velocity, plus orbital motion.
+
+- **One violation:** a member whose distance differs from its system's by more
+  than the combined error, or whose proper motion or radial velocity differs
+  by more than the errors plus the orbital speed its separation allows.
+- **Reads:** `catalog.bin` (positions, proper motions, radial velocities),
+  `multiples.tsv` (membership).
+- **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
+  `anchor-unplaced` stay as tripwires. Coherence's
+  `kept.significant-depth` (1,206 members kept at their own distance) is a
+  tally of a decision, not a violation; its members are the first candidates
+  this count measures.
+- **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
+  source).
+
+### 6. A hierarchy is physically possible
+
+- **One violation:** a pair whose stars' radii sum to more than its periastron
+  distance, or a pair carrying more than one drawn orbit, or an inner pair
+  whose apoastron reaches its outer orbit's periastron.
+- **Reads:** `binaries.bin` (relations, elements), `catalog.bin` (radii).
+- **Folds in:** nothing measures it today.
+- **Mechanism beads:** none filed.
+
+### 7. Output does not depend on input row order (build rule)
+
+Reversing the row order of any build input, within whatever order the input
+leaves undefined, leaves every output byte-identical.
+
+- **Test:** beside each pipeline's own build test, one reversal per input
+  file. The binaries NSS reversal in `scripts/binaries/build-binaries.test.ts`
+  is the shape and the only one today.
+- **Count:** the input files not yet under a reversal test, listed in the
+  test, shrinking to none.
+- **Mechanism beads:** `stellata-hooj.43.6` (every binaries input survives a
+  file-reversal test). The catalogue's inputs have none filed.
+
+### 8. Every pull requests what its consumers read (build rule)
+
+A data pull's request covers every row a consuming stage looks up, so no
+stage meets a missing row it then treats as "not measured".
+
+- **Test:** a zero-pin lineage invariant in each consuming stage
+  ([Invariants](../../lineage/README.md#invariants)), as membership's
+  `binding.unweighed-no-pulled-row`, classic-IDs' `unweighed-no-pulled-row`
+  and placement's `distance.bailer-jones-absent` already are.
+- **Count:** the pull → consumer edges without an invariant, inventoried by
+  the follow-up bead and shrinking to none.
+- **Mechanism beads:** none filed.
+
+## Filing a bug against a rule
+
+A catalogue bug found by eye is checked against the rules before it is filed.
+
+- **It is a row in a rule's file:** file it under its stage epic as the hooj
+  filing rules say, `related` to the rule's bead, and `caused-by` the
+  mechanism that drives the count down once one is identified
+  (the `code-craft` skill's Bug classes). Its fix strikes the row.
+- **It breaks a rule but is not a row:** the rule's check misses it. Fix the
+  check first, then the bug arrives as a row.
+- **It breaks no adopted rule:** file it as usual. A third instance of one
+  shape is the case for a new rule, which is added here.
