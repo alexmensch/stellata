@@ -4,7 +4,7 @@
 
 import type { WalkedStar } from '../parse/stars-parse';
 import type { Hip2AstrometryRow } from '../sources/hip2-source';
-import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { wdsRootOf } from '../../binaries/component-tokens-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
@@ -38,7 +38,7 @@ export const ANCHOR_TIERS = ['gaia-clean', 'hip2', 'bailer-jones', 'inherited'] 
 export type AnchorTier = (typeof ANCHOR_TIERS)[number];
 
 export interface CoherenceSources {
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   hip2: Map<number, Hip2AstrometryRow>;
   /** Only membership is consulted for the tier pick. */
   bailerJones: BailerJonesIndex;

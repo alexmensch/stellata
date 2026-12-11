@@ -1,12 +1,13 @@
 import { describe, it, expect } from 'vitest';
 
+import type { CalibratedGaiaRow } from '../gaia-calibration/calibrated-row-pure';
 import {
   buildPairMemberParallaxIndex,
   lookupPairMemberParallax,
   unpulledSiblingsMessage,
 } from './pair-member-parallax';
 import { PARALLAX_SN_FLOOR } from './parallax-cascade';
-import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import { multiplesRow } from '../../companions/multiples-fixture';
 import type { GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
 
@@ -20,13 +21,13 @@ const SIBLING_ERR = 0.0622;
 
 const clean = (
   overrides: Partial<GaiaAstrometryRow> = {},
-): GaiaAstrometryRow => gaiaAstrometryRow({
+): CalibratedGaiaRow => calibratedGaiaRow({
   parallaxMas: SIBLING_PLX, parallaxErrorMas: SIBLING_ERR,
   ruwe: 1.0689, ipdFracMultiPeak: 0, gMag: 6.5,
   ...overrides,
 });
 
-const sigmaOri = (gaia: Map<string, GaiaAstrometryRow>) =>
+const sigmaOri = (gaia: Map<string, CalibratedGaiaRow>) =>
   buildPairMemberParallaxIndex([
     multiplesRow({
       systemId: `${ROOT}-Aa,Ab`, comp: 'Aa', hip: 26549,
@@ -43,11 +44,12 @@ const sigmaOri = (gaia: Map<string, GaiaAstrometryRow>) =>
   ], gaia);
 
 describe('pair-member-parallax / the sibling a member borrows from', () => {
-  it('lends the clean sibling fit to the member Gaia fitted no parallax for', () => {
+  it('lends the clean sibling fit, calibrated, to the member Gaia fitted no parallax for', () => {
     const sibling = clean();
     const index = sigmaOri(new Map([[SIBLING_SOURCE, sibling]]));
+    expect(sibling.parallaxMas).toBeGreaterThan(SIBLING_PLX);
     expect(lookupPairMemberParallax(index, BLEND_SOURCE, 26549)).toEqual({
-      sourceId: SIBLING_SOURCE, mas: SIBLING_PLX, errMas: SIBLING_ERR, ref: sibling.ref,
+      sourceId: SIBLING_SOURCE, mas: sibling.parallaxMas, errMas: SIBLING_ERR, ref: sibling.ref,
     });
     // 1000 / 2.4744 = 404.1 pc, against the 328.9 the S/N floor refused.
     expect(1000 / SIBLING_PLX).toBeCloseTo(404.14, 2);
@@ -108,7 +110,7 @@ describe('pair-member-parallax / the coherence anchor gate', () => {
     it(`attributes ${label} to one bucket, and the five still partition`, () => {
       // σ Ori's blend publishes no parallax of its own, so wherever the pull
       // holds a row for it at all it lands in `noParallax`.
-      const gaia = overrides === null ? new Map<string, GaiaAstrometryRow>()
+      const gaia = overrides === null ? new Map<string, CalibratedGaiaRow>()
         : new Map([
           [BLEND_SOURCE, clean({ parallaxMas: null })],
           [SIBLING_SOURCE, clean(overrides)],

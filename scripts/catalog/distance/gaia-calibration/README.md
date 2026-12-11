@@ -2,9 +2,11 @@
 
 Two published corrections to a Gaia DR3 parallax and its error, each a pure
 function whose validity range is a state of its result, never a zero
-correction. `build:binaries` applies both to every Gaia row it loads
-([Stage 1](/scripts/binaries/load/README.md)), so every reader downstream sees
-the calibrated pair.
+correction. `build:binaries` ([Stage 1](/scripts/binaries/load/README.md))
+and `build:catalog` ([The direction tier's two Gaia files](/scripts/catalog/parse/README.md#the-direction-tiers-two-gaia-files))
+each calibrate every Gaia row they load through `calibrateGaiaRows`, so every
+reader downstream sees the calibrated pair; a reader of a parallax takes
+`CalibratedGaiaRow`, so a published row cannot reach one.
 
 ## Files
 

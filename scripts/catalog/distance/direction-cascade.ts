@@ -11,6 +11,7 @@ import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef, GroupRowRef } from '../../util/sources/row-ref-pure';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from './gaia-calibration/calibrated-row-pure';
 import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import {
   lookupCns5Astrometry,
@@ -34,7 +35,7 @@ export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
  *  them, and the bundle is named for the cascade that ROUTES on it rather than
  *  for sole ownership. */
 export interface DirectionSources {
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   hip2: Map<number, Hip2AstrometryRow>;
   /** Every source with an NSS two-body orbit, to its row. */
   nss: ReadonlyMap<string, GroupRowRef<string>>;

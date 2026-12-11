@@ -140,6 +140,12 @@ the pull's rows are filtered against it during the fold rather than collected
 and re-parsed. With the floor off, neither read happens.
 [The astrometry comes with it](../membership/magnitude-term/README.md#the-astrometry-comes-with-it).
 
+**The map is calibrated once both files are in** (`calibrateGaiaRows`,
+[Gaia DR3 parallax calibration](../distance/gaia-calibration/README.md)), so
+every Gaia parallax the walk, the sibling index, system coherence and
+companion promotion read is the zero-point-corrected one with its inflated
+error, the same values `multiples.tsv` was built on.
+
 ## Per-row pipeline
 
 Each manifest row walks through, inside `readStars`. The row arrives with its

@@ -56,12 +56,12 @@ mints ([Per-row pipeline](../../parse/README.md#per-row-pipeline)).
 
 | Tier | Key | Rows |
 |---|---|---|
-| `gaia_dr3_inversion` | the record's own DR3 5p parallax | see note |
+| `gaia_dr3_inversion` | the record's own DR3 parallax, calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) | see note |
 | `hip2_parallax` | its own HIP, above the S/N floor | |
 | `cns5_plx` | its own GJ, non-Gaia citation only | |
 | `gliese_plx` | its own GJ in V/70A | |
 | `simbad_plx` | bibcoded, neither skip rule firing | |
-| `pair_member_parallax` | a bound sibling's clean DR3 fit | |
+| `pair_member_parallax` | a bound sibling's clean DR3 fit, calibrated | |
 | `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> |
 | `curated` | Sol alone | <!-- count:build-catalog/distCurated -->1<!-- /count --> |
 | `none` | — | [§ 6](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change) ledger drop |

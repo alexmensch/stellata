@@ -14,7 +14,8 @@ import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
 import { type DirectionSources } from '../distance/direction-cascade';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { type GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import { cns5Astrometry } from '../classic-ids/cns5-fixture';
 import { TYCHO2_ICRS_EPOCH } from '../tycho2-parse';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../simbad/simbad-values-parse';
@@ -180,8 +181,8 @@ describe('readStars Gaia source_id', () => {
   // record's designation set — so every SID keyed on it moves.
   it('takes the manifest column even where the G−V gate would scrub it', () => {
     const sourceId = '5853498713190525696';
-    const gaiaAstrometry = new Map<string, GaiaAstrometryRow>([
-      [sourceId, gaiaAstrometryRow({
+    const gaiaAstrometry = new Map<string, CalibratedGaiaRow>([
+      [sourceId, calibratedGaiaRow({
         parallaxMas: 10, parallaxErrorMas: 0.1,
         pmraMasyr: 0, pmdecMasyr: 0, ruwe: 1, ipdFracMultiPeak: 0,
         gMag: 20.95,
@@ -510,7 +511,7 @@ describe('readStars PM rescue', () => {
   }
 
   const gaiaRow = (overrides: Partial<GaiaAstrometryRow> = {}) =>
-    new Map([[SOURCE_ID, gaiaAstrometryRow(overrides)]]);
+    new Map([[SOURCE_ID, calibratedGaiaRow(overrides)]]);
 
   const speed = (s: { vx: number; vy: number; vz: number }): number =>
     Math.hypot(s.vx, s.vy, s.vz);

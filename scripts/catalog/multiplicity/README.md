@@ -302,7 +302,7 @@ Per WDS root with ≥2 resolved own-record members:
 
 - **Anchor pick — purpose-aware, not recency-aware.** Best tier wins:
   clean unsaturated Gaia 5p (`isCoherenceAnchorGrade`, in
-  `anchor-grade-pure.ts` — parallax > 0,
+  `anchor-grade-pure.ts` — calibrated parallax > 0,
   RUWE ≤ 1.4 and ipd_frac_multi_peak ≤ 2 **percent** — the fit
   `gaia5pUnreliable` (`../distance/gaia-distrust.ts`) passes, the same
   predicate the direction cascade routes on — and G ≥ 3.0), then HIP2

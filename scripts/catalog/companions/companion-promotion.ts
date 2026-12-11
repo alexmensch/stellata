@@ -34,7 +34,7 @@ import { companionAbsmagIsObserved, companionCiIsObservedVia } from './companion
 import type { ConstellationAssignment } from '../parse/constellations/constellations';
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
-import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import { isCoherenceAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { snapPhotometry } from '../multiplicity/system-coherence';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
@@ -315,7 +315,7 @@ interface PromotionState {
   /** `<anchorIdx> <memberIdx>` pairs already registered off an existing catalog
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   deferred: ReadonlyMap<string, DeferredIdentity>;
   /** Members already re-curated this run and where their brightness came
@@ -384,7 +384,7 @@ const DIST_VIA_OWN_GAIA_FIT: ReadonlySet<string> = new Set([
 
 /** See README.md#re-curation-of-an-already-in-catalog-member. */
 function ownFitFailsAnchorGrade(
-  star: NamedStar, gaiaAstrometry: Map<string, GaiaAstrometryRow>,
+  star: NamedStar, gaiaAstrometry: Map<string, CalibratedGaiaRow>,
 ): boolean {
   if (star.gaiaSourceId === null) return false;
   if (star.distVia === null || !DIST_VIA_OWN_GAIA_FIT.has(star.distVia)) {
@@ -685,7 +685,7 @@ export interface PromotionInputs {
   conAssignment: ConstellationAssignment;
   dustGrid: DustGrid;
   parked: ParkedRefusals;
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
   deferred: ReadonlyMap<string, DeferredIdentity>;

@@ -42,7 +42,9 @@ scripts/catalog/sources/
                                   catalogue reads, each cited with every
                                   solution's line (a group key,
                                   ../../util/sources/README.md#sourcerowref).
-  gaia-astrometry-fixture.ts      Test-only GaiaAstrometryRow builder.
+  gaia-astrometry-fixture.ts      Test-only GaiaAstrometryRow builder,
+                                  and calibratedGaiaRow, the same row as a
+                                  build reads it once calibrated.
                                   A module, not an export from a test file:
                                   suites in distance/, multiplicity/, parse/
                                   and companions/ build these rows, and a

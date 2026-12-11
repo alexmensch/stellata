@@ -36,7 +36,7 @@ import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/des
 import { multiplesRow, type MultiplesRowOverrides } from './multiples-fixture';
 import { OWN } from '../../binaries/multiples-record-pure';
 import { MULTIPLES_HEADER, multiplesLine } from '../../binaries/multiples-tsv-fixture';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { enterPhase } from '../record/record-phase';
 
@@ -3196,14 +3196,14 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
   });
 
   function rejectedFit() {
-    return new Map([[SIRIUS_B_SOURCE, gaiaAstrometryRow({
+    return new Map([[SIRIUS_B_SOURCE, calibratedGaiaRow({
       parallaxMas: 374.4896, parallaxErrorMas: 0.2313,
       ruwe: 2.4191, ipdFracMultiPeak: 18, gMag: 8.524133,
     })]]);
   }
 
   function acceptedFit() {
-    return new Map([[SIRIUS_B_SOURCE, gaiaAstrometryRow({
+    return new Map([[SIRIUS_B_SOURCE, calibratedGaiaRow({
       parallaxMas: 374.4896, parallaxErrorMas: 0.2313,
       ruwe: 1.02, ipdFracMultiPeak: 0, gMag: 8.524133,
     })]]);

@@ -9,7 +9,7 @@ import {
   type ParallaxSources,
 } from './parallax-cascade';
 import { DIST_VIA_VALUES, SOL_ABSOLUTE_V_MAGNITUDE } from '../../../../src/catalog-format/record/catalog-pure';
-import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import type { CitedParallax } from '../../cited-parallax';
 import type { SiblingParallax } from './pair-member-parallax';
 import type { GlieseRow } from '../../gliese-parse-pure';
@@ -42,7 +42,7 @@ const gliese = (plxMas: number | null, trigonometric = true): GlieseRow => glies
 // One builder for both bibcoded tiers — CNS5 and SIMBAD carry the same
 // CitedParallax shape.
 const sibling = (mas: number): SiblingParallax => ({
-  sourceId: '3216486478101982592', mas, errMas: 0.0622, ref: gaiaAstrometryRow().ref,
+  sourceId: '3216486478101982592', mas, errMas: 0.0622, ref: calibratedGaiaRow().ref,
 });
 const cited = (
   mas: number, bibcode: string, errMas: number | null = 0.1, ref: AnySourceRowRef = CNS5_REF,
@@ -59,7 +59,7 @@ describe('parallax-cascade / tier order', () => {
   it('takes the record\'s own Gaia 5p parallax ahead of every other tier', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: 40, parallaxErrorMas: 0.1 }),
+      gaia: calibratedGaiaRow({ parallaxMas: 40, parallaxErrorMas: 0.1 }),
       hip2: hip2(10, 0.1),
       cns5: cited(20, LITERATURE, null),
       gliese: gliese(30),
@@ -71,7 +71,7 @@ describe('parallax-cascade / tier order', () => {
 
   it('mirrors the direction cascade: HIP2 only where Gaia states no parallax, '
     + 'never over a converged fit', () => {
-    const twoP = gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null });
+    const twoP = calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null });
     expect(resolveParallax({ ...NONE, gaia: twoP, hip2: hip2(10, 0.5) }).via)
       .toBe('hip2_parallax');
   });
@@ -172,7 +172,7 @@ describe('parallax-cascade / the precision floor', () => {
     + 'exactly the low-S/N case', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: 0.04, parallaxErrorMas: 0.36 }),
+      gaia: calibratedGaiaRow({ parallaxMas: 0.04, parallaxErrorMas: 0.36 }),
     });
     expect(res.via).toBe('gaia_dr3_inversion');
     expect(refusedMas(res)).toEqual([]);
@@ -203,7 +203,7 @@ describe('parallax-cascade / the precision floor', () => {
 
 describe('parallax-cascade / the Gaia-bibcode skip rule', () => {
   it('refuses a CNS5 or SIMBAD parallax citing a Gaia release on a 2p row', () => {
-    const twoP = gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null });
+    const twoP = calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null });
     const res = resolveParallax({
       ...NONE,
       gaia: twoP,
@@ -218,7 +218,7 @@ describe('parallax-cascade / the Gaia-bibcode skip rule', () => {
     + 'form and SIMBAD the other', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null }),
+      gaia: calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null }),
       cns5: cited(114.49, GAIA_DR2_PAPER, null),
     });
     expect(res.via).toBe('none');
@@ -238,7 +238,7 @@ describe('parallax-cascade / the Gaia-bibcode skip rule', () => {
     + 'behind', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null }),
+      gaia: calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null }),
       cns5: cited(114.49, GAIA_DR2, null),
       gliese: gliese(115.0),
     });
@@ -250,7 +250,7 @@ describe('parallax-cascade / the Gaia-bibcode skip rule', () => {
     + 'different measurement, not the same fit returning', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null }),
+      gaia: calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null }),
       simbad: simbad(7.2, '2016A&A...595A...2G'),
     });
     expect(res.via).toBe('simbad_plx');
@@ -297,7 +297,7 @@ describe('parallax-cascade / V/70A\'s two tiers straddle SIMBAD', () => {
     + 'than parking the row', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null }),
+      gaia: calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null }),
       cns5: cited(114.49, GAIA_DR2, null),
       simbad: simbad(114.4867, GAIA_DR2),
       gliese: gliese(96.0, false),
@@ -360,7 +360,7 @@ describe('parallax-cascade / the bound-sibling tier', () => {
   it('places a record no owned tier reached on its sibling\'s clean fit — this '
     + 'is what keeps sigma Orionis', () => {
     const res = resolveParallax(
-      { ...NONE, gaia: gaiaAstrometryRow({ parallaxMas: null }), pairMember: sibling(2.4744) });
+      { ...NONE, gaia: calibratedGaiaRow({ parallaxMas: null }), pairMember: sibling(2.4744) });
     expect(res.via).toBe('pair_member_parallax');
     expect(1000 / (plxMas(res) as number)).toBeCloseTo(404.14, 2);
     expect(refusedMas(res)).toEqual([]);
@@ -377,7 +377,7 @@ describe('parallax-cascade / the bound-sibling tier', () => {
     + 'its lineage must say what it passed over', () => {
     const res = resolveParallax({
       ...NONE,
-      gaia: gaiaAstrometryRow({ parallaxMas: null }),
+      gaia: calibratedGaiaRow({ parallaxMas: null }),
       simbad: simbad(3.04, GAIA_DR2),
       pairMember: sibling(2.4744),
     });

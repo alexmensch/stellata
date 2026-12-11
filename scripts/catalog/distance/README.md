@@ -55,7 +55,7 @@ scripts/catalog/distance/
   gaia-calibration/               The Lindegren 2021 zero-point and El-Badry
                                   2021 error inflation of a Gaia DR3
                                   parallax, each range a state, and the
-                                  calibrated row build:binaries loads. Its
+                                  calibrated row both builds load. Its
                                   own README.
   refinement/                     The override stack — Bailer-Jones, the LMC
                                   kinematic snap, the bounded-scope cutoff —

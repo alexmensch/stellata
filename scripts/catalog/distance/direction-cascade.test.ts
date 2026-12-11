@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import type { CalibratedGaiaRow } from './gaia-calibration/calibrated-row-pure';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import {
   DIRECTION_VIA_VALUES,
@@ -18,7 +19,7 @@ import {
 import {
   TYCHO2_ICRS_EPOCH, TYCHO2_MEAN_EPOCH, type Tycho2Row,
 } from '../tycho2-parse';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
 import { type GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../sources/gaia-nss-source';
 import { HIP2, type Hip2AstrometryRow } from '../sources/hip2-source';
@@ -54,8 +55,8 @@ const solve = (
 const dirOf = (s: DirectionSolution): UnitVector =>
   directionOnPm(s, s.srcPmraMasyr, s.srcPmdecMasyr);
 
-function gaiaRow(overrides: Partial<GaiaAstrometryRow> = {}): GaiaAstrometryRow {
-  return gaiaAstrometryRow({
+function gaiaRow(overrides: Partial<GaiaAstrometryRow> = {}): CalibratedGaiaRow {
+  return calibratedGaiaRow({
     raDeg: 100, decDeg: 20,
     parallaxMas: 50,
     pmraMasyr: 10, pmdecMasyr: -10,
@@ -217,7 +218,7 @@ describe('direction-cascade / resolveDirection routing', () => {
   });
 
   it('names the Gaia solution each HIP2 route passed over, and only those', () => {
-    const refusalsOf = (gaia: GaiaAstrometryRow | null, hip2 = hip2Row()) =>
+    const refusalsOf = (gaia: CalibratedGaiaRow | null, hip2 = hip2Row()) =>
       resolveDirection(inputs({ sourceId: SID, hip: 42 }), sources({
         gaiaAstrometry: new Map(gaia === null ? [] : [[SID, gaia]]),
         hip2: new Map([[42, hip2]]),
@@ -370,7 +371,7 @@ describe('direction-cascade / resolveDirection routing', () => {
 });
 
 describe('resolveDirection velocity solution', () => {
-  const gaiaRow = gaiaAstrometryRow({
+  const gaiaRow = calibratedGaiaRow({
     raDeg: 10, decDeg: 20, parallaxMas: 50,
     pmraMasyr: 100, pmdecMasyr: -40, ruwe: 1.0, ipdFracMultiPeak: 0, gMag: 8,
   });
@@ -389,7 +390,7 @@ describe('resolveDirection velocity solution', () => {
   });
 
   it('a 2p Gaia row (null PM) routes velocity to zero', () => {
-    const twoP: GaiaAstrometryRow = {
+    const twoP: CalibratedGaiaRow = {
       ...gaiaRow, pmraMasyr: null, pmdecMasyr: null,
     };
     const sources: DirectionSources = {
