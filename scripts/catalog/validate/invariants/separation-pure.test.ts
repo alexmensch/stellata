@@ -65,6 +65,12 @@ describe('rule 4, orbit pairs', () => {
       .toEqual([SEPARATION_REASONS.orbitDistance]);
   });
 
+  it('counts a collocated Tier-2 companion as collocated, whatever its tier', () => {
+    const tier2 = { ...ORBIT, flags: FLAG_HAS_ORBIT };
+    expect(reasons({ records: [PRIMARY, still(2, D)], relations: [{ relation: tier2, systemId: SYSTEM }] }))
+      .toEqual([SEPARATION_REASONS.orbitCollocated]);
+  });
+
   it('leaves a WDS pair an orbit already judges to the orbit half', () => {
     expect(run({ records: [PRIMARY, placed(stated)], relations: [{ relation: ORBIT, systemId: SYSTEM }], wdsPairs: [wds(1, 99)] })).toEqual([]);
   });

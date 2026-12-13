@@ -95,14 +95,13 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     const baked = minus(s, p);
     const stated = relationBaselineOffsetPc(r, params, p);
     const allowanceAu = offsetResolutionPc(p, s) * AU_PER_PC;
-    if (params.tier === 2) {
-      const missAu = Math.abs(norm(baked) - norm(stated)) * AU_PER_PC;
-      if (missAu > allowanceAu) row(p, s, SEPARATION_REASONS.orbitDistance, systemId, 'au', missAu, allowanceAu);
-      continue;
-    }
-    const missAu = norm(minus(baked, stated)) * AU_PER_PC;
+    const collocated = norm(baked) === 0;
+    const missAu = (params.tier === 2 && !collocated
+      ? Math.abs(norm(baked) - norm(stated))
+      : norm(minus(baked, stated))) * AU_PER_PC;
     if (missAu <= allowanceAu) continue;
-    const reason = norm(baked) === 0 ? SEPARATION_REASONS.orbitCollocated : SEPARATION_REASONS.orbitOffset;
+    const reason = collocated ? SEPARATION_REASONS.orbitCollocated
+      : params.tier === 2 ? SEPARATION_REASONS.orbitDistance : SEPARATION_REASONS.orbitOffset;
     row(p, s, reason, systemId, 'au', missAu, allowanceAu);
   }
 

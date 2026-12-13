@@ -192,7 +192,7 @@ listing moves it to a secondary.
   axis at the larger coordinate, `offsetResolutionPc`) is in every one:
   - **Orbit pairs**, every `binaries.bin` relation `keplerRelationParams`
     passes: the baked offset against R at `sep_pa_epoch_jd`, float32 only.
-    A collocated bake counts (`orbit.collocated`); a Tier-2 pair, whose
+    A collocated bake counts, whatever its tier (`orbit.collocated`); any other Tier-2 pair, whose
     direction is a convention, is judged on its distance from the primary
     alone (`orbit.distance`).
   - **WDS pairs**, every other pair `build/catalog-pair-ends.json` draws
