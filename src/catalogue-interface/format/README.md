@@ -1,0 +1,143 @@
+# Catalogue store — format and physical layout
+
+The on-disk format of both store artefacts, the build-store parts and the
+published store, and the measurements that chose it. What any format must
+provide is the architecture's
+([What the format provides](../architecture/README.md#what-the-format-provides));
+this folder says which one does.
+
+## The format
+
+**SQLite, through Node's built-in `node:sqlite`, one file per store.** Under
+the pinned Node (`.nvmrc`, 26.13) the class is `Database`; `DatabaseSync` is
+its documentation-deprecated alias (DEP0210, v26.11.0). The module is
+stability 1.2, release candidate, since v25.7.0, and unflagged since
+v23.4.0. It needs no dependency and no native addon built per Node major,
+which `better-sqlite3` does; both drive the same SQLite library, so the file
+format is the library's, not the binding's.
+
+### Physical layout
+
+- **Every table `STRICT`**: a value of the wrong type is refused by SQLite,
+  not by a convention in the writer.
+- **Lineage rows clustered by record**: each stage's table is `WITHOUT
+  ROWID`, primary key `(key_id, seq)`, `seq` the row's place among its key's
+  rows in lineage order. A trace by key is one range read; no second index
+  is kept beside the table.
+- **Key ids in lineage order**: a key's id is its rank in the UTF-8 byte
+  order of its text form (`sortUtf8`'s order,
+  [Row contract](/scripts/catalog/lineage/README.md#row-contract)), so a
+  stage table read in primary-key order is in lineage order and two stores
+  diff by a merge over both, as two stage files do today. The ids differ
+  between two builds that hold different keys, so the diff compares key text,
+  never ids.
+- **Stage and code as integers**: a `code` table names each code, its stage
+  and its role; a row carries the code's id.
+- **Params as declared columns**: one column per declared param
+  ([Declared params](/scripts/catalog/lineage/reason-codes/README.md#declared-params)) —
+  a decimal as an integer scaled by its places, so the stored value is exact
+  and its text is rebuilt from the declaration; an enum as its index in the
+  declared value list; text as text; an absent optional param as NULL.
+- **Evidence as a child table**, `WITHOUT ROWID`, primary key `(stage,
+  key_id, seq, ord)`, one row per cited reference.
+- **Identifiers and SIDs clustered on what is looked up**: `identifier` on
+  `(value, namespace_id, key_id)`, `sid` on `(sid, key_id)`.
+- **Written to a temporary name and renamed into place**, with the journal
+  off and one transaction per stage.
+
+### Bytes and the stamp
+
+The same inputs write the same file bytes on one toolchain: two writes of
+the full store hash the same. A step's stamp therefore hashes the file. The
+header records the version of the SQLite library that last wrote it (bytes
+96–99 of the file, 3053004 for SQLite 3.53.4 under Node 26.7), so a Node
+upgrade that moves the bundled SQLite moves every store's bytes with no data
+change: the step is stale and rebuilds, which is what a toolchain change
+should do. The content hash in `meta` is the canonical dump's and does not
+move.
+
+## Measurements
+
+Main's build at `db3ab420c`: 14,732,921 lineage rows over 4,456,085
+distinct keys, 182 MiB as `build/lineage/*.tsv.gz` (360 MB plain for
+placement alone). Apple M6, 32 GiB, Node 26.7.0 (SQLite 3.53.4), DuckDB
+2.0.1, 2026-12-13. Params' types were inferred from their values for every
+stage but size, the only stage whose params were declared; the declarations
+the other stages gain may move a column's size, not the verdicts.
+
+The probes ran outside the repository: each wrote every lineage file, every
+identity file and `allocation.sids` into one normalised store as laid out
+above, then sampled 1,000 SIDs and 1,000 identifiers (200 of each for DuckDB,
+50 SIDs for Parquet) and traced each through every stage, evidence included.
+The diff baseline is the same store with `p_av` moved on every
+brightness-colour row of an even key: 482,467 rows, 964,934 lines changed
+either side, the scale of the 464,466 changed keys the run-to-run diff has
+seen ([Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff)).
+
+| | TSV.gz + block index | SQLite | DuckDB | Parquet |
+| --- | --- | --- | --- | --- |
+| Size | 216 MiB, 57 files | 900 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
+| Write, wall | 10 s, from the TSV | 47 s | 73 s | 3 s, from DuckDB |
+| Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.34 / 0.38 ms | 12.9 / 14.6 ms | 93 / 97 ms |
+| Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.34 / 0.69 ms | 13.1 / 26.3 ms | — |
+| Diff against the baseline | ~11 s, today's merge-join summed over the build logs' stage diffs, against an unchanged baseline and without membership's and classic-ids' | 31 s by merge; 97 s by `EXCEPT` | 8.9 s by `EXCEPT ALL` | — |
+| Same bytes twice | yes | yes | **no**: ~100 header bytes differ every write, one thread or eight | yes, one DuckDB version |
+| Bytes move with the library alone | zlib's level-1 output | yes: header bytes 96–99 | yes: version string in the header | yes: `created_by` names the DuckDB build |
+
+Today `trace` takes about 48 s for one star; every store answers in
+milliseconds once open.
+
+### Disk per worktree
+
+A checkout holds two stores — the current and `lineage.previous` — so
+SQLite costs about 1.8 GiB per worktree against 364 MiB today. In SQLite's
+900 MiB, evidence holds 151 MiB, the key table 115 MiB and its text index
+113 MiB, membership's rows 99 MiB, placement's 77 MiB and
+brightness-colour's 63 MiB (`dbstat`, the clustered layout). No disk budget
+is set; this is the price of a store that answers by key in under a
+millisecond.
+
+### Heap inside the build
+
+`build:catalog` was run with every catalogue stage's lines also written to
+a SQLite file through prepared statements, one transaction per stage, and
+its smallest completing `--max-old-space-size` bisected with and without the
+writer ([Measured need](/scripts/util/heap-budget/README.md#measured-need)):
+both complete at 2,859 MiB and run out at 2,826 MiB. The writer adds no
+measurable V8 heap; SQLite's pages live outside it. Peak resident memory
+rose from 6.56 GB to 6.81 GB and wall time from 166 s to 173 s.
+
+A row written as the walk produces it holds nothing in the V8 heap, so a
+stage that writes its rows into its part needs no `LineSpill`
+([Holding lines](/scripts/catalog/lineage/storage/README.md#holding-lines)):
+the spill exists only to keep a stage's lines while another's are held. It
+retires once that stage's counts, invariants, ledger views and diff read
+the part rather than the lines.
+
+## Verdicts
+
+Ranked by what each enforces, convention last, against the architecture's
+five requirements.
+
+- **SQLite — chosen.** `STRICT` tables, `NOT NULL`, `CHECK` and foreign
+  keys enforce types and the `objects` union in the file itself; a trace by
+  SID or identifier is an index read; one file per store, written and
+  renamed; the same bytes from the same inputs; tables created from DDL
+  generated from the declarations; a diff by ordered merge over an attached
+  baseline. Its costs: five times today's disk, and a diff about three times
+  today's merge-join.
+- **DuckDB — rejected.** Its file bytes differ on every write, so a stamp
+  cannot hash them: the requirement the architecture names for the step
+  stamp fails. A trace takes 13 ms, over the epic's 10 ms; it is an
+  analytics engine and its strength, a whole-store diff in 9 s, is the
+  operation done least. It adds a native dependency.
+- **Parquet — rejected.** One file per table, so a store is not one file
+  written and renamed into place; no index, so a trace prunes row groups but
+  still reads them (93 ms through DuckDB); no constraint beyond a column's
+  type. It is the smallest, which is the one thing the requirements do not
+  ask for.
+- **TSV.gz with a block index — rejected.** Nothing but convention enforces
+  a column's type or a row's shape; a store is 57 files; every process loads
+  its indexes before its first lookup (3.3 s); a table is not created from a
+  declaration. It is today's format with an index, cheapest to adopt and
+  weakest in what it checks.

@@ -122,8 +122,9 @@ files.
 
 ### What the format provides
 
-The on-disk format is chosen by measurement on a real build. Whatever it is,
-it provides:
+The on-disk format is chosen by measurement on a real build: SQLite, with
+the layout and measurements in [../format/](../format/README.md). Whatever
+the format, it provides:
 
 - lookup by SID and by identifier without a scan;
 - tables created from the interface's declarations, with no hand-written
