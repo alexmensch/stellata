@@ -426,6 +426,7 @@ A minor change is one a reader built before it still opens and reads
 correctly: an unknown table is ignored, an unknown enum value reads as the
 unknown variant. A new column is `NULL`, or `NOT NULL` with every existing
 row filled. The major is `0` until the switchover, every change moving the
-minor; source-tag values naming the inherited spine leave with
+minor, so a minor under `0` promises nothing and the reader opens its own
+exact version only; source-tag values naming the inherited spine leave with
 stellata-hooj.17.12 and stellata-hooj.17.7 under `0` (owner, 2026-12-11).
 `1.0` is the schema the switchover ships.
