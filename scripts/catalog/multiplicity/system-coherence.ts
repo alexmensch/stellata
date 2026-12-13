@@ -147,9 +147,9 @@ function anchorEvidence(
  *  Gaia 5p parallax first (quality-flagged or not — the σ carries the
  *  quality), then HIP2. Null when neither exists — an inherited or
  *  position-matched distance with no error model. */
-function parallaxDistanceWithError(
-  star: WalkedStar, sources: CoherenceSources,
-): { distPc: number; sigmaPc: number } | null {
+type PlxDistance = { readonly distPc: number; readonly sigmaPc: number };
+
+function parallaxDistanceWithError(star: WalkedStar, sources: CoherenceSources): PlxDistance | null {
   const invert = (plxMas: number | null, errMas: number | null) =>
     plxMas !== null && plxMas > 0
       ? {
@@ -318,18 +318,17 @@ export function systemCoherenceVerdicts(
     };
     const undecided = (): number[] => [...members.keys()]
       .filter((idx) => idx !== anchor.idx && !processed.has(idx));
+    const plxOf = new Map<number, PlxDistance | null>(
+      [anchor.idx, ...undecided()].map((idx) => [idx, parallaxDistanceWithError(stars[idx], sources)]),
+    );
     const ownSigmaPc = new Map<number, number>();
-    for (const idx of [anchor.idx, ...undecided()]) {
-      const plx = parallaxDistanceWithError(stars[idx], sources);
-      if (plx !== null) ownSigmaPc.set(idx, plx.sigmaPc);
-    }
-    const anchorStar = stars[anchor.idx];
+    for (const [idx, plx] of plxOf) if (plx !== null) ownSigmaPc.set(idx, plx.sigmaPc);
     const anchorDist = distOf(anchor.idx);
     if (!(anchorDist > 0) || !Number.isFinite(anchorDist)) {
       verdicts.push({ kind: 'anchor-unplaced', root, anchor, ownSigmaPc, members: undecided() });
       continue;
     }
-    const anchorPlx = parallaxDistanceWithError(anchorStar, sources);
+    const anchorPlx = plxOf.get(anchor.idx)!;
     // An anchor whose rendered catalog distance contradicts its own
     // parallax evidence would drag every member onto a bogus placement
     // (μ¹ Sco: B-J puts the RUWE-corrupted source at 1.7 kpc while its
@@ -353,7 +352,7 @@ export function systemCoherenceVerdicts(
     for (const idx of undecided()) {
       processed.add(idx);
       const member = stars[idx];
-      const memberPlx = parallaxDistanceWithError(member, sources);
+      const memberPlx = plxOf.get(idx)!;
       if (memberPlx !== null) {
         const sigma = Math.hypot(memberPlx.sigmaPc, anchorPlx?.sigmaPc ?? 0);
         const gap = Math.abs(memberPlx.distPc - (anchorPlx?.distPc ?? anchorDist));
