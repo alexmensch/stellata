@@ -53,7 +53,9 @@ not by a convention in the writer.
   declared value list, which the declaration owns and the store does not
   copy; text as text; an absent optional param as NULL.
 - **Written to a temporary name and renamed into place**, with the journal
-  off and one transaction per stage.
+  off (`journal_mode=OFF`), `synchronous=OFF` and one transaction per
+  stage; the closed file is fsynced before the rename, so a store at its
+  final name is complete after a power loss as well as a crash.
 
 ### Bytes and the stamp
 
