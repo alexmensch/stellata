@@ -22,8 +22,10 @@ A design-time probe on 1M synthetic rows (2026-10-21) chose the format: the
 bulk is Gaia ids, which no format compresses much, and Parquet with zstd
 came out about 15% smaller at five to nine times the write cost and the
 loss of `zgrep`. The catalogue store's format, measured on a real build
-against these files, is [its own](/src/catalogue-interface/format/README.md). Its per-stage size is not a sizing figure: plan a new
-stage from the measured budgets below, and every build prints its own
+against these files, is
+[its own](/src/catalogue-interface/format/README.md). Its per-stage size is
+not a sizing figure: plan a new stage from the measured budgets below, and
+every build prints its own
 (`<stage> lineage: N bytes gzipped`). With `build/lineage.previous/` a
 checkout holds about twice the current build, and each new worktree copies
 one build's worth in.
