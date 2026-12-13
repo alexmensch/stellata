@@ -237,7 +237,16 @@ overlay route puts it back on the record
 The addition then carries the HIP's SID key, so the SID follows the HIP
 ([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
 would instead fold the addition into it as a component, its own HD and HR
-leaving the catalogue. The selector reads IV/25's HDs for the two entries,
+leaving the catalogue: run whole on the four disposed HIPs (3885, 83608,
+84405, 110778), two additions fold (`membership.component` +2, the label
+merge's HD and HR overlay wins −2 each). The pair rule's own moves never take
+this path, own-HD entry or not: measured 2026-12-13, 19 HIPs the rule moves
+itself land on an entry this selector would call a star of its own (HIP 8832,
+18255, 37229, 71795, 72105, 80399 among them), and each moves whole: the
+label merge relabels the record to the entry's own HD on the Gaia source it
+now binds, and the vacated entry is admitted with its own HD, no fold. What
+the selector separates is a disposition, whose kept entry no Gaia move bound.
+The selector reads IV/25's HDs for the two entries,
 never the spine row's HD cell: 36 Oph's spine row carries B's HD 155885 on
 A's entry. Where IV/25 gives either entry no HD, or both one HD, the record is
 the entry's star and moves whole, as a Gaia move would.
