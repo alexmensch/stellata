@@ -113,6 +113,7 @@ run-to-run diff has seen
 | Size | 216 MiB, 56 files (28 blocked files, 28 indexes) | 610 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
 | Compressed as the CI cache stores it | — | 202 MiB | — | — |
 | Write, wall | 10 s, from the TSV | 79 s on the M6, 171 s on the runner (the split-key layout with params in the stage tables; the probe's params-by-code split read the staging data once per code and is not a writer's figure) | 73 s | 3 s, from DuckDB |
+| Peak memory writing | — | V8 heap within a 64 MiB cap; 712–736 MiB resident on the runner | — | — |
 | Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.26 / 0.40 ms; 0.75 / 0.89 ms on the runner | 12.9 / 14.6 ms | 93 / 97 ms |
 | Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.26 / 0.56 ms | 13.1 / 26.3 ms | — |
 | Trace by key, median / p95 | — | 0.18 / 0.27 ms | — | — |
@@ -197,9 +198,15 @@ with and without the writer, to 33 MiB
 ([Measured need](/scripts/util/heap-budget/README.md#measured-need)): both
 complete at 2,859 MiB and run out at 2,826 MiB. The writer adds less V8 heap
 than that resolution; SQLite's pages, the renumbering included, live
-outside it, and the chosen layout changes only which tables the same rows
-land in. At 2,859 MiB the writer added 97 s of wall time (155 s to 252 s),
-37 s of it the close.
+outside it. At 2,859 MiB the writer added 97 s of wall time (155 s to
+252 s), 37 s of it the close.
+
+The chosen layout adds one piece of per-key work, splitting each key, and
+it runs in SQL at the close, as part of the renumber, so it adds no V8 heap
+either: the probe that writes the whole store in this layout completes with
+its V8 heap capped at 64 MiB (`--max-old-space-size=64`), on the M6 and on
+the runner. Its peak resident memory on the runner is 712–736 MiB, SQLite's
+page caches and the renumber's sorts, outside the heap the CI budget caps.
 
 The stages hand their lines on today only once they hold them all, so the
 writer read lines the build already held. Staging a row as the walk
