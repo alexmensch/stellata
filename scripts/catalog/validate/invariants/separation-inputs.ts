@@ -71,7 +71,7 @@ function orbitPairs(relations: readonly DecodedBinaryRecord[], ends: CatalogPair
     if (systems === undefined) {
       throw new Error(`${PUBLIC_FILES.binaries} relation ${relation.primaryIdx}->${relation.secondaryIdx} joins no pair's ends: rebuild the binaries`);
     }
-    return { relation, systemId: systems.join('+') };
+    return { relation, systemId: systems.join(';') };
   });
 }
 
