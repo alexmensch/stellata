@@ -5,17 +5,20 @@ of `../load/`'s `ReferenceCatalogs` split into its two components, each bound
 to a Gaia DR3 source and / or a HIP by the cascade, the identity propagations
 and the binding-integrity audit, returned as frozen `DecomposedPair`s for
 Stage 3; `../build-binaries.ts` calls it. What each tier decides, and why:
-[What each tier decides](#what-each-tier-decides), with the
-[binding-integrity audit](binding-audit/README.md).
+[What each tier decides](#what-each-tier-decides). Which letter each star is
+belongs to the [star-to-letter assignment](assignment/README.md), which every
+pass binds through ([One star value](#one-star-value)); the
+[binding-integrity audit](binding-audit/README.md) settles what is left.
 
 ## Files in this area
 
 ```
 scripts/binaries/resolve/
-  resolve-pairs.ts             resolveStage2 (the passes in order) and
+  resolve-pairs.ts             resolveStage2 (the passes in order),
                                resolveCascade (the tiers and propagations
-                               alone), Stage2Result, astrometryRequestIds,
-                               refusalTally.
+                               alone), stage2Binder (one run's assignment
+                               and binder), Stage2Result, UnconfirmedHip,
+                               astrometryRequestIds, refusalTally.
   components-pure.ts           ResolvedComponent, DecomposedPair, Bound
                                (an identifier and its origin),
                                GaiaBinding (a Gaia source's Bound plus the
@@ -29,27 +32,25 @@ scripts/binaries/resolve/
                                (a system's sources and the letters
                                holding each), built by sourceLetters, and
                                componentSourceLetters over the
-                               components; STAGE2_GATES and
-                               the Stage2Refusal each gate records, the
-                               cascade's and the post-audit passes' alike.
-  cascade-pure.ts              The tiers: resolveComponent (ORB6 HIP,
-                               manifest HIP), resolveViaSimbad,
-                               resolveViaCcdm, resolveViaPosition, and
-                               their gates (the ORB6 HIP's coordinate
-                               check, the three sibling-identity guards).
+                               components; Draft, whose star fields only
+                               star-value-pure.ts writes; STAGE2_GATES and
+                               the Stage2Refusal each gate records.
+  star-value-pure.ts (+ test)  starBinder — bind, inherit, rebind,
+                               attachHip — every write to a draft's Gaia
+                               source, HIP and HD, each through the
+                               assignment; dropHip, dropSource.
+  assignment/                  The star-to-letter assignment (own README).
+  cascade-pure.ts              The tiers: resolveViaOrb6 (ORB6 HIP,
+                               manifest HIP, and the ORB6 HIP's coordinate
+                               check), resolveViaSimbad, resolveViaCcdm,
+                               resolveViaPosition, each proposing through
+                               the binder.
   position-match-pure.ts       The position match, over any MatchStar
                                list: the 1° grid, the nearest-star search
                                by reading, pairPositionMatches. Stage 2
                                matches manifest stars; Stage 3, AT-HYG.
-  sibling-identity-pure.ts     HipClaims and the disjoint-letter test the
-    (+ test)                   CCDM and position tiers both apply;
-                               simbadSourceLetters and
-                               sourceClaimedByDisjointLetter, the guard
-                               on a manifest source (manifest HIP and
-                               CCDM routes);
-                               refuseHipsOfDisjointStars and
-                               placeHipsOnHipparcosReference, the post-audit
-                               HIP checks (#a-hip-follows-its-star).
+  sibling-identity-pure.ts     HipClaims and the disjoint-letter test
+    (+ test)                   Stage 3's AT-HYG position match applies.
   propagate-pure.ts            propagateWithinSystem,
                                propagateBlendIdentity,
                                seedSynthesizedComponentBindings,
@@ -81,10 +82,13 @@ parent folder's `build-binaries.test.ts`.
 
 ## The order of the passes
 
-`resolveStage2` runs them in this order, each reading the one before; every pass takes `DecomposedPair`s and returns new ones:
+`resolveStage2` builds the run's [star-to-letter assignment](assignment/README.md)
+and binder, then runs the passes in this order, each reading the one before;
+every pass takes `DecomposedPair`s and returns new ones:
 
-1. `decompose` splits each pair row and `resolveComponent` binds each side,
-   pairs in `ReferenceCatalogs.pairs` order, primary then secondary.
+1. `decompose` splits each pair row into two unbound components, pairs in
+   `ReferenceCatalogs.pairs` order, primary then secondary;
+   `resolveViaOrb6` binds primaries through ORB6's HIP.
 2. `resolveViaSimbad`, `resolveViaCcdm`, `resolveViaPosition`.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
@@ -95,7 +99,12 @@ parent folder's `build-binaries.test.ts`.
 5. `auditBindingIntegrity` over the seeded components, then
    `enforceBindingVerdicts`, which re-runs the propagations over the systems
    it touched.
-6. `refuseHipsOfDisjointStars`, `refuseCrosswalkHipsTheManifestPlaces`, then `placeHipsOnHipparcosReference` ([A HIP follows its star](#a-hip-follows-its-star)).
+6. `attachHipsOfSources`: a component holding a source and no HIP takes the
+   HIP whose Gaia cross-match is that source, held as the source is.
+
+Every bind and copy in every pass goes through the binder
+([One star value](#one-star-value)), so a star the assignment gives another
+letter is never bound and needs no check afterwards.
 
 A pass reaches a component through its pair. One that works per component
 iterates `working(pairs).components`, a view of the same drafts in pair
@@ -158,15 +167,18 @@ joins the stage to component-binding and promotion on the key.
 | Code | Written for |
 | --- | --- |
 | `resolve.tier.<tag>` | every component of every decomposing pair row, once: its `resolve_via` ([What each tier decides](#what-each-tier-decides)), underscores as dashes, with its Gaia source and `hip:` in `params`; a rebound component carries its donor's tier |
-| `resolve.refused.<gate>` | each candidate a Stage 2 gate refused (`Stage2Refusal`), its `hip:` in `params`: `orb6-hip-off-coord`, `manifest-hip-sibling-claimed`, `ccdm-sibling-owned`, `position-match-sibling-claimed`, `hip-of-disjoint-star`, `hip-manifest-elsewhere`, `hip-not-hipparcos-reference`; or its bare Gaia source: `position-match-primary-source` |
+| `resolve.refused.orb6-hip-off-coord` | each ORB6 HIP the coordinate check refused, its `hip:` in `params` |
+| `resolve.refused.star-of-other-letter` | each star a route or propagation proposed that the assignment gave another letter ([One star value](#one-star-value)): its bare Gaia source and `hip:` where proposed, the `owner` letter, the `rank` that decided it and the `route` |
+| `resolve.hip.hipparcos-letter-unconfirmed` | each component holding a HIP whose owner is Hipparcos's letter as printed ([Who owns a HIP](assignment/README.md#who-owns-a-hip)), with its `hip:` and the `letter` |
 | `resolve.audit.<shape>.<verdict>.<part>` | each component holding a binding an audit verdict weighed (`verdictTouches`), as `won` (it keeps the source), `refused` (it loses it) or `skipped` (unchanged); `params` carry the verdict's `wds`, `contested` label, `reference` letter and `reference_gaia`, `winner`, and the component's own `gaia` |
 
-A `refused` part and every gate code are in the refusal role. The stage
-writes no identity rows.
+A `refused` part and every `refused.*` code are in the refusal role. The
+seven per-route sibling gates the assignment replaced are retired codes. The
+stage writes no identity rows.
 
 `resolveCounts` folds the snapshot keys this stage's code alone produces from
 the stage's lines, inside the timed window (`foldedStageLineage`): a
-`ccdm-sibling-owned` refusal per line, each verdict once by its `wds`, shape
+refusal per line, each verdict once by its `wds`, shape
 and `contested` label however many components it weighed. The keys keep their
 names in the snapshot's `resolve` block ([Counts](#counts)).
 
@@ -205,8 +217,7 @@ cleaner one would move a row; changing one is a correctness item of its own:
 ## Counts
 
 `resolveCounts` returns the count-snapshot keys this stage's code alone
-produces — `manifest_hip_sibling_claimed_rejected`, `ccdm_sibling_owned_rejected`, `position_match_sibling_claimed_rejected`,
-`position_match_primary_source_rejected`, `hip_of_disjoint_star_rejected`, `hip_manifest_elsewhere_rejected`, `hip_not_hipparcos_reference_rejected` and the seven binding-integrity keys
+produces — `star_of_other_letter_rejected`, `hip_hipparcos_letter_unconfirmed` and the seven binding-integrity keys
 — folded from the resolve stage's lines ([Resolve lineage](#resolve-lineage)).
 The snapshot's other
 `resolve` keys also count Stage 3's work, so Stage 3's `stage3Counts` returns
@@ -215,7 +226,9 @@ them ([Counts](../astrometry/README.md#counts)).
 `astrometryRequestIds` is the binaries' share of the one Gaia astrometry
 request: `build:astrometry-request` runs Stages 1–2 and unions it in
 (`../../catalog/astrometry-request/`), and the real-data case holds every id
-of it to the committed request.
+of it to the committed request. A source the assignment refused stays in it:
+the assignment places a source by its own astrometry, so dropping it would
+admit it on the next refresh.
 
 ## The spot-check
 
@@ -240,52 +253,27 @@ secondary whose own match misses rides its primary's star, inherited from it
 (`blend` at ρ = 0, else `partner`); Stage 2 binds only `own` matches, Stage 3
 takes both.
 
-## A HIP follows its star
+## One star value
 
-Wherever Stage 2 takes a HIP off a component (these two passes, the audit's
-unbinding), the HD ORB6 printed for that HIP leaves with it (`dropHip`).
+A component's Gaia source, HIP and the HD ORB6 printed for that HIP are one
+star. `Draft` exposes them read-only; only `star-value-pure.ts` writes them,
+so the compiler refuses a pass that would set one apart from the others. Its
+`starBinder` is the one way in:
 
-After enforcement, `refuseHipsOfDisjointStars` takes a HIP off every
-component that holds a Gaia source of its own while a hierarchy-disjoint
-letter of the system holds the HIP's source (Gaia's HIP cross-walk, else
-the manifest's), unless an ORB6 row's primary or SIMBAD's cross-IDs name the
-HIP on the component's letter, its parent or a sub-letter. A HIP SIMBAD gives
-to two hierarchy-disjoint letters of one system (θ¹ Ori A and B both carry
-HIP 26220, usually a pair Hipparcos measured as one star) is no SIMBAD
-witness for either. An ORB6 primary is no witness for a HIP SIMBAD gives a
-hierarchy-disjoint letter: ORB6 prints the system's HIP and HD on an inner
-orbit (s Eri's Ba,Bb row carries A's HIP 12413, HD 16754 and V 4.75). A
-letter a pair row names holds only what its rows bind; a letter no pair row
-names holds the source SIMBAD gives it (s Eri A sits only in standalone
-rows). It runs last
-because the audit can unbind the source a HIP arrived with after propagation
-has already copied the HIP up and down the letter's line: HD 69445
-(08159-3056) Bb's position match landed on A's star and took HIP 40476; the
-HIP reached B as `letter` before the audit gave A the source back, and Ba
-and Bb then inherited it from B. A compound holder (`AB` for `B`) shares the
-component's identity and refuses nothing, and a component Gaia does not
-separate from the HIP's star (σ Ori B on A's source) keeps it. Each refusal
-is a `resolve.refused.hip-of-disjoint-star` row, counted
-`hip_of_disjoint_star_rejected`.
+- `bind` — a route's find. What the component lacks is proposed to the
+  assignment's `admit` as one star: bound as the component's own, as a copy
+  of its primary's star marked `blend` where the component sits inside that
+  primary's unsplit star, or refused whole, a
+  `resolve.refused.star-of-other-letter` row. A refused ORB6 or CCDM
+  candidate passes to the next.
+- `inherit` — a propagation's copy, under the propagation's origin, admitted
+  the same way.
+- `rebind` — the audit's rebind of a letter onto its winning source.
+- `attachHip` — the HIP whose cross-match is the component's source, held as
+  the source is.
 
-Then `refuseCrosswalkHipsTheManifestPlaces` lets the membership manifest's
-binding of a HIP outrank the CCDM route's cross-walk: a `ccdm_hip`
-component holding the cross-walk's source loses the HIP when the manifest
-binds it to another source a component of the system holds, related letter
-or not. 03424-8001: HIP 17321 (HD 24428) leaves B and Ba for Bb, the source
-the manifest binds. Counted `hip_manifest_elsewhere_rejected`.
-
-Last, `placeHipsOnHipparcosReference` applies [§ 9's order of witnesses](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it):
-where Hipparcos's own record names the component a double-star entry's
-astrometry refers to (`hipparcosReference`, `../load/`), Gaia's HIP
-cross-match lands on that letter's source within 0.1″
-(`HIPPARCOS_REFERENCE_MATCH_ARCSEC`) and no letter outside that one's line
-holds the source (a blend token such as `AB` holding it leaves the HIP as
-bound), every other letter's copy of the HIP leaves, with its HD, and
-lands on the letter holding the source if it has none. 36 Oph (17153-2636):
-HIP 84405 and HD 155885 leave A for B. Eight systems today. Counted
-`hip_not_hipparcos_reference_rejected`. Where any of the three is missing the
-HIP stays as bound.
+Where the audit unbinds a source, a HIP of that star leaves with it, and the
+HD with the HIP (`dropHip`).
 
 ## The binding-integrity audit
 
@@ -304,10 +292,10 @@ component carries a source without a tier, and `gaia_resolve_rate`
 | Tag | When it fires |
 | --- | --- |
 | `orb6_hip` | The pair has an ORB6 entry with a published HIP for the primary, and Gaia DR3's `hipparcos2_best_neighbour` cross-walk covers that HIP. Strongest tier — ORB6's HIP attribution is human-curated — but gated on a WDS-coordinate sanity check (`orb6HipMatchesPairCoord`): ORB6 occasionally carries a typo'd HIP that points at an unrelated star tens of degrees away (ε Equ STF2737 lists HIP 103579 for the true HIP 103569), so a HIP whose known position sits >5′ from the pair's WDS precise coord is dropped entirely and the component falls through to the coordinate-validated tiers below. |
-| `manifest_hip` | ORB6's HIP routes through the membership manifest's `gaia_source_id` for that HIP when Gaia's published HIP→DR3 cross-walk misses. The manifest's binding is derived from four committed sources and has passed both binding gates ([The binding derivation](/scripts/catalog/membership/binding/README.md)). Refused when SIMBAD's WDS cross-IDs give that source to a hierarchy-disjoint letter of the system and none of the component's line — no partner exemption, since a source is one star — so the component falls through to the tiers below: 53 Aqr's ORB6 row puts HIP 110778 on A, the manifest binds that HIP to the source SIMBAD names B, and A then takes its own source from `simbad_xid`. Counted `manifest_hip_sibling_claimed_rejected`, which also counts the `ccdm_hip` route's manifest refusals. A CCDM sibling's HIP that falls through to the manifest tags `ccdm_hip`. |
+| `manifest_hip` | ORB6's HIP routes through the membership manifest's `gaia_source_id` for that HIP when Gaia's published HIP→DR3 cross-walk misses. The manifest's binding is derived from four committed sources and has passed both binding gates ([The binding derivation](/scripts/catalog/membership/binding/README.md)). A CCDM sibling's HIP that falls through to the manifest tags `ccdm_hip`. |
 | `simbad_xid` | The component is in `data/simbad/simbad_wds_xids.tsv` — SIMBAD's curated `(WDS-J id, component letter) → (Gaia DR3 source_id, HIP)` map. Reaches sub-arcsec components that ORB6 doesn't enumerate (η Cas A/B/C, ξ UMa A/B, ζ Cnc A/B/C, α Cen A/B/Proxima). |
-| `ccdm_hip` | The pair's WDS id matches a Hipparcos CCDM identifier; one of the CCDM-sibling HIPs sits within 10″ of the WDS precise coord, each HIP placed by its Hipparcos-2 row (PM-propagated from J1991.25), else its cross-walked Gaia source. Routes that HIP through Gaia's HIP cross-walk, then the manifest; a manifest source SIMBAD gives a hierarchy-disjoint letter is refused as on `manifest_hip` (the candidate skipped for the next nearest, a carried HIP kept with no source), counted with it. A cross-walk source takes no such check. A candidate another hierarchy-disjoint, non-partner letter of the system owns is skipped — decisively by geometry (the letter-position map from pair rows, 2× decisiveness) or by an existing binding (the system HIP-claims map). The pair partner is exempt (the WDS blend convention: σ Ori B legitimately carries A's HIP at 0.26″); a non-partner letter's HIP is another star's identity (Rigel's BC row sits 9.4″ from HIP 24436 = Rigel A, inside tolerance — binding it dressed B in A's photometry). Counted `ccdm_sibling_owned_rejected`. |
-| `position_pm` / `position_nopm` | The component's WDS position (a primary's precise coord, a secondary's (ρ, θ) prediction) matches a membership manifest star within 2″ ([The position match](#the-position-match)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the source that placed the star states a proper motion, `position_nopm` when it does not. A matched star with no Gaia source binds only its HIP. A secondary of a pair wider than the 2″ tolerance never binds a star carrying the source its pair primary already holds, however that primary was bound: the prediction found the wrong star (00030+0723 C at 83.5″ landed on A). Counted `position_match_primary_source_rejected`, the refusal citing the Gaia source, since the matched star may carry no HIP. Within it the blend convention stands, both sides on one source. |
+| `ccdm_hip` | The pair's WDS id matches a Hipparcos CCDM identifier; one of the CCDM-sibling HIPs sits within 10″ of the WDS precise coord, each HIP placed by its Hipparcos-2 row (PM-propagated from J1991.25), else its cross-walked Gaia source. Routes that HIP through Gaia's HIP cross-walk, then the manifest; candidates are offered nearest first, and the first the assignment admits binds (Rigel's BC row sits 9.4″ from HIP 24436, which the assignment gives A, so B and C take nothing from it). A carried HIP among the candidates is offered alone. |
+| `position_pm` / `position_nopm` | The component's WDS position (a primary's precise coord, a secondary's (ρ, θ) prediction) matches a membership manifest star within 2″ ([The position match](#the-position-match)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the source that placed the star states a proper motion, `position_nopm` when it does not. A matched star with no Gaia source binds only its HIP. |
 | `unresolved` | All strategies missed. The component still binds a HIP whenever any tier surfaced one — Stage 3's HIP2 long-baseline fallback can attach astrometry to a Gaia-source-less Sirius A or α Cen B from the bare HIP. |
 
 Before any tier runs, Stage 1's `buildIndices` applies a one-sided
@@ -334,16 +322,13 @@ wide-pair short-circuit at the WDS overflow sentinel `999.9″` —
 `parseWdsSumm` collapses that ρ to None, and the predicted-secondary match
 skips a None ρ).
 
-The match carries the same sibling-identity guard: a matched star whose HIP
-is already bound to a hierarchy-disjoint, non-partner letter of the same
-system is dropped (WDS stamps some pair rows with the SYSTEM coordinate —
-Rigel's BC row carries A's coord, so B's primary match landed on A's star
-at ~0″ and wore A's photometry). The gate lives in `pairPositionMatches`,
-so Stage 2's identifier binding and Stage 3's astrometry fallback both
-honour it; the inherited branch (a secondary riding its pair primary's
-star) is exempt by construction. Counted per stage:
-`position_match_sibling_claimed_rejected` (Stage 2) and
-`athyg_match_sibling_claimed_rejected` (Stage 3).
+Stage 3's match carries a sibling-identity guard (`guardSiblingHips`): a
+matched star whose HIP is already bound to a hierarchy-disjoint, non-partner
+letter of the same system is dropped (WDS stamps some pair rows with the
+SYSTEM coordinate — Rigel's BC row carries A's coord), counted
+`athyg_match_sibling_claimed_rejected`. Stage 2 asks the assignment
+instead, which places Rigel's B by its offset from A, not by the BC row's
+coordinate.
 
 The two stages compose:
 
@@ -371,7 +356,7 @@ primary's own coordinate, so a nearest-neighbour pick can only
 coin-flip onto a sibling component's identity (1 Equ Ab once bound
 B's HIP 103569 and B's AT-HYG photometry this way). Instead,
 `propagateBlendIdentity` gives a secondary that bound nothing of
-its own the primary's gaia / hip (the AT-HYG row is Stage 3's) — the WDS blend
+its own a marked copy of the primary's gaia / hip (the AT-HYG row is Stage 3's) — the WDS blend
 convention (Castor CIA 29 lists HIP 36850 on both sides of Aa,Ab) —
 and `propagateWithinSystem` re-runs so the blend binding reaches
 the letter's other pair rows. Secondaries carrying ANY binding of

@@ -12,7 +12,8 @@ import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow, gaia5pRow } from '../load/load-fixture';
 import type { MscPairKey, MscPairMags } from '../load/msc-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
-import { splitComponents, type WdsPair } from '../../wds/wds-pure';
+import { splitComponents, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
+import { stage2Binder } from './resolve-pairs';
 import { componentsOf, resolveViaOf, valueOf, type Bound, type DecomposedPair, type GaiaBinding, type ResolvedComponent } from './components-pure';
 import { OWN, type GaiaVia, type IdOrigin } from '../multiples-record-pure';
 import { ARCSEC_PER_DEG } from '../../../src/astro-core/astronomy-constants';
@@ -203,4 +204,12 @@ export function biSystem(rows: readonly BiRow[], wdsId = BI_WDS): DecomposedPair
 
 export function astrometryMap(rows: readonly GaiaAstrometryRow[]): Map<string, GaiaAstrometryRow> {
   return new Map(rows.map((r) => [r.ref.row, r]));
+}
+
+/** A Stage 2 binder over these rows and indices, and the refusals it records; no rows, no geometry: every star undecided and admitted. */
+export function binderOver(
+  pairs: readonly WdsPair[] = [], idx: IdentifierIndices = indices(),
+  xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(), orb6: readonly Orb6Entry[] = [],
+) {
+  return stage2Binder({ pairs, orb6, indices: idx, simbadWdsXids: xids });
 }

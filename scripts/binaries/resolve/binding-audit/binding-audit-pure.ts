@@ -9,7 +9,8 @@ import { fold } from '../../../util/counts/tally-pure';
 import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { compareSourceIds } from '../../../util/tsv/table-pure';
 import { tangentOffset } from '../../sky-geometry-pure';
-import { dropHip, ownGaia, priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import { priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
 import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
@@ -507,11 +508,11 @@ function winnerHips(v: BindingVerdict, ctx: SystemContext, out: readonly DraftPa
  *  source or the winner carries it too, else the loser would resolve straight back. */
 function unbindComponent(c: Draft, winner: ReadonlySet<number>, indices: IdentifierIndices): void {
   if (c.hip !== null && (indices.hipToGaia.get(c.hip.value) === c.gaia?.value || winner.has(c.hip.value))) dropHip(c);
-  c.gaia = null;
+  dropSource(c);
 }
 
 export function enforceBindingVerdicts(
-  { pairs, systems, verdicts }: BindingAudit, indices: IdentifierIndices,
+  { pairs, systems, verdicts }: BindingAudit, indices: IdentifierIndices, binder: StarBinder,
 ): readonly DecomposedPair[] {
   const out = working(pairs).pairs;
   const enforced = new Set<string>();
@@ -522,7 +523,8 @@ export function enforceBindingVerdicts(
     enforced.add(v.wdsId);
     if (action.kind === 'rebind') {
       for (const i of ctx.instances.get(action.letter) ?? []) {
-        instance(out, i).gaia = ownGaia(action.sourceId, action.via);
+        const c = instance(out, i);
+        binder.rebind(c, action.sourceId, action.via, { pair: out[i.pairIdx].pair, component: c.component });
       }
       continue;
     }
@@ -535,7 +537,7 @@ export function enforceBindingVerdicts(
     }
   }
   if (enforced.size === 0) return out;
-  return smearIfSeeded(inheritDownwardParentBindings(propagateIdentities(out), enforced));
+  return smearIfSeeded(inheritDownwardParentBindings(propagateIdentities(out, binder), enforced, binder), binder);
 }
 
 /** One component holding a binding a verdict weighed, and what the verdict made of it. */

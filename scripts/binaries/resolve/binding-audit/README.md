@@ -94,7 +94,9 @@ ambiguous conflicts unbind every contested binding conservatively.
 
 Enforcement: losers unbind (gaia → None; hip, with its ORB6 HD, →
 None when it cross-walks to the contested source or is a HIP the
-winning component also carries — the shared blend-HIP), then the
+winning component also carries — the shared blend-HIP); a rebind goes
+through the Stage 2 binder, so the star-to-letter assignment can refuse it
+([One star value](../README.md#one-star-value)). Then the
 propagation passes re-run and sub-letters orphaned *within an enforced
 system* inherit their bound parent token (20312's Aa/Ab follow A, not
 sibling BC). Verdicts are counted (Stage-7 `binding_conflicts_*` /

@@ -1,6 +1,6 @@
 // Stage 2's decisions per WDS component as the resolve lineage stage: its tier, each candidate a Stage 2 gate refused, its part in each audit verdict. See README.md#resolve-lineage.
 
-import { HIPPARCOS_REFERENCE_MATCH_ARCSEC } from './sibling-identity-pure';
+import { OWNER_RANKS } from './assignment/star-assignment-pure';
 import {
   foldStageLines, lineageLineCode, lineageLineParams, parseParams, stageLines, stageRow,
   type LineageLine, type LineageParams, type LineageRow,
@@ -8,7 +8,7 @@ import {
 import {
   kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
-import { textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
@@ -17,7 +17,7 @@ import {
   BINDING_SHAPES, BINDING_VERDICTS, VERDICT_PARTS, bindingIntegrityCounts,
   type BindingShape, type BindingVerdictKind, type VerdictPart, type VerdictTouch,
 } from './binding-audit/binding-audit-pure';
-import { STAGE2_GATES, type Stage2Gate } from './components-pure';
+import type { Stage2Gate } from './components-pure';
 import { componentSides, resolveViaOf, valueOf, type ResolvedComponent } from './components-pure';
 import type { Stage2Result } from './resolve-pairs';
 import { RESOLVE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
@@ -38,14 +38,18 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
 
 const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   orb6_hip_off_coord: 'An ORB6 HIP refused before any tier: its position sits over 5′ from the pair\'s WDS coordinate.',
-  manifest_hip_sibling_claimed: 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
-  ccdm_sibling_owned: 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
-  position_match_sibling_claimed: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
-  hip_of_disjoint_star: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
-  hip_manifest_elsewhere: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
-  hip_not_hipparcos_reference: `A HIP refused after the audit: Hipparcos's own record names another letter as the component its astrometry refers to, Gaia's HIP cross-match lands on that letter's source within ${HIPPARCOS_REFERENCE_MATCH_ARCSEC}″, and no other letter holds the source; the HIP and its HD move to the letter holding it.`,
-  position_match_primary_source: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+  star_of_other_letter: 'A star a Stage 2 route or propagation found for the component refused whole: the star-to-letter assignment gives its Gaia source or HIP to another letter of the system, outside the component\'s line and its blend group.',
 };
+
+/** Stage 2's per-route sibling gates, replaced by the star-to-letter assignment. */
+const RETIRED_GATES = {
+  'refused.manifest-hip-sibling-claimed': 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
+  'refused.ccdm-sibling-owned': 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
+  'refused.position-match-sibling-claimed': 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
+  'refused.hip-of-disjoint-star': 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
+  'refused.hip-manifest-elsewhere': 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  'refused.position-match-primary-source': 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+} as const;
 
 const SHAPE_TEXT: Record<BindingShape, string> = {
   source_letters: 'One Gaia source bound to hierarchy-disjoint letters',
@@ -92,11 +96,23 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
 }
 
 const RETIRED_7_2_10 = retired('7.2.10');
+const RETIRED_7_3_8 = retired('7.3.8');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
-  ...taggedCodes('refused.', STAGE2_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
-  'refused.hip-not-hipparcos-reference': withParams(refusalCode(GATE_DESCRIPTIONS.hip_not_hipparcos_reference), { hip: textParam() }),
+  'refused.orb6-hip-off-coord': refusalCode(GATE_DESCRIPTIONS.orb6_hip_off_coord),
+  'refused.star-of-other-letter': withParams(refusalCode(GATE_DESCRIPTIONS.star_of_other_letter), {
+    gaia: optional(textParam()), hip: optional(textParam()), owner: textParam(), rank: enumParam(OWNER_RANKS),
+    route: textParam(),
+  }),
+  'hip.hipparcos-letter-unconfirmed': withParams(outcomeCode(
+    'The component\'s HIP is Hipparcos\'s reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS\'s.',
+  ), { hip: textParam(), letter: textParam() }),
+  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED_7_3_8)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
+  'refused.hip-not-hipparcos-reference': withParams(refusalCode(
+    'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
+    RETIRED_7_3_8,
+  ), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
   'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
@@ -128,13 +144,24 @@ export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): L
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches'>): Generator<LineageRow> {
+export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'>): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
   }
   for (const r of result.refusals) {
-    const params = r.gate === 'position_match_primary_source' ? idParams(r.sourceId, null) : idParams(null, r.hip);
-    yield stageRow(RESOLVE_CODES, rowKey(r.pair, r.component), `refused.${kebab(r.gate)}`, params, []);
+    const key = rowKey(r.pair, r.component);
+    if (r.gate === 'orb6_hip_off_coord') {
+      yield stageRow(RESOLVE_CODES, key, 'refused.orb6-hip-off-coord', idParams(null, r.hip), []);
+      continue;
+    }
+    yield stageRow(RESOLVE_CODES, key, 'refused.star-of-other-letter', {
+      ...idParams(r.gaia, r.hip), owner: r.owner.letter, rank: r.owner.rank, route: r.route,
+    }, []);
+  }
+  for (const u of result.unconfirmedHips) {
+    yield stageRow(RESOLVE_CODES, rowKey(u.pair, u.component), 'hip.hipparcos-letter-unconfirmed', {
+      hip: hipDesignation(u.hip), letter: u.letter,
+    }, []);
   }
   for (const t of result.touches) {
     const branch = auditBranch(t.verdict.shape, t.verdict.verdict, t.part);
@@ -142,7 +169,7 @@ export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusa
   }
 }
 
-export function resolveLineageLines(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches'>): LineageLine[] {
+export function resolveLineageLines(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'>): LineageLine[] {
   return stageLines(RESOLVE_CODES, resolveLineageRows(result));
 }
 
@@ -161,13 +188,8 @@ export function resolveCounts(lines: readonly LineageLine[]) {
     verdicts.set(`${wds}\t${audit.shape}\t${contested}`, audit);
   }
   return {
-    manifest_hip_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.manifest-hip-sibling-claimed')],
-    ccdm_sibling_owned_rejected: perCode[RESOLVE_CODES.liveCode('refused.ccdm-sibling-owned')],
-    position_match_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-sibling-claimed')],
-    hip_of_disjoint_star_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-of-disjoint-star')],
-    hip_manifest_elsewhere_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-manifest-elsewhere')],
-    hip_not_hipparcos_reference_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-not-hipparcos-reference')],
-    position_match_primary_source_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-primary-source')],
+    star_of_other_letter_rejected: perCode[RESOLVE_CODES.liveCode('refused.star-of-other-letter')],
+    hip_hipparcos_letter_unconfirmed: perCode[RESOLVE_CODES.liveCode('hip.hipparcos-letter-unconfirmed')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };
 }

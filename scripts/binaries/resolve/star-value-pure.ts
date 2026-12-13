@@ -1,0 +1,102 @@
+// The only writes to a Stage 2 draft's star — Gaia source, HIP and the HD riding it — each admitted by the star-to-letter assignment. See README.md#one-star-value.
+
+import { canonicalCompLetter } from '../component-tokens-pure';
+import { splitComponents } from '../../wds/wds-pure';
+import { OWN, inheritedFrom, type GaiaVia, type IdOrigin, type InheritanceKind } from '../multiples-record-pure';
+import type { StarAssignment } from './assignment/star-assignment-pure';
+import {
+  inheritAs, type Bound, type Draft, type GaiaBinding, type RefusalSite, type StarRefusal,
+} from './components-pure';
+
+type StarFields = { gaia: GaiaBinding | null; hip: Bound<number> | null; hd: number | null };
+
+const write = (c: Draft): StarFields => c as unknown as StarFields;
+
+/** What a route found for a component; a null field binds nothing. */
+export interface FoundStar {
+  readonly gaia: string | null;
+  readonly via: GaiaVia;
+  readonly hip: number | null;
+  /** ORB6's HD for the HIP, which rides with it. */
+  readonly hd?: number | null;
+}
+
+/** The route or propagation that proposed a star, for a refusal's lineage row. */
+export type StarRoute = GaiaVia | InheritanceKind | 'hip_of_source' | 'audit';
+
+export type RefusalSink = (site: RefusalSite, refusal: Omit<StarRefusal, keyof RefusalSite | 'gate'>) => void;
+
+/** README.md#one-star-value */
+export interface StarBinder {
+  bind(c: Draft, found: FoundStar, site: RefusalSite, route?: StarRoute): boolean;
+  inherit(dst: Draft, src: { readonly gaia: GaiaBinding | null; readonly hip: Bound<number> | null }, origin: IdOrigin, site: RefusalSite): boolean;
+  rebind(c: Draft, gaia: string, via: GaiaVia, site: RefusalSite): boolean;
+  attachHip(c: Draft, hip: number, site: RefusalSite): boolean;
+}
+
+export function dropHip(c: Draft): void {
+  write(c).hip = null;
+  write(c).hd = null;
+}
+
+/** The source alone: a HIP of another star stays. */
+export function dropSource(c: Draft): void {
+  write(c).gaia = null;
+}
+
+/** A secondary as written can be WDS's truncated form (`Aa1,2`): admitted as its full letter. */
+function letterOf(c: Draft, site: RefusalSite): string {
+  if (c.isPrimary) return c.component;
+  const tokens = splitComponents(site.pair.components);
+  return tokens === null ? c.component : canonicalCompLetter(tokens[0], c.component);
+}
+
+export function starBinder(assignment: StarAssignment, refuse: RefusalSink): StarBinder {
+  /** The origin a new binding takes, or null when the assignment refuses it (recorded). */
+  const admit = (c: Draft, gaia: string | null, hip: number | null, site: RefusalSite, route: StarRoute): IdOrigin | null => {
+    const verdict = assignment.admit(c.wdsId, letterOf(c, site), { gaia, hip });
+    if (verdict.kind === 'refused') {
+      refuse(site, { gaia, hip, owner: verdict.owner, route });
+      return null;
+    }
+    return verdict.kind === 'blend_copy' ? inheritedFrom(verdict.from, 'blend') : OWN;
+  };
+
+  return {
+    bind(c, found, site, route = found.via) {
+      const gaia = c.gaia === null ? found.gaia : null;
+      const hip = c.hip === null ? found.hip : null;
+      if (gaia === null && hip === null) return false;
+      const origin = admit(c, gaia, hip, site, route);
+      if (origin === null) return false;
+      if (gaia !== null) write(c).gaia = { value: gaia, origin, via: found.via };
+      if (hip !== null) {
+        write(c).hip = { value: hip, origin };
+        write(c).hd = found.hd ?? null;
+      }
+      return true;
+    },
+    inherit(dst, src, origin, site) {
+      const gaia = dst.gaia === null ? src.gaia : null;
+      const hip = dst.hip === null ? src.hip : null;
+      if (gaia === null && hip === null) return false;
+      const route: StarRoute = origin.kind === 'inherited' ? origin.how : 'audit';
+      if (admit(dst, gaia?.value ?? null, hip?.value ?? null, site, route) === null) return false;
+      if (gaia !== null) write(dst).gaia = inheritAs(gaia, origin);
+      if (hip !== null) write(dst).hip = inheritAs(hip, origin);
+      return true;
+    },
+    attachHip(c, hip, site) {
+      if (c.hip !== null || c.gaia === null) return false;
+      if (admit(c, null, hip, site, 'hip_of_source') === null) return false;
+      write(c).hip = { value: hip, origin: c.gaia.origin };
+      return true;
+    },
+    rebind(c, gaia, via, site) {
+      const origin = admit(c, gaia, null, site, 'audit');
+      if (origin === null) return false;
+      write(c).gaia = { value: gaia, via, origin };
+      return true;
+    },
+  };
+}
