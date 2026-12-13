@@ -46,6 +46,16 @@ export function reasonCodeList(
   return sortUtf8(entries, (e) => e.code);
 }
 
+/** Every code a line can carry that `base` does not list and that declares no params. */
+export function undeclaredNewCodes(
+  base: readonly ListedCode[], stages: readonly StageCodes<string>[],
+): string[] {
+  const listed = new Set(base.map((e) => e.code));
+  return stages.flatMap((stage) => Object.entries(stage.declarations)
+    .filter(([branch, d]) => d.onRows && d.params === undefined && !listed.has(stage.code(branch)))
+    .map(([branch]) => `${stage.code(branch)} is new and declares no params; wrap it in withParams`));
+}
+
 /** A listed code as an older list holds it: a column the list predates is absent. */
 export type ListedCode = Omit<ReasonCodeEntry, 'role'> & { readonly role?: LineageRole };
 

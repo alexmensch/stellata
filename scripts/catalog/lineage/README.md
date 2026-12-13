@@ -34,7 +34,9 @@ and orbits', from its source codes
 scripts/catalog/lineage/
   lineage-row-pure.ts            The envelope and LineageLine, its TSV line:
                                  stageRow, the one row builder, which fills
-                                 a row's stage and role from its codes;
+                                 a row's stage and role from its codes and
+                                 checks and orders its params against its
+                                 code's declaration;
                                  stageLineageLine, the one encoder, which
                                  refuses a code the stage does not declare
                                  or a row in another role than its code's,
@@ -117,9 +119,10 @@ Every stage writes the same envelope:
 | `params` | per-instance detail (source id, component letter, sibling) |
 | `evidence` | `SourceRowRef`s cited, each once and never the origin row (`evidenceTexts`, which `stageRow` applies) |
 
-- Each stage declares its own payload columns next to its reason codes and
-  serialises its outcome union through one function, so a variant with no
-  row mapping fails typecheck.
+- Each stage declares its own payload columns next to its reason codes —
+  at runtime, per code ([Declared params](reason-codes/README.md#declared-params)) —
+  and serialises its outcome union through one function, so a variant with
+  no row mapping fails typecheck.
 - A refused alternative is a row of its own, never a nested list, so a
   choice diffs line by line.
 - A stage writes a row for every record. A stage that can leave a record

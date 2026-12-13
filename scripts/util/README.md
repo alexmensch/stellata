@@ -414,6 +414,16 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    each stamp's recorded outputs outside it, such as
    `build/catalog-row-index-map.json`. Both sets are read off disk, so a new
    step or emitter joins without an edit, and a stray file reads as appeared.
+   A lineage stage header (`build/lineage/<stage>.header.json`, one per
+   `LINEAGE_STAGES` entry) is hashed without its `commit` and without every
+   code-file entry of its `inputs` (`CODE_FILE`, keys and all;
+   `comparableHeaderText`), since both differ between any two commits that
+   edit pipeline code; its stage, version, data-file inputs and `files`
+   still count, by path as well as hash, so moving a data input a stage reads
+   reads its header changed. The snapshot runs the base commit's own copy of
+   this module, so headers compare this way only when the base contains
+   `comparableHeaderText`; a branch based before it merges main first, then
+   snapshots on the merge-base.
 2. Check out the branch; `pnpm run identity:diff` prints
    `identical: N outputs` and exits 0, or names each changed, appeared and
    vanished file and exits 1.
