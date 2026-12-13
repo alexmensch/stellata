@@ -412,7 +412,7 @@ const MERGE_BRANCHES: readonly {
   ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
     branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
-    ...(s === 'entry-relabelled' ? { params: { cells: enumParam(KEY_CELLS), derived: textParam(), evidence: textParam() } } : {}),
+    ...(s === 'entry-relabelled' ? { params: { cells: enumParam([c]), derived: textParam(), evidence: textParam() } } : {}),
   }))),
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
@@ -449,7 +449,7 @@ const MERGE_BRANCHES: readonly {
   {
     branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
-    params: { cells: enumParam(KEY_CELLS), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
+    params: { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
   },
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
