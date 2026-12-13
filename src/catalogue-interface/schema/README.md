@@ -198,10 +198,6 @@ stored structured: nothing parses `spectral_text` again.
 | `mass_leike_msun`, `ak_peak` | float64 `NULL` | calibration anchors; NULL unless profiled |
 | `n0_cal`, `u_env`, `r_flat`, `p` | float64 | the calibrated density model ([§ 4](/docs/science-molecular-clouds.md#4-per-cloud-density-model--the-presence-pass-field)) |
 
-`cloud_embedded_star` holds a cloud's embedded O/early-B stars, one row
-each: `cloud_sid`, `ordinal`, `name`, `x_pc`, `y_pc`, `z_pc`,
-`spectral_text`, `log_qh`, `cavity_radius_pc`.
-
 ### `galaxy`
 
 | Column | Type | Notes |
@@ -356,7 +352,10 @@ are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
 
 Data: every column in [`cloud`](#cloud) and [`galaxy`](#galaxy); `name`,
 `aliases` and `id` are identifiers (`id` in the `cloud` / `lg` namespace,
-the registry's canonical key); `sid` is `objects.sid`. Wire: `version`, `count`, each row's array
+the registry's canonical key); `sid` is `objects.sid`; `embedded` is data,
+empty today: an embedded O/early-B star is a `star` row, and the
+cross-match adds a star-to-cloud relation kind carrying `log_qh` and
+`cavity_radius_pc` at a minor version. Wire: `version`, `count`, each row's array
 packing, `distance` (the centroid's norm), `sigmaS` (the class's σ_s from
 the noise model), `seed` (a hash of the key), `inGrid` (the centroid
 against the dust cube), the whole noise model and `envelopeFadeStart`.
