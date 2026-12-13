@@ -91,7 +91,12 @@ Main's build at `4168c98b`: 14,732,921 lineage rows over 4,456,085
 distinct keys (109 MiB of key text), 182 MiB as `build/lineage/*.tsv.gz`,
 20 stages, 443 codes of which 323 carry params. SQLite: Node 26.13.0
 (SQLite 3.54.0), on an Apple M6 (32 GiB) and on CI's `ubuntu-latest`
-runner (4 cores, 16 GiB), 2026-12-13. DuckDB 2.0.1, Parquet and the TSV
+runner (4 cores, 16 GiB), 2026-12-13; the runner's write, trace and cache
+figures come from main's saved build after `667c78d9`, whose lineage
+differs from `4168c98b`'s by one pull request's rows. A runner's timings
+move between runs (one probe's identical staging phase took 126 s in one
+run and 185 s in another), so each is stated with the runs it rests on.
+DuckDB 2.0.1, Parquet and the TSV
 block index: Node 26.7.0, the same M6, on the same row count. Params' types
 were inferred from their values for every stage but size, the only stage
 whose params were declared; a declaration that differs may move a column's
@@ -112,7 +117,7 @@ run-to-run diff has seen
 | --- | --- | --- | --- | --- |
 | Size | 216 MiB, 56 files (28 blocked files, 28 indexes) | 610 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
 | Compressed as the CI cache stores it | — | 202 MiB | — | — |
-| Write, wall | 10 s, from the TSV | 79 s on the M6, 171 s on the runner (the split-key layout with params in the stage tables; the probe's params-by-code split read the staging data once per code and is not a writer's figure) | 73 s | 3 s, from DuckDB |
+| Write, wall | 10 s, from the TSV | 73 s on the idle M6 (118 s with other builds running); 141.1 s and 141.6 s, two runs on the runner | 73 s | 3 s, from DuckDB |
 | Peak memory writing | — | V8 heap within a 64 MiB cap; 712–736 MiB resident on the runner | — | — |
 | Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.26 / 0.40 ms; 0.75 / 0.89 ms on the runner | 12.9 / 14.6 ms | 93 / 97 ms |
 | Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.26 / 0.56 ms | 13.1 / 26.3 ms | — |
@@ -230,7 +235,8 @@ five requirements.
   over an attached baseline. Its costs: about 3.4 times today's disk, a
   cache entry 44 MiB larger after the switchover, a diff about 2.6 times
   today's merge-join (28 s against 10.7 s, while carrying 965k changed
-  lines), and about 97 s added to `build:catalog`.
+  lines), and the write: 141 s on the runner for the whole store, where a
+  writer in the first layout added 97 s to `build:catalog` on the M6.
 - **DuckDB — rejected.** Its file bytes differ on every write, so a stamp
   cannot hash them: the requirement the architecture names for the step
   stamp fails. A trace takes 13 ms, over the epic's 10 ms; it is an
