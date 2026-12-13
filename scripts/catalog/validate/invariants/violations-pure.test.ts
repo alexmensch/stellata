@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diffViolations, formatViolations, pairKey, parseViolations, type Violation } from './violations-pure';
+import { diffViolations, formatViolations, pairKey, parseViolations, violationText, type Violation } from './violations-pure';
 
 const COLUMNS = ['unit', 'miss'];
 const row = (key: string, reason: string, values = ['au', '1'], subject = 'AB'): Violation => ({ key, subject, reason, values });
@@ -33,6 +33,12 @@ describe('formatViolations / parseViolations', () => {
 
   it('refuses a file whose header is not the rule\'s columns', () => {
     expect(() => parseViolations('f.tsv', COLUMNS, 'key\tsubject\treason\tunit\n')).toThrow();
+  });
+});
+
+describe('violationText', () => {
+  it('names the row by key, subject and reason, then its values', () => {
+    expect(violationText(row('1,2', 'a', ['au', '1'], 'AC'))).toBe('1,2 AC a au 1');
   });
 });
 

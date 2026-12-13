@@ -34,6 +34,11 @@ export function pairKey(sidA: number, sidB: number): string {
 
 const identity = (v: Violation): string => `${v.key}\t${v.subject}\t${v.reason}`;
 
+/** A row as a test failure names it: its identity and its values. */
+export function violationText(v: Violation): string {
+  return [v.key, v.subject, v.reason, ...v.values].join(' ');
+}
+
 function sorted(rows: readonly Violation[]): Violation[] {
   return [...rows].sort((a, b) => compareCodeUnits(identity(a), identity(b)));
 }
