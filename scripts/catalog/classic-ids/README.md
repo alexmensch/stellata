@@ -373,9 +373,9 @@ merge gives it the entry's own HD and HR; the vacated entry is admitted as a
 record of its own
 ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
-HR 546 on Mesarthim's star; HD 48766 / 48767 is among the ten brightness
-cannot separate; π Aql and HD 224635 / 224636 are among the five it decides. The coded rule
-for the whole class, which would retire this file, is `stellata-hooj.46.4`.
+HR 546 on Mesarthim's star; HD 48766 / 48767 is among the ten nothing
+decides, rule 3's undecided rows; π Aql and HD 224635 / 224636 are among the
+five brightness decides. The coded rule for the whole class, which would retire this file, is `stellata-hooj.46.4`.
 
 ## Counts and the parity measurement
 
