@@ -36,7 +36,7 @@ they exist they are the authority and this file describes them.
   `teff_route` over `teff_k` and `class_basis`, `radius_route` over
   `radius_rsun`, `radius_clamp` and `radius_class_basis`, a source tag over its value
   (`velocity_source` over the `vt_sol_j2016_*` columns); on
-  `galaxy`, `emission_family` over the `emission_*` columns; on
+  `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
@@ -212,7 +212,7 @@ stored structured: nothing parses `spectral_text` again.
 | `emission_family` | `sersic` \| `disc` | |
 | `v_mag_sol` | float64 | integrated apparent V |
 | `colour` | text `NULL` | |
-| `emission_*` | float64 `NULL` | Sérsic (`reff_a/b/c_pc`, `n`, `bn`, `pn`, `u_max`, `density0`) or disc (`rd_pc`, `zd_pc`, `r_env_pc`, `z_env_pc`, `density0`) per family, the other family's NULL; the M31 bulge in `bulge_*` with the Sérsic set |
+| `emission_*` | float64 `NULL` | Sérsic (`reff_a/b/c_pc`, `n`, `bn`, `pn`, `u_max`, `density0`) or disc (`rd_pc`, `zd_pc`, `r_env_pc`, `z_env_pc`, `density0`) per family, the other family's NULL; `bulge_*`, a Sérsic set, on `disc` only, NULL on a disc with no bulge (all but M31) |
 
 ### `planet`, `probe`, `shell`
 
