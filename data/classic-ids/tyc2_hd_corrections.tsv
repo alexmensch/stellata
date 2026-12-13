@@ -4,8 +4,9 @@ tyc	hd	authority
 # sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
 # `authority` names who settles the HD, and classic-ids-parse.test.ts checks
 # each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
-# `bsc5_wgsn` (the IAU WGSN gives the entry's HIP an HR, and V/50 pairs that
-# HR with this HD). The loaders hard-fail on a set that is not a permutation of
+# `bsc5_wgsn` (the entry HIP2's position puts the pair's HIP on carries the
+# HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
+# the other). The loaders hard-fail on a set that is not a permutation of
 # the HDs a catalogue printed: a correction exchanges numbers between that
 # catalogue's own rows, so no HD is minted or lost. `#` in the first column
 # comments a line; the header stays the first line.

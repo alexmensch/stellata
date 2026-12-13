@@ -43,7 +43,7 @@ export function parseTyc2HdTsv(text: string, from: Declared): Tyc2HdRow[] {
   return out;
 }
 
-/** Who settles a Tycho-2 entry's HD: SIMBAD's TYC → HD pull, or V/50's HR ↔ HD for the HR the IAU WGSN gives the entry's HIP. */
+/** Who settles a Tycho-2 entry's HD: SIMBAD's TYC → HD pull, or V/50's HR ↔ HD for the WGSN HR of the HIP HIP2 puts on the entry. */
 export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn'] as const;
 export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
 

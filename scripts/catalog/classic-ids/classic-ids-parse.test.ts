@@ -23,6 +23,8 @@ import { TYC2_HD as TYC2_HD_SOURCE, TYC2_HD_CORRECTIONS } from './tyc2-hd-source
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { TYCHO2 } from '../tycho2-source';
+import { HIP2 } from '../sources/hip2-source';
+import { hipparcosAstrometry, witnessHipparcos } from '../membership/positional-witness/positional-witness-pure';
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { BSC5 as BSC5_SOURCE } from './bsc5-source';
 import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
@@ -226,20 +228,33 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       }
     });
 
-    it('each `bsc5_wgsn` pair holds the HD V/50 pairs with the HR the IAU WGSN gives the pair\'s HIP', () => {
+    it('each `bsc5_wgsn` row: the entry HIP2 puts the HIP on holds the HD V/50 pairs with its WGSN HR, its partner another', () => {
       const tycho2 = TYCHO2.read();
+      const hip2 = HIP2.read().astrometry;
       const hdOfHr = new Map(BSC5_SOURCE.read().flatMap((r) => (r.hd === null ? [] : [[r.hr, r.hd] as const])));
       const wgsnHr = new Map(readArtifact(WGSN_NAMES).flatMap((r) => (r.hip === null || r.hr === null ? [] : [[r.hip, r.hr] as const])));
-      const byHip = new Map<number, number[]>();
-      for (const c of committed.filter((r) => r.authority === 'bsc5_wgsn')) {
+      const rows = committed.filter((r) => r.authority === 'bsc5_wgsn');
+      expect(rows.length).toBeGreaterThan(0);
+      const byHip = new Map<number, Tyc2HdCorrection[]>();
+      for (const c of rows) {
         const hip = tycho2.get(c.tyc)?.hip ?? null;
         expect(hip, `${c.tyc} carries no Tycho-2 HIP`).not.toBeNull();
-        byHip.set(hip!, [...(byHip.get(hip!) ?? []), c.hd]);
+        byHip.set(hip!, [...(byHip.get(hip!) ?? []), c]);
       }
-      for (const [hip, hds] of byHip) {
+      for (const [hip, pair] of byHip) {
+        const astrometry = hip2.get(hip);
+        const at = astrometry === undefined ? null : hipparcosAstrometry(astrometry);
+        expect(at, `HIP ${hip} has no HIP2 position`).not.toBeNull();
+        const verdict = witnessHipparcos(at!, pair.map((c) => tycho2.get(c.tyc)!));
+        expect(verdict.kind, `HIP ${hip}`).toBe('match');
+        if (verdict.kind !== 'match') continue;
         const hr = wgsnHr.get(hip);
         expect(hr, `HIP ${hip} has no WGSN HR`).toBeDefined();
-        expect(hds, `HIP ${hip}`).toContain(hdOfHr.get(hr!));
+        const named = hdOfHr.get(hr!);
+        for (const c of pair) {
+          if (c.tyc === verdict.tyc) expect(c.hd, c.tyc).toBe(named);
+          else expect(c.hd, c.tyc).not.toBe(named);
+        }
       }
     });
   },

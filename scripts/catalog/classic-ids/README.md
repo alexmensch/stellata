@@ -338,8 +338,9 @@ entry and none is the stated one, and on a set that is not a permutation of
 the HDs it re-points: a correction exchanges numbers between that catalogue's
 own rows and never mints or drops one. `classic-ids-parse.test.ts` checks every
 row against its authority — `simbad`: SIMBAD's pull names the HD;
-`bsc5_wgsn`: V/50 pairs this HD with the HR the IAU WGSN gives the pair's
-HIP — and that every row corrects at least one catalogue.
+`bsc5_wgsn`: the entry HIP2's position puts the pair's HIP on carries the HD
+V/50 pairs with the HR the IAU WGSN gives that HIP, and its partner the
+other — and that every row corrects at least one catalogue.
 
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
 decides** ([Testing a proposed identifier rule](../../../docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
