@@ -20,9 +20,15 @@ tyc	hd	authority
 #   9191-1378-1 CD-73 375B HD 62154. HIP 36914 (HD 62153 in I/239) sits on
 #   9191-1378-2 by HIP2's position.
 #
-#   gamma Ari (HD 11502 / 11503), HD 48766 / 48767, pi Aql (HD 187259 /
-#   187260), HD 224635 / 224636. IV/25 and SIMBAD swap each pair's HDs, and
-#   SIMBAD's lettering wins (stellata-hooj.17.11.5.4, owner 2026-12-09):
+#   gamma Ari (HD 11502 / 11503). SIMBAD names 1209-1833-1 HD 11502 and
+#   1209-1835-1 HD 11503; IV/25 gives them the other way round. The IAU WGSN
+#   names Mesarthim HIP 8832 / HR 546 (gam02 Ari, A2IVpSiSrCr, SIMBAD's object
+#   on 1209-1835-1, where HIP2 puts HIP 8832 at 0.06"), and V/50 pairs HR 546
+#   with HD 11502 and HR 545 with HD 11503: SIMBAD is the crossed catalogue.
+#
+#   HD 48766 / 48767, pi Aql (HD 187259 / 187260), HD 224635 / 224636. IV/25
+#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins
+#   (stellata-hooj.17.11.5.4, owner 2026-12-09):
 #   wherever the two stars' brightness differs measurably, V/50's magnitude
 #   and ADS letter put the HD on SIMBAD's entry (HD 224635 on the brighter
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
@@ -34,8 +40,8 @@ tyc	hd	authority
 7167-1508-1	83231	simbad
 9191-1378-1	62154	simbad
 9191-1378-2	62153	simbad
-1209-1833-1	11502	simbad
-1209-1835-1	11503	simbad
+1209-1833-1	11503	bsc5_wgsn
+1209-1835-1	11502	bsc5_wgsn
 3770-2146-1	48766	simbad
 3770-2146-2	48767	simbad
 1066-3553-1	187260	simbad

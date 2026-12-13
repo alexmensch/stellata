@@ -77,6 +77,8 @@ const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const POSITIONED_ROWS = 187;
 const SIBLING_COMPANION_ROWS = 23;
 const POSITION_DISPUTED_ROWS = 15;
+// Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
+const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();
@@ -314,6 +316,15 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
     it('keys every eponym and dropped name on exactly one record the authority does not name', () => {
       expect(failures(manifest)).toEqual([]);
+    });
+
+    it('ships each WGSN name\'s HR on the record carrying its HIP, but for the pinned pairs it splits', () => {
+      const byHip = new Map(manifest.filter((r) => r.hip !== null).map((r) => [r.hip, r]));
+      const split = readArtifact(WGSN_NAMES).filter((n) => n.hip !== null && n.hr !== null).flatMap((n) => {
+        const record = byHip.get(n.hip!);
+        return record !== undefined && (record.hr === n.hr || record.hrAlt.includes(n.hr!)) ? [] : [n.name];
+      });
+      expect(split.sort()).toEqual(WGSN_HIP_HR_SPLIT);
     });
 
     it('fails on a row whose record has gone', () => {
