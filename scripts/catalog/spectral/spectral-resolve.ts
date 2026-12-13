@@ -200,6 +200,25 @@ function matchSimbadRow(
   return info ? { info, spectDisplay: row.spType } : 'unclassifiable';
 }
 
+export interface SimbadSpectralHit {
+  readonly value: SpectralValue & { namespace: SimbadNamespace };
+  readonly ref: AnySourceRowRef;
+}
+
+/** The SIMBAD tier alone: the four namespaces in ladder order, each refused
+ *  row pushed onto `refusals`. */
+export function resolveSimbadSpectral(
+  simbad: SimbadSpectralIndex, keys: SimbadRecordKeys, refusals: SpectralRefusal[],
+): SimbadSpectralHit | null {
+  const hit = walkSimbadNamespaces(simbad, keys, (row, namespace) => {
+    const match = matchSimbadRow(row, keys.sourceId);
+    if (typeof match !== 'string') return match === null ? null : { value: match, ref: row.ref };
+    refusals.push({ tier: 'simbad', reason: match, ref: row.ref, namespace });
+    return null;
+  });
+  return hit === null ? null : { value: { ...hit.value.value, namespace: hit.namespace }, ref: hit.value.ref };
+}
+
 /** Seven-tier spectral resolver: a curated HIP override, the four SIMBAD
  *  namespaces in ladder order, Gaia DR3 GSP-Spec, else `none`.
  *  Which tier exists for which population is in `./README.md#the-resolver`.
@@ -216,17 +235,8 @@ export function resolveSpectralInfo(
     const { ref, ...value } = override;
     return { via: 'curated', value, evidence: [ref], refusals };
   }
-  const hit = walkSimbadNamespaces(simbad, keys, (row, namespace) => {
-    const match = matchSimbadRow(row, keys.sourceId);
-    if (typeof match !== 'string') return match === null ? null : { value: match, ref: row.ref };
-    refusals.push({ tier: 'simbad', reason: match, ref: row.ref, namespace });
-    return null;
-  });
-  if (hit) {
-    return {
-      via: 'simbad', value: { ...hit.value.value, namespace: hit.namespace }, evidence: [hit.value.ref], refusals,
-    };
-  }
+  const hit = resolveSimbadSpectral(simbad, keys, refusals);
+  if (hit) return { via: 'simbad', value: hit.value, evidence: [hit.ref], refusals };
   const esphs = keys.apsis?.value.spectraltypeEsphs;
   if (keys.apsis !== null && esphs) {
     const { ref } = keys.apsis;
