@@ -125,10 +125,10 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `class_basis` | `stated` \| `default` `NULL` | on the three table routes: whether the tables read the stated subclass or white-dwarf index, or `DEFAULT_SUBCLASS` for one the source left out |
 | `teff_gspphot_k`, `logg_gspphot`, `mh_gspphot`, `azero_gspphot` | float64 `NULL` | Gaia DR3 Apsis gspphot, as published |
 | `teff_gspspec_k`, `logg_gspspec`, `mh_gspspec` | float64 `NULL` | Gaia DR3 Apsis gspspec, as published |
-| `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity`, on `class-teff` with an unknown class, and on no light |
+| `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity`, on `class-teff` with an unknown class, on a clamp, and on no light |
 | `radius_route` | `apsis-teff` \| `class-teff` \| `white-dwarf` \| `non-finite-luminosity` `NULL` | |
 | `radius_class_basis` | `stated` \| `default` \| `unknown-class` `NULL` | on `apsis-teff` and `class-teff`: the class the bolometric correction (and on `class-teff` the temperature) was read for; `unknown-class` read the neutral row |
-| `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | which bound of `[0.08, 2500]` clamped it |
+| `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13) |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
 | `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN` `NULL` | NULL when GCVS names no variability, or none of its families |
@@ -290,7 +290,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | 0–11 | x, y, z (float32) | data — `x_pc`… at float64; float32 is the packing |
 | 12–15 | absmag | data — `absmag`; NULL on no light |
 | 16–19 | ci | data — `ci`; the 0.65 / solar fallback for a missing value is wire |
-| 20–23 | physicalRadius | data — `radius_rsun`; the 1 R☉ stand-in, and the unknown-class radius the exporter recomputes from the 5000 K row, are wire |
+| 20–23 | physicalRadius | data — `radius_rsun`; the 1 R☉ stand-in, the unknown-class radius the exporter recomputes from the 5000 K row, and the clamp bound, are wire |
 | 24–27 | companionIdx | data — a `geometric-neighbour-j2016` relation; `0xFFFFFFFF` is wire |
 | 28–31 | nameOffset | wire |
 | 32 | spectClass | data — `spectral_class` + `spectral_letter`; the byte code is wire |
