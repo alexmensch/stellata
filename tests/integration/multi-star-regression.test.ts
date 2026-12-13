@@ -30,7 +30,7 @@ import {
   evaluateOrbitRelationDeltaPc,
   relationToElements,
 } from '../../src/client/binaries/orbit-relation-cache';
-import { evaluateOrbitSkyAU } from '../../src/client/binaries/binary-orbit-pure';
+import { evaluateOrbitSkyAU } from '../../src/astro-core/binary-orbit-pure';
 import { BinaryOrbitField } from '../../src/client/binaries/binary-orbit-field';
 import { AU_PC, AU_PER_PC, RAD_TO_DEG } from '../../src/astro-core/astronomy-constants';
 import { pyMod } from '../../src/astro-core/angles';

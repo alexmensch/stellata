@@ -8,7 +8,7 @@ import {
   type BinariesData,
   type BinaryRelation,
 } from '../binaries/binaries-loader';
-import { evaluateOrbitSeparationAU } from '../binaries/binary-orbit-pure';
+import { evaluateOrbitSeparationAU } from '../../astro-core/binary-orbit-pure';
 import {
   keplerRelationParams,
   type KeplerRelationParams,

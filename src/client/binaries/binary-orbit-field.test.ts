@@ -24,7 +24,7 @@ import {
   evaluateOrbitInPlaneAU,
   projectSkyToICRS,
   projectGalacticPlaneToICRS,
-} from './binary-orbit-pure';
+} from '../../astro-core/binary-orbit-pure';
 import { orbitMemberSlots, relationToElements } from './orbit-relation-cache';
 import { cutoffAt } from '../hdr/exposure/draw-cutoff-fixture';
 

@@ -25,15 +25,6 @@ star catalog records.
   `primaryIdxToRelations` / `secondaryIdxToRelations`. Both are
   **one-to-many** — a star can be the measured secondary of several
   primaries (α Cru C off both A and B).
-- `binary-orbit-pure.ts` — Kepler / Thiele-Innes math, no state. Tier 1
-  (`evaluateOrbitSkyAU` + `projectSkyToICRS`) gives the full 3D offset
-  including the line-of-sight component, so orbits have real depth from
-  any vantage; Tier 2 is the galactic-plane fallback
-  (`evaluateOrbitInPlaneAU` + `projectGalacticPlaneToICRS`). See
-  [Tier mapping](#tier-mapping) for why the fallback costs only the offset's
-  *direction*. `orbitNormalSky` is the plane itself —
-  `(sin i sin Ω, −sin i cos Ω, cos i)`, the Thiele-Innes basis vectors'
-  cross product — static in `t`, so no Kepler solve enters.
 - `orbit-relation-cache.ts` — `keplerRelationParams` (the has_orbit +
   finite-elements gate → tier + elements), the per-attach cache builder
   (`buildOrbitRelationCaches`, which adds the baseline

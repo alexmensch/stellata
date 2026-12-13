@@ -9,7 +9,7 @@ import {
   projectSkyToICRS,
   type OrbitalElements,
   type Vec3,
-} from './binary-orbit-pure';
+} from '../../astro-core/binary-orbit-pure';
 import { innermostRelationOf } from './focal-chain';
 import { GALACTIC_NORTH_POLE_ICRS } from '../../astro-core/galactic-coords';
 import {
