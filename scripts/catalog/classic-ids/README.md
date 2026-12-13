@@ -354,9 +354,11 @@ HD 11502, so SIMBAD is the crossed catalogue and the `bsc5_wgsn` rows correct
 it. Checked 2026-12-13 over all sixteen, no other pair has the IAU's record
 against SIMBAD; on 65 Psc, ε Ari and τ Oph IV/27A's HIP link gives the HIP the
 other HD while the IAU NEC's component letters agree with SIMBAD. The other
-ten follow SIMBAD's lettering by the owner's ruling of 2026-12-09 until
-`stellata-hooj.62.1`'s audit of past rulings settles them. I/239's HD for the
-HIP is no witness here ([I/239's HD for a HIP is not a fourth opinion](../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
+ten keep SIMBAD's lettering by the owner's ruling of 2026-12-09; nothing
+decides between the two catalogues, so their identifiers ship as they are and
+each pair is an undecided row in the catalogue invariants' identifier rule
+([rule 3](../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
+until a measurement settles it. I/239's HD for the HIP is no witness here ([I/239's HD for a HIP is not a fourth opinion](../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
 
 Six pairs today. HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
 it the HIP 47108 record that HIP2's position puts on `7167-1508-1` takes over
@@ -371,9 +373,9 @@ merge gives it the entry's own HD and HR; the vacated entry is admitted as a
 record of its own
 ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
-HR 546 on Mesarthim's star; HD 48766 / 48767 is among the ten brightness
-cannot separate; π Aql and HD 224635 / 224636 are among the five it decides. The coded rule
-for the whole class, which would retire this file, is `stellata-hooj.46.4`.
+HR 546 on Mesarthim's star; HD 48766 / 48767 is among the ten nothing
+decides, rule 3's undecided rows; π Aql and HD 224635 / 224636 are among the
+five brightness decides. The coded rule for the whole class, which would retire this file, is `stellata-hooj.46.4`.
 
 ## Counts and the parity measurement
 
