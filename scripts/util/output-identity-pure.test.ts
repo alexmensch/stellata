@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import type { StageHeader } from '../catalog/lineage/baseline/lineage-header-pure';
-import { comparableHeaderText, diffOutputHashes, formatDifference, isIdentical } from './output-identity-pure';
+import {
+  comparableHeaderText, diffOutputHashes, formatDifference, isIdentical, withComparableHeaders,
+} from './output-identity-pure';
 
 const header: StageHeader = {
   stage: 'naming',
@@ -32,6 +34,27 @@ describe('comparableHeaderText', () => {
     expect(same({ ...header, inputs: { ...header.inputs, 'build/gone.tsv': 'd4' } })).toBe(false);
     expect(same({ ...header, files: { 'naming.tsv.gz': 'f2' } })).toBe(false);
     expect(same({ ...header, version: '1.2.4' })).toBe(false);
+  });
+});
+
+describe('withComparableHeaders', () => {
+  const headers = new Set(['build/lineage/naming.header.json', 'build/lineage/absent.header.json']);
+  const read = (path: string) => {
+    if (path !== 'build/lineage/naming.header.json') throw new Error(`read ${path}`);
+    return JSON.stringify(header);
+  };
+  const hashed = withComparableHeaders(
+    { 'build/lineage/naming.header.json': 'raw', 'build/lineage/absent.header.json': null, 'public/x.bin': 'x' },
+    headers, read, (text) => `h(${text})`,
+  );
+
+  it('hashes a present stage header by its comparable text', () => {
+    expect(hashed['build/lineage/naming.header.json']).toBe(`h(${comparableHeaderText(header)})`);
+  });
+
+  it('passes an absent header and any other output through unread', () => {
+    expect(hashed['build/lineage/absent.header.json']).toBe(null);
+    expect(hashed['public/x.bin']).toBe('x');
   });
 });
 
