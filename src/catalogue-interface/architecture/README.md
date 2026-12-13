@@ -272,9 +272,11 @@ switch keeps to four rules:
 - No new emitter, public artefact or `build/` hand-off file is added to the
   old path.
 
-The comparison's pinned roster enforces the last. The first three are
-conventions until the runtime parameter declarations, the relation move and
-the domain-record cleanup each replace one with a type.
+`scripts/catalog/lineage/reason-codes/reason-codes.test.ts` enforces the
+first: a code its merge-base list does not hold fails unless it declares its
+params. The comparison's pinned roster enforces the last. The middle two are
+conventions until the relation move and the domain-record cleanup each
+replace one with a type.
 
 ## Extension points
 
