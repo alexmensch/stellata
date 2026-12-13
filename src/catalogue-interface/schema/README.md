@@ -134,9 +134,32 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 
 **Space motion** (owner, F1, 2026-12-13). The store holds each star's
 measured parts and never a velocity with a stand-in inside it: no zero
-radial term, no `(0, 0, 0)`. A system's shared velocity is a fact on its
-pair relation ([`pair_systemic_velocity`](#relations)), not a rewrite of
-its members' rows.
+radial term, no `(0, 0, 0)`. A star that moves with another is a fact in
+`star_shared_velocity`, never a rewrite of its own parts.
+
+`star_shared_velocity` holds one row per star the viewer moves by
+another's velocity, keyed on its `sid`, with a `rule`:
+
+- **`inherit-anchor`** — a companion placed at or beside its anchor: a
+  catalogued member moved to its anchor's position, a minted companion,
+  a re-homed inner secondary
+  ([Inner-pair re-home](/scripts/catalog/companions/post-passes/README.md#inner-pair-re-home)).
+  `from_sid` is the star whose parts it takes. A minted companion with no
+  anchor has no row: its parts are NULL.
+- **`mass-blend`** — a member of a WDS root with one renderable-orbit
+  pair, `pair_relation_id` that pair: v_sys = (1−q)·v_p + q·v_s over the
+  two members' parts.
+- **`root-anchor`** — a member of a root with two or more renderable-orbit
+  pairs: `from_sid` is the root's anchor
+  ([Systemic velocity](/scripts/catalog/companions/post-passes/README.md#systemic-velocity)).
+
+`inherit-anchor` resolves first, so a blend or root anchor reads a
+companion's inherited parts. On `mass-blend` and `root-anchor` the row also
+stores the systemic velocity itself — `vt_sol_j2016_x_pc_yr`,
+`vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr`, NULL when a contributing
+member has none, and `rv_sol_km_s`, NULL unless every contributing member
+has a measured one. `rule` is a union over `from_sid`, `pair_relation_id`
+and those columns.
 
 **Temperature and class** (owner, B1, 2026-12-11). `teff_k` is the
 measured Gaia DR3 Apsis value inside the 2–60 kK window (gspphot, else
@@ -229,16 +252,6 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 `dmag`, each `NULL` where absent, with `orbit_source` and `a_source`
 (`multiples.tsv`'s `orbit_via`, `a_via`).
 
-`pair_systemic_velocity`, keyed on the `relation_id` of the outermost
-renderable-orbit `pair` under one WDS root, holds the velocity every member
-of that root's renderable-orbit pairs shares
-([Systemic velocity](/scripts/catalog/companions/post-passes/README.md#systemic-velocity)):
-`rule` (`mass-blend` for a lone pair, v_sys = (1−q)·v_p + q·v_s;
-`root-anchor` for two or more pairs, the root anchor's own parts),
-`vt_sol_j2016_x_pc_yr`, `vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr`
-(NULL when a contributing member has none) and `rv_sol_km_s` (NULL unless
-every contributing member has a measured one).
-
 - **`pair`** — today's `binaries.bin` records and the CCDM and eclipsing
   claims, each a judgement of the catalogue's pair resolution
   ([Boundary stages](../architecture/README.md#boundary-stages)).
@@ -295,7 +308,7 @@ every contributing member has a measured one).
 | 44–51 | Gaia DR3 source_id | data — `gaia_dr3` identifier; `0` is wire |
 | 52–79 | seven Apsis parameters | data — the `*_gspphot` / `*_gspspec` columns; `NaN` is wire |
 | 80–83 | sid | data — `sid`; `NO_SID` is wire |
-| 84–95 | vx, vy, vz | data — `vt_sol_j2016_*` and `rv_sol_km_s`, a grouped member's from its `pair_systemic_velocity` `rule` over its members' parts; the sum along the J2016.0 line of sight, a `0` for an absent part, the blend over those zeros, float32 and `(0, 0, 0)` are wire |
+| 84–95 | vx, vy, vz | data — `vt_sol_j2016_*` and `rv_sol_km_s`, a star with a `star_shared_velocity` row by its `rule` over the parts it names; the sum along the J2016.0 line of sight, a `0` for an absent part, the blend over those zeros, float32 and `(0, 0, 0)` are wire |
 | 96 | multiplicity_status | data — `multiplicity` |
 | 97–99 | reserved | wire |
 
