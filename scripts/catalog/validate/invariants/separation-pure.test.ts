@@ -30,8 +30,9 @@ const ORBIT: DecodedBinaryRecord = {
 const wds = (secondaryIdx: number, sepArcsec: number, o: Partial<WdsPair> = {}): WdsPair => ({
   systemId: SYSTEM, primary: 0, secondary: secondaryIdx, sepArcsec, epochJd: jdOfJulianYear(CATALOG_SCENE_EPOCH), ...o,
 });
+const NO_PARALLAX = new Map<number, number | null>([[1, null], [2, null]]);
 const run = (o: Partial<SeparationInputs>) => separationViolations({
-  records: [PRIMARY], relations: [], wdsPairs: [], ownSigmaPc: new Map(), ...o,
+  records: [PRIMARY], relations: [], wdsPairs: [], ownSigmaPc: NO_PARALLAX, ...o,
 });
 const reasons = (o: Partial<SeparationInputs>) => run(o).map((v) => v.reason);
 
@@ -116,12 +117,17 @@ describe('rule 4, WDS pairs', () => {
   it('allows a component with no distance of its own no depth beyond float32 resolution', () => {
     const s = secondary(2, 5, 1e-3);
     expect(offsetResolutionPc(PRIMARY, s)).toBeLessThan(1e-3);
-    expect(reasons({ records: [PRIMARY, s], wdsPairs: [wds(1, 5)], ownSigmaPc: new Map([[1, 0.3]]) }))
+    expect(reasons({ records: [PRIMARY, s], wdsPairs: [wds(1, 5)], ownSigmaPc: new Map([[1, 0.3], [2, null]]) }))
       .toEqual([SEPARATION_REASONS.wdsDepthUnmeasured]);
   });
 
   it('skips a pair whose two ends are one record: the component has no record of its own', () => {
     expect(run({ records: [PRIMARY], wdsPairs: [wds(0, 5)] })).toEqual([]);
+  });
+
+  it('throws on a record the own-distance-error file does not carry', () => {
+    expect(() => run({ records: [PRIMARY, secondary(2, 5)], wdsPairs: [wds(1, 5)], ownSigmaPc: new Map([[1, 0.3]]) }))
+      .toThrow(/SID 2 has no own distance error/);
   });
 
   it('keys a row on the pair\'s SIDs, its subject the WDS pair', () => {

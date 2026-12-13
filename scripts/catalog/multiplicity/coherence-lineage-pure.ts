@@ -94,10 +94,9 @@ export function coherenceSummary(counts: CoherenceCounts): string {
     + `${f.depthKept} significant depths kept)`;
 }
 
-type OwnSigma = { own_sigma_pc?: string };
-type AnchorParams = { root: string; tier: AnchorTier } & OwnSigma;
+type AnchorParams = { root: string; tier: AnchorTier };
 type AnchorPick = 'member-won' | 'anchor-won' | 'precision-vetoed';
-type MemberParams = { root: string; anchor: string; anchor_tier: AnchorTier } & OwnSigma;
+type MemberParams = { root: string; anchor: string; anchor_tier: AnchorTier };
 
 /** Each code's params, declared once beside the codes. */
 type ParamsOf<B extends Branch> =
@@ -140,29 +139,23 @@ export function* coherenceLineageRows(verdicts: readonly SystemVerdict[], stars:
 
   for (const v of verdicts) {
     const a = v.anchor;
-    const ownSigma = (idx: number): OwnSigma => {
-      const sigma = v.ownSigmaPc.get(idx);
-      return sigma === undefined ? {} : { own_sigma_pc: pc(sigma) };
-    };
     const anchorParams: AnchorParams = { root: v.root, tier: a.tier };
     const pick = anchorPick(a);
-    const memberOf = (idx: number): MemberParams => (
-      { root: v.root, anchor: stars[a.idx].originKey, anchor_tier: a.tier, ...ownSigma(idx) });
+    const member: MemberParams = { root: v.root, anchor: stars[a.idx].originKey, anchor_tier: a.tier };
     switch (v.kind) {
       case 'coherent':
-        push(a.idx, `anchor.${pick}`, { ...anchorParams, anchor_pc: pc(v.anchorPc), ...ownSigma(a.idx) }, a);
-        for (const m of v.members) memberRow(m, memberOf(m.idx), a);
+        push(a.idx, `anchor.${pick}`, { ...anchorParams, anchor_pc: pc(v.anchorPc) }, a);
+        for (const m of v.members) memberRow(m, member, a);
         break;
       case 'anchor-inconsistent':
         push(a.idx, `anchor.inconsistent.${pick}`, {
           ...anchorParams, anchor_pc: pc(v.anchorPc), parallax_pc: pc(v.parallaxPc), sigma_pc: pc(v.sigmaPc),
-          ...ownSigma(a.idx),
         }, a);
-        for (const idx of v.members) push(idx, 'kept.anchor-inconsistent', memberOf(idx), a);
+        for (const idx of v.members) push(idx, 'kept.anchor-inconsistent', member, a);
         break;
       case 'anchor-unplaced':
-        push(a.idx, `anchor.unplaced.${pick}`, { ...anchorParams, ...ownSigma(a.idx) }, a);
-        for (const idx of v.members) push(idx, 'kept.anchor-unplaced', memberOf(idx), a);
+        push(a.idx, `anchor.unplaced.${pick}`, anchorParams, a);
+        for (const idx of v.members) push(idx, 'kept.anchor-unplaced', member, a);
         break;
       default: {
         const unmapped: never = v;

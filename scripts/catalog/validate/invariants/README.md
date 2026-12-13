@@ -189,7 +189,7 @@ listing moves it to a secondary.
   measured on the sky, and the true separation is larger by a factor the
   orientation hides, so the WDS half bounds depth by the pair's combined
   distance error rather than by the separation.
-- **Allowances** (owner A1–E1, `stellata-hooj.62.6`). Neither measured
+- **Allowances** (owner A1–F1, `stellata-hooj.62.6`). Neither measured
   distribution has a gap, so each allowance is the resolution of what is
   compared, and the float32 resolution of two stored positions (one ulp per
   axis at the larger coordinate, `offsetResolutionPc`) is in every one:
@@ -206,15 +206,15 @@ listing moves it to a secondary.
     θ (`placementSpreadPc`), the spread between placing a companion on the
     sphere and on the tangent plane at the primary's distance, plus: a secondary
     with its own parallax gets `COHERENCE_RADIAL_SIGMA` times the pair's
-    combined own-parallax distance error (`wds.depth`), read from coherence
-    lineage's `own_sigma_pc`
-    ([Coherence lineage](../../multiplicity/README.md#coherence-lineage)),
-    a primary with none contributing nothing, as in coherence; one with no
-    parallax has no measured depth and gets float32 only
-    (`wds.depth-unmeasured`).
+    combined own-parallax distance error (`wds.depth`), read from
+    `build/own-distance-errors.tsv`, which `build:catalog` writes for every
+    record ([A record's own parallax](../../distance/parallax/README.md#a-records-own-parallax));
+    a primary with none contributes nothing, as in coherence; a secondary
+    with none has no measured depth and gets float32 only
+    (`wds.depth-unmeasured`). A pair-end record the file lacks throws.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
   relations and elements, `build/catalog-pair-ends.json`, `multiples.tsv`
-  separations and epochs, coherence lineage and `allocation.sids`.
+  separations and epochs, `build/own-distance-errors.tsv`.
 - **Folds in:** nothing retires. The overlap gate's named pairs
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at

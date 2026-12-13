@@ -29,7 +29,7 @@ describe('coherenceLineageRows', () => {
   it('writes every verdict a code the writer accepts', () => {
     const verdicts: SystemVerdict[] = [
       {
-        kind: 'coherent', ownSigmaPc: new Map(), root: '00001+0001', anchor: anchor(0), anchorPc: 50,
+        kind: 'coherent', root: '00001+0001', anchor: anchor(0), anchorPc: 50,
         members: [
           { kind: 'snapped', idx: 1, fromPc: 52, toPc: 50, toAbsmag: 3.9, radiusFactor: 1.04 },
           { kind: 'at-anchor-distance', idx: 2 },
@@ -38,8 +38,8 @@ describe('coherenceLineageRows', () => {
           { kind: 'member-unplaced', idx: 5 },
         ],
       },
-      { kind: 'anchor-inconsistent', ownSigmaPc: new Map(), root: '00002+0002', anchor: anchor(1), anchorPc: 1686, parallaxPc: 534, sigmaPc: 210, members: [2] },
-      { kind: 'anchor-unplaced', ownSigmaPc: new Map(), root: '00003+0003', anchor: anchor(3, {}, INHERITED), members: [4] },
+      { kind: 'anchor-inconsistent', root: '00002+0002', anchor: anchor(1), anchorPc: 1686, parallaxPc: 534, sigmaPc: 210, members: [2] },
+      { kind: 'anchor-unplaced', root: '00003+0003', anchor: anchor(3, {}, INHERITED), members: [4] },
     ];
     const rows = [...coherenceLineageRows(verdicts, enterPhase('promoted', stars))];
     expect(rows.map((r) => [r.key, r.code])).toEqual([
@@ -62,7 +62,7 @@ describe('coherenceLineageRows', () => {
 
   it('names a snapped record\'s anchor, tier and both distances, and cites the anchor\'s row', () => {
     const [snapped] = coherenceLineageRows([{
-      kind: 'coherent', ownSigmaPc: new Map(), root: '02318+8916', anchor: anchor(1, { memberWon: true }), anchorPc: 137.233,
+      kind: 'coherent', root: '02318+8916', anchor: anchor(1, { memberWon: true }), anchorPc: 137.233,
       members: [{ kind: 'snapped', idx: 0, fromPc: 132.626, toPc: 137.233, toAbsmag: 3.1, radiusFactor: 0.97 }],
     }], enterPhase('promoted', stars.slice(0, 2)));
     expect(snapped.key).toBe('spine:1');
@@ -74,7 +74,7 @@ describe('coherenceLineageRows', () => {
 
   it('writes the absmag and radius factor the verdict ships, uncited, after the snapped row', () => {
     const [, held, rescaled] = coherenceLineageRows([{
-      kind: 'coherent', ownSigmaPc: new Map(), root: '00001+0001', anchor: anchor(1), anchorPc: 100,
+      kind: 'coherent', root: '00001+0001', anchor: anchor(1), anchorPc: 100,
       members: [{ kind: 'snapped', idx: 0, fromPc: 10, toPc: 100, toAbsmag: 0, radiusFactor: 10 }],
     }], enterPhase('promoted', stars.slice(0, 2)));
     expect([held.code, rescaled.code]).toEqual(['coherence.brightness.held', 'coherence.size.rescaled']);
@@ -87,9 +87,9 @@ describe('coherenceLineageRows', () => {
     const picks = [{ memberWon: true }, {}, { precisionVetoed: true }];
     const verdict = (kind: SystemVerdict['kind'], a: CoherenceAnchor): SystemVerdict => {
       switch (kind) {
-        case 'coherent': return { kind, ownSigmaPc: new Map(), root: '00001+0001', anchor: a, anchorPc: 50, members: [] };
-        case 'anchor-inconsistent': return { kind, ownSigmaPc: new Map(), root: '00001+0001', anchor: a, anchorPc: 50, parallaxPc: 9, sigmaPc: 1, members: [] };
-        case 'anchor-unplaced': return { kind, ownSigmaPc: new Map(), root: '00001+0001', anchor: a, members: [] };
+        case 'coherent': return { kind, root: '00001+0001', anchor: a, anchorPc: 50, members: [] };
+        case 'anchor-inconsistent': return { kind, root: '00001+0001', anchor: a, anchorPc: 50, parallaxPc: 9, sigmaPc: 1, members: [] };
+        case 'anchor-unplaced': return { kind, root: '00001+0001', anchor: a, members: [] };
       }
     };
     const code = (kind: SystemVerdict['kind']) => picks.map((o) => [...coherenceLineageRows(
@@ -105,27 +105,14 @@ describe('coherenceLineageRows', () => {
       'coherence.anchor.unplaced.precision-vetoed',
     ]);
     const [anchorRow] = coherenceLineageRows([{
-      kind: 'coherent', ownSigmaPc: new Map(), root: '00001+0001', anchor: anchor(0, { memberWon: true }), anchorPc: 50, members: [],
+      kind: 'coherent', root: '00001+0001', anchor: anchor(0, { memberWon: true }), anchorPc: 50, members: [],
     }], enterPhase('promoted', stars.slice(0, 1)));
     expect(paramsOf(anchorRow)).toEqual({ root: '00001+0001', tier: 'gaia-clean', anchor_pc: '50' });
   });
 
-  it('writes own_sigma_pc on each decided row whose record has a parallax, and nowhere else', () => {
-    const ownSigmaPc = new Map([[0, 0.25], [2, 0]]);
-    const rows = [...coherenceLineageRows([
-      {
-        kind: 'coherent', ownSigmaPc, root: '00001+0001', anchor: anchor(0), anchorPc: 50,
-        members: [{ kind: 'significant-depth', idx: 1, gapPc: 9, sigmaPc: 1 }, { kind: 'at-anchor-distance', idx: 2 }],
-      },
-    ], enterPhase('promoted', stars.slice(0, 4)))];
-    expect(rows.map((r) => [r.key, paramsOf(r).own_sigma_pc])).toEqual([
-      ['spine:1', '0.25'], ['spine:2', undefined], ['spine:3', '0'], ['spine:4', undefined],
-    ]);
-  });
-
   it('cites nothing for an inherited anchor', () => {
     const rows = [...coherenceLineageRows([{
-      kind: 'anchor-unplaced', ownSigmaPc: new Map(), root: '00003+0003', anchor: anchor(0, {}, INHERITED), members: [1],
+      kind: 'anchor-unplaced', root: '00003+0003', anchor: anchor(0, {}, INHERITED), members: [1],
     }], enterPhase('promoted', stars.slice(0, 2)))];
     expect(rows.map((r) => r.evidence)).toEqual([[], []]);
   });
@@ -133,7 +120,7 @@ describe('coherenceLineageRows', () => {
 
 describe('the coherence count block', () => {
   const verdicts: SystemVerdict[] = [{
-    kind: 'coherent', ownSigmaPc: new Map(), root: '00001+0001', anchor: anchor(0, { memberWon: true }), anchorPc: 50,
+    kind: 'coherent', root: '00001+0001', anchor: anchor(0, { memberWon: true }), anchorPc: 50,
     members: [{ kind: 'snapped', idx: 1, fromPc: 52, toPc: 50, toAbsmag: 3.9, radiusFactor: 1.04 }],
   }];
   const lines = coherenceLineageLines(verdicts, enterPhase('promoted', stars.slice(0, 3)));

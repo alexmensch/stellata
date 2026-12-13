@@ -405,11 +405,6 @@ snapped member that anchors a later one) carries a row from each, and
 A member row names its anchor by origin key in `params.anchor`, which is how
 `trace` gets from a snapped record to the record it moved onto, and a snapped
 row carries the distance it replaced and the one it ships (`from_pc`, `to_pc`).
-Every anchor and member row also carries `own_sigma_pc`, the record's own
-parallax-derived distance error (Gaia 5p, else HIP2; `0` for a parallax with no
-error), and omits it for a record with no parallax: rule 4 of
-[the catalogue invariants](../validate/invariants/README.md) bounds a
-component's depth by it, so it is written whatever the verdict.
 Beside it, two uncited rows name what the move did to the record's walked
 brightness and size: `coherence.brightness.held` with the absmag it now carries
 (`params.absmag`, to the size stage's `ABSMAG_PARAM_DECIMALS`) and

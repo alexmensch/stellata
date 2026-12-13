@@ -39,8 +39,8 @@ export interface SeparationInputs {
   readonly records: readonly PlacedRecord[];
   readonly relations: readonly OrbitPair[];
   readonly wdsPairs: readonly WdsPair[];
-  /** Each record's own parallax-derived distance error, by SID; absent for a record with no parallax. */
-  readonly ownSigmaPc: ReadonlyMap<number, number>;
+  /** Every record's own parallax-derived distance error, by SID; null for a record with no parallax. */
+  readonly ownSigmaPc: ReadonlyMap<number, number | null>;
 }
 
 export const SEPARATION_REASONS = {
@@ -90,6 +90,11 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     if (r === undefined) throw new Error(`separation: record ${idx} is outside catalog.bin's ${records.length}`);
     return r;
   };
+  const ownSigma = (r: PlacedRecord): number | null => {
+    const sigma = inputs.ownSigmaPc.get(r.sid);
+    if (sigma === undefined) throw new Error(`separation: SID ${r.sid} has no own distance error`);
+    return sigma;
+  };
   const out: Violation[] = [];
   const row = (p: PlacedRecord, s: PlacedRecord, reason: string, subject: string, unit: string, miss: number, allowance: number) =>
     out.push({ key: pairKey(p.sid, s.sid), subject, reason, values: [unit, sig(miss), sig(allowance)] });
@@ -130,10 +135,10 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     if (skyMiss > skyAllowance) row(pr, sr, SEPARATION_REASONS.wdsSky, w.systemId, 'arcsec', skyMiss, skyAllowance);
 
     const depthPc = Math.abs(norm(s) - distancePc);
-    const sigmaS = inputs.ownSigmaPc.get(sr.sid);
-    const measured = sigmaS !== undefined;
+    const sigmaS = ownSigma(sr);
+    const measured = sigmaS !== null;
     const depthAllowancePc = resolutionPc + placementSpreadPc(distancePc, thetaRad)
-      + (measured ? COHERENCE_RADIAL_SIGMA * Math.hypot(sigmaS, inputs.ownSigmaPc.get(pr.sid) ?? 0) : 0);
+      + (measured ? COHERENCE_RADIAL_SIGMA * Math.hypot(sigmaS, ownSigma(pr) ?? 0) : 0);
     if (depthPc > depthAllowancePc) {
       const reason = measured ? SEPARATION_REASONS.wdsDepth : SEPARATION_REASONS.wdsDepthUnmeasured;
       row(pr, sr, reason, w.systemId, 'au', depthPc * AU_PER_PC, depthAllowancePc * AU_PER_PC);

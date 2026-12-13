@@ -66,12 +66,7 @@ export type MemberVerdict =
   | { readonly kind: 'wide-gap'; readonly idx: number; readonly gapPc: number }
   | { readonly kind: 'member-unplaced'; readonly idx: number };
 
-/** `ownSigmaPc`: the parallax-derived distance error of each record the
- *  verdict decides, the anchor included, keyed by index; a record with no
- *  parallax has no entry. */
-type DecidedSystem = {
-  readonly root: string; readonly anchor: CoherenceAnchor; readonly ownSigmaPc: ReadonlyMap<number, number>;
-};
+type DecidedSystem = { readonly root: string; readonly anchor: CoherenceAnchor };
 
 /** `members` omits the anchor and any record an earlier verdict decided. */
 export type SystemVerdict = DecidedSystem & (
@@ -299,11 +294,9 @@ export function systemCoherenceVerdicts(
     const plxOf = new Map<number, ParallaxDistance | null>(
       [anchor.idx, ...undecided()].map((idx) => [idx, ownParallaxDistance(stars[idx], sources)]),
     );
-    const ownSigmaPc = new Map<number, number>();
-    for (const [idx, plx] of plxOf) if (plx !== null) ownSigmaPc.set(idx, plx.sigmaPc);
     const anchorDist = distOf(anchor.idx);
     if (!(anchorDist > 0) || !Number.isFinite(anchorDist)) {
-      verdicts.push({ kind: 'anchor-unplaced', root, anchor, ownSigmaPc, members: undecided() });
+      verdicts.push({ kind: 'anchor-unplaced', root, anchor, members: undecided() });
       continue;
     }
     const anchorPlx = plxOf.get(anchor.idx)!;
@@ -319,7 +312,7 @@ export function systemCoherenceVerdicts(
         && placementGap > COHERENCE_NO_SIGMA_MAX_RELATIVE_GAP * anchorDist
       ) {
         verdicts.push({
-          kind: 'anchor-inconsistent', root, anchor, ownSigmaPc, anchorPc: anchorDist,
+          kind: 'anchor-inconsistent', root, anchor, anchorPc: anchorDist,
           parallaxPc: anchorPlx.distPc, sigmaPc: anchorPlx.sigmaPc, members: undecided(),
         });
         continue;
@@ -362,7 +355,7 @@ export function systemCoherenceVerdicts(
       decided.push({ kind: 'snapped', idx, fromPc: dOld, toPc: anchorDist, ...snapPhotometry(member.absmag, { pc: dOld, av: DUST_FREE }, { pc: anchorDist, av: DUST_FREE }) });
     }
     processed.add(anchor.idx);
-    verdicts.push({ kind: 'coherent', root, anchor, ownSigmaPc, anchorPc: anchorDist, members: decided });
+    verdicts.push({ kind: 'coherent', root, anchor, anchorPc: anchorDist, members: decided });
   }
   return verdicts;
 }

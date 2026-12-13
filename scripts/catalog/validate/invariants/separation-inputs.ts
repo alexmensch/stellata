@@ -1,51 +1,32 @@
-// Rule 4's inputs read off the built artifacts: catalog.bin, binaries.bin, the pair ends, multiples.tsv and coherence lineage.
+// Rule 4's inputs read off the built artifacts: catalog.bin, binaries.bin, the pair ends, multiples.tsv and the own distance errors.
 
 import { existsSync, readFileSync } from 'node:fs';
-import { gunzipSync } from 'node:zlib';
 
 import { decodeBinaries, type DecodedBinaryRecord } from '../../../../src/catalog-format/binaries/binaries-format';
 import { CATALOG_MANIFEST_FILENAME } from '../../../../src/catalog-format/record/catalog-pure';
 import { PUBLIC_FILES } from '../../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
-import {
-  ALLOCATION_SIDS_STEM, COHERENCE_LINEAGE, LINEAGE_REPO_LAYOUT, stageFile,
-} from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { loadCatalog } from '../../catalog-lookup';
 import { CATALOG_PAIR_ENDS } from '../../companions/record-index/catalog-pair-ends-source';
 import type { CatalogPairEnds } from '../../companions/record-index/pair-ends-pure';
 import { readMultiplesTsv } from '../../companions/multiples-row';
 import { MULTIPLES_TSV_PATH } from '../../../binaries/multiples-tsv';
-import { paramsOf } from '../../lineage/lineage-row-pure';
-import { streamLineageRows } from '../../lineage/lineage-io';
-import { allocationSids } from '../../../sid/allocation-lineage-pure';
 import { hashFile } from '../../../util/stamp-hash';
+import { OWN_DISTANCE_ERRORS } from '../../distance/parallax/own-distance-errors-tsv';
 import { publicFile, REPO_ROOT } from '../../../util/paths';
 import type { OrbitPair, PlacedRecord, SeparationInputs, WdsPair } from './separation-pure';
 
-const COHERENCE_FILE = stageFile(LINEAGE_REPO_LAYOUT.current, COHERENCE_LINEAGE.stage);
-const SIDS_FILE = stageFile(LINEAGE_REPO_LAYOUT.current, ALLOCATION_SIDS_STEM);
+const OWN_ERRORS_FILE = `${REPO_ROOT}/${BUILD_FILES.ownDistanceErrors}`;
 
 export const SEPARATION_INPUT_FILES = [
   publicFile(CATALOG_MANIFEST_FILENAME), publicFile(PUBLIC_FILES.binaries), `${REPO_ROOT}/${BUILD_FILES.catalogPairEnds}`,
-  MULTIPLES_TSV_PATH, COHERENCE_FILE, SIDS_FILE,
+  MULTIPLES_TSV_PATH, OWN_ERRORS_FILE,
 ];
 
 export const separationInputsReady = (): boolean => SEPARATION_INPUT_FILES.every(existsSync);
 
-function ownSigmaBySid(): Map<number, number> {
-  const sidByKey = new Map<string, number>();
-  for (const { key, sid } of allocationSids(gunzipSync(readFileSync(SIDS_FILE)).toString('utf8'), SIDS_FILE)) {
-    sidByKey.set(key, sid);
-  }
-  const out = new Map<number, number>();
-  for (const row of streamLineageRows(COHERENCE_FILE)) {
-    const sigma = paramsOf(row).own_sigma_pc;
-    if (sigma === undefined) continue;
-    const sid = sidByKey.get(row.key);
-    if (sid === undefined) throw new Error(`${COHERENCE_FILE}: ${row.key} has no SID in ${SIDS_FILE}: rebuild the catalogue`);
-    out.set(sid, Number(sigma));
-  }
-  return out;
+function ownSigmaBySid(): Map<number, number | null> {
+  return new Map(OWN_DISTANCE_ERRORS.parse(readFileSync(OWN_ERRORS_FILE, 'utf8')).map((r) => [r.sid, r.sigmaPc]));
 }
 
 function pairEnds(): CatalogPairEnds {
