@@ -1,7 +1,9 @@
 // ORB6 and MSC orbit rows as canonical orbital elements, and the pick among one pair's rows. See README.md.
 
 import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
-import type { Orb6Entry } from '../../wds/wds-pure';
+import { pyMod } from '../../../src/astro-core/angles';
+import { solveKepler } from '../../../src/astro-core/kepler-solver';
+import type { MeasuredOffset, Orb6Entry } from '../../wds/wds-pure';
 import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
 import { mscPeriodDays, mscT0Jd, type MscOrbitRow } from '../load/msc-pure';
 import { measuredA, type OrbitElements } from './nss-elements-pure';
@@ -55,6 +57,27 @@ export function orb6T0Jd(entry: Orb6Entry): number | null {
 }
 
 const degToRad = (deg: number | null): number | null => (deg === null ? null : deg * DEG_TO_RAD);
+
+/** Where an ORB6 orbit puts the secondary relative to the primary at `jd`
+ *  (θ east of north); null when any element is missing or unreadable. */
+export function orb6OffsetAt(entry: Orb6Entry, jd: number): MeasuredOffset | null {
+  const pDays = orb6PeriodDays(entry);
+  const tJd = orb6T0Jd(entry);
+  const { aVal, e, iDeg, nodeDeg, periastronDeg } = entry;
+  if (pDays === null || tJd === null || aVal === null || e === null || iDeg === null
+    || nodeDeg === null || periastronDeg === null || e < 0 || e >= 1
+    || !Object.hasOwn(ORB6_A_MAS, entry.aUnit)) return null;
+  const aArcsec = ORB6_A_MAS[entry.aUnit](aVal) / 1000.0;
+  const E = solveKepler((2 * Math.PI * (jd - tJd)) / pDays, e);
+  const nu = 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2));
+  const r = aArcsec * (1 - e * Math.cos(E));
+  const u = nu + periastronDeg * DEG_TO_RAD;
+  const cosI = Math.cos(iDeg * DEG_TO_RAD);
+  return {
+    rhoArcsec: r * Math.hypot(Math.cos(u), Math.sin(u) * cosI),
+    thetaDeg: pyMod(nodeDeg + Math.atan2(Math.sin(u) * cosI, Math.cos(u)) / DEG_TO_RAD, 360),
+  };
+}
 
 /** Null only for a period no unit reads; a missing T0 or parallax leaves its fields null. */
 export function orb6ToCanonicalElements(entry: Orb6Entry, plxMas: number | null): OrbitElements | null {

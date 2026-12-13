@@ -21,9 +21,11 @@ scripts/binaries/orbits/
   nss-fixture.ts                 Test-only: tiFromCampbell (the forward
                                  transform) and NSS row builders.
   catalog-elements-pure.ts       ORB6 and MSC rows as OrbitElements (the
-    (+ test)                     unit codes, the T0 readings), and
+    (+ test)                     unit codes, the T0 readings),
                                  pickBestOrb6 / pickBestMsc among one
-                                 pair's rows.
+                                 pair's rows, and orb6OffsetAt, the
+                                 secondary's (ρ, θ) an ORB6 orbit predicts
+                                 at a date (../resolve/assignment/).
   select-orbit-pure.ts (+ test)  PairOrbit; selectOrbit, the cascade for
                                  one pair, and the candidates it weighed
                                  (orbitPassRules); MAX_SYSTEM_MASS_MSUN and
