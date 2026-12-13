@@ -33,8 +33,8 @@ they exist they are the authority and this file describes them.
   as `objects` is on `state`: on `star`, `light` over the light columns,
   `spectral_class` over `spectral_letter`, `spectral_subclass` and
   `luminosity_class` (`mk`) and `wd_temperature_index` (`white-dwarf`),
-  `teff_route` over `teff_k` and `class_basis`, `radius_route` over
-  `radius_rsun`, `radius_clamp` and `radius_class_basis`, a source tag over its value
+  `teff_route` over `teff_k`, `radius_route` over
+  `radius_rsun` and `radius_clamp`, a source tag over its value
   (`velocity_source` over the `vt_sol_j2016_*` columns); on
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
@@ -122,12 +122,10 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `spectral_source` | tag `NULL` | `SPECTRAL_VIA_VALUES` |
 | `teff_k` | float64 `NULL` | the star's one effective temperature, by `teff_route`; NULL on an unknown class with no Apsis value |
 | `teff_route` | `apsis-gspphot` \| `apsis-gspspec` \| `class-table` \| `white-dwarf-sion` \| `wolf-rayet-ramp` `NULL` | |
-| `class_basis` | `stated` \| `default` `NULL` | on the three table routes: whether the tables read the stated subclass or white-dwarf index, or `DEFAULT_SUBCLASS` for one the source left out |
 | `teff_gspphot_k`, `logg_gspphot`, `mh_gspphot`, `azero_gspphot` | float64 `NULL` | Gaia DR3 Apsis gspphot, as published |
 | `teff_gspspec_k`, `logg_gspspec`, `mh_gspspec` | float64 `NULL` | Gaia DR3 Apsis gspspec, as published |
 | `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity`, on `class-teff` with an unknown class, on a clamp, and on no light |
 | `radius_route` | `apsis-teff` \| `class-teff` \| `white-dwarf` \| `non-finite-luminosity` `NULL` | |
-| `radius_class_basis` | `stated` \| `default` \| `unknown-class` `NULL` | on `apsis-teff` and `class-teff`: the class the bolometric correction (and on `class-teff` the temperature) was read for; `unknown-class` read the neutral row |
 | `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13) |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
@@ -178,11 +176,19 @@ overriding Apsis. An unknown class has no table row but the neutral
 The radius follows the same rule (owner, E1, 2026-12-13): on `class-teff`
 an unknown class has only the stand-in temperature, so `radius_rsun` is
 NULL; on `apsis-teff` it is kept, its bolometric correction the neutral
-row's, which `radius_class_basis = unknown-class` marks. One
+row's. One
 temperature per star, so the focus card, the radius and the colour agree; the card marks every route but the two `apsis-*`
 as estimated (stellata-hhaw.62.29). The class is the spectral resolver's
 `SpectralInfo` ([`SpectralInfo` is a variant](/src/catalog-format/spectral/README.md#spectralinfo-is-a-variant)),
 stored structured: nothing parses `spectral_text` again.
+
+**Class basis** (owner, H1, 2026-12-13) — whether the class tables read a
+stated subclass or white-dwarf index, `DEFAULT_SUBCLASS` for one the
+source left out, or the neutral row of an unknown class — is an accessor
+on the generated row type, derived from `spectral_class`,
+`spectral_subclass`, `wd_temperature_index` and the route
+(`classIndex` in `physical-radius.ts`). It is never a column, so it
+cannot disagree with them.
 
 ### `cloud`
 
