@@ -354,7 +354,8 @@ HD 11502, so SIMBAD is the crossed catalogue and the `bsc5_wgsn` rows correct
 it. Checked 2026-12-13 over all sixteen, no other pair has the IAU's record
 against SIMBAD; on 65 Psc, ε Ari and τ Oph IV/27A's HIP link gives the HIP the
 other HD while the IAU NEC's component letters agree with SIMBAD. The other
-ten keep SIMBAD's lettering: nothing decides, so their identifiers ship as
+ten keep SIMBAD's lettering by the owner's ruling of 2026-12-09; nothing
+decides between the two catalogues, so their identifiers ship as
 they are and each pair is an undecided row in the catalogue invariants'
 identifier rule
 ([rule 3](../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
