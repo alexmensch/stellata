@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest';
+
+import { ARCSEC_PER_DEG } from '../../../../src/astro-core/astronomy-constants';
+import { componentKey } from '../../component-tokens-pure';
+import { orb6Entry, wdsPair } from '../../../wds/wds-fixture';
+import type { WdsPair } from '../../../wds/wds-pure';
+import { astrometryMap, biAstro, hip2At, indices, xid } from '../resolve-fixture';
+import { buildStarAssignment, holdsAsOwn, type AssignmentInputs } from './star-assignment-pure';
+
+const WDS = '12000+0000';
+const AT = { raDeg: 180, decDeg: 0 };
+
+function row(components: string, rho: number | null, theta: number | null, over: Partial<WdsPair> = {}): WdsPair {
+  return wdsPair({
+    wdsId: WDS, discoverer: 'X 1', components, dateLast: 2016, rhoLast: rho, thetaLast: theta,
+    magPri: null, magSec: null, precise: AT, ...over,
+  });
+}
+
+/** A HIP2 row (E, N) arcsec from the anchor, no proper motion. */
+const hip2 = (hip: number, e: number, n: number) => ({ hip, ra: 180 + e / ARCSEC_PER_DEG, dec: n / ARCSEC_PER_DEG });
+
+function assignment(over: Partial<AssignmentInputs> & { idx?: Parameters<typeof indices>[0] } = {}) {
+  return buildStarAssignment({
+    pairs: over.pairs ?? [row('AB', 5, 90)],
+    orb6: over.orb6 ?? [],
+    indices: indices(over.idx ?? {}),
+    simbadWdsXids: over.simbadWdsXids ?? new Map(),
+  });
+}
+
+const owner = (o: ReturnType<ReturnType<typeof assignment>['hipOwner']>) => (o.kind === 'owned' ? o.owner : null);
+
+describe('holdsAsOwn', () => {
+  it('holds a star along its primary line and in a compound naming it, never on a sibling branch', () => {
+    expect(holdsAsOwn('A', 'Aa')).toBe(true);
+    expect(holdsAsOwn('Aa1', 'A')).toBe(true);
+    expect(holdsAsOwn('AB', 'A')).toBe(true);
+    expect(holdsAsOwn('Ab', 'A')).toBe(false);
+    expect(holdsAsOwn('B', 'A')).toBe(false);
+  });
+});
+
+describe('sourceOwner', () => {
+  it('gives a source to the letter its position decides', () => {
+    const a = assignment({ idx: { srcToAstrometry: astrometryMap([biAstro('1', 0.1, 0), biAstro('2', 5.1, 0)]) } });
+    expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'A', rank: 'position', confirmed: true });
+    expect(owner(a.sourceOwner(WDS, '2'))).toEqual({ letter: 'B', rank: 'position', confirmed: true });
+  });
+
+  it('gives a source over a pair Gaia cannot split to the pair\'s primary', () => {
+    const a = assignment({ pairs: [row('AB', 0.5, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0.25, 0)]) } });
+    expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'A', rank: 'blend_primary', confirmed: true });
+  });
+
+  it('falls back to SIMBAD on one primary line, and is undecided where it names unrelated letters', () => {
+    const one = assignment({ pairs: [row('AB', 5, 90, { precise: null })], simbadWdsXids: new Map([[componentKey(WDS, 'B'), xid(WDS, 'B', '9')]]) });
+    expect(owner(one.sourceOwner(WDS, '9'))).toEqual({ letter: 'B', rank: 'simbad', confirmed: true });
+    const two = assignment({
+      pairs: [row('AB', 5, 90, { precise: null })],
+      simbadWdsXids: new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', '9')], [componentKey(WDS, 'B'), xid(WDS, 'B', '9')]]),
+    });
+    expect(two.sourceOwner(WDS, '9')).toEqual({ kind: 'undecided' });
+  });
+});
+
+describe('hipOwner', () => {
+  it('confirms Hipparcos\'s reference letter where its tight cross-match lands on that letter', () => {
+    const a = assignment({
+      idx: {
+        hipToGaia: new Map([[7, '1']]), hipMatchArcsec: new Map([[7, 0.01]]), hipReferenceComponent: new Map([[7, 'A']]),
+        srcToAstrometry: astrometryMap([biAstro('1', 0.05, 0)]),
+      },
+    });
+    expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'hipparcos_reference', confirmed: true });
+  });
+
+  it('lets the position decide where it lands on another letter than Hipparcos printed', () => {
+    const a = assignment({ idx: { hipReferenceComponent: new Map([[7, 'B']]), hip2: hip2At(hip2(7, 0, 0.1)) } });
+    expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'position', confirmed: true });
+  });
+
+  it('reads the reference letter off the WDS pair Hipparcos\'s ρ / θ match, straight or reversed', () => {
+    const pairs = [row('AB', 5, 90, { precise: null }), row('AC', 30, 10, { precise: null })];
+    const straight = assignment({ pairs, idx: { hipReferenceComponent: new Map([[7, { letter: 'A', offset: { rhoArcsec: 5.1, thetaDeg: 95 } }]]) } });
+    expect(owner(straight.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'hipparcos_geometry', confirmed: true });
+    const reversed = assignment({ pairs, idx: { hipReferenceComponent: new Map([[7, { letter: 'A', offset: { rhoArcsec: 5, thetaDeg: 270 } }]]) } });
+    expect(owner(reversed.hipOwner(WDS, 7))).toEqual({ letter: 'B', rank: 'hipparcos_geometry', confirmed: true });
+  });
+
+  it('predicts the pair at Hipparcos\'s epoch from its visual ORB6 orbit', () => {
+    const orbit = orb6Entry({
+      wdsId: WDS, components: 'AB', pVal: 100, pUnit: 'y', aVal: 1, aUnit: 'a', e: 0, iDeg: 0,
+      nodeDeg: 0, periastronDeg: 0, t0Val: 1991.25, t0Unit: 'y', grade: 2,
+    });
+    const a = assignment({
+      pairs: [row('AB', 1, 90, { precise: null })], orb6: [orbit],
+      idx: { hipReferenceComponent: new Map([[7, { letter: 'A', offset: { rhoArcsec: 1, thetaDeg: 0 } }]]) },
+    });
+    expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'hipparcos_geometry', confirmed: true });
+  });
+
+  it('keeps the printed letter, unconfirmed, where no measurement speaks', () => {
+    const a = assignment({ pairs: [row('AB', 5, 90, { precise: null })], idx: { hipReferenceComponent: new Map([[7, 'B']]) } });
+    expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'B', rank: 'hipparcos_letter', confirmed: false });
+  });
+
+  it('places a single-star entry by its position, and over an unsplit pair on the pair\'s primary', () => {
+    expect(owner(assignment({ idx: { hip2: hip2At(hip2(7, 5, 0)) } }).hipOwner(WDS, 7)))
+      .toEqual({ letter: 'B', rank: 'position', confirmed: true });
+    expect(owner(assignment({ pairs: [row('AB', 0.4, 90)], idx: { hip2: hip2At(hip2(7, 0.2, 0)) } }).hipOwner(WDS, 7)))
+      .toEqual({ letter: 'A', rank: 'blend_primary', confirmed: true });
+  });
+
+  it('is undecided with no witness', () => {
+    expect(assignment().hipOwner(WDS, 7)).toEqual({ kind: 'undecided' });
+  });
+});
+
+describe('admit', () => {
+  const srcs = astrometryMap([biAstro('1', 0, 0), biAstro('2', 5, 0)]);
+
+  it('admits a letter\'s own star, and an undecided one', () => {
+    const a = assignment({ idx: { srcToAstrometry: srcs } });
+    expect(a.admit(WDS, 'A', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'Aa', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'B', { gaia: '99', hip: null })).toEqual({ kind: 'own' });
+  });
+
+  it('refuses another resolved letter\'s star, naming the owner', () => {
+    const a = assignment({ idx: { srcToAstrometry: srcs } });
+    expect(a.admit(WDS, 'B', { gaia: '1', hip: null }))
+      .toEqual({ kind: 'refused', owner: { letter: 'A', rank: 'position', confirmed: true }, id: 'gaia' });
+  });
+
+  it('gives a companion inside the primary\'s unsplit star only a copy of it', () => {
+    const a = assignment({ pairs: [row('AB', 0.5, 90), row('Aa,Ab', null, null)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0)]) } });
+    expect(a.admit(WDS, 'B', { gaia: '1', hip: null })).toEqual({ kind: 'blend_copy', from: 'A' });
+    expect(a.admit(WDS, 'Ab', { gaia: '1', hip: null })).toEqual({ kind: 'blend_copy', from: 'A' });
+  });
+
+  it('refuses the whole star when either identifier is another letter\'s', () => {
+    const a = assignment({ idx: { srcToAstrometry: srcs, hip2: hip2At(hip2(7, 0, 0)) } });
+    expect(a.admit(WDS, 'B', { gaia: '2', hip: 7 }))
+      .toEqual({ kind: 'refused', owner: { letter: 'A', rank: 'position', confirmed: true }, id: 'hip' });
+  });
+});
