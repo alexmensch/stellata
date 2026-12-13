@@ -419,8 +419,11 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    code-file entry of its `inputs` (`CODE_FILE`, keys and all;
    `comparableHeaderText`), since both differ between any two commits that
    edit pipeline code; its stage, version, data-file inputs and `files`
-   still count. A snapshot that hashed its headers whole reads every header
-   changed: retake it.
+   still count, by path as well as hash, so moving a data input a stage reads
+   reads its header changed. The snapshot runs the base commit's own copy of
+   this module, so headers compare this way only when the base contains
+   `comparableHeaderText`; a branch based before it merges main first, then
+   snapshots on the merge-base.
 2. Check out the branch; `pnpm run identity:diff` prints
    `identical: N outputs` and exits 0, or names each changed, appeared and
    vanished file and exits 1.
