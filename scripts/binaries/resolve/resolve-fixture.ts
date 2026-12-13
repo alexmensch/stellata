@@ -1,6 +1,6 @@
 // Test-only builders for Stage 2's inputs and records.
 
-import type { GlieseMeasurement } from '../load/manifest-stars-pure';
+import type { GlieseMeasurement, ManifestHds } from '../load/manifest-stars-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
@@ -36,6 +36,7 @@ export function indices(over: {
   athyg?: readonly AthygRow[];
   hipToGaia?: ReadonlyMap<number, string>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
+  manifestHds?: Partial<ManifestHds>;
   hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
   srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -52,6 +53,7 @@ export function indices(over: {
     hip2: over.hip2 ?? new Map(),
     hipToGaia: over.hipToGaia ?? new Map(),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
+    manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     hipToGliese: over.hipToGliese ?? new Map(),
     srcToGliese: over.srcToGliese ?? new Map(),
     tycToGaia: new Map(),

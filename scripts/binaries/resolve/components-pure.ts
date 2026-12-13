@@ -66,6 +66,11 @@ export function valueOf<T>(b: Bound<T> | null): T | null {
   return b === null ? null : b.value;
 }
 
+/** The value only where the component earned it, not copied from a sibling. */
+export function ownValue<T>(b: Bound<T> | null): T | null {
+  return b !== null && b.origin.kind === 'own' ? b.value : null;
+}
+
 /** One side of one decomposing pair row, as Stage 2 bound it. */
 export interface ResolvedComponent {
   readonly wdsId: string;

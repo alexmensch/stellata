@@ -38,14 +38,14 @@ describe('attachStage6 — the pair walk', () => {
     expect([result.rows, result.droppedNoPosition.map(pairLabel)]).toEqual([[], ['WDS-1AB']]);
   });
 
-  it('surfaces the HD of the component\'s AT-HYG row (ξ UMa)', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({ athyg: [athygRow({ gaia: '1', hd: 98231 }), athygRow({ gaia: '2' })] }));
-    expect(rows.map((r) => r.hd)).toEqual([98231, null]);
+  it('takes each side\'s HD from the manifest record bound to its own source (53 Aqr)', () => {
+    const { rows } = runStage6([sides('1', '2')], indices({ manifestHds: { bySource: new Map([['1', 212698], ['2', 212697]]) } }));
+    expect(rows.map((r) => r.hd)).toEqual([212698, 212697]);
   });
 
-  it('falls back to the HD Stage 2 stashed from the ORB6 entry', () => {
+  it('never writes the HD the ORB6 entry prints', () => {
     const { rows } = runStage6([{ primary: { gaiaSourceId: '1', resolveVia: 'orb6_hip', hip: 55203, hd: 98231 } }]);
-    expect(rows[0].hd).toBe(98231);
+    expect(rows[0].hd).toBeNull();
   });
 
   it('places a pair with no position of its own at the system anchor (40 Eri BC)', () => {

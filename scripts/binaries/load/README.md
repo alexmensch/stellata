@@ -147,6 +147,10 @@ through `lookupGlieseOwnRow` (the row measuring its own star), kept where V/70A 
 trigonometric parallax, keyed on the record's HIP and on its source
 (`hipToGliese`, `srcToGliese`; [The Gliese route](../astrometry/README.md#the-gliese-route)).
 
+Stage 6 reads it a fourth time, each record's HD (`manifestHds`): by its
+Gaia source, and by its HIP only where it binds no source
+([The HD](../components/README.md#the-hd)).
+
 `build:astrometry-request` runs Stages 1–2 with the manifest withheld
 (`WITHHELD_MANIFEST`): a step may not read the manifest
 ([Loops through committed files](/scripts/pipeline/README.md#loops-through-committed-files)),

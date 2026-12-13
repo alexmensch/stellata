@@ -149,6 +149,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hip2: inputs.hip2,
     hipToGaia: inputs.hipToGaia,
     hipToManifestGaia: manifest.hipToGaia,
+    manifestHds: manifest.hds,
     hipToGliese: manifest.hipToGliese,
     srcToGliese: manifest.srcToGliese,
     tycToGaia: inputs.tycToGaia,

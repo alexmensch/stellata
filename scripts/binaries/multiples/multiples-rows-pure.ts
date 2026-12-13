@@ -4,6 +4,7 @@ import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-
 import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { athygRowFor, resolveSpect } from '../components/component-spect-pure';
+import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
@@ -114,7 +115,7 @@ function componentFields(
     }
   }
   return {
-    comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: athyg?.hd ?? c.hd, ...positionFields(position),
+    comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
     absmag, ci, spect, name: athyg?.proper ?? '', source: athyg === null ? 'wds' : 'athyg',
     astrometryVia, spectVia, photometryVia,
   };
@@ -267,7 +268,7 @@ export function standaloneRow(
   const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
   const { spect, spectVia } = resolveSpect(xid.wdsId, xid.component, null, indices);
   return {
-    systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: null,
+    systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
     ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, source: 'simbad', regime: 0,
