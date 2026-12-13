@@ -34,7 +34,8 @@ they exist they are the authority and this file describes them.
   `spectral_class` over `spectral_letter`, `spectral_subclass` and
   `luminosity_class` (`mk`) and `wd_temperature_index` (`white-dwarf`),
   `teff_route` over `teff_k` and `class_basis`, `radius_route` over
-  `radius_rsun`, `radius_clamp` and `radius_class_basis`, a source tag over its value; on
+  `radius_rsun`, `radius_clamp` and `radius_class_basis`, a source tag over its value
+  (`velocity_source` over the `vt_sol_j2016_*` columns); on
   `galaxy`, `emission_family` over the `emission_*` columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
@@ -97,8 +98,10 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `record_origin` | `walked` \| `promoted` | read off the manifest, or minted by companion promotion |
 | `light` | `measured` \| `none` | `none` is a catalogued member with no per-component light evidence. The light columns — `v_mag_sol`, `av_sol_j2016`, `absmag`, `ci`, the `spectral_*` columns, `luminosity_class`, `wd_temperature_index`, `teff_k` and `radius_rsun`, each with its source, route or basis — are all NULL then, and some are NULL on a lit star too |
 | `x_pc`, `y_pc`, `z_pc` | float64 | at J2016.0; the Sun is `(0, 0, 0)` |
-| `vx_pc_yr`, `vy_pc_yr`, `vz_pc_yr` | float64 | space motion; pair members share one systemic velocity |
-| `velocity_source`, `rv_source` | tags `NULL` | `VELOCITY_VIA_VALUES`, `RV_VIA_VALUES` |
+| `vt_sol_j2016_x_pc_yr`, `vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr` | float64 `NULL` | tangential space motion: the proper motion at the stored distance, perpendicular to the J2016.0 line of sight from Sol; NULL with no surviving proper motion, and where the assembled speed exceeds `VELOCITY_SANITY_CEILING_KM_S` |
+| `velocity_source` | tag `NULL` | `VELOCITY_VIA_VALUES` |
+| `rv_sol_km_s` | float64 `NULL` | radial velocity as measured, along the line of sight from Sol; NULL where no tier answered |
+| `rv_source` | tag `NULL` | `RV_VIA_VALUES` |
 | `distance_source` | tag `NULL` | `DIST_VIA_VALUES`: the parallax tier or override layer; NULL on a promoted companion with no anchor tier to inherit |
 | `direction_source` | tag | `DIRECTION_VIA_VALUES` |
 | `pm_rescue_source` | tag `NULL` | `PM_RESCUE_VIA_VALUES`; NULL where no rescue answered |
@@ -128,6 +131,12 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
 | `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN` `NULL` | NULL when GCVS names no variability, or none of its families |
 | `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none |
+
+**Space motion** (owner, F1, 2026-12-13). The store holds each star's
+measured parts and never a velocity with a stand-in inside it: no zero
+radial term, no `(0, 0, 0)`. A system's shared velocity is a fact on its
+pair relation ([`pair_systemic_velocity`](#relations)), not a rewrite of
+its members' rows.
 
 **Temperature and class** (owner, B1, 2026-12-11). `teff_k` is the
 measured Gaia DR3 Apsis value inside the 2–60 kK window (gspphot, else
@@ -220,6 +229,16 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 `dmag`, each `NULL` where absent, with `orbit_source` and `a_source`
 (`multiples.tsv`'s `orbit_via`, `a_via`).
 
+`pair_systemic_velocity`, keyed on the `relation_id` of the outermost
+renderable-orbit `pair` under one WDS root, holds the velocity every member
+of that root's renderable-orbit pairs shares
+([Systemic velocity](/scripts/catalog/companions/post-passes/README.md#systemic-velocity)):
+`rule` (`mass-blend` for a lone pair, v_sys = (1−q)·v_p + q·v_s;
+`root-anchor` for two or more pairs, the root anchor's own parts),
+`vt_sol_j2016_x_pc_yr`, `vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr`
+(NULL when a contributing member has none) and `rv_sol_km_s` (NULL unless
+every contributing member has a measured one).
+
 - **`pair`** — today's `binaries.bin` records and the CCDM and eclipsing
   claims, each a judgement of the catalogue's pair resolution
   ([Boundary stages](../architecture/README.md#boundary-stages)).
@@ -276,7 +295,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | 44–51 | Gaia DR3 source_id | data — `gaia_dr3` identifier; `0` is wire |
 | 52–79 | seven Apsis parameters | data — the `*_gspphot` / `*_gspspec` columns; `NaN` is wire |
 | 80–83 | sid | data — `sid`; `NO_SID` is wire |
-| 84–95 | vx, vy, vz | data — `v*_pc_yr` at float64 |
+| 84–95 | vx, vy, vz | data — `vt_sol_j2016_*` and `rv_sol_km_s`, a grouped member's from its `pair_systemic_velocity` `rule` over its members' parts; the sum along the J2016.0 line of sight, a `0` for an absent part, the blend over those zeros, float32 and `(0, 0, 0)` are wire |
 | 96 | multiplicity_status | data — `multiplicity` |
 | 97–99 | reserved | wire |
 
