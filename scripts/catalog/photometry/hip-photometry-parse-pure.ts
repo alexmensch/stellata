@@ -5,7 +5,14 @@ import { sourceRowRef, type RowKeyed } from '../../util/sources/row-ref-pure';
 import type { CitedValue } from '../cascade-result';
 import { readTable } from '../../util/tsv/table-pure';
 
-const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd', 'm_hip'] as const;
+const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd', 'm_hip', 'theta', 'rho'] as const;
+
+/** A double-star entry's reference letter, and the other component's
+ *  offset from it as Hipparcos measured it; null where it printed none. */
+export interface ReferenceComponent {
+  readonly letter: string;
+  readonly offset: { readonly rhoArcsec: number; readonly thetaDeg: number } | null;
+}
 
 /** A printed value with the I/239 row it was read from. */
 export type PrintedHipValue = CitedValue<number>;
@@ -30,8 +37,8 @@ export interface HipPhotometryTables {
   hips: Set<number>;
   hds: Set<number>;
   hdByHip: Map<number, number>;
-  /** see /data/hipparcos/README.md#hip_main_vmagtsv (`m_hip`) */
-  referenceComponent: Map<number, string>;
+  /** see /data/hipparcos/README.md#hip_main_vmagtsv (`m_hip`, `theta`, `rho`) */
+  referenceComponent: Map<number, ReferenceComponent>;
 }
 
 /** One printed value for a record's own HIP, `null` where the record has no
@@ -51,7 +58,7 @@ export function parseHipPhotometryTsv(text: string, from: Declared & RowKeyed<nu
   const hips = new Set<number>();
   const hds = new Set<number>();
   const hdByHip = new Map<number, number>();
-  const referenceComponent = new Map<number, string>();
+  const referenceComponent = new Map<number, ReferenceComponent>();
   for (const row of readTable({ ...from, columns: HIP_PHOTOMETRY_COLUMNS }, text)) {
     const hip = row.int('hip');
     const hd = row.int('hd');
@@ -60,7 +67,13 @@ export function parseHipPhotometryTsv(text: string, from: Declared & RowKeyed<nu
     if (hip !== null && hd !== null) hdByHip.set(hip, hd);
     if (hip === null || hip <= 0) continue;
     const letters = row.raw('m_hip');
-    if (letters.length >= 2) referenceComponent.set(hip, letters[0]);
+    if (letters.length >= 2) {
+      const rho = row.float('rho');
+      const theta = row.float('theta');
+      referenceComponent.set(hip, {
+        letter: letters[0], offset: rho !== null && theta !== null && rho > 0 ? { rhoArcsec: rho, thetaDeg: theta } : null,
+      });
+    }
     const ref = sourceRowRef(from, hip);
     const v = row.float('vmag');
     if (v !== null && !vmag.has(hip)) vmag.set(hip, { value: v, ref });

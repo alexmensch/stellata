@@ -168,11 +168,12 @@ export function placeHipsOnHipparcosReference(
       if (c.hip === null) continue;
       const hip = c.hip.value;
       const ref = indices.hipparcosReference.get(hip);
-      if (ref === undefined || ref.matchArcsec >= HIPPARCOS_REFERENCE_MATCH_ARCSEC) continue;
-      const holders = held.get(c.wdsId)?.get(ref.source) ?? [];
+      if (ref?.match == null || ref.match.arcsec >= HIPPARCOS_REFERENCE_MATCH_ARCSEC) continue;
+      const source = ref.match.source;
+      const holders = held.get(c.wdsId)?.get(source) ?? [];
       if (holders.length === 0 || !holders.every((t) => relatedHier(t, ref.letter))) continue;
       if (tokensShareIdentity(c.component, ref.letter)) continue;
-      const key = `${c.wdsId}\t${ref.source}`;
+      const key = `${c.wdsId}\t${source}`;
       const prior = arriving.get(key);
       if (prior === undefined || prior.hd === null) arriving.set(key, { hip, hd: c.hd });
       dropHip(c);

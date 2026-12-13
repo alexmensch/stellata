@@ -19,6 +19,7 @@ import { ARCSEC_PER_DEG } from '../../../src/astro-core/astronomy-constants';
 import { pushTo } from '../../util/map-buckets-pure';
 import type { ComponentKey } from '../component-tokens-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmIndex {
   const hipToCcdm = new Map<number, string>();
@@ -34,7 +35,8 @@ export function indices(over: {
   athyg?: readonly AthygRow[];
   hipToGaia?: ReadonlyMap<number, string>;
   hipMatchArcsec?: ReadonlyMap<number, number>;
-  hipReferenceComponent?: ReadonlyMap<number, string>;
+  /** A bare letter is an entry printing no ρ / θ. */
+  hipReferenceComponent?: ReadonlyMap<number, string | ReferenceComponent>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
   srcToAstrometry?: ReadonlyMap<string, GaiaAstrometryRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
@@ -50,7 +52,7 @@ export function indices(over: {
     hip2: over.hip2 ?? new Map(),
     hipToGaia: over.hipToGaia ?? new Map(),
     hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
-    hipReferenceComponent: over.hipReferenceComponent ?? new Map(),
+    hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
