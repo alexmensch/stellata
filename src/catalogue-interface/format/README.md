@@ -122,7 +122,7 @@ run-to-run diff has seen
 | Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.26 / 0.40 ms; 0.75 / 0.89 ms on the runner | 12.9 / 14.6 ms | 93 / 97 ms |
 | Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.26 / 0.56 ms | 13.1 / 26.3 ms | — |
 | Trace by key, median / p95 | — | 0.18 / 0.27 ms | — | — |
-| Diff against the baseline | 10.7 s, today's merge-join summed over the build log's stage diffs, against an unchanged baseline and without membership's and classic-ids' | 28 s by merge, every stage and params table | 8.9 s by `EXCEPT ALL` | — |
+| Diff against the baseline | 10.7 s, today's merge-join summed over the build log's stage diffs, against an unchanged baseline and without membership's and classic-ids' | 29.5 s by merge, every stage and params table; 24.6 s without membership's and classic-ids' | 8.9 s by `EXCEPT ALL` | — |
 | Same bytes twice | yes | yes | **no**: ~100 header bytes differ every write, one thread or eight | yes, one DuckDB version |
 | Bytes move with the library alone | zlib's level-1 output | yes: the header records the library version at bytes 96–99; other bytes may move too | yes: version string in the header | yes: `created_by` names the DuckDB build |
 
@@ -149,7 +149,7 @@ codes use:
   row: SQLite records each column's type in the row's header, NULL included,
   so membership's 42 param columns cost about 40 bytes on each of its
   1,656,987 rows. It leaves the compressed size where it was, since runs of
-  NULL compress away, and makes the diff read 28 s rather than 53 s.
+  NULL compress away, and makes the diff read 29.5 s rather than 53 s.
 - **No key index** saves 80 MiB, 34 MiB compressed, but leaves a duplicate
   key to the writer's convention, and finds a key by binary search over ids
   that only rank order keeps sorted: it is not taken.
@@ -233,9 +233,9 @@ five requirements.
   store, written and renamed; the same bytes from the same inputs; tables
   created from DDL generated from the declarations; a diff by ordered merge
   over an attached baseline. Its costs: about 3.4 times today's disk, a
-  cache entry 44 MiB larger after the switchover, a diff about 2.6 times
-  today's merge-join (28 s against 10.7 s, while carrying 965k changed
-  lines), and the write: 141 s on the runner for the whole store, where a
+  cache entry 44 MiB larger after the switchover, a diff about 2.3 times
+  today's merge-join like for like (24.6 s against 10.7 s, while carrying
+  965k changed lines), and the write: 141 s on the runner for the whole store, where a
   writer in the first layout added 97 s to `build:catalog` on the M6.
 - **DuckDB — rejected.** Its file bytes differ on every write, so a stamp
   cannot hash them: the requirement the architecture names for the step
