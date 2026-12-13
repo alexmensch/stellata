@@ -215,8 +215,7 @@ listing moves it to a secondary.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
   relations and elements, `build/catalog-pair-ends.json`, `multiples.tsv`
   separations and epochs, coherence lineage and `allocation.sids`.
-- **Folds in:** the multi-star regression's count of orbit pairs baked more
-  than 0.5·a off R(epoch) is the orbit half of this count. The overlap gate's named pairs
+- **Folds in:** nothing retires. The overlap gate's named pairs
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at
   their stated separation from their own anchor.
