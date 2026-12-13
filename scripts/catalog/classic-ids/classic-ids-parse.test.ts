@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { beforeAll, describe, it, expect } from 'vitest';
 
 import {
   crossIndexHipsByHd,
@@ -12,13 +12,15 @@ import {
   applySimbadTycHdCorrections,
   applyTyc2HdCorrections,
   parseTyc2HdCorrectionsTsv,
+  type Tyc2HdCorrection,
+  type Tyc2HdRow,
 } from './classic-ids-parse';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { TYC2_HD as TYC2_HD_SOURCE, TYC2_HD_CORRECTIONS } from './tyc2-hd-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
-import { hdNumbers, parseSimbadTycHdTsv } from '../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { TYCHO2 } from '../tycho2-source';
 import { BSC5 as BSC5_SOURCE } from './bsc5-source';
 import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
@@ -190,9 +192,14 @@ describe('classic-ids-parse / Tycho-2 HD corrections', () => {
 describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))(
   'the committed Tycho-2 HD corrections',
   () => {
-    const committed = parseTyc2HdCorrectionsTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_CORRECTIONS.file), 'utf-8'), FROM);
-    const rawSimbad = parseSimbadTycHdTsv(readFileSync(resolve(REPO_ROOT, SIMBAD_TYC_HD.file), 'utf-8'), SIMBAD_TYC_HD);
-    const rawIv25 = parseTyc2HdTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_SOURCE.file), 'utf-8'), TYC2_HD_SOURCE);
+    let committed: Tyc2HdCorrection[];
+    let rawSimbad: Map<string, SimbadTycHdRow>;
+    let rawIv25: Tyc2HdRow[];
+    beforeAll(() => {
+      committed = parseTyc2HdCorrectionsTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_CORRECTIONS.file), 'utf-8'), FROM);
+      rawSimbad = parseSimbadTycHdTsv(readFileSync(resolve(REPO_ROOT, SIMBAD_TYC_HD.file), 'utf-8'), SIMBAD_TYC_HD);
+      rawIv25 = parseTyc2HdTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_SOURCE.file), 'utf-8'), TYC2_HD_SOURCE);
+    });
 
     it('each row corrects IV/25 or SIMBAD, so none does nothing', () => {
       const iv25 = new Map<string, number[]>();
