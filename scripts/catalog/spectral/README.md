@@ -236,6 +236,10 @@ exhaustive `switch`:
   naming its `solution` and citing the Apsis row;
 - the outcome cites the class's source rows, and the Apsis row on that route.
 
+Every code declares its params on `SIZE_CODES`
+([Declared params](../lineage/reason-codes/README.md#declared-params)): the
+row types, and `RadiusRouteParams` that promotion writes, derive from them.
+
 A parked row writes nothing here: it never reached a radius. The stage founds
 no record, writes no identity rows, and every code's effect is `none`. It
 describes the walk's radius only. A later pass that re-sizes a record writes
