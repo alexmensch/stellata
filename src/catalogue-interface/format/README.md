@@ -8,11 +8,12 @@ this folder says which one does.
 
 ## The format
 
-**SQLite, through Node's built-in `node:sqlite`, one file per store.** Under
-the pinned Node (`.nvmrc`, 26.13) the class is `Database`; `DatabaseSync` is
-its documentation-deprecated alias (DEP0210, v26.11.0). The module is
-stability 1.2, release candidate, since v25.7.0, and unflagged since
-v23.4.0. It needs no dependency and no native addon built per Node major,
+**SQLite, through Node's built-in `node:sqlite`, one file per store.** The
+pinned Node (`.nvmrc`, 26.13.0) exports `Database` beside `DatabaseSync`,
+its documentation-deprecated alias (DEP0210, v26.11.0), and bundles SQLite
+3.54.0 (`process.versions.sqlite`). The module is stability 1.2, release
+candidate, since v25.7.0, and unflagged since v23.4.0 (the v26.13.0 API
+docs). It needs no dependency and no native addon built per Node major,
 which `better-sqlite3` does; both drive the same SQLite library, so the file
 format is the library's, not the binding's.
 
@@ -60,67 +61,79 @@ not by a convention in the writer.
 ### Bytes and the stamp
 
 The same inputs write the same file bytes on one toolchain: two writes of
-the full store hash the same. A step's stamp therefore hashes the file. The
-header records the version of the SQLite library that last wrote it (bytes
-96–99 of the file, 3053004 for SQLite 3.53.4 under Node 26.7), so a Node
-upgrade that moves the bundled SQLite moves every store's bytes with no data
-change: the step is stale and rebuilds, which is what a toolchain change
-should do. The content hash in `meta` is the canonical dump's and does not
-move.
+the full store under Node 26.13.0 hash the same. A step's stamp therefore
+hashes the file. The header records the version of the SQLite library that
+last wrote it (bytes 96–99 of the file, 3054000 for SQLite 3.54.0), so a
+Node upgrade that moves the bundled SQLite moves every store's bytes with no
+data change: the step is stale and rebuilds, which is what a toolchain
+change should do. The content hash in `meta` is the canonical dump's and
+does not move.
 
 ## Measurements
 
 Main's build at `db3ab420c`: 14,732,921 lineage rows over 4,456,085
 distinct keys, 182 MiB as `build/lineage/*.tsv.gz` (360 MB plain for
-placement alone). Apple M6, 32 GiB, Node 26.7.0 (SQLite 3.53.4), DuckDB
-2.0.1, 2026-12-13. Params' types were inferred from their values for every
-stage but size, the only stage whose params were declared; the declarations
-the other stages gain may move a column's size, not the verdicts.
+placement alone). Apple M6, 32 GiB, 2026-12-13. SQLite: Node 26.13.0
+(SQLite 3.54.0), the layout above, every figure from one store. DuckDB
+2.0.1, Parquet and the TSV block index: Node 26.7.0. Params' types were
+inferred from their values for every stage but size, the only stage whose
+params were declared; the declarations the other stages gain may move a
+column's size, not the verdicts.
 
 The probes ran outside the repository: each wrote every lineage file, every
-identity file and `allocation.sids` into one normalised store as laid out
-above, then sampled 1,000 SIDs and 1,000 identifiers (200 of each for DuckDB,
-50 SIDs for Parquet) and traced each through every stage, evidence included.
-The diff baseline is the same store with `p_av` moved on every
-brightness-colour row of an even key: 482,467 rows, 964,934 lines changed
-either side, the scale of the 464,466 changed keys the run-to-run diff has
-seen ([Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff)).
+identity file and `allocation.sids` into one normalised store, then sampled
+1,000 SIDs and 1,000 identifiers (200 of each for DuckDB, 50 SIDs for
+Parquet) and traced each through every stage, evidence included. The diff
+baseline is the same store with `p_av` moved on every brightness-colour row
+of an even key id: 482,467 rows and 964,934 changed lines in SQLite's store,
+482,490 and 964,980 in DuckDB's, whose ids are numbered differently — the
+scale of the 464,466 changed keys the run-to-run diff has seen
+([Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff)).
 
 | | TSV.gz + block index | SQLite | DuckDB | Parquet |
 | --- | --- | --- | --- | --- |
-| Size | 216 MiB, 56 files (28 blocked files, 28 indexes) | 900 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
-| Write, wall | 10 s, from the TSV | 47 s | 73 s | 3 s, from DuckDB |
-| Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.34 / 0.38 ms | 12.9 / 14.6 ms | 93 / 97 ms |
-| Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.34 / 0.69 ms | 13.1 / 26.3 ms | — |
-| Diff against the baseline | ~11 s, today's merge-join summed over the build logs' stage diffs, against an unchanged baseline and without membership's and classic-ids' | 31 s by merge; 97 s by `EXCEPT` | 8.9 s by `EXCEPT ALL` | — |
+| Size | 216 MiB, 56 files (28 blocked files, 28 indexes) | 927 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
+| Write, wall | 10 s, from the TSV | 79 s: 42 s staging rows, 36 s renumbering and writing the final tables | 73 s | 3 s, from DuckDB |
+| Peak memory writing | — | 37 MiB V8 heap, 152 MiB resident | — | — |
+| Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.24 / 0.36 ms | 12.9 / 14.6 ms | 93 / 97 ms |
+| Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.26 / 0.57 ms | 13.1 / 26.3 ms | — |
+| Diff against the baseline | 10.7 s, today's merge-join summed over the build log's stage diffs, against an unchanged baseline and without membership's and classic-ids' | 31.6 s by merge; 24.3 s without membership's and classic-ids' | 8.9 s by `EXCEPT ALL` | — |
 | Same bytes twice | yes | yes | **no**: ~100 header bytes differ every write, one thread or eight | yes, one DuckDB version |
 | Bytes move with the library alone | zlib's level-1 output | yes: the header records the library version at bytes 96–99; other bytes may move too | yes: version string in the header | yes: `created_by` names the DuckDB build |
 
-Today `trace` takes about 48 s for one star; every store answers in
-milliseconds once open.
+`pnpm run trace Algol` takes 21.7 s on the same build; every store answers
+in milliseconds once open.
 
 ### Disk per worktree
 
 A checkout holds two stores — the current and `lineage.previous` — so
-SQLite costs about 1.8 GiB per worktree against 364 MiB today. In SQLite's
-900 MiB, evidence holds 151 MiB, the key table 115 MiB and its text index
-113 MiB, membership's rows 99 MiB, placement's 77 MiB and
-brightness-colour's 63 MiB (`dbstat`, the clustered layout). No disk budget
-is set; this is the price of a store that answers by key in under a
-millisecond.
+SQLite costs about 1.8 GiB per worktree against 364 MiB today. Of SQLite's
+927 MiB (`dbstat`): the key table 151 MiB and its text index 168 MiB, the
+stage tables 380 MiB (membership's 101, placement's 79, brightness-colour's
+65), their evidence 85 MiB, `identifier` 42 MiB and its key index 37 MiB,
+`identity` 40 MiB, `sid` and its index 24 MiB. A key's text is a third of
+the file, held twice: once in its row, once in the index that finds it. No
+disk budget is set; this is the price of a store that answers by key in
+under a millisecond.
 
 ### Heap inside the build
 
-`build:catalog` was run with every catalogue stage's lines also written to
-a SQLite file through prepared statements, one transaction per stage, and
-its smallest completing `--max-old-space-size` bisected with and without the
-writer ([Measured need](/scripts/util/heap-budget/README.md#measured-need)):
-both complete at 2,859 MiB and run out at 2,826 MiB. The writer adds no
-measurable V8 heap; SQLite's pages live outside it. Peak resident memory
-rose from 6.56 GB to 6.81 GB and wall time from 166 s to 173 s.
+`build:catalog` was run under Node 26.13.0 with a writer in this layout
+beside every catalogue stage: each stage's lines staged through prepared
+statements, one transaction per stage, as the stage handed them on, and the
+store renumbered and written at the end of the step, inside the capped
+process. Its smallest completing `--max-old-space-size` was bisected with
+and without the writer, to 33 MiB
+([Measured need](/scripts/util/heap-budget/README.md#measured-need)): both
+complete at 2,859 MiB and run out at 2,826 MiB. The writer adds less V8 heap
+than that resolution; SQLite's pages, the renumbering included, live
+outside it. At 2,859 MiB the writer added 97 s of wall time (155 s to
+252 s), 37 s of it the close.
 
-A row written as the walk produces it holds nothing in the V8 heap, so a
-stage that writes its rows into its part needs no `LineSpill`
+The stages hand their lines on today only once they hold them all, so the
+writer read lines the build already held. Staging a row as the walk
+produces it holds nothing more in the V8 heap, so a stage that writes its
+rows into its part needs no `LineSpill`
 ([Holding lines](/scripts/catalog/lineage/storage/README.md#holding-lines)):
 the spill exists only to keep a stage's lines while another's are held. It
 retires once that stage's counts, invariants, ledger views and diff read
@@ -136,8 +149,9 @@ five requirements.
   SID or identifier is an index read; one file per store, written and
   renamed; the same bytes from the same inputs; tables created from DDL
   generated from the declarations; a diff by ordered merge over an attached
-  baseline. Its costs: five times today's disk, and a diff about three times
-  today's merge-join.
+  baseline. Its costs: five times today's disk, a diff about 2.3 times
+  today's merge-join like for like (24.3 s against 10.7 s, while carrying
+  965k changed lines), and about 97 s added to `build:catalog`.
 - **DuckDB — rejected.** Its file bytes differ on every write, so a stamp
   cannot hash them: the requirement the architecture names for the step
   stamp fails. A trace takes 13 ms, over the epic's 10 ms; it is an
