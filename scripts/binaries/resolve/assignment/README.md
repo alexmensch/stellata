@@ -44,7 +44,7 @@ with a Hipparcos letter translated to WDS's by measurement wherever one speaks:
 | `position` | the letter the position decides when it is not the reference letter's line, or the decided letter of a single-star entry |
 | `hipparcos_geometry` | position silent: the WDS pair whose offset at J1991.25 — its best visual ORB6 orbit, else WDS's first and last measures interpolated — matches Hipparcos's own ρ / θ (within max(0.15″, 30 %) and 20°) names the reference letter, its primary when straight and its secondary when reversed |
 | `hipparcos_letter` | neither speaks: the CCDM letter as printed, `confirmed: false`, so the identifier rule can count it |
-| `blend_primary` | a single-star entry over one blend group: the group's primary (§ 9 rule 4) |
+| `blend_primary` | a single-star entry over one blend group: the group's primary ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) rule 4) |
 | `simbad` | SIMBAD's per-letter HIP, only when it names one primary line |
 
 Nothing speaks: **undecided**, and a route's binding stands.
