@@ -84,7 +84,7 @@ export function plannedTycHdReplacements(
     const printed = printedOf(c.tyc);
     if (printed.length === 0 || printed.includes(c.hd)) continue;
     if (printed.length > 1) {
-      throw new Error(`${from.file} gives TYC ${c.tyc} HD ${c.hd}, but ${catalogue} prints ${printed.join(', ')} for it: name which one it corrects.`);
+      throw new Error(`${from.file} gives TYC ${c.tyc} HD ${c.hd}, but ${catalogue} prints ${printed.join(', ')} for it, and the file cannot choose among several: settle the entry another way.`);
     }
     printedHds.push(printed[0]);
     out.set(c.tyc, c.hd);
