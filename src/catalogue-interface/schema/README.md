@@ -160,6 +160,10 @@ stores the systemic velocity itself — `vt_sol_j2016_x_pc_yr`,
 member has none, and `rv_sol_km_s`, NULL unless every contributing member
 has a measured one. `rule` is a union over `from_sid`, `pair_relation_id`
 and those columns.
+One function in `src/astro-core/` owns the blend and the copy, taking the
+rule, the parts it names and what an absent part becomes: the store writer
+passes absence through as NULL to fill these columns, the viewer's
+exporter fills it with `0` to build the wire.
 
 **Temperature and class** (owner, B1, 2026-12-11). `teff_k` is the
 measured Gaia DR3 Apsis value inside the 2–60 kK window (gspphot, else
