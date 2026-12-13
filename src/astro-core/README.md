@@ -29,7 +29,8 @@ Each has its own README.
 - `order-pure.ts` (+ test) — `ascending`, the one three-way `<`
   comparator (numbers and bigints by value, strings by code unit; a string
   against a number does not compile), and `compareCodeUnits`, its string
-  case: the same order on every machine, unlike `localeCompare`. Any
+  case: the same order on every machine, unlike `localeCompare`;
+  `sortedEntries`, a record's entries in that order of their keys. Any
   order that reaches a written or committed output sorts through them;
   `localeCompare` is for a list people read, such as the constellation
   typeahead.
