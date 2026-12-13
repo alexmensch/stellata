@@ -6,6 +6,7 @@ import { readTable } from '../../util/tsv/table-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
 import { hdNumbers, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
+import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { citedParallax, type CitedParallax } from '../cited-parallax';
 import { citedProperMotion, type CitedProperMotion } from '../cited-proper-motion';
 
@@ -69,29 +70,33 @@ export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdC
   return out;
 }
 
-/** What one catalogue's HDs for a corrected entry need: nothing (it agrees, or prints none), or `printed` replaced. */
-type TycHdVerdict = { kind: 'stands' } | { kind: 'corrects'; printed: number };
-
-function tycHdVerdict(c: Tyc2HdCorrection, printed: readonly number[], catalogue: string, from: Declared): TycHdVerdict {
-  if (printed.length === 0 || printed.includes(c.hd)) return { kind: 'stands' };
-  if (printed.length > 1) {
-    throw new Error(`${from.file} gives TYC ${c.tyc} HD ${c.hd}, but ${catalogue} prints ${printed.join(', ')} for it: name which one it corrects.`);
+/** The HD each corrected entry takes in one catalogue, keyed on its TYC: only entries where that catalogue prints another.
+ *  see README.md#crossed-hd-numbers */
+export function plannedTycHdReplacements(
+  corrections: readonly Tyc2HdCorrection[],
+  printedOf: (tyc: string) => readonly number[],
+  catalogue: string,
+  from: Declared,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  const printedHds: number[] = [];
+  for (const c of corrections) {
+    const printed = printedOf(c.tyc);
+    if (printed.length === 0 || printed.includes(c.hd)) continue;
+    if (printed.length > 1) {
+      throw new Error(`${from.file} gives TYC ${c.tyc} HD ${c.hd}, but ${catalogue} prints ${printed.join(', ')} for it: name which one it corrects.`);
+    }
+    printedHds.push(printed[0]);
+    out.set(c.tyc, c.hd);
   }
-  return { kind: 'corrects', printed: printed[0] };
-}
-
-function requireExchange(
-  corrected: readonly { printed: number; hd: number }[], catalogue: string, from: Declared,
-): void {
   const sorted = (hds: number[]): string => [...hds].sort(ascending).join(',');
-  const printed = sorted(corrected.map((c) => c.printed));
-  const now = sorted(corrected.map((c) => c.hd));
-  if (printed !== now) {
+  if (sorted(printedHds) !== sorted([...out.values()])) {
     throw new Error(
-      `${from.file} re-points ${catalogue}'s HDs ${printed} to ${now}: a correction exchanges ` +
+      `${from.file} re-points ${catalogue}'s HDs ${sorted(printedHds)} to ${sorted([...out.values()])}: a correction exchanges ` +
         `HD numbers between ${catalogue}'s own rows and cannot mint or drop one.`,
     );
   }
+  return out;
 }
 
 /** IV/25 with each entry's curated HD in place of the one it prints. see README.md#crossed-hd-numbers */
@@ -100,17 +105,11 @@ export function applyTyc2HdCorrections(
   corrections: readonly Tyc2HdCorrection[],
   from: Declared,
 ): Tyc2HdRow[] {
-  const printedByTyc = new Map<string, number[]>();
-  for (const r of rows) printedByTyc.set(r.tyc, [...(printedByTyc.get(r.tyc) ?? []), r.hd]);
-  const replace = new Map<string, { printed: number; hd: number }>();
-  for (const c of corrections) {
-    const v = tycHdVerdict(c, printedByTyc.get(c.tyc) ?? [], 'IV/25', from);
-    if (v.kind === 'corrects') replace.set(c.tyc, { printed: v.printed, hd: c.hd });
-  }
-  requireExchange([...replace.values()], 'IV/25', from);
+  const printed = iv25HdSets(rows);
+  const replace = plannedTycHdReplacements(corrections, (tyc) => [...(printed.get(tyc) ?? [])], 'IV/25', from);
   return rows.map((r) => {
-    const swap = replace.get(r.tyc);
-    return swap === undefined ? r : { ...r, hd: swap.hd };
+    const hd = replace.get(r.tyc);
+    return hd === undefined ? r : { ...r, hd };
   });
 }
 
@@ -120,16 +119,14 @@ export function applySimbadTycHdCorrections(
   corrections: readonly Tyc2HdCorrection[],
   from: Declared,
 ): Map<string, SimbadTycHdRow> {
+  const named = (tyc: string): readonly number[] => {
+    const row = pull.get(tyc);
+    return row === undefined ? [] : hdNumbers(row);
+  };
   const out = new Map(pull);
-  const corrected: { printed: number; hd: number }[] = [];
-  for (const c of corrections) {
-    const row = pull.get(c.tyc);
-    const v = tycHdVerdict(c, row === undefined ? [] : hdNumbers(row), 'SIMBAD', from);
-    if (v.kind === 'stands' || row === undefined) continue;
-    corrected.push({ printed: v.printed, hd: c.hd });
-    out.set(c.tyc, { ...row, hdIdents: [String(c.hd)] });
+  for (const [tyc, hd] of plannedTycHdReplacements(corrections, named, 'SIMBAD', from)) {
+    out.set(tyc, { ...pull.get(tyc)!, hdIdents: [String(hd)] });
   }
-  requireExchange(corrected, 'SIMBAD', from);
   return out;
 }
 

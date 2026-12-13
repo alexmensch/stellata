@@ -12,6 +12,7 @@ import {
   applySimbadTycHdCorrections,
   applyTyc2HdCorrections,
   parseTyc2HdCorrectionsTsv,
+  plannedTycHdReplacements,
   type Tyc2HdCorrection,
   type Tyc2HdRow,
 } from './classic-ids-parse';
@@ -22,6 +23,7 @@ import { TYC2_HD as TYC2_HD_SOURCE, TYC2_HD_CORRECTIONS } from './tyc2-hd-source
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { TYCHO2 } from '../tycho2-source';
+import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { BSC5 as BSC5_SOURCE } from './bsc5-source';
 import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
 import { readArtifact } from '../../util/sources/source';
@@ -206,13 +208,15 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
     });
 
     it('each row corrects IV/25 or SIMBAD, so none does nothing', () => {
-      const iv25 = new Map<string, number[]>();
-      for (const r of rawIv25) iv25.set(r.tyc, [...(iv25.get(r.tyc) ?? []), r.hd]);
-      const idle = committed.filter((c) => {
-        const simbad = rawSimbad.get(c.tyc);
-        return (iv25.get(c.tyc) ?? [c.hd]).includes(c.hd) && (simbad === undefined || hdNumbers(simbad).includes(c.hd));
-      });
-      expect(idle).toEqual([]);
+      const iv25 = iv25HdSets(rawIv25);
+      const corrected = new Set([
+        ...plannedTycHdReplacements(committed, (tyc) => [...(iv25.get(tyc) ?? [])], 'IV/25', FROM).keys(),
+        ...plannedTycHdReplacements(committed, (tyc) => {
+          const row = rawSimbad.get(tyc);
+          return row === undefined ? [] : hdNumbers(row);
+        }, 'SIMBAD', FROM).keys(),
+      ]);
+      expect(committed.filter((c) => !corrected.has(c.tyc))).toEqual([]);
     });
 
     it('each `simbad` row is the HD SIMBAD names for the entry', () => {
