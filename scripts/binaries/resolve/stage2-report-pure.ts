@@ -14,7 +14,8 @@ export function stage2Report(result: Stage2Result): string[] {
       + `${count(rejected.position_match_sibling_claimed)} manifest position matches onto a star another letter already binds, `
       + `${count(rejected.position_match_primary_source)} wide-pair secondary matches onto the star holding the primary's source, `
       + `${count(rejected.hip_of_disjoint_star)} HIPs whose star another letter holds, `
-      + `${count(rejected.hip_manifest_elsewhere)} cross-walk HIPs the manifest binds to another component's source`,
+      + `${count(rejected.hip_manifest_elsewhere)} cross-walk HIPs the manifest binds to another component's source, `
+      + `${count(rejected.hip_not_hipparcos_reference)} HIPs Hipparcos and Gaia place on another letter`,
     `seeded ${count(result.synthesizedSeeds.length)} synthesized-pair component bindings`,
     `binding-integrity audit (enforced): ${countsListed(Object.fromEntries(BINDING_INTEGRITY_COUNT_KEYS.map((k) => [k, audit[k]])))}`,
   ];

@@ -38,7 +38,7 @@ function bestNeighbourAccumulator<K>(
   from: Declared,
   keep?: ReadonlySet<K>,
 ) {
-  const best = new Map<K, { ang: number; src: string }>();
+  const best = new Map<K, { ang: number | null; src: string }>();
 
   const fold = (row: TableRow<string>): void => {
     const keyRaw = row.raw(spec.keyColumn);
@@ -47,9 +47,9 @@ function bestNeighbourAccumulator<K>(
     const key = spec.parseKey(keyRaw);
     if (key === null) return;
     if (keep && !keep.has(key)) return;
-    const ang = row.float(ANG_COL) ?? Number.POSITIVE_INFINITY;
+    const ang = row.float(ANG_COL);
     const prev = best.get(key);
-    if (!prev || ang < prev.ang) best.set(key, { ang, src });
+    if (!prev || (ang ?? Number.POSITIVE_INFINITY) < (prev.ang ?? Number.POSITIVE_INFINITY)) best.set(key, { ang, src });
   };
 
   const read = tableLineReader(
@@ -65,22 +65,36 @@ function bestNeighbourAccumulator<K>(
       for (const [key, { src }] of best) out.set(key, src);
       return out;
     },
+    /** Each key's chosen match's `angular_distance`, where the table states one. */
+    arcsec(): Map<K, number> {
+      read.finish();
+      const out = new Map<K, number>();
+      for (const [key, { ang }] of best) if (ang !== null) out.set(key, ang);
+      return out;
+    },
   };
 }
 
-function parseBestNeighbourTsv<K>(
+function foldBestNeighbourTsv<K>(
   text: string,
   spec: BestNeighbourSpec<K>,
   from: Declared,
   keep?: ReadonlySet<K>,
-): Map<K, string> {
+) {
   const acc = bestNeighbourAccumulator(spec, from, keep);
   for (const line of text.split(/\r?\n/)) acc.line(line);
-  return acc.result();
+  return acc;
 }
 
-export function parseGaiaHipXmatchTsv(text: string, from: Declared): Map<number, string> {
-  return parseBestNeighbourTsv(text, HIP_SPEC, from);
+export interface HipCrossMatch {
+  readonly sources: Map<number, string>;
+  /** HIP → the chosen match's angular distance in arcsec, where the table states one. */
+  readonly arcsec: Map<number, number>;
+}
+
+export function parseGaiaHipXmatchTsv(text: string, from: Declared): HipCrossMatch {
+  const acc = foldBestNeighbourTsv(text, HIP_SPEC, from);
+  return { sources: acc.result(), arcsec: acc.arcsec() };
 }
 
 export function parseGaiaTycXmatchTsv(
@@ -88,7 +102,7 @@ export function parseGaiaTycXmatchTsv(
   from: Declared,
   keep?: ReadonlySet<string>,
 ): Map<string, string> {
-  return parseBestNeighbourTsv(text, TYC_SPEC, from, keep);
+  return foldBestNeighbourTsv(text, TYC_SPEC, from, keep).result();
 }
 
 /** Streamed because gaia_dr3_tyc_xmatch.tsv is ~106 MB — reading it as one

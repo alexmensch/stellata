@@ -7,7 +7,8 @@ hip_ccdm.tsv              ~2.2 MB, LFS. HIP↔CCDM cross-reference +
                           MultFlag — the curated visual-doubles flag.
 hip_main_vmag.tsv         ~2.1 MB, LFS. Printed Johnson V and B−V per
                           HIP — the printed tiers of the V-magnitude
-                          and ci cascades — plus I/239's own HD number.
+                          and ci cascades — plus I/239's own HD number
+                          and its component letters (m_hip).
 hip2_van_leeuwen.tsv      ~8.5 MB, LFS. Hipparcos-2 reduction —
                           long-baseline astrometry for Gaia-saturated
                           bright primaries.
@@ -43,10 +44,18 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
 
 ## `hip_main_vmag.tsv`
 
-- **Source**: VizieR `I/239/hip_main`, four-column slice (`HIP`, `Vmag`,
-  `B-V`, `HD`), 118,218 rows — one with a null `Vmag`, 1,281 with a null
-  `B-V` (98.9% fill), 98,880 with an `HD`. Rounded to 3 dp on write, so the
+- **Source**: VizieR `I/239/hip_main`, five-column slice (`HIP`, `Vmag`,
+  `B-V`, `HD`, `m_HIP`), 118,218 rows — one with a null `Vmag`, 1,281 with a null
+  `B-V` (98.9% fill), 98,880 with an `HD`, 11,101 with an `m_HIP`. Rounded to 3 dp on write, so the
   committed text does not depend on how the archive prints a float.
+- **`m_hip`**: the CCDM letters of the components a double-star entry
+  covers (`AB`, `BA`, `AS`, …), **the first being the component the entry's
+  astrometry refers to**. Measured, not assumed: on every HIP whose Gaia
+  cross-match lands within 0.05″, the match is that first letter's star
+  (HIP 84405, 36 Oph, reads `BA` and matches B at 0.015″). CCDM letters
+  usually equal WDS's but nothing guarantees it, which is why a reader
+  checks the letter against the star Gaia's match lands on
+  ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
 - **The `_vmag` in the filename is historical** and so are the names built
   on it — `pnpm run refresh:hip-vmag`, `refresh-hipparcos-vmag.ts`, the
   `hipVMagEntries` count key. The slice carries both printed columns; the
