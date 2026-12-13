@@ -135,8 +135,10 @@ the format, it provides:
 - the same bytes from the same inputs on one toolchain, so a step's stamp
   hashes bytes.
 
-The content hash in `meta` is the hash of the **canonical dump**: every
-table's rows but `meta`'s, sorted by primary key, as typed text. It names the data, so it
+The content hash in `meta` is the hash of the **canonical dump**: the rows
+of every table the declarations name but `meta`, sorted by primary key, as
+typed text. A table the format keeps for itself (SQLite's `sqlite_schema`
+and `sqlite_stat*`) is not declared, so it is not dumped. It names the data, so it
 is the same under any library version and any physical layout, and it is
 what a consumer shows as the catalogue it was built from and what a
 distribution is keyed on.
