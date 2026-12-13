@@ -14,8 +14,19 @@ export interface RejectedBinding {
   readonly sourceId: string;
 }
 
+/** Where Hipparcos's own record and Gaia's cross-match place a double-star entry (../resolve/README.md#a-hip-follows-its-star). */
+export interface HipparcosReference {
+  /** The CCDM letter of the component the entry's astrometry refers to. */
+  readonly letter: string;
+  /** Gaia's HIP cross-match, through the magnitude gate. */
+  readonly source: string;
+  readonly matchArcsec: number;
+}
+
 export interface IdentifierIndices {
   readonly hipToGaia: ReadonlyMap<number, string>;
+  /** Every HIP with a reference component, a gated cross-match and its distance. */
+  readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
@@ -99,6 +110,8 @@ export interface IndexInputs {
   readonly athyg: readonly AthygRow[];
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
+  readonly hipMatchArcsec: ReadonlyMap<number, number>;
+  readonly hipReferenceComponent: ReadonlyMap<number, string>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
@@ -136,9 +149,16 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
   }
   const srcToHip = new Map<string, number>();
   for (const [hip, sourceId] of hipToGaia) if (!srcToHip.has(sourceId)) srcToHip.set(sourceId, hip);
+  const hipparcosReference = new Map<number, HipparcosReference>();
+  for (const [hip, letter] of inputs.hipReferenceComponent) {
+    const source = hipToGaia.get(hip);
+    const matchArcsec = inputs.hipMatchArcsec.get(hip);
+    if (source !== undefined && matchArcsec !== undefined) hipparcosReference.set(hip, { letter, source, matchArcsec });
+  }
 
   return {
     hipToGaia,
+    hipparcosReference,
     tycToGaia: inputs.tycToGaia,
     srcToHip,
     srcToNss: inputs.srcToNss,

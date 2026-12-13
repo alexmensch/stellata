@@ -1,13 +1,13 @@
 #
 #   VizieR Astronomical Server vizier.cfa.harvard.edu
-#    Date: 2026-11-15T18:37:49 [V7.6.1]
+#    Date: 2026-12-11T15:33:49 [V7.6.1]
 #   In case of problem, please report to:	cds-question@unistra.fr
 #
 #
 #Coosys	J2000:	eq_FK5 J2000
 #INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
-#INFO	request_date=2026-11-15T18:37:49	  Query execution date
-#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F239%2Fhip_main&-out=HIP%2CVmag%2CB-V%2CHD&HIP=32349%2C71683%2C91262&-out.max=21	  Full request URL
+#INFO	request_date=2026-12-11T15:33:49	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=I%2F239%2Fhip_main&-out=HIP%2CVmag%2CB-V%2CHD%2Cm_HIP&HIP=32349%2C71683%2C84405%2C91262&-out.max=21	  Full request URL
 #INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
 #INFO	server_software=VizieR/7.6.1	  Software version
 #INFO	publisher=CDS	  Data centre that produced the VOTable
@@ -30,10 +30,12 @@
 #Column	Vmag	(F5.2)	? Magnitude in Johnson V (H5)	[ucd=phot.mag;em.opt.V]
 #Column	B-V	(F6.3)	? Johnson B-V colour (H37)	[ucd=phot.color;em.opt.B;em.opt.V]
 #Column	HD	(I6)	[1/359083]? HD number <III/135> (H71)	[ucd=meta.id.cross]
-HIP	Vmag	B-V	HD
- 	mag	mag	
-------	-----	------	------
- 32349	-1.44	 0.009	 48915
- 71683	-0.01	 0.710	128620
- 91262	 0.03	-0.001	172167
+#Column	m_HIP	(A2)	Component identifiers (H62)	[ucd=meta.code.multip]
+HIP	Vmag	B-V	HD	m_HIP
+ 	mag	mag	 	
+------	-----	------	------	--
+ 32349	-1.44	 0.009	 48915	
+ 71683	-0.01	 0.710	128620	
+ 84405	 4.33	 0.855	155885	BA
+ 91262	 0.03	-0.001	172167	
 

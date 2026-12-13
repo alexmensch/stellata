@@ -1,17 +1,31 @@
 /** Physical record overlaps: README.md#overlap-gate. */
 
 import { R_SUN_PC } from '../../../src/astro-core/astronomy-constants';
-import { recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
+import { RECORD_FIELD_KINDS, recordHasLight } from '../../../src/catalog-format/record/catalog-pure';
 import type { Sorted } from '../record/record-phase';
 
-export interface OverlapRecord {
+export interface OverlapPoint {
   x: number;
   y: number;
   z: number;
+}
+
+export interface OverlapRecord extends OverlapPoint {
   /** Solar radii. */
   physicalRadius: number;
   flags: number;
 }
+
+export type OverlapPosition = (record: OverlapRecord) => OverlapPoint;
+
+// `kind` ties the rounding to catalog.bin's wire type: changing it there fails the typecheck here.
+const asShipped = (_kind: 'f32', value: number): number => Math.fround(value);
+
+export const shippedPosition: OverlapPosition = (r) => ({
+  x: asShipped(RECORD_FIELD_KINDS.x, r.x),
+  y: asShipped(RECORD_FIELD_KINDS.y, r.y),
+  z: asShipped(RECORD_FIELD_KINDS.z, r.z),
+});
 
 export type OverlapExemption = (a: number, b: number) => boolean;
 
@@ -38,10 +52,11 @@ export function orbitChainExemption(
   return (a, b) => descends(a, b) || descends(b, a);
 }
 
-/** Index pairs `[i, j]`, `i < j`, of records drawn inside one another at the
- *  32-bit positions catalog.bin ships. A no-light record is drawn nowhere. */
+/** Index pairs `[i, j]`, `i < j`, of records drawn inside one another at
+ *  `position`. A no-light record is drawn nowhere. */
 export function physicalOverlaps(
   records: Sorted<OverlapRecord>,
+  position: OverlapPosition,
   exempt: OverlapExemption,
 ): Array<[number, number]> {
   const drawn = Array.from(records.keys()).filter((i) => recordHasLight(records[i].flags));
@@ -50,18 +65,15 @@ export function physicalOverlaps(
     if (records[i].physicalRadius > maxRadius) maxRadius = records[i].physicalRadius;
   }
   const maxReach = 2 * maxRadius * R_SUN_PC;
-  const shipped = records.map((r) => ({
-    x: Math.fround(r.x), y: Math.fround(r.y), z: Math.fround(r.z),
-    physicalRadius: r.physicalRadius,
-  }));
-  const order = drawn.sort((i, j) => shipped[i].x - shipped[j].x);
+  const placed = records.map(position);
+  const order = drawn.sort((i, j) => placed[i].x - placed[j].x);
   const out: Array<[number, number]> = [];
   for (let s = 0; s < order.length; s++) {
-    const a = shipped[order[s]];
+    const a = placed[order[s]];
     for (let t = s + 1; t < order.length; t++) {
-      const b = shipped[order[t]];
+      const b = placed[order[t]];
       if (b.x - a.x >= maxReach) break;
-      const reach = (a.physicalRadius + b.physicalRadius) * R_SUN_PC;
+      const reach = (records[order[s]].physicalRadius + records[order[t]].physicalRadius) * R_SUN_PC;
       if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) >= reach) continue;
       const i = Math.min(order[s], order[t]);
       const j = Math.max(order[s], order[t]);

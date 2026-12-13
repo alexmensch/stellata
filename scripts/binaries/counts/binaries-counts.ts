@@ -52,7 +52,8 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
   const s1 = stage1Counts(r.reference);
   const {
     manifest_hip_sibling_claimed_rejected, ccdm_sibling_owned_rejected, position_match_sibling_claimed_rejected,
-    hip_of_disjoint_star_rejected, hip_manifest_elsewhere_rejected, position_match_primary_source_rejected, ...bindingIntegrity
+    hip_of_disjoint_star_rejected, hip_manifest_elsewhere_rejected, hip_not_hipparcos_reference_rejected,
+    position_match_primary_source_rejected, ...bindingIntegrity
   } = lineage.resolve;
   const s3 = stage3Counts(r.reference, r.astrometry);
   const stages = filed({
@@ -75,6 +76,7 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
       position_match_primary_source_rejected,
       hip_of_disjoint_star_rejected,
       hip_manifest_elsewhere_rejected,
+      hip_not_hipparcos_reference_rejected,
       athyg_match_sibling_claimed_rejected: s3.athyg_match_sibling_claimed_rejected,
       decomposing_pairs: s3.decomposing_pairs,
       components_total: s3.components_total,

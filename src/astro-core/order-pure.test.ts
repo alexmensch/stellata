@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { ascending, compareCodeUnits } from './order-pure';
+import { ascending, compareCodeUnits, sortedEntries } from './order-pure';
 
 describe('ascending', () => {
   it('orders numbers and bigints by value, strings by code unit', () => {
@@ -14,5 +14,11 @@ describe('ascending', () => {
     const mixed: (string | number)[] = ['10', 9];
     // @ts-expect-error a string never orders against a number
     mixed.sort(ascending);
+  });
+});
+
+describe('sortedEntries', () => {
+  it('orders a record by its keys in code-unit order', () => {
+    expect(sortedEntries({ b: 2, a: 1, B: 3 })).toEqual([['B', 3], ['a', 1], ['b', 2]]);
   });
 });

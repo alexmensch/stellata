@@ -1,12 +1,14 @@
 // Stage 2's decisions per WDS component as the resolve lineage stage: its tier, each candidate a Stage 2 gate refused, its part in each audit verdict. See README.md#resolve-lineage.
 
+import { HIPPARCOS_REFERENCE_MATCH_ARCSEC } from './sibling-identity-pure';
 import {
   foldStageLines, lineageLineCode, lineageLineParams, parseParams, stageLines, stageRow,
   type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
 import {
-  kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, type CodeDeclaration, type Kebab,
+  kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
@@ -41,6 +43,7 @@ const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   position_match_sibling_claimed: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
   hip_of_disjoint_star: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
   hip_manifest_elsewhere: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  hip_not_hipparcos_reference: `A HIP refused after the audit: Hipparcos's own record names another letter as the component its astrometry refers to, Gaia's HIP cross-match lands on that letter's source within ${HIPPARCOS_REFERENCE_MATCH_ARCSEC}″, and no other letter holds the source; the HIP and its HD move to the letter holding it.`,
   position_match_primary_source: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
 };
 
@@ -93,6 +96,7 @@ const RETIRED_7_2_10 = retired('7.2.10');
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
   ...taggedCodes('refused.', STAGE2_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
+  'refused.hip-not-hipparcos-reference': withParams(refusalCode(GATE_DESCRIPTIONS.hip_not_hipparcos_reference), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
   'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
@@ -162,6 +166,7 @@ export function resolveCounts(lines: readonly LineageLine[]) {
     position_match_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-sibling-claimed')],
     hip_of_disjoint_star_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-of-disjoint-star')],
     hip_manifest_elsewhere_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-manifest-elsewhere')],
+    hip_not_hipparcos_reference_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-not-hipparcos-reference')],
     position_match_primary_source_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-primary-source')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };

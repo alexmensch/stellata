@@ -22,7 +22,9 @@ import {
 import {
   ccdmClaims, collectPhysicalPairKeys, doublesEvidence, parseHipCcdm,
 } from '../multiplicity/visual-doubles';
-import { orbitChainExemption, overlapLabel, physicalOverlaps } from '../overlap/overlap-gate-pure';
+import {
+  orbitChainExemption, overlapLabel, physicalOverlaps, shippedPosition,
+} from '../overlap/overlap-gate-pure';
 import {
   OVERLAP_CODES, OVERLAP_INVARIANTS, OVERLAP_LINEAGE_BUDGET, overlapLineageLines,
 } from '../overlap/overlap-lineage-pure';
@@ -78,7 +80,9 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   );
 
-  const overlaps = physicalOverlaps(records, orbitChainExemption(renderableOrbitRelations(resolvedPairs)));
+  const overlaps = physicalOverlaps(
+    records, shippedPosition, orbitChainExemption(renderableOrbitRelations(resolvedPairs)),
+  );
   console.log(`  physical overlaps outside an orbit chain: ${overlaps.length}`);
   for (const [a, b] of overlaps) {
     console.log(`    ${overlapLabel(records[a], a)} | ${overlapLabel(records[b], b)}`);
@@ -120,7 +124,7 @@ function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
   const gcvsData = GCVS.read();
   const xref = GCVS_CROSSID.read();
   const tX = Date.now();
-  const hipToGaia = GAIA_HIP_XMATCH.read();
+  const hipToGaia = GAIA_HIP_XMATCH.read().sources;
   console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${Date.now() - tX}ms`);
   bridgeGcvsByGaia(xref, hipToGaia);
   const variable = applyVariability(sorted, gcvsData, xref);

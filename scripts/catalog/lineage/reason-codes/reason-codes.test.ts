@@ -2,40 +2,62 @@ import { describe, expect, it } from 'vitest';
 
 import { artifactText, readArtifact } from '../../../util/sources/source';
 import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/tsv/committed-round-trip';
-import { fileAtMergeBase } from '../../../util/git-provenance';
 import { releaseAt } from '../../../util/release-version';
 import { LINEAGE_STAGES } from '../lineage-stages';
-import { appendOnlyViolations, reasonCodeList, type ListedCode } from './reason-code-list-pure';
-import { LIVE, outcomeCode, refusalCode, stageCodes } from './reason-codes-pure';
-import { parseListedCodes, REASON_CODES } from './reason-codes-tsv';
+import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
+import { admissionCode, LIVE, outcomeCode, refusalCode, stageCodes, withParams } from './reason-codes-pure';
+import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
 
-/** A list new on this branch has an empty base; only a checkout with no
- *  merge-base to read has none. */
-function mergeBaseList(): ListedCode[] | null {
-  const base = fileAtMergeBase(REASON_CODES.file);
-  if (base.kind === 'no-merge-base') return null;
-  return base.kind === 'absent' ? [] : parseListedCodes(base.text);
-}
-
 describe('the committed reason-code list', () => {
-  it('is what every stage\'s declarations generate', () => {
+  it('is what every stage\'s declarations generate', ({ skip }) => {
+    const shipped = listedCodesAtMergeBase();
+    if (shipped === null) {
+      skip('no merge-base to read (a shallow clone, or no origin/main)');
+      return;
+    }
     const committed = artifactText(REASON_CODES);
-    const generated = REASON_CODES.serialize(
-      reasonCodeList(LINEAGE_STAGES.map((s) => s.codes), readArtifact(REASON_CODES), releaseAt),
-    );
+    const generated = REASON_CODES.serialize(reasonCodeList(LINEAGE_STAGES.map((s) => s.codes), shipped, releaseAt));
     const diff = firstDifferingLine(committed, generated);
     expect(diff, 'run `pnpm run lineage:codes`').toBeNull();
   });
 
   it('is append-only against its merge-base copy', ({ skip }) => {
-    const base = mergeBaseList();
+    const base = listedCodesAtMergeBase();
     if (base === null) {
       skip('no merge-base to read (a shallow clone, or no origin/main)');
       return;
     }
     expect(appendOnlyViolations(base, readArtifact(REASON_CODES))).toEqual([]);
+  });
+
+  it('holds no code new since its merge-base copy that declares no params', ({ skip }) => {
+    const base = listedCodesAtMergeBase();
+    if (base === null) {
+      skip('no merge-base to read (a shallow clone, or no origin/main)');
+      return;
+    }
+    expect(undeclaredNewCodes(base, LINEAGE_STAGES.map((s) => s.codes))).toEqual([]);
+  });
+});
+
+describe('undeclaredNewCodes', () => {
+  const stage = stageCodes('demo', {
+    listed: outcomeCode('listed'),
+    declared: withParams(outcomeCode('declared'), {}),
+    refused: refusalCode('refused'),
+    admitted: admissionCode('admitted'),
+  });
+  const base = reasonCodeList([stageCodes('demo', { listed: outcomeCode('listed') })], [], () => '1.0.0');
+
+  it('names a new code a line carries without params, and passes listed, declared and admission codes', () => {
+    expect(undeclaredNewCodes(base, [stage]))
+      .toEqual(['demo.refused is new and declares no params; wrap it in withParams']);
+  });
+
+  it('treats every undeclared code as new against an empty base', () => {
+    expect(undeclaredNewCodes([], [stage])).toHaveLength(2);
   });
 });
 

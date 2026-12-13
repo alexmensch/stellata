@@ -56,7 +56,10 @@ scripts/catalog/photometry/
                                  The same walk lists every HIP and HD the
                                  slice publishes and its HIP → HD pairing,
                                  which ../spine/primaries-tables.ts reads as
-                                 I/239: one parse for both readers.
+                                 I/239, and each double-star entry's
+                                 reference component (`m_hip`'s first
+                                 letter), which the binaries' Stage 1
+                                 indexes: one parse for every reader.
   photometry-fixture.ts          Test-only GaiaPhotometry builders, plus
                                  `printedVOf` / `NO_PRINTED_V` —
                                  a `printedVLookups` over literal maps. A

@@ -19,11 +19,11 @@ export interface ReasonCodeEntry {
 }
 
 
-/** `version` is called only for a code `committed` lacks: README.md, `first_version`. */
+/** `version` is called only for a code `shipped` (the merge-base list) lacks: README.md, `first_version`. */
 export function reasonCodeList(
-  stages: readonly StageCodes<string>[], committed: readonly ReasonCodeEntry[], version: () => string,
+  stages: readonly StageCodes<string>[], shipped: readonly Pick<ListedCode, 'code' | 'firstVersion'>[], version: () => string,
 ): ReasonCodeEntry[] {
-  const shipped = new Map(committed.map((e) => [e.code, e.firstVersion]));
+  const firstVersions = new Map(shipped.map((e) => [e.code, e.firstVersion]));
   const entries: ReasonCodeEntry[] = [];
   const seen = new Set<string>();
   for (const stage of stages) {
@@ -38,12 +38,22 @@ export function reasonCodeList(
         role: d.role,
         status: d.status.kind,
         retiredIn: d.status.kind === 'retired' ? d.status.retiredIn : '',
-        firstVersion: shipped.get(code) ?? version(),
+        firstVersion: firstVersions.get(code) ?? version(),
         description: d.description,
       });
     }
   }
   return sortUtf8(entries, (e) => e.code);
+}
+
+/** Every code a line can carry that `base` does not list and that declares no params. */
+export function undeclaredNewCodes(
+  base: readonly ListedCode[], stages: readonly StageCodes<string>[],
+): string[] {
+  const listed = new Set(base.map((e) => e.code));
+  return stages.flatMap((stage) => Object.entries(stage.declarations)
+    .filter(([branch, d]) => d.onRows && d.params === undefined && !listed.has(stage.code(branch)))
+    .map(([branch]) => `${stage.code(branch)} is new and declares no params; wrap it in withParams`));
 }
 
 /** A listed code as an older list holds it: a column the list predates is absent. */
