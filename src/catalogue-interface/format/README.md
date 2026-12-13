@@ -76,7 +76,7 @@ seen ([Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff)).
 
 | | TSV.gz + block index | SQLite | DuckDB | Parquet |
 | --- | --- | --- | --- | --- |
-| Size | 216 MiB, 57 files | 900 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
+| Size | 216 MiB, 56 files (28 blocked files, 28 indexes) | 900 MiB | 203 MiB; 735 MiB with indexes | 175 MiB, 29 files |
 | Write, wall | 10 s, from the TSV | 47 s | 73 s | 3 s, from DuckDB |
 | Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.34 / 0.38 ms | 12.9 / 14.6 ms | 93 / 97 ms |
 | Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.34 / 0.69 ms | 13.1 / 26.3 ms | — |
@@ -137,7 +137,7 @@ five requirements.
   type. It is the smallest, which is the one thing the requirements do not
   ask for.
 - **TSV.gz with a block index — rejected.** Nothing but convention enforces
-  a column's type or a row's shape; a store is 57 files; every process loads
+  a column's type or a row's shape; a store is 56 files; every process loads
   its indexes before its first lookup (3.3 s); a table is not created from a
   declaration. It is today's format with an index, cheapest to adopt and
   weakest in what it checks.
