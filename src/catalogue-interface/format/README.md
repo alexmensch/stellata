@@ -133,14 +133,15 @@ in milliseconds once open.
 
 Each step from the first layout, which held a key's text in its row and
 again in its unique index and gave each stage table every param column its
-codes use:
+codes use. Every row is ranked by key text, as above, and measured on the
+M6:
 
 | Layout | Size | Compressed | Key table and its index |
 | --- | --- | --- | --- |
-| Key text, params in the stage tables | 825 MiB | 229 MiB | 299 MiB |
-| Split keys, params in the stage tables | 687 MiB | 201 MiB | 162 MiB |
-| **Split keys, params by code** (the layout above) | **610 MiB** | **202 MiB** | 162 MiB |
-| Split keys, params by code, no key index | 530 MiB | 166 MiB | 82 MiB |
+| Key text, params in the stage tables | 825 MiB | 228.8 MiB | 299 MiB |
+| Split keys, params in the stage tables | 688 MiB | 204.1 MiB | 162 MiB |
+| **Split keys, params by code** (the layout above) | **610 MiB** | **202.4 MiB** | 162 MiB |
+| Split keys, params by code, no key index | 530 MiB | 168.1 MiB | 82 MiB |
 
 - **Splitting keys** halves the key table and its index: the source name is
   most of a key's text (`gaia-dr3-astrometry:` is 20 bytes) and a Gaia id
@@ -148,8 +149,8 @@ codes use:
 - **Params by code** removes a NULL for every other code's param from every
   row: SQLite records each column's type in the row's header, NULL included,
   so membership's 42 param columns cost about 40 bytes on each of its
-  1,656,987 rows. It leaves the compressed size where it was, since runs of
-  NULL compress away, and makes the diff read 29.5 s rather than 53 s.
+  1,656,987 rows. It saves 78 MiB but only 1.7 MiB compressed, since runs
+  of NULL compress away, and makes the diff read 29.5 s rather than 53 s.
 - **No key index** saves 80 MiB, 34 MiB compressed, but leaves a duplicate
   key to the writer's convention, and finds a key by binary search over ids
   that only rank order keeps sorted: it is not taken.
