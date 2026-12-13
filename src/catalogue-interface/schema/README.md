@@ -98,10 +98,10 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `record_origin` | `walked` \| `promoted` | read off the manifest, or minted by companion promotion |
 | `light` | `measured` \| `none` | `none` is a catalogued member with no per-component light evidence. The light columns — `v_mag_sol`, `av_sol_j2016`, `absmag`, `ci`, the `spectral_*` columns, `luminosity_class`, `wd_temperature_index`, `teff_k` and `radius_rsun`, each with its source, route or basis — are all NULL then, and some are NULL on a lit star too |
 | `x_pc`, `y_pc`, `z_pc` | float64 | at J2016.0; the Sun is `(0, 0, 0)` |
-| `vt_sol_j2016_x_pc_yr`, `vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr` | float64 `NULL` | tangential space motion: the proper motion at the stored distance, perpendicular to the J2016.0 line of sight from Sol; NULL with no surviving proper motion, and where the assembled speed exceeds `VELOCITY_SANITY_CEILING_KM_S` |
+| `vt_sol_j2016_x_pc_yr`, `vt_sol_j2016_y_pc_yr`, `vt_sol_j2016_z_pc_yr` | float64 `NULL` | tangential space motion: the proper motion at the stored distance, perpendicular to the J2016.0 line of sight from Sol; NULL with no surviving proper motion, and where the assembled speed exceeds `VELOCITY_SANITY_CEILING_KM_S` (that clamp judges the whole vector, so `rv_sol_km_s` is NULL with it) |
 | `velocity_source` | tag `NULL` | `VELOCITY_VIA_VALUES` |
-| `rv_sol_km_s` | float64 `NULL` | radial velocity as measured, along the line of sight from Sol; NULL where no tier answered |
-| `rv_source` | tag `NULL` | `RV_VIA_VALUES` |
+| `rv_sol_km_s` | float64 `NULL` | radial velocity as measured, along the line of sight from Sol; NULL where no tier answered, where the term alone exceeds the ceiling (`radialTermExceedsCeiling`), and under the whole-vector clamp; the refused value stays in lineage |
+| `rv_source` | tag `NULL` | `RV_VIA_VALUES`; NULL exactly where `rv_sol_km_s` is |
 | `distance_source` | tag `NULL` | `DIST_VIA_VALUES`: the parallax tier or override layer; NULL on a promoted companion with no anchor tier to inherit |
 | `direction_source` | tag | `DIRECTION_VIA_VALUES` |
 | `pm_rescue_source` | tag `NULL` | `PM_RESCUE_VIA_VALUES`; NULL where no rescue answered |
