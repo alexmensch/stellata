@@ -4568,10 +4568,8 @@ key	subject	reason	unit	miss	allowance
 268626,328789	22400+0113-AB	orbit.offset	au	17.1	2.73
 268694,328848	21274-0701-AB	orbit.offset	au	9.28	1.36
 268759,318418	03368+0035-AB	wds.sky	arcsec	0.169	0.0732
-268830,325618	17053+5428-BC	wds.depth-unmeasured	au	9.30e+3	0.681
-268830,325618	17053+5428-BC	wds.sky	arcsec	3.69	0.0751
-268830,329838	17053+5428-Ba,Bb	orbit.collocated	au	0.978	0.681
-268830,388112	17053+5428-AB	orbit.offset	au	34.8	0.681
+268830,269990	17053+5428-AB	orbit.offset	au	35.2	0.681
+268830,325618	17053+5428-AC	wds.depth-unmeasured	au	228	0.681
 268835,298693	20434-1929-CD	wds.depth-unmeasured	au	1.66e+5	5.45
 268835,298693	20434-1929-CD	wds.sky	arcsec	0.105	0.0764
 26886,74069	19579+2715-AC	wds.sky	arcsec	1.01	0.0808
@@ -4608,6 +4606,9 @@ key	subject	reason	unit	miss	allowance
 26992,329000	06479+0225-AB	orbit.offset	au	72.1	2.73
 269924,295459	18055-6312-Aa,Ab	orbit.offset	au	8.32	2.73
 269975,86677	18487-0600-AB	wds.sky	arcsec	0.365	0.0858
+269990,325618	17053+5428-BC	wds.depth-unmeasured	au	229	0.681
+269990,325618	17053+5428-BC	wds.sky	arcsec	3.68	0.0751
+269990,329838	17053+5428-Ba,Bb	orbit.collocated	au	0.978	0.681
 270151,316192	16293-5133-AB	wds.depth-unmeasured	au	1.91e+5	2.73
 270152,679308	11528+4336-AB	wds.depth-unmeasured	au	2.47e+6	10.9
 270186,300782	16012+4150-AB	wds.depth-unmeasured	au	1.57e+5	5.45
@@ -5927,7 +5928,7 @@ key	subject	reason	unit	miss	allowance
 299569,303662	23428+4007-BC	wds.depth-unmeasured	au	4.34e+5	5.45
 299569,303662	23428+4007-BC	wds.sky	arcsec	44.0	0.0676
 299581,325681	20353-4017-AC	wds.depth-unmeasured	au	8.53e+4	1.36
-299587,301914	16253-4909-AB	orbit.offset	au	2.22e+5	1.36
+299587,301914	16253-4909-AB	wds.depth	au	2.22e+5	1.27e+5
 299598,315885	13381+3910-AC	wds.depth	au	5.40e+4	4.78e+4
 299598,315885	13381+3910-AC	wds.sky	arcsec	0.690	0.0799
 299598,326643	13381+3910-AE	wds.depth-unmeasured	au	3.96e+4	1.36
@@ -6284,7 +6285,8 @@ key	subject	reason	unit	miss	allowance
 3055,66848	21287+7034-Aa,Ab	orbit.offset	au	20.0	5.45
 305506,372626	07002+4259-AB	wds.sky	arcsec	0.0713	0.0677
 305527,320391	02584-0135-CD	wds.depth-unmeasured	au	2.67e+5	2.73
-305546,388737	22266-1645-AB	orbit.offset	au	29.0	0.681
+305546,306920	22266-1645-AB	orbit.offset	au	21.0	0.681
+305546,329935	22266-1645-Aa,Ab	orbit.distance	au	0.911	0.681
 305598,369093	11108+6443-AB	wds.depth-unmeasured	au	5.30e+5	5.45
 305602,310148	12455-4552-Aa,Ab	orbit.offset	au	1.66	1.36
 305610,594757	09370+5002-AB	wds.depth-unmeasured	au	1.22e+5	10.9
@@ -7249,8 +7251,7 @@ key	subject	reason	unit	miss	allowance
 317356,324754	10084+1158-BC	wds.sky	arcsec	0.118	0.0781
 317356,38653	10084+1158-AB	wds.sky	arcsec	0.293	0.0781
 31737,986393	13101+3830-BC	wds.depth-unmeasured	au	6.18e+6	5.45
-317371,321287	17153-2636-AC	wds.sky	arcsec	1.07	0.0786
-317371,388946	17153-2636-AB	orbit.offset	au	140	0.170
+317371,987600	17153-2636-AB	orbit.offset	au	140	0.170
 317384,329099	02159+0638-AB	orbit.offset	au	13.1	0.681
 317410,326899	14452-4955-AB	wds.depth-unmeasured	au	5.88e+4	0.681
 317414,329223	03417-5126-AB	orbit.offset	au	4.25	0.681
@@ -7707,6 +7708,7 @@ key	subject	reason	unit	miss	allowance
 321274,518525	20494+1124-AB	orbit.offset	au	34.3	0.681
 32128,986517	10392-5837-AB	wds.depth-unmeasured	au	6.00e+8	87.2
 321286,955691	04549+2057-AB	wds.depth-unmeasured	au	2.76e+4	2.73
+321287,987600	17153-2636-AC	wds.sky	arcsec	1.07	0.0786
 321307,321826	13062+2902-BC	wds.depth-unmeasured	au	1.42e+6	2.73
 321321,326027	07040-4337-Ca,Cb	orbit.offset	au	2.12	0.341
 321325,329300	02288+3215-AB	orbit.offset	au	5.23	0.681
@@ -8304,7 +8306,6 @@ key	subject	reason	unit	miss	allowance
 325593,326756	11137+7636-BC	wds.depth-unmeasured	au	1.97e+6	5.45
 325597,329445	19121+0254-AB	orbit.offset	au	4.13	0.341
 325598,931462	10046-4047-BC	wds.depth-unmeasured	au	1.75e+6	5.45
-325618,388112	17053+5428-AC	wds.depth-unmeasured	au	9.30e+3	0.681
 325628,327221	23389+2101-AB	wds.depth-unmeasured	au	2.14e+4	1.36
 325629,382054	04457-1320-AB	wds.depth-unmeasured	au	2.31e+5	2.73
 325649,329446	12290+0826-AB	orbit.offset	au	4.09	0.341
@@ -8687,7 +8688,6 @@ key	subject	reason	unit	miss	allowance
 329913,34198	22324-1056-AC	wds.depth-unmeasured	au	9.88e+5	21.8
 329915,68512	12225+2551-AC	wds.sky	arcsec	0.220	0.0814
 329925,390393	04226+2538-Ba,Bb	orbit.collocated	au	5.94	2.73
-329935,388737	22266-1645-Aa,Ab	orbit.distance	au	0.911	0.681
 329937,512907	16580+0547-AB	wds.sky	arcsec	0.110	0.0791
 329941,41273	20330-7119-AB	wds.depth-unmeasured	au	3.95e+6	10.9
 330022,948062	05407-4327-BC	wds.depth-unmeasured	au	4.59e+5	2.73

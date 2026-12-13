@@ -186,7 +186,7 @@ listing moves it to a secondary.
   measured on the sky, and the true separation is larger by a factor the
   orientation hides, so the WDS half bounds depth by the pair's combined
   distance error rather than by the separation.
-- **Allowances** (owner A1–D1, `stellata-hooj.62.6`). Neither measured
+- **Allowances** (owner A1–E1, `stellata-hooj.62.6`). Neither measured
   distribution has a gap, so each allowance is the resolution of what is
   compared, and the float32 resolution of two stored positions (one ulp per
   axis at the larger coordinate, `offsetResolutionPc`) is in every one:
