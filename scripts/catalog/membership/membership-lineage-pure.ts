@@ -10,8 +10,10 @@ import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
+  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
+import { enumParam, textParam, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
+import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
 import type { GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from '../spine/primaries-audit-pure';
 import { SPINE_CORRECTION_CELLS, type SpineCorrectionCell } from './spine-corrections/spine-corrections-pure';
@@ -31,7 +33,7 @@ import {
   UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement,
   type MergeDivergence,
-  type PairQueued, type PairWitness, type UnlinkedSettlement,
+  type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
@@ -372,6 +374,7 @@ const UNLINKED_SETTLEMENT_DESCRIPTIONS = {
   ...DIFFERS_SETTLEMENT_DESCRIPTIONS,
   'not-shipped': 'an earlier rule — the pair rule, the label merge or a label drop — already moved the spine\'s value off the record, and that rule\'s row is the decision',
   'v70a-position': 'V/70A\'s position for the shipped GJ, carried to the record\'s own Tycho-2 entry, lands inside the witness tolerance',
+  'entry-relabelled': 'the record no longer ships the HD or HR the spine row carried, and ships in their place the Tycho-2 entry\'s own (IV/25\'s HD for the entry, V/50\'s HR for that HD), so it ships the entry\'s star under its own names',
 } as const satisfies Record<UnlinkedSettlement, string>;
 
 const unlinkedPrefix = (c: KeyCell): string =>
@@ -379,10 +382,18 @@ const unlinkedPrefix = (c: KeyCell): string =>
 
 type MergeBranch =
   | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
-  | 'merge.pair.disposed' | 'merge.pair.disposed-record'
+  | PairDisposedBranch
   | 'merge.pair.position.confirmed' | 'merge.pair.position.moves' | 'merge.pair.position.moves-record'
   | UnlinkedQueuedBranch | UnlinkedSettledBranch
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
+
+const PAIR_DISPOSED_BRANCHES = {
+  stays: 'merge.pair.disposed',
+  entry: 'merge.pair.disposed',
+  record: 'merge.pair.disposed-record',
+  addition: 'merge.pair.disposed-addition',
+} as const satisfies Record<PairDisposedTarget, string>;
+type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedTarget];
 
 const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
 
@@ -392,6 +403,7 @@ const MERGE_BRANCHES: readonly {
   of: MergeDivergence['kind'];
   ledger: MergeDivergenceKind | null;
   description: string;
+  params?: ParamDeclarations;
 }[] = [
   ...KEY_CELLS.map((c) => ({
     branch: unlinkedQueuedBranch(c), of: 'unlinked' as const, ledger: 'unlinked' as const,
@@ -400,6 +412,7 @@ const MERGE_BRANCHES: readonly {
   ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
     branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
+    ...(s === 'entry-relabelled' ? { params: { cells: enumParam([c]), derived: textParam(), evidence: textParam() } } : {}),
   }))),
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
@@ -432,6 +445,11 @@ const MERGE_BRANCHES: readonly {
   {
     branch: 'merge.pair.disposed-record', of: 'pair-disposed', ledger: 'pair_moves',
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition moves the HIP onto the entry another spine record sits on.`,
+  },
+  {
+    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
+    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
+    params: { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
   },
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
@@ -479,7 +497,7 @@ export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[
 }
 
 const MERGE_CODES = Object.fromEntries(
-  MERGE_BRANCHES.map((d) => [d.branch, outcomeCode(d.description)]),
+  MERGE_BRANCHES.map((d) => [d.branch, d.params === undefined ? outcomeCode(d.description) : withParams(outcomeCode(d.description), d.params)]),
 ) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
 
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
@@ -888,7 +906,7 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       });
     }
     case 'pair-disposed':
-      return row(key, d.onto === 'record' ? 'merge.pair.disposed-record' : 'merge.pair.disposed', {
+      return row(key, PAIR_DISPOSED_BRANCHES[d.onto], {
         cells: 'hip', derived: d.keep, evidence: d.basis,
       });
     case 'pair-review':

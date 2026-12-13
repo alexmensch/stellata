@@ -210,8 +210,9 @@ preserved. To add a star or system:
    `ci` stayed a truth pin — colour is unaffected by a blend — and
    `primary_radius_rsun` was left unpinned rather than pinned wrong, since it
    derives from the bad absmag. ξ Scorpii and HD 75632 carried the same pin
-   for the same cause; the gate landed and all three now pin real values. No
-   row carries a deferred pin today.
+   for the same cause; the gate landed and all three now pin real values.
+   One row carries a deferred pin today: 36 Oph's companion B, whose
+   `multiples.tsv` absmag is A's until `stellata-hooj.44.4.4` lands.
 
    Those three have since moved again, and **not** back toward 4.241 — read
    their `notes_source` before "correcting" them. `stellata-3bsf.18` put their
