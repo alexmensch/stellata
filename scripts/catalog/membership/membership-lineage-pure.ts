@@ -10,8 +10,10 @@ import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
+  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
+import { enumParam, textParam, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
+import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
 import type { GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from '../spine/primaries-audit-pure';
 import { SPINE_CORRECTION_CELLS, type SpineCorrectionCell } from './spine-corrections/spine-corrections-pure';
@@ -401,6 +403,7 @@ const MERGE_BRANCHES: readonly {
   of: MergeDivergence['kind'];
   ledger: MergeDivergenceKind | null;
   description: string;
+  params?: ParamDeclarations;
 }[] = [
   ...KEY_CELLS.map((c) => ({
     branch: unlinkedQueuedBranch(c), of: 'unlinked' as const, ledger: 'unlinked' as const,
@@ -409,6 +412,7 @@ const MERGE_BRANCHES: readonly {
   ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
     branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
+    ...(s === 'entry-relabelled' ? { params: { cells: enumParam(KEY_CELLS), derived: textParam(), evidence: textParam() } } : {}),
   }))),
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
@@ -445,6 +449,7 @@ const MERGE_BRANCHES: readonly {
   {
     branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
+    params: { cells: enumParam(KEY_CELLS), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
   },
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
@@ -492,7 +497,7 @@ export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[
 }
 
 const MERGE_CODES = Object.fromEntries(
-  MERGE_BRANCHES.map((d) => [d.branch, outcomeCode(d.description)]),
+  MERGE_BRANCHES.map((d) => [d.branch, d.params === undefined ? outcomeCode(d.description) : withParams(outcomeCode(d.description), d.params)]),
 ) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
 
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [

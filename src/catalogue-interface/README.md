@@ -20,3 +20,6 @@ Each has its own README.
 - `format/` — the on-disk format and physical layout of both store
   artefacts, SQLite through `node:sqlite`, with the measurements on a real
   build that chose it over DuckDB, Parquet and an indexed TSV.gz.
+- `schema/` — the published schema v1: every table's columns, the verdict
+  on every field the viewer's artefacts carry, the destination of every
+  pipeline folder, and the versioning rule.

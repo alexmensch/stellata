@@ -45,7 +45,7 @@ deletion removes it.
 
 Which module each `scripts/`, `data/` and `/src/catalog-format/` folder
 belongs to is one destination table, beside the published schema's column
-inventory.
+inventory ([Destinations](../schema/README.md#destinations)).
 
 astro-core never depends on the catalogue: a module generated from a built
 catalogue belongs to whichever side measured it.
@@ -191,7 +191,8 @@ schema's hash moves, and a test fails the build otherwise. A new column or a
 new kind is a minor version; a removal or a retype is a major one. The major
 is 0 while the viewer still builds from the old output path, where any
 change moves the minor, and 1.0 is the schema the switchover ships. The
-reader refuses a store of another major, or of a minor below its own.
+reader refuses a store of another major, or of a minor below its own;
+under major 0 it opens its own exact version only.
 
 ## One owner per fact
 
