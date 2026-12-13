@@ -540,7 +540,7 @@ SID merges into it (27 merges, `allocation.merged.same-class`). HD 83232's SID 3
 its key `hd:83232` while the curated IV/25 correction moves it off
 TYC 7167-1508-1, where HIP 47108 (HD 83231) now sits, onto 7167-716-1, the star
 SIMBAD calls HD 83232, whose Gaia-keyed SID 119522 merges into it
-([Crossed HD numbers in IV/25](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25)).
+([Crossed HD numbers](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers)).
 None from `17.6`, `17.5`, `17.7`.
 Bindings: none — `17.6` restated the verdicts and moved no id, confirmed on a
 build. Pins that retired with `17.6`: `derivedVsFrozen`, `derivedContestedMatch`
@@ -1160,7 +1160,7 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
    cross-match distance is that measurement: HIP 84405 lands 0.015″ from
    36 Oph B. Where positions cannot separate the stars, measured brightness
    against each component breaks the tie
-   ([Crossed HD numbers in IV/25](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25)).
+   ([Crossed HD numbers](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers)).
 3. **Curated cross-identifications** — SIMBAD, IV/25, IV/27A, I/239's HD
    column, ORB6's HIP. They record what someone concluded, not what was
    measured. They decide only where ranks 1 and 2 are silent. A disagreement

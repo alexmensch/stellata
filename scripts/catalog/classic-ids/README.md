@@ -62,11 +62,12 @@ scripts/catalog/classic-ids/
   tyc2-hd-source.ts               (../../util/sources/). The parsers
   bsc5-source.ts                  stay in classic-ids-parse.ts. TYC2_HD is
                                   IV/25 with tyc2_hd_corrections.tsv
-                                  applied (#crossed-hd-numbers-in-iv25), so
+                                  applied (#crossed-hd-numbers), so
                                   every reader sees the corrected table.
   classic-ids-parse.ts (+ test)   The four frozen-TSV parsers, plus the
-                                  curated IV/27A and IV/25 corrections and
-                                  their application. The gate's
+                                  curated IV/27A and Tycho-2 HD corrections
+                                  and their application, to SIMBAD's TYC → HD
+                                  pull as well as IV/25. The gate's
                                   HIP → printed-V slice is
                                   ../photometry/hip-photometry-parse-pure.ts, shared
                                   with the V cascade's bright tier. CNS5's row
@@ -320,19 +321,25 @@ merely narrow: on ε Boo it fires and picks the wrong star, because IV/27A gives
 HIP 72105 to HD 129988 (ε Boo B) while SIMBAD, V/50 and the record's own
 `proper` cell all put the designation on HD 129989 (Izar).
 
-## Crossed HD numbers in IV/25
+## Crossed HD numbers
 
 On a Tycho-2 pair IV/25 sometimes gives each entry the other's HD: measured
 2026-11-17 against SIMBAD's TYC → HD pull, 64 pairs swap mutually and 97 more
-entries carry an HD SIMBAD gives elsewhere. `data/classic-ids/tyc2_hd_corrections.tsv`
-re-points the rows review has settled, keyed on the entry and the HD IV/25
-prints for it; `TYC2_HD` applies it, so the overlay join, the primaries tables,
-the Tycho-2 request and the origin keys all read the corrected table.
-`applyTyc2HdCorrections` hard-fails on a correction naming no IV/25 row, and on
-a set that is not a permutation of the HDs it re-points: a correction exchanges
-numbers between IV/25's own rows and never mints or drops one.
-`classic-ids-parse.test.ts` checks every corrected HD is the one SIMBAD names
-for the entry.
+entries carry an HD SIMBAD gives elsewhere. SIMBAD can be the one crossed too.
+`data/classic-ids/tyc2_hd_corrections.tsv` states the HD each settled entry
+carries and the `authority` that settles it, and both catalogues read it:
+`TYC2_HD` corrects IV/25 (`applyTyc2HdCorrections`), so the overlay join, the
+primaries tables, the Tycho-2 request and the origin keys all read the
+corrected table, and `SIMBAD_TYC_HD` corrects SIMBAD's pull
+(`applySimbadTycHdCorrections`), so the pair rule's SIMBAD check does. A
+catalogue that already prints the stated HD, or prints none for the entry,
+stands. Each loader hard-fails where the catalogue prints several HDs for the
+entry and none is the stated one, and on a set that is not a permutation of
+the HDs it re-points: a correction exchanges numbers between that catalogue's
+own rows and never mints or drops one. `classic-ids-parse.test.ts` checks every
+row against its authority — `simbad`: SIMBAD's pull names the HD;
+`bsc5_wgsn`: V/50 pairs this HD with the HR the IAU WGSN gives the pair's
+HIP — and that every row corrects at least one catalogue.
 
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
 decides** ([Testing a proposed identifier rule](../../../docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).

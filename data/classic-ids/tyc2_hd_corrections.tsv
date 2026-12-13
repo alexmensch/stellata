@@ -1,12 +1,14 @@
-tyc	printed_hd	hd
-# IV/25 rows whose HD number belongs to the other entry of a Tycho-2 pair.
-# The row IV/25 prints for `tyc` as `printed_hd` names HD `hd` instead. The
-# loader hard-fails on a correction naming no IV/25 row, and on a set that is
-# not a permutation of the HDs it re-points: a correction exchanges numbers
-# between IV/25's own rows, so no HD is minted or lost. Every `hd` must be the
-# HD SIMBAD's TYC -> HD pull names for the entry, which
-# classic-ids-parse.test.ts checks over the committed tables. `#` in the first
-# column comments a line; the header stays the first line.
+tyc	hd	authority
+# The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
+# TYC -> HD pull gives it the other entry's. Every reader of either catalogue
+# sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
+# `authority` names who settles the HD, and classic-ids-parse.test.ts checks
+# each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
+# `bsc5_wgsn` (the IAU WGSN gives the entry's HIP an HR, and V/50 pairs that
+# HR with this HD). The loaders hard-fail on a set that is not a permutation of
+# the HDs a catalogue printed: a correction exchanges numbers between that
+# catalogue's own rows, so no HD is minted or lost. `#` in the first column
+# comments a line; the header stays the first line.
 #
 #   HD 83231 / HD 83232. IV/25 gives 7167-716-1 HD 83231 and 7167-1508-1
 #   HD 83232; SIMBAD names 7167-1508-1 HD 83231 and 7167-716-1 HD 83232.
@@ -27,16 +29,16 @@ tyc	printed_hd	hd
 #   1066-3553-2), never on IV/25's.
 #
 # The class, and the coded rule that would replace this file:
-# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25.
-7167-716-1	83231	83232
-7167-1508-1	83232	83231
-9191-1378-1	62153	62154
-9191-1378-2	62154	62153
-1209-1833-1	11503	11502
-1209-1835-1	11502	11503
-3770-2146-1	48767	48766
-3770-2146-2	48766	48767
-1066-3553-1	187259	187260
-1066-3553-2	187260	187259
-2772-917-1	224635	224636
-2772-1532-1	224636	224635
+# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers.
+7167-716-1	83232	simbad
+7167-1508-1	83231	simbad
+9191-1378-1	62154	simbad
+9191-1378-2	62153	simbad
+1209-1833-1	11502	simbad
+1209-1835-1	11503	simbad
+3770-2146-1	48766	simbad
+3770-2146-2	48767	simbad
+1066-3553-1	187260	simbad
+1066-3553-2	187259	simbad
+2772-917-1	224636	simbad
+2772-1532-1	224635	simbad

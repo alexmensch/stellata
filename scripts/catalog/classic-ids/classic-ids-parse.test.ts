@@ -9,6 +9,7 @@ import {
   parseCrossIndexCorrectionsTsv,
   parseCrossIndexTsv,
   parseTyc2HdTsv,
+  applySimbadTycHdCorrections,
   applyTyc2HdCorrections,
   parseTyc2HdCorrectionsTsv,
 } from './classic-ids-parse';
@@ -17,7 +18,11 @@ import { resolve } from 'node:path';
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { TYC2_HD as TYC2_HD_SOURCE, TYC2_HD_CORRECTIONS } from './tyc2-hd-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
-import { hdNumbers } from '../simbad/simbad-tyc-hd-parse';
+import { hdNumbers, parseSimbadTycHdTsv } from '../simbad/simbad-tyc-hd-parse';
+import { TYCHO2 } from '../tycho2-source';
+import { BSC5 as BSC5_SOURCE } from './bsc5-source';
+import { WGSN_NAMES } from '../naming/wgsn-names-tsv';
+import { readArtifact } from '../../util/sources/source';
 import { cns5Astrometry, cns5Row } from './cns5-fixture';
 import { CNS5 as CNS5_SOURCE } from './cns5-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -138,45 +143,88 @@ describe('classic-ids-parse / cross-index corrections', () => {
   });
 });
 
-describe('classic-ids-parse / IV/25 corrections', () => {
+describe('classic-ids-parse / Tycho-2 HD corrections', () => {
   const corrections = (body: string): ReturnType<typeof parseTyc2HdCorrectionsTsv> =>
-    parseTyc2HdCorrectionsTsv(`tyc\tprinted_hd\thd\n${body}`, FROM);
-  const SWAP = '# crossed\n3105-2070-1\t172167\t224700\n1-381-1\t224700\t172167\n';
+    parseTyc2HdCorrectionsTsv(`tyc\thd\tauthority\n${body}`, FROM);
+  const SWAP = '# crossed\n3105-2070-1\t224700\tsimbad\n1-381-1\t172167\tsimbad\n';
+  const simbadRow = (hd: string) => ({ hdIdents: [hd], simbadOid: 1, mainId: null });
 
-  it('exchanges the HDs of a crossed pair and leaves every other row', () => {
+  it('exchanges the HDs IV/25 crosses on a pair and leaves every other row', () => {
     const rows = applyTyc2HdCorrections(parseTyc2HdTsv(TYC2_HD, FROM), corrections(SWAP), FROM);
     expect(rows.map((r) => [r.tyc, r.hd])).toEqual([
       ['3105-2070-1', 224700], ['1-381-1', 172167], ['4-5-1', 999],
     ]);
   });
 
-  it('throws on a correction to itself or with a cell missing', () => {
-    expect(() => corrections('1-381-1\t224700\t224700\n')).toThrow(/to itself/);
-    expect(() => corrections('1-381-1\t\t224700\n')).toThrow(/no printed_hd/);
+  it('exchanges the HDs SIMBAD crosses on a pair, leaving an entry it already agrees on or names nothing for', () => {
+    const pull = new Map([
+      ['3105-2070-1', simbadRow('172167')], ['1-381-1', simbadRow('224700')], ['4-5-1', simbadRow('999')],
+    ]);
+    const out = applySimbadTycHdCorrections(pull, corrections(`${SWAP}4-5-1\t999\tsimbad\n7-7-7\t5\tsimbad\n`), FROM);
+    expect([...out].map(([tyc, r]) => [tyc, r.hdIdents])).toEqual([
+      ['3105-2070-1', ['224700']], ['1-381-1', ['172167']], ['4-5-1', ['999']],
+    ]);
   });
 
-  it('throws on a correction naming no IV/25 row', () => {
-    expect(() => applyTyc2HdCorrections(
-      parseTyc2HdTsv(TYC2_HD, FROM), corrections('1-381-1\t999\t224700\n4-5-1\t224700\t999\n'), FROM,
-    )).toThrow(/TYC 1-381-1 HD 999, which IV\/25 prints 0 times/);
+  it('throws on an unknown authority or a missing HD', () => {
+    expect(() => corrections('1-381-1\t224700\thearsay\n')).toThrow(/authority/);
+    expect(() => corrections('1-381-1\t\tsimbad\n')).toThrow(/no hd/);
   });
 
-  it('throws on a set that would mint or drop an HD', () => {
+  it('throws where the catalogue prints several HDs for the entry and none is the curated one', () => {
+    expect(() => applySimbadTycHdCorrections(
+      new Map([['1-381-1', { hdIdents: ['1', '2'], simbadOid: 1, mainId: null }]]), corrections('1-381-1\t3\tsimbad\n'), FROM,
+    )).toThrow(/SIMBAD prints 1, 2/);
+  });
+
+  it('throws on a set that would mint or drop an HD, in either catalogue', () => {
     expect(() => applyTyc2HdCorrections(
-      parseTyc2HdTsv(TYC2_HD, FROM), corrections('1-381-1\t224700\t172167\n'), FROM,
-    )).toThrow(/cannot mint or drop one/);
+      parseTyc2HdTsv(TYC2_HD, FROM), corrections('1-381-1\t172167\tsimbad\n'), FROM,
+    )).toThrow(/IV\/25's HDs 224700 to 172167/);
+    expect(() => applySimbadTycHdCorrections(
+      new Map([['1-381-1', simbadRow('224700')]]), corrections('1-381-1\t172167\tsimbad\n'), FROM,
+    )).toThrow(/SIMBAD's HDs 224700 to 172167/);
   });
 });
 
-describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))(
-  'the committed IV/25 corrections',
+describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f) => lfsContentReadable(resolve(REPO_ROOT, f))))(
+  'the committed Tycho-2 HD corrections',
   () => {
-    it('re-point each entry to the HD SIMBAD names for it', () => {
-      const simbad = SIMBAD_TYC_HD.read();
-      const text = readFileSync(resolve(REPO_ROOT, TYC2_HD_CORRECTIONS.file), 'utf-8');
-      for (const c of parseTyc2HdCorrectionsTsv(text, FROM)) {
-        const row = simbad.get(c.tyc);
+    const committed = parseTyc2HdCorrectionsTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_CORRECTIONS.file), 'utf-8'), FROM);
+    const rawSimbad = parseSimbadTycHdTsv(readFileSync(resolve(REPO_ROOT, SIMBAD_TYC_HD.file), 'utf-8'), SIMBAD_TYC_HD);
+    const rawIv25 = parseTyc2HdTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_SOURCE.file), 'utf-8'), TYC2_HD_SOURCE);
+
+    it('each row corrects IV/25 or SIMBAD, so none does nothing', () => {
+      const iv25 = new Map<string, number[]>();
+      for (const r of rawIv25) iv25.set(r.tyc, [...(iv25.get(r.tyc) ?? []), r.hd]);
+      const idle = committed.filter((c) => {
+        const simbad = rawSimbad.get(c.tyc);
+        return (iv25.get(c.tyc) ?? [c.hd]).includes(c.hd) && (simbad === undefined || hdNumbers(simbad).includes(c.hd));
+      });
+      expect(idle).toEqual([]);
+    });
+
+    it('each `simbad` row is the HD SIMBAD names for the entry', () => {
+      for (const c of committed.filter((r) => r.authority === 'simbad')) {
+        const row = rawSimbad.get(c.tyc);
         expect(row === undefined ? [] : hdNumbers(row), c.tyc).toContain(c.hd);
+      }
+    });
+
+    it('each `bsc5_wgsn` pair holds the HD V/50 pairs with the HR the IAU WGSN gives the pair\'s HIP', () => {
+      const tycho2 = TYCHO2.read();
+      const hdOfHr = new Map(BSC5_SOURCE.read().flatMap((r) => (r.hd === null ? [] : [[r.hr, r.hd] as const])));
+      const wgsnHr = new Map(readArtifact(WGSN_NAMES).flatMap((r) => (r.hip === null || r.hr === null ? [] : [[r.hip, r.hr] as const])));
+      const byHip = new Map<number, number[]>();
+      for (const c of committed.filter((r) => r.authority === 'bsc5_wgsn')) {
+        const hip = tycho2.get(c.tyc)?.hip ?? null;
+        expect(hip, `${c.tyc} carries no Tycho-2 HIP`).not.toBeNull();
+        byHip.set(hip!, [...(byHip.get(hip!) ?? []), c.hd]);
+      }
+      for (const [hip, hds] of byHip) {
+        const hr = wgsnHr.get(hip);
+        expect(hr, `HIP ${hip} has no WGSN HR`).toBeDefined();
+        expect(hds, `HIP ${hip}`).toContain(hdOfHr.get(hr!));
       }
     });
   },

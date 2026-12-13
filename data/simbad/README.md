@@ -28,7 +28,9 @@ simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            see README.md#the-wds-keyed-sp_type-pull.
 simbad_tyc_hd.tsv          ~11 MB, LFS. 336,351 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
-                           see README.md#the-tyc--hd-pull.
+                           see README.md#the-tyc--hd-pull. Read through
+                           SIMBAD_TYC_HD, with data/classic-ids/
+                           tyc2_hd_corrections.tsv applied.
 simbad_idents.tsv          ~8 MB, LFS. 150,443 rows. Designation idents per
                            object with its catalogue keys — see
                            README.md#the-identifier-pull.

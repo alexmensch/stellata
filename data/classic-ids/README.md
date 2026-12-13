@@ -10,10 +10,12 @@ sources, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) the HD→Gaia rou
 tyc2_hd.tsv                        ~7.4 MB, LFS. HD ↔ Tycho-2 (353,527 rows;
                                    every consumer reads it through TYC2_HD,
                                    with the corrections below applied).
-tyc2_hd_corrections.tsv            Hand-curated. One row per IV/25 row whose
-                                   HD belongs to the other entry of a
-                                   Tycho-2 pair; twelve rows, six swaps
-                                   (/scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25).
+tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
+                                   of a Tycho-2 pair carries, with its
+                                   authority; IV/25 and SIMBAD's TYC → HD
+                                   pull are both read corrected by it;
+                                   twelve rows, six pairs
+                                   (/scripts/catalog/classic-ids/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections
                                    below, which every consumer reads through
