@@ -5,8 +5,8 @@ import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/ts
 import { fileAtMergeBase } from '../../../util/git-provenance';
 import { releaseAt } from '../../../util/release-version';
 import { LINEAGE_STAGES } from '../lineage-stages';
-import { appendOnlyViolations, reasonCodeList, type ListedCode } from './reason-code-list-pure';
-import { LIVE, outcomeCode, refusalCode, stageCodes } from './reason-codes-pure';
+import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes, type ListedCode } from './reason-code-list-pure';
+import { admissionCode, LIVE, outcomeCode, refusalCode, stageCodes, withParams } from './reason-codes-pure';
 import { parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
@@ -36,6 +36,34 @@ describe('the committed reason-code list', () => {
       return;
     }
     expect(appendOnlyViolations(base, readArtifact(REASON_CODES))).toEqual([]);
+  });
+
+  it('holds no code new since its merge-base copy that declares no params', ({ skip }) => {
+    const base = mergeBaseList();
+    if (base === null) {
+      skip('no merge-base to read (a shallow clone, or no origin/main)');
+      return;
+    }
+    expect(undeclaredNewCodes(base, LINEAGE_STAGES.map((s) => s.codes))).toEqual([]);
+  });
+});
+
+describe('undeclaredNewCodes', () => {
+  const stage = stageCodes('demo', {
+    listed: outcomeCode('listed'),
+    declared: withParams(outcomeCode('declared'), {}),
+    refused: refusalCode('refused'),
+    admitted: admissionCode('admitted'),
+  });
+  const base = reasonCodeList([stageCodes('demo', { listed: outcomeCode('listed') })], [], () => '1.0.0');
+
+  it('names a new code a line carries without params, and passes listed, declared and admission codes', () => {
+    expect(undeclaredNewCodes(base, [stage]))
+      .toEqual(['demo.refused is new and declares no params; wrap it in withParams']);
+  });
+
+  it('treats every undeclared code as new against an empty base', () => {
+    expect(undeclaredNewCodes([], [stage])).toHaveLength(2);
   });
 });
 

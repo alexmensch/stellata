@@ -29,8 +29,8 @@ scripts/catalog/lineage/reason-codes/
                                  ParamValues, the type one derives;
                                  declaredParams, the check and order
                                  stageRow applies.
-  reason-code-list-pure.ts       reasonCodeList, the generated list, and
-                                 appendOnlyViolations.
+  reason-code-list-pure.ts       reasonCodeList, the generated list;
+                                 appendOnlyViolations; undeclaredNewCodes.
   reason-codes-tsv.ts            REASON_CODES, the list's codec;
                                  parseListedCodes, an older copy read by
                                  its own header.
@@ -38,8 +38,9 @@ scripts/catalog/lineage/reason-codes/
                                  output declaration.
   generate-reason-codes.ts       `pnpm run lineage:codes`, over
                                  ../lineage-stages.ts.
-  reason-codes.test.ts           The list equals its generation, and is
-                                 append-only against the merge-base.
+  reason-codes.test.ts           The list equals its generation, is
+                                 append-only against the merge-base, and
+                                 every code new since it declares params.
 ```
 
 ## Declared params
@@ -65,7 +66,10 @@ snake_case, which `withParams` checks. That declaration is the one owner:
 
 A code with no params declares `{}`. A code without `withParams` declares
 nothing, and `stageRow` writes its params as given: size declares every
-code's params; the other stages are converted one by one.
+code's params; the other stages are converted one by one. A code a line can
+carry that the merge-base list does not hold must declare its params, even
+in an unconverted stage: `reason-codes.test.ts` fails it
+(`undeclaredNewCodes`). Admission codes are exempt.
 
 ## The rules
 
