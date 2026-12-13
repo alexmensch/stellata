@@ -25,7 +25,8 @@ scripts/catalog/lineage/reason-codes/
                                  appendOnlyViolations.
   reason-codes-tsv.ts            REASON_CODES, the list's codec;
                                  parseListedCodes, an older copy read by
-                                 its own header.
+                                 its own header; listedCodesAtMergeBase,
+                                 the copy main last shipped.
   reason-codes-outputs.ts        REASON_CODES_OUTPUTS, the generator's
                                  output declaration.
   generate-reason-codes.ts       `pnpm run lineage:codes`, over
@@ -53,8 +54,10 @@ scripts/catalog/lineage/reason-codes/
   rejected (`refusalCode`, whose effect is always `none`) — a
   one-line description, `first_version` — the release current when the code
   was added (`releaseAt()`, the newest release tag the tree builds on, so
-  `7.1.6` reads "added after 7.1.6 shipped"; read only for a code the list
-  does not yet hold) — and its status — `live`,
+  `7.1.6` reads "added after 7.1.6 shipped"; read only for a code the
+  merge-base copy of the list does not hold, so a code a branch adds takes
+  the release current when it lands, however many releases the branch
+  outlives) — and its status — `live`,
   `retired` (with
   the version that retired it) or `historical`, declared beside the code as
   a closed union. Historical codes carry legacy causes and are never mapped
