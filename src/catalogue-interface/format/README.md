@@ -18,30 +18,40 @@ format is the library's, not the binding's.
 
 ### Physical layout
 
-- **Every table `STRICT`**: a value of the wrong type is refused by SQLite,
-  not by a convention in the writer.
-- **Lineage rows clustered by record**: each stage's table is `WITHOUT
-  ROWID`, primary key `(key_id, seq)`, `seq` the row's place among its key's
-  rows in lineage order. A trace by key is one range read; no second index
-  is kept beside the table.
-- **Key ids in lineage order**: a key's id is its rank in the UTF-8 byte
-  order of its text form (`sortUtf8`'s order,
-  [Row contract](/scripts/catalog/lineage/README.md#row-contract)), so a
-  stage table read in primary-key order is in lineage order and two stores
-  diff by a merge over both, as two stage files do today. The ids differ
-  between two builds that hold different keys, so the diff compares key text,
-  never ids.
-- **Stage and code as integers**: a `code` table names each code, its stage
-  and its role; a row carries the code's id.
-- **Params as declared columns**: one column per declared param
-  ([Declared params](/scripts/catalog/lineage/reason-codes/README.md#declared-params)) —
+Every table is `STRICT`: a value of the wrong type is refused by SQLite,
+not by a convention in the writer.
+
+| Table | Primary key | Holds |
+| --- | --- | --- |
+| `key` | `id`, plus a unique index on `text` | every `SourceRowRef` the store cites, as its text form; its source is the text before the first `:` |
+| `code` | `id`, unique `name` | each reason code, its stage and its role |
+| `namespace` | `id`, unique `name` | each identifier namespace |
+| `lineage_<stage>`, `WITHOUT ROWID` | `(key_id, seq)` | one row per lineage row: `code_id`, then one column per declared param |
+| `evidence_<stage>`, `WITHOUT ROWID` | `(key_id, seq, ord)` | one row per reference a lineage row cites |
+| `identity`, `WITHOUT ROWID` | `(key_id, file)` | each identity file's row |
+| `identifier`, `WITHOUT ROWID` | `(value, namespace_id, key_id)`, plus an index on `key_id` | every designation |
+| `sid`, `WITHOUT ROWID` | `(sid, key_id)`, plus an index on `key_id` | each record's SID |
+
+- **Lineage rows clustered by record**: `seq` is the row's place among its
+  key's rows in lineage order (role, code, params, evidence). A trace by key
+  is one range read per stage; no second index is kept beside the table.
+- **Ids by rank**: a key's id is its rank in the UTF-8 byte order of its
+  text (`sortUtf8`'s order,
+  [Row contract](/scripts/catalog/lineage/README.md#row-contract)); a code's
+  and a namespace's are their ranks by name. A stage table read in
+  primary-key order is then in lineage order, and two stores diff by a merge
+  over both, as two stage files do today. The ids differ between two builds
+  that hold different keys, so the diff compares key text, never ids.
+- **Ranks assigned at close**: a rank is known only once every key is, so
+  the writer stages rows with ids in arrival order and, at close, renumbers
+  in SQL and writes each final table in primary-key order. The staging file
+  is deleted.
+- **Params as declared columns**
+  ([Declared params](/scripts/catalog/lineage/reason-codes/README.md#declared-params)):
   a decimal as an integer scaled by its places, so the stored value is exact
   and its text is rebuilt from the declaration; an enum as its index in the
-  declared value list; text as text; an absent optional param as NULL.
-- **Evidence as a child table**, `WITHOUT ROWID`, primary key `(stage,
-  key_id, seq, ord)`, one row per cited reference.
-- **Identifiers and SIDs clustered on what is looked up**: `identifier` on
-  `(value, namespace_id, key_id)`, `sid` on `(sid, key_id)`.
+  declared value list, which the declaration owns and the store does not
+  copy; text as text; an absent optional param as NULL.
 - **Written to a temporary name and renamed into place**, with the journal
   off and one transaction per stage.
 
