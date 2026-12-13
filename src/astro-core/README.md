@@ -102,7 +102,7 @@ Each has its own README.
   (`scripts/catalog/distance/velocity.ts`), the
   companion tangent-projection (`scripts/catalog/companions/companion-promotion.ts`),
   and the runtime Tier-1 sky→ICRS orbit projection
-  (`src/client/binaries/binary-orbit-pure.ts`). `scripts/local-group/`'s
+  (`binary-orbit-pure.ts`). `scripts/local-group/`'s
   `skyBasis` deliberately does NOT ride this: it seeds a rotation
   quaternion and picks a canonical orientation at the pole, which this
   helper leaves to the caller's ra.
@@ -128,6 +128,17 @@ Each has its own README.
   The inverse also returns the eccentric anomaly, which
   the ring layer anchors its first vertex on; it comes out of `r` and
   `r·v` directly rather than from a second Kepler solve.
+- `binary-orbit-pure.ts` (+ test) — a binary pair's Kepler / Thiele-Innes
+  maths, no state, which the viewer's orbit walk and the catalogue
+  invariants both evaluate. Tier 1 (`evaluateOrbitSkyAU` +
+  `projectSkyToICRS`) gives the full 3D offset including the line-of-sight
+  component, so orbits have real depth from any vantage; Tier 2 is the
+  galactic-plane fallback (`evaluateOrbitInPlaneAU` +
+  `projectGalacticPlaneToICRS`), which costs only the offset's *direction*
+  ([Tier mapping](/src/client/binaries/README.md#tier-mapping)).
+  `orbitNormalSky` is the plane itself — `(sin i sin Ω, −sin i cos Ω,
+  cos i)`, the Thiele-Innes basis vectors' cross product — static in `t`,
+  so no Kepler solve enters.
 - `perceptual-magnitude.ts` (+ test) — `distanceModulus`, the one spelling
   of `5·log10(d / 10 pc)`, and the pair built on it: `apparentMagnitude`
   (floored at 1e-30 pc for the focal star) and its inverse

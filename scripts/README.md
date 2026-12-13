@@ -85,7 +85,7 @@ cross-script policy and pointers.
 Vite copies every file in `public/` into `dist/`, and the deploy uploads
 all of `dist/`. So `public/` holds only what the client fetches.
 A hand-off between build stages that no client code reads —
-`catalog-row-index-map.json`, `catalog-pair-ends.json`, `binding-integrity-verdicts.tsv` — goes in
+`catalog-row-index-map.json`, `catalog-pair-ends.json`, `own-distance-errors.tsv`, `binding-integrity-verdicts.tsv` — goes in
 the gitignored `build/` instead, where it costs no deploy bytes and
 counts against no asset limit.
 
