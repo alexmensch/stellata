@@ -225,7 +225,7 @@ row no printed tier reaches). `v_via` says which printed tier the rejection rest
 218 printed_hip · 165 tycho2 · 27 gliese on the magnitude arm.
 
 The HD/HIP route cross-check above cannot substitute for this. Both walks
-routinely land on the *same* wrong source, so α Cen B counted among the <!-- count:classic-id-overlay/classic-ids.route.agree -->2,635<!-- /count -->
+routinely land on the *same* wrong source, so α Cen B counted among the <!-- count:classic-id-overlay/classic-ids.route.agree -->2,636<!-- /count -->
 route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> disagreements.
 
 **The gate reads the V cascade's three printed tiers**, keyed on designations

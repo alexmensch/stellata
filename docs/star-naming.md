@@ -144,7 +144,7 @@ Display resolution order, first hit wins:
    those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->202<!-- /count --> keep their own
    letter, having none to lose to (`naming.name.own.bayer-latin`; borrowed
    Latin-letter labels count under the borrowed `bayer-latin` codes). The
-   Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,231<!-- /count --> displaying their own letter, are untouched.
+   Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,232<!-- /count --> displaying their own letter, are untouched.
    Below Flamsteed rather than out of the ladder, because Flamsteed
    catalogued only what Greenwich could see — which is what leaves the far
    southern `p Eri` / `f Pup` series with nothing above it. Both forms stay
@@ -322,7 +322,7 @@ Two couplings the composer gets right, both latent bugs before it:
   attribute (hover line, focus-card Constellation row, `highlightCon`,
   chart centroids).
 - **One composer, both sides.** `catalog.bin`'s name table carries the
-  authority tiers — <!-- count:build-catalog/nameTableEntries -->729<!-- /count --> records, so first paint has names — and the
+  authority tiers — <!-- count:build-catalog/nameTableEntries -->728<!-- /count --> records, so first paint has names — and the
   runtime composes every designation below them off `search-index.json`
   through the same pure function, so the two cannot drift.
 
