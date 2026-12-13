@@ -277,7 +277,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 
 | Field | Verdict |
 | --- | --- |
-| magic, version, count, `nameTableOffset`, `nameTableLength` | wire |
+| magic, version, count, `nameTableOffset`, `nameTableLength`, reserved bytes 20–31 | wire |
 | name table | wire — the display names, composed per stellata-hhaw.62.37 |
 | manifest `chunkBytes`, `totalBytes` | wire — transport chunking |
 | manifest `sidSuccessors` | data — `objects.successor_sid` |
@@ -325,7 +325,8 @@ cites a row by.
 
 | Field | Verdict |
 | --- | --- |
-| header: magic, version, count | wire |
+| header: magic, version, count, reserved bytes 12–15 | wire |
+| record reserved bytes 68–71 | wire |
 | `primaryIdx`, `secondaryIdx` | data — `a_sid`, `b_sid`; record indices are wire |
 | `parentRelation` | data — `parent_relation_id`; `NO_PARENT` is wire |
 | `pDays` … `sepPaEpochJd` | data — `pair_orbit`; `NaN`, float32 and the `JD − J2000` offset are wire |
