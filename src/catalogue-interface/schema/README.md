@@ -34,7 +34,7 @@ they exist they are the authority and this file describes them.
   `spectral_class` over `spectral_letter`, `spectral_subclass` and
   `luminosity_class` (`mk`) and `wd_temperature_index` (`white-dwarf`),
   `teff_route` over `teff_k` and `class_basis`, `radius_route` over
-  `radius_rsun` and `radius_clamp`, a source tag over its value; on
+  `radius_rsun`, `radius_clamp` and `radius_class_basis`, a source tag over its value; on
   `galaxy`, `emission_family` over the `emission_*` columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
@@ -120,8 +120,9 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `class_basis` | `stated` \| `default` `NULL` | on the three table routes: whether the tables read the stated subclass or white-dwarf index, or `DEFAULT_SUBCLASS` for one the source left out |
 | `teff_gspphot_k`, `logg_gspphot`, `mh_gspphot`, `azero_gspphot` | float64 `NULL` | Gaia DR3 Apsis gspphot, as published |
 | `teff_gspspec_k`, `logg_gspspec`, `mh_gspspec` | float64 `NULL` | Gaia DR3 Apsis gspspec, as published |
-| `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity` and on no light |
+| `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity`, on `class-teff` with an unknown class, and on no light |
 | `radius_route` | `apsis-teff` \| `class-teff` \| `white-dwarf` \| `non-finite-luminosity` `NULL` | |
+| `radius_class_basis` | `stated` \| `default` \| `unknown-class` `NULL` | on `apsis-teff` and `class-teff`: the class the bolometric correction (and on `class-teff` the temperature) was read for; `unknown-class` read the neutral row |
 | `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | which bound of `[0.08, 2500]` clamped it |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
@@ -135,7 +136,11 @@ gspspec), else the class-table value (`tempKelvin` over `T_TABLES` in
 radius chain makes, whose white-dwarf branch reads no temperature. A
 white dwarf takes [Sion 1983](/data/papers/index.md#sion)'s `50400 / index` and a Wolf-Rayet its own ramp,
 overriding Apsis. An unknown class has no table row but the neutral
-5000 K stand-in, so its `teff_k` is NULL unless Apsis measured one. One
+5000 K stand-in, so its `teff_k` is NULL unless Apsis measured one.
+The radius follows the same rule (owner, E1, 2026-12-13): on `class-teff`
+an unknown class has only the stand-in temperature, so `radius_rsun` is
+NULL; on `apsis-teff` it is kept, its bolometric correction the neutral
+row's, which `radius_class_basis = unknown-class` marks. One
 temperature per star, so the focus card, the radius and the colour agree; the card marks every route but the two `apsis-*`
 as estimated (stellata-hhaw.62.29). The class is the spectral resolver's
 `SpectralInfo` ([`SpectralInfo` is a variant](/src/catalog-format/spectral/README.md#spectralinfo-is-a-variant)),
@@ -251,7 +256,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | 0–11 | x, y, z (float32) | data — `x_pc`… at float64; float32 is the packing |
 | 12–15 | absmag | data — `absmag`; NULL on no light |
 | 16–19 | ci | data — `ci`; the 0.65 / solar fallback for a missing value is wire |
-| 20–23 | physicalRadius | data — `radius_rsun`; the 1 R☉ stand-in is wire |
+| 20–23 | physicalRadius | data — `radius_rsun`; the 1 R☉ stand-in, and the unknown-class radius the exporter recomputes from the 5000 K row, are wire |
 | 24–27 | companionIdx | data — a `geometric-neighbour-j2016` relation; `0xFFFFFFFF` is wire |
 | 28–31 | nameOffset | wire |
 | 32 | spectClass | data — `spectral_class` + `spectral_letter`; the byte code is wire |
