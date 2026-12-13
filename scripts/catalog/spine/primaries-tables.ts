@@ -53,7 +53,7 @@ export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<
     cns5: CNS5.read(),
     glAliases: glAliasesFromEdges(loadStoredEdges()),
     tycToSource: await GAIA_TYC_XMATCH.read(keepTycs),
-    hipToSource: GAIA_HIP_XMATCH.read(),
+    hipToSource: GAIA_HIP_XMATCH.read().sources,
     simbadBySourceId: sptype.xids,
     simbadSourceless: sptype.sourcelessXids,
   };

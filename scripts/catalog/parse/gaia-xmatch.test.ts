@@ -10,7 +10,7 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       'hip\tgaia_source_id\tangular_distance\tnumber_of_neighbours\txm_flag',
       '2\t2341871673090078592\t0.043826\t1\t8',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.size).toBe(1);
     expect(m.get(2)).toBe('2341871673090078592');
   });
@@ -21,7 +21,7 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       'hip\tgaia_source_id\tangular_distance',
       '12345\t9876543210123456789\t0.001',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.get(12345)).toBe('9876543210123456789');
   });
 
@@ -32,8 +32,20 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       '5\t222\t0.050',
       '5\t333\t0.200',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.get(5)).toBe('222');
+  });
+
+  it('states the chosen match\'s angular distance, and none where the row gives none', () => {
+    const text = [
+      'hip\tgaia_source_id\tangular_distance',
+      '5\t111\t0.500',
+      '5\t222\t0.050',
+      '7\t333\t',
+    ].join('\n');
+    const { arcsec } = parseGaiaHipXmatchTsv(text, FROM);
+    expect(arcsec.get(5)).toBe(0.05);
+    expect(arcsec.has(7)).toBe(false);
   });
 
   it('treats missing angular_distance as +inf so it cannot win the tie-break', () => {
@@ -42,7 +54,7 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       '7\t111\t',
       '7\t222\t0.100',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.get(7)).toBe('222');
   });
 
@@ -54,7 +66,7 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       '0\t555\t0.1',
       '10\t777\t0.1',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.size).toBe(1);
     expect(m.get(10)).toBe('777');
   });
@@ -73,14 +85,14 @@ describe('gaia-xmatch / parseGaiaHipXmatchTsv', () => {
       '13\t0\t0.1', // gaia_source_id 0 is the "none" sentinel
       '14\t222\t0.1',
     ].join('\n');
-    const m = parseGaiaHipXmatchTsv(text, FROM);
+    const m = parseGaiaHipXmatchTsv(text, FROM).sources;
     expect(m.size).toBe(1);
     expect(m.get(14)).toBe('222');
   });
 
   it('returns an empty map for a header-only file', () => {
     const text = 'hip\tgaia_source_id\tangular_distance';
-    expect(parseGaiaHipXmatchTsv(text, FROM).size).toBe(0);
+    expect(parseGaiaHipXmatchTsv(text, FROM).sources.size).toBe(0);
   });
 
   it('throws if a required column is missing from the header', () => {
