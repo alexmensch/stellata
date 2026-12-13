@@ -2,7 +2,6 @@
 // (orbit perturbation + eclipse photometry). See
 // /src/client/binaries/README.md#tier-mapping.
 
-import { J2000_JD } from '../../astro-core/astronomy-constants';
 import {
   evaluateOrbitOffsetPc,
   orbitNormalSky,
@@ -16,11 +15,8 @@ import {
   type BinariesData,
   type BinaryRelation,
 } from './binaries-loader';
-import {
-  FLAG_HAS_ORBIT,
-  FLAG_HAS_INCLINATION,
-  NO_PARENT,
-} from '../../catalog-format/binaries/binaries-format';
+import { NO_PARENT } from '../../catalog-format/binaries/binaries-format';
+import { keplerRelationParams, relationBaselineOffsetPc } from '../../catalog-format/binaries/kepler-relation';
 
 /** Per-relation cache populated once per attach. */
 export interface OrbitRelationCache {
@@ -41,49 +37,6 @@ export interface OrbitRelationCache {
   /** a · (1 + e), AU — the screen-separation LOD's worst-case sub-pixel
    *  test. */
   peakSepAU: number;
-}
-
-export function relationToElements(r: BinaryRelation): OrbitalElements {
-  // NaN-safe defaults for Tier 2 where Ω may be absent — the Tier 2
-  // path ignores Ω entirely, so a NaN would silently propagate into
-  // unused math but it's cleaner to zero it for log/debug clarity.
-  return {
-    P: r.pDays,
-    T: r.tJd,
-    e: r.e,
-    a: r.aAU,
-    i: Number.isFinite(r.iRad) ? r.iRad : 0,
-    omega: Number.isFinite(r.omegaRad) ? r.omegaRad : 0,
-    Omega: Number.isFinite(r.OmegaRad) ? r.OmegaRad : 0,
-    q: r.q,
-  };
-}
-
-/** Tier + elements of a Kepler-evaluable relation. */
-export interface KeplerRelationParams {
-  tier: 1 | 2;
-  elements: OrbitalElements;
-}
-
-/** Tier + elements for a Kepler-evaluable relation, or null for a Tier-3
- *  (no has_orbit) or malformed record whose ΔR(t) would go NaN. The
- *  has_orbit + finite gate: `has_orbit=1` should imply P, T, e, a, ω, q
- *  finite, so a violating record is skipped rather than poisoning every
- *  downstream consumer. Every surface that reads a pair as an orbit goes
- *  through here — the per-frame cache builder, the focus-gated orbit-path
- *  layer, and the card formatters — so no surface can claim an orbit the
- *  renderer refuses to animate. */
-export function keplerRelationParams(
-  r: BinaryRelation,
-): KeplerRelationParams | null {
-  if ((r.flags & FLAG_HAS_ORBIT) === 0) return null;
-  if (
-    !Number.isFinite(r.q) || !Number.isFinite(r.aAU)
-    || !Number.isFinite(r.e) || !Number.isFinite(r.pDays)
-    || !Number.isFinite(r.tJd) || !Number.isFinite(r.omegaRad)
-  ) return null;
-  const tier: 1 | 2 = (r.flags & FLAG_HAS_INCLINATION) !== 0 ? 1 : 2;
-  return { tier, elements: relationToElements(r) };
 }
 
 /** The plane of the pair `starIdx` rides, with the pair it came from — null
@@ -139,17 +92,13 @@ export function buildOrbitRelationCaches(
     if (params === null) continue;
     if (!relationIndicesInBounds(r, absLength)) continue;
     const { tier, elements } = params;
-    const baselineJd = Number.isFinite(r.sepPaEpochJd)
-      ? r.sepPaEpochJd
-      : J2000_JD;
     const pBase = r.primaryIdx * 3;
-    // R(baseline) as an ICRS pc vector. The primary's float32 catalog xyz
-    // is a tangent-basis anchor only (same anchor the per-frame eval uses),
-    // so a float32 read here is fine; the RELATIVE geometry rides entirely
-    // on the elements. Adding ΔR(t) = R(t) − R(baseline) gives rendered
-    // rel = R(t) exactly for every pair — the sub-resolution collocated
-    // case included, no special path.
-    const baseDiffPc = evaluateOrbitOffsetPc(elements, tier, baselineJd, {
+    // The primary's float32 catalog xyz is a tangent-basis anchor only (same
+    // anchor the per-frame eval uses), so a float32 read here is fine; the
+    // RELATIVE geometry rides entirely on the elements. Adding
+    // ΔR(t) = R(t) − R(baseline) gives rendered rel = R(t) exactly for every
+    // pair — the sub-resolution collocated case included, no special path.
+    const baseDiffPc = relationBaselineOffsetPc(r, params, {
       x: absolutePositions[pBase],
       y: absolutePositions[pBase + 1],
       z: absolutePositions[pBase + 2],

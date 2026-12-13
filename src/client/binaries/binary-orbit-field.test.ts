@@ -25,7 +25,8 @@ import {
   projectSkyToICRS,
   projectGalacticPlaneToICRS,
 } from '../../astro-core/binary-orbit-pure';
-import { orbitMemberSlots, relationToElements } from './orbit-relation-cache';
+import { orbitMemberSlots } from './orbit-relation-cache';
+import { relationToElements } from '../../catalog-format/binaries/kepler-relation';
 import { cutoffAt } from '../hdr/exposure/draw-cutoff-fixture';
 
 /** Bake the secondary's catalog xyz at primary + projected R(sepPaEpoch)

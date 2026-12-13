@@ -28,8 +28,8 @@ import * as THREE from 'three';
 import {
   buildOrbitRelationCaches,
   evaluateOrbitRelationDeltaPc,
-  relationToElements,
 } from '../../src/client/binaries/orbit-relation-cache';
+import { relationToElements } from '../../src/catalog-format/binaries/kepler-relation';
 import { evaluateOrbitSkyAU } from '../../src/astro-core/binary-orbit-pure';
 import { BinaryOrbitField } from '../../src/client/binaries/binary-orbit-field';
 import { AU_PC, AU_PER_PC, RAD_TO_DEG } from '../../src/astro-core/astronomy-constants';
