@@ -171,7 +171,7 @@ describe('anchorMovedRecords', () => {
     const stars = ['anchor', 'snapped', 'kept', 'recurated', 'at-anchor'];
     const anchor = { idx: 0, memberWon: false, precisionVetoed: false } as never;
     const moved = anchorMovedRecords(enterPhase('promoted', stars), [{
-      kind: 'coherent', root: '00001+0001', anchor, anchorPc: 10,
+      kind: 'coherent', ownSigmaPc: new Map(), root: '00001+0001', anchor, anchorPc: 10,
       members: [
         { kind: 'snapped', idx: 1, fromPc: 11, toPc: 10, toAbsmag: 5, radiusFactor: 1 },
         { kind: 'significant-depth', idx: 2, gapPc: 3, sigmaPc: 0.1 },

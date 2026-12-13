@@ -65,15 +65,19 @@ export type MemberVerdict =
   | { readonly kind: 'wide-gap'; readonly idx: number; readonly gapPc: number }
   | { readonly kind: 'member-unplaced'; readonly idx: number };
 
+/** `ownSigmaPc`: the parallax-derived distance error of each record the
+ *  verdict decides, the anchor included, keyed by index; a record with no
+ *  parallax has no entry. */
+type DecidedSystem = {
+  readonly root: string; readonly anchor: CoherenceAnchor; readonly ownSigmaPc: ReadonlyMap<number, number>;
+};
+
 /** `members` omits the anchor and any record an earlier verdict decided. */
-export type SystemVerdict =
-  | { readonly kind: 'coherent'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly anchorPc: number; readonly members: readonly MemberVerdict[] }
-  | { readonly kind: 'anchor-inconsistent'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly anchorPc: number; readonly parallaxPc: number; readonly sigmaPc: number;
-    readonly members: readonly number[] }
-  | { readonly kind: 'anchor-unplaced'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly members: readonly number[] };
+export type SystemVerdict = DecidedSystem & (
+  | { readonly kind: 'coherent'; readonly anchorPc: number; readonly members: readonly MemberVerdict[] }
+  | { readonly kind: 'anchor-inconsistent'; readonly anchorPc: number; readonly parallaxPc: number;
+    readonly sigmaPc: number; readonly members: readonly number[] }
+  | { readonly kind: 'anchor-unplaced'; readonly members: readonly number[] });
 
 const COMPONENT_TOKEN_RE = /^[A-Z][a-z]?\d?$/;
 
@@ -314,10 +318,15 @@ export function systemCoherenceVerdicts(
     };
     const undecided = (): number[] => [...members.keys()]
       .filter((idx) => idx !== anchor.idx && !processed.has(idx));
+    const ownSigmaPc = new Map<number, number>();
+    for (const idx of [anchor.idx, ...undecided()]) {
+      const plx = parallaxDistanceWithError(stars[idx], sources);
+      if (plx !== null) ownSigmaPc.set(idx, plx.sigmaPc);
+    }
     const anchorStar = stars[anchor.idx];
     const anchorDist = distOf(anchor.idx);
     if (!(anchorDist > 0) || !Number.isFinite(anchorDist)) {
-      verdicts.push({ kind: 'anchor-unplaced', root, anchor, members: undecided() });
+      verdicts.push({ kind: 'anchor-unplaced', root, anchor, ownSigmaPc, members: undecided() });
       continue;
     }
     const anchorPlx = parallaxDistanceWithError(anchorStar, sources);
@@ -333,7 +342,7 @@ export function systemCoherenceVerdicts(
         && placementGap > COHERENCE_NO_SIGMA_MAX_RELATIVE_GAP * anchorDist
       ) {
         verdicts.push({
-          kind: 'anchor-inconsistent', root, anchor, anchorPc: anchorDist,
+          kind: 'anchor-inconsistent', root, anchor, ownSigmaPc, anchorPc: anchorDist,
           parallaxPc: anchorPlx.distPc, sigmaPc: anchorPlx.sigmaPc, members: undecided(),
         });
         continue;
@@ -376,7 +385,7 @@ export function systemCoherenceVerdicts(
       decided.push({ kind: 'snapped', idx, fromPc: dOld, toPc: anchorDist, ...snapPhotometry(member.absmag, { pc: dOld, av: DUST_FREE }, { pc: anchorDist, av: DUST_FREE }) });
     }
     processed.add(anchor.idx);
-    verdicts.push({ kind: 'coherent', root, anchor, anchorPc: anchorDist, members: decided });
+    verdicts.push({ kind: 'coherent', root, anchor, ownSigmaPc, anchorPc: anchorDist, members: decided });
   }
   return verdicts;
 }

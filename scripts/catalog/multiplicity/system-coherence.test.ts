@@ -115,6 +115,23 @@ describe('system distance coherence', () => {
     );
   });
 
+  it('records each decided record\'s own parallax-derived distance error, Gaia before HIP2', () => {
+    const { stars, rows, src } = acruxFixture();
+    const [verdict] = systemCoherenceVerdicts(rows, enterPhase('walked', stars), src);
+    expect([...verdict.ownSigmaPc]).toEqual([
+      [0, (1000 * 0.5) / (10.13 * 10.13)],
+      [1, (1000 * 0.3) / (9.397 * 9.397)],
+    ]);
+  });
+
+  it('records no own distance error for a member with no parallax', () => {
+    const { stars, rows } = acruxFixture();
+    const [verdict] = systemCoherenceVerdicts(rows, enterPhase('walked', stars), sources({
+      hip2: new Map([[60718, hip2Row({ plxMas: 10.13, plxErrorMas: 0.5 })]]),
+    }));
+    expect([...verdict.ownSigmaPc.keys()]).toEqual([0]);
+  });
+
   it('preserves the member direction, moving only radially', () => {
     const { stars, rows, src } = acruxFixture();
     const member = stars[1];
@@ -446,6 +463,7 @@ describe('systemCoherenceVerdicts', () => {
     expect(systemCoherenceVerdicts(rows, enterPhase('walked', [primary, member]), src)).toEqual([{
       kind: 'coherent', root: '02318+8916', anchorPc: 137.233,
       anchor: { idx: 1, tier: 'gaia-clean', ref: gaia.ref, memberWon: true, precisionVetoed: false },
+      ownSigmaPc: new Map([[1, (1000 * 0.0178) / 7.2869 ** 2], [0, (1000 * 0.11) / 7.54 ** 2]]),
       members: [{
         kind: 'snapped', idx: 0, fromPc: 132.626, toPc: 137.233, ...snapPhotometry(primary.absmag, { pc: 132.626, av: 0 }, { pc: 137.233, av: 0 }),
       }],
