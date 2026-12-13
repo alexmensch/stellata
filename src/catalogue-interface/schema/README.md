@@ -67,7 +67,7 @@ the catalogue's command-line tool reads; the published store says only that
 it left and why. So a detail column that every shipped object has is
 `NOT NULL` with nothing to except.
 
-Today: <!-- count:build-catalog/recordCount -->982,070<!-- /count --> shipped
+Today: <!-- count:build-catalog/recordCount -->982,071<!-- /count --> shipped
 star records; the build parks <!-- count:build-catalog/allocation.parked -->457<!-- /count --> SIDs; on 2026-12-11 the `event`
 column of `data/sid/events.tsv` counts 4,236 merges, 656 retirements and 73
 reinstatements.
@@ -367,9 +367,19 @@ packing, `distance` (the centroid's norm), `sigmaS` (the class's σ_s from
 the noise model), `seed` (a hash of the key), `inGrid` (the centroid
 against the dust cube), the whole noise model and `envelopeFadeStart`.
 
-`system-membership.json`'s fate is stellata-hhaw.62.32's; its systems are
-`pair` and `component-of` relations, its no-record companions derived
-from `multiplicity`, `variability_type` and the CCDM pairs.
+### `system-membership.json`
+
+Data: each system's tree, its `sources` (the evidence that linked two or
+more of its records, which the tree does not record) and each record's
+no-record companions, held in a
+table of their own whose columns are stellata-hhaw.62.43's, added at a minor
+version (owner, 2026-12-13). `relations` cannot rebuild them:
+a record's `wds_component` identifier does not say where the tree places
+it, nor under which of several claiming WDS ids, and the gates that shape a
+system are the catalogue's judgements
+([System membership](/scripts/catalog/system-membership/README.md)). Wire:
+`version`, record indices (a leaf is a `sid` in the store), the order of
+systems, of a group's children and of each list, and the JSON packing.
 
 ## Destinations
 
@@ -386,7 +396,7 @@ every package, which stays at the root through stellata-hhaw.51.
 | `spectral/` | catalogue — the MK parser and radius chain; `spectral-record-bytes.ts` and the shader's `LUM_CLASS_*` byte codes are viewer wire. The focus card's `classifyFromSimbad` / `tempKelvin` imports leave with stellata-hhaw.62.29 and .30 |
 | `binaries/`, `boundaries/`, `clouds/`, `local-group/`, `public-artifacts/` | viewer |
 | `ephemerides/`, `probes/` | viewer |
-| `system-membership/` | stellata-hhaw.62.32 |
+| `system-membership/` | viewer — the codec; the table it projects is stellata-hhaw.62.43's |
 | `pipeline-outputs/` | build tooling — the step table imports it at load, and every generator may import the tooling |
 | `baker-artifacts/` | viewer — the asset headers its loaders check and `CLOUDS_JSON_SCHEMA`; `ZUCKER_PROFILED_SCHEMA` is bakers, the dust bake's projection (stellata-hhaw.62.42). The Python bakers read `/src/astro-core/baker-constants.json` itself |
 

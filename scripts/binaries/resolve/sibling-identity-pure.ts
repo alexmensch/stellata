@@ -6,7 +6,7 @@ import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
 import {
-  componentSourceHoldings, componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
+  componentSourceHoldings, componentSourceLetters, componentsOf, dropHip, own, sourceLetters, working,
   type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceHolding, type SourceLetters,
 } from './components-pure';
 
@@ -149,6 +149,46 @@ export function refuseCrosswalkHipsTheManifestPlaces(
       dropHip(c);
       refused.push({ gate: 'hip_manifest_elsewhere', pair: p.pair, component: c.component, hip });
     }
+  }
+  return { pairs: w.pairs, refused };
+}
+
+export const HIPPARCOS_REFERENCE_MATCH_ARCSEC = 0.1;
+
+/** README.md#a-hip-follows-its-star: where Hipparcos's reference component, a tight Gaia match and the only letter holding that source agree, the HIP is that star's. */
+export function placeHipsOnHipparcosReference(
+  pairs: readonly DecomposedPair[], indices: Pick<IdentifierIndices, 'hipparcosReference'>,
+): { pairs: readonly DecomposedPair[]; refused: readonly HipRefusal[] } {
+  const held = componentSourceLetters(pairs);
+  const w = working(pairs);
+  const refused: HipRefusal[] = [];
+  const arriving = new Map<string, { hip: number; hd: number | null }>();
+  for (const p of w.pairs) {
+    for (const c of [p.primary, p.secondary]) {
+      if (c.hip === null) continue;
+      const hip = c.hip.value;
+      const ref = indices.hipparcosReference.get(hip);
+      if (ref === undefined || ref.matchArcsec >= HIPPARCOS_REFERENCE_MATCH_ARCSEC) continue;
+      const holders = held.get(c.wdsId)?.get(ref.source) ?? [];
+      if (holders.length === 0 || !holders.every((t) => relatedHier(t, ref.letter))) continue;
+      if (tokensShareIdentity(c.component, ref.letter)) continue;
+      const key = `${c.wdsId}\t${ref.source}`;
+      const prior = arriving.get(key);
+      if (prior === undefined || prior.hd === null) arriving.set(key, { hip, hd: c.hd });
+      dropHip(c);
+      refused.push({ gate: 'hip_not_hipparcos_reference', pair: p.pair, component: c.component, hip });
+    }
+  }
+  for (const c of w.components) {
+    if (c.gaia === null) continue;
+    const arrival = arriving.get(`${c.wdsId}\t${c.gaia.value}`);
+    if (arrival === undefined) continue;
+    if (c.hip !== null) {
+      if (c.hip.value === arrival.hip) continue;
+      throw new Error(`${c.wdsId} ${c.component}: HIP ${arrival.hip} arrives on a component holding HIP ${c.hip.value}`);
+    }
+    c.hip = own(arrival.hip);
+    c.hd = arrival.hd;
   }
   return { pairs: w.pairs, refused };
 }

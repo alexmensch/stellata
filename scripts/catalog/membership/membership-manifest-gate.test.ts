@@ -49,7 +49,9 @@ import { applySpineCorrections, type SpineFold } from './spine-corrections/spine
 import { SPINE_CORRECTIONS } from './spine-corrections/spine-corrections-source';
 import { MEMBERSHIP_COUNTS } from './membership-manifest-expected-json';
 import { committedSnapshot } from '../../util/sources/source';
-import { matchSpineToManifest, withRecordMoves, type SpineMatch } from './spine-match-pure';
+import {
+  isRecordMove, matchSpineToManifest, RECORD_MOVE_KINDS, withRecordMoves, type RecordMove, type SpineMatch,
+} from './spine-match-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import {
   MEMBERSHIP_CODES, membershipTotals, mergeBranchesLedgeredAs, type MembershipCounts, type MembershipDerivedCounts,
@@ -74,7 +76,9 @@ const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const POSITIONED_ROWS = 187;
 const SIBLING_COMPANION_ROWS = 23;
-const POSITION_DISPUTED_ROWS = 16;
+const POSITION_DISPUTED_ROWS = 15;
+// Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
+const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();
@@ -131,7 +135,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let corrected: SpineRow[];
   let folds: SpineFold[];
   let manifest: ManifestRecord[];
-  let recordMoves: { tyc: string | null; derived: string }[];
+  let recordMoves: RecordMove[];
   /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
   let moved: SpineRow[];
   let match: SpineMatch;
@@ -147,7 +151,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       SPINE_CORRECTIONS.read(),
     ));
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
-    recordMoves = readArtifact(MERGE_DIVERGENCE).filter((d) => d.divergence === 'pair_moves');
+    recordMoves = readArtifact(MERGE_DIVERGENCE).filter(isRecordMove);
     moved = withRecordMoves(corrected, recordMoves);
     match = matchSpineToManifest(
       moved.map(spineDesignations),
@@ -236,7 +240,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const targets = match.manifestIndex.filter((i): i is number => i !== null);
     expect(targets.length - new Set(targets).size).toBe(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
     expect(folds).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
-    expect(recordMoves).toHaveLength(mergeBranchesLedgeredAs('pair_moves')
+    expect(recordMoves).toHaveLength(RECORD_MOVE_KINDS.flatMap(mergeBranchesLedgeredAs)
       .reduce((n, b) => n + snapshot[MEMBERSHIP_CODES.liveCode(b)], 0));
     for (const { foldedRow, survivorRow } of folds) {
       expect(match.manifestIndex[foldedRow], bindingReviewKey(spine[foldedRow]))
@@ -312,6 +316,15 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
     it('keys every eponym and dropped name on exactly one record the authority does not name', () => {
       expect(failures(manifest)).toEqual([]);
+    });
+
+    it('ships each WGSN name\'s HR on the record carrying its HIP, but for the pinned pairs it splits', () => {
+      const byHip = new Map(manifest.filter((r) => r.hip !== null).map((r) => [r.hip, r]));
+      const split = readArtifact(WGSN_NAMES).filter((n) => n.hip !== null && n.hr !== null).flatMap((n) => {
+        const record = byHip.get(n.hip!);
+        return record !== undefined && (record.hr === n.hr || record.hrAlt.includes(n.hr!)) ? [] : [n.name];
+      });
+      expect(split.sort()).toEqual(WGSN_HIP_HR_SPLIT);
     });
 
     it('fails on a row whose record has gone', () => {
