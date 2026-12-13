@@ -143,6 +143,10 @@ export function stageFile(dir: string, stem: string): string {
   return `${dir}/${stageFileName(stem)}`;
 }
 
+export function stageHeaderFile(dir: string, stage: string): string {
+  return `${dir}/${stageHeaderName(stage)}`;
+}
+
 /** The stage's current files, as `declareOutputs` keys. */
 export function stageOutputFiles<F extends string, S extends string>(
   layout: LineageLayout, spec: StageLineageSpec<F, S>,
@@ -150,7 +154,7 @@ export function stageOutputFiles<F extends string, S extends string>(
   const files = Object.fromEntries(
     spec.files.map((f) => [`lineage:${f}`, stageFile(layout.current, f)]),
   ) as Record<StageOutputKey<F, S>, string>;
-  files[`lineage:${spec.stage}.header`] = `${layout.current}/${stageHeaderName(spec.stage)}`;
+  files[`lineage:${spec.stage}.header`] = stageHeaderFile(layout.current, spec.stage);
   return files;
 }
 
