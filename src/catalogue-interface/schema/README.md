@@ -369,14 +369,16 @@ against the dust cube), the whole noise model and `envelopeFadeStart`.
 
 ### `system-membership.json`
 
-Data: each system's tree and each record's no-record companions, held in a
+Data: each system's tree, its `sources` (the evidence that linked two or
+more of its records, which the tree does not record) and each record's
+no-record companions, held in a
 table of their own whose columns are stellata-hhaw.62.43's, added at a minor
 version (owner, 2026-12-13). `relations` cannot rebuild them:
 `component-of` carries no component token, and the gates that shape a
 system are the catalogue's judgements
 ([System membership](/scripts/catalog/system-membership/README.md)). Wire:
-`version`, record indices (a leaf is a `sid` in the store) and the JSON
-packing.
+`version`, record indices (a leaf is a `sid` in the store), the order of
+systems, of a group's children and of each list, and the JSON packing.
 
 ## Destinations
 
