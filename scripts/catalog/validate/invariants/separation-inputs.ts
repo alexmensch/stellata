@@ -69,7 +69,7 @@ function orbitPairs(relations: readonly DecodedBinaryRecord[], ends: CatalogPair
   return relations.map((relation) => {
     const systems = systemsByEnds.get(`${relation.primaryIdx},${relation.secondaryIdx}`);
     if (systems === undefined) {
-      throw new Error(`binaries.bin relation ${relation.primaryIdx}->${relation.secondaryIdx} joins no pair's ends: rebuild the binaries`);
+      throw new Error(`${PUBLIC_FILES.binaries} relation ${relation.primaryIdx}->${relation.secondaryIdx} joins no pair's ends: rebuild the binaries`);
     }
     return { relation, systemId: systems.join('+') };
   });
