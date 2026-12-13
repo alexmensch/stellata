@@ -1,6 +1,29 @@
 // Before/after comparison of build-output hashes. See scripts/util/README.md.
 
+import { sortedEntries } from '../../src/astro-core/order-pure';
+import { parseHeader, type StageHeader } from '../catalog/lineage/baseline/lineage-header-pure';
 import type { FileHashes } from './build-stamp';
+import { CODE_FILE } from './import-closure-pure';
+
+/** The header as the identity check compares it: no commit, no code-file inputs. See README.md#proving-a-restructuring-byte-identical. */
+export function comparableHeaderText(header: StageHeader): string {
+  return JSON.stringify({
+    stage: header.stage,
+    version: header.version,
+    inputs: sortedEntries(header.inputs).filter(([path]) => !CODE_FILE.test(path)),
+    files: sortedEntries(header.files),
+  });
+}
+
+export function withComparableHeaders(
+  hashes: FileHashes,
+  headers: ReadonlySet<string>,
+  readText: (path: string) => string,
+  hash: (text: string) => string,
+): FileHashes {
+  return Object.fromEntries(Object.entries(hashes).map(([path, was]) =>
+    [path, headers.has(path) && was !== null ? hash(comparableHeaderText(parseHeader(readText(path), path))) : was]));
+}
 
 export interface OutputDifference {
   readonly changed: readonly string[];
