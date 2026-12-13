@@ -374,7 +374,8 @@ more of its records, which the tree does not record) and each record's
 no-record companions, held in a
 table of their own whose columns are stellata-hhaw.62.43's, added at a minor
 version (owner, 2026-12-13). `relations` cannot rebuild them:
-`component-of` carries no component token, and the gates that shape a
+a record's `wds_component` identifier does not say where the tree places
+it, nor under which of several claiming WDS ids, and the gates that shape a
 system are the catalogue's judgements
 ([System membership](/scripts/catalog/system-membership/README.md)). Wire:
 `version`, record indices (a leaf is a `sid` in the store), the order of
