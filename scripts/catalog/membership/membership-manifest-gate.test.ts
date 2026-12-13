@@ -49,7 +49,9 @@ import { applySpineCorrections, type SpineFold } from './spine-corrections/spine
 import { SPINE_CORRECTIONS } from './spine-corrections/spine-corrections-source';
 import { MEMBERSHIP_COUNTS } from './membership-manifest-expected-json';
 import { committedSnapshot } from '../../util/sources/source';
-import { matchSpineToManifest, withRecordMoves, type SpineMatch } from './spine-match-pure';
+import {
+  isRecordMove, matchSpineToManifest, RECORD_MOVE_KINDS, withRecordMoves, type RecordMove, type SpineMatch,
+} from './spine-match-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
 import {
   MEMBERSHIP_CODES, membershipTotals, mergeBranchesLedgeredAs, type MembershipCounts, type MembershipDerivedCounts,
@@ -131,7 +133,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let corrected: SpineRow[];
   let folds: SpineFold[];
   let manifest: ManifestRecord[];
-  let recordMoves: { tyc: string | null; hd: number | null; gl: string | null; derived: string }[];
+  let recordMoves: RecordMove[];
   /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
   let moved: SpineRow[];
   let match: SpineMatch;
@@ -147,7 +149,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       SPINE_CORRECTIONS.read(),
     ));
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
-    recordMoves = readArtifact(MERGE_DIVERGENCE).filter((d) => d.divergence === 'pair_moves');
+    recordMoves = readArtifact(MERGE_DIVERGENCE).filter(isRecordMove);
     moved = withRecordMoves(corrected, recordMoves);
     match = matchSpineToManifest(
       moved.map(spineDesignations),
@@ -236,7 +238,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const targets = match.manifestIndex.filter((i): i is number => i !== null);
     expect(targets.length - new Set(targets).size).toBe(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
     expect(folds).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
-    expect(recordMoves).toHaveLength(mergeBranchesLedgeredAs('pair_moves')
+    expect(recordMoves).toHaveLength(RECORD_MOVE_KINDS.flatMap(mergeBranchesLedgeredAs)
       .reduce((n, b) => n + snapshot[MEMBERSHIP_CODES.liveCode(b)], 0));
     for (const { foldedRow, survivorRow } of folds) {
       expect(match.manifestIndex[foldedRow], bindingReviewKey(spine[foldedRow]))

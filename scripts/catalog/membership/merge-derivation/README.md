@@ -227,7 +227,7 @@ move stands.
 **A disposition onto a star with its own HD moves only the HIP.** Where the
 kept entry is no spine record's and IV/25 (as corrected) gives both entries
 HDs, none shared, the entry is a star of its own: the HIP leaves the
-record (`merge.pair.disposed-addition`, ledgered as `pair_moves` so gate (i)
+record (`merge.pair.disposed-addition`, ledgered as `hip_leaves` so gate (i)
 matches the spine row on its remaining designations), the record keeps its
 entry, its labels and its own binding, and admission gives the HIP to the
 entry's addition through Tycho-2's `hip` column, now that no record claims it.
@@ -251,6 +251,7 @@ cells like the other ledgers, one row per divergence:
 |---|---|---|---|
 | `unlinked` | one cell outside the row's largest connected group | the witnessed partition | the published partition, the queue reason, and the positional witness's separation where it ran |
 | `pair_moves` | `hip` | the entry the pair rule moved the HIP onto, another spine record's | the HIP's Gaia source |
+| `hip_leaves` | `hip` | the entry a disposition put the HIP on, no spine record's: the HIP leaves for that star's addition | the disposition's basis |
 | `derived_only` | the cell | the value a primary's link puts there | `held` if another spine record ships it, else `free`; the queue reason, or for a move the confirming rule and the record the value left |
 | `differs` | the cell the spine fills | the values a primary's link puts there, none of them one the record ships | the cell the link reads, and the value the record ships (`none` where a label rule emptied it) |
 

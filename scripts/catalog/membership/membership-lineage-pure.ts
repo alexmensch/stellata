@@ -443,7 +443,7 @@ const MERGE_BRANCHES: readonly {
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition moves the HIP onto the entry another spine record sits on.`,
   },
   {
-    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'pair_moves',
+    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
   },
   ...PAIR_REVIEW_REASONS.map((r) => ({

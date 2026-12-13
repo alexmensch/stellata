@@ -101,11 +101,12 @@ label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parit
 merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          row's merge decision departs from what the
                          primaries' own links derive — unlinked ·
-                         pair_moves · derived_only · differs — with the
-                         derived value and its witness. Its pair_moves rows
-                         are the pair rule's HIP moves onto another spine
-                         record, or off it for an addition's own star,
-                         which parity gate (i) reads; a
+                         pair_moves · hip_leaves · derived_only · differs —
+                         with the derived value and its witness. Its
+                         pair_moves rows are the pair rule's HIP moves onto
+                         another spine record, its hip_leaves rows a HIP
+                         leaving for an addition's own star; parity gate
+                         (i) reads both; a
                          derived_only row is a value moved between records or a
                          cell queued for review, and the other kinds move no
                          manifest row: the surface the switch off the spine

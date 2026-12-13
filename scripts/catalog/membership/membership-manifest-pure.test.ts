@@ -1236,7 +1236,7 @@ describe('withRecordMoves', () => {
   const manifest = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-1', hip: '77', hd: '61' })];
 
   it('matches both spine rows on their own records once the HIP has moved', () => {
-    const moved = withRecordMoves(spine, [{ tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]);
+    const moved = withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]);
     expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' }), spineRow({ tyc: '8-1-1', hip: '77', hd: '61' })]);
     expect(matchSpineToManifest(moved.map(spineDesignations), manifest, []).manifestIndex).toEqual([0, 1]);
     expect(matchSpineToManifest(spine.map(spineDesignations), manifest, []).manifestIndex).toEqual([1, 1]);
@@ -1246,15 +1246,22 @@ describe('withRecordMoves', () => {
     const withAddition = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-3', hip: '77', hd: '62' })];
     for (const hd of ['60', '62']) {
       const lone = [spineRow({ tyc: '8-1-2', hip: '77', hd })];
-      const moved = withRecordMoves(lone, [{ tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]);
+      const moved = withRecordMoves(lone, [{ divergence: 'hip_leaves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]);
       expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' })]);
       expect(matchSpineToManifest(moved.map(spineDesignations), withAddition, []).manifestIndex).toEqual([0]);
     }
   });
 
   it('refuses a move naming no spine row, or one onto a row that carries a HIP', () => {
-    expect(() => withRecordMoves(spine, [{ tyc: '8-1-9', hd: null, gl: null, derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
-    expect(() => withRecordMoves(spine, [{ tyc: '8-1-1', hd: 61, gl: null, derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
+    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-9', hd: null, gl: null, derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
+    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-1', hd: 61, gl: null, derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
+  });
+
+  it('refuses a record move whose receiver is no spine row, and a HIP leaving for an addition onto a spine row', () => {
+    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]))
+      .toThrow(/pair_moves 8-1-2 -> 8-1-3/);
+    expect(() => withRecordMoves(spine, [{ divergence: 'hip_leaves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]))
+      .toThrow(/hip_leaves 8-1-2 -> 8-1-1/);
   });
 });
 
@@ -1447,7 +1454,7 @@ describe('buildMembership — the pair rule', () => {
     expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
     expect(codes(disposed)['merge.pair.disposed-addition']).toBe(1);
-    expect(disposed.mergeDivergence.filter((r) => r.divergence === 'pair_moves').map((r) => [r.tyc, r.derived]))
+    expect(disposed.mergeDivergence.filter((r) => r.divergence === 'hip_leaves').map((r) => [r.tyc, r.derived]))
       .toEqual([['5-5-1', '5-5-2']]);
   });
 

@@ -2,7 +2,7 @@
 
 import { compareDesignations, sameAsClasses, type SameasEdge } from '../../sid/sid-pure';
 import { rowIndexByTyc, type SpineRow } from '../spine/inherited-spine-pure';
-import type { MergeDivergenceRow } from './ledger-rows-pure';
+import type { MergeDivergenceKind, MergeDivergenceRow } from './ledger-rows-pure';
 import { manifestDesignations, type ManifestRecord } from './membership-manifest-tsv';
 
 export interface SpineMatch {
@@ -52,23 +52,34 @@ export function matchSpineToManifest(
   return { manifestIndex, unmatched, multiple, unreached };
 }
 
-/** A move onto no spine row leaves the row answering to its record's own HD and GJ, which the ledger row carries.
- *  see README.md#the-parity-gate */
-export function withRecordMoves(
-  rows: readonly SpineRow[], moves: readonly Pick<MergeDivergenceRow, 'tyc' | 'hd' | 'gl' | 'derived'>[],
-): SpineRow[] {
+export const RECORD_MOVE_KINDS = ['pair_moves', 'hip_leaves'] as const satisfies readonly MergeDivergenceKind[];
+export type RecordMove = Pick<MergeDivergenceRow, 'tyc' | 'hd' | 'gl' | 'derived'> & {
+  divergence: (typeof RECORD_MOVE_KINDS)[number];
+};
+
+export function isRecordMove<R extends MergeDivergenceRow>(row: R): row is R & RecordMove {
+  return (RECORD_MOVE_KINDS as readonly MergeDivergenceKind[]).includes(row.divergence);
+}
+
+export function withRecordMoves(rows: readonly SpineRow[], moves: readonly RecordMove[]): SpineRow[] {
   const byTyc = rowIndexByTyc(rows);
   const out = [...rows];
   for (const move of moves) {
     const from = move.tyc === null ? undefined : byTyc.get(move.tyc);
     const to = byTyc.get(move.derived);
-    if (from === undefined || out[from].hip === '' || (to !== undefined && out[to].hip !== '')) {
-      throw new Error(`pair move ${move.tyc} -> ${move.derived} names no HIP-carrying spine row, or a receiver with a HIP of its own`);
+    if (from === undefined || out[from].hip === '') {
+      throw new Error(`${move.divergence} ${move.tyc} -> ${move.derived} names no HIP-carrying spine row`);
     }
-    if (to !== undefined) {
+    if (move.divergence === 'pair_moves') {
+      if (to === undefined || out[to].hip !== '') {
+        throw new Error(`pair_moves ${move.tyc} -> ${move.derived} names no receiving spine row, or one with a HIP of its own`);
+      }
       out[to] = { ...out[to], hip: out[from].hip };
       out[from] = { ...out[from], hip: '' };
     } else {
+      if (to !== undefined) {
+        throw new Error(`hip_leaves ${move.tyc} -> ${move.derived} lands on a spine row`);
+      }
       out[from] = { ...out[from], hip: '', hd: move.hd === null ? '' : String(move.hd), gl: move.gl ?? '' };
     }
   }
