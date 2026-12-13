@@ -8,7 +8,19 @@ read every offset and flag from it. `BINARY_ELEMENT_KEYS` is the one list of
 a record's orbital elements and WDS geometry (`BinaryElements`), which the
 writer's pair and row types are built from. `encodeBinaries` turns
 `BinaryRecord`s (absent elements null) into the file's bytes; the writer and the loader's
-tests both encode through it.
+tests both encode through it. `decodeBinaries` is its inverse, every record in file
+order, throwing `BinariesParseError` (`kind` magic, version or truncated) on a buffer
+that is not a whole v1 file; the viewer's loader and the catalogue invariants
+both read the file through it.
+
+`kepler-relation.ts` (+ test) is the rule over a decoded record's fields that
+says whether it is an orbit: `keplerRelationParams` (the `FLAG_HAS_ORBIT` +
+finite-elements gate → tier and `relationToElements`' elements, null for a
+Tier-3 or malformed record) and `relationBaselineOffsetPc`, R at the record's
+`sep_pa_epoch_jd` (J2000 when it carries none). Every surface that reads a pair
+as an orbit — the viewer's walk, path layer and cards, and rule 4 of
+[the catalogue invariants](/scripts/catalog/validate/invariants/README.md) —
+asks it, so none disagrees with what the walk animates.
 
 - Header (`HEADER_SIZE`, 16 B; `HEADER_LAYOUT`): `MAGIC` (`BIN1`), uint32
   `VERSION`, uint32 record count, 4 B reserved. Little-endian throughout.

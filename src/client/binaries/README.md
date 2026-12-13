@@ -19,31 +19,23 @@ star catalog records.
 - `binaries-attachment.ts` (+ test) — `BinariesAttachment`, the shell's
   `binaries` namespace: everything that exists only once a table is
   attached, from attach to dispose ([The attachment](#the-attachment)).
-- `binaries-loader.ts` — parses the v1 `BIN1` format ([Format contract](#format-contract))
-  into a `BinariesData` struct: per-pair Kepler elements + `sep_arcsec` /
+- `binaries-loader.ts` — fetches the file and builds, over
+  `decodeBinaries` ([Format contract](#format-contract)), a `BinariesData` struct: per-pair Kepler elements + `sep_arcsec` /
   `pa_deg` for the static-placement fallback, plus the index maps
   `primaryIdxToRelations` / `secondaryIdxToRelations`. Both are
   **one-to-many** — a star can be the measured secondary of several
   primaries (α Cru C off both A and B).
-- `binary-orbit-pure.ts` — Kepler / Thiele-Innes math, no state. Tier 1
-  (`evaluateOrbitSkyAU` + `projectSkyToICRS`) gives the full 3D offset
-  including the line-of-sight component, so orbits have real depth from
-  any vantage; Tier 2 is the galactic-plane fallback
-  (`evaluateOrbitInPlaneAU` + `projectGalacticPlaneToICRS`). See
-  [Tier mapping](#tier-mapping) for why the fallback costs only the offset's
-  *direction*. `orbitNormalSky` is the plane itself —
-  `(sin i sin Ω, −sin i cos Ω, cos i)`, the Thiele-Innes basis vectors'
-  cross product — static in `t`, so no Kepler solve enters.
-- `orbit-relation-cache.ts` — `keplerRelationParams` (the has_orbit +
-  finite-elements gate → tier + elements), the per-attach cache builder
-  (`buildOrbitRelationCaches`, which adds the baseline
-  `R(sep_pa_epoch_jd)`), and the per-frame
+- `orbit-relation-cache.ts` — the per-attach cache builder
+  (`buildOrbitRelationCaches`, which caches the baseline
+  `R(sep_pa_epoch_jd)` of every record `keplerRelationParams` passes —
+  both in [`/src/catalog-format/binaries/`](/src/catalog-format/binaries/README.md)), and the per-frame
   `evaluateOrbitRelationDeltaPc` dispatch, plus `orbitMemberSlots` — the
   ascending slot set the walk can write, which [Partial re-upload](#partial-re-upload)
   diffs. Both runtime fields consume
-  it, and so do the hover / focus card formatters
-  (`../format/star-companion-format.ts`) — the gate is what stops a card
-  advertising Kepler elements for a record the walk refuses to animate.
+  it; the hover / focus card formatters
+  (`../format/star-companion-format.ts`) ask the same gate, which is what
+  stops a card advertising Kepler elements for a record the walk refuses to
+  animate.
 - `binary-orbit-field.ts` — per-frame position field. `update(t, camera,
   …)` walks `BinariesData.relations` in topological order, applies the
   LOD cascade, and rewrites the active slots of `localPositions` plus
@@ -115,7 +107,8 @@ frame's last camera write ([How the shell uses it](../scene/README.md#how-the-sh
 The v1 wire layout — header, record offsets, flag bits, and the
 outer-before-inner record order a single forward pass relies on — is
 `/src/catalog-format/binaries/`'s, which the writer imports too. The loader
-reads every offset and flag from there.
+decodes through its `decodeBinaries`, so it reads every offset and flag from
+there.
 
 ## Tier mapping
 

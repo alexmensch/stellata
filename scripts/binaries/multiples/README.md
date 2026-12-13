@@ -334,8 +334,8 @@ Three system-level mechanisms run at emit time:
   (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating for visual
-  pairs would widen the baked-vs-R(epoch) disagreement ratchet in
-  `/tests/integration/multi-star-regression.test.ts`): `q` ←
+  pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
   primary's mass) when no catalog value and no spectral estimate
   exists; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is

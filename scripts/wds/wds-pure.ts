@@ -96,6 +96,9 @@ export type WdsDedupOutcome = (typeof WDS_DEDUP_OUTCOMES)[number];
  *  secondary. A negative ρ or θ is the no-measurement sentinel (Spica). */
 export const WDS_RHO_OVERFLOW_SENTINEL_ARCSEC = 999.9;
 
+/** The summary prints ρ to one decimal, so a printed ρ stands for ±half this. */
+export const WDS_SUMM_RHO_STEP_ARCSEC = 0.1;
+
 /** A coverage drop below these means the fixed-width offsets shifted. */
 export const WDS_SUMM_PRECISE_COORD_FLOOR = 0.95;
 export const ORB6_PERIOD_COVERAGE_FLOOR = 0.90;
