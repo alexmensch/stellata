@@ -228,7 +228,7 @@ its one detail row, and gains columns when a generator finalises a value.
 | `sid` | integer | |
 | `namespace` | text | `hip`, `hd`, `hr`, `gl`, `gaia_dr3`, `tyc`, `synth`, `iau_name`, `eponym`, `printed_name`, `bayer`, `flamsteed`, `gould`, `gcvs`, `wds_component`, `alias`, `sol`, `lg`, `cloud`, `shell` |
 | `value` | text | |
-| `source` | tag | the catalogue the designation comes from |
+| `source` | tag | the catalogue the designation comes from; its value list is stellata-hhaw.62.37's |
 
 Lookup is by `(namespace, value)`, which is not unique: HD numbered both
 members of many close pairs. Every object in every state keeps its rows.
@@ -246,7 +246,7 @@ stellata-hhaw.62.37's.
 | `a_sid` | integer | primary, root anchor or host |
 | `b_sid` | integer | secondary, component or orbiter |
 | `parent_relation_id` | integer `NULL` | the outer pair a `pair` sits inside |
-| `source` | tag | |
+| `source` | tag | the judgement that made the relation; its value list is stellata-hhaw.62.9's |
 
 `pair_orbit`, keyed on `relation_id`, holds a `pair`'s elements and WDS
 geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
