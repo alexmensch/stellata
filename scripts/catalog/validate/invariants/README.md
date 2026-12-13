@@ -16,6 +16,17 @@ instead of several beads in several stages' vocabularies.
 scripts/catalog/validate/invariants/
   README.md          This design: the rules, their counts, where each test
                      lives, how a bug is filed against one.
+  violations-pure.ts The shared module: Violation, pairKey, the file's one
+    (+ test)         text form (formatViolations, parseViolations) and
+                     diffViolations, matching rows on key and reason.
+  violations-file.ts A rule's committed file: committedViolations, and
+                     writeViolations under UPDATE_SNAPSHOTS=1.
+  separation-pure.ts Rule 4's rows over its inputs (separationViolations).
+    (+ test)
+  separation-inputs.ts
+                     Rule 4's inputs read off the built artifacts.
+  separation.test.ts Rule 4 against public/ and build/: diff and pin.
+  separation.tsv     Rule 4's violations file.
 ```
 
 Each catalogue rule's test lands here with its test bead
@@ -38,9 +49,10 @@ Every catalogue rule has one **violations file**,
 violating record or pair, keyed on the record's SID (or the pair's two SIDs,
 in byte order) with the reason code and the measured values that make it a
 violation. Rules share one pure module that reads the built artifacts,
-computes a rule's rows and diffs them against its file; each rule adds one
-entry to it. The files are written by the tests' update mode
-(`vitest --update`, through that module), never by a pipeline step: a step
+computes a rule's rows and diffs them against its file; each rule adds its
+own rows function and test. The files are written by the tests' update mode
+(`UPDATE_SNAPSHOTS=1 pnpm vitest run <test>`, through `writeViolations`), never
+by a pipeline step: a step
 with committed outputs would be gated a second time by the pipeline's
 committed-output check
 ([`--verify-committed`](../../../pipeline/README.md)), so the test stays
@@ -173,18 +185,36 @@ listing moves it to a secondary.
   violation even when its projected separation is right. A WDS separation is
   measured on the sky, and the true separation is larger by a factor the
   orientation hides, so the WDS half bounds depth by the pair's combined
-  distance error rather than by the separation. Both allowances are set from
-  the measured distribution when the test lands, never picked.
-- **Reads:** `catalog.bin` positions, `binaries.bin` relations and elements,
-  `multiples.tsv` separations.
-- **Folds in:** retires `KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS` (orbit pairs
-  whose baked placement misses R(epoch) by more than 0.5·a,
-  `tests/integration/multi-star-regression.test.ts`) into the orbit half of
-  this count. The overlap gate's named pairs
+  distance error rather than by the separation.
+- **Allowances** (owner A1–D1, `stellata-hooj.62.6`). Neither measured
+  distribution has a gap, so each allowance is the resolution of what is
+  compared, and the float32 resolution of two stored positions (one ulp per
+  axis at the larger coordinate, `offsetResolutionPc`) is in every one:
+  - **Orbit pairs**, every `binaries.bin` relation `keplerRelationParams`
+    passes: the baked offset against R at `sep_pa_epoch_jd`, float32 only.
+    A collocated bake counts (`orbit.collocated`); a Tier-2 pair, whose
+    direction is a convention, is judged on its distance from the primary
+    alone (`orbit.distance`).
+  - **WDS pairs**, every other pair `build/catalog-pair-ends.json` draws
+    both ends of, positions moved by their own velocities to the WDS epoch.
+    On the sky (`wds.sky`): half the summary's printed ρ step
+    (`WDS_SUMM_RHO_STEP_ARCSEC`, `/scripts/wds/`). In depth: a secondary
+    with its own parallax gets `COHERENCE_RADIAL_SIGMA` times the pair's
+    combined own-parallax distance error (`wds.depth`), read from coherence
+    lineage's `own_sigma_pc`
+    ([Coherence lineage](../../multiplicity/README.md#coherence-lineage)),
+    a primary with none contributing nothing, as in coherence; one with no
+    parallax has no measured depth and gets float32 only
+    (`wds.depth-unmeasured`).
+- **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
+  relations and elements, `build/catalog-pair-ends.json`, `multiples.tsv`
+  separations and epochs, coherence lineage and `allocation.sids`.
+- **Folds in:** the multi-star regression's count of orbit pairs baked more
+  than 0.5·a off R(epoch) is the orbit half of this count. The overlap gate's named pairs
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at
   their stated separation from their own anchor.
-- **Test bead:** `stellata-hooj.62.6`.
+- **Test:** `separation.test.ts`.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 
