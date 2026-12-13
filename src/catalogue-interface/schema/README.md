@@ -109,6 +109,8 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `v_mag_sol_source` | tag `NULL` | `V_VIA_VALUES` |
 | `av_sol_j2016` | float64 `NULL` | the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) A_V de-extinction removed, integrated through the encoded grid the runtime samples ([Build-time de-extinction](/scripts/catalog/distance/dust/README.md)); only the stretch of the line inside the cube contributes, so a line that misses it removed zero; NULL on no light |
 | `absmag` | float64 `NULL` | intrinsic, de-extincted — vantage-free; the viewer re-adds extinction per frame |
+| `absmag_route` | `v-and-distance` \| `curated` \| `own` \| `dmag-imputed` \| `wds-mag` \| `spectral` \| `anchor-collocated` `NULL` | where it came from: apparent V at the stored distance (a walked star, and a held record re-curated onto its anchor's distance), the Sun's curated value, or a companion's `CompanionAbsmag` source ([Companion promotion](/scripts/catalog/companions/README.md)); NULL on no light |
+| `absmag_adjustment` | `blend-split` \| `anchor-dimmed` \| `anchor-re-split` `NULL` | the post-pass that last rewrote it ([post-passes](/scripts/catalog/companions/post-passes/README.md)); NULL when none did |
 | `ci` | float64 `NULL` | intrinsic B−V |
 | `ci_source` | tag `NULL` | `CI_VIA_VALUES` |
 | `spectral_class` | `mk` \| `carbon` \| `wolf-rayet` \| `white-dwarf` `NULL` | NULL is unknown |
