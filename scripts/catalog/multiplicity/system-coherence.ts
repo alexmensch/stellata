@@ -10,6 +10,7 @@ import { wdsRootOf } from '../../binaries/component-tokens-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
+import { ownParallaxDistance, type ParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
 
@@ -140,29 +141,6 @@ function anchorEvidence(
     };
   }
   return { tier: 'inherited', fracError: null };
-}
-
-/** Best available (distance_pc, sigma_pc) measurement for the record,
- *  independent of which override chain set its catalog distance: any
- *  Gaia 5p parallax first (quality-flagged or not — the σ carries the
- *  quality), then HIP2. Null when neither exists — an inherited or
- *  position-matched distance with no error model. */
-type PlxDistance = { readonly distPc: number; readonly sigmaPc: number };
-
-function parallaxDistanceWithError(star: WalkedStar, sources: CoherenceSources): PlxDistance | null {
-  const invert = (plxMas: number | null, errMas: number | null) =>
-    plxMas !== null && plxMas > 0
-      ? {
-        distPc: 1000 / plxMas,
-        sigmaPc: errMas !== null ? (1000 * errMas) / (plxMas * plxMas) : 0,
-      }
-      : null;
-  const g = star.gaiaSourceId !== null
-    ? sources.gaiaAstrometry.get(star.gaiaSourceId) : undefined;
-  const fromGaia = g !== undefined ? invert(g.parallaxMas, g.parallaxErrorMas) : null;
-  if (fromGaia !== null) return fromGaia;
-  const h = star.hip !== null ? sources.hip2.get(star.hip) : undefined;
-  return h !== undefined ? invert(h.plxMas, h.plxErrorMas) : null;
 }
 
 type Position = Pick<WalkedStar, 'x' | 'y' | 'z'>;
@@ -318,8 +296,8 @@ export function systemCoherenceVerdicts(
     };
     const undecided = (): number[] => [...members.keys()]
       .filter((idx) => idx !== anchor.idx && !processed.has(idx));
-    const plxOf = new Map<number, PlxDistance | null>(
-      [anchor.idx, ...undecided()].map((idx) => [idx, parallaxDistanceWithError(stars[idx], sources)]),
+    const plxOf = new Map<number, ParallaxDistance | null>(
+      [anchor.idx, ...undecided()].map((idx) => [idx, ownParallaxDistance(stars[idx], sources)]),
     );
     const ownSigmaPc = new Map<number, number>();
     for (const [idx, plx] of plxOf) if (plx !== null) ownSigmaPc.set(idx, plx.sigmaPc);
