@@ -191,10 +191,12 @@ sub-letters across their pair rows ([Invariants](/scripts/catalog/lineage/README
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 
-`RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 2 s: 97,386 rows came to 1,032,005
+`RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 97,386 rows came to 1,032,005
 bytes gzipped in 173–196 ms across two runs, neither diffing against a
-baseline (2026-11-16). The time budget keeps its siblings' 2 s: write times
-swing under machine load (stellata-hhaw.66.1).
+baseline (2026-11-16). The 3 s is CI's: diffing against a baseline there, the
+diff phase alone takes 1.14–1.62 s and the stage 1,709–2,214 ms across four
+runs (2026-12-13, owner H1 on `stellata-hooj.62.6`); `stellata-hhaw.66.2` owns
+the mechanism every stage's time limit moves to.
 
 ## Choices the outputs rest on
 

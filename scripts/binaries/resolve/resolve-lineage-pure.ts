@@ -22,7 +22,7 @@ import { componentSides, resolveViaOf, valueOf, type ResolvedComponent } from '.
 import type { Stage2Result } from './resolve-pairs';
 import { RESOLVE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const RESOLVE_LINEAGE_BUDGET = { gzipBytes: 1_200_000, writeMs: 2_000 };
+export const RESOLVE_LINEAGE_BUDGET = { gzipBytes: 1_200_000, writeMs: 3_000 };
 
 type BoundTier = ReturnType<typeof resolveViaOf>;
 
