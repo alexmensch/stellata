@@ -82,7 +82,7 @@ seen ([Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff)).
 | Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.34 / 0.69 ms | 13.1 / 26.3 ms | — |
 | Diff against the baseline | ~11 s, today's merge-join summed over the build logs' stage diffs, against an unchanged baseline and without membership's and classic-ids' | 31 s by merge; 97 s by `EXCEPT` | 8.9 s by `EXCEPT ALL` | — |
 | Same bytes twice | yes | yes | **no**: ~100 header bytes differ every write, one thread or eight | yes, one DuckDB version |
-| Bytes move with the library alone | zlib's level-1 output | yes: header bytes 96–99 | yes: version string in the header | yes: `created_by` names the DuckDB build |
+| Bytes move with the library alone | zlib's level-1 output | yes: the header records the library version at bytes 96–99; other bytes may move too | yes: version string in the header | yes: `created_by` names the DuckDB build |
 
 Today `trace` takes about 48 s for one star; every store answers in
 milliseconds once open.
