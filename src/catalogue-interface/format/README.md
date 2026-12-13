@@ -175,12 +175,21 @@ entry at 421.0 MiB, the size GitHub reports):
 | With the build store beside today's lineage files (the shadow build) | 624 MiB | 877 MiB |
 | With the build store in place of them (after the switchover) | 467 MiB | 721 MiB |
 
-The published store is not built yet. Its upper bound, every declared star
-column filled with random values over every `star` row of the SID ledger
-(the [published schema](../schema/README.md#detail-tables--one-per-kind)'s
-count), 1.1M objects, today's
-1.5M designations and 150,000 relations, is 396 MiB and 254 MiB compressed;
-real values, with their NULLs and repeats, compress further. CI keeps only
+The published store is not built yet. Its upper bound fills every declared
+column of the star table with random values, over these counts:
+
+- stars: the `star` rows of `data/sid/ledger.tsv` (the
+  [published schema](../schema/README.md#detail-tables--one-per-kind)'s
+  count);
+- objects: 987,600, every row of `data/sid/ledger*.tsv`;
+- designations: 1,535,305, the build store's `identifier` rows;
+- relations: 158,415, the pairs stage's distinct keys, each taken as a
+  relation.
+
+The star table's 24 float64 columns hold random doubles and its 23 others
+small integers, none NULL; `objects` and `relations` have every column
+filled, `identifiers` and `relations` their indexes. It is 390 MiB, 253 MiB
+compressed; real values, with their NULLs and repeats, compress further. CI keeps only
 main's newest saved build (stellata-hhaw.62.44), so the larger entries fit
 under the limit; no per-entry budget is set.
 
