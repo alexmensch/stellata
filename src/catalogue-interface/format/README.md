@@ -119,9 +119,9 @@ run-to-run diff has seen
 | Compressed as the CI cache stores it | — | 202 MiB | — | — |
 | Write, wall | 10 s, from the TSV | 73 s on the idle M6 (118 s with other builds running); 141.1 s and 141.6 s, two runs on the runner | 73 s | 3 s, from DuckDB |
 | Peak memory writing | — | V8 heap within a 64 MiB cap; 712–736 MiB resident on the runner | — | — |
-| Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.26 / 0.40 ms; 0.75 / 0.89 ms on the runner | 12.9 / 14.6 ms | 93 / 97 ms |
-| Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.26 / 0.56 ms | 13.1 / 26.3 ms | — |
-| Trace by key, median / p95 | — | 0.18 / 0.27 ms | — | — |
+| Trace by SID, median / p95 | 1.4 / 2.1 ms, after a 3.3 s index load per process | 0.24 / 0.28 ms; 0.32 / 0.37 ms on the runner | 12.9 / 14.6 ms | 93 / 97 ms |
+| Trace by identifier, median / p95 | 1.5 / 3.4 ms, after the same load | 0.25 / 0.53 ms; 0.33 / 0.69 ms on the runner | 13.1 / 26.3 ms | — |
+| Trace by key, median / p95 | — | 0.17 / 0.26 ms; 0.24 / 0.35 ms on the runner | — | — |
 | Diff against the baseline | 10.7 s, today's merge-join summed over the build log's stage diffs, against an unchanged baseline and without membership's and classic-ids' | 29.5 s by merge, every stage and params table; 24.6 s without membership's and classic-ids' | 8.9 s by `EXCEPT ALL` | — |
 | Same bytes twice | yes | yes | **no**: ~100 header bytes differ every write, one thread or eight | yes, one DuckDB version |
 | Bytes move with the library alone | zlib's level-1 output | yes: the header records the library version at bytes 96–99; other bytes may move too | yes: version string in the header | yes: `created_by` names the DuckDB build |
