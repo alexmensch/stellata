@@ -18,7 +18,8 @@ scripts/catalog/validate/invariants/
                      lives, how a bug is filed against one.
   violations-pure.ts The shared module: Violation, pairKey, the file's one
     (+ test)         text form (formatViolations, parseViolations) and
-                     diffViolations, matching rows on key and reason.
+                     diffViolations, matching rows on key, subject and
+                     reason.
   violations-file.ts A rule's committed file: committedViolations, and
                      writeViolations under UPDATE_SNAPSHOTS=1.
   separation-pure.ts Rule 4's rows over its inputs (separationViolations).
@@ -47,10 +48,12 @@ beside the pipeline they constrain.
 Every catalogue rule has one **violations file**,
 `scripts/catalog/validate/invariants/<rule>.tsv`, committed: one row per
 violating record or pair, keyed on the record's SID (or the pair's two SIDs,
-in byte order) with the reason code and the measured values that make it a
-violation. Rules share one pure module that reads the built artifacts,
-computes a rule's rows and diffs them against its file; each rule adds its
-own rows function and test. The files are written by the tests' update mode
+in byte order), with a subject naming the stated fact it was measured against
+where one record or pair answers to several (empty otherwise), the reason code
+and the measured values that make it a violation. Rules share one pure module
+for the file's text form and its diff (`violations-pure.ts`); each rule adds a
+module reading its inputs off the built artifacts, a rows function over them
+and a test. The files are written by the tests' update mode
 (`UPDATE_SNAPSHOTS=1 pnpm vitest run <test>`, through `writeViolations`), never
 by a pipeline step: a step
 with committed outputs would be gated a second time by the pipeline's
