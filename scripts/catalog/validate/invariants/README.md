@@ -198,7 +198,10 @@ listing moves it to a secondary.
   - **WDS pairs**, every other pair `build/catalog-pair-ends.json` draws
     both ends of, positions moved by their own velocities to the WDS epoch.
     On the sky (`wds.sky`): half the summary's printed ρ step
-    (`WDS_SUMM_RHO_STEP_ARCSEC`, `/scripts/wds/`). In depth: a secondary
+    (`WDS_SUMM_RHO_STEP_ARCSEC`, `/scripts/wds/`). In depth, measured as the
+    two members' distance difference: d·(sec θ − 1) for the drawn sky angle
+    θ (`placementSpreadPc`), the spread between placing a companion on the
+    sphere and on the tangent plane at the primary's distance, plus: a secondary
     with its own parallax gets `COHERENCE_RADIAL_SIGMA` times the pair's
     combined own-parallax distance error (`wds.depth`), read from coherence
     lineage's `own_sigma_pc`

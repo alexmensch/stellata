@@ -9,7 +9,7 @@ import { CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catal
 import { COHERENCE_RADIAL_SIGMA } from '../../multiplicity/system-coherence';
 import { WDS_SUMM_RHO_STEP_ARCSEC } from '../../../wds/wds-pure';
 import {
-  offsetResolutionPc, SEPARATION_REASONS, separationViolations, type PlacedRecord, type SeparationInputs, type WdsPair,
+  offsetResolutionPc, placementSpreadPc, SEPARATION_REASONS, separationViolations, type PlacedRecord, type SeparationInputs, type WdsPair,
 } from './separation-pure';
 
 const D = 50;
@@ -102,6 +102,15 @@ describe('rule 4, WDS pairs', () => {
     expect(run({ records: [PRIMARY, secondary(2, 5, 0.99 * bound)], wdsPairs: [wds(1, 5)], ownSigmaPc: sigma })).toEqual([]);
     expect(reasons({ records: [PRIMARY, secondary(2, 5, 1.01 * bound)], wdsPairs: [wds(1, 5)], ownSigmaPc: sigma }))
       .toEqual([SEPARATION_REASONS.wdsDepth]);
+  });
+
+  it('reads a companion placed on the sphere or on the tangent plane at its primary\'s distance as no depth', () => {
+    const theta = 1000 * ARCSEC_TO_RAD;
+    const onTangent = still(2, D, D * Math.tan(theta));
+    expect(Math.hypot(onTangent.x, onTangent.y) - D).toBeCloseTo(placementSpreadPc(D, theta), 12);
+    for (const s of [secondary(2, 1000), onTangent]) {
+      expect(run({ records: [PRIMARY, s], wdsPairs: [wds(1, 1000)] })).toEqual([]);
+    }
   });
 
   it('allows a component with no distance of its own no depth beyond float32 resolution', () => {

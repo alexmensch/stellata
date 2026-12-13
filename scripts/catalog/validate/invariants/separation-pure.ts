@@ -66,6 +66,15 @@ export function offsetResolutionPc(a: Vec3, b: Vec3): number {
   return Math.sqrt(3) * float32Ulp(m);
 }
 
+/** d·(sec θ − 1): how far apart in distance two placements of one sky offset θ
+ *  at distance d can sit, on the sphere and on the tangent plane, as the
+ *  promotion and coherence passes each place a companion. Written through
+ *  sin²(θ/2) so it does not cancel at arcsecond θ. */
+export function placementSpreadPc(distancePc: number, thetaRad: number): number {
+  const half = Math.sin(thetaRad / 2);
+  return (distancePc * 2 * half * half) / Math.cos(thetaRad);
+}
+
 const at = (r: PlacedRecord, dtYr: number): Vec3 => ({ x: r.x + r.vx * dtYr, y: r.y + r.vy * dtYr, z: r.z + r.vz * dtYr });
 const norm = (v: Vec3): number => Math.hypot(v.x, v.y, v.z);
 const minus = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
@@ -114,7 +123,8 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     const s = at(sr, dt);
     const resolutionPc = offsetResolutionPc(p, s);
     const distancePc = norm(p);
-    const skyArcsec = angleBetweenRad(p.x, p.y, p.z, s.x, s.y, s.z) / ARCSEC_TO_RAD;
+    const thetaRad = angleBetweenRad(p.x, p.y, p.z, s.x, s.y, s.z);
+    const skyArcsec = thetaRad / ARCSEC_TO_RAD;
     const skyAllowance = WDS_SUMM_RHO_STEP_ARCSEC / 2 + resolutionPc / distancePc / ARCSEC_TO_RAD;
     const skyMiss = Math.abs(skyArcsec - w.sepArcsec);
     if (skyMiss > skyAllowance) row(pr, sr, SEPARATION_REASONS.wdsSky, w.systemId, 'arcsec', skyMiss, skyAllowance);
@@ -122,7 +132,7 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     const depthPc = Math.abs(norm(s) - distancePc);
     const sigmaS = inputs.ownSigmaPc.get(sr.sid);
     const measured = sigmaS !== undefined;
-    const depthAllowancePc = resolutionPc
+    const depthAllowancePc = resolutionPc + placementSpreadPc(distancePc, thetaRad)
       + (measured ? COHERENCE_RADIAL_SIGMA * Math.hypot(sigmaS, inputs.ownSigmaPc.get(pr.sid) ?? 0) : 0);
     if (depthPc > depthAllowancePc) {
       const reason = measured ? SEPARATION_REASONS.wdsDepth : SEPARATION_REASONS.wdsDepthUnmeasured;
