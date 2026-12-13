@@ -168,6 +168,10 @@ describe('classic-ids-parse / Tycho-2 HD corrections', () => {
     ]);
   });
 
+  it('throws on a second row for one entry', () => {
+    expect(() => corrections('1-381-1\t224700\tsimbad\n1-381-1\t172167\tsimbad\n')).toThrow(/TYC 1-381-1's HD twice/);
+  });
+
   it('throws on an unknown authority or a missing HD', () => {
     expect(() => corrections('1-381-1\t224700\thearsay\n')).toThrow(/authority/);
     expect(() => corrections('1-381-1\t\tsimbad\n')).toThrow(/no hd/);

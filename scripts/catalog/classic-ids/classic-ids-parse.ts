@@ -55,9 +55,13 @@ export interface Tyc2HdCorrection {
 
 export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdCorrection[] {
   const out: Tyc2HdCorrection[] = [];
+  const seen = new Set<string>();
   for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'authority'] as const, comments: true }, text)) {
+    const tyc = row.requiredText('tyc');
+    if (seen.has(tyc)) row.fail(`states TYC ${tyc}'s HD twice`);
+    seen.add(tyc);
     out.push({
-      tyc: row.requiredText('tyc'),
+      tyc,
       hd: row.int('hd') ?? row.fail('no hd'),
       authority: row.oneOf('authority', TYC_HD_AUTHORITIES),
     });
