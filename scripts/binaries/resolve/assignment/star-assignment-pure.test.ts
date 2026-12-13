@@ -48,6 +48,20 @@ describe('sourceOwner', () => {
     expect(owner(a.sourceOwner(WDS, '2'))).toEqual({ letter: 'B', rank: 'position', confirmed: true });
   });
 
+  it('places a row\'s primary at the row\'s own coordinate over a chained prediction (07097+6045 B)', () => {
+    const bAt = { raDeg: 180 + 3 / ARCSEC_PER_DEG, decDeg: 0 };
+    const pairs = [row('AB', 180, 90), row('BC', 6, 90, { precise: bAt })];
+    const a = assignment({ pairs, idx: { srcToAstrometry: astrometryMap([biAstro('1', 3, 0), biAstro('2', 9, 0)]) } });
+    expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'B', rank: 'position', confirmed: true });
+    expect(owner(a.sourceOwner(WDS, '2'))).toEqual({ letter: 'C', rank: 'position', confirmed: true });
+  });
+
+  it('ignores a row\'s coordinate that repeats another letter\'s (Rigel\'s BC row on A)', () => {
+    const pairs = [row('AB', 9.4, 180), row('BC', 0.1, 30)];
+    const a = assignment({ pairs, idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, -9.4)]) } });
+    expect(owner(a.sourceOwner(WDS, '1'))?.letter).toBe('B');
+  });
+
   it('gives a source over a pair Gaia cannot split to the pair\'s primary', () => {
     const a = assignment({ pairs: [row('AB', 0.5, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0.25, 0)]) } });
     expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'A', rank: 'blend_primary', confirmed: true });

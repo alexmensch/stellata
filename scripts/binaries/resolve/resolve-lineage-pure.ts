@@ -33,6 +33,7 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
   ccdm_hip: 'The component\'s Gaia source came through a CCDM sibling HIP near its WDS position.',
   position_pm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.',
   position_nopm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating no proper motion.',
+  position_reassigned: 'The component\'s Gaia source is one another route found for a different letter of the system, which the star-to-letter assignment places on this component by a measured position.',
   unresolved: 'The component has no Gaia source: every tier missed, or the audit unbound it.',
 };
 
@@ -206,15 +207,13 @@ const AMBIGUOUS_LETTER_SOURCES = new Map([
     'Aa,L', 'Aa,M', 'Aa,N', 'Aa,O', 'Aa,P', 'Aa,Q', 'Aa,R', 'Aa,S', 'Aa,T', 'Aa,U',
   ].map((components) => [components, 'Aa'] as const)),
   ...conflictRows('06156+6609', 'BC on two Gaia sources, neither decisive against its offset from A', [['A,BC', 'BC'], ['BC,D', 'BC']]),
-  ...conflictRows('18386+3046', 'C on two Gaia sources, neither decisive against its offset from A', [['AC', 'C'], ['CD', 'C']]),
 ]);
 
 const AMBIGUOUS_SOURCE_LETTERS = new Map([
-  ...conflictRows('13401-6033', 'B and Cb on one Gaia source, neither decisive against its offset from Ca', [
-    ['AB', 'B'], ['B,Ca', 'B'], ['Ca,Cb', 'Cb'],
-  ]),
-  ...conflictRows('20588-0921', 'C and D on one Gaia source, neither decisive against its offset from A', [
-    ['AB,C', 'C'], ['CE', 'C'], ['AB,D', 'D'], ['DE', 'D'], ['DF', 'D'],
+  ...conflictRows('04551-0033', 'A and B on one Gaia source, neither decisive against its offset from AB', [['AB', 'A'], ['BC', 'B']]),
+  ...conflictRows('10444-6000', 'Aa, Ab and Ad on one Gaia source, neither decisive against its offset from A', [
+    ['Aa,Ab', 'Ab'], ['Aa,Ac', 'Aa'], ['Aa,Ac', 'Ac'], ['Aa,Ad', 'Ad'],
+    ['Aa1,Aa2', 'Aa1'], ['Aa1,Aa2', 'Aa2'], ['Ab1,Ab2', 'Ab1'], ['Ab1,Ab2', 'Ab2'],
   ]),
   ...conflictRows('01516+8022', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['AC', 'C']]),
   ...conflictRows('07366-1429', 'O and T on one Gaia source, neither decisive against its offset from A', [['AT', 'T'], ['GO', 'O']]),

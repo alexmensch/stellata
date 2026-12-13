@@ -4,7 +4,7 @@ import { isComponentToken } from './component-tokens-pure';
 
 export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
-  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
+  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
   'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'athyg_position', 'unresolved', 'system_inherited',

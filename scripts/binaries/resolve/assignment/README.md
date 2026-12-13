@@ -19,13 +19,17 @@ scripts/binaries/resolve/assignment/
 
 ## Where a letter sits
 
-Per system, the most canonical pair primary sits at its row's WDS precise
-coordinate (J2000); every other letter is placed from it along the pair
-rows' last measured (ρ, θ), breadth first, neighbours in anchor-rank order.
-A letter's primary sub-letter (`A` → `Aa` → `Aa1`) sits on it. Letters a
-row joins at ρ ≤ 2″ (`STAR_POSITION_TOLERANCE_ARCSEC`), or at ρ = 0 or
-unmeasured, are one star to Gaia: a **blend group**, whose most canonical
-letter is its primary.
+Per system, letters are placed by measurement first: the most canonical
+pair primary at its row's WDS precise coordinate (J2000), then each other
+row's primary at that row's own coordinate, unless it lies within 2″ of a
+letter already placed outside its line (Rigel's BC row repeats A's
+coordinate). Every other letter is placed from the nearest placed one along
+the pair rows' last measured (ρ, θ), breadth first, neighbours in
+anchor-rank order: a wide pair's 1° θ alone is 3″ at 184″ (07097+6045 AB),
+so a chain never outranks a measured coordinate. A letter's primary
+sub-letter (`A` → `Aa` → `Aa1`) sits on it. Letters a row joins at ρ ≤ 2″
+(`STAR_POSITION_TOLERANCE_ARCSEC`), or at ρ = 0 or unmeasured, are one star
+to Gaia: a **blend group**, whose most canonical letter is its primary.
 
 A star's position (a Gaia source's, or a HIP's HIP2 position, both carried
 to J2000) **decides** a letter when it lies within 2″ of it and at most half

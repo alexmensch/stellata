@@ -21,7 +21,7 @@ import {
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { buildStarAssignment, type AssignmentInputs, type StarAssignment } from './assignment/star-assignment-pure';
+import { buildStarAssignment, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
 import { starBinder, type StarBinder } from './star-value-pure';
 
 export interface CascadeInputs {
@@ -41,14 +41,38 @@ export function stage2Binder(inputs: AssignmentInputs): { assignment: StarAssign
 }
 
 export function resolveCascade(
-  inputs: CascadeInputs, binder: StarBinder,
+  inputs: CascadeInputs, binder: StarBinder, refused: readonly Stage2Refusal[],
 ): { pairs: readonly DecomposedPair[]; refusals: readonly Stage2Refusal[] } {
   const first = decompose(inputs.pairs, (pair, token, isPrimary) => unresolvedComponent(pair, token, isPrimary));
   const orb6 = resolveViaOrb6(first, groupOrb6ByPair(inputs.orb6), inputs.indices, binder);
   const simbad = resolveViaSimbad(orb6.pairs, inputs.simbadWdsXids, binder);
   const ccdm = resolveViaCcdm(simbad, inputs.indices, binder);
   const position = resolveViaPosition(ccdm, inputs.manifestStars, binder);
-  return { pairs: propagateIdentities(position, binder), refusals: orb6.refused };
+  const reassigned = reassignRefusedSources(position, refused, binder);
+  return { pairs: propagateIdentities(reassigned, binder), refusals: orb6.refused };
+}
+
+/** A measured owner's ranks: a refused source these place goes to that letter. */
+const MEASURED: ReadonlySet<OwnerRank> = new Set(['hipparcos_reference', 'hipparcos_geometry', 'position']);
+
+/** README.md#one-star-value: a source a route found for the wrong letter binds to the letter a measurement gives it. */
+function reassignRefusedSources(
+  pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], binder: StarBinder,
+): readonly DecomposedPair[] {
+  const bySystemLetter = new Map<string, { gaia: string; hip: number | null }>();
+  for (const r of refused) {
+    if (r.gate !== 'star_of_other_letter' || r.gaia === null || !MEASURED.has(r.owner.rank)) continue;
+    const key = `${r.pair.wdsId}\t${r.owner.letter}`;
+    if (!bySystemLetter.has(key)) bySystemLetter.set(key, { gaia: r.gaia, hip: r.hip });
+  }
+  const w = working(pairs);
+  for (const { pair, primary, secondary } of w.pairs) {
+    for (const c of [primary, secondary]) {
+      const found = c.gaia === null ? bySystemLetter.get(`${c.wdsId}\t${c.component}`) : undefined;
+      if (found !== undefined) binder.bind(c, { ...found, via: 'position_reassigned' }, { pair, component: c.component });
+    }
+  }
+  return w.pairs;
 }
 
 /** A HIP Stage 2 holds on a Hipparcos letter no measurement translated into WDS's. */
@@ -92,7 +116,7 @@ function unconfirmedHips(pairs: readonly DecomposedPair[], assignment: StarAssig
 
 export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   const { assignment, binder, refusals } = stage2Binder(reference);
-  const cascade = resolveCascade(reference, binder);
+  const cascade = resolveCascade(reference, binder, refusals);
   const seeds = seedSynthesizedComponentBindings(
     cascade.pairs, [...reference.synthesizedOrb6Pairs, ...reference.synthesizedMscPairs], binder,
   );

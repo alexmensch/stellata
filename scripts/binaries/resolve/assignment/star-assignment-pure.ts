@@ -110,9 +110,7 @@ function reversed(o: MeasuredOffset): MeasuredOffset {
   return { rhoArcsec: o.rhoArcsec, thetaDeg: pyMod(o.thetaDeg + 180, 360) };
 }
 
-/** Letters placed from the system's most canonical primary at the precise
- *  coordinate along its pair rows' measured offsets; a letter's primary
- *  sub-letter sits on it. */
+/** README.md#where-a-letter-sits */
 function systemGeometry(rows: readonly WdsPair[]): SystemGeometry {
   const adj = new Map<string, Map<string, MeasuredOffset>>();
   const parent = new Map<string, string>();
@@ -123,7 +121,7 @@ function systemGeometry(rows: readonly WdsPair[]): SystemGeometry {
       if (!n.has(y)) n.set(y, v);
     }
   };
-  let anchor: { token: string; at: SkyPosition } | null = null;
+  const measured: { token: string; at: SkyPosition }[] = [];
   for (const row of rows) {
     const tokens = pairComponentTokens(row.components);
     if (tokens === null) continue;
@@ -140,22 +138,26 @@ function systemGeometry(rows: readonly WdsPair[]): SystemGeometry {
     const offset = measuredOffset(row);
     if (offset === null || offset.rhoArcsec <= STAR_POSITION_TOLERANCE_ARCSEC) union(parent, p, s);
     if (offset !== null) link(p, s, offset);
-    if (row.precise !== null && isSingleLetterToken(p) && (anchor === null || compareAnchorRank(p, anchor.token) < 0)) {
-      anchor = { token: p, at: row.precise };
-    }
+    if (row.precise !== null && isSingleLetterToken(p)) measured.push({ token: p, at: row.precise });
   }
+  measured.sort((a, b) => compareAnchorRank(a.token, b.token));
   const positions = new Map<string, SkyPosition>();
-  if (anchor !== null) {
-    positions.set(anchor.token, anchor.at);
-    const queue = [anchor.token];
-    for (let head = 0; head < queue.length; head++) {
-      const at = queue[head];
-      const nbrs = [...(adj.get(at) ?? [])].sort(([a], [b]) => compareAnchorRank(a, b));
-      for (const [nbr, o] of nbrs) {
-        if (positions.has(nbr)) continue;
-        positions.set(nbr, o.rhoArcsec === 0 ? positions.get(at)! : predictSecondaryPosition(positions.get(at)!, o));
-        queue.push(nbr);
-      }
+  const near = (a: SkyPosition, b: SkyPosition) => angularSeparationArcsec(
+    unitVectorFromRaDec(a.raDeg, a.decDeg), unitVectorFromRaDec(b.raDeg, b.decDeg),
+  ) <= STAR_POSITION_TOLERANCE_ARCSEC;
+  for (const { token, at } of measured) {
+    if (positions.has(token)) continue;
+    if ([...positions].some(([t, p]) => !holdsAsOwn(t, token) && !holdsAsOwn(token, t) && near(p, at))) continue;
+    positions.set(token, at);
+  }
+  const queue = [...positions.keys()];
+  for (let head = 0; head < queue.length; head++) {
+    const at = queue[head];
+    const nbrs = [...(adj.get(at) ?? [])].sort(([a], [b]) => compareAnchorRank(a, b));
+    for (const [nbr, o] of nbrs) {
+      if (positions.has(nbr)) continue;
+      positions.set(nbr, o.rhoArcsec === 0 ? positions.get(at)! : predictSecondaryPosition(positions.get(at)!, o));
+      queue.push(nbr);
     }
   }
   const blendPrimary = new Map<string, string>();

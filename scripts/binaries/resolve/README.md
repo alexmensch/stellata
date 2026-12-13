@@ -89,7 +89,10 @@ every pass takes `DecomposedPair`s and returns new ones:
 1. `decompose` splits each pair row into two unbound components, pairs in
    `ReferenceCatalogs.pairs` order, primary then secondary;
    `resolveViaOrb6` binds primaries through ORB6's HIP.
-2. `resolveViaSimbad`, `resolveViaCcdm`, `resolveViaPosition`.
+2. `resolveViaSimbad`, `resolveViaCcdm`, `resolveViaPosition`; then
+   `reassignRefusedSources`: a source a route found for one letter that a
+   measured position (not SIMBAD alone) gives another binds to that letter's
+   unbound components as `position_reassigned`.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner
@@ -183,8 +186,8 @@ and `contested` label however many components it weighed. The keys keep their
 names in the snapshot's `resolve` block ([Counts](#counts)).
 
 `RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
-for the 38 rows it names, from 8 conflicts, 20 of them 10444-6000's Aa across
-its pair rows ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
+for the 38 rows it names, from 7 conflicts, 28 of them 10444-6000's Aa and its
+sub-letters across their pair rows ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 
@@ -296,6 +299,7 @@ component carries a source without a tier, and `gaia_resolve_rate`
 | `simbad_xid` | The component is in `data/simbad/simbad_wds_xids.tsv` — SIMBAD's curated `(WDS-J id, component letter) → (Gaia DR3 source_id, HIP)` map. Reaches sub-arcsec components that ORB6 doesn't enumerate (η Cas A/B/C, ξ UMa A/B, ζ Cnc A/B/C, α Cen A/B/Proxima). |
 | `ccdm_hip` | The pair's WDS id matches a Hipparcos CCDM identifier; one of the CCDM-sibling HIPs sits within 10″ of the WDS precise coord, each HIP placed by its Hipparcos-2 row (PM-propagated from J1991.25), else its cross-walked Gaia source. Routes that HIP through Gaia's HIP cross-walk, then the manifest; candidates are offered nearest first, and the first the assignment admits binds (Rigel's BC row sits 9.4″ from HIP 24436, which the assignment gives A, so B and C take nothing from it). A carried HIP among the candidates is offered alone. |
 | `position_pm` / `position_nopm` | The component's WDS position (a primary's precise coord, a secondary's (ρ, θ) prediction) matches a membership manifest star within 2″ ([The position match](#the-position-match)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the source that placed the star states a proper motion, `position_nopm` when it does not. A matched star with no Gaia source binds only its HIP. |
+| `position_reassigned` | A source a route found for another letter of the system, which the star-to-letter assignment places on this component by Hipparcos's record or a measured position: 05295+3540's SIMBAD cross-IDs give A's star to B and B's to A, and each takes the other's. |
 | `unresolved` | All strategies missed. The component still binds a HIP whenever any tier surfaced one — Stage 3's HIP2 long-baseline fallback can attach astrometry to a Gaia-source-less Sirius A or α Cen B from the bare HIP. |
 
 Before any tier runs, Stage 1's `buildIndices` applies a one-sided
