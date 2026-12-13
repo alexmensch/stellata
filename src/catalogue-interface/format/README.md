@@ -168,14 +168,11 @@ Measured on the runner from main's saved build, compressed as
 `actions/cache` does (`zstd -T0 --long=30`, which reproduces today's
 entry at 421.0 MiB, the size GitHub reports):
 
-| Entry | Size |
-| --- | --- |
-| Today | 421 MiB |
-| With the build store beside today's lineage files (the shadow build) | 621 MiB |
-| With the build store in place of them (after the switchover) | 465 MiB |
-
-The runner's store ranked keys by source, then local part; ranked by text,
-as above, it compresses 3 MiB larger.
+| Entry | Size | With the published store's upper bound |
+| --- | --- | --- |
+| Today | 421 MiB | — |
+| With the build store beside today's lineage files (the shadow build) | 624 MiB | 877 MiB |
+| With the build store in place of them (after the switchover) | 467 MiB | 721 MiB |
 
 The published store is not built yet. Its upper bound, every declared star
 column filled with random values over every `star` row of the SID ledger
@@ -233,7 +230,8 @@ five requirements.
   store, written and renamed; the same bytes from the same inputs; tables
   created from DDL generated from the declarations; a diff by ordered merge
   over an attached baseline. Its costs: about 3.4 times today's disk, a
-  cache entry 44 MiB larger after the switchover, a diff about 2.3 times
+  cache entry 46 MiB larger after the switchover for the build store and
+  up to 300 MiB with the published store's upper bound, a diff about 2.3 times
   today's merge-join like for like (24.6 s against 10.7 s, while carrying
   965k changed lines), and the write: 141 s on the runner for the whole store, where a
   writer in the first layout added 97 s to `build:catalog` on the M6.
