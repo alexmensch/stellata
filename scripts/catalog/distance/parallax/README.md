@@ -35,7 +35,11 @@ scripts/catalog/distance/parallax/
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
-                                as a distance and its error (#a-records-own-parallax).
+                                as a distance and its error, and
+                                ownDistanceErrors, it over every record
+                                (#a-records-own-parallax).
+  own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
+    (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
   parked-ledger-tsv.ts          Its codec (PARKED_LEDGER), apart so a module
                                 needing only the enum reaches no file. The
                                 rows are a view of placement lineage's park
@@ -178,6 +182,11 @@ quality, else its HIP2 one, inverted with the error propagated; `null` when it
 has neither. No floor and no skip rule apply: it answers what was measured,
 not what ships. System distance coherence weighs depth gaps by it
 ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
+`build:catalog` writes its error for every shipped record, by SID, to
+`build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+the sorted records once promotion has minted every companion; rule 4 of
+[the catalogue invariants](../../validate/invariants/README.md) bounds a
+component's depth by it.
 
 ## Two precision lines, and why only one is a gate
 

@@ -30,3 +30,10 @@ export function ownParallaxDistance(
   const h = star.hip !== null ? sources.hip2.get(star.hip) : undefined;
   return h !== undefined ? invert(h.plxMas, h.plxErrorMas) : null;
 }
+
+/** Each record's own distance error, in record order; null where it has no parallax. */
+export function ownDistanceErrors(
+  records: readonly { readonly gaiaSourceId: string | null; readonly hip: number | null }[], sources: ParallaxSources,
+): (number | null)[] {
+  return records.map((r) => ownParallaxDistance(r, sources)?.sigmaPc ?? null);
+}
