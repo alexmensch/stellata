@@ -398,6 +398,11 @@ const PAIR_DISPOSED_BRANCHES = {
 type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedTarget];
 
 const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
+const PAIR_HIP2_FALLS = {
+  confirmed: 'falls on the spine entry alone.',
+  moves: 'falls on another entry alone, so the pair rule moves the record onto that entry.',
+  'moves-record': 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.',
+} as const;
 
 /** Every merge code with the divergence it records and the merge-divergence.tsv kind it writes, if any: the one table the declarations and the ledger view read. */
 const MERGE_BRANCHES: readonly {
@@ -429,12 +434,12 @@ const MERGE_BRANCHES: readonly {
     description: `${PAIR} the HIP's Gaia source is the entry another spine record sits on, so the pair rule moves the HIP onto that record.`,
   },
   ...([
-    ['confirmed', 'pair-confirmed', null, 'falls on the spine entry alone.'],
-    ['moves', 'pair-moves', null, 'falls on another entry alone, so the pair rule moves the record onto that entry.'],
-    ['moves-record', 'pair-moves', 'pair_moves', 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.'],
-  ] as const).map(([what, of, ledger, falls]) => ({
+    ['confirmed', 'pair-confirmed', null],
+    ['moves', 'pair-moves', null],
+    ['moves-record', 'pair-moves', 'pair_moves'],
+  ] as const).map(([what, of, ledger]) => ({
     branch: `merge.pair.hip2.${what}` as const, of, ledger,
-    description: `${PAIR} HIP2's position ${falls}`,
+    description: `${PAIR} HIP2's position ${PAIR_HIP2_FALLS[what]}`,
     params: { cells: enumParam(['hip']), derived: textParam(), evidence: textParam() },
   })),
   {
@@ -605,11 +610,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
   'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED_7_2_1),
-  ...Object.fromEntries(([
-    ['confirmed', 'falls on the spine entry alone.'],
-    ['moves', 'falls on another entry alone, so the pair rule moves the record onto that entry.'],
-    ['moves-record', 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.'],
-  ] as const).map(([what, falls]) => [
+  ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
     `merge.pair.position.${what}`,
     outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED_7_3_7),
   ])),
