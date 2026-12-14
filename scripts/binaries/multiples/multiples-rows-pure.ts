@@ -18,6 +18,7 @@ import { measuredAu } from '../orbits/nss-elements-pure';
 import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
 import { ownGaia, valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
+import type { ComponentSources } from '../components/component-sources';
 import { gaiaPhotometryAbsmagCi } from './gaia-photometry-pure';
 import { pairMagnitudes, wdsDmag, type PairMagnitudes } from './pair-photometry-pure';
 
@@ -96,10 +97,10 @@ type ComponentFields = Pick<
 /** `primaryAthyg` is null on the primary's own row. */
 function componentFields(
   wdsId: string, { c, astrometry, own, athyg }: PairSide, systemAnchor: ScenePosition | null,
-  primaryAthyg: AthygRow | null, isPrimary: boolean, partner: Partner, indices: IdentifierIndices,
+  primaryAthyg: AthygRow | null, isPrimary: boolean, partner: Partner, { indices, sources }: Omit<PairRowsContext, 'anchors'>,
 ): ComponentFields {
   const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
-  const { spect, spectVia } = resolveSpect(wdsId, c.component, athyg, indices);
+  const { spect, spectVia } = resolveSpect(wdsId, c, indices, sources);
   let absmag = athyg?.absmag ?? null;
   let ci = athyg?.ci ?? null;
   let photometryVia: PhotometryVia = athyg === null ? 'none'
@@ -211,6 +212,7 @@ function anchorFields(
 
 export interface PairRowsContext {
   readonly indices: IdentifierIndices;
+  readonly sources: ComponentSources;
   readonly anchors: AnchorOffsets;
 }
 
@@ -232,10 +234,10 @@ export function pairRows(
   const { wdsId } = p.pair;
   const pri = componentFields(wdsId, ps, systemAnchor, null, true, {
     gaiaSourceId: valueOf(p.secondary.gaia), hasAthyg: ss.athyg !== null,
-  }, indices);
+  }, ctx);
   const sec = componentFields(wdsId, ss, systemAnchor, ps.athyg, false, {
     gaiaSourceId: valueOf(p.primary.gaia), hasAthyg: ps.athyg !== null,
-  }, indices);
+  }, ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
   const { fields, masses } = orbitFields(orbit, pri.spect, sec.spect);
@@ -258,7 +260,7 @@ export function pairRows(
 
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
-  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, indices: IdentifierIndices, anchors: AnchorOffsets,
+  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, { indices, sources, anchors }: PairRowsContext,
 ): MultiplesRecord {
   const ids: RoutedIdentifiers = {
     gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
@@ -266,7 +268,7 @@ export function standaloneRow(
   };
   const astrometry = routeAstrometry(ids, null, indices);
   const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
-  const { spect, spectVia } = resolveSpect(xid.wdsId, xid.component, null, indices);
+  const { spect, spectVia } = resolveSpect(xid.wdsId, { component: xid.component, ...ids }, indices, sources);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),

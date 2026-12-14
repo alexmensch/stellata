@@ -11,7 +11,7 @@ export const ASTROMETRY_VIA = [
   'system_inherited',
 ] as const;
 export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none'] as const;
-export const SPECT_VIA = ['curated', 'simbad', 'msc', 'athyg', 'none'] as const;
+export const SPECT_VIA = ['curated', 'simbad', 'msc', 'simbad_source', 'simbad_hip', 'none'] as const;
 export const PHOTOMETRY_VIA = ['athyg_own', 'athyg_system_inherited', 'gaia_photometry', 'none'] as const;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;

@@ -25,7 +25,7 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
-import type { PhotometryVia } from '../../binaries/multiples-record-pure';
+import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
 import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
 import { fold } from '../../util/counts/tally-pure';
@@ -66,13 +66,13 @@ export const PHOTOMETRY_VIA_SYSTEM_INHERITED = 'athyg_system_inherited' satisfie
 export const PHOTOMETRY_VIA_GAIA = 'gaia_photometry' satisfies PhotometryVia;
 export const PHOTOMETRY_VIA_NONE = 'none' satisfies PhotometryVia;
 
-/** spect_via values whose `spect` string genuinely describes THIS
- *  component rather than the whole system: Stage 6's curated-override
- *  tier and the SIMBAD per-component join. `athyg` is the system
- *  primary's string inherited by every component. */
-export const PER_COMPONENT_SPECT_VIA: ReadonlySet<string> = new Set([
+/** spect_via values whose `spect` string describes THIS component rather
+ *  than the whole system. A HIP can name a pair Hipparcos measured as one,
+ *  so `simbad_hip` stays out. */
+export const PER_COMPONENT_SPECT_VIA: ReadonlySet<SpectVia> = new Set<SpectVia>([
   'curated',
   'simbad',
+  'simbad_source',
 ]);
 
 /** True when the row's `ci` is its OWN observed B−V (dust-reddened), so

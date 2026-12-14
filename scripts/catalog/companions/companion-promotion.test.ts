@@ -223,7 +223,7 @@ describe('imputeCompanionAbsmag', () => {
     const sec = multiplesRow({
       comp: '2', absmag: -0.112, dmag: null,
       photometryVia: 'athyg_system_inherited',
-      spectVia: 'athyg', spect: 'B8V',
+      spectVia: 'simbad_hip', spect: 'B8V',
       ...ORBIT_ELEMENTS,
     });
     expect(imputeCompanionAbsmag(sec, primary, classifyFromSimbad('B8V')!)).toEqual({ source: 'no_light' });
@@ -233,7 +233,7 @@ describe('imputeCompanionAbsmag', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: -5.47, dmag: null,
       photometryVia: 'athyg_system_inherited',
-      spectVia: 'athyg', spect: 'M2Ia',
+      spectVia: 'simbad_hip', spect: 'M2Ia',
     });
     expect(
       imputeCompanionAbsmag(sec, primary, classifyFromSimbad('M2Ia')!),
@@ -246,7 +246,7 @@ describe('imputeCompanionAbsmag', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: null, dmag: null,
       photometryVia: 'none',
-      spectVia: 'athyg', spect: 'M2Ia',
+      spectVia: 'simbad_hip', spect: 'M2Ia',
     });
     expect(
       imputeCompanionAbsmag(sec, primary, classifyFromSimbad('M2Ia')!),
@@ -307,7 +307,7 @@ describe('a no-light companion (53 Aqr Ab)', () => {
     }),
     multiplesRow({
       systemId: '22265-1645-AB', orbitRole: 'secondary', comp: 'B', absmag: 3.94, dmag: null, spect: 'G1V',
-      spectVia: 'athyg', distPc: 19.9, sepArcsec: 1.3, paDeg: 90, photometryVia: 'athyg_system_inherited',
+      spectVia: 'simbad_hip', distPc: 19.9, sepArcsec: 1.3, paDeg: 90, photometryVia: 'athyg_system_inherited',
       ...ORBIT_ELEMENTS,
     }),
   ];
@@ -1822,7 +1822,7 @@ describe('promoteCompanions', () => {
         x_pc: 14.189408, y_pc: 15.238769, z_pc: 18.072089, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
         name: 'Algol', source: 'athyg',
-        astrometryVia: 'hip2_long_baseline', spectVia: 'athyg',
+        astrometryVia: 'hip2_long_baseline', spectVia: 'simbad_hip',
         photometryVia: 'athyg_own', orbitRole: 'primary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
       }),
@@ -1832,7 +1832,7 @@ describe('promoteCompanions', () => {
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
         name: '', source: 'athyg',
-        astrometryVia: 'athyg_position', spectVia: 'athyg',
+        astrometryVia: 'athyg_position', spectVia: 'simbad_hip',
         photometryVia: 'athyg_system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
         ...ORBIT_ELEMENTS,
@@ -2005,7 +2005,7 @@ describe('promoteCompanions', () => {
         x_pc: 14.189408, y_pc: 15.238769, z_pc: 18.072089, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
         name: 'Algol', source: 'athyg',
-        astrometryVia: 'hip2_long_baseline', spectVia: 'athyg',
+        astrometryVia: 'hip2_long_baseline', spectVia: 'simbad_hip',
         photometryVia: 'athyg_own', orbitRole: 'primary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
@@ -2018,7 +2018,7 @@ describe('promoteCompanions', () => {
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
         name: '', source: 'athyg',
-        astrometryVia: 'athyg_position', spectVia: 'athyg',
+        astrometryVia: 'athyg_position', spectVia: 'simbad_hip',
         photometryVia: 'athyg_system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
@@ -3260,7 +3260,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     const b = siriusB();
     const rows = siriusRows();
     Object.assign(rows[1], {
-      dmag: null, magSec: null, spectVia: 'athyg',
+      dmag: null, magSec: null, spectVia: 'simbad_hip',
       absmag: 11.4666, photometryVia: 'gaia_photometry',
     });
     Object.assign(b, { x: b.x * 1.1, y: b.y * 1.1, z: b.z * 1.1 });

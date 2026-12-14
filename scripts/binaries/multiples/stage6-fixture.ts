@@ -14,6 +14,8 @@ import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed, indices, type Side } from '../resolve/resolve-fixture';
 import { attachStage6, type Stage6Result } from './attach-multiples';
+import type { ComponentSources } from '../components/component-sources';
+import { componentSources } from '../components/component-sources-fixture';
 
 export function elements(over: Partial<OrbitElements> = {}): OrbitElements {
   return {
@@ -34,6 +36,7 @@ export interface PairSpec {
 /** Stage 6 over `specs`, each a kept pair with two Gaia-5p sides unless it says otherwise. */
 export function runStage6(
   specs: readonly PairSpec[], ix: IdentifierIndices = indices(), xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(),
+  sources: ComponentSources = componentSources(),
 ): Stage6Result {
   const pairs: DecomposedPair[] = specs.map((s) =>
     decomposed(wdsPair(s.pair), { primary: s.primary ?? {}, secondary: s.secondary ?? {} }));
@@ -51,5 +54,6 @@ export function runStage6(
     { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
     { optical: new Map(pairs.map((p, i) => [p, specs[i].optical ?? 'wds_notes_kept'])) },
     { indices: ix, simbadWdsXids: xids },
+    sources,
   );
 }

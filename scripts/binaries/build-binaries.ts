@@ -21,6 +21,7 @@ import { stage3Report } from './astrometry/stage3-report-pure';
 import { loadReferenceCatalogs, type ReferenceCatalogs } from './load/reference-catalogs';
 import { stage1Report } from './load/stage1-report-pure';
 import { pairMasses } from './masses/pair-masses';
+import { loadComponentSources } from './components/component-sources';
 import { ANCHORS_CODES, ANCHORS_INVARIANTS, ANCHORS_LINEAGE_BUDGET, anchorsLineageLines } from './multiples/anchors-lineage-pure';
 import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
@@ -60,10 +61,11 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   for (const line of stage3Report(reference, astrometry)) log(line);
   const orbits = attachStage4(astrometry, reference);
   for (const line of stage4Report(orbits)) log(line);
-  const masses = pairMasses(astrometry.pairs, reference.indices);
+  const sources = loadComponentSources();
+  const masses = pairMasses(astrometry.pairs, reference.indices, sources);
   const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
   for (const line of stage5Report(optical)) log(line);
-  const multiples = attachStage6(astrometry, orbits, optical, reference);
+  const multiples = attachStage6(astrometry, orbits, optical, reference, sources);
   for (const line of stage6Report(multiples)) log(line);
   return { reference, resolved, astrometry, orbits, optical, multiples };
 }

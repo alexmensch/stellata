@@ -12,6 +12,7 @@ import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
 import { measured } from '../astrometry/astrometry-fixture';
 import { elements, runStage6 } from './stage6-fixture';
+import { componentSources } from '../components/component-sources-fixture';
 
 const UNRESOLVED_PAIR = [UNRESOLVED_ASTROMETRY, UNRESOLVED_ASTROMETRY] as const;
 const sides = (p: string | null, s: string | null) => ({ primary: sourced(p), secondary: sourced(s) });
@@ -71,9 +72,10 @@ describe('attachStage6 — the pair walk', () => {
     expect(rows.map((r) => [r.spect, r.spectVia])).toEqual([['K0V', 'simbad'], ['DA2.9', 'simbad']]);
   });
 
-  it('falls back to AT-HYG\'s type, then to none', () => {
-    const athyg = indices({ athyg: [athygRow({ gaia: '10', spect: 'G2V' }), athygRow({ gaia: '20', spect: 'G2V' })] });
-    expect(runStage6([sides('10', '20')], athyg).rows.map((r) => [r.spect, r.spectVia])).toEqual([['G2V', 'athyg'], ['G2V', 'athyg']]);
+  it('falls back to the SIMBAD object under each side\'s own source, then to none', () => {
+    const typed = componentSources({ simbad: [{ sourceId: '10', spType: 'G2V' }, { sourceId: '20', spType: 'K1V' }] });
+    expect(runStage6([sides('10', '20')], indices(), new Map(), typed).rows.map((r) => [r.spect, r.spectVia]))
+      .toEqual([['G2V', 'simbad_source'], ['K1V', 'simbad_source']]);
     expect([runStage6([sides('1', '2')]).rows[0]].map((r) => [r.spect, r.spectVia])).toEqual([['', 'none']]);
   });
 
@@ -157,10 +159,10 @@ describe('attachStage6 — photometry_via', () => {
 });
 
 describe('attachStage6 — q and the estimated elements', () => {
-  const athygPair = (primarySpect: string, secondarySpect: string | null) => indices({
-    athyg: [
-      athygRow({ gaia: '1', distPc: 10, spect: primarySpect }),
-      ...(secondarySpect === null ? [] : [athygRow({ gaia: '2', distPc: 10, spect: secondarySpect })]),
+  const typedPair = (primarySpect: string, secondarySpect: string | null) => componentSources({
+    simbad: [
+      { sourceId: '1', spType: primarySpect },
+      ...(secondarySpect === null ? [] : [{ sourceId: '2', spType: secondarySpect }]),
     ],
   });
   const at100 = { astrometry: [measured({ parallaxMas: 100 }), measured({ parallaxMas: 100 })] as const };
@@ -168,30 +170,30 @@ describe('attachStage6 — q and the estimated elements', () => {
   const nss = elements({ pDays: 1.0, e: 0.1, a: measuredA(0.1), iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3, q: 0.85 });
 
   it('fills a visual orbit\'s q from both spectral types (α Cen)', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', 'K1V'));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices(), new Map(), typedPair('G2V', 'K1V'));
     expect(rows[0].q).toBe(rows[1].q);
     expect(rows[0].q).toBeCloseTo(0.432, 2);
   });
 
   it('keeps a q the orbit published, whatever the types would estimate', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'gaia_nss', elements: nss } }], athygPair('F0V', 'A5V'));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'gaia_nss', elements: nss } }], indices(), new Map(), typedPair('F0V', 'A5V'));
     expect(rows.map((r) => r.q)).toEqual([0.85, 0.85]);
   });
 
   it('leaves a visual orbit\'s q empty when a type is missing', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', null));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices(), new Map(), typedPair('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([null, null]);
   });
 
   it('defaults an NSS orbit\'s q when a type is missing, and estimates its a', () => {
     const orbit = { orbitVia: 'gaia_nss' as const, elements: elements({ pDays: 12.5, periastronRad: 0.2 }) };
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit }], athygPair('G2V', null));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit }], indices(), new Map(), typedPair('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([1 / 3, 1 / 3]);
     expect(rows[0].aVia).toBe('kepler_mass_estimate');
   });
 
   it('fills no q without an orbit', () => {
-    expect(runStage6([{ ...sides('1', '2'), ...at100 }], athygPair('G2V', 'K0V')).rows.map((r) => r.q)).toEqual([null, null]);
+    expect(runStage6([{ ...sides('1', '2'), ...at100 }], indices(), new Map(), typedPair('G2V', 'K0V')).rows.map((r) => r.q)).toEqual([null, null]);
   });
 });
 
@@ -268,7 +270,7 @@ describe('stage6Counts and stage6Report', () => {
       'filled pair mags from MSC pair-side V magnitudes on 0 pairs',
       'position-less pair drops: kept pairs with no astrometry and no system anchor never reach multiples.tsv: 1 pairs (sample: WDS-2AB)',
       'multiples.tsv: 3 component rows (1 physical pairs + 1 standalone rows)',
-      'spect provenance: curated=0, simbad=0, msc=0, athyg=0, none=3',
+      'spect provenance: curated=0, simbad=0, msc=0, simbad_source=0, simbad_hip=0, none=3',
     ]);
   });
 });

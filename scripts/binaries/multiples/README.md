@@ -152,8 +152,8 @@ spectral type, and the read's `q` and `a`
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 24 it names:
-L and T dwarfs and types whose class sits in parentheses. Moving to the
+`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 19 it names:
+L and T dwarfs and one type whose class sits in parentheses. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
 
@@ -318,8 +318,7 @@ Three system-level mechanisms run at emit time:
 - **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
   no `q` (visual ORB6 with no spectroscopic counterpart),
   `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
-  component's spectral string (SIMBAD per-component preferred, AT-HYG
-  inherited fallback) into class / subclass / lum class and reads its
+  component's spectral string (the `spect` cascade below) into class / subclass / lum class and reads its
   mass off per-class tables for MS / III / IV / I, and `massRatio` reads
   `q = M_secondary / (M_primary + M_secondary)` off the two masses
   ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2; the
@@ -361,21 +360,21 @@ Three system-level mechanisms run at emit time:
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
   carries the error analysis (a ∝ M^⅓).
 
-The `spect` column resolves through a four-tier cascade with
+The `spect` column resolves through a five-tier cascade with
 provenance in `spect_via`: `curated` →
 `data/binaries/component_sptype_overrides.tsv`, hand-curated
 literature types for components no machine source carries (SIMBAD's
 WDS cross-IDs never enumerate Algol's Aa2, so its K0IV can only come
 from here); `simbad` → SIMBAD's per-component sp_type
 (`data/simbad/simbad_wds_sptype.tsv`, joined to the WDS cross-IDs on
-`simbad_oid`), which beats
-AT-HYG because AT-HYG inherits the same system-level spectral string
-across all components (incorrect for mixed-class pairs like Sirius
-A0V + DA1.9); `msc` → the MSC's pair-side types, covering the
-spectroscopic subsystem members neither SIMBAD nor AT-HYG enumerate
-(AR Cas Ab's A6); `athyg` → the inherited per-system string; `none`.
-The mass-ratio q backfill reads the resolved `spect`, so a curated or
-MSC companion type also improves q for its pair.
+`simbad_oid`); `msc` → the MSC's pair-side types, covering the
+spectroscopic subsystem members SIMBAD does not enumerate
+(AR Cas Ab's A6); `simbad_source` / `simbad_hip` → the SIMBAD object
+bound to the component's own Gaia source, then its own HIP
+([The spectral-type cascade](../components/README.md#the-spectral-type-cascade));
+`none`. The mass-ratio q backfill reads the resolved `spect`, so a curated or
+MSC companion type also improves q for its pair, and so does Stage 5's
+escape-velocity gate (`../masses/`).
 
 `mag_pri` / `mag_sec` (and the derived `dmag`) fall back to the MSC's
 pair-side V magnitudes when the WDS row carries none — the
