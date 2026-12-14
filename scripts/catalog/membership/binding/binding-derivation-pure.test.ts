@@ -20,7 +20,7 @@ import {
   type PositionEvidence,
 } from './binding-derivation-pure';
 import { printedVOf } from '../../photometry/photometry-fixture';
-import { derivationOutcomes, heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
+import { contestedBy, derivationOutcomes, heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map(), hipCrossMatch: () => null };
@@ -341,6 +341,7 @@ describe('deriveBinding', () => {
           .toEqual([{ key: 'k', outcome: { kind: 'sibling-measured', subject: 'spine', sourceId: '900' } }]);
         const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
         expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-measured')).toEqual([]);
+        expect(contestedBy(lost)).toBe('runner-up');
       });
 
       it('names no measured star where Gaia publishes no proper motion to carry it back by', () => {
