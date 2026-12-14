@@ -11,7 +11,7 @@
     "CfA"
   ],
   "release": "VizieR I/259/tyc2, VizieR I/259/suppl_1",
-  "request": "15ccb191c5ed01133f9d7a7af09d704883d6d73e",
+  "request": "556a4dd70c768f24f70015aa3e89ddef7e9b9a9f",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/classic-ids/tyc2_hd.tsv"

@@ -1,13 +1,13 @@
 {
   "inputs": {},
   "outputs": {
-    "data/simbad/simbad_sptype.tsv": "2e12f76986d747b635ae12cc1b66a5747aa5d075"
+    "data/simbad/simbad_sptype.tsv": "44a9dd4eb329da41a4e23fa9b4acc58dd82c6e5f"
   },
   "query": "c61f729b18f71761e5bd9bae27a40e68fdabce69",
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
-  "request": "a3ef320045e79bfbc21007f1028f4bba9e38a4cb",
+  "request": "d494f36eb270ed12e4d4f8f28fb49873ac3429f7",
   "requestFrom": [
     "data/membership/membership-manifest.tsv"
   ]

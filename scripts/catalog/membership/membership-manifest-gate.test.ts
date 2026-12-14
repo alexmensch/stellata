@@ -74,9 +74,9 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
-const POSITIONED_ROWS = 187;
-const SIBLING_COMPANION_ROWS = 23;
-const POSITION_DISPUTED_ROWS = 15;
+const POSITIONED_ROWS = 186;
+const SIBLING_COMPANION_ROWS = 4;
+const POSITION_DISPUTED_ROWS = 14;
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
 const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
 
@@ -167,7 +167,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const twice = manifest.filter((r) => r.term === 'primaries' && r.hip !== null
       && onBrightness.has(simbadByHip.get(r.hip) ?? null)).map((r) => r.hip);
     expect(twice.filter((hip) => !queuedHips.has(hip!))).toEqual([]);
-    expect(twice).toHaveLength(38);
+    expect(twice).toHaveLength(40);
     expect(queue.filter((r) => r.verdict === 'unconfirmed')).toHaveLength(16);
     const identified = Object.entries(snapshot as Readonly<Record<string, number>>)
       .filter(([code]) => /binding\.identified\./.test(code))

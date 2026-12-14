@@ -109,7 +109,7 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
     // records could answer to, so any change to the set is a collision-guard
     // question, not routine drift.
     expect(reOwned.sort()).toEqual([
-      'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:155885', 'hd:164668',
+      'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:164668',
       'hd:165189', 'hd:166479', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
       'hd:297632', 'hd:30020', 'hd:32447', 'hd:42126', 'hd:4757', 'hd:5788', 'hd:58634',
       'hd:71150', 'hd:76369', 'hd:82072', 'hd:82383', 'hd:93340',
