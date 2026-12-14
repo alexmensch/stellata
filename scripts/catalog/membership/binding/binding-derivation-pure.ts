@@ -170,7 +170,7 @@ export interface DerivedBinding {
   identity: IdentityWitness | null;
   /** The position witness, where it bound the row. */
   position: BoundPosition | null;
-  /** A candidate the sibling arm refused that passed as the HIP's measured star (`RowGateEvidence.measured`). */
+  /** The winner, where it passed only as the HIP's measured star (`RowGateEvidence.measured`). */
   siblingOverruled: string | null;
   ranked: RankedCandidate[];
   rejected: RejectedCandidate[];
@@ -312,15 +312,15 @@ export function deriveBinding(
   const unweighedNoPulledRow: RankedCandidate[] = [];
   const weighedNullGMag: RankedCandidate[] = [];
   let passed: RankedCandidate | null = null;
-  let siblingOverruled: string | null = null;
+  let overruled: string | null = null;
   for (const candidate of ranked) {
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
     const refusal = rejectionOf(verdict);
-    const overruled = refusal === 'sibling' && candidate.sourceId === gate.measured;
-    if (overruled) siblingOverruled = candidate.sourceId;
-    const reason = overruled ? null : refusal;
+    const overruledHere = refusal === 'sibling' && candidate.sourceId === gate.measured;
+    if (overruledHere) overruled = candidate.sourceId;
+    const reason = overruledHere ? null : refusal;
     if (reason !== null) rejected.push({ ...candidate, reason });
     else passed ??= candidate;
   }
@@ -340,7 +340,7 @@ export function deriveBinding(
     rescue: position === null ? rescue?.by ?? null : 'position',
     identity: named === null ? null : gate.identity,
     position: position?.bound ?? null,
-    siblingOverruled,
+    siblingOverruled: won !== null && won.sourceId === overruled ? overruled : null,
     ranked, rejected, gateable, unweighedNoPulledRow, weighedNullGMag,
   };
 }

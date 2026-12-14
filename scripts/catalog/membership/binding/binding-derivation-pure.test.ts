@@ -331,7 +331,7 @@ describe('deriveBinding', () => {
       it('never outranks a candidate that passes on its own', () => {
         const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
         const d = deriveBinding(candidates({ tyc: '800', hip: '900' }), gate);
-        expect(d).toMatchObject({ sourceId: '800', siblingOverruled: '900' });
+        expect(d).toMatchObject({ sourceId: '800', siblingOverruled: null });
       });
 
       it('leaves the sibling arm standing where the cross-match sits past the tolerance', () => {
