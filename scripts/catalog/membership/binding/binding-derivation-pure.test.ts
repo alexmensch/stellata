@@ -23,7 +23,7 @@ import { printedVOf } from '../../photometry/photometry-fixture';
 import { heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
-const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map() };
+const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map(), hipCrossMatch: () => null };
 
 const simbadBySourceId = new Map<string, SimbadXids>([
   ['100', { oid: 0, hip: 10, tyc: '1-1-1', gj: null }],
@@ -264,10 +264,11 @@ describe('deriveBinding', () => {
     const blend = bindingEvidence(new Map([['900', 6.63]]), null, printedVOf({ hip: new Map([[90, 4.98]]) }));
     const index = indexSimbadSources(new Map([['900', { oid: 0, hip: 90, tyc: null, gj: null }]]), []);
     const hip90 = { raDeg: 83.81588707, decDeg: -5.38727971 };
-    const at = (raDeg: number, decDeg: number): PositionEvidence => ({
+    const at = (raDeg: number, decDeg: number, hipCrossMatch: string | null = null): PositionEvidence => ({
       hipparcos: (hip) => (hip === 90 ? hip90 : null),
       gaia: (id) => (id === '900' ? { raDeg, decDeg, pmRaMasyr: 1.3552, pmDecMasyr: 0.2501, refEpoch: 2016 } : null),
       keptNearHip: new Map(),
+      hipCrossMatch: (hip) => (hip === 90 ? hipCrossMatch : null),
     });
     const derive = (positions: PositionEvidence) => deriveBinding(
       candidates({ simbad: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, blend, index, positions),
@@ -309,6 +310,37 @@ describe('deriveBinding', () => {
       const d = deriveBinding(candidates({ simbad: '900' }), gate);
       expect(d).toMatchObject({ sourceId: null, rescue: null, identity: null });
       expect(d.rejected).toEqual([{ sourceId: '900', via: ['simbad'], reason: 'sibling' }]);
+    });
+
+    describe('the HIP\'s measured star', () => {
+      const xids = parseSimbadWdsXidsTsv(columnTable(FROM, [
+        'wds_id\tcomponent\tgaia_source_id\thip',
+        '00009+0000\tA\t800\t',
+        '00009+0000\tB\t900\t',
+      ].join('\n')));
+      const system = bindingEvidence(new Map([['800', 5.0], ['900', 5.2]]), xids, printedVOf({ hip: new Map([[90, 4.98]]) }));
+      const none = indexSimbadSources(new Map(), []);
+
+      it('passes the sibling arm where Gaia\'s HIP cross-match lands on the HIP\'s own position', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
+        expect(gate.measured).toBe('900');
+        const d = deriveBinding(candidates({ hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: '900', rescue: null, siblingOverruled: '900', rejected: [] });
+      });
+
+      it('never outranks a candidate that passes on its own', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
+        const d = deriveBinding(candidates({ tyc: '800', hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: '800', siblingOverruled: '900' });
+      });
+
+      it('leaves the sibling arm standing where the cross-match sits past the tolerance', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.8165, -5.3873, '900'));
+        expect(gate.measured).toBeNull();
+        const d = deriveBinding(candidates({ hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: null, siblingOverruled: null });
+        expect(d.rejected).toEqual([{ sourceId: '900', via: ['hip'], reason: 'sibling' }]);
+      });
     });
 
     it('has nothing to say where SIMBAD files the HIP under no source', () => {

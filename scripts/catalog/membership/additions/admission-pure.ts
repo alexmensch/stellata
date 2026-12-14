@@ -25,7 +25,7 @@ import {
   boundOutcome,
   identityQueueCandidate,
   heldMoreThanOnce,
-  identityWitnessed,
+  identityWitnessed, siblingMeasured,
   contestedBy,
   positionWitnessed,
   requireNoPositionCollision,
@@ -469,6 +469,7 @@ export function admitAdditions(input: {
       } },
       ...refusedCandidates(g.origin, 'addition', g.derived),
       ...identityWitnessed(g.origin, 'addition', g.derived),
+      ...siblingMeasured(g.origin, 'addition', g.derived),
       ...positionWitnessed(g.origin, 'addition', g.derived),
     );
     out.identityQueue.push(...identityQueueCandidate(g.origin, 'addition', cells, g.derived, g.gate, tables));

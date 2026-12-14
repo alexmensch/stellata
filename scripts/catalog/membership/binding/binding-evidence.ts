@@ -39,10 +39,12 @@ export function positionEvidence(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
   hip2: ReadonlyMap<number, Hip2AstrometryRow>,
   keptNearHip: PositionEvidence['keptNearHip'],
+  hipToSource: ReadonlyMap<number, string>,
 ): PositionEvidence {
   return {
     hipparcos: (hip) => hip2.get(hip) ?? null,
     keptNearHip,
+    hipCrossMatch: (hip) => hipToSource.get(hip) ?? null,
     gaia: (sourceId) => {
       const row = gaiaAstrometry.get(sourceId);
       if (row === undefined || row.pmraMasyr === null || row.pmdecMasyr === null) return null;

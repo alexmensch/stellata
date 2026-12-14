@@ -78,7 +78,7 @@ export async function main(): Promise<void> {
       sourcesWithSiblingComponent(wdsXids), SIBLING_RENDERED.read(), SIBLING_UNRENDERED.read(),
     ),
     evidence,
-    positions: positionEvidence(gaiaAstrometry, hip2, magnitudeTerm?.keptNearHip ?? new Map()),
+    positions: positionEvidence(gaiaAstrometry, hip2, magnitudeTerm?.keptNearHip ?? new Map(), tables.hipToSource),
     dispositions: BINDING_REVIEW_DISPOSITIONS.read(),
     corrections: SPINE_CORRECTIONS.read(),
     simbadTycHd: SIMBAD_TYC_HD.read(),

@@ -170,6 +170,8 @@ export interface DerivedBinding {
   identity: IdentityWitness | null;
   /** The position witness, where it bound the row. */
   position: BoundPosition | null;
+  /** A candidate the sibling arm refused that passed as the HIP's measured star (`RowGateEvidence.measured`). */
+  siblingOverruled: string | null;
   ranked: RankedCandidate[];
   rejected: RejectedCandidate[];
   /** The row carries a printed V, so the magnitude gate could weigh its
@@ -193,6 +195,8 @@ export interface RowGateEvidence extends GateRow {
   identity: IdentityWitness | null;
   /** Null where no floor source the sibling arm passes lies within a second of arc of the HIP. */
   position: PositionWitness | null;
+  /** README.md#a-hip-on-neither-component-is-the-systems */
+  measured: string | null;
   evidence: BindingEvidence;
 }
 
@@ -224,6 +228,8 @@ export interface PositionEvidence {
   gaia: (sourceId: string) => SourceAstrometry | null;
   /** The magnitude floor's kept sources within a second of arc of the HIP's position carried to theirs. */
   keptNearHip: ReadonlyMap<number, readonly NearSource[]>;
+  /** Gaia's HIP cross-match. */
+  hipCrossMatch: (hip: number) => string | null;
 }
 
 /** README.md#the-position-witness. */
@@ -253,6 +259,14 @@ function identityWitness(
   };
 }
 
+function measuredSource(hip: number | null, positions: PositionEvidence): string | null {
+  const sourceId = hip === null ? null : positions.hipCrossMatch(hip);
+  if (hip === null || sourceId === null) return null;
+  const at = positions.hipparcos(hip);
+  const source = positions.gaia(sourceId);
+  return at !== null && source !== null && hipparcosNamesSource(hipparcosSeparationFromSource(at, source)) ? sourceId : null;
+}
+
 export function rowGateEvidence(
   row: BindingCells,
   evidence: BindingEvidence,
@@ -270,6 +284,7 @@ export function rowGateEvidence(
     hip, printedV: printed, tycWitness,
     identity: identityWitness(hip, simbad, positions, evidence.gMagOf, printed),
     position: positionWitness(hip, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
+    measured: measuredSource(hip, positions),
     evidence,
   };
 }
@@ -297,11 +312,15 @@ export function deriveBinding(
   const unweighedNoPulledRow: RankedCandidate[] = [];
   const weighedNullGMag: RankedCandidate[] = [];
   let passed: RankedCandidate | null = null;
+  let siblingOverruled: string | null = null;
   for (const candidate of ranked) {
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
-    const reason = rejectionOf(verdict);
+    const refusal = rejectionOf(verdict);
+    const overruled = refusal === 'sibling' && candidate.sourceId === gate.measured;
+    if (overruled) siblingOverruled = candidate.sourceId;
+    const reason = overruled ? null : refusal;
     if (reason !== null) rejected.push({ ...candidate, reason });
     else passed ??= candidate;
   }
@@ -321,6 +340,7 @@ export function deriveBinding(
     rescue: position === null ? rescue?.by ?? null : 'position',
     identity: named === null ? null : gate.identity,
     position: position?.bound ?? null,
+    siblingOverruled,
     ranked, rejected, gateable, unweighedNoPulledRow, weighedNullGMag,
   };
 }

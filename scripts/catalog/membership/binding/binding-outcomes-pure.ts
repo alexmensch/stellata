@@ -87,6 +87,12 @@ export function identityWitnessed(key: string, subject: RefusalSubject, d: Deriv
   return [{ key, outcome: { kind: 'identity-witness', subject, ...d.identity } }];
 }
 
+/** README.md#a-hip-on-neither-component-is-the-systems: the winner the sibling arm would have refused. */
+export function siblingMeasured(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+  if (d.siblingOverruled === null || d.siblingOverruled !== d.sourceId) return [];
+  return [{ key, outcome: { kind: 'sibling-measured', subject, sourceId: d.siblingOverruled } }];
+}
+
 /** The position witness's evidence, wherever it bound the row. */
 export function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   if (d.position === null) return [];

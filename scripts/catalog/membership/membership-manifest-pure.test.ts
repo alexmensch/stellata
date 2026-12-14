@@ -236,7 +236,7 @@ function gateEvidence(
 const input = {
   spine, tables, overlay, overrides: new Map(), siblingRenderedSourceIds: new Set<string>(),
   evidence: gateEvidence(tables),
-  positions: { hipparcos: () => null, gaia: () => null, keptNearHip: new Map() },
+  positions: { hipparcos: () => null, gaia: () => null, keptNearHip: new Map(), hipCrossMatch: () => null },
   dispositions: new Map<string, BindingDispositionRow>(),
   corrections: [] as SpineCorrectionRow[],
   simbadTycHd: new Map<string, SimbadTycHdRow>(),

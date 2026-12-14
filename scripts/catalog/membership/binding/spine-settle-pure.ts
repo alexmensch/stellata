@@ -16,7 +16,7 @@ import {
   type IdentityQueueCandidate,
   boundOutcome,
   heldMoreThanOnce,
-  identityWitnessed,
+  identityWitnessed, siblingMeasured,
   contestedBy,
   positionWitnessed,
   requireNoPositionCollision,
@@ -160,6 +160,7 @@ function settleRow(
   const outcomes: KeyedOutcome[] = [
     ...refusedCandidates(key, 'spine', d),
     ...identityWitnessed(key, 'spine', d),
+    ...siblingMeasured(key, 'spine', d),
     ...positionWitnessed(key, 'spine', d),
     ...unweighedCandidates(key, [{ d, cites: [] }]),
     ...d.weighedNullGMag.map((c): KeyedOutcome => ({

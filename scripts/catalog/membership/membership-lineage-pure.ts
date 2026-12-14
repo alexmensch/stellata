@@ -260,6 +260,7 @@ const OWN_CANDIDATE_BRANCHES = {
 const IDENTIFIED = 'Every candidate failed a gate, and SIMBAD\'s one object for the HIP and the HIP\'s own position both name a refused one, so that one binds.';
 const UNCONFIRMED = 'SIMBAD\'s one object for the HIP names a refused candidate its position does not confirm, and the magnitude term admits that source as a record of its own; the row is queued for review.';
 const IDENTITY_WITNESS = 'The source SIMBAD\'s one object for the HIP carries, a refused candidate, and its distance from the HIP\'s position at J1991.25 (empty where either position is missing).';
+const SIBLING_MEASURED = 'The record ships Gaia\'s HIP cross-match, which SIMBAD\'s component letters would refuse, because that source carried back lands within Hipparcos\'s tolerance of the HIP\'s own position.';
 const POSITIONED = 'No candidate binds, and HIP2\'s position carried to Gaia\'s epoch lands within a second of arc of a source the V floor keeps, so the brightest such source binds.';
 const POSITION_WITNESS = 'The source the position witness bound, its distance from HIP2\'s carried position, its G beside the row\'s printed V, how many other floor sources sat as close, and the source Gaia\'s HIP cross-match names instead, if any.';
 const POSITION_DISPUTED = 'The position witness binds a floor source, and Gaia\'s HIP cross-match names another; the row ships the witness\'s source and is queued for review as contested.';
@@ -546,6 +547,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   }, BINDING_SOURCES),
   'binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
+  'binding.sibling-measured': outcomeCode(SIBLING_MEASURED),
   'binding.positioned': outcomeCode(POSITIONED),
   'binding.position-witness': outcomeCode(POSITION_WITNESS),
   'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -582,6 +584,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.no-candidate': outcomeCode('No catalogue proposes a Gaia source for the admitted star.'),
   'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
+  'addition-binding.sibling-measured': outcomeCode(SIBLING_MEASURED),
   'addition-binding.positioned': outcomeCode(POSITIONED),
   'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
   'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -652,6 +655,7 @@ export type MembershipOutcome =
     readonly gMag: number | null;
     readonly vMag: number | null;
   }
+  | { readonly kind: 'sibling-measured'; readonly subject: RefusalSubject; readonly sourceId: string }
   | {
     readonly kind: 'position-witness';
     readonly subject: RefusalSubject;
@@ -740,6 +744,7 @@ type ParamsOf<B extends Branch> =
   B extends 'component' ? { designation: string }
   : B extends QueuedBranch ? BindingReviewCells & Letters
   : B extends 'binding.identity-witness' | 'addition-binding.identity-witness' ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string }
+  : B extends 'binding.sibling-measured' | 'addition-binding.sibling-measured' ? { source_id: string }
   : B extends 'binding.position-witness' | 'addition-binding.position-witness'
     ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string; others: string; disputed_by: string }
   : B extends `binding.${'bound' | 'rescued' | 'identified'}.${BindingSource}` | `binding.${SettledBindingOutcome}` ? { derived_source_id: string; derived_via: string } & Letters
@@ -809,6 +814,8 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       return row(key, o.subject === 'spine' ? 'binding.identity-witness' : 'addition-binding.identity-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag),
       });
+    case 'sibling-measured':
+      return row(key, o.subject === 'spine' ? 'binding.sibling-measured' : 'addition-binding.sibling-measured', { source_id: o.sourceId });
     case 'position-witness':
       return row(key, o.subject === 'spine' ? 'binding.position-witness' : 'addition-binding.position-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag),

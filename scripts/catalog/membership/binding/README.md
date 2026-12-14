@@ -130,7 +130,7 @@ AT-HYG merged B's cells onto the system's HIP, and the refusal left B's own
 source to come back through the magnitude term as an unnamed twin. VV Crv
 (HIP 61910) is the third.
 
-<a id="a-hip-on-neither-component-is-the-systems"></a>**A HIP on neither component is the system's, and no witness overrides it.**
+<a id="a-hip-on-neither-component-is-the-systems"></a>**A HIP on neither component is the system's, unless Hipparcos's own position names the star.**
 HIP 62686 and HIP 52774 carry only a HIP and a TYC SIMBAD files under B; their
 Hipparcos entry lives on SIMBAD's system object, and `multiples.tsv` anchors
 component A on it. Rescued, the row sat on B's source and companion promotion
@@ -144,11 +144,30 @@ rule ([Which witness decides a close pair's HD](../../simbad/README.md#which-wit
 reads the same: no witness names B. A component that carries the system's HIP
 anyway is the binaries pipeline's to refuse, not this derivation's.
 
+**The one exception is the star the HIP measured.** SIMBAD's component letters,
+whether they file the HIP on the system or on another component, are a
+curated listing, and they decide only where measurement is silent
+([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+Where Gaia's HIP cross-match, carried back to J1991.25, lands within the
+Hipparcos tolerance (0.4″) of the HIP's own position
+([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
+Hipparcos resolved that star rather than measuring the system as one entry,
+so the sibling arm does not refuse that candidate (`RowGateEvidence.measured`,
+`binding.sibling-measured`). It lets through that one candidate only, never
+the row: a row whose TYC names another star that passes on its own still
+ships it by precedence. HIP 19464 is the shape: SIMBAD files the HIP on
+HD 283432's system object and letters the HIP's star B, which lands 0.010″
+from HIP2's position against A's 1.58″; 36 Oph is the other shape, SIMBAD
+filing HIP 84405 under A while B's source lands 0.015″ from HIP2's position.
+HIP 62686 and 52774 are untouched:
+Gaia cross-matches neither HIP to a source.
+
 **It never outranks a candidate that passes on its own.** A TYC alone is not a
 component attribution: SIMBAD files HR 846's TYC 3700-1745-1 under HD 17743 C
 while its HIP, HD and HR name the unresolved AB, and letting the TYC win
 re-bound 32 such rows onto a companion. A HIP SIMBAD gives to the other
-component alone still refuses. The overlay gate weighs each source alone, with
+component alone still refuses, unless the HIP's position names the source
+(above). The overlay gate weighs each source alone, with
 no rival to defer to, so it applies no rescue.
 
 <a id="a-pair-disposition-names-the-hips-star"></a>**A pair disposition names the HIP's star, so the sibling arm does not key
@@ -158,10 +177,7 @@ as the other component is the question it already settled. Once the pair rule
 has run, `rowDeriver` weighs a row carrying a HIP a disposition settled with no
 HIP for the sibling arm, while the magnitude arm and the witnesses read the HIP
 as usual. The pair rule's own gate check keeps the arm: its refusal is what
-queues the HIP for the disposition to settle. 36 Oph is the case:
-SIMBAD files HIP 84405 under A, the disposition puts it on B on Hipparcos's
-position and Gaia's HIP cross-match, and keyed on the HIP the arm refused B its
-own source, which came back through the magnitude term unnamed.
+queues the HIP for the disposition to settle.
 
 ## Identity outranks a blended magnitude
 
