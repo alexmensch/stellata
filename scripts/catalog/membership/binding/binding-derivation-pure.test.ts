@@ -20,7 +20,7 @@ import {
   type PositionEvidence,
 } from './binding-derivation-pure';
 import { printedVOf } from '../../photometry/photometry-fixture';
-import { heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
+import { derivationOutcomes, heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map(), hipCrossMatch: () => null };
@@ -332,6 +332,20 @@ describe('deriveBinding', () => {
         const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
         const d = deriveBinding(candidates({ tyc: '800', hip: '900' }), gate);
         expect(d).toMatchObject({ sourceId: '800', siblingOverruled: null });
+      });
+
+      it('records the winner it let through, and only the winner', () => {
+        const at0 = at(83.815945223, -5.387314083, '900');
+        const won = deriveBinding(candidates({ hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
+        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-measured'))
+          .toEqual([{ key: 'k', outcome: { kind: 'sibling-measured', subject: 'spine', sourceId: '900' } }]);
+        const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
+        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-measured')).toEqual([]);
+      });
+
+      it('names no measured star where Gaia publishes no proper motion to carry it back by', () => {
+        const noMotion: PositionEvidence = { ...at(83.815945223, -5.387314083, '900'), gaia: () => null };
+        expect(rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, noMotion).measured).toBeNull();
       });
 
       it('leaves the sibling arm standing where the cross-match sits past the tolerance', () => {
