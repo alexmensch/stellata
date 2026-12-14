@@ -25,11 +25,9 @@ import {
   boundOutcome,
   identityQueueCandidate,
   heldMoreThanOnce,
-  identityWitnessed, siblingMeasured,
+  derivationOutcomes,
   contestedBy,
-  positionWitnessed,
   requireNoPositionCollision,
-  refusedCandidates,
   reviewLetters,
   unshippedCandidates,
   unweighedCandidates,
@@ -467,10 +465,7 @@ export function admitAdditions(input: {
         kind: 'addition-binding', ...withLead(additionBindingOutcome(g), LED_ADDITION_OUTCOMES, g.derived.via, BINDING_SOURCES),
         sourceId: g.derived.sourceId ?? '', via: g.derived.via.join('+'),
       } },
-      ...refusedCandidates(g.origin, 'addition', g.derived),
-      ...identityWitnessed(g.origin, 'addition', g.derived),
-      ...siblingMeasured(g.origin, 'addition', g.derived),
-      ...positionWitnessed(g.origin, 'addition', g.derived),
+      ...derivationOutcomes(g.origin, 'addition', g.derived),
     );
     out.identityQueue.push(...identityQueueCandidate(g.origin, 'addition', cells, g.derived, g.gate, tables));
     if (a.verdict.kind === 'component') {
