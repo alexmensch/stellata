@@ -269,13 +269,10 @@ export function hdToHr(hrHd: ReadonlyMap<number, number>): Map<number, number> {
 export function pairOwner(
   hip: number, entries: readonly string[], { links, positionWitness }: Pick<PairLinks, 'links' | 'positionWitness'>,
 ): { owner: string; witness: PairWitness } | PairQueued {
+  const position = positionWitness(hip, entries);
+  if (position?.kind === 'match') return { owner: position.tyc, witness: { by: 'position', separations: position.separations } };
   const sourceId = links.sourceOf.hip(hip);
-  if (sourceId === null) {
-    const position = positionWitness(hip, entries);
-    if (position === null) return { reason: 'unwitnessed', position: { kind: 'no-hip2-position' } };
-    if (position.kind !== 'match') return { reason: 'unwitnessed', position };
-    return { owner: position.tyc, witness: { by: 'position', separations: position.separations } };
-  }
+  if (sourceId === null) return { reason: 'unwitnessed', position: position ?? { kind: 'no-hip2-position' } };
   const matches = entries.filter((tyc) => links.sourceOf.tyc(tyc) === sourceId);
   if (matches.length === 0) return { reason: 'no_entry_matches' };
   if (matches.length > 1) return { reason: 'several_match' };

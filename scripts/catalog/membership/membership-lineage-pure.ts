@@ -294,8 +294,8 @@ const LEAD_DESCRIPTIONS = {
 
 const PAIR_REVIEW_DESCRIPTIONS = {
   unwitnessed: 'the Gaia HIP cross-match names no source for the HIP, and HIP2\'s position falls on no entry or on more than one',
-  no_entry_matches: 'no entry\'s Gaia TYC cross-match names the HIP\'s source',
-  several_match: 'more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
+  no_entry_matches: 'HIP2\'s position names no single entry, and no entry\'s Gaia TYC cross-match names the HIP\'s source',
+  several_match: 'HIP2\'s position names no single entry, and more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
   gate_refused: 'one entry\'s Gaia TYC cross-match names the HIP\'s source, and the binding gates refuse that source for the moved record',
   simbad_refused: 'Gaia\'s cross-matches or HIP2\'s position name one entry, and SIMBAD\'s TYC-to-HD cross-identification names that entry by HDs the moved record does not ship',
 } as const satisfies Record<PairReviewReason, string>;

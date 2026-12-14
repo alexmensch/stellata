@@ -51,17 +51,21 @@ says which entry is the HIP's record. The primaries disagree with it on that:
 IV/25 gives the HD to the other entry on most of those rows, while Gaia agrees
 with the spine on more than half.
 
-**The pair rule, the owner's (2026-11-14, extended 2026-11-17): Gaia decides,
-else HIP2's position, else review.** Of the entries naming a HIP, the one whose
-Gaia TYC cross-match names the same source as the HIP's own cross-match takes
-the HIP and its HD. Where Gaia cross-matches the HIP to no source at all, the
-entry HIP2's position falls on alone takes it
+**The pair rule, the owner's (2026-11-14, reordered 2026-12-13): HIP2's
+position decides, else Gaia, else review.** A HIP means what Hipparcos
+measured ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
+so the entry HIP2's position falls on alone takes the HIP and its HD
 ([The positional witness](../positional-witness/README.md#the-two-witnesses),
-`positionWitness` in `PairLinks`). Where neither names one entry — a HIP source
-on no entry or on more than one, or HIP2's position on none or on both — the
-row is queued with the entries and the reason, and the spine's choice ships
-while it waits. HIP2's position is asked only where Gaia names no source for
-the HIP.
+`positionWitness` in `PairLinks`). Where the position names no single entry —
+it falls on none or on both, or HIP2 gives the HIP no position — the entry
+whose Gaia TYC cross-match names the same source as the HIP's own cross-match
+takes it. Where neither names one entry — no HIP source, a HIP source on no
+entry or on more than one — the row is queued with the entries and the
+reason, and the spine's choice ships while it waits.
+Where both name one entry they disagree on 21 pairs, measured 2026-12-13
+(HIP 28504, 31065, 93461 among them): HIP2's position lands within 0.035″ of
+one entry, and Gaia's HIP cross-match sits 0.37–1.46″ from HIP2's position,
+mostly on a source with no proper motion — the companion.
 IV/25's HD link does not vote: on a pair Tycho-2 resolved, an HD names a
 photographic blend, while the two cross-matches are positional fits to each
 star.
@@ -191,10 +195,9 @@ queue is `stellata-hooj.17.11.5`.
 entry HIP2's carried position falls on alone, inside the Hipparcos tolerance
 ([The two witnesses](../positional-witness/README.md#the-two-witnesses)), and
 `requireWitnessedKeeps` fails the build where the witness returns `none`,
-`several`, another entry, or nothing to carry. It settles the queued rows a
-second witness contradicts Gaia on, or Gaia cannot separate: the pair rule
-asks HIP2's position only where Gaia names no source, so on a `gate_refused`
-or `simbad_refused` row the position has not yet voted.
+`several`, another entry, or nothing to carry. It settles a `simbad_refused`
+row, whose position move SIMBAD contradicted; the rule itself never queues a
+row the position names one entry of otherwise.
 
 **A position on one entry alone outranks photometry** (the owner's,
 2026-11-18). `requireWitnessedKeeps` asks HIP2's position of every
@@ -202,16 +205,19 @@ or `simbad_refused` row the position has not yet voted.
 other entry alone; a `several`, `none` or uncarried position leaves
 photometry to decide. Where the two agree the disposition takes
 `tycho2_photometry`; where the position names the entry photometry does not
-favour, it takes `hip2_position` — HIP 3885 and 102396, whose `VT`
-offsets favour the other entry by 0.009 and 0.013 mag against a
-Hipparcos V that blends both.
+favour, it takes `hip2_position` — HIP 3885, whose `VT` offsets favour
+the other entry by 0.009 mag against a Hipparcos V that blends both.
 
 **A disposition places the record; the binding derivation still gates it.** A
 `gate_refused` row's new entry carries exactly the source the gates refused.
 Where the sibling arm refused it — SIMBAD lettering the HIP as the other
 component — the arm no longer keys on a HIP a disposition settled
 ([A pair disposition names the HIP's star](../binding/README.md#a-pair-disposition-names-the-hips-star)),
-so the record binds the entry's own source (HIP 19464, 102396, 84405). Where
+so the record binds the entry's own source. A HIP whose position names one
+entry needs no disposition for this: the rule moves it, and the sibling arm
+passes the HIP's own Gaia cross-match wherever HIP2's position names that
+source ([A HIP on neither component is the system's](../binding/README.md#a-hip-on-neither-component-is-the-systems))
+— HIP 19464, 102396 and 84405 (36 Oph). Where
 the magnitude arm refused it, the record would ship no source while that
 source stays an unnamed magnitude-term row — one star drawn twice — so the move
 takes a binding disposition beside it keeping the entry's own TYC cross-match;
@@ -237,8 +243,8 @@ overlay route puts it back on the record
 The addition then carries the HIP's SID key, so the SID follows the HIP
 ([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). Moving the whole record
 would instead fold the addition into it as a component, its own HD and HR
-leaving the catalogue: run whole on the four disposed HIPs (3885, 83608,
-84405, 110778), two additions fold (`membership.component` +2, the label
+leaving the catalogue: measured 2026-12-13 on the four HIPs then disposed
+(3885, 83608, 84405, 110778), two additions fold (`membership.component` +2, the label
 merge's HD and HR overlay wins −2 each). The pair rule's own moves never take
 this path, own-HD entry or not: measured 2026-12-13, 19 HIPs the rule moves
 itself land on an entry this selector would call a star of its own (HIP 8832,

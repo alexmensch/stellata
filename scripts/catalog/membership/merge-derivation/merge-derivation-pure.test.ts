@@ -96,9 +96,16 @@ describe('pairOwner', () => {
     expect(owner(links({ [A]: 'S1', [B]: 'S1' }))).toEqual({ reason: 'several_match' });
   });
 
-  it('asks HIP2\'s position only where Gaia gives the HIP no source', () => {
-    expect(owner(links({}, null), () => ON_B)).toEqual({ owner: B, witness: { by: 'position', separations: SEPARATIONS } });
-    expect(owner(links({ [A]: 'S0' }), () => ON_B)).toEqual({ reason: 'no_entry_matches' });
+  it('takes HIP2\'s position on one entry over Gaia\'s cross-matches', () => {
+    const byPosition = { owner: B, witness: { by: 'position', separations: SEPARATIONS } };
+    expect(owner(links({}, null), () => ON_B)).toEqual(byPosition);
+    expect(owner(links({ [A]: 'S0' }), () => ON_B)).toEqual(byPosition);
+    expect(owner(links({ [A]: 'S1', [B]: 'S0' }), () => ON_B)).toEqual(byPosition);
+  });
+
+  it('asks Gaia where HIP2\'s position names no single entry', () => {
+    const several = { kind: 'several', tycs: [A, B], separations: SEPARATIONS } as const;
+    expect(owner(links({ [A]: 'S1' }), () => several)).toEqual({ owner: A, witness: { by: 'gaia', sourceId: 'S1' } });
   });
 
   it('names no owner where HIP2\'s position falls on no entry, on both, or HIP2 has none', () => {
