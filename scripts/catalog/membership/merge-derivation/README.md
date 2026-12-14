@@ -97,7 +97,7 @@ pulled. A move changes one of two things:
 
 Each move names its witness (`PairWitness`): a Gaia move's lineage evidence is
 the HIP's source, a position move's every entry's separation from HIP2's
-carried position, under its own codes (`merge.pair.position.*`).
+carried position, under its own codes (`merge.pair.hip2.*`).
 
 **A Gaia move stands only where the moved record binds the HIP's source.** The
 binding derivation ([Both gates weigh every candidate](../binding/README.md#both-gates-weigh-every-candidate))

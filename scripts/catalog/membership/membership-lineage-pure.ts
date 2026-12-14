@@ -63,6 +63,7 @@ const RETIRED_7_1_31 = retired('7.1.31');
 const RETIRED_7_2_1 = retired('7.2.1');
 const RETIRED_7_2_3 = retired('7.2.3');
 const RETIRED_7_3_1 = retired('7.3.1');
+const RETIRED_7_3_7 = retired('7.3.7');
 
 const ADDITION_BRANCHES = {
   'admitted:hd_link_gap': 'admit.hd-link-gap',
@@ -294,8 +295,8 @@ const LEAD_DESCRIPTIONS = {
 
 const PAIR_REVIEW_DESCRIPTIONS = {
   unwitnessed: 'the Gaia HIP cross-match names no source for the HIP, and HIP2\'s position falls on no entry or on more than one',
-  no_entry_matches: 'HIP2\'s position names no single entry, and no entry\'s Gaia TYC cross-match names the HIP\'s source',
-  several_match: 'HIP2\'s position names no single entry, and more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
+  no_entry_matches: 'no entry\'s Gaia TYC cross-match names the HIP\'s source',
+  several_match: 'more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
   gate_refused: 'one entry\'s Gaia TYC cross-match names the HIP\'s source, and the binding gates refuse that source for the moved record',
   simbad_refused: 'Gaia\'s cross-matches or HIP2\'s position name one entry, and SIMBAD\'s TYC-to-HD cross-identification names that entry by HDs the moved record does not ship',
 } as const satisfies Record<PairReviewReason, string>;
@@ -384,7 +385,7 @@ const unlinkedPrefix = (c: KeyCell): string =>
 type MergeBranch =
   | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
   | PairDisposedBranch
-  | 'merge.pair.position.confirmed' | 'merge.pair.position.moves' | 'merge.pair.position.moves-record'
+  | 'merge.pair.hip2.confirmed' | 'merge.pair.hip2.moves' | 'merge.pair.hip2.moves-record'
   | UnlinkedQueuedBranch | UnlinkedSettledBranch
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
 
@@ -427,18 +428,15 @@ const MERGE_BRANCHES: readonly {
     branch: 'merge.pair.moves-record', of: 'pair-moves', ledger: 'pair_moves',
     description: `${PAIR} the HIP's Gaia source is the entry another spine record sits on, so the pair rule moves the HIP onto that record.`,
   },
-  {
-    branch: 'merge.pair.position.confirmed', of: 'pair-confirmed', ledger: null,
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on the spine entry alone.`,
-  },
-  {
-    branch: 'merge.pair.position.moves', of: 'pair-moves', ledger: null,
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on another entry alone, so the pair rule moves the record onto that entry.`,
-  },
-  {
-    branch: 'merge.pair.position.moves-record', of: 'pair-moves', ledger: 'pair_moves',
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.`,
-  },
+  ...([
+    ['confirmed', 'pair-confirmed', null, 'falls on the spine entry alone.'],
+    ['moves', 'pair-moves', null, 'falls on another entry alone, so the pair rule moves the record onto that entry.'],
+    ['moves-record', 'pair-moves', 'pair_moves', 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.'],
+  ] as const).map(([what, of, ledger, falls]) => ({
+    branch: `merge.pair.hip2.${what}` as const, of, ledger,
+    description: `${PAIR} HIP2's position ${falls}`,
+    params: { cells: enumParam(['hip']), derived: textParam(), evidence: textParam() },
+  })),
   {
     branch: 'merge.pair.disposed', of: 'pair-disposed', ledger: null,
     description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on the entry it names.`,
@@ -547,7 +545,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   }, BINDING_SOURCES),
   'binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'binding.sibling-measured': outcomeCode(SIBLING_MEASURED),
+  'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
   'binding.positioned': outcomeCode(POSITIONED),
   'binding.position-witness': outcomeCode(POSITION_WITNESS),
   'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -584,7 +582,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.no-candidate': outcomeCode('No catalogue proposes a Gaia source for the admitted star.'),
   'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'addition-binding.sibling-measured': outcomeCode(SIBLING_MEASURED),
+  'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
   'addition-binding.positioned': outcomeCode(POSITIONED),
   'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
   'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -607,6 +605,14 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
   'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED_7_2_1),
+  ...Object.fromEntries(([
+    ['confirmed', 'falls on the spine entry alone.'],
+    ['moves', 'falls on another entry alone, so the pair rule moves the record onto that entry.'],
+    ['moves-record', 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.'],
+  ] as const).map(([what, falls]) => [
+    `merge.pair.position.${what}`,
+    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED_7_3_7),
+  ])),
   'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED_7_2_3),
   'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED_7_2_3),
   ...RETIRED_DIFFERS_CODES,
@@ -903,11 +909,11 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       return row(key, unlinkedQueuedBranch(d.cell), { ...params, evidence: `${d.published}; ${d.verdict.queued}${witness}` });
     }
     case 'pair-confirmed':
-      return row(key, d.witness.by === 'gaia' ? 'merge.pair.confirmed' : 'merge.pair.position.confirmed', {
+      return row(key, d.witness.by === 'gaia' ? 'merge.pair.confirmed' : 'merge.pair.hip2.confirmed', {
         cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
       });
     case 'pair-moves': {
-      const prefix = d.witness.by === 'gaia' ? 'merge.pair' : 'merge.pair.position';
+      const prefix = d.witness.by === 'gaia' ? 'merge.pair' : 'merge.pair.hip2';
       return row(key, d.onto === 'entry' ? `${prefix}.moves` : `${prefix}.moves-record`, {
         cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
       });
