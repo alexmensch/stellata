@@ -273,7 +273,7 @@ describe('applyPairRule with dispositions', () => {
     const kept = [row({ tyc: A, hip: '10' })];
     expect(applyEveryPairMove(kept, mergeLinks(links({ [B]: 'S1' })), dispose(A))).toEqual(kept);
     expect(() => applyEveryPairMove(kept, mergeLinks(links({ [A]: 'S1' })), dispose(A)))
-      .toThrow(/names HIP 10, which the pair rule does not queue/);
+      .toThrow(/name HIPs the pair rule does not queue: 10$/);
   });
 });
 
@@ -302,10 +302,10 @@ describe('settlePairRule', () => {
   it('refuses a disposition on a HIP the settled rule does not queue', () => {
     const moved = links({ [B]: 'S1' });
     expect(() => settlePairRule(kept, mergeLinks(moved), bindsOwn(moved), dispose(B), named({}), shipsOwnHd))
-      .toThrow(/names HIP 10, which the pair rule does not queue/);
+      .toThrow(/name HIPs the pair rule does not queue: 10$/);
     const confirmed = links({ [A]: 'S1' });
     expect(() => settlePairRule(kept, mergeLinks(confirmed), bindsOwn(confirmed), dispose(A), named({}), shipsOwnHd))
-      .toThrow(/names HIP 10, which the pair rule does not queue/);
+      .toThrow(/name HIPs the pair rule does not queue: 10$/);
   });
 });
 

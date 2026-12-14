@@ -322,9 +322,8 @@ type PairRuleResult = {
 
 /** see README.md#disposing-a-queued-pair */
 function requireDispositionsUsed(dispositions: ReadonlyMap<number, PairDisposition>, disposed: ReadonlySet<number>): void {
-  for (const hip of dispositions.keys()) {
-    if (!disposed.has(hip)) throw new Error(`pair-review disposition names HIP ${hip}, which the pair rule does not queue`);
-  }
+  const unused = [...dispositions.keys()].filter((hip) => !disposed.has(hip));
+  if (unused.length > 0) throw new Error(`pair-review dispositions name HIPs the pair rule does not queue: ${unused.join(', ')}`);
 }
 
 /** Which rows a disposition settles: only those the pair rule queues, or every row it names (the astrometry request's arrangement).
