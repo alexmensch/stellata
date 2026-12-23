@@ -64,7 +64,7 @@ pair, reads 1 mas nearer than B and its own HIP2 row).
   a HIP2 value below the S/N floor refused. A side measured only by a distrusted fit
   cannot reject, and the system anchor never stands in for it.
 - **The system anchor** Stage 5 reads (`anchorParallax`) swaps a parallax
-  Stage 3 read off a distrusted fit for that star's HIP2 row, else passes to
+  Stage 3 read off a distrusted fit for that star's HIP2 or V/70A row, else passes to
   the next side, so a flagged primary never anchors its own companions.
 - **Agreement still keeps**: the both-Gaia tier keeps on concordant fits
   whatever their flags, and drops to the tiers below only where a flagged fit

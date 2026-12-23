@@ -44,7 +44,9 @@ AT-HYG is binaries-only too, for components the manifest has no record of.
 The shared order reads only identifiers the component earned, never one copied
 from a sibling (`ownValue`). A Gaia source another letter for a different star
 also holds types the system, not the component, so its tiers are tagged
-`simbad_source_shared` and `gspspec_shared`, which promotion does not read as
+`simbad_source_shared` and `gspspec_shared`, as are those reached through the
+TYC or GJ of the record that source binds (`simbad_tyc_shared`,
+`simbad_gj_shared`), which promotion does not read as
 the component's own.
 
 An ESP-ELS letter gives a type and a colour and never a mass: it does not say

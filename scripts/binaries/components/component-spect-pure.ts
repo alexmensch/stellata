@@ -33,6 +33,11 @@ const NAMESPACE_VIA = {
   source_id: 'simbad_source', hip: 'simbad_hip', gj: 'simbad_gj', tyc: 'simbad_tyc',
 } as const satisfies Record<SimbadNamespace, SpectVia>;
 
+/** The tag of each type reached through a source another star of the system holds. */
+const SYSTEM_VIA = {
+  simbad_source: 'simbad_source_shared', gspspec: 'gspspec_shared', simbad_gj: 'simbad_gj_shared', simbad_tyc: 'simbad_tyc_shared',
+} as const satisfies Partial<Record<SpectVia, SpectVia>>;
+
 /** The catalogue's own order over the component's own identifiers, never one copied from a sibling. */
 function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: IdentifierIndices): { spect: string; via: SpectVia } | null {
   const sourceId = ownValue(c.gaia);
@@ -45,8 +50,11 @@ function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: Iden
   }, { simbad, sptypeOverrides });
   if (res.via === 'none') return null;
   const shared = sourceId !== null && heldByAnotherStar(letters, c.wdsId, sourceId, c.component);
+  const sharedRecord = shared && indices.manifestDesignations.bySource.has(sourceId);
   const via = res.via === 'curated' ? 'curated_hip' : res.via === 'gspspec' ? 'gspspec' : NAMESPACE_VIA[res.value.namespace];
-  return { spect: res.value.spectDisplay, via: shared && (via === 'simbad_source' || via === 'gspspec') ? `${via}_shared` : via };
+  const systems = via === 'curated_hip' || via === 'simbad_hip' ? null : SYSTEM_VIA[via];
+  const systemsType = systems !== null && (via === 'simbad_source' || via === 'gspspec' ? shared : sharedRecord);
+  return { spect: res.value.spectDisplay, via: systemsType ? systems : via };
 }
 
 export type SpectralComponent = Pick<ResolvedComponent, 'wdsId' | 'component' | 'gaia' | 'hip'>;

@@ -15,8 +15,8 @@ export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none
  *  `_shared` type was found through a Gaia source another star of the system
  *  holds too, so it is the system's; an ESP-ELS one is a class letter alone. */
 export const SPECT_VIA = [
-  'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip', 'simbad_gj', 'simbad_tyc',
-  'gspspec', 'gspspec_shared', 'athyg', 'none',
+  'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
+  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'athyg', 'none',
 ] as const;
 /** The V source: the shared order's tiers, the binaries-only AT-HYG row, or
  *  the pair primary's light (multiples/README.md#photometry). */

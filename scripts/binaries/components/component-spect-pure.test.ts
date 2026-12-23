@@ -70,6 +70,17 @@ describe('resolveSpect', () => {
       expect(via('8', letters('A', 'B'))).toBe('gspspec_shared');
       expect(via('7', letters('A', 'Aa', 'Ab', 'AB'))).toBe('simbad_source');
     });
+
+    it('tags a type found by the GJ of a shared source\'s record as shared, and one by its own HIP\'s record as its own', () => {
+      const gj = { tyc: null, gl: 'Gl 1' };
+      const ix = indices({
+        manifestDesignations: { bySource: new Map([['5', gj]]), byHip: new Map([[9, gj]]) },
+        spectral: { simbad: { ...emptySimbadSpectralIndex(), byGj: new Map([['1', simbadRow('M1V', null)]]) } },
+      });
+      const held: SourceLetters = new Map([[W, new Map([['5', ['A', 'B']]])]]);
+      expect(resolveSpect(comp('A', { gaiaSourceId: '5' }), null, held, ix).spectVia).toBe('simbad_gj_shared');
+      expect(resolveSpect(comp('A', { gaiaSourceId: '6', hip: 9 }), null, held, ix).spectVia).toBe('simbad_gj');
+    });
   });
 });
 
