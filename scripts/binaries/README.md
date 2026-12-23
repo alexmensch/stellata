@@ -384,9 +384,13 @@ ships stays promotion's to decide; a side whose kept pair Stage 6 could not
 place (`pairs.no-position`) has no decision, so its departure fails closed. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
-`PAIRS_LINEAGE_BUDGET` pins 2.7 MB and 2 s, over both files: 167,851 rows
+`PAIRS_LINEAGE_BUDGET` pins 2.7 MB and 3 s, over both files: 167,851 rows
 (2,384,503 bytes gzipped) and 9,878 identity rows (129,025 bytes), 2,513,528
-bytes in 613 ms, 341 ms of it the baseline (2026-11-16).
+bytes in 613 ms, 341 ms of it the baseline (2026-11-16). The 3 s is CI's: on
+the "Catalogue, clouds & Local Group build" job the render phase alone runs
+1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
+runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`);
+`stellata-hhaw.66.2` owns the mechanism every stage's time limit moves to.
 
 ## Runtime-pairs lineage
 

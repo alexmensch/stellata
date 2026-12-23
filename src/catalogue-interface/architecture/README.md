@@ -122,8 +122,9 @@ files.
 
 ### What the format provides
 
-The on-disk format is chosen by measurement on a real build. Whatever it is,
-it provides:
+The on-disk format is chosen by measurement on a real build: SQLite, with
+the layout and measurements in [../format/](../format/README.md). The
+format provides:
 
 - lookup by SID and by identifier without a scan;
 - tables created from the interface's declarations, with no hand-written
@@ -134,8 +135,10 @@ it provides:
 - the same bytes from the same inputs on one toolchain, so a step's stamp
   hashes bytes.
 
-The content hash in `meta` is the hash of the **canonical dump**: every
-table's rows but `meta`'s, sorted by primary key, as typed text. It names the data, so it
+The content hash in `meta` is the hash of the **canonical dump**: the rows
+of every table the declarations name but `meta`, sorted by primary key, as
+typed text. A table the format keeps for itself (SQLite's `sqlite_schema`
+and `sqlite_stat*`) is not declared, so it is not dumped. It names the data, so it
 is the same under any library version and any physical layout, and it is
 what a consumer shows as the catalogue it was built from and what a
 distribution is keyed on.
