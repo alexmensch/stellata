@@ -10,7 +10,7 @@ import { glieseProperMotion } from '../../catalog/gliese-astrometry-pure';
 import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import { lookupSimbadValues } from '../../catalog/simbad/simbad-values-parse';
 import type { AthygRow } from '../load/athyg-pure';
-import type { IdentifierIndices } from '../load/indices-pure';
+import { sourceForHip, type IdentifierIndices } from '../load/indices-pure';
 import type { ManifestDesignations } from '../load/manifest-stars-pure';
 import { ASTROMETRY_VIA, OWN, type AstrometryVia } from '../multiples-record-pure';
 import { pairPositionMatches, type MatchStar, type SiblingClaimedMatch } from '../resolve/position-match-pure';
@@ -150,11 +150,12 @@ export function athygMatchStars(athyg: readonly AthygRow[]): readonly MatchStar[
   }));
 }
 
-/** The star an AT-HYG row names by its own Gaia source or HIP, through the shared orders: what they refuse, AT-HYG's copy may not hand back. */
+/** The star an AT-HYG row names by its own Gaia source or HIP (whose source the manifest or Gaia's cross-walk gives), through the shared orders: what they refuse, AT-HYG's copy may not hand back. */
 function routeAthygStar(row: AthygRow, separationOf: (sourceId: string | null) => number | null, indices: IdentifierIndices): ComponentAstrometry {
+  const sourceId = row.gaia ?? (row.hip === null ? null : sourceForHip(row.hip, indices));
   const named = routeAstrometry({
-    gaia: row.gaia === null ? null : ownGaia(row.gaia, 'position_pm'), hip: row.hip === null ? null : { value: row.hip, origin: OWN },
-  }, separationOf(row.gaia), indices);
+    gaia: sourceId === null ? null : ownGaia(sourceId, 'position_pm'), hip: row.hip === null ? null : { value: row.hip, origin: OWN },
+  }, separationOf(sourceId), indices);
   return named.astrometryVia === 'unresolved' ? named : Object.freeze({ ...named, from: distinctRefs(named.from[0], [...named.from.slice(1), row.ref]) });
 }
 

@@ -229,6 +229,17 @@ describe('routeAstrometry — each quantity by its own order', () => {
     expect(measured(route('2017ApJ...840...70B'))).toMatchObject({ astrometryVia: 'simbad', parallaxVia: 'simbad_plx' });
   });
 
+  it('reads the Gaia source of a matched row\'s HIP where the row states none (22360-0050 E)', () => {
+    const at = { ra: 100, dec: 20 };
+    const row = athygAt({ ...at, hip: 7, distPc: 17 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.3, thetaLast: 0 }), { primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: null } });
+    const r = routePairs([p], indices({
+      athyg: [row], hip2: hip2Map([[7, { plxMas: 58, plxErrorMas: 3 }]]), hipToGaia: new Map([[7, '42']]),
+      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '42', parallaxMas: 60, parallaxErrorMas: 0.05 })]),
+    }), [row]);
+    expect(measured(r.astrometry.get(r.pairs[0])!.primary)).toMatchObject({ astrometryVia: 'gaia_5p', parallaxVia: 'gaia_dr3_inversion' });
+  });
+
   it('looks a component up by the record its Gaia source binds before the one its HIP names', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 7 }), null, indices({
       srcToAstrometry: astrometryMap([positionOnly]), gliese,

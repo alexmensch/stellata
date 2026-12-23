@@ -98,7 +98,8 @@ with inheritance: a secondary whose own predicted match misses takes its
 primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The match says
 which star the component is, not where or how far: a component on its
 primary's row takes the primary's route, and any other the shared orders over
-the row's own Gaia source and HIP, refusals included. AT-HYG's printed position, motion and
+the row's own Gaia source, else its HIP's (`sourceForHip`), and its HIP,
+refusals included. AT-HYG's printed position, motion and
 distance (`athyg_position`) stand only for a row those orders do not place.
 Such a component binds no source of its own, so a Gaia parallax it borrows
 never anchors its system in Stage 5. The matched row becomes the
