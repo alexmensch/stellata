@@ -28,9 +28,9 @@ describe.skipIf(skip)('blend-value gate', () => {
   const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
     .filter((i) => recordHasLight(columns.flags[i]) === lit);
 
-  it('withholds light from 752 components, every one a promoted companion carrying no measurement', () => {
+  it('withholds light from 753 components, every one a promoted companion carrying no measurement', () => {
     const dark = records(false);
-    expect(dark).toHaveLength(752);
+    expect(dark).toHaveLength(753);
     expect(dark.length).toBe(committedBuildCounts()['promotion.brightness.no-light']);
     for (const i of dark) {
       expect(columns.flags[i] & FLAG_BINARY_COMPANION_ONLY).toBe(FLAG_BINARY_COMPANION_ONLY);
