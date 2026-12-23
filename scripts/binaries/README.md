@@ -375,21 +375,22 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
-| `pairs.no-position` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row |
+| `pairs.no-position` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row; effect `park` |
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
 Gaia source bare and its HIP as `hip:` — the forms trace matches a query on.
-Every code but `pairs.rejected.*` is an outcome with no removal effect. A
-rejected pair's side that no pair Stage 5 kept names, and no
+Every code but `pairs.rejected.*` and `pairs.no-position` is an outcome with
+no removal effect. A side of such a pair that no
 `multiples.tsv` row composes (`pairSyntheticIds` / `rowSyntheticId`; the
-secondary on its canonical letter), left the file because of the
-rejection, so the stage writes an identity row
+secondary on its canonical letter) left the file because of that
+decision, so the stage writes an identity row
 (`pairs.identity.tsv.gz`, `pairsIdentity`) under the pair's key carrying
 each such side's `synth:` key. SID allocation joins a ledger key that left
-the build to that row and retires it under the rejection's code
+the build to that row and retires it under the rejection's code, or parks it:
+an unplaced pair is still two stars, with no distance this build stands behind,
+and a park outranks a retire
 ([SID events](/scripts/sid/README.md#sid-events)). A side a kept pair still
-ships stays promotion's to decide; a side whose kept pair Stage 6 could not
-place (`pairs.no-position`) has no decision, so its departure fails closed. Its counts fold into the snapshot's
+ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
 `PAIRS_LINEAGE_BUDGET` pins 2.7 MB and 2 s, over both files: 167,851 rows

@@ -48,7 +48,7 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),
-  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.'),
+  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID, unplaced.', 'park'),
 });
 
 /** Pairs' count block: its lines folded per live code. */
@@ -101,16 +101,13 @@ const NO_IDS = { tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null } 
 
 const sideSyntheticIds = (p: DecomposedPair) => pairSyntheticIds(p.primary.wdsId, p.primary.component, p.secondary.component);
 
-/** One identity row per pair Stage 5 rejected that names a component no pair Stage 5 kept names and no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the rejection's retire. */
+/** One identity row per pair Stage 5 rejected or Stage 6 could not place that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's retire or park. */
 export function pairsIdentity({ optical, multiples }: Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
-  const decided = [...optical.optical];
-  const named = new Set([
-    ...multiplesSyntheticIds(multiples.rows),
-    ...decided.flatMap(([p, via]) => (isRejectedVia(via) ? [] : sideSyntheticIds(p))),
-  ]);
+  const named = multiplesSyntheticIds(multiples.rows);
+  const unplaced = new Set(multiples.droppedNoPosition);
   const rows: IdentityRow[] = [];
-  for (const [p, via] of decided) {
-    if (!isRejectedVia(via)) continue;
+  for (const [p, via] of optical.optical) {
+    if (!isRejectedVia(via) && !unplaced.has(p)) continue;
     const departed = [...new Set(sideSyntheticIds(p))].filter((id) => !named.has(id));
     if (departed.length === 0) continue;
     rows.push(identityRow(

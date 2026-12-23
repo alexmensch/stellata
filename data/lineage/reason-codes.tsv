@@ -507,7 +507,7 @@ pairs.blank-deferred	pairs	none	outcome	live		7.1.24	A blank-components row with
 pairs.blank-donor	pairs	none	outcome	live		7.1.24	A blank-components row whose measurements an ORB6 orphan pair of its discoverer took; the orphan carries the pair on.
 pairs.blank-enumerated	pairs	none	outcome	live		7.1.24	A blank-components row of a system that already has an AB pair, so promoting it would write the pair twice.
 pairs.duplicate-row	pairs	none	outcome	live		7.1.24	A WDS summary row repeating another's wds_id, discoverer and components; the more-observed row is kept.
-pairs.no-position	pairs	none	outcome	live		7.1.24	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.
+pairs.no-position	pairs	park	outcome	live		7.1.24	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID, unplaced.
 pairs.optical.asymm-kept	pairs	none	outcome	live		7.1.24	Stage 5 kept the pair: one side's Gaia parallax agrees with the other's HIP2 anchor.
 pairs.optical.asymm-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor.
 pairs.optical.cpm-baseline-kept	pairs	none	outcome	live		7.1.24	Stage 5 kept the pair: its WDS separation held still while the primary moved.
