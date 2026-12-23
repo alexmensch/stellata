@@ -169,12 +169,22 @@ describe('auditBindingIntegrity', () => {
     expect(ofShape(verdicts, 'source_letters')).toEqual([]);
   });
 
+  it('leaves a letter on another letter\'s decided star to geometry', () => {
+    const { verdicts } = audit(
+      [['AB', 0.9, 0.0, [SA, null], [SX, null, 'ccdm_hip']], ['BC', 4.1, 0.0, [SC, null], ['400', null]]],
+      [biAstro(SA, 0, 0), biAstro(SX, 0, 0.9), biAstro(SC, 0, 9), biAstro('400', 0, 5)], { assignment: ownedBy({ [SC]: 'D' }) },
+    );
+    expect(ofShape(verdicts, 'letter_sources').map((v) => [v.verdict, v.winner?.sourceId])).toEqual([['geometric', SX]]);
+  });
+
   it('gives a letter on two sources the one the assignment decided', () => {
     const { verdicts, audited, idx } = audit(
       [['AB', 0.9, 0.0, [SA, null], [SX, null, 'ccdm_hip']], ['BC', 4.1, 0.0, [SC, null], ['400', null]]],
       [biAstro(SA, 0, 0), biAstro(SX, 0, 0.9), biAstro(SC, 0, 9), biAstro('400', 0, 5)], { assignment: ownedBy({ [SC]: 'B' }) },
     );
-    expect(ofShape(verdicts, 'letter_sources').map((v) => [v.verdict, v.winner?.sourceId])).toEqual([['assigned', SC]]);
+    const assigned = ofShape(verdicts, 'letter_sources');
+    expect(assigned.map((v) => [v.verdict, v.winner?.sourceId, v.candidates])).toEqual([['assigned', SC, []]]);
+    expect(bindingAuditSourceIds(assigned)).toEqual(new Set([SX, SC]));
     const bs = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set())).filter((c) => c.component === 'B');
     expect(bs.map((c) => c.gaia?.value)).toEqual([SC, SC]);
   });
@@ -323,12 +333,12 @@ describe('bindingAuditSourceIds', () => {
   it('covers every candidate, kept or unbound', () => {
     const verdicts: BindingVerdict[] = [
       {
-        wdsId: 'X', shape: 'letter_sources', verdict: 'unbound_ambiguous', contested: 'A', weighed: [], reference: null, winner: null,
+        wdsId: 'X', shape: 'letter_sources', verdict: 'unbound_ambiguous', contested: 'A', weighed: ['444', '555'].map((sourceId) => ({ token: 'A', sourceId })), reference: null, winner: null,
         candidates: [cand('444'), cand('555')],
         action: { kind: 'unbind', targets: [{ token: 'A', sourceId: '444' }, { token: 'A', sourceId: '555' }] },
       },
       {
-        wdsId: 'Y', shape: 'source_letters', verdict: 'geometric', contested: '666', weighed: [], reference: { token: 'A', sourceId: '777' },
+        wdsId: 'Y', shape: 'source_letters', verdict: 'geometric', contested: '666', weighed: [{ token: 'B', sourceId: '666' }], reference: { token: 'A', sourceId: '777' },
         winner: cand('666'), candidates: [cand('666')], action: { kind: 'unbind', targets: [] },
       },
     ];

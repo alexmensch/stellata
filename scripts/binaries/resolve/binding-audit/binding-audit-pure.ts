@@ -9,6 +9,7 @@ import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pu
 import { compareSourceIds } from '../../../util/tsv/table-pure';
 import { tangentOffset } from '../../sky-geometry-pure';
 import { priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import { holdsAsOwn, primaryLetter } from '../assignment/letters-pure';
 import type { StarAssignment } from '../assignment/star-assignment-pure';
 import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
@@ -181,11 +182,15 @@ function arbitrationError(src: GaiaAstrometryRow, ref: GaiaAstrometryRow, predic
   return predicted.epoch === null ? err : Math.min(err, miss(sourceOffset(src, ref, predicted.epoch)));
 }
 
-export interface BindingCandidate {
+export interface BindingWinner {
   /** A cluster's representative token, or a contested source_id. */
   readonly label: string;
   readonly tokens: readonly string[];
   readonly sourceId: string;
+}
+
+/** One home geometry weighed. */
+export interface BindingCandidate extends BindingWinner {
   /** Infinity when no token chains to the reference or the source has no astrometry. */
   readonly errArcsec: number;
   readonly predictedSepArcsec: number;
@@ -238,7 +243,7 @@ interface VerdictFields {
   /** Every token and source the contradiction holds, before enforcement. */
   readonly weighed: readonly TokenBinding[];
   readonly reference: { readonly token: string; readonly sourceId: string } | null;
-  readonly winner: BindingCandidate | null;
+  readonly winner: BindingWinner | null;
   readonly candidates: readonly BindingCandidate[];
 }
 
@@ -343,7 +348,7 @@ function auditSystem(
   const verdicts: BindingVerdict[] = [];
   const verdict = <S extends BindingShape, K extends VerdictOf<S>>(
     shape: S, kind: K, contested: string, weighed: readonly TokenBinding[], ref: Reference | null,
-    winner: BindingCandidate | null, candidates: readonly BindingCandidate[], action: ActionOf[K],
+    winner: BindingWinner | null, candidates: readonly BindingCandidate[], action: ActionOf[K],
   ): void => {
     verdicts.push({
       wdsId: ctx.wdsId, shape, verdict: kind, contested, weighed,
@@ -352,7 +357,10 @@ function auditSystem(
     } as BindingVerdict);
   };
   const blendLetters = new Set<string>();
-  const isAssigned = (src: string): boolean => assignment.sourceOwner(ctx.wdsId, src).kind === 'owned';
+  const ownerOf = (src: string): string | null => {
+    const o = assignment.sourceOwner(ctx.wdsId, src);
+    return o.kind === 'owned' ? o.owner.letter : null;
+  };
 
   const sourceTokens = new Map<string, Set<string>>();
   for (const [tok, sources] of ctx.tokenSources) {
@@ -361,7 +369,7 @@ function auditSystem(
     }
   }
   for (const src of [...sourceTokens.keys()].sort(compareSourceIds)) {
-    if (isAssigned(src)) continue;
+    if (ownerOf(src) !== null) continue;
     const tokens = sourceTokens.get(src)!;
     const clusters = clusterTokens(tokens, ctx.blendPairs);
     if (clusters.length < 2) continue;
@@ -398,10 +406,13 @@ function auditSystem(
     if (sources.length < 2) continue;
     const contested = `${tok}:${sources.join('/')}`;
     const weighed = sources.map((sourceId) => ({ token: tok, sourceId }));
-    const assigned = sources.filter(isAssigned);
+    const assigned = sources.filter((src) => {
+      const owner = ownerOf(src);
+      return owner !== null && holdsAsOwn(primaryLetter(tok), owner);
+    });
     if (assigned.length === 1) {
-      const winner: BindingCandidate = { label: assigned[0], tokens: [tok], sourceId: assigned[0], errArcsec: 0, predictedSepArcsec: 0 };
-      verdict('letter_sources', 'assigned', contested, weighed, null, winner, [winner], {
+      const winner: BindingWinner = { label: assigned[0], tokens: [tok], sourceId: assigned[0] };
+      verdict('letter_sources', 'assigned', contested, weighed, null, winner, [], {
         kind: 'rebind', letter: tok, sourceId: winner.sourceId, via: held.get(winner.sourceId)!,
       });
       continue;
@@ -482,6 +493,7 @@ export function enforceBindingVerdicts(
     if (action.kind === 'rebind') {
       for (const i of ctx.instances.get(action.letter) ?? []) {
         const c = instance(out, i);
+        if (c.hip !== null && c.gaia?.value !== action.sourceId && indices.hipToGaia.get(c.hip.value) === c.gaia?.value) dropHip(c);
         binder.rebind(c, action.sourceId, action.via, { pair: out[i.pairIdx].pair, component: c.component });
       }
       continue;
@@ -575,5 +587,5 @@ export function bindingIntegrityCounts(
 
 /** Every source the audit weighed, kept or unbound. */
 export function bindingAuditSourceIds(verdicts: readonly BindingVerdict[]): Set<string> {
-  return new Set(verdicts.flatMap((v) => v.candidates.map((c) => c.sourceId)));
+  return new Set(verdicts.flatMap((v) => v.weighed.map((w) => w.sourceId)));
 }
