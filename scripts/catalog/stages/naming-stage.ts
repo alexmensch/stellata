@@ -29,6 +29,7 @@ export function namingStage(
   const coherenceVerdicts = systemCoherenceVerdicts(multiplesRows, named, {
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     hip2: inputs.directions.hip2,
+    gliese: inputs.gliese,
     bailerJones: inputs.bailerJones,
   });
   const coherenceEmission = coherenceLineage(coherenceVerdicts, named, stepInputs);

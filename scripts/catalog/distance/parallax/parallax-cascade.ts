@@ -202,10 +202,10 @@ export function resolveParallax(
   return { via: 'none', refusals };
 }
 
-/** The shared order over a star's own Gaia and HIP2 rows alone, for a test on two measured depths. */
+/** The shared order over a star's own direct measurements alone, for a test on two measured depths: V/70A's estimate is none. */
 export function resolveOwnParallax(
-  gaia: ParallaxSources['gaia'], hip2: ParallaxSources['hip2'],
+  { gaia, hip2, gliese }: Pick<ParallaxSources, 'gaia' | 'hip2' | 'gliese'>,
 ): { readonly via: ParallaxTier; readonly value: MeasuredParallax } | null {
-  const res = resolveParallax({ gaia, hip2, cns5: null, gliese: null, simbad: null, pairMember: null, curated: null });
-  return res.via === 'none' || res.via === 'curated' ? null : res;
+  const res = resolveParallax({ gaia, hip2, gliese, cns5: null, simbad: null, pairMember: null, curated: null });
+  return res.via === 'none' || res.via === 'curated' || res.via === 'gliese_photometric_plx' ? null : res;
 }

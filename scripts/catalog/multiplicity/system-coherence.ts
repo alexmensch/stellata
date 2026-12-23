@@ -7,6 +7,7 @@ import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { wdsRootOf } from '../../binaries/component-tokens-pure';
+import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
 import { resolveOwnParallax } from '../distance/parallax/parallax-cascade';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
@@ -41,6 +42,7 @@ export type AnchorTier = (typeof ANCHOR_TIERS)[number];
 export interface CoherenceSources {
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   hip2: Map<number, Hip2AstrometryRow>;
+  gliese: GlieseIndex;
   /** Only membership is consulted for the tier pick. */
   bailerJones: BailerJonesIndex;
 }
@@ -140,15 +142,16 @@ function anchorEvidence(
 }
 
 /** The record's own measured depth, through the parallax cascade's order,
- *  whatever distance it was placed at. Null when neither catalogue measures
+ *  whatever distance it was placed at. Null when no catalogue measures
  *  it: an inherited or position-matched distance has no error model. */
 function parallaxDistanceWithError(
   star: WalkedStar, sources: CoherenceSources,
 ): { distPc: number; sigmaPc: number } | null {
-  const own = resolveOwnParallax(
-    star.gaiaSourceId === null ? null : sources.gaiaAstrometry.get(star.gaiaSourceId) ?? null,
-    star.hip === null ? null : sources.hip2.get(star.hip) ?? null,
-  );
+  const own = resolveOwnParallax({
+    gaia: star.gaiaSourceId === null ? null : sources.gaiaAstrometry.get(star.gaiaSourceId) ?? null,
+    hip2: star.hip === null ? null : sources.hip2.get(star.hip) ?? null,
+    gliese: lookupGlieseOwnRow(sources.gliese, star.gl),
+  });
   if (own === null) return null;
   const { mas, errMas } = own.value;
   return { distPc: 1000 / mas, sigmaPc: errMas === null ? 0 : (1000 * errMas) / (mas * mas) };

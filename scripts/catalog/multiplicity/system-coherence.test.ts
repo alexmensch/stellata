@@ -19,6 +19,8 @@ import { hip2AstrometryRow } from '../sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { multiplesRow, type MultiplesRowOverrides } from '../companions/multiples-fixture';
+import { emptyGlieseIndex } from '../gliese-parse-pure';
+import { glieseRow } from '../gliese-fixture';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
 import { enterPhase } from '../record/record-phase';
 
@@ -63,7 +65,7 @@ function hip2Row(overrides: Partial<Hip2AstrometryRow>): Hip2AstrometryRow {
 
 function sources(o: Partial<CoherenceSources> = {}): CoherenceSources {
   return {
-    gaiaAstrometry: new Map(), hip2: new Map(), bailerJones: { source: BAILER_JONES, distPc: new Map() },
+    gaiaAstrometry: new Map(), hip2: new Map(), gliese: emptyGlieseIndex(), bailerJones: { source: BAILER_JONES, distPc: new Map() },
     ...o,
   };
 }
@@ -284,6 +286,22 @@ describe('system distance coherence', () => {
     expect(stats.anchorInconsistent).toBe(0);
     expect(stats.repositioned).toBe(1);
     expect(member.x).toBeCloseTo(153.6, 6);
+  });
+
+  it('reads V/70A\'s parallax where it states the smallest error, not the HIP2 one that lost (Castor)', () => {
+    const primary = star({ hip: 36850, gl: 'Gl 278A', x: 1000 / 68.3 });
+    const member = star({ gaiaSourceId: '200', x: 15.0716 });
+    const rows = [
+      pairRow({ systemId: '07346+3153-AC', comp: 'A', hip: 36850 }),
+      pairRow({ systemId: '07346+3153-AC', comp: 'C', gaiaSourceId: '200', orbitRole: 'secondary' }),
+    ];
+    const src = sources({
+      hip2: new Map([[36850, hip2Row({ plxMas: 32, plxErrorMas: 3.75 })]]),
+      gliese: { byKey: new Map([['278A', glieseRow('278A', { comp: 'A', parallax: { mas: 68.3, errMas: 2.8, trigonometric: true } })]]), rowCount: 1 },
+      gaiaAstrometry: new Map([['200', gaiaRow({ parallaxMas: 66.35, parallaxErrorMas: 0.05, ruwe: 2 })]]),
+    });
+    const stats = coherence(rows, [primary, member], src);
+    expect([stats.anchorInconsistent, stats.repositioned]).toEqual([0, 1]);
   });
 
   it('a wide gap with no error model keeps the member distance (μ² Sco)', () => {

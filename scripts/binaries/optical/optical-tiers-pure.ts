@@ -3,7 +3,8 @@
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
-import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
+import { designationsOf, type ComponentAstrometry, type MeasuredAstrometry, type PairAstrometry } from '../astrometry/routes-pure';
+import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
 import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
@@ -11,7 +12,7 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
-import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
+import { valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
 const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', 'X', 'Y']);
@@ -135,10 +136,11 @@ export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indi
   return side.kind === 'measured' ? side.parallax : null;
 }
 
-/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row. */
+/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 and V/70A rows. */
 function directParallax(gaia: CalibratedGaiaRow | null, c: ResolvedComponent, indices: IdentifierIndices) {
   const hip2 = c.hip === null ? null : indices.hipToHip2.get(c.hip.value) ?? null;
-  const res = resolveOwnParallax(gaia, hip2);
+  const { gl } = designationsOf(valueOf(c.gaia), valueOf(c.hip), indices.manifestDesignations);
+  const res = resolveOwnParallax({ gaia, hip2, gliese: lookupGlieseOwnRow(indices.values.gliese, gl) });
   if (res === null) return null;
   return { parallax: { parallaxMas: res.value.mas, parallaxErrorMas: res.value.errMas }, gaia: res.via === 'gaia_dr3_inversion' ? gaia : null };
 }

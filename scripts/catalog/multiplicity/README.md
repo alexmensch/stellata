@@ -363,7 +363,7 @@ Per WDS root with ≥2 resolved own-record members:
 - **Radial snap with a significance gate.** Every other member moves
   radially to the anchor's distance (direction preserved — it is
   mas-accurate regardless of parallax quality) UNLESS its own parallax, the
-  [smaller-error](../distance/parallax/README.md#the-smallest-error-wins) of its Gaia and HIP2 ones (`resolveOwnParallax`),
+  [smaller-error](../distance/parallax/README.md#the-smallest-error-wins) of its Gaia, HIP2 and V/70A ones (`resolveOwnParallax`),
   gap from the anchor is significant at ≥3σ of the combined parallax
   error (`COHERENCE_RADIAL_SIGMA`, mirroring Stage 5's
   `RADIAL_SEPARATION_SIGMA`) — genuinely measured depth
