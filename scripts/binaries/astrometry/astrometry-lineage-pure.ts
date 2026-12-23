@@ -28,7 +28,8 @@ const MEASURED_VIA = ROUTED_VIA.filter((v): v is MeasuredVia => v !== 'unresolve
 const ROUTE_DESCRIPTIONS: Record<MeasuredVia, string> = {
   gaia_nss_systemic: 'The component\'s Gaia 5p row, read as the NSS orbit\'s systemic motion: the source carries an NSS orbit and its 5p fit is unreliable.',
   hip2_long_baseline: 'The component\'s HIP2 row: Gaia has no usable parallax for it, or a close pair\'s Gaia and HIP2 proper motions disagree.',
-  gaia_5p: 'The component\'s own Gaia row, a position-only one included where HIP2 does not cover it.',
+  gaia_5p: 'The component\'s own Gaia 5p row.',
+  gaia_2p: 'The component\'s own Gaia row, a position with no parallax or proper motion: HIP2 does not cover it.',
   tycho2: 'The component\'s Tycho-2 row, by its catalogue record\'s TYC: neither Gaia nor HIP2 places it.',
   cns5: 'The component\'s CNS5 row, by its catalogue record\'s GJ: no source above places it.',
   simbad: 'SIMBAD\'s bibcoded position for the component\'s own identifiers: no source above places it.',

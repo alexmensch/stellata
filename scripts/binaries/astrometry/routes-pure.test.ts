@@ -68,11 +68,11 @@ describe('routeAstrometry', () => {
     expect(a.parallaxMas).toBe(64.12);
   });
 
-  it('keeps a position-only Gaia row as gaia_5p, parallax absent, when HIP2 misses', () => {
+  it('keeps a position-only Gaia row as gaia_2p, parallax absent, when HIP2 misses', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 99 }), null, indices({
       srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '1000', parallaxMas: null, parallaxErrorMas: null })]),
     })));
-    expect(a.astrometryVia).toBe('gaia_5p');
+    expect(a.astrometryVia).toBe('gaia_2p');
     expect(a.parallaxMas).toBeNull();
   });
 
@@ -144,7 +144,7 @@ describe('routeAstrometry — each quantity by its own order', () => {
       srcToAstrometry: astrometryMap([positionOnly]), manifestDesignations: gjOn('1000'), gliese,
     })));
     expect(a).toMatchObject({
-      astrometryVia: 'gaia_5p', raDeg, decDeg, refEpoch: 2016, parallaxVia: 'gliese_plx', parallaxMas: GL_863_1_A.parallax.mas,
+      astrometryVia: 'gaia_2p', raDeg, decDeg, refEpoch: 2016, parallaxVia: 'gliese_plx', parallaxMas: GL_863_1_A.parallax.mas,
       pmraMasyr: pm.pmRaMasyr, pmdecMasyr: pm.pmDecMasyr,
     });
     expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);

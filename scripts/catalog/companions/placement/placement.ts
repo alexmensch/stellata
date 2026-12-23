@@ -9,6 +9,7 @@ import { rebasedAnchorOffset } from './anchor-offset-pure';
 
 const INDEPENDENT_FIT_ROUTES: ReadonlySet<string> = new Set([
   'gaia_5p',
+  'gaia_2p',
   'hip2_long_baseline',
 ]);
 
@@ -77,7 +78,7 @@ export function hasIndependentFitRoute(
   primaryHip: number | null,
 ): boolean {
   return INDEPENDENT_FIT_ROUTES.has(row.astrometryVia)
-    && ((row.astrometryVia === 'gaia_5p'
+    && (((row.astrometryVia === 'gaia_5p' || row.astrometryVia === 'gaia_2p')
          && row.gaiaSourceId !== null
          && row.gaiaSourceId !== primaryGaia)
       || (row.astrometryVia === 'hip2_long_baseline'

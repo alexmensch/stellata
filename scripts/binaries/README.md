@@ -375,11 +375,11 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
-| `pairs.no-position` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row; effect `park` |
+| `pairs.unplaced` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row; effect `park` |
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
 Gaia source bare and its HIP as `hip:` — the forms trace matches a query on.
-Every code but `pairs.rejected.*` and `pairs.no-position` is an outcome with
+Every code but `pairs.rejected.*` and `pairs.unplaced` is an outcome with
 no removal effect. A side of such a pair that no
 `multiples.tsv` row composes (`pairSyntheticIds` / `rowSyntheticId`; the
 secondary on its canonical letter) left the file because of that

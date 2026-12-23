@@ -212,7 +212,8 @@ sources and the two calibration rows of each Gaia-bound component came to
 | --- | --- |
 | `gaia_nss_systemic` | `gaia_nss_systemic`. The tag tells Stage 4 to prefer NSS orbital elements over ORB6. |
 | `hip2_long_baseline` | `hip2_saturated` (Sirius A, α Cen, Algol, Procyon; a Gaia row with no parallax, Castor AB) and `hip2_pm_discrepant`. |
-| `gaia_5p` | `gaia_5p` and `gaia_2p`: a position-only row keeps its place whether or not a parallax reaches it. |
+| `gaia_5p` | The same. |
+| `gaia_2p` | The same: a position-only row keeps its place, and a parallax from a lower tier places it in depth. |
 | `tycho2` / `cns5` / `simbad` | The same. HIP 111293 (22329+5348 A) sits on SIMBAD's position with V/70A's 45.8 ± 3.0 mas. |
 | `athyg_position` | None: the binaries-only fallback, pair sides only. The WDS precise coordinate position-matches an AT-HYG row (PM-propagated J1991.25→J2000, then unpropagated for the GJ-anchored rows stored at J2000). |
 | `unresolved` | None of them reach the component. |

@@ -21,7 +21,7 @@ scripts/catalog/companions/placement/
 ## Position
 
 Prefer the row's own xyz when its astrometry is a real per-component fit —
-Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its
+Stage 3's `gaia_5p` or `gaia_2p` with its own Gaia source or `hip2_long_baseline` with its
 own HIP, neither shared with the anchor primary (`hasIndependentFitRoute`).
 Every other route reproduces the SYSTEM anchor under a different float path,
 and float residue ranges from µpc (Algol Aa↔Ab) to tens of AU (Polaris

@@ -48,7 +48,8 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),
-  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID, unplaced.', 'park'),
+  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', retired('7.3.6')),
+  unplaced: outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
 });
 
 /** Pairs' count block: its lines folded per live code. */
@@ -89,7 +90,7 @@ export function* pairsLineageRows({ reference, optical, multiples }: PairDecisio
     yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), opticalCode(via), pairParams(p), []);
   }
   for (const p of multiples.droppedNoPosition) {
-    yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), 'no-position', pairParams(p), []);
+    yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), 'unplaced', pairParams(p), []);
   }
 }
 

@@ -58,7 +58,7 @@ export interface PairAstrometry {
 
 const VIA_OF_DIRECTION: Record<Exclude<DirectionVia, 'curated'>, Exclude<RoutedVia, 'unresolved' | 'athyg_position'>> = {
   gaia_5p: 'gaia_5p',
-  gaia_2p: 'gaia_5p',
+  gaia_2p: 'gaia_2p',
   gaia_nss_systemic: 'gaia_nss_systemic',
   hip2_saturated: 'hip2_long_baseline',
   hip2_pm_discrepant: 'hip2_long_baseline',

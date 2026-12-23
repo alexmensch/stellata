@@ -82,7 +82,8 @@ astrometry.parallax.simbad-plx	astrometry	none	outcome	live		7.3.6	SIMBAD's bibc
 astrometry.refused.athyg-match-sibling-claimed	astrometry	none	refused	live		7.1.30	An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
 astrometry.route.athyg-position	astrometry	none	outcome	live		7.1.30	An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.
 astrometry.route.cns5	astrometry	none	outcome	live		7.3.6	The component's CNS5 row, by its catalogue record's GJ: no source above places it.
-astrometry.route.gaia-5p	astrometry	none	outcome	live		7.1.30	The component's own Gaia row, a position-only one included where HIP2 does not cover it.
+astrometry.route.gaia-2p	astrometry	none	outcome	live		7.3.6	The component's own Gaia row, a position with no parallax or proper motion: HIP2 does not cover it.
+astrometry.route.gaia-5p	astrometry	none	outcome	live		7.1.30	The component's own Gaia 5p row.
 astrometry.route.gaia-nss-systemic	astrometry	none	outcome	live		7.1.30	The component's Gaia 5p row, read as the NSS orbit's systemic motion: the source carries an NSS orbit and its 5p fit is unreliable.
 astrometry.route.hip2-long-baseline	astrometry	none	outcome	live		7.1.30	The component's HIP2 row: Gaia has no usable parallax for it, or a close pair's Gaia and HIP2 proper motions disagree.
 astrometry.route.simbad	astrometry	none	outcome	live		7.3.6	SIMBAD's bibcoded position for the component's own identifiers: no source above places it.
@@ -507,7 +508,7 @@ pairs.blank-deferred	pairs	none	outcome	live		7.1.24	A blank-components row with
 pairs.blank-donor	pairs	none	outcome	live		7.1.24	A blank-components row whose measurements an ORB6 orphan pair of its discoverer took; the orphan carries the pair on.
 pairs.blank-enumerated	pairs	none	outcome	live		7.1.24	A blank-components row of a system that already has an AB pair, so promoting it would write the pair twice.
 pairs.duplicate-row	pairs	none	outcome	live		7.1.24	A WDS summary row repeating another's wds_id, discoverer and components; the more-observed row is kept.
-pairs.no-position	pairs	park	outcome	live		7.1.24	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID, unplaced.
+pairs.no-position	pairs	none	outcome	retired	7.3.6	7.1.24	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.
 pairs.optical.asymm-kept	pairs	none	outcome	live		7.1.24	Stage 5 kept the pair: one side's Gaia parallax agrees with the other's HIP2 anchor.
 pairs.optical.asymm-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor.
 pairs.optical.cpm-baseline-kept	pairs	none	outcome	live		7.1.24	Stage 5 kept the pair: its WDS separation held still while the primary moved.
@@ -527,13 +528,14 @@ pairs.rejected.gaia	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair 
 pairs.rejected.mag-heuristic	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.sep-limit	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair: its components sit over 1 pc apart in 3D. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.wds-notes	pairs	retire	outcome	live		7.1.31	Stage 5 rejected the pair on a WDS note flag marking it optical (S, U, X, Y). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
+pairs.unplaced	pairs	park	outcome	live		7.3.6	A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.
 placement.deferred.binary-component	placement	none	outcome	live		7.2.10	No parallax tier reaches the record, but a multiples.tsv secondary carries its Gaia source as its own, so companion promotion places it from its pair.
 placement.direction.cns5	placement	none	outcome	live		7.1.6	The record's own GJ in CNS5, which no tier above reaches.
 placement.direction.curated	placement	none	outcome	live		7.1.6	Sol: the direction is arbitrary at distance zero.
 placement.direction.gaia-2p	placement	none	outcome	live		7.1.6	The record's own Gaia DR3 position-only solution, which no Hipparcos-2 row covers.
 placement.direction.gaia-5p	placement	none	outcome	live		7.1.6	The record's own Gaia DR3 five-parameter solution.
 placement.direction.gaia-nss-systemic	placement	none	outcome	live		7.1.6	The record's Gaia DR3 solution, refitted to the centre of mass: an NSS two-body orbit and an unreliable five-parameter fit.
-placement.direction.hip2-pm-discrepant	placement	none	outcome	live		7.1.6	Hipparcos-2, where a companion lies within 5 arcsec and the Gaia proper motion disagrees with it by more than 50 mas/yr.
+placement.direction.hip2-pm-discrepant	placement	none	outcome	live		7.1.6	Hipparcos-2, where the Gaia proper motion disagrees with it by more than 50 mas/yr.
 placement.direction.hip2-saturated	placement	none	outcome	live		7.1.6	Hipparcos-2, where Gaia states no usable parallax for the record.
 placement.direction.refused.no-5p-solution	placement	none	refused	live		7.1.6	The Gaia solution is position-only and Hipparcos-2 covers the star.
 placement.direction.refused.pm-disagrees-with-hip2	placement	none	refused	live		7.1.6	The Gaia solution's proper motion disagrees with Hipparcos-2's by more than 50 mas/yr, the mark of an orbit-corrupted fit.

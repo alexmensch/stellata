@@ -126,7 +126,7 @@ describe('astrometryCounts', () => {
       ['AC', { gaiaSourceId: '42' }, measured(), { hip: 9 }, UNRESOLVED_ASTROMETRY],
     ], 5);
     expect(astrometryCounts(astrometryLineageLines(r, NONE))).toEqual({
-      astrometry_gaia_nss_systemic: 0, astrometry_hip2_long_baseline: 0, astrometry_gaia_5p: 2,
+      astrometry_gaia_nss_systemic: 0, astrometry_hip2_long_baseline: 0, astrometry_gaia_5p: 2, astrometry_gaia_2p: 0,
       astrometry_tycho2: 0, astrometry_cns5: 0, astrometry_simbad: 0, astrometry_athyg_position: 0, astrometry_unresolved: 2,
       astrometry_parallax_gaia_dr3_inversion: 2, astrometry_parallax_hip2_parallax: 0, astrometry_parallax_gliese_plx: 0,
       astrometry_parallax_cns5_plx: 0, astrometry_parallax_simbad_plx: 0, astrometry_parallax_gliese_photometric_plx: 0,

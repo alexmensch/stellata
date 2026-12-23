@@ -372,7 +372,7 @@ orphan, by the stage whose identity rows carry it:
   Stage 5 rejected as optical: the rejection never reaches
   `multiples.tsv`, so the pairs stage's identity row carries that
   component's key and it retires under the `pairs.rejected.*` code. One
-  whose kept pair has no distance parks under `pairs.no-position`
+  whose kept pair has no distance parks under `pairs.unplaced`
   ([Pairs lineage](/scripts/binaries/README.md#pairs-lineage)).
 
 A key no stage carries has no decision, so the build fails closed,

@@ -143,7 +143,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'direction.gaia-2p': outcomeCode('The record\'s own Gaia DR3 position-only solution, which no Hipparcos-2 row covers.'),
   'direction.gaia-nss-systemic': outcomeCode('The record\'s Gaia DR3 solution, refitted to the centre of mass: an NSS two-body orbit and an unreliable five-parameter fit.'),
   'direction.hip2-saturated': outcomeCode('Hipparcos-2, where Gaia states no usable parallax for the record.'),
-  'direction.hip2-pm-discrepant': outcomeCode('Hipparcos-2, where a companion lies within 5 arcsec and the Gaia proper motion disagrees with it by more than 50 mas/yr.'),
+  'direction.hip2-pm-discrepant': outcomeCode('Hipparcos-2, where the Gaia proper motion disagrees with it by more than 50 mas/yr.'),
   'direction.tycho2': outcomeCode('The record\'s own TYC in Tycho-2, which neither Gaia nor Hipparcos-2 reaches.', 'none', RETIRED_7_1_20),
   'direction.tycho2.mean': outcomeCode('The record\'s own TYC in Tycho-2\'s mean solution, which neither Gaia nor Hipparcos-2 reaches.'),
   'direction.tycho2.photocentre': outcomeCode('The record\'s own TYC in Tycho-2, whose mean solution is the photocentre of a double it did not resolve.'),

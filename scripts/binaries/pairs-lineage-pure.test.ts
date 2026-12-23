@@ -58,7 +58,7 @@ describe('pairsLineageRows', () => {
       ['wds:00002+0002/BU    2/', 'pairs.optical.mag-heuristic-kept', '{"primary":"A","secondary":"B"}', []],
       ['msc-orbits:00004+0004/Aab,Ac', 'pairs.optical.orbit-kept', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
       [`gaia-dr3-nss:${GAIA}`, 'pairs.rejected.sep-limit', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
-      ['wds:00002+0002/BU    2/', 'pairs.no-position', '{"primary":"A","secondary":"B"}', []],
+      ['wds:00002+0002/BU    2/', 'pairs.unplaced', '{"primary":"A","secondary":"B"}', []],
     ]);
   });
 
@@ -69,14 +69,14 @@ describe('pairsLineageRows', () => {
 });
 
 describe('PAIRS_CODES', () => {
-  it('declares one optical code per Stage 5 tag beside the duplicate, three blank and no-position codes', () => {
+  it('declares one optical code per Stage 5 tag beside the duplicate, three blank and unplaced codes', () => {
     expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + 5);
   });
 
-  it('folds one row per decision, a position-less pair counted under its tag and no-position both', () => {
+  it('folds one row per decision, a position-less pair counted under its tag and unplaced both', () => {
     const counts = foldStageLines(PAIRS_CODES, pairsLineageLines(decisions));
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(9);
-    expect([counts['pairs.optical.mag-heuristic-kept'], counts['pairs.no-position']]).toEqual([1, 1]);
+    expect([counts['pairs.optical.mag-heuristic-kept'], counts['pairs.unplaced']]).toEqual([1, 1]);
   });
 
   it('reaches the count snapshot with a newly declared code', () => {
@@ -134,7 +134,7 @@ describe('pairsIdentity', () => {
       ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-A', 'synth:00008+0008-B']],
       ['wds:00008+0008/STF  80/AC', ['synth:00008+0008-A', 'synth:00008+0008-C']],
     ]);
-    expect([PAIRS_CODES.declarations['no-position'].effect, PAIRS_CODES.declarations['rejected.gaia'].effect]).toEqual(['park', 'retire']);
+    expect([PAIRS_CODES.declarations.unplaced.effect, PAIRS_CODES.declarations['rejected.gaia'].effect]).toEqual(['park', 'retire']);
   });
 
   it('keys a truncated secondary on its canonical letter, as promotion does', () => {
