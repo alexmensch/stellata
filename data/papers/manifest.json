@@ -949,14 +949,6 @@
       "bytes": 1097675
     }
   ],
-  "montalto2021": [
-    {
-      "file": "montalto2021.pdf",
-      "source_url": "https://elib.dlr.de/144454/1/2108.13712.pdf",
-      "sha256": "47cf39ecb58ce81b414401f5811edf46bf293a36ee0dba4539d2362aac21be4c",
-      "bytes": 2519835
-    }
-  ],
   "montegriffo2023": [
     {
       "file": "montegriffo2023.pdf",
