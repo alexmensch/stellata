@@ -125,7 +125,7 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
 function measuredOffDistrustedGaia(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): boolean {
   if (a.parallaxVia !== 'gaia_dr3_inversion') return false;
   const row = gaiaFor(c, indices);
-  return row !== null && gaiaFitDistrusted(row, indices);
+  return row === null || gaiaFitDistrusted(row, indices);
 }
 
 /** A side's Stage 3 parallax as the system anchor may carry it: one read off a distrusted Gaia fit yields to the star's HIP2 row, else to nothing. */

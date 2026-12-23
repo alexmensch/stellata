@@ -10,10 +10,10 @@ import { lookupSimbadValues } from '../../catalog/simbad/simbad-values-parse';
 import type { AthygRow } from '../load/athyg-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestDesignations } from '../load/manifest-stars-pure';
-import { ASTROMETRY_VIA, type AstrometryVia } from '../multiples-record-pure';
+import { ASTROMETRY_VIA, OWN, type AstrometryVia } from '../multiples-record-pure';
 import { pairPositionMatches, type MatchStar, type SiblingClaimedMatch } from '../resolve/position-match-pure';
 import {
-  componentsOf, findOwningPair, pairRows, pairsByDiscoverer, valueOf, type DecomposedPair, type ResolvedComponent,
+  componentsOf, findOwningPair, ownGaia, pairRows, pairsByDiscoverer, valueOf, type DecomposedPair, type ResolvedComponent,
 } from '../resolve/components-pure';
 import { ATHYG_REFERENCE_EPOCH, WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 import { directionAtEpoch, unitVectorFromRaDec, type UnitVector } from '../../../src/astro-core/equatorial-basis';
@@ -141,6 +141,14 @@ export function athygMatchStars(athyg: readonly AthygRow[]): readonly MatchStar[
   }));
 }
 
+/** The star an AT-HYG row names by its own Gaia source or HIP, through the shared orders: what they refuse, AT-HYG's copy may not hand back. */
+function routeAthygStar(row: AthygRow, separationOf: (sourceId: string | null) => number | null, indices: IdentifierIndices): ComponentAstrometry {
+  const named = routeAstrometry({
+    gaia: row.gaia === null ? null : ownGaia(row.gaia, 'position_pm'), hip: row.hip === null ? null : { value: row.hip, origin: OWN },
+  }, separationOf(row.gaia), indices);
+  return named.astrometryVia === 'unresolved' ? named : Object.freeze({ ...named, from: distinctRefs(named.from[0], [...named.from.slice(1), row.ref]) });
+}
+
 /** Null for a row with no positive distance: it carries no parallax. */
 export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
@@ -184,16 +192,20 @@ export interface SiblingClaimedComponent {
 export function routePairs(pairs: readonly DecomposedPair[], indices: IdentifierIndices, athyg: readonly AthygRow[]): RoutedPairs {
   const minRho = minRhoPerSource(pairs);
   const components = componentsOf(pairs);
-  const routed = components.map((c) => routeAstrometry(c, c.gaia === null ? null : minRho.get(c.gaia.value) ?? null, indices));
+  const separationOf = (sourceId: string | null): number | null => (sourceId === null ? null : minRho.get(sourceId) ?? null);
+  const routed = components.map((c) => routeAstrometry(c, separationOf(valueOf(c.gaia)), indices));
   const athygRows = components.map((c) => c.athyg);
   const fallback = pairPositionMatches(pairs, athygMatchStars(athyg), {
     skip: (i) => routed[i].astrometryVia !== 'unresolved',
   });
-  for (const m of fallback.matches) {
-    const synth = fromAthygPosition(athyg[m.starIdx]);
-    if (synth === null) continue;
-    routed[m.componentIdx] = synth;
-    athygRows[m.componentIdx] ??= { value: athyg[m.starIdx], origin: m.origin };
+  for (const { componentIdx: i, starIdx, origin } of fallback.matches) {
+    const row = athyg[starIdx];
+    const partner = routed[i ^ 1];
+    const named = origin !== OWN && partner.astrometryVia !== 'unresolved' ? partner : routeAthygStar(row, separationOf, indices);
+    const found = named.astrometryVia === 'unresolved' ? fromAthygPosition(row) : named;
+    if (found === null) continue;
+    routed[i] = found;
+    athygRows[i] ??= { value: row, origin };
   }
 
   const astrometry = new Map<DecomposedPair, PairAstrometry>();

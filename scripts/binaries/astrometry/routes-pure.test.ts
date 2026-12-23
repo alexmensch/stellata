@@ -191,6 +191,31 @@ describe('routeAstrometry — each quantity by its own order', () => {
     expect(a.parallaxRefusals.map((x) => [x.tier, x.reason, x.mas])).toEqual([['hip2_parallax', 'below_sn_floor', 0.12]]);
   });
 
+  it('gives an identifier-less partner what the shared orders give the star it matched, a refusal included (23328-1651 C)', () => {
+    const at = { ra: 353.1, dec: -16.8 };
+    const row = athygAt({ ...at, hip: 116191, distPc: 1000 / 5.16 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.6, thetaLast: 0 }), { primary: { gaiaSourceId: null, hip: 116191 }, secondary: { gaiaSourceId: null } });
+    const route = (gl: string | null) => {
+      const r = routePairs([p], indices({
+        athyg: [row], hip2: hip2Map([[116191, { plxMas: 5.16, plxErrorMas: 34.71 }]]), gliese,
+        manifestDesignations: { bySource: new Map(), byHip: new Map([[116191, { tyc: null, gl }]]) },
+      }), [row]);
+      return measured(r.astrometry.get(r.pairs[0])!.secondary);
+    };
+    expect([route(null).parallaxVia, route(null).parallaxRefusals.map((x) => x.reason)]).toEqual([null, ['below_sn_floor']]);
+    expect([route('Gl 863.1A').parallaxVia, route('Gl 863.1A').parallaxMas]).toEqual(['gliese_plx', GL_863_1_A.parallax.mas]);
+  });
+
+  it('routes a matched row\'s own HIP rather than read AT-HYG\'s copy of its distance', () => {
+    const at = { ra: 100, dec: 20 };
+    const row = athygAt({ ...at, hip: 7, distPc: 175.7 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.3, thetaLast: 0 }), { primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: null } });
+    const r = routePairs([p], indices({ athyg: [row], hip2: hip2Map([[7, { plxMas: 5.69, plxErrorMas: 10.99 }]]) }), [row]);
+    const a = measured(r.astrometry.get(r.pairs[0])!.primary);
+    expect([a.astrometryVia, a.parallaxMas]).toEqual(['hip2_long_baseline', null]);
+    expect(a.from.map(sourceRowRefText)).toContain(sourceRowRefText(row.ref));
+  });
+
   it('looks a component up by the record its Gaia source binds before the one its HIP names', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 7 }), null, indices({
       srcToAstrometry: astrometryMap([positionOnly]), gliese,

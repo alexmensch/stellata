@@ -81,8 +81,8 @@ Each has a reason the catalogue has no counterpart for:
   (`pair_member_parallax`). Stage 3 never offers that tier.
 - **AT-HYG's position match comes last**
   ([The AT-HYG position fallback](#the-at-hyg-position-fallback)), and only for
-  a component no source above places. A component whose parallax was refused has a
-  place, so AT-HYG cannot hand the refused value back.
+  a component no source above places. AT-HYG's own distance is read only for a
+  star no shared source reaches, so it cannot hand a refused value back.
 
 ## The AT-HYG position fallback
 
@@ -90,7 +90,13 @@ A component the cascade leaves `unresolved` is position-matched against
 AT-HYG through Stage 2's `pairPositionMatches`
 ([The position match](../resolve/README.md#the-position-match)),
 with inheritance: a secondary whose own predicted match misses takes its
-primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The matched row becomes the
+primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The match says
+which star the component is, not where or how far: a component on its
+primary's row takes the primary's route, and any other the shared orders over
+the row's own Gaia source and HIP, refusals included. AT-HYG's printed position, motion and
+distance (`athyg_position`) stand only for a row those orders do not place.
+Such a component binds no source of its own, so a Gaia parallax it borrows
+never anchors its system in Stage 5. The matched row becomes the
 component's `athyg` when it had none, so `routePairs` returns new pairs; a row with no positive distance is
 no parallax, and the component stays `unresolved`. The sibling-identity
 guard's refusals come back as `siblingClaimed`, each naming the returned
