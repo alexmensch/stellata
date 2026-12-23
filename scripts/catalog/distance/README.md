@@ -95,7 +95,7 @@ the J2016.0 scene epoch — every tier propagates its own solution there, so
 the epoch of the output is the scene's, never the source's — through the
 same trust cascade the binaries pipeline implements in
 `scripts/binaries/astrometry/routes-pure.ts`, sharing its thresholds
-(RUWE > 1.4, ipd_frac_multi_peak > 2%, |ΔPM| > 50 mas/yr):
+(RUWE > 1.4, ipd_frac_multi_peak > 2%, |ΔPM| > 50 mas/yr, companion ≤ 5″):
 
 | Route | Gate | Rows |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ same trust cascade the binaries pipeline implements in
 | `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->377<!-- /count --> |
 | `gaia_nss_systemic` | Source has an NSS two-body orbit AND the 5p fit is flagged unreliable (RUWE / ipd). Same Gaia row values — DR3 refits `gaia_source` to the centre of mass for NSS sources — the tag carries provenance parity with Stage 3. | ~<!-- count:build-catalog/placement.direction.gaia-nss-systemic k3 -->32.1k<!-- /count --> |
 | `hip2_saturated` | No usable Gaia parallax (no source_id, no 5p row, or parallax NULL) and HIP2 covers the HIP. The Gaia-saturated bright set: Sirius, Vega, α Cen, Capella, … (J1991.25). | ~<!-- count:build-catalog/placement.direction.hip2-saturated k2 -->2.1k<!-- /count --> |
-| `hip2_pm_discrepant` | Gaia 5p present but Gaia-vs-HIP2 PM disagrees by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. Unlike Stage 3 there is no ρ ≤ 5″ companion gate (no per-row WDS context at catalog build); the PM discrepancy alone routes. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->154<!-- /count --> |
+| `hip2_pm_discrepant` | Gaia 5p present, a companion within 5″ ([the close-companion gate](#the-close-companion-gate)), and the Gaia and HIP2 PMs disagree by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->154<!-- /count --> |
 | `tycho2` | No Gaia astrometry row AND no HIP2 row, but the record carries a TYC. Tycho-2's **mean** position (`ra_mdeg`/`de_mdeg`), which the catalogue states at J2000. | <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> mean, <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> photocentre, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> observed |
 | `cns5` | The above, with no TYC but a `gl` CNS5 carries. CNS5's own coordinates, advanced from the row's own `pos_epoch`. | <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> |
 | `simbad` | The bottom tier: SIMBAD's bibcoded J2000 coordinates advanced 16 yr on its own bibcoded PM. Gl 863.1A is the corpus exemplar, and the tier's worst mover at 1372 mas/yr. | <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> |
@@ -117,6 +117,15 @@ Gaia rows are native J2016.0 → a zero-Δt no-op. The full tuple, radial
 velocity included, belongs to future current-epoch propagation.
 μ_α* inputs are the cos δ-applied rates straight from the tier — never
 divide by cos δ.
+
+<a id="the-close-companion-gate"></a>**HIP2's motion displaces a disagreeing Gaia one only beside a close
+companion** (`HIP2_COMPANION_SEPARATION_ARCSEC`, 5″): an orbit is what corrupts
+a Gaia 5p motion, and without one the disagreement is HIP2's own bad solution.
+Tycho-2's proper motion, a third measurement, says so (2026-12-23): Gaia's is
+the nearer to it on 27 of 34 stars with no companion that close, HIP2's on 15
+of 26 with one. The catalogue reads the separation off `multiples.tsv`
+(`closestCompanionBySource`), Stage 3 off its WDS pairs (`minRhoPerSource`).
+The parallax is a separate choice ([The parallax cascade](parallax/README.md#the-cascade)).
 
 **Every tier states its own epoch, and it is measured rather than assumed.**
 The two Tycho-2 cells were the trap: `ra_mdeg` is stated at J2000 while
@@ -230,6 +239,7 @@ Velocity source per row (pinned in build-counts as `velocity*`):
 | HIP2 PM | hip2_saturated / hip2_pm_discrepant tiers |
 | Tycho-2 PM | tycho2 tier, plus the rescue cascade's 5 |
 | CNS5 PM | cns5 tier, plus 5 |
+| V/70A PM | the rescue cascade alone |
 | SIMBAD bibcoded PM | simbad tier, plus 14 |
 
 **A tier with no PM of its own does not end the search.** The 39 rows whose

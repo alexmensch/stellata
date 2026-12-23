@@ -27,6 +27,9 @@ export const HIP2_REF_EPOCH = HIPPARCOS_EPOCH_JYEAR;
  *  measured rather than assumed — README.md#direction-resolution. */
 export const SIMBAD_REF_EPOCH = J2000_JYEAR;
 export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
+/** HIP2's proper motion displaces a disagreeing Gaia one only on a star with a
+ *  companion this close: README.md#the-close-companion-gate. */
+export const HIP2_COMPANION_SEPARATION_ARCSEC = 5.0;
 
 /** The reference datasets this cascade routes between. It is not their only
  *  reader — `gaiaAstrometry` also carries the photometry the V and ci cascades
@@ -57,6 +60,8 @@ export type DirectionLookups = {
  *  same way — one lookup per record serves both terms of the velocity. */
 export interface DirectionInputs extends SimbadRecordKeys {
   simbad: SimbadAstrometry | null;
+  /** The star's closest WDS companion; null where no pair row states a separation. */
+  closestCompanionArcsec: number | null;
   /** The record's curated solution (`../record/curated-records.ts`). */
   curated: DirectionSolution | null;
 }
@@ -169,7 +174,7 @@ function pmVelVia(
  *  membership event rather than a silent keep — the walk parks it as
  *  `no_position`. */
 export function resolveDirection(
-  { sourceId, hip, tyc, gl, simbad, curated }: DirectionInputs,
+  { sourceId, hip, tyc, gl, simbad, closestCompanionArcsec, curated }: DirectionInputs,
   sources: DirectionLookups,
 ): DirectionResolution {
   const gaia = sourceId !== null
@@ -199,7 +204,8 @@ export function resolveDirection(
     if (nss !== undefined && gaia5pUnreliable(gaia)) {
       return hit('gaia_nss_systemic', gaiaSolution(gaia), [gaia.ref, nss]);
     }
-    if (hip2 !== undefined && hip2PmDisagrees(gaia, hip2)) {
+    const closePair = closestCompanionArcsec !== null && closestCompanionArcsec <= HIP2_COMPANION_SEPARATION_ARCSEC;
+    if (closePair && hip2 !== undefined && hip2PmDisagrees(gaia, hip2)) {
       refusals.push({ tier: 'gaia_5p', reason: 'pm_disagrees_with_hip2', ref: gaia.ref });
       return hit('hip2_pm_discrepant', hip2Solution(hip2), [hip2.ref]);
     }

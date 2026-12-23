@@ -81,7 +81,7 @@ export function buildManifestIndex(
       if (v70a !== null) srcToGliese.set(r.gaiaSourceId, v70a);
     }
     const resolved = resolveDirection(
-      { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, curated: null }, lookups,
+      { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, closestCompanionArcsec: null, curated: null }, lookups,
     );
     if (resolved.via === 'none') continue;
     const s = resolved.value;

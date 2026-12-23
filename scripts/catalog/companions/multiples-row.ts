@@ -34,6 +34,16 @@ export function companionOwnGaiaSources(rows: readonly MultiplesTsvRow[]): Reado
   return own;
 }
 
+/** Each Gaia source's smallest measured separation over the pair rows naming it. */
+export function closestCompanionBySource(rows: readonly MultiplesTsvRow[]): ReadonlyMap<string, number> {
+  const out = new Map<string, number>();
+  for (const { gaiaSourceId, sepArcsec } of rows) {
+    if (gaiaSourceId === null || sepArcsec === null) continue;
+    out.set(gaiaSourceId, Math.min(out.get(gaiaSourceId) ?? Infinity, sepArcsec));
+  }
+  return out;
+}
+
 export function readMultiplesTsv(): MultiplesTsvRow[] {
   return readArtifact(MULTIPLES_TSV).map(promotionRow);
 }

@@ -135,7 +135,10 @@ terms, as a star the position tier matches (`manifestStars`,
 `buildManifestIndex` places each record through the record build's own
 `resolveDirection` (`/scripts/catalog/distance/`) over Gaia's astrometry,
 Hipparcos-2 and Tycho-2, then advances it to the WDS epoch on the motion
-that solution states; a record none of them places is no star. The Gaia
+that solution states; a record none of them places is no star. No component
+has a companion before Stage 2 binds it, so
+[the close-companion gate](/scripts/catalog/distance/README.md#the-close-companion-gate)
+never fires here and Gaia's place stands. The Gaia
 map is the post-exclusion pull with the magnitude term's rows added where
 the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
 `term=magnitude` sources of the same one read of the manifest), the record

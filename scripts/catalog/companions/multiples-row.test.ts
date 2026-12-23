@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { OWN } from '../../binaries/multiples-record-pure';
 import { multiplesRow } from './multiples-fixture';
-import { companionOwnGaiaSources } from './multiples-row';
+import { closestCompanionBySource, companionOwnGaiaSources } from './multiples-row';
 
 describe('companionOwnGaiaSources', () => {
   it('takes a secondary\'s own source, never a primary\'s nor a blend it shares with its primary', () => {
@@ -21,5 +22,14 @@ describe('companionOwnGaiaSources', () => {
       multiplesRow({ systemId: 'X-A,BC', comp: 'BC', orbitRole: 'secondary', gaiaSourceId: '2' }),
     ];
     expect([...companionOwnGaiaSources(rows)]).toEqual([]);
+  });
+});
+
+describe('closestCompanionBySource', () => {
+  it('keeps each source\'s smallest measured separation, a zero included, and nothing for an unmeasured one', () => {
+    const row = (gaiaSourceId: string, sepArcsec: number | null) =>
+      multiplesRow({ gaiaSourceId, gaiaOrigin: OWN, resolveVia: 'simbad_xid', sepArcsec });
+    expect(closestCompanionBySource([row('1', 19.6), row('1', 0.4), row('2', 0), row('3', null)]))
+      .toEqual(new Map([['1', 0.4], ['2', 0]]));
   });
 });

@@ -49,6 +49,10 @@ scripts/catalog/companions/
                                   the record walk defers to
                                   promotion
                                   (../parse/README.md#per-row-pipeline).
+                                  closestCompanionBySource: each source's
+                                  smallest separation, for the direction
+                                  cascade's gate
+                                  (../distance/README.md#the-close-companion-gate).
   subfolder-boundary.test.ts      No file under a subfolder imports
                                   companion-promotion.ts: the wiring
                                   imports them, never the reverse.
