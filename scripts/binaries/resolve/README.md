@@ -60,7 +60,7 @@ scripts/binaries/resolve/
   propagate-pure.ts            propagateWithinSystem,
                                propagateBlendIdentity,
                                seedSynthesizedComponentBindings,
-                               inheritParentSimbadSources,
+                               inheritParentStars,
                                inheritDownwardParentBindings.
   binding-audit/               The binding-integrity audit, its verdicts and
                                their enforcement (own README).
@@ -96,22 +96,27 @@ every pass takes `DecomposedPair`s and returns new ones:
    `ReferenceCatalogs.pairs` order, primary then secondary;
    `resolveViaOrb6` binds primaries through ORB6's HIP.
 2. `resolveViaSimbad`, `resolveViaCcdm`, `resolveViaPosition`; then
-   `bindMeasuredSources`: a letter still unbound takes, as
-   `position_reassigned`, the source a measured position (not SIMBAD alone)
-   gives it: one a route found for another letter, or the one the assignment
-   already [knows](assignment/README.md#where-gaia-splits-a-pair) it is. A
+   `bindKnownStars`: a letter still unbound takes the source the assignment
+   already [knows](assignment/README.md#where-gaia-splits-a-pair) it is, else
+   one a route found for another letter and a measured position gives this
+   one: `simbad_xid` where SIMBAD alone decided it, else
+   `position_reassigned`. A
    compound takes its primary's star, and only where a route's find for it was
    refused.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner
-   pairs; then `inheritParentSimbadSources`: a sub-letter still unbound takes
-   the source SIMBAD gives its parent letter unless a sibling sub-letter
-   holds it, tagged `simbad_xid`, and the letter smear re-runs.
-5. `auditBindingIntegrity` over the seeded components, then
+   pairs; then `inheritParentStars`: a sub-letter still unbound takes
+   the star the assignment knows its parent letter is, unless a sibling
+   sub-letter holds it, and the letter smear re-runs.
+5. `auditBindingIntegrity` over the seeded components, weighing only sources
+   the assignment left undecided, then
    `enforceBindingVerdicts`, which re-runs the propagations over the systems
    a verdict or an assignment refusal corrected.
-6. `attachHipsOfSources`: a component holding a source and no HIP takes the
+6. `settleCopies`, after `attachHipsOfSources`: a `blend` copy's donor that
+   lacks what was copied takes it; a copied source whose donor holds another
+   is the component's own, and a copied HIP no donor may hold is dropped.
+   `attachHipsOfSources`: a component holding a source and no HIP takes the
    HIP whose Gaia cross-match is that source, held as the source is.
 
 Every bind and copy in every pass goes through the binder
@@ -134,7 +139,7 @@ does. Every tier binds `own`; a rebind by the audit is
 | --- | --- | --- |
 | `blend` | `propagateBlendIdentity`; Stage 3's AT-HYG fallback at ρ = 0 | a ρ = 0 pair's primary |
 | `letter` | `propagateWithinSystem` (A ← Aa) | the sub-letter donor |
-| `parent` | `seedSynthesizedComponentBindings` (primary), `inheritParentSimbadSources`, `inheritDownwardParentBindings`, Stage 3's NSS inner pairs | the parent token |
+| `parent` | `seedSynthesizedComponentBindings` (primary), `inheritParentStars`, `inheritDownwardParentBindings`, Stage 3's NSS inner pairs | the parent token |
 | `partner` | `seedSynthesizedComponentBindings` (secondary); Stage 3's AT-HYG fallback at a measured or unmeasured ρ | the pair's primary |
 
 The same-letter smear across a letter's rows copies the origin unchanged:
@@ -219,9 +224,7 @@ cleaner one would move a row; changing one is a correctness item of its own:
 - **A rebind takes its donor's tier.** Every instance of the rebound letter
   carries the strongest `resolve_via` among the letter's instances already
   bound to the winning source, read before enforcement, so the tag names the
-  tier that found the source it now holds. An identity refutation whose
-  SIMBAD source no instance of the letter holds rebinds under `simbad_xid`,
-  the tier that supplied it.
+  tier that found the source it now holds.
 - **The audit's verdicts are all computed before any is applied.** Every
   verdict reads the per-system context built before enforcement, never a
   component, so the order verdicts apply in never changes one; the

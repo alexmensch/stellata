@@ -3,7 +3,7 @@
 import { canonicalCompLetter } from '../component-tokens-pure';
 import { splitComponents } from '../../wds/wds-pure';
 import { OWN, inheritedFrom, type GaiaVia, type IdOrigin, type InheritanceKind } from '../multiples-record-pure';
-import type { StarAssignment } from './assignment/star-assignment-pure';
+import type { OwnerRank, StarAssignment } from './assignment/star-assignment-pure';
 import {
   inheritAs, type Bound, type Draft, type GaiaBinding, type RefusalSite, type StarRefusal,
 } from './components-pure';
@@ -24,6 +24,9 @@ export interface FoundStar {
 /** The route or propagation that proposed a star, for a refusal's lineage row. */
 export type StarRoute = GaiaVia | InheritanceKind | 'hip_of_source' | 'audit';
 
+/** The tier a star the assignment itself supplies is bound under. */
+export const viaOfRank = (rank: OwnerRank): GaiaVia => (rank === 'simbad' ? 'simbad_xid' : 'position_reassigned');
+
 export type RefusalSink = (site: RefusalSite, refusal: Omit<StarRefusal, keyof RefusalSite | 'gate'>) => void;
 
 /** README.md#one-star-value */
@@ -32,6 +35,8 @@ export interface StarBinder {
   inherit(dst: Draft, src: { readonly gaia: GaiaBinding | null; readonly hip: Bound<number> | null }, origin: IdOrigin, site: RefusalSite): boolean;
   rebind(c: Draft, gaia: string, via: GaiaVia, site: RefusalSite): boolean;
   attachHip(c: Draft, hip: number, site: RefusalSite): boolean;
+  /** A copy whose named donor holds another source is no copy: the component's own. */
+  ownCopiedSource(c: Draft): void;
 }
 
 export function dropHip(c: Draft): void {
@@ -69,6 +74,14 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
     }
   };
 
+  /** A HIP held before its source came is re-read beside it: one star, one origin, or not this star's. */
+  const settleHeldHip = (c: Draft, gaia: string, hip: number, site: RefusalSite, route: StarRoute): void => {
+    const admitted = admit(c, gaia, hip, site, route);
+    if (admitted === null) return;
+    if (admitted.hip === null) dropHip(c);
+    else write(c).hip = { value: hip, origin: admitted.origin };
+  };
+
   return {
     bind(c, found, site, route = found.via) {
       const gaia = c.gaia === null ? found.gaia : null;
@@ -81,6 +94,8 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       if (admitted.hip !== null) {
         write(c).hip = { value: admitted.hip, origin };
         write(c).hd = found.hd ?? null;
+      } else if (gaia !== null && c.hip !== null) {
+        settleHeldHip(c, gaia, c.hip.value, site, route);
       }
       return true;
     },
@@ -92,7 +107,7 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       const admitted = admit(dst, gaia?.value ?? null, hip?.value ?? null, site, route);
       if (admitted === null) return false;
       if (gaia !== null) write(dst).gaia = inheritAs(gaia, origin);
-      if (hip !== null && admitted.hip !== null) write(dst).hip = inheritAs(hip, origin);
+      if (hip !== null && admitted.hip !== null) write(dst).hip = inheritAs(hip, dst.gaia?.origin.kind === 'own' ? OWN : origin);
       return true;
     },
     attachHip(c, hip, site) {
@@ -100,6 +115,9 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       if (admit(c, null, hip, site, 'hip_of_source') === null) return false;
       write(c).hip = { value: hip, origin: c.gaia.origin };
       return true;
+    },
+    ownCopiedSource(c) {
+      if (c.gaia !== null) write(c).gaia = inheritAs(c.gaia, OWN);
     },
     rebind(c, gaia, via, site) {
       const admitted = admit(c, gaia, null, site, 'audit');

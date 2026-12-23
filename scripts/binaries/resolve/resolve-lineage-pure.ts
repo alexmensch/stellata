@@ -59,7 +59,7 @@ const SHAPE_TEXT: Record<BindingShape, string> = {
 
 const VERDICT_TEXT: Record<BindingVerdictKind, string> = {
   geometric: 'arbitrated by WDS pair geometry',
-  identity_refuted: 'settled by SIMBAD\'s per-component cross-IDs',
+  assigned: 'settled by the star-to-letter assignment, which decided one of them',
   unbound_ambiguous: 'with no decisive candidate',
   skipped_no_reference: 'left as bound: no uncontested astrometric reference letter',
   skipped_photocentre_blend: 'left as bound: a photocentre blend',
@@ -116,6 +116,8 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
     RETIRED_7_3_8,
   ), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
+  'audit.source-letters.identity-refuted.won': outcomeCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', RETIRED_7_3_8),
+  'audit.source-letters.identity-refuted.refused': refusalCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', RETIRED_7_3_8),
   'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
 });

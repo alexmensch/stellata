@@ -1,15 +1,15 @@
 // The binding-integrity audit: verdicts on one source across disjoint letters and one letter across sources, then their enforcement. See README.md#the-binding-integrity-audit.
 
-import { canonicalCompLetter, componentKey, compoundContains, relatedHier, type ComponentKey } from '../../component-tokens-pure';
+import { canonicalCompLetter, compoundContains, relatedHier } from '../../component-tokens-pure';
 import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
-import { sourceForHip, type IdentifierIndices } from '../../load/indices-pure';
-import type { SimbadWdsXid } from '../../load/simbad-pure';
+import type { IdentifierIndices } from '../../load/indices-pure';
 import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
 import { fold } from '../../../util/counts/tally-pure';
 import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { compareSourceIds } from '../../../util/tsv/table-pure';
 import { tangentOffset } from '../../sky-geometry-pure';
 import { priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
+import type { StarAssignment } from '../assignment/star-assignment-pure';
 import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
 import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
@@ -22,13 +22,10 @@ export const BINDING_SHAPES = ['source_letters', 'letter_sources'] as const;
 export type BindingShape = (typeof BINDING_SHAPES)[number];
 
 export const BINDING_VERDICTS = [
-  'geometric', 'identity_refuted', 'unbound_ambiguous', 'skipped_no_reference', 'skipped_photocentre_blend',
+  'geometric', 'assigned', 'unbound_ambiguous', 'skipped_no_reference', 'skipped_photocentre_blend',
 ] as const;
 export type BindingVerdictKind = (typeof BINDING_VERDICTS)[number];
 
-/** A winner must sit within the floor and beat the runner-up by 2×. The floor
- *  is flat: a wide pair's chain accumulates error, so scaling it with ρ would
- *  pass a source arcseconds off the winner. */
 /** A measured-pair blend is enforced only when the source sits on one
  *  component: a genuine coincidence is sub-arcsecond. */
 export const ARBITRATION_BLEND_FLOOR_ARCSEC = 1.0;
@@ -207,7 +204,7 @@ export type VerdictAction = RebindAction | UnbindAction;
 /** What enforcement does on each verdict; null for a skipped conflict. */
 interface ActionOf {
   geometric: VerdictAction;
-  identity_refuted: VerdictAction;
+  assigned: RebindAction;
   unbound_ambiguous: UnbindAction;
   skipped_no_reference: null;
   skipped_photocentre_blend: null;
@@ -220,13 +217,13 @@ export type VerdictPart = 'won' | 'refused' | 'skipped';
 export const VERDICT_PARTS = {
   source_letters: {
     geometric: ['won', 'refused'],
-    identity_refuted: ['won', 'refused'],
     unbound_ambiguous: ['refused'],
     skipped_no_reference: ['skipped'],
     skipped_photocentre_blend: ['skipped'],
   },
   letter_sources: {
     geometric: ['won', 'refused'],
+    assigned: ['won', 'refused'],
     unbound_ambiguous: ['refused'],
     skipped_no_reference: ['skipped'],
     skipped_photocentre_blend: ['skipped'],
@@ -338,42 +335,10 @@ function decide(candidates: readonly BindingCandidate[]): BindingCandidate | nul
   return null;
 }
 
-/** SIMBAD's curated source for the component, directly or through its HIP:
- *  `unlisted` when SIMBAD has no row for it, null when its row names none. */
-function xidOwnSource(
-  wdsId: string, token: string, indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): string | null | 'unlisted' {
-  const xid = xids.get(componentKey(wdsId, token));
-  if (xid === undefined) return 'unlisted';
-  if (xid.gaiaSourceId !== null) return xid.gaiaSourceId;
-  if (xid.hip === null) return null;
-  return sourceForHip(xid.hip, indices);
-}
-
-/** README.md#binding-integrity-audit-enforced: a `rebind` re-homes one loser token; an `unbind` means SIMBAD lists the loser with no source. */
-function refutePhotocentreBlend(
-  ctx: SystemContext, cands: readonly BindingCandidate[], src: string,
-  indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
-): { owner: BindingCandidate; action: VerdictAction } | null {
-  if (cands.length !== 2) return null;
-  const own = cands.map((c) => xidOwnSource(ctx.wdsId, c.label, indices, xids));
-  const owners = cands.filter((_c, i) => own[i] === src);
-  if (owners.length !== 1) return null;
-  const owner = owners[0];
-  const loserIdx = cands.findIndex((c) => c !== owner);
-  const loser = cands[loserIdx];
-  const loserSource = own[loserIdx];
-  if (loserSource === null) {
-    return { owner, action: { kind: 'unbind', targets: loser.tokens.map((token) => ({ token, sourceId: src })) } };
-  }
-  if (loserSource === 'unlisted' || loserSource === src || loser.tokens.length !== 1) return null;
-  const letter = loser.tokens[0];
-  const via = ctx.tokenSources.get(letter)?.get(loserSource) ?? 'simbad_xid';
-  return { owner, action: { kind: 'rebind', letter, sourceId: loserSource, via } };
-}
+type SourceOwners = Pick<StarAssignment, 'sourceOwner'>;
 
 function auditSystem(
-  ctx: SystemContext, indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
+  ctx: SystemContext, indices: IdentifierIndices, assignment: SourceOwners,
 ): BindingVerdict[] {
   const verdicts: BindingVerdict[] = [];
   const verdict = <S extends BindingShape, K extends VerdictOf<S>>(
@@ -387,7 +352,7 @@ function auditSystem(
     } as BindingVerdict);
   };
   const blendLetters = new Set<string>();
-  const identityRebound = new Set<string>();
+  const isAssigned = (src: string): boolean => assignment.sourceOwner(ctx.wdsId, src).kind === 'owned';
 
   const sourceTokens = new Map<string, Set<string>>();
   for (const [tok, sources] of ctx.tokenSources) {
@@ -396,6 +361,7 @@ function auditSystem(
     }
   }
   for (const src of [...sourceTokens.keys()].sort(compareSourceIds)) {
+    if (isAssigned(src)) continue;
     const tokens = sourceTokens.get(src)!;
     const clusters = clusterTokens(tokens, ctx.blendPairs);
     if (clusters.length < 2) continue;
@@ -412,22 +378,14 @@ function auditSystem(
     });
     const winner = decide(cands);
     const isBlend = ctx.blendSources.has(src);
-    const refutation = isBlend ? refutePhotocentreBlend(ctx, cands, src, indices, xids) : null;
     const decisive = winner !== null
       && (!isBlend || (Number.isFinite(winner.errArcsec) && winner.errArcsec <= ARBITRATION_BLEND_FLOOR_ARCSEC));
-    if (refutation?.action.kind === 'unbind') {
-      verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
-    } else if (decisive) {
+    if (decisive) {
       const targets = cands.filter((c) => c !== winner).flatMap((c) => c.tokens.map((token) => ({ token, sourceId: src })));
       verdict('source_letters', 'geometric', contested, weighed, ref, winner, cands, { kind: 'unbind', targets });
     } else if (isBlend) {
-      if (refutation !== null) {
-        if (refutation.action.kind === 'rebind') identityRebound.add(refutation.action.letter);
-        verdict('source_letters', 'identity_refuted', contested, weighed, ref, refutation.owner, cands, refutation.action);
-      } else {
-        for (const c of cands) for (const t of c.tokens) blendLetters.add(t);
-        verdict('source_letters', 'skipped_photocentre_blend', contested, weighed, ref, winner, cands, null);
-      }
+      for (const c of cands) for (const t of c.tokens) blendLetters.add(t);
+      verdict('source_letters', 'skipped_photocentre_blend', contested, weighed, ref, winner, cands, null);
     } else {
       const targets = cands.flatMap((c) => c.tokens.map((token) => ({ token, sourceId: src })));
       verdict('source_letters', 'unbound_ambiguous', contested, weighed, ref, null, cands, { kind: 'unbind', targets });
@@ -440,7 +398,14 @@ function auditSystem(
     if (sources.length < 2) continue;
     const contested = `${tok}:${sources.join('/')}`;
     const weighed = sources.map((sourceId) => ({ token: tok, sourceId }));
-    if (identityRebound.has(tok)) continue;
+    const assigned = sources.filter(isAssigned);
+    if (assigned.length === 1) {
+      const winner: BindingCandidate = { label: assigned[0], tokens: [tok], sourceId: assigned[0], errArcsec: 0, predictedSepArcsec: 0 };
+      verdict('letter_sources', 'assigned', contested, weighed, null, winner, [winner], {
+        kind: 'rebind', letter: tok, sourceId: winner.sourceId, via: held.get(winner.sourceId)!,
+      });
+      continue;
+    }
     if (blendLetters.has(tok)) {
       verdict('letter_sources', 'skipped_photocentre_blend', contested, weighed, null, null, [], null);
       continue;
@@ -474,10 +439,10 @@ export interface BindingAudit {
 }
 
 export function auditBindingIntegrity(
-  pairs: readonly DecomposedPair[], indices: IdentifierIndices, xids: ReadonlyMap<ComponentKey, SimbadWdsXid>,
+  pairs: readonly DecomposedPair[], indices: IdentifierIndices, assignment: SourceOwners,
 ): BindingAudit {
   const systems = buildSystemContexts(pairs);
-  const verdicts = [...systems.keys()].sort().flatMap((wdsId) => auditSystem(systems.get(wdsId)!, indices, xids));
+  const verdicts = [...systems.keys()].sort().flatMap((wdsId) => auditSystem(systems.get(wdsId)!, indices, assignment));
   return { pairs, systems, verdicts };
 }
 
@@ -578,7 +543,7 @@ const SHAPE_COUNT_KEY = {
 
 const VERDICT_COUNT_KEY = {
   geometric: 'arbitrated_geometric',
-  identity_refuted: 'arbitrated_identity_refuted',
+  assigned: 'arbitrated_assigned',
   unbound_ambiguous: 'arbitrated_unbound_ambiguous',
   skipped_no_reference: 'arbitration_skipped_no_reference',
   skipped_photocentre_blend: 'arbitration_skipped_photocentre_blend',

@@ -1,16 +1,16 @@
-// The identity propagations: one letter one star across a system's rows, ρ = 0 blends, synthesized-pair seeds, parent SIMBAD sources, downward re-homing. See README.md.
+// The identity propagations: one letter one star across a system's rows, ρ = 0 blends, synthesized-pair seeds, parent stars, downward re-homing. See README.md.
 
 import {
   canonicalCompLetter, componentKey, isComponentToken, parentComponentToken, subcomponentTopLetter, type ComponentKey,
 } from '../component-tokens-pure';
-import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { WdsPair } from '../../wds/wds-pure';
 import {
   componentSourceLetters, findOwningPair, inheritAs, ownGaia, pairsByDiscoverer, priorityOf, working,
   type Bound, type DecomposedPair, type Draft, type DraftPair, type GaiaBinding, type RefusalSite, type ResolvedComponent,
 } from './components-pure';
 import { inheritedFrom, type IdOrigin, type InheritanceKind } from '../multiples-record-pure';
-import type { StarBinder } from './star-value-pure';
+import type { StarAssignment } from './assignment/star-assignment-pure';
+import { viaOfRank, type StarBinder } from './star-value-pure';
 
 /** Each draft with the pair row that produced it, the site a refusal cites. */
 function sited(pairs: readonly DraftPair[]): { c: Draft; site: RefusalSite }[] {
@@ -165,8 +165,8 @@ export function inheritDownwardParentBindings(
 }
 
 /** README.md#the-order-of-the-passes. Holders are read before the pass binds, so unbound siblings all take the source. */
-export function inheritParentSimbadSources(
-  pairs: readonly DecomposedPair[], xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, binder: StarBinder,
+export function inheritParentStars(
+  pairs: readonly DecomposedPair[], assignment: Pick<StarAssignment, 'starOf'>, binder: StarBinder,
 ): { pairs: readonly DecomposedPair[]; seeded: readonly ResolvedComponent[] } {
   const holders = componentSourceLetters(pairs);
   const w = working(pairs);
@@ -175,12 +175,12 @@ export function inheritParentSimbadSources(
     if (c.gaia !== null || !isComponentToken(c.component)) continue;
     const parent = parentComponentToken(c.component);
     if (parent === null) continue;
-    const source = xids.get(componentKey(c.wdsId, parent))?.gaiaSourceId ?? null;
-    if (source === null) continue;
-    const held = holders.get(c.wdsId)?.get(source) ?? [];
+    const star = assignment.starOf(c.wdsId, parent);
+    if (star === null) continue;
+    const held = holders.get(c.wdsId)?.get(star.source) ?? [];
     if (held.some((t) => t !== c.component && parentComponentToken(t) === parent)) continue;
     const origin = inheritedFrom(parent, 'parent');
-    if (binder.inherit(c, { gaia: inheritAs(ownGaia(source, 'simbad_xid'), origin), hip: null }, origin, site)) seeded.push(c);
+    if (binder.inherit(c, { gaia: inheritAs(ownGaia(star.source, viaOfRank(star.rank)), origin), hip: null }, origin, site)) seeded.push(c);
   }
   return { pairs: w.pairs, seeded };
 }

@@ -163,7 +163,7 @@ describe('where Gaia splits a pair', () => {
       simbadWdsXids: new Map([[componentKey(WDS, 'BC'), xid(WDS, 'BC', '5')]]),
     });
     expect(owner(a.sourceOwner(WDS, '5'))).toMatchObject({ letter: 'B', rank: 'simbad' });
-    expect([a.starOf(WDS, 'B'), a.starOf(WDS, 'C')]).toEqual(['5', null]);
+    expect([a.starOf(WDS, 'B'), a.starOf(WDS, 'C')]).toEqual([{ source: '5', rank: 'simbad' }, null]);
   });
 
   it('never blends a pair WDS prints as wider than its ρ column (θ, no ρ)', () => {
@@ -236,6 +236,15 @@ describe('hipOwner', () => {
       .toEqual({ letter: 'A', rank: 'blend_primary', confirmed: true });
   });
 
+  it('gives each of two Hipparcos entries on one close pair the letter SIMBAD names (11398-6329)', () => {
+    const a = assignment({
+      pairs: [row('AB', 1.8, 82)],
+      simbadWdsXids: new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', null, 7)], [componentKey(WDS, 'B'), xid(WDS, 'B', null, 8)]]),
+      idx: { hip2: hip2At(hip2(7, 0, 0), hip2(8, 1.7, 0.2)) },
+    });
+    expect([7, 8].map((hip) => owner(a.hipOwner(WDS, hip))?.letter)).toEqual(['A', 'B']);
+  });
+
   it('is undecided with no witness', () => {
     expect(assignment().hipOwner(WDS, 7)).toEqual({ kind: 'undecided' });
   });
@@ -281,6 +290,15 @@ describe('admit', () => {
       idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0)]), hip2: hip2At(hip2(7, 0.5, 0)), hipReferenceComponent: new Map([[7, 'B']]) },
     });
     expect(owner(a.hipOwner(WDS, 7))?.letter).toBe('B');
+    expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
+  });
+
+  it('keeps a HIP off the companion where SIMBAD, not an offset, tells two stars of one group apart (53 Aqr B)', () => {
+    const a = assignment({
+      pairs: [row('AB', 1.3, 90)], simbadWdsXids: new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', '1')], [componentKey(WDS, 'B'), xid(WDS, 'B', '2')]]),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 0, 1.3)]), hip2: hip2At(hip2(7, 0, 0)), hipReferenceComponent: new Map([[7, 'A']]) },
+    });
+    expect(a.admit(WDS, 'B', { gaia: '2', hip: 7 })).toMatchObject({ kind: 'own_source_only', owner: { letter: 'A' } });
     expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
   });
 

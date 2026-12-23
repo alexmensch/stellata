@@ -8,7 +8,7 @@ import { componentsOf, resolveViaOf, type DecomposedPair } from './components-pu
 import { astrometryRequestIds, resolveCascade, type Stage2Result } from './resolve-pairs';
 import { astrometryMap, biAstro, decomposed, indices, ids, xid, type Side, binderOver } from './resolve-fixture';
 
-/** Over no rows: every star undecided and admitted, as before the assignment. */
+/** Over no rows: every star undecided, and so admitted. */
 const OPEN = binderOver();
 
 describe('resolveCascade', () => {
@@ -58,6 +58,31 @@ describe('resolveCascade over a pair Gaia splits', () => {
     const { pairs } = resolveCascade({ pairs: [pair], orb6: [], indices: idx, manifestStars: [], simbadWdsXids: xids }, binderOver([pair], idx, xids));
     expect(ids(pairs[0].primary)).toMatchObject({ gaiaSourceId: '1', resolveVia: 'simbad_xid' });
     expect(ids(pairs[0].secondary)).toMatchObject({ gaiaSourceId: '2', resolveVia: 'position_reassigned' });
+  });
+});
+
+describe('resolveCascade binding the star the assignment knows', () => {
+  const wdsId = '12000+0000';
+  const cascade = (pairs: ReturnType<typeof wdsPair>[], idx: IdentifierIndices, xids: Parameters<typeof binderOver>[2]) => (
+    resolveCascade({ pairs, orb6: [], indices: idx, manifestStars: [], simbadWdsXids: xids! }, binderOver(pairs, idx, xids)).pairs
+  );
+
+  it('binds a letter SIMBAD alone names under simbad_xid, never as a measurement (γ And B)', () => {
+    const pairs = [
+      wdsPair({ wdsId, components: 'A,BC', rhoLast: 9.5, thetaLast: 63 }), wdsPair({ wdsId, components: 'BC', rhoLast: 0.4, thetaLast: 117 }),
+    ];
+    const out = cascade(pairs, indices(), new Map([[componentKey(wdsId, 'BC'), xid(wdsId, 'BC', '5')]]));
+    expect(ids(out[1]!.primary)).toMatchObject({ gaiaSourceId: '5', resolveVia: 'simbad_xid' });
+  });
+
+  it('binds the primary the star its companion holds only as a copy', () => {
+    const pair = wdsPair({ wdsId, components: 'AB', rhoLast: 0.8, thetaLast: 90, precise: { raDeg: 180, decDeg: 0 } });
+    const idx = indices({ srcToAstrometry: astrometryMap([biAstro('1', 0.8, 0)]) });
+    const run = binderOver([pair], idx);
+    const [out] = resolveCascade({
+      pairs: [pair], orb6: [], indices: idx, manifestStars: [], simbadWdsXids: new Map([[componentKey(wdsId, 'B'), xid(wdsId, 'B', '1')]]),
+    }, run).pairs;
+    expect([out.primary.gaia, out.secondary.gaia].map((g) => [g?.value, g?.origin.kind])).toEqual([['1', 'own'], ['1', 'inherited']]);
   });
 });
 

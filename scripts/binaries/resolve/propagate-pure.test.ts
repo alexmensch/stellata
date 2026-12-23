@@ -2,17 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow } from '../load/load-fixture';
-import { componentKey } from '../component-tokens-pure';
 import {
-  inheritDownwardParentBindings, inheritParentSimbadSources, propagateBlendIdentity, propagateWithinSystem,
+  inheritDownwardParentBindings, inheritParentStars, propagateBlendIdentity, propagateWithinSystem,
   seedSynthesizedComponentBindings,
 } from './propagate-pure';
 import {
-  BI_WDS, alone, biPair, decomposed, ids, lone, pairAt, resolved, xid, type Side, binderOver } from './resolve-fixture';
+  BI_WDS, alone, biPair, decomposed, ids, lone, pairAt, resolved, type Side, binderOver } from './resolve-fixture';
 import { resolveViaOf, type ResolvedComponent } from './components-pure';
 import { OWN, inheritedFrom } from '../multiples-record-pure';
 
-/** Over no rows: every star undecided and admitted, as before the assignment. */
+/** Over no rows: every star undecided, and so admitted. */
 const OPEN = binderOver().binder;
 
 const smear = (...cs: ResolvedComponent[]) => lone(propagateWithinSystem(cs.map(alone), OPEN));
@@ -174,15 +173,16 @@ describe('inheritDownwardParentBindings', () => {
   });
 });
 
-describe('inheritParentSimbadSources', () => {
+describe('inheritParentStars', () => {
   const S_ERI = '02398-4254';
   const B_SOURCE = '4946915641880235904';
-  const xidsB = new Map([[componentKey(S_ERI, 'B'), xid(S_ERI, 'B', B_SOURCE)]]);
+  const knowing = (letter: string) => ({ starOf: (_: string, l: string) => (l === letter ? { source: B_SOURCE, rank: 'simbad' as const } : null) });
+  const xidsB = knowing('B');
   const subPair = (primary: Side, secondary: Side) =>
     decomposed(pairAt({ wdsId: S_ERI, components: 'Ba,Bb' }), { primary, secondary });
 
-  it('gives unbound sub-letters the source SIMBAD gives their parent, inherited as parent (s Eri Ba, Bb)', () => {
-    const { pairs: [p], seeded } = inheritParentSimbadSources([subPair({ hip: 12413 }, { gaiaSourceId: null })], xidsB, OPEN);
+  it('gives unbound sub-letters the star the assignment gives their parent, inherited as parent (s Eri Ba, Bb)', () => {
+    const { pairs: [p], seeded } = inheritParentStars([subPair({ hip: 12413 }, { gaiaSourceId: null })], xidsB, OPEN);
     for (const c of [p.primary, p.secondary]) {
       expect(ids(c)).toMatchObject({ resolveVia: 'simbad_xid', gaiaSourceId: B_SOURCE });
       expect(c.gaia?.origin).toEqual(inheritedFrom('B', 'parent'));
@@ -192,17 +192,16 @@ describe('inheritParentSimbadSources', () => {
   });
 
   it('skips a sub-letter whose sibling already holds the parent\'s source', () => {
-    const { pairs: [p] } = inheritParentSimbadSources([subPair({ gaiaSourceId: null }, { gaiaSourceId: B_SOURCE })], xidsB, OPEN);
+    const { pairs: [p] } = inheritParentStars([subPair({ gaiaSourceId: null }, { gaiaSourceId: B_SOURCE })], xidsB, OPEN);
     expect(ids(p.primary)).toMatchObject({ resolveVia: 'unresolved', gaiaSourceId: null });
   });
 
-  it('leaves a bound sub-letter, a parent SIMBAD gives no source, and a compound token alone', () => {
-    const bound = inheritParentSimbadSources([subPair({ gaiaSourceId: '42', resolveVia: 'orb6_hip' }, { gaiaSourceId: null })], xidsB, OPEN);
+  it('leaves a bound sub-letter, a parent with no known star, and a compound token alone', () => {
+    const bound = inheritParentStars([subPair({ gaiaSourceId: '42', resolveVia: 'orb6_hip' }, { gaiaSourceId: null })], xidsB, OPEN);
     expect(ids(bound.pairs[0].primary)).toMatchObject({ resolveVia: 'orb6_hip', gaiaSourceId: '42' });
-    const noSource = new Map([[componentKey(S_ERI, 'B'), xid(S_ERI, 'B', null, 12413)]]);
-    expect(inheritParentSimbadSources([subPair({ gaiaSourceId: null }, { gaiaSourceId: null })], noSource, OPEN).seeded).toEqual([]);
+    const noSource = knowing('none');
+    expect(inheritParentStars([subPair({ gaiaSourceId: null }, { gaiaSourceId: null })], noSource, OPEN).seeded).toEqual([]);
     const compound = decomposed(pairAt({ wdsId: S_ERI, components: 'AB,C' }), { primary: { gaiaSourceId: null } });
-    const xidsA = new Map([[componentKey(S_ERI, 'A'), xid(S_ERI, 'A', '7')]]);
-    expect(inheritParentSimbadSources([compound], xidsA, OPEN).seeded).toEqual([]);
+    expect(inheritParentStars([compound], knowing('A'), OPEN).seeded).toEqual([]);
   });
 });

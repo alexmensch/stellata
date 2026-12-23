@@ -45,7 +45,9 @@ describe('starBinder.bind', () => {
     expect(binder.bind(b, { gaia: '2', via: 'simbad_xid', hip: 7, hd: 1 }, site('B'))).toBe(true);
     expect([b.gaia, b.hip, b.hd]).toEqual([{ value: '2', origin: OWN, via: 'simbad_xid' }, null, null]);
     expect(binder.bind(b, { gaia: null, via: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
-    expect(refusals.map((r) => r.gate === 'star_of_other_letter' && [r.gaia, r.hip, r.owner])).toEqual([[null, 7, ownerA], [null, 7, ownerA]]);
+    binder.bind(b, { gaia: null, via: 'ccdm_hip', hip: 7 }, site('B'));
+    expect(refusals.map((r) => r.gate === 'star_of_other_letter' && [r.gaia, r.hip, r.owner, r.route]))
+      .toEqual([[null, 7, ownerA, 'simbad_xid'], [null, 7, ownerA, 'ccdm_hip']]);
   });
 
   it('binds only what the component lacks', () => {
@@ -54,6 +56,13 @@ describe('starBinder.bind', () => {
     binder.bind(a, { gaia: null, via: 'orb6_hip', hip: 7 }, site('A'));
     binder.bind(a, { gaia: '1', via: 'simbad_xid', hip: 99 }, site('A'));
     expect([a.gaia?.value, a.hip?.value]).toEqual(['1', 7]);
+  });
+
+  it('drops a HIP held bare once the letter\'s own source shows it is another star\'s', () => {
+    const { binder, draft, site } = fixture();
+    const b = { ...draft('B', false), hip: { value: 7, origin: OWN }, hd: 1 } as Draft;
+    binder.bind(b, { gaia: '2', via: 'position_pm', hip: null }, site('B'));
+    expect([b.gaia?.value, b.hip, b.hd]).toEqual(['2', null, null]);
   });
 
   it('gives a companion inside its primary\'s unsplit star a marked copy', () => {

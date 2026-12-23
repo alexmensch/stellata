@@ -18,9 +18,10 @@ function stage2(
   rows: readonly BiRow[], astro: ReturnType<typeof biAstro>[], refusals: Stage2Refusal[] = [], unconfirmedHips: UnconfirmedHip[] = [],
 ) {
   const idx = indices({ srcToAstrometry: astrometryMap(astro) });
-  const audit = auditBindingIntegrity(biSystem(rows), idx, new Map());
+  const run = binderOver();
+  const audit = auditBindingIntegrity(biSystem(rows), idx, run.assignment);
   return {
-    pairs: enforceBindingVerdicts(audit, idx, binderOver().binder, new Set()), refusals, touches: verdictTouches(audit),
+    pairs: enforceBindingVerdicts(audit, idx, run.binder, new Set()), refusals, touches: verdictTouches(audit),
     verdicts: audit.verdicts, unconfirmedHips,
   };
 }

@@ -37,8 +37,7 @@ The tests build their systems with `../resolve-fixture.ts`.
 `auditBindingIntegrity` answers and `enforceBindingVerdicts` acts: the
 verdicts are data (counts, the review TSV, the request's audit candidates),
 and enforcement is a separate pass over the components. Each verdict carries
-one `action`: a `rebind` (a decisive letter→sources verdict, an identity
-refutation re-homing its loser), an `unbind` of its losing bindings, or none
+one `action`: a `rebind` (a letter→sources verdict with a winner), an `unbind` of its losing bindings, or none
 (a skipped conflict).
 
 ## Binding-integrity audit (enforced)
@@ -51,7 +50,10 @@ sub-resolution blend-mates), and (b) one letter bound to different
 sources on different rows. A source cannot be two stars, and two
 letters at a measured ρ > 0 cannot be one source — so the blend-mate
 exemption applies only to ρ = 0 sub-resolution pairs, not to measured
-ones. Each contradiction is arbitrated geometrically: predicted
+ones. A source the [star-to-letter assignment](../assignment/README.md)
+decided is never weighed: its holders are its letter and marked copies. A
+letter on several sources of which the assignment decided one keeps that one
+(`assigned`). Every other contradiction is arbitrated geometrically: predicted
 tangent-plane offsets (E = ρ·sin θ, N = ρ·cos θ) composed over a BFS
 chain of pair rows from an uncontested astrometric reference letter,
 versus the contested source's actual Gaia offset (min error over
@@ -72,24 +74,9 @@ i.e. a crosswalk error masquerading as a blend, e.g. σ CrB's C/E
 collapse); a larger error means the source is the blend centroid
 sitting *between* the components, so the conflict is `skipped` and the
 blended-away member is left for the downstream slot-minting machinery
-(the Acrux/Castor shape). Before skipping, an **identity refutation**
-gets one shot: when SIMBAD's per-component cross-IDs give exactly one
-side ownership of the contested source and the other side a different
-source of its own (directly, or through its HIP), the "blend" is a
-crosswalk mis-match — a component with its own resolved identity is
-not inside a photocentre — so the loser rebinds to its own source and
-the owner keeps the contested one (`identity_refuted`; 36 Oph, μ Dra,
-HD 70492: Gaia's HIP best-neighbour put the primary on the secondary's
-source while SIMBAD carries both components distinctly). When SIMBAD
-lists the other side with no source at all, Gaia never resolved it: the
-owner keeps the source and the loser unbinds, ahead of geometry however
-decisive (π Cep: chain geometry through C 58″ off put A's G = 4.3 source
-on B). A side SIMBAD does not list leaves the blend skipped. Chain
-geometry through a wide reference is too noisy for the 1″ floor in
-exactly these systems, which is why identity gets to overrule it. A
+(the Acrux/Castor shape). A
 letter_sources conflict on a letter that is itself part of a skipped
-blend is skipped for the same reason; one an identity refutation
-rebound is fully resolved and emits no second verdict. All other
+blend is skipped for the same reason. All other
 ambiguous conflicts unbind every contested binding conservatively.
 
 Enforcement: losers unbind (gaia → None; hip, with its ORB6 HD, →

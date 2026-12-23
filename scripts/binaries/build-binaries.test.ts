@@ -37,6 +37,8 @@ import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
+import { holdsAsOwn } from './resolve/assignment/letters-pure';
+import { addTo, groupBy } from '../util/map-buckets-pure';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 import { ORB6, WDS_SUMM } from '../wds/wds-source';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
@@ -95,6 +97,25 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
   it('finds every id it would weigh in the committed astrometry request or the magnitude pull', async () => {
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
     expect([...astrometryRequestIds(r, c.indices)].filter((id) => !requested.has(id))).toEqual([]);
+  });
+
+  it('marks no copy of a star its named letter does not hold', () => {
+    const sides = r.pairs.flatMap((p) => [p.primary, p.secondary]);
+    const bySystem = groupBy(sides, (c) => c.wdsId);
+    const orphans = sides.flatMap((c) => (['gaia', 'hip'] as const).filter((id) => {
+      const origin = c[id]?.origin;
+      return origin?.kind === 'inherited' && origin.how === 'blend'
+        && !bySystem.get(c.wdsId)!.some((d) => holdsAsOwn(d.component, origin.from) && d[id]?.value === c[id]!.value);
+    }).map((id) => `${c.wdsId} ${c.component} ${id}`));
+    expect(orphans).toEqual([]);
+  });
+
+  it('gives each HIP to one Gaia source, but the four no witness decides', () => {
+    const sources = new Map<number, Set<string>>();
+    for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+      if (c.hip?.origin.kind === 'own' && c.gaia?.origin.kind === 'own') addTo(sources, c.hip.value, c.gaia.value);
+    }
+    expect([...sources].filter(([, s]) => s.size > 1).map(([hip]) => hip).sort((a, b) => a - b)).toEqual([20995, 28442, 43820, 55203]);
   });
 
   it('meets every row of the spot-check ground truth', () => {

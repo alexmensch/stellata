@@ -1,13 +1,14 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
-import { compareAnchorRank, componentKey, type ComponentKey } from '../component-tokens-pure';
+import { compareAnchorRank, componentKey, pairRowKey, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { Orb6Entry, WdsPair } from '../../wds/wds-pure';
 import { fold } from '../../util/counts/tally-pure';
-import { pushTo } from '../../util/map-buckets-pure';
+import { groupBy, pushTo } from '../../util/map-buckets-pure';
+import type { IdOrigin } from '../multiples-record-pure';
 import {
   auditBindingIntegrity, bindingAuditSourceIds,
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
@@ -18,15 +19,15 @@ import {
 } from './cascade-pure';
 import {
   STAGE2_GATES, decompose, freezePairs, unresolvedComponent, working,
-  type DecomposedPair, type RefusalSite, type ResolvedComponent, type Stage2Gate, type Stage2Refusal,
+  type DecomposedPair, type Draft, type DraftPair, type RefusalSite, type ResolvedComponent, type Stage2Gate, type Stage2Refusal,
 } from './components-pure';
 import {
-  inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
+  inheritParentStars, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
 import { holdsAsOwn, primaryLetter } from './assignment/letters-pure';
-import { buildStarAssignment, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
+import { buildStarAssignment, type AssignmentInputs, type StarAssignment } from './assignment/star-assignment-pure';
 import { reletterSimbad } from './simbad-letters-pure';
-import { starBinder, type StarBinder } from './star-value-pure';
+import { dropHip, starBinder, viaOfRank, type StarBinder } from './star-value-pure';
 
 export interface CascadeInputs {
   readonly pairs: readonly WdsPair[];
@@ -42,11 +43,17 @@ export interface Stage2Binder {
   readonly refusals: readonly Stage2Refusal[];
 }
 
-/** One run's star-to-letter assignment, and the binder every pass binds through, its refusals collected. */
+/** One run's star-to-letter assignment, and the binder every pass binds through, each refusal recorded once however many passes repeat it. */
 export function stage2Binder(inputs: AssignmentInputs): Stage2Binder {
   const assignment = buildStarAssignment(inputs);
   const refusals: Stage2Refusal[] = [];
-  const binder = starBinder(assignment, (site, r) => refusals.push({ gate: 'star_of_other_letter', ...site, ...r }));
+  const recorded = new Set<string>();
+  const binder = starBinder(assignment, (site, r) => {
+    const key = [pairRowKey(site.pair.wdsId, site.pair.components), site.component, r.gaia, r.hip, r.route].join('\t');
+    if (recorded.has(key)) return;
+    recorded.add(key);
+    refusals.push({ gate: 'star_of_other_letter', ...site, ...r });
+  });
   return { assignment, binder, refusals };
 }
 
@@ -58,33 +65,52 @@ export function resolveCascade(
   const simbad = resolveViaSimbad(orb6.pairs, inputs.simbadWdsXids, binder);
   const ccdm = resolveViaCcdm(simbad, inputs.indices, binder);
   const position = resolveViaPosition(ccdm, inputs.manifestStars, binder);
-  const reassigned = bindMeasuredSources(position, refusals, assignment, binder);
-  return { pairs: propagateIdentities(reassigned, binder), refusals: orb6.refused };
+  const known = bindKnownStars(position, refusals, assignment, binder);
+  return { pairs: propagateIdentities(known, binder), refusals: orb6.refused };
 }
 
-/** A measured owner's ranks: a refused source these place goes to that letter. */
-const MEASURED: ReadonlySet<OwnerRank> = new Set(['position', 'blend_primary']);
+interface FoundElsewhere {
+  readonly letter: string;
+  readonly gaia: string;
+  readonly hip: number | null;
+}
 
-/** README.md#the-order-of-the-passes: an unbound letter takes the source the assignment knows it is, or one a route found for another letter. */
-function bindMeasuredSources(
+/** Per system, the sources a route found for a letter not their own and a measurement gives another: refused, or bound as its copy. */
+function foundElsewhere(pairs: readonly DraftPair[], refused: readonly Stage2Refusal[]): ReadonlyMap<string, readonly FoundElsewhere[]> {
+  const bySystem = new Map<string, FoundElsewhere[]>();
+  for (const { pair, primary, secondary } of pairs) {
+    for (const { gaia } of [primary, secondary]) {
+      if (gaia?.origin.kind === 'inherited') pushTo(bySystem, pair.wdsId, { letter: gaia.origin.from, gaia: gaia.value, hip: null });
+    }
+  }
+  for (const r of refused) {
+    if (r.gate !== 'star_of_other_letter' || r.gaia === null || r.owner.rank === 'simbad') continue;
+    pushTo(bySystem, r.pair.wdsId, { letter: r.owner.letter, gaia: r.gaia, hip: r.hip });
+  }
+  for (const found of bySystem.values()) found.sort((a, b) => compareAnchorRank(a.letter, b.letter));
+  return bySystem;
+}
+
+/** README.md#the-order-of-the-passes: an unbound letter takes the source the assignment knows it is, else one a route found for another letter. */
+function bindKnownStars(
   pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], assignment: StarAssignment, binder: StarBinder,
 ): readonly DecomposedPair[] {
   const proposed = new Set(refused.map((r) => componentKey(r.pair.wdsId, r.component)));
-  const refusedBySystem = new Map<string, { letter: string; gaia: string; hip: number | null }[]>();
-  for (const r of refused) {
-    if (r.gate !== 'star_of_other_letter' || r.gaia === null || !MEASURED.has(r.owner.rank)) continue;
-    pushTo(refusedBySystem, r.pair.wdsId, { letter: r.owner.letter, gaia: r.gaia, hip: r.hip });
-  }
-  for (const found of refusedBySystem.values()) found.sort((a, b) => compareAnchorRank(a.letter, b.letter));
   const w = working(pairs);
+  const elsewhere = foundElsewhere(w.pairs, refused);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
       if (c.gaia !== null) continue;
       const letter = primaryLetter(c.component);
       if (letter !== c.component && !proposed.has(componentKey(c.wdsId, c.component))) continue;
+      const site = { pair, component: c.component };
       const known = assignment.starOf(c.wdsId, letter);
-      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(letter, r.letter)) ?? (known === null ? undefined : { gaia: known, hip: null });
-      if (found !== undefined) binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, { pair, component: c.component });
+      const found = elsewhere.get(c.wdsId)?.find((f) => (known === null ? holdsAsOwn(letter, f.letter) : f.gaia === known.source));
+      if (known !== null) {
+        binder.bind(c, { gaia: known.source, hip: found?.hip ?? null, via: viaOfRank(known.rank) }, site);
+      } else if (found !== undefined) {
+        binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, site);
+      }
     }
   }
   return w.pairs;
@@ -121,6 +147,30 @@ function attachHipsOfSources(pairs: readonly DecomposedPair[], indices: Identifi
   return w.pairs;
 }
 
+/** README.md#identifier-origins: every marked copy's donor holds what was copied, so one star reads the same on each letter naming it. */
+function settleCopies(pairs: readonly DecomposedPair[], binder: StarBinder): readonly DecomposedPair[] {
+  const w = working(pairs);
+  const sides = w.pairs.flatMap(({ pair, primary, secondary }) => [primary, secondary].map((c) => ({ c, site: { pair, component: c.component } })));
+  const bySystem = groupBy(sides, ({ c }) => c.wdsId);
+  const blendDonors = (c: Draft, origin: IdOrigin | undefined) => (origin?.kind === 'inherited' && origin.how === 'blend'
+    ? bySystem.get(c.wdsId)!.filter((d) => holdsAsOwn(d.c.component, origin.from)) : []);
+  for (const { c } of sides) {
+    const donors = blendDonors(c, c.gaia?.origin);
+    if (donors.length === 0 || donors.some((d) => d.c.gaia?.value === c.gaia!.value)) continue;
+    const unbound = donors.filter((d) => d.c.gaia === null);
+    if (unbound.length === 0) binder.ownCopiedSource(c);
+    for (const d of unbound) binder.bind(d.c, { gaia: c.gaia!.value, hip: null, via: c.gaia!.via }, d.site);
+  }
+  for (const { c } of sides) {
+    const donors = blendDonors(c, c.hip?.origin);
+    if (donors.length === 0 || donors.some((d) => d.c.hip?.value === c.hip!.value)) continue;
+    const hip = c.hip!.value;
+    const took = donors.filter((d) => d.c.hip === null && binder.bind(d.c, { gaia: null, hip, via: 'ccdm_hip' }, d.site, 'hip_of_source'));
+    if (took.length === 0) dropHip(c);
+  }
+  return w.pairs;
+}
+
 function unconfirmedHips(pairs: readonly DecomposedPair[], assignment: StarAssignment): UnconfirmedHip[] {
   return pairs.flatMap(({ pair, primary, secondary }) => [primary, secondary].flatMap((c) => {
     if (c.hip === null) return [];
@@ -138,10 +188,10 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   const seeds = seedSynthesizedComponentBindings(
     cascade.pairs, [...reference.synthesizedOrb6Pairs, ...reference.synthesizedMscPairs], binder,
   );
-  const inherited = smearIfSeeded(inheritParentSimbadSources(seeds.pairs, reference.simbadWdsXids, binder), binder);
-  const audit = auditBindingIntegrity(inherited, reference.indices, reference.simbadWdsXids);
+  const inherited = smearIfSeeded(inheritParentStars(seeds.pairs, assignment, binder), binder);
+  const audit = auditBindingIntegrity(inherited, reference.indices, assignment);
   const enforced = enforceBindingVerdicts(audit, reference.indices, binder, new Set(refusals.map((r) => r.pair.wdsId)));
-  const pairs = freezePairs(attachHipsOfSources(enforced, reference.indices, binder));
+  const pairs = freezePairs(settleCopies(attachHipsOfSources(enforced, reference.indices, binder), binder));
   return Object.freeze({
     pairs,
     refusals: Object.freeze([...cascade.refusals, ...refusals]),
