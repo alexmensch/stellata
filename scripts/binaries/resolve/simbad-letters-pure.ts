@@ -14,13 +14,20 @@ function relettered(x: SimbadWdsXid, assignment: Pick<StarAssignment, 'admit'>):
   return { ...x, component, hip: holdsHip ? x.hip : null };
 }
 
+export interface ReletteredSimbad {
+  readonly xids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
+  readonly spectra: ReadonlyMap<ComponentKey, string>;
+  /** Each object another one keeps its letter from, as SIMBAD printed it. */
+  readonly displaced: readonly SimbadWdsXid[];
+}
+
 /** Where two objects reach one letter, the one SIMBAD itself gives the letter keeps it. */
 export function reletterSimbad(
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, spectra: ReadonlyMap<ComponentKey, string>, assignment: Pick<StarAssignment, 'admit'>,
-): { xids: ReadonlyMap<ComponentKey, SimbadWdsXid>; spectra: ReadonlyMap<ComponentKey, string> } {
+): ReletteredSimbad {
   const objects = [...xids].map(([from, x]) => {
     const own = relettered(x, assignment);
-    return { from, to: componentKey(own.wdsId, own.component), own };
+    return { from, printed: x, to: componentKey(own.wdsId, own.component), own };
   });
   const kept = new Map(objects.filter((o) => o.to === o.from).map((o) => [o.to, o]));
   for (const o of objects) if (!kept.has(o.to)) kept.set(o.to, o);
@@ -31,5 +38,6 @@ export function reletterSimbad(
       const spect = spectra.get(o.from);
       return spect === undefined ? [] : [[o.to, spect] as const];
     })),
+    displaced: objects.filter((o) => kept.get(o.to) !== o).map((o) => o.printed),
   };
 }

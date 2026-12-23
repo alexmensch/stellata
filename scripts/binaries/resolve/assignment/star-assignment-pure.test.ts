@@ -302,6 +302,18 @@ describe('admit', () => {
     expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
   });
 
+  it('refuses a sub-letter its neighbour\'s star where its own line\'s is known (TV Crt Ba)', () => {
+    const a = assignment({
+      pairs: [row('AB', 0.3, 9), row('Ba,Bb', 0, 281)],
+      simbadWdsXids: new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', '1')], [componentKey(WDS, 'B'), xid(WDS, 'B', '2')]]),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 0.6, 0)]) },
+    });
+    expect([a.starOf(WDS, 'B'), a.starOf(WDS, 'Ba')]).toEqual([{ source: '2', rank: 'simbad' }, null]);
+    expect(a.admit(WDS, 'Ba', { gaia: '1', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'A' } });
+    expect(a.admit(WDS, 'Bb', { gaia: '2', hip: null })).toEqual({ kind: 'blend_copy', from: 'B' });
+    expect(a.admit(WDS, 'Ab', { gaia: '2', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'B' } });
+  });
+
   it('refuses the whole star where the source is another letter\'s, or no one\'s beside a foreign HIP', () => {
     const a = assignment({ idx: { srcToAstrometry: srcs, hip2: hip2At(hip2(7, 0, 0)) } });
     expect(a.admit(WDS, 'B', { gaia: '1', hip: 7 })).toMatchObject({ kind: 'refused', id: 'gaia' });

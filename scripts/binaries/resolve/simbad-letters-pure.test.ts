@@ -29,10 +29,11 @@ describe('reletterSimbad', () => {
   });
 
   it('keeps the object SIMBAD itself letters where two reach one letter', () => {
-    const { xids, spectra } = reletterSimbad(
+    const { xids, spectra, displaced } = reletterSimbad(
       new Map([[key('C'), xid(WDS, 'C', '1')], [key('A'), xid(WDS, 'A', '1')]]), new Map([[key('C'), 'M5V'], [key('A'), 'G2V']]), assignment,
     );
     expect([...xids.keys()]).toEqual([key('A')]);
     expect(spectra).toEqual(new Map([[key('A'), 'G2V']]));
+    expect(displaced.map((x) => x.component)).toEqual(['C']);
   });
 });

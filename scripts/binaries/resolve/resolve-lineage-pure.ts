@@ -9,7 +9,7 @@ import {
   kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
 import { componentRowKey as rowKey } from '../multiples-row-key-pure';
@@ -93,7 +93,8 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   const { shape, verdict } = AUDIT_CODES.get(branch)!;
   const part = branch.slice(branch.lastIndexOf('.') + 1) as VerdictPart;
   const description = `${SHAPE_TEXT[shape]}, ${VERDICT_TEXT[verdict]}; ${PART_TEXT[part]}`;
-  return part === 'refused' ? refusalCode(description) : outcomeCode(description);
+  const code = part === 'refused' ? refusalCode(description) : outcomeCode(description);
+  return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
 const RETIRED_7_2_10 = retired('7.2.10');
@@ -110,6 +111,12 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   'hip.hipparcos-letter-unconfirmed': withParams(outcomeCode(
     'The component\'s HIP is Hipparcos\'s reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS\'s.',
   ), { hip: textParam(), letter: textParam() }),
+  'simbad.displaced': withParams(outcomeCode(
+    'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps: its source is bound to a component all the same, and it has no row of its own.',
+  ), { gaia: optional(textParam()), hip: optional(textParam()) }),
+  'simbad.unheld': withParams(outcomeCode(
+    'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps, whose Gaia source no component of the system binds.',
+  ), { gaia: textParam(), hip: optional(textParam()) }),
   ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED_7_3_8)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(
     'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
@@ -148,7 +155,9 @@ export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): L
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'>): Generator<LineageRow> {
+type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced'> };
+
+export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
   }
@@ -167,13 +176,21 @@ export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusa
       hip: hipDesignation(u.hip), letter: u.letter,
     }, []);
   }
+  const bound = new Set(componentSides(result.pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
+  for (const x of result.simbad.displaced) {
+    const unheld = x.gaiaSourceId !== null && !bound.has(`${x.wdsId}\t${x.gaiaSourceId}`);
+    yield stageRow(
+      RESOLVE_CODES, rowKey({ wdsId: x.wdsId, components: `_${x.component}` }, x.component),
+      unheld ? 'simbad.unheld' : 'simbad.displaced', idParams(x.gaiaSourceId, x.hip), [],
+    );
+  }
   for (const t of result.touches) {
     const branch = auditBranch(t.verdict.shape, t.verdict.verdict, t.part);
     yield stageRow(RESOLVE_CODES, rowKey(t.pair, t.component), branch, touchParams(t), []);
   }
 }
 
-export function resolveLineageLines(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'>): LineageLine[] {
+export function resolveLineageLines(result: LineageInputs): LineageLine[] {
   return stageLines(RESOLVE_CODES, resolveLineageRows(result));
 }
 
@@ -204,10 +221,6 @@ function conflictRows(wds: string, what: string, rows: readonly (readonly [strin
   return rows.map(([components, comp]) => [rowKey({ wdsId: wds, components }, comp), what]);
 }
 
-const AMBIGUOUS_LETTER_SOURCES = new Map([
-  ...conflictRows('06156+6609', 'BC on two Gaia sources, neither decisive against its offset from A', [['A,BC', 'BC'], ['BC,D', 'BC']]),
-]);
-
 const AMBIGUOUS_SOURCE_LETTERS = new Map([
   ...conflictRows('01516+8022', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['AC', 'C']]),
   ...conflictRows('07366-1429', 'O and T on one Gaia source, neither decisive against its offset from A', [['AT', 'T'], ['GO', 'O']]),
@@ -215,7 +228,14 @@ const AMBIGUOUS_SOURCE_LETTERS = new Map([
 
 const AMBIGUOUS_HOLDS = 'no component loses its Gaia source to an ambiguous binding-integrity verdict but the rows named';
 
+const UNHELD_SIMBAD_STARS = new Map([
+  ...conflictRows('18509+2058', 'C\'s source, WDS and SIMBAD lettering A and C opposite ways', [['_C', 'C']]),
+]);
+
 export const RESOLVE_INVARIANTS: readonly LineageInvariant[] = [
-  namedExceptionsInvariant(RESOLVE_CODES, 'audit.letter-sources.unbound-ambiguous.refused', AMBIGUOUS_HOLDS, AMBIGUOUS_LETTER_SOURCES),
+  namedExceptionsInvariant(
+    RESOLVE_CODES, 'simbad.unheld', 'every Gaia source SIMBAD lists in a system is bound to a component of it but the rows named', UNHELD_SIMBAD_STARS,
+  ),
+  lineageInvariant(RESOLVE_CODES, 'audit.letter-sources.unbound-ambiguous.refused', 'no letter loses its Gaia source to an ambiguous binding-integrity verdict over two', NO_EXCEPTIONS),
   namedExceptionsInvariant(RESOLVE_CODES, 'audit.source-letters.unbound-ambiguous.refused', AMBIGUOUS_HOLDS, AMBIGUOUS_SOURCE_LETTERS),
 ];

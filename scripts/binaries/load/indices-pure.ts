@@ -8,7 +8,6 @@ import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import type { MeasuredOffset } from '../../wds/wds-pure';
 import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
@@ -17,15 +16,10 @@ export interface RejectedBinding {
 }
 
 /** Hipparcos's own record of a double-star entry, and where Gaia's cross-match places it (../resolve/assignment/README.md). */
-export interface HipparcosReference {
-  /** The CCDM letter of the component the entry's astrometry refers to. */
-  readonly letter: string;
-  /** The other component relative to it at J1991.25; null where Hipparcos printed none. */
-  readonly offset: MeasuredOffset | null;
+export interface HipparcosReference extends ReferenceComponent {
   /** Gaia's HIP cross-match, through the magnitude gate; null where it has none. */
   readonly match: { readonly source: string; readonly arcsec: number } | null;
 }
-
 
 export interface IdentifierIndices {
   readonly hipToGaia: ReadonlyMap<number, string>;

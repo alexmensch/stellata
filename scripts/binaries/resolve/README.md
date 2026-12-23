@@ -101,8 +101,8 @@ every pass takes `DecomposedPair`s and returns new ones:
    one a route found for another letter and a measured position gives this
    one: `simbad_xid` where SIMBAD alone decided it, else
    `position_reassigned`. A
-   compound takes its primary's star, and only where a route's find for it was
-   refused.
+   compound takes its primary's star, and only where a route found it another
+   of its own members'.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner
@@ -162,7 +162,7 @@ AT-HYG binding retires with its AT-HYG read (stellata-hooj.17). The counts
 fold into the snapshot's `component-binding` stage ([Composition, not counting](../counts/README.md#composition-not-counting)).
 
 `BINDING_LINEAGE_BUDGET` pins 1.1 MB and 2 s for two rows per component,
-over the stage's <!-- count:build-binaries/multiples_rows_emitted -->52,546<!-- /count --> components.
+over the stage's <!-- count:build-binaries/multiples_rows_emitted -->52,574<!-- /count --> components.
 On 2026-11-16, with the manifest's position tier binding more sources, the
 stage came to 1,000,943 bytes gzipped in 531–585 ms across two runs, neither
 diffing against a baseline. A branch that changes this stage's
@@ -187,6 +187,7 @@ joins the stage to component-binding and promotion on the key.
 | `resolve.refused.orb6-hip-off-coord` | each ORB6 HIP the coordinate check refused, its `hip:` in `params` |
 | `resolve.refused.star-of-other-letter` | each star, or HIP beside a component's own source, a route or propagation proposed that the assignment gave another letter ([One star value](#one-star-value)): its bare Gaia source and `hip:` where proposed, the `owner` letter, the `rank` that decided it and the `route` |
 | `resolve.hip.hipparcos-letter-unconfirmed` | each component holding a HIP whose owner is Hipparcos's letter as printed ([Who owns a HIP](assignment/README.md#who-owns-a-hip)), with its `hip:` and the `letter` |
+| `resolve.simbad.displaced` / `.unheld` | each SIMBAD object whose [letter](#simbads-letters) another object keeps, on its standalone key (`<wds>-_<comp>/<comp>`), `unheld` where no component of the system binds its Gaia source |
 | `resolve.audit.<shape>.<verdict>.<part>` | each component holding a binding an audit verdict weighed (`verdictTouches`), as `won` (it keeps the source), `refused` (it loses it) or `skipped` (unchanged); `params` carry the verdict's `wds`, `contested` label, `reference` letter and `reference_gaia`, `winner`, and the component's own `gaia` |
 
 A `refused` part and every `refused.*` code are in the refusal role. The
@@ -200,13 +201,12 @@ and `contested` label however many components it weighed. The keys keep their
 names in the snapshot's `resolve` block ([Counts](#counts)).
 
 `RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
-for the 6 rows it names, from 3 conflicts ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
+for the 4 rows it names, from 2 conflicts ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 
-`RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 97,386 rows came to 1,032,005
-bytes gzipped in 173–196 ms across two runs, neither diffing against a
-baseline (2026-11-16). The 3 s is CI's: diffing against a baseline there, the
+`RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 93,639 rows came to 1,045,173
+bytes gzipped in 306 ms, 151 of it the baseline (2026-12-23). The 3 s is CI's: diffing against a baseline there, the
 diff phase alone takes 1.14–1.62 s and the stage 1,709–2,214 ms across four
 runs (2026-12-13, owner H1 on `stellata-hooj.62.6`); `stellata-hhaw.66.2` owns
 the mechanism every stage's time limit moves to.

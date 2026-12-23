@@ -4,6 +4,7 @@ import type { Declared } from '../../util/sources/source';
 import { sourceRowRef, type RowKeyed } from '../../util/sources/row-ref-pure';
 import type { CitedValue } from '../cascade-result';
 import { readTable } from '../../util/tsv/table-pure';
+import type { MeasuredOffset } from '../../wds/wds-pure';
 
 const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd', 'm_hip', 'theta', 'rho'] as const;
 
@@ -11,7 +12,7 @@ const HIP_PHOTOMETRY_COLUMNS = ['hip', 'vmag', 'bv', 'hd', 'm_hip', 'theta', 'rh
  *  offset from it as Hipparcos measured it; null where it printed none. */
 export interface ReferenceComponent {
   readonly letter: string;
-  readonly offset: { readonly rhoArcsec: number; readonly thetaDeg: number } | null;
+  readonly offset: MeasuredOffset | null;
 }
 
 /** A printed value with the I/239 row it was read from. */

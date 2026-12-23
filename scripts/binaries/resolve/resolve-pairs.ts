@@ -1,6 +1,6 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
-import { compareAnchorRank, componentKey, pairRowKey, type ComponentKey } from '../component-tokens-pure';
+import { compareAnchorRank, componentKey, pairRowKey, tokenLetters, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
@@ -26,7 +26,7 @@ import {
 } from './propagate-pure';
 import { holdsAsOwn, primaryLetter } from './assignment/letters-pure';
 import { buildStarAssignment, type AssignmentInputs, type StarAssignment } from './assignment/star-assignment-pure';
-import { reletterSimbad } from './simbad-letters-pure';
+import { reletterSimbad, type ReletteredSimbad } from './simbad-letters-pure';
 import { dropHip, starBinder, viaOfRank, type StarBinder } from './star-value-pure';
 
 export interface CascadeInputs {
@@ -95,14 +95,16 @@ function foundElsewhere(pairs: readonly DraftPair[], refused: readonly Stage2Ref
 function bindKnownStars(
   pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], assignment: StarAssignment, binder: StarBinder,
 ): readonly DecomposedPair[] {
-  const proposed = new Set(refused.map((r) => componentKey(r.pair.wdsId, r.component)));
+  /** Compounds a route found another of their own members' stars for: their primary's stands in. */
+  const misread = new Set(refused.flatMap((r) => (r.gate === 'star_of_other_letter' && tokenLetters(r.component).has(r.owner.letter[0])
+    ? [componentKey(r.pair.wdsId, r.component)] : [])));
   const w = working(pairs);
   const elsewhere = foundElsewhere(w.pairs, refused);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
       if (c.gaia !== null) continue;
       const letter = primaryLetter(c.component);
-      if (letter !== c.component && !proposed.has(componentKey(c.wdsId, c.component))) continue;
+      if (letter !== c.component && !misread.has(componentKey(c.wdsId, c.component))) continue;
       const site = { pair, component: c.component };
       const known = assignment.starOf(c.wdsId, letter);
       const found = elsewhere.get(c.wdsId)?.find((f) => (known === null ? holdsAsOwn(letter, f.letter) : f.gaia === known.source));
@@ -132,15 +134,18 @@ export interface Stage2Result {
   readonly touches: readonly VerdictTouch[];
   readonly unconfirmedHips: readonly UnconfirmedHip[];
   /** SIMBAD's objects and their spectral types under the letters the assignment gives their stars: what every later stage reads. */
-  readonly simbad: ReturnType<typeof reletterSimbad>;
+  readonly simbad: ReletteredSimbad;
 }
 
-/** Every component holding a source with no HIP takes the HIP whose cross-match is that source, where the assignment admits it. */
+/** Every component holding a source with no HIP takes the HIP whose cross-match is that source, else the one another of the star's letters holds, where the assignment admits it. */
 function attachHipsOfSources(pairs: readonly DecomposedPair[], indices: IdentifierIndices, binder: StarBinder): readonly DecomposedPair[] {
   const w = working(pairs);
+  const starKey = (c: Draft) => `${c.wdsId}\t${c.gaia!.value}`;
+  const heldHips = new Map(w.components.flatMap((c) => (
+    c.gaia?.origin.kind === 'own' && c.hip?.origin.kind === 'own' ? [[starKey(c), c.hip.value] as const] : [])));
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
-      const hip = c.gaia === null ? undefined : indices.srcToHip.get(c.gaia.value);
+      const hip = c.gaia === null ? undefined : indices.srcToHip.get(c.gaia.value) ?? heldHips.get(starKey(c));
       if (hip !== undefined) binder.attachHip(c, hip, { pair, component: c.component });
     }
   }

@@ -5,12 +5,12 @@ import { ARCSEC_PER_DEG } from '../../../../src/astro-core/astronomy-constants';
 import {
   angularSeparationArcsec, tangentToPolar, unitVectorFromRaDec, type SkyPosition, type UnitVector,
 } from '../../../../src/astro-core/equatorial-basis';
-import { compareAnchorRank, pairComponentTokens, tokenLetters } from '../../component-tokens-pure';
+import { compareAnchorRank, pairComponentTokens, primaryLine, tokenLetters } from '../../component-tokens-pure';
 import { predictSecondaryPosition, tangentOffset } from '../../sky-geometry-pure';
 import { UnionFind } from '../../../util/union-find-pure';
 import { measuredOffset, type MeasuredOffset, type WdsPair } from '../../../wds/wds-pure';
 import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
-import { holdsAsOwn, isSingleLetterToken, primaryLetter, primaryLine } from './letters-pure';
+import { holdsAsOwn, isSingleLetterToken, primaryLetter } from './letters-pure';
 
 const moreCanonical = (a: string, b: string): boolean => compareAnchorRank(a, b) <= 0;
 

@@ -73,13 +73,14 @@ describe('propagateWithinSystem', () => {
     expect(aa.gaia).toBeNull();
   });
 
-  it('takes the strongest tier among the sub-letters', () => {
-    const [, , bare] = smear(
-      resolved({ wdsId: 'X', discoverer: 'D1', component: 'Aa', gaiaSourceId: '42', resolveVia: 'simbad_xid' }),
-      resolved({ wdsId: 'X', discoverer: 'D2', component: 'Ab', isPrimary: false, gaiaSourceId: '42', resolveVia: 'orb6_hip' }),
+  it('takes a letter\'s star from its own primary line, never a companion sub-letter\'s, however strong its tier (10140+2227 A)', () => {
+    const [a] = smear(
       resolved({ wdsId: 'X', discoverer: 'D3' }),
+      resolved({ wdsId: 'X', discoverer: 'D1', component: 'Aa', gaiaSourceId: '100', resolveVia: 'simbad_xid' }),
+      resolved({ wdsId: 'X', discoverer: 'D2', component: 'Ab', isPrimary: false, gaiaSourceId: '42', resolveVia: 'orb6_hip' }),
     );
-    expect(ids(bare)).toMatchObject({ gaiaSourceId: '42', resolveVia: 'orb6_hip' });
+    expect(ids(a)).toMatchObject({ gaiaSourceId: '100', resolveVia: 'simbad_xid' });
+    expect(a.gaia?.origin).toEqual(inheritedFrom('Aa', 'letter'));
   });
 
   it('carries a HIP with no source to the letter\'s other rows (Sirius A)', () => {

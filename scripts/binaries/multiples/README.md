@@ -152,7 +152,7 @@ spectral type, and the read's `q` and `a`
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 24 it names:
+`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 23 it names:
 L and T dwarfs and types whose class sits in parentheses. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.

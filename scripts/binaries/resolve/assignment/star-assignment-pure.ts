@@ -17,9 +17,9 @@ import {
 
 /** Hipparcos's reference component is the one its cross-match lands on within this. */
 export const HIPPARCOS_MATCH_ARCSEC = 0.1;
-/** How the owner was decided, strongest evidence first (/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it). */
+/** How the owner was decided, in the order the evidence is asked (/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it). */
 export const OWNER_RANKS = [
-  'hipparcos_reference', 'hipparcos_geometry', 'position', 'hipparcos_letter', 'blend_primary', 'simbad',
+  'hipparcos_reference', 'position', 'hipparcos_geometry', 'hipparcos_letter', 'blend_primary', 'simbad',
 ] as const;
 export type OwnerRank = (typeof OWNER_RANKS)[number];
 
@@ -48,11 +48,16 @@ export type Admission =
   | { readonly kind: 'blend_copy'; readonly from: string }
   | { readonly kind: 'refused'; readonly owner: StarOwner; readonly id: StarId };
 
+export interface KnownStar {
+  readonly source: string;
+  readonly rank: OwnerRank;
+}
+
 export interface StarAssignment {
   hipOwner(wdsId: string, hip: number): Ownership;
   sourceOwner(wdsId: string, source: string): Ownership;
   /** The Gaia source a letter is known to be before any route runs: the one it is seated on, else the one SIMBAD-listed source it owns. */
-  starOf(wdsId: string, letter: string): { readonly source: string; readonly rank: OwnerRank } | null;
+  starOf(wdsId: string, letter: string): KnownStar | null;
   admit(wdsId: string, token: string, star: ProposedStar): Admission;
 }
 
@@ -178,30 +183,37 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     return sourceOwnerIn(geo, wdsId, source, geo.crowded);
   });
 
-  const admitOne = (wdsId: string, letter: string, o: Ownership, id: StarId): Admission => {
-    if (o.kind === 'undecided' || holdsAsOwn(letter, o.owner.letter)) return { kind: 'own' };
-    if (blendOf(geometryOf(wdsId), letter, id) === blendOf(geometryOf(wdsId), o.owner.letter, id)) return { kind: 'blend_copy', from: o.owner.letter };
-    return { kind: 'refused', owner: o.owner, id };
-  };
-
   /** Two letters under one Gaia star: one blend group, and no second source on it. */
   const isOneGaiaStar = (wdsId: string, a: string, b: string): boolean => {
     const geo = geometryOf(wdsId);
     return blendOf(geo, a, 'gaia') === blendOf(geo, b, 'gaia') && !geo.crowded.has(blendOf(geo, a, 'gaia'));
   };
 
+  /** The one star known, before any route runs, of the letters `names`: a seated one, else SIMBAD-listed. */
+  const knownStar = (wdsId: string, names: (letter: string) => boolean): KnownStar | null => {
+    const seated = [...geometryOf(wdsId).seats].find(([l]) => names(l));
+    if (seated !== undefined) return { source: seated[1].source, rank: 'position' };
+    const listed = [...(simbadSources.get(wdsId) ?? [])].flatMap((source) => {
+      const o = sourceOwner(wdsId, source);
+      return o.kind === 'owned' && names(o.owner.letter) ? [{ source, rank: o.owner.rank }] : [];
+    });
+    return listed.length === 1 ? listed[0] : null;
+  };
+
+  const admitOne = (wdsId: string, letter: string, o: Ownership, id: StarId): Admission => {
+    if (o.kind === 'undecided' || holdsAsOwn(letter, o.owner.letter)) return { kind: 'own' };
+    const sameGroup = blendOf(geometryOf(wdsId), letter, id) === blendOf(geometryOf(wdsId), o.owner.letter, id);
+    const ownBranch = letter[0] === o.owner.letter[0] && knownStar(wdsId, (l) => holdsAsOwn(letter, l)) === null;
+    if (sameGroup && (isOneGaiaStar(wdsId, letter, o.owner.letter) || ownBranch)) {
+      return { kind: 'blend_copy', from: o.owner.letter };
+    }
+    return { kind: 'refused', owner: o.owner, id };
+  };
+
   return {
     hipOwner,
     sourceOwner,
-    starOf: (wdsId, letter) => {
-      const seated = geometryOf(wdsId).seats.get(letter);
-      if (seated !== undefined) return { source: seated.source, rank: 'position' };
-      const listed = [...(simbadSources.get(wdsId) ?? [])].flatMap((source) => {
-        const o = sourceOwner(wdsId, source);
-        return o.kind === 'owned' && o.owner.letter === letter ? [{ source, rank: o.owner.rank }] : [];
-      });
-      return listed.length === 1 ? listed[0] : null;
-    },
+    starOf: (wdsId, letter) => knownStar(wdsId, (l) => l === letter),
     admit(wdsId, token, star) {
       const letter = primaryLetter(token);
       const source = star.gaia === null ? null : admitOne(wdsId, letter, sourceOwner(wdsId, star.gaia), 'gaia');

@@ -4,7 +4,7 @@ import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pur
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { auditBindingIntegrity, bindingIntegrityCounts, enforceBindingVerdicts, verdictTouches } from './binding-audit/binding-audit-pure';
 import type { Stage2Refusal } from './components-pure';
-import { BI_WDS, astrometryMap, biAstro, biSystem, binderOver, indices, type BiRow } from './resolve-fixture';
+import { BI_WDS, astrometryMap, biAstro, biSystem, binderOver, indices, type BiRow, xid } from './resolve-fixture';
 import type { UnconfirmedHip } from './resolve-pairs';
 import {
   RESOLVE_CODES, RESOLVE_INVARIANTS, resolveCounts, resolveLineageLines, resolveLineageRows,
@@ -22,7 +22,7 @@ function stage2(
   const audit = auditBindingIntegrity(biSystem(rows), idx, run.assignment);
   return {
     pairs: enforceBindingVerdicts(audit, idx, run.binder, new Set()), refusals, touches: verdictTouches(audit),
-    verdicts: audit.verdicts, unconfirmedHips,
+    verdicts: audit.verdicts, unconfirmedHips, simbad: { displaced: [] },
   };
 }
 
@@ -66,6 +66,14 @@ describe('resolveLineageRows', () => {
       .toEqual([[`multiples:${BI_WDS}-AB/B`, 'resolve.refused.star-of-other-letter', `{"gaia":"${SA}","owner":"A","rank":"position","route":"position_pm"}`]]);
   });
 
+  it('codes a displaced SIMBAD object by whether any component of its system binds its star', () => {
+    const r = { ...geometric(), simbad: { displaced: [xid(BI_WDS, 'D', SX), xid(BI_WDS, 'E', '900', 7)] } };
+    expect([...resolveLineageRows(r)].filter((row) => row.code.startsWith('resolve.simbad.')).map((row) => [row.key, row.code, row.params])).toEqual([
+      [`multiples:${BI_WDS}-_D/D`, 'resolve.simbad.displaced', `{"gaia":"${SX}"}`],
+      [`multiples:${BI_WDS}-_E/E`, 'resolve.simbad.unheld', '{"gaia":"900","hip":"hip:7"}'],
+    ]);
+  });
+
   it('writes lines the stage writer accepts', () => {
     expect(() => stageLineageText(RESOLVE_CODES, sortLineageLines(resolveLineageLines(castor())))).not.toThrow();
   });
@@ -95,9 +103,8 @@ describe('RESOLVE_INVARIANTS', () => {
       [['AB', 3.0, 0.0, [SA, null], [SX, null]], ['AC', 5.0, 0.0, [SA, null], [SX, null]]],
       [biAstro(SA, 0, 0), biAstro(SX, 0, 4)],
     );
-    const [letters, sources] = invariantViolations(RESOLVE_INVARIANTS, sortLineageLines(resolveLineageLines(ambiguous)));
+    const [, , sources] = invariantViolations(RESOLVE_INVARIANTS, sortLineageLines(resolveLineageLines(ambiguous)));
     expect(sources.rows.map((row) => row.key)).toEqual([`multiples:${BI_WDS}-AB/B`, `multiples:${BI_WDS}-AC/C`]);
-    expect(letters.stale).toHaveLength(2);
     expect(sources.stale).toHaveLength(4);
   });
 });

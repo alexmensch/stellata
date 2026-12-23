@@ -1,7 +1,7 @@
 // The identity propagations: one letter one star across a system's rows, ρ = 0 blends, synthesized-pair seeds, parent stars, downward re-homing. See README.md.
 
 import {
-  canonicalCompLetter, componentKey, isComponentToken, parentComponentToken, subcomponentTopLetter, type ComponentKey,
+  canonicalCompLetter, componentKey, isComponentToken, parentComponentToken, primaryLine, subcomponentTopLetter, type ComponentKey,
 } from '../component-tokens-pure';
 import type { WdsPair } from '../../wds/wds-pure';
 import {
@@ -56,7 +56,7 @@ export function propagateWithinSystem(pairs: readonly DecomposedPair[], binder: 
     w.pairs,
     (c) => {
       const top = subcomponentTopLetter(c.component);
-      return top === null ? null : componentKey(c.wdsId, top);
+      return top !== null && primaryLine(top, c.component) ? componentKey(c.wdsId, top) : null;
     },
     (c) => c.component === c.component.toUpperCase() && c.component.length === 1,
     (donor) => inheritedFrom(donor.component, 'letter'),

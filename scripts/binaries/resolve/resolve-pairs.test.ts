@@ -8,16 +8,13 @@ import { componentsOf, resolveViaOf, type DecomposedPair } from './components-pu
 import { astrometryRequestIds, resolveCascade, type Stage2Result } from './resolve-pairs';
 import { astrometryMap, biAstro, decomposed, indices, ids, xid, type Side, binderOver } from './resolve-fixture';
 
-/** Over no rows: every star undecided, and so admitted. */
-const OPEN = binderOver();
-
 describe('resolveCascade', () => {
   it('emits the primary and secondary of each decomposing pair', () => {
     const pair = wdsPair({ components: 'AB' });
     const { pairs } = resolveCascade({
       pairs: [pair], orb6: [orb6Entry({ wdsId: pair.wdsId, components: 'AB', hip: 1 })],
       indices: indices({ hipToGaia: new Map([[1, '1001']]) }), manifestStars: [], simbadWdsXids: new Map(),
-    }, OPEN);
+    }, binderOver());
     expect(pairs).toHaveLength(1);
     expect(ids(pairs[0].primary)).toMatchObject({ isPrimary: true, resolveVia: 'orb6_hip', gaiaSourceId: '1001' });
     expect(ids(pairs[0].secondary)).toMatchObject({ isPrimary: false, resolveVia: 'unresolved', gaiaSourceId: null });
@@ -26,7 +23,7 @@ describe('resolveCascade', () => {
   it('skips a blank components row', () => {
     const { pairs } = resolveCascade({
       pairs: [wdsPair({ components: '' })], orb6: [], indices: indices(), manifestStars: [], simbadWdsXids: new Map(),
-    }, OPEN);
+    }, binderOver());
     expect(pairs).toEqual([]);
   });
 
@@ -34,10 +31,11 @@ describe('resolveCascade', () => {
     const { pairs } = resolveCascade({
       pairs: [wdsPair({ wdsId: '00491+5749', components: 'AB' })], orb6: [], indices: indices(), manifestStars: [],
       simbadWdsXids: new Map([[componentKey('00491+5749', 'B'), xid('00491+5749', 'B', '425040000962497792')]]),
-    }, OPEN);
+    }, binderOver());
     expect(resolveViaOf(pairs[0].primary)).toBe('unresolved');
     expect(ids(pairs[0].secondary)).toMatchObject({ resolveVia: 'simbad_xid', gaiaSourceId: '425040000962497792' });
   });
+
   it('binds a source SIMBAD gives the wrong letter to the letter its position decides (05295+3540)', () => {
     const wdsId = '05295+3540';
     const pair = wdsPair({ wdsId, components: 'AB', rhoLast: 10, thetaLast: 0, precise: { raDeg: 180, decDeg: 0 } });
@@ -88,7 +86,7 @@ describe('resolveCascade binding the star the assignment knows', () => {
 
 describe('astrometryRequestIds', () => {
   const result = (pairs: DecomposedPair[], verdicts: BindingVerdict[] = []): Stage2Result =>
-    ({ pairs, refusals: [], synthesizedSeeds: [], verdicts, touches: [], unconfirmedHips: [], simbad: { xids: new Map(), spectra: new Map() } });
+    ({ pairs, refusals: [], synthesizedSeeds: [], verdicts, touches: [], unconfirmedHips: [], simbad: { xids: new Map(), spectra: new Map(), displaced: [] } });
   const pair = (wdsId: string, primary: Side, secondary: Side) => decomposed(wdsPair({ wdsId, components: 'AB' }), { primary, secondary });
   const withRejects = (xwalk: IdentifierIndices['xwalkMagRejected'], athyg: IdentifierIndices['athygGaiaMagRejected']) =>
     ({ ...indices(), xwalkMagRejected: xwalk, athygGaiaMagRejected: athyg });

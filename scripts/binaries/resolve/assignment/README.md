@@ -107,8 +107,10 @@ A compound SIMBAD lists (γ And `BC`) reads as its primary's letter.
 - the owner's line holds it — the same letter or its primary line
   (`holdsAsOwn`), a compound read as its primary's letter (`primaryLetter`) —
   or no one owns it: **own**;
-- the component sits in the owner's blend group: a **blend copy**, the
-  owner's star carried as inherited from it, never the component's own;
+- the component sits in the owner's blend group, one Gaia star over both or,
+  on a crowded group, the owner on its own branch and no star of its own line
+  known: a **blend copy**, the owner's star carried as inherited
+  from it, never the component's own;
 - otherwise **refused**, citing the owner and the rank that decided it.
 
 A foreign source refuses the whole proposal: a source and its HIP move

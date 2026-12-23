@@ -37,6 +37,7 @@ import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
+import { ascending } from '../../src/astro-core/order-pure';
 import { holdsAsOwn } from './resolve/assignment/letters-pure';
 import { addTo, groupBy } from '../util/map-buckets-pure';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
@@ -115,7 +116,7 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
     for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
       if (c.hip?.origin.kind === 'own' && c.gaia?.origin.kind === 'own') addTo(sources, c.hip.value, c.gaia.value);
     }
-    expect([...sources].filter(([, s]) => s.size > 1).map(([hip]) => hip).sort((a, b) => a - b)).toEqual([20995, 28442, 43820, 55203]);
+    expect([...sources].filter(([, s]) => s.size > 1).map(([hip]) => hip).sort(ascending)).toEqual([20995, 28442, 43820, 55203]);
   });
 
   it('meets every row of the spot-check ground truth', () => {
