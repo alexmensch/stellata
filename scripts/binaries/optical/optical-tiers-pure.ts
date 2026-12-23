@@ -91,8 +91,10 @@ export const isRejectedVia = (via: OpticalVia): via is RejectedVia => !OPTICAL_V
 export const OPTICAL_KEPT_VIA: readonly KeptVia[] = OPTICAL_VIA.filter((v): v is KeptVia => !isRejectedVia(v));
 export const OPTICAL_REJECT_VIA: readonly RejectedVia[] = OPTICAL_VIA.filter(isRejectedVia);
 
-/** A side with no independent parallax: what the CPM tier exists for. */
-const INHERITED_SECONDARY_ASTROMETRY_VIAS: ReadonlySet<ComponentAstrometry['astrometryVia']> = new Set(['unresolved', 'athyg_position']);
+/** A side with no independent parallax, what the CPM tier exists for: one nothing measures, or one that binds no source or HIP and so borrows its place. */
+function borrowsItsPlace(c: ResolvedComponent, a: ComponentAstrometry): boolean {
+  return a.astrometryVia === 'unresolved' || a.astrometryVia === 'athyg_position' || (c.gaia === null && c.hip === null);
+}
 
 type TierVerdict = 'kept' | 'rejected' | null;
 
@@ -295,7 +297,7 @@ export function classifyPairOptical(p: DecomposedPair, ctx: PairContext, indices
   }
 
   const { primary: pAst, secondary: sAst } = ctx.astrometry;
-  if (INHERITED_SECONDARY_ASTROMETRY_VIAS.has(sAst.astrometryVia)) {
+  if (borrowsItsPlace(secondary, sAst)) {
     let pmra = pAst.astrometryVia === 'unresolved' ? null : pAst.pmraMasyr;
     let pmdec = pAst.astrometryVia === 'unresolved' ? null : pAst.pmdecMasyr;
     if (pmra === null && pmdec === null && ctx.systemPm !== null) ({ pmraMasyr: pmra, pmdecMasyr: pmdec } = ctx.systemPm);

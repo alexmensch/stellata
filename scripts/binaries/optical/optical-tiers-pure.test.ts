@@ -271,10 +271,12 @@ describe('cpmBaselineVerdict (61 Cyg: 5.2″/yr over a century)', () => {
       expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('cpm_baseline_rejected');
       expect(classify({ pair: pair({ rhoLast: 5.0 }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('cpm_baseline_kept');
       expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('athyg_position') })).toBe('cpm_baseline_rejected');
+      expect(classify({ pair: pair({ rhoLast: 5.0, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
+        .toBe('cpm_baseline_kept');
     });
 
     it('is silent for a secondary with its own route, and with no primary PM', () => {
-      expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') })).toBe('mag_heuristic_kept');
+      expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p'), secondaryGaia: '2' })).toBe('mag_heuristic_kept');
       expect(classify({ pair: pair(), secondaryAst: inherited('unresolved') })).toBe('mag_heuristic_kept');
     });
 
