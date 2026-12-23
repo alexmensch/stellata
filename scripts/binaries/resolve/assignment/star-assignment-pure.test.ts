@@ -253,6 +253,14 @@ describe('hipOwner', () => {
 describe('admit', () => {
   const srcs = astrometryMap([biAstro('1', 0, 0), biAstro('2', 5, 0)]);
 
+  it('gives the companion of an unsplit pair only a copy of a star no witness decides (00155-1608 B)', () => {
+    const a = assignment({ pairs: [row('AB', 0.2, 90, { precise: null })], idx: { hipReferenceComponent: new Map([[7, 'A']]) } });
+    expect(a.sourceOwner(WDS, '99')).toEqual({ kind: 'undecided' });
+    expect(a.admit(WDS, 'A', { gaia: '99', hip: 7 })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'B', { gaia: '99', hip: 7 })).toEqual({ kind: 'blend_copy', from: 'A' });
+    expect(a.admit(WDS, 'B', { gaia: '99', hip: null })).toEqual({ kind: 'blend_copy', from: 'A' });
+  });
+
   it('admits a letter\'s own star, and an undecided one', () => {
     const a = assignment({ idx: { srcToAstrometry: srcs } });
     expect(a.admit(WDS, 'A', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
@@ -291,6 +299,9 @@ describe('admit', () => {
     });
     expect(owner(a.hipOwner(WDS, 7))?.letter).toBe('B');
     expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
+    expect(a.sourceOwner(WDS, '99')).toEqual({ kind: 'undecided' });
+    expect(a.admit(WDS, 'A', { gaia: '99', hip: 7 })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'B', { gaia: '99', hip: 7 })).toEqual({ kind: 'blend_copy', from: 'A' });
   });
 
   it('keeps a HIP off the companion where SIMBAD, not an offset, tells two stars of one group apart (53 Aqr B)', () => {

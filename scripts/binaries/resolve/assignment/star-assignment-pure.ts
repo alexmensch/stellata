@@ -17,7 +17,7 @@ import {
 
 /** Hipparcos's reference component is the one its cross-match lands on within this. */
 export const HIPPARCOS_MATCH_ARCSEC = 0.1;
-/** How the owner was decided, in the order the evidence is asked (/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it). */
+/** How the owner was decided; README.md carries the order each identifier's evidence is asked in. */
 export const OWNER_RANKS = [
   'hipparcos_reference', 'position', 'hipparcos_geometry', 'hipparcos_letter', 'blend_primary', 'simbad',
 ] as const;
@@ -183,10 +183,16 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     return sourceOwnerIn(geo, wdsId, source, geo.crowded);
   });
 
+  /** Whether a blend group carries two stars or entries of the survey, so that a third witness must tell its letters apart. */
+  const isCrowded = (wdsId: string, group: string, id: StarId): boolean => {
+    const geo = geometryOf(wdsId);
+    return id === 'gaia' ? geo.crowded.has(group) : entriesOn(wdsId, geo, group) > 1;
+  };
+
   /** Two letters under one Gaia star: one blend group, and no second source on it. */
   const isOneGaiaStar = (wdsId: string, a: string, b: string): boolean => {
-    const geo = geometryOf(wdsId);
-    return blendOf(geo, a, 'gaia') === blendOf(geo, b, 'gaia') && !geo.crowded.has(blendOf(geo, a, 'gaia'));
+    const group = blendOf(geometryOf(wdsId), a, 'gaia');
+    return group === blendOf(geometryOf(wdsId), b, 'gaia') && !isCrowded(wdsId, group, 'gaia');
   };
 
   /** The one star known, before any route runs, of the letters `names`: a seated one, else SIMBAD-listed. */
@@ -201,7 +207,11 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   };
 
   const admitOne = (wdsId: string, letter: string, o: Ownership, id: StarId): Admission => {
-    if (o.kind === 'undecided' || holdsAsOwn(letter, o.owner.letter)) return { kind: 'own' };
+    if (o.kind === 'undecided') {
+      const primary = blendOf(geometryOf(wdsId), letter, id);
+      return holdsAsOwn(letter, primary) || isCrowded(wdsId, primary, id) ? { kind: 'own' } : { kind: 'blend_copy', from: primary };
+    }
+    if (holdsAsOwn(letter, o.owner.letter)) return { kind: 'own' };
     const sameGroup = blendOf(geometryOf(wdsId), letter, id) === blendOf(geometryOf(wdsId), o.owner.letter, id);
     const ownBranch = letter[0] === o.owner.letter[0] && knownStar(wdsId, (l) => holdsAsOwn(letter, l)) === null;
     if (sameGroup && (isOneGaiaStar(wdsId, letter, o.owner.letter) || ownBranch)) {
@@ -217,7 +227,8 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     admit(wdsId, token, star) {
       const letter = primaryLetter(token);
       const source = star.gaia === null ? null : admitOne(wdsId, letter, sourceOwner(wdsId, star.gaia), 'gaia');
-      const owner = star.hip === null ? UNDECIDED : hipOwner(wdsId, star.hip);
+      if (star.hip === null) return source ?? { kind: 'own' };
+      const owner = hipOwner(wdsId, star.hip);
       const hip = admitOne(wdsId, letter, owner, 'hip');
       if (source?.kind === 'own' && owner.kind === 'owned' && hip.kind !== 'own') {
         if (isOneGaiaStar(wdsId, letter, owner.owner.letter)) return source;

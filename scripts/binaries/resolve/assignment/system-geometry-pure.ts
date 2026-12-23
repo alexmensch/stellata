@@ -140,7 +140,6 @@ export type PositionVerdict =
 export function positionVerdict(dir: UnitVector | null, geo: SystemGeometry, id: StarId): PositionVerdict {
   if (dir === null) return { kind: 'none' };
   const near = [...geo.positions]
-    .filter(([t]) => isSingleLetterToken(t))
     .map(([t, p]) => ({ t, d: angularSeparationArcsec(dir, unitVectorFromRaDec(p.raDeg, p.decDeg)) }))
     .filter((x) => x.d <= POSITION_TOLERANCE_ARCSEC)
     .sort((a, b) => a.d - b.d || compareAnchorRank(a.t, b.t));
