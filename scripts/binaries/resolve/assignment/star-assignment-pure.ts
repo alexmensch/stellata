@@ -1,7 +1,7 @@
 // Which letter of a WDS system each HIP and Gaia source is, decided from the catalogues alone before any route binds. See README.md.
 
 import { raDecFromUnitVector } from '../../../../src/astro-core/equatorial-basis';
-import { compareAnchorRank, tokenLetters, type ComponentKey } from '../../component-tokens-pure';
+import { compareAnchorRank, type ComponentKey } from '../../component-tokens-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import type { SimbadWdsXid } from '../../load/simbad-pure';
 import { groupOrb6ByPair } from '../../orbits/catalog-elements-pure';
@@ -9,9 +9,9 @@ import { groupBy } from '../../../util/map-buckets-pure';
 import type { Orb6Entry, WdsPair } from '../../../wds/wds-pure';
 import { POSITION_TOLERANCE_ARCSEC, hipDirection, sourceDirection } from '../identifier-position-pure';
 import { referenceByGeometry } from './hipparcos-reference-pure';
-import { holdsAsOwn, isSingleLetterToken } from './letters-pure';
+import { holdsAsOwn, primaryLetter } from './letters-pure';
 import {
-  blendOf, neighbourSearch, positionVerdict, seatLetter, seatMeasuredPairs, systemGeometry,
+  blendOf, neighbourSearch, positionVerdict, seatMeasuredPairs, systemGeometry,
   type MeasuredStar, type PlacedSystem, type StarId, type SystemGeometry,
 } from './system-geometry-pure';
 
@@ -66,7 +66,7 @@ export interface AssignmentInputs {
 /** The letters SIMBAD gives an identifier in one system, if they are one primary line: its most canonical. */
 function simbadLine(letters: readonly string[]): string | null {
   if (letters.length === 0) return null;
-  const sorted = [...letters].sort(compareAnchorRank);
+  const sorted = letters.map(primaryLetter).sort(compareAnchorRank);
   return sorted.every((t) => holdsAsOwn(sorted[0], t)) ? sorted[0] : null;
 }
 
@@ -89,9 +89,8 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     const pos = positionVerdict(sourceDirection(source, indices), geo, 'gaia');
     const alone = pos.kind !== 'none' && !crowded.has(blendOf(geo, pos.letter, 'gaia'));
     if (pos.kind === 'letter' && !pos.unsplit && alone) return owned(pos.letter, 'position');
-    const listed = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
-    const simbad = listed === null ? null : seatLetter(listed, geo.blends.gaia) ?? listed;
-    const inReach = (letter: string) => pos.kind === 'none' || !alone || (isSingleLetterToken(letter) && blendOf(geo, letter, 'gaia') === blendOf(geo, pos.letter, 'gaia'));
+    const simbad = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
+    const inReach = (letter: string) => pos.kind === 'none' || !alone || blendOf(geo, letter, 'gaia') === blendOf(geo, pos.letter, 'gaia');
     if (simbad !== null && inReach(simbad)) return owned(simbad, 'simbad');
     return pos.kind !== 'none' && alone ? owned(blendOf(geo, pos.letter, 'gaia'), 'blend_primary') : UNDECIDED;
   };
@@ -168,11 +167,9 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     return sourceOwnerIn(geo, wdsId, source, geo.crowded);
   });
 
-  const admitOne = (wdsId: string, token: string, o: Ownership, id: StarId): Admission => {
-    if (o.kind === 'undecided' || holdsAsOwn(token, o.owner.letter)) return { kind: 'own' };
-    const blend = geometryOf(wdsId).blends[id];
-    const group = (t: string) => blend.get(t) ?? blend.get(tokenLetters(t).values().next().value ?? t) ?? t;
-    if (group(token) === group(o.owner.letter)) return { kind: 'blend_copy', from: o.owner.letter };
+  const admitOne = (wdsId: string, letter: string, o: Ownership, id: StarId): Admission => {
+    if (o.kind === 'undecided' || holdsAsOwn(letter, o.owner.letter)) return { kind: 'own' };
+    if (blendOf(geometryOf(wdsId), letter, id) === blendOf(geometryOf(wdsId), o.owner.letter, id)) return { kind: 'blend_copy', from: o.owner.letter };
     return { kind: 'refused', owner: o.owner, id };
   };
 
@@ -189,16 +186,17 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       return listed.length === 1 ? listed[0] : null;
     },
     admit(wdsId, token, star) {
+      const letter = primaryLetter(token);
       const source = star.gaia === null ? UNDECIDED : sourceOwner(wdsId, star.gaia);
-      if (star.hip !== null && source.kind === 'owned' && holdsAsOwn(token, source.owner.letter)) {
+      if (star.hip !== null && source.kind === 'owned' && holdsAsOwn(letter, source.owner.letter)) {
         const hip = hipOwner(wdsId, star.hip);
         const geo = geometryOf(wdsId);
-        return hip.kind === 'undecided' || holdsAsOwn(token, hip.owner.letter) || blendOf(geo, hip.owner.letter, 'gaia') === blendOf(geo, source.owner.letter, 'gaia')
+        return hip.kind === 'undecided' || holdsAsOwn(letter, hip.owner.letter) || blendOf(geo, hip.owner.letter, 'gaia') === blendOf(geo, source.owner.letter, 'gaia')
           ? { kind: 'own' } : { kind: 'own_source_only', owner: hip.owner };
       }
       const verdicts = [
-        ...(star.gaia === null ? [] : [admitOne(wdsId, token, source, 'gaia')]),
-        ...(star.hip === null ? [] : [admitOne(wdsId, token, hipOwner(wdsId, star.hip), 'hip')]),
+        ...(star.gaia === null ? [] : [admitOne(wdsId, letter, source, 'gaia')]),
+        ...(star.hip === null ? [] : [admitOne(wdsId, letter, hipOwner(wdsId, star.hip), 'hip')]),
       ];
       return verdicts.find((v) => v.kind === 'refused')
         ?? verdicts.find((v) => v.kind === 'blend_copy')

@@ -5,7 +5,7 @@ import { componentKey } from '../../component-tokens-pure';
 import { orb6Entry, wdsPair } from '../../../wds/wds-fixture';
 import type { WdsPair } from '../../../wds/wds-pure';
 import { astrometryMap, biAstro, hip2At, indices, xid } from '../resolve-fixture';
-import { holdsAsOwn } from './letters-pure';
+import { holdsAsOwn, primaryLetter } from './letters-pure';
 import { buildStarAssignment, type AssignmentInputs } from './star-assignment-pure';
 
 const WDS = '12000+0000';
@@ -33,10 +33,10 @@ function assignment(over: Partial<AssignmentInputs> & { idx?: Parameters<typeof 
 const owner = (o: ReturnType<ReturnType<typeof assignment>['hipOwner']>) => (o.kind === 'owned' ? o.owner : null);
 
 describe('holdsAsOwn', () => {
-  it('holds a star along its primary line and in a compound naming it, never on a sibling branch', () => {
+  it('holds a star along its primary line, never on a sibling branch, a compound read as its primary\'s letter', () => {
     expect(holdsAsOwn('A', 'Aa')).toBe(true);
     expect(holdsAsOwn('Aa1', 'A')).toBe(true);
-    expect(holdsAsOwn('AB', 'A')).toBe(true);
+    expect(['AB', 'Aa', 'BC'].map(primaryLetter)).toEqual(['A', 'Aa', 'B']);
     expect(holdsAsOwn('Ab', 'A')).toBe(false);
     expect(holdsAsOwn('B', 'A')).toBe(false);
   });
@@ -249,6 +249,12 @@ describe('admit', () => {
     expect(a.admit(WDS, 'A', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
     expect(a.admit(WDS, 'Aa', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
     expect(a.admit(WDS, 'B', { gaia: '99', hip: null })).toEqual({ kind: 'own' });
+  });
+
+  it('gives a compound its primary\'s star and refuses its other member\'s once Gaia splits them (00033+5332 AB,C)', () => {
+    const a = assignment({ pairs: [row('AB', 5, 90), row('AB,C', 60, 0)], idx: { srcToAstrometry: srcs } });
+    expect(a.admit(WDS, 'AB', { gaia: '1', hip: null })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'AB', { gaia: '2', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'B' } });
   });
 
   it('refuses another resolved letter\'s star, naming the owner', () => {

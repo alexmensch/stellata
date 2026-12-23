@@ -184,7 +184,7 @@ export interface MeasuredStar extends SeatedStar {
 }
 
 /** The letter a pair token's star is seated as: a compound's is its primary's, where one star stands for all its letters. */
-export function seatLetter(token: string, blend: BlendGroups): string | null {
+function seatLetter(token: string, blend: BlendGroups): string | null {
   if (isSingleLetterToken(token)) return token;
   return new Set([...tokenLetters(token)].map((l) => blend.get(l) ?? l)).size === 1 ? primaryLetter(token) : null;
 }

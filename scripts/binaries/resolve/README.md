@@ -100,7 +100,8 @@ every pass takes `DecomposedPair`s and returns new ones:
    `position_reassigned`, the source a measured position (not SIMBAD alone)
    gives it: one a route found for another letter, or the one the assignment
    already [knows](assignment/README.md#where-gaia-splits-a-pair) it is. A
-   compound token takes none.
+   compound takes its primary's star, and only where a route's find for it was
+   refused.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner

@@ -1,15 +1,15 @@
 // Which component tokens name one star.
 
-import { compareAnchorRank, compoundContains, tokenLetters } from '../../component-tokens-pure';
+import { compareAnchorRank, tokenLetters } from '../../component-tokens-pure';
 
 /** `anc`'s own star is `desc`'s: `A` / `Aa` / `Aa1`, never `Ab`. */
 export function primaryLine(anc: string, desc: string): boolean {
   return desc.length > anc.length && desc.startsWith(anc) && /^[a1]+$/.test(desc.slice(anc.length));
 }
 
-/** A token holds `owner`'s star as its own: the same star, its primary line, or a compound naming it. */
+/** A token holds `owner`'s star as its own: the same letter or its primary line. A compound is read through `primaryLetter` first. */
 export function holdsAsOwn(token: string, owner: string): boolean {
-  return token === owner || primaryLine(token, owner) || primaryLine(owner, token) || compoundContains(token, owner);
+  return token === owner || primaryLine(token, owner) || primaryLine(owner, token);
 }
 
 /** The letter a compound's star is read as, its most canonical (`AB` → `A`); any other token itself. */

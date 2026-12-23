@@ -1,6 +1,6 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
-import { compareAnchorRank, tokenLetters, type ComponentKey } from '../component-tokens-pure';
+import { compareAnchorRank, componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
@@ -23,7 +23,7 @@ import {
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { holdsAsOwn } from './assignment/letters-pure';
+import { holdsAsOwn, primaryLetter } from './assignment/letters-pure';
 import { buildStarAssignment, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
 import { reletterSimbad } from './simbad-letters-pure';
 import { starBinder, type StarBinder } from './star-value-pure';
@@ -69,6 +69,7 @@ const MEASURED: ReadonlySet<OwnerRank> = new Set(['position', 'blend_primary']);
 function bindMeasuredSources(
   pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], assignment: StarAssignment, binder: StarBinder,
 ): readonly DecomposedPair[] {
+  const proposed = new Set(refused.map((r) => componentKey(r.pair.wdsId, r.component)));
   const refusedBySystem = new Map<string, { letter: string; gaia: string; hip: number | null }[]>();
   for (const r of refused) {
     if (r.gate !== 'star_of_other_letter' || r.gaia === null || !MEASURED.has(r.owner.rank)) continue;
@@ -78,9 +79,11 @@ function bindMeasuredSources(
   const w = working(pairs);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
-      if (c.gaia !== null || tokenLetters(c.component).size !== 1) continue;
-      const known = assignment.starOf(c.wdsId, c.component);
-      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(c.component, r.letter)) ?? (known === null ? undefined : { gaia: known, hip: null });
+      if (c.gaia !== null) continue;
+      const letter = primaryLetter(c.component);
+      if (letter !== c.component && !proposed.has(componentKey(c.wdsId, c.component))) continue;
+      const known = assignment.starOf(c.wdsId, letter);
+      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(letter, r.letter)) ?? (known === null ? undefined : { gaia: known, hip: null });
       if (found !== undefined) binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, { pair, component: c.component });
     }
   }

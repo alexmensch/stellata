@@ -97,15 +97,15 @@ Nothing speaks: **undecided**, and a route's binding stands.
 | sits on a blend group with one star | the member SIMBAD names (`simbad`), else the group's primary (`blend_primary`) |
 | sits on a crowded group, or on no letter | SIMBAD's letter on one primary line (`simbad`), else undecided |
 
-A compound SIMBAD lists (γ And `BC`) reads as its primary's letter while its
-letters are one unsplit star.
+A compound SIMBAD lists (γ And `BC`) reads as its primary's letter.
 
 ## What a route may bind
 
 `admit` checks the proposal's source and HIP each:
 
-- the owner's line holds it — the same letter, its primary line, or a
-  compound naming it (`holdsAsOwn`) — or no one owns it: **own**;
+- the owner's line holds it — the same letter or its primary line
+  (`holdsAsOwn`), a compound read as its primary's letter (`primaryLetter`) —
+  or no one owns it: **own**;
 - the component sits in the owner's blend group: a **blend copy**, the
   owner's star carried as inherited from it, never the component's own;
 - otherwise **refused**, citing the owner and the rank that decided it.
