@@ -1,13 +1,13 @@
 #
 #   VizieR Astronomical Server vizier.cfa.harvard.edu
-#    Date: 2026-11-15T18:37:51 [V7.6.1]
+#    Date: 2026-12-23T22:16:42 [V7.6.1]
 #   In case of problem, please report to:	cds-question@unistra.fr
 #
 #
 #Coosys	J2000:	eq_FK5 J2000
 #INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
-#INFO	request_date=2026-11-15T18:37:51	  Query execution date
-#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJS%2F235%2F6%2Fsystems&-out=ID%2CPrim%2CSec%2CParent%2CType%2CPer%2Cx_Per%2CSep%2Cx_Sep%2CPA%2CVmag1%2CSpT1%2CVmag2%2CSpT2%2CMass1%2CMass2&ID=00022%2B2705&-out.max=21	  Full request URL
+#INFO	request_date=2026-12-23T22:16:42	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FApJS%2F235%2F6%2Fsystems&-out=ID%2CPrim%2CSec%2CParent%2CType%2CPer%2Cx_Per%2CSep%2Cx_Sep%2CPA%2CVmag1%2CSpT1%2CVmag2%2CSpT2%2CMass1%2Cf_Mass1%2CMass2%2Cf_Mass2&ID=00022%2B2705&-out.max=21	  Full request URL
 #INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
 #INFO	server_software=VizieR/7.6.1	  Software version
 #INFO	publisher=CDS	  Data centre that produced the VOTable
@@ -43,9 +43,11 @@
 #Column	Vmag2	(F5.2)	[0.7/25.6]? V-magnitude of the secondary	[ucd=phot.mag;em.opt.V]
 #Column	SpT2	(a5)	Spectral type of the secondary	[ucd=src.spType]
 #Column	Mass1	(F6.2)	[0.02/140.6]? Mass of the primary	[ucd=phys.mass]
+#Column	f_Mass1	(A1)	Mass estimation code for primary (4)	[ucd=meta.code]
 #Column	Mass2	(F5.2)	[0.01/63]? Mass of the secondary	[ucd=phys.mass]
-ID	Prim	Sec	Parent	Type	Per	x_Per	Sep	x_Sep	PA	Vmag1	SpT1	Vmag2	SpT2	Mass1	Mass2
- 	 	 	 	 	 	 	 	 	deg	mag	 	mag	 	Msun	Msun
-----------	---	---	---	--------	----------	-	--------	-	-----	-----	-----	-----	-----	------	-----
-00022+2705	A  	B  	*  	V,S     	   26.2800	y	   0.830	"	339.0	 5.83	G5V  	 8.90	     	  0.94	 0.64
+#Column	f_Mass2	(A1)	Mass estimation code for secondary (4)	[ucd=meta.code]
+ID	Prim	Sec	Parent	Type	Per	x_Per	Sep	x_Sep	PA	Vmag1	SpT1	Vmag2	SpT2	Mass1	f_Mass1	Mass2	f_Mass2
+ 	 	 	 	 	 	 	 	 	deg	mag	 	mag	 	Msun	 	Msun	
+----------	---	---	---	--------	----------	-	--------	-	-----	-----	-----	-----	-----	------	-	-----	-
+00022+2705	A  	B  	*  	V,S     	   26.2800	y	   0.830	"	339.0	 5.83	G5V  	 8.90	     	  0.94	v	 0.64	v
 
