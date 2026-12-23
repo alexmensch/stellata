@@ -1,13 +1,13 @@
 {
   "stages": {
     "encode": {
-      "pairs_total": 22797,
+      "pairs_total": 22798,
       "pairs_with_orbit": 3627,
       "pairs_with_inclination": 3024,
-      "pairs_inner_of_hierarchy": 2466
+      "pairs_inner_of_hierarchy": 2467
     },
     "runtime-pairs": {
-      "runtime-pairs.emitted": 19034,
+      "runtime-pairs.emitted": 19035,
       "runtime-pairs.dropped.primary-unresolved": 2590,
       "runtime-pairs.dropped.secondary-unresolved": 759,
       "runtime-pairs.dropped.degenerate-idx": 404,
