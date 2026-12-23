@@ -37,6 +37,18 @@ the distance of the nearest letter outside its primary line
 (`STAR_POSITION_RUNNERUP_FACTOR`). Not decisive, with every letter in reach
 in one blend group: the group's primary.
 
+### Two stars on one letter
+
+A row's precise coordinate sits on the secondary, or between the two stars,
+in some resolved pairs (ε Boo, μ CMa, β Lep), and one letter would then own
+both. Where a row joins two letters at ρ > 2″ and the system's SIMBAD-listed
+sources leave one of them holding several stars and the other none, the one
+pair of those stars whose own offset, at Gaia's epoch, runs along the row's
+(ρ, θ) seats both letters: the primary at the star the offset starts from,
+the secondary at the other. SIMBAD only lists which sources to look at; its
+letters never decide a seat, and nor does brightness. The rest of the system
+is then placed again from the seats, which outrank any row's coordinate.
+
 ## Who owns a HIP
 
 [§ 9's order of witnesses](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),

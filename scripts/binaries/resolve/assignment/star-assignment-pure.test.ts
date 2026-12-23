@@ -78,6 +78,46 @@ describe('sourceOwner', () => {
   });
 });
 
+describe('two stars on one letter', () => {
+  const xids = (a: string, b: string) => new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', a)], [componentKey(WDS, 'B'), xid(WDS, 'B', b)]]);
+  const letters = (a: ReturnType<typeof assignment>, ...sources: string[]) => sources.map((s) => owner(a.sourceOwner(WDS, s)));
+
+  it('seats both stars by their own offset where the row\'s coordinate sits on the secondary (ε Boo)', () => {
+    const a = assignment({
+      pairs: [row('AB', 3, 90)], simbadWdsXids: xids('1', '2'),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', -3, 0), biAstro('2', 0, 0)]), hip2: hip2At(hip2(7, -3, 0)) },
+    });
+    expect(letters(a, '1', '2')).toEqual([
+      { letter: 'A', rank: 'position', confirmed: true }, { letter: 'B', rank: 'position', confirmed: true },
+    ]);
+    expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'position', confirmed: true });
+  });
+
+  it('reads the letters off θ where the coordinate falls between the stars, whatever SIMBAD says (22130+3426 BC)', () => {
+    const a = assignment({
+      pairs: [row('AB', 2.3, 90)], simbadWdsXids: xids('1', '2'),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 1.2, 0), biAstro('2', -1.1, 0)]) },
+    });
+    expect(letters(a, '1', '2').map((o) => o?.letter)).toEqual(['B', 'A']);
+  });
+
+  it('chains the system\'s other letters from the seats, a sub-letter\'s own coordinate giving way', () => {
+    const a = assignment({
+      pairs: [row('AB', 3, 90), row('Aa,Ab', null, null), row('AC', 20, 0, { precise: null })], simbadWdsXids: xids('1', '2'),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', -3, 0), biAstro('2', 0, 0), biAstro('3', -3, 20)]) },
+    });
+    expect(letters(a, '1', '2', '3').map((o) => o?.letter)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('leaves a system alone where each letter already has a star', () => {
+    const a = assignment({
+      pairs: [row('AB', 3, 270)], simbadWdsXids: xids('1', '2'),
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 3, 0)]) },
+    });
+    expect(letters(a, '1', '2').map((o) => o?.letter)).toEqual(['A', 'B']);
+  });
+});
+
 describe('hipOwner', () => {
   it('confirms Hipparcos\'s reference letter where its tight cross-match lands on that letter', () => {
     const a = assignment({

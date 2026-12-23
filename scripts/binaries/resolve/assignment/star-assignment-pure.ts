@@ -1,8 +1,10 @@
 // Which letter of a WDS system each HIP and Gaia source is, decided from the catalogues alone before any route binds. See README.md.
 
 import { pyMod } from '../../../../src/astro-core/angles';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import {
-  angularSeparationArcsec, directionAtEpoch, unitVectorFromRaDec, type SkyPosition, type UnitVector,
+  angularSeparationArcsec, directionAtEpoch, raDecFromUnitVector, tangentToPolar, unitVectorFromRaDec,
+  type SkyPosition, type UnitVector,
 } from '../../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../../src/astro-core/precession';
 import { HIP2_REF_EPOCH } from '../../../catalog/distance/direction-cascade';
@@ -13,7 +15,7 @@ import {
 import type { HipparcosReference, IdentifierIndices } from '../../load/indices-pure';
 import type { SimbadWdsXid } from '../../load/simbad-pure';
 import { ORB6_VISUAL_GRADES, orb6OffsetAt, pickBestOrb6 } from '../../orbits/catalog-elements-pure';
-import { WDS_PRECISE_COORD_EPOCH, predictSecondaryPosition } from '../../sky-geometry-pure';
+import { WDS_PRECISE_COORD_EPOCH, predictSecondaryPosition, tangentOffset } from '../../sky-geometry-pure';
 import { groupBy } from '../../../util/map-buckets-pure';
 import { measuredOffset, type MeasuredOffset, type Orb6Entry, type WdsPair } from '../../../wds/wds-pure';
 
@@ -24,11 +26,10 @@ export const STAR_POSITION_TOLERANCE_ARCSEC = 2.0;
 export const STAR_POSITION_RUNNERUP_FACTOR = 0.5;
 /** Hipparcos's reference component is the one its cross-match lands on within this. */
 export const HIPPARCOS_MATCH_ARCSEC = 0.1;
-/** Hipparcos's measured ρ / θ match a WDS pair predicted at its epoch within these. */
-export const HIPPARCOS_GEOMETRY_RHO_ARCSEC = 0.15;
-export const HIPPARCOS_GEOMETRY_RHO_FRACTION = 0.3;
-export const HIPPARCOS_GEOMETRY_THETA_DEG = 20;
-export const HIPPARCOS_EPOCH = 1991.25;
+/** A measured offset between two stars matches a WDS pair's within these. */
+export const PAIR_OFFSET_RHO_ARCSEC = 0.15;
+export const PAIR_OFFSET_RHO_FRACTION = 0.3;
+export const PAIR_OFFSET_THETA_DEG = 20;
 
 /** How the owner was decided, strongest evidence first (/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it). */
 export const OWNER_RANKS = [
@@ -110,8 +111,8 @@ function reversed(o: MeasuredOffset): MeasuredOffset {
   return { rhoArcsec: o.rhoArcsec, thetaDeg: pyMod(o.thetaDeg + 180, 360) };
 }
 
-/** README.md#where-a-letter-sits */
-function systemGeometry(rows: readonly WdsPair[]): SystemGeometry {
+/** README.md#where-a-letter-sits. `seats` are letters two measured stars placed, over any row's coordinate. */
+function systemGeometry(rows: readonly WdsPair[], seats: ReadonlyMap<string, SkyPosition>): SystemGeometry {
   const adj = new Map<string, Map<string, MeasuredOffset>>();
   const parent = new Map<string, string>();
   const link = (a: string, b: string, o: MeasuredOffset) => {
@@ -141,12 +142,13 @@ function systemGeometry(rows: readonly WdsPair[]): SystemGeometry {
     if (row.precise !== null && isSingleLetterToken(p)) measured.push({ token: p, at: row.precise });
   }
   measured.sort((a, b) => compareAnchorRank(a.token, b.token));
-  const positions = new Map<string, SkyPosition>();
+  const positions = new Map<string, SkyPosition>(seats);
+  const seated = [...seats.keys()];
   const near = (a: SkyPosition, b: SkyPosition) => angularSeparationArcsec(
     unitVectorFromRaDec(a.raDeg, a.decDeg), unitVectorFromRaDec(b.raDeg, b.decDeg),
   ) <= STAR_POSITION_TOLERANCE_ARCSEC;
   for (const { token, at } of measured) {
-    if (positions.has(token)) continue;
+    if (positions.has(token) || seated.some((t) => holdsAsOwn(t, token))) continue;
     if ([...positions].some(([t, p]) => !holdsAsOwn(t, token) && !holdsAsOwn(token, t) && near(p, at))) continue;
     positions.set(token, at);
   }
@@ -194,7 +196,7 @@ function angleDiffDeg(a: number, b: number): number {
 function offsetAtHipparcosEpoch(row: WdsPair, orb6: readonly Orb6Entry[]): MeasuredOffset | null {
   const visual = orb6.filter((e) => ORB6_VISUAL_GRADES.has(e.grade));
   if (visual.length > 0) {
-    const fromOrbit = orb6OffsetAt(pickBestOrb6(visual), jdOfJulianYear(HIPPARCOS_EPOCH));
+    const fromOrbit = orb6OffsetAt(pickBestOrb6(visual), jdOfJulianYear(HIPPARCOS_EPOCH_JYEAR));
     if (fromOrbit !== null) return fromOrbit;
   }
   const { dateFirst, dateLast, rhoFirst, rhoLast, thetaFirst, thetaLast } = row;
@@ -202,9 +204,17 @@ function offsetAtHipparcosEpoch(row: WdsPair, orb6: readonly Orb6Entry[]): Measu
   if (dateFirst === null || dateLast === null || rhoFirst === null || thetaFirst === null || dateLast <= dateFirst) {
     return { rhoArcsec: rhoLast, thetaDeg: thetaLast };
   }
-  const f = Math.min(Math.max((HIPPARCOS_EPOCH - dateFirst) / (dateLast - dateFirst), 0), 1);
+  const f = Math.min(Math.max((HIPPARCOS_EPOCH_JYEAR - dateFirst) / (dateLast - dateFirst), 0), 1);
   const turn = pyMod(thetaLast - thetaFirst + 180, 360) - 180;
   return { rhoArcsec: rhoFirst + (rhoLast - rhoFirst) * f, thetaDeg: pyMod(thetaFirst + turn * f, 360) };
+}
+
+/** Whether `measured` runs the way a pair's `expected` offset does, or from its secondary to its primary. */
+function offsetSense(measured: MeasuredOffset, expected: MeasuredOffset): 'straight' | 'reversed' | null {
+  const { rhoArcsec, thetaDeg } = measured;
+  if (Math.abs(expected.rhoArcsec - rhoArcsec) > Math.max(PAIR_OFFSET_RHO_ARCSEC, PAIR_OFFSET_RHO_FRACTION * rhoArcsec)) return null;
+  if (angleDiffDeg(expected.thetaDeg, thetaDeg) <= PAIR_OFFSET_THETA_DEG) return 'straight';
+  return angleDiffDeg(expected.thetaDeg, thetaDeg + 180) <= PAIR_OFFSET_THETA_DEG ? 'reversed' : null;
 }
 
 /** The WDS letter Hipparcos's own ρ / θ name as its reference component: a
@@ -213,18 +223,49 @@ function referenceByGeometry(
   hip: HipparcosReference, rows: readonly WdsPair[], orb6ByRow: ReadonlyMap<PairRowKey, readonly Orb6Entry[]>,
 ): string | null {
   if (hip.offset === null) return null;
-  const { rhoArcsec, thetaDeg } = hip.offset;
   const named = new Set<string>();
   for (const row of rows) {
     const tokens = pairComponentTokens(row.components);
     if (tokens === null || !tokens.every(isSingleLetterToken)) continue;
     const at = offsetAtHipparcosEpoch(row, orb6ByRow.get(pairRowKey(row.wdsId, row.components)) ?? []);
     if (at === null) continue;
-    if (Math.abs(at.rhoArcsec - rhoArcsec) > Math.max(HIPPARCOS_GEOMETRY_RHO_ARCSEC, HIPPARCOS_GEOMETRY_RHO_FRACTION * rhoArcsec)) continue;
-    if (angleDiffDeg(at.thetaDeg, thetaDeg) <= HIPPARCOS_GEOMETRY_THETA_DEG) named.add(tokens[0]);
-    else if (angleDiffDeg(at.thetaDeg, thetaDeg + 180) <= HIPPARCOS_GEOMETRY_THETA_DEG) named.add(tokens[1]);
+    const sense = offsetSense(hip.offset, at);
+    if (sense !== null) named.add(sense === 'straight' ? tokens[0] : tokens[1]);
   }
   return named.size === 1 ? [...named][0] : null;
+}
+
+function offsetBetween(from: SkyPosition, to: SkyPosition): MeasuredOffset {
+  const { sepArcsec, paDeg } = tangentToPolar(tangentOffset(to, from));
+  return { rhoArcsec: sepArcsec, thetaDeg: paDeg };
+}
+
+interface OwnedStar {
+  /** At Gaia's epoch: a WDS row's last measures are far nearer it than J2000. */
+  readonly measuredAt: SkyPosition;
+  /** At the letters' epoch, J2000. */
+  readonly at: SkyPosition;
+  readonly letter: string;
+}
+
+/** README.md#two-stars-on-one-letter */
+function seatsOfDoublyHeldLetters(rows: readonly WdsPair[], stars: readonly OwnedStar[]): Map<string, SkyPosition> {
+  const seats = new Map<string, SkyPosition>();
+  for (const row of rows) {
+    const tokens = pairComponentTokens(row.components);
+    const offset = measuredOffset(row);
+    if (tokens === null || offset === null || offset.rhoArcsec <= STAR_POSITION_TOLERANCE_ARCSEC) continue;
+    if (!tokens.every(isSingleLetterToken) || tokens.some((t) => seats.has(t))) continue;
+    const [onPrimary, onSecondary] = tokens.map((t) => stars.filter((s) => holdsAsOwn(t, s.letter)));
+    if (onPrimary.length > 0 && onSecondary.length > 0) continue;
+    const held = [...onPrimary, ...onSecondary];
+    const matches = held.flatMap((from) => held
+      .filter((to) => to !== from && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), offset) === 'straight')
+      .map((to) => [from.at, to.at] as const));
+    if (matches.length !== 1) continue;
+    tokens.forEach((t, i) => seats.set(t, matches[0][i]));
+  }
+  return seats;
 }
 
 /** The letters SIMBAD gives an identifier in one system, if they are one primary line: its most canonical. */
@@ -240,18 +281,15 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   const orb6ByRow = groupBy(inputs.orb6, (e) => pairRowKey(e.wdsId, e.components));
   const simbadByHip = new Map<string, string[]>();
   const simbadBySource = new Map<string, string[]>();
+  const simbadSources = new Map<string, Set<string>>();
   for (const x of inputs.simbadWdsXids.values()) {
     const push = (m: Map<string, string[]>, k: string) => (m.get(k) ?? m.set(k, []).get(k)!).push(x.component);
     if (x.hip !== null) push(simbadByHip, `${x.wdsId}\t${x.hip}`);
-    if (x.gaiaSourceId !== null) push(simbadBySource, `${x.wdsId}\t${x.gaiaSourceId}`);
+    if (x.gaiaSourceId !== null) {
+      push(simbadBySource, `${x.wdsId}\t${x.gaiaSourceId}`);
+      (simbadSources.get(x.wdsId) ?? simbadSources.set(x.wdsId, new Set()).get(x.wdsId)!).add(x.gaiaSourceId);
+    }
   }
-  const geometries = new Map<string, SystemGeometry>();
-  const geometryOf = (wdsId: string): SystemGeometry => {
-    let g = geometries.get(wdsId);
-    if (g === undefined) geometries.set(wdsId, (g = systemGeometry(rowsBySystem.get(wdsId) ?? [])));
-    return g;
-  };
-
   const sourceDirection = (source: string): UnitVector | null => {
     const a = indices.srcToAstrometry.get(source);
     return a === undefined ? null : directionAtEpoch(
@@ -269,6 +307,34 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     }
     const gaia = indices.hipToGaia.get(hip);
     return gaia === undefined ? null : sourceDirection(gaia);
+  };
+
+  const sourceOwnerIn = (geo: SystemGeometry, wdsId: string, source: string): Ownership => {
+    const pos = positionVerdict(sourceDirection(source), geo);
+    if (pos.kind === 'letter') return owned(pos.letter, 'position');
+    if (pos.kind === 'blend') return owned(pos.letter, 'blend_primary');
+    const simbad = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
+    return simbad === null ? UNDECIDED : owned(simbad, 'simbad');
+  };
+
+  const placeSystem = (wdsId: string): SystemGeometry => {
+    const rows = rowsBySystem.get(wdsId) ?? [];
+    const geo = systemGeometry(rows, new Map());
+    const stars = [...(simbadSources.get(wdsId) ?? [])].flatMap((source): OwnedStar[] => {
+      const measuredAt = indices.srcToAstrometry.get(source);
+      const dir = sourceDirection(source);
+      const o = sourceOwnerIn(geo, wdsId, source);
+      return measuredAt === undefined || dir === null || o.kind === 'undecided'
+        ? [] : [{ measuredAt, at: raDecFromUnitVector(dir), letter: o.owner.letter }];
+    });
+    const seats = seatsOfDoublyHeldLetters(rows, stars);
+    return seats.size === 0 ? geo : systemGeometry(rows, seats);
+  };
+  const geometries = new Map<string, SystemGeometry>();
+  const geometryOf = (wdsId: string): SystemGeometry => {
+    let g = geometries.get(wdsId);
+    if (g === undefined) geometries.set(wdsId, (g = placeSystem(wdsId)));
+    return g;
   };
 
   const hipCache = new Map<string, Ownership>();
@@ -294,14 +360,6 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     return simbad === null ? UNDECIDED : owned(simbad, 'simbad');
   };
 
-  const decideSource = (wdsId: string, source: string): Ownership => {
-    const pos = positionVerdict(sourceDirection(source), geometryOf(wdsId));
-    if (pos.kind === 'letter') return owned(pos.letter, 'position');
-    if (pos.kind === 'blend') return owned(pos.letter, 'blend_primary');
-    const simbad = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
-    return simbad === null ? UNDECIDED : owned(simbad, 'simbad');
-  };
-
   const memo = <K>(cache: Map<string, Ownership>, decide: (wdsId: string, id: K) => Ownership) =>
     (wdsId: string, id: K): Ownership => {
       const key = `${wdsId}\t${String(id)}`;
@@ -310,7 +368,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       return o;
     };
   const hipOwner = memo(hipCache, decideHip);
-  const sourceOwner = memo(sourceCache, decideSource);
+  const sourceOwner = memo(sourceCache, (wdsId, source: string) => sourceOwnerIn(geometryOf(wdsId), wdsId, source));
 
   const admitOne = (wdsId: string, token: string, o: Ownership, id: 'gaia' | 'hip'): Admission => {
     if (o.kind === 'undecided' || holdsAsOwn(token, o.owner.letter)) return { kind: 'own' };
@@ -334,4 +392,3 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     },
   };
 }
-
