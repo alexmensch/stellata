@@ -27,11 +27,13 @@ const MEASURED = {
     gliese: ['GlieseRow.vMag'], athyg: ['AthygRow.vMag'],
   },
   'B−V': {
-    gaia: ['GaiaPhotometry.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'], athyg: ['AthygRow.ci'],
+    gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],
+    gliese: ['GlieseRow.bMinusV'], athyg: ['AthygRow.ci'],
   },
   'spectral type': {
     simbad: ['SimbadSpectralRow.spType'], simbadWds: ['IdentifierIndices.simbadWdsSpectra'], msc: ['MscLookup.spectByComp'],
-    curated: ['IdentifierIndices.componentSptypeOverrides', 'SpectralSources.sptypeOverrides'], esphs: ['ApsisRow.spectraltypeEsphs'], athyg: ['AthygRow.spect'],
+    curated: ['IdentifierIndices.componentSptypeOverrides', 'SpectralSources.sptypeOverrides'], esphs: ['ApsisRow.spectraltypeEsphs'],
+    gliese: ['GlieseRow.spectral'], athyg: ['AthygRow.spect'],
   },
   'radial velocity': { gaia: ['GaiaAstrometryRow.radialVelocityKmS'], simbad: ['SimbadValueRow.rv'] },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
@@ -102,7 +104,8 @@ function rankings(path: string, fields: ReadonlySet<string>): string[] {
   return [...sources].filter(([, s]) => s.size > 1).map(([quantity]) => `${quantity} | ${path}`);
 }
 
-function readPipelines(extra?: { readonly path: string; readonly text: string }): Map<string, Set<string>> {
+/** Each module's measured fields, and every listed field an interface declares. */
+function readPipelines(extra?: { readonly path: string; readonly text: string }): { readonly read: Map<string, Set<string>>; readonly declared: Set<string> } {
   const files = ['scripts/catalog', 'scripts/binaries'].flatMap((dir) => [...walkFiles(resolve(ROOT, dir), { include: isShippedSource })])
     .filter((path) => path.endsWith('.ts'));
   const options = compilerOptions();
@@ -114,7 +117,9 @@ function readPipelines(extra?: { readonly path: string; readonly text: string })
   }
   const roots = extra === undefined ? files : [extra.path];
   const program = ts.createProgram(roots, options, host);
-  return new Map(roots.map((path) => [relative(ROOT, path), measuredFields(program.getSourceFile(path)!, program.getTypeChecker())]));
+  const declared = new Set(program.getSourceFiles().flatMap((file) => file.statements.filter(ts.isInterfaceDeclaration)
+    .flatMap((i) => i.members.map((m) => `${i.name.text}.${m.name?.getText(file) ?? ''}`))).filter((field) => READINGS.has(field)));
+  return { read: new Map(roots.map((path) => [relative(ROOT, path), measuredFields(program.getSourceFile(path)!, program.getTypeChecker())])), declared };
 }
 
 describe('source ranking', () => {
@@ -122,21 +127,22 @@ describe('source ranking', () => {
     const path = resolve(ROOT, 'scripts/binaries/probe.ts');
     const text = `
       import type { Hip2AstrometryRow } from '../catalog/sources/hip2-source';
+      import type { AthygRow } from './load/athyg-pure';
       import type { CalibratedGaiaRow } from '../catalog/distance/gaia-calibration/calibrated-row-pure';
       export const pick = (g: CalibratedGaiaRow, { plxMas }: Hip2AstrometryRow) => g.parallaxMas ?? plxMas;
+      export const colour = (g: CalibratedGaiaRow, a: AthygRow) => (g.bpMag === null ? a.ci : g.bpMag);
       export const place = (g: CalibratedGaiaRow) => g.raDeg;`;
-    expect([...readPipelines({ path, text })].flatMap(([p, fields]) => rankings(p, fields))).toEqual(['parallax | scripts/binaries/probe.ts']);
+    expect([...readPipelines({ path, text }).read].flatMap(([p, fields]) => rankings(p, fields))).toEqual(['parallax | scripts/binaries/probe.ts', 'B−V | scripts/binaries/probe.ts']);
   });
 
-  const read = readPipelines();
+  const { read, declared } = readPipelines();
 
   it('holds every such module to the declared list', () => {
     const found = [...read].flatMap(([path, fields]) => rankings(path, fields)).sort();
     expect(found, 'call the quantity\'s shared order (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)').toEqual(Object.keys(ALLOWED).sort());
   });
 
-  it('names only fields the pipelines read, so a renamed field cannot leave the scan blind', () => {
-    const seen = new Set([...read.values()].flatMap((fields) => [...fields]));
-    expect([...READINGS.keys()].filter((field) => !seen.has(field))).toEqual([]);
+  it('names only fields their interfaces declare, so a renamed field cannot leave the scan blind', () => {
+    expect([...READINGS.keys()].filter((field) => !declared.has(field))).toEqual([]);
   });
 });
