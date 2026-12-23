@@ -7,6 +7,7 @@ import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { wdsRootOf } from '../../binaries/component-tokens-pure';
+import { resolveOwnParallax } from '../distance/parallax/parallax-cascade';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
@@ -138,27 +139,19 @@ function anchorEvidence(
   return { tier: 'inherited', fracError: null };
 }
 
-/** Best available (distance_pc, sigma_pc) measurement for the record,
- *  independent of which override chain set its catalog distance: any
- *  Gaia 5p parallax first (quality-flagged or not — the σ carries the
- *  quality), then HIP2. Null when neither exists — an inherited or
- *  position-matched distance with no error model. */
+/** The record's own measured depth, through the parallax cascade's order,
+ *  whatever distance it was placed at. Null when neither catalogue measures
+ *  it: an inherited or position-matched distance has no error model. */
 function parallaxDistanceWithError(
   star: WalkedStar, sources: CoherenceSources,
 ): { distPc: number; sigmaPc: number } | null {
-  const invert = (plxMas: number | null, errMas: number | null) =>
-    plxMas !== null && plxMas > 0
-      ? {
-        distPc: 1000 / plxMas,
-        sigmaPc: errMas !== null ? (1000 * errMas) / (plxMas * plxMas) : 0,
-      }
-      : null;
-  const g = star.gaiaSourceId !== null
-    ? sources.gaiaAstrometry.get(star.gaiaSourceId) : undefined;
-  const fromGaia = g !== undefined ? invert(g.parallaxMas, g.parallaxErrorMas) : null;
-  if (fromGaia !== null) return fromGaia;
-  const h = star.hip !== null ? sources.hip2.get(star.hip) : undefined;
-  return h !== undefined ? invert(h.plxMas, h.plxErrorMas) : null;
+  const own = resolveOwnParallax(
+    star.gaiaSourceId === null ? null : sources.gaiaAstrometry.get(star.gaiaSourceId) ?? null,
+    star.hip === null ? null : sources.hip2.get(star.hip) ?? null,
+  );
+  if (own === null) return null;
+  const { mas, errMas } = own.value;
+  return { distPc: 1000 / mas, sigmaPc: errMas === null ? 0 : (1000 * errMas) / (mas * mas) };
 }
 
 type Position = Pick<WalkedStar, 'x' | 'y' | 'z'>;

@@ -266,6 +266,26 @@ describe('system distance coherence', () => {
     expect(primary.x).toBeCloseTo(1685.7, 6);
   });
 
+  it('reads the anchor depth off the smaller-error HIP2 parallax, not the Gaia fit that lost', () => {
+    const primary = star({ hip: 100, gaiaSourceId: '100', x: 153.6 });
+    const member = star({ gaiaSourceId: '200', x: 160 });
+    const rows = [
+      pairRow({ systemId: '00001+0001-AB', comp: 'A', hip: 100, gaiaSourceId: '100' }),
+      pairRow({ systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '200', orbitRole: 'secondary' }),
+    ];
+    const src = sources({
+      hip2: new Map([[100, hip2Row({ plxMas: 6.51, plxErrorMas: 0.1 })]]),
+      gaiaAstrometry: new Map([
+        ['100', gaiaRow({ parallaxMas: 1.8732, parallaxErrorMas: 0.7355, ruwe: 2.09 })],
+        ['200', gaiaRow({ parallaxMas: 6.25, parallaxErrorMas: 0.3, ruwe: 2.16 })],
+      ]),
+    });
+    const stats = coherence(rows, [primary, member], src);
+    expect(stats.anchorInconsistent).toBe(0);
+    expect(stats.repositioned).toBe(1);
+    expect(member.x).toBeCloseTo(153.6, 6);
+  });
+
   it('a wide gap with no error model keeps the member distance (μ² Sco)', () => {
     const primary = star({ hip: 100, x: 1686 });
     const member = star({ hip: 200, x: 176.6 });

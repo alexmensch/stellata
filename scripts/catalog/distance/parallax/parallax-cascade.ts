@@ -201,3 +201,11 @@ export function resolveParallax(
 
   return { via: 'none', refusals };
 }
+
+/** The shared order over a star's own Gaia and HIP2 rows alone, for a test on two measured depths. */
+export function resolveOwnParallax(
+  gaia: ParallaxSources['gaia'], hip2: ParallaxSources['hip2'],
+): { readonly via: ParallaxTier; readonly value: MeasuredParallax } | null {
+  const res = resolveParallax({ gaia, hip2, cns5: null, gliese: null, simbad: null, pairMember: null, curated: null });
+  return res.via === 'none' || res.via === 'curated' ? null : res;
+}

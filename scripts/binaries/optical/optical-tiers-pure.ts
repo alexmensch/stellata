@@ -5,7 +5,7 @@ import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
 import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
-import { resolveParallax } from '../../catalog/distance/parallax/parallax-cascade';
+import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
@@ -138,8 +138,8 @@ export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indi
 /** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row. */
 function directParallax(gaia: CalibratedGaiaRow | null, c: ResolvedComponent, indices: IdentifierIndices) {
   const hip2 = c.hip === null ? null : indices.hipToHip2.get(c.hip.value) ?? null;
-  const res = resolveParallax({ gaia, hip2, cns5: null, gliese: null, simbad: null, pairMember: null, curated: null });
-  if (res.via === 'none' || res.via === 'curated') return null;
+  const res = resolveOwnParallax(gaia, hip2);
+  if (res === null) return null;
   return { parallax: { parallaxMas: res.value.mas, parallaxErrorMas: res.value.errMas }, gaia: res.via === 'gaia_dr3_inversion' ? gaia : null };
 }
 
