@@ -46,7 +46,7 @@ describe.skipIf(skip)('blend-value gate', () => {
     expect(committedBuildCounts().companionAnchorNoLight).toBe(0);
   });
 
-  it('ships 308 lit system-inherited companions brighter than their primary', () => {
+  it('ships 307 lit system-inherited companions brighter than their primary', () => {
     const ends = CATALOG_PAIR_ENDS.read().pairs;
     const brighter = readMultiplesTsv()
       .filter((row) => row.orbitRole === 'secondary' && row.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED)
@@ -54,6 +54,6 @@ describe.skipIf(skip)('blend-value gate', () => {
       .filter((e) => e !== undefined && e.primary !== null && e.secondary !== null && e.primary !== e.secondary
         && recordHasLight(columns.flags[e.primary]) && recordHasLight(columns.flags[e.secondary])
         && columns.absmag[e.secondary] < columns.absmag[e.primary]);
-    expect(brighter).toHaveLength(308);
+    expect(brighter).toHaveLength(307);
   });
 });

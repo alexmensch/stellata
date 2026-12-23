@@ -147,9 +147,9 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | in both | 327,701 | 327,701 | 331,695 |
 | source_id union | 973,222 | 973,222 | 973,603 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,554 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,682<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,667<!-- /count --> synthetic |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,683<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,634<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − 10,313 |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,403<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,372<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -172,7 +172,7 @@ rows reach the record only through a stored same-as edge
 | reason | today | at `V <= 11` | now |
 |---|---|---|---|
 | `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,134<!-- /count --> |
-| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,229<!-- /count --> |
+| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,228<!-- /count --> |
 | `no_v_magnitude` | 688 | 688 | <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> |
 | `no_position` | 1 | 1 | <!-- count:build-catalog/placement.park.no-position -->1<!-- /count --> |
 
