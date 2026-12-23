@@ -14,8 +14,8 @@ export function pairMasses(pairs: readonly DecomposedPair[], indices: LitIndices
   for (const p of pairs) {
     let total = 0.0;
     for (const c of [p.primary, p.secondary]) {
-      const { massSpect } = resolveSpect(c, athygRowFor(c, indices), letters, indices);
-      total += massFromSpectralClass(massSpect) ?? UNKNOWN_COMPONENT_MASS_MSUN;
+      const { massType } = resolveSpect(c, athygRowFor(c, indices), letters, indices);
+      total += massFromSpectralClass(massType.spect) ?? UNKNOWN_COMPONENT_MASS_MSUN;
     }
     out.set(p, total);
   }

@@ -7,7 +7,7 @@ import { firstPerSystem } from '../astrometry/system-anchors-pure';
 import { componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { LitIndices } from '../components/component-light';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
-import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
+import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, Q_VIA, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
 import { OPTICAL_VIA_PROPERTIES } from '../optical/optical-tiers-pure';
 import type { Stage5Result } from '../optical/attach-optical';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
@@ -91,6 +91,7 @@ export function stage6Counts(result: Stage6Result) {
     multiples_dmag_populated: populated(rows, (r) => r.dmag),
     multiples_orbit_q_populated: populated(rows, (r) => (r.orbitVia === 'none' ? null : r.q)),
     ...prefixed('a_via_', fold(A_VIA, rows, (r) => r.aVia)),
+    ...prefixed('q_via_', fold(Q_VIA, rows, (r) => r.qVia)),
     ...prefixed('photometry_', fold(PHOTOMETRY_VIA, rows, (r) => r.photometryVia)),
     ...prefixed('spect_', fold(SPECT_VIA, rows, (r) => r.spectVia)),
   };

@@ -19,7 +19,7 @@ describe('massesLineageRows', () => {
     const rows = [...massesLineageRows(reads('G2V', { mass: spectralMass('G2V'), spect: 'G2V', q: 'fed', a: 'fed' }, '', null))];
     expect(rows.map((r) => [r.key, r.code, r.params])).toEqual([
       ['multiples:WDS-1-AB/A', 'masses.read.main-sequence', '{"gaia":"1","spect":"G2V","q":"fed","a":"fed"}'],
-      ['multiples:WDS-1-AB/B', 'masses.not-read', ''],
+      ['multiples:WDS-1-AB/B', 'masses.no-mass-read', ''],
     ]);
   });
 

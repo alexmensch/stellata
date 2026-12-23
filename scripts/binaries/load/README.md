@@ -20,7 +20,9 @@ scripts/binaries/load/
   stage1-report-pure.ts        The build-log lines, read off the result;
                                the AT-HYG Gaia-coverage warning band.
   msc-pure.ts (+ test)         The MSC tables, the label → WDS token map,
-                               the MscLookup, the MSC element checks
+                               the MscLookup (orbits with their
+                               velocities, magnitudes, masses, types),
+                               the MSC element checks
                                (period, t0, renderable), and which orbit
                                an `a_arcsec` is (mscSemimajorAxis).
   msc-source.ts                MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS.

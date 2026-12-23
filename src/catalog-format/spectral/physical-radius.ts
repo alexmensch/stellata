@@ -338,7 +338,7 @@ function inverseInterpolate(table: ClassRow, value: number): number {
  *  companions, but strictly less wrong than the alternative it replaces
  *  (wearing the system primary's type) — curated overrides and measured
  *  per-component types take precedence upstream. */
-export function spectralFromAbsmag(mv: number): SpectralInfo & { kind: 'mk' } {
+export function spectralFromAbsmag(mv: number): SpectralInfo & { kind: 'mk'; subclass: number } {
   const last = (MV_MS_TABLE.length - 1) as MkLetter;
   let letter = last;
   for (let c = 0; c < last; c++) {

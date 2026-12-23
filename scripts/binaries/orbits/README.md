@@ -234,8 +234,8 @@ included) would miss published ephemerides without this normalisation.
 The mass-ratio `q` rides through this stage when present. Only Gaia NSS
 `EclipsingSpectro` solutions publish `mass_ratio` (Gaia's M_S/M_P ratio,
 converted here to the `q = M₂/(M₁+M₂)` fraction the rest of the pipeline
-stores); everything else gets `q = None` here and falls through to Stage
-6's spectral-class mass-ratio backfill below.
+stores); everything else gets `q = None` here and takes the best source
+Stage 6 has ([The mass ratio](../masses/README.md#the-mass-ratio)).
 
 The same `q` also feeds **systemic-velocity composition** for
 proper-motion propagation. catalog.bin bakes a per-star space-motion

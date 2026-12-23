@@ -53,7 +53,8 @@ labels.
 - `scripts/binaries/build-binaries.ts` Stage 1/2 (inner-pair synthesis
   for MSC orbits with no WDS pair row), Stage 4 (`msc` orbit route,
   sub-resolution pairs only), Stage 6 (per-component `spect` tier
-  `msc`; pair `dmag`/`mag_pri`/`mag_sec` fill where WDS has none).
+  `msc`; pair `dmag`/`mag_pri`/`mag_sec` fill where WDS has none; the mass
+  ratio q from K1/K2, then the pair-side masses).
 
 ## Refresh
 

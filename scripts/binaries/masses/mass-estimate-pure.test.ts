@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CARBON_WR_MASS_DEFAULT, massFromSpectralClass, massRatio, parseSpectralType, spectralMass, spectralText, WD_MASS_DEFAULT,
+  CARBON_WR_MASS_DEFAULT, mainSequenceMassFromAbsmag, massFromSpectralClass, parseSpectralType, spectralMass, spectralText, WD_MASS_DEFAULT,
 } from './mass-estimate-pure';
-
-const qFromTypes = (a: string, b: string) => massRatio(spectralMass(a), spectralMass(b));
 
 const triple = (s: string) => {
   const p = parseSpectralType(s)!;
@@ -107,22 +105,16 @@ describe('spectralMass', () => {
   });
 });
 
-describe('massRatio', () => {
-  it('reads Sirius (A1V + DA1.9) at 0.6 / (2.6 + 0.6)', () => {
-    expect(qFromTypes('A1V', 'DA1.9')).toBeCloseTo(0.1875, 3);
+describe('mainSequenceMassFromAbsmag', () => {
+  it('reads a table anchor exactly: M_V 5.1 is G5 V', () => {
+    expect(mainSequenceMassFromAbsmag(5.1)).toBeCloseTo(massFromSpectralClass('G5V')!, 9);
   });
 
-  it('reads Procyon (F5IV-V + DQZ) with the subgiant weighting', () => {
-    expect(qFromTypes('F5IV-V', 'DQZ')).toBeCloseTo(0.2703, 4);
+  it('is linear between subclasses', () => {
+    expect(mainSequenceMassFromAbsmag(4.47)).toBeCloseTo((massFromSpectralClass('G0V')! + massFromSpectralClass('G1V')!) / 2, 9);
   });
 
-  it('reads α Cen (G2V + K1V)', () => {
-    // The tables' value, not the truth: Pourbaix 2016 (/data/papers/index.md#pourbaix2016) measures κ = 0.4617.
-    expect(qFromTypes('G2V', 'K1V')).toBeCloseTo(0.4318, 4);
-  });
-
-  it('is null when either type is unparseable', () => {
-    expect(qFromTypes('', 'K1V')).toBeNull();
-    expect(qFromTypes('G2V', '')).toBeNull();
+  it('clamps past both ends of the table', () => {
+    expect([mainSequenceMassFromAbsmag(-12), mainSequenceMassFromAbsmag(25)]).toEqual([massFromSpectralClass('O0V'), massFromSpectralClass('M9V')]);
   });
 });

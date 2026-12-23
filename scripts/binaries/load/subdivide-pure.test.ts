@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { discovererKey } from '../component-tokens-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
-import { mscOrbit } from './load-fixture';
+import { mscLookup, mscOrbit } from './load-fixture';
 import { mscPairKey, type MscLookup, type MscOrbitRow } from './msc-pure';
 import {
   SYNTH_MSC_DISCOVERER, applyOrb6ComponentOverrides, synthesizeMscInnerPairs, synthesizeOrb6OrphanPairs,
@@ -56,9 +56,8 @@ describe('synthesizeOrb6OrphanPairs', () => {
 });
 
 describe('synthesizeMscInnerPairs', () => {
-  const lookup = (wdsId = '10000+0000', tokens: [string, string] = ['Aa', 'Ab'], rows: MscOrbitRow[] = [mscOrbit()]): MscLookup => ({
+  const lookup = (wdsId = '10000+0000', tokens: [string, string] = ['Aa', 'Ab'], rows: MscOrbitRow[] = [mscOrbit()]): MscLookup => mscLookup({
     orbitsByPair: new Map([[mscPairKey(wdsId, ...tokens), { wdsId, primary: tokens[0], secondary: tokens[1], rows }]]),
-    pairMags: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0,
   });
   const system = [wdsPair({ wdsId: '10000+0000', components: 'AB' })];
 

@@ -37,6 +37,7 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     spectVia: 'none',
     photometryVia: 'athyg',
     aVia: 'none',
+    qVia: 'none',
     orbitRole: 'secondary',
     distPc: 100,
     pDays: null,

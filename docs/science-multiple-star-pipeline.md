@@ -211,8 +211,8 @@ astronomer-relevant summary:
    [Mamajek 2022](/data/papers/index.md#mamajek2022) (v2022.04.16) — A0V
    2.9 against 2.18 M☉ — an open decision, `stellata-uadc.69.28`;
    [Pecaut 2013](/data/papers/index.md#pecaut2013) tabulate no
-   masses; the same tables the q backfill uses; 1 M☉ when the type is
-   unparseable). Where no mass ratio is derivable the companion is
+   masses; the same tables a spectral-type q uses; 1 M☉ when the type is
+   unparseable). Where no source gives a mass ratio the companion is
    assumed at half the primary's mass (q = ⅓, near the SB1
    mass-ratio distribution's mode). Both estimates enter a ∝ M^⅓,
    so even a factor-2 mass error moves the rendered orbit scale by
@@ -224,8 +224,9 @@ astronomer-relevant summary:
    systems) at the fitted T₀, matching the minimum-epoch convention
    eclipser ephemerides use. ORB6 *visual* orbits get none of these
    estimates, with one exception: their pairs carry real measured
-   placements, and a guessed mass ratio would move a rendered pair off
-   its published geometry. The exception is an a whose conversion on the
+   placements, and a mass ratio no source supports says nothing about
+   how the motion divides between the two stars, so such a pair is
+   drawn without an orbit. The exception is an a whose conversion on the
    pair's distance implies a system heavier than 150 M☉, a distance that
    is not the pair's: it is withheld and replaced by the Kepler a at the
    pair's own q, never a guessed one.
@@ -247,10 +248,11 @@ astronomer-relevant summary:
    pair walk didn't reach), with explicit per-component provenance
    columns recording which tier of each cascade above decided.
    Spectral type resolves curated → SIMBAD per-component → MSC
-   pair-side → AT-HYG per-system inherited; mass ratio `q` rides through
-   from Gaia NSS / SB2 spectroscopy where present, with per-class
-   mass-table backfill (the same tables) for visual orbits without
-   spectroscopy.
+   pair-side → AT-HYG per-system inherited; mass ratio `q` is the
+   orbit's own where Gaia NSS publishes one, then the ratio of the two
+   stars' line-of-sight velocities, the MSC's masses, both spectral types
+   through the same tables, and the two magnitudes
+   ([The mass ratio](/scripts/binaries/masses/README.md#the-mass-ratio)).
 7. **Assert against the snapshot.** Per-stage counts are pinned in
    `build-binaries-expected.json`; a regression surfaces in the build
    log as a per-key diff and nothing is written. The per-strategy rates
@@ -609,8 +611,8 @@ consume it in two complementary ways:
      `2.5·log₁₀(N)` fainter than the blend (0.753 mag for a pair). Equal
      split is the honest default — a pair Gaia couldn't resolve is
      near-equal by construction, and it's exact for the equal M-dwarf
-     eclipsing pairs that dominate; the mass-ratio `q` on these rows is the
-     ⅓ pipeline placeholder, not a measured flux ratio, so a q-weighted
+     eclipsing pairs that dominate; the mass ratio `q` on these rows is a
+     mass ratio or the ⅓ placeholder, never a measured flux ratio, so a q-weighted
      split would fabricate skew. Total system light is preserved exactly;
      `ci` stays the shared (combined) colour.
 

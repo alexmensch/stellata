@@ -1,5 +1,7 @@
 // A star's mass in solar masses from its SIMBAD / MK spectral string: the parser and the mass tables. See README.md.
 
+import { spectralFromAbsmag } from '../../../src/catalog-format/spectral/physical-radius';
+
 export interface ParsedSpect {
   /** 0-6 = O..M, 7 = carbon / S / Wolf-Rayet, 8 = white dwarf. */
   readonly classIdx: number;
@@ -167,10 +169,14 @@ export function massFromSpectralClass(spect: string | null): number | null {
   return massOf(spectralMass(spect));
 }
 
-/** q = M₂ / (M₁ + M₂); null when either has no mass. */
-export function massRatio(primary: SpectralMass, secondary: SpectralMass): number | null {
-  const mA = massOf(primary);
-  const mB = massOf(secondary);
-  if (mA === null || mB === null || mA + mB <= 0) return null;
-  return mB / (mA + mB);
+const SUBCLASSES_PER_LETTER = 10;
+const MS_MASS_BY_SUBTYPE = MS_MASS.flat();
+
+/** A main-sequence star's only; `mv` intrinsic: README.md#the-mass-ratio */
+export function mainSequenceMassFromAbsmag(mv: number): number {
+  const { letter, subclass } = spectralFromAbsmag(mv);
+  const at = letter * SUBCLASSES_PER_LETTER + subclass;
+  const below = Math.floor(at);
+  const above = Math.min(below + 1, MS_MASS_BY_SUBTYPE.length - 1);
+  return MS_MASS_BY_SUBTYPE[below] + (at - below) * (MS_MASS_BY_SUBTYPE[above] - MS_MASS_BY_SUBTYPE[below]);
 }
