@@ -95,7 +95,7 @@ period, the velocities and the masses each on their own:
 2. else another label sharing a top letter with the pair, within the same ratio;
 3. else its own label within `NESTED_ORBIT_PERIOD_RATIO` (4.7), the closest two
    nested orbits can be and stay stable
-   ([Tokovinin 2018](/data/papers/index.md#tokovinin2018) § 5.1), so a wide pair's revised period keeps
+   ([Tokovinin 2018](/data/papers/index.md#tokovinin2018) Sect. 5.1), so a wide pair's revised period keeps
    its row and another level's never passes.
 
 Nothing within those, or no period on either side, is no evidence, and the next
