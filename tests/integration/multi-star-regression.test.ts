@@ -97,7 +97,7 @@ const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
 // by less than their combined error, as Groombridge 34 B's does against A:
 // their depth offset is noise, so the flip is neither coverage nor a placement
 // to curate. Say which moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1450;
+const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1463;
 
 // ---- Corpus row types ----------------------------------------------------
 

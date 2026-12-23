@@ -94,7 +94,7 @@ writes `promotion.brightness.blend-split`
 
 ## Anchor flux conservation
 
-A member whose light is embedded in an `athyg_own` anchor's record magnitude
+A member whose light is embedded in a catalogued anchor's record magnitude
 double-counts the flux if minted without dimming the anchor. **Which members
 CAN be in there is set by the catalogue the anchor's V came from, not by
 identifiers.** A printed tier publishes one magnitude per catalogue entry, so
@@ -142,10 +142,8 @@ is not there.
 Reads the ANCHOR RECORD's `vVia` (`anchorMagIsCatalogued`, which also
 refuses a [no-light](/src/catalog-format/record/README.md#no-light-records)
 anchor: it has no light to dim), never a
-multiples.tsv `photometry_via` cell: those freeze at the build that wrote the
-TSV and went stale under the driver swap (ξ UMa's AB row says `none` while
-the record carries a printed `I/239` blend — the exact population needing the
-dim).
+multiples.tsv `photometry_via` cell: that names the V tier of the row's own
+binding, and the record may bind another identifier and so ship another tier's V.
 
 **Members already in the catalog are candidates too**, not only minted ones,
 or an anchor on a printed blend tier keeps the pair's combined light. They

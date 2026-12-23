@@ -40,7 +40,8 @@
     "astrometry": {
       "astrometry_gaia_nss_systemic": 2125,
       "astrometry_hip2_long_baseline": 3325,
-      "astrometry_gaia_5p": 47763,
+      "astrometry_gaia_5p": 46290,
+      "astrometry_gaia_2p": 1473,
       "astrometry_tycho2": 0,
       "astrometry_cns5": 0,
       "astrometry_simbad": 3,
@@ -75,12 +76,12 @@
       "a_via_catalog": 6380,
       "a_via_kepler_mass_estimate": 2036,
       "a_via_none": 44235,
-      "photometry_gaia_riello": 29080,
+      "photometry_gaia_riello": 29076,
       "photometry_printed_hip": 376,
       "photometry_tycho2": 12,
       "photometry_gliese": 0,
       "photometry_athyg": 47,
-      "photometry_system_inherited": 5531,
+      "photometry_system_inherited": 5535,
       "photometry_none": 17605,
       "spect_curated": 9,
       "spect_simbad": 11729,
@@ -128,7 +129,7 @@
       "pairs.rejected.asymm": 1,
       "pairs.rejected.cpm-baseline": 407,
       "pairs.rejected.mag-heuristic": 5961,
-      "pairs.no-position": 7120
+      "pairs.unplaced": 7120
     }
   }
 }

@@ -41,7 +41,6 @@ const KNOWN_OVERLAPS = new Map([
   [namedRow('multiples:19294-0703-Aa,Ab/Ab', { other: 'multiples:19294-0703-Aa1,2/2' }), 'WDS 19294-0703: Ab of Aa,Ab and 2 of Aa1,2, companions of Aa at two levels'],
   [namedRow('multiples:19448+2916-Aa,Ab/Ab', { other: 'multiples:19448+2916-Aa1,2/2' }), 'WDS 19448+2916: Ab of Aa,Ab and 2 of Aa1,2, companions of Aa at two levels'],
   [namedRow('multiples:19512-7248-AD/D', { other: 'multiples:19512-7248-Aa,Ab/Ab' }), 'WDS 19512-7248: D of AD and Ab of Aa,Ab, companions of A at two levels'],
-  [namedRow('multiples:19572+4022-Ba,Bb/Bb', { other: 'multiples:19572+4022-Ba1,Ba2/Ba2' }), 'WDS 19572+4022: Bb of Ba,Bb and Ba2 of Ba1,Ba2, companions of Ba at two levels'],
 ]);
 
 export const OVERLAP_INVARIANTS: readonly LineageInvariant[] = [

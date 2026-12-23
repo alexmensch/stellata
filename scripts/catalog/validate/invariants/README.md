@@ -100,7 +100,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->26<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -201,7 +201,7 @@ one space velocity, plus orbital motion.
 - **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
   `anchor-unplaced` stay as tripwires. Coherence's
   `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,135<!-- /count -->
+  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,141<!-- /count -->
   members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.
