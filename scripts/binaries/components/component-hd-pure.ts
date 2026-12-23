@@ -2,25 +2,24 @@
 
 import type { IdentifierIndices } from '../load/indices-pure';
 import { wdsRootOf } from '../component-tokens-pure';
+import type { MultiplesRecord } from '../multiples-record-pure';
 import { ownValue, type ResolvedComponent } from '../resolve/components-pure';
 
-/** The record bound to its own Gaia source, else the source-less record holding its own HIP. */
+/** The record bound to its own Gaia source, else the source-less record holding its own HIP; none through a copied source. */
 export function componentHd(
   c: Pick<ResolvedComponent, 'gaia' | 'hip'>, indices: Pick<IdentifierIndices, 'manifestHds'>,
 ): number | null {
   const { bySource, bySourcelessHip } = indices.manifestHds;
-  const gaia = ownValue(c.gaia);
-  if (gaia !== null && bySource.has(gaia)) return bySource.get(gaia) ?? null;
+  if (c.gaia !== null) {
+    if (c.gaia.origin.kind !== 'own') return null;
+    const { value: source } = c.gaia;
+    if (bySource.has(source)) return bySource.get(source) ?? null;
+  }
   const hip = ownValue(c.hip);
   return hip === null ? null : bySourcelessHip.get(hip) ?? null;
 }
 
-export interface HdRow {
-  readonly systemId: string;
-  readonly comp: string;
-  readonly hd: number | null;
-  readonly gaiaSourceId: string | null;
-}
+export type HdRow = Pick<MultiplesRecord, 'systemId' | 'comp' | 'hd' | 'gaiaSourceId' | 'gaiaOrigin'>;
 
 export interface HdOnTwoStars {
   readonly wdsId: string;
@@ -38,6 +37,15 @@ export function manifestSharedHds(records: Iterable<{ readonly hd: number | null
     seen.add(hd);
   }
   return shared;
+}
+
+/** Rows on a manifest source carrying an HD that is not its record's; one on a source of its own must carry the record's, one on a copied source may carry none. */
+export function hdsOffTheirSource(rows: Iterable<HdRow>, hdBySource: ReadonlyMap<string, number | null>): readonly HdRow[] {
+  return [...rows].filter((r) => {
+    if (r.gaiaSourceId === null || !hdBySource.has(r.gaiaSourceId)) return false;
+    if (r.hd === null && r.gaiaOrigin?.kind !== 'own') return false;
+    return r.hd !== hdBySource.get(r.gaiaSourceId);
+  });
 }
 
 /** Each system's HD shipped on components bound to more than one Gaia source, less the manifest's shared HDs. */
