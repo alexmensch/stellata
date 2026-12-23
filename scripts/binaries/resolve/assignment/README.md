@@ -34,7 +34,8 @@ coordinate). Every other letter is placed from the nearest placed one along
 the pair rows' last measured (ρ, θ), breadth first, neighbours in
 anchor-rank order: a wide pair's 1° θ alone is 3″ at 184″ (07097+6045 AB),
 so a chain never outranks a measured coordinate. A letter's primary
-sub-letter (`A` → `Aa` → `Aa1`) sits on it. Letters a row joins at ρ ≤ 2″
+sub-letter (`A` → `Aa` → `Aa1`) sits on it. A compound (`AB` in `AB,C`) stands at its
+primary's letter, its row read after every row naming that letter alone. Letters a row joins at ρ ≤ 2″
 (`POSITION_TOLERANCE_ARCSEC`), or with neither ρ nor θ, are a **blend
 group**, whose most canonical letter is its primary, unless Gaia splits them
 ([below](#where-gaia-splits-a-pair)). A row with a θ and no ρ is WDS's

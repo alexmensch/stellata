@@ -63,6 +63,11 @@ describe('sourceOwner', () => {
     expect(owner(a.sourceOwner(WDS, '1'))?.letter).toBe('B');
   });
 
+  it('places a letter only a compound row names from the compound\'s primary (AB,C)', () => {
+    const a = assignment({ pairs: [row('AB', 0.3, 10), row('AB,C', 9.5, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 9.5, 0)]) } });
+    expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'C', rank: 'position', confirmed: true });
+  });
+
   it('gives a source over a pair Gaia cannot split to the pair\'s primary', () => {
     const a = assignment({ pairs: [row('AB', 0.5, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0.25, 0)]) } });
     expect(owner(a.sourceOwner(WDS, '1'))).toEqual({ letter: 'A', rank: 'blend_primary', confirmed: true });

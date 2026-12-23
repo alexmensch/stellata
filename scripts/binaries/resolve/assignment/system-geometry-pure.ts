@@ -10,7 +10,7 @@ import { predictSecondaryPosition, tangentOffset } from '../../sky-geometry-pure
 import { UnionFind } from '../../../util/union-find-pure';
 import { measuredOffset, type MeasuredOffset, type WdsPair } from '../../../wds/wds-pure';
 import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
-import { holdsAsOwn, isSingleLetterToken, primaryLine } from './letters-pure';
+import { holdsAsOwn, isSingleLetterToken, primaryLetter, primaryLine } from './letters-pure';
 
 const moreCanonical = (a: string, b: string): boolean => compareAnchorRank(a, b) <= 0;
 
@@ -61,6 +61,16 @@ function isUnresolved({ rhoLast, thetaLast }: WdsPair): boolean {
   return rhoLast === null ? thetaLast === null : rhoLast <= POSITION_TOLERANCE_ARCSEC;
 }
 
+/** Rows naming two letters before rows naming a compound: a compound's measure stands in for its primary's only where none is its own. */
+function ownRowsFirst(rows: readonly WdsPair[]): { row: WdsPair; tokens: readonly [string, string] }[] {
+  const split = rows.flatMap((row) => {
+    const tokens = pairComponentTokens(row.components);
+    return tokens === null ? [] : [{ row, tokens }];
+  });
+  const own = (r: (typeof split)[number]) => r.tokens.every(isSingleLetterToken);
+  return [...split.filter(own), ...split.filter((r) => !own(r))];
+}
+
 /** README.md#where-a-letter-sits. `seats` are letters two measured stars placed, over any row's coordinate. */
 export function systemGeometry(rows: readonly WdsPair[], seats: Seats): SystemGeometry {
   const adj = new Map<string, Map<string, MeasuredOffset>>();
@@ -79,26 +89,25 @@ export function systemGeometry(rows: readonly WdsPair[], seats: Seats): SystemGe
     }
   };
   const measured: { token: string; at: SkyPosition }[] = [];
-  for (const row of rows) {
-    const tokens = pairComponentTokens(row.components);
-    if (tokens === null) continue;
-    const [p, s] = tokens;
-    for (const sets of Object.values(unsplit)) for (const t of tokens) sets.add(t);
-    for (const t of tokens) {
+  for (const { row, tokens } of ownRowsFirst(rows)) {
+    const [p, s] = tokens.map(primaryLetter);
+    for (const sets of Object.values(unsplit)) for (const t of [p, s]) sets.add(t);
+    for (const t of [p, s]) {
       for (let anc = t.slice(0, -1); anc.length > 0; anc = anc.slice(0, -1)) {
-        if (primaryLine(anc, t) && isSingleLetterToken(anc)) {
+        if (primaryLine(anc, t)) {
           for (const sets of Object.values(unsplit)) sets.union(anc, t);
           link(anc, t, { rhoArcsec: 0, thetaDeg: 0 });
         }
       }
     }
+    if (p === s) continue;
     const offset = measuredOffset(row);
     if (isUnresolved(row)) {
       unsplit.hip.union(p, s);
       if (!splitByGaia(p, s)) unsplit.gaia.union(p, s);
     }
     if (offset !== null) link(p, s, offset);
-    if (row.precise !== null && isSingleLetterToken(p)) measured.push({ token: p, at: row.precise });
+    if (row.precise !== null) measured.push({ token: p, at: row.precise });
   }
   measured.sort((a, b) => compareAnchorRank(a.token, b.token));
   const positions = new Map([...seats].map(([letter, star]) => [letter, star.at]));
@@ -177,8 +186,7 @@ export interface MeasuredStar extends SeatedStar {
 /** The letter a pair token's star is seated as: a compound's is its primary's, where one star stands for all its letters. */
 export function seatLetter(token: string, blend: BlendGroups): string | null {
   if (isSingleLetterToken(token)) return token;
-  const letters = [...tokenLetters(token)];
-  return new Set(letters.map((l) => blend.get(l) ?? l)).size === 1 ? letters.sort(compareAnchorRank)[0] : null;
+  return new Set([...tokenLetters(token)].map((l) => blend.get(l) ?? l)).size === 1 ? primaryLetter(token) : null;
 }
 
 /** README.md#where-gaia-splits-a-pair */
