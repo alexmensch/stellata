@@ -17,7 +17,7 @@ function indices(over: Partial<IndexInputs> = {}) {
     tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
     hipVMag: new Map(), hipBv: new Map(), gspc: new Map(),
     spectral: { simbad: emptySimbadSpectralIndex(), sptypeOverrides: new Map(), esphs: new Map() }, tycToGaia: new Map(), srcToNss: new Map(),
-    srcToAstrometry: new Map(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
+    srcToAstrometry: new Map(), excludedSources: new Set(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(), athygGaiaMagRejected: [],
     msc: buildMscLookup([], [], []),
     ...over,

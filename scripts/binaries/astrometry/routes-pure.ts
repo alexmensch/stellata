@@ -2,6 +2,7 @@
 
 import { resolveDirection, type DirectionVia } from '../../catalog/distance/direction-cascade';
 import { resolveParallax, type ParallaxRefusal, type ParallaxTier } from '../../catalog/distance/parallax/parallax-cascade';
+import { isGaiaCatalogueBibcode } from '../../catalog/distance/gaia-distrust';
 import { resolvePmRescue } from '../../catalog/distance/pm-rescue/pm-rescue';
 import { lookupCns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
 import { glieseProperMotion } from '../../catalog/gliese-astrometry-pure';
@@ -93,16 +94,23 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
   const hip = componentHip(c, indices);
   const { directions, gliese, simbadValues } = indices.values;
   const keys = { sourceId, hip, ...designationsOf(sourceId, hip, indices.manifestDesignations) };
+  const excluded = sourceId !== null && indices.excludedSources.has(sourceId);
+  const cited = <T extends { readonly bibcode: string }>(v: T | null | undefined): T | null =>
+    (v === null || v === undefined || (excluded && isGaiaCatalogueBibcode(v.bibcode)) ? null : v);
   const simbad = lookupSimbadValues(simbadValues, keys);
-  const place = resolveDirection({ ...keys, simbad: simbad?.astrometry ?? null, closestCompanionArcsec, curated: null }, directions);
+  const simbadPlace = simbad?.astrometry ?? null;
+  const place = resolveDirection({
+    ...keys, gl: excluded ? null : keys.gl, closestCompanionArcsec, curated: null,
+    simbad: simbadPlace === null || (excluded && isGaiaCatalogueBibcode(simbadPlace.cooBibcode)) ? null : { ...simbadPlace, pm: cited(simbadPlace.pm) },
+  }, directions);
   if (place.via === 'none' || place.via === 'curated') return UNRESOLVED_ASTROMETRY;
 
   const gaia = sourceId === null ? null : directions.gaiaAstrometry.get(sourceId) ?? null;
   const cns5 = lookupCns5Astrometry(directions.cns5, keys.gl);
   const v70a = lookupGlieseOwnRow(gliese, keys.gl);
   const parallax = resolveParallax({
-    gaia, hip2: hip === null ? null : directions.hip2.get(hip) ?? null, cns5: cns5?.parallax ?? null, gliese: v70a,
-    simbad: simbad?.parallax ?? null, pairMember: null, curated: null,
+    gaia, hip2: hip === null ? null : directions.hip2.get(hip) ?? null, cns5: cited(cns5?.parallax), gliese: v70a,
+    simbad: cited(simbad?.parallax), pairMember: null, curated: null,
   });
   if (parallax.via === 'pair_member_parallax' || parallax.via === 'curated') {
     throw new Error(`Stage 3 parallax: ${parallax.via} answered without being offered`);
@@ -111,7 +119,7 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
   const { srcPmraMasyr, srcPmdecMasyr } = place.value;
   const rescue = srcPmraMasyr !== null && srcPmdecMasyr !== null ? null : resolvePmRescue({
     tycho2: keys.tyc === null ? null : directions.tycho2.get(keys.tyc) ?? null,
-    cns5: cns5?.pm ?? null, gliese: glieseProperMotion(v70a), simbad: simbad?.astrometry?.pm ?? null, gaia,
+    cns5: cited(cns5?.pm), gliese: glieseProperMotion(v70a), simbad: cited(simbadPlace?.pm), gaia,
   });
   const rescued = rescue === null || rescue.via === 'none' ? null : rescue;
   const measured = parallax.via === 'none' ? null : parallax;

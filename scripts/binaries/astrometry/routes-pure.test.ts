@@ -216,6 +216,19 @@ describe('routeAstrometry — each quantity by its own order', () => {
     expect(a.from.map(sourceRowRefText)).toContain(sourceRowRefText(row.ref));
   });
 
+  it('refuses a curated-out Gaia fit where SIMBAD cites it, and keeps SIMBAD\'s other values (Sirius B)', () => {
+    const GAIA_EDR3 = '2020yCat.1350....0G';
+    const route = (bibcode: string) => routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      excludedSources: new Set(['1000']),
+      simbadValues: { ...emptySimbadValueIndex(), bySourceId: new Map([['1000', {
+        rv: null, parallax: { mas: 374.4896, errMas: 0.2313, bibcode, ref: SIMBAD_REF },
+        astrometry: { raDeg, decDeg, cooBibcode: bibcode, pm: { pmRaMasyr: -461.571, pmDecMasyr: -914.52, bibcode, ref: SIMBAD_REF }, ref: SIMBAD_REF },
+      }]]) },
+    }));
+    expect(route(GAIA_EDR3).astrometryVia).toBe('unresolved');
+    expect(measured(route('2017ApJ...840...70B'))).toMatchObject({ astrometryVia: 'simbad', parallaxVia: 'simbad_plx' });
+  });
+
   it('looks a component up by the record its Gaia source binds before the one its HIP names', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 7 }), null, indices({
       srcToAstrometry: astrometryMap([positionOnly]), gliese,

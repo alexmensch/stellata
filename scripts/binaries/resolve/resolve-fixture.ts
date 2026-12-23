@@ -54,6 +54,7 @@ export function indices(over: {
   gspc?: ReadonlyMap<string, GspcColour>;
   spectral?: Partial<ComponentSpectralSources>;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
+  excludedSources?: ReadonlySet<string>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
   srcToNss?: ReadonlyMap<string, NssOrbitRow>;
@@ -80,6 +81,7 @@ export function indices(over: {
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
     srcToAstrometry: over.srcToAstrometry ?? new Map(),
+    excludedSources: over.excludedSources ?? new Set(),
     ccdm: ccdmIndex(over.ccdm ?? []),
     simbadWdsSpectra: over.simbadWdsSpectra ?? new Map(),
     componentSptypeOverrides: over.componentSptypeOverrides ?? new Map(),

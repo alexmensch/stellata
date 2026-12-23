@@ -79,6 +79,11 @@ Each has a reason the catalogue has no counterpart for:
   ([System-inherited positions](../multiples/README.md#system-inherited-positions)),
   where the catalogue lends a record its bound sibling's
   (`pair_member_parallax`). Stage 3 never offers that tier.
+- **A curated-out Gaia fit is refused wherever it is cited.** A source in
+  `astrometry_exclusions.tsv` has no Gaia row, and SIMBAD and CNS5 repeat the
+  same fit under a Gaia bibcode, so those values are refused too and the
+  component takes its system's place (Sirius B). The catalogue build does not
+  read that list: `stellata-hooj.47.3.5`.
 - **AT-HYG's position match comes last**
   ([The AT-HYG position fallback](#the-at-hyg-position-fallback)), and only for
   a component no source above places. AT-HYG's own distance is read only for a
@@ -188,9 +193,9 @@ both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
 key that sums Stage 2's refusals with them.
 
-`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 1 it
-names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): it binds
-a HIP that HIP2 does not carry. A new one fails
+`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
+names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
+a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
 `ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 2 s: the routes, the parallax

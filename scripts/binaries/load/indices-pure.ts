@@ -50,6 +50,8 @@ export interface IdentifierIndices {
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
+  /** Sources whose Gaia fit is curated out: absent from `srcToAstrometry`, and refused where another catalogue cites it. */
+  readonly excludedSources: ReadonlySet<string>;
   readonly hipToAthyg: ReadonlyMap<number, AthygRow>;
   readonly tycToAthyg: ReadonlyMap<string, AthygRow>;
   readonly srcToAthyg: ReadonlyMap<string, AthygRow>;
@@ -145,6 +147,7 @@ export interface IndexInputs {
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
+  readonly excludedSources: ReadonlySet<string>;
   readonly ccdm: CcdmIndex;
   readonly simbadWdsSpectra: ReadonlyMap<ComponentKey, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
@@ -189,6 +192,7 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToHip,
     srcToNss: inputs.srcToNss,
     srcToAstrometry: inputs.srcToAstrometry,
+    excludedSources: inputs.excludedSources,
     hipToAthyg,
     tycToAthyg,
     srcToAthyg,

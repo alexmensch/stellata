@@ -182,6 +182,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
     srcToAstrometry,
+    excludedSources: new Set(inputs.astrometryExclusions.keys()),
     ccdm: inputs.ccdm,
     simbadWdsSpectra: joinSimbadWdsSpectra(inputs.simbadSptypeByOid, inputs.simbadWdsXids),
     componentSptypeOverrides: inputs.componentSptypeOverrides,
