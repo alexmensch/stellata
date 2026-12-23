@@ -242,19 +242,20 @@ Velocity source per row (pinned in build-counts as `velocity*`):
 | --- | --- |
 | Gaia DR3 5p PM | gaia_5p / gaia_nss_systemic tiers |
 | HIP2 PM | hip2_saturated / hip2_pm_discrepant tiers |
-| Tycho-2 PM | tycho2 tier, plus the rescue cascade's 5 |
-| CNS5 PM | cns5 tier, plus 5 |
+| Tycho-2 PM | tycho2 tier, plus the rescue cascade |
+| CNS5 PM | cns5 tier, plus the rescue cascade |
 | V/70A PM | the rescue cascade alone |
-| SIMBAD bibcoded PM | simbad tier, plus 14 |
+| SIMBAD bibcoded PM | simbad tier, plus the rescue cascade |
 
-**A tier with no PM of its own does not end the search.** The 39 rows whose
+**A tier with no PM of its own does not end the search.** The rows whose
 direction tier carries none — Gaia 2p solutions, Tycho-2 rows with no mean
 solution — re-key on the record's own designations through
-`pm-rescue/`. `velocityZero` is what survives that: Sol, 6 clamped
-artifact rows, and the 15 the rescue leaves. The rescued motion then advances
-the tier's position too (`directionOnPm`), so the 3 Tycho-2 rows stating an
-observed J1991.25 position stop tracking their rate from a 24.75-yr-stale place;
-the 36 Gaia rows are already at J2016.0 and do not move.
+`pm-rescue/`. `velocityZero` is what survives that: Sol, the rows the ceiling
+clamps, and those the rescue leaves
+([What reaches it](pm-rescue/README.md#what-reaches-it-and-where-it-goes)). The rescued motion then advances
+the tier's position too (`directionOnPm`), so a Tycho-2 row stating an
+observed J1991.25 position does not track its rate from a 24.75-yr-stale place;
+a Gaia row is already at J2016.0 and does not move.
 
 `placement.velocity.above-escape` moved when the rv cascade took its SIMBAD tier — a
 published-but-wrong velocity is what these thresholds are for, and which rows
@@ -318,23 +319,20 @@ and frame are an open decision (`stellata-uadc.69.13`).
 
 ## The proper-motion rescue cascade
 
-The direction cascade leaves **39** rows without a PM — 36 on a Gaia 2p
-(position-only) solution with no HIP2 cover, 3 on a Tycho-2 row with no mean
-solution. `pm-rescue/` re-keys those on the record's own designations rather
+The direction cascade leaves without a PM the rows on a Gaia 2p
+(position-only) solution with no HIP2 cover and those on a Tycho-2 row with no
+mean solution. `pm-rescue/` re-keys them on the record's own designations rather
 than shipping them static. Its README carries the routing, why an owned PM on a
-blend is admissible at all, and the Gaia-bibcode skip rule's 13-row cost.
+blend is admissible at all, and what the Gaia-bibcode skip rule costs.
 
 **The rescued motion advances the position as well as the velocity**, through
 the same `directionOnPm` every tier's own PM goes through, so no row tracks a
-rate from a place its tier left stale. Only the 3 Tycho-2 rows move (2.337″ /
-0.149″ / 0.109″); the 36 Gaia rows are native J2016.0 and the advance is a
-zero-Δt no-op. [The rescued motion advances the position too](pm-rescue/README.md#the-rescued-motion-advances-the-position-too)
+rate from a place its tier left stale. [The rescued motion advances the position too](pm-rescue/README.md#the-rescued-motion-advances-the-position-too)
 carries the check that says it lands right, and [Whether the rescuing
 source should supply the position too](pm-rescue/README.md#whether-the-rescuing-source-should-supply-the-position-too--no) records why it does not.
 
 `velocityVia` credits the catalogue rather than the route to it, so
-`velocityTycho2Pm` **43** counts this cascade's 5 rows alongside the
-direction tier's 38.
+`velocityTycho2Pm` counts this cascade's rows alongside the direction tier's.
 
 ## Placement lineage
 
