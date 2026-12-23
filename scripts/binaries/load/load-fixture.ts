@@ -12,7 +12,7 @@ export const FIXTURE = { file: 'fixture/binaries.tsv', hint: 'h' } as const;
 
 export function mscSystem(over: Partial<MscSystemRow> = {}): MscSystemRow {
   return {
-    wdsId: '10000+0000', prim: 'A', sec: 'B', parent: '*', obsType: '',
+    wdsId: '10000+0000', prim: 'A', sec: 'B', parent: '*', periodDays: null, obsType: '',
     vmag1: null, spt1: '', vmag2: null, spt2: '', masses: null,
     ...over,
   };
@@ -20,7 +20,7 @@ export function mscSystem(over: Partial<MscSystemRow> = {}): MscSystemRow {
 
 /** An MSC holding only what `over` names. */
 export function mscLookup(over: Partial<MscLookup> = {}): MscLookup {
-  return { orbitsByPair: new Map(), pairMags: new Map(), pairMasses: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0, ...over };
+  return { orbitsByPair: new Map(), pairMags: new Map(), massesBySystem: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0, ...over };
 }
 
 /** Founded on its own key's group unless `over.origin` names another. */

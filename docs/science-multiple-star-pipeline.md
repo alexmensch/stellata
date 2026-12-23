@@ -205,8 +205,8 @@ astronomer-relevant summary:
    type publishes a relative semi-major axis, and RV / eclipse
    photometry cannot constrain one — so for the non-visual routes
    the pipeline estimates it from Kepler's third law,
-   a = M_total^⅓ · P_yr^⅔ AU, with M_total = M₁/(1−q) from the
-   primary's spectral-class mass ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2,
+   a = M_total^⅓ · P_yr^⅔ AU, with M_total = M₁/(1−q), M₁ the primary's
+   mass by whichever source gave q, else its spectral-class mass ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2,
    with main-sequence anchors that disagree with the online table of
    [Mamajek 2022](/data/papers/index.md#mamajek2022) (v2022.04.16) — A0V
    2.9 against 2.18 M☉ — an open decision, `stellata-uadc.69.28`;

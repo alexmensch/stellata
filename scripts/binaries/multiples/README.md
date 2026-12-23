@@ -52,10 +52,11 @@ stage reads ([Pairs lineage](../README.md#pairs-lineage)). `mscMagFills`
 names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
 what became of it — or null where it read none. Read for q, `q` is `fed`
-when the two types gave it and `unfed` when a source ranked after them, or
-nothing, did ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
-Kepler a that was written, `a` is `fed`, or `default` when the primary had no
-mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in.
+when the two types gave it, `unfed` when they were tried and gave none, and
+absent when a source ranked ahead of them answered ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
+primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
+q's own source gave the primary's mass.
 
 `anchors` holds, per system with a kept pair, its anchor choice beside a
 binding. Promotion ranks only primaries a catalogue record holds
@@ -160,7 +161,7 @@ spectral type, and the read's `q` and `a`
 | --- | --- |
 | `masses.read.<branch>` | a row whose mass `orbitFields` read, one code per `MASS_BRANCHES` branch (`../masses/`), underscores as dashes |
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
-| `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q came from the orbit or the MSC and whose a is published or not estimated, and every standalone row |
+| `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
 `MASSES_INVARIANTS` allows a `read.unparsed` row only for the 4 it names,
 all L and T dwarfs. Moving to the
@@ -344,7 +345,7 @@ Three system-level mechanisms run at emit time:
   `orbitFields` backstops the quantities the runtime's
   `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
   visual exception below)
-  (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
+  (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating an `a` or ω for
   visual pairs would widen the baked-vs-R(epoch) disagreement ratchet in
@@ -355,7 +356,8 @@ Three system-level mechanisms run at emit time:
   exactly circular and publishes none — degenerate, not missing, and
   π/2 puts conjunction at T₀ per the eclipser minimum-epoch
   convention; `a_AU` ← Kepler `a³ = M_total·P²` with
-  `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
+  `M_total = M₁/(1−q)`, M₁ the primary's mass by q's own source, else by its
+  spectral type, else 1 M☉, when the
   orbit source published no relative semi-major axis (every NSS
   solution type; ORB6 non-visual rows whose a″→AU conversion had no
   distance).

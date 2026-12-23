@@ -3,9 +3,12 @@ import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { isReadable } from '../util/sources/source';
-import { componentKey } from './component-tokens-pure';
+import { canonicalCompLetter, componentKey, wdsRootOf } from './component-tokens-pure';
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
 import { mscPairKey } from './load/msc-pure';
+import { secondaryShare } from './masses/mass-estimate-pure';
+import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
+import type { QVia } from './multiples-record-pure';
 import { runStages, type StageResults } from './build-binaries';
 import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
@@ -29,6 +32,9 @@ import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term
 
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+
+/** Two q this far apart are not one estimate's scatter. */
+const CLEARLY_APART = 0.1;
 
 const asWritten = (snapshot: unknown): string => `${JSON.stringify(snapshot, null, 2)}\n`;
 
@@ -109,6 +115,48 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect([...s5.optical.keys()]).toEqual(s3.pairs);
     expect(Object.isFrozen(s5)).toBe(true);
     expect(log.filter((line) => line.startsWith('optical-pair cascade: ') || line.startsWith('separation-limit rejections: '))).toHaveLength(2);
+  });
+
+  it('ships each named orbit the mass ratio its own source states', () => {
+    // [pair, q_via, q, how far the source's own error reaches]: K1/K2 or masses of the drawn orbit, but α Cen's, Pourbaix 2016 (/data/papers/index.md#pourbaix2016).
+    const expected: readonly (readonly [string, QVia, number, number])[] = [
+      ['05287-6527-Ba,Bb', 'msc_masses', 0.30 / 0.66, 0.001],
+      ['03396+1823-Ba,Bb', 'msc_velocities', 14.16 / 29.55, 0.005],
+      ['14396-6050-AB', 'msc_velocities', 0.4617, 0.005],
+      ['07346+3153-Ca,Cb', 'msc_velocities', 0.504, 0.01],
+      ['03082+4057-Aa,Ab', 'msc_velocities', 12.0 / 43.6, 0.001],
+      ['21186+1134-AB', 'msc_velocities', 6.13 / 20.08, 0.001],
+      ['22388+4419-AB', 'msc_velocities', 8.6 / 14.66, 0.001],
+      ['19155-2515-AB', 'msc_velocities', 13.8 / 23.8, 0.001],
+    ];
+    const shipped = new Map(s6.rows.filter((r) => r.orbitRole === 'secondary').map((r) => [r.systemId, r]));
+    const wrong = expected.filter(([id, via, q, tolerance]) => {
+      const r = shipped.get(id);
+      return r?.qVia !== via || r.q === null || Math.abs(r.q - q) > tolerance;
+    });
+    expect(wrong.map(([id]) => [id, shipped.get(id)?.qVia, shipped.get(id)?.q])).toEqual([]);
+  });
+
+  it('gives no double-lined Gaia orbit a guessed or system-typed q', () => {
+    const guessed = [...s6.rows].filter((r) => r.orbitRole === 'secondary' && r.orbitVia === 'gaia_nss'
+      && (r.qVia === 'default' || r.qVia === 'system_type')
+      && r.gaiaSourceId !== null && c.indices.srcToNss.get(r.gaiaSourceId)?.velocities != null);
+    expect(guessed.map((r) => r.systemId)).toEqual([]);
+  });
+
+  it('names no pair whose velocities put the mass on the other star than the MSC\'s masses do', () => {
+    const mirrored = s6.rows.flatMap((r, i) => {
+      if (r.orbitRole !== 'secondary' || r.qVia !== 'msc_velocities' || r.q === null) return [];
+      const primary = s6.rows[i - 1].comp;
+      const { mscMasses } = mscMassEvidence(
+        c.indices.msc.massesBySystem.get(wdsRootOf(r.systemId)!), { primary, secondary: canonicalCompLetter(primary, r.comp), pDays: r.pDays },
+      );
+      if (mscMasses === null) return [];
+      const byMass = secondaryShare(mscMasses.priMsun, mscMasses.secMsun);
+      const off = Math.abs(r.q - byMass);
+      return off > CLEARLY_APART && Math.abs(1 - r.q - byMass) < off / 2 ? [`${r.systemId}: ${r.q.toFixed(3)} against ${byMass.toFixed(3)}`] : [];
+    });
+    expect(mirrored).toEqual([]);
   });
 
   it('encodes Stage 6\'s records to the committed multiples.tsv, byte for byte', () => {

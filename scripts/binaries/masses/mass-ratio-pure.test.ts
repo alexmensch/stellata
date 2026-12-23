@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { mscLookup, mscOrbit } from '../load/load-fixture';
-import { mscPairKey } from '../load/msc-pure';
 import { evidence } from '../multiples/stage6-fixture';
-import { mscMassEvidence, resolveMassRatio } from './mass-ratio-pure';
+import { resolveMassRatio } from './mass-ratio-pure';
 
 const DEFAULT = 1 / 3;
 const velocities = { k1Kms: 14.16, k2Kms: 15.39 };
@@ -29,7 +27,7 @@ describe('resolveMassRatio', () => {
   });
 
   it('reads the slower star as the heavier: 03396+1823 Ba,Bb at K1 / (K1 + K2)', () => {
-    expect(resolveMassRatio(null, evidence('M1', '', { velocities }), null)).toEqual({ q: 14.16 / 29.55, via: 'msc_velocities' });
+    expect(resolveMassRatio(null, evidence('M1', '', { velocities }), null)).toEqual({ q: 14.16 / 29.55, primaryMsun: null, via: 'msc_velocities', types: null });
   });
 
   it('reads AB Dor Ba,Bb off the MSC\'s masses, its secondary untyped', () => {
@@ -40,7 +38,7 @@ describe('resolveMassRatio', () => {
     const at = (distPc: number | null) => resolveMassRatio(null, evidence('', '', { mags, distPc }), null);
     expect(at(10).q).toBeCloseTo(0.5 / (0.95 + 0.5), 9);
     expect(at(20).q).not.toBeCloseTo(at(10).q!, 3);
-    expect(at(null)).toEqual({ q: null, via: 'none' });
+    expect(at(null).via).toBe('none');
   });
 
   it('reads Sirius (A1V + DA1.9), Procyon (F5IV-V + DQZ) and α Cen (G2V + K1V) off their own types', () => {
@@ -51,23 +49,22 @@ describe('resolveMassRatio', () => {
     expect(q('G2V', 'K1V')).toBeCloseTo(0.4318, 4);
   });
 
+  it('says the types were tried only once the order reaches them: a system type ranks after the magnitudes', () => {
+    const types = (ev: ReturnType<typeof evidence>) => resolveMassRatio(null, ev, null).types;
+    expect(types(evidence('G5V', '', { mags }))).toBe('unfed');
+    expect(types({ ...evidence('G5V', '', { mags }), secondaryType: systemType })).toBeNull();
+    expect(types({ ...evidence('G5V', ''), secondaryType: systemType })).toBe('fed');
+    expect(types(evidence('G5V', 'K1V', { mscMasses }))).toBeNull();
+    expect(types(evidence('', ''))).toBe('unfed');
+  });
+
+  it('carries the primary mass its source used, where it has one', () => {
+    const primary = (ev: ReturnType<typeof evidence>) => resolveMassRatio(null, ev, DEFAULT).primaryMsun;
+    expect([primary(evidence('G2V', '', { mscMasses })), primary(evidence('G2V', '', { velocities })), primary(evidence('G2V', 'K1V')), primary(evidence('G2V', ''))])
+      .toEqual([0.36, null, 1.0, null]);
+  });
+
   it('gives no q when a type is missing or unparseable and nothing else answers', () => {
     for (const [a, b] of [['', 'K1V'], ['G2V', ''], ['G2V', 'L4']]) expect(resolveMassRatio(null, evidence(a, b), null).q).toBeNull();
-  });
-});
-
-describe('mscMassEvidence', () => {
-  const key = mscPairKey('10000+0000', 'Aa', 'Ab');
-  const lookup = (rows: ReturnType<typeof mscOrbit>[]) =>
-    mscLookup({ orbitsByPair: new Map([[key, { wdsId: '10000+0000', primary: 'Aa', secondary: 'Ab', rows }]]), pairMasses: new Map([[key, mscMasses]]) });
-
-  it('takes the best edition that states both velocities, past a more complete one that states neither', () => {
-    const later = { k1Kms: 2, k2Kms: 3 };
-    const rows = [mscOrbit({ velocities }), mscOrbit({ velocities: later }), mscOrbit({ nodeDeg: 1, inclDeg: 2 })];
-    expect(mscMassEvidence(lookup(rows), key)).toEqual({ velocities: later, mscMasses });
-  });
-
-  it('is empty for a pair the MSC does not list', () => {
-    expect(mscMassEvidence(lookup([mscOrbit()]), mscPairKey('10000+0000', 'Ba', 'Bb'))).toEqual({ velocities: null, mscMasses: null });
   });
 });

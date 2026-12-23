@@ -25,7 +25,10 @@ scripts/binaries/load/
                                the MSC element checks
                                (period, t0, renderable), and which orbit
                                an `a_arcsec` is (mscSemimajorAxis).
-  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS.
+  velocity-amplitudes-pure.ts  VelocityAmplitudes, a double-lined orbit's K1
+                               and K2, as Gaia and the MSC both state them.
+  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS with its velocity
+                               corrections applied, MSC_COMPONENTS.
   curated-pure.ts              The four hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,

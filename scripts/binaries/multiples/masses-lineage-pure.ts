@@ -28,7 +28,7 @@ export const MASSES_CODES = stageCodes(MASSES_LINEAGE.stage, {
   'read.no-type': outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
   'read.unparsed': outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
   'not-read': outcomeCode('Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', retired('7.3.6')),
-  'no-mass-read': outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q came from the orbit or the MSC and whose a is published or not estimated.'),
+  'no-mass-read': outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
 });
 
 export function* massesLineageRows(massReads: ReadonlyMap<MultiplesRecord, MassRead | null>): Generator<LineageRow> {

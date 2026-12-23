@@ -2,15 +2,10 @@
 
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { MassType } from '../components/component-spect-pure';
-import type { MscLookup, MscPairKey, MscPairMasses, VelocityAmplitudes } from '../load/msc-pure';
+import type { MscPairMasses } from '../load/msc-pure';
 import { Q_VIA, SPECT_VIA_DESCRIBES, type QVia } from '../multiples-record-pure';
-import { pickBestMsc } from '../orbits/catalog-elements-pure';
-import { mainSequenceMassFromAbsmag, massFromSpectralClass } from './mass-estimate-pure';
-
-export interface MscMassEvidence {
-  readonly velocities: VelocityAmplitudes | null;
-  readonly mscMasses: MscPairMasses | null;
-}
+import { mainSequenceMassFromAbsmag, massFromSpectralClass, secondaryShare } from './mass-estimate-pure';
+import type { MscMassEvidence } from './msc-mass-evidence-pure';
 
 /** What a pair's q may be read off, besides its orbit. */
 export interface PairMassEvidence extends MscMassEvidence {
@@ -21,52 +16,55 @@ export interface PairMassEvidence extends MscMassEvidence {
   readonly distPc: number | null;
 }
 
-export type MassRatio = { readonly q: number; readonly via: Exclude<QVia, 'none'> } | { readonly q: null; readonly via: 'none' };
-
-/** The pair's velocities come from its best edition among those stating both. */
-export function mscMassEvidence(msc: MscLookup, key: MscPairKey): MscMassEvidence {
-  const doubleLined = (msc.orbitsByPair.get(key)?.rows ?? []).filter((r) => r.velocities !== null);
-  return {
-    velocities: doubleLined.length === 0 ? null : pickBestMsc(doubleLined).velocities,
-    mscMasses: msc.pairMasses.get(key) ?? null,
-  };
+interface RatioOf {
+  readonly q: number;
+  /** The primary's mass where the source gives one, M☉. */
+  readonly primaryMsun: number | null;
 }
 
-/** M₂ / (M₁ + M₂). */
-function secondaryShare(primary: number, secondary: number): number {
-  return secondary / (primary + secondary);
+export type MassRatio = {
+  /** The two spectral types: `fed` q, were tried and gave none, or null where a source ahead of them answered. */
+  readonly types: 'fed' | 'unfed' | null;
+} & ((RatioOf & { readonly via: Exclude<QVia, 'none'> }) | { readonly q: null; readonly primaryMsun: null; readonly via: 'none' });
+
+const ratioOnly = (q: number | null): RatioOf | null => (q === null ? null : { q, primaryMsun: null });
+
+function fromMasses(masses: MscPairMasses | null): RatioOf | null {
+  return masses && { q: secondaryShare(masses.priMsun, masses.secMsun), primaryMsun: masses.priMsun };
 }
 
-function fromTypes(primary: MassType, secondary: MassType): number | null {
-  const m1 = massFromSpectralClass(primary.spect);
-  const m2 = massFromSpectralClass(secondary.spect);
-  return m1 === null || m2 === null ? null : secondaryShare(m1, m2);
+function fromTypes(primary: MassType, secondary: MassType): RatioOf | null {
+  const priMsun = massFromSpectralClass(primary.spect);
+  const secMsun = massFromSpectralClass(secondary.spect);
+  return priMsun === null || secMsun === null ? null : fromMasses({ priMsun, secMsun });
 }
 
-function fromMagnitudes({ mags: { magPri, magSec }, distPc }: PairMassEvidence): number | null {
+function fromMagnitudes({ mags: { magPri, magSec }, distPc }: PairMassEvidence): RatioOf | null {
   if (magPri === null || magSec === null || distPc === null) return null;
   const mass = (mag: number): number => mainSequenceMassFromAbsmag(absoluteMagnitude(mag, distPc));
-  return secondaryShare(mass(magPri), mass(magSec));
+  return fromMasses({ priMsun: mass(magPri), secMsun: mass(magSec) });
 }
 
 /** `fallback` is the q of a pair no source reaches; null leaves it without one. */
 export function resolveMassRatio(published: number | null, ev: PairMassEvidence, fallback: number | null): MassRatio {
   const { velocities, mscMasses, primaryType, secondaryType } = ev;
+  const typeTier = SPECT_VIA_DESCRIBES[secondaryType.via] === 'system' ? 'system_type' : 'spectral_types';
   const typed = fromTypes(primaryType, secondaryType);
-  const ofSystem = SPECT_VIA_DESCRIBES[secondaryType.via] === 'system';
-  const ranked: Record<Exclude<QVia, 'none'>, number | null> = {
-    published,
-    msc_velocities: velocities && secondaryShare(velocities.k2Kms, velocities.k1Kms),
-    msc_masses: mscMasses && secondaryShare(mscMasses.priMsun, mscMasses.secMsun),
-    spectral_types: ofSystem ? null : typed,
+  const ranked: Record<Exclude<QVia, 'none'>, RatioOf | null> = {
+    published: ratioOnly(published),
+    msc_velocities: ratioOnly(velocities && secondaryShare(velocities.k2Kms, velocities.k1Kms)),
+    msc_masses: fromMasses(mscMasses),
+    spectral_types: typeTier === 'spectral_types' ? typed : null,
     magnitudes: fromMagnitudes(ev),
-    system_type: ofSystem ? typed : null,
-    default: fallback,
+    system_type: typeTier === 'system_type' ? typed : null,
+    default: ratioOnly(fallback),
   };
+  let types: MassRatio['types'] = null;
   for (const via of Q_VIA) {
     if (via === 'none') continue;
-    const q = ranked[via];
-    if (q !== null) return { q, via };
+    const found = ranked[via];
+    if (via === typeTier) types = found === null ? 'unfed' : 'fed';
+    if (found !== null) return { ...found, via, types };
   }
-  return { q: null, via: 'none' };
+  return { q: null, primaryMsun: null, via: 'none', types };
 }

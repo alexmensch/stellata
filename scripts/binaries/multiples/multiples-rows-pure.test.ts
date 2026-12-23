@@ -98,6 +98,12 @@ describe('orbitFields — the estimated-element backstops', () => {
     expect(orbitFields(visual(null), evidence('G2V', '')).fields.aAU).toBeNull();
   });
 
+  it('sizes a by the masses q came from, ahead of the primary\'s type', () => {
+    const f = orbitFields(nss(), evidence('G2V', '', { mscMasses: { priMsun: 6, secMsun: 2 } }));
+    expect(f.fields.aAU).toBeCloseTo(2, 9);
+    expect(f.masses).toEqual({ primary: null, secondary: null });
+  });
+
   it('estimates no withheld a without a q to split the mass by', () => {
     const visual = { orbitVia: 'orb6' as const, elements: elements({ a: { kind: 'withheld_overweight', au: 567 } }) };
     expect(orbitFields(visual, evidence('', '')).fields).toMatchObject({ aAU: null, aVia: 'none' });
@@ -108,7 +114,7 @@ describe('orbitFields — the masses read', () => {
   const nss = (over: Parameters<typeof elements>[0] = {}) => ({ orbitVia: 'gaia_nss' as const, elements: elements(over) });
   const reads = (m: PairMassReads) => [m.primary && [m.primary.mass.kind, m.primary.q, m.primary.a], m.secondary && [m.secondary.mass.kind, m.secondary.q, m.secondary.a]];
 
-  it('reads both sides for the q backfill and the primary again for the Kepler a', () => {
+  it('reads both sides for q and the primary again for the Kepler a', () => {
     expect(reads(orbitFields(nss(), evidence('G2V', 'K1V')).masses)).toEqual([['main_sequence', 'fed', 'fed'], ['main_sequence', 'fed', null]]);
   });
 

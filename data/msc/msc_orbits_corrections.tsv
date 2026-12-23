@@ -1,0 +1,9 @@
+wds_id	syst	per	k1_kms	k2_kms	evidence
+# msc_orbits.tsv rows whose K1 and K2 sit on the wrong stars: `k1_kms` is the
+# velocity of `syst`'s first component, and these rows state its second's.
+# Each is settled by the close pair's own orbit: m1 + m2 >= 1.036e-7 (K1 + K2)^3 P (1 - e^2)^1.5.
+# The loader hard-fails on a row naming no orbit or restating the cell it corrects.
+19155-2515	A,B	7319.0	13.8	10.0	The close pair Ba,Bb is at least 3.33 Msun by its own orbit; the outer orbit totals 6.70 Msun, of which K1 = A gives B 2.81 and K1 = B gives it 3.88.
+21186+1134	A,B	28685.0	6.13	13.95	The close pair Aa,Ab is at least 1.03 Msun by its own orbit; the outer orbit totals 3.19 Msun, of which K1 = A gives A 0.97 and K1 = B gives it 2.22, the MSC's own mass.
+22388+4419	A,B	10957.2998	8.4	5.9	The close pair Ba,Bb is 1.94 Msun by its own orbit; the outer orbit totals 2.89 Msun, of which K1 = A gives B 1.19 and K1 = B gives it 1.69.
+22388+4419	A,B	30.127	8.6	6.06	Tokovinin & Latham 2017 (arXiv:1702.07905) Table 2 designates this orbit "HDO 295 B,A", so K1 is B's; as A's it would make Ba,Bb 1.26 Msun against the 1.94 of its own orbit.

@@ -155,7 +155,7 @@ describe('attachStage6 — q and the estimated elements', () => {
 
   it('reads the MSC\'s masses under the secondary\'s re-anchored token (Aa1,2)', () => {
     const { rows } = runStage6([{ ...unlit, pair: { ...unlit.pair, components: 'Aa1,2' }, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices({
-      msc: { pairMasses: new Map([[mscPairKey('WDS-1', 'Aa1', 'Aa2'), { priMsun: 3, secMsun: 1 }]]) },
+      msc: { massesBySystem: new Map([['WDS-1', { velocities: [], masses: [{ sides: ['Aa1', 'Aa2'], periodDays: orb6Visual.pDays, states: { priMsun: 3, secMsun: 1 } }] }]]) },
     }));
     expect(rows.map((r) => [r.q, r.qVia])).toEqual([[0.25, 'msc_masses'], [0.25, 'msc_masses']]);
   });

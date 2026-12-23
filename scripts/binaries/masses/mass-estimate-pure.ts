@@ -180,3 +180,8 @@ export function mainSequenceMassFromAbsmag(mv: number): number {
   const above = Math.min(below + 1, MS_MASS_BY_SUBTYPE.length - 1);
   return MS_MASS_BY_SUBTYPE[below] + (at - below) * (MS_MASS_BY_SUBTYPE[above] - MS_MASS_BY_SUBTYPE[below]);
 }
+
+/** q = M₂ / (M₁ + M₂). Two orbital velocities give it with the sides exchanged: the slower star is the heavier. */
+export function secondaryShare(primary: number, secondary: number): number {
+  return secondary / (primary + secondary);
+}

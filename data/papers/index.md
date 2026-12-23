@@ -2174,6 +2174,8 @@ ApJS 235, 6 · [doi:10.3847/1538-4365/aaa1a5](https://doi.org/10.3847/1538-4365/
 | MSC: hierarchical systems with three or more components (VizieR J/ApJS/235/6 systems/orbits/catalog tables) |  | verified | p. 1, abstract; p. 3-5, Sect. 3, Tables 1-5 | “The catalog of hierarchical stellar systems with three or more components is an update of the” |
 | Prim/Sec/Parent hierarchy labels; '*' = root, 't' = trapezium |  | verified | p. 4, Table 2 note a; Sect. 3.3 | “Two special symbols are used: * means root (system at the highest hierarchical level); t means trapezium-type, non-hierarchical system.” |
 | Orbit T0 is a Besselian year when P is in years, JD−2400000 when P is in days |  | verified | p. 5, Table 4 note a | “a Besselian year if P in years, JD−2400000 if P in days.” |
+| Mass codes: r original publication, v absolute magnitude, a spectral type or colour, s sum over a subsystem, q primary's mass and SB2 mass ratio, m minimum secondary mass of an SB1 |  | verified | p. 4, Table 2 note e | “m – minimum secondary mass for SB1.” |
+| Two adjacent levels of a stable hierarchy with coplanar orbits differ in period by more than this factor (after Mardling & Aarseth 2001); every hierarchy with measured periods obeys it | P_out/P_in > 4.7 | verified | p. 8, Sect. 5.1 | “Mardling & Aarseth (2001) requires that in stable hierarchies with coplanar orbits Pout /Pin > 4.7.” |
 
 <a id="tomasko2008"></a>
 ### Tomasko 2008a — A model of Titan's aerosols based on measurements made inside the atmosphere

@@ -26,11 +26,14 @@ scripts/binaries/masses/
                                    cannot read); massFromSpectralClass,
                                    its mass alone;
                                    mainSequenceMassFromAbsmag, a dwarf's
-                                   mass from M_V.
-  mass-ratio-pure.ts (+ test)      resolveMassRatio, an orbit pair's q and
-                                   which source gave it (#the-mass-ratio);
-                                   mscMassEvidence, what the MSC states for
-                                   a pair.
+                                   mass from M_V; secondaryShare, q off two
+                                   masses.
+  mass-ratio-pure.ts (+ test)      resolveMassRatio, an orbit pair's q, which
+                                   source gave it, and the primary's mass by
+                                   that source (#the-mass-ratio).
+  msc-mass-evidence-pure.ts        mscMassEvidence, what the MSC states for
+    (+ test)                       one drawn orbit
+                                   (#which-msc-row-describes-an-orbit).
   pair-masses.ts                   pairMasses: both sides summed, an
                                    unparseable type at
                                    UNKNOWN_COMPONENT_MASS_MSUN.
@@ -46,9 +49,9 @@ the `q_via` column:
 
 | `q_via` | q read off |
 | --- | --- |
-| `published` | the orbit's own solution (Gaia NSS `EclipsingSpectro`) |
-| `msc_velocities` | K₁ / (K₁ + K₂), the two stars' line-of-sight velocity amplitudes, from the most complete MSC edition stating both (`pickBestMsc`) |
-| `msc_masses` | the MSC's two mass estimates |
+| `published` | the orbit's own Gaia NSS solution: `EclipsingSpectro`'s mass ratio, `SB2` / `SB2C`'s two velocity amplitudes |
+| `msc_velocities` | K₁ / (K₁ + K₂), the two stars' line-of-sight velocity amplitudes, from the most complete MSC edition of the orbit stating both (`pickBestMsc`) |
+| `msc_masses` | the MSC's two mass estimates, neither a lower limit ([Mass codes](/data/msc/README.md#mass-codes)) |
 | `spectral_types` | both spectral types, the secondary's its own |
 | `magnitudes` | the pair's two magnitudes at its distance, each read as a main-sequence dwarf's M_V (`spectralFromAbsmag`), then the main-sequence table |
 | `system_type` | both spectral types, the secondary's the system's |
@@ -57,22 +60,49 @@ the `q_via` column:
 
 `SPECT_VIA_DESCRIBES` says which types are the system's: one read through a
 Gaia source another star holds too, or AT-HYG's one string per system. Such a
-type gives a secondary its primary's mass, so q = 0.5 whatever the pair is.
+type compares the primary with the blend it is part of: q is 0.5 where both
+sides wear it, and off by the companion's light where the primary has its own.
 Only the secondary's is asked, since a blend's type is mostly its primary's.
 
-Median |q error| against K₁ / (K₁ + K₂), over the 182 pairs with both types
-and magnitudes (2026-12-23), which is what the order rests on:
+Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 199 orbit pairs with
+both types and magnitudes, joined as the build joins them (2026-12-23):
 
-| Secondary's type | Types | Magnitudes | MSC masses |
-| --- | --- | --- | --- |
-| its own | 0.021 | 0.026 | 0.006 |
-| through a shared Gaia source | 0.110 | 0.061 | 0.012 |
-| AT-HYG's | 0.039 | 0.014 | 0.002 |
+| Secondary's type | Pairs | Types | Magnitudes | MSC masses |
+| --- | --- | --- | --- | --- |
+| its own | 89 | 0.018 | 0.021 | 0.004 |
+| through a shared Gaia source | 29 | 0.111 | 0.068 | 0.009 |
+| AT-HYG's | 81 | 0.040 | 0.014 | 0.002 |
 
-The MSC's figure is partly circular, since it takes some masses from the same
-velocities: on 32 pairs it apparently does not, 0.014 against the magnitudes'
-0.019. Magnitudes misread an evolved star, whose light says more mass than it
+The MSC's figure is partly circular, since code `q` masses come from the same
+velocities: over the 34 pairs it codes `v` or `a` on both sides, 0.014 against the
+magnitudes' 0.020. All 199 are double-lined, so the table says nothing of a
+faint companion's pair. Magnitudes misread an evolved star, whose light says more mass than it
 has (Polaris Ab: 0.33, against the MSC's 0.11), and are not corrected for dust.
+
+The primary's mass by the source that gave q also sizes a Kepler a, so the two
+never rest on different masses for one star; velocities and `published` give
+only the ratio, and a then reads the primary's spectral type.
+
+## Which MSC row describes an orbit
+
+The MSC and WDS letter the levels of a hierarchy differently, and
+`mapMscLabels` does not always line them up: Castor's `Ca,Cb` (P 0.81 d) maps to
+the MSC's 54-year `Cab,Cc`. So `mscMassEvidence` finds a row by the drawn orbit's
+period, the velocities and the masses each on their own:
+
+1. the pair's own label, within `SAME_ORBIT_PERIOD_RATIO` (1.1) — where the
+   agreement of the 1,626 labelled pairs stops being steep;
+2. else another label sharing a top letter with the pair, within the same ratio;
+3. else its own label within `NESTED_ORBIT_PERIOD_RATIO` (4.7), the closest two
+   nested orbits can be and stay stable
+   ([Tokovinin 2018](/data/papers/index.md#tokovinin2018) § 5.1), so a wide pair's revised period keeps
+   its row and another level's never passes.
+
+Nothing within those, or no period on either side, is no evidence, and the next
+source answers. A row naming the pair the other way round has its sides
+exchanged. Four K₁ / K₂ rows printed on the wrong stars are corrected in
+`data/msc/msc_orbits_corrections.tsv`, and `../build-binaries.test.ts` fails on
+any pair whose velocities mirror its masses.
 
 ## The main-sequence anchors are an open decision
 

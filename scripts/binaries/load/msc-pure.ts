@@ -2,6 +2,8 @@
 
 import { DAYS_PER_JULIAN_YEAR } from '../../../src/astro-core/astronomy-constants';
 import { plausibleTruncatedJd, yearElseTruncatedJd } from '../epochs-pure';
+import { positivePair, velocityAmplitudes, type VelocityAmplitudes } from './velocity-amplitudes-pure';
+import { applyCellSets, evidenceOf } from '../../util/tsv/cell-corrections-pure';
 import { readTable } from '../../util/tsv/table-pure';
 import type { Declared } from '../../util/sources/source';
 import { withGroupOrigins, type GroupRowRef, type LinedRow, type RowKeyed } from '../../util/sources/row-ref-pure';
@@ -14,6 +16,7 @@ export interface MscSystemRow {
   readonly prim: string;
   readonly sec: string;
   readonly parent: string;
+  readonly periodDays: number | null;
   readonly obsType: string;
   readonly vmag1: number | null;
   readonly spt1: string;
@@ -22,16 +25,23 @@ export interface MscSystemRow {
   readonly masses: MscPairMasses | null;
 }
 
-/** The MSC's two mass estimates, M☉; only ever both, both positive. */
+/** Both positive, neither a lower limit: /data/msc/README.md#mass-codes */
 export interface MscPairMasses {
   readonly priMsun: number;
   readonly secMsun: number;
 }
 
-/** The radial-velocity semi-amplitudes of a double-lined pair, km/s; only ever both, both positive. */
-export interface VelocityAmplitudes {
-  readonly k1Kms: number;
-  readonly k2Kms: number;
+/** What one MSC row states of a pair's masses, and which orbit it says it of. */
+export interface MscMassRow<T> {
+  /** The pair's sides as WDS tokens, or the MSC's own label where it maps to none. */
+  readonly sides: readonly [primary: string, secondary: string];
+  readonly periodDays: number | null;
+  readonly states: T;
+}
+
+export interface MscSystemMasses {
+  readonly velocities: readonly MscMassRow<MscOrbitRow & { readonly velocities: VelocityAmplitudes }>[];
+  readonly masses: readonly MscMassRow<MscPairMasses>[];
 }
 
 /** One MSC orbit. `t0` carries no unit flag: a Besselian year (read as
@@ -98,7 +108,8 @@ export interface MscPairMags {
 export interface MscLookup {
   readonly orbitsByPair: ReadonlyMap<MscPairKey, MscPairOrbits>;
   readonly pairMags: ReadonlyMap<MscPairKey, MscPairMags>;
-  readonly pairMasses: ReadonlyMap<MscPairKey, MscPairMasses>;
+  /** By WDS id: every row stating velocities or masses, its labels mapped or not. */
+  readonly massesBySystem: ReadonlyMap<string, MscSystemMasses>;
   /** The MK type of one component. */
   readonly spectByComp: ReadonlyMap<ComponentKey, string>;
   readonly nOrbitsUnmapped: number;
@@ -110,6 +121,8 @@ export const MSC_ROOT_PARENT_LABELS: ReadonlySet<string> = new Set(['*', 't', 'X
 
 /** A year reading is at most this; a larger `t0` can only be a truncated JD. */
 export const MSC_T0_YEAR_MAX = 3000.0;
+/** `Mass2` of a single-lined binary is only the least it can be. */
+export const MSC_MINIMUM_MASS_CODE = 'm';
 declare const MSC_PAIR: unique symbol;
 /** An MSC pair by the WDS tokens of its sides, in order. */
 export type MscPairKey = string & { readonly [MSC_PAIR]: true };
@@ -118,27 +131,24 @@ export function mscPairKey(wdsId: string, primary: string, secondary: string): M
   return `${wdsId}\t${primary}\t${secondary}` as MscPairKey;
 }
 
-/** Two cells that mean something only together: null unless both are positive. */
-function positivePair(a: number | null, b: number | null): readonly [number, number] | null {
-  return a !== null && b !== null && a > 0 && b > 0 ? [a, b] : null;
-}
-
 function orEmpty(v: string | null): string {
   return v ?? '';
 }
 
 export function parseMscSystems(text: string, from: Declared): MscSystemRow[] {
   const out: MscSystemRow[] = [];
-  const columns = ['wds_id', 'prim', 'sec', 'parent', 'obs_type', 'vmag1', 'spt1', 'vmag2', 'spt2', 'mass1_msun', 'mass2_msun'] as const;
+  const columns = ['wds_id', 'prim', 'sec', 'parent', 'obs_type', 'vmag1', 'spt1', 'vmag2', 'spt2', 'per', 'per_unit', 'mass1_msun', 'mass1_code', 'mass2_msun', 'mass2_code'] as const;
   for (const row of readTable({ ...from, columns }, text)) {
     const wdsId = row.text('wds_id');
     const prim = row.text('prim');
     const sec = row.text('sec');
     if (wdsId === null || prim === null || sec === null) continue;
-    const masses = positivePair(row.float('mass1_msun'), row.float('mass2_msun'));
+    const lowerLimit = [row.text('mass1_code'), row.text('mass2_code')].includes(MSC_MINIMUM_MASS_CODE);
+    const masses = lowerLimit ? null : positivePair(row.float('mass1_msun'), row.float('mass2_msun'));
     out.push({
       wdsId, prim, sec,
       parent: orEmpty(row.text('parent')),
+      periodDays: daysOf(row.float('per'), orEmpty(row.text('per_unit'))),
       obsType: orEmpty(row.text('obs_type')),
       vmag1: row.float('vmag1'),
       spt1: orEmpty(row.text('spt1')),
@@ -160,7 +170,6 @@ export function parseMscOrbits(text: string, from: Declared & RowKeyed<MscOrbitK
     const syst = row.text('syst');
     if (wdsId === null || syst === null) continue;
     const note = orEmpty(row.text('note'));
-    const velocities = positivePair(row.float('k1_kms'), row.float('k2_kms'));
     out.push({ line: row.line, key: { wdsId, syst }, row: {
       wdsId, syst,
       per: row.float('per'),
@@ -171,11 +180,55 @@ export function parseMscOrbits(text: string, from: Declared & RowKeyed<MscOrbitK
       nodeDeg: row.float('node_deg'),
       longpDeg: row.float('longp_deg'),
       inclDeg: row.float('incl_deg'),
-      velocities: velocities && { k1Kms: velocities[0], k2Kms: velocities[1] },
+      velocities: velocityAmplitudes(row.float('k1_kms'), row.float('k2_kms')),
       note,
     } });
   }
   return withGroupOrigins(from, out);
+}
+
+export interface MscVelocityCorrection {
+  /** The corrected row, as `velocityRowKey` keys it. */
+  readonly key: string;
+  readonly velocities: VelocityAmplitudes;
+}
+
+/** One printed orbit: a pair's editions differ in period. */
+function velocityRowKey(wdsId: string, syst: string, per: number | null): string {
+  return `${wdsId}/${syst}/${per ?? ''}`;
+}
+
+export function parseMscVelocityCorrections(text: string, from: Declared): MscVelocityCorrection[] {
+  const out: MscVelocityCorrection[] = [];
+  for (const row of readTable({ ...from, columns: ['wds_id', 'syst', 'per', 'k1_kms', 'k2_kms', 'evidence'] as const, comments: true }, text)) {
+    const key = velocityRowKey(row.requiredText('wds_id'), row.requiredText('syst'), row.float('per'));
+    evidenceOf(row, 'evidence', key);
+    out.push({ key, velocities: velocityAmplitudes(row.float('k1_kms'), row.float('k2_kms')) ?? row.fail(`row ${key} states no pair of positive velocities`) });
+  }
+  return out;
+}
+
+const VELOCITY_CELLS = { k1_kms: 'k1Kms', k2_kms: 'k2Kms' } as const satisfies Record<string, keyof VelocityAmplitudes>;
+
+/** /scripts/util/tsv/README.md#cell-corrections */
+export function applyMscVelocityCorrections(
+  rows: readonly MscOrbitRow[], corrections: readonly MscVelocityCorrection[], { file }: Declared,
+): MscOrbitRow[] {
+  const stated = (r: MscOrbitRow): VelocityAmplitudes => {
+    if (r.velocities === null) throw new Error(`${file}: row ${velocityRowKey(r.wdsId, r.syst, r.per)} corrects an orbit stating no velocities`);
+    return r.velocities;
+  };
+  const cells = Object.keys(VELOCITY_CELLS) as (keyof typeof VELOCITY_CELLS)[];
+  return applyCellSets(
+    rows,
+    corrections.flatMap(({ key, velocities }) => cells.map((cell) => ({ key, cell, value: String(velocities[VELOCITY_CELLS[cell]]) }))),
+    {
+      file, target: 'MSC orbit',
+      keyOf: (r) => velocityRowKey(r.wdsId, r.syst, r.per),
+      get: (r, cell) => String(stated(r)[VELOCITY_CELLS[cell]]),
+      with: (r, cell, value) => ({ ...r, velocities: { ...stated(r), [VELOCITY_CELLS[cell]]: Number(value) } }),
+    },
+  );
 }
 
 export function parseMscComponents(text: string, from: Declared): MscComponentRow[] {
@@ -243,6 +296,29 @@ export function mapMscLabels(pairRows: readonly MscSystemRow[]): Map<string, str
   return mapping;
 }
 
+function massesBySystem(
+  systems: readonly MscSystemRow[], orbits: readonly MscOrbitRow[], tokenOf: (wdsId: string, label: string) => string | undefined,
+): Map<string, MscSystemMasses> {
+  const out = new Map<string, { velocities: MscSystemMasses['velocities'][number][]; masses: MscMassRow<MscPairMasses>[] }>();
+  const of = (wdsId: string) => {
+    const entry = out.get(wdsId) ?? { velocities: [], masses: [] };
+    out.set(wdsId, entry);
+    return entry;
+  };
+  const sidesOf = (wdsId: string, primary: string, secondary: string) =>
+    [tokenOf(wdsId, primary) ?? primary, tokenOf(wdsId, secondary) ?? secondary] as const;
+  for (const { wdsId, prim, sec, periodDays, masses } of systems) {
+    if (masses !== null) of(wdsId).masses.push({ sides: sidesOf(wdsId, prim, sec), periodDays, states: masses });
+  }
+  for (const row of orbits) {
+    const { velocities } = row;
+    const [primary, secondary, ...rest] = row.syst.split(',').map((l) => l.trim());
+    if (velocities === null || secondary === undefined || rest.length > 0) continue;
+    of(row.wdsId).velocities.push({ sides: sidesOf(row.wdsId, primary, secondary), periodDays: mscPeriodDays(row), states: { ...row, velocities } });
+  }
+  return out;
+}
+
 export function buildMscLookup(
   systems: readonly MscSystemRow[],
   orbits: readonly MscOrbitRow[],
@@ -275,7 +351,6 @@ export function buildMscLookup(
   }
 
   const pairMags = new Map<MscPairKey, MscPairMags>();
-  const pairMasses = new Map<MscPairKey, MscPairMasses>();
   const spectByComp = new Map<ComponentKey, string>();
   for (const row of systems) {
     const primary = tokenOf(row.wdsId, row.prim);
@@ -285,7 +360,6 @@ export function buildMscLookup(
     if ((row.vmag1 !== null || row.vmag2 !== null) && !pairMags.has(key)) {
       pairMags.set(key, { vmagPri: row.vmag1, vmagSec: row.vmag2 });
     }
-    if (row.masses !== null && !pairMasses.has(key)) pairMasses.set(key, row.masses);
     for (const [token, spt] of [[primary, row.spt1], [secondary, row.spt2]] as const) {
       const compKey = componentKey(row.wdsId, token);
       if (spt && isComponentToken(token) && !spectByComp.has(compKey)) spectByComp.set(compKey, spt);
@@ -294,16 +368,23 @@ export function buildMscLookup(
   for (const row of components) {
     if (row.spt && isComponentToken(row.comp)) spectByComp.set(componentKey(row.wdsId, row.comp), row.spt);
   }
-  return { orbitsByPair, pairMags, pairMasses, spectByComp, nOrbitsUnmapped };
+  return { orbitsByPair, pairMags, massesBySystem: massesBySystem(systems, orbits, tokenOf), spectByComp, nOrbitsUnmapped };
 }
 
 /** `per` in days; null for an unknown unit or a non-positive period — no
  *  orbit beats one at the wrong time scale. */
 export function mscPeriodDays(row: MscOrbitRow): number | null {
-  if (row.per === null || row.per <= 0.0) return null;
-  if (row.perUnit === 'd') return row.per;
-  if (row.perUnit === 'y') return row.per * DAYS_PER_JULIAN_YEAR;
-  return null;
+  return daysOf(row.per, row.perUnit);
+}
+
+/** The MSC's four period units (/data/msc/README.md). */
+const DAYS_PER_UNIT = new Map([
+  ['d', 1], ['y', DAYS_PER_JULIAN_YEAR], ['k', 1e3 * DAYS_PER_JULIAN_YEAR], ['M', 1e6 * DAYS_PER_JULIAN_YEAR],
+]);
+
+function daysOf(per: number | null, unit: string): number | null {
+  const days = DAYS_PER_UNIT.get(unit);
+  return per === null || per <= 0.0 || days === undefined ? null : per * days;
 }
 
 /** MSC's periastron epoch as an absolute JD: a plausible year through the
