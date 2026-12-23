@@ -32,6 +32,7 @@ export interface RecordOptions {
 
 export type RecordOutcome =
   | { readonly kind: 'fresh' }
+  | { readonly kind: 'settled' }
   | { readonly kind: 'recorded'; readonly record: ManualRecord }
   | { readonly kind: 'partial' }
   | { readonly kind: 'failed'; readonly reason: string };
@@ -143,25 +144,21 @@ async function withHeldStep<T>(
 
 export type OweOutcome =
   | { readonly kind: 'owed' }
-  | { readonly kind: 'settled' }
   | { readonly kind: 'refused'; readonly reason: string };
 
-/** Marks a pull's record as owing a re-pull for the request it would send now, or clears a mark that owes nothing. Runs no step. */
+/** Marks a pull's record as owing a re-pull for the request it would send now. Runs no step. */
 export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 'root' | 'step' | 'log'> & { readonly bead: string }): Promise<OweOutcome> {
   return withHeldStep(loaded, options, ({ resolved: { step, outputs }, tree, described: now, land }): OweOutcome => {
     if (now === null || !mayOwe(now)) return { kind: 'refused', reason: 'only a pull that SIMBAD answers for a derived request may be owed' };
     const read = readManualRecord(step, tree.manualStamp(step.name));
     if (read.kind !== 'read' || read.record.kind !== 'pull') return { kind: 'refused', reason: 'it has no readable record of a pull' };
-    const { owed: _, ...pulled } = read.record;
     const freshness = manualFreshness(step, outputs, tree, now);
     const changed = freshness.kind === 'stale' ? freshness.changed : [];
-    const beyond = changed.filter((c) => c.kind !== 'request' && c.kind !== 'not-owed');
-    if (beyond.length > 0) return { kind: 'refused', reason: `more than its request moved: ${beyond.map(describeChange).join(', ')}` };
+    const beyond = changed.filter((c) => c.kind !== 'request');
+    if (beyond.length > 0) return { kind: 'refused', reason: `its record is stale beyond its request: ${beyond.map(describeChange).join(', ')}` };
     if (freshness.kind === 'fresh') return { kind: 'refused', reason: 'it is fresh, so nothing is owed' };
-    const settles = changed.some((c) => c.kind === 'not-owed');
-    const landed = land(settles ? pulled : { ...pulled, owed: { request: requestHash(now.request), bead: options.bead } });
-    if (landed.kind === 'failed') return { kind: 'refused', reason: landed.reason };
-    return { kind: settles ? 'settled' : 'owed' };
+    const landed = land({ ...read.record, owed: { request: requestHash(now.request), bead: options.bead } });
+    return landed.kind === 'failed' ? { kind: 'refused', reason: landed.reason } : { kind: 'owed' };
   });
 }
 
@@ -169,7 +166,17 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
   return withHeldStep(loaded, options, async ({ resolved, tree, described, land }): Promise<RecordOutcome> => {
     const { step } = resolved;
     const partial = options.args.length > 0;
-    if (!partial && !options.force && manualFreshness(step, resolved.outputs, tree, described).kind === 'fresh') return { kind: 'fresh' };
+    if (!partial && !options.force) {
+      const freshness = manualFreshness(step, resolved.outputs, tree, described);
+      if (freshness.kind === 'fresh') return { kind: 'fresh' };
+      const settled = freshness.kind === 'stale' && freshness.changed.every((c) => c.kind === 'not-owed')
+        ? readManualRecord(step, tree.manualStamp(step.name)) : null;
+      if (settled?.kind === 'read' && settled.record.kind === 'pull') {
+        const { owed: _, ...pulled } = settled.record;
+        const landed = land(pulled);
+        return landed.kind === 'failed' ? landed : { kind: 'settled' };
+      }
+    }
     const reads = await runAndRead(resolved, described, options, tree);
     if (typeof reads === 'string') return { kind: 'failed', reason: reads };
     if (partial) return { kind: 'partial' };

@@ -322,7 +322,7 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     expect(fresh(step)).toBe('owed');
   });
 
-  it('stales a mark whose request moved back to the pulled one, and clears it', async () => {
+  it('stales a mark whose request moved back to the pulled one, and the pull\'s own command clears it, pulling nothing', async () => {
     const step = await pulledFor('a');
     const pulled = stamp(step.name);
     write('manifest.tsv', 'a b');
@@ -331,7 +331,8 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     const tree = pipelineTree(root);
     expect(manualFreshness(step, { files: [at('keyed.tsv')], families: [] }, tree, manualDescription(step, tree)))
       .toEqual({ kind: 'stale', changed: [{ kind: 'not-owed' }] });
-    expect(await owe(step)).toEqual({ kind: 'settled' });
+    write('steps/keyed.py', readFileSync(at('steps/keyed.py'), 'utf8').replace(/^Path.*write_text.*$/m, 'sys.exit("it pulled")'));
+    expect(await record([step], step.name)).toEqual({ kind: 'settled' });
     expect(stamp(step.name)).toEqual(pulled);
   });
 
@@ -341,11 +342,11 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     await owe(step);
     keyed('SIMBAD-Harvard', 'Q2');
     expect(fresh(step)).toBe('stale');
-    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'more than its request moved: (query)' });
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: (query)' });
     keyed();
     write('keyed.tsv', 'invented');
     expect(fresh(step)).toBe('stale');
-    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'more than its request moved: keyed.tsv' });
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: keyed.tsv' });
   });
 
   it('refuses a fresh pull, and a pull another archive answers', async () => {

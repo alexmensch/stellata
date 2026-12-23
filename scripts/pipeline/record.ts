@@ -13,9 +13,6 @@ async function owe(loaded: LoadedTable, step: string, bead: string): Promise<num
     case 'owed':
       console.log(`! ${step} owed: note the request lines that changed on ${bead}`);
       return 0;
-    case 'settled':
-      console.log(`· ${step} owes nothing: its request is the pulled one again`);
-      return 0;
     case 'refused':
       console.error(`✗ ${step} may not be owed: ${outcome.reason}; its record is unchanged`);
       return 1;
@@ -52,6 +49,9 @@ export async function main(): Promise<number> {
   switch (outcome.kind) {
     case 'fresh':
       console.log(`· ${step} fresh: its record matches its inputs, query and outputs (--force re-runs it)`);
+      return 0;
+    case 'settled':
+      console.log(`· ${step} owes nothing, its request being the pulled one again: mark cleared, nothing pulled`);
       return 0;
     case 'recorded':
       console.log(`✓ ${step} recorded`);

@@ -152,7 +152,8 @@ owes the re-pull. The rest of the record stays as the last real run left it.
   input or output stales the pull as ever; run `--owe` again for a moved
   request.
 - A real run rewrites the record without it. A mark left when the request has
-  moved back to the pulled one stales the pull, and `--owe` then clears it.
+  moved back to the pulled one stales the pull, and `pnpm run <pull>` then
+  clears it without a query.
 - **Until the re-pull, a fresh build no longer means every key was asked.** A
   record whose key is new falls to the next tier of its cascade and nothing
   names it. So the change that owes a pull notes on the bead the request lines
@@ -356,8 +357,8 @@ The table's own files are in [step-table/](step-table/README.md#files).
   throws rather than guess. `seedSteps` is `build:data`'s selection.
 - `record.ts` / `record-step.ts` (+ test) — [Recording a manual
   step](#recording-a-manual-step--recordts): `recordStep` and the
-  `RecordOutcome` union (`fresh`, `recorded`, `partial`, `failed`);
-  `owePull` and its `OweOutcome` (`owed`, `settled`, `refused`).
+  `RecordOutcome` union (`fresh`, `settled`, `recorded`, `partial`, `failed`);
+  `owePull` and its `OweOutcome` (`owed`, `refused`).
 - `manual-step-fixture.ts` — test support: `tsManualFixture` writes a
   TypeScript pull or bake and its outputs module under a fixture root and
   hands back its `record()` and `freshness()`, for every suite that records
