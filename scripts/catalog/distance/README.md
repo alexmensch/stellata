@@ -93,8 +93,8 @@ scripts/catalog/distance/
 `direction-cascade.ts` resolves every row's sky direction on ICRS axes at
 the J2016.0 scene epoch — every tier propagates its own solution there, so
 the epoch of the output is the scene's, never the source's — through the
-same trust cascade the binaries pipeline implements in
-`scripts/binaries/astrometry/routes-pure.ts`, sharing its thresholds
+one trust cascade, which the binaries' Stage 3 calls too
+(`scripts/binaries/astrometry/routes-pure.ts`). Its thresholds
 (RUWE > 1.4, ipd_frac_multi_peak > 2%, |ΔPM| > 50 mas/yr, companion ≤ 5″):
 
 | Route | Gate | Rows |

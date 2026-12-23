@@ -6,11 +6,14 @@ import { buildIndices, parseCcdmIndex, scrubAthygGaia, type IndexInputs } from '
 import { FIXTURE, athygRow, gaia5pRow } from './load-fixture';
 import type { AthygRow } from './athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { emptyGlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import { astrometryMap } from '../resolve/resolve-fixture';
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
-    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, hipToGliese: new Map(), srcToGliese: new Map(), tycToGaia: new Map(), srcToNss: new Map(),
+    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() },
+    tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), tycToGaia: new Map(), srcToNss: new Map(),
     srcToAstrometry: new Map(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(), athygGaiaMagRejected: [],
     msc: buildMscLookup([], [], []),

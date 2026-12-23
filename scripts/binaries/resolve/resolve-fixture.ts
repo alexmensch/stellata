@@ -1,7 +1,11 @@
 // Test-only builders for Stage 2's inputs and records.
 
-import type { GlieseMeasurement, ManifestHds } from '../load/manifest-stars-pure';
+import type { ManifestDesignations, ManifestHds } from '../load/manifest-stars-pure';
 import type { AthygRow } from '../load/athyg-pure';
+import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
+import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
@@ -37,8 +41,11 @@ export function indices(over: {
   hipToGaia?: ReadonlyMap<number, string>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
-  hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
-  srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
+  manifestDesignations?: Partial<ManifestDesignations>;
+  tycho2?: ReadonlyMap<string, Tycho2Row>;
+  cns5?: ReadonlyMap<string, Cns5Astrometry>;
+  gliese?: GlieseIndex;
+  simbadValues?: SimbadValueIndex;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
@@ -54,8 +61,11 @@ export function indices(over: {
     hipToGaia: over.hipToGaia ?? new Map(),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
-    hipToGliese: over.hipToGliese ?? new Map(),
-    srcToGliese: over.srcToGliese ?? new Map(),
+    manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
+    tycho2: over.tycho2 ?? new Map(),
+    cns5: over.cns5 ?? new Map(),
+    gliese: over.gliese ?? emptyGlieseIndex(),
+    simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
     srcToAstrometry: over.srcToAstrometry ?? new Map(),

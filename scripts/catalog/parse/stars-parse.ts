@@ -77,7 +77,6 @@ import {
 } from '../photometry/v-magnitude-pure';
 import {
   emptyGlieseIndex,
-  lookupGliese,
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
@@ -391,7 +390,6 @@ export function rowResolver({
     const tycho2Row = simbadKeys.tyc !== null
       ? directions.tycho2.get(simbadKeys.tyc) ?? null
       : null;
-    const glieseRow = lookupGliese(gliese, simbadKeys.gl);
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
@@ -402,7 +400,7 @@ export function rowResolver({
         gaia: gaiaRow,
         hip2: hip !== null ? directions.hip2.get(hip) ?? null : null,
         cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.parallax ?? null,
-        gliese: glieseRow,
+        gliese: lookupGlieseOwnRow(gliese, simbadKeys.gl),
         simbad: simbadRow?.parallax ?? null,
         pairMember: lookupPairMemberParallax(
           pairMemberParallax, gaiaSourceId, hip,

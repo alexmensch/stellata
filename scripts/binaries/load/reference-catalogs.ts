@@ -22,7 +22,7 @@ import {
 } from './curated-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
-  buildIndices, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
+  buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
 } from './indices-pure';
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
@@ -46,7 +46,11 @@ import { addMagnitudeTermAstrometry } from '../../catalog/membership/magnitude-t
 import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/magnitude-term-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import { GLIESE } from '../../catalog/gliese-source';
-import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { CNS5 } from '../../catalog/classic-ids/cns5-source';
+import { cns5AstrometryByGj, type Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
+import { SIMBAD_VALUES } from '../../catalog/simbad/simbad-values-source';
+import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
 import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './manifest-stars-pure';
@@ -66,7 +70,7 @@ export const ROW_BANDS = {
 export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
-    readonly gliese: GlieseIndex;
+    readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex;
   }
   | { readonly kind: 'withheld' };
 
@@ -139,9 +143,12 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, {
     gaiaAstrometry: srcToAstrometry,
     hip2: inputs.hip2,
-    nss: new Map([...inputs.nss].map(([sourceId, row]) => [sourceId, row.origin])),
+    nss: nssOrigins(inputs.nss),
     tycho2: inputs.manifest.tycho2,
-  }, inputs.manifest.gliese);
+  });
+  const byDesignation = inputs.manifest.kind === 'withheld'
+    ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex() }
+    : inputs.manifest;
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
   const indices = buildIndices({
@@ -150,8 +157,11 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToGaia: inputs.hipToGaia,
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
-    hipToGliese: manifest.hipToGliese,
-    srcToGliese: manifest.srcToGliese,
+    manifestDesignations: manifest.designations,
+    tycho2: byDesignation.tycho2,
+    cns5: byDesignation.cns5,
+    gliese: byDesignation.gliese,
+    simbadValues: byDesignation.simbadValues,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
     srcToAstrometry,
@@ -217,7 +227,7 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read() }
       : { kind: 'withheld' },
   });
 }

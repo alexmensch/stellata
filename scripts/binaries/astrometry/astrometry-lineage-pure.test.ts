@@ -35,7 +35,7 @@ function stage3(
   return { pairs, astrometry, siblingClaimed };
 }
 
-const hip2 = measured({ astrometryVia: 'hip2_long_baseline', from: [sourceRowRef(HIP2, 32349)] });
+const hip2 = measured({ astrometryVia: 'hip2_long_baseline', parallaxVia: 'hip2_parallax', from: [sourceRowRef(HIP2, 32349)] });
 
 const NONE = astrometryMap([]);
 
@@ -44,8 +44,21 @@ describe('astrometryLineageRows', () => {
     const r = stage3([['AB', { gaiaSourceId: '42' }, measured(), { hip: 32349 }, hip2]]);
     expect([...astrometryLineageRows(r, NONE)].map((row) => [row.key, row.code, row.params, row.evidence.join('|')])).toEqual([
       [`multiples:${W}-AB/A`, 'astrometry.route.gaia-5p', '{"gaia":"42"}', 'gaia-dr3-astrometry:1'],
+      [`multiples:${W}-AB/A`, 'astrometry.parallax.gaia-dr3-inversion', '{"gaia":"42"}', 'gaia-dr3-astrometry:1'],
       [`multiples:${W}-AB/B`, 'astrometry.route.hip2-long-baseline', '{"hip":"hip:32349"}', 'i311:32349'],
+      [`multiples:${W}-AB/B`, 'astrometry.parallax.hip2-parallax', '{"hip":"hip:32349"}', 'i311:32349'],
     ]);
+  });
+
+  it('names each parallax passed over with its tier and row, and no source where none answered', () => {
+    const ref = sourceRowRef(HIP2, 5165);
+    const refused = measured({
+      parallaxMas: null, parallaxErrorMas: null, parallaxVia: null,
+      parallaxRefusals: [{ tier: 'hip2_parallax', reason: 'below_sn_floor', mas: 0.12, ref }],
+    });
+    const r = stage3([['AB', { hip: 5165 }, refused, {}, UNRESOLVED_ASTROMETRY]]);
+    expect([...astrometryLineageRows(r, NONE)].filter((x) => x.code.includes('.parallax.')).map((x) => [x.role, x.code, x.params, x.evidence.join('|')]))
+      .toEqual([['refused', 'astrometry.parallax.refused.below-sn-floor', '{"hip":"hip:5165","tier":"hip2_parallax"}', 'i311:5165']]);
   });
 
   it('splits unresolved by whether the component binds anything, and names the AT-HYG row it binds', () => {
@@ -114,7 +127,10 @@ describe('astrometryCounts', () => {
     ], 5);
     expect(astrometryCounts(astrometryLineageLines(r, NONE))).toEqual({
       astrometry_gaia_nss_systemic: 0, astrometry_hip2_long_baseline: 0, astrometry_gaia_5p: 2,
-      astrometry_gliese_trigonometric: 0, astrometry_athyg_position: 0, astrometry_unresolved: 2,
+      astrometry_tycho2: 0, astrometry_cns5: 0, astrometry_simbad: 0, astrometry_athyg_position: 0, astrometry_unresolved: 2,
+      astrometry_parallax_gaia_dr3_inversion: 2, astrometry_parallax_hip2_parallax: 0, astrometry_parallax_gliese_plx: 0,
+      astrometry_parallax_cns5_plx: 0, astrometry_parallax_simbad_plx: 0, astrometry_parallax_gliese_photometric_plx: 0,
+      astrometry_parallax_athyg_distance: 0,
     });
   });
 });
@@ -124,6 +140,6 @@ describe('ASTROMETRY_INVARIANTS', () => {
     const r = stage3([['A,BC', { hip: 9 }, UNRESOLVED_ASTROMETRY, { hip: 31157 }, UNRESOLVED_ASTROMETRY]], undefined, '18072-1854');
     const [held] = invariantViolations(ASTROMETRY_INVARIANTS, sortLineageLines(astrometryLineageLines(r, NONE)));
     expect(held.rows.map((row) => row.key)).toEqual(['multiples:18072-1854-A,BC/A']);
-    expect(held.stale).toHaveLength(3);
+    expect(held.stale).toHaveLength(0);
   });
 });

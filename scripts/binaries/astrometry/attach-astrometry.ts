@@ -73,7 +73,7 @@ export function stage3Counts(reference: ReferenceCatalogs, result: Stage3Result)
 }
 
 /** Stage 3's build-log rates over `stage3Counts`. */
-export function stage3Rates(counts: Stage3Counts & AstrometryCounts): Record<'gaia_resolve_rate' | 'hip2_fallback_rate', Share> {
+export function stage3Rates(counts: Stage3Counts & Pick<AstrometryCounts, 'astrometry_hip2_long_baseline'>): Record<'gaia_resolve_rate' | 'hip2_fallback_rate', Share> {
   const total = counts.components_total;
   return {
     gaia_resolve_rate: share(total - counts.resolution_unresolved, total),

@@ -1,11 +1,11 @@
 // Stage 5's tiers for one pair: physical or optical, tagged with the tier that decided. See README.md.
 
-import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
 import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
+import { resolveParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
@@ -123,7 +123,7 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
 }
 
 function measuredOffDistrustedGaia(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): boolean {
-  if (a.astrometryVia !== 'gaia_5p') return false;
+  if (a.parallaxVia !== 'gaia_dr3_inversion') return false;
   const row = gaiaFor(c, indices);
   return row !== null && gaiaFitDistrusted(row, indices);
 }
@@ -135,25 +135,29 @@ export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indi
   return side.kind === 'measured' ? side.parallax : null;
 }
 
-function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  const row: Hip2AstrometryRow | undefined = c.hip === null ? undefined : indices.hipToHip2.get(c.hip.value);
-  return row === undefined || row.plxMas === null ? null : { parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas };
+/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row. */
+function directParallax(gaia: CalibratedGaiaRow | null, c: ResolvedComponent, indices: IdentifierIndices) {
+  const hip2 = c.hip === null ? null : indices.hipToHip2.get(c.hip.value) ?? null;
+  const res = resolveParallax({ gaia, hip2, cns5: null, gliese: null, simbad: null, pairMember: null, curated: null });
+  if (res.via === 'none' || res.via === 'curated') return null;
+  return { parallax: { parallaxMas: res.value.mas, parallaxErrorMas: res.value.errMas }, gaia: res.via === 'gaia_dr3_inversion' ? gaia : null };
 }
 
-/** A side's parallax as a rejection may read it: a trusted Gaia fit (`gaia`, its row), else its HIP2 row; `distrusted` when only a distrusted fit measures it. */
+function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
+  return directParallax(null, c, indices)?.parallax ?? null;
+}
+
+/** A side's parallax as a rejection may read it: the shared order over a trusted Gaia fit (`gaia`, its row, where it won) and its HIP2 row; `distrusted` when only a distrusted fit measures it. */
 type SideParallax =
   | { readonly kind: 'measured'; readonly parallax: Parallax; readonly gaia: CalibratedGaiaRow | null }
   | { readonly kind: 'distrusted' | 'none' };
 
 function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): SideParallax {
   const gaia = gaiaFor(c, indices);
-  const gaiaPositive = gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0;
-  if (gaiaPositive && !gaiaFitDistrusted(gaia, indices)) {
-    return { kind: 'measured', parallax: { parallaxMas: gaia.parallaxMas!, parallaxErrorMas: gaia.parallaxErrorMas }, gaia };
-  }
-  const hip2 = hip2Anchor(c, indices);
-  if (hip2 !== null && hip2.parallaxMas > 0.0) return { kind: 'measured', parallax: hip2, gaia: null };
-  return { kind: gaiaPositive ? 'distrusted' : 'none' };
+  const trusted = gaia !== null && !gaiaFitDistrusted(gaia, indices) ? gaia : null;
+  const measured = directParallax(trusted, c, indices);
+  if (measured !== null) return { kind: 'measured', ...measured };
+  return { kind: gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0 ? 'distrusted' : 'none' };
 }
 
 /** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */

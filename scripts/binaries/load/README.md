@@ -145,10 +145,11 @@ the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
 build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
 
-Stage 3's Gliese route reads it a third time: each record's `gl` cell
-through `lookupGlieseOwnRow` (the row measuring its own star), kept where V/70A states a
-trigonometric parallax, keyed on the record's HIP and on its source
-(`hipToGliese`, `srcToGliese`; [The Gliese route](../astrometry/README.md#the-gliese-route)).
+Stage 3 reads it a third time: each record's TYC and GJ, keyed on its source
+and on its HIP (`manifestDesignations`), which the designation-keyed tiers
+look up in the tables `indices.values` bundles: Tycho-2, CNS5, V/70A and the
+SIMBAD values pull
+([The order is the catalogue's](../astrometry/README.md#the-order-is-the-catalogues)).
 
 Stage 6 reads it a fourth time, each record's HD (`manifestHds`): by its
 Gaia source, and by its HIP only where it binds no source
@@ -157,7 +158,8 @@ Gaia source, and by its HIP only where it binds no source
 `build:astrometry-request` runs Stages 1–2 with the manifest withheld
 (`WITHHELD_MANIFEST`): a step may not read the manifest
 ([Loops through committed files](/scripts/pipeline/README.md#loops-through-committed-files)),
-so its two tiers bind nothing there, V/70A is not read and the magnitude
+so its two tiers bind nothing there, `indices.values`' designation-keyed
+tables are not read and the magnitude
 term's rows are not added. Every source they bind is a manifest `gaia_source_id`, covered by
 the request or the magnitude pull, which `../build-binaries.test.ts`
 measures.

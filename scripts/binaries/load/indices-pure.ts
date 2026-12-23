@@ -9,11 +9,21 @@ import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
-import type { GlieseMeasurement, ManifestHds } from './manifest-stars-pure';
+import type { ManifestDesignations, ManifestHds } from './manifest-stars-pure';
+import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
+import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
+import type { SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 
 export interface RejectedBinding {
   readonly hip: number | null;
   readonly sourceId: string;
+}
+
+/** The tables the catalogue's cascades answer from, as one bundle Stage 3 hands them. */
+export interface ValueSources {
+  readonly directions: DirectionLookups;
+  readonly gliese: GlieseIndex;
+  readonly simbadValues: SimbadValueIndex;
 }
 
 export interface IdentifierIndices {
@@ -30,9 +40,8 @@ export interface IdentifierIndices {
   /** The membership manifest's derived, gate-passed source per HIP. */
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
-  /** The V/70A trigonometric parallax of the manifest record holding the HIP, or the source. */
-  readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
-  readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
+  readonly manifestDesignations: ManifestDesignations;
+  readonly values: ValueSources;
   /** The CCDM identifier anchors one multiple system; WDS ids match it for
    *  most systems, which is what the `ccdm_hip` tier keys on. */
   readonly hipToCcdm: ReadonlyMap<number, string>;
@@ -107,8 +116,11 @@ export interface IndexInputs {
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
-  readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
-  readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
+  readonly manifestDesignations: ManifestDesignations;
+  readonly tycho2: DirectionLookups['tycho2'];
+  readonly cns5: DirectionLookups['cns5'];
+  readonly gliese: GlieseIndex;
+  readonly simbadValues: SimbadValueIndex;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -117,6 +129,10 @@ export interface IndexInputs {
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
   readonly athygGaiaMagRejected: readonly RejectedBinding[];
   readonly msc: MscLookup;
+}
+
+export function nssOrigins(srcToNss: ReadonlyMap<string, NssOrbitRow>): DirectionLookups['nss'] {
+  return new Map([...srcToNss].map(([sourceId, row]) => [sourceId, row.origin]));
 }
 
 /** The lookups, with the magnitude gate applied to the HIP → DR3 cross-walk
@@ -158,8 +174,14 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
     manifestHds: inputs.manifestHds,
-    hipToGliese: inputs.hipToGliese,
-    srcToGliese: inputs.srcToGliese,
+    manifestDesignations: inputs.manifestDesignations,
+    values: {
+      directions: {
+        gaiaAstrometry: inputs.srcToAstrometry, hip2: inputs.hip2, nss: nssOrigins(inputs.srcToNss), tycho2: inputs.tycho2, cns5: inputs.cns5,
+      },
+      gliese: inputs.gliese,
+      simbadValues: inputs.simbadValues,
+    },
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,
     simbadWdsSpectra: inputs.simbadWdsSpectra,
