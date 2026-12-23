@@ -81,16 +81,18 @@ the Sirius-B shape, and promotes.
 ### Anchor-is-the-component refusal
 
 A pair whose two ends resolve to ONE record has no second star to mint.
-`01398-5612`'s A row carries the B record's HD, HIP and Gaia cells, so the
-cursor anchors on B and the B row's ids strip as inherited — the Sirius-B
-shape by identifiers alone, except the companion is already a record. Minting
-baked a twin 93 AU off its own original and `binaries.bin` drew the pair's
-468-yr orbit between the two copies. The naming authority's component
+Were p Eri's A row to carry the B record's HIP and Gaia cells, the cursor
+would anchor on B and the B row's ids strip as inherited — the Sirius-B
+shape by identifiers alone, except the companion is already a record: a mint
+is a twin of it, with the pair's orbit drawn between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
-as the row's own component, that record IS the component. Counted
-`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->2<!-- /count -->: p Eri B, `f Pup C`), each
-a mis-keyed multiples.tsv row upstream and a named exception in
-[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants).
+as the row's own component, that record IS the component. A row whose ids
+`gaia_origin` / `hip_origin` mark as a copy is a second star whatever letter
+the authority gives the anchor (α Psc B, f Pup C), and mints. Counted
+`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->0<!-- /count -->), a
+mis-keyed multiples.tsv row upstream, which
+[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants)
+refuse.
 The letters themselves are contested — WDS, the authority and Gliese disagree
 per system — so the gate refuses the duplicate without adjudicating the
 letter. It **reaches only roots the authority attributes a Bayer designation
@@ -117,7 +119,7 @@ Bb) as well as siblings re-serving the refusal (WDS 01425+5000 comp B). Runs
 **before** the inheritance gates strip the ids, which would leave a synth
 record at whatever the row states. Counted per astrometry route,
 `promotion.dropped.parked-record.other-route`
-(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->16<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
+(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->14<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
 counts refused rows carrying an owned id on a per-component route — what a
 non-zero means, the tolerance and the wider-join caveat in
 [Companion promotion](../../distance/parallax/README.md#companion-promotion-may-not-walk-a-refused-measurement-back-in).

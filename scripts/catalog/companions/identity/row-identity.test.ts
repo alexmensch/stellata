@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inheritedFrom } from '../../../binaries/multiples-record-pure';
 import { makeStar } from '../../parse/star-fixture';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { multiplesRow } from '../multiples-fixture';
@@ -40,6 +41,13 @@ describe('resolveRowIdentity', () => {
     expect(resolve(multiplesRow({ hip: 32349 }), { anchor: lettered })).toEqual({
       kind: 'decided', outcome: { kind: 'dropped', reason: 'anchor-is-component', idx: 0 },
     });
+  });
+
+  it('mints a component carrying a marked copy of the anchor\'s ids, whatever letter the authority gives the anchor (α Psc B)', () => {
+    const lettered = makeStar({ hip: 32349, gaiaSourceId: '100', bayerComponent: 'B' });
+    expect(resolve(multiplesRow({
+      hip: 32349, hipOrigin: inheritedFrom('A', 'blend'), gaiaSourceId: '100', gaiaOrigin: inheritedFrom('A', 'blend'),
+    }), { anchor: lettered })).toMatchObject({ kind: 'new', synthetic: true, idsInheritedFromAnchor: true });
   });
 
   it('adopts an earlier mint on a surviving id, or on the synthetic key', () => {

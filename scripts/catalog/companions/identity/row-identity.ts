@@ -110,7 +110,8 @@ export function resolveRowIdentity(
       && existingIdx === anchor.catalogIdx;
     if (existingIdx !== null && !inheritedIdCollision) return { kind: 'held', idx: existingIdx, via: 'own-id' };
     if (inheritedIdCollision && anchor.catalogIdx !== null && anchor.star !== null
-        && anchor.star.bayerComponent === canonicalComp) {
+        && anchor.star.bayerComponent === canonicalComp
+        && (row.gaiaOrigin ?? row.hipOrigin)?.kind !== 'inherited') {
       return { kind: 'decided', outcome: { kind: 'dropped', reason: 'anchor-is-component', idx: anchor.catalogIdx } };
     }
     if (existingIdx === null && row.gaiaSourceId !== null && rowHasOwnHip) {

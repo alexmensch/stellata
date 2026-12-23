@@ -136,11 +136,6 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
 type Branch = Parameters<typeof PROMOTION_CODES.code>[0];
 type LiveBranch = Parameters<typeof PROMOTION_CODES.liveCode>[0];
 
-const MISKEYED_ANCHOR_ROWS = new Map([
-  ['multiples:01398-5612-AB/B', 'p Eri B, onto its anchor spine:8830'],
-  ['multiples:07374-3458-AC/C', 'f Pup C, onto its anchor spine:90217'],
-]);
-
 const SAMEAS_BRIDGED_ROWS = new Map([
   ['multiples:00047+3416-Da,Db/Db', 'bridged to gaia-dr3:2875176250406193920'],
   ['multiples:01178+4901-Ca,Cb/Cb', 'bridged to gaia-dr3:403123332598347392'],
@@ -151,10 +146,10 @@ const SAMEAS_BRIDGED_ROWS = new Map([
 ]);
 
 export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
-  namedExceptionsInvariant(
+  lineageInvariant(
     PROMOTION_CODES, 'dropped.anchor-is-component',
-    'no multiples.tsv row resolves onto its own anchor\'s record but the mis-keyed rows named (../identity/README.md#anchor-is-the-component-refusal)',
-    MISKEYED_ANCHOR_ROWS,
+    'no multiples.tsv row resolves onto its own anchor\'s record (../identity/README.md#anchor-is-the-component-refusal)',
+    NO_EXCEPTIONS,
   ),
   namedExceptionsInvariant(
     PROMOTION_CODES, 'adopted.sameas-bridge',
