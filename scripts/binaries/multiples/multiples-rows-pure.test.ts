@@ -128,21 +128,21 @@ describe('orbitFields — the masses read', () => {
 describe('standaloneRow', () => {
   it('carries its system\'s anchor letter and its offset from it', () => {
     const W = '99999+9999';
-    const r = standaloneRow(xid(W, 'X', null), null, indices(), {
+    const r = standaloneRow(xid(W, 'X', null), null, { indices: indices(), letters: new Map(), anchors: {
       choices: new Map([[W, { pair: decomposed(wdsPair({ wdsId: W, components: 'Aa,Ab' })), rankedOut: [] }]]),
       offsets: new Map([[componentKey(W, 'X'), { sepArcsec: 12.0, paDeg: 30.0 }]]),
-    });
+    } });
     expect([r.anchorComp, r.anchorSepArcsec, r.anchorPaDeg]).toEqual(['Aa', 12.0, 30.0]);
   });
 
   it('runs Stage 3\'s cascade: a HIP with no Gaia source places off its HIP2 row, ahead of the system anchor', () => {
     const anchor = { xPc: 1, yPc: 0, zPc: 0, distPc: 1 };
     const hip2 = new Map([[677, hip2AstrometryRow({ ref: sourceRowRef(HIP2, 677), plxMas: 33.62 })]]);
-    const noAnchors = { choices: new Map(), offsets: new Map() };
-    const r = standaloneRow(xid('00084+2905', 'A', null, 677), anchor, indices({ hip2 }), noAnchors);
+    const ctx = { indices: indices({ hip2 }), letters: new Map(), anchors: { choices: new Map(), offsets: new Map() } };
+    const r = standaloneRow(xid('00084+2905', 'A', null, 677), anchor, ctx);
     expect(r.astrometryVia).toBe('hip2_long_baseline');
     expect(r.distPc).toBeCloseTo(1000 / 33.62, 9);
-    const bare = standaloneRow(xid('00084+2905', 'A', null, 678), anchor, indices({ hip2 }), noAnchors);
+    const bare = standaloneRow(xid('00084+2905', 'A', null, 678), anchor, ctx);
     expect([bare.astrometryVia, bare.distPc]).toEqual(['system_inherited', 1]);
   });
 });

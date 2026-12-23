@@ -5,6 +5,9 @@ import type { AthygRow } from '../load/athyg-pure';
 import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
+import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
+import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
@@ -12,7 +15,7 @@ import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
-import { buildIndices, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
+import { buildIndices, type CcdmIndex, type ComponentSpectralSources, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow, gaia5pRow } from '../load/load-fixture';
 import type { MscPairKey, MscPairMags } from '../load/msc-pure';
@@ -46,6 +49,10 @@ export function indices(over: {
   cns5?: ReadonlyMap<string, Cns5Astrometry>;
   gliese?: GlieseIndex;
   simbadValues?: SimbadValueIndex;
+  hipVMag?: ReadonlyMap<number, PrintedHipValue>;
+  hipBv?: ReadonlyMap<number, PrintedHipValue>;
+  gspc?: ReadonlyMap<string, GspcColour>;
+  spectral?: Partial<ComponentSpectralSources>;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
@@ -66,6 +73,10 @@ export function indices(over: {
     cns5: over.cns5 ?? new Map(),
     gliese: over.gliese ?? emptyGlieseIndex(),
     simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
+    hipVMag: over.hipVMag ?? new Map(),
+    hipBv: over.hipBv ?? new Map(),
+    gspc: over.gspc ?? new Map(),
+    spectral: { simbad: emptySimbadSpectralIndex(), sptypeOverrides: new Map(), esphs: new Map(), ...over.spectral },
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
     srcToAstrometry: over.srcToAstrometry ?? new Map(),

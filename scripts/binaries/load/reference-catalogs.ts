@@ -22,7 +22,7 @@ import {
 } from './curated-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
-  buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
+  buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type ComponentSpectralSources, type IdentifierIndices,
 } from './indices-pure';
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
@@ -47,6 +47,15 @@ import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import { GLIESE } from '../../catalog/gliese-source';
 import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
+import type { HipPhotometryTables } from '../../catalog/photometry/hip-photometry-parse-pure';
+import { GAIA_GSPC } from '../../catalog/photometry/gspc-source';
+import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
+import { SIMBAD_SPTYPE } from '../../catalog/spectral/simbad-sptype-source';
+import { SPTYPE_OVERRIDES } from '../../catalog/spectral/sptype-overrides-source';
+import { GAIA_APSIS } from '../../catalog/record/gaia-apsis-source';
+import type { ApsisRow } from '../../../src/catalog-format/record/catalog-pure';
 import { CNS5 } from '../../catalog/classic-ids/cns5-source';
 import { cns5AstrometryByGj, type Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
 import { SIMBAD_VALUES } from '../../catalog/simbad/simbad-values-source';
@@ -71,6 +80,8 @@ export type ManifestInput =
   | {
     readonly kind: 'read'; readonly records: Iterable<ManifestRecord>; readonly tycho2: ReadonlyMap<string, Tycho2Row>;
     readonly gliese: GlieseIndex; readonly cns5: ReadonlyMap<string, Cns5Astrometry>; readonly simbadValues: SimbadValueIndex;
+    readonly hipPhotometry: Pick<HipPhotometryTables, 'vmag' | 'bv'>; readonly gspc: ReadonlyMap<string, GspcColour>;
+    readonly spectral: ComponentSpectralSources;
   }
   | { readonly kind: 'withheld' };
 
@@ -147,7 +158,9 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     tycho2: inputs.manifest.tycho2,
   });
   const byDesignation = inputs.manifest.kind === 'withheld'
-    ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex() }
+    ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), hipPhotometry: { vmag: new Map(), bv: new Map() }, gspc: new Map(),
+      spectral: { simbad: emptySimbadSpectralIndex(), sptypeOverrides: new Map(), esphs: new Map() },
+    }
     : inputs.manifest;
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
@@ -162,6 +175,10 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     cns5: byDesignation.cns5,
     gliese: byDesignation.gliese,
     simbadValues: byDesignation.simbadValues,
+    hipVMag: byDesignation.hipPhotometry.vmag,
+    hipBv: byDesignation.hipPhotometry.bv,
+    gspc: byDesignation.gspc,
+    spectral: byDesignation.spectral,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
     srcToAstrometry,
@@ -202,6 +219,12 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   });
 }
 
+function esphsLetters(apsis: ReadonlyMap<string, ApsisRow>): ReadonlyMap<string, string> {
+  const out = new Map<string, string>();
+  for (const [sourceId, { spectraltypeEsphs }] of apsis) if (spectraltypeEsphs !== null) out.set(sourceId, spectraltypeEsphs);
+  return out;
+}
+
 /** Reads every Stage 1 input through its declaration, then assembles. A
  *  withheld manifest reads neither it nor the astrometry only it selects. */
 export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Promise<ReferenceCatalogs> {
@@ -227,7 +250,10 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     componentSptypeOverrides: COMPONENT_SPTYPE_OVERRIDES.read(),
     msc: { systems: MSC_SYSTEMS.read(), orbits: MSC_ORBITS.read(), components: MSC_COMPONENTS.read() },
     manifest: manifest === 'read'
-      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read() }
+      ? { kind: 'read', records, tycho2: TYCHO2.read(), gliese: GLIESE.read(), cns5: cns5AstrometryByGj(CNS5.read()), simbadValues: SIMBAD_VALUES.read(),
+        hipPhotometry: HIP_PHOTOMETRY.read(), gspc: GAIA_GSPC.read(),
+        spectral: { simbad: SIMBAD_SPTYPE.read().spectral, sptypeOverrides: SPTYPE_OVERRIDES.read(), esphs: esphsLetters(GAIA_APSIS.read()) },
+      }
       : { kind: 'withheld' },
   });
 }

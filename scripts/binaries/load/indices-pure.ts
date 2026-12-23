@@ -12,6 +12,10 @@ import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/
 import type { ManifestDesignations, ManifestHds } from './manifest-stars-pure';
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
 import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { printedVLookups, type PrintedVLookups } from '../../catalog/photometry/v-magnitude-pure';
+import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
+import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import type { SpectralSources } from '../../catalog/spectral/spectral-resolve';
 import type { SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 
 export interface RejectedBinding {
@@ -24,6 +28,19 @@ export interface ValueSources {
   readonly directions: DirectionLookups;
   readonly gliese: GlieseIndex;
   readonly simbadValues: SimbadValueIndex;
+  readonly photometry: PhotometrySources;
+  readonly spectral: ComponentSpectralSources;
+}
+
+/** The catalogue resolver's sources, and each Gaia source's ESP-ELS class letter. */
+export interface ComponentSpectralSources extends SpectralSources {
+  readonly esphs: ReadonlyMap<string, string>;
+}
+
+export interface PhotometrySources {
+  readonly printedV: PrintedVLookups;
+  readonly hipBv: ReadonlyMap<number, PrintedHipValue>;
+  readonly gspc: ReadonlyMap<string, GspcColour>;
 }
 
 export interface IdentifierIndices {
@@ -121,6 +138,10 @@ export interface IndexInputs {
   readonly cns5: DirectionLookups['cns5'];
   readonly gliese: GlieseIndex;
   readonly simbadValues: SimbadValueIndex;
+  readonly hipVMag: ReadonlyMap<number, PrintedHipValue>;
+  readonly hipBv: ReadonlyMap<number, PrintedHipValue>;
+  readonly gspc: ReadonlyMap<string, GspcColour>;
+  readonly spectral: ComponentSpectralSources;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -181,6 +202,8 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
       },
       gliese: inputs.gliese,
       simbadValues: inputs.simbadValues,
+      photometry: { printedV: printedVLookups(inputs.hipVMag, inputs.tycho2, inputs.gliese), hipBv: inputs.hipBv, gspc: inputs.gspc },
+      spectral: inputs.spectral,
     },
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,

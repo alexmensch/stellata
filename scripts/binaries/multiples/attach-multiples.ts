@@ -6,11 +6,11 @@ import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { firstPerSystem } from '../astrometry/system-anchors-pure';
 import { componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
-import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
+import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
 import { OPTICAL_VIA_PROPERTIES } from '../optical/optical-tiers-pure';
 import type { Stage5Result } from '../optical/attach-optical';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
-import type { DecomposedPair } from '../resolve/components-pure';
+import { componentSourceLetters, type DecomposedPair } from '../resolve/components-pure';
 import { anchorBindings, type SystemAnchor } from './anchor-binding-pure';
 import { computeAnchorOffsets } from './anchor-offsets-pure';
 import { pairRows, positionPc, standaloneRow, type MassRead } from './multiples-rows-pure';
@@ -35,6 +35,7 @@ export function attachStage6(
   const { indices } = reference;
   const systemAnchors = firstPerSystem(stage3.pairs, stage3.astrometry, positionPc);
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs) };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];
@@ -43,7 +44,7 @@ export function attachStage6(
   for (const p of stage3.pairs) {
     if (!OPTICAL_VIA_PROPERTIES[stage5.optical.get(p)!].physical) continue;
     const built = pairRows(
-      p, stage3.astrometry.get(p)!, orbitOf(stage4, p), systemAnchors.get(p.pair.wdsId) ?? null, { indices, anchors },
+      p, stage3.astrometry.get(p)!, orbitOf(stage4, p), systemAnchors.get(p.pair.wdsId) ?? null, ctx,
     );
     if (built === null) {
       droppedNoPosition.push(p);
@@ -58,7 +59,7 @@ export function attachStage6(
     emitted.add(componentKey(p.pair.wdsId, p.secondary.component));
   }
   for (const [key, xid] of reference.simbadWdsXids) {
-    if (!emitted.has(key)) massReads.set(Object.freeze(standaloneRow(xid, systemAnchors.get(xid.wdsId) ?? null, indices, anchors)), null);
+    if (!emitted.has(key)) massReads.set(Object.freeze(standaloneRow(xid, systemAnchors.get(xid.wdsId) ?? null, ctx)), null);
   }
   return Object.freeze({
     rows: Object.freeze([...massReads.keys()]),
@@ -89,6 +90,7 @@ export function stage6Counts(result: Stage6Result) {
     multiples_dmag_populated: populated(rows, (r) => r.dmag),
     multiples_orbit_q_populated: populated(rows, (r) => (r.orbitVia === 'none' ? null : r.q)),
     ...prefixed('a_via_', fold(A_VIA, rows, (r) => r.aVia)),
+    ...prefixed('photometry_', fold(PHOTOMETRY_VIA, rows, (r) => r.photometryVia)),
     ...prefixed('spect_', fold(SPECT_VIA, rows, (r) => r.spectVia)),
   };
 }

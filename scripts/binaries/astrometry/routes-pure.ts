@@ -75,7 +75,7 @@ export function componentHip(c: RoutedIdentifiers, indices: Pick<IdentifierIndic
 }
 
 /** The record its Gaia source binds, else the one its HIP names. */
-function designationsOf(sourceId: string | null, hip: number | null, d: ManifestDesignations) {
+export function designationsOf(sourceId: string | null, hip: number | null, d: ManifestDesignations) {
   return (sourceId === null ? undefined : d.bySource.get(sourceId))
     ?? (hip === null ? undefined : d.byHip.get(hip))
     ?? { tyc: null, gl: null };
