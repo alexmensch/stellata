@@ -36,8 +36,7 @@ The HD catalogue issued the number; the membership manifest records which
 star carries it. `componentHd` reads the record bound to the component's own
 Gaia source, else the record holding its own HIP where that record binds no
 Gaia source — a HIP whose record binds one names that star, whatever this
-component is. An identifier copied from a sibling reaches no HD, and the HD
-ORB6 prints beside a HIP is never written. A parked record lends its HD like
+component is. An identifier copied from a sibling reaches no HD. A parked record lends its HD like
 any other: parking decides what the catalogue draws, not which star the
 number names.
 

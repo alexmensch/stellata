@@ -43,11 +43,6 @@ describe('attachStage6 — the pair walk', () => {
     expect(rows.map((r) => r.hd)).toEqual([212698, 212697]);
   });
 
-  it('never writes the HD the ORB6 entry prints', () => {
-    const { rows } = runStage6([{ primary: { gaiaSourceId: '1', resolveVia: 'orb6_hip', hip: 55203, hd: 98231 } }]);
-    expect(rows[0].hd).toBeNull();
-  });
-
   it('places a pair with no position of its own at the system anchor (40 Eri BC)', () => {
     const W = '04153-0739';
     const { rows } = runStage6([

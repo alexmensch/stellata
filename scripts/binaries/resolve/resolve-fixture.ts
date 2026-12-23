@@ -109,7 +109,7 @@ export function sourced(gaiaSourceId: string | null, via: GaiaVia = FIXTURE_GAIA
 export function resolved(over: Side = {}): ResolvedComponent {
   const { gaiaSourceId, resolveVia, hip, athygRow, gaiaOrigin, hipOrigin, athygOrigin, ...rest } = over;
   return {
-    wdsId: 'WDS-1', discoverer: 'TST   1', component: 'A', isPrimary: true, hd: null,
+    wdsId: 'WDS-1', discoverer: 'TST   1', component: 'A', isPrimary: true,
     ...rest,
     gaia: bindGaia(gaiaSourceId, resolveVia, gaiaOrigin), hip: bind(hip, hipOrigin), athyg: bind(athygRow, athygOrigin),
   };
