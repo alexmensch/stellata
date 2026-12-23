@@ -12,7 +12,7 @@ import { CI_HEAP_LIMIT_MIB, HEAP_BUDGET_MIB } from '../util/heap-budget/heap-bud
 import { entryMetafile } from '../util/import-closure';
 import { REPO_ROOT } from '../util/paths';
 import { stampedInputMap } from '../util/step-input-hashes';
-import { pullQueryHash, requestHash } from './freshness';
+import { pullQueryHash, requestHash, type OwedPull } from './freshness';
 import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
@@ -91,25 +91,26 @@ function writeManualStamp(name: string, out: string, reads: string[], queryText:
 }
 
 /** A Python pull that reads `manifest` only to derive its request: its distinct lines. */
-function derivedPullStep(name: string, out: string, manifest: string): StepEntry {
+function derivedPullStep(name: string, out: string, manifest: string, service = 'esa'): StepEntry {
   write(`steps/${name}.py`, `
 import json, sys
 from pathlib import Path
 if sys.argv[1:] == ["--describe"]:
     lines = sorted({l for l in Path(${JSON.stringify(at(manifest))}).read_text().splitlines() if l})
-    print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
+    print(json.dumps({"query": "SELECT *", "services": ["${service}"], "request": lines}))
 `);
   write(out, 'pulled');
   return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
-function writeDerivedStamp(name: string, out: string, manifest: string, request: string[]): void {
+function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], service = 'esa', owed?: OwedPull): void {
   write(relative(root, pipelineTree(root).manualStamp(name)), JSON.stringify({
     inputs: {},
     outputs: fileHashes([at(out)], root),
-    query: pullQueryHash({ query: 'SELECT *', services: ['esa'] }),
+    query: pullQueryHash({ query: 'SELECT *', services: [service] }),
     request: requestHash(request),
     requestFrom: [manifest],
+    owed,
   }));
 }
 
@@ -496,6 +497,27 @@ describe('runSteps — manual steps', () => {
     expect((await run(steps, ['sptype'])).kinds).toEqual({ membership: 'built', sptype: 'fresh' });
     write('ids.in', 'b\nc');
     expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toMatchObject({ kind: 'stale', changed: ['(request)'] });
+  });
+
+  it('builds an owed pull\'s reader and names the bead, until the request moves past the accepted one', async () => {
+    write('manifest.txt', 'a\nb');
+    const steps = [derivedPullStep('sptype', 'sptype.tsv', 'manifest.txt', 'SIMBAD-Harvard'), tsStep('reader', 'reader.out', ['sptype.tsv'])];
+    writeDerivedStamp('sptype', 'sptype.tsv', 'manifest.txt', ['a'], 'SIMBAD-Harvard', { request: requestHash(['a', 'b']), bead: 'x-1' });
+    const owed = await run(steps, ['reader']);
+    expect(owed.kinds).toEqual({ sptype: 'owed', reader: 'built' });
+    expect(owed.status).toBe(0);
+    expect(owed.lines).toContain('! sptype owed: built on its last answers, though its request has moved since; re-pull owed in x-1');
+    write('manifest.txt', 'a\nb\nc');
+    const moved = await run(steps, ['reader']);
+    expect(moved.kinds).toEqual({ sptype: 'stale', reader: 'skipped' });
+    expect(moved.status).toBe(1);
+  });
+
+  it('stales a pull no SIMBAD mirror answers, whatever its record says is owed', async () => {
+    write('manifest.txt', 'a\nb');
+    const steps = [derivedPullStep('astro', 'astro.tsv', 'manifest.txt')];
+    writeDerivedStamp('astro', 'astro.tsv', 'manifest.txt', ['a'], 'esa', { request: requestHash(['a', 'b']), bead: 'x-1' });
+    expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: ['(request)'] });
   });
 
   it('records the answering service without comparing it', async () => {

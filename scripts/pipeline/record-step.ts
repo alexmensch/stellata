@@ -9,7 +9,7 @@ import {
 } from '../util/build-stamp';
 import { CODE_FILE } from '../util/import-closure-pure';
 import {
-  manualDescription, manualFreshness, pullQueryHash, requestHash, stampedOutputs, writeManualRecord,
+  manualDescription, manualFreshness, mayOwe, NOTHING_OWED, pullQueryHash, readManualRecord, requestHash, REQUEST_MOVED, stampedOutputs, writeManualRecord,
   type Description, type ManualRecord,
 } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
@@ -103,6 +103,43 @@ async function runAndRead(
   const undeclared = run.writes.filter((p) => !scratch.has(p) && !claims(resolved.outputs, p));
   if (undeclared.length > 0) return undeclared.map((p) => `${step.name} wrote ${p}, which it does not declare`).join('; ');
   return recordedReads(run, inputFilter(resolved, described, scratch, tree), tree);
+}
+
+export type OweOutcome =
+  | { readonly kind: 'owed' }
+  | { readonly kind: 'settled' }
+  | { readonly kind: 'refused'; readonly reason: string };
+
+/** Marks a pull's record as owing a re-pull for the request it would send now, or clears a mark that owes nothing. Runs no step. */
+export async function owePull(loaded: LoadedTable, { root, step: name, bead, log }: Pick<RecordOptions, 'root' | 'step' | 'log'> & { readonly bead: string }): Promise<OweOutcome> {
+  const resolved = loaded.steps.get(name);
+  if (!resolved) throw new Error(`no step named ${name}`);
+  const { step } = resolved;
+  if (isBuild(step)) return { kind: 'refused', reason: 'it is a build step' };
+  const tree = pipelineTree(root);
+  const projects = (manualDescription(step, tree)?.requestFrom ?? []).map(tree.abs);
+  const held = await holdStepLocks(tree.locks, loaded, step.name, true, log, projects);
+  try {
+    const now = manualDescription(step, tree);
+    if (now === null || !mayOwe(now)) return { kind: 'refused', reason: 'only a pull that SIMBAD answers for a derived request may be owed' };
+    const stampFile = tree.manualStamp(step.name);
+    const read = readManualRecord(step, stampFile);
+    if (read.kind !== 'read' || read.record.kind !== 'pull') return { kind: 'refused', reason: 'it has no readable record of a pull' };
+    const { owed: _, ...pulled } = read.record;
+    const freshness = manualFreshness(step, resolved.outputs, tree, now);
+    const changed = freshness.kind === 'stale' ? freshness.changed : [];
+    const beyond = changed.filter((c) => c !== REQUEST_MOVED && c !== NOTHING_OWED);
+    if (beyond.length > 0) return { kind: 'refused', reason: `more than its request moved: ${beyond.join(', ')}` };
+    if (freshness.kind === 'fresh') return { kind: 'refused', reason: 'it is fresh, so nothing is owed' };
+    if (changed.includes(NOTHING_OWED)) {
+      writeManualRecord(stampFile, pulled);
+      return { kind: 'settled' };
+    }
+    writeManualRecord(stampFile, { ...pulled, owed: { request: requestHash(now.request), bead } });
+    return { kind: 'owed' };
+  } finally {
+    await held.release();
+  }
 }
 
 export async function recordStep(loaded: LoadedTable, options: RecordOptions): Promise<RecordOutcome> {

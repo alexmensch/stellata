@@ -22,6 +22,7 @@ import {
 export type Verdict =
   | { readonly kind: 'fresh' }
   | { readonly kind: 'built' }
+  | { readonly kind: 'owed'; readonly bead: string }
   | { readonly kind: 'stale'; readonly changed: readonly string[] }
   | { readonly kind: 'failed'; readonly reason: string }
   | { readonly kind: 'skipped'; readonly behind: string };
@@ -146,6 +147,7 @@ function describeVerdict(name: string, verdict: Verdict): string {
   switch (verdict.kind) {
     case 'fresh': return `· ${name} fresh`;
     case 'built': return `✓ ${name} built`;
+    case 'owed': return `! ${name} owed: built on its last answers, though its request has moved since; re-pull owed in ${verdict.bead}`;
     case 'stale': return `✗ ${name} stale (${verdict.changed.join(', ')}): run ${rerunCommand(name)}`;
     case 'failed': return `✗ ${name} failed: ${verdict.reason}`;
     case 'skipped': return `– ${name} skipped behind ${verdict.behind}`;

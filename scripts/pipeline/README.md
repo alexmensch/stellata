@@ -138,6 +138,29 @@ TypeScript pull through its exported `describe`, which the launcher prints). A P
 path imports the standard library only, since every build runs it and a
 worktree has no `.venv` ([Python environment](../dust/README.md#python-environment); `steps.test.ts`, [step-table/README.md](step-table/README.md#files)).
 
+### An owed re-pull
+
+A pull only SIMBAD answers (`mayOwe`) can be **owed** while SIMBAD is down:
+its request has moved, and the build goes on from its last answers.
+`pnpm run <pull> --owe <bead>` (`owePull`) writes `owed` into the pull's
+record: the hash of the request accepted without answers, and the bead that
+owes the re-pull. The rest of the record stays as the last real run left it.
+
+- The runner's verdict is `owed`: the pull's readers build, and every run
+  prints the pull and its bead.
+- It covers that exact request. A request that moves again, a changed query,
+  input or output stales the pull as ever; run `--owe` again for a moved
+  request.
+- A real run rewrites the record without it. A mark left when the request has
+  moved back to the pulled one stales the pull, and `--owe` then clears it.
+- **Until the re-pull, a fresh build no longer means every key was asked.** A
+  record whose key is new falls to the next tier of its cascade and nothing
+  names it. So the change that owes a pull notes on the bead the request lines
+  that moved (the `request` list of `pnpm exec tsx scripts/util/launch.ts
+  <the pull's script> --describe`, on main and on the branch, diffed) and what to check
+  once SIMBAD answers.
+- Synthetic answers belong in unit tests, never in `data/simbad/`.
+
 Manual-step stamps are committed because frozen data needs a committed record
 of what produced it; `build/` is gitignored. One file per step, since several
 write more than one file (classic-ids four, Tycho-2 two).
@@ -193,7 +216,7 @@ A target is a step name, or `data` for every build step on the table.
 
 ## Recording a manual step — `record.ts`
 
-`record.ts <step> [--force] [args…]` is every pull's and bake's
+`record.ts <step> [--force | --owe <bead>] [args…]` is every pull's and bake's
 `package.json` target, so a hand re-run is what keeps its record fresh. It
 takes the step's lock, and the shared locks on the steps writing its inputs,
 as the runner does, plus those on the writers of the files its describe
@@ -204,7 +227,8 @@ TypeScript one through `tsx`, its inputs derived and hashed before the run, as a
 are); then writes `data/stamps/<step>.json` with `writeManualRecord`. Extra
 arguments pass through to the step (`--dry-run`, `--synthetic`), which then always runs but writes no record: a partial or
 non-standard run cannot vouch for the whole step, so whatever it moved
-reads stale until a plain run.
+reads stale until a plain run. `--owe` runs nothing: it marks the record
+([An owed re-pull](#an-owed-re-pull)).
 
 The record counts as read every file the run read, listed or probed, except
 its own outputs, a file named in `requestFrom` (it counts through the
@@ -301,8 +325,8 @@ The table's own files are in [step-table/](step-table/README.md#files).
   and `tests/artifact-freshness.test.ts`'s alike. `writeManualRecord` is
   `readManualRecord`'s encoder, the one writer of `data/stamps/`.
 - `runner.ts` (+ test) — `runSteps`: the walk of [The runner](#the-runner--runts)
-  over a loaded table, the `Verdict` union (`fresh`, `built`, `stale`,
-  `failed`, `skipped`) matched exhaustively, and the exit status. A step
+  over a loaded table, the `Verdict` union (`fresh`, `built`, `owed`,
+  `stale`, `failed`, `skipped`) matched exhaustively, and the exit status. A step
   marked `heap: 'ci-budget'` starts with its heap capped at the CI budget,
   and fails unrun under a Node major other than `.nvmrc`'s
   ([CI heap budget](../util/heap-budget/README.md)). The runner
@@ -332,7 +356,8 @@ The table's own files are in [step-table/](step-table/README.md#files).
   throws rather than guess. `seedSteps` is `build:data`'s selection.
 - `record.ts` / `record-step.ts` (+ test) — [Recording a manual
   step](#recording-a-manual-step--recordts): `recordStep` and the
-  `RecordOutcome` union (`fresh`, `recorded`, `failed`).
+  `RecordOutcome` union (`fresh`, `recorded`, `partial`, `failed`);
+  `owePull` and its `OweOutcome` (`owed`, `settled`, `refused`).
 - `manual-step-fixture.ts` — test support: `tsManualFixture` writes a
   TypeScript pull or bake and its outputs module under a fixture root and
   hands back its `record()` and `freshness()`, for every suite that records
@@ -353,7 +378,7 @@ The table's own files are in [step-table/](step-table/README.md#files).
   record (Python).
   Freshness, locally and in CI's cache: the stamp. Force, snapshot updating
   and committed-output verification: three runner flags.
-- **Q2, wrong states.** Fresh, stale, failed and skipped-behind-a-stale-or-
+- **Q2, wrong states.** Fresh, owed, stale, failed and skipped-behind-a-stale-or-
   failed-step are the variants of one verdict union the runner matches on
   exhaustively; a missing stamp reads as stale, never fresh.
 - **Q3, when it is true.** A stamp is written only after the step's checks

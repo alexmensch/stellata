@@ -30,6 +30,10 @@ design needs it is what makes that diff *reviewable*, because the reason for
 each moved count is in the same change. Splitting it out ships a design whose
 measured reach is a property of the stale table.
 
+The one exception is an archive that does not answer: while SIMBAD and its
+mirrors are down, a SIMBAD pull whose request moved is marked owed, and the
+re-pull is a bead ([An owed re-pull](../pipeline/README.md#an-owed-re-pull)).
+
 What still needs a human: deciding to **freeze** a newly-pulled table
 ([Frozen external data](/data/README.md#frozen-external-data) governs when a refresh is warranted
 at all) — a judgement about scope, not about effort.

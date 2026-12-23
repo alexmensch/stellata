@@ -7,12 +7,12 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { REPO_ROOT } from '../util/paths';
-import { manualDescription, manualFreshness, pullQueryHash, requestHash } from './freshness';
+import { manualDescription, manualFreshness, NOTHING_OWED, pullQueryHash, requestHash } from './freshness';
 import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
 import { holdLocks } from './locks';
 import { tsManualFixture } from './manual-step-fixture';
-import { recordStep, type RecordOutcome } from './record-step';
+import { owePull, recordStep, type OweOutcome, type RecordOutcome } from './record-step';
 import type { ManualStep, StepEntry } from './step-table/step-table-pure';
 
 let root: string;
@@ -269,6 +269,90 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('clouds.json'))} })
     expect(settled).toBe(false);
     await building.release();
     expect((await recording).kind).toBe('recorded');
+  });
+});
+
+describe('owePull', () => {
+  /** A pull asking `service` for the keys in manifest.tsv, with `query` as its query text. */
+  function keyed(service = 'SIMBAD-Harvard', query = 'Q'): ManualStep {
+    write('steps/keyed.py', `
+import json, sys
+from pathlib import Path
+keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
+if sys.argv[1:] == ["--describe"]:
+    print(json.dumps({"query": ${JSON.stringify(query)}, "services": [${JSON.stringify(service)}], "request": keys, "requestFrom": ["manifest.tsv"]}))
+    sys.exit(0)
+Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
+`);
+    return { name: 'refresh:keyed', kind: 'pull', language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
+  }
+
+  async function owe(step: ManualStep): Promise<OweOutcome> {
+    const loaded = await loadTable({ steps: [step], registryFiles: [] }, { root, deriveInputs: async () => [] });
+    if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
+    return owePull(loaded, { root, step: step.name, bead: 'x-1', log: () => {} });
+  }
+
+  async function pulledFor(keys: string, service?: string): Promise<ManualStep> {
+    write('manifest.tsv', keys);
+    const step = keyed(service);
+    await record([step], step.name);
+    return step;
+  }
+
+  it('marks a moved request owed, leaving the rest of the record, and a real run clears the mark', async () => {
+    const step = await pulledFor('a');
+    const pulled = stamp(step.name);
+    write('manifest.tsv', 'a b');
+    expect(await owe(step)).toEqual({ kind: 'owed' });
+    expect(stamp(step.name)).toEqual({ ...pulled, owed: { request: requestHash(['a', 'b']), bead: 'x-1' } });
+    expect(fresh(step)).toBe('owed');
+    expect((await record([step], step.name)).kind).toBe('recorded');
+    expect(stamp(step.name).owed).toBeUndefined();
+    expect(fresh(step)).toBe('fresh');
+  });
+
+  it('is marked again for a request that moved past the accepted one', async () => {
+    const step = await pulledFor('a');
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('manifest.tsv', 'a b c');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'owed' });
+    expect(fresh(step)).toBe('owed');
+  });
+
+  it('stales a mark whose request moved back to the pulled one, and clears it', async () => {
+    const step = await pulledFor('a');
+    const pulled = stamp(step.name);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('manifest.tsv', 'a');
+    const tree = pipelineTree(root);
+    expect(manualFreshness(step, { files: [at('keyed.tsv')], families: [] }, tree, manualDescription(step, tree)))
+      .toEqual({ kind: 'stale', changed: [NOTHING_OWED] });
+    expect(await owe(step)).toEqual({ kind: 'settled' });
+    expect(stamp(step.name)).toEqual(pulled);
+  });
+
+  it('refuses, and stales an owed pull, when its query or its output changed too', async () => {
+    const step = await pulledFor('a');
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    keyed('SIMBAD-Harvard', 'Q2');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'more than its request moved: (query)' });
+    keyed();
+    write('keyed.tsv', 'invented');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'more than its request moved: keyed.tsv' });
+  });
+
+  it('refuses a fresh pull, and a pull another archive answers', async () => {
+    expect(await owe(await pulledFor('a'))).toEqual({ kind: 'refused', reason: 'it is fresh, so nothing is owed' });
+    const gaia = await pulledFor('a', 'ESA-sync');
+    write('manifest.tsv', 'a b');
+    expect(await owe(gaia)).toEqual({ kind: 'refused', reason: 'only a pull that SIMBAD answers for a derived request may be owed' });
   });
 });
 
