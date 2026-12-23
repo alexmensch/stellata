@@ -69,6 +69,7 @@ import {
 } from './membership-manifest-tsv';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
+import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
@@ -224,7 +225,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   it('puts HIP 84405 on 36 Oph B, and leaves A its own names', () => {
     expect(manifest.filter((r) => r.tyc === '6820-326-1' || r.tyc === '6820-326-2')
       .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl, r.proper])
-      .sort(([a], [b]) => String(a).localeCompare(String(b)))).toEqual([
+      .sort(([a], [b]) => compareCodeUnits(String(a), String(b)))).toEqual([
       ['6820-326-1', null, 155886, 6402, 'Gl 663A', 'Guniibuu'],
       ['6820-326-2', 84405, 155885, 6401, null, null],
     ]);
