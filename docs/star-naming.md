@@ -177,7 +177,7 @@ a sibling that owns the designation and then borrows a higher tier
 displays a lettered form of it regardless, so δ Cep A keeps its letter
 beside δ Cep C/D/E even though nothing else displays the bare base.
 <!-- count:build-catalog/naming.letter.sibling-owns -->57<!-- /count --> own labels carry a letter because a sibling owns the designation,
-<!-- count:build-catalog/naming.letter.stated -->48<!-- /count --> because the authority attributes it to that component. Where the authority names a
+<!-- count:build-catalog/naming.letter.stated -->46<!-- /count --> because the authority attributes it to that component. Where the authority names a
 specific component, that name attaches to that record alone; siblings
 resolve down the ladder on their own.
 
@@ -322,7 +322,7 @@ Two couplings the composer gets right, both latent bugs before it:
   attribute (hover line, focus-card Constellation row, `highlightCon`,
   chart centroids).
 - **One composer, both sides.** `catalog.bin`'s name table carries the
-  authority tiers — <!-- count:build-catalog/nameTableEntries -->724<!-- /count --> records, so first paint has names — and the
+  authority tiers — <!-- count:build-catalog/nameTableEntries -->725<!-- /count --> records, so first paint has names — and the
   runtime composes every designation below them off `search-index.json`
   through the same pure function, so the two cannot drift.
 
