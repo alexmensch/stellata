@@ -8685,3 +8685,5 @@ sid	date	event	code	params	successor	build_version
 987734	2026-12-11	mint	membership.admit.hd-link-gap.crosswalk-gated	{"key":"iv25:9170-2174-1"}		7.3.4
 987735	2026-12-11	mint	membership.admit.hip-omitted.crosswalk-gated	{"key":"i239:60936"}		7.3.4
 987736	2026-12-11	mint	membership.admit.hip-omitted.crosswalk-gated	{"key":"i239:4773"}		7.3.4
+253046	2026-12-23	merge	allocation.merged.same-class	{"key":"multiples:12417-0127-AB/B"}	387757	7.3.6
+287545	2026-12-23	merge	allocation.merged.same-class	{"key":"multiples:08122+1739-AB/B"}	388580	7.3.6

@@ -405,7 +405,7 @@ export function rowResolver({
         curated: curated?.placement ?? null,
       },
     );
-    if (plxRes.via === 'none' && plxRes.refusals.length === 0
+    if (plxRes.via === 'none'
         && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
       return {
         kind: 'deferred',

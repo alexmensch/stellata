@@ -172,8 +172,6 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', (
     '138917': '933-1239-1',
     '200496': '5204-1584-2',
     '68255': '1381-1641-1',
-  };
-  const PARKS: Record<string, string> = {
     '213051': '5226-1605-2',
   };
   // No second Tycho entry names it, so no primary admits it.
@@ -210,7 +208,7 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', (
     expect(freed).toEqual(FREED);
   });
 
-  it('gives four of them a row that builds a record', () => {
+  it('gives five of them a row that ships', () => {
     for (const [hd, tyc] of Object.entries(SHIPS)) {
       expect(rowsByHd.get(hd)?.tyc, `HD ${hd}`).toBe(tyc);
       expect(rowsByHd.get(hd)?.sourceId, `HD ${hd} binds a source`).not.toBe('');
@@ -221,13 +219,9 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', (
   // The ratchet: each of these is a designation that resolved before the
   // correction and resolves nowhere after it. One more is a finding, not
   // drift — say why here and move the number, or give the row a distance.
-  it('leaves two resolving nowhere — one parked, one on no row at all', () => {
-    for (const [hd, tyc] of Object.entries(PARKS)) {
-      expect(rowsByHd.get(hd)?.tyc, `HD ${hd}`).toBe(tyc);
-      expect(parkedReason.get(tyc), `HD ${hd}`).toBe('refused_no_defensible_parallax');
-    }
+  it('leaves one resolving nowhere, on no row at all', () => {
     for (const hd of NO_ROW) expect(rowsByHd.has(hd), `HD ${hd}`).toBe(false);
-    expect(Object.keys(SHIPS).length + Object.keys(PARKS).length + NO_ROW.length)
+    expect(Object.keys(SHIPS).length + NO_ROW.length)
       .toBe(FREED.length);
   });
 });
