@@ -11,7 +11,7 @@ import type { DirectionResolution, DirectionVia, Tycho2SolutionKind } from './di
 import { isGaiaCatalogueBibcode } from './gaia-distrust';
 import type { ParallaxResolution, ParallaxTier } from './parallax/parallax-cascade';
 import {
-  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord,
+  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord, type RefusedRecord,
 } from './parallax/parked-ledger-pure';
 import {
   recordIdentifiersOf, recordKeyCells, type IdentityCells, type RecordIdentifiers,
@@ -242,6 +242,7 @@ export type Placement =
   | {
     readonly kind: 'deferred-to-component';
     readonly key: string;
+    readonly ids: RecordIdentifiers;
     readonly parallax: Extract<ParallaxResolution, { via: 'none' }>;
   }
   | {
@@ -399,6 +400,12 @@ export function parkedLedgerView(lines: Iterable<LineageLine>): ParkedLedgerEntr
 }
 
 export function parkedRecord(p: ParkedPlacement): ParkedRecord {
-  const refusedPlxMas = p.kind === 'parked-parallax' ? p.parallax.refusals.map((r) => r.mas) : [];
-  return { ...p.ids, reason: parkReason(p), refusedPlxMas, originKey: p.key };
+  return { ...p.ids, reason: parkReason(p), originKey: p.key };
+}
+
+/** Null where a tier placed the row, or none refused a parallax on it. */
+export function refusedRecord(p: ParkedPlacement | DeferredPlacement): RefusedRecord | null {
+  if (p.parallax.via !== 'none' || p.parallax.refusals.length === 0) return null;
+  const { gaiaSourceId, hip } = p.ids;
+  return { gaiaSourceId, hip, refusedPlxMas: p.parallax.refusals.map((r) => r.mas), originKey: p.key };
 }

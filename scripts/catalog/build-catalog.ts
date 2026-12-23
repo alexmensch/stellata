@@ -41,7 +41,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
-    parked: parkedRefusals(walk.stats.parked),
+    parked: parkedRefusals(walk.stats.refused),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     synthGaiaBridges,
     deferred: walk.stats.deferred,

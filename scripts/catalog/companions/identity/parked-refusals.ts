@@ -1,16 +1,14 @@
 // The parallaxes a tier refused, indexed by id, and the test for a pair row re-serving one. See README.md#refused-parallax-refusal.
 
-import type { ParkedReason } from '../../distance/parallax/parked-ledger-pure';
+import type { RefusedRecord } from '../../distance/parallax/parked-ledger-pure';
 
-/** Indexed on both ids, siblings included — README.md#refused-parallax-refusal.
- *  Takes the structural minimum, not `ParkedRecord`, so promotion does not
- *  import the walk that produced it. */
+/** Indexed on both ids, siblings included — README.md#refused-parallax-refusal. */
 export interface ParkedRefusals {
   gaia: ReadonlyMap<string, readonly RefusedParallax[]>;
   hip: ReadonlyMap<number, readonly RefusedParallax[]>;
 }
 
-/** One refused parallax, mas, and the origin key of the record it parked. */
+/** One refused parallax, mas, and the origin key of the record it left unplaced. */
 export interface RefusedParallax {
   mas: number;
   parked: string;
@@ -20,15 +18,7 @@ export function emptyParkedRefusals(): ParkedRefusals {
   return { gaia: new Map(), hip: new Map() };
 }
 
-export function parkedRefusals(
-  parked: readonly {
-    gaiaSourceId: string | null;
-    hip: number | null;
-    reason: ParkedReason;
-    refusedPlxMas: readonly number[];
-    originKey: string;
-  }[],
-): ParkedRefusals {
+export function parkedRefusals(records: readonly RefusedRecord[]): ParkedRefusals {
   const gaia = new Map<string, RefusedParallax[]>();
   const hip = new Map<number, RefusedParallax[]>();
   const add = <K>(index: Map<K, RefusedParallax[]>, key: K, refused: readonly RefusedParallax[]) => {
@@ -36,8 +26,7 @@ export function parkedRefusals(
     if (held === undefined) index.set(key, [...refused]);
     else held.push(...refused);
   };
-  for (const p of parked) {
-    if (p.reason !== 'refused_no_defensible_parallax') continue;
+  for (const p of records) {
     const refused = p.refusedPlxMas.map((mas) => ({ mas, parked: p.originKey }));
     if (p.gaiaSourceId !== null) add(gaia, p.gaiaSourceId, refused);
     if (p.hip !== null && p.hip > 0) add(hip, p.hip, refused);
@@ -50,7 +39,7 @@ export function parkedRefusals(
  *  falls outside it, so re-measure if a refused row's pair ever lands there. */
 export const REFUSED_PARALLAX_MATCH_REL_TOL = 1e-5;
 
-/** The parked record's origin key, matched on the stated distance, never the id alone. */
+/** The refused record's origin key, matched on the stated distance, never the id alone. */
 export function refusalStated(
   refusals: ParkedRefusals,
   row: {

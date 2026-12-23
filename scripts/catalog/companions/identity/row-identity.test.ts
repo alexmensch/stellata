@@ -56,7 +56,7 @@ describe('resolveRowIdentity', () => {
 
   it('refuses a row stating a refused parallax before the gates strip the id that finds it', () => {
     const parked = parkedRefusals([{
-      gaiaSourceId: '100', hip: null, reason: 'refused_no_defensible_parallax', refusedPlxMas: [10], originKey: 'spine:parked',
+      gaiaSourceId: '100', hip: null, refusedPlxMas: [10], originKey: 'spine:parked',
     }]);
     const outcome = resolve(multiplesRow({ gaiaSourceId: '100', distPc: 100 }), { parked });
     expect(outcome).toMatchObject({ kind: 'decided', outcome: { kind: 'dropped', reason: 'parked-record', parked: 'spine:parked' } });

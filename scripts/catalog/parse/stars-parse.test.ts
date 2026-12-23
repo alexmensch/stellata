@@ -266,7 +266,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: ORIGIN_TYC, hip: null, hd: 55, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_v_magnitude', refusedPlxMas: [], originKey: 'spine:1',
+      reason: 'no_v_magnitude', originKey: 'spine:1',
     }]);
     expect(counts[placement('park.no-v-magnitude')]).toBe(1);
     expect(stats.placementDerived.distGliesePlx).toBe(0);
@@ -287,7 +287,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: null, hip: 4242, hd: null, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_position', refusedPlxMas: [], originKey: 'spine:1',
+      reason: 'no_position', originKey: 'spine:1',
     }]);
     expect(counts[placement('park.no-position')]).toBe(1);
   });

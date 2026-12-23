@@ -1,8 +1,8 @@
 // The readStars walk's counts, folded one RowOutcome at a time. See README.md#per-row-pipeline.
 
-import { parkedRecord } from '../distance/placement-lineage-pure';
+import { parkedRecord, refusedRecord } from '../distance/placement-lineage-pure';
 import { placementDerivedFold, type PlacementDerivedCounts } from '../distance/placement-counts-pure';
-import type { ParkedRecord } from '../distance/parallax/parked-ledger-pure';
+import type { ParkedRecord, RefusedRecord } from '../distance/parallax/parked-ledger-pure';
 import { GALACTIC_ESCAPE_VELOCITY_KM_S, VELOCITY_SANITY_CEILING_KM_S } from '../distance/velocity';
 import type { DeferredIdentity, RowOutcome, WalkedStar } from './stars-parse';
 
@@ -13,6 +13,8 @@ export interface WalkStats {
   /** The record-parity dropped list (/docs/catalog-driver.md#61-record-parity) — enumerated, because these rows leave the
    *  catalogue and nothing else records that they existed. */
   parked: ParkedRecord[];
+  /** Every row left unplaced with a parallax refused, parked or deferred. */
+  refused: readonly RefusedRecord[];
   /** Keyed on the Gaia source the companion promotion mints for each deferred row. */
   deferred: ReadonlyMap<string, DeferredIdentity>;
   placementDerived: PlacementDerivedCounts;
@@ -29,6 +31,7 @@ function sampleLabel({ printedName, hip, gaiaSourceId }: WalkedStar): string {
 export function walkStatsFold(): { add(outcome: RowOutcome): void; result(): WalkStats } {
   let total = 0;
   const parked: ParkedRecord[] = [];
+  const refused: RefusedRecord[] = [];
   const deferred = new Map<string, DeferredIdentity>();
   const derived = placementDerivedFold();
   const velocityClampedSample: string[] = [];
@@ -51,12 +54,17 @@ export function walkStatsFold(): { add(outcome: RowOutcome): void; result(): Wal
   return {
     add(outcome) {
       total++;
-      if (outcome.kind === 'shipped') addShipped(outcome);
-      else if (outcome.kind === 'parked') parked.push(parkedRecord(outcome.placement));
+      if (outcome.kind === 'shipped') {
+        addShipped(outcome);
+        return;
+      }
+      const refusal = refusedRecord(outcome.placement);
+      if (refusal !== null) refused.push(refusal);
+      if (outcome.kind === 'parked') parked.push(parkedRecord(outcome.placement));
       else deferred.set(outcome.identity.gaiaSourceId, outcome.identity);
     },
     result: () => ({
-      total, parked, deferred, placementDerived: derived.result(),
+      total, parked, refused, deferred, placementDerived: derived.result(),
       velocityClampedSample, velocityAboveEscapeSample, rvRadialRejectedSample,
     }),
   };

@@ -81,6 +81,27 @@ describe('walkStatsFold', () => {
     expect(stats.total).toBe(3);
   });
 
+  it('lists the refused parallaxes of every row left unplaced, parked or deferred', () => {
+    const refusal = (mas: number) => ({ tier: 'simbad_plx' as const, reason: 'below_sn_floor' as const, mas, ref: GL_REF });
+    const ids = { ...IDS, gaiaSourceId: '5' };
+    const stats = fold([
+      parked({ kind: 'parked-parallax', key: 'spine:2', ids: IDS, parallax: { via: 'none', refusals: [refusal(3)] } }),
+      parked({ kind: 'parked-parallax', key: 'spine:3', ids: IDS, parallax: { via: 'none', refusals: [] } }),
+      parked({ kind: 'parked-no-v', key: 'spine:4', ids: IDS, parallax: { ...PLACED.parallax, refusals: [refusal(4)] } }),
+      {
+        kind: 'deferred', brightness: null,
+        placement: { kind: 'deferred-to-component', key: 'spine:5', ids, parallax: { via: 'none', refusals: [refusal(5), refusal(6)] } },
+        identity: {
+          gaiaSourceId: '5', hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null,
+        },
+      },
+    ]);
+    expect(stats.refused).toEqual([
+      { gaiaSourceId: null, hip: null, refusedPlxMas: [3], originKey: 'spine:2' },
+      { gaiaSourceId: '5', hip: null, refusedPlxMas: [5, 6], originKey: 'spine:5' },
+    ]);
+  });
+
   it('caps the above-escape sample, and samples every clamp', () => {
     const stats = fold([
       ...Array.from({ length: VELOCITY_ABOVE_ESCAPE_SAMPLE_CAP + 1 }, () => shipped({ speed: 'above_escape' }, { speedKmS: 600 })),

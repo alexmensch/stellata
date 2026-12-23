@@ -409,7 +409,7 @@ export function rowResolver({
         && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
       return {
         kind: 'deferred',
-        placement: { kind: 'deferred-to-component', key, parallax: plxRes },
+        placement: { kind: 'deferred-to-component', key, ids, parallax: plxRes },
         brightness: null,
         identity: { ...rowDesignations(row), gaiaSourceId },
       };
