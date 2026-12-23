@@ -660,6 +660,18 @@ tier**: every cascade below is sourced first-hand end to end, and
 `SPINE_PRINTED_COLUMNS` has no build consumer — the spine is read for its
 identifier and binding cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
 
+**One order per measured quantity, for both pipelines.** Position, parallax,
+proper motion, V, B−V and spectral type each have one ranking function, and
+`build:catalog` and `build:binaries` both call it: `resolveDirection`,
+`resolveParallax`, `resolvePmRescue`, `resolveVMagnitude`,
+`resolveColourIndex`, `resolveSpectralInfo`. Radial velocity is read by the
+catalogue alone. A step only binaries takes is declared with its reason beside
+the call that takes it: [Stage 3](/scripts/binaries/astrometry/README.md#the-binaries-only-steps)
+for astrometry, [Photometry](/scripts/binaries/multiples/README.md#photometry),
+[The spectral-type cascade](/scripts/binaries/components/README.md#the-spectral-type-cascade).
+`tests/source-ranking.test.ts` fails when a module of either pipeline reads
+one quantity from two sources and is not on its list of reasons.
+
 The bright and no-Gaia rescue tiers are **condition-driven, not
 magnitude-bound**. Membership-wise both are spine rows; the tiers
 select per-field sourcing. Struck-through tiers are the printed cells
@@ -668,8 +680,8 @@ being retired; the tier after each is its replacement:
 | Field | Cascade (first hit wins) |
 |---|---|
 | direction / xyz | SHIPPED — Gaia DR3 5p → HIP2 → Tycho-2 position, PM-propagated to J2016 from its per-star, per-coordinate mean epochs (record's own TYC) → CNS5 astrometry, from the row's own `pos_epoch` (GJ) → SIMBAD coordinates (bibcoded, J2000) → curated (Sol) |
-| space-motion velocity | SHIPPED — PM from whichever tier direction selected (Gaia / HIP2 / Tycho-2 / CNS5 / SIMBAD) + rv; where that tier states a position but no PM, a designation-keyed rescue cascade (Tycho-2 by TYC → CNS5 by GJ → bibcoded SIMBAD, Gaia-bibcode skip rule below) supplies the tangential term, and carries that tier's position to J2016.0 as well so the two read one motion; zero where that too finds nothing |
-| distance | SHIPPED — B-J posterior → LMC kinematic → DR3 parallax inversion (in-tree pull) → HIP2 parallax (own HIP, above an S/N floor) → CNS5 parallax → Gliese `V/70A` printed trigonometric parallax → SIMBAD `plx_value` (bibcoded) → a bound sibling's clean DR3 parallax → curated (Sol); no owned parallax is a [§ 6](#6-parity--the-gate-on-any-membership-change) ledger drop — ~~spine printed~~ |
+| space-motion velocity | SHIPPED — PM from whichever tier direction selected (Gaia / HIP2 / Tycho-2 / CNS5 / SIMBAD) + rv; where that tier states a position but no PM, a designation-keyed rescue cascade (Tycho-2 by TYC → CNS5 by GJ → Gliese `V/70A` by GJ → bibcoded SIMBAD, Gaia-bibcode skip rule below) supplies the tangential term, and carries that tier's position to J2016.0 as well so the two read one motion; zero where that too finds nothing |
+| distance | SHIPPED — the smallest-error parallax among Gaia DR3, HIP2 (own HIP, above an S/N floor) and Gliese `V/70A` trigonometric ([The smallest error wins](/scripts/catalog/distance/parallax/README.md#the-smallest-error-wins)); where Gaia wins it, the B-J posterior, else LMC kinematic, else the inversion → CNS5 parallax, ahead of `V/70A` where neither Gaia nor HIP2 measures → SIMBAD `plx_value` (bibcoded) → a bound sibling's clean DR3 parallax → curated (Sol); no owned parallax is a [§ 6](#6-parity--the-gate-on-any-membership-change) ledger drop — ~~spine printed~~ |
 | V magnitude | SHIPPED — [Riello 2021](/data/papers/index.md#riello2021) transform V = G − f(BP−RP) inside validity → printed HIP V (`I/239` Vmag) → Tycho-2 V = VT − 0.090(BT−VT) ([ESA 1997](/data/papers/index.md#esa1997)) → Gliese `V/70A` printed `Vmag` → curated (Sol). **No SIMBAD flux tier**: Gliese reaches every row Tycho-2 misses, and SIMBAD publishes no `V` flux at all for the nine it would have been asked for |
 | absmag | always derived from (V, distance) + build-time de-extinction — one code path, no tabulated absmag |
 | ci (B−V) | Gaia Table-5.9 relation, BP−RP ≤ 1.75 → printed `I/239` B−V (HIP) → GSPC synthetic B−V (BP−RP ≤ 3.0, a **measured** bound — see the ci bullet) → intrinsic spectral-class colour → solar — ~~spine `ci`~~ |
@@ -841,8 +853,9 @@ Measured exposure and expected coverage (2026-08-14; pins in
   matches the SIMBAD value to the digit on **253** — reading the printed cell
   back in and taking a DR2-bibcoded tier are the same number under different
   labels. CNS5 is no escape: 87% of its proper motions cite a Gaia release
-  too. The cost is stated rather than hidden — 13 rows stay static, Gl 1245A
-  (4.69 pc) and Gl 791.2 (7.47 pc) the nearest. Tycho-2 carries the cohort
+  too. The Gliese `V/70A` tier moves the rows whose GJ it holds, Gl 1245A
+  (4.69 pc) and Gl 791.2 (7.47 pc) among them, on a ground-based motion no
+  Gaia release stands behind. Tycho-2 carries the cohort
   instead, and its ~90-yr baseline on an unresolved pair measures the light
   centre's mean motion, which is nearer the systemic motion than a converged
   short-baseline fit would be. Full detail:
@@ -871,11 +884,9 @@ Measured exposure and expected coverage (2026-08-14; pins in
   implementation and recorded in
   `scripts/catalog/distance/parallax/README.md`:
 
-  1. *Order.* Gaia leads. This section put HIP2 above the inversion, which
-     was right while that tier served only the Gaia-saturated bright set;
-     re-keyed onto the record's own HIP it governs ~2,600 records and that
-     order would hand 115 of them to 1991 Hipparcos over a converged DR3
-     fit. The direction cascade already answers this.
+  1. *Order.* The smallest stated error wins among Gaia DR3, HIP2 and
+     `V/70A`. No catalogue leads by name: a Gaia fit of an unmodelled binary
+     states a large error, and Hipparcos then measures the star better.
   2. *HIP2 needs a quality gate.* Ungated it puts 19 rows past 1,000 pc
      and one at 25,000 pc off a parallax of S/N 0.11 — the catastrophic
      inversion `stellata-uadc.28` reports. The floor sits at S/N 1, where

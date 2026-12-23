@@ -224,6 +224,16 @@ sid-ledger-guard.test.ts Append-only CI guard for data/sid/ (/docs/sid.md#45-ci-
                          ledger.tsv is an LFS pointer stub (the bare CI
                          test job); runs for real in build-catalog's
                          full vitest and locally.
+source-ranking.test.ts   No module under scripts/catalog/ or scripts/binaries/
+                         reads one measured quantity (position, parallax,
+                         proper motion, V, B−V, spectral type, radial
+                         velocity) from two sources' rows unless ALLOWED
+                         names it with its reason: the quantity's shared
+                         order, a caller handing it the sources, a
+                         declared binaries-only step or an identity test
+                         (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers).
+                         Typed, off the compiler: a ranking split across
+                         modules that each read one source passes.
 source-declarations.test.ts
                          Every TypeScript step's on the table, and every
                          closure-reading NON_STEP_WRITERS entry's (every tsx

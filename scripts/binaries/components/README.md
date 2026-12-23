@@ -25,12 +25,31 @@ scripts/binaries/components/
 
 ## The spectral-type cascade
 
-`resolveSpect` takes the first non-empty type of: the curated
-`component_sptype_overrides.tsv`, SIMBAD's per-component type, the MSC's
-pair-side type, the component's AT-HYG row. Each is keyed on the component
-token as the pair row writes it, so a truncated secondary (`"2"`) looks up
-under `"2"`. What each source covers, and why SIMBAD outranks AT-HYG, is the
-multiples README's ([What each column carries](../multiples/README.md#what-each-column-carries)).
+`resolveSpect` takes the first non-empty type of:
+
+| `spect_via` | Source |
+| --- | --- |
+| `curated` | `component_sptype_overrides.tsv`: literature types for components no machine source carries (Algol's Aa2) |
+| `simbad` | SIMBAD's type for the WDS component itself (`simbad_wds_sptype.tsv`, joined to the WDS cross-IDs on `simbad_oid`) |
+| `msc` | the MSC's pair-side type, covering spectroscopic members SIMBAD does not list (AR Cas Ab's A6) |
+| `curated_hip`, `simbad_source`, `simbad_hip`, `simbad_gj`, `simbad_tyc`, `gspspec` | the catalogue's own order, `resolveSpectralInfo` ([Spectral](/scripts/catalog/spectral/README.md)); `gspspec` is Gaia's ESP-ELS class letter |
+| `athyg` | the component's AT-HYG row, which repeats one system string on every component |
+
+The first three are binaries-only and lead because each is keyed on the WDS
+component letter, which no catalogue record carries: they type Sirius B DA1.9
+where a system-level string says A0V. Each is looked up under the token as
+the pair row writes it, so a truncated secondary (`"2"`) looks up under `"2"`.
+AT-HYG is binaries-only too, for components the manifest has no record of.
+
+The shared order reads only identifiers the component earned, never one copied
+from a sibling (`ownValue`). A Gaia source another letter for a different star
+also holds types the system, not the component, so its tiers are tagged
+`simbad_source_shared` and `gspspec_shared`, which promotion does not read as
+the component's own.
+
+An ESP-ELS letter gives a type and a colour and never a mass: it does not say
+dwarf or giant. `massSpect` is the type a mass may be read off, AT-HYG's
+string where the letter won.
 
 ## The HD
 

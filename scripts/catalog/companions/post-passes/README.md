@@ -76,8 +76,8 @@ while Tier-1/2 offsets are elements-owned.
 
 ## Blend split
 
-A sub-arcsec pair Gaia fit as a single 5p source with neither component in
-AT-HYG (YY Gem = Castor Ca,Cb) surfaces as ≥2 collocated `gaia_photometry`
+A sub-arcsec pair Gaia fit as a single 5p source no manifest record holds
+(YY Gem = Castor Ca,Cb) surfaces as ≥2 collocated `gaia_riello`
 records — the outer-pair row for the source and the inner pair's components —
 each carrying the source's COMBINED `M_V`, so the system renders ~2× too
 bright. The walk groups minted records by their backing Gaia source

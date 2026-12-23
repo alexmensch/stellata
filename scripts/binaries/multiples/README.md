@@ -32,8 +32,9 @@ scripts/binaries/multiples/
                                     ANCHORS_INVARIANTS (#anchors-lineage).
   masses-lineage-pure.ts (+ test)   MASSES_CODES, massesLineageLines and
                                     MASSES_INVARIANTS (#masses-lineage).
-  gaia-photometry-pure.ts (+ test)  gaiaPhotometryAbsmagCi: M_V and B−V from
-                                    a component's own Gaia row.
+  component-photometry-pure.ts      componentPhotometry: M_V, B−V and
+    (+ test)                        photometry_via, through the catalogue's
+                                    two cascades (#photometry).
   pair-photometry-pure.ts (+ test)  pairMagnitudes (WDS's, else the MSC's)
                                     and wdsDmag.
   stage6-report-pure.ts             The build-log lines, read off the result.
@@ -81,21 +82,30 @@ and is tagged `system_inherited`. Every position is advanced to
 `CATALOG_SCENE_EPOCH` (`/src/catalog-format/record/catalog-pure.ts`) before it
 is written or chosen as an anchor.
 
-## Gaia photometry
+## Photometry
 
-A component with no AT-HYG row but its own Gaia 5p fit takes M_V and B−V from
-that Gaia row (`gaia_photometry`), unless the pair partner carries an AT-HYG
-row and the same source: Stage 2 copied the partner's blended source onto this
-side, and the partner already carries the system's light.
+`componentPhotometry` ranks nothing itself: V is the catalogue's
+`resolveVMagnitude` and B−V its `resolveColourIndex`
+([Photometry](/scripts/catalog/photometry/README.md)), fed the component's
+Gaia row, HIP, TYC and GJ, the last two from its manifest record. The
+absolute magnitude is that V at the component's own distance. `photometry_via`
+names the V tier.
 
-The route: B−V through the Teff of
-[Montalto 2021](/data/papers/index.md#montalto2021), fed the observed rather
-than the de-reddened colour, and the inverse of
-[Ballesteros 2012](/data/papers/index.md#ballesteros2012); V through Riello's
-G − V with BP − RP clamped into its range where the catalogue's
-`rielloVMagnitude` refuses. Neither is the catalogue's published DR3 transform
-(`/scripts/catalog/photometry/colour-index-pure.ts`), and the two disagree on
-most rows; adopting the catalogue's is `stellata-hooj.43.1`.
+Four steps are binaries-only:
+
+- **What names the pair primary too is set aside first.** A secondary's
+  HIP, TYC, GJ, AT-HYG row or Gaia source equal to its primary's is the
+  pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
+  does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
+  instead. The catalogue has one record per entry and no such question.
+- **A shared Gaia source no manifest record holds is kept**, on both sides:
+  the source's whole light has no catalogued owner, so promotion divides it
+  ([Blend split](/scripts/catalog/companions/post-passes/README.md#blend-split)).
+- **The AT-HYG row comes last** (`athyg`), for a component no shared tier
+  lights: AT-HYG places components the manifest has no record of.
+- **No derived colour is written.** The cascade's Apsis, spectral and solar
+  tiers are withheld and `ci` stays blank, because promotion derives an
+  intrinsic B−V itself and must not de-redden one.
 
 ## Counts
 
@@ -318,8 +328,7 @@ Three system-level mechanisms run at emit time:
 - **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
   no `q` (visual ORB6 with no spectroscopic counterpart),
   `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
-  component's spectral string (SIMBAD per-component preferred, AT-HYG
-  inherited fallback) into class / subclass / lum class and reads its
+  component's spectral string ([The spectral-type cascade](../components/README.md#the-spectral-type-cascade)) into class / subclass / lum class and reads its
   mass off per-class tables for MS / III / IV / I, and `massRatio` reads
   `q = M_secondary / (M_primary + M_secondary)` off the two masses
   ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2; the
@@ -361,44 +370,19 @@ Three system-level mechanisms run at emit time:
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
   carries the error analysis (a ∝ M^⅓).
 
-The `spect` column resolves through a four-tier cascade with
-provenance in `spect_via`: `curated` →
-`data/binaries/component_sptype_overrides.tsv`, hand-curated
-literature types for components no machine source carries (SIMBAD's
-WDS cross-IDs never enumerate Algol's Aa2, so its K0IV can only come
-from here); `simbad` → SIMBAD's per-component sp_type
-(`data/simbad/simbad_wds_sptype.tsv`, joined to the WDS cross-IDs on
-`simbad_oid`), which beats
-AT-HYG because AT-HYG inherits the same system-level spectral string
-across all components (incorrect for mixed-class pairs like Sirius
-A0V + DA1.9); `msc` → the MSC's pair-side types, covering the
-spectroscopic subsystem members neither SIMBAD nor AT-HYG enumerate
-(AR Cas Ab's A6); `athyg` → the inherited per-system string; `none`.
-The mass-ratio q backfill reads the resolved `spect`, so a curated or
-MSC companion type also improves q for its pair.
+The `spect` column and its `spect_via` are
+[The spectral-type cascade](../components/README.md#the-spectral-type-cascade)'s.
+The mass-ratio q backfill reads the same type, except an ESP-ELS class
+letter, which says no luminosity class: such a row reads AT-HYG's string, as
+if the letter were absent.
 
 `mag_pri` / `mag_sec` (and the derived `dmag`) fall back to the MSC's
 pair-side V magnitudes when the WDS row carries none — the
 sub-resolution pairs WDS publishes without photometry. Filled pairs
 are listed in the build log; counted `msc_pair_mags_filled`.
 
-The `absmag` / `ci` columns resolve with provenance in `photometry_via`:
-`athyg_own` (the component's own AT-HYG row); `athyg_system_inherited`
-(the AT-HYG row is the system primary's, shared via a single HIP entry —
-promotion switches to Δmag imputation); `gaia_photometry` (no AT-HYG
-row, but the component's own Gaia 5p source carries G + BP/RP + parallax,
-so `gaiaPhotometryAbsmagCi` derives `M_V` from `M_G − (G−V)` and `ci`
-from `BP−RP → T_eff → B−V`); `none` (no photometry source). The
-`gaia_photometry` path is gated on `astrometry_via = gaia_5p` over the
-post-exclusion Gaia astrometry map, plus a partner-share check: when
-Stage 2's blend-identity propagation put the partner's source on this
-component (both rows carry one source) AND the partner is AT-HYG-backed,
-the derivation is suppressed — the partner already carries the system
-light, so deriving here would mint a twin. A symmetric blend (neither
-component in AT-HYG) still derives the source's COMBINED magnitude;
-companion promotion's blend-split post-pass divides it across the
-collocated records the source backs (see [Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).
-It recovers the ~3.5k own-DR3 companions that
-would otherwise drop at promotion for a blank absmag; see
-[Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
-(companion promotion) for the transforms and source citations.
+The `absmag` / `ci` columns and `photometry_via` are
+[Photometry](#photometry)'s. Both are observed, so they are de-extincted in
+the catalogue build. Only a component drawn from a source's own light reaches
+promotion's own-brightness path
+([Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).
