@@ -40,11 +40,12 @@ export interface PlacedSystem extends SystemGeometry {
   readonly seats: Seats;
 }
 
-export const blendOf = (geo: SystemGeometry, letter: string): string => geo.blends.gaia.get(letter) ?? letter;
+/** The primary of the group whose letters no entry of survey `id` splits. */
+export const blendOf = (geo: SystemGeometry, letter: string, id: StarId): string => geo.blends[id].get(letter) ?? letter;
 
-const sharesItsStar = (geo: SystemGeometry, letter: string): boolean => {
-  const group = blendOf(geo, letter);
-  return [...geo.blends.gaia].some(([t, g]) => g === group && !holdsAsOwn(t, letter) && !holdsAsOwn(letter, t));
+const sharesItsStar = (geo: SystemGeometry, letter: string, id: StarId): boolean => {
+  const group = blendOf(geo, letter, id);
+  return [...geo.blends[id]].some(([t, g]) => g === group && !holdsAsOwn(t, letter) && !holdsAsOwn(letter, t));
 };
 
 function arcsecBetween(a: SkyPosition, b: SkyPosition): number {
@@ -138,9 +139,9 @@ export function positionVerdict(dir: UnitVector | null, geo: SystemGeometry, id:
   const [first, ...rest] = near;
   const rivals = rest.filter((x) => !holdsAsOwn(x.t, first.t) && !holdsAsOwn(first.t, x.t));
   if (rivals.length === 0 || first.d <= POSITION_RUNNERUP_FACTOR * rivals[0].d) {
-    return { kind: 'letter', letter: first.t, unsplit: sharesItsStar(geo, first.t) };
+    return { kind: 'letter', letter: first.t, unsplit: sharesItsStar(geo, first.t, id) };
   }
-  const groups = new Set(near.map((x) => geo.blends[id].get(x.t) ?? x.t));
+  const groups = new Set(near.map((x) => blendOf(geo, x.t, id)));
   return groups.size === 1 ? { kind: 'blend', letter: [...groups][0] } : { kind: 'none' };
 }
 

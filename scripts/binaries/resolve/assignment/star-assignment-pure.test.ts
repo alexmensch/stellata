@@ -121,6 +121,14 @@ describe('where Gaia splits a pair', () => {
     expect(a.admit(WDS, 'B', { gaia: '2', hip: 7 })).toMatchObject({ kind: 'own_source_only', owner: { letter: 'A', rank: 'blend_primary' } });
   });
 
+  it('gives a single Hipparcos entry nearest the secondary of a pair only Gaia splits to the primary', () => {
+    const a = assignment({
+      pairs: [row('AB', 1.5, 90)],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 1.5, 0)]), hip2: hip2At(hip2(7, 1.4, 0)) },
+    });
+    expect(owner(a.hipOwner(WDS, 7))).toMatchObject({ letter: 'A', rank: 'blend_primary' });
+  });
+
   it('splits a companion off an unsplit pair written as a compound (AB,C)', () => {
     const a = assignment({
       pairs: [row('AB', 0.2, 10), row('AB,C', 1.6, 180)],

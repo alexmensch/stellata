@@ -87,13 +87,13 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   }
   const sourceOwnerIn = (geo: SystemGeometry, wdsId: string, source: string, crowded: ReadonlySet<string>): Ownership => {
     const pos = positionVerdict(sourceDirection(source, indices), geo, 'gaia');
-    const alone = pos.kind !== 'none' && !crowded.has(blendOf(geo, pos.letter));
+    const alone = pos.kind !== 'none' && !crowded.has(blendOf(geo, pos.letter, 'gaia'));
     if (pos.kind === 'letter' && !pos.unsplit && alone) return owned(pos.letter, 'position');
     const listed = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
     const simbad = listed === null ? null : seatLetter(listed, geo.blends.gaia) ?? listed;
-    const inReach = (letter: string) => pos.kind === 'none' || !alone || (isSingleLetterToken(letter) && blendOf(geo, letter) === blendOf(geo, pos.letter));
+    const inReach = (letter: string) => pos.kind === 'none' || !alone || (isSingleLetterToken(letter) && blendOf(geo, letter, 'gaia') === blendOf(geo, pos.letter, 'gaia'));
     if (simbad !== null && inReach(simbad)) return owned(simbad, 'simbad');
-    return pos.kind !== 'none' && alone ? owned(blendOf(geo, pos.letter), 'blend_primary') : UNDECIDED;
+    return pos.kind !== 'none' && alone ? owned(blendOf(geo, pos.letter, 'gaia'), 'blend_primary') : UNDECIDED;
   };
 
   const measuredStars = [...indices.srcToAstrometry].map(([source, measuredAt]) => ({
@@ -119,7 +119,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     for (const { source } of candidates) {
       const o = sourceOwnerIn(placed, wdsId, source, new Set());
       if (o.kind === 'undecided') continue;
-      const group = blendOf(placed, o.owner.letter);
+      const group = blendOf(placed, o.owner.letter, 'gaia');
       starsPerGroup.set(group, (starsPerGroup.get(group) ?? 0) + 1);
     }
     return { ...placed, seats, crowded: new Set([...starsPerGroup].filter(([, n]) => n > 1).map(([g]) => g)) };
@@ -143,13 +143,12 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       if (pos.kind === 'letter') {
         return holdsAsOwn(ref.letter, pos.letter) ? owned(pos.letter, 'hipparcos_reference') : owned(pos.letter, 'position');
       }
-      const groupOf = (letter: string) => geo.blends.hip.get(letter) ?? letter;
-      if (pos.kind === 'blend' && groupOf(pos.letter) !== groupOf(ref.letter)) return owned(pos.letter, 'position');
+      if (pos.kind === 'blend' && blendOf(geo, pos.letter, 'hip') !== blendOf(geo, ref.letter, 'hip')) return owned(pos.letter, 'position');
       const byGeometry = referenceByGeometry(ref, geo.rows, orb6ByRow);
       if (byGeometry !== null) return owned(byGeometry, 'hipparcos_geometry');
       if (geo.blends.hip.has(ref.letter)) return owned(ref.letter, 'hipparcos_letter', false);
     } else if (pos.kind === 'letter') {
-      return pos.unsplit ? owned(blendOf(geo, pos.letter), 'blend_primary') : owned(pos.letter, 'position');
+      return pos.unsplit ? owned(blendOf(geo, pos.letter, 'hip'), 'blend_primary') : owned(pos.letter, 'position');
     }
     if (pos.kind === 'blend') return owned(pos.letter, 'blend_primary');
     const simbad = simbadLine(simbadByHip.get(`${wdsId}\t${hip}`) ?? []);
@@ -194,7 +193,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       if (star.hip !== null && source.kind === 'owned' && holdsAsOwn(token, source.owner.letter)) {
         const hip = hipOwner(wdsId, star.hip);
         const geo = geometryOf(wdsId);
-        return hip.kind === 'undecided' || holdsAsOwn(token, hip.owner.letter) || blendOf(geo, hip.owner.letter) === blendOf(geo, source.owner.letter)
+        return hip.kind === 'undecided' || holdsAsOwn(token, hip.owner.letter) || blendOf(geo, hip.owner.letter, 'gaia') === blendOf(geo, source.owner.letter, 'gaia')
           ? { kind: 'own' } : { kind: 'own_source_only', owner: hip.owner };
       }
       const verdicts = [
