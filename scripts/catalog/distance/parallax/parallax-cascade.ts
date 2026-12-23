@@ -145,20 +145,20 @@ export function resolveParallax(
     return p !== null && p.trigonometric === trigonometric && usable(p.mas) ? { mas: p.mas, errMas: p.errMas } : null;
   };
 
-  const direct: DirectCandidate[] = [];
-  if (gaia !== null && usable(gaia.parallaxMas)) {
-    direct.push({ via: 'gaia_dr3_inversion', value: { mas: gaia.parallaxMas, errMas: gaia.parallaxErrorMas }, ref: gaia.ref });
-  }
-  if (hip2 !== null && usable(hip2.plxMas)) {
-    const value = { mas: hip2.plxMas, errMas: hip2.plxErrorMas };
-    if (aboveFloor('hip2_parallax', value, hip2.ref)) direct.push({ via: 'hip2_parallax', value, ref: hip2.ref });
-    else refused.add('hipparcos2');
-  }
-  const measuredElsewhere = direct.length > 0;
+  const candidate = (via: DirectTier, value: MeasuredParallax, ref: AnySourceRowRef): DirectCandidate | null => (
+    via === 'gaia_dr3_inversion' || aboveFloor(via, value, ref) ? { via, value, ref } : null
+  );
   const trigonometric = v70a(true);
-  if (gliese !== null && trigonometric !== null && aboveFloor('gliese_plx', trigonometric, gliese.ref)) {
-    direct.push({ via: 'gliese_plx', value: trigonometric, ref: gliese.ref });
-  }
+  const byTier: Record<DirectTier, DirectCandidate | null> = {
+    gaia_dr3_inversion: gaia !== null && usable(gaia.parallaxMas)
+      ? candidate('gaia_dr3_inversion', { mas: gaia.parallaxMas, errMas: gaia.parallaxErrorMas }, gaia.ref) : null,
+    hip2_parallax: hip2 !== null && usable(hip2.plxMas)
+      ? candidate('hip2_parallax', { mas: hip2.plxMas, errMas: hip2.plxErrorMas }, hip2.ref) : null,
+    gliese_plx: gliese !== null && trigonometric !== null ? candidate('gliese_plx', trigonometric, gliese.ref) : null,
+  };
+  if (hip2 !== null && usable(hip2.plxMas) && byTier.hip2_parallax === null) refused.add('hipparcos2');
+  const measuredElsewhere = byTier.gaia_dr3_inversion !== null || byTier.hip2_parallax !== null;
+  const direct = DIRECT_TIERS.flatMap((tier) => byTier[tier] ?? []);
 
   if (!measuredElsewhere) {
     const fromCns5 = courier('cns5_plx', cns5);
