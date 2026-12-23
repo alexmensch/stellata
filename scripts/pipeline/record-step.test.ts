@@ -287,10 +287,10 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
   }
 
-  async function owe(step: ManualStep): Promise<OweOutcome> {
+  async function owe(step: ManualStep, bead = 'x-1'): Promise<OweOutcome> {
     const loaded = await loadTable({ steps: [step], registryFiles: [] }, { root, deriveInputs: async () => [] });
     if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
-    return owePull(loaded, { root, step: step.name, bead: 'x-1', log: () => {} });
+    return owePull(loaded, { root, step: step.name, bead, log: () => {} });
   }
 
   async function pulledFor(keys: string, owable?: true): Promise<ManualStep> {
@@ -312,12 +312,13 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     expect(fresh(step)).toBe('fresh');
   });
 
-  it('is marked again for a request that moved past the accepted one', async () => {
+  it('is marked again, under the bead it already names, for a request that moved past the accepted one', async () => {
     const step = await pulledFor('a', true);
     write('manifest.tsv', 'a b');
     await owe(step);
     write('manifest.tsv', 'a b c');
     expect(fresh(step)).toBe('stale');
+    expect(await owe(step, 'x-2')).toEqual({ kind: 'refused', reason: 'x-1 already owes its re-pull: use that bead' });
     expect(await owe(step)).toEqual({ kind: 'owed' });
     expect(fresh(step)).toBe('owed');
   });

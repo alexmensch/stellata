@@ -152,6 +152,8 @@ export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 
     if (!mayOwe(step) || now?.request === undefined) return { kind: 'refused', reason: 'the step table does not mark it owable' };
     const read = readManualRecord(step, tree.manualStamp(step.name));
     if (read.kind !== 'read' || read.record.kind !== 'pull') return { kind: 'refused', reason: 'it has no readable record of a pull' };
+    const { owed } = read.record;
+    if (owed !== undefined && owed.bead !== options.bead) return { kind: 'refused', reason: `${owed.bead} already owes its re-pull: use that bead` };
     const freshness = manualFreshness(step, outputs, tree, now);
     const changed = freshness.kind === 'stale' ? freshness.changed : [];
     const beyond = changed.filter((c) => c.kind !== 'request');

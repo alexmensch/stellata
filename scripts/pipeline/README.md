@@ -161,7 +161,7 @@ owes the re-pull. The rest of the record stays as the last real run left it.
   prints the pull and its bead.
 - It covers that exact request. A request that moves again, a changed query,
   input or output stales the pull as ever; run `--owe` again for a moved
-  request.
+  request, with the bead the record already names: another is refused.
 - A real run rewrites the record without it. A mark left when the request has
   moved back to the pulled one stales the pull, and `pnpm run <pull>` then
   clears it without a query.
