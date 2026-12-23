@@ -8876,6 +8876,7 @@ sid	date	event	code	params	successor	build_version
 330210	2026-12-23	merge	promotion.pair-anchor.own-star	{"key":"multiples:23159-0905-BC/B"}	460799	7.3.9
 330220	2026-12-23	merge	promotion.pair-anchor.own-star	{"key":"multiples:11047-0413-BC/B"}	627694	7.3.9
 330252	2026-12-23	merge	allocation.merged.same-class	{"key":"multiples:01243+5858-Aa,Ab/Ab"}	5615	7.3.9
+366629	2026-12-23	merge	promotion.pair-anchor.own-star	{"key":"multiples:05296+0309-BC/B"}	984359	7.3.9
 983998	2026-12-23	merge	promotion.pair-anchor.own-star	{"key":"multiples:17564+1820-BA/B"}	389197	7.3.9
 984232	2026-12-23	merge	promotion.adopted.own-id	{"key":"multiples:04551-0033-AB,C/C"}	178636	7.3.9
 984239	2026-12-23	merge	promotion.adopted.own-id	{"key":"multiples:14182-2731-AB,C/C"}	274404	7.3.9

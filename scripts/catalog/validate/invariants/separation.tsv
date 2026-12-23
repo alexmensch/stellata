@@ -6259,7 +6259,7 @@ key	subject	reason	unit	miss	allowance
 335410,72640	00108+5846-AC	wds.sky	arcsec	0.390	0.0753
 33557,422490	20178+3956-AB	wds.depth	au	3.49e+7	1.37e+7
 335669,397922	02405+6129-AB	wds.depth	au	1.22e+7	4.14e+6
-336206,984359	05296+0309-A,BC	wds.depth-unmeasured	au	7.77e+5	11.4
+336206,984359	05296+0309-A,BC	wds.depth-unmeasured	au	18.8	11.4
 336206,984359	05296+0309-A,BC	wds.sky	arcsec	0.137	0.0826
 336746,339010	04485+1056-AE	wds.depth	au	2.78e+7	9.70e+6
 337830,341679	07484-2546-AB	wds.depth	au	8.87e+7	3.39e+7
