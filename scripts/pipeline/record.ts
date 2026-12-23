@@ -2,6 +2,7 @@
 
 import { REPO_ROOT } from '../util/paths';
 import { deriveRepoInputs, loadRepoTable } from './step-table/repo-table';
+import { parseRecordArgs } from './record-args-pure';
 import { owePull, recordStep } from './record-step';
 import type { LoadedTable } from './step-table/load-table';
 
@@ -20,29 +21,23 @@ async function owe(loaded: LoadedTable, step: string, bead: string): Promise<num
 }
 
 export async function main(): Promise<number> {
-  const [step, ...rest] = process.argv.slice(2);
-  if (!step || step.startsWith('--')) {
+  const command = parseRecordArgs(process.argv.slice(2));
+  if (command.kind === 'usage') {
     console.error(USAGE);
     return 2;
   }
+  const { step } = command;
   const loaded = await loadRepoTable();
   if (loaded.kind === 'rejected') {
     for (const problem of loaded.problems) console.error(`step table rejected: ${problem}`);
     return 1;
   }
-  if (rest.includes('--owe')) {
-    const [flag, bead, ...extra] = rest;
-    if (flag !== '--owe' || !bead || bead.startsWith('--') || extra.length > 0) {
-      console.error(USAGE);
-      return 2;
-    }
-    return owe(loaded, step, bead);
-  }
+  if (command.kind === 'owe') return owe(loaded, step, command.bead);
   const outcome = await recordStep(loaded, {
     root: REPO_ROOT,
     step,
-    force: rest.includes('--force'),
-    args: rest.filter((a) => a !== '--force'),
+    force: command.force,
+    args: command.args,
     deriveInputs: deriveRepoInputs,
     log: (line) => console.log(line),
   });

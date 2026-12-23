@@ -55,7 +55,7 @@ ${body}`);
 }
 
 /** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
-function keyed({ owable, query = 'Q' }: { owable?: true; query?: string } = {}): ManualStep {
+function keyed({ owable, query = 'Q', reads }: { owable?: true; query?: string; reads?: string } = {}): ManualStep {
   write('steps/keyed.py', `
 import json, sys
 from pathlib import Path
@@ -63,6 +63,7 @@ keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
 if sys.argv[1:] == ["--describe"]:
     print(json.dumps({"query": ${JSON.stringify(query)}, "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
     sys.exit(0)
+${reads === undefined ? '' : `Path(${JSON.stringify(at(reads))}).read_text()`}
 Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
 `);
   return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
@@ -339,6 +340,23 @@ describe('owePull', () => {
     write('keyed.tsv', 'invented');
     expect(fresh(step)).toBe('stale');
     expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: keyed.tsv' });
+  });
+
+  it('stales an owed pull whose input moved, and refuses to owe it', async () => {
+    write('manifest.tsv', 'a');
+    write('req.tsv', 'r1');
+    const step = keyed({ owable: true, reads: 'req.tsv' });
+    await record([step], step.name);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('req.tsv', 'r2');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: req.tsv' });
+  });
+
+  it('refuses a pull with no record', async () => {
+    write('manifest.tsv', 'a');
+    expect(await owe(keyed({ owable: true }))).toEqual({ kind: 'refused', reason: 'it has no readable record of a pull' });
   });
 
   it('refuses a fresh pull, and a pull the table does not mark owable', async () => {

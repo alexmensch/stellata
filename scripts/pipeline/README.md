@@ -366,7 +366,7 @@ The table's own files are in [step-table/](step-table/README.md#files).
   member and a few names more (`catalog.bin.*`). A pattern it cannot read
   that way (unanchored, flagged, a top-level `|`, a literal glob metacharacter)
   throws rather than guess. `seedSteps` is `build:data`'s selection.
-- `record.ts` / `record-step.ts` (+ test) — [Recording a manual
+- `record.ts` / `record-args-pure.ts` (+ test) / `record-step.ts` (+ test) — [Recording a manual
   step](#recording-a-manual-step--recordts): `recordStep` and the
   `RecordOutcome` union (`fresh`, `settled`, `recorded`, `partial`, `failed`);
   `owePull` and its `OweOutcome` (`owed`, `refused`).
