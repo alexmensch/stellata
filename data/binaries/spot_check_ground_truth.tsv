@@ -3,7 +3,7 @@ naked_eye_double	Albireo A	19307+2758	A	simbad_xid	2026116260337482112	SIMBAD * 
 naked_eye_double	Albireo B	19307+2758	B	simbad_xid	2026113339752723456	SIMBAD * bet02 Cyg; the classic optical-vs-physical showcase pair — Stage 2 rows exist regardless of the Stage 5 verdict
 naked_eye_double	Mizar A	13239+5456	A	simbad_xid	1563590579347125632	SIMBAD * zet01 UMa
 naked_eye_double	Mizar Aa	13239+5456	Aa	orb6_hip	1563590579347125632	sub-letter carries the letter-A source; ORB6 spectroscopic pair
-naked_eye_double	Mizar B	13239+5456	B	position_pm	1563590510627624064	SIMBAD * zet02 UMa; SIMBAD also gives it the system HIP, which the star-to-letter assignment gives A, so the position tier binds the source alone
+naked_eye_double	Mizar B	13239+5456	B	simbad_xid	1563590510627624064	SIMBAD * zet02 UMa
 naked_eye_double	Alcor	13239+5456	C	position_pm	1565090003967879424	SIMBAD * g UMa: SIMBAD stores no WDS J13239+5456C ident, so the manifest's position tier binds it
 naked_eye_double	ksi UMa A	11182+3132	A	manifest_hip	756853643638639104	SIMBAD * ksi UMa A; stellata-dch.74 cascade showcase
 naked_eye_double	ksi UMa B	11182+3132	B	simbad_xid	756853643637996160	SIMBAD * ksi UMa B
@@ -23,7 +23,7 @@ gaia_saturated_bright	Capella Aa	05167+4600	Aa	unresolved		SIMBAD * alf Aur carr
 gaia_saturated_bright	Capella H	05167+4600	H	simbad_xid	211810233512673792	G 96-29A — Capella's distant M-dwarf companion pair
 gaia_saturated_bright	Capella L	05167+4600	L	simbad_xid	211810233512673920	G 96-29B
 gaia_saturated_bright	Castor A	07346+3153	A	unresolved		SIMBAD * alf Gem A has no DR3 (saturated); the HIP 36850 xwalk once delivered Castor B's source, scrubbed by the G-V magnitude gate — bare HIP retained for the HIP2 fallback
-gaia_saturated_bright	Castor B	07346+3153	B	position_nopm	892348694913501952	SIMBAD attributes this source to * alf Gem B; SIMBAD also gives it the system HIP, which the star-to-letter assignment gives A, so the position tier binds the source alone
+gaia_saturated_bright	Castor B	07346+3153	B	simbad_xid	892348694913501952	SIMBAD attributes this source to * alf Gem B
 high_pm	Proxima Cen	14396-6050	C	simbad_xid	5853498713190525696	SIMBAD NAME Proxima Centauri
 high_pm	61 Cyg A	21069+3845	A	orb6_hip	1872046609345556480	SIMBAD * 61 Cyg A
 high_pm	61 Cyg B	21069+3845	B	simbad_xid	1872046574983497216	SIMBAD * 61 Cyg B
@@ -47,7 +47,7 @@ cluster_member	tet01 Ori D	05353-0523	D	simbad_xid	3017364063330465152	SIMBAD * 
 cluster_member	tet01 Ori E	05353-0523	E	simbad_xid	3017364127743288704	SIMBAD * tet01 Ori E
 distant_supergiant	Rigel A	05145-0812	A	unresolved		SIMBAD * bet Ori carries no DR3; bare HIP 24436 retained
 distant_supergiant	Rigel B	05145-0812	BC	simbad_xid	3206991473643150464	SIMBAD * bet Ori B under the WDS BC aggregate token
-distant_supergiant	Rigel B (BC-pair letter)	05145-0812	B	unresolved		bare letter binds nothing: the BC row's WDS precise coord is the system (A) coordinate, and the sibling-identity claims gate refuses HIP 24436 = Rigel A; SIMBAD carries * bet Ori B only under the BC aggregate
+distant_supergiant	Rigel B (BC-pair letter)	05145-0812	B	position_reassigned	3206991473643150464	SIMBAD lists * bet Ori B under the BC aggregate, one unsplit star, which the star-to-letter assignment reads as its primary B's
 distant_supergiant	Betelgeuse	05552+0724	Aa	unresolved		SIMBAD * alf Ori carries no DR3
 distant_supergiant	mu Cep	21435+5847	A	simbad_xid	2202630001603369856	red supergiant WITH a DR3 source — contrast case to the saturated set
 distant_supergiant	Alnitak A	05407-0157	A	unresolved		SIMBAD * zet Ori A carries no DR3; bare HIP 26727 retained
@@ -69,7 +69,7 @@ multi_component	eta Cas B	00491+5749	B	simbad_xid	425040000962497792	SIMBAD * et
 multi_component	eta Cas H	00491+5749	H	simbad_xid	425066217440416128	unpaired standalone letter with its own HIP 3809; SIMBAD HD 236533
 multi_component	zet Cnc A	08122+1739	A	manifest_hip	657244586015485440	Tegmine; SIMBAD * zet01 Cnc A
 multi_component	zet Cnc B	08122+1739	B	simbad_xid	657244521593509376	SIMBAD * zet01 Cnc B
-multi_component	zet Cnc C	08122+1739	C	position_pm	657244521593508992	SIMBAD * zet02 Cnc; SIMBAD also gives it a HIP the star-to-letter assignment gives another letter, so the position tier binds the source alone
+multi_component	zet Cnc C	08122+1739	C	simbad_xid	657244521593508992	SIMBAD * zet02 Cnc
 multi_component	nu Sco Aa	16120-1928	Aa	orb6_hip	6245697981070158080	Jabbah; e=0.92 ORB6 inner pair (stellata-dch.73 showcase)
 multi_component	nu Sco B	16120-1928	B	simbad_xid	6245697981073442176	SIMBAD * nu. Sco B
 multi_component	nu Sco C	16120-1928	C	simbad_xid	6245698187231874816	SIMBAD * nu.02 Sco A

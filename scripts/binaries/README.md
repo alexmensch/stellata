@@ -60,7 +60,10 @@ rows and is a correctness change, never a refactor.
 ```
 scripts/binaries/
   build-binaries.ts (+ test)      build:binaries: runStages calls Stages
-                                  1-6 in order, then main hands
+                                  1-6 in order, 3-6 reading SIMBAD under
+                                  Stage 2's letters
+                                  (resolve/README.md#simbads-letters),
+                                  then main hands
                                   multiples.tsv, the binding verdicts and
                                   the component-binding
                                   (resolve/README.md#binding-lineage),

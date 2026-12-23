@@ -20,7 +20,7 @@ function stage2(
   const idx = indices({ srcToAstrometry: astrometryMap(astro) });
   const audit = auditBindingIntegrity(biSystem(rows), idx, new Map());
   return {
-    pairs: enforceBindingVerdicts(audit, idx, binderOver().binder), refusals, touches: verdictTouches(audit),
+    pairs: enforceBindingVerdicts(audit, idx, binderOver().binder, new Set()), refusals, touches: verdictTouches(audit),
     verdicts: audit.verdicts, unconfirmedHips,
   };
 }

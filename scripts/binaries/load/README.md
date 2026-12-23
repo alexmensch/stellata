@@ -241,7 +241,7 @@ four points in the pipeline:
   inner pair per `(wds_id, source_id)`, named one hierarchy level
   down from the deepest carrier token that has a deeper WDS convention
   (`A` → `Aa,Ab`, `Aa` → `Aa1,Aa2`; a compound `AB` never outranks
-  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->497<!-- /count --> pairs. Skipped when the carrier token has no
+  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->499<!-- /count --> pairs. Skipped when the carrier token has no
   deeper WDS convention (compound / digit-bearing), the child tokens
   already exist in the system, the NSS row is outside the
   detectability regime, or the elements can never render (missing

@@ -101,6 +101,7 @@ const RETIRED_7_3_8 = retired('7.3.8');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
+  'tier.position-reassigned': withParams(outcomeCode(TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
   'refused.orb6-hip-off-coord': refusalCode(GATE_DESCRIPTIONS.orb6_hip_off_coord),
   'refused.star-of-other-letter': withParams(refusalCode(GATE_DESCRIPTIONS.star_of_other_letter), {
     gaia: optional(textParam()), hip: optional(textParam()), owner: textParam(), rank: enumParam(OWNER_RANKS),

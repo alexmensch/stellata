@@ -1,6 +1,6 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
-import { compareAnchorRank, type ComponentKey } from '../component-tokens-pure';
+import { compareAnchorRank, tokenLetters, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
@@ -23,6 +23,7 @@ import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
 import { buildStarAssignment, holdsAsOwn, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
+import { reletterSimbad } from './simbad-letters-pure';
 import { starBinder, type StarBinder } from './star-value-pure';
 
 export interface CascadeInputs {
@@ -62,7 +63,7 @@ export function resolveCascade(
 /** A measured owner's ranks: a refused source these place goes to that letter. */
 const MEASURED: ReadonlySet<OwnerRank> = new Set(['position', 'blend_primary']);
 
-/** README.md#the-order-of-the-passes: an unbound letter takes the source a measurement gives it, seated or refused another letter. */
+/** README.md#the-order-of-the-passes: an unbound letter takes the source the assignment knows it is, or one a route found for another letter. */
 function bindMeasuredSources(
   pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], assignment: StarAssignment, binder: StarBinder,
 ): readonly DecomposedPair[] {
@@ -75,9 +76,9 @@ function bindMeasuredSources(
   const w = working(pairs);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
-      if (c.gaia !== null) continue;
-      const seated = assignment.seatedSource(c.wdsId, c.component);
-      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(c.component, r.letter)) ?? (seated === null ? undefined : { gaia: seated, hip: null });
+      if (c.gaia !== null || tokenLetters(c.component).size !== 1) continue;
+      const known = assignment.starOf(c.wdsId, c.component);
+      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(c.component, r.letter)) ?? (known === null ? undefined : { gaia: known, hip: null });
       if (found !== undefined) binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, { pair, component: c.component });
     }
   }
@@ -99,6 +100,8 @@ export interface Stage2Result {
   readonly verdicts: readonly BindingVerdict[];
   readonly touches: readonly VerdictTouch[];
   readonly unconfirmedHips: readonly UnconfirmedHip[];
+  /** SIMBAD's objects and their spectral types under the letters the assignment gives their stars: what every later stage reads. */
+  readonly simbad: ReturnType<typeof reletterSimbad>;
 }
 
 /** Every component holding a source with no HIP takes the HIP whose cross-match is that source, where the assignment admits it. */
@@ -132,7 +135,7 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   );
   const inherited = smearIfSeeded(inheritParentSimbadSources(seeds.pairs, reference.simbadWdsXids, binder), binder);
   const audit = auditBindingIntegrity(inherited, reference.indices, reference.simbadWdsXids);
-  const enforced = enforceBindingVerdicts(audit, reference.indices, binder);
+  const enforced = enforceBindingVerdicts(audit, reference.indices, binder, new Set(refusals.map((r) => r.pair.wdsId)));
   const pairs = freezePairs(attachHipsOfSources(enforced, reference.indices, binder));
   return Object.freeze({
     pairs,
@@ -141,6 +144,7 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
     verdicts: Object.freeze([...audit.verdicts]),
     touches: Object.freeze(verdictTouches(audit)),
     unconfirmedHips: Object.freeze(unconfirmedHips(pairs, assignment)),
+    simbad: reletterSimbad(reference.simbadWdsXids, reference.indices.simbadWdsSpectra, assignment),
   });
 }
 

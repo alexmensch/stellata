@@ -11,7 +11,7 @@ component's own, as a marked copy of its primary's star, or refuses it.
 ```
 scripts/binaries/resolve/assignment/
   star-assignment-pure.ts    buildStarAssignment: hipOwner, sourceOwner,
-    (+ test)                 seatedSource and admit over one run's pair rows,
+    (+ test)                 starOf and admit over one run's pair rows,
                              ORB6, Hipparcos
                              reference components, HIP2, Gaia astrometry and
                              SIMBAD's WDS cross-IDs; holdsAsOwn; the
@@ -60,6 +60,9 @@ are one star. SIMBAD's letters and brightness never decide a seat: the WDS
 magnitudes' order contradicts Gaia's no more often in close pairs than in wide
 ones, so a contradiction is not evidence of a θ flipped by 180°.
 
+`starOf` hands a letter its star before any route runs: the one it is seated
+on, else the one SIMBAD-listed source it owns.
+
 A blend group two or more stars still sit on is **crowded**: no measurement
 tells its letters apart.
 
@@ -71,7 +74,7 @@ with a Hipparcos letter translated to WDS's by measurement wherever one speaks:
 | Rank | Owner |
 | --- | --- |
 | `hipparcos_reference` | Hipparcos's reference component (`m_HIP`'s first letter, CCDM lettering) where its position — Gaia's cross-match within 0.1″, else HIP2 — decides that letter |
-| `position` | the letter the position decides when it is not the reference letter's line, or the decided letter of a single-star entry |
+| `position` | the letter the position decides, or the primary of the blend group it sits on, when it is not the reference letter's; the decided letter of a single-star entry |
 | `hipparcos_geometry` | position silent: the WDS pair whose offset at J1991.25 — its best visual ORB6 orbit, else WDS's first and last measures interpolated — matches Hipparcos's own ρ / θ (within max(0.15″, 30 %) and 20°) names the reference letter, its primary when straight and its secondary when reversed |
 | `hipparcos_letter` | neither speaks: the CCDM letter as printed, `confirmed: false`, so the identifier rule can count it |
 | `blend_primary` | a single-star entry over one blend group, or nearest a member of it: the group's primary ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) rule 4) |
@@ -86,6 +89,9 @@ Nothing speaks: **undecided**, and a route's binding stands.
 | decides a letter that shares its star with no other | that letter (`position`) |
 | sits on a blend group with one star | the member SIMBAD names (`simbad`), else the group's primary (`blend_primary`) |
 | sits on a crowded group, or on no letter | SIMBAD's letter on one primary line (`simbad`), else undecided |
+
+A compound SIMBAD lists (γ And `BC`) reads as its primary's letter while its
+letters are one unsplit star.
 
 ## What a route may bind
 

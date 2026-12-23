@@ -154,7 +154,7 @@ export function inheritDownwardParentBindings(
   }
   const seeded: Draft[] = [];
   for (const { token, c, site } of canon) {
-    if (c.gaia !== null) continue;
+    if (c.gaia !== null || !isComponentToken(token)) continue;
     const parent = parentComponentToken(token);
     if (parent === null) continue;
     const binding = bound.get(componentKey(c.wdsId, parent));

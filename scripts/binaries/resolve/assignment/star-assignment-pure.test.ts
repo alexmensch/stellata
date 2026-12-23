@@ -143,6 +143,15 @@ describe('where Gaia splits a pair', () => {
     expect(owner(named.sourceOwner(WDS, '1'))).toMatchObject({ letter: 'B', rank: 'simbad' });
   });
 
+  it('reads a compound SIMBAD lists over one unsplit star as its primary (γ And BC)', () => {
+    const a = assignment({
+      pairs: [row('A,BC', 9.5, 63, { precise: null }), row('BC', 0.4, 117, { precise: null })],
+      simbadWdsXids: new Map([[componentKey(WDS, 'BC'), xid(WDS, 'BC', '5')]]),
+    });
+    expect(owner(a.sourceOwner(WDS, '5'))).toMatchObject({ letter: 'B', rank: 'simbad' });
+    expect([a.starOf(WDS, 'B'), a.starOf(WDS, 'C')]).toEqual(['5', null]);
+  });
+
   it('never blends a pair WDS prints as wider than its ρ column (θ, no ρ)', () => {
     const a = assignment({ pairs: [row('AC', null, 208)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0)]) } });
     expect(a.admit(WDS, 'C', { gaia: '1', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'A' } });
@@ -171,6 +180,14 @@ describe('hipOwner', () => {
   it('lets the position decide where it lands on another letter than Hipparcos printed', () => {
     const a = assignment({ idx: { hipReferenceComponent: new Map([[7, 'B']]), hip2: hip2At(hip2(7, 0, 0.1)) } });
     expect(owner(a.hipOwner(WDS, 7))).toEqual({ letter: 'A', rank: 'position', confirmed: true });
+  });
+
+  it('lets a position on another letter\'s unsplit star overrule the printed letter (θ¹ Ori A, HIP 26220)', () => {
+    const a = assignment({
+      pairs: [row('Aa,Ab', 0.2, 13), row('AB', 8.8, 32)],
+      idx: { hipReferenceComponent: new Map([[7, 'B']]), hip2: hip2At(hip2(7, 0.03, 0.1)) },
+    });
+    expect(owner(a.hipOwner(WDS, 7))).toMatchObject({ letter: 'A', rank: 'position' });
   });
 
   it('reads the reference letter off the WDS pair Hipparcos\'s ρ / θ match, straight or reversed', () => {

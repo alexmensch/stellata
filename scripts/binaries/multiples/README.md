@@ -306,7 +306,8 @@ Three system-level mechanisms run at emit time:
   effect.
 - **Standalone augmentation.** After the pair walk, any
   `(wds_id, component)` SIMBAD has a cross-ID for that isn't already
-  emitted gets a standalone row with `orbit_role = standalone` and
+  emitted, under the letter Stage 2 gives its star
+  ([SIMBAD's letters](../resolve/README.md#simbads-letters)), gets a standalone row with `orbit_role = standalone` and
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else

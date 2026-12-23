@@ -35,6 +35,8 @@ scripts/binaries/resolve/
                                components; Draft, whose star fields only
                                star-value-pure.ts writes; STAGE2_GATES and
                                the Stage2Refusal each gate records.
+  simbad-letters-pure.ts       reletterSimbad: SIMBAD's objects and types under
+    (+ test)                   the assigned letters (#simbads-letters).
   star-value-pure.ts (+ test)  starBinder — bind, inherit, rebind,
                                attachHip — every write to a draft's Gaia
                                source, HIP and HD, each through the
@@ -92,8 +94,9 @@ every pass takes `DecomposedPair`s and returns new ones:
 2. `resolveViaSimbad`, `resolveViaCcdm`, `resolveViaPosition`; then
    `bindMeasuredSources`: a letter still unbound takes, as
    `position_reassigned`, the source a measured position (not SIMBAD alone)
-   gives it: one a route found for another letter, or the one it is
-   [seated](assignment/README.md#where-gaia-splits-a-pair) on.
+   gives it: one a route found for another letter, or the one the assignment
+   already [knows](assignment/README.md#where-gaia-splits-a-pair) it is. A
+   compound token takes none.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
    `propagateWithinSystem` again only when that seeded anything.
 4. `seedSynthesizedComponentBindings` over the ORB6 orphan and MSC inner
@@ -102,7 +105,7 @@ every pass takes `DecomposedPair`s and returns new ones:
    holds it, tagged `simbad_xid`, and the letter smear re-runs.
 5. `auditBindingIntegrity` over the seeded components, then
    `enforceBindingVerdicts`, which re-runs the propagations over the systems
-   it touched.
+   a verdict or an assignment refusal corrected.
 6. `attachHipsOfSources`: a component holding a source and no HIP takes the
    HIP whose Gaia cross-match is that source, held as the source is.
 
@@ -149,7 +152,7 @@ AT-HYG binding retires with its AT-HYG read (stellata-hooj.17). The counts
 fold into the snapshot's `component-binding` stage ([Composition, not counting](../counts/README.md#composition-not-counting)).
 
 `BINDING_LINEAGE_BUDGET` pins 1.1 MB and 2 s for two rows per component,
-over the stage's <!-- count:build-binaries/multiples_rows_emitted -->52,610<!-- /count --> components.
+over the stage's <!-- count:build-binaries/multiples_rows_emitted -->52,546<!-- /count --> components.
 On 2026-11-16, with the manifest's position tier binding more sources, the
 stage came to 1,000,943 bytes gzipped in 531–585 ms across two runs, neither
 diffing against a baseline. A branch that changes this stage's
@@ -280,6 +283,15 @@ so the compiler refuses a pass that would set one apart from the others. Its
 
 Where the audit unbinds a source, a HIP of that star leaves with it, and the
 HD with the HIP (`dropHip`).
+
+## SIMBAD's letters
+
+SIMBAD letters some systems against WDS's own positions (01243+5858, 05295+3540).
+`reletterSimbad` puts each of its component objects, and the spectral type
+SIMBAD gives it, under the letter the assignment gives the object's Gaia
+source; a HIP of another star is dropped from it. `Stage2Result.simbad` is
+what Stages 3–6 read, so a standalone row and a component's SIMBAD type follow
+the star, never the printed letter.
 
 ## The binding-integrity audit
 

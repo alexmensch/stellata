@@ -512,10 +512,10 @@ function unbindComponent(c: Draft, winner: ReadonlySet<number>, indices: Identif
 }
 
 export function enforceBindingVerdicts(
-  { pairs, systems, verdicts }: BindingAudit, indices: IdentifierIndices, binder: StarBinder,
+  { pairs, systems, verdicts }: BindingAudit, indices: IdentifierIndices, binder: StarBinder, corrected: ReadonlySet<string>,
 ): readonly DecomposedPair[] {
   const out = working(pairs).pairs;
-  const enforced = new Set<string>();
+  const enforced = new Set(corrected);
   for (const v of verdicts) {
     const ctx = systems.get(v.wdsId)!;
     const { action } = v;

@@ -72,7 +72,7 @@ describe('auditBindingIntegrity', () => {
     expect(v[0].verdict).toBe('geometric');
     expect(v[0].winner?.sourceId).toBe(SB);
     expect(v[0].action).toEqual({ kind: 'rebind', letter: 'B', sourceId: SB, via: 'ccdm_hip' });
-    const bs = componentsOf(enforceBindingVerdicts(audited, idx, OPEN)).filter((c) => c.component === 'B');
+    const bs = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set())).filter((c) => c.component === 'B');
     expect(bs.map((c) => [c.gaia?.value, resolveViaOf(c)])).toEqual([[SB, 'ccdm_hip'], [SB, 'ccdm_hip']]);
   });
 
@@ -174,7 +174,7 @@ describe('auditBindingIntegrity', () => {
     expect(v[0].winner?.label).toBe('B');
     expect(v[0].action).toEqual({ kind: 'rebind', letter: 'A', sourceId: SA, via: 'simbad_xid' });
     expect(ofShape(verdicts, 'letter_sources')).toEqual([]);
-    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN));
+    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set()));
     expect(after.find((c) => c.component === 'A' && c.isPrimary)?.gaia).toEqual({ value: SA, origin: OWN, via: 'simbad_xid' });
     expect(after.find((c) => c.component === 'B' && !c.isPrimary)?.gaia?.value).toBe(SX);
   });
@@ -190,7 +190,7 @@ describe('auditBindingIntegrity', () => {
     expect(v[0].winner?.label).toBe('B');
     expect([...v[0].winner!.tokens].sort()).toEqual(['B', 'Ba', 'Bb']);
     expect(v[0].action).toMatchObject({ kind: 'rebind', letter: 'A' });
-    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN));
+    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set()));
     expect(after.find((c) => c.component === 'A' && c.isPrimary)?.gaia?.value).toBe(SA);
     expect(after.find((c) => c.component === 'Ba' && c.isPrimary)?.gaia?.value).toBe(SX);
   });
@@ -200,7 +200,7 @@ describe('auditBindingIntegrity', () => {
     const blendRowsOrb6: BiRow[] = [['AB', 5.0, 0.0, [SX, null, 'orb6_hip'], [SX, null]], ['AC', 10.0, 0.0, [SX, null, 'orb6_hip'], [SC, null]]];
     const { verdicts, audited, idx } = audit(blendRowsOrb6, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)], { xids: x });
     expect(ofShape(verdicts, 'source_letters')[0].action).toEqual({ kind: 'rebind', letter: 'A', sourceId: SA, via: 'simbad_xid' });
-    const as = componentsOf(enforceBindingVerdicts(audited, idx, OPEN)).filter((c) => c.component === 'A');
+    const as = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set())).filter((c) => c.component === 'A');
     expect(as.map((c) => [c.gaia?.value, c.gaia?.via])).toEqual([[SA, 'simbad_xid'], [SA, 'simbad_xid']]);
   });
 
@@ -212,7 +212,7 @@ describe('auditBindingIntegrity', () => {
     expect(v[0].verdict).toBe('identity_refuted');
     expect(v[0].winner?.label).toBe('B');
     expect(v[0].action).toEqual({ kind: 'unbind', targets: [{ token: 'A', sourceId: SX }] });
-    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN));
+    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set()));
     expect(after.find((c) => c.component === 'B')?.gaia?.value).toBe(SX);
     expect(after.filter((c) => c.component === 'A').map((c) => c.gaia)).toEqual([null, null]);
   });
@@ -295,14 +295,14 @@ describe('enforceBindingVerdicts', () => {
     const { audited, idx } = audit(
       rows(55, 55), [biAstro(SA, 0, 0), biAstro(SX, 0, 3)], { hipToGaia: new Map([[55, SX]]) },
     );
-    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN));
+    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set()));
     expect(ids(after.find((c) => c.component === 'C'))).toMatchObject({ gaiaSourceId: null, hip: null, resolveVia: 'unresolved' });
     expect(after.find((c) => c.component === 'B')?.gaia?.value).toBe(SX);
   });
 
   it('keeps a loser\'s independently distinct HIP for Stage 3', () => {
     const { audited, idx } = audit(rows(99, null), [biAstro(SA, 0, 0), biAstro(SX, 0, 3)]);
-    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN));
+    const after = componentsOf(enforceBindingVerdicts(audited, idx, OPEN, new Set()));
     const c = after.find((x) => x.component === 'C');
     expect(c?.gaia).toBeNull();
     expect(c?.hip).toEqual({ value: 99, origin: OWN });

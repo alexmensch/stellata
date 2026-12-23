@@ -97,8 +97,9 @@ None when it cross-walks to the contested source or is a HIP the
 winning component also carries — the shared blend-HIP); a rebind goes
 through the Stage 2 binder, so the star-to-letter assignment can refuse it
 ([One star value](../README.md#one-star-value)). Then the
-propagation passes re-run and sub-letters orphaned *within an enforced
-system* inherit their bound parent token (20312's Aa/Ab follow A, not
+propagation passes re-run and sub-letters orphaned *within a corrected
+system* — one a verdict was enforced in, or one the assignment refused a
+star in — inherit their bound parent token (20312's Aa/Ab follow A, not
 sibling BC). Verdicts are counted (Stage-7 `binding_conflicts_*` /
 `arbitrated_geometric` / `arbitrated_unbound_ambiguous` /
 `arbitration_skipped_no_reference` / `arbitration_skipped_photocentre_blend`)
