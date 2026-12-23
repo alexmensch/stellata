@@ -130,7 +130,8 @@ what the *next* run asks for; the committed TSV keeps whatever the previous
 run pulled until that run happens — the same terms as `radial_velocity`
 above. A rebase that changes the keys a pull asks under changes its
 `--describe` request, so the pull's `data/stamps/` record reads stale and the
-build stops naming its refresh; a plumbing edit alone does not
+build stops naming its refresh, unless the pull is
+[owed](../pipeline/README.md#an-owed-re-pull); a plumbing edit alone does not
 ([Freshness](../pipeline/README.md#freshness--one-mechanism)).
 
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) and Apsis
