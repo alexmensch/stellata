@@ -119,8 +119,8 @@ The same-letter smear across a letter's rows copies the origin unchanged:
 one letter is one star, so its binding is its own on every row or inherited
 on every row. A copy names its immediate donor, never the donor's donor.
 `ownValue` reads an identifier only where it is `own`: what a later stage
-looks up about the star itself (its HD, spectral type, light, name) never
-follows a copy.
+looks up through it never follows a copy
+([The HD](../components/README.md#the-hd)).
 
 ## Binding lineage
 

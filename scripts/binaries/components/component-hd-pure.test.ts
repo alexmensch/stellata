@@ -72,6 +72,15 @@ describe.skipIf(!lfsContentReadable(path) || !lfsContentReadable(manifestPath))(
     expect(hdsOnTwoStars(rows, manifestSharedHds(artifactRows(MEMBERSHIP_MANIFEST)))).toEqual([]);
   });
 
+  it('gives every component bound to a manifest source of its own that record\'s HD', () => {
+    const hdBySource = new Map([...artifactRows(MEMBERSHIP_MANIFEST)].flatMap((r) => (
+      r.gaiaSourceId === null ? [] : [[r.gaiaSourceId, r.hd] as const]
+    )));
+    const moved = rows.filter((r) => r.gaiaSourceId !== null && r.gaiaOrigin?.kind === 'own'
+      && hdBySource.has(r.gaiaSourceId) && r.hd !== hdBySource.get(r.gaiaSourceId));
+    expect(moved.map((r) => `${r.systemId}/${r.comp}`)).toEqual([]);
+  });
+
   it('gives 53 Aqr B HD 212697 and A HD 212698', () => {
     expect([hdOf('22266-1645-AB', 'A'), hdOf('22266-1645-AB', 'B')]).toEqual([212698, 212697]);
   });
