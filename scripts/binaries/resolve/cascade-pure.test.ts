@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { componentKey, pairRowKey } from '../component-tokens-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
 import type { Orb6Entry, WdsPair } from '../../wds/wds-pure';
+import { groupOrb6ByPair } from '../orbits/catalog-elements-pure';
 import {
-  groupOrb6ByPair, resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
+  resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
 import { componentsOf, resolveViaOf, unresolvedComponent, type DecomposedPair } from './components-pure';
 import { alone, binderOver, decomposed, hip2At, indices, lone, pairAt, ids, resolved, starAt, xid } from './resolve-fixture';

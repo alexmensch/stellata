@@ -23,7 +23,8 @@ scripts/binaries/orbits/
   catalog-elements-pure.ts       ORB6 and MSC rows as OrbitElements (the
     (+ test)                     unit codes, the T0 readings),
                                  pickBestOrb6 / pickBestMsc among one
-                                 pair's rows, and orb6OffsetAt, the
+                                 pair's rows, groupOrb6ByPair, and
+                                 orb6OffsetAt, the
                                  secondary's (ρ, θ) an ORB6 orbit predicts
                                  at a date (../resolve/assignment/).
   select-orbit-pure.ts (+ test)  PairOrbit; selectOrbit, the cascade for

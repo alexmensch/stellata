@@ -47,6 +47,10 @@ scripts/binaries/resolve/
                                check), resolveViaSimbad, resolveViaCcdm,
                                resolveViaPosition, each proposing through
                                the binder.
+  identifier-position-pure.ts  Where a HIP or Gaia source sits at the WDS
+                               epoch, and the one tolerance and runner-up
+                               factor by which a position decides, for
+                               every pass here.
   position-match-pure.ts       The position match, over any MatchStar
                                list: the 1° grid, the nearest-star search
                                by reading, pairPositionMatches. Stage 2
@@ -77,7 +81,7 @@ scripts/binaries/resolve/
                                the audit's one-system fixtures.
 ```
 
-Each `*-pure.ts` but `stage2-report-pure.ts`,
+Each `*-pure.ts` but `stage2-report-pure.ts` and `identifier-position-pure.ts`,
 and `resolve-pairs.ts`, has a co-located
 `.test.ts` over fixtures. The real-data cases and the spot-check are the
 parent folder's `build-binaries.test.ts`.
@@ -251,7 +255,7 @@ explains the expectation, it does not excuse a miss.
 
 `pairPositionMatches` takes any list of `MatchStar`s, each with its
 readings: directions tried in order, every star's first reading before any
-star's second, nearest within 2″ (`POSITION_MATCH_TOLERANCE_ARCSEC`). Stage
+star's second, nearest within 2″ (`POSITION_TOLERANCE_ARCSEC`). Stage
 2's stars are the membership manifest's, one reading each at the WDS epoch
 ([The manifest](../load/README.md#the-manifest)); Stage 3's AT-HYG rows
 carry two ([The AT-HYG position fallback](../astrometry/README.md#the-at-hyg-position-fallback)).

@@ -5,7 +5,8 @@ import { componentKey } from '../../component-tokens-pure';
 import { orb6Entry, wdsPair } from '../../../wds/wds-fixture';
 import type { WdsPair } from '../../../wds/wds-pure';
 import { astrometryMap, biAstro, hip2At, indices, xid } from '../resolve-fixture';
-import { buildStarAssignment, holdsAsOwn, type AssignmentInputs } from './star-assignment-pure';
+import { holdsAsOwn } from './letters-pure';
+import { buildStarAssignment, type AssignmentInputs } from './star-assignment-pure';
 
 const WDS = '12000+0000';
 const AT = { raDeg: 180, decDeg: 0 };

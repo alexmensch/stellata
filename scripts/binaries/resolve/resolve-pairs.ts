@@ -12,8 +12,9 @@ import {
   auditBindingIntegrity, bindingAuditSourceIds,
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
 } from './binding-audit/binding-audit-pure';
+import { groupOrb6ByPair } from '../orbits/catalog-elements-pure';
 import {
-  groupOrb6ByPair, resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
+  resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
 import {
   STAGE2_GATES, decompose, freezePairs, unresolvedComponent, working,
@@ -22,7 +23,8 @@ import {
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { buildStarAssignment, holdsAsOwn, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
+import { holdsAsOwn } from './assignment/letters-pure';
+import { buildStarAssignment, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
 import { reletterSimbad } from './simbad-letters-pure';
 import { starBinder, type StarBinder } from './star-value-pure';
 

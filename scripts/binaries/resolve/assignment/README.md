@@ -10,12 +10,18 @@ component's own, as a marked copy of its primary's star, or refuses it.
 
 ```
 scripts/binaries/resolve/assignment/
-  star-assignment-pure.ts    buildStarAssignment: hipOwner, sourceOwner,
-    (+ test)                 starOf and admit over one run's pair rows,
-                             ORB6, Hipparcos
-                             reference components, HIP2, Gaia astrometry and
-                             SIMBAD's WDS cross-IDs; holdsAsOwn; the
-                             tolerances; OWNER_RANKS.
+  letters-pure.ts             holdsAsOwn, primaryLine: which tokens name one
+                              star.
+  system-geometry-pure.ts     systemGeometry (where each letter sits, and the
+                              blend groups per survey), seatMeasuredPairs,
+                              positionVerdict, offsetSense.
+  hipparcos-reference-pure.ts referenceByGeometry: the WDS letter
+                              Hipparcos's own ρ / θ name.
+  star-assignment-pure.ts     buildStarAssignment: hipOwner, sourceOwner,
+    (+ test)                  starOf and admit over one run's pair rows,
+                              ORB6, Hipparcos reference components, HIP2,
+                              Gaia astrometry and SIMBAD's WDS cross-IDs;
+                              OWNER_RANKS. Its test covers the folder.
 ```
 
 ## Where a letter sits
@@ -29,7 +35,7 @@ the pair rows' last measured (ρ, θ), breadth first, neighbours in
 anchor-rank order: a wide pair's 1° θ alone is 3″ at 184″ (07097+6045 AB),
 so a chain never outranks a measured coordinate. A letter's primary
 sub-letter (`A` → `Aa` → `Aa1`) sits on it. Letters a row joins at ρ ≤ 2″
-(`STAR_POSITION_TOLERANCE_ARCSEC`), or with neither ρ nor θ, are a **blend
+(`POSITION_TOLERANCE_ARCSEC`), or with neither ρ nor θ, are a **blend
 group**, whose most canonical letter is its primary, unless Gaia splits them
 ([below](#where-gaia-splits-a-pair)). A row with a θ and no ρ is WDS's
 overflow, wider than 999.9″, and never blends.
@@ -37,7 +43,7 @@ overflow, wider than 999.9″, and never blends.
 A star's position (a Gaia source's, or a HIP's HIP2 position, both carried
 to J2000) **decides** a letter when it lies within 2″ of it and at most half
 the distance of the nearest letter outside its primary line
-(`STAR_POSITION_RUNNERUP_FACTOR`). Not decisive, with every letter in reach
+(`POSITION_RUNNERUP_FACTOR`). Not decisive, with every letter in reach
 in one blend group: the group's primary.
 
 ### Where Gaia splits a pair

@@ -4,6 +4,8 @@ import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astron
 import { pyMod } from '../../../src/astro-core/angles';
 import { solveKepler } from '../../../src/astro-core/kepler-solver';
 import type { MeasuredOffset, Orb6Entry } from '../../wds/wds-pure';
+import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
+import { groupBy } from '../../util/map-buckets-pure';
 import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET, yearElseTruncatedJd } from '../epochs-pure';
 import { mscPeriodDays, mscT0Jd, type MscOrbitRow } from '../load/msc-pure';
 import { measuredA, type OrbitElements } from './nss-elements-pure';
@@ -115,6 +117,10 @@ export function mscToCanonicalElements(row: MscOrbitRow, plxMas: number | null):
 function refYear(e: Orb6Entry): number {
   const tail = e.ref.slice(-4);
   return /^\d+$/.test(tail) ? Number(tail) : 0;
+}
+
+export function groupOrb6ByPair(orb6: readonly Orb6Entry[]): ReadonlyMap<PairRowKey, readonly Orb6Entry[]> {
+  return groupBy(orb6, (e) => pairRowKey(e.wdsId, e.components));
 }
 
 /** Lowest grade, then the most recent ref; the first of equals. */

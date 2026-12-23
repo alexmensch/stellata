@@ -12,6 +12,8 @@ import { tangentOffset } from '../../sky-geometry-pure';
 import { priorityOf, working, type DecomposedPair, type Draft, type DraftPair } from '../components-pure';
 import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
+import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
+import { UnionFind } from '../../../util/union-find-pure';
 import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
 import type { GaiaAstrometryRow } from '../../../catalog/sources/gaia-astrometry-source';
@@ -27,8 +29,6 @@ export type BindingVerdictKind = (typeof BINDING_VERDICTS)[number];
 /** A winner must sit within the floor and beat the runner-up by 2×. The floor
  *  is flat: a wide pair's chain accumulates error, so scaling it with ρ would
  *  pass a source arcseconds off the winner. */
-export const ARBITRATION_ABS_TOLERANCE_ARCSEC = 2.0;
-export const ARBITRATION_RUNNERUP_FACTOR = 0.5;
 /** A measured-pair blend is enforced only when the source sits on one
  *  component: a genuine coincidence is sub-arcsecond. */
 export const ARBITRATION_BLEND_FLOOR_ARCSEC = 1.0;
@@ -283,20 +283,13 @@ function rankBefore(a: [number, number, string], b: [number, number, string]): b
 /** Mutually related tokens bound to one source are one star; two clusters is a contradiction. */
 function clusterTokens(tokens: ReadonlySet<string>, blendPairs: SystemContext['blendPairs']): string[][] {
   const toks = [...tokens].sort();
-  const parent = new Map(toks.map((t) => [t, t]));
-  const find = (x: string): string => {
-    while (parent.get(x) !== x) {
-      parent.set(x, parent.get(parent.get(x)!)!);
-      x = parent.get(x)!;
-    }
-    return x;
-  };
+  const related = new UnionFind();
   for (let i = 0; i < toks.length; i++) {
     for (let j = i + 1; j < toks.length; j++) {
-      if (tokensRelated(toks[i], toks[j], blendPairs)) parent.set(find(toks[i]), find(toks[j]));
+      if (tokensRelated(toks[i], toks[j], blendPairs)) related.union(toks[j], toks[i]);
     }
   }
-  return [...groupBy(toks, find).values()];
+  return [...groupBy(toks, (t) => related.find(t)).values()];
 }
 
 /** The ancestor, or shortest token: `{A, Aa}` → `A`. */
@@ -325,7 +318,7 @@ export const byError = (a: BindingCandidate, b: BindingCandidate): number =>
   ascending(a.errArcsec, b.errArcsec);
 
 function refuted(c: BindingCandidate): boolean {
-  return Number.isFinite(c.errArcsec) && c.errArcsec > ARBITRATION_ABS_TOLERANCE_ARCSEC;
+  return Number.isFinite(c.errArcsec) && c.errArcsec > POSITION_TOLERANCE_ARCSEC;
 }
 
 /** The winner by margin (inside the floor, 2× the runner-up), else by
@@ -337,7 +330,7 @@ function decide(candidates: readonly BindingCandidate[]): BindingCandidate | nul
   const win = ranked[0];
   if (Number.isFinite(win.errArcsec)) {
     const runnerUp = ranked.length > 1 ? ranked[1].errArcsec : Infinity;
-    if (win.errArcsec <= ARBITRATION_ABS_TOLERANCE_ARCSEC && win.errArcsec <= ARBITRATION_RUNNERUP_FACTOR * runnerUp) return win;
+    if (win.errArcsec <= POSITION_TOLERANCE_ARCSEC && win.errArcsec <= POSITION_RUNNERUP_FACTOR * runnerUp) return win;
   }
   const reachable = candidates.filter((c) => Number.isFinite(c.errArcsec));
   const unreachable = candidates.filter((c) => !Number.isFinite(c.errArcsec));

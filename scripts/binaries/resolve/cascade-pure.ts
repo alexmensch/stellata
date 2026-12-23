@@ -1,52 +1,25 @@
 // The Stage 2 cascade's routes: ORB6 HIP, manifest HIP, SIMBAD cross-ID, CCDM sibling, manifest position, each proposing through the star-to-letter assignment. See README.md.
 
-import {
-  directionAtEpoch, unitVectorFromRaDec, type SkyPosition, type UnitVector,
-} from '../../../src/astro-core/equatorial-basis';
+import { unitVectorFromRaDec, type SkyPosition } from '../../../src/astro-core/equatorial-basis';
 import { componentKey, pairRowKey, type ComponentKey, type PairRowKey } from '../component-tokens-pure';
-import { HIP2_REF_EPOCH } from '../../catalog/distance/direction-cascade';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { measuredOffset, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
 import {
-  WDS_PRECISE_COORD_EPOCH, chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
+  chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
 import { pairPositionMatches } from './position-match-pure';
 import {
   componentSides, findOwningPair, pairRows, pairsByDiscoverer, working,
   type DecomposedPair, type Draft, type HipRefusal,
 } from './components-pure';
+import { hipDirection } from './identifier-position-pure';
 import type { StarBinder } from './star-value-pure';
-import { groupBy } from '../../util/map-buckets-pure';
-
-export function groupOrb6ByPair(orb6: readonly Orb6Entry[]): ReadonlyMap<PairRowKey, readonly Orb6Entry[]> {
-  return groupBy(orb6, (e) => pairRowKey(e.wdsId, e.components));
-}
 
 /** ε Equ's ORB6 row lists HIP 103579, ~40° away, for its HIP 103569: 5′
  *  clears any PM / epoch residual and is far inside the smallest such typo. */
 export const ORB6_HIP_COORD_SANITY_TOLERANCE_ARCSEC = 300.0;
-
-/** The HIP's Hipparcos-2 position, else its Gaia source's, at the WDS coordinate epoch. */
-function hipDirection(hip: number, indices: IdentifierIndices): UnitVector | null {
-  const hip2 = indices.hipToHip2.get(hip);
-  if (hip2 !== undefined) {
-    return directionAtEpoch(
-      { raDeg: hip2.raDeg, decDeg: hip2.decDeg },
-      { pmRaMasyr: hip2.pmRaMasyr, pmDecMasyr: hip2.pmDeMasyr },
-      HIP2_REF_EPOCH, WDS_PRECISE_COORD_EPOCH,
-    );
-  }
-  const gaia = indices.hipToGaia.get(hip);
-  const astro = gaia === undefined ? undefined : indices.srcToAstrometry.get(gaia);
-  if (astro === undefined) return null;
-  return directionAtEpoch(
-    { raDeg: astro.raDeg, decDeg: astro.decDeg },
-    { pmRaMasyr: astro.pmraMasyr, pmDecMasyr: astro.pmdecMasyr },
-    astro.refEpoch, WDS_PRECISE_COORD_EPOCH,
-  );
-}
 
 /** Only a positive mismatch refutes: no pair coord or no HIP position trusts ORB6. */
 function orb6HipMatchesPairCoord(hip: number, pair: WdsPair, indices: IdentifierIndices): boolean {

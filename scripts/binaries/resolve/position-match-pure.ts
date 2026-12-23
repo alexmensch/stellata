@@ -12,11 +12,9 @@ import {
 } from './components-pure';
 import { OWN, inheritedFrom, type IdOrigin } from '../multiples-record-pure';
 import { measuredOffset, splitComponents, type WdsPair } from '../../wds/wds-pure';
+import { POSITION_TOLERANCE_ARCSEC } from './identifier-position-pure';
 import { buildSystemHipClaims, hipClaimedByDisjointLetter } from './sibling-identity-pure';
 import { pushTo } from '../../util/map-buckets-pure';
-
-/** Below the typical inter-source separation outside the densest clusters. */
-export const POSITION_MATCH_TOLERANCE_ARCSEC = 2.0;
 
 /** README.md#the-position-match */
 export interface MatchStar {
@@ -75,7 +73,7 @@ function matchAnyReading(
   pos: SkyPosition, grid: StarGrid, stars: readonly MatchStar[], readings: number, excludeIdx: number | null,
 ): number | null {
   for (let r = 0; r < readings; r++) {
-    const hit = findNearestStar(pos, grid, stars, POSITION_MATCH_TOLERANCE_ARCSEC, excludeIdx, r);
+    const hit = findNearestStar(pos, grid, stars, POSITION_TOLERANCE_ARCSEC, excludeIdx, r);
     if (hit !== null) return hit;
   }
   return null;
