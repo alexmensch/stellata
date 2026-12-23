@@ -115,7 +115,7 @@ every pass takes `DecomposedPair`s and returns new ones:
    a verdict or an assignment refusal corrected.
 6. `settleCopies`, after `attachHipsOfSources`: a `blend` copy's donor that
    lacks what was copied takes it; a copied source whose donor holds another
-   is the component's own, and a copied HIP no donor may hold is dropped.
+   is the component's own (`resolve.copy.donor-holds-another`), and a copied HIP no donor may hold is dropped.
    `attachHipsOfSources`: a component holding a source and no HIP takes the
    HIP whose Gaia cross-match is that source, held as the source is.
 
@@ -187,7 +187,7 @@ joins the stage to component-binding and promotion on the key.
 | `resolve.refused.orb6-hip-off-coord` | each ORB6 HIP the coordinate check refused, its `hip:` in `params` |
 | `resolve.refused.star-of-other-letter` | each star, or HIP beside a component's own source, a route or propagation proposed that the assignment gave another letter ([One star value](#one-star-value)): its bare Gaia source and `hip:` where proposed, the `owner` letter, the `rank` that decided it and the `route` |
 | `resolve.hip.hipparcos-letter-unconfirmed` | each component holding a HIP whose owner is Hipparcos's letter as printed ([Who owns a HIP](assignment/README.md#who-owns-a-hip)), with its `hip:` and the `letter` |
-| `resolve.simbad.displaced` / `.unheld` | each SIMBAD object whose [letter](#simbads-letters) another object keeps, on its standalone key (`<wds>-_<comp>/<comp>`), `unheld` where no component of the system binds its Gaia source |
+| `resolve.simbad.displaced` / `.unheld` | each SIMBAD object whose [letter](#simbads-letters) another object keeps, on its standalone key (`<wds>-_<comp>/<comp>`), `unheld` where no component of the system binds its Gaia source, which an object on a pair row's letter also writes |
 | `resolve.audit.<shape>.<verdict>.<part>` | each component holding a binding an audit verdict weighed (`verdictTouches`), as `won` (it keeps the source), `refused` (it loses it) or `skipped` (unchanged); `params` carry the verdict's `wds`, `contested` label, `reference` letter and `reference_gaia`, `winner`, and the component's own `gaia` |
 
 A `refused` part and every `refused.*` code are in the refusal role. The

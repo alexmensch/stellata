@@ -8,7 +8,7 @@ import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { Orb6Entry, WdsPair } from '../../wds/wds-pure';
 import { fold } from '../../util/counts/tally-pure';
 import { groupBy, pushTo } from '../../util/map-buckets-pure';
-import type { IdOrigin } from '../multiples-record-pure';
+import type { GaiaVia, IdOrigin } from '../multiples-record-pure';
 import {
   auditBindingIntegrity, bindingAuditSourceIds,
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
@@ -73,19 +73,26 @@ interface FoundElsewhere {
   readonly letter: string;
   readonly gaia: string;
   readonly hip: number | null;
+  readonly via: GaiaVia;
 }
 
-/** Per system, the sources a route found for a letter not their own and a measurement gives another: refused, or bound as its copy. */
-function foundElsewhere(pairs: readonly DraftPair[], refused: readonly Stage2Refusal[]): ReadonlyMap<string, readonly FoundElsewhere[]> {
+/** Per system, the sources a route found on another token than their letter: bound as its copy or to a compound it heads, or refused. */
+function foundElsewhere(
+  pairs: readonly DraftPair[], refused: readonly Stage2Refusal[], assignment: Pick<StarAssignment, 'sourceOwner'>,
+): ReadonlyMap<string, readonly FoundElsewhere[]> {
   const bySystem = new Map<string, FoundElsewhere[]>();
   for (const { pair, primary, secondary } of pairs) {
-    for (const { gaia } of [primary, secondary]) {
-      if (gaia?.origin.kind === 'inherited') pushTo(bySystem, pair.wdsId, { letter: gaia.origin.from, gaia: gaia.value, hip: null });
+    for (const { gaia, component } of [primary, secondary]) {
+      if (gaia === null) continue;
+      const letter = gaia.origin.kind === 'inherited' ? gaia.origin.from : primaryLetter(component);
+      if (letter === component) continue;
+      const o = assignment.sourceOwner(pair.wdsId, gaia.value);
+      pushTo(bySystem, pair.wdsId, { letter, gaia: gaia.value, hip: null, via: o.kind === 'owned' ? viaOfRank(o.owner.rank) : gaia.via });
     }
   }
   for (const r of refused) {
     if (r.gate !== 'star_of_other_letter' || r.gaia === null || r.owner.rank === 'simbad') continue;
-    pushTo(bySystem, r.pair.wdsId, { letter: r.owner.letter, gaia: r.gaia, hip: r.hip });
+    pushTo(bySystem, r.pair.wdsId, { letter: r.owner.letter, gaia: r.gaia, hip: r.hip, via: viaOfRank(r.owner.rank) });
   }
   for (const found of bySystem.values()) found.sort((a, b) => compareAnchorRank(a.letter, b.letter));
   return bySystem;
@@ -99,7 +106,7 @@ function bindKnownStars(
   const misread = new Set(refused.flatMap((r) => (r.gate === 'star_of_other_letter' && tokenLetters(r.component).has(r.owner.letter[0])
     ? [componentKey(r.pair.wdsId, r.component)] : [])));
   const w = working(pairs);
-  const elsewhere = foundElsewhere(w.pairs, refused);
+  const elsewhere = foundElsewhere(w.pairs, refused, assignment);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
       if (c.gaia !== null) continue;
@@ -111,7 +118,7 @@ function bindKnownStars(
       if (known !== null) {
         binder.bind(c, { gaia: known.source, hip: found?.hip ?? null, via: viaOfRank(known.rank) }, site);
       } else if (found !== undefined) {
-        binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, site);
+        binder.bind(c, { gaia: found.gaia, hip: found.hip, via: found.via }, site);
       }
     }
   }
@@ -132,6 +139,7 @@ export interface Stage2Result {
   readonly synthesizedSeeds: readonly ResolvedComponent[];
   readonly verdicts: readonly BindingVerdict[];
   readonly touches: readonly VerdictTouch[];
+  readonly splitCopies: readonly SplitCopy[];
   readonly unconfirmedHips: readonly UnconfirmedHip[];
   /** SIMBAD's objects and their spectral types under the letters the assignment gives their stars: what every later stage reads. */
   readonly simbad: ReletteredSimbad;
@@ -152,28 +160,37 @@ function attachHipsOfSources(pairs: readonly DecomposedPair[], indices: Identifi
   return w.pairs;
 }
 
+/** A copy whose donor turned out to hold another source: two stars under one blend group, seen only once every route has run. */
+export interface SplitCopy extends RefusalSite {
+  readonly gaia: string;
+}
+
 /** README.md#identifier-origins: every marked copy's donor holds what was copied, so one star reads the same on each letter naming it. */
-function settleCopies(pairs: readonly DecomposedPair[], binder: StarBinder): readonly DecomposedPair[] {
+function settleCopies(pairs: readonly DecomposedPair[], binder: StarBinder): { pairs: readonly DecomposedPair[]; splitCopies: readonly SplitCopy[] } {
   const w = working(pairs);
+  const splitCopies: SplitCopy[] = [];
   const sides = w.pairs.flatMap(({ pair, primary, secondary }) => [primary, secondary].map((c) => ({ c, site: { pair, component: c.component } })));
   const bySystem = groupBy(sides, ({ c }) => c.wdsId);
   const blendDonors = (c: Draft, origin: IdOrigin | undefined) => (origin?.kind === 'inherited' && origin.how === 'blend'
     ? bySystem.get(c.wdsId)!.filter((d) => holdsAsOwn(d.c.component, origin.from)) : []);
-  for (const { c } of sides) {
+  for (const { c, site } of sides) {
     const donors = blendDonors(c, c.gaia?.origin);
     if (donors.length === 0 || donors.some((d) => d.c.gaia?.value === c.gaia!.value)) continue;
     const unbound = donors.filter((d) => d.c.gaia === null);
-    if (unbound.length === 0) binder.ownCopiedSource(c);
+    if (unbound.length === 0) {
+      binder.ownCopiedSource(c);
+      splitCopies.push({ ...site, gaia: c.gaia!.value });
+    }
     for (const d of unbound) binder.bind(d.c, { gaia: c.gaia!.value, hip: null, via: c.gaia!.via }, d.site);
   }
   for (const { c } of sides) {
     const donors = blendDonors(c, c.hip?.origin);
     if (donors.length === 0 || donors.some((d) => d.c.hip?.value === c.hip!.value)) continue;
     const hip = c.hip!.value;
-    const took = donors.filter((d) => d.c.hip === null && binder.bind(d.c, { gaia: null, hip, via: 'ccdm_hip' }, d.site, 'hip_of_source'));
+    const took = donors.filter((d) => d.c.hip === null && binder.bind(d.c, { gaia: null, hip, route: 'hip_of_source' }, d.site));
     if (took.length === 0) dropHip(c);
   }
-  return w.pairs;
+  return { pairs: w.pairs, splitCopies };
 }
 
 function unconfirmedHips(pairs: readonly DecomposedPair[], assignment: StarAssignment): UnconfirmedHip[] {
@@ -196,13 +213,15 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
   const inherited = smearIfSeeded(inheritParentStars(seeds.pairs, assignment, binder), binder);
   const audit = auditBindingIntegrity(inherited, reference.indices, assignment);
   const enforced = enforceBindingVerdicts(audit, reference.indices, binder, new Set(refusals.map((r) => r.pair.wdsId)));
-  const pairs = freezePairs(settleCopies(attachHipsOfSources(enforced, reference.indices, binder), binder));
+  const settled = settleCopies(attachHipsOfSources(enforced, reference.indices, binder), binder);
+  const pairs = freezePairs(settled.pairs);
   return Object.freeze({
     pairs,
     refusals: Object.freeze([...cascade.refusals, ...refusals]),
     synthesizedSeeds: Object.freeze([...seeds.seeded]),
     verdicts: Object.freeze([...audit.verdicts]),
     touches: Object.freeze(verdictTouches(audit)),
+    splitCopies: Object.freeze([...settled.splitCopies]),
     unconfirmedHips: Object.freeze(unconfirmedHips(pairs, assignment)),
     simbad: reletterSimbad(reference.simbadWdsXids, reference.indices.simbadWdsSpectra, assignment),
   });

@@ -670,8 +670,6 @@ function promoteRow(
     syntheticId: usesSynth ? synthId : null,
     originKey: promotionOriginKey(row),
   });
-  // identity/README.md#anchor-is-the-component-refusal
-  if (anchorStar?.bayerComponent === canonicalComp) anchorStar.bayerComponent = null;
   const newIdx = state.existingStarsLength + state.newStars.length - 1;
   const minted = state.newStars[state.newStars.length - 1];
   if (photometry.kind === 'lit') {

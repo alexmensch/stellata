@@ -13,13 +13,17 @@ type StarFields = { gaia: GaiaBinding | null; hip: Bound<number> | null; hd: num
 const write = (c: Draft): StarFields => c as unknown as StarFields;
 
 /** What a route found for a component; a null field binds nothing. */
-export interface FoundStar {
-  readonly gaia: string | null;
-  readonly via: GaiaVia;
+export type FoundStar = FoundSource & {
   readonly hip: number | null;
   /** ORB6's HD for the HIP, which rides with it. */
   readonly hd?: number | null;
-}
+};
+
+/** A source and the tier that found it, or a bare HIP's route. */
+type FoundSource = { readonly gaia: string; readonly via: GaiaVia } | { readonly gaia: null; readonly route: StarRoute };
+
+/** What a route holds after looking a source up: found under its tier, or a bare HIP it proposes itself. */
+export const foundSource = (gaia: string | null, via: GaiaVia): FoundSource => (gaia === null ? { gaia, route: via } : { gaia, via });
 
 /** The route or propagation that proposed a star, for a refusal's lineage row. */
 export type StarRoute = GaiaVia | InheritanceKind | 'hip_of_source' | 'audit';
@@ -31,7 +35,7 @@ export type RefusalSink = (site: RefusalSite, refusal: Omit<StarRefusal, keyof R
 
 /** README.md#one-star-value */
 export interface StarBinder {
-  bind(c: Draft, found: FoundStar, site: RefusalSite, route?: StarRoute): boolean;
+  bind(c: Draft, found: FoundStar, site: RefusalSite): boolean;
   inherit(dst: Draft, src: { readonly gaia: GaiaBinding | null; readonly hip: Bound<number> | null }, origin: IdOrigin, site: RefusalSite): boolean;
   rebind(c: Draft, gaia: string, via: GaiaVia, site: RefusalSite): boolean;
   attachHip(c: Draft, hip: number, site: RefusalSite): boolean;
@@ -83,14 +87,16 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
   };
 
   return {
-    bind(c, found, site, route = found.via) {
-      const gaia = c.gaia === null ? found.gaia : null;
+    bind(c, found, site) {
+      const route = found.gaia === null ? found.route : found.via;
+      const source = c.gaia === null && found.gaia !== null ? found : null;
+      const gaia = source?.gaia ?? null;
       const hip = c.hip === null ? found.hip : null;
       if (gaia === null && hip === null) return false;
       const admitted = admit(c, gaia, hip, site, route);
       if (admitted === null) return false;
       const { origin } = admitted;
-      if (gaia !== null) write(c).gaia = { value: gaia, origin, via: found.via };
+      if (source !== null) write(c).gaia = { value: source.gaia, origin, via: source.via };
       if (admitted.hip !== null) {
         write(c).hip = { value: admitted.hip, origin };
         write(c).hd = found.hd ?? null;
@@ -123,6 +129,7 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       const admitted = admit(c, gaia, null, site, 'audit');
       if (admitted === null) return false;
       write(c).gaia = { value: gaia, via, origin: admitted.origin };
+      if (c.hip !== null) settleHeldHip(c, gaia, c.hip.value, site, 'audit');
       return true;
     },
   };

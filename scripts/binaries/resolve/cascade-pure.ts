@@ -15,7 +15,7 @@ import {
   type DecomposedPair, type Draft, type HipRefusal,
 } from './components-pure';
 import { hipDirection } from './identifier-position-pure';
-import type { StarBinder } from './star-value-pure';
+import { foundSource, type StarBinder } from './star-value-pure';
 
 /** ε Equ's ORB6 row lists HIP 103579, ~40° away, for its HIP 103569: 5′
  *  clears any PM / epoch residual and is far inside the smallest such typo. */
@@ -54,7 +54,7 @@ export function resolveViaOrb6(
     });
     if (tryRoute((h) => indices.hipToGaia.get(h), 'orb6_hip')) continue;
     if (tryRoute((h) => indices.hipToManifestGaia.get(h), 'manifest_hip')) continue;
-    candidates.some(({ hip, hd }) => binder.bind(c, { gaia: null, via: 'orb6_hip', hip, hd }, site));
+    candidates.some(({ hip, hd }) => binder.bind(c, { gaia: null, route: 'orb6_hip', hip, hd }, site));
   }
   return { pairs: w.pairs, refused };
 }
@@ -70,7 +70,7 @@ export function resolveViaSimbad(
       if (c.gaia !== null) continue;
       const xid = xids.get(componentKey(c.wdsId, c.component));
       if (xid === undefined) continue;
-      binder.bind(c, { gaia: xid.gaiaSourceId, via: 'simbad_xid', hip: xid.hip }, { pair, component: c.component });
+      binder.bind(c, { ...foundSource(xid.gaiaSourceId, 'simbad_xid'), hip: xid.hip }, { pair, component: c.component });
     }
   }
   return w.pairs;
@@ -108,7 +108,7 @@ export function resolveViaCcdm(
     const site = { pair: sides[i].row, component: c.component };
     for (const hip of hips) {
       const gaia = indices.hipToGaia.get(hip) ?? indices.hipToManifestGaia.get(hip) ?? null;
-      if (binder.bind(c, { gaia, via: 'ccdm_hip', hip }, site)) return hip;
+      if (binder.bind(c, { ...foundSource(gaia, 'ccdm_hip'), hip }, site)) return hip;
     }
     return null;
   };
@@ -153,7 +153,7 @@ export function resolveViaPosition(
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
     binder.bind(
-      c, { gaia: star.gaia, via: star.hasPm ? 'position_pm' : 'position_nopm', hip: star.hip },
+      c, { ...foundSource(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm'), hip: star.hip },
       { pair: sides[m.componentIdx].row, component: c.component },
     );
   }

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { NO_CONSTELLATION_INDEX } from '../../../src/catalog-format/record/catalog-pure';
 import type { ComponentDesignation } from '../companions/record-index/record-index';
 import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
-import { assignDisplayNames, type DisplayNameResult, type DisplayNameSource } from './display-names';
+import { assignDisplayNames, yieldStatedLetters, type DisplayNameResult, type DisplayNameSource } from './display-names';
 import { allocatedSids, enterPhase } from '../record/record-phase';
 
 const CONSTELLATIONS = [{ code: 'Ori' }, { code: 'Cep' }, { code: 'CMa' }];
@@ -40,6 +40,21 @@ function labelOf(out: DisplayNameResult, i: number): string | undefined {
   const { name } = out.records[i];
   return name.kind === 'unlabelled' ? undefined : name.label;
 }
+
+describe('yieldStatedLetters', () => {
+  const system = (letters: [number, string][]) => new Map(letters.map(([i, comp]): [number, ComponentDesignation] => [i, { comp, primaryIdx: 0 }]));
+
+  it('takes an authority\'s letter from a record where WDS gives it to another of the system, minted or adopted alike (f Pup, ξ Sco)', () => {
+    const stars = enterPhase('sorted', [star({ bayer: 'f', bayerComponent: 'C' }), star({}), star({ bayer: 'p', bayerComponent: 'B' })]);
+    expect([...yieldStatedLetters(stars, system([[0, 'A'], [1, 'C']]))]).toEqual([[0, { comp: 'C', to: 1 }]]);
+    expect(stars.map((s) => s.bayerComponent)).toEqual([null, null, 'B']);
+  });
+
+  it('keeps a letter WDS gives the same record, or no record', () => {
+    const stars = enterPhase('sorted', [star({ bayerComponent: 'A' }), star({ bayerComponent: 'D' })]);
+    expect(yieldStatedLetters(stars, system([[0, 'A'], [1, 'B']])).size).toBe(0);
+  });
+});
 
 describe('assignDisplayNames', () => {
   it('hands only the NAME tiers to the name table', () => {

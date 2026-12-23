@@ -90,8 +90,8 @@ as the row's own component, that record IS the component. A row whose ids
 `gaia_origin` / `hip_origin` mark as a copy of another star's
 (`copiesAnotherStar`: a `blend`, a `partner`, or a `parent` off its primary
 line) is a second star whatever letter the authority gives the anchor
-(α Psc B, f Pup C): it mints, and the anchor gives up that letter, since WDS
-assigns a component letter. Counted
+(α Psc B, f Pup C): it mints, and naming gives it the letter
+([The ladder](/docs/star-naming.md#3-the-ladder)). Counted
 `promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->0<!-- /count -->), a
 mis-keyed multiples.tsv row upstream, which
 [Promotion's invariants](../promotion-lineage/README.md#promotions-invariants)

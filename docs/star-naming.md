@@ -179,7 +179,10 @@ beside δ Cep C/D/E even though nothing else displays the bare base.
 <!-- count:build-catalog/naming.letter.sibling-owns -->57<!-- /count --> own labels carry a letter because a sibling owns the designation,
 <!-- count:build-catalog/naming.letter.stated -->46<!-- /count --> because the authority attributes it to that component. Where the authority names a
 specific component, that name attaches to that record alone; siblings
-resolve down the ladder on their own.
+resolve down the ladder on their own. WDS assigns the letter, though: where
+it gives the authority's letter to another star of the system, the record
+keeps the name and gives up the letter (`naming.letter.yielded-to-wds`), so
+HR 2937 is `f Pup` beside its companion `f Pup C`.
 
 AT-HYG's `proper` column feeds no tier. Its 442 confirmed names arrive
 through tier 2 (the authority asserts them), and the rest through

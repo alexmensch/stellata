@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { componentKey } from '../component-tokens-pure';
 import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { auditBindingIntegrity, bindingIntegrityCounts, enforceBindingVerdicts, verdictTouches } from './binding-audit/binding-audit-pure';
@@ -22,7 +23,7 @@ function stage2(
   const audit = auditBindingIntegrity(biSystem(rows), idx, run.assignment);
   return {
     pairs: enforceBindingVerdicts(audit, idx, run.binder, new Set()), refusals, touches: verdictTouches(audit),
-    verdicts: audit.verdicts, unconfirmedHips, simbad: { displaced: [] },
+    verdicts: audit.verdicts, unconfirmedHips, splitCopies: [], simbad: { displaced: [], xids: new Map() },
   };
 }
 
@@ -66,11 +67,12 @@ describe('resolveLineageRows', () => {
       .toEqual([[`multiples:${BI_WDS}-AB/B`, 'resolve.refused.star-of-other-letter', `{"gaia":"${SA}","owner":"A","rank":"position","route":"position_pm"}`]]);
   });
 
-  it('codes a displaced SIMBAD object by whether any component of its system binds its star', () => {
-    const r = { ...geometric(), simbad: { displaced: [xid(BI_WDS, 'D', SX), xid(BI_WDS, 'E', '900', 7)] } };
+  it('codes a SIMBAD object whose star no component binds, displaced or on a pair row, never one a standalone row carries', () => {
+    const r = { ...geometric(), simbad: { displaced: [xid(BI_WDS, 'D', SX), xid(BI_WDS, 'E', '900', 7)], xids: new Map([[componentKey(BI_WDS, 'B'), xid(BI_WDS, 'B', '901')], [componentKey(BI_WDS, 'Z'), xid(BI_WDS, 'Z', '902')]]) } };
     expect([...resolveLineageRows(r)].filter((row) => row.code.startsWith('resolve.simbad.')).map((row) => [row.key, row.code, row.params])).toEqual([
       [`multiples:${BI_WDS}-_D/D`, 'resolve.simbad.displaced', `{"gaia":"${SX}"}`],
       [`multiples:${BI_WDS}-_E/E`, 'resolve.simbad.unheld', '{"gaia":"900","hip":"hip:7"}'],
+      [`multiples:${BI_WDS}-_B/B`, 'resolve.simbad.unheld', '{"gaia":"901"}'],
     ]);
   });
 

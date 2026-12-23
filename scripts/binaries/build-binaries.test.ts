@@ -38,7 +38,7 @@ import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
 import { ascending } from '../../src/astro-core/order-pure';
-import { holdsAsOwn } from './resolve/assignment/letters-pure';
+import { holdsAsOwn, primaryLetter } from './resolve/assignment/letters-pure';
 import { addTo, groupBy } from '../util/map-buckets-pure';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 import { ORB6, WDS_SUMM } from '../wds/wds-source';
@@ -109,6 +109,18 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
         && !bySystem.get(c.wdsId)!.some((d) => holdsAsOwn(d.component, origin.from) && d[id]?.value === c[id]!.value);
     }).map((id) => `${c.wdsId} ${c.component} ${id}`));
     expect(orphans).toEqual([]);
+  });
+
+  it('binds no star as the own of two letters, but the ones no witness decides', () => {
+    const owners = (id: 'gaia' | 'hip') => {
+      const letters = new Map<string, Set<string>>();
+      for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+        if (c[id]?.origin.kind === 'own') addTo(letters, `${c.wdsId} ${c[id].value}`, primaryLetter(c.component));
+      }
+      return [...letters].filter(([, held]) => [...held].some((a) => [...held].some((b) => !holdsAsOwn(a, b)))).map(([star]) => star).sort();
+    };
+    expect(owners('gaia')).toEqual(['20315+3347 1863898674120773760']);
+    expect(owners('hip')).toEqual(['06003-3102 28442', '08554+7048 43820', '11182+3132 55203', '20315+3347 101262']);
   });
 
   it('gives each HIP to one Gaia source, but the four no witness decides', () => {

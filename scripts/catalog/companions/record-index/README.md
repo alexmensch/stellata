@@ -164,8 +164,9 @@ composer and the runtime's "<base> <letter>" aliases both build on
 ("Alpha Centauri C" / "α Cen C" → Proxima). The base expands from the
 system, never the component's own designation: Proxima carries no Bayer.
 The anchor is included with its own letter so "α Cen A" focuses it, and a
-record shared across pairs takes first-write-wins (α Cen A appears in both
-the AB and AC rows).
+record shared across pairs takes its own letter over any compound naming it
+(μ Her's `A,BC` row reaches B's record as `BC`), then first-write-wins
+(α Cen A appears in both the AB and AC rows).
 
 **The anchor is the WDS ROOT's, not the pair cursor's**, because a
 component letter is stated relative to the root. WDS lists θ¹ Ori C as

@@ -11,6 +11,8 @@ import {
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
+import { componentKey } from '../component-tokens-pure';
+import type { SimbadWdsXid } from '../load/simbad-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
 import { componentRowKey as rowKey } from '../multiples-row-key-pure';
 import {
@@ -111,11 +113,14 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   'hip.hipparcos-letter-unconfirmed': withParams(outcomeCode(
     'The component\'s HIP is Hipparcos\'s reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS\'s.',
   ), { hip: textParam(), letter: textParam() }),
+  'copy.donor-holds-another': withParams(outcomeCode(
+    'The component\'s Gaia source was bound as a copy of the star of a letter that holds a different source: two stars under one blend group, so the source is the component\'s own.',
+  ), { gaia: textParam() }),
   'simbad.displaced': withParams(outcomeCode(
     'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps: its source is bound to a component all the same, and it has no row of its own.',
   ), { gaia: optional(textParam()), hip: optional(textParam()) }),
   'simbad.unheld': withParams(outcomeCode(
-    'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps, whose Gaia source no component of the system binds.',
+    'A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.',
   ), { gaia: textParam(), hip: optional(textParam()) }),
   ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED_7_3_8)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(
@@ -155,7 +160,7 @@ export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): L
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'unconfirmedHips'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced'> };
+type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> };
 
 export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
@@ -177,12 +182,15 @@ export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow
     }, []);
   }
   const bound = new Set(componentSides(result.pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
-  for (const x of result.simbad.displaced) {
-    const unheld = x.gaiaSourceId !== null && !bound.has(`${x.wdsId}\t${x.gaiaSourceId}`);
-    yield stageRow(
-      RESOLVE_CODES, rowKey({ wdsId: x.wdsId, components: `_${x.component}` }, x.component),
-      unheld ? 'simbad.unheld' : 'simbad.displaced', idParams(x.gaiaSourceId, x.hip), [],
-    );
+  const isBound = (x: SimbadWdsXid) => x.gaiaSourceId === null || bound.has(`${x.wdsId}\t${x.gaiaSourceId}`);
+  const simbadRow = (x: SimbadWdsXid, code: 'simbad.unheld' | 'simbad.displaced') => stageRow(
+    RESOLVE_CODES, rowKey({ wdsId: x.wdsId, components: `_${x.component}` }, x.component), code, idParams(x.gaiaSourceId, x.hip), [],
+  );
+  for (const x of result.simbad.displaced) yield simbadRow(x, isBound(x) ? 'simbad.displaced' : 'simbad.unheld');
+  const onPairRows = new Set(componentSides(result.pairs).map(({ component: c }) => componentKey(c.wdsId, c.component)));
+  for (const [key, x] of result.simbad.xids) if (onPairRows.has(key) && !isBound(x)) yield simbadRow(x, 'simbad.unheld');
+  for (const c of result.splitCopies) {
+    yield stageRow(RESOLVE_CODES, rowKey(c.pair, c.component), 'copy.donor-holds-another', { gaia: c.gaia }, []);
   }
   for (const t of result.touches) {
     const branch = auditBranch(t.verdict.shape, t.verdict.verdict, t.part);
@@ -230,6 +238,7 @@ const AMBIGUOUS_HOLDS = 'no component loses its Gaia source to an ambiguous bind
 
 const UNHELD_SIMBAD_STARS = new Map([
   ...conflictRows('18509+2058', 'C\'s source, WDS and SIMBAD lettering A and C opposite ways', [['_C', 'C']]),
+  ...conflictRows('03400+6352', 'B\'s source, SIMBAD giving B and BC a source each and the assignment both to B', [['_B', 'B']]),
 ]);
 
 export const RESOLVE_INVARIANTS: readonly LineageInvariant[] = [

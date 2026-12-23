@@ -44,8 +44,8 @@ describe('starBinder.bind', () => {
     const b = draft('B', false);
     expect(binder.bind(b, { gaia: '2', via: 'simbad_xid', hip: 7, hd: 1 }, site('B'))).toBe(true);
     expect([b.gaia, b.hip, b.hd]).toEqual([{ value: '2', origin: OWN, via: 'simbad_xid' }, null, null]);
-    expect(binder.bind(b, { gaia: null, via: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
-    binder.bind(b, { gaia: null, via: 'ccdm_hip', hip: 7 }, site('B'));
+    expect(binder.bind(b, { gaia: null, route: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
+    binder.bind(b, { gaia: null, route: 'ccdm_hip', hip: 7 }, site('B'));
     expect(refusals.map((r) => r.gate === 'star_of_other_letter' && [r.gaia, r.hip, r.owner, r.route]))
       .toEqual([[null, 7, ownerA, 'simbad_xid'], [null, 7, ownerA, 'ccdm_hip']]);
   });
@@ -53,7 +53,7 @@ describe('starBinder.bind', () => {
   it('binds only what the component lacks', () => {
     const { binder, draft, site } = fixture();
     const a = draft('A', true);
-    binder.bind(a, { gaia: null, via: 'orb6_hip', hip: 7 }, site('A'));
+    binder.bind(a, { gaia: null, route: 'orb6_hip', hip: 7 }, site('A'));
     binder.bind(a, { gaia: '1', via: 'simbad_xid', hip: 99 }, site('A'));
     expect([a.gaia?.value, a.hip?.value]).toEqual(['1', 7]);
   });
@@ -94,6 +94,15 @@ describe('starBinder.attachHip', () => {
     expect(binder.attachHip(a, 7, site('A'))).toBe(true);
     expect(a.hip).toEqual({ value: 7, origin: OWN });
     expect(binder.attachHip(a, 8, site('A'))).toBe(false);
+  });
+});
+
+describe('starBinder.rebind of a component holding a HIP', () => {
+  it('drops a HIP of the star it leaves', () => {
+    const { binder, draft, site } = fixture();
+    const b = { ...draft('B', false), gaia: { value: '1', origin: OWN, via: 'ccdm_hip' }, hip: { value: 7, origin: OWN } } as Draft;
+    expect(binder.rebind(b, '2', 'simbad_xid', site('B'))).toBe(true);
+    expect([b.gaia?.value, b.hip]).toEqual(['2', null]);
   });
 });
 
