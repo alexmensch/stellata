@@ -18,7 +18,7 @@ scripts/catalog/companions/identity/
                               build minted by the ids they carry; and
                               isRowStar (a record carrying the row's own
                               Gaia source, HIP or synthetic key).
-  parked-refusals.ts          ParkedRefusals and refusalStated
+  refusal-index.ts            RefusalIndex and refusalStated
                               (#refused-parallax-refusal).
 ```
 

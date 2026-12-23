@@ -120,7 +120,7 @@ export function synthesizeNssInnerPairs(
       wdsId: c.wdsId, discoverer: SYNTH_NSS_DISCOVERER, component, isPrimary,
       gaia: inheritAs(carrier.gaia, fromCarrier),
       hip: c.hip === null ? null : inheritAs(c.hip, fromCarrier),
-      athyg: c.athyg === null ? null : inheritAs(c.athyg, fromCarrier), hd: null,
+      athyg: c.athyg === null ? null : inheritAs(c.athyg, fromCarrier),
     });
     const inner: DecomposedPair = { pair, tokens: splitComponents(pair.components)!, primary: child(a, true), secondary: child(b, false) };
     out.push(inner);

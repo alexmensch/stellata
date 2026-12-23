@@ -100,7 +100,6 @@ export function resolveComponent(
   const base = unresolvedComponent(pair, component, isPrimary);
   const candidates: number[] = [];
   const refused: HipRefusal[] = [];
-  const hdByHip = new Map<number, number | null>();
   const bound = (c: ResolvedComponent) => ({ component: c, refused });
   if (isPrimary) {
     for (const e of orb6ForPair) {
@@ -110,9 +109,8 @@ export function resolveComponent(
         continue;
       }
       candidates.push(e.hip);
-      if (!hdByHip.has(e.hip)) hdByHip.set(e.hip, e.hd);
       const gaia = indices.hipToGaia.get(e.hip);
-      if (gaia !== undefined) return bound({ ...base, gaia: ownGaia(gaia, 'orb6_hip'), hip: own(e.hip), hd: hdByHip.get(e.hip)! });
+      if (gaia !== undefined) return bound({ ...base, gaia: ownGaia(gaia, 'orb6_hip'), hip: own(e.hip) });
     }
   }
   for (const hip of candidates) {
@@ -122,10 +120,10 @@ export function resolveComponent(
       continue;
     }
     if (source.kind === 'bound') {
-      return bound({ ...base, gaia: ownGaia(source.gaia, 'manifest_hip'), hip: own(hip), hd: hdByHip.get(hip)! });
+      return bound({ ...base, gaia: ownGaia(source.gaia, 'manifest_hip'), hip: own(hip) });
     }
   }
-  return bound(candidates.length === 0 ? base : { ...base, hip: own(candidates[0]), hd: hdByHip.get(candidates[0])! });
+  return bound(candidates.length === 0 ? base : { ...base, hip: own(candidates[0]) });
 }
 
 /** A SIMBAD cross-ID for a still-unbound component: its DR3 source binds as

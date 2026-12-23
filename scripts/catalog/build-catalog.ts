@@ -5,7 +5,7 @@ import type { FileHashes } from '../util/build-stamp';
 import { emitArtifacts } from '../util/emit-artifacts';
 import { syntheticGaiaBridges } from '../sid/sid-pure';
 import { loadStoredEdges } from '../sid/stored-edges';
-import { parkedRefusals } from './companions/identity/parked-refusals';
+import { refusalIndex } from './companions/identity/refusal-index';
 import { readMultiplesTsv } from './companions/multiples-row';
 import { avSolToStar } from './distance/dust/dust-deextinction-pure';
 import { loadReadStarsInputs } from './parse/read-stars-inputs';
@@ -41,7 +41,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
-    parked: parkedRefusals(walk.stats.refused),
+    refusals: refusalIndex(walk.stats.refused),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     synthGaiaBridges,
     deferred: walk.stats.deferred,

@@ -3,7 +3,7 @@
 import type { RefusedRecord } from '../../distance/parallax/parked-ledger-pure';
 
 /** Indexed on both ids, siblings included — README.md#refused-parallax-refusal. */
-export interface ParkedRefusals {
+export interface RefusalIndex {
   gaia: ReadonlyMap<string, readonly RefusedParallax[]>;
   hip: ReadonlyMap<number, readonly RefusedParallax[]>;
 }
@@ -11,14 +11,14 @@ export interface ParkedRefusals {
 /** One refused parallax, mas, and the origin key of the record it left unplaced. */
 export interface RefusedParallax {
   mas: number;
-  parked: string;
+  originKey: string;
 }
 
-export function emptyParkedRefusals(): ParkedRefusals {
+export function emptyRefusalIndex(): RefusalIndex {
   return { gaia: new Map(), hip: new Map() };
 }
 
-export function parkedRefusals(records: readonly RefusedRecord[]): ParkedRefusals {
+export function refusalIndex(records: readonly RefusedRecord[]): RefusalIndex {
   const gaia = new Map<string, RefusedParallax[]>();
   const hip = new Map<number, RefusedParallax[]>();
   const add = <K>(index: Map<K, RefusedParallax[]>, key: K, refused: readonly RefusedParallax[]) => {
@@ -27,7 +27,7 @@ export function parkedRefusals(records: readonly RefusedRecord[]): ParkedRefusal
     else held.push(...refused);
   };
   for (const p of records) {
-    const refused = p.refusedPlxMas.map((mas) => ({ mas, parked: p.originKey }));
+    const refused = p.refusedPlxMas.map((mas) => ({ mas, originKey: p.originKey }));
     if (p.gaiaSourceId !== null) add(gaia, p.gaiaSourceId, refused);
     if (p.hip !== null && p.hip > 0) add(hip, p.hip, refused);
   }
@@ -41,7 +41,7 @@ export const REFUSED_PARALLAX_MATCH_REL_TOL = 1e-5;
 
 /** The refused record's origin key, matched on the stated distance, never the id alone. */
 export function refusalStated(
-  refusals: ParkedRefusals,
+  refusals: RefusalIndex,
   row: {
     gaiaSourceId: string | null; hip: number | null; distPc: number | null;
   },
@@ -53,5 +53,5 @@ export function refusalStated(
     ...(row.hip !== null && row.hip > 0 ? refusals.hip.get(row.hip) ?? [] : []),
   ];
   return refused.find(({ mas }) => Math.abs(1000 / mas - row.distPc!)
-    <= REFUSED_PARALLAX_MATCH_REL_TOL * row.distPc!)?.parked ?? null;
+    <= REFUSED_PARALLAX_MATCH_REL_TOL * row.distPc!)?.originKey ?? null;
 }

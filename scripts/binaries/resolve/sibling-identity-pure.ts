@@ -6,7 +6,7 @@ import type { SimbadWdsXid } from '../load/simbad-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { splitComponents, type Orb6Entry } from '../../wds/wds-pure';
 import {
-  componentSourceHoldings, componentSourceLetters, componentsOf, dropHip, sourceLetters, working,
+  componentSourceHoldings, componentSourceLetters, componentsOf, sourceLetters, working,
   type DecomposedPair, type HipRefusal, type ResolvedComponent, type SourceHolding, type SourceLetters,
 } from './components-pure';
 
@@ -125,7 +125,7 @@ export function refuseHipsOfDisjointStars(
       const holderTokens = holders.get(c.wdsId)?.get(source) ?? [];
       if (!holderTokens.some((t) => !tokensShareIdentity(t, c.component))) continue;
       if ((attested.get(c.wdsId) ?? []).some((a) => a.hip === hip && relatedHier(a.token, c.component))) continue;
-      dropHip(c);
+      c.hip = null;
       refused.push({ gate: 'hip_of_disjoint_star', pair: p.pair, component: c.component, hip });
     }
   }
@@ -146,7 +146,7 @@ export function refuseCrosswalkHipsTheManifestPlaces(
       const manifest = indices.hipToManifestGaia.get(hip);
       if (manifest === undefined || manifest === c.gaia.value || indices.hipToGaia.get(hip) !== c.gaia.value) continue;
       if (!held.get(c.wdsId)?.has(manifest)) continue;
-      dropHip(c);
+      c.hip = null;
       refused.push({ gate: 'hip_manifest_elsewhere', pair: p.pair, component: c.component, hip });
     }
   }

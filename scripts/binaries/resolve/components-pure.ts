@@ -82,22 +82,14 @@ export interface ResolvedComponent {
   readonly hip: Bound<number> | null;
   /** The position-matched AT-HYG row, for a row whose identifiers no index reaches. */
   readonly athyg: Bound<AthygRow> | null;
-  /** The coord-validated ORB6 entry's HD, primaries only. */
-  readonly hd: number | null;
 }
 
 export type Draft = { -readonly [K in keyof ResolvedComponent]: ResolvedComponent[K] };
 
-/** The HD is ORB6's for the HIP, so it leaves with it. */
-export function dropHip(c: Draft): void {
-  c.hip = null;
-  c.hd = null;
-}
-
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {
     wdsId: pair.wdsId, discoverer: pair.discoverer, component, isPrimary,
-    gaia: null, hip: null, athyg: null, hd: null,
+    gaia: null, hip: null, athyg: null,
   };
 }
 
