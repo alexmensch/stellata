@@ -16,6 +16,10 @@ scripts/binaries/components/
                                     then the Gaia source's, then the HIP's)
                                     and resolveSpect, the spectral-type
                                     cascade with its spect_via tag.
+  component-light.ts (+ test)       LitIndices: the indices plus the
+                                    brightness, colour and spectral tables,
+                                    lightKeys and loadComponentLight
+                                    (#the-light-tables).
   component-hd-pure.ts (+ test)     componentHd, and its two checks:
                                     hdsOffTheirSource, and hdsOnTwoStars
                                     over the manifest's shared HDs
@@ -52,6 +56,18 @@ the component's own.
 An ESP-ELS letter gives a type and a colour and never a mass: it does not say
 dwarf or giant. `massSpect` is the type a mass may be read off, AT-HYG's
 string where the letter won.
+
+## The light tables
+
+GSPC, SIMBAD's sp_type pull, the ESP-ELS letters, the per-HIP type overrides
+and `I/239`'s photometry are read after Stage 3, through the catalogue's
+declarations, not in Stage 1. Between them they hold over two million rows for
+some 40,000 sources, and beside Stage 1's tables they exceed the CI heap budget
+([build:binaries](/scripts/util/heap-budget/README.md#buildbinaries)). `lightKeys`
+names every identifier a pair side or a standalone component can be looked up
+by, its record's TYC and GJ included; `loadComponentLight` cuts each table to
+those before it reads the next. Only `LitIndices` carries them, so a stage
+before Stage 5 cannot read a table that is not loaded.
 
 ## The HD
 

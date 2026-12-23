@@ -2,6 +2,7 @@
 
 import { componentKey } from '../component-tokens-pure';
 import type { AthygRow } from '../load/athyg-pure';
+import type { LitIndices } from './component-light';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { SpectVia } from '../multiples-record-pure';
 import { heldByAnotherStar, ownValue, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
@@ -39,10 +40,10 @@ const SYSTEM_VIA = {
 } as const satisfies Partial<Record<SpectVia, SpectVia>>;
 
 /** The catalogue's own order over the component's own identifiers, never one copied from a sibling. */
-function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: IdentifierIndices): { spect: string; via: SpectVia } | null {
+function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: LitIndices): { spect: string; via: SpectVia } | null {
   const sourceId = ownValue(c.gaia);
   const hip = ownValue(c.hip);
-  const { simbad, sptypeOverrides, esphs } = indices.values.spectral;
+  const { simbad, sptypeOverrides, esphs } = indices.light.spectral;
   const letter = sourceId === null ? undefined : esphs.get(sourceId);
   const res = resolveSpectralInfo({
     sourceId, hip, ...designationsOf(sourceId, hip, indices.manifestDesignations), curated: null,
@@ -60,7 +61,7 @@ function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: Iden
 export type SpectralComponent = Pick<ResolvedComponent, 'wdsId' | 'component' | 'gaia' | 'hip'>;
 
 /** README.md#the-spectral-type-cascade. `letters` is each system's sources and the components holding them. */
-export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, letters: SourceLetters, indices: IdentifierIndices): ResolvedSpect {
+export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
   const key = componentKey(c.wdsId, c.component);
   const full = (spect: string, spectVia: SpectVia): ResolvedSpect => ({ spect, spectVia, massSpect: spect });
   const curated = indices.componentSptypeOverrides.get(key);

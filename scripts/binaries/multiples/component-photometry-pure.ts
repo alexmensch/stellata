@@ -6,6 +6,7 @@ import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
 import { printedV, resolveVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { componentHip, designationsOf, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import type { AthygRow } from '../load/athyg-pure';
+import type { ComponentLight, LitIndices } from '../components/component-light';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { PhotometryVia } from '../multiples-record-pure';
 import { valueOf } from '../resolve/components-pure';
@@ -46,7 +47,7 @@ interface Light {
 }
 
 /** The shared orders, then the binaries-only AT-HYG row: README.md#photometry */
-function lightOf({ keys, athyg }: PhotometricSide, { photometry }: IdentifierIndices['values']): Light | null {
+function lightOf({ keys, athyg }: PhotometricSide, { photometry }: ComponentLight): Light | null {
   const { gaia, hip, tyc, gl } = keys;
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
   const v = resolveVMagnitude({
@@ -80,13 +81,13 @@ function ownPart(side: PhotometricSide, primary: PhotometricSide, indices: Ident
 
 /** `primary` is null on the pair primary's own row. */
 export function componentPhotometry(
-  side: PhotometricSide, primary: PhotometricSide | null, distPc: number | null, indices: IdentifierIndices,
+  side: PhotometricSide, primary: PhotometricSide | null, distPc: number | null, indices: LitIndices,
 ): ComponentPhotometry {
   if (distPc === null) return NO_PHOTOMETRY;
   const lit = ({ vMag, ci }: Light, photometryVia: PhotometryVia): ComponentPhotometry =>
     ({ absmag: absoluteMagnitude(vMag, distPc), ci, photometryVia });
-  const own = lightOf(primary === null ? side : ownPart(side, primary, indices), indices.values);
+  const own = lightOf(primary === null ? side : ownPart(side, primary, indices), indices.light);
   if (own !== null) return lit(own, own.via);
-  const shared = primary === null ? null : lightOf(side, indices.values);
+  const shared = primary === null ? null : lightOf(side, indices.light);
   return shared === null ? NO_PHOTOMETRY : lit(shared, 'system_inherited');
 }

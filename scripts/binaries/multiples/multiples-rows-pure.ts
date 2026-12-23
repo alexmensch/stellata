@@ -9,7 +9,7 @@ import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
 import type { AthygRow } from '../load/athyg-pure';
-import type { IdentifierIndices } from '../load/indices-pure';
+import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
 import { massOf, massRatio, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
@@ -92,7 +92,7 @@ type ComponentFields = Pick<
 
 /** `primary` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, indices: IdentifierIndices,
+  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, indices: LitIndices,
 ): ComponentFields {
   const { c, astrometry, own, athyg } = side;
   const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
@@ -195,7 +195,7 @@ function anchorFields(
 }
 
 export interface PairRowsContext {
-  readonly indices: IdentifierIndices;
+  readonly indices: LitIndices;
   readonly anchors: AnchorOffsets;
   /** Each system's Gaia sources and the components holding them. */
   readonly letters: SourceLetters;

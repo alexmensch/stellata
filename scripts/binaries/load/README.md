@@ -64,18 +64,17 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-nine inputs. Eight are declared here. The WDS summary and ORB6 are
+Twenty-four inputs. Eight are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Nineteen are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. Fourteen are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
 (`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
 positions take: the membership manifest itself, the Gaia magnitude pull and
-Tycho-2, and the eight behind `indices.values`: V/70A, CNS5, the SIMBAD values
-and sp_type pulls, the per-HIP type overrides, the printed Hipparcos
-photometry, GSPC and Gaia's Apsis ([The manifest](#the-manifest)). Where the two builds want different
+Tycho-2, and the three behind `indices.values`: V/70A, CNS5 and the SIMBAD values pull
+([The manifest](#the-manifest)). Where the two builds want different
 columns of one file, the declaration returns a column table and each reader
 keeps its own parse ([Reading a table](../../util/tsv/README.md#reading-a-table)).
 
@@ -151,9 +150,8 @@ and on its HIP (`manifestDesignations`), which the designation-keyed tiers
 look up in the tables `indices.values` bundles: Tycho-2, CNS5, V/70A and the
 SIMBAD values pull
 ([The order is the catalogue's](../astrometry/README.md#the-order-is-the-catalogues)).
-The same bundle holds what Stage 6 hands the catalogue's photometry and
-spectral cascades (`photometry`: the printed V tables, `I/239` B−V, GSPC;
-`spectral`: SIMBAD's sp_type pull, the per-HIP overrides, the ESP-ELS letters).
+What the photometry and spectral cascades read is loaded later
+([The light tables](../components/README.md#the-light-tables)).
 
 Stage 6 reads it a fourth time, each record's HD (`manifestHds`): by its
 Gaia source, and by its HIP only where it binds no source

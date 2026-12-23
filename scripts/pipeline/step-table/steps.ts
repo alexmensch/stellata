@@ -23,6 +23,7 @@ export const STEPS: StepTable = {
       language: 'ts',
       entry: 'scripts/binaries/build-binaries.ts',
       outputs: { module: 'scripts/binaries/binaries-outputs.ts', name: 'BINARIES_OUTPUTS' },
+      heap: 'ci-budget',
     },
     {
       name: 'lineage:codes',
