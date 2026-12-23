@@ -67,7 +67,7 @@ tyc	hip	hd	gl	gaia_source_id	divergence	cells	derived	evidence
 6408-1357-1	117610			2390140645865479168	derived_only	hd	223621	held; close-pair-held
 6444-454-1	14559		GJ 1054B	5059643037160190336	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 84.8"
 6566-120-1	39545			5597873220423123584	derived_only	hd	66964	held; close-pair-held
-6820-326-2	84405	155885	Gl 663A	4109030160308317312	differs	gl	GJ 663B	from hd; ships Gl 663A; no-rule
+6820-326-1		155886	Gl 663A	4109030160308320128	hip_leaves	hip	6820-326-2	hip2_position
 6899-2595-1	98066	188376		6754990976787039872	derived_only	gl	GJ 9673	free; no-rule
 6965-484-1	110922			6622318578014909440	derived_only	gl	GJ 13241	free; no-rule
 6996-77-3	1083			2308360585899679744	derived_only	gl	GJ 10031	free; no-rule

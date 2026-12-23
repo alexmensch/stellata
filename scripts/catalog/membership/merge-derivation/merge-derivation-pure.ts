@@ -320,18 +320,18 @@ type PairRuleResult = {
 /** see README.md#disposing-a-queued-pair */
 function requireDispositionsUsed(dispositions: ReadonlyMap<number, PairDisposition>, disposed: ReadonlySet<number>): void {
   const unused = [...dispositions.keys()].filter((hip) => !disposed.has(hip));
-  if (unused.length > 0) throw new Error(`pair-review dispositions name HIPs the pair rule does not queue: ${unused.join(', ')}`);
+  if (unused.length > 0) throw new Error(`pair-review dispositions change nothing the pair rule does: ${unused.join(', ')}`);
 }
 
-/** Which rows a disposition settles: only those the pair rule queues, or every row it names (the astrometry request's arrangement).
- *  see README.md#disposing-a-queued-pair */
-type DispositionScope = 'queued' | 'every';
+/** Whether a move of the rule's own can make a disposition redundant: `final` where its refusals are known, `provisional`
+ *  where they are not (the astrometry request's arrangement). see README.md#disposing-a-queued-pair */
+type MoveStanding = 'final' | 'provisional';
 
 function applyMoves(
   kept: readonly SpineRow[],
   m: PairLinks,
   dispositions: ReadonlyMap<number, PairDisposition>,
-  scope: DispositionScope,
+  standing: MoveStanding,
   refusal: (move: PairMove, receiver: SpineRow) => PairRefusal | null,
 ): PairRuleResult {
   const rows = [...kept];
@@ -351,52 +351,61 @@ function applyMoves(
     if (owners.has(owner)) throw new Error(`pair rule: two HIPs move onto Tycho-2 entry ${owner}`);
     owners.add(owner);
   };
-  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): PairMoveTarget => {
+  const moveTarget = (entry: string): PairMoveTarget => (byTyc.has(entry) ? 'record' : 'entry');
+  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): void => {
     claim(owner);
     if (j === undefined) {
       rows[i] = receiver;
-      return 'entry';
+      return;
     }
     rows[i] = { ...rows[i], hip: '' };
     rows[j] = receiver;
     received.add(j);
-    return 'record';
   };
   const isOwnHdStar = (row: SpineRow, entry: string): boolean => {
     const rowHds = m.links.tycHd.get(row.tyc) ?? new Set<number>();
     const entryHds = m.links.tycHd.get(entry) ?? new Set<number>();
     return !byTyc.has(entry) && rowHds.size > 0 && entryHds.size > 0 && [...entryHds].every((hd) => !rowHds.has(hd));
   };
-  const leaveHip = (i: number, entry: string): 'addition' => {
-    claim(entry);
-    rows[i] = { ...rows[i], hip: '' };
-    return 'addition';
+  const disposedTarget = (row: SpineRow, keep: string): PairDisposedTarget => {
+    if (keep === row.tyc) return 'stays';
+    return isOwnHdStar(row, keep) ? 'addition' : moveTarget(keep);
+  };
+  const dispose = (i: number, hip: number, d: PairDisposition, onto: PairDisposedTarget): void => {
+    disposed.add(hip);
+    if (onto === 'addition') {
+      claim(d.keepEntry);
+      rows[i] = { ...rows[i], hip: '' };
+    } else if (onto !== 'stays') place(i, d.keepEntry, receiverOf(kept[i], hip, d.keepEntry));
+    decided.set(i, { kind: 'pair-disposed', hip, keep: d.keepEntry, basis: d.basis, onto });
   };
   kept.forEach((row, i) => {
     const verdict = pairVerdict(row, spineIds(row).hip, m).divergence;
-    if (verdict?.kind !== 'pair-moves' && verdict?.kind !== 'pair-review') return;
+    if (verdict?.kind !== 'pair-moves' && verdict?.kind !== 'pair-review' && verdict?.kind !== 'pair-confirmed') return;
     const { hip } = verdict;
     const entries = m.hipEntries.get(hip)!;
-    const refused = verdict.kind === 'pair-review' ? null : refusal(verdict, receiverOf(row, hip, verdict.owner).receiver);
+    const refused = verdict.kind === 'pair-moves' ? refusal(verdict, receiverOf(row, hip, verdict.owner).receiver) : null;
     const d = dispositions.get(hip);
-    if (d !== undefined && (verdict.kind === 'pair-review' || refused !== null || scope === 'every')) {
+    if (d !== undefined) {
       if ([...d.entries].sort().join('|') !== entries.join('|')) {
         throw new Error(`pair-review disposition for HIP ${hip} restates ${d.entries.join('|')}, but the pair is ${entries.join('|')}: review it again`);
       }
-      disposed.add(hip);
-      const onto = d.keepEntry === row.tyc ? 'stays'
-        : isOwnHdStar(row, d.keepEntry) ? leaveHip(i, d.keepEntry)
-          : place(i, d.keepEntry, receiverOf(row, hip, d.keepEntry));
-      decided.set(i, { kind: 'pair-disposed', hip, keep: d.keepEntry, basis: d.basis, onto });
-      return;
+      const onto = disposedTarget(row, d.keepEntry);
+      const redundant = verdict.kind === 'pair-confirmed' ? onto === 'stays'
+        : verdict.kind === 'pair-moves' && refused === null && standing === 'final'
+          && d.keepEntry === verdict.owner && onto === moveTarget(verdict.owner);
+      if (!redundant) {
+        dispose(i, hip, d, onto);
+        return;
+      }
     }
-    if (verdict.kind === 'pair-review') return;
+    if (verdict.kind !== 'pair-moves') return;
     if (refused !== null) {
       decided.set(i, { kind: 'pair-review', hip, entries, reason: refused });
       return;
     }
-    const onto = place(i, verdict.owner, receiverOf(row, hip, verdict.owner));
-    decided.set(i, onto === 'entry' ? verdict : { ...verdict, onto });
+    place(i, verdict.owner, receiverOf(row, hip, verdict.owner));
+    decided.set(i, { ...verdict, onto: moveTarget(verdict.owner) });
   });
   return { rows, decided, received, disposed };
 }
@@ -415,7 +424,7 @@ export function applyPairRule(
   refused: ReadonlySet<number>,
   dispositions: ReadonlyMap<number, PairDisposition>,
 ): PairRuleResult {
-  return applyMoves(kept, m, dispositions, 'queued', (move, receiver) => {
+  return applyMoves(kept, m, dispositions, 'final', (move, receiver) => {
     if (move.witness.by === 'gaia' && binds(receiver) !== move.witness.sourceId) return 'gate_refused';
     return refused.has(move.hip) ? 'simbad_refused' : null;
   });
@@ -480,7 +489,7 @@ export function settlePairRule<T>(
 export function applyEveryPairMove(
   kept: readonly SpineRow[], m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>,
 ): SpineRow[] {
-  const { rows, disposed } = applyMoves(kept, m, dispositions, 'every', () => null);
+  const { rows, disposed } = applyMoves(kept, m, dispositions, 'provisional', () => null);
   requireDispositionsUsed(dispositions, disposed);
   return rows;
 }

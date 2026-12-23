@@ -220,6 +220,16 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       .toEqual([[null, 'magnitude']]);
   });
 
+  // merge-derivation/README.md#disposing-a-queued-pair
+  it('puts HIP 84405 on 36 Oph B, and leaves A its own names', () => {
+    expect(manifest.filter((r) => r.tyc === '6820-326-1' || r.tyc === '6820-326-2')
+      .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl, r.proper])
+      .sort(([a], [b]) => String(a).localeCompare(String(b)))).toEqual([
+      ['6820-326-1', null, 155886, 6402, 'Gl 663A', 'Guniibuu'],
+      ['6820-326-2', 84405, 155885, 6401, null, null],
+    ]);
+  });
+
   it('matches the pinned row counts', () => {
     expect(manifest).toHaveLength(expected.manifestRows);
     expect(spine).toHaveLength(expected.spineRows);

@@ -270,6 +270,24 @@ describe('applyPairRule with dispositions', () => {
     }
   });
 
+  it('sends only the HIP where the rule would move the whole record onto a star with its own HD (36 Oph)', () => {
+    const kept = [row({ tyc: A, hip: '10', hd: '100', gl: 'Gl 1A', proper: 'Name' })];
+    const m = { ...mergeLinks(withIv25({ [A]: [200], [B]: [100] })), positionWitness: () => ON_B };
+    expect(applyPairRule(kept, m, () => null, new Set(), new Map()).rows).toEqual([{ ...kept[0], tyc: B }]);
+    const { rows, decided, disposed } = applyPairRule(kept, m, () => null, new Set(), dispose(B));
+    expect(rows).toEqual([{ ...kept[0], hip: '' }]);
+    expect(hipsForAdditions(decided)).toEqual(new Set([10]));
+    expect(disposed).toEqual(new Set([10]));
+  });
+
+  it('overrules an entry the rule names or confirms with the one the disposition keeps', () => {
+    const kept = [row({ tyc: A, hip: '10' })];
+    const moves = links({ [B]: 'S1' });
+    expect(applyPairRule(kept, mergeLinks(moves), bindsOwn(moves), new Set(), dispose(A)).rows).toEqual(kept);
+    const confirms = links({ [A]: 'S1' });
+    expect(applyPairRule(kept, mergeLinks(confirms), bindsOwn(confirms), new Set(), dispose(B)).rows).toEqual([row({ tyc: B, hip: '10' })]);
+  });
+
   it('refuses a disposition over a pair it no longer restates', () => {
     const kept = [row({ tyc: A, hip: '10' })];
     expect(() => applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B, [A, '1-1-9'])))
@@ -280,7 +298,7 @@ describe('applyPairRule with dispositions', () => {
     const kept = [row({ tyc: A, hip: '10' })];
     expect(applyEveryPairMove(kept, mergeLinks(links({ [B]: 'S1' })), dispose(A))).toEqual(kept);
     expect(() => applyEveryPairMove(kept, mergeLinks(links({ [A]: 'S1' })), dispose(A)))
-      .toThrow(/name HIPs the pair rule does not queue: 10$/);
+      .toThrow(/change nothing the pair rule does: 10$/);
   });
 });
 
@@ -306,13 +324,13 @@ describe('settlePairRule', () => {
     expect(settled.decided.get(0)).toEqual({ kind: 'pair-disposed', hip: 10, keep: A, basis: 'pair_component', onto: 'stays' });
   });
 
-  it('refuses a disposition on a HIP the settled rule does not queue', () => {
+  it('refuses a disposition that reaches what the settled rule already does', () => {
     const moved = links({ [B]: 'S1' });
     expect(() => settlePairRule(kept, mergeLinks(moved), bindsOwn(moved), dispose(B), named({}), shipsOwnHd))
-      .toThrow(/name HIPs the pair rule does not queue: 10$/);
+      .toThrow(/change nothing the pair rule does: 10$/);
     const confirmed = links({ [A]: 'S1' });
     expect(() => settlePairRule(kept, mergeLinks(confirmed), bindsOwn(confirmed), dispose(A), named({}), shipsOwnHd))
-      .toThrow(/name HIPs the pair rule does not queue: 10$/);
+      .toThrow(/change nothing the pair rule does: 10$/);
   });
 });
 
