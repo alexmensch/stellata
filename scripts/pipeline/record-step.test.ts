@@ -54,6 +54,20 @@ ${body}`);
   return { name: 'refresh:pull', kind: 'pull', language: 'python', entry: at('steps/pull.py'), outputs: [at('pull.tsv')] };
 }
 
+/** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
+function keyed({ owable, query = 'Q' }: { owable?: true; query?: string } = {}): ManualStep {
+  write('steps/keyed.py', `
+import json, sys
+from pathlib import Path
+keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
+if sys.argv[1:] == ["--describe"]:
+    print(json.dumps({"query": ${JSON.stringify(query)}, "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
+    sys.exit(0)
+Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
+`);
+  return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
+}
+
 const pythonBake = (): ManualStep => ({ name: 'build:bake', kind: 'bake', describes: false, language: 'python', entry: at('steps/bake.py'), outputs: [at('baked.bin')] });
 
 async function record(steps: StepEntry[], name: string, force = false, args: string[] = []): Promise<RecordOutcome> {
@@ -131,20 +145,11 @@ describe('recordStep', () => {
   });
 
   it('counts a file a pull reads only to derive its request through the request', async () => {
-    write('manifest.tsv', 'b\na\n');
-    write('steps/derived.py', `
-import json, sys
-from pathlib import Path
-keys = sorted(Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split())
-if sys.argv[1:] == ["--describe"]:
-    print(json.dumps({"query": "Q", "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
-    sys.exit(0)
-Path(${JSON.stringify(at('derived.tsv'))}).write_text("\\n".join(keys))
-`);
-    const step: ManualStep = { name: 'refresh:derived', kind: 'pull', language: 'python', entry: at('steps/derived.py'), outputs: [at('derived.tsv')] };
+    write('manifest.tsv', 'a\nb\n');
+    const step = keyed();
     await record([step], step.name);
     expect(stamp(step.name)).toMatchObject({ inputs: {}, request: requestHash(['a', 'b']), requestFrom: ['manifest.tsv'] });
-    write('manifest.tsv', 'a\nb\n');
+    write('manifest.tsv', 'a b\n\n');
     expect(fresh(step)).toBe('fresh');
   });
 
@@ -273,20 +278,6 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('clouds.json'))} })
 });
 
 describe('owePull', () => {
-  /** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
-  function keyed({ owable, query = 'Q' }: { owable?: true; query?: string } = {}): ManualStep {
-    write('steps/keyed.py', `
-import json, sys
-from pathlib import Path
-keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
-if sys.argv[1:] == ["--describe"]:
-    print(json.dumps({"query": ${JSON.stringify(query)}, "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
-    sys.exit(0)
-Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
-`);
-    return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
-  }
-
   async function owe(step: ManualStep, bead = 'x-1'): Promise<OweOutcome> {
     const loaded = await loadTable({ steps: [step], registryFiles: [] }, { root, deriveInputs: async () => [] });
     if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
