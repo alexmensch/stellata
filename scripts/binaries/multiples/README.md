@@ -323,8 +323,8 @@ Three system-level mechanisms run at emit time:
   `unresolved` (a HIP alone binds no tier, as on a pair row). Its
   astrometry is Stage 3's cascade over SIMBAD's Gaia source and HIP
   (`routeAstrometry`, [What each route decides](../astrometry/README.md#what-each-route-decides)),
-  with no pair ρ, so the close-pair HIP2 test never fires; a row the
-  cascade leaves without a position inherits its system's.
+  the close-companion gate reading its source's separation on the system's pair
+  rows; a row the cascade leaves without a position inherits its system's.
 - **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
   no `q` (visual ORB6 with no spectroscopic counterpart),
   `spectralMass` in `../masses/mass-estimate-pure.ts` parses each

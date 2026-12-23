@@ -35,7 +35,7 @@ export function attachStage6(
   const { indices } = reference;
   const systemAnchors = firstPerSystem(stage3.pairs, stage3.astrometry, positionPc);
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
-  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs) };
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];

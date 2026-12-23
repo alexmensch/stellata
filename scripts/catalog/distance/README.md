@@ -45,6 +45,9 @@ scripts/catalog/distance/
                                   is no fit behind it to distrust. Cascades
                                   hand `gaiaRefusals` the Gaia row itself, so
                                   2p is derived there and nowhere else.
+  closest-companion-pure.ts       closestCompanionBySource: each Gaia source's
+    (+ test)                      smallest separation, which the close-companion
+                                  gate reads in both builds.
   parallax/                       The measured parallax every distance inverts
                                   — the cascade, its two precision constants,
                                   the bound-sibling index, and the two ledgers
@@ -123,8 +126,10 @@ companion** (`HIP2_COMPANION_SEPARATION_ARCSEC`, 5″): an orbit is what corrupt
 a Gaia 5p motion, and without one the disagreement is HIP2's own bad solution.
 Tycho-2's proper motion, a third measurement, says so (2026-12-23): Gaia's is
 the nearer to it on 27 of 34 stars with no companion that close, HIP2's on 15
-of 26 with one. The catalogue reads the separation off `multiples.tsv`
-(`closestCompanionBySource`), Stage 3 off its WDS pairs (`minRhoPerSource`).
+of 26 with one. Both pipelines take each source's smallest
+separation through `closestCompanionBySource`: the catalogue over
+`multiples.tsv`'s rows, Stage 3 over the pairs it is about to route, a source
+hosting a Gaia NSS inner pair at 0″ in both.
 The parallax is a separate choice ([The parallax cascade](parallax/README.md#the-cascade)).
 
 **Every tier states its own epoch, and it is measured rather than assumed.**

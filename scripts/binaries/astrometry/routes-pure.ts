@@ -1,5 +1,6 @@
 // Stage 3's per-component astrometry through the catalogue's cascades, and the AT-HYG position fallback, keyed by DecomposedPair. See README.md.
 
+import { closestCompanionBySource } from '../../catalog/distance/closest-companion-pure';
 import { resolveDirection, type DirectionVia } from '../../catalog/distance/direction-cascade';
 import { resolveParallax, type ParallaxRefusal, type ParallaxTier } from '../../catalog/distance/parallax/parallax-cascade';
 import { isGaiaCatalogueBibcode } from '../../catalog/distance/gaia-distrust';
@@ -167,18 +168,12 @@ export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   });
 }
 
-/** Each source's tightest WDS ρ, over the pair row each component's `findOwningPair` reads. */
+/** Each source's closest companion, over the pair row each component's `findOwningPair` reads. */
 export function minRhoPerSource(pairs: readonly DecomposedPair[]): ReadonlyMap<string, number> {
   const index = pairsByDiscoverer(pairRows(pairs));
-  const out = new Map<string, number>();
-  for (const c of componentsOf(pairs)) {
-    if (c.gaia === null) continue;
-    const rho = findOwningPair(c, index)?.rhoLast ?? null;
-    if (rho === null) continue;
-    const prev = out.get(c.gaia.value);
-    if (prev === undefined || rho < prev) out.set(c.gaia.value, rho);
-  }
-  return out;
+  return closestCompanionBySource(componentsOf(pairs).map((c) => ({
+    gaiaSourceId: valueOf(c.gaia), sepArcsec: c.gaia === null ? null : findOwningPair(c, index)?.rhoLast ?? null,
+  })));
 }
 
 export interface RoutedPairs {
@@ -197,10 +192,12 @@ export interface SiblingClaimedComponent {
 
 /** The cascade for every component, then the AT-HYG position fallback over
  *  those it left unresolved, with blend inheritance. */
-export function routePairs(pairs: readonly DecomposedPair[], indices: IdentifierIndices, athyg: readonly AthygRow[]): RoutedPairs {
-  const minRho = minRhoPerSource(pairs);
+export function routePairs(
+  pairs: readonly DecomposedPair[], indices: IdentifierIndices, athyg: readonly AthygRow[],
+  closestCompanion: ReadonlyMap<string, number> = minRhoPerSource(pairs),
+): RoutedPairs {
   const components = componentsOf(pairs);
-  const separationOf = (sourceId: string | null): number | null => (sourceId === null ? null : minRho.get(sourceId) ?? null);
+  const separationOf = (sourceId: string | null): number | null => (sourceId === null ? null : closestCompanion.get(sourceId) ?? null);
   const routed = components.map((c) => routeAstrometry(c, separationOf(valueOf(c.gaia)), indices));
   const athygRows = components.map((c) => c.athyg);
   const fallback = pairPositionMatches(pairs, athygMatchStars(athyg), {

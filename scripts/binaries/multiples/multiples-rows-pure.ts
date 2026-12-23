@@ -201,6 +201,10 @@ export interface PairRowsContext {
   readonly letters: SourceLetters;
 }
 
+export interface StandaloneContext extends PairRowsContext {
+  readonly closestCompanion: ReadonlyMap<string, number>;
+}
+
 export interface PairRows {
   readonly rows: readonly [MultiplesRecord, MultiplesRecord];
   /** The pair's magnitudes came from the MSC: WDS printed none. */
@@ -241,13 +245,13 @@ export function pairRows(
 
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
-  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, { indices, anchors, letters }: PairRowsContext,
+  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, { indices, anchors, letters, closestCompanion }: StandaloneContext,
 ): MultiplesRecord {
   const ids: RoutedIdentifiers = {
     gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
-  const astrometry = routeAstrometry(ids, null, indices);
+  const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
   const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, null, letters, indices);
   return {

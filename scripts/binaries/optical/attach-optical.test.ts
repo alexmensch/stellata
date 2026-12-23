@@ -17,7 +17,7 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
   const stage3: Stage3Result = {
     pairs,
     astrometry: new Map(pairs.map((p) => [p, { primary: astrometry(21.2), secondary: astrometry(21.2) }])),
-    siblingClaimed: [],
+    closestCompanion: new Map(), siblingClaimed: [],
     nssOutcomes: [],
   };
   const ix = indices({

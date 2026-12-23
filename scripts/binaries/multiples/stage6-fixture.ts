@@ -43,7 +43,7 @@ export function runStage6(
       const [primary, secondary] = specs[i].astrometry ?? [measured(), measured()];
       return [p, { primary, secondary }];
     })),
-    siblingClaimed: [],
+    closestCompanion: new Map(), siblingClaimed: [],
     nssOutcomes: [],
   };
   return attachStage6(

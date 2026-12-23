@@ -232,8 +232,10 @@ sources and the two calibration rows of each Gaia-bound component came to
 The close-companion gate reads the **minimum** WDS ρ across every pair row a
 source_id participates in (`minRhoPerSource`). A primary that's in both a
 tight AB pair and a wide AC pair always takes the tight ρ, so the same
-physical star routes the same way on every pair row of its system. A
-standalone row has no pair, so the gate never fires on one.
+physical star routes the same way on every pair row of its system, on its
+standalone row (`Stage3Result.closestCompanion`), and in the catalogue. A
+source that will host a Gaia NSS inner pair counts one at 0″: `attachStage3`
+founds those pairs once, unplaced, before it routes.
 
 `astrometry_via` is also written to every `multiples.tsv` row in Stage 6, with
 a Stage-6-owned extra value, `system_inherited`, for a component with no
