@@ -138,11 +138,12 @@ export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indi
   return side.kind === 'measured' ? side.parallax : null;
 }
 
-/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 and V/70A rows. */
+/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row; V/70A's where it is the star's smallest error outright, so it never stands in for a distrusted Gaia fit: README.md#distrusted-gaia-fits */
 function directParallax(gaia: CalibratedGaiaRow | null, c: ResolvedComponent, indices: IdentifierIndices) {
   const hip2 = c.hip === null ? null : indices.hipToHip2.get(c.hip.value) ?? null;
   const { gl } = designationsOf(valueOf(c.gaia), valueOf(c.hip), indices.manifestDesignations);
-  const res = resolveOwnParallax({ gaia, hip2, gliese: lookupGlieseOwnRow(indices.values.gliese, gl) });
+  const best = resolveOwnParallax({ gaia: gaiaFor(c, indices), hip2, gliese: lookupGlieseOwnRow(indices.values.gliese, gl) });
+  const res = best?.via === 'gliese_plx' ? best : resolveOwnParallax({ gaia, hip2, gliese: null });
   if (res === null) return null;
   return { parallax: { parallaxMas: res.value.mas, parallaxErrorMas: res.value.errMas }, gaia: res.via === 'gaia_dr3_inversion' ? gaia : null };
 }

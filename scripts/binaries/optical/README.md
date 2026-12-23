@@ -46,7 +46,7 @@ and its orbital-PM budget. The masses are an input, computed once before the
 stage (`../masses/`).
 
 The parallax tiers (separation limit, both-Gaia, asymmetric) read each side's
-own fitted Gaia row (5- or 6-parameter), HIP2 row and V/70A row from the identifier indices, not the route Stage
+own fitted Gaia row (5- or 6-parameter), HIP2 row and, where it states the star's smallest error, V/70A row from the identifier indices, not the route Stage
 3 picked.
 
 ### Distrusted Gaia fits
@@ -59,12 +59,14 @@ far more often than it joins two unrelated stars (ρ Her A, itself a 0.3″
 pair, reads 1 mas nearer than B and its own HIP2 row).
 
 - **Rejections read trusted parallaxes only** (`sideParallax`): a clean Gaia
-  fit and the star's own HIP2 and V/70A rows, ranked by the shared order
+  fit and the star's own HIP2 row, ranked by the shared order
   ([The smallest error wins](/scripts/catalog/distance/parallax/README.md#the-smallest-error-wins)),
-  a HIP2 value below the S/N floor refused. A side measured only by a distrusted fit
+  a HIP2 value below the S/N floor refused. V/70A's parallax is read only where
+  it beats every other the star has, a distrusted Gaia fit's included: 03305+2006
+  B's 62.4 ± 10.3 mas would otherwise split it from A on a fit of 27.4 ± 0.5. A side measured only by a distrusted fit
   cannot reject, and the system anchor never stands in for it.
 - **The system anchor** Stage 5 reads (`anchorParallax`) swaps a parallax
-  Stage 3 read off a distrusted fit for that star's HIP2 or V/70A row, else passes to
+  Stage 3 read off a distrusted fit for that star's HIP2 row, else passes to
   the next side, so a flagged primary never anchors its own companions.
 - **Agreement still keeps**: the both-Gaia tier keeps on concordant fits
   whatever their flags, and drops to the tiers below only where a flagged fit
