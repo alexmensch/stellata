@@ -13,7 +13,7 @@ import { adjustMinted, recuratedRecords, type LitBrightness } from './promotion-
 import {
   ANCHOR_DIM_MAX_FIT_RESIDUAL_MAG, componentDepth, GAIA_BLEND_MAX_SEP_ARCSEC, PRINTED_BLEND_MAX_SEP_ARCSEC,
 } from './post-passes/anchor-dim';
-import { emptyParkedRefusals, parkedRefusals } from './identity/parked-refusals';
+import { emptyRefusalIndex, refusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity } from '../parse/stars-parse';
 import { projectFromSepPa } from './placement/placement';
 import {
@@ -68,7 +68,7 @@ function inputs(overrides: Partial<PromotionInputs> = {}): PromotionInputs {
   return {
     conAssignment: CON_ASSIGNMENT,
     dustGrid: TRANSPARENT_DUST,
-    parked: emptyParkedRefusals(),
+    refusals: emptyRefusalIndex(),
     gaiaAstrometry: new Map(),
     synthGaiaBridges: new Map(),
     deferred: new Map(),
@@ -2917,7 +2917,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
 
   it('refuses it once the ledger names the record, counts the refusal and names the parked record', () => {
     const { newStars, rows: promoted, codes } = promote(
-      rows, [anchor], inputs({ parked: parkedRefusals([{
+      rows, [anchor], inputs({ refusals: refusalIndex([{
         gaiaSourceId: PARKED_SOURCE, hip: PARKED_HIP,
         refusedPlxMas: [3.04], originKey: 'spine:1',
       }]) }),
@@ -2932,7 +2932,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
 
   it('names a parked record by its HIP alone — the no-Gaia half of the cohort', () => {
     const { codes } = promote(
-      rows, [anchor], inputs({ parked: parkedRefusals([{
+      rows, [anchor], inputs({ refusals: refusalIndex([{
         gaiaSourceId: null, hip: PARKED_HIP,
         refusedPlxMas: [3.04], originKey: 'spine:1',
       }]) }),
@@ -2984,7 +2984,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   it('refuses that sibling once the ledger names the id it borrowed, before '
     + 'the inheritance gates can turn it into a synth record', () => {
     const { newStars, codes } = promote(
-      blendedRows, [blendedPrimary], inputs({ parked: parkedRefusals([{
+      blendedRows, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
         refusedPlxMas: [0.97], originKey: 'spine:1',
       }]) }),
@@ -3015,7 +3015,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
         }
         : r));
       const { codes } = promote(
-        ownFit, [blendedPrimary], inputs({ parked: parkedRefusals([{
+        ownFit, [blendedPrimary], inputs({ refusals: refusalIndex([{
           gaiaSourceId: '405578335904111745', hip: 7980,
           refusedPlxMas: [0.97], originKey: 'spine:1',
         }]) }),
@@ -3037,7 +3037,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   it('matches the row against every parallax refused on the record, not only '
     + 'the first', () => {
     const { codes } = promote(
-      statesSecondRefusal, [blendedPrimary], inputs({ parked: parkedRefusals([{
+      statesSecondRefusal, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
         refusedPlxMas: [0.97, SECOND_REFUSAL_MAS], originKey: 'spine:1',
       }]) }),
@@ -3048,7 +3048,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   it('promotes where the row states none of them — a second refusal does not '
     + 'widen the refusal back out to the id', () => {
     const { newStars, codes } = promote(
-      blendedRows, [blendedPrimary], inputs({ parked: parkedRefusals([{
+      blendedRows, [blendedPrimary], inputs({ refusals: refusalIndex([{
         gaiaSourceId: BLEND_SOURCE, hip: BLEND_HIP,
         refusedPlxMas: [SECOND_REFUSAL_MAS, 6.8354], originKey: 'spine:1',
       }]) }),
@@ -3060,7 +3060,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   it('reaches a refusal indexed under the row\'s HIP where its Gaia source '
     + 'carries a different one — the two indexes are read as one list', () => {
     const { codes } = promote(
-      statesSecondRefusal, [blendedPrimary], inputs({ parked: parkedRefusals([
+      statesSecondRefusal, [blendedPrimary], inputs({ refusals: refusalIndex([
         {
           gaiaSourceId: BLEND_SOURCE, hip: null,
           refusedPlxMas: [0.97], originKey: 'spine:1',
@@ -3106,7 +3106,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   it('promotes a component carrying the parked blend\'s source_id where the '
     + 'distance it states is the anchor\'s own, not the refused value', () => {
     const { newStars, codes } = promote(
-      alfHerRows, [rasalgethi], inputs({ parked: parkedRefusals([{
+      alfHerRows, [rasalgethi], inputs({ refusals: refusalIndex([{
         gaiaSourceId: ALF_HER_BLEND_SOURCE, hip: null,
         refusedPlxMas: [ALF_HER_REFUSED_MAS], originKey: 'spine:1',
       }]) }),
@@ -3120,7 +3120,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
     for (const distPc of [110.253583, 110.2536]) {
       const { codes } = promote(
         alfHerRows.map((r) => ({ ...r, distPc })), [rasalgethi],
-        inputs({ parked: parkedRefusals([{
+        inputs({ refusals: refusalIndex([{
           gaiaSourceId: ALF_HER_BLEND_SOURCE, hip: null,
           refusedPlxMas: [1000 / 110.253583], originKey: 'spine:1',
         }]) }),
