@@ -98,8 +98,8 @@ Four steps are binaries-only:
   pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
   does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
   instead. The catalogue has one record per entry and no such question.
-- **A shared Gaia source no manifest record holds is kept**, on both sides:
-  the source's whole light has no catalogued owner, so promotion divides it
+- **A shared Gaia source no manifest record holds is kept**, on both sides,
+  unless the primary's HIP is a record binding no source: the source's whole light has no catalogued owner, so promotion divides it
   ([Blend split](/scripts/catalog/companions/post-passes/README.md#blend-split)).
 - **The AT-HYG row comes last** (`athyg`), for a component no shared tier
   lights: AT-HYG places components the manifest has no record of.
@@ -233,7 +233,7 @@ mechanisms guard silent drops: WDS summary rows duplicated on
 (`dedupWdsPairRows`, most-observed row wins — Pismis 24 CD carried
 two contradictory geometries; a `pairs.duplicate-row` lineage row), and
 Stage-5-kept pairs with no astrometry and no system anchor — which never
-reach the TSV — are each a `pairs.no-position` lineage row
+reach the TSV — are each a `pairs.unplaced` lineage row
 ([Pairs lineage](../README.md#pairs-lineage)), with a capped
 `droppedPairSample` build-log sample, mirroring the Stage-5
 separation-limit audit line.

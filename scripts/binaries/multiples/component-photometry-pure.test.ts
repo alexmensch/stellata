@@ -52,6 +52,11 @@ describe('componentPhotometry', () => {
     expect(componentPhotometry(side(ix, '1'), side(ix, '1'), 10, ix).photometryVia).toBe('gaia_riello');
   });
 
+  it('counts a primary whose HIP is a record with no source as catalogued', () => {
+    const ix = indices({ srcToAstrometry: astrometryMap([gaia('1')]), manifestHds: { bySource: new Map(), bySourcelessHip: new Map([[9, null]]) } });
+    expect(componentPhotometry(side(ix, '1', 9), side(ix, '1', 9), 10, ix).photometryVia).toBe('system_inherited');
+  });
+
   it('never reads a printed V off a HIP the primary holds as the secondary\'s own (VV Crv)', () => {
     const ix = indices({ srcToAstrometry: astrometryMap([gaia('1'), gaia('2', { gMag: 2 })]), hipVMag: printed(61910, 5.17) });
     expect(componentPhotometry(side(ix, '2', 61910), side(ix, '1', 61910), 10, ix)).toEqual({ absmag: 5.17, ci: null, photometryVia: 'system_inherited' });

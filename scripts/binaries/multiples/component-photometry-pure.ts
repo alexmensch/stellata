@@ -61,13 +61,14 @@ function lightOf({ keys, athyg }: PhotometricSide, { photometry }: IdentifierInd
   return { vMag: v.value.vMag, ci: ci.via === 'none' ? athyg?.ci ?? null : ci.value, via: v.via };
 }
 
-/** `side` without what names its pair primary too. A shared Gaia source no manifest record holds stays: neither
+/** `side` without what names its pair primary too. A shared Gaia source of a primary with no manifest record stays: neither
  *  side is catalogued, so promotion divides its light (/scripts/catalog/companions/post-passes/README.md#blend-split). */
 function ownPart(side: PhotometricSide, primary: PhotometricSide, indices: IdentifierIndices): PhotometricSide {
   const { keys } = side;
   const other = primary.keys;
   const unshared = <T>(mine: T | null, theirs: T | null): T | null => (mine === theirs ? null : mine);
-  const catalogued = keys.gaia !== null && indices.manifestHds.bySource.has(keys.gaia.ref.row);
+  const { bySource, bySourcelessHip } = indices.manifestHds;
+  const catalogued = (keys.gaia !== null && bySource.has(keys.gaia.ref.row)) || (other.hip !== null && bySourcelessHip.has(other.hip));
   return {
     keys: {
       gaia: catalogued ? unshared(keys.gaia, other.gaia) : keys.gaia,
