@@ -478,7 +478,7 @@ describe('runSteps — manual steps', () => {
     write('req.tsv', 'r1');
     const steps = [pullStep('astro', 'astro.tsv', 'req.tsv')];
     write('query-astro.txt', 'SELECT ra, dec');
-    expect((await run(steps, ['astro'])).verdicts.get('astro')).toMatchObject({ kind: 'stale', changed: ['(query)'] });
+    expect((await run(steps, ['astro'])).verdicts.get('astro')).toMatchObject({ kind: 'stale', changed: [{ kind: 'query' }] });
   });
 
   it('counts a file read only to derive the request through the request, and orders the pull after its writer', async () => {
@@ -496,7 +496,7 @@ describe('runSteps — manual steps', () => {
     write('ids.in', 'b\na)\na');
     expect((await run(steps, ['sptype'])).kinds).toEqual({ membership: 'built', sptype: 'fresh' });
     write('ids.in', 'b\nc');
-    expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toMatchObject({ kind: 'stale', changed: ['(request)'] });
+    expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toMatchObject({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
   it('builds an owed pull\'s reader and names the bead, until the request moves past the accepted one', async () => {
@@ -517,7 +517,7 @@ describe('runSteps — manual steps', () => {
     write('manifest.txt', 'a\nb');
     const steps = [derivedPullStep('astro', 'astro.tsv', 'manifest.txt')];
     writeDerivedStamp('astro', 'astro.tsv', 'manifest.txt', ['a'], 'esa', { request: requestHash(['a', 'b']), bead: 'x-1' });
-    expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: ['(request)'] });
+    expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
   it('records the answering service without comparing it', async () => {
@@ -546,7 +546,7 @@ if sys.argv[1:] == ["--describe"]:
     write('clouds.json', '{"shape": "ellipse", "sid": 2}');
     expect((await run([step], ['bake'])).kinds).toEqual({ bake: 'fresh' });
     write('clouds.json', '{"shape": "torus", "sid": 2}');
-    expect((await run([step], ['bake'])).verdicts.get('bake')).toEqual({ kind: 'stale', changed: ['(request)'] });
+    expect((await run([step], ['bake'])).verdicts.get('bake')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
   it('orders a describing bake after the writer of the file it projects, and judges it against this run\'s rebuild', async () => {

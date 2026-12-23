@@ -9,7 +9,7 @@ import { HEAP_BUDGET_MIB, HEAP_CAP_NOTE, heapCappedEnv, heapRuntimeVerdict } fro
 import { PIPELINE_STEP_ENV, UPDATE_SNAPSHOTS_ENV } from '../util/snapshot-check';
 import { stampedInputMap } from '../util/step-input-hashes';
 import { rerunCommand } from '../util/step-command-pure';
-import { buildFreshness, manualDescription, manualFreshness, stampedOutputs } from './freshness';
+import { buildFreshness, describeChange, manualDescription, manualFreshness, stampedOutputs, type Change } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
 import { holdStepLocks } from './locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
@@ -23,7 +23,7 @@ export type Verdict =
   | { readonly kind: 'fresh' }
   | { readonly kind: 'built' }
   | { readonly kind: 'owed'; readonly bead: string }
-  | { readonly kind: 'stale'; readonly changed: readonly string[] }
+  | { readonly kind: 'stale'; readonly changed: readonly Change[] }
   | { readonly kind: 'failed'; readonly reason: string }
   | { readonly kind: 'skipped'; readonly behind: string };
 
@@ -148,7 +148,7 @@ function describeVerdict(name: string, verdict: Verdict): string {
     case 'fresh': return `· ${name} fresh`;
     case 'built': return `✓ ${name} built`;
     case 'owed': return `! ${name} owed: built on its last answers, though its request has moved since; re-pull owed in ${verdict.bead}`;
-    case 'stale': return `✗ ${name} stale (${verdict.changed.join(', ')}): run ${rerunCommand(name)}`;
+    case 'stale': return `✗ ${name} stale (${verdict.changed.map(describeChange).join(', ')}): run ${rerunCommand(name)}`;
     case 'failed': return `✗ ${name} failed: ${verdict.reason}`;
     case 'skipped': return `– ${name} skipped behind ${verdict.behind}`;
   }

@@ -9,7 +9,7 @@ import {
 } from '../util/build-stamp';
 import { CODE_FILE } from '../util/import-closure-pure';
 import {
-  manualDescription, manualFreshness, mayOwe, NOTHING_OWED, pullQueryHash, readManualRecord, requestHash, REQUEST_MOVED, stampedOutputs, writeManualRecord,
+  describeChange, manualDescription, manualFreshness, mayOwe, pullQueryHash, readManualRecord, requestHash, stampedOutputs, writeManualRecord,
   type Description, type ManualRecord,
 } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
@@ -155,10 +155,10 @@ export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 
     const { owed: _, ...pulled } = read.record;
     const freshness = manualFreshness(step, outputs, tree, now);
     const changed = freshness.kind === 'stale' ? freshness.changed : [];
-    const beyond = changed.filter((c) => c !== REQUEST_MOVED && c !== NOTHING_OWED);
-    if (beyond.length > 0) return { kind: 'refused', reason: `more than its request moved: ${beyond.join(', ')}` };
+    const beyond = changed.filter((c) => c.kind !== 'request' && c.kind !== 'not-owed');
+    if (beyond.length > 0) return { kind: 'refused', reason: `more than its request moved: ${beyond.map(describeChange).join(', ')}` };
     if (freshness.kind === 'fresh') return { kind: 'refused', reason: 'it is fresh, so nothing is owed' };
-    const settles = changed.includes(NOTHING_OWED);
+    const settles = changed.some((c) => c.kind === 'not-owed');
     const landed = land(settles ? pulled : { ...pulled, owed: { request: requestHash(now.request), bead: options.bead } });
     if (landed.kind === 'failed') return { kind: 'refused', reason: landed.reason };
     return { kind: settles ? 'settled' : 'owed' };

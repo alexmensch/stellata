@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { REPO_ROOT } from '../util/paths';
-import { manualDescription, manualFreshness, NOTHING_OWED, pullQueryHash, requestHash } from './freshness';
+import { manualDescription, manualFreshness, pullQueryHash, requestHash } from './freshness';
 import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
 import { holdLocks } from './locks';
@@ -181,7 +181,7 @@ export function main(): void { writeFileSync(${JSON.stringify(at('roster.json'))
 `,
     });
     expect((await fixture.record()).kind).toBe('recorded');
-    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: ['roster.json'] });
+    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: [{ kind: 'file', path: 'roster.json' }] });
   });
 
   it('keeps a bake\'s code among its inputs', async () => {
@@ -330,7 +330,7 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     write('manifest.tsv', 'a');
     const tree = pipelineTree(root);
     expect(manualFreshness(step, { files: [at('keyed.tsv')], families: [] }, tree, manualDescription(step, tree)))
-      .toEqual({ kind: 'stale', changed: [NOTHING_OWED] });
+      .toEqual({ kind: 'stale', changed: [{ kind: 'not-owed' }] });
     expect(await owe(step)).toEqual({ kind: 'settled' });
     expect(stamp(step.name)).toEqual(pulled);
   });
