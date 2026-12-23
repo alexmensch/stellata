@@ -50,6 +50,14 @@ describe('resolveRowIdentity', () => {
     }), { anchor: lettered })).toMatchObject({ kind: 'new', synthetic: true, idsInheritedFromAnchor: true });
   });
 
+  it('still refuses a letter\'s copy from its own primary line, which is the same star', () => {
+    const lettered = makeStar({ hip: 32349, gaiaSourceId: '100', bayerComponent: 'B' });
+    const row = (how: 'letter' | 'parent', from: string) => resolve(
+      multiplesRow({ gaiaSourceId: '100', gaiaOrigin: inheritedFrom(from, how) }), { anchor: lettered },
+    );
+    expect([row('letter', 'Ba').kind, row('blend' as 'letter', 'A').kind]).toEqual(['decided', 'new']);
+  });
+
   it('adopts an earlier mint on a surviving id, or on the synthetic key', () => {
     const minted = new MintedIds();
     minted.register(7, { gaia: '400', hip: null, synth: null });
