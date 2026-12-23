@@ -1,7 +1,7 @@
 // Which letter of a WDS system each HIP and Gaia source is, decided from the catalogues alone before any route binds. See README.md.
 
 import { pyMod } from '../../../../src/astro-core/angles';
-import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
+import { ARCSEC_PER_DEG, HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import {
   angularSeparationArcsec, directionAtEpoch, raDecFromUnitVector, tangentToPolar, unitVectorFromRaDec,
   type SkyPosition, type UnitVector,
@@ -57,12 +57,16 @@ export interface ProposedStar {
 /** What a route may do with a star it found for a component. */
 export type Admission =
   | { readonly kind: 'own' }
+  /** The source is the component's, the HIP beside it `owner`'s. */
+  | { readonly kind: 'own_source_only'; readonly owner: StarOwner }
   | { readonly kind: 'blend_copy'; readonly from: string }
-  | { readonly kind: 'refused'; readonly owner: StarOwner; readonly id: 'gaia' | 'hip' };
+  | { readonly kind: 'refused'; readonly owner: StarOwner; readonly id: StarId };
 
 export interface StarAssignment {
   hipOwner(wdsId: string, hip: number): Ownership;
   sourceOwner(wdsId: string, source: string): Ownership;
+  /** The Gaia source a letter was seated on by its offset from its partner's: README.md#where-gaia-splits-a-pair */
+  seatedSource(wdsId: string, letter: string): string | null;
   admit(wdsId: string, token: string, star: ProposedStar): Admission;
 }
 
@@ -85,12 +89,38 @@ export function holdsAsOwn(token: string, owner: string): boolean {
 
 const isSingleLetterToken = (t: string): boolean => tokenLetters(t).size === 1;
 
+type StarId = 'gaia' | 'hip';
+
+/** Letter → the most canonical letter of the group no survey entry of this kind splits. */
+type BlendGroups = ReadonlyMap<string, string>;
+
 interface SystemGeometry {
   readonly positions: ReadonlyMap<string, SkyPosition>;
-  /** Letter → the most canonical letter of the Gaia-unresolved group it sits in. */
-  readonly blendPrimary: ReadonlyMap<string, string>;
+  readonly blends: Readonly<Record<StarId, BlendGroups>>;
   readonly rows: readonly WdsPair[];
 }
+
+/** Letters two measured stars placed: README.md#where-gaia-splits-a-pair */
+type Seats = ReadonlyMap<string, SeatedStar>;
+
+interface SeatedStar {
+  readonly source: string;
+  /** At the letters' epoch, J2000. */
+  readonly at: SkyPosition;
+}
+
+interface PlacedSystem extends SystemGeometry {
+  /** Gaia blend groups two stars or more sit on, none of them told apart: README.md#where-gaia-splits-a-pair */
+  readonly crowded: ReadonlySet<string>;
+  readonly seats: Seats;
+}
+
+const blendOf = (geo: SystemGeometry, letter: string): string => geo.blends.gaia.get(letter) ?? letter;
+
+const sharesItsStar = (geo: SystemGeometry, letter: string): boolean => {
+  const group = blendOf(geo, letter);
+  return [...geo.blends.gaia].some(([t, g]) => g === group && !holdsAsOwn(t, letter) && !holdsAsOwn(letter, t));
+};
 
 function find(parent: Map<string, string>, t: string): string {
   let r = t;
@@ -107,14 +137,29 @@ function union(parent: Map<string, string>, a: string, b: string): void {
   else parent.set(ra, rb);
 }
 
+function arcsecBetween(a: SkyPosition, b: SkyPosition): number {
+  return angularSeparationArcsec(unitVectorFromRaDec(a.raDeg, a.decDeg), unitVectorFromRaDec(b.raDeg, b.decDeg));
+}
+
 function reversed(o: MeasuredOffset): MeasuredOffset {
   return { rhoArcsec: o.rhoArcsec, thetaDeg: pyMod(o.thetaDeg + 180, 360) };
 }
 
+/** Under Gaia's resolution, or never measured. A θ with no ρ is WDS's overflow: wider than 999.9″. */
+function isUnresolved({ rhoLast, thetaLast }: WdsPair): boolean {
+  return rhoLast === null ? thetaLast === null : rhoLast <= STAR_POSITION_TOLERANCE_ARCSEC;
+}
+
 /** README.md#where-a-letter-sits. `seats` are letters two measured stars placed, over any row's coordinate. */
-function systemGeometry(rows: readonly WdsPair[], seats: ReadonlyMap<string, SkyPosition>): SystemGeometry {
+function systemGeometry(rows: readonly WdsPair[], seats: Seats): SystemGeometry {
   const adj = new Map<string, Map<string, MeasuredOffset>>();
-  const parent = new Map<string, string>();
+  const unsplit: Record<StarId, Map<string, string>> = { gaia: new Map(), hip: new Map() };
+  const seated = [...seats.keys()];
+  const seatOf = (t: string) => seated.find((l) => holdsAsOwn(t, l));
+  const splitByGaia = (a: string, b: string) => {
+    const [x, y] = [seatOf(a), seatOf(b)];
+    return x !== undefined && y !== undefined && x !== y;
+  };
   const link = (a: string, b: string, o: MeasuredOffset) => {
     for (const [x, y, v] of [[a, b, o], [b, a, reversed(o)]] as const) {
       let n = adj.get(x);
@@ -127,26 +172,26 @@ function systemGeometry(rows: readonly WdsPair[], seats: ReadonlyMap<string, Sky
     const tokens = pairComponentTokens(row.components);
     if (tokens === null) continue;
     const [p, s] = tokens;
-    for (const t of tokens) if (!parent.has(t)) parent.set(t, t);
+    for (const parent of Object.values(unsplit)) for (const t of tokens) if (!parent.has(t)) parent.set(t, t);
     for (const t of tokens) {
       for (let anc = t.slice(0, -1); anc.length > 0; anc = anc.slice(0, -1)) {
         if (primaryLine(anc, t) && isSingleLetterToken(anc)) {
-          union(parent, anc, t);
+          for (const parent of Object.values(unsplit)) union(parent, anc, t);
           link(anc, t, { rhoArcsec: 0, thetaDeg: 0 });
         }
       }
     }
     const offset = measuredOffset(row);
-    if (offset === null || offset.rhoArcsec <= STAR_POSITION_TOLERANCE_ARCSEC) union(parent, p, s);
+    if (isUnresolved(row)) {
+      union(unsplit.hip, p, s);
+      if (!splitByGaia(p, s)) union(unsplit.gaia, p, s);
+    }
     if (offset !== null) link(p, s, offset);
     if (row.precise !== null && isSingleLetterToken(p)) measured.push({ token: p, at: row.precise });
   }
   measured.sort((a, b) => compareAnchorRank(a.token, b.token));
-  const positions = new Map<string, SkyPosition>(seats);
-  const seated = [...seats.keys()];
-  const near = (a: SkyPosition, b: SkyPosition) => angularSeparationArcsec(
-    unitVectorFromRaDec(a.raDeg, a.decDeg), unitVectorFromRaDec(b.raDeg, b.decDeg),
-  ) <= STAR_POSITION_TOLERANCE_ARCSEC;
+  const positions = new Map([...seats].map(([letter, star]) => [letter, star.at]));
+  const near = (a: SkyPosition, b: SkyPosition) => arcsecBetween(a, b) <= STAR_POSITION_TOLERANCE_ARCSEC;
   for (const { token, at } of measured) {
     if (positions.has(token) || seated.some((t) => holdsAsOwn(t, token))) continue;
     if ([...positions].some(([t, p]) => !holdsAsOwn(t, token) && !holdsAsOwn(token, t) && near(p, at))) continue;
@@ -162,17 +207,17 @@ function systemGeometry(rows: readonly WdsPair[], seats: ReadonlyMap<string, Sky
       queue.push(nbr);
     }
   }
-  const blendPrimary = new Map<string, string>();
-  for (const t of parent.keys()) blendPrimary.set(t, find(parent, t));
-  return { positions, blendPrimary, rows };
+  const groupsOf = (parent: Map<string, string>): BlendGroups => new Map([...parent.keys()].map((t) => [t, find(parent, t)]));
+  return { positions, blends: { gaia: groupsOf(unsplit.gaia), hip: groupsOf(unsplit.hip) }, rows };
 }
 
 type PositionVerdict =
-  | { readonly kind: 'letter'; readonly letter: string }
+  /** `unsplit`: another star's letter shares the one Gaia star, so the letter is only the nearest of them. */
+  | { readonly kind: 'letter'; readonly letter: string; readonly unsplit: boolean }
   | { readonly kind: 'blend'; readonly letter: string }
   | { readonly kind: 'none' };
 
-function positionVerdict(dir: UnitVector | null, geo: SystemGeometry): PositionVerdict {
+function positionVerdict(dir: UnitVector | null, geo: SystemGeometry, id: StarId): PositionVerdict {
   if (dir === null) return { kind: 'none' };
   const near = [...geo.positions]
     .filter(([t]) => isSingleLetterToken(t))
@@ -182,8 +227,10 @@ function positionVerdict(dir: UnitVector | null, geo: SystemGeometry): PositionV
   if (near.length === 0) return { kind: 'none' };
   const [first, ...rest] = near;
   const rivals = rest.filter((x) => !holdsAsOwn(x.t, first.t) && !holdsAsOwn(first.t, x.t));
-  if (rivals.length === 0 || first.d <= STAR_POSITION_RUNNERUP_FACTOR * rivals[0].d) return { kind: 'letter', letter: first.t };
-  const groups = new Set(near.map((x) => geo.blendPrimary.get(x.t) ?? x.t));
+  if (rivals.length === 0 || first.d <= STAR_POSITION_RUNNERUP_FACTOR * rivals[0].d) {
+    return { kind: 'letter', letter: first.t, unsplit: sharesItsStar(geo, first.t) };
+  }
+  const groups = new Set(near.map((x) => geo.blends[id].get(x.t) ?? x.t));
   return groups.size === 1 ? { kind: 'blend', letter: [...groups][0] } : { kind: 'none' };
 }
 
@@ -240,32 +287,67 @@ function offsetBetween(from: SkyPosition, to: SkyPosition): MeasuredOffset {
   return { rhoArcsec: sepArcsec, thetaDeg: paDeg };
 }
 
-interface OwnedStar {
+interface MeasuredStar extends SeatedStar {
   /** At Gaia's epoch: a WDS row's last measures are far nearer it than J2000. */
   readonly measuredAt: SkyPosition;
-  /** At the letters' epoch, J2000. */
-  readonly at: SkyPosition;
-  readonly letter: string;
+  /** Its owner before any seat. */
+  readonly letter: string | null;
 }
 
-/** README.md#two-stars-on-one-letter */
-function seatsOfDoublyHeldLetters(rows: readonly WdsPair[], stars: readonly OwnedStar[]): Map<string, SkyPosition> {
-  const seats = new Map<string, SkyPosition>();
-  for (const row of rows) {
+/** The letter a pair token's star is seated as: a compound's is its primary's, where one star stands for all its letters. */
+function seatLetter(token: string, blend: BlendGroups): string | null {
+  if (isSingleLetterToken(token)) return token;
+  const letters = [...tokenLetters(token)];
+  return new Set(letters.map((l) => blend.get(l) ?? l)).size === 1 ? letters.sort(compareAnchorRank)[0] : null;
+}
+
+/** README.md#where-gaia-splits-a-pair */
+function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredStar[]): Seats {
+  const seats = new Map<string, SeatedStar>();
+  const nearLetter = (star: MeasuredStar, letter: string): boolean => {
+    const p = geo.positions.get(letter);
+    return p !== undefined && arcsecBetween(star.at, p) <= STAR_POSITION_TOLERANCE_ARCSEC;
+  };
+  for (const row of geo.rows) {
     const tokens = pairComponentTokens(row.components);
     const offset = measuredOffset(row);
-    if (tokens === null || offset === null || offset.rhoArcsec <= STAR_POSITION_TOLERANCE_ARCSEC) continue;
-    if (!tokens.every(isSingleLetterToken) || tokens.some((t) => seats.has(t))) continue;
-    const [onPrimary, onSecondary] = tokens.map((t) => stars.filter((s) => holdsAsOwn(t, s.letter)));
-    if (onPrimary.length > 0 && onSecondary.length > 0) continue;
-    const held = [...onPrimary, ...onSecondary];
+    if (tokens === null || offset === null) continue;
+    const [primary, secondary] = tokens.map((t) => seatLetter(t, geo.blends.gaia));
+    if (primary === null || secondary === null || primary === secondary) continue;
+    const on = (letter: string) => stars.filter((s) => s.letter !== null && holdsAsOwn(letter, s.letter));
+    const wide = offset.rhoArcsec > STAR_POSITION_TOLERANCE_ARCSEC;
+    if (wide && on(primary).length > 0 && on(secondary).length > 0) continue;
+    const held = wide ? [...on(primary), ...on(secondary)] : stars.filter((s) => nearLetter(s, primary) || nearLetter(s, secondary));
+    const seatable = (letter: string, s: MeasuredStar) => (seats.get(letter)?.source ?? s.source) === s.source;
     const matches = held.flatMap((from) => held
-      .filter((to) => to !== from && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), offset) === 'straight')
-      .map((to) => [from.at, to.at] as const));
+      .filter((to) => to !== from && seatable(primary, from) && seatable(secondary, to)
+        && offsetSense(offsetBetween(from.measuredAt, to.measuredAt), offset) === 'straight')
+      .map((to) => [from, to] as const));
     if (matches.length !== 1) continue;
-    tokens.forEach((t, i) => seats.set(t, matches[0][i]));
+    const [[from, to]] = matches;
+    if ([...seats].some(([l, { source }]) => (source === from.source && l !== primary) || (source === to.source && l !== secondary))) continue;
+    seats.set(primary, from).set(secondary, to);
   }
   return seats;
+}
+
+/** Every star of `stars` within a radius of a position. */
+function neighbourSearch<T extends { readonly at: SkyPosition }>(stars: readonly T[]): (pos: SkyPosition, radiusArcsec: number) => T[] {
+  const byDec = [...stars].sort((a, b) => a.at.decDeg - b.at.decDeg);
+  return (pos, radiusArcsec) => {
+    const reach = radiusArcsec / ARCSEC_PER_DEG;
+    let lo = 0;
+    for (let hi = byDec.length; lo < hi;) {
+      const mid = (lo + hi) >> 1;
+      if (byDec[mid].at.decDeg < pos.decDeg - reach) lo = mid + 1;
+      else hi = mid;
+    }
+    const found: T[] = [];
+    for (let i = lo; i < byDec.length && byDec[i].at.decDeg <= pos.decDeg + reach; i++) {
+      if (arcsecBetween(byDec[i].at, pos) <= radiusArcsec) found.push(byDec[i]);
+    }
+    return found;
+  };
 }
 
 /** The letters SIMBAD gives an identifier in one system, if they are one primary line: its most canonical. */
@@ -309,29 +391,46 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     return gaia === undefined ? null : sourceDirection(gaia);
   };
 
-  const sourceOwnerIn = (geo: SystemGeometry, wdsId: string, source: string): Ownership => {
-    const pos = positionVerdict(sourceDirection(source), geo);
-    if (pos.kind === 'letter') return owned(pos.letter, 'position');
-    if (pos.kind === 'blend') return owned(pos.letter, 'blend_primary');
+  const sourceOwnerIn = (geo: SystemGeometry, wdsId: string, source: string, crowded: ReadonlySet<string>): Ownership => {
+    const pos = positionVerdict(sourceDirection(source), geo, 'gaia');
+    const alone = pos.kind !== 'none' && !crowded.has(blendOf(geo, pos.letter));
+    if (pos.kind === 'letter' && !pos.unsplit && alone) return owned(pos.letter, 'position');
     const simbad = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
-    return simbad === null ? UNDECIDED : owned(simbad, 'simbad');
+    const inReach = (letter: string) => pos.kind === 'none' || !alone || (isSingleLetterToken(letter) && blendOf(geo, letter) === blendOf(geo, pos.letter));
+    if (simbad !== null && inReach(simbad)) return owned(simbad, 'simbad');
+    return pos.kind !== 'none' && alone ? owned(blendOf(geo, pos.letter), 'blend_primary') : UNDECIDED;
   };
 
-  const placeSystem = (wdsId: string): SystemGeometry => {
+  const measuredStars = [...indices.srcToAstrometry].map(([source, measuredAt]) => ({
+    source, measuredAt, at: raDecFromUnitVector(sourceDirection(source)!),
+  }));
+  const starBySource = new Map(measuredStars.map((s) => [s.source, s]));
+  const starsNear = neighbourSearch(measuredStars);
+
+  const placeSystem = (wdsId: string): PlacedSystem => {
     const rows = rowsBySystem.get(wdsId) ?? [];
     const geo = systemGeometry(rows, new Map());
-    const stars = [...(simbadSources.get(wdsId) ?? [])].flatMap((source): OwnedStar[] => {
-      const measuredAt = indices.srcToAstrometry.get(source);
-      const dir = sourceDirection(source);
-      const o = sourceOwnerIn(geo, wdsId, source);
-      return measuredAt === undefined || dir === null || o.kind === 'undecided'
-        ? [] : [{ measuredAt, at: raDecFromUnitVector(dir), letter: o.owner.letter }];
+    const candidates = new Set([
+      ...[...(simbadSources.get(wdsId) ?? [])].flatMap((source) => starBySource.get(source) ?? []),
+      ...[...geo.positions.values()].flatMap((p) => starsNear(p, STAR_POSITION_TOLERANCE_ARCSEC)),
+    ]);
+    const stars = [...candidates].map((star): MeasuredStar => {
+      const o = sourceOwnerIn(geo, wdsId, star.source, new Set());
+      return { ...star, letter: o.kind === 'owned' ? o.owner.letter : null };
     });
-    const seats = seatsOfDoublyHeldLetters(rows, stars);
-    return seats.size === 0 ? geo : systemGeometry(rows, seats);
+    const seats = seatMeasuredPairs(geo, stars);
+    const placed = seats.size === 0 ? geo : systemGeometry(rows, seats);
+    const starsPerGroup = new Map<string, number>();
+    for (const { source } of candidates) {
+      const o = sourceOwnerIn(placed, wdsId, source, new Set());
+      if (o.kind === 'undecided') continue;
+      const group = blendOf(placed, o.owner.letter);
+      starsPerGroup.set(group, (starsPerGroup.get(group) ?? 0) + 1);
+    }
+    return { ...placed, seats, crowded: new Set([...starsPerGroup].filter(([, n]) => n > 1).map(([g]) => g)) };
   };
-  const geometries = new Map<string, SystemGeometry>();
-  const geometryOf = (wdsId: string): SystemGeometry => {
+  const geometries = new Map<string, PlacedSystem>();
+  const geometryOf = (wdsId: string): PlacedSystem => {
     let g = geometries.get(wdsId);
     if (g === undefined) geometries.set(wdsId, (g = placeSystem(wdsId)));
     return g;
@@ -344,16 +443,16 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     const geo = geometryOf(wdsId);
     const ref = indices.hipparcosReference.get(hip);
     const tight = ref?.match !== null && ref?.match !== undefined && ref.match.arcsec < HIPPARCOS_MATCH_ARCSEC;
-    const pos = positionVerdict(tight ? sourceDirection(ref!.match!.source) ?? hipDirection(hip) : hipDirection(hip), geo);
+    const pos = positionVerdict(tight ? sourceDirection(ref!.match!.source) ?? hipDirection(hip) : hipDirection(hip), geo, 'hip');
     if (ref !== undefined) {
       if (pos.kind === 'letter') {
         return holdsAsOwn(ref.letter, pos.letter) ? owned(pos.letter, 'hipparcos_reference') : owned(pos.letter, 'position');
       }
       const byGeometry = referenceByGeometry(ref, geo.rows, orb6ByRow);
       if (byGeometry !== null) return owned(byGeometry, 'hipparcos_geometry');
-      if (geo.blendPrimary.has(ref.letter)) return owned(ref.letter, 'hipparcos_letter', false);
+      if (geo.blends.hip.has(ref.letter)) return owned(ref.letter, 'hipparcos_letter', false);
     } else if (pos.kind === 'letter') {
-      return owned(pos.letter, 'position');
+      return pos.unsplit ? owned(blendOf(geo, pos.letter), 'blend_primary') : owned(pos.letter, 'position');
     }
     if (pos.kind === 'blend') return owned(pos.letter, 'blend_primary');
     const simbad = simbadLine(simbadByHip.get(`${wdsId}\t${hip}`) ?? []);
@@ -368,11 +467,14 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       return o;
     };
   const hipOwner = memo(hipCache, decideHip);
-  const sourceOwner = memo(sourceCache, (wdsId, source: string) => sourceOwnerIn(geometryOf(wdsId), wdsId, source));
+  const sourceOwner = memo(sourceCache, (wdsId, source: string) => {
+    const geo = geometryOf(wdsId);
+    return sourceOwnerIn(geo, wdsId, source, geo.crowded);
+  });
 
-  const admitOne = (wdsId: string, token: string, o: Ownership, id: 'gaia' | 'hip'): Admission => {
+  const admitOne = (wdsId: string, token: string, o: Ownership, id: StarId): Admission => {
     if (o.kind === 'undecided' || holdsAsOwn(token, o.owner.letter)) return { kind: 'own' };
-    const blend = geometryOf(wdsId).blendPrimary;
+    const blend = geometryOf(wdsId).blends[id];
     const group = (t: string) => blend.get(t) ?? blend.get(tokenLetters(t).values().next().value ?? t) ?? t;
     if (group(token) === group(o.owner.letter)) return { kind: 'blend_copy', from: o.owner.letter };
     return { kind: 'refused', owner: o.owner, id };
@@ -381,9 +483,17 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   return {
     hipOwner,
     sourceOwner,
+    seatedSource: (wdsId, letter) => geometryOf(wdsId).seats.get(letter)?.source ?? null,
     admit(wdsId, token, star) {
+      const source = star.gaia === null ? UNDECIDED : sourceOwner(wdsId, star.gaia);
+      if (star.hip !== null && source.kind === 'owned' && holdsAsOwn(token, source.owner.letter)) {
+        const hip = hipOwner(wdsId, star.hip);
+        const geo = geometryOf(wdsId);
+        return hip.kind === 'undecided' || holdsAsOwn(token, hip.owner.letter) || blendOf(geo, hip.owner.letter) === blendOf(geo, source.owner.letter)
+          ? { kind: 'own' } : { kind: 'own_source_only', owner: hip.owner };
+      }
       const verdicts = [
-        ...(star.gaia === null ? [] : [admitOne(wdsId, token, sourceOwner(wdsId, star.gaia), 'gaia')]),
+        ...(star.gaia === null ? [] : [admitOne(wdsId, token, source, 'gaia')]),
         ...(star.hip === null ? [] : [admitOne(wdsId, token, hipOwner(wdsId, star.hip), 'hip')]),
       ];
       return verdicts.find((v) => v.kind === 'refused')

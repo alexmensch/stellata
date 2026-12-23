@@ -633,7 +633,7 @@ resolve.audit.source-letters.identity-refuted.won	resolve	none	outcome	live		7.1
 resolve.audit.source-letters.skipped-no-reference.skipped	resolve	none	outcome	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, left as bound: no uncontested astrometric reference letter; this component keeps its source unchanged.
 resolve.audit.source-letters.skipped-photocentre-blend.skipped	resolve	none	outcome	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, left as bound: a photocentre blend; this component keeps its source unchanged.
 resolve.audit.source-letters.unbound-ambiguous.refused	resolve	none	refused	live		7.1.30	One Gaia source bound to hierarchy-disjoint letters, with no decisive candidate; this component's binding to the source is refused.
-resolve.hip.hipparcos-letter-unconfirmed	resolve	none	outcome	live		7.3.8	The component's HIP is Hipparcos's reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS's.
+resolve.hip.hipparcos-letter-unconfirmed	resolve	none	outcome	live		7.3.9	The component's HIP is Hipparcos's reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS's.
 resolve.refused.athyg-match-sibling-claimed	resolve	none	refused	retired	7.2.10	7.1.30	An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
 resolve.refused.ccdm-sibling-owned	resolve	none	refused	retired	7.3.8	7.1.30	A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.
 resolve.refused.hip-manifest-elsewhere	resolve	none	refused	retired	7.3.8	7.2.10	A HIP refused after the audit: the CCDM route bound the component through Gaia's HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.
@@ -643,13 +643,14 @@ resolve.refused.manifest-hip-sibling-claimed	resolve	none	refused	retired	7.3.8	
 resolve.refused.orb6-hip-off-coord	resolve	none	refused	live		7.1.30	An ORB6 HIP refused before any tier: its position sits over 5′ from the pair's WDS coordinate.
 resolve.refused.position-match-primary-source	resolve	none	refused	retired	7.3.8	7.2.10	A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.
 resolve.refused.position-match-sibling-claimed	resolve	none	refused	retired	7.3.8	7.2.10	A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.
-resolve.refused.star-of-other-letter	resolve	none	refused	live		7.3.8	A star a Stage 2 route or propagation found for the component refused whole: the star-to-letter assignment gives its Gaia source or HIP to another letter of the system, outside the component's line and its blend group.
+resolve.refused.star-of-other-letter	resolve	none	refused	live		7.3.9	A star, or the HIP beside the component's own source, that a Stage 2 route or propagation found for the component refused: the star-to-letter assignment gives it to another letter of the system.
 resolve.tier.athyg-gaia-native	resolve	none	outcome	retired	7.2.10	7.1.30	The component's Gaia source is an AT-HYG row's own gaia cell, reached through a HIP or a position match.
 resolve.tier.ccdm-hip	resolve	none	outcome	live		7.1.30	The component's Gaia source came through a CCDM sibling HIP near its WDS position.
 resolve.tier.manifest-hip	resolve	none	outcome	live		7.2.10	The component's Gaia source is the membership manifest's derived source for its pair's ORB6 HIP, which Gaia's HIP cross-walk misses.
 resolve.tier.orb6-hip	resolve	none	outcome	live		7.1.30	The component's Gaia source came through its pair's ORB6 HIP and Gaia's HIP cross-walk.
 resolve.tier.position-nopm	resolve	none	outcome	live		7.2.10	The component's WDS position matched a membership manifest star placed by an owned source stating no proper motion.
 resolve.tier.position-pm	resolve	none	outcome	live		7.2.10	The component's WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.
+resolve.tier.position-reassigned	resolve	none	outcome	live		7.3.9	The component's Gaia source is one no route found for it, which the star-to-letter assignment places on this component by a measured position.
 resolve.tier.simbad-xid	resolve	none	outcome	live		7.1.30	The component's Gaia source is SIMBAD's per-component cross-ID for it.
 resolve.tier.unresolved	resolve	none	outcome	live		7.1.30	The component has no Gaia source: every tier missed, or the audit unbound it.
 runtime-pairs.dropped.degenerate-idx	runtime-pairs	none	outcome	live		7.1.27	A pair whose two ends resolve to one catalogue record.

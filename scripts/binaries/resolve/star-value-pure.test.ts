@@ -27,15 +27,25 @@ describe('starBinder.bind', () => {
     expect([a.gaia, a.hip, a.hd]).toEqual([{ value: '1', origin: OWN, via: 'orb6_hip' }, { value: 7, origin: OWN }, 48915]);
   });
 
-  it('refuses the whole star, recording the owner and route, when either part is another letter\'s', () => {
+  const ownerA = { letter: 'A', rank: 'position', confirmed: true };
+
+  it('refuses the whole star, recording the owner and route, when its source is another letter\'s', () => {
     const { binder, refusals, draft, site } = fixture();
     const b = draft('B', false);
-    expect(binder.bind(b, { gaia: '2', via: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
+    expect(binder.bind(b, { gaia: '1', via: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
     expect([b.gaia, b.hip]).toEqual([null, null]);
     expect(refusals).toEqual([{
-      gate: 'star_of_other_letter', pair: at(5), component: 'B', gaia: '2', hip: 7,
-      owner: { letter: 'A', rank: 'position', confirmed: true }, route: 'ccdm_hip',
+      gate: 'star_of_other_letter', pair: at(5), component: 'B', gaia: '1', hip: 7, owner: ownerA, route: 'ccdm_hip',
     }]);
+  });
+
+  it('binds the letter\'s own source without another star\'s HIP, now or later, recording the HIP refused', () => {
+    const { binder, refusals, draft, site } = fixture();
+    const b = draft('B', false);
+    expect(binder.bind(b, { gaia: '2', via: 'simbad_xid', hip: 7, hd: 1 }, site('B'))).toBe(true);
+    expect([b.gaia, b.hip, b.hd]).toEqual([{ value: '2', origin: OWN, via: 'simbad_xid' }, null, null]);
+    expect(binder.bind(b, { gaia: null, via: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
+    expect(refusals.map((r) => r.gate === 'star_of_other_letter' && [r.gaia, r.hip, r.owner])).toEqual([[null, 7, ownerA], [null, 7, ownerA]]);
   });
 
   it('binds only what the component lacks', () => {

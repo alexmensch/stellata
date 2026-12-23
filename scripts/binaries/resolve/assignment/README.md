@@ -10,8 +10,9 @@ component's own, as a marked copy of its primary's star, or refuses it.
 
 ```
 scripts/binaries/resolve/assignment/
-  star-assignment-pure.ts    buildStarAssignment: hipOwner, sourceOwner and
-    (+ test)                 admit over one run's pair rows, ORB6, Hipparcos
+  star-assignment-pure.ts    buildStarAssignment: hipOwner, sourceOwner,
+    (+ test)                 seatedSource and admit over one run's pair rows,
+                             ORB6, Hipparcos
                              reference components, HIP2, Gaia astrometry and
                              SIMBAD's WDS cross-IDs; holdsAsOwn; the
                              tolerances; OWNER_RANKS.
@@ -28,8 +29,10 @@ the pair rows' last measured (ρ, θ), breadth first, neighbours in
 anchor-rank order: a wide pair's 1° θ alone is 3″ at 184″ (07097+6045 AB),
 so a chain never outranks a measured coordinate. A letter's primary
 sub-letter (`A` → `Aa` → `Aa1`) sits on it. Letters a row joins at ρ ≤ 2″
-(`STAR_POSITION_TOLERANCE_ARCSEC`), or at ρ = 0 or unmeasured, are one star
-to Gaia: a **blend group**, whose most canonical letter is its primary.
+(`STAR_POSITION_TOLERANCE_ARCSEC`), or with neither ρ nor θ, are a **blend
+group**, whose most canonical letter is its primary, unless Gaia splits them
+([below](#where-gaia-splits-a-pair)). A row with a θ and no ρ is WDS's
+overflow, wider than 999.9″, and never blends.
 
 A star's position (a Gaia source's, or a HIP's HIP2 position, both carried
 to J2000) **decides** a letter when it lies within 2″ of it and at most half
@@ -37,17 +40,28 @@ the distance of the nearest letter outside its primary line
 (`STAR_POSITION_RUNNERUP_FACTOR`). Not decisive, with every letter in reach
 in one blend group: the group's primary.
 
-### Two stars on one letter
+### Where Gaia splits a pair
 
-A row's precise coordinate sits on the secondary, or between the two stars,
-in some resolved pairs (ε Boo, μ CMa, β Lep), and one letter would then own
-both. Where a row joins two letters at ρ > 2″ and the system's SIMBAD-listed
-sources leave one of them holding several stars and the other none, the one
-pair of those stars whose own offset, at Gaia's epoch, runs along the row's
-(ρ, θ) seats both letters: the primary at the star the offset starts from,
-the secondary at the other. SIMBAD only lists which sources to look at; its
-letters never decide a seat, and nor does brightness. The rest of the system
-is then placed again from the seats, which outrank any row's coordinate.
+Two measured stars whose own offset, at Gaia's epoch, runs along a row's last
+(ρ, θ) — within max(0.15″, 30 %) and 20° — **seat** the row's two letters:
+the primary at the star the offset starts from, the secondary at the other.
+Only a unique such pair seats. The system is then placed again from the seats,
+which outrank any row's coordinate. A row is tried when:
+
+- ρ ≤ 2″: over every Gaia source within 2″ of either letter. Seated, the two
+  no longer blend for Gaia; Hipparcos, which did not split them, keeps its own
+  blend groups, so its entry stays the primary's.
+- ρ > 2″: only where one letter would own several stars and the other none.
+  A WDS precise coordinate sits on the secondary, or between the stars, in
+  some resolved pairs (ε Boo, μ CMa, β Lep).
+
+A compound (`AB` in `AB,C`) seats as its primary's letter while its letters
+are one star. SIMBAD's letters and brightness never decide a seat: the WDS
+magnitudes' order contradicts Gaia's no more often in close pairs than in wide
+ones, so a contradiction is not evidence of a θ flipped by 180°.
+
+A blend group two or more stars still sit on is **crowded**: no measurement
+tells its letters apart.
 
 ## Who owns a HIP
 
@@ -60,16 +74,18 @@ with a Hipparcos letter translated to WDS's by measurement wherever one speaks:
 | `position` | the letter the position decides when it is not the reference letter's line, or the decided letter of a single-star entry |
 | `hipparcos_geometry` | position silent: the WDS pair whose offset at J1991.25 — its best visual ORB6 orbit, else WDS's first and last measures interpolated — matches Hipparcos's own ρ / θ (within max(0.15″, 30 %) and 20°) names the reference letter, its primary when straight and its secondary when reversed |
 | `hipparcos_letter` | neither speaks: the CCDM letter as printed, `confirmed: false`, so the identifier rule can count it |
-| `blend_primary` | a single-star entry over one blend group: the group's primary ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) rule 4) |
+| `blend_primary` | a single-star entry over one blend group, or nearest a member of it: the group's primary ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) rule 4) |
 | `simbad` | SIMBAD's per-letter HIP, only when it names one primary line |
 
 Nothing speaks: **undecided**, and a route's binding stands.
 
 ## Who owns a Gaia source
 
-Its position decides (`position`), else its blend group's primary
-(`blend_primary`), else SIMBAD's letter for it on one primary line
-(`simbad`), else undecided.
+| Its position | Owner |
+| --- | --- |
+| decides a letter that shares its star with no other | that letter (`position`) |
+| sits on a blend group with one star | the member SIMBAD names (`simbad`), else the group's primary (`blend_primary`) |
+| sits on a crowded group, or on no letter | SIMBAD's letter on one primary line (`simbad`), else undecided |
 
 ## What a route may bind
 
@@ -81,5 +97,6 @@ Its position decides (`position`), else its blend group's primary
   owner's star carried as inherited from it, never the component's own;
 - otherwise **refused**, citing the owner and the rank that decided it.
 
-A refused identifier refuses the whole proposal: a source and its HIP move
-together.
+A foreign source refuses the whole proposal: a source and its HIP move
+together. Where the source is the component's own, only a HIP whose owner
+Gaia sees as another star is refused, and the source binds without it.

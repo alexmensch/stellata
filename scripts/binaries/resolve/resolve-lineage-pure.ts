@@ -33,13 +33,13 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
   ccdm_hip: 'The component\'s Gaia source came through a CCDM sibling HIP near its WDS position.',
   position_pm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.',
   position_nopm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating no proper motion.',
-  position_reassigned: 'The component\'s Gaia source is one another route found for a different letter of the system, which the star-to-letter assignment places on this component by a measured position.',
+  position_reassigned: 'The component\'s Gaia source is one no route found for it, which the star-to-letter assignment places on this component by a measured position.',
   unresolved: 'The component has no Gaia source: every tier missed, or the audit unbound it.',
 };
 
 const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   orb6_hip_off_coord: 'An ORB6 HIP refused before any tier: its position sits over 5′ from the pair\'s WDS coordinate.',
-  star_of_other_letter: 'A star a Stage 2 route or propagation found for the component refused whole: the star-to-letter assignment gives its Gaia source or HIP to another letter of the system, outside the component\'s line and its blend group.',
+  star_of_other_letter: 'A star, or the HIP beside the component\'s own source, that a Stage 2 route or propagation found for the component refused: the star-to-letter assignment gives it to another letter of the system.',
 };
 
 /** Stage 2's per-route sibling gates, replaced by the star-to-letter assignment. */
@@ -202,22 +202,12 @@ function conflictRows(wds: string, what: string, rows: readonly (readonly [strin
 }
 
 const AMBIGUOUS_LETTER_SOURCES = new Map([
-  ...conflictRows('10444-6000', 'Aa on two Gaia sources, neither decisive against its offset from A', [
-    'Aa,Ab', 'Aa,Ac', 'Aa,Ad', 'Aa,E', 'Aa,F', 'Aa,G', 'Aa,H', 'Aa,I', 'Aa,J', 'Aa,K',
-    'Aa,L', 'Aa,M', 'Aa,N', 'Aa,O', 'Aa,P', 'Aa,Q', 'Aa,R', 'Aa,S', 'Aa,T', 'Aa,U',
-  ].map((components) => [components, 'Aa'] as const)),
   ...conflictRows('06156+6609', 'BC on two Gaia sources, neither decisive against its offset from A', [['A,BC', 'BC'], ['BC,D', 'BC']]),
 ]);
 
 const AMBIGUOUS_SOURCE_LETTERS = new Map([
-  ...conflictRows('04551-0033', 'A and B on one Gaia source, neither decisive against its offset from AB', [['AB', 'A'], ['BC', 'B']]),
-  ...conflictRows('10444-6000', 'Aa, Ab and Ad on one Gaia source, neither decisive against its offset from A', [
-    ['Aa,Ab', 'Ab'], ['Aa,Ac', 'Aa'], ['Aa,Ac', 'Ac'], ['Aa,Ad', 'Ad'],
-    ['Aa1,Aa2', 'Aa1'], ['Aa1,Aa2', 'Aa2'], ['Ab1,Ab2', 'Ab1'], ['Ab1,Ab2', 'Ab2'],
-  ]),
   ...conflictRows('01516+8022', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['AC', 'C']]),
   ...conflictRows('07366-1429', 'O and T on one Gaia source, neither decisive against its offset from A', [['AT', 'T'], ['GO', 'O']]),
-  ...conflictRows('20401-2852', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['BC', 'C']]),
 ]);
 
 const AMBIGUOUS_HOLDS = 'no component loses its Gaia source to an ambiguous binding-integrity verdict but the rows named';

@@ -78,7 +78,7 @@ describe('sourceOwner', () => {
   });
 });
 
-describe('two stars on one letter', () => {
+describe('where Gaia splits a pair', () => {
   const xids = (a: string, b: string) => new Map([[componentKey(WDS, 'A'), xid(WDS, 'A', a)], [componentKey(WDS, 'B'), xid(WDS, 'B', b)]]);
   const letters = (a: ReturnType<typeof assignment>, ...sources: string[]) => sources.map((s) => owner(a.sourceOwner(WDS, s)));
 
@@ -107,6 +107,45 @@ describe('two stars on one letter', () => {
       idx: { srcToAstrometry: astrometryMap([biAstro('1', -3, 0), biAstro('2', 0, 0), biAstro('3', -3, 20)]) },
     });
     expect(letters(a, '1', '2', '3').map((o) => o?.letter)).toEqual(['A', 'B', 'C']);
+  });
+
+  it('gives each letter of a pair under 2″ its own star, a Hipparcos entry over both staying the primary\'s', () => {
+    const a = assignment({
+      pairs: [row('AB', 1.5, 90)],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 1.5, 0)]), hip2: hip2At(hip2(7, 0.7, 0)) },
+    });
+    expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'B', { gaia: '2', hip: null })).toEqual({ kind: 'own' });
+    expect(a.admit(WDS, 'B', { gaia: '1', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'A' } });
+    expect(a.admit(WDS, 'B', { gaia: '2', hip: 7 })).toMatchObject({ kind: 'own_source_only', owner: { letter: 'A', rank: 'blend_primary' } });
+  });
+
+  it('splits a companion off an unsplit pair written as a compound (AB,C)', () => {
+    const a = assignment({
+      pairs: [row('AB', 0.2, 10), row('AB,C', 1.6, 180)],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 0, -1.6)]) },
+    });
+    expect(letters(a, '1', '2').map((o) => o?.letter)).toEqual(['A', 'C']);
+    expect(a.admit(WDS, 'B', { gaia: '1', hip: null })).toEqual({ kind: 'blend_copy', from: 'A' });
+  });
+
+  it('leaves two stars over one unsplit pair undecided where no offset tells them apart and SIMBAD is silent', () => {
+    const over = { pairs: [row('AB', 0.5, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 0, 0.8)]) } };
+    expect(assignment(over).sourceOwner(WDS, '2')).toEqual({ kind: 'undecided' });
+    expect(letters(assignment({ ...over, simbadWdsXids: xids('1', '2') }), '1', '2').map((o) => [o?.letter, o?.rank]))
+      .toEqual([['A', 'simbad'], ['B', 'simbad']]);
+  });
+
+  it('gives one star over an unsplit pair to its primary, or to the member SIMBAD names', () => {
+    const over = { pairs: [row('AB', 0.8, 90)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0.8, 0)]) } };
+    expect(owner(assignment(over).sourceOwner(WDS, '1'))).toMatchObject({ letter: 'A', rank: 'blend_primary' });
+    const named = assignment({ ...over, simbadWdsXids: new Map([[componentKey(WDS, 'B'), xid(WDS, 'B', '1')]]) });
+    expect(owner(named.sourceOwner(WDS, '1'))).toMatchObject({ letter: 'B', rank: 'simbad' });
+  });
+
+  it('never blends a pair WDS prints as wider than its ρ column (θ, no ρ)', () => {
+    const a = assignment({ pairs: [row('AC', null, 208)], idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0)]) } });
+    expect(a.admit(WDS, 'C', { gaia: '1', hip: null })).toMatchObject({ kind: 'refused', owner: { letter: 'A' } });
   });
 
   it('leaves a system alone where each letter already has a star', () => {
@@ -193,9 +232,24 @@ describe('admit', () => {
     expect(a.admit(WDS, 'Ab', { gaia: '1', hip: null })).toEqual({ kind: 'blend_copy', from: 'A' });
   });
 
-  it('refuses the whole star when either identifier is another letter\'s', () => {
+  it('keeps a letter\'s own source when only the HIP beside it is another letter\'s', () => {
     const a = assignment({ idx: { srcToAstrometry: srcs, hip2: hip2At(hip2(7, 0, 0)) } });
     expect(a.admit(WDS, 'B', { gaia: '2', hip: 7 }))
-      .toEqual({ kind: 'refused', owner: { letter: 'A', rank: 'position', confirmed: true }, id: 'hip' });
+      .toEqual({ kind: 'own_source_only', owner: { letter: 'A', rank: 'position', confirmed: true } });
+  });
+
+  it('keeps the HIP on the one Gaia star over an unsplit pair, whichever member Hipparcos names (23191+4855 Aa)', () => {
+    const a = assignment({
+      pairs: [row('AB', 0.5, 90)],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', 0, 0)]), hip2: hip2At(hip2(7, 0.5, 0)), hipReferenceComponent: new Map([[7, 'B']]) },
+    });
+    expect(owner(a.hipOwner(WDS, 7))?.letter).toBe('B');
+    expect(a.admit(WDS, 'A', { gaia: '1', hip: 7 })).toEqual({ kind: 'own' });
+  });
+
+  it('refuses the whole star where the source is another letter\'s, or no one\'s beside a foreign HIP', () => {
+    const a = assignment({ idx: { srcToAstrometry: srcs, hip2: hip2At(hip2(7, 0, 0)) } });
+    expect(a.admit(WDS, 'B', { gaia: '1', hip: 7 })).toMatchObject({ kind: 'refused', id: 'gaia' });
+    expect(a.admit(WDS, 'B', { gaia: '99', hip: 7 })).toMatchObject({ kind: 'refused', id: 'hip' });
   });
 });

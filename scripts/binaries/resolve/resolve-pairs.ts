@@ -1,12 +1,13 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
-import type { ComponentKey } from '../component-tokens-pure';
+import { compareAnchorRank, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { Orb6Entry, WdsPair } from '../../wds/wds-pure';
 import { fold } from '../../util/counts/tally-pure';
+import { pushTo } from '../../util/map-buckets-pure';
 import {
   auditBindingIntegrity, bindingAuditSourceIds,
   enforceBindingVerdicts, verdictTouches, type BindingVerdict, type VerdictTouch,
@@ -21,7 +22,7 @@ import {
 import {
   inheritParentSimbadSources, propagateIdentities, seedSynthesizedComponentBindings, smearIfSeeded,
 } from './propagate-pure';
-import { buildStarAssignment, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
+import { buildStarAssignment, holdsAsOwn, type AssignmentInputs, type OwnerRank, type StarAssignment } from './assignment/star-assignment-pure';
 import { starBinder, type StarBinder } from './star-value-pure';
 
 export interface CascadeInputs {
@@ -32,8 +33,14 @@ export interface CascadeInputs {
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
 }
 
+export interface Stage2Binder {
+  readonly assignment: StarAssignment;
+  readonly binder: StarBinder;
+  readonly refusals: readonly Stage2Refusal[];
+}
+
 /** One run's star-to-letter assignment, and the binder every pass binds through, its refusals collected. */
-export function stage2Binder(inputs: AssignmentInputs): { assignment: StarAssignment; binder: StarBinder; refusals: Stage2Refusal[] } {
+export function stage2Binder(inputs: AssignmentInputs): Stage2Binder {
   const assignment = buildStarAssignment(inputs);
   const refusals: Stage2Refusal[] = [];
   const binder = starBinder(assignment, (site, r) => refusals.push({ gate: 'star_of_other_letter', ...site, ...r }));
@@ -41,35 +48,37 @@ export function stage2Binder(inputs: AssignmentInputs): { assignment: StarAssign
 }
 
 export function resolveCascade(
-  inputs: CascadeInputs, binder: StarBinder, refused: readonly Stage2Refusal[],
+  inputs: CascadeInputs, { assignment, binder, refusals }: Stage2Binder,
 ): { pairs: readonly DecomposedPair[]; refusals: readonly Stage2Refusal[] } {
   const first = decompose(inputs.pairs, (pair, token, isPrimary) => unresolvedComponent(pair, token, isPrimary));
   const orb6 = resolveViaOrb6(first, groupOrb6ByPair(inputs.orb6), inputs.indices, binder);
   const simbad = resolveViaSimbad(orb6.pairs, inputs.simbadWdsXids, binder);
   const ccdm = resolveViaCcdm(simbad, inputs.indices, binder);
   const position = resolveViaPosition(ccdm, inputs.manifestStars, binder);
-  const reassigned = reassignRefusedSources(position, refused, binder);
+  const reassigned = bindMeasuredSources(position, refusals, assignment, binder);
   return { pairs: propagateIdentities(reassigned, binder), refusals: orb6.refused };
 }
 
 /** A measured owner's ranks: a refused source these place goes to that letter. */
-const MEASURED: ReadonlySet<OwnerRank> = new Set(['hipparcos_reference', 'hipparcos_geometry', 'position']);
+const MEASURED: ReadonlySet<OwnerRank> = new Set(['position', 'blend_primary']);
 
-/** README.md#one-star-value: a source a route found for the wrong letter binds to the letter a measurement gives it. */
-function reassignRefusedSources(
-  pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], binder: StarBinder,
+/** README.md#the-order-of-the-passes: an unbound letter takes the source a measurement gives it, seated or refused another letter. */
+function bindMeasuredSources(
+  pairs: readonly DecomposedPair[], refused: readonly Stage2Refusal[], assignment: StarAssignment, binder: StarBinder,
 ): readonly DecomposedPair[] {
-  const bySystemLetter = new Map<string, { gaia: string; hip: number | null }>();
+  const refusedBySystem = new Map<string, { letter: string; gaia: string; hip: number | null }[]>();
   for (const r of refused) {
     if (r.gate !== 'star_of_other_letter' || r.gaia === null || !MEASURED.has(r.owner.rank)) continue;
-    const key = `${r.pair.wdsId}\t${r.owner.letter}`;
-    if (!bySystemLetter.has(key)) bySystemLetter.set(key, { gaia: r.gaia, hip: r.hip });
+    pushTo(refusedBySystem, r.pair.wdsId, { letter: r.owner.letter, gaia: r.gaia, hip: r.hip });
   }
+  for (const found of refusedBySystem.values()) found.sort((a, b) => compareAnchorRank(a.letter, b.letter));
   const w = working(pairs);
   for (const { pair, primary, secondary } of w.pairs) {
     for (const c of [primary, secondary]) {
-      const found = c.gaia === null ? bySystemLetter.get(`${c.wdsId}\t${c.component}`) : undefined;
-      if (found !== undefined) binder.bind(c, { ...found, via: 'position_reassigned' }, { pair, component: c.component });
+      if (c.gaia !== null) continue;
+      const seated = assignment.seatedSource(c.wdsId, c.component);
+      const found = refusedBySystem.get(c.wdsId)?.find((r) => holdsAsOwn(c.component, r.letter)) ?? (seated === null ? undefined : { gaia: seated, hip: null });
+      if (found !== undefined) binder.bind(c, { gaia: found.gaia, hip: found.hip, via: 'position_reassigned' }, { pair, component: c.component });
     }
   }
   return w.pairs;
@@ -115,8 +124,9 @@ function unconfirmedHips(pairs: readonly DecomposedPair[], assignment: StarAssig
 }
 
 export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
-  const { assignment, binder, refusals } = stage2Binder(reference);
-  const cascade = resolveCascade(reference, binder, refusals);
+  const run = stage2Binder(reference);
+  const { assignment, binder, refusals } = run;
+  const cascade = resolveCascade(reference, run);
   const seeds = seedSynthesizedComponentBindings(
     cascade.pairs, [...reference.synthesizedOrb6Pairs, ...reference.synthesizedMscPairs], binder,
   );

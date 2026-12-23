@@ -9,7 +9,7 @@ import { astrometryRequestIds, resolveCascade, type Stage2Result } from './resol
 import { astrometryMap, biAstro, decomposed, indices, ids, xid, type Side, binderOver } from './resolve-fixture';
 
 /** Over no rows: every star undecided and admitted, as before the assignment. */
-const OPEN = binderOver().binder;
+const OPEN = binderOver();
 
 describe('resolveCascade', () => {
   it('emits the primary and secondary of each decomposing pair', () => {
@@ -17,7 +17,7 @@ describe('resolveCascade', () => {
     const { pairs } = resolveCascade({
       pairs: [pair], orb6: [orb6Entry({ wdsId: pair.wdsId, components: 'AB', hip: 1 })],
       indices: indices({ hipToGaia: new Map([[1, '1001']]) }), manifestStars: [], simbadWdsXids: new Map(),
-    }, OPEN, []);
+    }, OPEN);
     expect(pairs).toHaveLength(1);
     expect(ids(pairs[0].primary)).toMatchObject({ isPrimary: true, resolveVia: 'orb6_hip', gaiaSourceId: '1001' });
     expect(ids(pairs[0].secondary)).toMatchObject({ isPrimary: false, resolveVia: 'unresolved', gaiaSourceId: null });
@@ -26,7 +26,7 @@ describe('resolveCascade', () => {
   it('skips a blank components row', () => {
     const { pairs } = resolveCascade({
       pairs: [wdsPair({ components: '' })], orb6: [], indices: indices(), manifestStars: [], simbadWdsXids: new Map(),
-    }, OPEN, []);
+    }, OPEN);
     expect(pairs).toEqual([]);
   });
 
@@ -34,7 +34,7 @@ describe('resolveCascade', () => {
     const { pairs } = resolveCascade({
       pairs: [wdsPair({ wdsId: '00491+5749', components: 'AB' })], orb6: [], indices: indices(), manifestStars: [],
       simbadWdsXids: new Map([[componentKey('00491+5749', 'B'), xid('00491+5749', 'B', '425040000962497792')]]),
-    }, OPEN, []);
+    }, OPEN);
     expect(resolveViaOf(pairs[0].primary)).toBe('unresolved');
     expect(ids(pairs[0].secondary)).toMatchObject({ resolveVia: 'simbad_xid', gaiaSourceId: '425040000962497792' });
   });
@@ -43,10 +43,21 @@ describe('resolveCascade', () => {
     const pair = wdsPair({ wdsId, components: 'AB', rhoLast: 10, thetaLast: 0, precise: { raDeg: 180, decDeg: 0 } });
     const idx = indices({ srcToAstrometry: astrometryMap([biAstro('77', 0, 10), biAstro('88', 0, 0)]) });
     const xids = new Map([[componentKey(wdsId, 'A'), xid(wdsId, 'A', '77')], [componentKey(wdsId, 'B'), xid(wdsId, 'B', '88')]]);
-    const { binder, refusals } = binderOver([pair], idx, xids);
-    const { pairs } = resolveCascade({ pairs: [pair], orb6: [], indices: idx, manifestStars: [], simbadWdsXids: xids }, binder, refusals);
+    const { pairs } = resolveCascade({ pairs: [pair], orb6: [], indices: idx, manifestStars: [], simbadWdsXids: xids }, binderOver([pair], idx, xids));
     expect(ids(pairs[0].primary)).toMatchObject({ gaiaSourceId: '88', resolveVia: 'position_reassigned' });
     expect(ids(pairs[0].secondary)).toMatchObject({ gaiaSourceId: '77', resolveVia: 'position_reassigned' });
+  });
+});
+
+describe('resolveCascade over a pair Gaia splits', () => {
+  it('binds a letter no route reached to the star its offset seats it on', () => {
+    const wdsId = '12000+0000';
+    const pair = wdsPair({ wdsId, components: 'AB', rhoLast: 1.4, thetaLast: 90, precise: { raDeg: 180, decDeg: 0 } });
+    const idx = indices({ srcToAstrometry: astrometryMap([biAstro('1', 0, 0), biAstro('2', 1.4, 0)]) });
+    const xids = new Map([[componentKey(wdsId, 'A'), xid(wdsId, 'A', '1')]]);
+    const { pairs } = resolveCascade({ pairs: [pair], orb6: [], indices: idx, manifestStars: [], simbadWdsXids: xids }, binderOver([pair], idx, xids));
+    expect(ids(pairs[0].primary)).toMatchObject({ gaiaSourceId: '1', resolveVia: 'simbad_xid' });
+    expect(ids(pairs[0].secondary)).toMatchObject({ gaiaSourceId: '2', resolveVia: 'position_reassigned' });
   });
 });
 

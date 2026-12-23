@@ -96,7 +96,7 @@ describe('RESOLVE_INVARIANTS', () => {
     );
     const [letters, sources] = invariantViolations(RESOLVE_INVARIANTS, sortLineageLines(resolveLineageLines(ambiguous)));
     expect(sources.rows.map((row) => row.key)).toEqual([`multiples:${BI_WDS}-AB/B`, `multiples:${BI_WDS}-AC/C`]);
-    expect(letters.stale).toHaveLength(22);
-    expect(sources.stale).toHaveLength(16);
+    expect(letters.stale).toHaveLength(2);
+    expect(sources.stale).toHaveLength(4);
   });
 });

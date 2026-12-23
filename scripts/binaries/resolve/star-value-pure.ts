@@ -52,14 +52,21 @@ function letterOf(c: Draft, site: RefusalSite): string {
 }
 
 export function starBinder(assignment: StarAssignment, refuse: RefusalSink): StarBinder {
-  /** The origin a new binding takes, or null when the assignment refuses it (recorded). */
-  const admit = (c: Draft, gaia: string | null, hip: number | null, site: RefusalSite, route: StarRoute): IdOrigin | null => {
-    const verdict = assignment.admit(c.wdsId, letterOf(c, site), { gaia, hip });
-    if (verdict.kind === 'refused') {
-      refuse(site, { gaia, hip, owner: verdict.owner, route });
-      return null;
+  /** How the parts of a proposed star bind, or null when the assignment refuses it; each refusal is recorded. A source the component already holds decides whether a HIP is its star's. */
+  const admit = (
+    c: Draft, gaia: string | null, hip: number | null, site: RefusalSite, route: StarRoute,
+  ): { origin: IdOrigin; hip: number | null } | null => {
+    const verdict = assignment.admit(c.wdsId, letterOf(c, site), { gaia: gaia ?? c.gaia?.value ?? null, hip });
+    switch (verdict.kind) {
+      case 'own': return { origin: OWN, hip };
+      case 'blend_copy': return { origin: inheritedFrom(verdict.from, 'blend'), hip };
+      case 'own_source_only':
+        refuse(site, { gaia: null, hip, owner: verdict.owner, route });
+        return gaia === null ? null : { origin: OWN, hip: null };
+      case 'refused':
+        refuse(site, { gaia, hip, owner: verdict.owner, route });
+        return null;
     }
-    return verdict.kind === 'blend_copy' ? inheritedFrom(verdict.from, 'blend') : OWN;
   };
 
   return {
@@ -67,11 +74,12 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       const gaia = c.gaia === null ? found.gaia : null;
       const hip = c.hip === null ? found.hip : null;
       if (gaia === null && hip === null) return false;
-      const origin = admit(c, gaia, hip, site, route);
-      if (origin === null) return false;
+      const admitted = admit(c, gaia, hip, site, route);
+      if (admitted === null) return false;
+      const { origin } = admitted;
       if (gaia !== null) write(c).gaia = { value: gaia, origin, via: found.via };
-      if (hip !== null) {
-        write(c).hip = { value: hip, origin };
+      if (admitted.hip !== null) {
+        write(c).hip = { value: admitted.hip, origin };
         write(c).hd = found.hd ?? null;
       }
       return true;
@@ -81,9 +89,10 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       const hip = dst.hip === null ? src.hip : null;
       if (gaia === null && hip === null) return false;
       const route: StarRoute = origin.kind === 'inherited' ? origin.how : 'audit';
-      if (admit(dst, gaia?.value ?? null, hip?.value ?? null, site, route) === null) return false;
+      const admitted = admit(dst, gaia?.value ?? null, hip?.value ?? null, site, route);
+      if (admitted === null) return false;
       if (gaia !== null) write(dst).gaia = inheritAs(gaia, origin);
-      if (hip !== null) write(dst).hip = inheritAs(hip, origin);
+      if (hip !== null && admitted.hip !== null) write(dst).hip = inheritAs(hip, origin);
       return true;
     },
     attachHip(c, hip, site) {
@@ -93,9 +102,9 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       return true;
     },
     rebind(c, gaia, via, site) {
-      const origin = admit(c, gaia, null, site, 'audit');
-      if (origin === null) return false;
-      write(c).gaia = { value: gaia, via, origin };
+      const admitted = admit(c, gaia, null, site, 'audit');
+      if (admitted === null) return false;
+      write(c).gaia = { value: gaia, via, origin: admitted.origin };
       return true;
     },
   };
