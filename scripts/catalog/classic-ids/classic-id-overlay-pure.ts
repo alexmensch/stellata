@@ -3,10 +3,12 @@
 import type { Bsc5Row, Cns5Row, CrossIndexRow, Tyc2HdRow } from './classic-ids-parse';
 import type { HdHipRouteDisagreement } from './route-disagreements-tsv';
 import {
+  measuredSource,
   rejectionOf,
   weighBinding,
   type BindingEvidence,
   type GateReason,
+  type MeasuredPositions,
 } from '../membership/binding/binding-gate-pure';
 import { emptyTallyPartition } from '../../util/counts/tally-pure';
 import {
@@ -51,6 +53,7 @@ export interface OverlayWalks {
 
 export interface OverlayInput extends OverlayWalks {
   evidence: BindingEvidence;
+  positions: MeasuredPositions;
 }
 
 export interface GateRefusal {
@@ -84,6 +87,7 @@ export function applyBindingGate(
   overlay: ClassicIdOverlay,
   evidence: BindingEvidence,
   tycsBySource: ReadonlyMap<string, readonly string[]>,
+  positions: MeasuredPositions,
 ): {
   refused: GateRefusal[];
   skippedNoPrintedV: number;
@@ -107,7 +111,7 @@ export function applyBindingGate(
     // The sibling gate keys on a HIP rather than on the V: the one the V came
     // from, else the entry's first.
     const hip = printed?.vVia === 'printed_hip' ? printed.key : entry.hip[0] ?? null;
-    const verdict = weighBinding(sourceId, { hip, printedV: printed }, evidence);
+    const verdict = weighBinding(sourceId, { hip, printedV: printed, measured: measuredSource(hip, positions) }, evidence);
     if (verdict.magnitude !== 'no_printed_v') magnitudeWeighed.add(sourceId);
     if (verdict.magnitude === 'no_printed_v') skippedNoPrintedV++;
     else if (verdict.magnitude === 'null_g') skippedNullGMag++;
@@ -386,7 +390,7 @@ export function buildClassicIdOverlay(input: OverlayInput): OverlayJoin {
 
   // Gate before counting, so every overlay* count describes the artifact
   // rather than the pre-vetting routing; routeCounts stay pre-gate.
-  const gate = applyBindingGate(overlay, input.evidence, tycsBySource);
+  const gate = applyBindingGate(overlay, input.evidence, tycsBySource, input.positions);
   for (const [hd, sources] of hdToSources) {
     const kept = sources.filter((s) => overlay.has(s));
     if (kept.length === sources.length) continue;

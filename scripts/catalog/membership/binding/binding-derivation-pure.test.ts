@@ -19,11 +19,12 @@ import {
   type BindingCandidates,
   type PositionEvidence,
 } from './binding-derivation-pure';
+import { NO_MEASURED_POSITIONS } from './measured-positions-fixture';
 import { printedVOf } from '../../photometry/photometry-fixture';
 import { contestedBy, derivationOutcomes, heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
-const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map(), hipCrossMatch: () => null };
+const NO_POSITIONS: PositionEvidence = { ...NO_MEASURED_POSITIONS, keptNearHip: new Map() };
 
 const simbadBySourceId = new Map<string, SimbadXids>([
   ['100', { oid: 0, hip: 10, tyc: '1-1-1', gj: null }],

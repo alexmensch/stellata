@@ -6,11 +6,13 @@ import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import { printedV, type PrintedV } from '../../photometry/v-magnitude-pure';
 import {
   isSiblingLetterAttribution,
+  measuredSource,
   rejectionOf,
   weighBinding,
   type BindingEvidence,
   type GateReason,
   type GateRow,
+  type MeasuredPositions,
 } from './binding-gate-pure';
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { compareSourceIds, intCell } from '../../../util/tsv/table-pure';
@@ -21,12 +23,10 @@ import {
   type BindingTables,
 } from '../../spine/primaries-audit-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
-import type { SkyPosition } from '../../../../src/astro-core/equatorial-basis';
 import {
   hipparcosNamesSource,
   hipparcosSeparationFromSource,
   type NearSource,
-  type SourceAstrometry,
 } from '../positional-witness/positional-witness-pure';
 
 /** Precedence order: the record's own TYC through the Tycho-2 best-neighbour
@@ -170,7 +170,7 @@ export interface DerivedBinding {
   identity: IdentityWitness | null;
   /** The position witness, where it bound the row. */
   position: BoundPosition | null;
-  /** The winner, where it passed only as the HIP's measured star (`RowGateEvidence.measured`). */
+  /** The winner, where it passed only as the HIP's measured star (`GateRow.measured`). */
   siblingOverruled: string | null;
   ranked: RankedCandidate[];
   rejected: RejectedCandidate[];
@@ -195,8 +195,6 @@ export interface RowGateEvidence extends GateRow {
   identity: IdentityWitness | null;
   /** Null where no floor source the sibling arm passes lies within a second of arc of the HIP. */
   position: PositionWitness | null;
-  /** README.md#a-hip-on-neither-component-is-the-systems */
-  measured: string | null;
   evidence: BindingEvidence;
 }
 
@@ -222,14 +220,9 @@ export interface BoundPosition {
 }
 
 /** What the identity and position witnesses read positions from. */
-export interface PositionEvidence {
-  hipparcos: (hip: number) => SkyPosition | null;
-  /** Null where Gaia publishes no proper motion to carry the source by. */
-  gaia: (sourceId: string) => SourceAstrometry | null;
+export interface PositionEvidence extends MeasuredPositions {
   /** The magnitude floor's kept sources within a second of arc of the HIP's position carried to theirs. */
   keptNearHip: ReadonlyMap<number, readonly NearSource[]>;
-  /** Gaia's HIP cross-match. */
-  hipCrossMatch: (hip: number) => string | null;
 }
 
 /** README.md#the-position-witness. */
@@ -257,14 +250,6 @@ function identityWitness(
     gMag: gMagOf(sourceId),
     vMag: printed?.vMag ?? null,
   };
-}
-
-function measuredSource(hip: number | null, positions: PositionEvidence): string | null {
-  const sourceId = hip === null ? null : positions.hipCrossMatch(hip);
-  if (hip === null || sourceId === null) return null;
-  const at = positions.hipparcos(hip);
-  const source = positions.gaia(sourceId);
-  return at !== null && source !== null && hipparcosNamesSource(hipparcosSeparationFromSource(at, source)) ? sourceId : null;
 }
 
 export function rowGateEvidence(
@@ -317,10 +302,8 @@ export function deriveBinding(
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
-    const refusal = rejectionOf(verdict);
-    const overruledHere = refusal === 'sibling' && candidate.sourceId === gate.measured;
-    if (overruledHere) overruled = candidate.sourceId;
-    const reason = overruledHere ? null : refusal;
+    if (verdict.sibling === 'measured') overruled = candidate.sourceId;
+    const reason = rejectionOf(verdict);
     if (reason !== null) rejected.push({ ...candidate, reason });
     else passed ??= candidate;
   }

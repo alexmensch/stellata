@@ -14,10 +14,13 @@ scripts/catalog/membership/binding/
                                 and `gMinusVRejects`, the one comparison the
                                 binaries load stage's gate calls too,
                                 SIMBAD's WDS cross-ID index, the
-                                sibling-letter check over it and
+                                sibling-letter check over it,
+                                `measuredSource` (the source a HIP measured),
                                 `sourcesWithSiblingComponent`, which the
                                 label merge's sibling rule reads, and
                                 `weighBinding`'s verdict. Pure.
+  measured-positions-fixture.ts Test-only `MeasuredPositions` holding none,
+                                shared with ../../classic-ids/'s suites.
   simbad-wds-xids-source.ts     SIMBAD_WDS_XIDS, declared
                                 (../../../util/sources/) as a column
                                 table: this gate's index, the
@@ -26,10 +29,11 @@ scripts/catalog/membership/binding/
   binding-evidence.ts           Loads the gate's own evidence — G per source
                                 and SIMBAD's WDS component cross-IDs, which
                                 it also returns bare — and
-                                `loadHipVMag`, and the identity and position
-                                witnesses' positions (`positionEvidence`: HIP2,
-                                the Gaia astrometry and the floor's sources
-                                near each HIP). The printed-V lookups come from
+                                `loadHipVMag`, the positions both gates read
+                                (`measuredPositions`: HIP2, the Gaia astrometry
+                                and Gaia's HIP cross-match), and with the
+                                floor's sources near each HIP the identity and
+                                position witnesses' (`positionEvidence`). The printed-V lookups come from
                                 the calling build, over the tables it already
                                 parsed: build:membership's primaries tables,
                                 build:classic-ids' `TYCHO2` / `GLIESE` reads.
@@ -97,7 +101,8 @@ above.
 counts as a bad binding — and the first that binds wins. The verdict carries
 each arm separately: the magnitude arm's outcome (`consistent`, `rejected`, or
 why it could not weigh — `no_printed_v` / `no_pulled_row` / `null_g`) and
-whether the sibling arm, which needs neither a G nor a V, refused. A candidate
+the sibling arm's, which needs neither a G nor a V (`consistent`, `rejected`,
+or `measured`, a refusal the HIP's own position overrules). A candidate
 binds unless one arm refused it, and the coverage counts read the magnitude
 outcome whatever the sibling arm said, so a refusal never hides a gap in the
 pull. The magnitude gate weighs G
@@ -152,8 +157,8 @@ Where Gaia's HIP cross-match, carried back to J1991.25, lands within the
 Hipparcos tolerance (0.4″) of the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
 Hipparcos resolved that star rather than measuring the system as one entry,
-so the sibling arm does not refuse that candidate (`RowGateEvidence.measured`,
-`binding.sibling-measured`). It lets through that one candidate only, never
+so the sibling arm does not refuse that candidate (`measuredSource`,
+`binding.sibling-measured`), on the record side or the overlay's. It lets through that one candidate only, never
 the row: a row whose TYC names another star that passes on its own still
 ships it by precedence, and the measured star then counts as a passing
 runner-up, so the row queues as `contested`. HIP 19464 is the shape: SIMBAD
