@@ -91,23 +91,23 @@ function writeManualStamp(name: string, out: string, reads: string[], queryText:
 }
 
 /** A Python pull that reads `manifest` only to derive its request: its distinct lines. */
-function derivedPullStep(name: string, out: string, manifest: string, service = 'esa'): StepEntry {
+function derivedPullStep(name: string, out: string, manifest: string, owable?: true): StepEntry {
   write(`steps/${name}.py`, `
 import json, sys
 from pathlib import Path
 if sys.argv[1:] == ["--describe"]:
     lines = sorted({l for l in Path(${JSON.stringify(at(manifest))}).read_text().splitlines() if l})
-    print(json.dumps({"query": "SELECT *", "services": ["${service}"], "request": lines}))
+    print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
 `);
   write(out, 'pulled');
-  return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
-function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], service = 'esa', owed?: OwedPull): void {
+function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], owed?: OwedPull): void {
   write(relative(root, pipelineTree(root).manualStamp(name)), JSON.stringify({
     inputs: {},
     outputs: fileHashes([at(out)], root),
-    query: pullQueryHash({ query: 'SELECT *', services: [service] }),
+    query: pullQueryHash({ query: 'SELECT *', services: ['esa'] }),
     request: requestHash(request),
     requestFrom: [manifest],
     owed,
@@ -501,8 +501,8 @@ describe('runSteps — manual steps', () => {
 
   it('builds an owed pull\'s reader and names the bead, until the request moves past the accepted one', async () => {
     write('manifest.txt', 'a\nb');
-    const steps = [derivedPullStep('sptype', 'sptype.tsv', 'manifest.txt', 'SIMBAD-Harvard'), tsStep('reader', 'reader.out', ['sptype.tsv'])];
-    writeDerivedStamp('sptype', 'sptype.tsv', 'manifest.txt', ['a'], 'SIMBAD-Harvard', { request: requestHash(['a', 'b']), bead: 'x-1' });
+    const steps = [derivedPullStep('sptype', 'sptype.tsv', 'manifest.txt', true), tsStep('reader', 'reader.out', ['sptype.tsv'])];
+    writeDerivedStamp('sptype', 'sptype.tsv', 'manifest.txt', ['a'], { request: requestHash(['a', 'b']), bead: 'x-1' });
     const owed = await run(steps, ['reader']);
     expect(owed.kinds).toEqual({ sptype: 'owed', reader: 'built' });
     expect(owed.status).toBe(0);
@@ -513,10 +513,10 @@ describe('runSteps — manual steps', () => {
     expect(moved.status).toBe(1);
   });
 
-  it('stales a pull no SIMBAD mirror answers, whatever its record says is owed', async () => {
+  it('stales a pull the table does not mark owable, whatever its record says is owed', async () => {
     write('manifest.txt', 'a\nb');
     const steps = [derivedPullStep('astro', 'astro.tsv', 'manifest.txt')];
-    writeDerivedStamp('astro', 'astro.tsv', 'manifest.txt', ['a'], 'esa', { request: requestHash(['a', 'b']), bead: 'x-1' });
+    writeDerivedStamp('astro', 'astro.tsv', 'manifest.txt', ['a'], { request: requestHash(['a', 'b']), bead: 'x-1' });
     expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 

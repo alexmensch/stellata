@@ -7,7 +7,6 @@ import {
   asStamp, changedSince, fileHashes, inputHashes, readStamp, readStampJson, recordedChanges,
   type FileHashes, type RecordedReads, type Stamp,
 } from '../util/build-stamp';
-import { SIMBAD } from '../refresh/pull/tap-pure';
 import { launchArgs, tsxCommand } from './processes';
 import { stampedMembers, type Projection, type PullDescription } from '../util/emit-artifacts';
 import { landStaged, writeStaged } from '../util/staged-write';
@@ -176,12 +175,7 @@ export function manualDescription(step: ManualStep, tree: PipelineTree): Descrip
   return describesItself(step) ? describeStep(step, tree) : null;
 }
 
-const SIMBAD_SERVICES = new Set(SIMBAD.mirrors.map((m) => m.name));
-
-/** Only a pull that SIMBAD alone answers, and that derives its request, may be owed. */
-export const mayOwe = (now: Description): now is Description & { readonly request: readonly string[] } => (
-  now.kind === 'pull' && now.request !== undefined && now.services.every((s) => SIMBAD_SERVICES.has(s))
-);
+export const mayOwe = (step: ManualStep): boolean => step.kind === 'pull' && step.owable === true;
 
 export function manualFreshness(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): ManualFreshness {
   const read = readManualRecord(step, tree.manualStamp(step.name));
@@ -200,6 +194,6 @@ export function manualFreshness(step: ManualStep, outputs: OutputClaims, tree: P
     if (owed !== undefined) changed.push({ kind: 'not-owed' });
     return verdict(changed);
   }
-  if (owed === undefined || owed.request !== request || !mayOwe(now)) changed.push({ kind: 'request' });
+  if (owed === undefined || owed.request !== request || !mayOwe(step)) changed.push({ kind: 'request' });
   return changed.length === 0 && owed !== undefined ? { kind: 'owed', bead: owed.bead } : verdict(changed);
 }

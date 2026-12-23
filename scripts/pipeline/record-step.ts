@@ -149,7 +149,7 @@ export type OweOutcome =
 /** Marks a pull's record as owing a re-pull for the request it would send now. Runs no step. */
 export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 'root' | 'step' | 'log'> & { readonly bead: string }): Promise<OweOutcome> {
   return withHeldStep(loaded, options, ({ resolved: { step, outputs }, tree, described: now, land }): OweOutcome => {
-    if (now === null || !mayOwe(now)) return { kind: 'refused', reason: 'only a pull that SIMBAD answers for a derived request may be owed' };
+    if (!mayOwe(step) || now?.request === undefined) return { kind: 'refused', reason: 'the step table does not mark it owable' };
     const read = readManualRecord(step, tree.manualStamp(step.name));
     if (read.kind !== 'read' || read.record.kind !== 'pull') return { kind: 'refused', reason: 'it has no readable record of a pull' };
     const freshness = manualFreshness(step, outputs, tree, now);

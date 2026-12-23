@@ -273,18 +273,18 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('clouds.json'))} })
 });
 
 describe('owePull', () => {
-  /** A pull asking `service` for the keys in manifest.tsv, with `query` as its query text. */
-  function keyed(service = 'SIMBAD-Harvard', query = 'Q'): ManualStep {
+  /** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
+  function keyed({ owable, query = 'Q' }: { owable?: true; query?: string } = {}): ManualStep {
     write('steps/keyed.py', `
 import json, sys
 from pathlib import Path
 keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
 if sys.argv[1:] == ["--describe"]:
-    print(json.dumps({"query": ${JSON.stringify(query)}, "services": [${JSON.stringify(service)}], "request": keys, "requestFrom": ["manifest.tsv"]}))
+    print(json.dumps({"query": ${JSON.stringify(query)}, "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
     sys.exit(0)
 Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
 `);
-    return { name: 'refresh:keyed', kind: 'pull', language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
+    return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
   }
 
   async function owe(step: ManualStep): Promise<OweOutcome> {
@@ -293,15 +293,15 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     return owePull(loaded, { root, step: step.name, bead: 'x-1', log: () => {} });
   }
 
-  async function pulledFor(keys: string, service?: string): Promise<ManualStep> {
+  async function pulledFor(keys: string, owable?: true): Promise<ManualStep> {
     write('manifest.tsv', keys);
-    const step = keyed(service);
+    const step = keyed({ owable });
     await record([step], step.name);
     return step;
   }
 
   it('marks a moved request owed, leaving the rest of the record, and a real run clears the mark', async () => {
-    const step = await pulledFor('a');
+    const step = await pulledFor('a', true);
     const pulled = stamp(step.name);
     write('manifest.tsv', 'a b');
     expect(await owe(step)).toEqual({ kind: 'owed' });
@@ -313,7 +313,7 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
   });
 
   it('is marked again for a request that moved past the accepted one', async () => {
-    const step = await pulledFor('a');
+    const step = await pulledFor('a', true);
     write('manifest.tsv', 'a b');
     await owe(step);
     write('manifest.tsv', 'a b c');
@@ -323,7 +323,7 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
   });
 
   it('stales a mark whose request moved back to the pulled one, and the pull\'s own command clears it, pulling nothing', async () => {
-    const step = await pulledFor('a');
+    const step = await pulledFor('a', true);
     const pulled = stamp(step.name);
     write('manifest.tsv', 'a b');
     await owe(step);
@@ -337,10 +337,10 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
   });
 
   it('refuses, and stales an owed pull, when its query or its output changed too', async () => {
-    const step = await pulledFor('a');
+    const step = await pulledFor('a', true);
     write('manifest.tsv', 'a b');
     await owe(step);
-    keyed('SIMBAD-Harvard', 'Q2');
+    keyed({ query: 'Q2' });
     expect(fresh(step)).toBe('stale');
     expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: (query)' });
     keyed();
@@ -349,11 +349,11 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
     expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: keyed.tsv' });
   });
 
-  it('refuses a fresh pull, and a pull another archive answers', async () => {
-    expect(await owe(await pulledFor('a'))).toEqual({ kind: 'refused', reason: 'it is fresh, so nothing is owed' });
-    const gaia = await pulledFor('a', 'ESA-sync');
+  it('refuses a fresh pull, and a pull the table does not mark owable', async () => {
+    expect(await owe(await pulledFor('a', true))).toEqual({ kind: 'refused', reason: 'it is fresh, so nothing is owed' });
+    const unmarked = await pulledFor('a');
     write('manifest.tsv', 'a b');
-    expect(await owe(gaia)).toEqual({ kind: 'refused', reason: 'only a pull that SIMBAD answers for a derived request may be owed' });
+    expect(await owe(unmarked)).toEqual({ kind: 'refused', reason: 'the step table does not mark it owable' });
   });
 });
 
