@@ -326,21 +326,20 @@ a row re-serves a refusal through a courier, the general rule at the head of
 row's stated distance against every parallax a skip rule refused on that record,
 indexed by the id the pair row names it with.
 
-**Refusing withholds no measurement of the component's own.** Every refused
-row routes `hip2_long_baseline` (7) or `system_inherited` (1), and
+**Refusing withholds no measurement of the component's own.**
 `promotion.fit.owned` — a refused row satisfying `hasIndependentFitRoute`, an
 identifier of its own on a per-component route — is **<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->**. It asks about the ROUTE,
 not the placement `resolveIndependentAstrometry` builds on it — a measurement
-is what refusing withholds, and a row can state one with no xyz of its own. The 7
-`hip2_long_baseline` rows all carry the parked primary's HIP, inherited, which
-is exactly why their stated distance IS the refusal. A non-zero count is a row
+is what refusing withholds, and a row can state one with no xyz of its own. A
+refused `hip2_long_baseline` row carries the unplaced primary's HIP, inherited,
+which is exactly why its stated distance IS the refusal. A non-zero count is a row
 to read, not a broken gate: the parked record arriving on its own identifier
 (σ Ori's shape, in `../../companions/companion-promotion.test.ts`) counts, and
 its own fit IS the refused parallax, so refusing it withholds nothing.
 
 **Count these over the rows the gate SEES, not over the parked set.** Joining
-the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches 94 parked
-rows and 21 `gaia_5p` pair rows, which contradicts nothing above: those are pair
+the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches many more
+rows, `gaia_5p` ones among them, which contradicts nothing above: those are pair
 rows of records parked for either parallax reason, most of which the gate never
 evaluates, because only rows with a refused parallax are indexed at all
 and the match is on the value rather than on the shared id. A per-via figure
