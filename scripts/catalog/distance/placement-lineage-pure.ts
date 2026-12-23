@@ -39,6 +39,7 @@ const PARALLAX_BRANCHES = {
 type ParallaxRefusalReason = ParallaxResolution['refusals'][number]['reason'];
 const PARALLAX_REFUSAL_BRANCHES = {
   below_sn_floor: 'parallax.refused.below-sn-floor',
+  larger_error: 'parallax.refused.larger-error',
   gaia_release: 'parallax.refused.gaia-release',
   hipparcos2: 'parallax.refused.hipparcos2',
 } as const satisfies Record<ParallaxRefusalReason, string>;
@@ -134,6 +135,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'parallax.gliese-photometric-plx': outcomeCode('V/70A\'s photometric or spectroscopic parallax estimate, the bottom tier: nothing measured reaches the record.'),
   'parallax.curated': outcomeCode('Sol: distance zero by construction.'),
   'parallax.refused.below-sn-floor': refusalCode('A tier\'s parallax is below S/N 1, indistinguishable from zero, so its inverse is undefined.'),
+  'parallax.refused.larger-error': refusalCode('Another of the record\'s direct parallaxes (Gaia DR3, Hipparcos-2, V/70A trigonometric) states a smaller error.'),
   'parallax.refused.gaia-release': refusalCode('A courier\'s parallax cites a Gaia release on a record whose own Gaia fit is position-only, so it is the withdrawn fit returning.'),
   'parallax.refused.hipparcos2': refusalCode('A courier\'s parallax cites Hipparcos-2 on a record whose Hipparcos-2 parallax the S/N floor refused.'),
   'direction.gaia-5p': outcomeCode('The record\'s own Gaia DR3 five-parameter solution.'),

@@ -1,5 +1,5 @@
-// The parallax behind every record's distance: Gaia DR3 → HIP2 → CNS5 →
-// Gliese V/70A → bibcoded SIMBAD → curated, with the two skip rules. See
+// The parallax behind every record's distance: the smallest-error direct
+// measurement, then the couriers, a bound sibling's and V/70A's estimate. See
 // README.md.
 
 import { gaiaRefusals, refusedPublicationCited, type RefusedPublication } from '../gaia-distrust';
@@ -53,6 +53,23 @@ export interface ParallaxSources {
 /** The tiers `resolveParallax` answers on: every `DistVia` but the two override layers. */
 export type ParallaxTier = Exclude<DistVia, 'bailer_jones' | 'lmc_kinematic'>;
 
+/** The first-hand trigonometric measurements, compared on their errors; a tie
+ *  keeps this order (README.md#the-smallest-error-wins). */
+const DIRECT_TIERS = ['gaia_dr3_inversion', 'hip2_parallax', 'gliese_plx'] as const satisfies readonly ParallaxTier[];
+type DirectTier = (typeof DIRECT_TIERS)[number];
+
+interface DirectCandidate {
+  readonly via: DirectTier;
+  readonly value: MeasuredParallax;
+  readonly ref: AnySourceRowRef;
+}
+
+/** An unstated error cannot win on it, so it loses to any stated one. */
+function smallestError(candidates: readonly DirectCandidate[]): DirectCandidate | null {
+  const error = (c: DirectCandidate): number => c.value.errMas ?? Infinity;
+  return candidates.reduce<DirectCandidate | null>((best, c) => (best === null || error(c) < error(best) ? c : best), null);
+}
+
 /** A tier's parallax the floor or a skip rule refused. On a `none` result the
  *  refusals are what distinguish a row nothing measured from one whose only
  *  measurement this build will not stand behind — the residual policy
@@ -60,7 +77,7 @@ export type ParallaxTier = Exclude<DistVia, 'bailer_jones' | 'lmc_kinematic'>;
  *  two apart — and `mas` is what companion promotion matches a pair row's
  *  stated distance against (`../../companions/identity/README.md#refused-parallax-refusal`). */
 export type ParallaxRefusal =
-  CascadeRefusal<ParallaxTier, 'below_sn_floor' | RefusedPublication> & { readonly mas: number };
+  CascadeRefusal<ParallaxTier, 'below_sn_floor' | 'larger_error' | RefusedPublication> & { readonly mas: number };
 
 /** `mas` always > 0. The curated exit carries no parallax: its record sits at
  *  the origin. */
@@ -94,18 +111,10 @@ export function belowParallaxSnFloor(plx: number, err: number | null): boolean {
   return sn !== null && sn < PARALLAX_SN_FLOOR;
 }
 
-/** **Gaia leads, and the per-field cascade table (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) has the order wrong.** `hip2_saturated` fires
- *  only where Gaia states no usable parallax, so distance follows the same
- *  astrometric solution the position did. Restoring the doc's order would hand
- *  a converged DR3 fit back to 1991 Hipparcos on thousands of records.
- *
- *  **Two skip rules, one principle** — a courier may not re-serve a value
- *  attributed to a publication a tier above it already refused: a Gaia release
- *  cited on a 2p row, and van Leeuwen 2007 (/data/papers/index.md#vanleeuwen2007)
- *  re-served after the S/N floor refused HIP2. The floor gates every tier
- *  BELOW Gaia; Gaia itself stays ungated because Bailer-Jones sits above it
- *  for exactly the low-S/N case, and a gate here would strip a record of a
- *  posterior that exists for it. */
+/** The smallest-error direct measurement, else the tiers below in order:
+ *  README.md#the-cascade. The S/N floor gates every tier but Gaia, whose
+ *  low-S/N case Bailer-Jones handles; a courier may not re-serve a publication
+ *  refused above it. */
 export function resolveParallax(
   { gaia, hip2, cns5, gliese, simbad, pairMember, curated }: ParallaxSources,
 ): ParallaxResolution {
@@ -125,40 +134,44 @@ export function resolveParallax(
     return null;
   };
 
-  /** V/70A's two tiers differ only in which kind of parallax they take, so one
-   *  form serves both and the cascade order below states the ranking. */
-  const glieseHit = (
-    trigonometric: boolean, via: 'gliese_plx' | 'gliese_photometric_plx',
-  ): ParallaxResolution | null => {
-    if (gliese === null) return null;
-    const p = gliese.parallax;
-    if (p === null || p.trigonometric !== trigonometric || !usable(p.mas)) {
-      return null;
-    }
-    if (belowParallaxSnFloor(p.mas, p.errMas)) {
-      refusals.push({ tier: via, reason: 'below_sn_floor', mas: p.mas, ref: gliese.ref });
-      return null;
-    }
-    return hit(via, p, gliese.ref);
+  const aboveFloor = (via: ParallaxTier, p: MeasuredParallax, ref: AnySourceRowRef): boolean => {
+    if (!belowParallaxSnFloor(p.mas, p.errMas)) return true;
+    refusals.push({ tier: via, reason: 'below_sn_floor', mas: p.mas, ref });
+    return false;
   };
 
+  const v70a = (trigonometric: boolean): MeasuredParallax | null => {
+    const p = gliese?.parallax ?? null;
+    return p !== null && p.trigonometric === trigonometric && usable(p.mas) ? { mas: p.mas, errMas: p.errMas } : null;
+  };
+
+  const direct: DirectCandidate[] = [];
   if (gaia !== null && usable(gaia.parallaxMas)) {
-    return hit('gaia_dr3_inversion', { mas: gaia.parallaxMas, errMas: gaia.parallaxErrorMas }, gaia.ref);
+    direct.push({ via: 'gaia_dr3_inversion', value: { mas: gaia.parallaxMas, errMas: gaia.parallaxErrorMas }, ref: gaia.ref });
   }
-
   if (hip2 !== null && usable(hip2.plxMas)) {
-    if (!belowParallaxSnFloor(hip2.plxMas, hip2.plxErrorMas)) {
-      return hit('hip2_parallax', { mas: hip2.plxMas, errMas: hip2.plxErrorMas }, hip2.ref);
-    }
-    refused.add('hipparcos2');
-    refusals.push({ tier: 'hip2_parallax', reason: 'below_sn_floor', mas: hip2.plxMas, ref: hip2.ref });
+    const value = { mas: hip2.plxMas, errMas: hip2.plxErrorMas };
+    if (aboveFloor('hip2_parallax', value, hip2.ref)) direct.push({ via: 'hip2_parallax', value, ref: hip2.ref });
+    else refused.add('hipparcos2');
+  }
+  const measuredElsewhere = direct.length > 0;
+  const trigonometric = v70a(true);
+  if (gliese !== null && trigonometric !== null && aboveFloor('gliese_plx', trigonometric, gliese.ref)) {
+    direct.push({ via: 'gliese_plx', value: trigonometric, ref: gliese.ref });
   }
 
-  const fromCns5 = courier('cns5_plx', cns5);
-  if (fromCns5 !== null) return fromCns5;
+  if (!measuredElsewhere) {
+    const fromCns5 = courier('cns5_plx', cns5);
+    if (fromCns5 !== null) return fromCns5;
+  }
 
-  const trigonometric = glieseHit(true, 'gliese_plx');
-  if (trigonometric !== null) return trigonometric;
+  const best = smallestError(direct);
+  if (best !== null) {
+    for (const c of direct.slice(0, direct.indexOf(best))) {
+      refusals.push({ tier: c.via, reason: 'larger_error', mas: c.value.mas, ref: c.ref });
+    }
+    return hit(best.via, best.value, best.ref);
+  }
 
   const fromSimbad = courier('simbad_plx', simbad);
   if (fromSimbad !== null) return fromSimbad;
@@ -179,8 +192,10 @@ export function resolveParallax(
   // only because the alternative is no record: xi UMa (Gl 423 A/B, V 4.33/4.80)
   // is what sits here, its Gaia rows position-only, HIP 55203 absent from HIP2,
   // and its CNS5 and SIMBAD parallaxes both withdrawn DR2 fits.
-  const photometric = glieseHit(false, 'gliese_photometric_plx');
-  if (photometric !== null) return photometric;
+  const photometric = v70a(false);
+  if (gliese !== null && photometric !== null && aboveFloor('gliese_photometric_plx', photometric, gliese.ref)) {
+    return hit('gliese_photometric_plx', photometric, gliese.ref);
+  }
 
   if (curated !== null) return { via: 'curated', value: curated, evidence: [], refusals };
 

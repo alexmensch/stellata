@@ -56,7 +56,7 @@ const lowPrecision = (res: ParallaxResolution): boolean =>
   res.via !== 'none' && res.via !== 'curated' && isLowPrecisionParallax(res.value);
 
 describe('parallax-cascade / tier order', () => {
-  it('takes the record\'s own Gaia 5p parallax ahead of every other tier', () => {
+  it('takes the record\'s own Gaia 5p parallax where its error is the smallest', () => {
     const res = resolveParallax({
       ...NONE,
       gaia: calibratedGaiaRow({ parallaxMas: 40, parallaxErrorMas: 0.1 }),
@@ -76,7 +76,46 @@ describe('parallax-cascade / tier order', () => {
       .toBe('hip2_parallax');
   });
 
-  it('falls Gaia → HIP2 → CNS5 → Gliese → SIMBAD in order', () => {
+  // delta And (HIP 3092): its companion's clean fit reads 30.95 +/- 0.04 mas.
+  it('takes HIP2 where its error is smaller than Gaia\'s, naming the parallax passed over', () => {
+    const gaia = calibratedGaiaRow({ parallaxMas: 31.5735, parallaxErrorMas: 0.4546 });
+    const res = resolveParallax({ ...NONE, gaia, hip2: hip2(30.91, 0.15) });
+    expect(res.via).toBe('hip2_parallax');
+    expect(plxMas(res)).toBe(30.91);
+    expect(res.refusals).toEqual([{ tier: 'gaia_dr3_inversion', reason: 'larger_error', mas: 31.5735, ref: gaia.ref }]);
+  });
+
+  // HIP 57146: Gaia 17.41 +/- 0.02 against HIP2's 187.2 +/- 37.48.
+  it('keeps Gaia over a coarser HIP2 value, and names nothing passed over', () => {
+    const res = resolveParallax({
+      ...NONE, gaia: calibratedGaiaRow({ parallaxMas: 17.4129, parallaxErrorMas: 0.0187 }), hip2: hip2(187.2, 37.48),
+    });
+    expect(res.via).toBe('gaia_dr3_inversion');
+    expect(res.refusals).toEqual([]);
+  });
+
+  // alpha Cen B: V/70A 749 +/- 4.7, HIP2 796.92 +/- 25.9.
+  it('takes V/70A\'s trigonometric parallax where its error is the smallest', () => {
+    const res = resolveParallax({
+      ...NONE, hip2: hip2(796.92, 25.9),
+      gliese: glieseRow('559B', { name: 'Gl 559', comp: 'B', parallax: { mas: 749, errMas: 4.7, trigonometric: true } }),
+    });
+    expect(res.via).toBe('gliese_plx');
+    expect(refusedMas(res)).toEqual([796.92]);
+  });
+
+  it('never lets V/70A\'s estimate or a parallax with no stated error win on error', () => {
+    const gaia = calibratedGaiaRow({ parallaxMas: 40, parallaxErrorMas: 5 });
+    expect(resolveParallax({ ...NONE, gaia, gliese: gliese(30, false) }).via).toBe('gaia_dr3_inversion');
+    expect(resolveParallax({ ...NONE, gaia, hip2: hip2(30, null) }).via).toBe('gaia_dr3_inversion');
+  });
+
+  it('keeps Gaia on equal errors', () => {
+    const gaia = calibratedGaiaRow({ parallaxMas: 40, parallaxErrorMas: 0.5 });
+    expect(resolveParallax({ ...NONE, gaia, hip2: hip2(30, 0.5) }).via).toBe('gaia_dr3_inversion');
+  });
+
+  it('falls HIP2 → CNS5 → Gliese → SIMBAD → bound sibling where each measures alone', () => {
     const order: Array<[Partial<ParallaxSources>, string]> = [
       [{ hip2: hip2(10, 0.5) }, 'hip2_parallax'],
       [{ cns5: cited(20, LITERATURE, null) }, 'cns5_plx'],
