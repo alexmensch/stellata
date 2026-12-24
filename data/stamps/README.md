@@ -19,6 +19,10 @@ committed record of what produced it: the runner never runs a manual step,
 so these files are how a build knows a pull or bake is stale, and the stop
 message names the command to re-run.
 
+An owable pull's record may also carry `owed`, written by `--owe`: a request
+accepted without answers while SIMBAD is down, and the bead that owes the
+re-pull ([An owed re-pull](/scripts/pipeline/README.md#an-owed-re-pull)).
+
 **Never edit one by hand.** Re-run the step through its target, which
 rewrites the record; hand edits are what the record exists to catch. Two
 exceptions. One is a change to how an input is hashed: that commit re-keys the

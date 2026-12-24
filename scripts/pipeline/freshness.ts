@@ -16,9 +16,33 @@ import {
   describesItself, type BuildStep, type ManualStep, type OutputClaims, type ResolvedStep,
 } from './step-table/step-table-pure';
 
+/** One reason a step is stale. `not-owed`: its record owes a re-pull for a request that has moved back to the pulled one. */
+export type Change =
+  | { readonly kind: 'file'; readonly path: string }
+  | { readonly kind: 'no-stamp' | 'unreadable-stamp' | 'query' | 'request' | 'not-owed' };
+
+export function describeChange(change: Change): string {
+  switch (change.kind) {
+    case 'file': return change.path;
+    case 'no-stamp': return '(no stamp)';
+    case 'unreadable-stamp': return '(unreadable stamp)';
+    case 'query': return '(query)';
+    case 'request': return '(request)';
+    case 'not-owed': return '(owed, but the request is the pulled one)';
+  }
+}
+
 export type Freshness =
   | { readonly kind: 'fresh' }
-  | { readonly kind: 'stale'; readonly changed: readonly string[] };
+  | { readonly kind: 'stale'; readonly changed: readonly Change[] };
+
+/** A re-pull put off while its archive is down: the request accepted without answers, and the ticket that owes it. See README.md#an-owed-re-pull. */
+export interface OwedPull {
+  readonly request: string;
+  readonly bead: string;
+}
+
+export type ManualFreshness = Freshness | { readonly kind: 'owed'; readonly bead: string };
 
 interface RecordFields {
   readonly stamp: Stamp;
@@ -35,6 +59,7 @@ export type ManualRecord =
     readonly query: string;
     readonly answeredBy: readonly string[];
     readonly release?: string;
+    readonly owed?: OwedPull;
   } & RecordFields);
 
 export type ManualRead =
@@ -58,7 +83,9 @@ export function stampedOutputs(outputs: OutputClaims): string[] {
   return [...outputs.files, ...stampedMembers(outputs.families)];
 }
 
-function verdict(changed: readonly string[]): Freshness {
+const fileChanges = (paths: readonly string[]): Change[] => paths.map((path) => ({ kind: 'file', path }));
+
+function verdict(changed: readonly Change[]): Freshness {
   return changed.length === 0 ? { kind: 'fresh' } : { kind: 'stale', changed };
 }
 
@@ -78,16 +105,19 @@ export interface BuildFreshness {
 export function buildFreshness(step: BuildStep, resolved: ResolvedStep, tree: PipelineTree): BuildFreshness {
   const inputs = inputHashes([...resolved.reads], tree.root);
   const stamp = readStamp(tree.buildStamp(step.name));
-  if (stamp === null) return { inputs, freshness: { kind: 'stale', changed: ['(no stamp)'] } };
+  if (stamp === null) return { inputs, freshness: { kind: 'stale', changed: [{ kind: 'no-stamp' }] } };
   const keys = new Set([...Object.keys(inputs), ...Object.keys(stamp.inputs)]);
   const changed = [...[...keys].filter((k) => inputs[k] !== stamp.inputs[k]), ...stampChanges(stamp, resolved.outputs, tree)];
-  return { inputs, freshness: verdict(changed) };
+  return { inputs, freshness: verdict(fileChanges(changed)) };
 }
 
 const isStrings = (value: unknown): value is string[] => Array.isArray(value) && value.every((v) => typeof v === 'string');
 const optionalString = (value: unknown): string | undefined => (typeof value === 'string' ? value : undefined);
 const isRecordedReads = (value: unknown): value is RecordedReads => typeof value === 'object' && value !== null
   && typeof (value as Partial<RecordedReads>).listings === 'object' && typeof (value as Partial<RecordedReads>).probes === 'object';
+
+const isOwedPull = (value: unknown): value is OwedPull => typeof value === 'object' && value !== null
+  && typeof (value as Partial<OwedPull>).request === 'string' && typeof (value as Partial<OwedPull>).bead === 'string';
 
 export function readManualRecord(step: ManualStep, stampFile: string): ManualRead {
   const json = readStampJson(stampFile);
@@ -97,10 +127,11 @@ export function readManualRecord(step: ManualStep, stampFile: string): ManualRea
   if (stamp === null || !isStrings(requestFrom) || (recorded !== undefined && !isRecordedReads(recorded))) return { kind: 'unreadable' };
   const projected = { stamp, recorded, request: optionalString(json.request), requestFrom };
   if (step.kind === 'bake') return { kind: 'read', record: { kind: 'bake', ...projected } };
-  if (typeof json.query !== 'string' || !isStrings(answeredBy)) return { kind: 'unreadable' };
+  const { owed } = json;
+  if (typeof json.query !== 'string' || !isStrings(answeredBy) || (owed !== undefined && !isOwedPull(owed))) return { kind: 'unreadable' };
   return {
     kind: 'read',
-    record: { kind: 'pull', query: json.query, answeredBy, release: optionalString(json.release), ...projected },
+    record: { kind: 'pull', query: json.query, answeredBy, release: optionalString(json.release), owed, ...projected },
   };
 }
 
@@ -144,18 +175,25 @@ export function manualDescription(step: ManualStep, tree: PipelineTree): Descrip
   return describesItself(step) ? describeStep(step, tree) : null;
 }
 
-export function manualFreshness(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): Freshness {
+export const mayOwe = (step: ManualStep): boolean => step.kind === 'pull' && step.owable === true;
+
+export function manualFreshness(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): ManualFreshness {
   const read = readManualRecord(step, tree.manualStamp(step.name));
-  if (read.kind !== 'read') return { kind: 'stale', changed: [`(${read.kind === 'absent' ? 'no' : 'unreadable'} stamp)`] };
+  if (read.kind !== 'read') return { kind: 'stale', changed: [{ kind: read.kind === 'absent' ? 'no-stamp' : 'unreadable-stamp' }] };
   const { record } = read;
-  const changed = [
+  const changed = fileChanges([
     ...changedSince(record.stamp.inputs, inputHashes, tree.root),
     ...stampChanges(record.stamp, outputs, tree),
     ...(record.recorded ? recordedChanges(record.recorded, tree.root) : []),
-  ];
-  if (now !== null) {
-    if (now.kind === 'pull' && record.kind === 'pull' && pullQueryHash(now) !== record.query) changed.push('(query)');
-    if ((now.request ? requestHash(now.request) : undefined) !== record.request) changed.push('(request)');
+  ]);
+  if (now === null) return verdict(changed);
+  if (now.kind === 'pull' && record.kind === 'pull' && pullQueryHash(now) !== record.query) changed.push({ kind: 'query' });
+  const request = now.request ? requestHash(now.request) : undefined;
+  const owed = record.kind === 'pull' ? record.owed : undefined;
+  if (request === record.request) {
+    if (owed !== undefined) changed.push({ kind: 'not-owed' });
+    return verdict(changed);
   }
-  return verdict(changed);
+  if (owed === undefined || owed.request !== request || !mayOwe(step)) changed.push({ kind: 'request' });
+  return changed.length === 0 && owed !== undefined ? { kind: 'owed', bead: owed.bead } : verdict(changed);
 }

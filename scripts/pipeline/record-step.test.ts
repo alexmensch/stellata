@@ -12,7 +12,7 @@ import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
 import { holdLocks } from './locks';
 import { tsManualFixture } from './manual-step-fixture';
-import { recordStep, type RecordOutcome } from './record-step';
+import { owePull, recordStep, type OweOutcome, type RecordOutcome } from './record-step';
 import type { ManualStep, StepEntry } from './step-table/step-table-pure';
 
 let root: string;
@@ -52,6 +52,21 @@ report_service("ari")
 Path(${JSON.stringify(at('pull.tsv'))}).write_text("rows\\n")
 ${body}`);
   return { name: 'refresh:pull', kind: 'pull', language: 'python', entry: at('steps/pull.py'), outputs: [at('pull.tsv')] };
+}
+
+/** A pull asking for the keys in manifest.tsv, with `query` as its query text. */
+function keyed({ owable, query = 'Q', reads }: { owable?: true; query?: string; reads?: string } = {}): ManualStep {
+  write('steps/keyed.py', `
+import json, sys
+from pathlib import Path
+keys = Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split()
+if sys.argv[1:] == ["--describe"]:
+    print(json.dumps({"query": ${JSON.stringify(query)}, "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
+    sys.exit(0)
+${reads === undefined ? '' : `Path(${JSON.stringify(at(reads))}).read_text()`}
+Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
+`);
+  return { name: 'refresh:keyed', kind: 'pull', owable, language: 'python', entry: at('steps/keyed.py'), outputs: [at('keyed.tsv')] };
 }
 
 const pythonBake = (): ManualStep => ({ name: 'build:bake', kind: 'bake', describes: false, language: 'python', entry: at('steps/bake.py'), outputs: [at('baked.bin')] });
@@ -131,20 +146,11 @@ describe('recordStep', () => {
   });
 
   it('counts a file a pull reads only to derive its request through the request', async () => {
-    write('manifest.tsv', 'b\na\n');
-    write('steps/derived.py', `
-import json, sys
-from pathlib import Path
-keys = sorted(Path(${JSON.stringify(at('manifest.tsv'))}).read_text().split())
-if sys.argv[1:] == ["--describe"]:
-    print(json.dumps({"query": "Q", "services": ["simbad"], "request": keys, "requestFrom": ["manifest.tsv"]}))
-    sys.exit(0)
-Path(${JSON.stringify(at('derived.tsv'))}).write_text("\\n".join(keys))
-`);
-    const step: ManualStep = { name: 'refresh:derived', kind: 'pull', language: 'python', entry: at('steps/derived.py'), outputs: [at('derived.tsv')] };
+    write('manifest.tsv', 'a\nb\n');
+    const step = keyed();
     await record([step], step.name);
     expect(stamp(step.name)).toMatchObject({ inputs: {}, request: requestHash(['a', 'b']), requestFrom: ['manifest.tsv'] });
-    write('manifest.tsv', 'a\nb\n');
+    write('manifest.tsv', 'a b\n\n');
     expect(fresh(step)).toBe('fresh');
   });
 
@@ -181,7 +187,7 @@ export function main(): void { writeFileSync(${JSON.stringify(at('roster.json'))
 `,
     });
     expect((await fixture.record()).kind).toBe('recorded');
-    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: ['roster.json'] });
+    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: [{ kind: 'file', path: 'roster.json' }] });
   });
 
   it('keeps a bake\'s code among its inputs', async () => {
@@ -269,6 +275,95 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('clouds.json'))} })
     expect(settled).toBe(false);
     await building.release();
     expect((await recording).kind).toBe('recorded');
+  });
+});
+
+describe('owePull', () => {
+  async function owe(step: ManualStep, bead = 'x-1'): Promise<OweOutcome> {
+    const loaded = await loadTable({ steps: [step], registryFiles: [] }, { root, deriveInputs: async () => [] });
+    if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
+    return owePull(loaded, { root, step: step.name, bead, log: () => {} });
+  }
+
+  async function pulledFor(keys: string, owable?: true): Promise<ManualStep> {
+    write('manifest.tsv', keys);
+    const step = keyed({ owable });
+    await record([step], step.name);
+    return step;
+  }
+
+  it('marks a moved request owed, leaving the rest of the record, and a real run clears the mark', async () => {
+    const step = await pulledFor('a', true);
+    const pulled = stamp(step.name);
+    write('manifest.tsv', 'a b');
+    expect(await owe(step)).toEqual({ kind: 'owed' });
+    expect(stamp(step.name)).toEqual({ ...pulled, owed: { request: requestHash(['a', 'b']), bead: 'x-1' } });
+    expect(fresh(step)).toBe('owed');
+    expect((await record([step], step.name)).kind).toBe('recorded');
+    expect(stamp(step.name).owed).toBeUndefined();
+    expect(fresh(step)).toBe('fresh');
+  });
+
+  it('is marked again, under the bead it already names, for a request that moved past the accepted one', async () => {
+    const step = await pulledFor('a', true);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('manifest.tsv', 'a b c');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step, 'x-2')).toEqual({ kind: 'refused', reason: 'x-1 already owes its re-pull: use that bead' });
+    expect(await owe(step)).toEqual({ kind: 'owed' });
+    expect(fresh(step)).toBe('owed');
+  });
+
+  it('stales a mark whose request moved back to the pulled one, and the pull\'s own command clears it, pulling nothing', async () => {
+    const step = await pulledFor('a', true);
+    const pulled = stamp(step.name);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('manifest.tsv', 'a');
+    const tree = pipelineTree(root);
+    expect(manualFreshness(step, { files: [at('keyed.tsv')], families: [] }, tree, manualDescription(step, tree)))
+      .toEqual({ kind: 'stale', changed: [{ kind: 'not-owed' }] });
+    write('steps/keyed.py', readFileSync(at('steps/keyed.py'), 'utf8').replace(/^Path.*write_text.*$/m, 'sys.exit("it pulled")'));
+    expect(await record([step], step.name)).toEqual({ kind: 'settled' });
+    expect(stamp(step.name)).toEqual(pulled);
+  });
+
+  it('refuses, and stales an owed pull, when its query or its output changed too', async () => {
+    const step = await pulledFor('a', true);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    keyed({ query: 'Q2' });
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: (query)' });
+    keyed();
+    write('keyed.tsv', 'invented');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: keyed.tsv' });
+  });
+
+  it('stales an owed pull whose input moved, and refuses to owe it', async () => {
+    write('manifest.tsv', 'a');
+    write('req.tsv', 'r1');
+    const step = keyed({ owable: true, reads: 'req.tsv' });
+    await record([step], step.name);
+    write('manifest.tsv', 'a b');
+    await owe(step);
+    write('req.tsv', 'r2');
+    expect(fresh(step)).toBe('stale');
+    expect(await owe(step)).toEqual({ kind: 'refused', reason: 'its record is stale beyond its request: req.tsv' });
+  });
+
+  it('refuses a pull with no record', async () => {
+    write('manifest.tsv', 'a');
+    expect(await owe(keyed({ owable: true }))).toEqual({ kind: 'refused', reason: 'it has no readable record of a pull' });
+  });
+
+  it('refuses a fresh pull, and a pull the table does not mark owable', async () => {
+    expect(await owe(await pulledFor('a', true))).toEqual({ kind: 'refused', reason: 'it is fresh, so nothing is owed' });
+    const unmarked = await pulledFor('a');
+    write('manifest.tsv', 'a b');
+    expect(await owe(unmarked)).toEqual({ kind: 'refused', reason: 'the step table does not mark it owable' });
   });
 });
 
