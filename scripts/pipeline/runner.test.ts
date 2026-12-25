@@ -513,6 +513,15 @@ describe('runSteps — manual steps', () => {
     expect(moved.status).toBe(1);
   });
 
+  it('stales an owed pull whose answering service left its list', async () => {
+    write('manifest.txt', 'a\nb');
+    const steps = [derivedPullStep('sptype', 'sptype.tsv', 'manifest.txt', true)];
+    writeDerivedStamp('sptype', 'sptype.tsv', 'manifest.txt', ['a'], { request: requestHash(['a', 'b']), bead: 'x-1' });
+    const stampFile = pipelineTree(root).manualStamp('sptype');
+    writeFileSync(stampFile, JSON.stringify({ ...JSON.parse(readFileSync(stampFile, 'utf8')), answeredBy: ['ari'] }));
+    expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toEqual({ kind: 'stale', changed: [{ kind: 'service', name: 'ari' }] });
+  });
+
   it('stales a pull the table does not mark owable, whatever its record says is owed', async () => {
     write('manifest.txt', 'a\nb');
     const steps = [derivedPullStep('astro', 'astro.tsv', 'manifest.txt')];
