@@ -1,6 +1,5 @@
-// Reads data/binaries/multiples.tsv and promotes physical-pair
-// secondaries not in AT-HYG into first-class catalog.bin records.
-// See ./README.md#companion-promotion-from-databinariesmultiplestsv `data/binaries/multiples.tsv`.
+// Promotes the secondaries of multiples.tsv's physical pairs that no manifest record holds.
+// See ./README.md#companion-promotion-from-databinariesmultiplestsv.
 
 import {
   FLAG_BINARY_COMPANION_ONLY,
@@ -119,6 +118,9 @@ function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+/** The record the pair's primary resolved to; without one no orbit of the pair can be addressed. */
+export type AnchorRecord = 'lit' | 'no_light' | 'absent';
+
 export interface ImputeContext {
   /** False for a pair-row-primary escape: that row's Δmag spans the SUB-pair
    *  it heads, not the anchor→row separation. */
@@ -127,23 +129,23 @@ export interface ImputeContext {
    *  photometry was reached through the anchor's identifier and IS the
    *  anchor's blend. */
   readonly ownPhotometryIsAnchorBlend: boolean;
-  readonly anchorIsNoLight: boolean;
+  readonly anchor: AnchorRecord;
 }
 
 export const SECONDARY_ROW: ImputeContext = {
-  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchorIsNoLight: false,
+  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchor: 'lit',
 };
 
 // Null means no honest brightness source, and the caller drops the row —
-// except where the pair has a renderable orbit binaries.bin must keep
-// addressing: that mints a no-light record (README.md#no-light-companions).
+// except where the pair has a primary record and a renderable orbit
+// binaries.bin must keep addressing: that mints a no-light record (README.md#no-light-companions).
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchorIsNoLight }: ImputeContext = SECONDARY_ROW,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchor }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = anchorIsNoLight ? null : primary?.absmag ?? null;
+  const primaryAbsmag = anchor === 'no_light' ? null : primary?.absmag ?? null;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -171,7 +173,7 @@ export function imputeCompanionAbsmag(
     const mv = absmagFromSpectral(spectral);
     if (mv !== null) return { absmag: mv, source: 'spectral' };
   }
-  if (hasRenderableOrbit(secondary)) return { source: 'no_light' };
+  if (anchor !== 'absent' && hasRenderableOrbit(secondary)) return { source: 'no_light' };
   if (!anchorDmagApplies && primaryAbsmag !== null) {
     return { absmag: primaryAbsmag, source: 'anchor_collocated' };
   }
@@ -366,6 +368,11 @@ function registerExistingMemberForAnchorDim(
   });
 }
 
+function anchorRecord(star: NamedStar | null): AnchorRecord {
+  if (star === null) return 'absent';
+  return isNoLight(star) ? 'no_light' : 'lit';
+}
+
 function isNoLight(star: NamedStar | null): boolean {
   return star !== null && !recordHasLight(star.flags);
 }
@@ -438,7 +445,7 @@ function recurateExistingMember(
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
-    ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
+    ...SECONDARY_ROW, anchor: anchorRecord(anchorStar),
   });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecuration(imputed)) {
@@ -592,7 +599,7 @@ function promoteRow(
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
-    anchorIsNoLight: isNoLight(anchorStar),
+    anchor: anchorRecord(anchorStar),
   });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };

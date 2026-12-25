@@ -240,10 +240,11 @@ Per-row gates and resolution:
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
 - <a id="no-light-companions"></a>**No-light companions.** A row with no
-  brightness of its own (`photometry_via` is `system_inherited` or `none`), no usable
+  brightness of its own (`photometry_via` is `system_inherited` or `none`, or
+  an escape row's is its anchor's blend), no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
-  orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
+  orbit around a primary that is a record (`AnchorRecord`), mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
   `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
   `SPECTRAL_UNKNOWN` — no measurement, never the system's value. It keeps
   its position, velocity and identifiers, so its orbit and its primary's
@@ -256,7 +257,7 @@ Per-row gates and resolution:
   anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
   — a mint reused as a later cursor's anchor, or an escape row's — and then
   nothing is read off the anchor's magnitude: neither `primary + Δmag` path
-  nor the collocated fallback (`ImputeContext.anchorIsNoLight`), and anchor
+  nor the collocated fallback (`ImputeContext.anchor`), and anchor
   flux conservation skips it (`anchorMagIsCatalogued`). Counted
   `companionAnchorNoLight`, one per such cursor, pinned in the snapshot.
 - **Anchor flux conservation and blend split (post-passes).** A member whose

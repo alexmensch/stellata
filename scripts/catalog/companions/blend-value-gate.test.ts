@@ -28,14 +28,20 @@ describe.skipIf(skip)('blend-value gate', () => {
   const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
     .filter((i) => recordHasLight(columns.flags[i]) === lit);
 
-  it('withholds light from 746 components, every one a promoted companion carrying no measurement', () => {
+  it('withholds light from 744 components, every one a promoted companion carrying no measurement', () => {
     const dark = records(false);
-    expect(dark).toHaveLength(746);
+    expect(dark).toHaveLength(744);
     expect(dark.length).toBe(committedBuildCounts()['promotion.brightness.unlit']);
     for (const i of dark) {
       expect(columns.flags[i] & FLAG_BINARY_COMPANION_ONLY).toBe(FLAG_BINARY_COMPANION_ONLY);
       expect([columns.absmag[i], columns.ci[i], columns.physRadius[i]].every(Number.isNaN)).toBe(true);
     }
+  });
+
+  it('keeps a no-light record only as an end of a pair of two records', () => {
+    const addressed = new Set([...CATALOG_PAIR_ENDS.read().pairs.values()]
+      .flatMap(({ primary, secondary }) => (primary === null || secondary === null || primary === secondary ? [] : [primary, secondary])));
+    expect(records(false).filter((i) => !addressed.has(i))).toEqual([]);
   });
 
   it('gives every lit record a measured magnitude', () => {

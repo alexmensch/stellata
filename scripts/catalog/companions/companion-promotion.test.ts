@@ -234,6 +234,16 @@ describe('imputeCompanionAbsmag', () => {
     expect(imputeCompanionAbsmag(unlit, { ...primary, absmag: null }, SPECTRAL_UNKNOWN)).toEqual({ source: 'no_light' });
   });
 
+  it('drops an unlit companion whose primary is no record, its orbit unaddressable (05353-0524 Ab)', () => {
+    const unlit = multiplesRow({ comp: 'Ab', absmag: null, dmag: null, photometryVia: 'none', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(unlit, { ...primary, absmag: null }, SPECTRAL_UNKNOWN, { ...SECONDARY_ROW, anchor: 'absent' })).toBeNull();
+  });
+
+  it('makes a blend-lit escape row with an orbit unlit, never its anchor\'s twin', () => {
+    const blend = multiplesRow({ comp: 'B', absmag: -3.77, dmag: null, photometryVia: 'printed_hip', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(blend, primary, SPECTRAL_UNKNOWN, { ...ESCAPE_ROW, ownPhotometryIsAnchorBlend: true })).toEqual({ source: 'no_light' });
+  });
+
   it('drops the invented twin when the pair has no renderable orbit', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: -5.47, dmag: null,
@@ -281,7 +291,7 @@ describe('imputeCompanionAbsmag', () => {
   });
 
   describe('off a no-light anchor', () => {
-    const NO_LIGHT_ANCHOR = { ...SECONDARY_ROW, anchorIsNoLight: true } as const;
+    const NO_LIGHT_ANCHOR = { ...SECONDARY_ROW, anchor: 'no_light' } as const;
 
     it('reads no Δmag off it, falling to the row own WDS magnitude', () => {
       const sec = multiplesRow({
