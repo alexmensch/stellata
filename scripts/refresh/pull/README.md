@@ -273,9 +273,11 @@ from a seeded checkpoint.
 `SIMBAD-Harvard`, then `SIMBAD-IDIA` in South Africa.** Their URLs are in
 `SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
 the status page: it answers while the TAP service does not, carries any
-outage notice and links both mirrors. **SIMBAD is down only when all three
-fail**, which a `tapClient(SIMBAD, …)` query that throws a transient error
-has established: it asks each in turn and logs why each was passed over.
+outage notice and links both mirrors. **SIMBAD is down when repeated queries
+each end in a transient error from all three.** `tapClient(SIMBAD, …)` asks
+each in turn, so one such error shows only that this query was not served: a
+busy mirror answers some queries and refuses others (Harvard answered 1 of 14
+on 2026-12-25).
 
 **The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
 first PR a mirror answers verifies that mirror before it lands.** CDS

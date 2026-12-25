@@ -237,10 +237,8 @@ replies.
 
 ### SIMBAD
 
-**Every SIMBAD query asks CDS, then the Harvard mirror, then the South
-African one**, so a pull that fails has tried all three. Which they are, the
-status page to check first, and when SIMBAD counts as down:
-[The TAP backend](pull/README.md#the-tap-backend).
+The services a SIMBAD pull asks, the status page to check first, and when
+SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
 
 ### Gaia TAP: synchronous endpoints only
 
