@@ -53,7 +53,7 @@ import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
-import { ComponentSlots, reHomeInnerPairs } from './post-passes/inner-rehome';
+import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
 } from './post-passes/anchor-dim';
@@ -118,7 +118,7 @@ function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
-/** The record the pair's primary resolved to; without one no orbit of the pair can be addressed. */
+/** The record the pair's orbit is drawn around (`PromoteRowContext.orbitPrimary`); without one no orbit of the pair can be addressed. */
 export type AnchorRecord = 'lit' | 'no_light' | 'absent';
 
 export interface ImputeContext {
@@ -261,6 +261,8 @@ interface PromoteRowContext {
   /** Catalog NamedStar of the local anchor primary; null when it never made it
    *  into the catalog. */
   anchorStar: NamedStar | null;
+  /** `anchorStar`, else the primary's parent component, which the runtime re-homes the pair onto. */
+  orbitPrimary: NamedStar | null;
   /** Catalog NamedStar of the WDS-root system primary — the inheritance source
    *  when the local anchor is unresolved (δ Vel CD's local primary C never
    *  promotes). */
@@ -442,7 +444,7 @@ function recurateExistingMember(
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
-    ...SECONDARY_ROW, anchor: anchorRecord(anchorStar),
+    ...SECONDARY_ROW, anchor: anchorRecord(ctx.orbitPrimary),
   });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecuration(imputed)) {
@@ -596,7 +598,7 @@ function promoteRow(
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
-    anchor: anchorRecord(anchorStar),
+    anchor: anchorRecord(ctx.orbitPrimary),
   });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
@@ -848,6 +850,8 @@ function walkCursors(
     }
     if (primaryCatalogIdx !== null) slots.claimByPrimary(cursorRoot, cursor.primary.comp, primaryCatalogIdx);
     if (isNoLight(anchorStar)) noLightAnchors++;
+    const parentIdx = parentRecordIdx(cursor.primary, slots, state.minted);
+    const orbitPrimary = anchorStar ?? (parentIdx === undefined ? null : starAt(parentIdx));
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -874,6 +878,7 @@ function walkCursors(
           row,
           anchorPrimaryRow: cursor.primary,
           anchorStar,
+          orbitPrimary,
           systemAnchorStar: rootAnchor?.star ?? null,
           anchorCatalogIdx: primaryCatalogIdx,
           position: resolved,
@@ -937,6 +942,7 @@ function promoteCursorPrimary(
       row: primary,
       anchorPrimaryRow: anchor.primaryRow,
       anchorStar: anchor.star,
+      orbitPrimary: anchor.star,
       systemAnchorStar: anchor.star,
       anchorCatalogIdx: anchor.catalogIdx,
       position,

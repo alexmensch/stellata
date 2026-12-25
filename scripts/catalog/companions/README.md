@@ -244,7 +244,8 @@ Per-row gates and resolution:
   an escape row's is its anchor's blend), no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
-  orbit around a primary that is a record (`AnchorRecord`), mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
+  orbit around a primary that is a record, or whose parent component is
+  (`PromoteRowContext.orbitPrimary`), mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
   `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
   `SPECTRAL_UNKNOWN` — no measurement, never the system's value. It keeps
   its position, velocity and identifiers, so its orbit and its primary's

@@ -10,6 +10,12 @@ import { readCatalogColumns, type CatalogColumns } from '../columns/catalog-colu
 import { PHOTOMETRY_VIA_SYSTEM_INHERITED } from './companion-promotion';
 import { readMultiplesTsv } from './multiples-row';
 import { CATALOG_PAIR_ENDS } from './record-index/catalog-pair-ends-source';
+import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
+import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
+import { PROMOTION_LINEAGE, stageFile } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
+import { streamLineageRows } from '../lineage/lineage-io';
+import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { publicFile } from '../../util/paths';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 import {
@@ -42,6 +48,14 @@ describe.skipIf(skip)('blend-value gate', () => {
     const addressed = new Set([...CATALOG_PAIR_ENDS.read().pairs.values()]
       .flatMap(({ primary, secondary }) => (primary === null || secondary === null || primary === secondary ? [] : [primary, secondary])));
     expect(records(false).filter((i) => !addressed.has(i))).toEqual([]);
+  });
+
+  it('drops a companion with a drawable orbit for want of light only where its primary is no record', () => {
+    const ends = CATALOG_PAIR_ENDS.read().pairs;
+    const dropped = new Set([...streamLineageRows(stageFile(LINEAGE_LAYOUT.current, PROMOTION_LINEAGE.stage))].filter((r) => r.code === 'promotion.dropped.no-absmag').map((r) => r.key));
+    const wrong = readMultiplesTsv().filter((row) => row.orbitRole === 'secondary' && hasRenderableOrbit(row)
+      && dropped.has(rowKeyText(MULTIPLES_ROW_KEY, row)) && ends.get(row.systemId)?.primary != null);
+    expect(wrong.map((row) => row.systemId)).toEqual([]);
   });
 
   it('gives every lit record a measured magnitude', () => {

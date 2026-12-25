@@ -43,7 +43,7 @@ An inner pair's cursor primary (Castor Ba) can carry the system's blended
 identifier — a shared Gaia source, or a shared HIP Gaia later split — so it
 resolves onto a sibling (Castor A) and the secondary bakes there instead of
 on its true parent component (B). The pass re-runs the placement against the
-parent's resolved slot — its synth record first, then `ComponentSlots` for a
+parent's resolved slot (`parentRecordIdx`) — its synth record first, then `ComponentSlots` for a
 parent that kept its own Gaia row — covering both the ρ=0 collocation and a
 measured sep+PA re-projection, and gives the secondary the parent's velocity.
 Position only: naming already resolved, and A_V across the sub-arcsec offset
