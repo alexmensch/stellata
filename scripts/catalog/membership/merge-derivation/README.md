@@ -228,10 +228,8 @@ HIP's own Gaia cross-match, whether a disposition or the rule placed the HIP
 the magnitude arm refused it, the record would ship no source while that
 source stays an unnamed magnitude-term row — one star drawn twice — so the move
 takes a binding disposition beside it keeping the entry's own TYC cross-match;
-none does today. Where the position witness binds that source on its own,
-the gates no longer refuse the Gaia move, so the rule moves the record itself
-and the HIP leaves the queue with no disposition of either kind: HIP 69894.
-HIP 36914 needs no disposition either: once IV/25's crossed HD 62153 / 62154
+none does today.
+HIP 36914 needs no disposition: once IV/25's crossed HD 62153 / 62154
 are corrected
 ([Crossed HD numbers](../../classic-ids/README.md#crossed-hd-numbers)),
 SIMBAD names its HIP2 entry by the record's own HD and the rule's position
