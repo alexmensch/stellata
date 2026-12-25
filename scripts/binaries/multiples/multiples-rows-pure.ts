@@ -83,7 +83,7 @@ interface PairSide {
 
 function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indices, letters }: PairRowsContext): PairSide {
   const athyg = athygRowFor(c, indices);
-  return { c, astrometry, own: positionPc(astrometry), athyg, keys: photometryKeys(c, indices), spectral: resolveSpect(c, athyg, letters, indices) };
+  return { c, astrometry, own: positionPc(astrometry), athyg, keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
 }
 
 type ComponentFields = Pick<
@@ -256,7 +256,7 @@ export function standaloneRow(
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
   const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
-  const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, null, letters, indices);
+  const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),

@@ -16,14 +16,14 @@ export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none
  *  holds too, so it is the system's; an ESP-ELS one is a class letter alone. */
 export const SPECT_VIA = [
   'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
-  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'athyg', 'none',
+  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'none',
 ] as const;
-/** Whose light the type was read off: a `system` type repeats the blend's, or
- *  AT-HYG's one string, on every component. */
+/** Whose light the type was read off: a `system` type repeats the blend's on
+ *  every component. */
 export const SPECT_VIA_DESCRIBES = {
   curated: 'component', simbad: 'component', msc: 'component', curated_hip: 'component',
   simbad_source: 'component', simbad_hip: 'component', simbad_gj: 'component', simbad_tyc: 'component', gspspec: 'component',
-  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system', athyg: 'system',
+  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system',
   none: null,
 } as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
 /** The V source: the shared order's tiers, the binaries-only AT-HYG row, or

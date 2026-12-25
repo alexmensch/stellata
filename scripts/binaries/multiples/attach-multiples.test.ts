@@ -11,6 +11,9 @@ import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
 import { measured } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY } from '../astrometry/routes-pure';
+import { SIMBAD_SPTYPE } from '../../catalog/spectral/simbad-sptype-source';
+import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
+import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { elements, runStage6, type PairSpec } from './stage6-fixture';
 
 const UNRESOLVED_PAIR = [UNRESOLVED_ASTROMETRY, UNRESOLVED_ASTROMETRY] as const;
@@ -55,21 +58,6 @@ describe('attachStage6 — the pair walk', () => {
     expect(bcB.distPc).toBeCloseTo(100.0, 6);
     expect(row(rows, `${W}-AB`, 'B').astrometryVia).toBe('system_inherited');
     expect(row(rows, `${W}-AB`, 'A').astrometryVia).toBe('gaia_5p');
-  });
-
-  it('prefers SIMBAD\'s per-component type over AT-HYG\'s system string (40 Eri)', () => {
-    const W = '04153-0739';
-    const { rows } = runStage6([{ pair: { wdsId: W }, ...sides('1', '2') }], indices({
-      athyg: [athygRow({ hip: 19849, gaia: '1', absmag: 4.4, spect: 'K0V' }), athygRow({ gaia: '2', absmag: 11.2, spect: 'K0V' })],
-      simbadWdsSpectra: new Map([[componentKey(W, 'A'), 'K0V'], [componentKey(W, 'B'), 'DA2.9']]),
-    }));
-    expect(rows.map((r) => [r.spect, r.spectVia])).toEqual([['K0V', 'simbad'], ['DA2.9', 'simbad']]);
-  });
-
-  it('falls back to AT-HYG\'s type, then to none', () => {
-    const athyg = indices({ athyg: [athygRow({ gaia: '10', spect: 'G2V' }), athygRow({ gaia: '20', spect: 'G2V' })] });
-    expect(runStage6([sides('10', '20')], athyg).rows.map((r) => [r.spect, r.spectVia])).toEqual([['G2V', 'athyg'], ['G2V', 'athyg']]);
-    expect([runStage6([sides('1', '2')]).rows[0]].map((r) => [r.spect, r.spectVia])).toEqual([['', 'none']]);
   });
 
   it('carries the legacy regime of each orbit route', () => {
@@ -124,11 +112,10 @@ describe('attachStage6 — photometry_via', () => {
 });
 
 describe('attachStage6 — q and the estimated elements', () => {
-  const athygPair = (primarySpect: string, secondarySpect: string | null) => indices({
-    athyg: [
-      athygRow({ gaia: '1', distPc: 10, spect: primarySpect }),
-      ...(secondarySpect === null ? [] : [athygRow({ gaia: '2', distPc: 10, spect: secondarySpect })]),
-    ],
+  const typed = (primarySpect: string, secondarySpect: string | null) => indices({
+    simbadWdsSpectra: new Map([
+      [componentKey('WDS-1', 'A'), primarySpect], ...(secondarySpect === null ? [] : [[componentKey('WDS-1', 'B'), secondarySpect] as const]),
+    ]),
   });
   const at100 = { astrometry: [measured({ parallaxMas: 100 }), measured({ parallaxMas: 100 })] as const };
   const orb6Visual = elements({ pDays: 29133.07, e: 0.5, a: measuredA(23.0), iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3 });
@@ -137,18 +124,19 @@ describe('attachStage6 — q and the estimated elements', () => {
   const unlit = { pair: { magPri: null, magSec: null }, ...sides('1', '2'), ...at100 };
 
   it('fills a visual orbit\'s q from both spectral types (α Cen)', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices({
-      simbadWdsSpectra: new Map([[componentKey('WDS-1', 'A'), 'G2V'], [componentKey('WDS-1', 'B'), 'K1V']]),
-    }));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], typed('G2V', 'K1V'));
     for (const r of rows) {
       expect(r.q).toBeCloseTo(0.4318, 4);
       expect(r.qVia).toBe('spectral_types');
     }
   });
 
-  it('reads the pair\'s magnitudes ahead of AT-HYG\'s one system type, and that type where it has none', () => {
+  it('reads the pair\'s magnitudes ahead of a type both sides share, and that type where it has none', () => {
     const orbit = { orbitVia: 'orb6' as const, elements: orb6Visual };
-    const via = (over: PairSpec) => runStage6([{ ...unlit, ...over, orbit }], athygPair('G2V', 'G2V')).rows.map((r) => r.qVia);
+    const shared = indices({ spectral: { simbad: { ...emptySimbadSpectralIndex(), bySourceId: new Map([['1', {
+      spType: 'G2V', spQual: null, otype: null, sourceId: '1', ref: sourceRowRef(SIMBAD_SPTYPE, 1),
+    }]]) } } });
+    const via = (over: PairSpec) => runStage6([{ ...unlit, ...sides('1', '1'), ...over, orbit }], shared).rows.map((r) => r.qVia);
     expect(via({ pair: { magPri: 4.4, magSec: 6.0 } })).toEqual(['magnitudes', 'magnitudes']);
     expect(via({})).toEqual(['system_type', 'system_type']);
   });
@@ -161,24 +149,24 @@ describe('attachStage6 — q and the estimated elements', () => {
   });
 
   it('keeps a q the orbit published, whatever the types would estimate', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'gaia_nss', elements: nss } }], athygPair('F0V', 'A5V'));
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'gaia_nss', elements: nss } }], typed('F0V', 'A5V'));
     expect(rows.map((r) => r.q)).toEqual([0.85, 0.85]);
   });
 
   it('leaves a visual orbit\'s q empty when nothing gives it', () => {
-    const { rows } = runStage6([{ ...unlit, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', null));
+    const { rows } = runStage6([{ ...unlit, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], typed('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([null, null]);
   });
 
   it('defaults an NSS orbit\'s q when nothing gives it, and estimates its a', () => {
     const orbit = { orbitVia: 'gaia_nss' as const, elements: elements({ pDays: 12.5, periastronRad: 0.2 }) };
-    const { rows } = runStage6([{ ...unlit, orbit }], athygPair('G2V', null));
+    const { rows } = runStage6([{ ...unlit, orbit }], typed('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([1 / 3, 1 / 3]);
     expect(rows[0].aVia).toBe('kepler_mass_estimate');
   });
 
   it('fills no q without an orbit', () => {
-    expect(runStage6([{ ...sides('1', '2'), ...at100 }], athygPair('G2V', 'K0V')).rows.map((r) => r.q)).toEqual([null, null]);
+    expect(runStage6([{ ...sides('1', '2'), ...at100 }], typed('G2V', 'K0V')).rows.map((r) => r.q)).toEqual([null, null]);
   });
 });
 

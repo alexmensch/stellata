@@ -18,25 +18,19 @@ describe('resolveSpect', () => {
     simbadWdsSpectra: new Map([[key('A'), 'G2V'], [key('B'), 'DA2']]),
     msc: { spectByComp: new Map([[key('B'), 'A6'], [key('C'), 'A6']]) },
   });
-  const row = athygRow({ spect: 'F0V' });
 
   const NOBODY: SourceLetters = new Map();
   const comp = (component: string, over: Side = {}) => resolved({ wdsId: W, component, ...over });
   const type = (spect: string, spectVia: string, massType = { spect, via: spectVia }) => ({ spect, spectVia, massType });
 
-  it('takes curated, then SIMBAD\'s component, then the MSC, then AT-HYG', () => {
-    expect(resolveSpect(comp('A'), row, NOBODY, ix)).toEqual(type('K0IV', 'curated'));
-    expect(resolveSpect(comp('B'), row, NOBODY, ix)).toEqual(type('DA2', 'simbad'));
-    expect(resolveSpect(comp('C'), row, NOBODY, ix)).toEqual(type('A6', 'msc'));
-    expect(resolveSpect(comp('D'), row, NOBODY, ix)).toEqual(type('F0V', 'athyg'));
+  it('takes curated, then SIMBAD\'s component, then the MSC, then none', () => {
+    expect(resolveSpect(comp('A'), NOBODY, ix)).toEqual(type('K0IV', 'curated'));
+    expect(resolveSpect(comp('B'), NOBODY, ix)).toEqual(type('DA2', 'simbad'));
+    expect(resolveSpect(comp('C'), NOBODY, ix)).toEqual(type('A6', 'msc'));
+    expect(resolveSpect(comp('D'), NOBODY, ix)).toEqual(type('', 'none'));
   });
 
-  it('is none with no row, and with a row stating no type', () => {
-    expect(resolveSpect(comp('D'), null, NOBODY, ix)).toEqual(type('', 'none'));
-    expect(resolveSpect(comp('D'), athygRow(), NOBODY, ix)).toEqual(type('', 'none'));
-  });
-
-  describe('the catalogue\'s order, between the MSC and AT-HYG', () => {
+  describe('the catalogue\'s order, below the MSC', () => {
     const simbadRow = (spType: string, sourceId: string | null) =>
       ({ spType, spQual: null, otype: null, sourceId, ref: sourceRowRef(SIMBAD_SPTYPE, 1) });
     const own = indices({
@@ -47,25 +41,24 @@ describe('resolveSpect', () => {
       },
     });
 
-    it('reads SIMBAD by the component\'s Gaia source, then its HIP, ahead of AT-HYG and below the MSC', () => {
-      expect(resolveSpect(comp('A', { gaiaSourceId: '7', hip: 9 }), row, NOBODY, own)).toEqual(type('K5V', 'simbad_source'));
-      expect(resolveSpect(comp('A', { hip: 9 }), row, NOBODY, own)).toEqual(type('M1V', 'simbad_hip'));
-      expect(resolveSpect(comp('C', { gaiaSourceId: '7' }), row, NOBODY, own)).toEqual(type('A6', 'msc'));
+    it('reads SIMBAD by the component\'s Gaia source, then its HIP, below the MSC', () => {
+      expect(resolveSpect(comp('A', { gaiaSourceId: '7', hip: 9 }), NOBODY, own)).toEqual(type('K5V', 'simbad_source'));
+      expect(resolveSpect(comp('A', { hip: 9 }), NOBODY, own)).toEqual(type('M1V', 'simbad_hip'));
+      expect(resolveSpect(comp('C', { gaiaSourceId: '7' }), NOBODY, own)).toEqual(type('A6', 'msc'));
     });
 
     it('never reads through an identifier copied from a sibling', () => {
       const copied = comp('B', { gaiaSourceId: '7', gaiaOrigin: inheritedFrom('A', 'partner') });
-      expect(resolveSpect(copied, null, NOBODY, own)).toEqual(type('', 'none'));
+      expect(resolveSpect(copied, NOBODY, own)).toEqual(type('', 'none'));
     });
 
-    it('takes an ESP-ELS letter as the type but never as a mass, which stays AT-HYG\'s or none', () => {
-      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), row, NOBODY, own)).toEqual(type('K', 'gspspec', { spect: 'F0V', via: 'athyg' }));
-      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), null, NOBODY, own)).toEqual(type('K', 'gspspec', { spect: '', via: 'none' }));
+    it('takes an ESP-ELS letter as the type but never as a mass', () => {
+      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), NOBODY, own)).toEqual(type('K', 'gspspec', { spect: '', via: 'none' }));
     });
 
     it('tags a type found through a source another star of the system holds as shared, its own parts apart', () => {
       const letters = (...tokens: string[]): SourceLetters => new Map([[W, new Map([['7', tokens], ['8', tokens]])]]);
-      const via = (sourceId: string, held: SourceLetters) => resolveSpect(comp('A', { gaiaSourceId: sourceId }), null, held, own).spectVia;
+      const via = (sourceId: string, held: SourceLetters) => resolveSpect(comp('A', { gaiaSourceId: sourceId }), held, own).spectVia;
       expect(via('7', letters('A', 'B'))).toBe('simbad_source_shared');
       expect(via('8', letters('A', 'B'))).toBe('gspspec_shared');
       expect(via('7', letters('A', 'Aa', 'Ab', 'AB'))).toBe('simbad_source');
@@ -78,8 +71,8 @@ describe('resolveSpect', () => {
         spectral: { simbad: { ...emptySimbadSpectralIndex(), byGj: new Map([['1', simbadRow('M1V', null)]]) } },
       });
       const held: SourceLetters = new Map([[W, new Map([['5', ['A', 'B']]])]]);
-      expect(resolveSpect(comp('A', { gaiaSourceId: '5' }), null, held, ix).spectVia).toBe('simbad_gj_shared');
-      expect(resolveSpect(comp('A', { gaiaSourceId: '6', hip: 9 }), null, held, ix).spectVia).toBe('simbad_gj');
+      expect(resolveSpect(comp('A', { gaiaSourceId: '5' }), held, ix).spectVia).toBe('simbad_gj_shared');
+      expect(resolveSpect(comp('A', { gaiaSourceId: '6', hip: 9 }), held, ix).spectVia).toBe('simbad_gj');
     });
   });
 });

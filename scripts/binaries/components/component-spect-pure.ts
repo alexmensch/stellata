@@ -67,7 +67,7 @@ function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: LitI
 export type SpectralComponent = Pick<ResolvedComponent, 'wdsId' | 'component' | 'gaia' | 'hip'>;
 
 /** README.md#the-spectral-type-cascade. `letters` is each system's sources and the components holding them. */
-export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
+export function resolveSpect(c: SpectralComponent, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
   const key = componentKey(c.wdsId, c.component);
   const full = (spect: string, spectVia: SpectVia): ResolvedSpect => ({ spect, spectVia, massType: { spect, via: spectVia } });
   const curated = indices.componentSptypeOverrides.get(key);
@@ -77,9 +77,7 @@ export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, lette
   const msc = indices.msc.spectByComp.get(key);
   if (msc) return full(msc, 'msc');
   const found = sharedOrder(c, letters, indices);
-  const inherited = athyg?.spect ?? '';
-  const inheritedVia = inherited === '' ? 'none' : 'athyg';
-  if (found === null) return full(inherited, inheritedVia);
+  if (found === null) return full('', 'none');
   const letterOnly = found.via === 'gspspec' || found.via === 'gspspec_shared';
-  return letterOnly ? { ...full(found.spect, found.via), massType: { spect: inherited, via: inheritedVia } } : full(found.spect, found.via);
+  return letterOnly ? { ...full(found.spect, found.via), massType: { spect: '', via: 'none' } } : full(found.spect, found.via);
 }

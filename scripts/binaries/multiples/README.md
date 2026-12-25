@@ -375,8 +375,7 @@ Three system-level mechanisms run at emit time:
 The `spect` column and its `spect_via` are
 [The spectral-type cascade](../components/README.md#the-spectral-type-cascade)'s.
 A mass reads the same type, except an ESP-ELS class
-letter, which says no luminosity class: such a row reads AT-HYG's string, as
-if the letter were absent.
+letter, which says no luminosity class: such a row has no type to read a mass off.
 
 `mag_pri` / `mag_sec` (and the derived `dmag`) fall back to the MSC's
 pair-side V magnitudes when the WDS row carries none — the
