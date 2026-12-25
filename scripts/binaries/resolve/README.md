@@ -356,7 +356,7 @@ match (CCDM sibling pick, predicted-secondary star match) is
 SKIPPED for them — the (ρ, θ) prediction degenerates onto the
 primary's own coordinate, so a nearest-neighbour pick can only
 coin-flip onto a sibling component's identity (1 Equ Ab once bound
-B's HIP 103569 and B's AT-HYG photometry this way). Instead,
+B's HIP 103569, and its light with it, this way). Instead,
 `propagateBlendIdentity` gives a secondary that bound nothing of
 its own the primary's gaia / hip (the AT-HYG row is Stage 3's) — the WDS blend
 convention (Castor CIA 29 lists HIP 36850 on both sides of Aa,Ab) —

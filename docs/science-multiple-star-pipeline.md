@@ -248,7 +248,7 @@ astronomer-relevant summary:
    pair walk didn't reach), with explicit per-component provenance
    columns recording which tier of each cascade above decided.
    Spectral type resolves curated → SIMBAD per-component → MSC
-   pair-side → AT-HYG per-system inherited; mass ratio `q` is the
+   pair-side → the catalogue's own order by the component's identifiers; mass ratio `q` is the
    orbit's own where Gaia NSS publishes one, then the ratio of the two
    stars' line-of-sight velocities, the MSC's masses, both spectral types
    through the same tables, and the two magnitudes
@@ -309,7 +309,7 @@ pairs) is tracked as its own follow-up.
   astrometry rides through Stage 3's Gaia-saturated branch into
   multiples.tsv; Sirius B's Gaia 5p astrometry rides through the
   default tier. Both components emit per their own spectral type
-  (SIMBAD: A0V + DA1.9), not the inherited AT-HYG "A0m+DA" string.
+  (SIMBAD: A0V + DA1.9).
 - **α Cen A-B + Proxima.** Both A and B are Gaia-saturated; both
   carry HIPs (71683, 71681) but no DR3 source_id. SIMBAD's WDS xids
   bind the HIPs per-component; Stage 3 routes both through HIP2
@@ -401,11 +401,11 @@ consume it in two complementary ways:
 
 1. **Companion promotion.** `scripts/catalog/companions/companion-promotion.ts`
    reads multiples.tsv and promotes the secondary of every physical
-   pair whose identifier isn't already in AT-HYG into a first-class
+   pair the membership manifest holds no record of into a first-class
    catalog.bin record. Position comes from the row's own Gaia 5p
    astrometry when available, otherwise from a sky-plane tangent
    projection of the primary's xyz using the published WDS sep + PA;
-   absmag is imputed from the primary's AT-HYG absmag plus the WDS
+   absmag is imputed from the primary's absmag plus the WDS
    Δmag when the row inherits its parent's photometry. Promoted
    companions ride catalog.bin with `FLAG_BINARY_COMPANION_ONLY`
    set; the renderer / picker / hover / focus stack picks them up

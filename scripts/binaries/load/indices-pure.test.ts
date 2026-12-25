@@ -29,19 +29,6 @@ function withGate(athyg: AthygRow[], hipToGaia: Map<number, string>, astrometry:
 }
 
 describe('buildIndices', () => {
-  it('builds the three AT-HYG views', () => {
-    const idx = indices({
-      athyg: [
-        athygRow({ hip: 1, tyc: '100-1-1', gaia: '111' }),
-        athygRow({ hip: 2, gaia: '222' }),
-        athygRow({ tyc: '200-2-1' }),
-      ],
-    });
-    expect([...idx.hipToAthyg.keys()]).toEqual([1, 2]);
-    expect([...idx.tycToAthyg.keys()]).toEqual(['100-1-1', '200-2-1']);
-    expect([...idx.srcToAthyg.keys()]).toEqual(['111', '222']);
-  });
-
   it('inverts the HIP cross-walk, a shared source keeping its first HIP', () => {
     expect(indices({ hipToGaia: new Map([[1, '100'], [2, '200']]) }).srcToHip).toEqual(new Map([['100', 1], ['200', 2]]));
     expect(indices({ hipToGaia: new Map([[1, '100'], [2, '100']]) }).srcToHip.get('100')).toBe(1);
@@ -92,8 +79,6 @@ describe('the magnitude gate on HIP-anchored Gaia bindings', () => {
       [athygRow({ hip: 71681, gaia: '587', vMag: 1.35 })], new Map(), [gaia5pRow({ sourceId: '587', gMag: 20.95 })],
     );
     expect(scrubbed.rows[0].gaia).toBeNull();
-    expect(idx.srcToAthyg.has('587')).toBe(false);
     expect(idx.athygGaiaMagRejected).toEqual([{ hip: 71681, sourceId: '587' }]);
-    expect(idx.hipToAthyg.has(71681)).toBe(true);
   });
 });

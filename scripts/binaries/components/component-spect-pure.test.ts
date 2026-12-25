@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { componentKey } from '../component-tokens-pure';
-import { athygRowFor, resolveSpect } from './component-spect-pure';
-import { athygRow } from '../load/load-fixture';
+import { resolveSpect } from './component-spect-pure';
 import { indices, resolved, type Side } from '../resolve/resolve-fixture';
 import type { SourceLetters } from '../resolve/components-pure';
 import { inheritedFrom } from '../multiples-record-pure';
@@ -74,19 +73,5 @@ describe('resolveSpect', () => {
       expect(resolveSpect(comp('A', { gaiaSourceId: '5' }), held, ix).spectVia).toBe('simbad_gj_shared');
       expect(resolveSpect(comp('A', { gaiaSourceId: '6', hip: 9 }), held, ix).spectVia).toBe('simbad_gj');
     });
-  });
-});
-
-describe('athygRowFor', () => {
-  const byGaia = athygRow({ gaia: '7', spect: 'G' });
-  const byHip = athygRow({ hip: 9, spect: 'H' });
-  const ix = indices({ athyg: [byGaia, byHip] });
-  const own = athygRow({ spect: 'own' });
-
-  it('takes the position-matched row, then the Gaia source\'s, then the HIP\'s', () => {
-    expect(athygRowFor(resolved({ athygRow: own, gaiaSourceId: '7', hip: 9 }), ix)).toBe(own);
-    expect(athygRowFor(resolved({ gaiaSourceId: '7', hip: 9 }), ix)).toBe(byGaia);
-    expect(athygRowFor(resolved({ gaiaSourceId: '8', hip: 9 }), ix)).toBe(byHip);
-    expect(athygRowFor(resolved({ gaiaSourceId: '8' }), ix)).toBeNull();
   });
 });

@@ -116,7 +116,7 @@ parse throws, naming file, line and column. The fixed-width WDS and ORB6
 fields read the same way, plus their own sentinels
 ([How the readers read](../../wds/README.md#how-the-readers-read)). A row that is a rejected archive record or carries no key is
 skipped: a Gaia astrometry row with no position or epoch, an AT-HYG row with
-no position, distance or absolute magnitude, a SIMBAD cross-ID with no
+no position or distance, a SIMBAD cross-ID with no
 wds_id, component or oid. A curated row missing a cell it exists to state
 throws ([Cell corrections](../../util/tsv/README.md#cell-corrections)).
 AT-HYG spells an absent identifier `0` as well as empty.

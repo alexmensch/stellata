@@ -25,15 +25,15 @@ const ATHYG_HEADER = '"id","tyc","gaia","hyg","hip","hd","hr","gl","bayer","flam
   + '"pm_src","vx","vy","vz","spect","spect_src"';
 
 describe('parseAthygRows', () => {
-  it('surfaces hip, tyc and gaia, RA in degrees', () => {
+  it('surfaces hip and gaia, RA in degrees', () => {
     const rows = parseAthygRows(...athygTable([
       ATHYG_HEADER,
       '1,"",,0,,,"","","","","",Sol,0.0,0.0,OTHER,0.0,0.000005,0.0,0.0,OTHER,-26.7,4.85,0.656,OTHER,,OTHER,,,OTHER,,,,G2 V,OTHER',
       '21,"5841-1155-1",2341871673090078592,0,2,,"","","","","",,0.0008,75.48,Hip,219.30,55.93,0.42,212.74,Hip,9.27,-1.45,1.46,Hip,,OTHER,,,Hip,,,,K0V,Hip',
     ].join('\n')));
     expect(rows).toHaveLength(2);
-    expect(rows[0]).toMatchObject({ proper: 'Sol', hip: null, tyc: null, gaia: null });
-    expect(rows[1]).toMatchObject({ hip: 2, tyc: '5841-1155-1', gaia: '2341871673090078592', absmag: -1.45, ci: 1.46 });
+    expect(rows[0]).toMatchObject({ hip: null, gaia: null });
+    expect(rows[1]).toMatchObject({ hip: 2, gaia: '2341871673090078592', distPc: 219.3, vMag: 9.27 });
     expect(rows[1].raDeg).toBeCloseTo(0.0008 * 15, 12);
     expect(rows.map((r) => sourceRowRefText(r.ref))).toEqual(['athyg:1', 'athyg:21']);
   });
@@ -43,14 +43,14 @@ describe('parseAthygRows', () => {
       ATHYG_HEADER,
       '99,"0","0",0,0,0,"","","","","",Historical,1.0,10.0,OTHER,100.0,80.0,40.0,40.0,OTHER,8.5,5.0,0.5,OTHER,,OTHER,,,OTHER,,,,K0V,Hip',
     ].join('\n')));
-    expect(rows[0]).toMatchObject({ hip: null, tyc: null, gaia: null, hd: null });
+    expect(rows[0]).toMatchObject({ hip: null, gaia: null });
   });
 
-  it('skips a row with no position or no absolute magnitude', () => {
+  it('skips a row with no position or no distance', () => {
     const rows = parseAthygRows(...athygTable([
       ATHYG_HEADER,
       '2,"",,0,,,"","","","","",,,10.0,OTHER,100.0,80.0,40.0,40.0,OTHER,8.5,5.0,,OTHER,,OTHER,,,OTHER,,,,,',
-      '3,"",,0,,,"","","","","",,1.0,10.0,OTHER,100.0,80.0,40.0,40.0,OTHER,8.5,,,OTHER,,OTHER,,,OTHER,,,,,',
+      '3,"",,0,,,"","","","","",,1.0,10.0,OTHER,,80.0,40.0,40.0,OTHER,8.5,5.0,,OTHER,,OTHER,,,OTHER,,,,,',
     ].join('\n')));
     expect(rows).toEqual([]);
   });

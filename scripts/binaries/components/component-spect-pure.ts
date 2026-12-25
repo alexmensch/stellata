@@ -1,9 +1,7 @@
-// A component's AT-HYG row and spectral type, each through its cascade, with the spect_via tag. See README.md.
+// A component's spectral type through its cascade, with the spect_via tag. See README.md.
 
 import { componentKey } from '../component-tokens-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import type { LitIndices } from './component-light';
-import type { IdentifierIndices } from '../load/indices-pure';
 import type { SpectVia } from '../multiples-record-pure';
 import { heldByAnotherStar, ownValue, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import { designationsOf } from '../astrometry/routes-pure';
@@ -11,16 +9,6 @@ import { resolveSpectralInfo } from '../../catalog/spectral/spectral-resolve';
 import type { SimbadNamespace } from '../../catalog/simbad/simbad-namespace-ladder-pure';
 import { GAIA_APSIS } from '../../catalog/record/gaia-apsis-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
-
-/** The position-matched row, then the Gaia source's, then the HIP's. */
-export function athygRowFor(c: ResolvedComponent, indices: IdentifierIndices): AthygRow | null {
-  if (c.athyg !== null) return c.athyg.value;
-  if (c.gaia !== null) {
-    const row = indices.srcToAthyg.get(c.gaia.value);
-    if (row !== undefined) return row;
-  }
-  return c.hip === null ? null : indices.hipToAthyg.get(c.hip.value) ?? null;
-}
 
 export interface ResolvedSpect {
   /** Empty when `spectVia` is `none`. */

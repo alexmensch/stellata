@@ -28,12 +28,12 @@ const MEASURED = {
   },
   'B−V': {
     gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],
-    gliese: ['GlieseRow.bMinusV'], athyg: ['AthygRow.ci'],
+    gliese: ['GlieseRow.bMinusV'],
   },
   'spectral type': {
     simbad: ['SimbadSpectralRow.spType'], simbadWds: ['IdentifierIndices.simbadWdsSpectra'], msc: ['MscLookup.spectByComp'],
     curated: ['IdentifierIndices.componentSptypeOverrides', 'SpectralSources.sptypeOverrides'], esphs: ['ApsisRow.spectraltypeEsphs'],
-    gliese: ['GlieseRow.spectral'], athyg: ['AthygRow.spect'],
+    gliese: ['GlieseRow.spectral'],
   },
   'radial velocity': { gaia: ['GaiaAstrometryRow.radialVelocityKmS'], simbad: ['SimbadValueRow.rv'] },
 } as const satisfies Record<string, Record<string, readonly string[]>>;
@@ -126,10 +126,10 @@ describe('source ranking', () => {
     const path = resolve(ROOT, 'scripts/binaries/probe.ts');
     const text = `
       import type { Hip2AstrometryRow } from '../catalog/sources/hip2-source';
-      import type { AthygRow } from './load/athyg-pure';
+      import type { GlieseRow } from '../catalog/gliese-parse-pure';
       import type { CalibratedGaiaRow } from '../catalog/distance/gaia-calibration/calibrated-row-pure';
       export const pick = (g: CalibratedGaiaRow, { plxMas }: Hip2AstrometryRow) => g.parallaxMas ?? plxMas;
-      export const colour = (g: CalibratedGaiaRow, a: AthygRow) => (g.bpMag === null ? a.ci : g.bpMag);
+      export const colour = (g: CalibratedGaiaRow, v: GlieseRow) => (g.bpMag === null ? v.bMinusV : g.bpMag);
       export const place = (g: CalibratedGaiaRow) => g.raDeg;`;
     expect([...readPipelines({ path, text }).read].flatMap(([p, fields]) => rankings(p, fields))).toEqual(['parallax | scripts/binaries/probe.ts', 'B−V | scripts/binaries/probe.ts']);
   });
