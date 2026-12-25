@@ -50,9 +50,9 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
   });
 
   it('unions onto the primaries at the record total the floor implies', () => {
-    expect(boundSourceIds.size).toBe(375_400);
+    expect(boundSourceIds.size).toBe(375_401);
     const newcomers = magnitudeTermNewcomers(selection.keptSourceIds, boundSourceIds);
-    expect(newcomers.length).toBe(598_212);
+    expect(newcomers.length).toBe(598_211);
     expect(boundSourceIds.size + newcomers.length).toBe(973_612);
   });
 
@@ -61,12 +61,12 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
     expect(committedTermRows).toBe(newcomers.length);
   });
 
-  it('keeps 331,717 sources the primaries already bind', () => {
+  it('keeps 331,718 sources the primaries already bind', () => {
     let both = 0;
     for (const sourceId of selection.keptSourceIds) {
       if (boundSourceIds.has(sourceId)) both++;
     }
-    expect(both).toBe(331_717);
+    expect(both).toBe(331_718);
   });
 
   it('reads the 5p astrometry of exactly the sources it is handed', async () => {

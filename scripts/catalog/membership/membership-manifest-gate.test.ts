@@ -39,9 +39,12 @@ import { ASTROMETRY_REQUEST_OUTPUTS } from '../astrometry-request/astrometry-req
 import { readSourceIdRequest, unrequestedBindings } from '../astrometry-request/export-astrometry-request-pure';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
 import { indexSimbadSources, positionWitness } from './binding/binding-derivation-pure';
-import { parseSimbadWdsXidsTsv } from './binding/binding-gate-pure';
+import { measuredSource, parseSimbadWdsXidsTsv, type MeasuredPositions } from './binding/binding-gate-pure';
+import { measuredPositions } from './binding/binding-evidence';
 import { SIMBAD_WDS_XIDS } from './binding/simbad-wds-xids-source';
 import { HIP2 } from '../sources/hip2-source';
+import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
+import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
 import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
@@ -75,8 +78,8 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
-const POSITIONED_ROWS = 186;
-const SIBLING_COMPANION_ROWS = 4;
+const POSITIONED_ROWS = 187;
+const SIBLING_COMPANION_ROWS = 3;
 const POSITION_DISPUTED_ROWS = 14;
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
 const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
@@ -179,10 +182,13 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   describe('the position witness', () => {
     let keptNearHip: Map<number, NearSource[]>;
     let wdsXids: ReturnType<typeof parseSimbadWdsXidsTsv>;
+    let positions: MeasuredPositions;
 
     beforeAll(async () => {
       wdsXids = parseSimbadWdsXidsTsv(SIMBAD_WDS_XIDS.read());
-      keptNearHip = (await readFloorSelection(HIP2.read().astrometry))?.keptNearHip ?? new Map();
+      const hip2 = HIP2.read().astrometry;
+      positions = measuredPositions(GAIA_ASTROMETRY.read(), hip2, GAIA_HIP_XMATCH.read().sources);
+      keptNearHip = (await readFloorSelection(hip2))?.keptNearHip ?? new Map();
     }, 180_000);
 
     // see binding/README.md#the-position-witness
@@ -193,7 +199,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
         && !disposed.has(r.hip)).map((r) => ({
         hip: r.hip!, sources: (keptNearHip.get(r.hip!) ?? []).filter((s) => onBrightness.has(s.sourceId)),
       })).filter((r) => r.sources.length > 0);
-      expect(near.filter((r) => positionWitness(r.hip, r.sources, wdsXids, null) !== null).map((r) => r.hip)).toEqual([]);
+      expect(near.filter((r) => positionWitness({ hip: r.hip, measured: measuredSource(r.hip, positions) }, r.sources, wdsXids, null) !== null).map((r) => r.hip)).toEqual([]);
       expect(near).toHaveLength(SIBLING_COMPANION_ROWS);
     });
 
@@ -201,6 +207,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       expect(manifest.filter((r) => r.hip === 37096 && r.term === 'primaries').map((r) => [r.gaiaSourceId, r.binding]))
         .toEqual([['5588312348336552576', 'position_witnessed']]);
       expect(manifest.filter((r) => r.gaiaSourceId === '5588312348336552576')).toHaveLength(1);
+    });
+
+    it('binds HIP 84102 to the star it measured, whatever letter SIMBAD gives it, drawn once', () => {
+      expect(manifest.filter((r) => r.gaiaSourceId === '1341225274729847424').map((r) => [r.hip, r.binding]))
+        .toEqual([[84102, 'position_witnessed']]);
     });
 
     it('binds the pinned rows, and queues those Gaia\'s HIP cross-match disputes', () => {

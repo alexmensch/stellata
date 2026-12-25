@@ -115,7 +115,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->208<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->29<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->207<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->29<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -232,7 +232,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->14<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.positioned -->171<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->14<!-- /count --> more
 queued as disputed, and the rest's only such source is a companion the
 sibling arm refuses (below). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -255,11 +255,13 @@ shape; their G gap is a median 0.25 mag, so on the near-equal ones which
 component carries the HIP is close to arbitrary while the drawing is right
 either way. A one-off third source is the same rule.
 
-**It never takes a source the sibling arm refuses**
-([A HIP on neither component is the system's](#a-hip-on-neither-component-is-the-systems)):
+**It never takes a source the sibling arm refuses**, on the gates' own verdict
+(`siblingOutcome`,
+[A HIP on neither component is the system's](#a-hip-on-neither-component-is-the-systems)):
 a floor source SIMBAD letters as another component than the HIP's is the
 companion, already its own record, so binding it would draw the companion
-twice. Like the other witnesses it applies only once nothing passes on its
+twice. The star the HIP measured passes that arm here too: HIP 84102's lands
+0.021″ from HIP2's position, SIMBAD letters it C, and only the blend's V refuses it. Like the other witnesses it applies only once nothing passes on its
 own, and a source it binds that another row or group also reaches **fails the
 build** (`requireNoPositionCollision`) rather than letting the collision rule
 withhold the stronger binding beside it — none today. It does not weigh the magnitude arm: the position is the witness, and G

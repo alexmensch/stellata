@@ -434,6 +434,20 @@ describe('the position witness', () => {
     ])).position?.witness).toMatchObject({ sourceId: '500', others: 0 });
   });
 
+  it('takes the star the HIP measured though the magnitude gate refuses it and SIMBAD letters it a companion', () => {
+    const measured: PositionEvidence = {
+      ...near(50, [{ sourceId: '501', gMag: 10.6, separationArcsec: 0.02 }]),
+      hipparcos: () => ({ raDeg: 10, decDeg: 0 }),
+      gaia: () => ({ raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipCrossMatch: () => '501',
+    };
+    const faint = bindingEvidence(new Map([['501', 10.6]]), WDS_XIDS, printedVOf({ hip: new Map([[50, 9.16]]) }));
+    const gate = rowGateEvidence({ tyc: '', hip: '50', gl: '' }, faint, simbad, measured);
+    expect(deriveBinding(candidates({ hip: '501' }), gate)).toMatchObject({
+      sourceId: '501', via: ['hip'], rescue: 'position', siblingOverruled: '501', rejected: [],
+    });
+  });
+
   it('leaves a row SIMBAD names a refused source for to the identity witness, confirmed or not', () => {
     const index = indexSimbadSources(new Map([['far', { oid: 0, hip: 37096, tyc: null, gj: null }]]), []);
     const unconfirmed: PositionEvidence = { ...near(37096, [fPup]), hipparcos: () => ({ raDeg: 0, decDeg: 0 }),

@@ -102,8 +102,8 @@ run's derivation moved.
 and loses precision silently as a float64, so a numeric key merges distinct
 sources without erroring.
 
-Measured 2026-12-14, the union holds 375,400 bound source_ids, 331,717 of them
-in the kept set, so 598,212 rows are the term's own and the union is 973,612
+Measured 2026-12-25, the union holds 375,401 bound source_ids, 331,718 of them
+in the kept set, so 598,211 rows are the term's own and the union is 973,612
 source_ids; the count snapshot holds the term's rows as its
 `admit.magnitude.*` codes. The record total that implies, once promotion and parking
 apply: [The record total the floor implies](#the-record-total-the-floor-implies--measured), below.
@@ -143,10 +143,10 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | term | projected | measured | now |
 |---|---|---|---|
 | `V <= 11` source_ids from the pull | 929,929 | 929,929 | <!-- count:membership-manifest/magnitudeTerm.kept -->929,929<!-- /count --> |
-| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,400 |
-| in both | 327,701 | 327,701 | 331,717 |
+| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,401 |
+| in both | 327,701 | 327,701 | 331,718 |
 | source_id union | 973,222 | 973,222 | 973,612 |
-| manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,528 |
+| manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,527 |
 | companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,664<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,452<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − 10,313 |
 | **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,059<!-- /count -->** |

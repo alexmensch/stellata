@@ -8,11 +8,13 @@ import {
   isSiblingLetterAttribution,
   measuredSource,
   rejectionOf,
+  siblingOutcome,
   weighBinding,
   type BindingEvidence,
   type GateReason,
   type GateRow,
   type MeasuredPositions,
+  type SiblingRow,
 } from './binding-gate-pure';
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { compareSourceIds, intCell } from '../../../util/tsv/table-pure';
@@ -227,11 +229,10 @@ export interface PositionEvidence extends MeasuredPositions {
 
 /** README.md#the-position-witness. */
 export function positionWitness(
-  hip: number | null, near: readonly NearSource[], wdsXids: BindingEvidence['wdsXids'], vMag: number | null,
+  row: SiblingRow, near: readonly NearSource[], wdsXids: BindingEvidence['wdsXids'], vMag: number | null,
 ): PositionWitness | null {
-  if (hip === null) return null;
   const passing = near
-    .filter((s) => !isSiblingLetterAttribution(s.sourceId, hip, wdsXids))
+    .filter((s) => siblingOutcome(s.sourceId, row, wdsXids) !== 'rejected')
     .sort((a, b) => a.gMag - b.gMag || compareSourceIds(a.sourceId, b.sourceId));
   return passing.length === 0 ? null : { ...passing[0], others: passing.length - 1, vMag };
 }
@@ -259,6 +260,7 @@ export function rowGateEvidence(
   positions: PositionEvidence,
 ): RowGateEvidence {
   const hip = intCell(row.hip);
+  const measured = measuredSource(hip, positions);
   const tycWitness = row.tyc === '' ? null : simbad.byTyc.get(row.tyc) ?? null;
   const printed = printedV({
     printed_hip: hip === null ? [] : [hip],
@@ -268,8 +270,8 @@ export function rowGateEvidence(
   return {
     hip, printedV: printed, tycWitness,
     identity: identityWitness(hip, simbad, positions, evidence.gMagOf, printed),
-    position: positionWitness(hip, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
-    measured: measuredSource(hip, positions),
+    position: positionWitness({ hip, measured }, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
+    measured,
     evidence,
   };
 }
@@ -297,12 +299,10 @@ export function deriveBinding(
   const unweighedNoPulledRow: RankedCandidate[] = [];
   const weighedNullGMag: RankedCandidate[] = [];
   let passed: RankedCandidate | null = null;
-  let overruled: string | null = null;
   for (const candidate of ranked) {
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
-    if (verdict.sibling === 'measured') overruled = candidate.sourceId;
     const reason = rejectionOf(verdict);
     if (reason !== null) rejected.push({ ...candidate, reason });
     else passed ??= candidate;
@@ -316,6 +316,8 @@ export function deriveBinding(
   const position = passed === null && named === null && taken === undefined
     ? positionRescue(ranked, rejected, gate.position) : null;
   const won = passed ?? taken ?? position?.won ?? null;
+  const overruled = won !== null && taken === undefined
+    && siblingOutcome(won.sourceId, gate, gate.evidence.wdsXids) === 'measured';
   return {
     sourceId: won?.sourceId ?? null,
     via: won?.via ?? [],
@@ -323,7 +325,7 @@ export function deriveBinding(
     rescue: position === null ? rescue?.by ?? null : 'position',
     identity: named === null ? null : gate.identity,
     position: position?.bound ?? null,
-    siblingOverruled: won !== null && won.sourceId === overruled ? overruled : null,
+    siblingOverruled: overruled ? won.sourceId : null,
     ranked, rejected, gateable, unweighedNoPulledRow, weighedNullGMag,
   };
 }

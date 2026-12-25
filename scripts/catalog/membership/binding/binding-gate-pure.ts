@@ -240,11 +240,15 @@ export function weighBinding(
   sourceId: string, row: GateRow, evidence: BindingEvidence,
 ): BindingVerdict {
   const magnitude = magnitudeOutcome(sourceId, row.printedV, evidence);
-  return { magnitude, sibling: magnitude === 'rejected' ? 'not_run' : siblingOutcome(sourceId, row, evidence) };
+  return { magnitude, sibling: magnitude === 'rejected' ? 'not_run' : siblingOutcome(sourceId, row, evidence.wdsXids) };
 }
 
-function siblingOutcome(sourceId: string, row: GateRow, evidence: BindingEvidence): SiblingOutcome {
-  if (!isSiblingLetterAttribution(sourceId, row.hip, evidence.wdsXids)) return 'consistent';
+/** What the sibling arm keys on: the row's HIP, and the source that HIP measured (`measuredSource`). */
+export type SiblingRow = Pick<GateRow, 'hip' | 'measured'>;
+
+/** Whether SIMBAD's component letters refuse a source for the row, the gates' and the position witness's alike. */
+export function siblingOutcome(sourceId: string, row: SiblingRow, wdsXids: SimbadWdsXidIndex | null): SiblingOutcome {
+  if (!isSiblingLetterAttribution(sourceId, row.hip, wdsXids)) return 'consistent';
   return sourceId === row.measured ? 'measured' : 'rejected';
 }
 
