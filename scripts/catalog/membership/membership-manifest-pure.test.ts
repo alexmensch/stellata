@@ -13,7 +13,7 @@ import type { Tycho2Row } from '../tycho2-parse';
 import { tycho2Row } from '../tycho2-fixture';
 import { GLIESE } from '../gliese-source';
 import { glieseTsv } from '../gliese-fixture';
-import { buildMembership, type MembershipResult } from './membership-manifest-pure';
+import { buildMembership, type MembershipInput, type MembershipResult } from './membership-manifest-pure';
 import { matchSpineToManifest, withRecordMoves } from './spine-match-pure';
 import {
   parseBindingDispositionsTsv,
@@ -1458,28 +1458,48 @@ describe('buildMembership — the pair rule', () => {
       .toEqual([['5-5-1', '5-5-2']]);
   });
 
-  it('binds the star a disposition gave a gate-refused HIP its own source, though SIMBAD letters the HIP the other star', () => {
+  describe('a HIP SIMBAD letters as the other star', () => {
     const wdsXids = {
       bySource: new Map([['5050', [{ wdsId: '00005+0005', component: 'B' }]]]),
       byHip: new Map([[90, [{ wdsId: '00005+0005', component: 'A' }]]]),
       primarySourceLetterByWds: new Map(),
     };
-    const lettered = (pairDispositions: typeof pairInput.pairDispositions) => buildMembership({
+    const measured = {
+      ...input.positions,
+      hipparcos: () => ({ raDeg: 10, decDeg: 0 }),
+      gaia: () => ({ raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipCrossMatch: (hip: number) => (hip === 90 ? '5050' : null),
+    };
+    const lettered = (over: Partial<MembershipInput>) => buildMembership({
       ...pairInput,
       evidence: bindingEvidence(
         new Map([['777', 14.0], ['5050', 8.6]]), wdsXids,
         printedVLookups(new Map(), pairTables.tycho2, pairTables.gliese), new Set(['888', '6060', '777', '5050']),
       ),
-      pairDispositions,
+      ...over,
     });
-    const disposed = lettered(new Map([[90, {
+    const pairDispositions = new Map([[90, {
       hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
-    }]]));
-    expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
-    expect(codes(disposed)['addition-binding.gate-sibling']).toBe(0);
-    const undisposed = lettered(new Map());
-    expect(undisposed.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'gate_refused']]);
-    expect(undisposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
+    }]]);
+
+    it('queues where nothing measured which star the HIP is', () => {
+      const queued = lettered({});
+      expect(queued.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'gate_refused']]);
+      expect(queued.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
+    });
+
+    it('binds the source its own position names, placed by the rule or by a disposition', () => {
+      expect(hip90(lettered({ positions: measured }))).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
+      const disposed = lettered({ positions: measured, pairDispositions });
+      expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
+      expect(codes(disposed)['addition-binding.sibling-measured']).toBe(1);
+    });
+
+    it('is still gated where a disposition placed it and no position names its source', () => {
+      const disposed = lettered({ pairDispositions });
+      expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: null });
+      expect(codes(disposed)['addition-binding.gate-sibling']).toBe(1);
+    });
   });
 
   it('refuses a derived-only edit on a record the pair rule moved', () => {

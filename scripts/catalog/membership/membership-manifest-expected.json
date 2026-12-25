@@ -95,7 +95,7 @@
       "membership.addition-binding.no-candidate": 1207,
       "membership.addition-binding.unconfirmed": 14,
       "membership.addition-binding.identity-witness": 58,
-      "membership.addition-binding.sibling-measured": 0,
+      "membership.addition-binding.sibling-measured": 1,
       "membership.addition-binding.positioned": 3,
       "membership.addition-binding.position-witness": 3,
       "membership.addition-binding.position-disputed": 0,

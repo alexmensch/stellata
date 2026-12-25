@@ -219,14 +219,10 @@ the other entry by 0.009 mag against a Hipparcos V that blends both.
 
 **A disposition places the record; the binding derivation still gates it.** A
 `gate_refused` row's new entry carries exactly the source the gates refused.
-Where the sibling arm refused it — SIMBAD lettering the HIP as the other
-component — the arm no longer keys on a HIP a disposition settled
-([A pair disposition names the HIP's star](../binding/README.md#a-pair-disposition-names-the-hips-star)),
-so the record binds the entry's own source. A HIP whose position names one
-entry needs no disposition for this: the rule moves it, and the sibling arm
-passes the HIP's own Gaia cross-match wherever HIP2's position names that
-source ([A HIP on neither component is the system's](../binding/README.md#a-hip-on-neither-component-is-the-systems))
-— HIP 19464 and 102396. Where
+The sibling arm passes it wherever HIP2's position names that source as the
+HIP's own Gaia cross-match, whether a disposition or the rule placed the HIP
+([A HIP on neither component is the system's](../binding/README.md#a-hip-on-neither-component-is-the-systems)):
+36 Oph B, HIP 19464 and 102396. Where
 the magnitude arm refused it, the record would ship no source while that
 source stays an unnamed magnitude-term row — one star drawn twice — so the move
 takes a binding disposition beside it keeping the entry's own TYC cross-match;
