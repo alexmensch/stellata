@@ -1,10 +1,10 @@
 // The multiples.tsv record and its closed value sets, apart from the file's codec. See README.md#files-in-this-area.
 
-import { isComponentToken } from './component-tokens-pure';
+import { isComponentToken, primaryLine } from './component-tokens-pure';
 
 export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
-  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
+  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
   'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'athyg_position', 'unresolved', 'system_inherited',
@@ -59,6 +59,19 @@ export const OWN: IdOrigin = Object.freeze({ kind: 'own' });
 
 export function inheritedFrom(from: string, how: InheritanceKind): IdOrigin {
   return Object.freeze({ kind: 'inherited', from, how });
+}
+
+/** Whether a copy of each kind names a star other than its donor's: a letter smear is one star, a parent's is its primary line's alone. */
+const COPIES_ANOTHER_STAR: Record<InheritanceKind, (from: string, token: string) => boolean> = {
+  blend: () => true,
+  partner: () => true,
+  letter: () => false,
+  parent: (from, token) => !primaryLine(from, token),
+};
+
+/** `token` carries a marked copy of another star's identifier: it is a second star, not that one. */
+export function copiesAnotherStar(origin: IdOrigin | null, token: string): boolean {
+  return origin?.kind === 'inherited' && COPIES_ANOTHER_STAR[origin.how](origin.from, token);
 }
 
 /** `own`, or `<how>:<from>` (`blend:A`, `letter:Aa`). */

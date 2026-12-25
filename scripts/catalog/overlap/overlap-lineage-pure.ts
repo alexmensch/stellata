@@ -29,7 +29,6 @@ const KNOWN_OVERLAPS = new Map([
   [namedRow('multiples:06290+2013-Aa,Ab/Ab', { other: 'multiples:06290+2013-Aa1,2/2' }), 'WDS 06290+2013: Ab of Aa,Ab and 2 of Aa1,2, companions of Aa at two levels'],
   [namedRow('multiples:08480+0308-AB/B', { other: 'multiples:08480+0308-AC/C' }), 'WDS 08480+0308: B and C, siblings of A, listed by WDS at one position'],
   [namedRow('multiples:10333+0622-AB/B', { other: 'multiples:10333+0622-AC/C' }), 'WDS 10333+0622: B and C, siblings of A'],
-  [namedRow('multiples:11221-2447-Aa,Ab/Ab', { other: 'multiples:11221-2447-Ba,Bb/Bb' }), 'WDS 11221-2447: Ab of Aa,Ab and Bb of Ba,Bb'],
   [namedRow('multiples:12114-1647-Aa,Ab/Ab', { other: 'multiples:12114-1647-Aa1,Aa2/Aa2' }), 'WDS 12114-1647: Ab of Aa,Ab and Aa2 of Aa1,Aa2, companions of Aa at two levels'],
   [namedRow('multiples:13443-5101-A,Ba/Ba', { other: 'multiples:13443-5101-A,Bb/Bb' }), 'WDS 13443-5101: Ba and Bb, siblings of A'],
   [namedRow('multiples:13527-1843-AB/B', { other: 'multiples:13527-1843-Aa,Ab/Ab' }), 'WDS 13527-1843: B of AB and Ab of Aa,Ab, companions of A at two levels'],

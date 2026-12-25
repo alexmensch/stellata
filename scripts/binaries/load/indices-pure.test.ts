@@ -24,13 +24,18 @@ function withGate(athyg: AthygRow[], hipToGaia: Map<number, string>, astrometry:
 }
 
 describe('buildIndices', () => {
-  it('pairs a Hipparcos reference letter with the gated cross-match and its distance, only where all three exist', () => {
+  it('keeps every Hipparcos reference letter, with the gated cross-match and its distance only where both exist', () => {
+    const offset = { rhoArcsec: 4.736, thetaDeg: 330 };
     const idx = indices({
       hipToGaia: new Map([[84405, '4109030160308317312'], [7, '70']]),
       hipMatchArcsec: new Map([[84405, 0.0148], [9, 0.5]]),
-      hipReferenceComponent: new Map([[84405, 'B'], [7, 'A'], [9, 'A']]),
+      hipReferenceComponent: new Map([[84405, { letter: 'B', offset }], [7, { letter: 'A', offset: null }], [9, { letter: 'A', offset: null }]]),
     });
-    expect([...idx.hipparcosReference]).toEqual([[84405, { letter: 'B', source: '4109030160308317312', matchArcsec: 0.0148 }]]);
+    expect([...idx.hipparcosReference]).toEqual([
+      [84405, { letter: 'B', offset, match: { source: '4109030160308317312', arcsec: 0.0148 } }],
+      [7, { letter: 'A', offset: null, match: null }],
+      [9, { letter: 'A', offset: null, match: null }],
+    ]);
   });
 
   it('builds the three AT-HYG views', () => {

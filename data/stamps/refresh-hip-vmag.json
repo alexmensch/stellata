@@ -1,9 +1,9 @@
 {
   "inputs": {},
   "outputs": {
-    "data/hipparcos/hip_main_vmag.tsv": "9f194ac92bfafc84f079efbca63e30c19ab7da74"
+    "data/hipparcos/hip_main_vmag.tsv": "3fc4c77f1b17a930df23ae8bb3acb28012777deb"
   },
-  "query": "f37a60935b3e3859e4022076c3d65e1632ae3c91",
+  "query": "11de00b1b7a9ff018b2c27deb53902fddc9666b6",
   "answeredBy": [
     "CfA"
   ],

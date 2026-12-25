@@ -141,7 +141,7 @@ export function routePairs(pairs: readonly DecomposedPair[], indices: Identifier
   const routed = components.map((c) => routeAstrometry(c, c.gaia === null ? null : minRho.get(c.gaia.value) ?? null, indices));
   const athygRows = components.map((c) => c.athyg);
   const fallback = pairPositionMatches(pairs, athygMatchStars(athyg), {
-    skip: (i) => routed[i].astrometryVia !== 'unresolved',
+    skip: (i) => routed[i].astrometryVia !== 'unresolved', guardSiblingHips: true,
   });
   for (const m of fallback.matches) {
     const synth = fromAthygPosition(athyg[m.starIdx]);

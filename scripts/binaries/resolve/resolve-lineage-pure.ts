@@ -1,6 +1,6 @@
 // Stage 2's decisions per WDS component as the resolve lineage stage: its tier, each candidate a Stage 2 gate refused, its part in each audit verdict. See README.md#resolve-lineage.
 
-import { HIPPARCOS_REFERENCE_MATCH_ARCSEC } from './sibling-identity-pure';
+import { OWNER_RANKS } from './assignment/star-assignment-pure';
 import {
   foldStageLines, lineageLineCode, lineageLineParams, parseParams, stageLines, stageRow,
   type LineageLine, type LineageParams, type LineageRow,
@@ -8,16 +8,18 @@ import {
 import {
   kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
-import { textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
+import { componentKey } from '../component-tokens-pure';
+import type { SimbadWdsXid } from '../load/simbad-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
 import { componentRowKey as rowKey } from '../multiples-row-key-pure';
 import {
   BINDING_SHAPES, BINDING_VERDICTS, VERDICT_PARTS, bindingIntegrityCounts,
   type BindingShape, type BindingVerdictKind, type VerdictPart, type VerdictTouch,
 } from './binding-audit/binding-audit-pure';
-import { STAGE2_GATES, type Stage2Gate } from './components-pure';
+import type { Stage2Gate } from './components-pure';
 import { componentSides, resolveViaOf, valueOf, type ResolvedComponent } from './components-pure';
 import type { Stage2Result } from './resolve-pairs';
 import { RESOLVE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
@@ -33,19 +35,24 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
   ccdm_hip: 'The component\'s Gaia source came through a CCDM sibling HIP near its WDS position.',
   position_pm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.',
   position_nopm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating no proper motion.',
+  position_reassigned: 'The component\'s Gaia source is one no route found for it, which the star-to-letter assignment places on this component by a measured position.',
   unresolved: 'The component has no Gaia source: every tier missed, or the audit unbound it.',
 };
 
 const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
   orb6_hip_off_coord: 'An ORB6 HIP refused before any tier: its position sits over 5′ from the pair\'s WDS coordinate.',
-  manifest_hip_sibling_claimed: 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
-  ccdm_sibling_owned: 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
-  position_match_sibling_claimed: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
-  hip_of_disjoint_star: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
-  hip_manifest_elsewhere: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
-  hip_not_hipparcos_reference: `A HIP refused after the audit: Hipparcos's own record names another letter as the component its astrometry refers to, Gaia's HIP cross-match lands on that letter's source within ${HIPPARCOS_REFERENCE_MATCH_ARCSEC}″, and no other letter holds the source; the HIP and its HD move to the letter holding it.`,
-  position_match_primary_source: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+  star_of_other_letter: 'A star, or the HIP beside the component\'s own source, that a Stage 2 route or propagation found for the component refused: the star-to-letter assignment gives it to another letter of the system.',
 };
+
+/** Stage 2's per-route sibling gates, replaced by the star-to-letter assignment. */
+const RETIRED_GATES = {
+  'refused.manifest-hip-sibling-claimed': 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
+  'refused.ccdm-sibling-owned': 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
+  'refused.position-match-sibling-claimed': 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
+  'refused.hip-of-disjoint-star': 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
+  'refused.hip-manifest-elsewhere': 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  'refused.position-match-primary-source': 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+} as const;
 
 const SHAPE_TEXT: Record<BindingShape, string> = {
   source_letters: 'One Gaia source bound to hierarchy-disjoint letters',
@@ -54,7 +61,7 @@ const SHAPE_TEXT: Record<BindingShape, string> = {
 
 const VERDICT_TEXT: Record<BindingVerdictKind, string> = {
   geometric: 'arbitrated by WDS pair geometry',
-  identity_refuted: 'settled by SIMBAD\'s per-component cross-IDs',
+  assigned: 'settled by the star-to-letter assignment, which decided one of them',
   unbound_ambiguous: 'with no decisive candidate',
   skipped_no_reference: 'left as bound: no uncontested astrometric reference letter',
   skipped_photocentre_blend: 'left as bound: a photocentre blend',
@@ -88,16 +95,41 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   const { shape, verdict } = AUDIT_CODES.get(branch)!;
   const part = branch.slice(branch.lastIndexOf('.') + 1) as VerdictPart;
   const description = `${SHAPE_TEXT[shape]}, ${VERDICT_TEXT[verdict]}; ${PART_TEXT[part]}`;
-  return part === 'refused' ? refusalCode(description) : outcomeCode(description);
+  const code = part === 'refused' ? refusalCode(description) : outcomeCode(description);
+  return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
 const RETIRED_7_2_10 = retired('7.2.10');
+const RETIRED_7_3_8 = retired('7.3.8');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
-  ...taggedCodes('refused.', STAGE2_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
-  'refused.hip-not-hipparcos-reference': withParams(refusalCode(GATE_DESCRIPTIONS.hip_not_hipparcos_reference), { hip: textParam() }),
+  'tier.position-reassigned': withParams(outcomeCode(TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
+  'refused.orb6-hip-off-coord': refusalCode(GATE_DESCRIPTIONS.orb6_hip_off_coord),
+  'refused.star-of-other-letter': withParams(refusalCode(GATE_DESCRIPTIONS.star_of_other_letter), {
+    gaia: optional(textParam()), hip: optional(textParam()), owner: textParam(), rank: enumParam(OWNER_RANKS),
+    route: textParam(),
+  }),
+  'hip.hipparcos-letter-unconfirmed': withParams(outcomeCode(
+    'The component\'s HIP is Hipparcos\'s reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS\'s.',
+  ), { hip: textParam(), letter: textParam() }),
+  'copy.donor-holds-another': withParams(outcomeCode(
+    'The component\'s Gaia source was bound as a copy of the star of a letter that holds a different source: two stars under one blend group, so the source is the component\'s own.',
+  ), { gaia: textParam() }),
+  'simbad.displaced': withParams(outcomeCode(
+    'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps: its source is bound to a component all the same, and it has no row of its own.',
+  ), { gaia: optional(textParam()), hip: optional(textParam()) }),
+  'simbad.unheld': withParams(outcomeCode(
+    'A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.',
+  ), { gaia: textParam(), hip: optional(textParam()) }),
+  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED_7_3_8)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
+  'refused.hip-not-hipparcos-reference': withParams(refusalCode(
+    'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
+    RETIRED_7_3_8,
+  ), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
+  'audit.source-letters.identity-refuted.won': outcomeCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', RETIRED_7_3_8),
+  'audit.source-letters.identity-refuted.refused': refusalCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', RETIRED_7_3_8),
   'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
 });
@@ -128,13 +160,37 @@ export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): L
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches'>): Generator<LineageRow> {
+type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> };
+
+export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
   }
   for (const r of result.refusals) {
-    const params = r.gate === 'position_match_primary_source' ? idParams(r.sourceId, null) : idParams(null, r.hip);
-    yield stageRow(RESOLVE_CODES, rowKey(r.pair, r.component), `refused.${kebab(r.gate)}`, params, []);
+    const key = rowKey(r.pair, r.component);
+    if (r.gate === 'orb6_hip_off_coord') {
+      yield stageRow(RESOLVE_CODES, key, 'refused.orb6-hip-off-coord', idParams(null, r.hip), []);
+      continue;
+    }
+    yield stageRow(RESOLVE_CODES, key, 'refused.star-of-other-letter', {
+      ...idParams(r.gaia, r.hip), owner: r.owner.letter, rank: r.owner.rank, route: r.route,
+    }, []);
+  }
+  for (const u of result.unconfirmedHips) {
+    yield stageRow(RESOLVE_CODES, rowKey(u.pair, u.component), 'hip.hipparcos-letter-unconfirmed', {
+      hip: hipDesignation(u.hip), letter: u.letter,
+    }, []);
+  }
+  const bound = new Set(componentSides(result.pairs).flatMap(({ component: c }) => (c.gaia === null ? [] : [`${c.wdsId}\t${c.gaia.value}`])));
+  const isBound = (x: SimbadWdsXid) => x.gaiaSourceId === null || bound.has(`${x.wdsId}\t${x.gaiaSourceId}`);
+  const simbadRow = (x: SimbadWdsXid, code: 'simbad.unheld' | 'simbad.displaced') => stageRow(
+    RESOLVE_CODES, rowKey({ wdsId: x.wdsId, components: `_${x.component}` }, x.component), code, idParams(x.gaiaSourceId, x.hip), [],
+  );
+  for (const x of result.simbad.displaced) yield simbadRow(x, isBound(x) ? 'simbad.displaced' : 'simbad.unheld');
+  const onPairRows = new Set(componentSides(result.pairs).map(({ component: c }) => componentKey(c.wdsId, c.component)));
+  for (const [key, x] of result.simbad.xids) if (onPairRows.has(key) && !isBound(x)) yield simbadRow(x, 'simbad.unheld');
+  for (const c of result.splitCopies) {
+    yield stageRow(RESOLVE_CODES, rowKey(c.pair, c.component), 'copy.donor-holds-another', { gaia: c.gaia }, []);
   }
   for (const t of result.touches) {
     const branch = auditBranch(t.verdict.shape, t.verdict.verdict, t.part);
@@ -142,7 +198,7 @@ export function* resolveLineageRows(result: Pick<Stage2Result, 'pairs' | 'refusa
   }
 }
 
-export function resolveLineageLines(result: Pick<Stage2Result, 'pairs' | 'refusals' | 'touches'>): LineageLine[] {
+export function resolveLineageLines(result: LineageInputs): LineageLine[] {
   return stageLines(RESOLVE_CODES, resolveLineageRows(result));
 }
 
@@ -161,13 +217,8 @@ export function resolveCounts(lines: readonly LineageLine[]) {
     verdicts.set(`${wds}\t${audit.shape}\t${contested}`, audit);
   }
   return {
-    manifest_hip_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.manifest-hip-sibling-claimed')],
-    ccdm_sibling_owned_rejected: perCode[RESOLVE_CODES.liveCode('refused.ccdm-sibling-owned')],
-    position_match_sibling_claimed_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-sibling-claimed')],
-    hip_of_disjoint_star_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-of-disjoint-star')],
-    hip_manifest_elsewhere_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-manifest-elsewhere')],
-    hip_not_hipparcos_reference_rejected: perCode[RESOLVE_CODES.liveCode('refused.hip-not-hipparcos-reference')],
-    position_match_primary_source_rejected: perCode[RESOLVE_CODES.liveCode('refused.position-match-primary-source')],
+    star_of_other_letter_rejected: perCode[RESOLVE_CODES.liveCode('refused.star-of-other-letter')],
+    hip_hipparcos_letter_unconfirmed: perCode[RESOLVE_CODES.liveCode('hip.hipparcos-letter-unconfirmed')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };
 }
@@ -178,30 +229,22 @@ function conflictRows(wds: string, what: string, rows: readonly (readonly [strin
   return rows.map(([components, comp]) => [rowKey({ wdsId: wds, components }, comp), what]);
 }
 
-const AMBIGUOUS_LETTER_SOURCES = new Map([
-  ...conflictRows('10444-6000', 'Aa on two Gaia sources, neither decisive against its offset from A', [
-    'Aa,Ab', 'Aa,Ac', 'Aa,Ad', 'Aa,E', 'Aa,F', 'Aa,G', 'Aa,H', 'Aa,I', 'Aa,J', 'Aa,K',
-    'Aa,L', 'Aa,M', 'Aa,N', 'Aa,O', 'Aa,P', 'Aa,Q', 'Aa,R', 'Aa,S', 'Aa,T', 'Aa,U',
-  ].map((components) => [components, 'Aa'] as const)),
-  ...conflictRows('06156+6609', 'BC on two Gaia sources, neither decisive against its offset from A', [['A,BC', 'BC'], ['BC,D', 'BC']]),
-  ...conflictRows('18386+3046', 'C on two Gaia sources, neither decisive against its offset from A', [['AC', 'C'], ['CD', 'C']]),
-]);
-
 const AMBIGUOUS_SOURCE_LETTERS = new Map([
-  ...conflictRows('13401-6033', 'B and Cb on one Gaia source, neither decisive against its offset from Ca', [
-    ['AB', 'B'], ['B,Ca', 'B'], ['Ca,Cb', 'Cb'],
-  ]),
-  ...conflictRows('20588-0921', 'C and D on one Gaia source, neither decisive against its offset from A', [
-    ['AB,C', 'C'], ['CE', 'C'], ['AB,D', 'D'], ['DE', 'D'], ['DF', 'D'],
-  ]),
   ...conflictRows('01516+8022', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['AC', 'C']]),
   ...conflictRows('07366-1429', 'O and T on one Gaia source, neither decisive against its offset from A', [['AT', 'T'], ['GO', 'O']]),
-  ...conflictRows('20401-2852', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['BC', 'C']]),
 ]);
 
 const AMBIGUOUS_HOLDS = 'no component loses its Gaia source to an ambiguous binding-integrity verdict but the rows named';
 
+const UNHELD_SIMBAD_STARS = new Map([
+  ...conflictRows('18509+2058', 'C\'s source, WDS and SIMBAD lettering A and C opposite ways', [['_C', 'C']]),
+  ...conflictRows('03400+6352', 'B\'s source, SIMBAD giving B and BC a source each and the assignment both to B', [['_B', 'B']]),
+]);
+
 export const RESOLVE_INVARIANTS: readonly LineageInvariant[] = [
-  namedExceptionsInvariant(RESOLVE_CODES, 'audit.letter-sources.unbound-ambiguous.refused', AMBIGUOUS_HOLDS, AMBIGUOUS_LETTER_SOURCES),
+  namedExceptionsInvariant(
+    RESOLVE_CODES, 'simbad.unheld', 'every Gaia source SIMBAD lists in a system is bound to a component of it but the rows named', UNHELD_SIMBAD_STARS,
+  ),
+  lineageInvariant(RESOLVE_CODES, 'audit.letter-sources.unbound-ambiguous.refused', 'no letter loses its Gaia source to an ambiguous binding-integrity verdict over two', NO_EXCEPTIONS),
   namedExceptionsInvariant(RESOLVE_CODES, 'audit.source-letters.unbound-ambiguous.refused', AMBIGUOUS_HOLDS, AMBIGUOUS_SOURCE_LETTERS),
 ];

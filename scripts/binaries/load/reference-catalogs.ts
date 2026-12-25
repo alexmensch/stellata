@@ -8,6 +8,7 @@ import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { HIP_CCDM } from '../../catalog/multiplicity/hip-ccdm-source';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
+import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
 import { SIMBAD_WDS_XIDS } from '../../catalog/membership/binding/simbad-wds-xids-source';
 import { bandCheck, type RowBand } from '../../refresh/pull/gates-pure';
@@ -75,7 +76,7 @@ export interface Stage1Inputs {
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
-  readonly hipReferenceComponent: ReadonlyMap<number, string>;
+  readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
