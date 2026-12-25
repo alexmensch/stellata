@@ -64,18 +64,17 @@ blend it is part of: q is 0.5 where both sides wear it, and off by the
 companion's light where the primary has its own.
 Only the secondary's is asked, since a blend's type is mostly its primary's.
 
-Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 199 orbit pairs with
-both types and magnitudes, joined as the build joins them (2026-12-23):
+Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 116 orbit pairs with
+both types and magnitudes, joined as the build joins them (2026-12-25):
 
 | Secondary's type | Pairs | Types | Magnitudes | MSC masses |
 | --- | --- | --- | --- | --- |
-| its own | 89 | 0.018 | 0.021 | 0.004 |
+| its own | 87 | 0.017 | 0.022 | 0.004 |
 | through a shared Gaia source | 29 | 0.111 | 0.068 | 0.009 |
-| AT-HYG's | 81 | 0.040 | 0.014 | 0.002 |
 
 The MSC's figure is partly circular, since code `q` masses come from the same
-velocities: over the 34 pairs it codes `v` or `a` on both sides, 0.014 against the
-magnitudes' 0.020. All 199 are double-lined, so the table says nothing of a
+velocities: over 34 double-lined pairs it codes `v` or `a` on both sides, 0.014 against the
+magnitudes' 0.020. All 116 are double-lined, so the table says nothing of a
 faint companion's pair. Magnitudes misread an evolved star, whose light says more mass than it
 has (Polaris Ab: 0.33, against the MSC's 0.11), and are not corrected for dust.
 
