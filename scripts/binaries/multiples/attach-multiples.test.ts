@@ -5,7 +5,7 @@ import { pairLabel } from '../build-log-pure';
 import { componentKey } from '../component-tokens-pure';
 import { gaia5pRow } from '../load/load-fixture';
 import { mscPairKey } from '../load/msc-pure';
-import { ORBIT_VIA_ON_FILE, type MultiplesRecord, SPECT_VIA } from '../multiples-record-pure';
+import { ORBIT_VIA_ON_FILE, OWN, inheritedFrom, type IdOrigin, type MultiplesRecord, SPECT_VIA } from '../multiples-record-pure';
 import { astrometryMap, indices, sourced, xid } from '../resolve/resolve-fixture';
 import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
@@ -45,6 +45,13 @@ describe('attachStage6 — the pair walk', () => {
   it('takes each side\'s HD from the manifest record bound to its own source (53 Aqr)', () => {
     const { rows } = runStage6([sides('1', '2')], indices({ manifestHds: { bySource: new Map([['1', 212698], ['2', 212697]]) } }));
     expect(rows.map((r) => r.hd)).toEqual([212698, 212697]);
+  });
+
+  it('names each side by its own HIP, and never by one copied from its primary', () => {
+    const names = new Map([[1, 'Mizar']]);
+    const named = (hipOrigin: IdOrigin) => runStage6([{ primary: { hip: 1 }, secondary: { hip: 1, hipOrigin } }], indices(), new Map(), names).rows.map((r) => r.name);
+    expect(named(inheritedFrom('A', 'partner'))).toEqual(['Mizar', '']);
+    expect(named(OWN)).toEqual(['Mizar', 'Mizar']);
   });
 
   it('places a pair with no position of its own at the system anchor (40 Eri BC)', () => {

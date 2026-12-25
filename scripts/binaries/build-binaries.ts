@@ -2,6 +2,8 @@
 
 import { emitArtifacts } from '../util/emit-artifacts';
 import { countSnapshotCheck } from '../util/snapshot-check';
+import { WGSN_NAMES } from '../catalog/naming/wgsn-names-tsv';
+import { readArtifact } from '../util/sources/source';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
 import { stepInputHashes } from '../util/step-input-hashes';
 import type { FileHashes } from '../util/build-stamp';
@@ -18,6 +20,7 @@ import {
   ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,
 } from './astrometry/astrometry-lineage-pure';
 import { stage3Report } from './astrometry/stage3-report-pure';
+import { approvedNamesByHip } from './components/component-name-pure';
 import { lightKeys, loadComponentLight, type LitIndices } from './components/component-light';
 import { loadReferenceCatalogs, type ReferenceCatalogs } from './load/reference-catalogs';
 import { stage1Report } from './load/stage1-report-pure';
@@ -66,7 +69,9 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const masses = pairMasses(astrometry.pairs, indices);
   const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
   for (const line of stage5Report(optical)) log(line);
-  const multiples = attachStage6(astrometry, orbits, optical, { indices, simbadWdsXids: reference.simbadWdsXids });
+  const multiples = attachStage6(astrometry, orbits, optical, {
+    indices, simbadWdsXids: reference.simbadWdsXids, names: approvedNamesByHip(readArtifact(WGSN_NAMES)),
+  });
   for (const line of stage6Report(multiples)) log(line);
   return { reference, resolved, astrometry, orbits, optical, multiples };
 }

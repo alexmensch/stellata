@@ -3,12 +3,12 @@
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
-import { athygRowFor, resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
+import { componentName, type ApprovedNames } from '../components/component-name-pure';
+import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
@@ -76,14 +76,12 @@ interface PairSide {
   readonly c: ResolvedComponent;
   readonly astrometry: ComponentAstrometry;
   readonly own: ScenePosition | null;
-  readonly athyg: AthygRow | null;
   readonly keys: PhotometryKeys;
   readonly spectral: ResolvedSpect;
 }
 
 function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indices, letters }: PairRowsContext): PairSide {
-  const athyg = athygRowFor(c, indices);
-  return { c, astrometry, own: positionPc(astrometry), athyg, keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
+  return { c, astrometry, own: positionPc(astrometry), keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
 }
 
 type ComponentFields = Pick<
@@ -94,15 +92,15 @@ type ComponentFields = Pick<
 
 /** `primary` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, indices: LitIndices,
+  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, { indices, names }: PairRowsContext,
 ): ComponentFields {
-  const { c, astrometry, own, athyg } = side;
+  const { c, astrometry, own } = side;
   const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
   const { spect, spectVia } = side.spectral;
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
     ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
-    spect, name: athyg?.proper ?? '', source: athyg === null ? 'wds' : 'athyg', astrometryVia, spectVia,
+    spect, name: componentName(c, names), source: 'wds', astrometryVia, spectVia,
   };
 }
 
@@ -192,14 +190,18 @@ function anchorFields(
   };
 }
 
-export interface PairRowsContext {
+interface RowsContext {
   readonly indices: LitIndices;
   readonly anchors: AnchorOffsets;
   /** Each system's Gaia sources and the components holding them. */
   readonly letters: SourceLetters;
 }
 
-export interface StandaloneContext extends PairRowsContext {
+export interface PairRowsContext extends RowsContext {
+  readonly names: ApprovedNames;
+}
+
+export interface StandaloneContext extends RowsContext {
   readonly closestCompanion: ReadonlyMap<string, number>;
 }
 
@@ -219,8 +221,8 @@ export function pairRows(
   const ss = pairSide(p.secondary, astrometry.secondary, ctx);
   if (systemAnchor === null && ps.own === null && ss.own === null) return null;
   const { wdsId } = p.pair;
-  const pri = componentFields(ps, systemAnchor, null, indices);
-  const sec = componentFields(ss, systemAnchor, ps, indices);
+  const pri = componentFields(ps, systemAnchor, null, ctx);
+  const sec = componentFields(ss, systemAnchor, ps, ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
   const { fields, masses } = orbitFields(orbit, {

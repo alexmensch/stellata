@@ -9,6 +9,7 @@ import { SIMBAD_WDS_XIDS } from '../catalog/membership/binding/simbad-wds-xids-s
 import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
 import { MAGNITUDE_PULL } from '../catalog/membership/magnitude-term/magnitude-pull-source';
+import { WGSN_NAMES } from '../catalog/naming/wgsn-names-tsv';
 import { TYCHO2 } from '../catalog/tycho2-source';
 import { ORB6, WDS_SUMM } from '../wds/wds-source';
 import {
@@ -20,5 +21,5 @@ import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 export const BUILD_BINARIES_INPUTS = [
   WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
   MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
-  ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
+  ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2, WGSN_NAMES,
 ];

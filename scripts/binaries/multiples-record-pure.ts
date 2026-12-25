@@ -2,7 +2,7 @@
 
 import { isComponentToken } from './component-tokens-pure';
 
-export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
+export const MULTIPLES_SOURCES = ['wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
   'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
 ] as const;
