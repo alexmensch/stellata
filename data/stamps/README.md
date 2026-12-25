@@ -25,7 +25,7 @@ re-pull ([An owed re-pull](/scripts/pipeline/README.md#an-owed-re-pull)).
 
 **Never edit one by hand.** Re-run the step through its target, which
 rewrites the record; hand edits are what the record exists to catch. Two
-exceptions. One is a change to how an input is hashed: that commit re-keys the
+exceptions. One is a change to how an input or a query is hashed: that commit re-keys the
 affected hashes in every record, starting from a base where every manual
 step reads fresh, so no record turns fresh that was stale. CI's
 stale-manual-step stop catches a record the re-key missed.

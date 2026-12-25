@@ -71,10 +71,12 @@ which reports its count, rather than the overflow, which cannot.
 `describePull` states, per table, everything besides the data that decides
 its bytes — its query with the request ids left as `{request}`, its
 column formats and its sort key, and each mirror's query where it names a
-table differently — plus the mirror list and release: what the record's query
-hash covers ([Freshness](../../pipeline/README.md#freshness--one-mechanism)),
-so a changed column, `WHERE`, rounding, order or mirror stales the pull and a
-changed id list does not, except through the pull's inputs.
+table differently: what the record's query hash covers
+([Freshness](../../pipeline/README.md#freshness--one-mechanism)), so a changed
+column, `WHERE`, rounding, order or mirror's table name stales the pull and a
+changed id list does not, except through the pull's inputs. Beside the query
+it states the mirror list, which stales the pull only by losing a mirror that
+answered it, and the release.
 
 `runPull` queries every table, gates every one, then makes one
 `emitArtifacts` emission of all its outputs: a failed gate, query or schema

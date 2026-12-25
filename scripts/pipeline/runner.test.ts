@@ -86,7 +86,7 @@ function writeManualStamp(name: string, out: string, reads: string[], queryText:
   write(relative(root, pipelineTree(root).manualStamp(name)), JSON.stringify({
     inputs: fileHashes(reads.map(at), root),
     outputs: fileHashes([at(out)], root),
-    query: pullQueryHash({ query: queryText, services: ['esa', 'ari'] }),
+    query: pullQueryHash({ query: queryText }),
   }));
 }
 
@@ -107,7 +107,7 @@ function writeDerivedStamp(name: string, out: string, manifest: string, request:
   write(relative(root, pipelineTree(root).manualStamp(name)), JSON.stringify({
     inputs: {},
     outputs: fileHashes([at(out)], root),
-    query: pullQueryHash({ query: 'SELECT *', services: ['esa'] }),
+    query: pullQueryHash({ query: 'SELECT *' }),
     request: requestHash(request),
     requestFrom: [manifest],
     owed,
@@ -520,12 +520,22 @@ describe('runSteps — manual steps', () => {
     expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
-  it('records the answering service without comparing it', async () => {
+  it('stales a pull only when a service that answered it leaves its list, not when one is added or moved', async () => {
     write('req.tsv', 'r1');
     const steps = [pullStep('astro', 'astro.tsv', 'req.tsv')];
     const stampFile = pipelineTree(root).manualStamp('astro');
     writeFileSync(stampFile, JSON.stringify({ ...JSON.parse(readFileSync(stampFile, 'utf8')), answeredBy: ['ari'], release: 'DR3' }));
-    expect((await run(steps, ['astro'])).kinds).toEqual({ astro: 'fresh' });
+    const script = readFileSync(at('steps/astro.py'), 'utf8');
+    const verdictUnder = async (services: string[]) => {
+      write('steps/astro.py', script.replace('["esa", "ari"]', JSON.stringify(services)));
+      return run(steps, ['astro']);
+    };
+    expect((await verdictUnder(['esa', 'ari'])).kinds).toEqual({ astro: 'fresh' });
+    expect((await verdictUnder(['ari', 'cds', 'esa'])).kinds).toEqual({ astro: 'fresh' });
+    expect((await verdictUnder(['ari'])).kinds).toEqual({ astro: 'fresh' });
+    const delisted = await verdictUnder(['esa']);
+    expect(delisted.verdicts.get('astro')).toEqual({ kind: 'stale', changed: [{ kind: 'service', name: 'ari' }] });
+    expect(delisted.lines).toContain('✗ astro stale (answered by ari, no longer one of its services): run pnpm run astro');
   });
 
   it('stales a describing bake only when the projection of the file it reads moves', async () => {

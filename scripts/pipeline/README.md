@@ -36,7 +36,7 @@ then Vite.
 | Kind | Runner runs it? | Record | Stale when | Today |
 |---|---|---|---|---|
 | `build` | yes | `build/stamps/<step>.json` (gitignored) | an input or an output hash moved | the catalogue chain, the four generators, binaries, clouds, local-group, the mirrors |
-| `pull` | never | `data/stamps/<step>.json` (committed) | its request rows, a data input, its query or an output hash moved | every `refresh:*` (the two Edenhofer variants among them); both `fetch:*` |
+| `pull` | never | `data/stamps/<step>.json` (committed) | its request rows, a data input, its query or an output hash moved, or a service that answered it left its list | every `refresh:*` (the two Edenhofer variants among them); both `fetch:*` |
 | `bake` | never | `data/stamps/<step>.json` (committed) | an input, its projection of a file it reads, or an output hash moved | dust, local-bubble, cloud-surfaces, textures, icons, og (Python); `measure:band-resolved` (TypeScript, declared as a TypeScript pull is) |
 
 A step the runner never runs is a **manual** step. When one is stale, the
@@ -82,10 +82,11 @@ runner, which is much slower, and optimises only if that number warrants it.
 A **pull's stamp** adds three fields:
 
 - **query hash**, compared: the ADQL text or URL template, batch values
-  excluded, plus the declared service list (primary and fallbacks), so
-  changing which services a pull may use stales it;
-- **answering service**, recorded only: Gaia pulls fall back from ESA to ARI,
-  and which one answered is known only after the pull;
+  excluded, with each mirror's form of it where that differs;
+- **answering services**, checked against the declared service list (primary
+  and fallbacks): one no longer on it stales the pull. Adding or reordering
+  services does not, since a service that was never asked cannot have moved
+  the data. A record naming none is not checked until its next run;
 - **upstream release**, recorded only: no network call can read it at check
   time.
 
@@ -160,7 +161,7 @@ owes the re-pull. The rest of the record stays as the last real run left it.
 - The runner's verdict is `owed`: the pull's readers build, and every run
   prints the pull and its bead.
 - It covers that exact request. A request that moves again, a changed query,
-  input or output stales the pull as ever; run `--owe` again for a moved
+  input or output, or a delisted answering service stales the pull as ever; run `--owe` again for a moved
   request, with the bead the record already names: another is refused.
 - A real run rewrites the record without it. A mark left when the request has
   moved back to the pulled one stales the pull, and `pnpm run <pull>` then
@@ -330,8 +331,9 @@ The table's own files are in [step-table/](step-table/README.md#files).
   step's listings and probes, re-hashed) plus, for a step that
   describes itself (every pull, and a bake that reads a projection), its
   `--describe` (`describeStep`: `python3 -I -S`, or `tsx` for a TypeScript
-  step), parsed into a `Description` and hashed as `pullQueryHash` (query text
-  and service list) and `requestHash` (the derived request list). Every kind
+  step), parsed into a `Description`: `pullQueryHash` hashes its query text,
+  `requestHash` its derived request list, and its service list must hold every
+  `answeredBy`. Every kind
   is also stale when a recorded output moved or a declared output is missing
   from the record. `buildFreshness` is a build step's verdict, the runner's
   and `tests/artifact-freshness.test.ts`'s alike. `writeManualRecord` is

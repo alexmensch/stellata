@@ -91,7 +91,7 @@ describe('recordStep', () => {
     expect(stamp(step.name)).toEqual({
       inputs: { 'req.tsv': expect.any(String) },
       outputs: { 'pull.tsv': expect.any(String) },
-      query: pullQueryHash({ query: 'SELECT *', services: ['esa', 'ari'] }),
+      query: pullQueryHash({ query: 'SELECT *' }),
       answeredBy: ['ari'],
       release: 'DR3',
       requestFrom: [],
@@ -171,7 +171,7 @@ export function main(): void {
     expect(stamp('fetch:x')).toMatchObject({
       inputs: { 'roster.json': expect.any(String) },
       outputs: { 'fetched.json': expect.any(String) },
-      query: pullQueryHash({ query: 'Q', services: ['ssd.jpl.nasa.gov'] }),
+      query: pullQueryHash({ query: 'Q' }),
       answeredBy: ['mirror-b', 'mirror-a'],
     });
     expect(Object.keys(stamp('fetch:x').inputs)).toEqual(['roster.json']);
