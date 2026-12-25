@@ -137,8 +137,10 @@ source to come back through the magnitude term as an unnamed twin. VV Crv
 HIP 62686 and HIP 52774 carry only a HIP and a TYC SIMBAD files under B; their
 Hipparcos entry lives on SIMBAD's system object, and `multiples.tsv` anchors
 component A on it. Rescued, the row sat on B's source and companion promotion
-minted a synthetic B beside it — one star drawn twice. 30 rows are that shape;
-they stay refused and count under `admit.magnitude.refused-sibling`. Where the
+minted a synthetic B beside it — one star drawn twice. Such a source stays
+refused unless the HIP measured it (below), and one above the floor ships as
+its own record under `admit.magnitude.refused-sibling`
+(<!-- count:membership-manifest/membership.admit.magnitude.refused-sibling -->21<!-- /count -->). Where the
 row's own TYC is A's, the HIP binds A: HIP 40476 sits on SIMBAD's `HD 69445`,
 which carries no Gaia id, while TYC 7122-1231-1, Gaia's HIP and TYC
 cross-matches and SIMBAD's object for the bound source all name HD 69445 A,
