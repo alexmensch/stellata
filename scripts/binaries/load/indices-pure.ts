@@ -8,24 +8,22 @@ import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
   readonly hip: number | null;
   readonly sourceId: string;
 }
 
-/** Where Hipparcos's own record and Gaia's cross-match place a double-star entry (../resolve/README.md#a-hip-follows-its-star). */
-export interface HipparcosReference {
-  /** The CCDM letter of the component the entry's astrometry refers to. */
-  readonly letter: string;
-  /** Gaia's HIP cross-match, through the magnitude gate. */
-  readonly source: string;
-  readonly matchArcsec: number;
+/** Hipparcos's own record of a double-star entry, and where Gaia's cross-match places it (../resolve/assignment/README.md). */
+export interface HipparcosReference extends ReferenceComponent {
+  /** Gaia's HIP cross-match, through the magnitude gate; null where it has none. */
+  readonly match: { readonly source: string; readonly arcsec: number } | null;
 }
 
 export interface IdentifierIndices {
   readonly hipToGaia: ReadonlyMap<number, string>;
-  /** Every HIP with a reference component, a gated cross-match and its distance. */
+  /** Every HIP whose entry names a reference component. */
   readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
@@ -111,7 +109,7 @@ export interface IndexInputs {
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
-  readonly hipReferenceComponent: ReadonlyMap<number, string>;
+  readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly tycToGaia: ReadonlyMap<string, string>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
@@ -150,10 +148,10 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
   const srcToHip = new Map<string, number>();
   for (const [hip, sourceId] of hipToGaia) if (!srcToHip.has(sourceId)) srcToHip.set(sourceId, hip);
   const hipparcosReference = new Map<number, HipparcosReference>();
-  for (const [hip, letter] of inputs.hipReferenceComponent) {
+  for (const [hip, { letter, offset }] of inputs.hipReferenceComponent) {
     const source = hipToGaia.get(hip);
-    const matchArcsec = inputs.hipMatchArcsec.get(hip);
-    if (source !== undefined && matchArcsec !== undefined) hipparcosReference.set(hip, { letter, source, matchArcsec });
+    const arcsec = inputs.hipMatchArcsec.get(hip);
+    hipparcosReference.set(hip, { letter, offset, match: source !== undefined && arcsec !== undefined ? { source, arcsec } : null });
   }
 
   return {

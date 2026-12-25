@@ -322,7 +322,7 @@ describe('rewriteRows', () => {
 
 describe('PROMOTION_INVARIANTS', () => {
   const violations = (lines: LineageLine[]) => invariantViolations(PROMOTION_INVARIANTS, lines);
-  const [miskeyed, bridged] = violations([]).map((v) => v.stale.map((s) => s.name));
+  const [, bridged] = violations([]).map((v) => v.stale.map((s) => s.name));
   const rowAt = (key: string) => {
     const [systemId, comp] = key.slice(`${MULTIPLES_ROW_KEY.id}:`.length).split('/');
     return multiplesRow({ systemId, comp });
@@ -332,20 +332,20 @@ describe('PROMOTION_INVARIANTS', () => {
   const anchorIsComponent: RowOutcome = { kind: 'dropped', reason: 'anchor-is-component', idx: 7 };
   const sameasBridge: RowOutcome = { kind: 'adopted', idx: 3, via: 'sameas-bridge', desigConFromAnchor: false, recurated: null };
 
-  it('excepts the 2 mis-keyed anchor rows and the 6 same-as bridged rows by row key, and no anchor-collocated mint', () => {
-    expect([miskeyed.length, bridged.length]).toEqual([2, 6]);
-    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['named', 'named', 'rule']);
+  it('excepts the 6 same-as bridged rows by row key, and nothing else', () => {
+    expect(bridged).toHaveLength(6);
+    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule']);
   });
 
   it('holds over exactly the named rows', () => {
-    const lines = [...linesOf(miskeyed, anchorIsComponent), ...linesOf(bridged, sameasBridge)];
+    const lines = linesOf(bridged, sameasBridge);
     expect(violations(lines).map(invariantCheck).map((c) => c.kind)).toEqual(['pass', 'pass', 'pass']);
   });
 
-  it('names an unlisted row onto a listed row\'s record, and every anchor-collocated mint', () => {
+  it('names every row onto its anchor\'s own record, and every anchor-collocated mint', () => {
     const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
-      ...linesOf([...miskeyed, 'multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
+      ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
       ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
     ];
     expect(violations(lines).map((v) => v.rows.map((r) => r.key))).toEqual([
