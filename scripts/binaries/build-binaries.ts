@@ -52,9 +52,13 @@ export interface StageResults {
 }
 
 export async function runStages(log: (line: string) => void): Promise<StageResults> {
-  const reference = await loadReferenceCatalogs('read');
-  for (const line of stage1Report(reference)) log(line);
-  const resolved = resolveStage2(reference);
+  const loaded = await loadReferenceCatalogs('read');
+  for (const line of stage1Report(loaded)) log(line);
+  const resolved = resolveStage2(loaded);
+  const reference: ReferenceCatalogs = Object.freeze({
+    ...loaded, simbadWdsXids: resolved.simbad.xids,
+    indices: Object.freeze({ ...loaded.indices, simbadWdsSpectra: resolved.simbad.spectra }),
+  });
   for (const line of stage2Report(resolved)) log(line);
   const astrometry = attachStage3(resolved, reference);
   for (const line of stage3Report(reference, astrometry)) log(line);

@@ -11,7 +11,8 @@ import {
   type PrimaryTables,
   type SpineKeys,
 } from '../../spine/primaries-audit-pure';
-import { UnionFind, compareDesignations } from '../../../sid/sid-pure';
+import { compareDesignations } from '../../../sid/sid-pure';
+import { UnionFind } from '../../../util/union-find-pure';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import { identityRow, type IdentityCells, type IdentityRow } from '../../lineage/identity/identity-pure';
 import {

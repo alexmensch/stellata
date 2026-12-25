@@ -5,27 +5,32 @@ import type { AthygRow } from '../load/athyg-pure';
 import { splitComponents, type WdsPair } from '../../wds/wds-pure';
 import { OWN, RESOLVE_VIA, type GaiaVia, type IdOrigin, type ResolveVia } from '../multiples-record-pure';
 import { groupBy, pushTo } from '../../util/map-buckets-pure';
+import type { StarOwner } from './assignment/star-assignment-pure';
+import type { StarRoute } from './star-value-pure';
 
-export const STAGE2_GATES = [
-  'orb6_hip_off_coord', 'manifest_hip_sibling_claimed', 'ccdm_sibling_owned', 'position_match_sibling_claimed',
-  'hip_of_disjoint_star', 'hip_manifest_elsewhere', 'hip_not_hipparcos_reference', 'position_match_primary_source',
-] as const;
+export const STAGE2_GATES = ['orb6_hip_off_coord', 'star_of_other_letter'] as const;
 export type Stage2Gate = (typeof STAGE2_GATES)[number];
 
-/** The gates that refuse a Gaia source rather than a HIP. */
-type SourceGate = 'position_match_primary_source';
-export type HipGate = Exclude<Stage2Gate, SourceGate>;
-
-interface RefusalSite {
+export interface RefusalSite {
   readonly pair: WdsPair;
   /** As the components field writes it. */
   readonly component: string;
 }
 
-export type HipRefusal = RefusalSite & { readonly gate: HipGate; readonly hip: number };
+/** An ORB6 HIP whose position refutes it before any route runs. */
+export type HipRefusal = RefusalSite & { readonly gate: 'orb6_hip_off_coord'; readonly hip: number };
+
+/** A star a route or propagation found that the assignment gives another letter. */
+export type StarRefusal = RefusalSite & {
+  readonly gate: 'star_of_other_letter';
+  readonly gaia: string | null;
+  readonly hip: number | null;
+  readonly owner: StarOwner;
+  readonly route: StarRoute;
+};
 
 /** A candidate a Stage 2 gate refused for one side of one pair row. */
-export type Stage2Refusal = HipRefusal | (RefusalSite & { readonly gate: SourceGate; readonly sourceId: string });
+export type Stage2Refusal = HipRefusal | StarRefusal;
 
 /** Lower is stronger evidence. */
 export const RESOLVE_VIA_PRIORITY: ReadonlyMap<ResolveVia, number> = new Map(RESOLVE_VIA.map((tag, i) => [tag, i]));
@@ -81,13 +86,11 @@ export interface ResolvedComponent {
   readonly hd: number | null;
 }
 
-export type Draft = { -readonly [K in keyof ResolvedComponent]: ResolvedComponent[K] };
+/** A pass's working component. Its star — `gaia`, `hip`, `hd` — changes only through `./star-value-pure.ts`. */
+export type Draft = { -readonly [K in Exclude<keyof ResolvedComponent, StarField>]: ResolvedComponent[K] }
+  & { readonly [K in StarField]: ResolvedComponent[K] };
 
-/** The HD is ORB6's for the HIP, so it leaves with it. */
-export function dropHip(c: Draft): void {
-  c.hip = null;
-  c.hd = null;
-}
+type StarField = 'gaia' | 'hip' | 'hd';
 
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {

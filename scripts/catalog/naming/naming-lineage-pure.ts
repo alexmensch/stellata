@@ -2,10 +2,11 @@
 
 import { paramsOf, stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, RETIRED, stageCodes, type CodeDeclaration, type LIVE, type StageCounts,
+  outcomeCode, refusalCode, RETIRED, stageCodes, type CodeDeclaration, type LIVE, type StageCounts, withParams,
 } from '../lineage/reason-codes/reason-codes-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
-import type { NamedRecord, NamingDerivedCounts } from './display-names';
+import type { NamedRecord, NamingDerivedCounts, YieldedLetter } from './display-names';
+import { textParam } from '../lineage/reason-codes/code-params-pure';
 import type { StarNamingCounts } from './apply-star-names';
 import {
   designationAtTier,
@@ -19,7 +20,6 @@ import { NAMING_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lin
 import type { Sorted } from '../record/record-phase';
 
 export const NAMING_LINEAGE_BUDGET = { gzipBytes: 10_600_000, writeMs: 28_000 };
-
 
 const TIER_CODES = {
   override: 'override', iau: 'iau', eponym: 'eponym', bayer: 'bayer', flamsteed: 'flamsteed',
@@ -69,6 +69,7 @@ export const NAMING_CODES = stageCodes(NAMING_LINEAGE.stage, {
   'name.lower-tier': refusalCode('A designation the record carries, refused because a higher tier of the ladder supplied its label.'),
   'name.borrowed-over': refusalCode('A designation the record carries, refused because it displays its system anchor\'s base instead.'),
   'letter.stated': outcomeCode('The label carries the component letter the naming authority attributes the record\'s designation to.'),
+  'letter.yielded-to-wds': withParams(refusalCode('The component letter the naming authority attributes the record\'s designation to, refused because WDS gives it to params.record, another star of the system.'), { comp: textParam(), record: textParam() }),
   'letter.sibling-owns': outcomeCode('The label carries the record\'s WDS component letter because another record owns the same designation.'),
   'letter.borrowed': outcomeCode('The label carries the record\'s WDS component letter after its system anchor\'s borrowed base.'),
   'dc.wgsn-bayer': outcomeCode('The record\'s designations render against the constellation the IAU WGSN Bayer designation is named for.'),
@@ -103,6 +104,7 @@ type ParamsOf<B extends Branch> =
   B extends 'name.lower-tier' | 'name.borrowed-over' ? TierParams
   : B extends `name.own.${string}` ? { label: string }
   : B extends `name.borrowed.${string}` ? { label: string; anchor: string; comp: string }
+  : B extends 'letter.yielded-to-wds' ? { comp: string; record: string }
   : B extends `letter.${string}` ? { comp: string }
   : B extends 'dc.none' | 'name.unlabelled' ? Record<string, never>
   : { con: string };
@@ -123,6 +125,7 @@ export function* namingLineageRows(
   records: readonly NamedRecord[],
   stars: Sorted<NamingLineageRecord>,
   constellations: readonly { code: string }[],
+  yielded: ReadonlyMap<number, YieldedLetter> = new Map(),
 ): Generator<LineageRow> {
   for (let i = 0; i < records.length; i++) {
     const key = stars[i].originKey;
@@ -153,6 +156,8 @@ export function* namingLineageRows(
         throw new Error(`naming outcome with no row mapping: ${JSON.stringify(unmapped)}`);
       }
     }
+    const gave = yielded.get(i);
+    if (gave !== undefined) yield row('letter.yielded-to-wds', { comp: gave.comp, record: stars[gave.to].originKey });
     if (!hasSkyDesignation(set)) continue;
     if (dc.from === 'none') {
       yield row('dc.none', {});
@@ -239,6 +244,7 @@ export function namingLineageLines(
   records: readonly NamedRecord[],
   stars: Sorted<NamingLineageRecord>,
   constellations: readonly { code: string }[],
+  yielded: ReadonlyMap<number, YieldedLetter> = new Map(),
 ): LineageLine[] {
-  return stageLines(NAMING_CODES, namingLineageRows(records, stars, constellations));
+  return stageLines(NAMING_CODES, namingLineageRows(records, stars, constellations, yielded));
 }

@@ -58,7 +58,8 @@ scripts/catalog/photometry/
                                  which ../spine/primaries-tables.ts reads as
                                  I/239, and each double-star entry's
                                  reference component (`m_hip`'s first
-                                 letter), which the binaries' Stage 1
+                                 letter) with the other component's
+                                 measured ρ / θ, which the binaries' Stage 1
                                  indexes: one parse for every reader.
   photometry-fixture.ts          Test-only GaiaPhotometry builders, plus
                                  `printedVOf` / `NO_PRINTED_V` —

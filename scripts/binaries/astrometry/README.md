@@ -109,8 +109,7 @@ folded from the result through the one tally helper:
 its NSS inner pairs and AT-HYG fallback add to — `wds_pairs_total`,
 `decomposing_pairs`, `components_total`, the `resolution_*` tiers (an inner
 pair's children inherit their carrier's tier) and
-`athyg_match_sibling_claimed_rejected` (Stage 2's position tier plus this
-fallback), typed `Stage3Counts` so a key read is a key returned.
+`athyg_match_sibling_claimed_rejected` (this fallback's sibling guard), typed `Stage3Counts` so a key read is a key returned.
 `stage3Rates` derives `gaia_resolve_rate`, the share of components bound to a
 Gaia source — every `resolution_*` tier but `unresolved`, since each other
 tier tags a component only when it binds a source
@@ -142,7 +141,7 @@ AT-HYG row (`athyg:<id>`).
 `astrometryCounts` folds the `astrometry_*` snapshot keys from the lines,
 both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
-key that sums Stage 2's refusals with them.
+key.
 
 `ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
 names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds

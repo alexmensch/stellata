@@ -451,6 +451,12 @@ describe('a deferred record shipped as its companion', () => {
     expect(() => promote(rows(24001), [anchor()], withDeferred({ ...deferred, hip: 24002 }))).toThrow(/HIP 24002 .* HIP 24001/);
   });
 
+  it('leaves a HIP to the record of the source its deferred row binds (03424-8001 B)', () => {
+    const elsewhere = { ...deferred, gaiaSourceId: '3214697293514069999', hip: 24001 };
+    const { newStars } = promote(rows(24001), [anchor()], withDeferred(elsewhere));
+    expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hip: null });
+  });
+
   it('mints no catalogue designation without a deferred row', () => {
     const { newStars } = promote(rows(), [anchor()], inputs());
     expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hd: null, tyc: null });
