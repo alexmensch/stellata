@@ -229,6 +229,11 @@ describe('imputeCompanionAbsmag', () => {
     expect(imputeCompanionAbsmag(sec, primary, classifyFromSimbad('B8V')!)).toEqual({ source: 'no_light' });
   });
 
+  it('keeps an orbital pair nothing lights as a no-light companion too (10444-6000 Aa2)', () => {
+    const unlit = multiplesRow({ comp: 'Aa2', absmag: null, dmag: null, photometryVia: 'none', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(unlit, { ...primary, absmag: null }, SPECTRAL_UNKNOWN)).toEqual({ source: 'no_light' });
+  });
+
   it('drops the invented twin when the pair has no renderable orbit', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: -5.47, dmag: null,

@@ -136,8 +136,7 @@ export const SECONDARY_ROW: ImputeContext = {
 
 // Null means no honest brightness source, and the caller drops the row —
 // except where the pair has a renderable orbit binaries.bin must keep
-// addressing and the row carries only the system's light: that mints a
-// no-light record (README.md#no-light-companions).
+// addressing: that mints a no-light record (README.md#no-light-companions).
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
@@ -172,10 +171,7 @@ export function imputeCompanionAbsmag(
     const mv = absmagFromSpectral(spectral);
     if (mv !== null) return { absmag: mv, source: 'spectral' };
   }
-  if (inheritedPhotometry && secondary.absmag !== null
-      && hasRenderableOrbit(secondary)) {
-    return { source: 'no_light' };
-  }
+  if (hasRenderableOrbit(secondary)) return { source: 'no_light' };
   if (!anchorDmagApplies && primaryAbsmag !== null) {
     return { absmag: primaryAbsmag, source: 'anchor_collocated' };
   }

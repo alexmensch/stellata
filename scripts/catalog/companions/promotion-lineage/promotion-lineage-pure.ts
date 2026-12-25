@@ -43,7 +43,7 @@ const FACET_CODES = {
   'brightness.wds-mag': outcomeCode('The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
   'brightness.spectral': outcomeCode('The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
   'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', RETIRED_7_3_1),
-  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
+  'brightness.no-light': outcomeCode('The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
   'brightness.anchor-collocated': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
   'brightness.blend-split': outcomeCode('The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
   'brightness.anchor-re-split': outcomeCode('The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),

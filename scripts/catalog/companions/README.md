@@ -239,8 +239,8 @@ Per-row gates and resolution:
   brightness (`promotion.brightness.anchor-collocated`) rather than a
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
-- <a id="no-light-companions"></a>**No-light companions.** A row whose
-  photometry is the system's (`system_inherited`), with no usable
+- <a id="no-light-companions"></a>**No-light companions.** A row with no
+  brightness of its own (`photometry_via` is `system_inherited` or `none`), no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
   orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
