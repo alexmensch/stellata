@@ -63,7 +63,7 @@ const RETIRED_7_1_31 = retired('7.1.31');
 const RETIRED_7_2_1 = retired('7.2.1');
 const RETIRED_7_2_3 = retired('7.2.3');
 const RETIRED_7_3_1 = retired('7.3.1');
-const RETIRED_7_3_7 = retired('7.3.7');
+const RETIRED_7_3_9 = retired('7.3.9');
 
 const ADDITION_BRANCHES = {
   'admitted:hd_link_gap': 'admit.hd-link-gap',
@@ -612,7 +612,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED_7_2_1),
   ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
     `merge.pair.position.${what}`,
-    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED_7_3_7),
+    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED_7_3_9),
   ])),
   'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED_7_2_3),
   'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED_7_2_3),
