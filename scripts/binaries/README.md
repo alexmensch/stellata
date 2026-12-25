@@ -103,7 +103,7 @@ scripts/binaries/
   counts/
   components/                     What one component reads about itself:
                                   its spectral type and spect_via, its
-                                  HD, its name and its light. Own README.
+                                  HD and its light. Own README.
   masses/                         A component's mass from its spectral
                                   type, each pair's total mass, which
                                   Stage 5 reads, and each orbit's mass

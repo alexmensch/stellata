@@ -3,7 +3,6 @@
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
-import { componentName, type ApprovedNames } from '../components/component-name-pure';
 import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
@@ -86,13 +85,13 @@ function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indic
 
 type ComponentFields = Pick<
   MultiplesRecordFields,
-  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect' | 'name'
+  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect'
   | 'astrometryVia' | 'spectVia' | 'photometryVia'
 > & GaiaFields & HipFields;
 
 /** `primary` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, { indices, names }: PairRowsContext,
+  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, { indices }: PairRowsContext,
 ): ComponentFields {
   const { c, astrometry, own } = side;
   const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
@@ -100,7 +99,7 @@ function componentFields(
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
     ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
-    spect, name: componentName(c, names), astrometryVia, spectVia,
+    spect, astrometryVia, spectVia,
   };
 }
 
@@ -190,18 +189,14 @@ function anchorFields(
   };
 }
 
-interface RowsContext {
+export interface PairRowsContext {
   readonly indices: LitIndices;
   readonly anchors: AnchorOffsets;
   /** Each system's Gaia sources and the components holding them. */
   readonly letters: SourceLetters;
 }
 
-export interface PairRowsContext extends RowsContext {
-  readonly names: ApprovedNames;
-}
-
-export interface StandaloneContext extends RowsContext {
+export interface StandaloneContext extends PairRowsContext {
   readonly closestCompanion: ReadonlyMap<string, number>;
 }
 
@@ -263,7 +258,7 @@ export function standaloneRow(
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
-    ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, regime: 0,
+    ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
     astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,

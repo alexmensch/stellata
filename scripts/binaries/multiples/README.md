@@ -188,7 +188,7 @@ into per-component rows. Canonical column order is
 
 ```
 system_id, comp, hip, gaia_source_id, hd,
-x_pc, y_pc, z_pc, absmag, ci, spect, name,
+x_pc, y_pc, z_pc, absmag, ci, spect,
 regime,
 resolve_via, gaia_origin, hip_origin,
 astrometry_via, orbit_via, spect_via,

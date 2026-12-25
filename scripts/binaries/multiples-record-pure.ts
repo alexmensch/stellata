@@ -132,7 +132,6 @@ export interface MultiplesRecordFields {
   absmag: number | null;
   ci: number | null;
   spect: string;
-  name: string;
   regime: number;
   astrometryVia: AstrometryVia;
   orbitVia: OrbitVia;

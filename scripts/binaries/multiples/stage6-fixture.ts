@@ -6,7 +6,6 @@ import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { measured } from '../astrometry/astrometry-fixture';
 import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { ComponentKey } from '../component-tokens-pure';
-import type { ApprovedNames } from '../components/component-name-pure';
 import type { LitIndices } from '../components/component-light';
 import type { MassType } from '../components/component-spect-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
@@ -45,7 +44,7 @@ export interface PairSpec {
 
 /** Stage 6 over `specs`, each a kept pair with two Gaia-5p sides unless it says otherwise. */
 export function runStage6(
-  specs: readonly PairSpec[], ix: LitIndices = indices(), xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(), names: ApprovedNames = new Map(),
+  specs: readonly PairSpec[], ix: LitIndices = indices(), xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(),
 ): Stage6Result {
   const pairs: DecomposedPair[] = specs.map((s) =>
     decomposed(wdsPair(s.pair), { primary: s.primary ?? {}, secondary: s.secondary ?? {} }));
@@ -62,6 +61,6 @@ export function runStage6(
     stage3,
     { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
     { optical: new Map(pairs.map((p, i) => [p, specs[i].optical ?? 'wds_notes_kept'])) },
-    { indices: ix, simbadWdsXids: xids, names },
+    { indices: ix, simbadWdsXids: xids },
   );
 }

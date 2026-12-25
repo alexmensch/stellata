@@ -221,20 +221,17 @@ function resolveCompanionSpectral(row: MultiplesTsvRow): ResolvedSpectral {
 }
 
 /** Not display names — the ladder composes those from structure
- *  (`../naming/README.md`). These probe AT-HYG's OWN convention, a name cell
- *  or the anchor's name with the component letter appended, and the index they
- *  hit holds the manifest's `proper` cells alone, so a base composed off a
+ *  (`../naming/README.md`). These probe AT-HYG's OWN convention, the
+ *  anchor's name with the component letter appended, and the index they hit
+ *  holds the manifest's `proper` cells alone, so a base composed off a
  *  Bayer or catalogue designation could never match one. */
 function athygDoubleProbeNames(
   ctx: PromoteRowContext,
   anchorStar: NamedStar | null,
 ): string[] {
-  const { row, anchorPrimaryRow, systemAnchorStar, canonicalComp } = ctx;
+  const { systemAnchorStar, canonicalComp } = ctx;
   if (!canonicalComp) return [];
-  const bases = [
-    row.name, anchorPrimaryRow.name, anchorStar?.printedName ?? '',
-    systemAnchorStar?.printedName ?? '',
-  ].map((b) => b.trim()).filter((b) => b !== '');
+  const bases = [anchorStar?.printedName ?? '', systemAnchorStar?.printedName ?? ''].map((b) => b.trim()).filter((b) => b !== '');
   return [...new Set(bases.map((base) => `${base} ${canonicalComp}`))];
 }
 

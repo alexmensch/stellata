@@ -5,7 +5,6 @@ import { pairLabel } from '../build-log-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { firstPerSystem } from '../astrometry/system-anchors-pure';
 import { componentKey, type ComponentKey } from '../component-tokens-pure';
-import type { ApprovedNames } from '../components/component-name-pure';
 import type { LitIndices } from '../components/component-light';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, Q_VIA, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
@@ -32,12 +31,12 @@ export interface Stage6Result {
 
 export function attachStage6(
   stage3: Stage3Result, stage4: Stage4Result, stage5: Stage5Result,
-  reference: Pick<ReferenceCatalogs, 'simbadWdsXids'> & { readonly indices: LitIndices; readonly names: ApprovedNames },
+  reference: Pick<ReferenceCatalogs, 'simbadWdsXids'> & { readonly indices: LitIndices },
 ): Stage6Result {
-  const { indices, names } = reference;
+  const { indices } = reference;
   const systemAnchors = firstPerSystem(stage3.pairs, stage3.astrometry, positionPc);
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
-  const ctx = { indices, names, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion };
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];

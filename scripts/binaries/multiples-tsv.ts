@@ -13,7 +13,7 @@ import {
 
 export const MULTIPLES_COLUMNS = [
   'system_id', 'comp', 'hip', 'gaia_source_id', 'hd',
-  'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect', 'name',
+  'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect',
   'regime',
   'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'spect_via',
   'photometry_via', 'a_via', 'q_via',
@@ -79,7 +79,6 @@ export const MULTIPLES_TSV = defineArtifact({
       absmag: row.float('absmag'),
       ci: row.float('ci'),
       spect: row.raw('spect'),
-      name: row.raw('name'),
       regime,
       astrometryVia: row.oneOf('astrometry_via', ASTROMETRY_VIA),
       orbitVia: row.oneOf('orbit_via', ORBIT_VIA),
@@ -120,7 +119,6 @@ export const MULTIPLES_TSV = defineArtifact({
     absmag: fixed(r.absmag, PLACES.absmag),
     ci: fixed(r.ci, PLACES.ci),
     spect: r.spect,
-    name: r.name,
     regime: String(r.regime),
     resolve_via: r.resolveVia,
     gaia_origin: r.gaiaOrigin === null ? '' : formatIdOrigin(r.gaiaOrigin),

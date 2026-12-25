@@ -34,8 +34,7 @@ single-letter components. Nothing promotion mints is in it: those are
   row carries no Gaia source at all, so a companion sharing its primary's HIP
   (Sirius A and B, HIP 32349) does not collapse onto the primary's record.
 - **`findExistingPrimary`** — a cursor primary's record: Gaia, then HIP even
-  when Gaia is set (70 Oph A holds only its HIP), then a position-guarded
-  proper name for a row carrying neither id (ξ UMa A). An unresolvable
+  when Gaia is set (70 Oph A holds only its HIP). An unresolvable
   primary would otherwise run its whole cursor anchor-less.
 - **`rootAnchor`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`

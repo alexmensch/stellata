@@ -1,9 +1,10 @@
 # Per-component lookups
 
 What one resolved component reads about itself, shared by every stage that
-needs it: its spectral type with that type's provenance, its HD and its name.
-Stage 5's pair masses read the spectral type (`../masses/`); Stage 6 reads all
-three for multiples.tsv's `spect` / `spect_via`, `hd` and `name` columns
+needs it: its spectral type with that type's provenance, and
+its HD.
+Stage 5's pair masses read the spectral type (`../masses/`); Stage 6 reads
+both for multiples.tsv's `spect` / `spect_via` and `hd` columns
 ([What each column carries](../multiples/README.md#what-each-column-carries)).
 
 ## Files in this area
@@ -21,8 +22,6 @@ scripts/binaries/components/
                                     over the manifest's shared HDs
                                     (manifestSharedHds); its test holds
                                     the committed multiples.tsv to it.
-  component-name-pure.ts (+ test)   componentName, off the approved names
-                                    keyed on HIP (#the-name).
 ```
 
 ## The spectral-type cascade
@@ -84,13 +83,3 @@ two records: such a number names a catalogue granularity and rides every
 record it names
 ([§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia)). The committed file
 holds both at zero.
-
-## The name
-
-A pair row's `name` is the IAU-approved name (`data/iau-wgsn/wgsn_names.tsv`)
-on the component's own HIP, the row the naming ladder would pick
-([The record-side join](/scripts/catalog/naming/README.md#the-record-side-join)).
-A HIP copied from a sibling gives none: Algol's companions are not Algol. The
-column is an identity key promotion matches a primary on, never a display name
-([Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).
-A standalone row's `name` is its SIMBAD main identifier.
