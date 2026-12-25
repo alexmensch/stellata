@@ -56,8 +56,8 @@ single-letter components. Nothing promotion mints is in it: those are
 
 Gaia resolves only the blended photocentre of a sub-arcsec pair, so Stage
 2/3 bind the SAME source_id to both component rows (2090 tight pairs); and
-multiples.tsv carries the primary's HIP on both rows when AT-HYG had one
-entry for the system (Sirius A and B, HIP 32349). An id equal to the anchor
+multiples.tsv carries the primary's HIP on both rows when Hipparcos had one
+entry for the pair (Sirius A and B, HIP 32349). An id equal to the anchor
 row's — or the anchor RECORD's, since propagation and SIMBAD's cross-IDs can
 bind the shared id to a row whose anchor-row cell is empty — is inherited,
 and stripped from the new record: kept, it would collide with the primary in
