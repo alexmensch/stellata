@@ -2,6 +2,7 @@
 // Routes, ambiguity policy and precedence: /docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Bsc5Row, Cns5Row, CrossIndexRow, Tyc2HdRow } from './classic-ids-parse';
 import type { HdHipRouteDisagreement } from './route-disagreements-tsv';
+import type { TycSources } from '../parse/gaia-xmatch';
 import {
   measuredSource,
   rejectionOf,
@@ -47,7 +48,7 @@ export interface OverlayWalks {
   crossIndex: readonly CrossIndexRow[];
   bsc5: readonly Bsc5Row[];
   cns5: readonly Cns5Row[];
-  tycToSource: ReadonlyMap<string, string>;
+  tycToSource: TycSources;
   hipToSource: ReadonlyMap<number, string>;
 }
 

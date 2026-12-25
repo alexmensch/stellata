@@ -105,13 +105,27 @@ export function parseGaiaTycXmatchTsv(
   return foldBestNeighbourTsv(text, TYC_SPEC, from, keep).result();
 }
 
+/** Gaia's source per TYC; undefined is Gaia matching the entry to none. */
+export type TycSources = Pick<ReadonlyMap<string, string>, 'get' | 'size'>;
+
+/** `sources` read for `keep` alone: a TYC outside it was never looked up, so it throws rather than read as unmatched. */
+export function keptTycSources(sources: TycSources, keep: ReadonlySet<string>): TycSources {
+  return {
+    size: sources.size,
+    get: (tyc) => {
+      if (!keep.has(tyc)) throw new Error(`Gaia TYC cross-match: ${tyc} is outside the keep set it was read for`);
+      return sources.get(tyc);
+    },
+  };
+}
+
 /** Streamed because gaia_dr3_tyc_xmatch.tsv is ~106 MB — reading it as one
  *  string peaks near a gigabyte alongside the join's own maps. */
 export async function streamGaiaTycXmatch(
   input: SourceInput,
   keep?: ReadonlySet<string>,
-): Promise<Map<string, string>> {
+): Promise<TycSources> {
   const acc = bestNeighbourAccumulator(TYC_SPEC, input, keep);
   await input.lines(acc.line);
-  return acc.result();
+  return keep === undefined ? acc.result() : keptTycSources(acc.result(), keep);
 }

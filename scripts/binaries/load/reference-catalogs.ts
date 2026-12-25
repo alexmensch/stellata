@@ -4,6 +4,7 @@ import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { GAIA_HIP_XMATCH } from '../../catalog/parse/gaia-hip-xmatch-source';
 import { GAIA_TYC_XMATCH } from '../../catalog/parse/gaia-tyc-xmatch-source';
+import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { HIP_CCDM } from '../../catalog/multiplicity/hip-ccdm-source';
@@ -76,7 +77,7 @@ export interface Stage1Inputs {
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, string>;
-  readonly tycToGaia: ReadonlyMap<string, string>;
+  readonly tycToGaia: TycSources;
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
   readonly astrometryExclusions: ReadonlyMap<string, string>;

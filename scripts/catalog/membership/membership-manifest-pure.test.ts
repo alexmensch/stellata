@@ -145,6 +145,11 @@ const SIMBAD_OBJECTS: SimbadIdentsObject[] = [
  *  TYC 3-1-1 / 3-2-1 reach one raw source between them; TYC 3-3-1's TYC and
  *  HIP routes bind different ones; CNS5 numbers GJ 10002 on two census rows;
  *  TYC 3-4-1 carries HD 83 alongside HD 5, which a spine record holds. */
+const tycToSource = new Map<string, string>([
+  ['1-1-1', '111'], ['2-1-1', '444'], ['2-2-1', '666'], ['2-4-1', '111'], ['2-5-1', '777'],
+  ['2-8-1', '1010'], ['3-1-1', '1212'], ['3-2-1', '1212'], ['3-3-1', '1313'],
+]);
+
 const tables: PrimaryTables = {
   iv25: [
     { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1 },
@@ -198,10 +203,7 @@ const tables: PrimaryTables = {
     ['3-4-1', tycho2(11)],
   ]),
   simbadFlamsteed: classifySimbadFlamsteed(SIMBAD_OBJECTS, IV27A),
-  tycToSource: new Map([
-    ['1-1-1', '111'], ['2-1-1', '444'], ['2-2-1', '666'], ['2-4-1', '111'], ['2-5-1', '777'],
-    ['2-8-1', '1010'], ['3-1-1', '1212'], ['3-2-1', '1212'], ['3-3-1', '1313'],
-  ]),
+  tycToSource,
   hipToSource: new Map([[10, '111'], [20, '333'], [30, '444'], [40, '999'], [50, '1414']]),
   simbadSourceless: [],
   simbadBySourceId: new Map([
@@ -320,7 +322,7 @@ describe('buildMembership — the spine side', () => {
       tables: {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
-        tycToSource: new Map([...tables.tycToSource, ['6-6-1', '6061']]),
+        tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
         hipToSource: new Map([...tables.hipToSource, [60, '6061']]),
       },
     };
@@ -424,7 +426,7 @@ describe('buildMembership — the spine side', () => {
       tables: {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
-        tycToSource: new Map([...tables.tycToSource, ['6-6-1', '6061']]),
+        tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
         hipToSource: new Map([...tables.hipToSource, [60, '6062']]),
       },
       evidence: gateEvidence(tables, new Map([['6061', 12.0], ['6062', 5.1], ['333', 8.5]]), printedHipTable([[60, 5.0]]), null),
@@ -446,7 +448,7 @@ describe('buildMembership — the spine side', () => {
         iv25: [...tables.iv25, { tyc: '4-4-1', hd: 400, nHd: 1, nTyc: 1 }],
         hipI239: new Set([...tables.hipI239, 44]),
         tycho2: new Map([...tables.tycho2, ['4-4-1', tycho2(11)]]),
-        tycToSource: new Map([...tables.tycToSource, ['4-4-1', '1616']]),
+        tycToSource: new Map([...tycToSource, ['4-4-1', '1616']]),
       }),
       spine: [...spine, spineRow({ tyc: '4-4-1', hd: '400' })],
       overlay: new Map([...overlay, ['1616', entry({ hd: [400], hip: [44] })]]),
@@ -469,7 +471,7 @@ describe('buildMembership — the spine side', () => {
       tables: {
         ...tables,
         hdI239: new Set([70003]),
-        tycToSource: new Map([...tables.tycToSource, ['5-5-1', '1515']]),
+        tycToSource: new Map([...tycToSource, ['5-5-1', '1515']]),
       },
       overlay: new Map([...overlay, ['1515', entry({ hd: [70002, 70003] })]]),
     });
@@ -653,7 +655,7 @@ describe('spine corrections', () => {
   it('derives and attests a set cell from the corrected value, not the frozen one', () => {
     const fixed = buildMembership({
       ...input,
-      tables: { ...tables, tycToSource: new Map([...tables.tycToSource, ['1-9-1', '999']]) },
+      tables: { ...tables, tycToSource: new Map([...tycToSource, ['1-9-1', '999']]) },
       corrections: [correction({ tyc: '1-2-1', hd: '5', cell: 'tyc', value: '1-9-1' })],
     });
     const row = fixed.rows.find((r) => r.hd === 5)!;
@@ -814,7 +816,7 @@ describe('buildMembership — the additions', () => {
         ...tables,
         iv25: [...tables.iv25, { tyc: '6-1-1', hd: 90, nHd: 1, nTyc: 2 }, { tyc: '6-2-1', hd: 90, nHd: 1, nTyc: 2 }],
         tycho2: new Map([...tables.tycho2, ['6-1-1', tycho2(9)], ['6-2-1', tycho2(9)]]),
-        tycToSource: new Map([...tables.tycToSource, ['6-1-1', '6101'], ['6-2-1', '6201']]),
+        tycToSource: new Map([...tycToSource, ['6-1-1', '6101'], ['6-2-1', '6201']]),
       }),
       publishesGaiaParallax,
     });
@@ -978,7 +980,7 @@ describe('buildMembership — the additions', () => {
         ...tables,
         iv25: [...tables.iv25, { tyc: '5-7-1', hd: 502, nHd: 1, nTyc: 1 }],
         tycho2: new Map([...tables.tycho2, ['5-7-1', tycho2(9)]]),
-        tycToSource: new Map([...tables.tycToSource, ['5-7-1', '5171']]),
+        tycToSource: new Map([...tycToSource, ['5-7-1', '5171']]),
         simbadBySourceId: new Map([...tables.simbadBySourceId, ['5172', { oid: 0, hip: null, tyc: '5-7-1', gj: null }]]),
       }),
     });
@@ -1294,7 +1296,7 @@ describe('membership lineage — per-row facts', () => {
       tables: {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
-        tycToSource: new Map([...tables.tycToSource, ['6-6-1', '6061']]),
+        tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
         hipToSource: new Map([...tables.hipToSource, [60, '6062']]),
       },
       evidence: gateEvidence(tables, new Map([['6062', 5.1], ['777', 14.0]]), printedHipTable([[60, 5.0]]), new Set(['888', '6060', '777', '6061', '6062'])),
@@ -1418,7 +1420,7 @@ describe('buildMembership — the pair rule', () => {
     iv25: [...tables.iv25, { tyc: '5-5-1', hd: 500, nHd: 1, nTyc: 1 }, { tyc: '5-5-2', hd: 501, nHd: 1, nTyc: 1 }],
     hipI239: new Set([...tables.hipI239, 90]),
     tycho2: new Map([...tables.tycho2, ['5-5-1', tycho2(8.5, 90)], ['5-5-2', tycho2(8.6, 90)]]),
-    tycToSource: new Map([...tables.tycToSource, ['5-5-2', '5050']]),
+    tycToSource: new Map([...tycToSource, ['5-5-2', '5050']]),
     hipToSource: new Map([...tables.hipToSource, [90, '5050']]),
   };
   const pairInput = {
@@ -1516,7 +1518,7 @@ describe('buildMembership — derived-only edits', () => {
     cns5: [...tables.cns5, { cns5: 8, gj: '900', gjComp: null, gaiaSourceId: '8080', hip: 80, astrometry: null }],
     hipI239: new Set([...tables.hipI239, 80, 81]),
     tycho2: new Map([...tables.tycho2, ['8-1-1', tycho2(9, 80)], ['8-2-1', tycho2(9, 81)]]),
-    tycToSource: new Map([...tables.tycToSource, ['8-1-1', '8080'], ['8-2-1', '8181']]),
+    tycToSource: new Map([...tycToSource, ['8-1-1', '8080'], ['8-2-1', '8181']]),
     hipToSource: new Map([...tables.hipToSource, [80, '8080'], [81, '8181']]),
   };
   const moved = buildMembership({
