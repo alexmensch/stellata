@@ -125,7 +125,7 @@ name:
   list.
 - `brightness.anchor-collocated`: none.
 
-`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->746<!-- /count -->)
+`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->744<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
 row: each is a pair with a renderable orbit whose companion has no
 per-component light yet. Curating types into

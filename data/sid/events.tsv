@@ -8995,10 +8995,8 @@ sid	date	event	code	params	successor	build_version
 327786	2026-12-25	retire	promotion.dropped.no-position	{"key":"multiples:07269+2015-AB/B"}		7.3.6
 327892	2026-12-25	retire	promotion.dropped.no-position	{"key":"multiples:20050+2313-AB/B"}		7.3.6
 328830	2026-12-25	retire	promotion.dropped.no-position	{"key":"multiples:03025-1516-AB/B"}		7.3.6
-987989	2026-12-25	mint	promotion.minted.synthetic	{"key":"multiples:05353-0524-Aa,Ab/Ab"}		7.3.6
 329970	2026-12-25	reinstate	promotion.minted.synthetic	{"key":"multiples:10271-6200-Ca,Cb/Cb"}		7.3.6
 329860	2026-12-25	reinstate	promotion.minted.synthetic	{"key":"multiples:13005-3330-Ba,Bb/Bb"}		7.3.6
-987990	2026-12-25	mint	promotion.minted.synthetic	{"key":"multiples:16312-2434-Aa1,Aa2/Aa2"}		7.3.6
 329975	2026-12-25	reinstate	promotion.minted.synthetic	{"key":"multiples:19189+4952-Ca,Cb/Cb"}		7.3.6
 329724	2026-12-25	reinstate	promotion.minted.synthetic	{"key":"multiples:23541+3917-Ca,Cb/Cb"}		7.3.6
 261172	2026-12-25	reinstate	promotion.minted.synthetic	{"key":"multiples:00592+5929-Ba,Bb/Bb"}		7.3.6

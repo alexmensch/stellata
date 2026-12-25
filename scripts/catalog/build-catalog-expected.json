@@ -174,13 +174,13 @@
       "promotion.dropped.parked-record.gaia-5p": 0,
       "promotion.dropped.parked-record.other-route": 0,
       "promotion.dropped.no-position": 592,
-      "promotion.dropped.no-absmag": 482,
+      "promotion.dropped.no-absmag": 484,
       "promotion.adopted.own-id": 4046,
       "promotion.adopted.own-hip": 8,
       "promotion.adopted.sameas-bridge": 6,
       "promotion.adopted.earlier-mint": 909,
       "promotion.minted.keyed": 4683,
-      "promotion.minted.synthetic": 12659,
+      "promotion.minted.synthetic": 12657,
       "promotion.parked.primary-unresolved": 2527,
       "promotion.parked.unpaired": 6991,
       "promotion.pair-anchor.own-star": 19156,
@@ -189,7 +189,7 @@
       "promotion.brightness.own": 4220,
       "promotion.brightness.wds-mag": 1391,
       "promotion.brightness.spectral": 10,
-      "promotion.brightness.unlit": 746,
+      "promotion.brightness.unlit": 744,
       "promotion.brightness.anchor-collocated": 0,
       "promotion.brightness.blend-split": 298,
       "promotion.brightness.anchor-re-split": 2107,
@@ -230,7 +230,7 @@
       "overlap.inside": 26
     },
     "multiplicity": {
-      "binaryPairs": 15760,
+      "binaryPairs": 15758,
       "binaryMutualPairs": 7377,
       "ccdmGroups": 12496,
       "ccdmResolved": 12390,
@@ -238,14 +238,14 @@
       "ccdmSuppressedOptical": 464,
       "eclipsingWinged": 1335,
       "renderableCompanionWinged": 3768,
-      "componentDesignations": 31030,
+      "componentDesignations": 31029,
       "multiplicityResolved": 30784,
       "multiplicityUnresolved": 10404,
       "systemWdsIdentityGated": 2,
       "systemWdsAmbiguous": 15,
       "systemWdsTokenConflicts": 14,
       "systems": 12310,
-      "systemRecords": 32466,
+      "systemRecords": 32464,
       "systemsWithWds": 12089,
       "systemsWithCcdm": 521,
       "systemsWithGeometric": 43,
@@ -267,7 +267,7 @@
       "gcvsNamed": 15242
     },
     "allocation": {
-      "allocation.resolved": 982431,
+      "allocation.resolved": 982429,
       "allocation.minted": 0,
       "allocation.reinstated": 0,
       "allocation.merged": 0,
@@ -311,7 +311,7 @@
       "naming.name.borrowed.outranked-identifier.bayer-latin": 7,
       "naming.name.borrowed.outranked-identifier.gould": 10,
       "naming.name.borrowed.outranked-identifier.gcvs": 110,
-      "naming.name.unlabelled": 596924,
+      "naming.name.unlabelled": 596922,
       "naming.name.lower-tier": 21371,
       "naming.name.borrowed-over": 459,
       "naming.letter.stated": 49,
@@ -342,7 +342,7 @@
       "nameTableEntries": 729
     },
     "records": {
-      "recordCount": 982397,
+      "recordCount": 982395,
       "recordsInFirstChunk": 10412,
       "apsisSourcesUnpulled": 544,
       "gspcSourcesUnpulled": 628345,
@@ -352,7 +352,7 @@
       "apsisTeffEither": 866433
     },
     "search": {
-      "searchEntries": 392675,
+      "searchEntries": 392674,
       "designationConMismatch": 68
     },
     "boundaries": {
