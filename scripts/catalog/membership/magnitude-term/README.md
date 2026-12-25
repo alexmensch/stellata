@@ -149,7 +149,7 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,527 |
 | companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,664<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,452<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − 10,313 |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,059<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->982,058<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms

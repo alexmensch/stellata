@@ -8559,6 +8559,7 @@ sid	date	event	code	params	successor	build_version
 142966	2026-12-25	merge	promotion.adopted.own-id	{"key":"multiples:05381-0011-AD/D"}	155905	7.3.9
 178636	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:33844"}	75309	7.3.9
 202031	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:172770"}	164030	7.3.9
+308944	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:191115"}	258092	7.3.9
 329485	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:224423"}	36091	7.3.9
 329488	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:295018"}	73367	7.3.9
 329491	2026-12-25	merge	allocation.merged.same-class	{"key":"spine:111657"}	87871	7.3.9

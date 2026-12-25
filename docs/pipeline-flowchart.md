@@ -328,7 +328,7 @@ across the model.
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
 <!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,730<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
-those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->1,001<!-- /count -->), then Tycho-2
+those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->1,000<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
