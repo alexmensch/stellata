@@ -141,6 +141,7 @@ export type MergeDivergence =
   | ({ readonly kind: 'pair-review'; readonly hip: number; readonly entries: readonly string[] } & PairQueued)
   | {
     readonly kind: 'pair-disposed';
+    readonly owner: PairDisposedOwner;
     readonly hip: number;
     readonly keep: string;
     readonly basis: PairDispositionBasis;
@@ -170,6 +171,9 @@ export type PairMoveTarget = (typeof PAIR_MOVE_TARGETS)[number];
 /** see README.md#disposing-a-queued-pair */
 export const PAIR_DISPOSED_TARGETS = ['stays', 'addition', ...PAIR_MOVE_TARGETS] as const;
 export type PairDisposedTarget = (typeof PAIR_DISPOSED_TARGETS)[number];
+/** Whether the rule's witnesses named an owner entry the disposition decides in place of. */
+export const PAIR_DISPOSED_OWNERS = ['unnamed', 'named'] as const;
+export type PairDisposedOwner = (typeof PAIR_DISPOSED_OWNERS)[number];
 /** What `applyPairRule` decided on a row the Gaia test would move, or a disposition settled. */
 export type PairDecision = Extract<MergeDivergence, { kind: 'pair-moves' | 'pair-review' | 'pair-disposed' }>;
 
@@ -370,13 +374,13 @@ function applyMoves(
     if (keep === row.tyc) return 'stays';
     return isOwnHdStar(row, keep) ? 'addition' : moveTarget(keep);
   };
-  const dispose = (i: number, hip: number, d: PairDisposition, onto: PairDisposedTarget): void => {
+  const dispose = (i: number, hip: number, d: PairDisposition, onto: PairDisposedTarget, owner: PairDisposedOwner): void => {
     disposed.add(hip);
     if (onto === 'addition') {
       claim(d.keepEntry);
       rows[i] = { ...rows[i], hip: '' };
     } else if (onto !== 'stays') place(i, d.keepEntry, receiverOf(kept[i], hip, d.keepEntry));
-    decided.set(i, { kind: 'pair-disposed', hip, keep: d.keepEntry, basis: d.basis, onto });
+    decided.set(i, { kind: 'pair-disposed', owner, hip, keep: d.keepEntry, basis: d.basis, onto });
   };
   kept.forEach((row, i) => {
     const verdict = pairVerdict(row, spineIds(row).hip, m).divergence;
@@ -394,7 +398,7 @@ function applyMoves(
         : verdict.kind === 'pair-moves' && refused === null && standing === 'final'
           && d.keepEntry === verdict.owner && onto === moveTarget(verdict.owner);
       if (!redundant) {
-        dispose(i, hip, d, onto);
+        dispose(i, hip, d, onto, verdict.kind === 'pair-review' || refused !== null ? 'unnamed' : 'named');
         return;
       }
     }

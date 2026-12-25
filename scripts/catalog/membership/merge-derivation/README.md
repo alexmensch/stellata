@@ -174,7 +174,9 @@ A disposition is the authority: the build puts the HIP on `keep_entry` the way
 a Gaia move would — the record onto that entry, or the HIP onto the spine
 record already there — and no gate weighs it again (`merge.pair.disposed`,
 `merge.pair.disposed-record`, the second ledgered as a `pair_moves` row so
-gate (i) matches it). The build fails on a disposition whose `entries` no
+gate (i) matches it; `merge.pair.disposed-named*` where HIP2's position or
+Gaia's cross-matches name one entry and the disposition decides in the rule's
+place). The build fails on a disposition whose `entries` no
 longer match the pair, so a Tycho-2 or Gaia change reopens the review; on a
 `keep_entry` off the pair; and on a **redundant** disposition, one the settled
 rule reaches by itself: the same entry, and the same cells moved onto it. The
@@ -238,7 +240,7 @@ move stands.
 **A disposition onto a star with its own HD moves only the HIP.** Where the
 kept entry is no spine record's and IV/25 (as corrected) gives both entries
 HDs, none shared, the entry is a star of its own: the HIP leaves the
-record (`merge.pair.disposed-addition`, ledgered as `hip_leaves` so gate (i)
+record (`merge.pair.disposed-addition` or `-named-addition`, ledgered as `hip_leaves` so gate (i)
 matches the spine row on its remaining designations), the record keeps its
 entry, its labels and its own binding, and admission gives the HIP to the
 entry's addition through Tycho-2's `hip` column, now that no record claims it.

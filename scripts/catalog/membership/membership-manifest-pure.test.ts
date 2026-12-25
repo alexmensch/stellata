@@ -1455,7 +1455,7 @@ describe('buildMembership — the pair rule', () => {
     expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', hd: 501, term: 'primaries' });
     expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
-    expect(codes(disposed)['merge.pair.disposed-addition']).toBe(1);
+    expect(codes(disposed)['merge.pair.disposed-named-addition']).toBe(1);
     expect(disposed.mergeDivergence.filter((r) => r.divergence === 'hip_leaves').map((r) => [r.tyc, r.derived]))
       .toEqual([['5-5-1', '5-5-2']]);
   });

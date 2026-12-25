@@ -33,7 +33,7 @@ import {
   UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement,
   type MergeDivergence,
-  type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
+  PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
@@ -390,12 +390,24 @@ type MergeBranch =
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
 
 const PAIR_DISPOSED_BRANCHES = {
-  stays: 'merge.pair.disposed',
-  entry: 'merge.pair.disposed',
-  record: 'merge.pair.disposed-record',
-  addition: 'merge.pair.disposed-addition',
-} as const satisfies Record<PairDisposedTarget, string>;
-type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedTarget];
+  unnamed: {
+    stays: 'merge.pair.disposed',
+    entry: 'merge.pair.disposed',
+    record: 'merge.pair.disposed-record',
+    addition: 'merge.pair.disposed-addition',
+  },
+  named: {
+    stays: 'merge.pair.disposed-named',
+    entry: 'merge.pair.disposed-named',
+    record: 'merge.pair.disposed-named-record',
+    addition: 'merge.pair.disposed-named-addition',
+  },
+} as const satisfies Record<PairDisposedOwner, Record<PairDisposedTarget, string>>;
+type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedOwner][PairDisposedTarget];
+const PAIR_DISPOSED_DESCRIPTIONS = {
+  unnamed: 'the pair rule names no owner, and a committed pair-review disposition',
+  named: 'HIP2\'s position or Gaia\'s cross-matches name one entry, and a committed pair-review disposition decides in the rule\'s place: it',
+} as const satisfies Record<PairDisposedOwner, string>;
 
 const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
 const PAIR_HIP2_FALLS = {
@@ -442,19 +454,29 @@ const MERGE_BRANCHES: readonly {
     description: `${PAIR} HIP2's position ${PAIR_HIP2_FALLS[what]}`,
     params: { cells: enumParam(['hip']), derived: textParam(), evidence: textParam() },
   })),
-  {
-    branch: 'merge.pair.disposed', of: 'pair-disposed', ledger: null,
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on the entry it names.`,
-  },
-  {
-    branch: 'merge.pair.disposed-record', of: 'pair-disposed', ledger: 'pair_moves',
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition moves the HIP onto the entry another spine record sits on.`,
-  },
-  {
-    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
-    params: { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
-  },
+  ...PAIR_DISPOSED_OWNERS.flatMap((owner) => {
+    const at = `${PAIR} ${PAIR_DISPOSED_DESCRIPTIONS[owner]}`;
+    const branches = PAIR_DISPOSED_BRANCHES[owner];
+    const params = { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) };
+    const newParams = owner === 'named' ? { params } : {};
+    return [
+      {
+        branch: branches.entry, of: 'pair-disposed' as const, ledger: null,
+        description: `${at} puts the HIP on the entry it names.`,
+        ...newParams,
+      },
+      {
+        branch: branches.record, of: 'pair-disposed' as const, ledger: 'pair_moves' as const,
+        description: `${at} moves the HIP onto the entry another spine record sits on.`,
+        ...newParams,
+      },
+      {
+        branch: branches.addition, of: 'pair-disposed' as const, ledger: 'hip_leaves' as const,
+        description: `${at} puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
+        params,
+      },
+    ];
+  }),
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
     description: `${PAIR} the pair rule names no owner: ${PAIR_REVIEW_DESCRIPTIONS[r]}.`,
@@ -920,7 +942,7 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       });
     }
     case 'pair-disposed':
-      return row(key, PAIR_DISPOSED_BRANCHES[d.onto], {
+      return row(key, PAIR_DISPOSED_BRANCHES[d.owner][d.onto], {
         cells: 'hip', derived: d.keep, evidence: d.basis,
       });
     case 'pair-review':

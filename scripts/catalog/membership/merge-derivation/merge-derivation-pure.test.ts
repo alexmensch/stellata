@@ -216,7 +216,7 @@ describe('applyPairRule with dispositions', () => {
     const kept = [row({ tyc: A, hip: '10', hd: '100' })];
     const { rows, decided } = applyPairRule(kept, mergeLinks(queued), () => null, new Set(), dispose(B));
     expect(rows).toEqual([row({ tyc: B, hip: '10', hd: '100' })]);
-    const settled = { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'entry' };
+    const settled = { kind: 'pair-disposed', owner: 'unnamed', hip: 10, keep: B, basis: 'pair_component', onto: 'entry' };
     expect(decided).toEqual(new Map([[0, settled]]));
     expect(divergences(rows[0], mergeLinks(queued), decided.get(0))).toContainEqual(settled);
   });
@@ -230,8 +230,9 @@ describe('applyPairRule with dispositions', () => {
 
   it('settles a move the gates refused without weighing it again', () => {
     const kept = [row({ tyc: A, hip: '10' })];
-    const { rows } = applyPairRule(kept, mergeLinks(links({ [B]: 'S1' })), () => null, new Set(), dispose(B));
+    const { rows, decided } = applyPairRule(kept, mergeLinks(links({ [B]: 'S1' })), () => null, new Set(), dispose(B));
     expect(rows).toEqual([row({ tyc: B, hip: '10' })]);
+    expect(decided.get(0)).toMatchObject({ kind: 'pair-disposed', owner: 'unnamed' });
   });
 
   it('moves the HIP onto another spine record\'s entry, which then reports no verdict of its own', () => {
@@ -253,7 +254,7 @@ describe('applyPairRule with dispositions', () => {
       const m = mergeLinks(withIv25({ [A]: [200], [B]: [100] }));
       const { rows, decided, received } = applyPairRule(kept, m, () => null, new Set(), dispose(B));
       expect(rows).toEqual([row({ tyc: A, hd, hr: '8' })]);
-      expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
+      expect(decided).toEqual(new Map([[0, { kind: 'pair-disposed', owner: 'unnamed', hip: 10, keep: B, basis: 'pair_component', onto: 'addition' }]]));
       expect(received).toEqual(new Set());
       expect(hipsForAdditions(decided)).toEqual(new Set([10]));
     }
@@ -276,6 +277,7 @@ describe('applyPairRule with dispositions', () => {
     expect(applyPairRule(kept, m, () => null, new Set(), new Map()).rows).toEqual([{ ...kept[0], tyc: B }]);
     const { rows, decided, disposed } = applyPairRule(kept, m, () => null, new Set(), dispose(B));
     expect(rows).toEqual([{ ...kept[0], hip: '' }]);
+    expect(decided.get(0)).toMatchObject({ kind: 'pair-disposed', owner: 'named', onto: 'addition' });
     expect(hipsForAdditions(decided)).toEqual(new Set([10]));
     expect(disposed).toEqual(new Set([10]));
   });
@@ -321,7 +323,7 @@ describe('settlePairRule', () => {
     const l = links({ [B]: 'S1' });
     const settled = settlePairRule(kept, mergeLinks(l), bindsOwn(l), dispose(A), named({ [B]: [101] }), shipsOwnHd);
     expect(settled.rows).toEqual(kept);
-    expect(settled.decided.get(0)).toEqual({ kind: 'pair-disposed', hip: 10, keep: A, basis: 'pair_component', onto: 'stays' });
+    expect(settled.decided.get(0)).toEqual({ kind: 'pair-disposed', owner: 'named', hip: 10, keep: A, basis: 'pair_component', onto: 'stays' });
   });
 
   it('refuses a disposition that reaches what the settled rule already does', () => {
