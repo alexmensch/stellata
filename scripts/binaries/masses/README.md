@@ -73,8 +73,8 @@ both types and magnitudes, joined as the build joins them (2026-12-25):
 | through a shared Gaia source | 29 | 0.111 | 0.068 | 0.009 |
 
 The MSC's figure is partly circular, since code `q` masses come from the same
-velocities: over 34 double-lined pairs it codes `v` or `a` on both sides, 0.014 against the
-magnitudes' 0.020. All 116 are double-lined, so the table says nothing of a
+velocities: over the 25 pairs it codes `v` or `a` on both sides, 0.013 against the
+magnitudes' 0.022. All 116 are double-lined, so the table says nothing of a
 faint companion's pair. Magnitudes misread an evolved star, whose light says more mass than it
 has (Polaris Ab: 0.33, against the MSC's 0.11), and are not corrected for dust.
 
