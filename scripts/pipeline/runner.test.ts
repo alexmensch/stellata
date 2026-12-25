@@ -12,7 +12,7 @@ import { CI_HEAP_LIMIT_MIB, HEAP_BUDGET_MIB } from '../util/heap-budget/heap-bud
 import { entryMetafile } from '../util/import-closure';
 import { REPO_ROOT } from '../util/paths';
 import { stampedInputMap } from '../util/step-input-hashes';
-import { pullQueryHash, requestHash } from './freshness';
+import { pullQueryHash, requestHash, type OwedPull } from './freshness';
 import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
@@ -91,7 +91,7 @@ function writeManualStamp(name: string, out: string, reads: string[], queryText:
 }
 
 /** A Python pull that reads `manifest` only to derive its request: its distinct lines. */
-function derivedPullStep(name: string, out: string, manifest: string): StepEntry {
+function derivedPullStep(name: string, out: string, manifest: string, owable?: true): StepEntry {
   write(`steps/${name}.py`, `
 import json, sys
 from pathlib import Path
@@ -100,16 +100,17 @@ if sys.argv[1:] == ["--describe"]:
     print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
 `);
   write(out, 'pulled');
-  return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
-function writeDerivedStamp(name: string, out: string, manifest: string, request: string[]): void {
+function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], owed?: OwedPull): void {
   write(relative(root, pipelineTree(root).manualStamp(name)), JSON.stringify({
     inputs: {},
     outputs: fileHashes([at(out)], root),
     query: pullQueryHash({ query: 'SELECT *', services: ['esa'] }),
     request: requestHash(request),
     requestFrom: [manifest],
+    owed,
   }));
 }
 
@@ -477,7 +478,7 @@ describe('runSteps — manual steps', () => {
     write('req.tsv', 'r1');
     const steps = [pullStep('astro', 'astro.tsv', 'req.tsv')];
     write('query-astro.txt', 'SELECT ra, dec');
-    expect((await run(steps, ['astro'])).verdicts.get('astro')).toMatchObject({ kind: 'stale', changed: ['(query)'] });
+    expect((await run(steps, ['astro'])).verdicts.get('astro')).toMatchObject({ kind: 'stale', changed: [{ kind: 'query' }] });
   });
 
   it('counts a file read only to derive the request through the request, and orders the pull after its writer', async () => {
@@ -495,7 +496,28 @@ describe('runSteps — manual steps', () => {
     write('ids.in', 'b\na)\na');
     expect((await run(steps, ['sptype'])).kinds).toEqual({ membership: 'built', sptype: 'fresh' });
     write('ids.in', 'b\nc');
-    expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toMatchObject({ kind: 'stale', changed: ['(request)'] });
+    expect((await run(steps, ['sptype'])).verdicts.get('sptype')).toMatchObject({ kind: 'stale', changed: [{ kind: 'request' }] });
+  });
+
+  it('builds an owed pull\'s reader and names the bead, until the request moves past the accepted one', async () => {
+    write('manifest.txt', 'a\nb');
+    const steps = [derivedPullStep('sptype', 'sptype.tsv', 'manifest.txt', true), tsStep('reader', 'reader.out', ['sptype.tsv'])];
+    writeDerivedStamp('sptype', 'sptype.tsv', 'manifest.txt', ['a'], { request: requestHash(['a', 'b']), bead: 'x-1' });
+    const owed = await run(steps, ['reader']);
+    expect(owed.kinds).toEqual({ sptype: 'owed', reader: 'built' });
+    expect(owed.status).toBe(0);
+    expect(owed.lines).toContain('! sptype owed: built on its last answers, though its request has moved since; re-pull owed in x-1');
+    write('manifest.txt', 'a\nb\nc');
+    const moved = await run(steps, ['reader']);
+    expect(moved.kinds).toEqual({ sptype: 'stale', reader: 'skipped' });
+    expect(moved.status).toBe(1);
+  });
+
+  it('stales a pull the table does not mark owable, whatever its record says is owed', async () => {
+    write('manifest.txt', 'a\nb');
+    const steps = [derivedPullStep('astro', 'astro.tsv', 'manifest.txt')];
+    writeDerivedStamp('astro', 'astro.tsv', 'manifest.txt', ['a'], { request: requestHash(['a', 'b']), bead: 'x-1' });
+    expect((await run(steps, ['astro'])).verdicts.get('astro')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
   it('records the answering service without comparing it', async () => {
@@ -524,7 +546,7 @@ if sys.argv[1:] == ["--describe"]:
     write('clouds.json', '{"shape": "ellipse", "sid": 2}');
     expect((await run([step], ['bake'])).kinds).toEqual({ bake: 'fresh' });
     write('clouds.json', '{"shape": "torus", "sid": 2}');
-    expect((await run([step], ['bake'])).verdicts.get('bake')).toEqual({ kind: 'stale', changed: ['(request)'] });
+    expect((await run([step], ['bake'])).verdicts.get('bake')).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
   });
 
   it('orders a describing bake after the writer of the file it projects, and judges it against this run\'s rebuild', async () => {

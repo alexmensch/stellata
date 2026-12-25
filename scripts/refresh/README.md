@@ -30,6 +30,10 @@ design needs it is what makes that diff *reviewable*, because the reason for
 each moved count is in the same change. Splitting it out ships a design whose
 measured reach is a property of the stale table.
 
+The one exception is an archive that does not answer: while SIMBAD and its
+mirrors are down, an owable SIMBAD pull whose request moved is marked owed,
+and the re-pull is a bead ([An owed re-pull](../pipeline/README.md#an-owed-re-pull)).
+
 What still needs a human: deciding to **freeze** a newly-pulled table
 ([Frozen external data](/data/README.md#frozen-external-data) governs when a refresh is warranted
 at all) — a judgement about scope, not about effort.
@@ -126,7 +130,8 @@ what the *next* run asks for; the committed TSV keeps whatever the previous
 run pulled until that run happens — the same terms as `radial_velocity`
 above. A rebase that changes the keys a pull asks under changes its
 `--describe` request, so the pull's `data/stamps/` record reads stale and the
-build stops naming its refresh; a plumbing edit alone does not
+build stops naming its refresh, unless the pull is
+[owed](../pipeline/README.md#an-owed-re-pull); a plumbing edit alone does not
 ([Freshness](../pipeline/README.md#freshness--one-mechanism)).
 
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) and Apsis
