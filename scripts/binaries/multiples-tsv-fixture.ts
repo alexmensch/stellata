@@ -5,7 +5,7 @@ import { MULTIPLES_COLUMNS } from './multiples-tsv';
 type Cells = Partial<Record<(typeof MULTIPLES_COLUMNS)[number], string>>;
 
 const DEFAULTS: Cells = {
-  system_id: '00001+0001-AB', comp: 'A', source: 'wds', regime: '0', astrometry_via: 'gaia_5p',
+  system_id: '00001+0001-AB', comp: 'A', regime: '0', astrometry_via: 'gaia_5p',
   orbit_via: 'none', spect_via: 'none', photometry_via: 'none', a_via: 'none', q_via: 'none', orbit_role: 'primary',
 };
 

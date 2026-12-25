@@ -8,13 +8,13 @@ import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { wdsRootOf } from './component-tokens-pure';
 import { DATA_FILES } from '../../src/catalog-format/pipeline-outputs/data-files';
 import {
-  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, MULTIPLES_SOURCES, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
+  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
 } from './multiples-record-pure';
 
 export const MULTIPLES_COLUMNS = [
   'system_id', 'comp', 'hip', 'gaia_source_id', 'hd',
   'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect', 'name',
-  'source', 'regime',
+  'regime',
   'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'spect_via',
   'photometry_via', 'a_via', 'q_via',
   'orbit_role',
@@ -80,7 +80,6 @@ export const MULTIPLES_TSV = defineArtifact({
       ci: row.float('ci'),
       spect: row.raw('spect'),
       name: row.raw('name'),
-      source: row.oneOf('source', MULTIPLES_SOURCES),
       regime,
       astrometryVia: row.oneOf('astrometry_via', ASTROMETRY_VIA),
       orbitVia: row.oneOf('orbit_via', ORBIT_VIA),
@@ -122,7 +121,6 @@ export const MULTIPLES_TSV = defineArtifact({
     ci: fixed(r.ci, PLACES.ci),
     spect: r.spect,
     name: r.name,
-    source: r.source,
     regime: String(r.regime),
     resolve_via: r.resolveVia,
     gaia_origin: r.gaiaOrigin === null ? '' : formatIdOrigin(r.gaiaOrigin),

@@ -210,8 +210,8 @@ describe('attachStage6 — standalone components', () => {
     );
     expect(rows).toHaveLength(3);
     const c = row(rows, `${W}-_C`, 'C');
-    expect([c.orbitRole, c.source, c.spect, c.spectVia, c.regime, c.hip, c.gaiaSourceId, c.astrometryVia, c.photometryVia]).toEqual([
-      'standalone', 'simbad', 'M5V', 'simbad', 0, 42, '3', 'system_inherited', 'none',
+    expect([c.orbitRole, c.spect, c.spectVia, c.regime, c.hip, c.gaiaSourceId, c.astrometryVia, c.photometryVia]).toEqual([
+      'standalone', 'M5V', 'simbad', 0, 42, '3', 'system_inherited', 'none',
     ]);
     expect(c.distPc).toBeCloseTo(100.0, 6);
     expect([c.sepArcsec, c.paDeg, c.sepPaEpochJd, c.dmag]).toEqual([null, null, null, null]);

@@ -87,7 +87,7 @@ function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indic
 type ComponentFields = Pick<
   MultiplesRecordFields,
   'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect' | 'name'
-  | 'source' | 'astrometryVia' | 'spectVia' | 'photometryVia'
+  | 'astrometryVia' | 'spectVia' | 'photometryVia'
 > & GaiaFields & HipFields;
 
 /** `primary` is null on the primary's own row. */
@@ -100,7 +100,7 @@ function componentFields(
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
     ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
-    spect, name: componentName(c, names), source: 'wds', astrometryVia, spectVia,
+    spect, name: componentName(c, names), astrometryVia, spectVia,
   };
 }
 
@@ -263,7 +263,7 @@ export function standaloneRow(
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
-    ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, source: 'simbad', regime: 0,
+    ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, regime: 0,
     astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,

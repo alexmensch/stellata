@@ -30,7 +30,6 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     x_pc: 100, y_pc: 0, z_pc: 0,
     absmag: 5.0, ci: 0.6, spect: '',
     name: '',
-    source: 'wds',
     regime: 0,
     astrometryVia: 'gaia_5p',
     orbitVia: 'none',

@@ -2,7 +2,6 @@
 
 import { isComponentToken } from './component-tokens-pure';
 
-export const MULTIPLES_SOURCES = ['wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
   'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
 ] as const;
@@ -134,7 +133,6 @@ export interface MultiplesRecordFields {
   ci: number | null;
   spect: string;
   name: string;
-  source: (typeof MULTIPLES_SOURCES)[number];
   regime: number;
   astrometryVia: AstrometryVia;
   orbitVia: OrbitVia;
