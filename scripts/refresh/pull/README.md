@@ -253,9 +253,10 @@ CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
 naming the clause it rejected (`queryStatus`). A message naming a query fault
 (unknown column, parse error, …) is `TapRefused` on any status, since a 5xx
-can carry one; otherwise a 5xx, a network failure, a 2xx in another format
-than asked or a FITS reply cut short is transient (retried through the archive's delays, then the next mirror), and
-any other 4xx is refused. Only the parsed message is matched: a proxy's HTML
+can carry one, and so is any other message on a 4xx. Everything else is
+transient (retried through the archive's delays, then the next mirror): a 5xx,
+a 4xx with no such message, a network failure, a 2xx in another format than
+asked, a FITS reply cut short. Only the parsed message is matched: a proxy's HTML
 page saying "not found" is about the service and must still fall back. An
 HTML page is reported by its text.
 

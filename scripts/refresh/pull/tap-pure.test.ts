@@ -161,6 +161,15 @@ describe('tapClient', () => {
     expect(reported).toEqual(['SIMBAD-IDIA']);
   });
 
+  it('falls back past a mirror whose /sync answers a page of its own on a 4xx', async () => {
+    const { client, reported } = fake(({ url }) => {
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('idia') ? csv(rowsCsv(1)) : textReply(404, 'text/html', '<html>not found</html>');
+    });
+    await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(reported).toEqual(['SIMBAD-IDIA']);
+  });
+
   it('asks a mirror silent on /capabilities once, on the short timeout, and gives a query the long one', async () => {
     const { client, calls, reported } = fake(({ url }) => {
       if (url.includes('unistra')) return Object.assign(new Error('timed out'), { name: 'TimeoutError' });
