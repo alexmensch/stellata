@@ -27,10 +27,11 @@ const RETIRED_7_1_8 = retired('7.1.8');
 const RETIRED_7_1_20 = retired('7.1.20');
 const RETIRED_7_1_31 = retired('7.1.31');
 const RETIRED_7_3_1 = retired('7.3.1');
+const RETIRED_7_3_6 = retired('7.3.6');
 
 const BRIGHTNESS_CODES = {
   dmag_imputed: 'dmag-imputed', own: 'own', wds_mag: 'wds-mag', spectral: 'spectral',
-  anchor_collocated: 'anchor-collocated', no_light: 'no-light',
+  anchor_collocated: 'anchor-collocated', no_light: 'unlit',
 } as const satisfies Record<CompanionAbsmagSource, string>;
 
 const COLOUR_CODES = {
@@ -43,7 +44,8 @@ const FACET_CODES = {
   'brightness.wds-mag': outcomeCode('The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
   'brightness.spectral': outcomeCode('The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
   'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', RETIRED_7_3_1),
-  'brightness.no-light': outcomeCode('The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
+  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.', 'none', RETIRED_7_3_6),
+  'brightness.unlit': outcomeCode('The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
   'brightness.anchor-collocated': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
   'brightness.blend-split': outcomeCode('The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
   'brightness.anchor-re-split': outcomeCode('The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),
@@ -346,7 +348,7 @@ export function promotionSummary(counts: PromotionCounts, derived: PromotionStat
     + `no-absmag=${c('dropped.no-absmag')}, compound-comp=${c('dropped.compound-comp')}, `
     + `collocated-primary=${c('dropped.collocated-primary')}, anchor-is-component=${c('dropped.anchor-is-component')}); `
     + `absmag spectral-derived=${c('brightness.spectral')}, spect ms-from-own-absmag=${c('spectral.ms-from-own-absmag')}, `
-    + `wds-mag-derived=${c('brightness.wds-mag')}, no-light=${c('brightness.no-light')}, `
+    + `wds-mag-derived=${c('brightness.wds-mag')}, no-light=${c('brightness.unlit')}, `
     + `blend-split=${c('brightness.blend-split')}, `
     + `dimmed-anchors=${c('existing.anchor-dimmed')} (skipped ${derived.companionBlendDimSkipped}, `
     + `unfit ${derived.companionBlendDimUnfit}, outside ${derived.companionBlendDimOutside}, `

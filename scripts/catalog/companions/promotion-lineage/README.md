@@ -46,7 +46,7 @@ B−V are intrinsic), its `params.av` in brightness-colour's format
 (`dustParams`). Their evidence is the outcome
 row's: the photometry is the row's own, and the anchor a Δmag reads is cited
 there. A [no-light](../README.md#no-light-companions) mint's one brightness
-facet is `brightness.no-light`: it has no colour or A_V to name, and no size
+facet is `brightness.unlit`: it has no colour or A_V to name, and no size
 row, since nothing sized it.
 
 Every record promotion sizes or re-sizes also gets rows keyed on its own
@@ -125,7 +125,7 @@ name:
   list.
 - `brightness.anchor-collocated`: none.
 
-`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->753<!-- /count -->)
+`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->746<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
 row: each is a pair with a renderable orbit whose companion has no
 per-component light yet. Curating types into

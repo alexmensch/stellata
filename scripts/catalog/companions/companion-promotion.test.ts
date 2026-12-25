@@ -327,7 +327,7 @@ describe('a no-light companion (53 Aqr Ab)', () => {
     expect([b.absmag, b.ci, b.physicalRadius].every(Number.isNaN)).toBe(true);
     expect(b.spectral).toEqual(SPECTRAL_UNKNOWN);
     expect(b.spectDisplay).toBeNull();
-    expect(codes['promotion.brightness.no-light']).toBe(1);
+    expect(codes['promotion.brightness.unlit']).toBe(1);
     expect(codes['promotion.colour.none']).toBe(0);
     expect(codes['promotion.dust.edenhofer2024.not-applied']).toBe(0);
     expect(codes['promotion.size.mint']).toBe(0);

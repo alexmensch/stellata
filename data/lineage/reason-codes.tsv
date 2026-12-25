@@ -599,9 +599,10 @@ promotion.brightness.anchor-re-split	promotion	none	outcome	live		7.1.21	The anc
 promotion.brightness.blend-split	promotion	none	outcome	live		7.1.21	The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.
 promotion.brightness.dmag-imputed	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is its anchor's absolute magnitude plus the pair's magnitude difference.
 promotion.brightness.inherited-twin	promotion	none	outcome	retired	7.3.1	7.1.20	The minted record's absolute magnitude is the primary's inherited magnitude, kept because the pair has a renderable orbit.
-promotion.brightness.no-light	promotion	none	outcome	live		7.3.1	The pair has a renderable orbit but the row carries only its system's light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.
+promotion.brightness.no-light	promotion	none	outcome	retired	7.3.6	7.3.1	The pair has a renderable orbit but the row carries only its system's light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.
 promotion.brightness.own	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is the row's own photometry.
 promotion.brightness.spectral	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is its per-component spectral type's absolute magnitude.
+promotion.brightness.unlit	promotion	none	outcome	live		7.3.6	The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.
 promotion.brightness.wds-mag	promotion	none	outcome	live		7.1.20	The minted record's absolute magnitude is the row's own WDS magnitude at the system's distance.
 promotion.colour.none	promotion	none	outcome	live		7.1.21	The minted record has no colour of its own and no derivable spectral class, so it bakes the solar B−V.
 promotion.colour.own	promotion	none	outcome	live		7.1.21	The minted record's B−V is the row's own observed colour.

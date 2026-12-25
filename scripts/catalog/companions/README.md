@@ -249,7 +249,7 @@ Per-row gates and resolution:
   its position, velocity and identifiers, so its orbit and its primary's
   stay addressable; the viewer draws neither it nor its loop, and its
   primary keeps the whole system's light. It writes
-  `promotion.brightness.no-light` and no colour, dust or size row
+  `promotion.brightness.unlit` and no colour, dust or size row
   ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)), and
   joins no post-pass. 53 Aqr Ab and Rasalgethi Bb are the cases.
 - <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
