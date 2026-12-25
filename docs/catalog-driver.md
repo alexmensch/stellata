@@ -1199,8 +1199,9 @@ or absence column is not a component attribution:
 - I/239's HD for a HIP is the same trap: Hipparcos resolved a close pair as one
   star, so its HD is whichever component the blended entry printed.
 
-**Query SIMBAD live** (`simbad.cds.unistra.fr/simbad/sim-tap/sync`, ADQL over
-`basic JOIN ident`) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
+**Query SIMBAD live** (ADQL over `basic JOIN ident`, through
+[the TAP backend](/scripts/refresh/pull/README.md#the-tap-backend), which falls
+back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
 printed catalogue is not a witness for an identifier attribution. `ORDER BY`
 rejects a qualified column name there.
 

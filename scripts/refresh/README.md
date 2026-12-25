@@ -235,6 +235,11 @@ since 2026-11-14. **A pull CDS answers is the signal that it is back**: start
 `stellata-hhaw.70`, which verifies the CDS mirrors live and records their
 replies.
 
+### SIMBAD
+
+The services a SIMBAD pull asks, the status page to check first, and when
+SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
+
 ### Gaia TAP: synchronous endpoints only
 
 Every `gaiadr3.*` pull asks a `/sync` endpoint — ESA primary, ARI Heidelberg

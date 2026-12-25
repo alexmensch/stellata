@@ -19,11 +19,13 @@ import {
 /** One reason a step is stale. `not-owed`: its record owes a re-pull for a request that has moved back to the pulled one. */
 export type Change =
   | { readonly kind: 'file'; readonly path: string }
+  | { readonly kind: 'service'; readonly name: string }
   | { readonly kind: 'no-stamp' | 'unreadable-stamp' | 'query' | 'request' | 'not-owed' };
 
 export function describeChange(change: Change): string {
   switch (change.kind) {
     case 'file': return change.path;
+    case 'service': return `answered by ${change.name}, no longer one of its services`;
     case 'no-stamp': return '(no stamp)';
     case 'unreadable-stamp': return '(unreadable stamp)';
     case 'query': return '(query)';
@@ -73,9 +75,7 @@ export type Description =
   | ({ readonly kind: 'pull' } & PullDescription & Projection)
   | ({ readonly kind: 'bake' } & Projection);
 
-export const pullQueryHash = ({ query, services }: PullDescription): string => (
-  hashBytes(JSON.stringify([query, services]))
-);
+export const pullQueryHash = ({ query }: Pick<PullDescription, 'query'>): string => hashBytes(query);
 export const requestHash = (request: readonly string[]): string => hashBytes(request.join('\n'));
 
 /** Every file a step's stamp or record hashes as its output. */
@@ -87,6 +87,15 @@ const fileChanges = (paths: readonly string[]): Change[] => paths.map((path) => 
 
 function verdict(changed: readonly Change[]): Freshness {
   return changed.length === 0 ? { kind: 'fresh' } : { kind: 'stale', changed };
+}
+
+function pullChanges(record: ManualRecord, now: Description): Change[] {
+  if (now.kind !== 'pull' || record.kind !== 'pull') return [];
+  const delisted = record.answeredBy.filter((name) => !now.services.includes(name));
+  return [
+    ...(pullQueryHash(now) === record.query ? [] : [{ kind: 'query' } as const]),
+    ...delisted.map((name) => ({ kind: 'service', name }) as const),
+  ];
 }
 
 function stampChanges(stamp: Stamp, outputs: OutputClaims, tree: PipelineTree): string[] {
@@ -187,7 +196,7 @@ export function manualFreshness(step: ManualStep, outputs: OutputClaims, tree: P
     ...(record.recorded ? recordedChanges(record.recorded, tree.root) : []),
   ]);
   if (now === null) return verdict(changed);
-  if (now.kind === 'pull' && record.kind === 'pull' && pullQueryHash(now) !== record.query) changed.push({ kind: 'query' });
+  changed.push(...pullChanges(record, now));
   const request = now.request ? requestHash(now.request) : undefined;
   const owed = record.kind === 'pull' ? record.owed : undefined;
   if (request === record.request) {
