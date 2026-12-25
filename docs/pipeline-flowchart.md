@@ -178,7 +178,10 @@ cloud silhouettes, the planet textures) keeps a committed record of what it
 asked for and what it produced. Every build checks those records. When a
 pull is stale — the list of stars it should ask about has changed, or its
 query has — the build still rebuilds everything that does not depend on it,
-then stops and names the refresh command to run. A refresh is deliberate
+then stops and names the refresh command to run. While SIMBAD is down, two of
+its pulls may instead be marked as [owed](../scripts/pipeline/README.md#an-owed-re-pull)
+when their star list changes, and the build goes on from their last answers,
+saying so. A refresh is deliberate
 and reviewed, never a side effect of building.
 
 A few sources sit outside that loop and are replaced by hand when a new

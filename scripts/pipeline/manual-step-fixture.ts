@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { declareOutputs } from '../util/emit-artifacts';
 import { REPO_ROOT } from '../util/paths';
 import { stepFileName } from '../util/stamp-path-pure';
-import { manualDescription, manualFreshness, type Freshness } from './freshness';
+import { manualDescription, manualFreshness, type ManualFreshness } from './freshness';
 import { pipelineTree } from './pipeline-tree';
 import { recordStep, type RecordOutcome } from './record-step';
 import { loadTable } from './step-table/load-table';
@@ -15,7 +15,7 @@ import type { ManualKind, ManualStep, StepEntry } from './step-table/step-table-
 export interface TsManualFixture {
   readonly step: ManualStep;
   readonly record: () => Promise<RecordOutcome>;
-  readonly freshness: () => Freshness;
+  readonly freshness: () => ManualFreshness;
 }
 
 export interface TsManualSpec {
