@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
   type PairDecision,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
@@ -100,7 +100,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   });
   const derive = rowDeriver(tables, idx, evidence, input.positions);
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
-  const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
+  const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycs(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
   const runSpineSide = (
     rows: readonly SpineRow[], decided: ReadonlyMap<number, PairDecision>, settled: SpineSettlement['rows'],

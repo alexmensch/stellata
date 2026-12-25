@@ -18,7 +18,7 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
-import { pairRuleTycHdRequest } from '../membership/merge-derivation/merge-derivation-pure';
+import { pairRuleTycs } from '../membership/merge-derivation/merge-derivation-pure';
 import {
   addKeyed, glAliasesFromEdges,
   type BindingTables, type PrimaryTables, type WgsnKeys,
@@ -65,7 +65,7 @@ export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<
 export async function loadPrimaryTables(keepTycs: Iterable<string>): Promise<PrimaryTables> {
   const iv25 = TYC2_HD.read();
   const tycho2 = TYCHO2.read();
-  const keep = new Set<string>(pairRuleTycHdRequest(iv25.map((r) => r.tyc), tycho2));
+  const keep = new Set<string>(pairRuleTycs(iv25.map((r) => r.tyc), tycho2));
   for (const tyc of keepTycs) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();

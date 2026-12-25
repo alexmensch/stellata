@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycHdRequest, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycs, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -381,10 +381,10 @@ describe('pairEntries', () => {
   });
 });
 
-describe('pairRuleTycHdRequest', () => {
+describe('pairRuleTycs', () => {
   it('is IV/25 and every pair entry, the set the build and the pull share', () => {
     const tycho2 = new Map([[A, { hip: 10 }], [B, { hip: 10 }], ['2-2-2', { hip: 20 }]]);
-    expect(pairRuleTycHdRequest(['7-7-7'], tycho2)).toEqual(['7-7-7', A, B]);
+    expect(pairRuleTycs(['7-7-7'], tycho2)).toEqual(['7-7-7', A, B]);
   });
 });
 
