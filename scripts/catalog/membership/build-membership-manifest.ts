@@ -21,7 +21,7 @@ import {
   componentsOfBindingLineage, multiplesComponentJoin,
 } from './membership-lineage-pure';
 import { countSnapshotCheck } from '../../util/snapshot-check';
-import { loadBindingEvidence, loadHipVMag, measuredPositions, positionEvidence } from './binding/binding-evidence';
+import { loadBindingEvidence, loadHipVMag, measuredPositions } from './binding/binding-evidence';
 import { HIP2 } from '../sources/hip2-source';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { gaiaHas5pSolution } from '../distance/gaia-distrust';
@@ -78,7 +78,9 @@ export async function main(): Promise<void> {
       sourcesWithSiblingComponent(wdsXids), SIBLING_RENDERED.read(), SIBLING_UNRENDERED.read(),
     ),
     evidence,
-    positions: positionEvidence(measuredPositions(gaiaAstrometry, hip2, tables.hipToSource), magnitudeTerm?.keptNearHip ?? new Map()),
+    positions: {
+      ...measuredPositions(gaiaAstrometry, hip2, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
+    },
     dispositions: BINDING_REVIEW_DISPOSITIONS.read(),
     corrections: SPINE_CORRECTIONS.read(),
     simbadTycHd: SIMBAD_TYC_HD.read(),

@@ -31,10 +31,8 @@ scripts/catalog/membership/binding/
                                 it also returns bare — and
                                 `loadHipVMag`, the positions both gates read
                                 (`measuredPositions`: HIP2, the Gaia astrometry
-                                and Gaia's HIP cross-match), and with the
-                                floor's sources near each HIP the identity and
-                                position witnesses' (`positionEvidence`). The printed-V lookups come from
-                                the calling build, over the tables it already
+                                and Gaia's HIP cross-match). The printed-V
+                                lookups come from the calling build, over the tables it already
                                 parsed: build:membership's primaries tables,
                                 build:classic-ids' `TYCHO2` / `GLIESE` reads.
   binding-derivation-pure.ts    The four candidate sources, the consensus

@@ -12,7 +12,6 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
-import type { PositionEvidence } from './binding-derivation-pure';
 
 export function loadHipVMag(): Map<number, PrintedHipValue> {
   return HIP_PHOTOMETRY.read().vmag;
@@ -54,11 +53,4 @@ export function measuredPositions(
       };
     },
   };
-}
-
-/** The measured positions, with the floor's sources near each HIP for the position witness. */
-export function positionEvidence(
-  measured: MeasuredPositions, keptNearHip: PositionEvidence['keptNearHip'],
-): PositionEvidence {
-  return { ...measured, keptNearHip };
 }
