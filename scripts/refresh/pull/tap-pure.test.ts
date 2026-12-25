@@ -150,6 +150,17 @@ describe('tapClient', () => {
     expect(reported).toEqual(['SIMBAD-Harvard']);
   });
 
+  it('SIMBAD: asks IDIA when CDS is gone and Harvard refuses the query as too busy', async () => {
+    const { client, syncCalls, reported } = fake(({ url }) => {
+      if (url.includes('unistra')) return textReply(404, 'text/html', '<html>not found</html>');
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('harvard') ? textReply(503, 'text/html', '<html>TAP service too busy</html>') : csv(rowsCsv(1));
+    });
+    await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(syncCalls().at(-1)?.url).toBe('https://simbad.idia.ac.za/simbad/sim-tap/sync');
+    expect(reported).toEqual(['SIMBAD-IDIA']);
+  });
+
   it('a query fault fails at once, with the archive\'s own message, on either status', async () => {
     for (const status of [400, 500]) {
       const { client, syncCalls } = fake(({ url }) => (
@@ -278,7 +289,7 @@ describe('tapClient', () => {
   });
 
   it('states every mirror as its service list', () => {
-    expect(fake(() => csv('')).client(SIMBAD).services).toEqual(['SIMBAD-CDS', 'SIMBAD-Harvard']);
+    expect(fake(() => csv('')).client(SIMBAD).services).toEqual(['SIMBAD-CDS', 'SIMBAD-Harvard', 'SIMBAD-IDIA']);
   });
 });
 

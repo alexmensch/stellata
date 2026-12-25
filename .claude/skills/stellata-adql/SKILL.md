@@ -16,11 +16,20 @@ This file is the query-language layer above it.
 
 Every query goes through the TypeScript backend: `tapClient` in
 `scripts/refresh/pull/tap-pure.ts`, over `GAIA` (ESA, ARI Heidelberg
-fallback), `VIZIER` or `SIMBAD` (CDS, Harvard CfA fallback). It retries,
+fallback), `VIZIER` (CDS, Harvard CfA fallback) or `SIMBAD` (CDS, then its
+two mirrors). It retries,
 refuses overflow by row count and a query fault by the archive's message
 ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)). An
 ad-hoc probe is a `tsx` script calling it — cheaper than re-deriving any of
 it, and a probe that works becomes a pull without a rewrite.
+
+**Never report SIMBAD as down until all three services have failed.** Check
+CDS's status page first, then ask each service in order: CDS, Harvard, South
+Africa. A `tapClient(SIMBAD, …)` probe asks all three itself; a raw POST, or a
+browser check, has to repeat the query on each. The status page and the mirror
+list are in [The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend).
+One failed probe does not settle a mirror: a busy one answers some queries and
+refuses others.
 
 **Which service hosts what is a property of the table, not a preference** —
 an ESA→CDS fallback on `gaiadr3.*` reports "table not found" and hides the

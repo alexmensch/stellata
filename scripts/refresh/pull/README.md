@@ -263,10 +263,20 @@ describe states. A pull's last line says the same in the archive's terms
 mirror`, both when the answers were split, or that every reply replayed
 from a seeded checkpoint.
 
-**The `CDS` and `SIMBAD-CDS` mirrors are unverified, and the first PR a mirror
-answers verifies that mirror before it lands.** CDS Strasbourg was unreachable
-from 2026-11-05, and Harvard mirrors SIMBAD's TAP but not VizieR's, so
-SIMBAD-CDS's CSV dialect (quoting, a BOM, the empty cell), each CDS mirror's
+**SIMBAD has three mirrors: `SIMBAD-CDS`, the main service, then
+`SIMBAD-Harvard`, then `SIMBAD-IDIA` in South Africa.** Their URLs are in
+`SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
+the status page: it answers while the TAP service does not, carries any
+outage notice and links both mirrors. **SIMBAD is down only when all three
+fail**, which a `tapClient(SIMBAD, …)` query that throws a transient error
+has established: it asks each in turn and logs why each was passed over.
+
+**The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
+first PR a mirror answers verifies that mirror before it lands.** CDS
+Strasbourg was unreachable from 2026-11-05, IDIA has accepted connections
+without answering on every probe (2026-12-23, 2026-12-25), and Harvard
+mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a BOM,
+the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
 `/capabilities` limit and error body, and whether CDS's TAP answers
 `FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard)
 passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
@@ -276,8 +286,8 @@ on any committed `data/stamps/` record whose `answeredBy` names an unverified
 mirror, a Python pull's included, so the PR that first reaches one cannot
 land until it runs that mirror's group of live checks in
 stellata-hhaw.45.29.9, records its limit here, fixes whatever the checks find
-and sets the flag. The two are separate hosts and may return apart, so each
-mirror passes on its own; the bead closes once both have.
+and sets the flag. They are separate hosts and may return apart, so each
+mirror passes on its own; the bead closes once all have.
 
 ## FITS replies
 

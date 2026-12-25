@@ -354,7 +354,7 @@ describe('a phased pull', () => {
         phases: { resolve: 'SELECT oidref, id FROM ident WHERE id IN ({request})', basic: 'SELECT oid, sp_type FROM basic WHERE oid IN ({request})' },
         tables: { types: { formats: {}, sortBy: TYPES.sortBy } },
       }),
-      services: ['SIMBAD-CDS', 'SIMBAD-Harvard'],
+      services: ['SIMBAD-CDS', 'SIMBAD-Harvard', 'SIMBAD-IDIA'],
       request: ['hip:1', 'hip:2'],
       requestFrom: ['manifest.tsv'],
     });

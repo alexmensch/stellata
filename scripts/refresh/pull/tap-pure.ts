@@ -89,6 +89,7 @@ export const SIMBAD: TapArchive = {
   mirrors: [
     { name: 'SIMBAD-CDS', protocol: 'tap', verified: false, url: 'https://simbad.cds.unistra.fr/simbad/sim-tap' },
     { name: 'SIMBAD-Harvard', protocol: 'tap', verified: true, url: 'https://simbad.cfa.harvard.edu/simbad/sim-tap' },
+    { name: 'SIMBAD-IDIA', protocol: 'tap', verified: false, url: 'https://simbad.idia.ac.za/simbad/sim-tap' },
   ],
   format: 'csv',
   retryDelaysMs: [1_000, 2_000, 4_000],
