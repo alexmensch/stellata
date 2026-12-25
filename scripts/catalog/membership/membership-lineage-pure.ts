@@ -10,7 +10,7 @@ import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
+  outcomeCode, refusalCode, RETIRED, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import { enumParam, textParam, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
 import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
@@ -58,12 +58,6 @@ export interface OriginKeys {
   gaia(sourceId: string): string;
 }
 
-const RETIRED_7_1_20 = retired('7.1.20');
-const RETIRED_7_1_31 = retired('7.1.31');
-const RETIRED_7_2_1 = retired('7.2.1');
-const RETIRED_7_2_3 = retired('7.2.3');
-const RETIRED_7_3_1 = retired('7.3.1');
-const RETIRED_7_3_9 = retired('7.3.9');
 
 const ADDITION_BRANCHES = {
   'admitted:hd_link_gap': 'admit.hd-link-gap',
@@ -233,8 +227,8 @@ function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
 }
 
 const RETIRED_LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.map(
-  (d) => [`label.${d}`, outcomeCode(LABEL_DESCRIPTIONS[d], 'none', RETIRED_7_1_20)],
-)) as Record<`label.${LabelDisposition}`, CodeDeclaration<typeof RETIRED_7_1_20>>;
+  (d) => [`label.${d}`, outcomeCode(LABEL_DESCRIPTIONS[d], 'none', RETIRED)],
+)) as Record<`label.${LabelDisposition}`, CodeDeclaration<typeof RETIRED>>;
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
   (f) => [labelBranch(d, f), outcomeCode(`${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)],
@@ -528,13 +522,13 @@ const MERGE_CODES = Object.fromEntries(
 
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
   `merge.derived-only.${c}.${h}`,
-  outcomeCode(`A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', RETIRED_7_3_1),
-]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<typeof RETIRED_7_3_1>>;
+  outcomeCode(`A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', RETIRED),
+]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<typeof RETIRED>>;
 
 const RETIRED_DIFFERS_CODES = Object.fromEntries(DIFFERS_LINKS.map((l) => [
   differsBranch(l),
-  outcomeCode(`A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', RETIRED_7_1_31),
-])) as Record<DiffersBranch, CodeDeclaration<typeof RETIRED_7_1_31>>;
+  outcomeCode(`A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', RETIRED),
+])) as Record<DiffersBranch, CodeDeclaration<typeof RETIRED>>;
 
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
   prefix: P, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
@@ -545,28 +539,28 @@ function ledCodes<P extends string, O extends string, S extends BindingSource>(
 }
 
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
-  'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED_7_1_20),
+  'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED),
   ...classCodes('admit.spine', ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
   fold: outcomeCode('Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
-  'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED_7_1_20),
-  'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED_7_1_20),
-  'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED_7_1_20),
-  'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED_7_1_20),
+  'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED),
+  'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED),
+  'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED),
+  'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED),
   ...classCodes('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
   component: outcomeCode('Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
-  'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED_7_1_20),
+  'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED),
   'admit.magnitude.no-own-candidate': outcomeCode(`${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
   'admit.magnitude.refused-mag': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
   'admit.magnitude.refused-sibling': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`),
   'admit.magnitude.withheld': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`),
   'admit.magnitude.runner-up': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`),
   'admit.magnitude.component': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`),
-  'binding.bound': outcomeCode(SPINE_LED_DESCRIPTIONS.bound, 'none', RETIRED_7_1_20),
-  'binding.rescued': outcomeCode(SPINE_LED_DESCRIPTIONS.rescued, 'none', RETIRED_7_1_20),
-  'binding.contested': outcomeCode(SPINE_LED_DESCRIPTIONS.contested, 'none', RETIRED_7_1_20),
+  'binding.bound': outcomeCode(SPINE_LED_DESCRIPTIONS.bound, 'none', RETIRED),
+  'binding.rescued': outcomeCode(SPINE_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
+  'binding.contested': outcomeCode(SPINE_LED_DESCRIPTIONS.contested, 'none', RETIRED),
   ...ledCodes('binding', {
     bound: SPINE_LED_DESCRIPTIONS.bound, rescued: SPINE_LED_DESCRIPTIONS.rescued, identified: SPINE_LED_DESCRIPTIONS.identified,
   }, BINDING_SOURCES),
@@ -590,9 +584,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'overlay.bright.entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`),
   'overlay.bright.no-entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`),
   'binding.unweighed-no-pulled-row': outcomeCode('A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'),
-  'disposition.derived': outcomeCode(DISPOSITION_DESCRIPTIONS.derived, 'none', RETIRED_7_1_20),
-  'disposition.other': outcomeCode(DISPOSITION_DESCRIPTIONS.other, 'none', RETIRED_7_1_20),
-  'disposition.none': outcomeCode(DISPOSITION_DESCRIPTIONS.none, 'none', RETIRED_7_1_20),
+  'disposition.derived': outcomeCode(DISPOSITION_DESCRIPTIONS.derived, 'none', RETIRED),
+  'disposition.other': outcomeCode(DISPOSITION_DESCRIPTIONS.other, 'none', RETIRED),
+  'disposition.none': outcomeCode(DISPOSITION_DESCRIPTIONS.none, 'none', RETIRED),
   'disposition.asserted': outcomeCode('A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'),
   'disposition.derived.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
   'disposition.derived.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
@@ -600,8 +594,8 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'disposition.other.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
   'disposition.none.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
   'disposition.none.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'addition-binding.bound': outcomeCode(ADDITION_LED_DESCRIPTIONS.bound, 'none', RETIRED_7_1_20),
-  'addition-binding.rescued': outcomeCode(ADDITION_LED_DESCRIPTIONS.rescued, 'none', RETIRED_7_1_20),
+  'addition-binding.bound': outcomeCode(ADDITION_LED_DESCRIPTIONS.bound, 'none', RETIRED),
+  'addition-binding.rescued': outcomeCode(ADDITION_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
   ...ledCodes('addition-binding', ADDITION_GROUP_LED_DESCRIPTIONS, BINDING_SOURCES),
   'addition-binding.on-spine': outcomeCode('The admitted star\'s Gaia source is a spine record\'s, so the star ships unbound.'),
   'addition-binding.shared': outcomeCode('Two admitted stars reach the same Gaia source, so neither takes it.'),
@@ -623,7 +617,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...LABEL_CODES,
   'unattested.hip': outcomeCode('The record ships a HIP no primary attests for it.'),
   'unattested.hr': outcomeCode('The record ships an HR number no primary attests for it.'),
-  'unattested.bayer': outcomeCode('The record ships a Bayer designation no primary attests for it.', 'none', RETIRED_7_1_31),
+  'unattested.bayer': outcomeCode('The record ships a Bayer designation no primary attests for it.', 'none', RETIRED),
   'unattested.gl': outcomeCode('The record ships a GJ designation no primary attests for it.'),
   'unattested.proper': outcomeCode('The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.'),
   'label-drop.flamsteed-unattested': outcomeCode('No primary publishes this Flamsteed number for the star, so it leaves the record.'),
@@ -631,13 +625,13 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.hd-other-hip': outcomeCode('I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
-  'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED_7_2_1),
+  'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED),
   ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
     `merge.pair.position.${what}`,
-    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED_7_3_9),
+    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED),
   ])),
-  'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED_7_2_3),
-  'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED_7_2_3),
+  'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED),
+  'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED),
   ...RETIRED_DIFFERS_CODES,
   ...RETIRED_DERIVED_ONLY_CODES,
 });

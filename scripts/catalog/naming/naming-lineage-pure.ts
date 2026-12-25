@@ -2,7 +2,7 @@
 
 import { paramsOf, stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type LIVE, type StageCounts,
+  outcomeCode, refusalCode, RETIRED, stageCodes, type CodeDeclaration, type LIVE, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
 import type { NamedRecord, NamingDerivedCounts } from './display-names';
@@ -20,7 +20,6 @@ import type { Sorted } from '../record/record-phase';
 
 export const NAMING_LINEAGE_BUDGET = { gzipBytes: 10_600_000, writeMs: 28_000 };
 
-const RETIRED_7_1_17 = retired('7.1.17');
 
 const TIER_CODES = {
   override: 'override', iau: 'iau', eponym: 'eponym', bayer: 'bayer', flamsteed: 'flamsteed',
@@ -58,13 +57,13 @@ function perTier<P extends string>(
 }
 
 export const NAMING_CODES = stageCodes(NAMING_LINEAGE.stage, {
-  'name.own': outcomeCode(`${OWN}.`, 'none', RETIRED_7_1_17),
+  'name.own': outcomeCode(`${OWN}.`, 'none', RETIRED),
   ...perTier('name.own', OWN, 'its'),
-  'name.borrowed.no-own-designation': outcomeCode(`${BORROWED['no-own-designation']}.`, 'none', RETIRED_7_1_17),
+  'name.borrowed.no-own-designation': outcomeCode(`${BORROWED['no-own-designation']}.`, 'none', RETIRED),
   ...perTier('name.borrowed.no-own-designation', BORROWED['no-own-designation'], 'the anchor\'s', BORROWABLE_TIERS['no-own-designation']),
-  'name.borrowed.system-designation': outcomeCode(`${BORROWED['system-designation']}.`, 'none', RETIRED_7_1_17),
+  'name.borrowed.system-designation': outcomeCode(`${BORROWED['system-designation']}.`, 'none', RETIRED),
   ...perTier('name.borrowed.system-designation', BORROWED['system-designation'], 'the anchor\'s', BORROWABLE_TIERS['system-designation']),
-  'name.borrowed.outranked-identifier': outcomeCode(`${BORROWED['outranked-identifier']}.`, 'none', RETIRED_7_1_17),
+  'name.borrowed.outranked-identifier': outcomeCode(`${BORROWED['outranked-identifier']}.`, 'none', RETIRED),
   ...perTier('name.borrowed.outranked-identifier', BORROWED['outranked-identifier'], 'the anchor\'s', BORROWABLE_TIERS['outranked-identifier']),
   'name.unlabelled': outcomeCode('The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.'),
   'name.lower-tier': refusalCode('A designation the record carries, refused because a higher tier of the ladder supplied its label.'),

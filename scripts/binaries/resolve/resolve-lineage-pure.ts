@@ -6,7 +6,7 @@ import {
   type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
 import {
-  kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
+  kebab, outcomeCode, refusalCode, RETIRED, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
@@ -91,15 +91,14 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   return part === 'refused' ? refusalCode(description) : outcomeCode(description);
 }
 
-const RETIRED_7_2_10 = retired('7.2.10');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
   ...taggedCodes('refused.', STAGE2_GATES, (gate) => refusalCode(GATE_DESCRIPTIONS[gate])),
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(GATE_DESCRIPTIONS.hip_not_hipparcos_reference), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
-  'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
-  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
+  'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED),
+  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED),
 });
 
 function tierBranch(via: BoundTier): `tier.${Kebab<BoundTier>}` {
