@@ -228,11 +228,11 @@ Per-row gates and resolution:
   escape** the row's Δmag describes the sub-pair it heads, not the
   anchor→row separation (40 Eri B's Δmag is the B→C delta), so both
   `primary + Δmag` paths are suppressed; and when the escape row carries
-  an id inherited from the anchor its "own" AT-HYG photometry is the
+  an id inherited from the anchor its "own" photometry is the
   anchor's BLEND magnitude, so the own path is skipped too (Acrux B takes
   its WDS V=1.55, not the −4.2 blend). **An id of the row's own does not
-  buy the cell back.** AT-HYG keys photometry on the record it merged, so a
-  row sharing the anchor's HD/HIP reads the system's magnitude however Gaia
+  buy the cell back.** A printed V is keyed on the HIP, so a
+  row sharing the anchor's HIP reads the system's magnitude however Gaia
   resolved the component afterwards — VV Crv B kept its own DR3 source and
   claimed HIP 61910's blended V 5.17, which its A branch was claiming too. Absent any
   honest brightness the record inherits the anchor's collocated

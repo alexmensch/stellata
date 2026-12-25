@@ -101,7 +101,7 @@ function componentFields(
   const { spect, spectVia } = side.spectral;
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
-    ...componentPhotometry(side, primary, position?.distPc ?? null, indices),
+    ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
     spect, name: athyg?.proper ?? '', source: athyg === null ? 'wds' : 'athyg', astrometryVia, spectVia,
   };
 }

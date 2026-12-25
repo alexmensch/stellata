@@ -3,7 +3,7 @@ import { measuredA } from '../orbits/nss-elements-pure';
 import { pairLabel } from '../build-log-pure';
 
 import { componentKey } from '../component-tokens-pure';
-import { athygRow, gaia5pRow } from '../load/load-fixture';
+import { gaia5pRow } from '../load/load-fixture';
 import { mscPairKey } from '../load/msc-pure';
 import { ORBIT_VIA_ON_FILE, type MultiplesRecord, SPECT_VIA } from '../multiples-record-pure';
 import { astrometryMap, indices, sourced, xid } from '../resolve/resolve-fixture';
@@ -11,6 +11,7 @@ import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
 import { measured } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY } from '../astrometry/routes-pure';
+import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { SIMBAD_SPTYPE } from '../../catalog/spectral/simbad-sptype-source';
 import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -85,17 +86,15 @@ describe('attachStage6 — the pair walk', () => {
 describe('attachStage6 — photometry_via', () => {
   const lit = (sourceId: string) => gaia5pRow({ sourceId, parallaxMas: 10.0, gMag: 8.0, bpMag: 8.6, rpMag: 7.4 });
 
-  it('reads each side\'s own Gaia row, ahead of its AT-HYG row', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({
-      athyg: [athygRow({ gaia: '1' }), athygRow({ gaia: '2' })], srcToAstrometry: astrometryMap([lit('1'), lit('2')]),
-    }));
+  it('reads each side\'s own Gaia row', () => {
+    const { rows } = runStage6([sides('1', '2')], indices({ srcToAstrometry: astrometryMap([lit('1'), lit('2')]) }));
     expect(rows.map((r) => r.photometryVia)).toEqual(['gaia_riello', 'gaia_riello']);
   });
 
-  it('falls back to AT-HYG, whose shared row is the primary\'s light (Sirius)', () => {
+  it('falls back to the printed Hipparcos V, which on a shared HIP is the primary\'s light (Sirius)', () => {
     const shared = { gaiaSourceId: null, hip: 32349, resolveVia: 'unresolved' as const };
-    const { rows } = runStage6([{ primary: shared, secondary: shared }], indices({ athyg: [athygRow({ hip: 32349, vMag: -1.44 })] }));
-    expect(rows.map((r) => r.photometryVia)).toEqual(['athyg', 'system_inherited']);
+    const { rows } = runStage6([{ primary: shared, secondary: shared }], indices({ hipVMag: new Map([[32349, { value: -1.44, ref: sourceRowRef(HIP_PHOTOMETRY, 32349) }]]) }));
+    expect(rows.map((r) => r.photometryVia)).toEqual(['printed_hip', 'system_inherited']);
   });
 
   it('tags a row nothing lights none', () => {

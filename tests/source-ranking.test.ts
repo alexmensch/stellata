@@ -57,7 +57,6 @@ const ALLOWED: Record<string, string> = {
   'V | scripts/binaries/load/indices-pure.ts': IDENTITY,
   'parallax | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
   'proper motion | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
-  'B−V | scripts/binaries/multiples/component-photometry-pure.ts': `${HANDS_OVER}, then the AT-HYG row`,
   'spectral type | scripts/binaries/components/component-spect-pure.ts': 'the component-letter types, then the shared order',
 };
 

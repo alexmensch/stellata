@@ -92,18 +92,16 @@ Gaia row, HIP, TYC and GJ, the last two from its manifest record. The
 absolute magnitude is that V at the component's own distance. `photometry_via`
 names the V tier.
 
-Four steps are binaries-only:
+Three steps are binaries-only:
 
 - **What names the pair primary too is set aside first.** A secondary's
-  HIP, TYC, GJ, AT-HYG row or Gaia source equal to its primary's is the
+  HIP, TYC, GJ or Gaia source equal to its primary's is the
   pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
   does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
   instead. The catalogue has one record per entry and no such question.
 - **A shared Gaia source no manifest record holds is kept**, on both sides,
   unless the primary's HIP is a record binding no source: the source's whole light has no catalogued owner, so promotion divides it
   ([Blend split](/scripts/catalog/companions/post-passes/README.md#blend-split)).
-- **The AT-HYG row comes last** (`athyg`), for a component no shared tier
-  lights: AT-HYG places components the manifest has no record of.
 - **No derived colour is written.** The cascade's Apsis, spectral and solar
   tiers are withheld and `ci` stays blank, because promotion derives an
   intrinsic B−V itself and must not de-redden one.
@@ -258,7 +256,7 @@ animation at this epoch (ΔR(t) = R(t) − R(sep_pa_epoch_jd)) so the
 stored placement is reproduced exactly at its measurement date.
 `dmag` is the published apparent Δmag
 (`mag_sec - mag_pri`) used to impute the companion's absmag when
-the secondary row inherits its parent's AT-HYG photometry.
+the secondary row inherits its parent's photometry.
 `mag_pri` / `mag_sec` carry the pair row's WDS apparent magnitudes
 themselves (both rows; a row's OWN mag is `mag_pri` when it is the
 pair primary) — promotion's `wds_mag` absmag path anchors a minted

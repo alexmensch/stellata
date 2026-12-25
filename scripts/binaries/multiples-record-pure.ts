@@ -26,9 +26,8 @@ export const SPECT_VIA_DESCRIBES = {
   simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system',
   none: null,
 } as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
-/** The V source: the shared order's tiers, the binaries-only AT-HYG row, or
- *  the pair primary's light (multiples/README.md#photometry). */
-export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'athyg', 'system_inherited', 'none'] as const;
+/** The V source: the shared order's tiers, or the pair primary's light (multiples/README.md#photometry). */
+export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'system_inherited', 'none'] as const;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 /** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
 export const Q_VIA = [
