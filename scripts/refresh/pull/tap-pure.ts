@@ -107,8 +107,12 @@ export const textReply = (status: number, contentType: string, text: string): Ht
 
 const replyText = (reply: HttpReply): string => new TextDecoder().decode(reply.body);
 
-/** A GET without `form`, a POST with it; a network failure throws. */
-export type Transport = (url: string, form?: URLSearchParams) => Promise<HttpReply>;
+/** A GET without `form`, a POST with it; a network failure throws, and no whole reply within `timeoutMs` throws a `TimeoutError`. */
+export type Transport = (url: string, form: URLSearchParams | undefined, timeoutMs: number) => Promise<HttpReply>;
+
+export const QUERY_TIMEOUT_MS = 300_000;
+/** `/capabilities` runs no query, so a mirror silent this long is passed over: README.md#the-tap-backend. */
+export const CAPABILITIES_TIMEOUT_MS = 60_000;
 
 /** More rows than the query's limit: permanent, since every mirror truncates the same query alike. */
 export class TapOverflow extends Error {
@@ -282,18 +286,22 @@ export interface TapClient {
   query(query: ArchiveQuery, limit: number): Promise<TapAnswer>;
 }
 
-export async function withRetry<T>(run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>): Promise<T> {
+const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
+const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
+
+/** `run`, again after each delay until it answers; an error `final` accepts is thrown at once. */
+export async function withRetry<T>(
+  run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
+): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await run();
     } catch (err) {
-      if (err instanceof TapRefused || err instanceof TapOverflow || attempt >= delaysMs.length) throw err;
+      if (final(err) || attempt >= delaysMs.length) throw err;
       await sleep(delaysMs[attempt]);
     }
   }
 }
-
-const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
 
 /** The answering mirror moves to the front, so a mirror that is down costs its retries once per run. */
 export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
@@ -305,10 +313,10 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     let cap = caps.get(mirror.name);
     if (cap === undefined) {
       cap = withRetry(async () => {
-        const reply = await deps.transport(`${mirror.url}/capabilities`);
+        const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
         if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`);
         return hardRowLimit(replyText(reply));
-      }, archive.retryDelaysMs, deps.sleep);
+      }, archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -320,7 +328,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
 
   const askTap = async (mirror: TapMirror, adql: string, limit: number): Promise<TapAnswer> => {
     const sent = mirrorAdql(mirror, adql);
-    const reply = await deps.transport(`${mirror.url}/sync`, syncForm(sent, limit, archive.format));
+    const reply = await deps.transport(`${mirror.url}/sync`, syncForm(sent, limit, archive.format), QUERY_TIMEOUT_MS);
     if (!answers(reply, archive.format)) throw replyError(reply, mirror.name);
     if (archive.format === 'csv') {
       const body = replyText(reply);
@@ -332,9 +340,9 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 
   const askAsu = async (mirror: TapMirror, adql: string, query: AsuQuery, limit: number): Promise<TapAnswer> => {
-    const tsv = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit));
+    const tsv = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(tsv, 'text')) throw replyError(tsv, mirror.name);
-    const fits = await deps.transport(asuUrl(mirror, 'asu-binfits', query, limit));
+    const fits = await deps.transport(asuUrl(mirror, 'asu-binfits', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(fits, 'fits')) throw replyError(fits, mirror.name);
     const text = readAsuTsv(replyText(tsv), limit, mirror.name);
     return answered(mirror, adql, joinAsu(query, text, readFits(fits, limit, mirror.name), mirror.name));

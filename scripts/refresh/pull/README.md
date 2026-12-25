@@ -239,7 +239,12 @@ each mirror's hard limit from its `/capabilities` once per run
 (`hardRowLimit`; none declared means none) and sends a query only to mirrors
 that can hold `n + 1`. When none can, the query is refused as one to batch.
 A `/capabilities` reply other than 200 is about the mirror, never the query,
-so it is transient on any status and the next mirror is tried.
+so it is transient on any status and the next mirror is tried. The request
+runs no query, so it has its own 60 s timeout (`CAPABILITIES_TIMEOUT_MS`; a
+query has 300 s) and a timeout is not retried: a mirror that accepts the
+connection and never answers costs 60 s, not four query timeouts. Harvard has
+taken 34 s to answer a one-row query (2026-12-25), so the timeout stays well
+above that.
 Measured 2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000.
 CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 (2026-11-15).
