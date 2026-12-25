@@ -118,9 +118,9 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          (/scripts/catalog/membership/merge-derivation/README.md#the-pair-review-queue).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
-                         HIP ships on, as the authority: 23 rows,
-                         19 on `tycho2_photometry`, 3 on `hip2_position`,
-                         1 on `pair_component`
+                         HIP ships on, as the authority, on the basis
+                         `tycho2_photometry`, `hip2_position` or
+                         `pair_component`
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-pair).
 sibling-rendered.tsv     Regular git. Hand-curated: the Gaia sources whose
                          WDS system has another component of its own record
