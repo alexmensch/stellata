@@ -269,8 +269,8 @@ describe states. A pull's last line says the same in the archive's terms
 mirror`, both when the answers were split, or that every reply replayed
 from a seeded checkpoint.
 
-**SIMBAD has three mirrors: `SIMBAD-CDS`, the main service, then
-`SIMBAD-Harvard`, then `SIMBAD-IDIA` in South Africa.** Their URLs are in
+**SIMBAD has three services: `SIMBAD-CDS`, the main one, then two mirrors,
+`SIMBAD-Harvard` and `SIMBAD-IDIA` in South Africa.** Their URLs are in
 `SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
 the status page: it answers while the TAP service does not, carries any
 outage notice and links both mirrors. **SIMBAD is down when repeated queries
@@ -292,10 +292,10 @@ passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
 Each mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails
 on any committed `data/stamps/` record whose `answeredBy` names an unverified
 mirror, a Python pull's included, so the PR that first reaches one cannot
-land until it runs that mirror's group of live checks in
-stellata-hhaw.45.29.9, records its limit here, fixes whatever the checks find
-and sets the flag. They are separate hosts and may return apart, so each
-mirror passes on its own; the bead closes once all have.
+land until it runs that mirror's live checks (stellata-hhaw.45.29.9 for the
+two CDS ones, stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here,
+fixes whatever the checks find and sets the flag. They are separate hosts and
+may return apart, so each mirror passes on its own.
 
 ## FITS replies
 
