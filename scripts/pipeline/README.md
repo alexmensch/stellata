@@ -86,7 +86,9 @@ A **pull's stamp** adds three fields:
 - **answering services**, checked against the declared service list (primary
   and fallbacks): one no longer on it stales the pull. Adding or reordering
   services does not, since a service that was never asked cannot have moved
-  the data. A record naming none is not checked until its next run;
+  the data, unless the new one names one of the pull's tables differently,
+  which changes the query text above. A record naming none is not checked
+  until its next run that a service answers;
 - **upstream release**, recorded only: no network call can read it at check
   time.
 
@@ -161,8 +163,9 @@ owes the re-pull. The rest of the record stays as the last real run left it.
 - The runner's verdict is `owed`: the pull's readers build, and every run
   prints the pull and its bead.
 - It covers that exact request. A request that moves again, a changed query,
-  input or output, or a delisted answering service stales the pull as ever; run `--owe` again for a moved
-  request, with the bead the record already names: another is refused.
+  input or output, or a delisted answering service stales the pull as ever;
+  run `--owe` again for a moved request, with the bead the record already
+  names: another is refused.
 - A real run rewrites the record without it. A mark left when the request has
   moved back to the pulled one stales the pull, and `pnpm run <pull>` then
   clears it without a query.
