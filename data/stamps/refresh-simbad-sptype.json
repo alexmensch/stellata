@@ -7,6 +7,10 @@
   "answeredBy": [
     "SIMBAD-Harvard"
   ],
+  "owed": {
+    "request": "a7d945bfc39ca110f7ddc7744bf942a13d25f152",
+    "bead": "stellata-hhaw.70.1"
+  },
   "request": "d494f36eb270ed12e4d4f8f28fb49873ac3429f7",
   "requestFrom": [
     "data/membership/membership-manifest.tsv"
