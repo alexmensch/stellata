@@ -4,7 +4,7 @@ import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { agreeingSet, compareReadings, weightedMean, type Reading, type Standing } from './agreement-pure';
 
-const reading = (value: number, errorMas: number | null, standing: Standing = 'sound'): Reading<number> => ({ value, errorMas, standing, ref: sourceRowRef(GAIA_ASTROMETRY, '1') });
+const reading = (value: number, error: number | null, standing: Standing = 'sound'): Reading<number> => ({ value, error, standing, ref: sourceRowRef(GAIA_ASTROMETRY, '1') });
 const within = (gap: number) => (a: Reading<number>, b: Reading<number>) => Math.abs(a.value - b.value) < gap;
 
 describe('compareReadings', () => {
@@ -29,13 +29,13 @@ describe('agreeingSet', () => {
 
 describe('weightedMean', () => {
   it('weighs each reading by its inverse variance', () => {
-    const mean = weightedMean([{ value: 10, errorMas: 1 }, { value: 13, errorMas: 2 }]);
+    const mean = weightedMean([{ value: 10, error: 1 }, { value: 13, error: 2 }]);
     expect(mean.value).toBeCloseTo(10.6, 12);
-    expect(mean.errorMas).toBeCloseTo(Math.sqrt(0.8), 12);
+    expect(mean.error).toBeCloseTo(Math.sqrt(0.8), 12);
   });
 
   it('returns a lone reading as it stands, and refuses an unstated error among several', () => {
-    expect(weightedMean([{ value: 10, errorMas: null }])).toEqual({ value: 10, errorMas: null });
-    expect(() => weightedMean([{ value: 10, errorMas: null }, { value: 11, errorMas: 1 }])).toThrow(/no error/);
+    expect(weightedMean([{ value: 10, error: null }])).toEqual({ value: 10, error: null });
+    expect(() => weightedMean([{ value: 10, error: null }, { value: 11, error: 1 }])).toThrow(/no error/);
   });
 });

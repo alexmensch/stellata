@@ -174,6 +174,15 @@ describe('standaloneRow', () => {
     expect([at(null).distPc, at(null).astrometryVia]).toEqual([null, 'unresolved']);
   });
 
+  it('keeps its own parallax where its pair rows left it with no distance', () => {
+    const W = '00084+2905';
+    const hip2 = new Map([[677, hip2AstrometryRow({ ref: sourceRowRef(HIP2, 677), plxMas: 20 })]]);
+    const r = standaloneRow(xid(W, 'C', null, 677), { ...unplacedCtx, indices: indices({ hip2 }), placement: {
+      ...nowhere, components: new Map([[componentKey(W, 'C'), null]]), systems: new Map([[W, placed(1000)]]),
+    } });
+    expect([r.distPc, r.astrometryVia]).toEqual([50, 'hip2_long_baseline']);
+  });
+
   it('reads the close-companion gate off its source\'s pair rows elsewhere in the system (HIP 44248)', () => {
     const ix = indices({
       srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '5', pmraMasyr: 10, pmdecMasyr: 10 })]),

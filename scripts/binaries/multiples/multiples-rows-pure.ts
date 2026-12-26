@@ -16,7 +16,7 @@ import { mscMassEvidence } from '../masses/msc-mass-evidence-pure';
 import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields } from '../multiples-record-pure';
 import { measuredAu } from '../orbits/nss-elements-pure';
 import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
-import { placementOf, type ComponentPlacement, type PairSides, type SystemPlacement } from '../placement/placement-pure';
+import { standalonePlacement, type ComponentPlacement, type PairSides, type SystemPlacement } from '../placement/placement-pure';
 import { ownGaia, type DecomposedPair, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
 import { componentPhotometry, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
@@ -54,7 +54,7 @@ interface PlacedPosition {
 }
 
 /** README.md#where-a-component-is-drawn: along its own direction where it measured a parallax, else its group's primary's. */
-export function place(a: ComponentAstrometry, placement: ComponentPlacement | null): PlacedPosition {
+export function place(a: ComponentAstrometry, placement: Pick<ComponentPlacement, 'parallax' | 'direction'> | null): PlacedPosition {
   if (placement === null) return { position: null, astrometryVia: a.astrometryVia };
   if (a.astrometryVia !== 'unresolved' && measuredParallax(a) !== null) return { position: positionAt(sceneDirection(a), placement.parallax), astrometryVia: a.astrometryVia };
   return { position: positionAt(placement.direction, placement.parallax), astrometryVia: 'system_inherited' };
@@ -237,14 +237,6 @@ export function pairRows(
   };
 }
 
-/** A component no pair row names keeps its own parallax; one a pair row names sits where its group put it. */
-function placeStandalone(a: ComponentAstrometry, { wdsId, component }: SimbadWdsXid, placement: SystemPlacement): PlacedPosition {
-  const own = measuredParallax(a);
-  const named = placement.components.get(componentKey(wdsId, component)) ?? null;
-  if (own === null || a.astrometryVia === 'unresolved' || named !== null) return place(a, placementOf(placement, wdsId, component));
-  return { position: positionAt(sceneDirection(a), own), astrometryVia: a.astrometryVia };
-}
-
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
   xid: SimbadWdsXid, { indices, anchors, letters, closestCompanion, placement }: StandaloneContext,
@@ -254,7 +246,7 @@ export function standaloneRow(
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
-  const { position, astrometryVia } = placeStandalone(astrometry, xid, placement);
+  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry));
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),

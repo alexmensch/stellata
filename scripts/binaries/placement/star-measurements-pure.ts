@@ -61,7 +61,7 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
     const key = printedInV70a ? `v70a ${value.parallaxMas} ${value.parallaxErrorMas}` : sourceRowRefText(ref);
     const known = parallaxes.get(key);
     if (known !== undefined) return known;
-    const reading = { value, errorMas: value.parallaxErrorMas, standing, ref, gaia: row, key };
+    const reading = { value, error: value.parallaxErrorMas, standing, ref, gaia: row, key };
     parallaxes.set(key, reading);
     return reading;
   };
@@ -69,8 +69,8 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
   const chosenRow = a.parallaxVia === 'gaia_dr3_inversion' ? gaiaRowOf(a.parallaxFrom, indices) : null;
   const chosenStanding = a.identifiedBy === 'position_match' ? 'borrowed' : chosenRow === null ? 'sound' : fitStanding(chosenRow);
   const best = chosen === null ? null : add(chosen, a.parallaxFrom!, chosenRow, chosenStanding, a.parallaxVia === 'gliese_plx');
-  const alsoMeasured = (mas: number | null, errorMas: number | null, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, printedInV70a = false): void => {
-    if (best !== null && mas !== null && mas > 0 && !belowParallaxSnFloor(mas, errorMas)) add({ parallaxMas: mas, parallaxErrorMas: errorMas }, ref, row, row === null ? 'sound' : fitStanding(row), printedInV70a);
+  const alsoMeasured = (mas: number | null, error: number | null, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, printedInV70a = false): void => {
+    if (best !== null && mas !== null && mas > 0 && !belowParallaxSnFloor(mas, error)) add({ parallaxMas: mas, parallaxErrorMas: error }, ref, row, row === null ? 'sound' : fitStanding(row), printedInV70a);
   };
   if (gaia !== null) alsoMeasured(gaia.parallaxMas, gaia.parallaxErrorMas, gaia.ref, gaia);
   if (hip2 !== null) alsoMeasured(hip2.plxMas, hip2.plxErrorMas, hip2.ref, null);
@@ -79,13 +79,13 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
   const motions: MotionReading[] = [];
   if (gaia !== null && gaia.pmraMasyr !== null && gaia.pmdecMasyr !== null) {
     motions.push({
-      value: { pmraMasyr: gaia.pmraMasyr, pmdecMasyr: gaia.pmdecMasyr }, errorMas: motionError(gaia.pmraErrorMasyr, gaia.pmdecErrorMasyr),
+      value: { pmraMasyr: gaia.pmraMasyr, pmdecMasyr: gaia.pmdecMasyr }, error: motionError(gaia.pmraErrorMasyr, gaia.pmdecErrorMasyr),
       standing: fitStanding(gaia), ref: gaia.ref, direction,
     });
   }
   if (hip2 !== null && hip2.pmRaMasyr !== null && hip2.pmDeMasyr !== null) {
     motions.push({
-      value: { pmraMasyr: hip2.pmRaMasyr, pmdecMasyr: hip2.pmDeMasyr }, errorMas: motionError(hip2.pmRaErrorMasyr, hip2.pmDeErrorMasyr),
+      value: { pmraMasyr: hip2.pmRaMasyr, pmdecMasyr: hip2.pmDeMasyr }, error: motionError(hip2.pmRaErrorMasyr, hip2.pmDeErrorMasyr),
       standing: 'sound', ref: hip2.ref, direction,
     });
   }

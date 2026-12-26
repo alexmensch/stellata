@@ -68,15 +68,15 @@ function motionsAgree(a: MotionReading, b: MotionReading, parallax: Parallax): b
   const apart = Math.hypot(a.value.pmraMasyr - b.value.pmraMasyr, a.value.pmdecMasyr - b.value.pmdecMasyr);
   const bound = boundSpeedLimitKmS(2 * UNKNOWN_COMPONENT_MASS_MSUN, skyRad(a.direction, b.direction) / ARCSEC_TO_RAD, parallax.parallaxMas);
   const orbital = bound === null ? 0 : properMotionMasyr(bound, 1000.0 / parallax.parallaxMas);
-  return apart < RADIAL_SEPARATION_SIGMA * Math.hypot(a.errorMas!, b.errorMas!) + orbital;
+  return apart < RADIAL_SEPARATION_SIGMA * Math.hypot(a.error!, b.error!) + orbital;
 }
 
 function groupMotion(tokens: readonly string[], measured: MeasuredSystem, parallax: Parallax): StatedProperMotion | null {
   const stars = tokens.flatMap((t) => measured.get(t) ?? []);
-  const readings = [...new Map(stars.flatMap((s) => s.motions).filter((m) => m.errorMas !== null).map((m) => [m.ref, m])).values()].sort(compareReadings);
+  const readings = [...new Map(stars.flatMap((s) => s.motions).filter((m) => m.error !== null).map((m) => [m.ref, m])).values()].sort(compareReadings);
   if (readings.length === 0) return stars.find((s) => s.statedPm !== null)?.statedPm ?? null;
   const taken = agreeingSet([readings[0]], readings, (a, b) => motionsAgree(a, b, parallax));
-  const mean = (of: (pm: StatedProperMotion) => number) => weightedMean(taken.map((r) => ({ value: of(r.value), errorMas: r.errorMas }))).value;
+  const mean = (of: (pm: StatedProperMotion) => number) => weightedMean(taken.map((r) => ({ value: of(r.value), error: r.error }))).value;
   return { pmraMasyr: mean((pm) => pm.pmraMasyr), pmdecMasyr: mean((pm) => pm.pmdecMasyr) };
 }
 
@@ -111,8 +111,8 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   const agreed = new Set(bests);
   const members = stars.filter((s) => agreed.has(s.best));
   const taken = agreeingSet(bests, members.flatMap((s) => s.parallaxes), agree);
-  const mean = weightedMean(taken.map((r) => ({ value: r.value.parallaxMas, errorMas: r.errorMas })));
-  const parallax: Parallax = { parallaxMas: mean.value, parallaxErrorMas: mean.errorMas };
+  const mean = weightedMean(taken.map((r) => ({ value: r.value.parallaxMas, error: r.error })));
+  const parallax: Parallax = { parallaxMas: mean.value, parallaxErrorMas: mean.error };
 
   const refused = stars.filter((s) => !agreed.has(s.best));
   const apart = refused.filter((s) => depthIsReal(s.best, s.direction, parallax, start.direction));

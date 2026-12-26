@@ -2,7 +2,8 @@
 
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
-import type { Parallax } from '../astrometry/parallax-pure';
+import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
+import { sceneDirection, type ComponentAstrometry } from '../astrometry/routes-pure';
 import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 
@@ -65,10 +66,15 @@ export function sidePlacements({ components }: SystemPlacement, p: DecomposedPai
   return { primary: at(primary), secondary: at(secondary) };
 }
 
-/** Where a component with no parallax of its own sits, a pair row naming it or not. */
-export function placementOf({ components, systems }: SystemPlacement, wdsId: string, token: string): ComponentPlacement | null {
-  const named = components.get(componentKey(wdsId, token));
-  return named === undefined ? systems.get(wdsId) ?? null : named;
+/** Where a component no kept pair emits sits: its group's distance, else its own parallax, else, where no pair row names it, its system's primary's. */
+export function standalonePlacement(
+  { components, systems }: SystemPlacement, { wdsId, component }: { readonly wdsId: string; readonly component: string }, a: ComponentAstrometry,
+): Pick<ComponentPlacement, 'parallax' | 'direction'> | null {
+  const named = components.get(componentKey(wdsId, component));
+  if (named != null) return named;
+  const own = measuredParallax(a);
+  if (own !== null && a.astrometryVia !== 'unresolved') return { parallax: own, direction: sceneDirection(a) };
+  return named === undefined ? systems.get(wdsId) ?? null : null;
 }
 
 export interface PairSides {

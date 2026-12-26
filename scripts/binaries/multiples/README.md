@@ -83,8 +83,9 @@ group's primary's, tagged `system_inherited`. One with no placement has no
 position. Directions are advanced to `CATALOG_SCENE_EPOCH`
 (`/src/catalog-format/record/catalog-pure.ts`) first (`sceneDirection`).
 
-A SIMBAD-known component a pair row names sits where its group put it. One no pair
-row names keeps its own parallax, else takes its system's primary's distance.
+A SIMBAD-known component no kept pair emits is drawn at its group's distance; else
+at its own parallax; else, where no pair row names it, at its system's primary's
+(`standalonePlacement`).
 
 ## Photometry
 
