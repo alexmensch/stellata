@@ -1,7 +1,7 @@
 // Stage 5's witnesses in rank order, and the tag the first one to answer gives its pair. See README.md#one-rank.
 
 import { separationFitsPeriod } from '../orbits/select-orbit-pure';
-import { motionTestimony, movedApartTestimony } from './baseline-motion-pure';
+import { DUBIOUS_DOUBLE_CODE, motionTestimony, movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
 import { distanceParallaxMas } from './parallax-sides-pure';
@@ -10,7 +10,7 @@ import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separati
 import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
-const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', 'X', 'Y']);
+const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', DUBIOUS_DOUBLE_CODE, 'Y']);
 export const MAG_GAP_HEURISTIC_THRESHOLD = 5.0;
 
 const listed = (chars: ReadonlySet<string>): string => [...chars].join(', ');

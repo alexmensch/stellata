@@ -15,6 +15,11 @@ export function wdsPairRowKey(id: string): RowKey<WdsPairRowKey, 'group'> {
   return { id, cardinality: 'group', text: ({ wdsId, discoverer, components }) => `${wdsId}/${discoverer}/${components}` };
 }
 
+export interface PrintedMotion {
+  readonly pmraMasyr: number;
+  readonly pmdecMasyr: number;
+}
+
 export interface WdsPair {
   /** The row that founded the pair: its WDS summary row, or the row a synthesized pair stands for. */
   readonly origin: AnySourceRowRef;
@@ -32,6 +37,8 @@ export interface WdsPair {
   /** The 4-character flag block (cols 107-110), unstripped. */
   readonly notes: string;
   readonly precise: SkyPosition | null;
+  /** The secondary's own proper motion as WDS prints it, 10 mas/yr steps on a P-coded row. */
+  readonly secondaryPm: PrintedMotion | null;
   readonly nObs: number | null;
   readonly dateFirst: number | null;
   readonly thetaFirst: number | null;
@@ -145,6 +152,15 @@ class FixedWidthLine {
   }
 }
 
+const PER_CENTURY_CODE = 'P';
+
+/** WDS prints arcsec per 1000 years, or per century on a P-coded row; `+000+000` stands for no value. */
+function printedMotion(ra: number | null, dec: number | null, codes: string): PrintedMotion | null {
+  if (ra === null || dec === null || (ra === 0 && dec === 0)) return null;
+  const unit = codes.includes(PER_CENTURY_CODE) ? 10 : 1;
+  return { pmraMasyr: ra * unit, pmdecMasyr: dec * unit };
+}
+
 function* fixedWidthLines(text: string, from: Declared, width: number, keep: (line: string) => boolean): Generator<FixedWidthLine> {
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
@@ -224,6 +240,7 @@ export function parseWdsSumm(text: string, from: Declared & RowKeyed<WdsPairRowK
       spectral: l.slice(70, 79).trim(),
       notes: l.slice(107, 111),
       precise: parsePreciseCoord(l.slice(112, 130)),
+      secondaryPm: printedMotion(l.int('pm_ra_sec', 89, 93), l.int('pm_dec_sec', 93, 97), l.slice(107, 111)),
       nObs: l.int('n_obs', 33, 37),
       dateFirst: l.int('date_first', 23, 27),
       thetaFirst: l.sepPa('theta_first', 38, 41),

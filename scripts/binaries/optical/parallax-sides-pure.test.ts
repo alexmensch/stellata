@@ -24,14 +24,14 @@ describe('distanceParallaxMas', () => {
   const two = gaiaRow('2', { parallaxMas: 11.0, parallaxErrorMas: 0.02 });
   const flagged = gaiaRow('2', { parallaxMas: 11.0, parallaxErrorMas: 0.02, ruwe: 3.0 });
 
-  it('reads the better trusted side, then the system anchor, then any positive parallax a row prints', () => {
+  it('reads the better trusted side, then the system anchor, then a distrusted fit', () => {
     expect(at({ rows: [one, two] })).toBeCloseTo(11.0, 1);
     expect(at({ rows: [one, flagged], systemParallax: plx(12.0, 0.1) })).toBeCloseTo(10.0, 1);
     expect(at({ rows: [flagged], systemParallax: plx(12.0, 0.1) })).toBe(12.0);
     expect(at({ rows: [flagged] })).toBeCloseTo(11.0, 1);
   });
 
-  it('is null where no row prints a positive one', () => {
+  it('is null where nothing measures a positive one', () => {
     expect(at({ rows: [gaiaRow('1', { parallaxMas: -0.2, parallaxErrorMas: 0.05 })] })).toBeNull();
   });
 });

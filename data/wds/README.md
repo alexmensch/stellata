@@ -31,6 +31,8 @@ orb6_orbits.txt    ~1.1 MB, LFS. Sixth catalog of visual binary
   date, unprecessed (`wdsweb_format.txt`, columns 39–45), and printed to the
   whole degree; a comparison across epochs turns both to one north first
   ([Long-baseline motion](/scripts/binaries/optical/README.md#long-baseline-motion)).
+- **Proper motions** are in arcsec per 1000 years (mas/yr), or per century on
+  a row coded P (columns 81–97 and 108–111); `+000+000` stands for no value.
 - **Retrieved**: 2026-05-11.
 
 ## Consumed by

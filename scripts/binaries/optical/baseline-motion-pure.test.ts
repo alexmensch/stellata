@@ -66,6 +66,13 @@ describe('weighDrift', () => {
     expect(weighDrift(at(2.1, 1.1), 1.2, { kind: 'known', arcsec: 0.8 })).toBe('silent');
   });
 
+  it('asks a pair to all but stand still where its orbit could hide a fixed star\'s drift (θ Cyg AB, Sirius AD)', () => {
+    const wide = { kind: 'known', arcsec: 50.0 } as const;
+    expect(weighDrift(at(3.0, 30.0), 1.0, wide)).toBe('physical');
+    expect(weighDrift(at(3.1, 30.0), 1.0, wide)).toBe('silent');
+    expect(weighDrift(at(0.05, 0.9), 1.0, wide)).toBe('silent');
+  });
+
   it('never rejects on an unknown allowance, and keeps on one only within the errors', () => {
     expect(weighDrift(at(10, 0.5), 1.0, unknown)).toBe('silent');
     expect(weighDrift(at(0.9, 10), 1.0, unknown)).toBe('physical');
@@ -103,6 +110,12 @@ describe('motionTestimony', () => {
     expect(ask({ pair: still({ rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 }) })).toBe('optical');
   });
 
+  it('is silent on a WDS dubious double Gaia sees no companion of', () => {
+    expect(ask({ pair: still({ notes: ' X  ' }) })).toBe('silent');
+    expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '2' })).toBe('physical');
+    expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '1' })).toBe('silent');
+  });
+
   it('asks from the baseline and the proper motion up', () => {
     expect(ask({ pair: still({ dateFirst: 2000 - MOTION_BASELINE_MIN_YR }) })).toBe('physical');
     expect(ask({ pair: still({ dateFirst: 2000 - MOTION_BASELINE_MIN_YR + 1 }) })).toBe('silent');
@@ -133,6 +146,15 @@ describe('motionTestimony', () => {
       expect(ask({ pair: still(), ...gaia(160.0) })).toBe('silent');
       expect(ask({ pair: slipped, ...gaia(160.0) })).toBe('optical');
       expect(ask({ pair: slipped, ...gaia(161.0) })).toBe('silent');
+    });
+
+    it('checks against WDS\'s printed motion where Gaia has no trusted pair of them (36 Oph E, γ And BC)', () => {
+      const printed = (pmraMasyr: number) => ({ pmraMasyr, pmdecMasyr: 0.0 });
+      expect(ask({ pair: still({ secondaryPm: printed(101.0) }) })).toBe('physical');
+      expect(ask({ pair: still({ secondaryPm: printed(100.0) }) })).toBe('silent');
+      expect(ask({ pair: { ...slipped, secondaryPm: printed(100.0) } })).toBe('optical');
+      expect(ask({ pair: { ...slipped, secondaryPm: printed(101.0) } })).toBe('silent');
+      expect(ask({ pair: still({ secondaryPm: printed(0.1) }), ...gaia(200.0) }), 'two Gaia motions outrank it').toBe('physical');
     });
 
     it('takes no check from a distrusted fit', () => {

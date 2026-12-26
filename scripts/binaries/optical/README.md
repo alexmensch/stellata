@@ -204,8 +204,8 @@ of their combined error **and** by more than the sum of:
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 15 of 191 that an orbit, a listing or motion shows
-to be real and catches 107 of 153 that motion shows to be optical
+a flagged Gaia fit, it rejects 12 of 178 that an orbit, a listing or motion shows
+to be real and catches 107 of 152 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
 
@@ -264,6 +264,7 @@ pair may drift:
 | Answer | Drift | Residual | And |
 | --- | --- | --- | --- |
 | physical | within the error and the orbit | past both | the drift is at most half the residual |
+| physical | within the error and the orbit | past the error alone | the drift is at most a tenth of the residual |
 | optical | past the error and the orbit | within the error | the residual is at most half the drift, the orbit's allowance known |
 | silent | anything else | | |
 
@@ -271,21 +272,36 @@ pair may drift:
 measures make real pairs look like that. An unknown orbit adds nothing to a
 keep, which needs none when the pair did not move at all, and never rejects.
 
+In a close, near pair the orbit's allowance can outrun the slip, so a drift
+inside it tells nothing apart; such a pair must all but stand still
+(`STILLNESS_PREFERENCE`). θ Cyg B drifted 2″ where a fixed star would have been
+left 30″ away, and is kept; Sirius D drifted a quarter of a fixed star's miss,
+and is silent.
+
+**A companion that may not exist is never kept.** WDS codes a dubious double X.
+Two measures that agree say nothing to that doubt, so unless the secondary
+binds a Gaia source of its own the witness is silent.
+
 **A borrowed motion never keeps.** A primary with no proper motion of its own
 is read at its system anchor's. A companion that fell behind by just that much
 shows the primary does move so, and is rejected. Two stars that held still
 against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
 
-Against the pairs a stronger witness decides, motion agrees with 806 orbits and
-disagrees with 1, and agrees with 591 decisive gaps and disagrees with 10
+Against the pairs a stronger witness decides, motion agrees with 1,533 orbits and
+disagrees with 1, and agrees with 588 decisive gaps and disagrees with 10
 (`build-binaries.test.ts` pins both).
 
-**Two Gaia motions check it.** Where both sides have a trusted Gaia fit of
-their own, a keep also needs their motions to differ by under
-`GAIA_PM_DIFFERENCE_FRACTION` (20 %) of the primary's, a rejection by that or more, else the
+**The two stars' own motions check it.** A keep also needs them to differ by
+under a set fraction of the primary's, a rejection by that or more, else the
 witness is silent: a background star has a motion of its own, which can offset
-the slip.
+the slip, and a crowded field can hand the last measure to another star. Read from both
+sides' trusted Gaia fits (`GAIA_PM_DIFFERENCE_FRACTION`, 20 %), else from the
+secondary's motion as WDS prints it (`WDS_PM_DIFFERENCE_FRACTION`, 50 %, the
+values being rougher). Of the pairs with an orbit and no second Gaia motion, WDS's
+printed one passes for 97 %; of those motion rejects, it fails for 99 %. 36 Oph E is what it
+stops: 33″ of drift against A's 148″ fits an orbit at 2.5 escape velocities, and
+WDS prints E as all but still.
 
 The separation and moved-apart witnesses read each system's first measured parallax
 and proper motion, the same first-resolved-per-system anchors Stage 4's NSS

@@ -78,17 +78,17 @@ export function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other
   return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
 }
 
-/** The parallax that best states the pair's distance: its better trusted side's, else the system anchor's, else the first positive one either side's own row prints. */
+const positive = (p: Parallax | null | undefined): p is Parallax => p != null && p.parallaxMas > 0.0;
+
+function smallestError(parallaxes: readonly (Parallax | null)[]): Parallax | undefined {
+  return parallaxes.filter(positive).sort((a, b) => ascending(a.parallaxErrorMas ?? Infinity, b.parallaxErrorMas ?? Infinity))[0];
+}
+
+/** The parallax that best states the pair's distance: its better trusted side's, else the system anchor's, else its better side's with distrusted fits let in. */
 export function distanceParallaxMas({ pair: { primary, secondary }, systemParallax, indices }: PairEvidence): number | null {
   const sides = [primary, secondary];
-  const [best] = sides.map((c) => sideParallax(c, indices))
-    .flatMap((side) => (side.kind === 'measured' && side.parallax.parallaxMas > 0.0 ? [side.parallax] : []))
-    .sort((a, b) => ascending(a.parallaxErrorMas ?? Infinity, b.parallaxErrorMas ?? Infinity));
-  if (best !== undefined) return best.parallaxMas;
-  if (systemParallax !== null && systemParallax.parallaxMas > 0.0) return systemParallax.parallaxMas;
-  const printed = [
-    ...sides.map((c) => gaiaFor(c, indices)?.parallaxMas ?? null),
-    ...sides.map((c) => (c.hip === null ? null : indices.hipToHip2.get(c.hip.value)?.plxMas ?? null)),
-  ];
-  return printed.find((mas) => mas !== null && mas > 0.0) ?? null;
+  const trusted = sides.map((c) => sideParallax(c, indices)).map((side) => (side.kind === 'measured' ? side.parallax : null));
+  const best = smallestError(trusted) ?? [systemParallax].find(positive)
+    ?? smallestError(sides.map((c) => directParallax(gaiaFor(c, indices), c, indices)?.parallax ?? null));
+  return best?.parallaxMas ?? null;
 }
