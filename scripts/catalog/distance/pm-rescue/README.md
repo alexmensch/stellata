@@ -49,12 +49,12 @@ candidate is a refusal on the result, not a tier: `pmRescueOutcome` splits the
 
 | Route | Key | Rows |
 |---|---|---|
-| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->102<!-- /count -->** |
+| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->100<!-- /count -->** |
 | `cns5` | its own GJ, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.cns5 -->22<!-- /count -->** |
 | `gliese` | the V/70A row measuring its own star (`lookupGlieseOwnRow`), rotated to J2000 (`glieseProperMotion`) | **<!-- count:build-catalog/placement.pm-rescue.gliese -->28<!-- /count -->** |
-| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->122<!-- /count -->** |
-| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->53<!-- /count -->** |
-| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->60<!-- /count -->** |
+| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->117<!-- /count -->** |
+| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->52<!-- /count -->** |
+| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->49<!-- /count -->** |
 
 The order is the direction cascade's own designation-joined order, with V/70A
 above SIMBAD, so a first-order catalogue always outranks the second-order
@@ -64,10 +64,10 @@ Both pipelines call this one function.
 
 **`velocityVia` credits the catalogue, not the route to it.** A row's PM came
 from Tycho-2 whether the direction tier or this cascade found it, so
-`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->174<!-- /count -->**) counts the direction tier's own Tycho-2 motions
+`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->172<!-- /count -->**) counts the direction tier's own Tycho-2 motions
 plus this cascade's `tycho2` row above, against a `tycho2` direction tier of
 **<!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count -->** mean, **<!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count -->** photocentre and **<!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count -->** observed positions, and the two counts answer different questions. `velocityZero`
-(**<!-- count:build-catalog/velocityZero -->115<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
+(**<!-- count:build-catalog/velocityZero -->103<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
 rows this cascade leaves without a motion.
 
 **Neither join widens, and that is measured rather than argued.** A 2p row is

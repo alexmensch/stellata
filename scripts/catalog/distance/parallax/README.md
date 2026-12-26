@@ -156,10 +156,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,113<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,094<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
-| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,680<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->9,961<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->8,835<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,637<!-- /count --> | Gaia has the source and published none |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->1<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
