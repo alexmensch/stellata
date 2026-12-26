@@ -8,6 +8,7 @@ import { loadStoredEdges } from '../sid/stored-edges';
 import { refusalIndex } from './companions/identity/refusal-index';
 import { readMultiplesTsv } from './companions/multiples-row';
 import { avSolToStar } from './distance/dust/dust-deextinction-pure';
+import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
 import { loadReadStarsInputs } from './parse/read-stars-inputs';
 import { sortByApparentV } from './record/record-order-pure';
 import { allocationStage } from './stages/allocation-stage';
@@ -51,8 +52,9 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, anchorMoved: promotion.anchorMoved,
     stepInputs: inputHashes,
   });
+  const ownErrors = ownDistanceErrors(records, inputs.directions);
   return {
-    walk, naming, promotion, sorted: records, sortedKey, passes, multiplesRows,
+    walk, naming, promotion, sorted: records, sortedKey, passes, multiplesRows, ownDistanceErrors: ownErrors,
     apsisMap: inputs.apsisMap,
     gspcMap: inputs.gspcMap,
     conLookup: inputs.conAssignment.lookup,

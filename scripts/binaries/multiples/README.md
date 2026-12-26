@@ -152,7 +152,7 @@ spectral type, and the read's `q` and `a`
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 24 it names:
+`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 23 it names:
 L and T dwarfs and types whose class sits in parentheses. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
@@ -306,7 +306,8 @@ Three system-level mechanisms run at emit time:
   effect.
 - **Standalone augmentation.** After the pair walk, any
   `(wds_id, component)` SIMBAD has a cross-ID for that isn't already
-  emitted gets a standalone row with `orbit_role = standalone` and
+  emitted, under the letter Stage 2 gives its star
+  ([SIMBAD's letters](../resolve/README.md#simbads-letters)), gets a standalone row with `orbit_role = standalone` and
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else
@@ -338,8 +339,8 @@ Three system-level mechanisms run at emit time:
   (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating for visual
-  pairs would widen the baked-vs-R(epoch) disagreement ratchet in
-  `/tests/integration/multi-star-regression.test.ts`): `q` ←
+  pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
   primary's mass) when no catalog value and no spectral estimate
   exists; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is

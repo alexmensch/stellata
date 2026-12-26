@@ -28,7 +28,9 @@ simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            see README.md#the-wds-keyed-sp_type-pull.
 simbad_tyc_hd.tsv          ~11 MB, LFS. 336,351 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
-                           see README.md#the-tyc--hd-pull.
+                           see README.md#the-tyc--hd-pull. Read through
+                           SIMBAD_TYC_HD, with data/classic-ids/
+                           tyc2_hd_corrections.tsv applied.
 simbad_idents.tsv          ~8 MB, LFS. 150,443 rows. Designation idents per
                            object with its catalogue keys — see
                            README.md#the-identifier-pull.
@@ -81,7 +83,7 @@ tables state every [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescu
 and what an identity-only predicate loses — is
 [The cohort is two questions](/scripts/refresh/simbad/README.md#the-cohort-is-two-questions-and-the-manifest-answers-one).
 
-Coverage over the cohort, measured at the 2026-11-08 pull (<!-- count:build-catalog/simbadValuesEntries -->115,678<!-- /count --> oids, up
+Coverage over the cohort, measured at the 2026-11-08 pull (<!-- count:build-catalog/simbadValuesEntries -->115,652<!-- /count --> oids, up
 from 74,446 at the 2026-09-08 pull, before the magnitude term). Every count below is
 what **ships**, i.e. post-policy — the file holds no unbibcoded value, so each
 field's value count equals its bibcode count.
@@ -152,8 +154,8 @@ object: two Tycho entries SIMBAD folds onto one oid each ship their own row.
 
 ### What it adjudicates
 
-The two classes it answers in, the 216 rows no committed table could detect,
-the 9 it vindicates against IV/25, and the four-witness split of the 3 it
+The two classes it answers in, the 212 rows no committed table could detect,
+the 5 it vindicates against IV/25, and the four-witness split of the 3 it
 still contradicts: [What the TYC → HD pull adjudicates](/scripts/catalog/simbad/README.md#what-the-tyc--hd-pull-adjudicates)
 and [Which witness decides a close pair's HD](/scripts/catalog/simbad/README.md#which-witness-decides-a-close-pairs-hd). That folder owns
 what a consumer may conclude from these tables; this one owns what they are.
@@ -185,10 +187,8 @@ Pull and gates: [scripts/refresh/simbad-idents/](/scripts/refresh/simbad-idents/
 
 - **Citation**: [Wenger 2000](/data/papers/index.md#wenger2000). SIMBAD is
   maintained by CDS Strasbourg.
-- **TAP endpoint**:
-  https://simbad.cds.unistra.fr/simbad/sim-tap, with the Harvard CfA
-  mirror https://simbad.cfa.harvard.edu/simbad/sim-tap as fallback: the
-  pulls' `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
+- **TAP endpoint**: the main service, then each mirror in order: the pulls'
+  `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
   ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)).
 - **Licence**: SIMBAD content is publicly accessible per CDS policy
   (academic / non-commercial); cite the
@@ -277,9 +277,9 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   adds a field per bead.
 
   **The `pm_bibcode` is a gate, not a label.** The PM rescue cascade
-  (`scripts/catalog/distance/pm-rescue/README.md`) reaches **<!-- count:build-catalog/placement.pm-rescue.simbad -->132<!-- /count -->** rows the
+  (`scripts/catalog/distance/pm-rescue/README.md`) reaches **<!-- count:build-catalog/placement.pm-rescue.simbad -->133<!-- /count -->** rows the
   direction cascade states no motion for, and refuses the pull's PM on
-  **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->69<!-- /count -->** more because that bibcode names a Gaia release: on a row whose own
+  **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->70<!-- /count -->** more because that bibcode names a Gaia release: on a row whose own
   Gaia solution is 2p, serving Gaia's earlier fit back through this index
   would return the motion DR3 declined to state. Same rule the rv tier
   applies to `rvz_bibcode`, same predicate.

@@ -34,6 +34,13 @@ scripts/catalog/distance/parallax/
                                 reason enum and its row. The parity gate
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
+  own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
+                                as a distance and its error;
+                                comparedParallaxDistances, two of them for a
+                                gap; ownDistanceErrors, it over every record
+                                (#a-records-own-parallax).
+  own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
+    (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
   parked-ledger-tsv.ts          Its codec (PARKED_LEDGER), apart so a module
                                 needing only the enum reaches no file. The
                                 rows are a view of placement lineage's park
@@ -134,9 +141,9 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,398<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,326<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
-| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,706<!-- /count --> | Gaia has the source and published none |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,445<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,517<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,782<!-- /count --> | Gaia has the source and published none |
 | `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
@@ -168,6 +175,25 @@ and its distance is zero rather than a parallax. The tier answers with the
 `OriginPlacement` its curated record states, the one record that supplies the
 direction, V and spectral cascades' curated tiers too
 ([Curated records](../../record/README.md#curated-records)).
+
+## A record's own parallax
+
+`ownParallaxDistance` is the record's own measurement whichever tier placed
+it: its Gaia DR3 parallax, zero-point corrected and its error inflated
+([Gaia DR3 parallax calibration](../gaia-calibration/README.md)), flagged or
+not, since the error carries the quality, else its HIP2 one, inverted with the
+error propagated; `null` when it has neither. No floor and no skip rule
+apply: it answers what was measured, not what ships.
+`comparedParallaxDistances` is two records' own distances for a gap between
+them, two Gaia ones on their common footing
+([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
+system distance coherence weighs its depth gaps by it
+([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
+`build:catalog` writes each record's own error, the inflated one on a Gaia
+parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+the sorted records once promotion has minted every companion; rule 4 of
+[the catalogue invariants](../../validate/invariants/README.md) bounds a
+component's depth by it.
 
 ## Two precision lines, and why only one is a gate
 
@@ -246,7 +272,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->383<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->381<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 
@@ -321,7 +347,7 @@ shape the gate refuses; the bound-sibling tier now places HIP 26549 itself off
 HIP 26551 D's clean fit, so it is no longer a row the gate sees. Promoting such
 a row re-serves a refusal through a courier, the general rule at the head of
 [The skip rules](#the-skip-rules--one-principle-two-publications). The refusal is counted per astrometry route,
-`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->16<!-- /count -->**) and
+`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->14<!-- /count -->**) and
 `promotion.dropped.parked-record.gaia-5p` (**<!-- count:build-catalog/promotion.dropped.parked-record.gaia-5p -->0<!-- /count -->**), and it matches on the measurement: `refusalStated` compares the
 row's stated distance against every parallax a skip rule refused on that record,
 indexed by the id the pair row names it with.

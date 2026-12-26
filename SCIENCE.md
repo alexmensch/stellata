@@ -282,7 +282,7 @@ enough to see it.
   enumerated cohort (the spine rows whose printed cell is non-first-order,
   plus the no-Gaia tier — the one request set still keyed on the spine rather
   than the manifest), keyed `gaia_source_id` → HIP → TYC → GJ, and committed
-  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,678<!-- /count --> rows, ~18 MB, LFS).
+  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,652<!-- /count --> rows, ~18 MB, LFS).
   Refresh: `pnpm run refresh:simbad-values`. Fluxes come from the
   long-format `flux` table rather than the `allfluxes` view, which
   publishes no bibcode. Retrieved 2026-08-15; per-cohort coverage in
@@ -413,7 +413,7 @@ enough to see it.
   [Bland-Hawthorn 2016](/data/papers/index.md#blandhawthorn2016)'s M_V = −21.37 is the INPUT: both components'
   density0 is solved so the proxy volumes integrate to it at the V-band
   LIGHT B/T derived from the three sources above. The two [Leinert 1998](/data/papers/index.md#leinert1998) checks
-  then disagree with it by <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.17<!-- /count --> mag
+  then disagree with it by <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.16<!-- /count --> mag
   at the pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.397<!-- /count --> toward the centre (the model's centre sightline
   against Leinert's b = 30° value), in the same direction, and no
   shape parameter bridges that — [The luminosity solve](docs/science-galactic-structure.md#the-luminosity-solve-and-the-constraint-it-cannot-satisfy)

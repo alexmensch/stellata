@@ -27,14 +27,14 @@ describe('weighBinding', () => {
   const printedAt = (vMag: number) => ({ vVia: 'printed_hip' as const, vMag, key: 1, ref: sourceRowRef(HIP_PHOTOMETRY, 1) });
 
   it('rejects a candidate fainter in G than the printed V beyond the gate', () => {
-    const v = weighBinding(TOLIMAN_BAD_SRC, { hip: null, printedV: printedAt(1.33) }, evidence);
-    expect(v).toEqual({ magnitude: 'rejected', siblingRefused: false });
+    const v = weighBinding(TOLIMAN_BAD_SRC, { hip: null, printedV: printedAt(1.33), measured: null }, evidence);
+    expect(v).toEqual({ magnitude: 'rejected', sibling: 'not_run' });
     expect(rejectionOf(v)).toBe('mag');
   });
 
   it('binds a candidate consistent with the printed V', () => {
-    const v = weighBinding('777', { hip: null, printedV: printedAt(1.58) }, evidence);
-    expect(v).toEqual({ magnitude: 'consistent', siblingRefused: false });
+    const v = weighBinding('777', { hip: null, printedV: printedAt(1.58), measured: null }, evidence);
+    expect(v).toEqual({ magnitude: 'consistent', sibling: 'consistent' });
     expect(rejectionOf(v)).toBeNull();
   });
 
@@ -42,7 +42,7 @@ describe('weighBinding', () => {
     const atThreshold = bindingEvidence(
       new Map([['edge', 1.5 + GAIA_BINDING_G_MINUS_V_REJECT_MAG]]), null, NO_PRINTED_V,
     );
-    expect(weighBinding('edge', { hip: null, printedV: printedAt(1.5) }, atThreshold).magnitude)
+    expect(weighBinding('edge', { hip: null, printedV: printedAt(1.5), measured: null }, atThreshold).magnitude)
       .toBe('consistent');
   });
 
@@ -52,8 +52,8 @@ describe('weighBinding', () => {
       ['unpulled', printedAt(5), 'no_pulled_row'],
       ['nullg', printedAt(5), 'null_g'],
     ] as const) {
-      const v = weighBinding(sourceId, { hip: null, printedV }, evidence);
-      expect(v).toEqual({ magnitude: why, siblingRefused: false });
+      const v = weighBinding(sourceId, { hip: null, printedV, measured: null }, evidence);
+      expect(v).toEqual({ magnitude: why, sibling: 'consistent' });
       expect(rejectionOf(v)).toBeNull();
     }
   });
@@ -70,15 +70,22 @@ describe('weighBinding', () => {
 
     it('refuses a source another letter owns, and still reports the magnitude arm', () => {
       for (const [printedV, magnitude] of [[printedAt(5), 'no_pulled_row'], [null, 'no_printed_v']] as const) {
-        const v = weighBinding('1420101696285626624', { hip: 83608, printedV }, sibling);
-        expect(v).toEqual({ magnitude, siblingRefused: true });
+        const v = weighBinding('1420101696285626624', { hip: 83608, printedV, measured: null }, sibling);
+        expect(v).toEqual({ magnitude, sibling: 'rejected' });
         expect(rejectionOf(v)).toBe('sibling');
       }
     });
 
+    it('binds the source the HIP measured, and no other, whatever the letters say', () => {
+      const v = (measured: string) => weighBinding('1420101696285626624', { hip: 83608, printedV: printedAt(5), measured }, sibling);
+      expect(v('1420101696285626624').sibling).toBe('measured');
+      expect(rejectionOf(v('1420101696285626624'))).toBeNull();
+      expect(rejectionOf(v('9'))).toBe('sibling');
+    });
+
     it('is inert on a row with no HIP', () => {
-      expect(weighBinding('1420101696285626624', { hip: null, printedV: null }, sibling).siblingRefused)
-        .toBe(false);
+      expect(weighBinding('1420101696285626624', { hip: null, printedV: null, measured: null }, sibling).sibling)
+        .toBe('consistent');
     });
   });
 });

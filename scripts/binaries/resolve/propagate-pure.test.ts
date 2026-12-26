@@ -2,18 +2,19 @@ import { describe, expect, it } from 'vitest';
 
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow } from '../load/load-fixture';
-import { componentKey } from '../component-tokens-pure';
 import {
-  inheritDownwardParentBindings, inheritParentSimbadSources, propagateBlendIdentity, propagateWithinSystem,
+  inheritDownwardParentBindings, inheritParentStars, propagateBlendIdentity, propagateWithinSystem,
   seedSynthesizedComponentBindings,
 } from './propagate-pure';
 import {
-  BI_WDS, alone, biPair, decomposed, ids, lone, pairAt, resolved, xid, type Side,
-} from './resolve-fixture';
+  BI_WDS, alone, biPair, decomposed, ids, lone, pairAt, resolved, type Side, binderOver } from './resolve-fixture';
 import { resolveViaOf, type ResolvedComponent } from './components-pure';
 import { OWN, inheritedFrom } from '../multiples-record-pure';
 
-const smear = (...cs: ResolvedComponent[]) => lone(propagateWithinSystem(cs.map(alone)));
+/** Over no rows: every star undecided, and so admitted. */
+const OPEN = binderOver().binder;
+
+const smear = (...cs: ResolvedComponent[]) => lone(propagateWithinSystem(cs.map(alone), OPEN));
 
 describe('propagateWithinSystem', () => {
   it('carries a letter\'s binding to its other rows, and no further', () => {
@@ -72,13 +73,14 @@ describe('propagateWithinSystem', () => {
     expect(aa.gaia).toBeNull();
   });
 
-  it('takes the strongest tier among the sub-letters', () => {
-    const [, , bare] = smear(
-      resolved({ wdsId: 'X', discoverer: 'D1', component: 'Aa', gaiaSourceId: '42', resolveVia: 'simbad_xid' }),
-      resolved({ wdsId: 'X', discoverer: 'D2', component: 'Ab', isPrimary: false, gaiaSourceId: '42', resolveVia: 'orb6_hip' }),
+  it('takes a letter\'s star from its own primary line, never a companion sub-letter\'s, however strong its tier (10140+2227 A)', () => {
+    const [a] = smear(
       resolved({ wdsId: 'X', discoverer: 'D3' }),
+      resolved({ wdsId: 'X', discoverer: 'D1', component: 'Aa', gaiaSourceId: '100', resolveVia: 'simbad_xid' }),
+      resolved({ wdsId: 'X', discoverer: 'D2', component: 'Ab', isPrimary: false, gaiaSourceId: '42', resolveVia: 'orb6_hip' }),
     );
-    expect(ids(bare)).toMatchObject({ gaiaSourceId: '42', resolveVia: 'orb6_hip' });
+    expect(ids(a)).toMatchObject({ gaiaSourceId: '100', resolveVia: 'simbad_xid' });
+    expect(a.gaia?.origin).toEqual(inheritedFrom('Aa', 'letter'));
   });
 
   it('carries a HIP with no source to the letter\'s other rows (Sirius A)', () => {
@@ -97,7 +99,7 @@ describe('propagateBlendIdentity', () => {
   const run = (rho: number | null, secondaryHip: number | null = null) => propagateBlendIdentity([decomposed(
     wdsPair({ wdsId: 'W1', components: 'Aa,Ab', rhoLast: rho }),
     { primary: { gaiaSourceId: '42', resolveVia: 'orb6_hip', hip: 7, athygRow: row }, secondary: { hip: secondaryHip } },
-  )]);
+  )], OPEN);
 
   it('gives a ρ = 0 secondary its primary\'s identity', () => {
     const r = run(0);
@@ -131,7 +133,7 @@ describe('seedSynthesizedComponentBindings', () => {
       primary: {}, secondary: { gaiaSourceId: '777', resolveVia: 'simbad_xid', hip: 101, athygRow: row },
     });
     const yyGem = synth('YY Gem', 'Ca,Cb');
-    const r = seedSynthesizedComponentBindings([parent, decomposed(yyGem, { primary: {}, secondary: {} })], [yyGem]);
+    const r = seedSynthesizedComponentBindings([parent, decomposed(yyGem, { primary: {}, secondary: {} })], [yyGem], OPEN);
     expect(r.seeded).toHaveLength(2);
     for (const child of [r.pairs[1].primary, r.pairs[1].secondary]) {
       expect(ids(child)).toMatchObject({ gaiaSourceId: '777', resolveVia: 'simbad_xid', hip: 101 });
@@ -145,15 +147,14 @@ describe('seedSynthesizedComponentBindings', () => {
     const parent = decomposed(wdsPair({ wdsId: 'W1', components: 'AB' }), { primary: { gaiaSourceId: '777', resolveVia: 'orb6_hip' } });
     const inner = synth('TST   1', 'Aa,Ab');
     const r = seedSynthesizedComponentBindings(
-      [parent, decomposed(inner, { primary: { gaiaSourceId: '555', resolveVia: 'orb6_hip' }, secondary: {} })], [inner],
-    );
+      [parent, decomposed(inner, { primary: { gaiaSourceId: '555', resolveVia: 'orb6_hip' }, secondary: {} })], [inner], OPEN);
     expect(r.pairs[1].primary.gaia?.value).toBe('555');
     expect(r.pairs[1].secondary.gaia?.value).toBe('555');
   });
 
   it('touches nothing without synthesized pairs', () => {
     const pair = decomposed(wdsPair({ wdsId: 'W1', components: 'AB' }), { primary: { gaiaSourceId: '1', resolveVia: 'orb6_hip' }, secondary: {} });
-    const r = seedSynthesizedComponentBindings([pair], []);
+    const r = seedSynthesizedComponentBindings([pair], [], OPEN);
     expect(r.seeded).toHaveLength(0);
     expect(r.pairs[0].secondary.gaia).toBeNull();
   });
@@ -165,7 +166,7 @@ describe('inheritDownwardParentBindings', () => {
       decomposed(biPair(BI_WDS, 'A,B', 5.0, 0.0), { primary: { gaiaSourceId: '100', resolveVia: 'simbad_xid' }, secondary: { gaiaSourceId: '300', resolveVia: 'simbad_xid' } }),
       decomposed(biPair(BI_WDS, 'Aa,Ab', 0.0, 0.0), { primary: {}, secondary: {} }),
     ];
-    const r = inheritDownwardParentBindings(pairs, new Set([BI_WDS]));
+    const r = inheritDownwardParentBindings(pairs, new Set([BI_WDS]), OPEN);
     expect(r.seeded).toHaveLength(2);
     expect(r.pairs[1].primary.gaia?.value).toBe('100');
     expect(r.pairs[1].secondary.gaia?.value).toBe('100');
@@ -173,15 +174,16 @@ describe('inheritDownwardParentBindings', () => {
   });
 });
 
-describe('inheritParentSimbadSources', () => {
+describe('inheritParentStars', () => {
   const S_ERI = '02398-4254';
   const B_SOURCE = '4946915641880235904';
-  const xidsB = new Map([[componentKey(S_ERI, 'B'), xid(S_ERI, 'B', B_SOURCE)]]);
+  const knowing = (letter: string) => ({ starOf: (_: string, l: string) => (l === letter ? { source: B_SOURCE, rank: 'simbad' as const } : null) });
+  const xidsB = knowing('B');
   const subPair = (primary: Side, secondary: Side) =>
     decomposed(pairAt({ wdsId: S_ERI, components: 'Ba,Bb' }), { primary, secondary });
 
-  it('gives unbound sub-letters the source SIMBAD gives their parent, inherited as parent (s Eri Ba, Bb)', () => {
-    const { pairs: [p], seeded } = inheritParentSimbadSources([subPair({ hip: 12413 }, { gaiaSourceId: null })], xidsB);
+  it('gives unbound sub-letters the star the assignment gives their parent, inherited as parent (s Eri Ba, Bb)', () => {
+    const { pairs: [p], seeded } = inheritParentStars([subPair({ hip: 12413 }, { gaiaSourceId: null })], xidsB, OPEN);
     for (const c of [p.primary, p.secondary]) {
       expect(ids(c)).toMatchObject({ resolveVia: 'simbad_xid', gaiaSourceId: B_SOURCE });
       expect(c.gaia?.origin).toEqual(inheritedFrom('B', 'parent'));
@@ -191,17 +193,16 @@ describe('inheritParentSimbadSources', () => {
   });
 
   it('skips a sub-letter whose sibling already holds the parent\'s source', () => {
-    const { pairs: [p] } = inheritParentSimbadSources([subPair({ gaiaSourceId: null }, { gaiaSourceId: B_SOURCE })], xidsB);
+    const { pairs: [p] } = inheritParentStars([subPair({ gaiaSourceId: null }, { gaiaSourceId: B_SOURCE })], xidsB, OPEN);
     expect(ids(p.primary)).toMatchObject({ resolveVia: 'unresolved', gaiaSourceId: null });
   });
 
-  it('leaves a bound sub-letter, a parent SIMBAD gives no source, and a compound token alone', () => {
-    const bound = inheritParentSimbadSources([subPair({ gaiaSourceId: '42', resolveVia: 'orb6_hip' }, { gaiaSourceId: null })], xidsB);
+  it('leaves a bound sub-letter, a parent with no known star, and a compound token alone', () => {
+    const bound = inheritParentStars([subPair({ gaiaSourceId: '42', resolveVia: 'orb6_hip' }, { gaiaSourceId: null })], xidsB, OPEN);
     expect(ids(bound.pairs[0].primary)).toMatchObject({ resolveVia: 'orb6_hip', gaiaSourceId: '42' });
-    const noSource = new Map([[componentKey(S_ERI, 'B'), xid(S_ERI, 'B', null, 12413)]]);
-    expect(inheritParentSimbadSources([subPair({ gaiaSourceId: null }, { gaiaSourceId: null })], noSource).seeded).toEqual([]);
+    const noSource = knowing('none');
+    expect(inheritParentStars([subPair({ gaiaSourceId: null }, { gaiaSourceId: null })], noSource, OPEN).seeded).toEqual([]);
     const compound = decomposed(pairAt({ wdsId: S_ERI, components: 'AB,C' }), { primary: { gaiaSourceId: null } });
-    const xidsA = new Map([[componentKey(S_ERI, 'A'), xid(S_ERI, 'A', '7')]]);
-    expect(inheritParentSimbadSources([compound], xidsA).seeded).toEqual([]);
+    expect(inheritParentStars([compound], knowing('A'), OPEN).seeded).toEqual([]);
   });
 });

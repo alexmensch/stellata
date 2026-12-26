@@ -58,7 +58,8 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         primaries-derived membership manifest, frozen-CDS
                         classic-ID label overlay, HD→Gaia join route,
                         bright / no-Gaia rescue tiers, record-parity
-                        contract, SID migration policy. Spans
+                        contract, SID migration policy, and which
+                        witness decides an identifier's star. Spans
                         scripts/catalog/, scripts/refresh/, data/,
                         url-state, and the SID ledger.
 star-naming.md          Design gate for the naming-authority epic:
@@ -127,6 +128,9 @@ science-multiple-star-pipeline.md  Binary/multiple detection
                         philosophy, blend-split math, worked examples.
 screenshots/            Marketing + README hero images.
 ```
+
+The catalogue store's design gate lives with its interface, in
+[`src/catalogue-interface/architecture/`](../src/catalogue-interface/architecture/README.md).
 
 For project conventions and the top-level folder layout, see
 [`AGENTS.md`](../AGENTS.md). For science / data / formula citations,

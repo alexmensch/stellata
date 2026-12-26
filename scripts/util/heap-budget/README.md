@@ -65,11 +65,11 @@ did.
 ### build:catalog
 
 `build:catalog` completes at `--max-old-space-size=3200` and runs out of
-heap at 3,100 (Node 26.7, 2026-12-11, the step run with `--any-baseline` so
+heap at 3,100 (Node 26.15, 2026-12-26, the step run with `--any-baseline` so
 all three record-walk lineage diffs ran, each against a baseline from the same
-inputs). That is 8% under the 3,481 MiB budget (0.85 × 4,096). The same
-measurement one commit before the catalogue read calibrated Gaia rows
-completes at 3,000 and runs out at 2,925: each row's `parallaxCalibration`
+inputs). That is 8% under the 3,481 MiB budget (0.85 × 4,096). On
+2026-12-11 (Node 26.7) the same limits held, and one commit before the
+catalogue read calibrated Gaia rows it completed at 3,000 and ran out at 2,925: each row's `parallaxCalibration`
 ([Gaia DR3 parallax calibration](../../catalog/distance/gaia-calibration/README.md))
 costs 100–275 MiB over the ~1 M-row Gaia map. Both runs run out while
 reading the membership manifest, the reference tables already held;

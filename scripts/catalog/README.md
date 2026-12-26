@@ -7,7 +7,7 @@ Stellarium → `public/catalog.bin.<i>` transport chunks +
 `public/catalog-manifest.json` + `public/constellations.json` +
 `public/search-index.json` + `public/constellation-boundaries.json` +
 `public/system-membership.json`, plus the
-build-only `build/catalog-row-index-map.json` and `build/catalog-pair-ends.json` ([What ships](../README.md#what-ships)).
+build-only `build/catalog-row-index-map.json`, `build/catalog-pair-ends.json` and `build/own-distance-errors.tsv` ([What ships](../README.md#what-ships)).
 Run via `pnpm run build:catalog`.
 
 Membership is `data/membership/membership-manifest.tsv` less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks,
@@ -246,6 +246,9 @@ placement's and promotion's from this run.
 New ledger rows and events land in the catalogue's partition with the rest
 of the outputs (`registryTexts`), and allocation's lineage beside the other stages';
 its fold over its row codes is the count snapshot's `allocation` stage. A
+build that mints or settles any SID counts those changes; the next build,
+reading the ledger it wrote, counts none. Run `pnpm run build:catalog
+--update-snapshots` a second time before committing, or CI's rebuild differs. A
 failed allocation — an orphan no decision explains, a new record no stage
 admits — throws before anything is staged, so nothing lands.
 `scripts/sid/README.md` carries the review side.
@@ -263,7 +266,7 @@ through `GAIA_APSIS` (`record/gaia-apsis-source.ts`) into a `Map<source_id, Apsi
 `encodeCatalog` (`record/encode-catalog-pure.ts`) writes
 seven `float32` Apsis fields per record into the v6 binary (offsets
 52–79; see [Binary catalog format](../../src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest) above). Coverage: 98.7% of records
-match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,881<!-- /count --> of <!-- count:build-catalog/recordCount -->982,206<!-- /count -->); 88.3% of the catalogue has a
+match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,975<!-- /count --> of <!-- count:build-catalog/recordCount -->981,952<!-- /count -->); 88.3% of the catalogue has a
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as

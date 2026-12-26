@@ -30,6 +30,10 @@ design needs it is what makes that diff *reviewable*, because the reason for
 each moved count is in the same change. Splitting it out ships a design whose
 measured reach is a property of the stale table.
 
+The one exception is an archive that does not answer: while SIMBAD and its
+mirrors are down, an owable SIMBAD pull whose request moved is marked owed,
+and the re-pull is a bead ([An owed re-pull](../pipeline/README.md#an-owed-re-pull)).
+
 What still needs a human: deciding to **freeze** a newly-pulled table
 ([Frozen external data](/data/README.md#frozen-external-data) governs when a refresh is warranted
 at all) — a judgement about scope, not about effort.
@@ -66,7 +70,7 @@ setup ([Python environment](/scripts/dust/README.md#python-environment)).
 | `refresh:gaia-dr2-neighbourhood` | `gaia-request/refresh-gaia-dr2-neighbourhood.ts` | `data/gaia/gaia_dr2_neighbourhood.tsv` | DR2 ↔ DR3 cross-match candidates (`gaiadr3.dr2_neighbourhood`) for the Gaia-only catalog stars (reads `data/gaia/gaia_dr2_neighbourhood_request.tsv`). Input to the SID DR-reconciliation dry run — [§ 6.2 DR2→DR3 dry run](/docs/sid.md#62-dr2dr3-dry-run-measured-2026-07-07), incl. the request-file derivation recipe. |
 | `refresh:bailer-jones` | `magnitude/refresh-bailer-jones.ts` | `data/bailer-jones/bailer-jones-dr3.tsv` | [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) photogeometric + geometric distance posteriors per Gaia DR3 source_id, from the Gaia archives' copy (ESA `external.gaiaedr3_distance`, ARI `gaiaedr3_complements.distances`) rather than VizieR's `I/352` ([Why the pull is Gaia-side](/data/bailer-jones/README.md#why-the-pull-is-gaia-side)). Deep population (`magnitude/README.md`), so it runs AFTER `build:astrometry-request`. |
 | `refresh:hip2` | `vizier/refresh-hipparcos2.ts` | `data/hipparcos/hip2_van_leeuwen.tsv` | Hipparcos-2 ([van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007)) reduction. |
-| `refresh:hip-vmag` | `vizier/refresh-hipparcos-vmag.ts` | `data/hipparcos/hip_main_vmag.tsv` | Printed Johnson V and B−V per HIP from `I/239/hip_main` — the printed tiers of the V-magnitude and ci cascades — plus the catalogue's own HD column, the `hd:i239` attestation route. |
+| `refresh:hip-vmag` | `vizier/refresh-hipparcos-vmag.ts` | `data/hipparcos/hip_main_vmag.tsv` | Printed Johnson V and B−V per HIP from `I/239/hip_main` — the printed tiers of the V-magnitude and ci cascades — plus the catalogue's own HD column, the `hd:i239` attestation route, and each double-star entry's component letters (`m_HIP`), the binaries' Hipparcos reference witness. |
 | `refresh:classic-ids` | `vizier/refresh-classic-ids.ts` | `data/classic-ids/{tyc2_hd,cross_index,bsc5,cns5}.tsv` | The four frozen CDS classic-designation cross indexes (`IV/25`, `IV/27A`, `V/50`, CNS5 `J/A+A/670/A19`), written together. |
 | `refresh:iau-wgsn` | `iau-wgsn/refresh-iau-wgsn.ts` | `data/iau-wgsn/{NEC,wgsnFaints}.csv` | The IAU WGSN naked-eye catalogue + faint approved names (plain HTTP, not TAP; schema / row-band / spot-row gates). Follow with `pnpm run build:wgsn`. |
 | `refresh:tycho2` | `tycho2/refresh-tycho2.ts` | `data/tycho2/{tycho2_main,tycho2_suppl1}.tsv` | Tycho-2 (`I/259` `tyc2` + `suppl_1`) mean positions with per-star mean epochs, observed positions with the main table's per-star observed epochs, PM, BT/VT — filtered to the TYCs the manifest and IV/25 mention and the rows whose `hip` names a manifest HIP. Range-batched over TYC1 and filtered locally; VizieR can express no server-side filter on the full identifier ([Why the pull is range-batched](/data/tycho2/README.md#why-the-pull-is-range-batched-rather-than-key-filtered)). |
@@ -126,7 +130,8 @@ what the *next* run asks for; the committed TSV keeps whatever the previous
 run pulled until that run happens — the same terms as `radial_velocity`
 above. A rebase that changes the keys a pull asks under changes its
 `--describe` request, so the pull's `data/stamps/` record reads stale and the
-build stops naming its refresh; a plumbing edit alone does not
+build stops naming its refresh, unless the pull is
+[owed](../pipeline/README.md#an-owed-re-pull); a plumbing edit alone does not
 ([Freshness](../pipeline/README.md#freshness--one-mechanism)).
 
 [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) and Apsis
@@ -160,7 +165,7 @@ stays a pinned count:
 | Shortfall | Gate | What a move means |
 |---|---|---|
 | `placement.distance.bailer-jones-absent` rows | **none**: a lineage invariant fails the build naming each one ([Invariants](/scripts/catalog/lineage/README.md#invariants)) | an eligible row has its own DR3 parallax, so [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) publishes a posterior for it; an absence is only ever this request set drifting |
-| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->550<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->550<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
+| `apsisSourcesUnpulled` | reviewed residual | **<!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count -->**, down from 5,126 when the request was manifest-keyed and 5,076 of it was promoted companions — RECORDS but not manifest rows, so unrequestable at any magnitude. The union reaches all but <!-- count:build-catalog/apsisSourcesUnpulled -->551<!-- /count --> of them; that remainder plus genuine upstream absence is what the pin now holds |
 | `gspcSourcesUnpulled` | reviewed residual | Gaia genuinely lacks parameters for part of the catalogue; its request is the exported union, which does cover pair members |
 | `classic-ids.unweighed-no-pulled-row` · `membership.binding.unweighed-no-pulled-row` rows | **none**, a lineage invariant each | the original instance of this rule, on the two binding gates ([The request is a union](/scripts/catalog/astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise)) |
 
@@ -229,6 +234,11 @@ CDS` or `CDS unreachable, answered by CfA mirror`. CDS has been unreachable
 since 2026-11-14. **A pull CDS answers is the signal that it is back**: start
 `stellata-hhaw.70`, which verifies the CDS mirrors live and records their
 replies.
+
+### SIMBAD
+
+The services a SIMBAD pull asks, the status page to check first, and when
+SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
 
 ### Gaia TAP: synchronous endpoints only
 

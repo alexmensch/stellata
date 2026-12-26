@@ -2,10 +2,11 @@
 // designation overlay — with its lineage and the two gate queues it views. See README.md.
 
 import { loadClassicIdCrossWalks } from './binding-candidates';
-import { loadBindingEvidence, loadHipVMag } from '../membership/binding/binding-evidence';
+import { loadBindingEvidence, loadHipVMag, measuredPositions } from '../membership/binding/binding-evidence';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { GLIESE } from '../gliese-source';
 import { TYCHO2 } from '../tycho2-source';
+import { HIP2 } from '../sources/hip2-source';
 import {
   buildClassicIdOverlay,
   type ClassicIdOverlay,
@@ -61,10 +62,12 @@ function logOverlay(
 }
 
 export async function main(): Promise<void> {
-  const { evidence } = loadBindingEvidence(
+  const { evidence, gaiaAstrometry } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), TYCHO2.read(), GLIESE.read()),
   );
-  const join = buildClassicIdOverlay({ ...await loadClassicIdCrossWalks(), evidence });
+  const walks = await loadClassicIdCrossWalks();
+  const positions = measuredPositions(gaiaAstrometry, HIP2.read().astrometry, walks.hipToSource);
+  const join = buildClassicIdOverlay({ ...walks, evidence, positions });
   const rows = classicIdLineage(join, CLASSIC_ID_KEYS);
   const disagreements = routeDisagreementsView(rows);
   const rejected = rejectedBindingsView(rows);
