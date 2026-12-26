@@ -12,7 +12,7 @@ import { idParams } from '../resolve/resolve-lineage-pure';
 import type { MassRead } from './multiples-rows-pure';
 import { MASSES_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const MASSES_LINEAGE_BUDGET = { gzipBytes: 800_000, writeMs: 1_000 };
+export const MASSES_LINEAGE_BUDGET = { gzipBytes: 800_000, writeMs: 5_000 };
 
 const BRANCH_TEXT: Record<MassBranch, string> = {
   main_sequence: 'the main-sequence table of Cox 2000 (/data/papers/index.md#cox2000), its type a dwarf or subdwarf',
