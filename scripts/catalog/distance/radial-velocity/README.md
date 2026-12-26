@@ -77,7 +77,7 @@ The gate above refuses a 2p row's spectrum for a physical reason, and SIMBAD
 serves Gaia's own reduction of that same spectrum back under a Gaia catalogue
 bibcode — so on **every** 2p row, the SIMBAD tier **skips** candidates whose
 `rvz_bibcode` names a Gaia release (`isGaiaCatalogueBibcode`), falling to zero
-rather than laundering the distrusted value in. It fires on **<!-- count:build-catalog/placement.rv.refused.gaia-release -->441<!-- /count -->** shipped rows
+rather than laundering the distrusted value in. It fires on **<!-- count:build-catalog/placement.rv.refused.gaia-release -->443<!-- /count -->** shipped rows
 (`placement.rv.refused.gaia-release`); the breakdowns below were measured on the build
 before the V ≤ 11 magnitude term, when it fired on 307.
 
