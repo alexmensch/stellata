@@ -1,10 +1,10 @@
 // A record's own parallax as a distance with its error, whichever chain set the distance it ships. See README.md#a-records-own-parallax.
 
-import type { GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from '../gaia-calibration/calibrated-row-pure';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 
 export interface ParallaxSources {
-  readonly gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
+  readonly gaiaAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
 }
 
@@ -19,7 +19,7 @@ function invert(plxMas: number | null, errMas: number | null): ParallaxDistance 
   return { distPc: 1000 / plxMas, sigmaPc: errMas !== null ? (1000 * errMas) / (plxMas * plxMas) : 0 };
 }
 
-/** The record's own Gaia DR3 5p parallax (quality-flagged or not: the error
+/** The record's own calibrated Gaia DR3 parallax (quality-flagged or not: the error
  *  carries the quality), else its HIP2 one; null when it has neither. */
 export function ownParallaxDistance(
   star: { readonly gaiaSourceId: string | null; readonly hip: number | null }, sources: ParallaxSources,

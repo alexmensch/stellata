@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import { hip2AstrometryRow } from '../../sources/hip2-fixture';
 import { ownParallaxDistance, type ParallaxSources } from './own-parallax-pure';
 
 const sources: ParallaxSources = {
   gaiaAstrometry: new Map([
-    ['1', gaiaAstrometryRow({ parallaxMas: 10, parallaxErrorMas: 0.1 })],
-    ['2', gaiaAstrometryRow({ parallaxMas: null, parallaxErrorMas: null })],
-    ['3', gaiaAstrometryRow({ parallaxMas: 20, parallaxErrorMas: null })],
+    ['1', calibratedGaiaRow({ parallaxMas: 10, parallaxErrorMas: 0.1 })],
+    ['2', calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null })],
+    ['3', calibratedGaiaRow({ parallaxMas: 20, parallaxErrorMas: null })],
   ]),
   hip2: new Map([[7, hip2AstrometryRow({ plxMas: 5, plxErrorMas: 0.5 })]]),
 };

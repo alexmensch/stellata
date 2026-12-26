@@ -178,12 +178,13 @@ direction, V and spectral cascades' curated tiers too
 ## A record's own parallax
 
 `ownParallaxDistance` is the record's own measurement whichever tier placed
-it: its Gaia DR3 5p parallax, flagged or not, since the error carries the
-quality, else its HIP2 one, inverted with the error propagated; `null` when it
-has neither. No floor and no skip rule apply: it answers what was measured,
+it: its Gaia DR3 parallax, zero-point corrected and its error inflated
+([Gaia DR3 parallax calibration](../gaia-calibration/README.md)), flagged or
+not, since the error carries the quality, else its HIP2 one, inverted with the
+error propagated; `null` when it has neither. No floor and no skip rule apply: it answers what was measured,
 not what ships. System distance coherence weighs depth gaps by it
 ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
-`build:catalog` writes its error for every shipped record, by SID, to
+`build:catalog` writes that error, the inflated one on a Gaia parallax, for every shipped record, by SID, to
 `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of
 [the catalogue invariants](../../validate/invariants/README.md) bounds a
