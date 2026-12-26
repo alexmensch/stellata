@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { angularSeparationArcsec, unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pRow } from './load-fixture';
+import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { emptyGlieseIndex, parseGlieseTsv } from '../../catalog/gliese-parse-pure';
 import { GL_863_1_A, GL_863_1_A_TSV_ROW, glieseTsv } from '../../catalog/gliese-fixture';
 import { GLIESE } from '../../catalog/gliese-source';
@@ -32,7 +33,7 @@ describe('buildManifestIndex', () => {
     const idx = index([
       record({ gaiaSourceId: '11', hip: 1 }), record({ hip: 2 }), record({ gaiaSourceId: '33' }),
     ], sources({
-      gaiaAstrometry: new Map([['11', gaia5pRow({ sourceId: '11', raDeg: 10, decDeg: 5 })]]),
+      gaiaAstrometry: calibrateGaiaRows([['11', gaia5pRow({ sourceId: '11', raDeg: 10, decDeg: 5 })]]),
       hip2: hip2At({ hip: 1, ra: 50, dec: 5 }, { hip: 2, ra: 20, dec: -5 }),
     }));
     expect(idx.stars.map((s) => [s.gaia, s.hip, Math.round(s.raDeg)])).toEqual([['11', 1, 10], [null, 2, 20]]);

@@ -67,8 +67,8 @@ the catalogue's command-line tool reads; the published store says only that
 it left and why. So a detail column that every shipped object has is
 `NOT NULL` with nothing to except.
 
-Today: <!-- count:build-catalog/recordCount -->981,817<!-- /count --> shipped
-star records; the build parks <!-- count:build-catalog/allocation.parked -->531<!-- /count --> SIDs; on 2026-12-11 the `event`
+Today: <!-- count:build-catalog/recordCount -->981,952<!-- /count --> shipped
+star records; the build parks <!-- count:build-catalog/allocation.parked -->528<!-- /count --> SIDs; on 2026-12-11 the `event`
 column of `data/sid/events.tsv` counts 4,236 merges, 656 retirements and 73
 reinstatements.
 

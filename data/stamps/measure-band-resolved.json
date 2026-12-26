@@ -26,9 +26,9 @@
     "src/catalog-format/record/catalog-pure.ts": "9e32182410afca39e8e1505a904e3a046c17bda2"
   },
   "outputs": {
-    "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "8bb34e2dfc35e4bffd0f7efa8c8a2c394731e1e6"
+    "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "ead802c341a1c2c0395a1c6d6dc9b202b296e47d"
   },
-  "request": "96a584dee0b607d143d31001dbc89faf7be8872c",
+  "request": "f79f48004cc41c97600d432acc2cd8cf860e45ce",
   "requestFrom": [
     "public/catalog-manifest.json"
   ]

@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
 import { parseSimbadSampleRows } from '../../validate/simbad-sample-parse';
 import { describe, it, expect } from 'vitest';
+import { DISTANCE_OUTLIERS } from './build-distance-outliers-expected-json';
 
 import type { Star } from '../../parse/stars-parse';
 import { makeStar } from '../../parse/star-fixture';
@@ -385,5 +389,13 @@ describe('mergeReasonsFromSnapshot', () => {
     const actual: RegressionReport = { selfConsistency: [], simbad: [] };
     const merged = mergeReasonsFromSnapshot(expected, actual);
     expect(merged.selfConsistency).toEqual([]);
+  });
+});
+
+describe('the committed outlier snapshot', () => {
+  it('gives every outlier a reason', () => {
+    const committed = JSON.parse(readFileSync(resolve(__dirname, '../../../..', DISTANCE_OUTLIERS.file), 'utf8')) as RegressionReport;
+    const unreasoned = [...committed.selfConsistency, ...committed.simbad].filter((o) => !o.reason?.trim()).map((o) => o.id);
+    expect(unreasoned).toEqual([]);
   });
 });

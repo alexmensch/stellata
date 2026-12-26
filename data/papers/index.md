@@ -588,6 +588,21 @@ A&A 685, A82 · [doi:10.1051/0004-6361/202347628](https://doi.org/10.1051/0004-6
 | Posterior mean map plus 12 posterior samples released | posterior mean and 12 posterior samples | verified | p. 1, Abstract | “We generated 12 samples from the variational posterior of the 3D dust distribution and release the samples alongside the mean 3D dust map” |
 | aim: a 3D map of interstellar dust extinction out to 1.25 kpc | ≤ 1.25 kpc | verified | p. 1, Abstract | “We aim to construct a new 3D map of the spatial distribution of interstellar dust extinction out to a distance of 1.25 kpc” |
 
+<a id="elbadry2021"></a>
+### El-Badry 2021 — A million binaries from Gaia eDR3: sample selection and validation of Gaia parallax uncertainties
+
+MNRAS 506, 2269 · [doi:10.1093/mnras/stab323](https://doi.org/10.1093/mnras/stab323) · [arXiv:2101.05282](https://arxiv.org/abs/2101.05282)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| fit of the parallax-uncertainty inflation factor f(G), Equation 16: a polynomial plus a Gaussian bump | A 0.21, G0 12.65, b 0.90, p0 1.141, p1 0.0040, p2 −0.00062 | verified | p. 19, Sect. 5.4 | “we fit a polynomial plus a Gaussian bump” … “This is also plotted in Figure 23.” |
+| the fit's sample: pairs wider than 5 arcsec, both components with ruwe below 1.4, zero-point corrected | θ > 5″, ruwe < 1.4 | verified | p. 19, Sect. 5.4 | “5 arcsec and ruwe < 1.4 for both components, and we” … “apply the zeropoint correction from Lindegren et al. (2020a) to both” |
+| the correction is appropriate for isolated, well-fitted sources with 7 < G < 21 |  | verified | p. 19, Sect. 5.4 | “that have ruwe < 1.4, have no comparably bright sources within a few arcsec, and have already had their” |
+| the inflation factors are lower limits |  | verified | p. 19, Sect. 5.5 | “should be interpreted as lower limits” |
+| the correction applies to both 5- and 6-parameter solutions |  | verified | p. 19, Sect. 5.4 | “The correction can be reasonably applied to both 5- and 6-parameter” |
+
 <a id="esa1997"></a>
 ### ESA 1997 — The Hipparcos and Tycho Catalogues
 
@@ -1374,11 +1389,14 @@ Icarus 53, 348-363 (1983) · [doi:10.1016/0019-1035(83)90155-0](https://doi.org/
 
 A&A 649, A4 · [doi:10.1051/0004-6361/202039653](https://doi.org/10.1051/0004-6361/202039653) · [arXiv:2012.01742](https://arxiv.org/abs/2012.01742)
 
-- **Copy:** `submittedVersion`
+- **Copy:** `submittedVersion`, plus `lindegren2021.page.txt`, the authors' implementation `zero_point/zpt.py` from the `gaiadr3_zeropoint` 0.1.0 package (gitlab.com/icc-ub/public/gaiadr3_zeropoint), retrieved 2026-12-02
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | parallax zero-point bias depends on magnitude, colour and ecliptic latitude |  | verified | p. 1, Abstract | “The parallax bias is found to depend in a non-trivial way on (at least) the magnitude, colour, and ecliptic latitude of the source.” |
+| Z5 coefficients q_jk at 13 G knots, interpolated linearly in G |  | verified | p. 16, Table 9 | “Final coefficients of Z5 (G, νeff , β) obtained by joining the results in Table 6 with the analysis in Sect. 4.4.2.” |
+| Z6 coefficients q_jk at the same G knots |  | verified | p. 23, Table 10 | “Coefficients for the function Z6 (G, ν̂eff , β).” |
+| the authors' implementation is valid for 6 < G < 21, νeff 1.1–1.9 (5p) and pseudocolour 1.24–1.72 (6p), each bound itself counted outside it |  | verified | zpt.py, get_zpt docstring and range checks | “Valid for 5- and 6-parameter solutions with 6<G<21 and 1.1<nuEff<1.9,” … “if np.any(phot_g_mean_mag >= 21) or np.any(phot_g_mean_mag <= 6):” |
 
 <a id="makarov2014"></a>
 ### Makarov 2014 — HyperLEDA. III. The catalogue of extragalactic distances
