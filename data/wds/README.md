@@ -43,8 +43,11 @@ orb6_orbits.txt    ~1.1 MB, LFS. Sixth catalog of visual binary
   secondary letter decomposition). `refresh:simbad-wds-xids` reads it too,
   asking SIMBAD about every component it decomposes into. Their TypeScript
   reader is [`scripts/wds/`](../../scripts/wds/README.md).
-- `wds_notes.txt` → Stage 5's WDS-flag witness (flag chars
-  `{T, V, Z}` keep, `{S, U, X, Y}` reject).
+  Stage 5 reads three more things off the same row: the flag codes in
+  columns 108–111 (`{T, V, Z}` keep a pair, `{S, U, X, Y}` reject it), the first
+  and last measures, and the secondary's printed proper motion
+  ([What each witness decides](/scripts/binaries/optical/README.md#what-each-witness-decides)).
+- `wds_notes.txt` → reference prose, read by no script.
 - `orb6_orbits.txt` → Stage 2 (`orb6_hip` resolution tier) +
   Stage 4 (`orb6` / `orb6_spectroscopic` orbital-element selection).
 
