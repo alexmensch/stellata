@@ -14,10 +14,13 @@ scripts/catalog/membership/binding/
                                 and `gMinusVRejects`, the one comparison the
                                 binaries load stage's gate calls too,
                                 SIMBAD's WDS cross-ID index, the
-                                sibling-letter check over it and
+                                sibling-letter check over it,
+                                `measuredSource` (the source a HIP measured),
                                 `sourcesWithSiblingComponent`, which the
                                 label merge's sibling rule reads, and
                                 `weighBinding`'s verdict. Pure.
+  measured-positions-fixture.ts Test-only `MeasuredPositions` holding none,
+                                shared with ../../classic-ids/'s suites.
   simbad-wds-xids-source.ts     SIMBAD_WDS_XIDS, declared
                                 (../../../util/sources/) as a column
                                 table: this gate's index, the
@@ -26,11 +29,10 @@ scripts/catalog/membership/binding/
   binding-evidence.ts           Loads the gate's own evidence — G per source
                                 and SIMBAD's WDS component cross-IDs, which
                                 it also returns bare — and
-                                `loadHipVMag`, and the identity and position
-                                witnesses' positions (`positionEvidence`: HIP2,
-                                the Gaia astrometry and the floor's sources
-                                near each HIP). The printed-V lookups come from
-                                the calling build, over the tables it already
+                                `loadHipVMag`, the positions both gates read
+                                (`measuredPositions`: HIP2, the Gaia astrometry
+                                and Gaia's HIP cross-match). The printed-V
+                                lookups come from the calling build, over the tables it already
                                 parsed: build:membership's primaries tables,
                                 build:classic-ids' `TYCHO2` / `GLIESE` reads.
   binding-derivation-pure.ts    The four candidate sources, the consensus
@@ -97,7 +99,8 @@ above.
 counts as a bad binding — and the first that binds wins. The verdict carries
 each arm separately: the magnitude arm's outcome (`consistent`, `rejected`, or
 why it could not weigh — `no_printed_v` / `no_pulled_row` / `null_g`) and
-whether the sibling arm, which needs neither a G nor a V, refused. A candidate
+the sibling arm's, which needs neither a G nor a V (`consistent`, `rejected`,
+or `measured`, a refusal the HIP's own position overrules). A candidate
 binds unless one arm refused it, and the coverage counts read the magnitude
 outcome whatever the sibling arm said, so a refusal never hides a gap in the
 pull. The magnitude gate weighs G
@@ -110,7 +113,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->216<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->75<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->207<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->29<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -130,12 +133,14 @@ AT-HYG merged B's cells onto the system's HIP, and the refusal left B's own
 source to come back through the magnitude term as an unnamed twin. VV Crv
 (HIP 61910) is the third.
 
-<a id="a-hip-on-neither-component-is-the-systems"></a>**A HIP on neither component is the system's, and no witness overrides it.**
+<a id="a-hip-on-neither-component-is-the-systems"></a>**A HIP on neither component is the system's, unless Hipparcos's own position names the star.**
 HIP 62686 and HIP 52774 carry only a HIP and a TYC SIMBAD files under B; their
 Hipparcos entry lives on SIMBAD's system object, and `multiples.tsv` anchors
 component A on it. Rescued, the row sat on B's source and companion promotion
-minted a synthetic B beside it — one star drawn twice. 30 rows are that shape;
-they stay refused and count under `admit.magnitude.refused-sibling`. Where the
+minted a synthetic B beside it — one star drawn twice. Such a source stays
+refused unless the HIP measured it (below), and one above the floor ships as
+its own record under `admit.magnitude.refused-sibling`
+(<!-- count:membership-manifest/membership.admit.magnitude.refused-sibling -->21<!-- /count -->). Where the
 row's own TYC is A's, the HIP binds A: HIP 40476 sits on SIMBAD's `HD 69445`,
 which carries no Gaia id, while TYC 7122-1231-1, Gaia's HIP and TYC
 cross-matches and SIMBAD's object for the bound source all name HD 69445 A,
@@ -144,24 +149,32 @@ rule ([Which witness decides a close pair's HD](../../simbad/README.md#which-wit
 reads the same: no witness names B. A component that carries the system's HIP
 anyway is the binaries pipeline's to refuse, not this derivation's.
 
+**The one exception is the star the HIP measured.** SIMBAD's component letters,
+whether they file the HIP on the system or on another component, are a
+curated listing, and they decide only where measurement is silent
+([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+Where Gaia's HIP cross-match, carried back to J1991.25, lands within the
+Hipparcos tolerance (0.4″) of the HIP's own position
+([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
+Hipparcos resolved that star rather than measuring the system as one entry,
+so the sibling arm does not refuse that candidate (`measuredSource`,
+`binding.sibling-measured`), on the record side or the overlay's. It lets through that one candidate only, never
+the row: a row whose TYC names another star that passes on its own still
+ships it by precedence, and the measured star then counts as a passing
+runner-up, so the row queues as `contested`. HIP 19464 is the shape: SIMBAD
+files the HIP on HD 283432's system object and letters the HIP's star B,
+which lands 0.010″ from HIP2's position against A's 1.58″; 36 Oph is the
+other shape, SIMBAD filing HIP 84405 under A while B's source lands 0.015″
+from HIP2's position. HIP 62686 and 52774 are untouched: Gaia cross-matches
+neither HIP to a source.
+
 **It never outranks a candidate that passes on its own.** A TYC alone is not a
 component attribution: SIMBAD files HR 846's TYC 3700-1745-1 under HD 17743 C
 while its HIP, HD and HR name the unresolved AB, and letting the TYC win
 re-bound 32 such rows onto a companion. A HIP SIMBAD gives to the other
-component alone still refuses. The overlay gate weighs each source alone, with
+component alone still refuses, unless the HIP's position names the source
+(above). The overlay gate weighs each source alone, with
 no rival to defer to, so it applies no rescue.
-
-<a id="a-pair-disposition-names-the-hips-star"></a>**A pair disposition names the HIP's star, so the sibling arm does not key
-on that HIP.** A [pair-review disposition](../merge-derivation/README.md#disposing-a-queued-pair)
-is the authority on which Tycho-2 entry carries a HIP; SIMBAD lettering the HIP
-as the other component is the question it already settled. Once the pair rule
-has run, `rowDeriver` weighs a row carrying a HIP a disposition settled with no
-HIP for the sibling arm, while the magnitude arm and the witnesses read the HIP
-as usual. The pair rule's own gate check keeps the arm: its refusal is what
-queues the HIP for the disposition to settle. 36 Oph is the case:
-SIMBAD files HIP 84405 under A, the disposition puts it on B on Hipparcos's
-position and Gaia's HIP cross-match, and keyed on the HIP the arm refused B its
-own source, which came back through the magnitude term unnamed.
 
 ## Identity outranks a blended magnitude
 
@@ -210,7 +223,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->15<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.positioned -->171<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->14<!-- /count --> more
 queued as disputed, and the rest's only such source is a companion the
 sibling arm refuses (below). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -233,11 +246,13 @@ shape; their G gap is a median 0.25 mag, so on the near-equal ones which
 component carries the HIP is close to arbitrary while the drawing is right
 either way. A one-off third source is the same rule.
 
-**It never takes a source the sibling arm refuses**
-([A HIP on neither component is the system's](#a-hip-on-neither-component-is-the-systems)):
+**It never takes a source the sibling arm refuses**, on the gates' own verdict
+(`siblingOutcome`,
+[A HIP on neither component is the system's](#a-hip-on-neither-component-is-the-systems)):
 a floor source SIMBAD letters as another component than the HIP's is the
 companion, already its own record, so binding it would draw the companion
-twice. Like the other witnesses it applies only once nothing passes on its
+twice. The star the HIP measured passes that arm here too: HIP 84102's lands
+0.021″ from HIP2's position, SIMBAD letters it C, and only the blend's V refuses it. Like the other witnesses it applies only once nothing passes on its
 own, and a source it binds that another row or group also reaches **fails the
 build** (`requireNoPositionCollision`) rather than letting the collision rule
 withhold the stronger binding beside it — none today. It does not weigh the magnitude arm: the position is the witness, and G

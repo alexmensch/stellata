@@ -161,7 +161,7 @@ the HD route keeps the label and the row queues (`data/classic-ids/README.md`).
 **Every route above is an unvetted best-neighbour walk, so the assembled
 overlay is then gated** — `applyBindingGate` weighs each row through
 `weighBinding`, the membership derivation's own gates, and drops any row whose
-source_id is not the star its designations name (460 rows today). It runs BEFORE the counts, so
+source_id is not the star its designations name (426 rows today). It runs BEFORE the counts, so
 every `overlay*` count and `hdOnMultipleSources` describe the artifact while
 the route counters above stay pre-gate and keep describing upstream
 reachability. Rationale, the two canonical cases, and the bound on the
@@ -193,15 +193,18 @@ is often not the star, so the request has to carry them explicitly:
 
 `gateRejectedMag` measures the difference directly, and it is the count to
 watch if this request ever changes again. Today the union pulls evidence for
-every candidate and the queue reads **460** rows
+every candidate and the queue reads **426** rows
 ([The binding gate](/data/classic-ids/README.md#the-binding-gate)); a membership-column-only
 request drops `gateRejectedMag` to **0**, every candidate unvettable and
 silently accepted. `reason` is the first gate that fired, so the two reason
 counts trade rows without any binding changing verdict.
 
 **The sibling-letter arm keys on a HIP and the magnitude arm does not**, so
-widening the V evidence widened only the second: `gateRejectedSibling` holds
-at 50 across the change while `gateRejectedMag` went 218 → 410. A row with no
+widening the V evidence widened only the second: `gateRejectedMag` went
+218 → 410 and `gateRejectedSibling` held. That arm passes the source the row's
+HIP measured, as the derivation's does
+([A HIP on neither component is the system's](../membership/binding/README.md#a-hip-on-neither-component-is-the-systems)),
+so this build reads HIP2's positions beside the astrometry pull. A row with no
 HIP passes `null` to `weighBinding`, as the record side does, and the sibling
 arm reads `null` as nothing to key on; any number, `0` included, is looked up
 as a HIP and can reach the system-primary fallback.

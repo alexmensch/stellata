@@ -6,7 +6,7 @@ import {
   type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
 import {
-  kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
+  kebab, outcomeCode, refusalCode, RETIRED, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
@@ -99,9 +99,6 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
-const RETIRED_7_2_10 = retired('7.2.10');
-const RETIRED_7_3_8 = retired('7.3.8');
-
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
   'tier.position-reassigned': withParams(outcomeCode(TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
@@ -122,16 +119,16 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   'simbad.unheld': withParams(outcomeCode(
     'A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.',
   ), { gaia: textParam(), hip: optional(textParam()) }),
-  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED_7_3_8)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
+  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(
     'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
-    RETIRED_7_3_8,
+    RETIRED,
   ), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
-  'audit.source-letters.identity-refuted.won': outcomeCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', RETIRED_7_3_8),
-  'audit.source-letters.identity-refuted.refused': refusalCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', RETIRED_7_3_8),
-  'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED_7_2_10),
-  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED_7_2_10),
+  'audit.source-letters.identity-refuted.won': outcomeCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', RETIRED),
+  'audit.source-letters.identity-refuted.refused': refusalCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', RETIRED),
+  'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED),
+  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED),
 });
 
 function tierBranch(via: BoundTier): `tier.${Kebab<BoundTier>}` {

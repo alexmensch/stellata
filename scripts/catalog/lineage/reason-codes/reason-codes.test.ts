@@ -5,7 +5,7 @@ import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/ts
 import { releaseAt } from '../../../util/release-version';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
-import { admissionCode, LIVE, outcomeCode, refusalCode, stageCodes, withParams } from './reason-codes-pure';
+import { admissionCode, LIVE, outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from './reason-codes-pure';
 import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
@@ -63,13 +63,20 @@ describe('undeclaredNewCodes', () => {
 
 describe('reasonCodeList and appendOnlyViolations', () => {
   const demo = (description: string, retired = false) => stageCodes('demo', {
-    kept: outcomeCode(description, 'none', retired ? { kind: 'retired', retiredIn: '2.0.0' } : LIVE),
+    kept: outcomeCode(description, 'none', retired ? RETIRED : LIVE),
   });
 
   it('keeps a listed code\'s first version and gives a new one the tree\'s', () => {
     const first = reasonCodeList([demo('kept')], [], () => '1.0.0');
     expect(first[0]).toMatchObject({ code: 'demo.kept', firstVersion: '1.0.0', status: 'live' });
     expect(reasonCodeList([demo('kept')], first, () => '2.0.0')[0].firstVersion).toBe('1.0.0');
+  });
+
+  it('retires a listed code at the tree\'s release, and keeps the release a listed retirement states', () => {
+    const live = reasonCodeList([demo('kept')], [], () => '1.0.0');
+    const retiredAt2 = reasonCodeList([demo('kept', true)], live, () => '2.0.0');
+    expect(retiredAt2[0]).toMatchObject({ status: 'retired', retiredIn: '2.0.0', firstVersion: '1.0.0' });
+    expect(reasonCodeList([demo('kept', true)], retiredAt2, () => '3.0.0')[0].retiredIn).toBe('2.0.0');
   });
 
   it('allows live → retired and refuses removal, an edited description and un-retiring', () => {

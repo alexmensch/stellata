@@ -1,6 +1,7 @@
 // The identifier indices every later stage looks up through, and the magnitude gate on HIP-anchored Gaia bindings.
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
+import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { gMinusVRejects } from '../../catalog/membership/binding/binding-gate-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { ComponentKey } from '../component-tokens-pure';
@@ -25,7 +26,7 @@ export interface IdentifierIndices {
   readonly hipToGaia: ReadonlyMap<number, string>;
   /** Every HIP whose entry names a reference component. */
   readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
-  readonly tycToGaia: ReadonlyMap<string, string>;
+  readonly tycToGaia: TycSources;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
@@ -111,7 +112,7 @@ export interface IndexInputs {
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
-  readonly tycToGaia: ReadonlyMap<string, string>;
+  readonly tycToGaia: TycSources;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
   readonly ccdm: CcdmIndex;

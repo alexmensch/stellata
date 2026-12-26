@@ -20,6 +20,7 @@ import {
 } from './classic-id-overlay-tsv';
 import { cns5Row } from './cns5-fixture';
 import { bindingEvidence } from '../membership/binding/binding-gate-pure';
+import { NO_MEASURED_POSITIONS } from '../membership/binding/measured-positions-fixture';
 import {
   NO_PRINTED_V,
   printedVOf,
@@ -54,6 +55,7 @@ function input(overrides: Partial<OverlayInput> = {}): OverlayInput {
     ]),
     hipToSource: new Map([[91262, VEGA_SRC]]),
     evidence: NO_EVIDENCE,
+    positions: NO_MEASURED_POSITIONS,
     ...overrides,
   };
 }
@@ -268,10 +270,37 @@ describe('applyBindingGate', () => {
         primarySourceLetterByWds: new Map([['08236-2439', 'B']]),
       },
       printedVOf({ hip: new Map([[hip, 5.7]]) }),
-    ), new Map());
+    ), new Map(), NO_MEASURED_POSITIONS);
     expect(refused).toHaveLength(1);
     expect(refused[0].reason).toBe('sibling');
     expect(overlay.has(src)).toBe(false);
+  });
+
+  // HIP 19464: SIMBAD letters the source B and files the HIP on the system.
+  it('keeps the star the HIP measured, whatever letter SIMBAD gives it', () => {
+    const src = '150031183405510272';
+    const hip = 19464;
+    const at = { raDeg: 62.5, decDeg: 25.1 };
+    const overlay = (): ClassicIdOverlay => new Map([[src, {
+      hd: [283432], hr: [], hip: [hip], gj: [], bayer: [], flamsteed: [],
+    }]]);
+    const evidence = bindingEvidence(
+      new Map([[src, 10.23]]),
+      {
+        bySource: new Map([[src, [{ wdsId: '04103+2506', component: 'B' }]]]),
+        byHip: new Map(),
+        primarySourceLetterByWds: new Map([['04103+2506', 'A']]),
+      },
+      printedVOf({ hip: new Map([[hip, 9.55]]) }),
+    );
+    const measuredAt = (decDeg: number) => ({
+      hipparcos: () => at,
+      gaia: () => ({ raDeg: at.raDeg, decDeg, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipCrossMatch: () => src,
+    });
+    expect(applyBindingGate(overlay(), evidence, new Map(), measuredAt(at.decDeg)).refused).toEqual([]);
+    expect(applyBindingGate(overlay(), evidence, new Map(), measuredAt(at.decDeg + 1 / 3600)).refused.map((r) => r.reason))
+      .toEqual(['sibling']);
   });
 
   // No printed V disarms only the magnitude arm, exactly as on the record
@@ -290,7 +319,7 @@ describe('applyBindingGate', () => {
         primarySourceLetterByWds: new Map([['08236-2439', 'B']]),
       },
       NO_PRINTED_V,
-    ), new Map());
+    ), new Map(), NO_MEASURED_POSITIONS);
     expect(refused).toEqual([expect.objectContaining({
       hip, printedV: null, reason: 'sibling',
     })]);
@@ -314,7 +343,7 @@ describe('applyBindingGate', () => {
         primarySourceLetterByWds: new Map([['08236-2439', 'B']]),
       },
       printedVOf({ hip: new Map([[hip, 5.7]]) }),
-    ), new Map());
+    ), new Map(), NO_MEASURED_POSITIONS);
     expect(refused.map((r) => r.reason)).toEqual(['sibling']);
     expect([...unpulled]).toEqual([src]);
   });
@@ -340,6 +369,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
       overlay,
       bindingEvidence(new Map([[BAD_SRC, 20.95]]), null, printedVOf({ tycho2: { [TYC]: 1.33 } })),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused).toHaveLength(1);
     expect(refused[0]).toMatchObject({ hip: null, printedV: { vMag: 1.33, vVia: 'tycho2' }, reason: 'mag' });
@@ -352,6 +382,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
       hdOnlyOverlay(),
       bindingEvidence(new Map([[BAD_SRC, 20.95]]), null, printedVOf({ gliese: { 9848: 1.33 } })),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused[0]).toMatchObject({ printedV: { vVia: 'gliese' }, reason: 'mag' });
     expect(gateableVia).toEqual({ printed_hip: 0, tycho2: 0, gliese: 1 });
@@ -366,6 +397,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
         printedVOf({ tycho2: { [TYC]: 1.33 }, gliese: { 9848: 9.9 } }),
       ),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused[0].printedV).toMatchObject({ vMag: 1.33, vVia: 'tycho2' });
   });
@@ -381,6 +413,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
         printedVOf({ tycho2: { [TYC]: 8.4, '9007-5849-2': 1.33 } }),
       ),
       new Map([[BAD_SRC, [TYC, '9007-5849-2']]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused[0].printedV).toMatchObject({ vMag: 1.33, vVia: 'tycho2' });
   });
@@ -391,6 +424,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
       overlay,
       bindingEvidence(new Map([[BAD_SRC, 1.7]]), null, printedVOf({ tycho2: { [TYC]: 1.33 } })),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused).toHaveLength(0);
     expect(gateableVia.tycho2).toBe(1);
@@ -402,6 +436,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
       hdOnlyOverlay(),
       bindingEvidence(new Map([[BAD_SRC, 20.95]]), null, NO_PRINTED_V),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused).toHaveLength(0);
     expect(skippedNoPrintedV).toBe(1);
@@ -423,6 +458,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
         printedVOf({ tycho2: { [TYC]: 1.33 } }),
       ),
       new Map([[BAD_SRC, [TYC]]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(refused).toHaveLength(0);
     expect(overlay.has(BAD_SRC)).toBe(true);
@@ -448,6 +484,7 @@ describe('applyBindingGate — the tiers below Hipparcos', () => {
         printedVOf({ hip: new Map([[7, 5.0]]), tycho2: { 'a-1-1': 5.0 }, gliese: { 9848: 5.0 } }),
       ),
       new Map([[viaTycho2, ['a-1-1']]]),
+      NO_MEASURED_POSITIONS,
     );
     expect(gateableVia).toEqual({ printed_hip: 1, tycho2: 1, gliese: 1 });
     expect(skippedNoPrintedV).toBe(1);
@@ -568,6 +605,7 @@ describe('magnitudeWeighableSourceIds', () => {
     const candidates = joinOverlayCandidates(walks);
     const { magnitudeWeighed } = applyBindingGate(
       new Map(candidates.overlay), bindingEvidence(new Map(), null, lookups), candidates.tycsBySource,
+      NO_MEASURED_POSITIONS,
     );
     expect([...magnitudeWeighableSourceIds(joinOverlayCandidates(walks), lookups)].sort())
       .toEqual([...magnitudeWeighed].sort());

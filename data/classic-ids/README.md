@@ -199,16 +199,18 @@ so the two cannot drift on what counts as a bad binding:
 - **G − V > 1.0 mag** (`GAIA_BINDING_G_MINUS_V_REJECT_MAG`) — <!-- count:classic-id-overlay/gateRejectedMag -->410<!-- /count --> rows. The
   canonical case is the G = 20.95 background source beside α Cen B, which
   carried HD 128621 · HR 5460 · HIP 71681 · `alf Cen`.
-- **Sibling-letter attribution** (SIMBAD WDS cross-IDs) — <!-- count:classic-id-overlay/gateRejectedSibling -->50<!-- /count --> rows. Catches
+- **Sibling-letter attribution** (SIMBAD WDS cross-IDs) — <!-- count:classic-id-overlay/gateRejectedSibling -->16<!-- /count --> rows. Catches
   the similar-brightness sibling that slips the magnitude gate: HD 70492 B's
   source carried HD 70492 · HIP 41098. It keys on a HIP, so it reaches only
-  HIP-bearing rows however far the magnitude arm's evidence widens. The
+  HIP-bearing rows however far the magnitude arm's evidence widens. It passes
+  the one source Gaia's HIP cross-match and HIP2's own position both name,
+  whatever letter SIMBAD gives it: HIP 19464 keeps HD 283432. The
   membership derivation can rescue a row this gate would leave unbound; the
   overlay, which weighs each source alone, cannot
   ([A component designation rescues a row the sibling gate leaves unbound](/scripts/catalog/membership/binding/README.md#both-gates-weigh-every-candidate)).
 
 The two counts trade rows as G coverage changes — `reason` is the first gate
-that fired — so their sum, **460**, is the queue's size
+that fired — so their sum, **426**, is the queue's size
 ([The gate's evidence has to be pulled](/scripts/catalog/classic-ids/README.md#the-gates-evidence-has-to-be-pulled)).
 
 A firing gate drops the **whole row**, not just its `hip` cell: if the source
@@ -291,7 +293,7 @@ disagreement). `bayer` is no longer scored: the two catalogues' spellings
 (`alf` vs `Alp`) are the naming ladder's gate, so the merge never touches that
 cell.
 
-**<!-- count:membership-manifest/labelNoOverlayEntry -->14,910<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->181<!-- /count --> bind no source, and the
+**<!-- count:membership-manifest/labelNoOverlayEntry -->14,865<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->154<!-- /count --> bind no source, and the
 rest bind one that neither best-neighbour walk carries. That population is
 concentrated at the bright end exactly as [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s bright
 tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do, Vega,

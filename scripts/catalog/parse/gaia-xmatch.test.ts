@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { parseGaiaHipXmatchTsv, parseGaiaTycXmatchTsv } from './gaia-xmatch';
+import { keptTycSources, parseGaiaHipXmatchTsv, parseGaiaTycXmatchTsv } from './gaia-xmatch';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 
@@ -131,6 +131,14 @@ describe('gaia-xmatch / parseGaiaTycXmatchTsv', () => {
   it('admits only the keep set, so the 2.5 M-row table stays a small map', () => {
     const m = parseGaiaTycXmatchTsv(TEXT, FROM, new Set(['3105-2070-1']));
     expect([...m.keys()]).toEqual(['3105-2070-1']);
+  });
+
+  it('answers a kept TYC Gaia matches to none, and throws on one it was not read for', () => {
+    const keep = new Set(['3105-2070-1', '7-7-7']);
+    const sources = keptTycSources(parseGaiaTycXmatchTsv(TEXT, FROM, keep), keep);
+    expect(sources.get('3105-2070-1')).toBe('333');
+    expect(sources.get('7-7-7')).toBeUndefined();
+    expect(() => sources.get('1-381-1')).toThrow(/1-381-1 is outside the keep set/);
   });
 
   it('throws if a required column is missing from the header', () => {

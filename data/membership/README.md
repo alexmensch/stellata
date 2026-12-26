@@ -12,8 +12,8 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          the primary attesting each cell, `term` — which
                          side of /docs/catalog-driver.md#1-the-driver-model's union admitted
                          the row — and `origin_key`, the record's lineage
-                         key. 975,157 rows: 376,927 `primaries` and
-                         598,230 `magnitude` at the V <= 11 floor
+                         key. 975,139 rows: 376,928 `primaries` and
+                         598,211 `magnitude` at the V <= 11 floor
                          (scripts/catalog/membership/magnitude-term/README.md).
 additions-ledger.tsv     LFS. The /docs/catalog-driver.md#61-record-parity ledger for everything the
                          primaries admit that the spine lacked: one row per
@@ -118,9 +118,9 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          (/scripts/catalog/membership/merge-derivation/README.md#the-pair-review-queue).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
-                         HIP ships on, as the authority: 22 rows,
-                         16 on `tycho2_photometry`, 5 on `hip2_position`,
-                         1 on `pair_component`
+                         HIP ships on, as the authority, on the basis
+                         `tycho2_photometry`, `hip2_position` or
+                         `pair_component`
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-pair).
 sibling-rendered.tsv     Regular git. Hand-curated: the Gaia sources whose
                          WDS system has another component of its own record

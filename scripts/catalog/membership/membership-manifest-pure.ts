@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycHdRequest, requestedTycHds, settlePairRule,
+  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
   type PairDecision,
 } from './merge-derivation/merge-derivation-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
@@ -98,10 +98,9 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
     positionWitness: pairLinks.positionWitness,
   });
-  const deriveSettled = rowDeriver(tables, idx, evidence, input.positions);
-  const derivePairRule = deriveSettled(new Set());
+  const derive = rowDeriver(tables, idx, evidence, input.positions);
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
-  const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycHdRequest(tables.iv25.map((r) => r.tyc), tables.tycho2));
+  const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycs(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
   const runSpineSide = (
     rows: readonly SpineRow[], decided: ReadonlyMap<number, PairDecision>, settled: SpineSettlement['rows'],
@@ -112,16 +111,16 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     hipsForAdditions: hipsForAdditions(decided),
   });
   const pair = settlePairRule(
-    correctedSpine.kept, pairLinks, (row) => derivePairRule(row).derived.sourceId, input.pairDispositions, tycHds,
-    ({ rows, decided, disposed }) => {
+    correctedSpine.kept, pairLinks, (row) => derive(row).derived.sourceId, input.pairDispositions, tycHds,
+    ({ rows, decided }) => {
       const settlement = settleSpineBindings({
-        kept: rows, keyOf, derive: deriveSettled(disposed), dispositions: input.dispositions, evidence, tables,
+        kept: rows, keyOf, derive, dispositions: input.dispositions, evidence, tables,
       });
       const spine = runSpineSide(rows, decided, settlement.rows, new Map());
       return { value: { settlement, spine }, shippedHd: (i) => spine.rows[i].hd };
     },
   );
-  const { rows: kept, decided, received, disposed, value: { settlement, spine: merged } } = pair;
+  const { rows: kept, decided, received, value: { settlement, spine: merged } } = pair;
   const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
@@ -151,7 +150,7 @@ export function buildMembership(input: MembershipInput): MembershipResult {
   ).map((divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } })));
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
-    tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive: deriveSettled(disposed), keys,
+    tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
   const primariesRows = [...spine.rows, ...additions.rows];
