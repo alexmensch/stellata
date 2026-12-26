@@ -118,14 +118,13 @@ of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins 2.04 MB and 10 s. A CI run 
 the rows of each code a known defect produces, so a new one fails the build by
 name:
 
-- `dropped.anchor-is-component` and `adopted.sameas-bridge`: none but the
-  `multiples.tsv` rows named, by row key — the two mis-keyed rows and the
-  six bridged ones. Another row onto the same record still fails. A fix
-  upstream that clears one fails the check until the row is struck off its
+- `adopted.sameas-bridge`: none but the six bridged `multiples.tsv` rows
+  named, by row key. Another row onto the same record still fails. A fix
+  upstream that clears one fails the check until the row is struck off the
   list.
-- `brightness.anchor-collocated`: none.
+- `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
-`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->753<!-- /count -->)
+`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->748<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
 row: each is a pair with a renderable orbit whose companion has no
 per-component light yet. Curating types into

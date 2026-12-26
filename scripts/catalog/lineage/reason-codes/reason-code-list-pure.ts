@@ -19,11 +19,12 @@ export interface ReasonCodeEntry {
 }
 
 
-/** `version` is called only for a code `committed` lacks: README.md, `first_version`. */
+/** `version` is called only for what `shipped` (the merge-base list) does not state: a code it lacks, or one it holds live
+ *  and the tree retires. see README.md#the-rules */
 export function reasonCodeList(
-  stages: readonly StageCodes<string>[], committed: readonly ReasonCodeEntry[], version: () => string,
+  stages: readonly StageCodes<string>[], shipped: readonly Pick<ListedCode, 'code' | 'firstVersion' | 'retiredIn'>[], version: () => string,
 ): ReasonCodeEntry[] {
-  const shipped = new Map(committed.map((e) => [e.code, e.firstVersion]));
+  const listed = new Map(shipped.map((e) => [e.code, e]));
   const entries: ReasonCodeEntry[] = [];
   const seen = new Set<string>();
   for (const stage of stages) {
@@ -37,13 +38,23 @@ export function reasonCodeList(
         effect: d.effect,
         role: d.role,
         status: d.status.kind,
-        retiredIn: d.status.kind === 'retired' ? d.status.retiredIn : '',
-        firstVersion: shipped.get(code) ?? version(),
+        retiredIn: d.status.kind === 'retired' ? listed.get(code)?.retiredIn || version() : '',
+        firstVersion: listed.get(code)?.firstVersion ?? version(),
         description: d.description,
       });
     }
   }
   return sortUtf8(entries, (e) => e.code);
+}
+
+/** Every code a line can carry that `base` does not list and that declares no params. */
+export function undeclaredNewCodes(
+  base: readonly ListedCode[], stages: readonly StageCodes<string>[],
+): string[] {
+  const listed = new Set(base.map((e) => e.code));
+  return stages.flatMap((stage) => Object.entries(stage.declarations)
+    .filter(([branch, d]) => d.onRows && d.params === undefined && !listed.has(stage.code(branch)))
+    .map(([branch]) => `${stage.code(branch)} is new and declares no params; wrap it in withParams`));
 }
 
 /** A listed code as an older list holds it: a column the list predates is absent. */

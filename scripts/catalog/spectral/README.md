@@ -122,8 +122,8 @@ none.
 
 AT-HYG's contaminated `spect` cell is no longer consulted for
 classification (the brightness-colour count block over the walked records:
-SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,603<!-- /count -->**, the rest of SIMBAD under its other three
-namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,446<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,080<!-- /count -->**); it is still used as a
+SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,606<!-- /count -->**, the rest of SIMBAD under its other three
+namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,432<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,086<!-- /count -->**); it is still used as a
 last-resort hover-display fallback when both upstream sources are blank.
 
 The class it resolves feeds the radius chain:
@@ -235,6 +235,10 @@ exhaustive `switch`:
   a white dwarf's or Wolf-Rayet's own treatment overrides the Teff, each
   naming its `solution` and citing the Apsis row;
 - the outcome cites the class's source rows, and the Apsis row on that route.
+
+Every code declares its params on `SIZE_CODES`
+([Declared params](../lineage/reason-codes/README.md#declared-params)): the
+row types, and `RadiusRouteParams` that promotion writes, derive from them.
 
 A parked row writes nothing here: it never reached a radius. The stage founds
 no record, writes no identity rows, and every code's effect is `none`. It

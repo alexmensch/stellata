@@ -3,6 +3,10 @@
 import type { ColumnTable } from '../../../util/tsv/table-pure';
 import { addTo } from '../../../util/map-buckets-pure';
 import type { PrintedV, PrintedVLookups } from '../../photometry/v-magnitude-pure';
+import type { SkyPosition } from '../../../../src/astro-core/equatorial-basis';
+import {
+  hipparcosNamesSource, hipparcosSeparationFromSource, type SourceAstrometry,
+} from '../positional-witness/positional-witness-pure';
 
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
  *  pipeline's Stage 1 reads too. A bound source more than this much fainter in G
@@ -90,8 +94,7 @@ function wdsComponentsDisjoint(a: string, b: string): boolean {
   return !a.startsWith(b) && !b.startsWith(a);
 }
 
-/** Sibling-letter attribution gate — the catalog-boundary mirror of the
- *  binaries pipeline's identity refutation (binaries/resolve/binding-audit/binding-audit-pure.ts): true
+/** Sibling-letter attribution gate: true
  *  when SIMBAD's WDS cross-IDs give one component letter sole ownership
  *  of `sourceId` while the row's own identity points at a different
  *  letter of the same system. Gaia's HIP best-neighbour cross-walk (and
@@ -187,24 +190,47 @@ export type Unweighable = 'no_printed_v' | 'no_pulled_row' | 'null_g';
  *  held and refused, or not weighable and why. */
 export type MagnitudeOutcome = 'consistent' | 'rejected' | Unweighable;
 
-/** `siblingRefused` is false on a magnitude rejection: the sibling arm does
- *  not run then. */
+/** How the sibling arm went. `measured`: SIMBAD's letters refuse the candidate, but it is the star the row's HIP
+ *  measured, so it binds. */
+export type SiblingOutcome = 'consistent' | 'rejected' | 'measured';
+
+/** `sibling` is `not_run` on a magnitude rejection. */
 export interface BindingVerdict {
   magnitude: MagnitudeOutcome;
-  siblingRefused: boolean;
+  sibling: SiblingOutcome | 'not_run';
 }
 
 /** The gate that refused the candidate, or null where it binds. */
-export function rejectionOf({ magnitude, siblingRefused }: BindingVerdict): GateReason | null {
+export function rejectionOf({ magnitude, sibling }: BindingVerdict): GateReason | null {
   if (magnitude === 'rejected') return 'mag';
-  return siblingRefused ? 'sibling' : null;
+  return sibling === 'rejected' ? 'sibling' : null;
 }
 
-/** What a candidate is weighed against: the HIP the sibling gate keys on and
- *  the printed V the magnitude gate compares G with. */
+/** What a candidate is weighed against: the HIP the sibling gate keys on, the
+ *  printed V the magnitude gate compares G with, and the source that HIP
+ *  measured (`measuredSource`). */
 export interface GateRow {
   hip: number | null;
   printedV: PrintedV | null;
+  measured: string | null;
+}
+
+/** What says which source a HIP measured. */
+export interface MeasuredPositions {
+  hipparcos: (hip: number) => SkyPosition | null;
+  /** Null where Gaia publishes no proper motion to carry the source by. */
+  gaia: (sourceId: string) => SourceAstrometry | null;
+  /** Gaia's HIP cross-match. */
+  hipCrossMatch: (hip: number) => string | null;
+}
+
+/** README.md#a-hip-on-neither-component-is-the-systems */
+export function measuredSource(hip: number | null, positions: MeasuredPositions): string | null {
+  const sourceId = hip === null ? null : positions.hipCrossMatch(hip);
+  if (hip === null || sourceId === null) return null;
+  const at = positions.hipparcos(hip);
+  const source = positions.gaia(sourceId);
+  return at !== null && source !== null && hipparcosNamesSource(hipparcosSeparationFromSource(at, source)) ? sourceId : null;
 }
 
 /** Both binding gates, the one weighing the overlay join and the membership
@@ -213,9 +239,16 @@ export function weighBinding(
   sourceId: string, row: GateRow, evidence: BindingEvidence,
 ): BindingVerdict {
   const magnitude = magnitudeOutcome(sourceId, row.printedV, evidence);
-  const siblingRefused = magnitude !== 'rejected'
-    && isSiblingLetterAttribution(sourceId, row.hip, evidence.wdsXids);
-  return { magnitude, siblingRefused };
+  return { magnitude, sibling: magnitude === 'rejected' ? 'not_run' : siblingOutcome(sourceId, row, evidence.wdsXids) };
+}
+
+/** What the sibling arm keys on: the row's HIP, and the source that HIP measured (`measuredSource`). */
+export type SiblingRow = Pick<GateRow, 'hip' | 'measured'>;
+
+/** Whether SIMBAD's component letters refuse a source for the row, the gates' and the position witness's alike. */
+export function siblingOutcome(sourceId: string, row: SiblingRow, wdsXids: SimbadWdsXidIndex | null): SiblingOutcome {
+  if (!isSiblingLetterAttribution(sourceId, row.hip, wdsXids)) return 'consistent';
+  return sourceId === row.measured ? 'measured' : 'rejected';
 }
 
 function magnitudeOutcome(

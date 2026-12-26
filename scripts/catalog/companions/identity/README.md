@@ -81,16 +81,21 @@ the Sirius-B shape, and promotes.
 ### Anchor-is-the-component refusal
 
 A pair whose two ends resolve to ONE record has no second star to mint.
-`01398-5612`'s A row carries the B record's HD, HIP and Gaia cells, so the
-cursor anchors on B and the B row's ids strip as inherited — the Sirius-B
-shape by identifiers alone, except the companion is already a record. Minting
-baked a twin 93 AU off its own original and `binaries.bin` drew the pair's
-468-yr orbit between the two copies. The naming authority's component
+Were p Eri's A row to carry the B record's HIP and Gaia cells, the cursor
+would anchor on B and the B row's ids strip as inherited — the Sirius-B
+shape by identifiers alone, except the companion is already a record: a mint
+is a twin of it, with the pair's orbit drawn between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
-as the row's own component, that record IS the component. Counted
-`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->2<!-- /count -->: p Eri B, `f Pup C`), each
-a mis-keyed multiples.tsv row upstream and a named exception in
-[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants).
+as the row's own component, that record IS the component. A row whose ids
+`gaia_origin` / `hip_origin` mark as a copy of another star's
+(`copiesAnotherStar`: a `blend`, a `partner`, or a `parent` off its primary
+line) is a second star whatever letter the authority gives the anchor
+(α Psc B, f Pup C): it mints, and naming gives it the letter
+([The ladder](/docs/star-naming.md#3-the-ladder)). Counted
+`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->0<!-- /count -->), a
+mis-keyed multiples.tsv row upstream, which
+[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants)
+refuse.
 The letters themselves are contested — WDS, the authority and Gliese disagree
 per system — so the gate refuses the duplicate without adjudicating the
 letter. It **reaches only roots the authority attributes a Bayer designation

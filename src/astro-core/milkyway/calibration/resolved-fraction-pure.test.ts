@@ -87,9 +87,9 @@ describe('the shipped table', () => {
     expect(resolvedLightFraction(15_000, 0)).toBeLessThan(0.001);
   });
 
-  it('resolves 59 % of the plane at 500 pc, 32 % at 1 kpc and 43 % of the pole at 250 pc', () => {
+  it('resolves 59 % of the plane at 500 pc, 31 % at 1 kpc and 43 % of the pole at 250 pc', () => {
     expect(resolvedLightFraction(500, 0)).toBeCloseTo(0.59, 2);
-    expect(resolvedLightFraction(1000, 0)).toBeCloseTo(0.32, 2);
+    expect(resolvedLightFraction(1000, 0)).toBeCloseTo(0.31, 2);
     expect(resolvedLightFraction(250, 1)).toBeCloseTo(0.43, 2);
   });
 
@@ -116,7 +116,7 @@ describe('the shipped table', () => {
       const back = DataUtils.fromHalfFloat(DataUtils.toHalfFloat(v));
       if (v > 0) worst = Math.max(worst, Math.abs(back - v) / v);
     }
-    expect(worst).toBeCloseTo(7.4892e-4, 7);
+    expect(worst).toBeCloseTo(8.0734e-4, 7);
   });
 });
 

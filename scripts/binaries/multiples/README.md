@@ -163,7 +163,7 @@ spectral type, and the read's `q` and `a`
 | `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 4 it names,
+`MASSES_INVARIANTS` allows a `read.unparsed` row only for the rows it names,
 all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
@@ -317,7 +317,8 @@ Three system-level mechanisms run at emit time:
   effect.
 - **Standalone augmentation.** After the pair walk, any
   `(wds_id, component)` SIMBAD has a cross-ID for that isn't already
-  emitted gets a standalone row with `orbit_role = standalone` and
+  emitted, under the letter Stage 2 gives its star
+  ([SIMBAD's letters](../resolve/README.md#simbads-letters)), gets a standalone row with `orbit_role = standalone` and
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else
@@ -348,8 +349,8 @@ Three system-level mechanisms run at emit time:
   (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating an `a` or ω for
-  visual pairs would widen the baked-vs-R(epoch) disagreement ratchet in
-  `/tests/integration/multi-star-regression.test.ts`): `q` ←
+  visual pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
   primary's mass) when no source gives one, where a visual pair stays
   undrawn: ⅓ is no evidence about any one pair; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
@@ -365,7 +366,7 @@ Three system-level mechanisms run at emit time:
   ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
   distance was not the pair's, so the converted a was already the
   contradiction, and the Kepler a (at the pair's q, no ⅓ default — no q,
-  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  no estimate) is the pair's only physical size. Its cost on that count:
   the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.

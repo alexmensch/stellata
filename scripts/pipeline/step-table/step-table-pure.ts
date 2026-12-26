@@ -26,7 +26,11 @@ export interface BuildStep extends StepBase {
 /** A pull always describes itself; a bake does only when it reads a file
  *  through a projection of it (`--describe` prints the projection). */
 export type ManualKind =
-  | { readonly kind: 'pull' }
+  | {
+    readonly kind: 'pull';
+    /** Its readers take a key it never asked as no answer, never as SIMBAD's silence. See ../README.md#an-owed-re-pull. */
+    readonly owable?: true;
+  }
   | { readonly kind: 'bake'; readonly describes: boolean };
 
 export type PythonManualStep = StepBase & ManualKind & {

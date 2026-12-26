@@ -223,7 +223,7 @@ enumerates every departure from the spine's cells — the property
 The record build reads the manifest's cells as final and
 runs no merge of its own.
 
-Keying on the derivation is what lets a filled binding carry labels: <!-- count:membership-manifest/membership.binding.ships-none -->181<!-- /count --> spine
+Keying on the derivation is what lets a filled binding carry labels: <!-- count:membership-manifest/membership.binding.ships-none -->154<!-- /count --> spine
 rows reach no source against the frozen column's 1,371, and the difference is
 where the overlay can now speak. It moves five cells today — HD 2094 onto
 HIP 1997, whose own addition row folds away as a component (a [§ 7](/docs/catalog-driver.md#7-identity-and-ordering-rules) merge,
@@ -248,12 +248,12 @@ a code with a winner names the highest-precedence source proposing it
 
 | Code | Rows | What it is |
 |---|---|---|
-| `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,284<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->768<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->838<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,685<!-- /count --> | one source survives both gates, with no passing rival |
-| `rescued.<lead>` | tyc <!-- count:membership-manifest/membership.binding.rescued.tyc -->2<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.rescued.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.rescued.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.rescued.simbad -->1<!-- /count --> | every candidate failed a gate, and the component witness binds ([Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)) |
+| `bound.<lead>` | tyc <!-- count:membership-manifest/membership.binding.bound.tyc -->298,397<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.bound.hip -->739<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.bound.cns5 -->838<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.bound.simbad -->12,674<!-- /count --> | one source survives both gates, with no passing rival |
+| `rescued.<lead>` | tyc <!-- count:membership-manifest/membership.binding.rescued.tyc -->0<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.rescued.hip -->0<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.rescued.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.rescued.simbad -->0<!-- /count --> | every candidate failed a gate, and the component witness binds ([Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)) |
 | `identified.<lead>` | tyc <!-- count:membership-manifest/membership.binding.identified.tyc -->22<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.identified.hip -->2<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.identified.cns5 -->0<!-- /count --> · simbad <!-- count:membership-manifest/membership.binding.identified.simbad -->4<!-- /count --> | every candidate failed a gate, and SIMBAD's one object for the HIP and the HIP's own position both name one the magnitude gate refused ([Identity outranks a blended magnitude](binding/README.md#identity-outranks-a-blended-magnitude)) |
-| `positioned` | <!-- count:membership-manifest/membership.binding.positioned -->170<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->16<!-- /count --> | nothing binds, and HIP2's position carried to Gaia's epoch lands within 1″ of a floor source, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
-| `refused` | <!-- count:membership-manifest/membership.binding.refused -->218<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
-| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->217<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->24<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
+| `positioned` | <!-- count:membership-manifest/membership.binding.positioned -->171<!-- /count --> · disputed <!-- count:membership-manifest/membership.binding.position-disputed -->14<!-- /count --> | nothing binds, and HIP2's position carried to Gaia's epoch lands within 1″ of a floor source, which binds ([The position witness](binding/README.md#the-position-witness)); disputed where Gaia's HIP cross-match names another source, and queued |
+| `refused` | <!-- count:membership-manifest/membership.binding.refused -->190<!-- /count --> | no source binds — a derived refusal, not an absence. `unconfirmed` (<!-- count:membership-manifest/membership.binding.unconfirmed -->2<!-- /count -->) marks the refusals whose identity witness the HIP's position did not confirm and whose source the magnitude term admits; they are queued |
+| `contested.<lead>` | tyc <!-- count:membership-manifest/membership.binding.contested.tyc -->187<!-- /count --> · hip <!-- count:membership-manifest/membership.binding.contested.hip -->13<!-- /count --> · cns5 <!-- count:membership-manifest/membership.binding.contested.cns5 -->4<!-- /count --> | the winner has a passing runner-up, so precedence chose and not the evidence; a winner SIMBAD alone proposes ranks below every other passing candidate, so none is contested. Ships the winner and queues the row |
 | `collision` | <!-- count:membership-manifest/membership.binding.collision -->0<!-- /count --> | a second row derives the same source; both withheld and queued |
 | `sol` | <!-- count:membership-manifest/membership.binding.sol -->1<!-- /count --> | |
 
@@ -300,8 +300,13 @@ arithmetic and label-flips replay:
   pinned and whose every pair is checked, so a second row landing on someone
   else's record still fails. Each row is matched on the designations its
   record answers to once the pair rule has moved a HIP onto another spine
-  record (`withRecordMoves`, over the ledgered moves, count pinned;
+  record, or off it for an addition (`withRecordMoves`, over the `pair_moves` and
+  `hip_leaves` rows, count pinned;
   [Applying the pair rule](merge-derivation/README.md#applying-the-pair-rule)).
+  A row the HIP left for an addition takes its record's own HD and GJ off the
+  ledger row: with the HIP gone its HD is its canonical key, and the spine's
+  HD can be the sibling's (65 Psc's HD 4757, 36 Oph A's HD 155885), which the
+  label merge handed to the addition.
   `matchSpineToManifest` resolves it through the classes SID allocation
   resolves a record by — `sameAsClasses` (`../../sid/sid-pure.ts`) over the
   manifest's designations plus `data/sid/sameas-overrides.tsv`, ambiguous

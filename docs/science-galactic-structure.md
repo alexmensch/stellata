@@ -93,13 +93,13 @@ emissivity counts them twice. The band therefore multiplies the emissivity
 at each step by one minus the catalogue's measured share of the model's
 light there — a table over distance from Sol and |sin b|, read off the
 built catalogue ([The resolution hole](/src/astro-core/milkyway/calibration/README.md#the-resolution-hole--the-band-marches-the-model-minus-the-drawn-stars)).
-At V ≤ 11 the hole removes **<!-- count:milkyway-sightlines/holeShareOfModelPct d2 -->0.34<!-- /count --> %** of the model's
+At V ≤ 11 the hole removes **<!-- count:milkyway-sightlines/holeShareOfModelPct d2 -->0.33<!-- /count --> %** of the model's
 light over the tabulated volume — about the catalogue's own light there,
 the shell average being blind to structure in longitude — while the
 catalogue carries **<!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->74<!-- /count --> %** of [Leinert 1998](/data/papers/index.md#leinert1998)'s total starlight at the pole, where
 the column is almost entirely local. The resolved share falls with distance
 from Sol, and the dusty column toward the centre — the nearest two
-kiloparsecs, the dust takes the rest — dims <!-- count:milkyway-sightlines/holeDimsGc d2 -->0.65<!-- /count --> mag when that share
+kiloparsecs, the dust takes the rest — dims <!-- count:milkyway-sightlines/holeDimsGc d2 -->0.62<!-- /count --> mag when that share
 comes out.
 
 **The model cannot also satisfy the sightline it used to be anchored on,
@@ -110,10 +110,10 @@ entirely local, but one that says nothing about the Galaxy's total, of
 which the catalogue is a fraction of a percent. A single emissivity field
 anchored on the subtracted pole therefore runs a factor of three low
 everywhere else. With the hole taking the resolved share out of both
-sides, the shipped solve is <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.17<!-- /count --> mag brighter than that residual at the
-pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.397<!-- /count --> mag brighter toward the Galactic centre than
+sides, the shipped solve is <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.26<!-- /count --> mag brighter than that residual at the
+pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.421<!-- /count --> mag brighter toward the Galactic centre than
 [Leinert 1998](/data/papers/index.md#leinert1998)'s total at b = 30°, the column that check grades against; band plus
-catalogue at the pole is <!-- count:milkyway-sightlines/poleBandPlusCatalogueOverTotal d2 -->0.39<!-- /count --> mag over [Leinert 1998](/data/papers/index.md#leinert1998)'s total,
+catalogue at the pole is <!-- count:milkyway-sightlines/poleBandPlusCatalogueOverTotal d2 -->0.44<!-- /count --> mag over [Leinert 1998](/data/papers/index.md#leinert1998)'s total,
 where band-without-hole plus catalogue was <!-- count:milkyway-sightlines/poleDoubleCountedOverTotal d2 -->0.87<!-- /count --> over.
 
 Two things make what remains a scale disagreement between published

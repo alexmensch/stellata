@@ -319,6 +319,8 @@ interface PromotionState {
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   deferred: ReadonlyMap<string, DeferredIdentity>;
+  /** The Gaia source each deferred row's HIP is on: that record alone ships the HIP. */
+  deferredHipSources: ReadonlyMap<number, string>;
   /** Members already re-curated this run and where their brightness came
    *  from, so a member reached from two cursors is repositioned once and
    *  every registration of it reads the same source. */
@@ -637,9 +639,11 @@ function promoteRow(
       `companion promotion: Gaia ${companionGaia} is HIP ${deferred.hip} on its deferred manifest row but HIP ${companionHip} on multiples.tsv ${row.systemId} ${row.comp}`,
     );
   }
+  const hipHolder = companionHip === null ? undefined : state.deferredHipSources.get(companionHip);
+  const mintedHip = companionGaia !== null && hipHolder !== undefined && hipHolder !== companionGaia ? null : companionHip;
   const designations: RowDesignations = deferred === undefined
-    ? { hip: companionHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
-    : { ...deferred, hip: deferred.hip ?? companionHip };
+    ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
+    : { ...deferred, hip: deferred.hip ?? mintedHip };
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
     vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
@@ -713,6 +717,7 @@ export function promoteCompanions(
     existingDimMembers: new Set(),
     recuratedMembers: new Map(),
     rewrites: new Map(),
+    deferredHipSources: new Map([...inputs.deferred.values()].flatMap((d) => (d.hip === null ? [] : [[d.hip, d.gaiaSourceId] as const]))),
   };
   const starAt = (idx: number): NamedStar =>
     idx < existingStars.length ? existingStars[idx] : state.newStars[idx - existingStars.length];

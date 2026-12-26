@@ -2,7 +2,7 @@
 
 import { groupPrimaryClaims, type PrimaryClaims } from '../../multiplicity/binary-flags-pure';
 import type { MultiplicityCounts } from '../../multiplicity/multiplicity-stage-pure';
-import { isMoreCanonicalAnchor } from '../../../binaries/component-tokens-pure';
+import { isMoreCanonicalAnchor, tokenLetters } from '../../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
 import { distinctEnds, type ResolvedPair } from './pair-resolution-pure';
@@ -138,17 +138,20 @@ export function buildComponentDesignations(
     if (idx === null || out.has(idx)) return;
     out.set(idx, { comp, primaryIdx: anchorIdx });
   };
-  for (const { pair, own: { primary, secondary } } of anchored) {
-    const anchor = anchors.get(pair.wdsId);
-    if (anchor === undefined) continue;
-    designate(primary, pair.primaryComp, anchor.idx);
-    if (secondary !== primary) designate(secondary, pair.secondaryComp, anchor.idx);
-  }
-  // README.md#component-letter-search-designations: a letter is root-relative.
-  for (const { pair, own } of resolved) {
-    const anchor = anchors.get(pair.wdsId);
-    if (anchor === undefined || own.secondary === anchor.idx) continue;
-    designate(own.secondary, pair.secondaryComp, anchor.idx);
+  // README.md#component-letter-search-designations: a star's own letter before any compound naming it.
+  for (const compounds of [false, true]) {
+    const letters = (comp: string): boolean => (tokenLetters(comp).size > 1) === compounds;
+    for (const { pair, own: { primary, secondary } } of anchored) {
+      const anchor = anchors.get(pair.wdsId);
+      if (anchor === undefined) continue;
+      if (letters(pair.primaryComp)) designate(primary, pair.primaryComp, anchor.idx);
+      if (secondary !== primary && letters(pair.secondaryComp)) designate(secondary, pair.secondaryComp, anchor.idx);
+    }
+    for (const { pair, own } of resolved) {
+      const anchor = anchors.get(pair.wdsId);
+      if (anchor === undefined || own.secondary === anchor.idx || !letters(pair.secondaryComp)) continue;
+      designate(own.secondary, pair.secondaryComp, anchor.idx);
+    }
   }
   return { designations: out, componentDesignations: out.size };
 }

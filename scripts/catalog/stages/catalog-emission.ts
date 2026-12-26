@@ -26,6 +26,7 @@ import { BUILD_CATALOG_COUNTS } from '../build-catalog-expected-json';
 import { CATALOG_COUNT_STAGES, type CatalogCountStage } from '../build-counts';
 import { CATALOG_CHUNK_DIR, CATALOG_OUTPUTS } from '../catalog-outputs';
 import { serializeCatalogPairEnds } from '../companions/record-index/pair-ends-pure';
+import { OWN_DISTANCE_ERRORS, ownDistanceErrorRows } from '../distance/parallax/own-distance-errors-tsv';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
 import {
@@ -77,6 +78,8 @@ export interface PreAllocation {
   readonly promotion: Omit<PromotionStage, 'promoted'>;
   readonly sorted: Sorted<Star>;
   readonly multiplesRows: MultiplesTsvRow[];
+  /** Each sorted record's own parallax-derived distance error, in record order; null for none. */
+  readonly ownDistanceErrors: readonly (number | null)[];
   /** Each lit record's apparent-V sort key, in record order — the
    *  no-light tail takes none (/src/catalog-format/record/README.md#record-order). */
   readonly sortedKey: readonly number[];
@@ -117,6 +120,7 @@ export function catalogEmission(
     rowIndexMap: passes.rowIndexMap,
     resolvedPairs: passes.resolvedPairs,
     systemMembership: passes.systemMembership,
+    ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, built.ownDistanceErrors)),
     sidEvents: [...allocated.registry.events, ...allocated.allocation.events],
     ledgers: {
       parkedLedger: walk.parkedLedger,
@@ -165,6 +169,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly rowIndexMap: CatalogRowIndexMap;
   readonly resolvedPairs: readonly ResolvedPair[];
   readonly systemMembership: string;
+  readonly ownDistanceErrors: string;
   /** The registry's events and this run's. */
   readonly sidEvents: readonly EventRow[];
   readonly ledgers: {
@@ -187,8 +192,8 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts; logs what it built. */
 function assembleEmission({
-  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, systemMembership, sidEvents, ledgers, lineage,
-  stageCounts,
+  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, systemMembership, ownDistanceErrors, sidEvents, ledgers,
+  lineage, stageCounts,
 }: CatalogEmissionInputs): Emission<CatalogOutputKey> {
   const stars = catalog.records;
   const totalLength = encoded.buffer.byteLength;
@@ -268,6 +273,7 @@ function assembleEmission({
       searchIndex: searchJson,
       rowIndexMap: rowIndexMapJson,
       pairEnds: pairEndsJson,
+      ownDistanceErrors,
       systemMembership,
       ...ledgers,
       ...stages.files,

@@ -94,7 +94,7 @@ type DerivedOnly = { [C in DerivedOnlyCell]: DerivedOnlyOf<C> }[DerivedOnlyCell]
  *  moved the spine's value off the record, else the differs rule for that cell, and for a GJ the positional
  *  witness. see README.md#settling-an-unlinked-cell */
 export const UNLINKED_SETTLEMENTS_BY_CELL = {
-  tyc: ['not-shipped'],
+  tyc: ['not-shipped', 'entry-relabelled'],
   hip: ['not-shipped'],
   hd: ['not-shipped', ...DIFFERS_SETTLEMENTS_BY_CELL.hd],
   hr: ['not-shipped', ...DIFFERS_SETTLEMENTS_BY_CELL.hr],
@@ -141,6 +141,7 @@ export type MergeDivergence =
   | ({ readonly kind: 'pair-review'; readonly hip: number; readonly entries: readonly string[] } & PairQueued)
   | {
     readonly kind: 'pair-disposed';
+    readonly owner: PairDisposedOwner;
     readonly hip: number;
     readonly keep: string;
     readonly basis: PairDispositionBasis;
@@ -167,9 +168,12 @@ export type PairWitness =
 
 export const PAIR_MOVE_TARGETS = ['entry', 'record'] as const;
 export type PairMoveTarget = (typeof PAIR_MOVE_TARGETS)[number];
-/** `stays` when the disposition keeps the entry the row already sits on. */
-export const PAIR_DISPOSED_TARGETS = ['stays', ...PAIR_MOVE_TARGETS] as const;
+/** see README.md#disposing-a-queued-pair */
+export const PAIR_DISPOSED_TARGETS = ['stays', 'addition', ...PAIR_MOVE_TARGETS] as const;
 export type PairDisposedTarget = (typeof PAIR_DISPOSED_TARGETS)[number];
+/** Whether the rule's witnesses named an owner entry the disposition decides in place of. */
+export const PAIR_DISPOSED_OWNERS = ['unnamed', 'named'] as const;
+export type PairDisposedOwner = (typeof PAIR_DISPOSED_OWNERS)[number];
 /** What `applyPairRule` decided on a row the Gaia test would move, or a disposition settled. */
 export type PairDecision = Extract<MergeDivergence, { kind: 'pair-moves' | 'pair-review' | 'pair-disposed' }>;
 
@@ -216,9 +220,8 @@ export function pairEntries(tycho2: ReadonlyMap<string, { readonly hip: number |
   return [...tycho2HipEntries(tycho2).values()].filter((entries) => entries.length > 1).flat();
 }
 
-/** The TYCs SIMBAD's TYC→HD pull asks whatever the manifest holds: IV/25's, and every pair entry a move can land on.
- *  see README.md#applying-the-pair-rule */
-export function pairRuleTycHdRequest(
+/** see README.md#applying-the-pair-rule */
+export function pairRuleTycs(
   iv25Tycs: Iterable<string>, tycho2: ReadonlyMap<string, { readonly hip: number | null }>,
 ): string[] {
   return [...iv25Tycs, ...pairEntries(tycho2)];
@@ -269,13 +272,10 @@ export function hdToHr(hrHd: ReadonlyMap<number, number>): Map<number, number> {
 export function pairOwner(
   hip: number, entries: readonly string[], { links, positionWitness }: Pick<PairLinks, 'links' | 'positionWitness'>,
 ): { owner: string; witness: PairWitness } | PairQueued {
+  const position = positionWitness(hip, entries);
+  if (position?.kind === 'match') return { owner: position.tyc, witness: { by: 'position', separations: position.separations } };
   const sourceId = links.sourceOf.hip(hip);
-  if (sourceId === null) {
-    const position = positionWitness(hip, entries);
-    if (position === null) return { reason: 'unwitnessed', position: { kind: 'no-hip2-position' } };
-    if (position.kind !== 'match') return { reason: 'unwitnessed', position };
-    return { owner: position.tyc, witness: { by: 'position', separations: position.separations } };
-  }
+  if (sourceId === null) return { reason: 'unwitnessed', position: position ?? { kind: 'no-hip2-position' } };
   const matches = entries.filter((tyc) => links.sourceOf.tyc(tyc) === sourceId);
   if (matches.length === 0) return { reason: 'no_entry_matches' };
   if (matches.length > 1) return { reason: 'several_match' };
@@ -322,20 +322,19 @@ type PairRuleResult = {
 
 /** see README.md#disposing-a-queued-pair */
 function requireDispositionsUsed(dispositions: ReadonlyMap<number, PairDisposition>, disposed: ReadonlySet<number>): void {
-  for (const hip of dispositions.keys()) {
-    if (!disposed.has(hip)) throw new Error(`pair-review disposition names HIP ${hip}, which the pair rule does not queue`);
-  }
+  const unused = [...dispositions.keys()].filter((hip) => !disposed.has(hip));
+  if (unused.length > 0) throw new Error(`pair-review dispositions change nothing the pair rule does: ${unused.join(', ')}`);
 }
 
-/** Which rows a disposition settles: only those the pair rule queues, or every row it names (the astrometry request's arrangement).
- *  see README.md#disposing-a-queued-pair */
-type DispositionScope = 'queued' | 'every';
+/** Whether a move of the rule's own can make a disposition redundant: `final` where its refusals are known, `provisional`
+ *  where they are not (the astrometry request's arrangement). see README.md#disposing-a-queued-pair */
+type MoveStanding = 'final' | 'provisional';
 
 function applyMoves(
   kept: readonly SpineRow[],
   m: PairLinks,
   dispositions: ReadonlyMap<number, PairDisposition>,
-  scope: DispositionScope,
+  standing: MoveStanding,
   refusal: (move: PairMove, receiver: SpineRow) => PairRefusal | null,
 ): PairRuleResult {
   const rows = [...kept];
@@ -351,43 +350,72 @@ function applyMoves(
     }
     return { j, receiver: j === undefined ? { ...row, tyc: owner } : { ...kept[j], hip: String(hip) } };
   };
-  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): PairMoveTarget => {
+  const claim = (owner: string): void => {
     if (owners.has(owner)) throw new Error(`pair rule: two HIPs move onto Tycho-2 entry ${owner}`);
     owners.add(owner);
+  };
+  const moveTarget = (entry: string): PairMoveTarget => (byTyc.has(entry) ? 'record' : 'entry');
+  const place = (i: number, owner: string, { j, receiver }: ReturnType<typeof receiverOf>): void => {
+    claim(owner);
     if (j === undefined) {
       rows[i] = receiver;
-      return 'entry';
+      return;
     }
     rows[i] = { ...rows[i], hip: '' };
     rows[j] = receiver;
     received.add(j);
-    return 'record';
+  };
+  const isOwnHdStar = (row: SpineRow, entry: string): boolean => {
+    const rowHds = m.links.tycHd.get(row.tyc) ?? new Set<number>();
+    const entryHds = m.links.tycHd.get(entry) ?? new Set<number>();
+    return !byTyc.has(entry) && rowHds.size > 0 && entryHds.size > 0 && [...entryHds].every((hd) => !rowHds.has(hd));
+  };
+  const disposedTarget = (row: SpineRow, keep: string): PairDisposedTarget => {
+    if (keep === row.tyc) return 'stays';
+    return isOwnHdStar(row, keep) ? 'addition' : moveTarget(keep);
+  };
+  const dispose = (i: number, hip: number, d: PairDisposition, onto: PairDisposedTarget, owner: PairDisposedOwner): void => {
+    disposed.add(hip);
+    if (onto === 'addition') {
+      claim(d.keepEntry);
+      rows[i] = { ...rows[i], hip: '' };
+    } else if (onto !== 'stays') place(i, d.keepEntry, receiverOf(kept[i], hip, d.keepEntry));
+    decided.set(i, { kind: 'pair-disposed', owner, hip, keep: d.keepEntry, basis: d.basis, onto });
   };
   kept.forEach((row, i) => {
     const verdict = pairVerdict(row, spineIds(row).hip, m).divergence;
-    if (verdict?.kind !== 'pair-moves' && verdict?.kind !== 'pair-review') return;
+    if (verdict?.kind !== 'pair-moves' && verdict?.kind !== 'pair-review' && verdict?.kind !== 'pair-confirmed') return;
     const { hip } = verdict;
     const entries = m.hipEntries.get(hip)!;
-    const refused = verdict.kind === 'pair-review' ? null : refusal(verdict, receiverOf(row, hip, verdict.owner).receiver);
+    const refused = verdict.kind === 'pair-moves' ? refusal(verdict, receiverOf(row, hip, verdict.owner).receiver) : null;
     const d = dispositions.get(hip);
-    if (d !== undefined && (verdict.kind === 'pair-review' || refused !== null || scope === 'every')) {
+    if (d !== undefined) {
       if ([...d.entries].sort().join('|') !== entries.join('|')) {
         throw new Error(`pair-review disposition for HIP ${hip} restates ${d.entries.join('|')}, but the pair is ${entries.join('|')}: review it again`);
       }
-      disposed.add(hip);
-      const onto = d.keepEntry === row.tyc ? 'stays' : place(i, d.keepEntry, receiverOf(row, hip, d.keepEntry));
-      decided.set(i, { kind: 'pair-disposed', hip, keep: d.keepEntry, basis: d.basis, onto });
-      return;
+      const onto = disposedTarget(row, d.keepEntry);
+      const redundant = verdict.kind === 'pair-confirmed' ? onto === 'stays'
+        : verdict.kind === 'pair-moves' && refused === null && standing === 'final'
+          && d.keepEntry === verdict.owner && onto === moveTarget(verdict.owner);
+      if (!redundant) {
+        dispose(i, hip, d, onto, verdict.kind === 'pair-review' || refused !== null ? 'unnamed' : 'named');
+        return;
+      }
     }
-    if (verdict.kind === 'pair-review') return;
+    if (verdict.kind !== 'pair-moves') return;
     if (refused !== null) {
       decided.set(i, { kind: 'pair-review', hip, entries, reason: refused });
       return;
     }
-    const onto = place(i, verdict.owner, receiverOf(row, hip, verdict.owner));
-    decided.set(i, onto === 'entry' ? verdict : { ...verdict, onto });
+    place(i, verdict.owner, receiverOf(row, hip, verdict.owner));
+    decided.set(i, { ...verdict, onto: moveTarget(verdict.owner) });
   });
   return { rows, decided, received, disposed };
+}
+
+/** The HIPs a disposition took off a spine record for the kept entry's addition. see README.md#disposing-a-queued-pair */
+export function hipsForAdditions(decided: ReadonlyMap<number, PairDecision>): Set<number> {
+  return new Set([...decided.values()].flatMap((d) => (d.kind === 'pair-disposed' && d.onto === 'addition' ? [d.hip] : [])));
 }
 
 /** One pass of the pair rule; a disposition it leaves unused is `settlePairRule`'s to refuse.
@@ -399,7 +427,7 @@ export function applyPairRule(
   refused: ReadonlySet<number>,
   dispositions: ReadonlyMap<number, PairDisposition>,
 ): PairRuleResult {
-  return applyMoves(kept, m, dispositions, 'queued', (move, receiver) => {
+  return applyMoves(kept, m, dispositions, 'final', (move, receiver) => {
     if (move.witness.by === 'gaia' && binds(receiver) !== move.witness.sourceId) return 'gate_refused';
     return refused.has(move.hip) ? 'simbad_refused' : null;
   });
@@ -445,12 +473,12 @@ export function settlePairRule<T>(
   binds: (row: SpineRow) => string | null,
   dispositions: ReadonlyMap<number, PairDisposition>,
   tycHds: (tyc: string) => readonly number[],
-  downstream: (rows: readonly SpineRow[]) => { value: T; shippedHd: (row: number) => number | null },
+  downstream: (pair: PairRuleResult) => { value: T; shippedHd: (row: number) => number | null },
 ): PairRuleResult & { value: T } {
   const refused = new Set<number>();
   for (;;) {
     const pair = applyPairRule(kept, m, binds, refused, dispositions);
-    const { value, shippedHd } = downstream(pair.rows);
+    const { value, shippedHd } = downstream(pair);
     const newlyRefused = simbadRefusedMoves(pair.rows, pair.decided, shippedHd, tycHds);
     if (newlyRefused.size === 0) {
       requireDispositionsUsed(dispositions, pair.disposed);
@@ -464,7 +492,7 @@ export function settlePairRule<T>(
 export function applyEveryPairMove(
   kept: readonly SpineRow[], m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>,
 ): SpineRow[] {
-  const { rows, disposed } = applyMoves(kept, m, dispositions, 'every', () => null);
+  const { rows, disposed } = applyMoves(kept, m, dispositions, 'provisional', () => null);
   requireDispositionsUsed(dispositions, disposed);
   return rows;
 }
@@ -666,6 +694,17 @@ function v70aVerdict(shipped: ShippedCells, m: MergeLinks): Pick<UnlinkedOf<'gl'
 }
 
 /** see README.md#settling-an-unlinked-cell */
+function relabelledOntoEntry(row: SpineRow, shipped: ShippedCells, m: MergeLinks): boolean {
+  const entryHds = [...(m.links.tycHd.get(row.tyc) ?? [])];
+  const own = { hd: entryHds, hr: entryHds.flatMap((hd) => one(m.hdHr.get(hd))) };
+  const held = answersTo(shipped);
+  const ships = (cell: 'hd' | 'hr', value: string): boolean => held[cell].some((h) => confirmsLabel(cell, value, h));
+  const replaced = (cell: 'hd' | 'hr'): boolean => row[cell] === ''
+    || (!ships(cell, row[cell]) && own[cell].some((v) => ships(cell, String(v))));
+  return (row.hd !== '' || row.hr !== '') && replaced('hd') && replaced('hr');
+}
+
+/** see README.md#settling-an-unlinked-cell */
 function unlinkedOf(
   cell: KeyCell, row: SpineRow, partition: { witnessed: string; published: string }, shipped: ShippedCells, m: MergeLinks,
 ): Unlinked {
@@ -674,7 +713,9 @@ function unlinkedOf(
     ? shipped.tyc === row.tyc
     : answersTo(shipped)[cell].some((h) => confirmsLabel(cell, row[cell], h));
   if (!shipsSpineValue) return { ...base, cell, verdict: { settled: 'not-shipped' } };
-  if (cell === 'tyc') return { ...base, cell, verdict: { queued: 'no-rule' } };
+  if (cell === 'tyc') {
+    return { ...base, cell, verdict: relabelledOntoEntry(row, shipped, m) ? { settled: 'entry-relabelled' } : { queued: 'no-rule' } };
+  }
   const judged = carrying(shipped, cell, row[cell]);
   const verdict = DIFFERS_VERDICT[cell](judged, m);
   if (cell === 'gl' && !('settled' in verdict)) return { ...base, cell, ...v70aVerdict(judged, m) };

@@ -20,8 +20,8 @@ describe('no committed pull record was answered by an unverified mirror', () => 
 });
 
 describe('unverifiedAnswers', () => {
-  it('names CDS and SIMBAD-CDS and passes every measured mirror', () => {
-    expect(unverifiedAnswers(['ARI-sync', 'CDS', 'SIMBAD-Harvard', 'SIMBAD-CDS', 'ESA-sync', 'ssd.jpl.nasa.gov']))
-      .toEqual(['CDS', 'SIMBAD-CDS']);
+  it('names CDS, SIMBAD-CDS and SIMBAD-IDIA and passes every measured mirror', () => {
+    expect(unverifiedAnswers(['ARI-sync', 'CDS', 'SIMBAD-Harvard', 'SIMBAD-CDS', 'SIMBAD-IDIA', 'ESA-sync', 'ssd.jpl.nasa.gov']))
+      .toEqual(['CDS', 'SIMBAD-CDS', 'SIMBAD-IDIA']);
   });
 });

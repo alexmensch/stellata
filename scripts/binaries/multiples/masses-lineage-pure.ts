@@ -2,7 +2,8 @@
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, retired, stageCodes, taggedCodes } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { MASS_BRANCHES, type MassBranch } from '../masses/mass-estimate-pure';
 import type { MultiplesRecord } from '../multiples-record-pure';
@@ -27,8 +28,11 @@ export const MASSES_CODES = stageCodes(MASSES_LINEAGE.stage, {
   ...taggedCodes('read.', MASS_BRANCHES, (branch) => outcomeCode(`Stage 6 read the component's mass off ${BRANCH_TEXT[branch]}.`)),
   'read.no-type': outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
   'read.unparsed': outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
-  'not-read': outcomeCode('Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', retired('7.3.6')),
-  'no-mass-read': outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
+  'not-read': outcomeCode('Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', RETIRED),
+  'no-mass-read': withParams(
+    outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
+    { gaia: optional(textParam()), hip: optional(textParam()) },
+  ),
 });
 
 export function* massesLineageRows(massReads: ReadonlyMap<MultiplesRecord, MassRead | null>): Generator<LineageRow> {

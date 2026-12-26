@@ -8,7 +8,7 @@ import { mscOrbit } from '../load/load-fixture';
 import type { MscSemimajorAxis } from '../load/msc-pure';
 import { MJD_TO_JD_OFFSET, TRUNCATED_JD_TO_JD_OFFSET } from '../epochs-pure';
 import {
-  mscToCanonicalElements, orb6ToCanonicalElements, pickBestMsc, pickBestOrb6,
+  mscToCanonicalElements, orb6OffsetAt, orb6ToCanonicalElements, pickBestMsc, pickBestOrb6,
 } from './catalog-elements-pure';
 
 describe('orb6ToCanonicalElements', () => {
@@ -114,5 +114,44 @@ describe('pickBestMsc', () => {
     expect(pickBestMsc([sparse, fullOld])).toBe(fullOld);
     expect(pickBestMsc([fullOld, fullNew])).toBe(fullNew);
     expect(pickBestMsc([fullNew, sparse])).toBe(fullNew);
+  });
+});
+
+describe('orb6OffsetAt', () => {
+  const circular = (over: Parameters<typeof orb6Entry>[0] = {}) => orb6Entry({
+    pVal: 100, pUnit: 'd', aVal: 2, aUnit: 'a', e: 0, iDeg: 0, nodeDeg: 30, periastronDeg: 0,
+    t0Val: 51545, t0Unit: 'd', ...over,
+  });
+  const t0 = 51545 + TRUNCATED_JD_TO_JD_OFFSET;
+
+  it('places a face-on circular orbit at a, turning θ with the period', () => {
+    const atT = orb6OffsetAt(circular(), t0)!;
+    expect(atT.rhoArcsec).toBeCloseTo(2, 12);
+    expect(atT.thetaDeg).toBeCloseTo(30, 9);
+    const quarter = orb6OffsetAt(circular(), t0 + 25)!;
+    expect(quarter.rhoArcsec).toBeCloseTo(2, 12);
+    expect(quarter.thetaDeg).toBeCloseTo(120, 9);
+  });
+
+  it('foreshortens an inclined orbit across the line of nodes', () => {
+    const o = orb6OffsetAt(circular({ iDeg: 60 }), t0 + 25)!;
+    expect(o.rhoArcsec).toBeCloseTo(1, 12);
+    expect(o.thetaDeg).toBeCloseTo(120, 9);
+    expect(orb6OffsetAt(circular({ iDeg: 60 }), t0)!.rhoArcsec).toBeCloseTo(2, 12);
+  });
+
+  it('puts an eccentric orbit at periastron distance a(1 − e) at T', () => {
+    expect(orb6OffsetAt(circular({ e: 0.5 }), t0)!.rhoArcsec).toBeCloseTo(1, 12);
+  });
+
+  it('reads a in mas', () => {
+    expect(orb6OffsetAt(circular({ aVal: 500, aUnit: 'm' }), t0)!.rhoArcsec).toBeCloseTo(0.5, 12);
+  });
+
+  it('is null for a missing element or an unreadable unit', () => {
+    expect(orb6OffsetAt(circular({ iDeg: null }), t0)).toBeNull();
+    expect(orb6OffsetAt(circular({ t0Val: null }), t0)).toBeNull();
+    expect(orb6OffsetAt(circular({ aUnit: '?' }), t0)).toBeNull();
+    expect(orb6OffsetAt(circular({ e: 1 }), t0)).toBeNull();
   });
 });
