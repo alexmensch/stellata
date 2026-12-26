@@ -56,8 +56,8 @@ export function pairBeyondSeparationLimit(
   return false;
 }
 
-export function separationTestimony({ pair, lentParallax, indices }: PairEvidence): 'optical' | 'silent' {
-  return pairBeyondSeparationLimit(pair.primary, pair.secondary, lentParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
+export function separationTestimony({ pair, lent, indices }: PairEvidence): 'optical' | 'silent' {
+  return pairBeyondSeparationLimit(pair.primary, pair.secondary, lent?.basis === 'sound' ? lent.parallax : null, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
 }
 
 /** Two sides' own parallaxes on common footing, and how many σ of their combined error they differ by. */
@@ -93,15 +93,20 @@ export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
   return decisive(ownParallaxGap(e), e.pair.pair.rhoLast);
 }
 
+type HeldParallax = OwnParallax & { readonly sound: boolean };
+
 /** What Stage 3 measured of a side, a distrusted fit's or a borrowed parallax included. */
-function measuredSide(c: ResolvedComponent, a: ComponentAstrometry, indices: IdentifierIndices): OwnParallax | null {
+function measuredSide(c: ResolvedComponent, a: ComponentAstrometry, indices: IdentifierIndices): HeldParallax | null {
   const best = a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, indices).best;
-  return best === null ? null : { parallax: best.value, gaia: best.gaia };
+  return best === null ? null : { parallax: best.value, gaia: best.gaia, sound: best.standing === 'sound' };
 }
 
 /** README.md#a-disturbed-gap: the same margin, on the parallaxes the system placement reads. */
-export function disturbedGapTestimony({ pair: { pair, primary, secondary }, astrometry, indices }: PairEvidence): 'optical' | 'silent' {
+export function disturbedGapTestimony({ pair: { pair, primary, secondary }, astrometry, lent, indices }: PairEvidence): 'optical' | 'silent' {
   const p = measuredSide(primary, astrometry.primary, indices);
   const s = measuredSide(secondary, astrometry.secondary, indices);
-  return p === null || s === null ? 'silent' : decisive(gapBetween(p, s), pair.rhoLast);
+  if (p !== null && s !== null) return decisive(gapBetween(p, s), pair.rhoLast);
+  const own = p ?? s;
+  if (own === null || lent === null || (own.sound && lent.basis === 'sound')) return 'silent';
+  return decisive(gapBetween(own, { parallax: lent.parallax, gaia: null }), pair.rhoLast);
 }

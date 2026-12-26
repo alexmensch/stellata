@@ -89,6 +89,9 @@ nothing shows that a measured companion belongs to it. Members with a parallax
 keep their own; the others are not drawn (04295+2617, whose D is a background
 star at 1,217 pc).
 
+A placement also says whether any **sound** parallax is among those it rests on
+(`basis`). Stage 5's separation limit reads a lent distance only where one is.
+
 The group's motion is the same kind of mean, over the Gaia and HIP2 proper
 motions, two agreeing when they differ by no more than 3σ plus the fastest
 orbit two stars their distance apart could have. It is read only for a

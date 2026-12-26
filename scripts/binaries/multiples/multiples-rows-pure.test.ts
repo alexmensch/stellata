@@ -21,7 +21,7 @@ import { measured } from '../astrometry/astrometry-fixture';
 import type { ComponentPlacement, SystemPlacement } from '../placement/placement-pure';
 import { elements, evidence } from './stage6-fixture';
 
-const placed = (parallaxMas: number): ComponentPlacement => ({ parallax: { parallaxMas, parallaxErrorMas: 0.1 }, pm: null, direction: unitVectorFromRaDec(0, 0) });
+const placed = (parallaxMas: number): ComponentPlacement => ({ parallax: { parallaxMas, parallaxErrorMas: 0.1 }, basis: 'sound', pm: null, direction: unitVectorFromRaDec(0, 0) });
 
 describe('place', () => {
   it('draws a component that measured a parallax along its own direction, at its placement', () => {

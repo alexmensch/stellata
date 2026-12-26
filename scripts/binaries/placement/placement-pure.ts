@@ -11,6 +11,8 @@ export const REAL_DEPTH_RATIO_MAX = 5.0;
 
 export interface ComponentPlacement {
   readonly parallax: Parallax;
+  /** Whether a sound parallax is among those it rests on, or only disturbed Gaia fits and borrowed ones. */
+  readonly basis: 'sound' | 'unsound';
   /** The motion a component with none of its own takes. */
   readonly pm: StatedProperMotion | null;
   /** Where a component with no parallax of its own is drawn: its group's primary, at the scene epoch. */

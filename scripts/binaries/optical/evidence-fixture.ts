@@ -35,7 +35,8 @@ export interface Case {
   rhoLast?: number | null;
   pair?: WdsPair;
   systemParallax?: Parallax | null;
-  lentParallax?: Parallax | null;
+  lent?: Parallax | null;
+  lentBasis?: 'sound' | 'unsound';
   totalMassMsun?: number;
   budget?: number;
   fastBudget?: number;
@@ -61,7 +62,7 @@ export function evidence(c: Case = {}): PairEvidence {
     orbit: c.orbitVia === undefined ? NO_ORBIT : { orbitVia: c.orbitVia, elements: { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null } },
     astrometry: { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY },
     systemParallax: c.systemParallax ?? null,
-    lentParallax: c.lentParallax ?? null,
+    lent: c.lent == null ? null : { parallax: c.lent, basis: c.lentBasis ?? 'sound' },
     systemPm: c.systemPm ?? null,
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },

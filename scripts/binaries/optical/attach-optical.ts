@@ -30,13 +30,13 @@ export interface Stage5Reads {
 }
 
 /** What the closer pairs lend this one: a parallax to the one side with none of its own, a motion to a primary with none. */
-function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): Pick<PairEvidence, 'lentParallax' | 'systemPm'> {
+function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): Pick<PairEvidence, 'lent' | 'systemPm'> {
   const [p, s] = [measuredParallax(primary), measuredParallax(secondary)];
   const parallaxBorrower = p === null && s !== null ? 'primary' : p !== null && s === null ? 'secondary' : null;
   const primaryMoves = primary.astrometryVia !== 'unresolved' && (primary.pmraMasyr !== null || primary.pmdecMasyr !== null);
-  if (parallaxBorrower === null && primaryMoves) return { lentParallax: null, systemPm: null };
+  if (parallaxBorrower === null && primaryMoves) return { lent: null, systemPm: null };
   return {
-    lentParallax: parallaxBorrower === null ? null : at[parallaxBorrower]?.parallax ?? null,
+    lent: parallaxBorrower === null ? null : at[parallaxBorrower],
     systemPm: primaryMoves ? null : at.primary?.pm ?? null,
   };
 }

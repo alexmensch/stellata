@@ -111,26 +111,26 @@ describe('judgePair: separation limit', () => {
   const pollux = gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 0.31 });
 
   it('rejects a well-measured companion far from the distance closer pairs lend its partner (Pollux F)', () => {
-    expect(classify({ secondaryGaia: '2', rows: [pollux], rhoLast: 57.3, lentParallax: plx(96.5, 0.3) })).toBe('separation_rejected');
+    expect(classify({ secondaryGaia: '2', rows: [pollux], rhoLast: 57.3, lent: plx(96.5, 0.3) })).toBe('separation_rejected');
   });
 
   it('is silent for a concordant companion, with nothing lent, and below the poe floor', () => {
     const mags = { magPri: 4.0, magSec: 6.0 };
-    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], lentParallax: plx(100.0, 0.05), ...mags }))
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], lent: plx(100.0, 0.05), ...mags }))
       .toBe('magnitude_kept');
     expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('magnitude_kept');
-    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], lentParallax: plx(100.0, 0.05), ...mags }))
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], lent: plx(100.0, 0.05), ...mags }))
       .toBe('magnitude_kept');
   });
 
   it('never lets a lent distance stand in for a side measured only by a distrusted fit', () => {
     const rows = [pollux, gaiaRow('1', { parallaxMas: 3.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
-    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, lentParallax: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
+    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, lent: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
       .toBe('gaia_pair_kept');
   });
 
   it('yields to an orbit on file', () => {
-    expect(classify({ secondaryGaia: '2', rows: [pollux], orbitVia: 'orb6', rhoLast: 57.3, lentParallax: plx(96.5, 0.3) })).toBe('fitting_orbit_kept');
+    expect(classify({ secondaryGaia: '2', rows: [pollux], orbitVia: 'orb6', rhoLast: 57.3, lent: plx(96.5, 0.3) })).toBe('fitting_orbit_kept');
   });
 });
 

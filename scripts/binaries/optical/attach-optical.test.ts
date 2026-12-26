@@ -29,7 +29,7 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
     ]),
   });
   return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, () => {
-    const at = { parallax: { parallaxMas: 21.2, parallaxErrorMas: 0.1 }, pm: null, direction: { x: 1, y: 0, z: 0 } };
+    const at = { parallax: { parallaxMas: 21.2, parallaxErrorMas: 0.1 }, basis: 'sound' as const, pm: null, direction: { x: 1, y: 0, z: 0 } };
     return { primary: at, secondary: at };
   }, {
     indices: ix, masses: new Map(pairs.map((p, i) => [p, masses[i]])), rejections: new Map(), wideBinaries: new Map(),

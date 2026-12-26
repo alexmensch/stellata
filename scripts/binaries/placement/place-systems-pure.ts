@@ -89,9 +89,11 @@ interface Placing {
   readonly unmeasuredPrimary: 'unplaced' | 'placed';
 }
 
-function put({ wdsId, measured, components }: Placing, tokens: readonly string[], parallax: Parallax): void {
+const basisOf = (readings: readonly ParallaxReading[]): ComponentPlacement['basis'] => (readings.some((r) => r.standing === 'sound') ? 'sound' : 'unsound');
+
+function put({ wdsId, measured, components }: Placing, tokens: readonly string[], parallax: Parallax, readings: readonly ParallaxReading[]): void {
   const direction = tokens.flatMap((t) => measured.get(t) ?? [])[0].direction;
-  const placement = { parallax, pm: groupMotion(tokens, measured, parallax), direction };
+  const placement: ComponentPlacement = { parallax, basis: basisOf(readings), pm: groupMotion(tokens, measured, parallax), direction };
   for (const t of tokens) components.set(componentKey(wdsId, t), placement);
 }
 
@@ -119,7 +121,7 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   const near = reached(members.map((s) => s.token), links, together);
   const nearTokens = tokens.filter((t) => near.has(t));
 
-  put(placing, nearTokens, parallax);
+  put(placing, nearTokens, parallax, taken);
   if (tokens.length > 1 || kind === 'apart') {
     const left: RefusedMeasurement[] = refused.filter((s) => near.has(s.token)).map((s) => ({ component: s.token, parallax: s.best.value, ref: s.best.ref }));
     const [first, ...rest] = taken.map((r) => r.ref);
@@ -138,12 +140,14 @@ function placeSystem(placing: Placing, pairs: readonly DecomposedPair[], keeps: 
   const links = systemLinks(pairs, keeps, (t) => measured.get(t)?.best != null);
   for (const tokens of linkedGroups(links.keys(), links)) {
     const withParallax = tokens.filter((t) => measured.get(t)?.best != null);
-    if (tokens.length === 1) {
-      for (const t of withParallax) put(placing, [t], measured.get(t)!.best!.value);
-    } else if (withParallax.length > 0 && (unmeasuredPrimary === 'placed' || primaryTokens(tokens).some((t) => measuresAny(measured.get(t))))) {
+    for (const t of withParallax) {
+      const best = measured.get(t)!.best!;
+      put(placing, [t], best.value, [best]);
+    }
+    if (tokens.length === 1) continue;
+    if (withParallax.length > 0 && (unmeasuredPrimary === 'placed' || primaryTokens(tokens).some((t) => measuresAny(measured.get(t))))) {
       placeGroup(placing, tokens, links, 'placed');
     } else {
-      for (const t of withParallax) put(placing, [t], measured.get(t)!.best!.value);
       groups.push({ wdsId, components: tokens, outcome: { kind: 'unplaced', reason: withParallax.length > 0 ? 'primary_unmeasured' : 'nothing_measured' } });
     }
   }
@@ -191,7 +195,7 @@ export function primaryPlacement(systems: ReadonlyMap<string, SystemStars>): Sys
     const own = primaryTokens(tokens).flatMap((t) => measured.get(t) ?? []).filter((s) => s.best !== null);
     if (own.length === 0) continue;
     const { best, statedPm, direction } = own.reduce((a, b) => (compareReadings(b.best!, a.best!) < 0 ? b : a));
-    const placement = { parallax: best!.value, pm: statedPm, direction };
+    const placement: ComponentPlacement = { parallax: best!.value, basis: basisOf([best!]), pm: statedPm, direction };
     primaries.set(wdsId, placement);
     for (const t of tokens) components.set(componentKey(wdsId, t), placement);
   }

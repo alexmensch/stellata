@@ -5,6 +5,7 @@ import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basi
 import type { Parallax } from '../astrometry/parallax-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { PairOrbit } from '../orbits/select-orbit-pure';
+import type { ComponentPlacement } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { SubPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
@@ -17,10 +18,10 @@ export interface PairEvidence {
   readonly pair: DecomposedPair;
   readonly orbit: PairOrbit;
   readonly astrometry: PairAstrometry;
-  /** The parallax the pair is placed at. */
+  /** Where closer pairs put the pair: its primary's parallax, else its secondary's. */
   readonly systemParallax: Parallax | null;
   /** The distance closer pairs give the one side that measures no parallax. */
-  readonly lentParallax: Parallax | null;
+  readonly lent: Pick<ComponentPlacement, 'parallax' | 'basis'> | null;
   readonly systemPm: StatedProperMotion | null;
   readonly totalMassMsun: number;
   readonly subPairMotion: SubPairMotion;

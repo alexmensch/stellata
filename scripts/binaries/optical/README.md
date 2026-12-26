@@ -120,6 +120,8 @@ pair, reads 1 mas nearer than B and its own HIP2 row).
   it beats every other the star has, a distrusted Gaia fit's included: 03305+2006
   B's 62.4 ± 10.3 mas would otherwise split it from A on a fit of 27.4 ± 0.5. A side measured only by a distrusted fit
   cannot reject, and no lent distance stands in for it.
+- **A lent distance is no exception.** The separation limit reads one only where
+  a sound parallax is among those it rests on.
 - **One gap lets them in**: 10σ, on a pair nothing stronger speaks for
   ([A disturbed gap](#a-disturbed-gap)).
 - **Agreement still keeps**: the both-Gaia witness keeps on concordant fits
@@ -149,7 +151,8 @@ witness speaks, a gap past the decisive margin rejects the pair with
 flagged fits let in (`disturbed_gap`). It reads each side's parallax as the
 system placement does ([What counts as a measurement](../placement/README.md#what-counts-as-a-measurement)),
 one borrowed through a position match included, so a pair cannot be kept on
-two parallaxes the placement then finds 10σ apart. Checked on the pairs an orbit, a listing
+two parallaxes the placement then finds 10σ apart. A side with none is held to
+the distance lent to it, where that or the other side's is unsound. Checked on the pairs an orbit, a listing
 or motion decides: at 3–10σ it would split 286 real pairs to catch 18 chance
 ones, and at 10σ up 45 to catch 291 (`build-binaries.test.ts` pins the second).
 
