@@ -130,10 +130,17 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(log.filter((line) => line.startsWith('optical-pair cascade: ') || line.startsWith('separation-limit rejections: '))).toHaveLength(2);
   });
 
+  const deciderOf = (pair: string) => [...s5.optical].find(([p]) => `${p.pair.wdsId} ${p.pair.components}` === pair)?.[1].decider;
+
   it('keeps γ¹ For AB, 27 G. Eri AB and γ And A,BC, each on the witness that knows it', () => {
-    const decided = new Map([...s5.optical].map(([p, { decider }]) => [`${p.pair.wdsId} ${p.pair.components}`, decider]));
-    expect(['02498-2434 AB', '02472-2229 AB', '02039+4220 A,BC'].map((k) => decided.get(k))).toEqual([
+    expect(['02498-2434 AB', '02472-2229 AB', '02039+4220 A,BC'].map((k) => deciderOf(k))).toEqual([
       { witness: 'wide_binary', answer: 'physical' }, { witness: 'motion', answer: 'physical' }, { witness: 'motion', answer: 'physical' },
+    ]);
+  });
+
+  it('leaves 58 Crv AC and 11342+1101 AB, each hosting a fast spectroscopic pair, to the witnesses under radial velocity', () => {
+    expect(['12413-1301 AC', '11342+1101 AB'].map((k) => deciderOf(k))).toEqual([
+      { witness: 'magnitude', answer: 'physical' }, { witness: 'magnitude', answer: 'physical' },
     ]);
   });
 
@@ -158,7 +165,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 178, rejected: 12 }, slipped: { weighed: 151, rejected: 107 } });
+    expect(seen).toEqual({ real: { weighed: 178, rejected: 11 }, slipped: { weighed: 151, rejected: 100 } });
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {

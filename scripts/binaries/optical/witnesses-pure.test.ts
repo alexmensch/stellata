@@ -74,6 +74,9 @@ describe('judgePair: both Gaia', () => {
       { parallaxMas: 10.0, parallaxErrorMas: 0.01, pmraMasyr: 30.0, pmdecMasyr: 0 }, { budget });
     expect(ac(0)).toBe('gaia_pair_rejected');
     expect(ac(5.0)).toBe('gaia_pair_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.01, pmraMasyr: 0, pmdecMasyr: 0 },
+      { parallaxMas: 10.0, parallaxErrorMas: 0.01, pmraMasyr: 30.0, pmdecMasyr: 0 }, { fastBudget: 50.0 }), 'a fast sub-pair averages out')
+      .toBe('gaia_pair_rejected');
   });
 
   it('withholds the budget from a pair not positively collocated (AR Cas AF / AG)', () => {

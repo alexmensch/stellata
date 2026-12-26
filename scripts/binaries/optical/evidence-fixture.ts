@@ -37,6 +37,7 @@ export interface Case {
   systemParallax?: Parallax | null;
   totalMassMsun?: number;
   budget?: number;
+  fastBudget?: number;
   primaryAst?: ComponentAstrometry;
   secondaryAst?: ComponentAstrometry;
   systemPm?: PairEvidence['systemPm'];
@@ -61,7 +62,7 @@ export function evidence(c: Case = {}): PairEvidence {
     systemParallax: c.systemParallax ?? null,
     systemPm: c.systemPm ?? null,
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
-    orbitalPmBudgetKmS: c.budget ?? 0,
+    subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
     curatedRejection: c.curatedRejection ?? false,
     wideBinaries: c.wideBinaries ?? new Map(),
     indices: indices({

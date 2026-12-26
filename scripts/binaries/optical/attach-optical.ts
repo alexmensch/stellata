@@ -10,7 +10,7 @@ import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
 import { anchorParallax } from './parallax-sides-pure';
-import { orbitalPmBudgetKmS } from './pm-budget-pure';
+import { subPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
 import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, tagOf, type Judgement, type OpticalVia } from './witnesses-pure';
 
@@ -45,7 +45,7 @@ export function* stage5Evidence(
       systemParallax,
       systemPm: pmAnchors.get(wdsId) ?? null,
       totalMassMsun: masses.get(p)!,
-      orbitalPmBudgetKmS: orbitalPmBudgetKmS(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
+      subPairMotion: subPairMotion(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
       wideBinaries,
       indices,

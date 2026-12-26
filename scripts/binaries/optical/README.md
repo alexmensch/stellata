@@ -42,7 +42,7 @@ scripts/binaries/optical/
     (+ test)                      read it (#long-baseline-motion).
   radial-velocity-pure.ts         The radial-velocity witness.
     (+ test)
-  pm-budget-pure.ts (+ test)      orbitalPmBudgetKmS: the orbital motion a
+  pm-budget-pure.ts (+ test)      subPairMotion: the orbital motion a
                                   pair's components carry from the tighter
                                   sub-pairs of their system.
   evidence-fixture.ts             Test-only: a pair's PairEvidence from the
@@ -93,7 +93,7 @@ decider, so they cannot disagree; Stage 6 drops the pairs not kept.
 astrometry (the moved-apart witness reads the primary's proper motion and the
 secondary's route), its system's parallax and proper-motion anchors
 ([System anchors](../astrometry/README.md#system-anchors)), its total mass,
-and its orbital-PM budget. The masses are an input, computed once before the
+and its tighter pairs' motion. The masses are an input, computed once before the
 stage (`../masses/`), and so is El-Badry 2021's table: `../build-binaries.ts`
 reads it for this stage alone. Read with Stage 1's inputs it would loop
 through its own request, since `build:astrometry-request` runs Stage 1.
@@ -184,7 +184,7 @@ In rank order, top first:
 | `motion_kept` / `_rejected` | WDS's first and last measures, a century apart for many pairs, against the primary's proper motion: a companion moves with its primary, a background star stays on the sky ([Long-baseline motion](#long-baseline-motion)). Kept: 27 G. Eri AB, both of whose Gaia fits an inner companion disturbs; γ And A,BC. |
 | `wds_flag_kept` / `_rejected` | A WDS note flag: `{T, V, Z}` keep, `{S, U, X, Y}` reject, a pair with both rejecting. Other flags are silent. The cataloguers' judgement, often made on one early proper motion, so what the pair is now measured to do outranks it. |
 | `separation_rejected` | The pair's two components sit more than the physical bound-pair limit apart in 3D (`SEPARATION_LIMIT_PC = 1.0`) — a line-of-sight optical double. Each component's distance is its own parallax (Gaia, HIP2 or V/70A), or the system parallax anchor when it has none; the on-sky term is the WDS ρ at the reference distance, the radial term the parallax-derived depth gap counted only when significant (`RADIAL_SEPARATION_SIGMA = 3.0` of the combined error). Fires off a well-measured own parallax (`SEPARATION_POE_MIN = 5.0`). Pollux F: own ~297 pc vs its partner's inherited ~10.4 pc. |
-| `gaia_pair_kept` / `_rejected` | Both components carry a fitted Gaia row (5- or 6-parameter). A 3σ parallax disagreement on combined error (`BOTH_GAIA_PLX_GATE_SIGMA = 3.0`) rejects only when the implied 3D separation also exceeds the physical limit — the same guard as the Gaia-against-HIP2 witness, so a close visual pair's blend-corrupted Gaia parallaxes can't split a within-limit pair. A within-limit disagreement (and an agreement) falls to the escape-velocity sub-gate, which rejects a transverse velocity too large to be bound — `v_transverse > ESCAPE_VELOCITY_SAFETY_FACTOR (2.5) × sqrt(2·G·M/r)`. `v_transverse` is from the PM difference (a lower bound on v_rel, so the gate can only reject); `M` is the pair's spectral-table mass (`pairMasses`, generous default when unknown); `r` is the same projected+radial separation. A component hosting a tighter resolved sub-pair carries orbital motion in its catalog PM, so the reject threshold is raised by an **orbital-PM budget** — Σ v_circ(M_sub, r_sub) over the tighter pairs either component participates in (r from the sub-pair's elements `a_AU`, else measured ρ×d, else a 10 AU floor cap; sub-pairs with P under ~2× the Gaia baseline contribute nothing — the 5p fit averages their wobble). The budget applies ONLY when the pair's parallaxes POSITIVELY establish 3D collocation (Δd + 2σ inside the tidal limit): 22039-2451 AC at 47 pc qualifies and re-keeps; AR Cas AF/AG at 203 pc have pc-scale depth uncertainty, get no budget, and their correct unbound-association rejections stand. |
+| `gaia_pair_kept` / `_rejected` | Both components carry a fitted Gaia row (5- or 6-parameter). A 3σ parallax disagreement on combined error (`BOTH_GAIA_PLX_GATE_SIGMA = 3.0`) rejects only when the implied 3D separation also exceeds the physical limit — the same guard as the Gaia-against-HIP2 witness, so a close visual pair's blend-corrupted Gaia parallaxes can't split a within-limit pair. A within-limit disagreement (and an agreement) falls to the escape-velocity sub-gate, which rejects a transverse velocity too large to be bound — `v_transverse > ESCAPE_VELOCITY_SAFETY_FACTOR (2.5) × sqrt(2·G·M/r)`. `v_transverse` is from the PM difference (a lower bound on v_rel, so the gate can only reject); `M` is the pair's spectral-table mass (`pairMasses`, generous default when unknown); `r` is the same projected+radial separation. A component hosting a tighter resolved sub-pair carries orbital motion in its catalog PM, so the reject threshold is raised by those pairs' slow motion ([The motion of tighter pairs](#the-motion-of-tighter-pairs)). The budget applies ONLY when the pair's parallaxes POSITIVELY establish 3D collocation (Δd + 2σ inside the tidal limit): 22039-2451 AC at 47 pc qualifies and re-keeps; AR Cas AF/AG at 203 pc have pc-scale depth uncertainty, get no budget, and their correct unbound-association rejections stand. |
 | `mixed_parallax_kept` / `_rejected` | Exactly one component has a fitted Gaia row; the other has a HIP2 or V/70A parallax anchor (Gaia-saturated bright primary). Gaia parallax vs HIP2 anchor at 3σ combined error (`ASYMM_PLX_GATE_SIGMA = 3.0`), rejecting only when the implied 3D separation also exceeds the physical limit — a HIP2-vs-Gaia zero-point offset can't split a bound pair. Backstop for a poe < 5 Gaia parallax; the well-measured Sirius A-C/D/E/F-shaped splits (anchor 378 mas vs Gaia <1 mas → a ~kpc split) reject upstream on the decisive gap. |
 | `moved_apart_kept` / `_rejected` | WDS epoch-baseline common-proper-motion test, only for pairs whose secondary carries no independent parallax (`borrowsItsPlace`: nothing places it, or it binds no Gaia source or HIP and sits where its AT-HYG match does) — the population the parallax witnesses never cross-checked in 3D. A bound companion shares the primary's space motion, so its relative sep/PA is near-stable from `date_first` to `date_last`; a background star is sky-static and drifts by ≈ \|PM_primary\| × Δt. Rejects when the observed tangent-plane drift ≥ `CPM_DRIFT_REJECT_FRACTION (0.5)` × predicted slip; keeps when within the `CPM_DRIFT_KEEP_FLOOR_ARCSEC (2.0)` measurement floor; in between falls through. Gated on predicted slip ≥ `CPM_SLIP_MIN_ARCSEC (10.0)` so low-PM primaries — and the ~10k legitimate faint wide companions the AT-HYG match exists to render — fall through unchanged. A primary with no own PM (an identity-less letter riding the Stage-6 system anchor) borrows the system PM anchor (`systemPmAnchors`) — the pair's membership claim places it at the anchor, so the anchor's motion is the slip a background secondary would show. Canonical reject: 61 Cyg AH, a historical background star the system's 5.2″/yr PM slid past. |
 | `radial_velocity_rejected` | Both sides' Gaia rows state a radial velocity, and the two differ by more than the pair could hold ([Radial velocity](#radial-velocity)). |
@@ -197,18 +197,35 @@ of their combined error **and** by more than the sum of:
 
 - 2.5 × the escape velocity at the larger of the two sides' Gaia parallaxes,
   the nearer distance giving the larger escape velocity;
-- the pair's orbital-PM budget, with none of the proof of nearness the
-  both-Gaia witness asks for;
+- the motion of the tighter pairs the two stars sit in, slow and fast alike
+  ([The motion of tighter pairs](#the-motion-of-tighter-pairs)), with none of
+  the proof of nearness the both-Gaia witness asks for;
 - `RV_COMPANION_ALLOWANCE_KM_S` (5 km/s), what a hidden companion of either
   star may add.
 
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 12 of 178 that an orbit, a listing or motion shows
-to be real and catches 107 of 151 that motion shows to be optical
+a flagged Gaia fit, it rejects 11 of 178 that an orbit, a listing or motion shows
+to be real and catches 100 of 151 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
+
+### The motion of tighter pairs
+
+A star in a tighter pair of its own moves around that pair's centre, so its
+measured motion is not the wide pair's alone. `subPairMotion` sums the circular
+speed of each tighter pair either component sits in, sized by its stated axis,
+else (fast) by its period or (slow) by its ρ at the system's distance. It
+returns two sums, because the two measurements feel them differently:
+
+- **slow** sub-pairs show in both a proper motion and a radial velocity. Each
+  counts as no closer than 10 AU, so an unmeasured separation cannot make the
+  sum run away;
+- **fast** ones, under about twice Gaia's 1,034-day baseline, average out of a
+  proper motion but move a radial velocity the most. The both-Gaia witness
+  leaves them out; radial velocity counts them. 58 Crv A turns in 44.5 days,
+  and its velocity sits far from its wide companion C's for that reason alone.
 
 ### An orbit filed under the wrong pair
 

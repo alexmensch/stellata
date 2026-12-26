@@ -11,7 +11,7 @@ export const RV_COMPANION_ALLOWANCE_KM_S = 5.0;
 interface VelocityPair {
   readonly apartKmS: number;
   readonly errorKmS: number;
-  /** 2.5 escape velocities, the orbital-motion budget and a hidden companion's share. */
+  /** 2.5 escape velocities, the tighter pairs' motion and a hidden companion's share. */
   readonly reachKmS: number;
 }
 
@@ -28,7 +28,7 @@ function velocityPair(e: PairEvidence): VelocityPair | null {
   return {
     apartKmS: Math.abs(p.radialVelocityKmS - s.radialVelocityKmS),
     errorKmS: Math.hypot(p.radialVelocityErrorKmS, s.radialVelocityErrorKmS),
-    reachKmS: boundKmS + e.orbitalPmBudgetKmS + RV_COMPANION_ALLOWANCE_KM_S,
+    reachKmS: boundKmS + e.subPairMotion.slowKmS + e.subPairMotion.fastKmS + RV_COMPANION_ALLOWANCE_KM_S,
   };
 }
 

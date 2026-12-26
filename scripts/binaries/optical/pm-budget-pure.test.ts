@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { wdsPair } from '../../wds/wds-fixture';
 import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
-import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
+import { keplerSemimajorAxisAu, NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed } from '../resolve/resolve-fixture';
 import { CIRCULAR_KM_S_1AU_1MSUN } from './escape-velocity-pure';
 import { DEFAULT_TOTAL_MASS } from './evidence-fixture';
-import { orbitalPmBudgetKmS } from './pm-budget-pure';
+import { subPairMotion } from './pm-budget-pure';
 
-describe('orbitalPmBudgetKmS', () => {
+describe('subPairMotion', () => {
   const W = '22039-2451';
   const ac = decomposed(wdsPair({ wdsId: W, components: 'AC', rhoLast: 28.0 }));
   const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }));
@@ -20,13 +20,21 @@ describe('orbitalPmBudgetKmS', () => {
   const masses = new Map([[ac, 1.2], [ab, 1.6], [aaAb, 1.5]]);
   const ANCHOR_PLX = 21.2;
 
-  it('sums the tighter sub-pairs the components host, a sub-pair Gaia averages out contributing nothing', () => {
+  it('sums the tighter sub-pairs the components host, one Gaia\'s proper motion averages out apart', () => {
     const expected = CIRCULAR_KM_S_1AU_1MSUN * Math.sqrt(1.6 / (3.4 * (1000.0 / ANCHOR_PLX)));
-    expect(orbitalPmBudgetKmS(ac, [ac, ab, aaAb], (q) => orbits.get(q)!, masses, ANCHOR_PLX)).toBeCloseTo(expected, 6);
+    expect(subPairMotion(ac, [ac, ab, aaAb], (q) => orbits.get(q)!, masses, ANCHOR_PLX).slowKmS).toBeCloseTo(expected, 6);
+    expect(subPairMotion(ac, [ac, ab, aaAb], (q) => orbits.get(q)!, masses, ANCHOR_PLX).fastKmS)
+      .toBeCloseTo(CIRCULAR_KM_S_1AU_1MSUN * Math.sqrt(1.5 / 0.08), 6);
+  });
+
+  it('sizes a fast sub-pair that states no axis by its period', () => {
+    const unsized = new Map(orbits).set(aaAb, { orbitVia: 'msc', elements: { ...spectroscopic, a: measuredA(null) } });
+    expect(subPairMotion(ac, [ac, aaAb], (q) => unsized.get(q)!, masses, ANCHOR_PLX).fastKmS)
+      .toBeCloseTo(CIRCULAR_KM_S_1AU_1MSUN * Math.sqrt(1.5 / keplerSemimajorAxisAu(6.066, 1.5)!), 6);
   });
 
   it('gives a pair with no measured ρ no budget', () => {
-    expect(orbitalPmBudgetKmS(aaAb, [ac, ab, aaAb], (q) => orbits.get(q)!, masses, ANCHOR_PLX)).toBe(0.0);
+    expect(subPairMotion(aaAb, [ac, ab, aaAb], (q) => orbits.get(q)!, masses, ANCHOR_PLX)).toEqual({ slowKmS: 0.0, fastKmS: 0.0 });
   });
 
   it('ignores unrelated and wider pairs', () => {
@@ -35,6 +43,6 @@ describe('orbitalPmBudgetKmS', () => {
     const de = decomposed(wdsPair({ wdsId: 'W-1', components: 'DE', rhoLast: 90.0 }));
     const none = new Map<DecomposedPair, PairOrbit>([acW, bd, de].map((p) => [p, NO_ORBIT]));
     const m = new Map([acW, bd, de].map((p) => [p, DEFAULT_TOTAL_MASS]));
-    expect(orbitalPmBudgetKmS(acW, [acW, bd, de], (q) => none.get(q)!, m, ANCHOR_PLX)).toBe(0.0);
+    expect(subPairMotion(acW, [acW, bd, de], (q) => none.get(q)!, m, ANCHOR_PLX)).toEqual({ slowKmS: 0.0, fastKmS: 0.0 });
   });
 });

@@ -44,11 +44,11 @@ export function compareGaiaRows(
 }
 
 /** A distrusted fit may keep a pair here, never reject one. */
-export function gaiaPairTestimony({ pair: { pair, primary, secondary }, totalMassMsun, orbitalPmBudgetKmS, indices }: PairEvidence): Testimony {
+export function gaiaPairTestimony({ pair: { pair, primary, secondary }, totalMassMsun, subPairMotion, indices }: PairEvidence): Testimony {
   const p = gaiaFor(primary, indices);
   const s = gaiaFor(secondary, indices);
   if (p === null || s === null) return 'silent';
-  const answer = compareGaiaRows(p, s, pair.rhoLast, totalMassMsun, orbitalPmBudgetKmS);
+  const answer = compareGaiaRows(p, s, pair.rhoLast, totalMassMsun, subPairMotion.slowKmS);
   return answer === 'optical' && (gaiaFitDistrusted(p, indices) || gaiaFitDistrusted(s, indices)) ? 'silent' : answer;
 }
 

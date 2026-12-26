@@ -20,6 +20,7 @@ describe('radialVelocityTestimony', () => {
 
   it('raises the reach by the motion of the tighter pairs the two stars sit in', () => {
     expect(ask(row('1', 0.0), row('2', REACH + 1.0), { budget: 2.0 })).toBe('silent');
+    expect(ask(row('1', 0.0), row('2', REACH + 1.0), { fastBudget: 2.0 })).toBe('silent');
   });
 
   it('is silent inside the errors', () => {
