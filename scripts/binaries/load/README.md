@@ -50,7 +50,10 @@ scripts/binaries/load/
   indices-pure.ts (+ test)     IdentifierIndices, the CCDM index, and the
                                magnitude gate (scrubAthygGaia, and the HIP
                                cross-walk's inside buildIndices);
-                               sourceForHip, a HIP's Gaia source.
+                               sourceForHip, a HIP's Gaia source;
+                               hipparcosReference, each double-star HIP's
+                               reference letter beside its gated match and
+                               the match's distance.
   manifest-stars-pure.ts       buildManifestIndex: each HIP's derived
     (+ test)                   source, every placed manifest star and each
                                record's TYC and GJ
@@ -69,11 +72,13 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-four inputs. Eight are declared here. The WDS summary and ORB6 are
+The MSC tables and their corrections, the curated tables and SIMBAD's
+per-component types are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Fourteen are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. The rest are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
-(`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), HIP2,
+(`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
+Hipparcos main slice (`../../catalog/photometry/`), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
@@ -264,7 +269,7 @@ four points in the pipeline:
   inner pair per `(wds_id, source_id)`, named one hierarchy level
   down from the deepest carrier token that has a deeper WDS convention
   (`A` → `Aa,Ab`, `Aa` → `Aa1,Aa2`; a compound `AB` never outranks
-  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->497<!-- /count --> pairs. Skipped when the carrier token has no
+  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->499<!-- /count --> pairs. Skipped when the carrier token has no
   deeper WDS convention (compound / digit-bearing), the child tokens
   already exist in the system, the NSS row is outside the
   detectability regime, or the elements can never render (missing

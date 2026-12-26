@@ -86,6 +86,11 @@ export function relatedHier(a: string, b: string): boolean {
   return a === b || isHierAncestor(a, b) || isHierAncestor(b, a);
 }
 
+/** `anc`'s own star is `desc`'s: `A` / `Aa` / `Aa1`, never `Ab`. */
+export function primaryLine(anc: string, desc: string): boolean {
+  return desc.length > anc.length && desc.startsWith(anc) && /^[a1]+$/.test(desc.slice(anc.length));
+}
+
 /** The capital letters of a token: `"AB"` → {A, B}, `"Aa1"` → {A}. */
 export function tokenLetters(tok: string): Set<string> {
   return new Set(tok.match(/[A-Z]/g) ?? []);

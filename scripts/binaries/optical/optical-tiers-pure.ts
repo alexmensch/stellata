@@ -9,7 +9,7 @@ import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
 import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import { comparedParallaxes, onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
 import { valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
@@ -165,11 +165,6 @@ function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): SidePar
   return { kind: gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0 ? 'distrusted' : 'none' };
 }
 
-/** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */
-function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other: Parallax, otherGaia: CalibratedGaiaRow | null): readonly [Parallax, Parallax] {
-  return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
-}
-
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
 export function separationAu(ref: Parallax, other: Parallax, rhoArcsec: number | null): number {
   const dRefPc = 1000.0 / ref.parallaxMas;
@@ -207,7 +202,7 @@ export function pairBeyondSeparationLimit(
     if (otherSide.kind === 'distrusted') continue;
     const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
     if (otherMeasured === null) continue;
-    const [own, otherPar] = compared(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
+    const [own, otherPar] = comparedParallaxes(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
     if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
     if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
     if (otherPar.parallaxMas <= 0.0) continue;

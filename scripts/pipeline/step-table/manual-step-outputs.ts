@@ -87,11 +87,11 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/simbad-wds-sptype/simbad-wds-sptype-outputs.ts', 'SIMBAD_WDS_SPTYPE_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:simbad-sptype', 'scripts/refresh/simbad-sptype/refresh-simbad-sptype.ts',
+    { kind: 'pull', owable: true }, 'refresh:simbad-sptype', 'scripts/refresh/simbad-sptype/refresh-simbad-sptype.ts',
     'scripts/refresh/simbad-sptype/simbad-sptype-outputs.ts', 'SIMBAD_SPTYPE_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:simbad-values', 'scripts/refresh/simbad-values/refresh-simbad-values.ts',
+    { kind: 'pull', owable: true }, 'refresh:simbad-values', 'scripts/refresh/simbad-values/refresh-simbad-values.ts',
     'scripts/refresh/simbad-values/simbad-values-outputs.ts', 'SIMBAD_VALUES_OUTPUTS',
   ),
   tsManual(

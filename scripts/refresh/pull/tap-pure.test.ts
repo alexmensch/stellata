@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitsBytes } from './fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
-  GAIA, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
+  CAPABILITIES_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -25,13 +25,13 @@ const capabilities = (hard: number | null): HttpReply =>
 const fits = (bytes: Uint8Array): HttpReply => ({ status: 200, contentType: 'application/fits', body: bytes });
 const rowsCsv = (n: number): string => ['id', ...Array.from({ length: n }, (_, i) => String(i))].join('\n');
 
-interface Call { readonly url: string; readonly form?: URLSearchParams }
+interface Call { readonly url: string; readonly timeoutMs: number; readonly form?: URLSearchParams }
 
 function fake(answer: (call: Call) => HttpReply | Error) {
   const calls: Call[] = [];
-  const transport: Transport = async (url, form) => {
-    calls.push({ url, form });
-    const reply = answer({ url, form });
+  const transport: Transport = async (url, form, timeoutMs) => {
+    calls.push({ url, timeoutMs, form });
+    const reply = answer({ url, timeoutMs, form });
     if (reply instanceof Error) throw reply;
     return reply;
   };
@@ -158,6 +158,40 @@ describe('tapClient', () => {
       return url.includes('unistra') ? new Error('connect ETIMEDOUT') : csv(rowsCsv(1));
     });
     await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(reported).toEqual(['SIMBAD-Harvard']);
+  });
+
+  it('SIMBAD: asks IDIA when CDS is gone and Harvard refuses the query as too busy', async () => {
+    const { client, syncCalls, reported } = fake(({ url }) => {
+      if (url.includes('unistra')) return textReply(404, 'text/html', '<html>not found</html>');
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('harvard') ? textReply(503, 'text/html', '<html>TAP service too busy</html>') : csv(rowsCsv(1));
+    });
+    await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(syncCalls().at(-1)?.url).toBe('https://simbad.idia.ac.za/simbad/sim-tap/sync');
+    expect(reported).toEqual(['SIMBAD-IDIA']);
+  });
+
+  it('falls back past a mirror whose /sync answers a page of its own on a 4xx', async () => {
+    const { client, reported } = fake(({ url }) => {
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('idia') ? csv(rowsCsv(1)) : textReply(404, 'text/html', '<html>not found</html>');
+    });
+    await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(reported).toEqual(['SIMBAD-IDIA']);
+  });
+
+  it('asks a mirror silent on /capabilities once, on the short timeout, and gives a query the long one', async () => {
+    const { client, calls, reported } = fake(({ url }) => {
+      if (url.includes('unistra')) return Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+      return url.endsWith('/capabilities') ? capabilities(null) : csv(rowsCsv(1));
+    });
+    await client(SIMBAD).query({ adql: 'Q' }, 10);
+    expect(calls.map((c) => [new URL(c.url).host, c.timeoutMs])).toEqual([
+      ['simbad.cds.unistra.fr', CAPABILITIES_TIMEOUT_MS],
+      ['simbad.cfa.harvard.edu', CAPABILITIES_TIMEOUT_MS],
+      ['simbad.cfa.harvard.edu', QUERY_TIMEOUT_MS],
+    ]);
     expect(reported).toEqual(['SIMBAD-Harvard']);
   });
 
@@ -289,7 +323,7 @@ describe('tapClient', () => {
   });
 
   it('states every mirror as its service list', () => {
-    expect(fake(() => csv('')).client(SIMBAD).services).toEqual(['SIMBAD-CDS', 'SIMBAD-Harvard']);
+    expect(fake(() => csv('')).client(SIMBAD).services).toEqual(['SIMBAD-CDS', 'SIMBAD-Harvard', 'SIMBAD-IDIA']);
   });
 });
 

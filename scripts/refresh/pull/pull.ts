@@ -114,7 +114,6 @@ export const LIMIT_HEADROOM = 2;
 export const MAX_TABLE_CELLS = 60_000_000;
 const REQUEST = '{request}';
 const SLICE = '{slice}';
-const SYNC_TIMEOUT_MS = 300_000;
 
 interface QueryText {
   readonly from: string;
@@ -244,11 +243,11 @@ export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullD
   return { query: JSON.stringify(query), ...archiveDescription(pull.archive, pull.release), ...pull.request };
 }
 
-const fetchTransport: Transport = async (url, form) => {
+const fetchTransport: Transport = async (url, form, timeoutMs) => {
   const response = await fetch(url, {
     method: form ? 'POST' : 'GET',
     body: form,
-    signal: AbortSignal.timeout(SYNC_TIMEOUT_MS),
+    signal: AbortSignal.timeout(timeoutMs),
   });
   return { status: response.status, contentType: response.headers.get('content-type') ?? '', body: new Uint8Array(await response.arrayBuffer()) };
 };

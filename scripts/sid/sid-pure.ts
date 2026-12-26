@@ -2,6 +2,7 @@
 // ladder, same-as classes, the registry codecs, and the
 // head-snapshot + append-only checks. Contracts in /docs/sid.md#3-designation-namespaces through /docs/sid.md#5-synthetic-key-churn-wds-re-subdivision.
 
+import { UnionFind } from '../util/union-find-pure';
 import { createHash } from 'node:crypto';
 
 import type { Declared } from '../util/sources/source';
@@ -370,44 +371,6 @@ export function checkAppendOnly(
 // ---- Same-as classes + allocation ----
 // /docs/sid.md#41-same-as-equivalence-graph, /docs/sid.md#44-allocation,
 // /docs/sid.md#5-synthetic-key-churn-wds-re-subdivision
-
-export class UnionFind {
-  private parent = new Map<string, string>();
-
-  find(x: string): string {
-    let root = x;
-    while (true) {
-      const p = this.parent.get(root);
-      if (p === undefined || p === root) break;
-      root = p;
-    }
-    let cur = x;
-    while (cur !== root) {
-      const p = this.parent.get(cur)!;
-      this.parent.set(cur, root);
-      cur = p;
-    }
-    return root;
-  }
-
-  union(a: string, b: string): void {
-    const ra = this.find(a);
-    const rb = this.find(b);
-    if (ra !== rb) this.parent.set(rb, ra);
-  }
-
-  add(x: string): void {
-    if (!this.parent.has(x)) this.parent.set(x, x);
-  }
-
-  has(x: string): boolean {
-    return this.parent.has(x);
-  }
-
-  nodes(): IterableIterator<string> {
-    return this.parent.keys();
-  }
-}
 
 export interface AmbiguousDesignation {
   designation: string;

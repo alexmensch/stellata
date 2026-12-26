@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { auditBindingIntegrity } from './binding-audit-pure';
 import { BINDING_VERDICTS_TSV, bindingVerdictRow } from './binding-verdicts-tsv';
-import { astrometryMap, biAstro, biSystem, indices } from '../resolve-fixture';
+import { binderOver, astrometryMap, biAstro, biSystem, indices } from '../resolve-fixture';
 
 describe('binding-integrity-verdicts.tsv', () => {
   const pairs = biSystem([
@@ -10,7 +10,7 @@ describe('binding-integrity-verdicts.tsv', () => {
     ['AC', 10.0, 0.0, ['100', null], ['200', null]],
   ]);
   const { verdicts } = auditBindingIntegrity(
-    pairs, indices({ srcToAstrometry: astrometryMap([biAstro('100', 0, 0), biAstro('200', 0, 3)]) }), new Map(),
+    pairs, indices({ srcToAstrometry: astrometryMap([biAstro('100', 0, 0), biAstro('200', 0, 3)]) }), binderOver().assignment,
   );
 
   it('writes the header then one line per verdict, and reads back what it wrote', () => {
