@@ -25,11 +25,14 @@ scripts/binaries/optical/
   parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
     (+ test)                      gaiaFitDistrusted, sideParallax,
                                   anchorParallax, compared (#distrusted-gaia-fits,
-                                  #comparing-two-gaia-rows).
-  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu and the
-                                  separation-limit witness.
+                                  #comparing-two-gaia-rows), excusedByNssOnly
+                                  (#the-decisive-gap) and distanceParallaxMas,
+                                  the pair's one best distance.
+  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, and the
+                                  separation-limit and decisive-gap witnesses.
   wide-binary-pure.ts (+ test)    The wide-binary witness, and the parse of
-  wide-binaries-source.ts         El-Badry 2021's table; its declaration.
+                                  El-Badry 2021's table.
+  wide-binaries-source.ts         WIDE_BINARIES, that table declared.
   escape-velocity-pure.ts         Escape and transverse velocity, and the
     (+ test)                      safety factor every velocity test shares.
   gaia-gates-pure.ts (+ test)     The both-Gaia and Gaia-against-HIP2
@@ -43,9 +46,9 @@ scripts/binaries/optical/
                                   sub-pairs of their system.
   evidence-fixture.ts             Test-only: a pair's PairEvidence from the
                                   facts a test names.
-  attach-optical.ts (+ test)      attachStage5 (every pair's evidence, then
-                                  its judgement), Stage5Result, opticalTally,
-                                  stage5Rates.
+  attach-optical.ts (+ test)      stage5Evidence (every pair's evidence),
+                                  attachStage5 (its judgement), Stage5Result,
+                                  opticalTally, stage5Rates.
   stage5-report-pure.ts           The build-log lines, read off the result.
 ```
 
@@ -200,10 +203,11 @@ of their combined error **and** by more than the sum of:
 
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
-often wrong: of the pairs that reach it, nearly all with a flagged Gaia fit, it
-rejects 8.8 % of those another witness shows to be real and catches 67 % of those
-the WDS motion shows to be optical. A tighter threshold loses the true rejections
-as fast as the false ones.
+often wrong. Tried on the pairs no other weak witness can judge, nearly all with
+a flagged Gaia fit, it rejects 15 of 191 that an orbit, a listing or motion shows
+to be real and catches 107 of 153 that motion shows to be optical
+(`build-binaries.test.ts` pins both). A tighter threshold loses the true
+rejections as fast as the false ones.
 
 ### An orbit filed under the wrong pair
 
@@ -272,6 +276,10 @@ is read at its system anchor's. A companion that fell behind by just that much
 shows the primary does move so, and is rejected. Two stars that held still
 against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
+
+Against the pairs a stronger witness decides, motion agrees with 806 orbits and
+disagrees with 1, and agrees with 591 decisive gaps and disagrees with 10
+(`build-binaries.test.ts` pins both).
 
 **Two Gaia motions check it.** Where both sides have a trusted Gaia fit of
 their own, a keep also needs their motions to differ by under

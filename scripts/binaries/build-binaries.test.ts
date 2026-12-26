@@ -23,7 +23,13 @@ import { astrometryCounts, astrometryLineageLines } from './astrometry/astrometr
 import { orbitsCounts, orbitsLineageLines } from './orbits/orbits-lineage-pure';
 import type { ReferenceCatalogs } from './load/reference-catalogs';
 import type { Stage4Result } from './orbits/attach-orbits';
-import type { Stage5Result } from './optical/attach-optical';
+import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
+import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
+import { WIDE_BINARIES } from './optical/wide-binaries-source';
+import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
+import { lightKeys, loadComponentLight } from './components/component-light';
+import { pairMasses } from './masses/pair-masses';
+import { fold } from '../util/counts/tally-pure';
 import type { Stage6Result } from './multiples/attach-multiples';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
@@ -36,6 +42,9 @@ const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '
 
 /** Two q this far apart are not one estimate's scatter. */
 const CLEARLY_APART = 0.1;
+
+/** The witnesses whose keep rests on a measurement of the pair, not on a cataloguer's flag. */
+const MEASURED_REAL: readonly WitnessName[] = ['fitting_orbit', 'wide_binary', 'motion'];
 
 const asWritten = (snapshot: unknown): string => `${JSON.stringify(snapshot, null, 2)}\n`;
 
@@ -119,6 +128,37 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect([...s5.optical.keys()]).toEqual(s3.pairs);
     expect(Object.isFrozen(s5)).toBe(true);
     expect(log.filter((line) => line.startsWith('optical-pair cascade: ') || line.startsWith('separation-limit rejections: '))).toHaveLength(2);
+  });
+
+  it('keeps γ¹ For AB, 27 G. Eri AB and γ And A,BC, each on the witness that knows it', () => {
+    const decided = new Map([...s5.optical].map(([p, { decider }]) => [`${p.pair.wdsId} ${p.pair.components}`, decider]));
+    expect(['02498-2434 AB', '02472-2229 AB', '02039+4220 A,BC'].map((k) => decided.get(k))).toEqual([
+      { witness: 'wide_binary', answer: 'physical' }, { witness: 'motion', answer: 'physical' }, { witness: 'motion', answer: 'physical' },
+    ]);
+  });
+
+  it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
+    const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
+      .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 806, optical: 1 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 10, optical: 591 });
+  });
+
+  it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
+    const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
+    const reads = { indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read() };
+    const at = WITNESSES.findIndex(({ name }) => name === 'radial_velocity');
+    const quietAbove = WITNESSES.slice(0, at).filter(({ voice }) => voice !== 'strong');
+    const seen = { real: { weighed: 0, rejected: 0 }, slipped: { weighed: 0, rejected: 0 } };
+    for (const e of stage5Evidence(s3, s4, reads)) {
+      const { decider } = s5.optical.get(e.pair)!;
+      const kind = decider.answer === 'physical' && MEASURED_REAL.includes(decider.witness) ? 'real'
+        : decider.answer === 'optical' && decider.witness === 'motion' ? 'slipped' : null;
+      if (kind === null || !weighsVelocities(e) || quietAbove.some(({ ask }) => ask(e) !== 'silent')) continue;
+      seen[kind].weighed++;
+      if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
+    }
+    expect(seen).toEqual({ real: { weighed: 191, rejected: 15 }, slipped: { weighed: 153, rejected: 107 } });
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {

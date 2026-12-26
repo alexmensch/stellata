@@ -230,19 +230,21 @@ astronomer-relevant summary:
    pair's distance implies a system heavier than 150 M☉, a distance that
    is not the pair's: it is withheld and replaced by the Kepler a at the
    pair's own q, never a guessed one.
-5. **Classify each pair as physical or optical** via a tiered
-   cascade — WDS Notes flag chars confirm or reject directly when
-   set; the orbit-on-file override keeps pairs Stage 4 produced real
-   orbital elements for (Sirius A-B, Procyon A-B with their
-   white-dwarf companions); the separation limit rejects pairs more
-   than ~1 pc apart in 3D; both-components-Gaia parallax (3σ on
-   combined error) and escape-velocity checks are next; the
-   asymmetric-Gaia gate handles Sirius A-C/D/E/F shaped cases where
-   only the secondaries carry Gaia and the primary's HIP2 parallax is
-   the anchor; the WDS epoch-baseline CPM test rejects background
-   stars a high-proper-motion primary slid past (61 Cyg AH) when the
-   secondary's distance is inherited; the mag-gap heuristic backstops
-   the residual Tycho-only systems.
+5. **Classify each pair as physical or optical** by asking a ranked
+   list of witnesses, the strongest first; each answers physical,
+   optical or nothing, and the first answer decides
+   ([What each witness decides](/scripts/binaries/optical/README.md#what-each-witness-decides)).
+   An orbit the pair could have comes first (Sirius A-B, Procyon A-B with
+   their white-dwarf companions). Then two parallaxes 10σ and more than
+   1 pc apart; [El-Badry 2021](/data/papers/index.md#elbadry2021)'s
+   listing as a wide binary; the pair's own motion since its first WDS
+   measure, which a bound companion shares and a background star does
+   not; and the cataloguers' WDS flag. The weaker tests follow: a
+   smaller parallax gap past ~1 pc, both Gaia motions against escape
+   velocity, one Gaia parallax against the other side's HIP2 one,
+   radial velocities, and the magnitude gap last. Where a strong
+   witness overrules another the pair is coded with both names, so the
+   evidence that conflicts is countable.
 6. **Emit `data/binaries/multiples.tsv`** — two rows per kept
    physical pair (+ standalone rows for SIMBAD-known components the
    pair walk didn't reach), with explicit per-component provenance
@@ -304,7 +306,7 @@ pairs) is tracked as its own follow-up.
   dwarf, ~50× fainter at V) resolves to a Gaia DR3 source via
   SIMBAD's WDS xids side-file. The pair has a grade-2 ORB6 visual
   orbit (P = 50.13 yr), so Stage 4 produces real elements; Stage 5's
-  optical-pair filter routes through the orbit-on-file tier and keeps
+  first witness, a fitting orbit, answers before any other and keeps
   the pair despite the 9.9-mag photometric gap. Sirius A's HIP2
   astrometry rides through Stage 3's Gaia-saturated branch into
   multiples.tsv; Sirius B's Gaia 5p astrometry rides through the

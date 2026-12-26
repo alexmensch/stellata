@@ -218,11 +218,12 @@ then an orbit from the Multiple Star Catalog for pairs too tight to
 resolve.
 
 Most catalogued "doubles" are chance alignments, so every pair runs a
-physical-vs-optical gauntlet: cataloguers' own notes, whether an orbit
-is on file, a hard separation limit (no pair wider than one parsec
-survives the Galaxy's tides), parallax agreement plus relative
-velocity against escape velocity, common-proper-motion tests, and a
-brightness plausibility test. Only pairs judged genuinely bound are kept.
+physical-vs-optical gauntlet, strongest evidence first: whether an orbit is
+on file, whether the two distances are far apart beyond doubt, whether a
+published study calls it a wide binary, whether the two stars have moved
+across the sky together since they were first measured, cataloguers' own
+notes, then weaker tests of distance, velocity and brightness. Only pairs
+judged genuinely bound are kept.
 
 Finally each member is given a brightness and a spectral type from the
 best available source, preferring measured values and being explicit
