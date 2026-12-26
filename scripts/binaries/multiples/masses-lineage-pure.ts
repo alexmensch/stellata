@@ -2,10 +2,10 @@
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
-import { optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
-import { MASS_BRANCHES, type MassBranch } from '../masses/mass-estimate-pure';
+import { MASS_BRANCHES, type MassBranch, type SpectralMass } from '../masses/mass-estimate-pure';
 import type { MultiplesRecord } from '../multiples-record-pure';
 import { MULTIPLES_ROW_KEY } from '../multiples-row-key-pure';
 import { idParams } from '../resolve/resolve-lineage-pure';
@@ -24,14 +24,28 @@ const BRANCH_TEXT: Record<MassBranch, string> = {
   carbon_wr: 'the carbon / S / Wolf-Rayet default mass',
 };
 
+const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()) };
+const READ_PARAMS = { ...ID_PARAMS, q: optional(enumParam(['fed', 'unfed'])), a: optional(enumParam(['fed', 'default'])) };
+
+const NO_MASS_CODE = { no_type: 'read.untyped', unparsed: 'read.unreadable-type' } as const;
+
+function readCode(mass: SpectralMass) {
+  return 'msun' in mass ? `read.${kebab(mass.kind)}` as const : NO_MASS_CODE[mass.kind];
+}
+
 export const MASSES_CODES = stageCodes(MASSES_LINEAGE.stage, {
   ...taggedCodes('read.', MASS_BRANCHES, (branch) => outcomeCode(`Stage 6 read the component's mass off ${BRANCH_TEXT[branch]}.`)),
-  'read.no-type': outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
-  'read.unparsed': outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.'),
+  'read.untyped': withParams(outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so no mass from one.'), READ_PARAMS),
+  'read.unreadable-type': withParams(
+    outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so no mass from one.'),
+    { ...READ_PARAMS, spect: textParam() },
+  ),
+  'read.no-type': outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', RETIRED),
+  'read.unparsed': outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', RETIRED),
   'not-read': outcomeCode('Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', RETIRED),
   'no-mass-read': withParams(
     outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
-    { gaia: optional(textParam()), hip: optional(textParam()) },
+    ID_PARAMS,
   ),
 });
 
@@ -42,7 +56,7 @@ export function* massesLineageRows(massReads: ReadonlyMap<MultiplesRecord, MassR
       yield stageRow(MASSES_CODES, key, 'no-mass-read', idParams(r.gaiaSourceId, r.hip), []);
       continue;
     }
-    yield stageRow(MASSES_CODES, key, `read.${kebab(read.mass.kind)}`, {
+    yield stageRow(MASSES_CODES, key, readCode(read.mass), {
       ...idParams(r.gaiaSourceId, r.hip),
       ...(read.spect === '' ? {} : { spect: read.spect }),
       ...(read.q === null ? {} : { q: read.q }),
@@ -61,7 +75,7 @@ const UNPARSED: readonly (readonly [systemId: string, comp: string, spect: strin
 
 export const MASSES_INVARIANTS: readonly LineageInvariant[] = [
   namedExceptionsInvariant(
-    MASSES_CODES, 'read.unparsed',
+    MASSES_CODES, 'read.unreadable-type',
     'every spectral type Stage 6 reads a mass off parses, but the rows named',
     new Map(UNPARSED.map(([systemId, comp, spect]) => [
       rowKeyText(MULTIPLES_ROW_KEY, { systemId, comp }), `"${spect}": no table reads an L / T dwarf`,

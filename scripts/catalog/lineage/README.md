@@ -204,7 +204,7 @@ Orbits' (`ORBITS_INVARIANTS`): named rows alone for the four
 Anchors' (`ANCHORS_INVARIANTS`): named rows alone for
 `binding.promotion-anchor-unreached`
 ([Anchors lineage](/scripts/binaries/multiples/README.md#anchors-lineage)).
-Masses' (`MASSES_INVARIANTS`): named rows alone for `read.unparsed`
+Masses' (`MASSES_INVARIANTS`): named rows alone for `read.unreadable-type`
 ([Masses lineage](/scripts/binaries/multiples/README.md#masses-lineage)).
 Runtime-pairs' (`RUNTIME_PAIRS_INVARIANTS`): named rows alone for
 `dropped.duplicate-relation`

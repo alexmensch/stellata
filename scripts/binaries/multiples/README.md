@@ -160,10 +160,10 @@ spectral type, and the read's `q` and `a`
 | Code | Written for |
 | --- | --- |
 | `masses.read.<branch>` | a row whose mass `orbitFields` read, one code per `MASS_BRANCHES` branch (`../masses/`), underscores as dashes |
-| `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
+| `masses.read.untyped` / `.unreadable-type` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the rows it names,
+`MASSES_INVARIANTS` allows a `read.unreadable-type` row only for the rows it names,
 all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
