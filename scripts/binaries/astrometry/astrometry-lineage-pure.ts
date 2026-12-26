@@ -4,7 +4,7 @@ import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/l
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
-import { optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { decimalParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
@@ -44,24 +44,33 @@ const INFLATION_DESCRIPTIONS: Record<ErrorInflationNotApplied, string> = {
   'g-magnitude-out-of-range': 'The component\'s Gaia parallax error is left as published: its G is outside the inflation fit\'s 7 < G < 21.',
 };
 
+const PARAM_DECIMALS = 4;
+const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()), athyg: optional(textParam()) };
+const INFLATED_PARAMS = { ...ID_PARAMS, factor: decimalParam(PARAM_DECIMALS) };
+
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
   ...taggedCodes('route.', MEASURED_VIA, (via) => outcomeCode(ROUTE_DESCRIPTIONS[via])),
-  'route.gliese-trigonometric': withParams(outcomeCode(ROUTE_DESCRIPTIONS.gliese_trigonometric), {
-    gaia: optional(textParam()), hip: optional(textParam()), athyg: optional(textParam()),
-  }),
+  'route.gliese-trigonometric': withParams(outcomeCode(ROUTE_DESCRIPTIONS.gliese_trigonometric), ID_PARAMS),
   'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
-  'calibration.zero-point.applied': outcomeCode('The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
-  ...taggedCodes('calibration.zero-point.not-applied.', ZERO_POINT_NOT_APPLIED, (r) => outcomeCode(ZERO_POINT_DESCRIPTIONS[r])),
-  'calibration.inflation.applied': outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1; the source is in the fit\'s sample (RUWE < 1.4, no companion within 5″).'),
-  'calibration.inflation.applied.lower-limit': outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit\'s sample.'),
-  ...taggedCodes('calibration.inflation.not-applied.', ERROR_INFLATION_NOT_APPLIED, (r) => outcomeCode(INFLATION_DESCRIPTIONS[r])),
+  'calibration.zero-point.applied': withParams(
+    outcomeCode('The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
+    { ...ID_PARAMS, zero_point_mas: decimalParam(PARAM_DECIMALS) },
+  ),
+  ...taggedCodes('calibration.zero-point.not-applied.', ZERO_POINT_NOT_APPLIED, (r) => withParams(outcomeCode(ZERO_POINT_DESCRIPTIONS[r]), ID_PARAMS)),
+  'calibration.inflation.applied': withParams(
+    outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1; the source is in the fit\'s sample (RUWE < 1.4, no companion within 5″).'),
+    INFLATED_PARAMS,
+  ),
+  'calibration.inflation.applied.lower-limit': withParams(
+    outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit\'s sample.'),
+    INFLATED_PARAMS,
+  ),
+  ...taggedCodes('calibration.inflation.not-applied.', ERROR_INFLATION_NOT_APPLIED, (r) => withParams(outcomeCode(INFLATION_DESCRIPTIONS[r]), ID_PARAMS)),
 });
 
 type AstrometryBranch = Parameters<typeof ASTROMETRY_CODES.code>[0];
-
-const PARAM_DECIMALS = 4;
 
 function zeroPointRow(z: ZeroPoint): [AstrometryBranch, LineageParams] {
   if (z.kind === 'not-applied') return [`calibration.zero-point.not-applied.${z.reason}`, {}];
