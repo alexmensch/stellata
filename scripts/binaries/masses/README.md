@@ -51,7 +51,7 @@ the `q_via` column:
 | --- | --- |
 | `published` | the orbit's own Gaia NSS solution: `EclipsingSpectro`'s mass ratio, `SB2` / `SB2C`'s two velocity amplitudes |
 | `msc_velocities` | K₁ / (K₁ + K₂), the two stars' line-of-sight velocity amplitudes, from the most complete MSC edition of the orbit stating both (`pickBestMsc`) |
-| `msc_masses` | the MSC's two mass estimates, neither a lower limit ([Mass codes](/data/msc/README.md#mass-codes)) |
+| `msc_masses` | the MSC's two mass estimates, neither coded a lower limit ([Mass codes](/data/msc/README.md#mass-codes)); a sum over a subsystem may include one |
 | `spectral_types` | both spectral types, the secondary's its own |
 | `magnitudes` | the pair's two magnitudes at its distance, each read as a main-sequence dwarf's M_V (`spectralFromAbsmag`), then the main-sequence table |
 | `system_type` | both spectral types, the secondary's the system's |
@@ -81,6 +81,13 @@ has (Polaris Ab: 0.33, against the MSC's 0.11), and are not corrected for dust.
 The primary's mass by the source that gave q also sizes a Kepler a, so the two
 never rest on different masses for one star; velocities and `published` give
 only the ratio, and a then reads the primary's spectral type.
+
+A mass summed over a subsystem (code `s`) is used even where one star in it is
+known only by its lower limit, as on 79 of the 1,202 pairs here (2026-12-26):
+the sum still counts a companion that the magnitudes read as part of one dwarf.
+K₁ / K₂ settles only three of the 79, and the sum is nearer on each: 0.403
+against the magnitudes' 0.441 for 0.399 (00352-0336 AB), 0.467 against 0.382
+for 0.541 (11560+3520 AB), 0.371 against 0.444 for 0.278 (21274-0701 AB).
 
 ## Which MSC row describes an orbit
 
