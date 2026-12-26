@@ -4,7 +4,8 @@ import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/l
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { componentRowKey } from '../multiples-row-key-pure';
@@ -23,11 +24,14 @@ const ROUTE_DESCRIPTIONS: Record<MeasuredVia, string> = {
   gaia_nss_systemic: 'The component\'s Gaia 5p row, read as the NSS orbit\'s systemic motion: the source carries an NSS orbit and its 5p fit is unreliable.',
   hip2_long_baseline: 'The component\'s HIP2 row: Gaia has no usable parallax for it, or a close pair\'s Gaia and HIP2 proper motions disagree.',
   gaia_5p: 'The component\'s own Gaia 5p row.',
+  gliese_trigonometric: 'The trigonometric parallax and proper motion Gliese 1991 (/data/papers/index.md#gliese1991; VizieR V/70A) prints for the component\'s catalogue record, placed at its Gaia position where Gaia gives one: neither Gaia nor HIP2 measures its parallax.',
   athyg_position: 'An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.',
 };
 
+const ROUTE_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()), athyg: optional(textParam()) };
+
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
-  ...taggedCodes('route.', MEASURED_VIA, (via) => outcomeCode(ROUTE_DESCRIPTIONS[via])),
+  ...taggedCodes('route.', MEASURED_VIA, (via) => withParams(outcomeCode(ROUTE_DESCRIPTIONS[via]), ROUTE_PARAMS)),
   'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
@@ -56,7 +60,7 @@ export function* astrometryLineageRows(result: Pick<Stage3Result, 'pairs' | 'ast
     for (const [c, side] of [[p.primary, a.primary], [p.secondary, a.secondary]] as const) {
       const key = componentRowKey(p.pair, c.component);
       rowOf.set(c, key);
-      const evidence = side.astrometryVia === 'unresolved' ? [] : [sourceRowRefText(side.from)];
+      const evidence = side.astrometryVia === 'unresolved' ? [] : side.from.map(sourceRowRefText);
       yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), idParams(c), evidence);
     }
   }
