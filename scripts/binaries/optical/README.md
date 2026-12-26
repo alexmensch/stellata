@@ -206,7 +206,7 @@ Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
 a flagged Gaia fit, it rejects 12 of 178 that an orbit, a listing or motion shows
-to be real and catches 107 of 152 that motion shows to be optical
+to be real and catches 107 of 151 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
 
@@ -256,8 +256,8 @@ measures θ from the north of the observation's own date
 motion of `MOTION_PM_MIN_MASYR` (20 mas/yr) up. Two allowances bound what a real
 pair may drift:
 
-- **the measures' error**, 3 × hypot(0.3″, 0.0072 ρ): two θ printed to the
-  whole degree, and an assumed 0.3″ on the difference of two ρ;
+- **the measures' error**, 3 × hypot(0.3″, 0.0071 ρ): two θ printed to the
+  whole degree (1°/√6), and an assumed 0.3″ on the difference of two ρ;
 - **the orbit** (`orbitalAllowance`): `ESCAPE_VELOCITY_SAFETY_FACTOR` × the
   escape velocity over the baseline, at `distanceParallaxMas`. It is `unknown`
   where nothing states the distance or ρ is 0.
@@ -290,7 +290,7 @@ against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
 
 Against the pairs a stronger witness decides, motion agrees with 1,533 orbits and
-disagrees with 1, and agrees with 588 decisive gaps and disagrees with 10
+disagrees with 1, and agrees with 585 decisive gaps and disagrees with 10
 (`build-binaries.test.ts` pins both).
 
 **The two stars' own motions check it.** A keep also needs them to differ by

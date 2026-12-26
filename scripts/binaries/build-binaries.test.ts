@@ -141,7 +141,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
     expect(motionUnder('fitting_orbit')).toEqual({ physical: 1533, optical: 1 });
-    expect(motionUnder('parallax_gap')).toEqual({ physical: 10, optical: 588 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 10, optical: 585 });
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -158,7 +158,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 178, rejected: 12 }, slipped: { weighed: 152, rejected: 107 } });
+    expect(seen).toEqual({ real: { weighed: 178, rejected: 12 }, slipped: { weighed: 151, rejected: 107 } });
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {

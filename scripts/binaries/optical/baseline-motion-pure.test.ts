@@ -3,8 +3,8 @@ import type { WdsPair } from '../../wds/wds-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import { measured } from '../astrometry/astrometry-fixture';
 import {
-  baselineDrift, CPM_SLIP_MIN_ARCSEC, measureLimitArcsec, MOTION_BASELINE_MIN_YR, MOTION_PM_MIN_MASYR, motionTestimony, movedApart,
-  orbitalAllowance, weighDrift, type BaselineDrift,
+  baselineDrift, CPM_SLIP_MIN_ARCSEC, MOTION_BASELINE_MIN_YR, MOTION_PM_MIN_MASYR, motionTestimony, movedApart,
+  orbitalAllowance, THETA_DIFFERENCE_ERROR_RAD, weighDrift, type BaselineDrift,
 } from './baseline-motion-pure';
 import { evidence, gaiaRow, sixtyOneCyg, type Case } from './evidence-fixture';
 
@@ -45,38 +45,40 @@ describe('baselineDrift', () => {
 });
 
 describe('weighDrift', () => {
-  const at = (driftArcsec: number, residualArcsec: number): BaselineDrift => ({ baselineYr: 100, slipArcsec: 10, driftArcsec, residualArcsec });
+  const at = (driftArcsec: number, residualArcsec: number, limitArcsec = 1.0): BaselineDrift => (
+    { baselineYr: 100, slipArcsec: 10, driftArcsec, residualArcsec, limitArcsec }
+  );
   const known = { kind: 'known', arcsec: 1.0 } as const;
   const unknown = { kind: 'unknown' } as const;
 
   it('keeps a drift inside the errors and the orbit, against a residual outside both', () => {
-    expect(weighDrift(at(1.9, 10), 1.0, known)).toBe('physical');
-    expect(weighDrift(at(2.1, 10), 1.0, known)).toBe('silent');
-    expect(weighDrift(at(0.9, 1.9), 1.0, known)).toBe('silent');
+    expect(weighDrift(at(1.9, 10), known)).toBe('physical');
+    expect(weighDrift(at(2.1, 10), known)).toBe('silent');
+    expect(weighDrift(at(0.9, 1.9), known)).toBe('silent');
   });
 
   it('rejects a drift past the errors and the orbit, against a residual inside the errors alone', () => {
-    expect(weighDrift(at(10, 0.9), 1.0, known)).toBe('optical');
-    expect(weighDrift(at(10, 1.1), 1.0, known)).toBe('silent');
-    expect(weighDrift(at(1.9, 0.9), 1.0, known)).toBe('silent');
+    expect(weighDrift(at(10, 0.9), known)).toBe('optical');
+    expect(weighDrift(at(10, 1.1), known)).toBe('silent');
+    expect(weighDrift(at(1.9, 0.9), known)).toBe('silent');
   });
 
   it('is silent where neither side fits twice as well as the other', () => {
-    expect(weighDrift(at(1.9, 3.7), 1.0, known)).toBe('silent');
-    expect(weighDrift(at(2.1, 1.1), 1.2, { kind: 'known', arcsec: 0.8 })).toBe('silent');
+    expect(weighDrift(at(1.9, 3.7), known)).toBe('silent');
+    expect(weighDrift(at(2.1, 1.1, 1.2), { kind: 'known', arcsec: 0.8 })).toBe('silent');
   });
 
   it('asks a pair to all but stand still where its orbit could hide a fixed star\'s drift (θ Cyg AB, Sirius AD)', () => {
     const wide = { kind: 'known', arcsec: 50.0 } as const;
-    expect(weighDrift(at(3.0, 30.0), 1.0, wide)).toBe('physical');
-    expect(weighDrift(at(3.1, 30.0), 1.0, wide)).toBe('silent');
-    expect(weighDrift(at(0.05, 0.9), 1.0, wide)).toBe('silent');
+    expect(weighDrift(at(3.0, 30.0), wide)).toBe('physical');
+    expect(weighDrift(at(3.1, 30.0), wide)).toBe('silent');
+    expect(weighDrift(at(0.05, 0.9), wide)).toBe('silent');
   });
 
   it('never rejects on an unknown allowance, and keeps on one only within the errors', () => {
-    expect(weighDrift(at(10, 0.5), 1.0, unknown)).toBe('silent');
-    expect(weighDrift(at(0.9, 10), 1.0, unknown)).toBe('physical');
-    expect(weighDrift(at(1.1, 10), 1.0, unknown)).toBe('silent');
+    expect(weighDrift(at(10, 0.5), unknown)).toBe('silent');
+    expect(weighDrift(at(0.9, 10), unknown)).toBe('physical');
+    expect(weighDrift(at(1.1, 10), unknown)).toBe('silent');
   });
 });
 
@@ -95,9 +97,10 @@ describe('orbitalAllowance', () => {
   });
 });
 
-it('widens the measures\' limit with the separation', () => {
-  expect(measureLimitArcsec(wdsPair({ rhoFirst: 0.0, rhoLast: 0.0 }))).toBeCloseTo(0.9, 6);
-  expect(measureLimitArcsec(wdsPair({ rhoFirst: 100.0, rhoLast: 5.0 }))).toBeCloseTo(3 * Math.hypot(0.3, 0.72), 6);
+it('widens the measures\' limit with the wider separation', () => {
+  const limitOf = (rhoFirst: number, rhoLast: number) => baselineDrift(sixtyOneCyg({ rhoFirst, rhoLast }), PM)!.limitArcsec;
+  expect(limitOf(0.0, 0.0)).toBeCloseTo(0.9, 6);
+  expect(limitOf(100.0, 5.0)).toBeCloseTo(3 * Math.hypot(0.3, 100 * THETA_DIFFERENCE_ERROR_RAD), 6);
 });
 
 describe('motionTestimony', () => {

@@ -1,5 +1,6 @@
 // The WDS first and last measures against the primary's proper motion: did the companion move with it, or stay on the sky. See README.md#long-baseline-motion.
 
+import { DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import { polarToTangent, type SkyPosition, type StatedProperMotion, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear, positionAngleToJ2000, precessionRotationFromJ2000 } from '../../../src/astro-core/precession';
 import { wdsIdPosition, type WdsPair } from '../../wds/wds-pure';
@@ -14,8 +15,8 @@ export const MOTION_BASELINE_MIN_YR = 20.0;
 export const MOTION_PM_MIN_MASYR = 20.0;
 /** The assumed error of a difference of two WDS separations. */
 export const RHO_DIFFERENCE_ERROR_ARCSEC = 0.3;
-/** The error of a difference of two position angles printed to the whole degree, in radians. */
-export const THETA_DIFFERENCE_ERROR_RAD = 0.0072;
+/** The error of a difference of two position angles printed to the whole degree: each spreads evenly over 1°, a σ of 1°/√12. */
+export const THETA_DIFFERENCE_ERROR_RAD = DEG_TO_RAD / Math.sqrt(6);
 export const MOTION_LIMIT_SIGMA = 3.0;
 /** The side a pair falls on must fit at least this many times better than the other. */
 export const MOTION_PREFERENCE = 2.0;
@@ -58,6 +59,8 @@ export interface BaselineDrift {
   readonly slipArcsec: number;
   /** How far the companion's offset moved from where a star fixed on the sky would now be. */
   readonly residualArcsec: number;
+  /** What the two measures' errors alone could make of any of these, each θ's growing with the separation. */
+  readonly limitArcsec: number;
 }
 
 /** Null without two dated measures and a proper motion. */
@@ -81,6 +84,7 @@ export function baselineDrift(pair: WdsPair, pm: StatedProperMotion | null): Bas
     driftArcsec: Math.hypot(east, north),
     slipArcsec: Math.hypot(slipEast, slipNorth),
     residualArcsec: Math.hypot(east + slipEast, north + slipNorth),
+    limitArcsec: MOTION_LIMIT_SIGMA * Math.hypot(RHO_DIFFERENCE_ERROR_ARCSEC, THETA_DIFFERENCE_ERROR_RAD * Math.max(rhoFirst, rhoLast)),
   };
 }
 
@@ -94,13 +98,8 @@ export function orbitalAllowance(e: PairEvidence, baselineYr: number): OrbitalAl
   return { kind: 'known', arcsec: (properMotionMasyr(speedKmS, 1000.0 / plxMas) / 1000.0) * baselineYr };
 }
 
-/** The two measures' errors, each θ's growing with the separation. */
-export function measureLimitArcsec({ rhoFirst, rhoLast }: WdsPair): number {
-  return MOTION_LIMIT_SIGMA * Math.hypot(RHO_DIFFERENCE_ERROR_ARCSEC, THETA_DIFFERENCE_ERROR_RAD * Math.max(rhoFirst ?? 0.0, rhoLast ?? 0.0));
-}
-
 /** README.md#long-baseline-motion */
-export function weighDrift({ driftArcsec, residualArcsec }: BaselineDrift, limitArcsec: number, allowance: OrbitalAllowance): Testimony {
+export function weighDrift({ driftArcsec, residualArcsec, limitArcsec }: BaselineDrift, allowance: OrbitalAllowance): Testimony {
   const reach = limitArcsec + (allowance.kind === 'known' ? allowance.arcsec : 0.0);
   const preference = residualArcsec > reach ? MOTION_PREFERENCE : STILLNESS_PREFERENCE;
   if (driftArcsec <= reach && residualArcsec > limitArcsec && driftArcsec <= residualArcsec / preference) return 'physical';
@@ -139,7 +138,7 @@ export function motionTestimony(e: PairEvidence): Testimony {
   if (motion === null || Math.hypot(motion.pm.pmraMasyr, motion.pm.pmdecMasyr) < MOTION_PM_MIN_MASYR) return 'silent';
   const drift = baselineDrift(pair, motion.pm);
   if (drift === null || drift.baselineYr < MOTION_BASELINE_MIN_YR) return 'silent';
-  const weighed = weighDrift(drift, measureLimitArcsec(pair), orbitalAllowance(e, drift.baselineYr));
+  const weighed = weighDrift(drift, orbitalAllowance(e, drift.baselineYr));
   if (weighed === 'physical' && (motion.of === 'system' || companionInDoubt(e))) return 'silent';
   const own = ownMotions(e, motion.pm);
   return own === 'silent' || own === weighed ? weighed : 'silent';
