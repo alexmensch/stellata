@@ -165,6 +165,18 @@ In rank order, top first:
 | `moved_apart_kept` / `_rejected` | WDS epoch-baseline common-proper-motion test, only for pairs whose secondary carries no independent parallax (`borrowsItsPlace`: nothing places it, or it binds no Gaia source or HIP and sits where its AT-HYG match does) — the population the parallax witnesses never cross-checked in 3D. A bound companion shares the primary's space motion, so its relative sep/PA is near-stable from `date_first` to `date_last`; a background star is sky-static and drifts by ≈ \|PM_primary\| × Δt. Rejects when the observed tangent-plane drift ≥ `CPM_DRIFT_REJECT_FRACTION (0.5)` × predicted slip; keeps when within the `CPM_DRIFT_KEEP_FLOOR_ARCSEC (2.0)` measurement floor; in between falls through. Gated on predicted slip ≥ `CPM_SLIP_MIN_ARCSEC (10.0)` so low-PM primaries — and the ~10k legitimate faint wide companions the AT-HYG match exists to render — fall through unchanged. A primary with no own PM (an identity-less letter riding the Stage-6 system anchor) borrows the system PM anchor (`systemPmAnchors`) — the pair's membership claim places it at the anchor, so the anchor's motion is the slip a background secondary would show. Canonical reject: 61 Cyg AH, a historical background star the system's 5.2″/yr PM slid past. |
 | `magnitude_kept` / `_rejected` | Backstop. `|Δmag| ≤ 5` keep, otherwise reject. Used only when every other witness is silent (typically Tycho-only systems where neither component has Gaia astrometry). Pairs with no usable mags either are kept on the absence-of-evidence-is-not-evidence-of-optical principle. |
 
+### An orbit filed under the wrong pair
+
+ORB6 files some spectroscopic orbits of an unseen inner companion under the
+wide visual pair the star heads (η Boo AB, 114″ apart, on a 494-day orbit). So a
+spectroscopic orbit is silent where the pair's ρ, at `distanceParallaxMas`,
+outruns the largest orbit its period allows: `separationFitsPeriod`, the bound
+Stage 4 holds Gaia's orbits to
+([What each route decides](../orbits/README.md#what-each-route-decides)). A visual
+orbit is fitted to the pair's own positions, so a ρ too wide for it means a
+wrong distance, never a wrong pair. The orbit itself still ships on the wide
+pair (stellata-hooj.17.9.22).
+
 Two physical-boundness criteria underpin the parallax witnesses, both mechanical:
 
 - **Separation limit.** Bound stellar pairs can't exceed the

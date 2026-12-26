@@ -8,7 +8,9 @@ import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry } from '../astrometry/r
 import type { Parallax } from '../astrometry/system-anchors-pure';
 import { gaia5pRow } from '../load/load-fixture';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
-import type { OrbitVia } from '../multiples-record-pure';
+import type { OrbitViaOnFile } from '../multiples-record-pure';
+import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
+import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import { nssRow } from '../orbits/nss-fixture';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import type { PairEvidence } from './evidence-pure';
@@ -27,7 +29,8 @@ export interface Case {
   hip2?: readonly (readonly [hip: number, plxMas: number, plxErrorMas?: number])[];
   magPri?: number | null;
   magSec?: number | null;
-  orbitVia?: OrbitVia;
+  orbitVia?: OrbitViaOnFile;
+  orbitPeriodDays?: number;
   rhoLast?: number | null;
   pair?: WdsPair;
   systemParallax?: Parallax | null;
@@ -41,6 +44,10 @@ export interface Case {
   wideBinaries?: PairEvidence['wideBinaries'];
 }
 
+const ELEMENTS: OrbitElements = {
+  pDays: null, tJd: null, e: null, a: measuredA(null), iRad: null, periastronRad: null, nodeRad: null, q: null,
+};
+
 export function evidence(c: Case = {}): PairEvidence {
   const pair = c.pair ?? wdsPair({ notes: c.notes ?? '    ', magPri: c.magPri ?? null, magSec: c.magSec ?? null, rhoLast: c.rhoLast === undefined ? 5.0 : c.rhoLast });
   const side = (gaia: string | null | undefined, hip: number | null | undefined) => ({
@@ -48,7 +55,7 @@ export function evidence(c: Case = {}): PairEvidence {
   });
   return {
     pair: decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) }),
-    orbitVia: c.orbitVia ?? 'none',
+    orbit: c.orbitVia === undefined ? NO_ORBIT : { orbitVia: c.orbitVia, elements: { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null } },
     astrometry: { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY },
     systemParallax: c.systemParallax ?? null,
     systemPm: c.systemPm ?? null,

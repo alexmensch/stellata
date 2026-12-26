@@ -1,9 +1,10 @@
 // Stage 5's witnesses in rank order, and the tag the first one to answer gives its pair. See README.md#one-rank.
 
-import { ORBIT_VIA_PROPERTIES } from '../multiples-record-pure';
+import { separationFitsPeriod } from '../orbits/select-orbit-pure';
 import { motionTestimony, movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
+import { distanceParallaxMas } from './parallax-sides-pure';
 import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
 import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
@@ -12,6 +13,13 @@ const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', 'X', 'Y']);
 export const MAG_GAP_HEURISTIC_THRESHOLD = 5.0;
 
 const listed = (chars: ReadonlySet<string>): string => [...chars].join(', ');
+
+/** README.md#an-orbit-filed-under-the-wrong-pair */
+function orbitTestimony(e: PairEvidence): 'physical' | 'silent' {
+  if (e.orbit.orbitVia === 'none') return 'silent';
+  if (e.orbit.orbitVia !== 'orb6_spectroscopic') return 'physical';
+  return separationFitsPeriod(e.orbit.elements.pDays, e.pair.pair.rhoLast, distanceParallaxMas(e)) ? 'physical' : 'silent';
+}
 
 function flagTestimony({ pair: { pair } }: PairEvidence): Testimony {
   const notes = [...pair.notes.toUpperCase()];
@@ -51,8 +59,8 @@ const RANKED = [
     optical: 'Stage 5 rejected the pair: the literature refutes it, listed in data/binaries/optical_pair_rejections.tsv.',
   }, (e) => (e.curatedRejection ? 'optical' : 'silent')),
   witness('fitting_orbit', {
-    physical: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
-  }, (e) => (ORBIT_VIA_PROPERTIES[e.orbitVia].hasElements ? 'physical' : 'silent')),
+    physical: 'Stage 5 kept the pair because Stage 4 found it an orbit it could have.',
+  }, orbitTestimony),
   witness('parallax_gap', {
     optical: `Stage 5 rejected the pair: its sides' own parallaxes differ by ${DECISIVE_GAP_SIGMA}σ or more and put them over ${SEPARATION_LIMIT_PC} pc apart.`,
   }, parallaxGapTestimony),

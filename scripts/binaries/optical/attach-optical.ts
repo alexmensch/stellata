@@ -39,7 +39,7 @@ export function attachStage5(
     const systemParallax = parallaxAnchors.get(wdsId) ?? null;
     optical.set(p, judgePair({
       pair: p,
-      orbitVia: orbitOf(stage4, p).orbitVia,
+      orbit: orbitOf(stage4, p),
       astrometry: stage3.astrometry.get(p)!,
       systemParallax,
       systemPm: pmAnchors.get(wdsId) ?? null,

@@ -144,6 +144,20 @@ describe('judgePair: orbit and magnitude gap', () => {
   });
 });
 
+describe('judgePair: an orbit filed under a pair', () => {
+  const etaBoo: Case = { orbitVia: 'orb6_spectroscopic', orbitPeriodDays: 494.2, systemParallax: plx(88.0, 0.2), rhoLast: 114.3, notes: 'U   ' };
+
+  it('is silent for a spectroscopic orbit too short for the pair\'s separation (η Boo AB)', () => {
+    expect(classify(etaBoo)).toBe('wds_flag_rejected');
+    expect(classify({ ...etaBoo, rhoLast: 0.1 })).toBe('fitting_orbit_kept');
+    expect(classify({ ...etaBoo, systemParallax: null })).toBe('fitting_orbit_kept');
+  });
+
+  it('keeps on a visual orbit, fitted to the pair\'s own positions, whatever the distance says', () => {
+    expect(classify({ ...etaBoo, orbitVia: 'orb6' })).toBe('fitting_orbit_kept');
+  });
+});
+
 describe('judgePair: asymmetric Gaia + HIP2', () => {
   it('rejects a kpc split off a poorly measured Gaia parallax (Sirius A-C)', () => {
     expect(classify({ primaryHip: 32349, secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 0.5, parallaxErrorMas: 0.15 })], hip2: [[32349, 378.0]] }))

@@ -514,7 +514,7 @@ pairs.optical.asymm-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5 kept th
 pairs.optical.asymm-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor.
 pairs.optical.cpm-baseline-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5 kept the pair: its WDS separation held still while the primary moved.
 pairs.optical.cpm-baseline-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair: its WDS separation drifted as a background star's would.
-pairs.optical.fitting-orbit-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair because Stage 4 found it an orbit.
+pairs.optical.fitting-orbit-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair because Stage 4 found it an orbit it could have.
 pairs.optical.gaia-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5 kept the pair: both sides have Gaia astrometry, consistent with a bound pair.
 pairs.optical.gaia-pair-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair: both sides have Gaia astrometry, consistent with a bound pair.
 pairs.optical.gaia-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair on both sides' Gaia parallaxes or its escape-velocity gate.

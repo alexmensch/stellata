@@ -3,7 +3,7 @@
 import type { PairAstrometry } from '../astrometry/routes-pure';
 import type { Parallax, PmAnchor } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
-import type { OrbitVia } from '../multiples-record-pure';
+import type { PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { WideBinaries } from './wide-binary-pure';
 
@@ -13,7 +13,7 @@ export type Testimony = Answer | 'silent';
 
 export interface PairEvidence {
   readonly pair: DecomposedPair;
-  readonly orbitVia: OrbitVia;
+  readonly orbit: PairOrbit;
   readonly astrometry: PairAstrometry;
   readonly systemParallax: Parallax | null;
   readonly systemPm: PmAnchor | null;
