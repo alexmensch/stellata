@@ -69,7 +69,7 @@ not compile:
 | `sorted` | `sortByApparentV` | `buildHipToIndex`, `inferBinaries`, `applyVariability`, `ccdmClaims`, `eclipsingClaims`, `buildCatalogRowIndexMap`, `renderableCompanionClaims`, `physicalOverlaps`, `overlapLineageLines`, `multiplicityStatuses`, `buildSystemMembership`, `lentDistanceRecords`, `catalogSidObjects`, `recordsCounts`, `assignDisplayNames`, `namingLineageLines` |
 
 A reader of positions taken before the sort — `coherenceLineageLines`,
-`promotionLineage`, `anchorMovedRecords` — takes `Unsorted`, any phase but
+`promotionLineage`, `movedRecords` — takes `Unsorted`, any phase but
 `sorted`, so it cannot be handed the sorted list its indices no longer
 address.
 

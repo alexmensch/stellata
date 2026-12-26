@@ -117,10 +117,9 @@ engineering invariants it rests on, each easy to get wrong:
 #### Observed magnitude
 
 Comes from the anchor's own `absmag` at its own `|xyz|`, never a
-multiples.tsv `dist_pc` — that can predate a distance override the record
-took (HD 64315: 12.7 kpc vs 6.2) or a coherence reposition (σ Ori 328.9 →
-399.8 pc). Coherence moves a record at fixed de-extincted apparent magnitude,
-so a snapped anchor's observed magnitude here is off by its A_V difference
+multiples.tsv `dist_pc`, which is another system's where a star two systems claim
+was drawn at its closer pair's. Coherence moves a record at fixed de-extincted apparent magnitude,
+so a moved anchor's observed magnitude here is off by its A_V difference
 between the two positions (`stellata-hooj.47.1`). One A_V serves the whole
 group: the dust grid's voxels are far coarser than even the widest member's
 offset (σ Ori's E at 42″, AR Cas I at 234″).

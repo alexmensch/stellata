@@ -5,7 +5,7 @@ import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
 import { buildCatalogRowIndexMap, renderableCompanionClaims } from '../companions/record-index/record-index';
 import { buildHipToIndex, inferBinaries } from '../multiplicity/binary-flags-pure';
-import { applySystemCoherence, type SystemVerdict } from '../multiplicity/system-coherence';
+import { applySystemCoherence, type CoherenceVerdict } from '../multiplicity/system-coherence';
 import { applyStarNames, type StarNamingInputs } from '../naming/apply-star-names';
 import { assignDisplayNames } from '../naming/display-names';
 import { applyVariability } from '../parse/gcvs/gcvs-parse';
@@ -16,7 +16,7 @@ import type { Star } from '../parse/stars-parse';
 
 declare const rows: MultiplesTsvRow[];
 declare const promotionInputs: PromotionInputs;
-declare const verdicts: readonly SystemVerdict[];
+declare const verdicts: readonly CoherenceVerdict[];
 declare const pairs: readonly ResolvedPair[];
 declare const namingInputs: StarNamingInputs;
 

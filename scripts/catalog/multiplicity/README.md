@@ -43,19 +43,20 @@ scripts/catalog/multiplicity/
                                   by the wings pass and system membership)
                                   and the tiered optical-double suppression
                                   cascade.
-  system-coherence.ts (+ test)    Post-pass forcing one distance per
-                                  physical system, so a pair never
-                                  straddles two distance layers: the
-                                  verdicts, then the move.
+  system-coherence.ts (+ test)    Draws each record a pair row names at the
+                                  distance the row states: the verdicts,
+                                  then the move
+                                  (#system-distance-coherence).
   coherence-lineage-pure.ts       The pass as a lineage stage: its reason
     (+ test)                      codes and the serialiser over its
                                   verdicts
                                   (#coherence-lineage).
   anchor-grade-pure.ts            isCoherenceAnchorGrade and its two
-                                  thresholds. Pure, and imported by three
-                                  folders — the coherence pass here, the
-                                  parallax cascade's pair_member tier, and
-                                  companion promotion.
+                                  thresholds: a calibrated parallax > 0,
+                                  RUWE ≤ 1.4, ipd_frac_multi_peak ≤ 2
+                                  percent and G ≥ 3.0. Pure, and imported by
+                                  the parallax cascade's pair_member tier
+                                  and companion promotion.
 ```
 
 ## Multiplicity status
@@ -280,98 +281,31 @@ gains is a skip for every later one.
 
 ## System distance coherence
 
-`system-coherence.ts` runs **before companion promotion**, over the
-kept-physical pair rows of `multiples.tsv`. `systemCoherenceVerdicts`
-decides and moves nothing: one `SystemVerdict` per system, naming its anchor
-and each member's verdict. `applySystemCoherence` then moves the snapped
-members. The verdicts' count is their lineage folded per code
-([Coherence lineage](#coherence-lineage)). A later system
-anchored on a record an earlier system snapped is decided on that record's
-snapped distance, computed exactly as the applied record will read it, so
-the split leaves catalog.bin unchanged. The verdicts are also the pass's
-lineage, a row per record ([Coherence lineage](#coherence-lineage)), so
-`pnpm run trace` shows which anchor a snapped record moved onto and the
-distance it replaced. Two members of a bound WDS
-system carry independently-measured catalog distances whose noise
-scatter (a fraction of a parsec at ~50 pc) dwarfs the pair's true
-physical size (hundreds of AU), so without this pass the pair renders
-visibly split along the sightline from any nearby vantage — the
-camera-anywhere failure the single-star distance stack can't see.
+`system-coherence.ts` runs **before companion promotion** and draws every
+record a kept pair row of `multiples.tsv` names at the distance that row
+states (`dist_pc`). The build that writes the table decides the distance
+([System placement](../../binaries/placement/README.md#one-distance)): which
+stars belong together, what they average to, and which are measurably nearer or
+farther than their system. Nothing is weighed again here, so a pair's records,
+the companions minted off them and the light the table gives each are all at one
+distance. A row whose star was set apart by real depth (Proxima) states its own.
 
-Per WDS root with ≥2 resolved own-record members:
+`systemCoherenceVerdicts` decides and moves nothing: one `CoherenceVerdict` per
+record a pair row names, naming the row. `applySystemCoherence` moves them.
 
-- **Anchor pick — purpose-aware, not recency-aware.** Best tier wins:
-  clean unsaturated Gaia 5p (`isCoherenceAnchorGrade`, in
-  `anchor-grade-pure.ts` — calibrated parallax > 0,
-  RUWE ≤ 1.4 and ipd_frac_multi_peak ≤ 2 **percent** — the fit
-  `gaia5pUnreliable` (`../distance/gaia-distrust.ts`) passes, the same
-  predicate the direction cascade routes on — and G ≥ 3.0), then HIP2
-  coverage, then
-  [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) membership, then
-  inherited. That predicate is exported: the parallax cascade's
-  `pair_member_parallax` tier lends the same grade of fit to a member
-  Gaia fitted no parallax for at all, one pass earlier
-  (`../distance/parallax/README.md`). Two mechanisms doing their own
-  job — the tier decides where a member ships, this pass then snaps it
-  onto the anchor RECORD's distance for intra-system consistency.
-  HIP2's long baseline beats Gaia exactly where Gaia is
-  saturated or binarity-corrupted (Acrux). A member hosting its own
-  sub-pair (Acrux C = Ca,Cb) never takes the clean-Gaia tier —
-  photocentre wobble on periods beyond Gaia's baseline corrupts the 5p
-  parallax without tripping RUWE. Ties break pair-primary first, then —
-  in the clean-Gaia tier only — the smaller fractional parallax error, then
-  the WDS-canonical letter.
-- **Why precision sits between side and letter.** γ Vel is the case it was
-  added for: B (γ¹, 2.6052 ± 0.1235 mas) and C (2.9193 ± 0.0348) are both
-  clean-Gaia pair primaries, and the letter handed the system B's 392.3 pc
-  where C, D, E and the interferometric orbit (336 +8/−7 pc) agree near
-  340; ranked on precision it ships at 340.8. It stays **below pair-primary
-  side**: GJ 4's wide F is the most precise member (0.020%), and anchoring
-  on it leaves A and B each 3–4σ from F, so both keep their own depths and
-  the tight AB orbit splits ~2,000 AU along the sightline. It stays **out of
-  the HIP2 tier**: those records are routinely placed by
-  [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) on a
-  non-anchor-grade Gaia fit, so their HIP2 error ranks a fit they do not
-  ship — HIP 185 / 190 would move from 87.5 to 99.4 pc against HIP2's 77–87.
-- **Precision veto on a member anchor.** Tier ranks PROVENANCE, and it is
-  the pair primary's placement every member is about to be moved onto, so
-  a member displacing the primary must also be the better MEASUREMENT: the
-  fractional parallax error `anchorEvidence` returns beside each member's tier
-  is compared, and the primary keeps the anchor when it wins. Only a fit clearing the
-  anchor-grade bar counts — a fit that bar rejects publishes a formal
-  sigma understating its own error — and `hostsSubsystem` bars the Gaia
-  branch here exactly as it does in the tier pick, so a sub-pair's
-  photocentre wobble cannot be read as precision. Coded
-  `coherence.anchor.precision-vetoed`. Polaris is the case the
-  veto stands aside for: A is Gaia-saturated at HIP2's 1.46% while B, which
-  a V ≤ 11 floor admits, measures 0.24% clean — the member is six times
-  better and takes the anchor, moving the system to 136.965 pc. A member
-  that outranks a MEASURED primary is always measured itself (nothing below
-  the HIP2 tier carries a trusted fit), so the veto turns on the comparison
-  alone.
-- **Anchor placement-consistency gate.** A picked anchor whose rendered
-  catalog distance contradicts its own best parallax — by >3σ AND >20%
-  of the anchor distance — poisons the whole system, so the system is
-  skipped and members keep their own distances. μ¹ Sco is the case: its
-  RUWE-corrupted Gaia parallax (1.87 ± 0.74 mas) gets a
-  [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021)
-  placement at 1685.7 pc while HIP2 measures ~154 pc; without this gate
-  the corrupted parallax's huge σ made μ² Sco's honest 176.6 pc read as
-  a <3σ gap and dragged it out to 1.7 kpc. Coded
-  `coherence.anchor.inconsistent.*`. (The μ¹ Sco record's own B-J
-  placement is a separate open defect.)
-- **Radial snap with a significance gate.** Every other member moves
-  radially to the anchor's distance (direction preserved — it is
-  mas-accurate regardless of parallax quality) UNLESS its own parallax, the
-  [smaller-error](../distance/parallax/README.md#the-smallest-error-wins) of its Gaia, HIP2 and V/70A ones (`resolveOwnParallax`),
-  gap from the anchor is significant at ≥3σ of the combined parallax
-  error (`COHERENCE_RADIAL_SIGMA`, mirroring Stage 5's
-  `RADIAL_SEPARATION_SIGMA`) — genuinely measured depth
-  (α Cen–Proxima, 61 Cyg A/B) survives. Members with no error model
-  snap only across gaps within 20% of the anchor distance (1 pc floor
-  for nearby systems); a wider gap is a genuine catalog disagreement
-  and the member keeps its own distance.
-- **Brightness invariance.** A repositioned member's absmag shifts by
+- **Which row.** A record is a row's by the row's Gaia source, else its HIP. A
+  star in two WDS systems reads the row of its **closest pair on the sky**, as the
+  placement gives a star two others claim to the nearer
+  ([A star two others claim](../../binaries/placement/README.md#a-star-two-others-claim));
+  a row with no separation ranks last, and equals take the first. The distances set aside are
+  each a lineage row.
+- **No distance.** Where no row of the record states one, its system's primary
+  measures nothing, and the record keeps its catalogue distance.
+- **A record alone is moved too**: its companions are minted off it.
+- **What a move holds.** The direction, the radial velocity and the proper
+  motion: the velocity across the line of sight scales with the distance, or the
+  star would drift across the sky at the wrong rate as the clock runs.
+- <a id="brightness-invariance"></a>**Brightness invariance.** A moved record's absmag shifts by
   `5·log₁₀(d_old/d_new)` and its Stefan-Boltzmann radius follows
   (R ∝ √L at fixed Teff), so its de-extincted apparent magnitude doesn't
   change (`snapPhotometry`, called with no A_V at either end). Its observed
@@ -380,53 +314,35 @@ Per WDS root with ≥2 resolved own-record members:
   with both A_V values
   ([Re-curation](../companions/README.md#re-curation-of-an-already-in-catalog-member)).
 
-Running before promotion means minted companions tangent-project off
-already-coherent anchors, and the baked pair geometry in catalog.bin
-matches what `binaries.bin` renders. Pinned in build-counts as the
-`coherence` stage's block: one key per live code
-([Coherence lineage](#coherence-lineage)).
-[Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
+`distVia` keeps naming the tier the record's own distance came from.
+[Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#intra-system-distance-coherence)
 carries the science framing.
 
 ### Coherence lineage
 
 The pass is a stage of the [lineage](../lineage/README.md) contract
-(`coherence-lineage-pure.ts`), between size and promotion.
-`coherenceLineageRows` serialises each `SystemVerdict` through an exhaustive
-`switch`. A system's anchor gets `coherence.anchor.*`, or `anchor.inconsistent.*` /
-`anchor.unplaced.*` when the pass skips the system; each ends in how the
-anchor was picked — `member-won` (a non-primary member outranked the pair
-primary), `precision-vetoed` (the primary kept it on a more precise
-parallax) or `anchor-won` (no member outranked the primary) — exclusive,
-since a veto leaves the member unwon. Each member the system decides
-gets a `snapped`, `unmoved.*` or `kept.*` row, and every other record gets
-`coherence.not-applicable`. A record two systems decide (an earlier system's
-snapped member that anchors a later one) carries a row from each, and
-`params.root` tells them apart. Every row names its WDS root and the anchor's tier.
-A member row names its anchor by origin key in `params.anchor`, which is how
-`trace` gets from a snapped record to the record it moved onto, and a snapped
-row carries the distance it replaced and the one it ships (`from_pc`, `to_pc`).
-Beside it, two uncited rows name what the move did to the record's walked
-brightness and size: `coherence.brightness.held` with the absmag it now carries
-(`params.absmag`, to the size stage's `ABSMAG_PARAM_DECIMALS`) and
-`coherence.size.rescaled` with the factor its radius scaled by
-(`params.factor`, to `RADIUS_FACTOR_PARAM_DECIMALS`) — the `toAbsmag` and `radiusFactor` the snapped verdict
-carries, which `snapPhotometry` computed and the move applies. A record promotion re-curates or dims afterwards carries
-promotion's rows for those values too
-([Promotion lineage](../companions/promotion-lineage/README.md#promotion-lineage)). The evidence is the row the anchor's tier rests on: its Gaia DR3 or Hipparcos-2
-astrometry row, or its Bailer-Jones posterior. The inherited tier cites none.
+(`coherence-lineage-pure.ts`), between size and promotion, with a row per record:
+
+| Code | Written for |
+| --- | --- |
+| `coherence.moved` | a record moved to its row's distance: `from_pc`, `to_pc`, citing the row |
+| `coherence.moved.brightness` / `.size` | beside it, the `absmag` the record now carries (to the size stage's `ABSMAG_PARAM_DECIMALS`) and the `factor` its radius scaled by (`RADIUS_FACTOR_PARAM_DECIMALS`) |
+| `coherence.unmoved.at-system-distance` | a record already there |
+| `coherence.unmoved.unplaced` | a record none of whose rows states a distance |
+| `coherence.closer-pair` | each different distance a wider pair's row states, set aside |
+| `coherence.no-pair` | every other record |
+
+The row cited (`multiples:<system_id>/<comp>`) is how `trace` gets from a record
+to its component's own rows. A record promotion re-curates or dims afterwards
+carries promotion's rows for its brightness and size too
+([Promotion lineage](../companions/promotion-lineage/README.md#promotion-lineage)).
 Coherence founds no record, so it writes no identity rows, and every code's
 effect is `none`.
 
 The stage's count block is its lines folded per live code
 (`countedStageLineage`, [Counts fold from lineage](../lineage/README.md#counts-fold-from-lineage)),
-filed in the count snapshot as stage `coherence`. `coherenceFigures` sums
-the codes into the pass's headline figures — systems, members repositioned,
-member-anchor wins, precision vetoes, depths kept — and `coherenceSummary`
-is the build log's line over them.
+filed in the count snapshot as stage `coherence`; `coherenceSummary` is the build
+log's line over it.
 
-Measured 2026-11-05: one row per record that exists before promotion mints
-companions, all but about 4,600 of them `not-applicable` (66 MB plain),
-7.5 MB gzipped in 0.7 s without a diff; `COHERENCE_LINEAGE_BUDGET` pins
-8.2 MB and 18 s: a CI run with a diff, building the lines inside the window,
-took 11.8 s (2026-11-08).
+`COHERENCE_LINEAGE_BUDGET` pins 8.2 MB and 18 s: a CI run with a diff, building
+the lines inside the window, took 11.8 s (2026-11-08).

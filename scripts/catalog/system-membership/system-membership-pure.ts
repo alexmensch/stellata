@@ -11,7 +11,7 @@ import {
   type EvidenceSource, type MembershipSystem, type NoRecordCompanion, type SystemMembership, type SystemNode,
 } from '../../../src/catalog-format/system-membership/system-membership-format';
 import { isOpticalDoubleMember, type OpticalDoubleStar } from '../multiplicity/binary-flags-pure';
-import type { SystemVerdict } from '../multiplicity/system-coherence';
+import type { CoherenceVerdict } from '../multiplicity/system-coherence';
 import type { DoublesEvidence } from '../multiplicity/visual-doubles';
 import { group, normalized, wdsTrees, type WdsPairEnds, type WdsTree, type WdsTreeCounts } from './wds-trees-pure';
 import type { Sorted, Unsorted } from '../record/record-phase';
@@ -47,21 +47,21 @@ export type SystemMembershipCounts = WdsTreeCounts & {
   companionCcdm: number;
 };
 
-/** The records coherence snapped or promotion re-curated (`recurated`) onto their anchor's distance; the set survives the sort. */
-export function anchorMovedRecords<S>(stars: Unsorted<S>, verdicts: readonly SystemVerdict[], recurated: Iterable<S>): Set<S> {
+/** The records coherence moved onto their system's distance or promotion re-curated (`recurated`) onto their anchor's; the set survives the sort. */
+export function movedRecords<S>(stars: Unsorted<S>, verdicts: readonly CoherenceVerdict[], recurated: Iterable<S>): Set<S> {
   const moved = new Set<S>(recurated);
-  for (const v of verdicts) if (v.kind === 'coherent') for (const m of v.members) if (m.kind === 'snapped') moved.add(stars[m.idx]);
+  for (const v of verdicts) if (v.kind === 'moved') moved.add(stars[v.idx]);
   return moved;
 }
 
-/** A record whose distance came from another record: a minted companion, a lent sibling parallax, or a member moved onto its anchor. */
+/** A record whose distance came from another record: a minted companion, a lent sibling parallax, or a record moved onto its system's. */
 export function lentDistanceRecords<S extends { readonly flags: number; readonly distVia: MembershipRecord['distVia'] }>(
   records: Sorted<S>,
-  movedOntoAnchor: ReadonlySet<S>,
+  moved: ReadonlySet<S>,
 ): Set<number> {
   const lent = new Set<number>();
   records.forEach((s, i) => {
-    if ((s.flags & FLAG_BINARY_COMPANION_ONLY) !== 0 || s.distVia === 'pair_member_parallax' || movedOntoAnchor.has(s)) lent.add(i);
+    if ((s.flags & FLAG_BINARY_COMPANION_ONLY) !== 0 || s.distVia === 'pair_member_parallax' || moved.has(s)) lent.add(i);
   });
   return lent;
 }

@@ -239,7 +239,7 @@ exhaustive `switch`:
 A parked row writes nothing here: it never reached a radius. The stage founds
 no record, writes no identity rows, and every code's effect is `none`. It
 describes the walk's radius only. A later pass that re-sizes a record writes
-its own row: coherence's `coherence.size.rescaled` for a snapped member
+its own row: coherence's `coherence.moved.size` for a moved record
 ([Coherence lineage](../multiplicity/README.md#coherence-lineage)), and
 promotion's `promotion.size.*` for every record it sizes, minted or held,
 in this stage's params through `radiusRouteParams`

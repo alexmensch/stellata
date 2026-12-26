@@ -134,11 +134,10 @@ neighbour's fit is a weaker claim than a poor citation of the star's own — and
 above `none` only because the alternative is no record at all. The physical
 warrant is the one system distance coherence already ships
 catalogue-wide ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)): a
-bound pair's components share a distance to a part in a million. It borrows
-that pass's anchor gate outright (`isCoherenceAnchorGrade` — parallax > 0,
+bound pair's components share a distance to a part in a million. Its gate on the
+sibling's fit is `isCoherenceAnchorGrade` (`../../multiplicity/` — parallax > 0,
 RUWE ≤ 1.4, `ipd_frac_multi_peak` ≤ 2 on the 0–100 scale, G ≥ 3.0), plus this
-cascade's own S/N floor, so a sibling that could not anchor a system cannot
-place a member either.
+cascade's own S/N floor, so a poor fit is never lent.
 
 σ Orionis is the case the tier was built for. Its own source publishes no
 parallax at all and reads `ipd_frac_multi_peak` 37; HIP2 states 3.04 ± 8.92 mas

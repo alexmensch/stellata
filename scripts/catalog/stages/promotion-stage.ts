@@ -8,9 +8,9 @@ import {
   PROMOTION_CODES, promotionLineage, promotionSummary,
 } from '../companions/promotion-lineage/promotion-lineage-pure';
 import { foldStageLines, stageLines } from '../lineage/lineage-row-pure';
-import type { SystemVerdict } from '../multiplicity/system-coherence';
+import type { CoherenceVerdict } from '../multiplicity/system-coherence';
 import { enterPhase, type Records } from '../record/record-phase';
-import { anchorMovedRecords } from '../system-membership/system-membership-pure';
+import { movedRecords } from '../system-membership/system-membership-pure';
 
 export type PromotionStage = ReturnType<typeof promotionStage>;
 
@@ -21,7 +21,7 @@ export function promotionStage(
   multiplesRows: MultiplesTsvRow[],
   inputs: PromotionInputs,
   founded: ReadonlySet<string>,
-  coherenceVerdicts: readonly SystemVerdict[],
+  coherenceVerdicts: readonly CoherenceVerdict[],
 ) {
   console.log('Promoting binary companions from multiples.tsv...');
   const t0 = Date.now();
@@ -34,6 +34,6 @@ export function promotionStage(
   console.log(promotionSummary(counts, stats, rows.filter((r) => r.via === 'secondary').length));
   return {
     promoted, stats, lines, identity, mintSynth, counts,
-    anchorMoved: anchorMovedRecords(promoted, coherenceVerdicts, recuratedRecords(rewrites)),
+    movedRecords: movedRecords(promoted, coherenceVerdicts, recuratedRecords(rewrites)),
   };
 }

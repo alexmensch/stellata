@@ -643,24 +643,14 @@ noisy distance splits the pair along the sightline — invisible from
 Sol, but the entire visible geometry once the camera flies near the
 system (the camera-anywhere principle in [Scope principles](/SCIENCE.md#scope-principles)).
 
-The catalog build therefore snaps the members of every kept-physical
-WDS system to a per-system distance anchor
-(`scripts/catalog/multiplicity/system-coherence.ts`). The anchor pick is
-**purpose-aware parallax tiering**, not recency: a clean unsaturated
-Gaia 5p parallax (RUWE ≤ 1.4, ipd_frac_multi_peak ≤ 2%, G ≥ 3) beats
-HIP2 everywhere except where Gaia is saturated or binarity-corrupted —
-and a member hosting its own unresolved sub-pair never anchors on its
-Gaia parallax, because photocentre wobble on periods beyond Gaia's
-baseline corrupts the fit without tripping RUWE. Members move
-radially only when their parallax gap from the anchor is **not
-significant at 3σ** of the combined parallax error — genuinely
-measured hierarchy depth (α Cen–Proxima's 0.06 pc; 61 Cyg A/B)
-survives; noise collapses. An anchor whose own rendered distance
-contradicts its parallax evidence (μ¹ Sco: [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) places the
-RUWE-corrupted source at 1.7 kpc against HIP2's ~154 pc) disqualifies
-the whole system — members keep their own distances rather than
-following a bogus anchor. Direction is untouched (mas-accurate
-regardless of parallax quality), and absmag + Stefan-Boltzmann radius
-follow the distance change so apparent brightness is invariant.
+The catalog build therefore draws every star of a kept WDS pair at the one
+distance its system is placed at: the inverse-variance mean of the agreeing
+parallaxes of the stars that belong together
+([System placement](/scripts/binaries/placement/README.md#one-distance)). A star
+whose own parallax puts it measurably nearer or farther, by a depth its
+separation on the sky can account for, keeps that depth (Proxima, 0.03 pc in
+front of α Cen); noise collapses. Direction, proper motion and radial velocity
+are untouched, and absmag + Stefan-Boltzmann radius follow the distance change
+so apparent brightness is invariant.
 Engineering detail: [System distance coherence](/scripts/catalog/multiplicity/README.md#system-distance-coherence).
 

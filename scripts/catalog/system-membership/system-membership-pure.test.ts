@@ -11,7 +11,7 @@ import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../multiplicity/binary-flags-pure';
 import type { DoublesEvidence } from '../multiplicity/visual-doubles';
 import { wdsIdPosition } from '../../wds/wds-pure';
 import {
-  anchorMovedRecords, buildSystemMembership, lentDistanceRecords, type MembershipRecord, type SystemMembershipInputs,
+  buildSystemMembership, lentDistanceRecords, movedRecords, type MembershipRecord, type SystemMembershipInputs,
 } from './system-membership-pure';
 import type { WdsPairEnds } from './wds-trees-pure';
 import { enterPhase } from '../record/record-phase';
@@ -158,7 +158,7 @@ describe('buildSystemMembership — input order changes no system', () => {
 });
 
 describe('lentDistanceRecords', () => {
-  it('marks a minted companion, a lent sibling parallax and a member moved onto its anchor', () => {
+  it('marks a minted companion, a lent sibling parallax and a record moved onto its system distance', () => {
     const own = { flags: 0, distVia: 'bailer_jones' as DistVia };
     const moved = { flags: 0, distVia: 'gaia_dr3_inversion' as DistVia };
     const records = [own, { flags: FLAG_BINARY_COMPANION_ONLY, distVia: 'bailer_jones' as DistVia }, { flags: 0, distVia: 'pair_member_parallax' as DistVia }, moved];
@@ -166,18 +166,14 @@ describe('lentDistanceRecords', () => {
   });
 });
 
-describe('anchorMovedRecords', () => {
-  it('takes coherence-snapped members and the re-curated records, never an unmoved member or one already at the anchor distance', () => {
-    const stars = ['anchor', 'snapped', 'kept', 'recurated', 'at-anchor'];
-    const anchor = { idx: 0, memberWon: false, precisionVetoed: false } as never;
-    const moved = anchorMovedRecords(enterPhase('promoted', stars), [{
-      kind: 'coherent', root: '00001+0001', anchor, anchorPc: 10,
-      members: [
-        { kind: 'snapped', idx: 1, fromPc: 11, toPc: 10, toAbsmag: 5, radiusFactor: 1 },
-        { kind: 'significant-depth', idx: 2, gapPc: 3, sigmaPc: 0.1 },
-        { kind: 'at-anchor-distance', idx: 4 },
-      ],
-    }], ['recurated']);
-    expect([...moved].sort()).toEqual(['recurated', 'snapped']);
+describe('movedRecords', () => {
+  it('takes the records coherence moved and the re-curated ones, never one already there or in a system with no distance', () => {
+    const read = { row: 'multiples:00001+0001-AB/A', outranked: [] };
+    const moved = movedRecords(enterPhase('promoted', ['there', 'moved', 'unplaced', 'recurated']), [
+      { ...read, kind: 'at-system-distance', idx: 0 },
+      { ...read, kind: 'moved', idx: 1, fromPc: 11, toPc: 10, toAbsmag: 5, radiusFactor: 1 },
+      { ...read, kind: 'unplaced', idx: 2 },
+    ], ['recurated']);
+    expect([...moved].sort()).toEqual(['moved', 'recurated']);
   });
 });

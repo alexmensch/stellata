@@ -198,13 +198,11 @@ one space velocity, plus orbital motion.
   by more than the errors plus the orbital speed its separation allows.
 - **Reads:** `catalog.bin` (positions, proper motions, radial velocities),
   `multiples.tsv` (membership).
-- **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
-  `anchor-unplaced` stay as tripwires. Coherence's
-  `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->799<!-- /count -->
-  members kept at their own distance) is a
-  tally of a decision, not a violation; its members are the first candidates
-  this count measures.
+- **Folds in:** coherence draws each pair's records at the distance their
+  `multiples.tsv` rows state
+  ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)),
+  so the first candidates this count measures are the parallaxes the placement
+  leaves out (`system-placement.left-out`).
 - **Test bead:** `stellata-hooj.62.7`.
 - **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
   source).

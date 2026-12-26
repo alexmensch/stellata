@@ -37,7 +37,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { walked, ...walk } = walkStage(inputs, inputHashes);
   const multiplesRows = readMultiplesTsv();
   const synthGaiaBridges = syntheticGaiaBridges(loadStoredEdges());
-  const { named, ...naming } = namingStage(walked, multiplesRows, inputs, inputHashes);
+  const { named, ...naming } = namingStage(walked, multiplesRows, inputHashes);
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
@@ -48,7 +48,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   }, walk.manifestFounded, naming.coherenceVerdicts);
   const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
   const { records, ...passes } = sortedPasses(sorted, {
-    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, anchorMoved: promotion.anchorMoved,
+    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, movedRecords: promotion.movedRecords,
     stepInputs: inputHashes,
   });
   return {

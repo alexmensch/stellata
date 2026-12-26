@@ -400,7 +400,7 @@ effect is `none`. It covers the walk's values: a minted companion's
 absmag, colour and A_V come from its `multiples.tsv` row, and promotion writes
 their rows ([Promotion lineage](../companions/promotion-lineage/README.md#promotion-lineage)).
 A walked record whose absmag a later pass changes carries that pass's row
-too: coherence's `coherence.brightness.held`
+too: coherence's `coherence.moved.brightness`
 ([Coherence lineage](../multiplicity/README.md#coherence-lineage)) and
 promotion's `promotion.existing.*` for re-curation and anchor dimming.
 
