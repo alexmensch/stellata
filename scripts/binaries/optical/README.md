@@ -29,7 +29,8 @@ scripts/binaries/optical/
                                   (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.
   separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, and the
-                                  separation-limit and decisive-gap witnesses.
+                                  separation-limit, decisive-gap and
+                                  disturbed-gap witnesses.
   wide-binary-pure.ts (+ test)    The wide-binary witness, and the parse of
                                   El-Badry 2021's table.
   wide-binaries-source.ts         WIDE_BINARIES, that table declared.
@@ -107,7 +108,7 @@ own fitted Gaia row (5- or 6-parameter), HIP2 row and, where it states the star'
 
 A Gaia fit the catalogue's distrust gate flags (`gaia5pUnreliable`: RUWE >
 1.4 or ipd_frac_multi_peak > 2%), and that no NSS solution refits to its
-centre of mass (`gaiaFitDistrusted`), may keep a pair but never reject one.
+centre of mass (`gaiaFitDistrusted`), may keep a pair and, but for one test, never reject one.
 An unresolved inner companion skews such a parallax, which splits a real pair
 far more often than it joins two unrelated stars (ρ Her A, itself a 0.3″
 pair, reads 1 mas nearer than B and its own HIP2 row).
@@ -119,6 +120,8 @@ pair, reads 1 mas nearer than B and its own HIP2 row).
   it beats every other the star has, a distrusted Gaia fit's included: 03305+2006
   B's 62.4 ± 10.3 mas would otherwise split it from A on a fit of 27.4 ± 0.5. A side measured only by a distrusted fit
   cannot reject, and no lent distance stands in for it.
+- **One gap lets them in**: 10σ, on a pair nothing stronger speaks for
+  ([A disturbed gap](#a-disturbed-gap)).
 - **Agreement still keeps**: the both-Gaia witness keeps on concordant fits
   whatever their flags, and is silent only where a flagged fit
   would reject. Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
@@ -138,6 +141,14 @@ No lent distance stands in for a side here, and a fit the distrust gate
 flags is not read even where a Gaia NSS solution refits it
 (`excusedByNssOnly`): the row's parallax is still the single-star one, which the
 unmodelled orbit skews.
+
+### A disturbed gap
+
+A disturbed fit is often wrong by a few σ and seldom by ten, so where no strong
+witness speaks, a gap past the decisive margin rejects the pair with
+flagged fits let in (`disturbed_gap`). Checked on the pairs an orbit, a listing
+or motion decides: at 3–10σ it would split 286 real pairs to catch 18 chance
+ones, and at 10σ up 44 to catch 290 (`build-binaries.test.ts` pins the second).
 
 ### Comparing two Gaia rows
 
@@ -181,6 +192,7 @@ In rank order, top first:
 | `wide_binary_kept` | [El-Badry 2021](/data/papers/index.md#elbadry2021) lists the pair's two bound Gaia sources with a chance-alignment ratio under `CHANCE_ALIGNMENT_RATIO_MAX` (0.1), the paper's own high-confidence cut (about 90 % bound). The ratio is one of densities, not a probability, and can pass 1. Its candidates are chosen on parallax and proper-motion agreement that allows for orbital motion and for underestimated Gaia errors, and weighed against the local density of chance pairs, neither of which a parallax comparison of the pair alone does. A larger ratio, or no listing, is silent: the catalogue leaves pairs out for many reasons besides being unrelated. Kept: γ¹ For AB. |
 | `motion_kept` / `_rejected` | WDS's first and last measures, a century apart for many pairs, against the primary's proper motion: a companion moves with its primary, a background star stays on the sky ([Long-baseline motion](#long-baseline-motion)). Kept: 27 G. Eri AB, both of whose Gaia fits an inner companion disturbs; γ And A,BC. |
 | `wds_flag_kept` / `_rejected` | A WDS note flag: `{T, V, Z}` keep, `{S, U, X, Y}` reject, a pair with both rejecting. Other flags are silent. The cataloguers' judgement, often made on one early proper motion, so what the pair is now measured to do outranks it. |
+| `disturbed_gap_rejected` | The decisive gap's test with a distrusted Gaia fit's parallax let in, on a pair no witness above speaks for ([A disturbed gap](#a-disturbed-gap)). |
 | `separation_rejected` | The pair's two components sit more than the physical bound-pair limit apart in 3D (`SEPARATION_LIMIT_PC = 1.0`) — a line-of-sight optical double. Each component's distance is its own parallax (Gaia, HIP2 or V/70A), or the one closer kept pairs place it at when it has none; the on-sky term is the WDS ρ at the reference distance, the radial term the parallax-derived depth gap counted only when significant (`RADIAL_SEPARATION_SIGMA = 3.0` of the combined error). Fires off a well-measured own parallax (`SEPARATION_POE_MIN = 5.0`). Pollux F: own ~297 pc against a partner placed at ~10.4 pc. |
 | `gaia_pair_kept` / `_rejected` | Both components carry a fitted Gaia row (5- or 6-parameter). Two components bound to one source carry the same row, which agrees with itself and keeps the pair. A 3σ parallax disagreement on combined error (`BOTH_GAIA_PLX_GATE_SIGMA = 3.0`) rejects only when the implied 3D separation also exceeds the physical limit — the same guard as the Gaia-against-HIP2 witness, so a close visual pair's blend-corrupted Gaia parallaxes can't split a within-limit pair. A within-limit disagreement (and an agreement) falls to the escape-velocity sub-gate, which rejects a transverse velocity too large to be bound — `v_transverse > ESCAPE_VELOCITY_SAFETY_FACTOR (2.5) × sqrt(2·G·M/r)`. `v_transverse` is from the PM difference (a lower bound on v_rel, so the gate can only reject); `M` is the pair's spectral-table mass (`pairMasses`, generous default when unknown); `r` is the same projected+radial separation. A component hosting a tighter resolved sub-pair carries orbital motion in its catalog PM, so the reject threshold is raised by those pairs' slow motion ([The motion of tighter pairs](#the-motion-of-tighter-pairs)). The budget applies ONLY when the pair's parallaxes POSITIVELY establish 3D collocation (Δd + 2σ inside the tidal limit): 22039-2451 AC at 47 pc qualifies and re-keeps; AR Cas AF/AG at 203 pc have pc-scale depth uncertainty, get no budget, and their correct unbound-association rejections stand. |
 | `mixed_parallax_kept` / `_rejected` | Exactly one component has a fitted Gaia row; the other has a HIP2 or V/70A parallax anchor (Gaia-saturated bright primary). Gaia parallax vs HIP2 anchor at 3σ combined error (`ASYMM_PLX_GATE_SIGMA = 3.0`), rejecting only when the implied 3D separation also exceeds the physical limit — a HIP2-vs-Gaia zero-point offset can't split a bound pair. Backstop for a poe < 5 Gaia parallax; the well-measured Sirius A-C/D/E/F-shaped splits (anchor 378 mas vs Gaia <1 mas → a ~kpc split) reject upstream on the decisive gap. |

@@ -7,7 +7,7 @@ import { wdsPair } from '../../wds/wds-fixture';
 import type { Parallax } from '../astrometry/parallax-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { evidence, gaiaRow, plx, type Case } from './evidence-fixture';
-import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
 
 describe('separation geometry', () => {
   it('counts only the projected term when the depth gap is insignificant', () => {
@@ -96,5 +96,23 @@ describe('parallaxGapTestimony', () => {
 
   it('reads a flagged side\'s HIP2 parallax in its place', () => {
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { primaryHip: 7, hip2: [[7, 9.8, 0.2]] })).toBe('optical');
+  });
+});
+
+describe('disturbedGapTestimony', () => {
+  const ask = (secondMas: number, over: Partial<GaiaAstrometryRow> = {}) => disturbedGapTestimony(evidence({
+    primaryGaia: '1', secondaryGaia: '2',
+    rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.03, ruwe: 3.0 }), gaiaRow('2', { parallaxMas: secondMas, parallaxErrorMas: 0.03, ...over })],
+  }));
+  const gap = (sigma: number) => sigma * Math.hypot(0.03, 0.03);
+
+  it('rejects from 10σ up, a flagged fit on either side let in', () => {
+    expect(ask(10.0 - gap(DECISIVE_GAP_SIGMA + 0.01))).toBe('optical');
+    expect(ask(10.0 - gap(DECISIVE_GAP_SIGMA - 0.01))).toBe('silent');
+    expect(ask(5.0, { ruwe: 3.0 })).toBe('optical');
+  });
+
+  it('is silent where a side measures nothing', () => {
+    expect(ask(-0.5)).toBe('silent');
   });
 });

@@ -5,7 +5,7 @@ import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
-import { compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
+import { bestParallax, compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
 
 /** The Galactic tidal-disruption limit for field binaries. */
 export const SEPARATION_LIMIT_PC = 1.0;
@@ -89,4 +89,11 @@ function decisive(gap: OwnParallaxGap | null, rhoArcsec: number | null): 'optica
 /** README.md#the-decisive-gap */
 export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
   return decisive(ownParallaxGap(e), e.pair.pair.rhoLast);
+}
+
+/** README.md#a-disturbed-gap: the same margin, a distrusted Gaia fit's parallax let in. */
+export function disturbedGapTestimony({ pair: { pair, primary, secondary }, indices }: PairEvidence): 'optical' | 'silent' {
+  const p = bestParallax(primary, indices);
+  const s = bestParallax(secondary, indices);
+  return p === null || s === null ? 'silent' : decisive(gapBetween(p, s), pair.rhoLast);
 }

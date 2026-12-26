@@ -27,8 +27,8 @@ import type { Stage4Result } from './orbits/attach-orbits';
 import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
-import type { PairEvidence } from './optical/evidence-pure';
-import { DECISIVE_GAP_SIGMA, ownParallaxGap, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
+import type { Answer, PairEvidence } from './optical/evidence-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
@@ -208,6 +208,14 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
     expect(seen).toEqual({ real: { weighed: 170, rejected: 5 }, slipped: { weighed: 18, rejected: 12 } });
+  });
+
+  it('measures how often a disturbed fit\'s 10σ gap is wrong, and right, where a measured witness knows the pair', () => {
+    const rejectedBy = (kind: readonly WitnessName[], answer: Answer) => evidence.filter((e) => {
+      const { decider } = s5.optical.get(e.pair)!;
+      return decider.answer === answer && kind.includes(decider.witness) && parallaxGapTestimony(e) === 'silent' && disturbedGapTestimony(e) === 'optical';
+    }).length;
+    expect({ real: rejectedBy(MEASURED_REAL, 'physical'), slipped: rejectedBy(['motion'], 'optical') }).toEqual({ real: 44, slipped: 290 });
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {

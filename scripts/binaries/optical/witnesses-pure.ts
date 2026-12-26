@@ -6,7 +6,7 @@ import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
 import { distanceParallaxMas } from './parallax-sides-pure';
 import { radialVelocityTestimony } from './radial-velocity-pure';
-import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
 import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
@@ -81,6 +81,9 @@ const RANKED = [
     physical: `Stage 5 kept the pair on a WDS note flag marking it physical (${listed(WDS_NOTES_PHYSICAL_CHARS)}).`,
     optical: `Stage 5 rejected the pair on a WDS note flag marking it optical (${listed(WDS_NOTES_OPTICAL_CHARS)}).`,
   }, flagTestimony),
+  witness('disturbed_gap', 'quiet', {
+    optical: `Stage 5 rejected the pair: its sides' parallaxes, a disturbed Gaia fit's among them, differ by ${DECISIVE_GAP_SIGMA}σ or more and put them over ${SEPARATION_LIMIT_PC} pc apart, and nothing stronger spoke.`,
+  }, disturbedGapTestimony),
   witness('separation', 'dissents', {
     optical: `Stage 5 rejected the pair: its components sit over ${SEPARATION_LIMIT_PC} pc apart in 3D.`,
   }, separationTestimony),
