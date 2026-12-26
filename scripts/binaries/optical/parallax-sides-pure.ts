@@ -1,4 +1,4 @@
-// Each side's parallax as Stage 5 may read it: distrusted Gaia fits, the system anchor, common footing. See README.md#distrusted-gaia-fits.
+// Each side's parallax as Stage 5 may read it: distrusted Gaia fits, common footing, the pair's distance. See README.md#distrusted-gaia-fits.
 
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';

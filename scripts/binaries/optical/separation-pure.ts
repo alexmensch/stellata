@@ -101,12 +101,17 @@ function measuredSide(c: ResolvedComponent, a: ComponentAstrometry, indices: Ide
   return best === null ? null : { parallax: best.value, gaia: best.gaia, sound: best.standing === 'sound' };
 }
 
-/** README.md#a-disturbed-gap: the same margin, on the parallaxes the system placement reads. */
-export function disturbedGapTestimony({ pair: { pair, primary, secondary }, astrometry, lent, indices }: PairEvidence): 'optical' | 'silent' {
+/** The gap between the parallaxes the system placement reads; a side with none is at the distance lent to it, where that or the other side's is unsound. */
+export function placedParallaxGap({ pair: { primary, secondary }, astrometry, lent, indices }: PairEvidence): OwnParallaxGap | null {
   const p = measuredSide(primary, astrometry.primary, indices);
   const s = measuredSide(secondary, astrometry.secondary, indices);
-  if (p !== null && s !== null) return decisive(gapBetween(p, s), pair.rhoLast);
+  if (p !== null && s !== null) return gapBetween(p, s);
   const own = p ?? s;
-  if (own === null || lent === null || (own.sound && lent.basis === 'sound')) return 'silent';
-  return decisive(gapBetween(own, { parallax: lent.parallax, gaia: null }), pair.rhoLast);
+  if (own === null || lent === null || (own.sound && lent.basis === 'sound')) return null;
+  return gapBetween(own, { parallax: lent.parallax, gaia: null });
+}
+
+/** README.md#a-disturbed-gap */
+export function disturbedGapTestimony(e: PairEvidence): 'optical' | 'silent' {
+  return decisive(placedParallaxGap(e), e.pair.pair.rhoLast);
 }

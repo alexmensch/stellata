@@ -27,8 +27,8 @@ import type { Stage4Result } from './orbits/attach-orbits';
 import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
-import type { Answer, PairEvidence } from './optical/evidence-pure';
-import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
+import type { PairEvidence } from './optical/evidence-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
@@ -210,12 +210,17 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(seen).toEqual({ real: { weighed: 170, rejected: 5 }, slipped: { weighed: 18, rejected: 12 } });
   });
 
-  it('measures how often a disturbed fit\'s 10σ gap is wrong, and right, where a measured witness knows the pair', () => {
-    const rejectedBy = (kind: readonly WitnessName[], answer: Answer) => evidence.filter((e) => {
+  it('measures how often a gap a disturbed fit shows is wrong, and right, where a measured witness knows the pair', () => {
+    const bands = { real: { weak: 0, decisive: 0 }, slipped: { weak: 0, decisive: 0 } };
+    for (const e of evidence) {
       const { decider } = s5.optical.get(e.pair)!;
-      return decider.answer === answer && kind.includes(decider.witness) && parallaxGapTestimony(e) === 'silent' && disturbedGapTestimony(e) === 'optical';
-    }).length;
-    expect({ real: rejectedBy(MEASURED_REAL, 'physical'), slipped: rejectedBy(['motion'], 'optical') }).toEqual({ real: 45, slipped: 291 });
+      const kind = decider.answer === 'physical' && MEASURED_REAL.includes(decider.witness) ? 'real'
+        : decider.answer === 'optical' && decider.witness === 'motion' ? 'slipped' : null;
+      const gap = kind === null || parallaxGapTestimony(e) === 'optical' ? null : placedParallaxGap(e);
+      if (kind === null || gap === null || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
+      bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
+    }
+    expect(bands).toEqual({ real: { weak: 367, decisive: 46 }, slipped: { weak: 18, decisive: 303 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {

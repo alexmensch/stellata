@@ -106,8 +106,9 @@ random is deeper than that 2 % of the time, and a parallax that is merely wrong
 is far deeper. Of the kept stars that disagree, nine in ten are over 50 times.
 
 Those set apart are placed again as groups of their own, with whatever reaches
-the rest only through them, so stars that agree with each other share a
-distance: AT Mic A and B 0.21 pc behind AU Mic, Fomalhaut and its C beside TW PsA.
+the rest only through them. Stars that agree share a distance (Fomalhaut and its
+C, beside TW PsA), and one that disagrees with its near neighbour and not by real
+depth is drawn at that neighbour's (AT Mic B at A's, 0.21 pc behind AU Mic).
 `SYSTEM_PLACEMENT_INVARIANTS` names every such group.
 
 ## Settling

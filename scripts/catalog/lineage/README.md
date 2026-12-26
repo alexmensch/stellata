@@ -78,7 +78,6 @@ scripts/catalog/lineage/
     (+ test)                     split of the timed window.
   invariants/                    LineageInvariant and its check, and every
                                  stage's. Own README.
-    (+ test)
   lineage-layout-pure.ts         LINEAGE_LAYOUT, the lineage folders,
                                  absolute. Their names, the stage specs and
                                  their output declarations:
