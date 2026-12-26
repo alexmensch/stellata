@@ -88,6 +88,10 @@ describe('placeSystems: real depth', () => {
     expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'A'], ['apart', 'BCD']]);
   });
 
+  it('is no depth off a borrowed parallax (22375-6706 C)', () => {
+    expect(masOf(place(system(['AB'], { A: { mas: near, error: 0.004 }, B: { ...apartBy(1), borrowed: true } })), 'B')).toBe(near);
+  });
+
   it('is no depth where the gap is under 3σ of the system\'s distance', () => {
     expect(masOf(place(system(['AB'], { A: { mas: near, error: 0.05 }, B: { ...apartBy(1), error: 0.05 } })), 'B')).toBeCloseTo((near + far) / 2, 9);
   });

@@ -103,7 +103,7 @@ A wide, near system can be deeper than its parallaxes' errors. A kept star at
 3σ or more from its group's distance keeps its own where the depth is at most
 `REAL_DEPTH_RATIO_MAX` (5) times its separation on the sky: a pair tilted at
 random is deeper than that 2 % of the time, and a parallax that is merely wrong
-is far deeper. Of the kept stars that disagree, nine in ten are over 50 times.
+is far deeper. A borrowed parallax sets no star apart. Of the kept stars that disagree, nine in ten are over 50 times.
 
 Those set apart are placed again as groups of their own, with whatever reaches
 the rest only through them. Stars that agree share a distance (Fomalhaut and its

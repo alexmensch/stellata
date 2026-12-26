@@ -58,6 +58,7 @@ const skyRad = (a: UnitVector, b: UnitVector): number => Math.sqrt(unitChordSq(a
 
 /** README.md#real-depth */
 function depthIsReal(star: ParallaxReading, at: UnitVector, system: Parallax, systemAt: UnitVector): boolean {
+  if (star.standing === 'borrowed') return false;
   const sigma = parallaxGapSigma(star.value, system);
   if (sigma === null || sigma < RADIAL_SEPARATION_SIGMA) return false;
   const systemPc = 1000.0 / system.parallaxMas;
