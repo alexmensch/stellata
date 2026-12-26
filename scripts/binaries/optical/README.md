@@ -132,9 +132,9 @@ motion therefore does not reach the escape-velocity gate; whether it should is
 A gap of 10σ or more decides alone; a smaller one is weighed further down
 (`separation`), where a listing or the pair's own motion can outrank it. The
 10σ margin is the whole allowance for systematic error: Gaia's errors run
-small beside a bright or close companion, and of 1,256 pairs that move
-together with parallaxes within 15 % of each other, 88 differ by over 3σ and
-4 by over 10. So no case carries an error floor of its own.
+small beside a bright or close companion, and of 1,182 pairs that move
+together with parallaxes within 15 % of each other, 56 differ by over 3σ and
+2 by over 10 (`build-binaries.test.ts` pins the three). So no case carries an error floor of its own.
 
 The system anchor never stands in for a side here, and a fit the distrust gate
 flags is not read even where a Gaia NSS solution refits it

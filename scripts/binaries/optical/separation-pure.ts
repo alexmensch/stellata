@@ -58,13 +58,25 @@ export function separationTestimony({ pair, systemParallax, indices }: PairEvide
   return pairBeyondSeparationLimit(pair.primary, pair.secondary, systemParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
 }
 
-/** Both sides' own trusted parallaxes, far enough apart to outweigh any witness but an orbit: README.md#the-decisive-gap */
-export function parallaxGapTestimony({ pair: { pair, primary, secondary }, indices }: PairEvidence): 'optical' | 'silent' {
+/** The two sides' own trusted parallaxes on common footing, and how many σ of their combined error they differ by. */
+export interface OwnParallaxGap {
+  readonly primary: Parallax;
+  readonly secondary: Parallax;
+  readonly sigma: number;
+}
+
+/** Null unless both sides measure a positive parallax with an error, off fits no NSS solution excuses. */
+export function ownParallaxGap({ pair: { primary, secondary }, indices }: PairEvidence): OwnParallaxGap | null {
   const p = sideParallax(primary, indices);
   const s = sideParallax(secondary, indices);
-  if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return 'silent';
+  if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return null;
   const [a, b] = compared(p.parallax, p.gaia, s.parallax, s.gaia);
-  if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return 'silent';
-  const sigma = Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas);
-  return sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(a, b, pair.rhoLast) ? 'optical' : 'silent';
+  if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return null;
+  return { primary: a, secondary: b, sigma: Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas) };
+}
+
+/** README.md#the-decisive-gap */
+export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
+  const gap = ownParallaxGap(e);
+  return gap !== null && gap.sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast) ? 'optical' : 'silent';
 }
