@@ -7,7 +7,7 @@ import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { PmAnchor } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
-import { ESCAPE_VELOCITY_SAFETY_FACTOR, escapeVelocityKmS, properMotionMasyr } from './escape-velocity-pure';
+import { boundSpeedLimitKmS, properMotionMasyr } from './escape-velocity-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { distanceParallaxMas, trustedGaiaFor } from './parallax-sides-pure';
 
@@ -90,9 +90,9 @@ export type OrbitalAllowance = { readonly kind: 'known'; readonly arcsec: number
 
 export function orbitalAllowance(e: PairEvidence, baselineYr: number): OrbitalAllowance {
   const plxMas = distanceParallaxMas(e);
-  const vEscape = plxMas === null ? null : escapeVelocityKmS(e.totalMassMsun, (e.pair.pair.rhoLast ?? 0.0) * (1000.0 / plxMas));
-  if (plxMas === null || vEscape === null) return { kind: 'unknown' };
-  return { kind: 'known', arcsec: (properMotionMasyr(ESCAPE_VELOCITY_SAFETY_FACTOR * vEscape, 1000.0 / plxMas) / 1000.0) * baselineYr };
+  const speedKmS = plxMas === null ? null : boundSpeedLimitKmS(e.totalMassMsun, e.pair.pair.rhoLast, plxMas);
+  if (plxMas === null || speedKmS === null) return { kind: 'unknown' };
+  return { kind: 'known', arcsec: (properMotionMasyr(speedKmS, 1000.0 / plxMas) / 1000.0) * baselineYr };
 }
 
 /** The two measures' errors, each θ's growing with the separation. */

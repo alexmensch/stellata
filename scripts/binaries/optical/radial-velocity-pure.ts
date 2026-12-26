@@ -1,6 +1,6 @@
 // The radial-velocity witness: two Gaia velocities too far apart for the pair's own gravity. See README.md#radial-velocity.
 
-import { ESCAPE_VELOCITY_SAFETY_FACTOR, escapeVelocityKmS } from './escape-velocity-pure';
+import { boundSpeedLimitKmS } from './escape-velocity-pure';
 import type { PairEvidence } from './evidence-pure';
 import { gaiaFor } from './parallax-sides-pure';
 
@@ -23,12 +23,12 @@ function velocityPair(e: PairEvidence): VelocityPair | null {
   if (p.radialVelocityKmS === null || p.radialVelocityErrorKmS === null || s.radialVelocityKmS === null || s.radialVelocityErrorKmS === null) return null;
   const nearerMas = Math.max(p.parallaxMas ?? 0.0, s.parallaxMas ?? 0.0);
   if (nearerMas <= 0.0) return null;
-  const vEscape = escapeVelocityKmS(e.totalMassMsun, (e.pair.pair.rhoLast ?? 0.0) * (1000.0 / nearerMas));
-  if (vEscape === null) return null;
+  const boundKmS = boundSpeedLimitKmS(e.totalMassMsun, e.pair.pair.rhoLast, nearerMas);
+  if (boundKmS === null) return null;
   return {
     apartKmS: Math.abs(p.radialVelocityKmS - s.radialVelocityKmS),
     errorKmS: Math.hypot(p.radialVelocityErrorKmS, s.radialVelocityErrorKmS),
-    reachKmS: ESCAPE_VELOCITY_SAFETY_FACTOR * vEscape + e.orbitalPmBudgetKmS + RV_COMPANION_ALLOWANCE_KM_S,
+    reachKmS: boundKmS + e.orbitalPmBudgetKmS + RV_COMPANION_ALLOWANCE_KM_S,
   };
 }
 

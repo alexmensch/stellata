@@ -11,6 +11,12 @@ export function escapeVelocityKmS(mTotalMsun: number, rAu: number): number | nul
   return rAu <= 0.0 ? null : CIRCULAR_KM_S_1AU_1MSUN * Math.sqrt((2.0 * mTotalMsun) / rAu);
 }
 
+/** The fastest a pair ρ apart on the sky may read before it is unbound, the safety factor included; null without a measured, positive ρ. */
+export function boundSpeedLimitKmS(mTotalMsun: number, rhoArcsec: number | null, parallaxMas: number): number | null {
+  const vEscape = rhoArcsec === null ? null : escapeVelocityKmS(mTotalMsun, rhoArcsec * (1000.0 / parallaxMas));
+  return vEscape === null ? null : ESCAPE_VELOCITY_SAFETY_FACTOR * vEscape;
+}
+
 export function transverseVelocityKmS(dpmMasyr: number, dPc: number): number {
   return KM_S_PER_AU_YR * (dpmMasyr / 1000.0) * dPc;
 }

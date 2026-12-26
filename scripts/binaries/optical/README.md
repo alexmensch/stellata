@@ -34,7 +34,8 @@ scripts/binaries/optical/
                                   El-Badry 2021's table.
   wide-binaries-source.ts         WIDE_BINARIES, that table declared.
   escape-velocity-pure.ts         Escape and transverse velocity, and the
-    (+ test)                      safety factor every velocity test shares.
+    (+ test)                      safety factor every velocity test shares;
+                                  boundSpeedLimitKmS, the two together.
   gaia-gates-pure.ts (+ test)     The both-Gaia and Gaia-against-HIP2
                                   witnesses.
   baseline-motion-pure.ts         baselineDrift and the two witnesses that
