@@ -34,6 +34,13 @@ scripts/catalog/distance/parallax/
                                 reason enum and its row. The parity gate
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
+  own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
+                                as a distance and its error;
+                                comparedParallaxDistances, two of them for a
+                                gap; ownDistanceErrors, it over every record
+                                (#a-records-own-parallax).
+  own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
+    (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
   parked-ledger-tsv.ts          Its codec (PARKED_LEDGER), apart so a module
                                 needing only the enum reaches no file. The
                                 rows are a view of placement lineage's park
@@ -191,6 +198,25 @@ and its distance is zero rather than a parallax. The tier answers with the
 direction, V and spectral cascades' curated tiers too
 ([Curated records](../../record/README.md#curated-records)).
 
+## A record's own parallax
+
+`ownParallaxDistance` is the record's own measurement whichever tier placed
+it: [the smallest error](#the-smallest-error-wins) among its Gaia DR3 parallax,
+calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) and
+flagged or not, its HIP2 one and its V/70A trigonometric one, both above the
+S/N floor (`resolveOwnParallax`), inverted with the error propagated; `null`
+when it has none.
+`comparedParallaxDistances` is two records' own distances for a gap between
+them, two Gaia ones on their common footing
+([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
+system distance coherence weighs its depth gaps by it
+([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
+`build:catalog` writes each record's own error, the inflated one on a Gaia
+parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+the sorted records once promotion has minted every companion; rule 4 of
+[the catalogue invariants](../../validate/invariants/README.md) bounds a
+component's depth by it.
+
 ## Two precision lines, and why only one is a gate
 
 `PARALLAX_SN_FLOOR = 1` and `PARALLAX_LOW_PRECISION_SN = 5` measure different
@@ -268,7 +294,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->383<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->381<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 

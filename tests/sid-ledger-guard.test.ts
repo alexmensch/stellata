@@ -51,11 +51,11 @@ describe.skipIf(!available)('sid ledger guard', () => {
     expect(wrong.map((e) => `${e.event} of sid ${e.sid}: ${e.code}`)).toEqual([]);
   });
 
-  it('retired state carries over from the migrated retirement files, plus the pair rule\'s 48 merges, the identity witness\'s 18, the position moves\' 27, HD 83232\'s 1, the position witness\'s 84, the manifest-bound Stage 2\'s 805 (464 merges, 394 retirements, 53 reinstated), the disposed pair moves\' 3 merges, the refused-parallax deferrals\' 2 merges, and the shared source orders\' 25 retirements, 1 merge and 11 reinstated', () => {
+  it('retired state carries over from the migrated retirement files, plus the pair rule\'s 48 merges, the identity witness\'s 18, the position moves\' 27, HD 83232\'s 1, the position witness\'s 84, the manifest-bound Stage 2\'s 805 (464 merges, 394 retirements, 53 reinstated), the disposed pair moves\' 3 merges, the HIP-only dispositions\' 3 merges and 2 reinstated, the Hipparcos-placed HIPs\' 1 reinstated, the star-to-letter assignment\'s 307 (302 merges, 45 retirements, 40 reinstated), the HIP2-first pair rule and measured-star gate\'s 61 merges and 2 reinstated, and the refused-parallax deferrals\' 2 merges', () => {
     const rows = allEvents();
-    expect(retiredSids(rows).size).toBe(4836);
-    expect(sidSuccessorPairs(rows).length).toBe(4233);
-    expect(new Set(rows.filter((e) => e.event === 'reinstate').map((e) => e.sid)).size).toBe(84);
+    expect(retiredSids(rows).size).toBe(5187);
+    expect(sidSuccessorPairs(rows).length).toBe(4563);
+    expect(new Set(rows.filter((e) => e.event === 'reinstate').map((e) => e.sid)).size).toBe(118);
   });
 
   it('stored same-as edges and the mint lists parse under the designation grammar', () => {

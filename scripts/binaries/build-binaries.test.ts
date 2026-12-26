@@ -25,8 +25,10 @@ import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
+import { ascending } from '../../src/astro-core/order-pure';
+import { holdsAsOwn, primaryLetter } from './resolve/assignment/letters-pure';
+import { addTo, groupBy } from '../util/map-buckets-pure';
 import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term/magnitude-term';
-
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
 
@@ -73,6 +75,37 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('finds every id it would weigh in the committed astrometry request or the magnitude pull', async () => {
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
     expect([...astrometryRequestIds(r, c.indices)].filter((id) => !requested.has(id))).toEqual([]);
+  });
+
+  it('marks no copy of a star its named letter does not hold', () => {
+    const sides = r.pairs.flatMap((p) => [p.primary, p.secondary]);
+    const bySystem = groupBy(sides, (c) => c.wdsId);
+    const orphans = sides.flatMap((c) => (['gaia', 'hip'] as const).filter((id) => {
+      const origin = c[id]?.origin;
+      return origin?.kind === 'inherited' && origin.how === 'blend'
+        && !bySystem.get(c.wdsId)!.some((d) => holdsAsOwn(d.component, origin.from) && d[id]?.value === c[id]!.value);
+    }).map((id) => `${c.wdsId} ${c.component} ${id}`));
+    expect(orphans).toEqual([]);
+  });
+
+  it('binds no star as the own of two letters, but the ones no witness decides', () => {
+    const owners = (id: 'gaia' | 'hip') => {
+      const letters = new Map<string, Set<string>>();
+      for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+        if (c[id]?.origin.kind === 'own') addTo(letters, `${c.wdsId} ${c[id].value}`, primaryLetter(c.component));
+      }
+      return [...letters].filter(([, held]) => [...held].some((a) => [...held].some((b) => !holdsAsOwn(a, b)))).map(([star]) => star).sort();
+    };
+    expect(owners('gaia')).toEqual(['20315+3347 1863898674120773760']);
+    expect(owners('hip')).toEqual(['06003-3102 28442', '08554+7048 43820', '11182+3132 55203', '20315+3347 101262']);
+  });
+
+  it('gives each HIP to one Gaia source, but the four no witness decides', () => {
+    const sources = new Map<number, Set<string>>();
+    for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+      if (c.hip?.origin.kind === 'own' && c.gaia?.origin.kind === 'own') addTo(sources, c.hip.value, c.gaia.value);
+    }
+    expect([...sources].filter(([, s]) => s.size > 1).map(([hip]) => hip).sort(ascending)).toEqual([20995, 28442, 43820, 55203]);
   });
 
   it('meets every row of the spot-check ground truth', () => {

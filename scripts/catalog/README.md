@@ -7,7 +7,7 @@ Stellarium → `public/catalog.bin.<i>` transport chunks +
 `public/catalog-manifest.json` + `public/constellations.json` +
 `public/search-index.json` + `public/constellation-boundaries.json` +
 `public/system-membership.json`, plus the
-build-only `build/catalog-row-index-map.json` and `build/catalog-pair-ends.json` ([What ships](../README.md#what-ships)).
+build-only `build/catalog-row-index-map.json`, `build/catalog-pair-ends.json` and `build/own-distance-errors.tsv` ([What ships](../README.md#what-ships)).
 Run via `pnpm run build:catalog`.
 
 Membership is `data/membership/membership-manifest.tsv` less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks,
@@ -246,6 +246,9 @@ placement's and promotion's from this run.
 New ledger rows and events land in the catalogue's partition with the rest
 of the outputs (`registryTexts`), and allocation's lineage beside the other stages';
 its fold over its row codes is the count snapshot's `allocation` stage. A
+build that mints or settles any SID counts those changes; the next build,
+reading the ledger it wrote, counts none. Run `pnpm run build:catalog
+--update-snapshots` a second time before committing, or CI's rebuild differs. A
 failed allocation — an orphan no decision explains, a new record no stage
 admits — throws before anything is staged, so nothing lands.
 `scripts/sid/README.md` carries the review side.

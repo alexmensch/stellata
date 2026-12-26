@@ -19,11 +19,12 @@ import {
   type BindingCandidates,
   type PositionEvidence,
 } from './binding-derivation-pure';
+import { NO_MEASURED_POSITIONS } from './measured-positions-fixture';
 import { printedVOf } from '../../photometry/photometry-fixture';
-import { heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
+import { contestedBy, derivationOutcomes, heldMoreThanOnce, requireNoPositionCollision } from './binding-outcomes-pure';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
-const NO_POSITIONS: PositionEvidence = { hipparcos: () => null, gaia: () => null, keptNearHip: new Map() };
+const NO_POSITIONS: PositionEvidence = { ...NO_MEASURED_POSITIONS, keptNearHip: new Map() };
 
 const simbadBySourceId = new Map<string, SimbadXids>([
   ['100', { oid: 0, hip: 10, tyc: '1-1-1', gj: null }],
@@ -264,10 +265,11 @@ describe('deriveBinding', () => {
     const blend = bindingEvidence(new Map([['900', 6.63]]), null, printedVOf({ hip: new Map([[90, 4.98]]) }));
     const index = indexSimbadSources(new Map([['900', { oid: 0, hip: 90, tyc: null, gj: null }]]), []);
     const hip90 = { raDeg: 83.81588707, decDeg: -5.38727971 };
-    const at = (raDeg: number, decDeg: number): PositionEvidence => ({
+    const at = (raDeg: number, decDeg: number, hipCrossMatch: string | null = null): PositionEvidence => ({
       hipparcos: (hip) => (hip === 90 ? hip90 : null),
       gaia: (id) => (id === '900' ? { raDeg, decDeg, pmRaMasyr: 1.3552, pmDecMasyr: 0.2501, refEpoch: 2016 } : null),
       keptNearHip: new Map(),
+      hipCrossMatch: (hip) => (hip === 90 ? hipCrossMatch : null),
     });
     const derive = (positions: PositionEvidence) => deriveBinding(
       candidates({ simbad: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, blend, index, positions),
@@ -309,6 +311,52 @@ describe('deriveBinding', () => {
       const d = deriveBinding(candidates({ simbad: '900' }), gate);
       expect(d).toMatchObject({ sourceId: null, rescue: null, identity: null });
       expect(d.rejected).toEqual([{ sourceId: '900', via: ['simbad'], reason: 'sibling' }]);
+    });
+
+    describe('the HIP\'s measured star', () => {
+      const xids = parseSimbadWdsXidsTsv(columnTable(FROM, [
+        'wds_id\tcomponent\tgaia_source_id\thip',
+        '00009+0000\tA\t800\t',
+        '00009+0000\tB\t900\t',
+      ].join('\n')));
+      const system = bindingEvidence(new Map([['800', 5.0], ['900', 5.2]]), xids, printedVOf({ hip: new Map([[90, 4.98]]) }));
+      const none = indexSimbadSources(new Map(), []);
+
+      it('passes the sibling arm where Gaia\'s HIP cross-match lands on the HIP\'s own position', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
+        expect(gate.measured).toBe('900');
+        const d = deriveBinding(candidates({ hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: '900', rescue: null, siblingOverruled: '900', rejected: [] });
+      });
+
+      it('never outranks a candidate that passes on its own', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.815945223, -5.387314083, '900'));
+        const d = deriveBinding(candidates({ tyc: '800', hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: '800', siblingOverruled: null });
+      });
+
+      it('records the winner it let through, and only the winner', () => {
+        const at0 = at(83.815945223, -5.387314083, '900');
+        const won = deriveBinding(candidates({ hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
+        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-measured'))
+          .toEqual([{ key: 'k', outcome: { kind: 'sibling-measured', subject: 'spine', sourceId: '900' } }]);
+        const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
+        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-measured')).toEqual([]);
+        expect(contestedBy(lost)).toBe('runner-up');
+      });
+
+      it('names no measured star where Gaia publishes no proper motion to carry it back by', () => {
+        const noMotion: PositionEvidence = { ...at(83.815945223, -5.387314083, '900'), gaia: () => null };
+        expect(rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, noMotion).measured).toBeNull();
+      });
+
+      it('leaves the sibling arm standing where the cross-match sits past the tolerance', () => {
+        const gate = rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at(83.8165, -5.3873, '900'));
+        expect(gate.measured).toBeNull();
+        const d = deriveBinding(candidates({ hip: '900' }), gate);
+        expect(d).toMatchObject({ sourceId: null, siblingOverruled: null });
+        expect(d.rejected).toEqual([{ sourceId: '900', via: ['hip'], reason: 'sibling' }]);
+      });
     });
 
     it('has nothing to say where SIMBAD files the HIP under no source', () => {
@@ -384,6 +432,20 @@ describe('the position witness', () => {
     expect(derive({}, 50, near(50, [
       { sourceId: '501', gMag: 10.1, separationArcsec: 0.3 }, { sourceId: '500', gMag: 9.6, separationArcsec: 0.1 },
     ])).position?.witness).toMatchObject({ sourceId: '500', others: 0 });
+  });
+
+  it('takes the star the HIP measured though the magnitude gate refuses it and SIMBAD letters it a companion', () => {
+    const measured: PositionEvidence = {
+      ...near(50, [{ sourceId: '501', gMag: 10.6, separationArcsec: 0.02 }]),
+      hipparcos: () => ({ raDeg: 10, decDeg: 0 }),
+      gaia: () => ({ raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipCrossMatch: () => '501',
+    };
+    const faint = bindingEvidence(new Map([['501', 10.6]]), WDS_XIDS, printedVOf({ hip: new Map([[50, 9.16]]) }));
+    const gate = rowGateEvidence({ tyc: '', hip: '50', gl: '' }, faint, simbad, measured);
+    expect(deriveBinding(candidates({ hip: '501' }), gate)).toMatchObject({
+      sourceId: '501', via: ['hip'], rescue: 'position', siblingOverruled: '501', rejected: [],
+    });
   });
 
   it('leaves a row SIMBAD names a refused source for to the identity witness, confirmed or not', () => {

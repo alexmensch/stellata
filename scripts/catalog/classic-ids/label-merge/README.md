@@ -178,6 +178,13 @@ Scored against the POST-merge assignment, on the designation a value would key
 neither value gaining an owner. A fixpoint, not one pass: withholding one
 proposal can re-expose a value its partner had proposed to vacate.
 
+**A HIP a pair disposition gives to an addition counts as held**
+(`hipsHeldElsewhere`), though no spine record carries it yet: admission hands
+it to the addition after this merge runs
+([Disposing a queued pair](../../membership/merge-derivation/README.md#disposing-a-queued-pair)).
+Without it the overlay re-adds the HIP to the record the disposition took it
+off — 36 Oph A, whose source's CNS5 row names HIP 84405.
+
 ## Curated overrides, and what does NOT belong in them
 
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —

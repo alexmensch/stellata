@@ -14,6 +14,7 @@ import { makeStar } from '../parse/star-fixture';
 import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
+import { ownParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { HIP2 } from '../sources/hip2-source';
 import { hip2AstrometryRow } from '../sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -510,6 +511,28 @@ describe('systemCoherenceVerdicts', () => {
     expect(second.anchor.idx).toBe(1);
     expect(second.anchorPc).toBe(Math.sqrt(b.x * b.x + b.y * b.y + b.z * b.z));
     expect(Math.sqrt(c.x * c.x + c.y * c.y + c.z * c.z)).toBeCloseTo(second.anchorPc, 12);
+  });
+
+  it('weighs two Gaia parallaxes on their common footing: HIP 52469 at G 5.09 takes neither step HIP 52498 takes', () => {
+    const fit = { kind: 'five-parameter' } as const;
+    const a = gaiaRow({
+      parallaxMas: 27.0493, parallaxErrorMas: 0.0665, gMag: 5.087954, ruwe: 0.8564, eclLatDeg: 34.896223,
+      solution: { ...fit, nuEffUsedInAstrometry: 1.6412 },
+    });
+    const b = gaiaRow({
+      parallaxMas: 27.2631, parallaxErrorMas: 0.0255, gMag: 7.157402, ruwe: 1.1275, eclLatDeg: 34.935359,
+      solution: { ...fit, nuEffUsedInAstrometry: 1.579 },
+    });
+    const src = sources({ gaiaAstrometry: new Map([['1', a], ['2', b]]) });
+    const stars = [star({ gaiaSourceId: '1', x: 1000 / a.parallaxMas! }), star({ gaiaSourceId: '2', x: 1000 / b.parallaxMas! })];
+    const [calibratedA, calibratedB] = stars.map((x) => ownParallaxDistance(x, src)!);
+    expect(Math.abs(calibratedA.distPc - calibratedB.distPc))
+      .toBeGreaterThan(COHERENCE_RADIAL_SIGMA * Math.hypot(calibratedA.sigmaPc, calibratedB.sigmaPc));
+    const [verdict] = systemCoherenceVerdicts([
+      pairRow({ systemId: '10435+4612-AB', comp: 'A', gaiaSourceId: '1' }),
+      pairRow({ systemId: '10435+4612-AB', comp: 'B', gaiaSourceId: '2', orbitRole: 'secondary' }),
+    ], enterPhase('walked', stars), src);
+    expect(verdict).toMatchObject({ kind: 'coherent', members: [{ kind: 'snapped' }] });
   });
 
   it('cites the Bailer-Jones row for that tier, and no row for an inherited anchor', () => {

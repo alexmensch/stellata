@@ -17,12 +17,13 @@ import type { ManifestStar } from '../load/manifest-stars-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import type { ComponentSpectralSources, LitIndices } from '../components/component-light';
 import { printedVLookups } from '../../catalog/photometry/v-magnitude-pure';
-import { buildIndices, type CcdmIndex } from '../load/indices-pure';
+import { buildIndices, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow, gaia5pRow } from '../load/load-fixture';
 import type { MscPairKey, MscPairMags } from '../load/msc-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
-import { splitComponents, type WdsPair } from '../../wds/wds-pure';
+import { splitComponents, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
+import { stage2Binder } from './resolve-pairs';
 import { componentsOf, resolveViaOf, valueOf, type Bound, type DecomposedPair, type GaiaBinding, type ResolvedComponent } from './components-pure';
 import { OWN, type GaiaVia, type IdOrigin } from '../multiples-record-pure';
 import { ARCSEC_PER_DEG } from '../../../src/astro-core/astronomy-constants';
@@ -30,6 +31,7 @@ import { pushTo } from '../../util/map-buckets-pure';
 import type { ComponentKey } from '../component-tokens-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { calibrateGaiaRows, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmIndex {
   const hipToCcdm = new Map<number, string>();
@@ -44,6 +46,9 @@ export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmI
 export function indices(over: {
   athyg?: readonly AthygRow[];
   hipToGaia?: ReadonlyMap<number, string>;
+  hipMatchArcsec?: ReadonlyMap<number, number>;
+  /** A bare letter is an entry printing no ρ / θ. */
+  hipReferenceComponent?: ReadonlyMap<number, string | ReferenceComponent>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
   manifestDesignations?: Partial<ManifestDesignations>;
@@ -71,6 +76,8 @@ export function indices(over: {
     athyg: over.athyg ?? [],
     hip2: over.hip2 ?? new Map(),
     hipToGaia: over.hipToGaia ?? new Map(),
+    hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
+    hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
@@ -235,4 +242,12 @@ export function biSystem(rows: readonly BiRow[], wdsId = BI_WDS): DecomposedPair
 
 export function astrometryMap(rows: readonly GaiaAstrometryRow[]): Map<string, CalibratedGaiaRow> {
   return calibrateGaiaRows(rows.map((r) => [r.ref.row, r] as const));
+}
+
+/** A Stage 2 binder over these rows and indices, and the refusals it records; no rows, no geometry: every star undecided and admitted. */
+export function binderOver(
+  pairs: readonly WdsPair[] = [], idx: IdentifierIndices = indices(),
+  xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(), orb6: readonly Orb6Entry[] = [],
+) {
+  return stage2Binder({ pairs, orb6, indices: idx, simbadWdsXids: xids });
 }
