@@ -43,6 +43,11 @@ describe('readFitsTable', () => {
     expect(table.kind === 'table' && table.rows).toEqual([[null, null, '0'], ['1', '2', '3']]);
   });
 
+  it('writes a double displayed at D25.18 as the shortest digits that read back to it (El-Badry\'s R)', () => {
+    const table = readFitsTable(fitsBytes([{ name: 'R', form: 'D', tdisp: 'D25.18' }], [[2.689553596809509e-8]]));
+    expect(table.kind === 'table' && table.rows[0]).toEqual(['2.689553596809509e-08']);
+  });
+
   it('refuses a display format it does not read', () => {
     expect(() => readFitsTable(fitsBytes([{ name: 'x', form: 'D', tdisp: 'E12.5' }], [[1]]))).toThrow(/TDISP "E12.5"/);
   });

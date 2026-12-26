@@ -28,6 +28,7 @@ export const DATA_FILES = {
   mscComponents: 'data/msc/msc_components.tsv',
   tycho2Main: 'data/tycho2/tycho2_main.tsv',
   tycho2Suppl1: 'data/tycho2/tycho2_suppl1.tsv',
+  wideBinaries: 'data/wide-binaries/wide_binaries.tsv',
   astrometryRequest: 'data/gaia/gaia_astrometry_source_id_request.tsv',
   multiples: 'data/binaries/multiples.tsv',
   gaiaHipXmatch: 'data/gaia/gaia_dr3_hip_xmatch.tsv',

@@ -2,8 +2,11 @@
 // /data/papers/index.md#lieske1979) angles near epoch, and the long-term model of Vondrák 2011
 // (/data/papers/index.md#vondrak2011) for the model-clock span. See README.md#precessionts.ts.
 
-import { ARCSEC_TO_RAD, DAYS_PER_JULIAN_YEAR, J2000_JD } from './astronomy-constants';
+import { pyMod } from './angles';
+import { ARCSEC_TO_RAD, DAYS_PER_JULIAN_YEAR, J2000_JD, RAD_TO_DEG } from './astronomy-constants';
 import {
+  dot,
+  equatorialTangentBasis,
   raDecFromUnitVector,
   unitVectorFromRaDec,
   type SkyPosition,
@@ -103,6 +106,15 @@ export function unprecessDirection(rotation: Rotation3, v: UnitVector): UnitVect
     y: m01 * v.x + m11 * v.y + m21 * v.z,
     z: m02 * v.x + m12 * v.y + m22 * v.z,
   };
+}
+
+const POLE: UnitVector = { x: 0, y: 0, z: 1 };
+
+/** A position angle measured from the north of the rotation's epoch, at J2000 `pos`, as one from J2000's north. */
+export function positionAngleToJ2000(rotation: Rotation3, pos: SkyPosition, paDeg: number): number {
+  const { east, north } = equatorialTangentBasis(pos.raDeg, pos.decDeg);
+  const poleOfDate = unprecessDirection(rotation, POLE);
+  return pyMod(paDeg + Math.atan2(dot(poleOfDate, east), dot(poleOfDate, north)) * RAD_TO_DEG, 360);
 }
 
 // Vondrák 2011 (/data/papers/index.md#vondrak2011) + 2012

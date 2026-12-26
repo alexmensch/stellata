@@ -1,0 +1,27 @@
+// What one pair's witnesses may read, and what a witness may answer. See README.md#what-each-pair-is-classified-on.
+
+import type { PairAstrometry } from '../astrometry/routes-pure';
+import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
+import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { IdentifierIndices } from '../load/indices-pure';
+import type { PairOrbit } from '../orbits/select-orbit-pure';
+import type { DecomposedPair } from '../resolve/components-pure';
+import type { SubPairMotion } from './pm-budget-pure';
+import type { WideBinaries } from './wide-binary-pure';
+
+export type Answer = 'physical' | 'optical';
+/** `silent`: no data, or data too weak to say. */
+export type Testimony = Answer | 'silent';
+
+export interface PairEvidence {
+  readonly pair: DecomposedPair;
+  readonly orbit: PairOrbit;
+  readonly astrometry: PairAstrometry;
+  readonly systemParallax: Parallax | null;
+  readonly systemPm: StatedProperMotion | null;
+  readonly totalMassMsun: number;
+  readonly subPairMotion: SubPairMotion;
+  readonly curatedRejection: boolean;
+  readonly wideBinaries: WideBinaries;
+  readonly indices: IdentifierIndices;
+}

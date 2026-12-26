@@ -52,7 +52,7 @@ fails to compile, naming it.
 from the stage's lines ([Binding lineage](../resolve/README.md#binding-lineage),
 [Pairs lineage](../README.md#pairs-lineage)), beside `filed`'s checked
 blocks. The `pairs` block is the one pin for the duplicate rows, the
-deferred blanks, every Stage 5 optical tag and the position-less drops; no
+deferred blanks, every Stage 5 tag and disagreement and the position-less drops; no
 `stageNCounts` returns a key for them.
 
 A rate with an empty denominator is `no-denominator`, never 0

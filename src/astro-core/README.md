@@ -86,6 +86,8 @@ Each has its own README.
   poles. `directionAtEpoch` is the one proper-motion propagation, that
   move by μ·Δt, taking a `ProperMotion` whose μ_α* is already cos
   δ-applied; either component missing returns the position unmoved.
+  `StatedProperMotion` is one with both components, as the binaries and WDS
+  rows spell it.
   <a id="proper-motion-accuracy"></a>Its accuracy budget: no radial
   velocity, so perspective acceleration (≤0.15″ worst case) is omitted, and
   under 0.002″ error at Barnard's-scale proper motion over the 24.75-yr
@@ -152,7 +154,9 @@ Each has its own README.
     polynomials: right for the 125 years back to B1875, arcminutes off at
     the model clock's bounds. `besselianEpochToJd`'s Julian sibling,
     `jdOfJulianYear`, and its inverse `julianYearOfJd` are the one spelling
-    of a Julian epoch year as a JD and back.
+    of a Julian epoch year as a JD and back. `positionAngleToJ2000` turns a
+    position angle measured from the north of date (WDS states its θ so) to
+    J2000's: up to 1° since 1830 at the equator, over 10° at dec 85.
   - **[Vondrák 2011](/data/papers/index.md#vondrak2011)** — `longTermEclipticPole` /
     `longTermEquatorPole` / `longTermEquinox` and the two frames they
     build (`longTermEclipticRotationFromJ2000`,

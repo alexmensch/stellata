@@ -69,6 +69,7 @@ export function subResolutionPair(
     dateFirst: null,
     thetaFirst: null,
     rhoFirst: null,
+    secondaryPm: null,
   };
 }
 

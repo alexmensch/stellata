@@ -18,6 +18,7 @@ this file carries only the cross-folder policies.
 | [`gaia/`](gaia/README.md) | Gaia DR3 — cross-walks, astrometry, NSS orbits, Apsis, and the `G ≤ 11` magnitude term of membership. |
 | [`hipparcos/`](hipparcos/README.md) | Hipparcos CCDM cross-reference + HIP2 reduction. |
 | [`tycho2/`](tycho2/README.md) | Tycho-2 mean positions + per-star mean epochs, PM, BT/VT — the first-order source for TYC-bearing rows Gaia misses. |
+| [`wide-binaries/`](wide-binaries/README.md) | [El-Badry 2021](/data/papers/index.md#elbadry2021) wide-binary candidates with each pair's chance-alignment ratio. |
 | [`gliese/`](gliese/README.md) | [Gliese 1991](/data/papers/index.md#gliese1991) V/70A printed Johnson V + B−V, spectral type, parallax — the first-order source behind every `mag_src=GJ` cell. |
 | [`gcvs/`](gcvs/README.md) | GCVS 5.1 variable-star catalogue + cross-IDs. |
 | [`wds/`](wds/README.md) | Washington Double Star + ORB6 visual binary orbits. |

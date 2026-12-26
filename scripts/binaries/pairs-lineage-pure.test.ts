@@ -7,7 +7,8 @@ import { mscOrbit } from './load/load-fixture';
 import { nssRow } from './orbits/nss-fixture';
 import { subResolutionPair } from './load/subdivide-pure';
 import { codeEffects } from '../catalog/lineage/reason-codes/reason-codes-pure';
-import { OPTICAL_VIA, type OpticalVia } from './optical/optical-tiers-pure';
+import { judged } from './optical/evidence-fixture';
+import { DISAGREE_TAGS, OPTICAL_VIA, type Judgement } from './optical/witnesses-pure';
 import { PAIRS_CODES, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
 import type { DecomposedPair } from './resolve/components-pure';
 import { decomposed } from './resolve/resolve-fixture';
@@ -39,7 +40,7 @@ const decisions: PairDecisions = {
     ],
   },
   optical: {
-    optical: new Map([[kept, 'gaia_kept'], [placeless, 'mag_heuristic_kept'], [msc, 'orbit_kept'], [nss, 'sep_limit_rejected']]),
+    optical: new Map([[kept, judged('gaia_pair_kept')], [placeless, judged('magnitude_kept')], [msc, judged('fitting_orbit_kept')], [nss, judged('separation_rejected')]]),
   },
   multiples: { droppedNoPosition: [placeless], rows: [] },
 };
@@ -52,14 +53,25 @@ describe('pairsLineageRows', () => {
       ['wds:00003+0003/HO    3/', 'pairs.blank-donor', '', ['orb6:00003+0003/HO    3/Aa,Ab']],
       ['wds:00007+0007/TST   1/', 'pairs.blank-enumerated', '', []],
       [
-        'wds:00001+0001/STF   1/AB', 'pairs.optical.gaia-kept',
+        'wds:00001+0001/STF   1/AB', 'pairs.optical.gaia-pair-kept',
         `{"primary":"A","primary_gaia":"${GAIA}","primary_hip":"hip:71683","secondary":"B"}`, [],
       ],
-      ['wds:00002+0002/BU    2/', 'pairs.optical.mag-heuristic-kept', '{"primary":"A","secondary":"B"}', []],
-      ['msc-orbits:00004+0004/Aab,Ac', 'pairs.optical.orbit-kept', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
-      [`gaia-dr3-nss:${GAIA}`, 'pairs.rejected.sep-limit', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
+      ['wds:00002+0002/BU    2/', 'pairs.optical.magnitude-kept', '{"primary":"A","secondary":"B"}', []],
+      ['msc-orbits:00004+0004/Aab,Ac', 'pairs.optical.fitting-orbit-kept', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
+      [`gaia-dr3-nss:${GAIA}`, 'pairs.rejected.separation', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
       ['wds:00002+0002/BU    2/', 'pairs.unplaced', '{"primary":"A","secondary":"B"}', []],
     ]);
+  });
+
+  it('writes a second row beside the verdict where a witness heard said the opposite, naming every answer', () => {
+    const overruled: Judgement = {
+      decider: { witness: 'motion', answer: 'physical' }, heard: [{ witness: 'wds_flag', answer: 'optical' }, { witness: 'separation', answer: 'optical' }],
+    };
+    const rows = [...pairsLineageRows({ ...decisions, optical: { optical: new Map([[kept, overruled]]) } })].filter((r) => r.key.endsWith('/AB'));
+    expect(rows.map((r) => r.code)).toEqual(['pairs.optical.motion-kept', 'pairs.disagree.motion-over-wds-flag']);
+    expect(rows[1].params).toContain('"motion":"physical"');
+    expect(rows[1].params).toContain('"separation":"optical"');
+    expect(rows[1].params).toContain('"wds_flag":"optical"');
   });
 
   it('writes lines the stage writer accepts, every row an outcome', () => {
@@ -69,14 +81,14 @@ describe('pairsLineageRows', () => {
 });
 
 describe('PAIRS_CODES', () => {
-  it('declares one optical code per Stage 5 tag beside the duplicate, three blank and unplaced codes', () => {
-    expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + 5);
+  it('declares one code per Stage 5 tag and per disagreement beside the duplicate, three blank and unplaced codes', () => {
+    expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + DISAGREE_TAGS.length + 5);
   });
 
   it('folds one row per decision, a position-less pair counted under its tag and unplaced both', () => {
     const counts = foldStageLines(PAIRS_CODES, pairsLineageLines(decisions));
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(9);
-    expect([counts['pairs.optical.mag-heuristic-kept'], counts['pairs.unplaced']]).toEqual([1, 1]);
+    expect([counts['pairs.optical.magnitude-kept'], counts['pairs.unplaced']]).toEqual([1, 1]);
   });
 
   it('reaches the count snapshot with a newly declared code', () => {
@@ -101,12 +113,12 @@ describe('pairsIdentity', () => {
   const rejected = pairIn('00008+0008', 'STF   8', 'AB');
   const truncated = pairIn('00009+0009', 'STF   9', 'Aa1,2');
   type Row = PairDecisions['multiples']['rows'][number];
-  const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, OpticalVia>, droppedNoPosition: readonly DecomposedPair[] = []) => (
+  const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, Judgement>, droppedNoPosition: readonly DecomposedPair[] = []) => (
     pairsIdentity({ optical: { optical }, multiples: { droppedNoPosition, rows } }).map((r) => [r.key, r.designations])
   );
 
   it('names each side of a rejected pair no multiples.tsv row composes, keyed on the pair', () => {
-    expect(identityOf([], new Map([[rejected, 'gaia_rejected'], [kept, 'gaia_kept']]))).toEqual([
+    expect(identityOf([], new Map([[rejected, judged('gaia_pair_rejected')], [kept, judged('gaia_pair_kept')]]))).toEqual([
       ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-A', 'synth:00008+0008-B']],
     ]);
   });
@@ -114,37 +126,37 @@ describe('pairsIdentity', () => {
   it('leaves out a side a kept pair still ships, and a pair with no side left', () => {
     const a: Row = { systemId: '00008+0008-AC', comp: 'A', orbitRole: 'primary' };
     const b: Row = { systemId: '00008+0008-BD', comp: 'B', orbitRole: 'primary' };
-    expect(identityOf([a], new Map([[rejected, 'sep_limit_rejected']]))).toEqual([
+    expect(identityOf([a], new Map([[rejected, judged('separation_rejected')]]))).toEqual([
       ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-B']],
     ]);
-    expect(identityOf([a, b], new Map([[rejected, 'sep_limit_rejected']]))).toEqual([]);
+    expect(identityOf([a, b], new Map([[rejected, judged('separation_rejected')]]))).toEqual([]);
   });
 
   it('names each side of a pair no stage could place, unless a row composes it', () => {
     const noPosition = pairIn('00008+0008', 'STF  80', 'AC');
     const a: Row = { systemId: '00008+0008-_A', comp: 'A', orbitRole: 'standalone' };
-    expect(identityOf([a], new Map([[noPosition, 'mag_heuristic_kept']]), [noPosition])).toEqual([
+    expect(identityOf([a], new Map([[noPosition, judged('magnitude_kept')]]), [noPosition])).toEqual([
       ['wds:00008+0008/STF  80/AC', ['synth:00008+0008-C']],
     ]);
   });
 
   it('parks a side both a rejected and an unplaced pair name, carrying it under each', () => {
     const noPosition = pairIn('00008+0008', 'STF  80', 'AC');
-    expect(identityOf([], new Map([[rejected, 'gaia_rejected'], [noPosition, 'mag_heuristic_kept']]), [noPosition])).toEqual([
+    expect(identityOf([], new Map([[rejected, judged('gaia_pair_rejected')], [noPosition, judged('magnitude_kept')]]), [noPosition])).toEqual([
       ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-A', 'synth:00008+0008-B']],
       ['wds:00008+0008/STF  80/AC', ['synth:00008+0008-A', 'synth:00008+0008-C']],
     ]);
-    expect([PAIRS_CODES.declarations.unplaced.effect, PAIRS_CODES.declarations['rejected.gaia'].effect]).toEqual(['park', 'retire']);
+    expect([PAIRS_CODES.declarations.unplaced.effect, PAIRS_CODES.declarations['rejected.gaia-pair'].effect]).toEqual(['park', 'retire']);
   });
 
   it('keys a truncated secondary on its canonical letter, as promotion does', () => {
-    expect(identityOf([], new Map([[truncated, 'mag_heuristic_rejected']]))).toEqual([
+    expect(identityOf([], new Map([[truncated, judged('magnitude_rejected')]]))).toEqual([
       ['wds:00009+0009/STF   9/Aa1,2', ['synth:00009+0009-Aa1', 'synth:00009+0009-Aa2']],
     ]);
     const shipped: Row[] = [
       { systemId: '00009+0009-Aa1,2', comp: 'Aa1', orbitRole: 'primary' },
       { systemId: '00009+0009-Aa1,2', comp: '2', orbitRole: 'secondary' },
     ];
-    expect(identityOf(shipped, new Map([[truncated, 'mag_heuristic_rejected']]))).toEqual([]);
+    expect(identityOf(shipped, new Map([[truncated, judged('magnitude_rejected')]]))).toEqual([]);
   });
 });

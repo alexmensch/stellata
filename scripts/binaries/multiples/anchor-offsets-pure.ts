@@ -5,7 +5,7 @@ import {
   type AnchorRankStep, type ComponentKey,
 } from '../component-tokens-pure';
 import type { MscLookup } from '../load/msc-pure';
-import { OPTICAL_VIA_PROPERTIES, type OpticalVia } from '../optical/optical-tiers-pure';
+import { keeps, type Judgement } from '../optical/witnesses-pure';
 import { pySum } from '../python-float-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { addEdge, addNewestEdge, pairVector, walk, type Edge } from '../resolve/binding-audit/binding-audit-pure';
@@ -128,16 +128,16 @@ function getOrSet<K, V>(map: Map<K, V>, key: K, make: () => V): V {
 
 /** README.md#what-each-column-carries */
 export function computeAnchorOffsets(
-  pairs: readonly DecomposedPair[], optical: ReadonlyMap<DecomposedPair, OpticalVia>, msc: MscLookup,
+  pairs: readonly DecomposedPair[], optical: ReadonlyMap<DecomposedPair, Judgement>, msc: MscLookup,
 ): AnchorOffsets {
   const kept = new Map<string, GeomAdj>();
   const rejected = new Map<string, GeomAdj>();
   const proxy = new Map<string, GeomAdj>();
   const siblings = new Map<ComponentKey, SiblingAdj>();
-  const keptBySystem = groupBy(pairs.filter((p) => OPTICAL_VIA_PROPERTIES[optical.get(p)!].physical), (p) => p.pair.wdsId);
+  const keptBySystem = groupBy(pairs.filter((p) => keeps(optical.get(p)!)), (p) => p.pair.wdsId);
   for (const p of pairs) {
     const { wdsId } = p.pair;
-    const isKept = OPTICAL_VIA_PROPERTIES[optical.get(p)!].physical;
+    const isKept = keeps(optical.get(p)!);
     const pTok = p.primary.component;
     const sTok = canonicalCompLetter(pTok, p.secondary.component);
     const parent = parentComponentToken(pTok);

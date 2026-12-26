@@ -46,6 +46,14 @@ describe('parseWdsSumm', () => {
     expect(sourceRowRefText(pr.origin)).toBe(`wds:00000+7530/A  1248/${pr.components}`);
   });
 
+  it('reads the secondary\'s printed motion in mas/yr, a P-coded row\'s from arcsec per century, and zeroes as no value', () => {
+    const motionOf = (cells: string, codes = 'N   ') => parseWdsSumm(`${withCells(withCells(WDS_LINE, 89, cells), 107, codes)}\n`, SUMM_FIXTURE)[0].secondaryPm;
+    expect(motionOf('+017-047')).toEqual({ pmraMasyr: 17, pmdecMasyr: -47 });
+    expect(motionOf('-001+001', 'NU P')).toEqual({ pmraMasyr: -10, pmdecMasyr: 10 });
+    expect(motionOf('+000+000')).toBeNull();
+    expect(motionOf('        ')).toBeNull();
+  });
+
   it('founds every row of one key on one group carrying each of its lines', () => {
     const other = withCells(WDS_LINE, 17, 'AC   ');
     const [first, second, third] = parseWdsSumm(`${WDS_HEADER_BLOCK}${WDS_LINE}\n${other}\n${WDS_LINE}\n`, SUMM_FIXTURE);

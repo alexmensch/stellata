@@ -3,7 +3,8 @@
 `build:binaries`: how WDS pairs cross-match against ORB6 + the membership
 manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
 astrometry, the magnitude pull) + SIMBAD WDS cross-IDs + SIMBAD
-per-component spectra + Tokovinin's Multiple Star Catalog (MSC) to produce
+per-component spectra + Tokovinin's Multiple Star Catalog (MSC) +
+[El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide binaries to produce
 `data/binaries/multiples.tsv`, and how `build:binaries-runtime` turns that
 into `public/binaries.bin`. The science of *why* the choices are made (Gaia
 DR3 parallax bias, NSS detectability regimes, HIP2 long-baseline
@@ -24,7 +25,7 @@ stage's in its own subfolder's README.
   `scripts/catalog/validate/README.md` — the harness localises which
   stage produced the wrong value before you read any stage.
 - You're extending the multi-star pipeline — adding a new astrometry
-  route, a new optical-pair filter tier, or a new SIMBAD-anchored
+  route, a new physical-or-optical witness, or a new SIMBAD-anchored
   cross-ID side-file.
 
 ## The stages
@@ -255,7 +256,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 1. **Binary-system pipeline** (`build-binaries.ts`). Reads WDS + ORB6 +
    the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
    (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
-   cross-IDs + SIMBAD per-component spectra + the MSC. Emits
+   cross-IDs + SIMBAD per-component spectra + the MSC + El-Badry 2021's
+   wide binaries. Emits
    `data/binaries/multiples.tsv` — two rows per kept physical pair, plus
    standalone rows for SIMBAD-known WDS components the pair walk didn't
    reach — with the binding-integrity verdicts
@@ -376,6 +378,7 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
+| `pairs.disagree.<decider>-over-<dissenter>` | a pair a strong Stage 5 witness decided against a lower one, beside its verdict row; `params` name every answer heard ([Disagreements](optical/README.md#disagreements)) |
 | `pairs.unplaced` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row; effect `park` |
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
@@ -394,9 +397,8 @@ and a park outranks a retire
 ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
-`PAIRS_LINEAGE_BUDGET` pins 2.7 MB and 2 s, over both files: 167,851 rows
-(2,384,503 bytes gzipped) and 9,878 identity rows (129,025 bytes), 2,513,528
-bytes in 613 ms, 341 ms of it the baseline (2026-11-16).
+`PAIRS_LINEAGE_BUDGET` pins 2.8 MB and 2 s, over both files: 2,708,745 bytes
+gzipped in 557 ms, 279 ms of it the baseline (2026-12-26).
 
 ## Runtime-pairs lineage
 

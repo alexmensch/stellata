@@ -21,10 +21,10 @@ export type PairOrbit =
 
 export const NO_ORBIT: PairOrbit = Object.freeze({ orbitVia: 'none' });
 
-/** No plausible system is heavier; NSS_SEPARATION_SANITY_RATIO is how far past
+/** No plausible system is heavier; SEPARATION_SANITY_RATIO is how far past
  *  its Kepler a a bound orbit's projected separation may reach. */
 export const MAX_SYSTEM_MASS_MSUN = 150.0;
-export const NSS_SEPARATION_SANITY_RATIO = 3.0;
+export const SEPARATION_SANITY_RATIO = 3.0;
 
 /** a³ = M·P², solar units; null for a non-positive input. */
 export function keplerSemimajorAxisAu(pDays: number, mTotalMsun: number): number | null {
@@ -35,13 +35,13 @@ export function keplerSemimajorAxisAu(pDays: number, mTotalMsun: number): number
 
 /** False only when ρ, the parallax and the period are all known and ρ outruns
  *  the bound: README.md#what-each-route-decides */
-export function nssSeparationConsistent(row: NssOrbitRow, rhoArcsec: number | null, plxMas: number | null): boolean {
+export function separationFitsPeriod(pDays: number | null, rhoArcsec: number | null, plxMas: number | null): boolean {
   if (rhoArcsec === null || rhoArcsec <= 0) return true;
   if (plxMas === null || plxMas <= 0) return true;
-  if (row.period === null) return true;
-  const aMaxAu = keplerSemimajorAxisAu(row.period, MAX_SYSTEM_MASS_MSUN);
+  if (pDays === null) return true;
+  const aMaxAu = keplerSemimajorAxisAu(pDays, MAX_SYSTEM_MASS_MSUN);
   if (aMaxAu === null) return true;
-  return rhoArcsec * (1000.0 / plxMas) <= NSS_SEPARATION_SANITY_RATIO * aMaxAu;
+  return rhoArcsec * (1000.0 / plxMas) <= SEPARATION_SANITY_RATIO * aMaxAu;
 }
 
 /** One pair's orbit rows on file, and its system's parallax. */
@@ -127,7 +127,7 @@ function nssCandidates(
       weigh: () => {
         if (other.gaia !== null && other.gaia.value !== source) return passed('partner_distinct_source');
         if (!nssInRegime(row)) return passed('out_of_regime');
-        if (!nssSeparationConsistent(row, p.pair.rhoLast, plxMas)) return passed('separation_inconsistent');
+        if (!separationFitsPeriod(row.period, p.pair.rhoLast, plxMas)) return passed('separation_inconsistent');
         return readable(nssToCanonicalElements(row));
       },
     });

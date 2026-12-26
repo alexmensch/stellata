@@ -218,11 +218,12 @@ then an orbit from the Multiple Star Catalog for pairs too tight to
 resolve.
 
 Most catalogued "doubles" are chance alignments, so every pair runs a
-physical-vs-optical gauntlet: cataloguers' own notes, whether an orbit
-is on file, a hard separation limit (no pair wider than one parsec
-survives the Galaxy's tides), parallax agreement plus relative
-velocity against escape velocity, common-proper-motion tests, and a
-brightness plausibility test. Only pairs judged genuinely bound are kept.
+physical-vs-optical gauntlet, strongest evidence first: whether an orbit is
+on file, whether the two distances are far apart beyond doubt, whether a
+published study calls it a wide binary, whether the two stars have moved
+across the sky together since they were first measured, cataloguers' own
+notes, then weaker tests of distance, velocity and brightness. Only pairs
+judged genuinely bound are kept.
 
 Finally each member is given a brightness and a spectral type from the
 best available source, preferring measured values and being explicit
@@ -324,7 +325,7 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,822<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
+<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,824<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
 those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->1,021<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
@@ -363,7 +364,7 @@ genuinely measured depth (Alpha Centauri and Proxima) survives.
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,683<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->12,657<!-- /count --> addressed by a synthetic key), positioned from the measured
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,372<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->12,561<!-- /count --> addressed by a synthetic key), positioned from the measured
 separation and angle off their primary, and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with
 no defensible brightness source is dropped rather than faked. A

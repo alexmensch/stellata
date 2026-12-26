@@ -1,0 +1,16 @@
+{
+  "inputs": {},
+  "outputs": {
+    "data/wide-binaries/wide_binaries.tsv": "4cd2eb892acf894e8088b0822a417b252e343f36"
+  },
+  "query": "183aaf61430ff9414e61949d569f9656c9e2da18",
+  "answeredBy": [
+    "CfA"
+  ],
+  "release": "VizieR J/MNRAS/506/2269/catalog",
+  "request": "167116f0db54598c32e42ce8faf1d4265b1b34c1",
+  "requestFrom": [
+    "data/gaia/gaia_astrometry_source_id_request.tsv",
+    "data/gaia/gaia_dr3_magnitude_pull.tsv"
+  ]
+}

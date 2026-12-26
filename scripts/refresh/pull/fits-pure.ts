@@ -59,10 +59,15 @@ interface Field {
 
 const BLANK_ENDS = /^[\0 ]+|[\0 ]+$/g;
 
-/** A float's text: at its declared `TDISPn = 'Fw.d'` when it has one, else the shortest digits; any other display format throws. */
+/** An `Ew.d` or `Dw.d` display of this many decimals or more prints every digit a double has. */
+const DOUBLE_DECIMALS = 16;
+
+/** A float's text: at its declared `TDISPn = 'Fw.d'`, else the shortest digits where none is declared or an exponent display holds the whole double; any other display format throws. */
 function floatText(header: Header, n: number, name: string, width: FloatWidth): (value: number) => string {
   const tdisp = header.get(`TDISP${n}`);
   if (tdisp === undefined) return (value) => formatRepr(value, width);
+  const exponent = /^[DE]\d+\.(\d+)$/.exec(tdisp);
+  if (exponent && Number(exponent[1]) >= DOUBLE_DECIMALS) return (value) => formatRepr(value, width);
   const fixed = /^F\d+\.(\d+)$/.exec(tdisp);
   if (!fixed) throw new Error(`FITS column ${name}: TDISP "${tdisp}" is not read`);
   const digits = Number(fixed[1]);

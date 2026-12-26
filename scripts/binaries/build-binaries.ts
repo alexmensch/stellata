@@ -27,6 +27,7 @@ import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
 import { attachStage5, type Stage5Result } from './optical/attach-optical';
+import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
 import { BINDING_CODES, BINDING_LINEAGE_BUDGET, bindingLineageLines } from './resolve/binding-lineage-pure';
@@ -64,7 +65,9 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
-  const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
+  const optical = attachStage5(astrometry, orbits, {
+    indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
+  });
   for (const line of stage5Report(optical)) log(line);
   const multiples = attachStage6(astrometry, orbits, optical, { indices, simbadWdsXids: reference.simbadWdsXids });
   for (const line of stage6Report(multiples)) log(line);

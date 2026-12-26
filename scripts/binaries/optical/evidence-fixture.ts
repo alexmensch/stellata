@@ -1,0 +1,84 @@
+// Test-only: one pair's PairEvidence from the facts a test names.
+
+import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
+import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { wdsPair } from '../../wds/wds-fixture';
+import type { WdsPair } from '../../wds/wds-pure';
+import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry } from '../astrometry/routes-pure';
+import type { Parallax } from '../astrometry/system-anchors-pure';
+import { gaia5pRow } from '../load/load-fixture';
+import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
+import type { OrbitViaOnFile } from '../multiples-record-pure';
+import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
+import { NO_ORBIT } from '../orbits/select-orbit-pure';
+import { nssRow } from '../orbits/nss-fixture';
+import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import type { PairEvidence } from './evidence-pure';
+import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
+
+export const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
+export const plx = (parallaxMas: number, parallaxErrorMas: number | null): Parallax => ({ parallaxMas, parallaxErrorMas });
+export const gaiaRow = (sourceId: string, over: Partial<GaiaAstrometryRow>): GaiaAstrometryRow => gaia5pRow({ sourceId, ...over });
+
+export interface Case {
+  notes?: string;
+  primaryGaia?: string | null;
+  secondaryGaia?: string | null;
+  primaryHip?: number | null;
+  secondaryHip?: number | null;
+  rows?: readonly GaiaAstrometryRow[];
+  hip2?: readonly (readonly [hip: number, plxMas: number, plxErrorMas?: number])[];
+  magPri?: number | null;
+  magSec?: number | null;
+  orbitVia?: OrbitViaOnFile;
+  orbitPeriodDays?: number;
+  rhoLast?: number | null;
+  pair?: WdsPair;
+  systemParallax?: Parallax | null;
+  totalMassMsun?: number;
+  budget?: number;
+  fastBudget?: number;
+  primaryAst?: ComponentAstrometry;
+  secondaryAst?: ComponentAstrometry;
+  systemPm?: PairEvidence['systemPm'];
+  curatedRejection?: boolean;
+  nss?: readonly string[];
+  wideBinaries?: PairEvidence['wideBinaries'];
+}
+
+const ELEMENTS: OrbitElements = {
+  pDays: null, tJd: null, e: null, a: measuredA(null), iRad: null, periastronRad: null, nodeRad: null, q: null,
+};
+
+export function evidence(c: Case = {}): PairEvidence {
+  const pair = c.pair ?? wdsPair({ notes: c.notes ?? '    ', magPri: c.magPri ?? null, magSec: c.magSec ?? null, rhoLast: c.rhoLast === undefined ? 5.0 : c.rhoLast });
+  const side = (gaia: string | null | undefined, hip: number | null | undefined) => ({
+    ...sourced(gaia ?? null), hip: hip ?? null,
+  });
+  return {
+    pair: decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) }),
+    orbit: c.orbitVia === undefined ? NO_ORBIT : { orbitVia: c.orbitVia, elements: { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null } },
+    astrometry: { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY },
+    systemParallax: c.systemParallax ?? null,
+    systemPm: c.systemPm ?? null,
+    totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
+    subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
+    curatedRejection: c.curatedRejection ?? false,
+    wideBinaries: c.wideBinaries ?? new Map(),
+    indices: indices({
+      srcToAstrometry: astrometryMap(c.rows ?? []),
+      hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
+      srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
+    }),
+  };
+}
+
+/** 61 Cyg, whose primary moves 5.2″/yr, measured a century apart. */
+export const sixtyOneCyg = (over: Partial<WdsPair> = {}) => wdsPair({
+  dateFirst: 1900, thetaFirst: 90.0, rhoFirst: 5.0, dateLast: 2000, thetaLast: 90.0, rhoLast: 5.0, magPri: 4.0, magSec: 6.0, ...over,
+});
+
+/** The judgement of a pair one witness decided and no other was heard on, from its tag. */
+export function judged(via: OpticalVia): Judgement {
+  return { decider: { witness: via.replace(/_(kept|rejected)$/, '') as WitnessName, answer: isRejectedVia(via) ? 'optical' : 'physical' }, heard: [] };
+}
