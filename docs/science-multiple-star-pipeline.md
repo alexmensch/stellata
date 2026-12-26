@@ -247,11 +247,9 @@ astronomer-relevant summary:
    physical pair (+ standalone rows for SIMBAD-known components the
    pair walk didn't reach), with explicit per-component provenance
    columns recording which tier of each cascade above decided.
-   Spectral type resolves curated → SIMBAD per-component → MSC
-   pair-side → AT-HYG per-system inherited; mass ratio `q` is the
-   orbit's own where Gaia NSS publishes one, then the ratio of the two
-   stars' line-of-sight velocities, the MSC's masses, both spectral types
-   through the same tables, and the two magnitudes
+   The spectral type comes from
+   [the spectral-type cascade](/scripts/binaries/components/README.md#the-spectral-type-cascade),
+   and the mass ratio `q` from the best source the pair has
    ([The mass ratio](/scripts/binaries/masses/README.md#the-mass-ratio)).
 7. **Assert against the snapshot.** Per-stage counts are pinned in
    `build-binaries-expected.json`; a regression surfaces in the build
