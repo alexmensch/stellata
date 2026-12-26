@@ -25,7 +25,7 @@ bound belongs to its one consumer.
 wide-binary witness reads
 ([What each witness decides](/scripts/binaries/optical/README.md#what-each-witness-decides)).
 A pair missing here says nothing: the catalogue leaves out pairs closer than
-Gaia resolves, many with a further companion, and any past 1 kpc or with a poor
+Gaia resolves, resolved triples, and any past 1 kpc or with a poor
 parallax.
 
 ## Refresh

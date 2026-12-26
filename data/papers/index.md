@@ -602,6 +602,11 @@ MNRAS 506, 2269 · [doi:10.1093/mnras/stab323](https://doi.org/10.1093/mnras/sta
 | the correction is appropriate for isolated, well-fitted sources with 7 < G < 21 |  | verified | p. 19, Sect. 5.4 | “that have ruwe < 1.4, have no comparably bright sources within a few arcsec, and have already had their” |
 | the inflation factors are lower limits |  | verified | p. 19, Sect. 5.5 | “should be interpreted as lower limits” |
 | the correction applies to both 5- and 6-parameter solutions |  | verified | p. 19, Sect. 5.4 | “The correction can be reasonably applied to both 5- and 6-parameter” |
+| the search sample: parallax over 1 mas (a nominal 1 kpc), fractional parallax error under 20%, absolute under 2 mas | ϖ > 1 mas, σ/ϖ < 20% | verified | p. 2, Sect. 2 | “all sources with parallaxes greater than 1 mas” |
+| a pair's two parallaxes must agree within 3σ, or 6σ at close separations where the errors are underestimated | 3σ, 6σ for θ < 4″ | verified | p. 2, Sect. 2 | “significantly underestimated at close angular separations” |
+| a pair's proper motions may differ by its largest orbital motion plus 2σ | Δμ ≤ Δμ_orbit + 2σ | verified | p. 2, Sect. 2, eq. 3 | “due to orbital motion, not identical” |
+| overlapping candidate pairs are removed, genuine resolved triples with them |  | verified | p. 4, Sect. 2.1 | “This removes genuine resolved triples” |
+| both densities are evaluated in seven dimensions, the local sky density among them |  | verified | p. 5, Sect. 3.2 | “parallax difference uncertainty, (4) local sky” |
 | R is the ratio of the chance-alignment density to the candidate density at the pair's place in parameter space, and approximates a chance-alignment probability | not strictly a probability | verified | p. 5, Sect. 3.2, eq. 8 | “R is not strictly a probability” |
 | the high-confidence subset: R < 0.1 corresponds to about 90% bound probability | R < 0.1 ≈ > 90% bound | verified | p. 7, Sect. 3.2 | “this corresponds approximately to > 90% probability of being bound.” |
 
