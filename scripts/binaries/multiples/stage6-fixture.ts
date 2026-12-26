@@ -9,6 +9,7 @@ import type { ComponentKey } from '../component-tokens-pure';
 import type { LitIndices } from '../components/component-light';
 import type { MassType } from '../components/component-spect-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
+import { judged } from '../optical/evidence-fixture';
 import type { OpticalVia } from '../optical/witnesses-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
@@ -60,7 +61,7 @@ export function runStage6(
   return attachStage6(
     stage3,
     { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
-    { optical: new Map(pairs.map((p, i) => [p, specs[i].optical ?? 'wds_flag_kept'])) },
+    { optical: new Map(pairs.map((p, i) => [p, judged(specs[i].optical ?? 'wds_flag_kept')])) },
     { indices: ix, simbadWdsXids: xids },
   );
 }

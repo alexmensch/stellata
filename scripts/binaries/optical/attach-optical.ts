@@ -11,11 +11,11 @@ import type { DecomposedPair } from '../resolve/components-pure';
 import { anchorParallax } from './parallax-sides-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
-import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './witnesses-pure';
+import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, tagOf, type Judgement, type OpticalVia } from './witnesses-pure';
 
 export interface Stage5Result {
   /** One per Stage 3 pair. */
-  readonly optical: ReadonlyMap<DecomposedPair, OpticalVia>;
+  readonly optical: ReadonlyMap<DecomposedPair, Judgement>;
 }
 
 /** What Stage 5 reads besides the stages before it. */
@@ -33,7 +33,7 @@ export function attachStage5(
   const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry, (a, c) => anchorParallax(a, c, indices));
   const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
-  const optical = new Map<DecomposedPair, OpticalVia>();
+  const optical = new Map<DecomposedPair, Judgement>();
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
     const systemParallax = parallaxAnchors.get(wdsId) ?? null;
@@ -54,7 +54,7 @@ export function attachStage5(
 }
 
 export function opticalTally(result: Stage5Result): Record<OpticalVia, number> {
-  return fold(OPTICAL_VIA, result.optical.values(), (v) => v);
+  return fold(OPTICAL_VIA, result.optical.values(), (j) => tagOf(j.decider));
 }
 
 export function opticalRejected(tally: Record<OpticalVia, number>): number {

@@ -7,9 +7,9 @@ import { measured } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import { evidence, gaiaRow, plx, sixtyOneCyg, type Case } from './evidence-fixture';
 import { RADIAL_SEPARATION_SIGMA } from './separation-pure';
-import { judgePair, OPTICAL_REJECT_VIA } from './witnesses-pure';
+import { DISAGREE_TAGS, disagreementOf, judgePair, OPTICAL_REJECT_VIA, tagOf, WITNESSES } from './witnesses-pure';
 
-const classify = (c: Case = {}) => judgePair(evidence(c));
+const classify = (c: Case = {}) => tagOf(judgePair(evidence(c)).decider);
 const fastMoving = (over: Partial<MeasuredAstrometry> = {}): MeasuredAstrometry => measured({ pmraMasyr: 4100, pmdecMasyr: -3200, ...over });
 
 describe('judgePair: curated rejection', () => {
@@ -218,5 +218,56 @@ describe('OPTICAL_REJECT_VIA', () => {
       'curated_rejected', 'parallax_gap_rejected', 'motion_rejected', 'wds_flag_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'radial_velocity_rejected',
       'magnitude_rejected',
     ]);
+  });
+});
+
+describe('the rank', () => {
+  it('is orbit, decisive gap, listing, motion, flag, then the weaker tests', () => {
+    expect(WITNESSES.map(({ name, voice }) => [name, voice])).toEqual([
+      ['curated', 'quiet'],
+      ['fitting_orbit', 'strong'], ['parallax_gap', 'strong'], ['wide_binary', 'strong'], ['motion', 'strong'], ['wds_flag', 'strong'],
+      ['separation', 'dissents'],
+      ['gaia_pair', 'quiet'], ['mixed_parallax', 'quiet'], ['moved_apart', 'quiet'], ['radial_velocity', 'quiet'], ['magnitude', 'quiet'],
+    ]);
+  });
+
+  const SHARED = { parallaxErrorMas: 0.05, pmraMasyr: 4100, pmdecMasyr: -3200 };
+  const side = (id: string, parallaxMas: number) => gaiaRow(id, { ...SHARED, parallaxMas });
+  const farApart = [side('1', 10.0), side('2', 5.0)];
+  const apart = [side('1', 10.0), side('2', 9.7)];
+  const moving: Case = { primaryGaia: '1', secondaryGaia: '2', primaryAst: fastMoving() };
+  const listed = new Map([['1|2', 1e-8]]);
+  const still = (notes: string) => sixtyOneCyg({ notes });
+
+  it.each<[string, Case, string, string | null]>([
+    ['an orbit over a decisive gap', { ...moving, rows: farApart, orbitVia: 'orb6' }, 'fitting_orbit_kept', 'fitting_orbit_over_parallax_gap'],
+    ['a decisive gap over a listing', { ...moving, rows: farApart, wideBinaries: listed }, 'parallax_gap_rejected', 'parallax_gap_over_wide_binary'],
+    ['a decisive gap over motion', { ...moving, rows: farApart, pair: still('    ') }, 'parallax_gap_rejected', 'parallax_gap_over_motion'],
+    ['a listing over the flag', { ...moving, rows: apart, wideBinaries: listed, pair: still('U   ') }, 'wide_binary_kept', 'wide_binary_over_wds_flag'],
+    ['motion over the flag', { ...moving, rows: [side('1', 10.0), side('2', 10.0)], pair: still('U   ') }, 'motion_kept', 'motion_over_wds_flag'],
+    ['the flag over a failed separation limit', { ...moving, rows: apart, notes: 'T   ' }, 'wds_flag_kept', 'wds_flag_over_separation'],
+  ])('puts %s, and says so', (_, c, tag, disagreement) => {
+    const judgement = judgePair(evidence(c));
+    expect([tagOf(judgement.decider), disagreementOf(judgement)]).toEqual([tag, disagreement]);
+  });
+
+  it('names the highest-ranked witness overruled, and hears the rest', () => {
+    const judgement = judgePair(evidence({ ...moving, rows: apart, orbitVia: 'orb6', wideBinaries: listed, pair: still('U   ') }));
+    expect(disagreementOf(judgement)).toBe('fitting_orbit_over_wds_flag');
+    expect(judgement.heard.map(({ witness, answer }) => `${witness} ${answer}`)).toEqual([
+      'wide_binary physical', 'motion physical', 'wds_flag optical', 'separation optical',
+    ]);
+  });
+
+  it('codes nothing where the strong witnesses agree, for a curated rejection, and under a weak decider', () => {
+    expect(disagreementOf(judgePair(evidence({ orbitVia: 'orb6', notes: 'T   ' })))).toBeNull();
+    expect(judgePair(evidence({ curatedRejection: true, orbitVia: 'orb6' })).heard).toEqual([]);
+    expect(judgePair(evidence({ ...moving, rows: apart })).heard).toEqual([]);
+  });
+
+  it('allows a disagreement only between witnesses that can answer oppositely', () => {
+    expect(DISAGREE_TAGS).toHaveLength(13);
+    expect(DISAGREE_TAGS).not.toContain('fitting_orbit_over_wide_binary');
+    expect(DISAGREE_TAGS).not.toContain('parallax_gap_over_separation');
   });
 });

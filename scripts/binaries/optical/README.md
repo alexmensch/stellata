@@ -15,7 +15,9 @@ scripts/binaries/optical/
                                   keeps its pair, and its lineage code's
                                   description), OPTICAL_KEPT_VIA,
                                   OPTICAL_REJECT_VIA, isRejectedVia;
-                                  judgePair, one pair's tag. The curated,
+                                  judgePair, one pair's Judgement, keeps and
+                                  tagOf read off it; DISAGREEMENTS and
+                                  disagreementOf (#disagreements). The curated,
                                   flag, orbit and magnitude tests, one line
                                   each, sit in their entries.
   evidence-pure.ts                PairEvidence, everything a witness may read
@@ -58,12 +60,28 @@ pair gets one. Each entry declares only the answers it can give, and the
 compiler refuses a test that returns another; the tags derive from those
 declarations.
 
+## Disagreements
+
+Each witness has a **voice**. Once a `strong` witness decides a pair, every
+`strong` one under it, and the separation limit (`dissents`), is asked too. Where
+one said the opposite, `disagreementOf` names the pair of them,
+`<decider>_over_<dissenter>`, the highest-ranked dissenter only, and the pairs
+lineage writes `pairs.disagree.*` beside the pair's verdict row, its `params`
+naming every answer heard. The count snapshot pins each such code, so evidence
+that starts to conflict fails the build by name rather than flipping a verdict
+unseen. A `quiet` witness is heard only when it decides, and a curated rejection
+hears nobody.
+
+`DISAGREEMENTS` derives the possible pairs from the rank and from what each
+witness can say. The names carry the rank, so a re-rank drops some: those move
+to a retired list in `../pairs-lineage-pure.ts`, as the retired tiers' codes do.
+
 ## The shape of a result
 
-`Stage5Result.optical` maps each pair to one `OpticalVia` tag. Whether the pair
-is kept is the tag's `physical` property in `OPTICAL_VIA_PROPERTIES`, never a
-second field, so a verdict and its tag cannot disagree; Stage 6 drops the
-pairs whose tag is not physical.
+`Stage5Result.optical` maps each pair to one `Judgement`: the **decider**, the
+witness that answered first and what it said, and the other answers **heard**.
+Whether the pair is kept (`keeps`) and its tag (`tagOf`) are read off the
+decider, so they cannot disagree; Stage 6 drops the pairs not kept.
 
 ## What each pair is classified on
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { pairsIdentity, pairsLineageLines, type PairDecisions } from '../binaries/pairs-lineage-pure';
+import { judged } from '../binaries/optical/evidence-fixture';
 import type { OpticalVia } from '../binaries/optical/witnesses-pure';
-import type { DecomposedPair } from '../binaries/resolve/components-pure';
 import { decomposed } from '../binaries/resolve/resolve-fixture';
 import { wdsPair } from '../wds/wds-fixture';
 import { multiplesRow } from '../catalog/companions/multiples-fixture';
@@ -51,7 +51,7 @@ describe('a synthetic SID whose pair Stage 5 now rejects', () => {
   const pairsStage = (via: OpticalVia, rows: PairDecisions['multiples']['rows']) => {
     const decisions: PairDecisions = {
       reference: { wdsDedup: [], blankRescue: [] },
-      optical: { optical: new Map<DecomposedPair, OpticalVia>([[pair, via]]) },
+      optical: { optical: new Map([[pair, judged(via)]]) },
       multiples: { droppedNoPosition: [], rows },
     };
     return { stage: 'pairs', lines: pairsLineageLines(decisions), identity: pairsIdentity(decisions) };

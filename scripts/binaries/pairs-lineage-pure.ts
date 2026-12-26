@@ -12,13 +12,14 @@ import type { Stage6Result } from './multiples/attach-multiples';
 import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
 import {
-  isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA, OPTICAL_VIA_PROPERTIES, type OpticalVia, type RejectedVia,
+  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA, OPTICAL_VIA_PROPERTIES, tagOf,
+  type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
 import { PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 2_700_000, writeMs: 2_000 };
+export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 2_800_000, writeMs: 2_000 };
 
 type UnpairedBlank = Exclude<BlankRescueOutcome, 'rescued'>;
 
@@ -71,6 +72,7 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),
+  ...taggedCodes('disagree.', DISAGREE_TAGS, (tag) => outcomeCode(DISAGREEMENTS[tag]!)),
   'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', retired('7.3.6')),
   unplaced: outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
 });
@@ -96,6 +98,11 @@ export function pairParams(p: DecomposedPair): LineageParams {
   return { ...sideParams('primary', p.primary), ...sideParams('secondary', p.secondary) };
 }
 
+/** What every witness heard on the pair said, by its name. */
+function answerParams({ decider, heard }: Judgement): LineageParams {
+  return Object.fromEntries([decider, ...heard].map(({ witness, answer }) => [witness, answer]));
+}
+
 function opticalCode(via: OpticalVia) {
   return isRejectedVia(via) ? `rejected.${kebab(rejectionTier(via))}` as const : `optical.${kebab(via)}` as const;
 }
@@ -109,8 +116,11 @@ export function* pairsLineageRows({ reference, optical, multiples }: PairDecisio
     const evidence = d.outcome === 'donor' ? d.donatedTo.map((p) => sourceRowRefText(p.origin)) : [];
     yield stageRow(PAIRS_CODES, sourceRowRefText(d.row.origin), `blank-${d.outcome}`, {}, evidence);
   }
-  for (const [p, via] of optical.optical) {
-    yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), opticalCode(via), pairParams(p), []);
+  for (const [p, judgement] of optical.optical) {
+    const key = sourceRowRefText(p.pair.origin);
+    yield stageRow(PAIRS_CODES, key, opticalCode(tagOf(judgement.decider)), pairParams(p), []);
+    const disagreement = disagreementOf(judgement);
+    if (disagreement !== null) yield stageRow(PAIRS_CODES, key, `disagree.${kebab(disagreement)}`, { ...pairParams(p), ...answerParams(judgement) }, []);
   }
   for (const p of multiples.droppedNoPosition) {
     yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), 'unplaced', pairParams(p), []);
@@ -130,8 +140,8 @@ export function pairsIdentity({ optical, multiples }: Pick<PairDecisions, 'optic
   const named = multiplesSyntheticIds(multiples.rows);
   const unplaced = new Set(multiples.droppedNoPosition);
   const rows: IdentityRow[] = [];
-  for (const [p, via] of optical.optical) {
-    if (!isRejectedVia(via) && !unplaced.has(p)) continue;
+  for (const [p, judgement] of optical.optical) {
+    if (keeps(judgement) && !unplaced.has(p)) continue;
     const departed = [...new Set(sideSyntheticIds(p))].filter((id) => !named.has(id));
     if (departed.length === 0) continue;
     rows.push(identityRow(

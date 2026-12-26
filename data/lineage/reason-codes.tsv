@@ -508,6 +508,19 @@ overlap.inside	overlap	none	outcome	live		7.1.27	A record drawn inside another a
 pairs.blank-deferred	pairs	none	outcome	live		7.1.24	A blank-components row with no ORB6 orbit or SIMBAD cross-ID for its system, left for the full blank → AB ingest.
 pairs.blank-donor	pairs	none	outcome	live		7.1.24	A blank-components row whose measurements an ORB6 orphan pair of its discoverer took; the orphan carries the pair on.
 pairs.blank-enumerated	pairs	none	outcome	live		7.1.24	A blank-components row of a system that already has an AB pair, so promoting it would write the pair twice.
+pairs.disagree.fitting-orbit-over-motion	pairs	none	outcome	live		7.3.6	Stage 5's fitting orbit witness decided the pair against its motion witness, written beside the pair's verdict.
+pairs.disagree.fitting-orbit-over-parallax-gap	pairs	none	outcome	live		7.3.6	Stage 5's fitting orbit witness decided the pair against its parallax gap witness, written beside the pair's verdict.
+pairs.disagree.fitting-orbit-over-separation	pairs	none	outcome	live		7.3.6	Stage 5's fitting orbit witness decided the pair against its separation witness, written beside the pair's verdict.
+pairs.disagree.fitting-orbit-over-wds-flag	pairs	none	outcome	live		7.3.6	Stage 5's fitting orbit witness decided the pair against its wds flag witness, written beside the pair's verdict.
+pairs.disagree.motion-over-separation	pairs	none	outcome	live		7.3.6	Stage 5's motion witness decided the pair against its separation witness, written beside the pair's verdict.
+pairs.disagree.motion-over-wds-flag	pairs	none	outcome	live		7.3.6	Stage 5's motion witness decided the pair against its wds flag witness, written beside the pair's verdict.
+pairs.disagree.parallax-gap-over-motion	pairs	none	outcome	live		7.3.6	Stage 5's parallax gap witness decided the pair against its motion witness, written beside the pair's verdict.
+pairs.disagree.parallax-gap-over-wds-flag	pairs	none	outcome	live		7.3.6	Stage 5's parallax gap witness decided the pair against its wds flag witness, written beside the pair's verdict.
+pairs.disagree.parallax-gap-over-wide-binary	pairs	none	outcome	live		7.3.6	Stage 5's parallax gap witness decided the pair against its wide binary witness, written beside the pair's verdict.
+pairs.disagree.wds-flag-over-separation	pairs	none	outcome	live		7.3.6	Stage 5's wds flag witness decided the pair against its separation witness, written beside the pair's verdict.
+pairs.disagree.wide-binary-over-motion	pairs	none	outcome	live		7.3.6	Stage 5's wide binary witness decided the pair against its motion witness, written beside the pair's verdict.
+pairs.disagree.wide-binary-over-separation	pairs	none	outcome	live		7.3.6	Stage 5's wide binary witness decided the pair against its separation witness, written beside the pair's verdict.
+pairs.disagree.wide-binary-over-wds-flag	pairs	none	outcome	live		7.3.6	Stage 5's wide binary witness decided the pair against its wds flag witness, written beside the pair's verdict.
 pairs.duplicate-row	pairs	none	outcome	live		7.1.24	A WDS summary row repeating another's wds_id, discoverer and components; the more-observed row is kept.
 pairs.no-position	pairs	none	outcome	retired	7.3.6	7.1.24	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.
 pairs.optical.asymm-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5 kept the pair: one side's Gaia parallax agrees with the other's HIP2 anchor.

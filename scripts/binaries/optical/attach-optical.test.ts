@@ -8,7 +8,7 @@ import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { astrometryMap, decomposed, indices } from '../resolve/resolve-fixture';
 import { attachStage5, opticalTally, stage5Rates } from './attach-optical';
-import { OPTICAL_VIA } from './witnesses-pure';
+import { OPTICAL_VIA, tagOf } from './witnesses-pure';
 import { stage5Report } from './stage5-report-pure';
 
 const W = '22039-2451';
@@ -39,8 +39,8 @@ const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }), { p
 
 describe('attachStage5', () => {
   it('budgets A\'s orbital PM from the system\'s tighter AB pair, and rejects the same Δpm without it', () => {
-    expect(run([ac, ab], [1.2, 1.6]).optical.get(ac)).toBe('gaia_pair_kept');
-    expect(run([ac], [1.2]).optical.get(ac)).toBe('gaia_pair_rejected');
+    expect(tagOf(run([ac, ab], [1.2, 1.6]).optical.get(ac)!.decider)).toBe('gaia_pair_kept');
+    expect(tagOf(run([ac], [1.2]).optical.get(ac)!.decider)).toBe('gaia_pair_rejected');
   });
 
   it('tallies every tag, zeros included, and rates the rejections over every pair', () => {

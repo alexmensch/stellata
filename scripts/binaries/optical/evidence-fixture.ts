@@ -14,6 +14,7 @@ import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import { nssRow } from '../orbits/nss-fixture';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import type { PairEvidence } from './evidence-pure';
+import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
 
 export const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
 export const plx = (parallaxMas: number, parallaxErrorMas: number | null): Parallax => ({ parallaxMas, parallaxErrorMas });
@@ -75,3 +76,8 @@ export function evidence(c: Case = {}): PairEvidence {
 export const sixtyOneCyg = (over: Partial<WdsPair> = {}) => wdsPair({
   dateFirst: 1900, thetaFirst: 90.0, rhoFirst: 5.0, dateLast: 2000, thetaLast: 90.0, rhoLast: 5.0, magPri: 4.0, magSec: 6.0, ...over,
 });
+
+/** The judgement of a pair one witness decided and no other was heard on, from its tag. */
+export function judged(via: OpticalVia): Judgement {
+  return { decider: { witness: via.replace(/_(kept|rejected)$/, '') as WitnessName, answer: isRejectedVia(via) ? 'optical' : 'physical' }, heard: [] };
+}

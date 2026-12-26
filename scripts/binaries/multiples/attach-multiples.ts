@@ -8,7 +8,7 @@ import { componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { LitIndices } from '../components/component-light';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, Q_VIA, SPECT_VIA, type MultiplesRecord } from '../multiples-record-pure';
-import { OPTICAL_VIA_PROPERTIES } from '../optical/witnesses-pure';
+import { keeps } from '../optical/witnesses-pure';
 import type { Stage5Result } from '../optical/attach-optical';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import { componentSourceLetters, type DecomposedPair } from '../resolve/components-pure';
@@ -43,7 +43,7 @@ export function attachStage6(
   const emitted = new Set<ComponentKey>();
   const placed: DecomposedPair[] = [];
   for (const p of stage3.pairs) {
-    if (!OPTICAL_VIA_PROPERTIES[stage5.optical.get(p)!].physical) continue;
+    if (!keeps(stage5.optical.get(p)!)) continue;
     const built = pairRows(
       p, stage3.astrometry.get(p)!, orbitOf(stage4, p), systemAnchors.get(p.pair.wdsId) ?? null, ctx,
     );

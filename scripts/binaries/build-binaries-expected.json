@@ -142,6 +142,19 @@
       "pairs.rejected.moved-apart": 239,
       "pairs.rejected.radial-velocity": 480,
       "pairs.rejected.magnitude": 5630,
+      "pairs.disagree.fitting-orbit-over-parallax-gap": 4,
+      "pairs.disagree.fitting-orbit-over-motion": 1,
+      "pairs.disagree.fitting-orbit-over-wds-flag": 22,
+      "pairs.disagree.fitting-orbit-over-separation": 6,
+      "pairs.disagree.parallax-gap-over-wide-binary": 0,
+      "pairs.disagree.parallax-gap-over-motion": 10,
+      "pairs.disagree.parallax-gap-over-wds-flag": 129,
+      "pairs.disagree.wide-binary-over-motion": 1,
+      "pairs.disagree.wide-binary-over-wds-flag": 56,
+      "pairs.disagree.wide-binary-over-separation": 16,
+      "pairs.disagree.motion-over-wds-flag": 90,
+      "pairs.disagree.motion-over-separation": 81,
+      "pairs.disagree.wds-flag-over-separation": 198,
       "pairs.unplaced": 7162
     }
   }
