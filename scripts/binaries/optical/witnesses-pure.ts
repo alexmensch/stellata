@@ -50,10 +50,6 @@ const RANKED = [
   witness('curated', {
     optical: 'Stage 5 rejected the pair: the literature refutes it, listed in data/binaries/optical_pair_rejections.tsv.',
   }, (e) => (e.curatedRejection ? 'optical' : 'silent')),
-  witness('wds_flag', {
-    physical: `Stage 5 kept the pair on a WDS note flag marking it physical (${listed(WDS_NOTES_PHYSICAL_CHARS)}).`,
-    optical: `Stage 5 rejected the pair on a WDS note flag marking it optical (${listed(WDS_NOTES_OPTICAL_CHARS)}).`,
-  }, flagTestimony),
   witness('fitting_orbit', {
     physical: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
   }, (e) => (ORBIT_VIA_PROPERTIES[e.orbitVia].hasElements ? 'physical' : 'silent')),
@@ -67,6 +63,10 @@ const RANKED = [
     physical: 'Stage 5 kept the pair: its first and last WDS measures show the two moving across the sky together.',
     optical: 'Stage 5 rejected the pair: its first and last WDS measures show the primary moving past a star that stayed where it was.',
   }, motionTestimony),
+  witness('wds_flag', {
+    physical: `Stage 5 kept the pair on a WDS note flag marking it physical (${listed(WDS_NOTES_PHYSICAL_CHARS)}).`,
+    optical: `Stage 5 rejected the pair on a WDS note flag marking it optical (${listed(WDS_NOTES_OPTICAL_CHARS)}).`,
+  }, flagTestimony),
   witness('separation', {
     optical: `Stage 5 rejected the pair: its components sit over ${SEPARATION_LIMIT_PC} pc apart in 3D.`,
   }, separationTestimony),

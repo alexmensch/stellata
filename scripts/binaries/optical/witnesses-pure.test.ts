@@ -31,14 +31,14 @@ describe('judgePair: long-baseline motion', () => {
 });
 
 describe('judgePair: wide binary', () => {
-  it('keeps a listed pair over a separation past the limit, and yields to a WDS optical flag', () => {
+  it('keeps a listed pair over a separation past the limit and a WDS optical flag', () => {
     const split: Case = {
       primaryGaia: '1', secondaryGaia: '2', wideBinaries: new Map([['1|2', 1e-8]]),
       rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.05 }), gaiaRow('2', { parallaxMas: 9.7, parallaxErrorMas: 0.05 })],
     };
     expect(classify({ ...split, wideBinaries: new Map() })).toBe('separation_rejected');
     expect(classify(split)).toBe('wide_binary_kept');
-    expect(classify({ ...split, pair: wdsPair({ notes: 'U   ' }) })).toBe('wds_flag_rejected');
+    expect(classify({ ...split, pair: wdsPair({ notes: 'U   ' }) })).toBe('wide_binary_kept');
   });
 });
 
@@ -201,7 +201,7 @@ describe('judgePair: moved apart', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'curated_rejected', 'wds_flag_rejected', 'parallax_gap_rejected', 'motion_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
+      'curated_rejected', 'parallax_gap_rejected', 'motion_rejected', 'wds_flag_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
     ]);
   });
 });

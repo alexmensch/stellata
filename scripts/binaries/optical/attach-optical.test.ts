@@ -57,7 +57,7 @@ describe('attachStage5', () => {
 
   it('logs the cascade, the rate, and no sample line when the separation gate dropped nothing', () => {
     expect(stage5Report(run([ac, ab], [1.2, 1.6]))).toEqual([
-      expect.stringMatching(/^optical-pair cascade: curated_rejected=0, wds_flag_kept=0, .*gaia_pair_kept=2,/),
+      expect.stringMatching(/^optical-pair cascade: curated_rejected=0, fitting_orbit_kept=0, .*gaia_pair_kept=2,/),
       'optical rejected rate: 0.0% (0 / 2)',
     ]);
   });
