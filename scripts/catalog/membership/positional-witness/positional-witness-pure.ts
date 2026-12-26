@@ -182,11 +182,47 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
   };
 }
 
-/** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
-export interface SourceAstrometry extends SkyPosition {
-  refEpoch: number;
+/** Every HIP2 row with a proper motion to carry it by, indexed. */
+export function hip2Near(hip2: ReadonlyMap<number, Hip2AstrometryRow>): HipsNear {
+  const carried = new Map<number, HipparcosAstrometry>();
+  for (const [hip, row] of hip2) {
+    const astrometry = hipparcosAstrometry(row);
+    if (astrometry !== null) carried.set(hip, astrometry);
+  }
+  return hipsNear(carried);
+}
+
+/** The nearest candidate decides only at this fraction of the runner-up's distance or less. */
+export const POSITION_RUNNERUP_FACTOR = 0.5;
+
+/** The one Gaia source a HIP's position names: README.md#the-star-a-hip-names. */
+export interface PlacedSource {
+  sourceId: string;
+  separationArcsec: number;
+}
+
+/** `near` must hold every source within HIPPARCOS_FORWARD_TOLERANCE_ARCSEC: README.md#the-star-a-hip-names. */
+export function placedSource(near: readonly PlacedSource[]): PlacedSource | null {
+  const [first, runnerUp] = [...near].sort((a, b) => ascending(a.separationArcsec, b.separationArcsec));
+  if (first === undefined || !hipparcosNamesSource(first.separationArcsec)) return null;
+  return runnerUp === undefined || first.separationArcsec <= POSITION_RUNNERUP_FACTOR * runnerUp.separationArcsec ? first : null;
+}
+
+/** See README.md#the-star-a-hip-names. */
+export function hipsNearSource(near: HipsNear, source: SkyPosition & { refEpoch: number }, motion: SourceMotion | null): NearHip[] {
+  return motion === null
+    ? near(source, source.refEpoch)
+    : near(skyPositionAtEpoch(source, motion, source.refEpoch, HIPPARCOS_EPOCH_JYEAR), HIPPARCOS_EPOCH_JYEAR);
+}
+
+export interface SourceMotion {
   pmRaMasyr: number;
   pmDecMasyr: number;
+}
+
+/** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
+export interface SourceAstrometry extends SkyPosition, SourceMotion {
+  refEpoch: number;
 }
 
 /** The source carried back to J1991.25, against HIP2's position there: README.md#a-source-against-its-hip. */

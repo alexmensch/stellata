@@ -6,7 +6,7 @@ import { TYCHO2_ICRS_EPOCH, TYCHO2_MEAN_EPOCH, type ObservedPosition } from '../
 import { tycho2Row } from '../../tycho2-fixture';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import {
-  HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC, hipsNear, type NearHip,
+  HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC, hipsNear, hipsNearSource, placedSource, type NearHip,
   hipparcosNamesSource, hipparcosSeparationFromSource, witnessHipparcos, witnessV70a, type WitnessVerdict,
 } from './positional-witness-pure';
 
@@ -195,5 +195,37 @@ describe('hipsNear — HIP2 carried forward to a Gaia epoch', () => {
     ]));
     expect(pair({ raDeg: 0.00005, decDeg: 0 }, 2016).map((h) => h.hip)).toEqual([2, 1]);
     expect(pair({ raDeg: 190, decDeg: 89.99999 }, 2016).map((h) => h.hip)).toEqual([3]);
+  });
+});
+
+describe('placedSource', () => {
+  const near = (...separations: number[]) => separations.map((separationArcsec, i) => ({ sourceId: String(i), separationArcsec }));
+
+  it('names the nearest source inside the tolerance and at most half as far as the next, whatever the order', () => {
+    expect(placedSource(near(0.95, 0.02))).toEqual({ sourceId: '1', separationArcsec: 0.02 });
+    expect(placedSource(near(0.2, 0.4))).toMatchObject({ sourceId: '0' });
+    expect(placedSource(near(0.3))).toMatchObject({ sourceId: '0' });
+  });
+
+  it('names none where two are comparably close, none is close, or there is none', () => {
+    expect(placedSource(near(0.21, 0.4))).toBeNull();
+    expect(placedSource(near(0.41, 5))).toBeNull();
+    expect(placedSource([])).toBeNull();
+  });
+});
+
+describe('hipsNearSource', () => {
+  const hip = { raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDeMasyr: 100 };
+  const near = hipsNear(new Map([[7, hip]]));
+
+  it('carries a source with a proper motion back, so HIP2\'s own motion does not enter', () => {
+    const [hit] = hipsNearSource(near, { raDeg: 10, decDeg: 0, refEpoch: 2016 }, { pmRaMasyr: 0, pmDecMasyr: 0 });
+    expect(hit.separationArcsec).toBeCloseTo(0, 6);
+  });
+
+  it('carries HIP2 forward to a source without one', () => {
+    expect(hipsNearSource(near, { raDeg: 10, decDeg: 0, refEpoch: 2016 }, null)).toEqual([]);
+    const [hit] = hipsNearSource(near, { raDeg: 10, decDeg: 2.475 / 3600, refEpoch: 2016 }, null);
+    expect(hit.separationArcsec).toBeCloseTo(0, 3);
   });
 });

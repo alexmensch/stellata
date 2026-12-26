@@ -11,7 +11,9 @@ with it, and the pair rule, whose first step it is
 one Gaia source: the binding derivation's identity witness
 ([A source against its HIP](#a-source-against-its-hip)) — and which HIPs
 lie within an arcsecond of a Gaia position, the binding derivation's position
-witness ([A HIP against the floor's sources](#a-hip-against-the-floors-sources)).
+witness ([A HIP against the floor's sources](#a-hip-against-the-floors-sources))
+— and which one Gaia source a HIP's position names over every other
+([The star a HIP names](#the-star-a-hip-names)).
 What a verdict leads to — a move, a queue row, a ledger row, a disposition —
 is each consumer's call; this folder only measures.
 
@@ -24,7 +26,10 @@ scripts/catalog/membership/positional-witness/
                                   hipparcosSeparationFromSource for one Gaia
                                   source, and hipsNear, the HIPs within
                                   HIPPARCOS_FORWARD_TOLERANCE_ARCSEC of a
-                                  position. Pure.
+                                  position; hipsNearSource, the same for a
+                                  Gaia source, and placedSource with
+                                  POSITION_RUNNERUP_FACTOR, which
+                                  /scripts/binaries/resolve/ reads too. Pure.
   positional-witness-spread.test.ts
                                   The verdict counts and gaps below,
                                   recomputed over the corrected spine's
@@ -139,3 +144,22 @@ motion to carry them back by — 160 of the 284 Gaia-only sources within 1″ of
 an unbound HIP, measured 2026-11-18. Over the 465 primaries HIP rows that bind
 nothing, carried HIP2 lands within 1″ of a magnitude-term source on 211: 202
 under 0.5″, 9 at 0.5–1″, then only 10 more out to 10″. 1″ sits in that gap.
+
+## The star a HIP names
+
+`placedSource` picks the one Gaia source a HIP's own position names, or none:
+the nearest within `HIPPARCOS_WITNESS_TOLERANCE_ARCSEC`, at most
+`POSITION_RUNNERUP_FACTOR = 0.5` as far off as the next. Two sources
+comparably close are a tie position cannot break, and it says so by naming
+neither. The rivals are every source of the astrometry pull within
+`HIPPARCOS_FORWARD_TOLERANCE_ARCSEC`: a farther one is always more than twice
+the tolerance away.
+
+Each source is held at the epoch its own data reaches best
+(`hipsNearSource`): one with a Gaia proper motion is carried back to J1991.25,
+where HIP2's position needs no carrying; one without is met by HIP2 carried
+forward, the only motion there is. HIP2's motion on a close double carries the
+companion, so the first is preferred wherever it is available.
+
+What the binding does with it:
+[The star a HIP's position names](../binding/README.md#the-star-a-hips-position-names).
