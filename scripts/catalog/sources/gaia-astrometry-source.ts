@@ -24,6 +24,8 @@ export interface GaiaAstrometryRow {
   parallaxErrorMas: number | null;
   pmraMasyr: number | null;
   pmdecMasyr: number | null;
+  pmraErrorMasyr: number | null;
+  pmdecErrorMasyr: number | null;
   ruwe: number | null;
   ipdFracMultiPeak: number | null;
   gMag: number | null;
@@ -43,7 +45,7 @@ export interface GaiaAstrometryRow {
 }
 
 const ASTROMETRY_COLUMNS = [
-  'source_id', 'ra', 'dec', 'parallax', 'parallax_error', 'pmra', 'pmdec',
+  'source_id', 'ra', 'dec', 'parallax', 'parallax_error', 'pmra', 'pmra_error', 'pmdec', 'pmdec_error',
   'ref_epoch', 'ruwe', 'ipd_frac_multi_peak', 'astrometric_params_solved', 'nu_eff_used_in_astrometry',
   'pseudocolour', 'ecl_lat', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag', 'radial_velocity',
   'radial_velocity_error',
@@ -92,6 +94,8 @@ function foldAstrometryRow(
     parallaxErrorMas: row.float('parallax_error'),
     pmraMasyr: row.float('pmra'),
     pmdecMasyr: row.float('pmdec'),
+    pmraErrorMasyr: row.float('pmra_error'),
+    pmdecErrorMasyr: row.float('pmdec_error'),
     ruwe: row.float('ruwe'),
     ipdFracMultiPeak: row.float('ipd_frac_multi_peak'),
     gMag: row.float('phot_g_mean_mag'),

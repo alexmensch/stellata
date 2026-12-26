@@ -33,7 +33,7 @@ const NONE: ParallaxSources = {
 };
 
 const hip2 = (plxMas: number, plxErrorMas: number | null) => ({
-  raDeg: 0, decDeg: 0, plxMas, plxErrorMas, pmRaMasyr: null, pmDeMasyr: null, ref: HIP2_REF,
+  raDeg: 0, decDeg: 0, plxMas, plxErrorMas, pmRaMasyr: null, pmDeMasyr: null, pmRaErrorMasyr: null, pmDeErrorMasyr: null, ref: HIP2_REF,
 });
 const gliese = (plxMas: number | null, trigonometric = true): GlieseRow => glieseRow('423', {
   name: 'Gl 423', comp: 'A',

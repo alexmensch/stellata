@@ -17,10 +17,12 @@ export interface Hip2AstrometryRow {
   plxErrorMas: number | null;
   pmRaMasyr: number | null;
   pmDeMasyr: number | null;
+  pmRaErrorMasyr: number | null;
+  pmDeErrorMasyr: number | null;
   ref: OneRowRef<number>;
 }
 
-const HIP2_COLUMNS = ['hip', 'ra_icrs', 'de_icrs', 'plx', 'e_plx', 'pm_ra', 'pm_de'] as const;
+const HIP2_COLUMNS = ['hip', 'ra_icrs', 'de_icrs', 'plx', 'e_plx', 'pm_ra', 'pm_de', 'e_pm_ra', 'e_pm_de'] as const;
 
 /** `hips` is every HIP the table publishes, positioned or not — what the
  *  primaries audit attests a cell against. */
@@ -49,6 +51,8 @@ export function parseHip2Tsv(text: string, from: Declared & RowKeyed<number>): H
       plxErrorMas: row.float('e_plx'),
       pmRaMasyr: row.float('pm_ra'),
       pmDeMasyr: row.float('pm_de'),
+      pmRaErrorMasyr: row.float('e_pm_ra'),
+      pmDeErrorMasyr: row.float('e_pm_de'),
       ref: sourceRowRef(from, hip),
     });
   }
