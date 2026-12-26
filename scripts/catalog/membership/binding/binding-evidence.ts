@@ -12,6 +12,10 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
+import {
+  hip2Near, hipsNearSource, placedSource, type PlacedSource, type SourceMotion,
+} from '../positional-witness/positional-witness-pure';
+import { pushTo } from '../../../util/map-buckets-pure';
 
 export function loadHipVMag(): Map<number, PrintedHipValue> {
   return HIP_PHOTOMETRY.read().vmag;
@@ -35,22 +39,43 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
-/** HIP2's J1991.25 positions, Gaia's, and Gaia's HIP cross-match. */
+function motionOf(row: GaiaAstrometryRow): SourceMotion | null {
+  return row.pmraMasyr === null || row.pmdecMasyr === null ? null : { pmRaMasyr: row.pmraMasyr, pmDecMasyr: row.pmdecMasyr };
+}
+
+/** Each HIP's placed source, over every source the astrometry pull carries. */
+function placedSources(
+  gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>, hip2: ReadonlyMap<number, Hip2AstrometryRow>,
+): Map<number, PlacedSource> {
+  const near = hip2Near(hip2);
+  const nearHip = new Map<number, PlacedSource[]>();
+  for (const [sourceId, row] of gaiaAstrometry) {
+    for (const { hip, separationArcsec } of hipsNearSource(near, row, motionOf(row))) pushTo(nearHip, hip, { sourceId, separationArcsec });
+  }
+  const placed = new Map<number, PlacedSource>();
+  for (const [hip, sources] of nearHip) {
+    const source = placedSource(sources);
+    if (source !== null) placed.set(hip, source);
+  }
+  return placed;
+}
+
+/** HIP2's J1991.25 positions, Gaia's, Gaia's HIP cross-match, and the source each HIP's position names. */
 export function measuredPositions(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
   hip2: ReadonlyMap<number, Hip2AstrometryRow>,
   hipToSource: ReadonlyMap<number, string>,
 ): MeasuredPositions {
+  const placed = placedSources(gaiaAstrometry, hip2);
   return {
+    placed: (hip) => placed.get(hip) ?? null,
     hipparcos: (hip) => hip2.get(hip) ?? null,
     hipCrossMatch: (hip) => hipToSource.get(hip) ?? null,
     gaia: (sourceId) => {
       const row = gaiaAstrometry.get(sourceId);
-      if (row === undefined || row.pmraMasyr === null || row.pmdecMasyr === null) return null;
-      return {
-        raDeg: row.raDeg, decDeg: row.decDeg, refEpoch: row.refEpoch,
-        pmRaMasyr: row.pmraMasyr, pmDecMasyr: row.pmdecMasyr,
-      };
+      const motion = row === undefined ? null : motionOf(row);
+      if (row === undefined || motion === null) return null;
+      return { raDeg: row.raDeg, decDeg: row.decDeg, refEpoch: row.refEpoch, ...motion };
     },
   };
 }

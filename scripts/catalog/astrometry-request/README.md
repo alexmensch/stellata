@@ -18,8 +18,8 @@ scripts/catalog/astrometry-request/
                                   the review dispositions' kept ids, sorts,
                                   and emits the request through
                                   emitArtifacts. Streams the ~200 MB magnitude
-                                  pull and reads HIP2 for the floor sources
-                                  near each HIP. Reads no build:membership or
+                                  pull and reads HIP2 for every source of it
+                                  near a HIP. Reads no build:membership or
                                   build:binaries output. Runs under the CI
                                   heap cap (../../util/heap-budget/).
   astrometry-request-outputs.ts   ASTROMETRY_REQUEST_OUTPUTS — the request
@@ -75,8 +75,9 @@ is the magnitude pull's own
 ([The astrometry comes with it](../membership/magnitude-term/README.md#the-astrometry-comes-with-it)),
 and requesting them all would re-pull rows that file already holds.
 A few thousand are in the request anyway because a contribution names them as a
-candidate — a refused binding, a Stage 2 component, a floor source within 1″
-of a HIP the position witness could bind.
+candidate — a refused binding, a Stage 2 component, a source within 1″ of a
+HIP, which the HIP's position is weighed over
+([The star a HIP names](../membership/positional-witness/README.md#the-star-a-hip-names)).
 
 ## The request is a union, and why that is not a compromise
 

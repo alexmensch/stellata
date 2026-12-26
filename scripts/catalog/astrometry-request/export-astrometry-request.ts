@@ -50,11 +50,11 @@ async function bindingCandidates(): Promise<{ gate: Set<string>; derivation: Set
     }),
     printedV,
   );
-  const keptNearHip = (await readFloorSelection(HIP2.read().astrometry))?.keptNearHip ?? new Map();
   const derivation = derivationCandidateSourceIds(
     [corrected, moved].flatMap((rows) => [...rows, ...additionItemCells(tables, rows)]), tables, indexCns5(tables.cns5).cns5ByOwnKey,
-    indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless), keptNearHip,
+    indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless),
   );
+  for (const id of (await readFloorSelection(HIP2.read().astrometry))?.nearHipSourceIds ?? []) derivation.add(id);
   return { gate, derivation };
 }
 

@@ -13,6 +13,7 @@ import {
   deriveBinding,
   indexSimbadSources,
   isUnconfirmed,
+  positionWitness,
   rankCandidates,
   rowGateEvidence,
   simbadCandidate,
@@ -266,6 +267,7 @@ describe('deriveBinding', () => {
     const index = indexSimbadSources(new Map([['900', { oid: 0, hip: 90, tyc: null, gj: null }]]), []);
     const hip90 = { raDeg: 83.81588707, decDeg: -5.38727971 };
     const at = (raDeg: number, decDeg: number, hipCrossMatch: string | null = null): PositionEvidence => ({
+      placed: () => null,
       hipparcos: (hip) => (hip === 90 ? hip90 : null),
       gaia: (id) => (id === '900' ? { raDeg, decDeg, pmRaMasyr: 1.3552, pmDecMasyr: 0.2501, refEpoch: 2016 } : null),
       keptNearHip: new Map(),
@@ -463,12 +465,63 @@ describe('the position witness', () => {
     const crosswalk = derive({ hip: fPup.sourceId }, 37096, NO_POSITIONS);
     const pair = [positioned, crosswalk];
     expect(() => requireNoPositionCollision(pair, heldMoreThanOnce(pair.map((d) => d.sourceId)), 'spine bindings'))
-      .toThrow(/position witness binds 5588312348336552576/);
+      .toThrow(/HIP's position binds 5588312348336552576/);
     expect(() => requireNoPositionCollision([crosswalk, crosswalk], new Set([fPup.sourceId]), 'spine bindings')).not.toThrow();
   });
 
   it('never outranks a candidate that passes on its own', () => {
     expect(derive({ hip: 'other' }, 37096, near(37096, [fPup]))).toMatchObject({ sourceId: 'other', rescue: null, position: null });
+  });
+});
+
+// HIP 23695's figures: README.md#the-star-a-hips-position-names.
+describe('the star the HIP\'s position names', () => {
+  const NEAR = '3407946770011920768';
+  const COMPANION = '3407946774308833024';
+  const at = (sourceId: string): PositionEvidence => ({ ...NO_POSITIONS, placed: () => ({ sourceId, separationArcsec: 0.02 }) });
+  const evidenceAt = (nearG: number, xids: typeof WDS_XIDS | null = null) => bindingEvidence(
+    new Map([[NEAR, nearG], [COMPANION, 7.439]]), xids, printedVOf({ hip: new Map([[23695, 6.48]]) }),
+  );
+  const derive = (c: Partial<BindingCandidates>, positions: PositionEvidence, evidence = evidenceAt(7.008)) => deriveBinding(
+    candidates(c), rowGateEvidence({ tyc: '', hip: '23695', gl: '' }, evidence, simbad, positions),
+  );
+  const placementOf = (d: ReturnType<typeof derive>) => derivationOutcomes('k', 'spine', d).filter((o) => o.outcome.kind === 'placement');
+
+  it('binds over a source two catalogue links agree on, and nothing contests it', () => {
+    const d = derive({ tyc: COMPANION, hip: COMPANION }, at(NEAR));
+    expect(d).toMatchObject({ sourceId: NEAR, via: [], binding: 'position_witnessed', rescue: 'placement' });
+    expect(contestedBy(d)).toBeNull();
+    expect(placementOf(d)).toEqual([{ key: 'k', outcome: {
+      kind: 'placement', subject: 'spine', sourceId: NEAR, separationArcsec: 0.02, gMag: 7.008, vMag: 6.48, over: COMPANION, refused: null,
+    } }]);
+  });
+
+  it('keeps the links that propose it', () => {
+    expect(derive({ tyc: COMPANION, hip: NEAR }, at(NEAR)))
+      .toMatchObject({ sourceId: NEAR, via: ['hip'], binding: 'crosswalk_gated', rescue: 'placement' });
+  });
+
+  it('records nothing where precedence reaches it too, and settles the runner-up', () => {
+    const d = derive({ tyc: NEAR, hip: COMPANION }, at(NEAR));
+    expect(d).toMatchObject({ sourceId: NEAR, rescue: null });
+    expect(contestedBy(d)).toBeNull();
+    expect(placementOf(d)).toEqual([]);
+    expect(contestedBy(derive({ tyc: NEAR, hip: COMPANION }, NO_POSITIONS))).toBe('runner-up');
+  });
+
+  it('leaves the row where it was when the magnitude gate refuses the source, and says so (99 Her)', () => {
+    const d = derive({ tyc: COMPANION }, at(NEAR), evidenceAt(8.353));
+    expect(d).toMatchObject({ sourceId: COMPANION, rescue: null });
+    expect(placementOf(d)).toMatchObject([{ outcome: { sourceId: NEAR, over: COMPANION, refused: 'mag' } }]);
+  });
+
+  it('gives the position witness the source it names before a brighter one (HIP 102396)', () => {
+    const pair = [{ sourceId: 'bright', gMag: 7.99, separationArcsec: 0.98 }, { sourceId: 'near', gMag: 8.02, separationArcsec: 0.01 }];
+    const witness = (placed: string | null) => positionWitness(
+      { hip: 102396, measured: placed }, pair, null, null, placed === null ? null : { sourceId: placed, separationArcsec: 0.01 },
+    );
+    expect(witness('near')).toMatchObject({ sourceId: 'near', others: 1 });
+    expect(witness(null)).toMatchObject({ sourceId: 'bright', others: 1 });
   });
 });
 
@@ -478,13 +531,7 @@ describe('derivationCandidateSourceIds', () => {
       { tyc: '1-1-1', hip: '10', gl: '' },
       { tyc: '', hip: '20', gl: 'Gl 820B' },
     ];
-    expect([...derivationCandidateSourceIds(rows, tables, cns5ByOwnKey, simbad, new Map())].sort())
+    expect([...derivationCandidateSourceIds(rows, tables, cns5ByOwnKey, simbad)].sort())
       .toEqual(['100', '200', '201', '999']);
-  });
-
-  it('adds every floor source near a row\'s HIP, whichever the position witness would take', () => {
-    const near = new Map([[20, [{ sourceId: '7', gMag: 9, separationArcsec: 0.1 }, { sourceId: '8', gMag: 9.5, separationArcsec: 0.6 }]]]);
-    expect([...derivationCandidateSourceIds([{ tyc: '', hip: '20', gl: '' }], tables, cns5ByOwnKey, simbad, near)].sort())
-      .toEqual(['7', '8', '999']);
   });
 });

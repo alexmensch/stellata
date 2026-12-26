@@ -294,6 +294,7 @@ describe('applyBindingGate', () => {
       printedVOf({ hip: new Map([[hip, 9.55]]) }),
     );
     const measuredAt = (decDeg: number) => ({
+      placed: () => null,
       hipparcos: () => at,
       gaia: () => ({ raDeg: at.raDeg, decDeg, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
       hipCrossMatch: () => src,

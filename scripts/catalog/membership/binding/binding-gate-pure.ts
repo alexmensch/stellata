@@ -5,7 +5,7 @@ import { addTo } from '../../../util/map-buckets-pure';
 import type { PrintedV, PrintedVLookups } from '../../photometry/v-magnitude-pure';
 import type { SkyPosition } from '../../../../src/astro-core/equatorial-basis';
 import {
-  hipparcosNamesSource, hipparcosSeparationFromSource, type SourceAstrometry,
+  hipparcosNamesSource, hipparcosSeparationFromSource, type PlacedSource, type SourceAstrometry,
 } from '../positional-witness/positional-witness-pure';
 
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
@@ -217,6 +217,8 @@ export interface GateRow {
 
 /** What says which source a HIP measured. */
 export interface MeasuredPositions {
+  /** The source the HIP's position names over every other: README.md#the-star-a-hips-position-names. */
+  placed: (hip: number) => PlacedSource | null;
   hipparcos: (hip: number) => SkyPosition | null;
   /** Null where Gaia publishes no proper motion to carry the source by. */
   gaia: (sourceId: string) => SourceAstrometry | null;
@@ -226,8 +228,11 @@ export interface MeasuredPositions {
 
 /** README.md#a-hip-on-neither-component-is-the-systems */
 export function measuredSource(hip: number | null, positions: MeasuredPositions): string | null {
-  const sourceId = hip === null ? null : positions.hipCrossMatch(hip);
-  if (hip === null || sourceId === null) return null;
+  if (hip === null) return null;
+  const placed = positions.placed(hip);
+  if (placed !== null) return placed.sourceId;
+  const sourceId = positions.hipCrossMatch(hip);
+  if (sourceId === null) return null;
   const at = positions.hipparcos(hip);
   const source = positions.gaia(sourceId);
   return at !== null && source !== null && hipparcosNamesSource(hipparcosSeparationFromSource(at, source)) ? sourceId : null;

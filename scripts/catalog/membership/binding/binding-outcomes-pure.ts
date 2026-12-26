@@ -34,16 +34,17 @@ export function rowDeriver(
   };
 }
 
-const RESCUE_OUTCOMES = { component: 'rescued', identity: 'identified', position: 'positioned' } as const;
+const RESCUE_OUTCOMES = { placement: 'placed', component: 'rescued', identity: 'identified', position: 'positioned' } as const;
 
-/** A winning derivation's outcome: bound outright, or by the witness that rescued it. */
+/** A winning derivation's outcome: bound outright, or by what bound it instead of precedence. */
 export function boundOutcome(d: DerivedBinding): 'bound' | (typeof RESCUE_OUTCOMES)[keyof typeof RESCUE_OUTCOMES] {
   return d.rescue === null ? 'bound' : RESCUE_OUTCOMES[d.rescue];
 }
 
-/** Why a winning derivation queues for review: a disputed position outranks a passing runner-up. */
+/** Why a winning derivation queues for review: README.md#what-the-derivation-cannot-settle-alone. */
 export function contestedBy(d: DerivedBinding): 'position' | 'runner-up' | null {
   if (d.position?.disputedBy != null) return 'position';
+  if (d.placement !== null && d.placement.sourceId === d.sourceId) return null;
   return passingRunnersUp(d).length > 0 ? 'runner-up' : null;
 }
 
@@ -91,6 +92,13 @@ function siblingMeasured(key: string, subject: RefusalSubject, d: DerivedBinding
   return [{ key, outcome: { kind: 'sibling-measured', subject, sourceId: d.siblingOverruled } }];
 }
 
+/** README.md#the-star-a-hips-position-names: wherever the position names another source than precedence bound or reached. */
+function placedOutcomes(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+  const p = d.placement;
+  if (p === null || (d.rescue !== 'placement' && p.sourceId === d.sourceId)) return [];
+  return [{ key, outcome: { kind: 'placement', subject, ...p } }];
+}
+
 /** The position witness's evidence, wherever it bound the row. */
 function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   if (d.position === null) return [];
@@ -101,15 +109,15 @@ function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBindi
   } }];
 }
 
-/** README.md#the-position-witness: the weakest witness never withholds another row's binding by colliding with it. */
+/** README.md#the-position-witness: a binding a position made never withholds another row's by colliding with it. */
 export function requireNoPositionCollision(
   derivations: readonly (DerivedBinding | null)[], collided: ReadonlySet<string>, where: string,
 ): void {
-  const positioned = derivations.filter((d) => d?.rescue === 'position' && collided.has(d.sourceId!));
+  const positioned = derivations.filter((d) => (d?.rescue === 'position' || d?.rescue === 'placement') && collided.has(d.sourceId!));
   if (positioned.length > 0) {
     throw new Error(
-      `${where}: the position witness binds ${positioned.map((d) => d!.sourceId).join(', ')}, which another `
-        + 'row also reaches; the collision rule would withhold both — settle it before the witness may bind',
+      `${where}: a HIP's position binds ${positioned.map((d) => d!.sourceId).join(', ')}, which another `
+        + 'row also reaches; the collision rule would withhold both — settle it before the position may bind',
     );
   }
 }
@@ -251,6 +259,7 @@ export function derivationOutcomes(key: string, subject: RefusalSubject, d: Deri
     ...refusedCandidates(key, subject, d),
     ...identityWitnessed(key, subject, d),
     ...siblingMeasured(key, subject, d),
+    ...placedOutcomes(key, subject, d),
     ...positionWitnessed(key, subject, d),
   ];
 }

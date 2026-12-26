@@ -17,6 +17,7 @@ import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-s
 import {
   ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './load/curated-source';
+import { buildManifestIndex } from './load/manifest-stars-pure';
 import { mscPairKey } from './load/msc-pure';
 import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
 import { runStages, type StageResults } from './build-binaries';
@@ -38,6 +39,7 @@ import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
 import { ascending } from '../../src/astro-core/order-pure';
+import { buildStarAssignment } from './resolve/assignment/star-assignment-pure';
 import { holdsAsOwn, primaryLetter } from './resolve/assignment/letters-pure';
 import { addTo, groupBy } from '../util/map-buckets-pure';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
@@ -54,6 +56,10 @@ const INPUTS = [
 ];
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+
+const HIPS_OFF_THEIR_ASSIGNED_STAR: readonly number[] = [
+  2232, 7337, 16376, 23624, 29737, 54844, 73255, 77188, 90075, 90284, 96796, 101150,
+];
 
 const asWritten = (snapshot: unknown): string => `${JSON.stringify(snapshot, null, 2)}\n`;
 
@@ -98,6 +104,25 @@ describe.skipIf(![...INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUND_TRUTH].every(
   it('finds every id it would weigh in the committed astrometry request or the magnitude pull', async () => {
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
     expect([...astrometryRequestIds(r, c.indices)].filter((id) => !requested.has(id))).toEqual([]);
+  });
+
+  // see /scripts/catalog/membership/binding/README.md#the-star-a-hips-position-names
+  it('pins the HIPs the manifest and the star-to-letter assignment put on different known stars', () => {
+    const assignment = buildStarAssignment(c);
+    const manifestHips = buildManifestIndex(MEMBERSHIP_MANIFEST.rows(readRepoFile(MEMBERSHIP_MANIFEST.file)), {
+      gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(),
+    }).hipToGaia;
+    const systemsOf = new Map<number, Set<string>>();
+    for (const x of c.simbadWdsXids.values()) if (x.hip !== null) addTo(systemsOf, x.hip, x.wdsId);
+    for (const p of r.pairs) {
+      for (const side of [p.primary, p.secondary]) if (side.hip !== null) addTo(systemsOf, side.hip.value, side.wdsId);
+    }
+    const split = [...manifestHips].flatMap(([hip, source]) => [...(systemsOf.get(hip) ?? [])].flatMap((wdsId) => {
+      const o = assignment.hipOwner(wdsId, hip);
+      const known = o.kind === 'owned' ? assignment.starOf(wdsId, o.owner.letter) : null;
+      return known === null || known.source === source ? [] : [hip];
+    }));
+    expect([...new Set(split)].sort(ascending)).toEqual(HIPS_OFF_THEIR_ASSIGNED_STAR);
   });
 
   it('marks no copy of a star its named letter does not hold', () => {

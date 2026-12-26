@@ -89,7 +89,41 @@ committed sources, in precedence order:
    components answering for each other.
 
 A value two sources agree on outranks a lone leader; ties fall in the order
-above.
+above. The source the HIP's own position names outranks them all
+([below](#the-star-a-hips-position-names)).
+
+## The star a HIP's position names
+
+**A HIP means the star Hipparcos measured, so where its own position names one
+Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),
+ranks 1 and 2), whatever the four sources above propose and whether or not one
+of them proposes it. `placedSource` says which it names
+([The star a HIP names](../positional-witness/README.md#the-star-a-hip-names)):
+within 0.4″ and at most half as far off as any other source of the astrometry
+pull. HIP 23695 is the shape: both cross-matches name the source 0.95″ from
+HIP2's position, and Hipparcos's own ρ for the pair is 0.94″, while the star
+it measured sits at 0.02″. A cross-match picks one of a close pair, often the
+companion, and where it does the HIP, its names and its distance ship on the
+wrong star while the right one ships as an unnamed magnitude-term row.
+
+- **The magnitude gate still applies.** <!-- count:membership-manifest/membership.binding.placement-refused -->5<!-- /count --> HIPs name a source more
+  than a magnitude fainter than their printed V and stay where the rest of the
+  derivation puts them (`binding.placement-refused`): 99 Her (HIP 88745), whose
+  HIP2 position sits nearer its V 8.4 companion.
+- **SIMBAD's letters do not**, being curated: the source is the row's
+  `measuredSource`, which the sibling arm never refuses
+  ([below](#a-hip-on-neither-component-is-the-systems)).
+- **Nothing contests it.** Evidence chose the winner, not precedence, so a
+  passing runner-up neither queues the row nor needs a disposition.
+
+A row it binds to anything but precedence's own choice is `binding.placed`,
+with `binding.placement` recording the source, its separation and the source
+precedence would have bound (`over`, empty where it bound none). Its class is
+`position_witnessed` where no catalogue link proposed the source. The rule
+reads no binaries output; `/scripts/binaries/build-binaries.test.ts` pins the
+HIPs that the manifest and Stage 2's
+[star-to-letter assignment](/scripts/binaries/resolve/assignment/README.md)
+still put on different known stars.
 
 ## Both gates weigh every candidate
 
@@ -149,7 +183,9 @@ rule ([Which witness decides a close pair's HD](../../simbad/README.md#which-wit
 reads the same: no witness names B. A component that carries the system's HIP
 anyway is the binaries pipeline's to refuse, not this derivation's.
 
-**The one exception is the star the HIP measured.** SIMBAD's component letters,
+**The one exception is the star the HIP measured**: the source its position
+names over every other ([above](#the-star-a-hips-position-names)), else a tight
+cross-match. SIMBAD's component letters,
 whether they file the HIP on the system or on another component, are a
 curated listing, and they decide only where measurement is silent
 ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
@@ -159,14 +195,14 @@ Hipparcos tolerance (0.4″) of the HIP's own position
 Hipparcos resolved that star rather than measuring the system as one entry,
 so the sibling arm does not refuse that candidate (`measuredSource`,
 `binding.sibling-measured`), on the record side or the overlay's. It lets through that one candidate only, never
-the row: a row whose TYC names another star that passes on its own still
-ships it by precedence, and the measured star then counts as a passing
-runner-up, so the row queues as `contested`. HIP 19464 is the shape: SIMBAD
+the row: where the cross-match is tight but the position names no one source, a
+row whose TYC names another star that passes on its own still ships it by
+precedence, and the measured star then counts as a passing runner-up, so the
+row queues as `contested`. HIP 19464 is the shape: SIMBAD
 files the HIP on HD 283432's system object and letters the HIP's star B,
 which lands 0.010″ from HIP2's position against A's 1.58″; 36 Oph is the
 other shape, SIMBAD filing HIP 84405 under A while B's source lands 0.015″
-from HIP2's position. HIP 62686 and 52774 are untouched: Gaia cross-matches
-neither HIP to a source.
+from HIP2's position.
 
 **It never outranks a candidate that passes on its own.** A TYC alone is not a
 component attribution: SIMBAD files HR 846's TYC 3700-1745-1 under HD 17743 C
@@ -239,12 +275,11 @@ the printed V and how many other floor sources sat as close
 (`addition-binding.*` on an addition). A refused candidate the position names
 comes off the refusals and keeps its `via`; otherwise `via` is empty.
 
-**Several within 1″ is a pair Gaia resolved and Hipparcos did not; the brightest
-binds** (lowest G, ties on the source id), and the others stay their own
-records — two records for two stars where there were three. 72 HIPs are that
-shape; their G gap is a median 0.25 mag, so on the near-equal ones which
-component carries the HIP is close to arbitrary while the drawing is right
-either way. A one-off third source is the same rule.
+**Of several within 1″ the one the HIP's position names binds, else the
+brightest** (lowest G, ties on the source id), and the others stay their own
+records. The position names one wherever it can tell them apart, so brightness
+decides only between sources comparably close, a pair Gaia resolved and
+Hipparcos did not.
 
 **It never takes a source the sibling arm refuses**, on the gates' own verdict
 (`siblingOutcome`,
@@ -254,7 +289,7 @@ companion, already its own record, so binding it would draw the companion
 twice. The star the HIP measured passes that arm here too: HIP 84102's lands
 0.021″ from HIP2's position, SIMBAD letters it C, and only the blend's V refuses it. Like the other witnesses it applies only once nothing passes on its
 own, and a source it binds that another row or group also reaches **fails the
-build** (`requireNoPositionCollision`) rather than letting the collision rule
+build** (`requireNoPositionCollision`, which holds a placed source to the same) rather than letting the collision rule
 withhold the stronger binding beside it — none today. It does not weigh the magnitude arm: the position is the witness, and G
 against a blend's V is exactly what refused the rows whose Gaia HIP
 cross-match already named the source.
@@ -275,7 +310,8 @@ unconfirmed; it cannot collide, since admission leaves a shared source on
 neither group.
 
 A **contested** row is one whose winner has a runner-up the gates also passed:
-the precedence order chose, not the evidence. It **ships the winner** and
+the precedence order chose, not the evidence, and the HIP's position names
+neither. It **ships the winner** and
 queues for review rather than withholding — 227 such rows shipped under the
 frozen column because the cell corroborated the winner, and withholding them
 once the cell went would have dropped 227 bindings to express less confidence
@@ -326,7 +362,7 @@ reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-9 keep the derived id, 42 another and 4 none. The nine
+9 keep the derived id, 40 another and 4 none. The nine
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC

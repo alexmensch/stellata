@@ -78,9 +78,10 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
-const POSITIONED_ROWS = 187;
-const SIBLING_COMPANION_ROWS = 3;
-const POSITION_DISPUTED_ROWS = 14;
+const POSITIONED_ROWS = 226;
+const POSITION_DISPUTED_ROWS = 1;
+// Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
+const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 26878, 88745, 104066];
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
 const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
 
@@ -145,8 +146,10 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let match: SpineMatch;
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
+  let positions: MeasuredPositions;
 
   beforeAll(() => {
+    positions = measuredPositions(GAIA_ASTROMETRY.read(), HIP2.read().astrometry, GAIA_HIP_XMATCH.read().sources);
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
     spine = INHERITED_SPINE.parse(readFileSync(SPINE_PATH, 'utf-8'));
@@ -165,13 +168,14 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   }, 180_000);
 
   // see binding/README.md#identity-outranks-a-blended-magnitude
-  it('draws no HIP\'s SIMBAD-named star twice outside the review queue', () => {
+  it('draws no HIP\'s SIMBAD-named star twice outside the review queue, but where the HIP\'s position names another star', () => {
     const onBrightness = new Set(manifest.filter((r) => r.term === 'magnitude').map((r) => r.gaiaSourceId));
     const queuedHips = new Set(queue.map((r) => Number(r.hip)));
     const twice = manifest.filter((r) => r.term === 'primaries' && r.hip !== null
+      && positions.placed(r.hip)?.sourceId !== r.gaiaSourceId
       && onBrightness.has(simbadByHip.get(r.hip) ?? null)).map((r) => r.hip);
     expect(twice.filter((hip) => !queuedHips.has(hip!))).toEqual([]);
-    expect(twice).toHaveLength(40);
+    expect(twice).toHaveLength(16);
     expect(queue.filter((r) => r.verdict === 'unconfirmed')).toHaveLength(16);
     const identified = Object.entries(snapshot as Readonly<Record<string, number>>)
       .filter(([code]) => /binding\.identified\./.test(code))
@@ -179,28 +183,33 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(identified).toBe(30);
   });
 
+  // binding/README.md#the-star-a-hips-position-names
+  it('ships every HIP on the source its position names, but the rows the magnitude gate keeps off it', () => {
+    const elsewhere = manifest.filter((r) => r.term === 'primaries' && r.hip !== null).flatMap((r) => {
+      const placed = positions.placed(r.hip!);
+      return placed === null || placed.sourceId === r.gaiaSourceId ? [] : [r.hip];
+    });
+    expect(elsewhere.sort((a, b) => a! - b!)).toEqual(PLACED_ELSEWHERE_HIPS);
+  });
+
   describe('the position witness', () => {
     let keptNearHip: Map<number, NearSource[]>;
     let wdsXids: ReturnType<typeof parseSimbadWdsXidsTsv>;
-    let positions: MeasuredPositions;
 
     beforeAll(async () => {
       wdsXids = parseSimbadWdsXidsTsv(SIMBAD_WDS_XIDS.read());
-      const hip2 = HIP2.read().astrometry;
-      positions = measuredPositions(GAIA_ASTROMETRY.read(), hip2, GAIA_HIP_XMATCH.read().sources);
-      keptNearHip = (await readFloorSelection(hip2))?.keptNearHip ?? new Map();
+      keptNearHip = (await readFloorSelection(HIP2.read().astrometry))?.keptNearHip ?? new Map();
     }, 180_000);
 
     // see binding/README.md#the-position-witness
-    it('draws no unbound HIP\'s floor source as a record of its own, but the companions the sibling arm names', () => {
+    it('draws no unbound HIP\'s floor source as a record of its own', () => {
       const onBrightness = new Set(manifest.filter((r) => r.term === 'magnitude').map((r) => r.gaiaSourceId!));
       const disposed = new Set([...dispositions.values()].map((d) => Number(d.hip)));
       const near = manifest.filter((r) => r.term === 'primaries' && r.hip !== null && r.gaiaSourceId === null
         && !disposed.has(r.hip)).map((r) => ({
         hip: r.hip!, sources: (keptNearHip.get(r.hip!) ?? []).filter((s) => onBrightness.has(s.sourceId)),
       })).filter((r) => r.sources.length > 0);
-      expect(near.filter((r) => positionWitness({ hip: r.hip, measured: measuredSource(r.hip, positions) }, r.sources, wdsXids, null) !== null).map((r) => r.hip)).toEqual([]);
-      expect(near).toHaveLength(SIBLING_COMPANION_ROWS);
+      expect(near.filter((r) => positionWitness({ hip: r.hip, measured: measuredSource(r.hip, positions) }, r.sources, wdsXids, null, positions.placed(r.hip)) !== null).map((r) => r.hip)).toEqual([]);
     });
 
     it('binds f Pup (HIP 37096) to its one source, drawn once', () => {

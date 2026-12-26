@@ -8,7 +8,7 @@ import { rielloVMagnitude } from '../../photometry/v-magnitude-pure';
 import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
-import type { HipsNear, NearSource } from '../positional-witness/positional-witness-pure';
+import { hipsNearSource, type HipsNear, type NearSource } from '../positional-witness/positional-witness-pure';
 
 /** Johnson V the term admits on; `null` is the primaries alone.
  *  README.md#the-floor-is-one-constant. */
@@ -21,7 +21,7 @@ export const MAGNITUDE_PULL_G_BOUND = 11;
 export const MAGNITUDE_PULL_HINT = 'run `pnpm run refresh:gaia-magnitude`.';
 
 const MAGNITUDE_PULL_COLUMNS = [
-  'source_id', 'ra', 'dec', 'ref_epoch', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
+  'source_id', 'ra', 'dec', 'pmra', 'pmdec', 'ref_epoch', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
 ] as const;
 
 type PullRow = TableRow<(typeof MAGNITUDE_PULL_COLUMNS)[number]>;
@@ -48,6 +48,9 @@ export interface MagnitudeTermSelection {
   /** By HIP, the kept sources within a second of arc of its carried position:
    *  ../binding/README.md#the-position-witness. */
   keptNearHip: Map<number, NearSource[]>;
+  /** Every pull row near a HIP, kept or not: what a HIP's position is weighed over
+   *  (../positional-witness/README.md#the-star-a-hip-names). */
+  nearHipSourceIds: Set<string>;
   counts: MagnitudeTermCounts;
 }
 
@@ -80,6 +83,7 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
   }
   const keptSourceIds = new Set<string>();
   const keptNearHip = new Map<number, NearSource[]>();
+  const nearHipSourceIds = new Set<string>();
   const counts: MagnitudeTermCounts = { rows: 0, kept: 0, above_floor: 0, no_v: 0 };
 
   return {
@@ -96,18 +100,23 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
         floorV,
       );
       counts[verdict]++;
+      const at = { raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec'), refEpoch: row.requiredFloat('ref_epoch') };
+      const pmRaMasyr = row.float('pmra');
+      const pmDecMasyr = row.float('pmdec');
+      const motion = pmRaMasyr === null || pmDecMasyr === null ? null : { pmRaMasyr, pmDecMasyr };
+      if (hipsNearSource(near, at, motion).length > 0) nearHipSourceIds.add(sourceId);
       if (verdict !== 'kept') return;
       keptSourceIds.add(sourceId);
       const gMag = row.requiredFloat('phot_g_mean_mag');
-      const at = { raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec') };
-      for (const { hip, separationArcsec } of near(at, row.requiredFloat('ref_epoch'))) {
+      for (const { hip, separationArcsec } of near(at, at.refEpoch)) {
+        nearHipSourceIds.add(sourceId);
         const held = keptNearHip.get(hip);
         const entry = { sourceId, gMag, separationArcsec };
         if (held === undefined) keptNearHip.set(hip, [entry]);
         else held.push(entry);
       }
     },
-    result: () => ({ keptSourceIds, keptNearHip, counts }),
+    result: () => ({ keptSourceIds, keptNearHip, nearHipSourceIds, counts }),
   };
 }
 

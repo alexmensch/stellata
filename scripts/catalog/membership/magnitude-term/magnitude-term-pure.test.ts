@@ -81,7 +81,7 @@ describe('selectMagnitudeTerm', () => {
   it('lists, per HIP, the kept sources near its carried position and none above the floor', () => {
     const near = hipsNear(new Map([[7, { raDeg: 1, decDeg: 2, pmRaMasyr: 0, pmDeMasyr: 0 }]]));
     const halfArcsec = String(2 + 0.5 / 3600);
-    const { keptNearHip } = selectMagnitudeTerm([
+    const { keptNearHip, nearHipSourceIds } = selectMagnitudeTerm([
       HEADER, row('11', '10.0', '0.5', '0.5'), row('12', '9.5', '0.5', '0.5', '1.0', halfArcsec),
       row('22', '10.9', '11.9', '8.9'), row('13', '9.0', '0.5', '0.5', '1.0', '2.1'),
     ].join('\n'), 11, near, FROM);
@@ -89,6 +89,7 @@ describe('selectMagnitudeTerm', () => {
       { sourceId: '11', gMag: 10, separationArcsec: expect.closeTo(0, 6) },
       { sourceId: '12', gMag: 9.5, separationArcsec: expect.closeTo(0.5, 6) },
     ]]]);
+    expect([...nearHipSourceIds]).toEqual(['11', '12', '22']);
   });
 
   it('throws on a header missing a band rather than zeroing the term', () => {
@@ -126,7 +127,7 @@ describe('magnitudeTermBlock', () => {
 
   it('files the selection\'s partition under its magnitudeTerm key paths', () => {
     const counts = { rows: 3, kept: 1, above_floor: 1, no_v: 1 };
-    expect(magnitudeTermBlock({ keptSourceIds: new Set(['1']), keptNearHip: new Map(), counts })).toEqual({
+    expect(magnitudeTermBlock({ keptSourceIds: new Set(['1']), keptNearHip: new Map(), nearHipSourceIds: new Set(), counts })).toEqual({
       kind: 'counted',
       counts: { 'magnitudeTerm.rows': 3, 'magnitudeTerm.kept': 1, 'magnitudeTerm.above_floor': 1, 'magnitudeTerm.no_v': 1 },
     });
