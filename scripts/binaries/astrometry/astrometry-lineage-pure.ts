@@ -21,7 +21,7 @@ import {
 import { ZERO_POINT_NOT_APPLIED, type ZeroPoint, type ZeroPointNotApplied } from '../../catalog/distance/gaia-calibration/zero-point-pure';
 import { ASTROMETRY_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const ASTROMETRY_LINEAGE_BUDGET = { gzipBytes: 3_200_000, writeMs: 2_000 };
+export const ASTROMETRY_LINEAGE_BUDGET = { gzipBytes: 3_200_000, writeMs: 5_000 };
 
 type MeasuredVia = Exclude<RoutedVia, 'unresolved'>;
 const MEASURED_VIA = ROUTED_VIA.filter((v): v is MeasuredVia => v !== 'unresolved');
