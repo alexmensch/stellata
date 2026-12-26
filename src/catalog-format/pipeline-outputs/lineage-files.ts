@@ -44,6 +44,11 @@ export const ORBITS_LINEAGE: StageLineageSpec<'orbits', 'orbits'> = {
   files: ['orbits'],
 };
 
+export const SYSTEM_PLACEMENT_LINEAGE: StageLineageSpec<'system-placement', 'system-placement'> = {
+  stage: 'system-placement',
+  files: ['system-placement'],
+};
+
 export const PAIRS_LINEAGE: IdentityStageSpec<'pairs' | 'pairs.identity', 'pairs'> = {
   stage: 'pairs',
   files: ['pairs', 'pairs.identity'],

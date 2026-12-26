@@ -14,8 +14,8 @@ scripts/binaries/multiples/
   attach-multiples.ts (+ test)      attachStage6 (the pair walk, then the
                                     standalone sweep), Stage6Result,
                                     stage6Counts.
-  multiples-rows-pure.ts (+ test)   positionPc (a position at the scene
-                                    epoch), pairRows, standaloneRow,
+  multiples-rows-pure.ts (+ test)   place (where one component is
+                                    drawn), pairRows, standaloneRow,
                                     orbitFields (q and the
                                     estimated-element backstops),
                                     wdsYearToJd.
@@ -46,7 +46,7 @@ scripts/binaries/multiples/
 
 `Stage6Result.rows` is the file's row order: two rows per kept, placed pair in
 Stage 3's pair order, then the standalone rows in the SIMBAD cross-ID file's
-order. A kept pair with no position on either side and no system anchor is not
+order. A kept pair with neither side placed is not
 a row; the pair itself is in `droppedNoPosition`, which the `pairs` lineage
 stage reads ([Pairs lineage](../README.md#pairs-lineage)). `mscMagFills`
 names the pairs whose magnitudes came from the MSC. `massReads` carries every
@@ -74,14 +74,17 @@ Each record is built whole, never patched: `pairRows` composes the two
 components' own fields, the fields the pair shares (orbit, q, the backstops,
 WDS geometry and magnitudes) and each side's anchor offset.
 
-## System-inherited positions
+## Where a component is drawn
 
-A component with no position of its own takes its system's: the first measured
-position among the system's pairs in pair order, primary before secondary
-(`firstPerSystem`, [System anchors](../astrometry/README.md#system-anchors)),
-and is tagged `system_inherited`. Every position is advanced to
-`CATALOG_SCENE_EPOCH` (`/src/catalog-format/record/catalog-pure.ts`) before it
-is written or chosen as an anchor.
+Every component is drawn at the distance its group is placed at, its own
+parallax or not ([System placement](../placement/README.md#one-distance)). One
+that measured a parallax is drawn along its own direction; any other along its
+group's primary's, tagged `system_inherited`. One with no placement has no
+position. Directions are advanced to `CATALOG_SCENE_EPOCH`
+(`/src/catalog-format/record/catalog-pure.ts`) first (`sceneDirection`).
+
+A SIMBAD-known component a pair row names sits where its group put it. One no pair
+row names keeps its own parallax, else takes its system's primary's distance.
 
 ## Photometry
 
@@ -134,9 +137,11 @@ is cited as evidence, so trace reaches the system from any primary it names.
 | `anchors.binding.<kind>` | every system, once, one code per `anchorBindings` kind ([The shape of a result](#the-shape-of-a-result)); `re-basable` and `promotion-anchor-unreached` name the bound primary |
 
 `ANCHORS_INVARIANTS` allows a `binding.promotion-anchor-unreached` row only
-for the 15 systems it names, where no measured edge links the anchor to the
-primary promotion anchors on, or (22042+4633) the chain reaches a compound
-token, CD, but does not descend it to its member C, so promotion refuses every member's offset
+for the 18 systems it names, where no measured edge links the anchor to the
+primary promotion anchors on, or the chain reaches a token it does not descend
+to that primary (22042+4633's CD to C, 12383-1131's E to Ea, 20242+1113's and 22117+5743's C
+to Ca),
+so promotion refuses every member's offset
 ([Invariants](/scripts/catalog/lineage/invariants/README.md)). Making Stage 6
 rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
@@ -200,7 +205,7 @@ anchor_sep_arcsec, anchor_pa_deg, anchor_comp, mag_pri, mag_sec
 ```
 
 `x_pc/y_pc/z_pc` are emitted at the **J2016.0** scene epoch:
-`positionPc` PM-propagates each component's direction from its native
+`sceneDirection` PM-propagates each component's direction from its native
 epoch (`MeasuredAstrometry.refEpoch` — Gaia J2016.0, HIP2 J1991.25,
 AT-HYG J1991.25) to `CATALOG_SCENE_EPOCH` through `directionAtEpoch`
 (`src/astro-core/equatorial-basis.ts`), the formula the single-star
@@ -231,7 +236,7 @@ mechanisms guard silent drops: WDS summary rows duplicated on
 (wds_id, discoverer, components) are collapsed at the parse boundary
 (`dedupWdsPairRows`, most-observed row wins — Pismis 24 CD carried
 two contradictory geometries; a `pairs.duplicate-row` lineage row), and
-Stage-5-kept pairs with no astrometry and no system anchor — which never
+Stage-5-kept pairs neither of whose sides is placed — which never
 reach the TSV — are each a `pairs.unplaced` lineage row
 ([Pairs lineage](../README.md#pairs-lineage)), with a capped
 `droppedPairSample` build-log sample, mirroring the Stage-5
@@ -304,13 +309,11 @@ by companion promotion's pair-row-primary escape (see
 
 Three system-level mechanisms run at emit time:
 
-- **System-anchor inheritance.** Tight inner binaries (40 Eri B/C inside
+- **Placement.** Tight inner binaries (40 Eri B/C inside
   the BC pair, Castor C/D, σ Ori's trapezium components) blend in Gaia
-  DR3 and never get per-component 5p fits. `firstPerSystem`
-  picks one (x, y, z, dist) tuple per `wds_id` from the first component
-  with real astrometry (primary preferred); any component whose own row
-  is `unresolved` inherits that anchor and gets `astrometry_via =
-  system_inherited`. At parsec scales the offset between inner-binary
+  DR3 and never get per-component 5p fits, so they take their group's
+  distance ([Where a component is drawn](#where-a-component-is-drawn)). At
+  parsec scales the offset between inner-binary
   components and the system primary is sub-AU — below any measurable
   effect.
 - **Standalone augmentation.** After the pair walk, any
@@ -323,7 +326,7 @@ Three system-level mechanisms run at emit time:
   astrometry is Stage 3's cascade over SIMBAD's Gaia source and HIP
   (`routeAstrometry`, [What each route decides](../astrometry/README.md#what-each-route-decides)),
   the close-companion gate reading its source's separation on the system's pair
-  rows; a row the cascade leaves without a position inherits its system's.
+  rows, and it is placed as [Where a component is drawn](#where-a-component-is-drawn) says.
 - **Mass ratio.** Every orbit pair's q and `q_via` come from
   `resolveMassRatio`, the best source the pair has
   ([The mass ratio](../masses/README.md#the-mass-ratio)). Where that is the

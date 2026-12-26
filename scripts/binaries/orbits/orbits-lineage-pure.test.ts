@@ -31,7 +31,7 @@ function stage4(...cases: readonly PairCase[]): Stage4Result {
       secondary: { gaiaSourceId: null },
     });
     const a = measured();
-    decisions.set(p, selectOrbit(p, { primary: a, secondary: a }, { orb6: c.orb6 ?? [], msc: c.msc ?? [], systemParallaxMas: null }, srcToNss));
+    decisions.set(p, selectOrbit(p, { orb6: c.orb6 ?? [], msc: c.msc ?? [], parallaxMas: a.parallaxMas }, srcToNss));
   }
   return { decisions };
 }

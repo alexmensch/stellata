@@ -4,7 +4,7 @@ import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibr
 import { glieseRow } from '../../catalog/gliese-fixture';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { wdsPair } from '../../wds/wds-fixture';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { evidence, gaiaRow, plx, type Case } from './evidence-fixture';
 import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
@@ -83,8 +83,8 @@ describe('parallaxGapTestimony', () => {
     expect(ask(side('1', 100.0), side('2', 99.0))).toBe('silent');
   });
 
-  it('reads only a side\'s own trusted parallax: no system anchor, no flagged fit, an NSS refit included', () => {
-    expect(ask(side('1', null), side('2', 5.0), { systemParallax: plx(10.0, 0.03) })).toBe('silent');
+  it('reads only a side\'s own trusted parallax: no lent distance, no flagged fit, an NSS refit included', () => {
+    expect(ask(side('1', null), side('2', 5.0), { systemParallax: plx(10.0, 0.03), lentParallax: plx(10.0, 0.03) })).toBe('silent');
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0))).toBe('silent');
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { nss: ['1'] })).toBe('silent');
     expect(ask(side('1', 10.0), side('2', 5.0), { nss: ['1'] })).toBe('optical');

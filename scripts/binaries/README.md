@@ -30,8 +30,8 @@ stage's in its own subfolder's README.
 
 ## The stages
 
-Seven stages in a strictly linear chain — stage N consumes every earlier
-one — each a subfolder with its README carrying what its tiers decide and
+Seven stages, stage N consuming every earlier one — Stages 4 and 5 run
+round by round with the system placement between them and Stage 6 — each a subfolder with its README carrying what its tiers decide and
 why:
 
 1. [`load/`](load/README.md) — every reference catalogue read, the
@@ -45,6 +45,8 @@ why:
    route, and the Gaia NSS inner pairs.
 4. [`orbits/`](orbits/README.md) — each pair's orbit from ORB6, Gaia NSS or
    the MSC.
+   [`placement/`](placement/README.md) — each system's distance, off the
+   pairs Stage 5 keeps, read by Stages 4, 5 and 6.
 5. [`optical/`](optical/README.md) — each pair physical or optical; the
    masses its escape-velocity gate reads are [`masses/`](masses/README.md).
 6. [`multiples/`](multiples/README.md) — the `multiples.tsv` records
@@ -69,6 +71,8 @@ scripts/binaries/
                                   astrometry
                                   (astrometry/README.md#astrometry-lineage),
                                   orbits (orbits/README.md#orbits-lineage),
+                                  system-placement
+                                  (placement/README.md#system-placement-lineage),
                                   pairs (#pairs-lineage), anchors
                                   (multiples/README.md#anchors-lineage)
                                   and masses
@@ -102,6 +106,8 @@ scripts/binaries/
   load/ resolve/ astrometry/      Stages 1-7, one folder each (#the-stages).
   orbits/ optical/ multiples/
   counts/
+  placement/                      One distance per group of stars that
+                                  belong together. Own README.
   components/                     What one component reads about itself:
                                   its spectral type and spect_via, its
                                   HD and its light. Own README.
@@ -271,6 +277,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    (`build/lineage/astrometry.tsv.gz`, [Astrometry lineage](astrometry/README.md#astrometry-lineage)),
    Stage 4's orbit source and passed-over candidates per pair as the `orbits`
    stage (`build/lineage/orbits.tsv.gz`, [Orbits lineage](orbits/README.md#orbits-lineage)),
+   each system's distance as the `system-placement` stage
+   (`build/lineage/system-placement.tsv.gz`, [System-placement lineage](placement/README.md#system-placement-lineage)),
    every pair row's fate as
    the `pairs` stage (`build/lineage/pairs.tsv.gz`, [Pairs lineage](#pairs-lineage)),
    Stage 6's anchor per system as the `anchors` stage
@@ -360,7 +368,7 @@ overlapping on a letter, which the token test cannot call one link
 ## Pairs lineage
 
 `build:binaries` writes every pair row the stages decide as the `pairs`
-lineage stage, after `orbits` in `LINEAGE_STAGES`
+lineage stage, after `system-placement` in `LINEAGE_STAGES`
 ([Record lineage](/scripts/catalog/lineage/README.md#the-pairs-stage)), from
 `pairs-lineage-pure.ts`. A pair founds no record, so its rows are keyed on
 the rows that founded it, the pair's `origin`

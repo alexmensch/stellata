@@ -308,9 +308,17 @@ citing the row chosen, every candidate row passed over with the rule that
 passed it, and an a withheld as overweight, keyed on the pair's founding row. Its contract lives beside its
 module, in [Orbits lineage](/scripts/binaries/orbits/README.md#orbits-lineage).
 
+## The system-placement stage
+
+`build:binaries` writes it after orbits: each WDS system's groups with the
+distance each is drawn at and the rows it averages, each parallax left out, each
+group real depth sets apart, and each member nothing checks, keyed on a
+component's `multiples.tsv` row. Its contract lives beside its module, in
+[System-placement lineage](/scripts/binaries/placement/README.md#system-placement-lineage).
+
 ## The pairs stage
 
-`build:binaries` writes it too, after orbits: every WDS pair row
+`build:binaries` writes it too, after system-placement: every WDS pair row
 the binaries stages decide — a duplicate, a blank row left out, each Stage 5
 verdict and disagreement, a position-less drop — keyed on the row that founded the pair, and
 an identity row naming each component a Stage 5 rejection removes. Its

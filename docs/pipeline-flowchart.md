@@ -225,6 +225,11 @@ across the sky together since they were first measured, cataloguers' own
 notes, then weaker tests of distance, velocity and brightness. Only pairs
 judged genuinely bound are kept.
 
+The stars that are left together are put at one distance, the average of
+their agreeing parallaxes with the surest counting most. A companion keeps its
+own only where the measurements show it really is nearer or farther, as
+Proxima is.
+
 Finally each member is given a brightness and a spectral type from the
 best available source, preferring measured values and being explicit
 about what was inherited or derived, and the results are written out

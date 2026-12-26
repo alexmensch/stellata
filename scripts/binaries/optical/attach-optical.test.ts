@@ -28,7 +28,10 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
       gaia5pRow({ sourceId: '3', parallaxMas: 21.25, parallaxErrorMas: 0.05, pmraMasyr: 1.0, pmdecMasyr: 0.0 }),
     ]),
   });
-  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, {
+  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, () => {
+    const at = { parallax: { parallaxMas: 21.2, parallaxErrorMas: 0.1 }, pm: null, direction: { x: 1, y: 0, z: 0 } };
+    return { primary: at, secondary: at };
+  }, {
     indices: ix, masses: new Map(pairs.map((p, i) => [p, masses[i]])), rejections: new Map(), wideBinaries: new Map(),
   });
 }

@@ -19,6 +19,7 @@ import {
 } from '../resolve/components-pure';
 import { ATHYG_REFERENCE_EPOCH, WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 import { directionAtEpoch, unitVectorFromRaDec, type UnitVector } from '../../../src/astro-core/equatorial-basis';
+import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
 /** The position sources Stage 3 tags: every `astrometry_via` but Stage 6's `system_inherited`. */
@@ -40,6 +41,8 @@ export interface MeasuredAstrometry {
   readonly parallaxMas: number | null;
   readonly parallaxErrorMas: number | null;
   readonly parallaxVia: ParallaxVia | null;
+  /** The row the parallax is read off. */
+  readonly parallaxFrom: AnySourceRowRef | null;
   readonly parallaxRefusals: readonly ParallaxRefusal[];
   readonly pmraMasyr: number | null;
   readonly pmdecMasyr: number | null;
@@ -128,10 +131,18 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
   return Object.freeze<MeasuredAstrometry>({
     astrometryVia: VIA_OF_DIRECTION[place.via], raDeg: place.value.srcRaDeg, decDeg: place.value.srcDecDeg, refEpoch: place.value.srcEpoch,
     parallaxMas: measured?.value.mas ?? null, parallaxErrorMas: measured?.value.errMas ?? null, parallaxVia: measured?.via ?? null,
+    parallaxFrom: measured?.evidence[0] ?? null,
     parallaxRefusals: parallax.refusals,
     pmraMasyr: rescued?.value.pmRaMasyr ?? srcPmraMasyr, pmdecMasyr: rescued?.value.pmDecMasyr ?? srcPmdecMasyr,
     from: distinctRefs(first, [...others, ...(measured?.evidence ?? []), ...(rescued?.evidence ?? [])]),
   });
+}
+
+/** Where a measured component stands at the scene epoch. */
+export function sceneDirection(a: MeasuredAstrometry): UnitVector {
+  return directionAtEpoch(
+    { raDeg: a.raDeg, decDeg: a.decDeg }, { pmRaMasyr: a.pmraMasyr, pmDecMasyr: a.pmdecMasyr }, a.refEpoch, CATALOG_SCENE_EPOCH,
+  );
 }
 
 export function athygDirectionAtEpoch(row: AthygRow, targetEpoch: number): UnitVector {
@@ -164,7 +175,7 @@ export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
   return Object.freeze<MeasuredAstrometry>({
     astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
-    parallaxVia: 'athyg_distance', parallaxRefusals: [],
+    parallaxVia: 'athyg_distance', parallaxFrom: row.ref, parallaxRefusals: [],
     pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: [row.ref],
   });
 }

@@ -3,8 +3,6 @@
 import { DAYS_PER_JULIAN_YEAR } from '../../../src/astro-core/astronomy-constants';
 import type { Orb6Entry } from '../../wds/wds-pure';
 import { isPlausibleT0Jd } from '../epochs-pure';
-import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
-import type { PairAstrometry } from '../astrometry/routes-pure';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import type { MscOrbitRow } from '../load/msc-pure';
 import { ORBIT_VIA_ON_FILE, type OrbitViaOnFile } from '../multiples-record-pure';
@@ -44,12 +42,12 @@ export function separationFitsPeriod(pDays: number | null, rhoArcsec: number | n
   return rhoArcsec * (1000.0 / plxMas) <= SEPARATION_SANITY_RATIO * aMaxAu;
 }
 
-/** One pair's orbit rows on file, and its system's parallax. */
+/** One pair's orbit rows on file, and the parallax it is placed at. */
 export interface OrbitCandidates {
   readonly orb6: readonly Orb6Entry[];
   readonly msc: readonly MscOrbitRow[];
-  /** The pair's distance when neither side measured one: README.md#the-shape-of-a-result */
-  readonly systemParallaxMas: number | null;
+  /** README.md#the-shape-of-a-result */
+  readonly parallaxMas: number | null;
 }
 
 /** Each route's own gates, in the order they run. */
@@ -156,10 +154,9 @@ function mscCandidates(p: DecomposedPair, rows: readonly MscOrbitRow[], plxMas: 
 /** README.md#what-each-route-decides. Throws on an
  *  emitted epoch outside the plausible window: README.md#the-shape-of-a-result */
 export function selectOrbit(
-  p: DecomposedPair, astrometry: PairAstrometry, candidates: OrbitCandidates, srcToNss: ReadonlyMap<string, NssOrbitRow>,
+  p: DecomposedPair, candidates: OrbitCandidates, srcToNss: ReadonlyMap<string, NssOrbitRow>,
 ): OrbitDecision {
-  const plxMas = positiveParallaxMas(astrometry.primary) ?? positiveParallaxMas(astrometry.secondary)
-    ?? candidates.systemParallaxMas;
+  const plxMas = candidates.parallaxMas;
   const routes: { readonly [R in OrbitViaOnFile]: () => readonly RouteCandidate<R>[] } = {
     orb6: () => orb6Candidates(candidates.orb6, ORB6_VISUAL_GRADES, plxMas),
     gaia_nss: () => nssCandidates(p, plxMas, srcToNss),

@@ -2,7 +2,7 @@
 
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import { ESCAPE_VELOCITY_SAFETY_FACTOR, escapeVelocityKmS, transverseVelocityKmS } from './escape-velocity-pure';
 import type { PairEvidence, Testimony } from './evidence-pure';
 import { gaiaFitDistrusted, gaiaFor, hip2Anchor, trustedGaiaFor } from './parallax-sides-pure';

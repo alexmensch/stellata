@@ -1,0 +1,75 @@
+// Where each component of each WDS system sits in depth: the one placement Stages 4, 5 and 6 read. See README.md.
+
+import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
+import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
+import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
+import type { DecomposedPair } from '../resolve/components-pure';
+
+export interface ComponentPlacement {
+  readonly parallax: Parallax;
+  /** The motion a component with none of its own takes. */
+  readonly pm: StatedProperMotion | null;
+  /** Where a component with no parallax of its own is drawn: its group's primary, at the scene epoch. */
+  readonly direction: UnitVector;
+}
+
+/** A measurement set against its group's distance and left out of it. */
+export interface RefusedMeasurement {
+  readonly component: string;
+  readonly parallax: Parallax;
+  readonly ref: AnySourceRowRef;
+}
+
+export const UNPLACED_REASONS = ['primary_unmeasured', 'nothing_measured'] as const;
+export type UnplacedReason = (typeof UNPLACED_REASONS)[number];
+
+/** Components drawn at one distance; `apart` when measured depth sets them off from their system's. */
+export interface PlacedGroup {
+  readonly wdsId: string;
+  /** Most canonical first. */
+  readonly components: readonly string[];
+  readonly outcome:
+    | {
+      readonly kind: 'placed' | 'apart';
+      readonly parallax: Parallax;
+      readonly from: readonly [AnySourceRowRef, ...AnySourceRowRef[]];
+      readonly refused: readonly RefusedMeasurement[];
+    }
+    | { readonly kind: 'unplaced'; readonly reason: UnplacedReason };
+}
+
+export interface SystemPlacement {
+  /** Every component a pair row names; null for one with no distance to stand behind. */
+  readonly components: ReadonlyMap<ComponentKey, ComponentPlacement | null>;
+  /** Each system's primary's placement, for a component no pair row names. */
+  readonly systems: ReadonlyMap<string, ComponentPlacement>;
+  /** Every group of two components or more, and every one set apart. */
+  readonly groups: readonly PlacedGroup[];
+}
+
+/** A pair's two components on their canonical letters. */
+export function pairTokens({ primary, secondary }: DecomposedPair): readonly [string, string] {
+  return [primary.component, canonicalCompLetter(primary.component, secondary.component)];
+}
+
+/** Each side's placement. */
+export function sidePlacements({ components }: SystemPlacement, p: DecomposedPair): PairSides {
+  const [primary, secondary] = pairTokens(p);
+  const at = (token: string) => components.get(componentKey(p.pair.wdsId, token)) ?? null;
+  return { primary: at(primary), secondary: at(secondary) };
+}
+
+/** Where a component with no parallax of its own sits, a pair row naming it or not. */
+export function placementOf({ components, systems }: SystemPlacement, wdsId: string, token: string): ComponentPlacement | null {
+  const named = components.get(componentKey(wdsId, token));
+  return named === undefined ? systems.get(wdsId) ?? null : named;
+}
+
+export interface PairSides {
+  readonly primary: ComponentPlacement | null;
+  readonly secondary: ComponentPlacement | null;
+}
+
+/** Where the kept pairs closer than a pair put its two sides: README.md#settling */
+export type CloserSides = (p: DecomposedPair) => PairSides;

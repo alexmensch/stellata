@@ -10,7 +10,8 @@ import type { OrbitsCounts } from '../orbits/orbits-lineage-pure';
 import type { PairsCounts } from '../pairs-lineage-pure';
 import type { BindingCounts } from '../resolve/binding-lineage-pure';
 import type { ResolveCounts } from '../resolve/resolve-lineage-pure';
-import { BINDING_LINEAGE, PAIRS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
+import type { SystemPlacementCounts } from '../placement/placement-lineage-pure';
+import { BINDING_LINEAGE, PAIRS_LINEAGE, SYSTEM_PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 type StageCountKey = keyof (
   ReturnType<typeof stage1Counts> & ResolveCounts & ReturnType<typeof stage3Counts> & AstrometryCounts
@@ -18,7 +19,7 @@ type StageCountKey = keyof (
 );
 const BINARIES_STAGES = ['ingest', 'subdivide', 'resolve', 'astrometry', 'orbits', 'multiples'] as const;
 type BinariesStage = (typeof BINARIES_STAGES)[number];
-const SNAPSHOT_STAGES = [...BINARIES_STAGES, BINDING_LINEAGE.stage, PAIRS_LINEAGE.stage] as const;
+const SNAPSHOT_STAGES = [...BINARIES_STAGES, BINDING_LINEAGE.stage, SYSTEM_PLACEMENT_LINEAGE.stage, PAIRS_LINEAGE.stage] as const;
 type SnapshotStage = (typeof SNAPSHOT_STAGES)[number];
 type SnapshotBlock = StageBlock<SnapshotStage>;
 
@@ -45,6 +46,7 @@ export interface LineageCounts {
   readonly resolve: ResolveCounts;
   readonly astrometry: AstrometryCounts;
   readonly orbits: OrbitsCounts;
+  readonly placement: SystemPlacementCounts;
   readonly pairs: PairsCounts;
 }
 
@@ -88,6 +90,7 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
   return nestByStage<SnapshotStage, number>(SNAPSHOT_STAGES, [
     ...stages,
     { stage: BINDING_LINEAGE.stage, block: { kind: 'counted', counts: lineage.binding } },
+    { stage: SYSTEM_PLACEMENT_LINEAGE.stage, block: { kind: 'counted', counts: lineage.placement } },
     { stage: PAIRS_LINEAGE.stage, block: { kind: 'counted', counts: lineage.pairs } },
   ]);
 }

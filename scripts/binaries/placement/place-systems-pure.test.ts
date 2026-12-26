@@ -1,0 +1,119 @@
+import { describe, expect, it } from 'vitest';
+
+import { componentKey } from '../component-tokens-pure';
+import { allBut, system, WDS, type FixtureStar, type FixtureSystem } from './placement-fixture';
+import { closerSides, placeSystems, primaryPlacement, REAL_DEPTH_RATIO_MAX } from './place-systems-pure';
+import type { SystemPlacement } from './placement-pure';
+
+const place = (s: FixtureSystem, ...rejected: readonly string[]) => placeSystems(s.systems, allBut(...rejected));
+const masOf = ({ components }: SystemPlacement, token: string): number | null => components.get(componentKey(WDS, token))?.parallax.parallaxMas ?? null;
+
+describe('placeSystems: one distance', () => {
+  it('puts every member at the inverse-variance mean of the agreeing parallaxes', () => {
+    const p = place(system(['AB', 'AC'], { A: { mas: 100, error: 0.2 }, B: { mas: 100.3, error: 0.1 } }));
+    for (const t of ['A', 'B', 'C']) expect(masOf(p, t)).toBeCloseTo((100 / 0.04 + 100.3 / 0.01) / (1 / 0.04 + 1 / 0.01), 9);
+  });
+
+  it('starts from the best undisturbed parallax, the primary\'s or not (HIP 19206)', () => {
+    const p = place(system(['AB'], { A: { mas: 22.4, error: 0.41, disturbed: true }, B: { mas: 28.11, error: 0.02 } }));
+    expect([masOf(p, 'A'), masOf(p, 'B')]).toEqual([28.11, 28.11]);
+    expect(p.groups[0].outcome).toMatchObject({ kind: 'placed', refused: [{ component: 'A' }] });
+  });
+
+  it('lets a disturbed fit that agrees outweigh a coarse one it joins (GJ 1245)', () => {
+    const p = place(system(['AB'], { A: { mas: 212, error: 4.3 }, B: { mas: 214.5745, error: 0.0476, disturbed: true } }));
+    expect(masOf(p, 'A')).toBeCloseTo(214.574, 3);
+  });
+
+  it('counts one measurement two components share once', () => {
+    const shared = system(['AB'], { A: { mas: 100, error: 0.2 } });
+    expect(place(shared).groups[0].outcome).toMatchObject({ from: [expect.anything()], parallax: { parallaxErrorMas: 0.2 } });
+  });
+
+  it('leaves a component its pair rejected at its own distance, and a companion of that one with it', () => {
+    const p = place(system(['AB', 'AC', 'CD'], { A: { mas: 100 }, C: { mas: 2 } }), 'AC');
+    expect(['A', 'B', 'C', 'D'].map((t) => masOf(p, t))).toEqual([100, 100, 2, 2]);
+  });
+});
+
+describe('placeSystems: a primary nothing measures', () => {
+  const unmeasured = system(['AB', 'AC'], { C: { mas: 2 } });
+
+  it('gives its system no distance; a member with its own keeps it (04295+2617)', () => {
+    const p = place(unmeasured);
+    expect(['A', 'B', 'C'].map((t) => masOf(p, t))).toEqual([null, null, 2]);
+    expect(p.groups[0].outcome).toEqual({ kind: 'unplaced', reason: 'primary_unmeasured' });
+    expect(p.components.has(componentKey(WDS, 'A'))).toBe(true);
+    expect(p.systems.has(WDS)).toBe(false);
+  });
+
+  it('counts a proper motion as a measurement of it', () => {
+    expect(masOf(place(system(['AB'], { A: { pmra: 50 }, B: { mas: 40 } })), 'A')).toBe(40);
+  });
+
+  it('says when nothing in the group measures a parallax', () => {
+    expect(place(system(['AB'], {})).groups[0].outcome).toEqual({ kind: 'unplaced', reason: 'nothing_measured' });
+  });
+});
+
+describe('placeSystems: real depth', () => {
+  // 1 pc nearer or farther at 100 pc is 0.1 mas; `ratio` sizes the sky separation it is held against.
+  const [near, far] = [10.0, 1000 / 101];
+  const apartBy = (ratio: number): FixtureStar => ({ mas: far, error: 0.005, eastArcsec: ((1 / ratio) / 100) * 206264.806 });
+
+  it('keeps a significant depth no more than REAL_DEPTH_RATIO_MAX times the sky separation (Proxima)', () => {
+    const at = (ratio: number) => place(system(['AB'], { A: { mas: near, error: 0.004 }, B: apartBy(ratio) }));
+    expect(masOf(at(REAL_DEPTH_RATIO_MAX * 0.99), 'B')).toBe(far);
+    expect(masOf(at(REAL_DEPTH_RATIO_MAX * 1.01), 'B')).toBe(near);
+    expect(at(REAL_DEPTH_RATIO_MAX * 0.99).groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'A'], ['apart', 'B']]);
+  });
+
+  it('shares the distance among those that agree on it and those reached through them alone', () => {
+    const p = place(system(['AB', 'AC', 'CD'], { A: { mas: near, error: 0.004 }, B: apartBy(1), C: { ...apartBy(1), mas: far + 0.001 } }));
+    expect(masOf(p, 'B')).toBeCloseTo(far + 0.0005, 9);
+    expect([masOf(p, 'C'), masOf(p, 'D')]).toEqual([masOf(p, 'B'), masOf(p, 'B')]);
+    expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'A'], ['apart', 'BCD']]);
+  });
+
+  it('is no depth where the gap is under 3σ of the system\'s distance', () => {
+    expect(masOf(place(system(['AB'], { A: { mas: near, error: 0.05 }, B: { ...apartBy(1), error: 0.05 } })), 'B')).toBeCloseTo((near + far) / 2, 9);
+  });
+});
+
+describe('placeSystems: motion', () => {
+  const pmOf = (stars: Readonly<Record<string, FixtureStar>>) => place(system(['AB'], stars)).components.get(componentKey(WDS, 'A'))!.pm!.pmraMasyr;
+
+  it('is the inverse-variance mean of the agreeing motions, orbital motion allowed for', () => {
+    const wide = { mas: 100, eastArcsec: 5 };
+    expect(pmOf({ A: { mas: 100, pmra: 1000, pmError: 1 }, B: { ...wide, pmra: 1010, pmError: 1 } })).toBeCloseTo(1005, 9);
+  });
+
+  it('leaves out a motion no orbit explains', () => {
+    expect(pmOf({ A: { mas: 100, pmra: 1000, pmError: 1 }, B: { mas: 100, eastArcsec: 5, pmra: 9000, pmError: 1 } })).toBe(1000);
+  });
+});
+
+describe('closerSides', () => {
+  const s = system([['AD', 116], ['AC', 114], ['CD', 5]], { A: { mas: 12, error: 0.3 }, C: { mas: 1.9 } });
+  const [ad, , cd] = s.pairs;
+  const sides = (p: typeof ad, ...rejected: readonly string[]) => closerSides(s.systems.get(WDS)!, allBut(...rejected), p);
+
+  it('lends a component the distance of the nearer star that claims it, and nothing from a wider pair (06171+0957 D)', () => {
+    expect(sides(ad, 'AC').secondary?.parallax.parallaxMas).toBe(1.9);
+    expect(sides(cd, 'AC').secondary).toBeNull();
+  });
+
+  it('lends the distance of a group whose primary nothing measures, which has none to be drawn at (19132-0327 BC)', () => {
+    const t = system([['A,BC', 93], ['BC,D', 7]], { A: { mas: 3.35 }, D: { mas: 0.49 } });
+    expect(closerSides(t.systems.get(WDS)!, allBut(), t.pairs[0]).secondary?.parallax.parallaxMas).toBe(0.49);
+    expect(masOf(place(t, 'A,BC'), 'BC')).toBeNull();
+  });
+});
+
+describe('primaryPlacement', () => {
+  it('puts every component at the primary\'s own best parallax, and none where it has none', () => {
+    const p = primaryPlacement(system(['AB', 'AC'], { A: { mas: 100 }, C: { mas: 2, error: 0.01 } }).systems);
+    expect(['A', 'B', 'C'].map((t) => masOf(p, t))).toEqual([100, 100, 100]);
+    expect(primaryPlacement(system(['AB'], { B: { mas: 2 } }).systems).components.size).toBe(0);
+  });
+});

@@ -45,6 +45,8 @@ Astrometry's (`ASTROMETRY_INVARIANTS`): named rows alone for
 Orbits' (`ORBITS_INVARIANTS`): named rows alone for the four
 `passed.*.unreadable` codes
 ([Orbits lineage](/scripts/binaries/orbits/README.md#orbits-lineage)).
+System-placement's (`SYSTEM_PLACEMENT_INVARIANTS`): named rows alone for `apart`
+([System-placement lineage](/scripts/binaries/placement/README.md#system-placement-lineage)).
 Anchors' (`ANCHORS_INVARIANTS`): named rows alone for
 `binding.promotion-anchor-unreached`
 ([Anchors lineage](/scripts/binaries/multiples/README.md#anchors-lineage)).

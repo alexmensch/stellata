@@ -5,6 +5,7 @@ import { ANCHORS_CODES } from '../../binaries/multiples/anchors-lineage-pure';
 import { MASSES_CODES } from '../../binaries/multiples/masses-lineage-pure';
 import { ORBITS_CODES } from '../../binaries/orbits/orbits-lineage-pure';
 import { PAIRS_CODES } from '../../binaries/pairs-lineage-pure';
+import { SYSTEM_PLACEMENT_CODES } from '../../binaries/placement/placement-lineage-pure';
 import { BINDING_CODES } from '../../binaries/resolve/binding-lineage-pure';
 import { RESOLVE_CODES } from '../../binaries/resolve/resolve-lineage-pure';
 import { RUNTIME_PAIRS_CODES } from '../../binaries/runtime-pairs-lineage-pure';
@@ -22,7 +23,7 @@ import { SIZE_CODES } from '../spectral/size-lineage-pure';
 import type { StageCodes } from './reason-codes/reason-codes-pure';
 import {
   ALLOCATION_LINEAGE, ANCHORS_LINEAGE, ASTROMETRY_LINEAGE, BINDING_LINEAGE, BRIGHTNESS_COLOUR_LINEAGE, CLASSIC_IDS_LINEAGE, COHERENCE_LINEAGE, OVERLAP_LINEAGE, PROMOTION_LINEAGE, PLACEMENT_LINEAGE, MEMBERSHIP_LINEAGE,
-  MASSES_LINEAGE, NAMING_LINEAGE, ORBITS_LINEAGE, PAIRS_LINEAGE, RESOLVE_LINEAGE, RUNTIME_PAIRS_LINEAGE, SIZE_LINEAGE,
+  MASSES_LINEAGE, NAMING_LINEAGE, ORBITS_LINEAGE, PAIRS_LINEAGE, RESOLVE_LINEAGE, RUNTIME_PAIRS_LINEAGE, SIZE_LINEAGE, SYSTEM_PLACEMENT_LINEAGE,
   type StageLineageSpec,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
@@ -36,6 +37,7 @@ export const LINEAGE_STAGES: readonly LineageStage[] = [
   { codes: RESOLVE_CODES, spec: RESOLVE_LINEAGE },
   { codes: ASTROMETRY_CODES, spec: ASTROMETRY_LINEAGE },
   { codes: ORBITS_CODES, spec: ORBITS_LINEAGE },
+  { codes: SYSTEM_PLACEMENT_CODES, spec: SYSTEM_PLACEMENT_LINEAGE },
   { codes: PAIRS_CODES, spec: PAIRS_LINEAGE },
   { codes: ANCHORS_CODES, spec: ANCHORS_LINEAGE },
   { codes: MASSES_CODES, spec: MASSES_LINEAGE },
