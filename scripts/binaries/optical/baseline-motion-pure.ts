@@ -1,10 +1,9 @@
 // The WDS first and last measures against the primary's proper motion: did the companion move with it, or stay on the sky. See README.md#long-baseline-motion.
 
-import { polarToTangent, type SkyPosition, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
+import { polarToTangent, type SkyPosition, type StatedProperMotion, type TangentOffset } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear, positionAngleToJ2000, precessionRotationFromJ2000 } from '../../../src/astro-core/precession';
 import { wdsIdPosition, type WdsPair } from '../../wds/wds-pure';
 import type { ComponentAstrometry } from '../astrometry/routes-pure';
-import type { PmAnchor } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import { boundSpeedLimitKmS, properMotionMasyr } from './escape-velocity-pure';
@@ -33,7 +32,7 @@ export const CPM_DRIFT_REJECT_FRACTION = 0.5;
 export const CPM_DRIFT_KEEP_FLOOR_ARCSEC = 2.0;
 
 interface PrimaryMotion {
-  readonly pm: PmAnchor;
+  readonly pm: StatedProperMotion;
   /** The primary's own, or the system anchor's where it has none. */
   readonly of: 'primary' | 'system';
 }
@@ -62,7 +61,7 @@ export interface BaselineDrift {
 }
 
 /** Null without two dated measures and a proper motion. */
-export function baselineDrift(pair: WdsPair, pm: PmAnchor | null): BaselineDrift | null {
+export function baselineDrift(pair: WdsPair, pm: StatedProperMotion | null): BaselineDrift | null {
   const { dateFirst, dateLast, rhoFirst, rhoLast, thetaFirst, thetaLast } = pair;
   const position = pair.precise ?? wdsIdPosition(pair.wdsId);
   if (
@@ -109,19 +108,19 @@ export function weighDrift({ driftArcsec, residualArcsec }: BaselineDrift, limit
   return 'silent';
 }
 
-function compareMotions(p: PmAnchor, s: PmAnchor, differenceFraction: number): Answer {
+function compareMotions(p: StatedProperMotion, s: StatedProperMotion, differenceFraction: number): Answer {
   const apart = Math.hypot(p.pmraMasyr - s.pmraMasyr, p.pmdecMasyr - s.pmdecMasyr);
   return apart < differenceFraction * Math.hypot(p.pmraMasyr, p.pmdecMasyr) ? 'physical' : 'optical';
 }
 
-function trustedGaiaMotion(c: ResolvedComponent, indices: IdentifierIndices): (PmAnchor & { readonly source: string }) | null {
+function trustedGaiaMotion(c: ResolvedComponent, indices: IdentifierIndices): (StatedProperMotion & { readonly source: string }) | null {
   const row = trustedGaiaFor(c, indices);
   if (row === null || row.pmraMasyr === null || row.pmdecMasyr === null) return null;
   return { pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, source: row.ref.row };
 }
 
 /** What the two stars' own motions say: both trusted Gaia ones, else the secondary's as WDS prints it; `silent` with neither. */
-function ownMotions({ pair: { pair, primary, secondary }, indices }: PairEvidence, primaryPm: PmAnchor): Testimony {
+function ownMotions({ pair: { pair, primary, secondary }, indices }: PairEvidence, primaryPm: StatedProperMotion): Testimony {
   const p = trustedGaiaMotion(primary, indices);
   const s = trustedGaiaMotion(secondary, indices);
   if (p !== null && s !== null && p.source !== s.source) return compareMotions(p, s, GAIA_PM_DIFFERENCE_FRACTION);

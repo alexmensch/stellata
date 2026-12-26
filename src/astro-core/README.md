@@ -84,7 +84,8 @@ Each has its own README.
   basis and renormalised (the gnomonic projection's inverse, so an offset
   `t` lands at angle `atan t`), exact in cos δ and stable through the
   poles. `directionAtEpoch` is the one proper-motion propagation, that
-  move by μ·Δt, taking a `ProperMotion` whose μ_α* is already cos
+  move by μ·Δt, taking a `ProperMotion` (`StatedProperMotion` where both
+  components are known) whose μ_α* is already cos
   δ-applied; either component missing returns the position unmoved.
   <a id="proper-motion-accuracy"></a>Its accuracy budget: no radial
   velocity, so perspective acceleration (≤0.15″ worst case) is omitted, and

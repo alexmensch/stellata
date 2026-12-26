@@ -1,5 +1,6 @@
 // Each WDS system's first measured parallax and proper motion, read off Stage 3's astrometry. See README.md.
 
+import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
 import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from './routes-pure';
 
@@ -12,11 +13,6 @@ export interface Parallax {
   readonly parallaxMas: number;
   /** Null where the catalogue states none (some HIP2 rows). */
   readonly parallaxErrorMas: number | null;
-}
-
-export interface PmAnchor {
-  readonly pmraMasyr: number;
-  readonly pmdecMasyr: number;
 }
 
 /** README.md#system-anchors */
@@ -56,7 +52,7 @@ export function systemParallaxAnchors(
 
 export function systemPmAnchors(
   pairs: readonly DecomposedPair[], astrometry: ReadonlyMap<DecomposedPair, PairAstrometry>,
-): ReadonlyMap<string, PmAnchor> {
+): ReadonlyMap<string, StatedProperMotion> {
   return firstPerSystem(pairs, astrometry, (a) =>
     a.pmraMasyr === null || a.pmdecMasyr === null ? null : { pmraMasyr: a.pmraMasyr, pmdecMasyr: a.pmdecMasyr });
 }

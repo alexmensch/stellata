@@ -1,7 +1,7 @@
 // The WDS summary and ORB6 fixed-width formats: pair rows, orbit rows, the components field, and the duplicate-row collapse. See README.md.
 
 import { RA_HOURS_TO_DEG } from '../../src/astro-core/astronomy-constants';
-import type { SkyPosition } from '../../src/astro-core/equatorial-basis';
+import type { SkyPosition, StatedProperMotion } from '../../src/astro-core/equatorial-basis';
 import { floorVerdict, formatFraction, formatShare, share } from '../util/counts/tally-pure';
 import { sourceRowRefText, withGroupOrigins, type AnySourceRowRef, type GroupRowRef, type LinedRow, type RowKey, type RowKeyed } from '../util/sources/row-ref-pure';
 import type { Declared } from '../util/sources/source';
@@ -13,11 +13,6 @@ export type WdsPairRowKey = Pick<WdsPair, 'wdsId' | 'discoverer' | 'components'>
 /** A group key: WDS and ORB6 each print some pairs on several rows. */
 export function wdsPairRowKey(id: string): RowKey<WdsPairRowKey, 'group'> {
   return { id, cardinality: 'group', text: ({ wdsId, discoverer, components }) => `${wdsId}/${discoverer}/${components}` };
-}
-
-export interface PrintedMotion {
-  readonly pmraMasyr: number;
-  readonly pmdecMasyr: number;
 }
 
 export interface WdsPair {
@@ -38,7 +33,7 @@ export interface WdsPair {
   readonly notes: string;
   readonly precise: SkyPosition | null;
   /** The secondary's own proper motion as WDS prints it, 10 mas/yr steps on a P-coded row. */
-  readonly secondaryPm: PrintedMotion | null;
+  readonly secondaryPm: StatedProperMotion | null;
   readonly nObs: number | null;
   readonly dateFirst: number | null;
   readonly thetaFirst: number | null;
@@ -155,7 +150,7 @@ class FixedWidthLine {
 const PER_CENTURY_CODE = 'P';
 
 /** WDS prints arcsec per 1000 years, or per century on a P-coded row; `+000+000` stands for no value. */
-function printedMotion(ra: number | null, dec: number | null, codes: string): PrintedMotion | null {
+function printedMotion(ra: number | null, dec: number | null, codes: string): StatedProperMotion | null {
   if (ra === null || dec === null || (ra === 0 && dec === 0)) return null;
   const unit = codes.includes(PER_CENTURY_CODE) ? 10 : 1;
   return { pmraMasyr: ra * unit, pmdecMasyr: dec * unit };
