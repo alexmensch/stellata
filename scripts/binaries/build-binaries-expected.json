@@ -121,10 +121,10 @@
     },
     "system-placement": {
       "system-placement.placed": 12900,
-      "system-placement.apart": 28,
+      "system-placement.apart": 27,
       "system-placement.unplaced.primary-unmeasured": 359,
       "system-placement.unplaced.nothing-measured": 4009,
-      "system-placement.left-out": 1847,
+      "system-placement.left-out": 1848,
       "system-placement.unconfirmed": 15340
     },
     "pairs": {
