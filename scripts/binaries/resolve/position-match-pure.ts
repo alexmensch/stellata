@@ -12,11 +12,9 @@ import {
 } from './components-pure';
 import { OWN, inheritedFrom, type IdOrigin } from '../multiples-record-pure';
 import { measuredOffset, splitComponents, type WdsPair } from '../../wds/wds-pure';
+import { POSITION_TOLERANCE_ARCSEC } from './identifier-position-pure';
 import { buildSystemHipClaims, hipClaimedByDisjointLetter } from './sibling-identity-pure';
 import { pushTo } from '../../util/map-buckets-pure';
-
-/** Below the typical inter-source separation outside the densest clusters. */
-export const POSITION_MATCH_TOLERANCE_ARCSEC = 2.0;
 
 /** README.md#the-position-match */
 export interface MatchStar {
@@ -75,7 +73,7 @@ function matchAnyReading(
   pos: SkyPosition, grid: StarGrid, stars: readonly MatchStar[], readings: number, excludeIdx: number | null,
 ): number | null {
   for (let r = 0; r < readings; r++) {
-    const hit = findNearestStar(pos, grid, stars, POSITION_MATCH_TOLERANCE_ARCSEC, excludeIdx, r);
+    const hit = findNearestStar(pos, grid, stars, POSITION_TOLERANCE_ARCSEC, excludeIdx, r);
     if (hit !== null) return hit;
   }
   return null;
@@ -98,6 +96,8 @@ export interface SiblingClaimedMatch {
 export interface PositionMatchOptions {
   /** Components that take no part. */
   readonly skip: (i: number, c: ResolvedComponent) => boolean;
+  /** Drop a match whose HIP a disjoint letter already binds: Stage 3's guard; Stage 2 asks the star-to-letter assignment instead. */
+  readonly guardSiblingHips: boolean;
 }
 
 /** Primaries match the pair's precise coord; secondaries the (ρ, θ)-predicted
@@ -118,7 +118,7 @@ export function pairPositionMatches(
 
   const claimedBySibling = (componentIdx: number, starIdx: number, token: string, partner: string): boolean => {
     const hip = stars[starIdx].hip;
-    if (hip === null) return false;
+    if (hip === null || !opts.guardSiblingHips) return false;
     const blocked = hipClaimedByDisjointLetter(claims, components[componentIdx].wdsId, hip, token, partner);
     if (blocked) siblingClaimed.push({ componentIdx, hip });
     return blocked;

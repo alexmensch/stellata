@@ -200,7 +200,7 @@ membership change that moves its key fails until the key follows.
 
 ## Measured coverage
 
-The unioned table reaches **<!-- count:build-catalog/namingBayer -->2,044<!-- /count -->** records. The Bayer cells AT-HYG printed
+The unioned table reaches **<!-- count:build-catalog/namingBayer -->2,045<!-- /count -->** records. The Bayer cells AT-HYG printed
 that it reaches no record with are the rows of `data/naming/bayer_drops.tsv`,
 each frozen with its reason: one today, ξ UMa on HD 98230, `sibling_holds`
 (the authority keys ξ UMa on the A record, so B takes the system's
@@ -261,7 +261,7 @@ records hold. Sol carries `SOL_PROPER_NAME`: no catalogue names it.
 The authority states which constellation its own designation is named for,
 so `applyStarNames` writes it as the top tier of the cascade the label
 merge started ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
-so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,044<!-- /count --> records render against the constellation of the
+so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,045<!-- /count --> records render against the constellation of the
 authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. One
 `uint8` serves one designation and the tier that COMPOSES the label owns
 it, so where the authority's Bayer names a different constellation from
@@ -281,8 +281,9 @@ alias rather than going unsearchable.
   have typed, and `resolves` records whether it still reaches that record.
   A record the catalogue no longer carries reads `resolves = absent` with
   an empty `new`; an empty `new` on a `yes` / `no` row is a record that now
-  displays the runtime's identifier fallback. 3,684 changes: 15 absent
-  records, 72 fallbacks. `absent` is read off the frozen key, so a record
+  displays the runtime's identifier fallback. 3,674 changes: 198
+  absent records, most a synthetic companion merged into the record the
+  catalogue already held, and 70 fallbacks. `absent` is read off the frozen key, so a record
   that gains a Gaia binding after its row was seeded reads `absent` under
   its old `hip:` key while the catalogue still carries it (λ Equ,
   107 Aqr A, 59 G. Cet, τ Scl A, γ¹ CrA, θ¹ Ori A, L² Pup, λ Cas, f Pup,
@@ -295,7 +296,7 @@ alias rather than going unsearchable.
 The gate is stated over strings with EXTERNAL provenance — every name the
 authority approves and every name the manifest carries must reach a record.
 A string the build composed itself has no external existence, so [§ 5](/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets
-it disappear with the composition that made it; 1,976 do, and the ledger's
+it disappear with the composition that made it; 1,819 do, and the ledger's
 `resolves` column is where each one is reviewable.
 
 `pnpm run build:naming-parity` refreshes `new`, `resolves` and the

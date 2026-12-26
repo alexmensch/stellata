@@ -2,7 +2,7 @@
 // system's chain, and each pair sampled into two barycentric ellipses.
 // See the folder README.
 
-import { evaluateOrbitOffsetPc, type OrbitalElements, type Vec3 } from '../binary-orbit-pure';
+import { evaluateOrbitOffsetPc, type OrbitalElements, type Vec3 } from '../../../astro-core/binary-orbit-pure';
 import { type BinariesData } from '../binaries-loader';
 import { FLAG_HAS_ORBIT } from '../../../catalog-format/binaries/binaries-format';
 import { focalChainRelationSet } from '../focal-chain';

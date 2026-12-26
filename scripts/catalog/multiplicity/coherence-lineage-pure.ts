@@ -3,7 +3,7 @@
 import {
   stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../lineage/lineage-row-pure';
-import { outcomeCode, stageCodes, retired, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
+import { outcomeCode, stageCodes, RETIRED, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { emptyTallyPartition } from '../../util/counts/tally-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { ABSMAG_PARAM_DECIMALS, RADIUS_FACTOR_PARAM_DECIMALS } from '../spectral/size-lineage-pure';
@@ -13,7 +13,6 @@ import type { Unsorted } from '../record/record-phase';
 
 export const COHERENCE_LINEAGE_BUDGET = { gzipBytes: 8_200_000, writeMs: 18_000 };
 
-const RETIRED_7_1_16 = retired('7.1.16');
 
 const ANCHOR = 'The record is its WDS system\'s distance anchor, the best-tier member, and the system\'s snapped members move onto its distance';
 const INCONSISTENT = 'The record wins its system\'s anchor pick, but its catalogue distance contradicts its own parallax by more than 3 sigma and 20%, so the system is skipped';
@@ -23,15 +22,15 @@ const ANCHOR_WON = ': the pair primary, outranked by no member.';
 const PRECISION_VETOED = ': the pair primary, kept because its parallax is more precise than the member that outranks it.';
 
 export const COHERENCE_CODES = stageCodes(COHERENCE_LINEAGE.stage, {
-  anchor: outcomeCode(`${ANCHOR}.`, 'none', RETIRED_7_1_16),
+  anchor: outcomeCode(`${ANCHOR}.`, 'none', RETIRED),
   'anchor.member-won': outcomeCode(`${ANCHOR}${MEMBER_WON}`),
   'anchor.anchor-won': outcomeCode(`${ANCHOR}${ANCHOR_WON}`),
   'anchor.precision-vetoed': outcomeCode(`${ANCHOR}${PRECISION_VETOED}`),
-  'anchor.inconsistent': outcomeCode(`${INCONSISTENT}.`, 'none', RETIRED_7_1_16),
+  'anchor.inconsistent': outcomeCode(`${INCONSISTENT}.`, 'none', RETIRED),
   'anchor.inconsistent.member-won': outcomeCode(`${INCONSISTENT}${MEMBER_WON}`),
   'anchor.inconsistent.anchor-won': outcomeCode(`${INCONSISTENT}${ANCHOR_WON}`),
   'anchor.inconsistent.precision-vetoed': outcomeCode(`${INCONSISTENT}${PRECISION_VETOED}`),
-  'anchor.unplaced': outcomeCode(`${UNPLACED}.`, 'none', RETIRED_7_1_16),
+  'anchor.unplaced': outcomeCode(`${UNPLACED}.`, 'none', RETIRED),
   'anchor.unplaced.member-won': outcomeCode(`${UNPLACED}${MEMBER_WON}`),
   'anchor.unplaced.anchor-won': outcomeCode(`${UNPLACED}${ANCHOR_WON}`),
   'anchor.unplaced.precision-vetoed': outcomeCode(`${UNPLACED}${PRECISION_VETOED}`),

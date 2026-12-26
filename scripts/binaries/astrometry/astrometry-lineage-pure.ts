@@ -4,7 +4,8 @@ import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/l
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { componentRowKey } from '../multiples-row-key-pure';
@@ -45,6 +46,9 @@ const INFLATION_DESCRIPTIONS: Record<ErrorInflationNotApplied, string> = {
 
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
   ...taggedCodes('route.', MEASURED_VIA, (via) => outcomeCode(ROUTE_DESCRIPTIONS[via])),
+  'route.gliese-trigonometric': withParams(outcomeCode(ROUTE_DESCRIPTIONS.gliese_trigonometric), {
+    gaia: optional(textParam()), hip: optional(textParam()), athyg: optional(textParam()),
+  }),
   'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),

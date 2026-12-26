@@ -11,8 +11,8 @@ reason-codes.tsv   Regular git. One row per code: code, stage, effect
                    (retire · park · merge · none), role (outcome ·
                    refused), status (live · retired ·
                    historical), retired_in, first_version — the release
-                   current when the code was added, so 7.1.6 reads "added
-                   after 7.1.6 shipped" — and the one-line description
+                   current when the code reached main, so 7.1.6 reads
+                   "added after 7.1.6 shipped" — and the one-line description
                    public SID pages show.
 ```
 

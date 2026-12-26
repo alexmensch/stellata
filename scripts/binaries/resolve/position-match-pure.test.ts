@@ -35,7 +35,7 @@ describe('pairPositionMatches', () => {
   const pairs = [decomposed(pairAt({ components: 'AB', ra: 100, dec: 0, rhoLast: 0.0, thetaLast: 0 }), { primary: {}, secondary: {} })];
 
   it('gives a ρ = 0 secondary its primary\'s star, inherited as a blend', () => {
-    expect(pairPositionMatches(pairs, [star(100, 0)], { skip: () => false }).matches).toEqual([
+    expect(pairPositionMatches(pairs, [star(100, 0)], { skip: () => false, guardSiblingHips: true }).matches).toEqual([
       { componentIdx: 0, starIdx: 0, origin: OWN },
       { componentIdx: 1, starIdx: 0, origin: inheritedFrom('A', 'blend') },
     ]);
@@ -43,7 +43,7 @@ describe('pairPositionMatches', () => {
 
   it('gives a measured secondary whose prediction misses its primary\'s star as a partner, not a blend', () => {
     const measured = [decomposed(pairAt({ components: 'AB', ra: 100, dec: 0, rhoLast: 360, thetaLast: 0 }), { primary: {}, secondary: {} })];
-    expect(pairPositionMatches(measured, [star(100, 0)], { skip: () => false }).matches).toEqual([
+    expect(pairPositionMatches(measured, [star(100, 0)], { skip: () => false, guardSiblingHips: true }).matches).toEqual([
       { componentIdx: 0, starIdx: 0, origin: OWN },
       { componentIdx: 1, starIdx: 0, origin: inheritedFrom('A', 'partner') },
     ]);
@@ -51,7 +51,7 @@ describe('pairPositionMatches', () => {
 
   it('tries every star\'s first reading before any star\'s second', () => {
     const stars = [star(50, 0, [100, 0]), star(100.0004, 0)];
-    expect(pairPositionMatches(pairs, stars, { skip: (_i, c) => !c.isPrimary }).matches)
+    expect(pairPositionMatches(pairs, stars, { skip: (_i, c) => !c.isPrimary, guardSiblingHips: true }).matches)
       .toEqual([{ componentIdx: 0, starIdx: 1, origin: OWN }]);
   });
 });

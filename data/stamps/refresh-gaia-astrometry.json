@@ -1,11 +1,11 @@
 {
   "inputs": {
-    "data/gaia/gaia_astrometry_source_id_request.tsv": "7c018d5d798fe26446a699e121977ab0fe2766a2"
+    "data/gaia/gaia_astrometry_source_id_request.tsv": "7d5082e81ae9912aa67403f4225856386bf303ff"
   },
   "outputs": {
     "data/gaia/gaia_dr3_astrometry.tsv": "b82270c98a17bd438133332e6a7b41850e35940b"
   },
-  "query": "7725aa18e67e80280cf683f4c5c843543b6f6327",
+  "query": "8d032fe3c8e0c303c3f8448fd3d089f6718295eb",
   "answeredBy": [
     "ESA-sync"
   ],

@@ -16,7 +16,7 @@ gaia_dr3_astrometry.tsv        ~58 MB, LFS. 5p astrometry +
                                        fit used and ecl_lat (the
                                        zero-point's inputs) +
                                        radial_velocity{,_error} for every
-                                       requested source_id (389,666
+                                       requested source_id (389,667
                                        rows) — tier 1 of the direction, rv, V
                                        and ci cascades, the G evidence the
                                        overlay gate and the membership
@@ -49,7 +49,7 @@ gaia_astrometry_source_id_request.tsv     ~7.3 MB, LFS. The one astrometry
                                        membership derivation's candidates UNION
                                        the binaries' Stage 2 candidates UNION
                                        the binding review dispositions' kept
-                                       ids, 389,666 ids
+                                       ids, 389,667 ids
                                        (scripts/catalog/astrometry-request/).
 gaia_dr2_neighbourhood_request.tsv     ~100 KB, LFS. DR3 source_ids of the
                                        Gaia-only catalog stars (no HIP/HD/HR/GJ)

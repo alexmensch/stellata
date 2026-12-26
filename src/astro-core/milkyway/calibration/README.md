@@ -220,7 +220,7 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
   through the per-star extinction prepass, the band's remainder through its
   march.
 
-**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,206<!-- /count --> records), not authored.**
+**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->981,817<!-- /count --> records), not authored.**
 Within 200 pc the catalogue carries the whole of the model's light — the
 model's emissivity at Sol is right to a few percent, which is the one
 sightline-free check the solve has. From there the share falls with
@@ -245,7 +245,7 @@ centre is the nearest two kiloparsecs, so it dims <!-- count:milkyway-sightlines
 anticentre <!-- count:milkyway-sightlines/holeDimsAnticentre d2 -->0.62<!-- /count -->, b = 30 <!-- count:milkyway-sightlines/holeDimsB30 d2 -->0.58<!-- /count -->, the pole <!-- count:milkyway-sightlines/holeDimsNgp d2 -->0.83<!-- /count -->, b = 5 —
 where the column reaches through the plane — <!-- count:milkyway-sightlines/holeDimsB5 d2 -->0.19<!-- /count -->.
 
-**Band plus catalogue at the pole reads <!-- count:milkyway-sightlines/poleIdentityResidual d3 -->0.039<!-- /count --> mag fainter than the band
+**Band plus catalogue at the pole reads <!-- count:milkyway-sightlines/poleIdentityResidual d3 -->0.041<!-- /count --> mag fainter than the band
 without the hole**, where moving light from the march into the points
 would leave it unchanged. The hole is a shell × |sin b| average and the cap
 a 10° patch, so where the cap holds less catalogue light than its band's
@@ -336,7 +336,7 @@ hole in the model column.
 
 | check | published | model | model is |
 | --- | --- | --- | --- |
-| NGP diffuse residual | <!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count --> | <!-- count:milkyway-sightlines/ngpDustFreeModel d2 -->24.13<!-- /count --> | **<!-- count:milkyway-sightlines/ngpResidualOverModel d3 -->1.169<!-- /count --> mag brighter** |
+| NGP diffuse residual | <!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count --> | <!-- count:milkyway-sightlines/ngpDustFreeModel d2 -->24.13<!-- /count --> | **<!-- count:milkyway-sightlines/ngpResidualOverModel d3 -->1.161<!-- /count --> mag brighter** |
 | Galactic centre vs [Leinert 1998](/data/papers/index.md#leinert1998)'s b = 30° total | 22.92 | <!-- count:milkyway-sightlines/sbGc d2 -->22.52<!-- /count --> | **<!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.397<!-- /count --> mag brighter** |
 
 The second row grades a b = 0 sightline against a b = 30° value, not like
@@ -347,12 +347,12 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count --> is *no
 | | mag/arcsec² |
 | --- | --- |
 | [Leinert 1998](/data/papers/index.md#leinert1998) Table 24, NGP — **total** starlight | 23.83 |
-| The <!-- count:build-catalog/recordCount -->982,206<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.156<!-- /count --> |
+| The <!-- count:build-catalog/recordCount -->981,817<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.159<!-- /count --> |
 | Residual left for the diffuse band | **<!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count -->** |
 
 **The catalogue rows are measured by the `measure:band-resolved` bake, into
 `resolved-hole-table.ts` beside the hole** (`scripts/milkyway-calibration/`), and the residual moves
-with them. At V ≤ 11 the pole cap reads <!-- count:milkyway-sightlines/capNgp d3 -->24.156<!-- /count --> and the centre's <!-- count:milkyway-sightlines/capGc d3 -->22.296<!-- /count -->, so
+with them. At V ≤ 11 the pole cap reads <!-- count:milkyway-sightlines/capNgp d3 -->24.159<!-- /count --> and the centre's <!-- count:milkyway-sightlines/capGc d3 -->22.297<!-- /count -->, so
 the star field carries **<!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->74<!-- /count --> %** of [Leinert 1998](/data/papers/index.md#leinert1998)'s pole total. **A record
 has to land INSIDE a 10° cap to move a row**, so a re-run the build demands
 can leave both rows where they were; when to re-run is the build's stop, not
