@@ -1,6 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import { SOL_PLANETS } from '../planet-system';
-import { polarRadiusRatio } from './spheroid-pure';
+import { discRadiusKm, POLE_ON, polarRadiusRatio } from './spheroid-pure';
+
+describe('discRadiusKm', () => {
+  const saturn = SOL_PLANETS.find((p) => p.name === 'Saturn')!;
+
+  it('is Saturn’s 57,240 km equator-on — the disc Mallama 2017 Eq. 4 defines its albedo against', () => {
+    expect(Math.round(discRadiusKm(saturn, 0))).toBe(57240);
+  });
+
+  it('is the full equatorial radius pole-on, from either pole', () => {
+    expect(discRadiusKm(saturn, POLE_ON)).toBe(saturn.radiusKm);
+    expect(discRadiusKm(saturn, -POLE_ON)).toBe(saturn.radiusKm);
+  });
+
+  it('conserves the projected ellipse’s area at an intermediate latitude', () => {
+    const sinB = Math.sin(Math.PI / 6);
+    const q = polarRadiusRatio(saturn);
+    const minorAxisKm = saturn.radiusKm * Math.hypot(sinB, q * Math.cos(Math.PI / 6));
+    expect(discRadiusKm(saturn, sinB) ** 2).toBeCloseTo(saturn.radiusKm * minorAxisKm, 6);
+  });
+
+  it('is radiusKm from every latitude for a body with no published flattening', () => {
+    expect(discRadiusKm({ radiusKm: 6052 }, 0)).toBe(6052);
+    expect(discRadiusKm({ radiusKm: 6052 }, 0.6)).toBe(6052);
+  });
+});
 
 describe('polarRadiusRatio', () => {
   it('is 1 for a body with no published flattening', () => {

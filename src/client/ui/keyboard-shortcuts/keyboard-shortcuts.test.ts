@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { escCascade } from './keyboard-shortcuts';
-import type { Stellata } from '../stellata';
-import type { Target } from '../camera/focus/focus-target';
+import type { Stellata } from '../../stellata';
+import type { Target } from '../../camera/focus/focus-target';
 
 function makeStub(opts: {
   mode?: 'navigate' | 'observe';

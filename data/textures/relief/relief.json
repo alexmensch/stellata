@@ -4,7 +4,7 @@
       "azimuths": 8,
       "clampedPct": 0.0,
       "medianHorizonDeg": -0.088,
-      "p99HorizonDeg": 1.279,
+      "p99HorizonDeg": 1.277,
       "width": 4096
     },
     "medianTiltDeg": 0.0,
@@ -12,9 +12,9 @@
     "skyView": {
       "azimuths": 8,
       "clampedPct": 0.0,
-      "maxFactor": 0.04629,
+      "maxFactor": 0.0462,
       "medianFactor": 0.0,
-      "p99Factor": 0.00206,
+      "p99Factor": 0.00205,
       "range": 0.25,
       "width": 4096
     },
@@ -25,17 +25,17 @@
       "azimuths": 8,
       "clampedPct": 0.0,
       "medianHorizonDeg": -0.141,
-      "p99HorizonDeg": 3.428,
+      "p99HorizonDeg": 3.422,
       "width": 2048
     },
-    "medianTiltDeg": 0.443,
-    "p90TiltDeg": 2.577,
+    "medianTiltDeg": 0.442,
+    "p90TiltDeg": 2.572,
     "skyView": {
       "azimuths": 8,
       "clampedPct": 0.0,
-      "maxFactor": 0.07813,
+      "maxFactor": 0.07788,
       "medianFactor": 3e-05,
-      "p99Factor": 0.00824,
+      "p99Factor": 0.00821,
       "range": 0.25,
       "width": 2048
     },

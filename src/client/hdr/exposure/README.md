@@ -21,6 +21,8 @@ src/client/hdr/exposure/
                              and the threshold / cull / draw-cutoff
                              magnitudes. No shader side — the shaders only
                              ever read the resulting scalars.
+  draw-cutoff-fixture.ts     Test-only: cutoffAt(mag), a DrawCutoffMag
+                             minted through drawCutoffMag.
   exposure-controller.ts     ExposureController — sole writer of
     (+ test)                 uExposure and the three magnitude bounds,
                              and the effective-limit readout's source.
@@ -85,6 +87,12 @@ function of filter state alone.
 | `uCullMag` | `m_lim + 3·MAG_PER_STOP + 0.5` = 10.56 | the vertex cull, nothing else |
 | `uOmegaSummationArcsec2` | `10^(0.4·(S_lim − m_lim))` = 4.7863e5 arcsec² | both volumetric emitters' display gain (and the never-drawn MW chart isobar) |
 
+**Every CPU "is it drawn?" prefilter takes a `DrawCutoffMag`**, a branded
+number only `drawCutoffMag` returns, so the compiler rejects
+`getThresholdMag()` or any other stand-in at those sites: in chart the
+threshold is not where stars stop. The chart flag passed in is still the
+caller's to get right.
+
 **`uOmegaSummationArcsec2` is static in the exposure state, and that is
 the point.** It is the offset between two *thresholds* — the point-source
 `m_lim` and the extended-source `S_lim`, which is the instrument's
@@ -113,8 +121,10 @@ stops, so the visible faint edge is always the taper and can never be a
 frame, so a cull, a footprint window, or any dirty-tracked cache keyed on
 it would thrash — and the dark-adapted limit is a property of the
 instrument, not of what happens to be in frame.
-`getEffectiveLimitMag()` (`uThresholdMag + dm`) is the one place
-adaptation moves a magnitude, and it feeds the readout and nothing else.
+`getEffectiveLimitMag(chart)` (`uThresholdMag + dm`) is the one place
+adaptation moves a magnitude, and it feeds the readouts and nothing else.
+In chart it returns `uLimitMag`, the cutoff chart draws to, so no readout
+names a trimmed limit chart is not showing.
 The prohibition is on **cached and per-frame** consumers, which is what
 would thrash — an on-demand consumer that recomputes from scratch and
 stores nothing may read adaptation, and the pick paths do, through the

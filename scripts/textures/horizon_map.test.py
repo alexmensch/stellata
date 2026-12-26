@@ -288,7 +288,7 @@ class MarchBoundTests(unittest.TestCase):
             name: round(march_start(horizon_target_w(spec)) * spec["radius_km"], 1)
             for name, spec in DEM_BODIES.items()
         }
-        self.assertEqual(km, {"moon": 10.7, "mercury": 15.0, "mars": 20.8, "earth": 19.5})
+        self.assertEqual(km, {"moon": 10.7, "mercury": 15.0, "mars": 20.8, "earth": 19.6})
 
     def test_the_sky_view_marches_from_one_dem_texel(self) -> None:
         """Inside the near field the shadow march skips: sky occlusion has no

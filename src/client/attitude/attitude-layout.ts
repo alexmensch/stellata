@@ -2,6 +2,8 @@
 // sphere's silhouette that follows from it, and the design box the SVG chrome
 // is drawn in. README.md#case-chrome.
 
+import { MathUtils } from 'three';
+
 /** The mini-renderer's view: a unit sphere at `BALL_VIEW_DIST` under a
  *  vertical `BALL_VIEW_FOV_DEG`. `attitude-ball.ts` builds its camera from
  *  these rather than restating them. */
@@ -31,7 +33,7 @@ export const BALL_R = BALL_PX / 2;
 export const BALL_VISIBLE_CAP_DEG = visibleCapDeg(BALL_VIEW_DIST, BALL_VIEW_FOV_DEG);
 
 function visibleCapDeg(dist: number, fovDeg: number): number {
-  const halfFov = (fovDeg / 2) * (Math.PI / 180);
+  const halfFov = MathUtils.degToRad(fovDeg) / 2;
   const sin = Math.sin(halfFov);
   const cos = Math.cos(halfFov);
   const chord = Math.sqrt(1 - dist * dist * sin * sin);

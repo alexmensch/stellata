@@ -11,7 +11,7 @@ import type { KindContext } from './kind-module';
 
 export const MOCK_VIEWPORT_W = 800;
 export const MOCK_VIEWPORT_H = 600;
-export const MOCK_FOV_Y_RAD = (50 * Math.PI) / 180;
+export const MOCK_FOV_Y_RAD = THREE.MathUtils.degToRad(50);
 
 /** Unit-valued HDR emitter slots for module suites — the production
  *  seeds (`makeHdrEmitterUniforms`) carry calibrated exposure /

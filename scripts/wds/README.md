@@ -38,7 +38,9 @@ The cell rules are the one reader's
 ([Reading a table](../util/tsv/README.md#reading-a-table)), plus `.` — the
 catalogues' explicit "no value" — and the two ρ / θ sentinels: a negative
 value, and ρ's `999.9` field overflow (`WDS_RHO_OVERFLOW_SENTINEL_ARCSEC`),
-both read as no measurement. A row with no WDS id or discoverer is skipped. A
+both read as no measurement. The summary prints ρ to one decimal
+(`WDS_SUMM_RHO_STEP_ARCSEC`), so a printed ρ stands for ±0.05″; the
+catalogue invariants' rule 4 allows that much on the sky. A row with no WDS id or discoverer is skipped. A
 precise-coordinate fill under `WDS_SUMM_PRECISE_COORD_FLOOR`, or an ORB6
 period fill under `ORB6_PERIOD_COVERAGE_FLOOR`, throws: the fixed-width
 offsets moved. A file parsing to no rows throws on the same floor.

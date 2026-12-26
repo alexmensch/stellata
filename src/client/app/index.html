@@ -679,14 +679,16 @@
             <input id="fov" type="range" min="10" max="120" step="1" value="50" />
             <div class="readout" id="fov-readout">50°</div>
 
-            <div class="sub-label-row group-block">
-              <label class="sub-label">Exposure <span class="unit">EV</span></label>
-              <span class="row-actions">
-                <button id="ev-reset" class="link-btn" type="button">reset</button>
-              </span>
+            <div class="group-block" id="ev-row">
+              <div class="sub-label-row">
+                <label class="sub-label">Exposure <span class="unit">EV</span></label>
+                <span class="row-actions">
+                  <button id="ev-reset" class="link-btn" type="button">reset</button>
+                </span>
+              </div>
+              <input id="ev" type="range" value="0" />
+              <div class="readout" id="ev-readout">0 EV · stars to m 7.8</div>
             </div>
-            <input id="ev" type="range" value="0" />
-            <div class="readout" id="ev-readout">0 EV · stars to m 7.8</div>
 
             <div class="sub-label-row group-block">
               <label class="sub-label">Display</label>

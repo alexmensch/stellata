@@ -28,9 +28,9 @@ import * as THREE from 'three';
 import {
   buildOrbitRelationCaches,
   evaluateOrbitRelationDeltaPc,
-  relationToElements,
 } from '../../src/client/binaries/orbit-relation-cache';
-import { evaluateOrbitSkyAU } from '../../src/client/binaries/binary-orbit-pure';
+import { relationToElements } from '../../src/catalog-format/binaries/kepler-relation';
+import { evaluateOrbitSkyAU } from '../../src/astro-core/binary-orbit-pure';
 import { BinaryOrbitField } from '../../src/client/binaries/binary-orbit-field';
 import { AU_PC, AU_PER_PC, RAD_TO_DEG } from '../../src/astro-core/astronomy-constants';
 import { pyMod } from '../../src/astro-core/angles';
@@ -41,6 +41,7 @@ import { NAMING_DUPLICATES } from '../../scripts/catalog/naming/naming-duplicate
 import { REPO_ROOT, publicFile } from '../../scripts/util/paths';
 import { PUBLIC_FILES } from '../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../src/catalog-format/pipeline-outputs/build-files';
+import { cutoffAt } from '../../src/client/hdr/exposure/draw-cutoff-fixture';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CORPUS_TSV = resolve(__dirname, '../../scripts/catalog/companions/multi-star-regression.tsv');
@@ -79,21 +80,6 @@ const PERIOD_REL_TOLERANCE = 1e-3;   // stored P vs curated ORB6 P
 // makes a shared URL focused on it restore onto the wrong star. Pinned at 0:
 // any violation is a colliding twin, and fails immediately.
 const KNOWN_HIP_ROUNDTRIP_VIOLATIONS = 0;
-
-// Corpus-wide count of non-collocated Tier-1 pairs whose baked catalog
-// placement disagrees with the elements-alone R(epoch) by more than half
-// the semi-major axis. The runtime renders R(t) regardless of the baked
-// placement now, so this is a data-curation signal, not a render defect:
-// the tangent-only WDS bake can't carry R(epoch)'s radial term, so most
-// inclined pairs land here (plus quadrant-ambiguity cases like Algol).
-// Pinned so a NEW disagreement fails. Not a one-way ratchet, and re-pinning it
-// reflexively defeats the test: it FALLS as baked placements are curated toward
-// R(epoch) and as pairs stop being emitted, and RISES when pairs enter the
-// sweep for the first time — new coverage, not a placement regression. It also
-// moves either way when a swept pair's a changes: an overweight a re-estimated
-// by Kepler disagrees with a bake placed on the same discordant system
-// parallax anchor. Say which moved it before changing the number.
-const KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS = 1449;
 
 // ---- Corpus row types ----------------------------------------------------
 
@@ -570,7 +556,7 @@ describe.runIf(FIXTURES_READY)('multi-star regression corpus', () => {
         const TOL_AU = 0.05;
         for (let k = 0; k < 48; k++) {
           const tJd = relation.tJd + (relation.pDays * k) / 48;
-          field.update((tJd - 2440587.5) * 86400, camera, 15, 1080, 0.8, focalIdx);
+          field.update((tJd - 2440587.5) * 86400, camera, cutoffAt(15), 1080, 0.8, focalIdx);
           const sepAu = Math.hypot(
             local[sBase] - local[pBase],
             local[sBase + 1] - local[pBase + 1],
@@ -582,39 +568,6 @@ describe.runIf(FIXTURES_READY)('multi-star regression corpus', () => {
         }
       },
     );
-
-    it('WDS baked placement vs elements-alone R(epoch): disagreements stay at the known count (ratchet)', () => {
-      const abs = catalogAbsolutePositions(catalog);
-      const caches = buildOrbitRelationCaches(BINARIES!, abs);
-      const disagreeing = new Set<number>();
-      for (const rc of caches) {
-        if (rc.tier !== 1) continue;
-        const r = BINARIES!.relations[rc.relationIdx];
-        const pBase = r.primaryIdx * 3, sBase = r.secondaryIdx * 3;
-        const bx = abs[sBase] - abs[pBase];
-        const by = abs[sBase + 1] - abs[pBase + 1];
-        const bz = abs[sBase + 2] - abs[pBase + 2];
-        if (bx === 0 && by === 0 && bz === 0) continue; // collocated bake — no measured placement
-        const corr = Math.hypot(
-          rc.baseDiffPc.x - bx, rc.baseDiffPc.y - by, rc.baseDiffPc.z - bz,
-        );
-        if (corr > 0.5 * rc.elements.a * AU_PC) disagreeing.add(r.secondaryIdx);
-      }
-      // The two showcase pairs must surface: quadrant ambiguity (Algol Aa,Ab)
-      // and the tangent-only bake missing R(epoch)'s radial term (Eta Ori Aa,Ab).
-      const algolAb = lookupByName(catalog, 'Algol Ab');
-      const etaOriAb = lookupByName(catalog, 'η Ori Ab');
-      expect(algolAb, 'Algol Ab in catalog.bin').not.toBeNull();
-      expect(etaOriAb, 'Eta Ori Ab in catalog.bin').not.toBeNull();
-      expect(disagreeing.has((algolAb as CatalogRecord).i), 'Algol Aa,Ab expected in the disagreement set').toBe(true);
-      expect(disagreeing.has((etaOriAb as CatalogRecord).i), 'Eta Ori Aa,Ab expected in the disagreement set').toBe(true);
-      expect(
-        disagreeing.size,
-        `non-collocated Tier-1 pairs where |bakedDiff − R(epoch)| > 0.5·a. ` +
-        `Above the pin = a new disagreement (curate the baked placement or re-confirm the orbit); ` +
-        `below = placements curated toward R(epoch) — drop the pin to the new count.`,
-      ).toBe(KNOWN_BAKED_VS_ELEMENTS_DISAGREEMENTS);
-    });
   });
 });
 

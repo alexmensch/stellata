@@ -1,9 +1,9 @@
 // Keyboard-shortcut help modal (the `?` key target). Dismissal via
 // modal-dismiss.ts; the shortcut list renders from the shared registry.
-// See /src/client/ui/README.md#keyboard-shortcuts.
+// See /src/client/ui/keyboard-shortcuts/README.md.
 
 import { bindModalDismissal, type ModalHandle } from './modal-dismiss';
-import { helpModalShortcuts } from '../ui/keyboard-shortcuts-registry';
+import { helpModalShortcuts } from '../ui/keyboard-shortcuts/keyboard-shortcuts-registry';
 
 export function bindHelpModal(): ModalHandle {
   const modal = document.getElementById('help-modal')!;

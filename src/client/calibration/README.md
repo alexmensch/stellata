@@ -130,11 +130,11 @@ dark. This is the one piece of state the surface has.
 
 The `calibrate` link in the panel's Camera section (below Exposure), and
 the `K` shortcut. `bindCalibrationOverlay()` wires both and is called
-once from `../ui/keyboard-shortcuts.ts`, mirroring `bindHelpModal`.
+once from `../ui/keyboard-shortcuts/keyboard-shortcuts.ts`, mirroring `bindHelpModal`.
 
 Dismissal is the shared `../modals/modal-dismiss.ts` contract. The root
 carries `.modal` for exactly two reasons — the fixed inset-0 box, and the
-ESC-chain guard in `../ui/keyboard-shortcuts.ts` that keys off that class
+ESC-chain guard in `../ui/keyboard-shortcuts/keyboard-shortcuts.ts` that keys off that class
 so the cascade doesn't run underneath an open overlay. Everything visual
 is overridden by `.calibration`; there is no `.modal-backdrop` and no
 `.modal-card`.

@@ -63,10 +63,10 @@ describe('absoluteMagnitude', () => {
 });
 
 describe('planetApparentMagnitude', () => {
-  // Jupiter (R = 69,911 km, geometric albedo p = 0.538) at full phase
-  // φ(0) = 1. Reference points are the same three the glare graph was
-  // hand-verified against.
-  const JUPITER_RADIUS_PC = 69911 / 3.0857e13; // km → pc
+  // Jupiter (disc radius R_eq·√(1 − f) = 69,134 km, the one its geometric
+  // albedo p = 0.538 is defined against) at full phase φ(0) = 1. Reference
+  // points are the same three the glare graph was hand-verified against.
+  const JUPITER_RADIUS_PC = 69134 / 3.0857e13; // km → pc
   const JUPITER_ALBEDO = 0.538;
 
   it('returns m_host_at_planet when reflectance product = 1', () => {
@@ -144,7 +144,7 @@ describe('planetApparentMagnitude', () => {
     expect(Number.isFinite(atHost)).toBe(true);
     // Brighter than from Earth at opposition (closer to the planet is
     // farther in this colinear setup — from Sol, d_vp 5.2 vs 4.2 AU).
-    expect(atHost).toBeCloseTo(-2.3, 1);
+    expect(atHost).toBeCloseTo(-2.2, 1);
   });
 
   it('does not divide by zero at d_vp = 0', () => {

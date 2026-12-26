@@ -9,27 +9,24 @@ import {
 } from '../../lineage/lineage-invariant-pure';
 import { sortUtf8, stageRow, type LineageParams, type LineageRow } from '../../lineage/lineage-row-pure';
 import { formatPartition } from '../../../util/counts/tally-pure';
-import { codeEffects, outcomeCode, retired, stageCodes, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
+import { codeEffects, outcomeCode, RETIRED, stageCodes, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import { AV_PARAM_DECIMALS, dustParams, EDENHOFER_AV_PHRASE } from '../../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from '../../spectral/size-lineage-pure';
 import { companionAbsmagIsObserved, companionCiIsObservedVia } from '../companion-dust-pure';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type {
-  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, MintedAdjustment, MintedBrightness, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass,
+  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass,
 } from '../promotion-outcome';
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
 
 export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_040_000, writeMs: 10_000 };
 
-const RETIRED_7_1_8 = retired('7.1.8');
-const RETIRED_7_1_20 = retired('7.1.20');
-const RETIRED_7_1_31 = retired('7.1.31');
 
 const BRIGHTNESS_CODES = {
   dmag_imputed: 'dmag-imputed', own: 'own', wds_mag: 'wds-mag', spectral: 'spectral',
-  inherited_twin: 'inherited-twin', anchor_collocated: 'anchor-collocated',
+  anchor_collocated: 'anchor-collocated', no_light: 'no-light',
 } as const satisfies Record<CompanionAbsmagSource, string>;
 
 const COLOUR_CODES = {
@@ -41,7 +38,8 @@ const FACET_CODES = {
   'brightness.own': outcomeCode('The minted record\'s absolute magnitude is the row\'s own photometry.'),
   'brightness.wds-mag': outcomeCode('The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
   'brightness.spectral': outcomeCode('The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
-  'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.'),
+  'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', RETIRED),
+  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
   'brightness.anchor-collocated': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
   'brightness.blend-split': outcomeCode('The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
   'brightness.anchor-re-split': outcomeCode('The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),
@@ -87,7 +85,7 @@ const recuratedCode = (source: CuratedSource) => `existing.recurated.${BRIGHTNES
 
 const brightnessFacet = (source: CompanionAbsmagSource): BareFacet => `brightness.${BRIGHTNESS_CODES[source]}`;
 
-function dustFacet(b: MintedBrightness): Extract<Facet, `dust.${string}`> {
+function dustFacet(b: LitBrightness): Extract<Facet, `dust.${string}`> {
   const absmag = companionAbsmagIsObserved(b.source);
   const ci = companionCiIsObservedVia(b.ci);
   if (absmag) return ci ? 'dust.edenhofer2024.absmag-and-ci' : 'dust.edenhofer2024.absmag-only';
@@ -98,9 +96,9 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   'dropped.compound-comp': outcomeCode('The row\'s component letter is an unresolved aggregate of components that have rows of their own, so it is not one star.', 'retire'),
   'dropped.beyond-tidal-limit': outcomeCode('Projected at the anchor\'s distance, the pair is wider than the 1 pc tidal limit, so it cannot be bound.', 'retire'),
   'dropped.collocated-primary': outcomeCode('A pair\'s primary promoted as the system anchor\'s companion has neither its own fit nor a measured offset from the anchor, so it has no position.', 'retire'),
-  'dropped.no-identifier': outcomeCode('The row has no Gaia source, no HIP of its own and no composable synthetic key.', 'retire', RETIRED_7_1_20),
+  'dropped.no-identifier': outcomeCode('The row has no Gaia source, no HIP of its own and no composable synthetic key.', 'retire', RETIRED),
   'dropped.anchor-is-component': outcomeCode('The row\'s ids resolve to its anchor\'s record, which the naming authority already letters as this component, so that record is the component.', 'merge'),
-  'dropped.parked-record': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record.', 'park', RETIRED_7_1_20),
+  'dropped.parked-record': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record.', 'park', RETIRED),
   'dropped.parked-record.gaia-5p': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is gaia_5p.', 'park'),
   'dropped.parked-record.other-route': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is not gaia_5p.', 'park'),
   'dropped.no-position': outcomeCode('The row has neither an independent fit nor a measured separation and position angle off its anchor.', 'retire'),
@@ -109,21 +107,21 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   'adopted.own-hip': outcomeCode('The row\'s Gaia source names no record, but its own HIP names one other than the anchor, which is the component.', 'merge'),
   'adopted.sameas-bridge': outcomeCode('A same-as edge bridges the row\'s synthetic key to a Gaia source already in the catalogue, whose record is the component.', 'merge'),
   'adopted.earlier-mint': outcomeCode('An earlier row of this build already minted the record this row names.', 'merge'),
-  minted: outcomeCode('The row becomes a new catalogue record.', 'none', RETIRED_7_1_20),
+  minted: outcomeCode('The row becomes a new catalogue record.', 'none', RETIRED),
   'minted.keyed': outcomeCode('The row becomes a new catalogue record, keyed on a Gaia source or HIP of its own.'),
   'minted.synthetic': outcomeCode('The row becomes a new catalogue record, addressed only by its synthetic key.'),
-  repositioned: outcomeCode('An AT-HYG record sitting on the anchor under the anchor\'s name plus this letter is the component, and moves to the row\'s position.', 'merge', RETIRED_7_1_20),
+  repositioned: outcomeCode('An AT-HYG record sitting on the anchor under the anchor\'s name plus this letter is the component, and moves to the row\'s position.', 'merge', RETIRED),
   'primary-unresolved': outcomeCode(
     'A pair\'s primary resolves to no catalogue record and no escape places it, so its pair runs with no anchor.',
-    'none', RETIRED_7_1_8,
+    'none', RETIRED,
   ),
   'not-applicable': outcomeCode(
     'Promotion decides nothing for the row: a pair\'s primary that anchors it, or a row in no pair.',
-    'none', RETIRED_7_1_8,
+    'none', RETIRED,
   ),
   'parked.primary-unresolved': outcomeCode('A pair\'s primary resolves to no catalogue record and no escape places it, so it ships no record of its own and its pair runs with no anchor.', 'park'),
   'parked.unpaired': outcomeCode('The row is in no pair, so promotion has no geometry to place it with and ships no record for it.', 'park'),
-  'not-applicable.pair-anchor': outcomeCode('Promotion decides nothing for the row: it is a pair\'s primary that anchors the pair.', 'none', RETIRED_7_1_31),
+  'not-applicable.pair-anchor': outcomeCode('Promotion decides nothing for the row: it is a pair\'s primary that anchors the pair.', 'none', RETIRED),
   'pair-anchor.own-star': outcomeCode('The row is a pair\'s primary resolved to the record params.record, which anchors the pair and carries the row\'s own Gaia source, HIP or synthetic key, so it is the row\'s star and a SID keyed on the row\'s identifiers or synthetic key merges into that record\'s.', 'merge'),
   'pair-anchor.other-record': outcomeCode('The row is a pair\'s primary resolved to the record params.record, which anchors the pair but carries none of the row\'s own Gaia source, HIP or synthetic key, so promotion decides nothing for a SID keyed on the row.'),
   ...FACET_CODES,
@@ -133,11 +131,6 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
 
 type Branch = Parameters<typeof PROMOTION_CODES.code>[0];
 type LiveBranch = Parameters<typeof PROMOTION_CODES.liveCode>[0];
-
-const MISKEYED_ANCHOR_ROWS = new Map([
-  ['multiples:01398-5612-AB/B', 'p Eri B, onto its anchor spine:8830'],
-  ['multiples:07374-3458-AC/C', 'f Pup C, onto its anchor spine:90217'],
-]);
 
 const SAMEAS_BRIDGED_ROWS = new Map([
   ['multiples:00047+3416-Da,Db/Db', 'bridged to gaia-dr3:2875176250406193920'],
@@ -149,10 +142,10 @@ const SAMEAS_BRIDGED_ROWS = new Map([
 ]);
 
 export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
-  namedExceptionsInvariant(
+  lineageInvariant(
     PROMOTION_CODES, 'dropped.anchor-is-component',
-    'no multiples.tsv row resolves onto its own anchor\'s record but the mis-keyed rows named (../identity/README.md#anchor-is-the-component-refusal)',
-    MISKEYED_ANCHOR_ROWS,
+    'no multiples.tsv row resolves onto its own anchor\'s record (../identity/README.md#anchor-is-the-component-refusal)',
+    NO_EXCEPTIONS,
   ),
   namedExceptionsInvariant(
     PROMOTION_CODES, 'adopted.sameas-bridge',
@@ -255,15 +248,19 @@ export function promotionDecision(r: PromotedRow, recordKey: (idx: number) => st
         }),
         [flag(o.desigConFromAnchor, 'desig-con.from-anchor')],
       );
-    case 'minted':
+    case 'minted': {
+      const b = o.brightness;
       return decided(row(MINT_BRANCHES[o.synthetic ? 'synthetic' : 'keyed'], { via }), [
-        facet(brightnessFacet(o.brightness.source), {}),
-        o.brightness.adjustment !== null && adjustmentFacet(o.brightness.adjustment, recordKey),
-        flag(o.brightness.spectMsFromOwnAbsmag, 'spectral.ms-from-own-absmag'),
-        facet(COLOUR_CODES[o.brightness.ci], {}),
-        facet(dustFacet(o.brightness), dustParams(o.brightness.av)),
+        facet(brightnessFacet(b.source), {}),
+        ...(b.source === 'no_light' ? [] : [
+          b.adjustment !== null && adjustmentFacet(b.adjustment, recordKey),
+          flag(b.spectMsFromOwnAbsmag, 'spectral.ms-from-own-absmag'),
+          facet(COLOUR_CODES[b.ci], {}),
+          facet(dustFacet(b), dustParams(b.av)),
+        ]),
         flag(o.constellationSplit, 'constellation.split-from-anchor'),
       ]);
+    }
     case 'primary-unresolved':
       return decided(row('parked.primary-unresolved', { via }));
     case 'unpaired':
@@ -340,7 +337,7 @@ export function promotionSummary(counts: PromotionCounts, derived: PromotionStat
     + `no-absmag=${c('dropped.no-absmag')}, compound-comp=${c('dropped.compound-comp')}, `
     + `collocated-primary=${c('dropped.collocated-primary')}, anchor-is-component=${c('dropped.anchor-is-component')}); `
     + `absmag spectral-derived=${c('brightness.spectral')}, spect ms-from-own-absmag=${c('spectral.ms-from-own-absmag')}, `
-    + `wds-mag-derived=${c('brightness.wds-mag')}, inherited-twin-orbital=${c('brightness.inherited-twin')}, `
+    + `wds-mag-derived=${c('brightness.wds-mag')}, no-light=${c('brightness.no-light')}, `
     + `blend-split=${c('brightness.blend-split')}, `
     + `dimmed-anchors=${c('existing.anchor-dimmed')} (skipped ${derived.companionBlendDimSkipped}, `
     + `unfit ${derived.companionBlendDimUnfit}, outside ${derived.companionBlendDimOutside}, `

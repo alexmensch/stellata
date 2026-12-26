@@ -275,7 +275,7 @@ export class Stellata {
 
     const sharedUniforms = buildSharedUniforms({
       pixelRatio: this.renderer.getPixelRatio(),
-      fovYRad: (this.camera.fov * Math.PI) / 180,
+      fovYRad: THREE.MathUtils.degToRad(this.camera.fov),
       viewportW: window.innerWidth,
       viewportH: window.innerHeight,
       hdr: this.hdr.emitterUniforms,
@@ -321,7 +321,7 @@ export class Stellata {
       camera: this.camera,
       worldOffset: this.floatingOrigin.worldOffset,
       getT: () => this.getT(),
-      thresholdMag: () => this.exposure.getThresholdMag(),
+      drawCutoffMag: () => this.exposure.drawCutoffMag(this.filter.chart),
       focusedStar: () => this.focus.getFocusedStar(),
       observeAnchorStar: () => this.observe.observeAnchorOf('star'),
       onFocus: (handler) => this.bus.on('focus', handler),

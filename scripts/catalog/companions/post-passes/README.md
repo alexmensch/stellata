@@ -139,7 +139,9 @@ is not there.
 
 #### Registration
 
-Reads the ANCHOR RECORD's `vVia` (`anchorMagIsCatalogued`), never a
+Reads the ANCHOR RECORD's `vVia` (`anchorMagIsCatalogued`, which also
+refuses a [no-light](/src/catalog-format/record/README.md#no-light-records)
+anchor: it has no light to dim), never a
 multiples.tsv `photometry_via` cell: those freeze at the build that wrote the
 TSV and went stale under the driver swap (ξ UMa's AB row says `none` while
 the record carries a printed `I/239` blend — the exact population needing the

@@ -93,8 +93,8 @@ describe('horizon maps', () => {
     const pins: Record<string, [number, number, number]> = {
       moon: [0.556, 10.835, 0.0002],
       mercury: [0.057, 4.861, 0.0],
-      mars: [-0.141, 3.428, 0.0],
-      earth: [-0.088, 1.279, 0.0],
+      mars: [-0.141, 3.422, 0.0],
+      earth: [-0.088, 1.277, 0.0],
     };
     expect(Object.keys(pins).sort()).toEqual(shipped);
     for (const [name, [median, p99, clamped]] of Object.entries(pins)) {

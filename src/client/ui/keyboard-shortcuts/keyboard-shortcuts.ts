@@ -1,18 +1,19 @@
-import type { Stellata } from '../stellata';
-import { isHardTarget } from '../camera/focus/focus-target';
-import { DEFAULT_FOV } from '../filters/filter-state';
-import { nextCoordSphereFrame } from '../galactic/coord-spheres/coord-sphere-frames';
-import { DETAIL_LEVELS } from '../scene/declutter/scene-elements';
-import type { TimeScrubberWidget } from '../solar-system/time/time-scrubber-widget';
-import { bindHelpModal } from '../modals/help-modal';
-import { bindCalibrationOverlay } from '../calibration/calibration-overlay';
+import type { Stellata } from '../../stellata';
+import { isHardTarget } from '../../camera/focus/focus-target';
+import { DEFAULT_FOV } from '../../filters/filter-state';
+import { nextCoordSphereFrame } from '../../galactic/coord-spheres/coord-sphere-frames';
+import { DETAIL_LEVELS } from '../../scene/declutter/scene-elements';
+import type { TimeScrubberWidget } from '../../solar-system/time/time-scrubber-widget';
+import { bindHelpModal } from '../../modals/help-modal';
+import { bindCalibrationOverlay } from '../../calibration/calibration-overlay';
 import {
   pushTapAndCheckTriple,
   makeDoubleTapGate,
 } from './keyboard-shortcuts-pure';
-import { steppedEv } from '../hdr/exposure/exposure-epoch';
-import { toggleFullscreen } from './fullscreen';
-import { toggleControlsHidden } from './controls-hidden';
+import { steppedEv } from '../../hdr/exposure/exposure-epoch';
+import { trimEv } from '../ev-trim';
+import { toggleFullscreen } from '../fullscreen';
+import { toggleControlsHidden } from '../controls-hidden';
 
 // Keys that drive the time scrubber while it's open → the widget method
 // each fires. Handled ahead of the main switch since they share one
@@ -253,15 +254,15 @@ export function bindKeyboardShortcuts(
         e.preventDefault();
         break;
       case '+':
-        stellata.exposure.setEv(steppedEv(stellata.exposure.getEv(), +1));
+        trimEv(stellata, steppedEv(stellata.exposure.getEv(), +1));
         e.preventDefault();
         break;
       case '-':
-        stellata.exposure.setEv(steppedEv(stellata.exposure.getEv(), -1));
+        trimEv(stellata, steppedEv(stellata.exposure.getEv(), -1));
         e.preventDefault();
         break;
       case '=':
-        stellata.exposure.setEv(0);
+        trimEv(stellata, 0);
         e.preventDefault();
         break;
     }
@@ -286,7 +287,7 @@ function cycleDetailLevel(stellata: Stellata) {
 // Calls the same APIs the per-row reset buttons in controls.ts use.
 function resetCameraSection(stellata: Stellata) {
   stellata.setCameraFov(DEFAULT_FOV);
-  stellata.exposure.setEv(0);
+  trimEv(stellata, 0);
   stellata.filters.setStarKMultiplier(stellata.filters.getStarKMultiplierDefault());
 }
 

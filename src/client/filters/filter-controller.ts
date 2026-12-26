@@ -2,6 +2,7 @@
 // shader uniform writes. See src/client/filters/README.md.
 
 import type * as THREE from 'three';
+import { MathUtils } from 'three';
 import type { EventBus } from '../util/event-bus';
 import type { StellataEventMap } from '../stellata';
 import {
@@ -108,7 +109,7 @@ export class FilterController {
   // Switch observing instrument. The footprint window rides the record,
   // so `setFilter`'s uniform write picks it up from the new instrument.
   setInstrument(name: InstrumentName): void {
-    const sizes = this.computeStarPxSizes(name);
+    const sizes = this.starPxSizes(name);
     this.setFilter({
       instrument: name,
       sizeMin: sizes.sizeMinPx,
@@ -120,11 +121,11 @@ export class FilterController {
   // construction. `starPxSizes` floors sizeMax at sizeMin, so no clamp
   // belongs here.
   recomputeStarPxSizes(): void {
-    const sizes = this.computeStarPxSizes(this.filter.instrument);
+    const sizes = this.starPxSizes();
     this.setFilter({ sizeMin: sizes.sizeMinPx, sizeMax: sizes.sizeMaxPx });
   }
 
-  private computeStarPxSizes(name: InstrumentName) {
+  starPxSizes(name: InstrumentName = this.filter.instrument) {
     return starPxSizes(name, this.deps.camera.fov, window.innerHeight);
   }
 
@@ -134,7 +135,7 @@ export class FilterController {
     if (this.deps.camera.fov === fov) return;
     this.deps.camera.fov = fov;
     this.deps.camera.updateProjectionMatrix();
-    this.deps.uniforms.uFovYRad.value = (fov * Math.PI) / 180;
+    this.deps.uniforms.uFovYRad.value = MathUtils.degToRad(fov);
     this.deps.refreshOrbitFloor();
     this.recomputeStarPxSizes();
   }

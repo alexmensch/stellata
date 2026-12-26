@@ -1,7 +1,8 @@
 # Validation harness
 
-The Tier-A/B validation harness for a built catalogue: `verify-catalog`
-structural checks, the SIMBAD-sample cross-check, and the frozen
+The Tier-A/B validation harness for a built catalogue: `verify-catalog`'s
+diagnostic printout, the SIMBAD-sample cross-check, the whole-catalogue
+invariants, and the frozen
 regression corpora that pin named stars, sky positions, and
 cross-language parser parity.
 
@@ -9,8 +10,8 @@ cross-language parser parity.
 
 ```
 scripts/catalog/validate/
-  verify-catalog.ts               Structural + invariant checks over a
-                                  built catalog.bin. Excluded from the
+  verify-catalog.ts               Diagnostic printout over a built
+                                  catalog.bin; asserts nothing. Excluded from the
                                   vitest run (it is a CLI, not a test).
   validate-simbad-sample.ts       pnpm run validate:simbad — cross-checks a
     (+ test)                      built catalog against the frozen SIMBAD
@@ -39,6 +40,10 @@ scripts/catalog/validate/
                                   catalogues. Pure. README.md#additive-mode-record-parity.
   record-parity.ts                pnpm run validate:record-parity — the CLI
                                   over two built artifact directories.
+  invariants/                     Whole-catalogue rules: a violations
+                                  file and pinned count per catalogue
+                                  rule, a test per build rule
+                                  (invariants/README.md).
 ```
 
 ## Validation harness
@@ -91,10 +96,9 @@ Three tiers, all snapshot-pinned:
   render layer against the shipped artifacts: every cached relation's
   offset `baseDiffPc + ΔR(t)` must stay on its orbit shell
   `[a(1−e), a(1+e)]` (the headline sweep — would have caught the
-  displaced-centre bug), a full `BinaryOrbitField` walk of Algol Aa,Ab
-  in the focus regime, and a ratchet counting non-collocated Tier-1
-  pairs whose baked placement disagrees with elements-alone R(epoch)
-  by > 0.5·a (a data-curation signal, ratchets DOWN). Also sweeps
+  displaced-centre bug), and a full `BinaryOrbitField` walk of Algol Aa,Ab
+  in the focus regime; a baked placement's agreement with R(epoch) is
+  [rule 4](invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s. Also sweeps
   identifier integrity: corpus-wide HIP distinctness, URL star-ref
   round-trips (first-seen `hipToIndex` semantics matching `main.ts`),
   and a pinned-count ratchet on promoted-companion HIP collisions.
@@ -210,8 +214,9 @@ preserved. To add a star or system:
    `ci` stayed a truth pin — colour is unaffected by a blend — and
    `primary_radius_rsun` was left unpinned rather than pinned wrong, since it
    derives from the bad absmag. ξ Scorpii and HD 75632 carried the same pin
-   for the same cause; the gate landed and all three now pin real values. No
-   row carries a deferred pin today.
+   for the same cause; the gate landed and all three now pin real values.
+   One row carries a deferred pin today: 36 Oph's companion B, whose
+   `multiples.tsv` absmag is A's until `stellata-hooj.44.4.4` lands.
 
    Those three have since moved again, and **not** back toward 4.241 — read
    their `notes_source` before "correcting" them. `stellata-3bsf.18` put their

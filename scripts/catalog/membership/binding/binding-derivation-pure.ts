@@ -6,11 +6,15 @@ import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import { printedV, type PrintedV } from '../../photometry/v-magnitude-pure';
 import {
   isSiblingLetterAttribution,
+  measuredSource,
   rejectionOf,
+  siblingOutcome,
   weighBinding,
   type BindingEvidence,
   type GateReason,
   type GateRow,
+  type MeasuredPositions,
+  type SiblingRow,
 } from './binding-gate-pure';
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { compareSourceIds, intCell } from '../../../util/tsv/table-pure';
@@ -21,12 +25,10 @@ import {
   type BindingTables,
 } from '../../spine/primaries-audit-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
-import type { SkyPosition } from '../../../../src/astro-core/equatorial-basis';
 import {
   hipparcosNamesSource,
   hipparcosSeparationFromSource,
   type NearSource,
-  type SourceAstrometry,
 } from '../positional-witness/positional-witness-pure';
 
 /** Precedence order: the record's own TYC through the Tycho-2 best-neighbour
@@ -170,6 +172,8 @@ export interface DerivedBinding {
   identity: IdentityWitness | null;
   /** The position witness, where it bound the row. */
   position: BoundPosition | null;
+  /** The winner, where it passed only as the HIP's measured star (`GateRow.measured`). */
+  siblingOverruled: string | null;
   ranked: RankedCandidate[];
   rejected: RejectedCandidate[];
   /** The row carries a printed V, so the magnitude gate could weigh its
@@ -218,21 +222,17 @@ export interface BoundPosition {
 }
 
 /** What the identity and position witnesses read positions from. */
-export interface PositionEvidence {
-  hipparcos: (hip: number) => SkyPosition | null;
-  /** Null where Gaia publishes no proper motion to carry the source by. */
-  gaia: (sourceId: string) => SourceAstrometry | null;
+export interface PositionEvidence extends MeasuredPositions {
   /** The magnitude floor's kept sources within a second of arc of the HIP's position carried to theirs. */
   keptNearHip: ReadonlyMap<number, readonly NearSource[]>;
 }
 
 /** README.md#the-position-witness. */
 export function positionWitness(
-  hip: number | null, near: readonly NearSource[], wdsXids: BindingEvidence['wdsXids'], vMag: number | null,
+  row: SiblingRow, near: readonly NearSource[], wdsXids: BindingEvidence['wdsXids'], vMag: number | null,
 ): PositionWitness | null {
-  if (hip === null) return null;
   const passing = near
-    .filter((s) => !isSiblingLetterAttribution(s.sourceId, hip, wdsXids))
+    .filter((s) => siblingOutcome(s.sourceId, row, wdsXids) !== 'rejected')
     .sort((a, b) => a.gMag - b.gMag || compareSourceIds(a.sourceId, b.sourceId));
   return passing.length === 0 ? null : { ...passing[0], others: passing.length - 1, vMag };
 }
@@ -260,6 +260,7 @@ export function rowGateEvidence(
   positions: PositionEvidence,
 ): RowGateEvidence {
   const hip = intCell(row.hip);
+  const measured = measuredSource(hip, positions);
   const tycWitness = row.tyc === '' ? null : simbad.byTyc.get(row.tyc) ?? null;
   const printed = printedV({
     printed_hip: hip === null ? [] : [hip],
@@ -269,7 +270,8 @@ export function rowGateEvidence(
   return {
     hip, printedV: printed, tycWitness,
     identity: identityWitness(hip, simbad, positions, evidence.gMagOf, printed),
-    position: positionWitness(hip, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
+    position: positionWitness({ hip, measured }, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
+    measured,
     evidence,
   };
 }
@@ -314,6 +316,8 @@ export function deriveBinding(
   const position = passed === null && named === null && taken === undefined
     ? positionRescue(ranked, rejected, gate.position) : null;
   const won = passed ?? taken ?? position?.won ?? null;
+  const overruled = won !== null && taken === undefined
+    && siblingOutcome(won.sourceId, gate, gate.evidence.wdsXids) === 'measured';
   return {
     sourceId: won?.sourceId ?? null,
     via: won?.via ?? [],
@@ -321,6 +325,7 @@ export function deriveBinding(
     rescue: position === null ? rescue?.by ?? null : 'position',
     identity: named === null ? null : gate.identity,
     position: position?.bound ?? null,
+    siblingOverruled: overruled ? won.sourceId : null,
     ranked, rejected, gateable, unweighedNoPulledRow, weighedNullGMag,
   };
 }

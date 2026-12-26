@@ -214,9 +214,10 @@ spine to the records that ship, which is what the retired
 The property both rest on: **every departure from the spine's designation set
 is accounted for by an enumerated file**, never by a relaxed comparison. The
 classic-ID label layer moves designations off the spine's inherited cells by
-design ([§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia)), and `data/classic-ids/label_flips.tsv`
-is the COMPLETE enumeration of that delta — flips, additions, suppressions and
-dropped extras. That is what keeps every SID preserved by construction, and a
+design ([§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia)), and `data/classic-ids/label_flips.tsv` — flips,
+additions, suppressions and dropped extras — with the derived-only fills and
+moves applied after the merge ([Settling a derived-only cell](../membership/merge-derivation/README.md#settling-a-derived-only-cell))
+is the COMPLETE enumeration of that delta. That is what keeps every SID preserved by construction, and a
 queue failing to list one departure fails the gate.
 
 The ledgered drops are subtracted by **key**, not by count: a ledger row is
@@ -377,7 +378,7 @@ unless another home is named; the committed gates are
   are backed against the spine rather than asserted — the join and the
   HR set would each stay green over a stale verdict otherwise.
 
-  `rejected_bindings.tsv` is deliberately not on that list: its 460
+  `rejected_bindings.tsv` is deliberately not on that list: its 426
   rows are the binding gate refusing to key a designation on a source
   that is not the star, so each leaves its record on the spine's label
   — no departure for the label term to carry, and no identity event to

@@ -1,9 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
-import { NO_INSTANCE } from '../../frame/shared-uniforms';
+import { angularToPx } from '../../camera/controls/star-geometry';
+import { DEFAULT_FILTER, starPxSizes } from '../../filters/filter-state';
+import { buildSharedUniforms, NO_INSTANCE } from '../../frame/shared-uniforms';
+import { ExposureController } from '../../hdr/exposure/exposure-controller';
+import { makeHdrEmitterUniforms } from '../../hdr/hdr-emitter-uniforms';
 import { tToJdUt, VirtualClock } from '../../solar-system/time/time';
+import { buildSharedUniformNodes } from '../../webgpu/tsl/shared-uniform-nodes';
 import { J2000_JD } from '../../../astro-core/astronomy-constants';
-import type { FrameCtx } from '../scene-layer';
+import type { FrameCtx, SceneLayer } from '../scene-layer';
+import {
+  CAMERA_DERIVED_SLOTS, FRAME_DERIVED_SLOTS, type FrameDerivedSlot, type FrameDerivedSources,
+} from './frame-derived-slots';
 import { FrameLoop, GPU_FRAMES_IN_FLIGHT, type FrameLoopDeps } from './frame-loop';
 
 interface Knobs {
@@ -20,7 +28,11 @@ const FIXED_CLOCK = {
   getT: () => 946_728_000, getRate: () => 86_400, inFrame: <T>(fn: () => T): T => fn(),
 };
 
-function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] = FIXED_CLOCK) {
+function harness(
+  overrides: Partial<Knobs> = {},
+  clock: FrameLoopDeps['clock'] = FIXED_CLOCK,
+  wire: (deps: FrameLoopDeps) => void = () => {},
+) {
   const knobs: Knobs = {
     render: true, animating: false, realtime: false, epochStep: false,
     recentred: false, pinnedStar: null, epochFollowedStar: 7, ...overrides,
@@ -112,6 +124,7 @@ function harness(overrides: Partial<Knobs> = {}, clock: FrameLoopDeps['clock'] =
     pxPerRadian: () => 1234,
     emitFrame: () => { log.push('emitFrame'); reads.frameEvent = clock.getT(); },
   } as unknown as FrameLoopDeps;
+  wire(deps);
   const loop = new FrameLoop(deps);
   return { loop, log, knobs, uniforms, gateInputs, ctxs, scene, deps, reads, workDone };
 }
@@ -269,17 +282,73 @@ describe('FrameLoop lastCameraWriteEntry', () => {
     expect(deps.camera.position.toArray()).toEqual([9, 9, 9]);
     expect(uniforms.uCameraPos.value.toArray()).toEqual([9, 9, 9]);
   });
+});
 
-  it('the camera uniform matches the camera at the compaction and the draw', () => {
-    const { loop, deps, uniforms } = harness();
-    const entry = loop.lastCameraWriteEntry(() => { deps.camera.position.set(5, 6, 7); });
-    (deps.layers as { updateAll: (ctx: FrameCtx) => void }).updateAll = (ctx) => { entry.update!(ctx); };
-    const matches: boolean[] = [];
-    const check = () => { matches.push(uniforms.uCameraPos.value.equals(deps.camera.position)); };
-    (deps.starPipeline as { update: () => void }).update = check;
-    (deps.webgpu.renderer as unknown as { render: () => void }).render = check;
+describe('FrameLoop — every camera- and exposure-derived slot equals its source where the frame reads it', () => {
+  const DERIVED = Object.keys(FRAME_DERIVED_SLOTS) as FrameDerivedSlot[];
+  type SlotValue = number | THREE.Vector3;
+  const VIEWPORT_H = 900;
+
+  const sameValue = (a: SlotValue, b: SlotValue) =>
+    typeof a === 'number' ? Object.is(a, b) : a.equals(b as THREE.Vector3);
+
+  function derivedHarness() {
+    let lock: SceneLayer | undefined;
+    let exposure!: ExposureController;
+    const stale: string[] = [];
+    const h = harness({}, FIXED_CLOCK, (deps) => {
+      const shared = buildSharedUniforms({
+        pixelRatio: 2, fovYRad: THREE.MathUtils.degToRad(deps.camera.fov), viewportW: 1600, viewportH: VIEWPORT_H,
+        hdr: makeHdrEmitterUniforms(),
+      });
+      const registry = buildSharedUniformNodes(shared);
+      exposure = new ExposureController({ uniforms: shared, onChange: () => {} }, DEFAULT_FILTER.instrument);
+      let physSizeWindowPc = 0.25;
+      const sources: FrameDerivedSources = {
+        camera: deps.camera,
+        exposure,
+        filters: { starPxSizes: () => starPxSizes(DEFAULT_FILTER.instrument, deps.camera.fov, VIEWPORT_H) },
+        pxPerRadian: () => angularToPx(VIEWPORT_H, THREE.MathUtils.degToRad(deps.camera.fov)),
+        starFrame: { physSizeWindowPc: () => physSizeWindowPc },
+      };
+      const sourceOf = (k: FrameDerivedSlot): SlotValue => FRAME_DERIVED_SLOTS[k](sources, shared);
+      for (const k of Object.keys(CAMERA_DERIVED_SLOTS) as (keyof typeof CAMERA_DERIVED_SLOTS)[]) {
+        const slot = shared[k] as { value: SlotValue };
+        const want = sourceOf(k);
+        if (typeof want === 'number') slot.value = want;
+        else (slot.value as THREE.Vector3).copy(want);
+      }
+      const checkAt = (step: string) => () => {
+        for (const k of DERIVED) {
+          if (!sameValue(registry.nodes[k].value as SlotValue, sourceOf(k))) stale.push(`${k} at ${step}`);
+        }
+      };
+
+      deps.uniforms = shared;
+      deps.webgpu.syncUniformNodes = () => registry.sync();
+      deps.cameraStep.advance = () => {
+        deps.camera.position.x += 1;
+        physSizeWindowPc *= 2;
+        return false;
+      };
+      deps.starFrame.syncPhysSizeWindow = () => { shared.uPhysSizeWindowPc.value = physSizeWindowPc; };
+      deps.layers.updateAll = (ctx) => { lock!.update!(ctx); };
+      deps.exposureFrame.measure = () => { exposure.setAdaptation(exposure.getAdaptationDm() - 0.5); return false; };
+      deps.starPipeline.update = checkAt('compaction');
+      (deps.webgpu.renderer as unknown as { render: () => void }).render = checkAt('draw');
+    });
+    lock = h.loop.lastCameraWriteEntry(() => { h.deps.camera.position.y += 1; });
+    return { ...h, exposure, stale };
+  }
+
+  it('after the tick moves the camera, the exposure and the size window', () => {
+    const { loop, deps, exposure, stale } = derivedHarness();
+    const before = deps.camera.position.clone();
+    const exposureBefore = exposure.getExposure();
     loop.start();
-    expect(matches).toEqual([true, true]);
+    expect(deps.camera.position.toArray()).toEqual([before.x + 1, before.y + 1, before.z]);
+    expect(exposure.getExposure()).not.toBe(exposureBefore);
+    expect(stale).toEqual([]);
   });
 });
 

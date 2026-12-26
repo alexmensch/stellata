@@ -8,11 +8,11 @@ import {
   type BinariesData,
   type BinaryRelation,
 } from '../binaries/binaries-loader';
-import { evaluateOrbitSeparationAU } from '../binaries/binary-orbit-pure';
+import { evaluateOrbitSeparationAU } from '../../astro-core/binary-orbit-pure';
 import {
   keplerRelationParams,
   type KeplerRelationParams,
-} from '../binaries/orbit-relation-cache';
+} from '../../catalog-format/binaries/kepler-relation';
 import { ascending } from '../../astro-core/order-pure';
 import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 
@@ -127,14 +127,14 @@ export function companionOfLines(idx: number, ctx: CompanionFormatContext): stri
   return companionOfAllLines(relationsOf(ctx, 'secondaryIdxToRelations', idx), ctx);
 }
 
-export const NOT_DRAWN_SUFFIX = ' — not drawn, brightness not measured';
+export const UNKNOWN_BRIGHTNESS_SUFFIX = ' (unknown brightness)';
 
 /** Names of every companion for which the star is the PRIMARY, in
  *  relation order. */
 export function companionNames(idx: number, ctx: CompanionFormatContext): string[] {
   return relationsOf(ctx, 'primaryIdxToRelations', idx).map((rel) => {
     const name = resolveStarName(ctx, rel.secondaryIdx);
-    return recordHasLight(ctx.flags[rel.secondaryIdx]) ? name : name + NOT_DRAWN_SUFFIX;
+    return recordHasLight(ctx.flags[rel.secondaryIdx]) ? name : name + UNKNOWN_BRIGHTNESS_SUFFIX;
   });
 }
 

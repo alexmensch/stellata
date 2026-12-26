@@ -1,9 +1,9 @@
 // Which of a promoted companion's absmag and B−V embed the Sol-to-star A_V, so de-extinction subtracts it. See promotion-lineage/README.md.
 
-import type { CompanionAbsmagSource, CompanionCiVia } from './promotion-outcome';
+import type { CompanionCiVia, LitAbsmagSource } from './promotion-outcome';
 
 /** False for a class→M_V absmag, which is intrinsic already. */
-export function companionAbsmagIsObserved(source: CompanionAbsmagSource): boolean {
+export function companionAbsmagIsObserved(source: LitAbsmagSource): boolean {
   return source !== 'spectral';
 }
 

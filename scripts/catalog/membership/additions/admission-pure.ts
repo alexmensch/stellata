@@ -11,7 +11,8 @@ import {
   type PrimaryTables,
   type SpineKeys,
 } from '../../spine/primaries-audit-pure';
-import { UnionFind, compareDesignations } from '../../../sid/sid-pure';
+import { compareDesignations } from '../../../sid/sid-pure';
+import { UnionFind } from '../../../util/union-find-pure';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import { identityRow, type IdentityCells, type IdentityRow } from '../../lineage/identity/identity-pure';
 import {
@@ -25,11 +26,9 @@ import {
   boundOutcome,
   identityQueueCandidate,
   heldMoreThanOnce,
-  identityWitnessed,
+  derivationOutcomes,
   contestedBy,
-  positionWitnessed,
   requireNoPositionCollision,
-  refusedCandidates,
   reviewLetters,
   unshippedCandidates,
   unweighedCandidates,
@@ -37,7 +36,7 @@ import {
   type RowDeriver,
   type UnshippedCandidate,
 } from '../binding/binding-outcomes-pure';
-import { attestRow, routedRow } from '../label-attestation-pure';
+import { attestRow, routedRow } from '../label-attestation/label-attestation-pure';
 import type { AdditionReason } from '../ledger-rows-pure';
 import {
   LED_ADDITION_OUTCOMES,
@@ -467,9 +466,7 @@ export function admitAdditions(input: {
         kind: 'addition-binding', ...withLead(additionBindingOutcome(g), LED_ADDITION_OUTCOMES, g.derived.via, BINDING_SOURCES),
         sourceId: g.derived.sourceId ?? '', via: g.derived.via.join('+'),
       } },
-      ...refusedCandidates(g.origin, 'addition', g.derived),
-      ...identityWitnessed(g.origin, 'addition', g.derived),
-      ...positionWitnessed(g.origin, 'addition', g.derived),
+      ...derivationOutcomes(g.origin, 'addition', g.derived),
     );
     out.identityQueue.push(...identityQueueCandidate(g.origin, 'addition', cells, g.derived, g.gate, tables));
     if (a.verdict.kind === 'component') {

@@ -61,6 +61,22 @@ export type AliasField = (typeof ALIAS_FIELDS)[number];
 export const ALIAS_DISPOSITIONS = ['extra-alias', 'extra-sibling-rendered'] as const satisfies readonly LabelDisposition[];
 export type AliasDisposition = (typeof ALIAS_DISPOSITIONS)[number];
 
+/** A record's alias fields: each a displayed value and the further values it answers to. */
+export type AliasCells = Pick<LabelMergeRecord, 'hd' | 'hdAlt' | 'hr' | 'hrAlt'>;
+
+/** Every value an alias field answers to, the displayed one first. */
+export function aliasValues(r: AliasCells, field: AliasField): number[] {
+  const [shown, alt] = field === 'hd' ? [r.hd, r.hdAlt] : [r.hr, r.hrAlt];
+  return shown === null ? [...alt] : [shown, ...alt];
+}
+
+/** The record with the field answering to `values`: the first displayed, the rest as aliases. */
+export function withAliasValues<R extends AliasCells>(r: R, field: AliasField, values: readonly number[]): R {
+  const shown = values[0] ?? null;
+  const alt = values.slice(1);
+  return field === 'hd' ? { ...r, hd: shown, hdAlt: alt } : { ...r, hr: shown, hrAlt: alt };
+}
+
 /** The fields a disposition can be written on. */
 export function dispositionFields(d: LabelDisposition): readonly LabelField[] {
   return (ALIAS_DISPOSITIONS as readonly string[]).includes(d) ? ALIAS_FIELDS : LABEL_FIELDS;
@@ -366,6 +382,8 @@ export interface LabelMergeInput<R extends LabelMergeRecord> {
    *  rendered set by design — withholding one alias too many is reviewable,
    *  leaving one on the wrong record is not. */
   siblingRenderedSourceIds: ReadonlySet<string>;
+  /** see README.md#the-collision-guard */
+  hipsHeldElsewhere: ReadonlySet<number>;
 }
 
 export interface LabelMergeResult {
@@ -400,7 +418,7 @@ interface Proposal {
 export function mergeClassicIdLabels<R extends LabelMergeRecord>(
   input: LabelMergeInput<R>,
 ): LabelMergeResult {
-  const { records, labels, overlay, overrides, siblingRenderedSourceIds } = input;
+  const { records, labels, overlay, overrides, siblingRenderedSourceIds, hipsHeldElsewhere } = input;
   const counts = emptyLabelMergeCounts();
   const flips: LabelFlip[] = [];
   const proposals: Proposal[] = [];
@@ -433,7 +451,8 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     }
   });
 
-  applyCollisionGuard(records, proposals);
+  const hipSpec = LABEL_FIELD_SPECS.find((s) => s.field === 'hip')!;
+  applyCollisionGuard(records, proposals, [...hipsHeldElsewhere].map((hip) => cellKey(hipSpec, String(hip))));
   partitionExtras(records, proposals, siblingRenderedSourceIds);
 
   for (const p of proposals) {
@@ -522,6 +541,7 @@ const tally = (values: Iterable<string>): Map<string, number> => {
 function applyCollisionGuard<R extends LabelMergeRecord>(
   records: readonly R[],
   proposals: readonly Proposal[],
+  heldElsewhere: readonly string[],
 ): void {
   const spineCells: string[] = [];
   for (const r of records) {
@@ -539,7 +559,7 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
   for (const p of proposals) proposalByCell.set(`${p.recordIdx}\t${p.spec.field}`, p);
 
   for (let pass = 0; ; pass++) {
-    const assigned: string[] = [];
+    const assigned: string[] = [...heldElsewhere];
     records.forEach((r, i) => {
       for (const spec of LABEL_FIELD_SPECS) {
         const p = proposalByCell.get(`${i}\t${spec.field}`);

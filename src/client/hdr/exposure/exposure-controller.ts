@@ -9,6 +9,7 @@ import {
 import {
   cullMagFor,
   drawCutoffMag,
+  type DrawCutoffMag,
   EV_MAX_STOPS,
   sceneExposure,
   thresholdMagFor,
@@ -25,6 +26,8 @@ export interface ExposureUniforms {
   uThresholdMag: { value: number };
   uCullMag: { value: number };
 }
+
+export type ExposureSlotValues = { [K in keyof ExposureUniforms]: number };
 
 export interface ExposureControllerDeps {
   uniforms: ExposureUniforms;
@@ -61,12 +64,12 @@ export class ExposureController {
 
   /** The bound every CPU "is it drawn?" test gates on — a conservative
    *  superset of what renders, never a visibility test. */
-  drawCutoffMag(chart: boolean): number {
+  drawCutoffMag(chart: boolean): DrawCutoffMag {
     return drawCutoffMag(this.getLimitMag(), this.getThresholdMag(), chart);
   }
 
-  /** What the observer can actually perceive this frame — adaptation
-   *  folded in.
+  /** Where stars stop on screen this frame: adaptation folded in, or in
+   *  chart the instrument limit, which chart draws to whatever the trim.
    *
    *  **Nothing cached or per-frame may key on it**: adaptation moves
    *  every frame, so a cull, a footprint window or any dirty-tracked
@@ -76,7 +79,9 @@ export class ExposureController {
    *  exactly that. They reach adaptation through `uExposure` and
    *  `emitter-visibility-pure.ts` rather than through this readout,
    *  which stays a magnitude for the panel to print. */
-  getEffectiveLimitMag(): number { return this.getThresholdMag() + this.dm; }
+  getEffectiveLimitMag(chart: boolean): number {
+    return chart ? this.getLimitMag() : this.getThresholdMag() + this.dm;
+  }
 
   setInstrument(name: InstrumentName): void {
     if (this.instrument === name) return;
@@ -99,20 +104,27 @@ export class ExposureController {
     const cut = Math.min(0, dm);
     if (this.dm === cut) return;
     this.dm = cut;
-    this.deps.uniforms.uExposure.value = this.exposure();
+    this.deps.uniforms.uExposure.value = this.getExposure();
   }
 
-  private exposure(): number {
+  getExposure(): number {
     return sceneExposure(this.getLimitMag(), this.dm, this.ev);
   }
 
+  slotValues(): ExposureSlotValues {
+    return {
+      uExposure: this.getExposure(),
+      uOmegaSummationArcsec2: summationSolidAngleFor(this.instrument),
+      uLimitMag: this.getLimitMag(),
+      uThresholdMag: this.getThresholdMag(),
+      uCullMag: cullMagFor(this.getLimitMag()),
+    };
+  }
+
   private write(): void {
-    const u = this.deps.uniforms;
-    const limitMag = this.getLimitMag();
-    u.uLimitMag.value = limitMag;
-    u.uThresholdMag.value = thresholdMagFor(limitMag, this.ev);
-    u.uCullMag.value = cullMagFor(limitMag);
-    u.uExposure.value = this.exposure();
-    u.uOmegaSummationArcsec2.value = summationSolidAngleFor(this.instrument);
+    const values = this.slotValues();
+    for (const k of Object.keys(values) as (keyof ExposureUniforms)[]) {
+      this.deps.uniforms[k].value = values[k];
+    }
   }
 }

@@ -45,6 +45,6 @@ export function makePlanetFieldUniforms(
     uLumBiasMax: { value: 0.6 },
     uViewport: { value: new THREE.Vector2(w, h) },
     uPixelRatio: { value: o.pixelRatio ?? 1 },
-    uFovYRad: { value: ((o.fovYDeg ?? 60) * Math.PI) / 180 },
+    uFovYRad: { value: THREE.MathUtils.degToRad(o.fovYDeg ?? 60) },
   };
 }

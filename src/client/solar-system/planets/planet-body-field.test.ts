@@ -34,6 +34,7 @@ import { DEFAULT_FILTER } from '../../filters/filter-state';
 import { instrumentLimitMag } from '../../../astro-core/instruments';
 import { cullMagFor, exposureForMagLimit } from '../../hdr/exposure/exposure-epoch';
 import { makePlanetFieldUniforms } from './planet-field-uniforms-fixture';
+import { discRadiusKm, POLE_ON } from './spheroid-pure';
 
 const STUB_LIMIT_MAG = instrumentLimitMag(DEFAULT_FILTER.instrument);
 
@@ -64,18 +65,20 @@ function hostRelPositions(f: PlanetBodyField, host: number): number[] | null {
   return out;
 }
 
+const JUPITER_DISC_PC = discRadiusKm(SOL_BODIES.find((b) => b.name === 'Jupiter')!, POLE_ON) * KM_PC;
+
 describe('cullDistancePc', () => {
   it('returns zero for a host with no reflectance proxy', () => {
     expect(cullDistancePc(4.83, 0, 6.5)).toBe(0);
   });
 
   it('reproduces Jupiter-from-Sol at a 6.5 cull bound (~290 AU)', () => {
-    // Jupiter: p=0.538, R=69911 km, a=5.203 AU. Sol M=4.83. 6.5 is an
+    // Jupiter: p=0.538, disc radius from the table, a=5.203 AU. Sol M=4.83. 6.5 is an
     // arbitrary bound for exercising the closed form, not the shipped
     // one; 290 AU is comfortably sub-parsec and within the focus zoom
     // range.
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const d = cullDistancePc(4.83, refl, 6.5);
     const dAu = d / AU_PC;
@@ -85,7 +88,7 @@ describe('cullDistancePc', () => {
 
   it('grows with the cull magnitude (deeper bound → see further)', () => {
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const naked = cullDistancePc(4.83, refl, 6.5);
     const all = cullDistancePc(4.83, refl, 15);
@@ -99,7 +102,7 @@ describe('cullDistancePc', () => {
     // gets a smaller cull distance because the host illumination is
     // weaker.
     const aPc = 5.203 * AU_PC;
-    const Rpc = 69911 * KM_PC;
+    const Rpc = JUPITER_DISC_PC;
     const refl = 0.538 * (Rpc / aPc) ** 2;
     const sunCull = cullDistancePc(4.83, refl, 6.5);
     const fainterCull = cullDistancePc(7.0, refl, 6.5);
@@ -756,6 +759,50 @@ describe('PlanetBodyField lifecycle', () => {
       return bufs.ringFlux[0];
     };
     expect(faceFlux(litSign)).toBeGreaterThan(faceFlux(-litSign));
+    f.dispose();
+  });
+
+  it('writes the flux radius from the camera’s latitude, and appMag reads the same one', () => {
+    const saturn = SOL_BODIES.find((b) => b.name === 'Saturn')!;
+    const planetPos = new THREE.Vector3(9.5 * AU_PC, 0, 0);
+    const pole = { x: 0, y: 0, z: 0 };
+    poleVectorAt(saturn.rotation!, 0, pole);
+    const poleVec = new THREE.Vector3(pole.x, pole.y, pole.z);
+    const equatorVec = new THREE.Vector3(0, 0, 1).cross(poleVec).normalize();
+
+    const f = new PlanetBodyField(makePlanetFieldUniforms({ limitMag: 20 }));
+    f.attachHost(
+      0,
+      {
+        hostStarIdx: 0,
+        planets: [saturn],
+        positionsAt: (_t, out) => {
+          out[0] = planetPos.x; out[1] = planetPos.y; out[2] = planetPos.z;
+        },
+      },
+      4.83, R_SUN_PC, new THREE.Vector3(), 0, 0,
+    );
+    const bufs = f.glareSources().buffers();
+    const camera = new THREE.PerspectiveCamera();
+    const radiusFrom = (dir: THREE.Vector3): number => {
+      camera.position.copy(planetPos).addScaledVector(dir, 2 * AU_PC);
+      f.update(camera, 0, 0);
+      return bufs.viewDiscRadius[0] / KM_PC;
+    };
+
+    expect(Math.round(radiusFrom(equatorVec))).toBe(57240);
+    expect(Math.round(radiusFrom(poleVec))).toBe(saturn.radiusKm);
+    expect(Math.round(radiusFrom(poleVec.clone().negate()))).toBe(saturn.radiusKm);
+
+    const dv = planetPos.clone().sub(camera.position);
+    const phi = phaseFactorFor(
+      dv.x, dv.y, dv.z,
+      -camera.position.x, -camera.position.y, -camera.position.z,
+      saturn.phaseCoefficients,
+    ) + bufs.ringFlux[0];
+    expect(f.appMagFor(0, 0, camera.position)).toBeCloseTo(planetApparentMagnitude(
+      4.83, dv.length(), planetPos.length(), saturn.albedo, bufs.viewDiscRadius[0], phi,
+    ), 6);
     f.dispose();
   });
 

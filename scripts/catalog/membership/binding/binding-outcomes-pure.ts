@@ -80,13 +80,19 @@ export function queuedIdentities(
 }
 
 /** The identity witness's evidence, wherever it named a refused candidate. */
-export function identityWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function identityWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   if (d.identity === null) return [];
   return [{ key, outcome: { kind: 'identity-witness', subject, ...d.identity } }];
 }
 
+/** README.md#a-hip-on-neither-component-is-the-systems: the winner the sibling arm would have refused. */
+function siblingMeasured(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+  if (d.siblingOverruled === null) return [];
+  return [{ key, outcome: { kind: 'sibling-measured', subject, sourceId: d.siblingOverruled } }];
+}
+
 /** The position witness's evidence, wherever it bound the row. */
-export function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   if (d.position === null) return [];
   const { witness, disputedBy } = d.position;
   return [{ key, outcome: {
@@ -161,7 +167,7 @@ export function ownCandidates(unshipped: readonly UnshippedCandidate[]): Map<str
 
 /** The candidates a derivation weighed and did not take: each gate refusal,
  *  and each runner-up that passed. */
-export function refusedCandidates(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function refusedCandidates(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   const refused = d.rejected.map((r): KeyedOutcome => ({
     key,
     outcome: { kind: 'candidate-refused', subject, refusal: r.reason, sourceId: r.sourceId, via: r.via.join('+') },
@@ -238,4 +244,13 @@ export function reviewLetters(
     sourceLetters: sourceId === null ? '' : wdsLetters(xids?.bySource.get(sourceId)),
     hipLetters: wdsLetters(xids?.byHip.get(intCell(hip) ?? -1)),
   };
+}
+
+export function derivationOutcomes(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+  return [
+    ...refusedCandidates(key, subject, d),
+    ...identityWitnessed(key, subject, d),
+    ...siblingMeasured(key, subject, d),
+    ...positionWitnessed(key, subject, d),
+  ];
 }

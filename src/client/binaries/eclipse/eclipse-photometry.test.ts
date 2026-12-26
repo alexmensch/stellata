@@ -13,6 +13,7 @@ import {
   NO_PARENT,
 } from '../../../catalog-format/binaries/binaries-format';
 import { J2000_JD, AU_PC, R_SUN_PC } from '../../../astro-core/astronomy-constants';
+import { cutoffAt } from '../../hdr/exposure/draw-cutoff-fixture';
 
 /** Sim-time t (Unix seconds) for a Julian date — inverse of tToJdUt. */
 const tForJd = (jd: number) => (jd - 2440587.5) * 86400;
@@ -133,7 +134,7 @@ describe('EclipsePhotometryField.update — conjunction geometry', () => {
   it('dims the secondary at superior conjunction (secondary behind)', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     // Secondary (5 R☉) fully covered by the primary's larger disc —
     // totality writes exactly 0 (the shader collapses the glow quad).
     expect(fx.eclipseDimBuffer[1]).toBe(0);
@@ -143,7 +144,7 @@ describe('EclipsePhotometryField.update — conjunction geometry', () => {
   it('dims the primary at inferior conjunction (secondary in front) — the two minima differ', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 7.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 7.5), CAM, cutoffAt(6), 0);
     // Smaller front disc on the larger back disc: annular, dim =
     // 1 − (alpha_sec / alpha_pri)² = 1 − (5/10)² = 0.75.
     expect(fx.eclipseDimBuffer[0]).toBeCloseTo(0.75, 3);
@@ -153,7 +154,7 @@ describe('EclipsePhotometryField.update — conjunction geometry', () => {
   it('no dim away from conjunction', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD), CAM, 6, 0);
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 0);
     expect(fx.eclipseDimBuffer[0]).toBe(1);
     expect(fx.eclipseDimBuffer[1]).toBe(1);
   });
@@ -163,7 +164,7 @@ describe('EclipsePhotometryField.update — conjunction geometry', () => {
     const field = new EclipsePhotometryField(fx);
     const camOnNormal = new THREE.Vector3(10, 5, 0);
     for (let k = 0; k < 8; k++) {
-      field.update(tForJd(J2000_JD + (10 * k) / 8), camOnNormal, 6, k * 16);
+      field.update(tForJd(J2000_JD + (10 * k) / 8), camOnNormal, cutoffAt(6), k * 16);
       expect(fx.eclipseDimBuffer[0]).toBe(1);
       expect(fx.eclipseDimBuffer[1]).toBe(1);
     }
@@ -197,7 +198,7 @@ describe('EclipsePhotometryField.update — float32 position immunity', () => {
     for (let k = 0; k <= 31; k++) {
       const jd = J2000_JD + (3.96 * k) / 32;
       const jitter = new THREE.Vector3(1e-5 * Math.sin(k), 1e-5 * Math.cos(k), 0);
-      field.update(tForJd(jd), jitter, 6, k * 16);
+      field.update(tForJd(jd), jitter, cutoffAt(6), k * 16);
       expect(fx.eclipseDimBuffer[0]).toBe(1);
       expect(fx.eclipseDimBuffer[1]).toBe(1);
     }
@@ -208,10 +209,10 @@ describe('EclipsePhotometryField.update — anti-strobe smoothing', () => {
   it('first frame snaps, later frames blend toward the target', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(fx.eclipseDimBuffer[1]).toBe(0);
     // Occlusion ends; 16 ms later the dim has only partially recovered.
-    field.update(tForJd(J2000_JD), CAM, 6, 16);
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 16);
     expect(fx.eclipseDimBuffer[1]).toBeGreaterThan(DIM_FLOOR);
     expect(fx.eclipseDimBuffer[1]).toBeLessThan(0.5);
   });
@@ -219,14 +220,14 @@ describe('EclipsePhotometryField.update — anti-strobe smoothing', () => {
   it('a cleared occlusion decays to exactly 1 and leaves the active set', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     for (let n = 1; n <= 200; n++) {
-      field.update(tForJd(J2000_JD), CAM, 6, n * 16);
+      field.update(tForJd(J2000_JD), CAM, cutoffAt(6), n * 16);
     }
     expect(fx.eclipseDimBuffer[1]).toBe(1);
     // Settled: no further writes → the attribute stops re-uploading.
     const version = fx.iEclipseDimAttr.version;
-    field.update(tForJd(J2000_JD), CAM, 6, 201 * 16);
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 201 * 16);
     expect(fx.iEclipseDimAttr.version).toBe(version);
   });
 });
@@ -236,7 +237,7 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
     const version = fx.iEclipseDimAttr.version;
-    field.update(tForJd(J2000_JD), CAM, 6, 0);
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 0);
     expect(fx.iEclipseDimAttr.version).toBe(version);
   });
 
@@ -244,7 +245,7 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
     const version = fx.iEclipseDimAttr.version;
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(fx.iEclipseDimAttr.version).toBeGreaterThan(version);
   });
 
@@ -252,7 +253,7 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
     const version = fx.iEclipseDimAttr.version;
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(fx.iEclipseDimAttr.updateRanges).toHaveLength(0);
     // Strictly greater, not merely empty: an empty range list is also what
     // no upload at all looks like.
@@ -262,10 +263,10 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
   it('re-uploads a dimmed slot as a bounded range, never the whole buffer', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     // Stand in for the renderer's upload, which consumes the range list.
     fx.iEclipseDimAttr.clearUpdateRanges();
-    field.update(tForJd(J2000_JD), CAM, 6, 16);
+    field.update(tForJd(J2000_JD), CAM, cutoffAt(6), 16);
     // Slot 1 is the back component; slot 0 is never dimmed and the control
     // star at slot 2 is untracked, so no range can reach it.
     expect(fx.iEclipseDimAttr.updateRanges).toEqual([{ start: 1, count: 1 }]);
@@ -274,13 +275,13 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
   it('keeps uploading the decay tail after the overlap ends', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     // Geometric overlap is over from here; the slot blends back toward 1
     // for several frames, and each of them has to reach the GPU or the
     // star freezes mid-decay.
     for (let n = 1; n <= 3; n++) {
       fx.iEclipseDimAttr.clearUpdateRanges();
-      field.update(tForJd(J2000_JD), CAM, 6, n * 16);
+      field.update(tForJd(J2000_JD), CAM, cutoffAt(6), n * 16);
       expect(fx.iEclipseDimAttr.updateRanges).toEqual([{ start: 1, count: 1 }]);
       expect(fx.eclipseDimBuffer[1]).toBeLessThan(1);
     }
@@ -289,11 +290,11 @@ describe('EclipsePhotometryField.update — attribute upload gating', () => {
   it('dispose re-arms the full upload', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     fx.iEclipseDimAttr.clearUpdateRanges();
     field.dispose();
     const version = fx.iEclipseDimAttr.version;
-    field.update(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(fx.iEclipseDimAttr.updateRanges).toHaveLength(0);
     expect(fx.iEclipseDimAttr.version).toBe(version + 1);
   });
@@ -304,7 +305,7 @@ describe('EclipsePhotometryField.debugRows', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
     const camOnNormal = new THREE.Vector3(10, 5, 0);
-    const rows = field.debugRows(tForJd(J2000_JD + 2.5), camOnNormal, 6, 0);
+    const rows = field.debugRows(tForJd(J2000_JD + 2.5), camOnNormal, cutoffAt(6), 0);
     expect(rows).toHaveLength(1);
     expect(rows[0].gate).toBe('plane');
     expect(rows[0].planeDot!).toBeGreaterThan(rows[0].sinLimit);
@@ -314,7 +315,7 @@ describe('EclipsePhotometryField.debugRows', () => {
   it('reports clear geometry with the rendered separation at conjunction', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    const rows = field.debugRows(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    const rows = field.debugRows(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(rows).toHaveLength(1);
     expect(rows[0].gate).toBe('clear');
     expect(rows[0].result!.dim).toBeLessThan(1);
@@ -326,8 +327,8 @@ describe('EclipsePhotometryField.debugRows', () => {
   it('filters by star index and writes nothing to the dim buffer', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
-    expect(field.debugRows(tForJd(J2000_JD + 2.5), CAM, 6, 2)).toHaveLength(0);
-    field.debugRows(tForJd(J2000_JD + 2.5), CAM, 6, 0);
+    expect(field.debugRows(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 2)).toHaveLength(0);
+    field.debugRows(tForJd(J2000_JD + 2.5), CAM, cutoffAt(6), 0);
     expect(fx.eclipseDimBuffer[1]).toBe(1);
   });
 });
@@ -337,8 +338,8 @@ describe('EclipsePhotometryField.update — visibility prefilter', () => {
     const fx = edgeOnFixture();
     const field = new EclipsePhotometryField(fx);
     // appMag for primary at d=10pc with absmag=2 equals 2 (5·log10(10/10)=0).
-    // Set thresholdMag to 0 → prefilter rejects (0.5 < 2).
-    field.update(tForJd(J2000_JD + 2.5), CAM, 0, 0);
+    // A draw cutoff of 0 → prefilter rejects (0 < 2).
+    field.update(tForJd(J2000_JD + 2.5), CAM, cutoffAt(0), 0);
     expect(fx.eclipseDimBuffer[1]).toBe(1);
   });
 });

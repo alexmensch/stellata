@@ -184,7 +184,7 @@ export async function runPriceFrame(
     const readbacks = stellata.reduction.readbackRequests - readbacksBefore;
     return summarizeDwell(sink, {
       readbackPerFrame: readbacks / frames,
-      effectiveLimitMag: stellata.exposure.getEffectiveLimitMag(),
+      effectiveLimitMag: stellata.exposure.getEffectiveLimitMag(stellata.filters.getFilter().chart),
     });
   };
 
@@ -237,7 +237,7 @@ export async function runPriceFrame(
       stellata.adaptation.setHeld(true);
       console.info(
         `priceFrame: exposure pinned at dm ${stellata.adaptation.getDm().toFixed(3)} ` +
-        `(effective limit ${stellata.exposure.getEffectiveLimitMag().toFixed(2)} mag) — ` +
+        `(effective limit ${stellata.exposure.getEffectiveLimitMag(stellata.filters.getFilter().chart).toFixed(2)} mag) — ` +
         'every row now prices its pass against the same star population. ' +
         'Pass { pinExposure: false } to price the live path.',
       );

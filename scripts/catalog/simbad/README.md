@@ -21,9 +21,12 @@ scripts/catalog/simbad/
     (+ test)                      every namespace the pull keyed on. Bottom
                                   tier of the rv, direction/PM and distance
                                   cascades alike.
-  simbad-tyc-hd-source.ts         SIMBAD_TYC_HD, declared. build:membership
-                                  reads it for the pair rule's check; the
-                                  adjudication test reads it too.
+  simbad-tyc-hd-source.ts         SIMBAD_TYC_HD, declared, with
+                                  ../classic-ids/'s Tycho-2 HD corrections
+                                  applied (../classic-ids/README.md#crossed-hd-numbers).
+                                  build:membership reads it for the pair
+                                  rule's check; the adjudication test reads
+                                  it too.
   simbad-tyc-hd-parse.ts          data/simbad/simbad_tyc_hd.tsv on the full
     (+ test)                      TYC, plus `hdNumbers` — the component letter
                                   dropped, for the integer comparison against
@@ -76,7 +79,7 @@ reaches 212 in Puppis, 89 in Centaurus and two numbers in Dorado, so SIMBAD's
 `171 Pup` on HIP 37853 passes where the IAU WGSN designates the star
 `171 G. Pup`, a Gould number. Both wait for a primary edition of the catalogue
 (`stellata-hooj.46.3`); `build:membership` never fills an empty cell from
-SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/README.md#simbad-attests-it-never-fills)).
+SIMBAD ([SIMBAD attests a Flamsteed cell](../membership/label-attestation/README.md#simbad-attests-it-never-fills)).
 
 ## The refused numbers
 
@@ -92,11 +95,11 @@ row shows in CI's regenerate-and-diff; its codec is
 ## What the TYC → HD pull adjudicates
 
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
-over the 331,760 manifest rows carrying both a TYC and an HD that this file
-answers for, IV/25 read with its curated corrections
-([Crossed HD numbers in IV/25](../classic-ids/README.md#crossed-hd-numbers-in-iv25)) — the two classes, and only the first is reachable without it:
+over the 331,769 manifest rows carrying both a TYC and an HD that this file
+answers for, both IV/25 and this pull read through their curated corrections
+([Crossed HD numbers](../classic-ids/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 
-- **SIMBAD shares no HD with IV/25 on the row's own TYC — 216 rows.** IV/25 is
+- **SIMBAD shares no HD with IV/25 on the row's own TYC — 212 rows.** IV/25 is
   internally consistent on every one (`n_hd=1 n_tyc=1`, and its HD→TYC
   direction agrees with its TYC→HD one), so **no committed table could detect
   this class**. It splits two ways, and the split is the load-bearing part:
@@ -104,9 +107,9 @@ answers for, IV/25 read with its curated corrections
     rejects both. Many are mutual swaps between a pair's two entries, and the
     set is full of named stars: τ Oph, ξ Sco and ε² Lyr (both entries of
     each), 20 Lyn, 8 Lac, 65 Psc, 55 Eri, ε Ari, μ¹ Cyg.
-  - **9 where SIMBAD backs the manifest's shipped HD against IV/25** —
-    γ¹ Ari, π Aql B, TYC 2772-917-1, HD 17479A, HD 18281 and HD 18282 (a
-    mutual swap), HD 48766, HD 213973B, HD 224646B. A rule keyed
+  - **5 where SIMBAD backs the manifest's shipped HD against IV/25** —
+    HD 17479A, HD 18281 and HD 18282 (a mutual swap), HD 213973B,
+    HD 224646B. A rule keyed
     on the row's own TYC in IV/25 would corrupt every one, which is why the
     second witness is a prerequisite rather than a refinement.
 
@@ -134,11 +137,15 @@ answers for, IV/25 read with its curated corrections
   agree it ships ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)).
   Why neither can be re-flagged here: [Which witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd).
 
-So 221 shipped HD cells are contradicted and 9 are vindicated against the
-printed index. Both of the two dissents `stellata-3bsf.50` measured live
-reproduce exactly — π Aql (IV/25 187259, SIMBAD 187260) and TYC 2772-917-1
-(224635 / 224636) — which is what says the file agrees with the hand
-measurement that motivated it, and both are in the vindicating 9.
+So 210 shipped HD cells are contradicted and 5 are vindicated against the
+printed index. Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
+and HD 224635 / 224636 — left the class once IV/25's swapped numbers were
+corrected to SIMBAD's lettering, and γ Ari left it the other way, its pull
+corrected to IV/25's on V/50 and the IAU WGSN's authority
+([Crossed HD numbers](../classic-ids/README.md#crossed-hd-numbers)),
+π Aql and TYC 2772-917-1 among them: the two dissents `stellata-3bsf.50`
+measured live, which is what said the file agrees with the hand measurement
+that motivated it.
 
 Every count in this section is pinned against the committed tables by
 `simbad-tyc-hd-parse.test.ts`'s *adjudication over the committed tables*, so a
@@ -225,7 +232,7 @@ whichever component the blended entry printed; it backs the shipped cell on 18
 of the 23 and agrees with the TYC on 5, and neither reading is component
 evidence.
 
-**Silence is silence.** 21,604 manifest rows carrying both a TYC and an HD get
+**Silence is silence.** 21,602 manifest rows carrying both a TYC and an HD get
 no answer from the pull at all, f Pup among them, and a rule must leave a row
 whose source has no object alone rather than treat absence as agreement. The
 two of these 23 that were silent (TYC 8568-3121-1 / HD 72737, 2604-1777-1 /

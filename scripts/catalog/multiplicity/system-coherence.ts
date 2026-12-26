@@ -10,6 +10,7 @@ import { wdsRootOf } from '../../binaries/component-tokens-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
+import { ownParallaxDistance, type ParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
 
@@ -65,15 +66,14 @@ export type MemberVerdict =
   | { readonly kind: 'wide-gap'; readonly idx: number; readonly gapPc: number }
   | { readonly kind: 'member-unplaced'; readonly idx: number };
 
+type DecidedSystem = { readonly root: string; readonly anchor: CoherenceAnchor };
+
 /** `members` omits the anchor and any record an earlier verdict decided. */
-export type SystemVerdict =
-  | { readonly kind: 'coherent'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly anchorPc: number; readonly members: readonly MemberVerdict[] }
-  | { readonly kind: 'anchor-inconsistent'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly anchorPc: number; readonly parallaxPc: number; readonly sigmaPc: number;
-    readonly members: readonly number[] }
-  | { readonly kind: 'anchor-unplaced'; readonly root: string; readonly anchor: CoherenceAnchor;
-    readonly members: readonly number[] };
+export type SystemVerdict = DecidedSystem & (
+  | { readonly kind: 'coherent'; readonly anchorPc: number; readonly members: readonly MemberVerdict[] }
+  | { readonly kind: 'anchor-inconsistent'; readonly anchorPc: number; readonly parallaxPc: number;
+    readonly sigmaPc: number; readonly members: readonly number[] }
+  | { readonly kind: 'anchor-unplaced'; readonly members: readonly number[] });
 
 const COMPONENT_TOKEN_RE = /^[A-Z][a-z]?\d?$/;
 
@@ -136,29 +136,6 @@ function anchorEvidence(
     };
   }
   return { tier: 'inherited', fracError: null };
-}
-
-/** Best available (distance_pc, sigma_pc) measurement for the record,
- *  independent of which override chain set its catalog distance: any
- *  Gaia 5p parallax first (quality-flagged or not — the σ carries the
- *  quality), then HIP2. Null when neither exists — an inherited or
- *  position-matched distance with no error model. */
-function parallaxDistanceWithError(
-  star: WalkedStar, sources: CoherenceSources,
-): { distPc: number; sigmaPc: number } | null {
-  const invert = (plxMas: number | null, errMas: number | null) =>
-    plxMas !== null && plxMas > 0
-      ? {
-        distPc: 1000 / plxMas,
-        sigmaPc: errMas !== null ? (1000 * errMas) / (plxMas * plxMas) : 0,
-      }
-      : null;
-  const g = star.gaiaSourceId !== null
-    ? sources.gaiaAstrometry.get(star.gaiaSourceId) : undefined;
-  const fromGaia = g !== undefined ? invert(g.parallaxMas, g.parallaxErrorMas) : null;
-  if (fromGaia !== null) return fromGaia;
-  const h = star.hip !== null ? sources.hip2.get(star.hip) : undefined;
-  return h !== undefined ? invert(h.plxMas, h.plxErrorMas) : null;
 }
 
 type Position = Pick<WalkedStar, 'x' | 'y' | 'z'>;
@@ -314,13 +291,15 @@ export function systemCoherenceVerdicts(
     };
     const undecided = (): number[] => [...members.keys()]
       .filter((idx) => idx !== anchor.idx && !processed.has(idx));
-    const anchorStar = stars[anchor.idx];
+    const plxOf = new Map<number, ParallaxDistance | null>(
+      [anchor.idx, ...undecided()].map((idx) => [idx, ownParallaxDistance(stars[idx], sources)]),
+    );
     const anchorDist = distOf(anchor.idx);
     if (!(anchorDist > 0) || !Number.isFinite(anchorDist)) {
       verdicts.push({ kind: 'anchor-unplaced', root, anchor, members: undecided() });
       continue;
     }
-    const anchorPlx = parallaxDistanceWithError(anchorStar, sources);
+    const anchorPlx = plxOf.get(anchor.idx)!;
     // An anchor whose rendered catalog distance contradicts its own
     // parallax evidence would drag every member onto a bogus placement
     // (μ¹ Sco: B-J puts the RUWE-corrupted source at 1.7 kpc while its
@@ -344,7 +323,7 @@ export function systemCoherenceVerdicts(
     for (const idx of undecided()) {
       processed.add(idx);
       const member = stars[idx];
-      const memberPlx = parallaxDistanceWithError(member, sources);
+      const memberPlx = plxOf.get(idx)!;
       if (memberPlx !== null) {
         const sigma = Math.hypot(memberPlx.sigmaPc, anchorPlx?.sigmaPc ?? 0);
         const gap = Math.abs(memberPlx.distPc - (anchorPlx?.distPc ?? anchorDist));

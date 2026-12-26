@@ -58,7 +58,7 @@ const THRESHOLD_STAR_L = luminanceForMagnitude(EXPOSURE, 7.8);
  *  the frame's share of the threshold-star population plus the Milky Way
  *  band. Both are measured out of the buffer now; this is what they sum
  *  to, and it is the floor the must-not-adapt cases sit on. */
-const AGGREGATE_FIELD_L = 7.1686e-4;
+const AGGREGATE_FIELD_L = 7.2286e-4;
 
 /** What a source of apparent magnitude `m` adds to `L̄` once the frame has
  *  drawn it: its whole flux spread over the frame. The buffer reduction
@@ -191,10 +191,10 @@ describe('the adaptation contribution table', () => {
       galacticDirection(180, 0),
     );
     const milkyWayBand = surfaceBrightnessLuminance(EXPOSURE, bandAnticentreSb, OMEGA_PX);
-    expect(bandAnticentreSb).toBeCloseTo(22.689, 3);
+    expect(bandAnticentreSb).toBeCloseTo(22.683, 3);
     expect(thresholdStars).toBeCloseTo(1.04e-4, 5);
-    expect(milkyWayBand).toBeCloseTo(6.1295e-4, 5);
-    expect(milkyWayBand / thresholdStars).toBeCloseTo(5.92, 2);
+    expect(milkyWayBand).toBeCloseTo(6.1894e-4, 5);
+    expect(milkyWayBand / thresholdStars).toBeCloseTo(5.96, 2);
     // Both rows are drawn light now, so both land in the buffer rather
     // than in a constant — and both are inert either way: their sum
     // cannot reach the anchor on its own, with two decades to spare.

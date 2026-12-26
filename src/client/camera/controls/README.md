@@ -16,7 +16,11 @@ in both navigate and observe modes.
   The two segmented stop
   controls (detail level, coordinate sphere) are bound
   and synced through `../../ui/stop-control.ts` ([Stop controls](../../ui/README.md#stop-controls)),
-  not open-coded here. Reverse-sync runs off
+  not open-coded here. EV writes go through `../../ui/ev-trim.ts`, which
+  freezes the trim in chart mode ([The EV trim freezes in chart mode](../../ui/README.md#the-ev-trim-freezes-in-chart-mode)).
+  The EV readout prints `getEffectiveLimitMag(chart)`, so in chart it names
+  the instrument limit chart draws to, not the trimmed one.
+  Reverse-sync runs off
   `'filter'` / `'cameraMode'`; the coordinate-sphere control's disabled
   state rides `'focus'` / `'cameraMode'` through
   `stellata.coordSpheres.available`

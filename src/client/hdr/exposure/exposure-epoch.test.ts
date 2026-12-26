@@ -3,6 +3,7 @@ import {
   BASE_EPOCH_EXPOSURE,
   cullMagFor,
   drawCutoffMag,
+  type DrawCutoffMag,
   EV_MAX_STOPS,
   EV_STEP_STOPS,
   MAG_PER_STOP,
@@ -133,6 +134,13 @@ describe('drawCutoffMag', () => {
     expect(drawCutoffMag(limit, threshold, false))
       .toBe(threshold + SOFT_TAPER_MARGIN_MAG);
     expect(drawCutoffMag(limit, threshold, true)).toBe(limit);
+  });
+
+  it('is the only way to make a DrawCutoffMag — a threshold does not typecheck', () => {
+    // @ts-expect-error a bare magnitude is not a draw cutoff
+    const fromThreshold: DrawCutoffMag = thresholdMagFor(EYE_LIMIT_MAG);
+    const minted: DrawCutoffMag = drawCutoffMag(EYE_LIMIT_MAG, fromThreshold, false);
+    expect(minted).toBe(EYE_LIMIT_MAG + SOFT_TAPER_MARGIN_MAG);
   });
 });
 

@@ -13,6 +13,7 @@ import {
 import { fold } from '../../../util/counts/tally-pure';
 import {
   ALIAS_FIELDS,
+  aliasValues,
   LABEL_DISPOSITIONS,
   LABEL_FIELD_SPECS,
   LABEL_FIELDS,
@@ -20,6 +21,7 @@ import {
   mergeClassicIdLabels,
   parseLabelOverridesTsv,
   spineDesignationsRemovedBy,
+  withAliasValues,
   type LabelDisposition,
   type LabelField,
   type LabelFlip,
@@ -50,6 +52,7 @@ function merge(
   overlay: ClassicIdOverlay,
   overrides = new Map<string, string | null>(),
   siblingRenderedSourceIds: ReadonlySet<string> = new Set<string>(),
+  hipsHeldElsewhere: ReadonlySet<number> = new Set<number>(),
 ) {
   const result = mergeClassicIdLabels({
     records,
@@ -57,6 +60,7 @@ function merge(
     overlay,
     overrides,
     siblingRenderedSourceIds,
+    hipsHeldElsewhere,
   });
   const routed = Object.fromEntries(LABEL_DISPOSITIONS.map((d) => [d, fold(
     LABEL_FIELDS, result.flips.filter((f) => f.disposition === d), (f) => f.field,
@@ -333,6 +337,18 @@ describe('mergeClassicIdLabels', () => {
     expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
   });
 
+  it('withholds a HIP a pair disposition gave to an addition, which no spine record yet carries', () => {
+    const records = [record({ hd: 155886 })];
+    const overlay = new Map([[SRC_A, entry({ hip: [84405] })]]);
+    const { flips, routed } = merge(records, overlay, new Map(), new Set(), new Set([84405]));
+    expect(records[0].hip).toBeNull();
+    expect(routed['suppressed-collision'].hip).toBe(1);
+    expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
+    const unheld = [record({ hd: 155886 })];
+    merge(unheld, overlay);
+    expect(unheld[0].hip).toBe(84405);
+  });
+
   it('allows a mutual swap, where neither value gains an owner', () => {
     const records = [record({ hd: 4082 }), record({ gaiaSourceId: SRC_B, hd: 4083 })];
     const { routed } = merge(records, new Map([
@@ -467,5 +483,19 @@ describe('designation constellation from IV/27A', () => {
   it('refuses a cst naming no IAU-88 constellation, naming the row, instead of guessing', () => {
     expect(() => buildDesignationConIndex([{ hd: 1, hip: 1, bayer: 'alf', flamsteed: null, cst: 'Xyz' }]))
       .toThrow(/HD 1 names cst "Xyz", which is no IAU-88 constellation/);
+  });
+});
+
+describe('alias fields', () => {
+  const cells = { hd: 10, hdAlt: [11, 12], hr: null, hrAlt: [7] };
+
+  it('reads every value a field answers to, the displayed one first', () => {
+    expect(aliasValues(cells, 'hd')).toEqual([10, 11, 12]);
+    expect(aliasValues(cells, 'hr')).toEqual([7]);
+  });
+
+  it('writes the first value to the display cell and the rest as aliases, leaving the other field', () => {
+    expect(withAliasValues(cells, 'hd', [12])).toEqual({ ...cells, hd: 12, hdAlt: [] });
+    expect(withAliasValues(cells, 'hr', [])).toEqual({ ...cells, hr: null, hrAlt: [] });
   });
 });

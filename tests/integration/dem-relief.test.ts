@@ -82,7 +82,7 @@ describe('surface-relief normal maps', () => {
     const pins: Record<string, [number, number]> = {
       moon: [3.273, 11.656],
       mercury: [1.138, 3.938],
-      mars: [0.443, 2.577],
+      mars: [0.442, 2.572],
       // Earth's row is NOT comparable to the other three: 70.7% of its
       // surface is ocean clamped flat, which is what pulls the median to
       // exactly 0 and the p90 to 0.521. Over land alone the same map

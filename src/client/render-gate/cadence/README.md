@@ -376,16 +376,16 @@ is derivable, so it is checkable, so it gets checked. All quoted at
 | vantage | binding driver | budget |
 | --- | --- | --- |
 | default Sol view, 30 pc | nothing drawn moves | **30 s** (the cap) |
-| focused Earth, 15 800 km | Earth's rotation alone | **4.34 s** |
+| focused Earth, 15 800 km | Earth's rotation alone | **4.33 s** |
 | focused Io, 3 000 km, looking at Io | Io's rotation alone | **5.40 s** |
-| same, turned toward Jupiter | Jupiter's parallax + spin | **1.72 s** |
+| same, turned toward Jupiter | Jupiter's parallax + spin | **1.70 s** |
 
 Two of those differ from the numbers the mandate quotes, both
 deliberately and both in the safe direction:
 
 - The mandate's 4.9–8.3 s for close Earth is the same physics at the
-  **un-halved** threshold (8.67 s here) with a small-angle disc radius
-  `R/d` in place of `atan(R/d)`. The shipped 4.34 s is half of it by the
+  **un-halved** threshold (8.66 s here) with a small-angle disc radius
+  `R/d` in place of `atan(R/d)`. The shipped 4.33 s is half of it by the
   safety factor. Either way it is ~114× what the first attempt computed
   for the same vantage, and emphatically not "renders every refresh".
 - The mandate's Io example takes a **min** over Jupiter's parallax

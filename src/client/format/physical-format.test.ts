@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import {
   appMagCameraDisplay,
   coarseProvenance,
@@ -19,10 +20,12 @@ describe('formatSolarRadii', () => {
 
 describe('formatEarthRadii', () => {
   it('keeps the km figure in parens', () => {
-    expect(formatEarthRadii(69911)).toBe('11.0 R⊕ (69,911 km)');
-    expect(formatEarthRadii(6371)).toBe('1.00 R⊕ (6,371 km)');
+    expect(formatEarthRadii(71492)).toBe('11.2 R⊕ (71,492 km)');
     expect(formatEarthRadii(2439.7)).toBe('0.38 R⊕ (2,440 km)');
   });
+
+  it("measures in Earth's model radius, so Earth reads exactly 1", () => {
+    expect(formatEarthRadii(RELIEF_BODIES.earth.radiusKm)).toBe('1.00 R⊕ (6,378 km)');  });
 });
 
 describe('formatKm', () => {

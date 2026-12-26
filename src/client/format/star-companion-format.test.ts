@@ -12,7 +12,7 @@ import {
   companionLines,
   companionNames,
   companionOfLines,
-  NOT_DRAWN_SUFFIX,
+  UNKNOWN_BRIGHTNESS_SUFFIX,
   resolveStarName,
   systemMemberIndices,
   type CompanionFormatContext,
@@ -191,13 +191,13 @@ describe('companionNames / companionLines', () => {
     expect(companionNames(0, ctxOf(rels))).toEqual(['Sirius B', 'Sirius C']);
   });
 
-  it('marks a no-light companion as not drawn, keeping its label', () => {
+  it('marks a no-light companion as of unknown brightness, keeping its label', () => {
     const flags = Uint8Array.from([0, 0, FLAG_NO_LIGHT, 0]);
     expect(companionNames(0, ctxOf(rels, { flags }))).toEqual([
       'Sirius B',
-      `Sirius C${NOT_DRAWN_SUFFIX}`,
+      `Sirius C${UNKNOWN_BRIGHTNESS_SUFFIX}`,
     ]);
-    expect(NOT_DRAWN_SUFFIX).toBe(' — not drawn, brightness not measured');
+    expect(UNKNOWN_BRIGHTNESS_SUFFIX).toBe(' (unknown brightness)');
   });
 
   it('returns nothing for a star that is nobody’s primary', () => {

@@ -1,3 +1,4 @@
+import { MathUtils } from 'three';
 import type { Stellata } from '../stellata';
 import { AU_PER_PC } from '../../astro-core/astronomy-constants';
 import {
@@ -69,7 +70,7 @@ export function createScaleBar(stellata: Stellata) {
     } else {
       const target = stellata.controls.target;
       const focalDepth = Math.max(camera.position.distanceTo(target), 1e-12);
-      const fovRad = (camera.fov * Math.PI) / 180;
+      const fovRad = MathUtils.degToRad(camera.fov);
       const pxPerPc = h / (2 * focalDepth * Math.tan(fovRad / 2));
 
       const targetBarPx = w * TARGET_BAR_FRAC;

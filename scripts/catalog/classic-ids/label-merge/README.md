@@ -11,8 +11,7 @@ contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
 scripts/catalog/classic-ids/label-merge/
   label-merge-pure.ts (+ test)    The merge itself: the per-identifier rule,
                                   the collision guard, the curated overrides,
-                                  the designation
-                                  delta the manifest parity gate replays, and
+                                  the designation delta, and
                                   the unnetted removals the parity ledger's
                                   canonical-key audit reads. Pure.
   label-flips-tsv.ts              LABEL_FLIPS, the review queue's codec.
@@ -21,7 +20,9 @@ scripts/catalog/classic-ids/label-merge/
 ```
 
 `mergeClassicIdLabels` (`label-merge-pure.ts`) runs in **one place**, and one
-producer is what makes `label_flips.tsv` describe the labels actually shipped.
+producer is what makes `label_flips.tsv` describe the labels it ships; the
+derived-only fills and moves after it are lineage rows
+([Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)).
 
 **The key is the DERIVED binding** ([The four sources, in precedence order](../../membership/binding/README.md#the-four-sources-in-precedence-order)).
 Keyed on the frozen cell a label
@@ -176,6 +177,13 @@ Scored against the POST-merge assignment, on the designation a value would key
 — `gl` keeps its component letter — so the four HD mutual swaps stay legal,
 neither value gaining an owner. A fixpoint, not one pass: withholding one
 proposal can re-expose a value its partner had proposed to vacate.
+
+**A HIP a pair disposition gives to an addition counts as held**
+(`hipsHeldElsewhere`), though no spine record carries it yet: admission hands
+it to the addition after this merge runs
+([Disposing a queued pair](../../membership/merge-derivation/README.md#disposing-a-queued-pair)).
+Without it the overlay re-adds the HIP to the record the disposition took it
+off — 36 Oph A, whose source's CNS5 row names HIP 84405.
 
 ## Curated overrides, and what does NOT belong in them
 

@@ -6,7 +6,7 @@
     "scripts/dust/edenhofer2024.py": "aa2d22d61153a2794c72a9a05ddab66bcac22f79",
     "scripts/util/baker_constants.py": "39afaedc61d5574bb6cebb106abba6a33ae1c705",
     "scripts/util/paths.py": "c570852282c2f3be0781466bfa28930ae71e1a6f",
-    "src/astro-core/baker-constants.json": "238d1c125cd62e2ebf2cde18a8dc8a525d1b6122"
+    "src/astro-core/baker-constants.json": "a4371f30cbf172f8f21a12e147f20b904a82280b"
   },
   "outputs": {
     "data/dust/chunk_0_0_0.bin": "176275b2376e1448381992066544515305a774ca",

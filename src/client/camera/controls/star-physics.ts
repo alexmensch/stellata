@@ -43,7 +43,7 @@ export interface StarPhysicsUniforms {
 // disc-fill geometry uses the minor axis so the target fraction reads
 // consistently in both portrait and landscape viewports.
 export function fovMinorRad(camera: THREE.PerspectiveCamera): number {
-  const fovY = (camera.fov * Math.PI) / 180;
+  const fovY = THREE.MathUtils.degToRad(camera.fov);
   const fovX = 2 * Math.atan(Math.tan(fovY / 2) * camera.aspect);
   return Math.min(fovX, fovY);
 }

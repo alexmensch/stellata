@@ -64,12 +64,12 @@ export interface LabelDropRow extends RecordIdentifiers {
   reason: LabelDropReason;
 }
 /** The label-parity reasons (/docs/catalog-driver.md#62-label-parity) a spine label leaves the manifest: no primary publishes
- *  that Flamsteed number, or that HD number, for the star; or the HD is another HIP's (README.md#the-unattested-labels-leave-the-row). */
+ *  that Flamsteed number, or that HD number, for the star; or the HD is another HIP's (label-attestation/README.md#the-unattested-labels-leave-the-row). */
 export const LABEL_DROP_REASONS = ['flamsteed_unattested', 'hd_unattested', 'hd_other_hip'] as const;
 export type LabelDropReason = (typeof LABEL_DROP_REASONS)[number];
 
 export const MERGE_DIVERGENCE_COLUMNS = [...RECORD_KEY_COLUMNS, 'divergence', 'cells', 'derived', 'evidence'] as const;
-export const MERGE_DIVERGENCE_KINDS = ['unlinked', 'pair_moves', 'derived_only', 'differs'] as const;
+export const MERGE_DIVERGENCE_KINDS = ['unlinked', 'pair_moves', 'hip_leaves', 'derived_only', 'differs'] as const;
 export type MergeDivergenceKind = (typeof MERGE_DIVERGENCE_KINDS)[number];
 /** see merge-derivation/README.md#the-divergence-ledger */
 export interface MergeDivergenceRow extends RecordIdentifiers {

@@ -1,6 +1,7 @@
 // Anchor flux conservation: per anchor, the joint subset solve and the dim it decides. See README.md#anchor-flux-conservation.
 
 import { absoluteMagnitude, apparentMagnitude } from '../../../../src/astro-core/perceptual-magnitude';
+import { recordHasLight } from '../../../../src/catalog-format/record/catalog-pure';
 import { physicalRadius, type RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type { SpectralInfo } from '../../../../src/catalog-format/spectral/spectral-classify';
 import { parentComponentToken } from '../../../binaries/component-tokens-pure';
@@ -27,7 +28,7 @@ export const GAIA_BLEND_MAX_SEP_ARCSEC = 1.0;
 
 /** README.md#registration. */
 export function anchorMagIsCatalogued(anchor: NamedStar): boolean {
-  return anchor.vVia !== null && anchor.vVia !== 'none';
+  return recordHasLight(anchor.flags) && anchor.vVia !== null && anchor.vVia !== 'none';
 }
 
 /** A null separation is WDS publishing no measurement, which is no evidence of blending. */

@@ -87,7 +87,9 @@ src/client/solar-system/planets/
                                   mesh at renderOrder −4, so the
                                   background behind a close planet is
                                   never shaded. Its own README.
-  spheroid-pure.ts (+ test)       polarRadiusRatio — the one source of 1 − f.
+  spheroid-pure.ts (+ test)       polarRadiusRatio — the one source of 1 − f;
+                                  discRadiusKm, the reflected-flux radius
+                                  from the viewer's latitude.
   surface-relief/                 DEM relief on the mesh (Moon, Mercury, Mars,
                                   Earth): the tangent frame,
                                   which terms the perturbed normal reaches,

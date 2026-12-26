@@ -69,9 +69,10 @@ function buildGlareVertexNode(
     const corner = attrVec2('aCorner');
     const colourSolidity = attrVec4('iColourSolidity');
     const body = attrVec4('iBody');
-    const dyn = attrVec2('iDyn');
+    const dyn = attrVec3('iDyn');
     const ringFlux = dyn.x;
     const eclipseDim = dyn.y;
+    const viewDiscRadius = dyn.z;
     const self = int(instanceIndex);
 
     const clipOut = vec4(2.0, 2.0, 2.0, 1.0).toVar();
@@ -142,7 +143,7 @@ function buildGlareVertexNode(
       // mode parks the camera exactly at the host, where any d_vh term is
       // log(0). CPU mirror: perceptual-magnitude.ts.
       const mHostAtPlanet = body.z.add(log(dHp).div(LOG10).sub(1.0).mul(5.0));
-      const radRatio = body.x.div(dVp);
+      const radRatio = viewDiscRadius.div(dVp);
       const reflFactor = body.y.mul(radRatio).mul(radRatio).mul(max(phi, 0.0));
       const appMag = mHostAtPlanet
         .sub(log(max(reflFactor, 1e-30)).mul(2.5 / LOG10)).toVar();

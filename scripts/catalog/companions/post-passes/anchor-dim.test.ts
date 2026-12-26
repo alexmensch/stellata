@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { SPECTRAL_UNKNOWN } from '../../../../src/catalog-format/spectral/spectral-classify';
 import { makeStar } from '../../parse/star-fixture';
 import type { Star } from '../../parse/stars-parse';
-import { componentDepth, dimAnchors, GAIA_BLEND_MAX_SEP_ARCSEC, type AnchorDimCandidate } from './anchor-dim';
+import { FLAG_NO_LIGHT } from '../../../../src/catalog-format/record/catalog-pure';
+import {
+  anchorMagIsCatalogued, componentDepth, dimAnchors, GAIA_BLEND_MAX_SEP_ARCSEC, type AnchorDimCandidate,
+} from './anchor-dim';
 
 const BLEND_MAG = 5 - 2.5 * Math.log10(1 + Math.pow(10, -0.4));
 
@@ -12,6 +15,13 @@ function candidate(member: Star, overrides: Partial<AnchorDimCandidate> = {}): A
     memberWdsMag: 6, anchorWdsMag: 5, anchorDepth: 1, sepArcsec: GAIA_BLEND_MAX_SEP_ARCSEC / 2, av: 0, ...overrides,
   };
 }
+
+describe('anchorMagIsCatalogued', () => {
+  it('holds for a catalogued magnitude and never for a no-light anchor, which has none to dim', () => {
+    expect(anchorMagIsCatalogued(makeStar({ vVia: 'gaia_riello' }))).toBe(true);
+    expect(anchorMagIsCatalogued(makeStar({ vVia: 'gaia_riello', flags: FLAG_NO_LIGHT }))).toBe(false);
+  });
+});
 
 describe('componentDepth', () => {
   it('counts designators, and ranks a compound below any single letter', () => {
