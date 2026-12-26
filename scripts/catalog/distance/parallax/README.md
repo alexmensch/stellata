@@ -140,10 +140,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,402<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,515<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,445<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,517<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
 | `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,782<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->2<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
@@ -266,7 +266,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->387<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->381<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 
