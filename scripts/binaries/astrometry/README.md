@@ -195,7 +195,7 @@ stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
 key that sums Stage 2's refusals with them.
 
 `ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
-names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
+names ([Invariants](/scripts/catalog/lineage/invariants/README.md)): one binds
 a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 

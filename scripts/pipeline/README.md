@@ -260,7 +260,7 @@ Hand-kept lists become derivations over the table:
 - **Bootstrap.** One commit writes `data/stamps/<step>.json` for every pull
   and baker from today's request files, data inputs and the query text in
   today's code, adopting today's committed outputs as fresh. The lineage
-  invariants (`../catalog/lineage/README.md#invariants`) vouch for
+  invariants (`../catalog/lineage/invariants/README.md`) vouch for
   Bailer-Jones (`placement.distance.bailer-jones-absent`) and the
   derivation's candidates (`membership.binding.unweighed-no-pulled-row`) and
   the overlay gate's (`classic-ids.unweighed-no-pulled-row`); Apsis and GSPC carry residual pins, which cannot

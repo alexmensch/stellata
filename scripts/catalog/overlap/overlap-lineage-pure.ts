@@ -1,6 +1,6 @@
 // Each pair of records drawn inside one another, as the `overlap` lineage stage, and its invariant. See README.md#overlap-lineage.
 
-import { namedRow, namedRowsInvariant, type LineageInvariant } from '../lineage/lineage-invariant-pure';
+import { namedRow, namedRowsInvariant, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { compareUtf8, stageLineageLine, stageRow, type LineageLine } from '../lineage/lineage-row-pure';
 import { outcomeCode, stageCodes, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';

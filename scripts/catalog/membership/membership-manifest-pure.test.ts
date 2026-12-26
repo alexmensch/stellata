@@ -43,7 +43,7 @@ import { diffLineage, stageDiffText } from '../lineage/lineage-diff-pure';
 import {
   decodeLineageLine, paramsOf, sortLineageLines, stageLineageLine, type LineageLine, type LineageRow,
 } from '../lineage/lineage-row-pure';
-import { invariantViolations } from '../lineage/lineage-invariant-pure';
+import { invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import {
   CONTESTED_LEADS, MEMBERSHIP_CODES, MEMBERSHIP_INVARIANTS, membershipLedgers, membershipLineageRow, withLead, membershipSummary, membershipTotals,
   type MembershipCounts, type MembershipDerivedCounts,

@@ -10,7 +10,7 @@ import { headCommit } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
 import { judgeBaseline, type BaselineContext, type StageProvenance } from './baseline/lineage-header-pure';
 import { baselineMembers, readLineage, readStageHeader, stageEmission } from './lineage-io';
-import { lineageInvariant, NO_EXCEPTIONS } from './lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS } from './invariants/lineage-invariant-pure';
 import { paramsText, stageLineageLine, stageLineageText } from './lineage-row-pure';
 import { countedStageLineage, inputsAtFrom, stageLineage, upstreamLineage } from './stage-lineage';
 import { outcomeCode, stageCodes } from './reason-codes/reason-codes-pure';

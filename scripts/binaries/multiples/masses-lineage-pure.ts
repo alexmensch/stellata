@@ -1,6 +1,6 @@
 // Stage 6's spectral-type masses per multiples.tsv row as the masses lineage stage: the branch each was read off, and what it fed. See README.md#masses-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import { kebab, outcomeCode, retired, stageCodes, taggedCodes } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';

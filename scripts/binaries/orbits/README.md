@@ -113,7 +113,7 @@ identifiers.
 `ORBITS_INVARIANTS` holds the four `unreadable` codes, an orbit row on file
 that converts to no elements: none allowed but the two ORB6 non-visual rows
 it names, STF 326 AB and BIL 5, whose rows state no period
-([Invariants](/scripts/catalog/lineage/README.md#invariants)).
+([Invariants](/scripts/catalog/lineage/invariants/README.md)).
 
 `ORBITS_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 48,309 rows came to 1,117,812
 bytes gzipped in 134–147 ms across two runs, neither diffing against a

@@ -6,7 +6,7 @@ import { rowKeyText } from '../../../util/sources/row-ref-pure';
 import { identityRow, recordKeyCells, type IdentityRow } from '../../lineage/identity/identity-pure';
 import {
   lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant,
-} from '../../lineage/lineage-invariant-pure';
+} from '../../lineage/invariants/lineage-invariant-pure';
 import { sortUtf8, stageRow, type LineageParams, type LineageRow } from '../../lineage/lineage-row-pure';
 import { formatPartition } from '../../../util/counts/tally-pure';
 import { codeEffects, outcomeCode, retired, stageCodes, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';

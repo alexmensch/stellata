@@ -7,7 +7,7 @@ import {
 import {
   kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { RESOLVE_VIA } from '../multiples-record-pure';
 import { componentRowKey as rowKey } from '../multiples-row-key-pure';

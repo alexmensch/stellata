@@ -317,7 +317,7 @@ pulled row — the request under-covering the derivation — fails the build: ea
 derivation hands its `unweighedNoPulledRow` to membership lineage as a
 `binding.unweighed-no-pulled-row` row, one per record and source, citing the
 addition items whose own derivation weighed it, and `MEMBERSHIP_INVARIANTS`
-forbids the code ([Invariants](../../lineage/README.md#invariants)). `binding.weighed-null-g` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->77<!-- /count -->) is a candidate on a row Gaia
+forbids the code ([Invariants](../../lineage/invariants/README.md)). `binding.weighed-null-g` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->77<!-- /count -->) is a candidate on a row Gaia
 publishes no G for, which no request can supply.
 
 ## A Gaia id for a bright star is an identity statement, not a data source

@@ -421,7 +421,7 @@ Every code is an outcome with no removal effect, and the stage writes no
 identity rows. Its counts are the snapshot's `runtime-pairs` stage, beside
 `encode`'s pair flags. `RUNTIME_PAIRS_INVARIANTS` allows a
 `dropped.duplicate-relation` row only for the three rows it names
-([Invariants](/scripts/catalog/lineage/README.md#invariants)): another fails the build
+([Invariants](/scripts/catalog/lineage/invariants/README.md)): another fails the build
 by key, and a fix that clears one fails until it is struck off the list.
 
 `RUNTIME_PAIRS_LINEAGE_BUDGET` pins 175 kB and 1 s: 22,779 rows came to

@@ -1,6 +1,6 @@
 // Stage 6's anchor per system as the anchors lineage stage: the anchor and why, each kept primary it outranked, and its binding. See README.md#anchors-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { ANCHOR_RANK_STEPS, type AnchorRankStep } from '../component-tokens-pure';

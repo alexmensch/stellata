@@ -137,7 +137,7 @@ is cited as evidence, so trace reaches the system from any primary it names.
 for the 15 systems it names, where no measured edge links the anchor to the
 primary promotion anchors on, or (22042+4633) the chain reaches a compound
 token, CD, but does not descend it to its member C, so promotion refuses every member's offset
-([Invariants](/scripts/catalog/lineage/README.md#invariants)). Making Stage 6
+([Invariants](/scripts/catalog/lineage/invariants/README.md)). Making Stage 6
 rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
 `ANCHORS_LINEAGE_BUDGET` pins 600 kB and 1 s: 38,430 rows came to 509,980

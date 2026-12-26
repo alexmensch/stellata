@@ -111,7 +111,7 @@ scripts/catalog/
                                   every stage's lineage — once the two
                                   snapshot checks, the lineage budgets and
                                   the lineage invariants
-                                  (lineage/README.md#invariants) pass.
+                                  (lineage/invariants/README.md) pass.
                                   Runs under the CI heap cap
                                   (../util/heap-budget/README.md). A failed
                                   allocation throws before anything is

@@ -174,7 +174,7 @@ names in the snapshot's `resolve` block ([Counts](#counts)).
 
 `RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
 for the 38 rows it names, from 8 conflicts, 20 of them 10444-6000's Aa across
-its pair rows ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
+its pair rows ([Invariants](/scripts/catalog/lineage/invariants/README.md)): a
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 
