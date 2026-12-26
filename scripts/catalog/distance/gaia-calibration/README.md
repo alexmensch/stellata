@@ -14,7 +14,7 @@ reader downstream sees the calibrated pair; a reader of a parallax takes
 |---|---|
 | `zero-point-pure.ts` | `lindegrenZeroPoint`: the parallax bias Z5 / Z6 of [Lindegren 2021](/data/papers/index.md#lindegren2021), Tables 9 and 10, eq. (A.1), and its range |
 | `error-inflation-pure.ts` | `elBadryInflation`: the error factor f(G) of [El-Badry 2021](/data/papers/index.md#elbadry2021), eq. 16, its range, and `elBadryFitSample`, whether a source meets the fit's sample cuts |
-| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a published `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration` (its parameter type, `PublishedGaiaRow`, refuses a row already calibrated); `calibrateGaiaRows`, a keyed table of them, the one way a build calibrates its Gaia map; `onCommonFooting`: two rows' parallaxes made comparable ([Comparing two rows](#comparing-two-rows)) |
+| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a published `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration` (its parameter type, `PublishedGaiaRow`, refuses a row already calibrated); `calibrateGaiaRows`, a keyed table of them, the one way a build calibrates its Gaia map; `onCommonFooting`: two rows' parallaxes made comparable, and `comparedParallaxes`, the same for sides that may be another catalogue's ([Comparing two rows](#comparing-two-rows)) |
 
 ## The zero-point
 
