@@ -25,7 +25,7 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
-import type { PhotometryVia } from '../../binaries/multiples-record-pure';
+import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
 import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
 import { fold } from '../../util/counts/tally-pure';
@@ -61,19 +61,20 @@ import {
 import type { Records } from '../record/record-phase';
 
 
-export const PHOTOMETRY_VIA_OWN = 'athyg_own' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_SYSTEM_INHERITED = 'athyg_system_inherited' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_GAIA = 'gaia_photometry' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_NONE = 'none' satisfies PhotometryVia;
+export const PHOTOMETRY_VIA_SYSTEM_INHERITED = 'system_inherited' satisfies PhotometryVia;
+export const PHOTOMETRY_VIA_GAIA = 'gaia_riello' satisfies PhotometryVia;
 
-/** spect_via values whose `spect` string genuinely describes THIS
- *  component rather than the whole system: Stage 6's curated-override
- *  tier and the SIMBAD per-component join. `athyg` is the system
- *  primary's string inherited by every component. */
+/** The spect_via values whose type describes this component alone, not its
+ *  system: README.md#promoted-companion-field-inheritance. */
 export const PER_COMPONENT_SPECT_VIA: ReadonlySet<string> = new Set([
-  'curated',
-  'simbad',
-]);
+  'curated', 'simbad', 'simbad_source', 'gspspec',
+] satisfies SpectVia[]);
+
+/** Of those, the ones an absolute magnitude may be read off: an ESP-ELS letter
+ *  does not say dwarf or giant. */
+const BRIGHTNESS_SPECT_VIA: ReadonlySet<string> = new Set([
+  'curated', 'simbad', 'simbad_source',
+] satisfies SpectVia[]);
 
 /** True when the row's `ci` is its OWN observed B−V (dust-reddened), so
  *  build-time de-extinction must de-redden it. False when the row's ci is
@@ -167,7 +168,7 @@ export function imputeCompanionAbsmag(
       source: 'wds_mag',
     };
   }
-  if (PER_COMPONENT_SPECT_VIA.has(secondary.spectVia)) {
+  if (BRIGHTNESS_SPECT_VIA.has(secondary.spectVia)) {
     const mv = absmagFromSpectral(spectral);
     if (mv !== null) return { absmag: mv, source: 'spectral' };
   }
@@ -306,7 +307,7 @@ interface PromotionState {
   readonly dustGrid: DustGrid;
   minted: MintedIds;
   /** Records whose absmag came from a component's own Gaia photometry
-   *  (`gaia_photometry`), keyed by the BACKING source_id (`row.gaiaSourceId`
+   *  (`gaia_riello`), keyed by the BACKING source_id (`row.gaiaSourceId`
    *  before any inherited-id strip). A source backing ≥2 of these is an
    *  unresolved blend whose combined light the post-pass splits. */
   gaiaPhotometryByBackingSource: Map<string, SplitCandidate[]>;

@@ -7,12 +7,20 @@ export const RESOLVE_VIA = [
   'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
-  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'gliese_trigonometric', 'athyg_position', 'unresolved',
+  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'gaia_2p', 'tycho2', 'cns5', 'simbad', 'athyg_position', 'unresolved',
   'system_inherited',
 ] as const;
 export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none'] as const;
-export const SPECT_VIA = ['curated', 'simbad', 'msc', 'athyg', 'none'] as const;
-export const PHOTOMETRY_VIA = ['athyg_own', 'athyg_system_inherited', 'gaia_photometry', 'none'] as const;
+/** The spectral-type source (components/README.md#the-spectral-type-cascade). A
+ *  `_shared` type was found through a Gaia source another star of the system
+ *  holds too, so it is the system's; an ESP-ELS one is a class letter alone. */
+export const SPECT_VIA = [
+  'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
+  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'athyg', 'none',
+] as const;
+/** The V source: the shared order's tiers, the binaries-only AT-HYG row, or
+ *  the pair primary's light (multiples/README.md#photometry). */
+export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'athyg', 'system_inherited', 'none'] as const;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 

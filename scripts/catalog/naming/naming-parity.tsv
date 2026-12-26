@@ -522,7 +522,7 @@ gaia:3207540400526530048	Tau Ori D		no
 gaia:3212839191873883136	HIP 23475	287 G. Eri	yes
 gaia:3214077512549609728	Eta Ori B	η Ori B	yes
 gaia:3216485103712446464	HIP 26579	σ Ori H	yes
-gaia:3216486439450208000	Sig Ori Ca	σ Ori C	no
+gaia:3216486439450208000	Sig Ori Ca	σ Ori Ca	yes
 gaia:3216486443742786048	Sig Ori AB	σ Ori Aa	no
 gaia:3216486478101981056	Sig Ori E	σ Ori E	yes
 gaia:3216486478101982592	Sig Ori D	σ Ori D	yes
@@ -1927,7 +1927,7 @@ gaia:6549670305714644608	υ Gru	υ Gru A	yes
 gaia:6554844396981780864	HIP 113598 B	TZ PsA B	no
 gaia:6579220952022416256	HIP 106411 B	NSV 25657 B	no
 gaia:6582060028485919360	The-2 Mic C	θ² Mic C	no
-gaia:6601750151432831104	Bet PsA C	β PsA C	yes
+gaia:6601750151432831104	Bet PsA C		no
 gaia:6604147121141267712	TW PsA	Fomalhaut B	yes
 gaia:661268253115601792	HIP 42497 Ca	NSV 04174	no
 gaia:661322060465742336	39 Cnc B	40 Cnc	yes
@@ -2264,7 +2264,6 @@ synth:synth-03282-3551-E	Chi-3 For E		absent
 synth:synth-03282-3551-H	Chi-3 For H		absent
 synth:synth-03294-2406-B	HIP 16247 B	AK For B	no
 synth:synth-03294-6256-Bb	Kap Ret Bb	κ Ret Bb	yes
-synth:synth-03305+2006-Bb	GJ 3232 Bb	HIP 16329 Bb	no
 synth:synth-03312+1335-B	HIP 16399 B	NSV 01177 B	no
 synth:synth-03320+6735-Bb	HIP 16458 Bb	HIP 16459 Bb	no
 synth:synth-03335+5846-Bb	HIP 16584 Bb	HIP 16587 Bb	no
@@ -3090,7 +3089,7 @@ synth:synth-16224-3220-B	HIP 80199 B		absent
 synth:synth-16238+6142-B	HIP 80309 B		absent
 synth:synth-16245-3734-B	HIP 80390 B	NSV 20610 B	no
 synth:synth-16245-3734-C	HIP 80390 C		absent
-synth:synth-16253-4909-Bb	HIP 80448 Bb	NSV 20615 Bb	no
+synth:synth-16253-4909-Bb	HIP 80448 Bb		absent
 synth:synth-16256-2327-E	Rho Oph E	ρ Oph E	yes
 synth:synth-16256-2327-F	Rho Oph F	ρ Oph F	yes
 synth:synth-16274-3729-B	HIP 80603 B	V1055 Sco B	no

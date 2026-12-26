@@ -52,7 +52,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, anchorMoved: promotion.anchorMoved,
     stepInputs: inputHashes,
   });
-  const ownErrors = ownDistanceErrors(records, inputs.directions);
+  const ownErrors = ownDistanceErrors(records, { ...inputs.directions, gliese: inputs.gliese });
   return {
     walk, naming, promotion, sorted: records, sortedKey, passes, multiplesRows, ownDistanceErrors: ownErrors,
     apsisMap: inputs.apsisMap,

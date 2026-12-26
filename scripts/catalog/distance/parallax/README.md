@@ -61,15 +61,19 @@ unless a `multiples.tsv` secondary carries the record's Gaia source as its
 own (`companionOwnGaiaSources`), when the walk defers it to the companion promotion
 mints ([Per-row pipeline](../../parse/README.md#per-row-pipeline)).
 
+The first three tiers are direct measurements, and
+[the smallest error among them wins](#the-smallest-error-wins); the rest answer
+in order.
+
 | Tier | Key | Rows |
 |---|---|---|
 | `gaia_dr3_inversion` | the record's own DR3 parallax, calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) | see note |
 | `hip2_parallax` | its own HIP, above the S/N floor | |
+| `gliese_plx` | its own GJ in V/70A, trigonometric only | |
 | `cns5_plx` | its own GJ, non-Gaia citation only | |
-| `gliese_plx` | its own GJ in V/70A | |
 | `simbad_plx` | bibcoded, neither skip rule firing | |
 | `pair_member_parallax` | a bound sibling's clean DR3 fit, calibrated | |
-| `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> |
+| `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->15<!-- /count --> |
 | `curated` | Sol alone | <!-- count:build-catalog/distCurated -->1<!-- /count --> |
 | `none` | — | [§ 6](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change) ledger drop |
 
@@ -82,7 +86,7 @@ unconditionally put an estimate above every bibcoded measurement of the star
 itself, which is what Gl 92.1 / HD 14039 measured — 41.0 mas under `n_plx=r`
 inverted to **24.390 pc**, against SIMBAD's bibcoded 29.9357 ± 0.1389 (S/N 216)
 at **33.405 pc**, ~27% further out. 21 records moved onto a real parallax that
-way. `distGliesePhotometricPlx` ratchets DOWN: each of its <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> is a record
+way. `distGliesePhotometricPlx` ratchets DOWN: each of its <!-- count:build-catalog/distGliesePhotometricPlx -->15<!-- /count --> is a record
 waiting for someone to measure its parallax.
 
 The estimate sits below even the bound-sibling tier, which is the only place the
@@ -104,13 +108,31 @@ Most `gaia_dr3_inversion` rows are then superseded by `bailer_jones`, which is
 counted in its place rather than alongside it, so the two never double-count.
 `lmc_kinematic` likewise replaces whatever tier a supergiant resolved.
 
-**Gaia leads, and [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s table has the order wrong.** [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) lists HIP2 above the
-inversion, which was right while that tier fired only for the Gaia-saturated
-bright set. Re-keyed onto the record's own HIP it governs ~2,600 records, and
-that order would hand 115 of them to 1991 Hipparcos over a converged DR3 fit.
-The direction cascade already answers this — `hip2_saturated` fires only where
-Gaia states no usable parallax — so distance follows the same astrometric
-solution the position did.
+<a id="the-smallest-error-wins"></a>**The smallest error wins among Gaia, HIP2 and V/70A's trigonometric
+parallax**, in both pipelines, which call this one function. A tie keeps the
+table's order, and a parallax with no stated error loses to any stated one. A
+candidate listed above the winner is a `larger_error` refusal on the result.
+Gaia's errors are the calibrated, inflated ones.
+
+Gaia is the best measurement almost everywhere, and the exceptions are the
+bright stars its detectors saturate on. Of the 104,797 records with both a Gaia
+parallax and a HIP2 one above the floor, HIP2's error is the smaller on 441:
+377 at G < 6, 424 with RUWE > 1.4 (2026-12-23). Checked against another member
+of the same WDS system with a clean Gaia fit, which 37 of the 441 have, HIP2 is
+the nearer on 22, and its 90th-percentile error is 22% against Gaia's 51% and
+43% for the inverse-variance mean of the two. δ And (HIP 3092) is the shape:
+Gaia 31.57 ± 0.45, HIP2 30.91 ± 0.15, its companion 30.95 ± 0.04 mas.
+
+The rule compares stated errors, and an unreliable Gaia fit understates its
+own. Of the RUWE > 1.4 records where Gaia's error is still the smaller, 591
+have such a companion and Gaia is the nearer on 413, so the comparison holds
+there too. Whether a fit may be trusted at all is `stellata-hooj.47.3`.
+
+A record Gaia loses ships 1/parallax: Bailer-Jones publishes posteriors over
+Gaia parallaxes alone, so its override never fires there. The correction given
+up is a median 0.4% on the 441, against a median 6.3% for the change of
+source. HIP2's S/N is below 5 on 12 of them, which
+`distLowPrecisionParallax` counts.
 
 **The bottom tier lends rather than serves.** Every tier above it states a
 measurement of *this* record; `pair_member_parallax` states one of its bound
@@ -142,8 +164,8 @@ which moves with every membership change and so cannot be quoted. Over the
 | Count | Today | Why it is not a candidate |
 |---|---|---|
 | `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,445<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,517<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
-| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,782<!-- /count --> | Gaia has the source and published none |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,521<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,754<!-- /count --> | Gaia has the source and published none |
 | `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
@@ -179,11 +201,11 @@ direction, V and spectral cascades' curated tiers too
 ## A record's own parallax
 
 `ownParallaxDistance` is the record's own measurement whichever tier placed
-it: its Gaia DR3 parallax, zero-point corrected and its error inflated
-([Gaia DR3 parallax calibration](../gaia-calibration/README.md)), flagged or
-not, since the error carries the quality, else its HIP2 one, inverted with the
-error propagated; `null` when it has neither. No floor and no skip rule
-apply: it answers what was measured, not what ships.
+it: [the smallest error](#the-smallest-error-wins) among its Gaia DR3 parallax,
+calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) and
+flagged or not, its HIP2 one and its V/70A trigonometric one, both above the
+S/N floor (`resolveOwnParallax`), inverted with the error propagated; `null`
+when it has none.
 `comparedParallaxDistances` is two records' own distances for a gap between
 them, two Gaia ones on their common footing
 ([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
@@ -347,7 +369,7 @@ shape the gate refuses; the bound-sibling tier now places HIP 26549 itself off
 HIP 26551 D's clean fit, so it is no longer a row the gate sees. Promoting such
 a row re-serves a refusal through a courier, the general rule at the head of
 [The skip rules](#the-skip-rules--one-principle-two-publications). The refusal is counted per astrometry route,
-`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->14<!-- /count -->**) and
+`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->0<!-- /count -->**) and
 `promotion.dropped.parked-record.gaia-5p` (**<!-- count:build-catalog/promotion.dropped.parked-record.gaia-5p -->0<!-- /count -->**), and it matches on the measurement: `refusalStated` compares the
 row's stated distance against every parallax a skip rule refused on that record,
 indexed by the id the pair row names it with.

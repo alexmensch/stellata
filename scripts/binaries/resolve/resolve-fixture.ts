@@ -1,13 +1,22 @@
 // Test-only builders for Stage 2's inputs and records.
 
-import type { GlieseMeasurement, ManifestHds } from '../load/manifest-stars-pure';
+import type { ManifestDesignations, ManifestHds } from '../load/manifest-stars-pure';
 import type { AthygRow } from '../load/athyg-pure';
+import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
+import type { PrintedHipValue } from '../../catalog/photometry/hip-photometry-parse-pure';
+import type { GspcColour } from '../../catalog/photometry/gspc-parse';
+import { emptySimbadSpectralIndex } from '../../catalog/spectral/spectral-resolve';
+import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
+import type { ComponentSpectralSources, LitIndices } from '../components/component-light';
+import { printedVLookups } from '../../catalog/photometry/v-magnitude-pure';
 import { buildIndices, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow, gaia5pRow } from '../load/load-fixture';
@@ -42,9 +51,17 @@ export function indices(over: {
   hipReferenceComponent?: ReadonlyMap<number, string | ReferenceComponent>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
   manifestHds?: Partial<ManifestHds>;
-  hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
-  srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
+  manifestDesignations?: Partial<ManifestDesignations>;
+  tycho2?: ReadonlyMap<string, Tycho2Row>;
+  cns5?: ReadonlyMap<string, Cns5Astrometry>;
+  gliese?: GlieseIndex;
+  simbadValues?: SimbadValueIndex;
+  hipVMag?: ReadonlyMap<number, PrintedHipValue>;
+  hipBv?: ReadonlyMap<number, PrintedHipValue>;
+  gspc?: ReadonlyMap<string, GspcColour>;
+  spectral?: Partial<ComponentSpectralSources>;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
+  excludedSources?: ReadonlySet<string>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
   srcToNss?: ReadonlyMap<string, NssOrbitRow>;
@@ -52,8 +69,10 @@ export function indices(over: {
   componentSptypeOverrides?: ReadonlyMap<ComponentKey, string>;
   mscSpectByComp?: ReadonlyMap<ComponentKey, string>;
   mscPairMags?: ReadonlyMap<MscPairKey, MscPairMags>;
-} = {}): IdentifierIndices {
-  return buildIndices({
+} = {}): LitIndices {
+  const tycho2 = over.tycho2 ?? new Map();
+  const gliese = over.gliese ?? emptyGlieseIndex();
+  const built = buildIndices({
     athyg: over.athyg ?? [],
     hip2: over.hip2 ?? new Map(),
     hipToGaia: over.hipToGaia ?? new Map(),
@@ -61,17 +80,28 @@ export function indices(over: {
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
-    hipToGliese: over.hipToGliese ?? new Map(),
-    srcToGliese: over.srcToGliese ?? new Map(),
+    manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
+    tycho2,
+    cns5: over.cns5 ?? new Map(),
+    gliese,
+    simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
     srcToAstrometry: over.srcToAstrometry ?? new Map(),
+    excludedSources: over.excludedSources ?? new Set(),
     ccdm: ccdmIndex(over.ccdm ?? []),
     simbadWdsSpectra: over.simbadWdsSpectra ?? new Map(),
     componentSptypeOverrides: over.componentSptypeOverrides ?? new Map(),
     athygGaiaMagRejected: [],
     msc: { orbitsByPair: new Map(), pairMags: over.mscPairMags ?? new Map(), spectByComp: over.mscSpectByComp ?? new Map(), nOrbitsUnmapped: 0 },
   });
+  return {
+    ...built,
+    light: {
+      photometry: { printedV: printedVLookups(over.hipVMag ?? new Map(), tycho2, gliese), hipBv: over.hipBv ?? new Map(), gspc: over.gspc ?? new Map() },
+      spectral: { simbad: emptySimbadSpectralIndex(), sptypeOverrides: new Map(), esphs: new Map(), ...over.spectral },
+    },
+  };
 }
 
 /** A component with its identifiers read bare, for matching against a `Side`. */

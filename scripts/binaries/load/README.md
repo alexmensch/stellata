@@ -51,7 +51,7 @@ scripts/binaries/load/
                                the match's distance.
   manifest-stars-pure.ts       buildManifestIndex: each HIP's derived
     (+ test)                   source, every placed manifest star and each
-                               record's V/70A trigonometric parallax
+                               record's TYC and GJ
                                (#the-manifest); WITHHELD_MANIFEST.
   subdivide-pure.ts (+ test)   The curated ORB6 letters, the ORB6 orphan
                                pairs, the MSC inner pairs; subResolutionPair,
@@ -67,9 +67,9 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-three inputs. Eight are declared here. The WDS summary and ORB6 are
+Twenty-five inputs. Eight are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Thirteen are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. Fifteen are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
 (`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
 Hipparcos main slice (`../../catalog/photometry/`), HIP2,
@@ -77,8 +77,8 @@ the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two G
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
 positions take: the membership manifest itself, the Gaia magnitude pull and
-Tycho-2, and V/70A, its records' Gliese parallaxes (`../../catalog/`,
-[The manifest](#the-manifest)). Where the two builds want different
+Tycho-2, and the three behind `indices.values`: V/70A, CNS5 and the SIMBAD values pull
+([The manifest](#the-manifest)). Where the two builds want different
 columns of one file, the declaration returns a column table and each reader
 keeps its own parse ([Reading a table](../../util/tsv/README.md#reading-a-table)).
 
@@ -139,17 +139,23 @@ terms, as a star the position tier matches (`manifestStars`,
 `buildManifestIndex` places each record through the record build's own
 `resolveDirection` (`/scripts/catalog/distance/`) over Gaia's astrometry,
 Hipparcos-2 and Tycho-2, then advances it to the WDS epoch on the motion
-that solution states; a record none of them places is no star. The Gaia
+that solution states; a record none of them places is no star. No component
+has a companion before Stage 2 binds it, so
+[the close-companion gate](/scripts/catalog/distance/README.md#the-close-companion-gate)
+never fires here and Gaia's place stands. The Gaia
 map is the post-exclusion pull with the magnitude term's rows added where
 the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
 `term=magnitude` sources of the same one read of the manifest), the record
 build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
 
-Stage 3's Gliese route reads it a third time: each record's `gl` cell
-through `lookupGlieseOwnRow` (the row measuring its own star), kept where V/70A states a
-trigonometric parallax, keyed on the record's HIP and on its source
-(`hipToGliese`, `srcToGliese`; [The Gliese route](../astrometry/README.md#the-gliese-route)).
+Stage 3 reads it a third time: each record's TYC and GJ, keyed on its source
+and on its HIP (`manifestDesignations`), which the designation-keyed tiers
+look up in the tables `indices.values` bundles: Tycho-2, CNS5, V/70A and the
+SIMBAD values pull
+([The order is the catalogue's](../astrometry/README.md#the-order-is-the-catalogues)).
+What the photometry and spectral cascades read is loaded later
+([The light tables](../components/README.md#the-light-tables)).
 
 Stage 6 reads it a fourth time, each record's HD (`manifestHds`): by its
 Gaia source, and by its HIP only where it binds no source
@@ -158,7 +164,8 @@ Gaia source, and by its HIP only where it binds no source
 `build:astrometry-request` runs Stages 1–2 with the manifest withheld
 (`WITHHELD_MANIFEST`): a step may not read the manifest
 ([Loops through committed files](/scripts/pipeline/README.md#loops-through-committed-files)),
-so its two tiers bind nothing there, V/70A is not read and the magnitude
+so its two tiers bind nothing there, `indices.values`' designation-keyed
+tables are not read and the magnitude
 term's rows are not added. Every source they bind is a manifest `gaia_source_id`, covered by
 the request or the magnitude pull, which `../build-binaries.test.ts`
 measures.

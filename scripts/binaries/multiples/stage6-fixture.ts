@@ -6,7 +6,7 @@ import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { measured } from '../astrometry/astrometry-fixture';
 import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { ComponentKey } from '../component-tokens-pure';
-import type { IdentifierIndices } from '../load/indices-pure';
+import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import type { OpticalVia } from '../optical/optical-tiers-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
@@ -33,7 +33,7 @@ export interface PairSpec {
 
 /** Stage 6 over `specs`, each a kept pair with two Gaia-5p sides unless it says otherwise. */
 export function runStage6(
-  specs: readonly PairSpec[], ix: IdentifierIndices = indices(), xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(),
+  specs: readonly PairSpec[], ix: LitIndices = indices(), xids: ReadonlyMap<ComponentKey, SimbadWdsXid> = new Map(),
 ): Stage6Result {
   const pairs: DecomposedPair[] = specs.map((s) =>
     decomposed(wdsPair(s.pair), { primary: s.primary ?? {}, secondary: s.secondary ?? {} }));
@@ -43,7 +43,7 @@ export function runStage6(
       const [primary, secondary] = specs[i].astrometry ?? [measured(), measured()];
       return [p, { primary, secondary }];
     })),
-    siblingClaimed: [],
+    closestCompanion: new Map(), siblingClaimed: [],
     nssOutcomes: [],
   };
   return attachStage6(

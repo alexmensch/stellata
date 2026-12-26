@@ -39,7 +39,7 @@ export function* massesLineageRows(massReads: ReadonlyMap<MultiplesRecord, MassR
     }
     yield stageRow(MASSES_CODES, key, `read.${kebab(read.mass.kind)}`, {
       ...idParams(r.gaiaSourceId, r.hip),
-      ...(r.spect === '' ? {} : { spect: r.spect }),
+      ...(read.spect === '' ? {} : { spect: read.spect }),
       ...(read.q === null ? {} : { q: read.q }),
       ...(read.a === null ? {} : { a: read.a }),
     }, []);
@@ -52,11 +52,11 @@ export function massesLineageLines(massReads: ReadonlyMap<MultiplesRecord, MassR
 
 const UNPARSED: readonly (readonly [systemId: string, comp: string, spect: string])[] = [
   ['00247-2653-BC', 'B', 'L'], ['00247-2653-BC', 'C', 'L'],
-  ['01095+4715-AB', 'A', '(B8)III'], ['01095+4715-AB', 'B', '(B8)III'], ['05133+3720-Aa,Ab', 'Ab', 'L/T'],
+  ['01095+4715-AB', 'B', '(B8)III'], ['05133+3720-Aa,Ab', 'Ab', 'L/T'],
   ['05135+0158-AB', 'B', '(K)'], ['06093-3550-AB', 'B', 'L4'], ['08503+1057-Ba,Bb', 'Ba', 'L6.5'], ['08503+1057-Ba,Bb', 'Bb', 'L7'],
   ['11125+3549-Ea,Eb', 'Ea', 'L4'], ['11125+3549-Ea,Eb', 'Eb', 'L6'], ['13057-2541-AB', 'A', 'L2+L3.5'],
   ['13057-2541-AB', 'B', 'L3.5'], ['14503+2355-BC', 'B', 'L4+L4'],
-  ['14503+2355-BC', 'C', 'L4+L4'], ['15329+3122-AB', 'A', '(B5)V'],
+  ['14503+2355-BC', 'C', 'L4+L4'],
   ['19236+3313-AB', 'B', 'T9'], ['20041+1704-Aa,Ab', 'Ab', 'L4-5'], ['20598+4731-Aa,Ab', 'Ab', '(09V)'],
   ['22034-5647-Ba,Bb', 'Ba', 'T1'], ['22034-5647-Ba,Bb', 'Bb', 'T6'], ['23404+4420-Aa,Ab', 'Ab', 'L1'],
   ['23516+3127-AB', 'B', 'L0'],

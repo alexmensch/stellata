@@ -1594,18 +1594,6 @@ A&A 532, A50 (2011) · [doi:10.1051/0004-6361/201116896](https://doi.org/10.1051
 |---|---|---|---|---|
 | δ Vel Aa, Ab are two early A-type main-sequence stars; Ab parameters | Ab: 2.27 M☉, mean Teff 9830 K | verified | p. 1, Abstract; Table 3 | “The main component is an eclipsing binary composed of two early A-type stars in rapid rotation.” |
 
-<a id="montalto2021"></a>
-### Montalto 2021 — The all-sky PLATO input catalogue
-
-A&A 653, A98 · [doi:10.1051/0004-6361/202140717](https://doi.org/10.1051/0004-6361/202140717) · [arXiv:2108.13712](https://arxiv.org/abs/2108.13712)
-
-- **Copy:** `acceptedVersion`
-
-| Claim | Value | Status | Page | Passage |
-|---|---|---|---|---|
-| BP−RP → Teff fifth-order polynomial coefficients | 9453.14, −6859.40, 3542.16, −1053.09, 165.635, −10.5672 (in de-reddened colour, (GBP − GRP)0) | verified | p. 11, eq. 4 | “T eff (K) = 9453.14 − 6859.40 (GBP − GRP )0 + + 3542.16 (GBP − GRP )20 + − 1053.09 (GBP − GRP )30” |
-| validity range of the Teff relation | 0.5 < BP−RP < 5.0 | verified | p. 11, below eq. 4 | “where the relation is valid for 0.5 <(GBP − GRP ) < 5.” |
-
 <a id="montegriffo2023"></a>
 ### Montegriffo 2023 — Gaia Data Release 3: The Galaxy in your preferred colours. Synthetic photometry from Gaia low-resolution spectra
 

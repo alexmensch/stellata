@@ -49,6 +49,10 @@ scripts/catalog/companions/
                                   the record walk defers to
                                   promotion
                                   (../parse/README.md#per-row-pipeline).
+                                  closestCompanionBySource: each source's
+                                  smallest separation, for the direction
+                                  cascade's gate
+                                  (../distance/README.md#the-close-companion-gate).
   subfolder-boundary.test.ts      No file under a subfolder imports
                                   companion-promotion.ts: the wiring
                                   imports them, never the reverse.
@@ -72,7 +76,7 @@ scripts/catalog/companions/
                                   pinned toBe(N) and ratcheted down as
                                   curation gives them light of their own
                                   (#no-light-companions), and the lit
-                                  `athyg_system_inherited` companions
+                                  `system_inherited` companions
                                   shipping brighter than their primary,
                                   pinned the same way; self-skips
                                   without a built catalogue.
@@ -107,7 +111,7 @@ and never reach the anchor's record.
 binaries pipeline output and adds first-class catalog records for
 the secondary of every physical pair whose identifier isn't already
 a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.8k<!-- /count --> companions
-via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.1k<!-- /count --> via synthetic identifiers
+via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.3k<!-- /count --> via synthetic identifiers
 in the current build (Sirius B, Achird B, Porrima B, Fomalhaut C, Algol Ab, …;
 see [Promotion identity](identity/README.md)).
 
@@ -206,18 +210,16 @@ Per-row gates and resolution:
   the same shape: propagation can bind the shared source to a row
   whose anchor-row cell is empty.
 - **Absmag.** Preference order: `primary_absmag + WDS Δmag` when the
-  row inherited its parent's AT-HYG photometry (Sirius B's row
+  row inherited its parent's photometry (Sirius B's row
   carried Sirius A's 1.45 absmag, not the WD's 11.36); the row's own
-  (non-inherited) absmag — including the Stage-6 Gaia-photometry value
-  (`photometry_via = gaia_photometry`) derived from an own-DR3
-  companion's G/BP/RP + parallax when no AT-HYG row backs it
-  ([Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline));
+  (non-inherited) absmag, any other `photometry_via` tier
+  ([Photometry](/scripts/binaries/multiples/README.md#photometry));
   primary + Δmag fallback; the row's own WDS
   apparent magnitude at the system distance (`wds_mag`, M = m −
   5·log₁₀(d/10) — fires when both Δmag paths are unavailable and
   rescues rows that previously dropped for want of a brightness);
   class→M_V from a per-component spectral type (`absmagFromSpectral`,
-  spect_via curated/simbad — Algol Aa2's curated K0IV lands at 3.30 vs
+  `BRIGHTNESS_SPECT_VIA`: curated / simbad / simbad_source — Algol Aa2's curated K0IV lands at 3.30 vs
   the primary's −0.11). A row with none of those has NO honest
   brightness source: returning the inherited value minted
   full-luminosity twins (Betelgeuse Ab). Those rows drop — unless the
@@ -238,7 +240,7 @@ Per-row gates and resolution:
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
 - <a id="no-light-companions"></a>**No-light companions.** A row whose
-  photometry is the system's (`athyg_system_inherited`), with no usable
+  photometry is the system's (`system_inherited`), with no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
   orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
@@ -264,14 +266,15 @@ Per-row gates and resolution:
   ([Anchor flux conservation](post-passes/README.md#anchor-flux-conservation),
   [Blend split](post-passes/README.md#blend-split)).
 - **B-V (ci).** When Stage 6 tags the row's photometry as inherited
-  (`photometry_via = athyg_system_inherited`), recompute from the
+  (`photometry_via = system_inherited`), recompute from the
   spectral info via `tempKelvin → ballesterosBvFromTeff`. Sirius B's
   DA1.9 stores ci = -0.443 (deep blue at the LUT) rather than the
   inherited 0.009 white.
 - **Spectral / lum class.** From `classifyFromSimbad(row.spect)` when
-  the row's `spect_via` is per-component (curated / simbad — DA1.9 for
+  the row's `spect_via` is per-component (`PER_COMPONENT_SPECT_VIA`: the
+  brightness set plus Gaia's `gspspec` letter — DA1.9 for
   Sirius B, K7Ve for Achird B). When the string is the system
-  primary's inherited AT-HYG type (`spect_via=athyg`) or blank AND the
+  system's (any other `spect_via`) or blank AND the
   member's absmag came from an own-brightness source (dmag-imputed /
   own / wds_mag), the type is instead a main-sequence estimate from
   the member's own de-extincted M_V (`spectralFromAbsmag`, the inverse
@@ -283,7 +286,7 @@ Per-row gates and resolution:
   evolved companions but strictly less wrong than the primary's type;
   curated overrides / SIMBAD per-component types take precedence, and
   no `spectDisplay` is claimed for the estimate. Counted
-  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->15.6k<!-- /count --> minted records). Rows
+  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->13.1k<!-- /count --> minted records). Rows
   with neither, and every no-light companion, take `SPECTRAL_UNKNOWN`.
 Promoted records carry `FLAG_BINARY_COMPANION_ONLY = 0x08`, and
 additionally `FLAG_BINARY_COMPANION_SYNTHETIC = 0x20` when the

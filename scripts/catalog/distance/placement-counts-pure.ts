@@ -38,6 +38,7 @@ const VELOCITY_COUNT_KEY = {
   hip2_pm: 'velocityHip2Pm',
   tycho2_pm: 'velocityTycho2Pm',
   cns5_pm: 'velocityCns5Pm',
+  gliese_pm: 'velocityGliesePm',
   simbad_pm: 'velocitySimbadPm',
   zero: 'velocityZero',
 } as const satisfies Record<VelocityVia, string>;

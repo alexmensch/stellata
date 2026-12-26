@@ -1,6 +1,6 @@
 // Stage 2's per-component binding and the DecomposedPair every pass reads and returns. See README.md.
 
-import { discovererKey, type DiscovererKey } from '../component-tokens-pure';
+import { compoundContains, discovererKey, relatedHier, type DiscovererKey } from '../component-tokens-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import { splitComponents, type WdsPair } from '../../wds/wds-pure';
 import { OWN, RESOLVE_VIA, type GaiaVia, type IdOrigin, type ResolveVia } from '../multiples-record-pure';
@@ -171,6 +171,11 @@ export function componentSourceHoldings(pairs: readonly DecomposedPair[]): reado
 
 export function componentSourceLetters(pairs: readonly DecomposedPair[]): SourceLetters {
   return sourceLetters(componentSourceHoldings(pairs));
+}
+
+/** Whether a star other than `token`'s own, or its own parts, holds `source` in the system. */
+export function heldByAnotherStar(letters: SourceLetters, wdsId: string, source: string, token: string): boolean {
+  return (letters.get(wdsId)?.get(source) ?? []).some((t) => !relatedHier(t, token) && !compoundContains(t, token));
 }
 
 export function working(pairs: readonly DecomposedPair[]): Working {
