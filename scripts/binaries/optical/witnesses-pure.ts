@@ -4,7 +4,7 @@ import { ORBIT_VIA_PROPERTIES } from '../multiples-record-pure';
 import { movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
-import { SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
+import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
 import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
@@ -57,6 +57,9 @@ const RANKED = [
   witness('fitting_orbit', {
     physical: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
   }, (e) => (ORBIT_VIA_PROPERTIES[e.orbitVia].hasElements ? 'physical' : 'silent')),
+  witness('parallax_gap', {
+    optical: `Stage 5 rejected the pair: its sides' own parallaxes differ by ${DECISIVE_GAP_SIGMA}σ or more and put them over ${SEPARATION_LIMIT_PC} pc apart.`,
+  }, parallaxGapTestimony),
   witness('wide_binary', {
     physical: `Stage 5 kept the pair: El-Badry 2021 lists its two Gaia sources as a wide binary, at a chance-alignment ratio under ${CHANCE_ALIGNMENT_RATIO_MAX}.`,
   }, wideBinaryTestimony),

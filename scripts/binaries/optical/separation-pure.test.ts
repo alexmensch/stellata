@@ -6,8 +6,8 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import { wdsPair } from '../../wds/wds-fixture';
 import type { Parallax } from '../astrometry/system-anchors-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
-import { gaiaRow, plx } from './evidence-fixture';
-import { pairBeyondSeparationLimit, separationAu, separationExceedsLimit } from './separation-pure';
+import { evidence, gaiaRow, plx, type Case } from './evidence-fixture';
+import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
 
 describe('separation geometry', () => {
   it('counts only the projected term when the depth gap is insignificant', () => {
@@ -64,5 +64,37 @@ describe('pairBeyondSeparationLimit', () => {
     const faint = gaiaRow('2', { parallaxMas: -0.01, parallaxErrorMas: 0.02, gMag: 13.0 });
     expect(calibrateGaiaRow(faint).parallaxMas).toBeGreaterThan(0.0);
     expect(run([bright, faint], '1', '2', null, 5.0)).toBe(false);
+  });
+});
+
+describe('parallaxGapTestimony', () => {
+  const side = (id: string, parallaxMas: number | null, over: Partial<GaiaAstrometryRow> = {}) =>
+    gaiaRow(id, { parallaxMas, parallaxErrorMas: 0.03, ...over });
+  const ask = (p: GaiaAstrometryRow, s: GaiaAstrometryRow, over: Case = {}) =>
+    parallaxGapTestimony(evidence({ primaryGaia: '1', secondaryGaia: '2', rows: [p, s], ...over }));
+  const gap = (sigma: number) => sigma * Math.hypot(0.03, 0.03);
+
+  it('rejects from 10σ up', () => {
+    expect(ask(side('1', 10.0), side('2', 10.0 - gap(DECISIVE_GAP_SIGMA + 0.01)))).toBe('optical');
+    expect(ask(side('1', 10.0), side('2', 10.0 - gap(DECISIVE_GAP_SIGMA - 0.01)))).toBe('silent');
+  });
+
+  it('is silent for a gap worth under 1 pc, whatever its σ', () => {
+    expect(ask(side('1', 100.0), side('2', 99.0))).toBe('silent');
+  });
+
+  it('reads only a side\'s own trusted parallax: no system anchor, no flagged fit, an NSS refit included', () => {
+    expect(ask(side('1', null), side('2', 5.0), { systemParallax: plx(10.0, 0.03) })).toBe('silent');
+    expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0))).toBe('silent');
+    expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { nss: ['1'] })).toBe('silent');
+    expect(ask(side('1', 10.0), side('2', 5.0), { nss: ['1'] })).toBe('optical');
+  });
+
+  it('is silent for a parallax that is no distance', () => {
+    expect(ask(side('1', 10.0), side('2', -0.5))).toBe('silent');
+  });
+
+  it('reads a flagged side\'s HIP2 parallax in its place', () => {
+    expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { primaryHip: 7, hip2: [[7, 9.8, 0.2]] })).toBe('optical');
   });
 });

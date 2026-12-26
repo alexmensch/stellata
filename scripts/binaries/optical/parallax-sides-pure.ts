@@ -49,6 +49,11 @@ export function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Pa
   return directParallax(null, c, indices)?.parallax ?? null;
 }
 
+/** A fit the catalogue's gate flags and only an NSS solution excuses: its parallax is still the single-star one. */
+export function excusedByNssOnly({ gaia }: MeasuredSide): boolean {
+  return gaia !== null && gaia5pUnreliable(gaia);
+}
+
 export interface MeasuredSide {
   readonly kind: 'measured';
   readonly parallax: Parallax;

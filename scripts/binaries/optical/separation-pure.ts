@@ -5,7 +5,7 @@ import type { Parallax } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
-import { compared, sideParallax } from './parallax-sides-pure';
+import { compared, excusedByNssOnly, sideParallax } from './parallax-sides-pure';
 
 /** The Galactic tidal-disruption limit for field binaries. */
 export const SEPARATION_LIMIT_PC = 1.0;
@@ -13,6 +13,9 @@ export const SEPARATION_LIMIT_PC = 1.0;
 export const RADIAL_SEPARATION_SIGMA = 3.0;
 /** The separation gate fires only off an own parallax at least this well measured. */
 export const SEPARATION_POE_MIN = 5.0;
+
+/** A gap this many σ of the combined error decides alone. */
+export const DECISIVE_GAP_SIGMA = 10.0;
 
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
 export function separationAu(ref: Parallax, other: Parallax, rhoArcsec: number | null): number {
@@ -53,4 +56,15 @@ export function pairBeyondSeparationLimit(
 
 export function separationTestimony({ pair, systemParallax, indices }: PairEvidence): 'optical' | 'silent' {
   return pairBeyondSeparationLimit(pair.primary, pair.secondary, systemParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
+}
+
+/** Both sides' own trusted parallaxes, far enough apart to outweigh any witness but an orbit: README.md#the-decisive-gap */
+export function parallaxGapTestimony({ pair: { pair, primary, secondary }, indices }: PairEvidence): 'optical' | 'silent' {
+  const p = sideParallax(primary, indices);
+  const s = sideParallax(secondary, indices);
+  if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return 'silent';
+  const [a, b] = compared(p.parallax, p.gaia, s.parallax, s.gaia);
+  if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return 'silent';
+  const sigma = Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas);
+  return sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(a, b, pair.rhoLast) ? 'optical' : 'silent';
 }

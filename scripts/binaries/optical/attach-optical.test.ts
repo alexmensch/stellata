@@ -8,6 +8,7 @@ import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { astrometryMap, decomposed, indices } from '../resolve/resolve-fixture';
 import { attachStage5, opticalTally, stage5Rates } from './attach-optical';
+import { OPTICAL_VIA } from './witnesses-pure';
 import { stage5Report } from './stage5-report-pure';
 
 const W = '22039-2451';
@@ -46,7 +47,7 @@ describe('attachStage5', () => {
     const tally = opticalTally(run([ac], [1.2]));
     expect(tally.gaia_pair_rejected).toBe(1);
     expect(tally.magnitude_kept).toBe(0);
-    expect(Object.keys(tally)).toHaveLength(14);
+    expect(Object.keys(tally)).toHaveLength(OPTICAL_VIA.length);
     expect(stage5Rates(tally).optical_rejected_rate).toEqual({ kind: 'rated', value: 1 });
   });
 

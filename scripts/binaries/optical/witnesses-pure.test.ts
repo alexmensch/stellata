@@ -187,7 +187,7 @@ describe('judgePair: moved apart', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'curated_rejected', 'wds_flag_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
+      'curated_rejected', 'wds_flag_rejected', 'parallax_gap_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
     ]);
   });
 });
