@@ -148,7 +148,7 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | source_id union | 973,222 | 973,222 | 973,612 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,527 |
 | companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,775<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->12,127<!-- /count --> synthetic |
-| rows parked, so never a record | − 10,429 | **− 10,748** | − 10,051 |
+| rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,068<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,243<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->1<!-- /count -->) |
 | **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->981,952<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
