@@ -187,10 +187,8 @@ Pull and gates: [scripts/refresh/simbad-idents/](/scripts/refresh/simbad-idents/
 
 - **Citation**: [Wenger 2000](/data/papers/index.md#wenger2000). SIMBAD is
   maintained by CDS Strasbourg.
-- **TAP endpoint**:
-  https://simbad.cds.unistra.fr/simbad/sim-tap, with the Harvard CfA
-  mirror https://simbad.cfa.harvard.edu/simbad/sim-tap as fallback: the
-  pulls' `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
+- **TAP endpoint**: the main service, then each mirror in order: the pulls'
+  `SIMBAD` archive in `scripts/refresh/pull/tap-pure.ts`
   ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)).
 - **Licence**: SIMBAD content is publicly accessible per CDS policy
   (academic / non-commercial); cite the
