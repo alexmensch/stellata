@@ -38,6 +38,7 @@ export interface Case {
   systemPm?: PairEvidence['systemPm'];
   curatedRejection?: boolean;
   nss?: readonly string[];
+  wideBinaries?: PairEvidence['wideBinaries'];
 }
 
 export function evidence(c: Case = {}): PairEvidence {
@@ -54,6 +55,7 @@ export function evidence(c: Case = {}): PairEvidence {
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     orbitalPmBudgetKmS: c.budget ?? 0,
     curatedRejection: c.curatedRejection ?? false,
+    wideBinaries: c.wideBinaries ?? new Map(),
     indices: indices({
       srcToAstrometry: astrometryMap(c.rows ?? []),
       hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),

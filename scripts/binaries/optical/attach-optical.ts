@@ -10,6 +10,7 @@ import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { anchorParallax } from './parallax-sides-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
+import type { WideBinaries } from './wide-binary-pure';
 import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './witnesses-pure';
 
 export interface Stage5Result {
@@ -17,10 +18,17 @@ export interface Stage5Result {
   readonly optical: ReadonlyMap<DecomposedPair, OpticalVia>;
 }
 
-/** `masses` is each pair's total mass in M☉ (`../masses/`). */
+/** What Stage 5 reads besides the stages before it. */
+export interface Stage5Reads {
+  readonly indices: IdentifierIndices;
+  /** Each pair's total mass in M☉ (`../masses/`). */
+  readonly masses: ReadonlyMap<DecomposedPair, number>;
+  readonly rejections: ReadonlyMap<PairRowKey, string>;
+  readonly wideBinaries: WideBinaries;
+}
+
 export function attachStage5(
-  stage3: Stage3Result, stage4: Stage4Result, masses: ReadonlyMap<DecomposedPair, number>, indices: IdentifierIndices,
-  rejections: ReadonlyMap<PairRowKey, string>,
+  stage3: Stage3Result, stage4: Stage4Result, { indices, masses, rejections, wideBinaries }: Stage5Reads,
 ): Stage5Result {
   const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry, (a, c) => anchorParallax(a, c, indices));
   const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
@@ -38,6 +46,7 @@ export function attachStage5(
       totalMassMsun: masses.get(p)!,
       orbitalPmBudgetKmS: orbitalPmBudgetKmS(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
+      wideBinaries,
       indices,
     }));
   }

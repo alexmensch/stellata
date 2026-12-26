@@ -58,16 +58,16 @@ describe('a synthetic SID whose pair Stage 5 now rejects', () => {
   };
 
   it('retires under the rejection\'s code once no multiples.tsv row carries the component', () => {
-    const a = allocateOver([anchor], upstreamOf([pairsStage('sep_limit_rejected', [])]));
+    const a = allocateOver([anchor], upstreamOf([pairsStage('separation_rejected', [])]));
     if (a.kind === 'failed') throw new Error(a.errors.join('\n'));
     expect(a.removals.map((r) => [r.kind, r.sid, r.decision.code, r.decision.origin])).toEqual([
-      ['retired', SYNTH_SID, 'pairs.rejected.sep-limit', 'wds:00010+0010/STF  10/AB'],
+      ['retired', SYNTH_SID, 'pairs.rejected.separation', 'wds:00010+0010/STF  10/AB'],
     ]);
-    expect(a.events.map((e) => [e.sid, e.event, e.code])).toEqual([[SYNTH_SID, 'retire', 'pairs.rejected.sep-limit']]);
+    expect(a.events.map((e) => [e.sid, e.event, e.code])).toEqual([[SYNTH_SID, 'retire', 'pairs.rejected.separation']]);
   });
 
   it('still fails closed while the pair is kept, since nothing then decides the departure', () => {
-    const a = allocateOver([anchor], upstreamOf([pairsStage('gaia_kept', [])]));
+    const a = allocateOver([anchor], upstreamOf([pairsStage('gaia_pair_kept', [])]));
     expect(a.kind === 'failed' && a.unexplained).toEqual(['synth:00010+0010-B']);
   });
 });

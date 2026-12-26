@@ -34,17 +34,40 @@ const rejectionTier = <V extends RejectedVia>(via: V): RejectionTier<V> => via.r
 const REJECTION_TIERS = OPTICAL_REJECT_VIA.map(rejectionTier);
 
 const RETIRED_7_1_31 = retired('7.1.31');
-/** The rejecting tags whose `optical.*` codes retired at 7.1.31, when a rejection became `rejected.*`. */
-const OPTICAL_REJECT_VIA_7_1_31 = [
-  'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
-] as const satisfies readonly RejectedVia[];
+const RETIRED_7_3_6 = retired('7.3.6');
+
+/** The tiers whose picked pairs moved when the ranked witnesses replaced them, each with the descriptions its codes carried. */
+const TIERS_KEPT_7_3_6 = {
+  wds_notes: 'Stage 5 kept the pair on a WDS note flag marking it physical (T, V, Z).',
+  orbit: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
+  gaia: 'Stage 5 kept the pair: both sides have Gaia astrometry, consistent with a bound pair.',
+  asymm: 'Stage 5 kept the pair: one side\'s Gaia parallax agrees with the other\'s HIP2 anchor.',
+  cpm_baseline: 'Stage 5 kept the pair: its WDS separation held still while the primary moved.',
+  mag_heuristic: 'Stage 5 kept the pair on the magnitude-gap backstop, or for want of magnitudes.',
+} as const;
+const TIERS_REJECTED_7_3_6 = {
+  wds_notes: 'Stage 5 rejected the pair on a WDS note flag marking it optical (S, U, X, Y).',
+  sep_limit: 'Stage 5 rejected the pair: its components sit over 1 pc apart in 3D.',
+  gaia: 'Stage 5 rejected the pair on both sides\' Gaia parallaxes or its escape-velocity gate.',
+  asymm: 'Stage 5 rejected the pair: one side\'s Gaia parallax disagrees with the other\'s HIP2 anchor.',
+  cpm_baseline: 'Stage 5 rejected the pair: its WDS separation drifted as a background star\'s would.',
+  mag_heuristic: 'Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5).',
+} as const;
+type TierKept = keyof typeof TIERS_KEPT_7_3_6;
+type TierRejected = keyof typeof TIERS_REJECTED_7_3_6;
+const TIER_KEPT_VIA = (Object.keys(TIERS_KEPT_7_3_6) as TierKept[]).map((t) => `${t}_kept` as const);
+const TIER_REJECTED = Object.keys(TIERS_REJECTED_7_3_6) as TierRejected[];
+const TIER_REJECTED_VIA = TIER_REJECTED.map((t) => `${t}_rejected` as const);
+
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
   ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], (b) => outcomeCode(UNPAIRED_BLANKS[b])),
   ...taggedCodes('optical.', OPTICAL_KEPT_VIA, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description)),
-  ...taggedCodes('optical.', OPTICAL_REJECT_VIA_7_1_31, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description, 'none', RETIRED_7_1_31)),
+  ...taggedCodes('optical.', TIER_KEPT_VIA, (via) => outcomeCode(TIERS_KEPT_7_3_6[via.replace(/_kept$/, '') as TierKept], 'none', RETIRED_7_3_6)),
+  ...taggedCodes('optical.', TIER_REJECTED_VIA, (via) => outcomeCode(TIERS_REJECTED_7_3_6[via.replace(/_rejected$/, '') as TierRejected], 'none', RETIRED_7_1_31)),
+  ...taggedCodes('rejected.', TIER_REJECTED, (tier) => outcomeCode(`${TIERS_REJECTED_7_3_6[tier]} ${DEPARTED}`, 'retire', RETIRED_7_3_6)),
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),

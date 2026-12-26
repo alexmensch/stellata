@@ -5,6 +5,7 @@ import { movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
 import { SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
+import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
 const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', 'X', 'Y']);
@@ -37,7 +38,7 @@ function witness<const N extends string, const S extends Partial<Record<Answer, 
 
 /** Never silent, so every pair gets a verdict. */
 const LAST = {
-  name: 'mag_heuristic',
+  name: 'magnitude',
   says: {
     physical: 'Stage 5 kept the pair on the magnitude-gap backstop, or for want of magnitudes.',
     optical: `Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > ${MAG_GAP_HEURISTIC_THRESHOLD}).`,
@@ -49,25 +50,28 @@ const RANKED = [
   witness('curated', {
     optical: 'Stage 5 rejected the pair: the literature refutes it, listed in data/binaries/optical_pair_rejections.tsv.',
   }, (e) => (e.curatedRejection ? 'optical' : 'silent')),
-  witness('wds_notes', {
+  witness('wds_flag', {
     physical: `Stage 5 kept the pair on a WDS note flag marking it physical (${listed(WDS_NOTES_PHYSICAL_CHARS)}).`,
     optical: `Stage 5 rejected the pair on a WDS note flag marking it optical (${listed(WDS_NOTES_OPTICAL_CHARS)}).`,
   }, flagTestimony),
-  witness('orbit', {
+  witness('fitting_orbit', {
     physical: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
   }, (e) => (ORBIT_VIA_PROPERTIES[e.orbitVia].hasElements ? 'physical' : 'silent')),
-  witness('sep_limit', {
+  witness('wide_binary', {
+    physical: `Stage 5 kept the pair: El-Badry 2021 lists its two Gaia sources as a wide binary, at a chance-alignment ratio under ${CHANCE_ALIGNMENT_RATIO_MAX}.`,
+  }, wideBinaryTestimony),
+  witness('separation', {
     optical: `Stage 5 rejected the pair: its components sit over ${SEPARATION_LIMIT_PC} pc apart in 3D.`,
   }, separationTestimony),
-  witness('gaia', {
+  witness('gaia_pair', {
     physical: 'Stage 5 kept the pair: both sides have Gaia astrometry, consistent with a bound pair.',
     optical: 'Stage 5 rejected the pair on both sides\' Gaia parallaxes or its escape-velocity gate.',
   }, gaiaPairTestimony),
-  witness('asymm', {
+  witness('mixed_parallax', {
     physical: 'Stage 5 kept the pair: one side\'s Gaia parallax agrees with the other\'s HIP2 anchor.',
     optical: 'Stage 5 rejected the pair: one side\'s Gaia parallax disagrees with the other\'s HIP2 anchor.',
   }, mixedParallaxTestimony),
-  witness('cpm_baseline', {
+  witness('moved_apart', {
     physical: 'Stage 5 kept the pair: its WDS separation held still while the primary moved.',
     optical: 'Stage 5 rejected the pair: its WDS separation drifted as a background star\'s would.',
   }, movedApartTestimony),

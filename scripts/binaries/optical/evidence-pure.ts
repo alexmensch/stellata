@@ -5,6 +5,7 @@ import type { Parallax, PmAnchor } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { OrbitVia } from '../multiples-record-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
+import type { WideBinaries } from './wide-binary-pure';
 
 export type Answer = 'physical' | 'optical';
 /** `silent`: no data, or data too weak to say. */
@@ -19,5 +20,6 @@ export interface PairEvidence {
   readonly totalMassMsun: number;
   readonly orbitalPmBudgetKmS: number;
   readonly curatedRejection: boolean;
+  readonly wideBinaries: WideBinaries;
   readonly indices: IdentifierIndices;
 }

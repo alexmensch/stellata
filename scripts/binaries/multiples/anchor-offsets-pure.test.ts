@@ -28,7 +28,7 @@ function system(specs: readonly Spec[], mags: Record<string, Mags> = {}, wdsId =
       primary: { resolveVia: 'unresolved' }, secondary: { resolveVia: 'unresolved' },
     });
     pairs.push(p);
-    optical.set(p, kept ? 'wds_notes_kept' : 'wds_notes_rejected');
+    optical.set(p, kept ? 'wds_flag_kept' : 'wds_flag_rejected');
   }
   return { pairs, optical };
 }

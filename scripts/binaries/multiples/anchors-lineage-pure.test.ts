@@ -18,7 +18,7 @@ function pair(wdsId: string, components: string, rho: number | null, primary: ty
 }
 
 function anchors(pairs: readonly DecomposedPair[]) {
-  const offsets = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, 'wds_notes_kept'])), mscLookup());
+  const offsets = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, 'wds_flag_kept'])), mscLookup());
   return anchorBindings(offsets, pairs);
 }
 

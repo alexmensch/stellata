@@ -27,7 +27,9 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
       gaia5pRow({ sourceId: '3', parallaxMas: 21.25, parallaxErrorMas: 0.05, pmraMasyr: 1.0, pmdecMasyr: 0.0 }),
     ]),
   });
-  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, new Map(pairs.map((p, i) => [p, masses[i]])), ix, new Map());
+  return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, {
+    indices: ix, masses: new Map(pairs.map((p, i) => [p, masses[i]])), rejections: new Map(), wideBinaries: new Map(),
+  });
 }
 
 const side = (gaiaSourceId: string) => ({ gaiaSourceId, resolveVia: 'orb6_hip' as const });
@@ -36,15 +38,15 @@ const ab = decomposed(wdsPair({ wdsId: W, components: 'AB', rhoLast: 3.4 }), { p
 
 describe('attachStage5', () => {
   it('budgets A\'s orbital PM from the system\'s tighter AB pair, and rejects the same Δpm without it', () => {
-    expect(run([ac, ab], [1.2, 1.6]).optical.get(ac)).toBe('gaia_kept');
-    expect(run([ac], [1.2]).optical.get(ac)).toBe('gaia_rejected');
+    expect(run([ac, ab], [1.2, 1.6]).optical.get(ac)).toBe('gaia_pair_kept');
+    expect(run([ac], [1.2]).optical.get(ac)).toBe('gaia_pair_rejected');
   });
 
   it('tallies every tag, zeros included, and rates the rejections over every pair', () => {
     const tally = opticalTally(run([ac], [1.2]));
-    expect(tally.gaia_rejected).toBe(1);
-    expect(tally.mag_heuristic_kept).toBe(0);
-    expect(Object.keys(tally)).toHaveLength(13);
+    expect(tally.gaia_pair_rejected).toBe(1);
+    expect(tally.magnitude_kept).toBe(0);
+    expect(Object.keys(tally)).toHaveLength(14);
     expect(stage5Rates(tally).optical_rejected_rate).toEqual({ kind: 'rated', value: 1 });
   });
 
@@ -54,7 +56,7 @@ describe('attachStage5', () => {
 
   it('logs the cascade, the rate, and no sample line when the separation gate dropped nothing', () => {
     expect(stage5Report(run([ac, ab], [1.2, 1.6]))).toEqual([
-      expect.stringMatching(/^optical-pair cascade: curated_rejected=0, wds_notes_kept=0, .*gaia_kept=2,/),
+      expect.stringMatching(/^optical-pair cascade: curated_rejected=0, wds_flag_kept=0, .*gaia_pair_kept=2,/),
       'optical rejected rate: 0.0% (0 / 2)',
     ]);
   });

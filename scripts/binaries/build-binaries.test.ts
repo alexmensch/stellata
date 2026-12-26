@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { isReadable } from '../util/sources/source';
 import { canonicalCompLetter, componentKey, wdsRootOf } from './component-tokens-pure';
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
+import { readBindableSources } from '../refresh/wide-binaries/bindable-sources';
 import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
@@ -78,7 +79,10 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('finds every id it would weigh in the committed astrometry request or the magnitude pull', async () => {
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
-    expect([...astrometryRequestIds(r, c.indices)].filter((id) => !requested.has(id))).toEqual([]);
+    const weighed = [...astrometryRequestIds(r, c.indices)];
+    expect(weighed.filter((id) => !requested.has(id))).toEqual([]);
+    const { bindable } = await readBindableSources();
+    expect(weighed.filter((id) => !bindable.has(id)), 'the wide-binaries pull keeps pairs of these').toEqual([]);
   });
 
   it('meets every row of the spot-check ground truth', () => {

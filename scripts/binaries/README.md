@@ -3,7 +3,8 @@
 `build:binaries`: how WDS pairs cross-match against ORB6 + the membership
 manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
 astrometry, the magnitude pull) + SIMBAD WDS cross-IDs + SIMBAD
-per-component spectra + Tokovinin's Multiple Star Catalog (MSC) to produce
+per-component spectra + Tokovinin's Multiple Star Catalog (MSC) +
+[El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide binaries to produce
 `data/binaries/multiples.tsv`, and how `build:binaries-runtime` turns that
 into `public/binaries.bin`. The science of *why* the choices are made (Gaia
 DR3 parallax bias, NSS detectability regimes, HIP2 long-baseline
@@ -255,7 +256,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 1. **Binary-system pipeline** (`build-binaries.ts`). Reads WDS + ORB6 +
    the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
    (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
-   cross-IDs + SIMBAD per-component spectra + the MSC. Emits
+   cross-IDs + SIMBAD per-component spectra + the MSC + El-Badry 2021's
+   wide binaries. Emits
    `data/binaries/multiples.tsv` — two rows per kept physical pair, plus
    standalone rows for SIMBAD-known WDS components the pair walk didn't
    reach — with the binding-integrity verdicts
