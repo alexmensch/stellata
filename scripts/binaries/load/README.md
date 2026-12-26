@@ -72,9 +72,10 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-five inputs. Eight are declared here. The WDS summary and ORB6 are
+The MSC tables and their corrections, the curated tables and SIMBAD's
+per-component types are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Fifteen are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. The rest are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
 (`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
 Hipparcos main slice (`../../catalog/photometry/`), HIP2,
