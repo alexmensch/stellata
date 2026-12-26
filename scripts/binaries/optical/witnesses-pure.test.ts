@@ -209,7 +209,7 @@ describe('judgePair: moved apart', () => {
     expect(classify({ pair: pair(), secondaryAst: inherited('unresolved') })).toBe('magnitude_kept');
   });
 
-  it('lets a PM-less primary borrow the system PM anchor', () => {
+  it('lets a PM-less primary borrow its group\'s motion', () => {
     expect(classify({ pair: pair(), secondaryAst: inherited('unresolved'), systemPm: { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 } }))
       .toBe('moved_apart_rejected');
   });

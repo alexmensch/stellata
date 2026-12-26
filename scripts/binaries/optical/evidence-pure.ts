@@ -14,6 +14,12 @@ export type Answer = 'physical' | 'optical';
 /** `silent`: no data, or data too weak to say. */
 export type Testimony = Answer | 'silent';
 
+/** How the primary moves: `system` where it states no motion and is lent its group's. */
+export interface PrimaryMotion {
+  readonly pm: StatedProperMotion;
+  readonly of: 'primary' | 'system';
+}
+
 export interface PairEvidence {
   readonly pair: DecomposedPair;
   readonly orbit: PairOrbit;
@@ -22,7 +28,7 @@ export interface PairEvidence {
   readonly systemParallax: Parallax | null;
   /** The distance closer pairs give the one side that measures no parallax. */
   readonly lent: Pick<ComponentPlacement, 'parallax' | 'basis'> | null;
-  readonly systemPm: StatedProperMotion | null;
+  readonly primaryMotion: PrimaryMotion | null;
   readonly totalMassMsun: number;
   readonly subPairMotion: SubPairMotion;
   readonly curatedRejection: boolean;

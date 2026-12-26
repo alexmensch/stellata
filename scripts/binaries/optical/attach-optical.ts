@@ -10,6 +10,7 @@ import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { CloserSides, PairSides } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
+import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import { subPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
@@ -29,16 +30,11 @@ export interface Stage5Reads {
   readonly wideBinaries: WideBinaries;
 }
 
-/** What the closer pairs lend this one: a parallax to the one side with none of its own, a motion to a primary with none. */
-function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): Pick<PairEvidence, 'lent' | 'systemPm'> {
+/** The placement closer pairs lend the one side that measures no parallax. */
+function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): PairEvidence['lent'] {
   const [p, s] = [measuredParallax(primary), measuredParallax(secondary)];
-  const parallaxBorrower = p === null && s !== null ? 'primary' : p !== null && s === null ? 'secondary' : null;
-  const primaryMoves = primary.astrometryVia !== 'unresolved' && (primary.pmraMasyr !== null || primary.pmdecMasyr !== null);
-  if (parallaxBorrower === null && primaryMoves) return { lent: null, systemPm: null };
-  return {
-    lent: parallaxBorrower === null ? null : at[parallaxBorrower],
-    systemPm: primaryMoves ? null : at.primary?.pm ?? null,
-  };
+  if ((p === null) === (s === null)) return null;
+  return p === null ? at.primary : at.secondary;
 }
 
 /** Everything the witnesses read of each Stage 3 pair, in pair order. */
@@ -56,7 +52,8 @@ export function* stage5Evidence(
       orbit: orbitOf(stage4, p),
       astrometry,
       systemParallax,
-      ...lentToPair(astrometry, at),
+      lent: lentToPair(astrometry, at),
+      primaryMotion: primaryMotionOf(astrometry.primary, at.primary?.pm ?? null),
       totalMassMsun: masses.get(p)!,
       subPairMotion: subPairMotion(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),

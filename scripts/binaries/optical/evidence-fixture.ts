@@ -13,6 +13,8 @@ import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import { nssRow } from '../orbits/nss-fixture';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
+import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
 
@@ -42,7 +44,7 @@ export interface Case {
   fastBudget?: number;
   primaryAst?: ComponentAstrometry;
   secondaryAst?: ComponentAstrometry;
-  systemPm?: PairEvidence['systemPm'];
+  systemPm?: StatedProperMotion | null;
   curatedRejection?: boolean;
   nss?: readonly string[];
   wideBinaries?: PairEvidence['wideBinaries'];
@@ -63,7 +65,7 @@ export function evidence(c: Case = {}): PairEvidence {
     astrometry: { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY },
     systemParallax: c.systemParallax ?? null,
     lent: c.lent == null ? null : { parallax: c.lent, basis: c.lentBasis ?? 'sound' },
-    systemPm: c.systemPm ?? null,
+    primaryMotion: primaryMotionOf(c.primaryAst ?? UNRESOLVED_ASTROMETRY, c.systemPm ?? null),
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
     curatedRejection: c.curatedRejection ?? false,
