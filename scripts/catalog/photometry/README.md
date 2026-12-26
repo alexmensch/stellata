@@ -158,9 +158,9 @@ B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
   → none                              the record bakes SOLAR_BV_FALLBACK
 ```
 
-Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation -->882,206<!-- /count -->** ·
-`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,377<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,093<!-- /count -->** ·
-`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,771<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,608<!-- /count -->**, which
+Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation -->882,224<!-- /count -->** ·
+`printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,361<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,092<!-- /count -->** ·
+`spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,768<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,605<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under
 it take the rows past its colour and saturation bounds, and the rest reach
 neither and take a derived colour or none.
