@@ -166,9 +166,14 @@ all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
 
-`MASSES_LINEAGE_BUDGET` pins 800 kB and 1 s: 47,021 rows came to 701,239
-bytes gzipped in 164 ms, not diffing against a baseline (2026-11-16); its
-diff, scaled from `pairs`' as for anchors, adds about 30–40 ms.
+`MASSES_LINEAGE_BUDGET` pins 800 kB and 5 s: 52,544 rows come to 691,412 bytes
+gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
+whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
+phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
+cause unverified; `stellata-hhaw.66.2` owns the mechanism. CI has not timed this
+stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.1 s.
 
 ## Choices the outputs rest on
 

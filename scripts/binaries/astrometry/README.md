@@ -198,9 +198,15 @@ names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
 a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
-`ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 2 s: the routes, the parallax
-sources and the two calibration rows of each Gaia-bound component came to
-2,893,255 bytes gzipped in 684 ms, diffing against a baseline (2026-12-23).
+`ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 5 s: the routes, the parallax
+sources and the two calibration rows of each Gaia-bound component come to
+2,852,677 bytes gzipped on CI, 2,898,691 locally. The 5 s is CI's, off runs
+whose diff was refused: 2.39–2.57 s in three (2026-12-23 to 26), and
+1.13–2.79 s in seven at 2.37–2.38 MB, before the parallax rows. The spread is up
+to about 1.2 s in the invariants or the gzip phase, its cause unverified; `stellata-hhaw.66.2` owns
+the mechanism. CI has not timed this stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.4 s.
 
 ## Choices the outputs rest on
 

@@ -56,7 +56,8 @@ letters; the binding-review columns ride the rows the queue lists — a
 contested or collision verdict and a disposition — since the candidates and
 refusals are rows of their own. `MEMBERSHIP_LINEAGE_BUDGET` pins 41 MB and
 20 s: a CI run that diffs against a restored merge-base baseline took
-11.2 s (2026-11-06), against 6.8 s with no diff. Every other stage's
+11.2 s (2026-11-06) and another 19.8 s, 5.8 s of it the diff (2026-12-26),
+against 9.8–13.3 s with no diff. Every other stage's
 measured budget sits beside its contract: [component-binding's](/scripts/binaries/resolve/README.md#binding-lineage),
 [resolve's](/scripts/binaries/resolve/README.md#resolve-lineage),
 [astrometry's](/scripts/binaries/astrometry/README.md#astrometry-lineage),
