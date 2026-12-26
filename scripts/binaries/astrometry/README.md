@@ -24,6 +24,7 @@ scripts/binaries/astrometry/
                                PARALLAX_VIA, routeAstrometry (one
                                component, a pair side or a standalone row,
                                through the catalogue's three cascades),
+                               sceneDirection,
                                minRhoPerSource, and
                                routePairs: the cascade over every pair,
                                then the AT-HYG position fallback.
@@ -32,8 +33,9 @@ scripts/binaries/astrometry/
                                partner is a different source hosts that
                                orbit on a new sub-pair, one outcome per
                                carrier.
-  system-anchors-pure.ts       Each WDS system's first measured parallax
-    (+ test)                   (with its error) and proper motion.
+  parallax-pure.ts (+ test)    Parallax, a value with its error;
+                               measuredParallax, the one a routed component
+                               has; parallaxGapSigma, how far apart two are.
   astrometry-fixture.ts        Test-only: measured, one clean Gaia 5p
                                component.
 ```
@@ -76,7 +78,7 @@ Each has a reason the catalogue has no counterpart for:
   compare two components' parallaxes and their errors, and a posterior per
   member would give one system several distances.
 - **A component with no parallax of its own takes its system's**
-  ([System-inherited positions](../multiples/README.md#system-inherited-positions)),
+  ([Where a component is drawn](../multiples/README.md#where-a-component-is-drawn)),
   where the catalogue lends a record its bound sibling's
   (`pair_member_parallax`). Stage 3 never offers that tier.
 - **A curated-out Gaia fit is refused wherever it is cited.** A source in
@@ -101,8 +103,9 @@ primary's row takes the primary's route, and any other the shared orders over
 the row's own Gaia source, else its HIP's (`sourceForHip`), and its HIP,
 refusals included. AT-HYG's printed position, motion and
 distance (`athyg_position`) stand only for a row those orders do not place.
-Such a component binds no source of its own, so a Gaia parallax it borrows
-never anchors its system in Stage 5. The matched row becomes the
+Such a route is marked `identifiedBy: 'position_match'`, so a parallax it borrows
+starts a system's distance only where no member measures one of its own
+([What counts as a measurement](../placement/README.md#what-counts-as-a-measurement)). The matched row becomes the
 component's `athyg` when it had none, so `routePairs` returns new pairs; a row with no positive distance is
 no parallax, and the component stays `unresolved`. The sibling-identity
 guard's refusals come back as `siblingClaimed`, each naming the returned
@@ -124,21 +127,6 @@ one carrier counts as existing for the next, so two carriers never mint the
 same children. A source founding inner pairs in two systems stops the build:
 both would share its `gaia-dr3-nss:` lineage key
 ([Pairs lineage](../README.md#pairs-lineage)).
-
-## System anchors
-
-A pair whose own two sides measured nothing still has a distance: its
-system's. `systemParallaxAnchors` (the parallax with its error) and
-`systemPmAnchors` each walk the pairs in order and keep, per WDS id, the first side — primary,
-then secondary — that measures the quantity, so a later all-unresolved row
-reads an earlier row's value. A caller may read each side its own way
-(`systemParallaxAnchors`' `read`, Stage 3's measurement by default). Each quantity picks independently, so a
-system's parallax and its proper motion can come from different components.
-Stage 4 reads the parallax anchor as a pair's distance when neither side
-measured one ([The shape of a result](../orbits/README.md#the-shape-of-a-result)); Stage 5's
-separation-limit test reads it with its error, through its own reading
-([Distrusted Gaia fits](../optical/README.md#distrusted-gaia-fits)), its
-common-proper-motion test the PM anchor.
 
 ## Counts
 
@@ -195,7 +183,7 @@ stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
 key that sums Stage 2's refusals with them.
 
 `ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
-names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
+names ([Invariants](/scripts/catalog/lineage/invariants/README.md)): one binds
 a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 

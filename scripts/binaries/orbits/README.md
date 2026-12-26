@@ -1,7 +1,8 @@
 # Stage 4 — orbital elements, in TypeScript
 
 The TypeScript Stage 4 of the binaries pipeline: one orbit per
-`DecomposedPair` Stage 3 returned (`../astrometry/`), from ORB6, Gaia DR3 NSS
+`DecomposedPair` Stage 3 returned (`../astrometry/`), at the distance the pair is placed at
+(`../placement/`), from ORB6, Gaia DR3 NSS
 or the MSC, keyed by its pair. The NSS conversion here is also what Stage 3's
 NSS inner-pair synthesis gates on; `../build-binaries.ts` calls it. What each
 route's gate decides, what each NSS solution type constrains, the
@@ -59,20 +60,17 @@ candidate below the winner being `outranked` unweighed.
 
 `attachStage4` gathers each pair's candidates: its ORB6 rows by (WDS id,
 components field), its MSC rows by its tokens with the secondary's WDS
-truncation re-anchored (`canonicalCompLetter`), and its system's parallax
-([System anchors](../astrometry/README.md#system-anchors)). The pair's
-distance is its primary's parallax, else its secondary's, else that system
-parallax: the distance a side with no measurement of its own is placed on
-(`system_inherited`), so ORB6's and the MSC's angular `a` convert to AU on it
+truncation re-anchored (`canonicalCompLetter`), and the parallax its primary is
+placed at, else its secondary's ([System placement](../placement/README.md)): the
+distance the pair is drawn at, so ORB6's and the MSC's angular `a` convert to AU on it
 (ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
 it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
 is withheld, the rest of the orbit kept: the elements' `a` turns from
 `measured` to `withheld_overweight`, keeping the value (`OrbitA`), so every
 reader chooses what a withheld a means (`measuredAu` reads it as none). It
 can only mean a distance that is not the
-pair's, a system anchor read off a discordant wide companion
-(22329+5348 Aa,Ab's 567 AU on 1145 pc, 66,000 M☉) or a parallax of its own
-that misfits. Stage 6 estimates it by Kepler from the period: on a visual
+pair's, a parallax that misfits
+(22329+5348 Aa,Ab's 0.495″ is 567 AU at 1145 pc, 66,000 M☉). Stage 6 estimates it by Kepler from the period: on a visual
 orbit at the pair's own q, no q leaving it unsized; on an estimating route
 through that route's usual backstops, q defaulting to ⅓
 ([What each column carries](../multiples/README.md#what-each-column-carries)). An emitted periastron
@@ -113,7 +111,7 @@ identifiers.
 `ORBITS_INVARIANTS` holds the four `unreadable` codes, an orbit row on file
 that converts to no elements: none allowed but the two ORB6 non-visual rows
 it names, STF 326 AB and BIL 5, whose rows state no period
-([Invariants](/scripts/catalog/lineage/README.md#invariants)).
+([Invariants](/scripts/catalog/lineage/invariants/README.md)).
 
 `ORBITS_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 48,309 rows came to 1,117,812
 bytes gzipped in 134–147 ms across two runs, neither diffing against a

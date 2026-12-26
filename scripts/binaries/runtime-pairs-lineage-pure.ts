@@ -1,6 +1,6 @@
 // Every multiples.tsv pair's fate in binaries.bin, keyed on its secondary row, as the `runtime-pairs` lineage stage. See README.md#runtime-pairs-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLineageLine, stageRow, type LineageLine } from '../catalog/lineage/lineage-row-pure';
 import { outcomeCode, stageCodes } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import type { MultiplesPair } from './pairs-pure';

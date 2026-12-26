@@ -7,7 +7,7 @@ import {
 import { recordIdentifiersOf, type IdentityRow } from '../lineage/identity/identity-pure';
 import { idCell, oneOfCell } from '../../util/tsv/table-pure';
 import type { DiffJoin } from '../lineage/lineage-diff-pure';
-import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
   outcomeCode, refusalCode, retired, stageCodes, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,

@@ -2,14 +2,16 @@
 
 import { fold, share, sumOf, type Share } from '../../util/counts/tally-pure';
 import { groupBy } from '../../util/map-buckets-pure';
+import { measuredParallax } from '../astrometry/parallax-pure';
+import type { PairAstrometry } from '../astrometry/routes-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
-import { systemParallaxAnchors, systemPmAnchors } from '../astrometry/system-anchors-pure';
 import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
+import type { PairSides, SystemReads } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
+import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
-import { anchorParallax } from './parallax-sides-pure';
 import { subPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
 import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, tagOf, type Judgement, type OpticalVia } from './witnesses-pure';
@@ -28,22 +30,31 @@ export interface Stage5Reads {
   readonly wideBinaries: WideBinaries;
 }
 
+/** The placement closer pairs lend the one side that measures no parallax. */
+function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): PairEvidence['lent'] {
+  const [p, s] = [measuredParallax(primary), measuredParallax(secondary)];
+  if ((p === null) === (s === null)) return null;
+  return p === null ? at.primary : at.secondary;
+}
+
 /** Everything the witnesses read of each Stage 3 pair, in pair order. */
 export function* stage5Evidence(
-  stage3: Stage3Result, stage4: Stage4Result, { indices, masses, rejections, wideBinaries }: Stage5Reads,
+  stage3: Stage3Result, stage4: Stage4Result, { closerSides, readingsOf }: SystemReads, { indices, masses, rejections, wideBinaries }: Stage5Reads,
 ): Generator<PairEvidence> {
-  const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry, (a, c) => anchorParallax(a, c, indices));
-  const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
-    const systemParallax = parallaxAnchors.get(wdsId) ?? null;
+    const astrometry = stage3.astrometry.get(p)!;
+    const at = closerSides(p);
+    const systemParallax = (at.primary ?? at.secondary)?.parallax ?? null;
     yield {
       pair: p,
       orbit: orbitOf(stage4, p),
-      astrometry: stage3.astrometry.get(p)!,
+      astrometry,
+      readings: readingsOf(p),
       systemParallax,
-      systemPm: pmAnchors.get(wdsId) ?? null,
+      lent: lentToPair(astrometry, at),
+      primaryMotion: primaryMotionOf(astrometry.primary, at.primary?.pm ?? null),
       totalMassMsun: masses.get(p)!,
       subPairMotion: subPairMotion(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
@@ -53,9 +64,9 @@ export function* stage5Evidence(
   }
 }
 
-export function attachStage5(stage3: Stage3Result, stage4: Stage4Result, reads: Stage5Reads): Stage5Result {
+export function attachStage5(stage3: Stage3Result, stage4: Stage4Result, system: SystemReads, reads: Stage5Reads): Stage5Result {
   const optical = new Map<DecomposedPair, Judgement>();
-  for (const e of stage5Evidence(stage3, stage4, reads)) optical.set(e.pair, judgePair(e));
+  for (const e of stage5Evidence(stage3, stage4, system, reads)) optical.set(e.pair, judgePair(e));
   return Object.freeze({ optical });
 }
 

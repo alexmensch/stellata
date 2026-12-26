@@ -4,7 +4,7 @@ import { paramsOf, stageLines, type LineageLine, type LineageParams, type Lineag
 import {
   outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type LIVE, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
-import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import type { NamedRecord, NamingDerivedCounts } from './display-names';
 import type { StarNamingCounts } from './apply-star-names';
 import {

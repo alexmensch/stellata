@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
-import { invariantCheck, invariantViolations } from '../lineage/lineage-invariant-pure';
+import { invariantCheck, invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
 import { bindingEvidence } from '../membership/binding/binding-gate-pure';
 import { NO_PRINTED_V, printedVOf } from '../photometry/photometry-fixture';

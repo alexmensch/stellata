@@ -15,7 +15,7 @@ import {
   type InputsAt,
 } from './baseline/lineage-header-pure';
 import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
-import { invariantCheck, invariantViolations, type LineageInvariant } from './lineage-invariant-pure';
+import { invariantCheck, invariantViolations, type LineageInvariant } from './invariants/lineage-invariant-pure';
 import { phaseClock } from './phase-clock-pure';
 import { LINEAGE_LAYOUT } from './lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';

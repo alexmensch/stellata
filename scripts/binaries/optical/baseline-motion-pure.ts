@@ -8,7 +8,7 @@ import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import { boundSpeedLimitKmS, properMotionMasyr } from './escape-velocity-pure';
-import type { Answer, PairEvidence, Testimony } from './evidence-pure';
+import type { Answer, PairEvidence, PrimaryMotion, Testimony } from './evidence-pure';
 import { distanceParallaxMas, trustedGaiaFor } from './parallax-sides-pure';
 
 export const MOTION_BASELINE_MIN_YR = 20.0;
@@ -32,15 +32,10 @@ export const CPM_SLIP_MIN_ARCSEC = 10.0;
 export const CPM_DRIFT_REJECT_FRACTION = 0.5;
 export const CPM_DRIFT_KEEP_FLOOR_ARCSEC = 2.0;
 
-interface PrimaryMotion {
-  readonly pm: StatedProperMotion;
-  /** The primary's own, or the system anchor's where it has none. */
-  readonly of: 'primary' | 'system';
-}
-
-function primaryMotion({ astrometry: { primary }, systemPm }: PairEvidence): PrimaryMotion | null {
+/** The primary's own motion, else the one lent to it; a primary stating half a motion is lent none. */
+export function primaryMotionOf(primary: ComponentAstrometry, lentPm: StatedProperMotion | null): PrimaryMotion | null {
   if (primary.astrometryVia === 'unresolved' || (primary.pmraMasyr === null && primary.pmdecMasyr === null)) {
-    return systemPm === null ? null : { pm: systemPm, of: 'system' };
+    return lentPm === null ? null : { pm: lentPm, of: 'system' };
   }
   const { pmraMasyr, pmdecMasyr } = primary;
   return pmraMasyr === null || pmdecMasyr === null ? null : { pm: { pmraMasyr, pmdecMasyr }, of: 'primary' };
@@ -135,7 +130,7 @@ function companionInDoubt({ pair: { pair, primary, secondary } }: PairEvidence):
 
 export function motionTestimony(e: PairEvidence): Testimony {
   const { pair } = e.pair;
-  const motion = primaryMotion(e);
+  const motion = e.primaryMotion;
   if (motion === null || Math.hypot(motion.pm.pmraMasyr, motion.pm.pmdecMasyr) < MOTION_PM_MIN_MASYR) return 'silent';
   const drift = baselineDrift(pair, motion.pm);
   if (drift === null || drift.baselineYr < MOTION_BASELINE_MIN_YR) return 'silent';
@@ -157,5 +152,5 @@ export function movedApart(drift: BaselineDrift | null): Testimony {
 }
 
 export function movedApartTestimony(e: PairEvidence): Testimony {
-  return borrowsItsPlace(e.pair.secondary, e.astrometry.secondary) ? movedApart(baselineDrift(e.pair.pair, primaryMotion(e)?.pm ?? null)) : 'silent';
+  return borrowsItsPlace(e.pair.secondary, e.astrometry.secondary) ? movedApart(baselineDrift(e.pair.pair, e.primaryMotion?.pm ?? null)) : 'silent';
 }

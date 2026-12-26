@@ -1,12 +1,12 @@
-// Each side's parallax as Stage 5 may read it: distrusted Gaia fits, the system anchor, common footing. See README.md#distrusted-gaia-fits.
+// Each side's parallax as Stage 5 may read it: distrusted Gaia fits, common footing, the pair's distance. See README.md#distrusted-gaia-fits.
 
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import { designationsOf, type MeasuredAstrometry } from '../astrometry/routes-pure';
-import { measuredParallax, type Parallax } from '../astrometry/system-anchors-pure';
+import { designationsOf } from '../astrometry/routes-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
 import { valueOf, type ResolvedComponent } from '../resolve/components-pure';
@@ -24,17 +24,6 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
 export function trustedGaiaFor(c: ResolvedComponent, indices: IdentifierIndices): CalibratedGaiaRow | null {
   const row = gaiaFor(c, indices);
   return row === null || gaiaFitDistrusted(row, indices) ? null : row;
-}
-
-function measuredOffDistrustedGaia(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): boolean {
-  return a.parallaxVia === 'gaia_dr3_inversion' && trustedGaiaFor(c, indices) === null;
-}
-
-/** A side's Stage 3 parallax as the system anchor may carry it: one read off a distrusted Gaia fit yields to the star's HIP2 row, else to nothing. */
-export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  if (!measuredOffDistrustedGaia(a, c, indices)) return measuredParallax(a);
-  const side = sideParallax(c, indices);
-  return side.kind === 'measured' ? side.parallax : null;
 }
 
 /** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row; V/70A's where it is the star's smallest error outright, so it never stands in for a distrusted Gaia fit. */
@@ -84,7 +73,7 @@ function smallestError(parallaxes: readonly (Parallax | null)[]): Parallax | und
   return parallaxes.filter(positive).sort((a, b) => ascending(a.parallaxErrorMas ?? Infinity, b.parallaxErrorMas ?? Infinity))[0];
 }
 
-/** The parallax that best states the pair's distance: its better trusted side's, else the system anchor's, else its better side's with distrusted fits let in. */
+/** The parallax that best states the pair's distance: its better trusted side's, else the one its system places it at, else its better side's with distrusted fits let in. */
 export function distanceParallaxMas({ pair: { primary, secondary }, systemParallax, indices }: PairEvidence): number | null {
   const sides = [primary, secondary];
   const trusted = sides.map((c) => sideParallax(c, indices)).map((side) => (side.kind === 'measured' ? side.parallax : null));

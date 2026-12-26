@@ -2,9 +2,10 @@
 
 import type { PairAstrometry } from '../astrometry/routes-pure';
 import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { PairOrbit } from '../orbits/select-orbit-pure';
+import type { ComponentPlacement, PairReadings } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { SubPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
@@ -13,12 +14,23 @@ export type Answer = 'physical' | 'optical';
 /** `silent`: no data, or data too weak to say. */
 export type Testimony = Answer | 'silent';
 
+/** How the primary moves: `system` where it states no motion and is lent its group's. */
+export interface PrimaryMotion {
+  readonly pm: StatedProperMotion;
+  readonly of: 'primary' | 'system';
+}
+
 export interface PairEvidence {
   readonly pair: DecomposedPair;
   readonly orbit: PairOrbit;
   readonly astrometry: PairAstrometry;
+  /** Each side's parallax as the system placement holds it. */
+  readonly readings: PairReadings;
+  /** Where closer pairs put the pair: its primary's parallax, else its secondary's. */
   readonly systemParallax: Parallax | null;
-  readonly systemPm: StatedProperMotion | null;
+  /** The distance closer pairs give the one side that measures no parallax. */
+  readonly lent: Pick<ComponentPlacement, 'parallax' | 'basis'> | null;
+  readonly primaryMotion: PrimaryMotion | null;
   readonly totalMassMsun: number;
   readonly subPairMotion: SubPairMotion;
   readonly curatedRejection: boolean;

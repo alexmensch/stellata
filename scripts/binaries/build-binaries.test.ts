@@ -16,6 +16,7 @@ import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
 import { foldStageLines } from '../catalog/lineage/lineage-row-pure';
+import { placementLineageLines, SYSTEM_PLACEMENT_CODES } from './placement/placement-lineage-pure';
 import { PAIRS_CODES, pairsLineageLines } from './pairs-lineage-pure';
 import { BINDING_CODES, bindingLineageLines } from './resolve/binding-lineage-pure';
 import { resolveCounts, resolveLineageLines } from './resolve/resolve-lineage-pure';
@@ -27,7 +28,7 @@ import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
 import type { PairEvidence } from './optical/evidence-pure';
-import { DECISIVE_GAP_SIGMA, ownParallaxGap, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
@@ -68,7 +69,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
-    evidence = [...stage5Evidence(s3, s4, {
+    evidence = [...stage5Evidence(s3, s4, results.systemReads, {
       indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
     })];
   }, 120_000);
@@ -141,6 +142,27 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(log.filter((line) => line.startsWith('optical-pair cascade: ') || line.startsWith('separation-limit rejections: '))).toHaveLength(2);
   });
 
+  const distancesOf = (wdsId: string) => new Map(s6.rows.filter((row) => wdsRootOf(row.systemId) === wdsId).map((row) => [row.comp, row.distPc]));
+
+  it('puts each system at the distance its agreeing members measure', () => {
+    const at = (wdsId: string, ...comps: readonly string[]) => comps.map((c) => distancesOf(wdsId).get(c)?.toFixed(3));
+    expect(at('19539+4425', 'Aa', 'A', 'B'), 'GJ 1245').toEqual(['4.660', '4.660', '4.660']);
+    expect(at('23328-1651', 'A', 'B', 'C'), 'HIP 116215').toEqual(['14.542', '14.542', '14.542']);
+    expect(at('22329+5348', 'Aa', 'A'), 'Gl 863.1').toEqual(['21.834', '21.834']);
+  });
+
+  it('gives no distance to a system whose primary nothing measures; a member with its own keeps it', () => {
+    expect([...distancesOf('04295+2617')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['A', null], ['D', '1217.3']]);
+    expect([...distancesOf('09279+3128')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['AB', null], ['C', '502.2']]);
+  });
+
+  it('keeps the depth Proxima, Fomalhaut and AT Mic measure, and the distance the companions of each share', () => {
+    const at = (wdsId: string, ...comps: readonly string[]) => comps.map((c) => distancesOf(wdsId).get(c)?.toFixed(3));
+    expect(at('14396-6050', 'A', 'B', 'C')).toEqual(['1.328', '1.328', '1.302']);
+    expect(at('22577-2937', 'B', 'A', 'C')).toEqual(['7.600', '7.675', '7.675']);
+    expect(at('20452-3120', 'A', 'B', 'C')).toEqual(['9.711', '9.917', '9.917']);
+  });
+
   const deciderOf = (pair: string) => [...s5.optical].find(([p]) => `${p.pair.wdsId} ${p.pair.components}` === pair)?.[1].decider;
 
   it('keeps γ¹ For AB, 27 G. Eri AB and γ And A,BC, each on the witness that knows it', () => {
@@ -158,7 +180,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1533, optical: 1 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1535, optical: 1 });
     expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 587 });
   });
 
@@ -185,7 +207,32 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 181, rejected: 11 }, slipped: { weighed: 151, rejected: 100 } });
+    expect(seen).toEqual({ real: { weighed: 170, rejected: 5 }, slipped: { weighed: 18, rejected: 12 } });
+  });
+
+  it('measures how often a gap a disturbed fit shows is wrong, and right, where a measured witness knows the pair', () => {
+    const bands = { real: { weak: 0, decisive: 0 }, slipped: { weak: 0, decisive: 0 } };
+    for (const e of evidence) {
+      const { decider } = s5.optical.get(e.pair)!;
+      const kind = decider.answer === 'physical' && MEASURED_REAL.includes(decider.witness) ? 'real'
+        : decider.answer === 'optical' && decider.witness === 'motion' ? 'slipped' : null;
+      const gap = kind === null || parallaxGapTestimony(e) === 'optical' ? null : placedParallaxGap(e);
+      if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
+      bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
+    }
+    expect(bands).toEqual({ real: { weak: 323, decisive: 46 }, slipped: { weak: 18, decisive: 303 } });
+  });
+
+  it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
+    const contradicted = evidence.filter((e) => {
+      const { decider } = s5.optical.get(e.pair)!;
+      return decider.answer === 'physical' && WITNESSES.find(({ name }) => name === decider.witness)!.voice !== 'strong' && disturbedGapTestimony(e) === 'optical';
+    });
+    expect(contradicted.length).toBe(0);
+  });
+
+  it('places no system on a parallax borrowed over a star\'s own (06422+5038 A, 18277+1918 A)', () => {
+    expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['587.6', '138.0']);
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {
@@ -244,7 +291,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const resolve = resolveCounts(resolveLineageLines(results.resolved));
     const astrometry = astrometryCounts(astrometryLineageLines(results.astrometry, results.reference.indices.srcToAstrometry));
     const orbits = orbitsCounts(orbitsLineageLines(results.orbits));
+    const placement = foldStageLines(SYSTEM_PLACEMENT_CODES, placementLineageLines(results));
     const pairs = foldStageLines(PAIRS_CODES, pairsLineageLines(results));
-    expect(asWritten(binariesCounts(results, { binding, resolve, astrometry, orbits, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
+    expect(asWritten(binariesCounts(results, { binding, resolve, astrometry, orbits, placement, pairs })) === readRepoFile(BUILD_BINARIES_COUNTS.file)).toBe(true);
   });
 });

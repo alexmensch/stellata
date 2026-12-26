@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { glieseRow } from '../../catalog/gliese-fixture';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { GAIA_ASTROMETRY, type GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { sourceRowRef } from '../../util/sources/row-ref-pure';
+import { measured } from '../astrometry/astrometry-fixture';
+import { UNRESOLVED_ASTROMETRY, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import { wdsPair } from '../../wds/wds-fixture';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { evidence, gaiaRow, plx, type Case } from './evidence-fixture';
-import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
+import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit, separationTestimony } from './separation-pure';
 
 describe('separation geometry', () => {
   it('counts only the projected term when the depth gap is insignificant', () => {
@@ -83,8 +86,8 @@ describe('parallaxGapTestimony', () => {
     expect(ask(side('1', 100.0), side('2', 99.0))).toBe('silent');
   });
 
-  it('reads only a side\'s own trusted parallax: no system anchor, no flagged fit, an NSS refit included', () => {
-    expect(ask(side('1', null), side('2', 5.0), { systemParallax: plx(10.0, 0.03) })).toBe('silent');
+  it('reads only a side\'s own trusted parallax: no lent distance, no flagged fit, an NSS refit included', () => {
+    expect(ask(side('1', null), side('2', 5.0), { systemParallax: plx(10.0, 0.03), lent: plx(10.0, 0.03) })).toBe('silent');
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0))).toBe('silent');
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { nss: ['1'] })).toBe('silent');
     expect(ask(side('1', 10.0), side('2', 5.0), { nss: ['1'] })).toBe('optical');
@@ -96,5 +99,48 @@ describe('parallaxGapTestimony', () => {
 
   it('reads a flagged side\'s HIP2 parallax in its place', () => {
     expect(ask(side('1', 10.0, { ruwe: 3.0 }), side('2', 5.0), { primaryHip: 7, hip2: [[7, 9.8, 0.2]] })).toBe('optical');
+  });
+});
+
+describe('separationTestimony', () => {
+  it('rejects on a sound lent distance at 3σ, and never on an unsound one (05049+3054 AB)', () => {
+    const ask = (lentBasis: 'sound' | 'unsound') => separationTestimony(evidence({
+      primaryGaia: '1', rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.05 })], lent: plx(9.7, 0.05), lentBasis,
+    }));
+    expect([ask('sound'), ask('unsound')]).toEqual(['optical', 'silent']);
+  });
+});
+
+describe('disturbedGapTestimony', () => {
+  const parallaxOf = (id: string, parallaxMas: number, over: Partial<MeasuredAstrometry> = {}) => measured({
+    parallaxMas, parallaxErrorMas: 0.03, parallaxFrom: sourceRowRef(GAIA_ASTROMETRY, id), ...over,
+  });
+  const ask = (secondMas: number, over: Partial<Case> = {}) => disturbedGapTestimony(evidence({
+    primaryGaia: '1', secondaryGaia: '2',
+    rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.03, ruwe: 3.0 }), gaiaRow('2', { parallaxMas: secondMas, parallaxErrorMas: 0.03 })],
+    primaryAst: parallaxOf('1', 10.0), secondaryAst: parallaxOf('2', secondMas), ...over,
+  }));
+  const gap = (sigma: number) => sigma * Math.hypot(0.03, 0.03);
+
+  it('rejects from 10σ up, a flagged fit let in', () => {
+    expect(ask(10.0 - gap(DECISIVE_GAP_SIGMA + 0.01))).toBe('optical');
+    expect(ask(10.0 - gap(DECISIVE_GAP_SIGMA - 0.01))).toBe('silent');
+  });
+
+  it('reads a parallax borrowed through a position match, on a side that binds no source', () => {
+    expect(ask(5.0, { secondaryGaia: null, secondaryAst: parallaxOf('2', 5.0, { identifiedBy: 'position_match' }) })).toBe('optical');
+  });
+
+  it('holds a side with none to an unsound lent distance, and leaves a sound one to the separation limit unless the other side is disturbed', () => {
+    const bare = { secondaryGaia: null, secondaryAst: UNRESOLVED_ASTROMETRY };
+    const clean = { rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.03 })] };
+    expect(ask(5.0, { ...bare, ...clean, lent: plx(5.0, 0.03), lentBasis: 'unsound' })).toBe('optical');
+    expect(ask(5.0, { ...bare, ...clean, lent: plx(9.8, 0.03), lentBasis: 'unsound' })).toBe('silent');
+    expect(ask(5.0, { ...bare, ...clean, lent: plx(5.0, 0.03) })).toBe('silent');
+    expect(ask(5.0, { ...bare, lent: plx(5.0, 0.03) })).toBe('optical');
+  });
+
+  it('is silent where a side measures nothing and is lent nothing', () => {
+    expect(ask(5.0, { secondaryAst: UNRESOLVED_ASTROMETRY })).toBe('silent');
   });
 });

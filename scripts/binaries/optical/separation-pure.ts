@@ -1,11 +1,12 @@
 // Two parallaxes and a ρ as a 3D separation, held to the widest a bound pair can be. See README.md#what-each-witness-decides.
 
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import type { ParallaxReading } from '../placement/star-measurements-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
-import { compared, excusedByNssOnly, sideParallax } from './parallax-sides-pure';
+import { compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
 
 /** The Galactic tidal-disruption limit for field binaries. */
 export const SEPARATION_LIMIT_PC = 1.0;
@@ -35,7 +36,7 @@ export function separationExceedsLimit(ref: Parallax, other: Parallax, rhoArcsec
 }
 
 export function pairBeyondSeparationLimit(
-  primary: ResolvedComponent, secondary: ResolvedComponent, systemParallax: Parallax | null,
+  primary: ResolvedComponent, secondary: ResolvedComponent, lentParallax: Parallax | null,
   rhoArcsec: number | null, indices: IdentifierIndices,
 ): boolean {
   for (const [c, other] of [[primary, secondary], [secondary, primary]] as const) {
@@ -43,7 +44,7 @@ export function pairBeyondSeparationLimit(
     if (side.kind !== 'measured') continue;
     const otherSide = sideParallax(other, indices);
     if (otherSide.kind === 'distrusted') continue;
-    const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
+    const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : lentParallax;
     if (otherMeasured === null) continue;
     const [own, otherPar] = compared(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
     if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
@@ -54,29 +55,63 @@ export function pairBeyondSeparationLimit(
   return false;
 }
 
-export function separationTestimony({ pair, systemParallax, indices }: PairEvidence): 'optical' | 'silent' {
-  return pairBeyondSeparationLimit(pair.primary, pair.secondary, systemParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
+export function separationTestimony({ pair, lent, indices }: PairEvidence): 'optical' | 'silent' {
+  return pairBeyondSeparationLimit(pair.primary, pair.secondary, lent?.basis === 'sound' ? lent.parallax : null, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
 }
 
-/** The two sides' own trusted parallaxes on common footing, and how many σ of their combined error they differ by. */
+/** Two sides' own parallaxes on common footing, and how many σ of their combined error they differ by. */
 export interface OwnParallaxGap {
   readonly primary: Parallax;
   readonly secondary: Parallax;
   readonly sigma: number;
 }
 
-/** Null unless both sides measure a positive parallax with an error, off fits no NSS solution excuses. */
+type OwnParallax = Omit<MeasuredSide, 'kind'>;
+
+/** Null unless both parallaxes are positive and state an error. */
+function gapBetween(p: OwnParallax, s: OwnParallax): OwnParallaxGap | null {
+  const [primary, secondary] = compared(p.parallax, p.gaia, s.parallax, s.gaia);
+  const sigma = parallaxGapSigma(primary, secondary);
+  return sigma === null || primary.parallaxMas <= 0.0 || secondary.parallaxMas <= 0.0 ? null : { primary, secondary, sigma };
+}
+
+/** The gap between trusted parallaxes: null where a side has none, or one only an NSS solution excuses. */
 export function ownParallaxGap({ pair: { primary, secondary }, indices }: PairEvidence): OwnParallaxGap | null {
   const p = sideParallax(primary, indices);
   const s = sideParallax(secondary, indices);
   if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return null;
-  const [a, b] = compared(p.parallax, p.gaia, s.parallax, s.gaia);
-  if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return null;
-  return { primary: a, secondary: b, sigma: Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas) };
+  return gapBetween(p, s);
+}
+
+function decisive(gap: OwnParallaxGap | null, rhoArcsec: number | null): 'optical' | 'silent' {
+  return gap !== null && gap.sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(gap.primary, gap.secondary, rhoArcsec) ? 'optical' : 'silent';
 }
 
 /** README.md#the-decisive-gap */
 export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
-  const gap = ownParallaxGap(e);
-  return gap !== null && gap.sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast) ? 'optical' : 'silent';
+  return decisive(ownParallaxGap(e), e.pair.pair.rhoLast);
+}
+
+export interface PlacedParallaxGap extends OwnParallaxGap {
+  /** Neither parallax is off a disturbed fit, borrowed, or lent on such alone. */
+  readonly sound: boolean;
+}
+
+/** The gap between the parallaxes the system placement reads; a side with none is at the distance lent to it, where that or the other side's is unsound. */
+export function placedParallaxGap({ readings: { primary, secondary }, lent }: PairEvidence): PlacedParallaxGap | null {
+  const isSound = (r: ParallaxReading): boolean => r.standing === 'sound';
+  const between = (p: OwnParallax, s: OwnParallax, sound: boolean): PlacedParallaxGap | null => {
+    const gap = gapBetween(p, s);
+    return gap === null ? null : { ...gap, sound };
+  };
+  const held = (r: ParallaxReading): OwnParallax => ({ parallax: r.value, gaia: r.gaia });
+  if (primary !== null && secondary !== null) return between(held(primary), held(secondary), isSound(primary) && isSound(secondary));
+  const own = primary ?? secondary;
+  if (own === null || lent === null || (isSound(own) && lent.basis === 'sound')) return null;
+  return between(held(own), { parallax: lent.parallax, gaia: null }, false);
+}
+
+/** README.md#a-disturbed-gap */
+export function disturbedGapTestimony(e: PairEvidence): 'optical' | 'silent' {
+  return decisive(placedParallaxGap(e), e.pair.pair.rhoLast);
 }

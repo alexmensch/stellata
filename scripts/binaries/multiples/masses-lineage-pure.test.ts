@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { spectralMass } from '../masses/mass-estimate-pure';
 import type { MultiplesRecord } from '../multiples-record-pure';

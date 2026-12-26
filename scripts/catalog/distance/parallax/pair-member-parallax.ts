@@ -9,7 +9,7 @@ import { isCoherenceAnchorGrade } from '../../multiplicity/anchor-grade-pure';
 import { belowParallaxSnFloor } from './parallax-cascade';
 import { parallaxSignalToNoise, type MeasuredParallax } from '../../cited-parallax';
 import type { OneRowRef } from '../../../util/sources/row-ref-pure';
-import { listedRows } from '../../lineage/lineage-invariant-pure';
+import { listedRows } from '../../lineage/invariants/lineage-invariant-pure';
 import { compareCodeUnits } from '../../../../src/astro-core/order-pure';
 
 /** One sibling's parallax, with the DR3 source it was measured on. */

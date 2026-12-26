@@ -138,7 +138,7 @@ AT-HYG binding retires with its AT-HYG read (stellata-hooj.17). The counts
 fold into the snapshot's `component-binding` stage ([Composition, not counting](../counts/README.md#composition-not-counting)).
 
 `BINDING_LINEAGE_BUDGET` pins 1.1 MB and 2 s for two rows per component,
-over the stage's <!-- count:build-binaries/multiples_rows_emitted -->51,791<!-- /count --> components.
+over the stage's <!-- count:build-binaries/multiples_rows_emitted -->50,512<!-- /count --> components.
 On 2026-11-16, with the manifest's position tier binding more sources, the
 stage came to 1,000,943 bytes gzipped in 531–585 ms across two runs, neither
 diffing against a baseline. A branch that changes this stage's
@@ -174,7 +174,7 @@ names in the snapshot's `resolve` block ([Counts](#counts)).
 
 `RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
 for the 38 rows it names, from 8 conflicts, 20 of them 10444-6000's Aa across
-its pair rows ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
+its pair rows ([Invariants](/scripts/catalog/lineage/invariants/README.md)): a
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 

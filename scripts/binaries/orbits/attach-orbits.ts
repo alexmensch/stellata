@@ -3,11 +3,11 @@
 import { fold, share, sumOf, type Share } from '../../util/counts/tally-pure';
 import type { Orb6Entry } from '../../wds/wds-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
-import { systemParallaxAnchors } from '../astrometry/system-anchors-pure';
 import { canonicalCompLetter, pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import { mscPairKey } from '../load/msc-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import { ORBIT_VIA, ORBIT_VIA_ON_FILE, type OrbitVia } from '../multiples-record-pure';
+import { sidePlacements, type SystemPlacement } from '../placement/placement-pure';
 import { groupOrb6ByPair } from '../resolve/cascade-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { OrbitsCounts } from './orbits-lineage-pure';
@@ -27,19 +27,19 @@ function frozen({ orbit, candidates }: OrbitDecision): OrbitDecision {
   return Object.freeze({ orbit: Object.freeze(orbit), candidates: Object.freeze(candidates.map((c) => Object.freeze(c))) });
 }
 
-export function attachStage4(stage3: Stage3Result, reference: ReferenceCatalogs): Stage4Result {
+export function attachStage4(stage3: Stage3Result, reference: Pick<ReferenceCatalogs, 'orb6' | 'indices'>, placement: SystemPlacement): Stage4Result {
   const orb6ByPair: ReadonlyMap<PairRowKey, readonly Orb6Entry[]> = groupOrb6ByPair(reference.orb6);
-  const systemParallax = systemParallaxAnchors(stage3.pairs, stage3.astrometry);
   const { msc, srcToNss } = reference.indices;
   const decisions = new Map<DecomposedPair, OrbitDecision>();
   for (const p of stage3.pairs) {
     const [primary, secondary] = p.tokens;
+    const at = sidePlacements(placement, p);
     const candidates = {
       orb6: orb6ByPair.get(pairRowKey(p.pair.wdsId, p.pair.components)) ?? [],
       msc: msc.orbitsByPair.get(mscPairKey(p.pair.wdsId, primary, canonicalCompLetter(primary, secondary)))?.rows ?? [],
-      systemParallaxMas: systemParallax.get(p.pair.wdsId)?.parallaxMas ?? null,
+      parallaxMas: (at.primary ?? at.secondary)?.parallax.parallaxMas ?? null,
     };
-    decisions.set(p, frozen(selectOrbit(p, stage3.astrometry.get(p)!, candidates, srcToNss)));
+    decisions.set(p, frozen(selectOrbit(p, candidates, srcToNss)));
   }
   return Object.freeze({ decisions });
 }
