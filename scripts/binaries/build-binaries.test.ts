@@ -220,7 +220,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (kind === null || gap === null || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 367, decisive: 46 }, slipped: { weak: 18, decisive: 303 } });
+    expect(bands).toEqual({ real: { weak: 367, decisive: 46 }, slipped: { weak: 38, decisive: 303 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {

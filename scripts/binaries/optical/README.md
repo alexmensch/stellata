@@ -153,7 +153,7 @@ system placement does ([What counts as a measurement](../placement/README.md#wha
 one borrowed through a position match included, so a pair cannot be kept on
 two parallaxes the placement then finds 10σ apart. A side with none is held to
 the distance lent to it, where that or the other side's is unsound. Checked on the pairs an orbit, a listing
-or motion decides: at 3–10σ it would split 367 real pairs to catch 18 chance
+or motion decides: at 3–10σ it would split 367 real pairs to catch 38 chance
 ones, and at 10σ up 46 to catch 303 (`build-binaries.test.ts` pins both).
 
 ### Comparing two Gaia rows

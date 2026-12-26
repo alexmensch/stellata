@@ -151,5 +151,5 @@ A row is keyed on a component's row in the first pair naming it
 
 A star Stage 5 rejected is an optical pair, in the `pairs` stage.
 
-`SYSTEM_PLACEMENT_LINEAGE_BUDGET` pins 1.5 MB and 2 s: 34,701 rows came to
-725,196 bytes gzipped in 176 ms (2026-12-26).
+`SYSTEM_PLACEMENT_LINEAGE_BUDGET` pins 1.5 MB and 2 s: 34,483 rows came to
+723,318 bytes gzipped in 176 ms (2026-12-26).
