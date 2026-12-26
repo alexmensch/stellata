@@ -11,7 +11,7 @@ membership's second term.
 ```
 gaia_dr3_hip_xmatch.tsv                ~3.7 MB, LFS. HIP → DR3 source_id.
 gaia_dr3_tyc_xmatch.tsv                ~106 MB, LFS. Tycho-2 → DR3 source_id.
-gaia_dr3_astrometry.tsv        ~58 MB, LFS. 5p astrometry +
+gaia_dr3_astrometry.tsv        ~68 MB, LFS. 5p astrometry +
                                        the solution type, the colour its
                                        fit used and ecl_lat (the
                                        zero-point's inputs) +
@@ -23,7 +23,7 @@ gaia_dr3_astrometry.tsv        ~58 MB, LFS. 5p astrometry +
                                        derivation weigh, the parallax
                                        cascade's sibling tier, and the
                                        binaries' per-component astrometry.
-gaia_dr3_magnitude_pull.tsv            ~200 MB, LFS. Every gaia_source row at
+gaia_dr3_magnitude_pull.tsv            ~220 MB, LFS. Every gaia_source row at
                                        G <= 11 (1,247,240) on the SAME schema
                                        as the astrometry pull — the
                                        magnitude term of membership

@@ -17,7 +17,7 @@ scripts/catalog/astrometry-request/
                                   candidates (Stages 1–2 run in-process) and
                                   the review dispositions' kept ids, sorts,
                                   and emits the request through
-                                  emitArtifacts. Streams the ~200 MB magnitude
+                                  emitArtifacts. Streams the ~220 MB magnitude
                                   pull and reads HIP2 for the floor sources
                                   near each HIP. Reads no build:membership or
                                   build:binaries output. Runs under the CI
