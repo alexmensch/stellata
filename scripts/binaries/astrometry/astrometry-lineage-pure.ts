@@ -49,8 +49,7 @@ const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()), ath
 const INFLATED_PARAMS = { ...ID_PARAMS, factor: decimalParam(PARAM_DECIMALS) };
 
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
-  ...taggedCodes('route.', MEASURED_VIA, (via) => outcomeCode(ROUTE_DESCRIPTIONS[via])),
-  'route.gliese-trigonometric': withParams(outcomeCode(ROUTE_DESCRIPTIONS.gliese_trigonometric), ID_PARAMS),
+  ...taggedCodes('route.', MEASURED_VIA, (via) => withParams(outcomeCode(ROUTE_DESCRIPTIONS[via]), ID_PARAMS)),
   'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
