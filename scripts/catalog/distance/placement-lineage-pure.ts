@@ -5,12 +5,12 @@ import {
   decodeLineageLine, lineageLineCode, paramsOf, stageLines,
   type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { textParam } from '../lineage/reason-codes/code-params-pure';
+import { enumParam } from '../lineage/reason-codes/code-params-pure';
 import { outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from '../lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { DirectionResolution, DirectionVia, Tycho2SolutionKind } from './direction-cascade';
 import { isGaiaCatalogueBibcode } from './gaia-distrust';
-import type { ParallaxResolution, ParallaxTier } from './parallax/parallax-cascade';
+import { PARALLAX_TIERS, type ParallaxResolution, type ParallaxTier } from './parallax/parallax-cascade';
 import {
   PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord, type RefusedRecord,
 } from './parallax/parked-ledger-pure';
@@ -138,7 +138,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'parallax.refused.below-sn-floor': refusalCode('A tier\'s parallax is below S/N 1, indistinguishable from zero, so its inverse is undefined.'),
   'parallax.refused.larger-error': withParams(
     refusalCode('Another of the record\'s direct parallaxes (Gaia DR3, Hipparcos-2, V/70A trigonometric) states a smaller error.'),
-    { tier: textParam() },
+    { tier: enumParam(PARALLAX_TIERS) },
   ),
   'parallax.refused.gaia-release': refusalCode('A courier\'s parallax cites a Gaia release on a record whose own Gaia fit is position-only, so it is the withdrawn fit returning.'),
   'parallax.refused.hipparcos2': refusalCode('A courier\'s parallax cites Hipparcos-2 on a record whose Hipparcos-2 parallax the S/N floor refused.'),

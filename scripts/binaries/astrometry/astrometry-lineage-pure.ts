@@ -4,7 +4,7 @@ import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/l
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
-import { decimalParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { decimalParam, enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
@@ -13,7 +13,7 @@ import type { ResolvedComponent } from '../resolve/components-pure';
 import { componentIdParams } from '../resolve/resolve-lineage-pure';
 import type { Stage3Result } from './attach-astrometry';
 import { PARALLAX_VIA, ROUTED_VIA, minRhoPerSource, type ComponentAstrometry, type MeasuredAstrometry, type ParallaxVia, type RoutedVia } from './routes-pure';
-import type { ParallaxRefusal } from '../../catalog/distance/parallax/parallax-cascade';
+import { PARALLAX_TIERS, type ParallaxRefusal } from '../../catalog/distance/parallax/parallax-cascade';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import {
   ERROR_INFLATION_NOT_APPLIED, elBadryFitSample, type ErrorInflation, type ErrorInflationNotApplied,
@@ -76,7 +76,7 @@ export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
   'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   ...taggedCodes('parallax.', PARALLAX_VIA, (via) => withParams(outcomeCode(PARALLAX_DESCRIPTIONS[via]), ID_PARAMS)),
   ...taggedCodes('parallax.refused.', PARALLAX_REFUSAL_REASONS, (r) => withParams(
-    refusalCode(PARALLAX_REFUSAL_DESCRIPTIONS[r]), { ...ID_PARAMS, tier: textParam() },
+    refusalCode(PARALLAX_REFUSAL_DESCRIPTIONS[r]), { ...ID_PARAMS, tier: enumParam(PARALLAX_TIERS) },
   )),
   'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
   'calibration.zero-point.applied': withParams(
