@@ -1,53 +1,64 @@
-// Stages 4 and 5 run at a placement, and the placement read off their verdicts, until neither moves the other. See README.md#settling.
+// Stages 4 and 5 run at a placement, and the placement read off the pairs they keep, until they keep the same ones. See README.md#settling.
 
 import type { Stage3Result } from '../astrometry/attach-astrometry';
+import { pairLabel } from '../build-log-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import { attachStage5, type Stage5Reads, type Stage5Result } from '../optical/attach-optical';
 import { keeps } from '../optical/witnesses-pure';
-import type { DecomposedPair } from '../resolve/components-pure';
 import { attachStage4, type Stage4Result } from '../orbits/attach-orbits';
-import { sidePlacements, type ComponentPlacement, type CloserSides, type SystemPlacement } from './placement-pure';
-import { closerSides, placeSystems, primaryPlacement, systemStars } from './place-systems-pure';
+import type { DecomposedPair } from '../resolve/components-pure';
+import { sidePlacements, type CloserSides, type SystemPlacement } from './placement-pure';
+import { closerSides, placeSystems, primaryPlacement, systemStars, type SystemStars } from './place-systems-pure';
 
 export const MAX_ROUNDS = 8;
 
-interface Round {
+export interface Round {
   readonly placement: SystemPlacement;
-  readonly closer: CloserSides;
+  readonly closerSides: CloserSides;
 }
 
-export interface SettledSystems {
-  readonly placement: SystemPlacement;
-  readonly orbits: Stage4Result;
-  readonly optical: Stage5Result;
-  readonly closerSides: CloserSides;
+export interface Settled<J> extends Round {
+  /** Made at this placement, and keeping the pairs it is read off. */
+  readonly judged: J;
   readonly rounds: number;
 }
 
-function sameAt(a: ComponentPlacement | null, b: ComponentPlacement | null): boolean {
-  if (a === null || b === null) return a === b;
-  return a.parallax.parallaxMas === b.parallax.parallaxMas && a.parallax.parallaxErrorMas === b.parallax.parallaxErrorMas
-    && a.pm?.pmraMasyr === b.pm?.pmraMasyr && a.pm?.pmdecMasyr === b.pm?.pmdecMasyr;
+/** The pairs exactly one of two sets holds. */
+function differing(a: ReadonlySet<DecomposedPair>, b: ReadonlySet<DecomposedPair>): DecomposedPair[] {
+  return [...a].filter((p) => !b.has(p)).concat([...b].filter((p) => !a.has(p)));
 }
 
-/** The components two placements put at different distances or motions. */
-function moved(a: SystemPlacement, b: SystemPlacement): string[] {
-  return [...new Set([...a.components.keys(), ...b.components.keys()])].filter((key) => !sameAt(a.components.get(key) ?? null, b.components.get(key) ?? null));
-}
-
-export function settleSystems(stage3: Stage3Result, reference: ReferenceCatalogs, reads: Stage5Reads): SettledSystems {
-  const systems = systemStars(stage3, reference.indices);
+/** `judge` returns what it decided and the pairs it keeps, the one thing a round hands the next. */
+export function settle<J extends { readonly kept: ReadonlySet<DecomposedPair> }>(
+  systems: ReadonlyMap<string, SystemStars>, judge: (round: Round) => J,
+): Settled<J> {
   const seed = primaryPlacement(systems);
-  let round: Round = { placement: seed, closer: (p) => sidePlacements(seed, p) };
-  let unsettled: string[] = [];
-  for (let rounds = 1; rounds <= MAX_ROUNDS; rounds++) {
-    const orbits = attachStage4(stage3, reference, round.placement);
-    const optical = attachStage5(stage3, orbits, round.closer, reads);
-    const kept = (p: DecomposedPair): boolean => keeps(optical.optical.get(p)!);
-    const next = placeSystems(systems, kept);
-    unsettled = moved(round.placement, next);
-    if (unsettled.length === 0) return Object.freeze({ placement: next, orbits, optical, closerSides: round.closer, rounds });
-    round = { placement: next, closer: (p) => closerSides(systems.get(p.pair.wdsId)!, kept, p) };
+  let round: Round = { placement: seed, closerSides: (p) => sidePlacements(seed, p) };
+  let before: ReadonlySet<DecomposedPair> | null = null;
+  for (let rounds = 1; ; rounds++) {
+    const judged = judge(round);
+    const { kept } = judged;
+    const flipped = before === null ? null : differing(before, kept);
+    if (flipped?.length === 0) return Object.freeze({ ...round, judged, rounds });
+    if (rounds === MAX_ROUNDS) {
+      throw new Error(`system placement did not settle in ${MAX_ROUNDS} rounds, still flipping ${flipped!.slice(0, 20).map(pairLabel).join(', ')}`);
+    }
+    before = kept;
+    const keepsPair = (p: DecomposedPair): boolean => kept.has(p);
+    round = { placement: placeSystems(systems, keepsPair), closerSides: (p) => closerSides(systems.get(p.pair.wdsId)!, keepsPair, p) };
   }
-  throw new Error(`system placement did not settle in ${MAX_ROUNDS} rounds: ${unsettled.slice(0, 20).map((k) => k.replace('\t', ' ')).join(', ')}`);
+}
+
+export interface StagesAtPlacement {
+  readonly orbits: Stage4Result;
+  readonly optical: Stage5Result;
+  readonly kept: ReadonlySet<DecomposedPair>;
+}
+
+export function settleSystems(stage3: Stage3Result, reference: ReferenceCatalogs, reads: Stage5Reads): Settled<StagesAtPlacement> {
+  return settle(systemStars(stage3, reference.indices), (round) => {
+    const orbits = attachStage4(stage3, reference, round.placement);
+    const optical = attachStage5(stage3, orbits, round.closerSides, reads);
+    return { orbits, optical, kept: new Set(stage3.pairs.filter((p) => keeps(optical.optical.get(p)!))) };
+  });
 }

@@ -71,7 +71,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
-  const { placement, orbits, optical, closerSides, rounds } = settleSystems(astrometry, reference, {
+  const { placement, closerSides, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
     indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
   });
   log(`system placement: settled in ${rounds} rounds`);

@@ -11,8 +11,8 @@ lends it to a side that measured no parallax, Stage 6 draws at it.
 
 ```
 scripts/binaries/placement/
-  settle-systems.ts               settleSystems: Stages 4 and 5 and the
-                                  placement, round by round (#settling).
+  settle-systems.ts (+ test)      settle, the rounds, and settleSystems, them
+                                  over Stages 4 and 5 (#settling).
   place-systems-pure.ts (+ test)  systemStars (what each system's components
                                   measure, gathered once), placeSystems
                                   (#one-distance, #real-depth), closerSides
@@ -115,9 +115,10 @@ distance: AT Mic A and B 0.21 pc behind AU Mic, Fomalhaut and its C beside TW Ps
 Which stars belong together depends on their distances, and the distance on
 which belong. `settleSystems` starts with every component at its system's
 primary's own parallax, runs Stages 4 and 5, places the systems on their
-verdicts, and repeats until a round moves nothing. The orbits and verdicts it
-returns are the ones made at the placement it returns. A system still moving
-after `MAX_ROUNDS` stops the build by name.
+verdicts, and repeats until a round keeps the pairs the one before it did. All a
+round hands the next is that set, so the orbits and verdicts returned are the
+ones made at the placement returned. Pairs still flipping after `MAX_ROUNDS`
+stop the build by name.
 
 ### A star two others claim
 
