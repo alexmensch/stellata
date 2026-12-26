@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { calibratedGaiaRow } from '../../sources/gaia-astrometry-fixture';
 import { hip2AstrometryRow } from '../../sources/hip2-fixture';
-import { ownParallaxDistance, type ParallaxSources } from './own-parallax-pure';
+import { comparedParallaxDistances, ownParallaxDistance, type ParallaxSources } from './own-parallax-pure';
 
 const sources: ParallaxSources = {
   gaiaAstrometry: new Map([
@@ -28,5 +28,35 @@ describe('ownParallaxDistance', () => {
   it('is null with neither', () => {
     expect(ownParallaxDistance({ gaiaSourceId: '2', hip: null }, sources)).toBeNull();
     expect(ownParallaxDistance({ gaiaSourceId: null, hip: 99 }, sources)).toBeNull();
+  });
+});
+
+describe('comparedParallaxDistances', () => {
+  const bright = calibratedGaiaRow({ parallaxMas: 10, parallaxErrorMas: 0.1, gMag: 5.1 });
+  const faint = calibratedGaiaRow({ parallaxMas: 10, parallaxErrorMas: 0.1, gMag: 12 });
+  const barelyPositive = calibratedGaiaRow({ parallaxMas: -0.001, parallaxErrorMas: 0.02, gMag: 12 });
+  const compared: ParallaxSources = {
+    gaiaAstrometry: new Map([['bright', bright], ['faint', faint], ['barely', barelyPositive]]), hip2: sources.hip2,
+  };
+  const gaia = (gaiaSourceId: string) => ({ gaiaSourceId, hip: null });
+
+  it('reads two Gaia parallaxes as published where one took no calibration step', () => {
+    expect(comparedParallaxDistances(gaia('bright'), gaia('faint'), compared)).toEqual([{ distPc: 100, sigmaPc: 1 }, { distPc: 100, sigmaPc: 1 }]);
+  });
+
+  it('keeps a Gaia parallax calibrated against a HIP2 one', () => {
+    const hip2 = { gaiaSourceId: null, hip: 7 };
+    expect(comparedParallaxDistances(gaia('faint'), hip2, compared))
+      .toEqual([ownParallaxDistance(gaia('faint'), compared), { distPc: 200, sigmaPc: 20 }]);
+  });
+
+  it('has no distance for a parallax the common footing leaves below zero', () => {
+    expect(ownParallaxDistance(gaia('barely'), compared)).not.toBeNull();
+    expect(comparedParallaxDistances(gaia('barely'), gaia('bright'), compared)).toEqual([null, { distPc: 100, sigmaPc: 1 }]);
+  });
+
+  it('is each record\'s own distance where the other has none', () => {
+    expect(comparedParallaxDistances(gaia('faint'), { gaiaSourceId: null, hip: null }, compared))
+      .toEqual([ownParallaxDistance(gaia('faint'), compared), null]);
   });
 });

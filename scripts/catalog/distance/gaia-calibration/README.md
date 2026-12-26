@@ -60,6 +60,9 @@ shows — γ¹ For B alone taking −0.023 mas moved the pair's parallax gap fro
 2.56σ to 3.10σ. The inflation cannot open a gap, since one side's larger error
 only widens the combined one; it is matched by decision, so that every
 quantity in a comparison stands on one footing, and a side the inflation
-reaches alone compares on its published, stricter error. Binaries Stage 5 compares every pair of Gaia rows this way
-([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows)); a single
-row's distance keeps both steps.
+reaches alone compares on its published, stricter error. Binaries Stage 5
+([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows))
+and system distance coherence's depth gaps
+([System distance coherence](../../multiplicity/README.md#system-distance-coherence))
+compare every pair of Gaia rows this way; a single row's distance keeps both
+steps.

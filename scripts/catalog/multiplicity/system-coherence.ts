@@ -10,7 +10,7 @@ import { wdsRootOf } from '../../binaries/component-tokens-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
-import { ownParallaxDistance, type ParallaxDistance } from '../distance/parallax/own-parallax-pure';
+import { comparedParallaxDistances, ownParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
 
@@ -291,29 +291,26 @@ export function systemCoherenceVerdicts(
     };
     const undecided = (): number[] => [...members.keys()]
       .filter((idx) => idx !== anchor.idx && !processed.has(idx));
-    const plxOf = new Map<number, ParallaxDistance | null>(
-      [anchor.idx, ...undecided()].map((idx) => [idx, ownParallaxDistance(stars[idx], sources)]),
-    );
     const anchorDist = distOf(anchor.idx);
     if (!(anchorDist > 0) || !Number.isFinite(anchorDist)) {
       verdicts.push({ kind: 'anchor-unplaced', root, anchor, members: undecided() });
       continue;
     }
-    const anchorPlx = plxOf.get(anchor.idx)!;
+    const anchorOwn = ownParallaxDistance(stars[anchor.idx], sources);
     // An anchor whose rendered catalog distance contradicts its own
     // parallax evidence would drag every member onto a bogus placement
     // (μ¹ Sco: B-J puts the RUWE-corrupted source at 1.7 kpc while its
     // parallaxes measure ~150-530 pc; μ² Sco's honest 176 pc must not
     // follow it). Members keep their own distances instead.
-    if (anchorPlx !== null) {
-      const placementGap = Math.abs(anchorDist - anchorPlx.distPc);
+    if (anchorOwn !== null) {
+      const placementGap = Math.abs(anchorDist - anchorOwn.distPc);
       if (
-        placementGap > COHERENCE_RADIAL_SIGMA * anchorPlx.sigmaPc
+        placementGap > COHERENCE_RADIAL_SIGMA * anchorOwn.sigmaPc
         && placementGap > COHERENCE_NO_SIGMA_MAX_RELATIVE_GAP * anchorDist
       ) {
         verdicts.push({
           kind: 'anchor-inconsistent', root, anchor, anchorPc: anchorDist,
-          parallaxPc: anchorPlx.distPc, sigmaPc: anchorPlx.sigmaPc, members: undecided(),
+          parallaxPc: anchorOwn.distPc, sigmaPc: anchorOwn.sigmaPc, members: undecided(),
         });
         continue;
       }
@@ -323,7 +320,7 @@ export function systemCoherenceVerdicts(
     for (const idx of undecided()) {
       processed.add(idx);
       const member = stars[idx];
-      const memberPlx = plxOf.get(idx)!;
+      const [anchorPlx, memberPlx] = comparedParallaxDistances(stars[anchor.idx], member, sources);
       if (memberPlx !== null) {
         const sigma = Math.hypot(memberPlx.sigmaPc, anchorPlx?.sigmaPc ?? 0);
         const gap = Math.abs(memberPlx.distPc - (anchorPlx?.distPc ?? anchorDist));

@@ -35,8 +35,9 @@ scripts/catalog/distance/parallax/
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
-                                as a distance and its error, and
-                                ownDistanceErrors, it over every record
+                                as a distance and its error;
+                                comparedParallaxDistances, two of them for a
+                                gap; ownDistanceErrors, it over every record
                                 (#a-records-own-parallax).
   own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
     (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
@@ -181,11 +182,15 @@ direction, V and spectral cascades' curated tiers too
 it: its Gaia DR3 parallax, zero-point corrected and its error inflated
 ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)), flagged or
 not, since the error carries the quality, else its HIP2 one, inverted with the
-error propagated; `null` when it has neither. No floor and no skip rule apply: it answers what was measured,
-not what ships. System distance coherence weighs depth gaps by it
+error propagated; `null` when it has neither. No floor and no skip rule
+apply: it answers what was measured, not what ships.
+`comparedParallaxDistances` is two records' own distances for a gap between
+them, two Gaia ones on their common footing
+([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
+system distance coherence weighs its depth gaps by it
 ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
-`build:catalog` writes that error, the inflated one on a Gaia parallax, for every shipped record, by SID, to
-`build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+`build:catalog` writes each record's own error, the inflated one on a Gaia
+parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of
 [the catalogue invariants](../../validate/invariants/README.md) bounds a
 component's depth by it.
