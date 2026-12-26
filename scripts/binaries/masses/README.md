@@ -59,9 +59,9 @@ the `q_via` column:
 | `none` | nothing: a visual orbit no source reaches is left undrawn |
 
 `SPECT_VIA_DESCRIBES` says which types are the system's: one read through a
-Gaia source another star holds too, or AT-HYG's one string per system. Such a
-type compares the primary with the blend it is part of: q is 0.5 where both
-sides wear it, and off by the companion's light where the primary has its own.
+Gaia source another star holds too. Such a type compares the primary with the
+blend it is part of: q is 0.5 where both sides wear it, and off by the
+companion's light where the primary has its own.
 Only the secondary's is asked, since a blend's type is mostly its primary's.
 
 Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 195 orbit pairs with

@@ -7,7 +7,7 @@ const DEFAULT = 1 / 3;
 const velocities = { k1Kms: 14.16, k2Kms: 15.39 };
 const mscMasses = { priMsun: 0.36, secMsun: 0.3 };
 const mags = { magPri: 5.1, magSec: 8.8 };
-const systemType = { spect: 'G5V', via: 'athyg' } as const;
+const systemType = { spect: 'G5V', via: 'simbad_source_shared' } as const;
 
 describe('resolveMassRatio', () => {
   it('takes each source in Q_VIA\'s order as the one ahead of it is withdrawn', () => {

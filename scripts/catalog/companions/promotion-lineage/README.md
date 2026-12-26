@@ -46,7 +46,7 @@ B−V are intrinsic), its `params.av` in brightness-colour's format
 (`dustParams`). Their evidence is the outcome
 row's: the photometry is the row's own, and the anchor a Δmag reads is cited
 there. A [no-light](../README.md#no-light-companions) mint's one brightness
-facet is `brightness.no-light`: it has no colour or A_V to name, and no size
+facet is `brightness.unlit`: it has no colour or A_V to name, and no size
 row, since nothing sized it.
 
 Every record promotion sizes or re-sizes also gets rows keyed on its own
@@ -71,8 +71,8 @@ pair's primary that anchors its pair on a record carrying the row's own Gaia
 source, HIP or synthetic key (`isRowStar`) is `promotion.pair-anchor.own-star`, a merge
 into that record: it is the row's star, so a SID keyed on the row's synthetic
 key — the component it named when it was minted on its own — merges into the
-record's. One anchoring on any other record (a shared slot's parent, a
-proper-name match) is `promotion.pair-anchor.other-record`, effect `none`:
+record's. One anchoring on any other record (a shared slot's parent)
+is `promotion.pair-anchor.other-record`, effect `none`:
 nothing says the record is the row's star, so a SID keyed on the row fails
 closed. A keyed mint
 carries its row's synthetic key too, the synth↔component same-as edge
@@ -124,7 +124,7 @@ name:
   list.
 - `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
-`brightness.no-light` (<!-- count:build-catalog/promotion.brightness.no-light -->750<!-- /count -->)
+`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->750<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
 row: each is a pair with a renderable orbit whose companion has no
 per-component light yet. Curating types into

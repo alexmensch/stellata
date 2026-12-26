@@ -6,6 +6,7 @@ import {
 import type { NamedStar } from '../../parse/stars-parse';
 import { resolvePosition } from '../placement/placement';
 import type { MintedIds } from '../identity/row-identity';
+import type { MultiplesTsvRow } from '../multiples-row';
 import type { PairCursor } from '../identity/system-index';
 
 /** (WDS root, canonical component) → the record the walk resolved it to. */
@@ -34,6 +35,13 @@ export class ComponentSlots {
   }
 }
 
+/** The record of `primary`'s parent component, which an inner pair's blended primary stands for; undefined for a top-level letter. */
+export function parentRecordIdx(primary: MultiplesTsvRow, slots: ComponentSlots, minted: MintedIds): number | undefined {
+  const parentTok = parentComponentToken(primary.comp);
+  if (parentTok === null) return undefined;
+  return minted.onSynth(composeSyntheticId(primary.systemId, parentTok)) ?? slots.get(wdsRootOf(primary.systemId), parentTok);
+}
+
 /** Returns the records it moved. */
 export function reHomeInnerPairs(
   groups: Iterable<PairCursor>,
@@ -44,10 +52,7 @@ export function reHomeInnerPairs(
   const moved: NamedStar[] = [];
   for (const cursor of groups) {
     if (cursor.primary === null) continue;
-    const parentTok = parentComponentToken(cursor.primary.comp);
-    if (parentTok === null) continue;
-    const parentIdx = minted.onSynth(composeSyntheticId(cursor.primary.systemId, parentTok))
-      ?? slots.get(wdsRootOf(cursor.primary.systemId), parentTok);
+    const parentIdx = parentRecordIdx(cursor.primary, slots, minted);
     if (parentIdx === undefined) continue;
     const parentStar = starAt(parentIdx);
     const parentAnchor = { x: parentStar.x, y: parentStar.y, z: parentStar.z };

@@ -14,11 +14,9 @@ describe('SystemIndex', () => {
     expect(index.findExisting(multiplesRow({ gaiaSourceId: '200', hip: 32349 }))).toBe(1);
   });
 
-  it('matches a cursor primary on HIP even with an unmatched Gaia source, and on a name only at its position', () => {
+  it('matches a cursor primary on HIP even with an unmatched Gaia source', () => {
     const index = new SystemIndex([], [primary, secondary]);
     expect(index.findExistingPrimary(multiplesRow({ gaiaSourceId: '999', hip: 32349, orbitRole: 'primary' }))).toBe(0);
-    expect(index.findExistingPrimary(multiplesRow({ name: 'Sirius', x_pc: 2.6, y_pc: 0, z_pc: 0, orbitRole: 'primary' }))).toBe(0);
-    expect(index.findExistingPrimary(multiplesRow({ name: 'Sirius', x_pc: 2.8, y_pc: 0, z_pc: 0, orbitRole: 'primary' }))).toBeNull();
   });
 
   it('takes the more canonical held primary as the root anchor, and groups rows per system', () => {

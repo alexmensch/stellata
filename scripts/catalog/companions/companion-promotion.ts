@@ -1,6 +1,5 @@
-// Reads data/binaries/multiples.tsv and promotes physical-pair
-// secondaries not in AT-HYG into first-class catalog.bin records.
-// See ./README.md#companion-promotion-from-databinariesmultiplestsv `data/binaries/multiples.tsv`.
+// Promotes the secondaries of multiples.tsv's physical pairs that no manifest record holds.
+// See ./README.md#companion-promotion-from-databinariesmultiplestsv.
 
 import {
   FLAG_BINARY_COMPANION_ONLY,
@@ -54,7 +53,7 @@ import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
-import { ComponentSlots, reHomeInnerPairs } from './post-passes/inner-rehome';
+import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
 } from './post-passes/anchor-dim';
@@ -119,6 +118,9 @@ function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+/** The record the pair's orbit is drawn around (`PromoteRowContext.orbitPrimary`); without one no orbit of the pair can be addressed. */
+export type AnchorRecord = 'lit' | 'no_light' | 'absent';
+
 export interface ImputeContext {
   /** False for a pair-row-primary escape: that row's Δmag spans the SUB-pair
    *  it heads, not the anchor→row separation. */
@@ -127,24 +129,23 @@ export interface ImputeContext {
    *  photometry was reached through the anchor's identifier and IS the
    *  anchor's blend. */
   readonly ownPhotometryIsAnchorBlend: boolean;
-  readonly anchorIsNoLight: boolean;
+  readonly anchor: AnchorRecord;
 }
 
 export const SECONDARY_ROW: ImputeContext = {
-  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchorIsNoLight: false,
+  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchor: 'lit',
 };
 
 // Null means no honest brightness source, and the caller drops the row —
-// except where the pair has a renderable orbit binaries.bin must keep
-// addressing and the row carries only the system's light: that mints a
-// no-light record (README.md#no-light-companions).
+// except where the pair has a primary record and a renderable orbit
+// binaries.bin must keep addressing: that mints a no-light record (README.md#no-light-companions).
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchorIsNoLight }: ImputeContext = SECONDARY_ROW,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchor }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = anchorIsNoLight ? null : primary?.absmag ?? null;
+  const primaryAbsmag = anchor === 'no_light' ? null : primary?.absmag ?? null;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -172,10 +173,7 @@ export function imputeCompanionAbsmag(
     const mv = absmagFromSpectral(spectral);
     if (mv !== null) return { absmag: mv, source: 'spectral' };
   }
-  if (inheritedPhotometry && secondary.absmag !== null
-      && hasRenderableOrbit(secondary)) {
-    return { source: 'no_light' };
-  }
+  if (anchor !== 'absent' && hasRenderableOrbit(secondary)) return { source: 'no_light' };
   if (!anchorDmagApplies && primaryAbsmag !== null) {
     return { absmag: primaryAbsmag, source: 'anchor_collocated' };
   }
@@ -223,20 +221,17 @@ function resolveCompanionSpectral(row: MultiplesTsvRow): ResolvedSpectral {
 }
 
 /** Not display names — the ladder composes those from structure
- *  (`../naming/README.md`). These probe AT-HYG's OWN convention, a name cell
- *  or the anchor's name with the component letter appended, and the index they
- *  hit holds the manifest's `proper` cells alone, so a base composed off a
+ *  (`../naming/README.md`). These probe AT-HYG's OWN convention, the
+ *  anchor's name with the component letter appended, and the index they hit
+ *  holds the manifest's `proper` cells alone, so a base composed off a
  *  Bayer or catalogue designation could never match one. */
 function athygDoubleProbeNames(
   ctx: PromoteRowContext,
   anchorStar: NamedStar | null,
 ): string[] {
-  const { row, anchorPrimaryRow, systemAnchorStar, canonicalComp } = ctx;
+  const { systemAnchorStar, canonicalComp } = ctx;
   if (!canonicalComp) return [];
-  const bases = [
-    row.name, anchorPrimaryRow.name, anchorStar?.printedName ?? '',
-    systemAnchorStar?.printedName ?? '',
-  ].map((b) => b.trim()).filter((b) => b !== '');
+  const bases = [anchorStar?.printedName ?? '', systemAnchorStar?.printedName ?? ''].map((b) => b.trim()).filter((b) => b !== '');
   return [...new Set(bases.map((base) => `${base} ${canonicalComp}`))];
 }
 
@@ -266,6 +261,8 @@ interface PromoteRowContext {
   /** Catalog NamedStar of the local anchor primary; null when it never made it
    *  into the catalog. */
   anchorStar: NamedStar | null;
+  /** `anchorStar`, else the primary's parent component, which the runtime re-homes the pair onto. */
+  orbitPrimary: NamedStar | null;
   /** Catalog NamedStar of the WDS-root system primary — the inheritance source
    *  when the local anchor is unresolved (δ Vel CD's local primary C never
    *  promotes). */
@@ -372,6 +369,11 @@ function registerExistingMemberForAnchorDim(
   });
 }
 
+function anchorRecord(star: NamedStar | null): AnchorRecord {
+  if (star === null) return 'absent';
+  return isNoLight(star) ? 'no_light' : 'lit';
+}
+
 function isNoLight(star: NamedStar | null): boolean {
   return star !== null && !recordHasLight(star.flags);
 }
@@ -444,7 +446,7 @@ function recurateExistingMember(
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
-    ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
+    ...SECONDARY_ROW, anchor: anchorRecord(ctx.orbitPrimary),
   });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecuration(imputed)) {
@@ -598,7 +600,7 @@ function promoteRow(
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
-    anchorIsNoLight: isNoLight(anchorStar),
+    anchor: anchorRecord(ctx.orbitPrimary),
   });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
@@ -853,6 +855,8 @@ function walkCursors(
     }
     if (primaryCatalogIdx !== null) slots.claimByPrimary(cursorRoot, cursor.primary.comp, primaryCatalogIdx);
     if (isNoLight(anchorStar)) noLightAnchors++;
+    const parentIdx = parentRecordIdx(cursor.primary, slots, state.minted);
+    const orbitPrimary = anchorStar ?? (parentIdx === undefined ? null : starAt(parentIdx));
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -879,6 +883,7 @@ function walkCursors(
           row,
           anchorPrimaryRow: cursor.primary,
           anchorStar,
+          orbitPrimary,
           systemAnchorStar: rootAnchor?.star ?? null,
           anchorCatalogIdx: primaryCatalogIdx,
           position: resolved,
@@ -942,6 +947,7 @@ function promoteCursorPrimary(
       row: primary,
       anchorPrimaryRow: anchor.primaryRow,
       anchorStar: anchor.star,
+      orbitPrimary: anchor.star,
       systemAnchorStar: anchor.star,
       anchorCatalogIdx: anchor.catalogIdx,
       position,

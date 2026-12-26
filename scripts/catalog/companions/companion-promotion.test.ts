@@ -98,13 +98,13 @@ describe('parseMultiplesTsv', () => {
   it('parses a row and its Stage 6 anchor offset', () => {
     const [r] = parseMultiplesTsv(tsv({
       system_id: 'WDS-X-AB', comp: 'A', hip: '12345', gaia_source_id: '1234567890123456',
-      x_pc: '1.0', absmag: '5.50', spect: 'G2V', photometry_via: 'athyg', orbit_role: 'primary',
+      x_pc: '1.0', absmag: '5.50', spect: 'G2V', photometry_via: 'printed_hip', orbit_role: 'primary',
       sep_arcsec: '7.123', pa_deg: '265.45', dmag: '0.85',
       anchor_sep_arcsec: '3.500', anchor_pa_deg: '114.00', anchor_comp: 'Aa', mag_pri: '1.25', mag_sec: '1.55',
     }));
     expect(r).toMatchObject({
       systemId: 'WDS-X-AB', comp: 'A', hip: 12345, gaiaSourceId: '1234567890123456', x_pc: 1.0,
-      absmag: 5.5, spect: 'G2V', photometryVia: 'athyg', orbitRole: 'primary',
+      absmag: 5.5, spect: 'G2V', photometryVia: 'printed_hip', orbitRole: 'primary',
       sepArcsec: 7.123, paDeg: 265.45, dmag: 0.85, anchorComp: 'Aa', magPri: 1.25, magSec: 1.55,
     });
     expect(r.anchorOffset).toEqual({ kind: 'offset', offset: polarToTangent(3.5, 114.0) });
@@ -168,7 +168,7 @@ describe('imputeCompanionAbsmag', () => {
   it('uses the secondary own absmag when photometry is its own', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: 11.18, dmag: 9.7,
-      photometryVia: 'athyg',
+      photometryVia: 'printed_hip',
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN);
     expect(litAbsmag(r)).toBe(11.18);
@@ -223,30 +223,45 @@ describe('imputeCompanionAbsmag', () => {
     const sec = multiplesRow({
       comp: '2', absmag: -0.112, dmag: null,
       photometryVia: 'system_inherited',
-      spectVia: 'athyg', spect: 'B8V',
+      spectVia: 'simbad_source_shared', spect: 'B8V',
       ...ORBIT_ELEMENTS,
     });
     expect(imputeCompanionAbsmag(sec, primary, classifyFromSimbad('B8V')!)).toEqual({ source: 'no_light' });
+  });
+
+  it('keeps an orbital pair nothing lights as a no-light companion too (10444-6000 Aa2)', () => {
+    const unlit = multiplesRow({ comp: 'Aa2', absmag: null, dmag: null, photometryVia: 'none', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(unlit, { ...primary, absmag: null }, SPECTRAL_UNKNOWN)).toEqual({ source: 'no_light' });
+  });
+
+  it('drops an unlit companion whose primary is no record, its orbit unaddressable (05353-0524 Ab)', () => {
+    const unlit = multiplesRow({ comp: 'Ab', absmag: null, dmag: null, photometryVia: 'none', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(unlit, { ...primary, absmag: null }, SPECTRAL_UNKNOWN, { ...SECONDARY_ROW, anchor: 'absent' })).toBeNull();
+  });
+
+  it('makes a blend-lit escape row with an orbit unlit, never its anchor\'s twin', () => {
+    const blend = multiplesRow({ comp: 'B', absmag: -3.77, dmag: null, photometryVia: 'printed_hip', ...ORBIT_ELEMENTS });
+    expect(imputeCompanionAbsmag(blend, primary, SPECTRAL_UNKNOWN, { ...ESCAPE_ROW, ownPhotometryIsAnchorBlend: true })).toEqual({ source: 'no_light' });
   });
 
   it('drops the invented twin when the pair has no renderable orbit', () => {
     const sec = multiplesRow({
       comp: 'B', absmag: -5.47, dmag: null,
       photometryVia: 'system_inherited',
-      spectVia: 'athyg', spect: 'M2Ia',
+      spectVia: 'simbad_source_shared', spect: 'M2Ia',
     });
     expect(
       imputeCompanionAbsmag(sec, primary, classifyFromSimbad('M2Ia')!),
     ).toBeNull();
   });
 
-  it('inherited spect (athyg) never routes through the spectral branch', () => {
+  it('a system\'s spect never routes through the spectral branch', () => {
     // The M2Ia string is the PRIMARY's class; deriving M_V from it
     // would re-mint the twin through the calibration table.
     const sec = multiplesRow({
       comp: 'B', absmag: null, dmag: null,
       photometryVia: 'none',
-      spectVia: 'athyg', spect: 'M2Ia',
+      spectVia: 'simbad_source_shared', spect: 'M2Ia',
     });
     expect(
       imputeCompanionAbsmag(sec, primary, classifyFromSimbad('M2Ia')!),
@@ -268,7 +283,7 @@ describe('imputeCompanionAbsmag', () => {
 
   it('pair-row-primary escape still prefers the row own absmag when present', () => {
     const sec = multiplesRow({
-      comp: 'B', absmag: 8.0, dmag: 1.64, photometryVia: 'athyg',
+      comp: 'B', absmag: 8.0, dmag: 1.64, photometryVia: 'printed_hip',
     });
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN, ESCAPE_ROW);
     expect(r?.source).toBe('own');
@@ -276,7 +291,7 @@ describe('imputeCompanionAbsmag', () => {
   });
 
   describe('off a no-light anchor', () => {
-    const NO_LIGHT_ANCHOR = { ...SECONDARY_ROW, anchorIsNoLight: true } as const;
+    const NO_LIGHT_ANCHOR = { ...SECONDARY_ROW, anchor: 'no_light' } as const;
 
     it('reads no Δmag off it, falling to the row own WDS magnitude', () => {
       const sec = multiplesRow({
@@ -303,11 +318,11 @@ describe('a no-light companion (53 Aqr Ab)', () => {
   const rows = () => [
     multiplesRow({
       systemId: '22265-1645-AB', orbitRole: 'primary', comp: 'A', hip: 110778,
-      x_pc: 0, y_pc: 0, z_pc: 19.9, distPc: 19.9, absmag: 3.94, spect: 'G1V', photometryVia: 'athyg',
+      x_pc: 0, y_pc: 0, z_pc: 19.9, distPc: 19.9, absmag: 3.94, spect: 'G1V', photometryVia: 'printed_hip',
     }),
     multiplesRow({
       systemId: '22265-1645-AB', orbitRole: 'secondary', comp: 'B', absmag: 3.94, dmag: null, spect: 'G1V',
-      spectVia: 'athyg', distPc: 19.9, sepArcsec: 1.3, paDeg: 90, photometryVia: 'system_inherited',
+      spectVia: 'simbad_source_shared', distPc: 19.9, sepArcsec: 1.3, paDeg: 90, photometryVia: 'system_inherited',
       ...ORBIT_ELEMENTS,
     }),
   ];
@@ -322,7 +337,7 @@ describe('a no-light companion (53 Aqr Ab)', () => {
     expect([b.absmag, b.ci, b.physicalRadius].every(Number.isNaN)).toBe(true);
     expect(b.spectral).toEqual(SPECTRAL_UNKNOWN);
     expect(b.spectDisplay).toBeNull();
-    expect(codes['promotion.brightness.no-light']).toBe(1);
+    expect(codes['promotion.brightness.unlit']).toBe(1);
     expect(codes['promotion.colour.none']).toBe(0);
     expect(codes['promotion.dust.edenhofer2024.not-applied']).toBe(0);
     expect(codes['promotion.size.mint']).toBe(0);
@@ -340,7 +355,7 @@ describe('a pair anchored on a no-light record', () => {
   const rows = () => [
     multiplesRow({
       systemId: '06451-1643-AB', orbitRole: 'primary', comp: 'A', hip: 32349,
-      x_pc: 0, y_pc: 0, z_pc: 2.637, distPc: 2.637, absmag: 1.45, photometryVia: 'athyg',
+      x_pc: 0, y_pc: 0, z_pc: 2.637, distPc: 2.637, absmag: 1.45, photometryVia: 'printed_hip',
     }),
     multiplesRow({
       systemId: '06451-1643-AB', orbitRole: 'secondary', comp: 'B', absmag: 1.45, dmag: 2,
@@ -404,7 +419,7 @@ describe('imputeCompanionAbsmag wds_mag tier', () => {
 
   it('anchor-blend own photometry is skipped when flagged (escape with inherited ids)', () => {
     const row = multiplesRow({
-      orbitRole: 'primary', photometryVia: 'athyg', absmag: -3.77,
+      orbitRole: 'primary', photometryVia: 'printed_hip', absmag: -3.77,
       magPri: 1.55, distPc: 100,
     });
     const out = imputeCompanionAbsmag(row, null, SPECTRAL_UNKNOWN, { ...ESCAPE_ROW, ownPhotometryIsAnchorBlend: true });
@@ -421,7 +436,7 @@ describe('a deferred record shipped as its companion', () => {
     multiplesRow({
       systemId: '05123-0212-Aa,Ab', comp: 'Aa', hip: 24000, gaiaSourceId: '3214697293514063000',
       x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100, absmag: 2.0, spect: 'B9',
-      source: 'athyg', photometryVia: 'athyg', orbitRole: 'primary', sepArcsec: 2.0, paDeg: 90, dmag: 1.5,
+      photometryVia: 'printed_hip', orbitRole: 'primary', sepArcsec: 2.0, paDeg: 90, dmag: 1.5,
     }),
     multiplesRow({
       systemId: '05123-0212-Aa,Ab', comp: 'Ab', gaiaSourceId: '3214697293514063616', hip: abHip,
@@ -474,7 +489,7 @@ describe('a pair whose two ends resolve to one record', () => {
       systemId: '01398-5612-AB', comp: 'A', hip: 7751,
       gaiaSourceId: '4911306239828325760',
       x_pc: 8, y_pc: 0, z_pc: 0, distPc: 8, absmag: 6.232, spect: 'K1',
-      source: 'athyg', photometryVia: 'athyg', orbitRole: 'primary',
+      photometryVia: 'printed_hip', orbitRole: 'primary',
       sepArcsec: 11.3, paDeg: 185.0, dmag: 0.12,
     }),
     multiplesRow({
@@ -536,8 +551,8 @@ describe('anchor flux dimming', () => {
     multiplesRow({
       systemId: 'WDS-9-AB', comp: 'A', hip: 7777,
       x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
-      absmag: 1.0, name: 'Blendy', source: 'athyg',
-      photometryVia: 'athyg',
+      absmag: 1.0,
+      photometryVia: 'printed_hip',
       astrometryVia: 'gaia_5p', orbitRole: 'primary',
       sepArcsec: 5.0, paDeg: 90.0, dmag, magPri: 1.0, magSec,
     }),
@@ -623,8 +638,8 @@ describe('anchor flux dimming', () => {
       systemId: '02572-2458-AB', comp: 'A', hip: 13772,
       gaiaSourceId: '5076269164798851712',
       x_pc: distPc, y_pc: 0, z_pc: 0, distPc,
-      absmag: 0, name: 'Gaian', source: 'athyg',
-      photometryVia: 'athyg',
+      absmag: 0,
+      photometryVia: 'printed_hip',
       astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
       sepArcsec: 0.1, paDeg: 110.0, dmag: magSec - magPri, magPri, magSec,
     }),
@@ -756,8 +771,8 @@ describe('anchor flux dimming', () => {
       multiplesRow({
         systemId: 'WDS-9-AB', comp: 'A', hip: 7777,
         x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
-        absmag: 1.0, name: 'Blendy', source: 'athyg',
-        photometryVia: 'athyg',
+        absmag: 1.0,
+        photometryVia: 'printed_hip',
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 5.0, paDeg: 90.0,
       }),
@@ -775,8 +790,8 @@ describe('anchor flux dimming', () => {
         multiplesRow({
           systemId: 'WDS-9-AD', comp: 'A', hip: 7777,
           x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
-          absmag: 1.0, name: 'Blendy', source: 'athyg',
-          photometryVia: 'athyg',
+          absmag: 1.0,
+          photometryVia: 'printed_hip',
           astrometryVia: 'gaia_5p', orbitRole: 'primary',
           sepArcsec: 9.0, paDeg: 45.0,
         }),
@@ -813,7 +828,7 @@ describe('anchor flux dimming', () => {
     const rows = solveRows(
       // B: own gaia + own photometry — independent brightness.
       {
-        gaiaSourceId: '999900001111', photometryVia: 'athyg',
+        gaiaSourceId: '999900001111', photometryVia: 'printed_hip',
         absmag: 3.0, dmag: 1.0, magPri: 2.0, magSec: 3.0,
       },
       // D: identifier-less synth, blend-relative brightness.
@@ -833,7 +848,7 @@ describe('anchor flux dimming', () => {
     const blend = blendMag(2.0, 12.0); // differs from magPri by ~1e-4 mag
     const anchor = blendAnchor({ absmag: blend });
     const rows = solveRows({
-      gaiaSourceId: '999900001111', photometryVia: 'athyg',
+      gaiaSourceId: '999900001111', photometryVia: 'printed_hip',
       absmag: 12.0, dmag: 10.0, magPri: 2.0, magSec: 12.0,
     });
     rows[0].absmag = blend;
@@ -1279,13 +1294,13 @@ describe('companionCi', () => {
 
   it('uses row.ci when the secondary carries its own photometry', () => {
     const sec = multiplesRow({
-      comp: 'B', ci: 1.42, photometryVia: 'athyg',
+      comp: 'B', ci: 1.42, photometryVia: 'printed_hip',
     });
     expect(companionCi(sec, mDwarfInfo, 0)).toEqual({ value: 1.42, via: 'own' });
   });
 
   it('de-reddens only an observed colour', () => {
-    const own = multiplesRow({ comp: 'B', ci: 1.42, photometryVia: 'athyg' });
+    const own = multiplesRow({ comp: 'B', ci: 1.42, photometryVia: 'printed_hip' });
     const inherited = multiplesRow({ comp: 'B', ci: 0.009, photometryVia: 'system_inherited' });
     expect(companionCi(own, mDwarfInfo, 0.31).value).toBeCloseTo(1.42 - 0.31 / R_V, 12);
     expect(companionCi(inherited, mDwarfInfo, 0.31)).toEqual(companionCi(inherited, mDwarfInfo, 0));
@@ -1371,7 +1386,7 @@ describe('promoteCompanions build-time de-extinction', () => {
 
   it('de-extincts observed absmag and de-reddens the row’s own ci', () => {
     const observed: MultiplesRowOverrides = {
-      photometryVia: 'athyg', absmag: 3.0, ci: 0.5, spect: '', dmag: null,
+      photometryVia: 'printed_hip', absmag: 3.0, ci: 0.5, spect: '', dmag: null,
     };
     const { star: withGrid, codes } = promoteAt(grid, observed);
     const { star: noGrid } = promoteAt(TRANSPARENT_DUST, observed);
@@ -1416,8 +1431,7 @@ describe('promoteCompanions', () => {
         hip: 32349, gaiaSourceId: null,
         x_pc: -0.494399, y_pc: 2.476801, z_pc: -0.758367, distPc: 2.637,
         absmag: 1.45, ci: 0.01, spect: 'A0mA1Va',
-        name: 'Sirius',
-        source: 'athyg', astrometryVia: 'hip2_long_baseline',
+        astrometryVia: 'hip2_long_baseline',
         spectVia: 'simbad',
         orbitRole: 'primary',
         sepArcsec: 11.1, paDeg: 59.0, sepPaEpochJd: 2460311.0,
@@ -1428,8 +1442,7 @@ describe('promoteCompanions', () => {
         hip: 32349, gaiaSourceId: '2947050466531873024',
         x_pc: -0.494399, y_pc: 2.476801, z_pc: -0.758367, distPc: 2.637,
         absmag: 1.45, ci: 0.01, spect: 'DA1.9',
-        name: 'Sirius',
-        source: 'athyg', astrometryVia: 'hip2_long_baseline',
+        astrometryVia: 'hip2_long_baseline',
         spectVia: 'simbad',
         photometryVia: 'system_inherited',
         orbitRole: 'secondary',
@@ -1510,7 +1523,7 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'PAIR-AB', comp: 'A', gaiaSourceId: 'A',
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'PairA',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary',
       }),
       multiplesRow({
@@ -1551,7 +1564,7 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'FOM-AC', comp: 'A', gaiaSourceId: 'A',
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Fomalhaut',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary',
       }),
       multiplesRow({
@@ -1582,7 +1595,7 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'FOM-AC', comp: 'A', gaiaSourceId: 'A',
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Fomalhaut',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary',
       }),
       multiplesRow({
@@ -1612,13 +1625,13 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'TST2-AC', comp: 'A', hip: 111, gaiaSourceId: '1000',
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Anchor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary', sepArcsec: 5.0, paDeg: 90, sepPaEpochJd: 2451545,
       }),
       multiplesRow({
         systemId: 'TST2-AC', comp: 'C', hip: 222, gaiaSourceId: '2000',
         x_pc: 10.001, y_pc: 0, z_pc: 0, distPc: 10,
-        absmag: 4.0, photometryVia: 'athyg',
+        absmag: 4.0, photometryVia: 'printed_hip',
         orbitRole: 'secondary', sepArcsec: 5.0, paDeg: 90,
         sepPaEpochJd: 2451545,
       }),
@@ -1641,24 +1654,24 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'TST-AB', comp: 'A', hip: 500, gaiaSourceId: GA,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary', sepArcsec: 5.0, paDeg: 90, sepPaEpochJd: 2451545,
       }),
       multiplesRow({
         systemId: 'TST-AB', comp: 'B', hip: 500, gaiaSourceId: GA,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         photometryVia: 'system_inherited',
         orbitRole: 'secondary', sepArcsec: 5.0, paDeg: 90, sepPaEpochJd: 2451545, dmag: 1.0,
       }),
       multiplesRow({
         systemId: 'TST-Ba,Bb', comp: 'Ba', hip: 500, gaiaSourceId: GA,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary', sepArcsec: 0,
         pDays: 2.9, tJd: 2451545, e: 0, aAU: 0.05, omegaRad: 3.14, q: 0.14,
       }),
       multiplesRow({
         systemId: 'TST-Ba,Bb', comp: 'Bb', hip: 500, gaiaSourceId: GA,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         photometryVia: 'system_inherited',
         orbitRole: 'secondary', sepArcsec: 0, dmag: 1.0,
         pDays: 2.9, tJd: 2451545, e: 0, aAU: 0.05, omegaRad: 3.14, q: 0.14,
@@ -1691,25 +1704,25 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'CAS-AC', comp: 'A', hip: 500, gaiaSourceId: GA_A,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary', sepArcsec: 70, paDeg: 160, sepPaEpochJd: 2451545,
       }),
       multiplesRow({
         systemId: 'CAS-AC', comp: 'C', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         absmag: 9.0, ci: 1.4, spect: 'M0.5Ve', spectVia: 'simbad',
-        photometryVia: 'athyg', orbitRole: 'secondary',
+        photometryVia: 'printed_hip', orbitRole: 'secondary',
         sepArcsec: 70, paDeg: 160, sepPaEpochJd: 2451545, dmag: 7.4,
       }),
       multiplesRow({
         systemId: 'CAS-Ca,Cb', comp: 'Ca', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         absmag: 9.0, orbitRole: 'primary', sepArcsec: 0,
         pDays: 2.9, tJd: 2451545, e: 0, aAU: 0.05, omegaRad: 3.14, q: 0.5,
       }),
       multiplesRow({
         systemId: 'CAS-Ca,Cb', comp: 'Cb', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         spect: 'M1Ve', spectVia: 'curated',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0, dmag: 1.0,
@@ -1737,26 +1750,26 @@ describe('promoteCompanions', () => {
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
         systemId: 'CAS-AC', comp: 'A', hip: 500, gaiaSourceId: GA_A,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: 'Castor',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         orbitRole: 'primary', sepArcsec: 70, paDeg: 160, sepPaEpochJd: 2451545,
       }),
       multiplesRow({
         systemId: 'CAS-AC', comp: 'C', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         absmag: COMBINED, ci: 1.4, spect: 'M0.5Ve', spectVia: 'simbad',
         photometryVia: 'gaia_riello', orbitRole: 'secondary',
         sepArcsec: 70, paDeg: 160, sepPaEpochJd: 2451545, dmag: 7.4,
       }),
       multiplesRow({
         systemId: 'CAS-Ca,Cb', comp: 'Ca', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         absmag: COMBINED, spect: 'M0.5Ve', spectVia: 'simbad',
         photometryVia: 'gaia_riello', orbitRole: 'primary', sepArcsec: 0,
         pDays: 0.814, tJd: 2451545, e: 0, aAU: 0.017, omegaRad: 3.14, q: 0.5,
       }),
       multiplesRow({
         systemId: 'CAS-Ca,Cb', comp: 'Cb', hip: null, gaiaSourceId: GA_C,
-        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10, name: '',
+        x_pc: 10, y_pc: 0, z_pc: 0, distPc: 10,
         absmag: COMBINED, spect: 'M0.5Ve', spectVia: 'simbad',
         photometryVia: 'gaia_riello', orbitRole: 'secondary', sepArcsec: 0,
         pDays: 0.814, tJd: 2451545, e: 0, aAU: 0.017, omegaRad: 3.14, q: 0.5,
@@ -1827,9 +1840,8 @@ describe('promoteCompanions', () => {
         hip: 14576, gaiaSourceId: null,
         x_pc: 14.189408, y_pc: 15.238769, z_pc: 18.072089, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        name: 'Algol', source: 'athyg',
-        astrometryVia: 'hip2_long_baseline', spectVia: 'athyg',
-        photometryVia: 'athyg', orbitRole: 'primary',
+        astrometryVia: 'hip2_long_baseline', spectVia: 'simbad_source_shared',
+        photometryVia: 'printed_hip', orbitRole: 'primary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
       }),
       multiplesRow({
@@ -1837,8 +1849,7 @@ describe('promoteCompanions', () => {
         hip: null, gaiaSourceId: null,
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        name: '', source: 'athyg',
-        astrometryVia: 'athyg_position', spectVia: 'athyg',
+        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
         ...ORBIT_ELEMENTS,
@@ -2010,9 +2021,8 @@ describe('promoteCompanions', () => {
         hip: 14576, gaiaSourceId: null,
         x_pc: 14.189408, y_pc: 15.238769, z_pc: 18.072089, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        name: 'Algol', source: 'athyg',
-        astrometryVia: 'hip2_long_baseline', spectVia: 'athyg',
-        photometryVia: 'athyg', orbitRole: 'primary',
+        astrometryVia: 'hip2_long_baseline', spectVia: 'simbad_source_shared',
+        photometryVia: 'printed_hip', orbitRole: 'primary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
       }),
@@ -2023,8 +2033,7 @@ describe('promoteCompanions', () => {
         // far above strict equality.
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        name: '', source: 'athyg',
-        astrometryVia: 'athyg_position', spectVia: 'athyg',
+        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
@@ -2057,7 +2066,7 @@ describe('promoteCompanions', () => {
       orbitRole: 'primary', comp: 'A',
       hip: 32349, gaiaSourceId: null,
       x_pc: 0, y_pc: 0, z_pc: 2.637, distPc: 2.637,
-      absmag: 1.45, name: 'Test',
+      absmag: 1.45,
       astrometryVia: 'gaia_5p',
     });
     const secondaryRow = multiplesRow({
@@ -2066,8 +2075,8 @@ describe('promoteCompanions', () => {
       // 50 AU from primary on z → above the 10 AU tolerance, should win.
       x_pc: 0, y_pc: 0, z_pc: 2.637 + 50 / 206264.80624709636,
       distPc: 2.637, absmag: 11.5, ci: 0.0, spect: 'M5V',
-      name: 'Test', astrometryVia: 'gaia_5p',
-      photometryVia: 'athyg',
+      astrometryVia: 'gaia_5p',
+      photometryVia: 'printed_hip',
     });
     const existing = makeStar({
       x: 0, y: 0, z: 2.637, absmag: 1.45, hip: 32349, printedName: 'Test',
@@ -2142,7 +2151,7 @@ describe('promoteCompanions', () => {
       multiplesRow({
         systemId: '05359+3530-BC', comp: 'C', hip: null,
         x_pc: 1500, y_pc: 0, z_pc: 0, distPc: 1500, absmag: null,
-        source: 'wds', astrometryVia: 'system_inherited', orbitRole: 'secondary',
+        astrometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 300.0, paDeg: 90.0, dmag: 2.5,
       }),
     ];
@@ -2168,7 +2177,7 @@ describe('promoteCompanions', () => {
       multiplesRow({
         systemId: 'TEST-AB', comp: 'B', hip: null,
         x_pc: 0, y_pc: 0, z_pc: 2.637, distPc: 2.637, absmag: null,
-        source: 'wds', astrometryVia: 'system_inherited', orbitRole: 'secondary',
+        astrometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 300.0, paDeg: 90.0, dmag: 2.5,
       }),
     ];
@@ -2188,9 +2197,7 @@ describe('promoteCompanions', () => {
     });
     const rows = siriusRows();
     rows[0].hip = 55203;
-    rows[0].name = 'Testar';
     rows[1].hip = null;
-    rows[1].name = '';
     expect(() => promoteCompanions(rows, enterPhase('named', [primaryStar, athygB]), inputs()))
       .toThrow(/spine:2 \("Testar B"\) sits bit-identically on its anchor spine:1/);
   });
@@ -2255,7 +2262,7 @@ describe('promoteCompanions', () => {
         systemId: '08447-5443-AB', comp: 'A',
         gaiaSourceId: null, hip: 42913,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
-        absmag: -0.033, name: 'Alsephina', source: 'athyg',
+        absmag: -0.033,
         astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
         sepArcsec: 1.1, paDeg: 185.0, sepPaEpochJd: 2459945.75, dmag: 3.58,
       }),
@@ -2264,7 +2271,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: '5317053587002655872', hip: null,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
         absmag: 2.467, ci: 0.77, spect: 'G8',
-        photometryVia: 'none', name: '',
+        photometryVia: 'none',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 5.6, paDeg: 86.0, sepPaEpochJd: 2457023.75, dmag: 2.5,
       }),
@@ -2290,7 +2297,7 @@ describe('promoteCompanions', () => {
         systemId: 'test-0000-AB', comp: 'A',
         gaiaSourceId: 'g_anchor_a', hip: 12345,
         x_pc: 10.0, y_pc: 0.0, z_pc: 0.0, distPc: 10.0,
-        absmag: 4.0, name: 'Testar', source: 'athyg',
+        absmag: 4.0,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 2.0, paDeg: 45.0, sepPaEpochJd: 2460000.0, dmag: 1.0,
       }),
@@ -2298,8 +2305,8 @@ describe('promoteCompanions', () => {
         systemId: 'test-0000-CD', comp: 'C',
         gaiaSourceId: 'g_pair_c', hip: null,
         x_pc: 10.001, y_pc: 0.0005, z_pc: 0.0, distPc: 10.001,
-        absmag: 6.0, ci: 0.9, spect: 'K3V', name: '',
-        photometryVia: 'athyg',
+        absmag: 6.0, ci: 0.9, spect: 'K3V',
+        photometryVia: 'printed_hip',
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 3.0, paDeg: 90.0, sepPaEpochJd: 2460000.0, dmag: 2.0,
       }),
@@ -2325,14 +2332,14 @@ describe('promoteCompanions', () => {
         systemId: '08447-5443-AB', comp: 'A',
         gaiaSourceId: null, hip: 42913,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
-        absmag: -0.033, name: 'Alsephina', source: 'athyg',
+        absmag: -0.033,
         astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
       }),
       multiplesRow({
         systemId: '08447-5443-CD', comp: 'C',
         gaiaSourceId: '5317053587002655872', hip: null,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
-        absmag: 2.467, ci: 0.77, spect: 'G8', name: '',
+        absmag: 2.467, ci: 0.77, spect: 'G8',
         photometryVia: 'none', astrometryVia: 'system_inherited',
         orbitRole: 'primary',
       }),
@@ -2340,7 +2347,7 @@ describe('promoteCompanions', () => {
         systemId: '08447-5443-CD', comp: 'D',
         gaiaSourceId: '5317053587001807104', hip: null,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
-        absmag: 5.90, ci: 0.845, spect: 'K0', name: '',
+        absmag: 5.90, ci: 0.845, spect: 'K0',
         photometryVia: 'none', astrometryVia: 'system_inherited',
         orbitRole: 'secondary',
         sepArcsec: 6.0, paDeg: 100.0, sepPaEpochJd: 2457023.75, dmag: 3.4,
@@ -2421,21 +2428,21 @@ describe('promoteCompanions', () => {
         systemId: '20591+0418-AB', comp: 'A',
         gaiaSourceId: null, hip: 103569,
         x_pc: 30.0, y_pc: 40.0, z_pc: 10.0, distPc: 54.08,
-        absmag: 1.5, name: 'Eps Equ', source: 'athyg',
+        absmag: 1.5,
         astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
       }),
       multiplesRow({
         systemId: '20591+0418-BC', comp: 'B',
         gaiaSourceId: null, hip: 103571,
         x_pc: 30.01, y_pc: 40.01, z_pc: 10.0, distPc: 55.04,
-        absmag: 5.0, name: '', source: 'wds',
+        absmag: 5.0,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
       }),
       multiplesRow({
         systemId: '20591+0418-BC', comp: 'C',
         gaiaSourceId: '1731592451377571712', hip: null,
         x_pc: 30.01, y_pc: 40.01, z_pc: 10.0, distPc: 55.04,
-        absmag: 6.5, ci: 0.5, spect: 'F5', name: '',
+        absmag: 6.5, ci: 0.5, spect: 'F5',
         photometryVia: 'none', astrometryVia: 'system_inherited',
         orbitRole: 'secondary',
         sepArcsec: 10.0, paDeg: 200.0, sepPaEpochJd: 2457023.75, dmag: 1.5,
@@ -2467,7 +2474,7 @@ describe('promoteCompanions', () => {
         systemId: '04153-0739-A,BC', comp: 'A',
         gaiaSourceId: '3195919528989223040', hip: 19849,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
-        absmag: 5.931, name: 'Keid', source: 'athyg',
+        absmag: 5.931,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 83.2, paDeg: 108.0, sepPaEpochJd: 2460311.0, dmag: 5.7,
       }),
@@ -2486,7 +2493,7 @@ describe('promoteCompanions', () => {
         systemId: '04153-0739-AC', comp: 'A',
         gaiaSourceId: '3195919528989223040', hip: 19849,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
-        absmag: 5.931, name: 'Keid', source: 'athyg',
+        absmag: 5.931,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 77.9, paDeg: 98.0, sepPaEpochJd: 2460311.0, dmag: 6.74,
       }),
@@ -2506,7 +2513,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: '3195919254111315712', hip: null,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
         absmag: null, ci: 0.0, spect: 'DA2.9',
-        photometryVia: 'none', spectVia: 'simbad', name: '',
+        photometryVia: 'none', spectVia: 'simbad',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 7.7, paDeg: 327.0, sepPaEpochJd: 2460311.0, dmag: 1.64,
         anchorOffset: reached(83.2, 108.0),
@@ -2561,7 +2568,7 @@ describe('promoteCompanions', () => {
         systemId: '04153-0739-A,BC', comp: 'A',
         gaiaSourceId: '3195919528989223040', hip: 19849,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
-        absmag: 5.931, name: 'Keid', source: 'athyg',
+        absmag: 5.931,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 83.2, paDeg: 108.0, sepPaEpochJd: 2460311.0, dmag: 5.7,
       }),
@@ -2580,7 +2587,7 @@ describe('promoteCompanions', () => {
         systemId: '04153-0739-AC', comp: 'A',
         gaiaSourceId: '3195919528989223040', hip: 19849,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
-        absmag: 5.931, name: 'Keid', source: 'athyg',
+        absmag: 5.931,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 77.9, paDeg: 98.0, sepPaEpochJd: 2460311.0, dmag: 6.74,
       }),
@@ -2590,7 +2597,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: '3195919254111315712', hip: null,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
         absmag: 11.0, ci: 0.0, spect: 'DA2.9',
-        photometryVia: 'athyg', name: '',
+        photometryVia: 'printed_hip',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 7.7, paDeg: 327.0, sepPaEpochJd: 2460311.0, dmag: 1.64,
         anchorOffset: reached(83.2, 108.0),
@@ -2611,7 +2618,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: '3195919254111315712', hip: null,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
         absmag: 11.0, ci: 0.0, spect: 'DA2.9',
-        photometryVia: 'athyg', name: '',
+        photometryVia: 'printed_hip',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 521.0, paDeg: 29.0, sepPaEpochJd: 2457389.0, dmag: 3.09,
         anchorOffset: reached(83.2, 108.0),
@@ -2659,7 +2666,7 @@ describe('promoteCompanions', () => {
         anchorComp: 'A',
         systemId: '12266-6306-AC', comp: 'A', hip: 60718,
         x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100,
-        absmag: -3.77, name: 'Acrux', source: 'athyg',
+        absmag: -3.77,
         astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
         sepArcsec: 90.1, paDeg: 202.0, dmag: 3.2,
       }),
@@ -2678,7 +2685,7 @@ describe('promoteCompanions', () => {
         systemId: '12266-6306-BC', comp: 'B', hip: 60718,
         x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100,
         absmag: -3.77, ci: -0.2, spect: 'B1V',
-        photometryVia: 'athyg', spectVia: 'simbad',
+        photometryVia: 'printed_hip', spectVia: 'simbad',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 88.4, paDeg: 204.0, dmag: 2.1,
         anchorOffset: reached(3.5, 114.0),
@@ -2706,7 +2713,7 @@ describe('promoteCompanions', () => {
     expect(sepAu).toBeGreaterThan(300);
     expect(sepAu).toBeLessThan(400);
     expect(codes['promotion.dropped.collocated-primary']).toBe(0);
-    // B's row claims athyg photometry, but that AT-HYG magnitude was
+    // B's row claims its own photometry, but that magnitude was
     // reached through A's shared HIP — it is the pair's BLEND (−3.77).
     // The escape takes B's own WDS V=1.55 at the 100 pc system distance
     // instead: M = 1.55 − 5·log₁₀(10) = −3.45. And A dims by B's flux so
@@ -2797,14 +2804,14 @@ describe('promoteCompanions', () => {
       multiplesRow({
         systemId: '12266-6306-AC', comp: 'A', hip: 60718,
         x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100,
-        absmag: -3.77, name: 'Acrux', source: 'athyg',
+        absmag: -3.77,
         astrometryVia: 'hip2_long_baseline', orbitRole: 'primary',
         sepArcsec: 90.1, paDeg: 202.0, dmag: 3.2,
       }),
       multiplesRow({
         systemId: '12266-6306-BC', comp: 'B', hip: 60718,
         x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100,
-        absmag: -3.77, photometryVia: 'athyg',
+        absmag: -3.77, photometryVia: 'printed_hip',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 88.4, paDeg: 204.0, dmag: 2.1,
       }),
@@ -2852,7 +2859,7 @@ describe('promoteCompanions', () => {
         systemId: '04153-0739-AC', comp: 'A',
         gaiaSourceId: '3195919528989223040', hip: 19849,
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
-        absmag: 5.931, name: 'Keid', source: 'athyg',
+        absmag: 5.931,
         astrometryVia: 'gaia_5p', orbitRole: 'primary',
         sepArcsec: 77.9, paDeg: 98.0, sepPaEpochJd: 2460311.0, dmag: 6.74,
       }),
@@ -2861,7 +2868,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: null, hip: null,  // no own ID
         x_pc: 2.191467, y_pc: 4.455210, z_pc: -0.668480, distPc: 5.0,
         absmag: 11.0, ci: 0.0, spect: '',
-        photometryVia: 'athyg', name: '',
+        photometryVia: 'printed_hip',
         astrometryVia: 'system_inherited', orbitRole: 'primary',
         sepArcsec: 7.7, paDeg: 327.0, sepPaEpochJd: 2460311.0, dmag: 1.0,
       }),
@@ -3146,7 +3153,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
         systemId: '06451-1643-AB', comp: 'A', hip: 32349,
         x_pc: -0.494207, y_pc: 2.476725, z_pc: -0.758737, distPc: 2.637061,
         absmag: 1.454, spect: 'A0mA1Va', spectVia: 'simbad',
-        photometryVia: 'athyg', orbitRole: 'primary',
+        photometryVia: 'printed_hip', orbitRole: 'primary',
         sepArcsec: 11.1, paDeg: 59.0, dmag: 9.91, magPri: -1.47, magSec: 8.44,
       }),
       multiplesRow({
@@ -3239,7 +3246,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     const b = siriusB();
     const rows = siriusRows();
     Object.assign(rows[1], {
-      dmag: null, magSec: null, spectVia: 'athyg',
+      dmag: null, magSec: null, spectVia: 'simbad_source_shared',
       absmag: 11.4666, photometryVia: 'gaia_riello',
     });
     Object.assign(b, { x: b.x * 1.1, y: b.y * 1.1, z: b.z * 1.1 });

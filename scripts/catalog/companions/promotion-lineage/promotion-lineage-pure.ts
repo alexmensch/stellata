@@ -9,7 +9,7 @@ import {
 } from '../../lineage/lineage-invariant-pure';
 import { sortUtf8, stageRow, type LineageParams, type LineageRow } from '../../lineage/lineage-row-pure';
 import { formatPartition } from '../../../util/counts/tally-pure';
-import { codeEffects, outcomeCode, RETIRED, stageCodes, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
+import { codeEffects, outcomeCode, RETIRED, stageCodes, withParams, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import { AV_PARAM_DECIMALS, dustParams, EDENHOFER_AV_PHRASE } from '../../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from '../../spectral/size-lineage-pure';
@@ -23,10 +23,9 @@ import type { Unsorted } from '../../record/record-phase';
 
 export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_040_000, writeMs: 10_000 };
 
-
 const BRIGHTNESS_CODES = {
   dmag_imputed: 'dmag-imputed', own: 'own', wds_mag: 'wds-mag', spectral: 'spectral',
-  anchor_collocated: 'anchor-collocated', no_light: 'no-light',
+  anchor_collocated: 'anchor-collocated', no_light: 'unlit',
 } as const satisfies Record<CompanionAbsmagSource, string>;
 
 const COLOUR_CODES = {
@@ -39,7 +38,8 @@ const FACET_CODES = {
   'brightness.wds-mag': outcomeCode('The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
   'brightness.spectral': outcomeCode('The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
   'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', RETIRED),
-  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'),
+  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.', 'none', RETIRED),
+  'brightness.unlit': withParams(outcomeCode('The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'), {}),
   'brightness.anchor-collocated': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
   'brightness.blend-split': outcomeCode('The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
   'brightness.anchor-re-split': outcomeCode('The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),
@@ -337,7 +337,7 @@ export function promotionSummary(counts: PromotionCounts, derived: PromotionStat
     + `no-absmag=${c('dropped.no-absmag')}, compound-comp=${c('dropped.compound-comp')}, `
     + `collocated-primary=${c('dropped.collocated-primary')}, anchor-is-component=${c('dropped.anchor-is-component')}); `
     + `absmag spectral-derived=${c('brightness.spectral')}, spect ms-from-own-absmag=${c('spectral.ms-from-own-absmag')}, `
-    + `wds-mag-derived=${c('brightness.wds-mag')}, no-light=${c('brightness.no-light')}, `
+    + `wds-mag-derived=${c('brightness.wds-mag')}, no-light=${c('brightness.unlit')}, `
     + `blend-split=${c('brightness.blend-split')}, `
     + `dimmed-anchors=${c('existing.anchor-dimmed')} (skipped ${derived.companionBlendDimSkipped}, `
     + `unfit ${derived.companionBlendDimUnfit}, outside ${derived.companionBlendDimOutside}, `

@@ -43,7 +43,7 @@ function pairRow(
 ): MultiplesTsvRow {
   return multiplesRow({
     x_pc: null, y_pc: null, z_pc: null, absmag: null, ci: null,
-    source: 'athyg', photometryVia: 'none', orbitRole: 'primary', distPc: null,
+    photometryVia: 'none', orbitRole: 'primary', distPc: null,
     ...overrides,
   });
 }

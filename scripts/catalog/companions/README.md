@@ -228,35 +228,37 @@ Per-row gates and resolution:
   escape** the row's Δmag describes the sub-pair it heads, not the
   anchor→row separation (40 Eri B's Δmag is the B→C delta), so both
   `primary + Δmag` paths are suppressed; and when the escape row carries
-  an id inherited from the anchor its "own" AT-HYG photometry is the
+  an id inherited from the anchor its "own" photometry is the
   anchor's BLEND magnitude, so the own path is skipped too (Acrux B takes
   its WDS V=1.55, not the −4.2 blend). **An id of the row's own does not
-  buy the cell back.** AT-HYG keys photometry on the record it merged, so a
-  row sharing the anchor's HD/HIP reads the system's magnitude however Gaia
+  buy the cell back.** A printed V is keyed on the HIP, so a
+  row sharing the anchor's HIP reads the system's magnitude however Gaia
   resolved the component afterwards — VV Crv B kept its own DR3 source and
   claimed HIP 61910's blended V 5.17, which its A branch was claiming too. Absent any
   honest brightness the record inherits the anchor's collocated
   brightness (`promotion.brightness.anchor-collocated`) rather than a
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
-- <a id="no-light-companions"></a>**No-light companions.** A row whose
-  photometry is the system's (`system_inherited`), with no usable
+- <a id="no-light-companions"></a>**No-light companions.** A row with no
+  brightness of its own (`photometry_via` is `system_inherited` or `none`, or
+  an escape row's is its anchor's blend), no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
-  orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
+  orbit around a primary that is a record, or whose parent component is
+  (`PromoteRowContext.orbitPrimary`), mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
   `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
   `SPECTRAL_UNKNOWN` — no measurement, never the system's value. It keeps
   its position, velocity and identifiers, so its orbit and its primary's
   stay addressable; the viewer draws neither it nor its loop, and its
   primary keeps the whole system's light. It writes
-  `promotion.brightness.no-light` and no colour, dust or size row
+  `promotion.brightness.unlit` and no colour, dust or size row
   ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)), and
   joins no post-pass. 53 Aqr Ab and Rasalgethi Bb are the cases.
 - <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
   anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
   — a mint reused as a later cursor's anchor, or an escape row's — and then
   nothing is read off the anchor's magnitude: neither `primary + Δmag` path
-  nor the collocated fallback (`ImputeContext.anchorIsNoLight`), and anchor
+  nor the collocated fallback (`ImputeContext.anchor`), and anchor
   flux conservation skips it (`anchorMagIsCatalogued`). Counted
   `companionAnchorNoLight`, one per such cursor, pinned in the snapshot.
 - **Anchor flux conservation and blend split (post-passes).** A member whose

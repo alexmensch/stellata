@@ -245,6 +245,6 @@ founds those pairs once, unplaced, before it routes.
 
 `astrometry_via` is also written to every `multiples.tsv` row in Stage 6, with
 a Stage-6-owned extra value, `system_inherited`, for a component with no
-parallax of its own. The `athyg_position` route also surfaces the matched
-AT-HYG row reference on `ResolvedComponent.athyg`, which Stage 6's name lookup
-consults first.
+parallax of its own. The matched AT-HYG row stays on
+`ResolvedComponent.athyg`, which the astrometry lineage cites; Stages 5 and 6
+read none of it.
