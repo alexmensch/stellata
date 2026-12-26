@@ -39,22 +39,22 @@ export function resolveViaOrb6(
   const refused: HipRefusal[] = [];
   for (const { pair, primary: c } of w.pairs) {
     const site = { pair, component: c.component };
-    const candidates: { hip: number; hd: number | null }[] = [];
+    const candidates: number[] = [];
     for (const e of orb6ByPair.get(pairRowKey(pair.wdsId, pair.components)) ?? []) {
-      if (e.hip === null || candidates.some((k) => k.hip === e.hip)) continue;
+      if (e.hip === null || candidates.includes(e.hip)) continue;
       if (!orb6HipMatchesPairCoord(e.hip, pair, indices)) {
         if (!refused.some((r) => r.pair === pair && r.hip === e.hip)) refused.push({ gate: 'orb6_hip_off_coord', ...site, hip: e.hip });
         continue;
       }
-      candidates.push({ hip: e.hip, hd: e.hd });
+      candidates.push(e.hip);
     }
-    const tryRoute = (source: (hip: number) => string | undefined, via: 'orb6_hip' | 'manifest_hip') => candidates.some(({ hip, hd }) => {
+    const tryRoute = (source: (hip: number) => string | undefined, via: 'orb6_hip' | 'manifest_hip') => candidates.some((hip) => {
       const gaia = source(hip);
-      return gaia !== undefined && binder.bind(c, { gaia, via, hip, hd }, site);
+      return gaia !== undefined && binder.bind(c, { gaia, via, hip }, site);
     });
     if (tryRoute((h) => indices.hipToGaia.get(h), 'orb6_hip')) continue;
     if (tryRoute((h) => indices.hipToManifestGaia.get(h), 'manifest_hip')) continue;
-    candidates.some(({ hip, hd }) => binder.bind(c, { gaia: null, route: 'orb6_hip', hip, hd }, site));
+    candidates.some((hip) => binder.bind(c, { gaia: null, route: 'orb6_hip', hip }, site));
   }
   return { pairs: w.pairs, refused };
 }

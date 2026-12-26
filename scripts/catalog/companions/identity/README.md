@@ -18,7 +18,7 @@ scripts/catalog/companions/identity/
                               build minted by the ids they carry; and
                               isRowStar (a record carrying the row's own
                               Gaia source, HIP or synthetic key).
-  parked-refusals.ts          ParkedRefusals and refusalStated
+  refusal-index.ts            RefusalIndex and refusalStated
                               (#refused-parallax-refusal).
 ```
 
@@ -114,7 +114,8 @@ BC group, anchors BD and BE.
 
 A row never promotes when the distance it STATES is a parallax a tier above
 refused — `refusalStated` matches the cell against every refused value
-indexed under the row's ids, and returns the parked record's origin key,
+indexed under the row's ids — those of every record no tier placed, parked or
+deferred to its companion — and returns the refused record's origin key,
 which the row's lineage cites. Sharing the id is not enough: Stage 2/3 bind
 one blended source to every component of a sub-arcsec pair, so a parked
 primary's id reaches siblings stating the ANCHOR's distance (α Her's B, Ba,

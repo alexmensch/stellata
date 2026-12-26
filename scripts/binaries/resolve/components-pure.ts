@@ -71,6 +71,11 @@ export function valueOf<T>(b: Bound<T> | null): T | null {
   return b === null ? null : b.value;
 }
 
+/** The value only where the component earned it, not copied from a sibling. */
+export function ownValue<T>(b: Bound<T> | null): T | null {
+  return b !== null && b.origin.kind === 'own' ? b.value : null;
+}
+
 /** One side of one decomposing pair row, as Stage 2 bound it. */
 export interface ResolvedComponent {
   readonly wdsId: string;
@@ -82,20 +87,18 @@ export interface ResolvedComponent {
   readonly hip: Bound<number> | null;
   /** The position-matched AT-HYG row, for a row whose identifiers no index reaches. */
   readonly athyg: Bound<AthygRow> | null;
-  /** The coord-validated ORB6 entry's HD, primaries only. */
-  readonly hd: number | null;
 }
 
-/** A pass's working component. Its star — `gaia`, `hip`, `hd` — changes only through `./star-value-pure.ts`. */
+/** A pass's working component. Its star — `gaia`, `hip` — changes only through `./star-value-pure.ts`. */
 export type Draft = { -readonly [K in Exclude<keyof ResolvedComponent, StarField>]: ResolvedComponent[K] }
   & { readonly [K in StarField]: ResolvedComponent[K] };
 
-type StarField = 'gaia' | 'hip' | 'hd';
+type StarField = 'gaia' | 'hip';
 
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {
     wdsId: pair.wdsId, discoverer: pair.discoverer, component, isPrimary,
-    gaia: null, hip: null, athyg: null, hd: null,
+    gaia: null, hip: null, athyg: null,
   };
 }
 

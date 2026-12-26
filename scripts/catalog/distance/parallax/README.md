@@ -56,7 +56,7 @@ unless an override layer replaces it. Counts pin as `dist*`. It returns the
 shared cascade shape (`../../cascade-result.ts`): the tier and its parallax, or
 `none`, and on either every parallax the floor or a skip rule refused, with
 the tier and the reason. A `none` with refusals parks as
-`refused_no_defensible_parallax`; one without, `no_parallax_published`,
+`refused_no_defensible_parallax`; one without, `no_parallax_published` —
 unless a `multiples.tsv` secondary carries the record's Gaia source as its
 own (`companionOwnGaiaSources`), when the walk defers it to the companion promotion
 mints ([Per-row pipeline](../../parse/README.md#per-row-pipeline)).
@@ -352,23 +352,22 @@ a row re-serves a refusal through a courier, the general rule at the head of
 row's stated distance against every parallax a skip rule refused on that record,
 indexed by the id the pair row names it with.
 
-**Refusing withholds no measurement of the component's own.** Every refused
-row routes `hip2_long_baseline` (7) or `system_inherited` (1), and
+**Refusing withholds no measurement of the component's own.**
 `promotion.fit.owned` — a refused row satisfying `hasIndependentFitRoute`, an
 identifier of its own on a per-component route — is **<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->**. It asks about the ROUTE,
 not the placement `resolveIndependentAstrometry` builds on it — a measurement
-is what refusing withholds, and a row can state one with no xyz of its own. The 7
-`hip2_long_baseline` rows all carry the parked primary's HIP, inherited, which
-is exactly why their stated distance IS the refusal. A non-zero count is a row
+is what refusing withholds, and a row can state one with no xyz of its own. A
+refused `hip2_long_baseline` row carries the unplaced primary's HIP, inherited,
+which is exactly why its stated distance IS the refusal. A non-zero count is a row
 to read, not a broken gate: the parked record arriving on its own identifier
 (σ Ori's shape, in `../../companions/companion-promotion.test.ts`) counts, and
 its own fit IS the refused parallax, so refusing it withholds nothing.
 
 **Count these over the rows the gate SEES, not over the parked set.** Joining
-the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches 94 parked
-rows and 21 `gaia_5p` pair rows, which contradicts nothing above: those are pair
+the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches many more
+rows, `gaia_5p` ones among them, which contradicts nothing above: those are pair
 rows of records parked for either parallax reason, most of which the gate never
-evaluates, because only `refused_no_defensible_parallax` rows are indexed at all
+evaluates, because only rows with a refused parallax are indexed at all
 and the match is on the value rather than on the shared id. A per-via figure
 over that wider join is not a statement about the refusal.
 
@@ -392,14 +391,15 @@ nearest row stating a genuinely different measurement sits 2.1e-2 away.
 `REFUSED_PARALLAX_MATCH_REL_TOL` = 1e-5 sits in that gap, ~100x above the worst
 true match and ~2000x below the closest false one.
 
-**Only `refused_no_defensible_parallax` rows are indexed at all**, and having
+**Only rows no tier placed and at least one refused are indexed at all**
+(`refusedRecord`), parked or deferred to their companion, and having
 nothing to match against is the whole reason. A `no_parallax_published` row has
 no refused measurement for a pair row to be carrying; a `no_v_magnitude` row was
 placed by a tier that stood behind its value and only went unlit, and a
 `no_position` row lit and unplaced.
 
 **A refused parallax does not take its system with it**, so the filter may not
-be argued from the system leaving together. HD 156015 is refused-parked while
+be argued from the system leaving together. HD 156015's parallax is refused while
 Rasalgethi — the primary of its WDS root — ships, which is how a gate keyed on
 the shared id stranded three components beside a primary that was never in
 doubt.

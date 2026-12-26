@@ -10,7 +10,7 @@ import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
-import type { GlieseMeasurement } from './manifest-stars-pure';
+import type { GlieseMeasurement, ManifestHds } from './manifest-stars-pure';
 import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
@@ -39,6 +39,7 @@ export interface IdentifierIndices {
   readonly hipToHip2: ReadonlyMap<number, Hip2AstrometryRow>;
   /** The membership manifest's derived, gate-passed source per HIP. */
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
+  readonly manifestHds: ManifestHds;
   /** The V/70A trigonometric parallax of the manifest record holding the HIP, or the source. */
   readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
   readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
@@ -117,6 +118,7 @@ export interface IndexInputs {
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
+  readonly manifestHds: ManifestHds;
   readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
   readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
   readonly tycToGaia: TycSources;
@@ -174,6 +176,7 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToAthyg,
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
+    manifestHds: inputs.manifestHds,
     hipToGliese: inputs.hipToGliese,
     srcToGliese: inputs.srcToGliese,
     hipToCcdm: inputs.ccdm.hipToCcdm,

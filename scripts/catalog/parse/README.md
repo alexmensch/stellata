@@ -160,7 +160,7 @@ labels already FINAL, so no label merge runs here (`../classic-ids/README.md`
 label-merge/README.md).
 
 **A row leaves the walk without a record only by parking or deferring.** A
-row step 0 reaches with no parallax published and no refusal, whose Gaia
+row step 0 reaches with no parallax, published or defended, whose Gaia
 source a single-component `multiples.tsv` secondary carries as its own — not
 its pair primary's, and never a compound's (BC), which promotion does not
 mint (`companionOwnGaiaSources`) — **defers** under
@@ -168,7 +168,10 @@ mint (`companionOwnGaiaSources`) — **defers** under
 companion promotion mints that component carrying the source and the row's
 identifier cells and printed `proper` (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
-mint leaves its SID with no decision, and allocation fails naming it. A
+mint leaves its SID with no decision, and allocation fails naming it. The
+companion is placed from its pair, never by a parallax step 0 refused: the
+walk's `refused` list hands promotion those of every row left unplaced, parked
+or deferred ([Refused-parallax refusal](../companions/identity/README.md#refused-parallax-refusal)). A
 **park** (steps 0, 1 and 2) is a membership decision: the row reaches no parallax, no V, or no
 position, so the [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledger records it leaving and
 `data/membership/parked-ledger.tsv` names it. Parks are pinned at their
@@ -242,7 +245,7 @@ The walk's counts are its stages' lines folded per code: placement's
 brightness-colour's
 ([Brightness-colour lineage](../photometry/README.md#brightness-colour-lineage)).
 `walk-stats-pure.ts` folds the rest from each `RowOutcome` as it passes: the
-parked list promotion reads, placement-derived's shipped tiers, and the
+parked list, the refused parallaxes promotion reads, placement-derived's shipped tiers, and the
 build log's velocity samples. A parked row writes no step past its park, so
 it is in no shipped tier and no radial-velocity code.
 

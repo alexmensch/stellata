@@ -49,7 +49,7 @@ import {
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
 import { isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
-import type { ParkedRefusals } from './identity/parked-refusals';
+import type { RefusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
@@ -298,7 +298,7 @@ type SplitCandidate = BlendSplitCandidate & { brightness: LitBrightness };
 
 interface PromotionState {
   index: SystemIndex;
-  parked: ParkedRefusals;
+  refusals: RefusalIndex;
   existingStars: readonly NamedStar[];
   existingStarsLength: number;
   newStars: NamedStar[];
@@ -688,7 +688,7 @@ function promoteRow(
 export interface PromotionInputs {
   conAssignment: ConstellationAssignment;
   dustGrid: DustGrid;
-  parked: ParkedRefusals;
+  refusals: RefusalIndex;
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
