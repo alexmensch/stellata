@@ -11,7 +11,7 @@ const sources: ParallaxSources = {
     ['2', calibratedGaiaRow({ parallaxMas: null, parallaxErrorMas: null })],
     ['3', calibratedGaiaRow({ parallaxMas: 20, parallaxErrorMas: null })],
   ]),
-  hip2: new Map([[7, hip2AstrometryRow({ plxMas: 5, plxErrorMas: 0.5 })], [8, hip2AstrometryRow({ plxMas: 20, plxErrorMas: 0.05 })]]),
+  hip2: new Map([[7, hip2AstrometryRow({ plxMas: 5, plxErrorMas: 0.5 })], [8, hip2AstrometryRow({ plxMas: 20, plxErrorMas: 0.05 })], [9, hip2AstrometryRow({ plxMas: 2, plxErrorMas: 3 })]]),
   gliese: { byKey: new Map([['278A', glieseRow('278A', { comp: 'A', parallax: { mas: 50, errMas: 0.02, trigonometric: true } })]]), rowCount: 1 },
 };
 
@@ -33,7 +33,11 @@ describe('ownParallaxDistance', () => {
     expect(ownParallaxDistance({ gaiaSourceId: '3', hip: null, gl: null }, sources)).toEqual({ distPc: 50, sigmaPc: 0 });
   });
 
-  it('is null with neither', () => {
+  it('is null where the only parallax is below the S/N floor', () => {
+    expect(ownParallaxDistance({ gaiaSourceId: '2', hip: 9, gl: null }, sources)).toBeNull();
+  });
+
+  it('is null with none of the three', () => {
     expect(ownParallaxDistance({ gaiaSourceId: '2', hip: null, gl: null }, sources)).toBeNull();
     expect(ownParallaxDistance({ gaiaSourceId: null, hip: 99, gl: null }, sources)).toBeNull();
   });
@@ -56,6 +60,12 @@ describe('comparedParallaxDistances', () => {
     const hip2 = { gaiaSourceId: null, hip: 7, gl: null };
     expect(comparedParallaxDistances(gaia('faint'), hip2, compared))
       .toEqual([ownParallaxDistance(gaia('faint'), compared), { distPc: 200, sigmaPc: 20 }]);
+  });
+
+  it('keeps a Gaia parallax calibrated against a star whose HIP2 parallax beat its own Gaia one', () => {
+    const hip2Wins = { gaiaSourceId: 'bright', hip: 8, gl: null };
+    expect(comparedParallaxDistances(gaia('faint'), hip2Wins, compared))
+      .toEqual([ownParallaxDistance(gaia('faint'), compared), { distPc: 50, sigmaPc: 0.125 }]);
   });
 
   it('has no distance for a parallax the common footing leaves below zero', () => {
