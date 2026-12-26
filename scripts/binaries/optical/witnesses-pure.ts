@@ -5,6 +5,7 @@ import { motionTestimony, movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
 import { distanceParallaxMas } from './parallax-sides-pure';
+import { radialVelocityTestimony } from './radial-velocity-pure';
 import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
 import { CHANCE_ALIGNMENT_RATIO_MAX, wideBinaryTestimony } from './wide-binary-pure';
 
@@ -90,6 +91,9 @@ const RANKED = [
     physical: 'Stage 5 kept the pair: its WDS separation held still while the primary moved.',
     optical: 'Stage 5 rejected the pair: its WDS separation drifted as a background star\'s would.',
   }, movedApartTestimony),
+  witness('radial_velocity', {
+    optical: 'Stage 5 rejected the pair: its sides\' Gaia radial velocities differ by more than the pair\'s gravity can hold.',
+  }, radialVelocityTestimony),
 ] as const;
 
 /** The order is the rank, and is written nowhere else. */
