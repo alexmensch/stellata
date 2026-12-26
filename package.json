@@ -45,6 +45,7 @@
     "refresh:hip-vmag": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:hip-vmag",
     "refresh:classic-ids": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:classic-ids",
     "refresh:tycho2": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:tycho2",
+    "refresh:wide-binaries": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:wide-binaries",
     "refresh:gliese": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:gliese",
     "refresh:msc": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:msc",
     "refresh:simbad": "tsx scripts/util/launch.ts scripts/pipeline/record.ts refresh:simbad",

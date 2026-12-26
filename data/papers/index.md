@@ -602,6 +602,8 @@ MNRAS 506, 2269 · [doi:10.1093/mnras/stab323](https://doi.org/10.1093/mnras/sta
 | the correction is appropriate for isolated, well-fitted sources with 7 < G < 21 |  | verified | p. 19, Sect. 5.4 | “that have ruwe < 1.4, have no comparably bright sources within a few arcsec, and have already had their” |
 | the inflation factors are lower limits |  | verified | p. 19, Sect. 5.5 | “should be interpreted as lower limits” |
 | the correction applies to both 5- and 6-parameter solutions |  | verified | p. 19, Sect. 5.4 | “The correction can be reasonably applied to both 5- and 6-parameter” |
+| R is the ratio of the chance-alignment density to the candidate density at the pair's place in parameter space, and approximates a chance-alignment probability | not strictly a probability | verified | p. 5, Sect. 3.2, eq. 8 | “R is not strictly a probability” |
+| the high-confidence subset: R < 0.1 corresponds to about 90% bound probability | R < 0.1 ≈ > 90% bound | verified | p. 7, Sect. 3.2 | “this corresponds approximately to > 90% probability of being bound.” |
 
 <a id="esa1997"></a>
 ### ESA 1997 — The Hipparcos and Tycho Catalogues

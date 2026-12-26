@@ -1,0 +1,38 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-26T00:18:45 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-26T00:18:45	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/MNRAS/506/2269/catalog&-out=Source1&-out=Source2&-out=R&recno=807967..807967&-out.max=1001	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_75062269
+#Name: J/MNRAS/506/2269
+#Title: Validation of Gaia EDR3 parallaxes (El-Badry+, 2021)
+#INFO	ivoid=ivo://cds.vizier/j/mnras/506/2269	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/j/mnras/506/2269	    IVOID of underlying data collection
+#INFO	creator=El-Badry K.	    First author or institution
+#INFO	cites=bibcode:2021MNRAS.506.2269E	    Article or Data origin sources
+#INFO	journal=MNRA	    Journal name
+#INFO	original_date=2021	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/J/MNRAS/506/2269	    Dataset landing page
+#INFO	publication_date=2026-08-07	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Coosys	H_2016.000:	ICRS
+#Table	J_MNRAS_506_2269_catalog:
+#Name: J/MNRAS/506/2269/catalog
+#Title: *Full binary catalogue
+#Column	Source1	(I19)	Unique source identifier from Gaia EDR3 (I/350) (source_id1)	[ucd=meta.id;meta.main]
+#Column	Source2	(I19)	Unique source identifier from Gaia EDR3 (I/350) (source_id2)	[ucd=meta.id.assoc]
+#Column	R	(D25.18)	R chance align (R_chance_align) (2)	[ucd=stat.fit.param]
+Source1	Source2	R
+ 	 	
+-------------------	-------------------	-------------------------
+5076493465171096704	5076493465169359744	 2.689553596809508700e-08
+

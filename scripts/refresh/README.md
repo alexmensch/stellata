@@ -70,6 +70,7 @@ setup ([Python environment](/scripts/dust/README.md#python-environment)).
 | `refresh:classic-ids` | `vizier/refresh-classic-ids.ts` | `data/classic-ids/{tyc2_hd,cross_index,bsc5,cns5}.tsv` | The four frozen CDS classic-designation cross indexes (`IV/25`, `IV/27A`, `V/50`, CNS5 `J/A+A/670/A19`), written together. |
 | `refresh:iau-wgsn` | `iau-wgsn/refresh-iau-wgsn.ts` | `data/iau-wgsn/{NEC,wgsnFaints}.csv` | The IAU WGSN naked-eye catalogue + faint approved names (plain HTTP, not TAP; schema / row-band / spot-row gates). Follow with `pnpm run build:wgsn`. |
 | `refresh:tycho2` | `tycho2/refresh-tycho2.ts` | `data/tycho2/{tycho2_main,tycho2_suppl1}.tsv` | Tycho-2 (`I/259` `tyc2` + `suppl_1`) mean positions with per-star mean epochs, observed positions with the main table's per-star observed epochs, PM, BT/VT — filtered to the TYCs the manifest and IV/25 mention and the rows whose `hip` names a manifest HIP. Range-batched over TYC1 and filtered locally; VizieR can express no server-side filter on the full identifier ([Why the pull is range-batched](/data/tycho2/README.md#why-the-pull-is-range-batched-rather-than-key-filtered)). |
+| `refresh:wide-binaries` | `wide-binaries/refresh-wide-binaries.ts` | `data/wide-binaries/wide_binaries.tsv` | [El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide-binary candidates (`J/MNRAS/506/2269`), each pair's two Gaia sources and its chance-alignment ratio — the witness binaries Stage 5 ranks under a decisive parallax gap. Scanned in record bands and kept where both sources are ones Stage 2 can bind, so it runs AFTER `build:astrometry-request` and `refresh:gaia-magnitude`. |
 | `refresh:gliese` | `vizier/refresh-gliese.ts` | `data/gliese/gliese_v70a.tsv` | [Gliese 1991](/data/papers/index.md#gliese1991) third catalogue of nearby stars (`V/70A`, whole table) — printed Johnson V + B−V, spectral type, parallax and rv, plus the B1950 position, proper motion and cross-names the binding review measures against. The V cascade's tier under Tycho-2, and the first-order source behind every `mag_src=GJ` cell (`data/gliese/README.md`). |
 | `refresh:simbad` | `simbad-sample/refresh-simbad-sample.ts` | `data/simbad/simbad_sample.tsv` | V-stratified seeded 50k SIMBAD sample (validation corpus). TypeScript, on `pull/`; own README. |
 | `refresh:simbad-values` | `simbad-values/refresh-simbad-values.ts` | `data/simbad/simbad_values.tsv` | Bibcoded rv / parallax / PM / coordinates + B/V fluxes for the [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) value cohort — the manifest rows a SIMBAD value tier can reach. Cohort predicate and coverage: [The values pull](/data/simbad/README.md#the-values-pull). The cohort is manifest rows less those Gaia's 5p tables (`gaia_dr3_astrometry.tsv`, `gaia_dr3_magnitude_pull.tsv`) already complete, and `build:membership` reads both, so it runs AFTER `refresh:gaia-astrometry`, `refresh:gaia-magnitude` and the `build:membership` that follows them. |
@@ -219,7 +220,9 @@ TypeScript `Pull`s in `scripts/refresh/vizier/`, with its own README.
 
 Tycho-2 is a filtered subset rather than a whole table, scanned in TYC1
 bands and gated on kept rows as a share of the request set: a phased pull
-in `scripts/refresh/tycho2/`, with its own README.
+in `scripts/refresh/tycho2/`, with its own README. El-Badry 2021's wide
+binaries (`scripts/refresh/wide-binaries/`, own README) are the same shape,
+scanned in record bands.
 
 **Every VizieR pull asks CDS first and falls back to the CfA (Harvard)
 mirror only when CDS fails**, and writes the same bytes from either

@@ -290,7 +290,8 @@ the declared format as `TDISPn`. `readFitsTable` writes an `E` or `D` cell at
 its `TDISPn = 'Fw.d'` (`formatDeclared`: the shortest digits, rounded half
 away from zero, which reproduces all 235,910 of hip2's committed CDS RA/Dec
 cells), or as the shortest digits that read back to it where none is
-declared; any other display format throws. A NaN is `null`. An integer is
+declared or an exponent display (`D25.18`) holds every digit a double has;
+any other display format throws. A NaN is `null`. An integer is
 `null` at its `TNULLn`, or at its signed type's minimum where none is
 declared: VizieR writes that for a blank without declaring it (V/50 `HD`,
 CNS5 `GaiaDR3`). A string drops the blanks or NULs at either end, `null` when
