@@ -1,33 +1,58 @@
 # Stage 5 — physical or optical, in TypeScript
 
 The TypeScript Stage 5 of the binaries pipeline: every `DecomposedPair` Stage 3
-returned (`../astrometry/`) classified physical or optical, tagged with the tier
-that decided, keyed by its pair; `../build-binaries.ts` calls it. What each
-tier decides, its thresholds and why: [What each tier decides](#what-each-tier-decides).
+returned (`../astrometry/`) classified physical or optical, tagged with the
+witness that decided, keyed by its pair; `../build-binaries.ts` calls it. What
+each witness decides, its thresholds and why: [What each witness decides](#what-each-witness-decides).
 
 ## Files in this area
 
 ```
 scripts/binaries/optical/
-  optical-tiers-pure.ts (+ test)  OPTICAL_VIA_PROPERTIES (each tag, in
-                                  cascade order, whether it keeps the
-                                  pair, and its pairs lineage code's
-                                  description, built from the thresholds
-                                  it names; the compiler ties `physical`
-                                  to a `_kept` / `_rejected` name);
-                                  OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA and
-                                  isRejectedVia, read off it; the tier
-                                  thresholds; each tier's
-                                  test; classifyPairOptical, the cascade
-                                  for one pair.
-  pm-budget-pure.ts               orbitalPmBudgetKmS: the orbital motion a
+  witnesses-pure.ts (+ test)      WITNESSES, the ranked witnesses (#one-rank),
+                                  and what derives from them: OPTICAL_VIA (each
+                                  tag), OPTICAL_VIA_PROPERTIES (whether a tag
+                                  keeps its pair, and its lineage code's
+                                  description), OPTICAL_KEPT_VIA,
+                                  OPTICAL_REJECT_VIA, isRejectedVia;
+                                  judgePair, one pair's tag. The curated,
+                                  flag, orbit and magnitude tests, one line
+                                  each, sit in their entries.
+  evidence-pure.ts                PairEvidence, everything a witness may read
+                                  of a pair; Testimony, what it may answer.
+  parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
+    (+ test)                      gaiaFitDistrusted, sideParallax,
+                                  anchorParallax, compared (#distrusted-gaia-fits,
+                                  #comparing-two-gaia-rows).
+  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu and the
+                                  separation-limit witness.
+  escape-velocity-pure.ts         Escape and transverse velocity, and the
+    (+ test)                      safety factor every velocity test shares.
+  gaia-gates-pure.ts (+ test)     The both-Gaia and Gaia-against-HIP2
+                                  witnesses.
+  baseline-motion-pure.ts         The witness that reads WDS's first and last
+    (+ test)                      measures against the primary's motion.
+  pm-budget-pure.ts (+ test)      orbitalPmBudgetKmS: the orbital motion a
                                   pair's components carry from the tighter
                                   sub-pairs of their system.
-  attach-optical.ts (+ test)      attachStage5 (every pair's context, then
-                                  the cascade), Stage5Result, opticalTally,
+  evidence-fixture.ts             Test-only: a pair's PairEvidence from the
+                                  facts a test names.
+  attach-optical.ts (+ test)      attachStage5 (every pair's evidence, then
+                                  its judgement), Stage5Result, opticalTally,
                                   stage5Rates.
   stage5-report-pure.ts           The build-log lines, read off the result.
 ```
+
+## One rank
+
+A **witness** is a pure function of one pair's evidence that answers
+`physical`, `optical` or `silent`. `silent` is both "no data" and "data too
+weak to say", and is never folded into a verdict. `WITNESSES` is one ordered
+tuple: its order is the rank, the pair's verdict is the first answer that is
+not silent, and the last witness (magnitude) has no silent answer, so every
+pair gets one. Each entry declares only the answers it can give, and the
+compiler refuses a test that returns another; the tags derive from those
+declarations.
 
 ## The shape of a result
 
@@ -39,13 +64,13 @@ pairs whose tag is not physical.
 ## What each pair is classified on
 
 `attachStage5` gathers, per pair: its Stage 4 orbit route, its Stage 3
-astrometry (the CPM tier reads the primary's proper motion and the
+astrometry (the moved-apart witness reads the primary's proper motion and the
 secondary's route), its system's parallax and proper-motion anchors
 ([System anchors](../astrometry/README.md#system-anchors)), its total mass,
 and its orbital-PM budget. The masses are an input, computed once before the
 stage (`../masses/`).
 
-The parallax tiers (separation limit, both-Gaia, asymmetric) read each side's
+The parallax witnesses (separation limit, both-Gaia, Gaia-against-HIP2) read each side's
 own fitted Gaia row (5- or 6-parameter), HIP2 row and, where it states the star's smallest error, V/70A row from the identifier indices, not the route Stage
 3 picked.
 
@@ -68,8 +93,8 @@ pair, reads 1 mas nearer than B and its own HIP2 row).
 - **The system anchor** Stage 5 reads (`anchorParallax`) swaps a parallax
   Stage 3 read off a distrusted fit for that star's HIP2 row, else passes to
   the next side, so a flagged primary never anchors its own companions.
-- **Agreement still keeps**: the both-Gaia tier keeps on concordant fits
-  whatever their flags, and drops to the tiers below only where a flagged fit
+- **Agreement still keeps**: the both-Gaia witness keeps on concordant fits
+  whatever their flags, and is silent only where a flagged fit
   would reject. Stage 3's HIP2 substitution for an orbit-perturbed Gaia proper
 motion therefore does not reach the escape-velocity gate; whether it should is
 `stellata-hhaw.45.17.13`, open.
@@ -78,10 +103,10 @@ motion therefore does not reach the escape-velocity gate; whether it should is
 
 Every Gaia row arrives calibrated from Stage 1
 ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)),
-but **a tier comparing two Gaia rows reads them on their common footing**
+but **a witness comparing two Gaia rows reads them on their common footing**
 (`onCommonFooting`): a calibration step counts only where both rows took it,
 else both sides' published values. The separation limit (both sides measured
-by Gaia) and the both-Gaia tier, its collocation test included, compare this
+by Gaia) and the both-Gaia witness, its collocation test included, compare this
 way. A Gaia row against a HIP2 row or the system anchor stays calibrated.
 γ¹ For AB is the pin: B alone taking the zero-point split a pair WDS has
 moving together since 1880.
@@ -104,26 +129,24 @@ codes' fold.
 - **The budget walks the system's pairs in pair order**, summing in that
   order.
 
-## What each tier decides
+## What each witness decides
 
-`optical-tiers-pure.ts` classifies each pair as physical or
-optical and tags the decision with the tier that decided
-(`OPTICAL_VIA`):
+In rank order, each with its tags:
 
-| Tier | Tag | Rule |
+| Rank | Tag | Rule |
 | --- | --- | --- |
-| 0 | `curated_rejected` | The pair row is listed in `data/binaries/optical_pair_rejections.tsv`: published follow-up refutes the companion (Proxima's SCZ 1 Ca,Cb). Rejects before any other tier, a physical WDS flag or an orbit included. |
-| 1 | `wds_notes_kept` / `_rejected` | WDS Notes flag chars: `{T, V, Z}` keep, `{S, U, X, Y}` reject. Other chars silent — tier falls through. |
+| 0 | `curated_rejected` | The pair row is listed in `data/binaries/optical_pair_rejections.tsv`: published follow-up refutes the companion (Proxima's SCZ 1 Ca,Cb). Rejects before any other witness, a physical WDS flag or an orbit included. |
+| 1 | `wds_notes_kept` / `_rejected` | WDS Notes flag chars: `{T, V, Z}` keep, `{S, U, X, Y}` reject. Other chars silent. |
 | 2 | `orbit_kept` | Stage 4 selected real orbital elements — every `ORBIT_VIA` member but `none` (gaia_nss, orb6, orb6_spectroscopic, msc). An empirical orbit fit is the strongest evidence of physical association and wins over every gate below, including the separation limit — a close pair's Gaia parallaxes are routinely blend-corrupted, so a few-pc parallax split does not beat a tracked relative orbit, and NSS orbits that could leak onto a genuinely wide (unbound) companion are already blocked upstream by Stage 4's separation-sanity gate. Needed for Sirius A-B (grade-2 ORB6 orbit past a 9.9-mag WD gap) and the nearby CPM pairs (η Cas, 61 Cyg, Struve 2398) whose orbital PM split would otherwise trip the velocity gate. |
 | 3 | `sep_limit_rejected` | The pair's two components sit more than the physical bound-pair limit apart in 3D (`SEPARATION_LIMIT_PC = 1.0`) — a line-of-sight optical double. Each component's distance is its own parallax (Gaia, HIP2 or V/70A), or the system parallax anchor when it has none; the on-sky term is the WDS ρ at the reference distance, the radial term the parallax-derived depth gap counted only when significant (`RADIAL_SEPARATION_SIGMA = 3.0` of the combined error). Fires off a well-measured own parallax (`SEPARATION_POE_MIN = 5.0`). Pollux F: own ~297 pc vs its partner's inherited ~10.4 pc. |
-| 4 | `gaia_kept` / `_rejected` | Both components carry a fitted Gaia row (5- or 6-parameter). A 3σ parallax disagreement on combined error (`BOTH_GAIA_PLX_GATE_SIGMA = 3.0`) rejects only when the implied 3D separation also exceeds the physical limit — the same guard as tier 5, so a close visual pair's blend-corrupted Gaia parallaxes can't split a within-limit pair. A within-limit disagreement (and an agreement) falls to the escape-velocity sub-gate, which rejects a transverse velocity too large to be bound — `v_transverse > ESCAPE_VELOCITY_SAFETY_FACTOR (2.5) × sqrt(2·G·M/r)`. `v_transverse` is from the PM difference (a lower bound on v_rel, so the gate can only reject); `M` is the pair's spectral-table mass (`pairMasses`, generous default when unknown); `r` is the same projected+radial separation. Replaces the old 5 mas/yr per-axis PM cut, which mistook a nearby bound pair's real orbital PM split for optical contamination. A component hosting a tighter resolved sub-pair carries orbital motion in its catalog PM, so the reject threshold is raised by an **orbital-PM budget** — Σ v_circ(M_sub, r_sub) over the tighter pairs either component participates in (r from the sub-pair's elements `a_AU`, else measured ρ×d, else a 10 AU floor cap; sub-pairs with P under ~2× the Gaia baseline contribute nothing — the 5p fit averages their wobble). The budget applies ONLY when the pair's parallaxes POSITIVELY establish 3D collocation (Δd + 2σ inside the tidal limit): 22039-2451 AC at 47 pc qualifies and re-keeps; AR Cas AF/AG at 203 pc have pc-scale depth uncertainty, get no budget, and their correct unbound-association rejections stand. |
-| 5 | `asymm_kept` / `_rejected` | Exactly one component has a fitted Gaia row; the other has a HIP2 or V/70A parallax anchor (Gaia-saturated bright primary). Gaia parallax vs HIP2 anchor at 3σ combined error (`ASYMM_PLX_GATE_SIGMA = 3.0`), rejecting only when the implied 3D separation also exceeds the physical limit — a HIP2-vs-Gaia zero-point offset can't split a bound pair. Backstop for a poe < 5 Gaia parallax; the well-measured Sirius A-C/D/E/F-shaped splits (anchor 378 mas vs Gaia <1 mas → a ~kpc split) reject upstream at tier 3, so this tier rejects nothing in the current corpus. |
-| 6a | `cpm_baseline_kept` / `_rejected` | WDS epoch-baseline common-proper-motion test, only for pairs whose secondary carries no independent parallax (`borrowsItsPlace`: nothing places it, or it binds no Gaia source or HIP and sits where its AT-HYG match does) — the population tiers 3–5 never cross-checked in 3D. A bound companion shares the primary's space motion, so its relative sep/PA is near-stable from `date_first` to `date_last`; a background star is sky-static and drifts by ≈ \|PM_primary\| × Δt. Rejects when the observed tangent-plane drift ≥ `CPM_DRIFT_REJECT_FRACTION (0.5)` × predicted slip; keeps when within the `CPM_DRIFT_KEEP_FLOOR_ARCSEC (2.0)` measurement floor; in between falls through. Gated on predicted slip ≥ `CPM_SLIP_MIN_ARCSEC (10.0)` so low-PM primaries — and the ~10k legitimate faint wide companions the AT-HYG match exists to render — fall through unchanged. A primary with no own PM (an identity-less letter riding the Stage-6 system anchor) borrows the system PM anchor (`systemPmAnchors`) — the pair's membership claim places it at the anchor, so the anchor's motion is the slip a background secondary would show. Canonical reject: 61 Cyg AH, a historical background star the system's 5.2″/yr PM slid past. |
-| 6 | `mag_heuristic_kept` / `_rejected` | Backstop. `|Δmag| ≤ 5` keep, otherwise reject. Used only when no other tier fired (typically Tycho-only systems where neither component has Gaia astrometry). Pairs with no usable mags either are kept on the absence-of-evidence-is-not-evidence-of-optical principle. |
+| 4 | `gaia_kept` / `_rejected` | Both components carry a fitted Gaia row (5- or 6-parameter). A 3σ parallax disagreement on combined error (`BOTH_GAIA_PLX_GATE_SIGMA = 3.0`) rejects only when the implied 3D separation also exceeds the physical limit — the same guard as rank 5, so a close visual pair's blend-corrupted Gaia parallaxes can't split a within-limit pair. A within-limit disagreement (and an agreement) falls to the escape-velocity sub-gate, which rejects a transverse velocity too large to be bound — `v_transverse > ESCAPE_VELOCITY_SAFETY_FACTOR (2.5) × sqrt(2·G·M/r)`. `v_transverse` is from the PM difference (a lower bound on v_rel, so the gate can only reject); `M` is the pair's spectral-table mass (`pairMasses`, generous default when unknown); `r` is the same projected+radial separation. A component hosting a tighter resolved sub-pair carries orbital motion in its catalog PM, so the reject threshold is raised by an **orbital-PM budget** — Σ v_circ(M_sub, r_sub) over the tighter pairs either component participates in (r from the sub-pair's elements `a_AU`, else measured ρ×d, else a 10 AU floor cap; sub-pairs with P under ~2× the Gaia baseline contribute nothing — the 5p fit averages their wobble). The budget applies ONLY when the pair's parallaxes POSITIVELY establish 3D collocation (Δd + 2σ inside the tidal limit): 22039-2451 AC at 47 pc qualifies and re-keeps; AR Cas AF/AG at 203 pc have pc-scale depth uncertainty, get no budget, and their correct unbound-association rejections stand. |
+| 5 | `asymm_kept` / `_rejected` | Exactly one component has a fitted Gaia row; the other has a HIP2 or V/70A parallax anchor (Gaia-saturated bright primary). Gaia parallax vs HIP2 anchor at 3σ combined error (`ASYMM_PLX_GATE_SIGMA = 3.0`), rejecting only when the implied 3D separation also exceeds the physical limit — a HIP2-vs-Gaia zero-point offset can't split a bound pair. Backstop for a poe < 5 Gaia parallax; the well-measured Sirius A-C/D/E/F-shaped splits (anchor 378 mas vs Gaia <1 mas → a ~kpc split) reject upstream at rank 3. |
+| 6 | `cpm_baseline_kept` / `_rejected` | WDS epoch-baseline common-proper-motion test, only for pairs whose secondary carries no independent parallax (`borrowsItsPlace`: nothing places it, or it binds no Gaia source or HIP and sits where its AT-HYG match does) — the population ranks 3–5 never cross-checked in 3D. A bound companion shares the primary's space motion, so its relative sep/PA is near-stable from `date_first` to `date_last`; a background star is sky-static and drifts by ≈ \|PM_primary\| × Δt. Rejects when the observed tangent-plane drift ≥ `CPM_DRIFT_REJECT_FRACTION (0.5)` × predicted slip; keeps when within the `CPM_DRIFT_KEEP_FLOOR_ARCSEC (2.0)` measurement floor; in between falls through. Gated on predicted slip ≥ `CPM_SLIP_MIN_ARCSEC (10.0)` so low-PM primaries — and the ~10k legitimate faint wide companions the AT-HYG match exists to render — fall through unchanged. A primary with no own PM (an identity-less letter riding the Stage-6 system anchor) borrows the system PM anchor (`systemPmAnchors`) — the pair's membership claim places it at the anchor, so the anchor's motion is the slip a background secondary would show. Canonical reject: 61 Cyg AH, a historical background star the system's 5.2″/yr PM slid past. |
+| 7 | `mag_heuristic_kept` / `_rejected` | Backstop. `|Δmag| ≤ 5` keep, otherwise reject. Used only when every other witness is silent (typically Tycho-only systems where neither component has Gaia astrometry). Pairs with no usable mags either are kept on the absence-of-evidence-is-not-evidence-of-optical principle. |
 
-Two physical-boundness criteria underpin tiers 3–4, both mechanical:
+Two physical-boundness criteria underpin ranks 3–5, both mechanical:
 
-- **Separation limit (tier 3).** Bound stellar pairs can't exceed the
+- **Separation limit (rank 3).** Bound stellar pairs can't exceed the
   Galactic tidal-disruption limit for field binaries (~1 pc); a wider 3D
   separation is a line-of-sight optical double. The gate compares the
   pair's own two components against each other (not a cross-pair anchor),
@@ -132,7 +155,7 @@ Two physical-boundness criteria underpin tiers 3–4, both mechanical:
   counted only when the parallax difference clears the combined-error
   threshold, which keeps a HIP2-vs-Gaia systematic (AU Mic B/C's 0.89 pc
   apparent gap) from splitting a bound pair.
-- **Escape velocity (tier 4/5).** A bound pair needs `v_rel < sqrt(2·G·M/r)`.
+- **Escape velocity (rank 4).** A bound pair needs `v_rel < sqrt(2·G·M/r)`.
   Only the transverse component is measurable (Δpm × distance), so the
   gate is a lower bound and can only reject. Masses come from
   `../masses/` spectral estimates (~2× uncertain ⇒ ~1.4× on
@@ -140,14 +163,13 @@ Two physical-boundness criteria underpin tiers 3–4, both mechanical:
   (v_transverse < v_escape) from tripping it — η Cas AB: v_transverse
   ≈ 2.9 km/s vs v_escape ≈ 8 km/s, kept.
 
-The separation and CPM tiers read each system's first measured parallax
+The separation and moved-apart witnesses read each system's first measured parallax
 and proper motion, the same first-resolved-per-system anchors Stage 4's NSS
 separation gate reads
 ([System anchors](../astrometry/README.md#system-anchors)). The escape-velocity
 gate's pair masses are computed once before the stage (`masses/`).
 
-The cascade short-circuits — once a tier produces a verdict the lower
-tiers don't run. Stage 6 drops pairs classified as optical entirely; the
+Stage 6 drops pairs classified as optical entirely; the
 multiples.tsv emit never sees them. (The exception is the standalone
 augmentation pass, which can still emit a SIMBAD-known component whose
 parent pair was dropped — see Stage 6.) The separation-limit and

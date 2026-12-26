@@ -7,7 +7,7 @@ import { mscOrbit } from './load/load-fixture';
 import { nssRow } from './orbits/nss-fixture';
 import { subResolutionPair } from './load/subdivide-pure';
 import { codeEffects } from '../catalog/lineage/reason-codes/reason-codes-pure';
-import { OPTICAL_VIA, type OpticalVia } from './optical/optical-tiers-pure';
+import { OPTICAL_VIA, type OpticalVia } from './optical/witnesses-pure';
 import { PAIRS_CODES, pairsIdentity, pairsLineageLines, pairsLineageRows, type PairDecisions } from './pairs-lineage-pure';
 import type { DecomposedPair } from './resolve/components-pure';
 import { decomposed } from './resolve/resolve-fixture';

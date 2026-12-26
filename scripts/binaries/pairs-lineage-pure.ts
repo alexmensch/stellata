@@ -13,7 +13,7 @@ import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
 import {
   isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA, OPTICAL_VIA_PROPERTIES, type OpticalVia, type RejectedVia,
-} from './optical/optical-tiers-pure';
+} from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
 import { PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';

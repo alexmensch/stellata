@@ -1,0 +1,56 @@
+// Two parallaxes and a ρ as a 3D separation, held to the widest a bound pair can be. See README.md#what-each-witness-decides.
+
+import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
+import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { IdentifierIndices } from '../load/indices-pure';
+import type { ResolvedComponent } from '../resolve/components-pure';
+import type { PairEvidence } from './evidence-pure';
+import { compared, sideParallax } from './parallax-sides-pure';
+
+/** The Galactic tidal-disruption limit for field binaries. */
+export const SEPARATION_LIMIT_PC = 1.0;
+/** A parallax depth gap counts toward 3D separation only past this many σ of the combined error. */
+export const RADIAL_SEPARATION_SIGMA = 3.0;
+/** The separation gate fires only off an own parallax at least this well measured. */
+export const SEPARATION_POE_MIN = 5.0;
+
+/** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
+export function separationAu(ref: Parallax, other: Parallax, rhoArcsec: number | null): number {
+  const dRefPc = 1000.0 / ref.parallaxMas;
+  const projectedAu = (rhoArcsec ?? 0.0) * dRefPc;
+  const sigmaCombined = Math.hypot(ref.parallaxErrorMas ?? 0.0, other.parallaxErrorMas ?? 0.0);
+  let radialAu = 0.0;
+  if (Math.abs(ref.parallaxMas - other.parallaxMas) > RADIAL_SEPARATION_SIGMA * sigmaCombined) {
+    const dOtherPc = 1000.0 / other.parallaxMas;
+    radialAu = Math.abs(dOtherPc - dRefPc) * AU_PER_PC;
+  }
+  return Math.hypot(projectedAu, radialAu);
+}
+
+export function separationExceedsLimit(ref: Parallax, other: Parallax, rhoArcsec: number | null): boolean {
+  return separationAu(ref, other, rhoArcsec) > SEPARATION_LIMIT_PC * AU_PER_PC;
+}
+
+export function pairBeyondSeparationLimit(
+  primary: ResolvedComponent, secondary: ResolvedComponent, systemParallax: Parallax | null,
+  rhoArcsec: number | null, indices: IdentifierIndices,
+): boolean {
+  for (const [c, other] of [[primary, secondary], [secondary, primary]] as const) {
+    const side = sideParallax(c, indices);
+    if (side.kind !== 'measured') continue;
+    const otherSide = sideParallax(other, indices);
+    if (otherSide.kind === 'distrusted') continue;
+    const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
+    if (otherMeasured === null) continue;
+    const [own, otherPar] = compared(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
+    if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
+    if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
+    if (otherPar.parallaxMas <= 0.0) continue;
+    if (separationExceedsLimit(own, otherPar, rhoArcsec)) return true;
+  }
+  return false;
+}
+
+export function separationTestimony({ pair, systemParallax, indices }: PairEvidence): 'optical' | 'silent' {
+  return pairBeyondSeparationLimit(pair.primary, pair.secondary, systemParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
+}

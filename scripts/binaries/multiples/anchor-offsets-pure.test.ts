@@ -5,7 +5,7 @@ import { wdsPair } from '../../wds/wds-fixture';
 import { componentKey } from '../component-tokens-pure';
 import { mscLookup } from '../load/load-fixture';
 import { mscPairKey, type MscLookup, type MscPairMags } from '../load/msc-pure';
-import type { OpticalVia } from '../optical/optical-tiers-pure';
+import type { OpticalVia } from '../optical/witnesses-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed } from '../resolve/resolve-fixture';
 import { addSiblingEdge, computeAnchorOffsets, photocentreOffsets, type SiblingAdj } from './anchor-offsets-pure';

@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest';
+import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
+import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import { glieseRow } from '../../catalog/gliese-fixture';
+import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { wdsPair } from '../../wds/wds-fixture';
+import type { Parallax } from '../astrometry/system-anchors-pure';
+import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { gaiaRow, plx } from './evidence-fixture';
+import { pairBeyondSeparationLimit, separationAu, separationExceedsLimit } from './separation-pure';
+
+describe('separation geometry', () => {
+  it('counts only the projected term when the depth gap is insignificant', () => {
+    expect(separationAu(plx(10.0, 0.05), plx(10.0, 0.05), 5.0)).toBeCloseTo(500.0, 3);
+    expect(separationAu(plx(10.0, 5.0), plx(9.0, 5.0), 1.0)).toBeCloseTo(100.0, 3);
+  });
+
+  it('counts the radial gap when significant (Pollux F)', () => {
+    expect(separationAu(plx(96.5, 0.3), plx(3.36, 0.31), 57.3) / AU_PER_PC).toBeGreaterThan(280.0);
+    expect(separationExceedsLimit(plx(96.5, 0.3), plx(3.36, 0.31), 57.3)).toBe(true);
+  });
+
+  it('keeps a 0.9 pc gap inside the limit, a missing σ read as zero', () => {
+    expect(separationExceedsLimit(plx(94.3, null), plx(103.1, 0.02), 5.0)).toBe(false);
+  });
+});
+
+describe('pairBeyondSeparationLimit', () => {
+  const ANCHOR = plx(96.5, 0.3);
+  const run = (rows: readonly GaiaAstrometryRow[], p: string | null, s: string | null, anchor: Parallax | null, rho: number) => {
+    const pair = decomposed(wdsPair(), { primary: sourced(p), secondary: sourced(s) });
+    return pairBeyondSeparationLimit(pair.primary, pair.secondary, anchor, rho, indices({ srcToAstrometry: astrometryMap(rows) }));
+  };
+
+  it('splits a companion from the anchor its partner inherits (Pollux F)', () => {
+    expect(run([gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 0.31 })], null, '2', ANCHOR, 57.3)).toBe(true);
+  });
+
+  it('keeps an inner binary sharing one source, compared side to side and not to the anchor', () => {
+    expect(run([gaiaRow('9', { parallaxMas: 4.36, parallaxErrorMas: 0.02 })], '9', '9', plx(7.32, 0.02), 0.0)).toBe(false);
+  });
+
+  it('keeps a concordant pair, a low-poe parallax, and a pair with no parallax', () => {
+    expect(run([gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], null, '2', plx(100.0, 0.05), 5.0)).toBe(false);
+    expect(run([gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], null, '2', ANCHOR, 57.3)).toBe(false);
+    expect(run([], null, null, ANCHOR, 57.3)).toBe(false);
+  });
+
+  it('reads V/70A only where it is the star\'s smallest error, never in place of a distrusted Gaia fit (03305+2006 B)', () => {
+    const split = (gliese: { mas: number; errMas: number }) => {
+      const pair = decomposed(wdsPair(), { primary: sourced('1'), secondary: sourced('2') });
+      return pairBeyondSeparationLimit(pair.primary, pair.secondary, null, 19.6, indices({
+        srcToAstrometry: astrometryMap([gaiaRow('1', { parallaxMas: 26.79, parallaxErrorMas: 0.03 }), gaiaRow('2', { parallaxMas: 27.42, parallaxErrorMas: 0.53, ruwe: 31 })]),
+        gliese: { byKey: new Map([['3232', glieseRow('3232', { parallax: { ...gliese, trigonometric: true } })]]), rowCount: 1 },
+        manifestDesignations: { bySource: new Map([['2', { tyc: null, gl: 'GJ 3232' }]]) },
+      }));
+    };
+    expect(split({ mas: 62.4, errMas: 10.3 })).toBe(false);
+    expect(split({ mas: 62.4, errMas: 0.3 })).toBe(true);
+  });
+
+  it('judges a side positive on the parallax it is compared at, not the one its calibration reaches', () => {
+    const bright = gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.05, gMag: 5.5 });
+    const faint = gaiaRow('2', { parallaxMas: -0.01, parallaxErrorMas: 0.02, gMag: 13.0 });
+    expect(calibrateGaiaRow(faint).parallaxMas).toBeGreaterThan(0.0);
+    expect(run([bright, faint], '1', '2', null, 5.0)).toBe(false);
+  });
+});

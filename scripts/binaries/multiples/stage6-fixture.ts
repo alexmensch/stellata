@@ -9,7 +9,7 @@ import type { ComponentKey } from '../component-tokens-pure';
 import type { LitIndices } from '../components/component-light';
 import type { MassType } from '../components/component-spect-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
-import type { OpticalVia } from '../optical/optical-tiers-pure';
+import type { OpticalVia } from '../optical/witnesses-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';

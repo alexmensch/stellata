@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { pairsIdentity, pairsLineageLines, type PairDecisions } from '../binaries/pairs-lineage-pure';
-import type { OpticalVia } from '../binaries/optical/optical-tiers-pure';
+import type { OpticalVia } from '../binaries/optical/witnesses-pure';
 import type { DecomposedPair } from '../binaries/resolve/components-pure';
 import { decomposed } from '../binaries/resolve/resolve-fixture';
 import { wdsPair } from '../wds/wds-fixture';

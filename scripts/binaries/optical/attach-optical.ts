@@ -8,8 +8,9 @@ import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { anchorParallax, classifyPairOptical, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './optical-tiers-pure';
+import { anchorParallax } from './parallax-sides-pure';
 import { orbitalPmBudgetKmS } from './pm-budget-pure';
+import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './witnesses-pure';
 
 export interface Stage5Result {
   /** One per Stage 3 pair. */
@@ -28,7 +29,8 @@ export function attachStage5(
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
     const systemParallax = parallaxAnchors.get(wdsId) ?? null;
-    optical.set(p, classifyPairOptical(p, {
+    optical.set(p, judgePair({
+      pair: p,
       orbitVia: orbitOf(stage4, p).orbitVia,
       astrometry: stage3.astrometry.get(p)!,
       systemParallax,
@@ -36,7 +38,8 @@ export function attachStage5(
       totalMassMsun: masses.get(p)!,
       orbitalPmBudgetKmS: orbitalPmBudgetKmS(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
-    }, indices));
+      indices,
+    }));
   }
   return Object.freeze({ optical });
 }

@@ -24,7 +24,7 @@ stage's in its own subfolder's README.
   `scripts/catalog/validate/README.md` — the harness localises which
   stage produced the wrong value before you read any stage.
 - You're extending the multi-star pipeline — adding a new astrometry
-  route, a new optical-pair filter tier, or a new SIMBAD-anchored
+  route, a new physical-or-optical witness, or a new SIMBAD-anchored
   cross-ID side-file.
 
 ## The stages

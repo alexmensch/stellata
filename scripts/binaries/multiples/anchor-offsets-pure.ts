@@ -5,7 +5,7 @@ import {
   type AnchorRankStep, type ComponentKey,
 } from '../component-tokens-pure';
 import type { MscLookup } from '../load/msc-pure';
-import { OPTICAL_VIA_PROPERTIES, type OpticalVia } from '../optical/optical-tiers-pure';
+import { OPTICAL_VIA_PROPERTIES, type OpticalVia } from '../optical/witnesses-pure';
 import { pySum } from '../python-float-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { addEdge, addNewestEdge, pairVector, walk, type Edge } from '../resolve/binding-audit/binding-audit-pure';

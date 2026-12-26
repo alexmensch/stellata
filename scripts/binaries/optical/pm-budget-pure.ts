@@ -1,12 +1,15 @@
-// The orbital-PM budget: the motion a pair's components carry from tighter sub-pairs they host. See README.md#what-each-tier-decides.
+// The orbital-PM budget: the motion a pair's components carry from tighter sub-pairs they host. See README.md#what-each-witness-decides.
 
 import { measuredAu } from '../orbits/nss-elements-pure';
 import { compoundContains, pairComponentTokens, relatedHier } from '../component-tokens-pure';
 import type { PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
-import {
-  CIRCULAR_KM_S_1AU_1MSUN, ESCAPE_GATE_PM_AVERAGING_PERIOD_DAYS, ESCAPE_GATE_SUBSYSTEM_FLOOR_SEP_AU,
-} from './optical-tiers-pure';
+import { CIRCULAR_KM_S_1AU_1MSUN } from './escape-velocity-pure';
+
+/** Twice Gaia DR3's 1,034-day baseline: a sub-pair this fast averages out of the 5p proper motion. */
+export const ESCAPE_GATE_PM_AVERAGING_PERIOD_DAYS = 2.0 * 1034.0;
+/** Caps a sub-pair's budget when it states no separation (v_circ → ∞ as r → 0). */
+export const ESCAPE_GATE_SUBSYSTEM_FLOOR_SEP_AU = 10.0;
 
 /** `x` moves with sub-pair (u, v): a side of it, a hierarchy relative of a side, or inside a compound side. */
 function participates(x: string, u: string, v: string): boolean {

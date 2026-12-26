@@ -1,0 +1,180 @@
+import { describe, expect, it } from 'vitest';
+import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { WdsPair } from '../../wds/wds-pure';
+import { measured } from '../astrometry/astrometry-fixture';
+import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type MeasuredAstrometry } from '../astrometry/routes-pure';
+import { evidence, gaiaRow, plx, sixtyOneCyg, type Case } from './evidence-fixture';
+import { RADIAL_SEPARATION_SIGMA } from './separation-pure';
+import { judgePair, OPTICAL_REJECT_VIA } from './witnesses-pure';
+
+const classify = (c: Case = {}) => judgePair(evidence(c));
+const fastMoving = (over: Partial<MeasuredAstrometry> = {}): MeasuredAstrometry => measured({ pmraMasyr: 4100, pmdecMasyr: -3200, ...over });
+
+describe('judgePair: curated rejection', () => {
+  it('rejects a listed pair before any other witness, a WDS physical flag and an orbit included', () => {
+    expect(classify({ curatedRejection: true, notes: 'V   ', orbitVia: 'orb6' })).toBe('curated_rejected');
+  });
+});
+
+describe('judgePair: WDS notes', () => {
+  it('keeps on T / V / Z, rejects on S / U / X / Y, and a reject char wins', () => {
+    expect(classify({ notes: 'V   ' })).toBe('wds_notes_kept');
+    expect(classify({ notes: 'U   ' })).toBe('wds_notes_rejected');
+    expect(classify({ notes: 'VU  ' })).toBe('wds_notes_rejected');
+  });
+});
+
+describe('judgePair: both Gaia', () => {
+  const both = (p: Partial<GaiaAstrometryRow>, s: Partial<GaiaAstrometryRow>, rest: Case = {}) =>
+    classify({ primaryGaia: '1', secondaryGaia: '2', rows: [gaiaRow('1', p), gaiaRow('2', s)], ...rest });
+
+  it('keeps concordant parallax and proper motion', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.05, pmraMasyr: 10.0, pmdecMasyr: -5.0 },
+      { parallaxMas: 10.01, parallaxErrorMas: 0.05, pmraMasyr: 10.1, pmdecMasyr: -4.9 })).toBe('gaia_kept');
+  });
+
+  it('sends a within-limit 3σ parallax disagreement to the escape gate, which keeps a matching PM', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.001 }, { parallaxMas: 10.05, parallaxErrorMas: 0.001 })).toBe('gaia_kept');
+  });
+
+  it('rejects a transverse velocity far past escape, keeps an orbital PM split inside it', () => {
+    const at = (pmra: number) => both({ parallaxMas: 10.0, parallaxErrorMas: 0.05, pmraMasyr: 0, pmdecMasyr: 0 }, { parallaxMas: 10.0, parallaxErrorMas: 0.05, pmraMasyr: pmra, pmdecMasyr: 0 });
+    expect(at(200.0)).toBe('gaia_rejected');
+    expect(at(10.0)).toBe('gaia_kept');
+  });
+
+  it('raises the reject threshold by the orbital-PM budget (22039-2451 AC)', () => {
+    const ac = (budget: number) => both({ parallaxMas: 10.0, parallaxErrorMas: 0.01, pmraMasyr: 0, pmdecMasyr: 0 },
+      { parallaxMas: 10.0, parallaxErrorMas: 0.01, pmraMasyr: 30.0, pmdecMasyr: 0 }, { budget });
+    expect(ac(0)).toBe('gaia_rejected');
+    expect(ac(5.0)).toBe('gaia_kept');
+  });
+
+  it('withholds the budget from a pair not positively collocated (AR Cas AF / AG)', () => {
+    expect(both({ parallaxMas: 4.9, parallaxErrorMas: 0.03, pmraMasyr: 0, pmdecMasyr: 0 },
+      { parallaxMas: 4.9, parallaxErrorMas: 0.03, pmraMasyr: 3.6, pmdecMasyr: 0 }, { rhoLast: 67.0, totalMassMsun: 9.9, budget: 10.0 }))
+      .toBe('gaia_rejected');
+  });
+
+  it('keeps on a both-Gaia agreement whatever the fits\' flags, and never rejects on a flagged one', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.05, ruwe: 3.0 }, { parallaxMas: 10.01, parallaxErrorMas: 0.05 })).toBe('gaia_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5, ruwe: 3.0 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('mag_heuristic_kept');
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.5 }, { parallaxMas: 5.0, parallaxErrorMas: 0.001 }, { magPri: 4.0, magSec: 6.0 }))
+      .toBe('sep_limit_rejected');
+  });
+
+  it('compares two Gaia rows on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
+    const gamma1For = { primaryGaia: '1', secondaryGaia: '2', rhoLast: 12.1, magPri: 6.14, magSec: 12.7 };
+    const a = { parallaxMas: 8.9169, parallaxErrorMas: 0.0285, pmraMasyr: -51.2188, pmdecMasyr: -128.2369, ruwe: 1.1085, gMag: 5.859436, eclLatDeg: -38.73 };
+    const b = { parallaxMas: 9.002, parallaxErrorMas: 0.017, pmraMasyr: -48.8819, pmdecMasyr: -128.6144, ruwe: 1.3567, gMag: 11.809315, eclLatDeg: -38.73 };
+    expect(classify({ ...gamma1For, rows: [gaiaRow('1', a), gaiaRow('2', b)] })).toBe('gaia_kept');
+    const bAlone = calibrateGaiaRow(gaiaRow('2', b));
+    expect(Math.abs(bAlone.parallaxMas! - a.parallaxMas) / Math.hypot(a.parallaxErrorMas, bAlone.parallaxErrorMas!)).toBeGreaterThan(RADIAL_SEPARATION_SIGMA);
+  });
+
+  it('lets an orbit on file override a both-Gaia disagreement', () => {
+    expect(both({ parallaxMas: 10.0, parallaxErrorMas: 0.001 }, { parallaxMas: 10.05, parallaxErrorMas: 0.001 }, { orbitVia: 'orb6' })).toBe('orbit_kept');
+  });
+});
+
+describe('judgePair: separation limit', () => {
+  const pollux = gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 0.31 });
+
+  it('rejects a well-measured companion far from the system anchor (Pollux F)', () => {
+    expect(classify({ secondaryGaia: '2', rows: [pollux], rhoLast: 57.3, systemParallax: plx(96.5, 0.3) })).toBe('sep_limit_rejected');
+  });
+
+  it('is silent for a concordant companion, without an anchor, and below the poe floor', () => {
+    const mags = { magPri: 4.0, magSec: 6.0 };
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], systemParallax: plx(100.0, 0.05), ...mags }))
+      .toBe('mag_heuristic_kept');
+    expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('mag_heuristic_kept');
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], systemParallax: plx(100.0, 0.05), ...mags }))
+      .toBe('mag_heuristic_kept');
+  });
+
+  it('never lets the system anchor stand in for a side measured only by a distrusted fit', () => {
+    const rows = [pollux, gaiaRow('1', { parallaxMas: 96.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
+    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, systemParallax: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
+      .toBe('mag_heuristic_kept');
+  });
+
+  it('yields to an orbit on file', () => {
+    expect(classify({ secondaryGaia: '2', rows: [pollux], orbitVia: 'orb6', rhoLast: 57.3, systemParallax: plx(96.5, 0.3) })).toBe('orbit_kept');
+  });
+});
+
+describe('judgePair: orbit and magnitude gap', () => {
+  it('keeps a magnitude gap of 5 or less, rejects a wider one, keeps a pair with no magnitudes', () => {
+    expect(classify({ magPri: 4.0, magSec: 6.0 })).toBe('mag_heuristic_kept');
+    expect(classify({ magPri: 2.0, magSec: 10.0 })).toBe('mag_heuristic_rejected');
+    expect(classify()).toBe('mag_heuristic_kept');
+  });
+
+  it('lets an orbit on file override the gap (Sirius A-B) and the absence of data', () => {
+    expect(classify({ magPri: -1.47, magSec: 8.44, orbitVia: 'orb6' })).toBe('orbit_kept');
+    expect(classify({ orbitVia: 'gaia_nss' })).toBe('orbit_kept');
+  });
+});
+
+describe('judgePair: asymmetric Gaia + HIP2', () => {
+  it('rejects a kpc split off a poorly measured Gaia parallax (Sirius A-C)', () => {
+    expect(classify({ primaryHip: 32349, secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 0.5, parallaxErrorMas: 0.15 })], hip2: [[32349, 378.0]] }))
+      .toBe('asymm_rejected');
+  });
+
+  it('keeps a concordant pair, whichever side is saturated', () => {
+    const row = (id: string) => gaiaRow(id, { parallaxMas: 10.0, parallaxErrorMas: 0.1 });
+    expect(classify({ primaryHip: 1, secondaryGaia: '2', rows: [row('2')], hip2: [[1, 10.01]] })).toBe('asymm_kept');
+    expect(classify({ primaryGaia: '1', secondaryHip: 2, rows: [row('1')], hip2: [[2, 10.01]] })).toBe('asymm_kept');
+  });
+
+  it('never rejects on a distrusted Gaia fit: HIP2 stands in, an NSS refit stays trusted (ρ Her AB)', () => {
+    const rhoHer = (ruwe: number, nss: readonly string[] = []) => classify({
+      primaryGaia: '1', primaryHip: 85112, secondaryGaia: '2', rhoLast: 4.5, hip2: [[85112, 8.29, 0.33]], nss,
+      rows: [gaiaRow('1', { parallaxMas: 9.949, parallaxErrorMas: 0.215, ruwe }), gaiaRow('2', { parallaxMas: 8.911, parallaxErrorMas: 0.078 })],
+    });
+    expect(rhoHer(1.0)).toBe('sep_limit_rejected');
+    expect(rhoHer(1.909)).toBe('asymm_kept');
+    expect(rhoHer(1.909, ['1'])).toBe('sep_limit_rejected');
+  });
+
+  it('keeps a 3σ HIP2-vs-Gaia offset worth under 1 pc (AU Mic)', () => {
+    expect(classify({ primaryHip: 5, secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 103.1, parallaxErrorMas: 0.02 })], hip2: [[5, 94.3]] }))
+      .toBe('asymm_kept');
+  });
+});
+
+describe('judgePair: moved apart', () => {
+  const pair = (over: Partial<WdsPair> = {}) => sixtyOneCyg({ rhoLast: 300.0, ...over });
+  const inherited = (via: 'unresolved' | 'athyg_position' | 'gaia_5p'): ComponentAstrometry =>
+    via === 'unresolved' ? UNRESOLVED_ASTROMETRY : fastMoving({ astrometryVia: via, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
+
+  it('engages for a secondary with no parallax of its own', () => {
+    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('cpm_baseline_rejected');
+    expect(classify({ pair: pair({ rhoLast: 5.0 }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('cpm_baseline_kept');
+    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('athyg_position') })).toBe('cpm_baseline_rejected');
+    expect(classify({ pair: pair({ rhoLast: 5.0, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
+      .toBe('cpm_baseline_kept');
+  });
+
+  it('is silent for a secondary with its own route, and with no primary PM', () => {
+    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p'), secondaryGaia: '2' })).toBe('mag_heuristic_kept');
+    expect(classify({ pair: pair(), secondaryAst: inherited('unresolved') })).toBe('mag_heuristic_kept');
+  });
+
+  it('lets a PM-less primary borrow the system PM anchor', () => {
+    expect(classify({ pair: pair(), secondaryAst: inherited('unresolved'), systemPm: { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 } }))
+      .toBe('cpm_baseline_rejected');
+  });
+});
+
+describe('OPTICAL_REJECT_VIA', () => {
+  it('is every rejecting tag, in cascade order', () => {
+    expect(OPTICAL_REJECT_VIA).toEqual([
+      'curated_rejected', 'wds_notes_rejected', 'sep_limit_rejected', 'gaia_rejected', 'asymm_rejected', 'cpm_baseline_rejected', 'mag_heuristic_rejected',
+    ]);
+  });
+});
