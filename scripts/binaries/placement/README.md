@@ -37,12 +37,15 @@ scripts/binaries/placement/
 ## Groups
 
 Stage 5 alone decides which stars belong together. A group is what the kept
-pairs join, with two links no pair row states:
+pairs join, with three links no pair row states:
 
 - a compound to its first letter: `AB`'s light is led by A, so `AB,C` ties C to
   A. B joins only through a kept pair of its own;
 - a letter to the first of its parts (A to Aa). Ab joins through the Aa,Ab
-  pair, so a part that pair rejects is outside.
+  pair, so a part that pair rejects is outside;
+- what WDS lists in the system but ties to the rest by no row at all, 61 Cyg's ST
+  or σ Ori's Ja,Jb, to the system's primary. Nothing can check it, so it stays a
+  member (`unconfirmed`), unless it measures a distance of its own.
 
 A star Stage 5 rejects from the primary is in another group, and a companion
 kept to that star is with it, at its distance and not the primary's.

@@ -14,12 +14,9 @@ import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { unitChordSq } from '../sky-geometry-pure';
 import { agreeingSet, compareReadings, weightedMean } from './agreement-pure';
-import { pairTokens, type ComponentPlacement, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
+import { pairTokens, REAL_DEPTH_RATIO_MAX, type ComponentPlacement, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
 import { starMeasurements, type MotionReading, type ParallaxReading, type StarMeasurements } from './star-measurements-pure';
 import { linkedGroups, primaryTokens, reached, systemLinks, type Links, type Tokens } from './system-groups-pure';
-
-/** A pair tilted at random lies deeper than this many times its sky separation 2 % of the time. */
-export const REAL_DEPTH_RATIO_MAX = 5.0;
 
 type MeasuredSystem = ReadonlyMap<string, StarMeasurements>;
 
@@ -131,7 +128,7 @@ const measuresAny = (s: StarMeasurements | undefined): boolean => s !== undefine
 
 function placeSystem(placing: Placing, pairs: readonly DecomposedPair[], keeps: (p: DecomposedPair) => boolean): void {
   const { wdsId, measured, groups, unmeasuredPrimary } = placing;
-  const links = systemLinks(pairs, keeps);
+  const links = systemLinks(pairs, keeps, (t) => measured.get(t)?.best != null);
   for (const tokens of linkedGroups(links.keys(), links)) {
     const withParallax = tokens.filter((t) => measured.get(t)?.best != null);
     if (tokens.length === 1) {

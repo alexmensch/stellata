@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { componentKey } from '../component-tokens-pure';
 import { allBut, system, WDS, type FixtureStar, type FixtureSystem } from './placement-fixture';
-import { closerSides, placeSystems, primaryPlacement, REAL_DEPTH_RATIO_MAX } from './place-systems-pure';
-import type { SystemPlacement } from './placement-pure';
+import { closerSides, placeSystems, primaryPlacement } from './place-systems-pure';
+import { REAL_DEPTH_RATIO_MAX, type SystemPlacement } from './placement-pure';
 
 const place = (s: FixtureSystem, ...rejected: readonly string[]) => placeSystems(s.systems, allBut(...rejected));
 const masOf = ({ components }: SystemPlacement, token: string): number | null => components.get(componentKey(WDS, token))?.parallax.parallaxMas ?? null;
@@ -28,6 +28,13 @@ describe('placeSystems: one distance', () => {
   it('counts one measurement two components share once', () => {
     const shared = system(['AB'], { A: { mas: 100, error: 0.2 } });
     expect(place(shared).groups[0].outcome).toMatchObject({ from: [expect.anything()], parallax: { parallaxErrorMas: 0.2 } });
+  });
+
+  it('keeps a pair no row ties to the rest with the system, unless it measures a distance (61 Cyg S and T)', () => {
+    const at = (stars: Readonly<Record<string, FixtureStar>>) => masOf(place(system(['AB', 'ST'], { A: { mas: 100 }, ...stars })), 'S');
+    expect(at({})).toBe(100);
+    expect(at({ S: { mas: 2 } })).toBe(2);
+    expect(masOf(place(system(['AB', 'AS', 'ST'], { A: { mas: 100 } }), 'AS'), 'S')).toBeNull();
   });
 
   it('leaves a component its pair rejected at its own distance, and a companion of that one with it', () => {

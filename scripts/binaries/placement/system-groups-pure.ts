@@ -18,15 +18,28 @@ function containerOf(token: string, present: ReadonlySet<string>): string | null
   return null;
 }
 
-/** README.md#groups: each kept pair, each compound to its first letter, and each letter to the first of its parts. */
-export function systemLinks(pairs: readonly DecomposedPair[], keeps: (p: DecomposedPair) => boolean): Links {
+/** README.md#groups: each kept pair, each compound to its first letter, each letter to the first of its parts, and what no pair row ties to the primary where nothing measures it. */
+export function systemLinks(
+  pairs: readonly DecomposedPair[], keeps: (p: DecomposedPair) => boolean, measured: (token: string) => boolean,
+): Links {
+  const links = pairLinks(pairs, keeps);
+  const [primary] = links.keys();
+  for (const group of linkedGroups(links.keys(), pairLinks(pairs, () => true))) {
+    if (group.includes(primary) || group.some(measured)) continue;
+    link(links, primary, group[0]);
+  }
+  return links;
+}
+
+function link(links: Map<string, Set<string>>, a: string, b: string): void {
+  addTo(links, a, b);
+  addTo(links, b, a);
+}
+
+function pairLinks(pairs: readonly DecomposedPair[], keeps: (p: DecomposedPair) => boolean): Map<string, Set<string>> {
   const tokens = [...new Set(pairs.flatMap(pairTokens))].sort(compareAnchorRank);
   const present = new Set(tokens);
   const links = new Map(tokens.map((t) => [t, new Set<string>()]));
-  const link = (a: string, b: string): void => {
-    addTo(links, a, b);
-    addTo(links, b, a);
-  };
   const divided = new Set<string>();
   for (const t of tokens) {
     const container = containerOf(t, present);
@@ -35,9 +48,9 @@ export function systemLinks(pairs: readonly DecomposedPair[], keeps: (p: Decompo
       if (divided.has(container)) continue;
       divided.add(container);
     }
-    link(t, container);
+    link(links, t, container);
   }
-  for (const p of pairs) if (keeps(p)) link(...pairTokens(p));
+  for (const p of pairs) if (keeps(p)) link(links, ...pairTokens(p));
   return links;
 }
 

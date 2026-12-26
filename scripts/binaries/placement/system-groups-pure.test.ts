@@ -4,7 +4,7 @@ import { allBut, system } from './placement-fixture';
 import { linkedGroups, primaryTokens, reached, systemLinks } from './system-groups-pure';
 
 const groups = (rows: readonly string[], ...rejected: readonly string[]) => {
-  const links = systemLinks(system(rows, {}).pairs, allBut(...rejected));
+  const links = systemLinks(system(rows, {}).pairs, allBut(...rejected), () => true);
   return linkedGroups(links.keys(), links).map((g) => g.join('/'));
 };
 
@@ -38,7 +38,7 @@ describe('primaryTokens', () => {
 
 describe('reached', () => {
   it('stops at a component it may not walk through', () => {
-    const links = systemLinks(system(['AB', 'BC', 'AD'], {}).pairs, allBut());
+    const links = systemLinks(system(['AB', 'BC', 'AD'], {}).pairs, allBut(), () => true);
     expect([...reached(['A'], links, new Set(['A', 'C', 'D']))]).toEqual(['A', 'D']);
   });
 });

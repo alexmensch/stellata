@@ -6,6 +6,9 @@ import type { Parallax } from '../astrometry/parallax-pure';
 import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 
+/** A pair tilted at random lies deeper than this many times its sky separation 2 % of the time. */
+export const REAL_DEPTH_RATIO_MAX = 5.0;
+
 export interface ComponentPlacement {
   readonly parallax: Parallax;
   /** The motion a component with none of its own takes. */
