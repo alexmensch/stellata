@@ -9088,3 +9088,106 @@ sid	date	event	code	params	successor	build_version
 987744	2026-12-23	mint	promotion.minted.synthetic	{"key":"multiples:17364+6820-Aa,Ab/Ab"}		7.3.9
 987745	2026-12-23	mint	promotion.minted.synthetic	{"key":"multiples:07204-5219-Aa,Ab/Ab"}		7.3.9
 987746	2026-12-23	mint	promotion.minted.synthetic	{"key":"multiples:08031-0625-Aa,Ab/Ab"}		7.3.9
+77430	2026-12-26	merge	promotion.adopted.own-id	{"key":"multiples:05371+2655-AB/B"}	76888	7.3.10
+142966	2026-12-26	merge	promotion.adopted.own-id	{"key":"multiples:05381-0011-AD/D"}	155905	7.3.10
+169079	2026-12-26	merge	promotion.adopted.own-id	{"key":"multiples:18455+0530-AB/B"}	987750	7.3.10
+178636	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:33844"}	75309	7.3.10
+202031	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:172770"}	164030	7.3.10
+308944	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:191115"}	258092	7.3.10
+329485	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:224423"}	36091	7.3.10
+329488	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:295018"}	73367	7.3.10
+329491	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:111657"}	87871	7.3.10
+329493	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:153894"}	100412	7.3.10
+329501	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:299586"}	174874	7.3.10
+329506	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:20143"}	192316	7.3.10
+329507	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:301308"}	197516	7.3.10
+329508	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:128989"}	122989	7.3.10
+329528	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:171258"}	291564	7.3.10
+329532	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:299880"}	287878	7.3.10
+329538	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:8932"}	297523	7.3.10
+329542	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:156633"}	319052	7.3.10
+329543	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:210590"}	318040	7.3.10
+389075	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:277243"}	40374	7.3.10
+389128	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:203798"}	40582	7.3.10
+389129	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:30421"}	290129	7.3.10
+389258	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:68073"}	190199	7.3.10
+389302	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:196069"}	185201	7.3.10
+389414	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:14881"}	72320	7.3.10
+389444	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:111363"}	58359	7.3.10
+389567	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:294315"}	179264	7.3.10
+389722	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:24416"}	190683	7.3.10
+390132	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:249363"}	316720	7.3.10
+390452	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:161316"}	290712	7.3.10
+390506	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:257400"}	49966	7.3.10
+390586	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:308707"}	281512	7.3.10
+392656	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:225854"}	47822	7.3.10
+393001	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:184707"}	216593	7.3.10
+394264	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:173239"}	111269	7.3.10
+398139	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:83872"}	18962	7.3.10
+403812	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:108096"}	152096	7.3.10
+406691	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:301948"}	257295	7.3.10
+414757	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:311352"}	213138	7.3.10
+415801	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:12565"}	208351	7.3.10
+450833	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:11967"}	231772	7.3.10
+460613	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:117187"}	236517	7.3.10
+462095	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:137625"}	205350	7.3.10
+466108	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:227780"}	165563	7.3.10
+469170	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:17627"}	14665	7.3.10
+476414	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:286082"}	175425	7.3.10
+483896	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:37477"}	210344	7.3.10
+527270	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:157381"}	227109	7.3.10
+557139	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:94288"}	313914	7.3.10
+559025	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:154266"}	282360	7.3.10
+577454	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:239163"}	220184	7.3.10
+604765	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:189769"}	224486	7.3.10
+605622	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:302272"}	251392	7.3.10
+660589	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:139218"}	244213	7.3.10
+689111	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:107369"}	308377	7.3.10
+714480	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:61667"}	177392	7.3.10
+758369	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:179415"}	190574	7.3.10
+790025	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:195843"}	156404	7.3.10
+831704	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:255668"}	291128	7.3.10
+905654	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:303111"}	272587	7.3.10
+984218	2026-12-26	merge	allocation.merged.same-class	{"key":"spine:94859"}	251676	7.3.10
+987747	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:2064603320491705216"}		7.3.10
+987748	2026-12-26	mint	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:4500935858592797056"}		7.3.10
+987749	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4774152506544281216"}		7.3.10
+987750	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4285283042432285696"}		7.3.10
+987751	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:7957925860005248"}		7.3.10
+987752	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:1414845725763457664"}		7.3.10
+987753	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4882836172933834112"}		7.3.10
+987754	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:2085638116106991872"}		7.3.10
+987755	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3601526791494794624"}		7.3.10
+987756	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4385837980667140864"}		7.3.10
+987757	2026-12-26	mint	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:3217804101053283840"}		7.3.10
+987758	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6651627641004390912"}		7.3.10
+987759	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:2596484068904945152"}		7.3.10
+987760	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:625034805196938752"}		7.3.10
+987761	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3045897416558606976"}		7.3.10
+987762	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:5822304537454598400"}		7.3.10
+987763	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:24724408736156800"}		7.3.10
+987764	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6531529635166092928"}		7.3.10
+987765	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4970639765617917312"}		7.3.10
+987766	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3929706445171586816"}		7.3.10
+987767	2026-12-26	mint	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:3226736469093461120"}		7.3.10
+987768	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:4073125333180836480"}		7.3.10
+987769	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6456644784418456704"}		7.3.10
+987770	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:5240955322102808576"}		7.3.10
+987771	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3238134556383795840"}		7.3.10
+987772	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:241278691323273088"}		7.3.10
+987773	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:6657358604843400448"}		7.3.10
+987774	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:1486780380657129856"}		7.3.10
+987775	2026-12-26	mint	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:1240396729862382720"}		7.3.10
+662438	2026-12-26	reinstate	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:905148762606819328"}		7.3.10
+987776	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:5965310043403631872"}		7.3.10
+987777	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:623447591447026176"}		7.3.10
+987778	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3930510669208916096"}		7.3.10
+987779	2026-12-26	mint	membership.admit.magnitude.component	{"key":"gaia-dr3:3427175239812833536"}		7.3.10
+987780	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:1902948452349474304"}		7.3.10
+862256	2026-12-26	reinstate	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:247893765594015744"}		7.3.10
+987781	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:5933958362784916480"}		7.3.10
+987782	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:3090884763738814464"}		7.3.10
+987783	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:6748340374546746240"}		7.3.10
+987784	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:506700626477564288"}		7.3.10
+987785	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:3174712354871414912"}		7.3.10
+987786	2026-12-26	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:6604314246908785280"}		7.3.10
