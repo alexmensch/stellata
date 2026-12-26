@@ -4,9 +4,9 @@ A binaries component's mass in solar masses, read off its spectral type or its
 absolute magnitude, each pair's total, and each orbit pair's mass ratio q. Stage 5's escape-velocity gate reads the totals
 ([What each tier decides](../optical/README.md#what-each-tier-decides)),
 computed once by `pairMasses` before the stage runs. Stage 6 reads q from
-`resolveMassRatio` ([The mass ratio](#the-mass-ratio)), and its Kepler
-semi-major-axis estimate the primary's spectral-type mass
-([What each column carries](../multiples/README.md#what-each-column-carries)).
+`resolveMassRatio`, and the primary's mass behind a Kepler semi-major axis
+from the same source where it gives one ([The mass ratio](#the-mass-ratio),
+[What each column carries](../multiples/README.md#what-each-column-carries)).
 The spectral type comes from `../components/`'s cascade.
 
 ## Files in this area
