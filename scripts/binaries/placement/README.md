@@ -63,10 +63,15 @@ once, and V/70A's by value, since it prints a system's figure on each star's row
 A Gaia fit the catalogue's distrust gate flags is **disturbed**, an NSS
 solution refitting it or not: the row's parallax is still the single-star one.
 
+A parallax reached only through an AT-HYG position match is **borrowed**: it is
+another catalogue entry's, matched by place. It ranks behind every one the
+members' own identifiers reach, so it can join a mean but never outrank a
+star's own fit (06422+5038 A, 587.6 pc, against a match's 85.2).
+
 ## One distance
 
 1. Each star is its Stage 3 parallax. The distance starts from the best of
-   them: undisturbed before disturbed, then the smallest error. It need not be
+   them: sound, then disturbed, then borrowed, and within each the smallest error. It need not be
    the primary's, which is often the disturbed one (HIP 19206: 22.40 ± 0.41 mas
    flagged, against its companion's clean 28.11 ± 0.02).
 2. Every other star joins, best first, if it is within 3σ of **each** star

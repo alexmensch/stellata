@@ -25,9 +25,15 @@ describe('placeSystems: one distance', () => {
     expect(masOf(p, 'A')).toBeCloseTo(214.574, 3);
   });
 
+  it('never lets a borrowed parallax outrank a star\'s own fit (06422+5038)', () => {
+    const p = place(system(['AB'], { A: { mas: 1.7, error: 0.05, disturbed: true }, B: { mas: 11.7, error: 0.01, borrowed: true } }));
+    expect(masOf(p, 'B')).toBe(1.7);
+  });
+
   it('counts one measurement two components share once', () => {
-    const shared = system(['AB'], { A: { mas: 100, error: 0.2 } });
-    expect(place(shared).groups[0].outcome).toMatchObject({ from: [expect.anything()], parallax: { parallaxErrorMas: 0.2 } });
+    const p = place(system(['AB', 'AC'], { A: { mas: 100, error: 0.2 }, B: { mas: 100, error: 0.2, rowOf: 'A' }, C: { mas: 100.4, error: 0.2 } }));
+    expect(masOf(p, 'A')).toBeCloseTo(100.2, 12);
+    expect(p.groups[0].outcome).toMatchObject({ from: [expect.anything(), expect.anything()], parallax: { parallaxErrorMas: expect.closeTo(0.2 / Math.SQRT2, 12) } });
   });
 
   it('keeps a pair no row ties to the rest with the system, unless it measures a distance (61 Cyg S and T)', () => {

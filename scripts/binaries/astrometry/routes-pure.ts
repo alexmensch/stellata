@@ -48,6 +48,8 @@ export interface MeasuredAstrometry {
   readonly pmdecMasyr: number | null;
   /** The position's own epoch; Stage 6 advances it to the scene epoch. */
   readonly refEpoch: number;
+  /** `position_match`: read off the star an AT-HYG match names, not one the component's own identifiers do. */
+  readonly identifiedBy: 'own_identifiers' | 'position_match';
   /** The rows the values are read off. */
   readonly from: readonly [AnySourceRowRef, ...AnySourceRowRef[]];
 }
@@ -132,7 +134,7 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
     astrometryVia: VIA_OF_DIRECTION[place.via], raDeg: place.value.srcRaDeg, decDeg: place.value.srcDecDeg, refEpoch: place.value.srcEpoch,
     parallaxMas: measured?.value.mas ?? null, parallaxErrorMas: measured?.value.errMas ?? null, parallaxVia: measured?.via ?? null,
     parallaxFrom: measured?.evidence[0] ?? null,
-    parallaxRefusals: parallax.refusals,
+    parallaxRefusals: parallax.refusals, identifiedBy: 'own_identifiers',
     pmraMasyr: rescued?.value.pmRaMasyr ?? srcPmraMasyr, pmdecMasyr: rescued?.value.pmDecMasyr ?? srcPmdecMasyr,
     from: distinctRefs(first, [...others, ...(measured?.evidence ?? []), ...(rescued?.evidence ?? [])]),
   });
@@ -175,7 +177,7 @@ export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
   return Object.freeze<MeasuredAstrometry>({
     astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
-    parallaxVia: 'athyg_distance', parallaxFrom: row.ref, parallaxRefusals: [],
+    parallaxVia: 'athyg_distance', parallaxFrom: row.ref, parallaxRefusals: [], identifiedBy: 'position_match',
     pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, refEpoch: ATHYG_REFERENCE_EPOCH, from: [row.ref],
   });
 }
@@ -221,7 +223,7 @@ export function routePairs(
     const named = origin !== OWN && partner.astrometryVia !== 'unresolved' ? partner : routeAthygStar(row, separationOf, indices);
     const found = named.astrometryVia === 'unresolved' ? fromAthygPosition(row) : named;
     if (found === null) continue;
-    routed[i] = found;
+    routed[i] = Object.freeze<MeasuredAstrometry>({ ...found, identifiedBy: 'position_match' });
     athygRows[i] ??= { value: row, origin };
   }
 

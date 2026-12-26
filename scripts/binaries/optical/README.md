@@ -24,7 +24,7 @@ scripts/binaries/optical/
                                   of a pair; Testimony, what it may answer.
   parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
     (+ test)                      gaiaFitDistrusted, sideParallax,
-                                  bestParallax, compared (#distrusted-gaia-fits,
+                                  compared (#distrusted-gaia-fits,
                                   #comparing-two-gaia-rows), excusedByNssOnly
                                   (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.
@@ -146,9 +146,12 @@ unmodelled orbit skews.
 
 A disturbed fit is often wrong by a few σ and seldom by ten, so where no strong
 witness speaks, a gap past the decisive margin rejects the pair with
-flagged fits let in (`disturbed_gap`). Checked on the pairs an orbit, a listing
+flagged fits let in (`disturbed_gap`). It reads each side's parallax as the
+system placement does ([What counts as a measurement](../placement/README.md#what-counts-as-a-measurement)),
+one borrowed through a position match included, so a pair cannot be kept on
+two parallaxes the placement then finds 10σ apart. Checked on the pairs an orbit, a listing
 or motion decides: at 3–10σ it would split 286 real pairs to catch 18 chance
-ones, and at 10σ up 44 to catch 290 (`build-binaries.test.ts` pins the second).
+ones, and at 10σ up 45 to catch 291 (`build-binaries.test.ts` pins the second).
 
 ### Comparing two Gaia rows
 

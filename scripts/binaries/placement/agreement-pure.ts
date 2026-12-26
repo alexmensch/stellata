@@ -3,18 +3,21 @@
 import { ascending } from '../../../src/astro-core/order-pure';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
+/** Best first: `disturbed` is off a Gaia fit the catalogue's distrust gate flags, `borrowed` off a star only a position match names. */
+export const STANDINGS = ['sound', 'disturbed', 'borrowed'] as const;
+export type Standing = (typeof STANDINGS)[number];
+
 export interface Reading<T> {
   readonly value: T;
   /** Null where the source states none: such a reading can start a set, and never joins one. */
   readonly errorMas: number | null;
-  /** Off a Gaia fit the catalogue's distrust gate flags. */
-  readonly disturbed: boolean;
+  readonly standing: Standing;
   readonly ref: AnySourceRowRef;
 }
 
-/** Undisturbed first, then the smallest error. */
+/** The better standing first, then the smallest error. */
 export function compareReadings(a: Reading<unknown>, b: Reading<unknown>): number {
-  return ascending(Number(a.disturbed), Number(b.disturbed)) || ascending(a.errorMas ?? Infinity, b.errorMas ?? Infinity);
+  return ascending(STANDINGS.indexOf(a.standing), STANDINGS.indexOf(b.standing)) || ascending(a.errorMas ?? Infinity, b.errorMas ?? Infinity);
 }
 
 /** `taken`, and each other reading, best first, that agrees with every one taken before it. */

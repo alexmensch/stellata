@@ -42,7 +42,12 @@ export function systemStars({ pairs, astrometry }: Pick<Stage3Result, 'pairs' | 
   }));
 }
 
-const distinct = (readings: readonly ParallaxReading[]): readonly ParallaxReading[] => [...new Map(readings.map((r) => [r.key, r])).values()];
+/** One object per measurement, by its key, in its best standing: a borrowed row is also the reading of the star it is borrowed from. */
+function sharedReadings(stars: readonly StarMeasurements[]): (r: ParallaxReading) => ParallaxReading {
+  const byKey = new Map<string, ParallaxReading>();
+  for (const r of stars.flatMap((s) => s.parallaxes).sort(compareReadings)) if (!byKey.has(r.key)) byKey.set(r.key, r);
+  return (r) => byKey.get(r.key)!;
+}
 
 const agree = (a: ParallaxReading, b: ParallaxReading): boolean => {
   const sigma = parallaxGapSigma(...compared(a.value, a.gaia, b.value, b.gaia));
@@ -93,19 +98,21 @@ function put({ wdsId, measured, components }: Placing, tokens: readonly string[]
 /** Places a group that measures a parallax: its agreeing members' mean, and each part real depth sets apart on its own. */
 function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'placed' | 'apart'): void {
   const { wdsId, measured, groups } = placing;
-  const stars = tokens.flatMap((token) => {
+  const measuring = tokens.flatMap((token) => {
     const star = measured.get(token);
     return star === undefined || star.best === null ? [] : [{ token, ...star, best: star.best }];
   });
+  const shared = sharedReadings(measuring);
+  const stars = measuring.map((s) => ({ ...s, best: shared(s.best), parallaxes: s.parallaxes.map(shared) }));
   const start = stars.reduce((a, b) => (compareReadings(b.best, a.best) < 0 ? b : a));
-  const bests = agreeingSet([start.best], distinct(stars.map((s) => s.best)), agree);
-  const agreed = new Set(bests.map((r) => r.key));
-  const members = stars.filter((s) => agreed.has(s.best.key));
-  const taken = agreeingSet(bests, distinct(members.flatMap((s) => s.parallaxes)), agree);
+  const bests = agreeingSet([start.best], stars.map((s) => s.best), agree);
+  const agreed = new Set(bests);
+  const members = stars.filter((s) => agreed.has(s.best));
+  const taken = agreeingSet(bests, members.flatMap((s) => s.parallaxes), agree);
   const mean = weightedMean(taken.map((r) => ({ value: r.value.parallaxMas, errorMas: r.errorMas })));
   const parallax: Parallax = { parallaxMas: mean.value, parallaxErrorMas: mean.errorMas };
 
-  const refused = stars.filter((s) => !agreed.has(s.best.key));
+  const refused = stars.filter((s) => !agreed.has(s.best));
   const apart = refused.filter((s) => depthIsReal(s.best, s.direction, parallax, start.direction));
   const apartTokens = new Set(apart.map((s) => s.token));
   const together = new Set(tokens.filter((t) => !apartTokens.has(t)));

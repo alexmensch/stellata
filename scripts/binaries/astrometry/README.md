@@ -103,8 +103,9 @@ primary's row takes the primary's route, and any other the shared orders over
 the row's own Gaia source, else its HIP's (`sourceForHip`), and its HIP,
 refusals included. AT-HYG's printed position, motion and
 distance (`athyg_position`) stand only for a row those orders do not place.
-Such a component binds no source of its own, so a Gaia parallax it borrows
-never anchors its system in Stage 5. The matched row becomes the
+Such a route is marked `identifiedBy: 'position_match'`, so a parallax it borrows
+starts a system's distance only where no member measures one of its own
+([What counts as a measurement](../placement/README.md#what-counts-as-a-measurement)). The matched row becomes the
 component's `athyg` when it had none, so `routePairs` returns new pairs; a row with no positive distance is
 no parallax, and the component stays `unresolved`. The sibling-identity
 guard's refusals come back as `siblingClaimed`, each naming the returned

@@ -11,7 +11,7 @@ import { componentHip, designationsOf, sceneDirection, type MeasuredAstrometry }
 import type { IdentifierIndices } from '../load/indices-pure';
 import { valueOf, type ResolvedComponent } from '../resolve/components-pure';
 import { gaiaFor } from '../optical/parallax-sides-pure';
-import type { Reading } from './agreement-pure';
+import type { Reading, Standing } from './agreement-pure';
 
 export interface ParallaxReading extends Reading<Parallax> {
   /** The Gaia row it is read off, for `compared`'s common footing. */
@@ -45,6 +45,8 @@ function statedMotion({ pmraMasyr, pmdecMasyr }: MeasuredAstrometry): StatedProp
   return pmraMasyr === null || pmdecMasyr === null ? null : { pmraMasyr, pmdecMasyr };
 }
 
+const fitStanding = (row: CalibratedGaiaRow): Standing => (gaia5pUnreliable(row) ? 'disturbed' : 'sound');
+
 const motionError = (ra: number | null, dec: number | null): number | null => (ra === null || dec === null ? null : Math.hypot(ra, dec));
 
 export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, indices: IdentifierIndices): StarMeasurements {
@@ -55,19 +57,20 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
   const direction = sceneDirection(a);
 
   const parallaxes = new Map<string, ParallaxReading>();
-  const add = (value: Parallax, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, printedInV70a = false): ParallaxReading => {
+  const add = (value: Parallax, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, standing: Standing, printedInV70a = false): ParallaxReading => {
     const key = printedInV70a ? `v70a ${value.parallaxMas} ${value.parallaxErrorMas}` : sourceRowRefText(ref);
     const known = parallaxes.get(key);
     if (known !== undefined) return known;
-    const reading = { value, errorMas: value.parallaxErrorMas, disturbed: row !== null && gaia5pUnreliable(row), ref, gaia: row, key };
+    const reading = { value, errorMas: value.parallaxErrorMas, standing, ref, gaia: row, key };
     parallaxes.set(key, reading);
     return reading;
   };
   const chosen = measuredParallax(a);
   const chosenRow = a.parallaxVia === 'gaia_dr3_inversion' ? gaiaRowOf(a.parallaxFrom, indices) : null;
-  const best = chosen === null ? null : add(chosen, a.parallaxFrom!, chosenRow, a.parallaxVia === 'gliese_plx');
+  const chosenStanding = a.identifiedBy === 'position_match' ? 'borrowed' : chosenRow === null ? 'sound' : fitStanding(chosenRow);
+  const best = chosen === null ? null : add(chosen, a.parallaxFrom!, chosenRow, chosenStanding, a.parallaxVia === 'gliese_plx');
   const alsoMeasured = (mas: number | null, errorMas: number | null, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, printedInV70a = false): void => {
-    if (best !== null && mas !== null && mas > 0 && !belowParallaxSnFloor(mas, errorMas)) add({ parallaxMas: mas, parallaxErrorMas: errorMas }, ref, row, printedInV70a);
+    if (best !== null && mas !== null && mas > 0 && !belowParallaxSnFloor(mas, errorMas)) add({ parallaxMas: mas, parallaxErrorMas: errorMas }, ref, row, row === null ? 'sound' : fitStanding(row), printedInV70a);
   };
   if (gaia !== null) alsoMeasured(gaia.parallaxMas, gaia.parallaxErrorMas, gaia.ref, gaia);
   if (hip2 !== null) alsoMeasured(hip2.plxMas, hip2.plxErrorMas, hip2.ref, null);
@@ -77,13 +80,13 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
   if (gaia !== null && gaia.pmraMasyr !== null && gaia.pmdecMasyr !== null) {
     motions.push({
       value: { pmraMasyr: gaia.pmraMasyr, pmdecMasyr: gaia.pmdecMasyr }, errorMas: motionError(gaia.pmraErrorMasyr, gaia.pmdecErrorMasyr),
-      disturbed: gaia5pUnreliable(gaia), ref: gaia.ref, direction,
+      standing: fitStanding(gaia), ref: gaia.ref, direction,
     });
   }
   if (hip2 !== null && hip2.pmRaMasyr !== null && hip2.pmDeMasyr !== null) {
     motions.push({
       value: { pmraMasyr: hip2.pmRaMasyr, pmdecMasyr: hip2.pmDeMasyr }, errorMas: motionError(hip2.pmRaErrorMasyr, hip2.pmDeErrorMasyr),
-      disturbed: false, ref: hip2.ref, direction,
+      standing: 'sound', ref: hip2.ref, direction,
     });
   }
   return { best, parallaxes: [...parallaxes.values()], motions, statedPm: statedMotion(a), direction };

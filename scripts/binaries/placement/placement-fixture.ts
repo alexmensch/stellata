@@ -21,6 +21,9 @@ export interface FixtureStar {
   readonly mas?: number;
   readonly error?: number;
   readonly disturbed?: boolean;
+  readonly borrowed?: boolean;
+  /** The component whose row this one's measurement is. */
+  readonly rowOf?: string;
   readonly eastArcsec?: number;
   readonly pmra?: number;
   readonly pmError?: number;
@@ -37,15 +40,16 @@ export function system(rows: readonly (string | readonly [components: string, rh
   const pairs = rows.map((row) => {
     const [components, rhoLast] = typeof row === 'string' ? [row, null] : row;
     const p = decomposed(wdsPair({ wdsId: WDS, components, rhoLast }));
-    const [primary, secondary] = pairTokens(p).map((t) => sourced(t in stars ? t : null));
+    const [primary, secondary] = pairTokens(p).map((t) => sourced(t in stars && !stars[t].borrowed ? stars[t].rowOf ?? t : null));
     return decomposed(p.pair, { primary, secondary });
   });
   const place = (token: string): ComponentAstrometry => {
     const s = stars[token];
     return s === undefined ? UNRESOLVED_ASTROMETRY : measured({
       raDeg: (s.eastArcsec ?? 0) / ARCSEC_PER_DEG, decDeg: 0, pmraMasyr: s.pmra ?? 0, pmdecMasyr: 0,
+      identifiedBy: s.borrowed ? 'position_match' : 'own_identifiers',
       ...(s.mas === undefined ? { parallaxMas: null, parallaxErrorMas: null, parallaxVia: null, parallaxFrom: null }
-        : { parallaxMas: s.mas, parallaxErrorMas: s.error ?? 0.05, parallaxFrom: sourceRowRef(GAIA_ASTROMETRY, token) }),
+        : { parallaxMas: s.mas, parallaxErrorMas: s.error ?? 0.05, parallaxFrom: sourceRowRef(GAIA_ASTROMETRY, s.rowOf ?? token) }),
     });
   };
   const rowsOf = Object.entries(stars).map(([sourceId, s]): GaiaAstrometryRow => gaia5pRow({

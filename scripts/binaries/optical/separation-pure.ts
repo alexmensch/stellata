@@ -2,10 +2,12 @@
 
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
+import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import { starMeasurements } from '../placement/star-measurements-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
-import { bestParallax, compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
+import { compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
 
 /** The Galactic tidal-disruption limit for field binaries. */
 export const SEPARATION_LIMIT_PC = 1.0;
@@ -91,9 +93,15 @@ export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
   return decisive(ownParallaxGap(e), e.pair.pair.rhoLast);
 }
 
-/** README.md#a-disturbed-gap: the same margin, a distrusted Gaia fit's parallax let in. */
-export function disturbedGapTestimony({ pair: { pair, primary, secondary }, indices }: PairEvidence): 'optical' | 'silent' {
-  const p = bestParallax(primary, indices);
-  const s = bestParallax(secondary, indices);
+/** What Stage 3 measured of a side, a distrusted fit's or a borrowed parallax included. */
+function measuredSide(c: ResolvedComponent, a: ComponentAstrometry, indices: IdentifierIndices): OwnParallax | null {
+  const best = a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, indices).best;
+  return best === null ? null : { parallax: best.value, gaia: best.gaia };
+}
+
+/** README.md#a-disturbed-gap: the same margin, on the parallaxes the system placement reads. */
+export function disturbedGapTestimony({ pair: { pair, primary, secondary }, astrometry, indices }: PairEvidence): 'optical' | 'silent' {
+  const p = measuredSide(primary, astrometry.primary, indices);
+  const s = measuredSide(secondary, astrometry.secondary, indices);
   return p === null || s === null ? 'silent' : decisive(gapBetween(p, s), pair.rhoLast);
 }

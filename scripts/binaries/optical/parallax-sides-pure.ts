@@ -62,11 +62,6 @@ export function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): 
   return { kind: gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0 ? 'distrusted' : 'none' };
 }
 
-/** A side's best parallax of its own, a distrusted Gaia fit's included; null where nothing measures one. */
-export function bestParallax(c: ResolvedComponent, indices: IdentifierIndices): Omit<MeasuredSide, 'kind'> | null {
-  return directParallax(gaiaFor(c, indices), c, indices);
-}
-
 /** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */
 export function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other: Parallax, otherGaia: CalibratedGaiaRow | null): readonly [Parallax, Parallax] {
   return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
@@ -83,6 +78,6 @@ export function distanceParallaxMas({ pair: { primary, secondary }, systemParall
   const sides = [primary, secondary];
   const trusted = sides.map((c) => sideParallax(c, indices)).map((side) => (side.kind === 'measured' ? side.parallax : null));
   const best = smallestError(trusted) ?? [systemParallax].find(positive)
-    ?? smallestError(sides.map((c) => bestParallax(c, indices)?.parallax ?? null));
+    ?? smallestError(sides.map((c) => directParallax(gaiaFor(c, indices), c, indices)?.parallax ?? null));
   return best?.parallaxMas ?? null;
 }

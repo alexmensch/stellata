@@ -2,15 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
-import { agreeingSet, compareReadings, weightedMean, type Reading } from './agreement-pure';
+import { agreeingSet, compareReadings, weightedMean, type Reading, type Standing } from './agreement-pure';
 
-const reading = (value: number, errorMas: number | null, disturbed = false): Reading<number> => ({ value, errorMas, disturbed, ref: sourceRowRef(GAIA_ASTROMETRY, '1') });
+const reading = (value: number, errorMas: number | null, standing: Standing = 'sound'): Reading<number> => ({ value, errorMas, standing, ref: sourceRowRef(GAIA_ASTROMETRY, '1') });
 const within = (gap: number) => (a: Reading<number>, b: Reading<number>) => Math.abs(a.value - b.value) < gap;
 
 describe('compareReadings', () => {
-  it('ranks an undisturbed reading first whatever its error, then the smaller error, an unstated one last', () => {
-    const [clean, coarse, disturbed, unstated] = [reading(1, 0.1), reading(2, 5), reading(3, 0.01, true), reading(4, null)];
-    expect([unstated, disturbed, coarse, clean].sort(compareReadings)).toEqual([clean, coarse, unstated, disturbed]);
+  it('ranks standing first whatever the error, then the smaller error, an unstated one last', () => {
+    const [clean, coarse, unstated] = [reading(1, 0.1), reading(2, 5), reading(4, null)];
+    const [disturbed, borrowed] = [reading(3, 0.01, 'disturbed'), reading(5, 0.001, 'borrowed')];
+    expect([borrowed, unstated, disturbed, coarse, clean].sort(compareReadings)).toEqual([clean, coarse, unstated, disturbed, borrowed]);
   });
 });
 

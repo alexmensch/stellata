@@ -215,7 +215,19 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       const { decider } = s5.optical.get(e.pair)!;
       return decider.answer === answer && kind.includes(decider.witness) && parallaxGapTestimony(e) === 'silent' && disturbedGapTestimony(e) === 'optical';
     }).length;
-    expect({ real: rejectedBy(MEASURED_REAL, 'physical'), slipped: rejectedBy(['motion'], 'optical') }).toEqual({ real: 44, slipped: 290 });
+    expect({ real: rejectedBy(MEASURED_REAL, 'physical'), slipped: rejectedBy(['motion'], 'optical') }).toEqual({ real: 45, slipped: 291 });
+  });
+
+  it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
+    const contradicted = evidence.filter((e) => {
+      const { decider } = s5.optical.get(e.pair)!;
+      return decider.answer === 'physical' && WITNESSES.find(({ name }) => name === decider.witness)!.voice !== 'strong' && disturbedGapTestimony(e) === 'optical';
+    });
+    expect(contradicted.length).toBe(0);
+  });
+
+  it('places no system on a parallax borrowed over a star\'s own (06422+5038 A, 18277+1918 A)', () => {
+    expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['587.6', '138.0']);
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {
