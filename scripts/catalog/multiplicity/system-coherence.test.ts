@@ -269,6 +269,21 @@ describe('system distance coherence', () => {
     expect(primary.x).toBeCloseTo(1685.7, 6);
   });
 
+  it('gives no HIP2 tier to a parallax below the S/N floor, or a negative one', () => {
+    const rows = [
+      pairRow({ systemId: '00001+0001-AB', comp: 'A', hip: 100 }),
+      pairRow({ systemId: '00001+0001-AB', comp: 'B', hip: 200, orbitRole: 'secondary' }),
+    ];
+    const stars = () => enterPhase('walked', [star({ hip: 100, x: 50 }), star({ hip: 200, x: 51 })]);
+    const measured = hip2Row({ plxMas: 19.6, plxErrorMas: 0.5 });
+    for (const refused of [hip2Row({ plxMas: 2, plxErrorMas: 3 }), hip2Row({ plxMas: -10.96, plxErrorMas: 4.95 })]) {
+      const [beside] = systemCoherenceVerdicts(rows, stars(), sources({ hip2: new Map([[100, refused], [200, measured]]) }));
+      expect(beside.anchor).toMatchObject({ idx: 1, tier: 'hip2' });
+      const [alone] = systemCoherenceVerdicts(rows, stars(), sources({ hip2: new Map([[100, refused]]) }));
+      expect(alone.anchor).toMatchObject({ idx: 0, tier: 'inherited' });
+    }
+  });
+
   it('reads the anchor depth off the smaller-error HIP2 parallax, not the Gaia fit that lost', () => {
     const primary = star({ hip: 100, gaiaSourceId: '100', x: 153.6 });
     const member = star({ gaiaSourceId: '200', x: 160 });

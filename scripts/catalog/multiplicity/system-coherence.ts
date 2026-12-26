@@ -11,6 +11,7 @@ import type { GlieseIndex } from '../gliese-parse-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
+import { belowParallaxSnFloor } from '../distance/parallax/parallax-cascade';
 import { comparedParallaxDistances, ownParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
@@ -128,7 +129,7 @@ function anchorEvidence(
   }
   if (star.hip !== null) {
     const h = sources.hip2.get(star.hip);
-    if (h !== undefined) {
+    if (h !== undefined && h.plxMas !== null && h.plxMas > 0 && !belowParallaxSnFloor(h.plxMas, h.plxErrorMas)) {
       return { tier: 'hip2', fracError: fractionalError(h.plxMas, h.plxErrorMas), ref: h.ref };
     }
   }

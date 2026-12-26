@@ -305,8 +305,8 @@ Per WDS root with ≥2 resolved own-record members:
   `anchor-grade-pure.ts` — calibrated parallax > 0,
   RUWE ≤ 1.4 and ipd_frac_multi_peak ≤ 2 **percent** — the fit
   `gaia5pUnreliable` (`../distance/gaia-distrust.ts`) passes, the same
-  predicate the direction cascade routes on — and G ≥ 3.0), then HIP2
-  coverage, then
+  predicate the direction cascade routes on — and G ≥ 3.0), then a HIP2
+  parallax [above the S/N floor](../distance/parallax/README.md#two-precision-lines-and-why-only-one-is-a-gate), then
   [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) membership, then
   inherited. That predicate is exported: the parallax cascade's
   `pair_member_parallax` tier lends the same grade of fit to a member
