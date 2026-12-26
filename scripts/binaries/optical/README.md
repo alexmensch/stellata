@@ -206,7 +206,7 @@ of their combined error **and** by more than the sum of:
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 11 of 178 that an orbit, a listing or motion shows
+a flagged Gaia fit, it rejects 11 of 181 that an orbit, a listing or motion shows
 to be real and catches 100 of 151 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
@@ -298,7 +298,8 @@ and is silent.
 
 **A companion that may not exist is never kept.** WDS codes a dubious double X.
 Two measures that agree say nothing to that doubt, so unless the secondary
-binds a Gaia source of its own the witness is silent.
+binds a Gaia source of its own the pair is not kept on motion. It may still be
+rejected.
 
 **A borrowed motion never keeps.** A primary with no proper motion of its own
 is read at its system anchor's. A companion that fell behind by just that much
@@ -307,16 +308,17 @@ against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
 
 Against the pairs a stronger witness decides, motion agrees with 1,533 orbits and
-disagrees with 1, and agrees with 585 decisive gaps and disagrees with 10
+disagrees with 1, and agrees with 587 decisive gaps and disagrees with 9
 (`build-binaries.test.ts` pins both).
 
 **The two stars' own motions check it.** A keep also needs them to differ by
 under a set fraction of the primary's, a rejection by that or more, else the
 witness is silent: a background star has a motion of its own, which can offset
-the slip, and a crowded field can hand the last measure to another star. Read from both
-sides' trusted Gaia fits (`GAIA_PM_DIFFERENCE_FRACTION`, 20 %), else from the
-secondary's motion as WDS prints it (`WDS_PM_DIFFERENCE_FRACTION`, 50 %, the
-values being rougher). Of the pairs with an orbit and no second Gaia motion, WDS's
+the slip, and a crowded field can hand the last measure to another star. The
+secondary's motion is its trusted Gaia fit's, else the one WDS prints. Two
+trusted Gaia motions are held to `GAIA_PM_DIFFERENCE_FRACTION` (20 %); any other
+pairing, against the primary's motion as the drift read it, to
+`ROUGH_PM_DIFFERENCE_FRACTION` (50 %). With no second motion on file the drift decides alone. Of the pairs with an orbit and no second Gaia motion, WDS's
 printed one passes for 97 %; of those motion rejects, it fails for 99 %. 36 Oph E is what it
 stops: 33″ of drift against A's 148″ fits an orbit at 2.5 escape velocities, and
 WDS prints E as all but still.

@@ -26,8 +26,8 @@ export const STILLNESS_PREFERENCE = 10.0;
 export const DUBIOUS_DOUBLE_CODE = 'X';
 /** Two Gaia motions this fraction of the primary's apart, or more, are two stars' own. */
 export const GAIA_PM_DIFFERENCE_FRACTION = 0.2;
-/** The same for the secondary's motion as WDS prints it, often a Tycho-2 value of a few mas/yr's error. */
-export const WDS_PM_DIFFERENCE_FRACTION = 0.5;
+/** The same where either motion is not a trusted Gaia one: WDS's print, often a Tycho-2 value of a few mas/yr's error, or the primary's from elsewhere. */
+export const ROUGH_PM_DIFFERENCE_FRACTION = 0.5;
 export const CPM_SLIP_MIN_ARCSEC = 10.0;
 export const CPM_DRIFT_REJECT_FRACTION = 0.5;
 export const CPM_DRIFT_KEEP_FLOOR_ARCSEC = 2.0;
@@ -112,18 +112,19 @@ function compareMotions(p: StatedProperMotion, s: StatedProperMotion, difference
   return apart < differenceFraction * Math.hypot(p.pmraMasyr, p.pmdecMasyr) ? 'physical' : 'optical';
 }
 
-function trustedGaiaMotion(c: ResolvedComponent, indices: IdentifierIndices): (StatedProperMotion & { readonly source: string }) | null {
+function trustedGaiaMotion(c: ResolvedComponent, indices: IdentifierIndices): StatedProperMotion | null {
   const row = trustedGaiaFor(c, indices);
   if (row === null || row.pmraMasyr === null || row.pmdecMasyr === null) return null;
-  return { pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr, source: row.ref.row };
+  return { pmraMasyr: row.pmraMasyr, pmdecMasyr: row.pmdecMasyr };
 }
 
-/** What the two stars' own motions say: both trusted Gaia ones, else the secondary's as WDS prints it; `silent` with neither. */
+/** What the two stars' own motions say, the secondary's read from a trusted Gaia fit, else as WDS prints it; `silent` with neither. */
 function ownMotions({ pair: { pair, primary, secondary }, indices }: PairEvidence, primaryPm: StatedProperMotion): Testimony {
   const p = trustedGaiaMotion(primary, indices);
-  const s = trustedGaiaMotion(secondary, indices);
-  if (p !== null && s !== null && p.source !== s.source) return compareMotions(p, s, GAIA_PM_DIFFERENCE_FRACTION);
-  return pair.secondaryPm === null ? 'silent' : compareMotions(primaryPm, pair.secondaryPm, WDS_PM_DIFFERENCE_FRACTION);
+  const s = secondary.gaia?.value === primary.gaia?.value ? null : trustedGaiaMotion(secondary, indices);
+  if (p !== null && s !== null) return compareMotions(p, s, GAIA_PM_DIFFERENCE_FRACTION);
+  const secondaryPm = s ?? pair.secondaryPm;
+  return secondaryPm === null ? 'silent' : compareMotions(primaryPm, secondaryPm, ROUGH_PM_DIFFERENCE_FRACTION);
 }
 
 /** Coded dubious, with no Gaia source of its own to show it exists. */

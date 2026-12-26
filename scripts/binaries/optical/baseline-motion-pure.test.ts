@@ -117,6 +117,8 @@ describe('motionTestimony', () => {
     expect(ask({ pair: still({ notes: ' X  ' }) })).toBe('silent');
     expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '2' })).toBe('physical');
     expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '1' })).toBe('silent');
+    const slipped = still({ notes: ' X  ', rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 });
+    expect(ask({ pair: slipped }), 'a rejection stands').toBe('optical');
   });
 
   it('asks from the baseline and the proper motion up', () => {
@@ -160,7 +162,17 @@ describe('motionTestimony', () => {
       expect(ask({ pair: still({ secondaryPm: printed(0.1) }), ...gaia(200.0) }), 'two Gaia motions outrank it').toBe('physical');
     });
 
-    it('takes no check from a distrusted fit', () => {
+    it('checks a trusted secondary against the primary\'s motion where the primary\'s own fit is flagged (01243+5858 BC)', () => {
+      const flaggedPrimary = (secondaryPmra: number): Case => ({
+        primaryGaia: '1', secondaryGaia: '2',
+        rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.1, pmraMasyr: 200.0, pmdecMasyr: 0.0, ruwe: 3.0 }),
+          gaiaRow('2', { parallaxMas: 10.0, parallaxErrorMas: 0.1, pmraMasyr: secondaryPmra, pmdecMasyr: 0.0 })],
+      });
+      expect(ask({ pair: still(), ...flaggedPrimary(101.0) })).toBe('physical');
+      expect(ask({ pair: still(), ...flaggedPrimary(100.0) })).toBe('silent');
+    });
+
+    it('takes no check from a distrusted secondary fit', () => {
       expect(ask({ pair: still(), ...gaia(0.0, { ruwe: 3.0 }) })).toBe('physical');
     });
   });
