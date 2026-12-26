@@ -14,3 +14,8 @@ export function escapeVelocityKmS(mTotalMsun: number, rAu: number): number | nul
 export function transverseVelocityKmS(dpmMasyr: number, dPc: number): number {
   return KM_S_PER_AU_YR * (dpmMasyr / 1000.0) * dPc;
 }
+
+/** The inverse of `transverseVelocityKmS`. */
+export function properMotionMasyr(vKmS: number, dPc: number): number {
+  return (1000.0 * vKmS) / (KM_S_PER_AU_YR * dPc);
+}

@@ -1,21 +1,158 @@
 import { describe, expect, it } from 'vitest';
-import { movedApart } from './baseline-motion-pure';
-import { sixtyOneCyg } from './evidence-fixture';
+import type { WdsPair } from '../../wds/wds-pure';
+import { wdsPair } from '../../wds/wds-fixture';
+import { measured } from '../astrometry/astrometry-fixture';
+import {
+  baselineDrift, CPM_SLIP_MIN_ARCSEC, measureLimitArcsec, MOTION_BASELINE_MIN_YR, MOTION_PM_MIN_MASYR, motionTestimony, movedApart,
+  orbitalAllowance, weighDrift, type BaselineDrift,
+} from './baseline-motion-pure';
+import { evidence, gaiaRow, sixtyOneCyg, type Case } from './evidence-fixture';
 
-describe('movedApart (61 Cyg: 5.2″/yr over a century)', () => {
-  const PM = { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 };
+const PM = { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 };
+const EQUATOR = { raDeg: 0.0, decDeg: 0.0 };
 
-  it('keeps static geometry, rejects drift tracking the slip, by ρ or by PA alone', () => {
-    expect(movedApart(sixtyOneCyg(), PM)).toBe('physical');
-    expect(movedApart(sixtyOneCyg({ rhoLast: 300.0 }), PM)).toBe('optical');
-    expect(movedApart(sixtyOneCyg({ rhoFirst: 200.0, rhoLast: 200.0, thetaLast: 180.0 }), PM)).toBe('optical');
+describe('baselineDrift', () => {
+  it('reads no drift and the whole slip as residual where the pair held still', () => {
+    const drift = baselineDrift(sixtyOneCyg({ precise: EQUATOR }), PM)!;
+    expect(drift.baselineYr).toBe(100);
+    expect(drift.driftArcsec).toBeLessThan(0.01);
+    expect(drift.slipArcsec).toBeCloseTo(520.1, 1);
+    expect(drift.residualArcsec).toBeCloseTo(520.1, 1);
   });
 
-  it('is silent between the floor and half the slip, for a slow primary, missing data, and a zero baseline', () => {
-    expect(movedApart(sixtyOneCyg({ rhoLast: 105.0 }), PM)).toBe('silent');
-    expect(movedApart(sixtyOneCyg({ rhoLast: 300.0 }), { pmraMasyr: 50.0, pmdecMasyr: 0.0 })).toBe('silent');
-    expect(movedApart(sixtyOneCyg({ rhoFirst: null }), PM)).toBe('silent');
-    expect(movedApart(sixtyOneCyg(), null)).toBe('silent');
-    expect(movedApart(sixtyOneCyg({ dateFirst: 2000, dateLast: 2000, rhoLast: 300.0 }), PM)).toBe('silent');
+  it('leaves no residual where the companion stayed on the sky', () => {
+    const slip = Math.hypot(410, 320);
+    const away = (Math.atan2(-410, 320) * 180) / Math.PI + 360;
+    const drift = baselineDrift(sixtyOneCyg({ precise: EQUATOR, rhoFirst: 0.0, thetaFirst: 0.0, rhoLast: slip, thetaLast: away }), PM)!;
+    expect(drift.residualArcsec).toBeLessThan(0.01);
+    expect(drift.driftArcsec).toBeCloseTo(slip, 6);
+  });
+
+  it('turns both position angles to one north: a still pair at dec 85 reads 17 degrees apart in its own dates\' norths', () => {
+    const near = { raDeg: 90.0, decDeg: 85.0 };
+    const drift = baselineDrift(wdsPair({
+      precise: near, dateFirst: 1830, dateLast: 2000, rhoFirst: 10.0, rhoLast: 10.0, thetaFirst: 90.0 - 10.8, thetaLast: 90.0,
+    }), PM)!;
+    expect(drift.driftArcsec).toBeLessThan(0.1);
+  });
+
+  it('reads the WDS id\'s place where the row prints no precise one, and is null without a measure, a motion or a baseline', () => {
+    expect(baselineDrift(sixtyOneCyg({ wdsId: '21069+3845', precise: null }), PM)).not.toBeNull();
+    expect(baselineDrift(sixtyOneCyg({ rhoFirst: null }), PM)).toBeNull();
+    expect(baselineDrift(sixtyOneCyg(), null)).toBeNull();
+    expect(baselineDrift(sixtyOneCyg({ dateFirst: 2000, dateLast: 2000 }), PM)).toBeNull();
+  });
+});
+
+describe('weighDrift', () => {
+  const at = (driftArcsec: number, residualArcsec: number): BaselineDrift => ({ baselineYr: 100, slipArcsec: 10, driftArcsec, residualArcsec });
+  const known = { kind: 'known', arcsec: 1.0 } as const;
+  const unknown = { kind: 'unknown' } as const;
+
+  it('keeps a drift inside the errors and the orbit, against a residual outside both', () => {
+    expect(weighDrift(at(1.9, 10), 1.0, known)).toBe('physical');
+    expect(weighDrift(at(2.1, 10), 1.0, known)).toBe('silent');
+    expect(weighDrift(at(0.9, 1.9), 1.0, known)).toBe('silent');
+  });
+
+  it('rejects a drift past the errors and the orbit, against a residual inside the errors alone', () => {
+    expect(weighDrift(at(10, 0.9), 1.0, known)).toBe('optical');
+    expect(weighDrift(at(10, 1.1), 1.0, known)).toBe('silent');
+    expect(weighDrift(at(1.9, 0.9), 1.0, known)).toBe('silent');
+  });
+
+  it('is silent where neither side fits twice as well as the other', () => {
+    expect(weighDrift(at(1.9, 3.7), 1.0, known)).toBe('silent');
+    expect(weighDrift(at(2.1, 1.1), 1.2, { kind: 'known', arcsec: 0.8 })).toBe('silent');
+  });
+
+  it('never rejects on an unknown allowance, and keeps on one only within the errors', () => {
+    expect(weighDrift(at(10, 0.5), 1.0, unknown)).toBe('silent');
+    expect(weighDrift(at(0.9, 10), 1.0, unknown)).toBe('physical');
+    expect(weighDrift(at(1.1, 10), 1.0, unknown)).toBe('silent');
+  });
+});
+
+describe('orbitalAllowance', () => {
+  const pair = wdsPair({ rhoLast: 10.0 });
+  const plx = { parallaxMas: 10.0, parallaxErrorMas: 0.1 };
+
+  it('is 2.5 escape velocities over the baseline, at the pair\'s distance', () => {
+    const allowance = orbitalAllowance(evidence({ pair, systemParallax: plx, totalMassMsun: 2.0 }), 100);
+    expect(allowance.kind === 'known' && allowance.arcsec).toBeCloseTo(0.993, 2);
+  });
+
+  it('is unknown without a distance and without a separation', () => {
+    expect(orbitalAllowance(evidence({ pair }), 100)).toEqual({ kind: 'unknown' });
+    expect(orbitalAllowance(evidence({ pair: wdsPair({ rhoLast: 0.0 }), systemParallax: plx }), 100)).toEqual({ kind: 'unknown' });
+  });
+});
+
+it('widens the measures\' limit with the separation', () => {
+  expect(measureLimitArcsec(wdsPair({ rhoFirst: 0.0, rhoLast: 0.0 }))).toBeCloseTo(0.9, 6);
+  expect(measureLimitArcsec(wdsPair({ rhoFirst: 100.0, rhoLast: 5.0 }))).toBeCloseTo(3 * Math.hypot(0.3, 0.72), 6);
+});
+
+describe('motionTestimony', () => {
+  const still = (over: Partial<WdsPair> = {}) => sixtyOneCyg({ precise: EQUATOR, ...over });
+  const moving = (pmraMasyr: number) => measured({ pmraMasyr, pmdecMasyr: 0.0 });
+  const ask = (c: Case) => motionTestimony(evidence({ primaryAst: moving(200.0), systemParallax: { parallaxMas: 10.0, parallaxErrorMas: 0.1 }, ...c }));
+
+  it('keeps a pair that held still, and rejects one whose companion stayed on the sky', () => {
+    expect(ask({ pair: still() })).toBe('physical');
+    expect(ask({ pair: still({ rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 }) })).toBe('optical');
+  });
+
+  it('asks from the baseline and the proper motion up', () => {
+    expect(ask({ pair: still({ dateFirst: 2000 - MOTION_BASELINE_MIN_YR }) })).toBe('physical');
+    expect(ask({ pair: still({ dateFirst: 2000 - MOTION_BASELINE_MIN_YR + 1 }) })).toBe('silent');
+    const century = still({ dateFirst: 1800 });
+    expect(ask({ pair: century, systemParallax: null, primaryAst: moving(MOTION_PM_MIN_MASYR) })).toBe('physical');
+    expect(ask({ pair: century, systemParallax: null, primaryAst: moving(MOTION_PM_MIN_MASYR - 0.1) })).toBe('silent');
+  });
+
+  it('rejects on the system\'s motion where the primary has none, never keeps on it, and is silent without either (20242+1113 BC)', () => {
+    const none = measured({ pmraMasyr: null, pmdecMasyr: null });
+    const systemPm = { pmraMasyr: 200.0, pmdecMasyr: 0.0 };
+    const slipped = still({ rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 });
+    expect(ask({ pair: slipped, primaryAst: none, systemPm })).toBe('optical');
+    expect(ask({ pair: still(), primaryAst: none, systemPm })).toBe('silent');
+    expect(ask({ pair: slipped, primaryAst: none })).toBe('silent');
+  });
+
+  describe('against both sides\' own Gaia motions', () => {
+    const gaia = (secondaryPmra: number, over: { ruwe?: number } = {}): Case => ({
+      primaryGaia: '1', secondaryGaia: '2',
+      rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.1, pmraMasyr: 200.0, pmdecMasyr: 0.0 }),
+        gaiaRow('2', { parallaxMas: 10.0, parallaxErrorMas: 0.1, pmraMasyr: secondaryPmra, pmdecMasyr: 0.0, ...over })],
+    });
+    const slipped = still({ rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 });
+
+    it('keeps only where they differ by under a fifth of the primary\'s, and rejects only where they differ by a fifth or more', () => {
+      expect(ask({ pair: still(), ...gaia(161.0) })).toBe('physical');
+      expect(ask({ pair: still(), ...gaia(160.0) })).toBe('silent');
+      expect(ask({ pair: slipped, ...gaia(160.0) })).toBe('optical');
+      expect(ask({ pair: slipped, ...gaia(161.0) })).toBe('silent');
+    });
+
+    it('takes no check from a distrusted fit', () => {
+      expect(ask({ pair: still(), ...gaia(0.0, { ruwe: 3.0 }) })).toBe('physical');
+    });
+  });
+});
+
+describe('movedApart (61 Cyg: 5.2″/yr over a century)', () => {
+  const judge = (over: Partial<WdsPair> = {}, pm: typeof PM | null = PM) => movedApart(baselineDrift(sixtyOneCyg({ precise: EQUATOR, ...over }), pm));
+
+  it('keeps static geometry, rejects drift tracking the slip, by ρ or by PA alone', () => {
+    expect(judge()).toBe('physical');
+    expect(judge({ rhoLast: 300.0 })).toBe('optical');
+    expect(judge({ rhoFirst: 200.0, rhoLast: 200.0, thetaLast: 180.0 })).toBe('optical');
+  });
+
+  it('is silent between the floor and half the slip, for a slow primary and without a drift', () => {
+    expect(judge({ rhoLast: 105.0 })).toBe('silent');
+    expect(judge({ rhoLast: 300.0 }, { pmraMasyr: CPM_SLIP_MIN_ARCSEC * 10 - 1, pmdecMasyr: 0.0 })).toBe('silent');
+    expect(movedApart(null)).toBe('silent');
   });
 });

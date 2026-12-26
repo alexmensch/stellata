@@ -18,6 +18,18 @@ describe('judgePair: curated rejection', () => {
   });
 });
 
+describe('judgePair: long-baseline motion', () => {
+  it('keeps a pair that moved together over a gap of 3σ to 10σ', () => {
+    const SHARED = { parallaxErrorMas: 0.05, pmraMasyr: 4100, pmdecMasyr: -3200 };
+    const split: Case = {
+      primaryGaia: '1', secondaryGaia: '2', primaryAst: fastMoving(),
+      rows: [gaiaRow('1', { ...SHARED, parallaxMas: 10.0 }), gaiaRow('2', { ...SHARED, parallaxMas: 9.7 })],
+    };
+    expect(classify({ ...split, pair: sixtyOneCyg() })).toBe('motion_kept');
+    expect(classify({ ...split, pair: sixtyOneCyg({ dateFirst: 1985 }) })).toBe('separation_rejected');
+  });
+});
+
 describe('judgePair: wide binary', () => {
   it('keeps a listed pair over a separation past the limit, and yields to a WDS optical flag', () => {
     const split: Case = {
@@ -162,14 +174,16 @@ describe('judgePair: asymmetric Gaia + HIP2', () => {
 
 describe('judgePair: moved apart', () => {
   const pair = (over: Partial<WdsPair> = {}) => sixtyOneCyg({ rhoLast: 300.0, ...over });
+  /** Under the long-baseline witness's twenty years. */
+  const SHORT = 1985;
   const inherited = (via: 'unresolved' | 'athyg_position' | 'gaia_5p'): ComponentAstrometry =>
     via === 'unresolved' ? UNRESOLVED_ASTROMETRY : fastMoving({ astrometryVia: via, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
 
   it('engages for a secondary with no parallax of its own', () => {
     expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_rejected');
-    expect(classify({ pair: pair({ rhoLast: 5.0 }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_kept');
+    expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_kept');
     expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('athyg_position') })).toBe('moved_apart_rejected');
-    expect(classify({ pair: pair({ rhoLast: 5.0, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
+    expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
       .toBe('moved_apart_kept');
   });
 
@@ -187,7 +201,7 @@ describe('judgePair: moved apart', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'curated_rejected', 'wds_flag_rejected', 'parallax_gap_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
+      'curated_rejected', 'wds_flag_rejected', 'parallax_gap_rejected', 'motion_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'magnitude_rejected',
     ]);
   });
 });

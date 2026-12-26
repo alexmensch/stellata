@@ -1,7 +1,7 @@
 // Stage 5's witnesses in rank order, and the tag the first one to answer gives its pair. See README.md#one-rank.
 
 import { ORBIT_VIA_PROPERTIES } from '../multiples-record-pure';
-import { movedApartTestimony } from './baseline-motion-pure';
+import { motionTestimony, movedApartTestimony } from './baseline-motion-pure';
 import type { Answer, PairEvidence, Testimony } from './evidence-pure';
 import { gaiaPairTestimony, mixedParallaxTestimony } from './gaia-gates-pure';
 import { DECISIVE_GAP_SIGMA, parallaxGapTestimony, SEPARATION_LIMIT_PC, separationTestimony } from './separation-pure';
@@ -63,6 +63,10 @@ const RANKED = [
   witness('wide_binary', {
     physical: `Stage 5 kept the pair: El-Badry 2021 lists its two Gaia sources as a wide binary, at a chance-alignment ratio under ${CHANCE_ALIGNMENT_RATIO_MAX}.`,
   }, wideBinaryTestimony),
+  witness('motion', {
+    physical: 'Stage 5 kept the pair: its first and last WDS measures show the two moving across the sky together.',
+    optical: 'Stage 5 rejected the pair: its first and last WDS measures show the primary moving past a star that stayed where it was.',
+  }, motionTestimony),
   witness('separation', {
     optical: `Stage 5 rejected the pair: its components sit over ${SEPARATION_LIMIT_PC} pc apart in 3D.`,
   }, separationTestimony),

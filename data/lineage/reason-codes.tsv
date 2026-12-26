@@ -522,6 +522,7 @@ pairs.optical.mag-heuristic-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5
 pairs.optical.mag-heuristic-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5).
 pairs.optical.magnitude-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair on the magnitude-gap backstop, or for want of magnitudes.
 pairs.optical.mixed-parallax-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair: one side's Gaia parallax agrees with the other's HIP2 anchor.
+pairs.optical.motion-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair: its first and last WDS measures show the two moving across the sky together.
 pairs.optical.moved-apart-kept	pairs	none	outcome	live		7.3.6	Stage 5 kept the pair: its WDS separation held still while the primary moved.
 pairs.optical.orbit-kept	pairs	none	outcome	retired	7.3.6	7.1.24	Stage 5 kept the pair because Stage 4 found it an orbit.
 pairs.optical.sep-limit-rejected	pairs	none	outcome	retired	7.1.31	7.1.24	Stage 5 rejected the pair: its components sit over 1 pc apart in 3D.
@@ -537,6 +538,7 @@ pairs.rejected.gaia-pair	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the p
 pairs.rejected.mag-heuristic	pairs	retire	outcome	retired	7.3.6	7.1.31	Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.magnitude	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5). A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.mixed-parallax	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
+pairs.rejected.motion	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the pair: its first and last WDS measures show the primary moving past a star that stayed where it was. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.moved-apart	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the pair: its WDS separation drifted as a background star's would. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.parallax-gap	pairs	retire	outcome	live		7.3.6	Stage 5 rejected the pair: its sides' own parallaxes differ by 10σ or more and put them over 1 pc apart. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.
 pairs.rejected.sep-limit	pairs	retire	outcome	retired	7.3.6	7.1.31	Stage 5 rejected the pair: its components sit over 1 pc apart in 3D. A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component's synthetic key retires.

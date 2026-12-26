@@ -8,7 +8,9 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import { designationsOf, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import { measuredParallax, type Parallax } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import { ascending } from '../../../src/astro-core/order-pure';
 import { valueOf, type ResolvedComponent } from '../resolve/components-pure';
+import type { PairEvidence } from './evidence-pure';
 
 export function gaiaFor(c: ResolvedComponent, indices: IdentifierIndices): CalibratedGaiaRow | null {
   return c.gaia === null ? null : indices.srcToAstrometry.get(c.gaia.value) ?? null;
@@ -74,4 +76,19 @@ export function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): 
 /** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */
 export function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other: Parallax, otherGaia: CalibratedGaiaRow | null): readonly [Parallax, Parallax] {
   return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
+}
+
+/** The parallax that best states the pair's distance: its better trusted side's, else the system anchor's, else the first positive one either side's own row prints. */
+export function distanceParallaxMas({ pair: { primary, secondary }, systemParallax, indices }: PairEvidence): number | null {
+  const sides = [primary, secondary];
+  const [best] = sides.map((c) => sideParallax(c, indices))
+    .flatMap((side) => (side.kind === 'measured' && side.parallax.parallaxMas > 0.0 ? [side.parallax] : []))
+    .sort((a, b) => ascending(a.parallaxErrorMas ?? Infinity, b.parallaxErrorMas ?? Infinity));
+  if (best !== undefined) return best.parallaxMas;
+  if (systemParallax !== null && systemParallax.parallaxMas > 0.0) return systemParallax.parallaxMas;
+  const printed = [
+    ...sides.map((c) => gaiaFor(c, indices)?.parallaxMas ?? null),
+    ...sides.map((c) => (c.hip === null ? null : indices.hipToHip2.get(c.hip.value)?.plxMas ?? null)),
+  ];
+  return printed.find((mas) => mas !== null && mas > 0.0) ?? null;
 }

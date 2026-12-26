@@ -27,6 +27,10 @@ orb6_orbits.txt    ~1.1 MB, LFS. Sixth catalog of visual binary
 - **Format**: fixed-width text. Field offsets documented upstream
   in `wdsweb_format.txt` and the ORB6 ReadMe (consulted but not
   committed).
+- **Position angles** are measured from the north of each observation's own
+  date, unprecessed (`wdsweb_format.txt`, columns 39–45), and printed to the
+  whole degree; a comparison across epochs turns both to one north first
+  ([Long-baseline motion](/scripts/binaries/optical/README.md#long-baseline-motion)).
 - **Retrieved**: 2026-05-11.
 
 ## Consumed by
