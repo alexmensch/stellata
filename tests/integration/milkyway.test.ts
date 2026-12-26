@@ -597,6 +597,7 @@ describe('MilkyWay surface-brightness calibration', () => {
     pin('holeColumnGc', removed(0).removed);
     pin('gcDustFreeHoleDims', removed(0).dims);
     pin('capNgp', RESOLVED_CATALOGUE_MAG_ARCSEC2.northGalacticPole);
+    pin('holeOverCapNgp', RESOLVED_CATALOGUE_MAG_ARCSEC2.northGalacticPole - removed(90).removed);
     pin('capGc', RESOLVED_CATALOGUE_MAG_ARCSEC2.galacticCentre);
   });
 
