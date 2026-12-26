@@ -26,7 +26,7 @@ scripts/catalog/membership/magnitude-term/
                                 (../../../util/sources/), keyed for lineage
                                 on its Gaia DR3 source_id.
   magnitude-selection.ts        The floor's selection, streamed over the
-                                ~200 MB pull, with HIP2 indexed for each HIP's
+                                ~220 MB pull, with HIP2 indexed for each HIP's
                                 nearby kept sources (`readFloorSelection`, the
                                 one reader the builds and gate tests share).
                                 Reaches no manifest declaration:
