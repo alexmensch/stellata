@@ -36,7 +36,7 @@ import {
 } from './resolve/resolve-lineage-pure';
 import { stage2Report } from './resolve/stage2-report-pure';
 import type { Stage4Result } from './orbits/attach-orbits';
-import type { CloserSides, SystemPlacement } from './placement/placement-pure';
+import type { SystemPlacement, SystemReads } from './placement/placement-pure';
 import {
   placementLineageLines, SYSTEM_PLACEMENT_CODES, SYSTEM_PLACEMENT_INVARIANTS, SYSTEM_PLACEMENT_LINEAGE_BUDGET,
 } from './placement/placement-lineage-pure';
@@ -57,7 +57,7 @@ export interface StageResults {
   readonly optical: Stage5Result;
   readonly placement: SystemPlacement;
   /** What Stage 5 judged each pair at. */
-  readonly closerSides: CloserSides;
+  readonly systemReads: SystemReads;
   readonly multiples: Stage6Result;
 }
 
@@ -71,7 +71,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
-  const { placement, closerSides, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
+  const { placement, closerSides, readingsOf, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
     indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
   });
   log(`system placement: settled in ${rounds} rounds`);
@@ -79,7 +79,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   for (const line of stage5Report(optical)) log(line);
   const multiples = attachStage6(astrometry, orbits, optical, placement, { indices, simbadWdsXids: reference.simbadWdsXids });
   for (const line of stage6Report(multiples)) log(line);
-  return { reference, resolved, astrometry, orbits, optical, placement, closerSides, multiples };
+  return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, multiples };
 }
 
 const log = (line: string): void => console.log(`[build-binaries] ${line}`);

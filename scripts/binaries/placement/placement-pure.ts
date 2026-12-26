@@ -5,6 +5,7 @@ import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
 import { sceneDirection, type ComponentAstrometry } from '../astrometry/routes-pure';
 import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
+import type { ParallaxReading } from './star-measurements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 
 /** A pair tilted at random lies deeper than this many times its sky separation 2 % of the time. */
@@ -82,5 +83,15 @@ export interface PairSides {
   readonly secondary: ComponentPlacement | null;
 }
 
-/** Where the kept pairs closer than a pair put its two sides: README.md#settling */
-export type CloserSides = (p: DecomposedPair) => PairSides;
+/** Each side's best parallax, whichever pair row of its system states it. */
+export interface PairReadings {
+  readonly primary: ParallaxReading | null;
+  readonly secondary: ParallaxReading | null;
+}
+
+/** What Stage 5 reads of a pair's system. */
+export interface SystemReads {
+  /** Where the kept pairs closer than a pair put its two sides: README.md#settling */
+  readonly closerSides: (p: DecomposedPair) => PairSides;
+  readonly readingsOf: (p: DecomposedPair) => PairReadings;
+}

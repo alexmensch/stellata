@@ -2,9 +2,8 @@
 
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
 import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
-import type { ComponentAstrometry } from '../astrometry/routes-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
-import { starMeasurements } from '../placement/star-measurements-pure';
+import type { ParallaxReading } from '../placement/star-measurements-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
 import { compared, excusedByNssOnly, sideParallax, type MeasuredSide } from './parallax-sides-pure';
@@ -93,22 +92,23 @@ export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
   return decisive(ownParallaxGap(e), e.pair.pair.rhoLast);
 }
 
-type HeldParallax = OwnParallax & { readonly sound: boolean };
-
-/** What Stage 3 measured of a side, a distrusted fit's or a borrowed parallax included. */
-function measuredSide(c: ResolvedComponent, a: ComponentAstrometry, indices: IdentifierIndices): HeldParallax | null {
-  const best = a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, indices).best;
-  return best === null ? null : { parallax: best.value, gaia: best.gaia, sound: best.standing === 'sound' };
+export interface PlacedParallaxGap extends OwnParallaxGap {
+  /** Neither parallax is off a disturbed fit, borrowed, or lent on such alone. */
+  readonly sound: boolean;
 }
 
 /** The gap between the parallaxes the system placement reads; a side with none is at the distance lent to it, where that or the other side's is unsound. */
-export function placedParallaxGap({ pair: { primary, secondary }, astrometry, lent, indices }: PairEvidence): OwnParallaxGap | null {
-  const p = measuredSide(primary, astrometry.primary, indices);
-  const s = measuredSide(secondary, astrometry.secondary, indices);
-  if (p !== null && s !== null) return gapBetween(p, s);
-  const own = p ?? s;
-  if (own === null || lent === null || (own.sound && lent.basis === 'sound')) return null;
-  return gapBetween(own, { parallax: lent.parallax, gaia: null });
+export function placedParallaxGap({ readings: { primary, secondary }, lent }: PairEvidence): PlacedParallaxGap | null {
+  const isSound = (r: ParallaxReading): boolean => r.standing === 'sound';
+  const between = (p: OwnParallax, s: OwnParallax, sound: boolean): PlacedParallaxGap | null => {
+    const gap = gapBetween(p, s);
+    return gap === null ? null : { ...gap, sound };
+  };
+  const held = (r: ParallaxReading): OwnParallax => ({ parallax: r.value, gaia: r.gaia });
+  if (primary !== null && secondary !== null) return between(held(primary), held(secondary), isSound(primary) && isSound(secondary));
+  const own = primary ?? secondary;
+  if (own === null || lent === null || (isSound(own) && lent.basis === 'sound')) return null;
+  return between(held(own), { parallax: lent.parallax, gaia: null }, false);
 }
 
 /** README.md#a-disturbed-gap */

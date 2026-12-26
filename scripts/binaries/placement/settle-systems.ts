@@ -7,14 +7,13 @@ import { attachStage5, type Stage5Reads, type Stage5Result } from '../optical/at
 import { keeps } from '../optical/witnesses-pure';
 import { attachStage4, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { sidePlacements, type CloserSides, type SystemPlacement } from './placement-pure';
-import { closerSides, placeSystems, primaryPlacement, systemStars, type SystemStars } from './place-systems-pure';
+import { sidePlacements, type PairReadings, type SystemReads, type SystemPlacement } from './placement-pure';
+import { closerSides, pairReadings, placeSystems, primaryPlacement, systemStars, type SystemStars } from './place-systems-pure';
 
 export const MAX_ROUNDS = 8;
 
-export interface Round {
+export interface Round extends SystemReads {
   readonly placement: SystemPlacement;
-  readonly closerSides: CloserSides;
 }
 
 export interface Settled<J> extends Round {
@@ -33,7 +32,8 @@ export function settle<J extends { readonly kept: ReadonlySet<DecomposedPair> }>
   systems: ReadonlyMap<string, SystemStars>, judge: (round: Round) => J,
 ): Settled<J> {
   const seed = primaryPlacement(systems);
-  let round: Round = { placement: seed, closerSides: (p) => sidePlacements(seed, p) };
+  const readingsOf = (p: DecomposedPair): PairReadings => pairReadings(systems.get(p.pair.wdsId)!, p);
+  let round: Round = { placement: seed, readingsOf, closerSides: (p) => sidePlacements(seed, p) };
   let before: ReadonlySet<DecomposedPair> | null = null;
   for (let rounds = 1; ; rounds++) {
     const judged = judge(round);
@@ -45,7 +45,7 @@ export function settle<J extends { readonly kept: ReadonlySet<DecomposedPair> }>
     }
     before = kept;
     const keepsPair = (p: DecomposedPair): boolean => kept.has(p);
-    round = { placement: placeSystems(systems, keepsPair), closerSides: (p) => closerSides(systems.get(p.pair.wdsId)!, keepsPair, p) };
+    round = { placement: placeSystems(systems, keepsPair), readingsOf, closerSides: (p) => closerSides(systems.get(p.pair.wdsId)!, keepsPair, p) };
   }
 }
 
@@ -58,7 +58,7 @@ export interface StagesAtPlacement {
 export function settleSystems(stage3: Stage3Result, reference: ReferenceCatalogs, reads: Stage5Reads): Settled<StagesAtPlacement> {
   return settle(systemStars(stage3, reference.indices), (round) => {
     const orbits = attachStage4(stage3, reference, round.placement);
-    const optical = attachStage5(stage3, orbits, round.closerSides, reads);
+    const optical = attachStage5(stage3, orbits, round, reads);
     return { orbits, optical, kept: new Set(stage3.pairs.filter((p) => keeps(optical.optical.get(p)!))) };
   });
 }

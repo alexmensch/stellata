@@ -14,7 +14,7 @@ import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { unitChordSq } from '../sky-geometry-pure';
 import { agreeingSet, compareReadings, weightedMean } from './agreement-pure';
-import { pairTokens, REAL_DEPTH_RATIO_MAX, type ComponentPlacement, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
+import { pairTokens, REAL_DEPTH_RATIO_MAX, type ComponentPlacement, type PairReadings, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
 import { starMeasurements, type MotionReading, type ParallaxReading, type StarMeasurements } from './star-measurements-pure';
 import { linkedGroups, primaryTokens, reached, systemLinks, type Links, type Tokens } from './system-groups-pure';
 
@@ -155,6 +155,11 @@ function placeSystem(placing: Placing, pairs: readonly DecomposedPair[], keeps: 
 
 function systemTokens(pairs: readonly DecomposedPair[]): Tokens {
   return [...new Set(pairs.flatMap(pairTokens))].sort(compareAnchorRank) as [string, ...string[]];
+}
+
+export function pairReadings({ measured }: SystemStars, p: DecomposedPair): PairReadings {
+  const [primary, secondary] = pairTokens(p).map((t) => measured.get(t)?.best ?? null);
+  return { primary, secondary };
 }
 
 const rhoOf = (p: DecomposedPair): number => p.pair.rhoLast ?? Infinity;

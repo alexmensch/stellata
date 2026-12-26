@@ -69,7 +69,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
-    evidence = [...stage5Evidence(s3, s4, results.closerSides, {
+    evidence = [...stage5Evidence(s3, s4, results.systemReads, {
       indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
     })];
   }, 120_000);
@@ -217,10 +217,10 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       const kind = decider.answer === 'physical' && MEASURED_REAL.includes(decider.witness) ? 'real'
         : decider.answer === 'optical' && decider.witness === 'motion' ? 'slipped' : null;
       const gap = kind === null || parallaxGapTestimony(e) === 'optical' ? null : placedParallaxGap(e);
-      if (kind === null || gap === null || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
+      if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 367, decisive: 46 }, slipped: { weak: 38, decisive: 303 } });
+    expect(bands).toEqual({ real: { weak: 323, decisive: 46 }, slipped: { weak: 18, decisive: 303 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {

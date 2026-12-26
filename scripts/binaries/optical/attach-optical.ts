@@ -8,7 +8,7 @@ import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
-import type { CloserSides, PairSides } from '../placement/placement-pure';
+import type { PairSides, SystemReads } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
@@ -39,7 +39,7 @@ function lentToPair({ primary, secondary }: PairAstrometry, at: PairSides): Pair
 
 /** Everything the witnesses read of each Stage 3 pair, in pair order. */
 export function* stage5Evidence(
-  stage3: Stage3Result, stage4: Stage4Result, closerSides: CloserSides, { indices, masses, rejections, wideBinaries }: Stage5Reads,
+  stage3: Stage3Result, stage4: Stage4Result, { closerSides, readingsOf }: SystemReads, { indices, masses, rejections, wideBinaries }: Stage5Reads,
 ): Generator<PairEvidence> {
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
   for (const p of stage3.pairs) {
@@ -51,6 +51,7 @@ export function* stage5Evidence(
       pair: p,
       orbit: orbitOf(stage4, p),
       astrometry,
+      readings: readingsOf(p),
       systemParallax,
       lent: lentToPair(astrometry, at),
       primaryMotion: primaryMotionOf(astrometry.primary, at.primary?.pm ?? null),
@@ -63,9 +64,9 @@ export function* stage5Evidence(
   }
 }
 
-export function attachStage5(stage3: Stage3Result, stage4: Stage4Result, closerSides: CloserSides, reads: Stage5Reads): Stage5Result {
+export function attachStage5(stage3: Stage3Result, stage4: Stage4Result, system: SystemReads, reads: Stage5Reads): Stage5Result {
   const optical = new Map<DecomposedPair, Judgement>();
-  for (const e of stage5Evidence(stage3, stage4, closerSides, reads)) optical.set(e.pair, judgePair(e));
+  for (const e of stage5Evidence(stage3, stage4, system, reads)) optical.set(e.pair, judgePair(e));
   return Object.freeze({ optical });
 }
 
