@@ -221,9 +221,10 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
   march.
 
 **Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,111<!-- /count --> records), not authored.**
-Within 200 pc the catalogue carries 87 % of the model's light, so the
-model's emissivity at Sol is right to that, the one sightline-free check the
-solve has. From there the share falls with
+Within 200 pc the hole removes
+<!-- count:milkyway-sightlines/holeShareWithin200PcPct d1 -->82.1<!-- /count --> % of the model's light. The V ≤ 11 cut leaves the faint dwarfs out of
+that share, so the model's emissivity at Sol is off by the shortfall at most,
+the one sightline-free check the solve has. From there the share falls with
 distance, sooner toward the pole, whose population is thinner, and is near
 nothing a few kiloparsecs out; the table carries the values. Over the whole
 model the hole removes **<!-- count:milkyway-sightlines/holeShareOfModelPct d2 -->0.33<!-- /count --> %** of the band's light —
@@ -247,11 +248,11 @@ where the column reaches through the plane — <!-- count:milkyway-sightlines/ho
 
 **Band plus catalogue at the pole differs from the band without the hole by
 <!-- count:milkyway-sightlines/poleIdentityResidual d3 -->−0.014<!-- /count --> mag (positive is fainter)**, where moving light from the march into the
-points would leave it unchanged. The hole is a shell × |sin b| average and the cap
-a 10° patch, so where the cap holds more or less catalogue light than its
-band's average the hole removes less or more than the cap gives back; the cube's
-resampling is the other contributor. How the gap splits between the two is
-not measured.
+points would leave it unchanged. Three things open the gap. Dust: the hole comes
+out of a dusty march and the cap is de-extincted, and with the dust off the gap
+is <!-- count:milkyway-sightlines/poleIdentityResidualDustFree d3 -->0.020<!-- /count --> mag. The average: the hole is a shell × |sin b| mean and the
+cap a 10° patch holding its own share of catalogue light. And the cube's
+resampling.
 
 **From Sol, at any epoch the clock reaches, the sky's total does not
 move** beyond that gap: its light shifts from the smooth march into the
@@ -337,7 +338,7 @@ hole in the model column.
 | check | published | model | model is |
 | --- | --- | --- | --- |
 | NGP diffuse residual | <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> | <!-- count:milkyway-sightlines/ngpDustFreeModel d2 -->24.02<!-- /count --> | **<!-- count:milkyway-sightlines/ngpResidualOverModel d3 -->1.263<!-- /count --> mag brighter** |
-| Galactic centre vs [Leinert 1998](/data/papers/index.md#leinert1998)'s b = 30° total | 22.92 | <!-- count:milkyway-sightlines/sbGc d2 -->22.50<!-- /count --> | **<!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.422<!-- /count --> mag brighter** |
+| Galactic centre vs [Leinert 1998](/data/papers/index.md#leinert1998)'s b = 30° total | 22.92 | <!-- count:milkyway-sightlines/sbGc d2 -->22.50<!-- /count --> | **<!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.421<!-- /count --> mag brighter** |
 
 The second row grades a b = 0 sightline against a b = 30° value, not like
 for like; what to grade it against is an open decision (`stellata-uadc.69.10`).

@@ -111,7 +111,7 @@ which the catalogue is a fraction of a percent. A single emissivity field
 anchored on the subtracted pole therefore runs a factor of three low
 everywhere else. With the hole taking the resolved share out of both
 sides, the shipped solve is <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.26<!-- /count --> mag brighter than that residual at the
-pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.422<!-- /count --> mag brighter toward the Galactic centre than
+pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.421<!-- /count --> mag brighter toward the Galactic centre than
 [Leinert 1998](/data/papers/index.md#leinert1998)'s total at b = 30°, the column that check grades against; band plus
 catalogue at the pole is <!-- count:milkyway-sightlines/poleBandPlusCatalogueOverTotal d2 -->0.44<!-- /count --> mag over [Leinert 1998](/data/papers/index.md#leinert1998)'s total,
 where band-without-hole plus catalogue was <!-- count:milkyway-sightlines/poleDoubleCountedOverTotal d2 -->0.87<!-- /count --> over.
