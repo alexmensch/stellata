@@ -16,7 +16,7 @@ scripts/binaries/multiples/
                                     stage6Counts.
   multiples-rows-pure.ts (+ test)   positionPc (a position at the scene
                                     epoch), pairRows, standaloneRow,
-                                    orbitFields (q backfill and the
+                                    orbitFields (q and the
                                     estimated-element backstops),
                                     wdsYearToJd.
   anchor-offsets-pure.ts (+ test)   computeAnchorOffsets: each system's
@@ -51,11 +51,12 @@ a row; the pair itself is in `droppedNoPosition`, which the `pairs` lineage
 stage reads ([Pairs lineage](../README.md#pairs-lineage)). `mscMagFills`
 names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
-what became of it — or null where it read none. Read for the q backfill, `q`
-is `fed` when both sides had a mass and `unfed` when either had none (q then
-stays blank, or takes the default ⅓ on the estimated routes). Read for a
-Kepler a that was written, `a` is `fed`, or `default` when the primary had no
-mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in.
+what became of it — or null where it read none. Read for q, `q` is `fed`
+when the two types gave it, `unfed` when they were tried and gave none, and
+absent when a source ranked ahead of them answered ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
+primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
+q's own source gave the primary's mass.
 
 `anchors` holds, per system with a kept pair, its anchor choice beside a
 binding. Promotion ranks only primaries a catalogue record holds
@@ -159,17 +160,22 @@ spectral type, and the read's `q` and `a`
 | Code | Written for |
 | --- | --- |
 | `masses.read.<branch>` | a row whose mass `orbitFields` read, one code per `MASS_BRANCHES` branch (`../masses/`), underscores as dashes |
-| `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
-| `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
+| `masses.read.untyped` / `.unreadable-type` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
+| `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the rows it names:
-L and T dwarfs and types whose class sits in parentheses. Moving to the
+`MASSES_INVARIANTS` allows a `read.unreadable-type` row only for the rows it names,
+all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
 
-`MASSES_LINEAGE_BUDGET` pins 800 kB and 1 s: 47,021 rows came to 701,239
-bytes gzipped in 164 ms, not diffing against a baseline (2026-11-16); its
-diff, scaled from `pairs`' as for anchors, adds about 30–40 ms.
+`MASSES_LINEAGE_BUDGET` pins 800 kB and 5 s: 52,544 rows come to 691,412 bytes
+gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
+whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
+phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
+cause unverified; `stellata-hhaw.66.2` owns the mechanism. CI has not timed this
+stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.1 s.
 
 ## Choices the outputs rest on
 
@@ -193,7 +199,7 @@ x_pc, y_pc, z_pc, absmag, ci, spect, name,
 source, regime,
 resolve_via, gaia_origin, hip_origin,
 astrometry_via, orbit_via, spect_via,
-photometry_via, a_via,
+photometry_via, a_via, q_via,
 orbit_role,
 P_days, T_jd, e, a_AU, i_rad, omega_rad, Omega_rad, q, dist_pc,
 sep_arcsec, pa_deg, sep_pa_epoch_jd, dmag,
@@ -326,12 +332,12 @@ Three system-level mechanisms run at emit time:
   (`routeAstrometry`, [What each route decides](../astrometry/README.md#what-each-route-decides)),
   the close-companion gate reading its source's separation on the system's pair
   rows; a row the cascade leaves without a position inherits its system's.
-- **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
-  no `q` (visual ORB6 with no spectroscopic counterpart),
-  `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
+- **Mass ratio.** Every orbit pair's q and `q_via` come from
+  `resolveMassRatio`, the best source the pair has
+  ([The mass ratio](../masses/README.md#the-mass-ratio)). Where that is the
+  spectral types, `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
   component's spectral string ([The spectral-type cascade](../components/README.md#the-spectral-type-cascade)) into class / subclass / lum class and reads its
-  mass off per-class tables for MS / III / IV / I, and `massRatio` reads
-  `q = M_secondary / (M_primary + M_secondary)` off the two masses
+  mass off per-class tables for MS / III / IV / I
   ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2; the
   main-sequence anchors, checked against the online table of
   [Mamajek 2022](/data/papers/index.md#mamajek2022) (v2022.04.16), disagree
@@ -339,32 +345,33 @@ Three system-level mechanisms run at emit time:
   source to adopt is an open decision, `stellata-uadc.69.28`;
   [Pecaut 2013](/data/papers/index.md#pecaut2013) tabulate no masses).
   White dwarfs default to 0.6 M☉; carbon / S / WR
-  default to 3.0 M☉; unparseable rows return `None` and `q` stays
-  blank.
-- **Renderable-element finalization.** After the q backfill,
+  default to 3.0 M☉; an unparseable type gives no mass, and q comes from the
+  next source.
+- **Renderable-element finalization.** Beside q,
   `orbitFields` backstops the quantities the runtime's
   `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
   visual exception below)
-  (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
+  (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
-  never contradict a measured WDS placement; estimating for visual
-  pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  never contradict a measured WDS placement; estimating an `a` or ω for
+  visual pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
   `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
-  primary's mass) when no catalog value and no spectral estimate
-  exists; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
+  primary's mass) when no source gives one, where a visual pair stays
+  undrawn: ⅓ is no evidence about any one pair; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
   exactly circular and publishes none — degenerate, not missing, and
   π/2 puts conjunction at T₀ per the eclipser minimum-epoch
   convention; `a_AU` ← Kepler `a³ = M_total·P²` with
-  `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
+  `M_total = M₁/(1−q)`, M₁ the primary's mass by q's own source, else by its
+  spectral type, else 1 M☉, when the
   orbit source published no relative semi-major axis (every NSS
   solution type; ORB6 non-visual rows whose a″→AU conversion had no
   distance).
   The one visual exception is an a Stage 4 withheld as overweight
   ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
   distance was not the pair's, so the converted a was already the
-  contradiction, and the Kepler a (q as backfilled, no ⅓ default — no q,
-  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  contradiction, and the Kepler a (at the pair's q, no ⅓ default — no q,
+  no estimate) is the pair's only physical size. Its cost on that count:
   the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.
@@ -373,7 +380,7 @@ Three system-level mechanisms run at emit time:
 
 The `spect` column and its `spect_via` are
 [The spectral-type cascade](../components/README.md#the-spectral-type-cascade)'s.
-The mass-ratio q backfill reads the same type, except an ESP-ELS class
+A mass reads the same type, except an ESP-ELS class
 letter, which says no luminosity class: such a row reads AT-HYG's string, as
 if the letter were absent.
 

@@ -92,6 +92,8 @@ describe('nssToCanonicalElements', () => {
   });
 
   it('turns Gaia\'s M_S/M_P into the M₂/(M₁+M₂) fraction, a ratio above one included', () => {
+    const both = nssRow({ solutionType: 'SB2', velocities: { k1Kms: 30, k2Kms: 60 } });
+    expect(nssToCanonicalElements(both)!.q).toBeCloseTo(1 / 3, 12);
     const q = (massRatio: number): number | null => nssToCanonicalElements(nssRow({
       solutionType: 'EclipsingSpectro', period: 2, tPeriastron: 1, eccentricity: 0, inclination: 88, argPeriastron: 10, massRatio,
     }))!.q;

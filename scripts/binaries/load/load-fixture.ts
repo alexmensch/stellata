@@ -3,7 +3,7 @@
 import type { AthygRow } from './athyg-pure';
 import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
 import { GAIA_ASTROMETRY, type GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
-import type { MscOrbitRow, MscSystemRow } from './msc-pure';
+import type { MscLookup, MscOrbitRow, MscSystemRow } from './msc-pure';
 import { gaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-fixture';
 import { groupRowRef, sourceRowRef } from '../../util/sources/row-ref-pure';
 import { MSC_ORBITS } from './msc-source';
@@ -12,17 +12,22 @@ export const FIXTURE = { file: 'fixture/binaries.tsv', hint: 'h' } as const;
 
 export function mscSystem(over: Partial<MscSystemRow> = {}): MscSystemRow {
   return {
-    wdsId: '10000+0000', prim: 'A', sec: 'B', parent: '*', obsType: '',
-    vmag1: null, spt1: '', vmag2: null, spt2: '',
+    wdsId: '10000+0000', prim: 'A', sec: 'B', parent: '*', periodDays: null, obsType: '',
+    vmag1: null, spt1: '', vmag2: null, spt2: '', masses: null,
     ...over,
   };
+}
+
+/** An MSC holding only what `over` names. */
+export function mscLookup(over: Partial<MscLookup> = {}): MscLookup {
+  return { orbitsByPair: new Map(), pairMags: new Map(), massesBySystem: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0, ...over };
 }
 
 /** Founded on its own key's group unless `over.origin` names another. */
 export function mscOrbit(over: Partial<MscOrbitRow> = {}): MscOrbitRow {
   const fields = {
     wdsId: '10000+0000', syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', t0: 40087.19, e: 0.25,
-    a: null, nodeDeg: null, longpDeg: 31.4, inclDeg: null, note: '',
+    a: null, nodeDeg: null, longpDeg: 31.4, inclDeg: null, velocities: null, note: '',
     ...over,
   };
   return { ...fields, origin: over.origin ?? groupRowRef(MSC_ORBITS, fields, [1]) };

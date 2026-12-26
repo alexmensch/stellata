@@ -2,6 +2,7 @@
 
 import { groupRowRef, type GroupRowRef, type RowKeyed } from '../../util/sources/row-ref-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
+import { velocityAmplitudes, type VelocityAmplitudes } from './velocity-amplitudes-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 
 /** The NSS two-body columns the orbit stages read. */
@@ -20,6 +21,7 @@ export interface NssOrbitRow {
   readonly inclination: number | null;
   readonly argPeriastron: number | null;
   readonly massRatio: number | null;
+  readonly velocities: VelocityAmplitudes | null;
 }
 
 export const ASTROMETRY_EXCLUSION_OUTCOMES = ['kept', 'excluded'] as const;
@@ -71,7 +73,7 @@ export const NSS_SOLUTION_TYPES: ReadonlyMap<string, NssSolutionType> = new Map(
 const NSS_COLUMNS = [
   'source_id', 'nss_solution_type', 'period', 't_periastron', 'eccentricity',
   'a_thiele_innes', 'b_thiele_innes', 'f_thiele_innes', 'g_thiele_innes',
-  'inclination', 'arg_periastron', 'mass_ratio', 'significance',
+  'inclination', 'arg_periastron', 'mass_ratio', 'semi_amplitude_primary', 'semi_amplitude_secondary', 'significance',
 ] as const;
 
 type NssSolution = Omit<NssOrbitRow, 'origin'>;
@@ -138,6 +140,7 @@ export function parseNssOrbits(table: ColumnTable, from: RowKeyed<string, 'group
         inclination: row.float('inclination'),
         argPeriastron: row.float('arg_periastron'),
         massRatio: row.float('mass_ratio'),
+        velocities: velocityAmplitudes(row.float('semi_amplitude_primary'), row.float('semi_amplitude_secondary')),
       },
     };
     const held = bySource.get(sourceId);

@@ -20,10 +20,15 @@ scripts/binaries/load/
   stage1-report-pure.ts        The build-log lines, read off the result;
                                the AT-HYG Gaia-coverage warning band.
   msc-pure.ts (+ test)         The MSC tables, the label → WDS token map,
-                               the MscLookup, the MSC element checks
+                               the MscLookup (orbits with their
+                               velocities, magnitudes, masses, types),
+                               the MSC element checks
                                (period, t0, renderable), and which orbit
                                an `a_arcsec` is (mscSemimajorAxis).
-  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS.
+  velocity-amplitudes-pure.ts  VelocityAmplitudes, a double-lined orbit's K1
+                               and K2, as Gaia and the MSC both state them.
+  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS with its velocity
+                               corrections applied, MSC_COMPONENTS.
   curated-pure.ts              The four hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
@@ -67,9 +72,10 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-five inputs. Eight are declared here. The WDS summary and ORB6 are
+The MSC tables and their corrections, the curated tables and SIMBAD's
+per-component types are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Fifteen are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. The rest are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
 (`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
 Hipparcos main slice (`../../catalog/photometry/`), HIP2,

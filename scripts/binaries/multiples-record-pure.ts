@@ -18,10 +18,22 @@ export const SPECT_VIA = [
   'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
   'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'athyg', 'none',
 ] as const;
+/** Whose light the type was read off: a `system` type repeats the blend's, or
+ *  AT-HYG's one string, on every component. */
+export const SPECT_VIA_DESCRIBES = {
+  curated: 'component', simbad: 'component', msc: 'component', curated_hip: 'component',
+  simbad_source: 'component', simbad_hip: 'component', simbad_gj: 'component', simbad_tyc: 'component', gspspec: 'component',
+  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system', athyg: 'system',
+  none: null,
+} as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
 /** The V source: the shared order's tiers, the binaries-only AT-HYG row, or
  *  the pair primary's light (multiples/README.md#photometry). */
 export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'athyg', 'system_inherited', 'none'] as const;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
+/** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
+export const Q_VIA = [
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none',
+] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 
 export type ResolveVia = (typeof RESOLVE_VIA)[number];
@@ -33,7 +45,7 @@ export type OrbitVia = (typeof ORBIT_VIA)[number];
 
 /** `hasElements`: the route selected orbital elements. `regime`: the legacy
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
- *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a; a
+ *  `estimatedElements`: Stage 6 fills the ⅓ default q, a circular ω and a Kepler a; a
  *  visual orbit gets only a Kepler a in place of an overweight one:
  *  multiples/README.md#what-each-column-carries */
 export const ORBIT_VIA_PROPERTIES = {
@@ -98,6 +110,7 @@ export function parseIdOrigin(cell: string): IdOrigin | null {
 }
 
 export type SpectVia = (typeof SPECT_VIA)[number];
+export type QVia = (typeof Q_VIA)[number];
 export type PhotometryVia = (typeof PHOTOMETRY_VIA)[number];
 export type OrbitRole = (typeof ORBIT_ROLES)[number];
 
@@ -142,6 +155,7 @@ export interface MultiplesRecordFields {
   spectVia: SpectVia;
   photometryVia: PhotometryVia;
   aVia: (typeof A_VIA)[number];
+  qVia: QVia;
   orbitRole: OrbitRole;
   pDays: number | null;
   tJd: number | null;

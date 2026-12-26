@@ -26,7 +26,7 @@ export function nssRow(over: Partial<NssOrbitRow> = {}): NssOrbitRow {
   const fields = {
     sourceId: '1', solutionType: 'SB1', period: null, tPeriastron: null, eccentricity: null,
     aThieleInnes: null, bThieleInnes: null, fThieleInnes: null, gThieleInnes: null,
-    inclination: null, argPeriastron: null, massRatio: null,
+    inclination: null, argPeriastron: null, massRatio: null, velocities: null,
     ...over,
   };
   return { ...fields, origin: over.origin ?? groupRowRef(GAIA_NSS, fields.sourceId, [1]) };

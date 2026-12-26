@@ -108,8 +108,9 @@ scripts/binaries/
                                   its AT-HYG row, its spectral type and
                                   spect_via. Own README.
   masses/                         A component's mass from its spectral
-                                  type, and each pair's total mass, which
-                                  Stage 5 reads. Own README.
+                                  type, each pair's total mass, which
+                                  Stage 5 reads, and each orbit's mass
+                                  ratio, which Stage 6 reads. Own README.
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,

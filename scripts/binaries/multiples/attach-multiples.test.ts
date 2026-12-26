@@ -11,7 +11,7 @@ import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
 import { measured } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY } from '../astrometry/routes-pure';
-import { elements, runStage6 } from './stage6-fixture';
+import { elements, runStage6, type PairSpec } from './stage6-fixture';
 
 const UNRESOLVED_PAIR = [UNRESOLVED_ASTROMETRY, UNRESOLVED_ASTROMETRY] as const;
 const sides = (p: string | null, s: string | null) => ({ primary: sourced(p), secondary: sourced(s) });
@@ -134,10 +134,30 @@ describe('attachStage6 — q and the estimated elements', () => {
   const orb6Visual = elements({ pDays: 29133.07, e: 0.5, a: measuredA(23.0), iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3 });
   const nss = elements({ pDays: 1.0, e: 0.1, a: measuredA(0.1), iRad: 1.0, periastronRad: 0.2, nodeRad: 0.3, q: 0.85 });
 
+  const unlit = { pair: { magPri: null, magSec: null }, ...sides('1', '2'), ...at100 };
+
   it('fills a visual orbit\'s q from both spectral types (α Cen)', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', 'K1V'));
-    expect(rows[0].q).toBe(rows[1].q);
-    expect(rows[0].q).toBeCloseTo(0.432, 2);
+    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices({
+      simbadWdsSpectra: new Map([[componentKey('WDS-1', 'A'), 'G2V'], [componentKey('WDS-1', 'B'), 'K1V']]),
+    }));
+    for (const r of rows) {
+      expect(r.q).toBeCloseTo(0.4318, 4);
+      expect(r.qVia).toBe('spectral_types');
+    }
+  });
+
+  it('reads the pair\'s magnitudes ahead of AT-HYG\'s one system type, and that type where it has none', () => {
+    const orbit = { orbitVia: 'orb6' as const, elements: orb6Visual };
+    const via = (over: PairSpec) => runStage6([{ ...unlit, ...over, orbit }], athygPair('G2V', 'G2V')).rows.map((r) => r.qVia);
+    expect(via({ pair: { magPri: 4.4, magSec: 6.0 } })).toEqual(['magnitudes', 'magnitudes']);
+    expect(via({})).toEqual(['system_type', 'system_type']);
+  });
+
+  it('reads the MSC\'s masses under the secondary\'s re-anchored token (Aa1,2)', () => {
+    const { rows } = runStage6([{ ...unlit, pair: { ...unlit.pair, components: 'Aa1,2' }, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], indices({
+      msc: { massesBySystem: new Map([['WDS-1', { velocities: [], masses: [{ sides: ['Aa1', 'Aa2'], periodDays: orb6Visual.pDays, states: { priMsun: 3, secMsun: 1 } }] }]]) },
+    }));
+    expect(rows.map((r) => [r.q, r.qVia])).toEqual([[0.25, 'msc_masses'], [0.25, 'msc_masses']]);
   });
 
   it('keeps a q the orbit published, whatever the types would estimate', () => {
@@ -145,14 +165,14 @@ describe('attachStage6 — q and the estimated elements', () => {
     expect(rows.map((r) => r.q)).toEqual([0.85, 0.85]);
   });
 
-  it('leaves a visual orbit\'s q empty when a type is missing', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', null));
+  it('leaves a visual orbit\'s q empty when nothing gives it', () => {
+    const { rows } = runStage6([{ ...unlit, orbit: { orbitVia: 'orb6', elements: orb6Visual } }], athygPair('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([null, null]);
   });
 
-  it('defaults an NSS orbit\'s q when a type is missing, and estimates its a', () => {
+  it('defaults an NSS orbit\'s q when nothing gives it, and estimates its a', () => {
     const orbit = { orbitVia: 'gaia_nss' as const, elements: elements({ pDays: 12.5, periastronRad: 0.2 }) };
-    const { rows } = runStage6([{ ...sides('1', '2'), ...at100, orbit }], athygPair('G2V', null));
+    const { rows } = runStage6([{ ...unlit, orbit }], athygPair('G2V', null));
     expect(rows.map((r) => r.q)).toEqual([1 / 3, 1 / 3]);
     expect(rows[0].aVia).toBe('kepler_mass_estimate');
   });
@@ -163,7 +183,7 @@ describe('attachStage6 — q and the estimated elements', () => {
 });
 
 describe('attachStage6 — MSC magnitudes', () => {
-  const msc = indices({ mscPairMags: new Map([[mscPairKey('WDS-1', 'Aa', 'Ab'), { vmagPri: 5.02, vmagSec: 7.42 }]]) });
+  const msc = indices({ msc: { pairMags: new Map([[mscPairKey('WDS-1', 'Aa', 'Ab'), { vmagPri: 5.02, vmagSec: 7.42 }]]) } });
 
   it('fills a pair\'s magnitudes from the MSC when WDS prints none, and records it', () => {
     const result = runStage6([{ pair: { components: 'Aa,Ab', magPri: null, magSec: null }, ...sides('1', '1'), optical: 'orbit_kept' }], msc);

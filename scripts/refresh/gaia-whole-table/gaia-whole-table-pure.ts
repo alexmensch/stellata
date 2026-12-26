@@ -56,6 +56,7 @@ export const TYC_XMATCH = xmatchTable(
 const NSS_ELEMENTS = [
   'period', 't_periastron', 'eccentricity', 'a_thiele_innes', 'b_thiele_innes', 'f_thiele_innes', 'g_thiele_innes',
   'c_thiele_innes', 'h_thiele_innes', 'inclination', 'arg_periastron', 'mass_ratio',
+  'semi_amplitude_primary', 'semi_amplitude_secondary',
 ] as const;
 
 /** Each element a DOUBLE and its error a REAL; the two fit statistics are REALs. */
