@@ -154,7 +154,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       }
       return [...letters].filter(([, held]) => [...held].some((a) => [...held].some((b) => !holdsAsOwn(a, b)))).map(([star]) => star).sort();
     };
-    expect(owners('gaia')).toEqual(['20315+3347 1863898674120773760']);
+    expect(owners('gaia')).toEqual(['18253+4846 2123486226903432448', '20315+3347 1863898674120773760']);
     expect(owners('hip')).toEqual(['06003-3102 28442', '08554+7048 43820', '11182+3132 55203', '20315+3347 101262']);
   });
 
@@ -284,7 +284,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1511, optical: 1 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1510, optical: 1 });
     expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 591 });
   });
 

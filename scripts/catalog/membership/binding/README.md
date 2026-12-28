@@ -118,7 +118,7 @@ wrong star while the right one ships as an unnamed magnitude-term row.
 
 A row it binds to anything but precedence's own choice is `binding.placed`,
 with `binding.placement` recording the source, its separation and the source
-precedence would have bound (`over`, empty where it bound none). Its class is
+precedence would have bound (`over`, absent where it bound none). Its class is
 `position_witnessed` where no catalogue link proposed the source. The rule
 reads no binaries output; `/scripts/binaries/build-binaries.test.ts` pins the
 HIPs that the manifest and Stage 2's
@@ -147,7 +147,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->207<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->29<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->207<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->26<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -174,7 +174,7 @@ component A on it. Rescued, the row sat on B's source and companion promotion
 minted a synthetic B beside it — one star drawn twice. Such a source stays
 refused unless the HIP measured it (below), and one above the floor ships as
 its own record under `admit.magnitude.refused-sibling`
-(<!-- count:membership-manifest/membership.admit.magnitude.refused-sibling -->21<!-- /count -->). Where the
+(<!-- count:membership-manifest/membership.admit.magnitude.refused-sibling -->19<!-- /count -->). Where the
 row's own TYC is A's, the HIP binds A: HIP 40476 sits on SIMBAD's `HD 69445`,
 which carries no Gaia id, while TYC 7122-1231-1, Gaia's HIP and TYC
 cross-matches and SIMBAD's object for the bound source all name HD 69445 A,
@@ -259,7 +259,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->171<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->3<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->14<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.positioned -->23<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest's only such source is a companion the
 sibling arm refuses (below). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -335,7 +335,7 @@ the record's `tyc` / `hip` / `hd` / `gl` cells and restating the derived id it
 was taken over, so a re-pull that moves the derivation re-opens the review
 rather than carrying a stale verdict forward. `keep_source_id` is what the row
 ships: the derived id, any other candidate the queue row lists, an id **no
-committed source proposes at all**, or empty for none. The third case is <!-- count:membership-manifest/membership.disposition.asserted -->31<!-- /count -->
+committed source proposes at all**, or empty for none. The third case is <!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count -->
 today (`disposition.asserted`) and is why the file exists — the review
 reached evidence the derivation cannot, and the count is what keeps the number
 of ids resting on it visible.

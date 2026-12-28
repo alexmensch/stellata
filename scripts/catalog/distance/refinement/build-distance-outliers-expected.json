@@ -593,14 +593,6 @@
       "finalDist": 178.49,
       "logRatio": -0.753,
       "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 07374+3852 C, its own Gaia 0.955 ± 0.014 mas, takes the 178 pc set by A's Gaia 6.176 ± 0.483 mas (RUWE 9.8) and A's HIP2 3.14 ± 1.1 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: mixed parallax."
-    },
-    {
-      "id": "hip:65385",
-      "row": "multiples:13240-5253-Aa,Ab/Aa",
-      "layeredDist": 90.58,
-      "finalDist": 551.033,
-      "logRatio": 0.784,
-      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HIP 65385 (WDS 13240-5253 A) states HIP2's 11.04 ± 5.25 mas (S/N 2.1), 91 pc, and a disturbed Gaia 0.33 ± 0.45 (RUWE 38.8). B, 1.7″ away, measures a clean Gaia 1.780 ± 0.030 mas, so the system sits at 551 pc."
     }
   ],
   "simbad": [
