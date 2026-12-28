@@ -131,8 +131,8 @@ motion therefore does not reach the escape-velocity gate; whether it should is
 A gap of 10σ or more decides alone; a smaller one is weighed further down
 (`separation`), where a listing or the pair's own motion can outrank it. The
 10σ margin is the whole allowance for systematic error: Gaia's errors run
-small beside a bright or close companion, and of 1,182 pairs that move
-together with parallaxes within 15 % of each other, 56 differ by over 3σ and
+small beside a bright or close companion, and of 1,222 pairs that move
+together with parallaxes within 15 % of each other, 57 differ by over 3σ and
 2 by over 10 (`build-binaries.test.ts` pins the three). So no case carries an error floor of its own.
 
 The system anchor never stands in for a side here, and a fit the distrust gate
@@ -205,8 +205,8 @@ of their combined error **and** by more than the sum of:
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 11 of 181 that an orbit, a listing or motion shows
-to be real and catches 100 of 151 that motion shows to be optical
+a flagged Gaia fit, it rejects 7 of 176 that an orbit, a listing or motion shows
+to be real and catches 102 of 152 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
 
@@ -309,8 +309,8 @@ shows the primary does move so, and is rejected. Two stars that held still
 against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
 
-Against the pairs a stronger witness decides, motion agrees with 1,533 orbits and
-disagrees with 1, and agrees with 587 decisive gaps and disagrees with 9
+Against the pairs a stronger witness decides, motion agrees with 1,509 orbits and
+disagrees with 1, and agrees with 591 decisive gaps and disagrees with 9
 (`build-binaries.test.ts` pins both).
 
 **The two stars' own motions check it.** A keep also needs them to differ by

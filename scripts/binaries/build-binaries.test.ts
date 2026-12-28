@@ -26,7 +26,7 @@ import type { Stage4Result } from './orbits/attach-orbits';
 import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
-import type { PairEvidence } from './optical/evidence-pure';
+import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, ownParallaxGap, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
@@ -182,6 +182,29 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     ]);
   });
 
+  it('decides each pair the letter assignment left at odds with WDS\'s motion on the evidence beside it', () => {
+    // [pair, witness, answer, what shows it]
+    const cases: readonly (readonly [string, WitnessName, Answer, string])[] = [
+      ['04259-0124 AC', 'parallax_gap', 'optical', 'parallaxes 2.94 and 7.58 mas'],
+      ['05341-1422 AC', 'radial_velocity', 'optical', '58.1 against -8.4 km/s'],
+      ['11001-5149 AB', 'motion', 'physical', '0.7″ of drift where a fixed star makes 5.5″'],
+      ['11391-6600 AB', 'magnitude', 'physical', 'an 1835 measure too crude to fit either case'],
+      ['14504-6625 AB,C', 'motion', 'optical', 'C printed moving against A'],
+      ['15029+5622 AC', 'motion', 'optical', '10.0″ of drift, 1.1″ from a fixed star\'s'],
+      ['16104+1720 AC', 'radial_velocity', 'optical', '20.8 against -28.1 km/s'],
+      ['16104+1720 BC', 'parallax_gap', 'optical', 'parallaxes 1.41 and 0.44 mas'],
+      ['16448+3544 AD', 'separation', 'optical', 'parallaxes 7.57 and 1.39 mas'],
+      ['17131+5408 AC', 'separation', 'optical', 'parallaxes 9.47 and 9.66 mas, 9σ and 2 pc apart'],
+      ['19270+7322 AC', 'separation', 'optical', 'parallaxes 5.71 and 4.08 mas, motions 22 % apart'],
+      ['23102+5727 AB,D', 'magnitude', 'physical', 'a slip of 2.6″ inside the measures\' error'],
+      ['23300+2117 AC', 'gaia_pair', 'optical', 'motions 10 km/s apart at 426 pc'],
+      ['23479+1703 BC', 'motion', 'physical', '2.0″ of drift where a fixed star makes 21.9″'],
+    ];
+    const deciders = new Map([...s5.optical].map(([p, { decider }]) => [`${p.pair.wdsId} ${p.pair.components}`, decider]));
+    const wrong = cases.filter(([k, witness, answer]) => deciders.get(k)?.witness !== witness || deciders.get(k)?.answer !== answer);
+    expect(wrong.map(([k, , , evidence]) => [k, deciders.get(k), evidence])).toEqual([]);
+  });
+
   it('leaves 58 Crv AC and 11342+1101 AB, each hosting a fast spectroscopic pair, to the witnesses under radial velocity', () => {
     expect(['12413-1301 AC', '11342+1101 AB'].map((k) => deciderOf(k))).toEqual([
       { witness: 'magnitude', answer: 'physical' }, { witness: 'magnitude', answer: 'physical' },
@@ -191,8 +214,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1533, optical: 1 });
-    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 587 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1509, optical: 1 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 591 });
   });
 
   it('finds few real pairs whose two parallaxes differ by 10σ, the margin the decisive gap rests on', () => {
@@ -203,7 +226,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1182, 56, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1222, 57, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -218,7 +241,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 181, rejected: 11 }, slipped: { weighed: 151, rejected: 100 } });
+    expect(seen).toEqual({ real: { weighed: 176, rejected: 7 }, slipped: { weighed: 152, rejected: 102 } });
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {
