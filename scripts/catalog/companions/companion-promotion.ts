@@ -848,7 +848,7 @@ function walkCursors(
     ) {
       // README.md#blended-identifier-escape.
       const escapedIdx =
-        state.minted.onSynth(primarySynthKey) ?? escapeCursorPrimary(cursor);
+        state.minted.ownOf(cursor.primary, primarySynthKey) ?? escapeCursorPrimary(cursor);
       if (escapedIdx !== null) {
         primaryCatalogIdx = escapedIdx;
       }

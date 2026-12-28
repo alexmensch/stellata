@@ -2839,7 +2839,7 @@ describe('promoteCompanions', () => {
       expect([a.absmag, b.absmag, newStars[0].absmag]).toEqual([3, expect.closeTo(4 + 2.5 * Math.log10(2), 6), expect.closeTo(4 + 2.5 * Math.log10(2), 6)]);
     });
 
-    it('resolves a pair primary to its own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
+    it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
       const a = makeStar({ gaiaSourceId: A, hip: 75602, absmag: 3, x: 50, y: 0, z: 0 });
       const b = { gaiaSourceId: '9', hip: 75602 };
       const { rows } = promote([
@@ -2848,7 +2848,8 @@ describe('promoteCompanions', () => {
         end({ systemId: 'W-BC', comp: 'B', ...b, orbitRole: 'primary', sepArcsec: 0.4, paDeg: 45, dmag: 1.8, anchorOffset: reached(0.3, 83) }),
         end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.4, paDeg: 45, dmag: 1.8 }),
       ], [a], inputs());
-      expect([rows[1].outcome.kind, rows[2].outcome]).toEqual(['minted', { kind: 'adopted', idx: 1, via: 'earlier-mint' }]);
+      expect([rows[1].outcome.kind, rows[2].outcome]).toEqual(['minted', { kind: 'pair-anchor', ownStar: true }]);
+      expect([rows[2].anchor, rows[3].anchor]).toEqual(['multiples:W-AB/B', 'multiples:W-AB/B']);
     });
   });
 

@@ -31,6 +31,13 @@ export class MintedIds {
     return row.hip !== null && row.hip > 0 ? this.onHip(row.hip) : null;
   }
 
+  /** The mint that is the row's own star: by its synthetic key, else an identifier of its own. */
+  ownOf(row: MultiplesTsvRow, synthKey: string): number | null {
+    const gaia = ownGaia(row);
+    const hip = ownHip(row);
+    return this.onSynth(synthKey) ?? (gaia === null ? null : this.onGaia(gaia)) ?? (hip === null ? null : this.onHip(hip));
+  }
+
   onGaia(sourceId: string): number | null {
     return this.byGaia.get(sourceId) ?? null;
   }
