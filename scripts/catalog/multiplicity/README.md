@@ -320,6 +320,8 @@ record a pair row names, naming the row. `applySystemCoherence` moves them.
   The Stefan-Boltzmann radius follows the absmag (R ∝ √L at fixed Teff).
   Re-curation's held move calls the same function
   ([Re-curation](../companions/README.md#re-curation-of-an-already-in-catalog-member)).
+- **What stops a move.** A distance past `MAX_DIST_PC`, or a speed past the
+  walk's sanity ceiling, fails the build naming the record and its row.
 
 ### What stays apart
 

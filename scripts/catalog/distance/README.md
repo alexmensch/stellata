@@ -290,7 +290,9 @@ guard this:
   Galaxy-wide), so a large above-escape population is almost all artifact —
   but these rows are KEPT (a proven escaper must survive) and counted
   `placement.velocity.above-escape`, pinned in build-counts so the artifact tail stays
-  visible. A drift forces review; a proven genuine escaper gets whitelisted
+  visible. The count is the walk's: system distance coherence scales the
+  velocity of a record it moves, and refuses only a move past the ceiling
+  ([System distance coherence](../multiplicity/README.md#system-distance-coherence)). A drift forces review; a proven genuine escaper gets whitelisted
   rather than silently dropped. Finer per-row PM-S/N + RV-sanity filtering
   is future work (`stellata`-tracked).
 

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { applySystemCoherence, systemCoherenceVerdicts } from './system-coherence';
 import { apparentMagnitude, absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
-import type { Star } from '../parse/stars-parse';
+import { VELOCITY_SANITY_CEILING_PC_YR } from '../distance/velocity';
+import { MAX_DIST_PC, type Star } from '../parse/stars-parse';
 import { makeStar } from '../parse/star-fixture';
 import { multiplesRow, type MultiplesRowOverrides } from '../companions/multiples-fixture';
 import { enterPhase } from '../record/record-phase';
@@ -66,6 +67,15 @@ describe('system distance coherence', () => {
     const s = star({ gaiaSourceId: '1', x: 386.7, absmag: absoluteMagnitude(5, 386.7) - 0.08 });
     decide([s], [{ systemId: '05353-0523-AC', comp: 'C', gaiaSourceId: '1', distPc: 430.4 }], avAt);
     expect(apparentMagnitude(s.absmag, dist(s)) + avAt(s)).toBeCloseTo(5, 12);
+  });
+
+  it('refuses a move past the scope cutoff or the speed ceiling, naming the record and its row', () => {
+    const to = (distPc: number, o: Partial<Star> = {}) => () => decide([star({ gaiaSourceId: '1', x: 100, ...o })], [{ systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '1', distPc }]);
+    expect(to(MAX_DIST_PC)).not.toThrow();
+    expect(to(MAX_DIST_PC * 1.001)).toThrow(/spine:1 moves to 50050 pc on multiples:00001\+0001-AB\/B, past MAX_DIST_PC/);
+    const vy = VELOCITY_SANITY_CEILING_PC_YR / 2;
+    expect(to(199, { vy })).not.toThrow();
+    expect(to(201, { vy })).toThrow(/past the sanity ceiling/);
   });
 
   it('leaves a record already at its system\'s distance, one whose rows state none, and one in no pair', () => {

@@ -3,7 +3,8 @@
 
 import { HeldRecords } from '../companions/identity/held-records-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
-import type { WalkedStar } from '../parse/stars-parse';
+import { KM_S_TO_PC_YR, speedBand } from '../distance/velocity';
+import { MAX_DIST_PC, type WalkedStar } from '../parse/stars-parse';
 import { heldPhotometry, type HeldPhotometry, type SightlinePoint } from './held-photometry-pure';
 import { pushTo } from '../../util/map-buckets-pure';
 import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
@@ -47,6 +48,14 @@ function alongSightline(star: Motion, fromPc: number, toPc: number): Motion {
   };
 }
 
+/** The walk's own limits, on what a move ships. */
+function refuseOutOfBounds(star: WalkedStar, row: string, toPc: number, { vx, vy, vz }: Motion): void {
+  const moved = `system coherence: ${star.originKey} moves to ${toPc.toFixed(0)} pc on ${row}`;
+  if (toPc > MAX_DIST_PC) throw new Error(`${moved}, past MAX_DIST_PC (${MAX_DIST_PC})`);
+  const speed = Math.hypot(vx, vy, vz);
+  if (speedBand(speed) === 'clamped') throw new Error(`${moved}, where its proper motion is ${(speed / KM_S_TO_PC_YR).toFixed(0)} km/s, past the sanity ceiling`);
+}
+
 const separationOf = (row: MultiplesTsvRow): number => row.sepArcsec ?? Infinity;
 
 /** The placed row of the star's closest pair, the first of equals, else its first row. */
@@ -81,6 +90,7 @@ export function systemCoherenceVerdicts(
     if (Math.abs(toPc / fromPc - 1) < 1e-9) return { ...read, kind: 'at-system-distance' };
     const star = stars[idx];
     const motion = alongSightline(star, fromPc, toPc);
+    refuseOutOfBounds(star, read.row, toPc, motion);
     const from = { pc: fromPc, av: avAt(star) };
     const to = { pc: toPc, av: avAt(motion) };
     return { ...read, kind: 'moved', from, to, motion, photometry: heldPhotometry(star, from, to) };
