@@ -922,8 +922,7 @@ function walkCursors(
       if (promotedIdx !== null) slots.claimBySecondary(wdsRoot, canonicalComp, promotedIdx);
       // post-passes/README.md#systemic-velocity.
       if (hasRenderableOrbit(row) && primaryCatalogIdx !== null) {
-        const secIdx = promotedIdx
-          ?? index.findOwn(row)?.idx ?? null;
+        const secIdx = componentRecordIdx(outcome);
         if (secIdx !== null && secIdx !== primaryCatalogIdx) {
           const root = wdsRoot ?? row.systemId;
           systemic.add(root, index.rootAnchor(root)?.catalogIdx ?? primaryCatalogIdx, primaryCatalogIdx, secIdx, row.q);
@@ -980,6 +979,18 @@ function promoteCursorPrimary(
     },
     state,
   );
+}
+
+/** The record a secondary's row is, minted now, earlier or held; null for one dropped. */
+function componentRecordIdx(outcome: RowOutcome): number | null {
+  switch (outcome.kind) {
+    case 'minted':
+    case 'adopted': return outcome.idx;
+    case 'dropped':
+    case 'primary-unresolved':
+    case 'unpaired':
+    case 'pair-anchor': return null;
+  }
 }
 
 /** The record a row minted. */

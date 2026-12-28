@@ -2855,6 +2855,19 @@ describe('promoteCompanions', () => {
       expect(flux(a.absmag) + flux(c.absmag)).toBeLessThanOrEqual(flux(3) * 1.001);
     });
 
+    it('shares one velocity across a drawn orbit whose companion another row minted', () => {
+      const a = makeStar({ gaiaSourceId: A, absmag: 3, x: 50, y: 0, z: 0, vx: 1e-5, vy: 0, vz: 0 });
+      const b = makeStar({ gaiaSourceId: '8', absmag: 4, x: 50, y: 0.0005, z: 0, vx: 3e-5, vy: 0, vz: 0 });
+      const { newStars, rows } = promote([
+        end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', sepArcsec: 2, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-AC', comp: 'C', gaiaSourceId: null, sepArcsec: 2, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-BC', comp: 'B', gaiaSourceId: '8', orbitRole: 'primary', sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+        end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+      ], [a, b], inputs());
+      expect(rows[3].outcome).toMatchObject({ kind: 'adopted', via: 'earlier-mint' });
+      expect([b.vx, newStars[0].vx]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
+    });
+
     it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
       const a = makeStar({ gaiaSourceId: A, hip: 75602, absmag: 3, x: 50, y: 0, z: 0 });
       const b = { gaiaSourceId: '9', hip: 75602 };
