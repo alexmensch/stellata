@@ -646,7 +646,10 @@ system (the camera-anywhere principle in [Scope principles](/SCIENCE.md#scope-pr
 The catalog build therefore draws every star of a kept WDS pair at the one
 distance its system is placed at: the inverse-variance mean of the agreeing
 parallaxes of the stars that belong together
-([System placement](/scripts/binaries/placement/README.md#one-distance)). A star
+([System placement](/scripts/binaries/placement/README.md#one-distance)), or,
+where only one star's parallax counts, the distance the single-star catalogue
+derives from it
+([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)). A star
 whose own parallax puts it measurably nearer or farther, by a depth its
 separation on the sky can account for, keeps that depth (Proxima, 0.03 pc in
 front of α Cen); noise collapses. Direction, proper motion and radial velocity

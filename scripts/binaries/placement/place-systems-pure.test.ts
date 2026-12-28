@@ -68,6 +68,31 @@ describe('placeSystems: one distance', () => {
   });
 });
 
+describe('placeSystems: parallax to distance', () => {
+  const pcOf = ({ components }: SystemPlacement, token: string) => components.get(componentKey(WDS, token))?.distPc ?? null;
+  const measuredA = { A: { mas: 10, error: 1, posteriorPc: 90 } };
+
+  it('draws a system resting on one Gaia parallax at that star\'s posterior, the parallax kept as measured', () => {
+    const p = place(system(['AB'], measuredA));
+    expect([pcOf(p, 'A'), pcOf(p, 'B'), masOf(p, 'B')]).toEqual([90, 90, 10]);
+  });
+
+  it('inverts the mean of several, whatever each one\'s posterior', () => {
+    const p = place(system(['AB'], { ...measuredA, B: { mas: 10, error: 1, posteriorPc: 80 } }));
+    expect(pcOf(p, 'A')).toBe(100);
+  });
+
+  it('reads the posterior of the star that placed it, not of one left out', () => {
+    expect(pcOf(place(system(['AB'], { A: { mas: 10, error: 0.1, posteriorPc: 90 }, B: { mas: 8, error: 0.2, posteriorPc: 120 } })), 'B')).toBe(90);
+  });
+
+  it('puts a star its pair rejected, and the first round\'s systems, at their own star\'s', () => {
+    const s = system(['AB', 'AC'], { ...measuredA, C: { mas: 2, posteriorPc: 450 } });
+    expect(pcOf(place(s, 'AC'), 'C')).toBe(450);
+    expect(pcOf(primaryPlacement(s.systems), 'C')).toBe(90);
+  });
+});
+
 describe('placeSystems: a primary nothing measures', () => {
   const unmeasured = system(['AB', 'AC'], { C: { mas: 2 } });
 

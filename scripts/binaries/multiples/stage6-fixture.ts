@@ -11,6 +11,7 @@ import type { MassType } from '../components/component-spect-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { judged } from '../optical/evidence-fixture';
 import { keeps, type OpticalVia } from '../optical/witnesses-pure';
+import { agreeingPosteriors } from '../placement/posterior-fixture';
 import { placeSystems, systemStars } from '../placement/place-systems-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
@@ -60,11 +61,12 @@ export function runStage6(
     nssOutcomes: [],
   };
   const optical = new Map(pairs.map((p, i) => [p, judged(specs[i].optical ?? 'wds_flag_kept')]));
+  const bailerJones = agreeingPosteriors([...stage3.astrometry.values()].flatMap(({ primary, secondary }) => [primary, secondary]));
   return attachStage6(
     stage3,
     { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
     { optical },
-    placeSystems(systemStars(stage3, ix), (p) => keeps(optical.get(p)!)),
-    { indices: ix, simbadWdsXids: xids },
+    placeSystems(systemStars(stage3, ix, bailerJones), (p) => keeps(optical.get(p)!)),
+    { indices: ix, simbadWdsXids: xids, bailerJones },
   );
 }

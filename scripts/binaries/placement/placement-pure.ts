@@ -1,10 +1,12 @@
 // Where each component of each WDS system sits in depth: the one placement Stages 4, 5 and 6 read. See README.md.
 
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
 import { sceneDirection, type ComponentAstrometry } from '../astrometry/routes-pure';
 import { canonicalCompLetter, componentKey, type ComponentKey } from '../component-tokens-pure';
+import { chosenGaiaSource, distanceAlone, type PlacedDistance } from './distance-alone-pure';
 import type { ParallaxReading } from './star-measurements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 
@@ -16,7 +18,9 @@ export const START_DISTANCE_RATIO_MAX = 1.5;
 export const PRIMARY_PARALLAX_SN_MIN = 5.0;
 
 export interface ComponentPlacement {
+  /** What was measured, for a test of agreement; `distPc` is where it is drawn. */
   readonly parallax: Parallax;
+  readonly distPc: number;
   /** Whether a sound parallax is among those it rests on, or only disturbed Gaia fits and borrowed ones. */
   readonly basis: 'sound' | 'unsound';
   /** The motion a component with none of its own takes. */
@@ -44,6 +48,7 @@ export interface PlacedGroup {
     | {
       readonly kind: 'placed' | 'apart';
       readonly parallax: Parallax;
+      readonly distance: PlacedDistance;
       readonly from: readonly [AnySourceRowRef, ...AnySourceRowRef[]];
       readonly refused: readonly RefusedMeasurement[];
     }
@@ -71,14 +76,14 @@ export function sidePlacements({ components }: SystemPlacement, p: DecomposedPai
   return { primary: at(primary), secondary: at(secondary) };
 }
 
-/** Where a component no kept pair emits sits: its group's distance, else its own parallax, else, where no pair row names it, its system's primary's. */
+/** Where a component no kept pair emits sits: its group's distance, else its own, else, where no pair row names it, its system's primary's. */
 export function standalonePlacement(
-  { components, systems }: SystemPlacement, { wdsId, component }: { readonly wdsId: string; readonly component: string }, a: ComponentAstrometry,
-): Pick<ComponentPlacement, 'parallax' | 'direction'> | null {
+  { components, systems }: SystemPlacement, { wdsId, component }: { readonly wdsId: string; readonly component: string }, a: ComponentAstrometry, bailerJones: BailerJonesIndex,
+): Pick<ComponentPlacement, 'distPc' | 'direction'> | null {
   const named = components.get(componentKey(wdsId, component));
   if (named != null) return named;
   const own = measuredParallax(a);
-  if (own !== null && a.astrometryVia !== 'unresolved') return { parallax: own, direction: sceneDirection(a) };
+  if (own !== null && a.astrometryVia !== 'unresolved') return { distPc: distanceAlone(a, own, chosenGaiaSource(a), bailerJones).distPc, direction: sceneDirection(a) };
   return named === undefined ? systems.get(wdsId) ?? null : null;
 }
 

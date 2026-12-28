@@ -33,7 +33,9 @@ bailer-jones-dr3.tsv   ~95 MB, LFS. Keyed by Gaia DR3 source_id.
 [`scripts/catalog/distance/refinement/distance-overrides-pure.ts`](../../scripts/catalog/distance/refinement/). Fires only when
 the parallax cascade resolved **`gaia_dr3_inversion`** — the record's own DR3
 parallax, which is the measurement this posterior treats — AND the B-J map
-covers it. A record placed by Hipparcos, CNS5, Gliese, SIMBAD or a bound
+covers it. `build:binaries` reads it through the same function for a system
+resting on one Gaia parallax
+([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)). A record placed by Hipparcos, CNS5, Gliese, SIMBAD or a bound
 sibling is excluded deliberately: regressing a non-Gaia parallax onto B-J's
 Galactic-density prior discards a measurement for one computed from a
 different, worse one. Coverage pins as `placement.distance.bailer-jones` in

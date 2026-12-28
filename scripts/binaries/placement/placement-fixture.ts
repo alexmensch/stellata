@@ -11,6 +11,7 @@ import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry } from '../astrometry/r
 import { gaia5pRow } from '../load/load-fixture';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import { posteriors } from './posterior-fixture';
 import { pairTokens } from './placement-pure';
 import { systemStars, type SystemStars } from './place-systems-pure';
 
@@ -27,6 +28,8 @@ export interface FixtureStar {
   readonly eastArcsec?: number;
   readonly pmra?: number;
   readonly pmError?: number;
+  /** Its Bailer-Jones posterior; the inverse of `mas` when unnamed. */
+  readonly posteriorPc?: number;
 }
 
 export interface FixtureSystem {
@@ -56,11 +59,12 @@ export function system(rows: readonly (string | readonly [components: string, rh
     sourceId, parallaxMas: s.mas ?? null, parallaxErrorMas: s.mas === undefined ? null : s.error ?? 0.05, ruwe: s.disturbed ? 3 : 1,
     pmraMasyr: s.pmra ?? 0, pmdecMasyr: 0, pmraErrorMasyr: s.pmError ?? 0.05, pmdecErrorMasyr: 0,
   }));
+  const posteriorsOf = posteriors(Object.fromEntries(Object.entries(stars).flatMap(([token, s]) => (s.mas === undefined ? [] : [[s.rowOf ?? token, s.posteriorPc ?? 1000 / s.mas]]))));
   const astrometry = new Map(pairs.map((p) => {
     const [primary, secondary] = pairTokens(p);
     return [p, { primary: place(primary), secondary: place(secondary) }];
   }));
-  return { pairs, stage3: { pairs, astrometry }, systems: systemStars({ pairs, astrometry }, indices({ srcToAstrometry: astrometryMap(rowsOf) })) };
+  return { pairs, stage3: { pairs, astrometry }, systems: systemStars({ pairs, astrometry }, indices({ srcToAstrometry: astrometryMap(rowsOf) }), posteriorsOf) };
 }
 
 /** Keeps every pair but those whose `components` field is named. */

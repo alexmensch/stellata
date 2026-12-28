@@ -728,7 +728,7 @@ size.refused.apsis-teff-wolf-rayet	size	none	refused	live		7.1.16	The record's A
 size.white-dwarf	size	none	outcome	live		7.1.16	A white dwarf: the fixed typical white-dwarf radius, since absmag does not translate into one.
 system-placement.apart	system-placement	none	outcome	live		7.3.6	Components of a system kept at a distance of their own: their parallax differs from the system's by 3σ or more, by no more depth than 5 times their separation on the sky.
 system-placement.left-out	system-placement	none	refused	live		7.3.6	A component's parallax that disagrees with its group's, so it is drawn at the group's distance and not at its own.
-system-placement.placed	system-placement	none	outcome	live		7.3.6	The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes.
+system-placement.placed	system-placement	none	outcome	live		7.3.6	The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes, inverted, or where only one counts, the distance the catalogue gives that star alone (pc_via).
 system-placement.unconfirmed	system-placement	none	outcome	live		7.3.6	A component kept in its system with nothing to check it: it measures no parallax, and only the magnitude backstop kept its pairs.
 system-placement.unplaced.nothing-measured	system-placement	none	outcome	live		7.3.6	A group of components with no distance: none of its components measures a parallax.
 system-placement.unplaced.primary-unmeasured	system-placement	none	outcome	live		7.3.6	A group of components with no distance: its primary states neither a parallax nor a proper motion, so nothing shows its measured members belong to it. Each of those keeps its own distance.

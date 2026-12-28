@@ -87,6 +87,7 @@ import type { CuratedRecords } from '../record/curated-records';
 import { type ConstellationAssignment } from './constellations/constellations';
 import type { DesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import {
+  isBailerJonesEligible,
   refineDistance,
   type BailerJonesIndex,
   type RefinedDistance,
@@ -489,7 +490,7 @@ export function rowResolver({
 
     const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
     const refined = plxRes.via === 'curated' ? AT_ORIGIN : refineDistance({
-      gaiaSourceId, via: plxRes.via, parallax: plxRes.value,
+      gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
       raDeg: dirRes.srcRaDeg, decDeg: dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr,
     }, bailerJones);
     const dist = refined.distPc;

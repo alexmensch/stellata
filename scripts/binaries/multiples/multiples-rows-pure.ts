@@ -2,11 +2,12 @@
 
 import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { routeAstrometry, sceneDirection, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
-import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
+import { measuredParallax } from '../astrometry/parallax-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
@@ -38,8 +39,7 @@ export interface ScenePosition {
   readonly distPc: number;
 }
 
-function positionAt(u: UnitVector, { parallaxMas }: Parallax): ScenePosition {
-  const distPc = 1000.0 / parallaxMas;
+function positionAt(u: UnitVector, distPc: number): ScenePosition {
   return { xPc: u.x * distPc, yPc: u.y * distPc, zPc: u.z * distPc, distPc };
 }
 
@@ -54,10 +54,10 @@ interface PlacedPosition {
 }
 
 /** README.md#where-a-component-is-drawn: along its own direction where it measured a parallax, else its group's primary's. */
-export function place(a: ComponentAstrometry, placement: Pick<ComponentPlacement, 'parallax' | 'direction'> | null): PlacedPosition {
+export function place(a: ComponentAstrometry, placement: Pick<ComponentPlacement, 'distPc' | 'direction'> | null): PlacedPosition {
   if (placement === null) return { position: null, astrometryVia: a.astrometryVia };
-  if (a.astrometryVia !== 'unresolved' && measuredParallax(a) !== null) return { position: positionAt(sceneDirection(a), placement.parallax), astrometryVia: a.astrometryVia };
-  return { position: positionAt(placement.direction, placement.parallax), astrometryVia: 'system_inherited' };
+  if (a.astrometryVia !== 'unresolved' && measuredParallax(a) !== null) return { position: positionAt(sceneDirection(a), placement.distPc), astrometryVia: a.astrometryVia };
+  return { position: positionAt(placement.direction, placement.distPc), astrometryVia: 'system_inherited' };
 }
 
 function positionFields(p: ScenePosition | null): Pick<MultiplesRecord, 'x_pc' | 'y_pc' | 'z_pc' | 'distPc'> {
@@ -191,6 +191,7 @@ export interface PairRowsContext {
 export interface StandaloneContext extends PairRowsContext {
   readonly closestCompanion: ReadonlyMap<string, number>;
   readonly placement: SystemPlacement;
+  readonly bailerJones: BailerJonesIndex;
 }
 
 export interface PairRows {
@@ -239,14 +240,14 @@ export function pairRows(
 
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
-  xid: SimbadWdsXid, { indices, anchors, letters, closestCompanion, placement }: StandaloneContext,
+  xid: SimbadWdsXid, { indices, anchors, letters, closestCompanion, placement, bailerJones }: StandaloneContext,
 ): MultiplesRecord {
   const ids: RoutedIdentifiers = {
     gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
-  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry));
+  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry, bailerJones));
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),

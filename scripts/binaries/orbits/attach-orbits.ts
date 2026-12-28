@@ -37,7 +37,7 @@ export function attachStage4(stage3: Stage3Result, reference: Pick<ReferenceCata
     const candidates = {
       orb6: orb6ByPair.get(pairRowKey(p.pair.wdsId, p.pair.components)) ?? [],
       msc: msc.orbitsByPair.get(mscPairKey(p.pair.wdsId, primary, canonicalCompLetter(primary, secondary)))?.rows ?? [],
-      parallaxMas: (at.primary ?? at.secondary)?.parallax.parallaxMas ?? null,
+      distPc: (at.primary ?? at.secondary)?.distPc ?? null,
     };
     decisions.set(p, frozen(selectOrbit(p, candidates, srcToNss)));
   }

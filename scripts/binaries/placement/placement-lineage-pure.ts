@@ -23,7 +23,7 @@ const UNPLACED_TEXT: Record<UnplacedReason, string> = {
 };
 
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
-  placed: outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes.'),
+  placed: outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes, inverted, or where only one counts, the distance the catalogue gives that star alone (pc_via).'),
   apart: outcomeCode(`Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
   ...taggedCodes('unplaced.', UNPLACED_REASONS, (reason) => outcomeCode(`A group of components with no distance: ${UNPLACED_TEXT[reason]}`)),
   'left-out': refusalCode('A component\'s parallax that disagrees with its group\'s, so it is drawn at the group\'s distance and not at its own.'),
@@ -80,7 +80,10 @@ export function* placementLineageRows(decisions: PlacementDecisions): Generator<
         yield stageRow(SYSTEM_PLACEMENT_CODES, key, `unplaced.${kebab(outcome.reason)}`, params, []);
         continue;
       }
-      yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, { ...params, ...parallaxParams(outcome.parallax) }, outcome.from.map(sourceRowRefText));
+      const { distance } = outcome;
+      yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, {
+        ...params, ...parallaxParams(outcome.parallax), pc: distance.distPc.toFixed(4), pc_via: distance.via,
+      }, [...outcome.from, ...(distance.posterior === null ? [] : [distance.posterior])].map(sourceRowRefText));
       for (const r of outcome.refused) {
         yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...parallaxParams(outcome.parallax, 'group_') }, [sourceRowRefText(r.ref)]);
       }

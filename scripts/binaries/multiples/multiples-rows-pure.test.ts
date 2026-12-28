@@ -19,9 +19,10 @@ import {
 } from './multiples-rows-pure';
 import { measured } from '../astrometry/astrometry-fixture';
 import type { ComponentPlacement, SystemPlacement } from '../placement/placement-pure';
+import { posteriors } from '../placement/posterior-fixture';
 import { elements, evidence } from './stage6-fixture';
 
-const placed = (parallaxMas: number): ComponentPlacement => ({ parallax: { parallaxMas, parallaxErrorMas: 0.1 }, basis: 'sound', pm: null, direction: unitVectorFromRaDec(0, 0) });
+const placed = (parallaxMas: number): ComponentPlacement => ({ parallax: { parallaxMas, parallaxErrorMas: 0.1 }, distPc: 1000 / parallaxMas, basis: 'sound', pm: null, direction: unitVectorFromRaDec(0, 0) });
 
 describe('place', () => {
   it('draws a component that measured a parallax along its own direction, at its placement', () => {
@@ -143,7 +144,7 @@ describe('orbitFields — the masses read', () => {
 
 describe('standaloneRow', () => {
   const nowhere: SystemPlacement = { components: new Map(), systems: new Map(), groups: [] };
-  const unplacedCtx = { letters: new Map(), closestCompanion: new Map(), anchors: { choices: new Map(), offsets: new Map() }, placement: nowhere };
+  const unplacedCtx = { letters: new Map(), closestCompanion: new Map(), anchors: { choices: new Map(), offsets: new Map() }, placement: nowhere, bailerJones: posteriors() };
 
   it('carries its system\'s anchor letter and its offset from it', () => {
     const W = '99999+9999';
@@ -189,7 +190,7 @@ describe('standaloneRow', () => {
       hip2: new Map([[44248, hip2AstrometryRow({ ref: sourceRowRef(HIP2, 44248), plxMas: 60, pmRaMasyr: 200, pmDeMasyr: 10 })]]),
     });
     const via = (closestCompanion: ReadonlyMap<string, number>) => standaloneRow(
-      xid('09006+4147', 'AB', '5', 44248), { ...unplacedCtx, indices: ix, closestCompanion },
+      xid('09006+4147', 'AB', '5', 44248), { ...unplacedCtx, bailerJones: posteriors({ 5: 100 }), indices: ix, closestCompanion },
     ).astrometryVia;
     expect([via(new Map([['5', 0.4]])), via(new Map())]).toEqual(['hip2_long_baseline', 'gaia_5p']);
   });

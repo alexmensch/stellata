@@ -17,8 +17,14 @@ function rows(pairs: Readonly<Record<string, OpticalVia>>, stars: Readonly<Recor
 describe('placementLineageRows', () => {
   it('writes a group\'s distance with the rows it averages, and each parallax left out beside it', () => {
     expect(rows({ AB: 'motion_kept', AC: 'motion_kept' }, { A: { mas: 10, error: 0.1 }, B: { mas: 10, error: 0.1 }, C: { mas: 20, error: 0.2 } })).toEqual([
-      ['AB/A', 'outcome', 'placed', '{"components":"A B C","mas":"10.0000","error_mas":"0.0707"}', 2],
+      ['AB/A', 'outcome', 'placed', '{"components":"A B C","mas":"10.0000","error_mas":"0.0707","pc":"100.0000","pc_via":"inversion"}', 2],
       ['AC/C', 'refused', 'left-out', '{"mas":"20.0000","error_mas":"0.2000","group_mas":"10.0000","group_error_mas":"0.0707"}', 1],
+    ]);
+  });
+
+  it('cites the posterior a group resting on one Gaia parallax is drawn at', () => {
+    expect(rows({ AB: 'motion_kept' }, { A: { mas: 10, error: 0.1, posteriorPc: 98 } })).toEqual([
+      ['AB/A', 'outcome', 'placed', '{"components":"A B","mas":"10.0000","error_mas":"0.1000","pc":"98.0000","pc_via":"bailer_jones"}', 2],
     ]);
   });
 

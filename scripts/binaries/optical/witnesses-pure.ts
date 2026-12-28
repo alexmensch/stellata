@@ -19,7 +19,8 @@ const listed = (chars: ReadonlySet<string>): string => [...chars].join(', ');
 function orbitTestimony(e: PairEvidence): 'physical' | 'silent' {
   if (e.orbit.orbitVia === 'none') return 'silent';
   if (e.orbit.orbitVia !== 'orb6_spectroscopic') return 'physical';
-  return separationFitsPeriod(e.orbit.elements.pDays, e.pair.pair.rhoLast, distanceParallaxMas(e)) ? 'physical' : 'silent';
+  const mas = distanceParallaxMas(e);
+  return separationFitsPeriod(e.orbit.elements.pDays, e.pair.pair.rhoLast, mas === null ? null : 1000.0 / mas) ? 'physical' : 'silent';
 }
 
 function flagTestimony({ pair: { pair } }: PairEvidence): Testimony {

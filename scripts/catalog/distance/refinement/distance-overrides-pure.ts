@@ -146,10 +146,10 @@ export type BailerJonesStep =
   | { readonly kind: 'absent' }
   | { readonly kind: 'not-applied' };
 
-/** One star's own parallax, the tier that supplied it, and the place and motion Layer 2 tests. */
+/** One star's own parallax, and the place and motion Layer 2 tests. */
 export interface StarParallax {
+  /** The Gaia source whose parallax this is (`isBailerJonesEligible`); null for any other catalogue's. */
   readonly gaiaSourceId: string | null;
-  readonly via: DistVia;
   readonly parallax: MeasuredParallax;
   readonly raDeg: number;
   readonly decDeg: number;
@@ -166,12 +166,11 @@ export interface RefinedDistance {
 /** The distance a star's own parallax gives it: the inversion, then Layers 1 and 2 in their one valid order. */
 export function refineDistance(star: StarParallax, bailerJones: BailerJonesIndex): RefinedDistance {
   const { gaiaSourceId, parallax } = star;
-  const eligible = isBailerJonesEligible(gaiaSourceId, star.via);
-  const posterior = eligible ? applyBailerJonesOverride(gaiaSourceId, bailerJones) : null;
+  const posterior = applyBailerJonesOverride(gaiaSourceId, bailerJones);
   const lmc = applyLmcKinematicOverride(star.raDeg / 15, star.decDeg, star.pmRaMasyr, star.pmDecMasyr, parallax);
   return {
     distPc: lmc.kind === 'snap' ? lmc.distPc : posterior?.distPc ?? 1000 / parallax.mas,
-    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref } : { kind: eligible ? 'absent' : 'not-applied' },
+    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
     lmc: lmc.kind,
   };
 }

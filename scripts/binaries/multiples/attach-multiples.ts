@@ -1,5 +1,6 @@
 // Stage 6: the multiples.tsv records, kept pairs then standalone components, and the counts it completes. See README.md.
 
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { fold, prefixed } from '../../util/counts/tally-pure';
 import { pairLabel } from '../build-log-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
@@ -31,11 +32,11 @@ export interface Stage6Result {
 
 export function attachStage6(
   stage3: Stage3Result, stage4: Stage4Result, stage5: Stage5Result, placement: SystemPlacement,
-  reference: Pick<ReferenceCatalogs, 'simbadWdsXids'> & { readonly indices: LitIndices },
+  reference: Pick<ReferenceCatalogs, 'simbadWdsXids'> & { readonly indices: LitIndices; readonly bailerJones: BailerJonesIndex },
 ): Stage6Result {
-  const { indices } = reference;
+  const { indices, bailerJones } = reference;
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
-  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion, placement };
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion, placement, bailerJones };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];

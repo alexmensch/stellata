@@ -226,7 +226,9 @@ notes, then weaker tests of distance, velocity and brightness. Only pairs
 judged genuinely bound are kept.
 
 The stars that are left together are put at one distance, the average of
-their agreeing parallaxes with the surest counting most. A companion keeps its
+their agreeing parallaxes with the surest counting most. Where only one
+measurement counts, that is the distance the catalogue would give its star
+alone. A companion keeps its
 own only where the measurements show it really is nearer or farther, as
 Proxima is.
 
