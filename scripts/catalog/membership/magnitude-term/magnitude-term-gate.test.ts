@@ -68,6 +68,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
       if (boundSourceIds.has(sourceId)) both++;
     }
     expect(both).toBe(331_746);
+    expect(boundSourceIds.size - both).toBe(43_666);
   });
 
   it('reads the 5p astrometry of exactly the sources it is handed', async () => {

@@ -190,9 +190,9 @@ structure. At the floor the same bins read 113,478 · 298,221 · 482,489, rising
 to the floor with no turnover. The additions land where the 2026-09-14 working
 predicted, 250 pc – 2.5 kpc concentrated toward the plane.
 
-**43,293 of the manifest's bindings sit outside the kept set** — stars fainter
+**43,666 of the manifest's bindings sit outside the kept set** — stars fainter
 than the floor that the classic-ID term keeps deliberately (Proxima, `V ≈
-11.1`), plus the 855 pull rows no transform served that a designation reaches
+11.1`), plus the pull rows no transform served that a designation reaches
 anyway. The floor bounds the magnitude term, never the catalogue.
 
 Reproduce the projection by streaming the pull through `rielloVMagnitude` and
