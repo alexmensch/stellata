@@ -395,7 +395,7 @@ and an admitted addition keyed on its Gaia id alone, each throw.
 
 ## Heap
 
-`decided` in `build-membership-manifest.ts` loads the tables and runs
+`loadAndDecide` in `build-membership-manifest.ts` loads the tables and runs
 `decideMembership`, returning only `MembershipDecisions`, so the tables and
 the phases' indexes are unreachable before `membershipRecords` builds the
 identity rows, lineage and ledgers. Nothing in `MembershipDecisions` may hold a

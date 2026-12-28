@@ -63,7 +63,7 @@ function baselineBindingRows(baselineDir: string): Iterable<LineageRow> {
 }
 
 /** A function of its own so the tables it reads are unreachable once it returns: README.md#heap. */
-async function decided(): Promise<{ decisions: MembershipDecisions; magnitudeBlock: ReturnType<typeof magnitudeTermBlock> }> {
+async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnitudeBlock: ReturnType<typeof magnitudeTermBlock> }> {
   const spine = readArtifact(INHERITED_SPINE);
   const tables = await loadPrimaryTables(spine.map((r) => r.tyc).filter((t) => t !== ''));
   const { evidence, gaiaAstrometry, wdsXids } = loadBindingEvidence(
@@ -98,7 +98,7 @@ async function decided(): Promise<{ decisions: MembershipDecisions; magnitudeBlo
 }
 
 export async function main(): Promise<void> {
-  const { decisions, magnitudeBlock } = await decided();
+  const { decisions, magnitudeBlock } = await loadAndDecide();
   console.log(magnitudeTermSummary(magnitudeBlock));
   const result = membershipRecords(decisions);
 

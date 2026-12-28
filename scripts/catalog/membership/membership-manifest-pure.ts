@@ -187,18 +187,18 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   };
 }
 
-export function membershipRecords(decided: MembershipDecisions): MembershipResult {
-  const { rows, flamsteedRefusals } = decided;
+export function membershipRecords(decisions: MembershipDecisions): MembershipResult {
+  const { rows, flamsteedRefusals } = decisions;
   const identity = [
-    ...decided.unshippedIdentity,
+    ...decisions.unshippedIdentity,
     ...rows.map((r) => identityRow(r.originKey, MEMBERSHIP_MANIFEST.encode(r), manifestDesignations(r))),
   ];
-  const lineage = decided.outcomes.map(membershipLineageRow);
+  const lineage = decisions.outcomes.map(membershipLineageRow);
   const ledgers = membershipLedgers(lineage, new Map(identity.map((r) => [r.key, r])));
   const sorted = sortManifestRecords(rows);
   return {
     rows: sorted, ...ledgers, lineage, identity, flamsteedRefusals,
-    derived: derivedCounts(sorted, decided.labelMerge, decided.corrections, flamsteedRefusals),
+    derived: derivedCounts(sorted, decisions.labelMerge, decisions.corrections, flamsteedRefusals),
   };
 }
 
