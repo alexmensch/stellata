@@ -18,6 +18,7 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
+import { pairRuleTycs } from '../membership/merge-derivation/merge-derivation-pure';
 import {
   addKeyed, glAliasesFromEdges,
   type BindingTables, type PrimaryTables, type WgsnKeys,
@@ -53,17 +54,18 @@ export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<
     cns5: CNS5.read(),
     glAliases: glAliasesFromEdges(loadStoredEdges()),
     tycToSource: await GAIA_TYC_XMATCH.read(keepTycs),
-    hipToSource: GAIA_HIP_XMATCH.read(),
+    hipToSource: GAIA_HIP_XMATCH.read().sources,
     simbadBySourceId: sptype.xids,
     simbadSourceless: sptype.sourcelessXids,
   };
 }
 
 /** `keepTycs` narrows the 2.5 M-row TYC cross-walk to the Tycho ids the caller
- *  will look up — IV/25's plus the spine's. */
+ *  will look up — IV/25's, the caller's, and every entry the pair rule weighs. */
 export async function loadPrimaryTables(keepTycs: Iterable<string>): Promise<PrimaryTables> {
   const iv25 = TYC2_HD.read();
-  const keep = new Set<string>(iv25.map((r) => r.tyc));
+  const tycho2 = TYCHO2.read();
+  const keep = new Set<string>(pairRuleTycs(iv25.map((r) => r.tyc), tycho2));
   for (const tyc of keepTycs) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();
@@ -82,7 +84,7 @@ export async function loadPrimaryTables(keepTycs: Iterable<string>): Promise<Pri
     simbadHdsByHip,
     hip2: HIP2.read(),
     wgsn: readWgsn(),
-    tycho2: TYCHO2.read(),
+    tycho2,
     simbadFlamsteed: classifySimbadFlamsteed(simbadObjects, iv27a),
   };
 }

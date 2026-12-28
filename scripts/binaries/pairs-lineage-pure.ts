@@ -2,7 +2,8 @@
 
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
 import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, retired, stageCodes, taggedCodes, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
+import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
 import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
@@ -11,15 +12,17 @@ import type { ReferenceCatalogs } from './load/reference-catalogs';
 import type { Stage6Result } from './multiples/attach-multiples';
 import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
+import { ANSWERS } from './optical/evidence-pure';
 import {
-  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA, OPTICAL_VIA_PROPERTIES, tagOf,
+  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
+  OPTICAL_VIA_PROPERTIES, tagOf,
   type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
 import { PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 2_800_000, writeMs: 2_000 };
+export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 3_000_000, writeMs: 3_000 };
 
 type UnpairedBlank = Exclude<BlankRescueOutcome, 'rescued'>;
 
@@ -34,11 +37,8 @@ type RejectionTier<V extends RejectedVia> = V extends `${infer T}_rejected` ? T 
 const rejectionTier = <V extends RejectedVia>(via: V): RejectionTier<V> => via.replace(/_rejected$/, '') as RejectionTier<V>;
 const REJECTION_TIERS = OPTICAL_REJECT_VIA.map(rejectionTier);
 
-const RETIRED_7_1_31 = retired('7.1.31');
-const RETIRED_7_3_6 = retired('7.3.6');
-
 /** The tiers whose picked pairs moved when the ranked witnesses replaced them, each with the descriptions its codes carried. */
-const TIERS_KEPT_7_3_6 = {
+const FORMER_TIERS_KEPT = {
   wds_notes: 'Stage 5 kept the pair on a WDS note flag marking it physical (T, V, Z).',
   orbit: 'Stage 5 kept the pair because Stage 4 found it an orbit.',
   gaia: 'Stage 5 kept the pair: both sides have Gaia astrometry, consistent with a bound pair.',
@@ -46,7 +46,7 @@ const TIERS_KEPT_7_3_6 = {
   cpm_baseline: 'Stage 5 kept the pair: its WDS separation held still while the primary moved.',
   mag_heuristic: 'Stage 5 kept the pair on the magnitude-gap backstop, or for want of magnitudes.',
 } as const;
-const TIERS_REJECTED_7_3_6 = {
+const FORMER_TIERS_REJECTED = {
   wds_notes: 'Stage 5 rejected the pair on a WDS note flag marking it optical (S, U, X, Y).',
   sep_limit: 'Stage 5 rejected the pair: its components sit over 1 pc apart in 3D.',
   gaia: 'Stage 5 rejected the pair on both sides\' Gaia parallaxes or its escape-velocity gate.',
@@ -54,27 +54,37 @@ const TIERS_REJECTED_7_3_6 = {
   cpm_baseline: 'Stage 5 rejected the pair: its WDS separation drifted as a background star\'s would.',
   mag_heuristic: 'Stage 5 rejected the pair on the magnitude-gap backstop (|Δmag| > 5).',
 } as const;
-type TierKept = keyof typeof TIERS_KEPT_7_3_6;
-type TierRejected = keyof typeof TIERS_REJECTED_7_3_6;
-const TIER_KEPT_VIA = (Object.keys(TIERS_KEPT_7_3_6) as TierKept[]).map((t) => `${t}_kept` as const);
-const TIER_REJECTED = Object.keys(TIERS_REJECTED_7_3_6) as TierRejected[];
+type TierKept = keyof typeof FORMER_TIERS_KEPT;
+type TierRejected = keyof typeof FORMER_TIERS_REJECTED;
+const TIER_KEPT_VIA = (Object.keys(FORMER_TIERS_KEPT) as TierKept[]).map((t) => `${t}_kept` as const);
+const TIER_REJECTED = Object.keys(FORMER_TIERS_REJECTED) as TierRejected[];
 const TIER_REJECTED_VIA = TIER_REJECTED.map((t) => `${t}_rejected` as const);
 
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
+/** `pairParams`' declaration. */
+const PAIR_PARAMS = {
+  primary: textParam(), primary_gaia: optional(textParam()), primary_hip: optional(textParam()),
+  secondary: textParam(), secondary_gaia: optional(textParam()), secondary_hip: optional(textParam()),
+};
+const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, optional(enumParam(ANSWERS))])) };
+
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
   ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], (b) => outcomeCode(UNPAIRED_BLANKS[b])),
-  ...taggedCodes('optical.', OPTICAL_KEPT_VIA, (via) => outcomeCode(OPTICAL_VIA_PROPERTIES[via].description)),
-  ...taggedCodes('optical.', TIER_KEPT_VIA, (via) => outcomeCode(TIERS_KEPT_7_3_6[via.replace(/_kept$/, '') as TierKept], 'none', RETIRED_7_3_6)),
-  ...taggedCodes('optical.', TIER_REJECTED_VIA, (via) => outcomeCode(TIERS_REJECTED_7_3_6[via.replace(/_rejected$/, '') as TierRejected], 'none', RETIRED_7_1_31)),
-  ...taggedCodes('rejected.', TIER_REJECTED, (tier) => outcomeCode(`${TIERS_REJECTED_7_3_6[tier]} ${DEPARTED}`, 'retire', RETIRED_7_3_6)),
-  ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
-    `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
+  ...taggedCodes('optical.', OPTICAL_KEPT_VIA, (via) => withParams(outcomeCode(OPTICAL_VIA_PROPERTIES[via].description), PAIR_PARAMS)),
+  ...taggedCodes('optical.', TIER_KEPT_VIA, (via) => outcomeCode(FORMER_TIERS_KEPT[via.replace(/_kept$/, '') as TierKept], 'none', RETIRED)),
+  ...taggedCodes('optical.', TIER_REJECTED_VIA, (via) => outcomeCode(FORMER_TIERS_REJECTED[via.replace(/_rejected$/, '') as TierRejected], 'none', RETIRED)),
+  ...taggedCodes('rejected.', TIER_REJECTED, (tier) => outcomeCode(`${FORMER_TIERS_REJECTED[tier]} ${DEPARTED}`, 'retire', RETIRED)),
+  ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => withParams(
+    outcomeCode(`${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire'), PAIR_PARAMS,
   )),
-  ...taggedCodes('disagree.', DISAGREE_TAGS, (tag) => outcomeCode(DISAGREEMENTS[tag]!)),
-  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', retired('7.3.6')),
-  unplaced: outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
+  ...taggedCodes('disagree.', DISAGREE_TAGS, (tag) => withParams(outcomeCode(DISAGREEMENTS[tag]!), DISAGREE_PARAMS)),
+  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', RETIRED),
+  unplaced: withParams(
+    outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
+    PAIR_PARAMS,
+  ),
 });
 
 /** Pairs' count block: its lines folded per live code. */

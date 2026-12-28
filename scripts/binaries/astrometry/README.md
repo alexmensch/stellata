@@ -138,8 +138,7 @@ folded from the result through the one tally helper:
 its NSS inner pairs and AT-HYG fallback add to — `wds_pairs_total`,
 `decomposing_pairs`, `components_total`, the `resolution_*` tiers (an inner
 pair's children inherit their carrier's tier) and
-`athyg_match_sibling_claimed_rejected` (Stage 2's position tier plus this
-fallback), typed `Stage3Counts` so a key read is a key returned.
+`athyg_match_sibling_claimed_rejected` (this fallback's sibling guard), typed `Stage3Counts` so a key read is a key returned.
 `stage3Rates` derives `gaia_resolve_rate`, the share of components bound to a
 Gaia source — every `resolution_*` tier but `unresolved`, since each other
 tier tags a component only when it binds a source
@@ -180,16 +179,22 @@ corrected pair.
 parallax sources as `astrometry_parallax_*`,
 both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
-key that sums Stage 2's refusals with them.
+key.
 
 `ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
 names ([Invariants](/scripts/catalog/lineage/invariants/README.md)): one binds
 a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
-`ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 2 s: the routes, the parallax
-sources and the two calibration rows of each Gaia-bound component came to
-2,893,255 bytes gzipped in 684 ms, diffing against a baseline (2026-12-23).
+`ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 5 s: the routes, the parallax
+sources and the two calibration rows of each Gaia-bound component come to
+2,852,677 bytes gzipped on CI, 2,898,691 locally. The 5 s is CI's, off runs
+whose diff was refused: 2.39–2.57 s in three (2026-12-23 to 26), and
+1.13–2.79 s in seven at 2.37–2.38 MB, before the parallax rows. The spread is up
+to about 1.2 s in the invariants or the gzip phase, its cause unverified. CI has
+not timed this stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.4 s.
 
 ## Choices the outputs rest on
 

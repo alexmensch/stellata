@@ -90,7 +90,8 @@ star-companion-format.ts  Binary-role card lines, read from
                           the heading, "P = … · e = …" below); Tier 2
                           appends "(unknown orbital plane)" because its
                           plane ORIENTATION is the only fallback. Tier
-                          comes from ../binaries/ keplerRelationParams,
+                          comes from keplerRelationParams
+                          (/src/catalog-format/binaries/),
                           never a raw flag test, so a record the orbit
                           walk skips reads as a visual companion here
                           too.

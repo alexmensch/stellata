@@ -99,7 +99,7 @@ export async function main(): Promise<void> {
     writeFixtureCatalogue(join(dir, 'public'), [SOL, { ...VEGA, ci: 1.5 }]);
     expect(fixture.freshness()).toEqual({ kind: 'fresh' });
     writeFixtureCatalogue(join(dir, 'public'), [SOL, { ...VEGA, absmag: 0.25 }]);
-    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: ['(request)'] });
+    expect(fixture.freshness()).toEqual({ kind: 'stale', changed: [{ kind: 'request' }] });
     expect((await fixture.record()).kind).toBe('recorded');
     expect(fixture.freshness()).toEqual({ kind: 'fresh' });
   }, 30_000);

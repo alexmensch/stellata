@@ -53,7 +53,8 @@ names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
 what became of it — or null where it read none. Read for q, `q` is `fed`
 when the two types gave it, `unfed` when they were tried and gave none, and
-absent when a source ranked ahead of them answered ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+absent when they were not read: a source ranked ahead answered, or the
+secondary's type is its system's ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
 Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
 primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
 q's own source gave the primary's mass.
@@ -148,7 +149,8 @@ rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
 `ANCHORS_LINEAGE_BUDGET` pins 600 kB and 1 s: 38,430 rows came to 509,980
 bytes gzipped in 163–249 ms across three runs, none diffing against a
-baseline (2026-11-16). A diff is the one phase unmeasured: the `pairs`
+baseline (2026-11-16). On CI, undiffed, it takes 285–663 ms, and once 1,896 ms,
+1,381 of it producing the lines (2026-12-26). A diff is the one phase unmeasured: the `pairs`
 stage's took 58–99 ms over 2.4 MB in the same runs, so about 20–40 ms here.
 
 ## Masses lineage
@@ -164,17 +166,21 @@ spectral type, and the read's `q` and `a`
 | Code | Written for |
 | --- | --- |
 | `masses.read.<branch>` | a row whose mass `orbitFields` read, one code per `MASS_BRANCHES` branch (`../masses/`), underscores as dashes |
-| `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
+| `masses.read.untyped` / `.unreadable-type` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
 | `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 4 it names,
+`MASSES_INVARIANTS` allows a `read.unreadable-type` row only for the rows it names,
 all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
 
-`MASSES_LINEAGE_BUDGET` pins 800 kB and 1 s: 47,021 rows came to 701,239
-bytes gzipped in 164 ms, not diffing against a baseline (2026-11-16); its
-diff, scaled from `pairs`' as for anchors, adds about 30–40 ms.
+`MASSES_LINEAGE_BUDGET` pins 800 kB and 5 s: 52,544 rows come to 691,412 bytes
+gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
+whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
+phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
+cause unverified. CI has not timed this stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.1 s.
 
 ## Choices the outputs rest on
 
@@ -319,7 +325,8 @@ Three system-level mechanisms run at emit time:
   effect.
 - **Standalone augmentation.** After the pair walk, any
   `(wds_id, component)` SIMBAD has a cross-ID for that isn't already
-  emitted gets a standalone row with `orbit_role = standalone` and
+  emitted, under the letter Stage 2 gives its star
+  ([SIMBAD's letters](../resolve/README.md#simbads-letters)), gets a standalone row with `orbit_role = standalone` and
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else
@@ -350,8 +357,8 @@ Three system-level mechanisms run at emit time:
   (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
   never contradict a measured WDS placement; estimating an `a` or ω for
-  visual pairs would widen the baked-vs-R(epoch) disagreement ratchet in
-  `/tests/integration/multi-star-regression.test.ts`): `q` ←
+  visual pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
   primary's mass) when no source gives one, where a visual pair stays
   undrawn: ⅓ is no evidence about any one pair; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
@@ -367,7 +374,7 @@ Three system-level mechanisms run at emit time:
   ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
   distance was not the pair's, so the converted a was already the
   contradiction, and the Kepler a (at the pair's q, no ⅓ default — no q,
-  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  no estimate) is the pair's only physical size. Its cost on that count:
   the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.

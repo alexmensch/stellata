@@ -38,9 +38,7 @@ synth:23022+8014-C	gaia_dr3:2285850524863568256	member now promotes on its own D
 synth:08211+6527-C	gaia_dr3:1091831612070647680	member now promotes on its own DR3 source (astrometry backlog fill / live SIMBAD re-pull, same physical star as the synth twin)
 synth:22039-2451-C	gaia_dr3:6812422832786523776	member now promotes on its own DR3 source (astrometry backlog fill / live SIMBAD re-pull, same physical star as the synth twin)
 synth:01051+1457-C	gaia_dr3:2777309064014184832	member now promotes on its own DR3 source (astrometry backlog fill / live SIMBAD re-pull, same physical star as the synth twin)
-synth:14182-2731-D	hip:69894	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
 synth:19463+1037-D	gaia_dr3:4302054339959905920	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
-synth:13401-6033-Ca	gaia_dr3:5868982551292968320	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
 synth:22450+6808-Cb	gaia_dr3:2224986268437189888	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
 synth:01178+4901-Cb	gaia_dr3:403123332598347392	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
 synth:00047+3416-Db	gaia_dr3:2875176250406193920	member now promotes on its own DR3 source after the Stage-2 sibling-identity claims gate freed it (same physical star as the synth twin)
@@ -56,3 +54,5 @@ gl:GJ_3196A	gl:GJ_3196B	CNS5 letters LP 711-43 component B of the pair it shares
 gl:GJ_4378A	gl:GJ_4378B	CNS5 letters LP 704-15 component B of the pair it shares with GJ 4379 where AT-HYG and WDS letter it A; both designations name the one star, whose sibling carries its own GJ number, and gl: is its only canonical key
 synth:17564+1820-A	hip:87823	component A of 17564+1820 is the HIP 87823 record; the synth A twin was minted off the BA row while B had no anchor offset (same physical star)
 gaia_dr3:604918213470564992	synth:08516+1152-H	M67 (WDS 08516+1152) component H: SIMBAD names this Gaia source as H, which shipped on it until the xid re-pull left the H rows id-less and promotion minted the synthetic key for the same star
+synth:18176+0333-Ab	synth:18176+0333-Bb	component re-lettered: SIMBAD's A and B are swapped against WDS's positions, so the Gaia NSS companion of 4278228193544238848 is B's (same physical star)
+synth:01243+5858-Cb	synth:01243+5858-Ab	component re-lettered: SIMBAD's C is WDS's A (HIP 6562, G 7.1, 47 arcsec from B), so the Gaia NSS companion of 413958332503162496 is A's (same physical star)

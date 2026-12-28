@@ -11,7 +11,7 @@ import type { CascadeResult, CascadeRefusal } from '../../cascade-result';
 import type { AnySourceRowRef } from '../../../util/sources/row-ref-pure';
 import type { SiblingParallax } from './pair-member-parallax';
 import type { GlieseRow } from '../../gliese-parse-pure';
-import type { DistVia } from '../../../../src/catalog-format/record/catalog-pure';
+import { DIST_VIA_VALUES, type DistVia } from '../../../../src/catalog-format/record/catalog-pure';
 
 /** Below this the parallax is not distinguishable from zero, so its inverse is
  *  unbounded above and carries no distance at all — a different failure from
@@ -51,7 +51,10 @@ export interface ParallaxSources {
 }
 
 /** The tiers `resolveParallax` answers on: every `DistVia` but the two override layers. */
-export type ParallaxTier = Exclude<DistVia, 'bailer_jones' | 'lmc_kinematic'>;
+export const PARALLAX_TIERS = DIST_VIA_VALUES.filter(
+  (via): via is Exclude<DistVia, 'bailer_jones' | 'lmc_kinematic'> => via !== 'bailer_jones' && via !== 'lmc_kinematic',
+);
+export type ParallaxTier = (typeof PARALLAX_TIERS)[number];
 
 /** The first-hand trigonometric measurements, compared on their errors; a tie
  *  keeps this order (README.md#the-smallest-error-wins). */

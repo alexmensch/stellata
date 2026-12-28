@@ -1,6 +1,7 @@
 // The public/binaries.bin wire layout, shared by its writer and the viewer's loader. See README.md.
 
 import { J2000_JD } from '../../astro-core/astronomy-constants';
+import { PUBLIC_FILES } from '../public-artifacts/public-artifacts';
 
 export const MAGIC = 'BIN1';
 export const VERSION = 1;
@@ -115,4 +116,37 @@ export function decodeBinaryRecord(view: DataView, off: number): DecodedBinaryRe
   const out = {} as DecodedBinaryRecord;
   for (const [key, { offset, type }] of FIELDS) out[key] = readField(view, off + offset, type);
   return out;
+}
+
+export type BinariesParseErrorKind = 'magic' | 'version' | 'truncated';
+
+export class BinariesParseError extends Error {
+  constructor(readonly kind: BinariesParseErrorKind, message: string) {
+    super(message);
+  }
+}
+
+/** Every record of a `binaries.bin` buffer, in file order; throws
+ *  `BinariesParseError` on a short, foreign, other-version or truncated buffer. */
+export function decodeBinaries(buf: ArrayBuffer): DecodedBinaryRecord[] {
+  const file = PUBLIC_FILES.binaries;
+  if (buf.byteLength < HEADER_SIZE) {
+    throw new BinariesParseError('truncated', `${file} too short (${buf.byteLength} < ${HEADER_SIZE}-byte header)`);
+  }
+  const view = new DataView(buf);
+  const magic = new TextDecoder('ascii').decode(new Uint8Array(buf, HEADER_LAYOUT.magic, MAGIC.length));
+  if (magic !== MAGIC) throw new BinariesParseError('magic', `${file} magic "${magic}" does not match "${MAGIC}"`);
+  const version = view.getUint32(HEADER_LAYOUT.version, true);
+  if (version !== VERSION) {
+    throw new BinariesParseError('version', `${file} version ${version} unsupported (expected ${VERSION})`);
+  }
+  const count = view.getUint32(HEADER_LAYOUT.count, true);
+  const expectedLen = HEADER_SIZE + count * RECORD_SIZE;
+  if (buf.byteLength < expectedLen) {
+    throw new BinariesParseError(
+      'truncated',
+      `${file} truncated: expected ${expectedLen} bytes for ${count} records, got ${buf.byteLength}`,
+    );
+  }
+  return Array.from({ length: count }, (_, i) => decodeBinaryRecord(view, HEADER_SIZE + i * RECORD_SIZE));
 }

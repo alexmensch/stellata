@@ -59,7 +59,8 @@ labels.
   over `scripts/refresh/pull/tap-pure.ts`'s `VIZIER`: CDS, or the CfA mirror
   when CDS is unreachable. The stamp (`data/stamps/refresh-msc.json`,
   `answeredBy`) names which answered.
-- **Retrieved**: 2026-07-11; re-pulled from CfA 2026-11-15, same rows.
+- **Retrieved**: 2026-07-11; re-pulled from CfA 2026-11-15, same rows, and
+  2026-12-23, adding the two mass-code columns with no existing cell changed.
 - **Licence**: CDS/VizieR standard academic use; cite
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018).
 

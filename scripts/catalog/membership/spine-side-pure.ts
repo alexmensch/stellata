@@ -42,6 +42,7 @@ export function spineSide(input: {
   /** The derived-only edits by origin key, applied over the merge's cells before attestation
    *  (merge-derivation/README.md#settling-a-derived-only-cell). */
   labelEdits: ReadonlyMap<string, readonly LabelEdit[]>;
+  hipsForAdditions: ReadonlySet<number>;
 }): SpineSide {
   const { kept, keyOf, settled, overlay, tables, idx } = input;
   // The merge keys on the DERIVED binding, so the labels a record takes are the
@@ -54,6 +55,7 @@ export function spineSide(input: {
     overlay,
     overrides: input.overrides,
     siblingRenderedSourceIds: input.siblingRenderedSourceIds,
+    hipsHeldElsewhere: input.hipsForAdditions,
   });
   const records = merged.map((r, i) => {
     const e = input.labelEdits.get(keyOf(i));

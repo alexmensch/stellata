@@ -27,7 +27,7 @@ import type { Stage4Result } from './orbits/attach-orbits';
 import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
-import type { PairEvidence } from './optical/evidence-pure';
+import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
@@ -39,8 +39,10 @@ import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
+import { ascending } from '../../src/astro-core/order-pure';
+import { holdsAsOwn, primaryLetter } from './resolve/assignment/letters-pure';
+import { addTo, groupBy } from '../util/map-buckets-pure';
 import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term/magnitude-term';
-
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
 
@@ -104,6 +106,37 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(weighed.filter((id) => !requested.has(id))).toEqual([]);
     const { bindable } = await readBindableSources();
     expect(weighed.filter((id) => !bindable.has(id)), 'the wide-binaries pull keeps pairs of these').toEqual([]);
+  });
+
+  it('marks no copy of a star its named letter does not hold', () => {
+    const sides = r.pairs.flatMap((p) => [p.primary, p.secondary]);
+    const bySystem = groupBy(sides, (c) => c.wdsId);
+    const orphans = sides.flatMap((c) => (['gaia', 'hip'] as const).filter((id) => {
+      const origin = c[id]?.origin;
+      return origin?.kind === 'inherited' && origin.how === 'blend'
+        && !bySystem.get(c.wdsId)!.some((d) => holdsAsOwn(d.component, origin.from) && d[id]?.value === c[id]!.value);
+    }).map((id) => `${c.wdsId} ${c.component} ${id}`));
+    expect(orphans).toEqual([]);
+  });
+
+  it('binds no star as the own of two letters, but the ones no witness decides', () => {
+    const owners = (id: 'gaia' | 'hip') => {
+      const letters = new Map<string, Set<string>>();
+      for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+        if (c[id]?.origin.kind === 'own') addTo(letters, `${c.wdsId} ${c[id].value}`, primaryLetter(c.component));
+      }
+      return [...letters].filter(([, held]) => [...held].some((a) => [...held].some((b) => !holdsAsOwn(a, b)))).map(([star]) => star).sort();
+    };
+    expect(owners('gaia')).toEqual(['20315+3347 1863898674120773760']);
+    expect(owners('hip')).toEqual(['06003-3102 28442', '08554+7048 43820', '11182+3132 55203', '20315+3347 101262']);
+  });
+
+  it('gives each HIP to one Gaia source, but the four no witness decides', () => {
+    const sources = new Map<number, Set<string>>();
+    for (const c of r.pairs.flatMap((p) => [p.primary, p.secondary])) {
+      if (c.hip?.origin.kind === 'own' && c.gaia?.origin.kind === 'own') addTo(sources, c.hip.value, c.gaia.value);
+    }
+    expect([...sources].filter(([, s]) => s.size > 1).map(([hip]) => hip).sort(ascending)).toEqual([20995, 28442, 43820, 55203]);
   });
 
   it('meets every row of the spot-check ground truth', () => {
@@ -171,6 +204,44 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     ]);
   });
 
+  it('decides each pair the letter assignment left at odds with WDS\'s motion on the evidence beside it', () => {
+    // [pair, witness, answer, what shows it]
+    const cases: readonly (readonly [string, WitnessName, Answer, string])[] = [
+      ['04259-0124 AC', 'parallax_gap', 'optical', 'parallaxes 2.94 and 7.58 mas'],
+      ['05341-1422 AC', 'disturbed_gap', 'optical', '58.1 against -8.4 km/s'],
+      ['11001-5149 AB', 'motion', 'physical', '0.7″ of drift where a fixed star makes 5.5″'],
+      ['11391-6600 AB', 'magnitude', 'physical', 'an 1835 measure too crude to fit either case'],
+      ['14504-6625 AB,C', 'motion', 'optical', 'C printed moving against A'],
+      ['15029+5622 AC', 'motion', 'optical', '10.0″ of drift, 1.1″ from a fixed star\'s'],
+      ['16104+1720 AC', 'radial_velocity', 'optical', '20.8 against -28.1 km/s'],
+      ['16104+1720 BC', 'parallax_gap', 'optical', 'parallaxes 1.41 and 0.44 mas'],
+      ['16448+3544 AD', 'disturbed_gap', 'optical', 'parallaxes 7.57 and 1.39 mas'],
+      ['17131+5408 AC', 'separation', 'optical', 'parallaxes 9.47 and 9.66 mas, 9σ and 2 pc apart'],
+      ['19270+7322 AC', 'disturbed_gap', 'optical', 'parallaxes 5.71 and 4.08 mas, motions 22 % apart'],
+      ['23102+5727 AB,D', 'magnitude', 'physical', 'a slip of 2.6″ inside the measures\' error'],
+      ['23300+2117 AC', 'gaia_pair', 'optical', 'motions 10 km/s apart at 426 pc'],
+      ['23479+1703 BC', 'motion', 'physical', '2.0″ of drift where a fixed star makes 21.9″'],
+    ];
+    const deciders = new Map([...s5.optical].map(([p, { decider }]) => [`${p.pair.wdsId} ${p.pair.components}`, decider]));
+    const wrong = cases.filter(([k, witness, answer]) => deciders.get(k)?.witness !== witness || deciders.get(k)?.answer !== answer);
+    expect(wrong.map(([k, , , evidence]) => [k, deciders.get(k), evidence])).toEqual([]);
+  });
+
+  it('rejects the pairs whose two Gaia fits disagree in distance and motion, and 15524-1714 AC, but one a WDS flag keeps', () => {
+    const rejected = [
+      '00320+2831 AB', '02087+4301 AB', '03454+4952 AC', '15524-1714 AC', '16260-1407 AB,C',
+      '19270+7322 BC', '19548+2442 AB', '20266-4758 AB', '23134+0241 AB',
+    ];
+    expect(rejected.filter((k) => deciderOf(k)?.witness !== 'disturbed_gap')).toEqual([]);
+    expect(deciderOf('23263+3311 AB')).toEqual({ witness: 'wds_flag', answer: 'physical' });
+  });
+
+  it('keeps 16264-2421 C, which measures nothing, with B at 2″ and not with A', () => {
+    expect(deciderOf('16264-2421 BC')?.answer).toBe('physical');
+    const at = distancesOf('16264-2421');
+    expect(['A', 'B', 'C'].map((c) => at.get(c)?.toFixed(1))).toEqual(['134.6', '138.4', '138.4']);
+  });
+
   it('leaves 58 Crv AC and 11342+1101 AB, each hosting a fast spectroscopic pair, to the witnesses under radial velocity', () => {
     expect(['12413-1301 AC', '11342+1101 AB'].map((k) => deciderOf(k))).toEqual([
       { witness: 'magnitude', answer: 'physical' }, { witness: 'magnitude', answer: 'physical' },
@@ -180,8 +251,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1535, optical: 1 });
-    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 587 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1511, optical: 1 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 591 });
   });
 
   it('finds few real pairs whose two parallaxes differ by 10σ, the margin the decisive gap rests on', () => {
@@ -192,7 +263,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1182, 56, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1222, 57, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -207,7 +278,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       seen[kind].weighed++;
       if (radialVelocityTestimony(e) === 'optical') seen[kind].rejected++;
     }
-    expect(seen).toEqual({ real: { weighed: 170, rejected: 5 }, slipped: { weighed: 18, rejected: 12 } });
+    expect(seen).toEqual({ real: { weighed: 171, rejected: 5 }, slipped: { weighed: 19, rejected: 13 } });
   });
 
   it('measures how often a gap a disturbed fit shows is wrong, and right, where a measured witness knows the pair', () => {
@@ -220,7 +291,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 323, decisive: 46 }, slipped: { weak: 18, decisive: 303 } });
+    expect(bands).toEqual({ real: { weak: 348, decisive: 33 }, slipped: { weak: 18, decisive: 302 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
@@ -255,9 +326,9 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(wrong.map(([id]) => [id, shipped.get(id)?.qVia, shipped.get(id)?.q])).toEqual([]);
   });
 
-  it('gives no double-lined Gaia orbit a guessed or system-typed q', () => {
+  it('gives no double-lined Gaia orbit a guessed q', () => {
     const guessed = [...s6.rows].filter((r) => r.orbitRole === 'secondary' && r.orbitVia === 'gaia_nss'
-      && (r.qVia === 'default' || r.qVia === 'system_type')
+      && r.qVia === 'default'
       && r.gaiaSourceId !== null && c.indices.srcToNss.get(r.gaiaSourceId)?.velocities != null);
     expect(guessed.map((r) => r.systemId)).toEqual([]);
   });

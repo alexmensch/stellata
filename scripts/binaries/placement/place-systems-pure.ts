@@ -3,13 +3,13 @@
 import { ARCSEC_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { addTo, groupBy } from '../../util/map-buckets-pure';
+import { comparedParallaxes } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
 import { compareAnchorRank, componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import { boundSpeedLimitKmS, properMotionMasyr } from '../optical/escape-velocity-pure';
-import { compared } from '../optical/parallax-sides-pure';
 import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { unitChordSq } from '../sky-geometry-pure';
@@ -50,7 +50,7 @@ function sharedReadings(stars: readonly StarMeasurements[]): (r: ParallaxReading
 }
 
 const agree = (a: ParallaxReading, b: ParallaxReading): boolean => {
-  const sigma = parallaxGapSigma(...compared(a.value, a.gaia, b.value, b.gaia));
+  const sigma = parallaxGapSigma(...comparedParallaxes(a.value, a.gaia, b.value, b.gaia));
   return sigma !== null && sigma < RADIAL_SEPARATION_SIGMA;
 };
 

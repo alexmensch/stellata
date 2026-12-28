@@ -20,19 +20,57 @@ scripts/catalog/lineage/reason-codes/
                                  StageCounts, a stage's count block type;
                                  codeCount, a count block read by live
                                  branch (LiveBranchOf), as each stage's log
-                                 summary reads it.
-  reason-code-list-pure.ts       reasonCodeList, the generated list, and
-                                 appendOnlyViolations.
+                                 summary reads it; withParams, a code's
+                                 param declarations, and CodeParams, the
+                                 param type a branch's rows carry, derived
+                                 from them (#declared-params).
+  code-params-pure.ts (+ test)   textParam, decimalParam, enumParam and
+                                 optional, the param declarations;
+                                 ParamValues, the type one derives;
+                                 declaredParams, the check and order
+                                 stageRow applies.
+  reason-code-list-pure.ts       reasonCodeList, the generated list;
+                                 appendOnlyViolations; undeclaredNewCodes.
   reason-codes-tsv.ts            REASON_CODES, the list's codec;
                                  parseListedCodes, an older copy read by
-                                 its own header.
+                                 its own header; listedCodesAtMergeBase,
+                                 the copy main last shipped.
   reason-codes-outputs.ts        REASON_CODES_OUTPUTS, the generator's
                                  output declaration.
   generate-reason-codes.ts       `pnpm run lineage:codes`, over
                                  ../lineage-stages.ts.
-  reason-codes.test.ts           The list equals its generation, and is
-                                 append-only against the merge-base.
+  reason-codes.test.ts           The list equals its generation, is
+                                 append-only against the merge-base, and
+                                 every code new since it declares params.
 ```
+
+## Declared params
+
+A code declares its `params` at runtime beside its description
+(`withParams(outcomeCode(…), { absmag: decimalParam(4), clamp:
+optional(enumParam(RADIUS_CLAMPS)) })`): each param's name, its type — free
+`text`, a `decimal` written to a fixed number of places, or an `enum` over a
+value list — and whether it is optional. A param name is lowercase
+snake_case, which `withParams` checks. That declaration is the one owner:
+
+- **The TypeScript type derives from it.** `CodeParams<typeof CODES, B>` is
+  the object a branch's rows carry, an enum param typed as its value union,
+  an optional one as an optional key; a stage writes no param type by hand.
+  `stageRow` takes that type for its params in a stage whose every code
+  declares them (`DeclaresAllParams`), and any params in another.
+- **`stageRow` enforces it.** A row of a code that declares params is
+  refused for an undeclared, missing or ill-typed param, naming its code and
+  key, and its params are written in declaration order, so one payload has
+  one text by construction.
+- **The build store's lineage tables are to be generated from it**
+  ([One owner per fact](/src/catalogue-interface/architecture/README.md#one-owner-per-fact)).
+
+A code with no params declares `{}`. A code without `withParams` declares
+nothing, and `stageRow` writes its params as given: size declares every
+code's params; the other stages are converted one by one. A code a line can
+carry that the merge-base list does not hold must declare its params, even
+in an unconverted stage: `reason-codes.test.ts` fails it
+(`undeclaredNewCodes`). Admission codes are exempt.
 
 ## The rules
 
@@ -53,11 +91,14 @@ scripts/catalog/lineage/reason-codes/
   rejected (`refusalCode`, whose effect is always `none`) — a
   one-line description, `first_version` — the release current when the code
   was added (`releaseAt()`, the newest release tag the tree builds on, so
-  `7.1.6` reads "added after 7.1.6 shipped"; read only for a code the list
-  does not yet hold) — and its status — `live`,
-  `retired` (with
-  the version that retired it) or `historical`, declared beside the code as
-  a closed union. Historical codes carry legacy causes and are never mapped
+  `7.1.6` reads "added after 7.1.6 shipped"; read only for a code the
+  merge-base copy of the list does not hold, so a code a branch adds takes
+  the release current when it lands, however many releases the branch
+  outlives) — and its status — `live`,
+  `retired` or `historical`, declared beside the code as
+  a closed union. A retired code's `retired_in` is read as `first_version`
+  is: the merge-base copy's where it states one, else the release current
+  when the retirement lands, so no declaration states a version. Historical codes carry legacy causes and are never mapped
   onto live ones.
 - An **admission code** (`admissionCode`) names why an object entered the
   registry — a `mint` or `reinstate` event's code, a minted row's `route` —

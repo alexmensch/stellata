@@ -8,7 +8,7 @@ import {
   DIM_FLOOR,
   type EclipseResult,
 } from './eclipse-photometry-pure';
-import { type OrbitalElements } from '../binary-orbit-pure';
+import { type OrbitalElements } from '../../../astro-core/binary-orbit-pure';
 import { ECLIPSE_DIM_TAU_S } from '../binary-tuning';
 
 describe('circleCircleLensArea', () => {

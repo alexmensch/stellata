@@ -15,7 +15,8 @@ import { lfsContentReadable, publicRepoPath, PUBLIC_DIR, REPO_ROOT } from '../..
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { CATALOG_MANIFEST_FILENAME } from '../../../src/catalog-format/record/catalog-pure';
-import { describeStep, readManualRecord } from '../freshness';
+import { SIMBAD } from '../../refresh/pull/tap-pure';
+import { describeStep, mayOwe, readManualRecord } from '../freshness';
 import type { LoadedTable } from './load-table';
 import { MANUAL_STEPS } from './manual-step-outputs';
 import { pipelineTree } from '../pipeline-tree';
@@ -143,6 +144,18 @@ describe('the step table', () => {
     'describes the pull %s: Python under python3 -I -S, TypeScript through tsx',
     (_, step) => {
       expect(describeStep(step, tree)).toMatchObject({ kind: 'pull', query: expect.any(String) });
+    },
+    SLOW_TIMEOUT_MS,
+  );
+
+  it('marks owable only the SIMBAD pulls whose readers fall through on an unasked key', () => {
+    expect(pulls.filter(mayOwe).map((s) => s.name)).toEqual(['refresh:simbad-sptype', 'refresh:simbad-values']);
+  });
+
+  it.skipIf(!lfsContentReadable(MANIFEST)).each(pulls.filter(mayOwe).map((step) => [step.name, step] as const))(
+    'the owable %s derives its request and asks SIMBAD alone',
+    (_, step) => {
+      expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: SIMBAD.mirrors.map((m) => m.name) });
     },
     SLOW_TIMEOUT_MS,
   );

@@ -3,7 +3,7 @@
 import {
   stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { codeCount, outcomeCode, refusalCode, stageCodes, retired, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
+import { codeCount, outcomeCode, refusalCode, stageCodes, RETIRED, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { CascadeRefusal } from '../cascade-result';
@@ -26,7 +26,6 @@ export const dustParams = (av: number): { av: string } => ({ av: av.toFixed(AV_P
 
 export const EDENHOFER_AV_PHRASE = 'The Sol-to-star A_V through the Edenhofer 2024 (/data/papers/index.md#edenhofer2024) dust grid';
 
-const RETIRED_7_1_16 = retired('7.1.16');
 
 const V_BRANCHES = {
   gaia_riello: 'v.gaia-riello',
@@ -93,7 +92,7 @@ const SPECTRAL_REFUSAL_BRANCHES = {
 export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stage, {
   'v.gaia-riello': outcomeCode('Johnson V transformed from the record\'s own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.'),
   'v.printed-hip': outcomeCode('The printed Hipparcos V of the record\'s own HIP (I/239), where the Gaia relation does not apply.'),
-  'v.tycho2': outcomeCode(`${TYCHO2}.`, 'none', RETIRED_7_1_16),
+  'v.tycho2': outcomeCode(`${TYCHO2}.`, 'none', RETIRED),
   'v.tycho2.inside-bt-vt-range': outcomeCode(`${TYCHO2}; BT−VT lies inside the ${TYCHO2_RANGE} range the reduction is counted against.`),
   'v.tycho2.outside-bt-vt-range': outcomeCode(`${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
   'v.gliese': outcomeCode('The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
@@ -111,7 +110,7 @@ export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stag
   'ci.refused.non-finite': refusalCode('The printed Hipparcos B−V is not a finite number.'),
   'ci.refused.apsis-teff-renders': refusalCode('The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
   'spectral.curated': outcomeCode('The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),
-  'spectral.simbad': outcomeCode(`${SIMBAD}.`, 'none', RETIRED_7_1_16),
+  'spectral.simbad': outcomeCode(`${SIMBAD}.`, 'none', RETIRED),
   'spectral.simbad.source-id': outcomeCode(`${SIMBAD}: its Gaia DR3 source_id.`),
   'spectral.simbad.hip': outcomeCode(`${SIMBAD}: its HIP.`),
   'spectral.simbad.gj': outcomeCode(`${SIMBAD}: its GJ.`),

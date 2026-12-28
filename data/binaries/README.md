@@ -94,7 +94,7 @@ Assertion semantics (the contract the harness implements):
   bug flips the row, and the harness failure is the prompt to update
   it.
 - `expected_resolve_via` is one of `RESOLVE_VIA`
-  (`scripts/binaries/multiples-tsv.ts`) **plus `absent`**: Stage 2
+  (`scripts/binaries/multiples-record-pure.ts`) **plus `absent`**: Stage 2
   emits no component at all for that `(wds_id, component)`. The
   stellata-dch.102 rescue tier decomposes blank-components WDS rows
   anchored by an ORB6 orbit or SIMBAD xid (Antares), so only the

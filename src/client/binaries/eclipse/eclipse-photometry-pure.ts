@@ -8,7 +8,7 @@ import {
   projectGalacticPlaneToICRS,
   type OrbitalElements,
   type Vec3,
-} from '../binary-orbit-pure';
+} from '../../../astro-core/binary-orbit-pure';
 
 /** Positive lower bound for a PARTIAL-occlusion dim — keeps
  *  `-2.5·log10(dim)` finite as the overlap approaches totality. A FULL

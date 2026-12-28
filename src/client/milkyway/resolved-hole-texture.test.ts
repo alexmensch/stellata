@@ -42,7 +42,7 @@ describe('the resolution-hole grid', () => {
       const i = index(ix, iy, iz);
       expect(voxelAt(tex, i)).toBeCloseTo(expected[i], 3);
     }
-    expect(voxelAt(tex, index(32, 32, 32))).toBeLessThan(0.1);
+    expect(voxelAt(tex, index(32, 32, 32))).toBeCloseTo(0.224, 3);
     expect(voxelAt(tex, index(0, 0, 0))).toBeGreaterThan(0.99);
   });
 

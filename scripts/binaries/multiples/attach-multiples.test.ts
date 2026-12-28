@@ -130,14 +130,14 @@ describe('attachStage6 — q and the estimated elements', () => {
     }
   });
 
-  it('reads the pair\'s magnitudes ahead of a type both sides share, and that type where it has none', () => {
+  it('reads the pair\'s magnitudes and never a type both sides share', () => {
     const orbit = { orbitVia: 'orb6' as const, elements: orb6Visual };
     const shared = indices({ spectral: { simbad: { ...emptySimbadSpectralIndex(), bySourceId: new Map([['1', {
       spType: 'G2V', spQual: null, otype: null, sourceId: '1', ref: sourceRowRef(SIMBAD_SPTYPE, 1),
     }]]) } } });
     const via = (over: PairSpec) => runStage6([{ ...unlit, ...sides('1', '1'), ...over, orbit }], shared).rows.map((r) => r.qVia);
     expect(via({ pair: { magPri: 4.4, magSec: 6.0 } })).toEqual(['magnitudes', 'magnitudes']);
-    expect(via({})).toEqual(['system_type', 'system_type']);
+    expect(via({})).toEqual(['none', 'none']);
   });
 
   it('reads the MSC\'s masses under the secondary\'s re-anchored token (Aa1,2)', () => {

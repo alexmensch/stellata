@@ -2,10 +2,11 @@
 // designation overlay — with its lineage and the two gate queues it views. See README.md.
 
 import { loadClassicIdCrossWalks } from './binding-candidates';
-import { loadBindingEvidence, loadHipVMag } from '../membership/binding/binding-evidence';
+import { loadBindingEvidence, loadHipVMag, measuredPositions } from '../membership/binding/binding-evidence';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { GLIESE } from '../gliese-source';
 import { TYCHO2 } from '../tycho2-source';
+import { HIP2 } from '../sources/hip2-source';
 import {
   buildClassicIdOverlay,
   type ClassicIdOverlay,
@@ -26,7 +27,7 @@ import { countSnapshotCheck } from '../../util/snapshot-check';
 import { derivedStage, nestByStage, type CountValue } from '../../util/counts/count-stages-pure';
 import { CLASSIC_ID_OVERLAY_COUNTS } from './classic-id-overlay-expected-json';
 import { codeCount, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { stageLines, stageLineageText } from '../lineage/lineage-row-pure';
 import { countedStageLineage } from '../lineage/stage-lineage';
 import { CLASSIC_IDS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
@@ -61,10 +62,12 @@ function logOverlay(
 }
 
 export async function main(): Promise<void> {
-  const { evidence } = loadBindingEvidence(
+  const { evidence, gaiaAstrometry } = loadBindingEvidence(
     printedVLookups(loadHipVMag(), TYCHO2.read(), GLIESE.read()),
   );
-  const join = buildClassicIdOverlay({ ...await loadClassicIdCrossWalks(), evidence });
+  const walks = await loadClassicIdCrossWalks();
+  const positions = measuredPositions(gaiaAstrometry, HIP2.read().astrometry, walks.hipToSource);
+  const join = buildClassicIdOverlay({ ...walks, evidence, positions });
   const rows = classicIdLineage(join, CLASSIC_ID_KEYS);
   const disagreements = routeDisagreementsView(rows);
   const rejected = rejectedBindingsView(rows);

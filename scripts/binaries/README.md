@@ -63,7 +63,10 @@ rows and is a correctness change, never a refactor.
 ```
 scripts/binaries/
   build-binaries.ts (+ test)      build:binaries: runStages calls Stages
-                                  1-6 in order, then main hands
+                                  1-6 in order, 3-6 reading SIMBAD under
+                                  Stage 2's letters
+                                  (resolve/README.md#simbads-letters),
+                                  then main hands
                                   multiples.tsv, the binding verdicts and
                                   the component-binding
                                   (resolve/README.md#binding-lineage),
@@ -213,7 +216,8 @@ scripts/binaries/
                                   (#runtime-side-artifact).
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
-                                  doubled, or no WDS id, throws), parents by
+                                  doubled, or no WDS id, throws; a companion's
+                                  copy of another star's id left out), parents by
                                   component-letter prefix, the
                                   outer-before-inner walk. Read by the
                                   writer and by the catalogue's pair
@@ -405,8 +409,13 @@ and a park outranks a retire
 ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
-`PAIRS_LINEAGE_BUDGET` pins 2.8 MB and 2 s, over both files: 2,708,745 bytes
-gzipped in 557 ms, 279 ms of it the baseline (2026-12-26).
+`PAIRS_LINEAGE_BUDGET` pins 3.0 MB and 3 s, over both files: 166,177 rows
+(2,471,701 bytes gzipped) and 17,285 identity rows (241,350 bytes), 2,713,051
+bytes locally (2026-12-28), a pair with no distance carrying its components'
+identity and a disagreement a row of its own. The 3 s is CI's: on
+the "Catalogue, clouds & Local Group build" job the render phase alone runs
+1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
+runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Runtime-pairs lineage
 
