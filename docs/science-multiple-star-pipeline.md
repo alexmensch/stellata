@@ -239,12 +239,20 @@ astronomer-relevant summary:
    1 pc apart; [El-Badry 2021](/data/papers/index.md#elbadry2021)'s
    listing as a wide binary; the pair's own motion since its first WDS
    measure, which a bound companion shares and a background star does
-   not; and the cataloguers' WDS flag. The weaker tests follow: a
-   smaller parallax gap past ~1 pc, both Gaia motions against escape
+   not; and the cataloguers' WDS flag. The weaker tests follow: the
+   same 10σ gap with flagged Gaia fits let in, a smaller parallax gap past ~1 pc, both Gaia motions against escape
    velocity, one Gaia parallax against the other side's HIP2 one,
    radial velocities, and the magnitude gap last. Where a strong
    witness overrules another the pair is coded with both names, so the
    evidence that conflicts is countable.
+
+   **Each system then gets one distance**: the inverse-variance mean of
+   the parallaxes that agree among the stars kept together. A star whose
+   depth is both measured and plausible for its separation keeps its own
+   (Proxima). Which stars belong together depends on the distance and the
+   distance on which belong, so steps 4 and 5 repeat until the kept pairs
+   stop changing
+   ([One distance](/scripts/binaries/placement/README.md#one-distance)).
 6. **Emit `data/binaries/multiples.tsv`** — two rows per kept
    physical pair (+ standalone rows for SIMBAD-known components the
    pair walk didn't reach), with explicit per-component provenance
