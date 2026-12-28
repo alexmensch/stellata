@@ -2,7 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { makeStar } from '../../parse/star-fixture';
 import { MintedIds } from '../identity/row-identity';
 import { multiplesRow } from '../multiples-fixture';
-import { ComponentSlots, reHomeInnerPairs } from './inner-rehome';
+import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './inner-rehome';
+
+describe('parentRecordIdx', () => {
+  it('is the parent letter\'s record, and none where the walk placed none or for a top-level letter', () => {
+    const primary = (comp: string) => multiplesRow({ systemId: '10000+0000-Ca,Cb', comp });
+    const slots = new ComponentSlots();
+    slots.claimBySecondary('10000+0000', 'C', 4);
+    expect(parentRecordIdx(primary('Ca'), slots, new MintedIds())).toBe(4);
+    expect(parentRecordIdx(primary('Ba'), slots, new MintedIds())).toBeUndefined();
+    expect(parentRecordIdx(primary('C'), slots, new MintedIds())).toBeUndefined();
+  });
+});
 
 describe('ComponentSlots', () => {
   it('keeps a primary\'s first claim but lets a secondary overwrite it', () => {

@@ -1,9 +1,7 @@
-// A component's AT-HYG row and spectral type, each through its cascade, with the spect_via tag. See README.md.
+// A component's spectral type through its cascade, with the spect_via tag. See README.md.
 
 import { componentKey } from '../component-tokens-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import type { LitIndices } from './component-light';
-import type { IdentifierIndices } from '../load/indices-pure';
 import type { SpectVia } from '../multiples-record-pure';
 import { heldByAnotherStar, ownValue, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import { designationsOf } from '../astrometry/routes-pure';
@@ -11,16 +9,6 @@ import { resolveSpectralInfo } from '../../catalog/spectral/spectral-resolve';
 import type { SimbadNamespace } from '../../catalog/simbad/simbad-namespace-ladder-pure';
 import { GAIA_APSIS } from '../../catalog/record/gaia-apsis-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
-
-/** The position-matched row, then the Gaia source's, then the HIP's. */
-export function athygRowFor(c: ResolvedComponent, indices: IdentifierIndices): AthygRow | null {
-  if (c.athyg !== null) return c.athyg.value;
-  if (c.gaia !== null) {
-    const row = indices.srcToAthyg.get(c.gaia.value);
-    if (row !== undefined) return row;
-  }
-  return c.hip === null ? null : indices.hipToAthyg.get(c.hip.value) ?? null;
-}
 
 export interface ResolvedSpect {
   /** Empty when `spectVia` is `none`. */
@@ -67,7 +55,7 @@ function sharedOrder(c: SpectralComponent, letters: SourceLetters, indices: LitI
 export type SpectralComponent = Pick<ResolvedComponent, 'wdsId' | 'component' | 'gaia' | 'hip'>;
 
 /** README.md#the-spectral-type-cascade. `letters` is each system's sources and the components holding them. */
-export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
+export function resolveSpect(c: SpectralComponent, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
   const key = componentKey(c.wdsId, c.component);
   const full = (spect: string, spectVia: SpectVia): ResolvedSpect => ({ spect, spectVia, massType: { spect, via: spectVia } });
   const curated = indices.componentSptypeOverrides.get(key);
@@ -77,9 +65,7 @@ export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, lette
   const msc = indices.msc.spectByComp.get(key);
   if (msc) return full(msc, 'msc');
   const found = sharedOrder(c, letters, indices);
-  const inherited = athyg?.spect ?? '';
-  const inheritedVia = inherited === '' ? 'none' : 'athyg';
-  if (found === null) return full(inherited, inheritedVia);
+  if (found === null) return full('', 'none');
   const letterOnly = found.via === 'gspspec' || found.via === 'gspspec_shared';
-  return letterOnly ? { ...full(found.spect, found.via), massType: { spect: inherited, via: inheritedVia } } : full(found.spect, found.via);
+  return letterOnly ? { ...full(found.spect, found.via), massType: { spect: '', via: 'none' } } : full(found.spect, found.via);
 }

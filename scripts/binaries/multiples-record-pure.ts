@@ -2,7 +2,6 @@
 
 import { isComponentToken, primaryLine } from './component-tokens-pure';
 
-export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
   'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
@@ -16,23 +15,26 @@ export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none
  *  holds too, so it is the system's; an ESP-ELS one is a class letter alone. */
 export const SPECT_VIA = [
   'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
-  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'athyg', 'none',
+  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'none',
 ] as const;
-/** Whose light the type was read off: a `system` type repeats the blend's, or
- *  AT-HYG's one string, on every component. */
+/** Whose light the type was read off: a `system` type repeats the blend's on
+ *  every component. */
 export const SPECT_VIA_DESCRIBES = {
   curated: 'component', simbad: 'component', msc: 'component', curated_hip: 'component',
   simbad_source: 'component', simbad_hip: 'component', simbad_gj: 'component', simbad_tyc: 'component', gspspec: 'component',
-  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system', athyg: 'system',
+  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system',
   none: null,
 } as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
-/** The V source: the shared order's tiers, the binaries-only AT-HYG row, or
- *  the pair primary's light (multiples/README.md#photometry). */
-export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'athyg', 'system_inherited', 'none'] as const;
+/** The V source: the shared order's tiers, or the pair primary's light (multiples/README.md#photometry). */
+export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'system_inherited', 'none'] as const;
+/** Whether the row's magnitude is the component's own, not its system's and not absent. */
+export const PHOTOMETRY_VIA_IS_OWN = {
+  gaia_riello: true, printed_hip: true, tycho2: true, gliese: true, system_inherited: false, none: false,
+} as const satisfies Record<(typeof PHOTOMETRY_VIA)[number], boolean>;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 /** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
 export const Q_VIA = [
-  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none',
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none',
 ] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 
@@ -147,8 +149,6 @@ export interface MultiplesRecordFields {
   absmag: number | null;
   ci: number | null;
   spect: string;
-  name: string;
-  source: (typeof MULTIPLES_SOURCES)[number];
   regime: number;
   astrometryVia: AstrometryVia;
   orbitVia: OrbitVia;

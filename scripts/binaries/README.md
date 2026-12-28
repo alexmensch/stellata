@@ -105,8 +105,8 @@ scripts/binaries/
   orbits/ optical/ multiples/
   counts/
   components/                     What one component reads about itself:
-                                  its AT-HYG row, its spectral type and
-                                  spect_via. Own README.
+                                  its spectral type and spect_via, its
+                                  HD and its light. Own README.
   masses/                         A component's mass from its spectral
                                   type, each pair's total mass, which
                                   Stage 5 reads, and each orbit's mass
@@ -209,7 +209,8 @@ scripts/binaries/
                                   (#runtime-side-artifact).
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
-                                  doubled, or no WDS id, throws), parents by
+                                  doubled, or no WDS id, throws; a companion's
+                                  copy of another star's id left out), parents by
                                   component-letter prefix, the
                                   outer-before-inner walk. Read by the
                                   writer and by the catalogue's pair
@@ -293,7 +294,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 
    The seam that consumes this pipeline's output is companion promotion
    — it adds first-class catalog records for the secondary of every
-   physical pair whose identifier isn't already in AT-HYG, so the
+   physical pair the membership manifest holds no record of, so the
    renderer / picker / hover / focus stack picks companions up with zero
    code change. Gates, identifier minting, placement, and the
    field-inheritance contract:

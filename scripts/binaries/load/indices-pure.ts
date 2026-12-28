@@ -45,9 +45,6 @@ export interface IdentifierIndices {
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   /** Sources whose Gaia fit is curated out: absent from `srcToAstrometry`, and refused where another catalogue cites it. */
   readonly excludedSources: ReadonlySet<string>;
-  readonly hipToAthyg: ReadonlyMap<number, AthygRow>;
-  readonly tycToAthyg: ReadonlyMap<string, AthygRow>;
-  readonly srcToAthyg: ReadonlyMap<string, AthygRow>;
   readonly hipToHip2: ReadonlyMap<number, Hip2AstrometryRow>;
   /** The membership manifest's derived, gate-passed source per HIP. */
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
@@ -156,13 +153,7 @@ export function nssOrigins(srcToNss: ReadonlyMap<string, NssOrbitRow>): Directio
  *  identifier. */
 export function buildIndices(inputs: IndexInputs): IdentifierIndices {
   const hipToAthyg = new Map<number, AthygRow>();
-  const tycToAthyg = new Map<string, AthygRow>();
-  const srcToAthyg = new Map<string, AthygRow>();
-  for (const row of inputs.athyg) {
-    if (row.hip !== null) hipToAthyg.set(row.hip, row);
-    if (row.tyc !== null) tycToAthyg.set(row.tyc, row);
-    if (row.gaia !== null) srcToAthyg.set(row.gaia, row);
-  }
+  for (const row of inputs.athyg) if (row.hip !== null) hipToAthyg.set(row.hip, row);
 
   const xwalkMagRejected: RejectedBinding[] = [];
   const hipToGaia = new Map<number, string>();
@@ -191,9 +182,6 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToNss: inputs.srcToNss,
     srcToAstrometry: inputs.srcToAstrometry,
     excludedSources: inputs.excludedSources,
-    hipToAthyg,
-    tycToAthyg,
-    srcToAthyg,
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
     manifestHds: inputs.manifestHds,

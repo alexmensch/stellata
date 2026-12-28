@@ -3,12 +3,11 @@
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
-import { athygRowFor, resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
+import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
 import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
 import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
@@ -76,33 +75,31 @@ interface PairSide {
   readonly c: ResolvedComponent;
   readonly astrometry: ComponentAstrometry;
   readonly own: ScenePosition | null;
-  readonly athyg: AthygRow | null;
   readonly keys: PhotometryKeys;
   readonly spectral: ResolvedSpect;
 }
 
 function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indices, letters }: PairRowsContext): PairSide {
-  const athyg = athygRowFor(c, indices);
-  return { c, astrometry, own: positionPc(astrometry), athyg, keys: photometryKeys(c, indices), spectral: resolveSpect(c, athyg, letters, indices) };
+  return { c, astrometry, own: positionPc(astrometry), keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
 }
 
 type ComponentFields = Pick<
   MultiplesRecordFields,
-  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect' | 'name'
-  | 'source' | 'astrometryVia' | 'spectVia' | 'photometryVia'
+  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect'
+  | 'astrometryVia' | 'spectVia' | 'photometryVia'
 > & GaiaFields & HipFields;
 
 /** `primary` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, indices: LitIndices,
+  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, { indices }: PairRowsContext,
 ): ComponentFields {
-  const { c, astrometry, own, athyg } = side;
+  const { c, astrometry, own } = side;
   const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
   const { spect, spectVia } = side.spectral;
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
-    ...componentPhotometry(side, primary, position?.distPc ?? null, indices),
-    spect, name: athyg?.proper ?? '', source: athyg === null ? 'wds' : 'athyg', astrometryVia, spectVia,
+    ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
+    spect, astrometryVia, spectVia,
   };
 }
 
@@ -219,8 +216,8 @@ export function pairRows(
   const ss = pairSide(p.secondary, astrometry.secondary, ctx);
   if (systemAnchor === null && ps.own === null && ss.own === null) return null;
   const { wdsId } = p.pair;
-  const pri = componentFields(ps, systemAnchor, null, indices);
-  const sec = componentFields(ss, systemAnchor, ps, indices);
+  const pri = componentFields(ps, systemAnchor, null, ctx);
+  const sec = componentFields(ss, systemAnchor, ps, ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
   const { fields, masses } = orbitFields(orbit, {
@@ -256,12 +253,12 @@ export function standaloneRow(
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
   const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
-  const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, null, letters, indices);
+  const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
     ...hipFields(ids.hip),
     ...gaiaFields(ids.gaia),
-    ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, source: 'simbad', regime: 0,
+    ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
     astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,

@@ -1,21 +1,18 @@
 # Per-component lookups
 
 What one resolved component reads about itself, shared by every stage that
-needs it: its AT-HYG row, its spectral type with that type's provenance, and
+needs it: its spectral type with that type's provenance, and
 its HD.
-Stage 5's pair masses read the spectral type (`../masses/`); Stage 6 reads all
-three for multiples.tsv's `spect` / `spect_via` and `hd` columns, photometry
-and names
+Stage 5's pair masses read the spectral type (`../masses/`); Stage 6 reads
+both for multiples.tsv's `spect` / `spect_via` and `hd` columns
 ([What each column carries](../multiples/README.md#what-each-column-carries)).
 
 ## Files in this area
 
 ```
 scripts/binaries/components/
-  component-spect-pure.ts (+ test)  athygRowFor (the position-matched row,
-                                    then the Gaia source's, then the HIP's)
-                                    and resolveSpect, the spectral-type
-                                    cascade with its spect_via tag.
+  component-spect-pure.ts (+ test)  resolveSpect, the spectral-type cascade
+                                    with its spect_via tag.
   component-light.ts (+ test)       LitIndices: the indices plus the
                                     brightness, colour and spectral tables,
                                     lightKeys and loadComponentLight
@@ -37,13 +34,11 @@ scripts/binaries/components/
 | `simbad` | SIMBAD's type for the WDS component itself (`simbad_wds_sptype.tsv`, joined to the WDS cross-IDs on `simbad_oid`) |
 | `msc` | the MSC's pair-side type, covering spectroscopic members SIMBAD does not list (AR Cas Ab's A6) |
 | `curated_hip`, `simbad_source`, `simbad_hip`, `simbad_gj`, `simbad_tyc`, `gspspec` | the catalogue's own order, `resolveSpectralInfo` ([Spectral](/scripts/catalog/spectral/README.md)); `gspspec` is Gaia's ESP-ELS class letter |
-| `athyg` | the component's AT-HYG row, which repeats one system string on every component |
 
 The first three are binaries-only and lead because each is keyed on the WDS
 component letter, which no catalogue record carries: they type Sirius B DA1.9
 where a system-level string says A0V. Each is looked up under the token as
 the pair row writes it, so a truncated secondary (`"2"`) looks up under `"2"`.
-AT-HYG is binaries-only too, for components the manifest has no record of.
 
 The shared order reads only identifiers the component earned, never one copied
 from a sibling (`ownValue`). A Gaia source another letter for a different star
@@ -54,8 +49,8 @@ TYC or GJ of the record that source binds (`simbad_tyc_shared`,
 the component's own.
 
 An ESP-ELS letter gives a type and a colour and never a mass: it does not say
-dwarf or giant. `massType` is the type a mass may be read off, with its tag: AT-HYG's
-string where the letter won.
+dwarf or giant. `massType` is the type a mass may be read off, with its tag: `none`
+where the letter won.
 
 ## The light tables
 

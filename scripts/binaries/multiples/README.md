@@ -53,7 +53,8 @@ names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
 what became of it — or null where it read none. Read for q, `q` is `fed`
 when the two types gave it, `unfed` when they were tried and gave none, and
-absent when a source ranked ahead of them answered ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+absent when they were not read: a source ranked ahead answered, or the
+secondary's type is its system's ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
 Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
 primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
 q's own source gave the primary's mass.
@@ -92,18 +93,16 @@ Gaia row, HIP, TYC and GJ, the last two from its manifest record. The
 absolute magnitude is that V at the component's own distance. `photometry_via`
 names the V tier.
 
-Four steps are binaries-only:
+Three steps are binaries-only:
 
 - **What names the pair primary too is set aside first.** A secondary's
-  HIP, TYC, GJ, AT-HYG row or Gaia source equal to its primary's is the
+  HIP, TYC, GJ or Gaia source equal to its primary's is the
   pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
   does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
   instead. The catalogue has one record per entry and no such question.
 - **A shared Gaia source no manifest record holds is kept**, on both sides,
   unless the primary's HIP is a record binding no source: the source's whole light has no catalogued owner, so promotion divides it
   ([Blend split](/scripts/catalog/companions/post-passes/README.md#blend-split)).
-- **The AT-HYG row comes last** (`athyg`), for a component no shared tier
-  lights: AT-HYG places components the manifest has no record of.
 - **No derived colour is written.** The cascade's Apsis, spectral and solar
   tiers are withheld and `ci` stays blank, because promotion derives an
   intrinsic B−V itself and must not de-redden one.
@@ -195,8 +194,8 @@ into per-component rows. Canonical column order is
 
 ```
 system_id, comp, hip, gaia_source_id, hd,
-x_pc, y_pc, z_pc, absmag, ci, spect, name,
-source, regime,
+x_pc, y_pc, z_pc, absmag, ci, spect,
+regime,
 resolve_via, gaia_origin, hip_origin,
 astrometry_via, orbit_via, spect_via,
 photometry_via, a_via, q_via,
@@ -263,7 +262,7 @@ animation at this epoch (ΔR(t) = R(t) − R(sep_pa_epoch_jd)) so the
 stored placement is reproduced exactly at its measurement date.
 `dmag` is the published apparent Δmag
 (`mag_sec - mag_pri`) used to impute the companion's absmag when
-the secondary row inherits its parent's AT-HYG photometry.
+the secondary row inherits its parent's photometry.
 `mag_pri` / `mag_sec` carry the pair row's WDS apparent magnitudes
 themselves (both rows; a row's OWN mag is `mag_pri` when it is the
 pair primary) — promotion's `wds_mag` absmag path anchors a minted
@@ -381,8 +380,7 @@ Three system-level mechanisms run at emit time:
 The `spect` column and its `spect_via` are
 [The spectral-type cascade](../components/README.md#the-spectral-type-cascade)'s.
 A mass reads the same type, except an ESP-ELS class
-letter, which says no luminosity class: such a row reads AT-HYG's string, as
-if the letter were absent.
+letter, which says no luminosity class: such a row has no type to read a mass off.
 
 `mag_pri` / `mag_sec` (and the derived `dmag`) fall back to the MSC's
 pair-side V magnitudes when the WDS row carries none — the

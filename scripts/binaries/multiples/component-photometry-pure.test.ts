@@ -5,19 +5,18 @@ import { gaiaBMinusV } from '../../catalog/photometry/colour-index-pure';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
 import { rielloVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
-import { athygRow, gaia5pRow } from '../load/load-fixture';
+import { gaia5pRow } from '../load/load-fixture';
 import type { IdentifierIndices } from '../load/indices-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import { astrometryMap, indices, resolved } from '../resolve/resolve-fixture';
-import { componentPhotometry, photometryKeys, type PhotometricSide } from './component-photometry-pure';
+import { componentPhotometry, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
 
 const printed = (hip: number, value: number) => new Map([[hip, { value, ref: sourceRowRef(HIP_PHOTOMETRY, hip) }]]);
 const gaia = (sourceId: string, over: Parameters<typeof gaia5pRow>[0] = {}) =>
   gaia5pRow({ sourceId, gMag: 8, bpMag: 8.4, rpMag: 7.4, ...over });
 const HD_RECORD = (sourceId: string) => ({ bySource: new Map([[sourceId, null]]) });
 
-const side = (ix: IdentifierIndices, gaiaSourceId: string | null, hip: number | null = null, athyg: AthygRow | null = null): PhotometricSide =>
-  ({ keys: photometryKeys(resolved({ gaiaSourceId, hip }), ix), athyg });
+const side = (ix: IdentifierIndices, gaiaSourceId: string | null, hip: number | null = null): PhotometryKeys =>
+  photometryKeys(resolved({ gaiaSourceId, hip }), ix);
 
 describe('componentPhotometry', () => {
   it('is the catalogue\'s own V and B−V for a Gaia row, at the given distance', () => {
@@ -65,11 +64,5 @@ describe('componentPhotometry', () => {
   it('keeps a secondary\'s own Gaia light beside a shared HIP', () => {
     const ix = indices({ srcToAstrometry: astrometryMap([gaia('1'), gaia('2')]), hipVMag: printed(9, 5.17), manifestHds: HD_RECORD('1') });
     expect(componentPhotometry(side(ix, '2', 9), side(ix, '1', 9), 10, ix).photometryVia).toBe('gaia_riello');
-  });
-
-  it('ranks AT-HYG last, reading its V at the row\'s distance', () => {
-    const row = athygRow({ vMag: 7, ci: 0.6, absmag: 99 });
-    const ix = indices({});
-    expect(componentPhotometry(side(ix, null, null, row), null, 10, ix)).toEqual({ absmag: 7, ci: 0.6, photometryVia: 'athyg' });
   });
 });
