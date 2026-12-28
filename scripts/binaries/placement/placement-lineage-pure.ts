@@ -23,7 +23,8 @@ const UNPLACED_TEXT: Record<UnplacedReason, string> = {
   nothing_measured: 'none of its components measures a parallax.',
 };
 
-const MAS = decimalParam(4);
+const PARALLAX_PARAM_DECIMALS = 4;
+const MAS = decimalParam(PARALLAX_PARAM_DECIMALS);
 const PARALLAX_PARAMS = { mas: MAS, error_mas: optional(MAS) };
 const GROUP_PARAMS = { components: textParam() };
 
@@ -55,15 +56,16 @@ export interface PlacementDecisions {
   readonly placement: SystemPlacement;
 }
 
-const masText = (mas: number): string => mas.toFixed(4);
+const masText = (mas: number): string => mas.toFixed(PARALLAX_PARAM_DECIMALS);
 
 const parallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
   mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { error_mas: masText(parallaxErrorMas) }),
 });
 
-const groupParallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
-  group_mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { group_error_mas: masText(parallaxErrorMas) }),
-});
+const groupParallaxParams = (parallax: Parallax) => {
+  const { mas, error_mas } = parallaxParams(parallax);
+  return { group_mas: mas, ...(error_mas === undefined ? {} : { group_error_mas: error_mas }) };
+};
 
 /** Each component's row key: the first pair, in pair order, that names it. */
 function componentKeys(pairs: readonly DecomposedPair[]): ReadonlyMap<string, string> {
