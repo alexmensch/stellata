@@ -359,7 +359,7 @@ rule confirms the value but the record's single cell already ships another).
 `derivedLabelEdits` turns the fills and moves into per-cell edits by origin
 key — one value added or removed — failing where two of them land one value on
 two records (each verdict read the holders before any edit), and
-`buildMembership` runs the spine side again with them applied
+`decideMembership` runs the spine side again with them applied
 (`applyLabelEdits`) to the label merge's records, before attestation. Each
 edit touches its own cell alone, so a label attestation drops is still there
 to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
