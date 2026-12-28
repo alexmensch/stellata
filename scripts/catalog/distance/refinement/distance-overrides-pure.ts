@@ -163,14 +163,27 @@ export interface RefinedDistance {
   readonly lmc: LmcKinematicVerdict['kind'];
 }
 
+/** What a star's distance was read off once both layers had run. */
+export const DISTANCE_LAYERS = ['inversion', 'bailer_jones', 'lmc_kinematic'] as const;
+export type DistanceLayer = (typeof DISTANCE_LAYERS)[number];
+
+/** The one order the layers win in. */
+export function winningLayer({ bailerJones, lmc }: Pick<RefinedDistance, 'bailerJones' | 'lmc'>): DistanceLayer {
+  if (lmc === 'snap') return 'lmc_kinematic';
+  return bailerJones.kind === 'override' ? 'bailer_jones' : 'inversion';
+}
+
 /** The distance a star's own parallax gives it: the inversion, then Layers 1 and 2 in their one valid order. */
 export function refineDistance(star: StarParallax, bailerJones: BailerJonesIndex): RefinedDistance {
   const { gaiaSourceId, parallax } = star;
   const posterior = applyBailerJonesOverride(gaiaSourceId, bailerJones);
   const lmc = applyLmcKinematicOverride(star.raDeg / 15, star.decDeg, star.pmRaMasyr, star.pmDecMasyr, parallax);
-  return {
-    distPc: lmc.kind === 'snap' ? lmc.distPc : posterior?.distPc ?? 1000 / parallax.mas,
+  const steps: Pick<RefinedDistance, 'bailerJones' | 'lmc'> = {
     bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref } : { kind: gaiaSourceId === null ? 'not-applied' : 'absent' },
     lmc: lmc.kind,
   };
+  const distPc: Record<DistanceLayer, () => number> = {
+    lmc_kinematic: () => LMC_DISTANCE_PC, bailer_jones: () => posterior!.distPc, inversion: () => 1000 / parallax.mas,
+  };
+  return { distPc: distPc[winningLayer(steps)](), ...steps };
 }

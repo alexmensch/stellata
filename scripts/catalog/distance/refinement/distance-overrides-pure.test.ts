@@ -9,6 +9,7 @@ import {
   isBailerJonesEligible,
   applyLmcKinematicOverride,
   refineDistance,
+  winningLayer,
   LMC_PARALLAX_CONSISTENCY_SIGMA,
   LMC_PARALLAX_MAS,
   isInLmcCone,
@@ -342,6 +343,13 @@ describe('applyLmcKinematicOverride', () => {
 
 describe('refineDistance', () => {
   const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 1 }, raDeg: 0, decDeg: 0, pmRaMasyr: null, pmDecMasyr: null } as const;
+
+  it('names the layer that won, the Cloud over a posterior over the inversion', () => {
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's') } as const;
+    expect(winningLayer({ bailerJones: posterior, lmc: 'snap' })).toBe('lmc_kinematic');
+    expect(winningLayer({ bailerJones: posterior, lmc: 'parallax_rules_out' })).toBe('bailer_jones');
+    expect(winningLayer({ bailerJones: { kind: 'absent' }, lmc: 'no_pm' })).toBe('inversion');
+  });
 
   it('inverts the parallax where neither layer applies, and names an eligible star with no posterior', () => {
     expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: 500, bailerJones: { kind: 'absent' }, lmc: 'outside_cone' });

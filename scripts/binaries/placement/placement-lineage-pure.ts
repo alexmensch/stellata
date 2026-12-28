@@ -14,7 +14,7 @@ import { keeps } from '../optical/witnesses-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { SYSTEM_PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
-import { DISTANCE_ROUTES } from './distance-alone-pure';
+import { DISTANCE_LAYERS } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { pairTokens, REAL_DEPTH_RATIO_MAX, UNPLACED_REASONS, type SystemPlacement, type UnplacedReason } from './placement-pure';
 
 export const SYSTEM_PLACEMENT_LINEAGE_BUDGET = { gzipBytes: 1_500_000, writeMs: 2_000 };
@@ -28,7 +28,7 @@ const PARALLAX_PARAM_DECIMALS = 4;
 const MAS = decimalParam(PARALLAX_PARAM_DECIMALS);
 const PARALLAX_PARAMS = { mas: MAS, error_mas: optional(MAS) };
 const PC_PARAM_DECIMALS = 4;
-const DISTANCE_PARAMS = { pc: decimalParam(PC_PARAM_DECIMALS), pc_via: enumParam(DISTANCE_ROUTES) };
+const DISTANCE_PARAMS = { pc: decimalParam(PC_PARAM_DECIMALS), pc_via: enumParam(DISTANCE_LAYERS) };
 const GROUP_PARAMS = { components: textParam() };
 
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
