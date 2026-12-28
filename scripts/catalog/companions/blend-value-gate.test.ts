@@ -1,5 +1,5 @@
-// Blend-value gate over the built catalogue: components whose light is withheld for want of their own, and
-// lit companions still carrying the system's light brighter than their primary. Both ratchet down
+// Blend-value gate over the built catalogue: components whose light is withheld for want of their own, and lit
+// companions brighter than their primary whose row states no magnitude of their own. Both ratchet down
 // (README.md#no-light-companions).
 
 import { existsSync } from 'node:fs';
@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { committedBuildCounts } from '../build-counts';
 import { readCatalogColumns, type CatalogColumns } from '../columns/catalog-columns';
-import { PHOTOMETRY_VIA_SYSTEM_INHERITED } from './companion-promotion';
+import { PHOTOMETRY_VIA_IS_OWN } from '../../binaries/multiples-record-pure';
 import { readMultiplesTsv } from './multiples-row';
 import { CATALOG_PAIR_ENDS } from './record-index/catalog-pair-ends-source';
 import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
@@ -66,14 +66,14 @@ describe.skipIf(skip)('blend-value gate', () => {
     expect(committedBuildCounts().companionAnchorNoLight).toBe(0);
   });
 
-  it('ships 257 lit system-inherited companions brighter than their primary', () => {
+  it('ships 527 lit companions brighter than their primary with no magnitude of their own', () => {
     const ends = CATALOG_PAIR_ENDS.read().pairs;
     const brighter = readMultiplesTsv()
-      .filter((row) => row.orbitRole === 'secondary' && row.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED)
+      .filter((row) => row.orbitRole === 'secondary' && !PHOTOMETRY_VIA_IS_OWN[row.photometryVia])
       .map((row) => ends.get(row.systemId))
       .filter((e) => e !== undefined && e.primary !== null && e.secondary !== null && e.primary !== e.secondary
         && recordHasLight(columns.flags[e.primary]) && recordHasLight(columns.flags[e.secondary])
         && columns.absmag[e.secondary] < columns.absmag[e.primary]);
-    expect(brighter).toHaveLength(257);
+    expect(brighter).toHaveLength(527);
   });
 });
