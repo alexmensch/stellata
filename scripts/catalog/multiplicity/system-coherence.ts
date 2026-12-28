@@ -4,11 +4,11 @@
 import { HeldRecords } from '../companions/identity/held-records-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { WalkedStar } from '../parse/stars-parse';
+import { heldPhotometry, type HeldPhotometry, type SightlinePoint } from './held-photometry-pure';
 import { pushTo } from '../../util/map-buckets-pure';
 import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { dot } from '../../../src/astro-core/equatorial-basis';
-import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
 
 /** A pair row stating a different distance, outranked by a closer pair of the same star. */
@@ -23,7 +23,7 @@ export type CoherenceVerdict = {
   readonly row: string;
   readonly outranked: readonly OutrankedRow[];
 } & (
-  | { readonly kind: 'moved'; readonly fromPc: number; readonly toPc: number; readonly toAbsmag: number; readonly radiusFactor: number }
+  | { readonly kind: 'moved'; readonly from: SightlinePoint; readonly to: SightlinePoint; readonly motion: Motion; readonly photometry: HeldPhotometry }
   | { readonly kind: 'at-system-distance' }
   | { readonly kind: 'unplaced' }
 );
@@ -34,36 +34,17 @@ function starDist(p: Position): number {
   return Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
 }
 
-/** See README.md#system-distance-coherence Brightness invariance. */
-export function snapPhotometry(
-  absmag: number, from: SightlinePoint, to: SightlinePoint,
-): { toAbsmag: number; radiusFactor: number } {
-  const toAbsmag = absoluteMagnitude(apparentMagnitude(absmag, from.pc) + from.av - to.av, to.pc);
-  return { toAbsmag, radiusFactor: Math.pow(10, (absmag - toAbsmag) / 5) };
-}
-
-/** A distance and the Sol-to-star A_V there. */
-export interface SightlinePoint {
-  readonly pc: number;
-  readonly av: number;
-}
-
-/** Coherence holds the de-extincted apparent magnitude across a move: no A_V at either end. */
-const DUST_FREE = 0;
+type Motion = Position & Pick<WalkedStar, 'vx' | 'vy' | 'vz'>;
 
 /** Same direction, radial velocity and proper motion: the velocity across the line of sight scales with the distance. */
-function repositionRadially(star: WalkedStar, m: CoherenceVerdict & { kind: 'moved' }): void {
-  const scale = m.toPc / m.fromPc;
-  const u = { x: star.x / m.fromPc, y: star.y / m.fromPc, z: star.z / m.fromPc };
+function alongSightline(star: Motion, fromPc: number, toPc: number): Motion {
+  const scale = toPc / fromPc;
+  const u = { x: star.x / fromPc, y: star.y / fromPc, z: star.z / fromPc };
   const radial = dot({ x: star.vx, y: star.vy, z: star.vz }, u) * (1 - scale);
-  star.vx = star.vx * scale + u.x * radial;
-  star.vy = star.vy * scale + u.y * radial;
-  star.vz = star.vz * scale + u.z * radial;
-  star.x *= scale;
-  star.y *= scale;
-  star.z *= scale;
-  star.physicalRadius *= m.radiusFactor;
-  star.absmag = m.toAbsmag;
+  return {
+    x: star.x * scale, y: star.y * scale, z: star.z * scale,
+    vx: star.vx * scale + u.x * radial, vy: star.vy * scale + u.y * radial, vz: star.vz * scale + u.z * radial,
+  };
 }
 
 const separationOf = (row: MultiplesTsvRow): number => row.sepArcsec ?? Infinity;
@@ -79,6 +60,7 @@ function closestPlaced(rows: readonly MultiplesTsvRow[]): MultiplesTsvRow {
 export function systemCoherenceVerdicts(
   multiplesRows: readonly MultiplesTsvRow[],
   stars: Records<'walked'>,
+  avAt: (position: Position) => number,
 ): CoherenceVerdict[] {
   const held = new HeldRecords(stars);
   const rowsOf = new Map<number, MultiplesTsvRow[]>();
@@ -88,23 +70,29 @@ export function systemCoherenceVerdicts(
     if (idx !== null) pushTo(rowsOf, idx, row);
   }
   return [...rowsOf].map(([idx, rows]): CoherenceVerdict => {
-    const from = closestPlaced(rows);
+    const closest = closestPlaced(rows);
     const keyOf = (r: MultiplesTsvRow): string => rowKeyText(MULTIPLES_ROW_KEY, r);
-    const outranked = rows.flatMap((r) => (r.distPc === null || r.distPc === from.distPc ? [] : [{ row: keyOf(r), pc: r.distPc }]));
-    const read = { idx, row: keyOf(from), outranked };
-    const toPc = from.distPc;
+    const outranked = rows.flatMap((r) => (r.distPc === null || r.distPc === closest.distPc ? [] : [{ row: keyOf(r), pc: r.distPc }]));
+    const read = { idx, row: keyOf(closest), outranked };
+    const toPc = closest.distPc;
     if (toPc === null) return { ...read, kind: 'unplaced' };
     const fromPc = starDist(stars[idx]);
     if (!(fromPc > 0) || !Number.isFinite(fromPc)) throw new Error(`system coherence: ${stars[idx].originKey} has no distance to move from`);
     if (Math.abs(toPc / fromPc - 1) < 1e-9) return { ...read, kind: 'at-system-distance' };
-    return {
-      ...read, kind: 'moved', fromPc, toPc,
-      ...snapPhotometry(stars[idx].absmag, { pc: fromPc, av: DUST_FREE }, { pc: toPc, av: DUST_FREE }),
-    };
+    const star = stars[idx];
+    const motion = alongSightline(star, fromPc, toPc);
+    const from = { pc: fromPc, av: avAt(star) };
+    const to = { pc: toPc, av: avAt(motion) };
+    return { ...read, kind: 'moved', from, to, motion, photometry: heldPhotometry(star, from, to) };
   });
 }
 
 /** Moves every `moved` record of `verdicts` onto its system's distance. */
 export function applySystemCoherence(stars: Records<'walked'>, verdicts: readonly CoherenceVerdict[]): void {
-  for (const v of verdicts) if (v.kind === 'moved') repositionRadially(stars[v.idx], v);
+  for (const v of verdicts) {
+    if (v.kind !== 'moved') continue;
+    const star = stars[v.idx];
+    const { absmag, ci, radiusFactor } = v.photometry;
+    Object.assign(star, v.motion, { absmag, ci, physicalRadius: star.physicalRadius * radiusFactor });
+  }
 }

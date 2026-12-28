@@ -114,6 +114,8 @@ export interface WalkedStar {
   vx: number; vy: number; vz: number;
   absmag: number;
   ci: number;
+  /** Build-time only: `ci` is a measurement with the Sol-to-star reddening taken out, so a move to another A_V changes it. */
+  ciObserved: boolean;
   /** Build-time only: the record write packs it into its two class bytes. */
   spectral: SpectralInfo;
   physicalRadius: number;  // solar radii
@@ -594,7 +596,7 @@ export function rowResolver({
     const star: WalkedStar = {
       x, y, z,
       vx: vel.x, vy: vel.y, vz: vel.z,
-      absmag, ci,
+      absmag, ci, ciObserved: ciIsObserved(ciRes.via),
       spectral: spectInfo,
       physicalRadius: radius.rSun,
       conIndex,

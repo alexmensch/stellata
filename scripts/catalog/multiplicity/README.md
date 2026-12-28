@@ -47,6 +47,9 @@ scripts/catalog/multiplicity/
                                   distance the row states: the verdicts,
                                   then the move
                                   (#system-distance-coherence).
+  held-photometry-pure.ts         heldPhotometry: the absmag, B−V and radius
+    (+ test)                      a record ships after a move
+                                  (#brightness-invariance).
   drawn-depth-gate.test.ts        Every kept pair of the built catalogue
                                   drawn over 1 pc apart, counted under why
                                   (#what-stays-apart); self-skips without a
@@ -309,13 +312,13 @@ record a pair row names, naming the row. `applySystemCoherence` moves them.
 - **What a move holds.** The direction, the radial velocity and the proper
   motion: the velocity across the line of sight scales with the distance, or the
   star would drift across the sky at the wrong rate as the clock runs.
-- <a id="brightness-invariance"></a>**Brightness invariance.** A moved record's absmag shifts by
-  `5·log₁₀(d_old/d_new)` and its Stefan-Boltzmann radius follows
-  (R ∝ √L at fixed Teff), so its de-extincted apparent magnitude doesn't
-  change (`snapPhotometry`, called with no A_V at either end). Its observed
-  magnitude moves by the A_V difference between the two positions
-  (`stellata-hooj.47.1`); re-curation's held move calls the same function
-  with both A_V values
+- <a id="brightness-invariance"></a>**Brightness invariance.** The catalogue measured one V and one B−V, whatever
+  the distance, so a move holds both (`heldPhotometry`, in
+  `held-photometry-pure.ts`): absmag is that V at the new distance less the
+  Sol-to-star A_V there, and a measured `ci` (`ciObserved`) that B−V less the
+  reddening there. A colour read off the spectral class is intrinsic and stays.
+  The Stefan-Boltzmann radius follows the absmag (R ∝ √L at fixed Teff).
+  Re-curation's held move calls the same function
   ([Re-curation](../companions/README.md#re-curation-of-an-already-in-catalog-member)).
 
 ### What stays apart
@@ -342,7 +345,8 @@ The pass is a stage of the [lineage](../lineage/README.md) contract
 | Code | Written for |
 | --- | --- |
 | `coherence.moved` | a record moved to its row's distance: `from_pc`, `to_pc`, citing the row |
-| `coherence.moved.brightness` / `.size` | beside it, the `absmag` the record now carries (to the size stage's `ABSMAG_PARAM_DECIMALS`) and the `factor` its radius scaled by (`RADIUS_FACTOR_PARAM_DECIMALS`) |
+| `coherence.moved.brightness` / `.size` | beside it, the `absmag` the record now carries (to the size stage's `ABSMAG_PARAM_DECIMALS`) with the A_V at each end, and the `factor` its radius scaled by (`RADIUS_FACTOR_PARAM_DECIMALS`) |
+| `coherence.moved.colour` | beside it, the `ci` of a record whose measured B−V the new A_V changed |
 | `coherence.unmoved.at-system-distance` | a record already there |
 | `coherence.unmoved.unplaced` | a record none of whose rows states a distance |
 | `coherence.closer-pair` | each different distance a wider pair's row states, set aside |
@@ -360,5 +364,6 @@ The stage's count block is its lines folded per live code
 filed in the count snapshot as stage `coherence`; `coherenceSummary` is the build
 log's line over it.
 
-`COHERENCE_LINEAGE_BUDGET` pins 8.2 MB and 18 s: a CI run with a diff, building
-the lines inside the window, took 11.8 s (2026-11-08).
+`COHERENCE_LINEAGE_BUDGET` pins 8.7 MB and 18 s: 999,884 rows came to 8,217,757
+bytes gzipped, written in 1.2 s on the M6 (2026-12-28); a CI run with a diff
+took 11.8 s (2026-11-08).

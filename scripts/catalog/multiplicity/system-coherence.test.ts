@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { applySystemCoherence, systemCoherenceVerdicts } from './system-coherence';
+import { apparentMagnitude, absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Star } from '../parse/stars-parse';
 import { makeStar } from '../parse/star-fixture';
 import { multiplesRow, type MultiplesRowOverrides } from '../companions/multiples-fixture';
@@ -10,9 +11,11 @@ const star = (o: Partial<Star>): Star => makeStar({ absmag: 5, ...o });
 const dist = ({ x, y, z }: Star): number => Math.hypot(x, y, z);
 
 /** Each row's `[systemId, comp, dist_pc]` and what else it states. */
-function decide(stars: Star[], rows: readonly (MultiplesRowOverrides & { systemId: string; comp: string; distPc: number | null })[]) {
+function decide(
+  stars: Star[], rows: readonly (MultiplesRowOverrides & { systemId: string; comp: string; distPc: number | null })[], avAt: Parameters<typeof systemCoherenceVerdicts>[2] = () => 0,
+) {
   const walked = enterPhase('walked', stars);
-  const verdicts = systemCoherenceVerdicts(rows.map(multiplesRow), walked);
+  const verdicts = systemCoherenceVerdicts(rows.map(multiplesRow), walked, avAt);
   applySystemCoherence(walked, verdicts);
   return verdicts;
 }
@@ -32,7 +35,7 @@ describe('system distance coherence', () => {
   it('moves a record whose companion has none, so the companion is placed off a coherent anchor', () => {
     const a = star({ hip: 7, x: 52 });
     const verdicts = decide([a], [{ systemId: '00001+0001-AB', comp: 'A', orbitRole: 'primary', hip: 7, distPc: 50 }]);
-    expect(verdicts).toMatchObject([{ kind: 'moved', idx: 0, row: 'multiples:00001+0001-AB/A', fromPc: 52, toPc: 50 }]);
+    expect(verdicts).toMatchObject([{ kind: 'moved', idx: 0, row: 'multiples:00001+0001-AB/A', from: { pc: 52 }, to: { pc: 50 } }]);
     expect(a.x).toBeCloseTo(50, 9);
   });
 
@@ -47,14 +50,22 @@ describe('system distance coherence', () => {
   });
 
   it('holds direction, proper motion, radial velocity, apparent brightness and temperature across the move', () => {
-    const s = star({ gaiaSourceId: '1', x: 60, y: 80, z: 0, vx: 0.6 * 3 - 0.8 * 2, vy: 0.8 * 3 + 0.6 * 2, vz: 4, physicalRadius: 8 });
+    const V = 1e-5;
+    const s = star({ gaiaSourceId: '1', x: 60, y: 80, z: 0, vx: (0.6 * 3 - 0.8 * 2) * V, vy: (0.8 * 3 + 0.6 * 2) * V, vz: 4 * V, physicalRadius: 8 });
     decide([s], [{ systemId: '00001+0001-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '1', distPc: 50 }]);
     expect([s.x, s.y, s.z].map((v) => Number(v.toFixed(9)))).toEqual([30, 40, 0]);
-    expect(s.vx * 0.6 + s.vy * 0.8).toBeCloseTo(3, 12);
-    expect((-s.vx * 0.8 + s.vy * 0.6) / 50).toBeCloseTo(2 / 100, 12);
-    expect(s.vz / 50).toBeCloseTo(4 / 100, 12);
+    expect((s.vx * 0.6 + s.vy * 0.8) / V).toBeCloseTo(3, 9);
+    expect((-s.vx * 0.8 + s.vy * 0.6) / V / 50).toBeCloseTo(2 / 100, 9);
+    expect(s.vz / V / 50).toBeCloseTo(4 / 100, 9);
     expect(s.absmag).toBeCloseTo(5 + 5 * Math.log10(100 / 50), 9);
     expect(s.physicalRadius).toBeCloseTo(8 / 2, 9);
+  });
+
+  it('holds the measured V behind dust: moved from A_V 0.08 to 1.77, θ¹ Ori C is still at V 5', () => {
+    const avAt = ({ x }: { x: number }) => (x < 400 ? 0.08 : 1.77);
+    const s = star({ gaiaSourceId: '1', x: 386.7, absmag: absoluteMagnitude(5, 386.7) - 0.08 });
+    decide([s], [{ systemId: '05353-0523-AC', comp: 'C', gaiaSourceId: '1', distPc: 430.4 }], avAt);
+    expect(apparentMagnitude(s.absmag, dist(s)) + avAt(s)).toBeCloseTo(5, 12);
   });
 
   it('leaves a record already at its system\'s distance, one whose rows state none, and one in no pair', () => {
@@ -74,9 +85,9 @@ describe('system distance coherence', () => {
       { systemId: '05353-0523-CD', comp: 'D', gaiaSourceId: '1', distPc: 430, sepArcsec: near },
     ];
     const read = (near: number | null, wide: number | null) => decide([star({ gaiaSourceId: '1', x: 400 })], rows(near, wide))[0];
-    expect(read(2, 130)).toMatchObject({ kind: 'moved', toPc: 430, outranked: [{ row: 'multiples:05354-0525-AD/D', pc: 405 }] });
-    expect(read(null, 130)).toMatchObject({ toPc: 405 });
-    expect(read(null, null), 'the first of equals').toMatchObject({ toPc: 405 });
+    expect(read(2, 130)).toMatchObject({ kind: 'moved', to: { pc: 430 }, outranked: [{ row: 'multiples:05354-0525-AD/D', pc: 405 }] });
+    expect(read(null, 130)).toMatchObject({ to: { pc: 405 } });
+    expect(read(null, null), 'the first of equals').toMatchObject({ to: { pc: 405 } });
   });
 
   it('prefers any placed row to a closer one stating no distance', () => {
@@ -84,7 +95,7 @@ describe('system distance coherence', () => {
       { systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '1', distPc: null, sepArcsec: 1 },
       { systemId: '00001+0001-CB', comp: 'B', gaiaSourceId: '1', distPc: 390, sepArcsec: 90 },
     ]);
-    expect(v).toMatchObject({ toPc: 390, outranked: [] });
+    expect(v).toMatchObject({ to: { pc: 390 }, outranked: [] });
   });
 
   it('resolves a row by its Gaia source before its HIP, and through a compound', () => {

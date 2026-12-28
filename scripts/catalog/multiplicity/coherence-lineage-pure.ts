@@ -5,15 +5,18 @@ import {
 } from '../lineage/lineage-row-pure';
 import { decimalParam } from '../lineage/reason-codes/code-params-pure';
 import { codeCount, outcomeCode, refusalCode, RETIRED, stageCodes, withParams, type CodeParams, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
+import { AV_PARAM_DECIMALS } from '../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, RADIUS_FACTOR_PARAM_DECIMALS } from '../spectral/size-lineage-pure';
 import type { CoherenceVerdict } from './system-coherence';
 import { COHERENCE_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../record/record-phase';
 
-export const COHERENCE_LINEAGE_BUDGET = { gzipBytes: 8_200_000, writeMs: 18_000 };
+export const COHERENCE_LINEAGE_BUDGET = { gzipBytes: 8_700_000, writeMs: 18_000 };
 
 const PC_PARAM_DECIMALS = 6;
 const PC = decimalParam(PC_PARAM_DECIMALS);
+const AV = decimalParam(AV_PARAM_DECIMALS);
+const CI_PARAM_DECIMALS = 4;
 
 const ANCHOR = 'The record is its WDS system\'s distance anchor, the best-tier member, and the system\'s snapped members move onto its distance';
 const INCONSISTENT = 'The record wins its system\'s anchor pick, but its catalogue distance contradicts its own parallax by more than 3 sigma and 20%, so the system is skipped';
@@ -46,7 +49,8 @@ export const COHERENCE_CODES = stageCodes(COHERENCE_LINEAGE.stage, {
   'kept.anchor-unplaced': outcomeCode('The record\'s system anchor has no positive finite distance, so the system is skipped and the record keeps its own distance.', 'none', RETIRED),
   'not-applicable': outcomeCode('The record is in no kept-physical WDS system with two or more resolved catalogue records, so coherence decides nothing for it.', 'none', RETIRED),
   moved: withParams(outcomeCode('The record moves along its own direction from its catalogue distance to the one its system is placed at, params.to_pc, read from the multiples.tsv row cited.'), { from_pc: PC, to_pc: PC }),
-  'moved.brightness': withParams(outcomeCode('The moved record keeps its de-extincted apparent magnitude, so its absmag shifts by 5·log₁₀(from/to) to params.absmag, the absmag it ships unless promotion changes it later.'), { absmag: decimalParam(ABSMAG_PARAM_DECIMALS) }),
+  'moved.brightness': withParams(outcomeCode('The moved record keeps its measured V: params.absmag is that V at the new distance less the Sol-to-star A_V there, the absmag it ships unless promotion changes it later.'), { absmag: decimalParam(ABSMAG_PARAM_DECIMALS), av_from: AV, av_to: AV }),
+  'moved.colour': withParams(outcomeCode('The moved record keeps its measured B−V: params.ci is that B−V less the reddening at the new distance, the ci it ships unless promotion changes it later.'), { ci: decimalParam(CI_PARAM_DECIMALS) }),
   'moved.size': withParams(outcomeCode('The moved record\'s radius scales with its absmag shift at fixed Teff (R ∝ √L), by params.factor, the radius it ships unless promotion re-derives it later.'), { factor: decimalParam(RADIUS_FACTOR_PARAM_DECIMALS) }),
   'unmoved.at-system-distance': withParams(outcomeCode('The record already sits at the distance its system is placed at, which the multiples.tsv row cited states.'), {}),
   'unmoved.unplaced': withParams(outcomeCode('No pair row of the record states a distance, so it keeps its catalogue one.'), {}),
@@ -71,16 +75,21 @@ function rowOf<B extends Branch>(key: string, branch: B, params: CodeParams<type
 
 const pcText = (pc: number): string => pc.toFixed(PC_PARAM_DECIMALS);
 
-function verdictRows(key: string, v: CoherenceVerdict): LineageRow[] {
+const avText = (av: number): string => av.toFixed(AV_PARAM_DECIMALS);
+
+function verdictRows({ originKey: key, ciObserved }: Unsorted[number], v: CoherenceVerdict): LineageRow[] {
   const outranked = v.outranked.map((o) => rowOf(key, 'closer-pair', { pc: pcText(o.pc) }, [o.row]));
   switch (v.kind) {
-    case 'moved':
+    case 'moved': {
+      const { from, to, photometry: { absmag, ci, radiusFactor } } = v;
       return [
-        rowOf(key, 'moved', { from_pc: pcText(v.fromPc), to_pc: pcText(v.toPc) }, [v.row]),
-        rowOf(key, 'moved.brightness', { absmag: v.toAbsmag.toFixed(ABSMAG_PARAM_DECIMALS) }, []),
-        rowOf(key, 'moved.size', { factor: v.radiusFactor.toFixed(RADIUS_FACTOR_PARAM_DECIMALS) }, []),
+        rowOf(key, 'moved', { from_pc: pcText(from.pc), to_pc: pcText(to.pc) }, [v.row]),
+        rowOf(key, 'moved.brightness', { absmag: absmag.toFixed(ABSMAG_PARAM_DECIMALS), av_from: avText(from.av), av_to: avText(to.av) }, []),
+        ...(ciObserved && from.av !== to.av ? [rowOf(key, 'moved.colour', { ci: ci.toFixed(CI_PARAM_DECIMALS) }, [])] : []),
+        rowOf(key, 'moved.size', { factor: radiusFactor.toFixed(RADIUS_FACTOR_PARAM_DECIMALS) }, []),
         ...outranked,
       ];
+    }
     case 'at-system-distance':
       return [rowOf(key, 'unmoved.at-system-distance', {}, [v.row]), ...outranked];
     case 'unplaced':
@@ -96,10 +105,10 @@ function verdictRows(key: string, v: CoherenceVerdict): LineageRow[] {
 export function* coherenceLineageRows(verdicts: readonly CoherenceVerdict[], stars: Unsorted): Generator<LineageRow> {
   const byIdx = new Map(verdicts.map((v) => [v.idx, v]));
   for (let idx = 0; idx < stars.length; idx++) {
-    const { originKey } = stars[idx];
+    const star = stars[idx];
     const v = byIdx.get(idx);
-    if (v === undefined) yield rowOf(originKey, 'no-pair', {}, []);
-    else yield* verdictRows(originKey, v);
+    if (v === undefined) yield rowOf(star.originKey, 'no-pair', {}, []);
+    else yield* verdictRows(star, v);
   }
 }
 

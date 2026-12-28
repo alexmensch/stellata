@@ -171,7 +171,8 @@ coherence.kept.member-unplaced	coherence	none	outcome	retired	7.5.0	7.1.12	The r
 coherence.kept.significant-depth	coherence	none	outcome	retired	7.5.0	7.1.12	The record's parallax gap from its system anchor is more than 3 sigma of a nonzero combined error, a measured depth, so it keeps its own distance.
 coherence.kept.wide-gap	coherence	none	outcome	retired	7.5.0	7.1.12	The record has no parallax error model and sits more than 20% and 1 pc from its system anchor, so it keeps its own distance.
 coherence.moved	coherence	none	outcome	live		7.5.0	The record moves along its own direction from its catalogue distance to the one its system is placed at, params.to_pc, read from the multiples.tsv row cited.
-coherence.moved.brightness	coherence	none	outcome	live		7.5.0	The moved record keeps its de-extincted apparent magnitude, so its absmag shifts by 5·log₁₀(from/to) to params.absmag, the absmag it ships unless promotion changes it later.
+coherence.moved.brightness	coherence	none	outcome	live		7.5.0	The moved record keeps its measured V: params.absmag is that V at the new distance less the Sol-to-star A_V there, the absmag it ships unless promotion changes it later.
+coherence.moved.colour	coherence	none	outcome	live		7.5.0	The moved record keeps its measured B−V: params.ci is that B−V less the reddening at the new distance, the ci it ships unless promotion changes it later.
 coherence.moved.size	coherence	none	outcome	live		7.5.0	The moved record's radius scales with its absmag shift at fixed Teff (R ∝ √L), by params.factor, the radius it ships unless promotion re-derives it later.
 coherence.no-pair	coherence	none	outcome	live		7.5.0	No kept pair row names the record, so it keeps its catalogue distance.
 coherence.not-applicable	coherence	none	outcome	retired	7.5.0	7.1.12	The record is in no kept-physical WDS system with two or more resolved catalogue records, so coherence decides nothing for it.

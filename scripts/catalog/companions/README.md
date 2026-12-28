@@ -161,8 +161,8 @@ Per-row gates and resolution:
   or class→M_V. Photometry travels with the astrometry here because ONE cause
   rejects both — the brighter star's light inside the detection window — and
   BP/RP see more of it than G does. With no curated source the member keeps
-  its own apparent brightness across the move (absmag shifts by the distance
-  modulus and the A_V difference, colour untouched), never a row's `own`
+  its measured V and B−V across the move
+  ([Brightness invariance](../multiplicity/README.md#brightness-invariance)), never a row's `own`
   magnitude, derived at the rejected fit's distance. The spectral type is measured elsewhere and
   stays the record's own; the physical radius re-derives against it. The record keeps its identifiers and its first-class membership, so
   this adds no star and retires none. Sirius B is the case: 11.1″ from a

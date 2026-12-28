@@ -118,9 +118,9 @@ engineering invariants it rests on, each easy to get wrong:
 
 Comes from the anchor's own `absmag` at its own `|xyz|`, never a
 multiples.tsv `dist_pc`, which is another system's where a star two systems claim
-was drawn at its closer pair's. Coherence moves a record at fixed de-extincted apparent magnitude,
-so a moved anchor's observed magnitude here is off by its A_V difference
-between the two positions (`stellata-hooj.47.1`). One A_V serves the whole
+was drawn at its closer pair's. A record coherence moved still reproduces the V
+it was measured at
+([Brightness invariance](../../multiplicity/README.md#brightness-invariance)). One A_V serves the whole
 group: the dust grid's voxels are far coarser than even the widest member's
 offset (σ Ori's E at 42″, AR Cas I at 234″).
 

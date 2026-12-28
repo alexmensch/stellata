@@ -171,7 +171,10 @@ describe('movedRecords', () => {
     const read = { row: 'multiples:00001+0001-AB/A', outranked: [] };
     const moved = movedRecords(enterPhase('promoted', ['there', 'moved', 'unplaced', 'recurated']), [
       { ...read, kind: 'at-system-distance', idx: 0 },
-      { ...read, kind: 'moved', idx: 1, fromPc: 11, toPc: 10, toAbsmag: 5, radiusFactor: 1 },
+      {
+        ...read, kind: 'moved', idx: 1, from: { pc: 11, av: 0 }, to: { pc: 10, av: 0 }, motion: { x: 10, y: 0, z: 0, vx: 0, vy: 0, vz: 0 },
+        photometry: { absmag: 5, ci: 0, radiusFactor: 1 },
+      },
       { ...read, kind: 'unplaced', idx: 2 },
     ], ['recurated']);
     expect([...moved].sort()).toEqual(['moved', 'recurated']);

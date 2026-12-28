@@ -38,7 +38,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { walked, ...walk } = walkStage(inputs, inputHashes);
   const multiplesRows = readMultiplesTsv();
   const synthGaiaBridges = syntheticGaiaBridges(loadStoredEdges());
-  const { named, ...naming } = namingStage(walked, multiplesRows, inputHashes);
+  const { named, ...naming } = namingStage(walked, multiplesRows, inputs.dustGrid, inputHashes);
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,

@@ -659,7 +659,8 @@ derives from it
 whose own parallax puts it measurably nearer or farther, by a depth its
 separation on the sky can account for, keeps that depth (Proxima, 0.03 pc in
 front of α Cen); noise collapses. Direction, proper motion and radial velocity
-are untouched, and absmag + Stefan-Boltzmann radius follow the distance change
-so apparent brightness is invariant.
+are untouched. Seen from Sol the star keeps the V and B−V it was measured at:
+its absolute magnitude, intrinsic colour and Stefan-Boltzmann radius follow the
+change in distance and in the dust in front of it.
 Engineering detail: [System distance coherence](/scripts/catalog/multiplicity/README.md#system-distance-coherence).
 
