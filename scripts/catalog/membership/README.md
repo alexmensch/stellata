@@ -67,7 +67,7 @@ scripts/catalog/membership/
                                   component-binding lineage stage, never
                                   multiples.tsv itself
                                   (/scripts/pipeline/README.md#loops-through-committed-files).
-  membership-manifest-pure.ts     buildMembership: wiring only. Applies the
+  membership-manifest-pure.ts     decideMembership: wiring only. Applies the
     (+ test)                      corrections, checks the pair dispositions'
                                   witnesses, then runs each phase in order
                                   — the pair rule, binding/spine-settle and
@@ -77,9 +77,11 @@ scripts/catalog/membership/
                                   edits, the rest of the merge derivation
                                   on the edited records, the fold check,
                                   additions/admission, the magnitude rows —
-                                  and joins their rows,
-                                  outcomes and identity rows. The test
-                                  covers every phase through it. Pure.
+                                  and joins their rows and outcomes.
+                                  membershipRecords writes those up as the
+                                  sorted rows, lineage, identity and
+                                  ledgers (#heap). The test covers every
+                                  phase through both. Pure.
   spine-side-pure.ts              The spine side: the label merge on the
                                   settled bindings, the derived-only label
                                   edits over it, the unattested labels
@@ -361,7 +363,7 @@ arithmetic and label-flips replay:
 ## Membership lineage
 
 `build:membership` is the lineage stage after `classic-ids`
-(`membership-lineage-pure.ts`). `buildMembership` returns a
+(`membership-lineage-pure.ts`). `decideMembership` returns a
 keyed outcome per decision — admission, fold, component, the spine
 derivation's verdict with every candidate it refused, a disposition, an
 addition's binding, each label flip and label drop — and
@@ -390,6 +392,15 @@ binding class, the review queue by verdict — are sums of codes
 (`membershipTotals`), never snapshot keys.
 Two zeros are assertions rather than keys: an unattested `hd` or `flam` cell,
 and an admitted addition keyed on its Gaia id alone, each throw.
+
+## Heap
+
+`decided` in `build-membership-manifest.ts` loads the tables and runs
+`decideMembership`, returning only `MembershipDecisions`, so the tables and
+the phases' indexes are unreachable before `membershipRecords` builds the
+identity rows, lineage and ledgers. Nothing in `MembershipDecisions` may hold a
+table, nor a closure over one: held through that step they run the build out
+of heap ([Measured need](../../util/heap-budget/README.md#buildmembership)).
 
 ## The identifier columns are read, never re-derived
 

@@ -1,4 +1,4 @@
-// buildMembership: the membership phases wired in order — corrections, the pair rule, spine bindings, spine side, the merge derivation, folds, additions, magnitude term. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — corrections, the pair rule, spine bindings, spine side, the merge derivation, folds, additions, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
@@ -79,6 +79,17 @@ export interface MembershipInput {
   keys: OriginKeys;
 }
 
+/** What the phases decided, holding none of the tables they read: README.md#heap. */
+export interface MembershipDecisions {
+  rows: ManifestRecord[];
+  outcomes: KeyedOutcome[];
+  /** The records the phases ship no manifest row for: folds and component groups. */
+  unshippedIdentity: IdentityRow[];
+  flamsteedRefusals: FlamsteedRefusalRow[];
+  labelMerge: LabelMergeCounts;
+  corrections: readonly SpineCorrectionRow[];
+}
+
 export interface MembershipResult extends MembershipLedgers {
   rows: ManifestRecord[];
   lineage: LineageRow[];
@@ -87,7 +98,7 @@ export interface MembershipResult extends MembershipLedgers {
   derived: MembershipDerivedCounts;
 }
 
-export function buildMembership(input: MembershipInput): MembershipResult {
+export function decideMembership(input: MembershipInput): MembershipDecisions {
   const { tables, evidence, keys, corrections } = input;
   const idx = indexPrimaries(tables);
   const correctedSpine = applySpineCorrections(input.spine, corrections);
@@ -164,20 +175,30 @@ export function buildMembership(input: MembershipInput): MembershipResult {
     new Set(magnitude.rows.flatMap((r) => (r.gaiaSourceId === null ? [] : [r.gaiaSourceId]))),
   );
   const rows = [...primariesRows, ...magnitude.rows];
+  return {
+    rows,
+    outcomes: [
+      ...settlement.outcomes, ...spine.outcomes, ...merge, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+    ],
+    unshippedIdentity: [...folded.identity, ...additions.identity],
+    flamsteedRefusals: refusalRows(tables.simbadFlamsteed, catalogueKeys(rows)),
+    labelMerge: spine.mergeCounts,
+    corrections,
+  };
+}
+
+export function membershipRecords(decided: MembershipDecisions): MembershipResult {
+  const { rows, flamsteedRefusals } = decided;
   const identity = [
-    ...folded.identity,
-    ...additions.identity,
+    ...decided.unshippedIdentity,
     ...rows.map((r) => identityRow(r.originKey, MEMBERSHIP_MANIFEST.encode(r), manifestDesignations(r))),
   ];
-  const lineage = [
-    ...settlement.outcomes, ...spine.outcomes, ...merge, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
-  ].map(membershipLineageRow);
+  const lineage = decided.outcomes.map(membershipLineageRow);
   const ledgers = membershipLedgers(lineage, new Map(identity.map((r) => [r.key, r])));
   const sorted = sortManifestRecords(rows);
-  const flamsteedRefusals = refusalRows(tables.simbadFlamsteed, catalogueKeys(sorted));
   return {
     rows: sorted, ...ledgers, lineage, identity, flamsteedRefusals,
-    derived: derivedCounts(sorted, spine.mergeCounts, corrections, flamsteedRefusals),
+    derived: derivedCounts(sorted, decided.labelMerge, decided.corrections, flamsteedRefusals),
   };
 }
 
