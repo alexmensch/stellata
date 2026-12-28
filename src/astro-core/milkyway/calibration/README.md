@@ -293,7 +293,7 @@ does converge as its cells shrink.
 **Resampling the table onto the 64-cube is the price**, measured against the
 shipped table over the 32-step log march, emissivity-weighted and dust-free,
 worst of eight sightlines and concentrated at the poles: far above the
-half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00036<!-- /count --> mag worst, pinned) and far under what a single
+half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00041<!-- /count --> mag worst, pinned) and far under what a single
 scalar rescale of the hole would cost. It is a field in galactocentric
 space, so it is right from every vantage, not just Sol's.
 
@@ -397,7 +397,7 @@ pole.
 | --- | --- | --- | --- |
 | l = 0, b = 5 | <!-- count:milkyway-sightlines/sbB5 d2 -->20.92<!-- /count --> | **<!-- count:milkyway-sightlines/gapB5 d2 -->−1.08<!-- /count -->** — the maximum | <!-- count:milkyway-sightlines/levelB5 d1 -->63.9<!-- /count --> |
 | l = 0, b = 0 (GC) | <!-- count:milkyway-sightlines/sbGc d2 -->22.49<!-- /count --> | <!-- count:milkyway-sightlines/gapGc d2 -->0.49<!-- /count --> | <!-- count:milkyway-sightlines/levelGc d1 -->23.1<!-- /count --> |
-| anticentre | <!-- count:milkyway-sightlines/sbAnticentre d2 -->22.65<!-- /count --> | <!-- count:milkyway-sightlines/gapAnticentre d2 -->0.65<!-- /count --> | <!-- count:milkyway-sightlines/levelAnticentre d1 -->17.1<!-- /count --> |
+| anticentre | <!-- count:milkyway-sightlines/sbAnticentre d2 -->22.65<!-- /count --> | <!-- count:milkyway-sightlines/gapAnticentre d2 -->0.65<!-- /count --> | <!-- count:milkyway-sightlines/levelAnticentre d1 -->17.2<!-- /count --> |
 | b = 30 | <!-- count:milkyway-sightlines/sbB30 d2 -->23.05<!-- /count --> | <!-- count:milkyway-sightlines/gapB30 d2 -->1.05<!-- /count --> | <!-- count:milkyway-sightlines/levelB30 d1 -->4.5<!-- /count --> |
 | NGP | <!-- count:milkyway-sightlines/sbNgp d2 -->24.13<!-- /count --> | <!-- count:milkyway-sightlines/gapNgp d2 -->2.13<!-- /count --> | <!-- count:milkyway-sightlines/levelNgp d1 -->0.0<!-- /count --> |
 
