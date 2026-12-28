@@ -8,6 +8,7 @@ import { rielloVMagnitude } from '../../photometry/v-magnitude-pure';
 import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
+import { pushTo } from '../../../util/map-buckets-pure';
 import { hipsNearSource, sourceMotion, type HipsNear, type NearSource } from '../positional-witness/positional-witness-pure';
 
 /** Johnson V the term admits on; `null` is the primaries alone.
@@ -107,10 +108,7 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
       const gMag = row.requiredFloat('phot_g_mean_mag');
       for (const { hip, separationArcsec } of near(at, at.refEpoch)) {
         nearHipSourceIds.add(sourceId);
-        const held = keptNearHip.get(hip);
-        const entry = { sourceId, gMag, separationArcsec };
-        if (held === undefined) keptNearHip.set(hip, [entry]);
-        else held.push(entry);
+        pushTo(keptNearHip, hip, { sourceId, gMag, separationArcsec });
       }
     },
     result: () => ({ keptSourceIds, keptNearHip, nearHipSourceIds, counts }),
