@@ -9,6 +9,7 @@ import type { StageCodes } from '../catalog/lineage/reason-codes/reason-codes-pu
 import { countedStageLineage, foldedStageLineage, mergedEmissions, namedStageRun, stageLineage, type NamedStage } from '../catalog/lineage/stage-lineage';
 import { BINARIES_OUTPUTS } from './binaries-outputs';
 import { PAIRS_CODES, PAIRS_LINEAGE_BUDGET, pairsIdentity, pairsLineageLines } from './pairs-lineage-pure';
+import { BAILER_JONES } from '../catalog/distance/refinement/bailer-jones-source';
 import { identityText } from '../catalog/lineage/identity/identity-pure';
 import { binariesCounts } from './counts/binaries-counts';
 import { MULTIPLES_TSV } from './multiples-tsv';
@@ -75,13 +76,14 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
+  const bailerJones = BAILER_JONES.read();
   const { placement, closerSides, readingsOf, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
     indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
-  });
+  }, bailerJones);
   log(`system placement: settled in ${rounds} rounds`);
   for (const line of stage4Report(orbits)) log(line);
   for (const line of stage5Report(optical)) log(line);
-  const multiples = attachStage6(astrometry, orbits, optical, placement, { indices, simbadWdsXids: reference.simbadWdsXids });
+  const multiples = attachStage6(astrometry, orbits, optical, placement, { indices, simbadWdsXids: reference.simbadWdsXids, bailerJones });
   for (const line of stage6Report(multiples)) log(line);
   return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, multiples };
 }

@@ -4,7 +4,7 @@
       "pairs_total": 21191,
       "pairs_with_orbit": 3980,
       "pairs_with_inclination": 3379,
-      "pairs_inner_of_hierarchy": 2431
+      "pairs_inner_of_hierarchy": 2430
     },
     "runtime-pairs": {
       "runtime-pairs.emitted": 18004,

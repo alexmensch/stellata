@@ -30,7 +30,7 @@ scripts/catalog/distance/
   gaia-distrust.ts (+ test)       `gaiaHas5pSolution`, `gaiaRowIs2p`,
                                   `gaia5pUnreliable` (with its RUWE and
                                   ipd_frac_multi_peak thresholds, which the
-                                  coherence anchor grade and the binaries'
+                                  anchor grade and the binaries'
                                   Stage 3 reuse) and
                                   `isGaiaCatalogueBibcode` — one predicate per
                                   way this build refuses a Gaia value on a
@@ -290,7 +290,9 @@ guard this:
   Galaxy-wide), so a large above-escape population is almost all artifact —
   but these rows are KEPT (a proven escaper must survive) and counted
   `placement.velocity.above-escape`, pinned in build-counts so the artifact tail stays
-  visible. A drift forces review; a proven genuine escaper gets whitelisted
+  visible. The count is the walk's: system distance coherence scales the
+  velocity of a record it moves, and refuses only a move past the ceiling
+  ([System distance coherence](../multiplicity/README.md#system-distance-coherence)). A drift forces review; a proven genuine escaper gets whitelisted
   rather than silently dropped. Finer per-row PM-S/N + RV-sanity filtering
   is future work (`stellata`-tracked).
 

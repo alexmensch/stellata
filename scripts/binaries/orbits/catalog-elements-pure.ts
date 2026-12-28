@@ -36,9 +36,9 @@ export function orb6PeriodDays(entry: Orb6Entry): number | null {
   return Object.hasOwn(ORB6_PERIOD_DAYS, entry.pUnit) ? ORB6_PERIOD_DAYS[entry.pUnit](entry.pVal) : null;
 }
 
-function orb6SemimajorAu(entry: Orb6Entry, plxMas: number | null): number | null {
-  if (entry.aVal === null || plxMas === null || plxMas <= 0) return null;
-  return Object.hasOwn(ORB6_A_MAS, entry.aUnit) ? ORB6_A_MAS[entry.aUnit](entry.aVal) / plxMas : null;
+function orb6SemimajorAu(entry: Orb6Entry, distPc: number | null): number | null {
+  if (entry.aVal === null || distPc === null) return null;
+  return Object.hasOwn(ORB6_A_MAS, entry.aUnit) ? (ORB6_A_MAS[entry.aUnit](entry.aVal) / 1000.0) * distPc : null;
 }
 
 /** `d` truncated JD, `m` MJD, `y` a year (README.md#year-form-epochs) — or, when that reading is
@@ -81,15 +81,15 @@ export function orb6OffsetAt(entry: Orb6Entry, jd: number): MeasuredOffset | nul
   };
 }
 
-/** Null only for a period no unit reads; a missing T0 or parallax leaves its fields null. */
-export function orb6ToCanonicalElements(entry: Orb6Entry, plxMas: number | null): OrbitElements | null {
+/** Null only for a period no unit reads; a missing T0 or distance leaves its fields null. */
+export function orb6ToCanonicalElements(entry: Orb6Entry, distPc: number | null): OrbitElements | null {
   const pDays = orb6PeriodDays(entry);
   if (pDays === null) return null;
   return {
     pDays,
     tJd: orb6T0Jd(entry),
     e: entry.e,
-    a: measuredA(orb6SemimajorAu(entry, plxMas)),
+    a: measuredA(orb6SemimajorAu(entry, distPc)),
     iRad: degToRad(entry.iDeg),
     periastronRad: degToRad(entry.periastronDeg),
     nodeRad: degToRad(entry.nodeDeg),
@@ -97,15 +97,15 @@ export function orb6ToCanonicalElements(entry: Orb6Entry, plxMas: number | null)
   };
 }
 
-/** A spectroscopic row carries P, T, e and ω only; `a` needs the parallax. */
-export function mscToCanonicalElements(row: MscOrbitRow, plxMas: number | null): OrbitElements | null {
+/** A spectroscopic row carries P, T, e and ω only; `a` needs the distance. */
+export function mscToCanonicalElements(row: MscOrbitRow, distPc: number | null): OrbitElements | null {
   const pDays = mscPeriodDays(row);
   if (pDays === null) return null;
   return {
     pDays,
     tJd: mscT0Jd(row.t0),
     e: row.e,
-    a: measuredA(row.a?.of === 'relative' && plxMas !== null && plxMas > 0 ? (row.a.arcsec * 1000.0) / plxMas : null),
+    a: measuredA(row.a?.of === 'relative' && distPc !== null ? row.a.arcsec * distPc : null),
     iRad: degToRad(row.inclDeg),
     periastronRad: degToRad(row.longpDeg),
     nodeRad: degToRad(row.nodeDeg),

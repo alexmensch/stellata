@@ -229,7 +229,9 @@ notes, then weaker tests of distance, velocity and brightness. Only pairs
 judged genuinely bound are kept.
 
 The stars that are left together are put at one distance, the average of
-their agreeing parallaxes with the surest counting most. A companion keeps its
+their agreeing parallaxes with the surest counting most. Where only one
+measurement counts, that is the distance the catalogue would give its star
+alone. A companion keeps its
 own only where the measurements show it really is nearer or farther, as
 Proxima is.
 
@@ -364,9 +366,9 @@ Stefan-Boltzmann law, with white dwarfs special-cased.
 **Coherent systems.** Two members of a bound system carry
 independently measured distances whose noise is far larger than the
 system's true size, so a naive build renders famous binaries split
-visibly apart along the line of sight. Each system's most trustworthy
-member becomes the anchor and other members adopt its distance —
-unless a member's own parallax disagrees significantly, which is how
+visibly apart along the line of sight. Every star of a kept pair is drawn at
+the one distance the binaries build gave its system. A star keeps a depth of
+its own only where its separation on the sky can account for it, which is how
 genuinely measured depth (Alpha Centauri and Proxima) survives.
 
 **Missing companions.** Thousands of well-known companions — Sirius B,

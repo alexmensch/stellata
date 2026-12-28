@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { componentKey } from '../component-tokens-pure';
 import { allBut, system, WDS, type FixtureStar, type FixtureSystem } from './placement-fixture';
 import { closerSides, placeSystems, primaryPlacement } from './place-systems-pure';
-import { REAL_DEPTH_RATIO_MAX, type SystemPlacement } from './placement-pure';
+import { PRIMARY_PARALLAX_SN_MIN, REAL_DEPTH_RATIO_MAX, START_DISTANCE_RATIO_MAX, type SystemPlacement } from './placement-pure';
 
 const place = (s: FixtureSystem, ...rejected: readonly string[]) => placeSystems(s.systems, allBut(...rejected));
 const masOf = ({ components }: SystemPlacement, token: string): number | null => components.get(componentKey(WDS, token))?.parallax.parallaxMas ?? null;
@@ -20,6 +20,25 @@ describe('placeSystems: one distance', () => {
     expect(p.groups[0].outcome).toMatchObject({ kind: 'placed', refused: [{ component: 'A' }] });
   });
 
+  it('starts only from a star within START_DISTANCE_RATIO_MAX of the primary\'s own distance (13490-4229)', () => {
+    const at = (ratio: number, error = 1) => masOf(place(system(['AB'], { A: { mas: 33, error }, B: { mas: 33 / ratio, error: 0.02 } })), 'A');
+    expect(at(START_DISTANCE_RATIO_MAX * 1.01)).toBe(33);
+    expect(at(1 / (START_DISTANCE_RATIO_MAX * 1.01))).toBe(33);
+    expect(at(START_DISTANCE_RATIO_MAX * 0.99)).toBe(33 / (START_DISTANCE_RATIO_MAX * 0.99));
+    expect(at(10, 33 / PRIMARY_PARALLAX_SN_MIN)).toBe(33);
+    expect(at(10, 33 / (PRIMARY_PARALLAX_SN_MIN * 0.99))).toBe(3.3);
+  });
+
+  it('still averages in a star past that ratio which the primary\'s error allows', () => {
+    const p = place(system(['AB'], { A: { mas: 10, error: 1.8 }, B: { mas: 5, error: 0.02 } }));
+    expect(masOf(p, 'A')).toBeCloseTo(5, 2);
+    expect(p.groups[0].outcome).toMatchObject({ refused: [] });
+  });
+
+  it('holds no star to a primary\'s borrowed parallax', () => {
+    expect(masOf(place(system(['AB'], { A: { mas: 33, borrowed: true }, B: { mas: 2, error: 0.02 } })), 'A')).toBe(2);
+  });
+
   it('lets a disturbed fit that agrees outweigh a coarse one it joins (GJ 1245)', () => {
     const p = place(system(['AB'], { A: { mas: 212, error: 4.3 }, B: { mas: 214.5745, error: 0.0476, disturbed: true } }));
     expect(masOf(p, 'A')).toBeCloseTo(214.574, 3);
@@ -28,6 +47,15 @@ describe('placeSystems: one distance', () => {
   it('never lets a borrowed parallax outrank a star\'s own fit (06422+5038)', () => {
     const p = place(system(['AB'], { A: { mas: 1.7, error: 0.05, disturbed: true }, B: { mas: 11.7, error: 0.01, borrowed: true } }));
     expect(masOf(p, 'B')).toBe(1.7);
+  });
+
+  it('compares two Gaia parallaxes on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
+    const eclLatDeg = -38.73;
+    const p = place(system(['AB'], {
+      A: { mas: 8.9169, error: 0.0285, calibratedOn: { gMag: 5.859436, eclLatDeg } },
+      B: { mas: 9.002, error: 0.017, calibratedOn: { gMag: 11.809315, eclLatDeg } },
+    }));
+    expect(p.groups[0].outcome).toMatchObject({ refused: [], from: [expect.anything(), expect.anything()] });
   });
 
   it('counts one measurement two components share once', () => {
@@ -46,6 +74,31 @@ describe('placeSystems: one distance', () => {
   it('leaves a component its pair rejected at its own distance, and a companion of that one with it', () => {
     const p = place(system(['AB', 'AC', 'CD'], { A: { mas: 100 }, C: { mas: 2 } }), 'AC');
     expect(['A', 'B', 'C', 'D'].map((t) => masOf(p, t))).toEqual([100, 100, 2, 2]);
+  });
+});
+
+describe('placeSystems: parallax to distance', () => {
+  const pcOf = ({ components }: SystemPlacement, token: string) => components.get(componentKey(WDS, token))?.distPc ?? null;
+  const measuredA = { A: { mas: 10, error: 1, posteriorPc: 90 } };
+
+  it('draws a system resting on one Gaia parallax at that star\'s posterior, the parallax kept as measured', () => {
+    const p = place(system(['AB'], measuredA));
+    expect([pcOf(p, 'A'), pcOf(p, 'B'), masOf(p, 'B')]).toEqual([90, 90, 10]);
+  });
+
+  it('inverts the mean of several, whatever each one\'s posterior', () => {
+    const p = place(system(['AB'], { ...measuredA, B: { mas: 10, error: 1, posteriorPc: 80 } }));
+    expect(pcOf(p, 'A')).toBe(100);
+  });
+
+  it('reads the posterior of the star that placed it, not of one left out', () => {
+    expect(pcOf(place(system(['AB'], { A: { mas: 10, error: 0.1, posteriorPc: 90 }, B: { mas: 8, error: 0.2, posteriorPc: 120 } })), 'B')).toBe(90);
+  });
+
+  it('puts a star its pair rejected, and the first round\'s systems, at their own star\'s', () => {
+    const s = system(['AB', 'AC'], { ...measuredA, C: { mas: 2, posteriorPc: 450 } });
+    expect(pcOf(place(s, 'AC'), 'C')).toBe(450);
+    expect(pcOf(primaryPlacement(s.systems), 'C')).toBe(90);
   });
 });
 

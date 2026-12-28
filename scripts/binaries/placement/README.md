@@ -20,6 +20,9 @@ scripts/binaries/placement/
                                   primaryPlacement, the first round's.
   system-groups-pure.ts (+ test)  The links that hold a group together
                                   (#groups), and its primary's tokens.
+  distance-alone-pure.ts (+ test) distanceAlone, the distance one star's own
+                                  parallax gives it (#parallax-to-distance),
+                                  and chosenGaiaSource.
   star-measurements-pure.ts       starMeasurements: every parallax and motion
                                   on file for one component
                                   (#what-counts-as-a-measurement).
@@ -32,6 +35,7 @@ scripts/binaries/placement/
                                   (#system-placement-lineage).
   placement-fixture.ts            Test-only: a system from the parallaxes,
                                   places and verdicts a test names.
+  posterior-fixture.ts            Test-only: a Bailer-Jones index.
 ```
 
 ## Groups
@@ -66,16 +70,25 @@ solution refitting it or not: the row's parallax is still the single-star one.
 A parallax reached only through an AT-HYG position match is **borrowed**: it is
 another catalogue entry's, matched by place. It ranks behind every one the
 members' own identifiers reach, so it can join a mean but never outrank a
-star's own fit (06422+5038 A, 587.6 pc, against a match's 85.2).
+star's own fit (06422+5038 A, 588.3 pc, against a match's 85.2).
 
 ## One distance
 
 1. Each star is its Stage 3 parallax. The distance starts from the best of
    them: sound, then disturbed, then borrowed, and within each the smallest error. It need not be
    the primary's, which is often the disturbed one (HIP 19206: 22.40 ± 0.41 mas
-   flagged, against its companion's clean 28.11 ± 0.02).
+   flagged, against its companion's clean 28.11 ± 0.02). But where the primary
+   measures its own parallax, not a borrowed one, at `PRIMARY_PARALLAX_SN_MIN`
+   (5) σ or better, only a star within `START_DISTANCE_RATIO_MAX` (1.5) times
+   its distance may start: a background star Stage 5 keeps often has the
+   smallest error, and would carry the system off (13490-4229 A, 24.6 pc,
+   to C's 88.5). Of 128 El-Badry pairs whose parallaxes disagree by 3σ or more,
+   one differs by over 1.5 times (1.55). A star past the ratio still joins by
+   step 2 where the primary's error allows it: five groups sit over 1.5 times
+   from a primary measured at 5 to 6σ.
 2. Every other star joins, best first, if it is within 3σ of **each** star
-   already in. Agreeing with the first alone lets in two that contradict each
+   already in, two Gaia parallaxes on their common calibration footing
+   ([Comparing two rows](/scripts/catalog/distance/gaia-calibration/README.md#comparing-two-rows)). Agreeing with the first alone lets in two that contradict each
    other, and pulls the mean tens of σ off both.
 3. The joined stars' other measurements join by the same test. A star whose
    best parallax was left out brings none: Proxima's V/70A value agrees with
@@ -87,7 +100,7 @@ star's own fit (06422+5038 A, 587.6 pc, against a match's 85.2).
 proper motion on its first component, that component's parts or a blend it leads,
 nothing shows that a measured companion belongs to it. Members with a parallax
 keep their own; the others are not drawn (04295+2617, whose D is a background
-star at 1,217 pc).
+star at 1,223 pc).
 
 A placement also says whether any **sound** parallax is among those it rests on
 (`basis`). Stage 5's separation limit reads a lent distance only where one is.
@@ -96,6 +109,27 @@ The group's motion is the same kind of mean, over the Gaia and HIP2 proper
 motions, two agreeing when they differ by no more than 3σ plus the fastest
 orbit two stars their distance apart could have. It is read only for a
 component that states none.
+
+## Parallax to distance
+
+A `ComponentPlacement` carries both what was measured (`parallax`) and where
+that puts it (`distPc`). Stage 5 weighs parallaxes against their errors, so it
+reads the first; Stage 4 sizes an orbit and Stage 6 draws on the second.
+
+- **A group resting on one parallax sits where the catalogue puts that star
+  alone** (`distanceAlone`): a Gaia one at its Bailer-Jones posterior, a member
+  of the Large Magellanic Cloud at the Cloud's distance, both by the
+  catalogue's own `refineDistance`
+  ([Multi-layer distance refinement](/scripts/catalog/distance/refinement/README.md#multi-layer-distance-refinement)).
+  HD 269154 (05127-6716) is drawn at 49,594 pc; its 1/parallax is 65,103, past
+  `MAX_DIST_PC`.
+- **A mean of several is inverted.** No published posterior treats an average,
+  so a weak one keeps the bias of 1/parallax.
+
+Of <!-- count:build-binaries/system-placement.placed -->12,909<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
+distance (2026-12-28); the inversion would put 411 of them over 1 % off, 58
+over 10 %. A Gaia parallax with no posterior on file stops the build, naming
+the source: the pull covers every source this step reads.
 
 ## Real depth
 
@@ -143,7 +177,7 @@ A row is keyed on a component's row in the first pair naming it
 
 | Code | Written for |
 | --- | --- |
-| `system-placement.placed` | each group of two or more with a distance: its components, parallax and error, the rows averaged as evidence |
+| `system-placement.placed` | each group of two or more with a distance: its components, parallax and error, its distance (`pc`) and the route to it (`pc_via`: `inversion`, `bailer_jones`, `lmc_kinematic`), the rows averaged and any posterior as evidence |
 | `system-placement.apart` | each group real depth sets off from its system, the same fields |
 | `system-placement.unplaced.primary-unmeasured` / `.nothing-measured` | each group with no distance |
 | `system-placement.left-out` | each component whose parallax disagrees with the distance it is drawn at, beside the group's |
@@ -151,5 +185,5 @@ A row is keyed on a component's row in the first pair naming it
 
 A star Stage 5 rejected is an optical pair, in the `pairs` stage.
 
-`SYSTEM_PLACEMENT_LINEAGE_BUDGET` pins 1.5 MB and 2 s: 34,454 rows came to
-725,977 bytes gzipped in 135 ms (2026-12-28).
+`SYSTEM_PLACEMENT_LINEAGE_BUDGET` pins 1.5 MB and 2 s: 34,387 rows came to
+872,712 bytes gzipped, written in 282 ms (2026-12-28).

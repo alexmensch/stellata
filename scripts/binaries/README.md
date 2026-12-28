@@ -267,7 +267,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
    (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
    cross-IDs + SIMBAD per-component spectra + the MSC + El-Badry 2021's
-   wide binaries. Emits
+   wide binaries + the Bailer-Jones posteriors. Emits
    `data/binaries/multiples.tsv` — two rows per kept physical pair, plus
    standalone rows for SIMBAD-known WDS components the pair walk didn't
    reach — with the binding-integrity verdicts

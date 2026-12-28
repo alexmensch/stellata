@@ -48,7 +48,6 @@ const ALLOWED: Record<string, string> = {
   'proper motion | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
   'parallax | scripts/catalog/distance/parallax/parallax-cascade.ts': 'the shared order',
   'parallax | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
-  'parallax | scripts/catalog/multiplicity/system-coherence.ts': 'grades which member anchors a system, not which source measures a star',
   'V | scripts/catalog/photometry/v-magnitude-pure.ts': 'the shared order',
   'V | scripts/catalog/membership/binding/binding-evidence.ts': IDENTITY,
   'spectral type | scripts/catalog/spectral/spectral-resolve.ts': 'the shared order',

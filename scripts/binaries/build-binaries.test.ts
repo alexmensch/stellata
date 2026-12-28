@@ -29,6 +29,7 @@ import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velo
 import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
+import { LMC_DISTANCE_PC } from '../catalog/distance/refinement/distance-overrides-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
@@ -185,8 +186,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   });
 
   it('gives no distance to a system whose primary nothing measures; a member with its own keeps it', () => {
-    expect([...distancesOf('04295+2617')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['A', null], ['D', '1217.3']]);
-    expect([...distancesOf('09279+3128')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['AB', null], ['C', '502.2']]);
+    expect([...distancesOf('04295+2617')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['A', null], ['D', '1222.9']]);
+    expect([...distancesOf('09279+3128')].map(([c, pc]) => [c, pc?.toFixed(1) ?? null])).toEqual([['AB', null], ['C', '501.5']]);
   });
 
   it('keeps the depth Proxima, Fomalhaut and AT Mic measure, and the distance the companions of each share', () => {
@@ -309,7 +310,15 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   });
 
   it('places no system on a parallax borrowed over a star\'s own (06422+5038 A, 18277+1918 A)', () => {
-    expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['587.6', '138.0']);
+    expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['588.3', '138.0']);
+  });
+
+  it('starts no system from a star far off its primary\'s own distance (13490-4229)', () => {
+    expect(['A', 'B', 'C'].map((c) => distancesOf('13490-4229').get(c)?.toFixed(2))).toEqual(['24.62', '24.62', '24.62']);
+  });
+
+  it('draws a system resting on one star of the Large Magellanic Cloud at the Cloud (HD 269154)', () => {
+    expect(['A', 'B'].map((c) => distancesOf('05127-6716').get(c))).toEqual([LMC_DISTANCE_PC, LMC_DISTANCE_PC]);
   });
 
   it('ships each named orbit the mass ratio its own source states', () => {

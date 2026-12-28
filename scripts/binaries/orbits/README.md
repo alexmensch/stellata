@@ -63,9 +63,10 @@ candidate below the winner being `outranked` unweighed.
 
 `attachStage4` gathers each pair's candidates: its ORB6 rows by (WDS id,
 components field), its MSC rows by its tokens with the secondary's WDS
-truncation re-anchored (`canonicalCompLetter`), and the parallax its primary is
-placed at, else its secondary's ([System placement](../placement/README.md)): the
-distance the pair is drawn at, so ORB6's and the MSC's angular `a` convert to AU on it
+truncation re-anchored (`canonicalCompLetter`), and the distance its primary is
+placed at, else its secondary's
+([Parallax to distance](../placement/README.md#parallax-to-distance)): the one
+the pair is drawn at, so ORB6's and the MSC's angular `a` convert to AU on it
 (ψ Ser Ba,Bb's 0.127″ at 14.8 pc) and the NSS separation gate projects ρ on
 it. An a past the Kepler bound for `MAX_SYSTEM_MASS_MSUN` at its period
 is withheld, the rest of the orbit kept: the elements' `a` turns from

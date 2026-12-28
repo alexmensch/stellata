@@ -1,5 +1,6 @@
 // Stages 4 and 5 run at a placement, and the placement read off the pairs they keep, until they keep the same ones. See README.md#settling.
 
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
 import { pairLabel } from '../build-log-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
@@ -55,8 +56,8 @@ export interface StagesAtPlacement {
   readonly kept: ReadonlySet<DecomposedPair>;
 }
 
-export function settleSystems(stage3: Stage3Result, reference: ReferenceCatalogs, reads: Stage5Reads): Settled<StagesAtPlacement> {
-  return settle(systemStars(stage3, reference.indices), (round) => {
+export function settleSystems(stage3: Stage3Result, reference: ReferenceCatalogs, reads: Stage5Reads, bailerJones: BailerJonesIndex): Settled<StagesAtPlacement> {
+  return settle(systemStars(stage3, reference.indices, bailerJones), (round) => {
     const orbits = attachStage4(stage3, reference, round.placement);
     const optical = attachStage5(stage3, orbits, round, reads);
     return { orbits, optical, kept: new Set(stage3.pairs.filter((p) => keeps(optical.optical.get(p)!))) };

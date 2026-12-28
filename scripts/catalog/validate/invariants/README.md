@@ -120,7 +120,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->25<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->24<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -210,11 +210,11 @@ listing moves it to a secondary.
     two members' distance difference: d·(sec θ − 1) for the drawn sky angle
     θ (`placementSpreadPc`), the spread between placing a companion on the
     sphere and on the tangent plane at the primary's distance, plus: a secondary
-    with its own parallax gets `COHERENCE_RADIAL_SIGMA` times the pair's
+    with its own parallax gets `RADIAL_SEPARATION_SIGMA` times the pair's
     combined own-parallax distance error (`wds.depth`), read from
     `build/own-distance-errors.tsv`, which `build:catalog` writes for every
     record ([A record's own parallax](../../distance/parallax/README.md#a-records-own-parallax));
-    a primary with none contributes nothing, as in coherence; a secondary
+    a primary with none contributes nothing; a secondary
     with none has no measured depth and gets float32 only
     (`wds.depth-unmeasured`). A pair-end record the file lacks throws.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
@@ -238,13 +238,11 @@ one space velocity, plus orbital motion.
   by more than the errors plus the orbital speed its separation allows.
 - **Reads:** `catalog.bin` (positions, proper motions, radial velocities),
   `multiples.tsv` (membership).
-- **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
-  `anchor-unplaced` stay as tripwires. Coherence's
-  `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->831<!-- /count -->
-  members kept at their own distance) is a
-  tally of a decision, not a violation; its members are the first candidates
-  this count measures.
+- **Folds in:** coherence draws each pair's records at the distance their
+  `multiples.tsv` rows state
+  ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)),
+  so the first candidates this count measures are the parallaxes the placement
+  leaves out (`system-placement.left-out`).
 - **Test bead:** `stellata-hooj.62.7`.
 - **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
   source).

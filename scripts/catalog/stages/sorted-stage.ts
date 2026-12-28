@@ -44,8 +44,8 @@ export interface SortedPassInputs {
   readonly multiplesRows: readonly MultiplesTsvRow[];
   readonly synthGaiaBridges: ReadonlyMap<string, string>;
   readonly simbadSpectral: ReadStarsInputs['simbadSpectral'];
-  /** Records coherence snapped or promotion re-curated onto their anchor's distance. */
-  readonly anchorMoved: ReadonlySet<NamedStar>;
+  /** Records coherence moved onto their system's distance or promotion re-curated onto their anchor's. */
+  readonly movedRecords: ReadonlySet<NamedStar>;
   readonly stepInputs: FileHashes;
 }
 
@@ -99,7 +99,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   );
   const systems = buildSystemMembership({
     records, multiplicityStatus: statuses.status, wdsPairs: resolvedPairs, doubles,
-    geometricPairs: binaries.mutual, lentDistance: lentDistanceRecords(records, inputs.anchorMoved),
+    geometricPairs: binaries.mutual, lentDistance: lentDistanceRecords(records, inputs.movedRecords),
   });
   console.log(`  ${systemMembershipSummary(systems.counts)}`);
   const multiplicity: MultiplicityCounts = {

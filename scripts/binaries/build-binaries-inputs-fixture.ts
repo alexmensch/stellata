@@ -1,4 +1,5 @@
 // Test-only: every committed input a full runStages reads, for the suites that run it.
+import { BAILER_JONES } from '../catalog/distance/refinement/bailer-jones-source';
 import { GAIA_HIP_XMATCH } from '../catalog/parse/gaia-hip-xmatch-source';
 import { GAIA_TYC_XMATCH } from '../catalog/parse/gaia-tyc-xmatch-source';
 import { GAIA_NSS } from '../catalog/sources/gaia-nss-source';
@@ -22,5 +23,5 @@ export const BUILD_BINARIES_INPUTS = [
   WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
   MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
   ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
-  WIDE_BINARIES,
+  WIDE_BINARIES, BAILER_JONES,
 ];

@@ -4,7 +4,6 @@ import { invariantViolations } from '../../catalog/lineage/invariants/lineage-in
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
 import type { Orb6Entry } from '../../wds/wds-pure';
-import { measured } from '../astrometry/astrometry-fixture';
 import { mscOrbit } from '../load/load-fixture';
 import type { MscOrbitRow } from '../load/msc-pure';
 import { decomposed } from '../resolve/resolve-fixture';
@@ -30,8 +29,7 @@ function stage4(...cases: readonly PairCase[]): Stage4Result {
       primary: { gaiaSourceId: c.nss ? '42' : null, hip: 7 },
       secondary: { gaiaSourceId: null },
     });
-    const a = measured();
-    decisions.set(p, selectOrbit(p, { orb6: c.orb6 ?? [], msc: c.msc ?? [], parallaxMas: a.parallaxMas }, srcToNss));
+    decisions.set(p, selectOrbit(p, { orb6: c.orb6 ?? [], msc: c.msc ?? [], distPc: 100 }, srcToNss));
   }
   return { decisions };
 }

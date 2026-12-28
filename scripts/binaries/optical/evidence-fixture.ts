@@ -11,6 +11,7 @@ import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import type { OrbitViaOnFile } from '../multiples-record-pure';
 import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import { posteriors } from '../placement/posterior-fixture';
 import { starMeasurements } from '../placement/star-measurements-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import { NO_ORBIT } from '../orbits/select-orbit-pure';
@@ -57,7 +58,7 @@ const ELEMENTS: OrbitElements = {
   pDays: null, tJd: null, e: null, a: measuredA(null), iRad: null, periastronRad: null, nodeRad: null, q: null,
 };
 
-const readingOf = (c: ResolvedComponent, a: ComponentAstrometry, ix: IdentifierIndices) => (a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, ix).best);
+const readingOf = (c: ResolvedComponent, a: ComponentAstrometry, ix: IdentifierIndices) => (a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, ix, posteriors()).best);
 
 export function evidence(c: Case = {}): PairEvidence {
   const pair = c.pair ?? wdsPair({ notes: c.notes ?? '    ', magPri: c.magPri ?? null, magSec: c.magSec ?? null, rhoLast: c.rhoLast === undefined ? 5.0 : c.rhoLast });

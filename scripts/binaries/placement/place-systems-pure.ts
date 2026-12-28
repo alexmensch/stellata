@@ -2,6 +2,8 @@
 
 import { ARCSEC_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
+import { parallaxSignalToNoise } from '../../catalog/cited-parallax';
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { addTo, groupBy } from '../../util/map-buckets-pure';
 import { comparedParallaxes } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
@@ -14,7 +16,8 @@ import { RADIAL_SEPARATION_SIGMA, sigmaApart } from '../optical/separation-pure'
 import type { DecomposedPair } from '../resolve/components-pure';
 import { unitChordSq } from '../sky-geometry-pure';
 import { agreeingSet, compareReadings, weightedMean } from './agreement-pure';
-import { pairTokens, REAL_DEPTH_RATIO_MAX, type ComponentPlacement, type PairReadings, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
+import { pairTokens, PRIMARY_PARALLAX_SN_MIN, REAL_DEPTH_RATIO_MAX, START_DISTANCE_RATIO_MAX, type ComponentPlacement, type PairReadings, type PairSides, type PlacedGroup, type RefusedMeasurement, type SystemPlacement } from './placement-pure';
+import { inverted, type PlacedDistance } from './distance-alone-pure';
 import { starMeasurements, type MotionReading, type ParallaxReading, type StarMeasurements } from './star-measurements-pure';
 import { linkedGroups, primaryTokens, reached, systemLinks, type Links, type Tokens } from './system-groups-pure';
 
@@ -26,7 +29,7 @@ export interface SystemStars {
   readonly measured: MeasuredSystem;
 }
 
-export function systemStars({ pairs, astrometry }: Pick<Stage3Result, 'pairs' | 'astrometry'>, indices: IdentifierIndices): ReadonlyMap<string, SystemStars> {
+export function systemStars({ pairs, astrometry }: Pick<Stage3Result, 'pairs' | 'astrometry'>, indices: IdentifierIndices, bailerJones: BailerJonesIndex): ReadonlyMap<string, SystemStars> {
   return new Map([...groupBy(pairs, (p) => p.pair.wdsId)].map(([wdsId, own]) => {
     const measured = new Map<string, StarMeasurements>();
     for (const p of own) {
@@ -34,7 +37,7 @@ export function systemStars({ pairs, astrometry }: Pick<Stage3Result, 'pairs' | 
       const [pTok, sTok] = pairTokens(p);
       for (const [token, component, a] of [[pTok, p.primary, primary], [sTok, p.secondary, secondary]] as const) {
         if (a.astrometryVia === 'unresolved' || measured.get(token)?.best != null) continue;
-        const star = starMeasurements(component, a, indices);
+        const star = starMeasurements(component, a, indices, bailerJones);
         if (star.best !== null || !measured.has(token)) measured.set(token, star);
       }
     }
@@ -77,6 +80,19 @@ function groupMotion(tokens: readonly string[], measured: MeasuredSystem, parall
   return { pmraMasyr: mean((pm) => pm.pmraMasyr), pmdecMasyr: mean((pm) => pm.pmdecMasyr) };
 }
 
+const bestMeasured = <S extends { readonly best: ParallaxReading }>(stars: readonly S[]): S => stars.reduce((a, b) => (compareReadings(b.best, a.best) < 0 ? b : a));
+
+/** The star whose parallax the group's distance starts from: README.md#one-distance */
+function startingStar<S extends { readonly token: string; readonly best: ParallaxReading }>(tokens: Tokens, stars: readonly S[]): S {
+  const primary = primaryTokens(tokens);
+  const own = stars.filter((s) => primary.includes(s.token) && s.best.standing !== 'borrowed');
+  if (own.length === 0) return bestMeasured(stars);
+  const { parallaxMas, parallaxErrorMas } = bestMeasured(own).best.value;
+  const sn = parallaxSignalToNoise(parallaxMas, parallaxErrorMas);
+  if (sn === null || sn < PRIMARY_PARALLAX_SN_MIN) return bestMeasured(stars);
+  return bestMeasured(stars.filter(({ best: { value } }) => Math.max(value.parallaxMas / parallaxMas, parallaxMas / value.parallaxMas) <= START_DISTANCE_RATIO_MAX));
+}
+
 interface Placing {
   readonly wdsId: string;
   readonly measured: MeasuredSystem;
@@ -88,9 +104,12 @@ interface Placing {
 
 const basisOf = (readings: readonly ParallaxReading[]): ComponentPlacement['basis'] => (readings.some((r) => r.standing === 'sound') ? 'sound' : 'unsound');
 
-function put({ wdsId, measured, components }: Placing, tokens: readonly string[], parallax: Parallax, readings: readonly ParallaxReading[]): void {
+/** README.md#parallax-to-distance */
+const distanceOf = (parallax: Parallax, [first, ...others]: readonly [ParallaxReading, ...ParallaxReading[]]): PlacedDistance => (others.length === 0 ? first.alone() : inverted(parallax));
+
+function put({ wdsId, measured, components }: Placing, tokens: readonly string[], parallax: Parallax, { distPc }: PlacedDistance, readings: readonly ParallaxReading[]): void {
   const direction = tokens.flatMap((t) => measured.get(t) ?? [])[0].direction;
-  const placement: ComponentPlacement = { parallax, basis: basisOf(readings), pm: groupMotion(tokens, measured, parallax), direction };
+  const placement: ComponentPlacement = { parallax, distPc, basis: basisOf(readings), pm: groupMotion(tokens, measured, parallax), direction };
   for (const t of tokens) components.set(componentKey(wdsId, t), placement);
 }
 
@@ -103,7 +122,7 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   });
   const shared = sharedReadings(measuring);
   const stars = measuring.map((s) => ({ ...s, best: shared(s.best), parallaxes: s.parallaxes.map(shared) }));
-  const start = stars.reduce((a, b) => (compareReadings(b.best, a.best) < 0 ? b : a));
+  const start = startingStar(tokens, stars);
   const bests = agreeingSet([start.best], stars.map((s) => s.best), agree);
   const agreed = new Set(bests);
   const members = stars.filter((s) => agreed.has(s.best));
@@ -118,11 +137,12 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   const near = reached(members.map((s) => s.token), links, together);
   const nearTokens = tokens.filter((t) => near.has(t));
 
-  put(placing, nearTokens, parallax, taken);
+  const distance = distanceOf(parallax, taken);
+  put(placing, nearTokens, parallax, distance, taken);
   if (tokens.length > 1 || kind === 'apart') {
     const left: RefusedMeasurement[] = refused.filter((s) => near.has(s.token)).map((s) => ({ component: s.token, parallax: s.best.value, ref: s.best.ref }));
     const [first, ...rest] = taken.map((r) => r.ref);
-    groups.push({ wdsId, components: nearTokens, outcome: { kind, parallax, from: [first, ...rest], refused: left } });
+    groups.push({ wdsId, components: nearTokens, outcome: { kind, parallax, distance, from: [first, ...rest], refused: left } });
   }
   if (apart.length === 0) return;
   const joined = new Map([...links].map(([t, to]) => [t, new Set(to)]));
@@ -138,8 +158,8 @@ function placeSystem(placing: Placing, pairs: readonly DecomposedPair[], keeps: 
   for (const tokens of linkedGroups(links.keys(), links)) {
     const withParallax = tokens.filter((t) => measured.get(t)?.best != null);
     for (const t of withParallax) {
-      const best = measured.get(t)!.best!;
-      put(placing, [t], best.value, [best]);
+      const own = measured.get(t)!.best!;
+      put(placing, [t], own.value, own.alone(), [own]);
     }
     if (tokens.length === 1) continue;
     if (withParallax.length > 0 && (unmeasuredPrimary === 'placed' || primaryTokens(tokens).some((t) => measuresAny(measured.get(t))))) {
@@ -194,10 +214,13 @@ export function primaryPlacement(systems: ReadonlyMap<string, SystemStars>): Sys
   const primaries = new Map<string, ComponentPlacement>();
   for (const [wdsId, { pairs, measured }] of systems) {
     const tokens = systemTokens(pairs);
-    const own = primaryTokens(tokens).flatMap((t) => measured.get(t) ?? []).filter((s) => s.best !== null);
+    const own = primaryTokens(tokens).flatMap((t) => {
+      const star = measured.get(t);
+      return star === undefined || star.best === null ? [] : [{ ...star, best: star.best }];
+    });
     if (own.length === 0) continue;
-    const { best, statedPm, direction } = own.reduce((a, b) => (compareReadings(b.best!, a.best!) < 0 ? b : a));
-    const placement: ComponentPlacement = { parallax: best!.value, basis: basisOf([best!]), pm: statedPm, direction };
+    const { best: reading, statedPm, direction } = bestMeasured(own);
+    const placement: ComponentPlacement = { parallax: reading.value, distPc: reading.alone().distPc, basis: basisOf([reading]), pm: statedPm, direction };
     primaries.set(wdsId, placement);
     for (const t of tokens) components.set(componentKey(wdsId, t), placement);
   }

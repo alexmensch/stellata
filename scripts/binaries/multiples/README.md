@@ -85,8 +85,9 @@ position. Directions are advanced to `CATALOG_SCENE_EPOCH`
 (`/src/catalog-format/record/catalog-pure.ts`) first (`sceneDirection`).
 
 A SIMBAD-known component no kept pair emits is drawn at its group's distance; else
-at its own parallax; else, where no pair row names it, at its system's primary's
-(`standalonePlacement`).
+at the one its own parallax gives it
+([Parallax to distance](../placement/README.md#parallax-to-distance)); else, where
+no pair row names it, at its system's primary's (`standalonePlacement`).
 
 ## Photometry
 

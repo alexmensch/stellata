@@ -2,7 +2,7 @@
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
-import { decimalParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { decimalParam, enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
@@ -14,6 +14,7 @@ import { keeps } from '../optical/witnesses-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { SYSTEM_PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
+import { DISTANCE_LAYERS } from '../../catalog/distance/refinement/distance-overrides-pure';
 import { pairTokens, REAL_DEPTH_RATIO_MAX, UNPLACED_REASONS, type SystemPlacement, type UnplacedReason } from './placement-pure';
 
 export const SYSTEM_PLACEMENT_LINEAGE_BUDGET = { gzipBytes: 1_500_000, writeMs: 2_000 };
@@ -26,16 +27,18 @@ const UNPLACED_TEXT: Record<UnplacedReason, string> = {
 const PARALLAX_PARAM_DECIMALS = 4;
 const MAS = decimalParam(PARALLAX_PARAM_DECIMALS);
 const PARALLAX_PARAMS = { mas: MAS, error_mas: optional(MAS) };
+const PC_PARAM_DECIMALS = 4;
+const DISTANCE_PARAMS = { pc: decimalParam(PC_PARAM_DECIMALS), pc_via: enumParam(DISTANCE_LAYERS) };
 const GROUP_PARAMS = { components: textParam() };
 
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
   placed: withParams(
-    outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes.'),
-    { ...GROUP_PARAMS, ...PARALLAX_PARAMS },
+    outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes, inverted, or where only one counts, the distance the catalogue gives that star alone (pc_via).'),
+    { ...GROUP_PARAMS, ...PARALLAX_PARAMS, ...DISTANCE_PARAMS },
   ),
   apart: withParams(
     outcomeCode(`Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
-    { ...GROUP_PARAMS, ...PARALLAX_PARAMS },
+    { ...GROUP_PARAMS, ...PARALLAX_PARAMS, ...DISTANCE_PARAMS },
   ),
   ...taggedCodes('unplaced.', UNPLACED_REASONS, (reason) => withParams(outcomeCode(`A group of components with no distance: ${UNPLACED_TEXT[reason]}`), GROUP_PARAMS)),
   'left-out': withParams(
@@ -105,7 +108,10 @@ export function* placementLineageRows(decisions: PlacementDecisions): Generator<
         yield stageRow(SYSTEM_PLACEMENT_CODES, key, `unplaced.${kebab(outcome.reason)}`, params, []);
         continue;
       }
-      yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, { ...params, ...parallaxParams(outcome.parallax) }, outcome.from.map(sourceRowRefText));
+      const { distance } = outcome;
+      yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, {
+        ...params, ...parallaxParams(outcome.parallax), pc: distance.distPc.toFixed(PC_PARAM_DECIMALS), pc_via: distance.via,
+      }, [...outcome.from, ...(distance.posterior === null ? [] : [distance.posterior])].map(sourceRowRefText));
       for (const r of outcome.refused) {
         yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...groupParallaxParams(outcome.parallax) }, [sourceRowRefText(r.ref)]);
       }
