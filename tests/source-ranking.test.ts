@@ -48,7 +48,6 @@ const ALLOWED: Record<string, string> = {
   'proper motion | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
   'parallax | scripts/catalog/distance/parallax/parallax-cascade.ts': 'the shared order',
   'parallax | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
-  'parallax | scripts/catalog/multiplicity/system-coherence.ts': 'grades which member anchors a system, not which source measures a star',
   'V | scripts/catalog/photometry/v-magnitude-pure.ts': 'the shared order',
   'V | scripts/catalog/membership/binding/binding-evidence.ts': IDENTITY,
   'spectral type | scripts/catalog/spectral/spectral-resolve.ts': 'the shared order',
@@ -57,6 +56,8 @@ const ALLOWED: Record<string, string> = {
   'V | scripts/binaries/load/indices-pure.ts': IDENTITY,
   'parallax | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
   'proper motion | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
+  'parallax | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system, starting from each star\'s by the shared order',
+  'proper motion | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system',
   'spectral type | scripts/binaries/components/component-spect-pure.ts': 'the component-letter types, then the shared order',
 };
 

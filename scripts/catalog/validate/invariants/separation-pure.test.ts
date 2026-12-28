@@ -6,7 +6,7 @@ import {
 import { keplerRelationParams, relationBaselineOffsetPc } from '../../../../src/catalog-format/binaries/kepler-relation';
 import { jdOfJulianYear } from '../../../../src/astro-core/precession';
 import { CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catalog-pure';
-import { COHERENCE_RADIAL_SIGMA } from '../../multiplicity/system-coherence';
+import { RADIAL_SEPARATION_SIGMA } from '../../../binaries/optical/separation-pure';
 import { WDS_SUMM_RHO_STEP_ARCSEC } from '../../../wds/wds-pure';
 import {
   offsetResolutionPc, placementSpreadPc, SEPARATION_REASONS, separationViolations, type PlacedRecord, type SeparationInputs, type WdsPair,
@@ -99,7 +99,7 @@ describe('rule 4, WDS pairs', () => {
 
   it('bounds the depth of a component with its own distance by 3 sigma of the pair\'s combined error', () => {
     const sigma = new Map([[1, 0.3], [2, 0.4]]);
-    const bound = COHERENCE_RADIAL_SIGMA * 0.5;
+    const bound = RADIAL_SEPARATION_SIGMA * 0.5;
     expect(run({ records: [PRIMARY, secondary(2, 5, 0.99 * bound)], wdsPairs: [wds(1, 5)], ownSigmaPc: sigma })).toEqual([]);
     expect(reasons({ records: [PRIMARY, secondary(2, 5, 1.01 * bound)], wdsPairs: [wds(1, 5)], ownSigmaPc: sigma }))
       .toEqual([SEPARATION_REASONS.wdsDepth]);

@@ -114,7 +114,7 @@ of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins 2.04 MB and 10 s. A CI run 
 
 ## Promotion's invariants
 
-`PROMOTION_INVARIANTS` ([Invariants](../../lineage/README.md#invariants)) name
+`PROMOTION_INVARIANTS` ([Invariants](../../lineage/invariants/README.md)) name
 the rows of each code a known defect produces, so a new one fails the build by
 name:
 

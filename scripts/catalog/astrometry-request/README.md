@@ -181,7 +181,7 @@ silently accepting bindings: the overlay through classic-ID lineage's
 `unweighed-no-pulled-row` invariant, which names each designation and source,
 and the derivation through membership lineage's
 `binding.unweighed-no-pulled-row` invariant, which names each record and
-source ([Invariants](../lineage/README.md#invariants)). Neither fires today. The pull holds 388,982 rows against the request's
+source ([Invariants](../lineage/invariants/README.md)). Neither fires today. The pull holds 388,982 rows against the request's
 388,984: 2 requested ids have no row, and both are reviewed bindings rather
 than candidates — the two DR2 ids of `data/athyg/stale_gaia_source_ids.tsv` SIMBAD
 holds no DR3 successor for ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).

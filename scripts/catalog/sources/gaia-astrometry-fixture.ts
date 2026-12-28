@@ -22,6 +22,8 @@ export function gaiaAstrometryRow(
     parallaxErrorMas: null,
     pmraMasyr: null,
     pmdecMasyr: null,
+    pmraErrorMasyr: null,
+    pmdecErrorMasyr: null,
     ruwe: null,
     ipdFracMultiPeak: null,
     gMag: null,

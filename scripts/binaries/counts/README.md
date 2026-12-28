@@ -14,7 +14,8 @@ them and nothing pins them.
 ```
 scripts/binaries/counts/
   binaries-counts.ts   binariesCounts, over the shell's StageResults, the
-                       component-binding and pairs stages' count blocks
+                       component-binding, system-placement and pairs
+                       stages' count blocks
                        and the resolve, astrometry and orbits stages'
                        folded keys.
 ```
@@ -46,10 +47,11 @@ the stages with a second argument that is `true` only when they are exactly
 `resolveCounts`, `astrometryCounts` and `orbitsCounts` return exactly once, so a key left out, invented or filed twice, or a stage outside the list,
 fails to compile, naming it.
 
-`SNAPSHOT_STAGES` is `BINARIES_STAGES` then the `component-binding` and
-`pairs` lineage stages, whose blocks are keyed on their reason codes:
+`SNAPSHOT_STAGES` is `BINARIES_STAGES` then the `component-binding`,
+`system-placement` and `pairs` lineage stages, whose blocks are keyed on their reason codes:
 `binariesCounts` takes each as the shell's `countedStageLineage` folded it
 from the stage's lines ([Binding lineage](../resolve/README.md#binding-lineage),
+[System-placement lineage](../placement/README.md#system-placement-lineage),
 [Pairs lineage](../README.md#pairs-lineage)), beside `filed`'s checked
 blocks. The `pairs` block is the one pin for the duplicate rows, the
 deferred blanks, every Stage 5 tag and disagreement and the position-less drops; no

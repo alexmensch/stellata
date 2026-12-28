@@ -34,8 +34,8 @@ import type { ConstellationAssignment } from '../parse/constellations/constellat
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
-import { isCoherenceAnchorGrade } from '../multiplicity/anchor-grade-pure';
-import { snapPhotometry } from '../multiplicity/system-coherence';
+import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
+import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
@@ -396,7 +396,7 @@ function ownFitFailsAnchorGrade(
     return false;
   }
   const g = gaiaAstrometry.get(star.gaiaSourceId);
-  return g !== undefined && !isCoherenceAnchorGrade(g);
+  return g !== undefined && !isAnchorGrade(g);
 }
 
 function isCuratedRecuration(
@@ -457,10 +457,13 @@ function recurateExistingMember(
     member.absmag = deExtinctCompanionAbsmag({ absmag, source }, avNew);
     const ci = companionCi(row, spectral, avNew);
     member.ci = ci.value;
+    member.ciObserved = companionCiIsObservedVia(ci.via);
     change = { pass: 'recurated', source, absmag: member.absmag, av: avNew, ci: ci.via };
   } else {
     if (dOld > 0 && dNew > 0) {
-      member.absmag = snapPhotometry(member.absmag, { pc: dOld, av: avOld }, { pc: dNew, av: avNew }).toAbsmag;
+      const held = heldPhotometry(member, { pc: dOld, av: avOld }, { pc: dNew, av: avNew });
+      member.absmag = held.absmag;
+      member.ci = held.ci;
     }
     change = {
       pass: 'recurated', source: 'held', absmag: member.absmag, fromPc: dOld, toPc: dNew, avFrom: avOld, avTo: avNew,
@@ -650,6 +653,7 @@ function promoteRow(
     x: position.x, y: position.y, z: position.z,
     vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
     absmag: photometry.absmag, ci: photometry.ci,
+    ciObserved: photometry.kind === 'lit' && companionCiIsObservedVia(photometry.brightness.ci),
     spectral: photometry.spectral.info,
     physicalRadius: photometry.physicalRadius,
     conIndex,

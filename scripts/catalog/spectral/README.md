@@ -122,8 +122,8 @@ none.
 
 AT-HYG's contaminated `spect` cell is no longer consulted for
 classification (the brightness-colour count block over the walked records:
-SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,607<!-- /count -->**, the rest of SIMBAD under its other three
-namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,431<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,088<!-- /count -->**); it is still used as a
+SIMBAD by Gaia id **<!-- count:build-catalog/brightness-colour.spectral.simbad.source-id -->457,605<!-- /count -->**, the rest of SIMBAD under its other three
+namespace codes, ESP-ELS **<!-- count:build-catalog/brightness-colour.spectral.gspspec -->494,424<!-- /count -->** / `none` **<!-- count:build-catalog/brightness-colour.spectral.none -->6,079<!-- /count -->**); it is still used as a
 last-resort hover-display fallback when both upstream sources are blank.
 
 The class it resolves feeds the radius chain:
@@ -243,7 +243,7 @@ row types, and `RadiusRouteParams` that promotion writes, derive from them.
 A parked row writes nothing here: it never reached a radius. The stage founds
 no record, writes no identity rows, and every code's effect is `none`. It
 describes the walk's radius only. A later pass that re-sizes a record writes
-its own row: coherence's `coherence.size.rescaled` for a snapped member
+its own row: coherence's `coherence.moved.size` for a moved record
 ([Coherence lineage](../multiplicity/README.md#coherence-lineage)), and
 promotion's `promotion.size.*` for every record it sizes, minted or held,
 in this stage's params through `radiusRouteParams`

@@ -8,10 +8,13 @@ import { DISTANCE_OUTLIERS } from './build-distance-outliers-expected-json';
 import type { Star } from '../../parse/stars-parse';
 import { makeStar } from '../../parse/star-fixture';
 import {
+  COHERENCE_MOVE_THRESHOLD,
+  REPORT_SECTIONS,
   SELF_CONSISTENCY_THRESHOLDS,
   SIMBAD_DISTANCE_THRESHOLD,
   buildRegressionReport,
   compareRegressionReports,
+  detectCoherenceOutlier,
   detectSelfConsistencyOutlier,
   detectSimbadOutlier,
   finalDistance,
@@ -19,9 +22,12 @@ import {
   mergeReasonsFromSnapshot,
   simbadSampleDistances,
   starKey,
+  type CoherenceMoves,
   type RegressionReport,
   type SimbadDistanceEntry,
 } from './distance-regression-check';
+
+const NO_MOVES: CoherenceMoves = new Map();
 
 // Place a star at (d, 0, 0) so finalDistance(star) === d.
 function starAt(d: number, overrides: Partial<Star> = {}): Star {
@@ -73,12 +79,12 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 305,
       plxVia: 'hip2_parallax',
     });
-    const o = detectSelfConsistencyOutlier(star);
+    const o = detectSelfConsistencyOutlier(star, NO_MOVES);
     expect(o).not.toBeNull();
     expect(o!.id).toBe('hip:25097');
     expect(o!.plxVia).toBe('hip2_parallax');
     expect(o!.plxDist).toBe(305);
-    expect(o!.finalDist).toBe(18_500);
+    expect(o!.layeredDist).toBe(18_500);
     // log10(18500 / 305) ≈ 1.783
     expect(o!.logRatio).toBeCloseTo(1.783, 2);
   });
@@ -89,7 +95,7 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 500,
       plxVia: 'gaia_dr3_inversion',
     });
-    expect(detectSelfConsistencyOutlier(star)).toBeNull();
+    expect(detectSelfConsistencyOutlier(star, NO_MOVES)).toBeNull();
   });
 
   it('trips on a Gaia inversion shifted 50× — beyond catastrophic-inversion tolerance', () => {
@@ -98,7 +104,7 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 500,
       plxVia: 'gaia_dr3_inversion',
     });
-    const o = detectSelfConsistencyOutlier(star);
+    const o = detectSelfConsistencyOutlier(star, NO_MOVES);
     expect(o).not.toBeNull();
     expect(o!.plxVia).toBe('gaia_dr3_inversion');
   });
@@ -109,7 +115,7 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 305,
       plxVia: 'curated',
     });
-    expect(detectSelfConsistencyOutlier(star)).toBeNull();
+    expect(detectSelfConsistencyOutlier(star, NO_MOVES)).toBeNull();
   });
 
   it('skips rows with no inversion of their own — minted companions', () => {
@@ -118,7 +124,7 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: null,
       plxVia: null,
     });
-    expect(detectSelfConsistencyOutlier(star)).toBeNull();
+    expect(detectSelfConsistencyOutlier(star, NO_MOVES)).toBeNull();
   });
 
   it('skips rows with no join key', () => {
@@ -128,7 +134,7 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 305,
       plxVia: 'hip2_parallax',
     });
-    expect(detectSelfConsistencyOutlier(star)).toBeNull();
+    expect(detectSelfConsistencyOutlier(star, NO_MOVES)).toBeNull();
   });
 
   it('catches inward shifts (final < inversion) symmetrically', () => {
@@ -138,9 +144,29 @@ describe('detectSelfConsistencyOutlier', () => {
       plxDistPc: 1000,
       plxVia: 'hip2_parallax',
     });
-    const o = detectSelfConsistencyOutlier(star);
+    const o = detectSelfConsistencyOutlier(star, NO_MOVES);
     expect(o).not.toBeNull();
     expect(o!.logRatio).toBeLessThan(0);
+  });
+});
+
+describe('detectCoherenceOutlier', () => {
+  const moves: CoherenceMoves = new Map([['spine:1', { fromPc: 100, row: 'multiples:00001+0001-AB/B' }]]);
+  const moved = (d: number, o: Partial<Star> = {}) => starAt(d, { gaiaSourceId: '7', plxDistPc: 100, plxVia: 'gaia_dr3_inversion', ...o });
+  const limit = 100 * 10 ** COHERENCE_MOVE_THRESHOLD;
+
+  it('trips on a well-measured Gaia star its system carries past the threshold, naming the row', () => {
+    expect(detectCoherenceOutlier(moved(limit * 1.01), moves)).toMatchObject({ id: 'gaia:7', row: 'multiples:00001+0001-AB/B', layeredDist: 100, finalDist: 303 });
+    expect(detectCoherenceOutlier(moved(limit * 0.99), moves)).toBeNull();
+    expect(detectCoherenceOutlier(moved(10_000 / (limit * 1.01)), moves)?.logRatio).toBeLessThan(0);
+  });
+
+  it('leaves the self-consistency check to the layers: a move is never read as an override misfire', () => {
+    expect(detectSelfConsistencyOutlier(moved(10_000, { plxVia: 'hip2_parallax' }), moves)).toBeNull();
+  });
+
+  it('has nothing to say of a record coherence left alone', () => {
+    expect(detectCoherenceOutlier(moved(10_000, { originKey: 'spine:2' }), moves)).toBeNull();
   });
 });
 
@@ -241,8 +267,8 @@ describe('simbadSampleDistances', () => {
   });
 });
 
-const hip2Outlier = (id: number, plxDist: number, finalDist: number, logRatio: number) => ({
-  id: `hip:${id}`, plxVia: 'hip2_parallax' as const, plxDist, finalDist, logRatio,
+const hip2Outlier = (id: number, plxDist: number, layeredDist: number, logRatio: number) => ({
+  id: `hip:${id}`, plxVia: 'hip2_parallax' as const, plxDist, layeredDist, logRatio,
 });
 
 describe('buildRegressionReport', () => {
@@ -251,7 +277,7 @@ describe('buildRegressionReport', () => {
       starAt(300, { hip: 1, plxDistPc: 305, plxVia: 'hip2_parallax' }),
       starAt(2000, { gaiaSourceId: '9', plxDistPc: 500, plxVia: 'gaia_dr3_inversion' }),
     ];
-    const report = buildRegressionReport(stars, new Map());
+    const report = buildRegressionReport(stars, new Map(), NO_MOVES);
     expect(report.selfConsistency).toEqual([]);
     expect(report.simbad).toEqual([]);
   });
@@ -260,7 +286,7 @@ describe('buildRegressionReport', () => {
     const stars = [
       starAt(18_500, { hip: 25097, plxDistPc: 305, plxVia: 'hip2_parallax' }),
     ];
-    const report = buildRegressionReport(stars, new Map());
+    const report = buildRegressionReport(stars, new Map(), NO_MOVES);
     expect(report.selfConsistency).toHaveLength(1);
     expect(report.simbad).toEqual([]);
   });
@@ -273,18 +299,19 @@ describe('buildRegressionReport', () => {
     const sample = new Map<string, SimbadDistanceEntry>([
       ['hip:25097', { simbadOid: 1, simbadMainId: 'HIP 25097', distancePc: 305 }],
     ]);
-    const report = buildRegressionReport(stars, sample);
+    const report = buildRegressionReport(stars, sample, NO_MOVES);
     expect(report.selfConsistency.map((o) => o.id)).toEqual(['hip:23527', 'hip:25097']);
     expect(report.simbad.map((o) => o.id)).toEqual(['hip:25097']);
   });
 });
 
 describe('compareRegressionReports + formatRegressionDiff', () => {
-  const empty: RegressionReport = { selfConsistency: [], simbad: [] };
+  const empty: RegressionReport = { selfConsistency: [], coherence: [], simbad: [] };
 
   it('reports all unchanged when reports match', () => {
     const r: RegressionReport = {
       selfConsistency: [hip2Outlier(1, 100, 1000, 1)],
+      coherence: [],
       simbad: [],
     };
     const diff = compareRegressionReports(r, r);
@@ -295,6 +322,7 @@ describe('compareRegressionReports + formatRegressionDiff', () => {
   it('flags an added outlier', () => {
     const actual: RegressionReport = {
       selfConsistency: [hip2Outlier(1, 100, 1000, 1)],
+      coherence: [],
       simbad: [],
     };
     const diff = compareRegressionReports(empty, actual);
@@ -306,6 +334,7 @@ describe('compareRegressionReports + formatRegressionDiff', () => {
   it('flags a removed outlier', () => {
     const expected: RegressionReport = {
       selfConsistency: [hip2Outlier(1, 100, 1000, 1)],
+      coherence: [],
       simbad: [],
     };
     const diff = compareRegressionReports(expected, empty);
@@ -315,10 +344,12 @@ describe('compareRegressionReports + formatRegressionDiff', () => {
   it('flags a changed outlier', () => {
     const expected: RegressionReport = {
       selfConsistency: [hip2Outlier(1, 100, 1000, 1)],
+      coherence: [],
       simbad: [],
     };
     const actual: RegressionReport = {
       selfConsistency: [hip2Outlier(1, 100, 1200, 1.079)],
+      coherence: [],
       simbad: [],
     };
     const diff = compareRegressionReports(expected, actual);
@@ -328,11 +359,13 @@ describe('compareRegressionReports + formatRegressionDiff', () => {
   it('ignores reason-only differences (hand-edited metadata never trips the gate)', () => {
     const expected: RegressionReport = {
       selfConsistency: [{ ...hip2Outlier(1, 100, 1000, 1), reason: 'old rationale' }],
+      coherence: [],
       simbad: [],
     };
     const actual: RegressionReport = {
       // Same data, reason missing (as freshly detected).
       selfConsistency: [hip2Outlier(1, 100, 1000, 1)],
+      coherence: [],
       simbad: [],
     };
     const diff = compareRegressionReports(expected, actual);
@@ -344,6 +377,7 @@ describe('mergeReasonsFromSnapshot', () => {
   it('carries hand-edited reasons over on matching ids', () => {
     const expected: RegressionReport = {
       selfConsistency: [{ ...hip2Outlier(1, 100, 1000, 1), reason: 'known calibrated outlier' }],
+      coherence: [],
       simbad: [
         {
           id: 'gaia:42',
@@ -358,21 +392,23 @@ describe('mergeReasonsFromSnapshot', () => {
     const actual: RegressionReport = {
       // Slightly refreshed numbers, no reason.
       selfConsistency: [hip2Outlier(1, 100, 1010, 1.004)],
+      coherence: [],
       simbad: [
         { id: 'gaia:42', finalDist: 6050, simbadDist: 1000, simbadMainId: '* rho Cas', logRatio: 0.782 },
       ],
     };
     const merged = mergeReasonsFromSnapshot(expected, actual);
     expect(merged.selfConsistency[0].reason).toBe('known calibrated outlier');
-    expect(merged.selfConsistency[0].finalDist).toBe(1010);
+    expect(merged.selfConsistency[0].layeredDist).toBe(1010);
     expect(merged.simbad[0].reason).toBe('noisy Hipparcos parallax');
     expect(merged.simbad[0].finalDist).toBe(6050);
   });
 
   it('leaves new outliers without a reason for the human to fill in', () => {
-    const expected: RegressionReport = { selfConsistency: [], simbad: [] };
+    const expected: RegressionReport = { selfConsistency: [], coherence: [], simbad: [] };
     const actual: RegressionReport = {
       selfConsistency: [hip2Outlier(999, 50, 500, 1)],
+      coherence: [],
       simbad: [],
     };
     const merged = mergeReasonsFromSnapshot(expected, actual);
@@ -384,9 +420,10 @@ describe('mergeReasonsFromSnapshot', () => {
     // The fresh actual report omits it; mergeReasons must not resurrect it.
     const expected: RegressionReport = {
       selfConsistency: [{ ...hip2Outlier(1, 100, 1000, 1), reason: 'historical' }],
+      coherence: [],
       simbad: [],
     };
-    const actual: RegressionReport = { selfConsistency: [], simbad: [] };
+    const actual: RegressionReport = { selfConsistency: [], coherence: [], simbad: [] };
     const merged = mergeReasonsFromSnapshot(expected, actual);
     expect(merged.selfConsistency).toEqual([]);
   });
@@ -395,7 +432,7 @@ describe('mergeReasonsFromSnapshot', () => {
 describe('the committed outlier snapshot', () => {
   it('gives every outlier a reason', () => {
     const committed = JSON.parse(readFileSync(resolve(__dirname, '../../../..', DISTANCE_OUTLIERS.file), 'utf8')) as RegressionReport;
-    const unreasoned = [...committed.selfConsistency, ...committed.simbad].filter((o) => !o.reason?.trim()).map((o) => o.id);
+    const unreasoned = REPORT_SECTIONS.flatMap((section) => committed[section].filter((o) => !o.reason?.trim()).map((o) => o.id));
     expect(unreasoned).toEqual([]);
   });
 });

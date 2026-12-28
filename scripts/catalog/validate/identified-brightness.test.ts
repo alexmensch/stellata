@@ -13,7 +13,7 @@ import { publicFile } from '../../util/paths';
 const IDENTIFIED = /^membership\.(addition-)?binding\.identified\./;
 const READY = existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) && existsSync(MEMBERSHIP_STAGE_LINES.file);
 
-/** [HIP, printed V, shipped V or null where the HIP ships no record], to 0.01 mag. */
+/** [HIP, printed V, shipped V less the Sol-to-star A_V, or null where the HIP ships no record], to 0.01 mag. */
 type Row = [number, string, string | null];
 
 describe.skipIf(!READY)('identity-bound records', () => {
@@ -41,8 +41,8 @@ describe.skipIf(!READY)('identity-bound records', () => {
       [16742, '8.67', '10.30'],
       [17642, '10.23', '10.98'],
       [20560, '9.33', '10.49'],
-      [25763, '7.36', '9.31'],
-      [26220, '4.98', '6.58'],
+      [25763, '7.36', '9.30'],
+      [26220, '4.98', '4.88'],
       [29899, '9.76', '11.08'],
       [31781, '8.45', '9.59'],
       [33543, '7.62', '9.44'],

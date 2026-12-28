@@ -36,8 +36,7 @@ scripts/catalog/distance/parallax/
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
                                 as a distance and its error;
-                                comparedParallaxDistances, two of them for a
-                                gap; ownDistanceErrors, it over every record
+                                ownDistanceErrors, it over every record
                                 (#a-records-own-parallax).
   own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
     (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
@@ -141,11 +140,10 @@ neighbour's fit is a weaker claim than a poor citation of the star's own — and
 above `none` only because the alternative is no record at all. The physical
 warrant is the one system distance coherence already ships
 catalogue-wide ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)): a
-bound pair's components share a distance to a part in a million. It borrows
-that pass's anchor gate outright (`isCoherenceAnchorGrade` — parallax > 0,
+bound pair's components share a distance to a part in a million. Its gate on the
+sibling's fit is `isAnchorGrade` (`../../multiplicity/` — parallax > 0,
 RUWE ≤ 1.4, `ipd_frac_multi_peak` ≤ 2 on the 0–100 scale, G ≥ 3.0), plus this
-cascade's own S/N floor, so a sibling that could not anchor a system cannot
-place a member either.
+cascade's own S/N floor, so a poor fit is never lent.
 
 σ Orionis is the case the tier was built for. Its own source publishes no
 parallax at all and reads `ipd_frac_multi_peak` 37; HIP2 states 3.04 ± 8.92 mas
@@ -163,10 +161,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,156<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,281<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
-| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,756<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,008<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,012<!-- /count --> | RUWE, a blended image, or a saturated G — `isAnchorGrade` |
+| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,711<!-- /count --> | Gaia has the source and published none |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->1<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
@@ -206,11 +204,6 @@ calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) and
 flagged or not, its HIP2 one and its V/70A trigonometric one, both above the
 S/N floor (`resolveOwnParallax`), inverted with the error propagated; `null`
 when it has none.
-`comparedParallaxDistances` is two records' own distances for a gap between
-them, two Gaia ones on their common footing
-([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
-system distance coherence weighs its depth gaps by it
-([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
 `build:catalog` writes each record's own error, the inflated one on a Gaia
 parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of

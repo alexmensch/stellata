@@ -38,7 +38,8 @@ import {
 } from '../companions/promotion-lineage/promotion-lineage-pure';
 import { DISTANCE_OUTLIERS } from '../distance/refinement/build-distance-outliers-expected-json';
 import {
-  buildRegressionReport, compareRegressionReports, formatRegressionDiff, mergeReasonsFromSnapshot, simbadSampleDistances,
+  buildRegressionReport, compareRegressionReports, formatRegressionDiff, mergeReasonsFromSnapshot, REPORT_SECTIONS, simbadSampleDistances,
+  type CoherenceMoves,
 } from '../distance/refinement/distance-regression-check';
 import { identityText } from '../lineage/identity/identity-pure';
 import { mergedEmissions, type StageLineageEmission } from '../lineage/stage-lineage';
@@ -120,6 +121,7 @@ export function catalogEmission(
     rowIndexMap: passes.rowIndexMap,
     resolvedPairs: passes.resolvedPairs,
     systemMembership: passes.systemMembership,
+    coherenceMoves: naming.coherenceMoves,
     ownDistanceErrors: OWN_DISTANCE_ERRORS.serialize(ownDistanceErrorRows(final.finalised.sids, built.ownDistanceErrors)),
     sidEvents: [...allocated.registry.events, ...allocated.allocation.events],
     ledgers: {
@@ -169,6 +171,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly rowIndexMap: CatalogRowIndexMap;
   readonly resolvedPairs: readonly ResolvedPair[];
   readonly systemMembership: string;
+  readonly coherenceMoves: CoherenceMoves;
   readonly ownDistanceErrors: string;
   /** The registry's events and this run's. */
   readonly sidEvents: readonly EventRow[];
@@ -192,7 +195,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
 
 /** Every CATALOG_OUTPUTS file, family member and check, ready for emitArtifacts; logs what it built. */
 function assembleEmission({
-  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, systemMembership, ownDistanceErrors, sidEvents, ledgers,
+  catalog, sortedKey, encoded, apsisMap, gspcMap, conLookup, inputHashes, figureLines, componentDesignations, rowIndexMap, resolvedPairs, systemMembership, coherenceMoves, ownDistanceErrors, sidEvents, ledgers,
   lineage, stageCounts,
 }: CatalogEmissionInputs): Emission<CatalogOutputKey> {
   const stars = catalog.records;
@@ -288,7 +291,7 @@ function assembleEmission({
         { stage: 'boundaries', block: { kind: 'counted', counts: boundaries.counts } },
         { stage: 'figures', block: { kind: 'counted', counts: figures } },
       ]),
-      distanceOutliersCheck(stars),
+      distanceOutliersCheck(stars, coherenceMoves),
     ],
   };
 }
@@ -300,13 +303,12 @@ function buildCountsCheck(blocks: readonly StageBlock<CatalogCountStage, CountVa
   });
 }
 
-function distanceOutliersCheck(stars: readonly Star[]): Check {
+function distanceOutliersCheck(stars: readonly Star[], moves: CoherenceMoves): Check {
   const simbadSample = simbadSampleDistances(SIMBAD_SAMPLE.read());
-  const report = buildRegressionReport(stars, simbadSample);
+  const report = buildRegressionReport(stars, simbadSample, moves);
   console.log(
     `distance-regression: SIMBAD sample loaded (${simbadSample.size} keys); ` +
-      `selfConsistency outliers=${report.selfConsistency.length}, ` +
-      `SIMBAD outliers=${report.simbad.length}`,
+      REPORT_SECTIONS.map((section) => `${section} outliers=${report[section].length}`).join(', '),
   );
 
   return snapshotCheck(DISTANCE_OUTLIERS, {

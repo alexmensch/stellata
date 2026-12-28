@@ -8,6 +8,8 @@ import {
   applyBailerJonesOverride,
   isBailerJonesEligible,
   applyLmcKinematicOverride,
+  refineDistance,
+  winningLayer,
   LMC_PARALLAX_CONSISTENCY_SIGMA,
   LMC_PARALLAX_MAS,
   isInLmcCone,
@@ -20,6 +22,9 @@ import {
   LMC_PM_DEC_CENTRE,
   LMC_PM_TOLERANCE,
 } from './distance-overrides-pure';
+
+/** A posterior short of the Cloud, for the star `lmc`. */
+const LMC_POSTERIOR = { source: BAILER_JONES, distPc: new Map([['lmc', 8000]]) };
 
 describe('applyBailerJonesOverride', () => {
   // Tier-A fixtures: real pre-override + Bailer-Jones 2021
@@ -306,16 +311,11 @@ describe('applyLmcKinematicOverride', () => {
   });
 
   it('ordering: LMC_KIN wins over BJ for an LMC-cone star with both', () => {
-    // Synthetic LMC-cone + LMC-PM star with a B-J entry. Simulates the
-    // build-catalog.ts ordering: B-J runs first and writes its posterior;
-    // LMC_KIN runs after and clobbers it.
     const f = LMC_HITS[0]; // HD 268749
-    const sourceId = 'fake-lmc-source-id';
-    const bjMap = { source: BAILER_JONES, distPc: new Map([[sourceId, 8000]]) }; // arbitrary B-J posterior ≠ LMC distance
-    const bj = applyBailerJonesOverride(sourceId, bjMap);
-    expect(bj?.distPc).toBe(8000);
-    const lmc = applyLmcKinematicOverride(f.ra, f.dec, f.pmRa, f.pmDec, null);
-    expect(lmc).toEqual(SNAP);
+    const star = { gaiaSourceId: 'lmc', parallax: { mas: 0.1, errMas: 0.02 }, raDeg: f.ra * 15, decDeg: f.dec, pmRaMasyr: f.pmRa, pmDecMasyr: f.pmDec } as const;
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 'lmc') };
+    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: LMC_DISTANCE_PC, bailerJones: posterior, lmc: 'snap' });
+    expect(refineDistance({ ...star, pmRaMasyr: 20 }, LMC_POSTERIOR)).toEqual({ distPc: 8000, bailerJones: posterior, lmc: 'pm_outside_gate' });
   });
 
   it('boundary: PM tolerance is per-component, not radial', () => {
@@ -339,4 +339,20 @@ describe('applyLmcKinematicOverride', () => {
     expect(failJustOver).toEqual(PM_OUTSIDE_GATE);
   });
 
+});
+
+describe('refineDistance', () => {
+  const star = { gaiaSourceId: 's', parallax: { mas: 2, errMas: 1 }, raDeg: 0, decDeg: 0, pmRaMasyr: null, pmDecMasyr: null } as const;
+
+  it('names the layer that won, the Cloud over a posterior over the inversion', () => {
+    const posterior = { kind: 'override', ref: sourceRowRef(BAILER_JONES, 's') } as const;
+    expect(winningLayer({ bailerJones: posterior, lmc: 'snap' })).toBe('lmc_kinematic');
+    expect(winningLayer({ bailerJones: posterior, lmc: 'parallax_rules_out' })).toBe('bailer_jones');
+    expect(winningLayer({ bailerJones: { kind: 'absent' }, lmc: 'no_pm' })).toBe('inversion');
+  });
+
+  it('inverts the parallax where neither layer applies, and names an eligible star with no posterior', () => {
+    expect(refineDistance(star, LMC_POSTERIOR)).toEqual({ distPc: 500, bailerJones: { kind: 'absent' }, lmc: 'outside_cone' });
+    expect(refineDistance({ ...star, gaiaSourceId: null }, LMC_POSTERIOR)).toEqual({ distPc: 500, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' });
+  });
 });

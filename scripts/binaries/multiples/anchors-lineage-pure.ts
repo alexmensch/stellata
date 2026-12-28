@@ -1,6 +1,6 @@
 // Stage 6's anchor per system as the anchors lineage stage: the anchor and why, each kept primary it outranked, and its binding. See README.md#anchors-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { ANCHOR_RANK_STEPS, type AnchorRankStep } from '../component-tokens-pure';
@@ -62,8 +62,8 @@ export function anchorsLineageLines(anchors: ReadonlyMap<string, SystemAnchor>):
 const UNREACHED: readonly (readonly [wdsId: string, components: string, anchor: string, boundPrimary: string, via?: string])[] = [
   ['00026+5942', 'AB', 'A', 'C'], ['02561+2003', 'AB', 'A', 'Ca'], ['05352-0523', 'AB', 'A', 'D'], ['05353-0521', 'AB', 'A', 'H'], ['05353-0524', 'AB', 'A', 'Ia'],
   ['05354-0517', 'AB', 'A', 'C'], ['05354-0522', 'Aa,Ab', 'Aa', 'Ba'], ['05416-0153', 'AB', 'A', 'C'], ['10379+4407', 'BE', 'B', 'Ca'],
-  ['15158+1345', 'AB', 'A', 'Ba'], ['16312-2434', 'AB', 'A', 'Ba'], ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'],
-  ['22042+4633', 'AB,CD', 'AB', 'C', 'CD'], ['22545+1517', 'AB', 'A', 'Ca'],
+  ['12383-1131', 'CD', 'C', 'Ea', 'E'], ['15158+1345', 'AB', 'A', 'Ba'], ['16312-2434', 'AB', 'A', 'Ba'], ['16509+3556', 'AB', 'A', 'Ca'], ['18274-1838', 'AB', 'A', 'D'],
+  ['20242+1113', 'BC', 'B', 'Ca', 'C'], ['22042+4633', 'AB,CD', 'AB', 'C', 'CD'], ['22117+5743', 'AB', 'A', 'Ca', 'C'], ['22545+1517', 'AB', 'A', 'Ca'],
 ];
 
 export const ANCHORS_INVARIANTS: readonly LineageInvariant[] = [

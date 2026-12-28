@@ -1,6 +1,6 @@
 // Stage 3's decisions per WDS component as the astrometry lineage stage: the route it took, citing the row it read, and each AT-HYG match refused. See README.md#astrometry-lineage.
 
-import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';

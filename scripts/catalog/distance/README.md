@@ -30,7 +30,7 @@ scripts/catalog/distance/
   gaia-distrust.ts (+ test)       `gaiaHas5pSolution`, `gaiaRowIs2p`,
                                   `gaia5pUnreliable` (with its RUWE and
                                   ipd_frac_multi_peak thresholds, which the
-                                  coherence anchor grade and the binaries'
+                                  anchor grade and the binaries'
                                   Stage 3 reuse) and
                                   `isGaiaCatalogueBibcode` — one predicate per
                                   way this build refuses a Gaia value on a
@@ -103,7 +103,7 @@ one trust cascade, which the binaries' Stage 3 calls too
 | Route | Gate | Rows |
 | --- | --- | --- |
 | `gaia_5p` | Default: the row resolves to a source_id with a 5p row (`data/gaia/gaia_dr3_astrometry.tsv`, J2016.0) and non-null parallax. | ~<!-- count:build-catalog/placement.direction.gaia-5p k4 -->930.3k<!-- /count --> |
-| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->386<!-- /count --> |
+| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->367<!-- /count --> |
 | `gaia_nss_systemic` | Source has an NSS two-body orbit AND the 5p fit is flagged unreliable (RUWE / ipd). Same Gaia row values — DR3 refits `gaia_source` to the centre of mass for NSS sources — the tag carries provenance parity with Stage 3. | ~<!-- count:build-catalog/placement.direction.gaia-nss-systemic k3 -->32.1k<!-- /count --> |
 | `hip2_saturated` | No usable Gaia parallax (no source_id, no 5p row, or parallax NULL) and HIP2 covers the HIP. The Gaia-saturated bright set: Sirius, Vega, α Cen, Capella, … (J1991.25). | ~<!-- count:build-catalog/placement.direction.hip2-saturated k2 -->2k<!-- /count --> |
 | `hip2_pm_discrepant` | Gaia 5p present, a companion within 5″ ([the close-companion gate](#the-close-companion-gate)), and the Gaia and HIP2 PMs disagree by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->41<!-- /count --> |
@@ -290,7 +290,9 @@ guard this:
   Galaxy-wide), so a large above-escape population is almost all artifact —
   but these rows are KEPT (a proven escaper must survive) and counted
   `placement.velocity.above-escape`, pinned in build-counts so the artifact tail stays
-  visible. A drift forces review; a proven genuine escaper gets whitelisted
+  visible. The count is the walk's: system distance coherence scales the
+  velocity of a record it moves, and refuses only a move past the ceiling
+  ([System distance coherence](../multiplicity/README.md#system-distance-coherence)). A drift forces review; a proven genuine escaper gets whitelisted
   rather than silently dropped. Finer per-row PM-S/N + RV-sanity filtering
   is future work (`stellata`-tracked).
 
@@ -393,6 +395,6 @@ Gaia rv error. Each is read off a placed row's layers by
 Two zeros are assertions, not counts. A shipped distance cannot reach no
 tier: `DistVia` holds no `none`. A raw Gaia DR3 inversion cannot ship: an
 eligible row with no Bailer-Jones posterior is placement's invariant
-([Invariants](../lineage/README.md#invariants)), so the shipped-tier type
+([Invariants](../lineage/invariants/README.md)), so the shipped-tier type
 holds no `gaia_dr3_inversion`, and the fold throws once naming every such
 row, as the invariant would.

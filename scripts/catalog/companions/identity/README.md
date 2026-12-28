@@ -13,6 +13,10 @@ is a value; adopting a held record or minting a new one is the walk's
 scripts/catalog/companions/identity/
   system-index.ts (+ test)    SystemIndex, built once over the rows and the
                               records held before promotion (#the-system-index).
+  held-records-pure.ts        HeldRecords: the held records by Gaia
+    (+ test)                  source and HIP, and the one a row names, read
+                              by SystemIndex and by system distance
+                              coherence.
   row-identity.ts (+ test)    resolveRowIdentity, the per-row gates below in
                               their order; MintedIds, the records this
                               build minted by the ids they carry; and

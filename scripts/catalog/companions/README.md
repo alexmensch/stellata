@@ -111,8 +111,8 @@ and never reach the anchor's record.
 `companion-promotion.ts` runs BEFORE the record sort. It reads the
 binaries pipeline output and adds first-class catalog records for
 the secondary of every physical pair whose identifier isn't already
-a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.4k<!-- /count --> companions
-via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.2k<!-- /count --> via synthetic identifiers
+a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.2k<!-- /count --> companions
+via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->11.8k<!-- /count --> via synthetic identifiers
 in the current build (Sirius B, Achird B, Porrima B, Fomalhaut C, Algol Ab, …;
 see [Promotion identity](identity/README.md)).
 
@@ -143,7 +143,7 @@ Per-row gates and resolution:
   re-curation below, and anchor-dim registration.
 - <a id="re-curation-of-an-already-in-catalog-member"></a>**Re-curation of an already-in-catalog member.** An existing member's
   position, brightness and velocity all descend from its own 5p solution.
-  Where **Gaia rejects that solution** — `isCoherenceAnchorGrade`
+  Where **Gaia rejects that solution** — `isAnchorGrade`
   (`../multiplicity/anchor-grade-pure.ts`) — AND the record's `distVia` says
   that solution is what placed it (`bailer_jones` / `gaia_dr3_inversion`;
   every other tier is an independent measurement, including a clean sibling's
@@ -161,8 +161,8 @@ Per-row gates and resolution:
   or class→M_V. Photometry travels with the astrometry here because ONE cause
   rejects both — the brighter star's light inside the detection window — and
   BP/RP see more of it than G does. With no curated source the member keeps
-  its own apparent brightness across the move (absmag shifts by the distance
-  modulus and the A_V difference, colour untouched), never a row's `own`
+  its measured V and B−V across the move
+  ([Brightness invariance](../multiplicity/README.md#brightness-invariance)), never a row's `own`
   magnitude, derived at the rejected fit's distance. The spectral type is measured elsewhere and
   stays the record's own; the physical radius re-derives against it. The record keeps its identifiers and its first-class membership, so
   this adds no star and retires none. Sirius B is the case: 11.1″ from a
@@ -289,7 +289,7 @@ Per-row gates and resolution:
   evolved companions but strictly less wrong than the primary's type;
   curated overrides / SIMBAD per-component types take precedence, and
   no `spectDisplay` is claimed for the estimate. Counted
-  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->13.1k<!-- /count --> minted records). Rows
+  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->12.6k<!-- /count --> minted records). Rows
   with neither, and every no-light companion, take `SPECTRAL_UNKNOWN`.
 Promoted records carry `FLAG_BINARY_COMPANION_ONLY = 0x08`, and
 additionally `FLAG_BINARY_COMPANION_SYNTHETIC = 0x20` when the

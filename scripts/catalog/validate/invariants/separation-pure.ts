@@ -7,7 +7,7 @@ import { julianYearOfJd } from '../../../../src/astro-core/precession';
 import type { DecodedBinaryRecord } from '../../../../src/catalog-format/binaries/binaries-format';
 import { keplerRelationParams, relationBaselineOffsetPc } from '../../../../src/catalog-format/binaries/kepler-relation';
 import { CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catalog-pure';
-import { COHERENCE_RADIAL_SIGMA } from '../../multiplicity/system-coherence';
+import { RADIAL_SEPARATION_SIGMA } from '../../../binaries/optical/separation-pure';
 import { WDS_SUMM_RHO_STEP_ARCSEC } from '../../../wds/wds-pure';
 import { pairKey, type Violation } from './violations-pure';
 
@@ -138,7 +138,7 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     const sigmaS = ownSigma(sr);
     const measured = sigmaS !== null;
     const depthAllowancePc = resolutionPc + placementSpreadPc(distancePc, thetaRad)
-      + (measured ? COHERENCE_RADIAL_SIGMA * Math.hypot(sigmaS, ownSigma(pr) ?? 0) : 0);
+      + (measured ? RADIAL_SEPARATION_SIGMA * Math.hypot(sigmaS, ownSigma(pr) ?? 0) : 0);
     if (depthPc > depthAllowancePc) {
       const reason = measured ? SEPARATION_REASONS.wdsDepth : SEPARATION_REASONS.wdsDepthUnmeasured;
       row(pr, sr, reason, w.systemId, 'au', depthPc * AU_PER_PC, depthAllowancePc * AU_PER_PC);

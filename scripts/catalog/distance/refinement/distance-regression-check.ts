@@ -1,14 +1,13 @@
-// Post-build self-consistency + SIMBAD distance gate: flags stars whose
-// shipped distance has drifted from the parallax cascade's own inversion or
-// from SIMBAD's parallax-derived value. Snapshot-pinned by ../../stages/catalog-emission.ts.
+// Post-build distance gate: stars an override layer or system coherence moved far, and stars far from SIMBAD's own
+// parallax-derived value. See README.md#post-build-distance-regression-check. Snapshot-pinned by ../../stages/catalog-emission.ts.
 
 import type { SimbadSampleRow } from '../../validate/simbad-sample-parse';
 import type { Star } from '../../parse/stars-parse';
 import type { DistVia } from '../../../../src/catalog-format/record/catalog-pure';
 import { compareCodeUnits } from '../../../../src/astro-core/order-pure';
 
-// Only an override layer moves a record off its own inversion. Bailer-Jones
-// legitimately re-anchors the low-S/N tail of Gaia parallaxes, so that tier
+// Read against the distance the override layers left, before system coherence
+// moves the record. Bailer-Jones legitimately re-anchors the low-S/N tail of Gaia parallaxes, so that tier
 // is held loosely; every other measured tier is parallax-anchored ground truth
 // and a 3× shift signals an override misfire. Tiers absent here (curated,
 // none, and the two override layers themselves) are not checked.
@@ -23,6 +22,17 @@ export const SELF_CONSISTENCY_THRESHOLDS: Readonly<Partial<Record<DistVia, numbe
 };
 
 export const SIMBAD_DISTANCE_THRESHOLD = Math.log10(5);
+
+export const COHERENCE_MOVE_THRESHOLD = Math.log10(3);
+
+/** Where the walk left a record system coherence moved, and the pair row it moved onto. */
+export interface CoherenceMove {
+  readonly fromPc: number;
+  readonly row: string;
+}
+
+/** By origin key. */
+export type CoherenceMoves = ReadonlyMap<string, CoherenceMove>;
 
 export interface SimbadDistanceEntry {
   simbadOid: number;
@@ -41,8 +51,8 @@ export interface SelfConsistencyOutlier {
   id: string;          // canonical join key — "gaia:<source_id>" or "hip:<N>"
   plxVia: DistVia;     // the parallax tier whose inversion tripped the threshold
   plxDist: number;     // the cascade's own inversion (pc), pre-override
-  finalDist: number;   // pipeline final distance (pc)
-  logRatio: number;    // log10(finalDist / plxDist), rounded to 3 decimals
+  layeredDist: number; // where the override layers left it (pc)
+  logRatio: number;    // log10(layeredDist / plxDist), rounded to 3 decimals
   reason?: string;
 }
 
@@ -55,8 +65,18 @@ export interface SimbadOutlier {
   reason?: string;
 }
 
+export interface CoherenceOutlier {
+  id: string;
+  row: string;         // the multiples.tsv row whose distance it took
+  layeredDist: number; // where the override layers left it (pc)
+  finalDist: number;
+  logRatio: number;
+  reason?: string;
+}
+
 export interface RegressionReport {
   selfConsistency: SelfConsistencyOutlier[];
+  coherence: CoherenceOutlier[];
   simbad: SimbadOutlier[];
 }
 
@@ -83,7 +103,7 @@ function round3(n: number): number {
  *  tier has no threshold opinion, is missing inputs, or sits within
  *  tolerance. */
 export function detectSelfConsistencyOutlier(
-  star: Star,
+  star: Star, moves: CoherenceMoves,
 ): SelfConsistencyOutlier | null {
   const plxVia = star.plxVia;
   if (plxVia === null) return null;
@@ -92,17 +112,29 @@ export function detectSelfConsistencyOutlier(
   if (star.plxDistPc === null || star.plxDistPc <= 0) return null;
   const id = starKey(star);
   if (!id) return null;
-  const final = finalDistance(star);
-  if (final <= 0) return null;
-  const logRatio = Math.log10(final / star.plxDistPc);
+  const layered = moves.get(star.originKey)?.fromPc ?? finalDistance(star);
+  if (layered <= 0) return null;
+  const logRatio = Math.log10(layered / star.plxDistPc);
   if (Math.abs(logRatio) <= threshold) return null;
   return {
     id,
     plxVia,
     plxDist: round3(star.plxDistPc),
-    finalDist: round3(final),
+    layeredDist: round3(layered),
     logRatio: round3(logRatio),
   };
+}
+
+/** Null for a record coherence left alone, or moved within tolerance. */
+export function detectCoherenceOutlier(star: Star, moves: CoherenceMoves): CoherenceOutlier | null {
+  const move = moves.get(star.originKey);
+  if (move === undefined) return null;
+  const final = finalDistance(star);
+  const logRatio = Math.log10(final / move.fromPc);
+  if (Math.abs(logRatio) <= COHERENCE_MOVE_THRESHOLD) return null;
+  const id = starKey(star);
+  if (id === null) throw new Error(`distance-regression: ${star.originKey} was moved onto ${move.row} and carries no Gaia source or HIP`);
+  return { id, row: move.row, layeredDist: round3(move.fromPc), finalDist: round3(final), logRatio: round3(logRatio) };
 }
 
 /** Detect the SIMBAD-anchored outlier for one star, or null if it isn't
@@ -137,18 +169,16 @@ export function detectSimbadOutlier(
 export function buildRegressionReport(
   stars: readonly Star[],
   simbadSample: ReadonlyMap<string, SimbadDistanceEntry>,
+  moves: CoherenceMoves,
 ): RegressionReport {
-  const selfConsistency: SelfConsistencyOutlier[] = [];
-  const simbad: SimbadOutlier[] = [];
-  for (const star of stars) {
-    const sc = detectSelfConsistencyOutlier(star);
-    if (sc) selfConsistency.push(sc);
-    const sb = detectSimbadOutlier(star, simbadSample);
-    if (sb) simbad.push(sb);
-  }
-  selfConsistency.sort((a, b) => compareCodeUnits(a.id, b.id));
-  simbad.sort((a, b) => compareCodeUnits(a.id, b.id));
-  return { selfConsistency, simbad };
+  const section = <T extends { id: string }>(detect: (star: Star) => T | null): T[] => (
+    stars.flatMap((star) => detect(star) ?? []).sort((a, b) => compareCodeUnits(a.id, b.id))
+  );
+  return {
+    selfConsistency: section((star) => detectSelfConsistencyOutlier(star, moves)),
+    coherence: section((star) => detectCoherenceOutlier(star, moves)),
+    simbad: section((star) => detectSimbadOutlier(star, simbadSample)),
+  };
 }
 
 /** Each row may contribute up to two entries (gaia:N and hip:N) when both
@@ -171,53 +201,43 @@ export function simbadSampleDistances(
   return out;
 }
 
-export type OutlierDiff =
-  | { section: 'selfConsistency' | 'simbad'; status: 'unchanged'; id: string }
-  | { section: 'selfConsistency' | 'simbad'; status: 'added'; outlier: SelfConsistencyOutlier | SimbadOutlier }
-  | { section: 'selfConsistency' | 'simbad'; status: 'removed'; id: string }
-  | {
-      section: 'selfConsistency' | 'simbad';
-      status: 'changed';
-      id: string;
-      expected: SelfConsistencyOutlier | SimbadOutlier;
-      actual: SelfConsistencyOutlier | SimbadOutlier;
-    };
+export const REPORT_SECTIONS = ['selfConsistency', 'coherence', 'simbad'] as const satisfies readonly (keyof RegressionReport)[];
+type Section = (typeof REPORT_SECTIONS)[number];
+type Outlier = RegressionReport[Section][number];
+
+export type OutlierDiff = { readonly section: Section } & (
+  | { status: 'unchanged' | 'removed'; id: string }
+  | { status: 'added'; outlier: Outlier }
+  | { status: 'changed'; id: string; expected: Outlier; actual: Outlier }
+);
 
 /** Equality on data fields only — `reason` is hand-edited metadata and
  *  varying it must not flip a snapshot from match to changed. */
-function outliersEqual<T extends SelfConsistencyOutlier | SimbadOutlier>(
-  a: T,
-  b: T,
-): boolean {
+function outliersEqual(a: Outlier, b: Outlier): boolean {
   const { reason: _ra, ...aRest } = a;
   const { reason: _rb, ...bRest } = b;
   return JSON.stringify(aRest) === JSON.stringify(bRest);
 }
 
-function diffSection<T extends SelfConsistencyOutlier | SimbadOutlier>(
-  section: 'selfConsistency' | 'simbad',
-  expected: readonly T[],
-  actual: readonly T[],
-): OutlierDiff[] {
-  const expectedById = new Map(expected.map((o) => [o.id, o]));
+function diffSection(section: Section, expected: readonly Outlier[], actual: readonly Outlier[]): OutlierDiff[] {
   const actualById = new Map(actual.map((o) => [o.id, o]));
-  const diffs: OutlierDiff[] = [];
-  for (const [id, exp] of expectedById) {
-    const act = actualById.get(id);
-    if (!act) {
-      diffs.push({ section, status: 'removed', id });
-    } else if (!outliersEqual(exp, act)) {
-      diffs.push({ section, status: 'changed', id, expected: exp, actual: act });
-    } else {
-      diffs.push({ section, status: 'unchanged', id });
-    }
-  }
-  for (const [id, act] of actualById) {
-    if (!expectedById.has(id)) {
-      diffs.push({ section, status: 'added', outlier: act });
-    }
-  }
-  return diffs;
+  const expectedIds = new Set(expected.map((o) => o.id));
+  return [
+    ...expected.map((exp): OutlierDiff => {
+      const act = actualById.get(exp.id);
+      if (act === undefined) return { section, status: 'removed', id: exp.id };
+      return outliersEqual(exp, act) ? { section, status: 'unchanged', id: exp.id } : { section, status: 'changed', id: exp.id, expected: exp, actual: act };
+    }),
+    ...actual.filter((o) => !expectedIds.has(o.id)).map((outlier): OutlierDiff => ({ section, status: 'added', outlier })),
+  ];
+}
+
+function withReasons<T extends Outlier>(expected: readonly T[], actual: readonly T[]): T[] {
+  const reasons = new Map(expected.map((o) => [o.id, o.reason]));
+  return actual.map((o) => {
+    const reason = reasons.get(o.id);
+    return reason ? { ...o, reason } : o;
+  });
 }
 
 /** Called on UPDATE_SNAPSHOTS=1 refreshes so hand-edited rationales
@@ -227,17 +247,10 @@ export function mergeReasonsFromSnapshot(
   expected: RegressionReport,
   actual: RegressionReport,
 ): RegressionReport {
-  const expectedSc = new Map(expected.selfConsistency.map((o) => [o.id, o]));
-  const expectedSb = new Map(expected.simbad.map((o) => [o.id, o]));
   return {
-    selfConsistency: actual.selfConsistency.map((o) => {
-      const prev = expectedSc.get(o.id);
-      return prev?.reason ? { ...o, reason: prev.reason } : o;
-    }),
-    simbad: actual.simbad.map((o) => {
-      const prev = expectedSb.get(o.id);
-      return prev?.reason ? { ...o, reason: prev.reason } : o;
-    }),
+    selfConsistency: withReasons(expected.selfConsistency, actual.selfConsistency),
+    coherence: withReasons(expected.coherence, actual.coherence),
+    simbad: withReasons(expected.simbad, actual.simbad),
   };
 }
 
@@ -245,33 +258,18 @@ export function compareRegressionReports(
   expected: RegressionReport,
   actual: RegressionReport,
 ): OutlierDiff[] {
-  return [
-    ...diffSection('selfConsistency', expected.selfConsistency, actual.selfConsistency),
-    ...diffSection('simbad', expected.simbad, actual.simbad),
-  ];
+  return REPORT_SECTIONS.flatMap((section) => diffSection(section, expected[section], actual[section]));
 }
 
 /** Mismatches (added / removed / changed) surface first; the unchanged tail
  *  is summarised as a count. */
 export function formatRegressionDiff(diff: readonly OutlierDiff[]): string {
   const drift = diff.filter((d) => d.status !== 'unchanged');
-  const unchangedSc = diff.filter(
-    (d) => d.section === 'selfConsistency' && d.status === 'unchanged',
-  ).length;
-  const unchangedSb = diff.filter(
-    (d) => d.section === 'simbad' && d.status === 'unchanged',
-  ).length;
-  const lines: string[] = [];
-  if (drift.length === 0) {
-    lines.push(
-      `distance-regression: snapshot match (selfConsistency=${unchangedSc}, simbad=${unchangedSb})`,
-    );
-    return lines.join('\n');
-  }
-  lines.push(
-    `distance-regression: ${drift.length} change(s) vs snapshot ` +
-      `(selfConsistency unchanged=${unchangedSc}, simbad unchanged=${unchangedSb})`,
-  );
+  const unchanged = REPORT_SECTIONS.map((section) => (
+    `${section}=${diff.filter((d) => d.section === section && d.status === 'unchanged').length}`
+  )).join(', ');
+  if (drift.length === 0) return `distance-regression: snapshot match (${unchanged})`;
+  const lines = [`distance-regression: ${drift.length} change(s) vs snapshot (unchanged ${unchanged})`];
   for (const d of drift) {
     if (d.status === 'added') {
       lines.push(`  +${d.section} ${d.outlier.id}  ${formatOutlier(d.outlier)}`);
@@ -288,9 +286,8 @@ export function formatRegressionDiff(diff: readonly OutlierDiff[]): string {
   return lines.join('\n');
 }
 
-function formatOutlier(o: SelfConsistencyOutlier | SimbadOutlier): string {
-  if ('plxDist' in o) {
-    return `plx_via=${o.plxVia} plx=${o.plxDist}pc final=${o.finalDist}pc logRatio=${o.logRatio}`;
-  }
+function formatOutlier(o: Outlier): string {
+  if ('plxDist' in o) return `plx_via=${o.plxVia} plx=${o.plxDist}pc layered=${o.layeredDist}pc logRatio=${o.logRatio}`;
+  if ('row' in o) return `layered=${o.layeredDist}pc final=${o.finalDist}pc (${o.row}) logRatio=${o.logRatio}`;
   return `final=${o.finalDist}pc simbad=${o.simbadDist}pc (${o.simbadMainId}) logRatio=${o.logRatio}`;
 }

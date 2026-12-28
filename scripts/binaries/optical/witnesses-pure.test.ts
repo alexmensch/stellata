@@ -110,27 +110,27 @@ describe('judgePair: both Gaia', () => {
 describe('judgePair: separation limit', () => {
   const pollux = gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 0.31 });
 
-  it('rejects a well-measured companion far from the system anchor (Pollux F)', () => {
-    expect(classify({ secondaryGaia: '2', rows: [pollux], rhoLast: 57.3, systemParallax: plx(96.5, 0.3) })).toBe('separation_rejected');
+  it('rejects a well-measured companion far from the distance closer pairs lend its partner (Pollux F)', () => {
+    expect(classify({ secondaryGaia: '2', rows: [pollux], rhoLast: 57.3, lent: plx(96.5, 0.3) })).toBe('separation_rejected');
   });
 
-  it('is silent for a concordant companion, without an anchor, and below the poe floor', () => {
+  it('is silent for a concordant companion, with nothing lent, and below the poe floor', () => {
     const mags = { magPri: 4.0, magSec: 6.0 };
-    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], systemParallax: plx(100.0, 0.05), ...mags }))
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 100.5, parallaxErrorMas: 0.05 })], lent: plx(100.0, 0.05), ...mags }))
       .toBe('magnitude_kept');
     expect(classify({ secondaryGaia: '2', rows: [pollux], ...mags })).toBe('magnitude_kept');
-    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], systemParallax: plx(100.0, 0.05), ...mags }))
+    expect(classify({ secondaryGaia: '2', rows: [gaiaRow('2', { parallaxMas: 3.36, parallaxErrorMas: 1.0 })], lent: plx(100.0, 0.05), ...mags }))
       .toBe('magnitude_kept');
   });
 
-  it('never lets the system anchor stand in for a side measured only by a distrusted fit', () => {
-    const rows = [pollux, gaiaRow('1', { parallaxMas: 96.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
-    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, systemParallax: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
-      .toBe('magnitude_kept');
+  it('never lets a lent distance stand in for a side measured only by a distrusted fit', () => {
+    const rows = [pollux, gaiaRow('1', { parallaxMas: 3.5, parallaxErrorMas: 0.3, ruwe: 2.5 })];
+    expect(classify({ primaryGaia: '1', secondaryGaia: '2', rows, rhoLast: 57.3, lent: plx(96.5, 0.3), magPri: 4.0, magSec: 6.0 }))
+      .toBe('gaia_pair_kept');
   });
 
   it('yields to an orbit on file', () => {
-    expect(classify({ secondaryGaia: '2', rows: [pollux], orbitVia: 'orb6', rhoLast: 57.3, systemParallax: plx(96.5, 0.3) })).toBe('fitting_orbit_kept');
+    expect(classify({ secondaryGaia: '2', rows: [pollux], orbitVia: 'orb6', rhoLast: 57.3, lent: plx(96.5, 0.3) })).toBe('fitting_orbit_kept');
   });
 });
 
@@ -209,7 +209,7 @@ describe('judgePair: moved apart', () => {
     expect(classify({ pair: pair(), secondaryAst: inherited('unresolved') })).toBe('magnitude_kept');
   });
 
-  it('lets a PM-less primary borrow the system PM anchor', () => {
+  it('lets a PM-less primary borrow its group\'s motion', () => {
     expect(classify({ pair: pair(), secondaryAst: inherited('unresolved'), systemPm: { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 } }))
       .toBe('moved_apart_rejected');
   });
@@ -218,18 +218,18 @@ describe('judgePair: moved apart', () => {
 describe('OPTICAL_REJECT_VIA', () => {
   it('is every rejecting tag, in cascade order', () => {
     expect(OPTICAL_REJECT_VIA).toEqual([
-      'curated_rejected', 'parallax_gap_rejected', 'motion_rejected', 'wds_flag_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'radial_velocity_rejected',
+      'curated_rejected', 'parallax_gap_rejected', 'motion_rejected', 'wds_flag_rejected', 'disturbed_gap_rejected', 'separation_rejected', 'gaia_pair_rejected', 'mixed_parallax_rejected', 'moved_apart_rejected', 'radial_velocity_rejected',
       'magnitude_rejected',
     ]);
   });
 });
 
 describe('the rank', () => {
-  it('is orbit, decisive gap, listing, motion, flag, then the weaker tests', () => {
+  it('is orbit, decisive gap, listing, motion, flag, a disturbed gap, then the weaker tests', () => {
     expect(WITNESSES.map(({ name, voice }) => [name, voice])).toEqual([
       ['curated', 'quiet'],
       ['fitting_orbit', 'strong'], ['parallax_gap', 'strong'], ['wide_binary', 'strong'], ['motion', 'strong'], ['wds_flag', 'strong'],
-      ['separation', 'dissents'],
+      ['disturbed_gap', 'quiet'], ['separation', 'dissents'],
       ['gaia_pair', 'quiet'], ['mixed_parallax', 'quiet'], ['moved_apart', 'quiet'], ['radial_velocity', 'quiet'], ['magnitude', 'quiet'],
     ]);
   });
@@ -247,6 +247,7 @@ describe('the rank', () => {
     ['a decisive gap over a listing', { ...moving, rows: farApart, wideBinaries: listed }, 'parallax_gap_rejected', 'parallax_gap_over_wide_binary'],
     ['a decisive gap over motion', { ...moving, rows: farApart, pair: still('    ') }, 'parallax_gap_rejected', 'parallax_gap_over_motion'],
     ['a listing over the flag', { ...moving, rows: apart, wideBinaries: listed, pair: still('U   ') }, 'wide_binary_kept', 'wide_binary_over_wds_flag'],
+    ['the flag over a disturbed gap', { ...moving, rows: [{ ...side('1', 10.0), ruwe: 3 }, side('2', 5.0)], pair: wdsPair({ notes: 'V   ' }) }, 'wds_flag_kept', null],
     ['motion over the flag', { ...moving, rows: [side('1', 10.0), side('2', 10.0)], pair: still('U   ') }, 'motion_kept', 'motion_over_wds_flag'],
     ['the flag over a failed separation limit', { ...moving, rows: apart, notes: 'T   ' }, 'wds_flag_kept', 'wds_flag_over_separation'],
   ])('puts %s, and says so', (_, c, tag, disagreement) => {

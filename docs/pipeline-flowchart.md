@@ -228,6 +228,13 @@ across the sky together since they were first measured, cataloguers' own
 notes, then weaker tests of distance, velocity and brightness. Only pairs
 judged genuinely bound are kept.
 
+The stars that are left together are put at one distance, the average of
+their agreeing parallaxes with the surest counting most. Where only one
+measurement counts, that is the distance the catalogue would give its star
+alone. A companion keeps its
+own only where the measurements show it really is nearer or farther, as
+Proxima is.
+
 Finally each member is given a brightness and a spectral type from the
 best available source, preferring measured values and being explicit
 about what was inherited or derived, and the results are written out
@@ -328,8 +335,8 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,841<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
-those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->1,000<!-- /count -->), then Tycho-2
+<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,822<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
+those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->999<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar
 ladder: a published Gaia colour relation, then Hipparcos's printed B−V,
@@ -359,15 +366,15 @@ Stefan-Boltzmann law, with white dwarfs special-cased.
 **Coherent systems.** Two members of a bound system carry
 independently measured distances whose noise is far larger than the
 system's true size, so a naive build renders famous binaries split
-visibly apart along the line of sight. Each system's most trustworthy
-member becomes the anchor and other members adopt its distance —
-unless a member's own parallax disagrees significantly, which is how
+visibly apart along the line of sight. Every star of a kept pair is drawn at
+the one distance the binaries build gave its system. A star keeps a depth of
+its own only where its separation on the sky can account for it, which is how
 genuinely measured depth (Alpha Centauri and Proxima) survives.
 
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,448<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->12,212<!-- /count --> addressed by a synthetic key), positioned from the measured
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,176<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,809<!-- /count --> addressed by a synthetic key), positioned from the measured
 separation and angle off their primary, and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with
 no defensible brightness source is dropped rather than faked. A

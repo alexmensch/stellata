@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
-import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { wdsPair } from '../../wds/wds-fixture';

@@ -12,9 +12,10 @@ scripts/catalog/distance/refinement/
   bailer-jones-source.ts (+ test) BAILER_JONES, Layer 1's posteriors
                                   declared (../../../util/sources/), with
                                   their parse.
-  distance-overrides-pure.ts      Layers 1 and 2's algebra: Bailer-Jones
-    (+ test)                      eligibility and lookup, the LMC cone,
-                                  kinematic gates and constants.
+  distance-overrides-pure.ts      refineDistance, Layers 1 and 2 over one
+    (+ test)                      star's own parallax, and their algebra:
+                                  Bailer-Jones eligibility and lookup, the
+                                  LMC cone, kinematic gates and constants.
   distance-regression-check.ts    Post-build check that no override layer
     (+ test)                      moved a star further than its budget,
                                   pinned by
@@ -26,6 +27,9 @@ scripts/catalog/distance/refinement/
 
 Layer 3's cutoff, `MAX_DIST_PC`, lives in `../../parse/stars-parse.ts`, which
 runs the stack; this README is its authority.
+
+`refineDistance` is also what `build:binaries` places a system resting on one
+parallax with ([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)).
 
 Every star's final distance is the output of an ordered three-layer
 stack run inside `readStars` (`scripts/catalog/parse/stars-parse.ts`). The
@@ -137,13 +141,13 @@ The pipeline:
    the **resolved tier**, so a record placed by Hipparcos, CNS5,
    Gliese, SIMBAD or a bound sibling is excluded — why, and what the
    prior's ~10–40 kpc tail would cost it: [Consumed by](/data/bailer-jones/README.md#consumed-by).
-3. On a hit, `applyBailerJonesOverride` returns
-   `{ dist, absmag }` with `absmag = mag − 5·log₁₀(dist / 10)`.
+3. On a hit, `applyBailerJonesOverride` returns the posterior and the row it
+   is read off.
 4. Coverage is `placement.distance.bailer-jones` over every eligible row,
    printed per build and pinned in `../../build-catalog-expected.json`. An eligible row with no posterior
    writes `placement.distance.bailer-jones-absent`, and placement's invariant
    fails the build on any such row, naming it
-   ([Invariants](../../lineage/README.md#invariants)) — [Scope-derived pulls](#scope-derived-pulls--why-the-zero-pin-is-here)
+   ([Invariants](../../lineage/invariants/README.md)) — [Scope-derived pulls](#scope-derived-pulls--why-the-zero-pin-is-here)
    below.
 5. The override also rescues stars the Layer 3 cap would otherwise drop:
    catastrophic-parallax-inversion supergiants whose Bayesian
@@ -225,8 +229,7 @@ The override **must** run after Layer 1: LMC supergiants typically
 carry Gaia source_ids that B-J's map covers, so Layer 1 fires on
 them first with a mis-anchored intermediate distance. If Layer 2 ran
 first, Layer 1 would clobber its snap back to that intermediate
-value. The codepath in `readStars` enforces this by sequencing the
-calls; the regression test `distance-overrides-pure.test.ts` pins the LMC
+value. `refineDistance` is the one place the two are sequenced; the regression test `distance-overrides-pure.test.ts` pins the LMC
 constants and the override math.
 
 ## Layer 3 — MAX_DIST_PC bounded-scope cutoff
@@ -250,22 +253,27 @@ cutoff in the same change.
 ## Post-build distance-regression check
 
 After the binary is written, `distance-regression-check.ts`
-sweeps the catalogue and emits two snapshot sections into
+sweeps the catalogue and emits three snapshot sections into
 `build-distance-outliers-expected.json` beside it:
 
-- **Self-consistency outliers** — stars whose final distance has drifted from
-  their own pre-override inversion (`plxDistPc`) beyond a threshold keyed on
+- **Self-consistency outliers** — stars whose distance after the override
+  layers, before system coherence moves them, has drifted from
+  their own inversion (`plxDistPc`) beyond a threshold keyed on
   the tier that supplied it (`SELF_CONSISTENCY_THRESHOLDS` on `plxVia`):
   30× for `gaia_dr3_inversion`, since B-J legitimately re-anchors the low-S/N
   Gaia tail; 3× for every other measured tier, which is parallax-anchored
   ground truth where a shift that large signals an override misfire. The
   curated and `none` tiers and the two override layers themselves are not
   checked — there is no independent input to measure them against.
+- **Coherence outliers** — stars
+  [system distance coherence](../../multiplicity/README.md#system-distance-coherence)
+  moved by more than 3× (`COHERENCE_MOVE_THRESHOLD`), whatever measured them,
+  naming the pair row each was moved onto.
 - **SIMBAD-anchored outliers** — stars whose final distance disagrees
   with SIMBAD's parallax-derived distance by more than 5× on the
   random 10k stratified sample in `data/simbad/simbad_sample.tsv`.
 
-Both sections carry hand-edited `reason` strings ("LMC kinematic snap
+Every section carries hand-edited `reason` strings ("LMC kinematic snap
 legitimate", "ρ Cas yellow hypergiant — SIMBAD's 1/π is the noisy
 Hipparcos value") that survive `UPDATE_SNAPSHOTS=1` refreshes
 via `mergeReasonsFromSnapshot`. A new outlier fails the build until
