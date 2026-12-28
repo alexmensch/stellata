@@ -4,6 +4,7 @@ import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
 import { invariantCheck, invariantViolations } from '../lineage/lineage-invariant-pure';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
 import { bindingEvidence } from '../membership/binding/binding-gate-pure';
+import { NO_MEASURED_POSITIONS } from '../membership/binding/measured-positions-fixture';
 import { NO_PRINTED_V, printedVOf } from '../photometry/photometry-fixture';
 import { CLASSIC_ID_CODES, CLASSIC_ID_INVARIANTS, classicIdLineage, rejectedBindingsView, routeDisagreementsView } from './classic-id-lineage-pure';
 import { CLASSIC_ID_KEYS } from './classic-id-keys';
@@ -25,6 +26,7 @@ function toliman(overrides: Partial<OverlayInput> = {}): OverlayInput {
     tycToSource: new Map([['9007-5849-1', BACKGROUND]]),
     hipToSource: new Map([[TOLIMAN_HIP, BACKGROUND]]),
     evidence: bindingEvidence(new Map([[BACKGROUND, 20.95]]), null, printedVOf({ hip: new Map([[TOLIMAN_HIP, 1.33]]) })),
+    positions: NO_MEASURED_POSITIONS,
     ...overrides,
   };
 }

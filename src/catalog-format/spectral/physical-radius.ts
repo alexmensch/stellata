@@ -153,7 +153,8 @@ const MBOL_SUN = 4.74;
 export const APSIS_TEFF_MIN_K = 2000;
 export const APSIS_TEFF_MAX_K = 60000;
 
-export type ApsisSolution = 'gspphot' | 'gspspec';
+export const APSIS_SOLUTIONS = ['gspphot', 'gspspec'] as const;
+export type ApsisSolution = (typeof APSIS_SOLUTIONS)[number];
 
 export interface ApsisTeff {
   readonly kelvin: number;
@@ -187,9 +188,11 @@ export const RADIUS_FLOOR_R_SUN = 0.08;
 export const RADIUS_CEILING_R_SUN = 2500;
 export const NON_FINITE_LUMINOSITY_RADIUS_R_SUN = 1.0;
 
-export type ClassIndex = 'stated' | 'default' | 'unknown-class';
+export const CLASS_INDEXES = ['stated', 'default', 'unknown-class'] as const;
+export type ClassIndex = (typeof CLASS_INDEXES)[number];
 
-export type RadiusClamp = 'floor' | 'ceiling';
+export const RADIUS_CLAMPS = ['floor', 'ceiling'] as const;
+export type RadiusClamp = (typeof RADIUS_CLAMPS)[number];
 
 /** The radius pass's answer: the radius and the route that produced it. See README.md#the-radius-chain. */
 export type RadiusResolution =

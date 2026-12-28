@@ -26,6 +26,8 @@ function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
     ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     hip2: new Map(),
     hipToGaia: new Map(),
+    hipMatchArcsec: new Map(),
+    hipReferenceComponent: new Map(),
     tycToGaia: new Map(),
     nss: new Map(),
     astrometry: new Map([

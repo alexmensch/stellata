@@ -61,8 +61,7 @@ is vetted upstream by Stage 5.
 
 When the cursor primary itself needs promotion (40 Eri B — primary in
 BC/BD/BE, never a secondary of A), no identifier is required: an id-less row
-(Rigel B, Acrux B — the Stage-2 sibling-identity claims gate strips stolen
-HIPs) mints an addressable `synth-<wds_id>-<comp>` key exactly like an
+(Rigel C, whose star the star-to-letter assignment gives B) mints an addressable `synth-<wds_id>-<comp>` key exactly like an
 identifier-less secondary. The honesty gates are position and brightness,
 not identity; a reappearing previously-retired component is reconciled in
 the SID ledger by a `reinstate` event in `data/sid/events.tsv`

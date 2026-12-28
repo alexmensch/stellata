@@ -24,9 +24,8 @@ scripts/binaries/optical/
                                   of a pair; Testimony, what it may answer.
   parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
     (+ test)                      gaiaFitDistrusted, sideParallax,
-                                  anchorParallax, compared (#distrusted-gaia-fits,
-                                  #comparing-two-gaia-rows), excusedByNssOnly
-                                  (#the-decisive-gap) and distanceParallaxMas,
+                                  anchorParallax (#distrusted-gaia-fits),
+                                  excusedByNssOnly (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.
   separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, and the
                                   separation-limit and decisive-gap witnesses.
@@ -146,7 +145,7 @@ unmodelled orbit skews.
 Every Gaia row arrives calibrated from Stage 1
 ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)),
 but **a witness comparing two Gaia rows reads them on their common footing**
-(`onCommonFooting`): a calibration step counts only where both rows took it,
+(`comparedParallaxes`): a calibration step counts only where both rows took it,
 else both sides' published values. The separation limit (both sides measured
 by Gaia) and the both-Gaia witness, its collocation test included, compare this
 way. A Gaia row against a HIP2 row or the system anchor stays calibrated.

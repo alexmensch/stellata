@@ -104,6 +104,9 @@ const RANKED = [
 /** The order is the rank, and is written nowhere else. */
 export const WITNESSES = [...RANKED, LAST] as const;
 
+/** The witnesses a disagreement's row can name. */
+export const HEARD_WITNESSES: readonly WitnessName[] = RANKED.filter(({ voice }) => voice !== 'quiet').map(({ name }) => name);
+
 const SUFFIX = { physical: 'kept', optical: 'rejected' } as const satisfies Record<Answer, string>;
 
 type TagsOf<W> = W extends { readonly name: infer N extends string; readonly says: infer S }

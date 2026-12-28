@@ -11,7 +11,7 @@ import { KEY_CHANGE_KINDS } from '../lineage/lineage-diff-pure';
 import { readIdentity, streamLineageRows } from '../lineage/lineage-io';
 import type { LineageRow } from '../lineage/lineage-row-pure';
 import { existsSync } from 'node:fs';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { stageLines, stageLineageText } from '../lineage/lineage-row-pure';
 import { countedStageLineage } from '../lineage/stage-lineage';
 import { derivedStage, nestByStage } from '../../util/counts/count-stages-pure';
@@ -21,7 +21,7 @@ import {
   componentsOfBindingLineage, multiplesComponentJoin,
 } from './membership-lineage-pure';
 import { countSnapshotCheck } from '../../util/snapshot-check';
-import { loadBindingEvidence, loadHipVMag, positionEvidence } from './binding/binding-evidence';
+import { loadBindingEvidence, loadHipVMag, measuredPositions } from './binding/binding-evidence';
 import { HIP2 } from '../sources/hip2-source';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { gaiaHas5pSolution } from '../distance/gaia-distrust';
@@ -78,7 +78,9 @@ export async function main(): Promise<void> {
       sourcesWithSiblingComponent(wdsXids), SIBLING_RENDERED.read(), SIBLING_UNRENDERED.read(),
     ),
     evidence,
-    positions: positionEvidence(gaiaAstrometry, hip2, magnitudeTerm?.keptNearHip ?? new Map()),
+    positions: {
+      ...measuredPositions(gaiaAstrometry, hip2, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
+    },
     dispositions: BINDING_REVIEW_DISPOSITIONS.read(),
     corrections: SPINE_CORRECTIONS.read(),
     simbadTycHd: SIMBAD_TYC_HD.read(),

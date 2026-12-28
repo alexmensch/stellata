@@ -12,7 +12,7 @@ import {
 } from './pull';
 import { checkpoint } from './checkpoint';
 import { QUIET_DEPS } from './recorded-reply';
-import { GAIA, SIMBAD, TapOverflow, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps } from './tap-pure';
+import { GAIA, SIMBAD, TapOverflow, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
 
 let dir: string;
 beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'pull-')); });
@@ -277,6 +277,15 @@ describe('describePull', () => {
     expect(hash('a')).not.toBe(hash('b'));
   });
 
+  it('an added mirror moves the query hash only when it names one of the pull\'s tables differently', () => {
+    const hash = (...added: TapMirror[]) => pullQueryHash(describePull(
+      pullOf({ stars: STARS, pairs: PAIRS }, { ...GAIA, mirrors: [...GAIA.mirrors, ...added] }),
+    ));
+    const spare: TapMirror = { name: 'SPARE', protocol: 'tap', verified: false, url: 'https://spare.example/tap' };
+    expect(hash(spare)).toBe(hash());
+    expect(hash({ ...spare, tables: { [STARS.from]: 'spare.stars' } })).not.toBe(hash());
+  });
+
   it('a changed rounding changes the query hash', () => {
     const rounded = (fixed: number): PullTable => ({ ...STARS, columns: [{ name: 'source_id' }, { name: 'parallax', format: { fixed } }] });
     const hash = (fixed: number) => pullQueryHash(describePull(pullOf({ stars: rounded(fixed), pairs: PAIRS })));
@@ -354,7 +363,7 @@ describe('a phased pull', () => {
         phases: { resolve: 'SELECT oidref, id FROM ident WHERE id IN ({request})', basic: 'SELECT oid, sp_type FROM basic WHERE oid IN ({request})' },
         tables: { types: { formats: {}, sortBy: TYPES.sortBy } },
       }),
-      services: ['SIMBAD-CDS', 'SIMBAD-Harvard'],
+      services: ['SIMBAD-CDS', 'SIMBAD-Harvard', 'SIMBAD-IDIA'],
       request: ['hip:1', 'hip:2'],
       requestFrom: ['manifest.tsv'],
     });

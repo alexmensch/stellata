@@ -4,10 +4,13 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 
+import { LINEAGE_REPO_LAYOUT, stageHeaderFile } from '../../src/catalog-format/pipeline-outputs/lineage-files';
+import { LINEAGE_STAGES } from '../catalog/lineage/lineage-stages';
 import { fileHashes, readStamp, type FileHashes } from './build-stamp';
 import { STAMP_DIR } from './stamp-path-pure';
-import { diffOutputHashes, formatDifference, isIdentical } from './output-identity-pure';
+import { diffOutputHashes, formatDifference, isIdentical, withComparableHeaders } from './output-identity-pure';
 import { PUBLIC_DIR, REPO_ROOT } from './paths';
+import { hashBytes } from './stamp-hash';
 
 const SNAPSHOT = resolve(REPO_ROOT, 'build/output-identity.json');
 
@@ -37,9 +40,14 @@ function publicFiles(): string[] {
     .map((e) => relative(REPO_ROOT, join(e.parentPath, e.name)));
 }
 
+const STAGE_HEADERS = new Set(
+  LINEAGE_STAGES.map(({ spec }) => stageHeaderFile(LINEAGE_REPO_LAYOUT.current, spec.stage)),
+);
+
 function currentHashes(extra: readonly string[] = []): FileHashes {
-  const paths = new Set([...stampedOutputs(), ...publicFiles(), ...extra]);
-  return fileHashes([...paths].map((p) => resolve(REPO_ROOT, p)));
+  const paths = [...new Set([...stampedOutputs(), ...publicFiles(), ...extra])];
+  const hashes = fileHashes(paths.map((p) => resolve(REPO_ROOT, p)));
+  return withComparableHeaders(hashes, STAGE_HEADERS, (p) => readFileSync(resolve(REPO_ROOT, p), 'utf8'), hashBytes);
 }
 
 function snapshot(): number {

@@ -1,17 +1,17 @@
 {
   "inputs": {
-    "data/classic-ids/tyc2_hd_corrections.tsv": "c2f7abf33377c00efe0fa8bd3e8809742d0ff979"
+    "data/classic-ids/tyc2_hd_corrections.tsv": "5c1fb998be54b3d26f5df0d239ac0ebe123ddaff"
   },
   "outputs": {
     "data/tycho2/tycho2_main.tsv": "7e3b326830215eff59f29ca70f2e2651caf369bf",
     "data/tycho2/tycho2_suppl1.tsv": "bbc669983c0cfabdb73ed013769b5629382974ba"
   },
-  "query": "4e4aabade684d1db0e822732494f2e277dfa6eb0",
+  "query": "584e936b2a79aa3bcb2643cf42157b7c2cd6a91f",
   "answeredBy": [
     "CfA"
   ],
   "release": "VizieR I/259/tyc2, VizieR I/259/suppl_1",
-  "request": "15ccb191c5ed01133f9d7a7af09d704883d6d73e",
+  "request": "556a4dd70c768f24f70015aa3e89ddef7e9b9a9f",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/classic-ids/tyc2_hd.tsv"

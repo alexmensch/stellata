@@ -2,7 +2,6 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   parseBinaries,
   loadBinaries,
-  BinariesParseError,
 } from './binaries-loader';
 import {
   MAGIC,
@@ -14,6 +13,7 @@ import {
   FLAG_IS_INNER_OF_HIERARCHY,
   NO_PARENT,
   encodeBinaries,
+  BinariesParseError,
   type BinaryRecord,
 } from '../../catalog-format/binaries/binaries-format';
 

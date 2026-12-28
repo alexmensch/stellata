@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
-import { calibrateGaiaRow, calibrateGaiaRows, onCommonFooting, type CalibratedGaiaRow } from './calibrated-row-pure';
+import { calibrateGaiaRow, calibrateGaiaRows, comparedParallaxes, onCommonFooting, type CalibratedGaiaRow } from './calibrated-row-pure';
 import { elBadryF } from './error-inflation-pure';
 
 describe('calibrateGaiaRow', () => {
@@ -72,5 +72,20 @@ describe('onCommonFooting', () => {
 
   it('has nothing to compare against a position-only row', () => {
     expect(onCommonFooting(faint, calibrateGaiaRow(gaiaAstrometryRow({ gMag: 12 })))).toBeNull();
+  });
+});
+
+describe('comparedParallaxes', () => {
+  const bright = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 8.9169, parallaxErrorMas: 0.0285, gMag: 5.86 }));
+  const faint = calibrateGaiaRow(gaiaAstrometryRow({ parallaxMas: 9.002, parallaxErrorMas: 0.017, gMag: 11.8 }));
+  const pair = (row: CalibratedGaiaRow) => ({ parallaxMas: row.parallaxMas!, parallaxErrorMas: row.parallaxErrorMas });
+
+  it('puts two Gaia sides on their common footing', () => {
+    expect(comparedParallaxes(pair(bright), bright, pair(faint), faint)).toEqual(onCommonFooting(bright, faint));
+  });
+
+  it('leaves a Gaia side calibrated against another catalogue', () => {
+    const hip2 = { parallaxMas: 8.8, parallaxErrorMas: 0.6 };
+    expect(comparedParallaxes(hip2, null, pair(faint), faint)).toEqual([hip2, pair(faint)]);
   });
 });

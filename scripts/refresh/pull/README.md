@@ -71,10 +71,12 @@ which reports its count, rather than the overflow, which cannot.
 `describePull` states, per table, everything besides the data that decides
 its bytes — its query with the request ids left as `{request}`, its
 column formats and its sort key, and each mirror's query where it names a
-table differently — plus the mirror list and release: what the record's query
-hash covers ([Freshness](../../pipeline/README.md#freshness--one-mechanism)),
-so a changed column, `WHERE`, rounding, order or mirror stales the pull and a
-changed id list does not, except through the pull's inputs.
+table differently: what the record's query hash covers
+([Freshness](../../pipeline/README.md#freshness--one-mechanism)), so a changed
+column, `WHERE`, rounding, order or mirror's table name stales the pull and a
+changed id list does not, except through the pull's inputs. Beside the query
+it states the mirror list, which stales the pull only by losing a mirror that
+answered it, and the release.
 
 `runPull` queries every table, gates every one, then makes one
 `emitArtifacts` emission of all its outputs: a failed gate, query or schema
@@ -237,7 +239,12 @@ each mirror's hard limit from its `/capabilities` once per run
 (`hardRowLimit`; none declared means none) and sends a query only to mirrors
 that can hold `n + 1`. When none can, the query is refused as one to batch.
 A `/capabilities` reply other than 200 is about the mirror, never the query,
-so it is transient on any status and the next mirror is tried.
+so it is transient on any status and the next mirror is tried. The request
+runs no query, so it has its own 60 s timeout (`CAPABILITIES_TIMEOUT_MS`; a
+query has 300 s) and a timeout is not retried: a mirror that accepts the
+connection and never answers costs 60 s, not four query timeouts. Harvard has
+taken 34 s to answer a one-row query (2026-12-25), so the timeout stays well
+above that.
 Measured 2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000.
 CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 (2026-11-15).
@@ -246,10 +253,11 @@ CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
 naming the clause it rejected (`queryStatus`). A message naming a query fault
 (unknown column, parse error, …) is `TapRefused` on any status, since a 5xx
-can carry one; otherwise a 5xx, a 429 (ESA's anonymous job queue full), a
-network failure, a 2xx in another format than asked or a FITS reply cut short
-is transient (retried through the archive's delays, then the next mirror), and
-any other 4xx is refused. Only the parsed message is matched: a proxy's HTML
+can carry one, and so is any other message on a 4xx but 429 (ESA's anonymous
+job queue full). Everything else is transient (retried through the archive's
+delays, then the next mirror): a 5xx, a 429, a 4xx with no such message, a
+network failure, a 2xx in another format than asked, a FITS reply cut short.
+Only the parsed message is matched: a proxy's HTML
 page saying "not found" is about the service and must still fall back. An
 HTML page is reported by its text.
 
@@ -262,10 +270,22 @@ describe states. A pull's last line says the same in the archive's terms
 mirror`, both when the answers were split, or that every reply replayed
 from a seeded checkpoint.
 
-**The `CDS` and `SIMBAD-CDS` mirrors are unverified, and the first PR a mirror
-answers verifies that mirror before it lands.** CDS Strasbourg was unreachable
-from 2026-11-05, and Harvard mirrors SIMBAD's TAP but not VizieR's, so
-SIMBAD-CDS's CSV dialect (quoting, a BOM, the empty cell), each CDS mirror's
+**SIMBAD has three services: `SIMBAD-CDS`, the main one, then two mirrors,
+`SIMBAD-Harvard` and `SIMBAD-IDIA` in South Africa.** Their URLs are in
+`SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
+the status page: it answers while the TAP service does not, carries any
+outage notice and links both mirrors. **SIMBAD is down when repeated queries
+each end in a transient error from all three.** `tapClient(SIMBAD, …)` asks
+each in turn, so one such error shows only that this query was not served: a
+busy mirror answers some queries and refuses others (Harvard answered 1 of 14
+on 2026-12-25).
+
+**The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
+first PR a mirror answers verifies that mirror before it lands.** CDS
+Strasbourg was unreachable from 2026-11-05, IDIA has accepted connections
+without answering on every probe (2026-12-23, 2026-12-25), and Harvard
+mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a BOM,
+the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
 `/capabilities` limit and error body, and whether CDS's TAP answers
 `FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard)
 passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
@@ -273,10 +293,10 @@ passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
 Each mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails
 on any committed `data/stamps/` record whose `answeredBy` names an unverified
 mirror, a Python pull's included, so the PR that first reaches one cannot
-land until it runs that mirror's group of live checks in
-stellata-hhaw.45.29.9, records its limit here, fixes whatever the checks find
-and sets the flag. The two are separate hosts and may return apart, so each
-mirror passes on its own; the bead closes once both have.
+land until it runs that mirror's live checks (stellata-hhaw.45.29.9 for the
+two CDS ones, stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here,
+fixes whatever the checks find and sets the flag. They are separate hosts and
+may return apart, so each mirror passes on its own.
 
 ## FITS replies
 

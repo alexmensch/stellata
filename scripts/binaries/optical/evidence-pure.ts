@@ -9,7 +9,8 @@ import type { DecomposedPair } from '../resolve/components-pure';
 import type { SubPairMotion } from './pm-budget-pure';
 import type { WideBinaries } from './wide-binary-pure';
 
-export type Answer = 'physical' | 'optical';
+export const ANSWERS = ['physical', 'optical'] as const;
+export type Answer = (typeof ANSWERS)[number];
 /** `silent`: no data, or data too weak to say. */
 export type Testimony = Answer | 'silent';
 

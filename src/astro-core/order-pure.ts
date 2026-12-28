@@ -8,3 +8,7 @@ export function ascending(a: string | number | bigint, b: string | number | bigi
 
 /** Code-unit order: the same on every machine, unlike `localeCompare`. */
 export const compareCodeUnits: (a: string, b: string) => number = ascending;
+
+export function sortedEntries<T>(map: Readonly<Record<string, T>>): [string, T][] {
+  return Object.entries(map).sort(([a], [b]) => compareCodeUnits(a, b));
+}

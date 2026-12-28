@@ -1,11 +1,12 @@
 // Two parallaxes and a ρ as a 3D separation, held to the widest a bound pair can be. See README.md#what-each-witness-decides.
 
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
+import { comparedParallaxes } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { Parallax } from '../astrometry/system-anchors-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import type { PairEvidence } from './evidence-pure';
-import { compared, excusedByNssOnly, sideParallax } from './parallax-sides-pure';
+import { excusedByNssOnly, sideParallax } from './parallax-sides-pure';
 
 /** The Galactic tidal-disruption limit for field binaries. */
 export const SEPARATION_LIMIT_PC = 1.0;
@@ -45,7 +46,7 @@ export function pairBeyondSeparationLimit(
     if (otherSide.kind === 'distrusted') continue;
     const otherMeasured = otherSide.kind === 'measured' ? otherSide.parallax : systemParallax;
     if (otherMeasured === null) continue;
-    const [own, otherPar] = compared(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
+    const [own, otherPar] = comparedParallaxes(side.parallax, side.gaia, otherMeasured, otherSide.kind === 'measured' ? otherSide.gaia : null);
     if (own.parallaxErrorMas === null || own.parallaxErrorMas <= 0.0) continue;
     if (own.parallaxMas / own.parallaxErrorMas < SEPARATION_POE_MIN) continue;
     if (otherPar.parallaxMas <= 0.0) continue;
@@ -70,7 +71,7 @@ export function ownParallaxGap({ pair: { primary, secondary }, indices }: PairEv
   const p = sideParallax(primary, indices);
   const s = sideParallax(secondary, indices);
   if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return null;
-  const [a, b] = compared(p.parallax, p.gaia, s.parallax, s.gaia);
+  const [a, b] = comparedParallaxes(p.parallax, p.gaia, s.parallax, s.gaia);
   if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return null;
   return { primary: a, secondary: b, sigma: Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas) };
 }

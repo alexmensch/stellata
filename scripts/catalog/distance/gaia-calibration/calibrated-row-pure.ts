@@ -63,3 +63,10 @@ export function onCommonFooting(a: CalibratedGaiaRow, b: CalibratedGaiaRow): rea
   });
   return [footed(a, ca), footed(b, cb)];
 }
+
+/** README.md#comparing-two-rows: two parallaxes made comparable, each beside its Gaia row or null for another catalogue's; only two Gaia rows are put on a common footing. */
+export function comparedParallaxes(
+  a: FootedParallax, aGaia: CalibratedGaiaRow | null, b: FootedParallax, bGaia: CalibratedGaiaRow | null,
+): readonly [FootedParallax, FootedParallax] {
+  return (aGaia !== null && bGaia !== null ? onCommonFooting(aGaia, bGaia) : null) ?? [a, b];
+}

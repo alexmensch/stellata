@@ -8,11 +8,11 @@ import {
   type BinariesData,
   type BinaryRelation,
 } from '../binaries/binaries-loader';
-import { evaluateOrbitSeparationAU } from '../binaries/binary-orbit-pure';
+import { evaluateOrbitSeparationAU } from '../../astro-core/binary-orbit-pure';
 import {
   keplerRelationParams,
   type KeplerRelationParams,
-} from '../binaries/orbit-relation-cache';
+} from '../../catalog-format/binaries/kepler-relation';
 import { ascending } from '../../astro-core/order-pure';
 import { recordHasLight } from '../../catalog-format/record/catalog-pure';
 

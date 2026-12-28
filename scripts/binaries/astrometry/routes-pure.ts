@@ -202,7 +202,7 @@ export function routePairs(
   const routed = components.map((c) => routeAstrometry(c, separationOf(valueOf(c.gaia)), indices));
   const athygRows = components.map((c) => c.athyg);
   const fallback = pairPositionMatches(pairs, athygMatchStars(athyg), {
-    skip: (i) => routed[i].astrometryVia !== 'unresolved',
+    skip: (i) => routed[i].astrometryVia !== 'unresolved', guardSiblingHips: true,
   });
   for (const { componentIdx: i, starIdx, origin } of fallback.matches) {
     const row = athyg[starIdx];

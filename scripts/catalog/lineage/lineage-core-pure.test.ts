@@ -5,7 +5,7 @@ import {
   compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, foldStageLines, lineageLineKey, lineageLines, lineageRows, paramsOf,
   paramsText, sortLineageLines, sortUtf8, stageLineageLine, stageLineageText, stageRow, type LineageLine, type LineageRow,
 } from './lineage-row-pure';
-import { admissionCode, outcomeCode, refusalCode, stageCodes } from './reason-codes/reason-codes-pure';
+import { admissionCode, outcomeCode, refusalCode, RETIRED, stageCodes } from './reason-codes/reason-codes-pure';
 
 const CODES = stageCodes('demo', {
   also: outcomeCode('also'),
@@ -57,7 +57,7 @@ describe('foldStageLines', () => {
   it('keys on live codes only, and refuses a line under a retired code', () => {
     const codes = stageCodes('demo', {
       kept: outcomeCode('kept'),
-      gone: outcomeCode('gone', 'none', { kind: 'retired', retiredIn: '1.0.0' } as const),
+      gone: outcomeCode('gone', 'none', RETIRED),
     });
     const kept = stageLineageLine(codes, row('spine:1'));
     const counts = foldStageLines(codes, [kept]);
@@ -84,7 +84,7 @@ describe('foldStageLines', () => {
 describe('liveCode', () => {
   const codes = stageCodes('demo', {
     kept: outcomeCode('kept'),
-    gone: outcomeCode('gone', 'none', { kind: 'retired', retiredIn: '1.0.0' } as const),
+    gone: outcomeCode('gone', 'none', RETIRED),
   });
 
   it('answers a live branch with its code, typed as a count-block key', () => {

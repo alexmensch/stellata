@@ -1,7 +1,7 @@
 // Each side's parallax as Stage 5 may read it: distrusted Gaia fits, the system anchor, common footing. See README.md#distrusted-gaia-fits.
 
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
-import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
@@ -71,11 +71,6 @@ export function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): 
   if (measured !== null) return { kind: 'measured', ...measured };
   const gaia = gaiaFor(c, indices);
   return { kind: gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0 ? 'distrusted' : 'none' };
-}
-
-/** README.md#comparing-two-gaia-rows: two Gaia sides on their common calibration footing, any other pairing as given. */
-export function compared(own: Parallax, ownGaia: CalibratedGaiaRow | null, other: Parallax, otherGaia: CalibratedGaiaRow | null): readonly [Parallax, Parallax] {
-  return (ownGaia !== null && otherGaia !== null ? onCommonFooting(ownGaia, otherGaia) : null) ?? [own, other];
 }
 
 const positive = (p: Parallax | null | undefined): p is Parallax => p != null && p.parallaxMas > 0.0;
