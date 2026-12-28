@@ -29,7 +29,7 @@ function stage3(rows: readonly (readonly [string, Side, ComponentAstrometry, Sid
   return { pairs, astrometry, siblingClaimed };
 }
 
-const hip2 = measured({ astrometryVia: 'hip2_long_baseline', from: sourceRowRef(HIP2, 32349) });
+const hip2 = measured({ astrometryVia: 'hip2_long_baseline', from: [sourceRowRef(HIP2, 32349)] });
 
 describe('astrometryLineageRows', () => {
   it('writes each component\'s route under its multiples.tsv row, citing the row it read', () => {
@@ -64,7 +64,7 @@ describe('astrometryCounts', () => {
     ], 5);
     expect(astrometryCounts(astrometryLineageLines(r))).toEqual({
       astrometry_gaia_nss_systemic: 0, astrometry_hip2_long_baseline: 0, astrometry_gaia_5p: 2,
-      astrometry_athyg_position: 0, astrometry_unresolved: 2,
+      astrometry_gliese_trigonometric: 0, astrometry_athyg_position: 0, astrometry_unresolved: 2,
     });
   });
 });

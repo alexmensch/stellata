@@ -1,7 +1,7 @@
 // Space-motion velocity: the pc/yr assembly, its unit conversions and sanity
 // thresholds, and which catalogue supplied the proper motion.
 
-import { equatorialTangentBasis, type UnitVector } from '../../../src/astro-core/equatorial-basis';
+import { alongBasis, equatorialTangentBasis, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import {
   DAYS_PER_JULIAN_YEAR, KM_PC, MAS_TO_RAD, SECONDS_PER_DAY,
 } from '../../../src/astro-core/astronomy-constants';
@@ -77,13 +77,8 @@ export function velocityPcPerYr(
   distancePc: number,
   rvKmS: number | null,
 ): UnitVector {
-  const { u, east, north } = equatorialTangentBasis(raDeg, decDeg);
   const vr = rvKmS === null ? 0 : rvKmS * KM_S_TO_PC_YR;
   const kEast = pmraMasyr === null ? 0 : pmraMasyr * MAS_TO_RAD * distancePc;
   const kNorth = pmdecMasyr === null ? 0 : pmdecMasyr * MAS_TO_RAD * distancePc;
-  return {
-    x: vr * u.x + kEast * east.x + kNorth * north.x,
-    y: vr * u.y + kEast * east.y + kNorth * north.y,
-    z: vr * u.z + kEast * east.z + kNorth * north.z,
-  };
+  return alongBasis(equatorialTangentBasis(raDeg, decDeg), vr, kEast, kNorth);
 }

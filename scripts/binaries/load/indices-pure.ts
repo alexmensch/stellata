@@ -9,6 +9,7 @@ import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { GlieseMeasurement } from './manifest-stars-pure';
 import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
@@ -37,6 +38,9 @@ export interface IdentifierIndices {
   readonly hipToHip2: ReadonlyMap<number, Hip2AstrometryRow>;
   /** The membership manifest's derived, gate-passed source per HIP. */
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
+  /** The V/70A trigonometric parallax of the manifest record holding the HIP, or the source. */
+  readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
+  readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
   /** The CCDM identifier anchors one multiple system; WDS ids match it for
    *  most systems, which is what the `ccdm_hip` tier keys on. */
   readonly hipToCcdm: ReadonlyMap<number, string>;
@@ -112,6 +116,8 @@ export interface IndexInputs {
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
+  readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
+  readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
   readonly tycToGaia: TycSources;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
@@ -167,6 +173,8 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToAthyg,
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
+    hipToGliese: inputs.hipToGliese,
+    srcToGliese: inputs.srcToGliese,
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,
     simbadWdsSpectra: inputs.simbadWdsSpectra,

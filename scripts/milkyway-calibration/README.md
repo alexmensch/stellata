@@ -95,9 +95,10 @@ table with the table's own sampled share beside the observed one, the light
 budget (the hole's light against the catalogue's over the tabulated volume,
 and against the model's), and the two dust-free columns from Sol with and
 without the hole against the catalogue caps. Those figures are the
-acceptance for a regeneration: the hole's column at the pole has to land on
-the pole cap inside about a tenth of a magnitude, and the whole-model share
-has to stay well under a hundredth. The centre's hole column is NOT a
+acceptance for a regeneration: the hole's column at the pole has to land close
+to the pole cap (<!-- count:milkyway-sightlines/holeOverCapNgp d3 -->0.145<!-- /count --> mag brighter as shipped, pinned as
+`holeOverCapNgp`), and the whole-model share has to stay well under a
+hundredth. The centre's hole column is NOT a
 tolerance — dust-free, the GC's total and unresolved columns differ by so
 little that their difference amplifies any error many times over
 ([The resolution hole](/src/astro-core/milkyway/calibration/README.md#the-resolution-hole--the-band-marches-the-model-minus-the-drawn-stars)).

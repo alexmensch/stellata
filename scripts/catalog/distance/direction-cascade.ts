@@ -5,7 +5,7 @@
 import { directionAtEpoch, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pUnreliable, gaiaHas5pSolution } from './gaia-distrust';
 import { type VelocityVia } from './velocity';
-import { HIPPARCOS_EPOCH_JYEAR } from '../../../src/astro-core/astronomy-constants';
+import { HIPPARCOS_EPOCH_JYEAR, J2000_JYEAR } from '../../../src/astro-core/astronomy-constants';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import type { Tycho2Row } from '../tycho2-parse';
@@ -24,7 +24,7 @@ export const HIP2_REF_EPOCH = HIPPARCOS_EPOCH_JYEAR;
 /** SIMBAD states `basic.ra` / `basic.dec` at J2000.0 whatever epoch the
  *  citation measured them at. The pull carries no epoch column, so this is
  *  measured rather than assumed — README.md#direction-resolution. */
-export const SIMBAD_REF_EPOCH = 2000.0;
+export const SIMBAD_REF_EPOCH = J2000_JYEAR;
 export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
 
 /** The reference datasets this cascade routes between. It is not their only

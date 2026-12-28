@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { emptyGlieseIndex, lookupGliese, parseGlieseTsv } from './gliese-parse-pure';
+import { emptyGlieseIndex, lookupGliese, lookupGlieseOwnRow, parseGlieseTsv } from './gliese-parse-pure';
 import { GLIESE } from './gliese-source';
 
 const HEADER = ['name', 'comp', 'vmag', 'n_vmag', 'r_vmag', 'bv', 'n_bv',
@@ -129,11 +129,7 @@ describe('parseGlieseTsv', () => {
   });
 });
 
-// V/70A's resulting parallax is the trigonometric one only where `n_plx` is
-// blank; every code the column carries names a photometric or spectroscopic
-// estimate. Inverting one of those and then deriving the record's own absolute
-// magnitude from the result assumes the answer, so the parser must not
-// represent it at all. /data/gliese/README.md#the-parallax-is-half-the-column-and-the-other-half-is-not-astrometry.
+// /data/gliese/README.md#the-parallax-is-half-the-column-and-the-other-half-is-not-astrometry
 describe('parseGlieseTsv / the parallax carries which kind it is', () => {
   it('marks a blank n_plx trigonometric — the catalogue saying its resulting '
     + 'parallax IS the trigonometric one', () => {
@@ -159,5 +155,26 @@ describe('parseGlieseTsv / the parallax carries which kind it is', () => {
   it('leaves the whole quantity null where no parallax is printed', () => {
     const index = parseGlieseTsv(tsv(plxRow('Gl 700', '', '', '')), GLIESE);
     expect(lookupGliese(index, 'Gl 700')?.parallax).toBeNull();
+  });
+});
+
+describe('lookupGlieseOwnRow', () => {
+  const index = parseGlieseTsv(tsv(
+    row('Gl 165', 'AB', '9.0'), row('Gl 273.1', '', '9.1'), row('Gl 282', 'A', '9.2'), row('Gl 282', 'B', '9.3'),
+  ), GLIESE);
+
+  it('keeps an exact row, a system row listing the letter, and an unsplit row for a bare cell', () => {
+    expect(lookupGlieseOwnRow(index, 'Gl 282B')?.vMag).toBe(9.3);
+    expect(lookupGlieseOwnRow(index, 'Gl 165A')?.vMag).toBe(9.0);
+    expect(lookupGlieseOwnRow(index, 'Gl 165AB')?.vMag).toBe(9.0);
+    expect(lookupGlieseOwnRow(index, 'Gl 273.1')?.vMag).toBe(9.1);
+  });
+
+  it('refuses the row lookupGliese falls back to for a letter V/70A has no row for', () => {
+    expect(lookupGliese(index, 'GJ 282C')?.vMag).toBe(9.2);
+    expect(lookupGlieseOwnRow(index, 'GJ 282C')).toBeNull();
+    expect(lookupGlieseOwnRow(index, 'Gl 282')).toBeNull();
+    expect(lookupGlieseOwnRow(index, 'Gl 282AB')).toBeNull();
+    expect(lookupGlieseOwnRow(index, 'GJ 273.1C')).toBeNull();
   });
 });

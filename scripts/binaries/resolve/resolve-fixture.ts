@@ -1,5 +1,6 @@
 // Test-only builders for Stage 2's inputs and records.
 
+import type { GlieseMeasurement } from '../load/manifest-stars-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
@@ -39,6 +40,8 @@ export function indices(over: {
   /** A bare letter is an entry printing no ρ / θ. */
   hipReferenceComponent?: ReadonlyMap<number, string | ReferenceComponent>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
+  hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
+  srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
   srcToAstrometry?: ReadonlyMap<string, GaiaAstrometryRow>;
   ccdm?: readonly { hip: number; ccdm: string }[];
   hip2?: ReadonlyMap<number, Hip2AstrometryRow>;
@@ -55,6 +58,8 @@ export function indices(over: {
     hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
+    hipToGliese: over.hipToGliese ?? new Map(),
+    srcToGliese: over.srcToGliese ?? new Map(),
     tycToGaia: new Map(),
     srcToNss: over.srcToNss ?? new Map(),
     srcToAstrometry: over.srcToAstrometry ?? new Map(),
