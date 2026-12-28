@@ -8,7 +8,7 @@ import { rielloVMagnitude } from '../../photometry/v-magnitude-pure';
 import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
-import { hipsNearSource, type HipsNear, type NearSource } from '../positional-witness/positional-witness-pure';
+import { hipsNearSource, sourceMotion, type HipsNear, type NearSource } from '../positional-witness/positional-witness-pure';
 
 /** Johnson V the term admits on; `null` is the primaries alone.
  *  README.md#the-floor-is-one-constant. */
@@ -101,10 +101,7 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
       );
       counts[verdict]++;
       const at = { raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec'), refEpoch: row.requiredFloat('ref_epoch') };
-      const pmRaMasyr = row.float('pmra');
-      const pmDecMasyr = row.float('pmdec');
-      const motion = pmRaMasyr === null || pmDecMasyr === null ? null : { pmRaMasyr, pmDecMasyr };
-      if (hipsNearSource(near, at, motion).length > 0) nearHipSourceIds.add(sourceId);
+      if (hipsNearSource(near, at, sourceMotion(row.float('pmra'), row.float('pmdec'))).length > 0) nearHipSourceIds.add(sourceId);
       if (verdict !== 'kept') return;
       keptSourceIds.add(sourceId);
       const gMag = row.requiredFloat('phot_g_mean_mag');

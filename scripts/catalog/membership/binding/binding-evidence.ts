@@ -13,7 +13,7 @@ import {
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 import {
-  hip2Near, hipsNearSource, placedSource, type PlacedSource, type SourceMotion,
+  hip2Near, hipsNearSource, placedSource, sourceMotion, type PlacedSource, type SourceMotion,
 } from '../positional-witness/positional-witness-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
 
@@ -39,9 +39,7 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
-function motionOf(row: GaiaAstrometryRow): SourceMotion | null {
-  return row.pmraMasyr === null || row.pmdecMasyr === null ? null : { pmRaMasyr: row.pmraMasyr, pmDecMasyr: row.pmdecMasyr };
-}
+const motionOf = (row: GaiaAstrometryRow): SourceMotion | null => sourceMotion(row.pmraMasyr, row.pmdecMasyr);
 
 /** Each HIP's placed source, over every source the astrometry pull carries. */
 function placedSources(

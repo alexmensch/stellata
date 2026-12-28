@@ -202,6 +202,9 @@ export interface SourceMotion {
   pmDecMasyr: number;
 }
 
+export const sourceMotion = (pmRaMasyr: number | null, pmDecMasyr: number | null): SourceMotion | null =>
+  pmRaMasyr === null || pmDecMasyr === null ? null : { pmRaMasyr, pmDecMasyr };
+
 /** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
 export interface SourceAstrometry extends SkyPosition, SourceMotion {
   refEpoch: number;
