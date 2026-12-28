@@ -62,6 +62,14 @@ How close a step runs to the budget is read by bisecting the smallest
 [How big a table may be](../../refresh/pull/README.md#how-big-a-table-may-be)
 did.
 
+### build:binaries
+
+`build:binaries` completes at `--max-old-space-size=3200` and runs out of heap
+at 2,900 (Node 26.15, 2026-12-23), 8% to 17% under the budget. Its brightness
+and spectral tables are read after Stage 3 and cut to the bound components
+([The light tables](../../binaries/components/README.md#the-light-tables)): held
+whole from Stage 1 on, they took the step past the budget.
+
 ### build:catalog
 
 `build:catalog` completes at `--max-old-space-size=3200` and runs out of

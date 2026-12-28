@@ -35,7 +35,7 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     astrometryVia: 'gaia_5p',
     orbitVia: 'none',
     spectVia: 'none',
-    photometryVia: 'athyg_own',
+    photometryVia: 'athyg',
     aVia: 'none',
     orbitRole: 'secondary',
     distPc: 100,

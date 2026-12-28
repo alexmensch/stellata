@@ -96,7 +96,7 @@ budget (the hole's light against the catalogue's over the tabulated volume,
 and against the model's), and the two dust-free columns from Sol with and
 without the hole against the catalogue caps. Those figures are the
 acceptance for a regeneration: the hole's column at the pole has to land close
-to the pole cap (<!-- count:milkyway-sightlines/holeOverCapNgp d3 -->0.145<!-- /count --> mag brighter as shipped, pinned as
+to the pole cap (<!-- count:milkyway-sightlines/holeOverCapNgp d3 -->0.042<!-- /count --> mag brighter as shipped, pinned as
 `holeOverCapNgp`), and the whole-model share has to stay well under a
 hundredth. The centre's hole column is NOT a
 tolerance — dust-free, the GC's total and unresolved columns differ by so

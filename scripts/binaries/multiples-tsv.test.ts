@@ -30,8 +30,8 @@ describe('multiples.tsv codec', () => {
   });
 
   it('rejects a value outside a closed column', () => {
-    expect(() => MULTIPLES_TSV.parse(`${MULTIPLES_HEADER}\n${multiplesLine({ photometry_via: 'athyg' })}\n`))
-      .toThrow(/photometry_via: "athyg" is not one of/);
+    expect(() => MULTIPLES_TSV.parse(`${MULTIPLES_HEADER}\n${multiplesLine({ photometry_via: 'athyg_own' })}\n`))
+      .toThrow(/photometry_via: "athyg_own" is not one of/);
   });
 
   it('rejects a source_id that is not digits', () => {

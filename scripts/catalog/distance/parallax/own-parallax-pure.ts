@@ -1,11 +1,14 @@
 // A record's own parallax as a distance with its error, whichever chain set the distance it ships. See README.md#a-records-own-parallax.
 
 import { comparedParallaxes, type CalibratedGaiaRow, type FootedParallax } from '../gaia-calibration/calibrated-row-pure';
+import { resolveOwnParallax } from './parallax-cascade';
+import { lookupGlieseOwnRow, type GlieseIndex } from '../../gliese-parse-pure';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 
 export interface ParallaxSources {
   readonly gaiaAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
+  readonly gliese: GlieseIndex;
 }
 
 /** `sigmaPc` is 0 for a parallax published with no error. */
@@ -14,25 +17,24 @@ export interface ParallaxDistance {
   readonly sigmaPc: number;
 }
 
-type ParallaxOwner = { readonly gaiaSourceId: string | null; readonly hip: number | null };
+type ParallaxOwner = { readonly gaiaSourceId: string | null; readonly hip: number | null; readonly gl: string | null };
 
-/** A positive parallax beside its Gaia row, null when HIP2 measured it. */
+/** A positive parallax beside its Gaia row, null when another catalogue measured it. */
 interface OwnParallax {
   readonly parallax: FootedParallax;
   readonly gaia: CalibratedGaiaRow | null;
 }
 
-function positive(parallaxMas: number | null, parallaxErrorMas: number | null): FootedParallax | null {
-  return parallaxMas !== null && parallaxMas > 0 ? { parallaxMas, parallaxErrorMas } : null;
-}
-
 function ownParallax(star: ParallaxOwner, sources: ParallaxSources): OwnParallax | null {
-  const g = star.gaiaSourceId !== null ? sources.gaiaAstrometry.get(star.gaiaSourceId) : undefined;
-  const fromGaia = g !== undefined ? positive(g.parallaxMas, g.parallaxErrorMas) : null;
-  if (g !== undefined && fromGaia !== null) return { parallax: fromGaia, gaia: g };
-  const h = star.hip !== null ? sources.hip2.get(star.hip) : undefined;
-  const fromHip2 = h !== undefined ? positive(h.plxMas, h.plxErrorMas) : null;
-  return fromHip2 !== null ? { parallax: fromHip2, gaia: null } : null;
+  const gaia = star.gaiaSourceId !== null ? sources.gaiaAstrometry.get(star.gaiaSourceId) ?? null : null;
+  const own = resolveOwnParallax({
+    gaia,
+    hip2: star.hip !== null ? sources.hip2.get(star.hip) ?? null : null,
+    gliese: lookupGlieseOwnRow(sources.gliese, star.gl),
+  });
+  if (own === null) return null;
+  const { mas: parallaxMas, errMas: parallaxErrorMas } = own.value;
+  return { parallax: { parallaxMas, parallaxErrorMas }, gaia: own.via === 'gaia_dr3_inversion' ? gaia : null };
 }
 
 function distanceOf({ parallaxMas, parallaxErrorMas }: FootedParallax): ParallaxDistance {

@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { measuredA } from '../orbits/nss-elements-pure';
 import { pairLabel } from '../build-log-pure';
 
-import { UNRESOLVED_ASTROMETRY } from '../astrometry/routes-pure';
 import { componentKey } from '../component-tokens-pure';
 import { athygRow, gaia5pRow } from '../load/load-fixture';
 import { mscPairKey } from '../load/msc-pure';
-import { ORBIT_VIA_ON_FILE, type MultiplesRecord } from '../multiples-record-pure';
+import { ORBIT_VIA_ON_FILE, type MultiplesRecord, SPECT_VIA } from '../multiples-record-pure';
 import { astrometryMap, indices, sourced, xid } from '../resolve/resolve-fixture';
 import { stage6Counts } from './attach-multiples';
 import { stage6Report } from './stage6-report-pure';
 import { measured } from '../astrometry/astrometry-fixture';
+import { UNRESOLVED_ASTROMETRY } from '../astrometry/routes-pure';
 import { elements, runStage6 } from './stage6-fixture';
 
 const UNRESOLVED_PAIR = [UNRESOLVED_ASTROMETRY, UNRESOLVED_ASTROMETRY] as const;
@@ -95,59 +95,31 @@ describe('attachStage6 — the pair walk', () => {
 });
 
 describe('attachStage6 — photometry_via', () => {
-  it('tags each component\'s own AT-HYG row athyg_own', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({ athyg: [athygRow({ gaia: '1' }), athygRow({ gaia: '2' })] }));
-    expect(rows.map((r) => r.photometryVia)).toEqual(['athyg_own', 'athyg_own']);
+  const lit = (sourceId: string) => gaia5pRow({ sourceId, parallaxMas: 10.0, gMag: 8.0, bpMag: 8.6, rpMag: 7.4 });
+
+  it('reads each side\'s own Gaia row, ahead of its AT-HYG row', () => {
+    const { rows } = runStage6([sides('1', '2')], indices({
+      athyg: [athygRow({ gaia: '1' }), athygRow({ gaia: '2' })], srcToAstrometry: astrometryMap([lit('1'), lit('2')]),
+    }));
+    expect(rows.map((r) => r.photometryVia)).toEqual(['gaia_riello', 'gaia_riello']);
   });
 
-  it('tags a secondary sharing the primary\'s AT-HYG row inherited (Sirius)', () => {
+  it('falls back to AT-HYG, whose shared row is the primary\'s light (Sirius)', () => {
     const shared = { gaiaSourceId: null, hip: 32349, resolveVia: 'unresolved' as const };
-    const { rows } = runStage6([{ primary: shared, secondary: shared }], indices({ athyg: [athygRow({ hip: 32349 })] }));
-    expect(rows.map((r) => r.photometryVia)).toEqual(['athyg_own', 'athyg_system_inherited']);
+    const { rows } = runStage6([{ primary: shared, secondary: shared }], indices({ athyg: [athygRow({ hip: 32349, vMag: -1.44 })] }));
+    expect(rows.map((r) => r.photometryVia)).toEqual(['athyg', 'system_inherited']);
   });
 
-  it('tags a row with no AT-HYG row and no Gaia photometry none', () => {
-    expect(runStage6([sides('1', '2')]).rows.map((r) => r.photometryVia)).toEqual(['none', 'none']);
+  it('tags a row nothing lights none', () => {
+    expect(runStage6([sides('1', '2')]).rows.map((r) => [r.photometryVia, r.absmag, r.ci])).toEqual([['none', null, null], ['none', null, null]]);
   });
 
-  it('derives a secondary\'s photometry from its own Gaia 5p row when AT-HYG has none', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({
-      athyg: [athygRow({ gaia: '1' })],
-      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '2', parallaxMas: 10.0, gMag: 8.0, bpMag: 8.6, rpMag: 7.4 })]),
+  it('reads the absolute magnitude at the distance the row is placed at', () => {
+    const { rows } = runStage6([{ ...sides('1', '2'), astrometry: [measured({ parallaxMas: 100 }), UNRESOLVED_ASTROMETRY] }], indices({
+      srcToAstrometry: astrometryMap([lit('1'), lit('2')]),
     }));
-    expect(rows[1].photometryVia).toBe('gaia_photometry');
-    expect([rows[1].absmag, rows[1].ci].every((v) => v !== null)).toBe(true);
-  });
-
-  it('derives nothing for a source the exclusions removed from the astrometry map', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({ athyg: [athygRow({ gaia: '1' })] }));
-    expect([rows[1].photometryVia, rows[1].absmag]).toEqual(['none', null]);
-  });
-
-  it('prefers AT-HYG\'s photometry over Gaia\'s', () => {
-    const { rows } = runStage6([sides('1', '2')], indices({
-      athyg: [athygRow({ gaia: '1' }), athygRow({ gaia: '2' })],
-      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '2', gMag: 8.0, bpMag: 8.6, rpMag: 7.4 })]),
-    }));
-    expect(rows[1].photometryVia).toBe('athyg_own');
-  });
-
-  it('derives nothing for a side not on its own Gaia 5p fit', () => {
-    const { rows } = runStage6([{ ...sides('1', '2'), astrometry: [measured(), measured({ astrometryVia: 'hip2_long_baseline' })] }], indices({
-      athyg: [athygRow({ gaia: '1' })],
-      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '2', gMag: 8.0, bpMag: 8.6, rpMag: 7.4 })]),
-    }));
-    expect([rows[1].photometryVia, rows[1].absmag]).toEqual(['none', null]);
-  });
-
-  it('derives nothing for a source blended into an AT-HYG-backed partner', () => {
-    const { rows } = runStage6([{
-      primary: { gaiaSourceId: '1', hip: 100, resolveVia: 'orb6_hip' }, secondary: { gaiaSourceId: '1', resolveVia: 'orb6_hip' },
-    }], indices({
-      athyg: [athygRow({ hip: 100 })],
-      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '1', gMag: 8.0, bpMag: 8.6, rpMag: 7.4 })]),
-    }));
-    expect([rows[1].photometryVia, rows[1].absmag]).toEqual(['none', null]);
+    expect([rows[1].astrometryVia, rows[1].distPc]).toEqual(['system_inherited', 10]);
+    expect(rows[1].absmag).toBe(rows[0].absmag);
   });
 });
 
@@ -263,7 +235,7 @@ describe('stage6Counts and stage6Report', () => {
       'filled pair mags from MSC pair-side V magnitudes on 0 pairs',
       'position-less pair drops: kept pairs with no astrometry and no system anchor never reach multiples.tsv: 1 pairs (sample: WDS-2AB)',
       'multiples.tsv: 3 component rows (1 physical pairs + 1 standalone rows)',
-      'spect provenance: curated=0, simbad=0, msc=0, athyg=0, none=3',
+      `spect provenance: ${SPECT_VIA.map((v) => `${v}=${v === 'none' ? 3 : 0}`).join(', ')}`,
     ]);
   });
 });

@@ -77,9 +77,10 @@ import {
 } from '../photometry/v-magnitude-pure';
 import {
   emptyGlieseIndex,
-  lookupGliese,
+  lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
+import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -305,6 +306,8 @@ export interface ReadStarsOptions {
   pairMemberParallax?: PairMemberParallaxIndex;
   /** README.md#per-row-pipeline. */
   companionGaiaSources?: ReadonlySet<string>;
+  /** Each Gaia source's closest `multiples.tsv` companion, which the direction cascade's HIP2 gate reads. */
+  closestCompanionArcsec?: ReadonlyMap<string, number>;
   dustGrid?: DustGrid | null;
 }
 
@@ -350,6 +353,7 @@ export function rowResolver({
   gliese = emptyGlieseIndex(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
+  closestCompanionArcsec = new Map(),
   dustGrid = null,
 }: ReadStarsOptions): (row: ManifestRecord) => RowOutcome {
   const printedVLookup = printedVLookups(hipVMag, directions.tycho2, gliese);
@@ -386,7 +390,6 @@ export function rowResolver({
     const tycho2Row = simbadKeys.tyc !== null
       ? directions.tycho2.get(simbadKeys.tyc) ?? null
       : null;
-    const glieseRow = lookupGliese(gliese, simbadKeys.gl);
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
@@ -397,7 +400,7 @@ export function rowResolver({
         gaia: gaiaRow,
         hip2: hip !== null ? directions.hip2.get(hip) ?? null : null,
         cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.parallax ?? null,
-        gliese: glieseRow,
+        gliese: lookupGlieseOwnRow(gliese, simbadKeys.gl),
         simbad: simbadRow?.parallax ?? null,
         pairMember: lookupPairMemberParallax(
           pairMemberParallax, gaiaSourceId, hip,
@@ -446,7 +449,10 @@ export function rowResolver({
     // the row carries is known; position is that direction × distance, both
     // float64 until the float32 pack at write time.
     const direction = resolveDirection(
-      { ...simbadKeys, simbad: simbadRow?.astrometry ?? null, curated: curated?.direction ?? null },
+      {
+        ...simbadKeys, simbad: simbadRow?.astrometry ?? null, curated: curated?.direction ?? null,
+        closestCompanionArcsec: gaiaSourceId === null ? null : closestCompanionArcsec.get(gaiaSourceId) ?? null,
+      },
       directions,
     );
     // A record-parity park (/docs/catalog-driver.md#61-record-parity), not a drop: no tier states where this row is, so its
@@ -472,6 +478,7 @@ export function rowResolver({
       ? resolvePmRescue({
           tycho2: tycho2Row,
           cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.pm ?? null,
+          gliese: glieseProperMotion(lookupGlieseOwnRow(gliese, simbadKeys.gl)),
           simbad: simbadRow?.astrometry?.pm ?? null,
           gaia: gaiaRow,
         })

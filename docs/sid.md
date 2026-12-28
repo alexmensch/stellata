@@ -386,7 +386,8 @@ whose canonical `synth:` key is absent from the build is settled by
 promotion's decision on the `multiples.tsv` row that would carry that
 key — a component promotion drops retires under that row's code — or, for
 a component every pair of which Stage 5 rejected as optical, by that
-rejection, which the binaries pairs stage records with the component's key
+rejection, which the binaries pairs stage records with the component's key,
+as it does a kept pair nothing places, whose components park
 ([Ownership pin](/scripts/sid/README.md#ownership-pin--synth-churn-resolves-here)). A key
 no stage records has no decision, so the build **fails closed**, and
 resolution is one of:

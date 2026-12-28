@@ -1,17 +1,18 @@
 // Stage 5's tiers for one pair: physical or optical, tagged with the tier that decided. See README.md.
 
-import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import { gaia5pUnreliable } from '../../catalog/distance/gaia-distrust';
 import type { WdsPair } from '../../wds/wds-pure';
 import { AU_PER_PC, KM_S_PER_AU_YR } from '../../../src/astro-core/astronomy-constants';
-import type { ComponentAstrometry, MeasuredAstrometry, PairAstrometry } from '../astrometry/routes-pure';
+import { designationsOf, type ComponentAstrometry, type MeasuredAstrometry, type PairAstrometry } from '../astrometry/routes-pure';
+import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import { polarToTangent } from '../../../src/astro-core/equatorial-basis';
+import { resolveOwnParallax } from '../../catalog/distance/parallax/parallax-cascade';
 import { measuredParallax, type Parallax, type PmAnchor } from '../astrometry/system-anchors-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { comparedParallaxes, onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { ORBIT_VIA_PROPERTIES, type OrbitVia } from '../multiples-record-pure';
-import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
+import { valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
 
 const WDS_NOTES_PHYSICAL_CHARS = new Set(['T', 'V', 'Z']);
 const WDS_NOTES_OPTICAL_CHARS = new Set(['S', 'U', 'X', 'Y']);
@@ -90,8 +91,10 @@ export const isRejectedVia = (via: OpticalVia): via is RejectedVia => !OPTICAL_V
 export const OPTICAL_KEPT_VIA: readonly KeptVia[] = OPTICAL_VIA.filter((v): v is KeptVia => !isRejectedVia(v));
 export const OPTICAL_REJECT_VIA: readonly RejectedVia[] = OPTICAL_VIA.filter(isRejectedVia);
 
-/** A side with no independent parallax: what the CPM tier exists for. */
-const INHERITED_SECONDARY_ASTROMETRY_VIAS: ReadonlySet<ComponentAstrometry['astrometryVia']> = new Set(['unresolved', 'athyg_position']);
+/** A side with no independent parallax, what the CPM tier exists for: one nothing measures, or one that binds no source or HIP and so borrows its place. */
+function borrowsItsPlace(c: ResolvedComponent, a: ComponentAstrometry): boolean {
+  return a.astrometryVia === 'unresolved' || a.astrometryVia === 'athyg_position' || (c.gaia === null && c.hip === null);
+}
 
 type TierVerdict = 'kept' | 'rejected' | null;
 
@@ -123,9 +126,9 @@ export function gaiaFitDistrusted(row: GaiaAstrometryRow, indices: Pick<Identifi
 }
 
 function measuredOffDistrustedGaia(a: MeasuredAstrometry, c: ResolvedComponent, indices: IdentifierIndices): boolean {
-  if (a.astrometryVia !== 'gaia_5p') return false;
+  if (a.parallaxVia !== 'gaia_dr3_inversion') return false;
   const row = gaiaFor(c, indices);
-  return row !== null && gaiaFitDistrusted(row, indices);
+  return row === null || gaiaFitDistrusted(row, indices);
 }
 
 /** A side's Stage 3 parallax as the system anchor may carry it: one read off a distrusted Gaia fit yields to the star's HIP2 row, else to nothing. */
@@ -135,25 +138,31 @@ export function anchorParallax(a: MeasuredAstrometry, c: ResolvedComponent, indi
   return side.kind === 'measured' ? side.parallax : null;
 }
 
-function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
-  const row: Hip2AstrometryRow | undefined = c.hip === null ? undefined : indices.hipToHip2.get(c.hip.value);
-  return row === undefined || row.plxMas === null ? null : { parallaxMas: row.plxMas, parallaxErrorMas: row.plxErrorMas };
+/** The shared parallax order over a side's Gaia row, where one is given, and its own HIP2 row; V/70A's where it is the star's smallest error outright, so it never stands in for a distrusted Gaia fit: README.md#distrusted-gaia-fits */
+function directParallax(gaia: CalibratedGaiaRow | null, c: ResolvedComponent, indices: IdentifierIndices) {
+  const hip2 = c.hip === null ? null : indices.hipToHip2.get(c.hip.value) ?? null;
+  const { gl } = designationsOf(valueOf(c.gaia), valueOf(c.hip), indices.manifestDesignations);
+  const best = resolveOwnParallax({ gaia: gaiaFor(c, indices), hip2, gliese: lookupGlieseOwnRow(indices.values.gliese, gl) });
+  const res = best?.via === 'gliese_plx' ? best : resolveOwnParallax({ gaia, hip2, gliese: null });
+  if (res === null) return null;
+  return { parallax: { parallaxMas: res.value.mas, parallaxErrorMas: res.value.errMas }, gaia: res.via === 'gaia_dr3_inversion' ? gaia : null };
 }
 
-/** A side's parallax as a rejection may read it: a trusted Gaia fit (`gaia`, its row), else its HIP2 row; `distrusted` when only a distrusted fit measures it. */
+function hip2Anchor(c: ResolvedComponent, indices: IdentifierIndices): Parallax | null {
+  return directParallax(null, c, indices)?.parallax ?? null;
+}
+
+/** A side's parallax as a rejection may read it: the shared order over a trusted Gaia fit (`gaia`, its row, where it won) and its HIP2 row; `distrusted` when only a distrusted fit measures it. */
 type SideParallax =
   | { readonly kind: 'measured'; readonly parallax: Parallax; readonly gaia: CalibratedGaiaRow | null }
   | { readonly kind: 'distrusted' | 'none' };
 
 function sideParallax(c: ResolvedComponent, indices: IdentifierIndices): SideParallax {
   const gaia = gaiaFor(c, indices);
-  const gaiaPositive = gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0;
-  if (gaiaPositive && !gaiaFitDistrusted(gaia, indices)) {
-    return { kind: 'measured', parallax: { parallaxMas: gaia.parallaxMas!, parallaxErrorMas: gaia.parallaxErrorMas }, gaia };
-  }
-  const hip2 = hip2Anchor(c, indices);
-  if (hip2 !== null && hip2.parallaxMas > 0.0) return { kind: 'measured', parallax: hip2, gaia: null };
-  return { kind: gaiaPositive ? 'distrusted' : 'none' };
+  const trusted = gaia !== null && !gaiaFitDistrusted(gaia, indices) ? gaia : null;
+  const measured = directParallax(trusted, c, indices);
+  if (measured !== null) return { kind: 'measured', ...measured };
+  return { kind: gaia !== null && gaia.parallaxMas !== null && gaia.parallaxMas > 0.0 ? 'distrusted' : 'none' };
 }
 
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
@@ -284,7 +293,7 @@ export function classifyPairOptical(p: DecomposedPair, ctx: PairContext, indices
   }
 
   const { primary: pAst, secondary: sAst } = ctx.astrometry;
-  if (INHERITED_SECONDARY_ASTROMETRY_VIAS.has(sAst.astrometryVia)) {
+  if (borrowsItsPlace(secondary, sAst)) {
     let pmra = pAst.astrometryVia === 'unresolved' ? null : pAst.pmraMasyr;
     let pmdec = pAst.astrometryVia === 'unresolved' ? null : pAst.pmdecMasyr;
     if (pmra === null && pmdec === null && ctx.systemPm !== null) ({ pmraMasyr: pmra, pmdecMasyr: pmdec } = ctx.systemPm);

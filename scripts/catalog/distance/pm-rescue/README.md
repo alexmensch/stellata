@@ -49,21 +49,25 @@ candidate is a refusal on the result, not a tier: `pmRescueOutcome` splits the
 
 | Route | Key | Rows |
 |---|---|---|
-| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->100<!-- /count -->** |
+| `tycho2` | the record's own TYC | **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->101<!-- /count -->** |
 | `cns5` | its own GJ, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.cns5 -->22<!-- /count -->** |
-| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->133<!-- /count -->** |
-| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->70<!-- /count -->** |
-| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->68<!-- /count -->** |
+| `gliese` | the V/70A row measuring its own star (`lookupGlieseOwnRow`), rotated to J2000 (`glieseProperMotion`) | **<!-- count:build-catalog/placement.pm-rescue.gliese -->28<!-- /count -->** |
+| `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->121<!-- /count -->** |
+| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->55<!-- /count -->** |
+| `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->67<!-- /count -->** |
 
-The order is the direction cascade's own designation-joined order, so a
-first-order catalogue always outranks the second-order index.
+The order is the direction cascade's own designation-joined order, with V/70A
+above SIMBAD, so a first-order catalogue always outranks the second-order
+index. V/70A supplies a motion and never a position: its places are good to
+~6–10″ ([The astrometry columns](/data/gliese/README.md#the-astrometry-and-cross-name-columns)).
+Both pipelines call this one function.
 
 **`velocityVia` credits the catalogue, not the route to it.** A row's PM came
 from Tycho-2 whether the direction tier or this cascade found it, so
-`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->172<!-- /count -->**) counts the direction tier's own Tycho-2 motions
+`velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->173<!-- /count -->**) counts the direction tier's own Tycho-2 motions
 plus this cascade's `tycho2` row above, against a `tycho2` direction tier of
 **<!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count -->** mean, **<!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count -->** photocentre and **<!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count -->** observed positions, and the two counts answer different questions. `velocityZero`
-(**<!-- count:build-catalog/velocityZero -->145<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->6<!-- /count -->** rows the sanity ceiling clamped, and the
+(**<!-- count:build-catalog/velocityZero -->124<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
 rows this cascade leaves without a motion.
 
 **Neither join widens, and that is measured rather than argued.** A 2p row is
@@ -167,8 +171,7 @@ Reading the printed cell back in and taking the DR2 tier are the same number
 under different labels, and [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) retires that number
 either way.
 
-Tycho-2 needs no such check — it is a completed 1997-epoch publication and no
-Gaia reduction can hide behind its citation.
+Tycho-2 and V/70A need no such check — both were complete before Gaia flew.
 
 **The rule gates on the record's own 2p solution, not on the tier.** Where
 there is no Gaia fit at all there is no blend to distrust and a Gaia bibcode is
@@ -176,20 +179,16 @@ an ordinary citation; all 3 Tycho-2-shaped rows route `simbad` on an
 EDR3-cited PM for exactly that reason. This mirrors the rv cascade, which
 keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,531<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->441<!-- /count -->** on blended rows.
 
-**The cost is the `gaia_bibcode_skipped` rows, which stay static, concentrated
-where it hurts most** (13 before the magnitude term):
-Gl 1245A at 4.72 pc and Gl 791.2 at 8.76 pc are the two nearest, and zero is
-not a better estimate than the value refused. The rule is preferred anyway for
+**The cost is the rows nothing else reaches, which stay static.** V/70A keeps
+the nearest off that list: Gl 1245A and Gl 791.2, whose CNS5 and SIMBAD motions
+both cite DR2, take the 1991 catalogue's instead. The rule is preferred for
 the reason the rv cascade gives ([The Gaia-bibcode skip rule](../radial-velocity/README.md#the-gaia-bibcode-skip-rule))
 — a value this build cannot defend does not become
 defensible by arriving through an index — and [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s residual policy is explicit
 that a residual is enumerated rather than silently absorbed. Admitting a
-Gaia-bibcoded PM only where nothing else reaches the row would rescue all of
-them and is one condition; it is not taken because it would key on what our pull
-happens to hold rather than on the star.
-
-The pre-magnitude-term build's **2** `none` rows (GJ 3536, GJ 3673) had nothing to refuse: no owned source
-reaches them at all.
+Gaia-bibcoded PM only where nothing else reaches the row is one condition; it
+is not taken because it would key on what our pull happens to hold rather than
+on the star.
 
 ## What the cohort's worked cases ship
 
@@ -198,8 +197,8 @@ reaches them at all.
 | EZ Aqr (Gl 866A) | 3.41 pc | `cns5`, UCAC4-cited | **52.63 km/s** |
 | Gl 747A | 8.32 pc | `cns5` | 66.20 km/s |
 | ξ UMa A / B | 10.42 pc | `tycho2` | 36.81 km/s each |
-| Gl 1245A | 4.72 pc | skipped | 0 |
-| Gl 791.2 | 8.76 pc | skipped | 0 |
+| Gl 1245A | 4.72 pc | `gliese` | 16.4 km/s |
+| Gl 791.2 | 8.76 pc | `gliese` | 28.4 km/s |
 
 EZ Aqr and Gl 747A route `cns5` rather than `simbad` because CNS5's GJ coverage
 now reaches them, and the cascade's order prefers the catalogue to the index.

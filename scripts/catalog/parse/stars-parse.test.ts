@@ -89,7 +89,7 @@ function glieseParallaxes(
 ): GlieseIndex {
   return {
     byKey: new Map(rows.map((r) => [r.gl, glieseRow(r.gl, {
-      parallax: { mas: 1000 / r.distPc, errMas: 0.001, trigonometric: true },
+      comp: /[A-Z]$/.exec(r.gl)?.[0] ?? '', parallax: { mas: 1000 / r.distPc, errMas: 0.001, trigonometric: true },
     })])),
     rowCount: rows.length,
   };

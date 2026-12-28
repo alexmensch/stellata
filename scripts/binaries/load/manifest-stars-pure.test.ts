@@ -3,11 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { angularSeparationArcsec, unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pRow } from './load-fixture';
 import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
-import { emptyGlieseIndex, parseGlieseTsv } from '../../catalog/gliese-parse-pure';
-import { GL_863_1_A, GL_863_1_A_TSV_ROW, glieseTsv } from '../../catalog/gliese-fixture';
-import { GLIESE } from '../../catalog/gliese-source';
 import { hip2At } from '../resolve/resolve-fixture';
-import { buildManifestIndex, type ManifestPositionSources } from './manifest-stars-pure';
+import { buildManifestIndex as index, type ManifestPositionSources } from './manifest-stars-pure';
 
 const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?: string | null; gl?: string | null; hd?: number | null }) =>
   ({ hip: null, tyc: null, gaiaSourceId: null, gl: null, hd: null, ...over });
@@ -15,8 +12,6 @@ const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?:
 const sources = (over: Partial<ManifestPositionSources> = {}): ManifestPositionSources =>
   ({ gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), ...over });
 
-const index = (records: Parameters<typeof buildManifestIndex>[0], src: ManifestPositionSources, gliese = emptyGlieseIndex()) =>
-  buildManifestIndex(records, src, gliese);
 
 describe('buildManifestIndex', () => {
   it('maps each HIP to its derived source, and skips a HIP with none', () => {
@@ -60,16 +55,11 @@ describe('buildManifestIndex', () => {
     expect(idx.stars[0].hasPm).toBe(false);
   });
 
-  it('keys each record\'s V/70A trigonometric parallax on its HIP and its source, never an estimated one', () => {
-    const gliese = parseGlieseTsv(glieseTsv(
-      GL_863_1_A_TSV_ROW,
-      ['Gl 9', '', '9.0', '', '', '20.0', '4.0', 'r'].join('\t'),
-    ), GLIESE);
+  it('keys each record\'s TYC and GJ on its source and on its HIP, and leaves out one carrying neither', () => {
     const idx = index([
-      record({ hip: 111293, gl: 'Gl 863.1A' }), record({ gaiaSourceId: '5', gl: 'Gl 863.1A' }), record({ hip: 9, gl: 'Gl 9' }),
-    ], sources(), gliese);
-    expect(idx.hipToGliese.get(111293)?.parallax).toEqual(GL_863_1_A.parallax);
-    expect(idx.srcToGliese.get('5')?.ref.row).toBe('863.1A');
-    expect(idx.hipToGliese.has(9)).toBe(false);
+      record({ hip: 111293, gl: 'Gl 863.1A' }), record({ hip: 9, gaiaSourceId: '5', tyc: '1-2-1' }), record({ hip: 10, gaiaSourceId: '6' }),
+    ], sources());
+    expect([...idx.designations.byHip]).toEqual([[111293, { tyc: null, gl: 'Gl 863.1A' }], [9, { tyc: '1-2-1', gl: null }]]);
+    expect([...idx.designations.bySource]).toEqual([['5', { tyc: '1-2-1', gl: null }]]);
   });
 });

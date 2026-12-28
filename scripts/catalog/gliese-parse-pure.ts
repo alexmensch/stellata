@@ -144,7 +144,7 @@ export function lookupGliese(index: GlieseIndex, gl: string | null): GlieseRow |
   return lookupByKey(index, normaliseGjKey(gl));
 }
 
-/** See /scripts/binaries/astrometry/README.md#the-gliese-route. */
+/** /data/gliese/README.md#the-join-key. */
 export function lookupGlieseOwnRow(index: GlieseIndex, gl: string | null): GlieseRow | null {
   const key = normaliseGjKey(gl);
   const row = lookupByKey(index, key);

@@ -6,7 +6,8 @@ import {
 import {
   besselianEpochToJd, julianYearOfJd, precessionRotationFromJ2000, unprecessDirection, unprecessRaDec,
 } from '../../src/astro-core/precession';
-import type { V70aAstrometry } from './gliese-parse-pure';
+import type { GlieseRow, V70aAstrometry } from './gliese-parse-pure';
+import { J2000_JYEAR } from '../../src/astro-core/astronomy-constants';
 
 const B1950_JD = besselianEpochToJd(1950);
 const B1950_JULIAN_YEAR = julianYearOfJd(B1950_JD);
@@ -40,4 +41,17 @@ export function v70aJ2000At(a: V70aAstrometry, epoch: number): V70aJ2000Astromet
   const position = unprecessRaDec(B1950_TO_J2000, carried);
   const j2000 = equatorialTangentBasis(position.raDeg, position.decDeg);
   return { ...position, pmRaMasyr: dot(motion, j2000.east), pmDecMasyr: dot(motion, j2000.north) };
+}
+
+export interface GlieseProperMotion {
+  readonly pmRaMasyr: number;
+  readonly pmDecMasyr: number;
+  readonly ref: GlieseRow['ref'];
+}
+
+/** The row's proper motion in the J2000 frame; null where V/70A prints none. */
+export function glieseProperMotion(row: GlieseRow | null): GlieseProperMotion | null {
+  if (row === null || row.astrometryB1950 === null) return null;
+  const { pmRaMasyr, pmDecMasyr } = v70aJ2000At(row.astrometryB1950, J2000_JYEAR);
+  return { pmRaMasyr, pmDecMasyr, ref: row.ref };
 }

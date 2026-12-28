@@ -58,7 +58,7 @@ describe('pairsLineageRows', () => {
       ['wds:00002+0002/BU    2/', 'pairs.optical.mag-heuristic-kept', '{"primary":"A","secondary":"B"}', []],
       ['msc-orbits:00004+0004/Aab,Ac', 'pairs.optical.orbit-kept', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
       [`gaia-dr3-nss:${GAIA}`, 'pairs.rejected.sep-limit', '{"primary":"Aa","primary_gaia":"0","secondary":"Ab","secondary_gaia":"0"}', []],
-      ['wds:00002+0002/BU    2/', 'pairs.no-position', '{"primary":"A","secondary":"B"}', []],
+      ['wds:00002+0002/BU    2/', 'pairs.unplaced', '{"primary":"A","secondary":"B"}', []],
     ]);
   });
 
@@ -69,14 +69,14 @@ describe('pairsLineageRows', () => {
 });
 
 describe('PAIRS_CODES', () => {
-  it('declares one optical code per Stage 5 tag beside the duplicate, three blank and no-position codes', () => {
+  it('declares one optical code per Stage 5 tag beside the duplicate, three blank and unplaced codes', () => {
     expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + 5);
   });
 
-  it('folds one row per decision, a position-less pair counted under its tag and no-position both', () => {
+  it('folds one row per decision, a position-less pair counted under its tag and unplaced both', () => {
     const counts = foldStageLines(PAIRS_CODES, pairsLineageLines(decisions));
     expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(9);
-    expect([counts['pairs.optical.mag-heuristic-kept'], counts['pairs.no-position']]).toEqual([1, 1]);
+    expect([counts['pairs.optical.mag-heuristic-kept'], counts['pairs.unplaced']]).toEqual([1, 1]);
   });
 
   it('reaches the count snapshot with a newly declared code', () => {
@@ -101,8 +101,8 @@ describe('pairsIdentity', () => {
   const rejected = pairIn('00008+0008', 'STF   8', 'AB');
   const truncated = pairIn('00009+0009', 'STF   9', 'Aa1,2');
   type Row = PairDecisions['multiples']['rows'][number];
-  const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, OpticalVia>) => (
-    pairsIdentity({ optical: { optical }, multiples: { droppedNoPosition: [], rows } }).map((r) => [r.key, r.designations])
+  const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, OpticalVia>, droppedNoPosition: readonly DecomposedPair[] = []) => (
+    pairsIdentity({ optical: { optical }, multiples: { droppedNoPosition, rows } }).map((r) => [r.key, r.designations])
   );
 
   it('names each side of a rejected pair no multiples.tsv row composes, keyed on the pair', () => {
@@ -120,11 +120,21 @@ describe('pairsIdentity', () => {
     expect(identityOf([a, b], new Map([[rejected, 'sep_limit_rejected']]))).toEqual([]);
   });
 
-  it('leaves out a side a pair Stage 5 kept names, even one that never reached multiples.tsv', () => {
-    const keptNoPosition = pairIn('00008+0008', 'STF  80', 'AC');
-    expect(identityOf([], new Map([[rejected, 'gaia_rejected'], [keptNoPosition, 'mag_heuristic_kept']]))).toEqual([
-      ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-B']],
+  it('names each side of a pair no stage could place, unless a row composes it', () => {
+    const noPosition = pairIn('00008+0008', 'STF  80', 'AC');
+    const a: Row = { systemId: '00008+0008-_A', comp: 'A', orbitRole: 'standalone' };
+    expect(identityOf([a], new Map([[noPosition, 'mag_heuristic_kept']]), [noPosition])).toEqual([
+      ['wds:00008+0008/STF  80/AC', ['synth:00008+0008-C']],
     ]);
+  });
+
+  it('parks a side both a rejected and an unplaced pair name, carrying it under each', () => {
+    const noPosition = pairIn('00008+0008', 'STF  80', 'AC');
+    expect(identityOf([], new Map([[rejected, 'gaia_rejected'], [noPosition, 'mag_heuristic_kept']]), [noPosition])).toEqual([
+      ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-A', 'synth:00008+0008-B']],
+      ['wds:00008+0008/STF  80/AC', ['synth:00008+0008-A', 'synth:00008+0008-C']],
+    ]);
+    expect([PAIRS_CODES.declarations.unplaced.effect, PAIRS_CODES.declarations['rejected.gaia'].effect]).toEqual(['park', 'retire']);
   });
 
   it('keys a truncated secondary on its canonical letter, as promotion does', () => {

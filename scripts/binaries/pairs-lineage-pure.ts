@@ -2,7 +2,8 @@
 
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
 import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
+import { optional, textParam } from '../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
 import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
@@ -18,7 +19,7 @@ import type { DecomposedPair, ResolvedComponent } from './resolve/components-pur
 import { componentIdParams } from './resolve/resolve-lineage-pure';
 import { PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
-export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 2_700_000, writeMs: 3_000 };
+export const PAIRS_LINEAGE_BUDGET = { gzipBytes: 3_000_000, writeMs: 3_000 };
 
 type UnpairedBlank = Exclude<BlankRescueOutcome, 'rescued'>;
 
@@ -39,6 +40,12 @@ const OPTICAL_REJECT_VIA_7_1_31 = [
 ] as const satisfies readonly RejectedVia[];
 const DEPARTED = 'A component it names that no kept pair names leaves multiples.tsv, so a SID keyed on that component\'s synthetic key retires.';
 
+/** `pairParams`' declaration. */
+const PAIR_PARAMS = {
+  primary: textParam(), primary_gaia: optional(textParam()), primary_hip: optional(textParam()),
+  secondary: textParam(), secondary_gaia: optional(textParam()), secondary_hip: optional(textParam()),
+};
+
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
   ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], (b) => outcomeCode(UNPAIRED_BLANKS[b])),
@@ -47,7 +54,11 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => outcomeCode(
     `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire',
   )),
-  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.'),
+  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', RETIRED),
+  unplaced: withParams(
+    outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
+    PAIR_PARAMS,
+  ),
 });
 
 /** Pairs' count block: its lines folded per live code. */
@@ -88,7 +99,7 @@ export function* pairsLineageRows({ reference, optical, multiples }: PairDecisio
     yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), opticalCode(via), pairParams(p), []);
   }
   for (const p of multiples.droppedNoPosition) {
-    yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), 'no-position', pairParams(p), []);
+    yield stageRow(PAIRS_CODES, sourceRowRefText(p.pair.origin), 'unplaced', pairParams(p), []);
   }
 }
 
@@ -100,16 +111,13 @@ const NO_IDS = { tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null } 
 
 const sideSyntheticIds = (p: DecomposedPair) => pairSyntheticIds(p.primary.wdsId, p.primary.component, p.secondary.component);
 
-/** One identity row per pair Stage 5 rejected that names a component no pair Stage 5 kept names and no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the rejection's retire. */
+/** One identity row per pair Stage 5 rejected or Stage 6 could not place that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's retire or park. */
 export function pairsIdentity({ optical, multiples }: Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
-  const decided = [...optical.optical];
-  const named = new Set([
-    ...multiplesSyntheticIds(multiples.rows),
-    ...decided.flatMap(([p, via]) => (isRejectedVia(via) ? [] : sideSyntheticIds(p))),
-  ]);
+  const named = multiplesSyntheticIds(multiples.rows);
+  const unplaced = new Set(multiples.droppedNoPosition);
   const rows: IdentityRow[] = [];
-  for (const [p, via] of decided) {
-    if (!isRejectedVia(via)) continue;
+  for (const [p, via] of optical.optical) {
+    if (!isRejectedVia(via) && !unplaced.has(p)) continue;
     const departed = [...new Set(sideSyntheticIds(p))].filter((id) => !named.has(id));
     if (departed.length === 0) continue;
     rows.push(identityRow(

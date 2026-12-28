@@ -21,6 +21,7 @@ import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
 import { STELLARIUM } from './constellations/stellarium-source';
+import { closestCompanionBySource } from '../distance/closest-companion-pure';
 import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multiples-row';
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
@@ -145,6 +146,7 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
 
   const multiples = readMultiplesTsv();
   const companionGaiaSources = companionOwnGaiaSources(multiples);
+  const closestCompanionArcsec = closestCompanionBySource(multiples);
   const pairMemberParallax = timed(
     'Indexing bound-pair sibling parallaxes',
     () => buildPairMemberParallaxIndex(multiples, directions.gaiaAstrometry),
@@ -190,6 +192,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, pairMemberParallax, companionGaiaSources, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
   };
 }

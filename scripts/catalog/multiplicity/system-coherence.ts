@@ -7,9 +7,11 @@ import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { wdsRootOf } from '../../binaries/component-tokens-pure';
+import type { GlieseIndex } from '../gliese-parse-pure';
 import type { BailerJonesIndex } from '../distance/refinement/distance-overrides-pure';
 import { sourceRowRef, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import { isCoherenceAnchorGrade } from './anchor-grade-pure';
+import { belowParallaxSnFloor } from '../distance/parallax/parallax-cascade';
 import { comparedParallaxDistances, ownParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { absoluteMagnitude, apparentMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { Records } from '../record/record-phase';
@@ -41,6 +43,7 @@ export type AnchorTier = (typeof ANCHOR_TIERS)[number];
 export interface CoherenceSources {
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   hip2: Map<number, Hip2AstrometryRow>;
+  gliese: GlieseIndex;
   /** Only membership is consulted for the tier pick. */
   bailerJones: BailerJonesIndex;
 }
@@ -126,7 +129,7 @@ function anchorEvidence(
   }
   if (star.hip !== null) {
     const h = sources.hip2.get(star.hip);
-    if (h !== undefined) {
+    if (h !== undefined && h.plxMas !== null && h.plxMas > 0 && !belowParallaxSnFloor(h.plxMas, h.plxErrorMas)) {
       return { tier: 'hip2', fracError: fractionalError(h.plxMas, h.plxErrorMas), ref: h.ref };
     }
   }

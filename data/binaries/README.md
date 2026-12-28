@@ -67,7 +67,7 @@ Per-component provenance columns (`resolve_via`, `astrometry_via`,
 strategy / catalogue tier supplied each piece of data; `gaia_origin` and
 `hip_origin` say whether the component earned its Gaia source and HIP or
 copied them from another component. Canonical values live in
-[`scripts/binaries/`](../../scripts/binaries/README.md).
+`scripts/binaries/multiples-record-pure.ts`.
 
 ## Spot-check ground truth
 

@@ -23,9 +23,12 @@ scripts/catalog/companions/placement/
 Prefer the row's own xyz when its astrometry is a real per-component fit —
 Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its
 own HIP, neither shared with the anchor primary (`hasIndependentFitRoute`).
-Every other route reproduces the SYSTEM anchor under a different float path,
+`system_inherited` reproduces the SYSTEM anchor under a different float path,
 and float residue ranges from µpc (Algol Aa↔Ab) to tens of AU (Polaris
-Aa↔Ab), so the route tag, not xyz equality, is the signal. Else project from
+Aa↔Ab), so the route tag, not xyz equality, is the signal. A `gaia_2p` row's place is
+its own and its depth another catalogue's; whether that is an independent fit
+is open (`stellata-hooj.17.9.14`), so it is projected, as `tycho2`, `cns5` and
+`simbad` rows are. Else project from
 the EXISTING catalog primary's xyz at the published WDS sep+PA — anchoring on
 the catalog record, not the multiples.tsv primary row, avoids the precision
 gap between AT-HYG's 3–4 significant figures and the binaries pipeline's 6

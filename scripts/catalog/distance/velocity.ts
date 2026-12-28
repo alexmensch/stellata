@@ -16,6 +16,7 @@ export const VELOCITY_VIA_VALUES = [
   'hip2_pm',
   'tycho2_pm',
   'cns5_pm',
+  'gliese_pm',
   'simbad_pm',
   'zero',
 ] as const;
