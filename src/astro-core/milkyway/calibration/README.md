@@ -220,7 +220,7 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
   through the per-star extinction prepass, the band's remainder through its
   march.
 
-**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,111<!-- /count --> records), not authored.**
+**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,145<!-- /count --> records), not authored.**
 Within 200 pc the hole removes
 <!-- count:milkyway-sightlines/holeShareWithin200PcPct d1 -->82.1<!-- /count --> % of the model's light. The V ≤ 11 cut leaves the faint dwarfs out of
 that share, so the model's emissivity at Sol is off by the shortfall at most,
@@ -348,7 +348,7 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> is *no
 | | mag/arcsec² |
 | --- | --- |
 | [Leinert 1998](/data/papers/index.md#leinert1998) Table 24, NGP — **total** starlight | 23.83 |
-| The <!-- count:build-catalog/recordCount -->982,111<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> |
+| The <!-- count:build-catalog/recordCount -->982,145<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> |
 | Residual left for the diffuse band | **<!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count -->** |
 
 **The catalogue rows are measured by the `measure:band-resolved` bake, into

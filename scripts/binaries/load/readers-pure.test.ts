@@ -12,7 +12,7 @@ import { parseNssOrbits } from './gaia-pure';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { MSC_ORBITS } from './msc-source';
 import { FIXTURE } from './load-fixture';
-import { parseMscOrbits, parseMscSystems } from './msc-pure';
+import { applyMscVelocityCorrections, parseMscOrbits, parseMscSystems, parseMscVelocityCorrections } from './msc-pure';
 import { joinSimbadWdsSpectra, parseSimbadWdsXids, parseSptypeByOid } from './simbad-pure';
 
 const tsv = (text: string) => columnTable(FIXTURE, text);
@@ -100,20 +100,20 @@ describe('curated tables', () => {
 
 describe('parseNssOrbits', () => {
   const header = 'source_id\tnss_solution_type\tperiod\tt_periastron\teccentricity\ta_thiele_innes\tb_thiele_innes'
-    + '\tf_thiele_innes\tg_thiele_innes\tinclination\targ_periastron\tmass_ratio\tsignificance';
+    + '\tf_thiele_innes\tg_thiele_innes\tinclination\targ_periastron\tmass_ratio\tsignificance\tsemi_amplitude_primary\tsemi_amplitude_secondary';
   const solution = (type: string, period: number, significance: string, sourceId = '7'): string =>
-    `${sourceId}\t${type}\t${period}\t\t\t\t\t\t\t\t\t\t${significance}`;
+    `${sourceId}\t${type}\t${period}\t\t\t\t\t\t\t\t\t\t${significance}\t\t`;
   const pick = (...rows: string[]) => parseNssOrbits(tsv([header, ...rows].join('\n')), GAIA_NSS);
 
   it('throws on a renamed column rather than reading every orbit without it', () => {
-    expect(() => parseNssOrbits(tsv(`${header.replace('\tperiod\t', '\torbital_period\t')}\n1\tSB1\t9.1\t\t\t\t\t\t\t\t\t\t\n`), GAIA_NSS))
+    expect(() => parseNssOrbits(tsv(`${header.replace('\tperiod\t', '\torbital_period\t')}\n1\tSB1\t9.1\t\t\t\t\t\t\t\t\t\t\t\t\n`), GAIA_NSS))
       .toThrow(/missing required columns: period/);
   });
 
   it('reads the orbit columns', () => {
-    const m = parseNssOrbits(tsv(`${header}\n33711199137024\tOrbital\t773.09\t143.0\t0.33\t-0.83\t-0.69\t0.45\t-0.99\t\t\t\t41.2\n`), GAIA_NSS);
+    const m = parseNssOrbits(tsv(`${header}\n33711199137024\tOrbital\t773.09\t143.0\t0.33\t-0.83\t-0.69\t0.45\t-0.99\t\t\t\t41.2\t30\t60\n`), GAIA_NSS);
     expect(m.get('33711199137024')).toMatchObject({
-      solutionType: 'Orbital', period: 773.09, tPeriastron: 143.0, eccentricity: 0.33, gThieleInnes: -0.99, argPeriastron: null,
+      solutionType: 'Orbital', period: 773.09, tPeriastron: 143.0, eccentricity: 0.33, gThieleInnes: -0.99, argPeriastron: null, velocities: { k1Kms: 30, k2Kms: 60 },
     });
   });
 
@@ -204,12 +204,13 @@ describe('SIMBAD WDS cross-IDs and spectra', () => {
 describe('MSC tables', () => {
   it('reads systems through cells holding a literal `"`', () => {
     const rows = parseMscSystems([
-      'wds_id\tprim\tsec\tparent\tobs_type\tper\tper_unit\tsep\tsep_unit\tpa_deg\tvmag1\tspt1\tvmag2\tspt2\tmass1_msun\tmass2_msun',
-      '00003-4417\tAB\tC\t*\tCmp\t107.0695\tk\t40.443\t"\t318.2\t17.68\t\t19.89\t\t3.15\t0.13',
-      '00003-4417\tA\tB\tAB\tV\t119.1\ty\t0.424\t"\t327.0\t6.8\tG3IV\t7.56\t\t1.7\t1.45',
+      'wds_id\tprim\tsec\tparent\tobs_type\tper\tper_unit\tsep\tsep_unit\tpa_deg\tvmag1\tspt1\tvmag2\tspt2\tmass1_msun\tmass1_code\tmass2_msun\tmass2_code',
+      '00003-4417\tAB\tC\t*\tCmp\t107.0695\tk\t40.443\t"\t318.2\t17.68\t\t19.89\t\t3.15\ts\t0.13\tm',
+      '00003-4417\tA\tB\tAB\tV\t119.1\ty\t0.424\t"\t327.0\t6.8\tG3IV\t7.56\t\t1.7\tv\t1.45\tv',
     ].join('\n'), FIXTURE);
     expect(rows).toHaveLength(2);
-    expect(rows[1]).toMatchObject({ prim: 'A', sec: 'B', parent: 'AB', spt1: 'G3IV', vmag2: 7.56 });
+    expect([rows[0].masses, rows[0].periodDays]).toEqual([null, 107.0695e3 * 365.25]);
+    expect(rows[1]).toMatchObject({ prim: 'A', sec: 'B', parent: 'AB', spt1: 'G3IV', vmag2: 7.56, masses: { priMsun: 1.7, secMsun: 1.45 } });
   });
 
   it('reads orbits', () => {
@@ -217,15 +218,38 @@ describe('MSC tables', () => {
       'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tv0_kms\tnode_flag\tnote',
       '23300+5833\tAa,Ab\t6.0663\td\t40087.1914\t0.25\t\t\t31.4\t\t56.7\t\t-13.4\tB\tSB9_1445',
     ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
-    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', a: null, longpDeg: 31.4 });
+    expect(r).toMatchObject({ syst: 'Aa,Ab', per: 6.0663, perUnit: 'd', a: null, longpDeg: 31.4, velocities: null });
+  });
+
+  it('reads a pair\'s velocities only where both are positive', () => {
+    const [both, negative] = parseMscOrbits([
+      'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tnote',
+      '03396+1823\tBa,Bb\t301.85\td\t\t\t\t\t\t\t14.25\t15.48\t',
+      '19307+2758\tAa1,Aa2\t1\td\t\t\t\t\t\t\t0.34\t-25.16\t',
+    ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
+    expect([both.velocities, negative.velocities]).toEqual([{ k1Kms: 14.25, k2Kms: 15.48 }, null]);
+  });
+
+  it('exchanges the velocities a correction names, and refuses one that names no row, restates the cell or states no evidence', () => {
+    const rows = parseMscOrbits([
+      'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tnote',
+      '21186+1134\tA,B\t28685.0\td\t\t\t\t\t\t\t13.95\t6.13\t',
+    ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
+    const corrected = (cells: string) => applyMscVelocityCorrections(
+      rows, parseMscVelocityCorrections(`wds_id\tsyst\tper\tk1_kms\tk2_kms\tevidence\n${cells}`, FIXTURE), FIXTURE,
+    )[0].velocities;
+    expect(corrected('21186+1134\tA,B\t28685\t6.13\t13.95\twhy')).toEqual({ k1Kms: 6.13, k2Kms: 13.95 });
+    expect(() => corrected('21186+1134\tA,B\t99\t6.13\t13.95\twhy')).toThrow(/matches no MSC orbit row/);
+    expect(() => corrected('21186+1134\tA,B\t28685\t13.95\t6.13\twhy')).toThrow(/remove it/);
+    expect(() => corrected('21186+1134\tA,B\t28685\t6.13\t13.95\t')).toThrow(/no evidence/);
   });
 
   it('founds the rows sharing wds_id and syst on one group holding only those key fields', () => {
     const [a, b, c] = parseMscOrbits([
-      'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tnote',
-      '23300+5833\tAa,Ab\t6.0663\td\t\t\t\t\t\t\t',
-      '23300+5833\tAa,Ab\t6.0664\td\t\t\t\t\t\t\t',
-      '23300+5833\tAab,Ac\t9.1\ty\t\t\t\t\t\t\t',
+      'wds_id\tsyst\tper\tper_unit\tt0\te\ta_arcsec\tnode_deg\tlongp_deg\tincl_deg\tk1_kms\tk2_kms\tnote',
+      '23300+5833\tAa,Ab\t6.0663\td\t\t\t\t\t\t\t\t\t',
+      '23300+5833\tAa,Ab\t6.0664\td\t\t\t\t\t\t\t\t\t',
+      '23300+5833\tAab,Ac\t9.1\ty\t\t\t\t\t\t\t\t\t',
     ].join('\n'), { ...MSC_ORBITS, ...FIXTURE });
     expect(a.origin).toBe(b.origin);
     expect(a.origin.lines).toEqual([2, 3]);

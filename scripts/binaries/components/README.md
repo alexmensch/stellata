@@ -54,7 +54,7 @@ TYC or GJ of the record that source binds (`simbad_tyc_shared`,
 the component's own.
 
 An ESP-ELS letter gives a type and a colour and never a mass: it does not say
-dwarf or giant. `massSpect` is the type a mass may be read off, AT-HYG's
+dwarf or giant. `massType` is the type a mass may be read off, with its tag: AT-HYG's
 string where the letter won.
 
 ## The light tables

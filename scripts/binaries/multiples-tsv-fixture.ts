@@ -6,7 +6,7 @@ type Cells = Partial<Record<(typeof MULTIPLES_COLUMNS)[number], string>>;
 
 const DEFAULTS: Cells = {
   system_id: '00001+0001-AB', comp: 'A', source: 'wds', regime: '0', astrometry_via: 'gaia_5p',
-  orbit_via: 'none', spect_via: 'none', photometry_via: 'none', a_via: 'none', orbit_role: 'primary',
+  orbit_via: 'none', spect_via: 'none', photometry_via: 'none', a_via: 'none', q_via: 'none', orbit_role: 'primary',
 };
 
 export const MULTIPLES_HEADER = MULTIPLES_COLUMNS.join('\t');

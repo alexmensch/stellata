@@ -28,6 +28,6 @@ describe.skipIf(!separationInputsReady())('rule 4: each component sits within it
   });
 
   it('pins the count', () => {
-    expect(committed.rows.length).toBe(7455);
+    expect(committed.rows.length).toBe(7939);
   });
 });

@@ -38,7 +38,7 @@ scripts/catalog/classic-ids/
                                   evidence tables, and emits the overlay, its
                                   lineage and the two gate queues viewed from
                                   it through emitArtifacts, so a drifted count
-                                  snapshot or a lineage budget overrun lands
+                                  snapshot or an oversized lineage lands
                                   none of them. Runs under the CI heap cap
                                   (../../util/heap-budget/).
   classic-id-overlay-outputs.ts   CLASSIC_ID_OUTPUTS — the overlay, its two

@@ -108,8 +108,9 @@ scripts/binaries/
                                   its AT-HYG row, its spectral type and
                                   spect_via. Own README.
   masses/                         A component's mass from its spectral
-                                  type, and each pair's total mass, which
-                                  Stage 5 reads. Own README.
+                                  type, each pair's total mass, which
+                                  Stage 5 reads, and each orbit's mass
+                                  ratio, which Stage 6 reads. Own README.
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,
@@ -402,8 +403,7 @@ bytes locally and 2,544,869 on CI (2026-12-26), a pair with no distance
 carrying its components' identity. The 3 s is CI's: on
 the "Catalogue, clouds & Local Group build" job the render phase alone runs
 1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
-runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`);
-`stellata-hhaw.66.2` owns the mechanism every stage's time limit moves to.
+runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Runtime-pairs lineage
 

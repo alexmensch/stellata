@@ -16,13 +16,13 @@ describe('resolveSpect', () => {
   const ix = indices({
     componentSptypeOverrides: new Map([[key('A'), 'K0IV']]),
     simbadWdsSpectra: new Map([[key('A'), 'G2V'], [key('B'), 'DA2']]),
-    mscSpectByComp: new Map([[key('B'), 'A6'], [key('C'), 'A6']]),
+    msc: { spectByComp: new Map([[key('B'), 'A6'], [key('C'), 'A6']]) },
   });
   const row = athygRow({ spect: 'F0V' });
 
   const NOBODY: SourceLetters = new Map();
   const comp = (component: string, over: Side = {}) => resolved({ wdsId: W, component, ...over });
-  const type = (spect: string, spectVia: string, massSpect = spect) => ({ spect, spectVia, massSpect });
+  const type = (spect: string, spectVia: string, massType = { spect, via: spectVia }) => ({ spect, spectVia, massType });
 
   it('takes curated, then SIMBAD\'s component, then the MSC, then AT-HYG', () => {
     expect(resolveSpect(comp('A'), row, NOBODY, ix)).toEqual(type('K0IV', 'curated'));
@@ -40,7 +40,7 @@ describe('resolveSpect', () => {
     const simbadRow = (spType: string, sourceId: string | null) =>
       ({ spType, spQual: null, otype: null, sourceId, ref: sourceRowRef(SIMBAD_SPTYPE, 1) });
     const own = indices({
-      mscSpectByComp: new Map([[key('C'), 'A6']]),
+      msc: { spectByComp: new Map([[key('C'), 'A6']]) },
       spectral: {
         simbad: { ...emptySimbadSpectralIndex(), bySourceId: new Map([['7', simbadRow('K5V', '7')]]), byHip: new Map([[9, simbadRow('M1V', null)]]) },
         esphs: new Map([['7', 'G'], ['8', 'K']]),
@@ -59,8 +59,8 @@ describe('resolveSpect', () => {
     });
 
     it('takes an ESP-ELS letter as the type but never as a mass, which stays AT-HYG\'s or none', () => {
-      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), row, NOBODY, own)).toEqual(type('K', 'gspspec', 'F0V'));
-      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), null, NOBODY, own)).toEqual(type('K', 'gspspec', ''));
+      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), row, NOBODY, own)).toEqual(type('K', 'gspspec', { spect: 'F0V', via: 'athyg' }));
+      expect(resolveSpect(comp('A', { gaiaSourceId: '8' }), null, NOBODY, own)).toEqual(type('K', 'gspspec', { spect: '', via: 'none' }));
     });
 
     it('tags a type found through a source another star of the system holds as shared, its own parts apart', () => {

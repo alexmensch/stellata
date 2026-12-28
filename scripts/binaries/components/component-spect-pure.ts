@@ -27,7 +27,13 @@ export interface ResolvedSpect {
   readonly spect: string;
   readonly spectVia: SpectVia;
   /** The type a mass may be read off: `spect`, but never an ESP-ELS class letter. */
-  readonly massSpect: string;
+  readonly massType: MassType;
+}
+
+export interface MassType {
+  /** Empty when `via` is `none`. */
+  readonly spect: string;
+  readonly via: SpectVia;
 }
 
 const NAMESPACE_VIA = {
@@ -63,7 +69,7 @@ export type SpectralComponent = Pick<ResolvedComponent, 'wdsId' | 'component' | 
 /** README.md#the-spectral-type-cascade. `letters` is each system's sources and the components holding them. */
 export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, letters: SourceLetters, indices: LitIndices): ResolvedSpect {
   const key = componentKey(c.wdsId, c.component);
-  const full = (spect: string, spectVia: SpectVia): ResolvedSpect => ({ spect, spectVia, massSpect: spect });
+  const full = (spect: string, spectVia: SpectVia): ResolvedSpect => ({ spect, spectVia, massType: { spect, via: spectVia } });
   const curated = indices.componentSptypeOverrides.get(key);
   if (curated) return full(curated, 'curated');
   const simbad = indices.simbadWdsSpectra.get(key);
@@ -72,7 +78,8 @@ export function resolveSpect(c: SpectralComponent, athyg: AthygRow | null, lette
   if (msc) return full(msc, 'msc');
   const found = sharedOrder(c, letters, indices);
   const inherited = athyg?.spect ?? '';
-  if (found === null) return full(inherited, inherited === '' ? 'none' : 'athyg');
+  const inheritedVia = inherited === '' ? 'none' : 'athyg';
+  if (found === null) return full(inherited, inheritedVia);
   const letterOnly = found.via === 'gspspec' || found.via === 'gspspec_shared';
-  return { spect: found.spect, spectVia: found.via, massSpect: letterOnly ? inherited : found.spect };
+  return letterOnly ? { ...full(found.spect, found.via), massType: { spect: inherited, via: inheritedVia } } : full(found.spect, found.via);
 }

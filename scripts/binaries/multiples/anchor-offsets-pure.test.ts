@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import { wdsPair } from '../../wds/wds-fixture';
 import { componentKey } from '../component-tokens-pure';
+import { mscLookup } from '../load/load-fixture';
 import { mscPairKey, type MscLookup, type MscPairMags } from '../load/msc-pure';
 import type { OpticalVia } from '../optical/optical-tiers-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
@@ -15,10 +16,7 @@ type Spec = readonly [components: string, rho: number | null, theta: number | nu
 type Mags = readonly [number | null, number | null];
 
 function msc(pairMags: Record<string, MscPairMags> = {}): MscLookup {
-  return {
-    orbitsByPair: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0,
-    pairMags: new Map(Object.entries(pairMags).map(([k, v]) => [k as ReturnType<typeof mscPairKey>, v])),
-  };
+  return mscLookup({ pairMags: new Map(Object.entries(pairMags).map(([k, v]) => [k as ReturnType<typeof mscPairKey>, v])) });
 }
 
 function system(specs: readonly Spec[], mags: Record<string, Mags> = {}, wdsId = W) {

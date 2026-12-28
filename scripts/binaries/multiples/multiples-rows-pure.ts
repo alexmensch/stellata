@@ -12,7 +12,9 @@ import type { AthygRow } from '../load/athyg-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
-import { massOf, massRatio, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
+import { massOf, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
+import { resolveMassRatio, type PairMassEvidence } from '../masses/mass-ratio-pure';
+import { mscMassEvidence } from '../masses/msc-mass-evidence-pure';
 import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields } from '../multiples-record-pure';
 import { measuredAu } from '../orbits/nss-elements-pure';
 import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
@@ -104,10 +106,10 @@ function componentFields(
   };
 }
 
-type OrbitFields = Pick<MultiplesRecord, 'pDays' | 'tJd' | 'e' | 'aAU' | 'iRad' | 'omegaRad' | 'OmegaRad' | 'q' | 'aVia'>;
+type OrbitFields = Pick<MultiplesRecord, 'pDays' | 'tJd' | 'e' | 'aAU' | 'iRad' | 'omegaRad' | 'OmegaRad' | 'q' | 'qVia' | 'aVia'>;
 
 const NO_ORBIT_FIELDS: OrbitFields = {
-  pDays: null, tJd: null, e: null, aAU: null, iRad: null, omegaRad: null, OmegaRad: null, q: null, aVia: 'none',
+  pDays: null, tJd: null, e: null, aAU: null, iRad: null, omegaRad: null, OmegaRad: null, q: null, qVia: 'none', aVia: 'none',
 };
 
 /** A component's spectral-type mass as Stage 6 read it, and what became of it. */
@@ -115,9 +117,9 @@ export interface MassRead {
   readonly mass: SpectralMass;
   /** The type it was read off; empty for none. */
   readonly spect: string;
-  /** Read for the q backfill: `fed` when both sides had a mass, so q came from them. */
+  /** Read for q: `fed` when q came from the two types, null when a source ranked ahead of them answered. */
   readonly q: 'fed' | 'unfed' | null;
-  /** Read for a Kepler a that was written: `default` when the primary mass default stood in. */
+  /** Read for a Kepler a that was written: null when q's own source gave the primary's mass, `default` when nothing did. */
   readonly a: 'fed' | 'default' | null;
 }
 
@@ -134,45 +136,41 @@ export interface PairOrbitFields {
   readonly masses: PairMassReads;
 }
 
-/** The orbit's elements, q backfilled from both spectral types, then — on
- *  the estimated-element routes only — q and a circular ω backstopped, and a
- *  Kepler a there or where Stage 4 withheld an overweight one:
+/** The orbit's elements, q from `resolveMassRatio`, then — on the
+ *  estimated-element routes only — a circular ω backstopped, and a Kepler a
+ *  there or where Stage 4 withheld an overweight one:
  *  README.md#what-each-column-carries */
-export function orbitFields(orbit: PairOrbit, primarySpect: string, secondarySpect: string): PairOrbitFields {
+export function orbitFields(orbit: PairOrbit, evidence: PairMassEvidence): PairOrbitFields {
   if (orbit.orbitVia === 'none') return { fields: NO_ORBIT_FIELDS, masses: NO_MASS_READS };
   const el = orbit.elements;
   const estimated = ORBIT_VIA_PROPERTIES[orbit.orbitVia].estimatedElements;
-  const primaryMass = spectralMass(primarySpect);
-  const secondaryMass = spectralMass(secondarySpect);
-  let qUse: MassRead['q'] = null;
+  const primaryMass = spectralMass(evidence.primaryType.spect);
+  const ratio = resolveMassRatio(el.q, evidence, estimated ? UNKNOWN_COMPANION_MASS_RATIO_Q : null);
+  const { q } = ratio;
   let aUse: MassRead['a'] = null;
-  let q = el.q;
-  if (q === null) {
-    q = massRatio(primaryMass, secondaryMass);
-    qUse = q === null ? 'unfed' : 'fed';
-  }
   let omegaRad = el.periastronRad;
   const aWithheld = el.a?.kind === 'withheld_overweight';
   let aAU = measuredAu(el);
   let aVia: MultiplesRecord['aVia'] = aAU === null ? 'none' : 'catalog';
-  if (estimated) {
-    q ??= UNKNOWN_COMPANION_MASS_RATIO_Q;
-    if (omegaRad === null && el.e === 0) omegaRad = CIRCULAR_ORBIT_OMEGA_RAD;
-  }
+  if (estimated && omegaRad === null && el.e === 0) omegaRad = CIRCULAR_ORBIT_OMEGA_RAD;
   if ((estimated || aWithheld) && aAU === null && el.pDays !== null && q !== null) {
-    const own = massOf(primaryMass);
-    const kepler = keplerSemimajorAxisAu(el.pDays, (own ?? DEFAULT_PRIMARY_MASS_MSUN) / (1.0 - q));
+    const typeMsun = ratio.primaryMsun === null ? massOf(primaryMass) : null;
+    const kepler = keplerSemimajorAxisAu(el.pDays, (ratio.primaryMsun ?? typeMsun ?? DEFAULT_PRIMARY_MASS_MSUN) / (1.0 - q));
     if (kepler !== null) {
       aAU = kepler;
       aVia = 'kepler_mass_estimate';
-      aUse = own === null ? 'default' : 'fed';
+      if (ratio.types === 'fed' || typeMsun !== null) aUse = 'fed';
+      else if (ratio.primaryMsun === null) aUse = 'default';
     }
   }
   const read = (mass: SpectralMass, spect: string, uses: Pick<MassRead, 'q' | 'a'>): MassRead | null =>
     (uses.q === null && uses.a === null ? null : { mass, spect, ...uses });
   return {
-    fields: { pDays: el.pDays, tJd: el.tJd, e: el.e, aAU, iRad: el.iRad, omegaRad, OmegaRad: el.nodeRad, q, aVia },
-    masses: { primary: read(primaryMass, primarySpect, { q: qUse, a: aUse }), secondary: read(secondaryMass, secondarySpect, { q: qUse, a: null }) },
+    fields: { pDays: el.pDays, tJd: el.tJd, e: el.e, aAU, iRad: el.iRad, omegaRad, OmegaRad: el.nodeRad, q, qVia: ratio.via, aVia },
+    masses: {
+      primary: read(primaryMass, evidence.primaryType.spect, { q: ratio.types, a: aUse }),
+      secondary: read(spectralMass(evidence.secondaryType.spect), evidence.secondaryType.spect, { q: ratio.types, a: null }),
+    },
   };
 }
 
@@ -225,7 +223,12 @@ export function pairRows(
   const sec = componentFields(ss, systemAnchor, ps, indices);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
-  const { fields, masses } = orbitFields(orbit, ps.spectral.massSpect, ss.spectral.massSpect);
+  const { fields, masses } = orbitFields(orbit, {
+    primaryType: ps.spectral.massType, secondaryType: ss.spectral.massType, distPc: pri.distPc, mags,
+    ...mscMassEvidence(indices.msc.massesBySystem.get(wdsId), {
+      primary: p.primary.component, secondary: sTok, pDays: orbit.orbitVia === 'none' ? null : orbit.elements.pDays,
+    }),
+  });
   const shared = {
     systemId: pairSystemId(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,

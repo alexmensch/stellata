@@ -1,11 +1,12 @@
-# Stellar masses from spectral types
+# Stellar masses, and each orbit's mass ratio
 
-A binaries component's mass in solar masses, read off its spectral type, and
-each pair's total. Stage 5's escape-velocity gate reads the totals
+A binaries component's mass in solar masses, read off its spectral type or its
+absolute magnitude, each pair's total, and each orbit pair's mass ratio q. Stage 5's escape-velocity gate reads the totals
 ([What each tier decides](../optical/README.md#what-each-tier-decides)),
-computed once by `pairMasses` before the stage runs. Stage 6's mass-ratio and
-Kepler semi-major-axis estimates read the same per-component masses
-([What each column carries](../multiples/README.md#what-each-column-carries)).
+computed once by `pairMasses` before the stage runs. Stage 6 reads q from
+`resolveMassRatio`, and the primary's mass behind a Kepler semi-major axis
+from the same source where it gives one ([The mass ratio](#the-mass-ratio),
+[What each column carries](../multiples/README.md#what-each-column-carries)).
 The spectral type comes from `../components/`'s cascade.
 
 ## Files in this area
@@ -23,12 +24,91 @@ scripts/binaries/masses/
                                    Wolf-Rayet defaults) or why there is
                                    none (no type, or one the parser
                                    cannot read); massFromSpectralClass,
-                                   its mass alone; massRatio, a pair's q.
+                                   its mass alone;
+                                   mainSequenceMassFromAbsmag, a dwarf's
+                                   mass from M_V; secondaryShare, q off two
+                                   masses.
+  mass-ratio-pure.ts (+ test)      resolveMassRatio, an orbit pair's q, which
+                                   source gave it, and the primary's mass by
+                                   that source (#the-mass-ratio).
+  msc-mass-evidence-pure.ts        mscMassEvidence, what the MSC states for
+    (+ test)                       one drawn orbit
+                                   (#which-msc-row-describes-an-orbit).
   pair-masses.ts                   pairMasses: both sides summed, an
                                    unparseable type at
                                    UNKNOWN_COMPONENT_MASS_MSUN.
   pair-masses.test.ts              The sum.
 ```
+
+## The mass ratio
+
+q = M₂ / (M₁ + M₂) divides an orbit's motion between its two stars; an orbit
+without one is never drawn. One order serves every orbit pair, `Q_VIA`
+(`../multiples-record-pure.ts`), and the tag of the source that answered is
+the `q_via` column:
+
+| `q_via` | q read off |
+| --- | --- |
+| `published` | the orbit's own Gaia NSS solution: `EclipsingSpectro`'s mass ratio, `SB2` / `SB2C`'s two velocity amplitudes |
+| `msc_velocities` | K₁ / (K₁ + K₂), the two stars' line-of-sight velocity amplitudes, from the most complete MSC edition of the orbit stating both (`pickBestMsc`) |
+| `msc_masses` | the MSC's two mass estimates, neither coded a lower limit ([Mass codes](/data/msc/README.md#mass-codes)); a sum over a subsystem may include one |
+| `spectral_types` | both spectral types, the secondary's its own |
+| `magnitudes` | the pair's two magnitudes at its distance, each read as a main-sequence dwarf's M_V (`spectralFromAbsmag`), then the main-sequence table |
+| `system_type` | both spectral types, the secondary's the system's |
+| `default` | ⅓, on the estimated-element routes only; whether it stays is `stellata-hooj.17.9.20` |
+| `none` | nothing: a visual orbit no source reaches is left undrawn |
+
+`SPECT_VIA_DESCRIBES` says which types are the system's: one read through a
+Gaia source another star holds too, or AT-HYG's one string per system. Such a
+type compares the primary with the blend it is part of: q is 0.5 where both
+sides wear it, and off by the companion's light where the primary has its own.
+Only the secondary's is asked, since a blend's type is mostly its primary's.
+
+Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 195 orbit pairs with
+both types and magnitudes, joined as the build joins them (2026-12-26):
+
+| Secondary's type | Pairs | Types | Magnitudes | MSC masses |
+| --- | --- | --- | --- | --- |
+| its own | 85 | 0.015 | 0.021 | 0.004 |
+| the system's, AT-HYG's on every pair | 110 | 0.047 | 0.026 | 0.004 |
+
+The MSC's figure is partly circular, since code `q` masses come from the same
+velocities: over the 33 pairs it codes `v` or `a` on both sides, 0.013 against the
+magnitudes' 0.019. All 195 are double-lined, so the table says nothing of a
+faint companion's pair. Magnitudes misread an evolved star, whose light says more mass than it
+has (Polaris Ab: 0.33, against the MSC's 0.11), and are not corrected for dust.
+
+The primary's mass by the source that gave q also sizes a Kepler a, so the two
+never rest on different masses for one star; velocities and `published` give
+only the ratio, and a then reads the primary's spectral type.
+
+A mass summed over a subsystem (code `s`) is used even where one star in it is
+known only by its lower limit, as on 79 of the 1,202 pairs here (2026-12-26):
+the sum still counts a companion that the magnitudes read as part of one dwarf.
+K₁ / K₂ settles only three of the 79, and the sum is nearer on each: 0.403
+against the magnitudes' 0.441 for 0.399 (00352-0336 AB), 0.467 against 0.382
+for 0.541 (11560+3520 AB), 0.371 against 0.444 for 0.278 (21274-0701 AB).
+
+## Which MSC row describes an orbit
+
+The MSC and WDS letter the levels of a hierarchy differently, and
+`mapMscLabels` does not always line them up: Castor's `Ca,Cb` (P 0.81 d) maps to
+the MSC's 54-year `Cab,Cc`. So `mscMassEvidence` finds a row by the drawn orbit's
+period, the velocities and the masses each on their own:
+
+1. the pair's own label, within `SAME_ORBIT_PERIOD_RATIO` (1.1) — where the
+   agreement of the 1,626 labelled pairs stops being steep;
+2. else another label sharing a top letter with the pair, within the same ratio;
+3. else its own label within `NESTED_ORBIT_PERIOD_RATIO` (4.7), the closest two
+   nested orbits can be and stay stable
+   ([Tokovinin 2018](/data/papers/index.md#tokovinin2018) Sect. 5.1), so a wide pair's revised period keeps
+   its row and another level's never passes.
+
+Nothing within those, or no period on either side, is no evidence, and the next
+source answers. A row naming the pair the other way round has its sides
+exchanged. Four K₁ / K₂ rows printed on the wrong stars are corrected in
+`data/msc/msc_orbits_corrections.tsv`, and `../build-binaries.test.ts` fails on
+any pair whose velocities mirror its masses.
 
 ## The main-sequence anchors are an open decision
 

@@ -1,9 +1,9 @@
 {
   "inputs": {},
   "outputs": {
-    "data/gaia/gaia_dr3_nss_two_body.tsv": "addf7c0a12cf2e551d8b23ec21e1bbd869bfa2cd"
+    "data/gaia/gaia_dr3_nss_two_body.tsv": "0261164dab7a6ccb9aeeb3d376d2fdb3a4fcd7d9"
   },
-  "query": "7af1a0c346b9d07ff461ce737b3697a42cc0eb69",
+  "query": "23faf55f7914d6f5e9d83ac3913cbfb145a0e611",
   "answeredBy": [
     "ESA-sync"
   ],

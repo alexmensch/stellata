@@ -19,8 +19,8 @@ import type { ComponentSpectralSources, LitIndices } from '../components/compone
 import { printedVLookups } from '../../catalog/photometry/v-magnitude-pure';
 import { buildIndices, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
-import { athygRow, gaia5pRow } from '../load/load-fixture';
-import type { MscPairKey, MscPairMags } from '../load/msc-pure';
+import { athygRow, gaia5pRow, mscLookup } from '../load/load-fixture';
+import type { MscLookup } from '../load/msc-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { splitComponents, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
 import { stage2Binder } from './resolve-pairs';
@@ -67,8 +67,7 @@ export function indices(over: {
   srcToNss?: ReadonlyMap<string, NssOrbitRow>;
   simbadWdsSpectra?: ReadonlyMap<ComponentKey, string>;
   componentSptypeOverrides?: ReadonlyMap<ComponentKey, string>;
-  mscSpectByComp?: ReadonlyMap<ComponentKey, string>;
-  mscPairMags?: ReadonlyMap<MscPairKey, MscPairMags>;
+  msc?: Partial<MscLookup>;
 } = {}): LitIndices {
   const tycho2 = over.tycho2 ?? new Map();
   const gliese = over.gliese ?? emptyGlieseIndex();
@@ -93,7 +92,7 @@ export function indices(over: {
     simbadWdsSpectra: over.simbadWdsSpectra ?? new Map(),
     componentSptypeOverrides: over.componentSptypeOverrides ?? new Map(),
     athygGaiaMagRejected: [],
-    msc: { orbitsByPair: new Map(), pairMags: over.mscPairMags ?? new Map(), spectByComp: over.mscSpectByComp ?? new Map(), nOrbitsUnmapped: 0 },
+    msc: mscLookup(over.msc),
   });
   return {
     ...built,
