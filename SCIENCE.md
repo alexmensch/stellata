@@ -191,7 +191,7 @@ enough to see it.
   ([terms](/data/README.md#licences-of-vizier-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
   at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved
-  2026-08-25. *A&A* copyright, on ESA Hipparcos data
+  2026-08-25. CC BY-NC 3.0 IGO, credit ESA
   ([terms](/data/README.md#licences-of-vizier-tables)). The first-order source for the
   TYC-bearing rows Gaia does not reach — mean positions at **J2000.0**
   (each fit centred on per-star, per-coordinate mean observation epochs),

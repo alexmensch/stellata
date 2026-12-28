@@ -319,7 +319,7 @@ the terms of their origin, set out in
 - **Tycho-2** (mean positions at J2000.0, per-star mean observation
   epochs, proper motions, `BT`/`VT` photometry) — [Høg 2000](/data/papers/index.md#hog2000), via
   [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/259);
-  *A&A* copyright, on ESA Hipparcos data. Cite the paper.
+  CC BY-NC 3.0 IGO, credit ESA. Cite the paper.
 - **CNS5** (the fifth catalogue of nearby stars — `GJ` designations,
   astrometry and parallaxes inside 25 pc) —
   [Golovin 2023](/data/papers/index.md#golovin2023), via CDS/VizieR (`J/A+A/670/A19`),
