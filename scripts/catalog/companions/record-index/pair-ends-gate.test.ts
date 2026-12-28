@@ -9,28 +9,43 @@ import { copiesAnotherStar } from '../../../binaries/multiples-record-pure';
 import { readMultiplesTsv } from '../multiples-row';
 import { CATALOG_PAIR_ENDS } from './catalog-pair-ends-source';
 import { CATALOG_ROW_INDEX_MAP } from './catalog-row-index-map-source';
+import { distinctEnds } from './pair-resolution-pure';
 
 const skip = !existsSync(BUILD_FILES.catalogPairEnds) || !existsSync(BUILD_FILES.catalogRowIndexMap);
 
+/** Pairs whose primary stands on the record its copied identifier names, by why. */
+const PRIMARY_ON_DONOR = {
+  'the donor\'s record is the blend that holds it': [
+    '02511+6025-Ab1,Ab2', '05250-0249-Ab1,Ab2', '05353-0523-Bb,Bc', '05353-0523-Bb,Bd', '09527-7933-Ab1,Ab2',
+  ],
+  'the record on the shared HIP is the primary itself': ['23328-1651-BC'],
+  'the parent component has no record, so it stands on another star': ['03194+4304-Ba,Bb'],
+} as const;
+
 describe.skipIf(skip)('built pair ends', () => {
-  it('reach no companion through another star\'s Gaia source or HIP', () => {
+  /** Pairs whose `role` end is a record only another star's copied identifier names; a primary's only in a pair of two records. */
+  function onDonor(role: 'primary' | 'secondary'): string[] {
     const { byGaia, byHip, bySynth } = CATALOG_ROW_INDEX_MAP.read();
     const ends = CATALOG_PAIR_ENDS.read().pairs;
     const rows = readMultiplesTsv();
     const primaryComp = new Map(rows.filter((r) => r.orbitRole === 'primary').map((r) => [r.systemId, r.comp]));
-    let copies = 0;
-    const wrong = rows.filter((r) => {
-      if (r.orbitRole !== 'secondary') return false;
-      const comp = canonicalCompLetter(primaryComp.get(r.systemId)!, r.comp);
+    return rows.filter((r) => {
+      const pair = ends.get(r.systemId);
+      if (r.orbitRole !== role || pair === undefined || pair[role] === null || (role === 'primary' && !distinctEnds(pair))) return false;
+      const comp = role === 'primary' ? r.comp : canonicalCompLetter(primaryComp.get(r.systemId)!, r.comp);
       const donors = [
         copiesAnotherStar(r.gaiaOrigin, comp) ? byGaia[r.gaiaSourceId!] : undefined,
         copiesAnotherStar(r.hipOrigin, comp) ? byHip[`${r.hip}`] : undefined,
-      ].filter((i) => i !== undefined);
-      copies += donors.length;
-      const end = ends.get(r.systemId)?.secondary ?? null;
-      return end !== null && donors.includes(end) && bySynth[composeSyntheticId(r.systemId, comp)] !== end;
-    });
-    expect(copies).toBeGreaterThan(0);
-    expect(wrong.map((r) => r.systemId)).toEqual([]);
+      ];
+      return donors.includes(pair[role]!) && bySynth[composeSyntheticId(r.systemId, comp)] !== pair[role];
+    }).map((r) => r.systemId).sort();
+  }
+
+  it('reach no companion through another star\'s Gaia source or HIP', () => {
+    expect(onDonor('secondary')).toEqual([]);
+  });
+
+  it('stand a primary on another star\'s record only where named', () => {
+    expect(onDonor('primary')).toEqual(Object.values(PRIMARY_ON_DONOR).flat().sort());
   });
 });
