@@ -222,7 +222,7 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
 
 **Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->981,019<!-- /count --> records), not authored.**
 Within 200 pc the hole removes
-<!-- count:milkyway-sightlines/holeShareWithin200PcPct d1 -->82.3<!-- /count --> % of the model's light. The V ≤ 11 cut leaves the faint dwarfs out of
+<!-- count:milkyway-sightlines/holeShareWithin200PcPct d1 -->82.0<!-- /count --> % of the model's light. The V ≤ 11 cut leaves the faint dwarfs out of
 that share, so the model's emissivity at Sol is off by the shortfall at most,
 the one sightline-free check the solve has. From there the share falls with
 distance, sooner toward the pole, whose population is thinner, and is near
@@ -293,7 +293,7 @@ does converge as its cells shrink.
 **Resampling the table onto the 64-cube is the price**, measured against the
 shipped table over the 32-step log march, emissivity-weighted and dust-free,
 worst of eight sightlines and concentrated at the poles: far above the
-half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00037<!-- /count --> mag worst, pinned) and far under what a single
+half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00036<!-- /count --> mag worst, pinned) and far under what a single
 scalar rescale of the hole would cost. It is a field in galactocentric
 space, so it is right from every vantage, not just Sol's.
 
@@ -338,7 +338,7 @@ hole in the model column.
 | check | published | model | model is |
 | --- | --- | --- | --- |
 | NGP diffuse residual | <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> | <!-- count:milkyway-sightlines/ngpDustFreeModel d2 -->24.03<!-- /count --> | **<!-- count:milkyway-sightlines/ngpResidualOverModel d3 -->1.259<!-- /count --> mag brighter** |
-| Galactic centre vs [Leinert 1998](/data/papers/index.md#leinert1998)'s b = 30° total | 22.92 | <!-- count:milkyway-sightlines/sbGc d2 -->22.49<!-- /count --> | **<!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.425<!-- /count --> mag brighter** |
+| Galactic centre vs [Leinert 1998](/data/papers/index.md#leinert1998)'s b = 30° total | 22.92 | <!-- count:milkyway-sightlines/sbGc d2 -->22.49<!-- /count --> | **<!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.426<!-- /count --> mag brighter** |
 
 The second row grades a b = 0 sightline against a b = 30° value, not like
 for like; what to grade it against is an open decision (`stellata-uadc.69.10`).
@@ -353,7 +353,7 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> is *no
 
 **The catalogue rows are measured by the `measure:band-resolved` bake, into
 `resolved-hole-table.ts` beside the hole** (`scripts/milkyway-calibration/`), and the residual moves
-with them. At V ≤ 11 the pole cap reads <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> and the centre's <!-- count:milkyway-sightlines/capGc d3 -->22.298<!-- /count -->, so
+with them. At V ≤ 11 the pole cap reads <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> and the centre's <!-- count:milkyway-sightlines/capGc d3 -->22.300<!-- /count -->, so
 the star field carries **<!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->74<!-- /count --> %** of [Leinert 1998](/data/papers/index.md#leinert1998)'s pole total. **A record
 has to land INSIDE a 10° cap to move a row**, so a re-run the build demands
 can leave both rows where they were; when to re-run is the build's stop, not
@@ -396,7 +396,7 @@ pole.
 | sightline | mag/arcsec² | Δ vs S_lim | /255 |
 | --- | --- | --- | --- |
 | l = 0, b = 5 | <!-- count:milkyway-sightlines/sbB5 d2 -->20.92<!-- /count --> | **<!-- count:milkyway-sightlines/gapB5 d2 -->−1.08<!-- /count -->** — the maximum | <!-- count:milkyway-sightlines/levelB5 d1 -->63.9<!-- /count --> |
-| l = 0, b = 0 (GC) | <!-- count:milkyway-sightlines/sbGc d2 -->22.49<!-- /count --> | <!-- count:milkyway-sightlines/gapGc d2 -->0.49<!-- /count --> | <!-- count:milkyway-sightlines/levelGc d1 -->23.0<!-- /count --> |
+| l = 0, b = 0 (GC) | <!-- count:milkyway-sightlines/sbGc d2 -->22.49<!-- /count --> | <!-- count:milkyway-sightlines/gapGc d2 -->0.49<!-- /count --> | <!-- count:milkyway-sightlines/levelGc d1 -->23.1<!-- /count --> |
 | anticentre | <!-- count:milkyway-sightlines/sbAnticentre d2 -->22.65<!-- /count --> | <!-- count:milkyway-sightlines/gapAnticentre d2 -->0.65<!-- /count --> | <!-- count:milkyway-sightlines/levelAnticentre d1 -->17.1<!-- /count --> |
 | b = 30 | <!-- count:milkyway-sightlines/sbB30 d2 -->23.05<!-- /count --> | <!-- count:milkyway-sightlines/gapB30 d2 -->1.05<!-- /count --> | <!-- count:milkyway-sightlines/levelB30 d1 -->4.5<!-- /count --> |
 | NGP | <!-- count:milkyway-sightlines/sbNgp d2 -->24.13<!-- /count --> | <!-- count:milkyway-sightlines/gapNgp d2 -->2.13<!-- /count --> | <!-- count:milkyway-sightlines/levelNgp d1 -->0.0<!-- /count --> |
