@@ -100,9 +100,12 @@ names the V tier.
 
 Three steps are binaries-only:
 
-- **What names the pair primary too is set aside first.** A secondary's
-  HIP, TYC, GJ or Gaia source equal to its primary's is the
-  pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
+- **An entry that is not the secondary's alone is set aside first.** A Gaia
+  source or HIP it copies, from its primary or any other component, or that
+  its primary copies from it, holds another star's light too
+  ([Whose star an identifier names](../identifier-stars/README.md#who-reads-it)).
+  A TYC, a GJ or a HIP its source only cross-matches to carries no mark, and is
+  set aside where the primary's is equal. What is left answers; if nothing does, the shared entry
   does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
   instead. The catalogue has one record per entry and no such question.
 - **A shared Gaia source no manifest record holds is kept**, on both sides,
