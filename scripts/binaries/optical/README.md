@@ -318,7 +318,7 @@ under a set fraction of the primary's, a rejection by that or more, else the
 witness is silent: a background star has a motion of its own, which can offset
 the slip, and a crowded field can hand the last measure to another star. The
 secondary's motion is its trusted Gaia fit's, else the one WDS prints. Two
-trusted Gaia motions are held to `GAIA_DIFFERENCE_FRACTION` (20 %); any other
+trusted Gaia motions are held to `GAIA_PM_DIFFERENCE_FRACTION` (20 %); any other
 pairing, against the primary's motion as the drift read it, to
 `ROUGH_PM_DIFFERENCE_FRACTION` (50 %). With no second motion on file the drift decides alone. Of the pairs with an orbit and no second Gaia motion, WDS's
 printed one passes for 97 %; of those motion rejects, it fails for 99 %. 36 Oph E is what it
@@ -329,8 +329,9 @@ WDS prints E as all but still.
 A small drift shows the companion is not fixed on the sky, never that it is
 bound. So a pair is not kept on motion where its two Gaia fits, flagged ones
 included, put the stars apart in both distance and motion: a decisive gap
-([The decisive gap](#the-decisive-gap)) of at least `GAIA_DIFFERENCE_FRACTION` of
-the larger parallax, and proper motions at least that fraction apart. Asking for
+([The decisive gap](#the-decisive-gap)) of at least
+`GAIA_PARALLAX_DIFFERENCE_FRACTION` (20 %) of the larger parallax, and proper
+motions at least `GAIA_PM_DIFFERENCE_FRACTION` apart. Asking for
 both spares a real pair whose parallax alone a hidden companion disturbs
 (04306+1542 CH, in the Hyades). The witness is then silent and the ones under it
 decide: a flagged fit still rejects nothing by itself. 19270+7322 AC is the pin,

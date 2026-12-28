@@ -26,8 +26,10 @@ export const MOTION_PREFERENCE = 2.0;
 export const STILLNESS_PREFERENCE = 10.0;
 /** WDS's "dubious double": its companion may not be there at all. */
 export const DUBIOUS_DOUBLE_CODE = 'X';
-/** Two Gaia motions this fraction of the primary's apart, or more, are two stars' own; so are two parallaxes this fraction of the larger. */
-export const GAIA_DIFFERENCE_FRACTION = 0.2;
+/** Two Gaia motions this fraction of the primary's apart, or more, are two stars' own. */
+export const GAIA_PM_DIFFERENCE_FRACTION = 0.2;
+/** Two Gaia parallaxes this fraction of the larger apart, or more, are two distances even where a hidden companion disturbs one. */
+export const GAIA_PARALLAX_DIFFERENCE_FRACTION = 0.2;
 /** The same where either motion is not a trusted Gaia one: WDS's print, often a Tycho-2 value of a few mas/yr's error, or the primary's from elsewhere. */
 export const ROUGH_PM_DIFFERENCE_FRACTION = 0.5;
 export const CPM_SLIP_MIN_ARCSEC = 10.0;
@@ -131,16 +133,16 @@ function gaiaShowsTwoStars({ pair: { pair, primary, secondary }, indices }: Pair
   const gap = footed === null ? null : parallaxGap(footed);
   if (p === null || s === null || gap === null || !decisivelyApart(gap, pair.rhoLast)) return false;
   const [a, b] = [gap.primary.parallaxMas, gap.secondary.parallaxMas];
-  if (Math.abs(a - b) < GAIA_DIFFERENCE_FRACTION * Math.max(a, b)) return false;
+  if (Math.abs(a - b) < GAIA_PARALLAX_DIFFERENCE_FRACTION * Math.max(a, b)) return false;
   const [pPm, sPm] = [stated(p), stated(s)];
-  return pPm !== null && sPm !== null && compareMotions(pPm, sPm, GAIA_DIFFERENCE_FRACTION) === 'optical';
+  return pPm !== null && sPm !== null && compareMotions(pPm, sPm, GAIA_PM_DIFFERENCE_FRACTION) === 'optical';
 }
 
 /** What the two stars' own motions say, the secondary's read from a trusted Gaia fit, else as WDS prints it; `silent` with neither. */
 function ownMotions({ pair: { pair, primary, secondary }, indices }: PairEvidence, primaryPm: StatedProperMotion): Testimony {
   const p = trustedGaiaMotion(primary, indices);
   const s = secondary.gaia?.value === primary.gaia?.value ? null : trustedGaiaMotion(secondary, indices);
-  if (p !== null && s !== null) return compareMotions(p, s, GAIA_DIFFERENCE_FRACTION);
+  if (p !== null && s !== null) return compareMotions(p, s, GAIA_PM_DIFFERENCE_FRACTION);
   const secondaryPm = s ?? pair.secondaryPm;
   return secondaryPm === null ? 'silent' : compareMotions(primaryPm, secondaryPm, ROUGH_PM_DIFFERENCE_FRACTION);
 }
