@@ -233,10 +233,10 @@ export function stageLineage<F extends string, S extends string>(
   );
   const measured = `${run.spec.stage} lineage: ${gzipBytes} bytes gzipped; header, diff, write and invariants took ${writeMs.toFixed(0)} ms (${clock.report()})`;
   const report = writeMs > run.budget.writeMs
-    ? `${measured}; WARNING: over its write-time limit of ${run.budget.writeMs} ms`
+    ? `${measured}\n::warning::${run.spec.stage} lineage took ${writeMs.toFixed(0)} ms, over its write-time limit of ${run.budget.writeMs} ms (${clock.report()})`
     : measured;
   const checks: Check[] = [gzipBytes > run.budget.gzipBytes
-    ? { kind: 'fail', message: `${report}; over its size limit of ${run.budget.gzipBytes} bytes gzipped` }
+    ? { kind: 'fail', report, message: `${run.spec.stage} lineage: ${gzipBytes} bytes gzipped, over its size limit of ${run.budget.gzipBytes}` }
     : { kind: 'pass', report },
     ...invariantChecks];
   return { files, members, checks, changes };

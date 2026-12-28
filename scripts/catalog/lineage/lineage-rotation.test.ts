@@ -162,10 +162,11 @@ describe('stage rotation', () => {
       joins: () => [], budget, invariants: [], argv: [],
     });
     expect(checks.map((c) => c.kind)).toEqual([kind]);
-    const [check] = checks;
-    const said = check.kind === 'fail' ? check.message : check.kind === 'pass' ? check.report : undefined;
-    expect(said?.includes(`WARNING: over its write-time limit of ${budget.writeMs} ms`)).toBe(warns);
-    expect(said?.includes('over its size limit of 0 bytes gzipped')).toBe(kind === 'fail');
+    const reported = checks.flatMap((c) => (c.kind === 'refresh' ? [] : [c.report ?? ''])).join('\n').split('\n');
+    const warnings = reported.filter((line) => line.startsWith('::warning::demo lineage took '));
+    expect(warnings.map((w) => w.includes('over its write-time limit of 0 ms'))).toEqual(warns ? [true] : []);
+    const failures = checks.flatMap((c) => (c.kind === 'fail' ? [c.message] : []));
+    expect(failures.map((m) => m.endsWith('over its size limit of 0'))).toEqual(kind === 'fail' ? [true] : []);
   });
 
   it('a counted stage hands back its count block, folded from the lines it wrote', () => {
