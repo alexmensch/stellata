@@ -400,7 +400,7 @@ and an admitted addition keyed on its Gaia id alone, each throw.
 the phases' indexes are unreachable before `membershipRecords` builds the
 identity rows, lineage and ledgers. Nothing in `MembershipDecisions` may hold a
 table, nor a closure over one: held through that step they run the build out
-of heap ([Measured need](../../util/heap-budget/README.md#buildmembership)).
+of heap intermittently at the cap ([Measured need](../../util/heap-budget/README.md#buildmembership)).
 
 ## The identifier columns are read, never re-derived
 
