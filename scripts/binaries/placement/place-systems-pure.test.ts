@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { componentKey } from '../component-tokens-pure';
 import { allBut, system, WDS, type FixtureStar, type FixtureSystem } from './placement-fixture';
 import { closerSides, placeSystems, primaryPlacement } from './place-systems-pure';
-import { REAL_DEPTH_RATIO_MAX, type SystemPlacement } from './placement-pure';
+import { PRIMARY_PARALLAX_SN_MIN, REAL_DEPTH_RATIO_MAX, START_DISTANCE_RATIO_MAX, type SystemPlacement } from './placement-pure';
 
 const place = (s: FixtureSystem, ...rejected: readonly string[]) => placeSystems(s.systems, allBut(...rejected));
 const masOf = ({ components }: SystemPlacement, token: string): number | null => components.get(componentKey(WDS, token))?.parallax.parallaxMas ?? null;
@@ -18,6 +18,25 @@ describe('placeSystems: one distance', () => {
     const p = place(system(['AB'], { A: { mas: 22.4, error: 0.41, disturbed: true }, B: { mas: 28.11, error: 0.02 } }));
     expect([masOf(p, 'A'), masOf(p, 'B')]).toEqual([28.11, 28.11]);
     expect(p.groups[0].outcome).toMatchObject({ kind: 'placed', refused: [{ component: 'A' }] });
+  });
+
+  it('starts only from a star within START_DISTANCE_RATIO_MAX of the primary\'s own distance (ρ Cap)', () => {
+    const at = (ratio: number, error = 1) => masOf(place(system(['AB'], { A: { mas: 33, error }, B: { mas: 33 / ratio, error: 0.02 } })), 'A');
+    expect(at(START_DISTANCE_RATIO_MAX * 1.01)).toBe(33);
+    expect(at(1 / (START_DISTANCE_RATIO_MAX * 1.01))).toBe(33);
+    expect(at(START_DISTANCE_RATIO_MAX * 0.99)).toBe(33 / (START_DISTANCE_RATIO_MAX * 0.99));
+    expect(at(10, 33 / PRIMARY_PARALLAX_SN_MIN)).toBe(33);
+    expect(at(10, 33 / (PRIMARY_PARALLAX_SN_MIN * 0.99))).toBe(3.3);
+  });
+
+  it('still averages in a star past that ratio which the primary\'s error allows', () => {
+    const p = place(system(['AB'], { A: { mas: 10, error: 1.8 }, B: { mas: 5, error: 0.02 } }));
+    expect(masOf(p, 'A')).toBeCloseTo(5, 2);
+    expect(p.groups[0].outcome).toMatchObject({ refused: [] });
+  });
+
+  it('holds no star to a primary\'s borrowed parallax', () => {
+    expect(masOf(place(system(['AB'], { A: { mas: 33, borrowed: true }, B: { mas: 2, error: 0.02 } })), 'A')).toBe(2);
   });
 
   it('lets a disturbed fit that agrees outweigh a coarse one it joins (GJ 1245)', () => {

@@ -10,6 +10,10 @@ import type { DecomposedPair } from '../resolve/components-pure';
 
 /** A pair tilted at random lies deeper than this many times its sky separation 2 % of the time. */
 export const REAL_DEPTH_RATIO_MAX = 5.0;
+/** A star starts its system's distance only within this many times the primary's own: README.md#one-distance */
+export const START_DISTANCE_RATIO_MAX = 1.5;
+/** The σ at which the primary's own parallax is measured well enough to hold the others to it. */
+export const PRIMARY_PARALLAX_SN_MIN = 5.0;
 
 export interface ComponentPlacement {
   readonly parallax: Parallax;

@@ -73,7 +73,15 @@ star's own fit (06422+5038 A, 587.6 pc, against a match's 85.2).
 1. Each star is its Stage 3 parallax. The distance starts from the best of
    them: sound, then disturbed, then borrowed, and within each the smallest error. It need not be
    the primary's, which is often the disturbed one (HIP 19206: 22.40 ± 0.41 mas
-   flagged, against its companion's clean 28.11 ± 0.02).
+   flagged, against its companion's clean 28.11 ± 0.02). But where the primary
+   measures its own parallax, not a borrowed one, at `PRIMARY_PARALLAX_SN_MIN`
+   (5) σ or better, only a star within `START_DISTANCE_RATIO_MAX` (1.5) times
+   its distance may start: a background star Stage 5 keeps often has the
+   smallest error, and would carry the system off (ρ Cap A and B, 30 pc, to
+   C's 1,740). Of 128 El-Badry pairs whose parallaxes disagree by 3σ or more,
+   one differs by over 1.5 times (1.55). A star past the ratio still joins by
+   step 2 where the primary's error allows it: five groups sit over 1.5 times
+   from a primary measured at 5 to 6σ.
 2. Every other star joins, best first, if it is within 3σ of **each** star
    already in. Agreeing with the first alone lets in two that contradict each
    other, and pulls the mean tens of σ off both.
