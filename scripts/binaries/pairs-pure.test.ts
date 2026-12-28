@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { NO_PARENT } from '../../src/catalog-format/binaries/binaries-format';
 import { multiplesRow } from '../catalog/companions/multiples-fixture';
+import { inheritedFrom } from './multiples-record-pure';
 import { ORBIT, pair } from './pair-fixture';
 import { assignParentRelations, pairsFromRows, topologicalWalkOrder } from './pairs-pure';
 
@@ -15,6 +16,16 @@ describe('pairsFromRows', () => {
       primaryComp: 'Aa1', secondaryComp: 'Aa2',
       primaryHip: 14576, secondaryGaia: '9', elements: { pDays: 2.87 },
     });
+  });
+
+  it('drops a companion\'s identifiers copied from another star, and keeps a letter smear\'s (α Del Ab1,2; 18319-1908 AB)', () => {
+    const ends = (systemId: string, comps: [string, string], origin: ReturnType<typeof inheritedFrom>) => {
+      const ids = { gaiaSourceId: '7', gaiaOrigin: origin, hip: 101958, hipOrigin: origin };
+      const [p] = pairsFromRows(comps.map((comp, i) => multiplesRow({ systemId, comp, orbitRole: i === 0 ? 'primary' : 'secondary', ...ids })));
+      return [p.primaryGaia, p.primaryHip, p.secondaryGaia, p.secondaryHip];
+    };
+    expect(ends('20396+1555-Ab1,2', ['Ab1', '2'], inheritedFrom('A', 'blend'))).toEqual(['7', 101958, null, null]);
+    expect(ends('18319-1908-AB', ['A', 'B'], inheritedFrom('Ba', 'letter'))).toEqual(['7', 101958, '7', 101958]);
   });
 
   it('throws on a system with two rows in one role', () => {

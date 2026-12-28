@@ -36,9 +36,9 @@ const EXPECTED_COUNTS = {
 const EXPECTED_FATES = {
   'runtime-pairs.emitted': 54,
   'runtime-pairs.dropped.primary-unresolved': 15,
-  'runtime-pairs.dropped.secondary-unresolved': 6,
-  'runtime-pairs.dropped.degenerate-idx': 5,
-  'runtime-pairs.dropped.same-relation-alias': 3,
+  'runtime-pairs.dropped.secondary-unresolved': 9,
+  'runtime-pairs.dropped.degenerate-idx': 3,
+  'runtime-pairs.dropped.same-relation-alias': 2,
   'runtime-pairs.dropped.duplicate-relation': 2,
 };
 
