@@ -401,10 +401,10 @@ and a park outranks a retire
 ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
-`PAIRS_LINEAGE_BUDGET` pins 3.0 MB and 3 s, over both files: 165,575 rows
-(2,426,495 bytes gzipped) and 17,157 identity rows (239,613 bytes), 2,666,108
-bytes locally and 2,544,869 on CI (2026-12-26), a pair with no distance
-carrying its components' identity. The 3 s is CI's: on
+`PAIRS_LINEAGE_BUDGET` pins 3.0 MB and 3 s, over both files: 166,177 rows
+(2,471,701 bytes gzipped) and 17,285 identity rows (241,350 bytes), 2,713,051
+bytes locally (2026-12-28), a pair with no distance carrying its components'
+identity and a disagreement a row of its own. The 3 s is CI's: on
 the "Catalogue, clouds & Local Group build" job the render phase alone runs
 1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
 runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
