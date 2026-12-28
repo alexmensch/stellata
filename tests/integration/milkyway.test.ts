@@ -371,7 +371,7 @@ describe('MilkyWay luminosity solve', () => {
     pin('poleBandPlusCatalogue', sky);
     pin('poleBandPlusCatalogueOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - sky);
     pin('poleIdentityResidual', sky - bandWithoutHole);
-    expect(sky - bandWithoutHole).toBeCloseTo(-0.015, 3);
+    expect(sky - bandWithoutHole).toBeCloseTo(-0.011, 3);
     const dustFree = (hole: { resolvedHole?: null }) => sightlineSurfaceBrightness(
       SB_ZERO_POINT, SOL_GALACTOCENTRIC_PC, galacticDirection(0, 90), { dustEnabled: false, ...hole },
     );
@@ -444,7 +444,7 @@ describe('MilkyWay luminosity solve', () => {
     };
 
     pin('faceOnCentreBulgePct', centrePixelBulgeShare([0, 0, 100_000]) * 100);
-    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6580e-5, 8);
+    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6489e-5, 8);
 
     // The integrated ratio the density0 split sets, which the face-on
     // number above is the marched consequence of. Under the mass B/T it
@@ -555,7 +555,7 @@ describe('MilkyWay surface-brightness calibration', () => {
   // Derived from the raymarch mirror rather than hand-tuned, so these pins
   // are what catch a profile / quadrature change.
   it('derives the GC column and the surface brightness it implies', () => {
-    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(42.585, 3);
+    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(42.758, 3);
     pin('sbGc', GC_SIGHTLINE_MAG_ARCSEC2);
   });
 
@@ -627,7 +627,7 @@ describe('MilkyWay surface-brightness calibration', () => {
       galacticDirection(0, 90),
       { dustEnabled: false },
     );
-    expect(s(0, 90) - dustFree).toBeCloseTo(0.0995, 4);
+    expect(s(0, 90) - dustFree).toBeCloseTo(0.0998, 4);
     pin('sbAnticentre', s(180, 0));
     expect(s(0, 0)).toBeCloseTo(GC_SIGHTLINE_MAG_ARCSEC2, 6);
   });
@@ -667,7 +667,7 @@ describe('MilkyWay surface-brightness calibration', () => {
     // Quadrupling the dust attenuates the pole and moves nothing else.
     // Pinned rather than bounded: a loose ceiling here would also pass if
     // the emissivity had silently re-coupled and cancelled the change.
-    expect(at(4) - at(0)).toBeCloseTo(0.392, 3);
+    expect(at(4) - at(0)).toBeCloseTo(0.394, 3);
   });
 
   // The plane-to-pole contrast the retired anchor got wrong by 4 mag.
@@ -757,7 +757,7 @@ describe('MilkyWay surface-brightness calibration', () => {
       sbAt(0, 5),
       REFERENCE_OMEGA_PX,
     );
-    expect(statisticL).toBeCloseTo(4.5008e-3, 6);
+    expect(statisticL).toBeCloseTo(4.5044e-3, 6);
     expect(Math.log2(L_ADAPT / statisticL)).toBeCloseTo(3.8, 1);
   });
 

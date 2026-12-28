@@ -84,8 +84,8 @@ describe('the fan from Sol', () => {
   const peak = bandPeakFan(SOL);
 
   // The model is symmetric under z → −z, so the two 6.4° sightlines tie.
-  it('lands 6.4° off the plane toward the centre at 20.86 mag/arcsec²', () => {
-    expect(peak.sb).toBeCloseTo(20.859, 2);
+  it('lands 6.4° off the plane toward the centre at 20.85 mag/arcsec²', () => {
+    expect(peak.sb).toBeCloseTo(20.853, 2);
     expect(Math.abs(latitudeDeg(peak.dir))).toBeCloseTo(6.4, 0);
   });
 
