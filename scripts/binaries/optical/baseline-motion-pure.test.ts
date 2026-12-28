@@ -191,6 +191,16 @@ describe('motionTestimony', () => {
         expect(ask({ pair: still(), ...flaggedPair(5.0, 159.0, errorAt(9.9)) })).toBe('physical');
       });
 
+      it('is kept where the gap is worth under 1 pc, whatever its σ', () => {
+        const near = (secondaryPlx: number): Case => ({
+          primaryGaia: '1', secondaryGaia: '2',
+          rows: [gaiaRow('1', { parallaxMas: 500.0, parallaxErrorMas: 0.1, pmraMasyr: 200.0, pmdecMasyr: 0.0, ruwe: 3.0 }),
+            gaiaRow('2', { parallaxMas: secondaryPlx, parallaxErrorMas: 0.1, pmraMasyr: 159.0, pmdecMasyr: 0.0 })],
+        });
+        expect(ask({ pair: still(), ...near(390.0) })).toBe('physical');
+        expect(ask({ pair: still(), ...near(320.0) })).toBe('silent');
+      });
+
       it('leaves a rejection standing', () => {
         expect(ask({ pair: slipped, ...flaggedPair(7.9, 100.0) })).toBe('optical');
       });
