@@ -2839,6 +2839,22 @@ describe('promoteCompanions', () => {
       expect([a.absmag, b.absmag, newStars[0].absmag]).toEqual([3, expect.closeTo(4 + 2.5 * Math.log10(2), 6), expect.closeTo(4 + 2.5 * Math.log10(2), 6)]);
     });
 
+    it('is still registered with the star it copies when a sibling mint anchored it first', () => {
+      const a = starA();
+      const { codes, newStars } = promote([
+        end({ systemId: 'W-AB', comp: 'A', orbitRole: 'primary', photometryVia: 'gaia_riello', absmag: 3, sepArcsec: 0.4, paDeg: 90, dmag: 0.5 }),
+        end({ systemId: 'W-AB', comp: 'B', gaiaOrigin: COPY_OF_A, sepArcsec: 0.4, paDeg: 90, dmag: 0.5 }),
+        end({ systemId: 'W-BC', comp: 'B', gaiaOrigin: COPY_OF_A, orbitRole: 'primary', sepArcsec: 0.1, paDeg: 0, dmag: 0, magPri: 7.7, magSec: 7.7 }),
+        end({ systemId: 'W-BC', comp: 'C', gaiaOrigin: COPY_OF_A, sepArcsec: 0.1, paDeg: 0, dmag: 0, magPri: 7.7, magSec: 7.7 }),
+        end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', photometryVia: 'gaia_riello', absmag: 3, sepArcsec: 0.4, paDeg: 80, dmag: 0.5, magPri: 7.2, magSec: 7.7 }),
+        end({ systemId: 'W-AC', comp: 'C', gaiaOrigin: COPY_OF_A, sepArcsec: 0.4, paDeg: 80, dmag: 0.5, magPri: 7.2, magSec: 7.7 }),
+      ], [a], inputs());
+      const c = newStars.find((s) => s.syntheticId === 'synth-W-C')!;
+      expect(codes['promotion.existing.anchor-dimmed']).toBe(1);
+      const flux = (m: number) => 10 ** (-0.4 * m);
+      expect(flux(a.absmag) + flux(c.absmag)).toBeLessThanOrEqual(flux(3) * 1.001);
+    });
+
     it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
       const a = makeStar({ gaiaSourceId: A, hip: 75602, absmag: 3, x: 50, y: 0, z: 0 });
       const b = { gaiaSourceId: '9', hip: 75602 };

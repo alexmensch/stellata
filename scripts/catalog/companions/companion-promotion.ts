@@ -307,8 +307,8 @@ interface PromotionState {
   gaiaPhotometryByBackingSource: Map<string, SplitCandidate[]>;
   /** See post-passes/README.md#anchor-flux-conservation. */
   anchorDimCandidates: DimCandidate[];
-  /** Each lit mint, and whether the anchor whose entry holds its light is registered. */
-  litMints: Map<NamedStar, { readonly photometry: LitMintPhotometry; insideItsAnchor: boolean }>;
+  /** Each lit mint, and whether it is registered with the anchor whose entry holds its light. */
+  litMints: Map<NamedStar, { readonly photometry: LitMintPhotometry; inItsDonor: boolean }>;
   /** `<anchorIdx> <memberIdx>` pairs already registered off an existing catalog
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
@@ -543,17 +543,17 @@ function litPhotometry(
   };
 }
 
-/** post-passes/README.md#anchor-flux-conservation. */
+/** Whether the anchor could hold the mint's light, and so was registered: post-passes/README.md#anchor-flux-conservation. */
 function registerMintForAnchorDim(
   ctx: PromoteRowContext,
   state: PromotionState,
   minted: NamedStar,
   { brightness, spectral, av }: LitMintPhotometry,
   structural: boolean,
-): void {
+): boolean {
   const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
   const { source } = brightness;
-  if (!isOwnBrightnessSource(source) || anchorCatalogIdx === null || anchorStar === null || !anchorMagIsCatalogued(anchorStar)) return;
+  if (!isOwnBrightnessSource(source) || anchorCatalogIdx === null || anchorStar === null || !anchorMagIsCatalogued(anchorStar)) return false;
   state.anchorDimCandidates.push({
     anchorIdx: anchorCatalogIdx,
     member: minted,
@@ -565,6 +565,7 @@ function registerMintForAnchorDim(
     av,
     minted: brightness,
   });
+  return true;
 }
 
 /** A mint an earlier row placed off another anchor, whose light this row's copied identifier puts inside its own: post-passes/README.md#registration. */
@@ -572,9 +573,8 @@ function registerEarlierMintInItsDonor(ctx: PromoteRowContext, state: PromotionS
   if (ctx.isPairRowPrimary || memberIdx === ctx.anchorCatalogIdx || !copiesAnchor(ctx.row, ctx.anchorPrimaryRow)) return;
   const minted = state.newStars[memberIdx - state.existingStarsLength];
   const mint = state.litMints.get(minted);
-  if (mint === undefined || mint.insideItsAnchor) return;
-  mint.insideItsAnchor = true;
-  registerMintForAnchorDim(ctx, state, minted, mint.photometry, true);
+  if (mint === undefined || mint.inItsDonor) return;
+  mint.inItsDonor = registerMintForAnchorDim(ctx, state, minted, mint.photometry, true);
 }
 
 /** A lit mint's size row and its post-pass candidacies. */
@@ -588,8 +588,8 @@ function registerLitMint(
   const { row } = ctx;
   const { brightness, spectral } = photometry;
   recordRewrite(state, minted, 'mint', photometry.radius);
-  registerMintForAnchorDim(ctx, state, minted, photometry, idsInheritedFromAnchor);
-  state.litMints.set(minted, { photometry, insideItsAnchor: idsInheritedFromAnchor });
+  const registered = registerMintForAnchorDim(ctx, state, minted, photometry, idsInheritedFromAnchor);
+  state.litMints.set(minted, { photometry, inItsDonor: registered && idsInheritedFromAnchor });
   // post-passes/README.md#blend-split: keyed on the source before the strip.
   if (brightness.source === 'own' && row.photometryVia === PHOTOMETRY_VIA_GAIA
       && row.gaiaSourceId !== null) {
