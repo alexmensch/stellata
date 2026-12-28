@@ -22,8 +22,7 @@ scripts/catalog/companions/record-index/
                              buildComponentDesignations.
   catalog-row-index-map-pure.ts
                              CatalogRowIndexMap (the sidecar's shape),
-                             resolveMultiplesIdx (gaia → hip → synth) and
-                             synthSlotIdx (the blended-sibling retry): how
+                             resolveMultiplesIdx (synth → gaia → hip): how
                              one multiples.tsv component resolves to a
                              record; the file's serializer and its parse,
                              which throws on a missing section or sha1 or a
@@ -84,10 +83,8 @@ Record indices are only true for that copy of `multiples.tsv`, so
 same sha1.
 `catalog-row-index-map-pure.ts` is how one
 `multiples.tsv` component resolves through it, and `resolvePairs` is its one
-caller: `resolveMultiplesIdx` walks gaia → hip → synth, then
-`synthSlotIdx` re-homes each pair end onto its own distinct synth slot
-whenever promotion minted one. A
-synth slot exists only for a row whose ids were inherited then stripped, so
+caller: `resolveMultiplesIdx` walks synth → gaia → hip. A
+synth slot exists only for a row left with no identifier of its own, so
 it is always the truer target (Castor Ca inside the outer pair,
 `04049-3527`'s pair-mate-inherited C). `CATALOG_ROW_INDEX_MAP`
 (`catalog-row-index-map-source.ts`) is the declaration its readers open the
@@ -103,9 +100,9 @@ still pins the baked catalogue against the real artifact.
 **A companion never resolves through another star's identifier.**
 `pairsFromRows` (`/scripts/binaries/pairs-pure.ts`) leaves out a secondary
 row's Gaia source or HIP where its origin says it copies another star's
-(`copiesAnotherStar`), so a companion with no record is `null`, not the
-record its donor holds. Its `letter:` and primary-line `parent:` copies name
-the same star and stay. A primary keeps its copy: with no slot of its own it
+([Following a copy](/scripts/binaries/identifier-stars/README.md#following-a-copy)),
+so a companion with no record is `null`, not the
+record its donor holds. A copy that names the same star stays. A primary keeps its copy: with no slot of its own it
 stands on the blend's record ([The parent re-home](#the-parent-re-home)).
 `pair-ends-gate.test.ts` holds the built file to it, and names the seven pairs
 whose primary does, each with why.
