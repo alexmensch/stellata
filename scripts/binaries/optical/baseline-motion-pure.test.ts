@@ -172,6 +172,30 @@ describe('motionTestimony', () => {
       expect(ask({ pair: still(), ...flaggedPrimary(100.0) })).toBe('silent');
     });
 
+    describe('two fits, one flagged, that disagree in distance and motion (19270+7322 AC)', () => {
+      const flaggedPair = (secondaryPlx: number, secondaryPmra: number, errorMas = 0.01): Case => ({
+        primaryGaia: '1', secondaryGaia: '2',
+        rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: errorMas, pmraMasyr: 200.0, pmdecMasyr: 0.0, ruwe: 3.0 }),
+          gaiaRow('2', { parallaxMas: secondaryPlx, parallaxErrorMas: errorMas, pmraMasyr: secondaryPmra, pmdecMasyr: 0.0 })],
+      });
+
+      it('is not kept from a fifth of the parallax and a fifth of the motion up, never on one alone', () => {
+        expect(ask({ pair: still(), ...flaggedPair(7.9, 159.0) })).toBe('silent');
+        expect(ask({ pair: still(), ...flaggedPair(8.1, 159.0) })).toBe('physical');
+        expect(ask({ pair: still(), ...flaggedPair(7.9, 161.0) })).toBe('physical');
+      });
+
+      it('is kept where the gap is under 10σ, however wide', () => {
+        const errorAt = (sigma: number) => 5.0 / (sigma * Math.SQRT2);
+        expect(ask({ pair: still(), ...flaggedPair(5.0, 159.0, errorAt(10.1)) })).toBe('silent');
+        expect(ask({ pair: still(), ...flaggedPair(5.0, 159.0, errorAt(9.9)) })).toBe('physical');
+      });
+
+      it('leaves a rejection standing', () => {
+        expect(ask({ pair: slipped, ...flaggedPair(7.9, 100.0) })).toBe('optical');
+      });
+    });
+
     it('takes no check from a distrusted secondary fit', () => {
       expect(ask({ pair: still(), ...gaia(0.0, { ruwe: 3.0 }) })).toBe('physical');
     });

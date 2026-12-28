@@ -59,25 +59,36 @@ export function separationTestimony({ pair, systemParallax, indices }: PairEvide
   return pairBeyondSeparationLimit(pair.primary, pair.secondary, systemParallax, pair.pair.rhoLast, indices) ? 'optical' : 'silent';
 }
 
-/** The two sides' own trusted parallaxes on common footing, and how many σ of their combined error they differ by. */
-export interface OwnParallaxGap {
+/** Two parallaxes on common footing, and how many σ of their combined error they differ by. */
+export interface ParallaxGap {
   readonly primary: Parallax;
   readonly secondary: Parallax;
   readonly sigma: number;
 }
 
-/** Null unless both sides measure a positive parallax with an error, off fits no NSS solution excuses. */
-export function ownParallaxGap({ pair: { primary, secondary }, indices }: PairEvidence): OwnParallaxGap | null {
+/** Null unless both are positive and state an error. */
+export function parallaxGap([primary, secondary]: readonly [Parallax, Parallax]): ParallaxGap | null {
+  if (primary.parallaxErrorMas === null || secondary.parallaxErrorMas === null || primary.parallaxMas <= 0.0 || secondary.parallaxMas <= 0.0) return null;
+  return {
+    primary, secondary,
+    sigma: Math.abs(primary.parallaxMas - secondary.parallaxMas) / Math.hypot(primary.parallaxErrorMas, secondary.parallaxErrorMas),
+  };
+}
+
+/** The two sides' own trusted parallaxes. Null unless both sides measure a positive parallax with an error, off fits no NSS solution excuses. */
+export function ownParallaxGap({ pair: { primary, secondary }, indices }: PairEvidence): ParallaxGap | null {
   const p = sideParallax(primary, indices);
   const s = sideParallax(secondary, indices);
   if (p.kind !== 'measured' || s.kind !== 'measured' || excusedByNssOnly(p) || excusedByNssOnly(s)) return null;
-  const [a, b] = comparedParallaxes(p.parallax, p.gaia, s.parallax, s.gaia);
-  if (a.parallaxErrorMas === null || b.parallaxErrorMas === null || a.parallaxMas <= 0.0 || b.parallaxMas <= 0.0) return null;
-  return { primary: a, secondary: b, sigma: Math.abs(a.parallaxMas - b.parallaxMas) / Math.hypot(a.parallaxErrorMas, b.parallaxErrorMas) };
+  return parallaxGap(comparedParallaxes(p.parallax, p.gaia, s.parallax, s.gaia));
 }
 
 /** README.md#the-decisive-gap */
+export function decisivelyApart({ primary, secondary, sigma }: ParallaxGap, rhoArcsec: number | null): boolean {
+  return sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(primary, secondary, rhoArcsec);
+}
+
 export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
   const gap = ownParallaxGap(e);
-  return gap !== null && gap.sigma >= DECISIVE_GAP_SIGMA && separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast) ? 'optical' : 'silent';
+  return gap !== null && decisivelyApart(gap, e.pair.pair.rhoLast) ? 'optical' : 'silent';
 }
