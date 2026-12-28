@@ -3,6 +3,7 @@
 import { isMoreCanonicalAnchor, wdsRootOf } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
+import { HeldRecords } from './held-records-pure';
 
 export interface PairCursor {
   primary: MultiplesTsvRow | null;
@@ -16,23 +17,19 @@ export interface SystemAnchor {
   catalogIdx: number;
 }
 
-
 /** README.md#the-system-index. */
 export class SystemIndex {
   readonly groups: ReadonlyMap<string, PairCursor>;
-  private readonly byGaia = new Map<string, number>();
-  private readonly byHip = new Map<number, number>();
+  private readonly held: HeldRecords;
   private readonly byProper = new Map<string, number>();
   private readonly rootAnchors = new Map<string, SystemAnchor>();
   private readonly singleLettersByRoot = new Map<string, Set<string>>();
 
   constructor(rows: readonly MultiplesTsvRow[], stars: readonly NamedStar[]) {
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
-      if (s.gaiaSourceId && !this.byGaia.has(s.gaiaSourceId)) this.byGaia.set(s.gaiaSourceId, i);
-      if (s.hip !== null && s.hip > 0 && !this.byHip.has(s.hip)) this.byHip.set(s.hip, i);
-      if (s.printedName && !this.byProper.has(s.printedName)) this.byProper.set(s.printedName, i);
-    }
+    this.held = new HeldRecords(stars);
+    stars.forEach(({ printedName }, i) => {
+      if (printedName && !this.byProper.has(printedName)) this.byProper.set(printedName, i);
+    });
     const groups = new Map<string, PairCursor>();
     for (const r of rows) {
       let cursor = groups.get(r.systemId);
@@ -66,11 +63,11 @@ export class SystemIndex {
   }
 
   existingOnGaia(sourceId: string): number | undefined {
-    return this.byGaia.get(sourceId);
+    return this.held.onGaia(sourceId);
   }
 
   existingOnHip(hip: number): number | undefined {
-    return this.byHip.get(hip);
+    return this.held.onHip(hip);
   }
 
   existingOnProper(name: string): number | undefined {
@@ -78,27 +75,11 @@ export class SystemIndex {
   }
 
   findExisting(row: MultiplesTsvRow): number | null {
-    if (row.gaiaSourceId) {
-      const hit = this.byGaia.get(row.gaiaSourceId);
-      if (hit !== undefined) return hit;
-    }
-    if (row.gaiaSourceId === null && row.hip !== null && row.hip > 0) {
-      const hit = this.byHip.get(row.hip);
-      if (hit !== undefined) return hit;
-    }
-    return null;
+    return this.held.namedAsCompanion(row);
   }
 
   findExistingPrimary(row: MultiplesTsvRow): number | null {
-    if (row.gaiaSourceId) {
-      const hit = this.byGaia.get(row.gaiaSourceId);
-      if (hit !== undefined) return hit;
-    }
-    if (row.hip !== null && row.hip > 0) {
-      const hit = this.byHip.get(row.hip);
-      if (hit !== undefined) return hit;
-    }
-    return null;
+    return this.held.named(row);
   }
 
   rootAnchor(root: string | null): SystemAnchor | undefined {

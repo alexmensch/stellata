@@ -1,8 +1,10 @@
 /** Draws every record a kept pair row names at the distance that row states. See
  *  README.md#system-distance-coherence. */
 
+import { HeldRecords } from '../companions/identity/held-records-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { WalkedStar } from '../parse/stars-parse';
+import { pushTo } from '../../util/map-buckets-pure';
 import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { dot } from '../../../src/astro-core/equatorial-basis';
@@ -64,17 +66,6 @@ function repositionRadially(star: WalkedStar, m: CoherenceVerdict & { kind: 'mov
   star.absmag = m.toAbsmag;
 }
 
-/** A row's record: by its Gaia source, else by its HIP. */
-function recordResolver(stars: Records<'walked'>): (row: MultiplesTsvRow) => number | undefined {
-  const byGaia = new Map<string, number>();
-  const byHip = new Map<number, number>();
-  stars.forEach((s, i) => {
-    if (s.gaiaSourceId !== null && !byGaia.has(s.gaiaSourceId)) byGaia.set(s.gaiaSourceId, i);
-    if (s.hip !== null && !byHip.has(s.hip)) byHip.set(s.hip, i);
-  });
-  return ({ gaiaSourceId, hip }) => (gaiaSourceId === null ? undefined : byGaia.get(gaiaSourceId)) ?? (hip === null ? undefined : byHip.get(hip));
-}
-
 const separationOf = (row: MultiplesTsvRow): number => row.sepArcsec ?? Infinity;
 
 /** The placed row of the star's closest pair, the first of equals, else its first row. */
@@ -89,15 +80,12 @@ export function systemCoherenceVerdicts(
   multiplesRows: readonly MultiplesTsvRow[],
   stars: Records<'walked'>,
 ): CoherenceVerdict[] {
-  const recordOf = recordResolver(stars);
+  const held = new HeldRecords(stars);
   const rowsOf = new Map<number, MultiplesTsvRow[]>();
   for (const row of multiplesRows) {
     if (row.orbitRole === 'standalone') continue;
-    const idx = recordOf(row);
-    if (idx === undefined) continue;
-    const held = rowsOf.get(idx);
-    if (held === undefined) rowsOf.set(idx, [row]);
-    else held.push(row);
+    const idx = held.named(row);
+    if (idx !== null) pushTo(rowsOf, idx, row);
   }
   return [...rowsOf].map(([idx, rows]): CoherenceVerdict => {
     const from = closestPlaced(rows);
