@@ -14,7 +14,7 @@ import { MULTIPLES_ROW_KEY } from '../../binaries/multiples-row-key-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
 import { PROMOTION_LINEAGE, stageFile } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { streamLineageRows } from '../lineage/lineage-io';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { publicFile } from '../../util/paths';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
