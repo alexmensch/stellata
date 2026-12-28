@@ -30,7 +30,7 @@ import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
-import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
+import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
 import { pairMasses } from './masses/pair-masses';
 import { fold } from '../util/counts/tally-pure';
@@ -215,9 +215,9 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       ['15029+5622 AC', 'motion', 'optical', '10.0″ of drift, 1.1″ from a fixed star\'s'],
       ['16104+1720 AC', 'radial_velocity', 'optical', '20.8 against -28.1 km/s'],
       ['16104+1720 BC', 'parallax_gap', 'optical', 'parallaxes 1.41 and 0.44 mas'],
-      ['16448+3544 AD', 'disturbed_gap', 'optical', 'parallaxes 7.57 and 1.39 mas'],
+      ['16448+3544 AD', 'disturbed_gap', 'optical', 'A\'s flagged Gaia fit 7.57 against 1.39 mas'],
       ['17131+5408 AC', 'separation', 'optical', 'parallaxes 9.47 and 9.66 mas, 9σ and 2 pc apart'],
-      ['19270+7322 AC', 'disturbed_gap', 'optical', 'parallaxes 5.71 and 4.08 mas, motions 22 % apart'],
+      ['19270+7322 AC', 'disturbed_gap', 'optical', 'A\'s flagged Gaia fit 5.71 against 4.08 mas'],
       ['23102+5727 AB,D', 'magnitude', 'physical', 'a slip of 2.6″ inside the measures\' error'],
       ['23300+2117 AC', 'gaia_pair', 'optical', 'motions 10 km/s apart at 426 pc'],
       ['23479+1703 BC', 'motion', 'physical', '2.0″ of drift where a fixed star makes 21.9″'],
@@ -227,13 +227,19 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(wrong.map(([k, , , evidence]) => [k, deciders.get(k), evidence])).toEqual([]);
   });
 
-  it('rejects the pairs whose two Gaia fits disagree in distance and motion, and 15524-1714 AC, but one a WDS flag keeps', () => {
-    const rejected = [
-      '00320+2831 AB', '02087+4301 AB', '03454+4952 AC', '15524-1714 AC', '16260-1407 AB,C',
-      '19270+7322 BC', '19548+2442 AB', '20266-4758 AB', '23134+0241 AB',
-    ];
-    expect(rejected.filter((k) => deciderOf(k)?.witness !== 'disturbed_gap')).toEqual([]);
-    expect(deciderOf('23263+3311 AB')).toEqual({ witness: 'wds_flag', answer: 'physical' });
+  it('rejects on the disturbed gap the 16 pairs two Gaia fits show as two stars, which motion would keep, but the two a WDS flag decides', () => {
+    const cases: Readonly<Record<string, OpticalVia>> = {
+      '00320+2831 AB': 'disturbed_gap_rejected', '02087+4301 AB': 'disturbed_gap_rejected', '03454+4952 AC': 'disturbed_gap_rejected',
+      '11074-4815 AB': 'disturbed_gap_rejected', '11291+3920 DE': 'disturbed_gap_rejected', '12396+1956 BC': 'disturbed_gap_rejected',
+      '14123+3358 AB': 'disturbed_gap_rejected', '16260-1407 AB,C': 'disturbed_gap_rejected', '17246+3913 AB': 'wds_flag_rejected',
+      '19270+7322 AC': 'disturbed_gap_rejected', '19270+7322 BC': 'disturbed_gap_rejected', '19548+2442 AB': 'disturbed_gap_rejected',
+      '20266-4758 AB': 'disturbed_gap_rejected', '20289-1749 BC': 'disturbed_gap_rejected', '23134+0241 AB': 'disturbed_gap_rejected', '23263+3311 AB': 'wds_flag_kept',
+    };
+    expect(Object.fromEntries(Object.keys(cases).map((k) => [k, tagOf(deciderOf(k)!)]))).toEqual(cases);
+  });
+
+  it('rejects 15524-1714 AC, Gaia\'s flagged 10.24 against 0.98 mas, over the HIP2 parallax that would keep it', () => {
+    expect(deciderOf('15524-1714 AC')).toEqual({ witness: 'disturbed_gap', answer: 'optical' });
   });
 
   it('keeps 16264-2421 C, which measures nothing, with B at 2″ and not with A', () => {

@@ -5,12 +5,12 @@ import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equ
 import { addTo, groupBy } from '../../util/map-buckets-pure';
 import { comparedParallaxes } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
-import { parallaxGapSigma, type Parallax } from '../astrometry/parallax-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import { compareAnchorRank, componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import { boundSpeedLimitKmS, properMotionMasyr } from '../optical/escape-velocity-pure';
-import { RADIAL_SEPARATION_SIGMA } from '../optical/separation-pure';
+import { RADIAL_SEPARATION_SIGMA, sigmaApart } from '../optical/separation-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { unitChordSq } from '../sky-geometry-pure';
 import { agreeingSet, compareReadings, weightedMean } from './agreement-pure';
@@ -49,18 +49,14 @@ function sharedReadings(stars: readonly StarMeasurements[]): (r: ParallaxReading
   return (r) => byKey.get(r.key)!;
 }
 
-const agree = (a: ParallaxReading, b: ParallaxReading): boolean => {
-  const sigma = parallaxGapSigma(...comparedParallaxes(a.value, a.gaia, b.value, b.gaia));
-  return sigma !== null && sigma < RADIAL_SEPARATION_SIGMA;
-};
+const agree = (a: ParallaxReading, b: ParallaxReading): boolean => sigmaApart(...comparedParallaxes(a.value, a.gaia, b.value, b.gaia)) < RADIAL_SEPARATION_SIGMA;
 
 const skyRad = (a: UnitVector, b: UnitVector): number => Math.sqrt(unitChordSq(a, b));
 
 /** README.md#real-depth */
 function depthIsReal(star: ParallaxReading, at: UnitVector, system: Parallax, systemAt: UnitVector): boolean {
-  if (star.standing === 'borrowed') return false;
-  const sigma = parallaxGapSigma(star.value, system);
-  if (sigma === null || sigma < RADIAL_SEPARATION_SIGMA) return false;
+  if (star.standing === 'borrowed' || star.error === null || system.parallaxErrorMas === null) return false;
+  if (sigmaApart(star.value, system) < RADIAL_SEPARATION_SIGMA) return false;
   const systemPc = 1000.0 / system.parallaxMas;
   return Math.abs(1000.0 / star.value.parallaxMas - systemPc) <= REAL_DEPTH_RATIO_MAX * skyRad(at, systemAt) * systemPc;
 }

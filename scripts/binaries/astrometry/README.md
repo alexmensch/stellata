@@ -35,7 +35,7 @@ scripts/binaries/astrometry/
                                carrier.
   parallax-pure.ts (+ test)    Parallax, a value with its error;
                                measuredParallax, the one a routed component
-                               has; parallaxGapSigma, how far apart two are.
+                               has.
   astrometry-fixture.ts        Test-only: measured, one clean Gaia 5p
                                component.
 ```
