@@ -253,22 +253,27 @@ cutoff in the same change.
 ## Post-build distance-regression check
 
 After the binary is written, `distance-regression-check.ts`
-sweeps the catalogue and emits two snapshot sections into
+sweeps the catalogue and emits three snapshot sections into
 `build-distance-outliers-expected.json` beside it:
 
-- **Self-consistency outliers** — stars whose final distance has drifted from
-  their own pre-override inversion (`plxDistPc`) beyond a threshold keyed on
+- **Self-consistency outliers** — stars whose distance after the override
+  layers, before system coherence moves them, has drifted from
+  their own inversion (`plxDistPc`) beyond a threshold keyed on
   the tier that supplied it (`SELF_CONSISTENCY_THRESHOLDS` on `plxVia`):
   30× for `gaia_dr3_inversion`, since B-J legitimately re-anchors the low-S/N
   Gaia tail; 3× for every other measured tier, which is parallax-anchored
   ground truth where a shift that large signals an override misfire. The
   curated and `none` tiers and the two override layers themselves are not
   checked — there is no independent input to measure them against.
+- **Coherence outliers** — stars
+  [system distance coherence](../../multiplicity/README.md#system-distance-coherence)
+  moved by more than 3× (`COHERENCE_MOVE_THRESHOLD`), whatever measured them,
+  naming the pair row each was moved onto.
 - **SIMBAD-anchored outliers** — stars whose final distance disagrees
   with SIMBAD's parallax-derived distance by more than 5× on the
   random 10k stratified sample in `data/simbad/simbad_sample.tsv`.
 
-Both sections carry hand-edited `reason` strings ("LMC kinematic snap
+Every section carries hand-edited `reason` strings ("LMC kinematic snap
 legitimate", "ρ Cas yellow hypergiant — SIMBAD's 1/π is the noisy
 Hipparcos value") that survive `UPDATE_SNAPSHOTS=1` refreshes
 via `mergeReasonsFromSnapshot`. A new outlier fails the build until

@@ -8,6 +8,7 @@ import {
   COHERENCE_CODES, COHERENCE_LINEAGE_BUDGET, coherenceLineageLines, coherenceSummary,
 } from '../multiplicity/coherence-lineage-pure';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
+import type { CoherenceMoves } from '../distance/refinement/distance-regression-check';
 import { applySystemCoherence, systemCoherenceVerdicts, type CoherenceVerdict } from '../multiplicity/system-coherence';
 import { applyStarNames, loadStarNamingInputs, starNamingSummary } from '../naming/apply-star-names';
 import { CONSTELLATIONS } from '../parse/constellations/constellations';
@@ -28,9 +29,12 @@ export function namingStage(
 
   const coherenceVerdicts = systemCoherenceVerdicts(multiplesRows, named, ({ x, y, z }) => avSolToStar(dustGrid, x, y, z));
   const coherenceEmission = coherenceLineage(coherenceVerdicts, named, stepInputs);
+  const coherenceMoves: CoherenceMoves = new Map(coherenceVerdicts.flatMap((v) => (
+    v.kind === 'moved' ? [[named[v.idx].originKey, { fromPc: v.from.pc, row: v.row }] as const] : []
+  )));
   applySystemCoherence(named, coherenceVerdicts);
   console.log(coherenceSummary(coherenceEmission.counts));
-  return { named: enterPhase('named', named), starNamingCounts, coherenceVerdicts, coherenceEmission };
+  return { named: enterPhase('named', named), starNamingCounts, coherenceVerdicts, coherenceMoves, coherenceEmission };
 }
 
 // A function of its own so its line per record is unreachable once it returns:
