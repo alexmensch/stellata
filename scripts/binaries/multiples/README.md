@@ -144,7 +144,8 @@ rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
 `ANCHORS_LINEAGE_BUDGET` pins 600 kB and 1 s: 38,430 rows came to 509,980
 bytes gzipped in 163–249 ms across three runs, none diffing against a
-baseline (2026-11-16). A diff is the one phase unmeasured: the `pairs`
+baseline (2026-11-16). On CI, undiffed, it takes 285–663 ms, and once 1,896 ms,
+1,381 of it producing the lines (2026-12-26). A diff is the one phase unmeasured: the `pairs`
 stage's took 58–99 ms over 2.4 MB in the same runs, so about 20–40 ms here.
 
 ## Masses lineage
