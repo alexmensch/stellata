@@ -101,7 +101,6 @@ policy. The origins of the tables here, read 2026-12-28:
 | *A&A*, article under an open licence | the article's own licence, as Crossref records it |
 | *A&A*, any other article | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
 | AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
-| *MNRAS* 2021 | © the authors, published by Oxford University Press under its [standard publication model](https://academic.oup.com/journals/pages/open_access/funder_policies/chorus/standard_publication_model), which is no open licence |
 | An institute's catalogue whose ReadMe has no copyright line | none stated; CDS's scientific-use rule is all there is |
 
 Each folder's *Provenance* names its table's origin and terms.

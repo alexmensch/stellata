@@ -21,8 +21,9 @@ bound belongs to its one consumer.
 
 ## Licence
 
-*MNRAS* 2021: © the authors, published by Oxford University Press, with no open
-licence ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+CC BY 4.0, on the author's own release of the
+[catalogue](https://zenodo.org/records/4435257)
+([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
 
 ## Consumed by
 

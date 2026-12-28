@@ -203,7 +203,7 @@ enough to see it.
 - **El-Badry wide binaries** (`J/MNRAS/506/2269/catalog`, the pairs whose
   sources the binaries pipeline can bind, at `data/wide-binaries/`):
   [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28.
-  © the authors, *MNRAS*, no open licence ([terms](/data/README.md#licences-of-vizier-tables)). Each Gaia pair's chance-alignment ratio, one of
+  Licence [CC BY 4.0](https://zenodo.org/records/4435257) ([terms](/data/README.md#licences-of-vizier-tables)). Each Gaia pair's chance-alignment ratio, one of
   the witnesses that decides whether a WDS pair is a real binary.
 - **Gliese third catalogue of nearby stars** (`V/70A/catalog`, whole table
   at `data/gliese/gliese_v70a.tsv`): [Gliese 1991](/data/papers/index.md#gliese1991),
