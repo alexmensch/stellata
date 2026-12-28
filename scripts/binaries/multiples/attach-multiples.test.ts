@@ -24,7 +24,7 @@ const row = (rows: readonly MultiplesRecord[], systemId: string, comp: string): 
 
 describe('attachStage6 — the pair walk', () => {
   it('drops a pair Stage 5 classified optical', () => {
-    expect(runStage6([{ ...sides('1', '2'), optical: 'gaia_rejected' }]).rows).toEqual([]);
+    expect(runStage6([{ ...sides('1', '2'), optical: 'gaia_pair_rejected' }]).rows).toEqual([]);
   });
 
   it('emits two rows per physical pair, primary first', () => {
@@ -173,7 +173,7 @@ describe('attachStage6 — MSC magnitudes', () => {
   const msc = indices({ msc: { pairMags: new Map([[mscPairKey('WDS-1', 'Aa', 'Ab'), { vmagPri: 5.02, vmagSec: 7.42 }]]) } });
 
   it('fills a pair\'s magnitudes from the MSC when WDS prints none, and records it', () => {
-    const result = runStage6([{ pair: { components: 'Aa,Ab', magPri: null, magSec: null }, ...sides('1', '1'), optical: 'orbit_kept' }], msc);
+    const result = runStage6([{ pair: { components: 'Aa,Ab', magPri: null, magSec: null }, ...sides('1', '1'), optical: 'fitting_orbit_kept' }], msc);
     for (const r of result.rows) {
       expect([r.magPri, r.magSec]).toEqual([5.02, 7.42]);
       expect(r.dmag).toBeCloseTo(2.4, 7);
@@ -182,7 +182,7 @@ describe('attachStage6 — MSC magnitudes', () => {
   });
 
   it('never overwrites the WDS magnitudes', () => {
-    const { rows } = runStage6([{ pair: { components: 'Aa,Ab', magPri: 4.0, magSec: 6.0 }, ...sides('1', '1'), optical: 'orbit_kept' }], msc);
+    const { rows } = runStage6([{ pair: { components: 'Aa,Ab', magPri: 4.0, magSec: 6.0 }, ...sides('1', '1'), optical: 'fitting_orbit_kept' }], msc);
     expect([rows[0].magPri, rows[0].magSec]).toEqual([4.0, 6.0]);
   });
 });
@@ -224,7 +224,7 @@ describe('attachStage6 — standalone components', () => {
 describe('stage6Counts and stage6Report', () => {
   const result = runStage6([
     { ...sides('1', '2'), orbit: { orbitVia: 'gaia_nss', elements: elements() } },
-    { pair: { components: 'AC' }, ...sides('1', '3'), optical: 'gaia_rejected' },
+    { pair: { components: 'AC' }, ...sides('1', '3'), optical: 'gaia_pair_rejected' },
     { pair: { wdsId: 'WDS-2' }, ...sides('4', '5'), astrometry: UNRESOLVED_PAIR },
   ], indices(), new Map([[componentKey('WDS-1', 'D'), xid('WDS-1', 'D', null)]]));
 

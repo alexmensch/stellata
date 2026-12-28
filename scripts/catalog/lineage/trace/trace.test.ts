@@ -312,13 +312,13 @@ describe('traceRecords over a promoted system', () => {
   it('finds a pair the binaries pipeline rejected from a Gaia source one of its sides carries', () => {
     const pairs = [
       'stage\tkey\trole\tcode\tparams\tevidence',
-      'pairs\twds:S/STF   1/CE\toutcome\tpairs.rejected.sep-limit\t{"primary":"C","primary_gaia":"999","secondary":"E"}\t',
+      'pairs\twds:S/STF   1/CE\toutcome\tpairs.rejected.separation\t{"primary":"C","primary_gaia":"999","secondary":"E"}\t',
     ].join('\n') + '\n';
     const withPairs = [...withPromotion, { stage: 'pairs', rows: () => lineageRows(pairs, 'fixture/pairs.tsv') }];
     const traced = traceRecords(
       queryTerms(parseTraceQuery('gaia_dr3:999'), LOOKUPS), [...identity, ...promotionIdentity], [], withPairs,
     );
-    expect(traced.find((r) => r.key === 'wds:S/STF   1/CE')?.rows.map((r) => r.code)).toEqual(['pairs.rejected.sep-limit']);
+    expect(traced.find((r) => r.key === 'wds:S/STF   1/CE')?.rows.map((r) => r.code)).toEqual(['pairs.rejected.separation']);
   });
 
   it('finds a minted companion through the identity row promotion writes for it', () => {

@@ -72,6 +72,10 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
   tsManual(
     { kind: 'pull' }, 'refresh:tycho2', 'scripts/refresh/tycho2/refresh-tycho2.ts', 'scripts/refresh/tycho2/tycho2-outputs.ts', 'TYCHO2_OUTPUTS',
   ),
+  tsManual(
+    { kind: 'pull' }, 'refresh:wide-binaries', 'scripts/refresh/wide-binaries/refresh-wide-binaries.ts',
+    'scripts/refresh/wide-binaries/wide-binaries-outputs.ts', 'WIDE_BINARIES_OUTPUTS',
+  ),
   vizierPull('refresh:gliese', 'refresh-gliese.ts', 'GLIESE_OUTPUTS'),
   vizierPull('refresh:msc', 'refresh-msc.ts', 'MSC_OUTPUTS'),
   tsManual(

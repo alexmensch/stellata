@@ -25,6 +25,12 @@ export interface SkyPosition {
   decDeg: number;
 }
 
+/** A proper motion with both its components, in mas/yr, μ_α* already cos δ-applied. */
+export interface StatedProperMotion {
+  readonly pmraMasyr: number;
+  readonly pmdecMasyr: number;
+}
+
 /** Proper motion in mas/yr, μ_α* already cos δ-applied. */
 export interface ProperMotion {
   pmRaMasyr: number | null;

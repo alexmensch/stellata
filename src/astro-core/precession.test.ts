@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
+import { wrapDegrees } from './angles';
 import { ARCSEC_TO_RAD, J2000_JD } from './astronomy-constants';
-import { unitVectorFromRaDec } from './equatorial-basis';
+import { offsetDirection, raDecFromUnitVector, tangentToPolar, unitVectorFromRaDec, type SkyPosition } from './equatorial-basis';
 import {
   B1875_JD,
   besselianEpochToJd,
@@ -11,6 +12,7 @@ import {
   longTermEclipticRotationFromJ2000,
   longTermEquatorPole,
   longTermEquatorRotationFromJ2000,
+  positionAngleToJ2000,
   precessDirection,
   precessRaDec,
   precessionAnglesFromJ2000,
@@ -216,5 +218,26 @@ describe('Vondrák long-term precession', () => {
     expect(equ[8]).toBeGreaterThan(1 - 1e-12);
     expect(ecl[0]).toBeGreaterThan(1 - 1e-12);
     expect(ecl[8]).toBeCloseTo(Math.cos((23.439279 * Math.PI) / 180), 6);
+  });
+});
+
+describe('positionAngleToJ2000', () => {
+  const JD_1830 = jdOfJulianYear(1830);
+  const OF_1830 = precessionRotationFromJ2000(JD_1830);
+  const paOf = (from: SkyPosition, to: SkyPosition): number => tangentToPolar({
+    eastArcsec: wrapDegrees(to.raDeg - from.raDeg) * Math.cos((from.decDeg * Math.PI) / 180) * 3600, northArcsec: (to.decDeg - from.decDeg) * 3600,
+  }).paDeg;
+
+  it.each([['Vega', 279.2347, 38.7837], ['dec 85', 90, 85], ['dec -88.5', 200, -88.5]])(
+    'undoes the turn precession gives a pair measured in 1830, at %s', (_, raDeg, decDeg) => {
+      const primary = { raDeg, decDeg };
+      const secondary = raDecFromUnitVector(offsetDirection(primary, 0.2 * ARCSEC_TO_RAD * Math.sin(0.7), 0.2 * ARCSEC_TO_RAD * Math.cos(0.7)));
+      const measured = paOf(precessRaDec(OF_1830, primary), precessRaDec(OF_1830, secondary));
+      expect(positionAngleToJ2000(OF_1830, primary, measured)).toBeCloseTo((0.7 * 180) / Math.PI, 2);
+    },
+  );
+
+  it('turns a pair at dec 85, six hours of RA, by about 11 degrees over 170 years', () => {
+    expect(positionAngleToJ2000(OF_1830, { raDeg: 90, decDeg: 85 }, 0)).toBeCloseTo(10.8, 0);
   });
 });

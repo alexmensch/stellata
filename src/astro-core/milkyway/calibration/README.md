@@ -220,7 +220,7 @@ model's light at that point**, read out of `resolved-hole-table.ts`:
   through the per-star extinction prepass, the band's remainder through its
   march.
 
-**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->982,126<!-- /count --> records), not authored.**
+**Measured on the V ≤ 11 catalogue (<!-- count:build-catalog/recordCount -->981,713<!-- /count --> records), not authored.**
 Within 200 pc the hole removes
 <!-- count:milkyway-sightlines/holeShareWithin200PcPct d1 -->82.1<!-- /count --> % of the model's light. The V ≤ 11 cut leaves the faint dwarfs out of
 that share, so the model's emissivity at Sol is off by the shortfall at most,
@@ -293,7 +293,7 @@ does converge as its cells shrink.
 **Resampling the table onto the 64-cube is the price**, measured against the
 shipped table over the 32-step log march, emissivity-weighted and dust-free,
 worst of eight sightlines and concentrated at the poles: far above the
-half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00039<!-- /count --> mag worst, pinned) and far under what a single
+half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00038<!-- /count --> mag worst, pinned) and far under what a single
 scalar rescale of the hole would cost. It is a field in galactocentric
 space, so it is right from every vantage, not just Sol's.
 
@@ -348,7 +348,7 @@ The <!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count --> is *no
 | | mag/arcsec² |
 | --- | --- |
 | [Leinert 1998](/data/papers/index.md#leinert1998) Table 24, NGP — **total** starlight | 23.83 |
-| The <!-- count:build-catalog/recordCount -->982,126<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> |
+| The <!-- count:build-catalog/recordCount -->981,713<!-- /count --> catalogue stars Stellata draws at V ≤ 11 | <!-- count:milkyway-sightlines/capNgp d3 -->24.160<!-- /count --> |
 | Residual left for the diffuse band | **<!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count -->** |
 
 **The catalogue rows are measured by the `measure:band-resolved` bake, into
