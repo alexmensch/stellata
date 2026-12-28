@@ -95,3 +95,16 @@ node -e "process.stdout.write(JSON.stringify(require('./build/stamps/build-catal
 PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
   node --max-old-space-size=<N> --import tsx scripts/util/launch.ts scripts/catalog/build-catalog.ts --any-baseline
 ```
+
+### build:membership
+
+`build:membership` completes at `--max-old-space-size=2800` and runs out of
+heap at 2,700 (Node 26.15, 2026-12-28, the step run with `--any-baseline` so its
+lineage diff ran against a baseline from the same inputs): 20% under the
+budget. The peak is the end of the membership phases, about 2,670 MiB live with
+the input tables and the phases' indexes held; both are released before the
+identity rows, lineage and ledgers are built
+([Heap](../../catalog/membership/README.md#heap)). Held through that step, the
+live heap reached 3,309 MiB. Bisect it with the command above, reading
+`build-membership.json`'s inputs and naming the `build:membership` step and
+`scripts/catalog/membership/build-membership-manifest.ts`.
