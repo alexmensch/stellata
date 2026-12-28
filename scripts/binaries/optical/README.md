@@ -27,8 +27,8 @@ scripts/binaries/optical/
                                   anchorParallax (#distrusted-gaia-fits),
                                   excusedByNssOnly (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.
-  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, and the
-                                  separation-limit and decisive-gap witnesses.
+  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, sigmaApart, and
+                                  the separation-limit and decisive-gap witnesses.
   wide-binary-pure.ts (+ test)    The wide-binary witness, and the parse of
                                   El-Badry 2021's table.
   wide-binaries-source.ts         WIDE_BINARIES, that table declared.

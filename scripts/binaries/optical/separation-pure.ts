@@ -18,13 +18,18 @@ export const SEPARATION_POE_MIN = 5.0;
 /** A gap this many σ of the combined error decides alone. */
 export const DECISIVE_GAP_SIGMA = 10.0;
 
+/** How many σ of their combined error two parallaxes differ by, a missing error read as none. */
+export function sigmaApart(a: Parallax, b: Parallax): number {
+  const gap = Math.abs(a.parallaxMas - b.parallaxMas);
+  return gap === 0.0 ? 0.0 : gap / Math.hypot(a.parallaxErrorMas ?? 0.0, b.parallaxErrorMas ?? 0.0);
+}
+
 /** 3D separation in AU of two positive parallaxes ρ apart on the sky; the depth gap counts only when significant. */
 export function separationAu(ref: Parallax, other: Parallax, rhoArcsec: number | null): number {
   const dRefPc = 1000.0 / ref.parallaxMas;
   const projectedAu = (rhoArcsec ?? 0.0) * dRefPc;
-  const sigmaCombined = Math.hypot(ref.parallaxErrorMas ?? 0.0, other.parallaxErrorMas ?? 0.0);
   let radialAu = 0.0;
-  if (Math.abs(ref.parallaxMas - other.parallaxMas) > RADIAL_SEPARATION_SIGMA * sigmaCombined) {
+  if (sigmaApart(ref, other) > RADIAL_SEPARATION_SIGMA) {
     const dOtherPc = 1000.0 / other.parallaxMas;
     radialAu = Math.abs(dOtherPc - dRefPc) * AU_PER_PC;
   }
@@ -69,10 +74,7 @@ export interface ParallaxGap {
 /** Null unless both are positive and state an error. */
 export function parallaxGap([primary, secondary]: readonly [Parallax, Parallax]): ParallaxGap | null {
   if (primary.parallaxErrorMas === null || secondary.parallaxErrorMas === null || primary.parallaxMas <= 0.0 || secondary.parallaxMas <= 0.0) return null;
-  return {
-    primary, secondary,
-    sigma: Math.abs(primary.parallaxMas - secondary.parallaxMas) / Math.hypot(primary.parallaxErrorMas, secondary.parallaxErrorMas),
-  };
+  return { primary, secondary, sigma: sigmaApart(primary, secondary) };
 }
 
 /** The two sides' own trusted parallaxes. Null unless both sides measure a positive parallax with an error, off fits no NSS solution excuses. */

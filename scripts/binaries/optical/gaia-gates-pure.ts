@@ -6,7 +6,7 @@ import type { Parallax } from '../astrometry/system-anchors-pure';
 import { ESCAPE_VELOCITY_SAFETY_FACTOR, escapeVelocityKmS, transverseVelocityKmS } from './escape-velocity-pure';
 import type { PairEvidence, Testimony } from './evidence-pure';
 import { gaiaFitDistrusted, gaiaFor, hip2Anchor, trustedGaiaFor } from './parallax-sides-pure';
-import { SEPARATION_LIMIT_PC, separationAu, separationExceedsLimit } from './separation-pure';
+import { SEPARATION_LIMIT_PC, separationAu, separationExceedsLimit, sigmaApart } from './separation-pure';
 
 export const BOTH_GAIA_PLX_GATE_SIGMA = 3.0;
 export const ASYMM_PLX_GATE_SIGMA = 3.0;
@@ -29,8 +29,7 @@ export function compareGaiaRows(
   const [pPar, sPar] = footed;
   if (pPar.parallaxErrorMas === null || sPar.parallaxErrorMas === null) return 'silent';
   const nonPositive = pPar.parallaxMas <= 0.0 || sPar.parallaxMas <= 0.0;
-  const sigmaCombined = Math.hypot(pPar.parallaxErrorMas, sPar.parallaxErrorMas);
-  if (Math.abs(pPar.parallaxMas - sPar.parallaxMas) >= BOTH_GAIA_PLX_GATE_SIGMA * sigmaCombined) {
+  if (sigmaApart(pPar, sPar) >= BOTH_GAIA_PLX_GATE_SIGMA) {
     if (nonPositive || separationExceedsLimit(pPar, sPar, rhoArcsec)) return 'optical';
   }
   if (nonPositive) return 'physical';
@@ -54,10 +53,9 @@ export function gaiaPairTestimony({ pair: { pair, primary, secondary }, totalMas
 
 export function compareGaiaToAnchor(gaia: GaiaAstrometryRow, anchor: Parallax, rhoArcsec: number | null): Testimony {
   if (gaia.parallaxMas === null || gaia.parallaxErrorMas === null) return 'silent';
-  const sigmaCombined = Math.hypot(gaia.parallaxErrorMas, anchor.parallaxErrorMas ?? 0.0);
-  if (Math.abs(gaia.parallaxMas - anchor.parallaxMas) < ASYMM_PLX_GATE_SIGMA * sigmaCombined) return 'physical';
-  if (gaia.parallaxMas <= 0.0 || anchor.parallaxMas <= 0.0) return 'optical';
   const own = { parallaxMas: gaia.parallaxMas, parallaxErrorMas: gaia.parallaxErrorMas };
+  if (sigmaApart(own, anchor) < ASYMM_PLX_GATE_SIGMA) return 'physical';
+  if (gaia.parallaxMas <= 0.0 || anchor.parallaxMas <= 0.0) return 'optical';
   return separationExceedsLimit(anchor, own, rhoArcsec) ? 'optical' : 'physical';
 }
 

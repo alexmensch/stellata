@@ -7,9 +7,15 @@ import { wdsPair } from '../../wds/wds-fixture';
 import type { Parallax } from '../astrometry/system-anchors-pure';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import { evidence, gaiaRow, plx, type Case } from './evidence-fixture';
-import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit } from './separation-pure';
+import { DECISIVE_GAP_SIGMA, pairBeyondSeparationLimit, parallaxGapTestimony, separationAu, separationExceedsLimit, sigmaApart } from './separation-pure';
 
 describe('separation geometry', () => {
+  it('counts the gap in σ of the combined error, a missing one read as none and no gap as 0', () => {
+    expect(sigmaApart(plx(10.0, 0.3), plx(9.0, 0.4))).toBeCloseTo(2.0, 9);
+    expect(sigmaApart(plx(10.0, null), plx(9.0, 0.5))).toBeCloseTo(2.0, 9);
+    expect([sigmaApart(plx(10.0, null), plx(9.0, null)), sigmaApart(plx(10.0, null), plx(10.0, null))]).toEqual([Infinity, 0]);
+  });
+
   it('counts only the projected term when the depth gap is insignificant', () => {
     expect(separationAu(plx(10.0, 0.05), plx(10.0, 0.05), 5.0)).toBeCloseTo(500.0, 3);
     expect(separationAu(plx(10.0, 5.0), plx(9.0, 5.0), 1.0)).toBeCloseTo(100.0, 3);
