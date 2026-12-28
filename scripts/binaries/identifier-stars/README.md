@@ -3,8 +3,13 @@
 Stage 2 marks where each component's Gaia source and HIP came from
 ([Identifier origins](../resolve/README.md#identifier-origins)), and
 `multiples.tsv` carries the marks as `gaia_origin` / `hip_origin`. This
-folder is the one reader of those marks that answers the question every
-consumer has: does the identifier name this component's star, or another's?
+folder answers, from those marks, whether an identifier names the component's
+star or another's.
+
+The HD and the spectral type ask a stricter question, whether the component
+earned the identifier itself, and read the immediate mark for it: Ba copying
+B's own source is B's star and still reaches no HD
+([The HD](../components/README.md#the-hd)).
 
 ## Files in this area
 
@@ -24,7 +29,7 @@ scripts/binaries/identifier-stars/
 
 A mark names the **immediate** donor, never the donor's donor. So
 `letter:Ba`, which alone reads as B's own star, names A's where Ba's own mark
-is `blend:A` (00153+4412 B). Reading one mark is always wrong: the trace
+is `blend:A` (00153+4412 B). One mark cannot say whose star it is: the trace
 follows a copy donor by donor to the component that earned the value, and one
 hop onto another star makes the whole copy another star's.
 
@@ -61,6 +66,10 @@ themselves throw.
 - **Stage 6 photometry**: `isApartFrom`, since an entry both ends trace to one
   owner holds both stars' light, whichever end owns it
   ([Photometry](../multiples/README.md#photometry)).
+- **Stage 5's motion and radial-velocity witnesses**: a secondary's Gaia motion
+  and velocity, and its showing as
+  a star count only on a source that is its own
+  (`secondaryOnOwnSource`, `../optical/evidence-pure.ts`).
 - **The binding audit**: a source a measured pair's secondary copies is a
   Gaia blend
   ([The audit](../resolve/binding-audit/README.md#the-binding-integrity-audit)).

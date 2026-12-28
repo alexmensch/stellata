@@ -1873,15 +1873,7 @@ describe('promoteCompanions', () => {
     expect(aa2.syntheticId).toBe('synth-03082+4057-Aa2');
   });
 
-  it('promotes a no-gaia secondary whose HIP was inherited from the primary (findExisting escape) and mints a synthetic ID', () => {
-    // Hypothetical: Stage 2 returned `unresolved` for B so the secondary
-    // carries no gaia, but multiples.tsv inherited the system primary's
-    // HIP from AT-HYG. findExisting would match the primary's catalog
-    // record via HIP fall-through — the inherited-HIP escape lets
-    // promotion proceed anyway. Without a synthetic ID the promoted
-    // record would be unaddressable at runtime (both gaia and the
-    // stripped hip end up null); the synth-<wds_id>-<comp> identifier
-    // is what build-runtime-binaries resolves the secondary side through.
+  it('promotes a no-gaia secondary whose HIP was inherited from the primary and mints a synthetic ID', () => {
     const rows = siriusRows();
     rows[1].gaiaSourceId = null;       // strip B's distinct gaia
     rows[1].hip = 32349;               // still shares primary's HIP
@@ -1901,12 +1893,8 @@ describe('promoteCompanions', () => {
     expect(b.flags & FLAG_BINARY_COMPANION_SYNTHETIC).toBeTruthy();
   });
 
-  it('promotes a secondary sharing the PRIMARY\'s gaia (blended photocentre) via the inherited-Gaia escape', () => {
-    // Shared-photocentre shape (HD 209942, HIP 12638, HIP 7869): Gaia fits one
-    // source to the blended sub-arcsec pair, so Stage 2/3 bind the
-    // SAME source_id to both rows. findExisting matches the primary's
-    // record by gaia — the escape must strip the inherited id, mint a
-    // synth record, and NOT classify the row as alreadyInCatalog.
+  it('promotes a secondary sharing the PRIMARY\'s gaia (blended photocentre)', () => {
+    // HD 209942, HIP 12638, HIP 7869: Gaia fits one source to the blended pair.
     const primaryWithGaia = makeStar({
       x: -0.494, y: 2.477, z: -0.758,
       absmag: 1.45, printedName: 'Testar', hip: 32349,

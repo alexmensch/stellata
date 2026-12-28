@@ -248,12 +248,7 @@ function copiesOwnCompanion(primary: MultiplesTsvRow, secondaries: readonly Mult
 
 interface PromoteRowContext {
   row: MultiplesTsvRow;
-  /** Multiples row of the anchor primary — drives the inherited-HIP gate.
-   *  For the secondary loop this is cursor.primary; for the pair-row-primary
-   *  escape this is the WDS-root system anchor's primary row. Must be the SAME
-   *  row the caller resolved `position` against: `promotion.fit.owned`
-   *  asks {@link hasIndependentFitRoute} what an id shared with it means, and a
-   *  different row there makes the count answer about a different pairing. */
+  /** The SAME row the caller resolved `position` against, or `promotion.fit.owned` answers about a different pairing. */
   anchorPrimaryRow: MultiplesTsvRow;
   /** Catalog NamedStar of the local anchor primary; null when it never made it
    *  into the catalog. */
@@ -264,9 +259,6 @@ interface PromoteRowContext {
    *  when the local anchor is unresolved (δ Vel CD's local primary C never
    *  promotes). */
   systemAnchorStar: NamedStar | null;
-  /** Catalog index of the anchor primary — used by the inherited-HIP
-   *  collision escape so the row's HIP-match-against-anchor doesn't
-   *  classify as promotion.adopted.*. */
   anchorCatalogIdx: number | null;
   /** Pre-computed position for the row. Caller is responsible for
    *  resolving it (resolvePosition for secondaries; collocate-on-anchor
