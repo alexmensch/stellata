@@ -18,6 +18,7 @@ import {
   ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,
 } from './astrometry/astrometry-lineage-pure';
 import { stage3Report } from './astrometry/stage3-report-pure';
+import { lightKeys, loadComponentLight, type LitIndices } from './components/component-light';
 import { loadReferenceCatalogs, type ReferenceCatalogs } from './load/reference-catalogs';
 import { stage1Report } from './load/stage1-report-pure';
 import { pairMasses } from './masses/pair-masses';
@@ -26,6 +27,7 @@ import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
 import { attachStage5, type Stage5Result } from './optical/attach-optical';
+import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
 import { BINDING_CODES, BINDING_LINEAGE_BUDGET, bindingLineageLines } from './resolve/binding-lineage-pure';
@@ -52,18 +54,26 @@ export interface StageResults {
 }
 
 export async function runStages(log: (line: string) => void): Promise<StageResults> {
-  const reference = await loadReferenceCatalogs('read');
-  for (const line of stage1Report(reference)) log(line);
-  const resolved = resolveStage2(reference);
+  const loaded = await loadReferenceCatalogs('read');
+  for (const line of stage1Report(loaded)) log(line);
+  const resolved = resolveStage2(loaded);
+  const reference: ReferenceCatalogs = Object.freeze({
+    ...loaded, simbadWdsXids: resolved.simbad.xids,
+    indices: Object.freeze({ ...loaded.indices, simbadWdsSpectra: resolved.simbad.spectra }),
+  });
   for (const line of stage2Report(resolved)) log(line);
   const astrometry = attachStage3(resolved, reference);
   for (const line of stage3Report(reference, astrometry)) log(line);
   const orbits = attachStage4(astrometry, reference);
   for (const line of stage4Report(orbits)) log(line);
-  const masses = pairMasses(astrometry.pairs, reference.indices);
-  const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
+  const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
+  const indices: LitIndices = { ...reference.indices, light };
+  const masses = pairMasses(astrometry.pairs, indices);
+  const optical = attachStage5(astrometry, orbits, {
+    indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
+  });
   for (const line of stage5Report(optical)) log(line);
-  const multiples = attachStage6(astrometry, orbits, optical, reference);
+  const multiples = attachStage6(astrometry, orbits, optical, { indices, simbadWdsXids: reference.simbadWdsXids });
   for (const line of stage6Report(multiples)) log(line);
   return { reference, resolved, astrometry, orbits, optical, multiples };
 }
@@ -88,7 +98,7 @@ export async function main(): Promise<void> {
     spec: RESOLVE_LINEAGE, codes: RESOLVE_CODES, lines: () => resolveLineageLines(resolved), budget: RESOLVE_LINEAGE_BUDGET, invariants: RESOLVE_INVARIANTS,
   }), resolveCounts);
   const astrometry = foldedStageLineage(binariesRun(inputs, {
-    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed), budget: ASTROMETRY_LINEAGE_BUDGET,
+    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed, reference.indices.srcToAstrometry), budget: ASTROMETRY_LINEAGE_BUDGET,
     invariants: ASTROMETRY_INVARIANTS,
   }), astrometryCounts);
   const orbits = foldedStageLineage(binariesRun(inputs, {

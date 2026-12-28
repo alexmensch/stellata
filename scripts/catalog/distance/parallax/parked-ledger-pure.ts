@@ -30,14 +30,15 @@ export interface ParkedLedgerEntry extends RecordIdentifiers {
 }
 
 export interface ParkedRecord extends ParkedLedgerEntry {
-  /** Build-time only — no ledger column carries it. Every parallax a skip rule
-   *  refused on this row, mas, which is what companion promotion needs to tell a
-   *  pair row re-serving the refusal from one merely sharing the blend's id
-   *  (`../../companions/identity/README.md#refused-parallax-refusal`). Empty on the
-   *  three reasons that refused nothing. */
+  /** Build-time only: the record's lineage origin key. */
+  originKey: string;
+}
+
+/** A record no parallax tier placed, with every parallax the cascade refused on it, mas: what
+ *  companion promotion tells a pair row re-serving the refusal by
+ *  (`../../companions/identity/README.md#refused-parallax-refusal`). */
+export interface RefusedRecord extends Pick<RecordIdentifiers, 'gaiaSourceId' | 'hip'> {
   refusedPlxMas: readonly number[];
-  /** Build-time only: the record's lineage origin key, which a promotion row
-   *  that would re-serve the refusal cites. */
   originKey: string;
 }
 

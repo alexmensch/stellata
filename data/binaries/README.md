@@ -11,7 +11,7 @@ multiples.tsv                   build:binaries output. Two rows per
                                 /scripts/binaries/load/README.md#sub-pair-synthesis),
                                 plus standalone rows for
                                 SIMBAD-known components the pair walk
-                                didn't reach. ~7 MB, LFS.
+                                didn't reach. ~12 MB, LFS.
 component_sptype_overrides.tsv  Hand-curated per-component MK types for
                                 components no machine source carries
                                 (Algol Aa2 K0IV, δ Vel Ab, σ Ori Ab,
@@ -67,7 +67,7 @@ Per-component provenance columns (`resolve_via`, `astrometry_via`,
 strategy / catalogue tier supplied each piece of data; `gaia_origin` and
 `hip_origin` say whether the component earned its Gaia source and HIP or
 copied them from another component. Canonical values live in
-[`scripts/binaries/`](../../scripts/binaries/README.md).
+`scripts/binaries/multiples-record-pure.ts`.
 
 ## Spot-check ground truth
 
@@ -94,7 +94,7 @@ Assertion semantics (the contract the harness implements):
   bug flips the row, and the harness failure is the prompt to update
   it.
 - `expected_resolve_via` is one of `RESOLVE_VIA`
-  (`scripts/binaries/multiples-tsv.ts`) **plus `absent`**: Stage 2
+  (`scripts/binaries/multiples-record-pure.ts`) **plus `absent`**: Stage 2
   emits no component at all for that `(wds_id, component)`. The
   stellata-dch.102 rescue tier decomposes blank-components WDS rows
   anchored by an ORB6 orbit or SIMBAD xid (Antares), so only the

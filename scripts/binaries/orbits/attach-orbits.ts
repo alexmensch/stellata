@@ -8,7 +8,7 @@ import { canonicalCompLetter, pairRowKey, type PairRowKey } from '../component-t
 import { mscPairKey } from '../load/msc-pure';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
 import { ORBIT_VIA, ORBIT_VIA_ON_FILE, type OrbitVia } from '../multiples-record-pure';
-import { groupOrb6ByPair } from '../resolve/cascade-pure';
+import { groupOrb6ByPair } from './catalog-elements-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import type { OrbitsCounts } from './orbits-lineage-pure';
 import { selectOrbit, type OrbitDecision, type PairOrbit } from './select-orbit-pure';

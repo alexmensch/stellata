@@ -72,6 +72,10 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
   tsManual(
     { kind: 'pull' }, 'refresh:tycho2', 'scripts/refresh/tycho2/refresh-tycho2.ts', 'scripts/refresh/tycho2/tycho2-outputs.ts', 'TYCHO2_OUTPUTS',
   ),
+  tsManual(
+    { kind: 'pull' }, 'refresh:wide-binaries', 'scripts/refresh/wide-binaries/refresh-wide-binaries.ts',
+    'scripts/refresh/wide-binaries/wide-binaries-outputs.ts', 'WIDE_BINARIES_OUTPUTS',
+  ),
   vizierPull('refresh:gliese', 'refresh-gliese.ts', 'GLIESE_OUTPUTS'),
   vizierPull('refresh:msc', 'refresh-msc.ts', 'MSC_OUTPUTS'),
   tsManual(
@@ -87,11 +91,11 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     'scripts/refresh/simbad-wds-sptype/simbad-wds-sptype-outputs.ts', 'SIMBAD_WDS_SPTYPE_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:simbad-sptype', 'scripts/refresh/simbad-sptype/refresh-simbad-sptype.ts',
+    { kind: 'pull', owable: true }, 'refresh:simbad-sptype', 'scripts/refresh/simbad-sptype/refresh-simbad-sptype.ts',
     'scripts/refresh/simbad-sptype/simbad-sptype-outputs.ts', 'SIMBAD_SPTYPE_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:simbad-values', 'scripts/refresh/simbad-values/refresh-simbad-values.ts',
+    { kind: 'pull', owable: true }, 'refresh:simbad-values', 'scripts/refresh/simbad-values/refresh-simbad-values.ts',
     'scripts/refresh/simbad-values/simbad-values-outputs.ts', 'SIMBAD_VALUES_OUTPUTS',
   ),
   tsManual(

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import {
   applySystemCoherence,
   COHERENCE_RADIAL_SIGMA,
@@ -12,12 +13,15 @@ import type { Star } from '../parse/stars-parse';
 import { makeStar } from '../parse/star-fixture';
 import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
+import { ownParallaxDistance } from '../distance/parallax/own-parallax-pure';
 import { HIP2 } from '../sources/hip2-source';
 import { hip2AstrometryRow } from '../sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { multiplesRow, type MultiplesRowOverrides } from '../companions/multiples-fixture';
+import { emptyGlieseIndex } from '../gliese-parse-pure';
+import { glieseRow } from '../gliese-fixture';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
 import { enterPhase } from '../record/record-phase';
 
@@ -39,15 +43,15 @@ function pairRow(
 ): MultiplesTsvRow {
   return multiplesRow({
     x_pc: null, y_pc: null, z_pc: null, absmag: null, ci: null,
-    source: 'athyg', photometryVia: 'none', orbitRole: 'primary', distPc: null,
+    photometryVia: 'none', orbitRole: 'primary', distPc: null,
     ...overrides,
   });
 }
 
 function gaiaRow(
   overrides: Partial<GaiaAstrometryRow>,
-): GaiaAstrometryRow {
-  return gaiaAstrometryRow({
+): CalibratedGaiaRow {
+  return calibratedGaiaRow({
     parallaxMas: 10, parallaxErrorMas: 0.1,
     pmraMasyr: 0, pmdecMasyr: 0, ruwe: 1.0, ipdFracMultiPeak: 0, gMag: 8,
     ...overrides,
@@ -62,7 +66,7 @@ function hip2Row(overrides: Partial<Hip2AstrometryRow>): Hip2AstrometryRow {
 
 function sources(o: Partial<CoherenceSources> = {}): CoherenceSources {
   return {
-    gaiaAstrometry: new Map(), hip2: new Map(), bailerJones: { source: BAILER_JONES, distPc: new Map() },
+    gaiaAstrometry: new Map(), hip2: new Map(), gliese: emptyGlieseIndex(), bailerJones: { source: BAILER_JONES, distPc: new Map() },
     ...o,
   };
 }
@@ -263,6 +267,57 @@ describe('system distance coherence', () => {
     expect(stats.repositioned).toBe(0);
     expect(member.x).toBeCloseTo(176.6, 6);
     expect(primary.x).toBeCloseTo(1685.7, 6);
+  });
+
+  it('gives no HIP2 tier to a parallax below the S/N floor, or a negative one', () => {
+    const rows = [
+      pairRow({ systemId: '00001+0001-AB', comp: 'A', hip: 100 }),
+      pairRow({ systemId: '00001+0001-AB', comp: 'B', hip: 200, orbitRole: 'secondary' }),
+    ];
+    const stars = () => enterPhase('walked', [star({ hip: 100, x: 50 }), star({ hip: 200, x: 51 })]);
+    const measured = hip2Row({ plxMas: 19.6, plxErrorMas: 0.5 });
+    for (const refused of [hip2Row({ plxMas: 2, plxErrorMas: 3 }), hip2Row({ plxMas: -10.96, plxErrorMas: 4.95 })]) {
+      const [beside] = systemCoherenceVerdicts(rows, stars(), sources({ hip2: new Map([[100, refused], [200, measured]]) }));
+      expect(beside.anchor).toMatchObject({ idx: 1, tier: 'hip2' });
+      const [alone] = systemCoherenceVerdicts(rows, stars(), sources({ hip2: new Map([[100, refused]]) }));
+      expect(alone.anchor).toMatchObject({ idx: 0, tier: 'inherited' });
+    }
+  });
+
+  it('reads the anchor depth off the smaller-error HIP2 parallax, not the Gaia fit that lost', () => {
+    const primary = star({ hip: 100, gaiaSourceId: '100', x: 153.6 });
+    const member = star({ gaiaSourceId: '200', x: 160 });
+    const rows = [
+      pairRow({ systemId: '00001+0001-AB', comp: 'A', hip: 100, gaiaSourceId: '100' }),
+      pairRow({ systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '200', orbitRole: 'secondary' }),
+    ];
+    const src = sources({
+      hip2: new Map([[100, hip2Row({ plxMas: 6.51, plxErrorMas: 0.1 })]]),
+      gaiaAstrometry: new Map([
+        ['100', gaiaRow({ parallaxMas: 1.8732, parallaxErrorMas: 0.7355, ruwe: 2.09 })],
+        ['200', gaiaRow({ parallaxMas: 6.25, parallaxErrorMas: 0.3, ruwe: 2.16 })],
+      ]),
+    });
+    const stats = coherence(rows, [primary, member], src);
+    expect(stats.anchorInconsistent).toBe(0);
+    expect(stats.repositioned).toBe(1);
+    expect(member.x).toBeCloseTo(153.6, 6);
+  });
+
+  it('reads V/70A\'s parallax where it states the smallest error, not the HIP2 one that lost (Castor)', () => {
+    const primary = star({ hip: 36850, gl: 'Gl 278A', x: 1000 / 68.3 });
+    const member = star({ gaiaSourceId: '200', x: 15.0716 });
+    const rows = [
+      pairRow({ systemId: '07346+3153-AC', comp: 'A', hip: 36850 }),
+      pairRow({ systemId: '07346+3153-AC', comp: 'C', gaiaSourceId: '200', orbitRole: 'secondary' }),
+    ];
+    const src = sources({
+      hip2: new Map([[36850, hip2Row({ plxMas: 32, plxErrorMas: 3.75 })]]),
+      gliese: { byKey: new Map([['278A', glieseRow('278A', { comp: 'A', parallax: { mas: 68.3, errMas: 2.8, trigonometric: true } })]]), rowCount: 1 },
+      gaiaAstrometry: new Map([['200', gaiaRow({ parallaxMas: 66.35, parallaxErrorMas: 0.05, ruwe: 2 })]]),
+    });
+    const stats = coherence(rows, [primary, member], src);
+    expect([stats.anchorInconsistent, stats.repositioned]).toEqual([0, 1]);
   });
 
   it('a wide gap with no error model keeps the member distance (μ² Sco)', () => {
@@ -471,6 +526,28 @@ describe('systemCoherenceVerdicts', () => {
     expect(second.anchor.idx).toBe(1);
     expect(second.anchorPc).toBe(Math.sqrt(b.x * b.x + b.y * b.y + b.z * b.z));
     expect(Math.sqrt(c.x * c.x + c.y * c.y + c.z * c.z)).toBeCloseTo(second.anchorPc, 12);
+  });
+
+  it('weighs two Gaia parallaxes on their common footing: HIP 52469 at G 5.09 takes neither step HIP 52498 takes', () => {
+    const fit = { kind: 'five-parameter' } as const;
+    const a = gaiaRow({
+      parallaxMas: 27.0493, parallaxErrorMas: 0.0665, gMag: 5.087954, ruwe: 0.8564, eclLatDeg: 34.896223,
+      solution: { ...fit, nuEffUsedInAstrometry: 1.6412 },
+    });
+    const b = gaiaRow({
+      parallaxMas: 27.2631, parallaxErrorMas: 0.0255, gMag: 7.157402, ruwe: 1.1275, eclLatDeg: 34.935359,
+      solution: { ...fit, nuEffUsedInAstrometry: 1.579 },
+    });
+    const src = sources({ gaiaAstrometry: new Map([['1', a], ['2', b]]) });
+    const stars = [star({ gaiaSourceId: '1', x: 1000 / a.parallaxMas! }), star({ gaiaSourceId: '2', x: 1000 / b.parallaxMas! })];
+    const [calibratedA, calibratedB] = stars.map((x) => ownParallaxDistance(x, src)!);
+    expect(Math.abs(calibratedA.distPc - calibratedB.distPc))
+      .toBeGreaterThan(COHERENCE_RADIAL_SIGMA * Math.hypot(calibratedA.sigmaPc, calibratedB.sigmaPc));
+    const [verdict] = systemCoherenceVerdicts([
+      pairRow({ systemId: '10435+4612-AB', comp: 'A', gaiaSourceId: '1' }),
+      pairRow({ systemId: '10435+4612-AB', comp: 'B', gaiaSourceId: '2', orbitRole: 'secondary' }),
+    ], enterPhase('walked', stars), src);
+    expect(verdict).toMatchObject({ kind: 'coherent', members: [{ kind: 'snapped' }] });
   });
 
   it('cites the Bailer-Jones row for that tier, and no row for an inherited anchor', () => {

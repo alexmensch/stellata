@@ -5,7 +5,7 @@ import type { FileHashes } from '../util/build-stamp';
 import { emitArtifacts } from '../util/emit-artifacts';
 import { syntheticGaiaBridges } from '../sid/sid-pure';
 import { loadStoredEdges } from '../sid/stored-edges';
-import { parkedRefusals } from './companions/identity/parked-refusals';
+import { refusalIndex } from './companions/identity/refusal-index';
 import { readMultiplesTsv } from './companions/multiples-row';
 import { avSolToStar } from './distance/dust/dust-deextinction-pure';
 import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
@@ -42,7 +42,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
-    parked: parkedRefusals(walk.stats.parked),
+    refusals: refusalIndex(walk.stats.refused),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     synthGaiaBridges,
     deferred: walk.stats.deferred,
@@ -52,7 +52,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, anchorMoved: promotion.anchorMoved,
     stepInputs: inputHashes,
   });
-  const ownErrors = ownDistanceErrors(records, inputs.directions);
+  const ownErrors = ownDistanceErrors(records, { ...inputs.directions, gliese: inputs.gliese });
   return {
     walk, naming, promotion, sorted: records, sortedKey, passes, multiplesRows, ownDistanceErrors: ownErrors,
     apsisMap: inputs.apsisMap,

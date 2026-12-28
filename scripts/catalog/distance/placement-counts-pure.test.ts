@@ -75,7 +75,7 @@ describe('placementDerivedFold', () => {
   });
 
   it('pins the block\'s keys', () => {
-    expect(Object.keys(derived([])).length).toBe(34);
+    expect(Object.keys(derived([])).length).toBe(35);
   });
 });
 

@@ -345,6 +345,17 @@ describe('buildComponentDesignations', () => {
     expect(m.get(2)).toEqual({ comp: 'C', primaryIdx: 0 });
   });
 
+  it('letters a star by its own token before a compound naming it (μ Her B)', () => {
+    const rows = [
+      multiplesRow({ systemId: 'W-A,BC', comp: 'A', hip: 1, orbitRole: 'primary' }),
+      multiplesRow({ systemId: 'W-A,BC', comp: 'BC', gaiaSourceId: 'gb', orbitRole: 'secondary' }),
+      multiplesRow({ systemId: 'W-BC', comp: 'B', gaiaSourceId: 'gb', orbitRole: 'primary' }),
+      multiplesRow({ systemId: 'W-BC', comp: 'C', gaiaSourceId: 'gc', orbitRole: 'secondary' }),
+    ];
+    const m = designate(rows, [makeStar({ hip: 1 }), makeStar({ gaiaSourceId: 'gb' }), makeStar({ gaiaSourceId: 'gc' })]);
+    expect([0, 1, 2].map((i) => m.get(i)?.comp)).toEqual(['A', 'B', 'C']);
+  });
+
   it('resolves a blended secondary through its synth slot', () => {
     const aa = makeStar({ hip: 100, gaiaSourceId: 'g5' });
     const ab = makeStar({ syntheticId: 'synth-W1-Ab' });

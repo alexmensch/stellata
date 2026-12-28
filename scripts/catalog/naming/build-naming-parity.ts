@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { emitArtifacts } from '../../util/emit-artifacts';
 import { buildSearchIndex, normalizeGlKey } from '../../../src/catalog-format/naming/search-corpus';
 import { loadCatalog } from '../catalog-lookup';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { builtLabels } from './built-labels';
 import { readTable } from '../../util/tsv/table-pure';
 import { readArtifact } from '../../util/sources/source';

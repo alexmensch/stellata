@@ -588,6 +588,28 @@ A&A 685, A82 · [doi:10.1051/0004-6361/202347628](https://doi.org/10.1051/0004-6
 | Posterior mean map plus 12 posterior samples released | posterior mean and 12 posterior samples | verified | p. 1, Abstract | “We generated 12 samples from the variational posterior of the 3D dust distribution and release the samples alongside the mean 3D dust map” |
 | aim: a 3D map of interstellar dust extinction out to 1.25 kpc | ≤ 1.25 kpc | verified | p. 1, Abstract | “We aim to construct a new 3D map of the spatial distribution of interstellar dust extinction out to a distance of 1.25 kpc” |
 
+<a id="elbadry2021"></a>
+### El-Badry 2021 — A million binaries from Gaia eDR3: sample selection and validation of Gaia parallax uncertainties
+
+MNRAS 506, 2269 · [doi:10.1093/mnras/stab323](https://doi.org/10.1093/mnras/stab323) · [arXiv:2101.05282](https://arxiv.org/abs/2101.05282)
+
+- **Copy:** `acceptedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| fit of the parallax-uncertainty inflation factor f(G), Equation 16: a polynomial plus a Gaussian bump | A 0.21, G0 12.65, b 0.90, p0 1.141, p1 0.0040, p2 −0.00062 | verified | p. 19, Sect. 5.4 | “we fit a polynomial plus a Gaussian bump” … “This is also plotted in Figure 23.” |
+| the fit's sample: pairs wider than 5 arcsec, both components with ruwe below 1.4, zero-point corrected | θ > 5″, ruwe < 1.4 | verified | p. 19, Sect. 5.4 | “5 arcsec and ruwe < 1.4 for both components, and we” … “apply the zeropoint correction from Lindegren et al. (2020a) to both” |
+| the correction is appropriate for isolated, well-fitted sources with 7 < G < 21 |  | verified | p. 19, Sect. 5.4 | “that have ruwe < 1.4, have no comparably bright sources within a few arcsec, and have already had their” |
+| the inflation factors are lower limits |  | verified | p. 19, Sect. 5.5 | “should be interpreted as lower limits” |
+| the correction applies to both 5- and 6-parameter solutions |  | verified | p. 19, Sect. 5.4 | “The correction can be reasonably applied to both 5- and 6-parameter” |
+| the search sample: parallax over 1 mas (a nominal 1 kpc), fractional parallax error under 20%, absolute under 2 mas | ϖ > 1 mas, σ/ϖ < 20% | verified | p. 2, Sect. 2 | “all sources with parallaxes greater than 1 mas” |
+| a pair's two parallaxes must agree within 3σ, or 6σ at close separations where the errors are underestimated | 3σ, 6σ for θ < 4″ | verified | p. 2, Sect. 2 | “significantly underestimated at close angular separations” |
+| a pair's proper motions may differ by its largest orbital motion plus 2σ | Δμ ≤ Δμ_orbit + 2σ | verified | p. 2, Sect. 2, eq. 3 | “due to orbital motion, not identical” |
+| overlapping candidate pairs are removed, genuine resolved triples with them |  | verified | p. 4, Sect. 2.1 | “This removes genuine resolved triples” |
+| both densities are evaluated in seven dimensions, the local sky density among them |  | verified | p. 5, Sect. 3.2 | “parallax difference uncertainty, (4) local sky” |
+| R is the ratio of the chance-alignment density to the candidate density at the pair's place in parameter space, and approximates a chance-alignment probability | not strictly a probability | verified | p. 5, Sect. 3.2, eq. 8 | “R is not strictly a probability” |
+| the high-confidence subset: R < 0.1 corresponds to about 90% bound probability | R < 0.1 ≈ > 90% bound | verified | p. 7, Sect. 3.2 | “this corresponds approximately to > 90% probability of being bound.” |
+
 <a id="esa1997"></a>
 ### ESA 1997 — The Hipparcos and Tycho Catalogues
 
@@ -1374,11 +1396,14 @@ Icarus 53, 348-363 (1983) · [doi:10.1016/0019-1035(83)90155-0](https://doi.org/
 
 A&A 649, A4 · [doi:10.1051/0004-6361/202039653](https://doi.org/10.1051/0004-6361/202039653) · [arXiv:2012.01742](https://arxiv.org/abs/2012.01742)
 
-- **Copy:** `submittedVersion`
+- **Copy:** `submittedVersion`, plus `lindegren2021.page.txt`, the authors' implementation `zero_point/zpt.py` from the `gaiadr3_zeropoint` 0.1.0 package (gitlab.com/icc-ub/public/gaiadr3_zeropoint), retrieved 2026-12-02
 
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | parallax zero-point bias depends on magnitude, colour and ecliptic latitude |  | verified | p. 1, Abstract | “The parallax bias is found to depend in a non-trivial way on (at least) the magnitude, colour, and ecliptic latitude of the source.” |
+| Z5 coefficients q_jk at 13 G knots, interpolated linearly in G |  | verified | p. 16, Table 9 | “Final coefficients of Z5 (G, νeff , β) obtained by joining the results in Table 6 with the analysis in Sect. 4.4.2.” |
+| Z6 coefficients q_jk at the same G knots |  | verified | p. 23, Table 10 | “Coefficients for the function Z6 (G, ν̂eff , β).” |
+| the authors' implementation is valid for 6 < G < 21, νeff 1.1–1.9 (5p) and pseudocolour 1.24–1.72 (6p), each bound itself counted outside it |  | verified | zpt.py, get_zpt docstring and range checks | “Valid for 5- and 6-parameter solutions with 6<G<21 and 1.1<nuEff<1.9,” … “if np.any(phot_g_mean_mag >= 21) or np.any(phot_g_mean_mag <= 6):” |
 
 <a id="makarov2014"></a>
 ### Makarov 2014 — HyperLEDA. III. The catalogue of extragalactic distances
@@ -1575,18 +1600,6 @@ A&A 532, A50 (2011) · [doi:10.1051/0004-6361/201116896](https://doi.org/10.1051
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | δ Vel Aa, Ab are two early A-type main-sequence stars; Ab parameters | Ab: 2.27 M☉, mean Teff 9830 K | verified | p. 1, Abstract; Table 3 | “The main component is an eclipsing binary composed of two early A-type stars in rapid rotation.” |
-
-<a id="montalto2021"></a>
-### Montalto 2021 — The all-sky PLATO input catalogue
-
-A&A 653, A98 · [doi:10.1051/0004-6361/202140717](https://doi.org/10.1051/0004-6361/202140717) · [arXiv:2108.13712](https://arxiv.org/abs/2108.13712)
-
-- **Copy:** `acceptedVersion`
-
-| Claim | Value | Status | Page | Passage |
-|---|---|---|---|---|
-| BP−RP → Teff fifth-order polynomial coefficients | 9453.14, −6859.40, 3542.16, −1053.09, 165.635, −10.5672 (in de-reddened colour, (GBP − GRP)0) | verified | p. 11, eq. 4 | “T eff (K) = 9453.14 − 6859.40 (GBP − GRP )0 + + 3542.16 (GBP − GRP )20 + − 1053.09 (GBP − GRP )30” |
-| validity range of the Teff relation | 0.5 < BP−RP < 5.0 | verified | p. 11, below eq. 4 | “where the relation is valid for 0.5 <(GBP − GRP ) < 5.” |
 
 <a id="montegriffo2023"></a>
 ### Montegriffo 2023 — Gaia Data Release 3: The Galaxy in your preferred colours. Synthetic photometry from Gaia low-resolution spectra
@@ -2156,6 +2169,17 @@ A&A 526, A155 · [doi:10.1051/0004-6361/201016067](https://doi.org/10.1051/0004-
 | M31 intrinsic integrated (B−V)0 | 0.86 | verified | p. 5, Table 2 | “M 31 U−B B−V V−R R−I B … Intrinsic 0.35 0.86 0.63 0.53 4.10” |
 | M31 intrinsic total m_V | 3.24 | verified | p. 1, Abstract | “the total intrinsic absorption-corrected luminosities of M 31 in the B and the V filters are 4.10 and 3.24 mag, respectively.” |
 
+<a id="tokovinin2017"></a>
+### Tokovinin 2017 — Relative Orbit Orientation in Several Resolved Multiple Systems
+
+ApJ 838, 54 · [doi:10.3847/1538-4357/aa6331](https://doi.org/10.3847/1538-4357/aa6331) · [arXiv:1702.07905](https://arxiv.org/abs/1702.07905)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| HIP 111805 outer orbit, designated B,A: K1, K2 | 6.06, 8.60 km/s | verified | p. 4, Table 2 | “111805/outer 30.127 2010.179 0.324 0.3361 154.25 84.92 88.28 6.06 8.60 −22.58 HDO 295 B,A” |
+
 <a id="tokovinin2018"></a>
 ### Tokovinin 2018 — The Updated Multiple Star Catalog
 
@@ -2168,6 +2192,8 @@ ApJS 235, 6 · [doi:10.3847/1538-4365/aaa1a5](https://doi.org/10.3847/1538-4365/
 | MSC: hierarchical systems with three or more components (VizieR J/ApJS/235/6 systems/orbits/catalog tables) |  | verified | p. 1, abstract; p. 3-5, Sect. 3, Tables 1-5 | “The catalog of hierarchical stellar systems with three or more components is an update of the” |
 | Prim/Sec/Parent hierarchy labels; '*' = root, 't' = trapezium |  | verified | p. 4, Table 2 note a; Sect. 3.3 | “Two special symbols are used: * means root (system at the highest hierarchical level); t means trapezium-type, non-hierarchical system.” |
 | Orbit T0 is a Besselian year when P is in years, JD−2400000 when P is in days |  | verified | p. 5, Table 4 note a | “a Besselian year if P in years, JD−2400000 if P in days.” |
+| Mass codes: r original publication, v absolute magnitude, a spectral type or colour, s sum over a subsystem, q primary's mass and SB2 mass ratio, m minimum secondary mass of an SB1 |  | verified | p. 4, Table 2 note e | “m – minimum secondary mass for SB1.” |
+| Two adjacent levels of a stable hierarchy with coplanar orbits differ in period by more than this factor (after Mardling & Aarseth 2001); every hierarchy with measured periods obeys it | P_out/P_in > 4.7 | verified | p. 8, Sect. 5.1 | “Mardling & Aarseth (2001) requires that in stable hierarchies with coplanar orbits Pout /Pin > 4.7.” |
 
 <a id="tomasko2008"></a>
 ### Tomasko 2008a — A model of Titan's aerosols based on measurements made inside the atmosphere

@@ -16,7 +16,6 @@ export interface SystemAnchor {
   catalogIdx: number;
 }
 
-const NAME_ANCHOR_MAX_POS_DELTA_PC = 0.1;
 
 /** README.md#the-system-index. */
 export class SystemIndex {
@@ -27,7 +26,7 @@ export class SystemIndex {
   private readonly rootAnchors = new Map<string, SystemAnchor>();
   private readonly singleLettersByRoot = new Map<string, Set<string>>();
 
-  constructor(rows: readonly MultiplesTsvRow[], private readonly stars: readonly NamedStar[]) {
+  constructor(rows: readonly MultiplesTsvRow[], stars: readonly NamedStar[]) {
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       if (s.gaiaSourceId && !this.byGaia.has(s.gaiaSourceId)) this.byGaia.set(s.gaiaSourceId, i);
@@ -98,18 +97,6 @@ export class SystemIndex {
     if (row.hip !== null && row.hip > 0) {
       const hit = this.byHip.get(row.hip);
       if (hit !== undefined) return hit;
-    }
-    const name = row.name.trim();
-    if (name && row.x_pc !== null && row.y_pc !== null && row.z_pc !== null) {
-      const hit = this.byProper.get(name);
-      if (hit !== undefined) {
-        const s = this.stars[hit];
-        if (Math.abs(s.x - row.x_pc) < NAME_ANCHOR_MAX_POS_DELTA_PC
-            && Math.abs(s.y - row.y_pc) < NAME_ANCHOR_MAX_POS_DELTA_PC
-            && Math.abs(s.z - row.z_pc) < NAME_ANCHOR_MAX_POS_DELTA_PC) {
-          return hit;
-        }
-      }
     }
     return null;
   }

@@ -19,11 +19,12 @@ export interface ReasonCodeEntry {
 }
 
 
-/** `version` is called only for a code `shipped` (the merge-base list) lacks: README.md, `first_version`. */
+/** `version` is called only for what `shipped` (the merge-base list) does not state: a code it lacks, or one it holds live
+ *  and the tree retires. see README.md#the-rules */
 export function reasonCodeList(
-  stages: readonly StageCodes<string>[], shipped: readonly Pick<ListedCode, 'code' | 'firstVersion'>[], version: () => string,
+  stages: readonly StageCodes<string>[], shipped: readonly Pick<ListedCode, 'code' | 'firstVersion' | 'retiredIn'>[], version: () => string,
 ): ReasonCodeEntry[] {
-  const firstVersions = new Map(shipped.map((e) => [e.code, e.firstVersion]));
+  const listed = new Map(shipped.map((e) => [e.code, e]));
   const entries: ReasonCodeEntry[] = [];
   const seen = new Set<string>();
   for (const stage of stages) {
@@ -37,8 +38,8 @@ export function reasonCodeList(
         effect: d.effect,
         role: d.role,
         status: d.status.kind,
-        retiredIn: d.status.kind === 'retired' ? d.status.retiredIn : '',
-        firstVersion: firstVersions.get(code) ?? version(),
+        retiredIn: d.status.kind === 'retired' ? listed.get(code)?.retiredIn || version() : '',
+        firstVersion: listed.get(code)?.firstVersion ?? version(),
         description: d.description,
       });
     }

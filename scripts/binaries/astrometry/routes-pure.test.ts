@@ -16,6 +16,13 @@ import { nssRow } from '../orbits/nss-fixture';
 import { athygDirectionAtEpoch, minRhoPerSource, routeAstrometry, routePairs, type ComponentAstrometry, type MeasuredAstrometry } from './routes-pure';
 import { angularSeparationArcsec, raDecFromUnitVector, unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
+import { parseGlieseTsv } from '../../catalog/gliese-parse-pure';
+import { GLIESE } from '../../catalog/gliese-source';
+import { GL_863_1_A, GL_863_1_A_TSV_ROW, glieseTsv } from '../../catalog/gliese-fixture';
+import { cns5Astrometry } from '../../catalog/classic-ids/cns5-fixture';
+import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import { SIMBAD_VALUES } from '../../catalog/simbad/simbad-values-source';
+import { v70aJ2000At } from '../../catalog/gliese-astrometry-pure';
 
 const hip2Map = (rows: readonly (readonly [number, Partial<Hip2AstrometryRow>])[]): Map<number, Hip2AstrometryRow> =>
   new Map(rows.map(([hip, over]) => [hip, hip2AstrometryRow({ ref: sourceRowRef(HIP2, hip), ...over })]));
@@ -44,7 +51,7 @@ describe('routeAstrometry', () => {
     expect(a.astrometryVia).toBe('hip2_long_baseline');
     expect(a.pmraMasyr).toBe(-546);
     expect(a.refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
-    expect(sourceRowRefText(a.from)).toBe('i311:32349');
+    expect(a.from.map(sourceRowRefText)).toEqual(['i311:32349']);
   });
 
   it('falls back to HIP2 when the source is outside the pull', () => {
@@ -61,11 +68,11 @@ describe('routeAstrometry', () => {
     expect(a.parallaxMas).toBe(64.12);
   });
 
-  it('keeps a position-only Gaia row as gaia_5p, parallax absent, when HIP2 misses', () => {
+  it('keeps a position-only Gaia row as gaia_2p, parallax absent, when HIP2 misses', () => {
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 99 }), null, indices({
       srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '1000', parallaxMas: null, parallaxErrorMas: null })]),
     })));
-    expect(a.astrometryVia).toBe('gaia_5p');
+    expect(a.astrometryVia).toBe('gaia_2p');
     expect(a.parallaxMas).toBeNull();
   });
 
@@ -73,7 +80,7 @@ describe('routeAstrometry', () => {
     const row = gaia5pRow({ sourceId: '42', raDeg: 12, pmraMasyr: 7 });
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '42' }), null, indices({ srcToAstrometry: astrometryMap([row]) })));
     expect(a).toMatchObject({ astrometryVia: 'gaia_5p', raDeg: 12, pmraMasyr: 7, refEpoch: 2016 });
-    expect(sourceRowRefText(a.from)).toBe('gaia-dr3-astrometry:42');
+    expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:42']);
   });
 
   it('tags an NSS source with an unreliable 5p fit gaia_nss_systemic, on either indicator', () => {
@@ -113,6 +120,132 @@ describe('routeAstrometry', () => {
       hip2: hip2Map([[999, { pmRaMasyr: 200, pmDeMasyr: 200 }]]),
     }));
     expect(a.astrometryVia).toBe('gaia_nss_systemic');
+  });
+});
+
+describe('routeAstrometry — each quantity by its own order', () => {
+  const GJ = 'Gl 863.1A';
+  const { raDeg, decDeg } = GL_863_1_A.gaiaJ2016;
+  const gliese = parseGlieseTsv(glieseTsv(GL_863_1_A_TSV_ROW), GLIESE);
+  const pm = v70aJ2000At(GL_863_1_A.astrometryB1950, 2000);
+  const positionOnly = gaia5pRow({ sourceId: '1000', raDeg, decDeg, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
+  const gjOn = (sourceId: string) => ({ bySource: new Map([[sourceId, { tyc: null, gl: GJ }]]) });
+  const SIMBAD_REF = sourceRowRef(SIMBAD_VALUES, 1);
+  const simbadOnHip = (hip: number): SimbadValueIndex => ({
+    ...emptySimbadValueIndex(),
+    byHip: new Map([[hip, {
+      rv: null, parallax: null,
+      astrometry: { raDeg: 338, decDeg: 53, cooBibcode: 'x', pm: { pmRaMasyr: 1368, pmDecMasyr: 111, bibcode: 'x', ref: SIMBAD_REF }, ref: SIMBAD_REF },
+    }]]),
+  });
+
+  it('keeps Gaia\'s place on a position-only row, with V/70A\'s parallax and motion, citing both (Gl 747 A\'s shape)', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), manifestDesignations: gjOn('1000'), gliese,
+    })));
+    expect(a).toMatchObject({
+      astrometryVia: 'gaia_2p', raDeg, decDeg, refEpoch: 2016, parallaxVia: 'gliese_plx', parallaxMas: GL_863_1_A.parallax.mas,
+      pmraMasyr: pm.pmRaMasyr, pmdecMasyr: pm.pmDecMasyr,
+    });
+    expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);
+  });
+
+  it('takes CNS5\'s motion above V/70A\'s', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), manifestDesignations: gjOn('1000'), gliese,
+      cns5: new Map([['863.1A', cns5Astrometry({ parallax: null })]]),
+    })));
+    expect([a.pmraMasyr, a.pmdecMasyr, a.parallaxVia]).toEqual([50, -20, 'gliese_plx']);
+  });
+
+  it('places a HIP neither Gaia nor HIP2 reaches on SIMBAD\'s position and V/70A\'s parallax (HIP 111293)', () => {
+    const a = measured(routeAstrometry(resolved({ hip: 111293 }), null, indices({
+      manifestDesignations: { byHip: new Map([[111293, { tyc: null, gl: GJ }]]) }, gliese, simbadValues: simbadOnHip(111293),
+    })));
+    expect(a).toMatchObject({ astrometryVia: 'simbad', raDeg: 338, decDeg: 53, refEpoch: 2000, parallaxVia: 'gliese_plx', pmraMasyr: 1368 });
+  });
+
+  it('reads HIP2\'s motion but Gaia\'s smaller-error parallax for a close pair whose motions disagree (HIP 57146)', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 57146 }), 2.7, indices({
+      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '1000', parallaxMas: 17.39, parallaxErrorMas: 0.017, pmraMasyr: -180, pmdecMasyr: 60 })]),
+      hip2: hip2Map([[57146, { plxMas: 187.2, plxErrorMas: 37.48, pmRaMasyr: -320, pmDeMasyr: 204 }]]),
+    })));
+    expect([a.astrometryVia, a.pmraMasyr, a.parallaxVia]).toEqual(['hip2_long_baseline', -320, 'gaia_dr3_inversion']);
+  });
+
+  it('keeps Gaia\'s place under HIP2\'s smaller-error parallax', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 3092 }), null, indices({
+      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '1000', gMag: 2.9, parallaxMas: 31.57, parallaxErrorMas: 0.45 })]),
+      hip2: hip2Map([[3092, { plxMas: 30.91, plxErrorMas: 0.15 }]]),
+    })));
+    expect([a.astrometryVia, a.parallaxVia, a.parallaxMas]).toEqual(['gaia_5p', 'hip2_parallax', 30.91]);
+  });
+
+  it('refuses a HIP2 parallax below the S/N floor, and AT-HYG never returns it (HIP 5165)', () => {
+    const row = athygAt({ ra: 16.5, dec: -46.7, hip: 5165, distPc: 1000 / 0.12 });
+    const idx = indices({ athyg: [row], hip2: hip2Map([[5165, { raDeg: 16.5, decDeg: -46.7, plxMas: 0.12, plxErrorMas: 14.62 }]]) });
+    const p = decomposed(pairAt({ ra: 16.5, dec: -46.7, rhoLast: 0.3, thetaLast: 0 }), { primary: { gaiaSourceId: null, hip: 5165 } });
+    const r = routePairs([p], idx, [row]);
+    const a = measured(r.astrometry.get(r.pairs[0])!.primary);
+    expect([a.astrometryVia, a.parallaxVia, a.parallaxMas]).toEqual(['hip2_long_baseline', null, null]);
+    expect(a.parallaxRefusals.map((x) => [x.tier, x.reason, x.mas])).toEqual([['hip2_parallax', 'below_sn_floor', 0.12]]);
+  });
+
+  it('gives an identifier-less partner what the shared orders give the star it matched, a refusal included (23328-1651 C)', () => {
+    const at = { ra: 353.1, dec: -16.8 };
+    const row = athygAt({ ...at, hip: 116191, distPc: 1000 / 5.16 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.6, thetaLast: 0 }), { primary: { gaiaSourceId: null, hip: 116191 }, secondary: { gaiaSourceId: null } });
+    const route = (gl: string | null) => {
+      const r = routePairs([p], indices({
+        athyg: [row], hip2: hip2Map([[116191, { plxMas: 5.16, plxErrorMas: 34.71 }]]), gliese,
+        manifestDesignations: { bySource: new Map(), byHip: new Map([[116191, { tyc: null, gl }]]) },
+      }), [row]);
+      return measured(r.astrometry.get(r.pairs[0])!.secondary);
+    };
+    expect([route(null).parallaxVia, route(null).parallaxRefusals.map((x) => x.reason)]).toEqual([null, ['below_sn_floor']]);
+    expect([route('Gl 863.1A').parallaxVia, route('Gl 863.1A').parallaxMas]).toEqual(['gliese_plx', GL_863_1_A.parallax.mas]);
+  });
+
+  it('routes a matched row\'s own HIP rather than read AT-HYG\'s copy of its distance', () => {
+    const at = { ra: 100, dec: 20 };
+    const row = athygAt({ ...at, hip: 7, distPc: 175.7 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.3, thetaLast: 0 }), { primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: null } });
+    const r = routePairs([p], indices({ athyg: [row], hip2: hip2Map([[7, { plxMas: 5.69, plxErrorMas: 10.99 }]]) }), [row]);
+    const a = measured(r.astrometry.get(r.pairs[0])!.primary);
+    expect([a.astrometryVia, a.parallaxMas]).toEqual(['hip2_long_baseline', null]);
+    expect(a.from.map(sourceRowRefText)).toContain(sourceRowRefText(row.ref));
+  });
+
+  it('refuses a curated-out Gaia fit where SIMBAD cites it, and keeps SIMBAD\'s other values (Sirius B)', () => {
+    const GAIA_EDR3 = '2020yCat.1350....0G';
+    const route = (bibcode: string) => routeAstrometry(resolved({ gaiaSourceId: '1000' }), null, indices({
+      excludedSources: new Set(['1000']),
+      simbadValues: { ...emptySimbadValueIndex(), bySourceId: new Map([['1000', {
+        rv: null, parallax: { mas: 374.4896, errMas: 0.2313, bibcode, ref: SIMBAD_REF },
+        astrometry: { raDeg, decDeg, cooBibcode: bibcode, pm: { pmRaMasyr: -461.571, pmDecMasyr: -914.52, bibcode, ref: SIMBAD_REF }, ref: SIMBAD_REF },
+      }]]) },
+    }));
+    expect(route(GAIA_EDR3).astrometryVia).toBe('unresolved');
+    expect(measured(route('2017ApJ...840...70B'))).toMatchObject({ astrometryVia: 'simbad', parallaxVia: 'simbad_plx' });
+  });
+
+  it('reads the Gaia source of a matched row\'s HIP where the row states none (22360-0050 E)', () => {
+    const at = { ra: 100, dec: 20 };
+    const row = athygAt({ ...at, hip: 7, distPc: 17 });
+    const p = decomposed(pairAt({ ...at, rhoLast: 0.3, thetaLast: 0 }), { primary: { gaiaSourceId: null }, secondary: { gaiaSourceId: null } });
+    const r = routePairs([p], indices({
+      athyg: [row], hip2: hip2Map([[7, { plxMas: 58, plxErrorMas: 3 }]]), hipToGaia: new Map([[7, '42']]),
+      srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '42', parallaxMas: 60, parallaxErrorMas: 0.05 })]),
+    }), [row]);
+    expect(measured(r.astrometry.get(r.pairs[0])!.primary)).toMatchObject({ astrometryVia: 'gaia_5p', parallaxVia: 'gaia_dr3_inversion' });
+  });
+
+  it('looks a component up by the record its Gaia source binds before the one its HIP names', () => {
+    const a = measured(routeAstrometry(resolved({ gaiaSourceId: '1000', hip: 7 }), null, indices({
+      srcToAstrometry: astrometryMap([positionOnly]), gliese,
+      manifestDesignations: { ...gjOn('1000'), byHip: new Map([[7, { tyc: null, gl: 'Gl 1' }]]) },
+    })));
+    expect(a.parallaxVia).toBe('gliese_plx');
   });
 });
 
@@ -190,7 +323,7 @@ describe('routePairs — the AT-HYG position fallback', () => {
     expect([a.primary.astrometryVia, a.secondary.astrometryVia]).toEqual(['athyg_position', 'athyg_position']);
     expect(measured(a.primary).parallaxMas).toBeCloseTo(1000 / 10.4, 9);
     expect(measured(a.primary).refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
-    expect(sourceRowRefText(measured(a.secondary).from)).toBe('athyg:61174');
+    expect(measured(a.secondary).from.map(sourceRowRefText)).toEqual(['athyg:61174']);
   });
 
   it('records the matched row on a component that had none, and only there', () => {

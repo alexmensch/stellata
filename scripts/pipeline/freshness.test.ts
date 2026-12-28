@@ -19,6 +19,7 @@ describe('writeManualRecord', () => {
   it.each<[ManualStep, ManualRecord]>([
     [pull, { kind: 'pull', stamp, query: 'q', answeredBy: ['ESA-sync', 'ARI-sync'], release: 'Gaia DR3', request: 'r', requestFrom: ['m.tsv'] }],
     [pull, { kind: 'pull', stamp, query: 'q', answeredBy: [], requestFrom: [] }],
+    [pull, { kind: 'pull', stamp, query: 'q', answeredBy: [], request: 'r', requestFrom: [], owed: { request: 's', bead: 'x-1' } }],
     [bake, { kind: 'bake', stamp, request: 'g', requestFrom: ['clouds.json'] }],
   ])('writes what readManualRecord reads back (%#)', (step, record) => {
     const file = pipelineTree(root).manualStamp(step.name);
@@ -30,6 +31,12 @@ describe('writeManualRecord', () => {
   it('reads a pull record whose answeredBy is not a list as unreadable', () => {
     const file = join(root, 'r.json');
     writeFileSync(file, JSON.stringify({ ...stamp, query: 'q', answeredBy: 'ESA-sync' }));
+    expect(readManualRecord(pull, file)).toEqual({ kind: 'unreadable' });
+  });
+
+  it('reads a pull record whose owed mark names no bead as unreadable', () => {
+    const file = join(root, 'r.json');
+    writeFileSync(file, JSON.stringify({ ...stamp, query: 'q', answeredBy: [], owed: { request: 's' } }));
     expect(readManualRecord(pull, file)).toEqual({ kind: 'unreadable' });
   });
 });

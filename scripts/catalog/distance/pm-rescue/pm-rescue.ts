@@ -1,5 +1,5 @@
 // A proper motion for a row whose direction tier carries none: Tycho-2 by TYC
-// → CNS5 by GJ → bibcoded SIMBAD, with the Gaia-bibcode skip rule. See
+// → CNS5 by GJ → V/70A by GJ → bibcoded SIMBAD, with the Gaia-bibcode skip rule. See
 // README.md.
 
 import { gaiaRefusals, refusedPublicationCited } from '../gaia-distrust';
@@ -7,11 +7,13 @@ import type { VelocityVia } from '../velocity';
 import type { GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { CitedProperMotion } from '../../cited-proper-motion';
+import type { GlieseProperMotion } from '../../gliese-astrometry-pure';
 import type { CascadeResult, CascadeRefusal, UniformValues } from '../../cascade-result';
 
 export const PM_RESCUE_VIA_VALUES = [
   'tycho2',
   'cns5',
+  'gliese',
   'simbad',
   'none',
 ] as const;
@@ -24,6 +26,7 @@ export type PmRescueVia = (typeof PM_RESCUE_VIA_VALUES)[number];
 export const VELOCITY_VIA_BY_PM_RESCUE: Record<PmRescueVia, VelocityVia> = {
   tycho2: 'tycho2_pm',
   cns5: 'cns5_pm',
+  gliese: 'gliese_pm',
   simbad: 'simbad_pm',
   none: 'zero',
 };
@@ -35,6 +38,8 @@ export const VELOCITY_VIA_BY_PM_RESCUE: Record<PmRescueVia, VelocityVia> = {
 export interface PmRescueSources {
   tycho2: Tycho2Row | null;
   cns5: CitedProperMotion | null;
+  /** V/70A's, off a row measuring the record's own star (`lookupGlieseOwnRow`). */
+  gliese: GlieseProperMotion | null;
   simbad: CitedProperMotion | null;
   gaia: GaiaAstrometryRow | null;
 }
@@ -54,6 +59,7 @@ export type PmRescueResolution = CascadeResult<
 export const PM_RESCUE_OUTCOMES = [
   'tycho2',
   'cns5',
+  'gliese',
   'simbad',
   'gaia_bibcode_skipped',
   'none',
@@ -66,21 +72,9 @@ export function pmRescueOutcome(res: PmRescueResolution): PmRescueOutcome {
   return res.refusals.length > 0 ? 'gaia_bibcode_skipped' : 'none';
 }
 
-/** Proper motion for a row the direction cascade left without one —
- *  `/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers`'s residual policy applied to the tangential
- *  term. The order is the direction cascade's own designation-joined order, so
- *  a first-order catalogue always outranks the second-order index.
- *
- *  **The skip rule** is the rv cascade's, on the quantity Gaia withheld rather
- *  than the one it published: CNS5 and SIMBAD both republish Gaia's own earlier
- *  fit under a release bibcode, so admitting it would return the motion DR3
- *  declined to state. Tycho-2 needs no such check — no Gaia reduction can be
- *  hiding behind Høg 2000 (/data/papers/index.md#hog2000).
- *  The record's 2p fit gates the rule rather than the tier, because a row with
- *  no Gaia solution has no blend to distrust and its Gaia bibcode is an
- *  ordinary citation. */
+/** See README.md#what-reaches-it-and-where-it-goes. */
 export function resolvePmRescue(
-  { tycho2, cns5, simbad, gaia }: PmRescueSources,
+  { tycho2, cns5, gliese, simbad, gaia }: PmRescueSources,
 ): PmRescueResolution {
   const refusals: PmRescueRefusal[] = [];
   if (tycho2 !== null && tycho2.pmRaMasyr !== null && tycho2.pmDecMasyr !== null) {
@@ -92,19 +86,21 @@ export function resolvePmRescue(
     };
   }
   const refused = gaiaRefusals(gaia);
-  for (const [via, cited] of [['cns5', cns5], ['simbad', simbad]] as const) {
-    if (cited === null) continue;
+  const courier = (via: 'cns5' | 'simbad', cited: CitedProperMotion | null): PmRescueResolution | null => {
+    if (cited === null) return null;
     const publication = refusedPublicationCited(cited.bibcode, refused);
     if (publication !== null) {
       refusals.push({ tier: via, reason: publication, ref: cited.ref });
-      continue;
+      return null;
     }
+    return { via, value: { pmRaMasyr: cited.pmRaMasyr, pmDecMasyr: cited.pmDecMasyr }, evidence: [cited.ref], refusals };
+  };
+  const fromCns5 = courier('cns5', cns5);
+  if (fromCns5 !== null) return fromCns5;
+  if (gliese !== null) {
     return {
-      via,
-      value: { pmRaMasyr: cited.pmRaMasyr, pmDecMasyr: cited.pmDecMasyr },
-      evidence: [cited.ref],
-      refusals,
+      via: 'gliese', value: { pmRaMasyr: gliese.pmRaMasyr, pmDecMasyr: gliese.pmDecMasyr }, evidence: [gliese.ref], refusals,
     };
   }
-  return { via: 'none', refusals };
+  return courier('simbad', simbad) ?? { via: 'none', refusals };
 }

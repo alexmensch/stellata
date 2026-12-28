@@ -1,4 +1,4 @@
-// The membership manifest as Stage 2 reads it: each HIP's derived Gaia source, and every record placed by the owned position sources. See README.md#the-manifest.
+// The membership manifest as Stages 2-3 read it: each HIP's derived Gaia source, every record placed by the owned position sources, and each record's TYC and GJ. See README.md#the-manifest.
 
 import { directionAtEpoch, raDecFromUnitVector } from '../../../src/astro-core/equatorial-basis';
 import { resolveDirection, type DirectionLookups } from '../../catalog/distance/direction-cascade';
@@ -12,33 +12,71 @@ export interface ManifestStar extends MatchStar {
   readonly hasPm: boolean;
 }
 
+/** What the designation-keyed tiers look a record up by. */
+export interface Designations {
+  readonly tyc: string | null;
+  readonly gl: string | null;
+}
+
+export interface ManifestDesignations {
+  readonly bySource: ReadonlyMap<string, Designations>;
+  readonly byHip: ReadonlyMap<number, Designations>;
+}
+
+/** A record's HD, keyed where the record is found: null where it carries none. */
+export interface ManifestHds {
+  readonly bySource: ReadonlyMap<string, number | null>;
+  /** Only the records binding no Gaia source: a HIP whose record binds one names that star. */
+  readonly bySourcelessHip: ReadonlyMap<number, number | null>;
+}
+
 export interface ManifestIndex {
   readonly hipToGaia: ReadonlyMap<number, string>;
+  readonly hds: ManifestHds;
   readonly stars: readonly ManifestStar[];
+  /** Only the records carrying either. */
+  readonly designations: ManifestDesignations;
 }
 
 /** The astrometry request's run of Stage 2: a step may not read the manifest
  *  (/scripts/pipeline/README.md#loops-through-committed-files). */
-export const WITHHELD_MANIFEST: ManifestIndex = Object.freeze({ hipToGaia: new Map(), stars: Object.freeze([]) });
+export const WITHHELD_MANIFEST: ManifestIndex = Object.freeze({
+  hipToGaia: new Map(), hds: { bySource: new Map(), bySourcelessHip: new Map() }, stars: Object.freeze([]),
+  designations: { bySource: new Map(), byHip: new Map() },
+});
 
 export type ManifestPositionSources = Pick<DirectionLookups, 'gaiaAstrometry' | 'hip2' | 'nss' | 'tycho2'>;
 
-/** A record no source places takes no part in the match. A HIP on two records throws. */
+/** A record no source places takes no part in the match. A HIP or a Gaia source on two records throws. */
 export function buildManifestIndex(
-  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId'>>, sources: ManifestPositionSources,
+  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl' | 'hd'>>, sources: ManifestPositionSources,
 ): ManifestIndex {
   const lookups: DirectionLookups = { ...sources, cns5: new Map() };
   const hipToGaia = new Map<number, string>();
+  const hdBySource = new Map<string, number | null>();
+  const hdBySourcelessHip = new Map<number, number | null>();
+  const designationsBySource = new Map<string, Designations>();
+  const designationsByHip = new Map<number, Designations>();
   const seenHips = new Set<number>();
+  const seenSources = new Set<string>();
   const stars: ManifestStar[] = [];
   for (const r of records) {
+    const designations = r.tyc === null && r.gl === null ? null : { tyc: r.tyc, gl: r.gl };
     if (r.hip !== null) {
       if (seenHips.has(r.hip)) throw new Error(`membership manifest: HIP ${r.hip} on two records`);
       seenHips.add(r.hip);
       if (r.gaiaSourceId !== null) hipToGaia.set(r.hip, r.gaiaSourceId);
+      else hdBySourcelessHip.set(r.hip, r.hd);
+      if (designations !== null) designationsByHip.set(r.hip, designations);
+    }
+    if (r.gaiaSourceId !== null) {
+      if (seenSources.has(r.gaiaSourceId)) throw new Error(`membership manifest: source ${r.gaiaSourceId} on two records`);
+      seenSources.add(r.gaiaSourceId);
+      hdBySource.set(r.gaiaSourceId, r.hd);
+      if (designations !== null) designationsBySource.set(r.gaiaSourceId, designations);
     }
     const resolved = resolveDirection(
-      { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, curated: null }, lookups,
+      { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, closestCompanionArcsec: null, curated: null }, lookups,
     );
     if (resolved.via === 'none') continue;
     const s = resolved.value;
@@ -52,5 +90,8 @@ export function buildManifestIndex(
       hasPm: s.srcPmraMasyr !== null && s.srcPmdecMasyr !== null,
     });
   }
-  return { hipToGaia, stars };
+  return {
+    hipToGaia, hds: { bySource: hdBySource, bySourcelessHip: hdBySourcelessHip }, stars,
+    designations: { bySource: designationsBySource, byHip: designationsByHip },
+  };
 }

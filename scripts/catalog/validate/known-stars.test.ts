@@ -11,8 +11,7 @@ import {
   CATALOG_MANIFEST_FILENAME,
   encodeAmpUnits,
   encodePeriodUnits,
-  MULTIPLICITY_RESOLVED,
-  MULTIPLICITY_SINGLE,
+  MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
   VAR_TYPE_ECLIPSING,
   VAR_TYPE_OTHER,
@@ -154,7 +153,6 @@ interface MultiplesRow {
   gaiaSourceId: string | null;
   absmag: number | null;
   spect: string;
-  name: string;
   periodDays: number | null;  // P_days column (ORB6 / Gaia NSS orbital period)
 }
 
@@ -293,7 +291,6 @@ function loadMultiplesIndexSync(): Map<string, MultiplesRow[]> {
       gaiaSourceId: r.gaiaSourceId,
       absmag: r.absmag,
       spect: r.spect.trim(),
-      name: r.name.trim(),
       periodDays: r.pDays,
     };
     const bucket = idx.get(wdsId);
@@ -661,7 +658,7 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(r!.multiplicityStatus).toBe(MULTIPLICITY_UNRESOLVED);
     });
 
-    it('Almach (HIP 9640, γ And multiple) pins resolved', () => {
+    it('Almach A (HIP 9640) pins resolved: A,BC has moved together since 1777, whatever its WDS flag says', () => {
       const r = lookupByHip(catalog, 9640);
       expect(r).not.toBeNull();
       expect(r!.multiplicityStatus).toBe(MULTIPLICITY_RESOLVED);

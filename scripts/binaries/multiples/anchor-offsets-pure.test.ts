@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import { wdsPair } from '../../wds/wds-fixture';
 import { componentKey } from '../component-tokens-pure';
+import { mscLookup } from '../load/load-fixture';
 import { mscPairKey, type MscLookup, type MscPairMags } from '../load/msc-pure';
-import type { OpticalVia } from '../optical/optical-tiers-pure';
+import { judged } from '../optical/evidence-fixture';
+import type { Judgement } from '../optical/witnesses-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { decomposed } from '../resolve/resolve-fixture';
 import { addSiblingEdge, computeAnchorOffsets, photocentreOffsets, type SiblingAdj } from './anchor-offsets-pure';
@@ -15,22 +17,19 @@ type Spec = readonly [components: string, rho: number | null, theta: number | nu
 type Mags = readonly [number | null, number | null];
 
 function msc(pairMags: Record<string, MscPairMags> = {}): MscLookup {
-  return {
-    orbitsByPair: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0,
-    pairMags: new Map(Object.entries(pairMags).map(([k, v]) => [k as ReturnType<typeof mscPairKey>, v])),
-  };
+  return mscLookup({ pairMags: new Map(Object.entries(pairMags).map(([k, v]) => [k as ReturnType<typeof mscPairKey>, v])) });
 }
 
 function system(specs: readonly Spec[], mags: Record<string, Mags> = {}, wdsId = W) {
   const pairs: DecomposedPair[] = [];
-  const optical = new Map<DecomposedPair, OpticalVia>();
+  const optical = new Map<DecomposedPair, Judgement>();
   for (const [components, rho, theta, kept] of specs) {
     const [magPri, magSec] = mags[components] ?? [4.0, 6.0];
     const p = decomposed(wdsPair({ wdsId, components, rhoLast: rho, thetaLast: theta, magPri, magSec }), {
       primary: { resolveVia: 'unresolved' }, secondary: { resolveVia: 'unresolved' },
     });
     pairs.push(p);
-    optical.set(p, kept ? 'wds_notes_kept' : 'wds_notes_rejected');
+    optical.set(p, judged(kept ? 'wds_flag_kept' : 'wds_flag_rejected'));
   }
   return { pairs, optical };
 }

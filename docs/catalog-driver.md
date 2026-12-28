@@ -332,7 +332,7 @@ so attaching one another record holds would cost that record its key. The claim
 set is the spine's after the label merge and grows as each group is admitted,
 so an earlier addition blocks a later one exactly as a spine row does. That
 lands its records under four reasons — `hd_link_gap` 54,813 · `hd_omitted` 5,063 ·
-`hip_omitted` 425 · `cns5_census` 3,352 — and ledgers **<!-- count:membership-manifest/membership.component -->283<!-- /count -->** groups as
+`hip_omitted` 425 · `cns5_census` 3,352 — and ledgers **<!-- count:membership-manifest/membership.component -->339<!-- /count -->** groups as
 `component:<anchor>`, not as records. They are not the ~90 bright-double
 secondaries above, which reach the manifest as HD-addition records or as second
 HD numbers on spine TYCs: five are the second of such a pair with neither
@@ -446,17 +446,18 @@ connects, and only the spine says which entry is the HIP's record. The
 primaries disagree with it there: IV/25 gives the HD to the other entry on 451
 (a one-off measurement over the uncorrected spine, 2026-11-14, not
 regenerated), while over the
-corrected rows Gaia's two cross-matches put the HIP's source on the spine's
-entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->4,603<!-- /count -->, on the other entry for the <!-- count:membership-manifest/membership.merge.pair.moves -->169<!-- /count --> the rule moves (plus the
-one move onto another record, and the <!-- count:membership-manifest/membership.merge.pair.review.gate-refused -->0<!-- /count --> the binding gates and <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->0<!-- /count --> SIMBAD contradict that no disposition settles yet, below), and on no
-single entry for the rest. Where Gaia cross-matches the HIP to no source at
-all, HIP2's position confirms the spine's entry for <!-- count:membership-manifest/membership.merge.pair.position.confirmed -->988<!-- /count --> and moves
-<!-- count:membership-manifest/membership.merge.pair.position.moves -->44<!-- /count --> records onto the other. The rule (the owner's, 2026-11-14, extended
-2026-11-17): **Gaia decides, else HIP2's position, else review** — the entry
-the HIP's own Gaia source sits on takes the HIP and its HD, or where Gaia
-names no source, the one entry HIP2's position falls on; with no such entry,
-or where the binding gates or SIMBAD's TYC→HD cross-identification contradict
-the move, the row is queued and the spine's choice ships meanwhile
+corrected rows HIP2's carried position falls on the spine's entry alone for
+<!-- count:membership-manifest/membership.merge.pair.hip2.confirmed -->5,634<!-- /count --> and on the other entry alone for the
+<!-- count:membership-manifest/membership.merge.pair.hip2.moves -->300<!-- /count --> the rule moves (plus the one move onto another record).
+Where the position names no single entry, Gaia's two cross-matches put the
+HIP's source on the spine's entry for <!-- count:membership-manifest/membership.merge.pair.confirmed -->1<!-- /count -->, on the other entry for the
+<!-- count:membership-manifest/membership.merge.pair.moves -->1<!-- /count --> the rule moves (and the <!-- count:membership-manifest/membership.merge.pair.review.gate-refused -->0<!-- /count --> the binding gates and <!-- count:membership-manifest/membership.merge.pair.review.simbad-refused-move -->0<!-- /count --> SIMBAD contradict that no
+disposition settles yet, below), and on no single entry for the rest. The
+rule (the owner's, 2026-11-14, reordered 2026-12-13): **HIP2's position
+decides, else Gaia, else review** — the one entry HIP2's position falls on
+takes the HIP and its HD, or where it names none, the entry the HIP's own
+Gaia source sits on; with no such entry, or where the binding gates or
+SIMBAD's TYC→HD cross-identification contradict the move, the row is queued and the spine's choice ships meanwhile
 ([The pair rule](/scripts/catalog/membership/merge-derivation/README.md#connected-is-not-unique--the-pair-rule)).
 The cells a primary fills where the spine row leaves them empty, and the filled
 cells a primary's link fills with other values, are on the same surface. `build:membership` applies the pair rule
@@ -469,10 +470,10 @@ measures the rest in a shadow that moves no row, and writes
 
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
-| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — the merge decision, the correction key (`spine-corrections.tsv`), and the label merge's backstop where the overlay asserts nothing (hip <!-- count:membership-manifest/labelSpineOnly.hip -->18,498<!-- /count --> · hd <!-- count:membership-manifest/labelSpineOnly.hd -->12,699<!-- /count --> · hr <!-- count:membership-manifest/labelSpineOnly.hr -->1,697<!-- /count --> · gl <!-- count:membership-manifest/labelSpineOnly.gl -->1,222<!-- /count --> rows, `labelSpineOnly`); gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs); `build:astrometry-request` (spine TYCs narrow the cross-walk; the derivation's candidates) | the link graph above, seeded one row per Tycho-2 star / I/239 HIP / CNS5 entry the way the additions already are ([The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission)), the pair rule above, and every row of `merge-divergence.tsv` settled by a coded rule in lineage, queued for review, or a ledgered manifest change | `stellata-hooj.17.2` (the shadow and its ledger) → `stellata-hooj.17.11` (the switch) |
-| `flam` | merge backstop (<!-- count:membership-manifest/labelSpineOnly.flam -->692<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
+| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — the merge decision, the correction key (`spine-corrections.tsv`), and the label merge's backstop where the overlay asserts nothing (hip <!-- count:membership-manifest/labelSpineOnly.hip -->18,426<!-- /count --> · hd <!-- count:membership-manifest/labelSpineOnly.hd -->12,712<!-- /count --> · hr <!-- count:membership-manifest/labelSpineOnly.hr -->1,697<!-- /count --> · gl <!-- count:membership-manifest/labelSpineOnly.gl -->1,221<!-- /count --> rows, `labelSpineOnly`); gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs); `build:astrometry-request` (spine TYCs narrow the cross-walk; the derivation's candidates) | the link graph above, seeded one row per Tycho-2 star / I/239 HIP / CNS5 entry the way the additions already are ([The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission)), the pair rule above, and every row of `merge-divergence.tsv` settled by a coded rule in lineage, queued for review, or a ledgered manifest change | `stellata-hooj.17.2` (the shadow and its ledger) → `stellata-hooj.17.11` (the switch) |
+| `flam` | merge backstop (<!-- count:membership-manifest/labelSpineOnly.flam -->691<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
-| `proper` | the `Sol` sentinel (`isSol` in the spine, manifest and derivation codecs and in `readStars`); copied to the manifest; companion promotion's name fallback and collocated-double probe (`readStars`' `printedName`). **Naming reads none of it — `17.3.2` landed** | Sol → the generator emits its one row. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)). Companions → `stellata-hooj.17.14` | `stellata-hooj.17.11.4` (Sol), `stellata-hooj.17.14` |
+| `proper` | the `Sol` sentinel (`isSol` in the spine, manifest and derivation codecs and in `readStars`); copied to the manifest; companion promotion's collocated-double probe (`readStars`' `printedName`). **Naming reads none of it — `17.3.2` landed** | Sol → the generator emits its one row. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)). Companions → `stellata-hooj.17.14` | `stellata-hooj.17.11.4` (Sol), `stellata-hooj.17.14` |
 | `gaia_source_id` | **none — `17.6` landed.** `derivationOutcome` replaced `derivedVsFrozen`; `differs` / `unreached` collapsed into `bound` / `refused`; the disposition file dropped its `frozen_source_id` column and became a standing overlay keyed on the record, authoritative wherever it keys; the collision keeper rule withholds from both rows | the membership stage's `binding.*`, `admit.*.<class>` and `disposition.*` codes, plus `disposition.asserted` — the <!-- count:membership-manifest/membership.disposition.asserted -->31<!-- /count --> ids no committed source proposes, shipping on a cited basis | `stellata-hooj.17.6` ✓ |
 | `mag` | **none — `17.6` landed.** `spineBrightRows` / `spineBrightRowsWithoutOverlayEntry` re-keyed onto the printed-V cascade the binding gate already weighs each row against, reproducing 178 / 114 exactly (Sol named directly, having no gate evidence) | — | `stellata-hooj.17.6` ✓ |
 | `ra` `dec` `dist` `ci` `spect` `rv` `pm_ra` `pm_dec`, six `*_src` | none | none | `stellata-hooj.17.7` |
@@ -564,7 +565,7 @@ coded settlements and review queues of `data/membership/merge-divergence.tsv`.
 
 **The licence does not leave with the spine.** `scripts/binaries/build-binaries.ts`
 Stages 1 and 3 parse `data/athyg/athyg_33_classic_ids.csv` on the `build:binaries`
-path — Stage 1's identifier indices and Stage 3's `athyg_position`
+path — Stage 1's magnitude gate and Stage 3's `athyg_position`
 fallback; Stage 2 binds through the membership manifest — so `multiples.tsv` and every companion built from it inherit
 CC-BY-SA-4.0 through the CSV whatever `17.7` deletes. Severing that read is
 `17.9`, and `17.7` depends on it: the licence is restated once, after the
@@ -660,6 +661,18 @@ tier**: every cascade below is sourced first-hand end to end, and
 `SPINE_PRINTED_COLUMNS` has no build consumer — the spine is read for its
 identifier and binding cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
 
+**One order per measured quantity, for both pipelines.** Position, parallax,
+proper motion, V, B−V and spectral type each have one ranking function, and
+`build:catalog` and `build:binaries` both call it: `resolveDirection`,
+`resolveParallax`, `resolvePmRescue`, `resolveVMagnitude`,
+`resolveColourIndex`, `resolveSpectralInfo`. Radial velocity is read by the
+catalogue alone. A step only binaries takes is declared with its reason beside
+the call that takes it: [Stage 3](/scripts/binaries/astrometry/README.md#the-binaries-only-steps)
+for astrometry, [Photometry](/scripts/binaries/multiples/README.md#photometry),
+[The spectral-type cascade](/scripts/binaries/components/README.md#the-spectral-type-cascade).
+`tests/source-ranking.test.ts` fails when a module of either pipeline reads
+one quantity from two sources and is not on its list of reasons.
+
 The bright and no-Gaia rescue tiers are **condition-driven, not
 magnitude-bound**. Membership-wise both are spine rows; the tiers
 select per-field sourcing. Struck-through tiers are the printed cells
@@ -668,8 +681,8 @@ being retired; the tier after each is its replacement:
 | Field | Cascade (first hit wins) |
 |---|---|
 | direction / xyz | SHIPPED — Gaia DR3 5p → HIP2 → Tycho-2 position, PM-propagated to J2016 from its per-star, per-coordinate mean epochs (record's own TYC) → CNS5 astrometry, from the row's own `pos_epoch` (GJ) → SIMBAD coordinates (bibcoded, J2000) → curated (Sol) |
-| space-motion velocity | SHIPPED — PM from whichever tier direction selected (Gaia / HIP2 / Tycho-2 / CNS5 / SIMBAD) + rv; where that tier states a position but no PM, a designation-keyed rescue cascade (Tycho-2 by TYC → CNS5 by GJ → bibcoded SIMBAD, Gaia-bibcode skip rule below) supplies the tangential term, and carries that tier's position to J2016.0 as well so the two read one motion; zero where that too finds nothing |
-| distance | SHIPPED — B-J posterior → LMC kinematic → DR3 parallax inversion (in-tree pull) → HIP2 parallax (own HIP, above an S/N floor) → CNS5 parallax → Gliese `V/70A` printed trigonometric parallax → SIMBAD `plx_value` (bibcoded) → a bound sibling's clean DR3 parallax → curated (Sol); no owned parallax is a [§ 6](#6-parity--the-gate-on-any-membership-change) ledger drop — ~~spine printed~~ |
+| space-motion velocity | SHIPPED — PM from whichever tier direction selected (Gaia / HIP2 / Tycho-2 / CNS5 / SIMBAD) + rv; where that tier states a position but no PM, a designation-keyed rescue cascade (Tycho-2 by TYC → CNS5 by GJ → Gliese `V/70A` by GJ → bibcoded SIMBAD, Gaia-bibcode skip rule below) supplies the tangential term, and carries that tier's position to J2016.0 as well so the two read one motion; zero where that too finds nothing |
+| distance | SHIPPED — the smallest-error parallax among Gaia DR3, HIP2 (own HIP, above an S/N floor) and Gliese `V/70A` trigonometric ([The smallest error wins](/scripts/catalog/distance/parallax/README.md#the-smallest-error-wins)); where Gaia wins it, the B-J posterior, else LMC kinematic, else the inversion → CNS5 parallax, ahead of `V/70A` where neither Gaia nor HIP2 measures → SIMBAD `plx_value` (bibcoded) → a bound sibling's clean DR3 parallax → `V/70A` photometric estimate → curated (Sol); no owned parallax is a [§ 6](#6-parity--the-gate-on-any-membership-change) ledger drop — ~~spine printed~~ |
 | V magnitude | SHIPPED — [Riello 2021](/data/papers/index.md#riello2021) transform V = G − f(BP−RP) inside validity → printed HIP V (`I/239` Vmag) → Tycho-2 V = VT − 0.090(BT−VT) ([ESA 1997](/data/papers/index.md#esa1997)) → Gliese `V/70A` printed `Vmag` → curated (Sol). **No SIMBAD flux tier**: Gliese reaches every row Tycho-2 misses, and SIMBAD publishes no `V` flux at all for the nine it would have been asked for |
 | absmag | always derived from (V, distance) + build-time de-extinction — one code path, no tabulated absmag |
 | ci (B−V) | Gaia Table-5.9 relation, BP−RP ≤ 1.75 → printed `I/239` B−V (HIP) → GSPC synthetic B−V (BP−RP ≤ 3.0, a **measured** bound — see the ci bullet) → intrinsic spectral-class colour → solar — ~~spine `ci`~~ |
@@ -841,8 +854,9 @@ Measured exposure and expected coverage (2026-08-14; pins in
   matches the SIMBAD value to the digit on **253** — reading the printed cell
   back in and taking a DR2-bibcoded tier are the same number under different
   labels. CNS5 is no escape: 87% of its proper motions cite a Gaia release
-  too. The cost is stated rather than hidden — 13 rows stay static, Gl 1245A
-  (4.69 pc) and Gl 791.2 (7.47 pc) the nearest. Tycho-2 carries the cohort
+  too. The Gliese `V/70A` tier moves the rows whose GJ it holds, Gl 1245A
+  (4.69 pc) and Gl 791.2 (7.47 pc) among them, on a ground-based motion no
+  Gaia release stands behind. Tycho-2 carries the cohort
   instead, and its ~90-yr baseline on an unresolved pair measures the light
   centre's mean motion, which is nearer the systemic motion than a converged
   short-baseline fit would be. Full detail:
@@ -871,11 +885,9 @@ Measured exposure and expected coverage (2026-08-14; pins in
   implementation and recorded in
   `scripts/catalog/distance/parallax/README.md`:
 
-  1. *Order.* Gaia leads. This section put HIP2 above the inversion, which
-     was right while that tier served only the Gaia-saturated bright set;
-     re-keyed onto the record's own HIP it governs ~2,600 records and that
-     order would hand 115 of them to 1991 Hipparcos over a converged DR3
-     fit. The direction cascade already answers this.
+  1. *Order.* The smallest stated error wins among Gaia DR3, HIP2 and
+     `V/70A`. No catalogue leads by name: a Gaia fit of an unmodelled binary
+     states a large error, and Hipparcos then measures the star better.
   2. *HIP2 needs a quality gate.* Ungated it puts 19 rows past 1,000 pc
      and one at 25,000 pc off a parallax of S/N 0.11 — the catastrophic
      inversion `stellata-uadc.28` reports. The floor sits at S/N 1, where
@@ -908,9 +920,9 @@ Measured exposure and expected coverage (2026-08-14; pins in
   returning through a courier (σ Ori Aa's 328.947368 pc is 3.0400000 mas,
   the refused HIP2 number to eight significant figures). Promotion now
   refuses a parked record, and the tier supplies an owned distance where
-  a bound sibling carries a clean DR3 fit: σ Ori ships at HIP 26551 D's
-  404.1 ± 10.2 pc, against an orbital parallax of 387.5 ± 1.3 pc
-  ([Schaefer 2016](/data/papers/index.md#schaefer2016)) agreeing at 1.62 σ. Of the 44 parked rows multiples.tsv
+  a bound sibling carries a clean DR3 fit: the tier lends σ Ori HIP 26551 D's
+  zero-point-corrected 399.1 ± 9.9 pc, against an orbital parallax of 387.5 ± 1.3 pc
+  ([Schaefer 2016](/data/papers/index.md#schaefer2016)) agreeing at 1.16 σ. Of the 44 parked rows multiples.tsv
   covers, 15 have a sibling carrying its own source_id and 8 rescue; the
   other 7 have a sibling the anchor gate refuses on RUWE or a blended
   image. The astrometry request was widened to cover those siblings — they
@@ -1199,8 +1211,9 @@ or absence column is not a component attribution:
 - I/239's HD for a HIP is the same trap: Hipparcos resolved a close pair as one
   star, so its HD is whichever component the blended entry printed.
 
-**Query SIMBAD live** (`simbad.cds.unistra.fr/simbad/sim-tap/sync`, ADQL over
-`basic JOIN ident`) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
+**Query SIMBAD live** (ADQL over `basic JOIN ident`, through
+[the TAP backend](/scripts/refresh/pull/README.md#the-tap-backend), which falls
+back to its mirrors) before acting on IV/25, IV/27A, I/239 or V/50 alone — one
 printed catalogue is not a witness for an identifier attribution. `ORDER BY`
 rejects a qualified column name there.
 

@@ -95,9 +95,10 @@ in an unconverted stage: `reason-codes.test.ts` fails it
   merge-base copy of the list does not hold, so a code a branch adds takes
   the release current when it lands, however many releases the branch
   outlives) — and its status — `live`,
-  `retired` (with
-  the version that retired it) or `historical`, declared beside the code as
-  a closed union. Historical codes carry legacy causes and are never mapped
+  `retired` or `historical`, declared beside the code as
+  a closed union. A retired code's `retired_in` is read as `first_version`
+  is: the merge-base copy's where it states one, else the release current
+  when the retirement lands, so no declaration states a version. Historical codes carry legacy causes and are never mapped
   onto live ones.
 - An **admission code** (`admissionCode`) names why an object entered the
   registry — a `mint` or `reinstate` event's code, a minted row's `route` —

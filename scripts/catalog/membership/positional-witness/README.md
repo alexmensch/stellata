@@ -5,8 +5,7 @@ position is brought to the entry's own epoch and equinox, and each entry's
 separation from it is tested against the source's tolerance. One helper for
 both settling surfaces — the unlinked GJ cells of
 `data/membership/merge-divergence.tsv`, which the merge derivation settles
-with it, and the pair rule, whose second step it is where Gaia cross-matches a
-HIP to no source
+with it, and the pair rule, whose first step it is
 ([Connected is not unique](../merge-derivation/README.md#connected-is-not-unique--the-pair-rule))
 — and, through the same Hipparcos tolerance, whether a HIP's position names
 one Gaia source: the binding derivation's identity witness
@@ -60,7 +59,8 @@ those 1,046 lacks one.
 **V/70A** (`witnessV70a`) — the GJ cell's B1950 position, carried by its own
 total proper motion and position angle from B1950.0 to the entry's epoch in
 the B1950 frame, then precessed to J2000 with the IAU 1976 angles
-(`/src/astro-core/precession.ts`). The entry's place is its mean position at
+(`/src/astro-core/precession.ts`), through `v70aPositionAt`
+(`../../gliese-astrometry-pure.ts`). The entry's place is its mean position at
 J2000, or its observed cell at that cell's own epochs where it has no mean
 solution or the mean solution is a photocentre. The FK4 → FK5 frame terms (the E-terms of
 aberration, ≤ 0.34″, and the FK4 equinox offset, ~0.5″) are left out: they

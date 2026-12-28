@@ -1,18 +1,41 @@
 // The multiples.tsv record and its closed value sets, apart from the file's codec. See README.md#files-in-this-area.
 
-import { isComponentToken } from './component-tokens-pure';
+import { isComponentToken, primaryLine } from './component-tokens-pure';
 
-export const MULTIPLES_SOURCES = ['athyg', 'wds', 'simbad'] as const;
 export const RESOLVE_VIA = [
-  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
+  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
-  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'athyg_position', 'unresolved', 'system_inherited',
+  'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'gaia_2p', 'tycho2', 'cns5', 'simbad', 'athyg_position', 'unresolved',
+  'system_inherited',
 ] as const;
 export const ORBIT_VIA = ['orb6', 'gaia_nss', 'orb6_spectroscopic', 'msc', 'none'] as const;
-export const SPECT_VIA = ['curated', 'simbad', 'msc', 'athyg', 'none'] as const;
-export const PHOTOMETRY_VIA = ['athyg_own', 'athyg_system_inherited', 'gaia_photometry', 'none'] as const;
+/** The spectral-type source (components/README.md#the-spectral-type-cascade). A
+ *  `_shared` type was found through a Gaia source another star of the system
+ *  holds too, so it is the system's; an ESP-ELS one is a class letter alone. */
+export const SPECT_VIA = [
+  'curated', 'simbad', 'msc', 'curated_hip', 'simbad_source', 'simbad_source_shared', 'simbad_hip',
+  'simbad_gj', 'simbad_gj_shared', 'simbad_tyc', 'simbad_tyc_shared', 'gspspec', 'gspspec_shared', 'none',
+] as const;
+/** Whose light the type was read off: a `system` type repeats the blend's on
+ *  every component. */
+export const SPECT_VIA_DESCRIBES = {
+  curated: 'component', simbad: 'component', msc: 'component', curated_hip: 'component',
+  simbad_source: 'component', simbad_hip: 'component', simbad_gj: 'component', simbad_tyc: 'component', gspspec: 'component',
+  simbad_source_shared: 'system', simbad_gj_shared: 'system', simbad_tyc_shared: 'system', gspspec_shared: 'system',
+  none: null,
+} as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
+/** The V source: the shared order's tiers, or the pair primary's light (multiples/README.md#photometry). */
+export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'system_inherited', 'none'] as const;
+/** Whether the row's magnitude is the component's own, not its system's and not absent. */
+export const PHOTOMETRY_VIA_IS_OWN = {
+  gaia_riello: true, printed_hip: true, tycho2: true, gliese: true, system_inherited: false, none: false,
+} as const satisfies Record<(typeof PHOTOMETRY_VIA)[number], boolean>;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
+/** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
+export const Q_VIA = [
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none',
+] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 
 export type ResolveVia = (typeof RESOLVE_VIA)[number];
@@ -24,7 +47,7 @@ export type OrbitVia = (typeof ORBIT_VIA)[number];
 
 /** `hasElements`: the route selected orbital elements. `regime`: the legacy
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
- *  `estimatedElements`: Stage 6 backfills q, a circular ω and a Kepler a; a
+ *  `estimatedElements`: Stage 6 fills the ⅓ default q, a circular ω and a Kepler a; a
  *  visual orbit gets only a Kepler a in place of an overweight one:
  *  multiples/README.md#what-each-column-carries */
 export const ORBIT_VIA_PROPERTIES = {
@@ -61,6 +84,19 @@ export function inheritedFrom(from: string, how: InheritanceKind): IdOrigin {
   return Object.freeze({ kind: 'inherited', from, how });
 }
 
+/** Whether a copy of each kind names a star other than its donor's: a letter smear is one star, a parent's is its primary line's alone. */
+const COPIES_ANOTHER_STAR: Record<InheritanceKind, (from: string, token: string) => boolean> = {
+  blend: () => true,
+  partner: () => true,
+  letter: () => false,
+  parent: (from, token) => !primaryLine(from, token),
+};
+
+/** `token` carries a marked copy of another star's identifier: it is a second star, not that one. */
+export function copiesAnotherStar(origin: IdOrigin | null, token: string): boolean {
+  return origin?.kind === 'inherited' && COPIES_ANOTHER_STAR[origin.how](origin.from, token);
+}
+
 /** `own`, or `<how>:<from>` (`blend:A`, `letter:Aa`). */
 export function formatIdOrigin(origin: IdOrigin): string {
   return origin.kind === 'own' ? 'own' : `${origin.how}:${origin.from}`;
@@ -76,6 +112,7 @@ export function parseIdOrigin(cell: string): IdOrigin | null {
 }
 
 export type SpectVia = (typeof SPECT_VIA)[number];
+export type QVia = (typeof Q_VIA)[number];
 export type PhotometryVia = (typeof PHOTOMETRY_VIA)[number];
 export type OrbitRole = (typeof ORBIT_ROLES)[number];
 
@@ -112,14 +149,13 @@ export interface MultiplesRecordFields {
   absmag: number | null;
   ci: number | null;
   spect: string;
-  name: string;
-  source: (typeof MULTIPLES_SOURCES)[number];
   regime: number;
   astrometryVia: AstrometryVia;
   orbitVia: OrbitVia;
   spectVia: SpectVia;
   photometryVia: PhotometryVia;
   aVia: (typeof A_VIA)[number];
+  qVia: QVia;
   orbitRole: OrbitRole;
   pDays: number | null;
   tJd: number | null;

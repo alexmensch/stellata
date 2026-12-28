@@ -57,7 +57,7 @@ Each has its own README.
   half-turn, does not.
 - `astronomy-constants.ts` (+ test) — `AU_PER_PC` / `AU_PC` / `AU_KM` /
   `KM_PC` / `R_SUN_PC` / `SUN_ABSMAG_V` / `MIN_PHYSICAL_RADIUS_R_SUN` /
-  `DEG_TO_RAD` / `RAD_TO_DEG` / `ARCSEC_PER_DEG` / `ARCSEC_TO_RAD` / `MAS_TO_RAD` / `J2000_JD` / `J2000_OBLIQUITY_RAD` /
+  `DEG_TO_RAD` / `RAD_TO_DEG` / `ARCSEC_PER_DEG` / `ARCSEC_TO_RAD` / `MAS_TO_RAD` / `J2000_JD` / `J2000_JYEAR` / `J2000_OBLIQUITY_RAD` /
   `HIPPARCOS_EPOCH_JYEAR` / `DAYS_PER_JULIAN_YEAR` / `SECONDS_PER_DAY` / `KM_S_PER_AU_YR` / `LIGHT_TIME_PER_AU_S` /
   `RA_HOURS_TO_DEG`.
   Canonical values, one definition each, so client / build-script /
@@ -77,13 +77,18 @@ Each has its own README.
   so it stays a unit vector through the poles. `unitVectorFromRaDec` is
   the `u` component alone and `raDecFromUnitVector` its inverse (ra
   wrapped to [0, 360)); `SkyPosition` is the `{raDeg, decDeg}` pair both
-  sides speak. `offsetDirection(pos, eastRad, northRad)` moves a
+  sides speak. `alongBasis(basis, radial, east, north)` is the one
+  composition of a vector from its basis components (space velocity,
+  companion offsets, orbit projection, a motion vector), and `dot` reads a
+  component back off an axis. `offsetDirection(pos, eastRad, northRad)` moves a
   direction by an east / north offset: linear along the tangent
   basis and renormalised (the gnomonic projection's inverse, so an offset
   `t` lands at angle `atan t`), exact in cos δ and stable through the
   poles. `directionAtEpoch` is the one proper-motion propagation, that
   move by μ·Δt, taking a `ProperMotion` whose μ_α* is already cos
   δ-applied; either component missing returns the position unmoved.
+  `StatedProperMotion` is one with both components, as the binaries and WDS
+  rows spell it.
   <a id="proper-motion-accuracy"></a>Its accuracy budget: no radial
   velocity, so perspective acceleration (≤0.15″ worst case) is omitted, and
   under 0.002″ error at Barnard's-scale proper motion over the 24.75-yr
@@ -161,7 +166,9 @@ Each has its own README.
     polynomials: right for the 125 years back to B1875, arcminutes off at
     the model clock's bounds. `besselianEpochToJd`'s Julian sibling,
     `jdOfJulianYear`, and its inverse `julianYearOfJd` are the one spelling
-    of a Julian epoch year as a JD and back.
+    of a Julian epoch year as a JD and back. `positionAngleToJ2000` turns a
+    position angle measured from the north of date (WDS states its θ so) to
+    J2000's: up to 1° since 1830 at the equator, over 10° at dec 85.
   - **[Vondrák 2011](/data/papers/index.md#vondrak2011)** — `longTermEclipticPole` /
     `longTermEquatorPole` / `longTermEquinox` and the two frames they
     build (`longTermEclipticRotationFromJ2000`,

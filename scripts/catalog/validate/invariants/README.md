@@ -70,10 +70,15 @@ The rule's test recomputes the rows from `public/` and:
 3. pins the file's row count with `toBe(N)`. A change that removes one
    violation and adds another moves no count but fails on step 1.
 
-A fix only ever strikes rows. A row is added only by a change that widens
-what the rule can see — a deeper pull, new WDS rows, a check extended to a
-case it missed — and that change says so; a widened sweep finding more is new
-coverage, not a regression.
+A fix only ever strikes rows. A row is added only by a change that:
+
+- widens what the rule can see — a deeper pull, new WDS rows, a check
+  extended to a case it missed. A widened sweep finding more is new coverage,
+  not a regression; or
+- moves stars onto better measurements, so a pair crosses its allowance or is
+  newly drawn.
+
+Either way its PR says how many rows it adds and why.
 
 The file is the review surface: a diff to it names every row a change fixed
 or broke. A count says a number moved; the file says which rows moved it,
@@ -115,7 +120,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->27<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->25<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -236,7 +241,7 @@ one space velocity, plus orbital motion.
 - **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
   `anchor-unplaced` stay as tripwires. Coherence's
   `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,206<!-- /count -->
+  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,015<!-- /count -->
   members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.

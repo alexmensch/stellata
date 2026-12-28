@@ -5,12 +5,13 @@
 import { directionAtEpoch, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pUnreliable, gaiaHas5pSolution } from './gaia-distrust';
 import { type VelocityVia } from './velocity';
-import { HIPPARCOS_EPOCH_JYEAR } from '../../../src/astro-core/astronomy-constants';
+import { HIPPARCOS_EPOCH_JYEAR, J2000_JYEAR } from '../../../src/astro-core/astronomy-constants';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef, GroupRowRef } from '../../util/sources/row-ref-pure';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from './gaia-calibration/calibrated-row-pure';
 import type { Hip2AstrometryRow } from '../sources/hip2-source';
 import {
   lookupCns5Astrometry,
@@ -24,8 +25,11 @@ export const HIP2_REF_EPOCH = HIPPARCOS_EPOCH_JYEAR;
 /** SIMBAD states `basic.ra` / `basic.dec` at J2000.0 whatever epoch the
  *  citation measured them at. The pull carries no epoch column, so this is
  *  measured rather than assumed — README.md#direction-resolution. */
-export const SIMBAD_REF_EPOCH = 2000.0;
+export const SIMBAD_REF_EPOCH = J2000_JYEAR;
 export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
+/** HIP2's proper motion displaces a disagreeing Gaia one only on a star with a
+ *  companion this close: README.md#the-close-companion-gate. */
+export const HIP2_COMPANION_SEPARATION_ARCSEC = 5.0;
 
 /** The reference datasets this cascade routes between. It is not their only
  *  reader — `gaiaAstrometry` also carries the photometry the V and ci cascades
@@ -34,7 +38,7 @@ export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
  *  them, and the bundle is named for the cascade that ROUTES on it rather than
  *  for sole ownership. */
 export interface DirectionSources {
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   hip2: Map<number, Hip2AstrometryRow>;
   /** Every source with an NSS two-body orbit, to its row. */
   nss: ReadonlyMap<string, GroupRowRef<string>>;
@@ -56,6 +60,8 @@ export type DirectionLookups = {
  *  same way — one lookup per record serves both terms of the velocity. */
 export interface DirectionInputs extends SimbadRecordKeys {
   simbad: SimbadAstrometry | null;
+  /** The star's closest WDS companion; null where no pair row states a separation. */
+  closestCompanionArcsec: number | null;
   /** The record's curated solution (`../record/curated-records.ts`). */
   curated: DirectionSolution | null;
 }
@@ -168,7 +174,7 @@ function pmVelVia(
  *  membership event rather than a silent keep — the walk parks it as
  *  `no_position`. */
 export function resolveDirection(
-  { sourceId, hip, tyc, gl, simbad, curated }: DirectionInputs,
+  { sourceId, hip, tyc, gl, simbad, closestCompanionArcsec, curated }: DirectionInputs,
   sources: DirectionLookups,
 ): DirectionResolution {
   const gaia = sourceId !== null
@@ -198,7 +204,8 @@ export function resolveDirection(
     if (nss !== undefined && gaia5pUnreliable(gaia)) {
       return hit('gaia_nss_systemic', gaiaSolution(gaia), [gaia.ref, nss]);
     }
-    if (hip2 !== undefined && hip2PmDisagrees(gaia, hip2)) {
+    const closePair = closestCompanionArcsec !== null && closestCompanionArcsec <= HIP2_COMPANION_SEPARATION_ARCSEC;
+    if (closePair && hip2 !== undefined && hip2PmDisagrees(gaia, hip2)) {
       refusals.push({ tier: 'gaia_5p', reason: 'pm_disagrees_with_hip2', ref: gaia.ref });
       return hit('hip2_pm_discrepant', hip2Solution(hip2), [hip2.ref]);
     }

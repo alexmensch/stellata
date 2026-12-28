@@ -5,13 +5,14 @@ import {
   decodeLineageLine, lineageLineCode, paramsOf, stageLines,
   type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { outcomeCode, refusalCode, retired, stageCodes } from '../lineage/reason-codes/reason-codes-pure';
+import { enumParam } from '../lineage/reason-codes/code-params-pure';
+import { outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from '../lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { DirectionResolution, DirectionVia, Tycho2SolutionKind } from './direction-cascade';
 import { isGaiaCatalogueBibcode } from './gaia-distrust';
-import type { ParallaxResolution, ParallaxTier } from './parallax/parallax-cascade';
+import { PARALLAX_TIERS, type ParallaxResolution, type ParallaxTier } from './parallax/parallax-cascade';
 import {
-  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord,
+  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord, type RefusedRecord,
 } from './parallax/parked-ledger-pure';
 import {
   recordIdentifiersOf, recordKeyCells, type IdentityCells, type RecordIdentifiers,
@@ -39,6 +40,7 @@ const PARALLAX_BRANCHES = {
 type ParallaxRefusalReason = ParallaxResolution['refusals'][number]['reason'];
 const PARALLAX_REFUSAL_BRANCHES = {
   below_sn_floor: 'parallax.refused.below-sn-floor',
+  larger_error: 'parallax.refused.larger-error',
   gaia_release: 'parallax.refused.gaia-release',
   hipparcos2: 'parallax.refused.hipparcos2',
 } as const satisfies Record<ParallaxRefusalReason, string>;
@@ -69,6 +71,7 @@ const DIRECTION_REFUSAL_BRANCHES = {
 export const PM_RESCUE_BRANCHES = {
   tycho2: 'pm-rescue.tycho2',
   cns5: 'pm-rescue.cns5',
+  gliese: 'pm-rescue.gliese',
   simbad: 'pm-rescue.simbad',
   gaia_bibcode_skipped: 'pm-rescue.none.gaia-release-refused',
   none: 'pm-rescue.none.unreached',
@@ -122,7 +125,6 @@ const VELOCITY_BRANCHES = {
 
 const PARK = 'park';
 
-const RETIRED_7_1_20 = retired('7.1.20');
 
 export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'parallax.gaia-dr3-inversion': outcomeCode('The record\'s own Gaia DR3 five-parameter parallax.'),
@@ -134,6 +136,10 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'parallax.gliese-photometric-plx': outcomeCode('V/70A\'s photometric or spectroscopic parallax estimate, the bottom tier: nothing measured reaches the record.'),
   'parallax.curated': outcomeCode('Sol: distance zero by construction.'),
   'parallax.refused.below-sn-floor': refusalCode('A tier\'s parallax is below S/N 1, indistinguishable from zero, so its inverse is undefined.'),
+  'parallax.refused.larger-error': withParams(
+    refusalCode('Another of the record\'s direct parallaxes (Gaia DR3, Hipparcos-2, V/70A trigonometric) states a smaller error.'),
+    { tier: enumParam(PARALLAX_TIERS) },
+  ),
   'parallax.refused.gaia-release': refusalCode('A courier\'s parallax cites a Gaia release on a record whose own Gaia fit is position-only, so it is the withdrawn fit returning.'),
   'parallax.refused.hipparcos2': refusalCode('A courier\'s parallax cites Hipparcos-2 on a record whose Hipparcos-2 parallax the S/N floor refused.'),
   'direction.gaia-5p': outcomeCode('The record\'s own Gaia DR3 five-parameter solution.'),
@@ -141,7 +147,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'direction.gaia-nss-systemic': outcomeCode('The record\'s Gaia DR3 solution, refitted to the centre of mass: an NSS two-body orbit and an unreliable five-parameter fit.'),
   'direction.hip2-saturated': outcomeCode('Hipparcos-2, where Gaia states no usable parallax for the record.'),
   'direction.hip2-pm-discrepant': outcomeCode('Hipparcos-2, where the Gaia proper motion disagrees with it by more than 50 mas/yr.'),
-  'direction.tycho2': outcomeCode('The record\'s own TYC in Tycho-2, which neither Gaia nor Hipparcos-2 reaches.', 'none', RETIRED_7_1_20),
+  'direction.tycho2': outcomeCode('The record\'s own TYC in Tycho-2, which neither Gaia nor Hipparcos-2 reaches.', 'none', RETIRED),
   'direction.tycho2.mean': outcomeCode('The record\'s own TYC in Tycho-2\'s mean solution, which neither Gaia nor Hipparcos-2 reaches.'),
   'direction.tycho2.photocentre': outcomeCode('The record\'s own TYC in Tycho-2, whose mean solution is the photocentre of a double it did not resolve.'),
   'direction.tycho2.observed': outcomeCode('The record\'s own TYC in Tycho-2, which states no mean solution, so its observed J1991.25 position.'),
@@ -152,13 +158,14 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'direction.refused.no-5p-solution': refusalCode('The Gaia solution is position-only and Hipparcos-2 covers the star.'),
   'pm-rescue.tycho2': outcomeCode('The direction tier states no proper motion; the record\'s own TYC in Tycho-2 supplies one.'),
   'pm-rescue.cns5': outcomeCode('The direction tier states no proper motion; the record\'s own GJ in CNS5 supplies one.'),
+  'pm-rescue.gliese': withParams(outcomeCode('The direction tier states no proper motion; the record\'s own star in V/70A supplies one.'), {}),
   'pm-rescue.simbad': outcomeCode('The direction tier states no proper motion; SIMBAD\'s bibcoded one supplies it.'),
-  'pm-rescue.none': outcomeCode('The direction tier states no proper motion and no rescue tier supplies one, so the record ships static.', 'none', RETIRED_7_1_20),
+  'pm-rescue.none': outcomeCode('The direction tier states no proper motion and no rescue tier supplies one, so the record ships static.', 'none', RETIRED),
   'pm-rescue.none.gaia-release-refused': outcomeCode('The direction tier states no proper motion and the only one reaching the record cites a Gaia release on a position-only fit, so the record ships static.'),
   'pm-rescue.none.unreached': outcomeCode('The direction tier states no proper motion and no rescue tier reaches the record, so it ships static.'),
   'pm-rescue.refused.gaia-release': refusalCode('A courier\'s proper motion cites a Gaia release on a record whose own Gaia fit is position-only.'),
-  'rv.gaia-dr3': outcomeCode('Gaia DR3\'s RVS radial velocity on a record with a five-parameter solution.', 'none', RETIRED_7_1_20),
-  'rv.simbad': outcomeCode('SIMBAD\'s bibcoded radial velocity.', 'none', RETIRED_7_1_20),
+  'rv.gaia-dr3': outcomeCode('Gaia DR3\'s RVS radial velocity on a record with a five-parameter solution.', 'none', RETIRED),
+  'rv.simbad': outcomeCode('SIMBAD\'s bibcoded radial velocity.', 'none', RETIRED),
   'rv.gaia-dr3.error-le1': outcomeCode('Gaia DR3\'s RVS radial velocity on a five-parameter record, stating an error of at most 1 km/s.'),
   'rv.gaia-dr3.error-le5': outcomeCode('Gaia DR3\'s RVS radial velocity on a five-parameter record, stating an error above 1 and at most 5 km/s.'),
   'rv.gaia-dr3.error-le10': outcomeCode('Gaia DR3\'s RVS radial velocity on a five-parameter record, stating an error above 5 and at most 10 km/s.'),
@@ -242,6 +249,7 @@ export type Placement =
   | {
     readonly kind: 'deferred-to-component';
     readonly key: string;
+    readonly ids: RecordIdentifiers;
     readonly parallax: Extract<ParallaxResolution, { via: 'none' }>;
   }
   | {
@@ -399,6 +407,12 @@ export function parkedLedgerView(lines: Iterable<LineageLine>): ParkedLedgerEntr
 }
 
 export function parkedRecord(p: ParkedPlacement): ParkedRecord {
-  const refusedPlxMas = p.kind === 'parked-parallax' ? p.parallax.refusals.map((r) => r.mas) : [];
-  return { ...p.ids, reason: parkReason(p), refusedPlxMas, originKey: p.key };
+  return { ...p.ids, reason: parkReason(p), originKey: p.key };
+}
+
+/** Null where a tier placed the row, or none refused a parallax on it. */
+export function refusedRecord(p: ParkedPlacement | DeferredPlacement): RefusedRecord | null {
+  if (p.parallax.via !== 'none' || p.parallax.refusals.length === 0) return null;
+  const { gaiaSourceId, hip } = p.ids;
+  return { gaiaSourceId, hip, refusedPlxMas: p.parallax.refusals.map((r) => r.mas), originKey: p.key };
 }

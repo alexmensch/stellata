@@ -29,7 +29,7 @@ Output paths are `DATA_FILES`' (`/src/catalog-format/pipeline-outputs/`).
   per step; the two deep-population entries read the astrometry request through
   `ASTROMETRY_REQUEST` (`../gaia-request/`).
 - `magnitude.test.ts`, `deep-population.test.ts` — replies recorded from ESA
-  on 2026-11-09 formatting to lines of each committed table byte for byte
+  (magnitude on 2026-12-09, the deep population on 2026-11-09) formatting to lines of each committed table byte for byte
   (`../pull/recorded-reply.ts`), each committed table's order, the magnitude
   slices held within `GAIA_SLICE_ROWS`, and the two legs run against a faked
   transport. Replies are inline, for the reason

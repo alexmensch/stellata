@@ -29,6 +29,11 @@ same thing — single-use helpers stay with their consumer.
   list or set per map key, created on first use, in first-seen key order.
   The binaries stages' indexes and grids group through it.
 
+- `union-find-pure.ts` (+ test) — `UnionFind`: disjoint sets over strings,
+  the caller's order naming each merged set's root. The SID classes, the
+  membership admission, the binding audit's clusters and the star-to-letter
+  assignment's blend groups.
+
 - `baker_constants.py` (+ test) — `CONSTANTS`, `src/astro-core/baker-constants.json`
   loaded once: the facts the Python asset bakers share with TypeScript
   ([Baker constants](/src/astro-core/README.md#baker-constants)).

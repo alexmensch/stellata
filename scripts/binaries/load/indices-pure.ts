@@ -1,6 +1,7 @@
 // The identifier indices every later stage looks up through, and the magnitude gate on HIP-anchored Gaia bindings.
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
+import type { TycSources } from '../../catalog/parse/gaia-xmatch';
 import { gMinusVRejects } from '../../catalog/membership/binding/binding-gate-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { ComponentKey } from '../component-tokens-pure';
@@ -8,36 +9,48 @@ import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
+import type { ManifestDesignations, ManifestHds } from './manifest-stars-pure';
+import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
+import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
+import type { SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
   readonly hip: number | null;
   readonly sourceId: string;
 }
 
-/** Where Hipparcos's own record and Gaia's cross-match place a double-star entry (../resolve/README.md#a-hip-follows-its-star). */
-export interface HipparcosReference {
-  /** The CCDM letter of the component the entry's astrometry refers to. */
-  readonly letter: string;
-  /** Gaia's HIP cross-match, through the magnitude gate. */
-  readonly source: string;
-  readonly matchArcsec: number;
+/** The tables the catalogue's cascades answer from, as one bundle Stage 3 hands them. */
+export interface ValueSources {
+  readonly directions: DirectionLookups;
+  readonly gliese: GlieseIndex;
+  readonly simbadValues: SimbadValueIndex;
+}
+
+/** Hipparcos's own record of a double-star entry, and where Gaia's cross-match places it (../resolve/assignment/README.md). */
+export interface HipparcosReference extends ReferenceComponent {
+  /** Gaia's HIP cross-match, through the magnitude gate; null where it has none. */
+  readonly match: { readonly source: string; readonly arcsec: number } | null;
 }
 
 export interface IdentifierIndices {
   readonly hipToGaia: ReadonlyMap<number, string>;
-  /** Every HIP with a reference component, a gated cross-match and its distance. */
+  /** Every HIP whose entry names a reference component. */
   readonly hipparcosReference: ReadonlyMap<number, HipparcosReference>;
-  readonly tycToGaia: ReadonlyMap<string, string>;
+  readonly tycToGaia: TycSources;
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
-  readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
-  readonly hipToAthyg: ReadonlyMap<number, AthygRow>;
-  readonly tycToAthyg: ReadonlyMap<string, AthygRow>;
-  readonly srcToAthyg: ReadonlyMap<string, AthygRow>;
+  readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
+  /** Sources whose Gaia fit is curated out: absent from `srcToAstrometry`, and refused where another catalogue cites it. */
+  readonly excludedSources: ReadonlySet<string>;
   readonly hipToHip2: ReadonlyMap<number, Hip2AstrometryRow>;
   /** The membership manifest's derived, gate-passed source per HIP. */
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
+  readonly manifestHds: ManifestHds;
+  readonly manifestDesignations: ManifestDesignations;
+  readonly values: ValueSources;
   /** The CCDM identifier anchors one multiple system; WDS ids match it for
    *  most systems, which is what the `ccdm_hip` tier keys on. */
   readonly hipToCcdm: ReadonlyMap<number, string>;
@@ -111,16 +124,27 @@ export interface IndexInputs {
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
-  readonly hipReferenceComponent: ReadonlyMap<number, string>;
+  readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
-  readonly tycToGaia: ReadonlyMap<string, string>;
+  readonly manifestHds: ManifestHds;
+  readonly manifestDesignations: ManifestDesignations;
+  readonly tycho2: DirectionLookups['tycho2'];
+  readonly cns5: DirectionLookups['cns5'];
+  readonly gliese: GlieseIndex;
+  readonly simbadValues: SimbadValueIndex;
+  readonly tycToGaia: TycSources;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
-  readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
+  readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
+  readonly excludedSources: ReadonlySet<string>;
   readonly ccdm: CcdmIndex;
   readonly simbadWdsSpectra: ReadonlyMap<ComponentKey, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
   readonly athygGaiaMagRejected: readonly RejectedBinding[];
   readonly msc: MscLookup;
+}
+
+export function nssOrigins(srcToNss: ReadonlyMap<string, NssOrbitRow>): DirectionLookups['nss'] {
+  return new Map([...srcToNss].map(([sourceId, row]) => [sourceId, row.origin]));
 }
 
 /** The lookups, with the magnitude gate applied to the HIP → DR3 cross-walk
@@ -129,13 +153,7 @@ export interface IndexInputs {
  *  identifier. */
 export function buildIndices(inputs: IndexInputs): IdentifierIndices {
   const hipToAthyg = new Map<number, AthygRow>();
-  const tycToAthyg = new Map<string, AthygRow>();
-  const srcToAthyg = new Map<string, AthygRow>();
-  for (const row of inputs.athyg) {
-    if (row.hip !== null) hipToAthyg.set(row.hip, row);
-    if (row.tyc !== null) tycToAthyg.set(row.tyc, row);
-    if (row.gaia !== null) srcToAthyg.set(row.gaia, row);
-  }
+  for (const row of inputs.athyg) if (row.hip !== null) hipToAthyg.set(row.hip, row);
 
   const xwalkMagRejected: RejectedBinding[] = [];
   const hipToGaia = new Map<number, string>();
@@ -150,10 +168,10 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
   const srcToHip = new Map<string, number>();
   for (const [hip, sourceId] of hipToGaia) if (!srcToHip.has(sourceId)) srcToHip.set(sourceId, hip);
   const hipparcosReference = new Map<number, HipparcosReference>();
-  for (const [hip, letter] of inputs.hipReferenceComponent) {
+  for (const [hip, { letter, offset }] of inputs.hipReferenceComponent) {
     const source = hipToGaia.get(hip);
-    const matchArcsec = inputs.hipMatchArcsec.get(hip);
-    if (source !== undefined && matchArcsec !== undefined) hipparcosReference.set(hip, { letter, source, matchArcsec });
+    const arcsec = inputs.hipMatchArcsec.get(hip);
+    hipparcosReference.set(hip, { letter, offset, match: source !== undefined && arcsec !== undefined ? { source, arcsec } : null });
   }
 
   return {
@@ -163,11 +181,18 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     srcToHip,
     srcToNss: inputs.srcToNss,
     srcToAstrometry: inputs.srcToAstrometry,
-    hipToAthyg,
-    tycToAthyg,
-    srcToAthyg,
+    excludedSources: inputs.excludedSources,
     hipToHip2: inputs.hip2,
     hipToManifestGaia: inputs.hipToManifestGaia,
+    manifestHds: inputs.manifestHds,
+    manifestDesignations: inputs.manifestDesignations,
+    values: {
+      directions: {
+        gaiaAstrometry: inputs.srcToAstrometry, hip2: inputs.hip2, nss: nssOrigins(inputs.srcToNss), tycho2: inputs.tycho2, cns5: inputs.cns5,
+      },
+      gliese: inputs.gliese,
+      simbadValues: inputs.simbadValues,
+    },
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,
     simbadWdsSpectra: inputs.simbadWdsSpectra,

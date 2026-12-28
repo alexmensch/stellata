@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { inheritedFrom, type InheritanceKind } from '../../../binaries/multiples-record-pure';
 import { makeStar } from '../../parse/star-fixture';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { multiplesRow } from '../multiples-fixture';
-import { emptyParkedRefusals, parkedRefusals, type ParkedRefusals } from './parked-refusals';
+import { emptyRefusalIndex, refusalIndex, type RefusalIndex } from './refusal-index';
 import { isRowStar, MintedIds, resolveRowIdentity, type RowIdentity } from './row-identity';
 import { SystemIndex } from './system-index';
 
@@ -12,13 +13,13 @@ const held = makeStar({ gaiaSourceId: '300', hip: 500, originKey: 'spine:held' }
 
 function resolve(
   row: MultiplesTsvRow,
-  opts: { minted?: MintedIds; parked?: ParkedRefusals; bridges?: Map<string, string>; anchor?: typeof anchorStar } = {},
+  opts: { minted?: MintedIds; refusals?: RefusalIndex; bridges?: Map<string, string>; anchor?: typeof anchorStar } = {},
 ): RowIdentity {
   const stars = [opts.anchor ?? anchorStar, held];
   return resolveRowIdentity(row, { primaryRow: ANCHOR_ROW, star: stars[0], catalogIdx: 0 }, row.comp, `synth-06451-1643-${row.comp}`, {
     index: new SystemIndex([], stars),
     minted: opts.minted ?? new MintedIds(),
-    parked: opts.parked ?? emptyParkedRefusals(),
+    refusals: opts.refusals ?? emptyRefusalIndex(),
     synthGaiaBridges: opts.bridges ?? new Map(),
   });
 }
@@ -42,6 +43,22 @@ describe('resolveRowIdentity', () => {
     });
   });
 
+  it('mints a component carrying a marked copy of the anchor\'s ids, whatever letter the authority gives the anchor (α Psc B)', () => {
+    const lettered = makeStar({ hip: 32349, gaiaSourceId: '100', bayerComponent: 'B' });
+    expect(resolve(multiplesRow({
+      hip: 32349, hipOrigin: inheritedFrom('A', 'blend'), gaiaSourceId: '100', gaiaOrigin: inheritedFrom('A', 'blend'),
+    }), { anchor: lettered })).toMatchObject({ kind: 'new', synthetic: true, idsInheritedFromAnchor: true });
+  });
+
+  it('refuses a copy along one star\'s own line, and mints a copy of another star', () => {
+    const row = (how: InheritanceKind, from: string, comp: string) => resolve(
+      multiplesRow({ comp, gaiaSourceId: '100', gaiaOrigin: inheritedFrom(from, how) }),
+      { anchor: makeStar({ hip: 32349, gaiaSourceId: '100', bayerComponent: comp }) },
+    ).kind;
+    expect([row('letter', 'Ba', 'B'), row('parent', 'B', 'Ba')]).toEqual(['decided', 'decided']);
+    expect([row('blend', 'A', 'B'), row('partner', 'A', 'B'), row('parent', 'B', 'Bb')]).toEqual(['new', 'new', 'new']);
+  });
+
   it('adopts an earlier mint on a surviving id, or on the synthetic key', () => {
     const minted = new MintedIds();
     minted.register(7, { gaia: '400', hip: null, synth: null });
@@ -55,10 +72,10 @@ describe('resolveRowIdentity', () => {
   });
 
   it('refuses a row stating a refused parallax before the gates strip the id that finds it', () => {
-    const parked = parkedRefusals([{
-      gaiaSourceId: '100', hip: null, reason: 'refused_no_defensible_parallax', refusedPlxMas: [10], originKey: 'spine:parked',
+    const refusals = refusalIndex([{
+      gaiaSourceId: '100', hip: null, refusedPlxMas: [10], originKey: 'spine:parked',
     }]);
-    const outcome = resolve(multiplesRow({ gaiaSourceId: '100', distPc: 100 }), { parked });
+    const outcome = resolve(multiplesRow({ gaiaSourceId: '100', distPc: 100 }), { refusals });
     expect(outcome).toMatchObject({ kind: 'decided', outcome: { kind: 'dropped', reason: 'parked-record', parked: 'spine:parked' } });
   });
 

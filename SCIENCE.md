@@ -190,6 +190,11 @@ enough to see it.
   here rather than to any printed cell. It reaches every one of the
   TYC-bearing membership rows; propagating from those J2000.0 positions is
   what fixes the printed cells' unpropagated staleness (~27″ worst case).
+- **El-Badry wide binaries** (`J/MNRAS/506/2269/catalog`, the pairs whose
+  sources the binaries pipeline can bind, at `data/wide-binaries/`):
+  [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28,
+  CDS/VizieR academic use. Each Gaia pair's chance-alignment ratio, one of
+  the witnesses that decides whether a WDS pair is a real binary.
 - **Gliese third catalogue of nearby stars** (`V/70A/catalog`, whole table
   at `data/gliese/gliese_v70a.tsv`): [Gliese 1991](/data/papers/index.md#gliese1991),
   *Preliminary Version of the Third Catalogue of Nearby Stars*, CDS
@@ -282,7 +287,7 @@ enough to see it.
   enumerated cohort (the spine rows whose printed cell is non-first-order,
   plus the no-Gaia tier — the one request set still keyed on the spine rather
   than the manifest), keyed `gaia_source_id` → HIP → TYC → GJ, and committed
-  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,679<!-- /count --> rows, ~18 MB, LFS).
+  as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,652<!-- /count --> rows, ~18 MB, LFS).
   Refresh: `pnpm run refresh:simbad-values`. Fluxes come from the
   long-format `flux` table rather than the `allfluxes` view, which
   publishes no bibcode. Retrieved 2026-08-15; per-cohort coverage in
@@ -393,7 +398,7 @@ enough to see it.
       sightline. These are SKY-model predictions ([Wainscoat 1992](/data/papers/index.md#wainscoat1992)) for
       *total* starlight, so they include the resolved stars the catalogue
       draws separately — at the NGP that overlap is <!-- count:milkyway-sightlines/catalogueShareOfPoleTotalPct sig2 -->74<!-- /count --> % of the
-      light, and the check subtracts it (<!-- count:milkyway-sightlines/ngpResidual d2 -->25.29<!-- /count -->, not 23.83). The
+      light, and the check subtracts it (<!-- count:milkyway-sightlines/ngpResidual d2 -->25.28<!-- /count -->, not 23.83). The
       subtraction is only meaningful at the pole, where extinction is
       ~0.03 mag and a de-extincted catalogue sum and an observed sky model
       are commensurable.
@@ -413,8 +418,8 @@ enough to see it.
   [Bland-Hawthorn 2016](/data/papers/index.md#blandhawthorn2016)'s M_V = −21.37 is the INPUT: both components'
   density0 is solved so the proxy volumes integrate to it at the V-band
   LIGHT B/T derived from the three sources above. The two [Leinert 1998](/data/papers/index.md#leinert1998) checks
-  then disagree with it by <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.17<!-- /count --> mag
-  at the pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.397<!-- /count --> toward the centre (the model's centre sightline
+  then disagree with it by <!-- count:milkyway-sightlines/ngpResidualOverModel d2 -->1.26<!-- /count --> mag
+  at the pole and <!-- count:milkyway-sightlines/gcUnderLeinertTotal d3 -->0.421<!-- /count --> toward the centre (the model's centre sightline
   against Leinert's b = 30° value), in the same direction, and no
   shape parameter bridges that — [The luminosity solve](docs/science-galactic-structure.md#the-luminosity-solve-and-the-constraint-it-cannot-satisfy)
   argues it out;

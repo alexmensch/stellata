@@ -2,7 +2,7 @@
 
 The source_id list the one Gaia 5p pull is made against. `pnpm run
 build:astrometry-request` emits `data/gaia/gaia_astrometry_source_id_request.tsv`
-— **389,666** ids, the union of four contributions the table's
+— **389,670** ids, the union of four contributions the table's
 consumers need ([The request is a union](#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull and not on the
 `build:catalog` path: this is **input preparation** for `scripts/refresh/`,
 which is why it sits beside the record build rather than inside it
@@ -17,7 +17,7 @@ scripts/catalog/astrometry-request/
                                   candidates (Stages 1–2 run in-process) and
                                   the review dispositions' kept ids, sorts,
                                   and emits the request through
-                                  emitArtifacts. Streams the ~200 MB magnitude
+                                  emitArtifacts. Streams the ~220 MB magnitude
                                   pull and reads HIP2 for the floor sources
                                   near each HIP. Reads no build:membership or
                                   build:binaries output. Runs under the CI
@@ -69,12 +69,12 @@ source proposes
 contribution. `membership-manifest-gate.test.ts` asserts the result: every
 `term = primaries` manifest row's `gaia_source_id` is in the request.
 
-The 1,554 primaries rows carrying none are the no-Gaia tier. The
+The primaries rows carrying none are the no-Gaia tier. The
 `term = magnitude` rows are not requested for their own sake: their astrometry
 is the magnitude pull's own
 ([The astrometry comes with it](../membership/magnitude-term/README.md#the-astrometry-comes-with-it)),
-and requesting them all would re-pull 598,230 rows that file already holds.
-5,275 are in the request anyway because a contribution names them as a
+and requesting them all would re-pull rows that file already holds.
+A few thousand are in the request anyway because a contribution names them as a
 candidate — a refused binding, a Stage 2 component, a floor source within 1″
 of a HIP the position witness could bind.
 
@@ -102,7 +102,7 @@ so the candidates cannot be read off the manifest column — the column is the
 outcome — nor off its identifier cells, since which addition items admission
 turns into rows is an output of the build this request feeds.
 `additionItemCells` reads them off the primaries and the corrected spine
-instead, the same enumeration `buildMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
+instead, the same enumeration `decideMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.

@@ -21,14 +21,17 @@ scripts/binaries/orbits/
   nss-fixture.ts                 Test-only: tiFromCampbell (the forward
                                  transform) and NSS row builders.
   catalog-elements-pure.ts       ORB6 and MSC rows as OrbitElements (the
-    (+ test)                     unit codes, the T0 readings), and
+    (+ test)                     unit codes, the T0 readings),
                                  pickBestOrb6 / pickBestMsc among one
-                                 pair's rows.
+                                 pair's rows, groupOrb6ByPair, and
+                                 orb6OffsetAt, the
+                                 secondary's (ρ, θ) an ORB6 orbit predicts
+                                 at a date (../resolve/assignment/).
   select-orbit-pure.ts (+ test)  PairOrbit; selectOrbit, the cascade for
                                  one pair, and the candidates it weighed
                                  (orbitPassRules); MAX_SYSTEM_MASS_MSUN and
                                  the overweight-a withhold;
-                                 nssSeparationConsistent and
+                                 separationFitsPeriod and
                                  keplerSemimajorAxisAu.
   attach-orbits.ts (+ test)      attachStage4 (every pair's candidates,
                                  then selectOrbit), Stage4Result (each
@@ -148,7 +151,7 @@ in `ORBIT_VIA`, in priority order:
 | Route | When |
 | --- | --- |
 | `orb6` | ORB6 visual orbit with grade ∈ {1, 2, 3, 4, 5} (definitive → indeterminate). Best grade wins; ref-year secondary tiebreak. ORB6's `a` is the genuine relative A–B orbit, so this route outranks `gaia_nss`, where no solution type yields a relative semi-major axis (see the photocentre note below — Stage 6 estimates one for the non-visual routes). |
-| `gaia_nss` | A component has an `nss_two_body_orbit` row, its pair partner is NOT a different resolved source (a distinct-source partner means the orbit is interior to the carrying component — Stage 3 re-homes it on a synthesized inner pair), the orbit is in Gaia's astrometric-detectability regime: `period < 3 yr` (`NSS_PERIOD_THRESHOLD_DAYS = 1095.75`) OR apparent photocentre semi-major axis `a0 < 1″` (`NSS_SEPARATION_THRESHOLD_MAS = 1000`), AND the pair's WDS separation isn't far too wide to be that orbit (`nssSeparationConsistent`). 95.8% of DR3 NSS rows pass the period gate; the few longer-period rows are picked up by the sub-arcsec branch. |
+| `gaia_nss` | A component has an `nss_two_body_orbit` row, its pair partner is NOT a different resolved source (a distinct-source partner means the orbit is interior to the carrying component — Stage 3 re-homes it on a synthesized inner pair), the orbit is in Gaia's astrometric-detectability regime: `period < 3 yr` (`NSS_PERIOD_THRESHOLD_DAYS = 1095.75`) OR apparent photocentre semi-major axis `a0 < 1″` (`NSS_SEPARATION_THRESHOLD_MAS = 1000`), AND the pair's WDS separation isn't far too wide to be that orbit (`separationFitsPeriod`). 95.8% of DR3 NSS rows pass the period gate; the few longer-period rows are picked up by the sub-arcsec branch. |
 | `orb6_spectroscopic` | ORB6 grade ∈ {7, 8, 9} — non-visual fits: 8 = interferometric-visibilities-only, 9 = astrometric / spectroscopic per orb6text.html; grade 7 is undocumented there but the file's grade-7 rows are photometric / eclipsing orbits (YY Gem, EQ Tau, BX And) with real fitted elements. |
 | `msc` | MSC compiled orbit, **sub-resolution pairs only** (WDS ρ = 0 or unmeasured). MSC compiles from the same primary sources the routes above curate, so it ranks below all of them; the sub-resolution gate keeps measured WDS placements from acquiring a compiled orbit that would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s `orbit.offset` count (`separation.tsv`), and makes the route safe for Stage 6's Kepler a-estimation (an estimate can only add motion). The spectroscopic-subsystem rows the route exists for (AR Cas Aa,Ab, ν Sco Aa1,Aa2) live on Stage 1-synthesized pairs, ρ = 0 by construction. MSC `t0` is a Besselian year when the period unit is years and JD−2400000 when it is days (Tokovinin 2018, /data/papers/index.md#tokovinin2018); `mscT0Jd` disambiguates by magnitude instead of reading the period unit, same window validation as `orb6T0Jd`. Maps to `regime` 3. |
 | `none` | Visual-only pair with no orbital information on file. |
@@ -158,9 +161,9 @@ leak onto the wrong pair when a saturated / blended primary shares its
 source across several visual companions. The distinct-source gate stops
 the leak only when the partner is a *different* resolved source; a
 partner that shares the blended source or resolved to nothing slips
-through. `nssSeparationConsistent` is the backstop: it projects the
+through. `separationFitsPeriod` is the backstop: it projects the
 pair's WDS ρ to AU at the system distance and rejects the orbit when that
-exceeds `NSS_SEPARATION_SANITY_RATIO` × a Kepler upper-bound relative
+exceeds `SEPARATION_SANITY_RATIO` × a Kepler upper-bound relative
 semi-major axis (at `MAX_SYSTEM_MASS_MSUN`) for the NSS period — a
 bound orbit's projected separation can't outrun its apastron. Sub-
 resolution / synthesized inner pairs carry ρ = 0 and are exempt (the
@@ -231,11 +234,11 @@ isn't visible in a rendered orbit — baseline cancellation at
 any *other* date, so conjunction / eclipse timing (Algol's minima
 included) would miss published ephemerides without this normalisation.
 
-The mass-ratio `q` rides through this stage when present. Only Gaia NSS
-`EclipsingSpectro` solutions publish `mass_ratio` (Gaia's M_S/M_P ratio,
-converted here to the `q = M₂/(M₁+M₂)` fraction the rest of the pipeline
-stores); everything else gets `q = None` here and falls through to Stage
-6's spectral-class mass-ratio backfill below.
+The mass-ratio `q` rides through this stage when the solution states one, as
+the `q = M₂/(M₁+M₂)` fraction the rest of the pipeline stores: Gaia NSS
+`EclipsingSpectro`'s `mass_ratio` (M_S/M_P), and `SB2` / `SB2C`'s two velocity
+amplitudes as K₁/(K₁+K₂); everything else gets `q = None` here and takes the best source
+Stage 6 has ([The mass ratio](../masses/README.md#the-mass-ratio)).
 
 The same `q` also feeds **systemic-velocity composition** for
 proper-motion propagation. catalog.bin bakes a per-star space-motion

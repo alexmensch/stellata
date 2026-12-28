@@ -8,41 +8,59 @@ import { pairRowKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { anchorParallax, classifyPairOptical, OPTICAL_REJECT_VIA, OPTICAL_VIA, type OpticalVia } from './optical-tiers-pure';
-import { orbitalPmBudgetKmS } from './pm-budget-pure';
+import type { PairEvidence } from './evidence-pure';
+import { anchorParallax } from './parallax-sides-pure';
+import { subPairMotion } from './pm-budget-pure';
+import type { WideBinaries } from './wide-binary-pure';
+import { judgePair, OPTICAL_REJECT_VIA, OPTICAL_VIA, tagOf, type Judgement, type OpticalVia } from './witnesses-pure';
 
 export interface Stage5Result {
   /** One per Stage 3 pair. */
-  readonly optical: ReadonlyMap<DecomposedPair, OpticalVia>;
+  readonly optical: ReadonlyMap<DecomposedPair, Judgement>;
 }
 
-/** `masses` is each pair's total mass in M☉ (`../masses/`). */
-export function attachStage5(
-  stage3: Stage3Result, stage4: Stage4Result, masses: ReadonlyMap<DecomposedPair, number>, indices: IdentifierIndices,
-  rejections: ReadonlyMap<PairRowKey, string>,
-): Stage5Result {
+/** What Stage 5 reads besides the stages before it. */
+export interface Stage5Reads {
+  readonly indices: IdentifierIndices;
+  /** Each pair's total mass in M☉ (`../masses/`). */
+  readonly masses: ReadonlyMap<DecomposedPair, number>;
+  readonly rejections: ReadonlyMap<PairRowKey, string>;
+  readonly wideBinaries: WideBinaries;
+}
+
+/** Everything the witnesses read of each Stage 3 pair, in pair order. */
+export function* stage5Evidence(
+  stage3: Stage3Result, stage4: Stage4Result, { indices, masses, rejections, wideBinaries }: Stage5Reads,
+): Generator<PairEvidence> {
   const parallaxAnchors = systemParallaxAnchors(stage3.pairs, stage3.astrometry, (a, c) => anchorParallax(a, c, indices));
   const pmAnchors = systemPmAnchors(stage3.pairs, stage3.astrometry);
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
-  const optical = new Map<DecomposedPair, OpticalVia>();
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
     const systemParallax = parallaxAnchors.get(wdsId) ?? null;
-    optical.set(p, classifyPairOptical(p, {
-      orbitVia: orbitOf(stage4, p).orbitVia,
+    yield {
+      pair: p,
+      orbit: orbitOf(stage4, p),
       astrometry: stage3.astrometry.get(p)!,
       systemParallax,
       systemPm: pmAnchors.get(wdsId) ?? null,
       totalMassMsun: masses.get(p)!,
-      orbitalPmBudgetKmS: orbitalPmBudgetKmS(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
+      subPairMotion: subPairMotion(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),
-    }, indices));
+      wideBinaries,
+      indices,
+    };
   }
+}
+
+export function attachStage5(stage3: Stage3Result, stage4: Stage4Result, reads: Stage5Reads): Stage5Result {
+  const optical = new Map<DecomposedPair, Judgement>();
+  for (const e of stage5Evidence(stage3, stage4, reads)) optical.set(e.pair, judgePair(e));
   return Object.freeze({ optical });
 }
 
 export function opticalTally(result: Stage5Result): Record<OpticalVia, number> {
-  return fold(OPTICAL_VIA, result.optical.values(), (v) => v);
+  return fold(OPTICAL_VIA, result.optical.values(), (j) => tagOf(j.decider));
 }
 
 export function opticalRejected(tally: Record<OpticalVia, number>): number {

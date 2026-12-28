@@ -18,7 +18,7 @@ scripts/catalog/companions/identity/
                               build minted by the ids they carry; and
                               isRowStar (a record carrying the row's own
                               Gaia source, HIP or synthetic key).
-  parked-refusals.ts          ParkedRefusals and refusalStated
+  refusal-index.ts            RefusalIndex and refusalStated
                               (#refused-parallax-refusal).
 ```
 
@@ -34,8 +34,7 @@ single-letter components. Nothing promotion mints is in it: those are
   row carries no Gaia source at all, so a companion sharing its primary's HIP
   (Sirius A and B, HIP 32349) does not collapse onto the primary's record.
 - **`findExistingPrimary`** — a cursor primary's record: Gaia, then HIP even
-  when Gaia is set (70 Oph A holds only its HIP), then a position-guarded
-  proper name for a row carrying neither id (ξ UMa A). An unresolvable
+  when Gaia is set (70 Oph A holds only its HIP). An unresolvable
   primary would otherwise run its whole cursor anchor-less.
 - **`rootAnchor`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`
@@ -56,8 +55,8 @@ single-letter components. Nothing promotion mints is in it: those are
 
 Gaia resolves only the blended photocentre of a sub-arcsec pair, so Stage
 2/3 bind the SAME source_id to both component rows (2090 tight pairs); and
-multiples.tsv carries the primary's HIP on both rows when AT-HYG had one
-entry for the system (Sirius A and B, HIP 32349). An id equal to the anchor
+multiples.tsv carries the primary's HIP on both rows when Hipparcos had one
+entry for the pair (Sirius A and B, HIP 32349). An id equal to the anchor
 row's — or the anchor RECORD's, since propagation and SIMBAD's cross-IDs can
 bind the shared id to a row whose anchor-row cell is empty — is inherited,
 and stripped from the new record: kept, it would collide with the primary in
@@ -81,16 +80,21 @@ the Sirius-B shape, and promotes.
 ### Anchor-is-the-component refusal
 
 A pair whose two ends resolve to ONE record has no second star to mint.
-`01398-5612`'s A row carries the B record's HD, HIP and Gaia cells, so the
-cursor anchors on B and the B row's ids strip as inherited — the Sirius-B
-shape by identifiers alone, except the companion is already a record. Minting
-baked a twin 93 AU off its own original and `binaries.bin` drew the pair's
-468-yr orbit between the two copies. The naming authority's component
+Were p Eri's A row to carry the B record's HIP and Gaia cells, the cursor
+would anchor on B and the B row's ids strip as inherited — the Sirius-B
+shape by identifiers alone, except the companion is already a record: a mint
+is a twin of it, with the pair's orbit drawn between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
-as the row's own component, that record IS the component. Counted
-`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->2<!-- /count -->: p Eri B, `f Pup C`), each
-a mis-keyed multiples.tsv row upstream and a named exception in
-[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants).
+as the row's own component, that record IS the component. A row whose ids
+`gaia_origin` / `hip_origin` mark as a copy of another star's
+(`copiesAnotherStar`: a `blend`, a `partner`, or a `parent` off its primary
+line) is a second star whatever letter the authority gives the anchor
+(α Psc B, f Pup C): it mints, and naming gives it the letter
+([The ladder](/docs/star-naming.md#3-the-ladder)). Counted
+`promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->0<!-- /count -->), a
+mis-keyed multiples.tsv row upstream, which
+[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants)
+refuse.
 The letters themselves are contested — WDS, the authority and Gliese disagree
 per system — so the gate refuses the duplicate without adjudicating the
 letter. It **reaches only roots the authority attributes a Bayer designation
@@ -109,7 +113,8 @@ BC group, anchors BD and BE.
 
 A row never promotes when the distance it STATES is a parallax a tier above
 refused — `refusalStated` matches the cell against every refused value
-indexed under the row's ids, and returns the parked record's origin key,
+indexed under the row's ids — those of every record no tier placed, parked or
+deferred to its companion — and returns the refused record's origin key,
 which the row's lineage cites. Sharing the id is not enough: Stage 2/3 bind
 one blended source to every component of a sub-arcsec pair, so a parked
 primary's id reaches siblings stating the ANCHOR's distance (α Her's B, Ba,
@@ -117,7 +122,7 @@ Bb) as well as siblings re-serving the refusal (WDS 01425+5000 comp B). Runs
 **before** the inheritance gates strip the ids, which would leave a synth
 record at whatever the row states. Counted per astrometry route,
 `promotion.dropped.parked-record.other-route`
-(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->16<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
+(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->0<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
 counts refused rows carrying an owned id on a per-component route — what a
 non-zero means, the tolerance and the wider-join caveat in
 [Companion promotion](../../distance/parallax/README.md#companion-promotion-may-not-walk-a-refused-measurement-back-in).

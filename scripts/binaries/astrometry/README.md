@@ -21,8 +21,10 @@ scripts/binaries/astrometry/
                                the routes as the astrometry lineage stage
                                (#astrometry-lineage).
   routes-pure.ts (+ test)      ComponentAstrometry, ROUTED_VIA,
-                               routeAstrometry (the Gaia / HIP2 cascade
-                               for one component), minRhoPerSource, and
+                               PARALLAX_VIA, routeAstrometry (one
+                               component, a pair side or a standalone row,
+                               through the catalogue's three cascades),
+                               minRhoPerSource, and
                                routePairs: the cascade over every pair,
                                then the AT-HYG position fallback.
   nss-inner-pairs-pure.ts      synthesizeNssInnerPairs: a component whose
@@ -39,21 +41,53 @@ scripts/binaries/astrometry/
 ## The shape of a result
 
 `ComponentAstrometry` is either `unresolved`, carrying nothing, or a
-`MeasuredAstrometry`: a position, the measuring catalogue's own epoch
-(Gaia J2016.0, HIP2 and AT-HYG J1991.25), the parallax and proper motion
-it states, each null where it states none, and `from`, the row they are read
-off (`gaia-dr3-astrometry:`, `i311:` or `athyg:`). A position-only Gaia row with no
-HIP2 cover stays `gaia_5p` with a null parallax, so Stage 6 keeps its
-position. `routePairs` returns the pairs and a map from each to its
+`MeasuredAstrometry`: a position at its own epoch (`astrometryVia`, the source
+of the place), a parallax (`parallaxVia`, the source of the distance, null
+where none answered, with the parallaxes refused on the way), a proper motion,
+and `from`, every row the three were read off. The three may come from three
+sources. `routePairs` returns the pairs and a map from each to its
 `PairAstrometry`; the map's keys are the returned pairs, not Stage 2's.
 
-## The gates are the catalogue's
+## The order is the catalogue's
 
-The RUWE and ipd_frac_multi_peak indicators (`gaia5pUnreliable`) and the
-50 mas/yr PM comparison (`hip2PmDisagrees`) are imported from
-`../../catalog/distance/`, so a star both pipelines route goes the same way
-in each. Only the 5″ companion gate is Stage 3's own: the catalogue has no
-pair to measure ρ on.
+`routeAstrometry` ranks nothing itself. It calls the catalogue's own
+cascades, so a star both pipelines measure gets one position, one parallax and
+one motion:
+
+| Quantity | Function | Order |
+| --- | --- | --- |
+| position | `resolveDirection` | [Direction resolution](/scripts/catalog/distance/README.md#direction-resolution) |
+| parallax | `resolveParallax` | [The cascade](/scripts/catalog/distance/parallax/README.md#the-cascade) |
+| motion, where the position's source states none | `resolvePmRescue` | [What reaches it](/scripts/catalog/distance/pm-rescue/README.md#what-reaches-it-and-where-it-goes) |
+
+The designation-keyed tiers look the component up by the TYC and GJ of its
+manifest record (`manifestDesignations`): the record its Gaia source binds,
+else the one its HIP names, the HIP being its own or the one its source
+cross-matches to (`srcToHip`). V/70A is read only through a row measuring the
+record's own star (`lookupGlieseOwnRow`): one whose `Comp` holds every letter
+of the record's cell, or an unsplit row for a bare cell
+([The join key](/data/gliese/README.md#the-join-key)).
+
+## The binaries-only steps
+
+Each has a reason the catalogue has no counterpart for:
+
+- **A distance is 1/parallax, never a Bailer-Jones posterior.** Stages 4–5
+  compare two components' parallaxes and their errors, and a posterior per
+  member would give one system several distances.
+- **A component with no parallax of its own takes its system's**
+  ([System-inherited positions](../multiples/README.md#system-inherited-positions)),
+  where the catalogue lends a record its bound sibling's
+  (`pair_member_parallax`). Stage 3 never offers that tier.
+- **A curated-out Gaia fit is refused wherever it is cited.** A source in
+  `astrometry_exclusions.tsv` has no Gaia row, and SIMBAD and CNS5 repeat the
+  same fit under a Gaia bibcode, so those values are refused too and the
+  component takes its system's place (Sirius B). The catalogue build does not
+  read that list: `stellata-hooj.47.3.5`.
+- **AT-HYG's position match comes last**
+  ([The AT-HYG position fallback](#the-at-hyg-position-fallback)), and only for
+  a component no source above places. AT-HYG's own distance is read only for a
+  star no shared source reaches, so it cannot hand a refused value back.
 
 ## The AT-HYG position fallback
 
@@ -61,7 +95,14 @@ A component the cascade leaves `unresolved` is position-matched against
 AT-HYG through Stage 2's `pairPositionMatches`
 ([The position match](../resolve/README.md#the-position-match)),
 with inheritance: a secondary whose own predicted match misses takes its
-primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The matched row becomes the
+primary's row, inherited from it as `blend` at ρ = 0, else `partner`. The match says
+which star the component is, not where or how far: a component on its
+primary's row takes the primary's route, and any other the shared orders over
+the row's own Gaia source, else its HIP's (`sourceForHip`), and its HIP,
+refusals included. AT-HYG's printed position, motion and
+distance (`athyg_position`) stand only for a row those orders do not place.
+Such a component binds no source of its own, so a Gaia parallax it borrows
+never anchors its system in Stage 5. The matched row becomes the
 component's `athyg` when it had none, so `routePairs` returns new pairs; a row with no positive distance is
 no parallax, and the component stays `unresolved`. The sibling-identity
 guard's refusals come back as `siblingClaimed`, each naming the returned
@@ -109,8 +150,7 @@ folded from the result through the one tally helper:
 its NSS inner pairs and AT-HYG fallback add to — `wds_pairs_total`,
 `decomposing_pairs`, `components_total`, the `resolution_*` tiers (an inner
 pair's children inherit their carrier's tier) and
-`athyg_match_sibling_claimed_rejected` (Stage 2's position tier plus this
-fallback), typed `Stage3Counts` so a key read is a key returned.
+`athyg_match_sibling_claimed_rejected` (this fallback's sibling guard), typed `Stage3Counts` so a key read is a key returned.
 `stage3Rates` derives `gaia_resolve_rate`, the share of components bound to a
 Gaia source — every `resolution_*` tier but `unresolved`, since each other
 tier tags a component only when it binds a source
@@ -135,24 +175,38 @@ AT-HYG row (`athyg:<id>`).
 
 | Code | Written for |
 | --- | --- |
-| `astrometry.route.<via>` | every component a route measured, once, one code per measured `ROUTED_VIA` tag, underscores as dashes; its evidence is the row the values are read off (`from`) |
+| `astrometry.route.<via>` | every component a route measured, once, one code per measured `ROUTED_VIA` tag, underscores as dashes; its evidence is the rows the values are read off (`from`) |
 | `astrometry.route.unresolved.nothing-bound` / `.identifier-bound` | a component no route reached, split by whether it binds a Gaia source, HIP or AT-HYG row |
+| `astrometry.parallax.<via>` | every component with a parallax, once, one code per `PARALLAX_VIA` source; its evidence is `from` |
+| `astrometry.parallax.refused.<reason>` | each parallax passed over, its `tier` in `params`: below the S/N floor, a larger error than the winner's, or a courier citing a refused publication |
 | `astrometry.refused.athyg-match-sibling-claimed` | an AT-HYG fallback match the sibling-identity guard refused, with the `hip:` another letter binds |
+| `astrometry.calibration.zero-point.applied` / `.not-applied.<reason>` | every component binding a Gaia row with a parallax, whatever its route: the Lindegren zero-point (`zero_point_mas`), or why the parallax stays as published ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)) |
+| `astrometry.calibration.inflation.applied` / `.applied.lower-limit` / `.not-applied.<reason>` | the same components: El-Badry's error `factor`, a lower limit where RUWE ≥ 1.4 or the source's closest WDS companion is at ≤ 5″ (`minRhoPerSource`), or why the error stays as published |
 
-`astrometryCounts` folds the `astrometry_*` snapshot keys from the lines,
+Both calibration rows cite the Gaia row as evidence. They record the values
+Stage 1 already calibrated, so a route that reads the Gaia row reads the
+corrected pair.
+
+`astrometryCounts` folds the `astrometry_*` snapshot keys from the lines, the
+parallax sources as `astrometry_parallax_*`,
 both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
-key that sums Stage 2's refusals with them.
+key.
 
 `ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
 names ([Invariants](/scripts/catalog/lineage/README.md#invariants)): one binds
-a HIP that HIP2 does not carry, and Sirius B, with its sub-letters Ba and Bb,
-a Gaia source the astrometry pull lacks. A new one fails
+a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
-`ASTROMETRY_LINEAGE_BUDGET` pins 1.3 MB and 2 s: 91,172 rows came to
-1,112,130 bytes gzipped in 192 ms, not diffing against a baseline
-(2026-11-16).
+`ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 5 s: the routes, the parallax
+sources and the two calibration rows of each Gaia-bound component come to
+2,852,677 bytes gzipped on CI, 2,898,691 locally. The 5 s is CI's, off runs
+whose diff was refused: 2.39–2.57 s in three (2026-12-23 to 26), and
+1.13–2.79 s in seven at 2.37–2.38 MB, before the parallax rows. The spread is up
+to about 1.2 s in the invariants or the gzip phase, its cause unverified. CI has
+not timed this stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.4 s.
 
 ## Choices the outputs rest on
 
@@ -168,30 +222,29 @@ the build by key, and a fix that clears one fails until it is struck off.
 
 ## What each route decides
 
-Once a component has a Gaia source_id (or a bare HIP), Stage 3
-(`routes-pure.ts`) picks the most trustworthy
-astrometric measurement for it. Routes in `ROUTED_VIA`:
+`astrometry_via` names the position's source. The gates are
+[Direction resolution](/scripts/catalog/distance/README.md#direction-resolution)'s:
 
-| Route | Gate |
+| Route | The catalogue's tier |
 | --- | --- |
-| `gaia_nss_systemic` | The source_id has an `nss_two_body_orbit` row AND its Gaia 5p solution is flagged unreliable (`ruwe > 1.4` OR `ipd_frac_multi_peak > 2%`). Gaia DR3's `gaia_source` table refits these stars to the centre of mass, so the same row's values surface with the NSS provenance tag, telling Stage 4 to prefer NSS orbital elements over ORB6. |
-| `hip2_long_baseline` (orbit-corrupted PM) | The system has any pair with min ρ ≤ 5″ AND `|pmRA_gaia − pmRA_hip2| > 50 mas/yr` OR same on Dec. Hipparcos averages a different window of the orbit than Gaia's 2014–2017 mission baseline; for bright close binaries with both available, HIP2 is closer to the systemic motion. |
-| `gaia_5p` | Default. The 5p row is clean and no orbit-correction signal fires. |
-| `hip2_long_baseline` (Gaia-saturated) | The component has no usable Gaia parallax — either no Gaia source resolved at all (Sirius A, α Cen, Algol, Procyon) or the Gaia row exists with ra/dec but `parallax=NULL` because Gaia couldn't fit a 5p solution (Castor STF1110 AB). HIP is known and HIP2 covers it; HIP2 is the only parallax source available. |
-| `athyg_position` | Post-pass after the Gaia / HIP2 cascade. For components still `unresolved`, the WDS precise_coord position-matches an AT-HYG row (dual-epoch: PM-propagated J1991.25→J2000 then unpropagated for GJ-anchored rows that store ra/dec at J2000). Position comes from the row's stored ra/dec; parallax = 1000/dist_pc. Canonical case: ξ UMa — Gaia source absent from `gaia_dr3_astrometry.tsv` (G≈4.3 saturated), HIP 55203 absent from the committed HIP2 TSV, but AT-HYG carries the GJ-anchored distance 10.42 pc. |
-| `unresolved` | None of Gaia 5p, HIP2, or the AT-HYG position-match reach the component. |
+| `gaia_nss_systemic` | `gaia_nss_systemic`. The tag tells Stage 4 to prefer NSS orbital elements over ORB6. |
+| `hip2_long_baseline` | `hip2_saturated` (Sirius A, α Cen, Algol, Procyon; a Gaia row with no parallax, Castor AB) and `hip2_pm_discrepant`. |
+| `gaia_5p` | The same. |
+| `gaia_2p` | The same: a position-only row keeps its place, and a parallax from a lower tier places it in depth. |
+| `tycho2` / `cns5` / `simbad` | The same. HIP 111293 (22329+5348 A) sits on SIMBAD's position with V/70A's 45.8 ± 3.0 mas. |
+| `athyg_position` | None: the binaries-only fallback, pair sides only. The WDS precise coordinate position-matches an AT-HYG row (PM-propagated J1991.25→J2000, then unpropagated for the GJ-anchored rows stored at J2000). |
+| `unresolved` | None of them reach the component. |
 
-The HIP2-discrepancy 5″ gate runs against the **minimum** WDS ρ across
-every pair row a source_id participates in. A primary that's in both a
+The close-companion gate reads the **minimum** WDS ρ across every pair row a
+source_id participates in (`minRhoPerSource`). A primary that's in both a
 tight AB pair and a wide AC pair always takes the tight ρ, so the same
-physical star routes through HIP2 consistently across every pair row of
-its system, never differently per row.
+physical star routes the same way on every pair row of its system, on its
+standalone row (`Stage3Result.closestCompanion`), and in the catalogue. A
+source that will host a Gaia NSS inner pair counts one at 0″: `attachStage3`
+founds those pairs once, unplaced, before it routes.
 
-Stage 3 reports per-route counts in build log order. `astrometry_via` is
-also written to every `multiples.tsv` row in Stage 6 (with a Stage-6-owned
-extra value, `system_inherited`, for components that inherit a
-system-anchor position because their own row resolved to `unresolved`).
-The `athyg_position` route also surfaces the matched AT-HYG row reference
-on `ResolvedComponent.athyg`; Stage 6's photometry / proper-name
-lookup consults that reference first, ahead of the gaia / HIP indexes,
-so AT-HYG-HD-only rows still surface their absmag / spect / proper name.
+`astrometry_via` is also written to every `multiples.tsv` row in Stage 6, with
+a Stage-6-owned extra value, `system_inherited`, for a component with no
+parallax of its own. The matched AT-HYG row stays on
+`ResolvedComponent.athyg`, which the astrometry lineage cites; Stages 5 and 6
+read none of it.

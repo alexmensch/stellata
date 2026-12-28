@@ -142,7 +142,8 @@ export const HIP_MAIN_VMAG = wholeTable(
   'I/239/hip_main',
   [
     vizierColumn('HIP', 'hip'), vizierColumn('Vmag', 'vmag', VMAG_DECIMALS), vizierColumn('B-V', 'bv', VMAG_DECIMALS),
-    vizierColumn('HD', 'hd'), vizierColumn('m_HIP', 'm_hip'),
+    vizierColumn('HD', 'hd'), vizierColumn('m_HIP', 'm_hip'), vizierColumn('theta', 'theta'),
+    vizierColumn('rho', 'rho', { fixed: 3 }),
   ],
   [integer('hip')],
   { min: 117_000, max: 119_000 },
@@ -150,7 +151,7 @@ export const HIP_MAIN_VMAG = wholeTable(
     spot('hip', '32349', { vmag: near(-1.44, 0.005), bv: near(0.009, 0.005) }),
     spot('hip', '71683', { vmag: near(-0.01, 0.005), bv: near(0.71, 0.005) }),
     spot('hip', '91262', { vmag: near(0.03, 0.005), bv: near(0, 0.005) }),
-    spot('hip', '84405', { m_hip: 'BA' }),
+    spot('hip', '84405', { m_hip: 'BA', theta: '330', rho: '4.736' }),
   ],
 );
 
@@ -200,7 +201,8 @@ export const MSC_SYSTEMS = wholeTable(
     vizierColumn('Type', 'obs_type'), vizierColumn('Per', 'per', DOUBLE), vizierColumn('x_Per', 'per_unit'),
     vizierColumn('Sep', 'sep', DOUBLE), vizierColumn('x_Sep', 'sep_unit'), vizierColumn('PA', 'pa_deg', FLOAT),
     vizierColumn('Vmag1', 'vmag1', FLOAT), vizierColumn('SpT1', 'spt1'), vizierColumn('Vmag2', 'vmag2', FLOAT),
-    vizierColumn('SpT2', 'spt2'), vizierColumn('Mass1', 'mass1_msun', FLOAT), vizierColumn('Mass2', 'mass2_msun', FLOAT),
+    vizierColumn('SpT2', 'spt2'), vizierColumn('Mass1', 'mass1_msun', FLOAT), vizierColumn('f_Mass1', 'mass1_code'),
+    vizierColumn('Mass2', 'mass2_msun', FLOAT), vizierColumn('f_Mass2', 'mass2_code'),
   ],
   [text('wds_id')],
   { min: 13_000, max: 17_000 },

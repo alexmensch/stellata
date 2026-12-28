@@ -9,15 +9,12 @@ export type CodeEffect = (typeof CODE_EFFECTS)[number];
 
 export type CodeStatus =
   | { readonly kind: 'live' }
-  | { readonly kind: 'retired'; readonly retiredIn: string }
+  | { readonly kind: 'retired' }
   | { readonly kind: 'historical' };
 
 export const LIVE = { kind: 'live' } as const satisfies CodeStatus;
+export const RETIRED = { kind: 'retired' } as const satisfies CodeStatus;
 export const HISTORICAL = { kind: 'historical' } as const satisfies CodeStatus;
-
-export function retired(retiredIn: string): Extract<CodeStatus, { kind: 'retired' }> {
-  return { kind: 'retired', retiredIn };
-}
 
 /** Generic over its status and whether a line carries it, so a stage's count-block keys are known to the compiler. */
 export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows extends boolean = boolean> {

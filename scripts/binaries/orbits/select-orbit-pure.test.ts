@@ -13,7 +13,7 @@ import { decomposed, type Side } from '../resolve/resolve-fixture';
 import { nssOrbitalRow } from './nss-fixture';
 import { measuredAu } from './nss-elements-pure';
 import {
-  MAX_SYSTEM_MASS_MSUN, keplerSemimajorAxisAu, nssSeparationConsistent, selectOrbit, type OrbitDecision, type PairOrbit,
+  MAX_SYSTEM_MASS_MSUN, keplerSemimajorAxisAu, separationFitsPeriod, selectOrbit, type OrbitDecision, type PairOrbit,
 } from './select-orbit-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 
@@ -207,18 +207,18 @@ describe('selectOrbit — the candidates it weighed', () => {
   });
 });
 
-describe('nssSeparationConsistent', () => {
+describe('separationFitsPeriod', () => {
   const subDay = nss({ periodDays: 0.9702 });
 
   it('is inconsistent for a sub-day orbit on a 5.5″ pair at 18.5 mas', () => {
-    expect(nssSeparationConsistent(subDay, 5.5, 18.5)).toBe(false);
+    expect(separationFitsPeriod(subDay.period, 5.5, 18.5)).toBe(false);
   });
 
   it('is consistent whenever ρ, the parallax or the period is missing', () => {
-    expect(nssSeparationConsistent(subDay, null, 18.5)).toBe(true);
-    expect(nssSeparationConsistent(subDay, 0, 18.5)).toBe(true);
-    expect(nssSeparationConsistent(subDay, 5.5, null)).toBe(true);
-    expect(nssSeparationConsistent({ ...subDay, period: null }, 5.5, 18.5)).toBe(true);
+    expect(separationFitsPeriod(subDay.period, null, 18.5)).toBe(true);
+    expect(separationFitsPeriod(subDay.period, 0, 18.5)).toBe(true);
+    expect(separationFitsPeriod(subDay.period, 5.5, null)).toBe(true);
+    expect(separationFitsPeriod(null, 5.5, 18.5)).toBe(true);
   });
 });
 

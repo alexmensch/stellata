@@ -1,10 +1,11 @@
 // Which record a pair row names: one already held, one minted earlier this build, a refusal, or a new one. See README.md#row-identity.
 
+import { copiesAnotherStar } from '../../../binaries/multiples-record-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { HeldVia, RowOutcome } from '../promotion-outcome';
 import { hasIndependentFitRoute } from '../placement/placement';
-import { refusalStated, type ParkedRefusals } from './parked-refusals';
+import { refusalStated, type RefusalIndex } from './refusal-index';
 import type { SystemIndex } from './system-index';
 
 /** The records promotion minted this build, by the ids they carry. */
@@ -49,7 +50,7 @@ export interface RowAnchor {
 export interface IdentitySources {
   index: SystemIndex;
   minted: MintedIds;
-  parked: ParkedRefusals;
+  refusals: RefusalIndex;
   synthGaiaBridges: ReadonlyMap<string, string>;
 }
 
@@ -110,7 +111,8 @@ export function resolveRowIdentity(
       && existingIdx === anchor.catalogIdx;
     if (existingIdx !== null && !inheritedIdCollision) return { kind: 'held', idx: existingIdx, via: 'own-id' };
     if (inheritedIdCollision && anchor.catalogIdx !== null && anchor.star !== null
-        && anchor.star.bayerComponent === canonicalComp) {
+        && anchor.star.bayerComponent === canonicalComp
+        && !copiesAnotherStar(row.gaiaOrigin ?? row.hipOrigin, canonicalComp)) {
       return { kind: 'decided', outcome: { kind: 'dropped', reason: 'anchor-is-component', idx: anchor.catalogIdx } };
     }
     if (existingIdx === null && row.gaiaSourceId !== null && rowHasOwnHip) {
@@ -127,7 +129,7 @@ export function resolveRowIdentity(
     return { kind: 'decided', outcome: { kind: 'adopted', idx: mintedOnHip, via: 'earlier-mint' } };
   }
   // Before the inheritance gates strip the ids it recognises a sibling by — README.md#refused-parallax-refusal.
-  const parked = refusalStated(sources.parked, row);
+  const parked = refusalStated(sources.refusals, row);
   if (parked !== null) {
     return {
       kind: 'decided',

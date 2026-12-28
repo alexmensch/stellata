@@ -7,7 +7,7 @@ import { opticalRejected, opticalTally, stage5Rates, type Stage5Result } from '.
 export function stage5Report(result: Stage5Result): string[] {
   const tally = opticalTally(result);
   const rate = stage5Rates(tally).optical_rejected_rate;
-  const sepLimit = [...result.optical].flatMap(([p, via]) => (via === 'sep_limit_rejected' ? [p] : []));
+  const sepLimit = [...result.optical].flatMap(([p, { decider }]) => (decider.witness === 'separation' ? [p] : []));
   return [
     `optical-pair cascade: ${countsListed(tally)}`,
     `optical rejected rate: ${formatShare(rate)} (${count(opticalRejected(tally))} / ${count(result.optical.size)})`,

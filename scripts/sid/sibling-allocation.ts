@@ -7,7 +7,7 @@ import type { Snapshot } from '../util/sources/snapshot-pure';
 import { emitArtifacts, type ArtifactContents, type DeclaredOutputs } from '../util/emit-artifacts';
 import { stepInputHashes } from '../util/step-input-hashes';
 import { identityText, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
-import { LINEAGE_LAYOUT } from '../catalog/lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../catalog/lineage/storage/lineage-layout-pure';
 import { stageLines, stageLineageText, type LineageLine } from '../catalog/lineage/lineage-row-pure';
 import type { StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { countedStageLineage, type LineageBudget, type StageLineageEmission } from '../catalog/lineage/stage-lineage';

@@ -10,7 +10,7 @@ import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
+  outcomeCode, refusalCode, RETIRED, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import { enumParam, textParam, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
 import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
@@ -33,7 +33,7 @@ import {
   UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement,
   type MergeDivergence,
-  type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
+  PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
@@ -58,11 +58,6 @@ export interface OriginKeys {
   gaia(sourceId: string): string;
 }
 
-const RETIRED_7_1_20 = retired('7.1.20');
-const RETIRED_7_1_31 = retired('7.1.31');
-const RETIRED_7_2_1 = retired('7.2.1');
-const RETIRED_7_2_3 = retired('7.2.3');
-const RETIRED_7_3_1 = retired('7.3.1');
 
 const ADDITION_BRANCHES = {
   'admitted:hd_link_gap': 'admit.hd-link-gap',
@@ -232,8 +227,8 @@ function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
 }
 
 const RETIRED_LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.map(
-  (d) => [`label.${d}`, outcomeCode(LABEL_DESCRIPTIONS[d], 'none', RETIRED_7_1_20)],
-)) as Record<`label.${LabelDisposition}`, CodeDeclaration<typeof RETIRED_7_1_20>>;
+  (d) => [`label.${d}`, outcomeCode(LABEL_DESCRIPTIONS[d], 'none', RETIRED)],
+)) as Record<`label.${LabelDisposition}`, CodeDeclaration<typeof RETIRED>>;
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
   (f) => [labelBranch(d, f), outcomeCode(`${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)],
@@ -260,6 +255,7 @@ const OWN_CANDIDATE_BRANCHES = {
 const IDENTIFIED = 'Every candidate failed a gate, and SIMBAD\'s one object for the HIP and the HIP\'s own position both name a refused one, so that one binds.';
 const UNCONFIRMED = 'SIMBAD\'s one object for the HIP names a refused candidate its position does not confirm, and the magnitude term admits that source as a record of its own; the row is queued for review.';
 const IDENTITY_WITNESS = 'The source SIMBAD\'s one object for the HIP carries, a refused candidate, and its distance from the HIP\'s position at J1991.25 (empty where either position is missing).';
+const SIBLING_MEASURED = 'The record ships Gaia\'s HIP cross-match, which SIMBAD\'s component letters would refuse, because that source carried back lands within Hipparcos\'s tolerance of the HIP\'s own position.';
 const POSITIONED = 'No candidate binds, and HIP2\'s position carried to Gaia\'s epoch lands within a second of arc of a source the V floor keeps, so the brightest such source binds.';
 const POSITION_WITNESS = 'The source the position witness bound, its distance from HIP2\'s carried position, its G beside the row\'s printed V, how many other floor sources sat as close, and the source Gaia\'s HIP cross-match names instead, if any.';
 const POSITION_DISPUTED = 'The position witness binds a floor source, and Gaia\'s HIP cross-match names another; the row ships the witness\'s source and is queued for review as contested.';
@@ -383,19 +379,36 @@ const unlinkedPrefix = (c: KeyCell): string =>
 type MergeBranch =
   | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
   | PairDisposedBranch
-  | 'merge.pair.position.confirmed' | 'merge.pair.position.moves' | 'merge.pair.position.moves-record'
+  | 'merge.pair.hip2.confirmed' | 'merge.pair.hip2.moves' | 'merge.pair.hip2.moves-record'
   | UnlinkedQueuedBranch | UnlinkedSettledBranch
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
 
 const PAIR_DISPOSED_BRANCHES = {
-  stays: 'merge.pair.disposed',
-  entry: 'merge.pair.disposed',
-  record: 'merge.pair.disposed-record',
-  addition: 'merge.pair.disposed-addition',
-} as const satisfies Record<PairDisposedTarget, string>;
-type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedTarget];
+  unnamed: {
+    stays: 'merge.pair.disposed',
+    entry: 'merge.pair.disposed',
+    record: 'merge.pair.disposed-record',
+    addition: 'merge.pair.disposed-addition',
+  },
+  named: {
+    stays: 'merge.pair.disposed-named',
+    entry: 'merge.pair.disposed-named',
+    record: 'merge.pair.disposed-named-record',
+    addition: 'merge.pair.disposed-named-addition',
+  },
+} as const satisfies Record<PairDisposedOwner, Record<PairDisposedTarget, string>>;
+type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedOwner][PairDisposedTarget];
+const PAIR_DISPOSED_DESCRIPTIONS = {
+  unnamed: 'the pair rule names no owner, and a committed pair-review disposition',
+  named: 'HIP2\'s position or Gaia\'s cross-matches name one entry, and a committed pair-review disposition decides in the rule\'s place: it',
+} as const satisfies Record<PairDisposedOwner, string>;
 
 const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
+const PAIR_HIP2_FALLS = {
+  confirmed: 'falls on the spine entry alone.',
+  moves: 'falls on another entry alone, so the pair rule moves the record onto that entry.',
+  'moves-record': 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.',
+} as const;
 
 /** Every merge code with the divergence it records and the merge-divergence.tsv kind it writes, if any: the one table the declarations and the ledger view read. */
 const MERGE_BRANCHES: readonly {
@@ -426,31 +439,38 @@ const MERGE_BRANCHES: readonly {
     branch: 'merge.pair.moves-record', of: 'pair-moves', ledger: 'pair_moves',
     description: `${PAIR} the HIP's Gaia source is the entry another spine record sits on, so the pair rule moves the HIP onto that record.`,
   },
-  {
-    branch: 'merge.pair.position.confirmed', of: 'pair-confirmed', ledger: null,
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on the spine entry alone.`,
-  },
-  {
-    branch: 'merge.pair.position.moves', of: 'pair-moves', ledger: null,
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on another entry alone, so the pair rule moves the record onto that entry.`,
-  },
-  {
-    branch: 'merge.pair.position.moves-record', of: 'pair-moves', ledger: 'pair_moves',
-    description: `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.`,
-  },
-  {
-    branch: 'merge.pair.disposed', of: 'pair-disposed', ledger: null,
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on the entry it names.`,
-  },
-  {
-    branch: 'merge.pair.disposed-record', of: 'pair-disposed', ledger: 'pair_moves',
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition moves the HIP onto the entry another spine record sits on.`,
-  },
-  {
-    branch: 'merge.pair.disposed-addition', of: 'pair-disposed', ledger: 'hip_leaves',
-    description: `${PAIR} the pair rule names no owner, and a committed pair-review disposition puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
-    params: { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) },
-  },
+  ...([
+    ['confirmed', 'pair-confirmed', null],
+    ['moves', 'pair-moves', null],
+    ['moves-record', 'pair-moves', 'pair_moves'],
+  ] as const).map(([what, of, ledger]) => ({
+    branch: `merge.pair.hip2.${what}` as const, of, ledger,
+    description: `${PAIR} HIP2's position ${PAIR_HIP2_FALLS[what]}`,
+    params: { cells: enumParam(['hip']), derived: textParam(), evidence: textParam() },
+  })),
+  ...PAIR_DISPOSED_OWNERS.flatMap((owner) => {
+    const at = `${PAIR} ${PAIR_DISPOSED_DESCRIPTIONS[owner]}`;
+    const branches = PAIR_DISPOSED_BRANCHES[owner];
+    const params = { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) };
+    const newParams = owner === 'named' ? { params } : {};
+    return [
+      {
+        branch: branches.entry, of: 'pair-disposed' as const, ledger: null,
+        description: `${at} puts the HIP on the entry it names.`,
+        ...newParams,
+      },
+      {
+        branch: branches.record, of: 'pair-disposed' as const, ledger: 'pair_moves' as const,
+        description: `${at} moves the HIP onto the entry another spine record sits on.`,
+        ...newParams,
+      },
+      {
+        branch: branches.addition, of: 'pair-disposed' as const, ledger: 'hip_leaves' as const,
+        description: `${at} puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
+        params,
+      },
+    ];
+  }),
   ...PAIR_REVIEW_REASONS.map((r) => ({
     branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
     description: `${PAIR} the pair rule names no owner: ${PAIR_REVIEW_DESCRIPTIONS[r]}.`,
@@ -502,13 +522,13 @@ const MERGE_CODES = Object.fromEntries(
 
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
   `merge.derived-only.${c}.${h}`,
-  outcomeCode(`A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', RETIRED_7_3_1),
-]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<typeof RETIRED_7_3_1>>;
+  outcomeCode(`A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', RETIRED),
+]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<typeof RETIRED>>;
 
 const RETIRED_DIFFERS_CODES = Object.fromEntries(DIFFERS_LINKS.map((l) => [
   differsBranch(l),
-  outcomeCode(`A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', RETIRED_7_1_31),
-])) as Record<DiffersBranch, CodeDeclaration<typeof RETIRED_7_1_31>>;
+  outcomeCode(`A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', RETIRED),
+])) as Record<DiffersBranch, CodeDeclaration<typeof RETIRED>>;
 
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
   prefix: P, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
@@ -519,33 +539,34 @@ function ledCodes<P extends string, O extends string, S extends BindingSource>(
 }
 
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
-  'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED_7_1_20),
+  'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED),
   ...classCodes('admit.spine', ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
   fold: outcomeCode('Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
-  'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED_7_1_20),
-  'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED_7_1_20),
-  'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED_7_1_20),
-  'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED_7_1_20),
+  'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED),
+  'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED),
+  'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED),
+  'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED),
   ...classCodes('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
   ...classCodes('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
   component: outcomeCode('Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
-  'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED_7_1_20),
+  'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED),
   'admit.magnitude.no-own-candidate': outcomeCode(`${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
   'admit.magnitude.refused-mag': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
   'admit.magnitude.refused-sibling': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`),
   'admit.magnitude.withheld': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`),
   'admit.magnitude.runner-up': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`),
   'admit.magnitude.component': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`),
-  'binding.bound': outcomeCode(SPINE_LED_DESCRIPTIONS.bound, 'none', RETIRED_7_1_20),
-  'binding.rescued': outcomeCode(SPINE_LED_DESCRIPTIONS.rescued, 'none', RETIRED_7_1_20),
-  'binding.contested': outcomeCode(SPINE_LED_DESCRIPTIONS.contested, 'none', RETIRED_7_1_20),
+  'binding.bound': outcomeCode(SPINE_LED_DESCRIPTIONS.bound, 'none', RETIRED),
+  'binding.rescued': outcomeCode(SPINE_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
+  'binding.contested': outcomeCode(SPINE_LED_DESCRIPTIONS.contested, 'none', RETIRED),
   ...ledCodes('binding', {
     bound: SPINE_LED_DESCRIPTIONS.bound, rescued: SPINE_LED_DESCRIPTIONS.rescued, identified: SPINE_LED_DESCRIPTIONS.identified,
   }, BINDING_SOURCES),
   'binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
+  'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
   'binding.positioned': outcomeCode(POSITIONED),
   'binding.position-witness': outcomeCode(POSITION_WITNESS),
   'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -563,9 +584,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'overlay.bright.entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`),
   'overlay.bright.no-entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`),
   'binding.unweighed-no-pulled-row': outcomeCode('A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'),
-  'disposition.derived': outcomeCode(DISPOSITION_DESCRIPTIONS.derived, 'none', RETIRED_7_1_20),
-  'disposition.other': outcomeCode(DISPOSITION_DESCRIPTIONS.other, 'none', RETIRED_7_1_20),
-  'disposition.none': outcomeCode(DISPOSITION_DESCRIPTIONS.none, 'none', RETIRED_7_1_20),
+  'disposition.derived': outcomeCode(DISPOSITION_DESCRIPTIONS.derived, 'none', RETIRED),
+  'disposition.other': outcomeCode(DISPOSITION_DESCRIPTIONS.other, 'none', RETIRED),
+  'disposition.none': outcomeCode(DISPOSITION_DESCRIPTIONS.none, 'none', RETIRED),
   'disposition.asserted': outcomeCode('A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'),
   'disposition.derived.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
   'disposition.derived.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
@@ -573,8 +594,8 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'disposition.other.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
   'disposition.none.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
   'disposition.none.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'addition-binding.bound': outcomeCode(ADDITION_LED_DESCRIPTIONS.bound, 'none', RETIRED_7_1_20),
-  'addition-binding.rescued': outcomeCode(ADDITION_LED_DESCRIPTIONS.rescued, 'none', RETIRED_7_1_20),
+  'addition-binding.bound': outcomeCode(ADDITION_LED_DESCRIPTIONS.bound, 'none', RETIRED),
+  'addition-binding.rescued': outcomeCode(ADDITION_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
   ...ledCodes('addition-binding', ADDITION_GROUP_LED_DESCRIPTIONS, BINDING_SOURCES),
   'addition-binding.on-spine': outcomeCode('The admitted star\'s Gaia source is a spine record\'s, so the star ships unbound.'),
   'addition-binding.shared': outcomeCode('Two admitted stars reach the same Gaia source, so neither takes it.'),
@@ -582,6 +603,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.no-candidate': outcomeCode('No catalogue proposes a Gaia source for the admitted star.'),
   'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
+  'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
   'addition-binding.positioned': outcomeCode(POSITIONED),
   'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
   'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -595,7 +617,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...LABEL_CODES,
   'unattested.hip': outcomeCode('The record ships a HIP no primary attests for it.'),
   'unattested.hr': outcomeCode('The record ships an HR number no primary attests for it.'),
-  'unattested.bayer': outcomeCode('The record ships a Bayer designation no primary attests for it.', 'none', RETIRED_7_1_31),
+  'unattested.bayer': outcomeCode('The record ships a Bayer designation no primary attests for it.', 'none', RETIRED),
   'unattested.gl': outcomeCode('The record ships a GJ designation no primary attests for it.'),
   'unattested.proper': outcomeCode('The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.'),
   'label-drop.flamsteed-unattested': outcomeCode('No primary publishes this Flamsteed number for the star, so it leaves the record.'),
@@ -603,9 +625,13 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.hd-other-hip': outcomeCode('I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
-  'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED_7_2_1),
-  'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED_7_2_3),
-  'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED_7_2_3),
+  'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED),
+  ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
+    `merge.pair.position.${what}`,
+    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED),
+  ])),
+  'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED),
+  'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED),
   ...RETIRED_DIFFERS_CODES,
   ...RETIRED_DERIVED_ONLY_CODES,
 });
@@ -652,6 +678,7 @@ export type MembershipOutcome =
     readonly gMag: number | null;
     readonly vMag: number | null;
   }
+  | { readonly kind: 'sibling-measured'; readonly subject: RefusalSubject; readonly sourceId: string }
   | {
     readonly kind: 'position-witness';
     readonly subject: RefusalSubject;
@@ -740,6 +767,7 @@ type ParamsOf<B extends Branch> =
   B extends 'component' ? { designation: string }
   : B extends QueuedBranch ? BindingReviewCells & Letters
   : B extends 'binding.identity-witness' | 'addition-binding.identity-witness' ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string }
+  : B extends 'binding.sibling-measured' | 'addition-binding.sibling-measured' ? { source_id: string }
   : B extends 'binding.position-witness' | 'addition-binding.position-witness'
     ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string; others: string; disputed_by: string }
   : B extends `binding.${'bound' | 'rescued' | 'identified'}.${BindingSource}` | `binding.${SettledBindingOutcome}` ? { derived_source_id: string; derived_via: string } & Letters
@@ -809,6 +837,8 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       return row(key, o.subject === 'spine' ? 'binding.identity-witness' : 'addition-binding.identity-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag),
       });
+    case 'sibling-measured':
+      return row(key, o.subject === 'spine' ? 'binding.sibling-measured' : 'addition-binding.sibling-measured', { source_id: o.sourceId });
     case 'position-witness':
       return row(key, o.subject === 'spine' ? 'binding.position-witness' : 'addition-binding.position-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag),
@@ -896,17 +926,17 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       return row(key, unlinkedQueuedBranch(d.cell), { ...params, evidence: `${d.published}; ${d.verdict.queued}${witness}` });
     }
     case 'pair-confirmed':
-      return row(key, d.witness.by === 'gaia' ? 'merge.pair.confirmed' : 'merge.pair.position.confirmed', {
+      return row(key, d.witness.by === 'gaia' ? 'merge.pair.confirmed' : 'merge.pair.hip2.confirmed', {
         cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
       });
     case 'pair-moves': {
-      const prefix = d.witness.by === 'gaia' ? 'merge.pair' : 'merge.pair.position';
+      const prefix = d.witness.by === 'gaia' ? 'merge.pair' : 'merge.pair.hip2';
       return row(key, d.onto === 'entry' ? `${prefix}.moves` : `${prefix}.moves-record`, {
         cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
       });
     }
     case 'pair-disposed':
-      return row(key, PAIR_DISPOSED_BRANCHES[d.onto], {
+      return row(key, PAIR_DISPOSED_BRANCHES[d.owner][d.onto], {
         cells: 'hip', derived: d.keep, evidence: d.basis,
       });
     case 'pair-review':
