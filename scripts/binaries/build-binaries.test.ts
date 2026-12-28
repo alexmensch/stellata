@@ -29,7 +29,7 @@ import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, ownParallaxGap, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
-import { WITNESSES, type WitnessName } from './optical/witnesses-pure';
+import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
 import { lightKeys, loadComponentLight } from './components/component-light';
 import { pairMasses } from './masses/pair-masses';
 import { fold } from '../util/counts/tally-pure';
@@ -203,6 +203,17 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const deciders = new Map([...s5.optical].map(([p, { decider }]) => [`${p.pair.wdsId} ${p.pair.components}`, decider]));
     const wrong = cases.filter(([k, witness, answer]) => deciders.get(k)?.witness !== witness || deciders.get(k)?.answer !== answer);
     expect(wrong.map(([k, , , evidence]) => [k, deciders.get(k), evidence])).toEqual([]);
+  });
+
+  it('leaves the 16 pairs two Gaia fits show as two stars, which motion would keep, to the witnesses under it', () => {
+    const cases: Readonly<Record<string, OpticalVia>> = {
+      '00320+2831 AB': 'mixed_parallax_kept', '02087+4301 AB': 'mixed_parallax_kept', '03454+4952 AC': 'mixed_parallax_kept',
+      '11074-4815 AB': 'radial_velocity_rejected', '11291+3920 DE': 'radial_velocity_rejected', '12396+1956 BC': 'magnitude_rejected',
+      '14123+3358 AB': 'radial_velocity_rejected', '16260-1407 AB,C': 'mixed_parallax_kept', '17246+3913 AB': 'wds_flag_rejected',
+      '19270+7322 AC': 'separation_rejected', '19270+7322 BC': 'magnitude_kept', '19548+2442 AB': 'magnitude_kept',
+      '20266-4758 AB': 'mixed_parallax_kept', '20289-1749 BC': 'magnitude_rejected', '23134+0241 AB': 'magnitude_kept', '23263+3311 AB': 'wds_flag_kept',
+    };
+    expect(Object.fromEntries(Object.keys(cases).map((k) => [k, tagOf(deciderOf(k)!)]))).toEqual(cases);
   });
 
   it('leaves 58 Crv AC and 11342+1101 AB, each hosting a fast spectroscopic pair, to the witnesses under radial velocity', () => {
