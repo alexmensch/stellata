@@ -97,7 +97,8 @@ scripts/catalog/lineage/
   stage-merge.test.ts            stagesOutputFiles and mergedEmissions.
   lineage-rotation.test.ts       Rotation over a scratch build/: a failed or
                                  absent emission moves nothing, another
-                                 stage's files are never touched.
+                                 stage's files are never touched; and the
+                                 size and write-time verdicts.
 ```
 
 ## Identity — the origin source row
