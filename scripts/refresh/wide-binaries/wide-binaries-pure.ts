@@ -12,7 +12,6 @@ const CATALOG = { vizierId: 'J/MNRAS/506/2269/catalog' } as const;
 /** Every record of the published catalogue, numbered 1 to this by VizieR (CfA mirror, 2026-12-26). */
 export const CATALOG_ROWS = 1_817_594;
 export const RECNO_BAND_ROWS = 50_000;
-/** 9,090 kept on 2026-12-26. */
 export const KEPT_BAND: RowBand = { min: 8_600, max: 9_600 };
 
 export const WIDE_BINARIES_TABLE: WrittenTable = {
