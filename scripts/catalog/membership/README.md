@@ -114,7 +114,7 @@ scripts/catalog/membership/
                                   through emitArtifacts: all land, or none
                                   does, and only once
                                   membership-manifest-expected.json, the
-                                  lineage budget, the lineage invariants
+                                  lineage size limit, the lineage invariants
                                   (../lineage/README.md#invariants) pass.
                                   Runs under the CI heap cap
                                   (../../util/heap-budget/README.md).

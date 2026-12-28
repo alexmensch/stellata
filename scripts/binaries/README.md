@@ -403,8 +403,7 @@ bytes locally and 2,544,869 on CI (2026-12-26), a pair with no distance
 carrying its components' identity. The 3 s is CI's: on
 the "Catalogue, clouds & Local Group build" job the render phase alone runs
 1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
-runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`);
-`stellata-hhaw.66.2` owns the mechanism every stage's time limit moves to.
+runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Runtime-pairs lineage
 

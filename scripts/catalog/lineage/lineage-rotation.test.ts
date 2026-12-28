@@ -150,6 +150,24 @@ describe('stage rotation', () => {
     expect(snapshot()).toEqual(before);
   });
 
+  it.each([
+    { over: 'neither limit', budget: { gzipBytes: 1e9, writeMs: 1e9 }, kind: 'pass', warns: false },
+    { over: 'the write-time limit', budget: { gzipBytes: 1e9, writeMs: 0 }, kind: 'pass', warns: true },
+    { over: 'the size limit', budget: { gzipBytes: 0, writeMs: 1e9 }, kind: 'fail', warns: false },
+    { over: 'both limits', budget: { gzipBytes: 0, writeMs: 0 }, kind: 'fail', warns: true },
+  ])('a stage over $over: $kind, slow-write warning $warns', ({ budget, kind, warns }) => {
+    const { checks } = stageLineage({
+      layout, spec: SPEC, inputs: {}, diffed: 'demo', lines: () => [],
+      render: () => ({ demo: text('one'), identity: text('id-one') }),
+      joins: () => [], budget, invariants: [], argv: [],
+    });
+    expect(checks.map((c) => c.kind)).toEqual([kind]);
+    const [check] = checks;
+    const said = check.kind === 'fail' ? check.message : check.kind === 'pass' ? check.report : undefined;
+    expect(said?.includes(`WARNING: over its write-time limit of ${budget.writeMs} ms`)).toBe(warns);
+    expect(said?.includes('over its size limit of 0 bytes gzipped')).toBe(kind === 'fail');
+  });
+
   it('a counted stage hands back its count block, folded from the lines it wrote', () => {
     const line = stageLineageLine(CODES, {
       stage: 'demo', key: 'spine:9', role: 'outcome', code: 'demo.kept', params: '', evidence: [],

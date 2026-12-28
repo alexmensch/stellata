@@ -109,7 +109,7 @@ scripts/catalog/
                                   the chunked binary, manifests, both
                                   committed ledgers, the SID registry and
                                   every stage's lineage — once the two
-                                  snapshot checks, the lineage budgets and
+                                  snapshot checks, the lineage size limits and
                                   the lineage invariants
                                   (lineage/README.md#invariants) pass.
                                   Runs under the CI heap cap

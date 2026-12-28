@@ -62,10 +62,10 @@ scripts/catalog/lineage/
                                  below name.
   trace/                         `pnpm run trace`. Own README.
   stage-lineage.ts               stageLineage: one stage's files, header,
-                                 baseline plan, diff, budget and invariant
-                                 checks, ready for the stage's emitArtifacts
-                                 call; foldedStageLineage, the same plus a
-                                 fold over its lines, and
+                                 baseline plan, diff, size and invariant
+                                 checks and slow-write warning, for the
+                                 stage's emitArtifacts call;
+                                 foldedStageLineage, that plus a line fold, and
                                  countedStageLineage, that fold as its
                                  count block; namedStageRun, the run of
                                  a stage whose lines file is named for it,

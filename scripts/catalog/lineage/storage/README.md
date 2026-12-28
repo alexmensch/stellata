@@ -31,8 +31,13 @@ checkout holds about twice the current build, and each new worktree copies
 one build's worth in.
 
 The real stages' write time and disk are pinned as a budget: each stage
-passes `stageLineage` (`../stage-lineage.ts`) a `LineageBudget`, and a run over
-it fails its emission. Membership, measured 2026-11-12 on the full tree:
+passes `stageLineage` (`../stage-lineage.ts`) a `LineageBudget`. A run over
+its size (`gzipBytes`) fails its emission, since the same rows gzip to the same
+bytes on one machine. A run over its write time (`writeMs`) lands, its timing line
+ending `WARNING: over its write-time limit of N ms`: the same rows' time swings
+several-fold with the machine (`pairs`' render 0.25–1.41 s on CI over unchanged
+render code), so a warning is a prompt to compare the line's per-phase split
+with other runs'. Membership, measured 2026-11-12 on the full tree:
 1,651,103 rows (165 MB plain, 17.4 MB gzipped) plus 975,840 identity rows
 (22.3 MB gzipped), 39.6 MB together, 1.4 MB under its budget: a change that
 adds a row to every record raises the budget with it. The timed window is everything lineage

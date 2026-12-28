@@ -172,7 +172,7 @@ row it fixes off the list.
 gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
 whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
 phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
-cause unverified; `stellata-hhaw.66.2` owns the mechanism. CI has not timed this
+cause unverified. CI has not timed this
 stage's diff: `resolve`'s, 1.14–1.62 s
 ([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
 run comes to 4.1 s.
