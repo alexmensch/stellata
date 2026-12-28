@@ -28,6 +28,9 @@ scripts/catalog/distance/refinement/
 Layer 3's cutoff, `MAX_DIST_PC`, lives in `../../parse/stars-parse.ts`, which
 runs the stack; this README is its authority.
 
+`refineDistance` is also what `build:binaries` places a system resting on one
+parallax with ([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)).
+
 Every star's final distance is the output of an ordered three-layer
 stack run inside `readStars` (`scripts/catalog/parse/stars-parse.ts`). The
 order is non-commutative — see [Multi-layer distance refinement](/docs/science-catalog-ingestion.md#multi-layer-distance-refinement)
@@ -138,8 +141,8 @@ The pipeline:
    the **resolved tier**, so a record placed by Hipparcos, CNS5,
    Gliese, SIMBAD or a bound sibling is excluded — why, and what the
    prior's ~10–40 kpc tail would cost it: [Consumed by](/data/bailer-jones/README.md#consumed-by).
-3. On a hit, `applyBailerJonesOverride` returns
-   `{ dist, absmag }` with `absmag = mag − 5·log₁₀(dist / 10)`.
+3. On a hit, `applyBailerJonesOverride` returns the posterior and the row it
+   is read off.
 4. Coverage is `placement.distance.bailer-jones` over every eligible row,
    printed per build and pinned in `../../build-catalog-expected.json`. An eligible row with no posterior
    writes `placement.distance.bailer-jones-absent`, and placement's invariant
