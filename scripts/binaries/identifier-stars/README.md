@@ -67,8 +67,7 @@ themselves throw.
   owner holds both stars' light, whichever end owns it
   ([Photometry](../multiples/README.md#photometry)).
 - **Stage 5's motion and radial-velocity witnesses**: a secondary's Gaia motion
-  and velocity, and its showing as
-  a star count only on a source that is its own
+  and velocity count only on a source of its own
   (`secondaryOnOwnSource`, `../optical/evidence-pure.ts`).
 - **The binding audit**: a source a measured pair's secondary copies is a
   Gaia blend
