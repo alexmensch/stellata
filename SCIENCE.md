@@ -233,7 +233,8 @@ enough to see it.
   optical pairs (line-of-sight chance alignments) that Hipparcos
   did not model. Unlike TDSC there is no bright-star saturation
   gap (Sirius, Mizar, Castor, α Cen, Albireo all carry CCDM IDs
-  with confirming `MultFlag`).
+  with confirming `MultFlag`). Licence
+  [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), credit ESA.
 - **Washington Double Star Catalog (WDS)** + **Sixth Catalog of Orbits
   of Visual Binary Stars (ORB6)**: [Mason 2001](/data/papers/index.md#mason2001) (WDS);
   [Hartkopf 2001](/data/papers/index.md#hartkopf2001) (ORB6).
