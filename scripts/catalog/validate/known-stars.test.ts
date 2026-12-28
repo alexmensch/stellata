@@ -11,7 +11,7 @@ import {
   CATALOG_MANIFEST_FILENAME,
   encodeAmpUnits,
   encodePeriodUnits,
-  MULTIPLICITY_SINGLE,
+  MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
   VAR_TYPE_ECLIPSING,
   VAR_TYPE_OTHER,
@@ -658,10 +658,10 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(r!.multiplicityStatus).toBe(MULTIPLICITY_UNRESOLVED);
     });
 
-    it('Almach A (HIP 9640) pins single: WDS notes mark A,BC non-physical, and BC is its own record', () => {
+    it('Almach A (HIP 9640) pins resolved: A,BC has moved together since 1777, whatever its WDS flag says', () => {
       const r = lookupByHip(catalog, 9640);
       expect(r).not.toBeNull();
-      expect(r!.multiplicityStatus).toBe(MULTIPLICITY_SINGLE);
+      expect(r!.multiplicityStatus).toBe(MULTIPLICITY_RESOLVED);
     });
 
     it("Barnard's Star (HIP 87937) pins single", () => {
