@@ -2100,7 +2100,7 @@ synth:synth-00369+3343-Ab	Pi And Ab	π And Ab	yes
 synth:synth-00369+3343-Ac	Pi And Ac	π And Ac	yes
 synth:synth-00373-2446-B	HIP 2941 B	59 G. Cet B	no
 synth:synth-00393+3052-Ab	Del And Ab	δ And Ab	yes
-synth:synth-00416+2438-B	HIP 3269 B	NSV 00258 B	no
+synth:synth-00416+2438-B	HIP 3269 B		absent
 synth:synth-00427-3828-B	Lam-1 Scl B		absent
 synth:synth-00434-5728-Ab	Eta Phe Ab	η Phe Ab	yes
 synth:synth-00446-1856-Ab	HIP 3493 Ab	NSV 00282 Ab	no
@@ -2553,7 +2553,7 @@ synth:synth-07003-2207-D	HIP 33721 D	FU CMa D	no
 synth:synth-07018-1118-B	HIP 33868 B	GU CMa B	no
 synth:synth-07018-1118-C	HIP 33868 C	GU CMa C	no
 synth:synth-07040-4337-Cb	HIP 34052 Cb	HIP 34065 Cb	no
-synth:synth-07043-1031-B	HIP 34104 B	NSV 03363 B	no
+synth:synth-07043-1031-B	HIP 34104 B		absent
 synth:synth-07044-1027-Ab	HIP 34116 Ab	V750 Mon Ab	no
 synth:synth-07044-1027-B	HIP 34116 B		absent
 synth:synth-07058-1040-C	HIP 34234 C		absent
@@ -3279,7 +3279,7 @@ synth:synth-18436-5138-B	HD 172552 B	RV Tel B	no
 synth:synth-18436-5138-Bb	HD 172552 Bb	RV Tel Bb	no
 synth:synth-18438-3819-B	Lam CrA B		absent
 synth:synth-18438-3819-C	Lam CrA C	λ CrA C	yes
-synth:synth-18443+3940-Cb	Eps-2 Lyr Cb	ε¹ Lyr Cb	no
+synth:synth-18443+3940-Cb	Eps-2 Lyr Cb		absent
 synth:synth-18453-2039-Ab	HIP 92013 Ab	V350 Sgr Ab	no
 synth:synth-18455+0530-Ab	HIP 92027 Ab	66 G. Ser Cau Ab	no
 synth:synth-18455+0530-B	HIP 92027 B		absent
@@ -3545,7 +3545,7 @@ synth:synth-21526+4714-B	HIP 107983 B	V1578 Cyg B	no
 synth:synth-21526+4714-C	HIP 107983 C	V1578 Cyg C	no
 synth:synth-21556+3849-B	HIP 108231 B	NSV 25791 B	no
 synth:synth-21556-2108-C	HIP 108236 C	BT Cap C	no
-synth:synth-21567+6338-B	HIP 108317 B	VV Cep B	no
+synth:synth-21567+6338-B	HIP 108317 B		absent
 synth:synth-21579+6101-B	HIP 108426 B	IR Cep B	no
 synth:synth-21579-5500-B	Del Ind B	δ Ind B	yes
 synth:synth-22034-5647-Bb	Eps Ind Bb	ε Ind Bb	yes
@@ -3667,7 +3667,7 @@ synth:synth-23509+4730-C	HIP 117591 C	TZ And C	no
 synth:synth-23541+3917-C	HIP 117844 C	V413 And C	no
 synth:synth-23546-2302-Bb	HIP 117879 Bb	HIP 117882 Bb	no
 synth:synth-23571+5542-B	HIP 118077 B	V1022 Cas B	no
-synth:synth-23578+2508-B	Psi Peg B	ψ Peg B	yes
+synth:synth-23578+2508-B	Psi Peg B		absent
 synth:synth-23581+2420-Db	HIP 118196 Db	HD 224459 Db	no
 synth:synth-23581+2420-E	HIP 118196 E	HD 224459 E	no
 synth:synth-23587+4644-B	HIP 118212 B	NSV 14784 B	no
