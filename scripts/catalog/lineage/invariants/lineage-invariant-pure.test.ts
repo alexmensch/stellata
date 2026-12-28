@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import {
   invariantCheck, invariantViolations, lineageInvariant, namedExceptionsInvariant, namedRow, namedRowsInvariant, NO_EXCEPTIONS, VIOLATIONS_LISTED,
 } from './lineage-invariant-pure';
-import { paramsText, stageLineageLine, type LineageLine } from './lineage-row-pure';
-import { outcomeCode, stageCodes } from './reason-codes/reason-codes-pure';
+import { paramsText, stageLineageLine, type LineageLine } from '../lineage-row-pure';
+import { outcomeCode, stageCodes } from '../reason-codes/reason-codes-pure';
 
 const CODES = stageCodes('demo', {
   ok: outcomeCode('Fine.'),

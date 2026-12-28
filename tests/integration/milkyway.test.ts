@@ -371,7 +371,7 @@ describe('MilkyWay luminosity solve', () => {
     pin('poleBandPlusCatalogue', sky);
     pin('poleBandPlusCatalogueOverTotal', LEINERT_TOTAL_STARLIGHT_MAG_ARCSEC2.northGalacticPole - sky);
     pin('poleIdentityResidual', sky - bandWithoutHole);
-    expect(sky - bandWithoutHole).toBeCloseTo(-0.014, 3);
+    expect(sky - bandWithoutHole).toBeCloseTo(-0.015, 3);
     const dustFree = (hole: { resolvedHole?: null }) => sightlineSurfaceBrightness(
       SB_ZERO_POINT, SOL_GALACTOCENTRIC_PC, galacticDirection(0, 90), { dustEnabled: false, ...hole },
     );
@@ -444,7 +444,7 @@ describe('MilkyWay luminosity solve', () => {
     };
 
     pin('faceOnCentreBulgePct', centrePixelBulgeShare([0, 0, 100_000]) * 100);
-    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6571e-5, 8);
+    expect(centrePixelBulgeShare([-100_000, 0, 0])).toBeCloseTo(5.6580e-5, 8);
 
     // The integrated ratio the density0 split sets, which the face-on
     // number above is the marched consequence of. Under the mass B/T it
@@ -555,7 +555,7 @@ describe('MilkyWay surface-brightness calibration', () => {
   // Derived from the raymarch mirror rather than hand-tuned, so these pins
   // are what catch a profile / quadrature change.
   it('derives the GC column and the surface brightness it implies', () => {
-    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(42.604, 3);
+    expect(GC_SIGHTLINE_COLUMN).toBeCloseTo(42.585, 3);
     pin('sbGc', GC_SIGHTLINE_MAG_ARCSEC2);
   });
 

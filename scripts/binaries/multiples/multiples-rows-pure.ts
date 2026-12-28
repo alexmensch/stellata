@@ -1,13 +1,12 @@
 // One multiples.tsv record per component: a kept pair's two, and a SIMBAD-known component's standalone one. See README.md.
 
-import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
-import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
+import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
 import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
-import { routeAstrometry, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
-import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
+import { routeAstrometry, sceneDirection, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
+import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
 import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
@@ -17,6 +16,7 @@ import { mscMassEvidence } from '../masses/msc-mass-evidence-pure';
 import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields } from '../multiples-record-pure';
 import { measuredAu } from '../orbits/nss-elements-pure';
 import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
+import { standalonePlacement, type ComponentPlacement, type PairSides, type SystemPlacement } from '../placement/placement-pure';
 import { ownGaia, type DecomposedPair, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
 import { componentPhotometry, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
@@ -38,14 +38,8 @@ export interface ScenePosition {
   readonly distPc: number;
 }
 
-/** The position at the scene epoch; null without a measured position and a positive parallax. */
-export function positionPc(a: ComponentAstrometry): ScenePosition | null {
-  const plxMas = positiveParallaxMas(a);
-  if (plxMas === null || a.astrometryVia === 'unresolved') return null;
-  const u = directionAtEpoch(
-    { raDeg: a.raDeg, decDeg: a.decDeg }, { pmRaMasyr: a.pmraMasyr, pmDecMasyr: a.pmdecMasyr }, a.refEpoch, CATALOG_SCENE_EPOCH,
-  );
-  const distPc = 1000.0 / plxMas;
+function positionAt(u: UnitVector, { parallaxMas }: Parallax): ScenePosition {
+  const distPc = 1000.0 / parallaxMas;
   return { xPc: u.x * distPc, yPc: u.y * distPc, zPc: u.z * distPc, distPc };
 }
 
@@ -54,16 +48,16 @@ export function wdsYearToJd(year: number | null): number | null {
   return year === null ? null : jdOfJulianYear(year);
 }
 
-interface Placement {
+interface PlacedPosition {
   readonly position: ScenePosition | null;
   readonly astrometryVia: AstrometryVia;
 }
 
-/** The component's own position, else its system's: README.md#system-inherited-positions */
-function place(own: ScenePosition | null, ownVia: AstrometryVia, systemAnchor: ScenePosition | null): Placement {
-  if (own !== null) return { position: own, astrometryVia: ownVia };
-  if (systemAnchor !== null) return { position: systemAnchor, astrometryVia: 'system_inherited' };
-  return { position: null, astrometryVia: ownVia };
+/** README.md#where-a-component-is-drawn: along its own direction where it measured a parallax, else its group's primary's. */
+export function place(a: ComponentAstrometry, placement: Pick<ComponentPlacement, 'parallax' | 'direction'> | null): PlacedPosition {
+  if (placement === null) return { position: null, astrometryVia: a.astrometryVia };
+  if (a.astrometryVia !== 'unresolved' && measuredParallax(a) !== null) return { position: positionAt(sceneDirection(a), placement.parallax), astrometryVia: a.astrometryVia };
+  return { position: positionAt(placement.direction, placement.parallax), astrometryVia: 'system_inherited' };
 }
 
 function positionFields(p: ScenePosition | null): Pick<MultiplesRecord, 'x_pc' | 'y_pc' | 'z_pc' | 'distPc'> {
@@ -73,14 +67,13 @@ function positionFields(p: ScenePosition | null): Pick<MultiplesRecord, 'x_pc' |
 /** One side of a pair, its lookups made once. */
 interface PairSide {
   readonly c: ResolvedComponent;
-  readonly astrometry: ComponentAstrometry;
-  readonly own: ScenePosition | null;
+  readonly placed: PlacedPosition;
   readonly keys: PhotometryKeys;
   readonly spectral: ResolvedSpect;
 }
 
-function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, { indices, letters }: PairRowsContext): PairSide {
-  return { c, astrometry, own: positionPc(astrometry), keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
+function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, placement: ComponentPlacement | null, { indices, letters }: PairRowsContext): PairSide {
+  return { c, placed: place(astrometry, placement), keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
 }
 
 type ComponentFields = Pick<
@@ -91,10 +84,9 @@ type ComponentFields = Pick<
 
 /** `primary` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, systemAnchor: ScenePosition | null, primary: PairSide | null, { indices }: PairRowsContext,
+  side: PairSide, primary: PairSide | null, { indices }: PairRowsContext,
 ): ComponentFields {
-  const { c, astrometry, own } = side;
-  const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
+  const { c, placed: { position, astrometryVia } } = side;
   const { spect, spectVia } = side.spectral;
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
@@ -198,6 +190,7 @@ export interface PairRowsContext {
 
 export interface StandaloneContext extends PairRowsContext {
   readonly closestCompanion: ReadonlyMap<string, number>;
+  readonly placement: SystemPlacement;
 }
 
 export interface PairRows {
@@ -207,17 +200,18 @@ export interface PairRows {
   readonly masses: PairMassReads;
 }
 
-/** A kept pair's two records; null when neither side nor the system has a position. */
+/** A kept pair's two records; null when neither side is placed. */
 export function pairRows(
-  p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit, systemAnchor: ScenePosition | null, ctx: PairRowsContext,
+  p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit,
+  at: PairSides, ctx: PairRowsContext,
 ): PairRows | null {
   const { indices, anchors } = ctx;
-  const ps = pairSide(p.primary, astrometry.primary, ctx);
-  const ss = pairSide(p.secondary, astrometry.secondary, ctx);
-  if (systemAnchor === null && ps.own === null && ss.own === null) return null;
+  const ps = pairSide(p.primary, astrometry.primary, at.primary, ctx);
+  const ss = pairSide(p.secondary, astrometry.secondary, at.secondary, ctx);
+  if (ps.placed.position === null && ss.placed.position === null) return null;
   const { wdsId } = p.pair;
-  const pri = componentFields(ps, systemAnchor, null, ctx);
-  const sec = componentFields(ss, systemAnchor, ps, ctx);
+  const pri = componentFields(ps, null, ctx);
+  const sec = componentFields(ss, ps, ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
   const { fields, masses } = orbitFields(orbit, {
@@ -245,14 +239,14 @@ export function pairRows(
 
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
-  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, { indices, anchors, letters, closestCompanion }: StandaloneContext,
+  xid: SimbadWdsXid, { indices, anchors, letters, closestCompanion, placement }: StandaloneContext,
 ): MultiplesRecord {
   const ids: RoutedIdentifiers = {
     gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
     hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
   };
   const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
-  const { position, astrometryVia } = place(positionPc(astrometry), astrometry.astrometryVia, systemAnchor);
+  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry));
   const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
     systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),

@@ -1,6 +1,6 @@
 // Stage 4's decision per pair as the orbits lineage stage: the orbit source chosen, and each candidate row passed over with its rule. See README.md#orbits-lineage.
 
-import { lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { foldStageLines, stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import {
   kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, type CodeDeclaration, type Kebab,

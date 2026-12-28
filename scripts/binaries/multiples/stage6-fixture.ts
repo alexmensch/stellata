@@ -10,7 +10,8 @@ import type { LitIndices } from '../components/component-light';
 import type { MassType } from '../components/component-spect-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { judged } from '../optical/evidence-fixture';
-import type { OpticalVia } from '../optical/witnesses-pure';
+import { keeps, type OpticalVia } from '../optical/witnesses-pure';
+import { placeSystems, systemStars } from '../placement/place-systems-pure';
 import type { OrbitElements } from '../orbits/nss-elements-pure';
 import { NO_ORBIT, type PairOrbit } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
@@ -58,10 +59,12 @@ export function runStage6(
     closestCompanion: new Map(), siblingClaimed: [],
     nssOutcomes: [],
   };
+  const optical = new Map(pairs.map((p, i) => [p, judged(specs[i].optical ?? 'wds_flag_kept')]));
   return attachStage6(
     stage3,
     { decisions: new Map(pairs.map((p, i) => [p, { orbit: specs[i].orbit ?? NO_ORBIT, candidates: [] }])) },
-    { optical: new Map(pairs.map((p, i) => [p, judged(specs[i].optical ?? 'wds_flag_kept')])) },
+    { optical },
+    placeSystems(systemStars(stage3, ix), (p) => keeps(optical.get(p)!)),
     { indices: ix, simbadWdsXids: xids },
   );
 }

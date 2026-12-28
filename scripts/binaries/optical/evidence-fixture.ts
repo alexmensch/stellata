@@ -5,14 +5,19 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import { wdsPair } from '../../wds/wds-fixture';
 import type { WdsPair } from '../../wds/wds-pure';
 import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry } from '../astrometry/routes-pure';
-import type { Parallax } from '../astrometry/system-anchors-pure';
+import type { Parallax } from '../astrometry/parallax-pure';
 import { gaia5pRow } from '../load/load-fixture';
 import { UNKNOWN_COMPONENT_MASS_MSUN } from '../masses/pair-masses';
 import type { OrbitViaOnFile } from '../multiples-record-pure';
 import { measuredA, type OrbitElements } from '../orbits/nss-elements-pure';
+import type { IdentifierIndices } from '../load/indices-pure';
+import { starMeasurements } from '../placement/star-measurements-pure';
+import type { ResolvedComponent } from '../resolve/components-pure';
 import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import { nssRow } from '../orbits/nss-fixture';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
+import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
+import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
 
@@ -35,12 +40,14 @@ export interface Case {
   rhoLast?: number | null;
   pair?: WdsPair;
   systemParallax?: Parallax | null;
+  lent?: Parallax | null;
+  lentBasis?: 'sound' | 'unsound';
   totalMassMsun?: number;
   budget?: number;
   fastBudget?: number;
   primaryAst?: ComponentAstrometry;
   secondaryAst?: ComponentAstrometry;
-  systemPm?: PairEvidence['systemPm'];
+  systemPm?: StatedProperMotion | null;
   curatedRejection?: boolean;
   nss?: readonly string[];
   wideBinaries?: PairEvidence['wideBinaries'];
@@ -50,26 +57,33 @@ const ELEMENTS: OrbitElements = {
   pDays: null, tJd: null, e: null, a: measuredA(null), iRad: null, periastronRad: null, nodeRad: null, q: null,
 };
 
+const readingOf = (c: ResolvedComponent, a: ComponentAstrometry, ix: IdentifierIndices) => (a.astrometryVia === 'unresolved' ? null : starMeasurements(c, a, ix).best);
+
 export function evidence(c: Case = {}): PairEvidence {
   const pair = c.pair ?? wdsPair({ notes: c.notes ?? '    ', magPri: c.magPri ?? null, magSec: c.magSec ?? null, rhoLast: c.rhoLast === undefined ? 5.0 : c.rhoLast });
   const side = (gaia: string | null | undefined, hip: number | null | undefined) => ({
     ...sourced(gaia ?? null), hip: hip ?? null,
   });
+  const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
+  const astrometry = { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY };
+  const ix = indices({
+    srcToAstrometry: astrometryMap(c.rows ?? []),
+    hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
+    srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
+  });
   return {
-    pair: decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) }),
+    pair: p,
+    readings: { primary: readingOf(p.primary, astrometry.primary, ix), secondary: readingOf(p.secondary, astrometry.secondary, ix) },
     orbit: c.orbitVia === undefined ? NO_ORBIT : { orbitVia: c.orbitVia, elements: { ...ELEMENTS, pDays: c.orbitPeriodDays ?? null } },
-    astrometry: { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY },
+    astrometry,
     systemParallax: c.systemParallax ?? null,
-    systemPm: c.systemPm ?? null,
+    lent: c.lent == null ? null : { parallax: c.lent, basis: c.lentBasis ?? 'sound' },
+    primaryMotion: primaryMotionOf(astrometry.primary, c.systemPm ?? null),
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
     curatedRejection: c.curatedRejection ?? false,
     wideBinaries: c.wideBinaries ?? new Map(),
-    indices: indices({
-      srcToAstrometry: astrometryMap(c.rows ?? []),
-      hip2: new Map((c.hip2 ?? []).map(([hip, plxMas, plxErrorMas]) => [hip, hip2AstrometryRow({ plxMas, plxErrorMas: plxErrorMas ?? null })])),
-      srcToNss: new Map((c.nss ?? []).map((id) => [id, nssRow({ sourceId: id })])),
-    }),
+    indices: ix,
   };
 }
 

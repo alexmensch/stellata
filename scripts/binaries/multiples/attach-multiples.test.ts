@@ -37,7 +37,7 @@ describe('attachStage6 — the pair walk', () => {
     ]);
   });
 
-  it('drops, and records, a pair with no position on either side and no system anchor', () => {
+  it('drops, and records, a pair with neither side placed', () => {
     const result = runStage6([{ ...sides('1', '2'), astrometry: UNRESOLVED_PAIR }]);
     expect([result.rows, result.droppedNoPosition.map(pairLabel)]).toEqual([[], ['WDS-1AB']]);
   });
@@ -47,7 +47,7 @@ describe('attachStage6 — the pair walk', () => {
     expect(rows.map((r) => r.hd)).toEqual([212698, 212697]);
   });
 
-  it('places a pair with no position of its own at the system anchor (40 Eri BC)', () => {
+  it('places a pair with no parallax of its own at its system\'s distance (40 Eri BC)', () => {
     const W = '04153-0739';
     const { rows } = runStage6([
       { pair: { wdsId: W, components: 'AB' }, ...sides('1', '2'), astrometry: [measured({ raDeg: 0 }), UNRESOLVED_ASTROMETRY] },
@@ -195,7 +195,7 @@ describe('attachStage6 — standalone components', () => {
     [componentKey(W, 'C'), { ...xid(W, 'C', '3', 42), simbadMainId: '* C' }],
   ]);
 
-  it('emits a SIMBAD-known component no pair reached, at its system anchor', () => {
+  it('emits a SIMBAD-known component no pair reached, at its system\'s distance', () => {
     const { rows } = runStage6(
       [{ pair: { wdsId: W }, ...sides('1', '2'), astrometry: [measured({ raDeg: 0 }), measured({ raDeg: 0 })] }],
       indices({ simbadWdsSpectra: new Map([[componentKey(W, 'C'), 'M5V']]) }),
@@ -240,7 +240,7 @@ describe('stage6Counts and stage6Report', () => {
   it('logs the fill, the dropped sample, the row split and the spect provenance', () => {
     expect(stage6Report(result)).toEqual([
       'filled pair mags from MSC pair-side V magnitudes on 0 pairs',
-      'position-less pair drops: kept pairs with no astrometry and no system anchor never reach multiples.tsv: 1 pairs (sample: WDS-2AB)',
+      'position-less pair drops: kept pairs with neither side placed never reach multiples.tsv: 1 pairs (sample: WDS-2AB)',
       'multiples.tsv: 3 component rows (1 physical pairs + 1 standalone rows)',
       `spect provenance: ${SPECT_VIA.map((v) => `${v}=${v === 'none' ? 3 : 0}`).join(', ')}`,
     ]);

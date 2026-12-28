@@ -10,7 +10,7 @@ import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
 import { encodeLineageLine, stageLineageLine } from '../lineage/lineage-row-pure';
 import type { DirectionSolution, Tycho2SolutionKind } from './direction-cascade';
 import type { ParkedLedgerEntry } from './parallax/parked-ledger-pure';
-import { invariantCheck, invariantViolations } from '../lineage/lineage-invariant-pure';
+import { invariantCheck, invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import {
   PLACEMENT_CODES, PLACEMENT_INVARIANTS, distViaBeforeLmc, parkedLedgerView, placementLineageLines,
   placementLineageRows, radialVelocityApplied, shippedDistVia, shippedVelocityVia,

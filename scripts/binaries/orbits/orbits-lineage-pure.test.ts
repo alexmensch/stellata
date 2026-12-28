@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { orb6Entry, wdsPair } from '../../wds/wds-fixture';
 import type { Orb6Entry } from '../../wds/wds-pure';
@@ -31,7 +31,7 @@ function stage4(...cases: readonly PairCase[]): Stage4Result {
       secondary: { gaiaSourceId: null },
     });
     const a = measured();
-    decisions.set(p, selectOrbit(p, { primary: a, secondary: a }, { orb6: c.orb6 ?? [], msc: c.msc ?? [], systemParallaxMas: null }, srcToNss));
+    decisions.set(p, selectOrbit(p, { orb6: c.orb6 ?? [], msc: c.msc ?? [], parallaxMas: a.parallaxMas }, srcToNss));
   }
   return { decisions };
 }

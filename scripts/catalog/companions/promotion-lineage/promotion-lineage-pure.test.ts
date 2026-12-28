@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
-import { invariantCheck, invariantViolations } from '../../lineage/lineage-invariant-pure';
+import { invariantCheck, invariantViolations } from '../../lineage/invariants/lineage-invariant-pure';
 import {
   foldStageLines, paramsOf, sortLineageLines, stageLineageLine, stageLineageText, type LineageLine,
 } from '../../lineage/lineage-row-pure';

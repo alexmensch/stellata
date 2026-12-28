@@ -117,7 +117,7 @@ scripts/catalog/membership/
                                   does, and only once
                                   membership-manifest-expected.json, the
                                   lineage size limit, the lineage invariants
-                                  (../lineage/README.md#invariants) pass.
+                                  (../lineage/invariants/README.md) pass.
                                   Runs under the CI heap cap
                                   (../../util/heap-budget/README.md).
   membership-manifest-outputs.ts  MEMBERSHIP_OUTPUTS — every file the

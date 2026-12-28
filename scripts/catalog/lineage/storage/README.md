@@ -72,6 +72,7 @@ measured budget sits beside its contract: [component-binding's](/scripts/binarie
 [resolve's](/scripts/binaries/resolve/README.md#resolve-lineage),
 [astrometry's](/scripts/binaries/astrometry/README.md#astrometry-lineage),
 [orbits'](/scripts/binaries/orbits/README.md#orbits-lineage),
+[system-placement's](/scripts/binaries/placement/README.md#system-placement-lineage),
 [pairs'](/scripts/binaries/README.md#pairs-lineage),
 [anchors'](/scripts/binaries/multiples/README.md#anchors-lineage),
 [masses'](/scripts/binaries/multiples/README.md#masses-lineage),

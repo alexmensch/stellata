@@ -58,7 +58,7 @@ however the records sort. Its count is the snapshot's `overlap` stage.
 
 `OVERLAP_INVARIANTS` allows an `overlap.inside` row only for the pairs it
 names, each by key and params together, since one record can overlap
-several ([Invariants](../lineage/README.md#invariants)): a new pair fails the
+several ([Invariants](../lineage/invariants/README.md)): a new pair fails the
 build by name, even against a listed record, and a pair a fix separates
 fails until it is struck off the list.
 

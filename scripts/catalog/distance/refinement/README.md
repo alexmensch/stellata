@@ -143,7 +143,7 @@ The pipeline:
    printed per build and pinned in `../../build-catalog-expected.json`. An eligible row with no posterior
    writes `placement.distance.bailer-jones-absent`, and placement's invariant
    fails the build on any such row, naming it
-   ([Invariants](../../lineage/README.md#invariants)) — [Scope-derived pulls](#scope-derived-pulls--why-the-zero-pin-is-here)
+   ([Invariants](../../lineage/invariants/README.md)) — [Scope-derived pulls](#scope-derived-pulls--why-the-zero-pin-is-here)
    below.
 5. The override also rescues stars the Layer 3 cap would otherwise drop:
    catastrophic-parallax-inversion supergiants whose Bayesian

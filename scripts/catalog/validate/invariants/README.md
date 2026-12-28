@@ -82,7 +82,7 @@ Either way its PR says how many rows it adds and why.
 
 The file is the review surface: a diff to it names every row a change fixed
 or broke. A count says a number moved; the file says which rows moved it,
-which is the reason [Invariants](../../lineage/README.md#invariants) gives
+which is the reason [Invariants](../../lineage/invariants/README.md) gives
 for never pinning a count alone.
 
 **One count per rule.** A pinned non-zero count elsewhere that measures the
@@ -241,7 +241,7 @@ one space velocity, plus orbital motion.
 - **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
   `anchor-unplaced` stay as tripwires. Coherence's
   `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,015<!-- /count -->
+  (<!-- count:build-catalog/coherence.kept.significant-depth -->831<!-- /count -->
   members kept at their own distance) is a
   tally of a decision, not a violation; its members are the first candidates
   this count measures.
@@ -290,7 +290,7 @@ A data pull's request covers every row a consuming stage looks up, so no
 stage meets a missing row it then treats as "not measured".
 
 - **Test:** a zero-pin lineage invariant in each consuming stage
-  ([Invariants](../../lineage/README.md#invariants)), as membership's
+  ([Invariants](../../lineage/invariants/README.md)), as membership's
   `binding.unweighed-no-pulled-row`, classic-IDs' `unweighed-no-pulled-row`
   and placement's `distance.bailer-jones-absent` already are.
 - **Count:** computed, never listed by hand: the pull → reading-step edges

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { foldStageLines, paramsOf, type LineageRow } from '../lineage/lineage-row-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
 import type { NamedRecord } from './display-names';
-import { invariantViolations } from '../lineage/lineage-invariant-pure';
+import { invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import {
   NAMING_CODES, namingLabels, namingLineageLines, namingLineageRows, NAMING_INVARIANTS, namingSummary, type NamingLineageRecord,
 } from './naming-lineage-pure';

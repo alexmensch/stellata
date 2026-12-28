@@ -3,7 +3,6 @@
 import { fold, prefixed } from '../../util/counts/tally-pure';
 import { pairLabel } from '../build-log-pure';
 import type { Stage3Result } from '../astrometry/attach-astrometry';
-import { firstPerSystem } from '../astrometry/system-anchors-pure';
 import { componentKey, type ComponentKey } from '../component-tokens-pure';
 import type { LitIndices } from '../components/component-light';
 import type { ReferenceCatalogs } from '../load/reference-catalogs';
@@ -11,10 +10,11 @@ import { A_VIA, ASTROMETRY_VIA, ORBIT_ROLES, PHOTOMETRY_VIA, Q_VIA, SPECT_VIA, t
 import { keeps } from '../optical/witnesses-pure';
 import type { Stage5Result } from '../optical/attach-optical';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
+import { sidePlacements, type SystemPlacement } from '../placement/placement-pure';
 import { componentSourceLetters, type DecomposedPair } from '../resolve/components-pure';
 import { anchorBindings, type SystemAnchor } from './anchor-binding-pure';
 import { computeAnchorOffsets } from './anchor-offsets-pure';
-import { pairRows, positionPc, standaloneRow, type MassRead } from './multiples-rows-pure';
+import { pairRows, standaloneRow, type MassRead } from './multiples-rows-pure';
 
 export interface Stage6Result {
   /** Two per kept, placed pair in Stage 3's order, then one per standalone component. */
@@ -30,13 +30,12 @@ export interface Stage6Result {
 }
 
 export function attachStage6(
-  stage3: Stage3Result, stage4: Stage4Result, stage5: Stage5Result,
+  stage3: Stage3Result, stage4: Stage4Result, stage5: Stage5Result, placement: SystemPlacement,
   reference: Pick<ReferenceCatalogs, 'simbadWdsXids'> & { readonly indices: LitIndices },
 ): Stage6Result {
   const { indices } = reference;
-  const systemAnchors = firstPerSystem(stage3.pairs, stage3.astrometry, positionPc);
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
-  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion };
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), closestCompanion: stage3.closestCompanion, placement };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];
@@ -45,7 +44,7 @@ export function attachStage6(
   for (const p of stage3.pairs) {
     if (!keeps(stage5.optical.get(p)!)) continue;
     const built = pairRows(
-      p, stage3.astrometry.get(p)!, orbitOf(stage4, p), systemAnchors.get(p.pair.wdsId) ?? null, ctx,
+      p, stage3.astrometry.get(p)!, orbitOf(stage4, p), sidePlacements(placement, p), ctx,
     );
     if (built === null) {
       droppedNoPosition.push(p);
@@ -60,7 +59,7 @@ export function attachStage6(
     emitted.add(componentKey(p.pair.wdsId, p.secondary.component));
   }
   for (const [key, xid] of reference.simbadWdsXids) {
-    if (!emitted.has(key)) massReads.set(Object.freeze(standaloneRow(xid, systemAnchors.get(xid.wdsId) ?? null, ctx)), null);
+    if (!emitted.has(key)) massReads.set(Object.freeze(standaloneRow(xid, ctx)), null);
   }
   return Object.freeze({
     rows: Object.freeze([...massReads.keys()]),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { judged } from '../optical/evidence-fixture';
-import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import type { DecomposedPair } from '../resolve/components-pure';

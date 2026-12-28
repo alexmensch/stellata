@@ -9,7 +9,7 @@ import {
   kebab, outcomeCode, refusalCode, RETIRED, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
-import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/lineage-invariant-pure';
+import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { componentKey } from '../component-tokens-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';

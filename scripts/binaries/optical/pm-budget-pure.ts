@@ -33,12 +33,12 @@ export function subPairMotion(
   systemPairs: readonly DecomposedPair[],
   orbitOf: (q: DecomposedPair) => PairOrbit,
   masses: ReadonlyMap<DecomposedPair, number>,
-  anchorParallaxMas: number | null,
+  systemParallaxMas: number | null,
 ): SubPairMotion {
   const tokens = pairComponentTokens(p.pair.components);
   const rhoP = p.pair.rhoLast ?? 0.0;
   if (tokens === null || rhoP <= 0.0) return NO_MOTION;
-  const dPc = anchorParallaxMas ? 1000.0 / anchorParallaxMas : null;
+  const dPc = systemParallaxMas ? 1000.0 / systemParallaxMas : null;
   let slowKmS = 0.0;
   let fastKmS = 0.0;
   for (const q of systemPairs) {
