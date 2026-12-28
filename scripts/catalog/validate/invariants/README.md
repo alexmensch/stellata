@@ -214,7 +214,7 @@ listing moves it to a secondary.
     combined own-parallax distance error (`wds.depth`), read from
     `build/own-distance-errors.tsv`, which `build:catalog` writes for every
     record ([A record's own parallax](../../distance/parallax/README.md#a-records-own-parallax));
-    a primary with none contributes nothing, as in coherence; a secondary
+    a primary with none contributes nothing; a secondary
     with none has no measured depth and gets float32 only
     (`wds.depth-unmeasured`). A pair-end record the file lacks throws.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`

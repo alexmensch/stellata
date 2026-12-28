@@ -36,8 +36,7 @@ scripts/catalog/distance/parallax/
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
                                 as a distance and its error;
-                                comparedParallaxDistances, two of them for a
-                                gap; ownDistanceErrors, it over every record
+                                ownDistanceErrors, it over every record
                                 (#a-records-own-parallax).
   own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
     (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
@@ -205,11 +204,6 @@ calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) and
 flagged or not, its HIP2 one and its V/70A trigonometric one, both above the
 S/N floor (`resolveOwnParallax`), inverted with the error propagated; `null`
 when it has none.
-`comparedParallaxDistances` is two records' own distances for a gap between
-them, two Gaia ones on their common footing
-([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
-system distance coherence weighs its depth gaps by it
-([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
 `build:catalog` writes each record's own error, the inflated one on a Gaia
 parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of

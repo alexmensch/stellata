@@ -62,7 +62,7 @@ only widens the combined one; it is matched by decision, so that every
 quantity in a comparison stands on one footing, and a side the inflation
 reaches alone compares on its published, stricter error. Binaries Stage 5
 ([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows))
-and system distance coherence's depth gaps
-([System distance coherence](../../multiplicity/README.md#system-distance-coherence))
+and the placement of each system
+([One distance](/scripts/binaries/placement/README.md#one-distance))
 compare every pair of Gaia rows this way; a single row's distance keeps both
 steps.
