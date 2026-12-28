@@ -11,7 +11,7 @@ import { KEY_CHANGE_KINDS } from '../lineage/lineage-diff-pure';
 import { readIdentity, streamLineageRows } from '../lineage/lineage-io';
 import type { LineageRow } from '../lineage/lineage-row-pure';
 import { existsSync } from 'node:fs';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { stageLines, stageLineageText } from '../lineage/lineage-row-pure';
 import { countedStageLineage } from '../lineage/stage-lineage';
 import { derivedStage, nestByStage } from '../../util/counts/count-stages-pure';

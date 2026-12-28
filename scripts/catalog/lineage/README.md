@@ -79,13 +79,9 @@ scripts/catalog/lineage/
                                  build:catalog's allocation reads.
   lineage-invariant-pure.ts      LineageInvariant and its check (#invariants).
     (+ test)
-  lineage-layout-pure.ts         LINEAGE_LAYOUT, the lineage folders,
-                                 absolute. Their names, the stage specs and
-                                 their output declarations:
-                                 /src/catalog-format/pipeline-outputs/.
-  storage/                       The file format, each stage's budget, the
-                                 timed window's phases, and LineSpill.
-                                 Own README.
+  storage/                       The file format and folders, each stage's
+                                 budget, the timed window's phases, and
+                                 LineSpill. Own README.
   lineage-io.ts                  The baseline members and a stage's emission,
                                  gzip, and the header with its input map
                                  and file hashes, re-checked on read.

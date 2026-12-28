@@ -22,7 +22,7 @@ import { NAMING_DUPLICATES } from './naming-duplicates-tsv';
 import { NAMING_PARITY } from './naming-parity-tsv';
 import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
 import { loadCatalog } from '../catalog-lookup';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { builtLabels, builtLabelsReady } from './built-labels';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
