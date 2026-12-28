@@ -1,8 +1,8 @@
 // Which record a pair row names: one already held, one minted earlier this build, a refusal, or a new one. See README.md#row-identity.
 
-import { nameOneStar, type NamedByIdentifier } from '../../../binaries/identifier-stars/identifier-stars-pure';
+import { nameOneStar, ownGaia, ownHip, type NamedByIdentifier } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import type { NamedStar } from '../../parse/stars-parse';
-import { ownGaia, ownHip, type MultiplesTsvRow } from '../multiples-row';
+import type { MultiplesTsvRow } from '../multiples-row';
 import type { HeldVia, RowOutcome } from '../promotion-outcome';
 import { hasIndependentFitRoute } from '../placement/placement';
 import { refusalStated, type RefusalIndex } from './refusal-index';

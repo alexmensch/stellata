@@ -44,8 +44,8 @@ scripts/catalog/companions/
                                   hands promotion each row with its anchor
                                   offset already parsed, never the raw
                                   anchor cells. rowIdentifierStars marks each row (`stars`),
-                                  and ownGaia / ownHip read it.
-                                  companionOwnGaiaSources:
+                                  as identifier-stars reads
+                                  it. companionOwnGaiaSources:
                                   the sources single-component
                                   secondaries carry as their own, which
                                   the record walk defers to

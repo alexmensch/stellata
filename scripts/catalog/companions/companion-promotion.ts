@@ -24,7 +24,7 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
-import { nameOneStar } from '../../binaries/identifier-stars/identifier-stars-pure';
+import { carriesOthersIdsAlone, nameOneStar } from '../../binaries/identifier-stars/identifier-stars-pure';
 import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
 import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
@@ -38,7 +38,7 @@ import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-
 import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
-import { carriesOthersIdsAlone, type MultiplesTsvRow } from './multiples-row';
+import type { MultiplesTsvRow } from './multiples-row';
 import {
   adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,

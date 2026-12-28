@@ -23,6 +23,32 @@ export function isApartFrom(mine: NamedByIdentifier | null, theirs: NamedByIdent
   return mine?.claim === 'own' && mine.owner !== theirs?.owner;
 }
 
+/** A row beside whose star each of its identifiers names. */
+export interface IdentifiedByStar {
+  readonly gaiaSourceId: string | null;
+  readonly hip: number | null;
+  readonly stars: IdentifierStars;
+}
+
+/** The row's Gaia source where it names the row's own star, not one it copied it from. */
+export function ownGaia(row: IdentifiedByStar): string | null {
+  return row.stars.gaia?.claim === 'own' ? row.gaiaSourceId : null;
+}
+
+/** `ownGaia`, for the HIP. */
+export function ownHip(row: IdentifiedByStar): number | null {
+  return row.stars.hip?.claim === 'own' ? row.hip : null;
+}
+
+export function carriesOwnId(row: IdentifiedByStar): boolean {
+  return ownGaia(row) !== null || ownHip(row) !== null;
+}
+
+/** Every identifier the row carries names another star, so what was read through them is that star's. */
+export function carriesOthersIdsAlone(row: IdentifiedByStar): boolean {
+  return (row.stars.gaia !== null || row.stars.hip !== null) && !carriesOwnId(row);
+}
+
 /** Whether a copy of each kind names a star other than its donor's: a letter smear is one star, a parent's is its primary line's alone. */
 const NAMES_ANOTHER_STAR: Record<InheritanceKind, (from: string, token: string) => boolean> = {
   blend: () => true,

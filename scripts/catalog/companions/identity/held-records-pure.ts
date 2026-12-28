@@ -1,6 +1,7 @@
 // The records the catalogue holds, by Gaia source and by HIP, and the one a pair row names. See README.md#the-system-index.
 
-import { ownGaia, ownHip, type MultiplesTsvRow } from '../multiples-row';
+import { ownGaia, ownHip } from '../../../binaries/identifier-stars/identifier-stars-pure';
+import type { MultiplesTsvRow } from '../multiples-row';
 import type { WalkedStar } from '../../parse/stars-parse';
 
 type RowIds = Pick<MultiplesTsvRow, 'gaiaSourceId' | 'hip'>;
