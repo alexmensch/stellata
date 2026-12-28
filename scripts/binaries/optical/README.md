@@ -23,7 +23,7 @@ scripts/binaries/optical/
   evidence-pure.ts                PairEvidence, everything a witness may read
                                   of a pair; Testimony, what it may answer.
   parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
-    (+ test)                      gaiaFitDistrusted, sideParallax,
+    (+ test)                      gaiaFitDistrusted, sideParallax
                                   (#distrusted-gaia-fits), excusedByNssOnly
                                   (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.

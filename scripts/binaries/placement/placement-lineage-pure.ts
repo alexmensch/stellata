@@ -24,9 +24,11 @@ const UNPLACED_TEXT: Record<UnplacedReason, string> = {
   nothing_measured: 'none of its components measures a parallax.',
 };
 
-const MAS = decimalParam(4);
+const PARALLAX_PARAM_DECIMALS = 4;
+const MAS = decimalParam(PARALLAX_PARAM_DECIMALS);
 const PARALLAX_PARAMS = { mas: MAS, error_mas: optional(MAS) };
-const DISTANCE_PARAMS = { pc: decimalParam(4), pc_via: enumParam(DISTANCE_ROUTES) };
+const PC_PARAM_DECIMALS = 4;
+const DISTANCE_PARAMS = { pc: decimalParam(PC_PARAM_DECIMALS), pc_via: enumParam(DISTANCE_ROUTES) };
 const GROUP_PARAMS = { components: textParam() };
 
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
@@ -57,15 +59,16 @@ export interface PlacementDecisions {
   readonly placement: SystemPlacement;
 }
 
-const masText = (mas: number): string => mas.toFixed(4);
+const masText = (mas: number): string => mas.toFixed(PARALLAX_PARAM_DECIMALS);
 
 const parallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
   mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { error_mas: masText(parallaxErrorMas) }),
 });
 
-const groupParallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
-  group_mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { group_error_mas: masText(parallaxErrorMas) }),
-});
+const groupParallaxParams = (parallax: Parallax) => {
+  const { mas, error_mas } = parallaxParams(parallax);
+  return { group_mas: mas, ...(error_mas === undefined ? {} : { group_error_mas: error_mas }) };
+};
 
 /** Each component's row key: the first pair, in pair order, that names it. */
 function componentKeys(pairs: readonly DecomposedPair[]): ReadonlyMap<string, string> {
@@ -107,7 +110,7 @@ export function* placementLineageRows(decisions: PlacementDecisions): Generator<
       }
       const { distance } = outcome;
       yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, {
-        ...params, ...parallaxParams(outcome.parallax), pc: distance.distPc.toFixed(4), pc_via: distance.via,
+        ...params, ...parallaxParams(outcome.parallax), pc: distance.distPc.toFixed(PC_PARAM_DECIMALS), pc_via: distance.via,
       }, [...outcome.from, ...(distance.posterior === null ? [] : [distance.posterior])].map(sourceRowRefText));
       for (const r of outcome.refused) {
         yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...groupParallaxParams(outcome.parallax) }, [sourceRowRefText(r.ref)]);
