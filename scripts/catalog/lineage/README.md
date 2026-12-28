@@ -62,9 +62,10 @@ scripts/catalog/lineage/
                                  below name.
   trace/                         `pnpm run trace`. Own README.
   stage-lineage.ts               stageLineage: one stage's files, header,
-                                 baseline plan, diff, budget and invariant
-                                 checks, ready for the stage's emitArtifacts
-                                 call; foldedStageLineage, the same plus a
+                                 baseline plan, diff, size and invariant
+                                 checks and slow-write warning, ready for
+                                 the stage's emitArtifacts call;
+                                 foldedStageLineage, the same plus a
                                  fold over its lines, and
                                  countedStageLineage, that fold as its
                                  count block; namedStageRun, the run of
@@ -76,15 +77,10 @@ scripts/catalog/lineage/
   stage-lineage-source.ts        Membership's and pairs' current lines and
                                  identity files, declared as the sources
                                  build:catalog's allocation reads.
-  phase-clock-pure.ts            phaseClock: the budget line's per-phase
-    (+ test)                     split of the timed window.
   lineage-invariant-pure.ts      LineageInvariant and its check (#invariants).
     (+ test)
-  lineage-layout-pure.ts         LINEAGE_LAYOUT, the lineage folders,
-                                 absolute. Their names, the stage specs and
-                                 their output declarations:
-                                 /src/catalog-format/pipeline-outputs/.
-  storage/                       The file format, each stage's budget, and
+  storage/                       The file format and folders, each stage's
+                                 budget, the timed window's phases, and
                                  LineSpill. Own README.
   lineage-io.ts                  The baseline members and a stage's emission,
                                  gzip, and the header with its input map
@@ -97,7 +93,8 @@ scripts/catalog/lineage/
   stage-merge.test.ts            stagesOutputFiles and mergedEmissions.
   lineage-rotation.test.ts       Rotation over a scratch build/: a failed or
                                  absent emission moves nothing, another
-                                 stage's files are never touched.
+                                 stage's files are never touched; and the
+                                 size and write-time verdicts.
 ```
 
 ## Identity — the origin source row

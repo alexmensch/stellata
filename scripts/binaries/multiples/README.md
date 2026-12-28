@@ -142,7 +142,8 @@ rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
 `ANCHORS_LINEAGE_BUDGET` pins 600 kB and 1 s: 38,430 rows came to 509,980
 bytes gzipped in 163–249 ms across three runs, none diffing against a
-baseline (2026-11-16). A diff is the one phase unmeasured: the `pairs`
+baseline (2026-11-16). On CI, undiffed, it takes 285–663 ms, and once 1,896 ms,
+1,381 of it producing the lines (2026-12-26). A diff is the one phase unmeasured: the `pairs`
 stage's took 58–99 ms over 2.4 MB in the same runs, so about 20–40 ms here.
 
 ## Masses lineage
@@ -170,8 +171,7 @@ row it fixes off the list.
 gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
 whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
 phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
-cause unverified; `stellata-hhaw.66.2` owns the mechanism. CI has not timed this
-stage's diff: `resolve`'s, 1.14–1.62 s
+cause unverified. CI has not timed this stage's diff: `resolve`'s, 1.14–1.62 s
 ([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
 run comes to 4.1 s.
 

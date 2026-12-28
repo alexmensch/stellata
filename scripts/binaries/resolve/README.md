@@ -211,8 +211,7 @@ fails until it is struck off the list.
 `RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 93,639 rows came to 1,045,173
 bytes gzipped in 306 ms, 151 of it the baseline (2026-12-23). The 3 s is CI's: diffing against a baseline there, the
 diff phase alone takes 1.14–1.62 s and the stage 1,709–2,214 ms across four
-runs (2026-12-13, owner H1 on `stellata-hooj.62.6`); `stellata-hhaw.66.2` owns
-the mechanism every stage's time limit moves to.
+runs (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Choices the outputs rest on
 
