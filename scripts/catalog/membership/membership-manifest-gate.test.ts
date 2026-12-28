@@ -77,7 +77,7 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
-const POSITIONED_ROWS = 232;
+const POSITION_NAMED_ROWS = 232;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 26878, 88745, 104066];
@@ -191,6 +191,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(elsewhere.sort((a, b) => a! - b!)).toEqual(PLACED_ELSEWHERE_HIPS);
   });
 
+  it('binds the pinned rows on position alone, no link proposing the source', () => {
+    expect(expected.bindingByClass.position_witnessed).toBe(POSITION_NAMED_ROWS);
+    expect(manifest.filter((r) => r.binding === 'position_witnessed')).toHaveLength(POSITION_NAMED_ROWS);
+  });
+
   describe('the position witness', () => {
     let keptNearHip: Map<number, NearSource[]>;
 
@@ -220,9 +225,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
         .toEqual([[84102, 'position_witnessed']]);
     });
 
-    it('binds the pinned rows, and queues those Gaia\'s HIP cross-match disputes', () => {
-      expect(expected.bindingByClass.position_witnessed).toBe(POSITIONED_ROWS);
-      expect(manifest.filter((r) => r.binding === 'position_witnessed')).toHaveLength(POSITIONED_ROWS);
+    it('queues the rows Gaia\'s HIP cross-match disputes', () => {
       expect(snapshot['membership.binding.position-disputed'] + snapshot['membership.addition-binding.position-disputed'])
         .toBe(POSITION_DISPUTED_ROWS);
     });
