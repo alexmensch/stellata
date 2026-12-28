@@ -92,7 +92,7 @@ Measured over the committed pull at `V ≤ 11`, and pinned by the gate suite:
 ## The union dedupes on the derived binding
 
 `magnitudeTermRows` (`magnitude-rows-pure.ts`) dedupes against the primaries
-rows `buildMembership` has just built rather than taking a newcomer list,
+rows `decideMembership` has just built rather than taking a newcomer list,
 because the sources the primaries bind are the bindings it has just derived
 ([The four sources, in precedence order](../binding/README.md#the-four-sources-in-precedence-order)) — a caller
 deduping against the *previous* manifest would re-admit every source that
