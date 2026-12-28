@@ -194,7 +194,7 @@ Hipparcos tolerance (0.4″) of the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
 Hipparcos resolved that star rather than measuring the system as one entry,
 so the sibling arm does not refuse that candidate (`measuredSource`,
-`binding.sibling-measured`), on the record side or the overlay's. It lets through that one candidate only, never
+`binding.sibling-overruled`), on the record side or the overlay's. It lets through that one candidate only, never
 the row: where the cross-match is tight but the position names no one source, a
 row whose TYC names another star that passes on its own still ships it by
 precedence, and the measured star then counts as a passing runner-up, so the
@@ -259,7 +259,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.positioned -->23<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.position-bound -->23<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-bound -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest bind the one their position names
 ([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
@@ -269,7 +269,7 @@ row) — HIP2 carried
 forward to the source's epoch by its own proper motion is held against the
 floor's kept sources (`magnitude-term/`'s `keptNearHip`), and one within
 1″ binds ([A HIP against the floor's sources](../positional-witness/README.md#a-hip-against-the-floors-sources)).
-The class is `position_witnessed`, the code `binding.positioned`, and
+The class is `position_witnessed`, the code `binding.position-bound`, and
 `binding.position-witness` records the source, its separation, its G beside
 the printed V and how many other floor sources sat as close
 (`addition-binding.*` on an addition). A refused candidate the position names

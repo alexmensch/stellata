@@ -340,10 +340,10 @@ describe('deriveBinding', () => {
       it('records the winner it let through, and only the winner', () => {
         const at0 = at(83.815945223, -5.387314083, '900');
         const won = deriveBinding(candidates({ hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-measured'))
-          .toEqual([{ key: 'k', outcome: { kind: 'sibling-measured', subject: 'spine', sourceId: '900' } }]);
+        expect(derivationOutcomes('k', 'spine', won).filter((o) => o.outcome.kind === 'sibling-overruled'))
+          .toEqual([{ key: 'k', outcome: { kind: 'sibling-overruled', subject: 'spine', sourceId: '900' } }]);
         const lost = deriveBinding(candidates({ tyc: '800', hip: '900' }), rowGateEvidence({ tyc: '', hip: '90', gl: '' }, system, none, at0));
-        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-measured')).toEqual([]);
+        expect(derivationOutcomes('k', 'spine', lost).filter((o) => o.outcome.kind === 'sibling-overruled')).toEqual([]);
         expect(contestedBy(lost)).toBe('runner-up');
       });
 

@@ -267,7 +267,7 @@ describe('buildMembership — the spine side', () => {
     expect(byTyc.get('1-2-1')?.binding).toBe('simbad_corroborated');
     expect(byTyc.get('1-2-1')?.gaiaSourceId).toBe('222');
     expect(derivation(result)).toEqual({
-      bound: 3, rescued: 0, identified: 0, placed: 0, positioned: 0, refused: 2, contested: 0, 'position-disputed': 0, collision: 0, sol: 1,
+      bound: 3, rescued: 0, identified: 0, placed: 0, 'position-bound': 0, refused: 2, contested: 0, 'position-disputed': 0, collision: 0, sol: 1,
     });
     expect(leads(result)).toEqual({ tyc: 1, hip: 1, cns5: 0, simbad: 1 });
     expect(codes(result)['binding.consensus']).toBe(1);
@@ -1363,7 +1363,7 @@ describe('membership lineage', () => {
     const summary = membershipSummary(folded(result), result.derived);
     expect(summary).toContain(`manifest: ${result.rows.length} rows`);
     const d = derivation(result);
-    expect(summary).toContain(`derivation: bound ${d.bound}, rescued ${d.rescued}, identified ${d.identified}, placed ${d.placed}, positioned ${d.positioned}, refused ${d.refused}`);
+    expect(summary).toContain(`derivation: bound ${d.bound}, rescued ${d.rescued}, identified ${d.identified}, placed ${d.placed}, position-bound ${d['position-bound']}, refused ${d.refused}`);
     const fieldLines = summary.split('\n').filter((l) => /^  \S/.test(l)).map((l) => l.trim().split(' ')[0]);
     expect(fieldLines).toEqual([...LABEL_FIELDS]);
   });
@@ -1497,7 +1497,7 @@ describe('buildMembership — the pair rule', () => {
       expect(hip90(lettered({ positions: measured }))).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
       const disposed = lettered({ positions: measured, pairDispositions });
       expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', gaiaSourceId: '5050' });
-      expect(codes(disposed)['addition-binding.sibling-measured']).toBe(1);
+      expect(codes(disposed)['addition-binding.sibling-overruled']).toBe(1);
     });
 
     it('is still gated where a disposition placed it and no position names its source', () => {

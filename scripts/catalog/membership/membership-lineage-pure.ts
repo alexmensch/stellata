@@ -118,7 +118,7 @@ function retiredPositionCode<P extends string>(prefix: P, description: string): 
 export const QUEUED_BINDING_OUTCOMES = ['contested', 'collision', 'unconfirmed', 'position-disputed'] as const;
 export type QueuedBindingOutcome = (typeof QUEUED_BINDING_OUTCOMES)[number];
 export const isQueuedOutcome = (o: string): o is QueuedBindingOutcome => (QUEUED_BINDING_OUTCOMES as readonly string[]).includes(o);
-export const SETTLED_BINDING_OUTCOMES = ['bound', 'rescued', 'identified', 'placed', 'positioned', 'refused', 'sol'] as const;
+export const SETTLED_BINDING_OUTCOMES = ['bound', 'rescued', 'identified', 'placed', 'position-bound', 'refused', 'sol'] as const;
 export type SettledBindingOutcome = (typeof SETTLED_BINDING_OUTCOMES)[number];
 
 /** The binding outcomes with a winner, whose code names the highest-precedence source proposing it. */
@@ -160,7 +160,7 @@ export function withLead<O extends string, L extends string, S extends BindingSo
 }
 
 export const ADDITION_BINDING_OUTCOMES = [
-  'bound', 'rescued', 'identified', 'placed', 'positioned', 'on-spine', 'shared', 'refused', 'no-candidate',
+  'bound', 'rescued', 'identified', 'placed', 'position-bound', 'on-spine', 'shared', 'refused', 'no-candidate',
 ] as const;
 export type AdditionBindingOutcome = (typeof ADDITION_BINDING_OUTCOMES)[number];
 
@@ -263,6 +263,7 @@ const IDENTIFIED = 'Every candidate failed a gate, and SIMBAD\'s one object for 
 const UNCONFIRMED = 'SIMBAD\'s one object for the HIP names a refused candidate its position does not confirm, and the magnitude term admits that source as a record of its own; the row is queued for review.';
 const IDENTITY_WITNESS = 'The source SIMBAD\'s one object for the HIP carries, a refused candidate, and its distance from the HIP\'s position at J1991.25 (empty where either position is missing).';
 const SIBLING_MEASURED = 'The record ships Gaia\'s HIP cross-match, which SIMBAD\'s component letters would refuse, because that source carried back lands within Hipparcos\'s tolerance of the HIP\'s own position.';
+const SIBLING_OVERRULED = 'SIMBAD\'s component letters would refuse the source the record ships, and it stands because the HIP\'s own position names it: as the one source it falls on, or as Gaia\'s HIP cross-match carried back within Hipparcos\'s tolerance.';
 const PLACED = 'The HIP\'s own Hipparcos position names one Gaia source, at most half as far off as any other, and the binding gates pass it, so the record binds it over the catalogue links\' choice.';
 const PLACEMENT = 'The Gaia source the HIP\'s position names, its separation, and the source the catalogue links would have bound instead.';
 const PLACEMENT_REFUSED = 'The Gaia source the HIP\'s position names, which a binding gate refuses, so the position does not decide the binding.';
@@ -274,6 +275,7 @@ const PLACEMENT_PARAMS = {
 } as const;
 const PLACEMENT_REFUSED_PARAMS = { ...PLACEMENT_PARAMS, refused: enumParam(GATE_REASONS) } as const;
 const POSITIONED = 'No candidate binds, and HIP2\'s position carried to Gaia\'s epoch lands within a second of arc of a source the V floor keeps, so the brightest such source binds.';
+const POSITION_BOUND = 'No candidate binds, and HIP2\'s position carried to Gaia\'s epoch lands within a second of arc of a source the V floor keeps, so the one the position names binds, else the brightest.';
 const POSITION_WITNESS = 'The source the position witness bound, its distance from HIP2\'s carried position, its G beside the row\'s printed V, how many other floor sources sat as close, and the source Gaia\'s HIP cross-match names instead, if any.';
 const POSITION_DISPUTED = 'The position witness binds a floor source, and Gaia\'s HIP cross-match names another; the row ships the witness\'s source and is queued for review as contested.';
 
@@ -588,11 +590,13 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   }, BINDING_SOURCES),
   'binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
+  'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED, 'none', RETIRED), { source_id: textParam() }),
+  'binding.sibling-overruled': withParams(outcomeCode(SIBLING_OVERRULED), { source_id: textParam() }),
   'binding.placed': withParams(outcomeCode(PLACED), PLACED_PARAMS),
   'binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
   'binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
-  'binding.positioned': outcomeCode(POSITIONED),
+  'binding.positioned': outcomeCode(POSITIONED, 'none', RETIRED),
+  'binding.position-bound': withParams(outcomeCode(POSITION_BOUND), PLACED_PARAMS),
   'binding.position-witness': outcomeCode(POSITION_WITNESS),
   'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
   ...ledCodes('binding', { contested: SPINE_LED_DESCRIPTIONS.contested }, CONTESTED_LEADS),
@@ -628,11 +632,13 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.no-candidate': outcomeCode('No catalogue proposes a Gaia source for the admitted star.'),
   'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
+  'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED, 'none', RETIRED), { source_id: textParam() }),
+  'addition-binding.sibling-overruled': withParams(outcomeCode(SIBLING_OVERRULED), { source_id: textParam() }),
   'addition-binding.placed': withParams(outcomeCode(PLACED), ADDITION_PLACED_PARAMS),
   'addition-binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
   'addition-binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
-  'addition-binding.positioned': outcomeCode(POSITIONED),
+  'addition-binding.positioned': outcomeCode(POSITIONED, 'none', RETIRED),
+  'addition-binding.position-bound': withParams(outcomeCode(POSITION_BOUND), ADDITION_PLACED_PARAMS),
   'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
   'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
   'addition-binding.contested': outcomeCode('The addition group binds its winner, and a runner-up also passed both gates; precedence chose it.'),
@@ -706,7 +712,7 @@ export type MembershipOutcome =
     readonly gMag: number | null;
     readonly vMag: number | null;
   }
-  | { readonly kind: 'sibling-measured'; readonly subject: RefusalSubject; readonly sourceId: string }
+  | { readonly kind: 'sibling-overruled'; readonly subject: RefusalSubject; readonly sourceId: string }
   | {
     readonly kind: 'placement';
     readonly subject: RefusalSubject;
@@ -805,7 +811,7 @@ type ParamsOf<B extends Branch> =
   B extends 'component' ? { designation: string }
   : B extends QueuedBranch ? BindingReviewCells & Letters
   : B extends 'binding.identity-witness' | 'addition-binding.identity-witness' ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string }
-  : B extends 'binding.sibling-measured' | 'addition-binding.sibling-measured' ? { source_id: string }
+  : B extends 'binding.sibling-overruled' | 'addition-binding.sibling-overruled' ? { source_id: string }
   : B extends `${'binding' | 'addition-binding'}.placement` ? ParamValues<typeof PLACEMENT_PARAMS>
   : B extends `${'binding' | 'addition-binding'}.placement-refused` ? ParamValues<typeof PLACEMENT_REFUSED_PARAMS>
   : B extends 'binding.position-witness' | 'addition-binding.position-witness'
@@ -877,8 +883,8 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       return row(key, o.subject === 'spine' ? 'binding.identity-witness' : 'addition-binding.identity-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag), v_mag: milliCell(o.vMag),
       });
-    case 'sibling-measured':
-      return row(key, o.subject === 'spine' ? 'binding.sibling-measured' : 'addition-binding.sibling-measured', { source_id: o.sourceId });
+    case 'sibling-overruled':
+      return row(key, o.subject === 'spine' ? 'binding.sibling-overruled' : 'addition-binding.sibling-overruled', { source_id: o.sourceId });
     case 'placement': {
       const of = o.subject === 'spine' ? 'binding' : 'addition-binding';
       const params = {
@@ -1128,7 +1134,7 @@ export type MembershipDerivedCounts = Readonly<Record<
 type LiveBranch = typeof MEMBERSHIP_CODES extends StageCodes<string, string, infer L> ? L : never;
 
 const DERIVATION_OUTCOMES = [
-  'bound', 'rescued', 'identified', 'placed', 'positioned', 'refused', 'contested', 'position-disputed', 'collision', 'sol',
+  'bound', 'rescued', 'identified', 'placed', 'position-bound', 'refused', 'contested', 'position-disputed', 'collision', 'sol',
 ] as const;
 const STAGE_PREFIX = `${MEMBERSHIP_CODES.stage}.` as const;
 const countOf = (counts: MembershipCounts) => (branch: LiveBranch): number => counts[MEMBERSHIP_CODES.liveCode(branch)];
@@ -1170,7 +1176,7 @@ export function membershipTotals(counts: MembershipCounts) {
     rescued: led('rescued'),
     identified: led('identified'),
     placed: n('binding.placed'),
-    positioned: n('binding.positioned'),
+    'position-bound': n('binding.position-bound'),
     refused: n('binding.refused'),
     contested: sum(CONTESTED_LEADS.map((l): LiveBranch => `binding.contested.${l}`)),
     'position-disputed': n('binding.position-disputed'),
