@@ -4,7 +4,8 @@ import {
   NO_PARENT, hasRenderableOrbit, pickBinaryElements, type BinaryElementKey, type BinaryElements,
 } from '../../src/catalog-format/binaries/binaries-format';
 import { canonicalCompLetter, parentComponentToken, wdsRootOf } from './component-tokens-pure';
-import { copiesAnotherStar, type IdOrigin, type MultiplesRecord } from './multiples-record-pure';
+import { rowIdentifierStars, type IdentifiedRow, type NamedByIdentifier } from './identifier-stars/identifier-stars-pure';
+import type { MultiplesRecordFields } from './multiples-record-pure';
 import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { rowKeyText } from '../util/sources/row-ref-pure';
 
@@ -27,13 +28,12 @@ export interface MultiplesPair {
 }
 
 /** The cells of a multiples.tsv row a pair is built from. */
-export type PairRow = Pick<MultiplesRecord,
-  'systemId' | 'comp' | 'orbitRole' | 'gaiaSourceId' | 'gaiaOrigin' | 'hip' | 'hipOrigin' | BinaryElementKey>;
+export type PairRow = IdentifiedRow & Pick<MultiplesRecordFields, BinaryElementKey>;
 
-const namingItself = <T>(id: T | null, origin: IdOrigin | null, comp: string): T | null =>
-  (copiesAnotherStar(origin, comp) ? null : id);
+const namingItself = <T>(id: T | null, names: NamedByIdentifier | null): T | null => (names?.claim === 'own' ? id : null);
 
 export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
+  const starsOf = rowIdentifierStars(rows);
   const primaries = new Map<string, PairRow>();
   const secondaries = new Map<string, PairRow>();
   for (const row of rows) {
@@ -55,6 +55,7 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
     if (wdsId === null) throw new Error(`multiples.tsv: system ${systemId} names no WDS id`);
     const primaryComp = p.comp.trim();
     const secondaryComp = canonicalCompLetter(primaryComp, s.comp);
+    const secondaryStars = starsOf(s);
     pairs.push({
       systemId,
       wdsId,
@@ -63,8 +64,8 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
       secondaryComp,
       primaryGaia: p.gaiaSourceId,
       primaryHip: p.hip,
-      secondaryGaia: namingItself(s.gaiaSourceId, s.gaiaOrigin, secondaryComp),
-      secondaryHip: namingItself(s.hip, s.hipOrigin, secondaryComp),
+      secondaryGaia: namingItself(s.gaiaSourceId, secondaryStars.gaia),
+      secondaryHip: namingItself(s.hip, secondaryStars.hip),
       elements: pickBinaryElements(p),
     });
   }

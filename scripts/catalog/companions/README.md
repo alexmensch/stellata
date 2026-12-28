@@ -43,7 +43,9 @@ scripts/catalog/companions/
                                   (../../binaries/multiples-tsv.ts) and
                                   hands promotion each row with its anchor
                                   offset already parsed, never the raw
-                                  anchor cells. companionOwnGaiaSources:
+                                  anchor cells. rowIdentifierStars marks each row (`stars`),
+                                  and ownGaia / ownHip read it.
+                                  companionOwnGaiaSources:
                                   the sources single-component
                                   secondaries carry as their own, which
                                   the record walk defers to
@@ -134,8 +136,8 @@ derived count block, counts what no row records.
 Per-row gates and resolution:
 
 - **Identity** ([Promotion identity](identity/README.md)). A compound comp
-  ("BC") drops; the inheritance gates strip ids shared with the anchor; a
-  held record named by the row's own id, an earlier mint, or a same-as
+  ("BC") drops; a
+  held record named by the row's own id, never a copied one, an earlier mint, or a same-as
   bridge is adopted; a row re-serving a refused parallax, or one whose two
   ends are one record, drops; anything else mints, on its surviving ids or
   `synth-<wds_id>-<comp>`. Every held answer goes through
@@ -198,18 +200,17 @@ Per-row gates and resolution:
   its re-based Stage 6 offset, and dropped with neither
   ([Position for pair-row primaries](placement/README.md#position-for-pair-row-primaries)).
 - <a id="blended-identifier-escape"></a>**Blended-identifier escape.** The pair-row-primary escape fires not
-  only when the cursor primary resolves to nothing, but also when it
-  resolves to the WDS-ROOT ANCHOR's record while its comp is a DISJOINT
-  top-level letter — Acrux B carries A's shared HIP, omicron And B
-  carries A's shared Gaia source, and a disjoint letter cannot BE the
-  anchor. The letter's true slot is its own synth record (a sibling
-  cursor's mint is reused); with no honest placement the cursor falls
-  back to the blended anchor hit, exactly the pre-escape behaviour.
-  Sub-letter primaries (Castor Ca) are excluded — the inner-pair
-  post-pass and the writer's parent override own that re-homing. The
-  Gaia inheritance gate mirrors the HIP gate's anchor-STAR check for
-  the same shape: propagation can bind the shared source to a row
-  whose anchor-row cell is empty.
+  only when the cursor primary resolves to nothing, but also when a
+  single-letter primary resolves to a record only through a copied
+  identifier, or stands with its own on the WDS-root anchor's record under
+  another letter — Acrux B copies A's HIP, omicron And B A's Gaia source, and
+  neither letter can BE the donor. The letter's true slot is its own record (a
+  sibling cursor's mint is reused); with no honest placement the cursor falls
+  back to the blended hit. Two primaries keep the donor's record: a
+  sub-letter's (Castor Ca), whose re-homing the inner-pair post-pass and the
+  writer's parent override own, and one copying its own companion
+  (23328-1651 BC), where the pair's one entry is the primary's record and the
+  companion mints.
 - **Absmag.** Preference order: `primary_absmag + WDS Δmag` when the
   row inherited its parent's photometry (Sirius B's row
   carried Sirius A's 1.45 absmag, not the WD's 11.36); the row's own
@@ -255,6 +256,11 @@ Per-row gates and resolution:
   `promotion.brightness.unlit` and no colour, dust or size row
   ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)), and
   joins no post-pass. 53 Aqr Ab and Rasalgethi Bb are the cases.
+- <a id="a-primary-on-another-stars-light"></a>**A primary on another star's light.** A pair primary whose
+  identifiers are all copies carries its donor's magnitude, not its own, so no
+  Δmag is added to it: 16492+4559 B's row holds A's light, and B + 0.1 drew C at
+  V 4.96 against a measured 9.6. The companion falls through to its own WDS
+  magnitude (`carriesOthersIdsAlone`).
 - <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
   anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
   — a mint reused as a later cursor's anchor, or an escape row's — and then
@@ -336,7 +342,7 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `vx/vy/vz` | inherited | anchor's systemic velocity — a static companion shears off the primary under the epoch-advance otherwise ([Space-motion velocity](../distance/README.md#space-motion-velocity), Pair coherence). Truly anchor-less escapes fall back to zero. |
 | `distVia` | inherited | the anchor's tier, since the record sits at the anchor's distance — the optical-double suppression must weigh both members the same way. Null with no anchor, never `none`: that is a membership event, and this record ships. |
 | `x/y/z` | system-derived | anchor ICRS position + WDS (ρ, θ) tangent projection at the anchor's distance. |
-| `hip`, `gaiaSourceId` | per-component | the row's own id — stripped to `null` (→ `synth-<wds_id>-<comp>`) when it equals the anchor's shared id, per the [inheritance gates](identity/README.md#gaia-and-hip-inheritance-gates). |
+| `hip`, `gaiaSourceId` | per-component | the row's own id — `null` (→ `synth-<wds_id>-<comp>`) where it is a marked copy or the anchor's record carries it, per the [inheritance gates](identity/README.md#gaia-and-hip-inheritance-gates). |
 | `absmag` | per-component | Stage-5 decomposition / dmag / blend split; NaN on a [no-light companion](#no-light-companions). |
 | `ci` | per-component | own observed B–V, else [Ballesteros 2012](/data/papers/index.md#ballesteros2012) from the resolved spectral type; NaN on a no-light companion. |
 | `spectral`, `spectDisplay` | per-component | SIMBAD/curated type, else a main-sequence estimate from the own M_V; `SPECTRAL_UNKNOWN` on a no-light companion. |

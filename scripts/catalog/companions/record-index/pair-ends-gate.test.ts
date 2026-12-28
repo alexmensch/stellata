@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
 import { canonicalCompLetter, composeSyntheticId } from '../../../binaries/component-tokens-pure';
-import { copiesAnotherStar } from '../../../binaries/multiples-record-pure';
 import { readMultiplesTsv } from '../multiples-row';
 import { CATALOG_PAIR_ENDS } from './catalog-pair-ends-source';
 import { CATALOG_ROW_INDEX_MAP } from './catalog-row-index-map-source';
@@ -34,8 +33,8 @@ describe.skipIf(skip)('built pair ends', () => {
       if (r.orbitRole !== role || pair === undefined || pair[role] === null || (role === 'primary' && !distinctEnds(pair))) return false;
       const comp = role === 'primary' ? r.comp : canonicalCompLetter(primaryComp.get(r.systemId)!, r.comp);
       const donors = [
-        copiesAnotherStar(r.gaiaOrigin, comp) ? byGaia[r.gaiaSourceId!] : undefined,
-        copiesAnotherStar(r.hipOrigin, comp) ? byHip[`${r.hip}`] : undefined,
+        r.stars.gaia?.claim === 'copied' ? byGaia[r.gaiaSourceId!] : undefined,
+        r.stars.hip?.claim === 'copied' ? byHip[`${r.hip}`] : undefined,
       ];
       return donors.includes(pair[role]!) && bySynth[composeSyntheticId(r.systemId, comp)] !== pair[role];
     }).map((r) => r.systemId).sort();

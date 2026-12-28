@@ -24,6 +24,7 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
+import { nameOneStar } from '../../binaries/identifier-stars/identifier-stars-pure';
 import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
 import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
@@ -37,7 +38,7 @@ import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-
 import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
-import type { MultiplesTsvRow } from './multiples-row';
+import { carriesOthersIdsAlone, type MultiplesTsvRow } from './multiples-row';
 import {
   adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,
@@ -47,7 +48,7 @@ import {
   hasIndependentFitRoute, resolveEscapePosition, resolvePosition, type CompanionPlacement, type ProjectionAnchor,
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
-import { isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
+import { copiesAnchor, isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
 import type { RefusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
@@ -145,7 +146,7 @@ export function imputeCompanionAbsmag(
   spectral: SpectralInfo,
   { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchor }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = anchor === 'no_light' ? null : primary?.absmag ?? null;
+  const primaryAbsmag = anchor === 'no_light' || primary === null || carriesOthersIdsAlone(primary) ? null : primary.absmag;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -235,18 +236,14 @@ function athygDoubleProbeNames(
   return [...new Set(bases.map((base) => `${base} ${canonicalComp}`))];
 }
 
-/** True when a single-letter cursor-primary comp is DISJOINT from the
- *  anchor's comp token — not the same letter, not an ancestor/descendant,
- *  not contained in a compound anchor token. A disjoint letter resolving
- *  onto the anchor's record is a blended identifier, never a legitimate
- *  photocentre for that letter. */
-export function isDisjointSingleLetter(
-  comp: string,
-  anchorComp: string,
-): boolean {
-  if (!/^[A-Z]$/.test(comp)) return false;
-  const anchorLetters: string[] = anchorComp.match(/[A-Z]/g) ?? [];
-  return !anchorLetters.includes(comp);
+/** No record is the primary's own, or the one its own identifier names is where its root's anchor, another star, stands. */
+function standsOnAnother(primary: MultiplesTsvRow, ownIdx: number | null, root: SystemAnchor | undefined): boolean {
+  return ownIdx === null || (ownIdx === root?.catalogIdx && !nameOneStar(primary.comp, root.primaryRow.comp));
+}
+
+/** One entry holds the pair and names its companion: the primary stands on that record, and the companion mints. */
+function copiesOwnCompanion(primary: MultiplesTsvRow, secondaries: readonly MultiplesTsvRow[]): boolean {
+  return [primary.stars.gaia, primary.stars.hip].some((s) => s?.claim === 'copied' && secondaries.some((r) => r.comp === s.owner));
 }
 
 interface PromoteRowContext {
@@ -310,6 +307,8 @@ interface PromotionState {
   gaiaPhotometryByBackingSource: Map<string, SplitCandidate[]>;
   /** See post-passes/README.md#anchor-flux-conservation. */
   anchorDimCandidates: DimCandidate[];
+  /** Each lit mint, and whether the anchor whose entry holds its light is registered. */
+  litMints: Map<NamedStar, { readonly photometry: LitMintPhotometry; insideItsAnchor: boolean }>;
   /** `<anchorIdx> <memberIdx>` pairs already registered off an existing catalog
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
@@ -418,9 +417,7 @@ function recurateExistingMember(
   const { row, anchorPrimaryRow, anchorStar, systemAnchorStar, position,
           isPairRowPrimary } = ctx;
   if (isPairRowPrimary || position === null) return null;
-  if (hasIndependentFitRoute(
-    row, anchorPrimaryRow.gaiaSourceId, anchorPrimaryRow.hip,
-  )) {
+  if (hasIndependentFitRoute(row, anchorPrimaryRow)) {
     return null;
   }
   const member = state.existingStars[memberIdx];
@@ -519,6 +516,8 @@ type MintPhotometry =
   | PhotometricFields & { kind: 'lit'; radius: RadiusResolution; brightness: LitBrightness; av: number }
   | PhotometricFields & { kind: 'no-light'; brightness: NoLightBrightness };
 
+type LitMintPhotometry = Extract<MintPhotometry, { kind: 'lit' }>;
+
 const NO_LIGHT_PHOTOMETRY: MintPhotometry = {
   kind: 'no-light', absmag: Number.NaN, ci: Number.NaN, physicalRadius: Number.NaN,
   spectral: { info: SPECTRAL_UNKNOWN, display: null }, brightness: { source: 'no_light' },
@@ -544,34 +543,53 @@ function litPhotometry(
   };
 }
 
+/** post-passes/README.md#anchor-flux-conservation. */
+function registerMintForAnchorDim(
+  ctx: PromoteRowContext,
+  state: PromotionState,
+  minted: NamedStar,
+  { brightness, spectral, av }: LitMintPhotometry,
+  structural: boolean,
+): void {
+  const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
+  const { source } = brightness;
+  if (!isOwnBrightnessSource(source) || anchorCatalogIdx === null || anchorStar === null || !anchorMagIsCatalogued(anchorStar)) return;
+  state.anchorDimCandidates.push({
+    anchorIdx: anchorCatalogIdx,
+    member: minted,
+    memberSpectral: spectral.info,
+    source,
+    dmag: row.dmag,
+    structural,
+    ...anchorDimGeometry(row, anchorPrimaryRow),
+    av,
+    minted: brightness,
+  });
+}
+
+/** A mint an earlier row placed off another anchor, whose light this row's copied identifier puts inside its own: post-passes/README.md#registration. */
+function registerEarlierMintInItsDonor(ctx: PromoteRowContext, state: PromotionState, memberIdx: number): void {
+  if (ctx.isPairRowPrimary || memberIdx === ctx.anchorCatalogIdx || !copiesAnchor(ctx.row, ctx.anchorPrimaryRow)) return;
+  const minted = state.newStars[memberIdx - state.existingStarsLength];
+  const mint = state.litMints.get(minted);
+  if (mint === undefined || mint.insideItsAnchor) return;
+  mint.insideItsAnchor = true;
+  registerMintForAnchorDim(ctx, state, minted, mint.photometry, true);
+}
+
 /** A lit mint's size row and its post-pass candidacies. */
 function registerLitMint(
   ctx: PromoteRowContext,
   state: PromotionState,
   minted: NamedStar,
-  photometry: Extract<MintPhotometry, { kind: 'lit' }>,
+  photometry: LitMintPhotometry,
   idsInheritedFromAnchor: boolean,
 ): void {
-  const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
-  const { brightness, spectral, av } = photometry;
-  const { source } = brightness;
+  const { row } = ctx;
+  const { brightness, spectral } = photometry;
   recordRewrite(state, minted, 'mint', photometry.radius);
-  // post-passes/README.md#anchor-flux-conservation.
-  if (isOwnBrightnessSource(source)
-      && anchorCatalogIdx !== null && anchorStar !== null
-      && anchorMagIsCatalogued(anchorStar)) {
-    state.anchorDimCandidates.push({
-      anchorIdx: anchorCatalogIdx,
-      member: minted,
-      memberSpectral: spectral.info,
-      source,
-      dmag: row.dmag,
-      structural: idsInheritedFromAnchor,
-      ...anchorDimGeometry(row, anchorPrimaryRow),
-      av,
-      minted: brightness,
-    });
-  }
+  registerMintForAnchorDim(ctx, state, minted, photometry, idsInheritedFromAnchor);
+  state.litMints.set(minted, { photometry, insideItsAnchor: idsInheritedFromAnchor });
   // post-passes/README.md#blend-split: keyed on the source before the strip.
   if (brightness.source === 'own' && row.photometryVia === PHOTOMETRY_VIA_GAIA
       && row.gaiaSourceId !== null) {
@@ -593,7 +611,10 @@ function promoteRow(
   const identity = resolveRowIdentity(
     row, { primaryRow: anchorPrimaryRow, star: anchorStar, catalogIdx: anchorCatalogIdx }, canonicalComp, synthId, state,
   );
-  if (identity.kind === 'decided') return identity.outcome;
+  if (identity.kind === 'decided') {
+    if (identity.outcome.kind === 'adopted') registerEarlierMintInItsDonor(ctx, state, identity.outcome.idx);
+    return identity.outcome;
+  }
   if (identity.kind === 'held') return adoptExistingMember(ctx, state, identity.idx, identity.via);
   const { gaia: companionGaia, hip: companionHip, synthetic: usesSynth, idsInheritedFromAnchor } = identity;
   if (position === null) {
@@ -720,6 +741,7 @@ export function promoteCompanions(
     minted: new MintedIds(),
     gaiaPhotometryByBackingSource: new Map(),
     anchorDimCandidates: [],
+    litMints: new Map(),
     existingDimMembers: new Set(),
     recuratedMembers: new Map(),
     rewrites: new Map(),
@@ -821,10 +843,8 @@ function walkCursors(
     const cursorRoot = wdsRootOf(cursor.primary.systemId);
     const rootAnchor = index.rootAnchor(cursorRoot);
     if (
-      primaryCatalogIdx !== null && rootAnchor !== undefined
-      && primaryCatalogIdx === rootAnchor.catalogIdx
-      && cursor.primary !== rootAnchor.primaryRow
-      && isDisjointSingleLetter(cursor.primary.comp, rootAnchor.primaryRow.comp)
+      primaryCatalogIdx !== null && standsOnAnother(cursor.primary, index.findOwn(cursor.primary)?.idx ?? null, rootAnchor)
+      && /^[A-Z]$/.test(cursor.primary.comp) && !copiesOwnCompanion(cursor.primary, cursor.secondaries)
     ) {
       // README.md#blended-identifier-escape.
       const escapedIdx =
@@ -903,8 +923,7 @@ function walkCursors(
       // post-passes/README.md#systemic-velocity.
       if (hasRenderableOrbit(row) && primaryCatalogIdx !== null) {
         const secIdx = promotedIdx
-          ?? (row.gaiaSourceId !== null || (row.hip !== null && row.hip > 0)
-            ? index.findExisting(row) : null);
+          ?? index.findOwn(row)?.idx ?? null;
         if (secIdx !== null && secIdx !== primaryCatalogIdx) {
           const root = wdsRoot ?? row.systemId;
           systemic.add(root, index.rootAnchor(root)?.catalogIdx ?? primaryCatalogIdx, primaryCatalogIdx, secIdx, row.q);

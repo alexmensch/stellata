@@ -7,6 +7,7 @@ import { syntheticGaiaBridges } from '../../../sid/sid-pure';
 import { makeStar as makeStarWithDefaults } from '../../parse/star-fixture';
 import type { Star } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
+import { inheritedFrom } from '../../../binaries/multiples-record-pure';
 import { multiplesRow } from '../multiples-fixture';
 import {
   buildCatalogRowIndexMap,
@@ -230,10 +231,11 @@ describe('renderableCompanionClaims', () => {
     // the true companion end. The secondary (Cb) blends onto the anchor too but
     // was never promoted (no synth). Without the primary synth retry the pair
     // reads pri == sec == anchor and the system is wrongly left unwinged.
+    const BLEND_OF_A = inheritedFrom('A', 'blend');
     const anchor = makeStar({ hip: 100, gaiaSourceId: 'g5', absmag: 1.0 });
     const caSynth = makeStar({ syntheticId: 'synth-W1-Ca', absmag: 5.0 });
     const rows = [
-      multiplesRow({ systemId: 'W1-Ca,Cb', comp: 'Ca', hip: 100, gaiaSourceId: 'g5', orbitRole: 'primary' }),
+      multiplesRow({ systemId: 'W1-Ca,Cb', comp: 'Ca', hip: 100, hipOrigin: BLEND_OF_A, gaiaSourceId: 'g5', gaiaOrigin: BLEND_OF_A, orbitRole: 'primary' }),
       multiplesRow({ systemId: 'W1-Ca,Cb', comp: 'Cb', hip: 100, gaiaSourceId: 'g5', orbitRole: 'secondary' }),
     ];
     expect(wing(rows, [anchor, caSynth])).toBe(1);
