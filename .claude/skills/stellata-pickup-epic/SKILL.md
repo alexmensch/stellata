@@ -74,8 +74,8 @@ at `RESUME`.
 Several workers building or testing at once push the load past the core
 count, and every one of them slows, enough that the lineage stages warn on
 their write-time limits with nothing wrong. Every heavy command goes through
-`scripts/heavy.sh`, which admits one once it holds one of two machine-wide slots, taken in arrival order, and
-the 1-minute load is below the core count
+`scripts/heavy.sh`, which admits one once it holds one of two machine-wide
+slots, taken in arrival order, and the 1-minute load is below the core count
 ([Heavy commands](/scripts/README.md#heavy-commands--heavysh)).
 
 - **Gated:** every `pnpm run build` / `build:*` target, a worktree's artifact
