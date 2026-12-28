@@ -194,7 +194,7 @@ describe('the adaptation contribution table', () => {
     expect(bandAnticentreSb).toBeCloseTo(22.654, 3);
     expect(thresholdStars).toBeCloseTo(1.04e-4, 5);
     expect(milkyWayBand).toBeCloseTo(6.3558e-4, 5);
-    expect(milkyWayBand / thresholdStars).toBeCloseTo(6.12, 2);
+    expect(milkyWayBand / thresholdStars).toBeCloseTo(6.11, 2);
     // Both rows are drawn light now, so both land in the buffer rather
     // than in a constant — and both are inert either way: their sum
     // cannot reach the anchor on its own, with two decades to spare.
