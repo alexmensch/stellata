@@ -103,7 +103,7 @@ so the candidates cannot be read off the manifest column — the column is the
 outcome — nor off its identifier cells, since which addition items admission
 turns into rows is an output of the build this request feeds.
 `additionItemCells` reads them off the primaries and the corrected spine
-instead, the same enumeration `buildMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
+instead, the same enumeration `decideMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.

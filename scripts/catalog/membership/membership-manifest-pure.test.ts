@@ -13,7 +13,7 @@ import type { Tycho2Row } from '../tycho2-parse';
 import { tycho2Row } from '../tycho2-fixture';
 import { GLIESE } from '../gliese-source';
 import { glieseTsv } from '../gliese-fixture';
-import { buildMembership, type MembershipInput, type MembershipResult } from './membership-manifest-pure';
+import { decideMembership, membershipRecords, type MembershipInput, type MembershipResult } from './membership-manifest-pure';
 import { matchSpineToManifest, withRecordMoves } from './spine-match-pure';
 import {
   parseBindingDispositionsTsv,
@@ -65,6 +65,7 @@ import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 
 type Branch = Parameters<typeof MEMBERSHIP_CODES.liveCode>[0];
+const buildMembership = (i: MembershipInput): MembershipResult => membershipRecords(decideMembership(i));
 const folded = (r: MembershipResult) => foldStageLines(MEMBERSHIP_CODES, r.lineage.map((row) => stageLineageLine(MEMBERSHIP_CODES, row)));
 /** A result's code counts, keyed on the branch. */
 const codes = (r: MembershipResult): Readonly<Record<Branch, number>> => Object.fromEntries(
