@@ -53,10 +53,10 @@ describe('resolveMassRatio', () => {
     expect(q('G2V', 'K1V')).toBeCloseTo(0.4318, 4);
   });
 
-  it('says the types were tried only once the order reaches them, and unfed by a system\'s type', () => {
+  it('says the types were tried only once the order reaches them, and never of a system\'s type', () => {
     const types = (ev: ReturnType<typeof evidence>) => resolveMassRatio(null, ev, null).types;
     expect(types(evidence('G5V', '', { mags }))).toBe('unfed');
-    expect(types({ ...evidence('G5V', ''), secondaryType: systemType })).toBe('unfed');
+    expect(types({ ...evidence('G5V', ''), secondaryType: systemType })).toBeNull();
     expect(types(evidence('G5V', 'K1V'))).toBe('fed');
     expect(types(evidence('G5V', 'K1V', { mscMasses }))).toBeNull();
     expect(types(evidence('', ''))).toBe('unfed');
