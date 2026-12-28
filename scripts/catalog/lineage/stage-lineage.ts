@@ -16,7 +16,7 @@ import {
 } from './baseline/lineage-header-pure';
 import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
 import { invariantCheck, invariantViolations, type LineageInvariant } from './lineage-invariant-pure';
-import { phaseClock } from './phase-clock-pure';
+import { phaseClock } from './storage/phase-clock-pure';
 import { LINEAGE_LAYOUT } from './lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';
 import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';

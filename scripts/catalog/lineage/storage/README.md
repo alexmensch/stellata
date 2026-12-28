@@ -9,6 +9,8 @@ contract they store is [../README.md](../README.md#row-contract).
 scripts/catalog/lineage/storage/
   line-spill.ts (+ test)   LineSpill: a stage's lines in a temporary file
                            while another's are held (#holding-lines).
+  phase-clock-pure.ts      phaseClock: the budget line's per-phase split of
+    (+ test)               the timed window.
 ```
 
 `LineageBudget` and the timed window it bounds live in `../stage-lineage.ts`.
