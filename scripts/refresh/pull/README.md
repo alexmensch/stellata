@@ -322,7 +322,9 @@ states which columns are floats, for [the CfA mirror's join](#the-tap-backend).
 
 A file whose bytes end inside a header block or the rows is `incomplete`,
 which a retry can change: CfA's ASU sends a 1,120-byte `200` reply cut
-inside the primary header now and then (measured 2026-11-15). A complete
+inside the primary header, now and then on 2026-11-15 and on 15 of 18 replies
+on 2026-12-28. A run that spends its retries on them keeps every table already
+answered ([The checkpoint](#the-checkpoint)), so run it again. A complete
 file with no table is `no-table`, ASU's answer to a query no row matched.
 
 ## Columns
