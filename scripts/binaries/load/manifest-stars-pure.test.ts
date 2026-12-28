@@ -9,8 +9,8 @@ import { GLIESE } from '../../catalog/gliese-source';
 import { hip2At } from '../resolve/resolve-fixture';
 import { buildManifestIndex, type ManifestPositionSources } from './manifest-stars-pure';
 
-const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?: string | null; gl?: string | null }) =>
-  ({ hip: null, tyc: null, gaiaSourceId: null, gl: null, ...over });
+const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?: string | null; gl?: string | null; hd?: number | null }) =>
+  ({ hip: null, tyc: null, gaiaSourceId: null, gl: null, hd: null, ...over });
 
 const sources = (over: Partial<ManifestPositionSources> = {}): ManifestPositionSources =>
   ({ gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), ...over });
@@ -22,6 +22,14 @@ describe('buildManifestIndex', () => {
   it('maps each HIP to its derived source, and skips a HIP with none', () => {
     const idx = index([record({ hip: 1, gaiaSourceId: '11' }), record({ hip: 2 })], sources());
     expect([...idx.hipToGaia]).toEqual([[1, '11']]);
+  });
+
+  it('keys each record\'s HD by its source, and by its HIP only where it binds none', () => {
+    const idx = index([
+      record({ hip: 1, gaiaSourceId: '11', hd: 101 }), record({ hip: 2, hd: 102 }), record({ hip: 3 }),
+    ], sources());
+    expect([...idx.hds.bySource]).toEqual([['11', 101]]);
+    expect([...idx.hds.bySourcelessHip]).toEqual([[2, 102], [3, null]]);
   });
 
   it('throws on a HIP or a Gaia source two records carry', () => {

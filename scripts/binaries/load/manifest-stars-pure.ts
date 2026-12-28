@@ -21,8 +21,16 @@ export interface GlieseMeasurement {
   readonly ref: GlieseRow['ref'];
 }
 
+/** A record's HD, keyed where the record is found: null where it carries none. */
+export interface ManifestHds {
+  readonly bySource: ReadonlyMap<string, number | null>;
+  /** Only the records binding no Gaia source: a HIP whose record binds one names that star. */
+  readonly bySourcelessHip: ReadonlyMap<number, number | null>;
+}
+
 export interface ManifestIndex {
   readonly hipToGaia: ReadonlyMap<number, string>;
+  readonly hds: ManifestHds;
   readonly stars: readonly ManifestStar[];
   readonly hipToGliese: ReadonlyMap<number, GlieseMeasurement>;
   readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
@@ -31,7 +39,8 @@ export interface ManifestIndex {
 /** The astrometry request's run of Stage 2: a step may not read the manifest
  *  (/scripts/pipeline/README.md#loops-through-committed-files). */
 export const WITHHELD_MANIFEST: ManifestIndex = Object.freeze({
-  hipToGaia: new Map(), stars: Object.freeze([]), hipToGliese: new Map(), srcToGliese: new Map(),
+  hipToGaia: new Map(), hds: { bySource: new Map(), bySourcelessHip: new Map() }, stars: Object.freeze([]),
+  hipToGliese: new Map(), srcToGliese: new Map(),
 });
 
 export type ManifestPositionSources = Pick<DirectionLookups, 'gaiaAstrometry' | 'hip2' | 'nss' | 'tycho2'>;
@@ -44,11 +53,13 @@ function glieseMeasurement(row: GlieseRow | null): GlieseMeasurement | null {
 
 /** A record no source places takes no part in the match. A HIP or a Gaia source on two records throws. */
 export function buildManifestIndex(
-  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl'>>, sources: ManifestPositionSources,
+  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl' | 'hd'>>, sources: ManifestPositionSources,
   gliese: GlieseIndex,
 ): ManifestIndex {
   const lookups: DirectionLookups = { ...sources, cns5: new Map() };
   const hipToGaia = new Map<number, string>();
+  const hdBySource = new Map<string, number | null>();
+  const hdBySourcelessHip = new Map<number, number | null>();
   const hipToGliese = new Map<number, GlieseMeasurement>();
   const srcToGliese = new Map<string, GlieseMeasurement>();
   const seenHips = new Set<number>();
@@ -60,11 +71,13 @@ export function buildManifestIndex(
       if (seenHips.has(r.hip)) throw new Error(`membership manifest: HIP ${r.hip} on two records`);
       seenHips.add(r.hip);
       if (r.gaiaSourceId !== null) hipToGaia.set(r.hip, r.gaiaSourceId);
+      else hdBySourcelessHip.set(r.hip, r.hd);
       if (v70a !== null) hipToGliese.set(r.hip, v70a);
     }
     if (r.gaiaSourceId !== null) {
       if (seenSources.has(r.gaiaSourceId)) throw new Error(`membership manifest: source ${r.gaiaSourceId} on two records`);
       seenSources.add(r.gaiaSourceId);
+      hdBySource.set(r.gaiaSourceId, r.hd);
       if (v70a !== null) srcToGliese.set(r.gaiaSourceId, v70a);
     }
     const resolved = resolveDirection(
@@ -82,5 +95,5 @@ export function buildManifestIndex(
       hasPm: s.srcPmraMasyr !== null && s.srcPmdecMasyr !== null,
     });
   }
-  return { hipToGaia, stars, hipToGliese, srcToGliese };
+  return { hipToGaia, hds: { bySource: hdBySource, bySourcelessHip: hdBySourcelessHip }, stars, hipToGliese, srcToGliese };
 }

@@ -69,11 +69,11 @@
       "placement.distance.lmc-refused-no-pm": 2,
       "placement.velocity.clamped": 6,
       "placement.velocity.above-escape": 149,
-      "placement.park.refused-no-defensible-parallax": 2243,
+      "placement.park.refused-no-defensible-parallax": 2222,
       "placement.park.no-parallax-published": 7068,
       "placement.park.no-v-magnitude": 637,
       "placement.park.no-position": 1,
-      "placement.deferred.binary-component": 140
+      "placement.deferred.binary-component": 161
     },
     "placement-derived": {
       "distBailerJones": 962165,
@@ -261,7 +261,7 @@
       "gcvsMatchedByGaia": 2803,
       "gcvsMatchedByHip": 402,
       "gcvsMatchedByHd": 1359,
-      "gcvsNamed": 15237
+      "gcvsNamed": 15240
     },
     "allocation": {
       "allocation.resolved": 981986,
@@ -270,7 +270,7 @@
       "allocation.merged": 0,
       "allocation.merged.same-class": 0,
       "allocation.retired": 0,
-      "allocation.parked": 528
+      "allocation.parked": 526
     },
     "naming": {
       "naming.name.own.override": 3,
@@ -283,18 +283,18 @@
       "naming.name.own.gcvs": 13467,
       "naming.name.own.catalogue": 353636,
       "naming.name.borrowed.no-own-designation.override": 0,
-      "naming.name.borrowed.no-own-designation.iau": 220,
+      "naming.name.borrowed.no-own-designation.iau": 216,
       "naming.name.borrowed.no-own-designation.eponym": 4,
-      "naming.name.borrowed.no-own-designation.bayer": 436,
+      "naming.name.borrowed.no-own-designation.bayer": 434,
       "naming.name.borrowed.no-own-designation.flamsteed": 472,
       "naming.name.borrowed.no-own-designation.bayer-latin": 33,
       "naming.name.borrowed.no-own-designation.gould": 105,
       "naming.name.borrowed.no-own-designation.gcvs": 1557,
       "naming.name.borrowed.no-own-designation.catalogue": 10381,
       "naming.name.borrowed.system-designation.override": 0,
-      "naming.name.borrowed.system-designation.iau": 13,
+      "naming.name.borrowed.system-designation.iau": 17,
       "naming.name.borrowed.system-designation.eponym": 0,
-      "naming.name.borrowed.system-designation.bayer": 20,
+      "naming.name.borrowed.system-designation.bayer": 22,
       "naming.name.borrowed.system-designation.flamsteed": 22,
       "naming.name.borrowed.system-designation.bayer-latin": 3,
       "naming.name.borrowed.system-designation.gould": 0,
@@ -310,7 +310,7 @@
       "naming.name.borrowed.outranked-identifier.gcvs": 111,
       "naming.name.unlabelled": 596686,
       "naming.name.lower-tier": 21374,
-      "naming.name.borrowed-over": 454,
+      "naming.name.borrowed-over": 469,
       "naming.letter.stated": 43,
       "naming.letter.yielded-to-wds": 7,
       "naming.letter.sibling-owns": 59,
@@ -320,7 +320,7 @@
       "naming.dc.iv27a": 1480,
       "naming.dc.simbad": 121,
       "naming.dc.gcvs": 0,
-      "naming.dc.anchor": 0,
+      "naming.dc.anchor": 6,
       "naming.dc.positional": 0,
       "naming.dc.none": 0,
       "naming.dc.displaced": 2,

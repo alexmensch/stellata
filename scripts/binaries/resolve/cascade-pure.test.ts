@@ -98,10 +98,10 @@ describe('resolveViaOrb6', () => {
     expect(ids(primary)).toMatchObject({ resolveVia: 'orb6_hip', gaiaSourceId: '100', hip: 10 });
   });
 
-  it('keeps an unresolved primary\'s ORB6 HIP, and ORB6\'s HD with it, for Stage 3', () => {
+  it('keeps an unresolved primary\'s ORB6 HIP for Stage 3', () => {
     const pair = wdsPair({ wdsId: '06451-1643', components: 'AB' });
-    const { primary } = run(pair, [orb6Entry({ wdsId: pair.wdsId, components: 'AB', hip: 32349, hd: 48915, grade: 5 })], indices());
-    expect([resolveViaOf(primary), primary.hip?.value, primary.hd]).toEqual(['unresolved', 32349, 48915]);
+    const { primary } = run(pair, [orb6Entry({ wdsId: pair.wdsId, components: 'AB', hip: 32349, grade: 5 })], indices());
+    expect([resolveViaOf(primary), primary.hip?.value]).toEqual(['unresolved', 32349]);
   });
 });
 

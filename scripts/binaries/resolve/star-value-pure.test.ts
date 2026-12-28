@@ -20,11 +20,11 @@ function fixture(pair = at(5)) {
 }
 
 describe('starBinder.bind', () => {
-  it('binds a source, its HIP and the HD riding it as one own star', () => {
+  it('binds a source and its HIP as one own star', () => {
     const { binder, draft, site } = fixture();
     const a = draft('A', true);
-    expect(binder.bind(a, { gaia: '1', via: 'orb6_hip', hip: 7, hd: 48915 }, site('A'))).toBe(true);
-    expect([a.gaia, a.hip, a.hd]).toEqual([{ value: '1', origin: OWN, via: 'orb6_hip' }, { value: 7, origin: OWN }, 48915]);
+    expect(binder.bind(a, { gaia: '1', via: 'orb6_hip', hip: 7 }, site('A'))).toBe(true);
+    expect([a.gaia, a.hip]).toEqual([{ value: '1', origin: OWN, via: 'orb6_hip' }, { value: 7, origin: OWN }]);
   });
 
   const ownerA = { letter: 'A', rank: 'position', confirmed: true };
@@ -42,8 +42,8 @@ describe('starBinder.bind', () => {
   it('binds the letter\'s own source without another star\'s HIP, now or later, recording the HIP refused', () => {
     const { binder, refusals, draft, site } = fixture();
     const b = draft('B', false);
-    expect(binder.bind(b, { gaia: '2', via: 'simbad_xid', hip: 7, hd: 1 }, site('B'))).toBe(true);
-    expect([b.gaia, b.hip, b.hd]).toEqual([{ value: '2', origin: OWN, via: 'simbad_xid' }, null, null]);
+    expect(binder.bind(b, { gaia: '2', via: 'simbad_xid', hip: 7 }, site('B'))).toBe(true);
+    expect([b.gaia, b.hip]).toEqual([{ value: '2', origin: OWN, via: 'simbad_xid' }, null]);
     expect(binder.bind(b, { gaia: null, route: 'ccdm_hip', hip: 7 }, site('B'))).toBe(false);
     binder.bind(b, { gaia: null, route: 'ccdm_hip', hip: 7 }, site('B'));
     expect(refusals.map((r) => r.gate === 'star_of_other_letter' && [r.gaia, r.hip, r.owner, r.route]))
@@ -60,9 +60,9 @@ describe('starBinder.bind', () => {
 
   it('drops a HIP held bare once the letter\'s own source shows it is another star\'s', () => {
     const { binder, draft, site } = fixture();
-    const b = { ...draft('B', false), hip: { value: 7, origin: OWN }, hd: 1 } as Draft;
+    const b = { ...draft('B', false), hip: { value: 7, origin: OWN } } as Draft;
     binder.bind(b, { gaia: '2', via: 'position_pm', hip: null }, site('B'));
-    expect([b.gaia?.value, b.hip, b.hd]).toEqual(['2', null, null]);
+    expect([b.gaia?.value, b.hip]).toEqual(['2', null]);
   });
 
   it('gives a companion inside its primary\'s unsplit star a marked copy', () => {
@@ -118,14 +118,14 @@ describe('starBinder.rebind', () => {
 });
 
 describe('dropHip / dropSource', () => {
-  it('takes the HIP with its HD, or the source alone', () => {
+  it('takes the HIP, or the source alone', () => {
     const { binder, draft, site } = fixture();
     const a = draft('A', true);
-    binder.bind(a, { gaia: '1', via: 'orb6_hip', hip: 7, hd: 1 }, site('A'));
+    binder.bind(a, { gaia: '1', via: 'orb6_hip', hip: 7 }, site('A'));
     dropSource(a);
-    expect([a.gaia, a.hip?.value, a.hd]).toEqual([null, 7, 1]);
+    expect([a.gaia, a.hip?.value]).toEqual([null, 7]);
     dropHip(a);
-    expect([a.hip, a.hd]).toEqual([null, null]);
+    expect(a.hip).toBeNull();
   });
 });
 

@@ -211,12 +211,12 @@ row's SIMBAD identifiers are `own`. `resolve_via` is `unresolved` exactly
 when `gaia_source_id` is blank: `GaiaFields` carries the three columns as
 one value, and the codec refuses either other pairing.
 
-`hd` carries the component's own HD number, with the pair primary
-falling back to the coord-validated ORB6 entry's HD (stashed on the
-Stage-2 `ResolvedComponent`); counted `multiples_hd_populated`. It is
-this pipeline's own designation record for the pair — a record's HD is
-the membership manifest's cell, which the catalog build reads there and
-amends from nothing ([The identifier columns are read, never re-derived](/scripts/catalog/membership/README.md#the-identifier-columns-are-read-never-re-derived)).
+`hd` carries the HD of the membership record bound to the component's own
+identifiers ([The HD](../components/README.md#the-hd)); counted
+`multiples_hd_populated`. The catalog build reads a record's HD from the
+manifest itself and amends it from nothing
+([The identifier columns are read, never re-derived](/scripts/catalog/membership/README.md#the-identifier-columns-are-read-never-re-derived)),
+so a component and its record agree.
 Two other Stage-6 accounting
 mechanisms guard silent drops: WDS summary rows duplicated on
 (wds_id, discoverer, components) are collapsed at the parse boundary

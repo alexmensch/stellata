@@ -1,6 +1,6 @@
 // Test-only builders for Stage 2's inputs and records.
 
-import type { GlieseMeasurement } from '../load/manifest-stars-pure';
+import type { GlieseMeasurement, ManifestHds } from '../load/manifest-stars-pure';
 import type { AthygRow } from '../load/athyg-pure';
 import type { NssOrbitRow } from '../load/gaia-pure';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
@@ -41,6 +41,7 @@ export function indices(over: {
   /** A bare letter is an entry printing no ρ / θ. */
   hipReferenceComponent?: ReadonlyMap<number, string | ReferenceComponent>;
   hipToManifestGaia?: ReadonlyMap<number, string>;
+  manifestHds?: Partial<ManifestHds>;
   hipToGliese?: ReadonlyMap<number, GlieseMeasurement>;
   srcToGliese?: ReadonlyMap<string, GlieseMeasurement>;
   srcToAstrometry?: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -59,6 +60,7 @@ export function indices(over: {
     hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
+    manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     hipToGliese: over.hipToGliese ?? new Map(),
     srcToGliese: over.srcToGliese ?? new Map(),
     tycToGaia: new Map(),
@@ -114,7 +116,7 @@ export function sourced(gaiaSourceId: string | null, via: GaiaVia = FIXTURE_GAIA
 export function resolved(over: Side = {}): ResolvedComponent {
   const { gaiaSourceId, resolveVia, hip, athygRow, gaiaOrigin, hipOrigin, athygOrigin, ...rest } = over;
   return {
-    wdsId: 'WDS-1', discoverer: 'TST   1', component: 'A', isPrimary: true, hd: null,
+    wdsId: 'WDS-1', discoverer: 'TST   1', component: 'A', isPrimary: true,
     ...rest,
     gaia: bindGaia(gaiaSourceId, resolveVia, gaiaOrigin), hip: bind(hip, hipOrigin), athyg: bind(athygRow, athygOrigin),
   };

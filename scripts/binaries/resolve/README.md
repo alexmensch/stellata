@@ -39,7 +39,7 @@ scripts/binaries/resolve/
     (+ test)                   the assigned letters (#simbads-letters).
   star-value-pure.ts (+ test)  starBinder — bind, inherit, rebind,
                                attachHip — every write to a draft's Gaia
-                               source, HIP and HD, each through the
+                               source and HIP, each through the
                                assignment; dropHip, dropSource.
   assignment/                  The star-to-letter assignment (own README).
   cascade-pure.ts              The tiers: resolveViaOrb6 (ORB6 HIP,
@@ -145,6 +145,9 @@ does. Every tier binds `own`; a rebind by the audit is
 The same-letter smear across a letter's rows copies the origin unchanged:
 one letter is one star, so its binding is its own on every row or inherited
 on every row. A copy names its immediate donor, never the donor's donor.
+`ownValue` reads an identifier only where it is `own`: what a later stage
+looks up through it never follows a copy
+([The HD](../components/README.md#the-hd)).
 
 ## Binding lineage
 
@@ -271,8 +274,7 @@ takes both.
 
 ## One star value
 
-A component's Gaia source, HIP and the HD ORB6 printed for that HIP are one
-star. `Draft` exposes them read-only; only `star-value-pure.ts` writes them,
+A component's Gaia source and HIP are one star. `Draft` exposes them read-only; only `star-value-pure.ts` writes them,
 so the compiler refuses a pass that would set one apart from the others. Its
 `starBinder` is the one way in:
 
@@ -289,8 +291,8 @@ so the compiler refuses a pass that would set one apart from the others. Its
 - `attachHip` — the HIP whose cross-match is the component's source, held as
   the source is.
 
-Where the audit unbinds a source, a HIP of that star leaves with it, and the
-HD with the HIP (`dropHip`).
+Where the audit unbinds a source, a HIP of that star leaves with it
+(`dropHip`).
 
 ## SIMBAD's letters
 

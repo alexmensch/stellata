@@ -9323,3 +9323,5 @@ sid	date	event	code	params	successor	build_version
 987916	2026-12-26	mint	promotion.minted.keyed	{"key":"multiples:19432+2318-EF/F"}		7.3.11
 987917	2026-12-26	mint	promotion.minted.keyed	{"key":"multiples:18536+3303-AC/C"}		7.3.11
 987918	2026-12-26	mint	promotion.minted.synthetic	{"key":"multiples:11058-6114-AY/Y"}		7.3.11
+253046	2026-12-26	merge	allocation.merged.same-class	{"key":"multiples:12417-0127-AB/B"}	387757	7.3.11
+287545	2026-12-26	merge	allocation.merged.same-class	{"key":"multiples:08122+1739-AB/B"}	388580	7.3.11
