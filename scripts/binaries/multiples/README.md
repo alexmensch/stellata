@@ -53,7 +53,8 @@ names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
 what became of it — or null where it read none. Read for q, `q` is `fed`
 when the two types gave it, `unfed` when they were tried and gave none, and
-absent when a source ranked ahead of them answered ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+absent when they were not read: a source ranked ahead answered, or the
+secondary's type is its system's ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
 Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
 primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
 q's own source gave the primary's mass.

@@ -26,7 +26,7 @@ data, so any restructuring of it can prove it writes the same
   `FIXTURE_SYSTEMS` is the system list; the test holds the committed
   fixture to it.
 - `binaries.golden.bin` — the encoder's output on the two fixtures:
-  54 pairs.
+  62 pairs.
 - `/tests/integration/binaries-bin-golden.test.ts` — runs the encoder on the
   fixtures, pins its counts (every one nonzero), and compares against the
   golden, naming the first differing record and field; then parses the

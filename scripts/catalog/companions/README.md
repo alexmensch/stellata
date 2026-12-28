@@ -76,10 +76,11 @@ scripts/catalog/companions/
                                   pinned toBe(N) and ratcheted down as
                                   curation gives them light of their own
                                   (#no-light-companions), and the lit
-                                  `system_inherited` companions
-                                  shipping brighter than their primary,
-                                  pinned the same way; self-skips
-                                  without a built catalogue.
+                                  companions with no magnitude of their own
+                                  (`PHOTOMETRY_VIA_IS_OWN`) shipping
+                                  brighter than their primary, pinned the
+                                  same way; self-skips without a built
+                                  catalogue.
   multiples-fixture.ts            Default-valued MultiplesTsvRow factory.
                                   A module, NOT an export from
                                   companion-promotion.test.ts: importing one

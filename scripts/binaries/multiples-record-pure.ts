@@ -27,10 +27,14 @@ export const SPECT_VIA_DESCRIBES = {
 } as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
 /** The V source: the shared order's tiers, or the pair primary's light (multiples/README.md#photometry). */
 export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'system_inherited', 'none'] as const;
+/** Whether the row's magnitude is the component's own, not its system's and not absent. */
+export const PHOTOMETRY_VIA_IS_OWN = {
+  gaia_riello: true, printed_hip: true, tycho2: true, gliese: true, system_inherited: false, none: false,
+} as const satisfies Record<(typeof PHOTOMETRY_VIA)[number], boolean>;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 /** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
 export const Q_VIA = [
-  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none',
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none',
 ] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 

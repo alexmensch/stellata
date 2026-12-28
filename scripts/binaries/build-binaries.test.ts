@@ -241,9 +241,9 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(wrong.map(([id]) => [id, shipped.get(id)?.qVia, shipped.get(id)?.q])).toEqual([]);
   });
 
-  it('gives no double-lined Gaia orbit a guessed or system-typed q', () => {
+  it('gives no double-lined Gaia orbit a guessed q', () => {
     const guessed = [...s6.rows].filter((r) => r.orbitRole === 'secondary' && r.orbitVia === 'gaia_nss'
-      && (r.qVia === 'default' || r.qVia === 'system_type')
+      && r.qVia === 'default'
       && r.gaiaSourceId !== null && c.indices.srcToNss.get(r.gaiaSourceId)?.velocities != null);
     expect(guessed.map((r) => r.systemId)).toEqual([]);
   });

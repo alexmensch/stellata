@@ -28,7 +28,7 @@
   "outputs": {
     "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "dbbb336f9ce1a7d21b4ff7b333cddb280a7c1e65"
   },
-  "request": "6bb36436d6ab4eb983436f51bb979866a26aece1",
+  "request": "ad5f82eb61869f31e56b5ee69bbc470dd526b55e",
   "requestFrom": [
     "public/catalog-manifest.json"
   ]

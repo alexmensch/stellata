@@ -210,7 +210,8 @@ scripts/binaries/
                                   (#runtime-side-artifact).
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
-                                  doubled, or no WDS id, throws), parents by
+                                  doubled, or no WDS id, throws; a companion's
+                                  copy of another star's id left out), parents by
                                   component-letter prefix, the
                                   outer-before-inner walk. Read by the
                                   writer and by the catalogue's pair
