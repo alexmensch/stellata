@@ -451,8 +451,8 @@ enough to see it.
 > own `mass_ratio` column), so it is not used
 > for display (the Leike-resolution `mass_leike` / `max_ak_leike`
 > columns do calibrate the presence-pass density model).
-> Licences: *A&A* copyright (Zucker 2020, VizieR `J/A+A/633/A51`) and AAS
-> copyright (Zucker 2021) ([terms](/data/README.md#licences-of-vizier-tables)).
+> Licence of both papers' tables: CC0 1.0 (Zucker 2020 is VizieR
+> `J/A+A/633/A51`) ([terms](/data/README.md#licences-of-vizier-tables)).
 
 
 ## Where the topic-specific detail lives

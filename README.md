@@ -384,8 +384,7 @@ the terms of their origin, set out in
   `dwarf_all` snapshot at `data/local-group/lvdb-snapshot.csv` is a
   frozen copy of the upstream table.
 - [**Zucker 2020**](/data/papers/index.md#zucker2020) + [**Zucker 2021**](/data/papers/index.md#zucker2021) (molecular cloud
-  distances and 3D skeleton extents) — *A&A* copyright (via CDS/VizieR,
-  `J/A+A/633/A51`) and AAS copyright.
+  distances and 3D skeleton extents) — CC0 1.0.
 
 See [SCIENCE.md](./SCIENCE.md) and
 [docs/science-local-group.md](./docs/science-local-group.md) for
