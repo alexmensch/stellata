@@ -12,9 +12,9 @@ import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../line
 import {
   outcomeCode, refusalCode, RETIRED, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
-import { enumParam, textParam, type ParamDeclarations } from '../lineage/reason-codes/code-params-pure';
+import { decimalParam, enumParam, optional, textParam, type ParamDeclarations, type ParamValues } from '../lineage/reason-codes/code-params-pure';
 import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
-import type { GateReason } from './binding/binding-gate-pure';
+import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from '../spine/primaries-audit-pure';
 import { SPINE_CORRECTION_CELLS, type SpineCorrectionCell } from './spine-corrections/spine-corrections-pure';
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
@@ -82,7 +82,7 @@ const CLASS_BRANCHES = {
   crosswalk_gated: 'crosswalk-gated',
   simbad_corroborated: 'simbad-corroborated',
   reviewed: 'reviewed',
-  position_witnessed: 'position-witnessed',
+  position_witnessed: 'position-named',
   none: 'none',
 } as const satisfies Record<PrimariesBindingClass, string>;
 type ClassBranch<C extends PrimariesBindingClass> = (typeof CLASS_BRANCHES)[C];
@@ -91,7 +91,7 @@ const CLASS_DESCRIPTIONS = {
   crosswalk_gated: 'It ships a TYC, HIP or CNS5 candidate the binding gates passed.',
   simbad_corroborated: 'It ships the source SIMBAD\'s cross-IDs hold under its own designation, through the binding gates.',
   reviewed: 'It ships the value a committed review disposition settles.',
-  position_witnessed: 'It ships the floor source its HIP\'s position names, which no catalogue link proposed.',
+  position_witnessed: 'It ships the Gaia source its HIP\'s position names or lands on, which no catalogue link proposed.',
   none: 'It ships no Gaia source.',
 } as const satisfies Record<PrimariesBindingClass, string>;
 
@@ -104,8 +104,15 @@ function classCodes<P extends string, C extends PrimariesBindingClass>(
   prefix: P, description: string, classes: readonly C[],
 ): Record<`${P}.${ClassBranch<C>}`, CodeDeclaration<typeof LIVE>> {
   return Object.fromEntries(classes.map(
-    (c) => [`${prefix}.${CLASS_BRANCHES[c]}`, outcomeCode(`${description} ${CLASS_DESCRIPTIONS[c]}`)],
+    (c) => [`${prefix}.${CLASS_BRANCHES[c]}`, withParams(outcomeCode(`${description} ${CLASS_DESCRIPTIONS[c]}`), {})],
   )) as Record<`${P}.${ClassBranch<C>}`, CodeDeclaration<typeof LIVE>>;
+}
+
+/** The admission code of a floor source bound only where nothing else did, which `position-named` replaces. */
+function retiredPositionCode<P extends string>(prefix: P, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<typeof RETIRED>> {
+  return {
+    [`${prefix}.position-witnessed`]: outcomeCode(`${description} It ships the floor source its HIP's carried position lands on, nothing else binding.`, 'none', RETIRED),
+  } as Record<`${P}.position-witnessed`, CodeDeclaration<typeof RETIRED>>;
 }
 
 export const QUEUED_BINDING_OUTCOMES = ['contested', 'collision', 'unconfirmed', 'position-disputed'] as const;
@@ -259,6 +266,13 @@ const SIBLING_MEASURED = 'The record ships Gaia\'s HIP cross-match, which SIMBAD
 const PLACED = 'The HIP\'s own Hipparcos position names one Gaia source, at most half as far off as any other, and the binding gates pass it, so the record binds it over the catalogue links\' choice.';
 const PLACEMENT = 'The Gaia source the HIP\'s position names, its separation, and the source the catalogue links would have bound instead.';
 const PLACEMENT_REFUSED = 'The Gaia source the HIP\'s position names, which a binding gate refuses, so the position does not decide the binding.';
+const PLACED_PARAMS = { derived_source_id: textParam(), derived_via: textParam(), source_letters: textParam(), hip_letters: textParam() } as const;
+const ADDITION_PLACED_PARAMS = { source_id: textParam(), via: textParam() } as const;
+const PLACEMENT_PARAMS = {
+  source_id: textParam(), separation_arcsec: decimalParam(3),
+  g_mag: optional(decimalParam(3)), v_mag: optional(decimalParam(3)), over: optional(textParam()),
+} as const;
+const PLACEMENT_REFUSED_PARAMS = { ...PLACEMENT_PARAMS, refused: enumParam(GATE_REASONS) } as const;
 const POSITIONED = 'No candidate binds, and HIP2\'s position carried to Gaia\'s epoch lands within a second of arc of a source the V floor keeps, so the brightest such source binds.';
 const POSITION_WITNESS = 'The source the position witness bound, its distance from HIP2\'s carried position, its G beside the row\'s printed V, how many other floor sources sat as close, and the source Gaia\'s HIP cross-match names instead, if any.';
 const POSITION_DISPUTED = 'The position witness binds a floor source, and Gaia\'s HIP cross-match names another; the row ships the witness\'s source and is queued for review as contested.';
@@ -544,15 +558,20 @@ function ledCodes<P extends string, O extends string, S extends BindingSource>(
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED),
   ...classCodes('admit.spine', ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
+  ...retiredPositionCode('admit.spine', ADMIT_DESCRIPTIONS.spine),
   fold: outcomeCode('Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
   'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED),
   'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED),
   'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED),
   'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED),
   ...classCodes('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
   ...classCodes('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
   ...classCodes('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
   ...classCodes('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
   component: outcomeCode('Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
   'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED),
   'admit.magnitude.no-own-candidate': outcomeCode(`${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
@@ -570,9 +589,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
   'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
-  'binding.placed': outcomeCode(PLACED),
-  'binding.placement': outcomeCode(PLACEMENT),
-  'binding.placement-refused': outcomeCode(PLACEMENT_REFUSED),
+  'binding.placed': withParams(outcomeCode(PLACED), PLACED_PARAMS),
+  'binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
+  'binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
   'binding.positioned': outcomeCode(POSITIONED),
   'binding.position-witness': outcomeCode(POSITION_WITNESS),
   'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -610,9 +629,9 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
   'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
   'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED), { source_id: textParam() }),
-  'addition-binding.placed': outcomeCode(PLACED),
-  'addition-binding.placement': outcomeCode(PLACEMENT),
-  'addition-binding.placement-refused': outcomeCode(PLACEMENT_REFUSED),
+  'addition-binding.placed': withParams(outcomeCode(PLACED), ADDITION_PLACED_PARAMS),
+  'addition-binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
+  'addition-binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
   'addition-binding.positioned': outcomeCode(POSITIONED),
   'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
   'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
@@ -780,7 +799,6 @@ export const MEMBERSHIP_ADMISSION_CODES: ReadonlySet<string> = new Set(
 
 type Letters = { source_letters: string; hip_letters: string };
 type Candidate = { source_id: string; via: string };
-type PlacementBranch = `${'binding' | 'addition-binding'}.${'placement' | 'placement-refused'}`;
 
 /** Each code's params, the one declaration its writer and its views share. */
 type ParamsOf<B extends Branch> =
@@ -788,8 +806,8 @@ type ParamsOf<B extends Branch> =
   : B extends QueuedBranch ? BindingReviewCells & Letters
   : B extends 'binding.identity-witness' | 'addition-binding.identity-witness' ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string }
   : B extends 'binding.sibling-measured' | 'addition-binding.sibling-measured' ? { source_id: string }
-  : B extends PlacementBranch
-    ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string; over: string; refused: string }
+  : B extends `${'binding' | 'addition-binding'}.placement` ? ParamValues<typeof PLACEMENT_PARAMS>
+  : B extends `${'binding' | 'addition-binding'}.placement-refused` ? ParamValues<typeof PLACEMENT_REFUSED_PARAMS>
   : B extends 'binding.position-witness' | 'addition-binding.position-witness'
     ? { source_id: string; separation_arcsec: string; g_mag: string; v_mag: string; others: string; disputed_by: string }
   : B extends `binding.${'bound' | 'rescued' | 'identified'}.${BindingSource}` | `binding.${SettledBindingOutcome}` ? { derived_source_id: string; derived_via: string } & Letters
@@ -861,11 +879,18 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       });
     case 'sibling-measured':
       return row(key, o.subject === 'spine' ? 'binding.sibling-measured' : 'addition-binding.sibling-measured', { source_id: o.sourceId });
-    case 'placement':
-      return row(key, `${o.subject === 'spine' ? 'binding' : 'addition-binding'}.${o.refused === null ? 'placement' : 'placement-refused'}`, {
-        source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag),
-        v_mag: milliCell(o.vMag), over: o.over ?? '', refused: o.refused ?? '',
-      });
+    case 'placement': {
+      const of = o.subject === 'spine' ? 'binding' : 'addition-binding';
+      const params = {
+        source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec),
+        ...(o.gMag === null ? {} : { g_mag: milliCell(o.gMag) }),
+        ...(o.vMag === null ? {} : { v_mag: milliCell(o.vMag) }),
+        ...(o.over === null ? {} : { over: o.over }),
+      };
+      return o.refused === null
+        ? row(key, `${of}.placement`, params)
+        : row(key, `${of}.placement-refused`, { ...params, refused: o.refused });
+    }
     case 'position-witness':
       return row(key, o.subject === 'spine' ? 'binding.position-witness' : 'addition-binding.position-witness', {
         source_id: o.sourceId, separation_arcsec: milliCell(o.separationArcsec), g_mag: milliCell(o.gMag),
