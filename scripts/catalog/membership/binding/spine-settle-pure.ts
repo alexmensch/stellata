@@ -16,11 +16,9 @@ import {
   type IdentityQueueCandidate,
   boundOutcome,
   heldMoreThanOnce,
-  identityWitnessed,
+  derivationOutcomes,
   contestedBy,
-  positionWitnessed,
   requireNoPositionCollision,
-  refusedCandidates,
   reviewLetters,
   unshippedCandidates,
   unweighedCandidates,
@@ -158,9 +156,7 @@ function settleRow(
 ): { settled: SettledBinding; outcomes: KeyedOutcome[]; unshipped: UnshippedCandidate[] } {
   const d = b.derived;
   const outcomes: KeyedOutcome[] = [
-    ...refusedCandidates(key, 'spine', d),
-    ...identityWitnessed(key, 'spine', d),
-    ...positionWitnessed(key, 'spine', d),
+    ...derivationOutcomes(key, 'spine', d),
     ...unweighedCandidates(key, [{ d, cites: [] }]),
     ...d.weighedNullGMag.map((c): KeyedOutcome => ({
       key, outcome: { kind: 'weighed-null-g', sourceId: c.sourceId, via: c.via.join('+') },

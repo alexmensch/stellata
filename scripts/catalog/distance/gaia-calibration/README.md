@@ -14,7 +14,7 @@ reader downstream sees the calibrated pair; a reader of a parallax takes
 |---|---|
 | `zero-point-pure.ts` | `lindegrenZeroPoint`: the parallax bias Z5 / Z6 of [Lindegren 2021](/data/papers/index.md#lindegren2021), Tables 9 and 10, eq. (A.1), and its range |
 | `error-inflation-pure.ts` | `elBadryInflation`: the error factor f(G) of [El-Badry 2021](/data/papers/index.md#elbadry2021), eq. 16, its range, and `elBadryFitSample`, whether a source meets the fit's sample cuts |
-| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a published `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration` (its parameter type, `PublishedGaiaRow`, refuses a row already calibrated); `calibrateGaiaRows`, a keyed table of them, the one way a build calibrates its Gaia map; `onCommonFooting`: two rows' parallaxes made comparable ([Comparing two rows](#comparing-two-rows)) |
+| `calibrated-row-pure.ts` | `calibrateGaiaRow`: a published `GaiaAstrometryRow` with both applied, the published pair kept on `parallaxCalibration` (its parameter type, `PublishedGaiaRow`, refuses a row already calibrated); `calibrateGaiaRows`, a keyed table of them, the one way a build calibrates its Gaia map; `onCommonFooting`: two rows' parallaxes made comparable, and `comparedParallaxes`, the same for sides that may be another catalogue's ([Comparing two rows](#comparing-two-rows)) |
 
 ## The zero-point
 
@@ -60,6 +60,9 @@ shows — γ¹ For B alone taking −0.023 mas moved the pair's parallax gap fro
 2.56σ to 3.10σ. The inflation cannot open a gap, since one side's larger error
 only widens the combined one; it is matched by decision, so that every
 quantity in a comparison stands on one footing, and a side the inflation
-reaches alone compares on its published, stricter error. Binaries Stage 5 compares every pair of Gaia rows this way
-([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows)); a single
-row's distance keeps both steps.
+reaches alone compares on its published, stricter error. Binaries Stage 5
+([Comparing two Gaia rows](/scripts/binaries/optical/README.md#comparing-two-gaia-rows))
+and system distance coherence's depth gaps
+([System distance coherence](../../multiplicity/README.md#system-distance-coherence))
+compare every pair of Gaia rows this way; a single row's distance keeps both
+steps.

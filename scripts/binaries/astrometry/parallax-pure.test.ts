@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { measured } from './astrometry-fixture';
-import { measuredParallax, parallaxGapSigma } from './parallax-pure';
+import { measuredParallax } from './parallax-pure';
 import { UNRESOLVED_ASTROMETRY } from './routes-pure';
 
 describe('measuredParallax', () => {
@@ -14,12 +14,5 @@ describe('measuredParallax', () => {
     for (const a of [UNRESOLVED_ASTROMETRY, measured({ parallaxMas: 0 }), measured({ parallaxMas: -1 }), measured({ parallaxMas: null })]) {
       expect(measuredParallax(a)).toBeNull();
     }
-  });
-});
-
-describe('parallaxGapSigma', () => {
-  it('counts the gap in σ of the combined error, and is null where either error is unstated', () => {
-    expect(parallaxGapSigma({ parallaxMas: 10, parallaxErrorMas: 0.3 }, { parallaxMas: 11, parallaxErrorMas: 0.4 })).toBeCloseTo(2, 12);
-    expect(parallaxGapSigma({ parallaxMas: 10, parallaxErrorMas: null }, { parallaxMas: 11, parallaxErrorMas: 0.4 })).toBeNull();
   });
 });

@@ -16,7 +16,7 @@ import type { Reading, Standing } from './agreement-pure';
 import { chosenGaiaSource, distanceAlone, type PlacedDistance } from './distance-alone-pure';
 
 export interface ParallaxReading extends Reading<Parallax> {
-  /** The Gaia row it is read off, for `compared`'s common footing. */
+  /** The Gaia row it is read off, for `comparedParallaxes`' common footing. */
   readonly gaia: CalibratedGaiaRow | null;
   /** One measurement read off two rows has one key. */
   readonly key: string;

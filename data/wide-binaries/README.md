@@ -7,7 +7,7 @@ each with the odds that it is a chance one. EDR3 and DR3 share one
 `source_id` space.
 
 ```
-wide_binaries.tsv   9,090 pairs, every one whose two sources
+wide_binaries.tsv   9,091 pairs, every one whose two sources
                     build:binaries can bind.
 ```
 

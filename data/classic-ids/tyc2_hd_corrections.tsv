@@ -1,12 +1,15 @@
-tyc	printed_hd	hd
-# IV/25 rows whose HD number belongs to the other entry of a Tycho-2 pair.
-# The row IV/25 prints for `tyc` as `printed_hd` names HD `hd` instead. The
-# loader hard-fails on a correction naming no IV/25 row, and on a set that is
-# not a permutation of the HDs it re-points: a correction exchanges numbers
-# between IV/25's own rows, so no HD is minted or lost. Every `hd` must be the
-# HD SIMBAD's TYC -> HD pull names for the entry, which
-# classic-ids-parse.test.ts checks over the committed tables. `#` in the first
-# column comments a line; the header stays the first line.
+tyc	hd	authority
+# The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
+# TYC -> HD pull gives it the other entry's. Every reader of either catalogue
+# sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
+# `authority` names who settles the HD, and classic-ids-parse.test.ts checks
+# each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
+# `bsc5_wgsn` (the entry HIP2's position puts the pair's HIP on carries the
+# HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
+# the other). The loaders hard-fail on a set that is not a permutation of
+# the HDs a catalogue printed: a correction exchanges numbers between that
+# catalogue's own rows, so no HD is minted or lost. `#` in the first column
+# comments a line; the header stays the first line.
 #
 #   HD 83231 / HD 83232. IV/25 gives 7167-716-1 HD 83231 and 7167-1508-1
 #   HD 83232; SIMBAD names 7167-1508-1 HD 83231 and 7167-716-1 HD 83232.
@@ -18,9 +21,31 @@ tyc	printed_hd	hd
 #   9191-1378-1 CD-73 375B HD 62154. HIP 36914 (HD 62153 in I/239) sits on
 #   9191-1378-2 by HIP2's position.
 #
+#   gamma Ari (HD 11502 / 11503). SIMBAD names 1209-1833-1 HD 11502 and
+#   1209-1835-1 HD 11503; IV/25 gives them the other way round. The IAU WGSN
+#   names Mesarthim HIP 8832 / HR 546 (gam02 Ari, A2IVpSiSrCr, SIMBAD's object
+#   on 1209-1835-1, where HIP2 puts HIP 8832 at 0.06"), and V/50 pairs HR 546
+#   with HD 11502 and HR 545 with HD 11503: SIMBAD is the crossed catalogue.
+#
+#   HD 48766 / 48767, pi Aql (HD 187259 / 187260), HD 224635 / 224636. IV/25
+#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins
+#   (stellata-hooj.17.11.5.4, owner 2026-12-09):
+#   wherever the two stars' brightness differs measurably, V/50's magnitude
+#   and ADS letter put the HD on SIMBAD's entry (HD 224635 on the brighter
+#   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
+#   1066-3553-2), never on IV/25's.
+#
 # The class, and the coded rule that would replace this file:
-# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers-in-iv25.
-7167-716-1	83231	83232
-7167-1508-1	83232	83231
-9191-1378-1	62153	62154
-9191-1378-2	62154	62153
+# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers.
+7167-716-1	83232	simbad
+7167-1508-1	83231	simbad
+9191-1378-1	62154	simbad
+9191-1378-2	62153	simbad
+1209-1833-1	11503	bsc5_wgsn
+1209-1835-1	11502	bsc5_wgsn
+3770-2146-1	48766	simbad
+3770-2146-2	48767	simbad
+1066-3553-1	187260	simbad
+1066-3553-2	187259	simbad
+2772-917-1	224636	simbad
+2772-1532-1	224635	simbad

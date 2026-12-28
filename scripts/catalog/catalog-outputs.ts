@@ -29,6 +29,7 @@ export const CATALOG_OUTPUTS = declareOutputs(
     systemMembership: publicFile(PUBLIC_FILES.systemMembership),
     rowIndexMap: BUILD_FILES.catalogRowIndexMap,
     pairEnds: BUILD_FILES.catalogPairEnds,
+    ownDistanceErrors: BUILD_FILES.ownDistanceErrors,
     parkedLedger: DATA_FILES.parkedLedger,
     simbadSourcedDistances: DATA_FILES.simbadSourcedDistances,
     ...stagesOutputFiles(LINEAGE_REPO_LAYOUT, CATALOG_LINEAGE),

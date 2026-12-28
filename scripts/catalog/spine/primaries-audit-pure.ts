@@ -15,6 +15,7 @@ import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { intCell } from '../../util/tsv/table-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import type { Tycho2Row } from '../tycho2-parse';
+import type { TycSources } from '../parse/gaia-xmatch';
 import type { Hip2Table } from '../sources/hip2-source';
 import type { SimbadXids } from '../spectral/spectral-resolve';
 import type { SpineRow } from './inherited-spine-pure';
@@ -55,7 +56,7 @@ export interface BindingTables {
   /** Normalised GJ key → the other GJ keys a stored same-as bridge declares the
    *  same star (`data/sid/sameas-overrides.tsv`, `gl:` ↔ `gl:` rows). */
   glAliases: ReadonlyMap<string, readonly string[]>;
-  tycToSource: ReadonlyMap<string, string>;
+  tycToSource: TycSources;
   hipToSource: ReadonlyMap<number, string>;
   simbadBySourceId: ReadonlyMap<string, SimbadXids>;
   simbadSourceless: readonly SimbadXids[];

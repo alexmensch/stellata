@@ -1,6 +1,7 @@
 // Reason codes: each stage declares its own, closed and append-only; the committed list is generated from them. See README.md.
 
 import type { LineageRole } from '../lineage-row-pure';
+import type { ParamDeclarations, ParamValues } from './code-params-pure';
 
 /** What a removal or re-bind does to the record's SID; `none` for every other code. */
 export const CODE_EFFECTS = ['retire', 'park', 'merge', 'none'] as const;
@@ -8,15 +9,12 @@ export type CodeEffect = (typeof CODE_EFFECTS)[number];
 
 export type CodeStatus =
   | { readonly kind: 'live' }
-  | { readonly kind: 'retired'; readonly retiredIn: string }
+  | { readonly kind: 'retired' }
   | { readonly kind: 'historical' };
 
 export const LIVE = { kind: 'live' } as const satisfies CodeStatus;
+export const RETIRED = { kind: 'retired' } as const satisfies CodeStatus;
 export const HISTORICAL = { kind: 'historical' } as const satisfies CodeStatus;
-
-export function retired(retiredIn: string): Extract<CodeStatus, { kind: 'retired' }> {
-  return { kind: 'retired', retiredIn };
-}
 
 /** Generic over its status and whether a line carries it, so a stage's count-block keys are known to the compiler. */
 export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows extends boolean = boolean> {
@@ -27,6 +25,20 @@ export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows exte
   readonly status: St;
   /** False for an admission code, which no line carries. */
   readonly onRows: OnRows;
+  /** The params every line carrying the code writes, checked and ordered by `stageRow`; absent until the stage declares them. */
+  readonly params?: ParamDeclarations;
+}
+
+/** A param name is a column name, and a name starting with a letter keeps object key order its declaration order. */
+const PARAM_NAME = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/;
+
+export function withParams<D extends CodeDeclaration, const P extends ParamDeclarations>(
+  declaration: D, params: P,
+): Omit<D, 'params'> & { readonly params: P } {
+  for (const name of Object.keys(params)) {
+    if (!PARAM_NAME.test(name)) throw new Error(`param "${name}" is not a lowercase snake_case word`);
+  }
+  return { ...declaration, params };
 }
 
 export function outcomeCode(description: string, effect?: CodeEffect): CodeDeclaration<typeof LIVE, true>;
@@ -68,9 +80,12 @@ export function taggedCodes<T extends string, P extends string>(
   return Object.fromEntries(tags.map((tag) => [`${prefix}${kebab(tag)}`, declare(tag)])) as Record<`${P}${Kebab<T>}`, CodeDeclaration>;
 }
 
-export interface StageCodes<B extends string, S extends string = string, L extends B = B> {
+export interface StageCodes<
+  B extends string, S extends string = string, L extends B = B,
+  D extends Readonly<Record<B, CodeDeclaration>> = Readonly<Record<B, CodeDeclaration>>,
+> {
   readonly stage: S;
-  readonly declarations: Readonly<Record<B, CodeDeclaration>>;
+  readonly declarations: D;
   /** Every full code, in declaration order. */
   readonly codes: readonly StageCode<S, B>[];
   /** The live codes a line can carry, in declaration order: the keys a stage's count block carries. */
@@ -83,7 +98,19 @@ export interface StageCodes<B extends string, S extends string = string, L exten
   onRows(code: string): boolean;
   /** The declared role of one of the stage's codes; throws for any other code. */
   roleOf(code: string): LineageRole;
+  /** The params one of the stage's codes declares, undefined while it declares none; throws for any other code. */
+  declaredParams(code: string): ParamDeclarations | undefined;
 }
+
+/** Whether every code of `C` declares its params, decided by the stage alone so a generic branch still resolves. */
+export type DeclaresAllParams<C> =
+  C extends { readonly declarations: infer D } ? D[keyof D] extends { readonly params: ParamDeclarations } ? true : false : false;
+
+/** The param object a row of branch `B` of `C` carries, derived from its declaration. */
+export type CodeParams<C, B extends string> =
+  C extends { readonly declarations: infer D }
+    ? B extends keyof D ? D[B] extends { readonly params: infer P extends ParamDeclarations } ? ParamValues<P> : never : never
+    : never;
 
 /** The live branches of a stage's codes. */
 export type LiveBranchOf<C> = C extends StageCodes<string, string, infer L> ? L : never;
@@ -102,7 +129,7 @@ const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/;
 
 export function stageCodes<D extends Record<string, CodeDeclaration>, S extends string = string>(
   stage: S, declarations: D,
-): StageCodes<keyof D & string, S, LiveBranch<D>> {
+): StageCodes<keyof D & string, S, LiveBranch<D>, D> {
   type B = keyof D & string;
   if (!NAME.test(stage) || stage.includes('.')) throw new Error(`lineage stage "${stage}" is not a lowercase word`);
   const full = new Map<string, StageCode<S, B>>();
@@ -144,6 +171,7 @@ export function stageCodes<D extends Record<string, CodeDeclaration>, S extends 
     has: (code) => known.has(code),
     roleOf: (code) => declarationOf(code).role,
     onRows: (code) => declarationOf(code).onRows,
+    declaredParams: (code) => declarationOf(code).params,
   };
 }
 

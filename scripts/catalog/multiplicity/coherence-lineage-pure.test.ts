@@ -22,10 +22,10 @@ describe('coherenceLineageRows', () => {
   it('writes each verdict\'s rows, citing the pair row read, and no-pair for every other record', () => {
     expect(rows.map((r) => [r.key, r.role, r.code, paramsOf(r), r.evidence])).toEqual([
       ['spine:1', 'outcome', 'coherence.no-pair', {}, []],
-      ['spine:2', 'outcome', 'coherence.moved', { from_pc: '52', to_pc: '50' }, ['multiples:00001+0001-AB/B']],
+      ['spine:2', 'outcome', 'coherence.moved', { from_pc: '52.000000', to_pc: '50.000000' }, ['multiples:00001+0001-AB/B']],
       ['spine:2', 'outcome', 'coherence.moved.brightness', { absmag: '3.9000' }, []],
       ['spine:2', 'outcome', 'coherence.moved.size', { factor: '1.041235' }, []],
-      ['spine:2', 'refused', 'coherence.closer-pair', { pc: '61.5' }, ['multiples:00002+0002-AC/C']],
+      ['spine:2', 'refused', 'coherence.closer-pair', { pc: '61.500000' }, ['multiples:00002+0002-AC/C']],
       ['spine:3', 'outcome', 'coherence.unmoved.at-system-distance', {}, ['multiples:00001+0001-AB/A']],
       ['spine:4', 'outcome', 'coherence.unmoved.unplaced', {}, ['multiples:00003+0003-AB/A']],
     ]);

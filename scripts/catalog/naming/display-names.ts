@@ -94,6 +94,30 @@ export type NamingDerivedCounts = {
 /** The derived counts the display-name pass tallies; the name table's is the encoder's. */
 export type DisplayNameCounts = Omit<NamingDerivedCounts, 'nameTableEntries'>;
 
+/** An authority's component letter a record gave up, and the record WDS gives it to. */
+export interface YieldedLetter {
+  readonly comp: string;
+  readonly to: number;
+}
+
+/** /docs/star-naming.md#3-the-ladder: clears each stated letter WDS gives another record of the system, before any label or the search index reads it. */
+export function yieldStatedLetters(
+  stars: Sorted<{ bayerComponent: string | null }>, components: ReadonlyMap<number, ComponentDesignation>,
+): Map<number, YieldedLetter> {
+  const holders = new Map<string, number>();
+  for (const [idx, { comp, primaryIdx }] of components) holders.set(`${primaryIdx}\t${comp}`, idx);
+  const yielded = new Map<number, YieldedLetter>();
+  stars.forEach((star, i) => {
+    const root = components.get(i)?.primaryIdx;
+    if (star.bayerComponent === null || root === undefined) return;
+    const to = holders.get(`${root}\t${star.bayerComponent}`);
+    if (to === undefined || to === i) return;
+    yielded.set(i, { comp: star.bayerComponent, to });
+    star.bayerComponent = null;
+  });
+  return yielded;
+}
+
 export type NameOutcome = DisplayName<number> | { kind: 'unlabelled' };
 
 /** One record's naming decision: what it displays, the designation set the

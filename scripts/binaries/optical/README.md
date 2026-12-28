@@ -24,12 +24,11 @@ scripts/binaries/optical/
                                   of a pair; Testimony, what it may answer.
   parallax-sides-pure.ts          Each side's parallax as Stage 5 may read it:
     (+ test)                      gaiaFitDistrusted, sideParallax,
-                                  compared (#distrusted-gaia-fits,
-                                  #comparing-two-gaia-rows), excusedByNssOnly
+                                  (#distrusted-gaia-fits), excusedByNssOnly
                                   (#the-decisive-gap) and distanceParallaxMas,
                                   the pair's one best distance.
-  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, and the
-                                  separation-limit, decisive-gap and
+  separation-pure.ts (+ test)     SEPARATION_LIMIT_PC, separationAu, sigmaApart, and
+                                  the separation-limit, decisive-gap and
                                   disturbed-gap witnesses.
   wide-binary-pure.ts (+ test)    The wide-binary witness, and the parse of
                                   El-Badry 2021's table.
@@ -135,8 +134,8 @@ motion therefore does not reach the escape-velocity gate; whether it should is
 A gap of 10σ or more decides alone; a smaller one is weighed further down
 (`separation`), where a listing or the pair's own motion can outrank it. The
 10σ margin is the whole allowance for systematic error: Gaia's errors run
-small beside a bright or close companion, and of 1,182 pairs that move
-together with parallaxes within 15 % of each other, 56 differ by over 3σ and
+small beside a bright or close companion, and of 1,222 pairs that move
+together with parallaxes within 15 % of each other, 57 differ by over 3σ and
 2 by over 10 (`build-binaries.test.ts` pins the three). So no case carries an error floor of its own.
 
 No lent distance stands in for a side here, and a fit the distrust gate
@@ -153,15 +152,15 @@ system placement does ([What counts as a measurement](../placement/README.md#wha
 one borrowed through a position match included, so a pair cannot be kept on
 two parallaxes the placement then finds 10σ apart. A side with none is held to
 the distance lent to it, where that or the other side's is unsound. Checked on the pairs an orbit, a listing
-or motion decides: at 3–10σ it would split 323 real pairs to catch 18 chance
-ones, and at 10σ up 46 to catch 303 (`build-binaries.test.ts` pins both).
+or motion decides: at 3–10σ it would split 348 real pairs to catch 18 chance
+ones, and at 10σ up 33 to catch 302 (`build-binaries.test.ts` pins both).
 
 ### Comparing two Gaia rows
 
 Every Gaia row arrives calibrated from Stage 1
 ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)),
 but **a witness comparing two Gaia rows reads them on their common footing**
-(`onCommonFooting`): a calibration step counts only where both rows took it,
+(`comparedParallaxes`): a calibration step counts only where both rows took it,
 else both sides' published values. The separation limit (both sides measured
 by Gaia) and the both-Gaia witness, its collocation test included, compare this
 way. A Gaia row against a HIP2 row or a lent distance stays calibrated.
@@ -222,8 +221,8 @@ of their combined error **and** by more than the sum of:
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 5 of 170 that an orbit, a listing or motion shows
-to be real and catches 12 of 18 that motion shows to be optical
+a flagged Gaia fit, it rejects 5 of 171 that an orbit, a listing or motion shows
+to be real and catches 13 of 19 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
 
@@ -326,8 +325,8 @@ shows the primary does move so, and is rejected. Two stars that held still
 against each other show nothing of the kind: A of 20242+1113 passes in front of
 both B and C, and B and C have not moved. That pair is silent.
 
-Against the pairs a stronger witness decides, motion agrees with 1,535 orbits and
-disagrees with 1, and agrees with 587 decisive gaps and disagrees with 9
+Against the pairs a stronger witness decides, motion agrees with 1,511 orbits and
+disagrees with 1, and agrees with 591 decisive gaps and disagrees with 9
 (`build-binaries.test.ts` pins both).
 
 **The two stars' own motions check it.** A keep also needs them to differ by
@@ -342,8 +341,20 @@ printed one passes for 97 %; of those motion rejects, it fails for 99 %. 36 Oph 
 stops: 33″ of drift against A's 148″ fits an orbit at 2.5 escape velocities, and
 WDS prints E as all but still.
 
-The escape-velocity
-gate's pair masses are computed once before the stage (`masses/`).
+<a id="two-gaia-fits-that-disagree-twice"></a>**Two Gaia fits that disagree twice stop a keep.**
+A small drift shows the companion is not fixed on the sky, never that it is
+bound. So a pair is not kept on motion where its two Gaia fits, flagged ones
+included, put the stars apart in both distance and motion: a decisive gap
+([The decisive gap](#the-decisive-gap)) of at least
+`GAIA_PARALLAX_DIFFERENCE_FRACTION` (20 %) of the larger parallax, and proper
+motions at least `GAIA_PM_DIFFERENCE_FRACTION` apart. Asking for
+both spares a real pair whose parallax alone a hidden companion disturbs
+(04306+1542 CH, in the Hyades). The witness is then silent, so the disturbed gap
+rejects the pair unless a WDS flag keeps it. 19270+7322 AC is the pin,
+1.8″ of drift since 1894 between stars at 175 and 245 pc.
+
+The escape-velocity gate's pair masses are computed once before the stage
+(`masses/`).
 
 Stage 6 drops pairs classified as optical entirely; the
 multiples.tsv emit never sees them. (The exception is the standalone

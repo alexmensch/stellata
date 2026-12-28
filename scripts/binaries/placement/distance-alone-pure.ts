@@ -5,9 +5,11 @@ import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { Parallax } from '../astrometry/parallax-pure';
 import type { MeasuredAstrometry } from '../astrometry/routes-pure';
 
+export const DISTANCE_ROUTES = ['inversion', 'bailer_jones', 'lmc_kinematic'] as const;
+
 export interface PlacedDistance {
   readonly distPc: number;
-  readonly via: 'inversion' | 'bailer_jones' | 'lmc_kinematic';
+  readonly via: (typeof DISTANCE_ROUTES)[number];
   /** The posterior it is read off; null on any other route. */
   readonly posterior: AnySourceRowRef | null;
 }

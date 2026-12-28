@@ -11,8 +11,7 @@ import {
   CATALOG_MANIFEST_FILENAME,
   encodeAmpUnits,
   encodePeriodUnits,
-  MULTIPLICITY_RESOLVED,
-  MULTIPLICITY_SINGLE,
+  MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
   VAR_TYPE_ECLIPSING,
   VAR_TYPE_OTHER,
@@ -659,7 +658,7 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(r!.multiplicityStatus).toBe(MULTIPLICITY_UNRESOLVED);
     });
 
-    it('Almach (HIP 9640, γ And multiple) pins resolved', () => {
+    it('Almach A (HIP 9640) pins resolved: A,BC has moved together since 1777, whatever its WDS flag says', () => {
       const r = lookupByHip(catalog, 9640);
       expect(r).not.toBeNull();
       expect(r!.multiplicityStatus).toBe(MULTIPLICITY_RESOLVED);

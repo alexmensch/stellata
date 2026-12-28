@@ -11,19 +11,19 @@ membership's second term.
 ```
 gaia_dr3_hip_xmatch.tsv                ~3.7 MB, LFS. HIP → DR3 source_id.
 gaia_dr3_tyc_xmatch.tsv                ~106 MB, LFS. Tycho-2 → DR3 source_id.
-gaia_dr3_astrometry.tsv        ~58 MB, LFS. 5p astrometry +
+gaia_dr3_astrometry.tsv        ~68 MB, LFS. 5p astrometry +
                                        the solution type, the colour its
                                        fit used and ecl_lat (the
                                        zero-point's inputs) +
                                        radial_velocity{,_error} for every
-                                       requested source_id (389,666
+                                       requested source_id (389,670
                                        rows) — tier 1 of the direction, rv, V
                                        and ci cascades, the G evidence the
                                        overlay gate and the membership
                                        derivation weigh, the parallax
                                        cascade's sibling tier, and the
                                        binaries' per-component astrometry.
-gaia_dr3_magnitude_pull.tsv            ~200 MB, LFS. Every gaia_source row at
+gaia_dr3_magnitude_pull.tsv            ~220 MB, LFS. Every gaia_source row at
                                        G <= 11 (1,247,240) on the SAME schema
                                        as the astrometry pull — the
                                        magnitude term of membership
@@ -38,9 +38,9 @@ gaia_dr3_apsis.tsv                     ~70 MB, LFS. gspphot ∪ gspspec
 gaia_dr3_gspc.tsv                      ~31 MB, LFS. Johnson-Kron-Cousins B and
                                        V synthesised from each source's BP/RP
                                        spectrum, + fluxes, flux errors and the
-                                       per-band validated-range flag. 351,727
+                                       per-band validated-range flag. 351,728
                                        rows, pulled against the astrometry
-                                       request at 389,666 ids — the ci
+                                       request at 389,670 ids — the ci
                                        cascade's tier below the Table-5.9
                                        relation.
 gaia_astrometry_source_id_request.tsv     ~7.3 MB, LFS. The one astrometry
@@ -49,7 +49,7 @@ gaia_astrometry_source_id_request.tsv     ~7.3 MB, LFS. The one astrometry
                                        membership derivation's candidates UNION
                                        the binaries' Stage 2 candidates UNION
                                        the binding review dispositions' kept
-                                       ids, 389,666 ids
+                                       ids, 389,670 ids
                                        (scripts/catalog/astrometry-request/).
 gaia_dr2_neighbourhood_request.tsv     ~100 KB, LFS. DR3 source_ids of the
                                        Gaia-only catalog stars (no HIP/HD/HR/GJ)

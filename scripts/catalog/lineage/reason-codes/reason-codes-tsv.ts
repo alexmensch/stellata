@@ -6,6 +6,7 @@ import { LINEAGE_ROLES } from '../lineage-row-pure';
 import { CODE_STATUSES, type ListedCode, type ReasonCodeEntry } from './reason-code-list-pure';
 import { CODE_EFFECTS } from './reason-codes-pure';
 import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
+import { fileAtMergeBase } from '../../../util/git-provenance';
 
 const COLUMNS = ['code', 'stage', 'effect', 'role', 'status', 'retired_in', 'first_version', 'description'] as const;
 type Column = (typeof COLUMNS)[number];
@@ -46,4 +47,11 @@ export function parseListedCodes(text: string): ListedCode[] {
   if (header.includes('role')) return REASON_CODES.parse(text);
   const columns = COLUMNS.filter((c) => c !== 'role');
   return [...readTable<Column>({ file: REASON_CODES.file, columns, hint: REASON_CODES.hint }, text)].map(listedCode);
+}
+
+/** The list as main last shipped it: empty where main has none yet, null where no merge-base can be read. */
+export function listedCodesAtMergeBase(): ListedCode[] | null {
+  const base = fileAtMergeBase(REASON_CODES.file);
+  if (base.kind === 'no-merge-base') return null;
+  return base.kind === 'absent' ? [] : parseListedCodes(base.text);
 }

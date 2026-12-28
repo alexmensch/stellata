@@ -1,4 +1,4 @@
-// IV/25, the Tycho-2 → HD cross-identification, with its curated corrections applied, declared. See README.md#crossed-hd-numbers-in-iv25.
+// IV/25, the Tycho-2 → HD cross-identification, with its curated corrections applied, declared. See README.md#crossed-hd-numbers.
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { defineSource, type Declared } from '../../util/sources/source';

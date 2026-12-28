@@ -36,6 +36,9 @@ scripts/catalog/companions/record-index/
                              missing section or sha1 or a malformed cell.
   catalog-pair-ends-source.ts
                              CATALOG_PAIR_ENDS, that file declared.
+  pair-ends-gate.test.ts     The built file: no companion end reached
+                             through another star's identifier,
+                             and the primaries that are, by name.
   pair-resolution-pure.ts (+ test)
                              resolvePairs: each multiples.tsv pair's two
                              ends as records — `own`, each end through its
@@ -96,6 +99,16 @@ set, the component designations, and — through `catalog-pair-ends.json` —
 the `binaries.bin` writer (`/scripts/binaries/runtime-binaries-pure.ts`).
 `/tests/integration/multi-star-regression.test.ts`
 still pins the baked catalogue against the real artifact.
+
+**A companion never resolves through another star's identifier.**
+`pairsFromRows` (`/scripts/binaries/pairs-pure.ts`) leaves out a secondary
+row's Gaia source or HIP where its origin says it copies another star's
+(`copiesAnotherStar`), so a companion with no record is `null`, not the
+record its donor holds. Its `letter:` and primary-line `parent:` copies name
+the same star and stay. A primary keeps its copy: with no slot of its own it
+stands on the blend's record ([The parent re-home](#the-parent-re-home)).
+`pair-ends-gate.test.ts` holds the built file to it, and names the seven pairs
+whose primary does, each with why.
 
 **`bySynth` also carries bridged keys.** A component whose row carries no
 identifier is addressable only under its synth key, and where promotion
@@ -164,8 +177,9 @@ composer and the runtime's "<base> <letter>" aliases both build on
 ("Alpha Centauri C" / "α Cen C" → Proxima). The base expands from the
 system, never the component's own designation: Proxima carries no Bayer.
 The anchor is included with its own letter so "α Cen A" focuses it, and a
-record shared across pairs takes first-write-wins (α Cen A appears in both
-the AB and AC rows).
+record shared across pairs takes its own letter over any compound naming it
+(μ Her's `A,BC` row reaches B's record as `BC`), then first-write-wins
+(α Cen A appears in both the AB and AC rows).
 
 **The anchor is the WDS ROOT's, not the pair cursor's**, because a
 component letter is stated relative to the root. WDS lists θ¹ Ori C as

@@ -9,7 +9,7 @@ import { allocationSids } from '../../../sid/allocation-lineage-pure';
 import { catalogRecordDesignations } from '../../../sid/catalog-designations';
 import { loadCatalog, nameTable, type SearchableCatalog } from '../../catalog-lookup';
 import { readIdentity, streamLineageRows } from '../lineage-io';
-import { LINEAGE_LAYOUT } from '../lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../storage/lineage-layout-pure';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { parseTraceQuery, queryTerms, traceRecords, traceText, type TraceLookups } from './trace-pure';
 import { ALLOCATION_SIDS_STEM, MEMBERSHIP_LINEAGE, stageFile } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';

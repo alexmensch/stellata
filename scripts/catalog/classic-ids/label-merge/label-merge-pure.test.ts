@@ -52,6 +52,7 @@ function merge(
   overlay: ClassicIdOverlay,
   overrides = new Map<string, string | null>(),
   siblingRenderedSourceIds: ReadonlySet<string> = new Set<string>(),
+  hipsHeldElsewhere: ReadonlySet<number> = new Set<number>(),
 ) {
   const result = mergeClassicIdLabels({
     records,
@@ -59,6 +60,7 @@ function merge(
     overlay,
     overrides,
     siblingRenderedSourceIds,
+    hipsHeldElsewhere,
   });
   const routed = Object.fromEntries(LABEL_DISPOSITIONS.map((d) => [d, fold(
     LABEL_FIELDS, result.flips.filter((f) => f.disposition === d), (f) => f.field,
@@ -333,6 +335,18 @@ describe('mergeClassicIdLabels', () => {
     expect(records[1].hip).toBeNull();
     expect(routed['suppressed-collision'].hip).toBe(1);
     expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
+  });
+
+  it('withholds a HIP a pair disposition gave to an addition, which no spine record yet carries', () => {
+    const records = [record({ hd: 155886 })];
+    const overlay = new Map([[SRC_A, entry({ hip: [84405] })]]);
+    const { flips, routed } = merge(records, overlay, new Map(), new Set(), new Set([84405]));
+    expect(records[0].hip).toBeNull();
+    expect(routed['suppressed-collision'].hip).toBe(1);
+    expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
+    const unheld = [record({ hd: 155886 })];
+    merge(unheld, overlay);
+    expect(unheld[0].hip).toBe(84405);
   });
 
   it('allows a mutual swap, where neither value gains an owner', () => {

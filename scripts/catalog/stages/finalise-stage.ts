@@ -4,7 +4,7 @@
 import { NAMING_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { FileHashes } from '../../util/build-stamp';
 import type { ComponentDesignation } from '../companions/record-index/record-index';
-import { assignDisplayNames, type NamedRecord } from '../naming/display-names';
+import { assignDisplayNames, yieldStatedLetters, type NamedRecord, type YieldedLetter } from '../naming/display-names';
 import { NAME_OVERRIDES } from '../naming/name-overrides-source';
 import {
   NAMING_CODES, NAMING_INVARIANTS, NAMING_LINEAGE_BUDGET, namingLineageLines,
@@ -23,20 +23,23 @@ export function finaliseStage(
   componentDesignations: Map<number, ComponentDesignation>,
   stepInputs: FileHashes,
 ) {
+  const yielded = yieldStatedLetters(sorted, componentDesignations);
   const display = assignDisplayNames(
     sorted, componentDesignations, CONSTELLATIONS, NAME_OVERRIDES.read(), allocated.recordSids,
   );
   return {
     finalised: finalise(sorted, allocated.recordSids, display.displayNames),
     displayCounts: display.counts,
-    namingEmission: namingLineage(display.records, sorted, stepInputs),
+    namingEmission: namingLineage(display.records, sorted, yielded, stepInputs),
   };
 }
 
 // A function of its own so its lines are unreachable once it returns, as coherence's are.
-function namingLineage(records: readonly NamedRecord[], stars: Sorted, stepInputs: FileHashes) {
+function namingLineage(
+  records: readonly NamedRecord[], stars: Sorted, yielded: ReadonlyMap<number, YieldedLetter>, stepInputs: FileHashes,
+) {
   return catalogCountedStageLineage({
-    spec: NAMING_LINEAGE, codes: NAMING_CODES, lines: () => namingLineageLines(records, stars, CONSTELLATIONS),
+    spec: NAMING_LINEAGE, codes: NAMING_CODES, lines: () => namingLineageLines(records, stars, CONSTELLATIONS, yielded),
     budget: NAMING_LINEAGE_BUDGET, invariants: NAMING_INVARIANTS, inputs: stepInputs,
   });
 }

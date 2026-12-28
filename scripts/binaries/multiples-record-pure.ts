@@ -1,9 +1,9 @@
 // The multiples.tsv record and its closed value sets, apart from the file's codec. See README.md#files-in-this-area.
 
-import { isComponentToken } from './component-tokens-pure';
+import { isComponentToken, primaryLine } from './component-tokens-pure';
 
 export const RESOLVE_VIA = [
-  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'unresolved',
+  'orb6_hip', 'manifest_hip', 'simbad_xid', 'ccdm_hip', 'position_pm', 'position_nopm', 'position_reassigned', 'unresolved',
 ] as const;
 export const ASTROMETRY_VIA = [
   'gaia_nss_systemic', 'hip2_long_baseline', 'gaia_5p', 'gaia_2p', 'tycho2', 'cns5', 'simbad', 'athyg_position', 'unresolved',
@@ -27,10 +27,14 @@ export const SPECT_VIA_DESCRIBES = {
 } as const satisfies Record<(typeof SPECT_VIA)[number], 'component' | 'system' | null>;
 /** The V source: the shared order's tiers, or the pair primary's light (multiples/README.md#photometry). */
 export const PHOTOMETRY_VIA = ['gaia_riello', 'printed_hip', 'tycho2', 'gliese', 'system_inherited', 'none'] as const;
+/** Whether the row's magnitude is the component's own, not its system's and not absent. */
+export const PHOTOMETRY_VIA_IS_OWN = {
+  gaia_riello: true, printed_hip: true, tycho2: true, gliese: true, system_inherited: false, none: false,
+} as const satisfies Record<(typeof PHOTOMETRY_VIA)[number], boolean>;
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 /** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
 export const Q_VIA = [
-  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none',
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none',
 ] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 
@@ -78,6 +82,19 @@ export const OWN: IdOrigin = Object.freeze({ kind: 'own' });
 
 export function inheritedFrom(from: string, how: InheritanceKind): IdOrigin {
   return Object.freeze({ kind: 'inherited', from, how });
+}
+
+/** Whether a copy of each kind names a star other than its donor's: a letter smear is one star, a parent's is its primary line's alone. */
+const COPIES_ANOTHER_STAR: Record<InheritanceKind, (from: string, token: string) => boolean> = {
+  blend: () => true,
+  partner: () => true,
+  letter: () => false,
+  parent: (from, token) => !primaryLine(from, token),
+};
+
+/** `token` carries a marked copy of another star's identifier: it is a second star, not that one. */
+export function copiesAnotherStar(origin: IdOrigin | null, token: string): boolean {
+  return origin?.kind === 'inherited' && COPIES_ANOTHER_STAR[origin.how](origin.from, token);
 }
 
 /** `own`, or `<how>:<from>` (`blend:A`, `letter:Aa`). */
