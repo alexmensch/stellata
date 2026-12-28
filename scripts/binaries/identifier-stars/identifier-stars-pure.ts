@@ -31,17 +31,17 @@ export interface IdentifiedByStar {
 }
 
 /** The row's Gaia source where it names the row's own star, not one it copied it from. */
-export function ownGaia(row: IdentifiedByStar): string | null {
+export function ownStarGaia(row: IdentifiedByStar): string | null {
   return row.stars.gaia?.claim === 'own' ? row.gaiaSourceId : null;
 }
 
-/** `ownGaia`, for the HIP. */
-export function ownHip(row: IdentifiedByStar): number | null {
+/** `ownStarGaia`, for the HIP. */
+export function ownStarHip(row: IdentifiedByStar): number | null {
   return row.stars.hip?.claim === 'own' ? row.hip : null;
 }
 
 export function carriesOwnId(row: IdentifiedByStar): boolean {
-  return ownGaia(row) !== null || ownHip(row) !== null;
+  return ownStarGaia(row) !== null || ownStarHip(row) !== null;
 }
 
 /** Every identifier the row carries names another star, so what was read through them is that star's. */

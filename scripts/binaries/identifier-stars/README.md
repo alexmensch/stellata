@@ -14,7 +14,7 @@ scripts/binaries/identifier-stars/
     (+ test)                  componentIdentifierStars, over a stage's pairs
                               before any row is written; isApartFrom, the
                               test for an entry two ends of a pair share;
-                              ownGaia / ownHip, a row's identifier where
+                              ownStarGaia / ownStarHip, a row's identifier where
                               it names the row's own star; carriesOwnId and
                               carriesOthersIdsAlone, over both;
                               nameOneStar, two tokens one star answers to.
@@ -53,8 +53,8 @@ themselves throw.
 
 ## Who reads it
 
-- **Companion promotion**: each row carries its `stars`, and `ownGaia` /
-  `ownHip` read them
+- **Companion promotion**: each row carries its `stars`, and `ownStarGaia` /
+  `ownStarHip` read them
   ([Promotion identity](/scripts/catalog/companions/identity/README.md#row-identity)).
 - **The pair ends**: a companion's copied identifiers are left out
   (`../pairs-pure.ts`).

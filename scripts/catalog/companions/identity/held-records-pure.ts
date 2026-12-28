@@ -1,6 +1,6 @@
 // The records the catalogue holds, by Gaia source and by HIP, and the one a pair row names. See README.md#the-system-index.
 
-import { ownGaia, ownHip } from '../../../binaries/identifier-stars/identifier-stars-pure';
+import { ownStarGaia, ownStarHip } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { WalkedStar } from '../../parse/stars-parse';
 
@@ -39,10 +39,10 @@ export class HeldRecords {
 
   /** The same through the row's own identifiers alone: a copy names its donor's star. */
   ownOf(row: RowIds & Pick<MultiplesTsvRow, 'stars'>): OwnRecord | null {
-    const gaia = ownGaia(row);
+    const gaia = ownStarGaia(row);
     const onGaia = gaia === null ? undefined : this.onGaia(gaia);
     if (onGaia !== undefined) return { idx: onGaia, on: 'gaia' };
-    const hip = ownHip(row);
+    const hip = ownStarHip(row);
     const onHip = hip === null ? undefined : this.onHip(hip);
     return onHip === undefined ? null : { idx: onHip, on: 'hip' };
   }

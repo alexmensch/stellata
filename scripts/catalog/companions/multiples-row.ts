@@ -1,7 +1,7 @@
 // A multiples.tsv row as promotion reads it: the record's fields with its Stage 6 anchor offset already parsed.
 
 import { isComponentToken } from '../../binaries/component-tokens-pure';
-import { ownGaia, rowIdentifierStars, type IdentifierStars } from '../../binaries/identifier-stars/identifier-stars-pure';
+import { ownStarGaia, rowIdentifierStars, type IdentifierStars } from '../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_TSV } from '../../binaries/multiples-tsv';
 import type { GaiaFields, HipFields, MultiplesRecord, MultiplesRecordFields } from '../../binaries/multiples-record-pure';
 import { readArtifact } from '../../util/sources/source';
@@ -33,7 +33,7 @@ export function parseMultiplesTsv(text: string): MultiplesTsvRow[] {
 /** Gaia sources a single-component secondary carries as its own: never a copy, which names its donor's star, nor a compound's, which promotion does not mint. */
 export function companionOwnGaiaSources(rows: readonly MultiplesTsvRow[]): ReadonlySet<string> {
   return new Set(rows.flatMap((row) => {
-    const source = row.orbitRole === 'secondary' && isComponentToken(row.comp) ? ownGaia(row) : null;
+    const source = row.orbitRole === 'secondary' && isComponentToken(row.comp) ? ownStarGaia(row) : null;
     return source === null ? [] : [source];
   }));
 }
