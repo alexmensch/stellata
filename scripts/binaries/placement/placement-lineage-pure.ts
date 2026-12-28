@@ -1,8 +1,9 @@
 // Each group's distance and what it rests on, each measurement left out of it, and each member nothing checked, as the system-placement lineage stage. See README.md#system-placement-lineage.
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
-import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
-import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
+import { decimalParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
+import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { groupBy } from '../../util/map-buckets-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
@@ -22,12 +23,28 @@ const UNPLACED_TEXT: Record<UnplacedReason, string> = {
   nothing_measured: 'none of its components measures a parallax.',
 };
 
+const MAS = decimalParam(4);
+const PARALLAX_PARAMS = { mas: MAS, error_mas: optional(MAS) };
+const GROUP_PARAMS = { components: textParam() };
+
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
-  placed: outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes.'),
-  apart: outcomeCode(`Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
-  ...taggedCodes('unplaced.', UNPLACED_REASONS, (reason) => outcomeCode(`A group of components with no distance: ${UNPLACED_TEXT[reason]}`)),
-  'left-out': refusalCode('A component\'s parallax that disagrees with its group\'s, so it is drawn at the group\'s distance and not at its own.'),
-  unconfirmed: outcomeCode('A component kept in its system with nothing to check it: it measures no parallax, and only the magnitude backstop kept its pairs.'),
+  placed: withParams(
+    outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes.'),
+    { ...GROUP_PARAMS, ...PARALLAX_PARAMS },
+  ),
+  apart: withParams(
+    outcomeCode(`Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
+    { ...GROUP_PARAMS, ...PARALLAX_PARAMS },
+  ),
+  ...taggedCodes('unplaced.', UNPLACED_REASONS, (reason) => withParams(outcomeCode(`A group of components with no distance: ${UNPLACED_TEXT[reason]}`), GROUP_PARAMS)),
+  'left-out': withParams(
+    refusalCode('A component\'s parallax that disagrees with its group\'s, so it is drawn at the group\'s distance and not at its own.'),
+    { ...PARALLAX_PARAMS, group_mas: MAS, group_error_mas: optional(MAS) },
+  ),
+  unconfirmed: withParams(
+    outcomeCode('A component kept in its system with nothing to check it: it measures no parallax, and only the magnitude backstop kept its pairs.'),
+    {},
+  ),
 });
 
 export type SystemPlacementCounts = StageCounts<typeof SYSTEM_PLACEMENT_CODES>;
@@ -38,8 +55,14 @@ export interface PlacementDecisions {
   readonly placement: SystemPlacement;
 }
 
-const parallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax, prefix = ''): LineageParams => ({
-  [`${prefix}mas`]: parallaxMas.toFixed(4), ...(parallaxErrorMas === null ? {} : { [`${prefix}error_mas`]: parallaxErrorMas.toFixed(4) }),
+const masText = (mas: number): string => mas.toFixed(4);
+
+const parallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
+  mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { error_mas: masText(parallaxErrorMas) }),
+});
+
+const groupParallaxParams = ({ parallaxMas, parallaxErrorMas }: Parallax) => ({
+  group_mas: masText(parallaxMas), ...(parallaxErrorMas === null ? {} : { group_error_mas: masText(parallaxErrorMas) }),
 });
 
 /** Each component's row key: the first pair, in pair order, that names it. */
@@ -82,7 +105,7 @@ export function* placementLineageRows(decisions: PlacementDecisions): Generator<
       }
       yield stageRow(SYSTEM_PLACEMENT_CODES, key, outcome.kind, { ...params, ...parallaxParams(outcome.parallax) }, outcome.from.map(sourceRowRefText));
       for (const r of outcome.refused) {
-        yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...parallaxParams(outcome.parallax, 'group_') }, [sourceRowRefText(r.ref)]);
+        yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(r.component)!, 'left-out', { ...parallaxParams(r.parallax), ...groupParallaxParams(outcome.parallax) }, [sourceRowRefText(r.ref)]);
       }
     }
     for (const token of unconfirmed(pairs, decisions)) yield stageRow(SYSTEM_PLACEMENT_CODES, keys.get(token)!, 'unconfirmed', {}, []);
