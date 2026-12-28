@@ -148,6 +148,7 @@
     "coherence": {
       "coherence.moved": 11663,
       "coherence.moved.brightness": 11663,
+      "coherence.moved.colour": 11510,
       "coherence.moved.size": 11663,
       "coherence.unmoved.at-system-distance": 3726,
       "coherence.unmoved.unplaced": 17,
@@ -180,7 +181,7 @@
       "promotion.brightness.unlit": 733,
       "promotion.brightness.anchor-collocated": 0,
       "promotion.brightness.blend-split": 284,
-      "promotion.brightness.anchor-re-split": 2114,
+      "promotion.brightness.anchor-re-split": 2130,
       "promotion.colour.own": 3111,
       "promotion.colour.spectral-derived": 12110,
       "promotion.colour.none": 31,
@@ -192,16 +193,16 @@
       "promotion.constellation.split-from-anchor": 8,
       "promotion.desig-con.from-anchor": 296,
       "promotion.fit.owned": 0,
-      "promotion.size.mint": 12854,
+      "promotion.size.mint": 12838,
       "promotion.size.recurated": 77,
       "promotion.size.blend-split": 284,
-      "promotion.size.anchor-dimmed": 2029,
-      "promotion.size.anchor-re-split": 2114,
+      "promotion.size.anchor-dimmed": 2043,
+      "promotion.size.anchor-re-split": 2130,
       "promotion.existing.recurated.dmag-imputed": 15,
       "promotion.existing.recurated.wds-mag": 0,
       "promotion.existing.recurated.spectral": 0,
       "promotion.existing.recurated.held": 68,
-      "promotion.existing.anchor-dimmed": 2029,
+      "promotion.existing.anchor-dimmed": 2043,
       "promotion.existing.anchor-re-split": 0
     },
     "promotion-derived": {
@@ -209,10 +210,10 @@
       "companionAnchorNoLight": 0,
       "companionBlendDimSkipped": 0,
       "companionBlendDimUnfit": 2,
-      "companionBlendDimOutside": 1390,
+      "companionBlendDimOutside": 1396,
       "companionBlendDimGaiaResolved": 6434,
       "companionBlendDimBeyondSeparation": 4902,
-      "companionBlendDimMisfit": 1094
+      "companionBlendDimMisfit": 1072
     },
     "overlap": {
       "overlap.inside": 24
@@ -222,9 +223,9 @@
       "binaryMutualPairs": 8455,
       "ccdmGroups": 12496,
       "ccdmResolved": 12396,
-      "ccdmFlagged": 8565,
+      "ccdmFlagged": 8560,
       "ccdmSuppressedOptical": 470,
-      "eclipsingWinged": 1333,
+      "eclipsingWinged": 1332,
       "renderableCompanionWinged": 2856,
       "componentDesignations": 29865,
       "multiplicityResolved": 29673,
