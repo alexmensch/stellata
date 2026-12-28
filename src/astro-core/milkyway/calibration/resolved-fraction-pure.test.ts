@@ -116,7 +116,7 @@ describe('the shipped table', () => {
       const back = DataUtils.fromHalfFloat(DataUtils.toHalfFloat(v));
       if (v > 0) worst = Math.max(worst, Math.abs(back - v) / v);
     }
-    expect(worst).toBeCloseTo(8.2486e-4, 7);
+    expect(worst).toBeCloseTo(7.7819e-4, 7);
   });
 });
 

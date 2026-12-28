@@ -35,8 +35,9 @@ scripts/catalog/distance/parallax/
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
-                                as a distance and its error, and
-                                ownDistanceErrors, it over every record
+                                as a distance and its error;
+                                comparedParallaxDistances, two of them for a
+                                gap; ownDistanceErrors, it over every record
                                 (#a-records-own-parallax).
   own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
     (+ test)                    (OWN_DISTANCE_ERRORS) and its rows.
@@ -62,12 +63,12 @@ mints ([Per-row pipeline](../../parse/README.md#per-row-pipeline)).
 
 | Tier | Key | Rows |
 |---|---|---|
-| `gaia_dr3_inversion` | the record's own DR3 5p parallax | see note |
+| `gaia_dr3_inversion` | the record's own DR3 parallax, calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) | see note |
 | `hip2_parallax` | its own HIP, above the S/N floor | |
 | `cns5_plx` | its own GJ, non-Gaia citation only | |
 | `gliese_plx` | its own GJ in V/70A | |
 | `simbad_plx` | bibcoded, neither skip rule firing | |
-| `pair_member_parallax` | a bound sibling's clean DR3 fit | |
+| `pair_member_parallax` | a bound sibling's clean DR3 fit, calibrated | |
 | `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> |
 | `curated` | Sol alone | <!-- count:build-catalog/distCurated -->1<!-- /count --> |
 | `none` | — | [§ 6](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change) ledger drop |
@@ -127,10 +128,11 @@ place a member either.
 σ Orionis is the case the tier was built for. Its own source publishes no
 parallax at all and reads `ipd_frac_multi_peak` 37; HIP2 states 3.04 ± 8.92 mas
 (S/N 0.34), which the floor refuses. The same WDS root holds HIP 26551 D on its
-own clean 5p solution — 2.4744 ± 0.0622 mas, RUWE 1.0689, `ipd` 0 — inverting
-to 404.1 ± 10.2 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
+own clean 5p solution — 2.4744 ± 0.0622 mas published, RUWE 1.0689, `ipd` 0,
+2.5054 mas once the zero-point is applied (G 6.77, below El-Badry's
+inflation range) — inverting to 399.1 ± 9.9 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
 parallax, 387.5 ± 1.3 pc,
-agrees at 1.62 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
+agrees at 1.16 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
 
 <a id="the-tiers-reach-is-bounded-by-measurement-quality-not-by-our-request"></a>**The tier's reach is bounded by measurement quality, not by our request**, and
 the index counts that where it decides it rather than over the parked set —
@@ -139,10 +141,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,402<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,515<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,445<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,517<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
 | `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,782<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->2<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->3<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
@@ -177,13 +179,18 @@ direction, V and spectral cascades' curated tiers too
 ## A record's own parallax
 
 `ownParallaxDistance` is the record's own measurement whichever tier placed
-it: its Gaia DR3 5p parallax, flagged or not, since the error carries the
-quality, else its HIP2 one, inverted with the error propagated; `null` when it
-has neither. No floor and no skip rule apply: it answers what was measured,
-not what ships. System distance coherence weighs depth gaps by it
+it: its Gaia DR3 parallax, zero-point corrected and its error inflated
+([Gaia DR3 parallax calibration](../gaia-calibration/README.md)), flagged or
+not, since the error carries the quality, else its HIP2 one, inverted with the
+error propagated; `null` when it has neither. No floor and no skip rule
+apply: it answers what was measured, not what ships.
+`comparedParallaxDistances` is two records' own distances for a gap between
+them, two Gaia ones on their common footing
+([Comparing two rows](../gaia-calibration/README.md#comparing-two-rows));
+system distance coherence weighs its depth gaps by it
 ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
-`build:catalog` writes its error for every shipped record, by SID, to
-`build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+`build:catalog` writes each record's own error, the inflated one on a Gaia
+parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of
 [the catalogue invariants](../../validate/invariants/README.md) bounds a
 component's depth by it.
@@ -265,7 +272,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->387<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->381<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 

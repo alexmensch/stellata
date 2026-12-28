@@ -9,6 +9,7 @@ import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { GlieseMeasurement } from './manifest-stars-pure';
 import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
@@ -31,7 +32,7 @@ export interface IdentifierIndices {
   /** The inverse of `hipToGaia`; a source several HIPs reach keeps the first. */
   readonly srcToHip: ReadonlyMap<string, number>;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
-  readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
+  readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly hipToAthyg: ReadonlyMap<number, AthygRow>;
   readonly tycToAthyg: ReadonlyMap<string, AthygRow>;
   readonly srcToAthyg: ReadonlyMap<string, AthygRow>;
@@ -120,7 +121,7 @@ export interface IndexInputs {
   readonly srcToGliese: ReadonlyMap<string, GlieseMeasurement>;
   readonly tycToGaia: TycSources;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
-  readonly srcToAstrometry: ReadonlyMap<string, GaiaAstrometryRow>;
+  readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
   readonly ccdm: CcdmIndex;
   readonly simbadWdsSpectra: ReadonlyMap<ComponentKey, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;

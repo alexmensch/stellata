@@ -43,6 +43,7 @@ import {
 } from '../../wds/wds-pure';
 import { ORB6, WDS_SUMM } from '../../wds/wds-source';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { MEMBERSHIP_MANIFEST, type ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import { addMagnitudeTermAstrometry } from '../../catalog/membership/magnitude-term/magnitude-term';
 import { magnitudeTermSourceIds } from '../../catalog/membership/magnitude-term/magnitude-term-pure';
@@ -138,7 +139,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   const orphans = synthesizeOrb6OrphanPairs(deduped.pairs, overridden.entries);
 
   const exclusion = applyAstrometryExclusions(inputs.astrometry, inputs.astrometryExclusions);
-  const srcToAstrometry = exclusion.kept;
+  const srcToAstrometry = calibrateGaiaRows(exclusion.kept);
   const scrubbed = scrubAthygGaia(inputs.athyg, srcToAstrometry);
   const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, {
     gaiaAstrometry: srcToAstrometry,

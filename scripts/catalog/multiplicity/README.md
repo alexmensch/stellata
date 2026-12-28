@@ -302,7 +302,7 @@ Per WDS root with ≥2 resolved own-record members:
 
 - **Anchor pick — purpose-aware, not recency-aware.** Best tier wins:
   clean unsaturated Gaia 5p (`isCoherenceAnchorGrade`, in
-  `anchor-grade-pure.ts` — parallax > 0,
+  `anchor-grade-pure.ts` — calibrated parallax > 0,
   RUWE ≤ 1.4 and ipd_frac_multi_peak ≤ 2 **percent** — the fit
   `gaia5pUnreliable` (`../distance/gaia-distrust.ts`) passes, the same
   predicate the direction cascade routes on — and G ≥ 3.0), then HIP2
@@ -365,7 +365,8 @@ Per WDS root with ≥2 resolved own-record members:
   mas-accurate regardless of parallax quality) UNLESS its own parallax
   gap from the anchor is significant at ≥3σ of the combined parallax
   error (`COHERENCE_RADIAL_SIGMA`, mirroring Stage 5's
-  `RADIAL_SEPARATION_SIGMA`) — genuinely measured depth
+  `RADIAL_SEPARATION_SIGMA`), two Gaia parallaxes on their common
+  calibration footing ([Comparing two rows](../distance/gaia-calibration/README.md#comparing-two-rows)) — genuinely measured depth
   (α Cen–Proxima, 61 Cyg A/B) survives. Members with no error model
   snap only across gaps within 20% of the anchor distance (1 pc floor
   for nearby systems); a wider gap is a genuine catalog disagreement

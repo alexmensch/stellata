@@ -106,7 +106,7 @@ and never reach the anchor's record.
 `companion-promotion.ts` runs BEFORE the record sort. It reads the
 binaries pipeline output and adds first-class catalog records for
 the secondary of every physical pair whose identifier isn't already
-a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.7k<!-- /count --> companions
+a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.8k<!-- /count --> companions
 via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.1k<!-- /count --> via synthetic identifiers
 in the current build (Sirius B, Achird B, Porrima B, Fomalhaut C, Algol Ab, …;
 see [Promotion identity](identity/README.md)).

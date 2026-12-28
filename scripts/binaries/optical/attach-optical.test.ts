@@ -6,7 +6,7 @@ import type { MeasuredAstrometry } from '../astrometry/routes-pure';
 import { gaia5pRow } from '../load/load-fixture';
 import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
-import { decomposed, indices } from '../resolve/resolve-fixture';
+import { astrometryMap, decomposed, indices } from '../resolve/resolve-fixture';
 import { attachStage5, opticalTally, stage5Rates } from './attach-optical';
 import { stage5Report } from './stage5-report-pure';
 
@@ -21,10 +21,10 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
     nssOutcomes: [],
   };
   const ix = indices({
-    srcToAstrometry: new Map([
-      ['1', gaia5pRow({ sourceId: '1', parallaxMas: 21.29, parallaxErrorMas: 0.05, pmraMasyr: 0.0, pmdecMasyr: 0.0 })],
-      ['2', gaia5pRow({ sourceId: '2', parallaxMas: 21.19, parallaxErrorMas: 0.05, pmraMasyr: 22.4, pmdecMasyr: 0.0 })],
-      ['3', gaia5pRow({ sourceId: '3', parallaxMas: 21.25, parallaxErrorMas: 0.05, pmraMasyr: 1.0, pmdecMasyr: 0.0 })],
+    srcToAstrometry: astrometryMap([
+      gaia5pRow({ sourceId: '1', parallaxMas: 21.29, parallaxErrorMas: 0.05, pmraMasyr: 0.0, pmdecMasyr: 0.0 }),
+      gaia5pRow({ sourceId: '2', parallaxMas: 21.19, parallaxErrorMas: 0.05, pmraMasyr: 22.4, pmdecMasyr: 0.0 }),
+      gaia5pRow({ sourceId: '3', parallaxMas: 21.25, parallaxErrorMas: 0.05, pmraMasyr: 1.0, pmdecMasyr: 0.0 }),
     ]),
   });
   return attachStage5(stage3, { decisions: new Map(pairs.map((p) => [p, { orbit: NO_ORBIT, candidates: [] }])) }, new Map(pairs.map((p, i) => [p, masses[i]])), ix, new Map());
