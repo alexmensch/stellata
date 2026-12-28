@@ -1,194 +1,146 @@
 {
   "selfConsistency": [
     {
-      "id": "gaia:1066583698361440512",
+      "id": "gaia:1818107936132929280",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 133333.333,
-      "finalDist": 1419.639,
-      "logRatio": -1.973,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.03, RUWE 20.41), so the naive inversion runs to 133,333 pc. The photogeometric posterior returns 1,420 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 451232.798,
+      "layeredDist": 1107.626,
+      "logRatio": -2.61,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0356 ± 0.2643 mas) and the Lindegren 2021 zero-point lifts it to 0.0022 mas (S/N 0.01, RUWE 8.62), so the naive inversion runs to 451,233 pc. The photogeometric posterior returns 1,108 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:1407737795406654080",
+      "id": "gaia:1831063138053073920",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 35714.286,
-      "finalDist": 775.117,
-      "logRatio": -1.663,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 35.20), so the naive inversion runs to 35,714 pc. The photogeometric posterior returns 775 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 179459.366,
+      "layeredDist": 2574.858,
+      "logRatio": -1.843,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0502 ± 0.1491 mas) and the Lindegren 2021 zero-point lifts it to 0.0056 mas (S/N 0.03, RUWE 7.1404), so the naive inversion runs to 179,459 pc. The photogeometric posterior returns 2,575 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:2028288753531171072",
+      "id": "gaia:1994835979117594240",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 90090.09,
-      "finalDist": 1942.617,
-      "logRatio": -1.666,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.03, RUWE 26.35), so the naive inversion runs to 90,090 pc. The photogeometric posterior returns 1,943 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 235690.317,
+      "layeredDist": 2000.225,
+      "logRatio": -2.071,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0155 ± 0.3028 mas) and the Lindegren 2021 zero-point lifts it to 0.0042 mas (S/N 0.01, RUWE 17.4666), so the naive inversion runs to 235,690 pc. The photogeometric posterior returns 2,000 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:207196987659993088",
+      "id": "gaia:2055312588987471360",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 1428571.429,
-      "finalDist": 1921.731,
-      "logRatio": -2.871,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.00, RUWE 14.04), so the naive inversion runs to 1,428,571 pc. The photogeometric posterior returns 1,922 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 441190.66,
+      "layeredDist": 1197.556,
+      "logRatio": -2.566,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.017 ± 0.2434 mas) and the Lindegren 2021 zero-point lifts it to 0.0023 mas (S/N 0.01, RUWE 16.7956), so the naive inversion runs to 441,191 pc. The photogeometric posterior returns 1,198 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:2073674467533440000",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 53763.441,
-      "finalDist": 1071.394,
+      "layeredDist": 1071.394,
       "logRatio": -1.701,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 9.35), so the naive inversion runs to 53,763 pc. The photogeometric posterior returns 1,071 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:2699016311334646144",
+      "id": "gaia:2930005802918286976",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 38314.176,
-      "finalDist": 1037.376,
-      "logRatio": -1.567,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.07, RUWE 15.43), so the naive inversion runs to 38,314 pc. The photogeometric posterior returns 1,037 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
-    },
-    {
-      "id": "gaia:3039113880787432704",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 62111.801,
-      "finalDist": 1574.425,
+      "plxDist": 55735.978,
+      "layeredDist": 1413.653,
       "logRatio": -1.596,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.06, RUWE 14.71), so the naive inversion runs to 62,112 pc. The photogeometric posterior returns 1,574 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0004 ± 0.2321 mas) and the Lindegren 2021 zero-point lifts it to 0.0179 mas (S/N 0.07, RUWE 11.5211), so the naive inversion runs to 55,736 pc. The photogeometric posterior returns 1,414 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:3058985354441215744",
+      "id": "gaia:3114729387073788928",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 1428571.429,
-      "finalDist": 3885.517,
-      "logRatio": -2.565,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.00, RUWE 5.59), so the naive inversion runs to 1,428,571 pc. The photogeometric posterior returns 3,886 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 314743.807,
+      "layeredDist": 2304.028,
+      "logRatio": -2.135,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0467 ± 0.2131 mas) and the Lindegren 2021 zero-point lifts it to 0.0032 mas (S/N 0.01, RUWE 8.6145), so the naive inversion runs to 314,744 pc. The photogeometric posterior returns 2,304 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:3591381391546221184",
+      "id": "gaia:3441342240981136128",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 112359.551,
-      "finalDist": 887.457,
-      "logRatio": -2.102,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.01, RUWE 39.24), so the naive inversion runs to 112,360 pc. The photogeometric posterior returns 887 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 144162.375,
+      "layeredDist": 1134.431,
+      "logRatio": -2.104,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0331 ± 0.2756 mas) and the Lindegren 2021 zero-point lifts it to 0.0069 mas (S/N 0.02, RUWE 7.4169), so the naive inversion runs to 144,162 pc. The photogeometric posterior returns 1,134 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:4090758750963891584",
+      "id": "gaia:393977079487969920",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 243902.439,
-      "finalDist": 1352.005,
-      "logRatio": -2.256,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.01, RUWE 24.46), so the naive inversion runs to 243,902 pc. The photogeometric posterior returns 1,352 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 194570.038,
+      "layeredDist": 1006.083,
+      "logRatio": -2.286,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0145 ± 0.4819 mas) and the Lindegren 2021 zero-point lifts it to 0.0051 mas (S/N 0.01, RUWE 22.3498), so the naive inversion runs to 194,570 pc. The photogeometric posterior returns 1,006 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:410413094691592576",
+      "id": "gaia:398834550052070272",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 270270.27,
-      "finalDist": 1701.706,
-      "logRatio": -2.201,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.01, RUWE 20.84), so the naive inversion runs to 270,270 pc. The photogeometric posterior returns 1,702 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 232026.624,
+      "layeredDist": 3716.281,
+      "logRatio": -1.795,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0196 ± 0.3988 mas) and the Lindegren 2021 zero-point lifts it to 0.0043 mas (S/N 0.01, RUWE 12.9416), so the naive inversion runs to 232,027 pc. The photogeometric posterior returns 3,716 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:430614112599738112",
+      "id": "gaia:454821853944586240",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 117647.059,
-      "finalDist": 2141.888,
-      "logRatio": -1.74,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.04, RUWE 15.65), so the naive inversion runs to 117,647 pc. The photogeometric posterior returns 2,142 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 1169489.771,
+      "layeredDist": 3198.415,
+      "logRatio": -2.563,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0235 ± 0.1147 mas) and the Lindegren 2021 zero-point lifts it to 0.0009 mas (S/N 0.01, RUWE 7.9977), so the naive inversion runs to 1,169,490 pc. The photogeometric posterior returns 3,198 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:437833299780084352",
+      "id": "gaia:4638467544702324864",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 45871.56,
-      "finalDist": 1162.169,
-      "logRatio": -1.596,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.03, RUWE 23.77), so the naive inversion runs to 45,872 pc. The photogeometric posterior returns 1,162 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 528595.454,
+      "layeredDist": 9060.005,
+      "logRatio": -1.766,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.045 ± 0.0226 mas) and the Lindegren 2021 zero-point lifts it to 0.0019 mas (S/N 0.07, RUWE 1.1151), so the naive inversion runs to 528,595 pc. The photogeometric posterior returns 9,060 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:4521916361521318784",
+      "id": "gaia:4651834616802932608",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 34013.605,
-      "finalDist": 859.789,
-      "logRatio": -1.597,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 18.02), so the naive inversion runs to 34,014 pc. The photogeometric posterior returns 860 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
-    },
-    {
-      "id": "gaia:4576709698859915136",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 45045.045,
-      "finalDist": 1183.102,
-      "logRatio": -1.581,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 13.00), so the naive inversion runs to 45,045 pc. The photogeometric posterior returns 1,183 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 315004.884,
+      "layeredDist": 6059.937,
+      "logRatio": -1.716,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0413 ± 0.0375 mas) and the Lindegren 2021 zero-point lifts it to 0.0032 mas (S/N 0.07, RUWE 1.012), so the naive inversion runs to 315,005 pc. The photogeometric posterior returns 6,060 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4655036845657109504",
       "plxVia": "hip2_parallax",
       "plxDist": 249.377,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 2.299,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (DR3 parallax NEGATIVE, -0.1334 ± 0.0170 mas) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4657383027347819392",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 625000,
-      "finalDist": 11352.279,
-      "logRatio": -1.741,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 0.94), so the naive inversion runs to 625,000 pc. The photogeometric posterior returns 11,352 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
-    },
-    {
-      "id": "gaia:4657680513972093952",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 5000000,
-      "finalDist": 49594,
-      "logRatio": -2.004,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (DR3 parallax 0.0002 ± 0.0122 mas, S/N 0.02) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4658106166793166464",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 909090.909,
-      "finalDist": 21199.709,
-      "logRatio": -1.632,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.07, RUWE 0.69), so the naive inversion runs to 909,091 pc. The photogeometric posterior returns 21,200 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:4658488105260061184",
       "plxVia": "simbad_plx",
       "plxDist": 1666.667,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 1.474,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.6 ± 0.39 mas, S/N 1.54) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
     },
     {
-      "id": "gaia:4658691244352650880",
-      "plxVia": "simbad_plx",
-      "plxDist": 14025.245,
-      "finalDist": 49594,
-      "logRatio": 0.549,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR2 parallax 0.0713 ± 0.0292 mas, S/N 2.44) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
+      "id": "gaia:4659091088614101376",
+      "plxVia": "gaia_dr3_inversion",
+      "plxDist": 857808.617,
+      "layeredDist": 7794.057,
+      "logRatio": -2.042,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0444 ± 0.0203 mas) and the Lindegren 2021 zero-point lifts it to 0.0012 mas (S/N 0.05, RUWE 0.9019), so the naive inversion runs to 857,809 pc. The photogeometric posterior returns 7,794 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:4660130883045318016",
-      "plxVia": "simbad_plx",
-      "plxDist": 2173.913,
-      "finalDist": 49594,
-      "logRatio": 1.358,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.46 ± 0.33 mas, S/N 1.39) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4660158817514447104",
-      "plxVia": "simbad_plx",
-      "plxDist": 1010.101,
-      "finalDist": 49594,
-      "logRatio": 1.691,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.99 ± 0.36 mas, S/N 2.75) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
+      "id": "gaia:4659428084625280768",
+      "plxVia": "gaia_dr3_inversion",
+      "plxDist": 11302356.182,
+      "layeredDist": 1057.913,
+      "logRatio": -4.029,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0397 ± 0.0268 mas) and the Lindegren 2021 zero-point lifts it to 0.0001 mas (S/N 0.00, RUWE 0.9861), so the naive inversion runs to 11,302,356 pc. The photogeometric posterior returns 1,058 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:4660167682327779328",
       "plxVia": "simbad_plx",
       "plxDist": 1587.302,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 1.495,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.63 ± 0.53 mas, S/N 1.19) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
     },
@@ -196,7 +148,7 @@
       "id": "gaia:4660211009965687808",
       "plxVia": "simbad_plx",
       "plxDist": 757.576,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 1.816,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 1.32 ± 0.41 mas, S/N 3.22) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
     },
@@ -204,179 +156,470 @@
       "id": "gaia:4660260178702038656",
       "plxVia": "simbad_plx",
       "plxDist": 1886.792,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 1.42,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.53 ± 0.36 mas, S/N 1.47) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4660299383207361280",
-      "plxVia": "simbad_plx",
-      "plxDist": 1851.852,
-      "finalDist": 49594,
-      "logRatio": 1.428,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.54 ± 0.28 mas, S/N 1.93) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4660305911558212224",
-      "plxVia": "simbad_plx",
-      "plxDist": 1724.138,
-      "finalDist": 49594,
-      "logRatio": 1.459,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.58 ± 0.43 mas, S/N 1.35) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4660444931050856832",
-      "plxVia": "hip2_parallax",
-      "plxDist": 298.507,
-      "finalDist": 49594,
-      "logRatio": 2.22,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (DR3 parallax NEGATIVE, -0.0318 ± 0.0170 mas) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4660529593439874944",
-      "plxVia": "simbad_plx",
-      "plxDist": 2083.333,
-      "finalDist": 49594,
-      "logRatio": 1.377,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR1/TGAS parallax 0.48 ± 0.34 mas, S/N 1.41) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4661296120512556928",
-      "plxVia": "simbad_plx",
-      "plxDist": 9794.319,
-      "finalDist": 49594,
-      "logRatio": 0.704,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR2 parallax 0.1021 ± 0.0415 mas, S/N 2.46) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
-    },
-    {
-      "id": "gaia:4661681091342553600",
-      "plxVia": "simbad_plx",
-      "plxDist": 13717.421,
-      "finalDist": 49594,
-      "logRatio": 0.558,
-      "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR2 parallax 0.0729 ± 0.0255 mas, S/N 2.86) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
     },
     {
       "id": "gaia:4661827841784748032",
       "plxVia": "simbad_plx",
       "plxDist": 13568.521,
-      "finalDist": 49594,
+      "layeredDist": 49594,
       "logRatio": 0.563,
       "reason": "LMC kinematic snap, and the parallax it displaced carries no information (Gaia DR2 parallax 0.0737 ± 0.0382 mas, S/N 1.93) — sky cone + bulk-PM gate matched and the distance is Pietrzyński 2019's 49.594 kpc eclipsing-binary anchor. An LMC member's true parallax is ~0.02 mas, unmeasurable at this error, so nothing here contradicts membership the way a high-S/N detection would. Reached the simbad_plx tier for the first time when the per-field value cohort (/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) moved onto the membership manifest; the laundering guard does not fire because Gaia states no competing solution for these rows. See /scripts/catalog/distance/refinement/README.md#layer-2--lmc-kinematic-override."
     },
     {
-      "id": "gaia:4852903068378168448",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 68493.151,
-      "finalDist": 1760.636,
-      "logRatio": -1.59,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.08, RUWE 15.74), so the naive inversion runs to 68,493 pc. The photogeometric posterior returns 1,761 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
-    },
-    {
       "id": "gaia:5254233539939587712",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 149253.731,
-      "finalDist": 1612.936,
-      "logRatio": -1.966,
+      "plxDist": 58078.917,
+      "layeredDist": 1612.936,
+      "logRatio": -1.556,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.02, RUWE 22.02), so the naive inversion runs to 149,254 pc. The photogeometric posterior returns 1,613 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
-    },
-    {
-      "id": "gaia:5342334829672399616",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 2500000,
-      "finalDist": 2503.699,
-      "logRatio": -2.999,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.00, RUWE 9.72), so the naive inversion runs to 2,500,000 pc. The photogeometric posterior returns 2,504 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
       "id": "gaia:5415487159312716288",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 26455.026,
-      "finalDist": 528.534,
+      "layeredDist": 528.534,
       "logRatio": -1.699,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 12.24), so the naive inversion runs to 26,455 pc. The photogeometric posterior returns 529 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:5614522747037383552",
+      "id": "gaia:5626745949086195840",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 151515.152,
-      "finalDist": 3095.591,
-      "logRatio": -1.69,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 9.85), so the naive inversion runs to 151,515 pc. The photogeometric posterior returns 3,096 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 71263.646,
+      "layeredDist": 796.581,
+      "logRatio": -1.952,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0065 ± 0.7398 mas) and the Lindegren 2021 zero-point lifts it to 0.0140 mas (S/N 0.02, RUWE 39.4113), so the naive inversion runs to 71,264 pc. The photogeometric posterior returns 797 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:5703547660912500224",
+      "id": "gaia:5718202398568454144",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 112359.551,
-      "finalDist": 2727.517,
-      "logRatio": -1.615,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.04, RUWE 14.34), so the naive inversion runs to 112,360 pc. The photogeometric posterior returns 2,728 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
-    },
-    {
-      "id": "gaia:5734952393060737536",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 78125,
-      "finalDist": 2216.092,
-      "logRatio": -1.547,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.06, RUWE 6.65), so the naive inversion runs to 78,125 pc. The photogeometric posterior returns 2,216 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 170358.309,
+      "layeredDist": 1329.505,
+      "logRatio": -2.108,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0134 ± 0.2128 mas) and the Lindegren 2021 zero-point lifts it to 0.0059 mas (S/N 0.02, RUWE 10.2461), so the naive inversion runs to 170,358 pc. The photogeometric posterior returns 1,330 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
       "id": "gaia:5736183158888276864",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 303030.303,
-      "finalDist": 909.909,
-      "logRatio": -2.522,
+      "plxDist": 30514.58,
+      "layeredDist": 909.909,
+      "logRatio": -1.526,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.00, RUWE 28.15), so the naive inversion runs to 303,030 pc. The photogeometric posterior returns 910 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:6055993604974078464",
+      "id": "gaia:5791605485606623616",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 75187.97,
-      "finalDist": 1510.87,
-      "logRatio": -1.697,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 13.41), so the naive inversion runs to 75,188 pc. The photogeometric posterior returns 1,511 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "plxDist": 180174.39,
+      "layeredDist": 918.659,
+      "logRatio": -2.293,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0079 ± 0.67 mas) and the Lindegren 2021 zero-point lifts it to 0.0056 mas (S/N 0.01, RUWE 50.0204), so the naive inversion runs to 180,174 pc. The photogeometric posterior returns 919 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:6058604876362121344",
+      "id": "gaia:5856575490251768704",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 96153.846,
-      "finalDist": 2197.555,
-      "logRatio": -1.641,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.08, RUWE 6.93), so the naive inversion runs to 96,154 pc. The photogeometric posterior returns 2,198 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 87869.436,
+      "layeredDist": 977.337,
+      "logRatio": -1.954,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0023 ± 0.4454 mas) and the Lindegren 2021 zero-point lifts it to 0.0114 mas (S/N 0.02, RUWE 27.1946), so the naive inversion runs to 87,869 pc. The photogeometric posterior returns 977 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:6139442036358000384",
+      "id": "gaia:5942569084937842048",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 34013.605,
-      "finalDist": 819.272,
-      "logRatio": -1.618,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.07, RUWE 12.71), so the naive inversion runs to 34,014 pc. The photogeometric posterior returns 819 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 65682.593,
+      "layeredDist": 1877.719,
+      "logRatio": -1.544,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0129 ± 0.2977 mas) and the Lindegren 2021 zero-point lifts it to 0.0152 mas (S/N 0.05, RUWE 16.9401), so the naive inversion runs to 65,683 pc. The photogeometric posterior returns 1,878 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:6764052979827790336",
+      "id": "gaia:6074721242904770688",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 26954.178,
-      "finalDist": 844.752,
-      "logRatio": -1.504,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.08, RUWE 27.09), so the naive inversion runs to 26,954 pc. The photogeometric posterior returns 845 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 60119.155,
+      "layeredDist": 1186.197,
+      "logRatio": -1.705,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0046 ± 0.3529 mas) and the Lindegren 2021 zero-point lifts it to 0.0166 mas (S/N 0.04, RUWE 24.16), so the naive inversion runs to 60,119 pc. The photogeometric posterior returns 1,186 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:6805698524614968960",
+      "id": "gaia:648914587142166016",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 35335.689,
-      "finalDist": 1133.179,
-      "logRatio": -1.494,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.11, RUWE 13.54), so the naive inversion runs to 35,336 pc. The photogeometric posterior returns 1,133 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+      "plxDist": 104365.213,
+      "layeredDist": 625.977,
+      "logRatio": -2.222,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0239 ± 0.6092 mas) and the Lindegren 2021 zero-point lifts it to 0.0096 mas (S/N 0.01, RUWE 32.902), so the naive inversion runs to 104,365 pc. The photogeometric posterior returns 626 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
-      "id": "gaia:83339957728648448",
+      "id": "gaia:71551543811486336",
       "plxVia": "gaia_dr3_inversion",
-      "plxDist": 7127.584,
-      "finalDist": 174.282,
-      "logRatio": -1.612
+      "plxDist": 40862.144,
+      "layeredDist": 1288.07,
+      "logRatio": -1.501,
+      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0147 ± 0.4721 mas) and the Lindegren 2021 zero-point lifts it to 0.0245 mas (S/N 0.05, RUWE 26.0234), so the naive inversion runs to 40,862 pc. The photogeometric posterior returns 1,288 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+    }
+  ],
+  "coherence": [
+    {
+      "id": "gaia:1192058487856939904",
+      "row": "multiples:16002+1412-BC/C",
+      "layeredDist": 614.775,
+      "finalDist": 159.769,
+      "logRatio": -0.585,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 16002+1412 C, its own Gaia 1.599 ± 0.020 mas, takes the 160 pc set by A's Gaia 6.228 ± 0.022 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: wds flag."
+    },
+    {
+      "id": "gaia:139064306536740096",
+      "row": "multiples:03119+3605-AB/B",
+      "layeredDist": 262.464,
+      "finalDist": 941.511,
+      "logRatio": 0.555,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 03119+3605 B, its own Gaia 3.824 ± 0.251 mas (RUWE 10.7), takes the 942 pc set by C's Gaia 1.020 ± 0.021 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: motion."
+    },
+    {
+      "id": "gaia:1755310188501616128",
+      "row": "multiples:20312+1116-BC/B",
+      "layeredDist": 59.988,
+      "finalDist": 302.635,
+      "logRatio": 0.703,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 195482 (WDS 20312+1116 BC), Gaia two-parameter only, states HIP2's 16.67 ± 10.67 mas (S/N 1.6), 60 pc. A, HD 195483, 17.8″ away, measures Gaia 3.27 ± 0.11 mas, so the system sits at 302.6 pc."
+    },
+    {
+      "id": "gaia:1801210503990080896",
+      "row": "multiples:21441+2845-AB/B",
+      "layeredDist": 81.369,
+      "finalDist": 22.153,
+      "logRatio": -0.565,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): μ Cyg B (WDS 21441+2845), no parallax of its own, 1.5″ from A, whose Gaia 45.16 ± 0.12 mas places both at 22.15 pc. The catalogue had lent B the parallax of D, a background star at 81.4 pc."
+    },
+    {
+      "id": "gaia:1826324105535254400",
+      "row": "multiples:19532+2017-AB/A",
+      "layeredDist": 147.261,
+      "finalDist": 2223.07,
+      "logRatio": 1.179,
+      "reason": "Drawn at the distance of its closest pair on the sky (multiples.tsv dist_pc): A of WDS 19532+2017, no parallax of its own, whose B, 16.2″ away, measures Gaia 0.396 ± 0.020 mas, 2,223 pc. The catalogue had lent it the 147 pc of 19534+2020 A, 222″ away, which WDS also lists it with."
+    },
+    {
+      "id": "gaia:1973643957641040000",
+      "row": "multiples:21548+4548-AB/B",
+      "layeredDist": 542.893,
+      "finalDist": 2216.976,
+      "logRatio": 0.611,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 21548+4548 B, its own Gaia 1.829 ± 0.016 mas, takes the 2,217 pc set by C's Gaia 0.414 ± 0.014 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:1973643957645741056",
+      "row": "multiples:21548+4548-Aa,Ab/Aa",
+      "layeredDist": 542.736,
+      "finalDist": 2216.976,
+      "logRatio": 0.611,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 208395 (WDS 21548+4548 A) measures no usable parallax (HIP2 -13.38 ± 3.00 mas). The system takes C's Gaia 0.4145 ± 0.0142 mas, the smallest error in it, 2,217 pc; the catalogue had lent A the 543 pc of B, 3.6″ away."
+    },
+    {
+      "id": "gaia:2013696348744731520",
+      "row": "multiples:23097+5920-CD/D",
+      "layeredDist": 2553.81,
+      "finalDist": 817.672,
+      "logRatio": -0.495,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 23097+5920 D, its own Gaia 0.364 ± 0.014 mas, takes the 818 pc set by A's Gaia 1.190 ± 0.039 mas and C's Gaia 1.788 ± 0.215 mas (RUWE 6.8). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:2218096591142474240",
+      "row": "multiples:21591+6400-AB/A",
+      "layeredDist": 110.132,
+      "finalDist": 977.754,
+      "logRatio": 0.948,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 209178 (WDS 21591+6400 AB), Gaia two-parameter only, states HIP2's 9.08 ± 4.49 mas (S/N 2.0), 110 pc. D's Gaia 1.0113 ± 0.0115 mas places the system at 978 pc, and C's 1.1567 ± 0.0353 is near it."
+    },
+    {
+      "id": "gaia:2841468659871366272",
+      "row": "multiples:23296+2617-AB/A",
+      "layeredDist": 1276.064,
+      "finalDist": 325.568,
+      "logRatio": -0.593,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 23296+2617 A, its own Gaia 0.677 ± 0.215 mas (RUWE 3.8), takes the 326 pc set by C's Gaia 3.031 ± 0.021 mas."
+    },
+    {
+      "id": "gaia:2882343107714792448",
+      "row": "multiples:06018-4110-AB,C/C",
+      "layeredDist": 1115.302,
+      "finalDist": 333.464,
+      "logRatio": -0.524,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 06018-4110 C, its own Gaia 0.907 ± 0.043 mas, takes the 333 pc set by A's Gaia 2.994 ± 0.218 mas (RUWE 10.1) and B's Gaia 2.983 ± 0.227 mas (RUWE 6.7). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:3049392905760092800",
+      "row": "multiples:06564-1016-BC/B",
+      "layeredDist": 3616.491,
+      "finalDist": 889.425,
+      "logRatio": -0.609,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 06564-1016 B, its own Gaia 0.112 ± 0.317 mas (RUWE 8.8), takes the 889 pc set by A's Gaia 1.105 ± 0.024 mas (RUWE 1.5)."
+    },
+    {
+      "id": "gaia:3049505262104344832",
+      "row": "multiples:07017-1039-BC/B",
+      "layeredDist": 900.181,
+      "finalDist": 269.169,
+      "logRatio": -0.524,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 07017-1039 B, its own Gaia 1.020 ± 0.371 mas (RUWE 18.4), takes the 269 pc set by Aa's Gaia 3.691 ± 0.019 mas."
+    },
+    {
+      "id": "gaia:3131336174480331904",
+      "row": "multiples:06321+0458-AB/B",
+      "layeredDist": 386.218,
+      "finalDist": 1408.185,
+      "logRatio": 0.562,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 06321+0458 B, its own Gaia 2.567 ± 0.027 mas (RUWE 1.5), takes the 1,408 pc set by E's Gaia 0.691 ± 0.029 mas and D's Gaia 0.709 ± 0.115 mas (RUWE 5.0). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:3330219445485838464",
+      "row": "multiples:06065+1045-BC/B",
+      "layeredDist": 14.607,
+      "finalDist": 178.895,
+      "logRatio": 1.088,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HIP 28936 (WDS 06065+1045 BC), Gaia two-parameter only, states HIP2's 68.46 ± 36.13 mas (S/N 1.9), 14.6 pc. A, HD 41580, 21.5″ away, measures Gaia 5.555 ± 0.041 mas, so the system sits at 178.9 pc."
+    },
+    {
+      "id": "gaia:3381029320911659904",
+      "row": "multiples:06594+2514-AB/A",
+      "layeredDist": 614.737,
+      "finalDist": 188.747,
+      "logRatio": -0.513,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 06594+2514 A, its own Gaia 2.415 ± 0.608 mas (RUWE 25.8), takes the 189 pc set by C's Gaia 5.264 ± 0.029 mas (RUWE 1.8) and C's HIP2 20.29 ± 13.4 mas."
+    },
+    {
+      "id": "gaia:3449514567314346240",
+      "row": "multiples:05359+3530-BC/B",
+      "layeredDist": 1365.901,
+      "finalDist": 155.33,
+      "logRatio": -0.944,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 05359+3530 B, its own Gaia 0.681 ± 0.056 mas (RUWE 3.3), takes the 155 pc set by A's Gaia 6.403 ± 0.019 mas and A's HIP2 10.51 ± 1.41 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: wds flag."
+    },
+    {
+      "id": "gaia:403123332598347392",
+      "row": "multiples:01178+4901-Ca,Cb/Ca",
+      "layeredDist": 219.675,
+      "finalDist": 951.306,
+      "logRatio": 0.637,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 01178+4901 Ca, its own Gaia 4.504 ± 0.122 mas (RUWE 6.9), takes the 951 pc set by D's Gaia 1.025 ± 0.018 mas. Its own measurement disagrees, and C, the star it is part of, is what keeps it in the system."
+    },
+    {
+      "id": "gaia:403123435678816256",
+      "row": "multiples:01178+4901-AB/A",
+      "layeredDist": 255.089,
+      "finalDist": 951.306,
+      "logRatio": 0.572,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 01178+4901 A, its own Gaia 4.220 ± 0.760 mas (RUWE 25.0), takes the 951 pc set by D's Gaia 1.025 ± 0.018 mas."
+    },
+    {
+      "id": "gaia:4096324307033587584",
+      "row": "multiples:18187-1837-AB,C/C",
+      "layeredDist": 1393.141,
+      "finalDist": 462.223,
+      "logRatio": -0.479,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 18187-1837 C, its own Gaia 0.699 ± 0.050 mas (RUWE 1.8), takes the 462 pc set by A's Gaia 1.786 ± 0.223 mas (RUWE 6.7). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:4243405324556763392",
+      "row": "multiples:20213+0250-AB/B",
+      "layeredDist": 50.956,
+      "finalDist": 236.467,
+      "logRatio": 0.667,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 20213+0250 B, its own Gaia 19.583 ± 0.051 mas (RUWE 2.3), takes the 236 pc set by A's Gaia 4.171 ± 0.144 mas (RUWE 7.6). Its own measurement disagrees; the pairs that keep it in the system rest on: fitting orbit."
+    },
+    {
+      "id": "gaia:4268167803943937152",
+      "row": "multiples:19121+0237-AB/A",
+      "layeredDist": 793.651,
+      "finalDist": 3242.826,
+      "logRatio": 0.611,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 179343 (WDS 19121+0237 AB), Gaia two-parameter only, states HIP2's 1.26 ± 0.81 mas (S/N 1.6), 794 pc. C, D and E agree on Gaia 0.22 to 0.33 mas, which places the system at 3,243 pc."
+    },
+    {
+      "id": "gaia:457377462569108224",
+      "row": "multiples:02333+5619-AC/C",
+      "layeredDist": 5000.722,
+      "finalDist": 1439.495,
+      "logRatio": -0.541,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 02333+5619 C, its own Gaia 0.251 ± 0.089 mas (RUWE 4.7), takes the 1,439 pc set by A's Gaia 0.658 ± 0.063 mas (RUWE 2.0)."
+    },
+    {
+      "id": "gaia:5254265013467357184",
+      "row": "multiples:10428-6012-AD/D",
+      "layeredDist": 510.167,
+      "finalDist": 2108.348,
+      "logRatio": 0.616,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 10428-6012 D, its own Gaia 1.977 ± 0.435 mas (RUWE 16.3), takes the 2,108 pc set by A's Gaia 0.429 ± 0.061 mas (RUWE 2.6)."
+    },
+    {
+      "id": "gaia:5337418019842027648",
+      "row": "multiples:11151-6116-AG/A",
+      "layeredDist": 753.298,
+      "finalDist": 2986.341,
+      "logRatio": 0.598,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 11151-6116 A, its own Gaia 1.137 ± 0.431 mas (RUWE 13.6), takes the 2,986 pc set by C's Gaia 0.305 ± 0.032 mas (RUWE 1.6) and B's Gaia 0.590 ± 0.158 mas (RUWE 4.2)."
+    },
+    {
+      "id": "gaia:5341777583440434816",
+      "row": "multiples:11460-5805-AB/B",
+      "layeredDist": 2139.25,
+      "finalDist": 495.967,
+      "logRatio": -0.635,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 11460-5805 B, its own Gaia 0.449 ± 0.019 mas, takes the 496 pc set by A's Gaia 2.071 ± 0.227 mas (RUWE 12.3). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:5616622986048010496",
+      "row": "multiples:07231-2532-AB,C/C",
+      "layeredDist": 228.454,
+      "finalDist": 918.474,
+      "logRatio": 0.604,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 07231-2532 C, its own Gaia 4.361 ± 0.018 mas, takes the 918 pc set by A's Gaia 1.074 ± 0.110 mas (RUWE 3.3). Its own measurement disagrees; the pairs that keep it in the system rest on: wds flag."
+    },
+    {
+      "id": "gaia:5618525003714979328",
+      "row": "multiples:07278-2348-AB/B",
+      "layeredDist": 129.621,
+      "finalDist": 888.74,
+      "logRatio": 0.836,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 07278-2348 B, its own Gaia 6.832 ± 0.653 mas (RUWE 18.5), takes the 889 pc set by A's Gaia 1.085 ± 0.240 mas (RUWE 6.6). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:5699019872026499328",
+      "row": "multiples:08062-2252-AB/B",
+      "layeredDist": 425.834,
+      "finalDist": 2199.345,
+      "logRatio": 0.713,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 08062-2252 B, its own Gaia 2.443 ± 0.225 mas (RUWE 6.9), takes the 2,199 pc set by A's Gaia 0.427 ± 0.046 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:5822241384264041344",
+      "row": "multiples:15597-6640-CD/C",
+      "layeredDist": 990.823,
+      "finalDist": 304.756,
+      "logRatio": -0.512,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 15597-6640 C, its own Gaia 0.890 ± 0.324 mas (RUWE 13.8), takes the 305 pc set by D's Gaia 3.258 ± 0.015 mas."
+    },
+    {
+      "id": "gaia:5937998243333788416",
+      "row": "multiples:17040-5105-BC/B",
+      "layeredDist": 101.317,
+      "finalDist": 1073.318,
+      "logRatio": 1.025,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 153771 (WDS 17040-5105 B), Gaia two-parameter only, states HIP2's 9.87 ± 9.69 mas (S/N 1.0), 101 pc. A, C, D, E and F agree on Gaia 0.68 to 0.92 mas, which places the system at 1,073 pc."
+    },
+    {
+      "id": "gaia:5969745743895793152",
+      "row": "multiples:16543-4017-AB/A",
+      "layeredDist": 2930.041,
+      "finalDist": 835.957,
+      "logRatio": -0.545,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 16543-4017 A, its own Gaia 0.232 ± 0.138 mas (RUWE 6.6), takes the 836 pc set by B's Gaia 1.179 ± 0.021 mas."
+    },
+    {
+      "id": "gaia:5971289565647972608",
+      "row": "multiples:16519-3803-Aa,Ab/Aa",
+      "layeredDist": 1685.748,
+      "finalDist": 164.929,
+      "logRatio": -1.009,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 16519-3803 Aa, its own Gaia 1.873 ± 0.736 mas (RUWE 2.1), takes the 165 pc set by G's Gaia 6.033 ± 0.020 mas."
+    },
+    {
+      "id": "gaia:5983673983547791488",
+      "row": "multiples:16104-4858-AB/A",
+      "layeredDist": 5157.294,
+      "finalDist": 1626.562,
+      "logRatio": -0.501,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 16104-4858 A, its own Gaia 0.043 ± 0.115 mas (RUWE 5.6), takes the 1,627 pc set by C's Gaia 0.574 ± 0.017 mas."
+    },
+    {
+      "id": "gaia:5996831633044142208",
+      "row": "multiples:16048-4044-AB/A",
+      "layeredDist": 7137.316,
+      "finalDist": 952.923,
+      "logRatio": -0.874,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 16048-4044 A, its own Gaia 0.267 ± 0.489 mas (RUWE 22.1), takes the 953 pc set by A's HIP2 2.73 ± 0.83 mas."
+    },
+    {
+      "id": "gaia:6332354439529117440",
+      "row": "multiples:14582-0842-AB/A",
+      "layeredDist": 120.482,
+      "finalDist": 466.571,
+      "logRatio": 0.588,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 132229 (WDS 14582-0842 A), Gaia two-parameter only, states HIP2's 8.30 ± 2.15 mas (S/N 3.9), 120 pc, a fit to A and B blended at 0.5″. C, HD 132213, 89″ away, measures Gaia 2.107 ± 0.016 mas, within 3σ of it, so the system sits at 466.6 pc."
+    },
+    {
+      "id": "gaia:6333246796294260608",
+      "row": "multiples:14551-0744-AB/A",
+      "layeredDist": 228.833,
+      "finalDist": 711.057,
+      "logRatio": 0.492,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 131652 (WDS 14551-0744 AB), Gaia two-parameter only, states HIP2's 4.37 ± 3.70 mas (S/N 1.2), 229 pc. The system takes the smallest-error star that agrees with it, E's Gaia 1.364 ± 0.018 mas, 711 pc."
+    },
+    {
+      "id": "gaia:6393970972366578304",
+      "row": "multiples:23046-6218-Aa,Ab/Ab",
+      "layeredDist": 3165.706,
+      "finalDist": 111.652,
+      "logRatio": -1.453,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): Ab of WDS 23046-6218, no parallax of its own, 0.6″ from Aa, whose Gaia 8.947 ± 0.062 mas places both at 111.7 pc. The catalogue had lent Ab the 3,166 pc of B, a background star 46″ away."
+    },
+    {
+      "id": "gaia:6582773817689466368",
+      "row": "multiples:21315-3834-AC/C",
+      "layeredDist": 429.033,
+      "finalDist": 43.661,
+      "logRatio": -0.992,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 21315-3834 C, its own Gaia 2.304 ± 0.014 mas, takes the 44 pc set by A's Gaia 22.880 ± 0.066 mas (RUWE 3.9) and A's HIP2 16.05 ± 2.35 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: wds flag."
+    },
+    {
+      "id": "gaia:6769288373163190784",
+      "row": "multiples:19139-2548-Aa,Ab/Aa",
+      "layeredDist": 4514.006,
+      "finalDist": 354.582,
+      "logRatio": -1.105,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 19139-2548 Aa, its own Gaia 0.094 ± 0.297 mas (RUWE 4.1), takes the 355 pc set by B's Gaia 2.788 ± 0.016 mas."
+    },
+    {
+      "id": "gaia:763808875022579456",
+      "row": "multiples:11151+3735-Aa,Ab/Aa",
+      "layeredDist": 1004.45,
+      "finalDist": 297.187,
+      "logRatio": -0.529,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 11151+3735 Aa, its own Gaia 1.351 ± 0.414 mas (RUWE 12.2), takes the 297 pc set by B's Gaia 3.435 ± 0.106 mas (RUWE 1.7)."
+    },
+    {
+      "id": "gaia:899271666800727552",
+      "row": "multiples:07374+3852-AC/C",
+      "layeredDist": 1011.18,
+      "finalDist": 178.49,
+      "logRatio": -0.753,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 07374+3852 C, its own Gaia 0.955 ± 0.014 mas, takes the 178 pc set by A's Gaia 6.176 ± 0.483 mas (RUWE 9.8) and A's HIP2 3.14 ± 1.1 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: mixed parallax."
+    },
+    {
+      "id": "hip:65385",
+      "row": "multiples:13240-5253-Aa,Ab/Aa",
+      "layeredDist": 90.58,
+      "finalDist": 551.033,
+      "logRatio": 0.784,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HIP 65385 (WDS 13240-5253 A) states HIP2's 11.04 ± 5.25 mas (S/N 2.1), 91 pc, and a disturbed Gaia 0.33 ± 0.45 (RUWE 38.8). B, 1.7″ away, measures a clean Gaia 1.780 ± 0.030 mas, so the system sits at 551 pc."
     }
   ],
   "simbad": [
+    {
+      "id": "gaia:1755310188501616128",
+      "finalDist": 302.635,
+      "simbadDist": 59.988,
+      "simbadMainId": "HD 195482",
+      "logRatio": 0.703,
+      "reason": "SIMBAD's 60 pc inverts HIP2's 16.67 ± 10.67 mas for HD 195482 (S/N 1.6). The record is drawn at its system's 302.6 pc, off HD 195483's Gaia 3.27 ± 0.11 mas."
+    },
+    {
+      "id": "gaia:390548351252549760",
+      "finalDist": 215.517,
+      "simbadDist": 1954.652,
+      "simbadMainId": "* omi Cas",
+      "logRatio": -0.958,
+      "reason": "SIMBAD's distance inverts Gaia DR3's 0.5116 ± 0.7336 mas, a fit with RUWE 17.4 and no signal (S/N 0.7). The record ships Hipparcos-2's 4.64 ± 0.38 mas → 215.5 pc, the smaller stated error of the two."
+    },
     {
       "id": "gaia:403764004279645696",
       "finalDist": 257.732,
@@ -384,14 +627,6 @@
       "simbadMainId": "HD   7481",
       "logRatio": -1.134,
       "reason": "SIMBAD's own parallax is the noise here, not our distance: 0.2848 ± 0.8358 mas (S/N 0.34) for HD 7481, which is what its 3,511 pc inverts from. A value consistent with zero at 1/3 sigma states no distance at all. The build places the record at 258 pc from a measured tier. Pinned so a future SIMBAD refresh that publishes a real parallax for it surfaces as a change."
-    },
-    {
-      "id": "gaia:502542170414672128",
-      "finalDist": 1671.278,
-      "simbadDist": 171.233,
-      "simbadMainId": "HD  31590",
-      "logRatio": 0.989,
-      "reason": "Bailer-Jones posterior on a parallax that carries no signal. The bound DR3 source has 1.2506 ± 0.8254 mas (S/N 1.5), RUWE 19.75 and ipd_frac_multi_peak 70 — 70% of Gaia's windows are multi-peaked, so the solution is corrupted by an unresolved companion. At that S/N the photogeometric prior, not the parallax, sets the answer: for a G 6.28 source with BP-RP 0.04 it assumes an intrinsically luminous distant star and returns 1,671 pc, against Hipparcos-2's 5.84 ± 0.45 mas → 171 pc which SIMBAD carries independently. Unlike the low-S/N rows Layer 1 exists to rescue, here the override widens the error rather than absorbing it — the raw inversion was 800 pc. The record gained its binding when the manifest began deriving gaia_source_id, and the distance cascade prefers the Gaia tier over a better-determined HIP2 parallax with no S/N floor. Pinned as a known-wrong placement; stellata-3bsf.49 owns the floor that would fix it."
     },
     {
       "id": "gaia:5333580483726423424",

@@ -164,7 +164,7 @@ export function curatedSpectralValue(spType: string, fail: (message: string) => 
  *  own Apsis row. */
 export interface SpectralInputs extends SimbadRecordKeys {
   curated: SpectralValue | null;
-  apsis: CitedValue<ApsisRow> | null;
+  apsis: CitedValue<Pick<ApsisRow, 'spectraltypeEsphs'>> | null;
 }
 
 export interface SpectralSources {

@@ -1,7 +1,7 @@
 // build:catalog's lineage stages, each declared against membership's lineage upstream. See README.md.
 
 import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import type { StageCodes } from '../lineage/reason-codes/reason-codes-pure';
 import {
   countedStageLineage, namedStageRun, stageLineage, upstreamLineage, type NamedStage, type StageLineageRun,

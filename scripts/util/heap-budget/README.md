@@ -62,16 +62,27 @@ How close a step runs to the budget is read by bisecting the smallest
 [How big a table may be](../../refresh/pull/README.md#how-big-a-table-may-be)
 did.
 
+### build:binaries
+
+`build:binaries` completes at `--max-old-space-size=3200` and runs out of heap
+at 2,900 (Node 26.15, 2026-12-23), 8% to 17% under the budget. Its brightness
+and spectral tables are read after Stage 3 and cut to the bound components
+([The light tables](../../binaries/components/README.md#the-light-tables)): held
+whole from Stage 1 on, they took the step past the budget.
+
 ### build:catalog
 
-`build:catalog` completes at `--max-old-space-size=2925` and runs out of
-heap at 2,900 (Node 26.7, 2026-11-15, the step run with `--any-baseline` so
+`build:catalog` completes at `--max-old-space-size=3200` and runs out of
+heap at 3,100 (Node 26.15, 2026-12-26, the step run with `--any-baseline` so
 all three record-walk lineage diffs ran, each against a baseline from the same
-inputs). That is 16% under the 3,481 MiB budget (0.85 × 4,096). The peak
-is placement lineage's sort and diff inside `walkManifest`
-(`../../catalog/stages/walk-stage.ts`), while the reference tables are
-still held; `preAllocationStages` releases them before SID allocation,
-whose working set otherwise pushed the step past the budget. A diff against
+inputs). That is 8% under the 3,481 MiB budget (0.85 × 4,096). On
+2026-12-11 (Node 26.7) the same limits held, and one commit before the
+catalogue read calibrated Gaia rows it completed at 3,000 and ran out at 2,925: each row's `parallaxCalibration`
+([Gaia DR3 parallax calibration](../../catalog/distance/gaia-calibration/README.md))
+costs 100–275 MiB over the ~1 M-row Gaia map. Both runs run out while
+reading the membership manifest, the reference tables already held;
+`preAllocationStages` releases them before SID allocation, whose working set
+otherwise pushed the step past the budget. A diff against
 a baseline that differs by many keys holds its changed lines briefly on top
 ([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)), which
 this figure does not include.

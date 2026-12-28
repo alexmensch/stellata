@@ -109,9 +109,9 @@ scripts/catalog/
                                   the chunked binary, manifests, both
                                   committed ledgers, the SID registry and
                                   every stage's lineage — once the two
-                                  snapshot checks, the lineage budgets and
+                                  snapshot checks, the lineage size limits and
                                   the lineage invariants
-                                  (lineage/README.md#invariants) pass.
+                                  (lineage/invariants/README.md) pass.
                                   Runs under the CI heap cap
                                   (../util/heap-budget/README.md). A failed
                                   allocation throws before anything is
@@ -185,10 +185,18 @@ scripts/catalog/
                                   V cascade, trigonometric tier of parallax;
                                   its B1950 astrometry feeds
                                   membership/positional-witness/.
+  gliese-astrometry-pure.ts       V/70A's B1950 position carried by its
+    (+ test)                      own motion to an epoch and precessed to
+                                  J2000 (v70aPositionAt), and the same
+                                  with the motion rotated into J2000
+                                  (v70aJ2000At). FK4 → FK5 terms left out:
+                                  membership/positional-witness/README.md#the-two-witnesses.
   gliese-fixture.ts               Test-only V/70A table text, its header
                                   written once for the spine/ and
                                   membership/ suites, and the GlieseRow
-                                  builder distance/ and parse/ suites use.
+                                  builder distance/ and parse/ suites use;
+                                  Gl 863.1 A (GL_863_1_A) for the V/70A
+                                  astrometry and binaries Gliese-route suites.
   catalog-lookup.ts (+ test)      Reads a built catalog back (loadCatalog) — the
                                   shared reader for verify-catalog, the frozen
                                   corpora, validate-simbad-sample, trace.
@@ -258,7 +266,7 @@ through `GAIA_APSIS` (`record/gaia-apsis-source.ts`) into a `Map<source_id, Apsi
 `encodeCatalog` (`record/encode-catalog-pure.ts`) writes
 seven `float32` Apsis fields per record into the v6 binary (offsets
 52–79; see [Binary catalog format](../../src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest) above). Coverage: 98.7% of records
-match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,845<!-- /count --> of <!-- count:build-catalog/recordCount -->981,817<!-- /count -->); 88.3% of the catalogue has a
+match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,347<!-- /count --> of <!-- count:build-catalog/recordCount -->981,019<!-- /count -->); 88.3% of the catalogue has a
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as

@@ -35,7 +35,7 @@ scripts/catalog/distance/parallax/
                                 matches a row on recordKey
                                 (../../lineage/identity/identity-pure.ts).
   own-parallax-pure.ts (+ test) ownParallaxDistance: a record's own parallax
-                                as a distance and its error, and
+                                as a distance and its error;
                                 ownDistanceErrors, it over every record
                                 (#a-records-own-parallax).
   own-distance-errors-tsv.ts    build/own-distance-errors.tsv's codec
@@ -55,20 +55,24 @@ unless an override layer replaces it. Counts pin as `dist*`. It returns the
 shared cascade shape (`../../cascade-result.ts`): the tier and its parallax, or
 `none`, and on either every parallax the floor or a skip rule refused, with
 the tier and the reason. A `none` with refusals parks as
-`refused_no_defensible_parallax`; one without, `no_parallax_published`,
+`refused_no_defensible_parallax`; one without, `no_parallax_published` —
 unless a `multiples.tsv` secondary carries the record's Gaia source as its
 own (`companionOwnGaiaSources`), when the walk defers it to the companion promotion
 mints ([Per-row pipeline](../../parse/README.md#per-row-pipeline)).
 
+The first three tiers are direct measurements, and
+[the smallest error among them wins](#the-smallest-error-wins); the rest answer
+in order.
+
 | Tier | Key | Rows |
 |---|---|---|
-| `gaia_dr3_inversion` | the record's own DR3 5p parallax | see note |
+| `gaia_dr3_inversion` | the record's own DR3 parallax, calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) | see note |
 | `hip2_parallax` | its own HIP, above the S/N floor | |
+| `gliese_plx` | its own GJ in V/70A, trigonometric only | |
 | `cns5_plx` | its own GJ, non-Gaia citation only | |
-| `gliese_plx` | its own GJ in V/70A | |
 | `simbad_plx` | bibcoded, neither skip rule firing | |
-| `pair_member_parallax` | a bound sibling's clean DR3 fit | |
-| `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> |
+| `pair_member_parallax` | a bound sibling's clean DR3 fit, calibrated | |
+| `gliese_photometric_plx` | V/70A's colour/spectral estimate — not astrometry | <!-- count:build-catalog/distGliesePhotometricPlx -->15<!-- /count --> |
 | `curated` | Sol alone | <!-- count:build-catalog/distCurated -->1<!-- /count --> |
 | `none` | — | [§ 6](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change) ledger drop |
 
@@ -81,7 +85,7 @@ unconditionally put an estimate above every bibcoded measurement of the star
 itself, which is what Gl 92.1 / HD 14039 measured — 41.0 mas under `n_plx=r`
 inverted to **24.390 pc**, against SIMBAD's bibcoded 29.9357 ± 0.1389 (S/N 216)
 at **33.405 pc**, ~27% further out. 21 records moved onto a real parallax that
-way. `distGliesePhotometricPlx` ratchets DOWN: each of its <!-- count:build-catalog/distGliesePhotometricPlx -->16<!-- /count --> is a record
+way. `distGliesePhotometricPlx` ratchets DOWN: each of its <!-- count:build-catalog/distGliesePhotometricPlx -->15<!-- /count --> is a record
 waiting for someone to measure its parallax.
 
 The estimate sits below even the bound-sibling tier, which is the only place the
@@ -103,13 +107,31 @@ Most `gaia_dr3_inversion` rows are then superseded by `bailer_jones`, which is
 counted in its place rather than alongside it, so the two never double-count.
 `lmc_kinematic` likewise replaces whatever tier a supergiant resolved.
 
-**Gaia leads, and [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s table has the order wrong.** [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) lists HIP2 above the
-inversion, which was right while that tier fired only for the Gaia-saturated
-bright set. Re-keyed onto the record's own HIP it governs ~2,600 records, and
-that order would hand 115 of them to 1991 Hipparcos over a converged DR3 fit.
-The direction cascade already answers this — `hip2_saturated` fires only where
-Gaia states no usable parallax — so distance follows the same astrometric
-solution the position did.
+<a id="the-smallest-error-wins"></a>**The smallest error wins among Gaia, HIP2 and V/70A's trigonometric
+parallax**, in both pipelines, which call this one function. A tie keeps the
+table's order, and a parallax with no stated error loses to any stated one. A
+candidate listed above the winner is a `larger_error` refusal on the result.
+Gaia's errors are the calibrated, inflated ones.
+
+Gaia is the best measurement almost everywhere, and the exceptions are the
+bright stars its detectors saturate on. Of the 104,797 records with both a Gaia
+parallax and a HIP2 one above the floor, HIP2's error is the smaller on 441:
+377 at G < 6, 424 with RUWE > 1.4 (2026-12-23). Checked against another member
+of the same WDS system with a clean Gaia fit, which 37 of the 441 have, HIP2 is
+the nearer on 22, and its 90th-percentile error is 22% against Gaia's 51% and
+43% for the inverse-variance mean of the two. δ And (HIP 3092) is the shape:
+Gaia 31.57 ± 0.45, HIP2 30.91 ± 0.15, its companion 30.95 ± 0.04 mas.
+
+The rule compares stated errors, and an unreliable Gaia fit understates its
+own. Of the RUWE > 1.4 records where Gaia's error is still the smaller, 591
+have such a companion and Gaia is the nearer on 413, so the comparison holds
+there too. Whether a fit may be trusted at all is `stellata-hooj.47.3`.
+
+A record Gaia loses ships 1/parallax: Bailer-Jones publishes posteriors over
+Gaia parallaxes alone, so its override never fires there. The correction given
+up is a median 0.4% on the 441, against a median 6.3% for the change of
+source. HIP2's S/N is below 5 on 12 of them, which
+`distLowPrecisionParallax` counts.
 
 **The bottom tier lends rather than serves.** Every tier above it states a
 measurement of *this* record; `pair_member_parallax` states one of its bound
@@ -118,19 +140,19 @@ neighbour's fit is a weaker claim than a poor citation of the star's own — and
 above `none` only because the alternative is no record at all. The physical
 warrant is the one system distance coherence already ships
 catalogue-wide ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)): a
-bound pair's components share a distance to a part in a million. It borrows
-that pass's anchor gate outright (`isCoherenceAnchorGrade` — parallax > 0,
+bound pair's components share a distance to a part in a million. Its gate on the
+sibling's fit is `isAnchorGrade` (`../../multiplicity/` — parallax > 0,
 RUWE ≤ 1.4, `ipd_frac_multi_peak` ≤ 2 on the 0–100 scale, G ≥ 3.0), plus this
-cascade's own S/N floor, so a sibling that could not anchor a system cannot
-place a member either.
+cascade's own S/N floor, so a poor fit is never lent.
 
 σ Orionis is the case the tier was built for. Its own source publishes no
 parallax at all and reads `ipd_frac_multi_peak` 37; HIP2 states 3.04 ± 8.92 mas
 (S/N 0.34), which the floor refuses. The same WDS root holds HIP 26551 D on its
-own clean 5p solution — 2.4744 ± 0.0622 mas, RUWE 1.0689, `ipd` 0 — inverting
-to 404.1 ± 10.2 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
+own clean 5p solution — 2.4744 ± 0.0622 mas published, RUWE 1.0689, `ipd` 0,
+2.5054 mas once the zero-point is applied (G 6.77, below El-Badry's
+inflation range) — inverting to 399.1 ± 9.9 pc. [Schaefer 2016](/data/papers/index.md#schaefer2016)'s orbital
 parallax, 387.5 ± 1.3 pc,
-agrees at 1.62 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
+agrees at 1.16 σ. Both say the 328.9 pc the floor refused is ~20% wrong.
 
 <a id="the-tiers-reach-is-bounded-by-measurement-quality-not-by-our-request"></a>**The tier's reach is bounded by measurement quality, not by our request**, and
 the index counts that where it decides it rather than over the parked set —
@@ -139,10 +161,10 @@ which moves with every membership change and so cannot be quoted. Over the
 
 | Count | Today | Why it is not a candidate |
 |---|---|---|
-| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,402<!-- /count -->** | kept: anchor-grade, above the floor |
-| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,515<!-- /count --> | RUWE, a blended image, or a saturated G — `isCoherenceAnchorGrade` |
-| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,782<!-- /count --> | Gaia has the source and published none |
-| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->2<!-- /count --> | anchor-grade, inversion undefined |
+| `pairMemberParallaxEntries` | **<!-- count:build-catalog/pairMemberParallaxEntries -->10,008<!-- /count -->** | kept: anchor-grade, above the floor |
+| `pairMemberSiblingNotAnchorGrade` | <!-- count:build-catalog/pairMemberSiblingNotAnchorGrade -->9,012<!-- /count --> | RUWE, a blended image, or a saturated G — `isAnchorGrade` |
+| `pairMemberSiblingNoParallax` | <!-- count:build-catalog/pairMemberSiblingNoParallax -->1,711<!-- /count --> | Gaia has the source and published none |
+| `pairMemberSiblingBelowSnFloor` | <!-- count:build-catalog/pairMemberSiblingBelowSnFloor -->1<!-- /count --> | anchor-grade, inversion undefined |
 | `unpulled` | **none**: the build fails, naming each source and its `multiples.tsv` row | the pull carries no row for the source at all |
 
 The five are a partition, so the table sums to the dedup's input and a new
@@ -177,13 +199,13 @@ direction, V and spectral cascades' curated tiers too
 ## A record's own parallax
 
 `ownParallaxDistance` is the record's own measurement whichever tier placed
-it: its Gaia DR3 5p parallax, flagged or not, since the error carries the
-quality, else its HIP2 one, inverted with the error propagated; `null` when it
-has neither. No floor and no skip rule apply: it answers what was measured,
-not what ships. System distance coherence weighs depth gaps by it
-([System distance coherence](../../multiplicity/README.md#system-distance-coherence)).
-`build:catalog` writes its error for every shipped record, by SID, to
-`build/own-distance-errors.tsv`, `none` for a record with no parallax, over
+it: [the smallest error](#the-smallest-error-wins) among its Gaia DR3 parallax,
+calibrated ([Gaia DR3 parallax calibration](../gaia-calibration/README.md)) and
+flagged or not, its HIP2 one and its V/70A trigonometric one, both above the
+S/N floor (`resolveOwnParallax`), inverted with the error propagated; `null`
+when it has none.
+`build:catalog` writes each record's own error, the inflated one on a Gaia
+parallax, for every shipped record, by SID, to `build/own-distance-errors.tsv`, `none` for a record with no parallax, over
 the sorted records once promotion has minted every companion; rule 4 of
 [the catalogue invariants](../../validate/invariants/README.md) bounds a
 component's depth by it.
@@ -265,7 +287,7 @@ no earlier cascade had a SIMBAD tier under a validator that checks the same
 quantity. Both validators honour it: `distance-regression-check` reads
 `distVia` in-process, and `validate-simbad-sample` reads
 `data/membership/simbad_sourced_distances.tsv`, because it runs off `catalog.bin`,
-which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->387<!-- /count --> records would report a residual of zero
+which carries no tier. Without it <!-- count:build-catalog/distSimbadPlx -->381<!-- /count --> records would report a residual of zero
 against the parallax they were derived from and bias the metric toward
 agreement that was never measured.
 
@@ -340,28 +362,27 @@ shape the gate refuses; the bound-sibling tier now places HIP 26549 itself off
 HIP 26551 D's clean fit, so it is no longer a row the gate sees. Promoting such
 a row re-serves a refusal through a courier, the general rule at the head of
 [The skip rules](#the-skip-rules--one-principle-two-publications). The refusal is counted per astrometry route,
-`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->14<!-- /count -->**) and
+`promotion.dropped.parked-record.other-route` (**<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->0<!-- /count -->**) and
 `promotion.dropped.parked-record.gaia-5p` (**<!-- count:build-catalog/promotion.dropped.parked-record.gaia-5p -->0<!-- /count -->**), and it matches on the measurement: `refusalStated` compares the
 row's stated distance against every parallax a skip rule refused on that record,
 indexed by the id the pair row names it with.
 
-**Refusing withholds no measurement of the component's own.** Every refused
-row routes `hip2_long_baseline` (7) or `system_inherited` (1), and
+**Refusing withholds no measurement of the component's own.**
 `promotion.fit.owned` — a refused row satisfying `hasIndependentFitRoute`, an
 identifier of its own on a per-component route — is **<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->**. It asks about the ROUTE,
 not the placement `resolveIndependentAstrometry` builds on it — a measurement
-is what refusing withholds, and a row can state one with no xyz of its own. The 7
-`hip2_long_baseline` rows all carry the parked primary's HIP, inherited, which
-is exactly why their stated distance IS the refusal. A non-zero count is a row
+is what refusing withholds, and a row can state one with no xyz of its own. A
+refused `hip2_long_baseline` row carries the unplaced primary's HIP, inherited,
+which is exactly why its stated distance IS the refusal. A non-zero count is a row
 to read, not a broken gate: the parked record arriving on its own identifier
 (σ Ori's shape, in `../../companions/companion-promotion.test.ts`) counts, and
 its own fit IS the refused parallax, so refusing it withholds nothing.
 
 **Count these over the rows the gate SEES, not over the parked set.** Joining
-the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches 94 parked
-rows and 21 `gaia_5p` pair rows, which contradicts nothing above: those are pair
+the parked ledger to `multiples.tsv` on `hip`/`gaia_source_id` reaches many more
+rows, `gaia_5p` ones among them, which contradicts nothing above: those are pair
 rows of records parked for either parallax reason, most of which the gate never
-evaluates, because only `refused_no_defensible_parallax` rows are indexed at all
+evaluates, because only rows with a refused parallax are indexed at all
 and the match is on the value rather than on the shared id. A per-via figure
 over that wider join is not a statement about the refusal.
 
@@ -385,14 +406,15 @@ nearest row stating a genuinely different measurement sits 2.1e-2 away.
 `REFUSED_PARALLAX_MATCH_REL_TOL` = 1e-5 sits in that gap, ~100x above the worst
 true match and ~2000x below the closest false one.
 
-**Only `refused_no_defensible_parallax` rows are indexed at all**, and having
+**Only rows no tier placed and at least one refused are indexed at all**
+(`refusedRecord`), parked or deferred to their companion, and having
 nothing to match against is the whole reason. A `no_parallax_published` row has
 no refused measurement for a pair row to be carrying; a `no_v_magnitude` row was
 placed by a tier that stood behind its value and only went unlit, and a
 `no_position` row lit and unplaced.
 
 **A refused parallax does not take its system with it**, so the filter may not
-be argued from the system leaving together. HD 156015 is refused-parked while
+be argued from the system leaving together. HD 156015's parallax is refused while
 Rasalgethi — the primary of its WDS root — ships, which is how a gate keyed on
 the shared id stranded three components beside a primary that was never in
 doubt.

@@ -49,6 +49,10 @@ scripts/catalog/companions/
                                   the record walk defers to
                                   promotion
                                   (../parse/README.md#per-row-pipeline).
+                                  closestCompanionBySource: each source's
+                                  smallest separation, for the direction
+                                  cascade's gate
+                                  (../distance/README.md#the-close-companion-gate).
   subfolder-boundary.test.ts      No file under a subfolder imports
                                   companion-promotion.ts: the wiring
                                   imports them, never the reverse.
@@ -72,10 +76,11 @@ scripts/catalog/companions/
                                   pinned toBe(N) and ratcheted down as
                                   curation gives them light of their own
                                   (#no-light-companions), and the lit
-                                  `athyg_system_inherited` companions
-                                  shipping brighter than their primary,
-                                  pinned the same way; self-skips
-                                  without a built catalogue.
+                                  companions with no magnitude of their own
+                                  (`PHOTOMETRY_VIA_IS_OWN`) shipping
+                                  brighter than their primary, pinned the
+                                  same way; self-skips without a built
+                                  catalogue.
   multiples-fixture.ts            Default-valued MultiplesTsvRow factory.
                                   A module, NOT an export from
                                   companion-promotion.test.ts: importing one
@@ -106,8 +111,8 @@ and never reach the anchor's record.
 `companion-promotion.ts` runs BEFORE the record sort. It reads the
 binaries pipeline output and adds first-class catalog records for
 the secondary of every physical pair whose identifier isn't already
-a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.7k<!-- /count --> companions
-via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->12.1k<!-- /count --> via synthetic identifiers
+a record the membership manifest admitted: ~<!-- count:build-catalog/promotion.minted.keyed k2 -->4.2k<!-- /count --> companions
+via real Gaia/HIP keys and ~<!-- count:build-catalog/promotion.minted.synthetic k3 -->11.8k<!-- /count --> via synthetic identifiers
 in the current build (Sirius B, Achird B, Porrima B, Fomalhaut C, Algol Ab, …;
 see [Promotion identity](identity/README.md)).
 
@@ -138,7 +143,7 @@ Per-row gates and resolution:
   re-curation below, and anchor-dim registration.
 - <a id="re-curation-of-an-already-in-catalog-member"></a>**Re-curation of an already-in-catalog member.** An existing member's
   position, brightness and velocity all descend from its own 5p solution.
-  Where **Gaia rejects that solution** — `isCoherenceAnchorGrade`
+  Where **Gaia rejects that solution** — `isAnchorGrade`
   (`../multiplicity/anchor-grade-pure.ts`) — AND the record's `distVia` says
   that solution is what placed it (`bailer_jones` / `gaia_dr3_inversion`;
   every other tier is an independent measurement, including a clean sibling's
@@ -156,8 +161,8 @@ Per-row gates and resolution:
   or class→M_V. Photometry travels with the astrometry here because ONE cause
   rejects both — the brighter star's light inside the detection window — and
   BP/RP see more of it than G does. With no curated source the member keeps
-  its own apparent brightness across the move (absmag shifts by the distance
-  modulus and the A_V difference, colour untouched), never a row's `own`
+  its measured V and B−V across the move
+  ([Brightness invariance](../multiplicity/README.md#brightness-invariance)), never a row's `own`
   magnitude, derived at the rejected fit's distance. The spectral type is measured elsewhere and
   stays the record's own; the physical radius re-derives against it. The record keeps its identifiers and its first-class membership, so
   this adds no star and retires none. Sirius B is the case: 11.1″ from a
@@ -206,18 +211,16 @@ Per-row gates and resolution:
   the same shape: propagation can bind the shared source to a row
   whose anchor-row cell is empty.
 - **Absmag.** Preference order: `primary_absmag + WDS Δmag` when the
-  row inherited its parent's AT-HYG photometry (Sirius B's row
+  row inherited its parent's photometry (Sirius B's row
   carried Sirius A's 1.45 absmag, not the WD's 11.36); the row's own
-  (non-inherited) absmag — including the Stage-6 Gaia-photometry value
-  (`photometry_via = gaia_photometry`) derived from an own-DR3
-  companion's G/BP/RP + parallax when no AT-HYG row backs it
-  ([Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline));
+  (non-inherited) absmag, any other `photometry_via` tier
+  ([Photometry](/scripts/binaries/multiples/README.md#photometry));
   primary + Δmag fallback; the row's own WDS
   apparent magnitude at the system distance (`wds_mag`, M = m −
   5·log₁₀(d/10) — fires when both Δmag paths are unavailable and
   rescues rows that previously dropped for want of a brightness);
   class→M_V from a per-component spectral type (`absmagFromSpectral`,
-  spect_via curated/simbad — Algol Aa2's curated K0IV lands at 3.30 vs
+  `BRIGHTNESS_SPECT_VIA`: curated / simbad / simbad_source — Algol Aa2's curated K0IV lands at 3.30 vs
   the primary's −0.11). A row with none of those has NO honest
   brightness source: returning the inherited value minted
   full-luminosity twins (Betelgeuse Ab). Those rows drop — unless the
@@ -226,35 +229,37 @@ Per-row gates and resolution:
   escape** the row's Δmag describes the sub-pair it heads, not the
   anchor→row separation (40 Eri B's Δmag is the B→C delta), so both
   `primary + Δmag` paths are suppressed; and when the escape row carries
-  an id inherited from the anchor its "own" AT-HYG photometry is the
+  an id inherited from the anchor its "own" photometry is the
   anchor's BLEND magnitude, so the own path is skipped too (Acrux B takes
   its WDS V=1.55, not the −4.2 blend). **An id of the row's own does not
-  buy the cell back.** AT-HYG keys photometry on the record it merged, so a
-  row sharing the anchor's HD/HIP reads the system's magnitude however Gaia
+  buy the cell back.** A printed V is keyed on the HIP, so a
+  row sharing the anchor's HIP reads the system's magnitude however Gaia
   resolved the component afterwards — VV Crv B kept its own DR3 source and
   claimed HIP 61910's blended V 5.17, which its A branch was claiming too. Absent any
   honest brightness the record inherits the anchor's collocated
   brightness (`promotion.brightness.anchor-collocated`) rather than a
   corrupted A+Δmag; no row may take it
   ([Promotion's invariants](promotion-lineage/README.md#promotions-invariants)).
-- <a id="no-light-companions"></a>**No-light companions.** A row whose
-  photometry is the system's (`athyg_system_inherited`), with no usable
+- <a id="no-light-companions"></a>**No-light companions.** A row with no
+  brightness of its own (`photometry_via` is `system_inherited` or `none`, or
+  an escape row's is its anchor's blend), no usable
   Δmag (none, or its anchor is itself [no-light](#no-light-anchors)), no
   WDS magnitude of its own and no per-component type, but a renderable
-  orbit, mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
+  orbit around a primary that is a record, or whose parent component is
+  (`PromoteRowContext.orbitPrimary`), mints a [no-light record](/src/catalog-format/record/README.md#no-light-records):
   `FLAG_NO_LIGHT`, and `absmag`, `ci` and `physicalRadius` NaN with
   `SPECTRAL_UNKNOWN` — no measurement, never the system's value. It keeps
   its position, velocity and identifiers, so its orbit and its primary's
   stay addressable; the viewer draws neither it nor its loop, and its
   primary keeps the whole system's light. It writes
-  `promotion.brightness.no-light` and no colour, dust or size row
+  `promotion.brightness.unlit` and no colour, dust or size row
   ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)), and
   joins no post-pass. 53 Aqr Ab and Rasalgethi Bb are the cases.
 - <a id="no-light-anchors"></a>**No-light anchors.** A pair can be
   anchored on a [no-light record](/src/catalog-format/record/README.md#no-light-records)
   — a mint reused as a later cursor's anchor, or an escape row's — and then
   nothing is read off the anchor's magnitude: neither `primary + Δmag` path
-  nor the collocated fallback (`ImputeContext.anchorIsNoLight`), and anchor
+  nor the collocated fallback (`ImputeContext.anchor`), and anchor
   flux conservation skips it (`anchorMagIsCatalogued`). Counted
   `companionAnchorNoLight`, one per such cursor, pinned in the snapshot.
 - **Anchor flux conservation and blend split (post-passes).** A member whose
@@ -264,14 +269,15 @@ Per-row gates and resolution:
   ([Anchor flux conservation](post-passes/README.md#anchor-flux-conservation),
   [Blend split](post-passes/README.md#blend-split)).
 - **B-V (ci).** When Stage 6 tags the row's photometry as inherited
-  (`photometry_via = athyg_system_inherited`), recompute from the
+  (`photometry_via = system_inherited`), recompute from the
   spectral info via `tempKelvin → ballesterosBvFromTeff`. Sirius B's
   DA1.9 stores ci = -0.443 (deep blue at the LUT) rather than the
   inherited 0.009 white.
 - **Spectral / lum class.** From `classifyFromSimbad(row.spect)` when
-  the row's `spect_via` is per-component (curated / simbad — DA1.9 for
+  the row's `spect_via` is per-component (`PER_COMPONENT_SPECT_VIA`: the
+  brightness set plus Gaia's `gspspec` letter — DA1.9 for
   Sirius B, K7Ve for Achird B). When the string is the system
-  primary's inherited AT-HYG type (`spect_via=athyg`) or blank AND the
+  system's (any other `spect_via`) or blank AND the
   member's absmag came from an own-brightness source (dmag-imputed /
   own / wds_mag), the type is instead a main-sequence estimate from
   the member's own de-extincted M_V (`spectralFromAbsmag`, the inverse
@@ -283,7 +289,7 @@ Per-row gates and resolution:
   evolved companions but strictly less wrong than the primary's type;
   curated overrides / SIMBAD per-component types take precedence, and
   no `spectDisplay` is claimed for the estimate. Counted
-  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->15.6k<!-- /count --> minted records). Rows
+  `promotion.spectral.ms-from-own-absmag` (~<!-- count:build-catalog/promotion.spectral.ms-from-own-absmag k3 -->12.6k<!-- /count --> minted records). Rows
   with neither, and every no-light companion, take `SPECTRAL_UNKNOWN`.
 Promoted records carry `FLAG_BINARY_COMPANION_ONLY = 0x08`, and
 additionally `FLAG_BINARY_COMPANION_SYNTHETIC = 0x20` when the

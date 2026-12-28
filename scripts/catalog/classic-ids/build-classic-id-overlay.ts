@@ -27,7 +27,7 @@ import { countSnapshotCheck } from '../../util/snapshot-check';
 import { derivedStage, nestByStage, type CountValue } from '../../util/counts/count-stages-pure';
 import { CLASSIC_ID_OVERLAY_COUNTS } from './classic-id-overlay-expected-json';
 import { codeCount, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
-import { LINEAGE_LAYOUT } from '../lineage/lineage-layout-pure';
+import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { stageLines, stageLineageText } from '../lineage/lineage-row-pure';
 import { countedStageLineage } from '../lineage/stage-lineage';
 import { CLASSIC_IDS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';

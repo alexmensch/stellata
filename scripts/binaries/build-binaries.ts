@@ -9,6 +9,7 @@ import type { StageCodes } from '../catalog/lineage/reason-codes/reason-codes-pu
 import { countedStageLineage, foldedStageLineage, mergedEmissions, namedStageRun, stageLineage, type NamedStage } from '../catalog/lineage/stage-lineage';
 import { BINARIES_OUTPUTS } from './binaries-outputs';
 import { PAIRS_CODES, PAIRS_LINEAGE_BUDGET, pairsIdentity, pairsLineageLines } from './pairs-lineage-pure';
+import { BAILER_JONES } from '../catalog/distance/refinement/bailer-jones-source';
 import { identityText } from '../catalog/lineage/identity/identity-pure';
 import { binariesCounts } from './counts/binaries-counts';
 import { MULTIPLES_TSV } from './multiples-tsv';
@@ -18,6 +19,7 @@ import {
   ASTROMETRY_CODES, ASTROMETRY_INVARIANTS, ASTROMETRY_LINEAGE_BUDGET, astrometryCounts, astrometryLineageLines,
 } from './astrometry/astrometry-lineage-pure';
 import { stage3Report } from './astrometry/stage3-report-pure';
+import { lightKeys, loadComponentLight, type LitIndices } from './components/component-light';
 import { loadReferenceCatalogs, type ReferenceCatalogs } from './load/reference-catalogs';
 import { stage1Report } from './load/stage1-report-pure';
 import { pairMasses } from './masses/pair-masses';
@@ -25,7 +27,8 @@ import { ANCHORS_CODES, ANCHORS_INVARIANTS, ANCHORS_LINEAGE_BUDGET, anchorsLinea
 import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
-import { attachStage5, type Stage5Result } from './optical/attach-optical';
+import type { Stage5Result } from './optical/attach-optical';
+import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
 import { BINDING_CODES, BINDING_LINEAGE_BUDGET, bindingLineageLines } from './resolve/binding-lineage-pure';
@@ -33,13 +36,18 @@ import {
   RESOLVE_CODES, RESOLVE_INVARIANTS, RESOLVE_LINEAGE_BUDGET, resolveCounts, resolveLineageLines,
 } from './resolve/resolve-lineage-pure';
 import { stage2Report } from './resolve/stage2-report-pure';
-import { attachStage4, type Stage4Result } from './orbits/attach-orbits';
+import type { Stage4Result } from './orbits/attach-orbits';
+import type { SystemPlacement, SystemReads } from './placement/placement-pure';
+import {
+  placementLineageLines, SYSTEM_PLACEMENT_CODES, SYSTEM_PLACEMENT_INVARIANTS, SYSTEM_PLACEMENT_LINEAGE_BUDGET,
+} from './placement/placement-lineage-pure';
+import { settleSystems } from './placement/settle-systems';
 import {
   ORBITS_CODES, ORBITS_INVARIANTS, ORBITS_LINEAGE_BUDGET, orbitsCounts, orbitsLineageLines,
 } from './orbits/orbits-lineage-pure';
 import { stage4Report } from './orbits/stage4-report-pure';
 import {
-  ANCHORS_LINEAGE, ASTROMETRY_LINEAGE, BINDING_LINEAGE, MASSES_LINEAGE, ORBITS_LINEAGE, PAIRS_LINEAGE, RESOLVE_LINEAGE,
+  ANCHORS_LINEAGE, ASTROMETRY_LINEAGE, BINDING_LINEAGE, MASSES_LINEAGE, ORBITS_LINEAGE, PAIRS_LINEAGE, RESOLVE_LINEAGE, SYSTEM_PLACEMENT_LINEAGE,
 } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 
 export interface StageResults {
@@ -48,6 +56,9 @@ export interface StageResults {
   readonly astrometry: Stage3Result;
   readonly orbits: Stage4Result;
   readonly optical: Stage5Result;
+  readonly placement: SystemPlacement;
+  /** What Stage 5 judged each pair at. */
+  readonly systemReads: SystemReads;
   readonly multiples: Stage6Result;
 }
 
@@ -62,14 +73,19 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   for (const line of stage2Report(resolved)) log(line);
   const astrometry = attachStage3(resolved, reference);
   for (const line of stage3Report(reference, astrometry)) log(line);
-  const orbits = attachStage4(astrometry, reference);
+  const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
+  const indices: LitIndices = { ...reference.indices, light };
+  const masses = pairMasses(astrometry.pairs, indices);
+  const bailerJones = BAILER_JONES.read();
+  const { placement, closerSides, readingsOf, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
+    indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
+  }, bailerJones);
+  log(`system placement: settled in ${rounds} rounds`);
   for (const line of stage4Report(orbits)) log(line);
-  const masses = pairMasses(astrometry.pairs, reference.indices);
-  const optical = attachStage5(astrometry, orbits, masses, reference.indices, reference.opticalPairRejections);
   for (const line of stage5Report(optical)) log(line);
-  const multiples = attachStage6(astrometry, orbits, optical, reference);
+  const multiples = attachStage6(astrometry, orbits, optical, placement, { indices, simbadWdsXids: reference.simbadWdsXids, bailerJones });
   for (const line of stage6Report(multiples)) log(line);
-  return { reference, resolved, astrometry, orbits, optical, multiples };
+  return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, multiples };
 }
 
 const log = (line: string): void => console.log(`[build-binaries] ${line}`);
@@ -92,12 +108,16 @@ export async function main(): Promise<void> {
     spec: RESOLVE_LINEAGE, codes: RESOLVE_CODES, lines: () => resolveLineageLines(resolved), budget: RESOLVE_LINEAGE_BUDGET, invariants: RESOLVE_INVARIANTS,
   }), resolveCounts);
   const astrometry = foldedStageLineage(binariesRun(inputs, {
-    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed), budget: ASTROMETRY_LINEAGE_BUDGET,
+    spec: ASTROMETRY_LINEAGE, codes: ASTROMETRY_CODES, lines: () => astrometryLineageLines(routed, reference.indices.srcToAstrometry), budget: ASTROMETRY_LINEAGE_BUDGET,
     invariants: ASTROMETRY_INVARIANTS,
   }), astrometryCounts);
   const orbits = foldedStageLineage(binariesRun(inputs, {
     spec: ORBITS_LINEAGE, codes: ORBITS_CODES, lines: () => orbitsLineageLines(sourced), budget: ORBITS_LINEAGE_BUDGET, invariants: ORBITS_INVARIANTS,
   }), orbitsCounts);
+  const placement = countedStageLineage(binariesRun(inputs, {
+    spec: SYSTEM_PLACEMENT_LINEAGE, codes: SYSTEM_PLACEMENT_CODES, lines: () => placementLineageLines(results), budget: SYSTEM_PLACEMENT_LINEAGE_BUDGET,
+    invariants: SYSTEM_PLACEMENT_INVARIANTS,
+  }), SYSTEM_PLACEMENT_CODES);
   const pairs = countedStageLineage(binariesRun(inputs, {
     spec: PAIRS_LINEAGE, codes: PAIRS_CODES, lines: () => pairsLineageLines({ reference, optical, multiples }), budget: PAIRS_LINEAGE_BUDGET,
     invariants: [], siblings: () => ({ 'pairs.identity': identityText(pairsIdentity({ optical, multiples })) }),
@@ -110,7 +130,7 @@ export async function main(): Promise<void> {
     spec: MASSES_LINEAGE, codes: MASSES_CODES, lines: () => massesLineageLines(multiples.massReads), budget: MASSES_LINEAGE_BUDGET,
     invariants: MASSES_INVARIANTS,
   }));
-  const lineage = mergedEmissions([binding, resolve, astrometry, orbits, pairs, anchors, masses]);
+  const lineage = mergedEmissions([binding, resolve, astrometry, orbits, placement, pairs, anchors, masses]);
   emitArtifacts({
     outputs: BINARIES_OUTPUTS,
     files: {
@@ -123,7 +143,7 @@ export async function main(): Promise<void> {
       ...reference.checks,
       ...lineage.checks,
       countSnapshotCheck(BUILD_BINARIES_COUNTS, {
-        actual: binariesCounts(results, { binding: binding.counts, resolve: resolve.counts, astrometry: astrometry.counts, orbits: orbits.counts, pairs: pairs.counts }),
+        actual: binariesCounts(results, { binding: binding.counts, resolve: resolve.counts, astrometry: astrometry.counts, orbits: orbits.counts, placement: placement.counts, pairs: pairs.counts }),
         failureLabel: 'build-binaries count',
       }),
     ],

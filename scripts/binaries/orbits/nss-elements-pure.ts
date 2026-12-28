@@ -1,5 +1,6 @@
 // Gaia DR3 NSS two-body orbits as canonical orbital elements, and Gaia's astrometric-detectability regime. See README.md.
 
+import { secondaryShare } from '../masses/mass-estimate-pure';
 import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
 import { GAIA_DR3_REF_EPOCH } from '../../catalog/distance/direction-cascade';
@@ -98,14 +99,14 @@ export function nssToCanonicalElements(row: NssOrbitRow): OrbitElements | null {
         return { iRad: null, periastronRad: degToRad(row.argPeriastron), nodeRad: null };
     }
   })();
-  const m = row.massRatio;
+  const { massRatio, velocities } = row;
   return {
     pDays: row.period,
     tJd: row.tPeriastron === null ? null : row.tPeriastron + GAIA_DR3_REF_EPOCH_JD,
     e: row.eccentricity,
     a: null,
     ...angles,
-    q: m !== null && m > 0 ? m / (1 + m) : null,
+    q: massRatio !== null && massRatio > 0 ? secondaryShare(1, massRatio) : velocities && secondaryShare(velocities.k2Kms, velocities.k1Kms),
   };
 }
 

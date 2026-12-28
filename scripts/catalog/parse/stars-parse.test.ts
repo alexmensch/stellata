@@ -14,7 +14,8 @@ import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
 import { type DirectionSources } from '../distance/direction-cascade';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { type GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
 import { cns5Astrometry } from '../classic-ids/cns5-fixture';
 import { TYCHO2_ICRS_EPOCH } from '../tycho2-parse';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../simbad/simbad-values-parse';
@@ -88,7 +89,7 @@ function glieseParallaxes(
 ): GlieseIndex {
   return {
     byKey: new Map(rows.map((r) => [r.gl, glieseRow(r.gl, {
-      parallax: { mas: 1000 / r.distPc, errMas: 0.001, trigonometric: true },
+      comp: /[A-Z]$/.exec(r.gl)?.[0] ?? '', parallax: { mas: 1000 / r.distPc, errMas: 0.001, trigonometric: true },
     })])),
     rowCount: rows.length,
   };
@@ -180,8 +181,8 @@ describe('readStars Gaia source_id', () => {
   // record's designation set — so every SID keyed on it moves.
   it('takes the manifest column even where the G−V gate would scrub it', () => {
     const sourceId = '5853498713190525696';
-    const gaiaAstrometry = new Map<string, GaiaAstrometryRow>([
-      [sourceId, gaiaAstrometryRow({
+    const gaiaAstrometry = new Map<string, CalibratedGaiaRow>([
+      [sourceId, calibratedGaiaRow({
         parallaxMas: 10, parallaxErrorMas: 0.1,
         pmraMasyr: 0, pmdecMasyr: 0, ruwe: 1, ipdFracMultiPeak: 0,
         gMag: 20.95,
@@ -207,7 +208,7 @@ describe('readStars Gaia source_id', () => {
   });
 });
 
-describe('readStars defers a parallax-less companion to promotion', () => {
+describe('readStars defers a companion no parallax places to promotion', () => {
   const sourceId = '1001390591638167296';
   const walk = (companionGaiaSources: ReadonlySet<string>) => readStarsDiscarding(
     manifestRows([{ ...AT_ORIGIN_SIGHTLINE, gl: '', gaia_source_id: sourceId }]),
@@ -230,6 +231,22 @@ describe('readStars defers a parallax-less companion to promotion', () => {
     const { stats, counts } = walk(new Set());
     expect(stats.parked.map((p) => p.reason)).toEqual(['no_parallax_published']);
     expect(counts[placement('deferred.binary-component')]).toBe(0);
+  });
+
+  it('defers a row whose only parallax was refused, and hands the refusal on (Izar B)', () => {
+    const { stats, counts } = readStarsDiscarding(
+      manifestRows([{ ...AT_ORIGIN_SIGHTLINE, hd: '129988', gaia_source_id: sourceId }]),
+      {
+        ...BASE_OPTIONS,
+        directions: AT_ORIGIN_DIRECTIONS(),
+        gliese: { byKey: new Map([[ORIGIN_GL, glieseRow(ORIGIN_GL, { parallax: { mas: 5, errMas: 50, trigonometric: true } })]]), rowCount: 1 },
+        companionGaiaSources: new Set([sourceId]),
+      },
+    );
+    expect(stats.parked).toHaveLength(0);
+    expect(counts[placement('deferred.binary-component')]).toBe(1);
+    expect(stats.deferred.get(sourceId)?.hd).toBe(129988);
+    expect(stats.refused).toEqual([{ gaiaSourceId: sourceId, hip: null, refusedPlxMas: [5], originKey: 'spine:1' }]);
   });
 });
 
@@ -265,7 +282,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: ORIGIN_TYC, hip: null, hd: 55, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_v_magnitude', refusedPlxMas: [], originKey: 'spine:1',
+      reason: 'no_v_magnitude', originKey: 'spine:1',
     }]);
     expect(counts[placement('park.no-v-magnitude')]).toBe(1);
     expect(stats.placementDerived.distGliesePlx).toBe(0);
@@ -286,7 +303,7 @@ describe('readStars manifest labels', () => {
     expect(stars).toHaveLength(0);
     expect(stats.parked).toEqual([{
       tyc: null, hip: 4242, hd: null, gl: ORIGIN_GL, gaiaSourceId: null,
-      reason: 'no_position', refusedPlxMas: [], originKey: 'spine:1',
+      reason: 'no_position', originKey: 'spine:1',
     }]);
     expect(counts[placement('park.no-position')]).toBe(1);
   });
@@ -510,7 +527,7 @@ describe('readStars PM rescue', () => {
   }
 
   const gaiaRow = (overrides: Partial<GaiaAstrometryRow> = {}) =>
-    new Map([[SOURCE_ID, gaiaAstrometryRow(overrides)]]);
+    new Map([[SOURCE_ID, calibratedGaiaRow(overrides)]]);
 
   const speed = (s: { vx: number; vy: number; vz: number }): number =>
     Math.hypot(s.vx, s.vy, s.vz);

@@ -13,12 +13,16 @@ is a value; adopting a held record or minting a new one is the walk's
 scripts/catalog/companions/identity/
   system-index.ts (+ test)    SystemIndex, built once over the rows and the
                               records held before promotion (#the-system-index).
+  held-records-pure.ts        HeldRecords: the held records by Gaia
+    (+ test)                  source and HIP, and the one a row names, read
+                              by SystemIndex and by system distance
+                              coherence.
   row-identity.ts (+ test)    resolveRowIdentity, the per-row gates below in
                               their order; MintedIds, the records this
                               build minted by the ids they carry; and
                               isRowStar (a record carrying the row's own
                               Gaia source, HIP or synthetic key).
-  parked-refusals.ts          ParkedRefusals and refusalStated
+  refusal-index.ts            RefusalIndex and refusalStated
                               (#refused-parallax-refusal).
 ```
 
@@ -34,8 +38,7 @@ single-letter components. Nothing promotion mints is in it: those are
   row carries no Gaia source at all, so a companion sharing its primary's HIP
   (Sirius A and B, HIP 32349) does not collapse onto the primary's record.
 - **`findExistingPrimary`** — a cursor primary's record: Gaia, then HIP even
-  when Gaia is set (70 Oph A holds only its HIP), then a position-guarded
-  proper name for a row carrying neither id (ξ UMa A). An unresolvable
+  when Gaia is set (70 Oph A holds only its HIP). An unresolvable
   primary would otherwise run its whole cursor anchor-less.
 - **`rootAnchor`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`
@@ -56,8 +59,8 @@ single-letter components. Nothing promotion mints is in it: those are
 
 Gaia resolves only the blended photocentre of a sub-arcsec pair, so Stage
 2/3 bind the SAME source_id to both component rows (2090 tight pairs); and
-multiples.tsv carries the primary's HIP on both rows when AT-HYG had one
-entry for the system (Sirius A and B, HIP 32349). An id equal to the anchor
+multiples.tsv carries the primary's HIP on both rows when Hipparcos had one
+entry for the pair (Sirius A and B, HIP 32349). An id equal to the anchor
 row's — or the anchor RECORD's, since propagation and SIMBAD's cross-IDs can
 bind the shared id to a row whose anchor-row cell is empty — is inherited,
 and stripped from the new record: kept, it would collide with the primary in
@@ -114,7 +117,8 @@ BC group, anchors BD and BE.
 
 A row never promotes when the distance it STATES is a parallax a tier above
 refused — `refusalStated` matches the cell against every refused value
-indexed under the row's ids, and returns the parked record's origin key,
+indexed under the row's ids — those of every record no tier placed, parked or
+deferred to its companion — and returns the refused record's origin key,
 which the row's lineage cites. Sharing the id is not enough: Stage 2/3 bind
 one blended source to every component of a sub-arcsec pair, so a parked
 primary's id reaches siblings stating the ANCHOR's distance (α Her's B, Ba,
@@ -122,7 +126,7 @@ Bb) as well as siblings re-serving the refusal (WDS 01425+5000 comp B). Runs
 **before** the inheritance gates strip the ids, which would leave a synth
 record at whatever the row states. Counted per astrometry route,
 `promotion.dropped.parked-record.other-route`
-(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->14<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
+(<!-- count:build-catalog/promotion.dropped.parked-record.other-route -->0<!-- /count -->) and `.gaia-5p`; `promotion.fit.owned` (<!-- count:build-catalog/promotion.fit.owned -->0<!-- /count -->)
 counts refused rows carrying an owned id on a per-component route — what a
 non-zero means, the tolerance and the wider-join caveat in
 [Companion promotion](../../distance/parallax/README.md#companion-promotion-may-not-walk-a-refused-measurement-back-in).

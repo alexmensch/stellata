@@ -57,14 +57,10 @@ build's:
 A geometric pair joins records only when both distances are the members' own
 measurements. `lentDistanceRecords` marks the others: a minted companion
 (`FLAG_BINARY_COMPANION_ONLY`, placed at its anchor's distance), a record on
-`pair_member_parallax` (a sibling's parallax), and a member coherence snapped
-onto its anchor's distance (`snapped`) or promotion re-curated onto it
+`pair_member_parallax` (a sibling's parallax), and a record coherence moved
+onto its system's distance (`moved`) or promotion re-curated onto its anchor's
 (`recuratedRecords` over promotion's rewrites, returned by
-`../stages/promotion-stage.ts`). A member coherence found already at the anchor's distance
-(`at-anchor-distance`) is not moved, so this rule does not mark it: the
-Bailer-Jones table publishes distances to 0.001 pc, so two independent
-measurements of a close pair can coincide exactly (61 Cyg A and B both
-3.496 pc, from different Gaia sources). Two
+`../stages/promotion-stage.ts`). Two
 records sharing one distance sit 0.005 pc apart only because of the sharing, so the pair is an
 artefact. Most such pairs are a WDS pair's minted companion, which WDS joins
 anyway; `systemGeometricLentDropped` counts the ones no other evidence puts

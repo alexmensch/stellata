@@ -1,17 +1,18 @@
 // Placement as a lineage stage: its reason codes, the one serialiser over each record's Placement, and parked-ledger.tsv as a view. See README.md#placement-lineage.
 
-import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import {
   decodeLineageLine, lineageLineCode, paramsOf, stageLines,
   type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { outcomeCode, refusalCode, RETIRED, stageCodes } from '../lineage/reason-codes/reason-codes-pure';
+import { enumParam } from '../lineage/reason-codes/code-params-pure';
+import { outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from '../lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { DirectionResolution, DirectionVia, Tycho2SolutionKind } from './direction-cascade';
 import { isGaiaCatalogueBibcode } from './gaia-distrust';
-import type { ParallaxResolution, ParallaxTier } from './parallax/parallax-cascade';
+import { PARALLAX_TIERS, type ParallaxResolution, type ParallaxTier } from './parallax/parallax-cascade';
 import {
-  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord,
+  PARKED_REASONS, type ParkedLedgerEntry, type ParkedReason, type ParkedRecord, type RefusedRecord,
 } from './parallax/parked-ledger-pure';
 import {
   recordIdentifiersOf, recordKeyCells, type IdentityCells, type RecordIdentifiers,
@@ -19,7 +20,7 @@ import {
 import { VELOCITY_VIA_BY_PM_RESCUE, pmRescueOutcome, type PmRescueOutcome, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import type { SpeedBand, VelocityVia } from './velocity';
 import { rvErrorBand, type RadialVelocityResolution, type RvErrorBand } from './radial-velocity/radial-velocity';
-import type { LmcKinematicVerdict } from './refinement/distance-overrides-pure';
+import { winningLayer, type BailerJonesStep, type LmcKinematicVerdict } from './refinement/distance-overrides-pure';
 import { PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { DistVia } from '../../../src/catalog-format/record/catalog-pure';
 
@@ -39,6 +40,7 @@ const PARALLAX_BRANCHES = {
 type ParallaxRefusalReason = ParallaxResolution['refusals'][number]['reason'];
 const PARALLAX_REFUSAL_BRANCHES = {
   below_sn_floor: 'parallax.refused.below-sn-floor',
+  larger_error: 'parallax.refused.larger-error',
   gaia_release: 'parallax.refused.gaia-release',
   hipparcos2: 'parallax.refused.hipparcos2',
 } as const satisfies Record<ParallaxRefusalReason, string>;
@@ -69,6 +71,7 @@ const DIRECTION_REFUSAL_BRANCHES = {
 export const PM_RESCUE_BRANCHES = {
   tycho2: 'pm-rescue.tycho2',
   cns5: 'pm-rescue.cns5',
+  gliese: 'pm-rescue.gliese',
   simbad: 'pm-rescue.simbad',
   gaia_bibcode_skipped: 'pm-rescue.none.gaia-release-refused',
   none: 'pm-rescue.none.unreached',
@@ -133,6 +136,10 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'parallax.gliese-photometric-plx': outcomeCode('V/70A\'s photometric or spectroscopic parallax estimate, the bottom tier: nothing measured reaches the record.'),
   'parallax.curated': outcomeCode('Sol: distance zero by construction.'),
   'parallax.refused.below-sn-floor': refusalCode('A tier\'s parallax is below S/N 1, indistinguishable from zero, so its inverse is undefined.'),
+  'parallax.refused.larger-error': withParams(
+    refusalCode('Another of the record\'s direct parallaxes (Gaia DR3, Hipparcos-2, V/70A trigonometric) states a smaller error.'),
+    { tier: enumParam(PARALLAX_TIERS) },
+  ),
   'parallax.refused.gaia-release': refusalCode('A courier\'s parallax cites a Gaia release on a record whose own Gaia fit is position-only, so it is the withdrawn fit returning.'),
   'parallax.refused.hipparcos2': refusalCode('A courier\'s parallax cites Hipparcos-2 on a record whose Hipparcos-2 parallax the S/N floor refused.'),
   'direction.gaia-5p': outcomeCode('The record\'s own Gaia DR3 five-parameter solution.'),
@@ -151,6 +158,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'direction.refused.no-5p-solution': refusalCode('The Gaia solution is position-only and Hipparcos-2 covers the star.'),
   'pm-rescue.tycho2': outcomeCode('The direction tier states no proper motion; the record\'s own TYC in Tycho-2 supplies one.'),
   'pm-rescue.cns5': outcomeCode('The direction tier states no proper motion; the record\'s own GJ in CNS5 supplies one.'),
+  'pm-rescue.gliese': withParams(outcomeCode('The direction tier states no proper motion; the record\'s own star in V/70A supplies one.'), {}),
   'pm-rescue.simbad': outcomeCode('The direction tier states no proper motion; SIMBAD\'s bibcoded one supplies it.'),
   'pm-rescue.none': outcomeCode('The direction tier states no proper motion and no rescue tier supplies one, so the record ships static.', 'none', RETIRED),
   'pm-rescue.none.gaia-release-refused': outcomeCode('The direction tier states no proper motion and the only one reaching the record cites a Gaia release on a position-only fit, so the record ships static.'),
@@ -203,12 +211,7 @@ type ParamsOf<B extends Branch> =
   : B extends `park.${string}` ? IdentityCells
   : Record<string, never>;
 
-/** The distance layers above the parallax a placed record was given. */
-export type BailerJonesStep =
-  | { readonly kind: 'override'; readonly ref: AnySourceRowRef }
-  | { readonly kind: 'absent' }
-  | { readonly kind: 'not-applied' };
-
+/** The LMC layer's verdict on a placed record. */
 export type LmcStep = LmcKinematicVerdict['kind'];
 
 /** A radial velocity the cascade answered may still be rejected past the sanity ceiling. */
@@ -241,6 +244,7 @@ export type Placement =
   | {
     readonly kind: 'deferred-to-component';
     readonly key: string;
+    readonly ids: RecordIdentifiers;
     readonly parallax: Extract<ParallaxResolution, { via: 'none' }>;
   }
   | {
@@ -269,7 +273,8 @@ export function distViaBeforeLmc(p: DistanceLayers): Exclude<DistVia, 'lmc_kinem
 
 /** The tier a placed row's shipped distance came from. */
 export function shippedDistVia(p: DistanceLayers): DistVia {
-  return p.lmc === 'snap' ? 'lmc_kinematic' : distViaBeforeLmc(p);
+  const layer = winningLayer(p);
+  return layer === 'inversion' ? p.parallax.via : layer;
 }
 
 /** The origin ships at rest, and the sanity clamp zeroes an artifact velocity. */
@@ -398,6 +403,12 @@ export function parkedLedgerView(lines: Iterable<LineageLine>): ParkedLedgerEntr
 }
 
 export function parkedRecord(p: ParkedPlacement): ParkedRecord {
-  const refusedPlxMas = p.kind === 'parked-parallax' ? p.parallax.refusals.map((r) => r.mas) : [];
-  return { ...p.ids, reason: parkReason(p), refusedPlxMas, originKey: p.key };
+  return { ...p.ids, reason: parkReason(p), originKey: p.key };
+}
+
+/** Null where a tier placed the row, or none refused a parallax on it. */
+export function refusedRecord(p: ParkedPlacement | DeferredPlacement): RefusedRecord | null {
+  if (p.parallax.via !== 'none' || p.parallax.refusals.length === 0) return null;
+  const { gaiaSourceId, hip } = p.ids;
+  return { gaiaSourceId, hip, refusedPlxMas: p.parallax.refusals.map((r) => r.mas), originKey: p.key };
 }

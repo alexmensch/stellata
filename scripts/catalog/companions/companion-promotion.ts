@@ -1,6 +1,5 @@
-// Reads data/binaries/multiples.tsv and promotes physical-pair
-// secondaries not in AT-HYG into first-class catalog.bin records.
-// See ./README.md#companion-promotion-from-databinariesmultiplestsv `data/binaries/multiples.tsv`.
+// Promotes the secondaries of multiples.tsv's physical pairs that no manifest record holds.
+// See ./README.md#companion-promotion-from-databinariesmultiplestsv.
 
 import {
   FLAG_BINARY_COMPANION_ONLY,
@@ -25,7 +24,7 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
-import type { PhotometryVia } from '../../binaries/multiples-record-pure';
+import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
 import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
 import { fold } from '../../util/counts/tally-pure';
@@ -34,9 +33,9 @@ import { companionAbsmagIsObserved, companionCiIsObservedVia } from './companion
 import type { ConstellationAssignment } from '../parse/constellations/constellations';
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
-import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
-import { isCoherenceAnchorGrade } from '../multiplicity/anchor-grade-pure';
-import { snapPhotometry } from '../multiplicity/system-coherence';
+import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
+import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
+import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
@@ -49,31 +48,32 @@ import {
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
 import { isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
-import type { ParkedRefusals } from './identity/parked-refusals';
+import type { RefusalIndex } from './identity/refusal-index';
 import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
-import { ComponentSlots, reHomeInnerPairs } from './post-passes/inner-rehome';
+import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
 } from './post-passes/anchor-dim';
 import type { Records } from '../record/record-phase';
 
 
-export const PHOTOMETRY_VIA_OWN = 'athyg_own' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_SYSTEM_INHERITED = 'athyg_system_inherited' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_GAIA = 'gaia_photometry' satisfies PhotometryVia;
-export const PHOTOMETRY_VIA_NONE = 'none' satisfies PhotometryVia;
+export const PHOTOMETRY_VIA_SYSTEM_INHERITED = 'system_inherited' satisfies PhotometryVia;
+export const PHOTOMETRY_VIA_GAIA = 'gaia_riello' satisfies PhotometryVia;
 
-/** spect_via values whose `spect` string genuinely describes THIS
- *  component rather than the whole system: Stage 6's curated-override
- *  tier and the SIMBAD per-component join. `athyg` is the system
- *  primary's string inherited by every component. */
+/** The spect_via values whose type describes this component alone, not its
+ *  system: README.md#promoted-companion-field-inheritance. */
 export const PER_COMPONENT_SPECT_VIA: ReadonlySet<string> = new Set([
-  'curated',
-  'simbad',
-]);
+  'curated', 'simbad', 'simbad_source', 'gspspec',
+] satisfies SpectVia[]);
+
+/** Of those, the ones an absolute magnitude may be read off: an ESP-ELS letter
+ *  does not say dwarf or giant. */
+const BRIGHTNESS_SPECT_VIA: ReadonlySet<string> = new Set([
+  'curated', 'simbad', 'simbad_source',
+] satisfies SpectVia[]);
 
 /** True when the row's `ci` is its OWN observed B−V (dust-reddened), so
  *  build-time de-extinction must de-redden it. False when the row's ci is
@@ -118,6 +118,9 @@ function rowOwnWdsMag(row: MultiplesTsvRow): number | null {
   return row.orbitRole === 'primary' ? row.magPri : row.magSec;
 }
 
+/** The record the pair's orbit is drawn around (`PromoteRowContext.orbitPrimary`); without one no orbit of the pair can be addressed. */
+export type AnchorRecord = 'lit' | 'no_light' | 'absent';
+
 export interface ImputeContext {
   /** False for a pair-row-primary escape: that row's Δmag spans the SUB-pair
    *  it heads, not the anchor→row separation. */
@@ -126,24 +129,23 @@ export interface ImputeContext {
    *  photometry was reached through the anchor's identifier and IS the
    *  anchor's blend. */
   readonly ownPhotometryIsAnchorBlend: boolean;
-  readonly anchorIsNoLight: boolean;
+  readonly anchor: AnchorRecord;
 }
 
 export const SECONDARY_ROW: ImputeContext = {
-  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchorIsNoLight: false,
+  anchorDmagApplies: true, ownPhotometryIsAnchorBlend: false, anchor: 'lit',
 };
 
 // Null means no honest brightness source, and the caller drops the row —
-// except where the pair has a renderable orbit binaries.bin must keep
-// addressing and the row carries only the system's light: that mints a
-// no-light record (README.md#no-light-companions).
+// except where the pair has a primary record and a renderable orbit
+// binaries.bin must keep addressing: that mints a no-light record (README.md#no-light-companions).
 export function imputeCompanionAbsmag(
   secondary: MultiplesTsvRow,
   primary: MultiplesTsvRow | null,
   spectral: SpectralInfo,
-  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchorIsNoLight }: ImputeContext = SECONDARY_ROW,
+  { anchorDmagApplies, ownPhotometryIsAnchorBlend, anchor }: ImputeContext = SECONDARY_ROW,
 ): CompanionAbsmag | null {
-  const primaryAbsmag = anchorIsNoLight ? null : primary?.absmag ?? null;
+  const primaryAbsmag = anchor === 'no_light' ? null : primary?.absmag ?? null;
   const dmag = secondary.dmag;
   const inheritedPhotometry =
     secondary.photometryVia === PHOTOMETRY_VIA_SYSTEM_INHERITED;
@@ -167,14 +169,11 @@ export function imputeCompanionAbsmag(
       source: 'wds_mag',
     };
   }
-  if (PER_COMPONENT_SPECT_VIA.has(secondary.spectVia)) {
+  if (BRIGHTNESS_SPECT_VIA.has(secondary.spectVia)) {
     const mv = absmagFromSpectral(spectral);
     if (mv !== null) return { absmag: mv, source: 'spectral' };
   }
-  if (inheritedPhotometry && secondary.absmag !== null
-      && hasRenderableOrbit(secondary)) {
-    return { source: 'no_light' };
-  }
+  if (anchor !== 'absent' && hasRenderableOrbit(secondary)) return { source: 'no_light' };
   if (!anchorDmagApplies && primaryAbsmag !== null) {
     return { absmag: primaryAbsmag, source: 'anchor_collocated' };
   }
@@ -222,20 +221,17 @@ function resolveCompanionSpectral(row: MultiplesTsvRow): ResolvedSpectral {
 }
 
 /** Not display names — the ladder composes those from structure
- *  (`../naming/README.md`). These probe AT-HYG's OWN convention, a name cell
- *  or the anchor's name with the component letter appended, and the index they
- *  hit holds the manifest's `proper` cells alone, so a base composed off a
+ *  (`../naming/README.md`). These probe AT-HYG's OWN convention, the
+ *  anchor's name with the component letter appended, and the index they hit
+ *  holds the manifest's `proper` cells alone, so a base composed off a
  *  Bayer or catalogue designation could never match one. */
 function athygDoubleProbeNames(
   ctx: PromoteRowContext,
   anchorStar: NamedStar | null,
 ): string[] {
-  const { row, anchorPrimaryRow, systemAnchorStar, canonicalComp } = ctx;
+  const { systemAnchorStar, canonicalComp } = ctx;
   if (!canonicalComp) return [];
-  const bases = [
-    row.name, anchorPrimaryRow.name, anchorStar?.printedName ?? '',
-    systemAnchorStar?.printedName ?? '',
-  ].map((b) => b.trim()).filter((b) => b !== '');
+  const bases = [anchorStar?.printedName ?? '', systemAnchorStar?.printedName ?? ''].map((b) => b.trim()).filter((b) => b !== '');
   return [...new Set(bases.map((base) => `${base} ${canonicalComp}`))];
 }
 
@@ -265,6 +261,8 @@ interface PromoteRowContext {
   /** Catalog NamedStar of the local anchor primary; null when it never made it
    *  into the catalog. */
   anchorStar: NamedStar | null;
+  /** `anchorStar`, else the primary's parent component, which the runtime re-homes the pair onto. */
+  orbitPrimary: NamedStar | null;
   /** Catalog NamedStar of the WDS-root system primary — the inheritance source
    *  when the local anchor is unresolved (δ Vel CD's local primary C never
    *  promotes). */
@@ -298,7 +296,7 @@ type SplitCandidate = BlendSplitCandidate & { brightness: LitBrightness };
 
 interface PromotionState {
   index: SystemIndex;
-  parked: ParkedRefusals;
+  refusals: RefusalIndex;
   existingStars: readonly NamedStar[];
   existingStarsLength: number;
   newStars: NamedStar[];
@@ -306,7 +304,7 @@ interface PromotionState {
   readonly dustGrid: DustGrid;
   minted: MintedIds;
   /** Records whose absmag came from a component's own Gaia photometry
-   *  (`gaia_photometry`), keyed by the BACKING source_id (`row.gaiaSourceId`
+   *  (`gaia_riello`), keyed by the BACKING source_id (`row.gaiaSourceId`
    *  before any inherited-id strip). A source backing ≥2 of these is an
    *  unresolved blend whose combined light the post-pass splits. */
   gaiaPhotometryByBackingSource: Map<string, SplitCandidate[]>;
@@ -315,7 +313,7 @@ interface PromotionState {
   /** `<anchorIdx> <memberIdx>` pairs already registered off an existing catalog
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   deferred: ReadonlyMap<string, DeferredIdentity>;
   /** The Gaia source each deferred row's HIP is on: that record alone ships the HIP. */
@@ -371,6 +369,11 @@ function registerExistingMemberForAnchorDim(
   });
 }
 
+function anchorRecord(star: NamedStar | null): AnchorRecord {
+  if (star === null) return 'absent';
+  return isNoLight(star) ? 'no_light' : 'lit';
+}
+
 function isNoLight(star: NamedStar | null): boolean {
   return star !== null && !recordHasLight(star.flags);
 }
@@ -386,14 +389,14 @@ const DIST_VIA_OWN_GAIA_FIT: ReadonlySet<string> = new Set([
 
 /** See README.md#re-curation-of-an-already-in-catalog-member. */
 function ownFitFailsAnchorGrade(
-  star: NamedStar, gaiaAstrometry: Map<string, GaiaAstrometryRow>,
+  star: NamedStar, gaiaAstrometry: Map<string, CalibratedGaiaRow>,
 ): boolean {
   if (star.gaiaSourceId === null) return false;
   if (star.distVia === null || !DIST_VIA_OWN_GAIA_FIT.has(star.distVia)) {
     return false;
   }
   const g = gaiaAstrometry.get(star.gaiaSourceId);
-  return g !== undefined && !isCoherenceAnchorGrade(g);
+  return g !== undefined && !isAnchorGrade(g);
 }
 
 function isCuratedRecuration(
@@ -443,7 +446,7 @@ function recurateExistingMember(
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
-    ...SECONDARY_ROW, anchorIsNoLight: isNoLight(anchorStar),
+    ...SECONDARY_ROW, anchor: anchorRecord(ctx.orbitPrimary),
   });
   let change: HeldRecordBrightness;
   if (imputed !== null && isCuratedRecuration(imputed)) {
@@ -454,10 +457,13 @@ function recurateExistingMember(
     member.absmag = deExtinctCompanionAbsmag({ absmag, source }, avNew);
     const ci = companionCi(row, spectral, avNew);
     member.ci = ci.value;
+    member.ciObserved = companionCiIsObservedVia(ci.via);
     change = { pass: 'recurated', source, absmag: member.absmag, av: avNew, ci: ci.via };
   } else {
     if (dOld > 0 && dNew > 0) {
-      member.absmag = snapPhotometry(member.absmag, { pc: dOld, av: avOld }, { pc: dNew, av: avNew }).toAbsmag;
+      const held = heldPhotometry(member, { pc: dOld, av: avOld }, { pc: dNew, av: avNew });
+      member.absmag = held.absmag;
+      member.ci = held.ci;
     }
     change = {
       pass: 'recurated', source: 'held', absmag: member.absmag, fromPc: dOld, toPc: dNew, avFrom: avOld, avTo: avNew,
@@ -597,7 +603,7 @@ function promoteRow(
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
     ownPhotometryIsAnchorBlend: isPairRowPrimary && idsInheritedFromAnchor,
-    anchorIsNoLight: isNoLight(anchorStar),
+    anchor: anchorRecord(ctx.orbitPrimary),
   });
   if (imputed === null) {
     return { kind: 'dropped', reason: 'no-absmag' };
@@ -647,6 +653,7 @@ function promoteRow(
     x: position.x, y: position.y, z: position.z,
     vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
     absmag: photometry.absmag, ci: photometry.ci,
+    ciObserved: photometry.kind === 'lit' && companionCiIsObservedVia(photometry.brightness.ci),
     spectral: photometry.spectral.info,
     physicalRadius: photometry.physicalRadius,
     conIndex,
@@ -688,8 +695,8 @@ function promoteRow(
 export interface PromotionInputs {
   conAssignment: ConstellationAssignment;
   dustGrid: DustGrid;
-  parked: ParkedRefusals;
-  gaiaAstrometry: Map<string, GaiaAstrometryRow>;
+  refusals: RefusalIndex;
+  gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
   /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
   deferred: ReadonlyMap<string, DeferredIdentity>;
@@ -852,6 +859,8 @@ function walkCursors(
     }
     if (primaryCatalogIdx !== null) slots.claimByPrimary(cursorRoot, cursor.primary.comp, primaryCatalogIdx);
     if (isNoLight(anchorStar)) noLightAnchors++;
+    const parentIdx = parentRecordIdx(cursor.primary, slots, state.minted);
+    const orbitPrimary = anchorStar ?? (parentIdx === undefined ? null : starAt(parentIdx));
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -878,6 +887,7 @@ function walkCursors(
           row,
           anchorPrimaryRow: cursor.primary,
           anchorStar,
+          orbitPrimary,
           systemAnchorStar: rootAnchor?.star ?? null,
           anchorCatalogIdx: primaryCatalogIdx,
           position: resolved,
@@ -941,6 +951,7 @@ function promoteCursorPrimary(
       row: primary,
       anchorPrimaryRow: anchor.primaryRow,
       anchorStar: anchor.star,
+      orbitPrimary: anchor.star,
       systemAnchorStar: anchor.star,
       anchorCatalogIdx: anchor.catalogIdx,
       position,

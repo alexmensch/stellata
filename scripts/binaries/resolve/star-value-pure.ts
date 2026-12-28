@@ -1,4 +1,4 @@
-// The only writes to a Stage 2 draft's star — Gaia source, HIP and the HD riding it — each admitted by the star-to-letter assignment. See README.md#one-star-value.
+// The only writes to a Stage 2 draft's star — Gaia source and HIP — each admitted by the star-to-letter assignment. See README.md#one-star-value.
 
 import { canonicalCompLetter } from '../component-tokens-pure';
 import { splitComponents } from '../../wds/wds-pure';
@@ -8,15 +8,13 @@ import {
   inheritAs, type Bound, type Draft, type GaiaBinding, type RefusalSite, type StarRefusal,
 } from './components-pure';
 
-type StarFields = { gaia: GaiaBinding | null; hip: Bound<number> | null; hd: number | null };
+type StarFields = { gaia: GaiaBinding | null; hip: Bound<number> | null };
 
 const write = (c: Draft): StarFields => c as unknown as StarFields;
 
 /** What a route found for a component; a null field binds nothing. */
 export type FoundStar = FoundSource & {
   readonly hip: number | null;
-  /** ORB6's HD for the HIP, which rides with it. */
-  readonly hd?: number | null;
 };
 
 /** A source and the tier that found it, or a bare HIP's route. */
@@ -45,7 +43,6 @@ export interface StarBinder {
 
 export function dropHip(c: Draft): void {
   write(c).hip = null;
-  write(c).hd = null;
 }
 
 /** The source alone: a HIP of another star stays. */
@@ -99,7 +96,6 @@ export function starBinder(assignment: StarAssignment, refuse: RefusalSink): Sta
       if (source !== null) write(c).gaia = { value: source.gaia, origin, via: source.via };
       if (admitted.hip !== null) {
         write(c).hip = { value: admitted.hip, origin };
-        write(c).hd = found.hd ?? null;
       } else if (gaia !== null && c.hip !== null) {
         settleHeldHip(c, gaia, c.hip.value, site, route);
       }

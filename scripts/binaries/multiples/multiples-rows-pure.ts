@@ -1,23 +1,26 @@
 // One multiples.tsv record per component: a kept pair's two, and a SIMBAD-known component's standalone one. See README.md.
 
-import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
-import { directionAtEpoch } from '../../../src/astro-core/equatorial-basis';
+import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
-import { athygRowFor, resolveSpect } from '../components/component-spect-pure';
+import type { BailerJonesIndex } from '../../catalog/distance/refinement/distance-overrides-pure';
+import { resolveSpect, type ResolvedSpect } from '../components/component-spect-pure';
+import { componentHd } from '../components/component-hd-pure';
 import { canonicalCompLetter, componentKey } from '../component-tokens-pure';
-import { fromGaia, type ComponentAstrometry, type PairAstrometry } from '../astrometry/routes-pure';
-import { positiveParallaxMas } from '../astrometry/system-anchors-pure';
-import type { AthygRow } from '../load/athyg-pure';
-import type { IdentifierIndices } from '../load/indices-pure';
+import { routeAstrometry, sceneDirection, type ComponentAstrometry, type PairAstrometry, type RoutedIdentifiers } from '../astrometry/routes-pure';
+import { measuredParallax } from '../astrometry/parallax-pure';
+import type { LitIndices } from '../components/component-light';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { pairSystemId } from '../multiples-row-key-pure';
-import { massOf, massRatio, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
-import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields, type PhotometryVia } from '../multiples-record-pure';
+import { massOf, spectralMass, type SpectralMass } from '../masses/mass-estimate-pure';
+import { resolveMassRatio, type PairMassEvidence } from '../masses/mass-ratio-pure';
+import { mscMassEvidence } from '../masses/msc-mass-evidence-pure';
+import { ORBIT_VIA_PROPERTIES, OWN, gaiaFields, hipFields, type AstrometryVia, type GaiaFields, type HipFields, type MultiplesRecord, type MultiplesRecordFields } from '../multiples-record-pure';
 import { measuredAu } from '../orbits/nss-elements-pure';
 import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pure';
-import { ownGaia, valueOf, type DecomposedPair, type ResolvedComponent } from '../resolve/components-pure';
+import { standalonePlacement, type ComponentPlacement, type PairSides, type SystemPlacement } from '../placement/placement-pure';
+import { ownGaia, type DecomposedPair, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
-import { gaiaPhotometryAbsmagCi } from './gaia-photometry-pure';
+import { componentPhotometry, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
 import { pairMagnitudes, wdsDmag, type PairMagnitudes } from './pair-photometry-pure';
 
 /** An unresolved spectroscopic companion at half the primary's mass:
@@ -36,14 +39,7 @@ export interface ScenePosition {
   readonly distPc: number;
 }
 
-/** The position at the scene epoch; null without a measured position and a positive parallax. */
-export function positionPc(a: ComponentAstrometry): ScenePosition | null {
-  const plxMas = positiveParallaxMas(a);
-  if (plxMas === null || a.astrometryVia === 'unresolved') return null;
-  const u = directionAtEpoch(
-    { raDeg: a.raDeg, decDeg: a.decDeg }, { pmRaMasyr: a.pmraMasyr, pmDecMasyr: a.pmdecMasyr }, a.refEpoch, CATALOG_SCENE_EPOCH,
-  );
-  const distPc = 1000.0 / plxMas;
+function positionAt(u: UnitVector, distPc: number): ScenePosition {
   return { xPc: u.x * distPc, yPc: u.y * distPc, zPc: u.z * distPc, distPc };
 }
 
@@ -52,86 +48,67 @@ export function wdsYearToJd(year: number | null): number | null {
   return year === null ? null : jdOfJulianYear(year);
 }
 
-interface Placement {
+interface PlacedPosition {
   readonly position: ScenePosition | null;
   readonly astrometryVia: AstrometryVia;
 }
 
-/** The component's own position, else its system's: README.md#system-inherited-positions */
-function place(own: ScenePosition | null, ownVia: AstrometryVia, systemAnchor: ScenePosition | null): Placement {
-  if (own !== null) return { position: own, astrometryVia: ownVia };
-  if (systemAnchor !== null) return { position: systemAnchor, astrometryVia: 'system_inherited' };
-  return { position: null, astrometryVia: ownVia };
+/** README.md#where-a-component-is-drawn: along its own direction where it measured a parallax, else its group's primary's. */
+export function place(a: ComponentAstrometry, placement: Pick<ComponentPlacement, 'distPc' | 'direction'> | null): PlacedPosition {
+  if (placement === null) return { position: null, astrometryVia: a.astrometryVia };
+  if (a.astrometryVia !== 'unresolved' && measuredParallax(a) !== null) return { position: positionAt(sceneDirection(a), placement.distPc), astrometryVia: a.astrometryVia };
+  return { position: positionAt(placement.direction, placement.distPc), astrometryVia: 'system_inherited' };
 }
 
 function positionFields(p: ScenePosition | null): Pick<MultiplesRecord, 'x_pc' | 'y_pc' | 'z_pc' | 'distPc'> {
   return { x_pc: p?.xPc ?? null, y_pc: p?.yPc ?? null, z_pc: p?.zPc ?? null, distPc: p?.distPc ?? null };
 }
 
-/** The pair partner's binding, which gates the Gaia-photometry path: README.md#gaia-photometry */
-interface Partner {
-  readonly gaiaSourceId: string | null;
-  readonly hasAthyg: boolean;
-}
-
 /** One side of a pair, its lookups made once. */
 interface PairSide {
   readonly c: ResolvedComponent;
-  readonly astrometry: ComponentAstrometry;
-  readonly own: ScenePosition | null;
-  readonly athyg: AthygRow | null;
+  readonly placed: PlacedPosition;
+  readonly keys: PhotometryKeys;
+  readonly spectral: ResolvedSpect;
 }
 
-function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, indices: IdentifierIndices): PairSide {
-  return { c, astrometry, own: positionPc(astrometry), athyg: athygRowFor(c, indices) };
+function pairSide(c: ResolvedComponent, astrometry: ComponentAstrometry, placement: ComponentPlacement | null, { indices, letters }: PairRowsContext): PairSide {
+  return { c, placed: place(astrometry, placement), keys: photometryKeys(c, indices), spectral: resolveSpect(c, letters, indices) };
 }
 
 type ComponentFields = Pick<
   MultiplesRecordFields,
-  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect' | 'name'
-  | 'source' | 'astrometryVia' | 'spectVia' | 'photometryVia'
+  'comp' | 'hd' | 'x_pc' | 'y_pc' | 'z_pc' | 'distPc' | 'absmag' | 'ci' | 'spect'
+  | 'astrometryVia' | 'spectVia' | 'photometryVia'
 > & GaiaFields & HipFields;
 
-/** `primaryAthyg` is null on the primary's own row. */
+/** `primary` is null on the primary's own row. */
 function componentFields(
-  wdsId: string, { c, astrometry, own, athyg }: PairSide, systemAnchor: ScenePosition | null,
-  primaryAthyg: AthygRow | null, isPrimary: boolean, partner: Partner, indices: IdentifierIndices,
+  side: PairSide, primary: PairSide | null, { indices }: PairRowsContext,
 ): ComponentFields {
-  const { position, astrometryVia } = place(own, astrometry.astrometryVia, systemAnchor);
-  const { spect, spectVia } = resolveSpect(wdsId, c.component, athyg, indices);
-  let absmag = athyg?.absmag ?? null;
-  let ci = athyg?.ci ?? null;
-  let photometryVia: PhotometryVia = athyg === null ? 'none'
-    : isPrimary || athyg !== primaryAthyg ? 'athyg_own' : 'athyg_system_inherited';
-  const gaiaSourceId = valueOf(c.gaia);
-  const sharesAthygPartnerSource = partner.hasAthyg && partner.gaiaSourceId !== null && partner.gaiaSourceId === gaiaSourceId;
-  if (athyg === null && astrometryVia === 'gaia_5p' && gaiaSourceId !== null && !sharesAthygPartnerSource) {
-    const gaia = indices.srcToAstrometry.get(gaiaSourceId);
-    const derived = gaia === undefined ? null : gaiaPhotometryAbsmagCi(gaia);
-    if (derived !== null) {
-      ({ absmag, ci } = derived);
-      photometryVia = 'gaia_photometry';
-    }
-  }
+  const { c, placed: { position, astrometryVia } } = side;
+  const { spect, spectVia } = side.spectral;
   return {
-    comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: athyg?.hd ?? c.hd, ...positionFields(position),
-    absmag, ci, spect, name: athyg?.proper ?? '', source: athyg === null ? 'wds' : 'athyg',
-    astrometryVia, spectVia, photometryVia,
+    comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
+    ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
+    spect, astrometryVia, spectVia,
   };
 }
 
-type OrbitFields = Pick<MultiplesRecord, 'pDays' | 'tJd' | 'e' | 'aAU' | 'iRad' | 'omegaRad' | 'OmegaRad' | 'q' | 'aVia'>;
+type OrbitFields = Pick<MultiplesRecord, 'pDays' | 'tJd' | 'e' | 'aAU' | 'iRad' | 'omegaRad' | 'OmegaRad' | 'q' | 'qVia' | 'aVia'>;
 
 const NO_ORBIT_FIELDS: OrbitFields = {
-  pDays: null, tJd: null, e: null, aAU: null, iRad: null, omegaRad: null, OmegaRad: null, q: null, aVia: 'none',
+  pDays: null, tJd: null, e: null, aAU: null, iRad: null, omegaRad: null, OmegaRad: null, q: null, qVia: 'none', aVia: 'none',
 };
 
 /** A component's spectral-type mass as Stage 6 read it, and what became of it. */
 export interface MassRead {
   readonly mass: SpectralMass;
-  /** Read for the q backfill: `fed` when both sides had a mass, so q came from them. */
+  /** The type it was read off; empty for none. */
+  readonly spect: string;
+  /** Read for q: `fed` when q came from the two types, null when a source ranked ahead of them answered. */
   readonly q: 'fed' | 'unfed' | null;
-  /** Read for a Kepler a that was written: `default` when the primary mass default stood in. */
+  /** Read for a Kepler a that was written: null when q's own source gave the primary's mass, `default` when nothing did. */
   readonly a: 'fed' | 'default' | null;
 }
 
@@ -148,45 +125,41 @@ export interface PairOrbitFields {
   readonly masses: PairMassReads;
 }
 
-/** The orbit's elements, q backfilled from both spectral types, then — on
- *  the estimated-element routes only — q and a circular ω backstopped, and a
- *  Kepler a there or where Stage 4 withheld an overweight one:
+/** The orbit's elements, q from `resolveMassRatio`, then — on the
+ *  estimated-element routes only — a circular ω backstopped, and a Kepler a
+ *  there or where Stage 4 withheld an overweight one:
  *  README.md#what-each-column-carries */
-export function orbitFields(orbit: PairOrbit, primarySpect: string, secondarySpect: string): PairOrbitFields {
+export function orbitFields(orbit: PairOrbit, evidence: PairMassEvidence): PairOrbitFields {
   if (orbit.orbitVia === 'none') return { fields: NO_ORBIT_FIELDS, masses: NO_MASS_READS };
   const el = orbit.elements;
   const estimated = ORBIT_VIA_PROPERTIES[orbit.orbitVia].estimatedElements;
-  const primaryMass = spectralMass(primarySpect);
-  const secondaryMass = spectralMass(secondarySpect);
-  let qUse: MassRead['q'] = null;
+  const primaryMass = spectralMass(evidence.primaryType.spect);
+  const ratio = resolveMassRatio(el.q, evidence, estimated ? UNKNOWN_COMPANION_MASS_RATIO_Q : null);
+  const { q } = ratio;
   let aUse: MassRead['a'] = null;
-  let q = el.q;
-  if (q === null) {
-    q = massRatio(primaryMass, secondaryMass);
-    qUse = q === null ? 'unfed' : 'fed';
-  }
   let omegaRad = el.periastronRad;
   const aWithheld = el.a?.kind === 'withheld_overweight';
   let aAU = measuredAu(el);
   let aVia: MultiplesRecord['aVia'] = aAU === null ? 'none' : 'catalog';
-  if (estimated) {
-    q ??= UNKNOWN_COMPANION_MASS_RATIO_Q;
-    if (omegaRad === null && el.e === 0) omegaRad = CIRCULAR_ORBIT_OMEGA_RAD;
-  }
+  if (estimated && omegaRad === null && el.e === 0) omegaRad = CIRCULAR_ORBIT_OMEGA_RAD;
   if ((estimated || aWithheld) && aAU === null && el.pDays !== null && q !== null) {
-    const own = massOf(primaryMass);
-    const kepler = keplerSemimajorAxisAu(el.pDays, (own ?? DEFAULT_PRIMARY_MASS_MSUN) / (1.0 - q));
+    const typeMsun = ratio.primaryMsun === null ? massOf(primaryMass) : null;
+    const kepler = keplerSemimajorAxisAu(el.pDays, (ratio.primaryMsun ?? typeMsun ?? DEFAULT_PRIMARY_MASS_MSUN) / (1.0 - q));
     if (kepler !== null) {
       aAU = kepler;
       aVia = 'kepler_mass_estimate';
-      aUse = own === null ? 'default' : 'fed';
+      if (ratio.types === 'fed' || typeMsun !== null) aUse = 'fed';
+      else if (ratio.primaryMsun === null) aUse = 'default';
     }
   }
-  const read = (mass: SpectralMass, uses: Pick<MassRead, 'q' | 'a'>): MassRead | null =>
-    (uses.q === null && uses.a === null ? null : { mass, ...uses });
+  const read = (mass: SpectralMass, spect: string, uses: Pick<MassRead, 'q' | 'a'>): MassRead | null =>
+    (uses.q === null && uses.a === null ? null : { mass, spect, ...uses });
   return {
-    fields: { pDays: el.pDays, tJd: el.tJd, e: el.e, aAU, iRad: el.iRad, omegaRad, OmegaRad: el.nodeRad, q, aVia },
-    masses: { primary: read(primaryMass, { q: qUse, a: aUse }), secondary: read(secondaryMass, { q: qUse, a: null }) },
+    fields: { pDays: el.pDays, tJd: el.tJd, e: el.e, aAU, iRad: el.iRad, omegaRad, OmegaRad: el.nodeRad, q, qVia: ratio.via, aVia },
+    masses: {
+      primary: read(primaryMass, evidence.primaryType.spect, { q: ratio.types, a: aUse }),
+      secondary: read(spectralMass(evidence.secondaryType.spect), evidence.secondaryType.spect, { q: ratio.types, a: null }),
+    },
   };
 }
 
@@ -209,8 +182,16 @@ function anchorFields(
 }
 
 export interface PairRowsContext {
-  readonly indices: IdentifierIndices;
+  readonly indices: LitIndices;
   readonly anchors: AnchorOffsets;
+  /** Each system's Gaia sources and the components holding them. */
+  readonly letters: SourceLetters;
+}
+
+export interface StandaloneContext extends PairRowsContext {
+  readonly closestCompanion: ReadonlyMap<string, number>;
+  readonly placement: SystemPlacement;
+  readonly bailerJones: BailerJonesIndex;
 }
 
 export interface PairRows {
@@ -220,24 +201,26 @@ export interface PairRows {
   readonly masses: PairMassReads;
 }
 
-/** A kept pair's two records; null when neither side nor the system has a position. */
+/** A kept pair's two records; null when neither side is placed. */
 export function pairRows(
-  p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit, systemAnchor: ScenePosition | null, ctx: PairRowsContext,
+  p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit,
+  at: PairSides, ctx: PairRowsContext,
 ): PairRows | null {
   const { indices, anchors } = ctx;
-  const ps = pairSide(p.primary, astrometry.primary, indices);
-  const ss = pairSide(p.secondary, astrometry.secondary, indices);
-  if (systemAnchor === null && ps.own === null && ss.own === null) return null;
+  const ps = pairSide(p.primary, astrometry.primary, at.primary, ctx);
+  const ss = pairSide(p.secondary, astrometry.secondary, at.secondary, ctx);
+  if (ps.placed.position === null && ss.placed.position === null) return null;
   const { wdsId } = p.pair;
-  const pri = componentFields(wdsId, ps, systemAnchor, null, true, {
-    gaiaSourceId: valueOf(p.secondary.gaia), hasAthyg: ss.athyg !== null,
-  }, indices);
-  const sec = componentFields(wdsId, ss, systemAnchor, ps.athyg, false, {
-    gaiaSourceId: valueOf(p.primary.gaia), hasAthyg: ps.athyg !== null,
-  }, indices);
+  const pri = componentFields(ps, null, ctx);
+  const sec = componentFields(ss, ps, ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
-  const { fields, masses } = orbitFields(orbit, pri.spect, sec.spect);
+  const { fields, masses } = orbitFields(orbit, {
+    primaryType: ps.spectral.massType, secondaryType: ss.spectral.massType, distPc: pri.distPc, mags,
+    ...mscMassEvidence(indices.msc.massesBySystem.get(wdsId), {
+      primary: p.primary.component, secondary: sTok, pDays: orbit.orbitVia === 'none' ? null : orbit.elements.pDays,
+    }),
+  });
   const shared = {
     systemId: pairSystemId(p.pair),
     regime: ORBIT_VIA_PROPERTIES[orbit.orbitVia].regime,
@@ -257,17 +240,20 @@ export function pairRows(
 
 /** A SIMBAD-known component no kept pair emitted: `-_<comp>` system id, no orbit, no pair geometry. */
 export function standaloneRow(
-  xid: SimbadWdsXid, systemAnchor: ScenePosition | null, indices: IdentifierIndices, anchors: AnchorOffsets,
+  xid: SimbadWdsXid, { indices, anchors, letters, closestCompanion, placement, bailerJones }: StandaloneContext,
 ): MultiplesRecord {
-  const gaia = xid.gaiaSourceId === null ? undefined : indices.srcToAstrometry.get(xid.gaiaSourceId);
-  const own = gaia === undefined ? null : positionPc(fromGaia(gaia, 'gaia_5p'));
-  const { position, astrometryVia } = place(own, gaia === undefined ? 'unresolved' : 'gaia_5p', systemAnchor);
-  const { spect, spectVia } = resolveSpect(xid.wdsId, xid.component, null, indices);
+  const ids: RoutedIdentifiers = {
+    gaia: xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid'),
+    hip: xid.hip === null ? null : { value: xid.hip, origin: OWN },
+  };
+  const astrometry = routeAstrometry(ids, xid.gaiaSourceId === null ? null : closestCompanion.get(xid.gaiaSourceId) ?? null, indices);
+  const { position, astrometryVia } = place(astrometry, standalonePlacement(placement, xid, astrometry, bailerJones));
+  const { spect, spectVia } = resolveSpect({ ...ids, wdsId: xid.wdsId, component: xid.component }, letters, indices);
   return {
-    systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: null,
-    ...hipFields(xid.hip === null ? null : { value: xid.hip, origin: OWN }),
-    ...gaiaFields(xid.gaiaSourceId === null ? null : ownGaia(xid.gaiaSourceId, 'simbad_xid')),
-    ...positionFields(position), absmag: null, ci: null, spect, name: xid.simbadMainId, source: 'simbad', regime: 0,
+    systemId: `${xid.wdsId}-_${xid.component}`, comp: xid.component, hd: componentHd(ids, indices),
+    ...hipFields(ids.hip),
+    ...gaiaFields(ids.gaia),
+    ...positionFields(position), absmag: null, ci: null, spect, regime: 0,
     astrometryVia, orbitVia: 'none', spectVia, photometryVia: 'none', orbitRole: 'standalone',
     ...NO_ORBIT_FIELDS,
     sepArcsec: null, paDeg: null, sepPaEpochJd: null, dmag: null, magPri: null, magSec: null,

@@ -5,7 +5,7 @@ import type { FileHashes } from '../util/build-stamp';
 import { emitArtifacts } from '../util/emit-artifacts';
 import { syntheticGaiaBridges } from '../sid/sid-pure';
 import { loadStoredEdges } from '../sid/stored-edges';
-import { parkedRefusals } from './companions/identity/parked-refusals';
+import { refusalIndex } from './companions/identity/refusal-index';
 import { readMultiplesTsv } from './companions/multiples-row';
 import { avSolToStar } from './distance/dust/dust-deextinction-pure';
 import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
@@ -38,21 +38,21 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
   const { walked, ...walk } = walkStage(inputs, inputHashes);
   const multiplesRows = readMultiplesTsv();
   const synthGaiaBridges = syntheticGaiaBridges(loadStoredEdges());
-  const { named, ...naming } = namingStage(walked, multiplesRows, inputs, inputHashes);
+  const { named, ...naming } = namingStage(walked, multiplesRows, inputs.dustGrid, inputHashes);
   const { promoted, ...promotion } = promotionStage(named, multiplesRows, {
     conAssignment: inputs.conAssignment,
     dustGrid: inputs.dustGrid,
-    parked: parkedRefusals(walk.stats.parked),
+    refusals: refusalIndex(walk.stats.refused),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
     synthGaiaBridges,
     deferred: walk.stats.deferred,
   }, walk.manifestFounded, naming.coherenceVerdicts);
   const { sorted, sortedKey } = sortByApparentV(promoted, (s) => avSolToStar(inputs.dustGrid, s.x, s.y, s.z));
   const { records, ...passes } = sortedPasses(sorted, {
-    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, anchorMoved: promotion.anchorMoved,
+    multiplesRows, synthGaiaBridges, simbadSpectral: inputs.simbadSpectral, movedRecords: promotion.movedRecords,
     stepInputs: inputHashes,
   });
-  const ownErrors = ownDistanceErrors(records, inputs.directions);
+  const ownErrors = ownDistanceErrors(records, { ...inputs.directions, gliese: inputs.gliese });
   return {
     walk, naming, promotion, sorted: records, sortedKey, passes, multiplesRows, ownDistanceErrors: ownErrors,
     apsisMap: inputs.apsisMap,

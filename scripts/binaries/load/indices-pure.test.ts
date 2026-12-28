@@ -6,11 +6,16 @@ import { buildIndices, parseCcdmIndex, scrubAthygGaia, type IndexInputs } from '
 import { FIXTURE, athygRow, gaia5pRow } from './load-fixture';
 import type { AthygRow } from './athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { emptyGlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import { astrometryMap } from '../resolve/resolve-fixture';
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
-    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), tycToGaia: new Map(), srcToNss: new Map(),
-    srcToAstrometry: new Map(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
+    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() },
+    tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+    tycToGaia: new Map(), srcToNss: new Map(),
+    srcToAstrometry: new Map(), excludedSources: new Set(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(), athygGaiaMagRejected: [],
     msc: buildMscLookup([], [], []),
     ...over,
@@ -18,7 +23,7 @@ function indices(over: Partial<IndexInputs> = {}) {
 }
 
 function withGate(athyg: AthygRow[], hipToGaia: Map<number, string>, astrometry: GaiaAstrometryRow[]) {
-  const srcToAstrometry = new Map(astrometry.map((r) => [r.ref.row, r]));
+  const srcToAstrometry = astrometryMap(astrometry);
   const scrubbed = scrubAthygGaia(athyg, srcToAstrometry);
   return { scrubbed, idx: indices({ athyg: scrubbed.rows, hipToGaia, srcToAstrometry, athygGaiaMagRejected: scrubbed.rejected }) };
 }
@@ -36,19 +41,6 @@ describe('buildIndices', () => {
       [7, { letter: 'A', offset: null, match: null }],
       [9, { letter: 'A', offset: null, match: null }],
     ]);
-  });
-
-  it('builds the three AT-HYG views', () => {
-    const idx = indices({
-      athyg: [
-        athygRow({ hip: 1, tyc: '100-1-1', gaia: '111' }),
-        athygRow({ hip: 2, gaia: '222' }),
-        athygRow({ tyc: '200-2-1' }),
-      ],
-    });
-    expect([...idx.hipToAthyg.keys()]).toEqual([1, 2]);
-    expect([...idx.tycToAthyg.keys()]).toEqual(['100-1-1', '200-2-1']);
-    expect([...idx.srcToAthyg.keys()]).toEqual(['111', '222']);
   });
 
   it('inverts the HIP cross-walk, a shared source keeping its first HIP', () => {
@@ -101,8 +93,6 @@ describe('the magnitude gate on HIP-anchored Gaia bindings', () => {
       [athygRow({ hip: 71681, gaia: '587', vMag: 1.35 })], new Map(), [gaia5pRow({ sourceId: '587', gMag: 20.95 })],
     );
     expect(scrubbed.rows[0].gaia).toBeNull();
-    expect(idx.srcToAthyg.has('587')).toBe(false);
     expect(idx.athygGaiaMagRejected).toEqual([{ hip: 71681, sourceId: '587' }]);
-    expect(idx.hipToAthyg.has(71681)).toBe(true);
   });
 });

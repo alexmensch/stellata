@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
-import { invariantCheck, invariantViolations } from '../../lineage/lineage-invariant-pure';
+import { invariantCheck, invariantViolations } from '../../lineage/invariants/lineage-invariant-pure';
 import {
   foldStageLines, paramsOf, sortLineageLines, stageLineageLine, stageLineageText, type LineageLine,
 } from '../../lineage/lineage-row-pure';
@@ -72,7 +72,7 @@ describe('promotionDecision', () => {
   it('writes a no-light mint\'s one brightness facet, and no colour or dust row', () => {
     expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: true })
       .map((r) => r.code)).toEqual([
-      'promotion.minted.synthetic', 'promotion.brightness.no-light', 'promotion.constellation.split-from-anchor',
+      'promotion.minted.synthetic', 'promotion.brightness.unlit', 'promotion.constellation.split-from-anchor',
     ]);
   });
 

@@ -124,7 +124,7 @@ count the magnitude rows that are still some primaries row's unshipped
 candidate, by why it was not shipped. Each such row's lineage code is
 `admit.magnitude.<reason>`, citing the proposing row's origin, and
 `MEMBERSHIP_INVARIANTS` fails the build on any `admit.magnitude.withheld` row
-([Invariants](../../lineage/README.md#invariants)). A derived source a
+([Invariants](../../lineage/invariants/README.md)). A derived source a
 `pair_component` disposition declines counts as `component`, since the review
 names it the other star of the pair (44 Boo A's derivation reaching i Boo B);
 any other disposition that declines it leaves it `withheld`, which fails.

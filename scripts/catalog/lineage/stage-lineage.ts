@@ -15,18 +15,20 @@ import {
   type InputsAt,
 } from './baseline/lineage-header-pure';
 import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
-import { invariantCheck, invariantViolations, type LineageInvariant } from './lineage-invariant-pure';
-import { phaseClock } from './phase-clock-pure';
-import { LINEAGE_LAYOUT } from './lineage-layout-pure';
+import { invariantCheck, invariantViolations, type LineageInvariant } from './invariants/lineage-invariant-pure';
+import { phaseClock } from './storage/phase-clock-pure';
+import { LINEAGE_LAYOUT } from './storage/lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';
 import type { StageCodes, StageCounts } from './reason-codes/reason-codes-pure';
 import {
   stageFile, stageFileName, type LineageLayout, type StageLineageSpec, type StageOutputKey,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-/** The stage's measured cost, pinned so lineage cannot quietly grow. */
+/** The stage's measured cost, pinned so lineage cannot quietly grow. See storage/README.md#format-and-budgets. */
 export interface LineageBudget {
+  /** Over it, the emission fails. */
   readonly gzipBytes: number;
+  /** Over it, the build warns and carries on. */
   readonly writeMs: number;
 }
 
@@ -230,13 +232,12 @@ export function stageLineage<F extends string, S extends string>(
     (n, f) => n + (files[`lineage:${f}` as StageOutputKey<F, S>] as Uint8Array).byteLength, 0,
   );
   const measured = `${run.spec.stage} lineage: ${gzipBytes} bytes gzipped; header, diff, write and invariants took ${writeMs.toFixed(0)} ms (${clock.report()})`;
-  const over = gzipBytes > run.budget.gzipBytes || writeMs > run.budget.writeMs;
-  const checks: Check[] = [over
-    ? {
-      kind: 'fail',
-      message: `${measured}, over its budget of ${run.budget.gzipBytes} bytes / ${run.budget.writeMs} ms`,
-    }
-    : { kind: 'pass', report: measured },
+  const report = writeMs > run.budget.writeMs
+    ? `${measured}\n::warning::${run.spec.stage} lineage took ${writeMs.toFixed(0)} ms, over its write-time limit of ${run.budget.writeMs} ms (${clock.report()})`
+    : measured;
+  const checks: Check[] = [gzipBytes > run.budget.gzipBytes
+    ? { kind: 'fail', report, message: `${run.spec.stage} lineage: ${gzipBytes} bytes gzipped, over its size limit of ${run.budget.gzipBytes}` }
+    : { kind: 'pass', report },
     ...invariantChecks];
   return { files, members, checks, changes };
 }

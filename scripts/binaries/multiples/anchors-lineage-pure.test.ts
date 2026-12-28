@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { invariantViolations } from '../../catalog/lineage/lineage-invariant-pure';
+import { judged } from '../optical/evidence-fixture';
+import { invariantViolations } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { sortLineageLines, stageLineageText } from '../../catalog/lineage/lineage-row-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import type { DecomposedPair } from '../resolve/components-pure';
+import { mscLookup } from '../load/load-fixture';
 import { decomposed } from '../resolve/resolve-fixture';
 import { anchorBindings } from './anchor-binding-pure';
 import { computeAnchorOffsets } from './anchor-offsets-pure';
@@ -17,9 +19,7 @@ function pair(wdsId: string, components: string, rho: number | null, primary: ty
 }
 
 function anchors(pairs: readonly DecomposedPair[]) {
-  const offsets = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, 'wds_notes_kept'])), {
-    orbitsByPair: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0, pairMags: new Map(),
-  });
+  const offsets = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, judged('wds_flag_kept')])), mscLookup());
   return anchorBindings(offsets, pairs);
 }
 

@@ -10,7 +10,7 @@ import { headCommit } from '../../util/git-provenance';
 import { REPO_ROOT } from '../../util/paths';
 import { judgeBaseline, type BaselineContext, type StageProvenance } from './baseline/lineage-header-pure';
 import { baselineMembers, readLineage, readStageHeader, stageEmission } from './lineage-io';
-import { lineageInvariant, NO_EXCEPTIONS } from './lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS } from './invariants/lineage-invariant-pure';
 import { paramsText, stageLineageLine, stageLineageText } from './lineage-row-pure';
 import { countedStageLineage, inputsAtFrom, stageLineage, upstreamLineage } from './stage-lineage';
 import { outcomeCode, stageCodes } from './reason-codes/reason-codes-pure';
@@ -148,6 +148,25 @@ describe('stage rotation', () => {
     expect(() => emitArtifacts({ outputs, files: emission.files, members: emission.members, checks: emission.checks }))
       .toThrow(EmissionRefused);
     expect(snapshot()).toEqual(before);
+  });
+
+  it.each([
+    { over: 'neither limit', budget: { gzipBytes: 1e9, writeMs: 1e9 }, kind: 'pass', warns: false },
+    { over: 'the write-time limit', budget: { gzipBytes: 1e9, writeMs: 0 }, kind: 'pass', warns: true },
+    { over: 'the size limit', budget: { gzipBytes: 0, writeMs: 1e9 }, kind: 'fail', warns: false },
+    { over: 'both limits', budget: { gzipBytes: 0, writeMs: 0 }, kind: 'fail', warns: true },
+  ])('a stage over $over: $kind, slow-write warning $warns', ({ budget, kind, warns }) => {
+    const { checks } = stageLineage({
+      layout, spec: SPEC, inputs: {}, diffed: 'demo', lines: () => [],
+      render: () => ({ demo: text('one'), identity: text('id-one') }),
+      joins: () => [], budget, invariants: [], argv: [],
+    });
+    expect(checks.map((c) => c.kind)).toEqual([kind]);
+    const reported = checks.flatMap((c) => (c.kind === 'refresh' ? [] : [c.report ?? ''])).join('\n').split('\n');
+    const warnings = reported.filter((line) => line.startsWith('::warning::demo lineage took '));
+    expect(warnings.map((w) => w.includes('over its write-time limit of 0 ms'))).toEqual(warns ? [true] : []);
+    const failures = checks.flatMap((c) => (c.kind === 'fail' ? [c.message] : []));
+    expect(failures.map((m) => m.endsWith('over its size limit of 0'))).toEqual(kind === 'fail' ? [true] : []);
   });
 
   it('a counted stage hands back its count block, folded from the lines it wrote', () => {

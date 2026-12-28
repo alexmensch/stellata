@@ -3,7 +3,8 @@
 `build:binaries`: how WDS pairs cross-match against ORB6 + the membership
 manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
 astrometry, the magnitude pull) + SIMBAD WDS cross-IDs + SIMBAD
-per-component spectra + Tokovinin's Multiple Star Catalog (MSC) to produce
+per-component spectra + Tokovinin's Multiple Star Catalog (MSC) +
+[El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide binaries to produce
 `data/binaries/multiples.tsv`, and how `build:binaries-runtime` turns that
 into `public/binaries.bin`. The science of *why* the choices are made (Gaia
 DR3 parallax bias, NSS detectability regimes, HIP2 long-baseline
@@ -24,13 +25,13 @@ stage's in its own subfolder's README.
   `scripts/catalog/validate/README.md` — the harness localises which
   stage produced the wrong value before you read any stage.
 - You're extending the multi-star pipeline — adding a new astrometry
-  route, a new optical-pair filter tier, or a new SIMBAD-anchored
+  route, a new physical-or-optical witness, or a new SIMBAD-anchored
   cross-ID side-file.
 
 ## The stages
 
-Seven stages in a strictly linear chain — stage N consumes every earlier
-one — each a subfolder with its README carrying what its tiers decide and
+Seven stages, stage N consuming every earlier one — Stages 4 and 5 run
+round by round with the system placement between them and Stage 6 — each a subfolder with its README carrying what its tiers decide and
 why:
 
 1. [`load/`](load/README.md) — every reference catalogue read, the
@@ -44,6 +45,8 @@ why:
    route, and the Gaia NSS inner pairs.
 4. [`orbits/`](orbits/README.md) — each pair's orbit from ORB6, Gaia NSS or
    the MSC.
+   [`placement/`](placement/README.md) — each system's distance, off the
+   pairs Stage 5 keeps, read by Stages 4, 5 and 6.
 5. [`optical/`](optical/README.md) — each pair physical or optical; the
    masses its escape-velocity gate reads are [`masses/`](masses/README.md).
 6. [`multiples/`](multiples/README.md) — the `multiples.tsv` records
@@ -71,6 +74,8 @@ scripts/binaries/
                                   astrometry
                                   (astrometry/README.md#astrometry-lineage),
                                   orbits (orbits/README.md#orbits-lineage),
+                                  system-placement
+                                  (placement/README.md#system-placement-lineage),
                                   pairs (#pairs-lineage), anchors
                                   (multiples/README.md#anchors-lineage)
                                   and masses
@@ -85,6 +90,14 @@ scripts/binaries/
                                   byte, and runs the spot-check
                                   (pnpm run test:spotcheck,
                                   resolve/README.md#the-spot-check).
+  build-binaries-nss-tie-order    The stages again with each Gaia NSS
+    .test.ts                      source's solutions reversed: multiples.tsv
+                                  must not move. Its own file because two
+                                  full runs in one worker exceed Node's
+                                  4 GiB default heap.
+  build-binaries-inputs-fixture   Test-only: BUILD_BINARIES_INPUTS, every
+    .ts                           committed input a full run reads, which
+                                  both suites skip without.
   binaries-outputs.ts             BINARIES_LINEAGE, the lineage stages it
                                   writes, and BINARIES_OUTPUTS, its
                                   declaration, derived from that list.
@@ -96,12 +109,15 @@ scripts/binaries/
   load/ resolve/ astrometry/      Stages 1-7, one folder each (#the-stages).
   orbits/ optical/ multiples/
   counts/
+  placement/                      One distance per group of stars that
+                                  belong together. Own README.
   components/                     What one component reads about itself:
-                                  its AT-HYG row, its spectral type and
-                                  spect_via. Own README.
+                                  its spectral type and spect_via, its
+                                  HD and its light. Own README.
   masses/                         A component's mass from its spectral
-                                  type, and each pair's total mass, which
-                                  Stage 5 reads. Own README.
+                                  type, each pair's total mass, which
+                                  Stage 5 reads, and each orbit's mass
+                                  ratio, which Stage 6 reads. Own README.
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,
@@ -200,7 +216,8 @@ scripts/binaries/
                                   (#runtime-side-artifact).
   pairs-pure.ts (+ test)          The pair model: pairs joined from the
                                   rows (a system with a role missing or
-                                  doubled, or no WDS id, throws), parents by
+                                  doubled, or no WDS id, throws; a companion's
+                                  copy of another star's id left out), parents by
                                   component-letter prefix, the
                                   outer-before-inner walk. Read by the
                                   writer and by the catalogue's pair
@@ -249,7 +266,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 1. **Binary-system pipeline** (`build-binaries.ts`). Reads WDS + ORB6 +
    the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
    (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
-   cross-IDs + SIMBAD per-component spectra + the MSC. Emits
+   cross-IDs + SIMBAD per-component spectra + the MSC + El-Badry 2021's
+   wide binaries + the Bailer-Jones posteriors. Emits
    `data/binaries/multiples.tsv` — two rows per kept physical pair, plus
    standalone rows for SIMBAD-known WDS components the pair walk didn't
    reach — with the binding-integrity verdicts
@@ -263,6 +281,8 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    (`build/lineage/astrometry.tsv.gz`, [Astrometry lineage](astrometry/README.md#astrometry-lineage)),
    Stage 4's orbit source and passed-over candidates per pair as the `orbits`
    stage (`build/lineage/orbits.tsv.gz`, [Orbits lineage](orbits/README.md#orbits-lineage)),
+   each system's distance as the `system-placement` stage
+   (`build/lineage/system-placement.tsv.gz`, [System-placement lineage](placement/README.md#system-placement-lineage)),
    every pair row's fate as
    the `pairs` stage (`build/lineage/pairs.tsv.gz`, [Pairs lineage](#pairs-lineage)),
    Stage 6's anchor per system as the `anchors` stage
@@ -284,7 +304,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 
    The seam that consumes this pipeline's output is companion promotion
    — it adds first-class catalog records for the secondary of every
-   physical pair whose identifier isn't already in AT-HYG, so the
+   physical pair the membership manifest holds no record of, so the
    renderer / picker / hover / focus stack picks companions up with zero
    code change. Gates, identifier minting, placement, and the
    field-inheritance contract:
@@ -352,7 +372,7 @@ overlapping on a letter, which the token test cannot call one link
 ## Pairs lineage
 
 `build:binaries` writes every pair row the stages decide as the `pairs`
-lineage stage, after `orbits` in `LINEAGE_STAGES`
+lineage stage, after `system-placement` in `LINEAGE_STAGES`
 ([Record lineage](/scripts/catalog/lineage/README.md#the-pairs-stage)), from
 `pairs-lineage-pure.ts`. A pair founds no record, so its rows are keyed on
 the rows that founded it, the pair's `origin`
@@ -370,30 +390,32 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
-| `pairs.no-position` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row |
+| `pairs.disagree.<decider>-over-<dissenter>` | a pair a strong Stage 5 witness decided against a lower one, beside its verdict row; `params` name every answer heard ([Disagreements](optical/README.md#disagreements)) |
+| `pairs.unplaced` | a pair Stage 5 kept that Stage 6 could not place, beside its optical row; effect `park` |
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
 Gaia source bare and its HIP as `hip:` — the forms trace matches a query on.
-Every code but `pairs.rejected.*` is an outcome with no removal effect. A
-rejected pair's side that no pair Stage 5 kept names, and no
+Every code but `pairs.rejected.*` and `pairs.unplaced` is an outcome with
+no removal effect. A side of such a pair that no
 `multiples.tsv` row composes (`pairSyntheticIds` / `rowSyntheticId`; the
-secondary on its canonical letter), left the file because of the
-rejection, so the stage writes an identity row
+secondary on its canonical letter) left the file because of that
+decision, so the stage writes an identity row
 (`pairs.identity.tsv.gz`, `pairsIdentity`) under the pair's key carrying
 each such side's `synth:` key. SID allocation joins a ledger key that left
-the build to that row and retires it under the rejection's code
+the build to that row and retires it under the rejection's code, or parks it:
+an unplaced pair is still two stars, with no distance this build stands behind,
+and a park outranks a retire
 ([SID events](/scripts/sid/README.md#sid-events)). A side a kept pair still
-ships stays promotion's to decide; a side whose kept pair Stage 6 could not
-place (`pairs.no-position`) has no decision, so its departure fails closed. Its counts fold into the snapshot's
+ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
 
-`PAIRS_LINEAGE_BUDGET` pins 2.7 MB and 3 s, over both files: 167,851 rows
-(2,384,503 bytes gzipped) and 9,878 identity rows (129,025 bytes), 2,513,528
-bytes in 613 ms, 341 ms of it the baseline (2026-11-16). The 3 s is CI's: on
+`PAIRS_LINEAGE_BUDGET` pins 3.0 MB and 3 s, over both files: 166,720 rows
+(2,475,290 bytes gzipped) and 17,789 identity rows (248,860 bytes), 2,724,150
+bytes locally (2026-12-28), a pair with no distance carrying its components'
+identity and a disagreement a row of its own. The 3 s is CI's: on
 the "Catalogue, clouds & Local Group build" job the render phase alone runs
 1.16–1.41 s against ~0.1 s locally, and the stage 1,885–2,311 ms across five
-runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`);
-`stellata-hhaw.66.2` owns the mechanism every stage's time limit moves to.
+runs that rebuilt the binaries (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Runtime-pairs lineage
 
@@ -416,7 +438,7 @@ Every code is an outcome with no removal effect, and the stage writes no
 identity rows. Its counts are the snapshot's `runtime-pairs` stage, beside
 `encode`'s pair flags. `RUNTIME_PAIRS_INVARIANTS` allows a
 `dropped.duplicate-relation` row only for the three rows it names
-([Invariants](/scripts/catalog/lineage/README.md#invariants)): another fails the build
+([Invariants](/scripts/catalog/lineage/invariants/README.md)): another fails the build
 by key, and a fix that clears one fails until it is struck off the list.
 
 `RUNTIME_PAIRS_LINEAGE_BUDGET` pins 175 kB and 1 s: 22,779 rows came to

@@ -38,7 +38,7 @@ scripts/catalog/classic-ids/
                                   evidence tables, and emits the overlay, its
                                   lineage and the two gate queues viewed from
                                   it through emitArtifacts, so a drifted count
-                                  snapshot or a lineage budget overrun lands
+                                  snapshot or an oversized lineage lands
                                   none of them. Runs under the CI heap cap
                                   (../../util/heap-budget/).
   classic-id-overlay-outputs.ts   CLASSIC_ID_OUTPUTS — the overlay, its two
@@ -214,7 +214,7 @@ is a pass either way and only one of the causes is fixable:
 
 | Check | Today | Meaning |
 |---|---|---|
-| `classic-ids.unweighed-no-pulled-row` rows | **none**: a lineage invariant fails the build naming each designation row ([Invariants](../lineage/README.md#invariants)) | gateable sources the pull returned no row for — the request under-covering its candidates; the fault the union exists to prevent. |
+| `classic-ids.unweighed-no-pulled-row` rows | **none**: a lineage invariant fails the build naming each designation row ([Invariants](../lineage/invariants/README.md)) | gateable sources the pull returned no row for — the request under-covering its candidates; the fault the union exists to prevent. |
 | `gateSkippedNullGMag` | <!-- count:classic-id-overlay/gateSkippedNullGMag -->112<!-- /count --> | rows Gaia has, with `phot_g_mean_mag` null. Silently accepted too, and no request can supply it — the residual the gate's reach does not cover. |
 
 `gateableVia` partitions the rows the gate could weigh by which tier supplied

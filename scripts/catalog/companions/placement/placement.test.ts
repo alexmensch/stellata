@@ -22,6 +22,12 @@ describe('resolvePosition', () => {
     expect(east).toHaveProperty('z', expect.closeTo(0, 12));
   });
 
+  it('projects a position-only Gaia row, whose depth is another catalogue\'s', () => {
+    const primary = multiplesRow({ comp: 'A', orbitRole: 'primary', gaiaSourceId: '1' });
+    const own = multiplesRow({ astrometryVia: 'gaia_2p', gaiaSourceId: '2', x_pc: 1, y_pc: 2, z_pc: 3, distPc: 3.74, sepArcsec: 10, paDeg: 0 });
+    expect(resolvePosition(own, primary, ON_EQUATOR)).toMatchObject({ x: 100, y: 0 });
+  });
+
   it('refuses a projection past the tidal limit, and a sub-resolution pair with no renderable orbit', () => {
     expect(resolvePosition(multiplesRow({ sepArcsec: 3600, paDeg: 0 }), null, ANCHOR)).toBe('beyond-tidal');
     expect(resolvePosition(multiplesRow({ sepArcsec: 0 }), null, ANCHOR)).toBeNull();

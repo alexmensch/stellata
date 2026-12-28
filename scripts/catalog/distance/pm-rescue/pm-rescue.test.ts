@@ -11,6 +11,7 @@ import type { CitedProperMotion } from '../../cited-proper-motion';
 import { gaiaAstrometryRow } from '../../sources/gaia-astrometry-fixture';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { tycho2Row as tycho2Fixture } from '../../tycho2-fixture';
+import { GLIESE } from '../../gliese-source';
 import { SIMBAD_VALUES } from '../../simbad/simbad-values-source';
 import { sourceRowRef } from '../../../util/sources/row-ref-pure';
 
@@ -43,7 +44,7 @@ function cited(
 }
 
 const TWO_P = gaiaAstrometryRow({ parallaxMas: null, pmraMasyr: null, pmdecMasyr: null });
-const NOTHING: PmRescueSources = { tycho2: null, cns5: null, simbad: null, gaia: TWO_P };
+const NOTHING: PmRescueSources = { tycho2: null, cns5: null, gliese: null, simbad: null, gaia: TWO_P };
 
 const pmRa = (res: PmRescueResolution): number | null =>
   res.via === 'none' ? null : res.value.pmRaMasyr;
@@ -78,6 +79,17 @@ describe('resolvePmRescue', () => {
     const res = resolvePmRescue({ ...NOTHING, cns5: cited({ pmRaMasyr: 50 }), simbad: cited() });
     expect(res.via).toBe('cns5');
     expect(pmRa(res)).toBe(50);
+  });
+
+  it('ranks V/70A below CNS5 and above SIMBAD, and past a refused CNS5 value', () => {
+    const gliese = { pmRaMasyr: 442.4, pmDecMasyr: -581.9, ref: sourceRowRef(GLIESE, '747A') };
+    expect(resolvePmRescue({ ...NOTHING, gliese, simbad: cited() }).via).toBe('gliese');
+    expect(resolvePmRescue({ ...NOTHING, gliese, cns5: cited() }).via).toBe('cns5');
+    const past = resolvePmRescue({ ...NOTHING, gliese, cns5: cited({ bibcode: GAIA_DR2 }) });
+    expect(past.via).toBe('gliese');
+    expect(pmRa(past)).toBe(442.4);
+    expect(past.refusals).toEqual([{ tier: 'cns5', reason: 'gaia_release', ref: CITED_REF }]);
+    expect(VELOCITY_VIA_BY_PM_RESCUE.gliese).toBe('gliese_pm');
   });
 
   it('skips a Gaia-bibcoded PM on a 2p row rather than laundering it back', () => {

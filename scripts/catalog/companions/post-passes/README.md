@@ -43,7 +43,7 @@ An inner pair's cursor primary (Castor Ba) can carry the system's blended
 identifier — a shared Gaia source, or a shared HIP Gaia later split — so it
 resolves onto a sibling (Castor A) and the secondary bakes there instead of
 on its true parent component (B). The pass re-runs the placement against the
-parent's resolved slot — its synth record first, then `ComponentSlots` for a
+parent's resolved slot (`parentRecordIdx`) — its synth record first, then `ComponentSlots` for a
 parent that kept its own Gaia row — covering both the ρ=0 collocation and a
 measured sep+PA re-projection, and gives the secondary the parent's velocity.
 Position only: naming already resolved, and A_V across the sub-arcsec offset
@@ -76,8 +76,8 @@ while Tier-1/2 offsets are elements-owned.
 
 ## Blend split
 
-A sub-arcsec pair Gaia fit as a single 5p source with neither component in
-AT-HYG (YY Gem = Castor Ca,Cb) surfaces as ≥2 collocated `gaia_photometry`
+A sub-arcsec pair Gaia fit as a single 5p source no manifest record holds
+(YY Gem = Castor Ca,Cb) surfaces as ≥2 collocated `gaia_riello`
 records — the outer-pair row for the source and the inner pair's components —
 each carrying the source's COMBINED `M_V`, so the system renders ~2× too
 bright. The walk groups minted records by their backing Gaia source
@@ -94,7 +94,7 @@ writes `promotion.brightness.blend-split`
 
 ## Anchor flux conservation
 
-A member whose light is embedded in an `athyg_own` anchor's record magnitude
+A member whose light is embedded in a catalogued anchor's record magnitude
 double-counts the flux if minted without dimming the anchor. **Which members
 CAN be in there is set by the catalogue the anchor's V came from, not by
 identifiers.** A printed tier publishes one magnitude per catalogue entry, so
@@ -117,11 +117,10 @@ engineering invariants it rests on, each easy to get wrong:
 #### Observed magnitude
 
 Comes from the anchor's own `absmag` at its own `|xyz|`, never a
-multiples.tsv `dist_pc` — that can predate a distance override the record
-took (HD 64315: 12.7 kpc vs 6.2) or a coherence reposition (σ Ori 328.9 →
-399.8 pc). Coherence moves a record at fixed de-extincted apparent magnitude,
-so a snapped anchor's observed magnitude here is off by its A_V difference
-between the two positions (`stellata-hooj.47.1`). One A_V serves the whole
+multiples.tsv `dist_pc`, which is another system's where a star two systems claim
+was drawn at its closer pair's. A record coherence moved still reproduces the V
+it was measured at
+([Brightness invariance](../../multiplicity/README.md#brightness-invariance)). One A_V serves the whole
 group: the dust grid's voxels are far coarser than even the widest member's
 offset (σ Ori's E at 42″, AR Cas I at 234″).
 
@@ -142,10 +141,8 @@ is not there.
 Reads the ANCHOR RECORD's `vVia` (`anchorMagIsCatalogued`, which also
 refuses a [no-light](/src/catalog-format/record/README.md#no-light-records)
 anchor: it has no light to dim), never a
-multiples.tsv `photometry_via` cell: those freeze at the build that wrote the
-TSV and went stale under the driver swap (ξ UMa's AB row says `none` while
-the record carries a printed `I/239` blend — the exact population needing the
-dim).
+multiples.tsv `photometry_via` cell: that names the V tier of the row's own
+binding, and the record may bind another identifier and so ship another tier's V.
 
 **Members already in the catalog are candidates too**, not only minted ones,
 or an anchor on a printed blend tier keeps the pair's combined light. They

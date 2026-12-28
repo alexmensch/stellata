@@ -9,7 +9,7 @@ export function wdsPair(over: Partial<WdsPair> = {}): WdsPair {
   const fields = {
     wdsId: 'WDS-1', discoverer: 'TST   1', components: 'AB',
     dateLast: 2020, rhoLast: 5.0, thetaLast: 90.0, magPri: 4.0, magSec: 6.0,
-    spectral: '', notes: '    ', precise: { raDeg: 100.0, decDeg: 0.0 },
+    spectral: '', notes: '    ', precise: { raDeg: 100.0, decDeg: 0.0 }, secondaryPm: null,
     nObs: null, dateFirst: null, thetaFirst: null, rhoFirst: null,
     ...over,
   };

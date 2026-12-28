@@ -39,7 +39,7 @@ scripts/binaries/resolve/
     (+ test)                   the assigned letters (#simbads-letters).
   star-value-pure.ts (+ test)  starBinder — bind, inherit, rebind,
                                attachHip — every write to a draft's Gaia
-                               source, HIP and HD, each through the
+                               source and HIP, each through the
                                assignment; dropHip, dropSource.
   assignment/                  The star-to-letter assignment (own README).
   cascade-pure.ts              The tiers: resolveViaOrb6 (ORB6 HIP,
@@ -146,6 +146,9 @@ does. Every tier binds `own`; a rebind by the audit is
 The same-letter smear across a letter's rows copies the origin unchanged:
 one letter is one star, so its binding is its own on every row or inherited
 on every row. A copy names its immediate donor, never the donor's donor.
+`ownValue` reads an identifier only where it is `own`: what a later stage
+looks up through it never follows a copy
+([The HD](../components/README.md#the-hd)).
 
 ## Binding lineage
 
@@ -163,7 +166,7 @@ AT-HYG binding retires with its AT-HYG read (stellata-hooj.17). The counts
 fold into the snapshot's `component-binding` stage ([Composition, not counting](../counts/README.md#composition-not-counting)).
 
 `BINDING_LINEAGE_BUDGET` pins 1.1 MB and 2 s for two rows per component,
-over the stage's <!-- count:build-binaries/multiples_rows_emitted -->52,574<!-- /count --> components.
+over the stage's <!-- count:build-binaries/multiples_rows_emitted -->50,464<!-- /count --> components.
 On 2026-11-16, with the manifest's position tier binding more sources, the
 stage came to 1,000,943 bytes gzipped in 531–585 ms across two runs, neither
 diffing against a baseline. A branch that changes this stage's
@@ -202,15 +205,14 @@ and `contested` label however many components it weighed. The keys keep their
 names in the snapshot's `resolve` block ([Counts](#counts)).
 
 `RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
-for the 4 rows it names, from 2 conflicts ([Invariants](/scripts/catalog/lineage/README.md#invariants)): a
+for the 4 rows it names, from 2 conflicts ([Invariants](/scripts/catalog/lineage/invariants/README.md)): a
 new ambiguous unbinding fails the build by key, and a fix that clears one
 fails until it is struck off the list.
 
 `RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 93,639 rows came to 1,045,173
 bytes gzipped in 306 ms, 151 of it the baseline (2026-12-23). The 3 s is CI's: diffing against a baseline there, the
 diff phase alone takes 1.14–1.62 s and the stage 1,709–2,214 ms across four
-runs (2026-12-13, owner H1 on `stellata-hooj.62.6`); `stellata-hhaw.66.2` owns
-the mechanism every stage's time limit moves to.
+runs (2026-12-13, owner H1 on `stellata-hooj.62.6`).
 
 ## Choices the outputs rest on
 
@@ -272,8 +274,7 @@ takes both.
 
 ## One star value
 
-A component's Gaia source, HIP and the HD ORB6 printed for that HIP are one
-star. `Draft` exposes them read-only; only `star-value-pure.ts` writes them,
+A component's Gaia source and HIP are one star. `Draft` exposes them read-only; only `star-value-pure.ts` writes them,
 so the compiler refuses a pass that would set one apart from the others. Its
 `starBinder` is the one way in:
 
@@ -290,8 +291,8 @@ so the compiler refuses a pass that would set one apart from the others. Its
 - `attachHip` — the HIP whose cross-match is the component's source, held as
   the source is.
 
-Where the audit unbinds a source, a HIP of that star leaves with it, and the
-HD with the HIP (`dropHip`).
+Where the audit unbinds a source, a HIP of that star leaves with it
+(`dropHip`).
 
 ## SIMBAD's letters
 
@@ -382,7 +383,7 @@ match (CCDM sibling pick, predicted-secondary star match) is
 SKIPPED for them — the (ρ, θ) prediction degenerates onto the
 primary's own coordinate, so a nearest-neighbour pick can only
 coin-flip onto a sibling component's identity (1 Equ Ab once bound
-B's HIP 103569 and B's AT-HYG photometry this way). Instead,
+B's HIP 103569, and its light with it, this way). Instead,
 `propagateBlendIdentity` gives a secondary that bound nothing of
 its own a marked copy of the primary's gaia / hip (the AT-HYG row is Stage 3's) — the WDS blend
 convention (Castor CIA 29 lists HIP 36850 on both sides of Aa,Ab) —

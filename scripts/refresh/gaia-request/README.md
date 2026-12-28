@@ -28,8 +28,9 @@ of the frozen dry-run pair.
 - `gaia-request-outputs.ts` — the three `declareOutputs`.
 - `refresh-gaia-{astrometry-catalog,gspc,dr2-neighbourhood}.ts` —
   one entry per step, each building its `Pull` over its request.
-- `gaia-request.test.ts` — replies recorded from ESA on 2026-11-08 for each
-  table's spot rows, and ARI's for the DR2 boolean: each formats to lines of
+- `gaia-request.test.ts` — replies recorded from ESA for each table's spot
+  rows (astrometry on 2026-12-09, GSPC and DR2 on 2026-11-08), and ARI's for
+  the DR2 boolean: each formats to lines of
   the committed table, byte for byte, and passes its spot rows. It also
   holds each committed table in its sort key's order. Replies are inline,
   not files, for the reason [gaia-whole-table/](../gaia-whole-table/README.md)
@@ -42,8 +43,10 @@ Measured on ESA and ARI, which answer the same CSV text but for a BOOLEAN:
 - **Astrometry.** `ra`/`dec` are DOUBLE, `{fixed: 9}`; `parallax`, `pmra`,
   `pmdec` DOUBLE, `{fixed: 4}`; every `*_error`, `ruwe` and `radial_velocity`
   (+ error) REAL, `{fixed: 4, float32: true}`; the three `phot_*_mean_mag`
-  REAL, `{fixed: 6, float32: true}`. `ref_epoch` (`2016.0`) and
-  `ipd_frac_multi_peak` pass through. Every spot row pins `ref_epoch` as the
+  REAL, `{fixed: 6, float32: true}`; `nu_eff_used_in_astrometry` and
+  `pseudocolour` REAL, `{fixed: 4, float32: true}`; `ecl_lat` DOUBLE,
+  `{fixed: 6}`. `ref_epoch` (`2016.0`), `ipd_frac_multi_peak` and
+  `astrometric_params_solved` pass through. Every spot row pins `ref_epoch` as the
   text `2016.0`: a DR4 swap-in moves it to 2017.5, which epoch propagation
   downstream does not assume.
 - **GSPC.** Magnitudes `{fixed: 6, float32: true}`; fluxes `{exp: 6,

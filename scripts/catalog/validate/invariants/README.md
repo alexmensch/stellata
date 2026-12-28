@@ -70,14 +70,19 @@ The rule's test recomputes the rows from `public/` and:
 3. pins the file's row count with `toBe(N)`. A change that removes one
    violation and adds another moves no count but fails on step 1.
 
-A fix only ever strikes rows. A row is added only by a change that widens
-what the rule can see — a deeper pull, new WDS rows, a check extended to a
-case it missed — and that change says so; a widened sweep finding more is new
-coverage, not a regression.
+A fix only ever strikes rows. A row is added only by a change that:
+
+- widens what the rule can see — a deeper pull, new WDS rows, a check
+  extended to a case it missed. A widened sweep finding more is new coverage,
+  not a regression; or
+- moves stars onto better measurements, so a pair crosses its allowance or is
+  newly drawn.
+
+Either way its PR says how many rows it adds and why.
 
 The file is the review surface: a diff to it names every row a change fixed
 or broke. A count says a number moved; the file says which rows moved it,
-which is the reason [Invariants](../../lineage/README.md#invariants) gives
+which is the reason [Invariants](../../lineage/invariants/README.md) gives
 for never pinning a count alone.
 
 **One count per rule.** A pinned non-zero count elsewhere that measures the
@@ -115,7 +120,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->26<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->24<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -205,11 +210,11 @@ listing moves it to a secondary.
     two members' distance difference: d·(sec θ − 1) for the drawn sky angle
     θ (`placementSpreadPc`), the spread between placing a companion on the
     sphere and on the tangent plane at the primary's distance, plus: a secondary
-    with its own parallax gets `COHERENCE_RADIAL_SIGMA` times the pair's
+    with its own parallax gets `RADIAL_SEPARATION_SIGMA` times the pair's
     combined own-parallax distance error (`wds.depth`), read from
     `build/own-distance-errors.tsv`, which `build:catalog` writes for every
     record ([A record's own parallax](../../distance/parallax/README.md#a-records-own-parallax));
-    a primary with none contributes nothing, as in coherence; a secondary
+    a primary with none contributes nothing; a secondary
     with none has no measured depth and gets float32 only
     (`wds.depth-unmeasured`). A pair-end record the file lacks throws.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
@@ -233,13 +238,11 @@ one space velocity, plus orbital motion.
   by more than the errors plus the orbital speed its separation allows.
 - **Reads:** `catalog.bin` (positions, proper motions, radial velocities),
   `multiples.tsv` (membership).
-- **Folds in:** coherence's zero-pins on `anchor-inconsistent` and
-  `anchor-unplaced` stay as tripwires. Coherence's
-  `kept.significant-depth`
-  (<!-- count:build-catalog/coherence.kept.significant-depth -->1,249<!-- /count -->
-  members kept at their own distance) is a
-  tally of a decision, not a violation; its members are the first candidates
-  this count measures.
+- **Folds in:** coherence draws each pair's records at the distance their
+  `multiples.tsv` rows state
+  ([System distance coherence](../../multiplicity/README.md#system-distance-coherence)),
+  so the first candidates this count measures are the parallaxes the placement
+  leaves out (`system-placement.left-out`).
 - **Test bead:** `stellata-hooj.62.7`.
 - **Mechanism beads:** `stellata-hooj.47.3` (one fit-trust verdict per
   source).
@@ -285,7 +288,7 @@ A data pull's request covers every row a consuming stage looks up, so no
 stage meets a missing row it then treats as "not measured".
 
 - **Test:** a zero-pin lineage invariant in each consuming stage
-  ([Invariants](../../lineage/README.md#invariants)), as membership's
+  ([Invariants](../../lineage/invariants/README.md)), as membership's
   `binding.unweighed-no-pulled-row`, classic-IDs' `unweighed-no-pulled-row`
   and placement's `distance.bailer-jones-absent` already are.
 - **Count:** computed, never listed by hand: the pull → reading-step edges

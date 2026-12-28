@@ -19,7 +19,8 @@ repo-relative, so an outputs module passes them as they are.
   queue, the classic-ID overlay and its two gate queues, the two WGSN
   tables and the two WGSN files they are built from, the CDS pulls' tables
   (the four classic-designation cross indexes, Hipparcos' printed
-  photometry and HIP2, Gliese, MSC's three, Tycho-2's two),
+  photometry and HIP2, Gliese, MSC's three, Tycho-2's two, El-Badry 2021's
+  wide binaries),
   `build:binaries`' `multiples.tsv`, the Gaia astrometry request, the three
   whole-table Gaia pulls' tables (HIP and TYC cross-matches, NSS two-body
   orbits), the three request-scoped Gaia pulls' tables (astrometry, GSPC
@@ -48,7 +49,7 @@ repo-relative, so an outputs module passes them as they are.
   audit's verdicts.
 - `lineage-files.ts` — the lineage layout under a build folder
   (`lineage/`, `lineage.previous/`, `lineage-diff/`; `LINEAGE_REPO_LAYOUT`
-  is the checkout's own), each stage's spec (`BINDING_LINEAGE`, `RESOLVE_LINEAGE`, `ASTROMETRY_LINEAGE`, `ORBITS_LINEAGE`, `PAIRS_LINEAGE`, `ANCHORS_LINEAGE`, `MASSES_LINEAGE`, `CLASSIC_IDS_LINEAGE`, `MEMBERSHIP_LINEAGE`,
+  is the checkout's own), each stage's spec (`BINDING_LINEAGE`, `RESOLVE_LINEAGE`, `ASTROMETRY_LINEAGE`, `ORBITS_LINEAGE`, `SYSTEM_PLACEMENT_LINEAGE`, `PAIRS_LINEAGE`, `ANCHORS_LINEAGE`, `MASSES_LINEAGE`, `CLASSIC_IDS_LINEAGE`, `MEMBERSHIP_LINEAGE`,
   `PLACEMENT_LINEAGE`, `BRIGHTNESS_COLOUR_LINEAGE`, `SIZE_LINEAGE`, `COHERENCE_LINEAGE`, `PROMOTION_LINEAGE`, `OVERLAP_LINEAGE`,
   `ALLOCATION_LINEAGE`, `NAMING_LINEAGE`, `RUNTIME_PAIRS_LINEAGE`, and the
   sibling builds' `CLOUDS_ALLOCATION_LINEAGE` and
@@ -59,5 +60,5 @@ repo-relative, so an outputs module passes them as they are.
   `stagesOutputFiles` for a list of stages, typed so a build that writes the
   list's emissions fails to compile when one is left out. Each stage's codes
   stay with its stage module; the absolute layout the readers and writers use
-  is `/scripts/catalog/lineage/lineage-layout-pure.ts`'s. The contract is
+  is `/scripts/catalog/lineage/storage/lineage-layout-pure.ts`'s. The contract is
   [Run-to-run diff](/scripts/catalog/lineage/README.md#run-to-run-diff).

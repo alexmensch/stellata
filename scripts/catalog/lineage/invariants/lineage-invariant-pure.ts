@@ -1,11 +1,11 @@
-// Invariant queries over a stage's lineage lines: a code that must not appear, less its declared exceptions. See README.md#invariants.
+// Invariant queries over a stage's lineage lines: a code that must not appear, less its declared exceptions. See README.md.
 
-import type { Check } from '../../util/emit-artifacts';
+import type { Check } from '../../../util/emit-artifacts';
 import {
   decodeLineageLine, lineageLineCode, lineageLineKey, lineageLineParams, paramsText, parseParams, type LineageLine,
   type LineageParams, type LineageRow,
-} from './lineage-row-pure';
-import type { StageCodes } from './reason-codes/reason-codes-pure';
+} from '../lineage-row-pure';
+import type { StageCodes } from '../reason-codes/reason-codes-pure';
 
 export type InvariantExceptions =
   | {

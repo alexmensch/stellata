@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
-import { invariantViolations } from '../lineage/lineage-invariant-pure';
+import { invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
 import { decodeLineageLine, paramsText } from '../lineage/lineage-row-pure';
 import { OVERLAP_CODES, OVERLAP_INVARIANTS, overlapLineageLines } from './overlap-lineage-pure';
 import { enterPhase } from '../record/record-phase';

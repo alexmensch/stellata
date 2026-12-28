@@ -205,14 +205,14 @@ astronomer-relevant summary:
    type publishes a relative semi-major axis, and RV / eclipse
    photometry cannot constrain one — so for the non-visual routes
    the pipeline estimates it from Kepler's third law,
-   a = M_total^⅓ · P_yr^⅔ AU, with M_total = M₁/(1−q) from the
-   primary's spectral-class mass ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2,
+   a = M_total^⅓ · P_yr^⅔ AU, with M_total = M₁/(1−q), M₁ the primary's
+   mass by whichever source gave q, else its spectral-class mass ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2,
    with main-sequence anchors that disagree with the online table of
    [Mamajek 2022](/data/papers/index.md#mamajek2022) (v2022.04.16) — A0V
    2.9 against 2.18 M☉ — an open decision, `stellata-uadc.69.28`;
    [Pecaut 2013](/data/papers/index.md#pecaut2013) tabulate no
-   masses; the same tables the q backfill uses; 1 M☉ when the type is
-   unparseable). Where no mass ratio is derivable the companion is
+   masses; the same tables a spectral-type q uses; 1 M☉ when the type is
+   unparseable). Where no source gives a mass ratio the companion is
    assumed at half the primary's mass (q = ⅓, near the SB1
    mass-ratio distribution's mode). Both estimates enter a ∝ M^⅓,
    so even a factor-2 mass error moves the rendered orbit scale by
@@ -224,33 +224,43 @@ astronomer-relevant summary:
    systems) at the fitted T₀, matching the minimum-epoch convention
    eclipser ephemerides use. ORB6 *visual* orbits get none of these
    estimates, with one exception: their pairs carry real measured
-   placements, and a guessed mass ratio would move a rendered pair off
-   its published geometry. The exception is an a whose conversion on the
+   placements, and a mass ratio no source supports says nothing about
+   how the motion divides between the two stars, so such a pair is
+   drawn without an orbit. The exception is an a whose conversion on the
    pair's distance implies a system heavier than 150 M☉, a distance that
    is not the pair's: it is withheld and replaced by the Kepler a at the
    pair's own q, never a guessed one.
-5. **Classify each pair as physical or optical** via a tiered
-   cascade — WDS Notes flag chars confirm or reject directly when
-   set; the orbit-on-file override keeps pairs Stage 4 produced real
-   orbital elements for (Sirius A-B, Procyon A-B with their
-   white-dwarf companions); the separation limit rejects pairs more
-   than ~1 pc apart in 3D; both-components-Gaia parallax (3σ on
-   combined error) and escape-velocity checks are next; the
-   asymmetric-Gaia gate handles Sirius A-C/D/E/F shaped cases where
-   only the secondaries carry Gaia and the primary's HIP2 parallax is
-   the anchor; the WDS epoch-baseline CPM test rejects background
-   stars a high-proper-motion primary slid past (61 Cyg AH) when the
-   secondary's distance is inherited; the mag-gap heuristic backstops
-   the residual Tycho-only systems.
+5. **Classify each pair as physical or optical** by asking a ranked
+   list of witnesses, the strongest first; each answers physical,
+   optical or nothing, and the first answer decides
+   ([What each witness decides](/scripts/binaries/optical/README.md#what-each-witness-decides)).
+   An orbit the pair could have comes first (Sirius A-B, Procyon A-B with
+   their white-dwarf companions). Then two parallaxes 10σ and more than
+   1 pc apart; [El-Badry 2021](/data/papers/index.md#elbadry2021)'s
+   listing as a wide binary; the pair's own motion since its first WDS
+   measure, which a bound companion shares and a background star does
+   not; and the cataloguers' WDS flag. The weaker tests follow: the
+   same 10σ gap with flagged Gaia fits let in, a smaller parallax gap past ~1 pc, both Gaia motions against escape
+   velocity, one Gaia parallax against the other side's HIP2 one,
+   radial velocities, and the magnitude gap last. Where a strong
+   witness overrules another the pair is coded with both names, so the
+   evidence that conflicts is countable.
+
+   **Each system then gets one distance**: the inverse-variance mean of
+   the parallaxes that agree among the stars kept together. A star whose
+   depth is both measured and plausible for its separation keeps its own
+   (Proxima). Which stars belong together depends on the distance and the
+   distance on which belong, so steps 4 and 5 repeat until the kept pairs
+   stop changing
+   ([One distance](/scripts/binaries/placement/README.md#one-distance)).
 6. **Emit `data/binaries/multiples.tsv`** — two rows per kept
    physical pair (+ standalone rows for SIMBAD-known components the
    pair walk didn't reach), with explicit per-component provenance
    columns recording which tier of each cascade above decided.
-   Spectral type resolves curated → SIMBAD per-component → MSC
-   pair-side → AT-HYG per-system inherited; mass ratio `q` rides through
-   from Gaia NSS / SB2 spectroscopy where present, with per-class
-   mass-table backfill (the same tables) for visual orbits without
-   spectroscopy.
+   The spectral type comes from
+   [the spectral-type cascade](/scripts/binaries/components/README.md#the-spectral-type-cascade),
+   and the mass ratio `q` from the best source the pair has
+   ([The mass ratio](/scripts/binaries/masses/README.md#the-mass-ratio)).
 7. **Assert against the snapshot.** Per-stage counts are pinned in
    `build-binaries-expected.json`; a regression surfaces in the build
    log as a per-key diff and nothing is written. The per-strategy rates
@@ -302,12 +312,12 @@ pairs) is tracked as its own follow-up.
   dwarf, ~50× fainter at V) resolves to a Gaia DR3 source via
   SIMBAD's WDS xids side-file. The pair has a grade-2 ORB6 visual
   orbit (P = 50.13 yr), so Stage 4 produces real elements; Stage 5's
-  optical-pair filter routes through the orbit-on-file tier and keeps
+  first witness, a fitting orbit, answers before any other and keeps
   the pair despite the 9.9-mag photometric gap. Sirius A's HIP2
   astrometry rides through Stage 3's Gaia-saturated branch into
   multiples.tsv; Sirius B's Gaia 5p astrometry rides through the
   default tier. Both components emit per their own spectral type
-  (SIMBAD: A0V + DA1.9), not the inherited AT-HYG "A0m+DA" string.
+  (SIMBAD: A0V + DA1.9).
 - **α Cen A-B + Proxima.** Both A and B are Gaia-saturated; both
   carry HIPs (71683, 71681) but no DR3 source_id. SIMBAD's WDS xids
   bind the HIPs per-component; Stage 3 routes both through HIP2
@@ -399,11 +409,11 @@ consume it in two complementary ways:
 
 1. **Companion promotion.** `scripts/catalog/companions/companion-promotion.ts`
    reads multiples.tsv and promotes the secondary of every physical
-   pair whose identifier isn't already in AT-HYG into a first-class
+   pair the membership manifest holds no record of into a first-class
    catalog.bin record. Position comes from the row's own Gaia 5p
    astrometry when available, otherwise from a sky-plane tangent
    projection of the primary's xyz using the published WDS sep + PA;
-   absmag is imputed from the primary's AT-HYG absmag plus the WDS
+   absmag is imputed from the primary's absmag plus the WDS
    Δmag when the row inherits its parent's photometry. Promoted
    companions ride catalog.bin with `FLAG_BINARY_COMPANION_ONLY`
    set; the renderer / picker / hover / focus stack picks them up
@@ -580,62 +590,27 @@ consume it in two complementary ways:
    it. The bound decides δ Cep C (41″), GJ 570 B (26″) and σ Ori I (525″)
    out, and ξ UMa B (2.7″), ξ Sco B (1.1″) and HD 75632 B (3.5″) in.
 
-   **Gaia-photometry brightness for own-DR3 companions.** A companion
-   that earned its own Gaia DR3 5p fit (position + parallax) but has no
-   AT-HYG row carries no absmag through the AT-HYG path and — with no
-   Δmag or per-component spectral type either — was dropped at promotion
-   for want of a brightness. Its Gaia row does carry G + BP + RP, so
-   Stage 6 (`scripts/binaries/multiples/gaia-photometry-pure.ts`,
-   `gaiaPhotometryAbsmagCi`) derives an honest magnitude and colour
-   from the component's own photometry, tagged
-   `photometry_via = gaia_photometry`, which promotion's "own
-   photometry" path then consumes. This recovers ~3.5k companions
-   (`promotion.dropped.no-absmag` 6207 → 2553; the residual are
-   system-inherited blends of tight inner binaries — no own 5p fit — and
-   Gaia-NSS centre-of-mass sources whose G is the blended pair's, both
-   deliberately excluded). Derivation:
+   **Component brightness and colour.** Stage 6
+   (`scripts/binaries/multiples/component-photometry-pure.ts`) reads a
+   component's V and B−V through the catalogue's own cascades, so a star both
+   pipelines carry has one brightness: V from the
+   [Riello 2021](/data/papers/index.md#riello2021) `G − V` relation, then the
+   printed catalogues; B−V from the published Gaia DR3 relation, printed
+   `I/239`, then synthetic photometry. The orders, their validity bounds and
+   the binaries-only steps:
+   [Photometry](/scripts/binaries/multiples/README.md#photometry). Three
+   properties matter to the model:
 
-   - **Absolute magnitude (Johnson V, the catalogue convention).**
-     `M_G = G + 5·log₁₀(ϖ_mas) − 10`, then `M_V = M_G − (G − V)` with the
-     Gaia EDR3 → Johnson `G − V` cubic in `(BP − RP)`
-     ([Riello 2021](/data/papers/index.md#riello2021), App. C, Table C.2;
-     σ ≈ 0.030 mag, valid −0.5 < BP−RP < 5.0). Raw `M_G` is the fallback when BP or RP is missing (~0.3 mag redward
-     bias for cool stars, but honest).
-   - **Colour (Johnson B−V, the LUT convention).** `BP − RP → T_eff`
-     ([Montalto 2021](/data/papers/index.md#montalto2021) fifth-order polynomial, eq. 4, valid 0.5 < BP−RP <
-     5.0) → `B−V`. Montalto's relation is in de-reddened colour
-     (G_BP − G_RP)₀; the pipeline feeds it the observed, reddened BP−RP,
-     which runs cool for any companion behind dust — an open decision,
-     `stellata-uadc.69`. `B−V` then comes from the catalogue's own inverse of [Ballesteros 2012](/data/papers/index.md#ballesteros2012) eq. 14 (this project's algebra; the paper gives only B−V → Teff)
-     (`ballesteros_bv_from_teff`, mirroring
-     `src/astro-core/colour/blackbody-lut-pure.ts`). Routing colour through the
-     [Ballesteros 2012](/data/papers/index.md#ballesteros2012) manifold — rather than a direct Gaia→(B−V) fit — keeps
-     the stored `ci` round-tripping to the Gaia-implied temperature
-     through the same relation the renderer reads
-     ([Star colour calibration](/docs/science-stellar-modelling.md#star-colour-calibration)),
-     so a photometry-recovered companion lands on the same
-     colour↔Teff locus as every other star. `ci` is left blank (→ the
-     spectral / solar fallback) when BP/RP is absent or BP−RP is outside
-     the T_eff polynomial's range.
-   - **Extinction.** Both quantities are observed (the Gaia bands are
-     reddened), so they carry `photometry_via = gaia_photometry` and are
-     de-extincted downstream in build-catalog exactly like any observed
-     absmag/ci — never treated as already-intrinsic.
+   - **Extinction.** Both quantities are observed, so they are de-extincted
+     downstream in the catalogue build like any observed absmag or ci.
    - **Guard.** Sources in `data/binaries/astrometry_exclusions.tsv`
-     (blended photometry, e.g. Sirius B) are removed from the Gaia
-     astrometry map at Stage 1, so they never reach this path — their G
-     is blended too. The derivation is gated on `astrometry_via = gaia_5p`,
-     which excludes inherited-position and NSS centre-of-mass routes. But
-     `gaia_5p` alone is not proof of an *own* per-component fit: Stage 2's
-     blend-identity propagation copies a partner's source onto a component
-     that resolved nothing of its own, so both rows carry one source and
-     both tag `gaia_5p`. When that shared source is AT-HYG-backed (the
-     partner already carries the system light through the AT-HYG path),
-     the derivation is suppressed — otherwise it would mint a twin of the
-     partner.
-   - **Blend split (shared source, neither in AT-HYG).** When a sub-arcsec
-     pair Gaia fit as a *single* 5p source has neither component in AT-HYG
-     (YY Gem = Castor Ca,Cb; ~100 pairs), the derived magnitude is the
+     (blended photometry, e.g. Sirius B) leave the Gaia astrometry map at
+     Stage 1, so their blended G never reaches the relation. A source or
+     printed entry a component shares with its pair primary is the pair's
+     light, tagged `system_inherited`, not the component's own.
+   - **Blend split (shared source, no catalogue record).** When a sub-arcsec
+     pair Gaia fit as a *single* 5p source has no manifest record
+     (YY Gem = Castor Ca,Cb), the derived magnitude is the
      source's **combined** light and both components (plus any outer-pair
      row for the same source) carry it — collocated, so the system would
      render ~2× too bright. Companion promotion's blend-split post-pass
@@ -644,18 +619,10 @@ consume it in two complementary ways:
      `2.5·log₁₀(N)` fainter than the blend (0.753 mag for a pair). Equal
      split is the honest default — a pair Gaia couldn't resolve is
      near-equal by construction, and it's exact for the equal M-dwarf
-     eclipsing pairs that dominate; the mass-ratio `q` on these rows is the
-     ⅓ pipeline placeholder, not a measured flux ratio, so a q-weighted
+     eclipsing pairs that dominate; the mass ratio `q` on these rows is a
+     mass ratio or the ⅓ placeholder, never a measured flux ratio, so a q-weighted
      split would fabricate skew. Total system light is preserved exactly;
      `ci` stays the shared (combined) colour.
-
-   Sources for the Gaia→Johnson transforms ([Ballesteros 2012](/data/papers/index.md#ballesteros2012) cited under
-   [Star colour calibration](/docs/science-stellar-modelling.md#star-colour-calibration)):
-
-   - [**Riello 2021**](/data/papers/index.md#riello2021) — App. C, Table C.2
-     (G−V(BP−RP)); range Table C.1.
-   - [**Montalto 2021**](/data/papers/index.md#montalto2021) — BP−RP →
-     T_eff fifth-order relation.
 
 2. **Runtime artifact.** `scripts/binaries/build-runtime-binaries.ts`
    emits `public/binaries.bin` — one record per kept physical pair,
@@ -682,24 +649,18 @@ noisy distance splits the pair along the sightline — invisible from
 Sol, but the entire visible geometry once the camera flies near the
 system (the camera-anywhere principle in [Scope principles](/SCIENCE.md#scope-principles)).
 
-The catalog build therefore snaps the members of every kept-physical
-WDS system to a per-system distance anchor
-(`scripts/catalog/multiplicity/system-coherence.ts`). The anchor pick is
-**purpose-aware parallax tiering**, not recency: a clean unsaturated
-Gaia 5p parallax (RUWE ≤ 1.4, ipd_frac_multi_peak ≤ 2%, G ≥ 3) beats
-HIP2 everywhere except where Gaia is saturated or binarity-corrupted —
-and a member hosting its own unresolved sub-pair never anchors on its
-Gaia parallax, because photocentre wobble on periods beyond Gaia's
-baseline corrupts the fit without tripping RUWE. Members move
-radially only when their parallax gap from the anchor is **not
-significant at 3σ** of the combined parallax error — genuinely
-measured hierarchy depth (α Cen–Proxima's 0.06 pc; 61 Cyg A/B)
-survives; noise collapses. An anchor whose own rendered distance
-contradicts its parallax evidence (μ¹ Sco: [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) places the
-RUWE-corrupted source at 1.7 kpc against HIP2's ~154 pc) disqualifies
-the whole system — members keep their own distances rather than
-following a bogus anchor. Direction is untouched (mas-accurate
-regardless of parallax quality), and absmag + Stefan-Boltzmann radius
-follow the distance change so apparent brightness is invariant.
+The catalog build therefore draws every star of a kept WDS pair at the one
+distance its system is placed at: the inverse-variance mean of the agreeing
+parallaxes of the stars that belong together
+([System placement](/scripts/binaries/placement/README.md#one-distance)), or,
+where only one star's parallax counts, the distance the single-star catalogue
+derives from it
+([Parallax to distance](/scripts/binaries/placement/README.md#parallax-to-distance)). A star
+whose own parallax puts it measurably nearer or farther, by a depth its
+separation on the sky can account for, keeps that depth (Proxima, 0.03 pc in
+front of α Cen); noise collapses. Direction, proper motion and radial velocity
+are untouched. Seen from Sol the star keeps the V and B−V it was measured at:
+its absolute magnitude, intrinsic colour and Stefan-Boltzmann radius follow the
+change in distance and in the dust in front of it.
 Engineering detail: [System distance coherence](/scripts/catalog/multiplicity/README.md#system-distance-coherence).
 

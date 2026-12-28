@@ -5,7 +5,7 @@ import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { HeldVia, RowOutcome } from '../promotion-outcome';
 import { hasIndependentFitRoute } from '../placement/placement';
-import { refusalStated, type ParkedRefusals } from './parked-refusals';
+import { refusalStated, type RefusalIndex } from './refusal-index';
 import type { SystemIndex } from './system-index';
 
 /** The records promotion minted this build, by the ids they carry. */
@@ -50,7 +50,7 @@ export interface RowAnchor {
 export interface IdentitySources {
   index: SystemIndex;
   minted: MintedIds;
-  parked: ParkedRefusals;
+  refusals: RefusalIndex;
   synthGaiaBridges: ReadonlyMap<string, string>;
 }
 
@@ -129,7 +129,7 @@ export function resolveRowIdentity(
     return { kind: 'decided', outcome: { kind: 'adopted', idx: mintedOnHip, via: 'earlier-mint' } };
   }
   // Before the inheritance gates strip the ids it recognises a sibling by — README.md#refused-parallax-refusal.
-  const parked = refusalStated(sources.parked, row);
+  const parked = refusalStated(sources.refusals, row);
   if (parked !== null) {
     return {
       kind: 'decided',

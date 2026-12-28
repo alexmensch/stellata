@@ -79,7 +79,7 @@ letter_sources conflict on a letter that is itself part of a skipped
 blend is skipped for the same reason. All other
 ambiguous conflicts unbind every contested binding conservatively.
 
-Enforcement: losers unbind (gaia → None; hip, with its ORB6 HD, →
+Enforcement: losers unbind (gaia → None; hip →
 None when it cross-walks to the contested source or is a HIP the
 winning component also carries — the shared blend-HIP); a rebind goes
 through the Stage 2 binder, so the star-to-letter assignment can refuse it

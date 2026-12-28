@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import type { CalibratedGaiaRow } from './gaia-calibration/calibrated-row-pure';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import {
   DIRECTION_VIA_VALUES,
   GAIA_DR3_REF_EPOCH,
+  HIP2_COMPANION_SEPARATION_ARCSEC,
   HIP2_PM_DELTA_THRESHOLD_MASYR,
   HIP2_REF_EPOCH,
   SIMBAD_REF_EPOCH,
@@ -18,7 +20,7 @@ import {
 import {
   TYCHO2_ICRS_EPOCH, TYCHO2_MEAN_EPOCH, type Tycho2Row,
 } from '../tycho2-parse';
-import { gaiaAstrometryRow } from '../sources/gaia-astrometry-fixture';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
 import { type GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../sources/gaia-nss-source';
 import { HIP2, type Hip2AstrometryRow } from '../sources/hip2-source';
@@ -54,8 +56,8 @@ const solve = (
 const dirOf = (s: DirectionSolution): UnitVector =>
   directionOnPm(s, s.srcPmraMasyr, s.srcPmdecMasyr);
 
-function gaiaRow(overrides: Partial<GaiaAstrometryRow> = {}): GaiaAstrometryRow {
-  return gaiaAstrometryRow({
+function gaiaRow(overrides: Partial<GaiaAstrometryRow> = {}): CalibratedGaiaRow {
+  return calibratedGaiaRow({
     raDeg: 100, decDeg: 20,
     parallaxMas: 50,
     pmraMasyr: 10, pmdecMasyr: -10,
@@ -95,7 +97,7 @@ function sources(overrides: Partial<DirectionSources> = {}): DirectionSources {
 function inputs(overrides: Partial<DirectionInputs> = {}): DirectionInputs {
   return {
     sourceId: null, hip: null, tyc: null, gl: null, simbad: null,
-    curated: null, ...overrides,
+    closestCompanionArcsec: null, curated: null, ...overrides,
   };
 }
 
@@ -180,7 +182,7 @@ describe('direction-cascade / resolveDirection routing', () => {
 
   it('HIP2 PM discrepancy routes hip2_pm_discrepant with the HIP2 direction', () => {
     const h = hip2Row({ pmRaMasyr: 10 + HIP2_PM_DELTA_THRESHOLD_MASYR + 1 });
-    const res = solve(inputs({ sourceId: SID, hip: 42 }), sources({
+    const res = solve(inputs({ sourceId: SID, hip: 42, closestCompanionArcsec: 0.4 }), sources({
       gaiaAstrometry: new Map([[SID, gaiaRow()]]),
       hip2: new Map([[42, h]]),
     }));
@@ -192,8 +194,21 @@ describe('direction-cascade / resolveDirection routing', () => {
     expect(angularSeparationArcsec(dirOf(res!), expected)).toBe(0);
   });
 
+  it('keeps Gaia over a discrepant HIP2 motion without a companion within the gate, boundary inclusive', () => {
+    const s = sources({
+      gaiaAstrometry: new Map([[SID, gaiaRow()]]),
+      hip2: new Map([[42, hip2Row({ pmRaMasyr: 10 + HIP2_PM_DELTA_THRESHOLD_MASYR + 1 })]]),
+    });
+    const via = (closestCompanionArcsec: number | null) =>
+      resolveDirection(inputs({ sourceId: SID, hip: 42, closestCompanionArcsec }), s).via;
+    expect(via(null)).toBe('gaia_5p');
+    expect(via(HIP2_COMPANION_SEPARATION_ARCSEC + 0.1)).toBe('gaia_5p');
+    expect(via(HIP2_COMPANION_SEPARATION_ARCSEC)).toBe('hip2_pm_discrepant');
+    expect(HIP2_COMPANION_SEPARATION_ARCSEC).toBe(5);
+  });
+
   it('gaia_nss_systemic outranks hip2_pm_discrepant (stage3 priority order)', () => {
-    const res = solve(inputs({ sourceId: SID, hip: 42 }), sources({
+    const res = solve(inputs({ sourceId: SID, hip: 42, closestCompanionArcsec: 0.4 }), sources({
       gaiaAstrometry: new Map([[SID, gaiaRow({ ruwe: 2.0 })]]),
       hip2: new Map([[42, hip2Row({ pmRaMasyr: 500 })]]),
       nss: nssIndex(SID),
@@ -217,8 +232,8 @@ describe('direction-cascade / resolveDirection routing', () => {
   });
 
   it('names the Gaia solution each HIP2 route passed over, and only those', () => {
-    const refusalsOf = (gaia: GaiaAstrometryRow | null, hip2 = hip2Row()) =>
-      resolveDirection(inputs({ sourceId: SID, hip: 42 }), sources({
+    const refusalsOf = (gaia: CalibratedGaiaRow | null, hip2 = hip2Row()) =>
+      resolveDirection(inputs({ sourceId: SID, hip: 42, closestCompanionArcsec: 0.4 }), sources({
         gaiaAstrometry: new Map(gaia === null ? [] : [[SID, gaia]]),
         hip2: new Map([[42, hip2]]),
       })).refusals;
@@ -370,7 +385,7 @@ describe('direction-cascade / resolveDirection routing', () => {
 });
 
 describe('resolveDirection velocity solution', () => {
-  const gaiaRow = gaiaAstrometryRow({
+  const gaiaRow = calibratedGaiaRow({
     raDeg: 10, decDeg: 20, parallaxMas: 50,
     pmraMasyr: 100, pmdecMasyr: -40, ruwe: 1.0, ipdFracMultiPeak: 0, gMag: 8,
   });
@@ -389,7 +404,7 @@ describe('resolveDirection velocity solution', () => {
   });
 
   it('a 2p Gaia row (null PM) routes velocity to zero', () => {
-    const twoP: GaiaAstrometryRow = {
+    const twoP: CalibratedGaiaRow = {
       ...gaiaRow, pmraMasyr: null, pmdecMasyr: null,
     };
     const sources: DirectionSources = {

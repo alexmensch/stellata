@@ -4,7 +4,7 @@ import {
   NO_PARENT, hasRenderableOrbit, pickBinaryElements, type BinaryElementKey, type BinaryElements,
 } from '../../src/catalog-format/binaries/binaries-format';
 import { canonicalCompLetter, parentComponentToken, wdsRootOf } from './component-tokens-pure';
-import type { MultiplesRecord } from './multiples-record-pure';
+import { copiesAnotherStar, type IdOrigin, type MultiplesRecord } from './multiples-record-pure';
 import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { rowKeyText } from '../util/sources/row-ref-pure';
 
@@ -19,6 +19,7 @@ export interface MultiplesPair {
   readonly secondaryComp: string;
   readonly primaryGaia: string | null;
   readonly primaryHip: number | null;
+  /** Null, as `secondaryHip` is, where the row's is a copy of another star's: the end would resolve to that star. */
   readonly secondaryGaia: string | null;
   readonly secondaryHip: number | null;
   /** The primary row's. */
@@ -27,7 +28,10 @@ export interface MultiplesPair {
 
 /** The cells of a multiples.tsv row a pair is built from. */
 export type PairRow = Pick<MultiplesRecord,
-  'systemId' | 'comp' | 'orbitRole' | 'gaiaSourceId' | 'hip' | BinaryElementKey>;
+  'systemId' | 'comp' | 'orbitRole' | 'gaiaSourceId' | 'gaiaOrigin' | 'hip' | 'hipOrigin' | BinaryElementKey>;
+
+const namingItself = <T>(id: T | null, origin: IdOrigin | null, comp: string): T | null =>
+  (copiesAnotherStar(origin, comp) ? null : id);
 
 export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
   const primaries = new Map<string, PairRow>();
@@ -50,16 +54,17 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
     const wdsId = wdsRootOf(systemId);
     if (wdsId === null) throw new Error(`multiples.tsv: system ${systemId} names no WDS id`);
     const primaryComp = p.comp.trim();
+    const secondaryComp = canonicalCompLetter(primaryComp, s.comp);
     pairs.push({
       systemId,
       wdsId,
       origin: rowKeyText(MULTIPLES_ROW_KEY, s),
       primaryComp,
-      secondaryComp: canonicalCompLetter(primaryComp, s.comp),
+      secondaryComp,
       primaryGaia: p.gaiaSourceId,
       primaryHip: p.hip,
-      secondaryGaia: s.gaiaSourceId,
-      secondaryHip: s.hip,
+      secondaryGaia: namingItself(s.gaiaSourceId, s.gaiaOrigin, secondaryComp),
+      secondaryHip: namingItself(s.hip, s.hipOrigin, secondaryComp),
       elements: pickBinaryElements(p),
     });
   }

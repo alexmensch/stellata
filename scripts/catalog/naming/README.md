@@ -281,9 +281,9 @@ alias rather than going unsearchable.
   have typed, and `resolves` records whether it still reaches that record.
   A record the catalogue no longer carries reads `resolves = absent` with
   an empty `new`; an empty `new` on a `yes` / `no` row is a record that now
-  displays the runtime's identifier fallback. 3,674 changes: 198
+  displays the runtime's identifier fallback. 3,670 changes: 222
   absent records, most a synthetic companion merged into the record the
-  catalogue already held, and 70 fallbacks. `absent` is read off the frozen key, so a record
+  catalogue already held, and 66 fallbacks. `absent` is read off the frozen key, so a record
   that gains a Gaia binding after its row was seeded reads `absent` under
   its old `hip:` key while the catalogue still carries it (λ Equ,
   107 Aqr A, 59 G. Cet, τ Scl A, γ¹ CrA, θ¹ Ori A, L² Pup, λ Cas, f Pup,
@@ -296,7 +296,7 @@ alias rather than going unsearchable.
 The gate is stated over strings with EXTERNAL provenance — every name the
 authority approves and every name the manifest carries must reach a record.
 A string the build composed itself has no external existence, so [§ 5](/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets
-it disappear with the composition that made it; 1,819 do, and the ledger's
+it disappear with the composition that made it; 1,797 do, and the ledger's
 `resolves` column is where each one is reviewable.
 
 `pnpm run build:naming-parity` refreshes `new`, `resolves` and the
@@ -333,7 +333,7 @@ override keys on SIDs. `namingLineageRows` serialises each record's
   constellation it renders against: the cascade tier that wrote it
   (`desigCon`, [The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)),
   `dc.positional` or `dc.none` (pinned at zero rows by `NAMING_INVARIANTS`,
-  [Invariants](../lineage/README.md#invariants)), and a `refused` `dc.displaced` row for the
+  [Invariants](../lineage/invariants/README.md)), and a `refused` `dc.displaced` row for the
   IV/27A constellation an authority tier overwrote.
 
 The stage founds no record, so it writes no identity rows, and every code's

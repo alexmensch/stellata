@@ -15,6 +15,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     vz: 0,
     absmag: 0,
     ci: 0,
+    ciObserved: false,
     spectral: SPECTRAL_UNKNOWN,
     physicalRadius: 1,
     conIndex: NO_CONSTELLATION_INDEX,

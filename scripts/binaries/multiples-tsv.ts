@@ -8,15 +8,15 @@ import { MULTIPLES_ROW_KEY } from './multiples-row-key-pure';
 import { wdsRootOf } from './component-tokens-pure';
 import { DATA_FILES } from '../../src/catalog-format/pipeline-outputs/data-files';
 import {
-  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, MULTIPLES_SOURCES, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
+  ASTROMETRY_VIA, A_VIA, type IdentifierWithOrigin, type MultiplesRecord, ORBIT_ROLES, ORBIT_VIA, PHOTOMETRY_VIA, Q_VIA, RESOLVE_VIA, type ResolveVia, SPECT_VIA, formatIdOrigin, gaiaFields, hipFields, parseIdOrigin,
 } from './multiples-record-pure';
 
 export const MULTIPLES_COLUMNS = [
   'system_id', 'comp', 'hip', 'gaia_source_id', 'hd',
-  'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect', 'name',
-  'source', 'regime',
+  'x_pc', 'y_pc', 'z_pc', 'absmag', 'ci', 'spect',
+  'regime',
   'resolve_via', 'gaia_origin', 'hip_origin', 'astrometry_via', 'orbit_via', 'spect_via',
-  'photometry_via', 'a_via',
+  'photometry_via', 'a_via', 'q_via',
   'orbit_role',
   'P_days', 'T_jd', 'e', 'a_AU', 'i_rad', 'omega_rad', 'Omega_rad', 'q', 'dist_pc',
   'sep_arcsec', 'pa_deg', 'sep_pa_epoch_jd', 'dmag',
@@ -79,14 +79,13 @@ export const MULTIPLES_TSV = defineArtifact({
       absmag: row.float('absmag'),
       ci: row.float('ci'),
       spect: row.raw('spect'),
-      name: row.raw('name'),
-      source: row.oneOf('source', MULTIPLES_SOURCES),
       regime,
       astrometryVia: row.oneOf('astrometry_via', ASTROMETRY_VIA),
       orbitVia: row.oneOf('orbit_via', ORBIT_VIA),
       spectVia: row.oneOf('spect_via', SPECT_VIA),
       photometryVia: row.oneOf('photometry_via', PHOTOMETRY_VIA),
       aVia: row.oneOf('a_via', A_VIA),
+      qVia: row.oneOf('q_via', Q_VIA),
       orbitRole: row.oneOf('orbit_role', ORBIT_ROLES),
       pDays: positive('P_days'),
       tJd: row.float('T_jd'),
@@ -120,8 +119,6 @@ export const MULTIPLES_TSV = defineArtifact({
     absmag: fixed(r.absmag, PLACES.absmag),
     ci: fixed(r.ci, PLACES.ci),
     spect: r.spect,
-    name: r.name,
-    source: r.source,
     regime: String(r.regime),
     resolve_via: r.resolveVia,
     gaia_origin: r.gaiaOrigin === null ? '' : formatIdOrigin(r.gaiaOrigin),
@@ -131,6 +128,7 @@ export const MULTIPLES_TSV = defineArtifact({
     spect_via: r.spectVia,
     photometry_via: r.photometryVia,
     a_via: r.aVia,
+    q_via: r.qVia,
     orbit_role: r.orbitRole,
     P_days: fixed(r.pDays, PLACES.P_days),
     T_jd: fixed(r.tJd, PLACES.T_jd),

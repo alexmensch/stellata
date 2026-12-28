@@ -14,9 +14,9 @@ scripts/binaries/multiples/
   attach-multiples.ts (+ test)      attachStage6 (the pair walk, then the
                                     standalone sweep), Stage6Result,
                                     stage6Counts.
-  multiples-rows-pure.ts (+ test)   positionPc (a position at the scene
-                                    epoch), pairRows, standaloneRow,
-                                    orbitFields (q backfill and the
+  multiples-rows-pure.ts (+ test)   place (where one component is
+                                    drawn), pairRows, standaloneRow,
+                                    orbitFields (q and the
                                     estimated-element backstops),
                                     wdsYearToJd.
   anchor-offsets-pure.ts (+ test)   computeAnchorOffsets: each system's
@@ -32,8 +32,9 @@ scripts/binaries/multiples/
                                     ANCHORS_INVARIANTS (#anchors-lineage).
   masses-lineage-pure.ts (+ test)   MASSES_CODES, massesLineageLines and
                                     MASSES_INVARIANTS (#masses-lineage).
-  gaia-photometry-pure.ts (+ test)  gaiaPhotometryAbsmagCi: M_V and B−V from
-                                    a component's own Gaia row.
+  component-photometry-pure.ts      componentPhotometry: M_V, B−V and
+    (+ test)                        photometry_via, through the catalogue's
+                                    two cascades (#photometry).
   pair-photometry-pure.ts (+ test)  pairMagnitudes (WDS's, else the MSC's)
                                     and wdsDmag.
   stage6-report-pure.ts             The build-log lines, read off the result.
@@ -45,16 +46,18 @@ scripts/binaries/multiples/
 
 `Stage6Result.rows` is the file's row order: two rows per kept, placed pair in
 Stage 3's pair order, then the standalone rows in the SIMBAD cross-ID file's
-order. A kept pair with no position on either side and no system anchor is not
+order. A kept pair with neither side placed is not
 a row; the pair itself is in `droppedNoPosition`, which the `pairs` lineage
 stage reads ([Pairs lineage](../README.md#pairs-lineage)). `mscMagFills`
 names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and
-what became of it — or null where it read none. Read for the q backfill, `q`
-is `fed` when both sides had a mass and `unfed` when either had none (q then
-stays blank, or takes the default ⅓ on the estimated routes). Read for a
-Kepler a that was written, `a` is `fed`, or `default` when the primary had no
-mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in.
+what became of it — or null where it read none. Read for q, `q` is `fed`
+when the two types gave it, `unfed` when they were tried and gave none, and
+absent when they were not read: a source ranked ahead answered, or the
+secondary's type is its system's ([The mass ratio](../masses/README.md#the-mass-ratio)). Read for a
+Kepler a that was written, `a` is `fed`, or `default` when nothing gave the
+primary a mass and `DEFAULT_PRIMARY_MASS_MSUN` stood in; it is absent when
+q's own source gave the primary's mass.
 
 `anchors` holds, per system with a kept pair, its anchor choice beside a
 binding. Promotion ranks only primaries a catalogue record holds
@@ -72,30 +75,42 @@ Each record is built whole, never patched: `pairRows` composes the two
 components' own fields, the fields the pair shares (orbit, q, the backstops,
 WDS geometry and magnitudes) and each side's anchor offset.
 
-## System-inherited positions
+## Where a component is drawn
 
-A component with no position of its own takes its system's: the first measured
-position among the system's pairs in pair order, primary before secondary
-(`firstPerSystem`, [System anchors](../astrometry/README.md#system-anchors)),
-and is tagged `system_inherited`. Every position is advanced to
-`CATALOG_SCENE_EPOCH` (`/src/catalog-format/record/catalog-pure.ts`) before it
-is written or chosen as an anchor.
+Every component is drawn at the distance its group is placed at, its own
+parallax or not ([System placement](../placement/README.md#one-distance)). One
+that measured a parallax is drawn along its own direction; any other along its
+group's primary's, tagged `system_inherited`. One with no placement has no
+position. Directions are advanced to `CATALOG_SCENE_EPOCH`
+(`/src/catalog-format/record/catalog-pure.ts`) first (`sceneDirection`).
 
-## Gaia photometry
+A SIMBAD-known component no kept pair emits is drawn at its group's distance; else
+at the one its own parallax gives it
+([Parallax to distance](../placement/README.md#parallax-to-distance)); else, where
+no pair row names it, at its system's primary's (`standalonePlacement`).
 
-A component with no AT-HYG row but its own Gaia 5p fit takes M_V and B−V from
-that Gaia row (`gaia_photometry`), unless the pair partner carries an AT-HYG
-row and the same source: Stage 2 copied the partner's blended source onto this
-side, and the partner already carries the system's light.
+## Photometry
 
-The route: B−V through the Teff of
-[Montalto 2021](/data/papers/index.md#montalto2021), fed the observed rather
-than the de-reddened colour, and the inverse of
-[Ballesteros 2012](/data/papers/index.md#ballesteros2012); V through Riello's
-G − V with BP − RP clamped into its range where the catalogue's
-`rielloVMagnitude` refuses. Neither is the catalogue's published DR3 transform
-(`/scripts/catalog/photometry/colour-index-pure.ts`), and the two disagree on
-most rows; adopting the catalogue's is `stellata-hooj.43.1`.
+`componentPhotometry` ranks nothing itself: V is the catalogue's
+`resolveVMagnitude` and B−V its `resolveColourIndex`
+([Photometry](/scripts/catalog/photometry/README.md)), fed the component's
+Gaia row, HIP, TYC and GJ, the last two from its manifest record. The
+absolute magnitude is that V at the component's own distance. `photometry_via`
+names the V tier.
+
+Three steps are binaries-only:
+
+- **What names the pair primary too is set aside first.** A secondary's
+  HIP, TYC, GJ or Gaia source equal to its primary's is the
+  pair's entry, not the secondary's. What is left answers; if nothing does, the shared entry
+  does, tagged `system_inherited`, and promotion imputes from the WDS Δmag
+  instead. The catalogue has one record per entry and no such question.
+- **A shared Gaia source no manifest record holds is kept**, on both sides,
+  unless the primary's HIP is a record binding no source: the source's whole light has no catalogued owner, so promotion divides it
+  ([Blend split](/scripts/catalog/companions/post-passes/README.md#blend-split)).
+- **No derived colour is written.** The cascade's Apsis, spectral and solar
+  tiers are withheld and `ci` stays blank, because promotion derives an
+  intrinsic B−V itself and must not de-redden one.
 
 ## Counts
 
@@ -125,15 +140,18 @@ is cited as evidence, so trace reaches the system from any primary it names.
 | `anchors.binding.<kind>` | every system, once, one code per `anchorBindings` kind ([The shape of a result](#the-shape-of-a-result)); `re-basable` and `promotion-anchor-unreached` name the bound primary |
 
 `ANCHORS_INVARIANTS` allows a `binding.promotion-anchor-unreached` row only
-for the 15 systems it names, where no measured edge links the anchor to the
-primary promotion anchors on, or (22042+4633) the chain reaches a compound
-token, CD, but does not descend it to its member C, so promotion refuses every member's offset
-([Invariants](/scripts/catalog/lineage/README.md#invariants)). Making Stage 6
+for the 18 systems it names, where no measured edge links the anchor to the
+primary promotion anchors on, or the chain reaches a token it does not descend
+to that primary (22042+4633's CD to C, 12383-1131's E to Ea, 20242+1113's and 22117+5743's C
+to Ca),
+so promotion refuses every member's offset
+([Invariants](/scripts/catalog/lineage/invariants/README.md)). Making Stage 6
 rank bound primaries first, as promotion does, is `stellata-hooj.43.4`.
 
 `ANCHORS_LINEAGE_BUDGET` pins 600 kB and 1 s: 38,430 rows came to 509,980
 bytes gzipped in 163–249 ms across three runs, none diffing against a
-baseline (2026-11-16). A diff is the one phase unmeasured: the `pairs`
+baseline (2026-11-16). On CI, undiffed, it takes 285–663 ms, and once 1,896 ms,
+1,381 of it producing the lines (2026-12-26). A diff is the one phase unmeasured: the `pairs`
 stage's took 58–99 ms over 2.4 MB in the same runs, so about 20–40 ms here.
 
 ## Masses lineage
@@ -149,17 +167,21 @@ spectral type, and the read's `q` and `a`
 | Code | Written for |
 | --- | --- |
 | `masses.read.<branch>` | a row whose mass `orbitFields` read, one code per `MASS_BRANCHES` branch (`../masses/`), underscores as dashes |
-| `masses.read.no-type` / `.unparsed` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
-| `masses.not-read` | a row it read no mass for: no orbit, or one whose q is published and whose a is published or not estimated, and every standalone row |
+| `masses.read.untyped` / `.unreadable-type` | a row whose mass it read and found none: no spectral type, or one the parser cannot read |
+| `masses.no-mass-read` | a row it read no mass for: no orbit, or one whose q, and any estimated a, took no mass from a type, and every standalone row |
 
-`MASSES_INVARIANTS` allows a `read.unparsed` row only for the 23 it names:
-L and T dwarfs and types whose class sits in parentheses. Moving to the
+`MASSES_INVARIANTS` allows a `read.unreadable-type` row only for the rows it names,
+all L and T dwarfs. Moving to the
 catalogue's spectral parser is `stellata-hhaw.45.17.12`, which strikes each
 row it fixes off the list.
 
-`MASSES_LINEAGE_BUDGET` pins 800 kB and 1 s: 47,021 rows came to 701,239
-bytes gzipped in 164 ms, not diffing against a baseline (2026-11-16); its
-diff, scaled from `pairs`' as for anchors, adds about 30–40 ms.
+`MASSES_LINEAGE_BUDGET` pins 800 kB and 5 s: 52,544 rows come to 691,412 bytes
+gzipped on CI, 738,176 locally (2026-12-26). The 5 s is CI's, off twelve runs
+whose diff was refused: 0.27–0.58 s in ten, 1.01 and 2.45 s in two where one
+phase, the invariants or the gzip, took 0.4–1.9 s longer than in the rest, its
+cause unverified. CI has not timed this stage's diff: `resolve`'s, 1.14–1.62 s
+([Resolve lineage](../resolve/README.md#resolve-lineage)), on top of the slowest
+run comes to 4.1 s.
 
 ## Choices the outputs rest on
 
@@ -179,11 +201,11 @@ into per-component rows. Canonical column order is
 
 ```
 system_id, comp, hip, gaia_source_id, hd,
-x_pc, y_pc, z_pc, absmag, ci, spect, name,
-source, regime,
+x_pc, y_pc, z_pc, absmag, ci, spect,
+regime,
 resolve_via, gaia_origin, hip_origin,
 astrometry_via, orbit_via, spect_via,
-photometry_via, a_via,
+photometry_via, a_via, q_via,
 orbit_role,
 P_days, T_jd, e, a_AU, i_rad, omega_rad, Omega_rad, q, dist_pc,
 sep_arcsec, pa_deg, sep_pa_epoch_jd, dmag,
@@ -191,7 +213,7 @@ anchor_sep_arcsec, anchor_pa_deg, anchor_comp, mag_pri, mag_sec
 ```
 
 `x_pc/y_pc/z_pc` are emitted at the **J2016.0** scene epoch:
-`positionPc` PM-propagates each component's direction from its native
+`sceneDirection` PM-propagates each component's direction from its native
 epoch (`MeasuredAstrometry.refEpoch` — Gaia J2016.0, HIP2 J1991.25,
 AT-HYG J1991.25) to `CATALOG_SCENE_EPOCH` through `directionAtEpoch`
 (`src/astro-core/equatorial-basis.ts`), the formula the single-star
@@ -211,19 +233,19 @@ row's SIMBAD identifiers are `own`. `resolve_via` is `unresolved` exactly
 when `gaia_source_id` is blank: `GaiaFields` carries the three columns as
 one value, and the codec refuses either other pairing.
 
-`hd` carries the component's own HD number, with the pair primary
-falling back to the coord-validated ORB6 entry's HD (stashed on the
-Stage-2 `ResolvedComponent`); counted `multiples_hd_populated`. It is
-this pipeline's own designation record for the pair — a record's HD is
-the membership manifest's cell, which the catalog build reads there and
-amends from nothing ([The identifier columns are read, never re-derived](/scripts/catalog/membership/README.md#the-identifier-columns-are-read-never-re-derived)).
+`hd` carries the HD of the membership record bound to the component's own
+identifiers ([The HD](../components/README.md#the-hd)); counted
+`multiples_hd_populated`. The catalog build reads a record's HD from the
+manifest itself and amends it from nothing
+([The identifier columns are read, never re-derived](/scripts/catalog/membership/README.md#the-identifier-columns-are-read-never-re-derived)),
+so a component and its record agree.
 Two other Stage-6 accounting
 mechanisms guard silent drops: WDS summary rows duplicated on
 (wds_id, discoverer, components) are collapsed at the parse boundary
 (`dedupWdsPairRows`, most-observed row wins — Pismis 24 CD carried
 two contradictory geometries; a `pairs.duplicate-row` lineage row), and
-Stage-5-kept pairs with no astrometry and no system anchor — which never
-reach the TSV — are each a `pairs.no-position` lineage row
+Stage-5-kept pairs neither of whose sides is placed — which never
+reach the TSV — are each a `pairs.unplaced` lineage row
 ([Pairs lineage](../README.md#pairs-lineage)), with a capped
 `droppedPairSample` build-log sample, mirroring the Stage-5
 separation-limit audit line.
@@ -247,7 +269,7 @@ animation at this epoch (ΔR(t) = R(t) − R(sep_pa_epoch_jd)) so the
 stored placement is reproduced exactly at its measurement date.
 `dmag` is the published apparent Δmag
 (`mag_sec - mag_pri`) used to impute the companion's absmag when
-the secondary row inherits its parent's AT-HYG photometry.
+the secondary row inherits its parent's photometry.
 `mag_pri` / `mag_sec` carry the pair row's WDS apparent magnitudes
 themselves (both rows; a row's OWN mag is `mag_pri` when it is the
 pair primary) — promotion's `wds_mag` absmag path anchors a minted
@@ -295,13 +317,11 @@ by companion promotion's pair-row-primary escape (see
 
 Three system-level mechanisms run at emit time:
 
-- **System-anchor inheritance.** Tight inner binaries (40 Eri B/C inside
+- **Placement.** Tight inner binaries (40 Eri B/C inside
   the BC pair, Castor C/D, σ Ori's trapezium components) blend in Gaia
-  DR3 and never get per-component 5p fits. `firstPerSystem`
-  picks one (x, y, z, dist) tuple per `wds_id` from the first component
-  with real astrometry (primary preferred); any component whose own row
-  is `unresolved` inherits that anchor and gets `astrometry_via =
-  system_inherited`. At parsec scales the offset between inner-binary
+  DR3 and never get per-component 5p fits, so they take their group's
+  distance ([Where a component is drawn](#where-a-component-is-drawn)). At
+  parsec scales the offset between inner-binary
   components and the system primary is sub-AU — below any measurable
   effect.
 - **Standalone augmentation.** After the pair walk, any
@@ -311,14 +331,17 @@ Three system-level mechanisms run at emit time:
   `system_id` prefixed `-_<comp>`. Captures SIMBAD-known components
   WDS doesn't enumerate as a side of any decomposing pair. Its
   `resolve_via` is `simbad_xid` when SIMBAD gives a Gaia source, else
-  `unresolved` (a HIP alone binds no tier, as on a pair row).
-- **Mass-ratio q backfill.** When Stage 4 produced orbital elements but
-  no `q` (visual ORB6 with no spectroscopic counterpart),
-  `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
-  component's spectral string (SIMBAD per-component preferred, AT-HYG
-  inherited fallback) into class / subclass / lum class and reads its
-  mass off per-class tables for MS / III / IV / I, and `massRatio` reads
-  `q = M_secondary / (M_primary + M_secondary)` off the two masses
+  `unresolved` (a HIP alone binds no tier, as on a pair row). Its
+  astrometry is Stage 3's cascade over SIMBAD's Gaia source and HIP
+  (`routeAstrometry`, [What each route decides](../astrometry/README.md#what-each-route-decides)),
+  the close-companion gate reading its source's separation on the system's pair
+  rows, and it is placed as [Where a component is drawn](#where-a-component-is-drawn) says.
+- **Mass ratio.** Every orbit pair's q and `q_via` come from
+  `resolveMassRatio`, the best source the pair has
+  ([The mass ratio](../masses/README.md#the-mass-ratio)). Where that is the
+  spectral types, `spectralMass` in `../masses/mass-estimate-pure.ts` parses each
+  component's spectral string ([The spectral-type cascade](../components/README.md#the-spectral-type-cascade)) into class / subclass / lum class and reads its
+  mass off per-class tables for MS / III / IV / I
   ([Cox 2000](/data/papers/index.md#cox2000) Sect. 15.2; the
   main-sequence anchors, checked against the online table of
   [Mamajek 2022](/data/papers/index.md#mamajek2022) (v2022.04.16), disagree
@@ -326,76 +349,51 @@ Three system-level mechanisms run at emit time:
   source to adopt is an open decision, `stellata-uadc.69.28`;
   [Pecaut 2013](/data/papers/index.md#pecaut2013) tabulate no masses).
   White dwarfs default to 0.6 M☉; carbon / S / WR
-  default to 3.0 M☉; unparseable rows return `None` and `q` stays
-  blank.
-- **Renderable-element finalization.** After the q backfill,
+  default to 3.0 M☉; an unparseable type gives no mass, and q comes from the
+  next source.
+- **Renderable-element finalization.** Beside q,
   `orbitFields` backstops the quantities the runtime's
   `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
   visual exception below)
-  (`ESTIMATED_ELEMENT_ORBIT_VIAS` = gaia_nss + orb6_spectroscopic + msc —
+  (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
   those pairs are sub-resolution, so an estimate can only add motion,
-  never contradict a measured WDS placement; estimating for visual
-  pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
+  never contradict a measured WDS placement; estimating an `a` or ω for
+  visual pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
   `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the
-  primary's mass) when no catalog value and no spectral estimate
-  exists; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
+  primary's mass) when no source gives one, where a visual pair stays
+  undrawn: ⅓ is no evidence about any one pair; `ω` ← π/2 (`CIRCULAR_ORBIT_OMEGA_RAD`) when the fit is
   exactly circular and publishes none — degenerate, not missing, and
   π/2 puts conjunction at T₀ per the eclipser minimum-epoch
   convention; `a_AU` ← Kepler `a³ = M_total·P²` with
-  `M_total = M₁/(1−q)` from the primary's spectral-table mass when the
+  `M_total = M₁/(1−q)`, M₁ the primary's mass by q's own source, else by its
+  spectral type, else 1 M☉, when the
   orbit source published no relative semi-major axis (every NSS
   solution type; ORB6 non-visual rows whose a″→AU conversion had no
   distance).
   The one visual exception is an a Stage 4 withheld as overweight
   ([The shape of a result](../orbits/README.md#the-shape-of-a-result)): its
   distance was not the pair's, so the converted a was already the
-  contradiction, and the Kepler a (q as backfilled, no ⅓ default — no q,
-  no estimate) is the pair's only physical size. Its cost on that ratchet:
+  contradiction, and the Kepler a (at the pair's q, no ⅓ default — no q,
+  no estimate) is the pair's only physical size. Its cost on that count:
   the Kepler a disagrees with a bake placed on the same discordant distance.
   The `a_via` column carries the provenance: `catalog` (orbit source
   published it), `kepler_mass_estimate`, or `none`.
   [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
   carries the error analysis (a ∝ M^⅓).
 
-The `spect` column resolves through a four-tier cascade with
-provenance in `spect_via`: `curated` →
-`data/binaries/component_sptype_overrides.tsv`, hand-curated
-literature types for components no machine source carries (SIMBAD's
-WDS cross-IDs never enumerate Algol's Aa2, so its K0IV can only come
-from here); `simbad` → SIMBAD's per-component sp_type
-(`data/simbad/simbad_wds_sptype.tsv`, joined to the WDS cross-IDs on
-`simbad_oid`), which beats
-AT-HYG because AT-HYG inherits the same system-level spectral string
-across all components (incorrect for mixed-class pairs like Sirius
-A0V + DA1.9); `msc` → the MSC's pair-side types, covering the
-spectroscopic subsystem members neither SIMBAD nor AT-HYG enumerate
-(AR Cas Ab's A6); `athyg` → the inherited per-system string; `none`.
-The mass-ratio q backfill reads the resolved `spect`, so a curated or
-MSC companion type also improves q for its pair.
+The `spect` column and its `spect_via` are
+[The spectral-type cascade](../components/README.md#the-spectral-type-cascade)'s.
+A mass reads the same type, except an ESP-ELS class
+letter, which says no luminosity class: such a row has no type to read a mass off.
 
 `mag_pri` / `mag_sec` (and the derived `dmag`) fall back to the MSC's
 pair-side V magnitudes when the WDS row carries none — the
 sub-resolution pairs WDS publishes without photometry. Filled pairs
 are listed in the build log; counted `msc_pair_mags_filled`.
 
-The `absmag` / `ci` columns resolve with provenance in `photometry_via`:
-`athyg_own` (the component's own AT-HYG row); `athyg_system_inherited`
-(the AT-HYG row is the system primary's, shared via a single HIP entry —
-promotion switches to Δmag imputation); `gaia_photometry` (no AT-HYG
-row, but the component's own Gaia 5p source carries G + BP/RP + parallax,
-so `gaiaPhotometryAbsmagCi` derives `M_V` from `M_G − (G−V)` and `ci`
-from `BP−RP → T_eff → B−V`); `none` (no photometry source). The
-`gaia_photometry` path is gated on `astrometry_via = gaia_5p` over the
-post-exclusion Gaia astrometry map, plus a partner-share check: when
-Stage 2's blend-identity propagation put the partner's source on this
-component (both rows carry one source) AND the partner is AT-HYG-backed,
-the derivation is suppressed — the partner already carries the system
-light, so deriving here would mint a twin. A symmetric blend (neither
-component in AT-HYG) still derives the source's COMBINED magnitude;
-companion promotion's blend-split post-pass divides it across the
-collocated records the source backs (see [Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).
-It recovers the ~3.5k own-DR3 companions that
-would otherwise drop at promotion for a blank absmag; see
-[Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#multiple-star-pipeline)
-(companion promotion) for the transforms and source citations.
+The `absmag` / `ci` columns and `photometry_via` are
+[Photometry](#photometry)'s. Both are observed, so they are de-extincted in
+the catalogue build. Only a component drawn from a source's own light reaches
+promotion's own-brightness path
+([Companion promotion](/scripts/catalog/companions/README.md#companion-promotion)).

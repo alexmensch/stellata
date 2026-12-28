@@ -1,6 +1,6 @@
 // build:classic-ids as a lineage stage: its reason codes, one row per designation it reads, and its two gate queues as views. See README.md#classic-id-lineage.
 
-import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/lineage-invariant-pure';
+import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
   outcomeCode, refusalCode, stageCodes, type CodeDeclaration, type LIVE,

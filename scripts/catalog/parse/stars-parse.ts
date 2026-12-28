@@ -43,8 +43,6 @@ import { resolveParallax } from '../distance/parallax/parallax-cascade';
 import type { RecordIdentifiers } from '../lineage/identity/identity-pure';
 import {
   shippedDistVia,
-  type BailerJonesStep,
-  type LmcStep,
   type DeferredPlacement, type ParkedPlacement,
   type PlacedPlacement,
 } from '../distance/placement-lineage-pure';
@@ -77,9 +75,10 @@ import {
 } from '../photometry/v-magnitude-pure';
 import {
   emptyGlieseIndex,
-  lookupGliese,
+  lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
+import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -88,12 +87,15 @@ import type { CuratedRecords } from '../record/curated-records';
 import { type ConstellationAssignment } from './constellations/constellations';
 import type { DesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import {
-  applyBailerJonesOverride,
-  applyLmcKinematicOverride,
   isBailerJonesEligible,
+  refineDistance,
   type BailerJonesIndex,
+  type RefinedDistance,
 } from '../distance/refinement/distance-overrides-pure';
 import { walkStatsFold, type WalkStats } from './walk-stats-pure';
+
+/** The one curated placement is Sol, with no parallax to refine. */
+const AT_ORIGIN: RefinedDistance = { distPc: 0, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
 
 // A row still farther than this after every override fails the walk. Every
 // kinematic-override target distance must stay below it or its population
@@ -112,6 +114,8 @@ export interface WalkedStar {
   vx: number; vy: number; vz: number;
   absmag: number;
   ci: number;
+  /** Build-time only: `ci` is a measurement with the Sol-to-star reddening taken out, so a move to another A_V changes it. */
+  ciObserved: boolean;
   /** Build-time only: the record write packs it into its two class bytes. */
   spectral: SpectralInfo;
   physicalRadius: number;  // solar radii
@@ -305,6 +309,8 @@ export interface ReadStarsOptions {
   pairMemberParallax?: PairMemberParallaxIndex;
   /** README.md#per-row-pipeline. */
   companionGaiaSources?: ReadonlySet<string>;
+  /** Each Gaia source's closest `multiples.tsv` companion, which the direction cascade's HIP2 gate reads. */
+  closestCompanionArcsec?: ReadonlyMap<string, number>;
   dustGrid?: DustGrid | null;
 }
 
@@ -350,6 +356,7 @@ export function rowResolver({
   gliese = emptyGlieseIndex(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
+  closestCompanionArcsec = new Map(),
   dustGrid = null,
 }: ReadStarsOptions): (row: ManifestRecord) => RowOutcome {
   const printedVLookup = printedVLookups(hipVMag, directions.tycho2, gliese);
@@ -386,7 +393,6 @@ export function rowResolver({
     const tycho2Row = simbadKeys.tyc !== null
       ? directions.tycho2.get(simbadKeys.tyc) ?? null
       : null;
-    const glieseRow = lookupGliese(gliese, simbadKeys.gl);
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
@@ -397,7 +403,7 @@ export function rowResolver({
         gaia: gaiaRow,
         hip2: hip !== null ? directions.hip2.get(hip) ?? null : null,
         cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.parallax ?? null,
-        gliese: glieseRow,
+        gliese: lookupGlieseOwnRow(gliese, simbadKeys.gl),
         simbad: simbadRow?.parallax ?? null,
         pairMember: lookupPairMemberParallax(
           pairMemberParallax, gaiaSourceId, hip,
@@ -405,11 +411,11 @@ export function rowResolver({
         curated: curated?.placement ?? null,
       },
     );
-    if (plxRes.via === 'none' && plxRes.refusals.length === 0
+    if (plxRes.via === 'none'
         && gaiaSourceId !== null && companionGaiaSources.has(gaiaSourceId)) {
       return {
         kind: 'deferred',
-        placement: { kind: 'deferred-to-component', key, parallax: plxRes },
+        placement: { kind: 'deferred-to-component', key, ids, parallax: plxRes },
         brightness: null,
         identity: { ...rowDesignations(row), gaiaSourceId },
       };
@@ -446,7 +452,10 @@ export function rowResolver({
     // the row carries is known; position is that direction × distance, both
     // float64 until the float32 pack at write time.
     const direction = resolveDirection(
-      { ...simbadKeys, simbad: simbadRow?.astrometry ?? null, curated: curated?.direction ?? null },
+      {
+        ...simbadKeys, simbad: simbadRow?.astrometry ?? null, curated: curated?.direction ?? null,
+        closestCompanionArcsec: gaiaSourceId === null ? null : closestCompanionArcsec.get(gaiaSourceId) ?? null,
+      },
       directions,
     );
     // A record-parity park (/docs/catalog-driver.md#61-record-parity), not a drop: no tier states where this row is, so its
@@ -472,6 +481,7 @@ export function rowResolver({
       ? resolvePmRescue({
           tycho2: tycho2Row,
           cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.pm ?? null,
+          gliese: glieseProperMotion(lookupGlieseOwnRow(gliese, simbadKeys.gl)),
           simbad: simbadRow?.astrometry?.pm ?? null,
           gaia: gaiaRow,
         })
@@ -480,35 +490,13 @@ export function rowResolver({
       ? { pmRaMasyr: dirRes.srcPmraMasyr, pmDecMasyr: dirRes.srcPmdecMasyr }
       : pmRescue.via === 'none' ? { pmRaMasyr: null, pmDecMasyr: null } : pmRescue.value;
 
-    // Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021)
-    // supersedes the raw inversion wherever the parallax the
-    // cascade settled on is Gaia's own — its Bayesian posterior treats exactly
-    // that measurement, and a non-Gaia parallax must not be regressed onto
-    // B-J's Galactic-density prior tail (~10–40 kpc). A null parallax here is
-    // the curated exit, at the origin; `none` returned above.
-    const measuredPlx = plxRes.via === 'curated' ? null : plxRes.value;
-    const plxDistPc = measuredPlx === null ? null : 1000 / measuredPlx.mas;
-    let dist = plxDistPc ?? 0;
-    const bailerJonesEligible = isBailerJonesEligible(gaiaSourceId, plxRes.via);
-    let bjStep: BailerJonesStep = { kind: 'not-applied' };
-    if (bailerJonesEligible) {
-      const ovr = applyBailerJonesOverride(gaiaSourceId, bailerJones);
-      if (ovr !== null) {
-        dist = ovr.distPc;
-        bjStep = { kind: 'override', ref: ovr.ref };
-      } else {
-        bjStep = { kind: 'absent' };
-      }
-    }
-
-    // Runs AFTER B-J so the LMC snap overrides B-J's mis-anchored value on the
-    // same rows.
-    const lmc = applyLmcKinematicOverride(
-      dirRes.srcRaDeg / 15, dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr, measuredPlx,
-    );
-    const lmcStep: LmcStep = lmc.kind;
-    if (lmc.kind === 'snap') dist = lmc.distPc;
-    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: bjStep, lmc: lmcStep });
+    const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
+    const refined = plxRes.via === 'curated' ? AT_ORIGIN : refineDistance({
+      gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
+      raDeg: dirRes.srcRaDeg, decDeg: dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr,
+    }, bailerJones);
+    const dist = refined.distPc;
+    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
 
     if (dist > MAX_DIST_PC) {
       throw new Error(
@@ -608,7 +596,7 @@ export function rowResolver({
     const star: WalkedStar = {
       x, y, z,
       vx: vel.x, vy: vel.y, vz: vel.z,
-      absmag, ci,
+      absmag, ci, ciObserved: ciIsObserved(ciRes.via),
       spectral: spectInfo,
       physicalRadius: radius.rSun,
       conIndex,
@@ -631,8 +619,8 @@ export function rowResolver({
         parallax: plxRes,
         direction,
         pmRescue,
-        bailerJones: bjStep,
-        lmc: lmcStep,
+        bailerJones: refined.bailerJones,
+        lmc: refined.lmc,
         rv: rvRejected && rvRes.via !== 'none' ? { kind: 'rejected', rv: rvRes } : { kind: 'kept', rv: rvRes },
         speed,
       },

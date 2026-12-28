@@ -2,7 +2,7 @@
 
 The source_id list the one Gaia 5p pull is made against. `pnpm run
 build:astrometry-request` emits `data/gaia/gaia_astrometry_source_id_request.tsv`
-— **389,667** ids, the union of four contributions the table's
+— **389,670** ids, the union of four contributions the table's
 consumers need ([The request is a union](#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull and not on the
 `build:catalog` path: this is **input preparation** for `scripts/refresh/`,
 which is why it sits beside the record build rather than inside it
@@ -17,7 +17,7 @@ scripts/catalog/astrometry-request/
                                   candidates (Stages 1–2 run in-process) and
                                   the review dispositions' kept ids, sorts,
                                   and emits the request through
-                                  emitArtifacts. Streams the ~200 MB magnitude
+                                  emitArtifacts. Streams the ~220 MB magnitude
                                   pull and reads HIP2 for every source of it
                                   near a HIP. Reads no build:membership or
                                   build:binaries output. Runs under the CI
@@ -182,7 +182,7 @@ silently accepting bindings: the overlay through classic-ID lineage's
 `unweighed-no-pulled-row` invariant, which names each designation and source,
 and the derivation through membership lineage's
 `binding.unweighed-no-pulled-row` invariant, which names each record and
-source ([Invariants](../lineage/README.md#invariants)). Neither fires today. The pull holds 388,982 rows against the request's
+source ([Invariants](../lineage/invariants/README.md)). Neither fires today. The pull holds 388,982 rows against the request's
 388,984: 2 requested ids have no row, and both are reviewed bindings rather
 than candidates — the two DR2 ids of `data/athyg/stale_gaia_source_ids.tsv` SIMBAD
 holds no DR3 successor for ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
+import { judged } from '../optical/evidence-fixture';
 import { wdsPair } from '../../wds/wds-fixture';
 import type { DecomposedPair } from '../resolve/components-pure';
+import { mscLookup } from '../load/load-fixture';
 import { decomposed } from '../resolve/resolve-fixture';
 import { anchorBindings } from './anchor-binding-pure';
 import { computeAnchorOffsets } from './anchor-offsets-pure';
@@ -16,9 +18,7 @@ function pair(components: string, rho: number | null, primary: Side, secondary: 
 }
 
 function binding(pairs: readonly DecomposedPair[], placed: readonly DecomposedPair[] = pairs) {
-  const anchors = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, 'wds_notes_kept'])), {
-    orbitsByPair: new Map(), spectByComp: new Map(), nOrbitsUnmapped: 0, pairMags: new Map(),
-  });
+  const anchors = computeAnchorOffsets(pairs, new Map(pairs.map((p) => [p, judged('wds_flag_kept')])), mscLookup());
   const b = anchorBindings(anchors, placed).get(W)!.binding;
   return 'boundPrimary' in b ? [b.kind, b.boundPrimary.primary.component] : [b.kind];
 }

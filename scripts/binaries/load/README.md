@@ -20,10 +20,15 @@ scripts/binaries/load/
   stage1-report-pure.ts        The build-log lines, read off the result;
                                the AT-HYG Gaia-coverage warning band.
   msc-pure.ts (+ test)         The MSC tables, the label → WDS token map,
-                               the MscLookup, the MSC element checks
+                               the MscLookup (orbits with their
+                               velocities, magnitudes, masses, types),
+                               the MSC element checks
                                (period, t0, renderable), and which orbit
                                an `a_arcsec` is (mscSemimajorAxis).
-  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS.
+  velocity-amplitudes-pure.ts  VelocityAmplitudes, a double-lined orbit's K1
+                               and K2, as Gaia and the MSC both state them.
+  msc-source.ts                MSC_SYSTEMS, MSC_ORBITS with its velocity
+                               corrections applied, MSC_COMPONENTS.
   curated-pure.ts              The four hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
@@ -50,7 +55,8 @@ scripts/binaries/load/
                                reference letter beside its gated match and
                                the match's distance.
   manifest-stars-pure.ts       buildManifestIndex: each HIP's derived
-    (+ test)                   source and every placed manifest star
+    (+ test)                   source, every placed manifest star and each
+                               record's TYC and GJ
                                (#the-manifest); WITHHELD_MANIFEST.
   subdivide-pure.ts (+ test)   The curated ORB6 letters, the ORB6 orphan
                                pairs, the MSC inner pairs; subResolutionPair,
@@ -66,17 +72,19 @@ The real-data case is the parent folder's `build-binaries.test.ts`.
 
 ## Where each input comes from
 
-Twenty-two inputs. Eight are declared here. The WDS summary and ORB6 are
+The MSC tables and their corrections, the curated tables and SIMBAD's
+per-component types are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
-pull reads too, with the duplicate-row collapse and `measuredOffset`. Nine are files the catalogue build
+pull reads too, with the duplicate-row collapse and `measuredOffset`. The rest are files the catalogue build
 reads too, read through **its** declaration, never a second one: AT-HYG
 (`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
 Hipparcos main slice (`../../catalog/photometry/`), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
-(`../../catalog/membership/binding/`), and the three the manifest's
+(`../../catalog/membership/binding/`), the three the manifest's
 positions take: the membership manifest itself, the Gaia magnitude pull and
-Tycho-2 ([The manifest](#the-manifest)). Where the two builds want different
+Tycho-2, and the three behind `indices.values`: V/70A, CNS5 and the SIMBAD values pull
+([The manifest](#the-manifest)). Where the two builds want different
 columns of one file, the declaration returns a column table and each reader
 keeps its own parse ([Reading a table](../../util/tsv/README.md#reading-a-table)).
 
@@ -89,7 +97,11 @@ one before:
 2. Synthesize the ORB6 orphan pairs, from the curated ORB6.
 3. Drop the curated astrometry exclusions, then the magnitude gate empties
    refused AT-HYG `gaia` cells; place the manifest's stars; the indices are
-   built from the scrubbed rows and the manifest's HIP → source map.
+   built from the scrubbed rows and the manifest's HIP → source map. Every
+   kept Gaia row enters `srcToAstrometry` calibrated
+   ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)):
+   its `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
+   published one kept on `parallaxCalibration`.
 4. Rescue blank-components rows, over the WDS rows and the orphans (an orphan's
    donor row is not rescued), and align blank ORB6 rows to AB.
 5. Synthesize the MSC inner pairs, which see the rescued AB rows.
@@ -109,7 +121,7 @@ parse throws, naming file, line and column. The fixed-width WDS and ORB6
 fields read the same way, plus their own sentinels
 ([How the readers read](../../wds/README.md#how-the-readers-read)). A row that is a rejected archive record or carries no key is
 skipped: a Gaia astrometry row with no position or epoch, an AT-HYG row with
-no position, distance or absolute magnitude, a SIMBAD cross-ID with no
+no position or distance, a SIMBAD cross-ID with no
 wds_id, component or oid. A curated row missing a cell it exists to state
 throws ([Cell corrections](../../util/tsv/README.md#cell-corrections)).
 AT-HYG spells an absent identifier `0` as well as empty.
@@ -133,18 +145,34 @@ terms, as a star the position tier matches (`manifestStars`,
 `buildManifestIndex` places each record through the record build's own
 `resolveDirection` (`/scripts/catalog/distance/`) over Gaia's astrometry,
 Hipparcos-2 and Tycho-2, then advances it to the WDS epoch on the motion
-that solution states; a record none of them places is no star. The Gaia
+that solution states; a record none of them places is no star. No component
+has a companion before Stage 2 binds it, so
+[the close-companion gate](/scripts/catalog/distance/README.md#the-close-companion-gate)
+never fires here and Gaia's place stands. The Gaia
 map is the post-exclusion pull with the magnitude term's rows added where
 the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
 `term=magnitude` sources of the same one read of the manifest), the record
-build's same two files, so Stage 3 routes a source the term admitted. A HIP on two
-records stops the build.
+build's same two files, so Stage 3 routes a source the term admitted. A HIP
+or a Gaia source on two records stops the build.
+
+Stage 3 reads it a third time: each record's TYC and GJ, keyed on its source
+and on its HIP (`manifestDesignations`), which the designation-keyed tiers
+look up in the tables `indices.values` bundles: Tycho-2, CNS5, V/70A and the
+SIMBAD values pull
+([The order is the catalogue's](../astrometry/README.md#the-order-is-the-catalogues)).
+What the photometry and spectral cascades read is loaded later
+([The light tables](../components/README.md#the-light-tables)).
+
+Stage 6 reads it a fourth time, each record's HD (`manifestHds`): by its
+Gaia source, and by its HIP only where it binds no source
+([The HD](../components/README.md#the-hd)).
 
 `build:astrometry-request` runs Stages 1–2 with the manifest withheld
 (`WITHHELD_MANIFEST`): a step may not read the manifest
 ([Loops through committed files](/scripts/pipeline/README.md#loops-through-committed-files)),
-so its two tiers bind nothing there and the magnitude term's rows are not
-added. Every source they bind is a manifest `gaia_source_id`, covered by
+so its two tiers bind nothing there, `indices.values`' designation-keyed
+tables are not read and the magnitude
+term's rows are not added. Every source they bind is a manifest `gaia_source_id`, covered by
 the request or the magnitude pull, which `../build-binaries.test.ts`
 measures.
 
