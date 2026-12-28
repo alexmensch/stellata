@@ -55,7 +55,7 @@ scripts/catalog/multiplicity/
     (+ test)                      codes and the serialiser over its
                                   verdicts
                                   (#coherence-lineage).
-  anchor-grade-pure.ts            isCoherenceAnchorGrade and its two
+  anchor-grade-pure.ts            isAnchorGrade and its two
                                   thresholds: a calibrated parallax > 0,
                                   RUWE ≤ 1.4, ipd_frac_multi_peak ≤ 2
                                   percent and G ≥ 3.0. Pure, and imported by

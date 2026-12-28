@@ -5,7 +5,7 @@
 import type { CalibratedGaiaRow } from '../gaia-calibration/calibrated-row-pure';
 import type { MultiplesTsvRow } from '../../companions/multiples-row';
 import { wdsRootOf } from '../../../binaries/component-tokens-pure';
-import { isCoherenceAnchorGrade } from '../../multiplicity/anchor-grade-pure';
+import { isAnchorGrade } from '../../multiplicity/anchor-grade-pure';
 import { belowParallaxSnFloor } from './parallax-cascade';
 import { parallaxSignalToNoise, type MeasuredParallax } from '../../cited-parallax';
 import type { OneRowRef } from '../../../util/sources/row-ref-pure';
@@ -24,8 +24,8 @@ export interface SiblingParallax extends MeasuredParallax {
 export interface PairMemberSiblingRefusals {
   /** Gaia has the source and published no parallax for it. */
   noParallax: number;
-  /** A parallax the coherence anchor gate refuses: RUWE, a blended image, or a
-   *  saturated G (`isCoherenceAnchorGrade`). */
+  /** A parallax that is not anchor-grade: RUWE, a blended image, or a
+   *  saturated G (`isAnchorGrade`). */
   notAnchorGrade: number;
   /** Anchor-grade, and below the cascade's own S/N floor, where the inversion
    *  is undefined rather than imprecise. */
@@ -114,7 +114,7 @@ export function buildPairMemberParallaxIndex(
       index.unpulled.push({ sourceId: row.gaiaSourceId, systemId: row.systemId, comp: row.comp });
       continue;
     }
-    // `isCoherenceAnchorGrade` requires a positive parallax, so the null check
+    // `isAnchorGrade` requires a positive parallax, so the null check
     // is redundant to it — stated anyway, because a cast here would be the one
     // place this module trusts another module's predicate to narrow a type,
     // and because the two refusals count separately.
@@ -122,7 +122,7 @@ export function buildPairMemberParallaxIndex(
       index.refused.noParallax++;
       continue;
     }
-    if (!isCoherenceAnchorGrade(g)) {
+    if (!isAnchorGrade(g)) {
       index.refused.notAnchorGrade++;
       continue;
     }

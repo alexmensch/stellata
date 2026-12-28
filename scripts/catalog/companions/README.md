@@ -143,7 +143,7 @@ Per-row gates and resolution:
   re-curation below, and anchor-dim registration.
 - <a id="re-curation-of-an-already-in-catalog-member"></a>**Re-curation of an already-in-catalog member.** An existing member's
   position, brightness and velocity all descend from its own 5p solution.
-  Where **Gaia rejects that solution** — `isCoherenceAnchorGrade`
+  Where **Gaia rejects that solution** — `isAnchorGrade`
   (`../multiplicity/anchor-grade-pure.ts`) — AND the record's `distVia` says
   that solution is what placed it (`bailer_jones` / `gaia_dr3_inversion`;
   every other tier is an independent measurement, including a clean sibling's

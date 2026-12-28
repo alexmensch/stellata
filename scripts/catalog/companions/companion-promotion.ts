@@ -34,7 +34,7 @@ import type { ConstellationAssignment } from '../parse/constellations/constellat
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
-import { isCoherenceAnchorGrade } from '../multiplicity/anchor-grade-pure';
+import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { snapPhotometry } from '../multiplicity/system-coherence';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
@@ -396,7 +396,7 @@ function ownFitFailsAnchorGrade(
     return false;
   }
   const g = gaiaAstrometry.get(star.gaiaSourceId);
-  return g !== undefined && !isCoherenceAnchorGrade(g);
+  return g !== undefined && !isAnchorGrade(g);
 }
 
 function isCuratedRecuration(
