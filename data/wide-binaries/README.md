@@ -19,6 +19,11 @@ wide_binaries.tsv   9,091 pairs, every one whose two sources
 Every ratio is here, not only the small ones: the cut that reads a pair as
 bound belongs to its one consumer.
 
+## Licence
+
+*MNRAS* 2021: © the authors, published by Oxford University Press, with no open
+licence ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+
 ## Consumed by
 
 `WIDE_BINARIES` (`scripts/binaries/optical/`), which binaries Stage 5's

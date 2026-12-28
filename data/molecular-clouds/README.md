@@ -29,6 +29,13 @@ cloud-surfaces.bin       Written by build:cloud-surfaces
 
 The tables and `zucker-profiled.json` ride regular git (small); `*.bin` is LFS.
 
+## Licence
+
+- `zucker2020-tablea1.tsv` is VizieR `J/A+A/633/A51`: *A&A* 2020, publisher's
+  copyright ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+- `zucker2021-table*.dat` are the paper's Tables 1–3: AAS copyright (*ApJ*,
+  September 2021, not open access).
+
 ## References
 
 - [Zucker 2020](/data/papers/index.md#zucker2020).

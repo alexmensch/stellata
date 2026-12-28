@@ -301,7 +301,9 @@ archived on Zenodo with its own DOI; quote the concept DOI
 [10.5281/zenodo.22392528](https://doi.org/10.5281/zenodo.22392528),
 which resolves to the latest.
 
-Data sources retain their own licences:
+Data sources retain their own licences. Tables pulled through VizieR are under
+the terms of their origin, set out in
+[Licences of VizieR tables](/data/README.md#licences-of-vizier-tables):
 
 - **AT-HYG v3.3** — David Nash,
   [Codeberg](https://codeberg.org/astronexus/athyg), CC-BY-SA-4.0.
@@ -313,26 +315,29 @@ Data sources retain their own licences:
 - **Gaia DR3** (astrometry, broadband and synthetic photometry,
   astrophysical parameters, NSS orbits) —
   ESA / Gaia / DPAC, [Gaia archive](https://gea.esac.esa.int/archive/),
-  CC-BY-4.0 (Gaia data-release policy).
+  [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license); credit ESA/Gaia/DPAC.
 - **Tycho-2** (mean positions at J2000.0, per-star mean observation
   epochs, proper motions, `BT`/`VT` photometry) — [Høg 2000](/data/papers/index.md#hog2000), via
   [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/259);
-  cite the paper.
+  *A&A* copyright, on ESA Hipparcos data. Cite the paper.
 - **CNS5** (the fifth catalogue of nearby stars — `GJ` designations,
   astrometry and parallaxes inside 25 pc) —
-  [Golovin 2023](/data/papers/index.md#golovin2023), via CDS/VizieR (`J/A+A/670/A19`).
+  [Golovin 2023](/data/papers/index.md#golovin2023), via CDS/VizieR (`J/A+A/670/A19`),
+  CC BY 4.0.
 - **Gliese & Jahreiss third catalogue of nearby stars** (`V/70A`,
   [Gliese 1991](/data/papers/index.md#gliese1991)) —
   printed Johnson `V`, `B−V`, spectral types and ground-based
   trigonometric parallaxes for the `GJ` cohort no Gaia release
-  reaches. Via [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/V/70A).
+  reaches. Via [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/V/70A);
+  its origin states no licence.
 - **Classic designation cross indexes** — Tycho-2 `HD`
   identifications (`IV/25`, [Fabricius 2002a](/data/papers/index.md#fabricius2002a)), the
   Bayer / Flamsteed cross index (`IV/27A`, [Kostjuk 2002](/data/papers/index.md#kostjuk2002)), and
   the Bright Star Catalogue 5th revised (`V/50`,
   [Hoffleit 1991](/data/papers/index.md#hoffleit1991)). Via
   CDS/VizieR; these supply every classical designation the catalogue
-  carries.
+  carries. `IV/25` is *A&A* copyright; the origins of `IV/27A` and `V/50` state
+  no licence.
 - **IAU Working Group on Star Names** (approved proper names) —
   [IAU WGSN](https://www.pas.rochester.edu/~emamajek/WGSN/),
   the naming authority for every star that displays a proper name.
@@ -341,8 +346,8 @@ Data sources retain their own licences:
   through) — cite the paper.
 - [**Bailer-Jones 2021**](/data/papers/index.md#bailerjones2021) (Gaia DR3 geometric
   distances) — via
-  [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/352); cite
-  the paper.
+  [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/352); AAS
+  copyright, cite the paper.
 - **SIMBAD** (cross-identifications + validation sample) — CDS
   Strasbourg, [simbad.cds.unistra.fr](https://simbad.cds.unistra.fr/simbad/);
   publicly accessible per CDS policy (academic / non-commercial), cite
@@ -352,15 +357,22 @@ Data sources retain their own licences:
   Free for research and educational use with attribution.
 - **Hipparcos Main Catalogue + CCDM** ([ESA 1997](/data/papers/index.md#esa1997);
   [Dommanget 1994](/data/papers/index.md#dommanget1994)) — printed Johnson `V` for the stars Gaia's detectors
-  saturate on, plus the double-star cross-match. Public domain via
-  [CDS](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239).
+  saturate on, plus the double-star cross-match. Via
+  [CDS](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/239),
+  [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues); credit ESA.
+- **Hipparcos, the new reduction** (bright-star astrometry) —
+  [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007), via CDS/VizieR (`I/311`); *A&A*
+  copyright, on ESA Hipparcos data.
+- **Wide binaries from Gaia EDR3** (chance-alignment ratios) —
+  [El-Badry 2021](/data/papers/index.md#elbadry2021), via CDS/VizieR (`J/MNRAS/506/2269`);
+  © the authors, no open licence.
 - **Washington Double Star Catalog + ORB6** (double-star geometry and
   visual orbits) — U.S. Naval Observatory,
   [astro.gsu.edu/wds](http://www.astro.gsu.edu/wds/); public domain
   (U.S. Government work).
 - **Multiple Star Catalog** (hierarchical multiple-star orbits) —
-  [Tokovinin 2018](/data/papers/index.md#tokovinin2018), via CDS/VizieR (`J/ApJS/235/6`); standard academic
-  use, cite the paper.
+  [Tokovinin 2018](/data/papers/index.md#tokovinin2018), via CDS/VizieR (`J/ApJS/235/6`); AAS
+  copyright, cite the paper.
 - **Stellarium modern sky culture** (constellation stick figures) —
   [Stellarium](https://github.com/Stellarium/stellarium/tree/master/skycultures/modern),
   MIT-licensed (line data; illustrations not used).
@@ -371,7 +383,8 @@ Data sources retain their own licences:
   `dwarf_all` snapshot at `data/local-group/lvdb-snapshot.csv` is a
   frozen copy of the upstream table.
 - [**Zucker 2020**](/data/papers/index.md#zucker2020) + [**Zucker 2021**](/data/papers/index.md#zucker2021) (molecular cloud
-  distances and 3D skeleton extents).
+  distances and 3D skeleton extents) — *A&A* copyright (via CDS/VizieR,
+  `J/A+A/633/A51`) and AAS copyright.
 
 See [SCIENCE.md](./SCIENCE.md) and
 [docs/science-local-group.md](./docs/science-local-group.md) for

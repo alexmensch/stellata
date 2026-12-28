@@ -77,7 +77,7 @@ When adding a new external source:
    refresh recipe.
 2. Files over ~1 MB ride Git LFS — add the `data/<source>/*.{tsv,csv,…}
    filter=lfs …` line to `.gitattributes`.
-3. Document the source URL + retrieval date in [Data sources](/SCIENCE.md#data-sources)
+3. Document the source URL, retrieval date and its origin's licence in [Data sources](/SCIENCE.md#data-sources)
    and add the row to the per-source README's *Provenance*
    block.
 4. Build scripts read from `data/<source>/<file>`. They do not hit
@@ -86,6 +86,25 @@ When adding a new external source:
    `scripts/refresh/refresh-<source>.py`) and gate it from
    `pnpm run build` — refresh is a separate command, not a build
    step.
+
+## Licences of VizieR tables
+
+VizieR sets no licence of its own. [CDS's rules](https://web.archive.org/web/20251218180444/https://cds.unistra.fr/vizier-org/licences_vizier.html)
+(archived 2025-12-18) make its data free to use "in a scientific context",
+citing the authors and publisher, and leave commercial use to the terms of
+each table's origin: the copyright line in its ReadMe, else its journal's
+policy. The origins of the tables here, read 2026-12-28:
+
+| Origin | Terms |
+|---|---|
+| ESA (Hipparcos and Tycho Catalogues, Gaia) | [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"; [ESA's terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) want a request to data.licences@esa.int before any use that "directly or indirectly generates a financial gain" |
+| *A&A*, article under an open licence | the article's own licence, as Crossref records it |
+| *A&A*, any other article | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
+| AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
+| *MNRAS* 2021 | © the authors, published by Oxford University Press under its [standard publication model](https://academic.oup.com/journals/pages/open_access/funder_policies/chorus/standard_publication_model), which is no open licence |
+| An institute's catalogue whose ReadMe has no copyright line | none stated; CDS's scientific-use rule is all there is |
+
+Each folder's *Provenance* names its table's origin and terms.
 
 ## Reference epoch and proper motion
 

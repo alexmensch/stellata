@@ -22,6 +22,9 @@ bailer-jones-dr3.tsv   ~95 MB, LFS. Keyed by Gaia DR3 source_id.
 - **Columns ingested**: `source_id`, `r_med_photogeo`, `r_med_geo`.
   Photogeometric (`r_med_photogeo`) is preferred; geometric
   (`r_med_geo`) is the fallback when photogeo is absent.
+- **Licence**: AAS copyright (*AJ*, March 2021, not open access), in a copy
+  pulled from ESA's archive, whose data are CC BY-NC 3.0 IGO
+  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
 - **Key type**: source_id is parsed as a **string** — Gaia DR3
   source_ids regularly exceed `Number.MAX_SAFE_INTEGER` and any
   numeric parse would silently corrupt the join.

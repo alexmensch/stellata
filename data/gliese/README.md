@@ -139,7 +139,8 @@ resulting parallax keeps value and error bar from the same pair of columns.
   (`data/stamps/refresh-gliese.json`, `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-27; re-sliced 2026-09-06 with the astrometry and
   cross-name columns, same 3,803 rows; re-pulled from CfA 2026-11-15.
-- **Licence**: CDS/VizieR standard academic use; cite
+- **Licence**: none stated by its origin, the Astronomisches Rechen-Institut,
+  Heidelberg ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)); cite
   [Gliese 1991](/data/papers/index.md#gliese1991).
 
 V/70A is a completed 1991 publication, so upstream will not republish; the

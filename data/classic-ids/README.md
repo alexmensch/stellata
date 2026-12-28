@@ -73,8 +73,18 @@ Every table is a whole-table column slice pulled from VizieR by
 `scripts/refresh/vizier/refresh-classic-ids.ts` (`pnpm run refresh:classic-ids`):
 CDS, or the CfA mirror when CDS is unreachable, named in the stamp's
 `answeredBy` (`data/stamps/refresh-classic-ids.json`). Verified against
-VizieR 2026-07-28; re-pulled from CfA 2026-11-15. Licence: public domain via CDS for
-all four; cite the paper per table.
+VizieR 2026-07-28; re-pulled from CfA 2026-11-15. Cite the paper per
+table. Licences, by [each table's origin](/data/README.md#licences-of-vizier-tables):
+
+- **`IV/25`**: *A&A* 2002, not open access: publisher's copyright.
+- **`IV/27A`**: Institute of Astronomy, Russian Academy of Sciences; no
+  licence stated.
+- **`V/50`**: Astronomical Data Center, NASA; no licence stated.
+- **`J/A+A/670/A19`**: CC BY 4.0, on the
+  article ([Golovin 2023](/data/papers/index.md#golovin2023)) and on
+  [GAVO's copy of the table](https://dc.g-vo.org/cns5/q/cone/info).
+
+The tables:
 
 - **`tyc2_hd.tsv`** ← VizieR `IV/25/tyc2_hd`.
   [Fabricius 2002a](/data/papers/index.md#fabricius2002a) — the HD identifications for Tycho-2.
