@@ -1,6 +1,22 @@
 {
   "selfConsistency": [
     {
+      "id": "gaia:1755310188501616128",
+      "plxVia": "hip2_parallax",
+      "plxDist": 59.988,
+      "finalDist": 302.635,
+      "logRatio": 0.703,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 195482 (WDS 20312+1116 BC), Gaia two-parameter only, states HIP2's 16.67 ± 10.67 mas (S/N 1.6), 60 pc. A, HD 195483, 17.8″ away, measures Gaia 3.27 ± 0.11 mas, so the system sits at 302.6 pc."
+    },
+    {
+      "id": "gaia:1801210503990080896",
+      "plxVia": "pair_member_parallax",
+      "plxDist": 81.369,
+      "finalDist": 22.153,
+      "logRatio": -0.565,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): μ Cyg B (WDS 21441+2845), no parallax of its own, 1.5″ from A, whose Gaia 45.16 ± 0.12 mas places both at 22.15 pc. The catalogue had lent B the parallax of D, a background star at 81.4 pc."
+    },
+    {
       "id": "gaia:1818107936132929280",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 451232.798,
@@ -9,12 +25,28 @@
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0356 ± 0.2643 mas) and the Lindegren 2021 zero-point lifts it to 0.0022 mas (S/N 0.01, RUWE 8.62), so the naive inversion runs to 451,233 pc. The photogeometric posterior returns 1,108 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
+      "id": "gaia:1826324105535254400",
+      "plxVia": "pair_member_parallax",
+      "plxDist": 147.261,
+      "finalDist": 2223.07,
+      "logRatio": 1.179,
+      "reason": "Drawn at the distance of its closest pair on the sky (multiples.tsv dist_pc): A of WDS 19532+2017, no parallax of its own, whose B, 16.2″ away, measures Gaia 0.396 ± 0.020 mas, 2,223 pc. The catalogue had lent it the 147 pc of 19534+2020 A, 222″ away, which WDS also lists it with."
+    },
+    {
       "id": "gaia:1831063138053073920",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 179459.366,
       "finalDist": 2574.858,
       "logRatio": -1.843,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0502 ± 0.1491 mas) and the Lindegren 2021 zero-point lifts it to 0.0056 mas (S/N 0.03, RUWE 7.1404), so the naive inversion runs to 179,459 pc. The photogeometric posterior returns 2,575 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+    },
+    {
+      "id": "gaia:1973643957645741056",
+      "plxVia": "pair_member_parallax",
+      "plxDist": 542.736,
+      "finalDist": 2216.976,
+      "logRatio": 0.611,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 208395 (WDS 21548+4548 A) measures no usable parallax (HIP2 -13.38 ± 3.00 mas). The system takes C's Gaia 0.4145 ± 0.0142 mas, the smallest error in it, 2,217 pc; the catalogue had lent A the 543 pc of B, 3.6″ away."
     },
     {
       "id": "gaia:1994835979117594240",
@@ -41,6 +73,14 @@
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax is at or below its own error (S/N 0.05, RUWE 9.35), so the naive inversion runs to 53,763 pc. The photogeometric posterior returns 1,071 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
+      "id": "gaia:2218096591142474240",
+      "plxVia": "hip2_parallax",
+      "plxDist": 110.132,
+      "finalDist": 977.754,
+      "logRatio": 0.948,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 209178 (WDS 21591+6400 AB), Gaia two-parameter only, states HIP2's 9.08 ± 4.49 mas (S/N 2.0), 110 pc. D's Gaia 1.0113 ± 0.0115 mas places the system at 978 pc, and C's 1.1567 ± 0.0353 is near it."
+    },
+    {
       "id": "gaia:2930005802918286976",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 55735.978,
@@ -55,6 +95,14 @@
       "finalDist": 2304.028,
       "logRatio": -2.135,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0467 ± 0.2131 mas) and the Lindegren 2021 zero-point lifts it to 0.0032 mas (S/N 0.01, RUWE 8.6145), so the naive inversion runs to 314,744 pc. The photogeometric posterior returns 2,304 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+    },
+    {
+      "id": "gaia:3330219445485838464",
+      "plxVia": "hip2_parallax",
+      "plxDist": 14.607,
+      "finalDist": 178.895,
+      "logRatio": 1.088,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HIP 28936 (WDS 06065+1045 BC), Gaia two-parameter only, states HIP2's 68.46 ± 36.13 mas (S/N 1.9), 14.6 pc. A, HD 41580, 21.5″ away, measures Gaia 5.555 ± 0.041 mas, so the system sits at 178.9 pc."
     },
     {
       "id": "gaia:3441342240981136128",
@@ -79,6 +127,14 @@
       "finalDist": 3716.281,
       "logRatio": -1.795,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0196 ± 0.3988 mas) and the Lindegren 2021 zero-point lifts it to 0.0043 mas (S/N 0.01, RUWE 12.9416), so the naive inversion runs to 232,027 pc. The photogeometric posterior returns 3,716 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+    },
+    {
+      "id": "gaia:4268167803943937152",
+      "plxVia": "hip2_parallax",
+      "plxDist": 793.651,
+      "finalDist": 3242.826,
+      "logRatio": 0.611,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 179343 (WDS 19121+0237 AB), Gaia two-parameter only, states HIP2's 1.26 ± 0.81 mas (S/N 1.6), 794 pc. C, D and E agree on Gaia 0.22 to 0.33 mas, which places the system at 3,243 pc."
     },
     {
       "id": "gaia:454821853944586240",
@@ -225,6 +281,14 @@
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0023 ± 0.4454 mas) and the Lindegren 2021 zero-point lifts it to 0.0114 mas (S/N 0.02, RUWE 27.1946), so the naive inversion runs to 87,869 pc. The photogeometric posterior returns 977 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
     },
     {
+      "id": "gaia:5937998243333788416",
+      "plxVia": "hip2_parallax",
+      "plxDist": 101.317,
+      "finalDist": 1073.318,
+      "logRatio": 1.025,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 153771 (WDS 17040-5105 B), Gaia two-parameter only, states HIP2's 9.87 ± 9.69 mas (S/N 1.0), 101 pc. A, C, D, E and F agree on Gaia 0.68 to 0.92 mas, which places the system at 1,073 pc."
+    },
+    {
       "id": "gaia:5942569084937842048",
       "plxVia": "gaia_dr3_inversion",
       "plxDist": 65682.593,
@@ -239,6 +303,30 @@
       "finalDist": 1186.197,
       "logRatio": -1.705,
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0046 ± 0.3529 mas) and the Lindegren 2021 zero-point lifts it to 0.0166 mas (S/N 0.04, RUWE 24.16), so the naive inversion runs to 60,119 pc. The photogeometric posterior returns 1,186 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star. A magnitude-term record, admitted by the V <= 11 floor."
+    },
+    {
+      "id": "gaia:6332354439529117440",
+      "plxVia": "hip2_parallax",
+      "plxDist": 120.482,
+      "finalDist": 466.571,
+      "logRatio": 0.588,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 132229 (WDS 14582-0842 A), Gaia two-parameter only, states HIP2's 8.30 ± 2.15 mas (S/N 3.9), 120 pc, a fit to A and B blended at 0.5″. C, HD 132213, 89″ away, measures Gaia 2.107 ± 0.016 mas, within 3σ of it, so the system sits at 466.6 pc."
+    },
+    {
+      "id": "gaia:6333246796294260608",
+      "plxVia": "hip2_parallax",
+      "plxDist": 228.833,
+      "finalDist": 711.057,
+      "logRatio": 0.492,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HD 131652 (WDS 14551-0744 AB), Gaia two-parameter only, states HIP2's 4.37 ± 3.70 mas (S/N 1.2), 229 pc. The system takes the smallest-error star that agrees with it, E's Gaia 1.364 ± 0.018 mas, 711 pc."
+    },
+    {
+      "id": "gaia:6393970972366578304",
+      "plxVia": "pair_member_parallax",
+      "plxDist": 3165.706,
+      "finalDist": 111.652,
+      "logRatio": -1.453,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): Ab of WDS 23046-6218, no parallax of its own, 0.6″ from Aa, whose Gaia 8.947 ± 0.062 mas places both at 111.7 pc. The catalogue had lent Ab the 3,166 pc of B, a background star 46″ away."
     },
     {
       "id": "gaia:648914587142166016",
@@ -257,15 +345,23 @@
       "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the DR3 parallax publishes at or below zero (-0.0147 ± 0.4721 mas) and the Lindegren 2021 zero-point lifts it to 0.0245 mas (S/N 0.05, RUWE 26.0234), so the naive inversion runs to 40,862 pc. The photogeometric posterior returns 1,288 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
     },
     {
-      "id": "gaia:83339957728648448",
-      "plxVia": "gaia_dr3_inversion",
-      "plxDist": 5687.552,
-      "finalDist": 174.282,
-      "logRatio": -1.514,
-      "reason": "Bailer-Jones posterior replacing a catastrophic 1/π inversion — the calibrated DR3 parallax is 0.1758 ± 0.5160 mas (S/N 0.34, RUWE 25.0311), so the naive inversion runs to 5,688 pc. The photogeometric posterior returns 174 pc. This is precisely the low-S/N tail Layer 1 exists for; the ratio is large because the input was meaningless, not because the override moved a measured star."
+      "id": "hip:65385",
+      "plxVia": "hip2_parallax",
+      "plxDist": 90.58,
+      "finalDist": 551.033,
+      "logRatio": 0.784,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): HIP 65385 (WDS 13240-5253 A) states HIP2's 11.04 ± 5.25 mas (S/N 2.1), 91 pc, and a disturbed Gaia 0.33 ± 0.45 (RUWE 38.8). B, 1.7″ away, measures a clean Gaia 1.780 ± 0.030 mas, so the system sits at 551 pc."
     }
   ],
   "simbad": [
+    {
+      "id": "gaia:1755310188501616128",
+      "finalDist": 302.635,
+      "simbadDist": 59.988,
+      "simbadMainId": "HD 195482",
+      "logRatio": 0.703,
+      "reason": "SIMBAD's 60 pc inverts HIP2's 16.67 ± 10.67 mas for HD 195482 (S/N 1.6). The record is drawn at its system's 302.6 pc, off HD 195483's Gaia 3.27 ± 0.11 mas."
+    },
     {
       "id": "gaia:390548351252549760",
       "finalDist": 215.517,

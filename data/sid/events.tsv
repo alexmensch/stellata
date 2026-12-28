@@ -10365,3 +10365,5 @@ sid	date	event	code	params	successor	build_version
 988596	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:20144+3524-CE/E"}		7.3.11
 988597	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:18598-1927-BC/C"}		7.3.11
 988598	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:18598-1927-BD/D"}		7.3.11
+986596	2026-12-28	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:00528+5638-AB,H/H"}		7.5.0
+988599	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:05359+3530-BC/C"}		7.5.0
