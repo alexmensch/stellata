@@ -47,6 +47,10 @@ scripts/catalog/multiplicity/
                                   distance the row states: the verdicts,
                                   then the move
                                   (#system-distance-coherence).
+  drawn-depth-gate.test.ts        Every kept pair of the built catalogue
+                                  drawn over 1 pc apart, counted under why
+                                  (#what-stays-apart); self-skips without a
+                                  built catalogue.
   coherence-lineage-pure.ts       The pass as a lineage stage: its reason
     (+ test)                      codes and the serialiser over its
                                   verdicts
@@ -313,6 +317,18 @@ record a pair row names, naming the row. `applySystemCoherence` moves them.
   (`stellata-hooj.47.1`); re-curation's held move calls the same function
   with both A_V values
   ([Re-curation](../companions/README.md#re-curation-of-an-already-in-catalog-member)).
+
+### What stays apart
+
+`drawn-depth-gate.test.ts` pins the kept pairs still drawn over 1 pc apart, 63
+of 18,011 (2026-12-28), each under one reason:
+
+- **Own distances** (26): the table gives the two ends different ones, by real
+  depth or because their system's primary measures nothing.
+- **One end unplaced** (14): that end keeps its catalogue distance.
+- **Claimed by another system** (22): an end, or the star it was minted off, is
+  drawn at its closer pair's distance in another WDS system; most are in M67.
+- **Named** (1): a defect of the pair's own, with its reason in the test.
 
 `distVia` keeps naming the tier the record's own distance came from.
 [Multiple-star pipeline](/docs/science-multiple-star-pipeline.md#intra-system-distance-coherence)
