@@ -335,7 +335,7 @@ motions at least `GAIA_PM_DIFFERENCE_FRACTION` apart. Asking for
 both spares a real pair whose parallax alone a hidden companion disturbs
 (04306+1542 CH, in the Hyades). The witness is then silent and the ones under it
 decide: a flagged fit still rejects nothing by itself. 19270+7322 AC is the pin,
-1.8″ of drift since 1894 between stars at 175 and 239 pc.
+1.8″ of drift since 1894 between stars at 175 and 245 pc.
 
 The separation and moved-apart witnesses read each system's first measured parallax
 and proper motion, the same first-resolved-per-system anchors Stage 4's NSS
