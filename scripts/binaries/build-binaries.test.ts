@@ -313,8 +313,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['588.3', '138.0']);
   });
 
-  it('starts no system from a star far off its primary\'s own distance (ρ Cap)', () => {
-    expect(['A', 'B', 'C'].map((c) => distancesOf('20289-1749').get(c)?.toFixed(2))).toEqual(['30.29', '30.29', '30.29']);
+  it('starts no system from a star far off its primary\'s own distance (13490-4229)', () => {
+    expect(['A', 'B', 'C'].map((c) => distancesOf('13490-4229').get(c)?.toFixed(2))).toEqual(['24.62', '24.62', '24.62']);
   });
 
   it('draws a system resting on one star of the Large Magellanic Cloud at the Cloud (HD 269154)', () => {

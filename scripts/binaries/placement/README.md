@@ -81,13 +81,14 @@ star's own fit (06422+5038 A, 588.3 pc, against a match's 85.2).
    measures its own parallax, not a borrowed one, at `PRIMARY_PARALLAX_SN_MIN`
    (5) σ or better, only a star within `START_DISTANCE_RATIO_MAX` (1.5) times
    its distance may start: a background star Stage 5 keeps often has the
-   smallest error, and would carry the system off (ρ Cap A and B, 30 pc, to
-   C's 1,740). Of 128 El-Badry pairs whose parallaxes disagree by 3σ or more,
+   smallest error, and would carry the system off (13490-4229 A, 24.6 pc,
+   to C's 88.5). Of 128 El-Badry pairs whose parallaxes disagree by 3σ or more,
    one differs by over 1.5 times (1.55). A star past the ratio still joins by
    step 2 where the primary's error allows it: five groups sit over 1.5 times
    from a primary measured at 5 to 6σ.
 2. Every other star joins, best first, if it is within 3σ of **each** star
-   already in. Agreeing with the first alone lets in two that contradict each
+   already in, two Gaia parallaxes on their common calibration footing
+   ([Comparing two rows](/scripts/catalog/distance/gaia-calibration/README.md#comparing-two-rows)). Agreeing with the first alone lets in two that contradict each
    other, and pulls the mean tens of σ off both.
 3. The joined stars' other measurements join by the same test. A star whose
    best parallax was left out brings none: Proxima's V/70A value agrees with
@@ -125,8 +126,8 @@ reads the first; Stage 4 sizes an orbit and Stage 6 draws on the second.
 - **A mean of several is inverted.** No published posterior treats an average,
   so a weak one keeps the bias of 1/parallax.
 
-Of 12,927 placed groups, 4,285 sit at a posterior and one at the Cloud's
-distance (2026-12-28); the inversion would put 411 of them over 1 % off, 57
+Of <!-- count:build-binaries/system-placement.placed -->12,909<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
+distance (2026-12-28); the inversion would put 411 of them over 1 % off, 58
 over 10 %. A Gaia parallax with no posterior on file stops the build, naming
 the source: the pull covers every source this step reads.
 

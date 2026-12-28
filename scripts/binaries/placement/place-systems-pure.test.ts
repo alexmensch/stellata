@@ -20,7 +20,7 @@ describe('placeSystems: one distance', () => {
     expect(p.groups[0].outcome).toMatchObject({ kind: 'placed', refused: [{ component: 'A' }] });
   });
 
-  it('starts only from a star within START_DISTANCE_RATIO_MAX of the primary\'s own distance (ρ Cap)', () => {
+  it('starts only from a star within START_DISTANCE_RATIO_MAX of the primary\'s own distance (13490-4229)', () => {
     const at = (ratio: number, error = 1) => masOf(place(system(['AB'], { A: { mas: 33, error }, B: { mas: 33 / ratio, error: 0.02 } })), 'A');
     expect(at(START_DISTANCE_RATIO_MAX * 1.01)).toBe(33);
     expect(at(1 / (START_DISTANCE_RATIO_MAX * 1.01))).toBe(33);
@@ -47,6 +47,15 @@ describe('placeSystems: one distance', () => {
   it('never lets a borrowed parallax outrank a star\'s own fit (06422+5038)', () => {
     const p = place(system(['AB'], { A: { mas: 1.7, error: 0.05, disturbed: true }, B: { mas: 11.7, error: 0.01, borrowed: true } }));
     expect(masOf(p, 'B')).toBe(1.7);
+  });
+
+  it('compares two Gaia parallaxes on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
+    const eclLatDeg = -38.73;
+    const p = place(system(['AB'], {
+      A: { mas: 8.9169, error: 0.0285, calibratedOn: { gMag: 5.859436, eclLatDeg } },
+      B: { mas: 9.002, error: 0.017, calibratedOn: { gMag: 11.809315, eclLatDeg } },
+    }));
+    expect(p.groups[0].outcome).toMatchObject({ refused: [], from: [expect.anything(), expect.anything()] });
   });
 
   it('counts one measurement two components share once', () => {
