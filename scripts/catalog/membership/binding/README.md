@@ -260,8 +260,8 @@ for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
 <!-- count:membership-manifest/membership.binding.positioned -->23<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.positioned -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
-queued as disputed, and the rest's only such source is a companion the
-sibling arm refuses (below). Where every candidate has
+queued as disputed, and the rest bind the one their position names
+([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
 identity witness named a source its position does not confirm, which keeps
 that rule's outcome (no source, queued where the source is a magnitude-term

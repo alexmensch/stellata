@@ -38,10 +38,9 @@ import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { ASTROMETRY_REQUEST_OUTPUTS } from '../astrometry-request/astrometry-request-outputs';
 import { readSourceIdRequest, unrequestedBindings } from '../astrometry-request/export-astrometry-request-pure';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
-import { indexSimbadSources, positionWitness } from './binding/binding-derivation-pure';
-import { measuredSource, parseSimbadWdsXidsTsv, type MeasuredPositions } from './binding/binding-gate-pure';
+import { indexSimbadSources } from './binding/binding-derivation-pure';
+import type { MeasuredPositions } from './binding/binding-gate-pure';
 import { measuredPositions } from './binding/binding-evidence';
-import { SIMBAD_WDS_XIDS } from './binding/simbad-wds-xids-source';
 import { HIP2 } from '../sources/hip2-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
@@ -194,10 +193,8 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
   describe('the position witness', () => {
     let keptNearHip: Map<number, NearSource[]>;
-    let wdsXids: ReturnType<typeof parseSimbadWdsXidsTsv>;
 
     beforeAll(async () => {
-      wdsXids = parseSimbadWdsXidsTsv(SIMBAD_WDS_XIDS.read());
       keptNearHip = (await readFloorSelection(HIP2.read().astrometry))?.keptNearHip ?? new Map();
     }, 180_000);
 
@@ -209,7 +206,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
         && !disposed.has(r.hip)).map((r) => ({
         hip: r.hip!, sources: (keptNearHip.get(r.hip!) ?? []).filter((s) => onBrightness.has(s.sourceId)),
       })).filter((r) => r.sources.length > 0);
-      expect(near.filter((r) => positionWitness({ hip: r.hip, measured: measuredSource(r.hip, positions) }, r.sources, wdsXids, null, positions.placed(r.hip)) !== null).map((r) => r.hip)).toEqual([]);
+      expect(near.map((r) => r.hip)).toEqual([]);
     });
 
     it('binds f Pup (HIP 37096) to its one source, drawn once', () => {
