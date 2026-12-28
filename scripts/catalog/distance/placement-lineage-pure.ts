@@ -19,7 +19,7 @@ import {
 import { VELOCITY_VIA_BY_PM_RESCUE, pmRescueOutcome, type PmRescueOutcome, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import type { SpeedBand, VelocityVia } from './velocity';
 import { rvErrorBand, type RadialVelocityResolution, type RvErrorBand } from './radial-velocity/radial-velocity';
-import type { LmcKinematicVerdict } from './refinement/distance-overrides-pure';
+import type { BailerJonesStep, LmcKinematicVerdict } from './refinement/distance-overrides-pure';
 import { PLACEMENT_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { DistVia } from '../../../src/catalog-format/record/catalog-pure';
 
@@ -208,12 +208,7 @@ type ParamsOf<B extends Branch> =
   : B extends `park.${string}` ? IdentityCells
   : Record<string, never>;
 
-/** The distance layers above the parallax a placed record was given. */
-export type BailerJonesStep =
-  | { readonly kind: 'override'; readonly ref: AnySourceRowRef }
-  | { readonly kind: 'absent' }
-  | { readonly kind: 'not-applied' };
-
+/** The LMC layer's verdict on a placed record. */
 export type LmcStep = LmcKinematicVerdict['kind'];
 
 /** A radial velocity the cascade answered may still be rejected past the sanity ceiling. */

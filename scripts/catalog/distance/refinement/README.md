@@ -12,9 +12,10 @@ scripts/catalog/distance/refinement/
   bailer-jones-source.ts (+ test) BAILER_JONES, Layer 1's posteriors
                                   declared (../../../util/sources/), with
                                   their parse.
-  distance-overrides-pure.ts      Layers 1 and 2's algebra: Bailer-Jones
-    (+ test)                      eligibility and lookup, the LMC cone,
-                                  kinematic gates and constants.
+  distance-overrides-pure.ts      refineDistance, Layers 1 and 2 over one
+    (+ test)                      star's own parallax, and their algebra:
+                                  Bailer-Jones eligibility and lookup, the
+                                  LMC cone, kinematic gates and constants.
   distance-regression-check.ts    Post-build check that no override layer
     (+ test)                      moved a star further than its budget,
                                   pinned by
@@ -225,8 +226,7 @@ The override **must** run after Layer 1: LMC supergiants typically
 carry Gaia source_ids that B-J's map covers, so Layer 1 fires on
 them first with a mis-anchored intermediate distance. If Layer 2 ran
 first, Layer 1 would clobber its snap back to that intermediate
-value. The codepath in `readStars` enforces this by sequencing the
-calls; the regression test `distance-overrides-pure.test.ts` pins the LMC
+value. `refineDistance` is the one place the two are sequenced; the regression test `distance-overrides-pure.test.ts` pins the LMC
 constants and the override math.
 
 ## Layer 3 — MAX_DIST_PC bounded-scope cutoff

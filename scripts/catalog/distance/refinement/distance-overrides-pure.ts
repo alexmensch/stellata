@@ -2,7 +2,7 @@
 
 import type { DistVia } from '../../../../src/catalog-format/record/catalog-pure';
 import { parallaxSignalToNoise, type MeasuredParallax } from '../../cited-parallax';
-import { sourceRowRef, type RowKeyed, type OneRowRef } from '../../../util/sources/row-ref-pure';
+import { sourceRowRef, type AnySourceRowRef, type RowKeyed, type OneRowRef } from '../../../util/sources/row-ref-pure';
 
 /** Bailer-Jones posteriors by Gaia DR3 source_id, with the declaration their rows cite. */
 export interface BailerJonesIndex {
@@ -138,4 +138,40 @@ export function applyLmcKinematicOverride(
     return { kind: 'parallax_rules_out' };
   }
   return { kind: 'snap', distPc: LMC_DISTANCE_PC };
+}
+
+/** What Layer 1 did to a star's distance; `absent` is an eligible star with no posterior on file. */
+export type BailerJonesStep =
+  | { readonly kind: 'override'; readonly ref: AnySourceRowRef }
+  | { readonly kind: 'absent' }
+  | { readonly kind: 'not-applied' };
+
+/** One star's own parallax, the tier that supplied it, and the place and motion Layer 2 tests. */
+export interface StarParallax {
+  readonly gaiaSourceId: string | null;
+  readonly via: DistVia;
+  readonly parallax: MeasuredParallax;
+  readonly raDeg: number;
+  readonly decDeg: number;
+  readonly pmRaMasyr: number | null;
+  readonly pmDecMasyr: number | null;
+}
+
+export interface RefinedDistance {
+  readonly distPc: number;
+  readonly bailerJones: BailerJonesStep;
+  readonly lmc: LmcKinematicVerdict['kind'];
+}
+
+/** The distance a star's own parallax gives it: the inversion, then Layers 1 and 2 in their one valid order. */
+export function refineDistance(star: StarParallax, bailerJones: BailerJonesIndex): RefinedDistance {
+  const { gaiaSourceId, parallax } = star;
+  const eligible = isBailerJonesEligible(gaiaSourceId, star.via);
+  const posterior = eligible ? applyBailerJonesOverride(gaiaSourceId, bailerJones) : null;
+  const lmc = applyLmcKinematicOverride(star.raDeg / 15, star.decDeg, star.pmRaMasyr, star.pmDecMasyr, parallax);
+  return {
+    distPc: lmc.kind === 'snap' ? lmc.distPc : posterior?.distPc ?? 1000 / parallax.mas,
+    bailerJones: posterior !== null ? { kind: 'override', ref: posterior.ref } : { kind: eligible ? 'absent' : 'not-applied' },
+    lmc: lmc.kind,
+  };
 }

@@ -43,8 +43,6 @@ import { resolveParallax } from '../distance/parallax/parallax-cascade';
 import type { RecordIdentifiers } from '../lineage/identity/identity-pure';
 import {
   shippedDistVia,
-  type BailerJonesStep,
-  type LmcStep,
   type DeferredPlacement, type ParkedPlacement,
   type PlacedPlacement,
 } from '../distance/placement-lineage-pure';
@@ -89,12 +87,14 @@ import type { CuratedRecords } from '../record/curated-records';
 import { type ConstellationAssignment } from './constellations/constellations';
 import type { DesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import {
-  applyBailerJonesOverride,
-  applyLmcKinematicOverride,
-  isBailerJonesEligible,
+  refineDistance,
   type BailerJonesIndex,
+  type RefinedDistance,
 } from '../distance/refinement/distance-overrides-pure';
 import { walkStatsFold, type WalkStats } from './walk-stats-pure';
+
+/** The one curated placement is Sol, with no parallax to refine. */
+const AT_ORIGIN: RefinedDistance = { distPc: 0, bailerJones: { kind: 'not-applied' }, lmc: 'outside_cone' };
 
 // A row still farther than this after every override fails the walk. Every
 // kinematic-override target distance must stay below it or its population
@@ -487,35 +487,13 @@ export function rowResolver({
       ? { pmRaMasyr: dirRes.srcPmraMasyr, pmDecMasyr: dirRes.srcPmdecMasyr }
       : pmRescue.via === 'none' ? { pmRaMasyr: null, pmDecMasyr: null } : pmRescue.value;
 
-    // Bailer-Jones 2021 (/data/papers/index.md#bailerjones2021)
-    // supersedes the raw inversion wherever the parallax the
-    // cascade settled on is Gaia's own — its Bayesian posterior treats exactly
-    // that measurement, and a non-Gaia parallax must not be regressed onto
-    // B-J's Galactic-density prior tail (~10–40 kpc). A null parallax here is
-    // the curated exit, at the origin; `none` returned above.
-    const measuredPlx = plxRes.via === 'curated' ? null : plxRes.value;
-    const plxDistPc = measuredPlx === null ? null : 1000 / measuredPlx.mas;
-    let dist = plxDistPc ?? 0;
-    const bailerJonesEligible = isBailerJonesEligible(gaiaSourceId, plxRes.via);
-    let bjStep: BailerJonesStep = { kind: 'not-applied' };
-    if (bailerJonesEligible) {
-      const ovr = applyBailerJonesOverride(gaiaSourceId, bailerJones);
-      if (ovr !== null) {
-        dist = ovr.distPc;
-        bjStep = { kind: 'override', ref: ovr.ref };
-      } else {
-        bjStep = { kind: 'absent' };
-      }
-    }
-
-    // Runs AFTER B-J so the LMC snap overrides B-J's mis-anchored value on the
-    // same rows.
-    const lmc = applyLmcKinematicOverride(
-      dirRes.srcRaDeg / 15, dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr, measuredPlx,
-    );
-    const lmcStep: LmcStep = lmc.kind;
-    if (lmc.kind === 'snap') dist = lmc.distPc;
-    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: bjStep, lmc: lmcStep });
+    const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
+    const refined = plxRes.via === 'curated' ? AT_ORIGIN : refineDistance({
+      gaiaSourceId, via: plxRes.via, parallax: plxRes.value,
+      raDeg: dirRes.srcRaDeg, decDeg: dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr,
+    }, bailerJones);
+    const dist = refined.distPc;
+    const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
 
     if (dist > MAX_DIST_PC) {
       throw new Error(
@@ -638,8 +616,8 @@ export function rowResolver({
         parallax: plxRes,
         direction,
         pmRescue,
-        bailerJones: bjStep,
-        lmc: lmcStep,
+        bailerJones: refined.bailerJones,
+        lmc: refined.lmc,
         rv: rvRejected && rvRes.via !== 'none' ? { kind: 'rejected', rv: rvRes } : { kind: 'kept', rv: rvRes },
         speed,
       },
