@@ -74,7 +74,7 @@ Every table is a whole-table column slice pulled from VizieR by
 CDS, or the CfA mirror when CDS is unreachable, named in the stamp's
 `answeredBy` (`data/stamps/refresh-classic-ids.json`). Verified against
 VizieR 2026-07-28; re-pulled from CfA 2026-11-15. Cite the paper per
-table. Licences, by [each table's origin](/data/README.md#licences-of-vizier-tables):
+table. Licences, by [each table's origin](/data/README.md#licences-of-catalogue-tables):
 
 - **`IV/25`**: *A&A* 2002, not open access: publisher's copyright.
 - **`IV/27A`**: Institute of Astronomy, Russian Academy of Sciences; no

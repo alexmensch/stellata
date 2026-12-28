@@ -79,7 +79,7 @@ gaia_dr2_neighbourhood.tsv             ~320 KB, LFS. DR2 ↔ DR3 cross-match
   https://gea.esac.esa.int/archive/.
 - **Licence**: [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license), credit "ESA/Gaia/DPAC"; ESA wants a
   request before any use that brings a financial gain
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - **Source tables** (queried via ADQL over the synchronous Gaia TAP
   endpoints — [Gaia TAP](/scripts/refresh/README.md#gaia-tap-synchronous-endpoints-only)):
   - `gaia_dr3_hip_xmatch.tsv` ← `hipparcos2_best_neighbour`.

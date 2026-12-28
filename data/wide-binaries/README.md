@@ -23,7 +23,7 @@ bound belongs to its one consumer.
 
 CC BY 4.0, on the author's own release of the
 [catalogue](https://zenodo.org/records/4435257)
-([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 
 ## Consumed by
 

@@ -24,7 +24,7 @@ consumers and refresh cadences differ.
   [ESA 1997](/data/papers/index.md#esa1997)). Three-column slice
   (`-out=HIP,CCDM,MultFlag`).
 - **Licence**: [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - **CCDM**: Catalog of the Components of Double and Multiple stars
   ([Dommanget 1994](/data/papers/index.md#dommanget1994)) — the curated pre-WDS register of visual
   doubles. Each Hipparcos row's `CCDM` column carries the
@@ -69,7 +69,7 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   rewrite an LFS object and a pinned count key to no consumer's benefit,
   so the name stays and this line is the pointer.
 - **Licence**: [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - **Citation**: [ESA 1997](/data/papers/index.md#esa1997), *The Hipparcos and Tycho Catalogues*.
   `Vmag` and `B-V` are Johnson on the catalogue's own photometric system;
   for a resolved double both are the entry's combined value, which is what
@@ -99,7 +99,7 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
 - **VizieR catalog**: `I/311/hip2`.
 - **Licence**: *A&A* 2007, not open access: publisher's copyright. ESA also
   serves the catalogue from its archive, whose data are CC BY-NC 3.0 IGO
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - **Role**: long-baseline (≈1991.25 epoch) astrometry that complements
   Gaia DR3's 2014–2017 baseline. Two distinct fallback paths in
   `scripts/binaries/build-binaries.ts` Stage 3:

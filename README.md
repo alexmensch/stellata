@@ -303,7 +303,7 @@ which resolves to the latest.
 
 Data sources retain their own licences. Tables pulled through VizieR are under
 the terms of their origin, set out in
-[Licences of VizieR tables](/data/README.md#licences-of-vizier-tables):
+[Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables):
 
 - **AT-HYG v3.3** — David Nash,
   [Codeberg](https://codeberg.org/astronexus/athyg), CC-BY-SA-4.0.

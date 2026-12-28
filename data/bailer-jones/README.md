@@ -25,7 +25,7 @@ bailer-jones-dr3.tsv   ~95 MB, LFS. Keyed by Gaia DR3 source_id.
 - **Licence**: CC BY 4.0, on the authors' own release of the
   [catalogue](http://dc.g-vo.org/tableinfo/gedr3dist.main). The copy here came from
   ESA's archive, whose data are CC BY-NC 3.0 IGO
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - **Key type**: source_id is parsed as a **string** — Gaia DR3
   source_ids regularly exceed `Number.MAX_SAFE_INTEGER` and any
   numeric parse would silently corrupt the join.

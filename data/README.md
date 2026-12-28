@@ -87,7 +87,7 @@ When adding a new external source:
    `pnpm run build` — refresh is a separate command, not a build
    step.
 
-## Licences of VizieR tables
+## Licences of catalogue tables
 
 VizieR sets no licence of its own. [CDS's rules](https://web.archive.org/web/20251218180444/https://cds.unistra.fr/vizier-org/licences_vizier.html)
 (archived 2025-12-18) make its data free to use "in a scientific context",
@@ -106,7 +106,7 @@ What each settles for the tables here, read 2026-12-28:
 
 | Step and origin | Terms |
 |---|---|
-| 1. ESA (Hipparcos and Tycho Catalogues, Gaia) | [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"; [ESA's terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) want a request to data.licences@esa.int before any use that "directly or indirectly generates a financial gain" |
+| 1. ESA (Hipparcos and Tycho Catalogues `I/239`, Tycho-2 `I/259`, and Gaia, pulled from ESA's own archive) | CC BY-NC 3.0 IGO: [Hipparcos](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"; [Gaia](https://www.cosmos.esa.int/web/gaia-users/license), "ESA/Gaia/DPAC"; [ESA's terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) want a request to data.licences@esa.int before any use that "directly or indirectly generates a financial gain" |
 | 2. Authors' releases: CNS5 `J/A+A/670/A19`, Bailer-Jones `I/352`, El-Badry `J/MNRAS/506/2269` | CC BY 4.0 |
 | 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
 | 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |

@@ -149,7 +149,7 @@ enough to see it.
   licences and the measured per-identifier coverage are in
   `data/classic-ids/README.md`; the sourcing decision is
   [§ 2](docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad). Retrieved 2026-07-28. Cite each paper; its
-  terms are those of [the table's origin](/data/README.md#licences-of-vizier-tables):
+  terms are those of [the table's origin](/data/README.md#licences-of-catalogue-tables):
     - `IV/25/tyc2_hd` — [Fabricius 2002a](/data/papers/index.md#fabricius2002a).
       HD ↔ Tycho-2, with the upstream `n_HD`/`n_TYC`
       ambiguity flags. *A&A* copyright.
@@ -184,16 +184,16 @@ enough to see it.
   `data/hipparcos/hip2_van_leeuwen.tsv`): [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007).
   Astrometry for the stars Gaia saturates on, and for tight binaries whose
   orbit bends Gaia's proper motion. *A&A* copyright, on ESA Hipparcos data
-  ([terms](/data/README.md#licences-of-vizier-tables)).
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **Bailer-Jones DR3 distances** (`I/352/gedr3dis`, pulled from ESA's archive,
   at `data/bailer-jones/`): [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021).
   Bayesian distances that replace the plain 1/parallax. Licence
   [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main)
-  ([terms](/data/README.md#licences-of-vizier-tables)).
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
   at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved
   2026-08-25. CC BY-NC 3.0 IGO, credit ESA
-  ([terms](/data/README.md#licences-of-vizier-tables)). The first-order source for the
+  ([terms](/data/README.md#licences-of-catalogue-tables)). The first-order source for the
   TYC-bearing rows Gaia does not reach — mean positions at **J2000.0**
   (each fit centred on per-star, per-coordinate mean observation epochs),
   proper motions, and BT/VT photometry, so
@@ -204,13 +204,13 @@ enough to see it.
 - **El-Badry wide binaries** (`J/MNRAS/506/2269/catalog`, the pairs whose
   sources the binaries pipeline can bind, at `data/wide-binaries/`):
   [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28.
-  Licence [CC BY 4.0](https://zenodo.org/records/4435257) ([terms](/data/README.md#licences-of-vizier-tables)). Each Gaia pair's chance-alignment ratio, one of
+  Licence [CC BY 4.0](https://zenodo.org/records/4435257) ([terms](/data/README.md#licences-of-catalogue-tables)). Each Gaia pair's chance-alignment ratio, one of
   the witnesses that decides whether a WDS pair is a real binary.
 - **Gliese third catalogue of nearby stars** (`V/70A/catalog`, whole table
   at `data/gliese/gliese_v70a.tsv`): [Gliese 1991](/data/papers/index.md#gliese1991),
   *Preliminary Version of the Third Catalogue of Nearby Stars*, CDS
   `V/70A`. Retrieved 2026-08-27; its origin states no licence
-  ([terms](/data/README.md#licences-of-vizier-tables)). Printed Johnson
+  ([terms](/data/README.md#licences-of-catalogue-tables)). Printed Johnson
   V (+ B−V, spectral type, parallax, rv) — the V cascade's tier under
   Tycho-2, and the first-order catalogue every `mag_src=GJ` cell was
   transcribing: over all 16 rows it serves, its `Vmag` reproduces the
@@ -272,7 +272,7 @@ enough to see it.
   orbit route ranks below ORB6 and Gaia NSS and fires for
   sub-resolution pairs only ([Stage 4](scripts/binaries/orbits/README.md#what-each-route-decides)).
   Retrieved 2026-07-11. AAS copyright
-  ([terms](/data/README.md#licences-of-vizier-tables)); cite
+  ([terms](/data/README.md#licences-of-catalogue-tables)); cite
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018).
 - **SIMBAD WDS↔Gaia DR3 cross-identifications** (CDS Strasbourg).
   Curated per-component cross-IDs between WDS pair identifiers
@@ -453,7 +453,7 @@ enough to see it.
 > for display (the Leike-resolution `mass_leike` / `max_ak_leike`
 > columns do calibrate the presence-pass density model).
 > Licence of both papers' tables: CC0 1.0 (Zucker 2020 is VizieR
-> `J/A+A/633/A51`) ([terms](/data/README.md#licences-of-vizier-tables)).
+> `J/A+A/633/A51`) ([terms](/data/README.md#licences-of-catalogue-tables)).
 
 
 ## Where the topic-specific detail lives

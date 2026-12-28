@@ -33,7 +33,7 @@ The tables and `zucker-profiled.json` ride regular git (small); `*.bin` is LFS.
 
 - `zucker2020-tablea1.tsv` is VizieR `J/A+A/633/A51`: CC0 1.0, on
   the authors' own release of the table, [07L7YZ](https://doi.org/10.7910/DVN/07L7YZ)
-  ([Licences of VizieR tables](/data/README.md#licences-of-vizier-tables)).
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)).
 - `zucker2021-table*.dat` are the paper's Tables 1–3: CC0 1.0, on the
   authors' own releases, [CAVMAQ](https://doi.org/10.7910/DVN/CAVMAQ),
   [QKYR3G](https://doi.org/10.7910/DVN/QKYR3G) and
