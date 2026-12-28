@@ -23,11 +23,11 @@ describe('rowIdentifierStars', () => {
       row('W-Ba,Bb', 'Ba', 'primary', inheritedFrom('A', 'blend')),
     ];
     expect(gaiaOf(rows, 1)).toEqual({ owner: 'A', claim: 'copied' });
-    expect(gaiaOf([rows[1]], 0)).toEqual({ owner: 'Ba', claim: 'own' });
+    expect(gaiaOf([row('W-AB', 'A', 'primary', null), rows[1]], 1)).toEqual({ owner: 'Ba', claim: 'own' });
   });
 
   it('follows the value, never a donor holding another', () => {
-    const rows = [row('W-AB', 'B', 'secondary', inheritedFrom('Ba', 'letter')), row('W-Ba,Bb', 'Ba', 'primary', inheritedFrom('A', 'blend'), '8')];
+    const rows = [row('W-BC', 'B', 'primary', inheritedFrom('Ba', 'letter')), row('W-Ba,Bb', 'Ba', 'primary', inheritedFrom('A', 'blend'), '8')];
     expect(gaiaOf(rows, 0)).toEqual({ owner: 'Ba', claim: 'own' });
   });
 
@@ -37,7 +37,7 @@ describe('rowIdentifierStars', () => {
   });
 
   it('gives a value two stars are marked to own to the more canonical, and never crosses systems', () => {
-    const rows = [row('W-AC', 'A', 'primary', OWN), row('W-AC', 'C', 'secondary', OWN), row('V-AC', 'C', 'secondary', OWN)];
+    const rows = [row('W-AC', 'A', 'primary', OWN), row('W-AC', 'C', 'secondary', OWN), row('V-CD', 'C', 'primary', OWN)];
     expect(rows.map((_, i) => gaiaOf(rows, i))).toEqual([
       { owner: 'A', claim: 'own' }, { owner: 'A', claim: 'contested' }, { owner: 'C', claim: 'own' },
     ]);
@@ -46,6 +46,11 @@ describe('rowIdentifierStars', () => {
   it('is no double claim on one star\'s letters or a compound holding it', () => {
     const rows = [row('W-Aa,Ab', 'Aa', 'primary', OWN), row('W-AB', 'A', 'primary', OWN), row('W-AB,C', 'AB', 'primary', OWN)];
     expect(rows.map((_, i) => gaiaOf(rows, i)?.claim)).toEqual(['own', 'own', 'own']);
+  });
+
+  it('throws on a row with no WDS id, and on a secondary with no primary row', () => {
+    expect(() => rowIdentifierStars([row('NODASH', 'A', 'primary', OWN)])).toThrow(/no WDS id/);
+    expect(() => rowIdentifierStars([row('W-AB', 'B', 'secondary', OWN)])).toThrow(/no primary row/);
   });
 
   it('throws on copies that lead back to themselves, and is null without the identifier', () => {

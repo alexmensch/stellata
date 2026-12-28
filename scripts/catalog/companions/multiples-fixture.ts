@@ -3,7 +3,7 @@
 
 import type { MultiplesTsvRow } from './multiples-row';
 import { parseStage6Offset } from './placement/anchor-offset-pure';
-import { rowIdentifierStars } from '../../binaries/identifier-stars/identifier-stars-pure';
+import { rowIdentifierStars, type IdentifiedRow } from '../../binaries/identifier-stars/identifier-stars-pure';
 import { OWN, gaiaFields, hipFields, type GaiaVia, type IdOrigin } from '../../binaries/multiples-record-pure';
 
 type IdentifierKeys = 'gaiaSourceId' | 'gaiaOrigin' | 'resolveVia' | 'hip' | 'hipOrigin';
@@ -17,6 +17,15 @@ export type MultiplesRowOverrides = Partial<Omit<MultiplesTsvRow, IdentifierKeys
   hip?: number | null;
   hipOrigin?: IdOrigin | null;
 };
+
+/** The rows, and for each system naming none an identifier-less primary A. */
+function withPrimaries(rows: readonly IdentifiedRow[]): IdentifiedRow[] {
+  const headed = new Set(rows.filter((r) => r.orbitRole === 'primary').map((r) => r.systemId));
+  const headless = new Set(rows.filter((r) => r.orbitRole === 'secondary' && !headed.has(r.systemId)).map((r) => r.systemId));
+  return [...rows, ...[...headless].map((systemId): IdentifiedRow => (
+    { systemId, comp: 'A', orbitRole: 'primary', ...gaiaFields(null), ...hipFields(null) }
+  ))];
+}
 
 /** Traced alone, so a copy's donor is unseen: `tracedTogether` for rows of one file. `anchorOffset` defaults to what the parse boundary gives the row's own
  *  `comp` / `anchorComp` with blank offset cells. */
@@ -59,12 +68,12 @@ export function multiplesRow(overrides: MultiplesRowOverrides = {}): MultiplesTs
     ...gaiaFields(gaiaSourceId == null ? null : { value: gaiaSourceId, origin: gaiaOrigin ?? OWN, via: resolveVia ?? 'simbad_xid' }),
     ...hipFields(hip == null ? null : { value: hip, origin: hipOrigin ?? OWN }),
   } satisfies Omit<MultiplesTsvRow, 'stars'>;
-  return { ...row, stars: rowIdentifierStars([row])(row) };
+  return { ...row, stars: rowIdentifierStars(withPrimaries([row]))(row) };
 }
 
 /** The rows as one file's: each identifier bound afresh and followed through the others. */
 export function tracedTogether(rows: readonly MultiplesTsvRow[]): MultiplesTsvRow[] {
   const bound = rows.map((row) => multiplesRow({ ...row, resolveVia: row.resolveVia === 'unresolved' ? undefined : row.resolveVia }));
-  const starsOf = rowIdentifierStars(bound);
+  const starsOf = rowIdentifierStars(withPrimaries(bound));
   return bound.map((row) => ({ ...row, stars: starsOf(row) }));
 }

@@ -1,6 +1,6 @@
 // Whose star a component's Gaia source and HIP name, each copy followed to the component that earned it. See README.md.
 
-import { canonicalCompLetter, compareAnchorRank, componentKey, compoundContains, pairComponentTokens, primaryLine, wdsRootOf } from '../component-tokens-pure';
+import { canonicalCompLetter, compareAnchorRank, componentKey, compoundContains, primaryLine, wdsRootOf } from '../component-tokens-pure';
 import type { GaiaFields, HipFields, IdOrigin, InheritanceKind, MultiplesRecordFields } from '../multiples-record-pure';
 import type { DecomposedPair, ResolvedComponent } from '../resolve/components-pure';
 
@@ -118,9 +118,20 @@ export type IdentifiedRow = Pick<MultiplesRecordFields, 'systemId' | 'comp' | 'o
 /** Each multiples.tsv row's; the whole file's rows, or a copy's donor is missed. */
 export function rowIdentifierStars<R extends IdentifiedRow>(rows: readonly R[]): (row: R) => IdentifierStars {
   const primaryComp = new Map(rows.filter((r) => r.orbitRole === 'primary').map((r) => [r.systemId, r.comp]));
+  const tokenOf = (r: IdentifiedRow): string => {
+    if (r.orbitRole !== 'secondary') return r.comp;
+    const primary = primaryComp.get(r.systemId);
+    if (primary === undefined) throw new Error(`multiples.tsv: system ${r.systemId} has no primary row`);
+    return canonicalCompLetter(primary, r.comp);
+  };
+  const wdsIdOf = (r: IdentifiedRow): string => {
+    const wdsId = wdsRootOf(r.systemId);
+    if (wdsId === null) throw new Error(`multiples.tsv: system ${r.systemId} names no WDS id`);
+    return wdsId;
+  };
   const holding = (r: IdentifiedRow): Holding => ({
-    wdsId: wdsRootOf(r.systemId) ?? '',
-    token: r.orbitRole === 'secondary' ? canonicalCompLetter(primaryComp.get(r.systemId) ?? '', r.comp) : r.comp,
+    wdsId: wdsIdOf(r),
+    token: tokenOf(r),
     gaia: r.gaiaSourceId === null ? null : { value: r.gaiaSourceId, origin: r.gaiaOrigin },
     hip: r.hip === null ? null : { value: r.hip, origin: r.hipOrigin },
   });
@@ -132,10 +143,9 @@ export function rowIdentifierStars<R extends IdentifiedRow>(rows: readonly R[]):
 export function componentIdentifierStars(
   pairs: readonly DecomposedPair[], claims: DoubleClaims,
 ): (c: ResolvedComponent, pair: DecomposedPair) => IdentifierStars {
-  const holding = (c: ResolvedComponent, { pair }: DecomposedPair): Holding => {
-    const [primary, secondary] = pairComponentTokens(pair.components) ?? [c.component, c.component];
-    return { wdsId: c.wdsId, token: c.isPrimary ? primary : secondary, gaia: c.gaia, hip: c.hip };
-  };
+  const holding = (c: ResolvedComponent, { tokens }: DecomposedPair): Holding => (
+    { wdsId: c.wdsId, token: c.isPrimary ? tokens[0] : canonicalCompLetter(...tokens), gaia: c.gaia, hip: c.hip }
+  );
   const trace = traceHoldings(pairs.flatMap((p) => [holding(p.primary, p), holding(p.secondary, p)]), claims);
   return (c, pair) => trace(holding(c, pair));
 }

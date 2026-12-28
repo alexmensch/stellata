@@ -34,7 +34,7 @@ describe('pairsFromRows', () => {
   });
 
   it('skips standalone rows', () => {
-    expect(pairsFromRows([multiplesRow({ systemId: '-_C', comp: 'C', orbitRole: 'standalone' })])).toEqual([]);
+    expect(pairsFromRows([multiplesRow({ systemId: '00000+0000-_C', comp: 'C', orbitRole: 'standalone' })])).toEqual([]);
   });
 
   it('throws on a system missing a side', () => {

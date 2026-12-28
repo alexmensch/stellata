@@ -45,9 +45,6 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
     byRole.set(row.systemId, row);
   }
   const pairs: MultiplesPair[] = [];
-  for (const systemId of secondaries.keys()) {
-    if (!primaries.has(systemId)) throw new Error(`multiples.tsv: system ${systemId} has no primary row`);
-  }
   for (const [systemId, p] of primaries) {
     const s = secondaries.get(systemId);
     if (s === undefined) throw new Error(`multiples.tsv: system ${systemId} has no secondary row`);
