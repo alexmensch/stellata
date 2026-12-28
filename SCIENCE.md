@@ -187,7 +187,8 @@ enough to see it.
   ([terms](/data/README.md#licences-of-vizier-tables)).
 - **Bailer-Jones DR3 distances** (`I/352/gedr3dis`, pulled from ESA's archive,
   at `data/bailer-jones/`): [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021).
-  Bayesian distances that replace the plain 1/parallax. AAS copyright
+  Bayesian distances that replace the plain 1/parallax. Licence
+  [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main)
   ([terms](/data/README.md#licences-of-vizier-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
   at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved

@@ -346,8 +346,9 @@ the terms of their origin, set out in
   through) — cite the paper.
 - [**Bailer-Jones 2021**](/data/papers/index.md#bailerjones2021) (Gaia DR3 geometric
   distances) — via
-  [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/352); AAS
-  copyright, cite the paper.
+  [CDS/VizieR](https://cdsarc.cds.unistra.fr/viz-bin/cat/I/352);
+  [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main), cite
+  the paper.
 - **SIMBAD** (cross-identifications + validation sample) — CDS
   Strasbourg, [simbad.cds.unistra.fr](https://simbad.cds.unistra.fr/simbad/);
   publicly accessible per CDS policy (academic / non-commercial), cite
