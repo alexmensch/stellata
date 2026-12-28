@@ -515,6 +515,12 @@ describe('the star the HIP\'s position names', () => {
     expect(placementOf(d)).toMatchObject([{ outcome: { sourceId: NEAR, over: COMPANION, refused: 'mag' } }]);
   });
 
+  it('records a named source no link proposed as weighed on no G, never as a silent pass', () => {
+    const noG = bindingEvidence(new Map([[COMPANION, 7.439]]), null, printedVOf({ hip: new Map([[23695, 6.48]]) }), new Set([NEAR, COMPANION]));
+    expect(derive({ tyc: COMPANION }, at(NEAR), noG)).toMatchObject({ sourceId: NEAR, weighedNullGMag: [{ sourceId: NEAR, via: [] }] });
+    expect(derive({ hip: NEAR }, at(NEAR), noG).weighedNullGMag).toEqual([{ sourceId: NEAR, via: ['hip'] }]);
+  });
+
   it('gives the position witness the source it names before a brighter one (HIP 102396)', () => {
     const pair = [{ sourceId: 'bright', gMag: 7.99, separationArcsec: 0.98 }, { sourceId: 'near', gMag: 8.02, separationArcsec: 0.01 }];
     const witness = (placed: string | null) => positionWitness(

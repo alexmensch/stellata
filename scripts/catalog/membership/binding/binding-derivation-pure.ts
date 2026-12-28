@@ -318,25 +318,31 @@ export function deriveBinding(
   const unweighedNoPulledRow: RankedCandidate[] = [];
   const weighedNullGMag: RankedCandidate[] = [];
   let preferred: RankedCandidate | null = null;
-  for (const candidate of ranked) {
+  const weigh = (candidate: RankedCandidate): GateReason | null => {
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
-    const reason = rejectionOf(verdict);
+    return rejectionOf(verdict);
+  };
+  for (const candidate of ranked) {
+    const reason = weigh(candidate);
     if (reason !== null) rejected.push({ ...candidate, reason });
     else preferred ??= candidate;
   }
-  const placement = placementOf(gate, preferred);
-  const placed = placement === null || placement.refused !== null ? null
-    : ranked.find((c) => c.sourceId === placement.sourceId) ?? { sourceId: placement.sourceId, via: [] };
+  const linked = ranked.find((c) => c.sourceId === gate.placed?.sourceId);
+  const named = gate.placed === null ? null : linked ?? { sourceId: gate.placed.sourceId, via: [] };
+  const refused = named === null ? null
+    : linked === undefined ? weigh(named) : rejected.find((r) => r.sourceId === named.sourceId)?.reason ?? null;
+  const placement = placementOf(gate, preferred, refused);
+  const placed = refused === null ? named : null;
   const passed = placed ?? preferred;
   const component = passed === null ? componentRescue(rejected, gate) : -1;
-  const named = passed === null && component < 0 ? identityNamed(rejected, gate.identity) : null;
+  const identified = passed === null && component < 0 ? identityNamed(rejected, gate.identity) : null;
   const rescue: { index: number; by: Rescue } | null = component >= 0
     ? { index: component, by: 'component' }
-    : named?.confirmed ? { index: named.index, by: 'identity' } : null;
+    : identified?.confirmed ? { index: identified.index, by: 'identity' } : null;
   const [taken] = rescue === null ? [] : rejected.splice(rescue.index, 1);
-  const position = passed === null && named === null && taken === undefined
+  const position = passed === null && identified === null && taken === undefined
     ? positionRescue(ranked, rejected, gate.position) : null;
   const won = passed ?? taken ?? position?.won ?? null;
   const overruled = won !== null && taken === undefined
@@ -346,7 +352,7 @@ export function deriveBinding(
     via: won?.via ?? [],
     binding: position !== null || (placed !== null && placed.via.length === 0) ? 'position_witnessed' : bindingClassOf(won?.via ?? []),
     rescue: position !== null ? 'position' : placed !== null && placed.sourceId !== preferred?.sourceId ? 'placement' : rescue?.by ?? null,
-    identity: named === null ? null : gate.identity,
+    identity: identified === null ? null : gate.identity,
     placement,
     position: position?.bound ?? null,
     siblingOverruled: overruled ? won.sourceId : null,
@@ -354,7 +360,7 @@ export function deriveBinding(
   };
 }
 
-function placementOf(gate: RowGateEvidence, preferred: RankedCandidate | null): Placement | null {
+function placementOf(gate: RowGateEvidence, preferred: RankedCandidate | null, refused: GateReason | null): Placement | null {
   if (gate.placed === null) return null;
   const { sourceId } = gate.placed;
   return {
@@ -362,7 +368,7 @@ function placementOf(gate: RowGateEvidence, preferred: RankedCandidate | null): 
     gMag: gate.evidence.gMagOf(sourceId),
     vMag: gate.printedV?.vMag ?? null,
     over: preferred === null || preferred.sourceId === sourceId ? null : preferred.sourceId,
-    refused: rejectionOf(weighBinding(sourceId, gate, gate.evidence)),
+    refused,
   };
 }
 
