@@ -34,7 +34,7 @@ export const PHOTOMETRY_VIA_IS_OWN = {
 export const A_VIA = ['catalog', 'kepler_mass_estimate', 'none'] as const;
 /** Where q came from, in the order it is looked for: masses/README.md#the-mass-ratio */
 export const Q_VIA = [
-  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none',
+  'published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none',
 ] as const;
 export const ORBIT_ROLES = ['primary', 'secondary', 'standalone'] as const;
 

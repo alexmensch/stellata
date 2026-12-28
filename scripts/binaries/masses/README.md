@@ -54,14 +54,13 @@ the `q_via` column:
 | `msc_masses` | the MSC's two mass estimates, neither coded a lower limit ([Mass codes](/data/msc/README.md#mass-codes)); a sum over a subsystem may include one |
 | `spectral_types` | both spectral types, the secondary's its own |
 | `magnitudes` | the pair's two magnitudes at its distance, each read as a main-sequence dwarf's M_V (`spectralFromAbsmag`), then the main-sequence table |
-| `system_type` | both spectral types, the secondary's the system's |
 | `default` | ⅓, on the estimated-element routes only; whether it stays is `stellata-hooj.17.9.20` |
 | `none` | nothing: a visual orbit no source reaches is left undrawn |
 
 `SPECT_VIA_DESCRIBES` says which types are the system's: one read through a
-Gaia source another star holds too. Such a type compares the primary with the
-blend it is part of: q is 0.5 where both sides wear it, and off by the
-companion's light where the primary has its own.
+Gaia source another star holds too. No q is read off such a type: it compares
+the primary with the blend it is part of, so q would be 0.5 where both sides
+wear it, and off by the companion's light where the primary has its own.
 Only the secondary's is asked, since a blend's type is mostly its primary's.
 
 Median |q error| against the MSC's K₁ / (K₁ + K₂), over the 85 orbit pairs with
@@ -70,10 +69,6 @@ both types and magnitudes, joined as the build joins them (2026-12-28):
 | Secondary's type | Pairs | Types | Magnitudes | MSC masses |
 | --- | --- | --- | --- | --- |
 | its own | 85 | 0.015 | 0.021 | 0.004 |
-
-Magnitudes outrank a system's type: over 110 more pairs whose secondary wore a
-system's type out of AT-HYG, the types missed by 0.047 and the magnitudes by
-0.026 (2026-12-26).
 
 The MSC's figure is partly circular, since code `q` masses come from the same
 velocities: over the 18 pairs it codes `v` or `a` on both sides, 0.012 against the

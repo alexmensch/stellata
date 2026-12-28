@@ -12,18 +12,22 @@ const systemType = { spect: 'G5V', via: 'simbad_source_shared' } as const;
 describe('resolveMassRatio', () => {
   it('takes each source in Q_VIA\'s order as the one ahead of it is withdrawn', () => {
     const own = evidence('G5V', 'K1V', { velocities, mscMasses, mags });
-    const shared = { ...own, secondaryType: systemType };
     const via = (published: number | null, ev: typeof own, fallback: number | null = DEFAULT) => resolveMassRatio(published, ev, fallback).via;
     expect([
       via(0.4, own),
       via(null, own),
       via(null, { ...own, velocities: null }),
       via(null, { ...own, velocities: null, mscMasses: null }),
-      via(null, { ...shared, velocities: null, mscMasses: null }),
-      via(null, { ...shared, velocities: null, mscMasses: null, mags: { magPri: 5.1, magSec: null } }),
+      via(null, evidence('G5V', '', { mags })),
       via(null, evidence('G5V', '')),
       via(null, evidence('G5V', ''), null),
-    ]).toEqual(['published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'system_type', 'default', 'none']);
+    ]).toEqual(['published', 'msc_velocities', 'msc_masses', 'spectral_types', 'magnitudes', 'default', 'none']);
+  });
+
+  it('reads no q off a type that is the system\'s', () => {
+    const shared = { ...evidence('G5V', ''), secondaryType: systemType };
+    expect(resolveMassRatio(null, shared, null).via).toBe('none');
+    expect(resolveMassRatio(null, { ...shared, mags }, null).via).toBe('magnitudes');
   });
 
   it('reads the slower star as the heavier: 03396+1823 Ba,Bb at K1 / (K1 + K2)', () => {
@@ -49,11 +53,11 @@ describe('resolveMassRatio', () => {
     expect(q('G2V', 'K1V')).toBeCloseTo(0.4318, 4);
   });
 
-  it('says the types were tried only once the order reaches them: a system type ranks after the magnitudes', () => {
+  it('says the types were tried only once the order reaches them, and unfed by a system\'s type', () => {
     const types = (ev: ReturnType<typeof evidence>) => resolveMassRatio(null, ev, null).types;
     expect(types(evidence('G5V', '', { mags }))).toBe('unfed');
-    expect(types({ ...evidence('G5V', '', { mags }), secondaryType: systemType })).toBeNull();
-    expect(types({ ...evidence('G5V', ''), secondaryType: systemType })).toBe('fed');
+    expect(types({ ...evidence('G5V', ''), secondaryType: systemType })).toBe('unfed');
+    expect(types(evidence('G5V', 'K1V'))).toBe('fed');
     expect(types(evidence('G5V', 'K1V', { mscMasses }))).toBeNull();
     expect(types(evidence('', ''))).toBe('unfed');
   });
