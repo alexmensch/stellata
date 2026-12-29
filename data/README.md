@@ -63,9 +63,9 @@ a re-pull to execute rather than a design constraint:
 `scripts/refresh/README.md` [Who runs a
 refresh](/scripts/refresh/README.md#who-runs-a-refresh).
 
-LFS coverage is per-folder via `.gitattributes`; `stellarium/`,
-`local-group/`, `distance-validation/` stay on regular git as the files
-are small, as do `textures/`'s sub-megabyte colour maps and ring strips.
+LFS coverage is per-folder via `.gitattributes`; a folder with no line there
+is on regular git, its files being small, as are `textures/`'s sub-megabyte
+colour maps and ring strips.
 The threshold is per-file, not per-folder: `textures/` keeps its small
 artifacts on regular git while its multi-megabyte `*.webp` normal maps
 ride LFS alongside the `src/` originals.
@@ -83,10 +83,9 @@ When adding a new external source:
    block.
 4. Build scripts read from `data/<source>/<file>`. They do not hit
    the network.
-5. If you write a fetch helper, name it explicitly (e.g.
-   `scripts/refresh/refresh-<source>.py`) and gate it from
-   `pnpm run build` — refresh is a separate command, not a build
-   step.
+5. Write the fetch as a `refresh:<source>` pull
+   ([scripts/refresh](/scripts/refresh/README.md)), never part of
+   `pnpm run build`.
 
 ## Licences of catalogue tables
 
