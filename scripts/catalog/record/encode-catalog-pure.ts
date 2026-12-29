@@ -69,7 +69,7 @@ export function encodeCatalog({ catalog, apsisMap, multiplicityStatus, binaryPri
 
     writeStarRecord(view, off, {
       x: s.x, y: s.y, z: s.z,
-      vx: s.vx, vy: s.vy, vz: s.vz,
+      vx: s.motion.x, vy: s.motion.y, vz: s.motion.z,
       absmag: s.absmag,
       ci: s.ci,
       physRadius: s.physicalRadius,

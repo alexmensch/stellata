@@ -4,7 +4,7 @@ import { applySystemCoherence, systemCoherenceVerdicts } from './system-coherenc
 import { apparentMagnitude, absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import { VELOCITY_SANITY_CEILING_PC_YR } from '../distance/velocity';
 import { MAX_DIST_PC, type Star } from '../parse/stars-parse';
-import { makeStar } from '../parse/star-fixture';
+import { makeStar, moving } from '../parse/star-fixture';
 import { multiplesRow, type MultiplesRowOverrides } from '../companions/multiples-fixture';
 import { enterPhase } from '../record/record-phase';
 
@@ -52,12 +52,12 @@ describe('system distance coherence', () => {
 
   it('holds direction, proper motion, radial velocity, apparent brightness and temperature across the move', () => {
     const V = 1e-5;
-    const s = star({ gaiaSourceId: '1', x: 60, y: 80, z: 0, vx: (0.6 * 3 - 0.8 * 2) * V, vy: (0.8 * 3 + 0.6 * 2) * V, vz: 4 * V, physicalRadius: 8 });
+    const s = star({ gaiaSourceId: '1', x: 60, y: 80, z: 0, motion: moving((0.6 * 3 - 0.8 * 2) * V, (0.8 * 3 + 0.6 * 2) * V, 4 * V), physicalRadius: 8 });
     decide([s], [{ systemId: '00001+0001-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '1', distPc: 50 }]);
     expect([s.x, s.y, s.z].map((v) => Number(v.toFixed(9)))).toEqual([30, 40, 0]);
-    expect((s.vx * 0.6 + s.vy * 0.8) / V).toBeCloseTo(3, 9);
-    expect((-s.vx * 0.8 + s.vy * 0.6) / V / 50).toBeCloseTo(2 / 100, 9);
-    expect(s.vz / V / 50).toBeCloseTo(4 / 100, 9);
+    expect((s.motion.x * 0.6 + s.motion.y * 0.8) / V).toBeCloseTo(3, 9);
+    expect((-s.motion.x * 0.8 + s.motion.y * 0.6) / V / 50).toBeCloseTo(2 / 100, 9);
+    expect(s.motion.z / V / 50).toBeCloseTo(4 / 100, 9);
     expect(s.absmag).toBeCloseTo(5 + 5 * Math.log10(100 / 50), 9);
     expect(s.physicalRadius).toBeCloseTo(8 / 2, 9);
   });
@@ -73,9 +73,9 @@ describe('system distance coherence', () => {
     const to = (distPc: number, o: Partial<Star> = {}) => () => decide([star({ gaiaSourceId: '1', x: 100, ...o })], [{ systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '1', distPc }]);
     expect(to(MAX_DIST_PC)).not.toThrow();
     expect(to(MAX_DIST_PC * 1.001)).toThrow(/spine:1 moves to 50050 pc on multiples:00001\+0001-AB\/B, past MAX_DIST_PC/);
-    const vy = VELOCITY_SANITY_CEILING_PC_YR / 2;
-    expect(to(199, { vy })).not.toThrow();
-    expect(to(201, { vy })).toThrow(/past the sanity ceiling/);
+    const motion = moving(0, VELOCITY_SANITY_CEILING_PC_YR / 2);
+    expect(to(199, { motion })).not.toThrow();
+    expect(to(201, { motion })).toThrow(/past the sanity ceiling/);
   });
 
   it('leaves a record already at its system\'s distance, one whose rows state none, and one in no pair', () => {

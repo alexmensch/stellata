@@ -24,7 +24,7 @@ export type CoherenceVerdict = {
   readonly row: string;
   readonly outranked: readonly OutrankedRow[];
 } & (
-  | { readonly kind: 'moved'; readonly from: SightlinePoint; readonly to: SightlinePoint; readonly motion: Motion; readonly photometry: HeldPhotometry }
+  | { readonly kind: 'moved'; readonly from: SightlinePoint; readonly to: SightlinePoint; readonly moved: Moved; readonly photometry: HeldPhotometry }
   | { readonly kind: 'at-system-distance' }
   | { readonly kind: 'unplaced' }
 );
@@ -35,25 +35,28 @@ function starDist(p: Position): number {
   return Math.sqrt(p.x * p.x + p.y * p.y + p.z * p.z);
 }
 
-type Motion = Position & Pick<WalkedStar, 'vx' | 'vy' | 'vz'>;
+type Moved = Position & Pick<WalkedStar, 'motion'>;
 
 /** Same direction, radial velocity and proper motion: the velocity across the line of sight scales with the distance. */
-function alongSightline(star: Motion, fromPc: number, toPc: number): Motion {
+function alongSightline({ motion, ...star }: Moved, fromPc: number, toPc: number): Moved {
   const scale = toPc / fromPc;
   const u = { x: star.x / fromPc, y: star.y / fromPc, z: star.z / fromPc };
-  const radial = dot({ x: star.vx, y: star.vy, z: star.vz }, u) * (1 - scale);
+  const radial = dot(motion, u) * (1 - scale);
   return {
     x: star.x * scale, y: star.y * scale, z: star.z * scale,
-    vx: star.vx * scale + u.x * radial, vy: star.vy * scale + u.y * radial, vz: star.vz * scale + u.z * radial,
+    motion: {
+      ...motion,
+      x: motion.x * scale + u.x * radial, y: motion.y * scale + u.y * radial, z: motion.z * scale + u.z * radial,
+    },
   };
 }
 
 /** The walk's own limits, on what a move ships. */
-function refuseOutOfBounds(star: WalkedStar, row: string, toPc: number, { vx, vy, vz }: Motion): void {
-  const moved = `system coherence: ${star.originKey} moves to ${toPc.toFixed(0)} pc on ${row}`;
-  if (toPc > MAX_DIST_PC) throw new Error(`${moved}, past MAX_DIST_PC (${MAX_DIST_PC})`);
-  const speed = Math.hypot(vx, vy, vz);
-  if (speedBand(speed) === 'clamped') throw new Error(`${moved}, where its proper motion is ${(speed / KM_S_TO_PC_YR).toFixed(0)} km/s, past the sanity ceiling`);
+function refuseOutOfBounds(star: WalkedStar, row: string, toPc: number, { motion }: Moved): void {
+  const what = `system coherence: ${star.originKey} moves to ${toPc.toFixed(0)} pc on ${row}`;
+  if (toPc > MAX_DIST_PC) throw new Error(`${what}, past MAX_DIST_PC (${MAX_DIST_PC})`);
+  const speed = Math.hypot(motion.x, motion.y, motion.z);
+  if (speedBand(speed) === 'clamped') throw new Error(`${what}, where its proper motion is ${(speed / KM_S_TO_PC_YR).toFixed(0)} km/s, past the sanity ceiling`);
 }
 
 const separationOf = (row: MultiplesTsvRow): number => row.sepArcsec ?? Infinity;
@@ -89,11 +92,11 @@ export function systemCoherenceVerdicts(
     if (!(fromPc > 0) || !Number.isFinite(fromPc)) throw new Error(`system coherence: ${stars[idx].originKey} has no distance to move from`);
     if (Math.abs(toPc / fromPc - 1) < 1e-9) return { ...read, kind: 'at-system-distance' };
     const star = stars[idx];
-    const motion = alongSightline(star, fromPc, toPc);
-    refuseOutOfBounds(star, read.row, toPc, motion);
+    const moved = alongSightline(star, fromPc, toPc);
+    refuseOutOfBounds(star, read.row, toPc, moved);
     const from = { pc: fromPc, av: avAt(star) };
-    const to = { pc: toPc, av: avAt(motion) };
-    return { ...read, kind: 'moved', from, to, motion, photometry: heldPhotometry(star, from, to) };
+    const to = { pc: toPc, av: avAt(moved) };
+    return { ...read, kind: 'moved', from, to, moved, photometry: heldPhotometry(star, from, to) };
   });
 }
 
@@ -103,6 +106,6 @@ export function applySystemCoherence(stars: Records<'walked'>, verdicts: readonl
     if (v.kind !== 'moved') continue;
     const star = stars[v.idx];
     const { absmag, ci, radiusFactor } = v.photometry;
-    Object.assign(star, v.motion, { absmag, ci, physicalRadius: star.physicalRadius * radiusFactor });
+    Object.assign(star, v.moved, { absmag, ci, physicalRadius: star.physicalRadius * radiusFactor });
   }
 }

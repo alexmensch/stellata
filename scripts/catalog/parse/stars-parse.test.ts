@@ -1,4 +1,6 @@
+import v8 from 'node:v8';
 import { describe, it, expect } from 'vitest';
+import { makeStar, moving } from './star-fixture';
 
 import {
   FLAG_IS_SOL,
@@ -39,7 +41,7 @@ import {
 } from '../distance/placement-lineage-pure';
 import type { PlacementCounts } from '../distance/placement-counts-pure';
 import { foldStageLines, type LineageLine } from '../lineage/lineage-row-pure';
-import { MAX_DIST_PC, readStars, rowResolver } from './stars-parse';
+import { MAX_DIST_PC, readStars, rowResolver, type MultiplicityFields, type NamingFields, type VariableFields, type WalkedStar } from './stars-parse';
 import { CURATED_RECORDS } from '../record/curated-records';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
 import { LMC_CENTRE_DEC_DEG, LMC_CENTRE_RA_HOURS } from '../distance/refinement/distance-overrides-pure';
@@ -247,6 +249,22 @@ describe('readStars defers a companion no parallax places to promotion', () => {
     expect(counts[placement('deferred.binary-component')]).toBe(1);
     expect(stats.deferred.get(sourceId)?.hd).toBe(129988);
     expect(stats.refused).toEqual([{ gaiaSourceId: sourceId, hip: null, refusedPlxMas: [5], originKey: 'spine:1' }]);
+  });
+});
+
+describe('readStars record layout', () => {
+  it('keeps a record in V8\'s fast layout once every later field group is attached', () => {
+    v8.setFlagsFromString('--allow-natives-syntax');
+    const isFast = new Function('o', 'return %HasFastProperties(o)') as (o: object) => boolean;
+    const { stars: [star] } = readStarsDiscarding(manifestRows([AT_ORIGIN_SIGHTLINE]), {
+      ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), gliese: glieseParallaxes([{ gl: ORIGIN_GL, distPc: 100 }]),
+    });
+    const { desigCon, iauName, eponym, bayer, bayerSup, bayerComponent, gould, gouldHalf, aliases, companionIdx, periodDays, amplitudeMag, varType, gcvsName } = makeStar();
+    const naming: NamingFields = { desigCon, iauName, eponym, bayer, bayerSup, bayerComponent, gould, gouldHalf, aliases };
+    const multiplicity: MultiplicityFields = { companionIdx };
+    const variable: VariableFields = { periodDays, amplitudeMag, varType, gcvsName };
+    for (const group of [naming, multiplicity, variable]) Object.assign(star, group);
+    expect(isFast(star)).toBe(true);
   });
 });
 
@@ -461,7 +479,7 @@ describe('readStars constellation assignment', () => {
       { ...BASE_OPTIONS, curatedRecords: CURATED_RECORDS },
     );
     expect(stars[0]).toMatchObject({
-      x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+      x: 0, y: 0, z: 0, motion: moving(0),
       absmag: SOL_ABSOLUTE_V_MAGNITUDE, spectDisplay: 'G2V', vVia: 'curated',
     });
     expect(stars[0].flags & FLAG_IS_SOL).toBe(FLAG_IS_SOL);
@@ -529,8 +547,8 @@ describe('readStars PM rescue', () => {
   const gaiaRow = (overrides: Partial<GaiaAstrometryRow> = {}) =>
     new Map([[SOURCE_ID, calibratedGaiaRow(overrides)]]);
 
-  const speed = (s: { vx: number; vy: number; vz: number }): number =>
-    Math.hypot(s.vx, s.vy, s.vz);
+  const speed = ({ motion }: Pick<WalkedStar, 'motion'>): number =>
+    Math.hypot(motion.x, motion.y, motion.z);
 
   it('rescues a 2p row off its own TYC, and credits Tycho-2 not the tier', () => {
     const { stars, stats, counts } = readStarsDiscarding(
@@ -716,7 +734,7 @@ describe('readStars advances the position on a rescued PM', () => {
     // One motion, both terms: the tangential velocity direction must agree with
     // the direction the position moved in.
     const star = built().stars[0];
-    const speed = Math.hypot(star.vx, star.vy, star.vz);
+    const speed = Math.hypot(star.motion.x, star.motion.y, star.motion.z);
     expect(speed).toBeGreaterThan(0);
     const moved = {
       x: star.x / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).x,
@@ -724,7 +742,7 @@ describe('readStars advances the position on a rescued PM', () => {
       z: star.z / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).z,
     };
     const movedNorm = Math.hypot(moved.x, moved.y, moved.z);
-    const cos = (moved.x * star.vx + moved.y * star.vy + moved.z * star.vz)
+    const cos = (moved.x * star.motion.x + moved.y * star.motion.y + moved.z * star.motion.z)
       / (movedNorm * speed);
     expect(cos).toBeCloseTo(1, 6);
   });

@@ -686,6 +686,10 @@ promotion.fit.owned	promotion	none	outcome	live		7.1.20	The refused row carries 
 promotion.minted	promotion	none	outcome	retired	7.1.20	7.1.6	The row becomes a new catalogue record.
 promotion.minted.keyed	promotion	none	outcome	live		7.1.20	The row becomes a new catalogue record, keyed on a Gaia source or HIP of its own.
 promotion.minted.synthetic	promotion	none	outcome	live		7.1.20	The row becomes a new catalogue record, addressed only by its synthetic key.
+promotion.motion.lent	promotion	none	outcome	live		7.5.3	The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, so it takes the velocity of the nearest member of its system that moves, the record it cites.
+promotion.motion.own	promotion	none	outcome	live		7.5.3	The minted record had no anchor with a measured motion to give, so its velocity is its own proper motion from the catalogue params.via, with its radial velocity where one was measured, at the distance it is drawn at.
+promotion.motion.unlent.beyond-tidal-limit	promotion	none	outcome	live		7.5.3	The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.
+promotion.motion.unlent.none-moves	promotion	none	outcome	live		7.5.3	Neither the record nor any other member of its system has a usable proper motion: no catalogue states one, or the sanity ceiling refused it.
 promotion.not-applicable	promotion	none	outcome	retired	7.1.8	7.1.6	Promotion decides nothing for the row: a pair's primary that anchors it, or a row in no pair.
 promotion.not-applicable.pair-anchor	promotion	none	outcome	retired	7.1.31	7.1.8	Promotion decides nothing for the row: it is a pair's primary that anchors the pair.
 promotion.pair-anchor.other-record	promotion	none	outcome	live		7.1.31	The row is a pair's primary resolved to the record params.record, which anchors the pair but carries none of the row's own Gaia source, HIP or synthetic key, so promotion decides nothing for a SID keyed on the row.

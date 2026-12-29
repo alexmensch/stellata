@@ -90,6 +90,15 @@ record it merges into in `params.record`. Both are origin keys: every record
 carries its own from the manifest's `origin_key` column
 (`../../membership/README.md#columns`), so these are joins on the origin key.
 
+A mint shipping its own measured motion writes `motion.own`, read off the record's
+final `motion` so no later pass can leave it stale: `params.via` names the
+catalogue, and it cites the source rows its proper motion and radial velocity were
+read from. Each system member with no usable motion when the
+[system-motion pass](../post-passes/README.md#system-motion) runs gets one row on
+its own origin key: `motion.lent`, citing the record whose velocity it took,
+`motion.unlent.none-moves`, or `motion.unlent.beyond-tidal-limit`, citing the
+nearest mover.
+
 A minted companion is founded on its row, so promotion writes its identity
 row (`promotion.identity.tsv.gz`, named by `StageLineageSpec.identity`),
 carrying its row's synthetic key even when it is keyed on its own id. So
@@ -124,6 +133,8 @@ name:
   list.
 - `adopted.copied-id`: none. Written for a held record adopted on a row whose
   Gaia source and HIP are both copies or absent: the record is the donor's.
+- `motion.unlent.beyond-tidal-limit`: none but the eight named, each in a system
+  whose nearest mover is drawn over 1 pc from it.
 - `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
 `brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->733<!-- /count -->)

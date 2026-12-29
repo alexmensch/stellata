@@ -17,7 +17,7 @@ import {
   recordsOffset,
   type ApsisRow,
 } from '../../../src/catalog-format/record/catalog-pure';
-import { makeStar } from '../parse/star-fixture';
+import { makeStar, moving } from '../parse/star-fixture';
 import { encodeCatalog } from './encode-catalog-pure';
 import { allocatedSids, enterPhase, finalise, type Finalised } from './record-phase';
 import type { Star } from '../parse/stars-parse';
@@ -29,7 +29,7 @@ const APSIS: ApsisRow = {
 };
 const SOL = makeStar();
 const STAR = makeStar({
-  x: 1.5, y: -2.25, z: 3.75, vx: 0.125, vy: -0.25, vz: 0.375, absmag: 4.5, ci: 0.625, physicalRadius: 2.5,
+  x: 1.5, y: -2.25, z: 3.75, motion: moving(0.125, -0.25, 0.375), absmag: 4.5, ci: 0.625, physicalRadius: 2.5,
   spectral: { kind: 'mk', letter: 4, subclass: 2, lumClass: 3 },
   conIndex: 7, bayer: 'α', varType: VAR_TYPE_MIRA,
   hip: 42, gaiaSourceId: GAIA_ID, companionIdx: 0,

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { foldStageLines, paramsOf } from '../lineage/lineage-row-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
-import { makeStar } from '../parse/star-fixture';
+import { makeStar, moving } from '../parse/star-fixture';
 import { enterPhase } from '../record/record-phase';
 import { COHERENCE_CODES, coherenceLineageLines, coherenceLineageRows } from './coherence-lineage-pure';
 import type { CoherenceVerdict } from './system-coherence';
@@ -11,7 +11,7 @@ const stars = enterPhase('promoted', ['spine:1', 'spine:2', 'spine:3', 'spine:4'
 const verdicts: CoherenceVerdict[] = [
   {
     kind: 'moved', idx: 1, row: 'multiples:00001+0001-AB/B', outranked: [{ row: 'multiples:00002+0002-AC/C', pc: 61.5 }],
-    from: { pc: 52, av: 0.1 }, to: { pc: 50, av: 0.05 }, motion: { x: 50, y: 0, z: 0, vx: 0, vy: 0, vz: 0 },
+    from: { pc: 52, av: 0.1 }, to: { pc: 50, av: 0.05 }, moved: { x: 50, y: 0, z: 0, motion: moving(0) },
     photometry: { absmag: 3.9, ci: 0.6161, radiusFactor: 1.0412346 },
   },
   { kind: 'at-system-distance', idx: 2, row: 'multiples:00001+0001-AB/A', outranked: [] },

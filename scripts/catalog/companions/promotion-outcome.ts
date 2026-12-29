@@ -2,6 +2,8 @@
 
 import type { RadiusResolution } from '../../../src/catalog-format/spectral/physical-radius';
 import type { NamedStar } from '../parse/stars-parse';
+import type { CitedMotion } from '../distance/space-motion';
+import type { StillMemberOutcome } from './post-passes/system-motion';
 import type { MultiplesTsvRow } from './multiples-row';
 
 /** How a pair row reached a record the catalogue already held — identity/README.md#row-identity. */
@@ -77,6 +79,12 @@ export type HeldRecordBrightness =
 export interface RecordRewrite {
   sizing: { pass: SizingPass; radius: RadiusResolution };
   brightness: HeldRecordBrightness[];
+}
+
+/** Each mint's own measured motion, and what the system-motion pass did for each member with none. */
+export interface SystemMotions {
+  readonly own: ReadonlyMap<NamedStar, CitedMotion>;
+  readonly still: readonly StillMemberOutcome[];
 }
 
 /** The held records promotion re-curated onto their anchor's position. */

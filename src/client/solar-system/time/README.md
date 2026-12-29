@@ -79,7 +79,8 @@ rather than remembered at each call site. A rate change is not a jump —
 FF/RW/play/pause snapshot `t` and need nothing.
 
 `t` itself is clamped to the [Standish 1992](/data/papers/index.md#standish1992) ephemeris validity window
-(3000 BC – 3000 AD; `T_CLAMP_MIN_S` / `T_CLAMP_MAX_S`) — every clock
+(3000 BC – 3000 AD; `T_CLAMP_MIN_S` / `T_CLAMP_MAX_S`,
+from astro-core's `CLOCK_MIN_JYEAR` / `CLOCK_MAX_JYEAR`) — every clock
 mutation and `getT()` read clamps, so no consumer ever sees an epoch
 where planet positions (or linear star propagation) are garbage. The
 Horizons element tables span a much narrower 1900–2100 and do not move

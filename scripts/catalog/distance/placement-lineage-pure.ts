@@ -17,7 +17,7 @@ import {
 import {
   recordIdentifiersOf, recordKeyCells, type IdentityCells, type RecordIdentifiers,
 } from '../lineage/identity/identity-pure';
-import { VELOCITY_VIA_BY_PM_RESCUE, pmRescueOutcome, type PmRescueOutcome, type PmRescueResolution } from './pm-rescue/pm-rescue';
+import { properMotionVia, pmRescueOutcome, type PmRescueOutcome, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import type { SpeedBand, VelocityVia } from './velocity';
 import { rvErrorBand, type RadialVelocityResolution, type RvErrorBand } from './radial-velocity/radial-velocity';
 import { winningLayer, type BailerJonesStep, type LmcKinematicVerdict } from './refinement/distance-overrides-pure';
@@ -285,7 +285,7 @@ function velocityZeroed(p: PlacedPlacement): boolean {
 /** The source of a placed row's shipped proper motion; `zero` wherever its velocity was zeroed. */
 export function shippedVelocityVia(p: PlacedPlacement): VelocityVia {
   if (velocityZeroed(p)) return 'zero';
-  return p.pmRescue === null ? p.direction.value.velVia : VELOCITY_VIA_BY_PM_RESCUE[p.pmRescue.via];
+  return properMotionVia(p.direction.value, p.pmRescue);
 }
 
 /** Whether a placed row's shipped velocity carries a non-zero radial term. */
