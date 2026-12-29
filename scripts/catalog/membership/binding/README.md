@@ -195,15 +195,15 @@ Hipparcos tolerance (0.4″) of the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
 Hipparcos resolved that star rather than measuring the system as one entry,
 so the sibling arm does not refuse that candidate (`measuredSource`,
-`binding.sibling-overruled`), on the record side or the overlay's. It lets through that one candidate only, never
+`binding.sibling-overruled`), on the record side or the overlay's. HIP 19464 is
+the shape: SIMBAD files the HIP on HD 283432's system object and letters the
+HIP's star B, which lands 0.010″ from HIP2's position against A's 1.58″; 36 Oph
+is the other shape, SIMBAD filing HIP 84405 under A while B's source lands
+0.015″ from HIP2's position. It lets through that one candidate only, never
 the row: where the cross-match is tight but the position names no one source, a
 row whose TYC names another star that passes on its own still ships it by
 precedence, and the measured star then counts as a passing runner-up, so the
-row queues as `contested`. HIP 19464 is the shape: SIMBAD
-files the HIP on HD 283432's system object and letters the HIP's star B,
-which lands 0.010″ from HIP2's position against A's 1.58″; 36 Oph is the
-other shape, SIMBAD filing HIP 84405 under A while B's source lands 0.015″
-from HIP2's position.
+row queues as `contested`.
 
 **It never outranks a candidate that passes on its own.** A TYC alone is not a
 component attribution: SIMBAD files HR 846's TYC 3700-1745-1 under HD 17743 C
