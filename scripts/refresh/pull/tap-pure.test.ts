@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitsBytes } from './fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
-  CAPABILITIES_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
+  CAPABILITIES_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, QUEUE_FULL_DELAYS_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -36,11 +36,12 @@ function fake(answer: (call: Call) => HttpReply | Error) {
     return reply;
   };
   const reported: string[] = [];
+  const sleeps: number[] = [];
   const client = (archive: TapArchive) => tapClient(archive, {
-    ...QUIET_DEPS, transport, report: (s) => reported.push(s),
+    ...QUIET_DEPS, transport, report: (s) => reported.push(s), sleep: async (ms) => { sleeps.push(ms); },
   });
   const syncCalls = () => calls.filter((c) => c.url.endsWith('/sync'));
-  return { calls, syncCalls, reported, client };
+  return { calls, syncCalls, reported, sleeps, client };
 }
 
 describe('readCsv', () => {
@@ -150,6 +151,43 @@ describe('tapClient', () => {
     await client(GAIA).query({ adql: 'Q' }, 10);
     expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(GAIA.retryDelaysMs.length + 1);
     expect(reported).toEqual(['ARI-sync']);
+  });
+
+  describe('ESA\'s shared sync queue is full (503)', () => {
+    const QUEUE_FULL = textReply(503, 'text/html', '<html><body><h1>SERVICE ERROR - 503</h1><h2>Description</h2><ul><li><b>Action: </b>Handling request</li><li><b>Message: </b>Server overloaded: synchronous job rejected due to maximum number of synchronous queued jobs (150) reached. Please, try again later.</li></ul></body></html>');
+    const OVERLOADED = textReply(503, 'text/html', '<html>Server overloaded</html>');
+    const MINUTE_MS = 60_000;
+    const esaAnswers = (replies: HttpReply[]) => fake(({ url }) => {
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('esac') ? replies.shift() ?? csv(rowsCsv(1)) : csv(rowsCsv(1));
+    });
+
+    it('is ridden out for ten minutes before the next mirror is asked', async () => {
+      const { client, syncCalls, sleeps, reported } = esaAnswers(Array<HttpReply>(1_000).fill(QUEUE_FULL));
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(QUEUE_FULL_DELAYS_MS);
+      expect(sleeps.reduce((a, b) => a + b, 0)).toBe(10 * MINUTE_MS + 4_000);
+      expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(QUEUE_FULL_DELAYS_MS.length + 1);
+      expect(reported).toEqual(['ARI-sync']);
+    });
+
+    it('answers at ESA once the queue takes the job', async () => {
+      const { client, sleeps, reported } = esaAnswers(Array<HttpReply>(20).fill(QUEUE_FULL));
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(QUEUE_FULL_DELAYS_MS.slice(0, 20));
+      expect(reported).toEqual(['ESA-sync']);
+    });
+
+    it('leaves any other failure the archive\'s own delays, on its own count', async () => {
+      const other = esaAnswers(Array<HttpReply>(1_000).fill(OVERLOADED));
+      await other.client(GAIA).query({ adql: 'Q' }, 10);
+      expect(other.sleeps).toEqual([2_000, 4_000, 8_000, 16_000]);
+
+      const mixed = esaAnswers([...Array<HttpReply>(10).fill(QUEUE_FULL), ...Array<HttpReply>(1_000).fill(OVERLOADED)]);
+      await mixed.client(GAIA).query({ adql: 'Q' }, 10);
+      expect(mixed.sleeps).toEqual([...QUEUE_FULL_DELAYS_MS.slice(0, 10), ...GAIA.retryDelaysMs]);
+      expect(mixed.reported).toEqual(['ARI-sync']);
+    });
   });
 
   it('a network failure is transient too', async () => {

@@ -130,6 +130,14 @@ export class TapTransient extends Error {
   override name = 'TapTransient';
 }
 
+/** ESA refused the job because its sync queue, shared by every user, was full: retried on `QUEUE_FULL_DELAYS_MS`. */
+export class TapQueueFull extends TapTransient {
+  override name = 'TapQueueFull';
+}
+
+/** About ten minutes, whatever the archive's own delays: README.md#the-tap-backend. */
+export const QUEUE_FULL_DELAYS_MS: readonly number[] = [2_000, 4_000, 8_000, ...Array<number>(59).fill(10_000)];
+
 export interface TapResult {
   readonly columns: readonly string[];
   /** An empty cell, the archives' masked value, reads `null`. */
@@ -229,6 +237,8 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 }
 
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
+const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs/i;
 
 /** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
 export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
@@ -238,6 +248,7 @@ export function replyError(reply: HttpReply, label: string): TapRefused | TapTra
   const detail = (status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim()).slice(0, DETAIL_CHARS);
   const report = `${label}: HTTP ${reply.status}, ${detail}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
+  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(detail)) return new TapQueueFull(report);
   const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
   return refused ? new TapRefused(report) : new TapTransient(report);
 }
@@ -294,16 +305,20 @@ export interface TapClient {
 const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
-/** `run`, again after each delay until it answers; an error `final` accepts is thrown at once. */
+/** `run`, again after each delay until it answers, a full queue counted on its own delays; an error `final` accepts is thrown at once. */
 export async function withRetry<T>(
   run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+  const queueFullDelays = QUEUE_FULL_DELAYS_MS.values();
+  const otherDelays = delaysMs.values();
+  for (;;) {
     try {
       return await run();
     } catch (err) {
-      if (final(err) || attempt >= delaysMs.length) throw err;
-      await sleep(delaysMs[attempt]);
+      if (final(err)) throw err;
+      const delay = (err instanceof TapQueueFull ? queueFullDelays : otherDelays).next();
+      if (delay.done) throw err;
+      await sleep(delay.value);
     }
   }
 }

@@ -258,9 +258,20 @@ can carry one, and so is any other message on a 4xx but 429 (ESA's anonymous
 job queue full). Everything else is transient (retried through the archive's
 delays, then the next mirror): a 5xx, a 429, a 4xx with no such message, a
 network failure, a 2xx in another format than asked, a FITS reply cut short.
-Only the parsed message is matched: a proxy's HTML
+Only the parsed message is matched for a query fault: a proxy's HTML
 page saying "not found" is about the service and must still fall back. An
 HTML page is reported by its text.
+
+**A full ESA sync queue is waited out for about ten minutes, not the archive's
+delays.** ESA's anonymous users share one queue of 150 sync jobs, and a query
+it has no room for is a 503 HTML page saying "maximum number of synchronous
+queued jobs (150) reached" (`TapQueueFull`). The refusals are intermittent:
+probes seconds apart got 1 answer in 3, then 1 in 6 (2026-12-29). So it is
+retried after 2, 4 and 8 s, then every 10 s (`QUEUE_FULL_DELAYS_MS`), and only
+then is ARI asked. Every other transient failure keeps the archive's
+`retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), counted apart, so refusals before it
+use none of them up. Neither schedule is part of a pull's describe: changing
+one stales no record.
 
 **The answering mirror moves to the front**, so a mirror that is down costs
 its retries once per run, and each answer is reported through
