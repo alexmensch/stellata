@@ -26,6 +26,7 @@ import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multipl
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
+import { stopwatch } from '../../util/stopwatch';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
 export type InputsCounts = {
@@ -94,8 +95,8 @@ export interface ReadStarsInputs extends Required<ReadStarsOptions> {
 
 function timer(label: string): (summary: string) => void {
   console.log(`${label}...`);
-  const t = Date.now();
-  return (summary) => console.log(`  ${summary} in ${Date.now() - t}ms`);
+  const elapsed = stopwatch();
+  return (summary) => console.log(`  ${summary} in ${elapsed()}`);
 }
 
 function timed<T>(label: string, read: () => T, size: (value: T) => string): T {

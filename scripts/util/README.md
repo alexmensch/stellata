@@ -156,7 +156,7 @@ same thing — single-use helpers stay with their consumer.
 - `release-version.ts` (+ test) — the release version and its tag
   (`TAG_PREFIX`, `TAG_GLOB`, `tagOf`, `versionOfTag`, `parseVersion`), and
   `releaseAt(ref)`, the newest release tag reachable from `ref`: the
-  version every build, site figure and recorded provenance names, since no
+  version every site figure, deploy and perf record names, since no
   file in the tree states one; `releaseCommitAt(ref)`, the commit that
   release was cut at, where the deploy's release plan starts; and
   `releaseOn(commit)`, the newest release a commit itself was tagged as
@@ -257,6 +257,8 @@ same thing — single-use helpers stay with their consumer.
   [Proving a restructuring byte-identical](#proving-a-restructuring-byte-identical).
 - `counts/` — the one tally (`fold`) and the staged count snapshot
   (`nestByStage` over count blocks, `flattenStages`). Own README.
+- `stopwatch.ts` — a log line's elapsed time, off the monotonic clock, so a
+  step reads no date to time itself.
 - `staged-write.ts` — the one stage-then-rename: `writeStaged` writes
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never

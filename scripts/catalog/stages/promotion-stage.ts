@@ -11,6 +11,7 @@ import { foldStageLines, stageLines } from '../lineage/lineage-row-pure';
 import type { CoherenceVerdict } from '../multiplicity/system-coherence';
 import { enterPhase, type Records } from '../record/record-phase';
 import { movedRecords } from '../system-membership/system-membership-pure';
+import { stopwatch } from '../../util/stopwatch';
 
 export type PromotionStage = ReturnType<typeof promotionStage>;
 
@@ -24,13 +25,13 @@ export function promotionStage(
   coherenceVerdicts: readonly CoherenceVerdict[],
 ) {
   console.log('Promoting binary companions from multiples.tsv...');
-  const t0 = Date.now();
+  const elapsed = stopwatch();
   const { newStars, stats, rows, rewrites, motions } = promoteCompanions(multiplesRows, named, inputs);
   const promoted = enterPhase('promoted', [...named, ...newStars]);
   const { lineage, identity, mintSynth } = promotionLineage(rows, promoted, founded, rewrites, motions);
   const lines = stageLines(PROMOTION_CODES, lineage);
   const counts = foldStageLines(PROMOTION_CODES, lines);
-  console.log(`  promotion decided ${rows.length} rows in ${Date.now() - t0}ms`);
+  console.log(`  promotion decided ${rows.length} rows in ${elapsed()}`);
   console.log(promotionSummary(counts, stats, rows.filter((r) => r.via === 'secondary').length));
   return {
     promoted, stats, lines, identity, mintSynth, counts,
