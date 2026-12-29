@@ -108,16 +108,19 @@ export interface HttpReply {
   readonly status: number;
   readonly contentType: string;
   readonly body: Uint8Array;
-  /** The wait its `Retry-After` header asks for; absent when it asks for none. */
-  readonly retryAfterMs?: number;
+  /** The epoch time before which its `Retry-After` header asks not to be asked again; absent when it asks for no wait. */
+  readonly askAgainAtMs?: number;
 }
 
-/** A `Retry-After` header's wait, given as seconds or as an HTTP date; `undefined` for no header or one that is neither. */
+/** The latest time a `Date` holds. */
+const LATEST_DATE_MS = 8.64e15;
+
+/** The epoch time a `Retry-After` header names, given as seconds from `nowMs` or as an HTTP date; `undefined` for no header or one that is neither. */
 export function parseRetryAfter(header: string | null, nowMs: number): number | undefined {
   if (header === null) return undefined;
-  if (/^\s*\d+\s*$/.test(header)) return Number(header) * 1_000;
+  if (/^\s*\d+\s*$/.test(header)) return Math.min(nowMs + Number(header) * 1_000, LATEST_DATE_MS);
   const until = Date.parse(header);
-  return Number.isNaN(until) ? undefined : Math.max(0, until - nowMs);
+  return Number.isNaN(until) ? undefined : until;
 }
 
 export const textReply = (status: number, contentType: string, text: string): HttpReply =>
@@ -144,11 +147,11 @@ export class TapRefused extends Error {
 
 export class TapTransient extends Error {
   override name = 'TapTransient';
-  readonly retryAfterMs: number | undefined;
+  readonly askAgainAtMs: number | undefined;
 
-  constructor(message: string, retryAfterMs?: number) {
-    super(message);
-    this.retryAfterMs = retryAfterMs;
+  constructor(message: string, askAgainAtMs?: number) {
+    super(askAgainAtMs === undefined ? message : `${message} (asks for no request before ${new Date(askAgainAtMs).toISOString()})`);
+    this.askAgainAtMs = askAgainAtMs;
   }
 }
 
@@ -266,9 +269,9 @@ export function replyError(reply: HttpReply, label: string): TapRefused | TapTra
   const message = status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim();
   const report = `${label}: HTTP ${reply.status}, ${message.slice(0, DETAIL_CHARS)}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
-  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message)) return new TapQueueFull(report, reply.retryAfterMs);
+  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message)) return new TapQueueFull(report, reply.askAgainAtMs);
   const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
-  return refused ? new TapRefused(report) : new TapTransient(report, reply.retryAfterMs);
+  return refused ? new TapRefused(report) : new TapTransient(report, reply.askAgainAtMs);
 }
 
 /** The most rows a mirror returns from one sync query, from its `/capabilities`; `null` when it declares none. */
@@ -310,6 +313,7 @@ export interface TapAnswer {
 export interface TapClientDeps {
   readonly transport: Transport;
   readonly sleep: (ms: number) => Promise<void>;
+  readonly now: () => number;
   readonly report: (service: string) => void;
   readonly log: (line: string) => void;
 }
@@ -342,7 +346,7 @@ const LONG_SCHEDULE_MS = 60_000;
  * accepts is thrown at once.
  */
 export async function withRetry<T>(
-  run: () => Promise<T>, delaysFor: (err: unknown) => readonly number[], { sleep, log }: Pick<TapClientDeps, 'sleep' | 'log'>,
+  run: () => Promise<T>, delaysFor: (err: unknown) => readonly number[], { sleep, now, log }: Pick<TapClientDeps, 'sleep' | 'now' | 'log'>,
   final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
   const tries = new Map<readonly number[], number>();
@@ -356,7 +360,7 @@ export async function withRetry<T>(
       const tried = tries.get(delaysMs) ?? 0;
       if (tried >= delaysMs.length) throw err;
       tries.set(delaysMs, tried + 1);
-      const askedMs = err instanceof TapTransient ? err.retryAfterMs ?? 0 : 0;
+      const askedMs = err instanceof TapTransient && err.askAgainAtMs !== undefined ? err.askAgainAtMs - now() : 0;
       const waitMs = Math.max(delaysMs[tried], askedMs);
       waitedMs += waitMs;
       if (waitedMs > Math.max(LONGEST_ASKED_WAIT_MS, totalMs([...tries.keys()].flat()))) throw err;
@@ -373,17 +377,31 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const order = [...archive.mirrors];
   const caps = new Map<string, Promise<number | null>>();
 
+  const refusals = new Map<string, TapTransient>();
+
+  /** `request`, or the mirror's last refusal again while the time it asked not to be asked before is still to come. */
+  const whenAllowed = async <T>(mirror: TapMirror, request: () => Promise<T>): Promise<T> => {
+    const refusal = refusals.get(mirror.name);
+    if (refusal?.askAgainAtMs !== undefined && refusal.askAgainAtMs > deps.now()) throw refusal;
+    try {
+      return await request();
+    } catch (err) {
+      if (err instanceof TapTransient) refusals.set(mirror.name, err);
+      throw err;
+    }
+  };
+
   const delaysOf = (mirror: TapMirror): readonly number[] => mirror.retryDelaysMs ?? archive.retryDelaysMs;
 
   const capOf = (mirror: TapMirror): Promise<number | null> => {
     if (mirror.protocol === 'asu') return Promise.resolve(null);
     let cap = caps.get(mirror.name);
     if (cap === undefined) {
-      cap = withRetry(async () => {
+      cap = withRetry(() => whenAllowed(mirror, async () => {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
-        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.retryAfterMs);
+        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.askAgainAtMs);
         return hardRowLimit(replyText(reply));
-      }, () => delaysOf(mirror), deps, (err) => fatal(err) || timedOut(err));
+      }), () => delaysOf(mirror), deps, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -423,7 +441,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 
   const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
-    () => ask(mirror, query, limit),
+    () => whenAllowed(mirror, () => ask(mirror, query, limit)),
     (err) => (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? delaysOf(mirror),
     deps,
   );

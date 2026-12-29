@@ -14,7 +14,7 @@ import { cutEdges, sliceCounts, type SliceKey } from './slices-pure';
 import { readCsv, tapClient, type AsuQuery, type TapArchive, type TapClientDeps } from './tap-pure';
 
 /** A test's client deps besides its transport: no backoff, no reporting, no log. */
-export const QUIET_DEPS: Omit<TapClientDeps, 'transport'> = { sleep: async () => {}, report: () => {}, log: () => {} };
+export const QUIET_DEPS: Omit<TapClientDeps, 'transport'> = { sleep: async () => {}, now: Date.now, report: () => {}, log: () => {} };
 
 export const committedText = (file: string): string => readFileSync(join(REPO_ROOT, file), 'utf8');
 

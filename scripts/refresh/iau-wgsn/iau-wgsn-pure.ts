@@ -52,8 +52,8 @@ export function describeWgsn(): PullDescription {
 export const wgsnService = (key: WgsnKey): string => host(WGSN_FILES[key].url);
 
 /** A 200's body as UTF-8, a byte-order mark dropped; a 5xx is transient, any other status refused. */
-export function fetchedText(url: string, { status, body, retryAfterMs }: HttpReply): string {
-  if (status >= 500) throw new TapTransient(`${url}: HTTP ${status}`, retryAfterMs);
+export function fetchedText(url: string, { status, body, askAgainAtMs }: HttpReply): string {
+  if (status >= 500) throw new TapTransient(`${url}: HTTP ${status}`, askAgainAtMs);
   if (status !== 200) throw new TapRefused(`${url}: HTTP ${status}`);
   return new TextDecoder('utf-8').decode(body);
 }

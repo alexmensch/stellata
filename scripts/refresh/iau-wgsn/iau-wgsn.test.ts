@@ -30,10 +30,10 @@ describe('the WGSN gates', () => {
   });
 
   it('read a 200 as UTF-8 with its byte-order mark dropped, retry a 5xx, refuse any other status', () => {
-    const fetched = (status: number, text = '', retryAfterMs?: number) => () => fetchedText('u', { ...textReply(status, 'text/csv', text), retryAfterMs });
+    const fetched = (status: number, text = '', askAgainAtMs?: number) => () => fetchedText('u', { ...textReply(status, 'text/csv', text), askAgainAtMs });
     expect(fetched(200, '\uFEFFNEC,Name\nτ\n')()).toBe('NEC,Name\nτ\n');
     expect(fetched(503)).toThrow(TapTransient);
-    expect(fetched(503, '', 5_000)).toThrow(expect.objectContaining({ retryAfterMs: 5_000 }));
+    expect(fetched(503, '', 5_000)).toThrow(expect.objectContaining({ askAgainAtMs: 5_000 }));
     expect(fetched(404)).toThrow(TapRefused);
     expect(fetched(301)).toThrow(TapRefused);
   });

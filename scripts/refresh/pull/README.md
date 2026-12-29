@@ -339,11 +339,12 @@ sooner than its schedule or its `Retry-After` says.
 
 **A `Retry-After` header is honoured.** A refusal that states one, in seconds
 or as a date, is waited out for that long when it is longer than the
-schedule's own delay (`withRetry`, from `HttpReply.retryAfterMs`), on every
+schedule's own delay (`withRetry`, from `HttpReply.askAgainAtMs`), on every
 archive, `/capabilities` and the WGSN pull's fetch included, and logged. A
 mirror whose waits for one query would pass ten minutes in all
 (`LONGEST_ASKED_WAIT_MS`) is left for the next one instead of being asked
-sooner than it said. ESA's queue-full 503 carries no such header (2026-12-29).
+sooner than it said, and no later query of the run asks it before then
+(`tapClient`'s `whenAllowed`). ESA's queue-full 503 carries no such header (2026-12-29).
 
 ## FITS replies
 

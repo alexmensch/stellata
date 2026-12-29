@@ -257,14 +257,14 @@ const fetchTransport: Transport = async (url, form, timeoutMs) => {
     status: response.status,
     contentType: response.headers.get('content-type') ?? '',
     body: new Uint8Array(await response.arrayBuffer()),
-    retryAfterMs: parseRetryAfter(response.headers.get('retry-after'), Date.now()),
+    askAgainAtMs: parseRetryAfter(response.headers.get('retry-after'), Date.now()),
   };
 };
 
 /** The live wait between tries, randomly spread so that several pulls refused together do not ask again together. */
 const retrySleep = (ms: number): Promise<void> => sleep(spreadWait(ms, Math.random()));
 
-export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, report: reportService, log: console.log };
+export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, now: Date.now, report: reportService, log: console.log };
 
 /** The most rows a whole or sliced phase can hold: every query at its limit, or `ask`'s refusal past `maxRows`, which lets at most one more query's limit in. */
 function heldRows(phase: Phase, scope: Exclude<PhaseScope, { kind: 'request' }>, quote: TapArchive['quote']): number {
