@@ -39,7 +39,7 @@ is some other event, an eclipse say (982 orbits).
 
 ## Reading an orbit
 
-- **SB9 lists every published orbit, not the best one**
+- **SB9 lists a system's several published orbits, not the best one**
   ([Pourbaix 2004](/data/papers/index.md#pourbaix2004)), and `orbit` is not a
   ranking. `grade` runs 0 (poor) to 5 (definitive) and is empty on 2,637
   orbits, most of the newer ones among them.
