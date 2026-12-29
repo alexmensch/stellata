@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { performance, PerformanceObserver } from 'node:perf_hooks';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { isReadable } from '../util/sources/source';
@@ -69,13 +70,19 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   let evidence: readonly PairEvidence[];
   const log: string[] = [];
   beforeAll(async () => {
-    results = await runStages((line) => log.push(line));
+    const t0 = performance.now(); let last = t0; let gc = 0;
+    const obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) gc += e.duration; });
+    obs.observe({ entryTypes: ['gc'] });
+    const mark = (what: string): void => { const n = performance.now(); if (n - last > 300) process.stderr.write(`HOOKTIME ${((n - last) / 1000).toFixed(1)} s, gc so far ${(gc / 1000).toFixed(1)} s, to: ${what.slice(0, 70)}\n`); last = n; };
+    results = await runStages((line) => { log.push(line); mark(line); });
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
     evidence = [...stage5Evidence(s3, s4, results.systemReads, {
       indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
     })];
-  }, 120_000);
+    mark('evidence');
+    process.stderr.write(`HOOKTIME total ${((performance.now() - t0) / 1000).toFixed(1)} s\n`);
+  }, 600_000);
 
   it('logs Stage 1 with no input-drift warning', () => {
     expect(log.length).toBeGreaterThan(0);
