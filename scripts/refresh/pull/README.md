@@ -192,7 +192,10 @@ hosting a table under another name says so in its `tables` map, and is sent
 the query with each such name rewritten wherever it stands whole — as a
 table, or qualifying a column (`mirrorAdql`). ARI hosts ESA's
 `external.gaiaedr3_distance` as `gaiaedr3_complements.distances`; every other
-table a Gaia pull reads is `gaiadr3.*`, one name on both. A pull's describe
+table a Gaia pull reads is asked for as `gaiadr3.*` on both, though ARI has
+rejected `gaiadr3.gaia_source` as an unknown table since 2026-12-02: when it
+is up, that 400 ends the pull, so a pull reading that table has no fallback
+(stellata-hooj.67). A pull's describe
 states each mirror's differing query beside its template (`mirrors`), so a
 changed name on either stales the record; the checkpoint keys a reply on the
 text its mirror was sent and replays it whichever mirror is up. A renamed copy

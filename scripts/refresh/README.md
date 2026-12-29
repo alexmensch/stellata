@@ -248,7 +248,8 @@ SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
 ### Gaia TAP: synchronous endpoints only
 
 Every `gaiadr3.*` pull asks a `/sync` endpoint — ESA primary, ARI Heidelberg
-fallback, both hosting the identical `gaiadr3.*` schema. The ESA archive's
+fallback, whose table names differ from ESA's
+([The TAP backend](pull/README.md#the-tap-backend)). The ESA archive's
 ASYNC path intermittently 500s on result retrieval while its sync endpoint
 stays healthy, so nothing reaches Gaia any other way. The pulls do
 it through `pull/`'s backend ([The TAP backend](pull/README.md#the-tap-backend)),
