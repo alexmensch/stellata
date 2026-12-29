@@ -189,7 +189,7 @@ describe('tapClient', () => {
       const { client, syncCalls, sleeps, logged, reported } = esaAnswers(Array<HttpReply>(1_000).fill(QUEUE_FULL));
       await client(GAIA).query({ adql: 'Q' }, 10);
       expect(sleeps).toEqual(QUEUE_DELAYS);
-      expect(logged.filter((line) => line.includes('queue full'))).toEqual(['  ESA-sync queue full: retrying for up to 10 minutes']);
+      expect(logged.filter((line) => line.includes('retrying for'))).toEqual([expect.stringMatching(/^  ESA-sync: HTTP 503, .*queued jobs \(150\) reached.*: retrying for up to 12 minutes$/)]);
       expect(sleeps.reduce((a, b) => a + b, 0)).toBe(10 * MINUTE_MS + 2_000);
       expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(11);
       expect(reported).toEqual(['ARI-sync']);
@@ -242,6 +242,33 @@ describe('tapClient', () => {
     });
   });
 
+  describe('refusals of both kinds in turn', () => {
+    const BUSY = textReply(503, 'text/html', '<html>Server overloaded</html>');
+    const FULL = textReply(503, 'text/html', '<html>maximum number of synchronous queued jobs (150) reached</html>');
+    const interleaved = (fullEvery: number, retryAfterMs?: number) => {
+      let asked = 0;
+      return fake(({ url }) => {
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        if (!url.includes('esac')) return csv(rowsCsv(1));
+        asked++;
+        return { ...(asked % fullEvery === 0 ? FULL : BUSY), retryAfterMs };
+      });
+    };
+
+    it('use up one count of tries each: a full queue does not refill the other', async () => {
+      const { client, sleeps, syncCalls } = interleaved(5);
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual([2_000, 4_000, 8_000, 16_000, 2_000]);
+      expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(6);
+    });
+
+    it('share one limit on the waits a Retry-After asks for', async () => {
+      const { client, sleeps } = interleaved(2, 250_000);
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual([250_000, 250_000]);
+    });
+  });
+
   describe('a Retry-After header', () => {
     const askingFor = (retryAfterMs: number, status = 503): HttpReply => ({ ...textReply(status, 'text/html', '<html>busy</html>'), retryAfterMs });
     const esaSync = (reply: HttpReply) => fake(({ url }) => {
@@ -249,15 +276,11 @@ describe('tapClient', () => {
       return url.includes('esac') ? reply : csv(rowsCsv(1));
     });
 
-    it('lengthens a wait shorter than it, logged, and leaves a longer one', async () => {
+    it('lengthens a wait shorter than it, each logged, and leaves a longer one', async () => {
       const { client, sleeps, logged } = esaSync(askingFor(10_000));
       await client(GAIA).query({ adql: 'Q' }, 10);
       expect(sleeps).toEqual([10_000, 10_000, 10_000, 16_000]);
-      const long = esaSync(askingFor(90_000));
-      await long.client(GAIA).query({ adql: 'Q' }, 10);
-      expect(long.sleeps).toEqual([90_000, 90_000, 90_000, 90_000]);
-      expect(long.logged.filter((line) => line.includes('asked for a wait'))).toEqual(Array<string>(4).fill('  ESA-sync asked for a wait of 90 s'));
-      expect(logged.some((line) => line.includes('asked for a wait'))).toBe(false);
+      expect(logged.filter((line) => line.includes('as it asks'))).toEqual(Array<string>(3).fill('  ESA-sync: HTTP 503, busy: waiting 10 s, as it asks'));
     });
 
     it('is honoured by /capabilities too', async () => {

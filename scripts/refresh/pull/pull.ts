@@ -262,7 +262,7 @@ const fetchTransport: Transport = async (url, form, timeoutMs) => {
 };
 
 /** The live wait between tries, randomly spread so that several pulls refused together do not ask again together. */
-export const retrySleep = (ms: number): Promise<void> => sleep(spreadWait(ms, Math.random()));
+const retrySleep = (ms: number): Promise<void> => sleep(spreadWait(ms, Math.random()));
 
 export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, report: reportService, log: console.log };
 

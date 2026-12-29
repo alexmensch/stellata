@@ -317,11 +317,12 @@ saying "maximum number of synchronous queued jobs (150) reached"
 refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
 (2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
 (`GAIA`'s `queueFullDelaysMs`: 11 tries at most), and only then is ARI asked.
-The pauses grow so that a long refusal is asked about less often. The pull logs
-one line when a query starts waiting. Every other transient failure keeps the
+The pauses grow so that a long refusal is asked about less often. A schedule of
+a minute or more logs one line when its first wait starts. Every other transient failure keeps the
 archive's `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), ESA's 429 included: it refused 24 runs
 10 minutes apart across 5.5 hours (2026-12-02), which no wait of minutes
-outlasts. They are counted apart, so refusals before it use none of them up.
+outlasts. The two are counted apart over one query, so
+neither uses up or refills the other's tries (`withRetry`).
 Neither schedule is part of a pull's describe: changing one stales no record.
 
 **ARI is asked twice for a query, 30 s apart** (its mirror's own
@@ -339,8 +340,8 @@ sooner than its schedule or its `Retry-After` says.
 **A `Retry-After` header is honoured.** A refusal that states one, in seconds
 or as a date, is waited out for that long when it is longer than the
 schedule's own delay (`withRetry`, from `HttpReply.retryAfterMs`), on every
-archive, `/capabilities` included, and a wait longer than any the schedule
-holds is logged. A mirror whose waits would pass ten minutes in all
+archive, `/capabilities` and the WGSN pull's fetch included, and logged. A
+mirror whose waits for one query would pass ten minutes in all
 (`LONGEST_ASKED_WAIT_MS`) is left for the next one instead of being asked
 sooner than it said. ESA's queue-full 503 carries no such header (2026-12-29).
 

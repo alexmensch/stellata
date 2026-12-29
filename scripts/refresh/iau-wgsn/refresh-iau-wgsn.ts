@@ -2,7 +2,7 @@
 
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
-import { retrySleep } from '../pull/pull';
+import { LIVE } from '../pull/pull';
 import { TapTransient, parseRetryAfter, withRetry } from '../pull/tap-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
@@ -20,7 +20,7 @@ async function fetchText(url: string): Promise<string> {
       throw new TapTransient(`${url}: ${err instanceof Error ? err.message : String(err)}`);
     }
     return fetchedText(url, response.status, await response.arrayBuffer(), parseRetryAfter(response.headers.get('retry-after'), Date.now()));
-  }, RETRY_DELAYS_MS, retrySleep);
+  }, () => RETRY_DELAYS_MS, LIVE);
 }
 
 export const describe = (): PullDescription => describeWgsn();

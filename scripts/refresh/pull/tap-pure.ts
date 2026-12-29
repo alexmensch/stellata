@@ -322,6 +322,7 @@ export interface TapClient {
 
 const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
 const totalMs = (delaysMs: readonly number[]): number => delaysMs.reduce((total, ms) => total + ms, 0);
+const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
 /** The most a wait is lengthened by, as a share of it: README.md#how-often-a-service-is-asked. */
@@ -332,25 +333,36 @@ export const spreadWait = (ms: number, random: number): number => ms * (1 + RETR
 
 /** The longest a service's `Retry-After` stretches one call's waits to in all: README.md#how-often-a-service-is-asked. */
 export const LONGEST_ASKED_WAIT_MS = 600_000;
+/** A schedule adding up to this or more is announced in the log when its first wait starts. */
+const LONG_SCHEDULE_MS = 60_000;
 
 /**
- * `run`, again after each delay, or after the longer wait the service asked for, until it answers. An error `final`
- * accepts is thrown at once, as is one asking for a wait past `LONGEST_ASKED_WAIT_MS` in all.
+ * `run`, again until it answers, after the next delay of the schedule `delaysFor` its error or the longer wait the
+ * service asked for. Each schedule counts its own tries, under one limit on the call's waits. An error `final`
+ * accepts is thrown at once.
  */
 export async function withRetry<T>(
-  run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
+  run: () => Promise<T>, delaysFor: (err: unknown) => readonly number[], { sleep, log }: Pick<TapClientDeps, 'sleep' | 'log'>,
+  final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
-  const longestMs = Math.max(LONGEST_ASKED_WAIT_MS, totalMs(delaysMs));
+  const tries = new Map<readonly number[], number>();
   let waitedMs = 0;
-  for (let attempt = 0; ; attempt++) {
+  for (;;) {
     try {
       return await run();
     } catch (err) {
-      if (final(err) || attempt >= delaysMs.length) throw err;
+      if (final(err)) throw err;
+      const delaysMs = delaysFor(err);
+      const tried = tries.get(delaysMs) ?? 0;
+      if (tried >= delaysMs.length) throw err;
+      tries.set(delaysMs, tried + 1);
       const askedMs = err instanceof TapTransient ? err.retryAfterMs ?? 0 : 0;
-      const waitMs = Math.max(delaysMs[attempt], askedMs);
+      const waitMs = Math.max(delaysMs[tried], askedMs);
       waitedMs += waitMs;
-      if (waitedMs > longestMs) throw err;
+      if (waitedMs > Math.max(LONGEST_ASKED_WAIT_MS, totalMs([...tries.keys()].flat()))) throw err;
+      const longestMs = spreadWait(totalMs(delaysMs), 1);
+      if (tried === 0 && longestMs >= LONG_SCHEDULE_MS) log(`  ${errorText(err)}: retrying for up to ${Math.round(longestMs / 60_000)} minutes`);
+      if (waitMs > delaysMs[tried]) log(`  ${errorText(err)}: waiting ${Math.ceil(waitMs / 1_000)} s, as it asks`);
       await sleep(waitMs);
     }
   }
@@ -360,12 +372,6 @@ export async function withRetry<T>(
 export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const order = [...archive.mirrors];
   const caps = new Map<string, Promise<number | null>>();
-
-  /** The sleep between tries at `mirror`; a wait longer than any of `delaysMs` is one the mirror asked for, and is logged. */
-  const sleepBetween = (mirror: TapMirror, delaysMs: readonly number[]) => (ms: number): Promise<void> => {
-    if (ms > Math.max(...delaysMs)) deps.log(`  ${mirror.name} asked for a wait of ${Math.ceil(ms / 1_000)} s`);
-    return deps.sleep(ms);
-  };
 
   const delaysOf = (mirror: TapMirror): readonly number[] => mirror.retryDelaysMs ?? archive.retryDelaysMs;
 
@@ -377,7 +383,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
         if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.retryAfterMs);
         return hardRowLimit(replyText(reply));
-      }, delaysOf(mirror), sleepBetween(mirror, delaysOf(mirror)), (err) => fatal(err) || timedOut(err));
+      }, () => delaysOf(mirror), deps, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -416,22 +422,11 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     return askAsu(mirror, query, query.asu, limit);
   };
 
-  const { queueFullDelaysMs = [] } = archive;
-  const queueFull = (err: unknown): boolean => err instanceof TapQueueFull && queueFullDelaysMs.length > 0;
-
-  /** `mirror`'s answer, a full queue waited out on its own delays round the ordinary retries of every other failure. */
-  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
-    let announced = false;
-    const sleepInQueue = (ms: number): Promise<void> => {
-      if (!announced) deps.log(`  ${mirror.name} queue full: retrying for up to ${Math.round(totalMs(queueFullDelaysMs) / 60_000)} minutes`);
-      announced = true;
-      return sleepBetween(mirror, queueFullDelaysMs)(ms);
-    };
-    return withRetry(
-      () => withRetry(() => ask(mirror, query, limit), delaysOf(mirror), sleepBetween(mirror, delaysOf(mirror)), (err) => fatal(err) || queueFull(err)),
-      queueFullDelaysMs, sleepInQueue, (err) => !queueFull(err),
-    );
-  };
+  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
+    () => ask(mirror, query, limit),
+    (err) => (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? delaysOf(mirror),
+    deps,
+  );
 
   return {
     services: archive.mirrors.map((m) => m.name),
@@ -452,7 +447,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
           return answer;
         } catch (err) {
           if (fatal(err)) throw err;
-          deps.log(`  ${mirror.name} unavailable: ${err instanceof Error ? err.message : String(err)}`);
+          deps.log(`  ${mirror.name} unavailable: ${errorText(err)}`);
           lastTransient = err;
         }
       }
