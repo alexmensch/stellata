@@ -26,5 +26,5 @@ export const BUILD_BINARIES_INPUTS = [
   WIDE_BINARIES, BAILER_JONES,
 ];
 
-/** A hang detector: at least twice the slowest full run measured on CI (/tests/README.md#suite-wide-timeouts). */
+/** A hang detector, about ten times a full run alone (/tests/README.md#suite-wide-timeouts). */
 export const FULL_RUN_TIMEOUT_MS = 300_000;
