@@ -196,7 +196,7 @@ describe('tapClient', () => {
     });
 
     it('is asked no sooner after each refusal than after the one before', () => {
-      expect(QUEUE_DELAYS).toEqual([...QUEUE_DELAYS].sort((a, b) => a - b));
+      expect(QUEUE_DELAYS.every((ms, i) => i === 0 || ms >= QUEUE_DELAYS[i - 1])).toBe(true);
     });
 
     it('ends the pull with ARI\'s error when ARI is down too', async () => {
