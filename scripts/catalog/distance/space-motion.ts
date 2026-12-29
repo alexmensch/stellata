@@ -4,6 +4,8 @@
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
+import type { CitedProperMotion } from '../cited-proper-motion';
+import { isGaiaCatalogueBibcode } from './gaia-distrust';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import { lookupSimbadValues, type SimbadValueIndex, type SimbadValueRow } from '../simbad/simbad-values-parse';
@@ -12,6 +14,7 @@ import { properMotionVia, resolvePmRescue, type PmRescueResolution } from './pm-
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
 } from './radial-velocity/radial-velocity';
+import { carryingMotion, type CarryingMotion, type MeasuredPosition } from '../measured-position/measured-position-pure';
 import { NO_MOTION, speedBand, velocityPcPerYr, type SpeedBand, type StarMotion, type VelocityVia } from './velocity';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 
@@ -20,28 +23,44 @@ export interface ProperMotionSources {
   readonly gliese: GlieseIndex;
 }
 
-/** `rescue` is null where the direction tier states a motion of its own. */
+declare const settledHere: unique symbol;
+
+/** The one motion a star is matched, placed and shipped on. Only
+ *  `resolveProperMotion` makes one: README.md#one-motion-per-star. */
 export interface ResolvedProperMotion {
+  readonly [settledHere]: true;
+  /** Null where the direction tier states a motion of its own. */
   readonly rescue: PmRescueResolution | null;
-  readonly pmRaMasyr: number | null;
-  readonly pmDecMasyr: number | null;
+  /** Null where no catalogue states one. */
+  readonly motion: CarryingMotion | null;
 }
 
+const settled = (rescue: PmRescueResolution | null, motion: CarryingMotion | null) => ({ rescue, motion }) as ResolvedProperMotion;
+
+/** A curated record's solution, taken whole: no catalogue is asked for another motion. */
+export const motionAsCurated = ({ position }: DirectionSolution): ResolvedProperMotion => settled(null, position.motion);
+
+/** A star's position, wherever measured, on the motion it ships with. */
+export function positionOnMotion(position: MeasuredPosition, { motion }: ResolvedProperMotion): MeasuredPosition {
+  return { ...position, motion };
+}
+
+/** `gaiaFitExcluded`: the star's Gaia fit is curated out, so a motion citing any Gaia release is not read either. */
 export function resolveProperMotion(
   direction: DirectionSolution, { tyc, gl }: Pick<SimbadRecordKeys, 'tyc' | 'gl'>, gaia: GaiaAstrometryRow | null,
-  simbad: SimbadValueRow | null, { directions, gliese }: ProperMotionSources,
+  simbad: SimbadValueRow | null, { directions, gliese }: ProperMotionSources, gaiaFitExcluded = false,
 ): ResolvedProperMotion {
-  if (direction.velVia !== 'zero') {
-    return { rescue: null, pmRaMasyr: direction.srcPmraMasyr, pmDecMasyr: direction.srcPmdecMasyr };
-  }
+  if (direction.position.motion !== null) return settled(null, direction.position.motion);
+  const cited = (pm: CitedProperMotion | null | undefined): CitedProperMotion | null =>
+    (pm === null || pm === undefined || (gaiaFitExcluded && isGaiaCatalogueBibcode(pm.bibcode)) ? null : pm);
   const rescue = resolvePmRescue({
     tycho2: tyc === null ? null : directions.tycho2.get(tyc) ?? null,
-    cns5: lookupCns5Astrometry(directions.cns5, gl)?.pm ?? null,
+    cns5: cited(lookupCns5Astrometry(directions.cns5, gl)?.pm),
     gliese: glieseProperMotion(lookupGlieseOwnRow(gliese, gl)),
-    simbad: simbad?.astrometry?.pm ?? null,
+    simbad: cited(simbad?.astrometry?.pm),
     gaia,
   });
-  return { rescue, ...(rescue.via === 'none' ? { pmRaMasyr: null, pmDecMasyr: null } : rescue.value) };
+  return settled(rescue, rescue.via === 'none' ? null : carryingMotion(rescue.value.pmRaMasyr, rescue.value.pmDecMasyr));
 }
 
 /** `rejected`: a radial term past the sanity ceiling alone, dropped so the
@@ -68,17 +87,29 @@ export interface SpaceMotion {
 }
 
 export function spaceMotion(
-  { srcRaDeg, srcDecDeg }: DirectionSolution, { pmRaMasyr, pmDecMasyr }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
+  { position }: DirectionSolution, { motion: pm }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
 ): SpaceMotion {
-  const { x, y, z } = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
+  const { x, y, z } = velocityPcPerYr(position.raDeg, position.decDeg, pm?.pmRaMasyr ?? null, pm?.pmDecMasyr ?? null, distPc, rv.kmS);
   const speedPcYr = Math.hypot(x, y, z);
   const band = speedBand(speedPcYr);
   if (band === 'clamped') return { motion: NO_MOTION, speedPcYr, band };
-  return { motion: { kind: pmRaMasyr === null || pmDecMasyr === null ? 'unmeasured' : 'measured', x, y, z }, speedPcYr, band };
+  return { motion: { kind: pm === null ? 'unmeasured' : 'measured', x, y, z }, speedPcYr, band };
 }
 
-export interface OwnMotionSources extends ProperMotionSources {
+export interface StarSources extends ProperMotionSources {
   readonly simbadValues: SimbadValueIndex;
+}
+
+/** A star's direction and the motion it ships on, off its own identifiers; null where no tier places it. */
+export function resolveStar(keys: SimbadRecordKeys, closestCompanionArcsec: number | null, { simbadValues, ...sources }: StarSources) {
+  const simbad = lookupSimbadValues(simbadValues, keys);
+  const direction = resolveDirection({ ...keys, simbad: simbad?.astrometry ?? null, curated: null, closestCompanionArcsec }, sources.directions);
+  if (direction.via === 'none') return null;
+  const gaia = keys.sourceId === null ? null : sources.directions.gaiaAstrometry.get(keys.sourceId) ?? null;
+  return { direction, gaia, simbad, pm: resolveProperMotion(direction.value, keys, gaia, simbad, sources) };
+}
+
+export interface OwnMotionSources extends StarSources {
   readonly closestCompanionArcsec: ReadonlyMap<string, number>;
 }
 
@@ -92,17 +123,11 @@ export interface CitedMotion {
 /** The motion a star's own identifiers measure at `distPc`; null where none of them does. */
 export type OwnMotion = (keys: SimbadRecordKeys, distPc: number) => CitedMotion | null;
 
-export function ownMotionFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnMotionSources): OwnMotion {
+export function ownMotionFrom({ closestCompanionArcsec, ...sources }: OwnMotionSources): OwnMotion {
   return (keys, distPc) => {
-    const { sourceId } = keys;
-    const simbad = lookupSimbadValues(simbadValues, keys);
-    const direction = resolveDirection({
-      ...keys, simbad: simbad?.astrometry ?? null, curated: null,
-      closestCompanionArcsec: sourceId === null ? null : closestCompanionArcsec.get(sourceId) ?? null,
-    }, sources.directions);
-    if (direction.via === 'none') return null;
-    const gaia = sourceId === null ? null : sources.directions.gaiaAstrometry.get(sourceId) ?? null;
-    const pm = resolveProperMotion(direction.value, keys, gaia, simbad, sources);
+    const star = resolveStar(keys, keys.sourceId === null ? null : closestCompanionArcsec.get(keys.sourceId) ?? null, sources);
+    if (star === null) return null;
+    const { direction, gaia, simbad, pm } = star;
     const rv = keptRadialVelocity(gaia, simbad);
     const pmEvidence = pm.rescue === null ? direction.evidence : pm.rescue.via === 'none' ? [] : pm.rescue.evidence;
     const rvEvidence = rv.kmS === null || rv.resolution.via === 'none' ? [] : rv.resolution.evidence;

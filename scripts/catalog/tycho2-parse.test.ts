@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
+import { tycho2Position } from './measured-position/source-positions-pure';
 
 import {
-  TYCHO2_ICRS_EPOCH, TYCHO2_MEAN_EPOCH, parseTycho2Tsvs, tycho2Key,
+  TYCHO2_ICRS_EPOCH, parseTycho2Tsvs, tycho2Key,
 } from './tycho2-parse';
 import { TYCHO2 } from './tycho2-source';
 
@@ -57,31 +58,25 @@ describe('parseTycho2Tsvs', () => {
   it('states the mean position at J2000, not at the observation epochs', () => {
     const index = parseTycho2Tsvs(main(mainRow()), suppl(), TYCHO2);
     const r = index.get('1-1-1')!;
-    expect(r.raDeg).toBe(33.5);
-    expect(r.decDeg).toBe(12.25);
-    expect(r.epoch).toBe(TYCHO2_MEAN_EPOCH);
-    expect(r.epoch).toBe(2000.0);
-    expect(r.fromIcrs).toBe(false);
-    expect(r.pmRaMasyr).toBe(10);
+    expect(r.mean).toEqual({ raDeg: 33.5, decDeg: 12.25 });
+    expect(tycho2Position(r).position).toMatchObject({ raDeg: 33.5, decDeg: 12.25, epoch: { ra: 2000, dec: 2000 }, motion: { pmRaMasyr: 10 } });
     expect(r.btMag).toBe(9.5);
     expect(r.vtMag).toBe(8.9);
   });
 
   // pflag='X' rows carry no mean solution at all — ra_mdeg, ep_ra, pm_ra and
   // their Dec siblings are empty, and the observed cell is the only position
-  // the row has. It is stated at J1991.25, not J2000.
-  it('falls a mean-solution-less row back to its observed cell at J1991.25', () => {
+  // the row has, each coordinate at the epoch it was measured at.
+  it('falls a mean-solution-less row back to its observed cell at that cell\'s own epochs', () => {
     const index = parseTycho2Tsvs(
       main(mainRow({ pflag: 'X', mean: ['', '', '', ''], pm: ['', ''] })),
       suppl(), TYCHO2,
     );
     const r = index.get('1-1-1')!;
-    expect(r.raDeg).toBe(33.6);
-    expect(r.decDeg).toBe(12.3);
-    expect(r.epoch).toBe(TYCHO2_ICRS_EPOCH);
-    expect(r.epoch).toBe(1991.25);
-    expect(r.fromIcrs).toBe(true);
-    expect(r.pmRaMasyr).toBeNull();
+    expect(r.mean).toBeNull();
+    expect(tycho2Position(r)).toEqual({
+      solution: 'observed', position: { raDeg: 33.6, decDeg: 12.3, epoch: { ra: 1991.71, dec: 1991.65 }, motion: null },
+    });
     expect(r.isPhotocentre).toBe(false);
   });
 
@@ -93,9 +88,7 @@ describe('parseTycho2Tsvs', () => {
       suppl(), TYCHO2,
     );
     const r = index.get('1-1-1')!;
-    expect(r.fromIcrs).toBe(false);
-    expect(r.raDeg).toBe(33.5);
-    expect(r.epoch).toBe(TYCHO2_MEAN_EPOCH);
+    expect(r.mean).toEqual({ raDeg: 33.5, decDeg: 12.25 });
   });
 
   it('reads the supplement only where the main table has no row', () => {
@@ -105,13 +98,11 @@ describe('parseTycho2Tsvs', () => {
     );
     // The main row wins the shared identifier: it has a mean solution and a PM
     // where 1,404 supplement rows carry no PM at all.
-    expect(index.get('1-1-1')!.fromIcrs).toBe(false);
-    expect(index.get('1-1-1')!.raDeg).toBe(33.5);
+    expect(index.get('1-1-1')!.mean?.raDeg).toBe(33.5);
     // The supplement-only identifier still lands.
     const s = index.get('2-2-1')!;
-    expect(s.raDeg).toBe(40.0);
-    expect(s.epoch).toBe(TYCHO2_ICRS_EPOCH);
-    expect(s.fromIcrs).toBe(true);
+    expect(s.mean).toBeNull();
+    expect(s.observed).toMatchObject({ raDeg: 40.0, raEpoch: TYCHO2_ICRS_EPOCH });
     expect(s.pmRaMasyr).toBe(5);
   });
 
@@ -131,7 +122,7 @@ describe('parseTycho2Tsvs', () => {
     const index = parseTycho2Tsvs(main(mainRow({ pflag: 'P' })), suppl(), TYCHO2);
     const r = index.get('1-1-1')!;
     expect(r.isPhotocentre).toBe(true);
-    expect(r.fromIcrs).toBe(false);
+    expect(tycho2Position(r).solution).toBe('photocentre');
   });
 
   it('refuses a supplement row with no observed cell', () => {
@@ -157,7 +148,7 @@ describe('parseTycho2Tsvs', () => {
   it("keeps a photocentre's observed cell beside its blended mean position", () => {
     const index = parseTycho2Tsvs(main(mainRow({ pflag: 'P' })), suppl(), TYCHO2);
     const r = index.get('1-1-1')!;
-    expect(r.raDeg).toBe(33.5);
+    expect(r.mean?.raDeg).toBe(33.5);
     expect(r.observed).toEqual({ raDeg: 33.6, decDeg: 12.3, raEpoch: 1991.71, decEpoch: 1991.65 });
   });
 

@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { emptyGlieseIndex } from '../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex } from '../catalog/simbad/simbad-values-parse';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 
@@ -120,7 +122,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('pins the HIPs the manifest and the star-to-letter assignment put on different known stars', () => {
     const assignment = buildStarAssignment(c);
     const manifestHips = buildManifestIndex(MEMBERSHIP_MANIFEST.rows(readRepoFile(MEMBERSHIP_MANIFEST.file)), {
-      gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(),
+      directions: { gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() },
+      gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
     }).hipToGaia;
     const systemsOf = new Map<number, Set<string>>();
     for (const x of c.simbadWdsXids.values()) if (x.hip !== null) addTo(systemsOf, x.hip, x.wdsId);

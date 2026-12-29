@@ -13,7 +13,10 @@ import { astrometryMap } from '../resolve/resolve-fixture';
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
     athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() },
-    tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+    values: {
+      directions: { gaiaAstrometry: over.srcToAstrometry ?? new Map(), hip2: over.hip2 ?? new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() },
+      gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+    },
     tycToGaia: new Map(), srcToNss: new Map(),
     srcToAstrometry: new Map(), excludedSources: new Set(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     simbadWdsSpectra: new Map(), componentSptypeOverrides: new Map(), athygGaiaMagRejected: [],

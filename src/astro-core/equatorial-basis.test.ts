@@ -126,14 +126,6 @@ describe('equatorialTangentBasisAt', () => {
 });
 
 describe('directionAtEpoch', () => {
-  it('returns the measured direction unchanged when either PM is missing', () => {
-    const u = directionAtEpoch({ raDeg: 100, decDeg: 20 }, { pmRaMasyr: null, pmDecMasyr: -10 }, 2016, 2000);
-    const v = directionAtEpoch({ raDeg: 100, decDeg: 20 }, { pmRaMasyr: 10, pmDecMasyr: null }, 2016, 2000);
-    const raw = unitVectorFromRaDec(100, 20);
-    expect(angularSeparationArcsec(u, raw)).toBe(0);
-    expect(angularSeparationArcsec(v, raw)).toBe(0);
-  });
-
   it('positive pmra moves east (+RA), positive pmdec moves north (+Dec)', () => {
     // 1000 mas/yr over +10 yr = 10″. At (0, 0) east is +y, north is +z.
     const east = directionAtEpoch({ raDeg: 0, decDeg: 0 }, { pmRaMasyr: 1000, pmDecMasyr: 0 }, 2000, 2010);
@@ -169,6 +161,12 @@ describe('directionAtEpoch', () => {
     expect(atDec60).toBeCloseTo(atEquator, 5);
   });
 
+  it('carries each coordinate over its own years where the two were measured apart', () => {
+    const { raDeg, decDeg } = raDecFromUnitVector(directionAtEpoch({ raDeg: 10, decDeg: 0 }, { pmRaMasyr: 1000, pmDecMasyr: 1000 }, { ra: 1990, dec: 1995 }, 2000));
+    expect((raDeg - 10) * 3600).toBeCloseTo(10, 5);
+    expect(decDeg * 3600).toBeCloseTo(5, 5);
+  });
+
   it('round-trips through an epoch and back', () => {
     const there = directionAtEpoch({ raDeg: 269.45, decDeg: 4.74 }, { pmRaMasyr: -801.551, pmDecMasyr: 10362.394 }, 2016, 2000);
     // Convert back to (ra, dec) and re-propagate with the same PM.
@@ -192,12 +190,6 @@ describe('angularSeparationArcsec', () => {
 });
 
 describe('skyPositionAtEpoch', () => {
-  it('returns the position object itself when either PM component is missing', () => {
-    const pos = { raDeg: 100, decDeg: 20 };
-    expect(skyPositionAtEpoch(pos, { pmRaMasyr: null, pmDecMasyr: 5 }, 2016, 2000)).toBe(pos);
-    expect(skyPositionAtEpoch(pos, { pmRaMasyr: 5, pmDecMasyr: null }, 2016, 2000)).toBe(pos);
-  });
-
   it('is directionAtEpoch read back as (ra, dec), RA wrapped into [0, 360)', () => {
     const pos = { raDeg: 0.001, decDeg: 0 };
     const pm = { pmRaMasyr: 7200, pmDecMasyr: 0 };

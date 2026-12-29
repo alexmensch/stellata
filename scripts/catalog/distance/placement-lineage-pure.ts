@@ -8,7 +8,8 @@ import {
 import { enumParam } from '../lineage/reason-codes/code-params-pure';
 import { outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from '../lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
-import type { DirectionResolution, DirectionVia, Tycho2SolutionKind } from './direction-cascade';
+import type { Tycho2SolutionKind } from '../measured-position/source-positions-pure';
+import type { DirectionResolution, DirectionVia } from './direction-cascade';
 import { isGaiaCatalogueBibcode } from './gaia-distrust';
 import { PARALLAX_TIERS, type ParallaxResolution, type ParallaxTier } from './parallax/parallax-cascade';
 import {

@@ -153,7 +153,7 @@ export function resolveViaPosition(
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
     binder.bind(
-      c, { ...foundSource(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm'), hip: star.hip },
+      c, { ...foundSource(star.gaia, star.placedBy === 'motion' ? 'position_pm' : 'position_nopm'), hip: star.hip },
       { pair: sides[m.componentIdx].row, component: c.component },
     );
   }

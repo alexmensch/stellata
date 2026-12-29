@@ -24,10 +24,10 @@ import {
   glKeyVariants,
   type BindingTables,
 } from '../../spine/primaries-audit-pure';
+import { separationArcsec } from '../../measured-position/measured-position-pure';
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import {
   hipparcosNamesSource,
-  hipparcosSeparationFromSource,
   type NearSource,
   type PlacedSource,
 } from '../positional-witness/positional-witness-pure';
@@ -265,7 +265,7 @@ function identityWitness(
   const source = positions.gaia(sourceId);
   return {
     sourceId,
-    separationArcsec: at === null || source === null ? null : hipparcosSeparationFromSource(at, source),
+    separationArcsec: at === null || source === null ? null : separationArcsec(at, source),
     gMag: gMagOf(sourceId),
     vMag: printed?.vMag ?? null,
   };

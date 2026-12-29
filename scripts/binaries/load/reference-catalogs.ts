@@ -56,6 +56,7 @@ import { SIMBAD_VALUES } from '../../catalog/simbad/simbad-values-source';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Tycho2Row } from '../../catalog/tycho2-parse';
 import { artifactRows } from '../../util/sources/source';
+import type { StarSources } from '../../catalog/distance/space-motion';
 import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './manifest-stars-pure';
 
 /** Expected parse cardinalities, about 10% either side of the frozen
@@ -145,15 +146,17 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
   const exclusion = applyAstrometryExclusions(inputs.astrometry, inputs.astrometryExclusions);
   const srcToAstrometry = calibrateGaiaRows(exclusion.kept);
   const scrubbed = scrubAthygGaia(inputs.athyg, srcToAstrometry);
-  const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, {
-    gaiaAstrometry: srcToAstrometry,
-    hip2: inputs.hip2,
-    nss: nssOrigins(inputs.nss),
-    tycho2: inputs.manifest.tycho2,
-  });
   const byDesignation = inputs.manifest.kind === 'withheld'
     ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex() }
     : inputs.manifest;
+  const values: StarSources = {
+    directions: {
+      gaiaAstrometry: srcToAstrometry, hip2: inputs.hip2, nss: nssOrigins(inputs.nss), tycho2: byDesignation.tycho2, cns5: byDesignation.cns5,
+    },
+    gliese: byDesignation.gliese,
+    simbadValues: byDesignation.simbadValues,
+  };
+  const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, values);
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
   const indices = buildIndices({
@@ -165,10 +168,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
-    tycho2: byDesignation.tycho2,
-    cns5: byDesignation.cns5,
-    gliese: byDesignation.gliese,
-    simbadValues: byDesignation.simbadValues,
+    values,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,
     srcToAstrometry,

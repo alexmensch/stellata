@@ -12,20 +12,13 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { ManifestDesignations, ManifestHds } from './manifest-stars-pure';
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
-import type { GlieseIndex } from '../../catalog/gliese-parse-pure';
-import type { SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import { resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
+import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
 import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
   readonly hip: number | null;
   readonly sourceId: string;
-}
-
-/** The tables the catalogue's cascades answer from, as one bundle Stage 3 hands them. */
-export interface ValueSources {
-  readonly directions: DirectionLookups;
-  readonly gliese: GlieseIndex;
-  readonly simbadValues: SimbadValueIndex;
 }
 
 /** Hipparcos's own record of a double-star entry, and where Gaia's cross-match places it (../resolve/assignment/README.md). */
@@ -50,7 +43,10 @@ export interface IdentifierIndices {
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
-  readonly values: ValueSources;
+  /** The tables the catalogue's cascades answer from. */
+  readonly values: StarSources;
+  /** Each source whose Gaia fit states no proper motion, to the motion its star ships on. */
+  readonly motionlessSources: ReadonlyMap<string, ResolvedProperMotion>;
   /** The CCDM identifier anchors one multiple system; WDS ids match it for
    *  most systems, which is what the `ccdm_hip` tier keys on. */
   readonly hipToCcdm: ReadonlyMap<number, string>;
@@ -128,10 +124,8 @@ export interface IndexInputs {
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
-  readonly tycho2: DirectionLookups['tycho2'];
-  readonly cns5: DirectionLookups['cns5'];
-  readonly gliese: GlieseIndex;
-  readonly simbadValues: SimbadValueIndex;
+  /** Over the same `hip2`, `srcToNss` and `srcToAstrometry`: `starSources`. */
+  readonly values: StarSources;
   readonly tycToGaia: TycSources;
   readonly srcToNss: ReadonlyMap<string, NssOrbitRow>;
   readonly srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>;
@@ -145,6 +139,23 @@ export interface IndexInputs {
 
 export function nssOrigins(srcToNss: ReadonlyMap<string, NssOrbitRow>): DirectionLookups['nss'] {
   return new Map([...srcToNss].map(([sourceId, row]) => [sourceId, row.origin]));
+}
+
+/** README.md#the-motion-of-a-motionless-source */
+function starMotions(
+  { srcToAstrometry, hipToManifestGaia, manifestDesignations, values }: IndexInputs, srcToHip: ReadonlyMap<string, number>,
+): ReadonlyMap<string, ResolvedProperMotion> {
+  const manifestHip = new Map([...hipToManifestGaia].map(([hip, sourceId]) => [sourceId, hip]));
+  const out = new Map<string, ResolvedProperMotion>();
+  for (const [sourceId, row] of srcToAstrometry) {
+    if (gaiaPosition(row).motion !== null) continue;
+    const star = resolveStar({
+      sourceId, hip: manifestHip.get(sourceId) ?? srcToHip.get(sourceId) ?? null, ...(manifestDesignations.bySource.get(sourceId) ?? { tyc: null, gl: null }),
+    }, null, values);
+    if (star === null) throw new Error(`Gaia DR3 ${sourceId}: in the astrometry map, yet no tier places its star`);
+    out.set(sourceId, star.pm);
+  }
+  return out;
 }
 
 /** The lookups, with the magnitude gate applied to the HIP → DR3 cross-walk
@@ -186,13 +197,8 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     hipToManifestGaia: inputs.hipToManifestGaia,
     manifestHds: inputs.manifestHds,
     manifestDesignations: inputs.manifestDesignations,
-    values: {
-      directions: {
-        gaiaAstrometry: inputs.srcToAstrometry, hip2: inputs.hip2, nss: nssOrigins(inputs.srcToNss), tycho2: inputs.tycho2, cns5: inputs.cns5,
-      },
-      gliese: inputs.gliese,
-      simbadValues: inputs.simbadValues,
-    },
+    values: inputs.values,
+    motionlessSources: starMotions(inputs, srcToHip),
     hipToCcdm: inputs.ccdm.hipToCcdm,
     ccdmToHips: inputs.ccdm.ccdmToHips,
     simbadWdsSpectra: inputs.simbadWdsSpectra,

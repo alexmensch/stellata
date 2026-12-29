@@ -8,7 +8,9 @@ import { HIP2 } from '../sources/hip2-source';
 import { BAILER_JONES } from './refinement/bailer-jones-source';
 import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
 import { encodeLineageLine, stageLineageLine } from '../lineage/lineage-row-pure';
-import type { DirectionSolution, Tycho2SolutionKind } from './direction-cascade';
+import { movingAt } from '../measured-position/measured-position-fixture';
+import type { Tycho2SolutionKind } from '../measured-position/source-positions-pure';
+import type { DirectionSolution } from './direction-cascade';
 import type { BailerJonesStep } from './refinement/distance-overrides-pure';
 import type { ParkedLedgerEntry } from './parallax/parked-ledger-pure';
 import { invariantCheck, invariantViolations } from '../lineage/invariants/lineage-invariant-pure';
@@ -24,7 +26,7 @@ const HIP = sourceRowRef(HIP2, 37);
 const SIMBAD = sourceRowRef(SIMBAD_VALUES, 9);
 const BJ = sourceRowRef(BAILER_JONES, SOURCE);
 const SOLUTION: DirectionSolution = {
-  srcRaDeg: 0, srcDecDeg: 0, srcEpoch: 2016, srcPmraMasyr: 1, srcPmdecMasyr: 1, velVia: 'gaia_pm',
+  position: movingAt(0, 0, 2016, [1, 1]), velVia: 'gaia_pm',
 };
 
 const codes = (p: Placement): string[] => placementLineageRows(p).map((r) => `${r.role} ${r.code}`);

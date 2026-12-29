@@ -4,13 +4,20 @@ import { angularSeparationArcsec, unitVectorFromRaDec } from '../../../src/astro
 import { gaia5pRow } from './load-fixture';
 import { calibrateGaiaRows } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { hip2At } from '../resolve/resolve-fixture';
-import { buildManifestIndex as index, type ManifestPositionSources } from './manifest-stars-pure';
+import { buildManifestIndex as index } from './manifest-stars-pure';
+import { emptyGlieseIndex } from '../../catalog/gliese-parse-pure';
+import { emptySimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
+import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
+import type { StarSources } from '../../catalog/distance/space-motion';
+import { tycho2Row } from '../../catalog/tycho2-fixture';
 
 const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?: string | null; gl?: string | null; hd?: number | null }) =>
   ({ hip: null, tyc: null, gaiaSourceId: null, gl: null, hd: null, ...over });
 
-const sources = (over: Partial<ManifestPositionSources> = {}): ManifestPositionSources =>
-  ({ gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), ...over });
+const sources = (over: Partial<DirectionLookups> = {}): StarSources => ({
+  directions: { gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map(), ...over },
+  gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+});
 
 
 describe('buildManifestIndex', () => {
@@ -47,12 +54,21 @@ describe('buildManifestIndex', () => {
       hip2: hip2At({ hip: 7, ra: 100, dec: 0, pmRaMasyr: 1000, pmDeMasyr: 0 }),
     }));
     expect(angularSeparationArcsec(idx.stars[0].readings[0], unitVectorFromRaDec(100, 0))).toBeCloseTo(8.75, 2);
-    expect(idx.stars[0].hasPm).toBe(true);
+    expect(idx.stars[0].placedBy).toBe('motion');
   });
 
-  it('marks a position whose source states no proper motion', () => {
+  it('holds a star no catalogue states a motion for where it was measured', () => {
     const idx = index([record({ hip: 7 })], sources({ hip2: hip2At({ hip: 7, ra: 100, dec: 0 }) }));
-    expect(idx.stars[0].hasPm).toBe(false);
+    expect(idx.stars[0].placedBy).toBe('held_where_measured');
+  });
+
+  it('carries a Gaia source with no motion on the one another catalogue states, the motion it ships with', () => {
+    const positionOnly = gaia5pRow({ sourceId: '11', raDeg: 100, decDeg: 0, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
+    const idx = index([record({ gaiaSourceId: '11', tyc: '1-1-1' })], sources({
+      gaiaAstrometry: calibrateGaiaRows([['11', positionOnly]]), tycho2: new Map([['1-1-1', tycho2Row('1-1-1', { pmRaMasyr: 1000, pmDecMasyr: 0 })]]),
+    }));
+    expect(angularSeparationArcsec(idx.stars[0].readings[0], unitVectorFromRaDec(100, 0))).toBeCloseTo(16, 5);
+    expect(idx.stars[0].placedBy).toBe('motion');
   });
 
   it('keys each record\'s TYC and GJ on its source and on its HIP, and leaves out one carrying neither', () => {

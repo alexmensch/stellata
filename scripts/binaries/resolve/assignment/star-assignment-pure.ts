@@ -64,7 +64,7 @@ export interface StarAssignment {
 export interface AssignmentInputs {
   readonly pairs: readonly WdsPair[];
   readonly orb6: readonly Orb6Entry[];
-  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'srcToAstrometry'>;
+  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'srcToAstrometry' | 'motionlessSources'>;
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
 }
 

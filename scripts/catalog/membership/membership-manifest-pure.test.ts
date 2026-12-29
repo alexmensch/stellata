@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../src/astro-core/astronomy-constants';
+import { movingAt, stillAt } from '../measured-position/measured-position-fixture';
 
 import {
   type ClassicIdOverlay,
@@ -1471,8 +1473,8 @@ describe('buildMembership — the pair rule', () => {
     };
     const measured = {
       ...input.positions,
-      hipparcos: () => ({ raDeg: 10, decDeg: 0 }),
-      gaia: () => ({ raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipparcos: () => stillAt(10, 0, HIPPARCOS_EPOCH_JYEAR),
+      gaia: () => movingAt(10, 0, 2016, [0, 0]),
       hipCrossMatch: (hip: number) => (hip === 90 ? '5050' : null),
     };
     const lettered = (over: Partial<MembershipInput>) => buildMembership({

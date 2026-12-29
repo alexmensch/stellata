@@ -33,12 +33,14 @@ export interface StatedProperMotion {
 
 /** Proper motion in mas/yr, μ_α* already cos δ-applied. */
 export interface ProperMotion {
-  pmRaMasyr: number | null;
-  pmDecMasyr: number | null;
+  readonly pmRaMasyr: number;
+  readonly pmDecMasyr: number;
 }
 
-function hasProperMotion(pm: ProperMotion): pm is { pmRaMasyr: number; pmDecMasyr: number } {
-  return pm.pmRaMasyr !== null && pm.pmDecMasyr !== null;
+/** The epoch each coordinate was measured at, Julian years. */
+export interface PositionEpoch {
+  readonly ra: number;
+  readonly dec: number;
 }
 
 /** An east / north offset on the tangent plane, in arcsec. */
@@ -130,25 +132,22 @@ export function offsetDirection(pos: SkyPosition, eastRad: number, northRad: num
 }
 
 /** Sky direction at `toEpoch` of a source measured at `fromEpoch`, with no
- *  radial velocity term. Do NOT divide μ_α* by cos δ before calling. Either
- *  PM component missing → the measured direction, unmoved. */
+ *  radial velocity term. Do NOT divide μ_α* by cos δ before calling. */
 export function directionAtEpoch(
-  pos: SkyPosition, pm: ProperMotion, fromEpoch: number, toEpoch: number,
+  pos: SkyPosition, pm: ProperMotion, fromEpoch: number | PositionEpoch, toEpoch: number,
 ): UnitVector {
-  if (!hasProperMotion(pm)) return unitVectorFromRaDec(pos.raDeg, pos.decDeg);
+  const { ra, dec } = typeof fromEpoch === 'number' ? { ra: fromEpoch, dec: fromEpoch } : fromEpoch;
   return offsetDirection(
     pos,
-    pm.pmRaMasyr * MAS_TO_RAD * (toEpoch - fromEpoch),
-    pm.pmDecMasyr * MAS_TO_RAD * (toEpoch - fromEpoch),
+    pm.pmRaMasyr * MAS_TO_RAD * (toEpoch - ra),
+    pm.pmDecMasyr * MAS_TO_RAD * (toEpoch - dec),
   );
 }
 
-/** `directionAtEpoch` as (ra, dec); a position with no motion comes back
- *  exactly as given, not through the round trip. */
+/** `directionAtEpoch` as (ra, dec). */
 export function skyPositionAtEpoch(
-  pos: SkyPosition, pm: ProperMotion, fromEpoch: number, toEpoch: number,
+  pos: SkyPosition, pm: ProperMotion, fromEpoch: number | PositionEpoch, toEpoch: number,
 ): SkyPosition {
-  if (!hasProperMotion(pm)) return pos;
   return raDecFromUnitVector(directionAtEpoch(pos, pm, fromEpoch, toEpoch));
 }
 

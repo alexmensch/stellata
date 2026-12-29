@@ -17,7 +17,7 @@ import type { ManifestStar } from '../load/manifest-stars-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import type { ComponentSpectralSources, LitIndices } from '../components/component-light';
 import { printedVLookups } from '../../catalog/photometry/v-magnitude-pure';
-import { buildIndices, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
+import { buildIndices, nssOrigins, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
 import { athygRow, gaia5pRow, mscLookup } from '../load/load-fixture';
 import type { MscLookup } from '../load/msc-pure';
@@ -69,24 +69,27 @@ export function indices(over: {
   componentSptypeOverrides?: ReadonlyMap<ComponentKey, string>;
   msc?: Partial<MscLookup>;
 } = {}): LitIndices {
+  const hip2 = over.hip2 ?? new Map();
+  const srcToNss = over.srcToNss ?? new Map();
+  const srcToAstrometry = over.srcToAstrometry ?? new Map();
   const tycho2 = over.tycho2 ?? new Map();
   const gliese = over.gliese ?? emptyGlieseIndex();
   const built = buildIndices({
     athyg: over.athyg ?? [],
-    hip2: over.hip2 ?? new Map(),
+    hip2,
     hipToGaia: over.hipToGaia ?? new Map(),
     hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
-    tycho2,
-    cns5: over.cns5 ?? new Map(),
-    gliese,
-    simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
+    values: {
+      directions: { gaiaAstrometry: srcToAstrometry, hip2, nss: nssOrigins(srcToNss), tycho2, cns5: over.cns5 ?? new Map() },
+      gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
+    },
     tycToGaia: new Map(),
-    srcToNss: over.srcToNss ?? new Map(),
-    srcToAstrometry: over.srcToAstrometry ?? new Map(),
+    srcToNss,
+    srcToAstrometry,
     excludedSources: over.excludedSources ?? new Set(),
     ccdm: ccdmIndex(over.ccdm ?? []),
     simbadWdsSpectra: over.simbadWdsSpectra ?? new Map(),
@@ -171,10 +174,10 @@ export function hip2At(...rows: readonly (Partial<Hip2AstrometryRow> & { hip: nu
   return new Map(rows.map(({ hip, ra, dec, ...over }) => [hip, hip2AstrometryRow({ raDeg: ra, decDeg: dec, ref: sourceRowRef(HIP2, hip), ...over })]));
 }
 
-/** A manifest star already at the WDS epoch, with a proper motion unless `hasPm` says not. */
+/** A manifest star already at the WDS epoch, with a proper motion unless `placedBy` says it is held. */
 export function starAt(over: Partial<Omit<ManifestStar, 'raDeg' | 'decDeg' | 'readings'>> & { ra: number; dec: number }): ManifestStar {
   const { ra, dec, ...rest } = over;
-  return { raDeg: ra, decDeg: dec, readings: [unitVectorFromRaDec(ra, dec)], hip: null, gaia: null, hasPm: true, ...rest };
+  return { raDeg: ra, decDeg: dec, readings: [unitVectorFromRaDec(ra, dec)], hip: null, gaia: null, placedBy: 'motion', ...rest };
 }
 
 export function xid(wdsId: string, component: string, gaiaSourceId: string | null, hip: number | null = null): SimbadWdsXid {

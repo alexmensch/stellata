@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sameEpoch } from '../../catalog/measured-position/measured-position-pure';
 
 import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
 import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
@@ -50,7 +51,7 @@ describe('routeAstrometry', () => {
     ));
     expect(a.astrometryVia).toBe('hip2_long_baseline');
     expect(a.pmraMasyr).toBe(-546);
-    expect(a.refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
+    expect(a.epoch).toEqual(sameEpoch(HIPPARCOS_EPOCH_JYEAR));
     expect(a.from.map(sourceRowRefText)).toEqual(['i311:32349']);
   });
 
@@ -79,7 +80,7 @@ describe('routeAstrometry', () => {
   it('defaults to gaia_5p, the row\'s own values at its own epoch', () => {
     const row = gaia5pRow({ sourceId: '42', raDeg: 12, pmraMasyr: 7 });
     const a = measured(routeAstrometry(resolved({ gaiaSourceId: '42' }), null, indices({ srcToAstrometry: astrometryMap([row]) })));
-    expect(a).toMatchObject({ astrometryVia: 'gaia_5p', raDeg: 12, pmraMasyr: 7, refEpoch: 2016 });
+    expect(a).toMatchObject({ astrometryVia: 'gaia_5p', raDeg: 12, pmraMasyr: 7, epoch: sameEpoch(2016) });
     expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:42']);
   });
 
@@ -144,7 +145,7 @@ describe('routeAstrometry — each quantity by its own order', () => {
       srcToAstrometry: astrometryMap([positionOnly]), manifestDesignations: gjOn('1000'), gliese,
     })));
     expect(a).toMatchObject({
-      astrometryVia: 'gaia_2p', raDeg, decDeg, refEpoch: 2016, parallaxVia: 'gliese_plx', parallaxMas: GL_863_1_A.parallax.mas,
+      astrometryVia: 'gaia_2p', raDeg, decDeg, epoch: sameEpoch(2016), parallaxVia: 'gliese_plx', parallaxMas: GL_863_1_A.parallax.mas,
       pmraMasyr: pm.pmRaMasyr, pmdecMasyr: pm.pmDecMasyr,
     });
     expect(a.from.map(sourceRowRefText)).toEqual(['gaia-dr3-astrometry:1000', 'v70a:863.1A']);
@@ -162,7 +163,7 @@ describe('routeAstrometry — each quantity by its own order', () => {
     const a = measured(routeAstrometry(resolved({ hip: 111293 }), null, indices({
       manifestDesignations: { byHip: new Map([[111293, { tyc: null, gl: GJ }]]) }, gliese, simbadValues: simbadOnHip(111293),
     })));
-    expect(a).toMatchObject({ astrometryVia: 'simbad', raDeg: 338, decDeg: 53, refEpoch: 2000, parallaxVia: 'gliese_plx', pmraMasyr: 1368 });
+    expect(a).toMatchObject({ astrometryVia: 'simbad', raDeg: 338, decDeg: 53, epoch: sameEpoch(2000), parallaxVia: 'gliese_plx', pmraMasyr: 1368 });
   });
 
   it('reads HIP2\'s motion but Gaia\'s smaller-error parallax for a close pair whose motions disagree (HIP 57146)', () => {
@@ -322,7 +323,7 @@ describe('routePairs — the AT-HYG position fallback', () => {
     const a = r.astrometry.get(r.pairs[0])!;
     expect([a.primary.astrometryVia, a.secondary.astrometryVia]).toEqual(['athyg_position', 'athyg_position']);
     expect(measured(a.primary).parallaxMas).toBeCloseTo(1000 / 10.4, 9);
-    expect(measured(a.primary).refEpoch).toBe(HIPPARCOS_EPOCH_JYEAR);
+    expect(measured(a.primary).epoch).toEqual(sameEpoch(HIPPARCOS_EPOCH_JYEAR));
     expect(measured(a.secondary).from.map(sourceRowRefText)).toEqual(['athyg:61174']);
   });
 
