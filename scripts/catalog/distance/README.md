@@ -313,11 +313,9 @@ renderable-orbit pairs the build resolves (lone pair →
 `v_sys = (1−q)·v_p + q·v_s`; hierarchy → root-anchor velocity). Tier-1/2
 offsets are elements-owned (`BinaryOrbitField` repositions the secondary
 from the primary each frame), so their baked velocities never affect the
-render. **Full** systemic coherence for `binaries.bin`'s authoritative
-pairing — which re-homes some inner pairs and owns the Tier-3 static pairs
-this build doesn't group — is `stellata-zau1` (deferred; the pairing is only
-known in the binaries pipeline, and the residual shear is sub-arcsec/decade
-over the v1 load-time advance).
+render. A static pair whose members both measured a motion keeps both; how far
+those shear is [Current-epoch star positions](/docs/science-catalog-ingestion.md#current-epoch-star-positions--space-motion-propagation-to-t),
+and one velocity for them is `stellata-zau1`.
 
 ### The escape-speed threshold departs from its source
 

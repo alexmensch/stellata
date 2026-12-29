@@ -616,16 +616,15 @@ structure by < 1 pc; cloud morphology evolves on 10⁵–10⁶ yr), so
 rendering them fixed is physically correct, not a frozen lie. The
 misleading-freeze problem this epic once contemplated only exists at
 ≥100 kyr offsets, which the clamp — forced anyway by the ephemeris
-and linear-PM validity — never exposes. Known limitation: the ~950
-Tier-3 wide pairs with divergent baked velocities shear slowly under
-deep scrub, up to tens of arcminutes at the window edges for the
-worst pairs.
+and linear-PM validity — never exposes. Known limitation: Tier-3
+pairs whose members both measured a motion shear under deep scrub
+([Composition with binary orbital motion](#composition-with-binary-orbital-motion)).
 
 **Time base.** `Stellata.getT()` → Julian epoch years via
 `(JDE − 2451545.0) / 365.25`. Single source of truth — never
 `Date.now()` ([Single source of truth](/docs/authoring-patterns.md#single-source-of-truth-for-time--camera-state--world-offset)).
 
-**Composition with binary orbital motion.** Members of a pair get
+<a id="composition-with-binary-orbital-motion"></a>**Composition with binary orbital motion.** Members of a pair get
 one shared *systemic* velocity: the barycentric blend
 `v_sys = (1−q)·v_primary + q·v_secondary` when both members carry
 their own PM (this cancels the orbital contamination in
@@ -640,15 +639,15 @@ eclipse photometry's `baseDiff` — is invariant under the advance
 owned by the Kepler layer with no double-counting and no field-code
 change. The velocity coherence therefore matters only for **Tier-3
 static** companions (which the field skips): a promoted companion
-with no own PM must ride its primary or it freezes at `v=0` and
-shears. v1 delivers that (mint-time inheritance in
-`companion-promotion.ts`) plus the blend for renderable-orbit pairs
-the *catalog build* resolves. **Full** systemic coherence for
-`binaries.bin`'s authoritative pairing — which re-homes some inner
-pairs and owns the Tier-3 static pairs the catalog build doesn't
-group — is deferred to `stellata-zau1` (the pairing is only known in
-the binaries pipeline; residual shear is sub-arcsec/decade over the
-v1 load-time advance). (This resolves the anchor-seam question
+with no own PM must ride its system or it freezes at `v=0` and
+shears. The build delivers that (mint-time inheritance, then
+[System motion](/scripts/catalog/companions/post-passes/README.md#system-motion)
+for any member still without one) plus the blend for renderable-orbit
+pairs. A Tier-3 pair whose members both measured a motion keeps both,
+so it still shears: 3,286 of the 14,030 Tier-3 pairs differ, and at
+the clock's limits half of those change separation by over 0.11′, 1%
+by over 4.5′ and the worst by 256′ (2026-12-29). One shared velocity
+for them is `stellata-zau1`. (This resolves the anchor-seam question
 tracked as `stellata-nmu.4`: v1 is the CPU-baseline scheme at load
 granularity; the GPU-attribute scheme remains the documented
 escalation.)
