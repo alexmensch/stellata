@@ -87,7 +87,7 @@ function identityWitnessed(key: string, subject: RefusalSubject, d: DerivedBindi
 }
 
 /** README.md#a-hip-on-neither-component-is-the-systems: the winner the sibling arm would have refused. */
-function siblingMeasured(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
+function siblingOverruled(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   if (d.siblingOverruled === null) return [];
   return [{ key, outcome: { kind: 'sibling-overruled', subject, sourceId: d.siblingOverruled } }];
 }
@@ -258,7 +258,7 @@ export function derivationOutcomes(key: string, subject: RefusalSubject, d: Deri
   return [
     ...refusedCandidates(key, subject, d),
     ...identityWitnessed(key, subject, d),
-    ...siblingMeasured(key, subject, d),
+    ...siblingOverruled(key, subject, d),
     ...placedOutcomes(key, subject, d),
     ...positionWitnessed(key, subject, d),
   ];
