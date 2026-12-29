@@ -179,7 +179,8 @@ an ordinary citation; all 3 Tycho-2-shaped rows route `simbad` on an
 EDR3-cited PM for exactly that reason. This mirrors the rv cascade, which
 keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,531<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->441<!-- /count -->** on blended rows.
 
-**The cost is the rows nothing else reaches, which stay static.** V/70A keeps
+**The cost is the rows nothing else reaches, which stay static unless their system lends
+them a motion** ([System motion](../../companions/post-passes/README.md#system-motion)). V/70A keeps
 the nearest off that list: Gl 1245A and Gl 791.2, whose CNS5 and SIMBAD motions
 both cite DR2, take the 1991 catalogue's instead. The rule is preferred for
 the reason the rv cascade gives ([The Gaia-bibcode skip rule](../radial-velocity/README.md#the-gaia-bibcode-skip-rule))

@@ -67,9 +67,7 @@ export function reHomeInnerPairs(
       secStar.x = placed.x;
       secStar.y = placed.y;
       secStar.z = placed.z;
-      secStar.vx = parentStar.vx;
-      secStar.vy = parentStar.vy;
-      secStar.vz = parentStar.vz;
+      if (parentStar.motion.kind === 'measured') secStar.motion = parentStar.motion;
       moved.push(secStar);
     }
   }

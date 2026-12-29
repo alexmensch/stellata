@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { moving } from '../parse/star-fixture';
 
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import {
@@ -172,7 +173,7 @@ describe('movedRecords', () => {
     const moved = movedRecords(enterPhase('promoted', ['there', 'moved', 'unplaced', 'recurated']), [
       { ...read, kind: 'at-system-distance', idx: 0 },
       {
-        ...read, kind: 'moved', idx: 1, from: { pc: 11, av: 0 }, to: { pc: 10, av: 0 }, motion: { x: 10, y: 0, z: 0, vx: 0, vy: 0, vz: 0 },
+        ...read, kind: 'moved', idx: 1, from: { pc: 11, av: 0 }, to: { pc: 10, av: 0 }, moved: { x: 10, y: 0, z: 0, motion: moving(0) },
         photometry: { absmag: 5, ci: 0, radiusFactor: 1 },
       },
       { ...read, kind: 'unplaced', idx: 2 },

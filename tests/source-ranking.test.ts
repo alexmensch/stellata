@@ -45,7 +45,7 @@ const IDENTITY = 'tests whether an identifier names this star; ships no value';
 const ALLOWED: Record<string, string> = {
   'position | scripts/catalog/distance/direction-cascade.ts': 'the shared order',
   'proper motion | scripts/catalog/distance/direction-cascade.ts': 'the shared order: the motion of the source that placed the star',
-  'proper motion | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
+  'proper motion | scripts/catalog/distance/space-motion.ts': HANDS_OVER,
   'parallax | scripts/catalog/distance/parallax/parallax-cascade.ts': 'the shared order',
   'parallax | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
   'V | scripts/catalog/photometry/v-magnitude-pure.ts': 'the shared order',

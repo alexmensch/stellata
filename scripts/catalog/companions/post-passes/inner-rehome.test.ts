@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { makeStar } from '../../parse/star-fixture';
+import { makeStar, moving } from '../../parse/star-fixture';
 import { MintedIds } from '../identity/row-identity';
 import { multiplesRow } from '../multiples-fixture';
 import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './inner-rehome';
@@ -30,9 +30,9 @@ describe('ComponentSlots', () => {
 
 describe('reHomeInnerPairs', () => {
   it('collocates a sub-resolution inner secondary on its parent component, with its velocity', () => {
-    const castorA = makeStar({ x: 15, vx: 1 });
-    const castorB = makeStar({ x: 15.001, vx: 2 });
-    const bb = makeStar({ x: 15, vx: 1 });
+    const castorA = makeStar({ x: 15, motion: moving(1) });
+    const castorB = makeStar({ x: 15.001, motion: moving(2) });
+    const bb = makeStar({ x: 15, motion: moving(1) });
     const stars = [castorA, castorB, bb];
     const primary = multiplesRow({ systemId: '07346+3153-BaBb', comp: 'Ba', orbitRole: 'primary' });
     const secondary = multiplesRow({
@@ -43,6 +43,6 @@ describe('reHomeInnerPairs', () => {
     slots.claimBySecondary('07346+3153', 'Bb', 2);
     const moved = reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), (i) => stars[i]);
     expect(moved).toEqual([bb]);
-    expect([bb.x, bb.vx]).toEqual([castorB.x, castorB.vx]);
+    expect([bb.x, bb.motion.x]).toEqual([castorB.x, castorB.motion.x]);
   });
 });

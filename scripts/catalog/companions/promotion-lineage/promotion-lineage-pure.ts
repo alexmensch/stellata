@@ -3,7 +3,7 @@
 import { carriesOwnId } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
 import { starDesignations, synthDesignation } from '../../../sid/sid-pure';
-import { rowKeyText } from '../../../util/sources/row-ref-pure';
+import { rowKeyText, sourceRowRefText } from '../../../util/sources/row-ref-pure';
 import { identityRow, recordKeyCells, type IdentityRow } from '../../lineage/identity/identity-pure';
 import {
   lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant,
@@ -16,9 +16,11 @@ import type { NamedStar } from '../../parse/stars-parse';
 import { AV_PARAM_DECIMALS, dustParams, EDENHOFER_AV_PHRASE } from '../../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from '../../spectral/size-lineage-pure';
 import { companionAbsmagIsObserved, companionCiIsObservedVia } from '../companion-dust-pure';
+import type { CitedMotion } from '../../distance/space-motion';
 import type { MultiplesTsvRow } from '../multiples-row';
+import type { StillMemberOutcome } from '../post-passes/system-motion';
 import type {
-  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass,
+  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass, SystemMotions,
 } from '../promotion-outcome';
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
@@ -81,6 +83,14 @@ const HELD_CODES = {
 };
 type HeldCode = keyof typeof HELD_CODES;
 
+const MOTION_CODES = {
+  'motion.own': withParams(outcomeCode('The minted record had no anchor with a measured motion to give, so its velocity is its own proper motion from the catalogue params.via, with its radial velocity where one was measured, at the distance it is drawn at.'), { via: textParam() }),
+
+  'motion.lent': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, so it takes the velocity of the nearest member of its system that moves, the record it cites.'), {}),
+  'motion.unlent.none-moves': withParams(outcomeCode('Neither the record nor any other member of its system has a usable proper motion: no catalogue states one, or the sanity ceiling refused it.'), {}),
+  'motion.unlent.beyond-tidal-limit': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.'), {}),
+};
+
 type CuratedSource = Exclude<RecuratedBrightness, 'held'>;
 const recuratedCode = (source: CuratedSource) => `existing.recurated.${BRIGHTNESS_CODES[source]}` as const;
 
@@ -133,6 +143,7 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   ...FACET_CODES,
   ...SIZE_CODES,
   ...HELD_CODES,
+  ...MOTION_CODES,
 });
 
 type Branch = Parameters<typeof PROMOTION_CODES.code>[0];
@@ -145,6 +156,18 @@ const SAMEAS_BRIDGED_ROWS = new Map([
   ['multiples:21221+1948-Ba,Bb/Bb', 'bridged to gaia-dr3:1790202571530814464'],
   ['multiples:21334+3058-Ba,Bb/Bb', 'bridged to gaia-dr3:1850540432473446528'],
   ['multiples:22450+6808-Ca,Cb/Cb', 'bridged to gaia-dr3:2224986268437189888'],
+]);
+
+/** Still members whose nearest moving member is drawn past the tidal limit. */
+export const UNLENT_ROWS = new Map([
+  ['gaia-dr3:2518889746625819392', '02007+0456 A: only C moves'],
+  ['gaia-dr3:3168098723708657920', '07143+1546 BC: only D moves'],
+  ['gaia-dr3:4205774367352917632', '19026-0621 A: only B moves'],
+  ['gaia-dr3:1872438585229476608', '20556+3809 A: only B moves'],
+  ['multiples:19164+1612-AB/B', 'only C moves'],
+  ['multiples:19482+1702-AB/B', 'only C moves'],
+  ['multiples:20233+1515-AB/B', 'only D moves'],
+  ['multiples:20413+1327-AB/B', 'only C moves'],
 ]);
 
 export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
@@ -162,6 +185,11 @@ export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
     PROMOTION_CODES, 'brightness.anchor-collocated',
     'no minted record takes its anchor\'s magnitude for want of a brightness of its own (../README.md#companion-promotion-from-databinariesmultiplestsv)',
     NO_EXCEPTIONS,
+  ),
+  namedExceptionsInvariant(
+    PROMOTION_CODES, 'motion.unlent.beyond-tidal-limit',
+    'no system member ships without a motion while another moves, but the records named (../post-passes/README.md#system-motion)',
+    UNLENT_ROWS,
   ),
   lineageInvariant(
     PROMOTION_CODES, 'adopted.copied-id',
@@ -317,6 +345,27 @@ export function rewriteRows(key: string, rewrite: Readonly<RecordRewrite>, recor
   return [sized(`size.${rewrite.sizing.pass}`, radiusRouteParams(rewrite.sizing.radius)), ...rewrite.brightness.map(brightnessRow)];
 }
 
+/** The row of a mint shipping its own measured motion; none for one whose motion a later pass replaced. */
+export function ownMotionRows(star: Pick<NamedStar, 'originKey' | 'motion'>, { motion, via, evidence }: CitedMotion): LineageRow[] {
+  if (star.motion !== motion) return [];
+  return [stageRow(PROMOTION_CODES, star.originKey, 'motion.own', { via }, [...new Set(evidence.map(sourceRowRefText))])];
+}
+
+export function stillMemberRow(o: StillMemberOutcome): LineageRow {
+  const row = (code: Exclude<keyof typeof MOTION_CODES, 'motion.own'>, evidence: readonly string[]): LineageRow => (
+    stageRow(PROMOTION_CODES, o.star.originKey, code, {}, evidence)
+  );
+  switch (o.kind) {
+    case 'lent': return row('motion.lent', [o.from.originKey]);
+    case 'none-moves': return row('motion.unlent.none-moves', []);
+    case 'beyond-tidal-limit': return row('motion.unlent.beyond-tidal-limit', [o.nearest.originKey]);
+    default: {
+      const unmapped: never = o;
+      throw new Error(`still member with no row mapping: ${JSON.stringify(unmapped)}`);
+    }
+  }
+}
+
 export function decisionRows(d: PromotionDecision): LineageRow[] {
   return [d.outcome, ...d.facets];
 }
@@ -354,6 +403,7 @@ export function promotionSummary(counts: PromotionCounts, derived: PromotionStat
     + `unfit ${derived.companionBlendDimUnfit}, outside ${derived.companionBlendDimOutside}, `
     + `gaia-resolved ${derived.companionBlendDimGaiaResolved}, `
     + `beyond-separation ${derived.companionBlendDimBeyondSeparation}, misfit ${derived.companionBlendDimMisfit}), `
+    + `own motion=${c('motion.own')}, lent motion=${c('motion.lent')} (none to lend ${familyTotal(counts, 'motion.unlent')}), `
     + `constellation-split-from-anchor=${c('constellation.split-from-anchor')}, `
     + `refused-parked=${familyTotal(counts, 'dropped.parked-record')} `
     + `(via gaia_5p ${c('dropped.parked-record.gaia-5p')}, owned fit ${c('fit.owned')})`;
@@ -368,13 +418,15 @@ export interface PromotionLineage {
 /** Each row's lineage row; and one identity row per record promotion mints, carrying its row's synthetic key even when keyed on its own id, and one per row it removes or merges (a retire, park or merge outcome) keyed on the HIP and Gaia cells it arrived with and the synthetic key a mint from it would carry, less any designation `founded` (membership's records) or a mint of this stage already carries. */
 export function promotionLineage(
   rows: readonly PromotedRow[], stars: Unsorted, founded: ReadonlySet<string>,
-  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>,
+  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>, motions: SystemMotions,
 ): PromotionLineage {
   const recordKey = (idx: number): string => stars[idx].originKey;
   const decided = rows.map((r) => promotionDecision(r, recordKey));
   const lineage = [
     ...decided.flatMap(decisionRows),
     ...[...rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, recordKey)),
+    ...[...motions.own].flatMap(([star, cited]) => ownMotionRows(star, cited)),
+    ...motions.still.map(stillMemberRow),
   ];
   const synth = mintSynthDesignations(rows, stars);
   const minted = rows.flatMap(({ outcome: o }) => (o.kind === 'minted' ? [stars[o.idx]] : []))

@@ -65,7 +65,7 @@ scripts/catalog/companions/
                                   WDS projection off its anchor
                                   (placement/README.md).
   post-passes/                    Inner-pair re-home, systemic velocity,
-                                  blend split, anchor flux conservation
+                                  system motion, blend split, anchor flux conservation
                                   (post-passes/README.md).
   promotion-lineage/              Promotion as a lineage stage: its reason
                                   codes, rows and invariants
@@ -156,7 +156,7 @@ Per-row gates and resolution:
   and its placement is the cascade's answer, not the rejected solution's.
   What it takes: the WDS (ρ, θ) tangent projection off the anchor, the
   anchor's `distVia` (as a minted member does — it now sits at the anchor's
-  distance, not its own fit's), the anchor's systemic velocity,
+  distance, not its own fit's), the anchor's systemic velocity where one was measured,
   and a **curated** brightness with its
   [Ballesteros 2012](/data/papers/index.md#ballesteros2012) colour — A+Δmag,
   the row's WDS magnitude referenced to the distance the member now sits at,
@@ -339,7 +339,7 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `conIndex` | per-component | the IAU boundary region the minted position falls in ([Positional constellation membership](../parse/constellations/README.md#positional-constellation-membership)) — so a pair wide enough to straddle a boundary lands its members on the correct sides, and an anchor-less row still resolves. Counted `promotion.constellation.split-from-anchor` where it differs from the anchor's. |
 | `printedName` | unset | no manifest cell backs a minted record; its display name is composed post-sort ([Where the display name comes from](#where-the-display-name-comes-from)). |
 | `desigCon` | inherited | anchor's designation constellation, sourced `anchor` — a composed name ("Xi Boo B") is named for whatever the primary's designation is. Sourced from IV/27A keyed on the anchor's HD/HIP, so a boundary-straddling companion composes against the primary's designation (Fomalhaut C is "α PsA C" though it sits in Aquarius) rather than its own positional index ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)). |
-| `vx/vy/vz` | inherited | anchor's systemic velocity — a static companion shears off the primary under the epoch-advance otherwise ([Space-motion velocity](../distance/README.md#space-motion-velocity), Pair coherence). Truly anchor-less escapes fall back to zero. |
+| `motion` | inherited | anchor's systemic velocity — a static companion shears off the primary under the epoch-advance otherwise ([Space-motion velocity](../distance/README.md#space-motion-velocity), Pair coherence). With no anchor, or one with no measured motion, the star's own catalogued motion at the distance it is drawn at (`ownMotionFrom`), else its nearest moving system member's ([System motion](post-passes/README.md#system-motion)). |
 | `distVia` | inherited | the anchor's tier, since the record sits at the anchor's distance — the optical-double suppression must weigh both members the same way. Null with no anchor, never `none`: that is a membership event, and this record ships. |
 | `x/y/z` | system-derived | anchor ICRS position + WDS (ρ, θ) tangent projection at the anchor's distance. |
 | `hip`, `gaiaSourceId` | per-component | the row's own id — `null` (→ `synth-<wds_id>-<comp>`) where it is a marked copy or the anchor's record carries it, per the [inheritance gates](identity/README.md#gaia-and-hip-inheritance-gates). |

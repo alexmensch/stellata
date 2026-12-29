@@ -203,8 +203,12 @@
       "promotion.existing.recurated.wds-mag": 0,
       "promotion.existing.recurated.spectral": 0,
       "promotion.existing.recurated.held": 68,
-      "promotion.existing.anchor-dimmed": 2042,
-      "promotion.existing.anchor-re-split": 0
+      "promotion.existing.anchor-dimmed": 2049,
+      "promotion.existing.anchor-re-split": 0,
+      "promotion.motion.own": 1035,
+      "promotion.motion.lent": 356,
+      "promotion.motion.unlent.none-moves": 501,
+      "promotion.motion.unlent.beyond-tidal-limit": 8
     },
     "promotion-derived": {
       "companionRepositionedInnerToParent": 133,
