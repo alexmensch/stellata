@@ -133,7 +133,6 @@ export class TapTransient extends Error {
   override name = 'TapTransient';
 }
 
-/** ESA refused the job because its sync queue, shared by every user, was full: retried on `queueFullDelaysMs`. */
 export class TapQueueFull extends TapTransient {
   override name = 'TapQueueFull';
 }

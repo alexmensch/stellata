@@ -155,7 +155,7 @@ describe('tapClient', () => {
     expect(reported).toEqual(['ARI-sync']);
   });
 
-  describe('ESA\'s shared sync queue is full (503)', () => {
+  describe('ESA\'s sync queue is full (503)', () => {
     const QUEUE_FULL = textReply(503, 'text/html', '<html><body><h1>SERVICE ERROR - 503</h1><h2>Description</h2><ul><li><b>Action: </b>Handling request</li><li><b>Message: </b>Server overloaded: synchronous job rejected due to maximum number of synchronous queued jobs (150) reached. Please, try again later.</li></ul></body></html>');
     const OVERLOADED = textReply(503, 'text/html', '<html>Server overloaded</html>');
     const MINUTE_MS = 60_000;

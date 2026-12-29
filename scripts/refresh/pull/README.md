@@ -264,9 +264,9 @@ page saying "not found" is about the service and must still fall back. An
 HTML page is reported by its text.
 
 **A full ESA sync queue is waited out for about ten minutes, not the archive's
-delays.** ESA's anonymous users share one queue of 150 sync jobs, and a query
-it has no room for is a 503 HTML page saying "maximum number of synchronous
-queued jobs (150) reached" (`TapQueueFull`). The refusals are intermittent:
+delays.** ESA refuses a sync query while 150 are queued, with a 503 HTML page
+saying "maximum number of synchronous queued jobs (150) reached"
+(`TapQueueFull`); it does not say whose jobs count towards the 150. The refusals are intermittent:
 probes seconds apart got 1 answer in 3, then 1 in 6 (2026-12-29). So it is
 retried after 2, 4 and 8 s, then every 10 s (`GAIA`'s
 `queueFullDelaysMs`), and only
