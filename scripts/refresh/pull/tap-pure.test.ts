@@ -202,8 +202,8 @@ describe('tapClient', () => {
       expect(reported).toEqual(['ARI-sync']);
     });
 
-    it('is asked no sooner after each refusal than after the one before', () => {
-      expect(QUEUE_DELAYS.every((ms, i) => i === 0 || ms >= QUEUE_DELAYS[i - 1])).toBe(true);
+    it('is asked again after pauses that grow to two minutes', () => {
+      expect(QUEUE_DELAYS.map((ms) => ms / 1_000)).toEqual([2, 4, 8, 16, 32, 60, 120, 120, 120, 120]);
     });
 
     it('is told apart however much page text comes before the message', async () => {

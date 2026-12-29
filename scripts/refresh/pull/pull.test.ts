@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pullQueryHash } from '../../pipeline/freshness';
 import { EmissionRefused, declareOutputs } from '../../util/emit-artifacts';
@@ -248,6 +248,17 @@ describe('runPull', () => {
 });
 
 describe('LIVE', () => {
+  it('sleeps longer than asked by the random spread', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(1);
+    try {
+      const start = performance.now();
+      await LIVE.sleep(100);
+      expect(performance.now() - start).toBeGreaterThan(115);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it('hands on the wait a refusal\'s Retry-After asks for', async () => {
     const server = createServer((_, res) => { res.writeHead(503, { 'Retry-After': '7' }).end('busy'); });
     await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
