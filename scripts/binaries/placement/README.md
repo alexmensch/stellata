@@ -152,7 +152,13 @@ which belong. `settleSystems` starts with every component at its system's
 primary's own parallax, runs Stages 4 and 5, places the systems on their
 verdicts, and repeats until a round keeps the pairs the one before it did. All a
 round hands the next is that set, so the orbits and verdicts returned are the
-ones made at the placement returned. Pairs still flipping after `MAX_ROUNDS`
+ones made at the placement returned.
+
+**A round asks again only of the systems where the last one flipped a pair.**
+A pair's orbit and verdict read nothing outside its own WDS system, so a system
+that kept the same pairs twice running would be judged on the same inputs. An
+input to Stage 4 or 5 that reaches across systems breaks this: `settle` would
+then return verdicts made at an earlier placement. Pairs still flipping after `MAX_ROUNDS`
 stop the build by name.
 
 ### A star two others claim

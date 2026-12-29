@@ -27,7 +27,7 @@ import { ANCHORS_CODES, ANCHORS_INVARIANTS, ANCHORS_LINEAGE_BUDGET, anchorsLinea
 import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
-import type { Stage5Result } from './optical/attach-optical';
+import type { Stage5Reads, Stage5Result } from './optical/attach-optical';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
@@ -77,9 +77,8 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
   const bailerJones = BAILER_JONES.read();
-  const { placement, closerSides, readingsOf, judged: { orbits, optical }, rounds } = settleSystems(astrometry, reference, {
-    indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
-  }, bailerJones);
+  const opticalReads: Stage5Reads = { indices: reference.indices, masses, rejections: reference.opticalPairRejections, wideBinaries: WIDE_BINARIES.read() };
+  const { placement, closerSides, readingsOf, orbits, optical, rounds } = settleSystems(astrometry, reference, opticalReads, bailerJones);
   log(`system placement: settled in ${rounds} rounds`);
   for (const line of stage4Report(orbits)) log(line);
   for (const line of stage5Report(optical)) log(line);
