@@ -7,7 +7,7 @@ import {
 } from './binding-audit-pure';
 import { componentsOf, resolveViaOf } from '../components-pure';
 import { astrometryMap, biAstro, biSystem, indices, ids, type BiRow, binderOver } from '../resolve-fixture';
-import { OWN } from '../../multiples-record-pure';
+import { inheritedFrom, OWN } from '../../multiples-record-pure';
 
 /** Over no rows: every star undecided, and so admitted. */
 const { binder: OPEN, assignment: OPEN_ASSIGNMENT } = binderOver();
@@ -31,8 +31,12 @@ const SC = '300';
 
 function audit(rows: readonly BiRow[], astro: ReturnType<typeof biAstro>[], opts: {
   hipToGaia?: Map<number, string>; assignment?: Parameters<typeof auditBindingIntegrity>[2];
+  /** Each secondary on its primary's source is bound as a marked copy of it. */
+  blend?: boolean;
 } = {}) {
-  const pairs = biSystem(rows);
+  const pairs = biSystem(rows).map((p) => (opts.blend !== true || p.secondary.gaia === null || p.secondary.gaia.value !== p.primary.gaia?.value ? p : {
+    ...p, secondary: { ...p.secondary, gaia: { ...p.secondary.gaia, origin: inheritedFrom(p.primary.component, 'blend') } },
+  }));
   const idx = indices({ srcToAstrometry: astrometryMap(astro), hipToGaia: opts.hipToGaia });
   const audited = auditBindingIntegrity(pairs, idx, opts.assignment ?? OPEN_ASSIGNMENT);
   return { verdicts: audited.verdicts, audited, pairs, idx };
@@ -135,7 +139,7 @@ describe('auditBindingIntegrity', () => {
   const blendRows: BiRow[] = [['AB', 5.0, 0.0, [SX, null], [SX, null]], ['AC', 10.0, 0.0, [SX, null], [SC, null]]];
 
   it('skips a measured blend whose source sits between the components (Castor)', () => {
-    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)]);
+    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)], { blend: true });
     const v = ofShape(verdicts, 'source_letters');
     expect(v).toHaveLength(1);
     expect(v[0].verdict).toBe('skipped_photocentre_blend');
@@ -143,7 +147,7 @@ describe('auditBindingIntegrity', () => {
   });
 
   it('unbinds a measured blend whose source sits on one component', () => {
-    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -9.7), biAstro(SC, 0, 0)]);
+    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -9.7), biAstro(SC, 0, 0)], { blend: true });
     const v = ofShape(verdicts, 'source_letters');
     expect(v).toHaveLength(1);
     expect(v[0].verdict).toBe('geometric');
@@ -152,7 +156,7 @@ describe('auditBindingIntegrity', () => {
   });
 
   it('skips, never unbinds, an ambiguous blend', () => {
-    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -7.5), biAstro(SC, 0, 0)]);
+    const { verdicts } = audit(blendRows, [biAstro(SX, 0, -7.5), biAstro(SC, 0, 0)], { blend: true });
     const v = ofShape(verdicts, 'source_letters');
     expect(v).toHaveLength(1);
     expect(v[0].verdict).toBe('skipped_photocentre_blend');
@@ -257,8 +261,8 @@ describe('enforceBindingVerdicts', () => {
 });
 
 describe('verdictTouches', () => {
-  const touched = (rows: readonly BiRow[], astro: ReturnType<typeof biAstro>[]) =>
-    verdictTouches(audit(rows, astro).audited).map((t) => `${t.verdict.shape} ${t.verdict.verdict} ${t.pair.components}/${t.component} ${t.sourceId} ${t.part}`);
+  const touched = (rows: readonly BiRow[], astro: ReturnType<typeof biAstro>[], blend = false) =>
+    verdictTouches(audit(rows, astro, { blend }).audited).map((t) => `${t.verdict.shape} ${t.verdict.verdict} ${t.pair.components}/${t.component} ${t.sourceId} ${t.part}`);
 
   it('marks the winner\'s instances won and the loser\'s refused', () => {
     expect(touched(
@@ -289,7 +293,7 @@ describe('verdictTouches', () => {
   });
 
   it('marks every instance of a skipped verdict skipped (Castor)', () => {
-    expect(touched(blendRowsForTouches, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)])).toEqual([
+    expect(touched(blendRowsForTouches, [biAstro(SX, 0, -6.5), biAstro(SC, 0, 0)], true)).toEqual([
       `source_letters skipped_photocentre_blend AB/A ${SX} skipped`, `source_letters skipped_photocentre_blend AC/A ${SX} skipped`,
       `source_letters skipped_photocentre_blend AB/B ${SX} skipped`,
     ]);

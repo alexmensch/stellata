@@ -61,7 +61,9 @@ labels.
   `answeredBy`) names which answered.
 - **Retrieved**: 2026-07-11; re-pulled from CfA 2026-11-15, same rows, and
   2026-12-23, adding the two mass-code columns with no existing cell changed.
-- **Licence**: CDS/VizieR standard academic use; cite
+- **Licence**: AAS copyright (*ApJS* 2018, not open access); reuse needs
+  permission through IOP Publishing
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)). Cite
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018).
 
 ## Consumed by

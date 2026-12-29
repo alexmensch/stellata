@@ -90,7 +90,9 @@ setup ([Python environment](/scripts/dust/README.md#python-environment)).
 and the catalogue read. `refresh:msc` (`vizier/refresh-msc.ts`) pulls the
 three Multiple Star Catalog (MSC) tables (VizieR `J/ApJS/235/6`) into
 `data/msc/msc_*.tsv`, written together — source detail in
-`data/msc/README.md`. The SIMBAD pulls share `scripts/refresh/simbad/`'s
+`data/msc/README.md`. `refresh:sb9` (`vizier/refresh-sb9.ts`) pulls the three
+tables of SB9, the spectroscopic binary orbits (VizieR `B/sb9`), into
+`data/sb9/sb9_*.tsv` the same way. The SIMBAD pulls share `scripts/refresh/simbad/`'s
 core; that folder's own README carries the roster.
 
 ### Request sets are membership-derived
@@ -220,7 +222,7 @@ required gates and an all-or-none write ([pull/README.md](pull/README.md)).
 
 ### VizieR
 
-The whole-table pulls — classic-ids, hip-vmag, hip2, gliese, msc — are
+The whole-table pulls — classic-ids, hip-vmag, hip2, gliese, msc, sb9 — are
 TypeScript `Pull`s in `scripts/refresh/vizier/`, with its own README.
 
 Tycho-2 is a filtered subset rather than a whole table, scanned in TYC1

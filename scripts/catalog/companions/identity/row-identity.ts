@@ -1,6 +1,6 @@
 // Which record a pair row names: one already held, one minted earlier this build, a refusal, or a new one. See README.md#row-identity.
 
-import { copiesAnotherStar } from '../../../binaries/multiples-record-pure';
+import { nameOneStar, ownStarGaia, ownStarHip, type NamedByIdentifier } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { HeldVia, RowOutcome } from '../promotion-outcome';
@@ -29,6 +29,13 @@ export class MintedIds {
     const onGaia = row.gaiaSourceId ? this.onGaia(row.gaiaSourceId) : null;
     if (onGaia !== null) return onGaia;
     return row.hip !== null && row.hip > 0 ? this.onHip(row.hip) : null;
+  }
+
+  /** The mint that is the row's own star: by its synthetic key, else an identifier of its own. */
+  ownOf(row: MultiplesTsvRow, synthKey: string): number | null {
+    const gaia = ownStarGaia(row);
+    const hip = ownStarHip(row);
+    return this.onSynth(synthKey) ?? (gaia === null ? null : this.onGaia(gaia)) ?? (hip === null ? null : this.onHip(hip));
   }
 
   onGaia(sourceId: string): number | null {
@@ -72,20 +79,27 @@ export type RowIdentity =
     idsInheritedFromAnchor: boolean;
   };
 
-type RowIds = Pick<MultiplesTsvRow, 'gaiaSourceId' | 'hip'>;
-type RecordIds = Pick<NamedStar, 'gaiaSourceId' | 'hip'>;
-type RecordKeys = RecordIds & Pick<NamedStar, 'syntheticId'>;
-
-const carriesRowGaia = (star: RecordIds | null, row: RowIds): boolean => (
-  row.gaiaSourceId !== null && star !== null && star.gaiaSourceId === row.gaiaSourceId
-);
-const carriesRowHip = (star: RecordIds | null, row: RowIds): boolean => (
-  row.hip !== null && row.hip > 0 && star !== null && star.hip === row.hip
-);
+type RecordKeys = Pick<NamedStar, 'gaiaSourceId' | 'hip' | 'syntheticId'>;
 
 /** The record is the row's star: it carries the row's own Gaia source or HIP, or the row's synthetic key `synthKey`. */
-export function isRowStar(star: RecordKeys, row: RowIds, synthKey: string): boolean {
-  return carriesRowGaia(star, row) || carriesRowHip(star, row) || star.syntheticId === synthKey;
+export function isRowStar(star: RecordKeys, row: MultiplesTsvRow, synthKey: string): boolean {
+  const gaia = ownStarGaia(row);
+  const hip = ownStarHip(row);
+  return (gaia !== null && star.gaiaSourceId === gaia) || (hip !== null && star.hip === hip) || star.syntheticId === synthKey;
+}
+
+/** The record carries an identifier the row and another component are both marked to own. */
+function claimsRecord(row: MultiplesTsvRow, star: RecordKeys): boolean {
+  return (row.stars.gaia?.claim === 'contested' && star.gaiaSourceId === row.gaiaSourceId)
+    || (row.stars.hip?.claim === 'contested' && star.hip === row.hip);
+}
+
+/** The row carries an identifier of its anchor's star. */
+export function copiesAnchor(row: MultiplesTsvRow, anchorRow: MultiplesTsvRow): boolean {
+  const copied = (mine: NamedByIdentifier | null, anchors: NamedByIdentifier | null): boolean => (
+    mine !== null && mine.claim !== 'own' && (mine.owner === anchors?.owner || nameOneStar(mine.owner, anchorRow.comp))
+  );
+  return copied(row.stars.gaia, anchorRow.stars.gaia) || copied(row.stars.hip, anchorRow.stars.hip);
 }
 
 export function resolveRowIdentity(
@@ -96,39 +110,29 @@ export function resolveRowIdentity(
   sources: IdentitySources,
 ): RowIdentity {
   const { index, minted } = sources;
-  const rowHasOwnHip = row.hip !== null && row.hip > 0;
-  const inheritedGaia = row.gaiaSourceId !== null
-    && (anchor.primaryRow.gaiaSourceId === row.gaiaSourceId || carriesRowGaia(anchor.star, row));
-  const gaia = inheritedGaia ? null : row.gaiaSourceId;
-  const inheritedHip = rowHasOwnHip
-    && (anchor.primaryRow.hip === row.hip || carriesRowHip(anchor.star, row));
-  if (row.gaiaSourceId !== null || rowHasOwnHip) {
-    const existingIdx = index.findExisting(row);
-    const inheritedIdCollision =
-      existingIdx !== null
-      && (row.gaiaSourceId === null || inheritedGaia)
-      && anchor.catalogIdx !== null
-      && existingIdx === anchor.catalogIdx;
-    if (existingIdx !== null && !inheritedIdCollision) return { kind: 'held', idx: existingIdx, via: 'own-id' };
-    if (inheritedIdCollision && anchor.catalogIdx !== null && anchor.star !== null
-        && anchor.star.bayerComponent === canonicalComp
-        && !copiesAnotherStar(row.gaiaOrigin ?? row.hipOrigin, canonicalComp)) {
-      return { kind: 'decided', outcome: { kind: 'dropped', reason: 'anchor-is-component', idx: anchor.catalogIdx } };
-    }
-    if (existingIdx === null && row.gaiaSourceId !== null && rowHasOwnHip) {
-      const hipHit = index.existingOnHip(row.hip as number);
-      if (hipHit !== undefined && hipHit !== anchor.catalogIdx) return { kind: 'held', idx: hipHit, via: 'own-hip' };
-    }
+  const held = index.findOwn(row);
+  if (held !== null && held.idx !== anchor.catalogIdx) {
+    return { kind: 'held', idx: held.idx, via: held.on === 'hip' && row.gaiaSourceId !== null ? 'own-hip' : 'own-id' };
   }
-  const mintedOnGaia = gaia ? minted.onGaia(gaia) : null;
+  if (anchor.catalogIdx !== null && anchor.star?.bayerComponent === canonicalComp
+      && (held !== null || claimsRecord(row, anchor.star))) {
+    return { kind: 'decided', outcome: { kind: 'dropped', reason: 'anchor-is-component', idx: anchor.catalogIdx } };
+  }
+  // README.md#gaia-and-hip-inheritance-gates: one record ships an identifier.
+  const unlessAnchors = <T>(id: T | null, record: (id: T) => number | null | undefined): T | null => (
+    id === null || (anchor.catalogIdx !== null && record(id) === anchor.catalogIdx) ? null : id
+  );
+  const gaia = unlessAnchors(ownStarGaia(row), (id) => index.existingOnGaia(id) ?? minted.onGaia(id));
+  const hip = unlessAnchors(ownStarHip(row), (id) => index.existingOnHip(id) ?? minted.onHip(id));
+  const mintedOnGaia = gaia === null ? null : minted.onGaia(gaia);
   if (mintedOnGaia !== null) {
     return { kind: 'decided', outcome: { kind: 'adopted', idx: mintedOnGaia, via: 'earlier-mint' } };
   }
-  const mintedOnHip = rowHasOwnHip && gaia === null ? minted.onHip(row.hip as number) : null;
+  const mintedOnHip = hip !== null && gaia === null ? minted.onHip(hip) : null;
   if (mintedOnHip !== null) {
     return { kind: 'decided', outcome: { kind: 'adopted', idx: mintedOnHip, via: 'earlier-mint' } };
   }
-  // Before the inheritance gates strip the ids it recognises a sibling by — README.md#refused-parallax-refusal.
+  // On the ids as the row carries them, copies included, which it recognises a sibling by — README.md#refused-parallax-refusal.
   const parked = refusalStated(sources.refusals, row);
   if (parked !== null) {
     return {
@@ -138,11 +142,10 @@ export function resolveRowIdentity(
         reason: 'parked-record',
         parked,
         viaGaia5p: row.astrometryVia === 'gaia_5p',
-        ownedFit: hasIndependentFitRoute(row, anchor.primaryRow.gaiaSourceId, anchor.primaryRow.hip),
+        ownedFit: hasIndependentFitRoute(row, anchor.primaryRow),
       },
     };
   }
-  const hip = inheritedHip ? null : row.hip;
   const synthetic = gaia === null && hip === null;
   if (synthetic) {
     const mintedOnSynth = minted.onSynth(synthKey);
@@ -153,5 +156,6 @@ export function resolveRowIdentity(
     const bridgedIdx = bridged === undefined ? undefined : index.existingOnGaia(bridged);
     if (bridgedIdx !== undefined) return { kind: 'held', idx: bridgedIdx, via: 'sameas-bridge' };
   }
-  return { kind: 'new', gaia, hip, synthetic, idsInheritedFromAnchor: inheritedGaia || inheritedHip };
+  const stripped = gaia !== ownStarGaia(row) || hip !== ownStarHip(row);
+  return { kind: 'new', gaia, hip, synthetic, idsInheritedFromAnchor: stripped || copiesAnchor(row, anchor.primaryRow) };
 }

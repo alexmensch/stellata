@@ -10367,3 +10367,14 @@ sid	date	event	code	params	successor	build_version
 988598	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:18598-1927-BD/D"}		7.3.11
 986596	2026-12-28	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:00528+5638-AB,H/H"}		7.5.0
 988599	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:05359+3530-BC/C"}		7.5.0
+988600	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:08395+7314-AB,C/C"}		7.5.2
+153768	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:16492+4559-BC/C"}		7.5.2
+297295	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:14145-2914-BC/C"}		7.5.2
+330102	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:09299-3629-BC/C"}		7.5.2
+988601	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:18563+5432-Aa,Ab/Ab"}		7.5.2
+988602	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:06467+0822-BC/C"}		7.5.2
+330100	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:10111-7227-BC/C"}		7.5.2
+984282	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:21007-3518-BC/C"}		7.5.2
+988603	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:11000-3507-BC/C"}		7.5.2
+988604	2026-12-28	mint	promotion.minted.synthetic	{"key":"multiples:10527+0029-BC/C"}		7.5.2
+322742	2026-12-28	reinstate	promotion.minted.synthetic	{"key":"multiples:06460-6624-CD/D"}		7.5.2

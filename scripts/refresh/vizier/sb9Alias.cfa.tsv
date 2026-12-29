@@ -1,0 +1,41 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-28T06:34:12 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-28T06:34:12	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B%2fsb9%2falias&-out=Seq%2cName&Seq=800&-out.max=21	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_102020
+#Name: B/sb9
+#Title: SB9: 9th Catalogue of Spectroscopic Binary Orbits (Pourbaix+ 2004-2014)
+#INFO	ivoid=ivo://cds.vizier/b/sb9	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/b/sb9	    IVOID of underlying data collection
+#INFO	creator=Pourbaix D.	    First author or institution
+#INFO	cites=bibcode:2004A&A...424..727P	    Article or Data origin sources
+#INFO	journal=A&A	    Journal name
+#INFO	original_date=2004	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/B/sb9	    Dataset landing page
+#INFO	publication_date=2024-07-01	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	B_sb9_alias:
+#Name: B/sb9/alias
+#Title: List of other designations
+#Column	Seq	(I4)	System Number, as in "main.dat"	[ucd=meta.id;meta.main]
+#Column	Name	(a34)	Other designation	[ucd=meta.id]
+Seq	Name
+ 	
+----	----------------------------------
+ 800	Bayer $\alpha$ Dra
+ 800	BD +65 978
+ 800	GAIADR2 1667976701458550400
+ 800	GAIADR3 1667976701458550400
+ 800	HD 123299
+ 800	HIP 68756
+

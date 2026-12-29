@@ -121,7 +121,8 @@ function trustedGaiaMotion(c: ResolvedComponent, indices: IdentifierIndices): St
 }
 
 /** README.md#two-gaia-fits-that-disagree-twice: flagged fits included. */
-function gaiaShowsTwoStars({ pair: { pair, primary, secondary }, indices }: PairEvidence): boolean {
+function gaiaShowsTwoStars({ pair: { pair, primary, secondary }, secondaryOnOwnSource, indices }: PairEvidence): boolean {
+  if (!secondaryOnOwnSource) return false;
   const p = gaiaFor(primary, indices);
   const s = gaiaFor(secondary, indices);
   const footed = p === null || s === null ? null : onCommonFooting(p, s);
@@ -134,18 +135,17 @@ function gaiaShowsTwoStars({ pair: { pair, primary, secondary }, indices }: Pair
 }
 
 /** What the two stars' own motions say, the secondary's read from a trusted Gaia fit, else as WDS prints it; `silent` with neither. */
-function ownMotions({ pair: { pair, primary, secondary }, indices }: PairEvidence, primaryPm: StatedProperMotion): Testimony {
+function ownMotions({ pair: { pair, primary, secondary }, secondaryOnOwnSource, indices }: PairEvidence, primaryPm: StatedProperMotion): Testimony {
   const p = trustedGaiaMotion(primary, indices);
-  const s = secondary.gaia?.value === primary.gaia?.value ? null : trustedGaiaMotion(secondary, indices);
+  const s = secondaryOnOwnSource ? trustedGaiaMotion(secondary, indices) : null;
   if (p !== null && s !== null) return compareMotions(p, s, GAIA_PM_DIFFERENCE_FRACTION);
   const secondaryPm = s ?? pair.secondaryPm;
   return secondaryPm === null ? 'silent' : compareMotions(primaryPm, secondaryPm, ROUGH_PM_DIFFERENCE_FRACTION);
 }
 
 /** Coded dubious, with no Gaia source of its own to show it exists. */
-function companionInDoubt({ pair: { pair, primary, secondary } }: PairEvidence): boolean {
-  const seen = secondary.gaia !== null && secondary.gaia.value !== primary.gaia?.value;
-  return !seen && pair.notes.toUpperCase().includes(DUBIOUS_DOUBLE_CODE);
+function companionInDoubt({ pair: { pair }, secondaryOnOwnSource }: PairEvidence): boolean {
+  return !secondaryOnOwnSource && pair.notes.toUpperCase().includes(DUBIOUS_DOUBLE_CODE);
 }
 
 export function motionTestimony(e: PairEvidence): Testimony {

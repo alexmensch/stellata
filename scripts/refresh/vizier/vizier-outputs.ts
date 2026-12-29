@@ -12,3 +12,4 @@ export const HIP2_OUTPUTS = declareOutputs({ hip2: DATA_FILES.hip2 });
 export const MSC_OUTPUTS = declareOutputs({
   systems: DATA_FILES.mscSystems, orbits: DATA_FILES.mscOrbits, components: DATA_FILES.mscComponents,
 });
+export const SB9_OUTPUTS = declareOutputs({ main: DATA_FILES.sb9Main, orbits: DATA_FILES.sb9Orbits, alias: DATA_FILES.sb9Alias });

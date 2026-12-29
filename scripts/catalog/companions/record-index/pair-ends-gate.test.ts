@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
 import { canonicalCompLetter, composeSyntheticId } from '../../../binaries/component-tokens-pure';
-import { copiesAnotherStar } from '../../../binaries/multiples-record-pure';
+import { ownStarGaia, ownStarHip } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import { readMultiplesTsv } from '../multiples-row';
 import { CATALOG_PAIR_ENDS } from './catalog-pair-ends-source';
 import { CATALOG_ROW_INDEX_MAP } from './catalog-row-index-map-source';
@@ -23,7 +23,7 @@ const PRIMARY_ON_DONOR = {
 } as const;
 
 describe.skipIf(skip)('built pair ends', () => {
-  /** Pairs whose `role` end is a record only another star's copied identifier names; a primary's only in a pair of two records. */
+  /** Pairs whose `role` end is a record only another star's identifier, copied or contested, names; a primary's only in a pair of two records. */
   function onDonor(role: 'primary' | 'secondary'): string[] {
     const { byGaia, byHip, bySynth } = CATALOG_ROW_INDEX_MAP.read();
     const ends = CATALOG_PAIR_ENDS.read().pairs;
@@ -33,11 +33,9 @@ describe.skipIf(skip)('built pair ends', () => {
       const pair = ends.get(r.systemId);
       if (r.orbitRole !== role || pair === undefined || pair[role] === null || (role === 'primary' && !distinctEnds(pair))) return false;
       const comp = role === 'primary' ? r.comp : canonicalCompLetter(primaryComp.get(r.systemId)!, r.comp);
-      const donors = [
-        copiesAnotherStar(r.gaiaOrigin, comp) ? byGaia[r.gaiaSourceId!] : undefined,
-        copiesAnotherStar(r.hipOrigin, comp) ? byHip[`${r.hip}`] : undefined,
-      ];
-      return donors.includes(pair[role]!) && bySynth[composeSyntheticId(r.systemId, comp)] !== pair[role];
+      const recordsOf = (gaia: string | null, hip: number | null) => [gaia === null ? undefined : byGaia[gaia], hip === null ? undefined : byHip[`${hip}`]];
+      const end = pair[role]!;
+      return recordsOf(r.gaiaSourceId, r.hip).includes(end) && !recordsOf(ownStarGaia(r), ownStarHip(r)).includes(end) && bySynth[composeSyntheticId(r.systemId, comp)] !== pair[role];
     }).map((r) => r.systemId).sort();
   }
 

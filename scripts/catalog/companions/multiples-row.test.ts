@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { inheritedFrom } from '../../binaries/multiples-record-pure';
 import { multiplesRow } from './multiples-fixture';
 import { companionOwnGaiaSources } from './multiples-row';
 
@@ -8,9 +9,9 @@ describe('companionOwnGaiaSources', () => {
       multiplesRow({ systemId: 'X-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '1' }),
       multiplesRow({ systemId: 'X-AB', comp: 'B', orbitRole: 'secondary', gaiaSourceId: '2' }),
       multiplesRow({ systemId: 'Y-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '3' }),
-      multiplesRow({ systemId: 'Y-AB', comp: 'B', orbitRole: 'secondary', gaiaSourceId: '3' }),
+      multiplesRow({ systemId: 'Y-AB', comp: 'B', orbitRole: 'secondary', gaiaSourceId: '3', gaiaOrigin: inheritedFrom('A', 'blend') }),
       multiplesRow({ systemId: 'Z-AB', comp: 'B', orbitRole: 'secondary', gaiaSourceId: null }),
-      multiplesRow({ systemId: 'S', comp: 'A', orbitRole: 'standalone', gaiaSourceId: '4' }),
+      multiplesRow({ systemId: 'S-_A', comp: 'A', orbitRole: 'standalone', gaiaSourceId: '4' }),
     ];
     expect([...companionOwnGaiaSources(rows)]).toEqual(['2']);
   });

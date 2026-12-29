@@ -34,6 +34,8 @@ export interface AsuQuery {
 export interface ArchiveQuery {
   readonly adql: string;
   readonly asu?: AsuQuery;
+  /** The answered columns a FITS reply is read at their stored value. */
+  readonly stored?: readonly string[];
 }
 
 const bare = (identifier: string): string => identifier;
@@ -158,8 +160,8 @@ export function csvText(columns: readonly string[], rows: readonly (readonly (st
 type FloatsTable = TapResult & { readonly floats: readonly boolean[] };
 
 /** A FITS reply's table, `limit` rows or fewer, `null` for a file with none; a reply cut short is transient. */
-function readFits(reply: HttpReply, limit: number, label: string): FloatsTable | null {
-  const table = readFitsTable(reply.body);
+function readFits(reply: HttpReply, stored: readonly string[], limit: number, label: string): FloatsTable | null {
+  const table = readFitsTable(reply.body, new Set(stored));
   if (table.kind === 'incomplete') throw new TapTransient(`${label}: FITS reply cut short (${table.reason})`);
   if (table.kind === 'no-table') return null;
   return { ...withinLimit({ columns: table.columns, rows: table.rows }, limit, label), floats: table.floats };
@@ -329,7 +331,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const answered = (mirror: TapMirror, sent: string, result: TapResult): TapAnswer =>
     ({ body: csvText(result.columns, result.rows), result, service: mirror.name, sent });
 
-  const askTap = async (mirror: TapMirror, adql: string, limit: number): Promise<TapAnswer> => {
+  const askTap = async (mirror: TapMirror, { adql, stored = [] }: ArchiveQuery, limit: number): Promise<TapAnswer> => {
     const sent = mirrorAdql(mirror, adql);
     const reply = await deps.transport(`${mirror.url}/sync`, syncForm(sent, limit, archive.format), QUERY_TIMEOUT_MS);
     if (!answers(reply, archive.format)) throw replyError(reply, mirror.name);
@@ -337,24 +339,25 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
       const body = replyText(reply);
       return { body, result: readCsv(body, limit, mirror.name), service: mirror.name, sent };
     }
-    const result = readFits(reply, limit, mirror.name);
+    const result = readFits(reply, stored, limit, mirror.name);
     if (result === null) throw new TapTransient(`${mirror.name}: a TAP FITS reply with no table`);
     return answered(mirror, sent, { columns: result.columns, rows: result.rows });
   };
 
-  const askAsu = async (mirror: TapMirror, adql: string, query: AsuQuery, limit: number): Promise<TapAnswer> => {
+  const askAsu = async (mirror: TapMirror, { adql, stored = [] }: ArchiveQuery, query: AsuQuery, limit: number): Promise<TapAnswer> => {
     const tsv = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(tsv, 'text')) throw replyError(tsv, mirror.name);
     const fits = await deps.transport(asuUrl(mirror, 'asu-binfits', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(fits, 'fits')) throw replyError(fits, mirror.name);
     const text = readAsuTsv(replyText(tsv), limit, mirror.name);
-    return answered(mirror, adql, joinAsu(query, text, readFits(fits, limit, mirror.name), mirror.name));
+    const storedFits = query.columns.filter((c) => stored.includes(c.name)).map((c) => asuFitsName(c.archive));
+    return answered(mirror, adql, joinAsu(query, text, readFits(fits, storedFits, limit, mirror.name), mirror.name));
   };
 
   const ask = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
-    if (mirror.protocol === 'tap') return askTap(mirror, query.adql, limit);
+    if (mirror.protocol === 'tap') return askTap(mirror, query, limit);
     if (query.asu === undefined) throw new TapRefused(`${mirror.name} answers ASU only, and the query has no ASU form: ${query.adql}`);
-    return askAsu(mirror, query.adql, query.asu, limit);
+    return askAsu(mirror, query, query.asu, limit);
   };
 
   return {
