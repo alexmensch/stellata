@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { performance, PerformanceObserver } from 'node:perf_hooks';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { isReadable } from '../util/sources/source';
@@ -67,15 +66,9 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   let evidence: readonly PairEvidence[];
   const log: string[] = [];
   beforeAll(async () => {
-    const t0 = performance.now(); let last = t0; let gc = 0;
-    const obs = new PerformanceObserver((l) => { for (const e of l.getEntries()) gc += e.duration; });
-    obs.observe({ entryTypes: ['gc'] });
-    const mark = (what: string): void => { const n = performance.now(); if (n - last > 300) process.stderr.write(`HOOKTIME ${((n - last) / 1000).toFixed(1)} s, gc so far ${(gc / 1000).toFixed(1)} s, to: ${what.slice(0, 70)}\n`); last = n; };
-    results = await runStages((line) => { log.push(line); mark(line); });
+    results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
-    mark('evidence');
-    process.stderr.write(`HOOKTIME total ${((performance.now() - t0) / 1000).toFixed(1)} s\n`);
   }, FULL_RUN_TIMEOUT_MS);
 
   it('logs Stage 1 with no input-drift warning', () => {
