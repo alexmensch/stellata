@@ -1077,6 +1077,14 @@
       "bytes": 24358959
     }
   ],
+  "pourbaix2004": [
+    {
+      "file": "pourbaix2004.pdf",
+      "source_url": "https://arxiv.org/pdf/astro-ph/0406573",
+      "sha256": "eabecb4810bc07af10649002e58bed7cb45c8721836e66c65055f6388cc5a3bb",
+      "bytes": 209363
+    }
+  ],
   "pourbaix2016": [
     {
       "file": "pourbaix2016.pdf",

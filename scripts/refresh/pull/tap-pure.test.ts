@@ -257,6 +257,14 @@ describe('tapClient', () => {
       expect(reported).toEqual(['ASU']);
     });
 
+    it('reads a stored column past its display, from TAP and under ASU\'s own spelling of its name', async () => {
+      const stored = { ...QUERY, stored: ['ra'] };
+      const tap = fake(({ url }) => (url.endsWith('/capabilities') ? capabilities(null)
+        : fits(fitsBytes([{ name: 'hd', form: 'J' }, { name: 'ra', form: 'D', tdisp: 'F12.8' }], [[3, 104.550895415]]))));
+      expect((await tap.client(ARCHIVE).query(stored, 5)).result.rows).toEqual([['3', '104.550895415']]);
+      expect((await fake(asu(ROWS)).client(ARCHIVE).query(stored, 5)).result.rows[1]).toEqual(['3', '33', '104.550895415']);
+    });
+
     it('refuses an ASU reply one row past the limit', async () => {
       const { client } = fake(asu([...ROWS, [4, 1, 0]]));
       await expect(client(ARCHIVE).query(QUERY, 2)).rejects.toThrow(TapOverflow);

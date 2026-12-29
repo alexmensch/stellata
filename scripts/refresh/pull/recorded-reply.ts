@@ -7,7 +7,7 @@ import { expect, it } from 'vitest';
 
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { ascending } from '../../../src/astro-core/order-pure';
-import { cellReader, checkedRows, formatTsv, sortRows, type Column, type Row } from './columns-pure';
+import { cellReader, checkedRows, formatTsv, sortRows, storedColumns, type Column, type Row } from './columns-pure';
 import { spotRowCheck } from './gates-pure';
 import type { WrittenTable } from './pull';
 import { cutEdges, sliceCounts, type SliceKey } from './slices-pure';
@@ -49,7 +49,7 @@ export async function asuReplyRows(label: string, columns: readonly Column[], { 
   const client = tapClient(archive, {
     ...QUIET_DEPS, transport: async (url) => (url.includes('/asu-tsv?') ? tsv : fits),
   });
-  return checkedRows(columns, (await client.query({ adql: label, asu }, RECORDED_ROWS)).result, label);
+  return checkedRows(columns, (await client.query({ adql: label, asu, stored: storedColumns(columns) }, RECORDED_ROWS)).result, label);
 }
 
 const rowsOf = (label: string, columns: readonly Column[], reply: readonly string[] | RecordedAsu): Promise<readonly Row[]> =>

@@ -23,6 +23,7 @@ this file carries only the cross-folder policies.
 | [`gcvs/`](gcvs/README.md) | GCVS 5.1 variable-star catalogue + cross-IDs. |
 | [`wds/`](wds/README.md) | Washington Double Star + ORB6 visual binary orbits. |
 | [`msc/`](msc/README.md) | Tokovinin's Multiple Star Catalog, MSC ([Tokovinin 2018](/data/papers/index.md#tokovinin2018)) multiple-star hierarchies, orbits, per-component data. |
+| [`sb9/`](sb9/README.md) | SB9, the Ninth Catalogue of Spectroscopic Binary Orbits ([Pourbaix 2004](/data/papers/index.md#pourbaix2004)) — published orbits with one or both stars' velocity amplitudes. |
 | [`simbad/`](simbad/README.md) | SIMBAD sample, per-source sp_type, bibcoded values, WDS↔Gaia cross-IDs. |
 | [`binaries/`](binaries/README.md) | Pipeline-derived `multiples.tsv` (output of `build:binaries`). |
 | [`distance-validation/`](distance-validation/README.md) | [Vaidman 2025](/data/papers/index.md#vaidman2025) BA-supergiant Bayesian distance reference set. |
@@ -62,9 +63,9 @@ a re-pull to execute rather than a design constraint:
 `scripts/refresh/README.md` [Who runs a
 refresh](/scripts/refresh/README.md#who-runs-a-refresh).
 
-LFS coverage is per-folder via `.gitattributes`; `stellarium/`,
-`local-group/`, `distance-validation/` stay on regular git as the files
-are small, as do `textures/`'s sub-megabyte colour maps and ring strips.
+LFS coverage is per-folder via `.gitattributes`; a folder with no line there
+is on regular git, its files being small, as are `textures/`'s sub-megabyte
+colour maps and ring strips.
 The threshold is per-file, not per-folder: `textures/` keeps its small
 artifacts on regular git while its multi-megabyte `*.webp` normal maps
 ride LFS alongside the `src/` originals.
@@ -77,15 +78,42 @@ When adding a new external source:
    refresh recipe.
 2. Files over ~1 MB ride Git LFS — add the `data/<source>/*.{tsv,csv,…}
    filter=lfs …` line to `.gitattributes`.
-3. Document the source URL + retrieval date in [Data sources](/SCIENCE.md#data-sources)
+3. Document the source URL, retrieval date and its origin's licence in [Data sources](/SCIENCE.md#data-sources)
    and add the row to the per-source README's *Provenance*
    block.
 4. Build scripts read from `data/<source>/<file>`. They do not hit
    the network.
-5. If you write a fetch helper, name it explicitly (e.g.
-   `scripts/refresh/refresh-<source>.py`) and gate it from
-   `pnpm run build` — refresh is a separate command, not a build
-   step.
+5. Write the fetch as a `refresh:<source>` pull
+   ([scripts/refresh](/scripts/refresh/README.md)), never part of
+   `pnpm run build`.
+
+## Licences of catalogue tables
+
+VizieR sets no licence of its own. [CDS's rules](https://web.archive.org/web/20251218180444/https://cds.unistra.fr/vizier-org/licences_vizier.html)
+(archived 2025-12-18) make its data free to use "in a scientific context",
+citing the authors and publisher, and leave commercial use to the terms of
+each table's origin. Take the first of these that exists:
+
+1. the licence line in the table's ReadMe, read at
+   `https://vizier.cfa.harvard.edu/ftp/cats/<table>/ReadMe`;
+2. the licence on the authors' own release of the table, which the paper
+   names: a Zenodo or Dataverse record, or the German Astrophysical Virtual
+   Observatory (GAVO);
+3. the policy of the journal that published it, or of the archive that
+   serves it.
+
+What each settles for the tables here, read 2026-12-28:
+
+| Step and origin | Terms |
+|---|---|
+| 1. ESA (Hipparcos and Tycho Catalogues `I/239`, Tycho-2 `I/259`, and Gaia, pulled from ESA's own archive) | CC BY-NC 3.0 IGO: [Hipparcos](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"; [Gaia](https://www.cosmos.esa.int/web/gaia-users/license), "ESA/Gaia/DPAC"; [ESA's terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) want a request to data.licences@esa.int before any use that "directly or indirectly generates a financial gain" |
+| 2. Authors' releases: CNS5 `J/A+A/670/A19`, Bailer-Jones `I/352`, El-Badry `J/MNRAS/506/2269` | CC BY 4.0 |
+| 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
+| 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
+| 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
+| None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
+
+Each folder's README names its table's origin and terms.
 
 ## Reference epoch and proper motion
 

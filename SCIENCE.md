@@ -100,7 +100,7 @@ enough to see it.
 - **Gaia DR3** (astrometry, photometry, astrophysical parameters,
   non-single-star orbits): ESA / DPAC, https://gea.esac.esa.int/archive/ —
   [Vallenari 2023](/data/papers/index.md#vallenari2023). Licence
-  CC-BY-4.0. Per-source ADQL pulls under `data/gaia/`; per-table provenance in
+  [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license). Per-source ADQL pulls under `data/gaia/`; per-table provenance in
   `data/gaia/README.md`. The roles the rest of the model rests on:
     - **Membership** — every `gaia_source` row at `G ≤ 11` is the magnitude
       term of catalogue membership, unioned with the designation-keyed term
@@ -148,18 +148,18 @@ enough to see it.
   source_ids by `pnpm run build:classic-ids`. Per-table provenance,
   licences and the measured per-identifier coverage are in
   `data/classic-ids/README.md`; the sourcing decision is
-  [§ 2](docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad). Retrieved 2026-07-28, public domain via
-  CDS:
+  [§ 2](docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad). Retrieved 2026-07-28. Cite each paper; its
+  terms are those of [the table's origin](/data/README.md#licences-of-catalogue-tables):
     - `IV/25/tyc2_hd` — [Fabricius 2002a](/data/papers/index.md#fabricius2002a).
       HD ↔ Tycho-2, with the upstream `n_HD`/`n_TYC`
-      ambiguity flags.
+      ambiguity flags. *A&A* copyright.
     - `IV/27A/catalog` — [Kostjuk 2002](/data/papers/index.md#kostjuk2002). Bayer + Flamsteed ↔
       HD/HR/HIP — the whole 3,690-row table, every row carrying a Bayer or
-      Flamsteed designation.
+      Flamsteed designation. No licence stated.
     - `V/50/catalog` — [Hoffleit 1991](/data/papers/index.md#hoffleit1991), Bright Star
-      Catalogue 5th revised ed. HR ↔ HD.
+      Catalogue 5th revised ed. HR ↔ HD. No licence stated.
     - `J/A+A/670/A19/cns5` — [Golovin 2023](/data/papers/index.md#golovin2023). GJ ↔ Gaia EDR3 source_id ↔ HIP,
-      volume-limited to 25 pc.
+      volume-limited to 25 pc. CC BY 4.0.
   Live SIMBAD/VizieR resolution is deliberately **not** used for the
   identifier spine — the build never touches the network, and
   component-level cross-IDs churn between queries.
@@ -179,10 +179,21 @@ enough to see it.
   is saturated or outside the [Riello 2021](/data/papers/index.md#riello2021) transform's validity range,
   and the printed tier of the ci cascade below the synthetic photometry —
   the only measured colour reaching the rows with no Gaia source at all.
-  Public domain via CDS.
+  Licence [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), credit ESA.
+- **Hipparcos, the new reduction** (`I/311/hip2`, at
+  `data/hipparcos/hip2_van_leeuwen.tsv`): [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007).
+  Astrometry for the stars Gaia saturates on, and for tight binaries whose
+  orbit bends Gaia's proper motion. *A&A* copyright, on ESA Hipparcos data
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
+- **Bailer-Jones DR3 distances** (`I/352/gedr3dis`, pulled from ESA's archive,
+  at `data/bailer-jones/`): [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021).
+  Bayesian distances that replace the plain 1/parallax. Licence
+  [CC BY 4.0](http://dc.g-vo.org/tableinfo/gedr3dist.main)
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **Tycho-2** (`I/259` `tyc2` + `suppl_1`, filtered to the mentioned TYCs
   at `data/tycho2/`): [Høg 2000](/data/papers/index.md#hog2000). Retrieved
-  2026-08-25, public domain via CDS. The first-order source for the
+  2026-08-25. CC BY-NC 3.0 IGO, credit ESA
+  ([terms](/data/README.md#licences-of-catalogue-tables)). The first-order source for the
   TYC-bearing rows Gaia does not reach — mean positions at **J2000.0**
   (each fit centred on per-star, per-coordinate mean observation epochs),
   proper motions, and BT/VT photometry, so
@@ -192,13 +203,14 @@ enough to see it.
   what fixes the printed cells' unpropagated staleness (~27″ worst case).
 - **El-Badry wide binaries** (`J/MNRAS/506/2269/catalog`, the pairs whose
   sources the binaries pipeline can bind, at `data/wide-binaries/`):
-  [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28,
-  CDS/VizieR academic use. Each Gaia pair's chance-alignment ratio, one of
+  [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28.
+  Licence [CC BY 4.0](https://zenodo.org/records/4435257) ([terms](/data/README.md#licences-of-catalogue-tables)). Each Gaia pair's chance-alignment ratio, one of
   the witnesses that decides whether a WDS pair is a real binary.
 - **Gliese third catalogue of nearby stars** (`V/70A/catalog`, whole table
   at `data/gliese/gliese_v70a.tsv`): [Gliese 1991](/data/papers/index.md#gliese1991),
   *Preliminary Version of the Third Catalogue of Nearby Stars*, CDS
-  `V/70A`. Retrieved 2026-08-27, CDS/VizieR academic use. Printed Johnson
+  `V/70A`. Retrieved 2026-08-27; its origin states no licence
+  ([terms](/data/README.md#licences-of-catalogue-tables)). Printed Johnson
   V (+ B−V, spectral type, parallax, rv) — the V cascade's tier under
   Tycho-2, and the first-order catalogue every `mag_src=GJ` cell was
   transcribing: over all 16 rows it serves, its `Vmag` reproduces the
@@ -221,7 +233,8 @@ enough to see it.
   optical pairs (line-of-sight chance alignments) that Hipparcos
   did not model. Unlike TDSC there is no bright-star saturation
   gap (Sirius, Mizar, Castor, α Cen, Albireo all carry CCDM IDs
-  with confirming `MultFlag`).
+  with confirming `MultFlag`). Licence
+  [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/hipparcos/catalogues), credit ESA.
 - **Washington Double Star Catalog (WDS)** + **Sixth Catalog of Orbits
   of Visual Binary Stars (ORB6)**: [Mason 2001](/data/papers/index.md#mason2001) (WDS);
   [Hartkopf 2001](/data/papers/index.md#hartkopf2001) (ORB6).
@@ -258,8 +271,15 @@ enough to see it.
   from the same primary literature the other orbit sources curate, its
   orbit route ranks below ORB6 and Gaia NSS and fires for
   sub-resolution pairs only ([Stage 4](scripts/binaries/orbits/README.md#what-each-route-decides)).
-  Retrieved 2026-07-11. CDS/VizieR standard academic use; cite
+  Retrieved 2026-07-11. AAS copyright
+  ([terms](/data/README.md#licences-of-catalogue-tables)); cite
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018).
+- **SB9, the Ninth Catalogue of Spectroscopic Binary Orbits**:
+  [Pourbaix 2004](/data/papers/index.md#pourbaix2004), VizieR `B/sb9`
+  (`main`, `orbits`, `alias` tables), at `data/sb9/`. Published orbits with
+  the velocity amplitude of one star or both; both give a pair's mass
+  ratio. Retrieved 2026-12-29; its origin states no licence
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **SIMBAD WDS↔Gaia DR3 cross-identifications** (CDS Strasbourg).
   Curated per-component cross-IDs between WDS pair identifiers
   (`WDS J<id><comp>`) and Gaia DR3 source_ids, drawn from SIMBAD's
@@ -301,7 +321,7 @@ enough to see it.
   `data/gaia/gaia_dr2_neighbourhood.tsv` (+ the request-file snapshot
   of that risk set). Retrieved 2026-07-07. Empirical input to the
   Stellata-ID DR-reconciliation dry run — [DR2→DR3 dry run](docs/sid.md#62-dr2dr3-dry-run-measured-2026-07-07).
-  Licence CC-BY-4.0 (Gaia data release policy).
+  Licence [CC BY-NC 3.0 IGO](https://www.cosmos.esa.int/web/gaia-users/license).
 - **Stellarium modern sky culture** (constellation stick figures):
   https://github.com/Stellarium/stellarium/tree/master/skycultures/modern
   — MIT-licensed JSON, HIP-indexed polylines. Committed as
@@ -438,6 +458,8 @@ enough to see it.
 > own `mass_ratio` column), so it is not used
 > for display (the Leike-resolution `mass_leike` / `max_ak_leike`
 > columns do calibrate the presence-pass density model).
+> Licence of both papers' tables: CC0 1.0 (Zucker 2020 is VizieR
+> `J/A+A/633/A51`) ([terms](/data/README.md#licences-of-catalogue-tables)).
 
 
 ## Where the topic-specific detail lives

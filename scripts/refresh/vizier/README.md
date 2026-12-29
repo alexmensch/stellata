@@ -11,21 +11,22 @@ and the per-script table are the parent's (`../README.md`).
 | `refresh:hip2` | `I/311/hip2` | `data/hipparcos/hip2_van_leeuwen.tsv` |
 | `refresh:gliese` | `V/70A/catalog` | `data/gliese/gliese_v70a.tsv` |
 | `refresh:msc` | `J/ApJS/235/6/{systems,orbits,catalog}` | `data/msc/msc_{systems,orbits,components}.tsv` |
+| `refresh:sb9` | `B/sb9/{main,orbits,alias}` | `data/sb9/sb9_{main,orbits,alias}.tsv` |
 
 Output paths are `DATA_FILES`' (`/src/catalog-format/pipeline-outputs/`), the
 names the catalogue's and the binaries' sources read. A pull's tables land in
-one emission, so classic-ids' four and msc's three commit together or not at
-all; there is no per-table run.
+one emission, so classic-ids' four, msc's three and sb9's three commit together
+or not at all; there is no per-table run.
 
 ## Files
 
-- `vizier-pure.ts` — the ten `PullTable`s: each VizieR column under the name
+- `vizier-pure.ts` — the `PullTable`s: each VizieR column under the name
   its TSV writes (`vizierColumn`), formats, sort keys, bands and spot rows;
   `vizierQuery`, one query as its ADQL parts and its ASU form, which the
   Tycho-2 bands build on too.
-- `vizier.ts` — the five `Pull`s; `vizier-outputs.ts`, their
+- `vizier.ts` — the `Pull`s; `vizier-outputs.ts`, their
   `declareOutputs`.
-- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,msc}.ts` — one entry
+- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,msc,sb9}.ts` — one entry
   per step.
 - `<table>.cfa.{tsv,fits}` — each table's [replies](#replies) recorded from CfA.
 - `vizier.test.ts` — each table's replies replayed into lines of its
@@ -52,8 +53,10 @@ every identifier is quoted (`VIZIER.quote`); a column whose TSV name differs
 is projected `"<VizieR name>" AS <tsv name>`. A VOTable `float` is written
 `FLOAT` (`{repr: true, float32: true}`) and a `double` `DOUBLE`
 (`{repr: true}`): the value at its declared precision, as Python's repr of
-it. Which columns are which was read from each table's VOTable `FIELD`s on
-the CfA mirror (2026-11-15). `V/70A`'s B1950 position is a computed `double`
+it. `STORED_DOUBLE` is a `double` VizieR displays with fewer decimals than its
+catalogue gives, written [as stored](../pull/README.md#fits-replies): SB9's
+period, T0 and their errors. Which columns are which was read from each table's VOTable `FIELD`s on
+the CfA mirror (2026-11-15; SB9's 2026-12-28). `V/70A`'s B1950 position is a computed `double`
 VizieR declares `F8.3`, so it is written to 0.001°, finer than the
 catalogue's own ~6–10″ ([data/gliese](/data/gliese/README.md#the-astrometry-and-cross-name-columns)).
 Hipparcos' printed V and B−V are `{fixed: 3, float32: true}`.
@@ -77,12 +80,13 @@ whichever mirror answered — CDS and CfA send ties in different orders. Ties
 on the keys are common: 197 TYCs in `tyc2_hd` carry two HD rows, and
 `wds_id` repeats in `msc_systems` and `msc_orbits`. Only rows identical in
 every column stay tied, and their order cannot show (three in
-`msc_orbits`).
+`msc_orbits`, one in `sb9_alias`).
 
 ## Replies
 
 Each table's replies are CfA's TSV and FITS answers to one query,
-`<table>.cfa.{tsv,fits}` beside the suite (2026-11-15): a few rows, its spot
+`<table>.cfa.{tsv,fits}` beside the suite (2026-11-15; SB9's 2026-12-28 and
+2026-12-29): a few rows, its spot
 rows among them, and for `crossIndex` and `bsc5` a row with a blank integer
 (HD 493's Flamsteed, HR 95's HD), asked by `recno` or a key list in place of
 the whole table. The suite reads them through `tapClient` as a live ASU

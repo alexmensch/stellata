@@ -162,7 +162,8 @@ Each answered query is cached as CSV (a FITS answer written as the CSV
 `readCsv` reads back to the same cells, `csvText`) once it passes the column
 check, under
 `<first output>.ckpt/`, named by the hash of the query's text as the
-answering mirror was sent it ([The TAP backend](#the-tap-backend)), beside the
+answering mirror was sent it ([The TAP backend](#the-tap-backend)) and the
+columns read [as stored](#fits-replies), beside the
 mirror that answered it; a re-run replays a cached reply (re-checked against
 the limit and the columns) and asks only what is missing. **A replay reports
 its cached mirror**, so the record's `answeredBy` names who answered whichever
@@ -300,7 +301,8 @@ may return apart, so each mirror passes on its own.
 
 ## FITS replies
 
-**A VizieR number means what its catalogue's declared format says.** The
+**A VizieR number means what its declared format says, unless its column asks
+for the stored value.** The
 catalogue standard makes a catalogue its ASCII file and ReadMe format
 ([Standards for Astronomical Catalogues](https://vizier.cfa.harvard.edu/vizier/catstd/catstd-3.4.htx)),
 and VOTable's `precision` is the meaningful digits "irrespective of the
@@ -311,7 +313,12 @@ its `TDISPn = 'Fw.d'` (`formatDeclared`: the shortest digits, rounded half
 away from zero, which reproduces all 235,910 of hip2's committed CDS RA/Dec
 cells), or as the shortest digits that read back to it where none is
 declared or an exponent display (`D25.18`) holds every digit a double has;
-any other display format throws. A NaN is `null`. An integer is
+any other display format throws. VizieR's display can be shorter than the
+catalogue's own format: SB9's ReadMe declares the period `F16.9`, VizieR
+displays it at `F12.4` and stores it whole. A column formatted
+`{repr: true, stored: true}` is written as the shortest digits that read
+back to the stored value; measure the table against the catalogue's own file
+before setting it. A NaN is `null`. An integer is
 `null` at its `TNULLn`, or at its signed type's minimum where none is
 declared: VizieR writes that for a blank without declaring it (V/50 `HD`,
 CNS5 `GaiaDR3`). A string drops the blanks or NULs at either end, `null` when
@@ -322,7 +329,9 @@ states which columns are floats, for [the CfA mirror's join](#the-tap-backend).
 
 A file whose bytes end inside a header block or the rows is `incomplete`,
 which a retry can change: CfA's ASU sends a 1,120-byte `200` reply cut
-inside the primary header now and then (measured 2026-11-15). A complete
+inside the primary header, now and then on 2026-11-15 and on 15 of 18 replies
+on 2026-12-28. A run that spends its retries on them keeps every table already
+answered ([The checkpoint](#the-checkpoint)), so run it again. A complete
 file with no table is `no-table`, ASU's answer to a query no row matched.
 
 ## Columns

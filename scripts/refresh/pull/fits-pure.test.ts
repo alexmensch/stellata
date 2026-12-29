@@ -35,6 +35,13 @@ describe('readFitsTable', () => {
     expect(table.kind === 'table' && table.rows[0]).toEqual(['0.015', '104.55089542', '14.90']);
   });
 
+  it('writes a column asked for as stored past its declared display, and only that one', () => {
+    const table = readFitsTable(fitsBytes(
+      [{ name: 'Per', form: 'D', tdisp: 'F12.4' }, { name: 'omega', form: 'D', tdisp: 'F9.4' }], [[1.2119189, 1.2119189]],
+    ), new Set(['Per']));
+    expect(table.kind === 'table' && table.rows[0]).toEqual(['1.2119189', '1.2119']);
+  });
+
   it('reads a signed integer at its type\'s minimum as null where no TNULL is declared, as VizieR writes one', () => {
     const table = readFitsTable(fitsBytes(
       [{ name: 'HD', form: 'J' }, { name: 'GaiaDR3', form: 'K' }, { name: 'n', form: 'B' }],

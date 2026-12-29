@@ -1,4 +1,4 @@
-// A FITS reply's first binary table as text cells: floats at their declared precision, integers, strings, nulls. See README.md#fits-replies.
+// A FITS reply's first binary table as text cells: floats at their declared precision or, where asked, as stored, integers, strings, nulls. See README.md#fits-replies.
 
 import { formatDeclared, formatRepr, type FloatWidth } from '../../util/round-pure';
 
@@ -75,7 +75,7 @@ function floatText(header: Header, n: number, name: string, width: FloatWidth): 
 }
 
 /** One TFORM's reader; an array, a bit field or a heap descriptor is refused, since no pull asks for one. */
-function field(header: Header, n: number): Field {
+function field(header: Header, n: number, stored: ReadonlySet<string>): Field {
   const name = header.get(`TTYPE${n}`);
   const form = header.get(`TFORM${n}`);
   if (name === undefined || form === undefined) throw new Error(`FITS header: column ${n} has no TTYPE or TFORM`);
@@ -98,20 +98,22 @@ function field(header: Header, n: number): Field {
   };
   const float = (width: number, get: (view: DataView, at: number) => number, text: (value: number) => string): Field =>
     ({ name, width, float: true, read: (view, at) => { const v = get(view, at); return Number.isNaN(v) ? null : text(v); } });
+  const textOf = (precision: FloatWidth): ((value: number) => string) =>
+    (stored.has(name) ? (value) => formatRepr(value, precision) : floatText(header, n, name, precision));
   switch (type) {
     case 'L': return { name, width: 1, float: false, read: (view, at) => ({ 84: 'true', 70: 'false' } as Record<number, string>)[view.getUint8(at)] ?? null };
     case 'B': return integer(1, null, (view, at) => view.getUint8(at));
     case 'I': return integer(2, -(2n ** 15n), (view, at) => view.getInt16(at));
     case 'J': return integer(4, -(2n ** 31n), (view, at) => view.getInt32(at));
     case 'K': return integer(8, -(2n ** 63n), (view, at) => view.getBigInt64(at));
-    case 'E': return float(4, (view, at) => view.getFloat32(at), floatText(header, n, name, 'float32'));
-    case 'D': return float(8, (view, at) => view.getFloat64(at), floatText(header, n, name, 'double'));
+    case 'E': return float(4, (view, at) => view.getFloat32(at), textOf('float32'));
+    case 'D': return float(8, (view, at) => view.getFloat64(at), textOf('double'));
     default: throw new Error(`FITS column ${name}: TFORM "${form}" is not read`);
   }
 }
 
-/** The first BINTABLE after the primary HDU; a header or table cut short is `incomplete`, an unreadable structure throws. */
-export function readFitsTable(bytes: Uint8Array): FitsTable {
+/** The first BINTABLE after the primary HDU, the `stored` columns' floats as their shortest exact digits; a header or table cut short is `incomplete`, an unreadable structure throws. */
+export function readFitsTable(bytes: Uint8Array, stored: ReadonlySet<string> = new Set()): FitsTable {
   const primary = readHeader(bytes, 0);
   if (primary === null) return { kind: 'incomplete', reason: `${bytes.length} bytes end inside the primary header` };
   if (primary.header.get('SIMPLE') !== 'T') throw new Error('not a FITS file: SIMPLE is not T');
@@ -126,7 +128,7 @@ export function readFitsTable(bytes: Uint8Array): FitsTable {
 
   const rowBytes = integerCard(header, 'NAXIS1');
   const rowCount = integerCard(header, 'NAXIS2');
-  const fields = Array.from({ length: integerCard(header, 'TFIELDS') }, (_, i) => field(header, i + 1));
+  const fields = Array.from({ length: integerCard(header, 'TFIELDS') }, (_, i) => field(header, i + 1, stored));
   const width = fields.reduce((sum, f) => sum + f.width, 0);
   if (width !== rowBytes) throw new Error(`FITS table: columns span ${width} bytes, NAXIS1 says ${rowBytes}`);
   const dataEnd = extension.end + rowBytes * rowCount;
