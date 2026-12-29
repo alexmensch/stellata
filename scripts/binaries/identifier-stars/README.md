@@ -19,6 +19,7 @@ scripts/binaries/identifier-stars/
     (+ test)                  componentIdentifierStars, over a stage's pairs
                               before any row is written; isApartFrom, the
                               test for an entry two ends of a pair share;
+                              sharesEntry, the ends of a pair on one entry;
                               ownStarGaia / ownStarHip, a row's identifier where
                               it names the row's own star; carriesOwnId and
                               carriesOthersIdsAlone, over both;
@@ -50,11 +51,11 @@ themselves throw.
 - **`contested`** — two stars are both marked owner of one value, which no
   star can share. The more canonical token (`compareAnchorRank`) keeps it and
   the other reads `contested`: the marks are wrong upstream and the reader
-  must not take the second star for the first. Four pairs do: 06003-3102 AC,
+  must not take the second star for the first. Five pairs do: 18253+4846 AB on
+  a source, 06003-3102 AC,
   08554+7048 AB and 11182+3132 AB on a HIP whose entry covers both stars, and
   20315+3347 AC on both identifiers (`stellata-hooj.59`). The binding audit
-  is what decides between such claims, so it asks for each to stand as its
-  marker's own (`DoubleClaims`).
+  reads two ends of one measured pair so marked as a blend (`sharesEntry`).
 
 ## Who reads it
 
@@ -69,8 +70,8 @@ themselves throw.
 - **Stage 5's motion and radial-velocity witnesses**: a secondary's Gaia motion
   and velocity count only on a source of its own
   (`secondaryOnOwnSource`, `../optical/evidence-pure.ts`).
-- **The binding audit**: a source a measured pair's secondary copies is a
-  Gaia blend
+- **The binding audit**: a source a measured pair's secondary copies, or claims
+  beside its primary, is a Gaia blend
   ([The audit](../resolve/binding-audit/README.md#the-binding-integrity-audit)).
 
 A TYC, a GJ number and a HIP reached only through a source's cross-match are

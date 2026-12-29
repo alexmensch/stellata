@@ -30,7 +30,7 @@ type Ids = readonly [gaiaSourceId: string | null, hip?: number | null, gaiaOrigi
 function secondaryLight(ix: LitFixture, primary: Ids, secondary: Ids) {
   const bound = ([gaiaSourceId, hip, gaiaOrigin, hipOrigin]: Ids) => ({ gaiaSourceId, hip: hip ?? null, gaiaOrigin, hipOrigin });
   const pair = decomposed(biPair('WDS-1', 'AB', 1, 0), { primary: bound(primary), secondary: bound(secondary) });
-  const starsOf = componentIdentifierStars([pair], 'settled');
+  const starsOf = componentIdentifierStars([pair]);
   const [p, s] = [pair.primary, pair.secondary].map((c) => ({ c, stars: starsOf(c, pair) }));
   return componentPhotometry(photometryKeys(pair.secondary, ix), ownPhotometryKeys(s, p, ix), 10, ix);
 }

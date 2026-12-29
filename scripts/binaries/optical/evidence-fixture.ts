@@ -70,7 +70,7 @@ export function evidence(c: Case = {}): PairEvidence {
     ...sourced(gaia ?? null), hip: hip ?? null,
   });
   const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: { ...side(c.secondaryGaia, c.secondaryHip), gaiaOrigin: c.secondaryGaiaOrigin } });
-  const starsOf = componentIdentifierStars([p], 'settled');
+  const starsOf = componentIdentifierStars([p]);
   const astrometry = { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY };
   const ix = indices({
     srcToAstrometry: astrometryMap(c.rows ?? []),
