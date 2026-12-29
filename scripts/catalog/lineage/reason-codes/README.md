@@ -98,8 +98,9 @@ in an unconverted stage: `reason-codes.test.ts` fails it
   both beside the code, so the list is a function of the declarations alone.
   Codes built from a set of tags take one date per tag, as a `Record` over
   the set (`taggedCodes`' third argument), so a tag the set gains does not
-  compile until it states its own; pairs' `disagree.*` tags, whose type spells
-  more than the set holds, fail on import instead. The commit behind a code:
+  compile until it states its own. A set computed at run time, whose type
+  spells more than it holds, goes through `exactDates`, which throws on
+  import for a tag with no date or a date with no tag. The commit behind a code:
 
   ```bash
   git log -S'<code>' -- data/lineage/reason-codes.tsv

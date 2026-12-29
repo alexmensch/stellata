@@ -78,6 +78,15 @@ export function kebab<T extends string>(tag: T): Kebab<T> {
   return tag.replaceAll('_', '-') as Kebab<T>;
 }
 
+/** The dates of a set computed at run time, whose type spells tags it does not hold: the compiler cannot match the two, so a tag with no date, or a date with no tag, throws. */
+export function exactDates<T extends string>(tags: readonly T[], added: Readonly<Partial<Record<T, IsoDate>>>): Readonly<Record<T, IsoDate>> {
+  const undated = tags.filter((tag) => added[tag] === undefined);
+  const unused = Object.keys(added).filter((tag) => !(tags as readonly string[]).includes(tag));
+  if (undated.length > 0) throw new Error(`no added date for ${undated.join(', ')}`);
+  if (unused.length > 0) throw new Error(`an added date for ${unused.join(', ')}, which the set does not hold`);
+  return added as Readonly<Record<T, IsoDate>>;
+}
+
 /** One code per tag of a closed set, each branch `prefix` plus the tag in dashes. `added` dates every tag, so one the set gains later states its own. */
 export function taggedCodes<T extends string, P extends string>(
   prefix: P, tags: readonly T[], added: Readonly<Record<NoInfer<T>, IsoDate>>, declare: (added: IsoDate, tag: T) => CodeDeclaration,

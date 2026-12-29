@@ -5,7 +5,7 @@ import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/ts
 import type { IsoDate } from '../../../util/iso-date-pure';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
-import { admissionCode, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus } from './reason-codes-pure';
+import { admissionCode, exactDates, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus } from './reason-codes-pure';
 import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
@@ -65,6 +65,13 @@ describe('a declaration\'s dates', () => {
     // @ts-expect-error every tag of a set states its own day
     const partly = taggedCodes('', tags, { a: ADDED }, (added) => outcomeCode(added, 'x'));
     expect(() => stageCodes('demo', partly)).toThrow(/demo\.b: added/);
+  });
+
+  it('match a set computed at run time tag for tag', () => {
+    const tags: readonly ('a' | 'b' | 'c')[] = ['a', 'b'];
+    expect(exactDates(tags, { a: ADDED, b: ADDED })).toEqual({ a: ADDED, b: ADDED });
+    expect(() => exactDates(tags, { a: ADDED })).toThrow('no added date for b');
+    expect(() => exactDates(tags, { a: ADDED, b: ADDED, c: ADDED })).toThrow('an added date for c, which the set does not hold');
   });
 
   it('are real days, the retirement not before the addition', () => {

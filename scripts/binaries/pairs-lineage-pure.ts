@@ -3,9 +3,8 @@
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
 import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../catalog/lineage/lineage-row-pure';
 import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/code-params-pure';
-import { kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
+import { exactDates, kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
-import type { IsoDate } from '../util/iso-date-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
 import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
 import type { BlankRescueOutcome } from './load/blank-rescue-pure';
@@ -17,7 +16,7 @@ import { ANSWERS } from './optical/evidence-pure';
 import {
   DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
-  type DisagreeTag, type Judgement, type OpticalVia, type RejectedVia,
+  type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
@@ -70,14 +69,13 @@ const PAIR_PARAMS = {
 };
 const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, optional(enumParam(ANSWERS))])) };
 
-/** `DisagreeTag` also spells pairs the rank never allows, so a tag missing here fails `stageCodes` on import, not the compiler. */
-const DISAGREE_ADDED: Readonly<Partial<Record<DisagreeTag, IsoDate>>> = {
+const DISAGREE_ADDED = exactDates(DISAGREE_TAGS, {
   fitting_orbit_over_motion: '2026-12-28', fitting_orbit_over_parallax_gap: '2026-12-28', fitting_orbit_over_separation: '2026-12-28',
   fitting_orbit_over_wds_flag: '2026-12-28', motion_over_separation: '2026-12-28', motion_over_wds_flag: '2026-12-28',
   parallax_gap_over_motion: '2026-12-28', parallax_gap_over_wds_flag: '2026-12-28', parallax_gap_over_wide_binary: '2026-12-28',
   wds_flag_over_separation: '2026-12-28', wide_binary_over_motion: '2026-12-28', wide_binary_over_separation: '2026-12-28',
   wide_binary_over_wds_flag: '2026-12-28',
-};
+});
 
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('2026-11-15', 'A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
@@ -105,7 +103,7 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   }, (added, tier) => withParams(
     outcomeCode(added, `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire'), PAIR_PARAMS,
   )),
-  ...taggedCodes('disagree.', DISAGREE_TAGS, DISAGREE_ADDED as Record<DisagreeTag, IsoDate>, (added, tag) => withParams(outcomeCode(added, DISAGREEMENTS[tag]!), DISAGREE_PARAMS)),
+  ...taggedCodes('disagree.', DISAGREE_TAGS, DISAGREE_ADDED, (added, tag) => withParams(outcomeCode(added, DISAGREEMENTS[tag]!), DISAGREE_PARAMS)),
   'no-position': outcomeCode('2026-11-15', 'A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', retired('2026-12-28')),
   unplaced: withParams(
     outcomeCode('2026-12-28', 'A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
