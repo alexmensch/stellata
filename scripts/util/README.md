@@ -427,7 +427,7 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    `LINEAGE_STAGES` entry) is hashed without its `commit` and without every
    code-file entry of its `inputs` (`CODE_FILE`, keys and all;
    `comparableHeaderText`), since both differ between any two commits that
-   edit pipeline code; its stage, version, data-file inputs and `files`
+   edit pipeline code; its stage, data-file inputs and `files`
    still count, by path as well as hash, so moving a data input a stage reads
    reads its header changed. The snapshot runs the base commit's own copy of
    this module, so headers compare this way only when the base contains
