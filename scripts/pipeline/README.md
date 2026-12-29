@@ -181,6 +181,20 @@ Manual-step stamps are committed because frozen data needs a committed record
 of what produced it; `build/` is gitignored. One file per step, since several
 write more than one file (classic-ids four, Tycho-2 two).
 
+## Committed files depend only on the tree
+
+A committed generated file is a function of what is in the repo: never of a
+release tag, which is made after a PR lands, nor of the clock. Otherwise the
+same commit fails its check, or goes quietly wrong, once a tag is published.
+A date such a file states is written by the author in the declaration it is
+generated from ([Reason codes](../catalog/lineage/reason-codes/README.md#the-rules)).
+
+`tests/tree-only-outputs.test.ts` holds it: no module in the import closure
+of a build step or hand-run writer whose outputs git tracks reads
+`releaseAt()` or today's date. A step times itself with
+`../util/stopwatch.ts`. Its `EXCEPTIONS` are two: a perf record, which
+describes a run made on that version, that day, and a SID event's date.
+
 ## The runner — `run.ts`
 
 `run.ts <target…> [--force] [--update-snapshots] [--verify-committed]`
