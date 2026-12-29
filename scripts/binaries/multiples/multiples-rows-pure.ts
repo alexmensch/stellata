@@ -20,7 +20,8 @@ import { keplerSemimajorAxisAu, type PairOrbit } from '../orbits/select-orbit-pu
 import { standalonePlacement, type ComponentPlacement, type PairSides, type SystemPlacement } from '../placement/placement-pure';
 import { ownGaia, type DecomposedPair, type ResolvedComponent, type SourceLetters } from '../resolve/components-pure';
 import type { AnchorOffsets } from './anchor-offsets-pure';
-import { componentPhotometry, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
+import type { componentIdentifierStars } from '../identifier-stars/identifier-stars-pure';
+import { componentPhotometry, ownPhotometryKeys, photometryKeys, type PhotometryKeys } from './component-photometry-pure';
 import { pairMagnitudes, wdsDmag, type PairMagnitudes } from './pair-photometry-pure';
 
 /** An unresolved spectroscopic companion at half the primary's mass:
@@ -82,15 +83,15 @@ type ComponentFields = Pick<
   | 'astrometryVia' | 'spectVia' | 'photometryVia'
 > & GaiaFields & HipFields;
 
-/** `primary` is null on the primary's own row. */
+/** `ownKeys` is null on the primary's own row. */
 function componentFields(
-  side: PairSide, primary: PairSide | null, { indices }: PairRowsContext,
+  side: PairSide, ownKeys: PhotometryKeys | null, { indices }: PairRowsContext,
 ): ComponentFields {
   const { c, placed: { position, astrometryVia } } = side;
   const { spect, spectVia } = side.spectral;
   return {
     comp: c.component, ...hipFields(c.hip), ...gaiaFields(c.gaia), hd: componentHd(c, indices), ...positionFields(position),
-    ...componentPhotometry(side.keys, primary?.keys ?? null, position?.distPc ?? null, indices),
+    ...componentPhotometry(side.keys, ownKeys, position?.distPc ?? null, indices),
     spect, astrometryVia, spectVia,
   };
 }
@@ -201,18 +202,24 @@ export interface PairRows {
   readonly masses: PairMassReads;
 }
 
+export interface PairContext extends PairRowsContext {
+  /** Whose star each side's identifiers name. */
+  readonly starsOf: ReturnType<typeof componentIdentifierStars>;
+}
+
 /** A kept pair's two records; null when neither side is placed. */
 export function pairRows(
   p: DecomposedPair, astrometry: PairAstrometry, orbit: PairOrbit,
-  at: PairSides, ctx: PairRowsContext,
+  at: PairSides, ctx: PairContext,
 ): PairRows | null {
-  const { indices, anchors } = ctx;
+  const { indices, anchors, starsOf } = ctx;
   const ps = pairSide(p.primary, astrometry.primary, at.primary, ctx);
   const ss = pairSide(p.secondary, astrometry.secondary, at.secondary, ctx);
   if (ps.placed.position === null && ss.placed.position === null) return null;
   const { wdsId } = p.pair;
   const pri = componentFields(ps, null, ctx);
-  const sec = componentFields(ss, ps, ctx);
+  const identified = (c: ResolvedComponent) => ({ c, stars: starsOf(c, p) });
+  const sec = componentFields(ss, ownPhotometryKeys(identified(p.secondary), identified(p.primary), indices), ctx);
   const sTok = canonicalCompLetter(p.primary.component, p.secondary.component);
   const mags = pairMagnitudes(p.pair, p.primary.component, sTok, indices.msc);
   const { fields, masses } = orbitFields(orbit, {

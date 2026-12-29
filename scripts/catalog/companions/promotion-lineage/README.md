@@ -122,6 +122,8 @@ name:
   named, by row key. Another row onto the same record still fails. A fix
   upstream that clears one fails the check until the row is struck off the
   list.
+- `adopted.copied-id`: none. Written for a held record adopted on a row whose
+  Gaia source and HIP are both copies or absent: the record is the donor's.
 - `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
 `brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->733<!-- /count -->)

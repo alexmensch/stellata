@@ -65,8 +65,8 @@ off the winner) and beats the runner-up by ≥2×, or — for a
 disconnected system graph — when geometry refutes every reachable
 candidate and leaves exactly one unreachable home.
 
-**Photocentre blends.** A source bound to *both sides of a measured
-(ρ > 0) pair* is a genuine Gaia blend — one photocentre for two
+**Photocentre blends.** A source the secondary of a *measured
+(ρ > 0) pair* holds as a marked copy of another star's is a genuine Gaia blend — one photocentre for two
 components Gaia could not resolve (Castor A/B, saturated at ~5″).
 Enforcement unbinds a blend loser only when geometry lands the source
 essentially ON one component (winner error within a tight `1″` floor,

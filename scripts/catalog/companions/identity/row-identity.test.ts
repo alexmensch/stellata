@@ -36,6 +36,19 @@ describe('resolveRowIdentity', () => {
     expect(resolve(multiplesRow({ gaiaSourceId: '999', hip: 500 }))).toEqual({ kind: 'held', idx: 1, via: 'own-hip' });
   });
 
+  it('mints a companion copying a star other than its anchor, never that star\'s record (16492+4559 BC)', () => {
+    const copyOfA = { gaiaSourceId: '300', gaiaOrigin: inheritedFrom('A', 'blend'), hip: 500, hipOrigin: inheritedFrom('A', 'blend') };
+    expect(resolve(multiplesRow({ systemId: '06451-1643-BC', comp: 'C', ...copyOfA }))).toMatchObject({
+      kind: 'new', gaia: null, hip: null, synthetic: true,
+    });
+  });
+
+  it('leaves an id of the row\'s own that its anchor\'s record carries to that record', () => {
+    expect(resolve(multiplesRow({ gaiaSourceId: '999', hip: 32349 }))).toEqual({
+      kind: 'new', gaia: '999', hip: null, synthetic: false, idsInheritedFromAnchor: true,
+    });
+  });
+
   it('refuses a pair whose two ends are one record the authority letters as this component', () => {
     const lettered = makeStar({ hip: 32349, gaiaSourceId: '100', bayerComponent: 'B' });
     expect(resolve(multiplesRow({ hip: 32349 }), { anchor: lettered })).toEqual({

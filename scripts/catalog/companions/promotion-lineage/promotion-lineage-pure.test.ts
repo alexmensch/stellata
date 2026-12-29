@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { inheritedFrom } from '../../../binaries/multiples-record-pure';
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
 import { invariantCheck, invariantViolations } from '../../lineage/invariants/lineage-invariant-pure';
 import {
@@ -18,6 +19,7 @@ import {
 import { enterPhase } from '../../record/record-phase';
 
 const row = multiplesRow({ systemId: '22266-1645-AB', comp: 'B' });
+const rowOnOwnSource = multiplesRow({ systemId: '22266-1645-AB', comp: 'B', gaiaSourceId: '2595284016771502080' });
 const promoted = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}): PromotedRow => (
   { row, via: 'secondary', outcome, anchor: 'spine:7', systemAnchor: 'spine:7', synthKey: 'synth-22266-1645-B', ...anchors }
 );
@@ -38,7 +40,7 @@ const OUTCOMES: RowOutcome[] = [
   { kind: 'unpaired' },
   { kind: 'pair-anchor', ownStar: true },
 ];
-const LINES = OUTCOMES.flatMap((o) => rowsOf(o)).map((r) => stageLineageLine(PROMOTION_CODES, r));
+const LINES = OUTCOMES.flatMap((o) => rowsOf(o, { row: rowOnOwnSource })).map((r) => stageLineageLine(PROMOTION_CODES, r));
 
 describe('promotionDecision', () => {
   it('keys every row on its multiples.tsv row', () => {
@@ -47,7 +49,7 @@ describe('promotionDecision', () => {
   });
 
   it('writes each variant\'s outcome code first, then one facet row per flag it carries', () => {
-    expect(OUTCOMES.map((o) => rowsOf(o).map((r) => r.code))).toEqual([
+    expect(OUTCOMES.map((o) => rowsOf(o, { row: rowOnOwnSource }).map((r) => r.code))).toEqual([
       ['promotion.dropped.compound-comp'],
       ['promotion.dropped.parked-record.gaia-5p', 'promotion.fit.owned'],
       ['promotion.dropped.parked-record.other-route'],
@@ -115,6 +117,14 @@ describe('promotionDecision', () => {
   it('names an adopted record by its origin key and the re-curation it took', () => {
     const r = outcomeRow({ kind: 'adopted', idx: 4, via: 'own-id', desigConFromAnchor: false, recurated: 'wds_mag' });
     expect(paramsOf(r)).toEqual({ via: 'secondary', record: 'spine:4', recurated: 'wds_mag' });
+  });
+
+  it('codes a held record adopted through copied identifiers alone apart', () => {
+    const copied = multiplesRow({ systemId: '16492+4559-BC', comp: 'C', gaiaSourceId: '7', gaiaOrigin: inheritedFrom('A', 'blend') });
+    const adopt = (via: 'own-id' | 'own-hip' | 'sameas-bridge') => outcomeRow({ kind: 'adopted', idx: 4, via, desigConFromAnchor: false, recurated: null }, { row: copied });
+    expect([adopt('own-id').code, adopt('own-hip').code, adopt('sameas-bridge').code]).toEqual([
+      'promotion.adopted.copied-id', 'promotion.adopted.copied-id', 'promotion.adopted.sameas-bridge',
+    ]);
   });
 
   it('names, as a merge, the record a pair anchor is the row\'s star, and decides nothing when the record is another', () => {
@@ -334,22 +344,24 @@ describe('PROMOTION_INVARIANTS', () => {
 
   it('excepts the 6 same-as bridged rows by row key, and nothing else', () => {
     expect(bridged).toHaveLength(6);
-    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule']);
+    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule', 'rule']);
   });
 
   it('holds over exactly the named rows', () => {
     const lines = linesOf(bridged, sameasBridge);
-    expect(violations(lines).map(invariantCheck).map((c) => c.kind)).toEqual(['pass', 'pass', 'pass']);
+    expect(violations(lines).map(invariantCheck).map((c) => c.kind)).toEqual(['pass', 'pass', 'pass', 'pass']);
   });
 
-  it('names every row onto its anchor\'s own record, and every anchor-collocated mint', () => {
+  it('names every row onto its anchor\'s own record, every anchor-collocated mint and every adoption through a copied id', () => {
     const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
       ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
       ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
+      ...linesOf(['multiples:00003+0003-BC/C'], { kind: 'adopted', idx: 3, via: 'own-id', desigConFromAnchor: false, recurated: null }),
     ];
     expect(violations(lines).map((v) => v.rows.map((r) => r.key))).toEqual([
       ['multiples:00001+0001-AB/B'], [], ['multiples:00002+0002-AB/B'],
+      ['multiples:00003+0003-BC/C'],
     ]);
   });
 });

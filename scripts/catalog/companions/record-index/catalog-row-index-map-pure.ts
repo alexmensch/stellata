@@ -49,38 +49,12 @@ export function parseCatalogRowIndexMap(text: string): CatalogRowIndexSidecar {
   return { multiplesSha1, byGaia: section('byGaia'), byHip: section('byHip'), bySynth: section('bySynth') };
 }
 
-/** gaia → hip → synth, the first section that holds the component's key. */
+/** synth → gaia → hip, the first section that holds the component's key: README.md#the-sidecar-and-how-a-component-resolves. */
 export function resolveMultiplesIdx(
   gaia: string | null,
   hip: number | null,
-  synthKey: string | null,
-  rowIndexMap: CatalogRowIndexMap,
+  synthKey: string,
+  { byGaia, byHip, bySynth }: CatalogRowIndexMap,
 ): number | null {
-  if (gaia) {
-    const hit = rowIndexMap.byGaia[gaia];
-    if (hit !== undefined) return hit;
-  }
-  if (hip !== null && hip > 0) {
-    const hit = rowIndexMap.byHip[`${hip}`];
-    if (hit !== undefined) return hit;
-  }
-  if (synthKey !== null) {
-    const hit = rowIndexMap.bySynth[synthKey];
-    if (hit !== undefined) return hit;
-  }
-  return null;
-}
-
-/** The record a component's synth key addresses, or null when none exists or
- *  it is `exclude`. Promotion mints a synth record only for a row whose ids it
- *  judged inherited and stripped, so a hit is the truer slot than an id-first
- *  resolve that blended onto another member's record. */
-export function synthSlotIdx(
-  synthKey: string | null,
-  rowIndexMap: CatalogRowIndexMap,
-  exclude: number | null = null,
-): number | null {
-  if (synthKey === null) return null;
-  const hit = rowIndexMap.bySynth[synthKey];
-  return hit === undefined || hit === exclude ? null : hit;
+  return bySynth[synthKey] ?? (gaia === null ? undefined : byGaia[gaia]) ?? (hip === null ? undefined : byHip[`${hip}`]) ?? null;
 }

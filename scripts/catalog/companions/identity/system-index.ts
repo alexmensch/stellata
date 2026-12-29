@@ -3,7 +3,7 @@
 import { isMoreCanonicalAnchor, wdsRootOf } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
-import { HeldRecords } from './held-records-pure';
+import { HeldRecords, type OwnRecord } from './held-records-pure';
 
 export interface PairCursor {
   primary: MultiplesTsvRow | null;
@@ -74,8 +74,8 @@ export class SystemIndex {
     return this.byProper.get(name);
   }
 
-  findExisting(row: MultiplesTsvRow): number | null {
-    return this.held.namedAsCompanion(row);
+  findOwn(row: MultiplesTsvRow): OwnRecord | null {
+    return this.held.ownOf(row);
   }
 
   findExistingPrimary(row: MultiplesTsvRow): number | null {

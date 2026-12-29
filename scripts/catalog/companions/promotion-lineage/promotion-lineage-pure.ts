@@ -1,5 +1,6 @@
 // Companion promotion as a lineage stage: its reason codes, the one serialiser over RowOutcome, its count summary, and the identity rows of the records it mints and the rows it removes. See README.md.
 
+import { carriesOwnId } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
 import { starDesignations, synthDesignation } from '../../../sid/sid-pure';
 import { rowKeyText } from '../../../util/sources/row-ref-pure';
@@ -8,6 +9,7 @@ import {
   lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant,
 } from '../../lineage/invariants/lineage-invariant-pure';
 import { sortUtf8, stageRow, type LineageParams, type LineageRow } from '../../lineage/lineage-row-pure';
+import { optional, textParam } from '../../lineage/reason-codes/code-params-pure';
 import { formatPartition } from '../../../util/counts/tally-pure';
 import { codeEffects, outcomeCode, RETIRED, stageCodes, withParams, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
 import type { NamedStar } from '../../parse/stars-parse';
@@ -105,6 +107,10 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   'dropped.no-absmag': outcomeCode('The row has no brightness of its own: no photometry, magnitude difference, WDS magnitude or per-component spectral type, and no renderable orbit.', 'retire'),
   'adopted.own-id': outcomeCode('The row\'s own Gaia source or HIP names a record already in the catalogue, which is the component.', 'merge'),
   'adopted.own-hip': outcomeCode('The row\'s Gaia source names no record, but its own HIP names one other than the anchor, which is the component.', 'merge'),
+  'adopted.copied-id': withParams(
+    outcomeCode('The row was adopted by a held record though every Gaia source and HIP it carries is copied from another star, so the record is that star\'s.', 'merge'),
+    { via: textParam(), record: textParam(), recurated: optional(textParam()) },
+  ),
   'adopted.sameas-bridge': outcomeCode('A same-as edge bridges the row\'s synthetic key to a Gaia source already in the catalogue, whose record is the component.', 'merge'),
   'adopted.earlier-mint': outcomeCode('An earlier row of this build already minted the record this row names.', 'merge'),
   minted: outcomeCode('The row becomes a new catalogue record.', 'none', RETIRED),
@@ -155,6 +161,11 @@ export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
   lineageInvariant(
     PROMOTION_CODES, 'brightness.anchor-collocated',
     'no minted record takes its anchor\'s magnitude for want of a brightness of its own (../README.md#companion-promotion-from-databinariesmultiplestsv)',
+    NO_EXCEPTIONS,
+  ),
+  lineageInvariant(
+    PROMOTION_CODES, 'adopted.copied-id',
+    'no companion is taken for a held record through an identifier copied from another star (../identity/README.md#held-by-its-own-id)',
     NO_EXCEPTIONS,
   ),
 ];
@@ -243,7 +254,7 @@ export function promotionDecision(r: PromotedRow, recordKey: (idx: number) => st
     case 'adopted':
       if (o.via === 'earlier-mint') return decided(row('adopted.earlier-mint', { via, record: recordKey(o.idx) }));
       return decided(
-        row(`adopted.${o.via}`, {
+        row(o.via !== 'sameas-bridge' && !carriesOwnId(r.row) ? 'adopted.copied-id' : `adopted.${o.via}`, {
           via, record: recordKey(o.idx), ...(o.recurated === null ? {} : { recurated: o.recurated }),
         }),
         [flag(o.desigConFromAnchor, 'desig-con.from-anchor')],
