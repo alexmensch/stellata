@@ -348,14 +348,14 @@ walks the [§ 5](#5-per-field-cascades-and-rescue-tiers) cascades like any row, 
 parks on the existing ledger under the existing codes — Tycho-2 publishes no
 parallax, so most of the ~4.5k with neither a DR3 neighbour nor a HIP park,
 as do CNS5's 514 without a DR3 id, which no V tier reaches. Identity rides
-on the manifest's `binding` column, four classes: `crosswalk_gated`
-358,472 (a TYC, HIP or CNS5 candidate through the gates) ·
+on the manifest's `binding` column
+([its classes](/scripts/catalog/membership/README.md#columns)); at the swap it
+held `crosswalk_gated` 358,472 (a TYC, HIP or CNS5 candidate through the gates) ·
 `simbad_corroborated` 16,616 (SIMBAD's source for the record's own
 designation, through the gates) · `reviewed` 53 (a disposition row's value) ·
 `none` 1,779 (derived refusals, Sol, and additions the derivation cannot
 bind) — spine rows and additions through the one derivation. The review queue is
-`data/membership/binding-review.tsv` with its dispositions beside it, 53
-rows. The swap itself was 63,672 mints,
+`data/membership/binding-review.tsv`, with its dispositions beside it. The swap itself was 63,672 mints,
 zero retirements, zero reinstatements; deriving the binding then retired
 **8** Gaia-keyed ledger rows with a successor each — AT-HYG had carried the
 Gaia source as a row of its own beside the HIP record it belongs to, and the
