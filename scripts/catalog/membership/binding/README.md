@@ -107,7 +107,7 @@ it measured sits at 0.02″. A cross-match picks one of a close pair, often the
 companion, and where it does the HIP, its names and its distance ship on the
 wrong star while the right one ships as an unnamed magnitude-term row.
 
-- **The magnitude gate still applies.** <!-- count:membership-manifest/membership.binding.placement-refused -->5<!-- /count --> HIPs name a source more
+- **The magnitude gate still applies.** <!-- count:membership-manifest/membership.binding.placement-refused -->3<!-- /count --> HIPs name a source more
   than a magnitude fainter than their printed V and stay where the rest of the
   derivation puts them (`binding.placement-refused`): 99 Her (HIP 88745), whose
   HIP2 position sits nearer its V 8.4 companion.
@@ -148,7 +148,7 @@ The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude
 below their own star's Tycho-2 V — 14 of them by two to nine magnitudes. The
-gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->207<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->26<!-- /count --> on sibling-letter attribution
+gates refuse <!-- count:membership-manifest/membership.binding.gate-mag -->205<!-- /count --> candidates on G − V and <!-- count:membership-manifest/membership.binding.gate-sibling -->26<!-- /count --> on sibling-letter attribution
 (`binding.gate-mag`, `binding.gate-sibling`; an addition's refusals are
 `addition-binding.*`); falling off the end is a derived refusal.
 `binding.ungateable` (<!-- count:membership-manifest/membership.binding.ungateable -->7<!-- /count -->) is the rows that reached a candidate with no printed V
@@ -260,7 +260,7 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.position-bound -->26<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-bound -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.position-bound -->27<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-bound -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest bind the one their position names
 ([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the

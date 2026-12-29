@@ -50,7 +50,7 @@ import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
 
 const HIPS_OFF_THEIR_ASSIGNED_STAR: readonly number[] = [
-  7337, 16376, 23624, 29737, 54844, 73255, 77188, 90075, 90284, 96796,
+  16376, 23624, 77188, 90075, 90284,
 ];
 
 /** Two q this far apart are not one estimate's scatter. */
@@ -287,8 +287,8 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1510, optical: 1 });
-    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 591 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1514, optical: 1 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 592 });
   });
 
   it('finds few real pairs whose two parallaxes differ by 10σ, the margin the decisive gap rests on', () => {
@@ -299,7 +299,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1222, 57, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1223, 57, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
@@ -327,7 +327,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       if (kind === null || gap === null || gap.sound || gap.sigma < RADIAL_SEPARATION_SIGMA || !separationExceedsLimit(gap.primary, gap.secondary, e.pair.pair.rhoLast)) continue;
       bands[kind][gap.sigma >= DECISIVE_GAP_SIGMA ? 'decisive' : 'weak']++;
     }
-    expect(bands).toEqual({ real: { weak: 348, decisive: 33 }, slipped: { weak: 18, decisive: 302 } });
+    expect(bands).toEqual({ real: { weak: 348, decisive: 32 }, slipped: { weak: 18, decisive: 302 } });
   });
 
   it('keeps no pair on weak evidence whose two parallaxes, as the placement reads them, are 10σ and over 1 pc apart', () => {
