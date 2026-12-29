@@ -175,6 +175,16 @@ describe('tapClient', () => {
       expect(reported).toEqual(['ARI-sync']);
     });
 
+    it('ends the pull with ARI\'s error when ARI is down too', async () => {
+      const { client, sleeps, reported } = fake(({ url }) => {
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        return url.includes('esac') ? QUEUE_FULL : textReply(503, 'text/html', '<html>503 Service Unavailable</html>');
+      });
+      await expect(client(GAIA).query({ adql: 'Q' }, 10)).rejects.toThrow('ARI-sync: HTTP 503');
+      expect(sleeps).toEqual([...QUEUE_DELAYS, ...GAIA.retryDelaysMs]);
+      expect(reported).toEqual([]);
+    });
+
     it('answers at ESA once the queue takes the job', async () => {
       const { client, sleeps, reported } = esaAnswers(Array<HttpReply>(20).fill(QUEUE_FULL));
       await client(GAIA).query({ adql: 'Q' }, 10);
