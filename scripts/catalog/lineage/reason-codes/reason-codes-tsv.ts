@@ -7,46 +7,60 @@ import { CODE_STATUSES, type ListedCode, type ReasonCodeEntry } from './reason-c
 import { CODE_EFFECTS } from './reason-codes-pure';
 import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
 import { fileAtMergeBase } from '../../../util/git-provenance';
+import { isIsoDate, type IsoDate } from '../../../util/iso-date-pure';
 
-const COLUMNS = ['code', 'stage', 'effect', 'role', 'status', 'retired_in', 'first_version', 'description'] as const;
+const HINT = 'Re-run `pnpm run lineage:codes`.';
+
+const COLUMNS = ['code', 'stage', 'effect', 'role', 'status', 'added', 'retired', 'description'] as const;
 type Column = (typeof COLUMNS)[number];
+const DATE_COLUMNS = ['added', 'retired'] as const satisfies readonly Column[];
+type DateColumn = (typeof DATE_COLUMNS)[number];
 
-function listedCode(row: TableRow<Column>): Omit<ReasonCodeEntry, 'role'> {
+function undatedCode(row: TableRow<Column>): Omit<ReasonCodeEntry, DateColumn> {
   return {
     code: row.raw('code'),
     stage: row.raw('stage'),
     effect: row.oneOf('effect', CODE_EFFECTS),
+    role: row.oneOf('role', LINEAGE_ROLES),
     status: row.oneOf('status', CODE_STATUSES),
-    retiredIn: row.raw('retired_in'),
-    firstVersion: row.raw('first_version'),
     description: row.raw('description'),
   };
 }
 
+function dateCell(row: TableRow<Column>, column: DateColumn): IsoDate {
+  const text = row.raw(column);
+  if (!isIsoDate(text)) throw new Error(`${row.raw('code')}: ${column} "${text}" is not a date. ${HINT}`);
+  return text;
+}
+
+const datesOf = (row: TableRow<Column>): Pick<ReasonCodeEntry, DateColumn> => ({
+  added: dateCell(row, 'added'),
+  retired: row.raw('retired') === '' ? null : dateCell(row, 'retired'),
+});
+
 export const REASON_CODES = defineArtifact({
   file: DATA_FILES.reasonCodes,
   columns: COLUMNS,
-  hint: 'Re-run `pnpm run lineage:codes`.',
+  hint: HINT,
   order: byText((e: ReasonCodeEntry) => e.code),
-  decode: (row): ReasonCodeEntry => ({ ...listedCode(row), role: row.oneOf('role', LINEAGE_ROLES) }),
+  decode: (row): ReasonCodeEntry => ({ ...undatedCode(row), ...datesOf(row) }),
   encode: (e) => ({
     code: e.code,
     stage: e.stage,
     effect: e.effect,
     role: e.role,
     status: e.status,
-    retired_in: e.retiredIn,
-    first_version: e.firstVersion,
+    added: e.added,
+    retired: e.retired ?? '',
     description: e.description,
   }),
 });
 
-/** An older copy of the list, read by its own header: one that predates the role column holds no role. */
+/** An older copy of the list, read by its own header: one that predates the date columns holds no dates. */
 export function parseListedCodes(text: string): ListedCode[] {
-  const header = text.slice(0, text.indexOf('\n')).split('\t');
-  if (header.includes('role')) return REASON_CODES.parse(text);
-  const columns = COLUMNS.filter((c) => c !== 'role');
-  return [...readTable<Column>({ file: REASON_CODES.file, columns, hint: REASON_CODES.hint }, text)].map(listedCode);
+  const columns = COLUMNS.filter((c) => !(DATE_COLUMNS as readonly Column[]).includes(c));
+  const rows = readTable<Column>({ file: REASON_CODES.file, columns, optional: DATE_COLUMNS, hint: HINT }, text);
+  return [...rows].map((row) => ({ ...undatedCode(row), ...(row.has('added') ? datesOf(row) : {}) }));
 }
 
 /** The list as main last shipped it: empty where main has none yet, null where no merge-base can be read. */

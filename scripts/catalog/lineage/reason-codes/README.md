@@ -11,10 +11,10 @@ scripts/catalog/lineage/reason-codes/
   reason-codes-pure.ts           stageCodes: a stage's codes, the live ones
                                  a line can carry typed apart (`liveCode`
                                  looks one up as a count-block key), with
-                                 their effect, role and status;
+                                 their effect, role, status and dates;
                                  outcomeCode, refusalCode and
                                  admissionCode, the declaration shapes;
-                                 retired, a retired code's status;
+                                 retired, a retired code's status and day;
                                  taggedCodes, one code per tag of a closed
                                  set, underscores as dashes (kebab);
                                  StageCounts, a stage's count block type;
@@ -89,17 +89,21 @@ in an unconverted stage: `reason-codes.test.ts` fails it
   re-bind codes: retire, park or merge; `none` for every other code), its
   role — `outcome`, or `refused` for an alternative the stage weighed and
   rejected (`refusalCode`, whose effect is always `none`) — a
-  one-line description, `first_version` — the release current when the code
-  was added (`releaseAt()`, the newest release tag the tree builds on, so
-  `7.1.6` reads "added after 7.1.6 shipped"; read only for a code the
-  merge-base copy of the list does not hold, so a code a branch adds takes
-  the release current when it lands, however many releases the branch
-  outlives) — and its status — `live`,
-  `retired` or `historical`, declared beside the code as
-  a closed union. A retired code's `retired_in` is read as `first_version`
-  is: the merge-base copy's where it states one, else the release current
-  when the retirement lands, so no declaration states a version. Historical codes carry legacy causes and are never mapped
-  onto live ones.
+  one-line description, `added` — the day the author added the code — and
+  its status — `live`, `retired` or `historical`, declared beside the code as
+  a closed union, a retired one with the day it was retired
+  (`retired('2026-12-28')`). Historical codes carry legacy causes and are
+  never mapped onto live ones.
+- **Dates are declared, never read off the clock or git.** The author writes
+  both beside the code, so the list is a function of the declarations alone.
+  Codes built from a set of tags take one date per tag, as a `Record` over
+  the set (`taggedCodes`' third argument), so a tag the set gains does not
+  compile until it states its own; pairs' `disagree.*` tags, whose type spells
+  more than the set holds, fail on import instead. The commit behind a code:
+
+  ```bash
+  git log -S'<code>' -- data/lineage/reason-codes.tsv
+  ```
 - An **admission code** (`admissionCode`) names why an object entered the
   registry — a `mint` or `reinstate` event's code, a minted row's `route` —
   and is never a row's own code: `stageLineageLine` refuses a row carrying
@@ -110,9 +114,9 @@ in an unconverted stage: `reason-codes.test.ts` fails it
   that leaves the picked set unchanged keeps its code. CI diffs the
   generated list against its merge-base copy and fails if any code there is
   missing, renamed, or has a changed stage, effect, role, description or
-  first version, or a status moving any way but live to retired. The copy is
-  read by its own header (`parseListedCodes`), so a column the list gains is
-  compared from the first copy that carries it.
+  date, or a status moving any way but live to retired. The copy is
+  read by its own header (`parseListedCodes`), so the dates are compared from
+  the first copy that carries them.
 - No placeholder codes. A stage gets its real codes before any change
   orphans a SID through it; an `*.unrecorded` code would be written into
   append-only `events.tsv` for good.

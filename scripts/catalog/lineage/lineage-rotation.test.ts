@@ -19,7 +19,7 @@ import {
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 const SPEC = { stage: 'demo', files: ['demo', 'identity'] as const };
-const CODES = stageCodes('demo', { kept: outcomeCode('kept') });
+const CODES = stageCodes('demo', { kept: outcomeCode('2026-01-01', 'kept') });
 
 let dir: string;
 let layout: LineageLayout;

@@ -2,25 +2,18 @@ import { describe, expect, it } from 'vitest';
 
 import { artifactText, readArtifact } from '../../../util/sources/source';
 import { describeCommittedRoundTrip, firstDifferingLine } from '../../../util/tsv/committed-round-trip';
-import { releaseAt } from '../../../util/release-version';
+import type { IsoDate } from '../../../util/iso-date-pure';
 import { LINEAGE_STAGES } from '../lineage-stages';
 import { appendOnlyViolations, reasonCodeList, undeclaredNewCodes } from './reason-code-list-pure';
-import { admissionCode, LIVE, outcomeCode, refusalCode, RETIRED, stageCodes, withParams } from './reason-codes-pure';
+import { admissionCode, LIVE, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeStatus } from './reason-codes-pure';
 import { listedCodesAtMergeBase, parseListedCodes, REASON_CODES } from './reason-codes-tsv';
 
 describeCommittedRoundTrip(REASON_CODES);
 
 describe('the committed reason-code list', () => {
-  it('is what every stage\'s declarations generate', ({ skip }) => {
-    const shipped = listedCodesAtMergeBase();
-    if (shipped === null) {
-      skip('no merge-base to read (a shallow clone, or no origin/main)');
-      return;
-    }
-    const committed = artifactText(REASON_CODES);
-    const generated = REASON_CODES.serialize(reasonCodeList(LINEAGE_STAGES.map((s) => s.codes), shipped, releaseAt));
-    const diff = firstDifferingLine(committed, generated);
-    expect(diff, 'run `pnpm run lineage:codes`').toBeNull();
+  it('is what every stage\'s declarations generate', () => {
+    const generated = REASON_CODES.serialize(reasonCodeList(LINEAGE_STAGES.map((s) => s.codes)));
+    expect(firstDifferingLine(artifactText(REASON_CODES), generated), 'run `pnpm run lineage:codes`').toBeNull();
   });
 
   it('is append-only against its merge-base copy', ({ skip }) => {
@@ -42,17 +35,18 @@ describe('the committed reason-code list', () => {
   });
 });
 
+const ADDED = '2026-01-01';
+
 describe('undeclaredNewCodes', () => {
   const stage = stageCodes('demo', {
-    listed: outcomeCode('listed'),
-    declared: withParams(outcomeCode('declared'), {}),
-    refused: refusalCode('refused'),
-    admitted: admissionCode('admitted'),
+    listed: outcomeCode(ADDED, 'listed'),
+    declared: withParams(outcomeCode(ADDED, 'declared'), {}),
+    refused: refusalCode(ADDED, 'refused'),
+    admitted: admissionCode(ADDED, 'admitted'),
   });
-  const base = reasonCodeList([stageCodes('demo', { listed: outcomeCode('listed') })], [], () => '1.0.0');
 
   it('names a new code a line carries without params, and passes listed, declared and admission codes', () => {
-    expect(undeclaredNewCodes(base, [stage]))
+    expect(undeclaredNewCodes([{ code: 'demo.listed' }], [stage]))
       .toEqual(['demo.refused is new and declares no params; wrap it in withParams']);
   });
 
@@ -61,52 +55,73 @@ describe('undeclaredNewCodes', () => {
   });
 });
 
+describe('a declaration\'s dates', () => {
+  it('are required by the compiler', () => {
+    // @ts-expect-error a declaration states the day it was added
+    outcomeCode('no date');
+    // @ts-expect-error a retirement states its day
+    expect(() => stageCodes('demo', { kept: outcomeCode(ADDED, 'kept', 'none', { kind: 'retired' }) })).toThrow(/retired/);
+    const tags = ['a', 'b'] as const;
+    // @ts-expect-error every tag of a set states its own day
+    const partly = taggedCodes('', tags, { a: ADDED }, (added) => outcomeCode(added, 'x'));
+    expect(() => stageCodes('demo', partly)).toThrow(/demo\.b: added/);
+  });
+
+  it('are real days, the retirement not before the addition', () => {
+    expect(() => stageCodes('demo', { kept: outcomeCode('2026-02-30', 'kept') })).toThrow('added "2026-02-30" is not a date');
+    expect(() => stageCodes('demo', { kept: outcomeCode(ADDED, 'kept', 'none', retired('2025-12-31')) }))
+      .toThrow('retired "2025-12-31" is not a date on or after 2026-01-01');
+    expect(() => stageCodes('demo', { kept: outcomeCode(ADDED, 'kept', 'none', retired(ADDED)) })).not.toThrow();
+  });
+});
+
 describe('reasonCodeList and appendOnlyViolations', () => {
-  const demo = (description: string, retired = false) => stageCodes('demo', {
-    kept: outcomeCode(description, 'none', retired ? RETIRED : LIVE),
+  const demo = (description: string, status: CodeStatus = LIVE, added: IsoDate = ADDED) => stageCodes('demo', {
+    kept: outcomeCode(added, description, 'none', status),
   });
+  const base = reasonCodeList([demo('kept')]);
+  const gone = reasonCodeList([demo('kept', retired('2026-02-01'))]);
 
-  it('keeps a listed code\'s first version and gives a new one the tree\'s', () => {
-    const first = reasonCodeList([demo('kept')], [], () => '1.0.0');
-    expect(first[0]).toMatchObject({ code: 'demo.kept', firstVersion: '1.0.0', status: 'live' });
-    expect(reasonCodeList([demo('kept')], first, () => '2.0.0')[0].firstVersion).toBe('1.0.0');
-  });
-
-  it('retires a listed code at the tree\'s release, and keeps the release a listed retirement states', () => {
-    const live = reasonCodeList([demo('kept')], [], () => '1.0.0');
-    const retiredAt2 = reasonCodeList([demo('kept', true)], live, () => '2.0.0');
-    expect(retiredAt2[0]).toMatchObject({ status: 'retired', retiredIn: '2.0.0', firstVersion: '1.0.0' });
-    expect(reasonCodeList([demo('kept', true)], retiredAt2, () => '3.0.0')[0].retiredIn).toBe('2.0.0');
+  it('copies the declared dates', () => {
+    expect(base[0]).toMatchObject({ code: 'demo.kept', status: 'live', added: ADDED, retired: null });
+    expect(gone[0]).toMatchObject({ status: 'retired', added: ADDED, retired: '2026-02-01' });
   });
 
   it('allows live → retired and refuses removal, an edited description and un-retiring', () => {
-    const base = reasonCodeList([demo('kept')], [], () => '1.0.0');
-    expect(appendOnlyViolations(base, reasonCodeList([demo('kept', true)], base, () => '2.0.0'))).toEqual([]);
+    expect(appendOnlyViolations(base, gone)).toEqual([]);
     expect(appendOnlyViolations(base, [])).toEqual(['demo.kept was removed or renamed; mark it retired instead']);
-    expect(appendOnlyViolations(base, reasonCodeList([demo('edited')], base, () => '2.0.0'))[0])
-      .toMatch(/description changed/);
-    const retired = reasonCodeList([demo('kept', true)], base, () => '2.0.0');
-    expect(appendOnlyViolations(retired, base)[0]).toMatch(/status may only move live → retired/);
+    expect(appendOnlyViolations(base, reasonCodeList([demo('edited')]))[0]).toMatch(/description changed/);
+    expect(appendOnlyViolations(gone, base)).toContainEqual(expect.stringMatching(/status may only move live → retired/));
   });
 
-  it('refuses a changed role, and reads an older list that predates the role column', () => {
-    const base = reasonCodeList([demo('kept')], [], () => '1.0.0');
-    const refusal = stageCodes('demo', { kept: refusalCode('kept') });
-    expect(appendOnlyViolations(base, reasonCodeList([refusal], base, () => '2.0.0')))
+  it('refuses a moved date', () => {
+    expect(appendOnlyViolations(base, reasonCodeList([demo('kept', LIVE, '2026-01-02')])))
+      .toEqual(['demo.kept: added changed from "2026-01-01" to "2026-01-02"']);
+    expect(appendOnlyViolations(gone, reasonCodeList([demo('kept', retired('2026-02-02'))])))
+      .toEqual(['demo.kept: retired changed from "2026-02-01" to "2026-02-02"']);
+  });
+
+  it('refuses a changed role', () => {
+    const refusal = stageCodes('demo', { kept: refusalCode(ADDED, 'kept') });
+    expect(appendOnlyViolations(base, reasonCodeList([refusal])))
       .toEqual(['demo.kept: role changed from "outcome" to "refused"']);
-    const older = 'code\tstage\teffect\tstatus\tretired_in\tfirst_version\tdescription\n'
-      + 'demo.kept\tdemo\tnone\tlive\t\t1.0.0\tkept\n';
-    const listed = parseListedCodes(older);
-    expect(listed).toEqual([{
-      code: 'demo.kept', stage: 'demo', effect: 'none', status: 'live', retiredIn: '', firstVersion: '1.0.0', description: 'kept',
-    }]);
-    expect(appendOnlyViolations(listed, reasonCodeList([refusal], base, () => '2.0.0'))).toEqual([]);
-    const blankRole = 'code\tstage\teffect\trole\tstatus\tretired_in\tfirst_version\tdescription\n'
-      + 'demo.kept\tdemo\tnone\t\tlive\t\t1.0.0\tkept\n';
-    expect(() => parseListedCodes(blankRole)).toThrow();
+  });
+
+  it('reads an older list that predates the date columns, and compares the rest', () => {
+    const older = parseListedCodes('code\tstage\teffect\trole\tstatus\tretired_in\tfirst_version\tdescription\n'
+      + 'demo.kept\tdemo\tnone\toutcome\tretired\t2.0.0\t1.0.0\tkept\n');
+    expect(older).toEqual([{ code: 'demo.kept', stage: 'demo', effect: 'none', role: 'outcome', status: 'retired', description: 'kept' }]);
+    expect(appendOnlyViolations(older, gone)).toEqual([]);
+    expect(appendOnlyViolations(older, base)).toEqual(['demo.kept: status may only move live → retired, not retired → live']);
+  });
+
+  it('reads the list\'s own dates back, and refuses a cell that is not one', () => {
+    const text = REASON_CODES.serialize(gone);
+    expect(parseListedCodes(text)).toEqual(gone);
+    expect(() => parseListedCodes(text.replace(ADDED, ''))).toThrow('demo.kept: added "" is not a date');
   });
 
   it('refuses one code declared by two stages', () => {
-    expect(() => reasonCodeList([demo('a'), demo('b')], [], () => '1.0.0')).toThrow(/declared twice/);
+    expect(() => reasonCodeList([demo('a'), demo('b')])).toThrow(/declared twice/);
   });
 });

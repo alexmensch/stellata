@@ -2,6 +2,7 @@
 
 import type { LineageRole } from '../lineage-row-pure';
 import type { ParamDeclarations, ParamValues } from './code-params-pure';
+import { isIsoDate, type IsoDate } from '../../../util/iso-date-pure';
 
 /** What a removal or re-bind does to the record's SID; `none` for every other code. */
 export const CODE_EFFECTS = ['retire', 'park', 'merge', 'none'] as const;
@@ -9,15 +10,19 @@ export type CodeEffect = (typeof CODE_EFFECTS)[number];
 
 export type CodeStatus =
   | { readonly kind: 'live' }
-  | { readonly kind: 'retired' }
+  | { readonly kind: 'retired'; readonly on: IsoDate }
   | { readonly kind: 'historical' };
 
 export const LIVE = { kind: 'live' } as const satisfies CodeStatus;
-export const RETIRED = { kind: 'retired' } as const satisfies CodeStatus;
 export const HISTORICAL = { kind: 'historical' } as const satisfies CodeStatus;
+
+export type Retired = Extract<CodeStatus, { kind: 'retired' }>;
+export const retired = (on: IsoDate): Retired => ({ kind: 'retired', on });
 
 /** Generic over its status and whether a line carries it, so a stage's count-block keys are known to the compiler. */
 export interface CodeDeclaration<St extends CodeStatus = CodeStatus, OnRows extends boolean = boolean> {
+  /** The day the author added the code. */
+  readonly added: IsoDate;
   readonly description: string;
   readonly effect: CodeEffect;
   /** The one role every line carrying the code is written in. */
@@ -41,21 +46,21 @@ export function withParams<D extends CodeDeclaration, const P extends ParamDecla
   return { ...declaration, params };
 }
 
-export function outcomeCode(description: string, effect?: CodeEffect): CodeDeclaration<typeof LIVE, true>;
-export function outcomeCode<St extends CodeStatus>(description: string, effect: CodeEffect, status: St): CodeDeclaration<St, true>;
-export function outcomeCode(description: string, effect: CodeEffect = 'none', status: CodeStatus = LIVE): CodeDeclaration {
-  return { description, effect, role: 'outcome', status, onRows: true };
+export function outcomeCode(added: IsoDate, description: string, effect?: CodeEffect): CodeDeclaration<typeof LIVE, true>;
+export function outcomeCode<St extends CodeStatus>(added: IsoDate, description: string, effect: CodeEffect, status: St): CodeDeclaration<St, true>;
+export function outcomeCode(added: IsoDate, description: string, effect: CodeEffect = 'none', status: CodeStatus = LIVE): CodeDeclaration {
+  return { added, description, effect, role: 'outcome', status, onRows: true };
 }
 
-export function refusalCode(description: string): CodeDeclaration<typeof LIVE, true>;
-export function refusalCode<St extends CodeStatus>(description: string, status: St): CodeDeclaration<St, true>;
-export function refusalCode(description: string, status: CodeStatus = LIVE): CodeDeclaration {
-  return { description, effect: 'none', role: 'refused', status, onRows: true };
+export function refusalCode(added: IsoDate, description: string): CodeDeclaration<typeof LIVE, true>;
+export function refusalCode<St extends CodeStatus>(added: IsoDate, description: string, status: St): CodeDeclaration<St, true>;
+export function refusalCode(added: IsoDate, description: string, status: CodeStatus = LIVE): CodeDeclaration {
+  return { added, description, effect: 'none', role: 'refused', status, onRows: true };
 }
 
 /** A code that admits an object — a mint or reinstate event's code, a minted row's `route` — and is never a row's own code. Listed in the `outcome` role. */
-export function admissionCode(description: string): CodeDeclaration<typeof LIVE, false> {
-  return { description, effect: 'none', role: 'outcome', status: LIVE, onRows: false };
+export function admissionCode(added: IsoDate, description: string): CodeDeclaration<typeof LIVE, false> {
+  return { added, description, effect: 'none', role: 'outcome', status: LIVE, onRows: false };
 }
 
 /** The branches of `D` a line can carry while live: a retired, historical or admission declaration is out. */
@@ -73,11 +78,11 @@ export function kebab<T extends string>(tag: T): Kebab<T> {
   return tag.replaceAll('_', '-') as Kebab<T>;
 }
 
-/** One code per tag of a closed set, each branch `prefix` plus the tag in dashes. */
+/** One code per tag of a closed set, each branch `prefix` plus the tag in dashes. `added` dates every tag, so one the set gains later states its own. */
 export function taggedCodes<T extends string, P extends string>(
-  prefix: P, tags: readonly T[], declare: (tag: T) => CodeDeclaration,
+  prefix: P, tags: readonly T[], added: Readonly<Record<NoInfer<T>, IsoDate>>, declare: (added: IsoDate, tag: T) => CodeDeclaration,
 ): Record<`${P}${Kebab<T>}`, CodeDeclaration> {
-  return Object.fromEntries(tags.map((tag) => [`${prefix}${kebab(tag)}`, declare(tag)])) as Record<`${P}${Kebab<T>}`, CodeDeclaration>;
+  return Object.fromEntries(tags.map((tag) => [`${prefix}${kebab(tag)}`, declare(added[tag], tag)])) as Record<`${P}${Kebab<T>}`, CodeDeclaration>;
 }
 
 export interface StageCodes<
@@ -138,6 +143,10 @@ export function stageCodes<D extends Record<string, CodeDeclaration>, S extends 
     if (!NAME.test(branch)) throw new Error(`${stage}: code branch "${branch}" is not lowercase dotted words`);
     if (d.description.trim() === '' || /[\t\n\r]/.test(d.description)) {
       throw new Error(`${stage}.${branch}: a code needs a one-line description`);
+    }
+    if (!isIsoDate(d.added)) throw new Error(`${stage}.${branch}: added "${d.added}" is not a date`);
+    if (d.status.kind === 'retired' && !(isIsoDate(d.status.on) && d.status.on >= d.added)) {
+      throw new Error(`${stage}.${branch}: retired "${d.status.on}" is not a date on or after ${d.added}`);
     }
     full.set(branch, `${stage}.${branch as B}`);
     declared.set(`${stage}.${branch}`, d);
