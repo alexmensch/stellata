@@ -25,3 +25,6 @@ export const BUILD_BINARIES_INPUTS = [
   ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
   WIDE_BINARIES, BAILER_JONES,
 ];
+
+/** A hang detector, about ten times a full run alone (/tests/README.md#suite-wide-timeouts). */
+export const FULL_RUN_TIMEOUT_MS = 300_000;

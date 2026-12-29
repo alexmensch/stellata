@@ -41,10 +41,10 @@ export interface FixtureSystem {
 }
 
 /** `rows` are `components` fields, or one with its ρ; `stars` the components that measure anything, by token. */
-export function system(rows: readonly (string | readonly [components: string, rhoArcsec: number])[], stars: Readonly<Record<string, FixtureStar>>): FixtureSystem {
+export function system(rows: readonly (string | readonly [components: string, rhoArcsec: number])[], stars: Readonly<Record<string, FixtureStar>>, wdsId = WDS): FixtureSystem {
   const pairs = rows.map((row) => {
     const [components, rhoLast] = typeof row === 'string' ? [row, null] : row;
-    const p = decomposed(wdsPair({ wdsId: WDS, components, rhoLast }));
+    const p = decomposed(wdsPair({ wdsId, components, rhoLast }));
     const [primary, secondary] = pairTokens(p).map((t) => sourced(t in stars && !stars[t].borrowed ? stars[t].rowOf ?? t : null));
     return decomposed(p.pair, { primary, secondary });
   });
