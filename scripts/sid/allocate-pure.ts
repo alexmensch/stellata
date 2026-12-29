@@ -1,6 +1,7 @@
 // SID allocation: every object resolved, minted or reinstated against the ledger, every SID no object reaches settled by the upstream decision that removed it, a SID whose class another holds merged into it, and the events that follow. See /docs/sid.md#44-allocation.
 
 import type { CodeEffect } from '../catalog/lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../util/iso-date-pure';
 import { ALLOCATION_CODES, type AllocationAdmissionCode } from './allocation-lineage-pure';
 import { retiredSids, type EventRow } from './events-pure';
 import {
@@ -52,7 +53,7 @@ export interface AllocateInput {
   readonly events: readonly EventRow[];
   /** Whether this caller allocates a ledger namespace: only a SID keyed in one can leave its build. */
   readonly scope: (ns: string) => boolean;
-  readonly date: string;
+  readonly date: IsoDate;
 }
 
 export type ObjectOutcome =

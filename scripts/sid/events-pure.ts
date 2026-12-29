@@ -1,6 +1,6 @@
 // A registry events file's row shape, cell encoding, structural checks and the retired-state count. See /docs/sid.md#43-ledger--datasidledgertsv.
 
-import { isIsoDate } from '../util/iso-date-pure';
+import type { IsoDate } from '../util/iso-date-pure';
 import type { TableRow } from '../util/tsv/table-pure';
 
 export const SID_EVENTS = ['mint', 'retire', 'reinstate', 'merge'] as const;
@@ -8,7 +8,7 @@ export type SidEvent = (typeof SID_EVENTS)[number];
 
 export interface EventRow {
   sid: number;
-  date: string;
+  date: IsoDate;
   event: SidEvent;
   code: string;
   /** Empty, or a JSON object: the lineage `params` text form. */
@@ -25,7 +25,7 @@ type EventColumn = (typeof EVENT_COLUMNS)[number];
 export function decodeEventRow(row: TableRow<EventColumn>): EventRow {
   return {
     sid: row.requiredId('sid'),
-    date: row.raw('date'),
+    date: row.requiredDate('date'),
     event: row.oneOf('event', SID_EVENTS),
     code: row.raw('code'),
     params: row.raw('params'),
@@ -63,7 +63,6 @@ export function validateEvents(
   for (const e of rows) {
     const at = `${e.event} of sid ${e.sid}`;
     if (!inLedger(e.sid)) errors.push(`${at}: sid not in ledger`);
-    if (!isIsoDate(e.date)) errors.push(`${at}: bad date "${e.date}"`);
     if (e.buildVersion !== null && !VERSION_RE.test(e.buildVersion)) errors.push(`${at}: bad build version "${e.buildVersion}"`);
     if (!isCode(e.code)) errors.push(`${at}: code "${e.code}" is not in the reason-code list`);
     if (e.params !== '' && !isJsonObject(e.params)) errors.push(`${at}: params is not a JSON object`);

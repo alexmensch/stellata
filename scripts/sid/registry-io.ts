@@ -1,5 +1,6 @@
 // The committed SID registry: every partition read and structurally validated, and one partition's files rewritten with an allocation's appends.
 
+import { isIsoDate, type IsoDate } from '../util/iso-date-pure';
 import { artifactText, readArtifact } from '../util/sources/source';
 import { LEDGERS } from './ledger-tsv';
 import type { EventRow } from './events-pure';
@@ -48,8 +49,10 @@ export function loadRegistry(): Registry {
 }
 
 /** The date this run's mints and events carry. */
-export function allocationDate(): string {
-  return new Date().toISOString().slice(0, 10);
+export function allocationDate(): IsoDate {
+  const today = new Date().toISOString().slice(0, 10);
+  if (!isIsoDate(today)) throw new Error(`the clock reads "${today}", not a date`);
+  return today;
 }
 
 /** One partition's ledger and events with the allocation's rows appended, never a committed line rewritten, and its head recomputed over both. */

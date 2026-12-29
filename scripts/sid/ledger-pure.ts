@@ -1,5 +1,6 @@
 // A registry ledger's row shape and cell encoding, apart from its declarations. See README.md (ledger-tsv.ts).
 
+import type { IsoDate } from '../util/iso-date-pure';
 import type { TableRow } from '../util/tsv/table-pure';
 
 export const SID_KINDS = ['star', 'cloud', 'galaxy', 'planet', 'shell', 'probe'] as const;
@@ -9,7 +10,7 @@ export interface LedgerRow {
   sid: number;
   canonicalKey: string;
   kind: SidKind;
-  firstSeen: string;
+  firstSeen: IsoDate;
 }
 
 export const LEDGER_COLUMNS = ['sid', 'canonical_key', 'kind', 'first_seen'] as const;
@@ -20,7 +21,7 @@ export function decodeLedgerRow(row: TableRow<LedgerColumn>): LedgerRow {
     sid: row.requiredId('sid'),
     canonicalKey: row.raw('canonical_key'),
     kind: row.oneOf('kind', SID_KINDS),
-    firstSeen: row.raw('first_seen'),
+    firstSeen: row.requiredDate('first_seen'),
   };
 }
 

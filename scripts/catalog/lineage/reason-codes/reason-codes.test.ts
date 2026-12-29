@@ -125,7 +125,7 @@ describe('reasonCodeList and appendOnlyViolations', () => {
   it('reads the list\'s own dates back, and refuses a cell that is not one', () => {
     const text = REASON_CODES.serialize(gone);
     expect(parseListedCodes(text)).toEqual(gone);
-    expect(() => parseListedCodes(text.replace(ADDED, ''))).toThrow('demo.kept: added "" is not a date');
+    expect(() => parseListedCodes(text.replace(ADDED, ''))).toThrow(/added: /);
   });
 
   it('refuses one code declared by two stages', () => {

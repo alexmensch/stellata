@@ -199,6 +199,13 @@ describe('readTable', () => {
     expect(() => bad.requiredFloat('v')).toThrow('fixture/t.tsv:2: v: "x" is not a decimal number. Re-run x.');
   });
 
+  it('date reads a calendar day, an empty cell as null, and refuses any other text', () => {
+    const [row] = readTable({ file: 'f.tsv', columns: ['a', 'b', 'c'], hint: 'Fix.' }, 'a\tb\tc\n2026-12-29\t\t 2026-12-29\n');
+    expect([row.date('a'), row.requiredDate('a'), row.date('b')]).toEqual(['2026-12-29', '2026-12-29', null]);
+    expect(() => row.requiredDate('b')).toThrow(/f\.tsv:2: b: /);
+    expect(() => row.date('c')).toThrow('" 2026-12-29" is not a date');
+  });
+
   it('oneOf accepts only the listed values', () => {
     const [row] = readTable(SPEC, 'id\tv\nA\tq\n');
     expect(row.oneOf('id', ['A', 'B'] as const)).toBe('A');

@@ -5,7 +5,6 @@
 import { UnionFind } from '../util/union-find-pure';
 import { createHash } from 'node:crypto';
 
-import { isIsoDate } from '../util/iso-date-pure';
 import type { Declared } from '../util/sources/source';
 import { readTable, type TableRow, type TableSpec } from '../util/tsv/table-pure';
 import {
@@ -275,9 +274,6 @@ export function validateLedger(rows: LedgerRow[]): string[] {
     keys.add(row.canonicalKey);
     if (!(SID_KINDS as readonly string[]).includes(row.kind)) {
       errors.push(`sid ${row.sid}: bad kind "${row.kind}"`);
-    }
-    if (!isIsoDate(row.firstSeen)) {
-      errors.push(`sid ${row.sid}: bad first_seen "${row.firstSeen}"`);
     }
   });
   return errors;

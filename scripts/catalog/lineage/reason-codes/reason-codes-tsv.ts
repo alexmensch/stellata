@@ -7,7 +7,6 @@ import { CODE_STATUSES, type ListedCode, type ReasonCodeEntry } from './reason-c
 import { CODE_EFFECTS } from './reason-codes-pure';
 import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
 import { fileAtMergeBase } from '../../../util/git-provenance';
-import { isIsoDate, type IsoDate } from '../../../util/iso-date-pure';
 
 const HINT = 'Re-run `pnpm run lineage:codes`.';
 
@@ -27,15 +26,9 @@ function undatedCode(row: TableRow<Column>): Omit<ReasonCodeEntry, DateColumn> {
   };
 }
 
-function dateCell(row: TableRow<Column>, column: DateColumn): IsoDate {
-  const text = row.raw(column);
-  if (!isIsoDate(text)) throw new Error(`${row.raw('code')}: ${column} "${text}" is not a date. ${HINT}`);
-  return text;
-}
-
 const datesOf = (row: TableRow<Column>): Pick<ReasonCodeEntry, DateColumn> => ({
-  added: dateCell(row, 'added'),
-  retired: row.raw('retired') === '' ? null : dateCell(row, 'retired'),
+  added: row.requiredDate('added'),
+  retired: row.date('retired'),
 });
 
 export const REASON_CODES = defineArtifact({
