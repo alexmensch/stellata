@@ -49,26 +49,32 @@ const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
 const RETIRED_GATES = {
   'refused.manifest-hip-sibling-claimed': {
     added: '2026-12-01',
+    retired: '2026-12-25',
     description: 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
   },
   'refused.ccdm-sibling-owned': {
     added: '2026-11-16',
+    retired: '2026-12-25',
     description: 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
   },
   'refused.position-match-sibling-claimed': {
     added: '2026-12-01',
+    retired: '2026-12-25',
     description: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
   },
   'refused.hip-of-disjoint-star': {
     added: '2026-12-01',
+    retired: '2026-12-25',
     description: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
   },
   'refused.hip-manifest-elsewhere': {
     added: '2026-12-01',
+    retired: '2026-12-25',
     description: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
   },
   'refused.position-match-primary-source': {
     added: '2026-12-01',
+    retired: '2026-12-25',
     description: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
   },
 } as const;
@@ -164,7 +170,7 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
     '2026-12-25',
     'A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.',
   ), { gaia: textParam(), hip: optional(textParam()) }),
-  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, { added, description }]) => [b, refusalCode(added, description, retired('2026-12-25'))])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
+  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d.added, d.description, retired(d.retired))])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(
     '2026-12-13',
     'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
