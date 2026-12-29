@@ -110,9 +110,9 @@ function classCodes<P extends string, C extends PrimariesBindingClass>(
 }
 
 /** The admission code of a floor source bound only where nothing else did, which `position-named` replaces. */
-function retiredPositionCode<P extends string>(prefix: P, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<Retired>> {
+function retiredPositionCode<P extends string>(prefix: P, added: IsoDate, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<Retired>> {
   return {
-    [`${prefix}.position-witnessed`]: outcomeCode('2026-11-18', `${description} It ships the floor source its HIP's carried position lands on, nothing else binding.`, 'none', retired('2026-12-29')),
+    [`${prefix}.position-witnessed`]: outcomeCode(added, `${description} It ships the floor source its HIP's carried position lands on, nothing else binding.`, 'none', retired('2026-12-29')),
   } as Record<`${P}.position-witnessed`, CodeDeclaration<Retired>>;
 }
 
@@ -234,8 +234,13 @@ function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
   return `label.${d}.${f}` as LabelBranch;
 }
 
+const RETIRED_LABEL_ADDED: Readonly<Record<LabelDisposition, IsoDate>> = {
+  added: '2026-10-29', 'overlay-wins': '2026-10-29', 'override-spine': '2026-10-29', 'override-value': '2026-10-29', 'suppressed-collision': '2026-10-29',
+  'extra-alias': '2026-10-29', 'extra-sibling-rendered': '2026-10-29', 'extra-dropped': '2026-10-29',
+};
+
 const RETIRED_LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.map(
-  (d) => [`label.${d}`, outcomeCode('2026-10-29', LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
+  (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
 )) as Record<`label.${LabelDisposition}`, CodeDeclaration<Retired>>;
 
 const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
@@ -587,14 +592,29 @@ const MERGE_CODES = Object.fromEntries(MERGE_BRANCHES.map(({ branch, description
   return [branch, params === undefined ? code : withParams(code, params)];
 })) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
 
+const RETIRED_PAIR_POSITION_ADDED: Readonly<Record<keyof typeof PAIR_HIP2_FALLS, IsoDate>> = {
+  confirmed: '2026-11-18', moves: '2026-11-18', 'moves-record': '2026-11-18',
+};
+
+const RETIRED_DERIVED_ONLY_ADDED: Readonly<Record<DerivedOnlyCell, Readonly<Record<'free' | 'held', IsoDate>>>> = {
+  hip: { free: '2026-11-14', held: '2026-11-14' },
+  hd: { free: '2026-11-14', held: '2026-11-14' },
+  hr: { free: '2026-11-14', held: '2026-11-14' },
+  gl: { free: '2026-11-14', held: '2026-11-14' },
+};
+
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
   `merge.derived-only.${c}.${h}`,
-  outcomeCode('2026-11-14', `A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', retired('2026-12-09')),
+  outcomeCode(RETIRED_DERIVED_ONLY_ADDED[c][h], `A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', retired('2026-12-09')),
 ]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<Retired>>;
+
+const RETIRED_DIFFERS_ADDED: Readonly<Record<DiffersLink['key'], IsoDate>> = {
+  'hip<tyc': '2026-11-14', 'hd<tyc': '2026-11-14', 'hd<hip': '2026-11-14', 'hr<hd': '2026-11-14', 'gl<hip': '2026-11-14', 'gl<hd': '2026-11-14',
+};
 
 const RETIRED_DIFFERS_CODES = Object.fromEntries(DIFFERS_LINKS.map((l) => [
   differsBranch(l),
-  outcomeCode('2026-11-14', `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', retired('2026-11-16')),
+  outcomeCode(RETIRED_DIFFERS_ADDED[l.key], `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', retired('2026-11-16')),
 ])) as Record<DiffersBranch, CodeDeclaration<Retired>>;
 
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
@@ -610,7 +630,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...classCodes('admit.spine', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', reviewed: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
-  ...retiredPositionCode('admit.spine', ADMIT_DESCRIPTIONS.spine),
+  ...retiredPositionCode('admit.spine', '2026-11-18', ADMIT_DESCRIPTIONS.spine),
   fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
   'admit.hd-link-gap': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', retired('2026-11-12')),
   'admit.hd-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', retired('2026-11-12')),
@@ -619,19 +639,19 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   ...classCodes('admit.hd-link-gap', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
+  ...retiredPositionCode('admit.hd-link-gap', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
   ...classCodes('admit.hd-omitted', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
+  ...retiredPositionCode('admit.hd-omitted', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
   ...classCodes('admit.hip-omitted', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
+  ...retiredPositionCode('admit.hip-omitted', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
   ...classCodes('admit.cns5-census', {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
+  ...retiredPositionCode('admit.cns5-census', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
   component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
   'admit.magnitude': outcomeCode('2026-10-29', ADMIT_MAGNITUDE, 'none', retired('2026-11-12')),
   'admit.magnitude.no-own-candidate': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
@@ -726,9 +746,12 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
   'merge.unlinked': outcomeCode('2026-11-14', UNLINKED_DESCRIPTION, 'none', retired('2026-11-17')),
-  ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
+  ...Object.fromEntries((Object.keys(PAIR_HIP2_FALLS) as (keyof typeof PAIR_HIP2_FALLS)[]).map((what) => [
     `merge.pair.position.${what}`,
-    outcomeCode('2026-11-18', `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', retired('2026-12-26')),
+    outcomeCode(
+      RETIRED_PAIR_POSITION_ADDED[what],
+      `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${PAIR_HIP2_FALLS[what]}`, 'none', retired('2026-12-26'),
+    ),
   ])),
   'merge.pair.review.no-hip-source': outcomeCode('2026-11-14', `${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', retired('2026-11-18')),
   'merge.pair.review.simbad-refused': outcomeCode('2026-11-16', `${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', retired('2026-11-18')),
