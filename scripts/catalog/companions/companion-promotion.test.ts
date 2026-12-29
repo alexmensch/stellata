@@ -3,7 +3,7 @@ import type { Stage6Offset } from './placement/anchor-offset-pure';
 import { polarToTangent, tangentToPolar } from '../../../src/astro-core/equatorial-basis';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
 import {
-  decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, type PromotionCounts,
+  decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, stillMemberRow, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
   imputeCompanionAbsmag, companionCi, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
@@ -50,6 +50,7 @@ function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: Promot
   const lines = [
     ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'spine:0'))),
     ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'spine:0')),
+    ...result.stillMembers.map(stillMemberRow),
   ].map((row) => stageLineageLine(PROMOTION_CODES, row));
   return { ...result, codes: foldStageLines(PROMOTION_CODES, lines) };
 }
@@ -70,6 +71,7 @@ function inputs(overrides: Partial<PromotionInputs> = {}): PromotionInputs {
     dustGrid: TRANSPARENT_DUST,
     refusals: emptyRefusalIndex(),
     gaiaAstrometry: new Map(),
+    ownVelocity: () => null,
     synthGaiaBridges: new Map(),
     deferred: new Map(),
     ...overrides,
@@ -2385,6 +2387,35 @@ describe('promoteCompanions', () => {
     expect([d?.vx, d?.vy, d?.vz])
       .toEqual([alsephina.vx, alsephina.vy, alsephina.vz]);
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
+  });
+
+  it('takes its own measured motion where there is no anchor to inherit one from', () => {
+    const own = { x: 0.01, y: 0.02, z: 0.03 };
+    const asked: string[] = [];
+    const { newStars, codes } = promote(alsephinaCDRows(), [], inputs({
+      ownVelocity: ({ sourceId }, distPc) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return own; },
+    }));
+    const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104')!;
+    expect([d.vx, d.vy, d.vz, d.motionMeasured]).toEqual([0.01, 0.02, 0.03, true]);
+    expect(asked).toEqual(['5317053587001807104 24.70']);
+    expect(codes['promotion.motion.own']).toBe(1);
+  });
+
+  it('lends the record no pair links to it its motion: Gl 863.1 Ab off HIP 111293', () => {
+    const at = { x_pc: 11.978434, y_pc: -4.779682, z_pc: 17.618115, distPc: 21.834061 };
+    const rows = [
+      multiplesRow({ systemId: '22329+5348-Aa,Ab', comp: 'Aa', orbitRole: 'primary', gaiaSourceId: '2003261399291679104', astrometryVia: 'system_inherited', ...at }),
+      multiplesRow({
+        systemId: '22329+5348-Aa,Ab', comp: 'Ab', gaiaSourceId: '2003261399275540480', astrometryVia: 'system_inherited', ...at,
+        sepArcsec: 0.3, paDeg: 285, sepPaEpochJd: 2459215.25,
+      }),
+      multiplesRow({ systemId: '22329+5348-_A', comp: 'A', orbitRole: 'standalone', hip: 111293, astrometryVia: 'simbad', ...at }),
+    ];
+    const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, vx: 1e-4, vy: 2e-5, vz: -3e-5, originKey: 'spine:300113' });
+    const { newStars, codes } = promote(rows, [hip], inputs());
+    expect(newStars).toHaveLength(1);
+    expect([newStars[0].vx, newStars[0].vy, newStars[0].vz]).toEqual([hip.vx, hip.vy, hip.vz]);
+    expect(codes['promotion.motion.lent']).toBe(1);
   });
 
   it('still resolves a constellation with no anchor to inherit from (fully-synthetic tail)', () => {

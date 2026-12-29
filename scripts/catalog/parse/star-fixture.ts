@@ -13,6 +13,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     vx: 0,
     vy: 0,
     vz: 0,
+    motionMeasured: true,
     absmag: 0,
     ci: 0,
     ciObserved: false,

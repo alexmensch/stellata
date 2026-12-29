@@ -29,7 +29,8 @@ scripts/catalog/distance/
                                   catalogue supplied the PM.
   space-motion.ts (+ test)        One star's motion from the cascades, in the
                                   three steps the record walk and a companion's
-                                  mint both take: resolveProperMotion (the
+                                  mint both take (ownVelocityFrom runs all
+                                  three for a mint): resolveProperMotion (the
                                   direction tier's, else pm-rescue/'s),
                                   keptRadialVelocity (a term past the ceiling
                                   dropped) and spaceVelocity (the clamp).
@@ -257,7 +258,7 @@ Velocity source per row (pinned in build-counts as `velocity*`):
 direction tier carries none — Gaia 2p solutions, Tycho-2 rows with no mean
 solution — re-key on the record's own designations through
 `pm-rescue/`. `velocityZero` is what survives that: Sol, the rows the ceiling
-clamps, and those the rescue leaves
+clamps, and those the rescue leaves, before promotion's system-motion pass
 ([What reaches it](pm-rescue/README.md#what-reaches-it-and-where-it-goes)). The rescued motion then advances
 the tier's position too (`directionOnPm`), so a Tycho-2 row stating an
 observed J1991.25 position does not track its rate from a 24.75-yr-stale place;
@@ -305,9 +306,9 @@ guard this:
 **Pair coherence.** A bound pair's components share one systemic velocity;
 otherwise the epoch-advance shears a *static* (Tier-3) pair apart. The
 load-bearing guarantee here: a promoted companion inherits its anchor
-primary's velocity at mint time (`companion-promotion.ts`), so the ~9k
-synthetic/inherited-id companions with no own PM ride the primary instead of
-freezing at `v=0`. A systemic-velocity post-pass additionally blends the
+primary's velocity at mint time (`companion-promotion.ts`), and any member of a
+system left with no measured motion takes its nearest moving member's
+([System motion](../companions/post-passes/README.md#system-motion)). A systemic-velocity post-pass additionally blends the
 renderable-orbit pairs the build resolves (lone pair →
 `v_sys = (1−q)·v_p + q·v_s`; hierarchy → root-anchor velocity). Tier-1/2
 offsets are elements-owned (`BinaryOrbitField` repositions the secondary

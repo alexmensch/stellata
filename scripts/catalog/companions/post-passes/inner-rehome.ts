@@ -67,9 +67,9 @@ export function reHomeInnerPairs(
       secStar.x = placed.x;
       secStar.y = placed.y;
       secStar.z = placed.z;
-      secStar.vx = parentStar.vx;
-      secStar.vy = parentStar.vy;
-      secStar.vz = parentStar.vz;
+      if (parentStar.motionMeasured) {
+        Object.assign(secStar, { vx: parentStar.vx, vy: parentStar.vy, vz: parentStar.vz, motionMeasured: true });
+      }
       moved.push(secStar);
     }
   }

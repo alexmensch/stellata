@@ -6,8 +6,8 @@ import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
-import type { SimbadValueRow } from '../simbad/simbad-values-parse';
-import type { DirectionLookups, DirectionSolution } from './direction-cascade';
+import { lookupSimbadValues, type SimbadValueIndex, type SimbadValueRow } from '../simbad/simbad-values-parse';
+import { resolveDirection, type DirectionLookups, type DirectionSolution } from './direction-cascade';
 import { resolvePmRescue, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
@@ -73,4 +73,29 @@ export function spaceVelocity(
   const speedPcYr = Math.hypot(velocity.x, velocity.y, velocity.z);
   const band = speedBand(speedPcYr);
   return { velocity: band === 'clamped' ? { x: 0, y: 0, z: 0 } : velocity, speedPcYr, band };
+}
+
+export interface OwnVelocitySources extends ProperMotionSources {
+  readonly simbadValues: SimbadValueIndex;
+  readonly closestCompanionArcsec: ReadonlyMap<string, number>;
+}
+
+/** The velocity a star's own identifiers measure at `distPc`; null where no catalogue states a proper motion or the ceiling clamps it. */
+export type OwnVelocity = (keys: SimbadRecordKeys, distPc: number) => UnitVector | null;
+
+export function ownVelocityFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnVelocitySources): OwnVelocity {
+  return (keys, distPc) => {
+    const { sourceId } = keys;
+    const simbad = lookupSimbadValues(simbadValues, keys);
+    const direction = resolveDirection({
+      ...keys, simbad: simbad?.astrometry ?? null, curated: null,
+      closestCompanionArcsec: sourceId === null ? null : closestCompanionArcsec.get(sourceId) ?? null,
+    }, sources.directions);
+    if (direction.via === 'none') return null;
+    const gaia = sourceId === null ? null : sources.directions.gaiaAstrometry.get(sourceId) ?? null;
+    const pm = resolveProperMotion(direction.value, keys, gaia, simbad, sources);
+    if (pm.pmRaMasyr === null || pm.pmDecMasyr === null) return null;
+    const { velocity, band } = spaceVelocity(direction.value, pm, keptRadialVelocity(gaia, simbad), distPc);
+    return band === 'clamped' ? null : velocity;
+  };
 }

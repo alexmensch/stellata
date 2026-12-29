@@ -76,7 +76,7 @@ describe('a synthetic SID whose component now resolves to a record of its own', 
   const GAIA = '2595463996992115840';
   const promotionStage = (outcome: RowOutcome, row: PromotedRow['row'], stars: Parameters<typeof enterPhase<'promoted', Star>>[1]) => {
     const promoted: PromotedRow = { row, via: 'secondary', outcome, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' };
-    const { lineage, identity, mintSynth } = promotionLineage([promoted], enterPhase('promoted', stars), new Set(['hip:100']), new Map());
+    const { lineage, identity, mintSynth } = promotionLineage([promoted], enterPhase('promoted', stars), new Set(['hip:100']), new Map(), []);
     return { stage: PROMOTION_CODES.stage, lines: lineage.map((r) => stageLineageLine(PROMOTION_CODES, r)), identity, mintSynth };
   };
   const removalsOf = (a: Allocation) => {
@@ -88,7 +88,7 @@ describe('a synthetic SID whose component now resolves to a record of its own', 
     const origin = 'multiples:00010+0010-AB/B';
     const keyed = makeStar({ originKey: origin, hip: null, gaiaSourceId: GAIA, syntheticId: null });
     const stage = promotionStage(
-      { kind: 'minted', idx: 0, synthetic: false, constellationSplit: false, brightness: { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null } },
+      { kind: 'minted', idx: 0, synthetic: false, constellationSplit: false, motion: 'anchor', brightness: { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null } },
       multiplesRow({ systemId: '00010+0010-AB', comp: 'B', gaiaSourceId: GAIA }), [keyed],
     );
     const minted: SidObject = {
@@ -114,7 +114,7 @@ describe('a synthetic SID whose component now resolves to a record of its own', 
       { row: primary, via: 'primary', outcome: { kind: 'pair-anchor', ownStar: true }, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' },
       { row: dropped, via: 'secondary', outcome: { kind: 'dropped', reason: 'beyond-tidal-limit' }, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' },
     ];
-    const { lineage, identity } = promotionLineage(rows, enterPhase('promoted', []), new Set(['hip:100']), new Map());
+    const { lineage, identity } = promotionLineage(rows, enterPhase('promoted', []), new Set(['hip:100']), new Map(), []);
     const a = allocateOver([anchor], upstreamOf([{ stage: PROMOTION_CODES.stage, lines: lineage.map((r) => stageLineageLine(PROMOTION_CODES, r)), identity }]));
     const errors = a.kind === 'failed' ? a.errors.join('\n') : '';
     expect(errors).toMatch(/a merge mixed with other removals/);

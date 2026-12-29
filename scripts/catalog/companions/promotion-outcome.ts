@@ -30,11 +30,15 @@ export type RowOutcome =
     synthetic: boolean;
     brightness: MintedBrightness;
     constellationSplit: boolean;
+    motion: MintMotion;
   }
   | { kind: 'primary-unresolved' }
   | { kind: 'unpaired' }
   /** `ownStar`: the record is the row's star (`isRowStar`). */
   | { kind: 'pair-anchor'; ownStar: boolean };
+
+/** Whose velocity a mint takes: its anchor's, else its own measured one, else none until its system lends one (post-passes/README.md#system-motion). */
+export type MintMotion = 'anchor' | 'own' | 'none';
 
 export type MintedBrightness = LitBrightness | NoLightBrightness;
 

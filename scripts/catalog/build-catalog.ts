@@ -8,6 +8,7 @@ import { loadStoredEdges } from '../sid/stored-edges';
 import { refusalIndex } from './companions/identity/refusal-index';
 import { readMultiplesTsv } from './companions/multiples-row';
 import { avSolToStar } from './distance/dust/dust-deextinction-pure';
+import { ownVelocityFrom } from './distance/space-motion';
 import { ownDistanceErrors } from './distance/parallax/own-parallax-pure';
 import { loadReadStarsInputs } from './parse/read-stars-inputs';
 import { sortByApparentV } from './record/record-order-pure';
@@ -44,6 +45,7 @@ async function preAllocationStages(inputHashes: FileHashes): Promise<PreAllocati
     dustGrid: inputs.dustGrid,
     refusals: refusalIndex(walk.stats.refused),
     gaiaAstrometry: inputs.directions.gaiaAstrometry,
+    ownVelocity: ownVelocityFrom(inputs),
     synthGaiaBridges,
     deferred: walk.stats.deferred,
   }, walk.manifestFounded, naming.coherenceVerdicts);

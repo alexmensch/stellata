@@ -19,4 +19,29 @@ describe('SystemicGroups', () => {
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => s.vx)).toEqual([1, 1, 1, 1]);
   });
+
+  it('leaves a member with no measured motion out of the blend, and gives it the mover\'s', () => {
+    const stars = [makeStar({ vx: 10 }), makeStar({ motionMeasured: false })];
+    const groups = new SystemicGroups();
+    groups.add('root', 0, 0, 1, 0.25);
+    groups.reconcile((i) => stars[i]);
+    expect(stars.map((s) => [s.vx, s.motionMeasured])).toEqual([[10, true], [10, true]]);
+  });
+
+  it('reads a multi-pair root off its first moving member where the anchor has no motion', () => {
+    const stars = [makeStar({ motionMeasured: false }), makeStar({ motionMeasured: false }), makeStar({ vx: 3 })];
+    const groups = new SystemicGroups();
+    groups.add('root', 0, 0, 1, 0.5);
+    groups.add('root', 0, 0, 2, 0.5);
+    groups.reconcile((i) => stars[i]);
+    expect(stars.map((s) => s.vx)).toEqual([3, 3, 3]);
+  });
+
+  it('leaves a group none of whose members moves still', () => {
+    const stars = [makeStar({ motionMeasured: false }), makeStar({ motionMeasured: false })];
+    const groups = new SystemicGroups();
+    groups.add('root', 0, 0, 1, 0.5);
+    groups.reconcile((i) => stars[i]);
+    expect(stars.map((s) => s.motionMeasured)).toEqual([false, false]);
+  });
 });

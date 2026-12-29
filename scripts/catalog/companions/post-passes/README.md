@@ -1,15 +1,15 @@
 # Promotion post-passes
 
-The four passes companion promotion runs over records after its cursor walk
+The five passes companion promotion runs over records after its cursor walk
 (`../README.md#companion-promotion-from-databinariesmultiplestsv`), in this
-order: inner-pair re-home, systemic velocity, blend split, anchor flux
+order: inner-pair re-home, systemic velocity, system motion, blend split, anchor flux
 conservation. Each acts on records, not rows: it reads what the walk
-gathered and changes records in place. Re-home, blend split and anchor-dim
-return what they changed; systemic velocity writes velocities, which no
-count or lineage row names, and returns nothing.
+gathered and changes records in place. Re-home, system motion, blend split and
+anchor-dim return what they changed; systemic velocity writes velocities, which
+no count or lineage row names, and returns nothing.
 `promoteCompanions` (`../companion-promotion.ts`) is the wiring — it turns
 each pass's outcomes into lineage rewrites and folds `PromotionStats`, the
-derived count block, from them. All four run before the record sort.
+derived count block, from them. All five run before the record sort.
 
 Nothing here imports `companion-promotion.ts`
 (`../subfolder-boundary.test.ts`); the walk hands each pass its inputs.
@@ -24,6 +24,11 @@ scripts/catalog/companions/post-passes/
   systemic-velocity.ts (+ test) SystemicGroups: renderable-orbit pairs per
                                 root, reconciled to one velocity
                                 (#systemic-velocity).
+  system-motion.ts (+ test)     lendSystemMotion (#system-motion).
+  system-motion-gate.test.ts    The built catalogue: no placed member ships
+                                still while its system moves; HIP 111293 and
+                                its companion at both ends of the clock.
+                                Self-skips without a built catalogue.
   blend-split.ts (+ test)       splitBlends (#blend-split).
   anchor-dim.ts (+ test)        dimAnchors, the joint subset solve and the
                                 dim it decides, with its calibrated
@@ -68,11 +73,32 @@ epoch-advance never shears a pair; orbital motion stays the elements'
 Over the renderable-orbit pairs this build resolves, grouped by WDS root: a
 lone pair takes the barycentric blend v_sys = (1−q)·v_p + q·v_s, cancelling
 orbital contamination in the per-member PMs to first order, and a root with
-≥2 orbit pairs takes the root anchor's velocity for every member. With the
-mint's velocity inheritance this is the guarantee that no promoted companion
-freezes at v=0 while its primary drifts. Pairs `binaries.bin`'s runtime
+≥2 orbit pairs takes the root anchor's velocity for every member. Only a member
+whose motion was measured (`motionMeasured`) counts: a blend with a still one
+would slow its partner, so the pair takes the mover's, and a root whose anchor
+has none its first moving member's. Pairs `binaries.bin`'s runtime
 pairing re-homes, and its Tier-3 static pairs, are not grouped here; harmless
 while Tier-1/2 offsets are elements-owned.
+
+## System motion
+
+A record's velocity is zero, or its radial term alone, where no catalogue
+states a proper motion for it or the sanity ceiling clamped it: 0 there means
+*not measured*, which `NamedStar.motionMeasured` says and the velocity cannot.
+Left so, the clock pulls it off its system.
+
+`lendSystemMotion` gives each such member the whole velocity of the nearest
+member that has one, so the two never part. The members of a system are the
+records its `multiples.tsv` rows name as their own star, under one WDS root **at
+one stated distance** (the binaries' placement gives a group one,
+[One distance](/scripts/binaries/placement/README.md#one-distance)); a star set
+apart, or rejected with a parallax of its own, is at another. Standalone rows
+count: HIP 111293 is the unpaired `A` of the pair Aa,Ab, whose Aa has no record,
+so no pair joins it to Ab. A lent motion is lent no further, equal distances take
+the lower origin key, and nothing is lent across the 1 pc tidal limit.
+
+Every member still still at this pass writes one row
+([Promotion lineage](../promotion-lineage/README.md#promotion-lineage)).
 
 ## Blend split
 

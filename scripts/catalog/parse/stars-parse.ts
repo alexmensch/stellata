@@ -105,6 +105,9 @@ export interface WalkedStar {
    *  members share one systemic velocity so the advance never shears a
    *  pair (see companions/post-passes/systemic-velocity.ts). */
   vx: number; vy: number; vz: number;
+  /** Build-time only: the velocity rests on a measured proper motion, this star's or its system's. False on a
+   *  star that ships still, or on its radial term alone, for want of one. */
+  motionMeasured: boolean;
   absmag: number;
   ci: number;
   /** Build-time only: `ci` is a measurement with the Sol-to-star reddening taken out, so a move to another A_V changes it. */
@@ -561,6 +564,7 @@ export function rowResolver({
     const star: WalkedStar = {
       x, y, z,
       vx: vel.x, vy: vel.y, vz: vel.z,
+      motionMeasured: origin !== null || (pmRaMasyr !== null && pmDecMasyr !== null && speed !== 'clamped'),
       absmag, ci, ciObserved: ciIsObserved(ciRes.via),
       spectral: spectInfo,
       physicalRadius: radius.rSun,

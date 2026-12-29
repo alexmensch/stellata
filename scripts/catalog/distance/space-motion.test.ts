@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { emptyGlieseIndex } from '../gliese-parse-pure';
 import type { DirectionLookups, DirectionSolution } from './direction-cascade';
-import { keptRadialVelocity, resolveProperMotion, spaceVelocity, type KeptRadialVelocity } from './space-motion';
+import { emptySimbadValueIndex } from '../simbad/simbad-values-parse';
+import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
+import { keptRadialVelocity, ownVelocityFrom, resolveProperMotion, spaceVelocity, type KeptRadialVelocity } from './space-motion';
 import { KM_S_TO_PC_YR, VELOCITY_SANITY_CEILING_KM_S } from './velocity';
 
 const DIRECTIONS: DirectionLookups = { gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() };
@@ -31,5 +33,18 @@ describe('space motion', () => {
     const far = spaceVelocity(solution(), pm, NO_RV, 10_000);
     expect(far.speedPcYr / KM_S_TO_PC_YR).toBeGreaterThan(VELOCITY_SANITY_CEILING_KM_S);
     expect(far).toMatchObject({ band: 'clamped', velocity: { x: 0, y: 0, z: 0 } });
+  });
+
+  it('answers a star\'s own velocity, and null for one with no motion, no row, or one past the ceiling', () => {
+    const gaiaAstrometry = new Map([
+      ['1', calibratedGaiaRow({ parallaxMas: 100, parallaxErrorMas: 0.1, pmraMasyr: 100, pmdecMasyr: 0 })],
+      ['2', calibratedGaiaRow({})],
+    ]);
+    const ownVelocity = ownVelocityFrom({
+      ...SOURCES, directions: { ...DIRECTIONS, gaiaAstrometry }, simbadValues: emptySimbadValueIndex(), closestCompanionArcsec: new Map(),
+    });
+    const of = (sourceId: string, distPc = 10) => ownVelocity({ sourceId, hip: null, ...NO_KEYS }, distPc);
+    expect(of('1')!.y / KM_S_TO_PC_YR).toBeCloseTo(4.74, 2);
+    expect([of('2'), of('3'), of('1', 10_000)]).toEqual([null, null, null]);
   });
 });

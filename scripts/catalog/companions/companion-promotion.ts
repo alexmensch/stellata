@@ -7,6 +7,7 @@ import {
   FLAG_NO_LIGHT,
   recordHasLight,
 } from '../../../src/catalog-format/record/catalog-pure';
+import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import {
   SPECTRAL_UNKNOWN,
@@ -35,12 +36,13 @@ import type { ConstellationAssignment } from '../parse/constellations/constellat
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
+import type { OwnVelocity } from '../distance/space-motion';
 import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
-  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
+  adjustMinted, type CompanionAbsmagSource, type HeldVia, type MintMotion, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass,
 } from './promotion-outcome';
@@ -54,6 +56,7 @@ import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
+import { lendSystemMotion, type StillMemberOutcome, type SystemMember } from './post-passes/system-motion';
 import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
@@ -305,6 +308,7 @@ interface PromotionState {
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
+  ownVelocity: OwnVelocity;
   synthGaiaBridges: Map<string, string>;
   deferred: ReadonlyMap<string, DeferredIdentity>;
   /** The Gaia source each deferred row's HIP is on: that record alone ships the HIP. */
@@ -427,10 +431,8 @@ function recurateExistingMember(
   member.z = position.z;
   member.conIndex = state.conAssignment.indexAt(position.x, position.y, position.z);
   const inheritAnchor = anchorStar ?? systemAnchorStar;
-  if (inheritAnchor !== null) {
-    member.vx = inheritAnchor.vx;
-    member.vy = inheritAnchor.vy;
-    member.vz = inheritAnchor.vz;
+  if (inheritAnchor?.motionMeasured) {
+    Object.assign(member, { vx: inheritAnchor.vx, vy: inheritAnchor.vy, vz: inheritAnchor.vz, motionMeasured: true });
   }
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
@@ -592,6 +594,13 @@ function registerLitMint(
   }
 }
 
+/** README.md#promoted-companion-field-inheritance. */
+function mintVelocity(anchor: NamedStar | null, ownVelocity: () => UnitVector | null): { motion: MintMotion; velocity: UnitVector } {
+  if (anchor?.motionMeasured) return { motion: 'anchor', velocity: { x: anchor.vx, y: anchor.vy, z: anchor.vz } };
+  const own = ownVelocity();
+  return own === null ? { motion: 'none', velocity: { x: 0, y: 0, z: 0 } } : { motion: 'own', velocity: own };
+}
+
 /** Shared by the secondary loop and the pair-row-primary escape; only the
  *  position and anchor sources differ between them. */
 function promoteRow(
@@ -626,9 +635,6 @@ function promoteRow(
     : litPhotometry(row, imputed, rowSpectral, avSolToStar(state.dustGrid, position.x, position.y, position.z));
   // README.md#promoted-companion-field-inheritance.
   const inheritAnchor = anchorStar ?? systemAnchorStar;
-  const anchorVel = inheritAnchor
-    ? { x: inheritAnchor.vx, y: inheritAnchor.vy, z: inheritAnchor.vz }
-    : { x: 0, y: 0, z: 0 };
   if (anchorStar !== null && anchorCatalogIdx !== null) {
     for (const probe of athygDoubleProbeNames(ctx, anchorStar)) {
       const dupIdx = state.index.existingOnProper(probe);
@@ -662,9 +668,13 @@ function promoteRow(
   const designations: RowDesignations = deferred === undefined
     ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
+  const { motion, velocity } = mintVelocity(inheritAnchor, () => state.ownVelocity(
+    { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),
+  ));
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
-    vx: anchorVel.x, vy: anchorVel.y, vz: anchorVel.z,
+    vx: velocity.x, vy: velocity.y, vz: velocity.z,
+    motionMeasured: motion !== 'none',
     absmag: photometry.absmag, ci: photometry.ci,
     ciObserved: photometry.kind === 'lit' && companionCiIsObservedVia(photometry.brightness.ci),
     spectral: photometry.spectral.info,
@@ -702,10 +712,12 @@ function promoteRow(
     synthetic: usesSynth,
     brightness: photometry.brightness,
     constellationSplit: inheritAnchor !== null && conIndex !== inheritAnchor.conIndex,
+    motion,
   };
 }
 
 export interface PromotionInputs {
+  ownVelocity: OwnVelocity;
   conAssignment: ConstellationAssignment;
   dustGrid: DustGrid;
   refusals: RefusalIndex;
@@ -721,7 +733,7 @@ export function promoteCompanions(
   inputs: PromotionInputs,
 ): {
   newStars: NamedStar[]; stats: PromotionStats; rows: PromotedRow[];
-  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>;
+  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>; stillMembers: readonly StillMemberOutcome[];
 } {
   const index = new SystemIndex(multiplesRows, existingStars);
   const state: PromotionState = {
@@ -746,6 +758,7 @@ export function promoteCompanions(
 
   const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, starAt);
   systemic.reconcile(starAt);
+  const stillMembers = lendSystemMotion(systemMembers(index, state.minted, promoted.values()), starAt);
   for (const { cand, n, radius } of splitBlends(state.gaiaPhotometryByBackingSource.values())) {
     adjustMinted(cand.brightness, { pass: 'blend-split', n });
     recordRewrite(state, cand.star, 'blend-split', radius);
@@ -766,8 +779,18 @@ export function promoteCompanions(
     return r;
   });
   return {
-    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites,
+    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites, stillMembers,
   };
+}
+
+/** Every record a placed row names as its own star, under its system. */
+function* systemMembers(index: SystemIndex, minted: MintedIds, rows: Iterable<PromotedRow>): Iterable<SystemMember> {
+  for (const { row, synthKey } of rows) {
+    const root = wdsRootOf(row.systemId);
+    if (root === null || row.distPc === null) continue;
+    const idx = index.findOwn(row)?.idx ?? minted.ownOf(row, synthKey);
+    if (idx !== null) yield { system: `${root} ${row.distPc}`, idx };
+  }
 }
 
 function promotionStats(

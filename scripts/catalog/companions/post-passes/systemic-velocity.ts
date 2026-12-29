@@ -21,29 +21,31 @@ export class SystemicGroups {
     g.pairs.push({ pIdx, sIdx, q });
   }
 
-  /** Writes each group's systemic velocity onto its members. */
+  /** Writes each group's systemic velocity onto its members, read off the ones a motion was measured for. */
   reconcile(starAt: (idx: number) => NamedStar): void {
     for (const g of this.byRoot.values()) {
-      if (g.pairs.length === 1) {
-        const { pIdx, sIdx, q } = g.pairs[0];
-        const p = starAt(pIdx);
-        const s = starAt(sIdx);
-        const w = Math.max(0, Math.min(1, q));
-        const vx = (1 - w) * p.vx + w * s.vx;
-        const vy = (1 - w) * p.vy + w * s.vy;
-        const vz = (1 - w) * p.vz + w * s.vz;
-        p.vx = vx; p.vy = vy; p.vz = vz;
-        s.vx = vx; s.vy = vy; s.vz = vz;
-      } else {
-        const a = starAt(g.anchorIdx ?? g.pairs[0].pIdx);
-        const av = { x: a.vx, y: a.vy, z: a.vz };
-        for (const { pIdx, sIdx } of g.pairs) {
-          for (const idx of [pIdx, sIdx]) {
-            const star = starAt(idx);
-            star.vx = av.x; star.vy = av.y; star.vz = av.z;
-          }
-        }
-      }
+      const members = g.pairs.flatMap(({ pIdx, sIdx }) => [starAt(pIdx), starAt(sIdx)]);
+      const shared = systemicVelocity(g, members, starAt);
+      if (shared !== null) for (const star of members) Object.assign(star, shared, { motionMeasured: true });
     }
   }
+}
+
+type Velocity = Pick<NamedStar, 'vx' | 'vy' | 'vz'>;
+
+const velocityOf = ({ vx, vy, vz }: NamedStar): Velocity => ({ vx, vy, vz });
+
+/** Null where no member moves. */
+function systemicVelocity(g: SystemicGroup, members: readonly NamedStar[], starAt: (idx: number) => NamedStar): Velocity | null {
+  const moving = members.filter((s) => s.motionMeasured);
+  if (moving.length === 0) return null;
+  if (g.pairs.length > 1) {
+    const anchor = starAt(g.anchorIdx ?? g.pairs[0].pIdx);
+    return velocityOf(anchor.motionMeasured ? anchor : moving[0]);
+  }
+  if (moving.length === 1) return velocityOf(moving[0]);
+  const [p, s] = members;
+  const w = Math.max(0, Math.min(1, g.pairs[0].q));
+  const blend = (a: number, b: number): number => (1 - w) * a + w * b;
+  return { vx: blend(p.vx, s.vx), vy: blend(p.vy, s.vy), vz: blend(p.vz, s.vz) };
 }
