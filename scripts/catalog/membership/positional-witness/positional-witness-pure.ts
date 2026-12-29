@@ -135,9 +135,7 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
       const { raDeg, decDeg } = hipparcosPositionAt(astrometry, epoch);
       const u = unitVectorFromRaDec(raDeg, decDeg);
       const key = cellKey(cellOf(u.x), cellOf(u.y), cellOf(u.z));
-      const cell = grid.get(key);
-      if (cell === undefined) grid.set(key, [{ hip, u }]);
-      else cell.push({ hip, u });
+      pushTo(grid, key, { hip, u });
     }
     byEpoch.set(epoch, grid);
     return grid;
