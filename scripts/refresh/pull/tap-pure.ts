@@ -13,6 +13,8 @@ export interface TapMirror {
   readonly verified: boolean;
   /** Each table this mirror hosts under another name, keyed by its archive's name for it: the name a query is written in. */
   readonly tables?: Readonly<Record<string, string>>;
+  /** The delays this mirror is retried on instead of its archive's `retryDelaysMs`. */
+  readonly retryDelaysMs?: readonly number[];
 }
 
 export interface TapArchive {
@@ -53,6 +55,7 @@ export const GAIA: TapArchive = {
     {
       name: 'ARI-sync', protocol: 'tap', verified: true, url: 'https://gaia.ari.uni-heidelberg.de/tap',
       tables: { 'external.gaiaedr3_distance': 'gaiaedr3_complements.distances' },
+      retryDelaysMs: [30_000],
     },
   ],
   format: 'csv',
@@ -358,6 +361,8 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     return deps.sleep(ms);
   };
 
+  const delaysOf = (mirror: TapMirror): readonly number[] => mirror.retryDelaysMs ?? archive.retryDelaysMs;
+
   const capOf = (mirror: TapMirror): Promise<number | null> => {
     if (mirror.protocol === 'asu') return Promise.resolve(null);
     let cap = caps.get(mirror.name);
@@ -366,7 +371,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
         if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.retryAfterMs);
         return hardRowLimit(replyText(reply));
-      }, archive.retryDelaysMs, sleepBetween(mirror, archive.retryDelaysMs), (err) => fatal(err) || timedOut(err));
+      }, delaysOf(mirror), sleepBetween(mirror, delaysOf(mirror)), (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -417,7 +422,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
       return sleepBetween(mirror, queueFullDelaysMs)(ms);
     };
     return withRetry(
-      () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, sleepBetween(mirror, archive.retryDelaysMs), (err) => fatal(err) || queueFull(err)),
+      () => withRetry(() => ask(mirror, query, limit), delaysOf(mirror), sleepBetween(mirror, delaysOf(mirror)), (err) => fatal(err) || queueFull(err)),
       queueFullDelaysMs, sleepInQueue, (err) => !queueFull(err),
     );
   };
