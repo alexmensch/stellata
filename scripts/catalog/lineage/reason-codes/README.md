@@ -103,8 +103,12 @@ in an unconverted stage: `reason-codes.test.ts` fails it
   import for a tag with no date or a date with no tag. The commit behind a code:
 
   ```bash
-  git log -S'<code>' -- data/lineage/reason-codes.tsv
+  git log -S$'<code>\t' -- data/lineage/reason-codes.tsv
   ```
+
+  That finds the addition; the tab keeps out longer codes that start the
+  same. A retirement edits the row in place, so `-G$'^<code>\t'` finds it,
+  among every other commit that changed the row.
 - An **admission code** (`admissionCode`) names why an object entered the
   registry — a `mint` or `reinstate` event's code, a minted row's `route` —
   and is never a row's own code: `stageLineageLine` refuses a row carrying
