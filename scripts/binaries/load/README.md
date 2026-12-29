@@ -159,9 +159,10 @@ build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
 
 <a id="the-motion-of-a-motionless-source"></a>**A Gaia source with no motion of
-its own is matched on its star's** (`motionlessSources`): `resolveStar`, the
-record build's function, over the source's manifest HIP (else its cross-walked
-one), TYC and GJ. The star-to-letter assignment and the binding audit then read
+its own is matched on its star's** (`motionlessSources`): the motion
+`buildManifestIndex` settled for the record that binds it, on that record's own
+identifiers. A source no record binds takes the HIP Gaia cross-walks to it,
+unless a record carries that HIP: then the HIP is another star's. The star-to-letter assignment and the binding audit then read
 every source through `sourcePosition` (`../resolve/identifier-position-pure.ts`).
 `motionless_sources_*` counts them by the catalogue that supplied the motion,
 and those held where Gaia measured them.

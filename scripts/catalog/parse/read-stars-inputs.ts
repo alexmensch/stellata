@@ -17,6 +17,7 @@ import { GAIA_GSPC } from '../photometry/gspc-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';
 import { GLIESE } from '../gliese-source';
+import { ASTROMETRY_EXCLUSIONS } from '../../binaries/load/curated-source';
 import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
@@ -192,6 +193,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
   };
 }

@@ -8,14 +8,14 @@ import type { AthygRow } from './athyg-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { emptyGlieseIndex } from '../../catalog/gliese-parse-pure';
 import { emptySimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
-import { astrometryMap } from '../resolve/resolve-fixture';
+import { astrometryMap, hip2At } from '../resolve/resolve-fixture';
 
 function indices(over: Partial<IndexInputs> = {}) {
   return buildIndices({
-    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() },
+    athyg: [], hip2: new Map(), hipToGaia: new Map(), hipMatchArcsec: new Map(), hipReferenceComponent: new Map(), hipToManifestGaia: new Map(), manifestHds: { bySource: new Map(), bySourcelessHip: new Map() }, manifestDesignations: { bySource: new Map(), byHip: new Map() }, manifestMotions: new Map(), manifestHips: new Set(),
     values: {
       directions: { gaiaAstrometry: over.srcToAstrometry ?? new Map(), hip2: over.hip2 ?? new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() },
-      gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+      gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), excludedGaiaFits: new Set(),
     },
     tycToGaia: new Map(), srcToNss: new Map(),
     srcToAstrometry: new Map(), excludedSources: new Set(), ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
@@ -49,6 +49,21 @@ describe('buildIndices', () => {
   it('inverts the HIP cross-walk, a shared source keeping its first HIP', () => {
     expect(indices({ hipToGaia: new Map([[1, '100'], [2, '200']]) }).srcToHip).toEqual(new Map([['100', 1], ['200', 2]]));
     expect(indices({ hipToGaia: new Map([[1, '100'], [2, '100']]) }).srcToHip.get('100')).toBe(1);
+  });
+});
+
+describe('motionlessSources', () => {
+  const still = { ...gaia5pRow({ sourceId: '100' }), parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null };
+  const motionOf = (over: Partial<IndexInputs>) => indices({
+    srcToAstrometry: astrometryMap([still]), hipToGaia: new Map([[7, '100']]), hip2: hip2At({ hip: 7, ra: 10, dec: 0, pmRaMasyr: 50, pmDeMasyr: 0 }), ...over,
+  }).motionlessSources.get('100')?.motion;
+
+  it('takes a source no record binds to the HIP Gaia cross-walks to it', () => {
+    expect(motionOf({})).toMatchObject({ pmRaMasyr: 50 });
+  });
+
+  it('never reads a HIP the manifest gives another star', () => {
+    expect(motionOf({ manifestHips: new Set([7]) })).toBeNull();
   });
 });
 

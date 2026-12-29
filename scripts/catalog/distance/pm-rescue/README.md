@@ -126,14 +126,14 @@ observed `ra_icrs` cell, dated 1991, and everything else in the cohort is a Gaia
 | Row | Distance | \|μ\| | Moves |
 |---|---|---|---|
 | TYC 1269-128-1 (HD 285742) | 54.5 pc | 94.4 mas/yr | **2.337″** |
-| TYC 158-2314-1 | 546.7 pc | 6.0 mas/yr | 0.149″ |
-| TYC 1867-2317-1 | 835.9 pc | 4.4 mas/yr | 0.109″ |
+| TYC 158-2314-1 | 546.7 pc | 6.0 mas/yr | 0.144″ |
+| TYC 1867-2317-1 | 835.9 pc | 4.4 mas/yr | 0.105″ |
 
 **What says the advance is right is an identity, not the residual.** The rescued
 PM is SIMBAD's on all three, and SIMBAD states its own J2000 position, so
 advancing that over its own 16 yr is an independent J2016 estimate. Each row
 then sits exactly the two catalogues' disagreement *at a common epoch* away from
-it — 0.131″ / 0.404″ / 0.111″ — because the epoch term has cancelled and nothing
+it — 0.131″ / 0.403″ / 0.109″ — because the epoch term has cancelled and nothing
 but the frame offset survives.
 
 ### Whether the rescuing source should supply the position too — no
@@ -147,7 +147,7 @@ its PM had already rescued the row would have closed it.
 **That 0.948″ was mostly epoch error, not disagreement.** It was measured while
 the observed cell was read as J2000; it is at J1991.25, so 8.75 yr of this
 star's 94.4 mas/yr motion was being scored as a frame offset. Corrected, the
-three residuals are **0.131″ / 0.404″ / 0.111″** — no longer led by the
+three residuals are **0.131″ / 0.403″ / 0.109″** — no longer led by the
 high-PM row, no longer PM-dependent at all, and inside what a Tycho-2 position
 and a SIMBAD one are each worth. There is nothing left for a position swap to
 close.

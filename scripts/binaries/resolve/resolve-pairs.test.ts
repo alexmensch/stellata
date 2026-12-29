@@ -86,7 +86,7 @@ describe('resolveCascade binding the star the assignment knows', () => {
 
 describe('astrometryRequestIds', () => {
   const result = (pairs: DecomposedPair[], verdicts: BindingVerdict[] = []): Stage2Result =>
-    ({ pairs, refusals: [], synthesizedSeeds: [], verdicts, touches: [], splitCopies: [], unconfirmedHips: [], simbad: { xids: new Map(), spectra: new Map(), displaced: [] } });
+    ({ pairs, refusals: [], synthesizedSeeds: [], verdicts, touches: [], splitCopies: [], unconfirmedHips: [], heldSources: new Set(), simbad: { xids: new Map(), spectra: new Map(), displaced: [] } });
   const pair = (wdsId: string, primary: Side, secondary: Side) => decomposed(wdsPair({ wdsId, components: 'AB' }), { primary, secondary });
   const withRejects = (xwalk: IdentifierIndices['xwalkMagRejected'], athyg: IdentifierIndices['athygGaiaMagRejected']) =>
     ({ ...indices(), xwalkMagRejected: xwalk, athygGaiaMagRejected: athyg });

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { sameEpoch } from '../../catalog/measured-position/measured-position-pure';
 import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
 import { HIP2 } from '../../catalog/sources/hip2-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
@@ -51,13 +50,13 @@ describe('place', () => {
     const dt = CATALOG_SCENE_EPOCH - 1991.25;
     const primary = measured({
       astrometryVia: 'hip2_long_baseline', raDeg: raP - (pmraMasyr * dt) / (3600.0 * 1000.0 * cosd), decDeg: decP,
-      parallaxMas: 1000 / distPc, pmraMasyr, pmdecMasyr, epoch: sameEpoch(1991.25),
+      parallaxMas: 1000 / distPc, pmraMasyr, pmdecMasyr, year: 1991.25,
     });
     const secondary = measured({ raDeg: raP + 5.0 / (3600.0 * cosd), decDeg: decP, parallaxMas: 1000 / distPc, pmraMasyr, pmdecMasyr });
     const p = place(primary, placed(10)).position!;
     const s = place(secondary, placed(10)).position!;
     expect(Math.abs(Math.hypot(s.xPc - p.xPc, s.yPc - p.yPc, s.zPc - p.zPc) * AU_PER_PC - 500)).toBeLessThan(1);
-    const stale = unitVectorFromRaDec(primary.raDeg, primary.decDeg);
+    const stale = unitVectorFromRaDec(primary.position.raDeg, primary.position.decDeg);
     expect(Math.hypot(s.xPc - stale.x * distPc, s.yPc - stale.y * distPc, s.zPc - stale.z * distPc) * AU_PER_PC).toBeGreaterThan(8000);
   });
 });

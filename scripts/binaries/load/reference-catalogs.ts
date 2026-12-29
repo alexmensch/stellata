@@ -156,6 +156,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     },
     gliese: byDesignation.gliese,
     simbadValues: byDesignation.simbadValues,
+    excludedGaiaFits: new Set(inputs.astrometryExclusions.keys()),
   };
   const manifest = inputs.manifest.kind === 'withheld' ? WITHHELD_MANIFEST : buildManifestIndex(inputs.manifest.records, values);
 
@@ -169,6 +170,8 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
+    manifestMotions: manifest.motionless,
+    manifestHips: manifest.hips,
     values,
     tycToGaia: inputs.tycToGaia,
     srcToNss: inputs.nss,

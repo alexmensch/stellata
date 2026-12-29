@@ -290,7 +290,7 @@ describe('the shipped tiers read off a placed row', () => {
     key: 'spine:5',
     parallax: { via: 'gaia_dr3_inversion', value: { mas: 2, errMas: 0.1 }, evidence: [GAIA], refusals: [] },
     direction: { via: 'gaia_2p', value: { ...SOLUTION, velVia: 'zero' }, evidence: [GAIA], refusals: [] },
-    pmRescue: { via: 'tycho2', value: { pmRaMasyr: 1, pmDecMasyr: 1 }, evidence: [], refusals: [] },
+    pmRescue: { via: 'tycho2', value: movingAt(0, 0, 2016, [1, 1]).motion, evidence: [], refusals: [] },
     bailerJones: { kind: 'override', ref: BJ },
     lmc: 'outside_cone',
     rv: {

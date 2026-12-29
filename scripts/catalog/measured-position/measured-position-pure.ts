@@ -29,6 +29,7 @@ export const carriedTo = (position: MovingPosition, epoch: number): UnitVector =
 /** A position asked for at an epoch. `no-motion` hands back where the star was measured, under a name that says so. */
 export type PositionAt =
   | { readonly kind: 'carried'; readonly direction: UnitVector; readonly addedErrorArcsec: number | null }
+  | { readonly kind: 'own-epoch'; readonly direction: UnitVector }
   | { readonly kind: 'no-motion'; readonly measuredDirection: UnitVector };
 
 export const sameEpoch = (year: number): PositionEpoch => ({ ra: year, dec: year });
@@ -49,26 +50,27 @@ export function addedErrorArcsec({ epoch, motion }: MeasuredPosition, toEpoch: n
   return ra === null || dec === null ? null : Math.hypot(ra, dec);
 }
 
-/** A position asked for at its own epoch needs no motion, so it is `carried` with no error added. */
 export function positionAt(position: MeasuredPosition, epoch: number): PositionAt {
   if (isMoving(position)) return { kind: 'carried', direction: carriedTo(position, epoch), addedErrorArcsec: addedErrorArcsec(position, epoch) };
   const measuredDirection = unitVectorFromRaDec(position.raDeg, position.decDeg);
   return position.epoch.ra === epoch && position.epoch.dec === epoch
-    ? { kind: 'carried', direction: measuredDirection, addedErrorArcsec: 0 }
+    ? { kind: 'own-epoch', direction: measuredDirection }
     : { kind: 'no-motion', measuredDirection };
 }
 
 /** Where a star is taken to be at an epoch, and the rule that put it there: README.md#a-star-with-no-motion. */
 export interface Placed {
   readonly direction: UnitVector;
-  readonly by: 'motion' | 'held_where_measured';
+  readonly by: 'motion' | 'own_epoch' | 'held_where_measured';
 }
 
 /** The rule for a position nothing can carry: README.md#a-star-with-no-motion. */
 export function heldWhereMeasured(at: PositionAt): Placed {
-  return at.kind === 'carried'
-    ? { direction: at.direction, by: 'motion' }
-    : { direction: at.measuredDirection, by: 'held_where_measured' };
+  switch (at.kind) {
+    case 'carried': return { direction: at.direction, by: 'motion' };
+    case 'own-epoch': return { direction: at.direction, by: 'own_epoch' };
+    case 'no-motion': return { direction: at.measuredDirection, by: 'held_where_measured' };
+  }
 }
 
 /** A position's one epoch; a row measured per coordinate has none to be held at. */

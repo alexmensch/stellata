@@ -223,7 +223,7 @@ export function nearAnyReading(readings: HipReadings, source: MeasuredPosition):
 }
 
 /** Every HIP's placed source; one with no motion of its own only where every other reading names it too. */
-export function placedSources(sources: ReadonlyMap<string, MeasuredPosition>, readings: HipReadings): Map<number, PlacedSource> {
+export function placedSources(sources: Iterable<readonly [string, MeasuredPosition]>, readings: HipReadings): Map<number, PlacedSource> {
   const moving = new Map<number, PlacedSource[]>();
   const motionless = new Map<number, PlacedSource[]>();
   const byReading = new Map<OtherReading, PlacedSource[]>();

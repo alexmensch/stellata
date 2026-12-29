@@ -14,13 +14,15 @@ import { properMotionVia, resolvePmRescue, type PmRescueResolution } from './pm-
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
 } from './radial-velocity/radial-velocity';
-import { carryingMotion, type CarryingMotion, type MeasuredPosition } from '../measured-position/measured-position-pure';
+import type { CarryingMotion, MeasuredPosition } from '../measured-position/measured-position-pure';
 import { NO_MOTION, speedBand, velocityPcPerYr, type SpeedBand, type StarMotion, type VelocityVia } from './velocity';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 
 export interface ProperMotionSources {
   readonly directions: DirectionLookups;
   readonly gliese: GlieseIndex;
+  /** Sources whose Gaia fit is curated out: a motion citing any Gaia release is refused for them too. */
+  readonly excludedGaiaFits: ReadonlySet<string>;
 }
 
 declare const settledHere: unique symbol;
@@ -45,12 +47,12 @@ export function positionOnMotion(position: MeasuredPosition, { motion }: Resolve
   return { ...position, motion };
 }
 
-/** `gaiaFitExcluded`: the star's Gaia fit is curated out, so a motion citing any Gaia release is not read either. */
 export function resolveProperMotion(
-  direction: DirectionSolution, { tyc, gl }: Pick<SimbadRecordKeys, 'tyc' | 'gl'>, gaia: GaiaAstrometryRow | null,
-  simbad: SimbadValueRow | null, { directions, gliese }: ProperMotionSources, gaiaFitExcluded = false,
+  direction: DirectionSolution, { sourceId, tyc, gl }: Pick<SimbadRecordKeys, 'sourceId' | 'tyc' | 'gl'>, gaia: GaiaAstrometryRow | null,
+  simbad: SimbadValueRow | null, { directions, gliese, excludedGaiaFits }: ProperMotionSources,
 ): ResolvedProperMotion {
   if (direction.position.motion !== null) return settled(null, direction.position.motion);
+  const gaiaFitExcluded = sourceId !== null && excludedGaiaFits.has(sourceId);
   const cited = (pm: CitedProperMotion | null | undefined): CitedProperMotion | null =>
     (pm === null || pm === undefined || (gaiaFitExcluded && isGaiaCatalogueBibcode(pm.bibcode)) ? null : pm);
   const rescue = resolvePmRescue({
@@ -60,7 +62,7 @@ export function resolveProperMotion(
     simbad: cited(simbad?.astrometry?.pm),
     gaia,
   });
-  return settled(rescue, rescue.via === 'none' ? null : carryingMotion(rescue.value.pmRaMasyr, rescue.value.pmDecMasyr));
+  return settled(rescue, rescue.via === 'none' ? null : rescue.value);
 }
 
 /** `rejected`: a radial term past the sanity ceiling alone, dropped so the

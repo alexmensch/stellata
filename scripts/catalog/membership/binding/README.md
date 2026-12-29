@@ -107,9 +107,9 @@ it measured sits at 0.02″. A cross-match picks one of a close pair, often the
 companion, and where it does the HIP, its names and its distance ship on the
 wrong star while the right one ships as an unnamed magnitude-term row.
 
-- **The magnitude gate still applies.** <!-- count:membership-manifest/membership.binding.placement-refused -->3<!-- /count --> HIPs name a source more
+- **The magnitude gate still applies.** <!-- count:membership-manifest/membership.binding.position-placement-refused -->3<!-- /count --> HIPs name a source more
   than a magnitude fainter than their printed V and stay where the rest of the
-  derivation puts them (`binding.placement-refused`): 99 Her (HIP 88745), whose
+  derivation puts them (`binding.position-placement-refused`): 99 Her (HIP 88745), whose
   HIP2 position sits nearer its V 8.4 companion.
 - **SIMBAD's letters do not**, being curated: the source is the row's
   `measuredSource`, which the sibling arm never refuses
@@ -117,8 +117,8 @@ wrong star while the right one ships as an unnamed magnitude-term row.
 - **Nothing contests it.** Evidence chose the winner, not precedence, so a
   passing runner-up neither queues the row nor needs a disposition.
 
-A row it binds to anything but precedence's own choice is `binding.placed`,
-with `binding.placement` recording the source, its separation and the source
+A row it binds to anything but precedence's own choice is `binding.position-placed`,
+with `binding.position-placement` recording the source, its separation and the source
 precedence would have bound (`over`, absent where it bound none). Its class is
 `position_witnessed` where no catalogue link proposed the source. The rule
 reads no binaries output; `/scripts/binaries/build-binaries.test.ts` pins the
@@ -195,7 +195,7 @@ the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
 Hipparcos resolved that star rather than measuring the system as one entry,
 so the sibling arm does not refuse that candidate (`measuredSource`,
-`binding.sibling-overruled`), on the record side or the overlay's. HIP 19464 is
+`binding.sibling-overruled-by-position`), on the record side or the overlay's. HIP 19464 is
 the shape: SIMBAD files the HIP on HD 283432's system object and letters the
 HIP's star B, which lands 0.010″ from HIP2's position against A's 1.58″; 36 Oph
 is the other shape, SIMBAD filing HIP 84405 under A while B's source lands
@@ -260,18 +260,18 @@ light, so SIMBAD's objects carry no Gaia id, Gaia's HIP cross-match has no row
 for it, and the derivation reached nothing. Its Gaia source, G 4.41 against
 V 4.53, came back through the magnitude term as a second, unnamed record of
 the same star. 211 HIPs sat within 1″ of a floor source while binding none;
-<!-- count:membership-manifest/membership.binding.position-bound -->27<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-bound -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
+<!-- count:membership-manifest/membership.binding.position-nearest -->27<!-- /count --> spine rows and <!-- count:membership-manifest/membership.addition-binding.position-nearest -->2<!-- /count --> additions now bind by position, <!-- count:membership-manifest/membership.binding.position-disputed -->1<!-- /count --> more
 queued as disputed, and the rest bind the one their position names
 ([above](#the-star-a-hips-position-names)). Where every candidate has
 refused, or there was none, and neither witness above binds — nor has the
 identity witness named a source its position does not confirm, which keeps
 that rule's outcome (no source, queued where the source is a magnitude-term
-row) — HIP2 carried
-forward to the source's epoch by its own proper motion is held against the
-floor's kept sources (`magnitude-term/`'s `keptNearHip`), and one within
-1″ binds ([A HIP against the floor's sources](../positional-witness/README.md#a-hip-against-the-floors-sources)).
-The class is `position_witnessed`, the code `binding.position-bound`, and
-`binding.position-witness` records the source, its separation, its G beside
+row) — HIP2's
+position is held against the floor's kept sources (`magnitude-term/`'s
+`keptNearHip`), each pair met where its combined carried error is smallest, and
+one within 1″ binds ([A HIP against the floor's sources](../positional-witness/README.md#a-hip-against-the-floors-sources)).
+The class is `position_witnessed`, the code `binding.position-nearest`, and
+`binding.position-nearest-witness` records the source, its separation, its G beside
 the printed V and how many other floor sources sat as close
 (`addition-binding.*` on an addition). A refused candidate the position names
 comes off the refusals and keeps its `via`; otherwise `via` is empty.

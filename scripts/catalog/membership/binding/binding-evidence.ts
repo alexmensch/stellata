@@ -12,7 +12,7 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
-import { isMoving } from '../../measured-position/measured-position-pure';
+import { isMoving, type MeasuredPosition } from '../../measured-position/measured-position-pure';
 import { gaiaPosition, hip2Position } from '../../measured-position/source-positions-pure';
 import { placedSources, type HipReadings } from '../positional-witness/positional-witness-pure';
 
@@ -38,6 +38,11 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
+/** Built one at a time: a map of them beside the rows is 132 MiB in a step near its heap cap. */
+function* gaiaPositions(rows: ReadonlyMap<string, GaiaAstrometryRow>): Generator<[string, MeasuredPosition]> {
+  for (const [sourceId, row] of rows) yield [sourceId, gaiaPosition(row)];
+}
+
 /** HIP2's J1991.25 positions, Gaia's, Gaia's HIP cross-match, and the source each HIP's position names. */
 export function measuredPositions(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
@@ -45,8 +50,7 @@ export function measuredPositions(
   readings: HipReadings,
   hipToSource: ReadonlyMap<number, string>,
 ): MeasuredPositions {
-  const sources = new Map([...gaiaAstrometry].map(([sourceId, row]) => [sourceId, gaiaPosition(row)]));
-  const placed = placedSources(sources, readings);
+  const placed = placedSources(gaiaPositions(gaiaAstrometry), readings);
   return {
     placed: (hip) => placed.get(hip) ?? null,
     hipparcos: (hip) => {
@@ -55,8 +59,9 @@ export function measuredPositions(
     },
     hipCrossMatch: (hip) => hipToSource.get(hip) ?? null,
     gaia: (sourceId) => {
-      const source = sources.get(sourceId);
-      return source !== undefined && isMoving(source) ? source : null;
+      const row = gaiaAstrometry.get(sourceId);
+      const source = row === undefined ? null : gaiaPosition(row);
+      return source !== null && isMoving(source) ? source : null;
     },
   };
 }

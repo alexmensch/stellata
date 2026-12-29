@@ -294,6 +294,8 @@ export interface ReadStarsOptions {
    *  values keyed on the record's own `gl` — the V cascade's tier below
    *  Tycho-2, and the only one reaching the GJ-only cohort. Absent parks those rows. */
   gliese?: GlieseIndex;
+  /** Sources whose Gaia fit is curated out (`ASTROMETRY_EXCLUSIONS`), which the proper-motion rule refuses. */
+  excludedGaiaFits?: ReadonlySet<string>;
   /** Anchor-grade parallaxes of each record's own bound siblings — the
    *  cascade's tier below SIMBAD. Absent parks the rows it would have
    *  rescued. */
@@ -345,6 +347,7 @@ export function rowResolver({
   hipVMag = new Map(),
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
+  excludedGaiaFits = new Set(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
   closestCompanionArcsec = new Map(),
@@ -454,13 +457,9 @@ export function rowResolver({
     }
     const dirRes = direction.value;
 
-    // The direction tier supplies the PM wherever its own solution carries
-    // one. Where it does not — the 2p Gaia cohort, Tycho-2's rows with no mean
-    // solution — the tangential term re-keys on the record's own designations
-    // rather than shipping static. See ../distance/README.md#the-proper-motion-rescue-cascade.
     const origin = plxRes.via === 'curated' ? plxRes.value : null;
     const pm: ResolvedProperMotion = origin === null
-      ? resolveProperMotion(dirRes, simbadKeys, gaiaRow, simbadRow, { directions, gliese })
+      ? resolveProperMotion(dirRes, simbadKeys, gaiaRow, simbadRow, { directions, gliese, excludedGaiaFits })
       : motionAsCurated(dirRes);
 
     const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
@@ -486,8 +485,6 @@ export function rowResolver({
       ? origin.absoluteVMagnitude
       : absoluteMagnitude(vRes.value.vMag, dist);
 
-    // Must follow the PM rescue: the position advances on the motion the row
-    // ends up carrying, which is the rescue's wherever the tier states none.
     const { direction: dir } = heldWhereMeasured(positionAt(positionOnMotion(dirRes.position, pm), CATALOG_SCENE_EPOCH));
     const x = dir.x * dist;
     const y = dir.y * dist;

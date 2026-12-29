@@ -22,8 +22,10 @@ describe('positionAt', () => {
     expect(heldWhereMeasured(at)).toEqual({ direction: unitVectorFromRaDec(10, 5), by: 'held_where_measured' });
   });
 
-  it('needs no motion at the position\'s own epoch', () => {
-    expect(positionAt(stillAt(10, 5, 2016), 2016)).toEqual({ kind: 'carried', direction: unitVectorFromRaDec(10, 5), addedErrorArcsec: 0 });
+  it('answers own-epoch, neither carried nor held, where nothing had to move', () => {
+    const at = positionAt(stillAt(10, 5, 2016), 2016);
+    expect(at).toEqual({ kind: 'own-epoch', direction: unitVectorFromRaDec(10, 5) });
+    expect(heldWhereMeasured(at).by).toBe('own_epoch');
   });
 
   it('is no-motion where only one coordinate was measured at the epoch asked for', () => {

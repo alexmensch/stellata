@@ -9,6 +9,9 @@ import type { GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
 import type { Tycho2Row } from '../../tycho2-parse';
 import type { CitedProperMotion } from '../../cited-proper-motion';
 import type { GlieseProperMotion } from '../../gliese-astrometry-pure';
+import type { ProperMotion } from '../../../../src/astro-core/equatorial-basis';
+import type { CarryingMotion } from '../../measured-position/measured-position-pure';
+import { tycho2Motion } from '../../measured-position/source-positions-pure';
 import type { CascadeResult, CascadeRefusal, UniformValues } from '../../cascade-result';
 
 export const PM_RESCUE_VIA_VALUES = [
@@ -50,7 +53,7 @@ export type PmRescueRefusal = CascadeRefusal<'cns5' | 'simbad', 'gaia_release'>;
 
 /** mas/yr, μ_α* cos δ-applied. */
 export type PmRescueResolution = CascadeResult<
-  UniformValues<PmRescueVia, { pmRaMasyr: number; pmDecMasyr: number }>,
+  UniformValues<PmRescueVia, CarryingMotion>,
   PmRescueRefusal
 >;
 
@@ -78,19 +81,15 @@ export function properMotionVia({ velVia }: Pick<DirectionSolution, 'velVia'>, r
   return rescue === null ? velVia : VELOCITY_VIA_BY_PM_RESCUE[rescue.via];
 }
 
+const withoutErrors = ({ pmRaMasyr, pmDecMasyr }: ProperMotion): CarryingMotion => ({ pmRaMasyr, pmDecMasyr, pmRaErrorMasyr: null, pmDecErrorMasyr: null });
+
 /** See README.md#what-reaches-it-and-where-it-goes. */
 export function resolvePmRescue(
   { tycho2, cns5, gliese, simbad, gaia }: PmRescueSources,
 ): PmRescueResolution {
   const refusals: PmRescueRefusal[] = [];
-  if (tycho2 !== null && tycho2.pmRaMasyr !== null && tycho2.pmDecMasyr !== null) {
-    return {
-      via: 'tycho2',
-      value: { pmRaMasyr: tycho2.pmRaMasyr, pmDecMasyr: tycho2.pmDecMasyr },
-      evidence: [tycho2.ref],
-      refusals,
-    };
-  }
+  const fromTycho2 = tycho2 === null ? null : tycho2Motion(tycho2);
+  if (tycho2 !== null && fromTycho2 !== null) return { via: 'tycho2', value: fromTycho2, evidence: [tycho2.ref], refusals };
   const refused = gaiaRefusals(gaia);
   const courier = (via: 'cns5' | 'simbad', cited: CitedProperMotion | null): PmRescueResolution | null => {
     if (cited === null) return null;
@@ -99,13 +98,13 @@ export function resolvePmRescue(
       refusals.push({ tier: via, reason: publication, ref: cited.ref });
       return null;
     }
-    return { via, value: { pmRaMasyr: cited.pmRaMasyr, pmDecMasyr: cited.pmDecMasyr }, evidence: [cited.ref], refusals };
+    return { via, value: withoutErrors(cited), evidence: [cited.ref], refusals };
   };
   const fromCns5 = courier('cns5', cns5);
   if (fromCns5 !== null) return fromCns5;
   if (gliese !== null) {
     return {
-      via: 'gliese', value: { pmRaMasyr: gliese.pmRaMasyr, pmDecMasyr: gliese.pmDecMasyr }, evidence: [gliese.ref], refusals,
+      via: 'gliese', value: withoutErrors(gliese), evidence: [gliese.ref], refusals,
     };
   }
   return courier('simbad', simbad) ?? { via: 'none', refusals };

@@ -159,10 +159,14 @@ motion; `resolveProperMotion` settles the motion the star ends up on.
 <a id="one-motion-per-star"></a>**One motion per star, made in one place.** A
 star's position and its velocity read one motion, and so do the binaries
 pipeline's matches: a Gaia source with no motion of its own is matched on the
-motion its star ships with. `resolveProperMotion` (`space-motion.ts`) is the
-only function that can make a `ResolvedProperMotion`, whose type carries a key
-no other module can write, and `positionOnMotion` puts a position on nothing
-else, so a second rule choosing a motion does not compile. The one input that
+motion its star ships with. `resolveProperMotion` (`space-motion.ts`) and, for a curated record, `motionAsCurated` are
+the only makers of a `ResolvedProperMotion`, whose type carries a key no other
+module can write. `positionOnMotion` takes nothing else, and the record walk,
+Stage 3's `MeasuredAstrometry.position`, the manifest stars and
+`motionlessSources` all put their positions on a motion through it. A
+`MeasuredPosition` can still be built with any motion by hand, as each source's
+own is; `tests/source-ranking.test.ts` lists every module that reads two
+sources' motions. The one input that
 can differ is the companion separation: the catalogue and Stage 3 know it,
 Stage 2 runs before any pair is bound and does not, so it matches the stars
 [the close-companion gate](#the-close-companion-gate) moves to HIP2's motion

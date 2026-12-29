@@ -53,7 +53,7 @@ export interface LineageCounts {
 export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedCounts<number> {
   const s1 = stage1Counts(r.reference);
   const {
-    star_of_other_letter_rejected, hip_hipparcos_letter_unconfirmed, ...bindingIntegrity
+    star_of_other_letter_rejected, position_held_where_measured, hip_hipparcos_letter_unconfirmed, ...bindingIntegrity
   } = lineage.resolve;
   const s3 = stage3Counts(r.reference, r.astrometry);
   const stages = filed({
@@ -72,6 +72,7 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
     resolve: {
       blank_components_rescued: s1.blank_components_rescued,
       star_of_other_letter_rejected,
+      position_held_where_measured,
       hip_hipparcos_letter_unconfirmed,
       athyg_match_sibling_claimed_rejected: s3.athyg_match_sibling_claimed_rejected,
       decomposing_pairs: s3.decomposing_pairs,

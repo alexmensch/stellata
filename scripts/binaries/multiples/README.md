@@ -217,7 +217,7 @@ anchor_sep_arcsec, anchor_pa_deg, anchor_comp, mag_pri, mag_sec
 
 `x_pc/y_pc/z_pc` are emitted at the **J2016.0** scene epoch:
 `sceneDirection` PM-propagates each component's direction from its native
-epoch (`MeasuredAstrometry.epoch`, [per source](/scripts/catalog/measured-position/README.md#the-epoch-each-source-states))
+epoch (`MeasuredAstrometry.position`, [per source](/scripts/catalog/measured-position/README.md#the-epoch-each-source-states))
 to `CATALOG_SCENE_EPOCH` through `positionAt`
 (`/scripts/catalog/measured-position/`), as the record walk advances its
 own, so a pair and its catalogue record cannot disagree on where a

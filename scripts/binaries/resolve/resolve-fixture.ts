@@ -82,10 +82,11 @@ export function indices(over: {
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
+    manifestMotions: new Map(), manifestHips: new Set(over.hipToManifestGaia?.keys()),
     manifestDesignations: { bySource: over.manifestDesignations?.bySource ?? new Map(), byHip: over.manifestDesignations?.byHip ?? new Map() },
     values: {
       directions: { gaiaAstrometry: srcToAstrometry, hip2, nss: nssOrigins(srcToNss), tycho2, cns5: over.cns5 ?? new Map() },
-      gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(),
+      gliese, simbadValues: over.simbadValues ?? emptySimbadValueIndex(), excludedGaiaFits: over.excludedSources ?? new Set(),
     },
     tycToGaia: new Map(),
     srcToNss,

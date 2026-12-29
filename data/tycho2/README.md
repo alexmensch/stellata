@@ -200,8 +200,8 @@ republish; a re-pull is warranted only when the request set moves.
 ## Consumed by
 
 - `scripts/catalog/tycho2-parse.ts` → the direction, PM and V cascades'
-  `tycho2` tier, on **3,688** direction rows (1,172 placed from the observed
-  J1991.25 cell, 28 on a photocentre) and **3,794** V rows. It is the bulk of
+  `tycho2` tier, on <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> direction rows placed from the mean solution, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> from
+  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and **3,794** V rows. It is the bulk of
   the no-Gaia astrometry cohort, not all of it: **4** rows route CNS5 on a GJ
   number and **222** route SIMBAD, the latter including the `TYC3>1`
   components Tycho-2 merged into their pair, which carry a TYC that reaches no

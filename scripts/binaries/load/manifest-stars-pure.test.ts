@@ -16,7 +16,7 @@ const record = (over: { hip?: number | null; tyc?: string | null; gaiaSourceId?:
 
 const sources = (over: Partial<DirectionLookups> = {}): StarSources => ({
   directions: { gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map(), ...over },
-  gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(),
+  gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex(), excludedGaiaFits: new Set(),
 });
 
 
@@ -69,6 +69,7 @@ describe('buildManifestIndex', () => {
     }));
     expect(angularSeparationArcsec(idx.stars[0].readings[0], unitVectorFromRaDec(100, 0))).toBeCloseTo(16, 5);
     expect(idx.stars[0].placedBy).toBe('motion');
+    expect(idx.motionless.get('11')?.motion).toMatchObject({ pmRaMasyr: 1000 });
   });
 
   it('keys each record\'s TYC and GJ on its source and on its HIP, and leaves out one carrying neither', () => {

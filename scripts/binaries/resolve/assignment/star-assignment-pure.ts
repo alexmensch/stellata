@@ -7,7 +7,7 @@ import type { SimbadWdsXid } from '../../load/simbad-pure';
 import { groupOrb6ByPair } from '../../orbits/catalog-elements-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
 import type { Orb6Entry, WdsPair } from '../../../wds/wds-pure';
-import { POSITION_TOLERANCE_ARCSEC, hipDirection, sourceDirection } from '../identifier-position-pure';
+import { POSITION_TOLERANCE_ARCSEC, placedHipAt, placedSourceAt } from '../identifier-position-pure';
 import { referenceByGeometry } from './hipparcos-reference-pure';
 import { holdsAsOwn, primaryLetter } from './letters-pure';
 import {
@@ -95,7 +95,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     }
   }
   const sourceOwnerIn = (geo: SystemGeometry, wdsId: string, source: string, crowded: ReadonlySet<string>): Ownership => {
-    const pos = positionVerdict(sourceDirection(source, indices), geo, 'gaia');
+    const pos = positionVerdict(placedSourceAt(source, indices)?.direction ?? null, geo, 'gaia');
     const alone = pos.kind !== 'none' && !crowded.has(blendOf(geo, pos.letter, 'gaia'));
     if (pos.kind === 'letter' && !pos.unsplit && alone) return owned(pos.letter, 'position');
     const simbad = simbadLine(simbadBySource.get(`${wdsId}\t${source}`) ?? []);
@@ -105,7 +105,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   };
 
   const measuredStars = [...indices.srcToAstrometry].map(([source, measuredAt]) => ({
-    source, measuredAt, at: raDecFromUnitVector(sourceDirection(source, indices)!),
+    source, measuredAt, at: raDecFromUnitVector(placedSourceAt(source, indices)!.direction),
   }));
   const starBySource = new Map(measuredStars.map((s) => [s.source, s]));
   const starsNear = neighbourSearch(measuredStars);
@@ -144,7 +144,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
 
   /** How many of the system's SIMBAD-listed HIPs sit on one blend group: two entries there are two stars Hipparcos told apart. */
   const entriesOn = (wdsId: string, geo: SystemGeometry, group: string): number => [...(simbadHips.get(wdsId) ?? [])].filter((hip) => {
-    const pos = positionVerdict(hipDirection(hip, indices), geo, 'hip');
+    const pos = positionVerdict(placedHipAt(hip, indices)?.direction ?? null, geo, 'hip');
     return pos.kind !== 'none' && blendOf(geo, pos.letter, 'hip') === group;
   }).length;
 
@@ -152,7 +152,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
     const geo = geometryOf(wdsId);
     const ref = indices.hipparcosReference.get(hip);
     const tight = ref?.match !== null && ref?.match !== undefined && ref.match.arcsec < HIPPARCOS_MATCH_ARCSEC;
-    const pos = positionVerdict(tight ? sourceDirection(ref!.match!.source, indices) ?? hipDirection(hip, indices) : hipDirection(hip, indices), geo, 'hip');
+    const pos = positionVerdict(((tight ? placedSourceAt(ref!.match!.source, indices) : null) ?? placedHipAt(hip, indices))?.direction ?? null, geo, 'hip');
     if (ref !== undefined) {
       if (pos.kind === 'letter') {
         return holdsAsOwn(ref.letter, pos.letter) ? owned(pos.letter, 'hipparcos_reference') : owned(pos.letter, 'position');

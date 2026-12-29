@@ -12,8 +12,8 @@ import { keptRadialVelocity, ownMotionFrom, positionOnMotion, resolveProperMotio
 import { KM_S_TO_PC_YR, NO_MOTION, VELOCITY_SANITY_CEILING_KM_S } from './velocity';
 
 const DIRECTIONS: DirectionLookups = { gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(), cns5: new Map() };
-const SOURCES = { directions: DIRECTIONS, gliese: emptyGlieseIndex() };
-const NO_KEYS = { tyc: null, gl: null };
+const SOURCES = { directions: DIRECTIONS, gliese: emptyGlieseIndex(), excludedGaiaFits: new Set<string>() };
+const NO_KEYS = { sourceId: null, tyc: null, gl: null };
 const solution = (over: Partial<DirectionSolution> = {}): DirectionSolution => ({
   position: movingAt(0, 0, 2016, [100, 0]), velVia: 'gaia_pm', ...over,
 });
@@ -31,16 +31,16 @@ describe('space motion', () => {
   });
 
   it('carries any position of the star on the one motion it settles on', () => {
-    const tycho2 = new Map([['1-1-1', tycho2Row('1-1-1', { pmRaMasyr: 30, pmDecMasyr: -40 })]]);
-    const pm = resolveProperMotion(MOTIONLESS, { tyc: '1-1-1', gl: null }, null, null, { ...SOURCES, directions: { ...DIRECTIONS, tycho2 } });
-    expect(pm).toMatchObject({ rescue: { via: 'tycho2' }, motion: { pmRaMasyr: 30, pmDecMasyr: -40 } });
+    const tycho2 = new Map([['1-1-1', tycho2Row('1-1-1', { pmRaMasyr: 30, pmDecMasyr: -40, pmRaErrorMasyr: 6.3, pmDecErrorMasyr: 5.8 })]]);
+    const pm = resolveProperMotion(MOTIONLESS, { ...NO_KEYS, tyc: '1-1-1' }, null, null, { ...SOURCES, directions: { ...DIRECTIONS, tycho2 } });
+    expect(pm).toMatchObject({ rescue: { via: 'tycho2' }, motion: { pmRaMasyr: 30, pmDecMasyr: -40, pmRaErrorMasyr: 6.3, pmDecErrorMasyr: 5.8 } });
     expect(positionOnMotion(stillAt(5, 6, 2016), pm)).toMatchObject({ raDeg: 5, decDeg: 6, motion: pm.motion });
   });
 
   it('reads no motion citing a Gaia release for a star whose Gaia fit is excluded', () => {
     const ref = sourceRowRef(SIMBAD_VALUES, 1);
     const simbad = { astrometry: { pm: { pmRaMasyr: 1, pmDecMasyr: 2, bibcode: '2020yCat.1350....0G', ref } } } as unknown as Parameters<typeof resolveProperMotion>[3];
-    const motion = (excluded: boolean) => resolveProperMotion(MOTIONLESS, NO_KEYS, null, simbad, SOURCES, excluded).motion;
+    const motion = (excluded: boolean) => resolveProperMotion(MOTIONLESS, { ...NO_KEYS, sourceId: '9' }, null, simbad, { ...SOURCES, excludedGaiaFits: new Set(excluded ? ['9'] : []) }).motion;
     expect(motion(false)).toMatchObject({ pmRaMasyr: 1 });
     expect(motion(true)).toBeNull();
   });
@@ -63,7 +63,7 @@ describe('space motion', () => {
     const ownMotion = ownMotionFrom({
       ...SOURCES, directions: { ...DIRECTIONS, gaiaAstrometry }, simbadValues: emptySimbadValueIndex(), closestCompanionArcsec: new Map(),
     });
-    const of = (sourceId: string, distPc = 10) => ownMotion({ sourceId, hip: null, ...NO_KEYS }, distPc);
+    const of = (sourceId: string, distPc = 10) => ownMotion({ ...NO_KEYS, hip: null, sourceId }, distPc);
     expect(of('1')!.motion.y / KM_S_TO_PC_YR).toBeCloseTo(4.74, 2);
     expect(of('1')).toMatchObject({ motion: { kind: 'measured' }, via: 'gaia_pm', evidence: [{ row: '0' }] });
     expect([of('2'), of('3'), of('1', 10_000)]).toEqual([null, null, null]);

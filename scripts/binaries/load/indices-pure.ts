@@ -10,7 +10,7 @@ import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
-import type { ManifestDesignations, ManifestHds } from './manifest-stars-pure';
+import type { ManifestDesignations, ManifestHds, ManifestIndex } from './manifest-stars-pure';
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
 import { resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
 import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
@@ -124,6 +124,9 @@ export interface IndexInputs {
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
+  readonly manifestMotions: ManifestIndex['motionless'];
+  /** Every HIP a manifest record carries: a cross-walk naming another source for one is not that star's. */
+  readonly manifestHips: ManifestIndex['hips'];
   /** Over the same `hip2`, `srcToNss` and `srcToAstrometry`: `starSources`. */
   readonly values: StarSources;
   readonly tycToGaia: TycSources;
@@ -142,16 +145,12 @@ export function nssOrigins(srcToNss: ReadonlyMap<string, NssOrbitRow>): Directio
 }
 
 /** README.md#the-motion-of-a-motionless-source */
-function starMotions(
-  { srcToAstrometry, hipToManifestGaia, manifestDesignations, values }: IndexInputs, srcToHip: ReadonlyMap<string, number>,
-): ReadonlyMap<string, ResolvedProperMotion> {
-  const manifestHip = new Map([...hipToManifestGaia].map(([hip, sourceId]) => [sourceId, hip]));
-  const out = new Map<string, ResolvedProperMotion>();
+function starMotions({ srcToAstrometry, manifestMotions, manifestHips, values }: IndexInputs, srcToHip: ReadonlyMap<string, number>): ReadonlyMap<string, ResolvedProperMotion> {
+  const out = new Map(manifestMotions);
   for (const [sourceId, row] of srcToAstrometry) {
-    if (gaiaPosition(row).motion !== null) continue;
-    const star = resolveStar({
-      sourceId, hip: manifestHip.get(sourceId) ?? srcToHip.get(sourceId) ?? null, ...(manifestDesignations.bySource.get(sourceId) ?? { tyc: null, gl: null }),
-    }, null, values);
+    if (out.has(sourceId) || gaiaPosition(row).motion !== null) continue;
+    const hip = srcToHip.get(sourceId) ?? null;
+    const star = resolveStar({ sourceId, hip: hip !== null && manifestHips.has(hip) ? null : hip, tyc: null, gl: null }, null, values);
     if (star === null) throw new Error(`Gaia DR3 ${sourceId}: in the astrometry map, yet no tier places its star`);
     out.set(sourceId, star.pm);
   }

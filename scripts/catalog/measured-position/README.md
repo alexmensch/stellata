@@ -26,10 +26,11 @@ scripts/catalog/measured-position/
 ## Asking for a position at an epoch
 
 `positionAt` answers `carried`, with the direction and the error the carry
-adds (the motion's standard error over the years), or `no-motion`, with the
-place under the name `measuredDirection`. A caller cannot read a direction
-without matching on which it got. A position asked for at its own epoch is
-`carried` whatever its motion: nothing had to move. `addedErrorArcsec` is null
+adds (the motion's standard error over the years); `own-epoch`, for a position
+with no motion asked for at the epoch it was measured at; or `no-motion`, with
+the place under the name `measuredDirection`. A caller cannot read a direction
+without matching on which it got, or taking it through `heldWhereMeasured`,
+which says which in `Placed.by`. `addedErrorArcsec` is null
 where the source states no motion error (CNS5, SIMBAD and V/70A, as parsed).
 
 The primitive underneath, astro-core's `directionAtEpoch`, takes a motion with
@@ -42,7 +43,7 @@ Three rules decide a star whose own source states no motion, in this order:
 | Rule | Where | What it does |
 |---|---|---|
 | **Borrowed** | `resolveProperMotion` (`../distance/space-motion.ts`) | The star is carried on the first motion another catalogue states for it, the one it ships with ([One motion per star](../distance/README.md#one-motion-per-star)). |
-| **Held** | `heldWhereMeasured` | No catalogue states one: the place is used where it was measured, tagged `held_where_measured`. |
+| **Held** | `heldWhereMeasured` | No catalogue states one: the place is used where it was measured. Recorded: `resolve.position.held-where-measured` per component Stage 2 bound on such a source, `position_nopm` where the match itself did, `placement.pm-rescue.none.*` per catalogue record. |
 | **Every motion agrees** | `placedSources` (`../membership/positional-witness/`) | Which Gaia source a HIP names, only: a motionless source is named where every motion measured for the star names it ([A source with no motion](../membership/positional-witness/README.md#a-source-with-no-motion)). |
 
 Borrowing is measured on stars whose Gaia motion was hidden (2026-12-29, Gaia's

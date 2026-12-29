@@ -4,7 +4,7 @@ import { closestCompanionBySource } from '../../catalog/distance/closest-compani
 import { resolveDirection, type DirectionVia } from '../../catalog/distance/direction-cascade';
 import { resolveParallax, type ParallaxRefusal, type ParallaxTier } from '../../catalog/distance/parallax/parallax-cascade';
 import { isGaiaCatalogueBibcode } from '../../catalog/distance/gaia-distrust';
-import { resolveProperMotion } from '../../catalog/distance/space-motion';
+import { positionOnMotion, resolveProperMotion } from '../../catalog/distance/space-motion';
 import { carryingMotion, heldWhereMeasured, positionAt, sameEpoch, type MeasuredPosition } from '../../catalog/measured-position/measured-position-pure';
 import { lookupCns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
 import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
@@ -18,7 +18,7 @@ import {
   componentsOf, findOwningPair, ownGaia, pairRows, pairsByDiscoverer, valueOf, type DecomposedPair, type ResolvedComponent,
 } from '../resolve/components-pure';
 import { ATHYG_REFERENCE_EPOCH, WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
-import { unitVectorFromRaDec, type PositionEpoch, type UnitVector } from '../../../src/astro-core/equatorial-basis';
+import { unitVectorFromRaDec, type StatedProperMotion, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -35,8 +35,8 @@ export type ParallaxVia = (typeof PARALLAX_VIA)[number];
 
 export interface MeasuredAstrometry {
   readonly astrometryVia: Exclude<RoutedVia, 'unresolved'>;
-  readonly raDeg: number;
-  readonly decDeg: number;
+  /** Where its source measured it, on the motion the star ships with. */
+  readonly position: MeasuredPosition;
   /** Null exactly when `parallaxVia` is; else positive. */
   readonly parallaxMas: number | null;
   readonly parallaxErrorMas: number | null;
@@ -44,10 +44,6 @@ export interface MeasuredAstrometry {
   /** The row the parallax is read off. */
   readonly parallaxFrom: AnySourceRowRef | null;
   readonly parallaxRefusals: readonly ParallaxRefusal[];
-  readonly pmraMasyr: number | null;
-  readonly pmdecMasyr: number | null;
-  /** The position's own epoch; Stage 6 advances it to the scene epoch. */
-  readonly epoch: PositionEpoch;
   /** `position_match`: read off the star an AT-HYG match names, not one the component's own identifiers do. */
   readonly identifiedBy: 'own_identifiers' | 'position_match';
   /** The rows the values are read off. */
@@ -122,22 +118,26 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
     throw new Error(`Stage 3 parallax: ${parallax.via} answered without being offered`);
   }
 
-  const pm = resolveProperMotion(place.value, keys, gaia, simbad, { directions, gliese }, excluded);
+  const pm = resolveProperMotion(place.value, keys, gaia, simbad, indices.values);
   const measured = parallax.via === 'none' ? null : parallax;
   const [first, ...others] = place.evidence;
   return Object.freeze<MeasuredAstrometry>({
-    astrometryVia: VIA_OF_DIRECTION[place.via], raDeg: place.value.position.raDeg, decDeg: place.value.position.decDeg, epoch: place.value.position.epoch,
+    astrometryVia: VIA_OF_DIRECTION[place.via], position: positionOnMotion(place.value.position, pm),
     parallaxMas: measured?.value.mas ?? null, parallaxErrorMas: measured?.value.errMas ?? null, parallaxVia: measured?.via ?? null,
     parallaxFrom: measured?.evidence[0] ?? null,
     parallaxRefusals: parallax.refusals, identifiedBy: 'own_identifiers',
-    pmraMasyr: pm.motion?.pmRaMasyr ?? null, pmdecMasyr: pm.motion?.pmDecMasyr ?? null,
     from: distinctRefs(first, [...others, ...(measured?.evidence ?? []), ...(pm.rescue === null || pm.rescue.via === 'none' ? [] : pm.rescue.evidence)]),
   });
 }
 
+/** The motion a measured component ships on, as the binaries tests spell one. */
+export function statedMotion({ position: { motion } }: MeasuredAstrometry): StatedProperMotion | null {
+  return motion === null ? null : { pmraMasyr: motion.pmRaMasyr, pmdecMasyr: motion.pmDecMasyr };
+}
+
 /** Where a measured component stands at the scene epoch. */
-export function sceneDirection({ raDeg, decDeg, epoch, pmraMasyr, pmdecMasyr }: MeasuredAstrometry): UnitVector {
-  return heldWhereMeasured(positionAt({ raDeg, decDeg, epoch, motion: carryingMotion(pmraMasyr, pmdecMasyr) }, CATALOG_SCENE_EPOCH)).direction;
+export function sceneDirection({ position }: MeasuredAstrometry): UnitVector {
+  return heldWhereMeasured(positionAt(position, CATALOG_SCENE_EPOCH)).direction;
 }
 
 function athygPosition({ raDeg, decDeg, pmRaMasyr, pmDecMasyr }: AthygRow): MeasuredPosition {
@@ -169,9 +169,9 @@ function routeAthygStar(row: AthygRow, separationOf: (sourceId: string | null) =
 export function fromAthygPosition(row: AthygRow): MeasuredAstrometry | null {
   if (row.distPc <= 0) return null;
   return Object.freeze<MeasuredAstrometry>({
-    astrometryVia: 'athyg_position', raDeg: row.raDeg, decDeg: row.decDeg, parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
+    astrometryVia: 'athyg_position', position: athygPosition(row), parallaxMas: 1000 / row.distPc, parallaxErrorMas: null,
     parallaxVia: 'athyg_distance', parallaxFrom: row.ref, parallaxRefusals: [], identifiedBy: 'position_match',
-    pmraMasyr: row.pmRaMasyr, pmdecMasyr: row.pmDecMasyr, epoch: sameEpoch(ATHYG_REFERENCE_EPOCH), from: [row.ref],
+    from: [row.ref],
   });
 }
 
