@@ -22,7 +22,9 @@ scripts/catalog/companions/placement/
 
 Prefer the row's own xyz when its astrometry is a real per-component fit —
 Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its
-own HIP, neither shared with the anchor primary (`hasIndependentFitRoute`).
+own HIP, neither a copy nor copied by the anchor primary
+(`hasIndependentFitRoute`, by `isApartFrom`:
+[Whose star an identifier names](/scripts/binaries/identifier-stars/README.md#who-reads-it)).
 `system_inherited` reproduces the SYSTEM anchor under a different float path,
 and float residue ranges from µpc (Algol Aa↔Ab) to tens of AU (Polaris
 Aa↔Ab), so the route tag, not xyz equality, is the signal. A `gaia_2p` row's place is

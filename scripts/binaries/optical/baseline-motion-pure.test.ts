@@ -6,6 +6,7 @@ import {
   baselineDrift, CPM_SLIP_MIN_ARCSEC, MOTION_BASELINE_MIN_YR, MOTION_PM_MIN_MASYR, motionTestimony, movedApart,
   orbitalAllowance, THETA_DIFFERENCE_ERROR_RAD, weighDrift, type BaselineDrift,
 } from './baseline-motion-pure';
+import { inheritedFrom } from '../multiples-record-pure';
 import { evidence, gaiaRow, sixtyOneCyg, type Case } from './evidence-fixture';
 
 const PM = { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 };
@@ -117,6 +118,8 @@ describe('motionTestimony', () => {
     expect(ask({ pair: still({ notes: ' X  ' }) })).toBe('silent');
     expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '2' })).toBe('physical');
     expect(ask({ pair: still({ notes: ' X  ' }), primaryGaia: '1', secondaryGaia: '1' })).toBe('silent');
+    const thirdStars = { primaryGaia: '1', secondaryGaia: '3', secondaryGaiaOrigin: inheritedFrom('C', 'blend') };
+    expect(ask({ pair: still({ notes: ' X  ' }), ...thirdStars }), 'a source copied from a third star shows none (14182-2731 AD)').toBe('silent');
     const slipped = still({ notes: ' X  ', rhoFirst: 30.0, thetaFirst: 90.0, rhoLast: 10.0, thetaLast: 90.0 });
     expect(ask({ pair: slipped }), 'a rejection stands').toBe('optical');
   });

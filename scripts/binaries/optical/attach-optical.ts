@@ -10,6 +10,7 @@ import type { IdentifierIndices } from '../load/indices-pure';
 import { orbitOf, type Stage4Result } from '../orbits/attach-orbits';
 import type { PairSides, SystemReads } from '../placement/placement-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
+import { componentIdentifierStars, isApartFrom } from '../identifier-stars/identifier-stars-pure';
 import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import { subPairMotion } from './pm-budget-pure';
@@ -42,6 +43,7 @@ export function* stage5Evidence(
   stage3: Stage3Result, stage4: Stage4Result, { closerSides, readingsOf }: SystemReads, { indices, masses, rejections, wideBinaries }: Stage5Reads,
 ): Generator<PairEvidence> {
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
+  const starsOf = componentIdentifierStars(stage3.pairs, 'settled');
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
     const astrometry = stage3.astrometry.get(p)!;
@@ -55,6 +57,7 @@ export function* stage5Evidence(
       systemParallax,
       lent: lentToPair(astrometry, at),
       primaryMotion: primaryMotionOf(astrometry.primary, at.primary?.pm ?? null),
+      secondaryOnOwnSource: isApartFrom(starsOf(p.secondary, p).gaia, starsOf(p.primary, p).gaia),
       totalMassMsun: masses.get(p)!,
       subPairMotion: subPairMotion(p, bySystem.get(wdsId)!, (q) => orbitOf(stage4, q), masses, systemParallax?.parallaxMas ?? null),
       curatedRejection: rejections.has(pairRowKey(wdsId, p.pair.components)),

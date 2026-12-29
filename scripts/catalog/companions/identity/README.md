@@ -34,12 +34,14 @@ HIP and `proper` cell (first-wins), each WDS root's canonical anchor and its
 single-letter components. Nothing promotion mints is in it: those are
 `MintedIds`, filled as the walk mints.
 
-- **`findExisting`** — a secondary's record: Gaia first, HIP only when the
-  row carries no Gaia source at all, so a companion sharing its primary's HIP
-  (Sirius A and B, HIP 32349) does not collapse onto the primary's record.
+- **`findOwn`** — the record a row's own identifiers name, Gaia before HIP: a
+  copied one names its donor's star
+  ([Whose star an identifier names](/scripts/binaries/identifier-stars/README.md#following-a-copy)),
+  so a companion copying its primary's HIP (Sirius A and B, HIP 32349) is
+  never taken for the primary's record.
 - **`findExistingPrimary`** — a cursor primary's record: Gaia, then HIP even
-  when Gaia is set (70 Oph A holds only its HIP). An unresolvable
-  primary would otherwise run its whole cursor anchor-less.
+  when Gaia is set (70 Oph A holds only its HIP), copies included. An
+  unresolvable primary would otherwise run its whole cursor anchor-less.
 - **`rootAnchor`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`
   ([Promoted-companion field inheritance](../README.md#promoted-companion-field-inheritance)).
@@ -55,31 +57,35 @@ single-letter components. Nothing promotion mints is in it: those are
 
 `resolveRowIdentity` runs these in order; the first that answers wins.
 
-### Gaia and HIP inheritance gates
-
-Gaia resolves only the blended photocentre of a sub-arcsec pair, so Stage
-2/3 bind the SAME source_id to both component rows (2090 tight pairs); and
-multiples.tsv carries the primary's HIP on both rows when Hipparcos had one
-entry for the pair (Sirius A and B, HIP 32349). An id equal to the anchor
-row's — or the anchor RECORD's, since propagation and SIMBAD's cross-IDs can
-bind the shared id to a row whose anchor-row cell is empty — is inherited,
-and stripped from the new record: kept, it would collide with the primary in
-every gaia- or HIP-keyed lookup (url-state's `refFromIndex` decodes
-first-wins). A row whose ids all strip mints `synth-<wds_id>-<comp>`,
-flagged `FLAG_BINARY_COMPANION_SYNTHETIC` (Algol Aa,Ab + Aa1,2), and
-build-runtime-binaries retries the synth key when its id-first resolve
-degenerates. `idsInheritedFromAnchor` travels on: it makes a mint's
-anchor-dim membership structural, and an escape row's "own" photometry the
-anchor's blend.
-
 ### Held by its own id
 
 A row whose own Gaia source or HIP names a held record that ISN'T its anchor
-is that record (`promotion.adopted.own-id`); so is a row whose own Gaia
-source missed the index but whose own HIP names a non-anchor record
-(`own-hip` — the G−V gate can scrub a source from a record while
-multiples.tsv keeps it). A hit EQUAL to the anchor through an inherited id is
-the Sirius-B shape, and promotes.
+is that record (`promotion.adopted.own-id`; `own-hip` where the row's Gaia
+source names none — the G−V gate can scrub a source from a record while
+multiples.tsv keeps it). A copied identifier is never looked up: for the
+inner pair of 16492+4559, whose B and C both copy A's source, it finds A's
+record, and adopting that ships no C and rewrites A as if it were C. A build
+that adopted one anyway writes `promotion.adopted.copied-id`, which
+[Promotion's invariants](../promotion-lineage/README.md#promotions-invariants)
+refuse.
+
+### Gaia and HIP inheritance gates
+
+Gaia resolves only the blended photocentre of a sub-arcsec pair, so Stage
+2/3 bind the SAME source_id to both component rows, and multiples.tsv carries
+the primary's HIP on both rows when Hipparcos had one entry for the pair
+(Sirius A and B, HIP 32349). The copy is marked (`gaia_origin` /
+`hip_origin`), and a marked copy never reaches the new record: kept, it would
+collide with its donor in every gaia- or HIP-keyed lookup (url-state's
+`refFromIndex` decodes first-wins). So is an own id the anchor's RECORD
+already carries — a membership binding on the wrong star of the pair, or an
+entry both ends are marked to own: one record ships an identifier. A row left
+with none mints `synth-<wds_id>-<comp>`, flagged
+`FLAG_BINARY_COMPANION_SYNTHETIC` (Algol Aa,Ab + Aa1,2), and the record index
+addresses it by that key. `idsInheritedFromAnchor` travels on, true where the
+row carries an identifier of its anchor's own star (`copiesAnchor`): it makes
+a mint's anchor-dim membership structural, and an escape row's "own"
+photometry the anchor's blend.
 
 ### Anchor-is-the-component refusal
 
@@ -89,10 +95,10 @@ would anchor on B and the B row's ids strip as inherited — the Sirius-B
 shape by identifiers alone, except the companion is already a record: a mint
 is a twin of it, with the pair's orbit drawn between the two copies. The naming authority's component
 attribution is the independent witness: where it already letters the ANCHOR
-as the row's own component, that record IS the component. A row whose ids
-`gaia_origin` / `hip_origin` mark as a copy of another star's
-(`copiesAnotherStar`: a `blend`, a `partner`, or a `parent` off its primary
-line) is a second star whatever letter the authority gives the anchor
+as the row's own component, that record IS the component. The gate asks only
+where an identifier the row is marked to own, contested or not, is on the
+anchor's record: a row whose ids are marked copies
+is a second star whatever letter the authority gives the anchor
 (α Psc B, f Pup C): it mints, and naming gives it the letter
 ([The ladder](/docs/star-naming.md#3-the-ladder)). Counted
 `promotion.dropped.anchor-is-component` (<!-- count:build-catalog/promotion.dropped.anchor-is-component -->0<!-- /count -->), a

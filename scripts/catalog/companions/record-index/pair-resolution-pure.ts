@@ -5,7 +5,7 @@ import { composeSyntheticId, parentComponentToken } from '../../../binaries/comp
 import {
   assignParentRelations, topologicalWalkOrder, type MultiplesPair,
 } from '../../../binaries/pairs-pure';
-import { resolveMultiplesIdx, synthSlotIdx, type CatalogRowIndexMap } from './catalog-row-index-map-pure';
+import { resolveMultiplesIdx, type CatalogRowIndexMap } from './catalog-row-index-map-pure';
 import type { PairEnds } from './pair-ends-pure';
 
 export interface ResolvedPair {
@@ -19,9 +19,7 @@ export interface ResolvedPair {
 function resolveEnd(
   systemId: string, gaia: string | null, hip: number | null, comp: string, map: CatalogRowIndexMap,
 ): number | null {
-  const synth = composeSyntheticId(systemId, comp);
-  const id = resolveMultiplesIdx(gaia, hip, synth, map);
-  return id === null ? null : synthSlotIdx(synth, map, id) ?? id;
+  return resolveMultiplesIdx(gaia, hip, composeSyntheticId(systemId, comp), map);
 }
 
 /** Walked outer-first, so a deeper nest takes its parent's re-homed slot. */
