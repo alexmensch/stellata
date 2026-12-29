@@ -12,7 +12,7 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
-import { placedSources, sourceMotion, type SourceMotion } from '../positional-witness/positional-witness-pure';
+import { motionOfSource, placedSources, sourceMotion, type SourceMotion } from '../positional-witness/positional-witness-pure';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { pushTo } from '../../../util/map-buckets-pure';
 
@@ -38,8 +38,6 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
-const motionOf = (row: GaiaAstrometryRow): SourceMotion | null => sourceMotion(row.pmraMasyr, row.pmdecMasyr);
-
 /** The proper motions Tycho-2 measured for the entries it names each HIP on. */
 function tycho2Motions(tycho2: ReadonlyMap<string, Tycho2Row>): Map<number, SourceMotion[]> {
   const byHip = new Map<number, SourceMotion[]>();
@@ -64,7 +62,7 @@ export function measuredPositions(
     hipCrossMatch: (hip) => hipToSource.get(hip) ?? null,
     gaia: (sourceId) => {
       const row = gaiaAstrometry.get(sourceId);
-      const motion = row === undefined ? null : motionOf(row);
+      const motion = row === undefined ? null : motionOfSource(row);
       if (row === undefined || motion === null) return null;
       return { raDeg: row.raDeg, decDeg: row.decDeg, refEpoch: row.refEpoch, ...motion };
     },

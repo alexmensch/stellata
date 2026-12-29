@@ -220,7 +220,7 @@ export function placedSources(
   const moving = new Map<number, PlacedSource[]>();
   const motionless = new Map<number, PlacedSource[]>();
   for (const [sourceId, row] of sources) {
-    const motion = sourceMotion(row.pmraMasyr, row.pmdecMasyr);
+    const motion = motionOfSource(row);
     for (const { hip, separationArcsec } of hipsNearSource(near, row, motion)) {
       pushTo(motion === null ? motionless : moving, hip, { sourceId, separationArcsec });
     }
@@ -239,7 +239,7 @@ export function placedSources(
   }
   const nearCarry = positionsNear(carries.map((c) => [c, c.carried] as const));
   for (const [sourceId, row] of sources) {
-    if (sourceMotion(row.pmraMasyr, row.pmdecMasyr) !== null) continue;
+    if (motionOfSource(row) !== null) continue;
     for (const { key, separationArcsec } of nearCarry(row, row.refEpoch)) key.near.push({ sourceId, separationArcsec });
   }
   for (const c of carries) {
@@ -255,6 +255,9 @@ export interface SourceMotion {
 
 export const sourceMotion = (pmRaMasyr: number | null, pmDecMasyr: number | null): SourceMotion | null =>
   pmRaMasyr === null || pmDecMasyr === null ? null : { pmRaMasyr, pmDecMasyr };
+
+export const motionOfSource = ({ pmraMasyr, pmdecMasyr }: Pick<CandidateSource, 'pmraMasyr' | 'pmdecMasyr'>): SourceMotion | null =>
+  sourceMotion(pmraMasyr, pmdecMasyr);
 
 /** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
 export interface SourceAstrometry extends SkyPosition, SourceMotion {
