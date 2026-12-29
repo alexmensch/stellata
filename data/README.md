@@ -23,6 +23,7 @@ this file carries only the cross-folder policies.
 | [`gcvs/`](gcvs/README.md) | GCVS 5.1 variable-star catalogue + cross-IDs. |
 | [`wds/`](wds/README.md) | Washington Double Star + ORB6 visual binary orbits. |
 | [`msc/`](msc/README.md) | Tokovinin's Multiple Star Catalog, MSC ([Tokovinin 2018](/data/papers/index.md#tokovinin2018)) multiple-star hierarchies, orbits, per-component data. |
+| [`sb9/`](sb9/README.md) | SB9, the Ninth Catalogue of Spectroscopic Binary Orbits ([Pourbaix 2004](/data/papers/index.md#pourbaix2004)) — published orbits with one or both stars' velocity amplitudes. |
 | [`simbad/`](simbad/README.md) | SIMBAD sample, per-source sp_type, bibcoded values, WDS↔Gaia cross-IDs. |
 | [`binaries/`](binaries/README.md) | Pipeline-derived `multiples.tsv` (output of `build:binaries`). |
 | [`distance-validation/`](distance-validation/README.md) | [Vaidman 2025](/data/papers/index.md#vaidman2025) BA-supergiant Bayesian distance reference set. |
@@ -111,7 +112,7 @@ What each settles for the tables here, read 2026-12-28:
 | 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
 | 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
 | 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
-| None of the three: `IV/27A`, `V/50`, `V/70A` | none stated; CDS's scientific-use rule is all there is |
+| None of the three: `IV/27A`, `V/50`, `V/70A`, and SB9 `B/sb9`, whose tables *A&A* describes but did not publish | none stated; CDS's scientific-use rule is all there is |
 
 Each folder's README names its table's origin and terms.
 

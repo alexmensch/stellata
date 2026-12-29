@@ -374,6 +374,9 @@ the terms of their origin, set out in
 - **Multiple Star Catalog** (hierarchical multiple-star orbits) —
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018), via CDS/VizieR (`J/ApJS/235/6`); AAS
   copyright, cite the paper.
+- **SB9, the Ninth Catalogue of Spectroscopic Binary Orbits** (orbits with
+  velocity amplitudes) — [Pourbaix 2004](/data/papers/index.md#pourbaix2004), via CDS/VizieR
+  (`B/sb9`); its origin states no licence. Cite the paper.
 - **Stellarium modern sky culture** (constellation stick figures) —
   [Stellarium](https://github.com/Stellarium/stellarium/tree/master/skycultures/modern),
   MIT-licensed (line data; illustrations not used).

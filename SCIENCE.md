@@ -274,6 +274,12 @@ enough to see it.
   Retrieved 2026-07-11. AAS copyright
   ([terms](/data/README.md#licences-of-catalogue-tables)); cite
   [Tokovinin 2018](/data/papers/index.md#tokovinin2018).
+- **SB9, the Ninth Catalogue of Spectroscopic Binary Orbits**:
+  [Pourbaix 2004](/data/papers/index.md#pourbaix2004), VizieR `B/sb9`
+  (`main`, `orbits`, `alias` tables), at `data/sb9/`. Published orbits with
+  the velocity amplitude of one star or both; both give a pair's mass
+  ratio. Retrieved 2026-12-28; its origin states no licence
+  ([terms](/data/README.md#licences-of-catalogue-tables)).
 - **SIMBAD WDS↔Gaia DR3 cross-identifications** (CDS Strasbourg).
   Curated per-component cross-IDs between WDS pair identifiers
   (`WDS J<id><comp>`) and Gaia DR3 source_ids, drawn from SIMBAD's
