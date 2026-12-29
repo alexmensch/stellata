@@ -20,6 +20,8 @@ export interface TapArchive {
   /** What a TAP mirror is asked to answer in: `fits` where a text reply would round a stored double. */
   readonly format: 'csv' | 'fits';
   readonly retryDelaysMs: readonly number[];
+  /** The delays a `TapQueueFull` is retried on instead of `retryDelaysMs`; an archive without them retries it as any other failure. */
+  readonly queueFullDelaysMs?: readonly number[];
   readonly quote: (identifier: string) => string;
 }
 
@@ -55,6 +57,7 @@ export const GAIA: TapArchive = {
   ],
   format: 'csv',
   retryDelaysMs: [2_000, 4_000, 8_000, 16_000],
+  queueFullDelaysMs: [2_000, 4_000, 8_000, ...Array<number>(59).fill(10_000)],
   quote: bare,
 };
 
@@ -130,13 +133,10 @@ export class TapTransient extends Error {
   override name = 'TapTransient';
 }
 
-/** ESA refused the job because its sync queue, shared by every user, was full: retried on `QUEUE_FULL_DELAYS_MS`. */
+/** ESA refused the job because its sync queue, shared by every user, was full: retried on `queueFullDelaysMs`. */
 export class TapQueueFull extends TapTransient {
   override name = 'TapQueueFull';
 }
-
-/** About ten minutes, whatever the archive's own delays: README.md#the-tap-backend. */
-export const QUEUE_FULL_DELAYS_MS: readonly number[] = [2_000, 4_000, 8_000, ...Array<number>(59).fill(10_000)];
 
 export interface TapResult {
   readonly columns: readonly string[];
@@ -305,20 +305,16 @@ export interface TapClient {
 const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
-/** `run`, again after each delay until it answers, a full queue counted on its own delays; an error `final` accepts is thrown at once. */
+/** `run`, again after each delay until it answers; an error `final` accepts is thrown at once. */
 export async function withRetry<T>(
   run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
-  const queueFullDelays = QUEUE_FULL_DELAYS_MS.values();
-  const otherDelays = delaysMs.values();
-  for (;;) {
+  for (let attempt = 0; ; attempt++) {
     try {
       return await run();
     } catch (err) {
-      if (final(err)) throw err;
-      const delay = (err instanceof TapQueueFull ? queueFullDelays : otherDelays).next();
-      if (delay.done) throw err;
-      await sleep(delay.value);
+      if (final(err) || attempt >= delaysMs.length) throw err;
+      await sleep(delaysMs[attempt]);
     }
   }
 }
@@ -375,6 +371,15 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     return askAsu(mirror, query, query.asu, limit);
   };
 
+  const { queueFullDelaysMs = [] } = archive;
+  const queueFull = (err: unknown): boolean => err instanceof TapQueueFull && queueFullDelaysMs.length > 0;
+
+  /** `mirror`'s answer, a full queue waited out on its own delays round the ordinary retries of every other failure. */
+  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
+    () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || queueFull(err)),
+    queueFullDelaysMs, deps.sleep, (err) => !queueFull(err),
+  );
+
   return {
     services: archive.mirrors.map((m) => m.name),
     async query(query, limit) {
@@ -387,7 +392,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
             tooSmall.push(`${mirror.name} (${cap})`);
             continue;
           }
-          const answer = await withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep);
+          const answer = await askPatiently(mirror, query, limit);
           order.splice(order.indexOf(mirror), 1);
           order.unshift(mirror);
           deps.report(mirror.name);

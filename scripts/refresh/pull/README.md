@@ -182,7 +182,8 @@ differ per mirror.** `POST <mirror>/sync` with `REQUEST=doQuery`, `LANG=ADQL`,
 `FORMAT=<the archive's format>`, and `MAXREC = limit + 1`. An archive (`GAIA`,
 `VIZIER`, `SIMBAD`) is its mirrors in fallback order, the format its TAP
 mirrors answer in (`csv`, or `fits` where a text reply would round a stored
-double: [FITS replies](#fits-replies)), its retry delays and how it quotes an
+double: [FITS replies](#fits-replies)), its retry delays, those for a full
+queue where it has them, and how it quotes an
 identifier (VizieR double-quotes every one: table ids carry `/`, columns carry
 case and parentheses).
 
@@ -267,7 +268,8 @@ delays.** ESA's anonymous users share one queue of 150 sync jobs, and a query
 it has no room for is a 503 HTML page saying "maximum number of synchronous
 queued jobs (150) reached" (`TapQueueFull`). The refusals are intermittent:
 probes seconds apart got 1 answer in 3, then 1 in 6 (2026-12-29). So it is
-retried after 2, 4 and 8 s, then every 10 s (`QUEUE_FULL_DELAYS_MS`), and only
+retried after 2, 4 and 8 s, then every 10 s (`GAIA`'s
+`queueFullDelaysMs`), and only
 then is ARI asked. Every other transient failure keeps the archive's
 `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), counted apart, so refusals before it
 use none of them up. Neither schedule is part of a pull's describe: changing
