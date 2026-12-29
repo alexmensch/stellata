@@ -3,7 +3,7 @@
 import {
   stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow,
 } from '../lineage/lineage-row-pure';
-import { codeCount, outcomeCode, refusalCode, stageCodes, RETIRED, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
+import { codeCount, outcomeCode, refusalCode, stageCodes, retired, type StageCounts } from '../lineage/reason-codes/reason-codes-pure';
 import { percentOf } from '../../util/counts/tally-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { CascadeRefusal } from '../cascade-result';
@@ -90,37 +90,37 @@ const SPECTRAL_REFUSAL_BRANCHES = {
 } as const satisfies Record<SpectralRefusal['reason'], string>;
 
 export const BRIGHTNESS_COLOUR_CODES = stageCodes(BRIGHTNESS_COLOUR_LINEAGE.stage, {
-  'v.gaia-riello': outcomeCode('Johnson V transformed from the record\'s own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.'),
-  'v.printed-hip': outcomeCode('The printed Hipparcos V of the record\'s own HIP (I/239), where the Gaia relation does not apply.'),
-  'v.tycho2': outcomeCode(`${TYCHO2}.`, 'none', RETIRED),
-  'v.tycho2.inside-bt-vt-range': outcomeCode(`${TYCHO2}; BT−VT lies inside the ${TYCHO2_RANGE} range the reduction is counted against.`),
-  'v.tycho2.outside-bt-vt-range': outcomeCode(`${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
-  'v.gliese': outcomeCode('The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
-  'v.curated': outcomeCode('Sol: the curated record\'s V.'),
-  'v.none': outcomeCode('No V tier lights the record.'),
-  'v.refused.uncalibrated': refusalCode('The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.'),
-  'v.refused.colour-out-of-range': refusalCode('The record\'s Gaia BP−RP lies outside the range the Riello relation is published over.'),
-  'ci.gaia-relation': outcomeCode('B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record\'s own photometry.'),
-  'ci.printed-hip-bv': outcomeCode('The printed Hipparcos B−V of the record\'s own HIP (I/239).'),
-  'ci.gspc': outcomeCode('B−V from Gaia DR3 synthetic photometry of the record\'s own source, inside its measured colour bound.'),
-  'ci.spectral-derived': outcomeCode('The intrinsic colour of the record\'s spectral class, for a record with no Apsis Teff.'),
-  'ci.none': outcomeCode('No tier colours the record, so it bakes the solar B−V.'),
-  'ci.refused.uncalibrated': refusalCode('The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so a Gaia colour does not apply.'),
-  'ci.refused.colour-out-of-range': refusalCode('The record\'s Gaia BP−RP lies outside the range the colour tier holds over.'),
-  'ci.refused.non-finite': refusalCode('The printed Hipparcos B−V is not a finite number.'),
-  'ci.refused.apsis-teff-renders': refusalCode('The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
-  'spectral.curated': outcomeCode('The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),
-  'spectral.simbad': outcomeCode(`${SIMBAD}.`, 'none', RETIRED),
-  'spectral.simbad.source-id': outcomeCode(`${SIMBAD}: its Gaia DR3 source_id.`),
-  'spectral.simbad.hip': outcomeCode(`${SIMBAD}: its HIP.`),
-  'spectral.simbad.gj': outcomeCode(`${SIMBAD}: its GJ.`),
-  'spectral.simbad.tyc': outcomeCode(`${SIMBAD}: its TYC.`),
-  'spectral.gspspec': outcomeCode('The Gaia DR3 ESP-ELS spectral letter for the record\'s own source, where no SIMBAD row classifies it.'),
-  'spectral.none': outcomeCode('No tier classifies the record, so it renders as spectral type unknown.'),
-  'spectral.refused.gaia-id-contradicts': refusalCode('A SIMBAD row states a Gaia DR3 id other than the record\'s own, so it describes another star.'),
-  'spectral.refused.unclassifiable': refusalCode('A typed row\'s spectral string does not parse as a Morgan-Keenan class.'),
-  'dust.edenhofer2024.absmag-and-ci': outcomeCode(`${EDENHOFER_AV_PHRASE} is subtracted from absmag, and A_V/R_V from the observed B−V.`),
-  'dust.edenhofer2024.absmag-only': outcomeCode(`${EDENHOFER_AV_PHRASE} is subtracted from absmag; the B−V is intrinsic, so it is left as it is.`),
+  'v.gaia-riello': outcomeCode('2026-11-08', 'Johnson V transformed from the record\'s own Gaia DR3 photometry through the Riello 2021 (/data/papers/index.md#riello2021) relation.'),
+  'v.printed-hip': outcomeCode('2026-11-08', 'The printed Hipparcos V of the record\'s own HIP (I/239), where the Gaia relation does not apply.'),
+  'v.tycho2': outcomeCode('2026-11-08', `${TYCHO2}.`, 'none', retired('2026-11-11')),
+  'v.tycho2.inside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies inside the ${TYCHO2_RANGE} range the reduction is counted against.`),
+  'v.tycho2.outside-bt-vt-range': outcomeCode('2026-11-11', `${TYCHO2}; BT−VT lies outside the ${TYCHO2_RANGE} range the reduction is counted against, and the reduction runs anyway since no tier below serves the record.`),
+  'v.gliese': outcomeCode('2026-11-08', 'The printed V/70A V of the record\'s own GJ, where no tier above answers.'),
+  'v.curated': outcomeCode('2026-11-08', 'Sol: the curated record\'s V.'),
+  'v.none': outcomeCode('2026-11-08', 'No V tier lights the record.'),
+  'v.refused.uncalibrated': refusalCode('2026-11-08', 'The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so the Riello relation does not apply.'),
+  'v.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the Riello relation is published over.'),
+  'ci.gaia-relation': outcomeCode('2026-11-08', 'B−V as the difference of the Gaia DR3 Table 5.9 G−V and G−B relations on the record\'s own photometry.'),
+  'ci.printed-hip-bv': outcomeCode('2026-11-08', 'The printed Hipparcos B−V of the record\'s own HIP (I/239).'),
+  'ci.gspc': outcomeCode('2026-11-08', 'B−V from Gaia DR3 synthetic photometry of the record\'s own source, inside its measured colour bound.'),
+  'ci.spectral-derived': outcomeCode('2026-11-08', 'The intrinsic colour of the record\'s spectral class, for a record with no Apsis Teff.'),
+  'ci.none': outcomeCode('2026-11-08', 'No tier colours the record, so it bakes the solar B−V.'),
+  'ci.refused.uncalibrated': refusalCode('2026-11-08', 'The record\'s Gaia photometry has a band missing or non-finite, or G is brighter than the saturation bound, so a Gaia colour does not apply.'),
+  'ci.refused.colour-out-of-range': refusalCode('2026-11-08', 'The record\'s Gaia BP−RP lies outside the range the colour tier holds over.'),
+  'ci.refused.non-finite': refusalCode('2026-11-08', 'The printed Hipparcos B−V is not a finite number.'),
+  'ci.refused.apsis-teff-renders': refusalCode('2026-11-08', 'The spectral-class colour stands down: the shader colours the record from its Apsis Teff instead.'),
+  'spectral.curated': outcomeCode('2026-11-08', 'The curated MK type: the record\'s own (Sol) or the hand-curated override for its HIP.'),
+  'spectral.simbad': outcomeCode('2026-11-08', `${SIMBAD}.`, 'none', retired('2026-11-11')),
+  'spectral.simbad.source-id': outcomeCode('2026-11-11', `${SIMBAD}: its Gaia DR3 source_id.`),
+  'spectral.simbad.hip': outcomeCode('2026-11-11', `${SIMBAD}: its HIP.`),
+  'spectral.simbad.gj': outcomeCode('2026-11-11', `${SIMBAD}: its GJ.`),
+  'spectral.simbad.tyc': outcomeCode('2026-11-11', `${SIMBAD}: its TYC.`),
+  'spectral.gspspec': outcomeCode('2026-11-08', 'The Gaia DR3 ESP-ELS spectral letter for the record\'s own source, where no SIMBAD row classifies it.'),
+  'spectral.none': outcomeCode('2026-11-08', 'No tier classifies the record, so it renders as spectral type unknown.'),
+  'spectral.refused.gaia-id-contradicts': refusalCode('2026-11-08', 'A SIMBAD row states a Gaia DR3 id other than the record\'s own, so it describes another star.'),
+  'spectral.refused.unclassifiable': refusalCode('2026-11-08', 'A typed row\'s spectral string does not parse as a Morgan-Keenan class.'),
+  'dust.edenhofer2024.absmag-and-ci': outcomeCode('2026-11-08', `${EDENHOFER_AV_PHRASE} is subtracted from absmag, and A_V/R_V from the observed B−V.`),
+  'dust.edenhofer2024.absmag-only': outcomeCode('2026-11-08', `${EDENHOFER_AV_PHRASE} is subtracted from absmag; the B−V is intrinsic, so it is left as it is.`),
 });
 
 type Branch = Parameters<typeof BRIGHTNESS_COLOUR_CODES.code>[0];

@@ -2,8 +2,9 @@
 
 import { paramsOf, stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, RETIRED, stageCodes, type CodeDeclaration, type LIVE, type StageCounts, withParams,
+  outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type LIVE, type StageCounts, withParams,
 } from '../lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import type { NamedRecord, NamingDerivedCounts, YieldedLetter } from './display-names';
 import { textParam } from '../lineage/reason-codes/code-params-pure';
@@ -47,40 +48,45 @@ const BORROWED: Record<BorrowReason, string> = {
 };
 const BORROW_REASONS = Object.keys(BORROWED) as BorrowReason[];
 
+const TIERS_ADDED: Readonly<Record<NameTier, IsoDate>> = {
+  override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11', bayer_latin: '2026-11-11',
+  gould: '2026-11-11', gcvs: '2026-11-11', catalogue: '2026-11-11',
+};
+
 /** One live code per tier under `prefix`, the label's tier named in each description. */
 function perTier<P extends string>(
-  prefix: P, description: string, whose: string, tiers: readonly NameTier[] = NAME_TIERS,
+  prefix: P, added: Readonly<Record<NameTier, IsoDate>>, description: string, whose: string, tiers: readonly NameTier[] = NAME_TIERS,
 ): Record<`${P}.${TierCode}`, CodeDeclaration<typeof LIVE>> {
   return Object.fromEntries(tiers.map((tier) => [
-    `${prefix}.${TIER_CODES[tier]}`, outcomeCode(`${description}: ${whose} ${TIER_DESIGNATIONS[tier]}.`),
+    `${prefix}.${TIER_CODES[tier]}`, outcomeCode(added[tier], `${description}: ${whose} ${TIER_DESIGNATIONS[tier]}.`),
   ])) as Record<`${P}.${TierCode}`, CodeDeclaration<typeof LIVE>>;
 }
 
 export const NAMING_CODES = stageCodes(NAMING_LINEAGE.stage, {
-  'name.own': outcomeCode(`${OWN}.`, 'none', RETIRED),
-  ...perTier('name.own', OWN, 'its'),
-  'name.borrowed.no-own-designation': outcomeCode(`${BORROWED['no-own-designation']}.`, 'none', RETIRED),
-  ...perTier('name.borrowed.no-own-designation', BORROWED['no-own-designation'], 'the anchor\'s', BORROWABLE_TIERS['no-own-designation']),
-  'name.borrowed.system-designation': outcomeCode(`${BORROWED['system-designation']}.`, 'none', RETIRED),
-  ...perTier('name.borrowed.system-designation', BORROWED['system-designation'], 'the anchor\'s', BORROWABLE_TIERS['system-designation']),
-  'name.borrowed.outranked-identifier': outcomeCode(`${BORROWED['outranked-identifier']}.`, 'none', RETIRED),
-  ...perTier('name.borrowed.outranked-identifier', BORROWED['outranked-identifier'], 'the anchor\'s', BORROWABLE_TIERS['outranked-identifier']),
-  'name.unlabelled': outcomeCode('The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.'),
-  'name.lower-tier': refusalCode('A designation the record carries, refused because a higher tier of the ladder supplied its label.'),
-  'name.borrowed-over': refusalCode('A designation the record carries, refused because it displays its system anchor\'s base instead.'),
-  'letter.stated': outcomeCode('The label carries the component letter the naming authority attributes the record\'s designation to.'),
-  'letter.yielded-to-wds': withParams(refusalCode('The component letter the naming authority attributes the record\'s designation to, refused because WDS gives it to params.record, another star of the system.'), { comp: textParam(), record: textParam() }),
-  'letter.sibling-owns': outcomeCode('The label carries the record\'s WDS component letter because another record owns the same designation.'),
-  'letter.borrowed': outcomeCode('The label carries the record\'s WDS component letter after its system anchor\'s borrowed base.'),
-  'dc.wgsn-bayer': outcomeCode('The record\'s designations render against the constellation the IAU WGSN Bayer designation is named for.'),
-  'dc.wgsn-gould': outcomeCode('The record\'s designations render against the constellation the IAU WGSN Gould designation is named for.'),
-  'dc.iv27a': outcomeCode('The record\'s designations render against the constellation IV/27A gives its HD or HIP number.'),
-  'dc.simbad': outcomeCode('The record\'s Flamsteed number renders against the constellation SIMBAD names it in, IV/27A carrying no row for the star.'),
-  'dc.gcvs': outcomeCode('The record\'s designations render against the constellation its GCVS designation names.'),
-  'dc.anchor': outcomeCode('The record\'s designations render against the designation constellation of its system anchor.'),
-  'dc.positional': outcomeCode('No tier states a designation constellation, so the record\'s designations render against the constellation its position lies in.'),
-  'dc.none': outcomeCode('No tier states a designation constellation and the record has no positional one, so its Bayer, Flamsteed and Gould designations cannot render.'),
-  'dc.displaced': refusalCode('The IV/27A constellation, refused because the IAU WGSN designation names a different one.'),
+  'name.own': outcomeCode('2026-11-06', `${OWN}.`, 'none', retired('2026-11-11')),
+  ...perTier('name.own', TIERS_ADDED, OWN, 'its'),
+  'name.borrowed.no-own-designation': outcomeCode('2026-11-06', `${BORROWED['no-own-designation']}.`, 'none', retired('2026-11-11')),
+  ...perTier('name.borrowed.no-own-designation', TIERS_ADDED, BORROWED['no-own-designation'], 'the anchor\'s', BORROWABLE_TIERS['no-own-designation']),
+  'name.borrowed.system-designation': outcomeCode('2026-11-06', `${BORROWED['system-designation']}.`, 'none', retired('2026-11-11')),
+  ...perTier('name.borrowed.system-designation', TIERS_ADDED, BORROWED['system-designation'], 'the anchor\'s', BORROWABLE_TIERS['system-designation']),
+  'name.borrowed.outranked-identifier': outcomeCode('2026-11-06', `${BORROWED['outranked-identifier']}.`, 'none', retired('2026-11-11')),
+  ...perTier('name.borrowed.outranked-identifier', TIERS_ADDED, BORROWED['outranked-identifier'], 'the anchor\'s', BORROWABLE_TIERS['outranked-identifier']),
+  'name.unlabelled': outcomeCode('2026-11-06', 'The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.'),
+  'name.lower-tier': refusalCode('2026-11-06', 'A designation the record carries, refused because a higher tier of the ladder supplied its label.'),
+  'name.borrowed-over': refusalCode('2026-11-06', 'A designation the record carries, refused because it displays its system anchor\'s base instead.'),
+  'letter.stated': outcomeCode('2026-11-06', 'The label carries the component letter the naming authority attributes the record\'s designation to.'),
+  'letter.yielded-to-wds': withParams(refusalCode('2026-12-25', 'The component letter the naming authority attributes the record\'s designation to, refused because WDS gives it to params.record, another star of the system.'), { comp: textParam(), record: textParam() }),
+  'letter.sibling-owns': outcomeCode('2026-11-06', 'The label carries the record\'s WDS component letter because another record owns the same designation.'),
+  'letter.borrowed': outcomeCode('2026-11-06', 'The label carries the record\'s WDS component letter after its system anchor\'s borrowed base.'),
+  'dc.wgsn-bayer': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation the IAU WGSN Bayer designation is named for.'),
+  'dc.wgsn-gould': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation the IAU WGSN Gould designation is named for.'),
+  'dc.iv27a': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation IV/27A gives its HD or HIP number.'),
+  'dc.simbad': outcomeCode('2026-11-16', 'The record\'s Flamsteed number renders against the constellation SIMBAD names it in, IV/27A carrying no row for the star.'),
+  'dc.gcvs': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation its GCVS designation names.'),
+  'dc.anchor': outcomeCode('2026-11-06', 'The record\'s designations render against the designation constellation of its system anchor.'),
+  'dc.positional': outcomeCode('2026-11-06', 'No tier states a designation constellation, so the record\'s designations render against the constellation its position lies in.'),
+  'dc.none': outcomeCode('2026-11-06', 'No tier states a designation constellation and the record has no positional one, so its Bayer, Flamsteed and Gould designations cannot render.'),
+  'dc.displaced': refusalCode('2026-11-06', 'The IV/27A constellation, refused because the IAU WGSN designation names a different one.'),
 });
 
 type Branch = Parameters<typeof NAMING_CODES.code>[0];

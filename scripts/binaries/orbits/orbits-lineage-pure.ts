@@ -6,6 +6,7 @@ import {
   kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { ORBIT_VIA, ORBIT_VIA_ON_FILE, type OrbitVia, type OrbitViaOnFile } from '../multiples-record-pure';
 import { pairParams } from '../pairs-lineage-pure';
 import type { Stage4Result } from './attach-orbits';
@@ -44,14 +45,28 @@ function passBranch(route: OrbitViaOnFile, rule: AnyOrbitPassRule): PassBranch {
   return `passed.${kebab(route)}.${kebab(rule)}` as PassBranch;
 }
 
+const PASS_ADDED: Readonly<Record<PassBranch, IsoDate>> = {
+  'passed.gaia-nss.out-of-regime': '2026-11-16', 'passed.gaia-nss.outranked': '2026-11-16', 'passed.gaia-nss.partner-distinct-source': '2026-11-16',
+  'passed.gaia-nss.separation-inconsistent': '2026-11-16', 'passed.gaia-nss.unreadable': '2026-11-16',
+  'passed.msc.measured-separation': '2026-11-16', 'passed.msc.outranked': '2026-11-16', 'passed.msc.unreadable': '2026-11-16',
+  'passed.orb6-spectroscopic.outranked': '2026-11-16', 'passed.orb6-spectroscopic.unreadable': '2026-11-16', 'passed.orb6.outranked': '2026-11-16',
+  'passed.orb6.unreadable': '2026-11-16',
+};
+
 const PASS_CODES = Object.fromEntries(ORBIT_VIA_ON_FILE.flatMap((route) => orbitPassRules(route).map(
-  (rule) => [passBranch(route, rule), refusalCode(`${ROUTE_TEXT[route]} passed over: ${RULE_TEXT[rule]}.`)],
+  (rule) => {
+    const branch = passBranch(route, rule);
+    return [branch, refusalCode(PASS_ADDED[branch], `${ROUTE_TEXT[route]} passed over: ${RULE_TEXT[rule]}.`)];
+  },
 ))) as Record<PassBranch, CodeDeclaration>;
 
 export const ORBITS_CODES = stageCodes(ORBITS_LINEAGE.stage, {
-  ...taggedCodes('source.', ORBIT_VIA, (via) => outcomeCode(SOURCE_TEXT[via])),
+  ...taggedCodes('source.', ORBIT_VIA, {
+    orb6: '2026-11-16', gaia_nss: '2026-11-16', orb6_spectroscopic: '2026-11-16', msc: '2026-11-16', none: '2026-11-16',
+  }, (added, via) => outcomeCode(added, SOURCE_TEXT[via])),
   ...PASS_CODES,
   'a-withheld.overweight': refusalCode(
+    '2026-12-01',
     'The chosen orbit\'s a, converted on the pair\'s distance, implies a system heavier than any plausible one at its period; a is withheld.',
   ),
 });

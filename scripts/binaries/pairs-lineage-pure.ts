@@ -3,8 +3,9 @@
 import { identityRow, recordKeyCells, type IdentityRow } from '../catalog/lineage/identity/identity-pure';
 import { stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow } from '../catalog/lineage/lineage-row-pure';
 import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/code-params-pure';
-import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
+import { kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
+import type { IsoDate } from '../util/iso-date-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
 import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
 import type { BlankRescueOutcome } from './load/blank-rescue-pure';
@@ -16,7 +17,7 @@ import { ANSWERS } from './optical/evidence-pure';
 import {
   DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
-  type Judgement, type OpticalVia, type RejectedVia,
+  type DisagreeTag, type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
 import type { DecomposedPair, ResolvedComponent } from './resolve/components-pure';
 import { componentIdParams } from './resolve/resolve-lineage-pure';
@@ -69,20 +70,45 @@ const PAIR_PARAMS = {
 };
 const DISAGREE_PARAMS = { ...PAIR_PARAMS, ...Object.fromEntries(HEARD_WITNESSES.map((name) => [name, optional(enumParam(ANSWERS))])) };
 
+/** `DisagreeTag` also spells pairs the rank never allows, so a tag missing here fails `stageCodes` on import, not the compiler. */
+const DISAGREE_ADDED: Readonly<Partial<Record<DisagreeTag, IsoDate>>> = {
+  fitting_orbit_over_motion: '2026-12-28', fitting_orbit_over_parallax_gap: '2026-12-28', fitting_orbit_over_separation: '2026-12-28',
+  fitting_orbit_over_wds_flag: '2026-12-28', motion_over_separation: '2026-12-28', motion_over_wds_flag: '2026-12-28',
+  parallax_gap_over_motion: '2026-12-28', parallax_gap_over_wds_flag: '2026-12-28', parallax_gap_over_wide_binary: '2026-12-28',
+  wds_flag_over_separation: '2026-12-28', wide_binary_over_motion: '2026-12-28', wide_binary_over_separation: '2026-12-28',
+  wide_binary_over_wds_flag: '2026-12-28',
+};
+
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
-  'duplicate-row': outcomeCode('A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
-  ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], (b) => outcomeCode(UNPAIRED_BLANKS[b])),
-  ...taggedCodes('optical.', OPTICAL_KEPT_VIA, (via) => withParams(outcomeCode(OPTICAL_VIA_PROPERTIES[via].description), PAIR_PARAMS)),
-  ...taggedCodes('optical.', TIER_KEPT_VIA, (via) => outcomeCode(FORMER_TIERS_KEPT[via.replace(/_kept$/, '') as TierKept], 'none', RETIRED)),
-  ...taggedCodes('optical.', TIER_REJECTED_VIA, (via) => outcomeCode(FORMER_TIERS_REJECTED[via.replace(/_rejected$/, '') as TierRejected], 'none', RETIRED)),
-  ...taggedCodes('rejected.', TIER_REJECTED, (tier) => outcomeCode(`${FORMER_TIERS_REJECTED[tier]} ${DEPARTED}`, 'retire', RETIRED)),
-  ...taggedCodes('rejected.', REJECTION_TIERS, (tier) => withParams(
-    outcomeCode(`${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire'), PAIR_PARAMS,
+  'duplicate-row': outcomeCode('2026-11-15', 'A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
+  ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], { deferred: '2026-11-15', donor: '2026-11-15', enumerated: '2026-11-15' }, (added, b) => outcomeCode(added, UNPAIRED_BLANKS[b])),
+  ...taggedCodes('optical.', OPTICAL_KEPT_VIA, {
+    fitting_orbit_kept: '2026-12-28', gaia_pair_kept: '2026-12-28', magnitude_kept: '2026-12-28', mixed_parallax_kept: '2026-12-28',
+    motion_kept: '2026-12-28', moved_apart_kept: '2026-12-28', wds_flag_kept: '2026-12-28', wide_binary_kept: '2026-12-28',
+  }, (added, via) => withParams(outcomeCode(added, OPTICAL_VIA_PROPERTIES[via].description), PAIR_PARAMS)),
+  ...taggedCodes('optical.', TIER_KEPT_VIA, {
+    wds_notes_kept: '2026-11-15', orbit_kept: '2026-11-15', gaia_kept: '2026-11-15', asymm_kept: '2026-11-15', cpm_baseline_kept: '2026-11-15',
+    mag_heuristic_kept: '2026-11-15',
+  }, (added, via) => outcomeCode(added, FORMER_TIERS_KEPT[via.replace(/_kept$/, '') as TierKept], 'none', retired('2026-12-28'))),
+  ...taggedCodes('optical.', TIER_REJECTED_VIA, {
+    wds_notes_rejected: '2026-11-15', sep_limit_rejected: '2026-11-15', gaia_rejected: '2026-11-15', asymm_rejected: '2026-11-15',
+    cpm_baseline_rejected: '2026-11-15', mag_heuristic_rejected: '2026-11-15',
+  }, (added, via) => outcomeCode(added, FORMER_TIERS_REJECTED[via.replace(/_rejected$/, '') as TierRejected], 'none', retired('2026-11-17'))),
+  ...taggedCodes('rejected.', TIER_REJECTED, {
+    wds_notes: '2026-11-17', sep_limit: '2026-11-17', gaia: '2026-11-17', asymm: '2026-11-17', cpm_baseline: '2026-11-17',
+    mag_heuristic: '2026-11-17',
+  }, (added, tier) => outcomeCode(added, `${FORMER_TIERS_REJECTED[tier]} ${DEPARTED}`, 'retire', retired('2026-12-28'))),
+  ...taggedCodes('rejected.', REJECTION_TIERS, {
+    curated: '2026-12-01', disturbed_gap: '2026-12-28', gaia_pair: '2026-12-28', magnitude: '2026-12-28', mixed_parallax: '2026-12-28',
+    motion: '2026-12-28', moved_apart: '2026-12-28', parallax_gap: '2026-12-28', radial_velocity: '2026-12-28', separation: '2026-12-28',
+    wds_flag: '2026-12-28',
+  }, (added, tier) => withParams(
+    outcomeCode(added, `${OPTICAL_VIA_PROPERTIES[`${tier}_rejected`].description} ${DEPARTED}`, 'retire'), PAIR_PARAMS,
   )),
-  ...taggedCodes('disagree.', DISAGREE_TAGS, (tag) => withParams(outcomeCode(DISAGREEMENTS[tag]!), DISAGREE_PARAMS)),
-  'no-position': outcomeCode('A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', RETIRED),
+  ...taggedCodes('disagree.', DISAGREE_TAGS, DISAGREE_ADDED as Record<DisagreeTag, IsoDate>, (added, tag) => withParams(outcomeCode(added, DISAGREEMENTS[tag]!), DISAGREE_PARAMS)),
+  'no-position': outcomeCode('2026-11-15', 'A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.', 'none', retired('2026-12-28')),
   unplaced: withParams(
-    outcomeCode('A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
+    outcomeCode('2026-12-28', 'A pair Stage 5 kept with no distance on either side or from its system, so it never reaches multiples.tsv. A component it names that no row carries keeps its SID.', 'park'),
     PAIR_PARAMS,
   ),
 });
