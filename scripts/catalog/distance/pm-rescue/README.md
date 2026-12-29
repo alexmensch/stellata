@@ -117,10 +117,10 @@ pair apart. They ship a tangential 36.81 km/s each.
 
 ## The rescued motion advances the position too
 
-`directionOnPm` (`../direction-cascade.ts`) re-advances the tier's position over
+`positionOnMotion` (`../space-motion.ts`) re-advances the tier's position over
 the rescued PM, so a row never tracks the right rate from a place its own tier
 left stale. Only the **3** Tycho-2-shaped rows move: their position is the
-observed `ra_icrs` cell at J1991.25, and everything else in the cohort is a Gaia
+observed `ra_icrs` cell, dated 1991, and everything else in the cohort is a Gaia
 2p row already native to J2016.0, where the advance is a zero-Δt no-op.
 
 | Row | Distance | \|μ\| | Moves |

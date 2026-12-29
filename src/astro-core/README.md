@@ -88,16 +88,17 @@ Each has its own README.
   basis and renormalised (the gnomonic projection's inverse, so an offset
   `t` lands at angle `atan t`), exact in cos δ and stable through the
   poles. `directionAtEpoch` is the one proper-motion propagation, that
-  move by μ·Δt, taking a `ProperMotion` whose μ_α* is already cos
-  δ-applied; either component missing returns the position unmoved.
+  move by μ·Δt, each coordinate over its own Δt where the two were measured
+  apart (`PositionEpoch`), taking a `ProperMotion` whose μ_α* is already cos
+  δ-applied and whose components are both present: what a caller does with a
+  position nothing can carry is `scripts/catalog/measured-position/`'s.
   `StatedProperMotion` is one with both components, as the binaries and WDS
   rows spell it.
   <a id="proper-motion-accuracy"></a>Its accuracy budget: no radial
   velocity, so perspective acceleration (≤0.15″ worst case) is omitted, and
   under 0.002″ error at Barnard's-scale proper motion over the 24.75-yr
   HIP2 J1991.25→J2016 interval — the longest any caller propagates.
-  `skyPositionAtEpoch` is the same read back as (ra, dec), for the binaries
-  binding audit's tangent-plane offsets. `angularSeparationArcsec` is
+  `skyPositionAtEpoch` is the same read back as (ra, dec). `angularSeparationArcsec` is
   the separation between two unit vectors through `angleBetweenRad`, so it
   resolves micro-arcseconds where an `acos` of the dot product reads 0.
   `polarToTangent` / `tangentToPolar` convert a separation and position

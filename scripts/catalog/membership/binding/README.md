@@ -190,8 +190,8 @@ cross-match. SIMBAD's component letters,
 whether they file the HIP on the system or on another component, are a
 curated listing, and they decide only where measurement is silent
 ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
-Where Gaia's HIP cross-match, carried back to J1991.25, lands within the
-Hipparcos tolerance (0.4″) of the HIP's own position
+Where Gaia's HIP cross-match lands within the Hipparcos tolerance (0.4″) of
+the HIP's own position
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)),
 Hipparcos resolved that star rather than measuring the system as one entry,
 so the sibling arm does not refuse that candidate (`measuredSource`,
@@ -224,7 +224,7 @@ unshipped, so the magnitude term admitted it as an unnamed second record of
 the same star. Two witnesses independent of the photometry now outrank the
 gate: SIMBAD's **one** object for the row's HIP carries the source (two
 objects on the HIP name nothing, as on the SIMBAD route), and Gaia's position
-carried back to J1991.25 lands on HIP2's within the Hipparcos tolerance
+lands on HIP2's within the Hipparcos tolerance
 ([A source against its HIP](../positional-witness/README.md#a-source-against-its-hip)).
 The binding ships `binding.identified.<lead>`; `binding.identity-witness`
 (`addition-binding.*` on an addition) records the source, the separation, and

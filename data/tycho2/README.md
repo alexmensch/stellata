@@ -63,9 +63,8 @@ SIMBAD tier:
   percentile from 0.39″ to 0.18″
   ([The tolerances](/scripts/catalog/membership/positional-witness/README.md#the-tolerances)).
 
-**The parse keeps both coordinates' epochs on `Tycho2Row.observed`.** The
-direction tier still propagates a `pflag='X'` row from J1991.25
-(`stellata-hooj.47.2`).
+**A `pflag='X'` row is carried from its observed cell's own two epochs**, RA
+and Dec each over its own years, by the direction tier and every match alike.
 
 `pm_ra` is μ_α* — the cos δ factor is already applied — so it is added along the
 local east tangent directly, never divided by cos δ again.
@@ -222,11 +221,12 @@ Every count above is pinned in `scripts/catalog/build-catalog-expected.json`
 (`placement.direction.tycho2.*`, `vTycho2`, `placement.pm-rescue.tycho2`) and moves with membership —
 read it rather than this list when they disagree.
 
-The parser resolves [Which position to propagate from](#which-position-to-propagate-from) at parse time, so
-no consumer re-decides it: a row with a mean solution exposes
-`ra_mdeg`/`de_mdeg` at J2000, a row with none exposes `ra_icrs` at J1991.25
-and `fromIcrs: true`, every row carries `observed` with its own two epochs,
-and the main table's row wins on the 254 identifiers both tables carry.
+The parser keeps both positions, `mean` (null where the row has no mean
+solution) and `observed` with its own two epochs, and the main table's row wins
+on the 254 identifiers both tables carry. `tycho2Position`
+(`/scripts/catalog/measured-position/source-positions-pure.ts`) is the one place
+that picks which stands for the star
+([Which position to propagate from](#which-position-to-propagate-from)).
 
 ## Refresh
 

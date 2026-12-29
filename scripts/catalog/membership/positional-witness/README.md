@@ -23,10 +23,8 @@ is each consumer's call; this folder only measures.
 scripts/catalog/membership/positional-witness/
   positional-witness-pure.ts      witnessV70a and witnessHipparcos, the two
     (+ test)                      tolerances, the WitnessVerdict union, and
-                                  hipparcosSeparationFromSource for one Gaia
-                                  source, and hipsNear, the HIPs within
+                                  hipsNear, the HIPs within
                                   HIPPARCOS_FORWARD_TOLERANCE_ARCSEC of a
-                                  position; hipsNearSource, the same for a
                                   Gaia source, and placedSource with
                                   POSITION_RUNNERUP_FACTOR, which
                                   /scripts/binaries/resolve/ reads too;
@@ -119,11 +117,13 @@ witness returns `several`.
 
 ## A source against its HIP
 
-`hipparcosSeparationFromSource` asks the reverse question of one Gaia source:
-**the source is carried back** to J1991.25 by Gaia's own proper motion and
-held against HIP2's position there, under the same
-`HIPPARCOS_WITNESS_TOLERANCE_ARCSEC`. The direction is the point. The stars
-this serves are Hipparcos doubles — the binding derivation's identity witness
+One Gaia source against a HIP's own position, under the same
+`HIPPARCOS_WITNESS_TOLERANCE_ARCSEC`. The two meet at the epoch where their
+combined carried error is smallest
+([The epoch two positions meet at](../../measured-position/README.md#the-epoch-two-positions-meet-at)),
+which for a well-fitted source is almost J1991.25: Gaia's motion does the
+travelling. The stars this serves are Hipparcos doubles — the binding
+derivation's identity witness
 ([Identity outranks a blended magnitude](../binding/README.md#identity-outranks-a-blended-magnitude))
 — whose HIP2 position at its own epoch is sound while its proper motion
 carries the companion: θ¹ Ori A's reads 58.9 ± 32.7 mas/yr against Gaia's
@@ -131,24 +131,23 @@ carries the companion: θ¹ Ori A's reads 58.9 ± 32.7 mas/yr against Gaia's
 source carried back lands within 0.22″ on 18 (median 0.03″); HIP2 carried
 forward misses eight of the same 18 by 0.75–2.8″. The two the tolerance
 refuses sit 1.37″ (HIP 39827) and 64″ (HIP 83369) away. A source Gaia
-publishes no proper motion for cannot be carried, so it is never named.
+publishes no proper motion for is never named here.
 
 ## A HIP against the floor's sources
 
-`hipsNear` asks the forward question over many positions at once: **HIP2
-carried forward** to the Gaia position's epoch by its own proper motion, and
-every HIP within `HIPPARCOS_FORWARD_TOLERANCE_ARCSEC = 1` of it, nearest
-first. A grid over unit vectors four tolerances wide answers each position from
-its own cell and the 26 around it, so the RA wrap and the poles need no case
-of their own. The magnitude term streams its kept rows through it
+`hipsNear` asks it of many positions at once: every HIP within
+`HIPPARCOS_FORWARD_TOLERANCE_ARCSEC = 1` of a source, nearest first, each pair
+met at its own epoch. A grid over unit vectors four tolerances wide answers each
+source from its own cell and the 26 around it, so the RA wrap and the poles need
+no case of their own. The magnitude term streams its kept rows through it
 ([The position witness](../binding/README.md#the-position-witness)).
 
-The direction is the reverse of the identity witness's, and has to be: the
-sources it serves are mostly saturated 2-parameter solutions with no proper
-motion to carry them back by — 160 of the 284 Gaia-only sources within 1″ of
-an unbound HIP, measured 2026-11-18. Over the 465 primaries HIP rows that bind
-nothing, carried HIP2 lands within 1″ of a magnitude-term source on 211: 202
-under 0.5″, 9 at 0.5–1″, then only 10 more out to 10″. 1″ sits in that gap.
+Most of the sources it serves are saturated 2-parameter solutions with no
+proper motion — 160 of the 284 Gaia-only sources within 1″ of an unbound HIP,
+measured 2026-11-18 — which HIP2 is carried forward to meet. Over the 465
+primaries HIP rows that then bound nothing, carried HIP2 landed within 1″ of a
+magnitude-term source on 211: 202 under 0.5″, 9 at 0.5–1″, then only 10 more out
+to 10″. 1″ sits in that gap.
 
 ## The star a HIP names
 
@@ -162,11 +161,12 @@ the tolerance away. The pull holds every G ≤ 11 source near one of the
 HIP's readings and what another rule proposed, so a nearer star outside both goes unseen; stellata-hooj.17.11.10
 asks for every source near an entry.
 
-Each source is held at the epoch its own data reaches best
-(`hipsNearSource`): one with a Gaia proper motion is carried back to J1991.25,
-where HIP2's position needs no carrying; one without is met by HIP2 carried
-forward, the only motion there is. HIP2's motion on a close double carries the
-companion, so the first is preferred wherever it is available.
+Each pair is met where its combined carried error is smallest, so the
+better-known motion does the carrying. HIP 26878 and HIP 104066 are the shape:
+their HIP2 motions are uncertain by 11–35 mas/yr, so carried forward HIP2
+missed the star each measured, the HIP bound nothing, and its star was drawn a
+second time as an unnamed record. Met near J1991.25 on Gaia's motion the two
+sit 0.069″ and 0.118″ from their sources.
 
 <a id="a-source-with-no-motion"></a>**A source with no motion of its own is named only where every motion measured
 for the star names it** (`placedSources`). HIP2's motion carries its position

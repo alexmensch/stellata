@@ -145,7 +145,10 @@ terms, as a star the position tier matches (`manifestStars`,
 `buildManifestIndex` places each record through the record build's own
 `resolveDirection` (`/scripts/catalog/distance/`) over Gaia's astrometry,
 Hipparcos-2 and Tycho-2, then advances it to the WDS epoch on the motion
-that solution states; a record none of them places is no star. No component
+the star ships with
+([One motion per star](/scripts/catalog/distance/README.md#one-motion-per-star));
+one no catalogue states a motion for is held where it was measured
+(`placedBy`). A record none of the three places is no star. No component
 has a companion before Stage 2 binds it, so
 [the close-companion gate](/scripts/catalog/distance/README.md#the-close-companion-gate)
 never fires here and Gaia's place stands. The Gaia
@@ -154,6 +157,14 @@ the pull holds none (`addMagnitudeTermAstrometry`, its keep-set the
 `term=magnitude` sources of the same one read of the manifest), the record
 build's same two files, so Stage 3 routes a source the term admitted. A HIP
 or a Gaia source on two records stops the build.
+
+<a id="the-motion-of-a-motionless-source"></a>**A Gaia source with no motion of
+its own is matched on its star's** (`motionlessSources`): `resolveStar`, the
+record build's function, over the source's manifest HIP (else its cross-walked
+one), TYC and GJ. The star-to-letter assignment and the binding audit then read
+every source through `sourcePosition` (`../resolve/identifier-position-pure.ts`).
+`motionless_sources_*` counts them by the catalogue that supplied the motion,
+and those held where Gaia measured them.
 
 Stage 3 reads it a third time: each record's TYC and GJ, keyed on its source
 and on its HIP (`manifestDesignations`), which the designation-keyed tiers
