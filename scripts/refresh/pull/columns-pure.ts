@@ -9,7 +9,7 @@ import type { TapResult } from './tap-pure';
 export type Format =
   | { readonly fixed: number; readonly float32?: true }
   | { readonly exp: number; readonly float32?: true }
-  | { readonly repr: true; readonly float32?: true }
+  | { readonly repr: true; readonly float32?: true; readonly stored?: true }
   | { readonly flag: true }
   | { readonly digits: number };
 
@@ -71,6 +71,10 @@ export function checkedRows(columns: readonly Column[], result: TapResult, label
     return n === null ? cell : n(cell);
   }));
 }
+
+/** The columns a FITS reply is read at their stored value, not their declared display: README.md#fits-replies. */
+export const storedColumns = (columns: readonly Column[]): readonly string[] =>
+  columns.filter(({ format }) => format !== undefined && 'repr' in format && format.stored).map((c) => c.name);
 
 function columnIndex(columns: readonly Column[], label: string): (column: string) => number {
   const index = new Map(columns.map((c, i) => [c.name, i]));
