@@ -35,7 +35,8 @@ each with no velocity of star 2 observed (`n_rv2` 0), and K1 on one (`seq`
 3817). Read as a velocity, it would put a pair's q at exactly 1 or 0.
 
 `t0_kind` is 0 where T0 is the time of periastron; any other number says T0
-is some other event, an eclipse say (982 orbits).
+is some other event, an eclipse say (982 orbits). It is empty on 32, 30 of
+which have a T0: which event is not stated.
 
 ## Reading an orbit
 
