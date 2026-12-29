@@ -3,7 +3,7 @@
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
 import { LIVE } from '../pull/pull';
-import { TapTransient, parseRetryAfter, withRetry } from '../pull/tap-pure';
+import { withRetry } from '../pull/tap-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
 
@@ -11,17 +11,9 @@ const RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
 const TIMEOUT_MS = 60_000;
 
 /** A network failure retries, as a 5xx does. */
-async function fetchText(url: string): Promise<string> {
-  return withRetry(async () => {
-    let response: Response;
-    try {
-      response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch (err) {
-      throw new TapTransient(`${url}: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    return fetchedText(url, response.status, await response.arrayBuffer(), parseRetryAfter(response.headers.get('retry-after'), Date.now()));
-  }, () => RETRY_DELAYS_MS, LIVE);
-}
+const fetchText = (url: string): Promise<string> => withRetry(
+  async () => fetchedText(url, await LIVE.transport(url, undefined, TIMEOUT_MS)), () => RETRY_DELAYS_MS, LIVE,
+);
 
 export const describe = (): PullDescription => describeWgsn();
 
