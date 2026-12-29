@@ -1,7 +1,7 @@
 // Simulation time `t` (Unix-seconds double) + UT ↔ Julian-day helpers.
 // See ./README.md#timescales.
 
-import { CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../astro-core/astronomy-constants';
+import { CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../astro-core/clock-window';
 import { jdOfJulianYear } from '../../../astro-core/precession';
 import { deltaTSeconds } from './delta-t-pure';
 

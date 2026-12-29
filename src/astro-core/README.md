@@ -55,6 +55,9 @@ Each has its own README.
   on-screen displacement, a moon's separation from the parent disc that
   hides it) work in that regime; a phase angle, read in degrees across a
   half-turn, does not.
+- `clock-window.ts` — `CLOCK_MIN_JYEAR` / `CLOCK_MAX_JYEAR`, the Julian years
+  the model clock is clamped to: the client's `T_CLAMP_*` and the catalogue's
+  motion gate read them.
 - `astronomy-constants.ts` (+ test) — `AU_PER_PC` / `AU_PC` / `AU_KM` /
   `KM_PC` / `R_SUN_PC` / `SUN_ABSMAG_V` / `MIN_PHYSICAL_RADIUS_R_SUN` /
   `DEG_TO_RAD` / `RAD_TO_DEG` / `ARCSEC_PER_DEG` / `ARCSEC_TO_RAD` / `MAS_TO_RAD` / `J2000_JD` / `J2000_JYEAR` / `J2000_OBLIQUITY_RAD` /

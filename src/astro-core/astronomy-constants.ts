@@ -58,13 +58,6 @@ export const J2000_JYEAR = 2000.0;
 // budget does not need the time-varying obliquity term.
 export const J2000_OBLIQUITY_RAD = (23.4392911 * Math.PI) / 180;
 
-// The model clock's window: the Standish 1992 (/data/papers/index.md#standish1992)
-// ephemeris', 3000 BC to 3000 AD (/docs/science-solar-system.md#solar-system).
-// Outside it planet positions are garbage and linear star propagation has long
-// since degraded, so `t` never leaves it.
-export const CLOCK_MIN_JYEAR = -2999.0;
-export const CLOCK_MAX_JYEAR = 3001.0;
-
 export const HIPPARCOS_EPOCH_JYEAR = 1991.25;
 
 export const DAYS_PER_JULIAN_YEAR = 365.25;
