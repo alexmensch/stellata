@@ -55,6 +55,7 @@ import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
+import { systemRows } from './post-passes/system-members-pure';
 import { lendSystemMotion, type StillMemberOutcome, type SystemMember } from './post-passes/system-motion';
 import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
@@ -747,7 +748,7 @@ export function promoteCompanions(
 
   const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, starAt);
   systemic.reconcile(starAt);
-  const stillMembers = lendSystemMotion(systemMembers(index, state.minted, promoted.values()), starAt);
+  const stillMembers = lendSystemMotion(systemMembers(index, state.minted, multiplesRows), starAt);
   for (const { cand, n, radius } of splitBlends(state.gaiaPhotometryByBackingSource.values())) {
     adjustMinted(cand.brightness, { pass: 'blend-split', n });
     recordRewrite(state, cand.star, 'blend-split', radius);
@@ -772,13 +773,11 @@ export function promoteCompanions(
   };
 }
 
-/** Every record a placed row names as its own star, under its system. */
-function* systemMembers(index: SystemIndex, minted: MintedIds, rows: Iterable<PromotedRow>): Iterable<SystemMember> {
-  for (const { row, synthKey } of rows) {
-    const root = wdsRootOf(row.systemId);
-    if (root === null || row.distPc === null) continue;
+/** Every record a row names as its own star, under its system. */
+function* systemMembers(index: SystemIndex, minted: MintedIds, rows: readonly MultiplesTsvRow[]): Iterable<SystemMember> {
+  for (const { row, synthKey, system } of systemRows(rows)) {
     const idx = index.findOwn(row)?.idx ?? minted.ownOf(row, synthKey);
-    if (idx !== null) yield { system: `${root} ${row.distPc}`, idx };
+    if (idx !== null) yield { system, idx };
   }
 }
 

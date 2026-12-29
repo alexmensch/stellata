@@ -4,7 +4,7 @@ import { makeStar, moving } from '../../parse/star-fixture';
 import { lendSystemMotion } from './system-motion';
 
 const still = (over: Parameters<typeof makeStar>[0]) => makeStar({ motion: NO_MOTION, ...over });
-const lend = (stars: ReturnType<typeof makeStar>[], systems = stars.map(() => 'root 20')) => (
+const lend = (stars: ReturnType<typeof makeStar>[], systems = stars.map(() => 0)) => (
   lendSystemMotion(stars.map((_, idx) => ({ system: systems[idx], idx })), (i) => stars[i])
 );
 
@@ -28,7 +28,7 @@ describe('lendSystemMotion', () => {
     const alone = still({ x: 20 });
     const apart = still({ x: 30 });
     const mover = makeStar({ x: 32, motion: moving(1) });
-    expect(lend([alone, apart, mover], ['one', 'two', 'two'])).toEqual([
+    expect(lend([alone, apart, mover], [1, 2, 2])).toEqual([
       { kind: 'none-moves', star: alone }, { kind: 'beyond-tidal-limit', star: apart, nearest: mover },
     ]);
     expect([alone.motion.velocity.x, apart.motion.velocity.x]).toEqual([0, 0]);
@@ -37,7 +37,7 @@ describe('lendSystemMotion', () => {
   it('looks in every system a star is a member of', () => {
     const star = still({ x: 20 });
     const mover = makeStar({ x: 20, motion: moving(4) });
-    const members = [{ system: 'one', idx: 0 }, { system: 'two', idx: 0 }, { system: 'two', idx: 1 }];
+    const members = [{ system: 1, idx: 0 }, { system: 2, idx: 0 }, { system: 2, idx: 1 }];
     expect(lendSystemMotion(members, (i) => [star, mover][i])).toEqual([{ kind: 'lent', star, from: mover }]);
   });
 });

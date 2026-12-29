@@ -4,9 +4,9 @@ import { pushTo } from '../../../util/map-buckets-pure';
 import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../../multiplicity/binary-flags-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 
-/** `system`: the WDS root and the one distance its rows state. */
+/** A record in the system `systemRows` numbers. */
 export interface SystemMember {
-  readonly system: string;
+  readonly system: number;
   readonly idx: number;
 }
 
@@ -26,8 +26,8 @@ function nearestTo(star: NamedStar, movers: readonly NamedStar[]): NamedStar {
 
 /** One outcome per member no motion was measured for; a lent motion is lent no further. */
 export function lendSystemMotion(members: Iterable<SystemMember>, starAt: (idx: number) => NamedStar): StillMemberOutcome[] {
-  const moversOf = new Map<string, NamedStar[]>();
-  const systemsOf = new Map<NamedStar, string[]>();
+  const moversOf = new Map<number, NamedStar[]>();
+  const systemsOf = new Map<NamedStar, number[]>();
   for (const { system, idx } of members) {
     const star = starAt(idx);
     if (star.motion.kind === 'measured') pushTo(moversOf, system, star);

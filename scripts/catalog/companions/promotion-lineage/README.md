@@ -130,8 +130,8 @@ name:
   list.
 - `adopted.copied-id`: none. Written for a held record adopted on a row whose
   Gaia source and HIP are both copies or absent: the record is the donor's.
-- `motion.unlent.beyond-tidal-limit`: none but the four named, each in a system
-  whose only mover is drawn over 1 pc from it.
+- `motion.unlent.beyond-tidal-limit`: none but the eight named, each in a system
+  whose nearest mover is drawn over 1 pc from it.
 - `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
 `brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->733<!-- /count -->)

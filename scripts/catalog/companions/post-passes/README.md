@@ -25,8 +25,10 @@ scripts/catalog/companions/post-passes/
                                 root, reconciled to one velocity
                                 (#systemic-velocity).
   system-motion.ts (+ test)     lendSystemMotion (#system-motion).
-  system-motion-gate.test.ts    The built catalogue: no placed member ships
-                                still while its system moves; HIP 111293 and
+  system-members-pure.ts        systemRows (#system-members).
+    (+ test)
+  system-motion-gate.test.ts    The built catalogue: no system member ships
+                                still beside one that moves; HIP 111293 and
                                 its companion at both ends of the clock.
                                 Self-skips without a built catalogue.
   blend-split.ts (+ test)       splitBlends (#blend-split).
@@ -88,14 +90,26 @@ states a proper motion for it or the sanity ceiling clamped it: 0 there means
 Left so, the clock pulls it off its system.
 
 `lendSystemMotion` gives each such member the whole velocity of the nearest
-member that has one, so the two never part. The members of a system are the
-records its `multiples.tsv` rows name as their own star, under one WDS root **at
-one stated distance** (the binaries' placement gives a group one,
-[One distance](/scripts/binaries/placement/README.md#one-distance)); a star set
-apart, or rejected with a parallax of its own, is at another. Standalone rows
-count: HIP 111293 is the unpaired `A` of the pair Aa,Ab, whose Aa has no record,
-so no pair joins it to Ab. A lent motion is lent no further, equal distances take
-the lower origin key, and nothing is lent across the 1 pc tidal limit.
+member that has one, so the two never part. A lent motion is lent no further, equal
+distances take the lower origin key, and nothing is lent across the 1 pc tidal
+limit.
+
+### System members
+
+`systemRows` numbers the system of every `multiples.tsv` row, for this pass and
+its gate. Components are one system where:
+
+- **a kept pair joins them**, whatever distance its rows state. A pair whose
+  primary nothing measures states none, and one end can be set apart at a real
+  depth of its own ([Real depth](/scripts/binaries/placement/README.md#real-depth));
+- **they are placed at one distance under one WDS root**
+  ([One distance](/scripts/binaries/placement/README.md#one-distance)), a
+  standalone row included. HIP 111293 is the unpaired `A` of the pair Aa,Ab,
+  whose Aa has no record, so no pair joins it to Ab.
+
+The links join components, not records: 03454+7259 A has no record and is what
+ties B to C. A star Stage 5 rejected is in no kept pair and, with a parallax of its
+own, at no shared distance.
 
 Every member still still at this pass writes one row
 ([Promotion lineage](../promotion-lineage/README.md#promotion-lineage)).

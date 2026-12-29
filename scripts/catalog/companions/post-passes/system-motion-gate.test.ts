@@ -4,7 +4,6 @@ import { existsSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import { ownStarGaia, ownStarHip } from '../../../binaries/identifier-stars/identifier-stars-pure';
-import { rowSyntheticId, wdsRootOf } from '../../../binaries/component-tokens-pure';
 import { addTo } from '../../../util/map-buckets-pure';
 import { publicFile } from '../../../util/paths';
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
@@ -14,6 +13,8 @@ import { readCatalogColumns, type CatalogColumns } from '../../columns/catalog-c
 import { resolveMultiplesIdx, type CatalogRowIndexMap } from '../record-index/catalog-row-index-map-pure';
 import { CATALOG_ROW_INDEX_MAP } from '../record-index/catalog-row-index-map-source';
 import { UNLENT_ROWS } from '../promotion-lineage/promotion-lineage-pure';
+import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../../multiplicity/binary-flags-pure';
+import { systemRows } from './system-members-pure';
 import { readMultiplesTsv } from '../multiples-row';
 
 const skip = !existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) || !existsSync(BUILD_FILES.catalogRowIndexMap);
@@ -31,19 +32,22 @@ describe.skipIf(skip)('system motion gate', () => {
 
   const isStill = (i: number): boolean => c.vx[i] === 0 && c.vy[i] === 0 && c.vz[i] === 0;
 
-  it('ships no member at its system\'s distance still while another of its members moves, but the rows named', () => {
-    const rows = readMultiplesTsv();
-    const primaryOf = new Map(rows.flatMap((r) => (r.orbitRole === 'primary' ? [[r.systemId, r.comp] as const] : [])));
-    const members = new Map<string, Set<number>>();
-    for (const row of rows) {
-      if (row.distPc === null) continue;
-      const synthKey = rowSyntheticId(row, primaryOf.get(row.systemId) ?? null);
+  it('ships no member still within the tidal limit of one that moves, and the named records alone beyond it', () => {
+    const members = new Map<number, Set<number>>();
+    for (const { row, synthKey, system } of systemRows(readMultiplesTsv())) {
       const idx = resolveMultiplesIdx(ownStarGaia(row), ownStarHip(row), synthKey, map);
-      if (idx !== null) addTo(members, `${wdsRootOf(row.systemId)} ${row.distPc}`, idx);
+      if (idx !== null) addTo(members, system, idx);
     }
-    const still = [...members].filter(([, of]) => [...of].some(isStill) && ![...of].every(isStill)).map(([system]) => system.split(' ')[0]);
+    const apartPc = (a: number, b: number): number => Math.hypot(c.x[a] - c.x[b], c.y[a] - c.y[b], c.z[a] - c.z[b]);
+    const nearestMoverPc = new Map<number, number>();
+    for (const of of members.values()) {
+      const movers = [...of].filter((i) => !isStill(i));
+      if (movers.length === 0) continue;
+      for (const i of of) if (isStill(i)) nearestMoverPc.set(i, Math.min(nearestMoverPc.get(i) ?? Infinity, ...movers.map((m) => apartPc(i, m))));
+    }
     expect(members.size).toBeGreaterThan(10_000);
-    expect(still.sort()).toEqual([...UNLENT_ROWS.keys()].map((key) => key.slice('multiples:'.length, key.lastIndexOf('-'))));
+    expect([...nearestMoverPc].filter(([, pc]) => pc <= OPTICAL_DOUBLE_MIN_SEP_PC)).toEqual([]);
+    expect(nearestMoverPc.size).toBe(UNLENT_ROWS.size);
   });
 
   it('keeps HIP 111293 and its companion about 8 AU apart at both ends of the clock', () => {

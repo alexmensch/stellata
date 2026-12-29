@@ -156,8 +156,12 @@ const SAMEAS_BRIDGED_ROWS = new Map([
   ['multiples:22450+6808-Ca,Cb/Cb', 'bridged to gaia-dr3:2224986268437189888'],
 ]);
 
-/** Rows of a system whose only mover is drawn past the tidal limit. */
+/** Still members whose nearest moving member is drawn past the tidal limit. */
 export const UNLENT_ROWS = new Map([
+  ['gaia-dr3:2518889746625819392', '02007+0456 A: only C moves'],
+  ['gaia-dr3:3168098723708657920', '07143+1546 BC: only D moves'],
+  ['gaia-dr3:4205774367352917632', '19026-0621 A: only B moves'],
+  ['gaia-dr3:1872438585229476608', '20556+3809 A: only B moves'],
   ['multiples:19164+1612-AB/B', 'only C moves'],
   ['multiples:19482+1702-AB/B', 'only C moves'],
   ['multiples:20233+1515-AB/B', 'only D moves'],
@@ -182,7 +186,7 @@ export const PROMOTION_INVARIANTS: readonly LineageInvariant[] = [
   ),
   namedExceptionsInvariant(
     PROMOTION_CODES, 'motion.unlent.beyond-tidal-limit',
-    'no member at its system\'s distance ships without a motion while another member moves, but the records named (../post-passes/README.md#system-motion)',
+    'no system member ships without a motion while another moves, but the records named (../post-passes/README.md#system-motion)',
     UNLENT_ROWS,
   ),
   lineageInvariant(

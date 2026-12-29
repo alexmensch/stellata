@@ -362,9 +362,9 @@ describe('PROMOTION_INVARIANTS', () => {
     stageLineageLine(PROMOTION_CODES, stillMemberRow({ kind: 'beyond-tidal-limit', star: makeStar({ originKey }), nearest: mover }))
   ));
 
-  it('excepts the 6 same-as bridged rows and the 4 unlent records by key, and nothing else', () => {
+  it('excepts the 6 same-as bridged rows and the 8 unlent records by key, and nothing else', () => {
     expect(bridged).toHaveLength(6);
-    expect(unlent).toHaveLength(4);
+    expect(unlent).toHaveLength(8);
     expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule', 'named', 'rule']);
   });
 
