@@ -134,10 +134,13 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
+/** Every tier but the one whose code declares params. */
+const PLAIN_TIERS = RESOLVE_VIA.filter((via) => via !== 'position_reassigned');
+
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
-  ...taggedCodes('tier.', RESOLVE_VIA, {
+  ...taggedCodes('tier.', PLAIN_TIERS, {
     orb6_hip: '2026-11-16', manifest_hip: '2026-12-01', simbad_xid: '2026-11-16', ccdm_hip: '2026-11-16', position_pm: '2026-12-01',
-    position_nopm: '2026-12-01', position_reassigned: '2026-12-25', unresolved: '2026-11-16',
+    position_nopm: '2026-12-01', unresolved: '2026-11-16',
   }, (added, tier) => outcomeCode(added, TIER_DESCRIPTIONS[tier])),
   'tier.position-reassigned': withParams(outcomeCode('2026-12-25', TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
   'refused.orb6-hip-off-coord': refusalCode('2026-11-16', GATE_DESCRIPTIONS.orb6_hip_off_coord),
