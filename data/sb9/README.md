@@ -29,6 +29,10 @@ velocity is no evidence of a mass.** It is `>` where the error is larger than
 the value (one e, one K1). `<x>_uncertain` is `:` where the value is
 uncertain.
 
+**A K1 or K2 of 0 is no measurement**, and carries no flag: K2 on 11 orbits,
+each with no velocity of star 2 observed (`n_rv2` 0), and K1 on one (`seq`
+3817). Read as a velocity, it would put a pair's q at exactly 1 or 0.
+
 `t0_kind` is 0 where T0 is the time of periastron; any other number says T0
 is some other event, an eclipse say (982 orbits).
 
