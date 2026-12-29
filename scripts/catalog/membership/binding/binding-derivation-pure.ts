@@ -162,13 +162,13 @@ export interface RejectedCandidate extends RankedCandidate {
 /** What bound a winner precedence did not: the HIP's position over it (README.md#the-star-a-hips-position-names), or the
  *  witness of a row nothing bound: README.md#both-gates-weigh-every-candidate,
  *  README.md#identity-outranks-a-blended-magnitude, README.md#the-position-witness. */
-export type Rescue = 'placement' | 'component' | 'identity' | 'position';
+export type BoundBy = 'placement' | 'component' | 'identity' | 'position';
 
 export interface DerivedBinding {
   sourceId: string | null;
   via: BindingSource[];
   binding: DerivedBindingClass;
-  rescue: Rescue | null;
+  boundBy: BoundBy | null;
   /** The identity witness, where it named a refused candidate: the winner when its position
    *  confirms it, else the row is queued (`isUnconfirmed`). */
   identity: IdentityWitness | null;
@@ -338,7 +338,7 @@ export function deriveBinding(
   const passed = placed ?? preferred;
   const component = passed === null ? componentRescue(rejected, gate) : -1;
   const identified = passed === null && component < 0 ? identityNamed(rejected, gate.identity) : null;
-  const rescue: { index: number; by: Rescue } | null = component >= 0
+  const rescue: { index: number; by: BoundBy } | null = component >= 0
     ? { index: component, by: 'component' }
     : identified?.confirmed ? { index: identified.index, by: 'identity' } : null;
   const [taken] = rescue === null ? [] : rejected.splice(rescue.index, 1);
@@ -351,7 +351,7 @@ export function deriveBinding(
     sourceId: won?.sourceId ?? null,
     via: won?.via ?? [],
     binding: position !== null || (placed !== null && placed.via.length === 0) ? 'position_witnessed' : bindingClassOf(won?.via ?? []),
-    rescue: position !== null ? 'position' : placed !== null && placed.sourceId !== preferred?.sourceId ? 'placement' : rescue?.by ?? null,
+    boundBy: position !== null ? 'position' : placed !== null && placed.sourceId !== preferred?.sourceId ? 'placement' : rescue?.by ?? null,
     identity: identified === null ? null : gate.identity,
     placement,
     position: position?.bound ?? null,

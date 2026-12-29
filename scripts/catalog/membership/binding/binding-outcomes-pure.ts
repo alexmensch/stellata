@@ -34,11 +34,11 @@ export function rowDeriver(
   };
 }
 
-const RESCUE_OUTCOMES = { placement: 'placed', component: 'rescued', identity: 'identified', position: 'position-bound' } as const;
+const BOUND_BY_OUTCOMES = { placement: 'placed', component: 'rescued', identity: 'identified', position: 'position-bound' } as const;
 
 /** A winning derivation's outcome: bound outright, or by what bound it instead of precedence. */
-export function boundOutcome(d: DerivedBinding): 'bound' | (typeof RESCUE_OUTCOMES)[keyof typeof RESCUE_OUTCOMES] {
-  return d.rescue === null ? 'bound' : RESCUE_OUTCOMES[d.rescue];
+export function boundOutcome(d: DerivedBinding): 'bound' | (typeof BOUND_BY_OUTCOMES)[keyof typeof BOUND_BY_OUTCOMES] {
+  return d.boundBy === null ? 'bound' : BOUND_BY_OUTCOMES[d.boundBy];
 }
 
 /** Why a winning derivation queues for review: README.md#what-the-derivation-cannot-settle-alone. */
@@ -95,7 +95,7 @@ function siblingOverruled(key: string, subject: RefusalSubject, d: DerivedBindin
 /** README.md#the-star-a-hips-position-names: wherever the position names another source than precedence bound or reached. */
 function placedOutcomes(key: string, subject: RefusalSubject, d: DerivedBinding): KeyedOutcome[] {
   const p = d.placement;
-  if (p === null || (d.rescue !== 'placement' && p.sourceId === d.sourceId)) return [];
+  if (p === null || (d.boundBy !== 'placement' && p.sourceId === d.sourceId)) return [];
   return [{ key, outcome: { kind: 'placement', subject, ...p } }];
 }
 
@@ -113,7 +113,7 @@ function positionWitnessed(key: string, subject: RefusalSubject, d: DerivedBindi
 export function requireNoPositionCollision(
   derivations: readonly (DerivedBinding | null)[], collided: ReadonlySet<string>, where: string,
 ): void {
-  const positioned = derivations.filter((d) => (d?.rescue === 'position' || d?.rescue === 'placement') && collided.has(d.sourceId!));
+  const positioned = derivations.filter((d) => (d?.boundBy === 'position' || d?.boundBy === 'placement') && collided.has(d.sourceId!));
   if (positioned.length > 0) {
     throw new Error(
       `${where}: a HIP's position binds ${positioned.map((d) => d!.sourceId).join(', ')}, which another `
