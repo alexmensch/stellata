@@ -56,7 +56,7 @@ is projected `"<VizieR name>" AS <tsv name>`. A VOTable `float` is written
 it. `STORED_DOUBLE` is a `double` VizieR displays with fewer decimals than its
 catalogue gives, written [as stored](../pull/README.md#fits-replies): SB9's
 period, T0 and their errors. Which columns are which was read from each table's VOTable `FIELD`s on
-the CfA mirror (2026-11-15). `V/70A`'s B1950 position is a computed `double`
+the CfA mirror (2026-11-15; SB9's 2026-12-28). `V/70A`'s B1950 position is a computed `double`
 VizieR declares `F8.3`, so it is written to 0.001°, finer than the
 catalogue's own ~6–10″ ([data/gliese](/data/gliese/README.md#the-astrometry-and-cross-name-columns)).
 Hipparcos' printed V and B−V are `{fixed: 3, float32: true}`.
@@ -80,12 +80,13 @@ whichever mirror answered — CDS and CfA send ties in different orders. Ties
 on the keys are common: 197 TYCs in `tyc2_hd` carry two HD rows, and
 `wds_id` repeats in `msc_systems` and `msc_orbits`. Only rows identical in
 every column stay tied, and their order cannot show (three in
-`msc_orbits`).
+`msc_orbits`, one in `sb9_alias`).
 
 ## Replies
 
 Each table's replies are CfA's TSV and FITS answers to one query,
-`<table>.cfa.{tsv,fits}` beside the suite (2026-11-15): a few rows, its spot
+`<table>.cfa.{tsv,fits}` beside the suite (2026-11-15; SB9's 2026-12-28 and
+2026-12-29): a few rows, its spot
 rows among them, and for `crossIndex` and `bsc5` a row with a blank integer
 (HD 493's Flamsteed, HR 95's HD), asked by `recno` or a key list in place of
 the whole table. The suite reads them through `tapClient` as a live ASU
