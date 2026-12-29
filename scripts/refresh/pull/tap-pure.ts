@@ -263,10 +263,10 @@ export function replyError(reply: HttpReply, label: string): TapRefused | TapTra
   const body = replyText(reply);
   const status = queryStatus(body);
   const text = body.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ');
-  const detail = (status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim()).slice(0, DETAIL_CHARS);
-  const report = `${label}: HTTP ${reply.status}, ${detail}`;
+  const message = status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim();
+  const report = `${label}: HTTP ${reply.status}, ${message.slice(0, DETAIL_CHARS)}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
-  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(detail)) return new TapQueueFull(report, reply.retryAfterMs);
+  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message)) return new TapQueueFull(report, reply.retryAfterMs);
   const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
   return refused ? new TapRefused(report) : new TapTransient(report, reply.retryAfterMs);
 }

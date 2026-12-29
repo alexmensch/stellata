@@ -199,6 +199,13 @@ describe('tapClient', () => {
       expect(QUEUE_DELAYS.every((ms, i) => i === 0 || ms >= QUEUE_DELAYS[i - 1])).toBe(true);
     });
 
+    it('is told apart however much page text comes before the message', async () => {
+      const page = `<html><p>${'Service notice. '.repeat(40)}</p>${new TextDecoder().decode(QUEUE_FULL.body)}</html>`;
+      const { client, sleeps } = esaAnswers([textReply(503, 'text/html', page), ...Array<HttpReply>(5).fill(QUEUE_FULL)]);
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(QUEUE_DELAYS.slice(0, 6));
+    });
+
     it('ends the pull with ARI\'s error when ARI is down too', async () => {
       const { client, syncCalls, sleeps, reported } = fake(({ url }) => {
         if (url.endsWith('/capabilities')) return capabilities(null);
