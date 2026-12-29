@@ -79,6 +79,9 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
+const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
+  readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
+).map(String));
 const POSITION_NAMED_ROWS = 230;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
@@ -203,10 +206,18 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
   describe('the position witness', () => {
     let keptNearHip: Map<number, NearSource[]>;
+    let nearHipSourceIds: Set<string>;
 
     beforeAll(async () => {
-      keptNearHip = (await readFloorSelection(readings))?.keptNearHip ?? new Map();
+      ({ keptNearHip, nearHipSourceIds } = (await readFloorSelection(readings))!);
     }, 180_000);
+
+    // ../astrometry-request/README.md: an unpulled rival leaves a HIP's position weighed over too few.
+    it('requests every source a HIP\'s position is weighed over', () => {
+      const requested = committedRequest();
+      expect(nearHipSourceIds.size).toBeGreaterThan(0);
+      expect([...nearHipSourceIds].filter((id) => !requested.has(id))).toEqual([]);
+    });
 
     // see binding/README.md#the-position-witness
     it('draws no unbound HIP\'s floor source as a record of its own', () => {
@@ -331,9 +342,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // build:astrometry-request reads no manifest, so nothing in its construction
   // says a binding's source was requested; this is what does.
   it.skipIf(!lfsContentReadable(REQUEST_PATH))('requests every primaries row\'s source', () => {
-    const declared = { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' };
-    const requested = new Set(readSourceIdRequest(readFileSync(REQUEST_PATH, 'utf-8'), declared).map(String));
-    const unrequested = unrequestedBindings(manifest, requested).map(recordKey);
+    const unrequested = unrequestedBindings(manifest, committedRequest()).map(recordKey);
     expect(unrequested.slice(0, 20)).toEqual([]);
     expect(unrequested).toHaveLength(0);
   });
