@@ -209,7 +209,7 @@ export interface CandidateSource extends SkyPosition {
   pmdecMasyr: number | null;
 }
 
-/** HIP2's position carried on one motion Tycho-2 measured for an entry it names the HIP on. */
+/** HIP2's position carried on one motion Tycho-2 states for an entry it names the HIP on. */
 interface OtherReading {
   readonly hip: number;
   readonly carried: HipparcosAstrometry;

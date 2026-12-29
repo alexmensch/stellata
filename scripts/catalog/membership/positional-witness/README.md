@@ -172,8 +172,8 @@ companion, so the first is preferred wherever it is available.
 for the star names it** (`placedSources`). HIP2's motion carries its position
 24.75 years to reach one, and on a close double that motion's error, about
 0.1″, is the size of the gap between the candidates. So HIP2's position is
-carried again on each motion Tycho-2 measured for an entry it names the HIP on,
-from a century's baseline, and a reading that names another source, or none,
+carried again on each motion Tycho-2 states for an entry it names the HIP on,
+and a reading that names another source, or none,
 leaves the HIP to the rest of the derivation. `hipReadings` holds those
 carried positions once, for this and for the astrometry request, which asks for
 every magnitude-pull source near any of them. Measured 2026-12-29 over the
@@ -181,6 +181,11 @@ every magnitude-pull source near any of them. Measured 2026-12-29 over the
 lands 0.08″ from B, Tycho-2's 0.14″ from A, the star Hipparcos measured. HIP
 101150's middle source, which WDS does not list, falls because Tycho-2's motion
 lands on nothing. A HIP Tycho-2 states no motion for rests on HIP2's alone.
+The main table's motions rest on a century's baseline. Supplement 1's are the
+first Hipparcos solution's own, a second reduction of the same observations
+rather than an independent measurement, and count because every motion owned
+for the star does: 10 of the 49 fall on one of those alone, none of them
+changing what binds.
 
 What the binding does with it:
 [The star a HIP's position names](../binding/README.md#the-star-a-hips-position-names).
