@@ -27,8 +27,9 @@ scripts/catalog/membership/magnitude-term/
                                 on its Gaia DR3 source_id.
   magnitude-selection.ts        The floor's selection, streamed over the
                                 ~220 MB pull, with HIP2 indexed for each HIP's
-                                nearby kept sources and for every pull row
-                                near a HIP (`readFloorSelection`, the
+                                nearby kept sources and every place its position
+                                is read at for the pull rows near one
+                                (`readFloorSelection`, the
                                 one reader the builds and gate tests share).
                                 Reaches no manifest declaration:
                                 build:astrometry-request reads it, and must not

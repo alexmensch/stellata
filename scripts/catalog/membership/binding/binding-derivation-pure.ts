@@ -404,7 +404,7 @@ function identityNamed(
   return { index, confirmed: identity.separationArcsec !== null && hipparcosNamesSource(identity.separationArcsec) };
 }
 
-/** What the astrometry pull has to carry for these rows:
+/** Every source a catalogue link proposes for these rows:
  *  `../../astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise`. */
 export function derivationCandidateSourceIds(
   rows: Iterable<BindingCells>,
