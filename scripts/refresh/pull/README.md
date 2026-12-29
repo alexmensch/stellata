@@ -257,26 +257,13 @@ naming the clause it rejected (`queryStatus`). A message naming a query fault
 (unknown column, parse error, …) is `TapRefused` on any status, since a 5xx can
 carry one, and so is any other message on a 4xx but 429 (ESA's limit of 50
 queued jobs per user, which every pull shares as the user "anonymous").
-Everything else is transient (retried through the archive's delays, then the
+Everything else is transient (retried as
+[How often a service is asked](#how-often-a-service-is-asked) says, then the
 next mirror): a 5xx, a 429, a 4xx with no such message, a network failure, a
 2xx in another format than asked, a FITS reply cut short. Only the parsed
 message is matched for a query fault: a proxy's HTML page saying "not found" is
 about the service and must still fall back. An HTML page is reported by its
 text.
-
-**A full ESA sync queue is waited out for about ten minutes, not the archive's
-delays.** ESA refuses a sync query while 150 are queued, with a 503 HTML page
-saying "maximum number of synchronous queued jobs (150) reached"
-(`TapQueueFull`); it does not say whose jobs count towards the 150. The
-refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
-(2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
-(`GAIA`'s `queueFullDelaysMs`: 11 tries at most), and only then is ARI asked.
-The pauses grow so that a long refusal is asked about less often. The pull logs
-one line when a query starts waiting. Every other transient failure keeps the archive's
-`retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), ESA's 429 included: it refused 24 runs
-10 minutes apart across 5.5 hours (2026-12-02), which no wait of minutes
-outlasts. They are counted apart, so refusals before it use none of them up.
-Neither schedule is part of a pull's describe: changing one stales no record.
 
 **The answering mirror moves to the front**, so a mirror that is down costs
 its retries once per run, and each answer is reported through
@@ -314,6 +301,33 @@ land until it runs that mirror's live checks (stellata-hhaw.45.29.9 for the
 two CDS ones, stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here,
 fixes whatever the checks find and sets the flag. They are separate hosts and
 may return apart, so each mirror passes on its own.
+
+## How often a service is asked
+
+A pull sends one request at a time, and sends a refused one again only after a
+pause.
+
+**A full ESA sync queue is waited out for about ten minutes, not the archive's
+delays.** ESA refuses a sync query while 150 are queued, with a 503 HTML page
+saying "maximum number of synchronous queued jobs (150) reached"
+(`TapQueueFull`); it does not say whose jobs count towards the 150. The
+refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
+(2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
+(`GAIA`'s `queueFullDelaysMs`: 11 tries at most), and only then is ARI asked.
+The pauses grow so that a long refusal is asked about less often. The pull logs
+one line when a query starts waiting. Every other transient failure keeps the archive's
+`retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), ESA's 429 included: it refused 24 runs
+10 minutes apart across 5.5 hours (2026-12-02), which no wait of minutes
+outlasts. They are counted apart, so refusals before it use none of them up.
+Neither schedule is part of a pull's describe: changing one stales no record.
+
+**A `Retry-After` header is honoured.** A refusal that states one, in seconds
+or as a date, is waited out for that long when it is longer than the
+schedule's own delay (`withRetry`, from `HttpReply.retryAfterMs`), on every
+archive, `/capabilities` included, and a wait longer than any the schedule
+holds is logged. A mirror whose waits would pass ten minutes in all
+(`LONGEST_ASKED_WAIT_MS`) is left for the next one instead of being asked
+sooner than it said. ESA's queue-full 503 carries no such header (2026-12-29).
 
 ## FITS replies
 

@@ -11,7 +11,7 @@ import {
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import {
-  mirrorForms, readCsv, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  mirrorForms, parseRetryAfter, readCsv, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */
@@ -253,7 +253,12 @@ const fetchTransport: Transport = async (url, form, timeoutMs) => {
     body: form,
     signal: AbortSignal.timeout(timeoutMs),
   });
-  return { status: response.status, contentType: response.headers.get('content-type') ?? '', body: new Uint8Array(await response.arrayBuffer()) };
+  return {
+    status: response.status,
+    contentType: response.headers.get('content-type') ?? '',
+    body: new Uint8Array(await response.arrayBuffer()),
+    retryAfterMs: parseRetryAfter(response.headers.get('retry-after'), Date.now()),
+  };
 };
 
 export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: (ms) => sleep(ms), report: reportService, log: console.log };

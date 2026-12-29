@@ -4,7 +4,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
-import { TapTransient, withRetry } from '../pull/tap-pure';
+import { TapTransient, parseRetryAfter, withRetry } from '../pull/tap-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
 
@@ -20,7 +20,7 @@ async function fetchText(url: string): Promise<string> {
     } catch (err) {
       throw new TapTransient(`${url}: ${err instanceof Error ? err.message : String(err)}`);
     }
-    return fetchedText(url, response.status, await response.arrayBuffer());
+    return fetchedText(url, response.status, await response.arrayBuffer(), parseRetryAfter(response.headers.get('retry-after'), Date.now()));
   }, RETRY_DELAYS_MS, (ms) => sleep(ms));
 }
 

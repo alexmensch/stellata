@@ -105,6 +105,16 @@ export interface HttpReply {
   readonly status: number;
   readonly contentType: string;
   readonly body: Uint8Array;
+  /** The wait its `Retry-After` header asks for; absent when it asks for none. */
+  readonly retryAfterMs?: number;
+}
+
+/** A `Retry-After` header's wait, given as seconds or as an HTTP date; `undefined` for no header or one that is neither. */
+export function parseRetryAfter(header: string | null, nowMs: number): number | undefined {
+  if (header === null) return undefined;
+  if (/^\s*\d+\s*$/.test(header)) return Number(header) * 1_000;
+  const until = Date.parse(header);
+  return Number.isNaN(until) ? undefined : Math.max(0, until - nowMs);
 }
 
 export const textReply = (status: number, contentType: string, text: string): HttpReply =>
@@ -131,6 +141,12 @@ export class TapRefused extends Error {
 
 export class TapTransient extends Error {
   override name = 'TapTransient';
+  readonly retryAfterMs: number | undefined;
+
+  constructor(message: string, retryAfterMs?: number) {
+    super(message);
+    this.retryAfterMs = retryAfterMs;
+  }
 }
 
 export class TapQueueFull extends TapTransient {
@@ -247,9 +263,9 @@ export function replyError(reply: HttpReply, label: string): TapRefused | TapTra
   const detail = (status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim()).slice(0, DETAIL_CHARS);
   const report = `${label}: HTTP ${reply.status}, ${detail}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
-  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(detail)) return new TapQueueFull(report);
+  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(detail)) return new TapQueueFull(report, reply.retryAfterMs);
   const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
-  return refused ? new TapRefused(report) : new TapTransient(report);
+  return refused ? new TapRefused(report) : new TapTransient(report, reply.retryAfterMs);
 }
 
 /** The most rows a mirror returns from one sync query, from its `/capabilities`; `null` when it declares none. */
@@ -302,18 +318,31 @@ export interface TapClient {
 }
 
 const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
+const totalMs = (delaysMs: readonly number[]): number => delaysMs.reduce((total, ms) => total + ms, 0);
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
-/** `run`, again after each delay until it answers; an error `final` accepts is thrown at once. */
+/** The longest a service's `Retry-After` stretches one call's waits to in all: README.md#how-often-a-service-is-asked. */
+export const LONGEST_ASKED_WAIT_MS = 600_000;
+
+/**
+ * `run`, again after each delay, or after the longer wait the service asked for, until it answers. An error `final`
+ * accepts is thrown at once, as is one asking for a wait past `LONGEST_ASKED_WAIT_MS` in all.
+ */
 export async function withRetry<T>(
   run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
+  const longestMs = Math.max(LONGEST_ASKED_WAIT_MS, totalMs(delaysMs));
+  let waitedMs = 0;
   for (let attempt = 0; ; attempt++) {
     try {
       return await run();
     } catch (err) {
       if (final(err) || attempt >= delaysMs.length) throw err;
-      await sleep(delaysMs[attempt]);
+      const askedMs = err instanceof TapTransient ? err.retryAfterMs ?? 0 : 0;
+      const waitMs = Math.max(delaysMs[attempt], askedMs);
+      waitedMs += waitMs;
+      if (waitedMs > longestMs) throw err;
+      await sleep(waitMs);
     }
   }
 }
@@ -323,15 +352,21 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const order = [...archive.mirrors];
   const caps = new Map<string, Promise<number | null>>();
 
+  /** The sleep between tries at `mirror`; a wait longer than any of `delaysMs` is one the mirror asked for, and is logged. */
+  const sleepBetween = (mirror: TapMirror, delaysMs: readonly number[]) => (ms: number): Promise<void> => {
+    if (ms > Math.max(...delaysMs)) deps.log(`  ${mirror.name} asked for a wait of ${Math.ceil(ms / 1_000)} s`);
+    return deps.sleep(ms);
+  };
+
   const capOf = (mirror: TapMirror): Promise<number | null> => {
     if (mirror.protocol === 'asu') return Promise.resolve(null);
     let cap = caps.get(mirror.name);
     if (cap === undefined) {
       cap = withRetry(async () => {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
-        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`);
+        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.retryAfterMs);
         return hardRowLimit(replyText(reply));
-      }, archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || timedOut(err));
+      }, archive.retryDelaysMs, sleepBetween(mirror, archive.retryDelaysMs), (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -371,19 +406,18 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 
   const { queueFullDelaysMs = [] } = archive;
-  const queueWaitMs = queueFullDelaysMs.reduce((total, ms) => total + ms, 0);
   const queueFull = (err: unknown): boolean => err instanceof TapQueueFull && queueFullDelaysMs.length > 0;
 
   /** `mirror`'s answer, a full queue waited out on its own delays round the ordinary retries of every other failure. */
   const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
     let announced = false;
     const sleepInQueue = (ms: number): Promise<void> => {
-      if (!announced) deps.log(`  ${mirror.name} queue full: retrying for up to ${Math.round(queueWaitMs / 60_000)} minutes`);
+      if (!announced) deps.log(`  ${mirror.name} queue full: retrying for up to ${Math.round(totalMs(queueFullDelaysMs) / 60_000)} minutes`);
       announced = true;
-      return deps.sleep(ms);
+      return sleepBetween(mirror, queueFullDelaysMs)(ms);
     };
     return withRetry(
-      () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || queueFull(err)),
+      () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, sleepBetween(mirror, archive.retryDelaysMs), (err) => fatal(err) || queueFull(err)),
       queueFullDelaysMs, sleepInQueue, (err) => !queueFull(err),
     );
   };

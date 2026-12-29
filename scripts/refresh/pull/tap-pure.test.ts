@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitsBytes } from './fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
-  CAPABILITIES_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
+  CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, parseRetryAfter, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -72,6 +72,21 @@ describe('queryStatus and hardRowLimit', () => {
   it('reads the hard row cap, and none when the mirror declares none', () => {
     expect(hardRowLimit(ARI_CAPABILITIES)).toBe(10_000_000);
     expect(hardRowLimit('<capabilities/>')).toBeNull();
+  });
+});
+
+describe('parseRetryAfter', () => {
+  const NOW = Date.parse('2026-12-29T21:00:00Z');
+
+  it('reads seconds and an HTTP date, a date gone by as no wait', () => {
+    expect(parseRetryAfter('120', NOW)).toBe(120_000);
+    expect(parseRetryAfter('Tue, 29 Dec 2026 21:01:30 GMT', NOW)).toBe(90_000);
+    expect(parseRetryAfter('Tue, 29 Dec 2026 20:00:00 GMT', NOW)).toBe(0);
+  });
+
+  it('reads no header, and one that is neither, as no request', () => {
+    expect(parseRetryAfter(null, NOW)).toBeUndefined();
+    expect(parseRetryAfter('soon', NOW)).toBeUndefined();
   });
 });
 
@@ -211,6 +226,45 @@ describe('tapClient', () => {
       await mixed.client(GAIA).query({ adql: 'Q' }, 10);
       expect(mixed.sleeps).toEqual([...QUEUE_DELAYS.slice(0, 6), ...GAIA.retryDelaysMs]);
       expect(mixed.reported).toEqual(['ARI-sync']);
+    });
+  });
+
+  describe('a Retry-After header', () => {
+    const askingFor = (retryAfterMs: number, status = 503): HttpReply => ({ ...textReply(status, 'text/html', '<html>busy</html>'), retryAfterMs });
+    const esaSync = (reply: HttpReply) => fake(({ url }) => {
+      if (url.endsWith('/capabilities')) return capabilities(null);
+      return url.includes('esac') ? reply : csv(rowsCsv(1));
+    });
+
+    it('lengthens a wait shorter than it, logged, and leaves a longer one', async () => {
+      const { client, sleeps, logged } = esaSync(askingFor(10_000));
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual([10_000, 10_000, 10_000, 16_000]);
+      const long = esaSync(askingFor(90_000));
+      await long.client(GAIA).query({ adql: 'Q' }, 10);
+      expect(long.sleeps).toEqual([90_000, 90_000, 90_000, 90_000]);
+      expect(long.logged.filter((line) => line.includes('asked for a wait'))).toEqual(Array<string>(4).fill('  ESA-sync asked for a wait of 90 s'));
+      expect(logged.some((line) => line.includes('asked for a wait'))).toBe(false);
+    });
+
+    it('is honoured by /capabilities too', async () => {
+      const { client, sleeps } = fake(({ url }) => {
+        if (url.endsWith('/capabilities')) return url.includes('esac') ? askingFor(30_000) : capabilities(null);
+        return csv(rowsCsv(1));
+      });
+      await client(GAIA).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(Array<number>(4).fill(30_000));
+    });
+
+    it('past ten minutes in all moves on to the next mirror, never asking sooner than it said', async () => {
+      const once = esaSync(askingFor(LONGEST_ASKED_WAIT_MS + 1));
+      await once.client(GAIA).query({ adql: 'Q' }, 10);
+      expect(once.sleeps).toEqual([]);
+      expect(once.syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(1);
+      expect(once.reported).toEqual(['ARI-sync']);
+      const adding = esaSync(askingFor(250_000));
+      await adding.client(GAIA).query({ adql: 'Q' }, 10);
+      expect(adding.sleeps).toEqual([250_000, 250_000]);
     });
   });
 
