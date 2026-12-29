@@ -5,8 +5,9 @@ import type { V70aAstrometry } from '../../gliese-parse-pure';
 import { TYCHO2_ICRS_EPOCH, TYCHO2_MEAN_EPOCH, type ObservedPosition } from '../../tycho2-parse';
 import { tycho2Row } from '../../tycho2-fixture';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
+import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 import {
-  HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC, hipsNear, hipsNearSource, placedSource, type NearHip,
+  HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC, hipsNear, hipsNearSource, placedSource, placedSources, type NearHip,
   hipparcosNamesSource, hipparcosSeparationFromSource, witnessHipparcos, witnessV70a, type WitnessVerdict,
 } from './positional-witness-pure';
 
@@ -227,5 +228,44 @@ describe('hipsNearSource', () => {
     expect(hipsNearSource(near, { raDeg: 10, decDeg: 0, refEpoch: 2016 }, null)).toEqual([]);
     const [hit] = hipsNearSource(near, { raDeg: 10, decDeg: 2.475 / 3600, refEpoch: 2016 }, null);
     expect(hit.separationArcsec).toBeCloseTo(0, 3);
+  });
+});
+
+describe('placedSources', () => {
+  const YEARS = 2016 - HIPPARCOS_EPOCH_JYEAR;
+  const HIP = 2232;
+  const hip2 = new Map([[HIP, {
+    raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDeMasyr: 100,
+  } as Hip2AstrometryRow]]);
+  const carriedTo = (pmDecMasyr: number, offArcsec = 0): number => (pmDecMasyr * YEARS / 1000 + offArcsec) / 3600;
+  const still = (decDeg: number) => ({ raDeg: 10, decDeg, refEpoch: 2016, pmraMasyr: null, pmdecMasyr: null });
+  const otherMotion = (...pmDecs: number[]) => new Map([[HIP, pmDecs.map((pmDecMasyr) => ({ pmRaMasyr: 0, pmDecMasyr }))]]);
+
+  it('names no motionless source where another measured motion lands on its neighbour (HIP 2232)', () => {
+    const sources = new Map([['B', still(carriedTo(100, 0.08))], ['A', still(carriedTo(100, -0.26))]]);
+    expect(placedSources(sources, hip2, new Map()).get(HIP)?.sourceId).toBe('B');
+    expect(placedSources(sources, hip2, otherMotion(89)).has(HIP)).toBe(false);
+  });
+
+  it('names no motionless source where another measured motion lands on none (HIP 101150)', () => {
+    const sources = new Map([['mid', still(carriedTo(100, 0.08))], ['end', still(carriedTo(100, -0.2))]]);
+    expect(placedSources(sources, hip2, otherMotion(125)).has(HIP)).toBe(false);
+  });
+
+  it('keeps a motionless source every motion names, and needs all of them', () => {
+    const sources = new Map([['B', still(carriedTo(100, 0.02))], ['A', still(carriedTo(100, -0.6))]]);
+    expect(placedSources(sources, hip2, otherMotion(98, 103)).get(HIP)).toMatchObject({ sourceId: 'B' });
+    expect(placedSources(sources, hip2, otherMotion(98, 76)).has(HIP)).toBe(false);
+  });
+
+  it('weighs a neighbour only the other motion brings within reach', () => {
+    const sources = new Map([['B', still(carriedTo(100))], ['far', still(carriedTo(100, 1.1))]]);
+    expect(placedSources(sources, hip2, otherMotion(100)).get(HIP)?.sourceId).toBe('B');
+    expect(placedSources(sources, hip2, otherMotion(115)).has(HIP)).toBe(false);
+  });
+
+  it('asks no other motion about a source with its own', () => {
+    const sources = new Map([['B', { ...still(carriedTo(100)), pmraMasyr: 0, pmdecMasyr: 100 }]]);
+    expect(placedSources(sources, hip2, otherMotion(500)).get(HIP)?.sourceId).toBe('B');
   });
 });

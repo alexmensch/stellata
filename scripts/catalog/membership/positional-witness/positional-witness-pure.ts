@@ -10,6 +10,7 @@ import type { V70aAstrometry } from '../../gliese-parse-pure';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import type { ObservedPosition, Tycho2Row } from '../../tycho2-parse';
+import { pushTo } from '../../../util/map-buckets-pure';
 
 /** In the 13.5″ → 20.7″ gap of the measured separations (README.md#the-tolerances). */
 export const V70A_WITNESS_TOLERANCE_ARCSEC = 15;
@@ -195,6 +196,52 @@ export function hipsNearSource(near: HipsNear, source: SkyPosition & { refEpoch:
   return motion === null
     ? near(source, source.refEpoch)
     : near(skyPositionAtEpoch(source, motion, source.refEpoch, HIPPARCOS_EPOCH_JYEAR), HIPPARCOS_EPOCH_JYEAR);
+}
+
+/** A Gaia source as the astrometry pull states it, with or without a proper motion. */
+export interface CandidateSource extends SkyPosition {
+  refEpoch: number;
+  pmraMasyr: number | null;
+  pmdecMasyr: number | null;
+}
+
+/** Every HIP's placed source; one with no motion of its own only where every motion in
+ *  `otherMotions` names it too: README.md#a-source-with-no-motion. */
+export function placedSources(
+  sources: ReadonlyMap<string, CandidateSource>,
+  hip2: ReadonlyMap<number, Hip2AstrometryRow>,
+  otherMotions: ReadonlyMap<number, readonly SourceMotion[]>,
+): Map<number, PlacedSource> {
+  const near = hip2Near(hip2);
+  const moving = new Map<number, PlacedSource[]>();
+  const motionless = new Map<number, PlacedSource[]>();
+  for (const [sourceId, row] of sources) {
+    const motion = sourceMotion(row.pmraMasyr, row.pmdecMasyr);
+    for (const { hip, separationArcsec } of hipsNearSource(near, row, motion)) {
+      pushTo(motion === null ? motionless : moving, hip, { sourceId, separationArcsec });
+    }
+  }
+  const placed = new Map<number, PlacedSource>();
+  const carries: { hip: number; carried: HipparcosAstrometry; near: PlacedSource[] }[] = [];
+  for (const hip of new Set([...moving.keys(), ...motionless.keys()])) {
+    const source = placedSource([...moving.get(hip) ?? [], ...motionless.get(hip) ?? []]);
+    if (source === null) continue;
+    placed.set(hip, source);
+    if (!motionless.get(hip)?.some((s) => s.sourceId === source.sourceId)) continue;
+    const { raDeg, decDeg } = hip2.get(hip)!;
+    for (const { pmRaMasyr, pmDecMasyr } of otherMotions.get(hip) ?? []) {
+      carries.push({ hip, carried: { raDeg, decDeg, pmRaMasyr, pmDeMasyr: pmDecMasyr }, near: [...moving.get(hip) ?? []] });
+    }
+  }
+  const nearCarry = hipsNear(new Map(carries.map((c, i) => [i, c.carried])));
+  for (const [sourceId, row] of sources) {
+    if (sourceMotion(row.pmraMasyr, row.pmdecMasyr) !== null) continue;
+    for (const { hip: carry, separationArcsec } of nearCarry(row, row.refEpoch)) carries[carry].near.push({ sourceId, separationArcsec });
+  }
+  for (const c of carries) {
+    if (placedSource(c.near)?.sourceId !== placed.get(c.hip)?.sourceId) placed.delete(c.hip);
+  }
+  return placed;
 }
 
 export interface SourceMotion {

@@ -41,6 +41,7 @@ import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositio
 import { indexSimbadSources } from './binding/binding-derivation-pure';
 import type { MeasuredPositions } from './binding/binding-gate-pure';
 import { measuredPositions } from './binding/binding-evidence';
+import { TYCHO2 } from '../tycho2-source';
 import { HIP2 } from '../sources/hip2-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
@@ -148,7 +149,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   let positions: MeasuredPositions;
 
   beforeAll(() => {
-    positions = measuredPositions(GAIA_ASTROMETRY.read(), HIP2.read().astrometry, GAIA_HIP_XMATCH.read().sources);
+    positions = measuredPositions(GAIA_ASTROMETRY.read(), HIP2.read().astrometry, TYCHO2.read(), GAIA_HIP_XMATCH.read().sources);
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
     spine = INHERITED_SPINE.parse(readFileSync(SPINE_PATH, 'utf-8'));

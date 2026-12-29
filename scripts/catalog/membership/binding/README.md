@@ -97,10 +97,11 @@ above. The source the HIP's own position names outranks them all
 **A HIP means the star Hipparcos measured, so where its own position names one
 Gaia source, that source binds** ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it),
 ranks 1 and 2), whatever the four sources above propose and whether or not one
-of them proposes it. `placedSource` says which it names
+of them proposes it. `placedSources` says which it names
 ([The star a HIP names](../positional-witness/README.md#the-star-a-hip-names)):
 within 0.4″ and at most half as far off as any other source of the astrometry
-pull. HIP 23695 is the shape: both cross-matches name the source 0.95″ from
+pull, and for a source with no proper motion, on every motion measured for the
+star. HIP 23695 is the shape: both cross-matches name the source 0.95″ from
 HIP2's position, and Hipparcos's own ρ for the pair is 0.94″, while the star
 it measured sits at 0.02″. A cross-match picks one of a close pair, often the
 companion, and where it does the HIP, its names and its distance ship on the

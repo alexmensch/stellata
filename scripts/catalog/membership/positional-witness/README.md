@@ -29,7 +29,8 @@ scripts/catalog/membership/positional-witness/
                                   position; hipsNearSource, the same for a
                                   Gaia source, and placedSource with
                                   POSITION_RUNNERUP_FACTOR, which
-                                  /scripts/binaries/resolve/ reads too. Pure.
+                                  /scripts/binaries/resolve/ reads too;
+                                  placedSources, that over every HIP. Pure.
   positional-witness-spread.test.ts
                                   The verdict counts and gaps below,
                                   recomputed over the corrected spine's
@@ -154,13 +155,27 @@ the nearest within `HIPPARCOS_WITNESS_TOLERANCE_ARCSEC`, at most
 comparably close are a tie position cannot break, and it says so by naming
 neither. The rivals are every source of the astrometry pull within
 `HIPPARCOS_FORWARD_TOLERANCE_ARCSEC`: a farther one is always more than twice
-the tolerance away.
+the tolerance away. The pull holds the G ≤ 11 floor and what another rule
+proposed, so a nearer star outside both goes unseen; stellata-hooj.17.11.10
+asks for every source near an entry.
 
 Each source is held at the epoch its own data reaches best
 (`hipsNearSource`): one with a Gaia proper motion is carried back to J1991.25,
 where HIP2's position needs no carrying; one without is met by HIP2 carried
 forward, the only motion there is. HIP2's motion on a close double carries the
 companion, so the first is preferred wherever it is available.
+
+<a id="a-source-with-no-motion"></a>**A source with no motion of its own is named only where every motion measured
+for the star names it** (`placedSources`). HIP2's motion carries its position
+24.75 years to reach one, and on a close double that motion's error, about
+0.1″, is the size of the gap between the candidates. So HIP2's position is
+carried again on each motion Tycho-2 measured for an entry it names the HIP on,
+from a century's baseline, and a reading that names another source, or none,
+leaves the HIP to the rest of the derivation. Measured 2026-12-29 over the
+1,855 picks that are motionless: 49 fall. HIP 2232 is the shape: HIP2's motion
+lands 0.08″ from B, Tycho-2's 0.14″ from A, the star Hipparcos measured. HIP
+101150's middle source, which WDS does not list, falls because Tycho-2's motion
+lands on nothing. A HIP Tycho-2 states no motion for rests on HIP2's alone.
 
 What the binding does with it:
 [The star a HIP's position names](../binding/README.md#the-star-a-hips-position-names).

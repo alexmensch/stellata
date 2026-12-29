@@ -81,7 +81,7 @@ async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnit
     ),
     evidence,
     positions: {
-      ...measuredPositions(gaiaAstrometry, hip2, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
+      ...measuredPositions(gaiaAstrometry, hip2, tables.tycho2, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
     },
     dispositions: BINDING_REVIEW_DISPOSITIONS.read(),
     corrections: SPINE_CORRECTIONS.read(),

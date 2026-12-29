@@ -12,9 +12,8 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
-import {
-  hip2Near, hipsNearSource, placedSource, sourceMotion, type PlacedSource, type SourceMotion,
-} from '../positional-witness/positional-witness-pure';
+import { placedSources, sourceMotion, type SourceMotion } from '../positional-witness/positional-witness-pure';
+import type { Tycho2Row } from '../../tycho2-parse';
 import { pushTo } from '../../../util/map-buckets-pure';
 
 export function loadHipVMag(): Map<number, PrintedHipValue> {
@@ -41,30 +40,24 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
 
 const motionOf = (row: GaiaAstrometryRow): SourceMotion | null => sourceMotion(row.pmraMasyr, row.pmdecMasyr);
 
-/** Each HIP's placed source, over every source the astrometry pull carries. */
-function placedSources(
-  gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>, hip2: ReadonlyMap<number, Hip2AstrometryRow>,
-): Map<number, PlacedSource> {
-  const near = hip2Near(hip2);
-  const nearHip = new Map<number, PlacedSource[]>();
-  for (const [sourceId, row] of gaiaAstrometry) {
-    for (const { hip, separationArcsec } of hipsNearSource(near, row, motionOf(row))) pushTo(nearHip, hip, { sourceId, separationArcsec });
+/** The proper motions Tycho-2 measured for the entries it names each HIP on. */
+function tycho2Motions(tycho2: ReadonlyMap<string, Tycho2Row>): Map<number, SourceMotion[]> {
+  const byHip = new Map<number, SourceMotion[]>();
+  for (const { hip, pmRaMasyr, pmDecMasyr } of tycho2.values()) {
+    const motion = sourceMotion(pmRaMasyr, pmDecMasyr);
+    if (hip !== null && motion !== null) pushTo(byHip, hip, motion);
   }
-  const placed = new Map<number, PlacedSource>();
-  for (const [hip, sources] of nearHip) {
-    const source = placedSource(sources);
-    if (source !== null) placed.set(hip, source);
-  }
-  return placed;
+  return byHip;
 }
 
 /** HIP2's J1991.25 positions, Gaia's, Gaia's HIP cross-match, and the source each HIP's position names. */
 export function measuredPositions(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
   hip2: ReadonlyMap<number, Hip2AstrometryRow>,
+  tycho2: ReadonlyMap<string, Tycho2Row>,
   hipToSource: ReadonlyMap<number, string>,
 ): MeasuredPositions {
-  const placed = placedSources(gaiaAstrometry, hip2);
+  const placed = placedSources(gaiaAstrometry, hip2, tycho2Motions(tycho2));
   return {
     placed: (hip) => placed.get(hip) ?? null,
     hipparcos: (hip) => hip2.get(hip) ?? null,
