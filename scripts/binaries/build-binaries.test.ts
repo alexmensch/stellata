@@ -23,8 +23,8 @@ import { resolveCounts, resolveLineageLines } from './resolve/resolve-lineage-pu
 import { astrometryCounts, astrometryLineageLines } from './astrometry/astrometry-lineage-pure';
 import { orbitsCounts, orbitsLineageLines } from './orbits/orbits-lineage-pure';
 import type { ReferenceCatalogs } from './load/reference-catalogs';
-import type { Stage4Result } from './orbits/attach-orbits';
-import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
+import { attachStage4, type Stage4Result } from './orbits/attach-orbits';
+import { attachStage5, stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
@@ -70,6 +70,12 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
   }, FULL_RUN_TIMEOUT_MS);
+
+  it('returns the orbits and verdicts every pair gets at the settled placement, no system left on an older one', () => {
+    const orbits = attachStage4(s3, c, results.placement);
+    expect(orbits.decisions).toEqual(s4.decisions);
+    expect(attachStage5(s3, orbits, results.systemReads, results.opticalReads).optical).toEqual(s5.optical);
+  });
 
   it('logs Stage 1 with no input-drift warning', () => {
     expect(log.length).toBeGreaterThan(0);

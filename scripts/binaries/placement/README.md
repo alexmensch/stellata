@@ -156,9 +156,9 @@ ones made at the placement returned.
 
 **A round asks again only of the systems where the last one flipped a pair.**
 A pair's orbit and verdict read nothing outside its own WDS system, so a system
-that kept the same pairs twice running would be judged on the same inputs. An
-input to Stage 4 or 5 that reaches across systems breaks this: `settle` would
-then return verdicts made at an earlier placement. Pairs still flipping after `MAX_ROUNDS`
+that kept the same pairs twice running would be judged on the same inputs.
+`../build-binaries.test.ts` holds this over the committed inputs, judging every
+pair again at the placement returned. Pairs still flipping after `MAX_ROUNDS`
 stop the build by name.
 
 ### A star two others claim
