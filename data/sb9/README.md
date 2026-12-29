@@ -20,7 +20,7 @@ sb9_alias.tsv   SB9's names for each system (20,806), mostly repeating `main`'s
                 `HIP`, `BD`, `GCVS`, `TYC`, …, or `Misc` for 1,086 others.
 ```
 
-`seq` joins the three. A triple star is two systems, told apart by `comp`.
+`seq` joins the three; `seq` 4079 has no orbit. A triple star is two systems, told apart by `comp`.
 
 ## Flags
 
