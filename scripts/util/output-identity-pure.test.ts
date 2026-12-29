@@ -7,7 +7,6 @@ import {
 
 const header: StageHeader = {
   stage: 'naming',
-  version: '1.2.3',
   commit: 'aaa',
   inputs: { 'scripts/naming/naming.ts': 'c1', 'scripts/bake.py': 'c2', 'build/wgsn.tsv': 'd1', 'build/gone.tsv': null },
   files: { 'naming.tsv.gz': 'f1' },
@@ -28,12 +27,11 @@ describe('comparableHeaderText', () => {
     expect(same({ ...header, inputs: Object.fromEntries(Object.entries(header.inputs).reverse()) })).toBe(true);
   });
 
-  it('reports a changed data-file input, a data file read or no longer read, a stage file, or the version', () => {
+  it('reports a changed data-file input, a data file read or no longer read or a stage file', () => {
     expect(same({ ...header, inputs: { ...header.inputs, 'build/wgsn.tsv': 'd2' } })).toBe(false);
     expect(same({ ...header, inputs: { ...header.inputs, 'build/new.tsv': 'd3' } })).toBe(false);
     expect(same({ ...header, inputs: { ...header.inputs, 'build/gone.tsv': 'd4' } })).toBe(false);
     expect(same({ ...header, files: { 'naming.tsv.gz': 'f2' } })).toBe(false);
-    expect(same({ ...header, version: '1.2.4' })).toBe(false);
   });
 });
 

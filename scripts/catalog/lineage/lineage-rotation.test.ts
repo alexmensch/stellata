@@ -25,7 +25,7 @@ let dir: string;
 let layout: LineageLayout;
 
 const header = (commit: string): StageProvenance => ({
-  stage: 'demo', version: '1.0.0', commit, inputs: { 'demo.in': 'h' },
+  stage: 'demo', commit, inputs: { 'demo.in': 'h' },
 });
 const BASE: BaselineContext = {
   base: { kind: 'fixed', commit: 'base', paths: () => [] },
@@ -227,7 +227,7 @@ describe('stage rotation', () => {
     const emitUpstream = (inputs: Readonly<Record<string, string | null>>) => {
       const { files, members } = stageEmission(
         layout, SPEC, { demo: text('up'), identity: text('id-up') },
-        { stage: 'demo', version: '1.0.0', commit: 'up', inputs }, null, false,
+        { stage: 'demo', commit: 'up', inputs }, null, false,
       );
       emitArtifacts({ outputs: declareOutputs(stageOutputFiles(layout, SPEC), stageFamilies(layout, SPEC)), files, members, checks: [] });
     };
