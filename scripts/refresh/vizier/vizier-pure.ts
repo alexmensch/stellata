@@ -280,5 +280,5 @@ export const SB9_ALIAS = wholeTable(
   [vizierColumn('Seq', 'seq'), vizierColumn('Name', 'name')],
   [integer('seq'), text('name')],
   { min: 20_000, max: 22_500 },
-  [spot('name', 'HIP 68756', { seq: '800' })],
+  [spot('name', 'HIP 68756', { seq: '800' }), spot('name', 'GAIADR3 1667976701458550400', { seq: '800' })],
 );

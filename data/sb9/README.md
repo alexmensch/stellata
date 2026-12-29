@@ -15,8 +15,9 @@ sb9_orbits.tsv  One row per published orbit (5,099), `orbit` numbering them
                 within a system: period, T0, e, omega, K1, K2 and V0 with
                 their errors and flags, residuals, observation counts, grade,
                 and the bibcode of the paper.
-sb9_alias.tsv   Every other name of a system (20,806): Gaia DR2 and DR3, HD,
-                BD, GCVS, TYC, … each under its catalogue's prefix.
+sb9_alias.tsv   SB9's names for each system (20,806), mostly repeating `main`'s
+                among them, each after a prefix: `GAIADR2`, `GAIADR3`, `HD`,
+                `HIP`, `BD`, `GCVS`, `TYC`, …, or `Misc` for 1,086 others.
 ```
 
 `seq` joins the three. A triple star is two systems, told apart by `comp`.
