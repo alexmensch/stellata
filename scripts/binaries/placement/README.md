@@ -155,6 +155,12 @@ round hands the next is that set, so the orbits and verdicts returned are the
 ones made at the placement returned. Pairs still flipping after `MAX_ROUNDS`
 stop the build by name.
 
+**A round asks again only of the systems where the last one flipped a pair.**
+A pair's orbit and verdict read nothing outside its own WDS system, so a system
+that kept the same pairs twice running would be judged on the same inputs.
+`../build-binaries.test.ts` holds this over the committed inputs, judging every
+pair again at the placement returned.
+
 ### A star two others claim
 
 A component that measures nothing can be paired with two stars at different

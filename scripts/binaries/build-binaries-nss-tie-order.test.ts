@@ -6,7 +6,7 @@ import { GAIA_NSS } from '../catalog/sources/gaia-nss-source';
 import { isReadable } from '../util/sources/source';
 import { columnTable } from '../util/tsv/table-pure';
 import { runStages } from './build-binaries';
-import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
+import { BUILD_BINARIES_INPUTS, FULL_RUN_TIMEOUT_MS } from './build-binaries-inputs-fixture';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
 
@@ -40,5 +40,5 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, SPOT_CHECK_GROUND_TRUTH].every(isRea
     vi.spyOn(GAIA_NSS, 'read').mockReturnValue(columnTable(GAIA_NSS, shuffled.text));
     const { multiples } = await runStages(() => {});
     expect(MULTIPLES_TSV.serialize(multiples.rows) === readFileSync(MULTIPLES_TSV_PATH, 'utf8')).toBe(true);
-  }, 120_000);
+  }, FULL_RUN_TIMEOUT_MS);
 });
