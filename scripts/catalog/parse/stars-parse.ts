@@ -497,8 +497,8 @@ export function rowResolver({
     // term. The origin is forced to exactly zero so the advance pass leaves the
     // world origin fixed.
     const { motion, speedPcYr, band: speed }: SpaceMotion = origin !== null
-      ? { motion: { kind: 'measured', x: 0, y: 0, z: 0, source: null }, speedPcYr: 0, band: 'bound' }
-      : spaceMotion(dirRes, pm, rv, dist, null);
+      ? { motion: { kind: 'measured', x: 0, y: 0, z: 0 }, speedPcYr: 0, band: 'bound' }
+      : spaceMotion(dirRes, pm, rv, dist);
 
     let apsis: CitedValue<ApsisRow> | null = null;
     if (gaiaSourceId) {
@@ -555,6 +555,8 @@ export function rowResolver({
       ? NO_CONSTELLATION_INDEX
       : conAssignment.indexAt(x, y, z);
 
+    const names = rowDesignations(row);
+    // Each field named, none spread: /scripts/util/heap-budget/README.md#buildcatalog.
     const star: WalkedStar = {
       x, y, z,
       motion,
@@ -563,7 +565,8 @@ export function rowResolver({
       physicalRadius: radius.rSun,
       conIndex,
       flags: row.isSol ? FLAG_IS_SOL : 0,
-      ...rowDesignations(row),
+      hip: names.hip, hd: names.hd, hr: names.hr, flam: names.flam, hdAlt: names.hdAlt, hrAlt: names.hrAlt,
+      gl: names.gl, tyc: names.tyc, printedName: names.printedName,
       gaiaSourceId,
       spectDisplay: spectral.via === 'none' ? null : spectral.value.spectDisplay,
       plxDistPc,

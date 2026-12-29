@@ -2,7 +2,6 @@
 // thresholds, and which catalogue supplied the proper motion.
 
 import { alongBasis, equatorialTangentBasis, type UnitVector } from '../../../src/astro-core/equatorial-basis';
-import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import {
   DAYS_PER_JULIAN_YEAR, KM_PC, MAS_TO_RAD, SECONDS_PER_DAY,
 } from '../../../src/astro-core/astronomy-constants';
@@ -62,22 +61,8 @@ export function speedBand(speedPcYr: number): SpeedBand {
   return speedPcYr > GALACTIC_ESCAPE_VELOCITY_PC_YR ? 'above_escape' : 'bound';
 }
 
-/** A record's space velocity, pc/yr, and whether it was measured. One flat object, since the build holds one per record:
- *  /scripts/util/heap-budget/README.md#buildcatalog. `unmeasured` ships its radial term alone, or zero, until its system lends it a motion. */
-export type StarMotion = MeasuredMotion | (UnitVector & { readonly kind: 'unmeasured' });
-
-export interface MeasuredMotion extends UnitVector {
-  readonly kind: 'measured';
-  /** What a mint measured it from; null on the record walk's, whose placement rows say so, and on a blend. */
-  readonly source: MintMotionSource | null;
-}
-
-/** `record`: the origin key of the star measured, which a star that was lent the motion is not. */
-export interface MintMotionSource {
-  readonly record: string;
-  readonly via: VelocityVia;
-  readonly evidence: readonly AnySourceRowRef[];
-}
+/** A record's space velocity, pc/yr, and whether it was measured. `unmeasured` ships its radial term alone, or zero, until its system lends it a motion. */
+export type StarMotion = UnitVector & { readonly kind: 'measured' | 'unmeasured' };
 
 export const NO_MOTION: StarMotion = { kind: 'unmeasured', x: 0, y: 0, z: 0 };
 

@@ -35,7 +35,8 @@ import type { ConstellationAssignment } from '../parse/constellations/constellat
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
-import type { OwnMotion } from '../distance/space-motion';
+import type { CitedMotion, OwnMotion } from '../distance/space-motion';
+import { NO_MOTION } from '../distance/velocity';
 import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
@@ -43,7 +44,7 @@ import type { MultiplesTsvRow } from './multiples-row';
 import {
   adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,
-  type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass,
+  type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass, type SystemMotions,
 } from './promotion-outcome';
 import {
   hasIndependentFitRoute, resolveEscapePosition, resolvePosition, type CompanionPlacement, type ProjectionAnchor,
@@ -56,7 +57,7 @@ import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
 import { systemRows } from './post-passes/system-members-pure';
-import { lendSystemMotion, type StillMemberOutcome, type SystemMember } from './post-passes/system-motion';
+import { lendSystemMotion, type SystemMember } from './post-passes/system-motion';
 import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
@@ -318,6 +319,8 @@ interface PromotionState {
    *  every registration of it reads the same source. */
   recuratedMembers: Map<number, RecuratedBrightness>;
   rewrites: Map<NamedStar, RecordRewrite>;
+  /** What each mint on its own motion read it from. */
+  ownMotions: Map<NamedStar, CitedMotion>;
 }
 
 function recordRewrite(
@@ -659,12 +662,12 @@ function promoteRow(
   const designations: RowDesignations = deferred === undefined
     ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
-  const motion = inheritAnchor?.motion.kind === 'measured' ? inheritAnchor.motion : state.ownMotion(
-    { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position), promotionOriginKey(row),
+  const own = inheritAnchor?.motion.kind === 'measured' ? null : state.ownMotion(
+    { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),
   );
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
-    motion,
+    motion: own?.motion ?? (inheritAnchor?.motion.kind === 'measured' ? inheritAnchor.motion : NO_MOTION),
     absmag: photometry.absmag, ci: photometry.ci,
     ciObserved: photometry.kind === 'lit' && companionCiIsObservedVia(photometry.brightness.ci),
     spectral: photometry.spectral.info,
@@ -692,6 +695,7 @@ function promoteRow(
   });
   const newIdx = state.existingStarsLength + state.newStars.length - 1;
   const minted = state.newStars[state.newStars.length - 1];
+  if (own !== null) state.ownMotions.set(minted, own);
   if (photometry.kind === 'lit') {
     registerLitMint(ctx, state, minted, photometry, idsInheritedFromAnchor);
   }
@@ -722,7 +726,7 @@ export function promoteCompanions(
   inputs: PromotionInputs,
 ): {
   newStars: NamedStar[]; stats: PromotionStats; rows: PromotedRow[];
-  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>; stillMembers: readonly StillMemberOutcome[];
+  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>; motions: SystemMotions;
 } {
   const index = new SystemIndex(multiplesRows, existingStars);
   const state: PromotionState = {
@@ -738,6 +742,7 @@ export function promoteCompanions(
     existingDimMembers: new Set(),
     recuratedMembers: new Map(),
     rewrites: new Map(),
+    ownMotions: new Map(),
     deferredHipSources: new Map([...inputs.deferred.values()].flatMap((d) => (d.hip === null ? [] : [[d.hip, d.gaiaSourceId] as const]))),
   };
   const starAt = (idx: number): NamedStar =>
@@ -768,7 +773,7 @@ export function promoteCompanions(
     return r;
   });
   return {
-    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites, stillMembers,
+    newStars: state.newStars, stats: promotionStats(reHomed, dimmed.verdicts, noLightAnchors), rows, rewrites: state.rewrites, motions: { own: state.ownMotions, still: stillMembers },
   };
 }
 

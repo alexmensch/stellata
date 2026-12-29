@@ -25,9 +25,9 @@ export function promotionStage(
 ) {
   console.log('Promoting binary companions from multiples.tsv...');
   const t0 = Date.now();
-  const { newStars, stats, rows, rewrites, stillMembers } = promoteCompanions(multiplesRows, named, inputs);
+  const { newStars, stats, rows, rewrites, motions } = promoteCompanions(multiplesRows, named, inputs);
   const promoted = enterPhase('promoted', [...named, ...newStars]);
-  const { lineage, identity, mintSynth } = promotionLineage(rows, promoted, founded, rewrites, stillMembers);
+  const { lineage, identity, mintSynth } = promotionLineage(rows, promoted, founded, rewrites, motions);
   const lines = stageLines(PROMOTION_CODES, lineage);
   const counts = foldStageLines(PROMOTION_CODES, lines);
   console.log(`  promotion decided ${rows.length} rows in ${Date.now() - t0}ms`);

@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { NO_MOTION } from '../distance/velocity';
 import type { Stage6Offset } from './placement/anchor-offset-pure';
 import { polarToTangent, tangentToPolar } from '../../../src/astro-core/equatorial-basis';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
@@ -51,8 +50,8 @@ function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: Promot
   const lines = [
     ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'spine:0'))),
     ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'spine:0')),
-    ...result.newStars.flatMap(ownMotionRows),
-    ...result.stillMembers.map(stillMemberRow),
+    ...[...result.motions.own].flatMap(([star, cited]) => ownMotionRows(star, cited)),
+    ...result.motions.still.map(stillMemberRow),
   ].map((row) => stageLineageLine(PROMOTION_CODES, row));
   return { ...result, codes: foldStageLines(PROMOTION_CODES, lines) };
 }
@@ -73,7 +72,7 @@ function inputs(overrides: Partial<PromotionInputs> = {}): PromotionInputs {
     dustGrid: TRANSPARENT_DUST,
     refusals: emptyRefusalIndex(),
     gaiaAstrometry: new Map(),
-    ownMotion: () => NO_MOTION,
+    ownMotion: () => null,
     synthGaiaBridges: new Map(),
     deferred: new Map(),
     ...overrides,
@@ -2395,7 +2394,7 @@ describe('promoteCompanions', () => {
     const velocity = { x: 0.01, y: 0.02, z: 0.03 };
     const asked: string[] = [];
     const { newStars, codes } = promote(alsephinaCDRows(), [], inputs({
-      ownMotion: ({ sourceId }, distPc, record) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return { kind: 'measured', ...velocity, source: { record, via: 'gaia_pm', evidence: [] } }; },
+      ownMotion: ({ sourceId }, distPc) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return { motion: { kind: 'measured', ...velocity }, via: 'gaia_pm', evidence: [] }; },
     }));
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104')!;
     expect(d.motion).toMatchObject(velocity);

@@ -4,6 +4,7 @@
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
+import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import { lookupSimbadValues, type SimbadValueIndex, type SimbadValueRow } from '../simbad/simbad-values-parse';
 import { resolveDirection, type DirectionLookups, type DirectionSolution } from './direction-cascade';
@@ -11,7 +12,7 @@ import { properMotionVia, resolvePmRescue, type PmRescueResolution } from './pm-
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
 } from './radial-velocity/radial-velocity';
-import { NO_MOTION, speedBand, velocityPcPerYr, type MintMotionSource, type SpeedBand, type StarMotion } from './velocity';
+import { NO_MOTION, speedBand, velocityPcPerYr, type SpeedBand, type StarMotion, type VelocityVia } from './velocity';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 
 export interface ProperMotionSources {
@@ -68,14 +69,12 @@ export interface SpaceMotion {
 
 export function spaceMotion(
   { srcRaDeg, srcDecDeg }: DirectionSolution, { pmRaMasyr, pmDecMasyr }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
-  source: MintMotionSource | null,
 ): SpaceMotion {
   const { x, y, z } = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
   const speedPcYr = Math.hypot(x, y, z);
   const band = speedBand(speedPcYr);
   if (band === 'clamped') return { motion: NO_MOTION, speedPcYr, band };
-  const motion: StarMotion = pmRaMasyr === null || pmDecMasyr === null ? { kind: 'unmeasured', x, y, z } : { kind: 'measured', x, y, z, source };
-  return { motion, speedPcYr, band };
+  return { motion: { kind: pmRaMasyr === null || pmDecMasyr === null ? 'unmeasured' : 'measured', x, y, z }, speedPcYr, band };
 }
 
 export interface OwnMotionSources extends ProperMotionSources {
@@ -83,25 +82,32 @@ export interface OwnMotionSources extends ProperMotionSources {
   readonly closestCompanionArcsec: ReadonlyMap<string, number>;
 }
 
-/** The motion a star's own identifiers measure at `distPc`, for the record minted under origin key `record`. */
-export type OwnMotion = (keys: SimbadRecordKeys, distPc: number, record: string) => StarMotion;
+/** A motion with the catalogue and rows it was read from. */
+export interface CitedMotion {
+  readonly motion: StarMotion;
+  readonly via: VelocityVia;
+  readonly evidence: readonly AnySourceRowRef[];
+}
+
+/** The motion a star's own identifiers measure at `distPc`; null where none of them does. */
+export type OwnMotion = (keys: SimbadRecordKeys, distPc: number) => CitedMotion | null;
 
 export function ownMotionFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnMotionSources): OwnMotion {
-  return (keys, distPc, record) => {
+  return (keys, distPc) => {
     const { sourceId } = keys;
     const simbad = lookupSimbadValues(simbadValues, keys);
     const direction = resolveDirection({
       ...keys, simbad: simbad?.astrometry ?? null, curated: null,
       closestCompanionArcsec: sourceId === null ? null : closestCompanionArcsec.get(sourceId) ?? null,
     }, sources.directions);
-    if (direction.via === 'none') return NO_MOTION;
+    if (direction.via === 'none') return null;
     const gaia = sourceId === null ? null : sources.directions.gaiaAstrometry.get(sourceId) ?? null;
     const pm = resolveProperMotion(direction.value, keys, gaia, simbad, sources);
     const rv = keptRadialVelocity(gaia, simbad);
     const pmEvidence = pm.rescue === null ? direction.evidence : pm.rescue.via === 'none' ? [] : pm.rescue.evidence;
     const rvEvidence = rv.kmS === null || rv.resolution.via === 'none' ? [] : rv.resolution.evidence;
-    return spaceMotion(direction.value, pm, rv, distPc, {
-      record, via: properMotionVia(direction.value, pm.rescue), evidence: [...pmEvidence, ...rvEvidence],
-    }).motion;
+    const { motion } = spaceMotion(direction.value, pm, rv, distPc);
+    if (motion.kind === 'unmeasured') return null;
+    return { motion, via: properMotionVia(direction.value, pm.rescue), evidence: [...pmEvidence, ...rvEvidence] };
   };
 }

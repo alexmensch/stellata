@@ -87,6 +87,15 @@ a baseline that differs by many keys holds its changed lines briefly on top
 ([Run-to-run diff](../../catalog/lineage/README.md#run-to-run-diff)), which
 this figure does not include.
 
+**A record's fields are listed where it is created.** V8 stores a field added
+later, or spread into the literal, outside the object, and past about a dozen of
+those turns the object into a hash table. The walk's record gains 14 fields after
+it is built ([Field groups](../../catalog/record/README.md#field-groups)); two
+fewer in its literal once tipped every record over at the last of them, 617 MiB
+in one pass. `rowResolver`'s literal therefore names each designation instead of
+spreading them, and `../../catalog/parse/stars-parse.test.ts` holds that a record
+keeps its fast layout through every group.
+
 The runner refuses `--any-baseline`, so the step runs under `node` directly,
 handed the input map a prior `pnpm run build:catalog` stamped; bisect `<N>`:
 

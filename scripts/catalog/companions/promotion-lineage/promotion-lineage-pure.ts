@@ -16,10 +16,11 @@ import type { NamedStar } from '../../parse/stars-parse';
 import { AV_PARAM_DECIMALS, dustParams, EDENHOFER_AV_PHRASE } from '../../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from '../../spectral/size-lineage-pure';
 import { companionAbsmagIsObserved, companionCiIsObservedVia } from '../companion-dust-pure';
+import type { CitedMotion } from '../../distance/space-motion';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { StillMemberOutcome } from '../post-passes/system-motion';
 import type {
-  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass,
+  CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass, SystemMotions,
 } from '../promotion-outcome';
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
@@ -345,10 +346,9 @@ export function rewriteRows(key: string, rewrite: Readonly<RecordRewrite>, recor
 }
 
 /** The row of a mint shipping its own measured motion; none for one whose motion a later pass replaced. */
-export function ownMotionRows({ originKey, motion }: Pick<NamedStar, 'originKey' | 'motion'>): LineageRow[] {
-  if (motion.kind !== 'measured' || motion.source?.record !== originKey) return [];
-  const { via, evidence } = motion.source;
-  return [stageRow(PROMOTION_CODES, originKey, 'motion.own', { via }, [...new Set(evidence.map(sourceRowRefText))])];
+export function ownMotionRows(star: Pick<NamedStar, 'originKey' | 'motion'>, { motion, via, evidence }: CitedMotion): LineageRow[] {
+  if (star.motion !== motion) return [];
+  return [stageRow(PROMOTION_CODES, star.originKey, 'motion.own', { via }, [...new Set(evidence.map(sourceRowRefText))])];
 }
 
 export function stillMemberRow(o: StillMemberOutcome): LineageRow {
@@ -418,15 +418,15 @@ export interface PromotionLineage {
 /** Each row's lineage row; and one identity row per record promotion mints, carrying its row's synthetic key even when keyed on its own id, and one per row it removes or merges (a retire, park or merge outcome) keyed on the HIP and Gaia cells it arrived with and the synthetic key a mint from it would carry, less any designation `founded` (membership's records) or a mint of this stage already carries. */
 export function promotionLineage(
   rows: readonly PromotedRow[], stars: Unsorted, founded: ReadonlySet<string>,
-  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>, stillMembers: readonly StillMemberOutcome[],
+  rewrites: ReadonlyMap<NamedStar, Readonly<RecordRewrite>>, motions: SystemMotions,
 ): PromotionLineage {
   const recordKey = (idx: number): string => stars[idx].originKey;
   const decided = rows.map((r) => promotionDecision(r, recordKey));
   const lineage = [
     ...decided.flatMap(decisionRows),
     ...[...rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, recordKey)),
-    ...rows.flatMap(({ outcome: o }) => (o.kind === 'minted' ? ownMotionRows(stars[o.idx]) : [])),
-    ...stillMembers.map(stillMemberRow),
+    ...[...motions.own].flatMap(([star, cited]) => ownMotionRows(star, cited)),
+    ...motions.still.map(stillMemberRow),
   ];
   const synth = mintSynthDesignations(rows, stars);
   const minted = rows.flatMap(({ outcome: o }) => (o.kind === 'minted' ? [stars[o.idx]] : []))
