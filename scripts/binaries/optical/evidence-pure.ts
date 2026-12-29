@@ -32,6 +32,8 @@ export interface PairEvidence {
   /** The distance closer pairs give the one side that measures no parallax. */
   readonly lent: Pick<ComponentPlacement, 'parallax' | 'basis'> | null;
   readonly primaryMotion: PrimaryMotion | null;
+  /** The secondary's Gaia source is its own star's alone, not one it copies or its primary copies from it. */
+  readonly secondaryOnOwnSource: boolean;
   readonly totalMassMsun: number;
   readonly subPairMotion: SubPairMotion;
   readonly curatedRejection: boolean;

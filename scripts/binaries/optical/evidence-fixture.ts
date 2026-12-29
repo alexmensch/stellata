@@ -18,6 +18,8 @@ import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import { nssRow } from '../orbits/nss-fixture';
 import { astrometryMap, decomposed, indices, sourced } from '../resolve/resolve-fixture';
 import type { StatedProperMotion } from '../../../src/astro-core/equatorial-basis';
+import { componentIdentifierStars, isApartFrom } from '../identifier-stars/identifier-stars-pure';
+import type { IdOrigin } from '../multiples-record-pure';
 import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
 import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
@@ -52,6 +54,8 @@ export interface Case {
   curatedRejection?: boolean;
   nss?: readonly string[];
   wideBinaries?: PairEvidence['wideBinaries'];
+  /** The secondary's own when unset. */
+  secondaryGaiaOrigin?: IdOrigin;
 }
 
 const ELEMENTS: OrbitElements = {
@@ -65,7 +69,8 @@ export function evidence(c: Case = {}): PairEvidence {
   const side = (gaia: string | null | undefined, hip: number | null | undefined) => ({
     ...sourced(gaia ?? null), hip: hip ?? null,
   });
-  const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: side(c.secondaryGaia, c.secondaryHip) });
+  const p = decomposed(pair, { primary: side(c.primaryGaia, c.primaryHip), secondary: { ...side(c.secondaryGaia, c.secondaryHip), gaiaOrigin: c.secondaryGaiaOrigin } });
+  const starsOf = componentIdentifierStars([p], 'settled');
   const astrometry = { primary: c.primaryAst ?? UNRESOLVED_ASTROMETRY, secondary: c.secondaryAst ?? UNRESOLVED_ASTROMETRY };
   const ix = indices({
     srcToAstrometry: astrometryMap(c.rows ?? []),
@@ -80,6 +85,7 @@ export function evidence(c: Case = {}): PairEvidence {
     systemParallax: c.systemParallax ?? null,
     lent: c.lent == null ? null : { parallax: c.lent, basis: c.lentBasis ?? 'sound' },
     primaryMotion: primaryMotionOf(astrometry.primary, c.systemPm ?? null),
+    secondaryOnOwnSource: isApartFrom(starsOf(p.secondary, p).gaia, starsOf(p.primary, p).gaia),
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
     curatedRejection: c.curatedRejection ?? false,

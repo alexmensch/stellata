@@ -144,6 +144,11 @@ anchor: it has no light to dim), never a
 multiples.tsv `photometry_via` cell: that names the V tier of the row's own
 binding, and the record may bind another identifier and so ship another tier's V.
 
+**A mint is registered with the star whose entry holds its light** on the first
+row that pairs the two, whichever row minted it. 18065+4022 C copies B's source but mints off the AC
+row, so A's anchor sees it first; the BC row, finding it minted, registers it
+structurally against B (`registerEarlierMintInItsDonor`).
+
 **Members already in the catalog are candidates too**, not only minted ones,
 or an anchor on a printed blend tier keeps the pair's combined light. They
 enter as `own` — flux subtraction against the record's own measurement,

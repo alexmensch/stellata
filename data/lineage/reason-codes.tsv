@@ -657,6 +657,7 @@ placement.rv.simbad.gaia-release	placement	none	outcome	live		7.1.20	SIMBAD's ra
 placement.rv.simbad.literature	placement	none	outcome	live		7.1.20	SIMBAD's radial velocity, cited to the literature.
 placement.velocity.above-escape	placement	none	outcome	live		7.1.20	The space velocity exceeds the Galactic escape velocity but not the sanity ceiling, so it is kept.
 placement.velocity.clamped	placement	none	outcome	live		7.1.6	The space velocity exceeds the sanity ceiling, so it is zeroed.
+promotion.adopted.copied-id	promotion	merge	outcome	live		7.5.2	The row was adopted by a held record though every Gaia source and HIP it carries is copied from another star, so the record is that star's.
 promotion.adopted.earlier-mint	promotion	merge	outcome	live		7.1.6	An earlier row of this build already minted the record this row names.
 promotion.adopted.own-hip	promotion	merge	outcome	live		7.1.6	The row's Gaia source names no record, but its own HIP names one other than the anchor, which is the component.
 promotion.adopted.own-id	promotion	merge	outcome	live		7.1.6	The row's own Gaia source or HIP names a record already in the catalogue, which is the component.

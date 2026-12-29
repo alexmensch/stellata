@@ -19,7 +19,7 @@ interface VelocityPair {
 function velocityPair(e: PairEvidence): VelocityPair | null {
   const p = gaiaFor(e.pair.primary, e.indices);
   const s = gaiaFor(e.pair.secondary, e.indices);
-  if (p === null || s === null || p.ref.row === s.ref.row) return null;
+  if (p === null || s === null || !e.secondaryOnOwnSource) return null;
   if (p.radialVelocityKmS === null || p.radialVelocityErrorKmS === null || s.radialVelocityKmS === null || s.radialVelocityErrorKmS === null) return null;
   const nearerMas = Math.max(p.parallaxMas ?? 0.0, s.parallaxMas ?? 0.0);
   if (nearerMas <= 0.0) return null;

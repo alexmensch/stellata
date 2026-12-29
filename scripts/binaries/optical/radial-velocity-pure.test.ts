@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
+import { inheritedFrom } from '../multiples-record-pure';
 import { evidence, gaiaRow, type Case } from './evidence-fixture';
 import { radialVelocityTestimony, RV_COMPANION_ALLOWANCE_KM_S, RV_DIFFERENCE_SIGMA } from './radial-velocity-pure';
 
@@ -38,6 +39,7 @@ describe('radialVelocityTestimony', () => {
   it('is silent for equal velocities, one source, a missing velocity or error, no positive parallax and no separation', () => {
     expect(ask(row('1', 5.0), row('2', 5.0))).toBe('silent');
     expect(ask(row('1', 0.0), row('2', 50.0), { secondaryGaia: '1' })).toBe('silent');
+    expect(ask(row('1', 0.0), row('2', 50.0), { secondaryGaiaOrigin: inheritedFrom('C', 'blend') }), 'a third star\'s velocity').toBe('silent');
     expect(ask(row('1', 0.0), row('2', null))).toBe('silent');
     expect(ask(row('1', 0.0), row('2', 50.0, { radialVelocityErrorKmS: null }))).toBe('silent');
     expect(ask(row('1', 0.0, { parallaxMas: -1.0 }), row('2', 50.0, { parallaxMas: -1.0 }))).toBe('silent');

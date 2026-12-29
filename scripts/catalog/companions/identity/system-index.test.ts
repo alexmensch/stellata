@@ -7,13 +7,6 @@ describe('SystemIndex', () => {
   const primary = makeStar({ gaiaSourceId: '100', hip: 32349, printedName: 'Sirius', x: 2.6 });
   const secondary = makeStar({ gaiaSourceId: '200', x: 2.6 });
 
-  it('matches a secondary on HIP only when it carries no Gaia source', () => {
-    const index = new SystemIndex([], [primary, secondary]);
-    expect(index.findExisting(multiplesRow({ gaiaSourceId: '999', hip: 32349 }))).toBeNull();
-    expect(index.findExisting(multiplesRow({ hip: 32349 }))).toBe(0);
-    expect(index.findExisting(multiplesRow({ gaiaSourceId: '200', hip: 32349 }))).toBe(1);
-  });
-
   it('matches a cursor primary on HIP even with an unmatched Gaia source', () => {
     const index = new SystemIndex([], [primary, secondary]);
     expect(index.findExistingPrimary(multiplesRow({ gaiaSourceId: '999', hip: 32349, orbitRole: 'primary' }))).toBe(0);

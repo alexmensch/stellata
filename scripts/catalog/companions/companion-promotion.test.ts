@@ -6,7 +6,7 @@ import {
   decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
-  imputeCompanionAbsmag, companionCi, isDisjointSingleLetter, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
+  imputeCompanionAbsmag, companionCi, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
 } from './companion-promotion';
 import { parseMultiplesTsv, type MultiplesTsvRow } from './multiples-row';
 import { adjustMinted, recuratedRecords, type LitBrightness } from './promotion-outcome';
@@ -33,8 +33,8 @@ import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
 import type { NamedStar, Star } from '../parse/stars-parse';
 import { makeStar as makeStarWithDefaults } from '../parse/star-fixture';
 import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
-import { multiplesRow, type MultiplesRowOverrides } from './multiples-fixture';
-import { OWN } from '../../binaries/multiples-record-pure';
+import { multiplesRow, tracedTogether, type MultiplesRowOverrides } from './multiples-fixture';
+import { inheritedFrom, OWN } from '../../binaries/multiples-record-pure';
 import { MULTIPLES_HEADER, multiplesLine } from '../../binaries/multiples-tsv-fixture';
 import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
 import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
@@ -46,7 +46,7 @@ const litAbsmag = (r: CompanionAbsmag | null): number | undefined => (r === null
 
 /** promoteCompanions plus its lineage folded per code, as the build folds it. */
 function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: PromotionInputs) {
-  const result = promoteCompanions(rows, enterPhase('named', stars), inputs);
+  const result = promoteCompanions(tracedTogether(rows), enterPhase('named', stars), inputs);
   const lines = [
     ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'spine:0'))),
     ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'spine:0')),
@@ -173,6 +173,13 @@ describe('imputeCompanionAbsmag', () => {
     const r = imputeCompanionAbsmag(sec, primary, SPECTRAL_UNKNOWN);
     expect(litAbsmag(r)).toBe(11.18);
     expect(r?.source).toBe('own');
+  });
+
+  it('adds no Δmag to a primary holding another star\'s light, taking the row\'s own WDS magnitude (16492+4559 C)', () => {
+    const primary = (gaiaOrigin: typeof OWN) => multiplesRow({ comp: 'B', orbitRole: 'primary', absmag: 1.2, distPc: 10, gaiaSourceId: '7', gaiaOrigin });
+    const sec = multiplesRow({ comp: 'C', photometryVia: 'system_inherited', dmag: 0.1, magSec: 9.6, distPc: 10 });
+    expect(imputeCompanionAbsmag(sec, primary(inheritedFrom('A', 'blend')), SPECTRAL_UNKNOWN)).toEqual({ absmag: 9.6, source: 'wds_mag' });
+    expect(imputeCompanionAbsmag(sec, primary(OWN), SPECTRAL_UNKNOWN)?.source).toBe('dmag_imputed');
   });
 
   it('falls through to primary + Δmag when secondary absmag is null', () => {
@@ -1866,15 +1873,7 @@ describe('promoteCompanions', () => {
     expect(aa2.syntheticId).toBe('synth-03082+4057-Aa2');
   });
 
-  it('promotes a no-gaia secondary whose HIP was inherited from the primary (findExisting escape) and mints a synthetic ID', () => {
-    // Hypothetical: Stage 2 returned `unresolved` for B so the secondary
-    // carries no gaia, but multiples.tsv inherited the system primary's
-    // HIP from AT-HYG. findExisting would match the primary's catalog
-    // record via HIP fall-through — the inherited-HIP escape lets
-    // promotion proceed anyway. Without a synthetic ID the promoted
-    // record would be unaddressable at runtime (both gaia and the
-    // stripped hip end up null); the synth-<wds_id>-<comp> identifier
-    // is what build-runtime-binaries resolves the secondary side through.
+  it('promotes a no-gaia secondary whose HIP was inherited from the primary and mints a synthetic ID', () => {
     const rows = siriusRows();
     rows[1].gaiaSourceId = null;       // strip B's distinct gaia
     rows[1].hip = 32349;               // still shares primary's HIP
@@ -1894,12 +1893,8 @@ describe('promoteCompanions', () => {
     expect(b.flags & FLAG_BINARY_COMPANION_SYNTHETIC).toBeTruthy();
   });
 
-  it('promotes a secondary sharing the PRIMARY\'s gaia (blended photocentre) via the inherited-Gaia escape', () => {
-    // Shared-photocentre shape (HD 209942, HIP 12638, HIP 7869): Gaia fits one
-    // source to the blended sub-arcsec pair, so Stage 2/3 bind the
-    // SAME source_id to both rows. findExisting matches the primary's
-    // record by gaia — the escape must strip the inherited id, mint a
-    // synth record, and NOT classify the row as alreadyInCatalog.
+  it('promotes a secondary sharing the PRIMARY\'s gaia (blended photocentre)', () => {
+    // HD 209942, HIP 12638, HIP 7869: Gaia fits one source to the blended pair.
     const primaryWithGaia = makeStar({
       x: -0.494, y: 2.477, z: -0.758,
       absmag: 1.45, printedName: 'Testar', hip: 32349,
@@ -2793,6 +2788,88 @@ describe('promoteCompanions', () => {
     expect(codes['promotion.dropped.collocated-primary']).toBe(2);
   });
 
+  describe('a companion copying a third star\'s identifiers', () => {
+    const COPY_OF_A = inheritedFrom('A', 'blend');
+    const A = '1408829808273172736';
+    const orbit = { pDays: 1000, tJd: 2451545, e: 0, aAU: 5, omegaRad: 0, q: 0.5 };
+    const starA = () => makeStar({ gaiaSourceId: A, absmag: 3, x: 50, y: 0, z: 0, vVia: 'gaia_riello', distVia: 'gaia_dr3_inversion' });
+    const end = (over: Parameters<typeof multiplesRow>[0]) => multiplesRow({
+      anchorComp: 'A', gaiaSourceId: A, x_pc: 50, distPc: 50, astrometryVia: 'system_inherited', photometryVia: 'system_inherited', ...over,
+    });
+
+    it('mints it and leaves the third star alone, where Gaia rejects that star\'s fit (16492+4559 BC)', () => {
+      const a = starA();
+      const before = { ...a };
+      const { newStars, codes } = promote([
+        end({ systemId: '16492+4559-AB', comp: 'A', orbitRole: 'primary', sepArcsec: 2, paDeg: 90, dmag: 1 }),
+        end({ systemId: '16492+4559-AB', comp: 'B', gaiaOrigin: COPY_OF_A, sepArcsec: 2, paDeg: 90, dmag: 1 }),
+        end({ systemId: '16492+4559-BC', comp: 'B', gaiaOrigin: COPY_OF_A, orbitRole: 'primary', sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+        end({ systemId: '16492+4559-BC', comp: 'C', gaiaOrigin: COPY_OF_A, sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+      ], [a], inputs({ gaiaAstrometry: new Map([[A, calibratedGaiaRow({ parallaxMas: 20, parallaxErrorMas: 0.5, ruwe: 5, ipdFracMultiPeak: 40, gMag: 6 })]]) }));
+      expect(newStars.map((s) => s.syntheticId)).toEqual(['synth-16492+4559-B', 'synth-16492+4559-C']);
+      expect(familyTotal(codes, 'existing.recurated')).toBe(0);
+      expect([a.x, a.y, a.z, a.ci, a.distVia]).toEqual([before.x, before.y, before.z, before.ci, before.distVia]);
+    });
+
+    it('takes its light out of the star it copies, though another row minted it first (18065+4022 C)', () => {
+      const B = '2112565327661099008';
+      const a = starA();
+      const b = makeStar({ gaiaSourceId: B, absmag: 4, x: 50, y: 0.0005, z: 0, vVia: 'gaia_riello' });
+      const cCopiesB = { gaiaSourceId: B, gaiaOrigin: inheritedFrom('B', 'blend') };
+      const { newStars, codes } = promote([
+        end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', sepArcsec: 2.8, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-AC', comp: 'C', ...cCopiesB, sepArcsec: 2.8, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-BC', comp: 'B', gaiaSourceId: B, orbitRole: 'primary', photometryVia: 'gaia_riello', absmag: 4, sepArcsec: 0.3, paDeg: 221, dmag: 0, magPri: 7.5, magSec: 7.5 }),
+        end({ systemId: 'W-BC', comp: 'C', ...cCopiesB, sepArcsec: 0.3, paDeg: 221, dmag: 0, magPri: 8.25, magSec: 8.25 }),
+      ], [a, b], inputs());
+      expect(newStars).toHaveLength(1);
+      expect(codes['promotion.existing.anchor-dimmed']).toBe(1);
+      expect([a.absmag, b.absmag, newStars[0].absmag]).toEqual([3, expect.closeTo(4 + 2.5 * Math.log10(2), 6), expect.closeTo(4 + 2.5 * Math.log10(2), 6)]);
+    });
+
+    it('is still registered with the star it copies when a sibling mint anchored it first', () => {
+      const a = starA();
+      const { codes, newStars } = promote([
+        end({ systemId: 'W-AB', comp: 'A', orbitRole: 'primary', photometryVia: 'gaia_riello', absmag: 3, sepArcsec: 0.4, paDeg: 90, dmag: 0.5 }),
+        end({ systemId: 'W-AB', comp: 'B', gaiaOrigin: COPY_OF_A, sepArcsec: 0.4, paDeg: 90, dmag: 0.5 }),
+        end({ systemId: 'W-BC', comp: 'B', gaiaOrigin: COPY_OF_A, orbitRole: 'primary', sepArcsec: 0.1, paDeg: 0, dmag: 0, magPri: 7.7, magSec: 7.7 }),
+        end({ systemId: 'W-BC', comp: 'C', gaiaOrigin: COPY_OF_A, sepArcsec: 0.1, paDeg: 0, dmag: 0, magPri: 7.7, magSec: 7.7 }),
+        end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', photometryVia: 'gaia_riello', absmag: 3, sepArcsec: 0.4, paDeg: 80, dmag: 0.5, magPri: 7.2, magSec: 7.7 }),
+        end({ systemId: 'W-AC', comp: 'C', gaiaOrigin: COPY_OF_A, sepArcsec: 0.4, paDeg: 80, dmag: 0.5, magPri: 7.2, magSec: 7.7 }),
+      ], [a], inputs());
+      const c = newStars.find((s) => s.syntheticId === 'synth-W-C')!;
+      expect(codes['promotion.existing.anchor-dimmed']).toBe(1);
+      const flux = (m: number) => 10 ** (-0.4 * m);
+      expect(flux(a.absmag) + flux(c.absmag)).toBeLessThanOrEqual(flux(3) * 1.001);
+    });
+
+    it('shares one velocity across a drawn orbit whose companion another row minted', () => {
+      const a = makeStar({ gaiaSourceId: A, absmag: 3, x: 50, y: 0, z: 0, vx: 1e-5, vy: 0, vz: 0 });
+      const b = makeStar({ gaiaSourceId: '8', absmag: 4, x: 50, y: 0.0005, z: 0, vx: 3e-5, vy: 0, vz: 0 });
+      const { newStars, rows } = promote([
+        end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', sepArcsec: 2, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-AC', comp: 'C', gaiaSourceId: null, sepArcsec: 2, paDeg: 80, dmag: 1 }),
+        end({ systemId: 'W-BC', comp: 'B', gaiaSourceId: '8', orbitRole: 'primary', sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+        end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
+      ], [a, b], inputs());
+      expect(rows[3].outcome).toMatchObject({ kind: 'adopted', via: 'earlier-mint' });
+      expect([b.vx, newStars[0].vx]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
+    });
+
+    it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
+      const a = makeStar({ gaiaSourceId: A, hip: 75602, absmag: 3, x: 50, y: 0, z: 0 });
+      const b = { gaiaSourceId: '9', hip: 75602 };
+      const { rows } = promote([
+        end({ systemId: 'W-AB', comp: 'A', orbitRole: 'primary', sepArcsec: 0.3, paDeg: 83, dmag: 0.5 }),
+        end({ systemId: 'W-AB', comp: 'B', ...b, sepArcsec: 0.3, paDeg: 83, dmag: 0.5 }),
+        end({ systemId: 'W-BC', comp: 'B', ...b, orbitRole: 'primary', sepArcsec: 0.4, paDeg: 45, dmag: 1.8, anchorOffset: reached(0.3, 83) }),
+        end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.4, paDeg: 45, dmag: 1.8 }),
+      ], [a], inputs());
+      expect([rows[1].outcome.kind, rows[2].outcome]).toEqual(['minted', { kind: 'pair-anchor', ownStar: true }]);
+      expect([rows[2].anchor, rows[3].anchor]).toEqual(['multiples:W-AB/B', 'multiples:W-AB/B']);
+    });
+  });
+
   it('keeps the blended anchor hit when the disjoint primary has no honest placement', () => {
     // Same shape, but no Stage-6 anchor offset reaches B: the escape
     // attempt drops (promotion.dropped.collocated-primary) and the cursor falls back
@@ -2822,7 +2899,7 @@ describe('promoteCompanions', () => {
         absmag: 1.1, ci: 0.1, spect: 'B4V',
         photometryVia: 'system_inherited',
         astrometryVia: 'system_inherited', orbitRole: 'secondary',
-        sepArcsec: 88.4, paDeg: 204.0, dmag: 2.1,
+        sepArcsec: 88.4, paDeg: 204.0, dmag: 2.1, magPri: 2.7, magSec: 4.8,
       }),
     ];
     const { newStars, codes } = promote(rows, [anchor], inputs());
@@ -2831,17 +2908,6 @@ describe('promoteCompanions', () => {
     // on the blend record as before.
     expect(newStars.map(s => s.gaiaSourceId ?? s.syntheticId))
       .toEqual(['6053767428923528064']);
-  });
-
-  describe('isDisjointSingleLetter', () => {
-    it('true for a sibling letter, false for related tokens', () => {
-      expect(isDisjointSingleLetter('B', 'A')).toBe(true);
-      expect(isDisjointSingleLetter('B', 'Aa')).toBe(true);
-      expect(isDisjointSingleLetter('A', 'A')).toBe(false);
-      expect(isDisjointSingleLetter('B', 'AB')).toBe(false);   // compound-contained
-      expect(isDisjointSingleLetter('Ca', 'A')).toBe(false);   // sub-letter: inner-pair machinery owns it
-      expect(isDisjointSingleLetter('BC', 'A')).toBe(false);   // compound comp never escapes
-    });
   });
 
   it('skips pair-row-primary promotion when the row has no own gaia AND no own hip', () => {

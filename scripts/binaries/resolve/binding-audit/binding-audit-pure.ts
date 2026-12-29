@@ -2,6 +2,7 @@
 
 import { canonicalCompLetter, compoundContains, relatedHier } from '../../component-tokens-pure';
 import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
+import { componentIdentifierStars } from '../../identifier-stars/identifier-stars-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
 import { fold } from '../../../util/counts/tally-pure';
@@ -81,7 +82,7 @@ export interface SystemContext {
   readonly tokenSources: Map<string, Map<string, GaiaVia>>;
   readonly tokenMag: Map<string, number>;
   readonly blendPairs: [string, string][];
-  /** Sources bound to both sides of a measured pair: Gaia blends. */
+  /** Sources a measured pair's secondary copies from another star: Gaia blends. */
   readonly blendSources: Set<string>;
   readonly adj: Map<string, Map<string, Edge>>;
   /** Canonical token → its instances, as (pair index, side). */
@@ -95,7 +96,9 @@ export interface Instance {
 
 export function buildSystemContexts(pairs: readonly DecomposedPair[]): ReadonlyMap<string, SystemContext> {
   const systems = new Map<string, SystemContext>();
-  pairs.forEach(({ pair, primary: p, secondary: s }, pairIdx) => {
+  const starsOf = componentIdentifierStars(pairs, 'contested');
+  pairs.forEach((sides, pairIdx) => {
+    const { pair, primary: p, secondary: s } = sides;
     let ctx = systems.get(pair.wdsId);
     if (!ctx) {
       ctx = {
@@ -107,7 +110,7 @@ export function buildSystemContexts(pairs: readonly DecomposedPair[]): ReadonlyM
     const pTok = p.component;
     const sTok = canonicalCompLetter(pTok, s.component);
     if (pair.rhoLast === null || pair.rhoLast === 0) ctx.blendPairs.push([pTok, sTok]);
-    else if (p.gaia !== null && p.gaia.value === s.gaia?.value) ctx.blendSources.add(p.gaia.value);
+    else if (s.gaia !== null && starsOf(s, sides).gaia?.claim === 'copied') ctx.blendSources.add(s.gaia.value);
     for (const [tok, side, mag] of [[pTok, 'primary', pair.magPri], [sTok, 'secondary', pair.magSec]] as const) {
       pushTo(ctx.instances, tok, { pairIdx, side });
       const c = side === 'primary' ? p : s;

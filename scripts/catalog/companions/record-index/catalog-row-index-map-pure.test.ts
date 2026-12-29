@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  parseCatalogRowIndexMap, resolveMultiplesIdx, serializeCatalogRowIndexSidecar, synthSlotIdx,
+  parseCatalogRowIndexMap, resolveMultiplesIdx, serializeCatalogRowIndexSidecar,
   type CatalogRowIndexMap,
 } from './catalog-row-index-map-pure';
 
@@ -38,22 +38,16 @@ describe('parseCatalogRowIndexMap', () => {
 });
 
 describe('resolveMultiplesIdx', () => {
-  it('walks gaia, then hip, then synth', () => {
-    expect(resolveMultiplesIdx('1', 999, SYNTH, MAP)).toBe(100);
-    expect(resolveMultiplesIdx(null, 14576, SYNTH, MAP)).toBe(300);
-    expect(resolveMultiplesIdx('999', null, SYNTH, MAP)).toBe(400);
+  const UNHELD = 'synth-99999+9999-Z';
+
+  it('walks synth, then gaia, then hip', () => {
+    expect(resolveMultiplesIdx('1', 14576, SYNTH, MAP)).toBe(400);
+    expect(resolveMultiplesIdx('1', 14576, UNHELD, MAP)).toBe(100);
+    expect(resolveMultiplesIdx('999', 14576, UNHELD, MAP)).toBe(300);
   });
 
   it('is null when no section holds a key', () => {
-    expect(resolveMultiplesIdx(null, null, 'synth-99999+9999-Z', MAP)).toBeNull();
-    expect(resolveMultiplesIdx(null, null, null, MAP)).toBeNull();
-  });
-});
-
-describe('synthSlotIdx', () => {
-  it('is the synth record unless it is the excluded one', () => {
-    expect(synthSlotIdx(SYNTH, MAP)).toBe(400);
-    expect(synthSlotIdx(SYNTH, MAP, 400)).toBeNull();
-    expect(synthSlotIdx(null, MAP)).toBeNull();
+    expect(resolveMultiplesIdx('999', 1, UNHELD, MAP)).toBeNull();
+    expect(resolveMultiplesIdx(null, null, UNHELD, MAP)).toBeNull();
   });
 });
