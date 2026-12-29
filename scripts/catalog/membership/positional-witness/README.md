@@ -158,8 +158,8 @@ the nearest within `HIPPARCOS_WITNESS_TOLERANCE_ARCSEC`, at most
 comparably close are a tie position cannot break, and it says so by naming
 neither. The rivals are every source of the astrometry pull within
 `HIPPARCOS_FORWARD_TOLERANCE_ARCSEC`: a farther one is always more than twice
-the tolerance away. The pull holds the G ≤ 11 floor and what another rule
-proposed, so a nearer star outside both goes unseen; stellata-hooj.17.11.10
+the tolerance away. The pull holds every G ≤ 11 source near one of the
+HIP's readings and what another rule proposed, so a nearer star outside both goes unseen; stellata-hooj.17.11.10
 asks for every source near an entry.
 
 Each source is held at the epoch its own data reaches best
