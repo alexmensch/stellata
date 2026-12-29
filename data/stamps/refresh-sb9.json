@@ -1,0 +1,14 @@
+{
+  "inputs": {},
+  "outputs": {
+    "data/sb9/sb9_alias.tsv": "f705375253d9160e87d721e084503a37728c7510",
+    "data/sb9/sb9_main.tsv": "4b0707bc9c3bef9da918ece2e7ede80b0fa00078",
+    "data/sb9/sb9_orbits.tsv": "647ecbf307779bd9452bb220b59993190c0817ab"
+  },
+  "query": "5aeba62fa997b1ef7bc7ebcd1009964f1a5b6b3b",
+  "answeredBy": [
+    "CfA"
+  ],
+  "release": "VizieR B/sb9/main, VizieR B/sb9/orbits, VizieR B/sb9/alias",
+  "requestFrom": []
+}

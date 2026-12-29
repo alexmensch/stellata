@@ -9,6 +9,8 @@ import { VIZIER } from '../pull/tap-pure';
 export const FLOAT: Format = { repr: true, float32: true };
 /** A VOTable `double`, written as Python's repr. */
 export const DOUBLE: Format = { repr: true };
+/** A `double` VizieR displays with fewer decimals than its catalogue gives, written as stored. */
+export const STORED_DOUBLE: Format = { repr: true, stored: true };
 
 /** A column under the name its TSV writes, keeping the VizieR name an ASU mirror asks it by. */
 export interface VizierColumn extends Column {
@@ -233,4 +235,50 @@ export const MSC_COMPONENTS = wholeTable(
   [text('wds_id'), text('comp')],
   { min: 11_000, max: 15_000 },
   [spot('hip', '115990', { wds_id: '23300+5833', comp: 'A', spt: 'B3IV', vmag: near(4.91, 0.005), hd: '221253' })],
+);
+
+/** `seq` joins SB9's three tables; the flags' values: /data/sb9/README.md#flags. */
+export const SB9_MAIN = wholeTable(
+  'B/sb9/main',
+  [
+    vizierColumn('Seq', 'seq'), vizierColumn('RAJ2000', 'ra_deg', DOUBLE), vizierColumn('DEJ2000', 'de_deg', DOUBLE), vizierColumn('Comp', 'comp'),
+    vizierColumn('mag1', 'mag1', FLOAT), vizierColumn('n_mag1', 'mag1_band'),
+    vizierColumn('mag2', 'mag2', FLOAT), vizierColumn('n_mag2', 'mag2_band'),
+    vizierColumn('Sp1', 'sp1'), vizierColumn('Sp2', 'sp2'), vizierColumn('Name', 'name'),
+  ],
+  [integer('seq')],
+  { min: 4_000, max: 4_300 },
+  [spot('name', 'HIP 68756', { seq: '800', ra_deg: near(211.0973, 1e-4), de_deg: near(64.3759, 1e-4), mag1: near(3.65, 0.005), mag1_band: 'V', sp1: 'A0III' })],
+);
+
+export const SB9_ORBITS = wholeTable(
+  'B/sb9/orbits',
+  [
+    vizierColumn('Seq', 'seq'), vizierColumn('o', 'orbit'),
+    vizierColumn('Per', 'per_d', STORED_DOUBLE), vizierColumn('f_Per', 'per_flag'), vizierColumn('e_Per', 'e_per_d', STORED_DOUBLE),
+    vizierColumn('T0', 't0_jd', STORED_DOUBLE), vizierColumn('n_T0', 't0_flag'), vizierColumn('e_T0', 'e_t0_d', STORED_DOUBLE), vizierColumn('f_T0', 't0_kind', FLOAT),
+    vizierColumn('e', 'e', FLOAT), vizierColumn('f_e', 'e_flag'), vizierColumn('e_e', 'e_e', FLOAT),
+    vizierColumn('omega', 'omega_deg', DOUBLE), vizierColumn('f_omega', 'omega_flag'), vizierColumn('e_omega', 'e_omega_deg', DOUBLE),
+    vizierColumn('K1', 'k1_kms', FLOAT), vizierColumn('u_K1', 'k1_uncertain'), vizierColumn('f_K1', 'k1_flag'), vizierColumn('e_K1', 'e_k1_kms', FLOAT),
+    vizierColumn('K2', 'k2_kms', FLOAT), vizierColumn('u_K2', 'k2_uncertain'), vizierColumn('f_K2', 'k2_flag'), vizierColumn('e_K2', 'e_k2_kms', FLOAT),
+    vizierColumn('V0', 'v0_kms', FLOAT), vizierColumn('u_V0', 'v0_uncertain'), vizierColumn('f_V0', 'v0_flag'), vizierColumn('e_V0', 'e_v0_kms', FLOAT),
+    vizierColumn('rms1', 'rms1_kms', FLOAT), vizierColumn('rms2', 'rms2_kms', FLOAT),
+    vizierColumn('o_K1', 'n_rv1'), vizierColumn('o_K2', 'n_rv2'),
+    vizierColumn('Grade', 'grade', FLOAT), vizierColumn('Ref', 'ref'), vizierColumn('Contr', 'contributor'),
+  ],
+  [integer('seq'), integer('orbit')],
+  { min: 5_000, max: 5_500 },
+  [
+    spot('seq', '1', { orbit: '1', per_d: near(72.93, 0.005), k1_kms: near(16.43, 0.005), k2_kms: null, grade: near(5, 0.05), ref: '1926PDAO....3..341H' }),
+    spot('seq', '2452', { per_d: near(1.2119189, 1e-8), k1_kms: near(0.26, 0.0005) }),
+    spot('seq', '4057', { per_flag: 'a', k1_kms: near(1.41, 0.005), k1_flag: null, k2_kms: near(5.73, 0.005), k2_flag: 'a' }),
+  ],
+);
+
+export const SB9_ALIAS = wholeTable(
+  'B/sb9/alias',
+  [vizierColumn('Seq', 'seq'), vizierColumn('Name', 'name')],
+  [integer('seq'), text('name')],
+  { min: 20_000, max: 22_500 },
+  [spot('name', 'HIP 68756', { seq: '800' }), spot('name', 'GAIADR3 1667976701458550400', { seq: '800' })],
 );

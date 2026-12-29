@@ -78,6 +78,7 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
   ),
   vizierPull('refresh:gliese', 'refresh-gliese.ts', 'GLIESE_OUTPUTS'),
   vizierPull('refresh:msc', 'refresh-msc.ts', 'MSC_OUTPUTS'),
+  vizierPull('refresh:sb9', 'refresh-sb9.ts', 'SB9_OUTPUTS'),
   tsManual(
     { kind: 'pull' }, 'refresh:simbad', 'scripts/refresh/simbad-sample/refresh-simbad-sample.ts',
     'scripts/refresh/simbad-sample/simbad-sample-outputs.ts', 'SIMBAD_SAMPLE_OUTPUTS',
