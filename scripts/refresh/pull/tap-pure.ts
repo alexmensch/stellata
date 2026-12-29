@@ -57,7 +57,7 @@ export const GAIA: TapArchive = {
   ],
   format: 'csv',
   retryDelaysMs: [2_000, 4_000, 8_000, 16_000],
-  queueFullDelaysMs: [2_000, 4_000, 8_000, ...Array<number>(59).fill(10_000)],
+  queueFullDelaysMs: [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)],
   quote: bare,
 };
 

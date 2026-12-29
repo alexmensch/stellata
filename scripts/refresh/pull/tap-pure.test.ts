@@ -170,9 +170,13 @@ describe('tapClient', () => {
       await client(GAIA).query({ adql: 'Q' }, 10);
       expect(sleeps).toEqual(QUEUE_DELAYS);
       expect(logged.filter((line) => line.includes('queue full'))).toEqual(['  ESA-sync queue full: retrying for up to 10 minutes']);
-      expect(sleeps.reduce((a, b) => a + b, 0)).toBe(10 * MINUTE_MS + 4_000);
-      expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(QUEUE_DELAYS.length + 1);
+      expect(sleeps.reduce((a, b) => a + b, 0)).toBe(10 * MINUTE_MS + 2_000);
+      expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(11);
       expect(reported).toEqual(['ARI-sync']);
+    });
+
+    it('is asked no sooner after each refusal than after the one before', () => {
+      expect(QUEUE_DELAYS).toEqual([...QUEUE_DELAYS].sort((a, b) => a - b));
     });
 
     it('ends the pull with ARI\'s error when ARI is down too', async () => {
@@ -186,9 +190,9 @@ describe('tapClient', () => {
     });
 
     it('answers at ESA once the queue takes the job', async () => {
-      const { client, sleeps, reported } = esaAnswers(Array<HttpReply>(20).fill(QUEUE_FULL));
+      const { client, sleeps, reported } = esaAnswers(Array<HttpReply>(7).fill(QUEUE_FULL));
       await client(GAIA).query({ adql: 'Q' }, 10);
-      expect(sleeps).toEqual(QUEUE_DELAYS.slice(0, 20));
+      expect(sleeps).toEqual(QUEUE_DELAYS.slice(0, 7));
       expect(reported).toEqual(['ESA-sync']);
     });
 
@@ -203,9 +207,9 @@ describe('tapClient', () => {
       await other.client(GAIA).query({ adql: 'Q' }, 10);
       expect(other.sleeps).toEqual([2_000, 4_000, 8_000, 16_000]);
 
-      const mixed = esaAnswers([...Array<HttpReply>(10).fill(QUEUE_FULL), ...Array<HttpReply>(1_000).fill(OVERLOADED)]);
+      const mixed = esaAnswers([...Array<HttpReply>(6).fill(QUEUE_FULL), ...Array<HttpReply>(1_000).fill(OVERLOADED)]);
       await mixed.client(GAIA).query({ adql: 'Q' }, 10);
-      expect(mixed.sleeps).toEqual([...QUEUE_DELAYS.slice(0, 10), ...GAIA.retryDelaysMs]);
+      expect(mixed.sleeps).toEqual([...QUEUE_DELAYS.slice(0, 6), ...GAIA.retryDelaysMs]);
       expect(mixed.reported).toEqual(['ARI-sync']);
     });
   });

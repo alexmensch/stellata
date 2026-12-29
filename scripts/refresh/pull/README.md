@@ -269,9 +269,10 @@ delays.** ESA refuses a sync query while 150 are queued, with a 503 HTML page
 saying "maximum number of synchronous queued jobs (150) reached"
 (`TapQueueFull`); it does not say whose jobs count towards the 150. The
 refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
-(2026-12-29). So it is retried after 2, 4 and 8 s, then every 10 s (`GAIA`'s
-`queueFullDelaysMs`), and only then is ARI asked. The pull logs one line when a
-query starts waiting. Every other transient failure keeps the archive's
+(2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
+(`GAIA`'s `queueFullDelaysMs`: 11 tries at most), and only then is ARI asked.
+The pauses grow so that a long refusal is asked about less often. The pull logs
+one line when a query starts waiting. Every other transient failure keeps the archive's
 `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), ESA's 429 included: it refused 24 runs
 10 minutes apart across 5.5 hours (2026-12-02), which no wait of minutes
 outlasts. They are counted apart, so refusals before it use none of them up.
