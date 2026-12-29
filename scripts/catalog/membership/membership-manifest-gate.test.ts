@@ -78,7 +78,7 @@ const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
 const LEDGER_PATH = resolve(REPO_ROOT, ADDITIONS_LEDGER.file);
 const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
-const POSITION_NAMED_ROWS = 232;
+const POSITION_NAMED_ROWS = 230;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 26878, 88745, 104066];

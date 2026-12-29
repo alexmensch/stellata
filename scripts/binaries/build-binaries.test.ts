@@ -51,7 +51,7 @@ import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
 
 const HIPS_OFF_THEIR_ASSIGNED_STAR: readonly number[] = [
-  2232, 7337, 16376, 23624, 29737, 54844, 73255, 77188, 90075, 90284, 96796, 101150,
+  7337, 16376, 23624, 29737, 54844, 73255, 77188, 90075, 90284, 96796,
 ];
 
 /** Two q this far apart are not one estimate's scatter. */
