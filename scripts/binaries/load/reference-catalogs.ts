@@ -14,7 +14,7 @@ import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source'
 import { SIMBAD_WDS_XIDS } from '../../catalog/membership/binding/simbad-wds-xids-source';
 import { bandCheck, type RowBand } from '../../refresh/pull/gates-pure';
 import type { Check } from '../../util/emit-artifacts';
-import { fold } from '../../util/counts/tally-pure';
+import { fold, prefixed } from '../../util/counts/tally-pure';
 import type { ComponentKey, DiscovererKey, PairRowKey } from '../component-tokens-pure';
 import { parseAthygRows, type AthygRow } from './athyg-pure';
 import {
@@ -26,6 +26,7 @@ import {
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
   buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
+  MOTIONLESS_OUTCOMES, motionlessOutcome,
 } from './indices-pure';
 import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
@@ -254,5 +255,6 @@ export function stage1Counts(c: ReferenceCatalogs) {
     synthesized_orb6_orphan_pairs: c.synthesizedOrb6Pairs.length,
     synthesized_msc_inner_pairs: msc.synthesized,
     blank_components_rescued: rescue.rescued,
+    ...prefixed('motionless_sources_', fold(MOTIONLESS_OUTCOMES, [...c.indices.motionlessSources.values()], motionlessOutcome)),
   };
 }

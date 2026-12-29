@@ -158,6 +158,16 @@ function starMotions(
   return out;
 }
 
+/** The catalogue a motionless source's motion was borrowed from; `held` where none states one. */
+export const MOTIONLESS_OUTCOMES = ['hip2', 'tycho2', 'cns5', 'gliese', 'simbad', 'held'] as const;
+export type MotionlessOutcome = (typeof MOTIONLESS_OUTCOMES)[number];
+
+export function motionlessOutcome({ rescue }: ResolvedProperMotion): MotionlessOutcome {
+  // Only a star Hipparcos-2 places brings its own motion past a motionless Gaia row.
+  if (rescue === null) return 'hip2';
+  return rescue.via === 'none' ? 'held' : rescue.via;
+}
+
 /** The lookups, with the magnitude gate applied to the HIP → DR3 cross-walk
  *  (keyed on the HIP's AT-HYG V) before its inverse is taken, so no rejected
  *  source is ever attributed to the HIP. A later AT-HYG row wins a shared

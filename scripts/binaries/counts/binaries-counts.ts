@@ -62,6 +62,7 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
       msc_orbits_unmapped: s1.msc_orbits_unmapped,
       xwalk_hip_mag_rejected: s1.xwalk_hip_mag_rejected,
       athyg_gaia_mag_rejected: s1.athyg_gaia_mag_rejected,
+      ...withPrefix(s1, 'motionless_sources_'),
     },
     subdivide: {
       synthesized_orb6_orphan_pairs: s1.synthesized_orb6_orphan_pairs,

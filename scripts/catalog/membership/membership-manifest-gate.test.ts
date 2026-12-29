@@ -46,7 +46,9 @@ import { HIP2 } from '../sources/hip2-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
-import { hipReadings, type HipReadings } from './positional-witness/positional-witness-pure';
+import { isMoving } from '../measured-position/measured-position-pure';
+import { gaiaPosition } from '../measured-position/source-positions-pure';
+import { hipReadings, placedSources, type HipReadings } from './positional-witness/positional-witness-pure';
 import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { applySpineCorrections, type SpineFold } from './spine-corrections/spine-corrections-pure';
@@ -82,10 +84,10 @@ const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
   readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
 ).map(String));
-const POSITION_NAMED_ROWS = 230;
+const POSITION_NAMED_ROWS = 232;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
-const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 26878, 88745, 104066];
+const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 88745];
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
 const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
 
@@ -136,6 +138,10 @@ describe('binding review dispositions', () => {
     );
   });
 });
+
+/** Measured 2026-12-29. */
+const MOTIONLESS_NAMED_HIPS = 1806;
+const MOTIONLESS_DISPUTED_HIPS = 49;
 
 describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () => {
   let spine: SpineRow[];
@@ -197,6 +203,15 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       return placed === null || placed.sourceId === r.gaiaSourceId ? [] : [r.hip];
     });
     expect(elsewhere.sort((a, b) => a! - b!)).toEqual(PLACED_ELSEWHERE_HIPS);
+  });
+
+  // positional-witness/README.md#a-source-with-no-motion
+  it('pins the HIPs whose named source has no motion of its own, and those another motion took it from', () => {
+    const sources = new Map([...GAIA_ASTROMETRY.read()].map(([sourceId, row]) => [sourceId, gaiaPosition(row)]));
+    const motionless = (r: HipReadings) => [...placedSources(sources, r).values()].filter((p) => !isMoving(sources.get(p.sourceId)!)).length;
+    const named = motionless(readings);
+    expect(named).toBe(MOTIONLESS_NAMED_HIPS);
+    expect(motionless({ ...readings, others: [], othersNear: () => [] }) - named).toBe(MOTIONLESS_DISPUTED_HIPS);
   });
 
   it('binds the pinned rows on position alone, no link proposing the source', () => {
