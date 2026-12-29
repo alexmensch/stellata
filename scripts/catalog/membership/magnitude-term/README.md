@@ -149,7 +149,7 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | in both | 327,701 | 327,701 | 331,746 |
 | source_id union | 973,222 | 973,222 | 973,595 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,516 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,197<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,809<!-- /count --> synthetic |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,198<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,808<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,095<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
 | **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,991<!-- /count -->** |
 
