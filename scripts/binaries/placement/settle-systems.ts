@@ -26,7 +26,7 @@ export interface Settled<V> extends Round {
 
 /** `judge` gives each pair it is handed, always whole systems, a verdict that rests on nothing outside that pair's system. */
 export function settle<V>(
-  systems: ReadonlyMap<string, SystemStars>, judge: (round: Round, pairs: readonly DecomposedPair[]) => ReadonlyMap<DecomposedPair, V>, keepsAt: (verdict: V) => boolean,
+  systems: ReadonlyMap<string, SystemStars>, judge: (round: Round, pairs: readonly DecomposedPair[]) => ReadonlyMap<DecomposedPair, V>, isKept: (verdict: V) => boolean,
 ): Settled<V> {
   const seed = primaryPlacement(systems);
   const readingsOf = (p: DecomposedPair): PairReadings => pairReadings(systems.get(p.pair.wdsId)!, p);
@@ -36,13 +36,13 @@ export function settle<V>(
   let open = pairsOf(systems.keys());
   for (let rounds = 1; ; rounds++) {
     const judged = judge(round, open);
-    const flipped = open.filter((p) => !verdicts.has(p) || keepsAt(verdicts.get(p)!) !== keepsAt(judged.get(p)!));
+    const flipped = open.filter((p) => !verdicts.has(p) || isKept(verdicts.get(p)!) !== isKept(judged.get(p)!));
     for (const p of open) verdicts.set(p, judged.get(p)!);
     if (flipped.length === 0) return Object.freeze({ ...round, verdicts, rounds });
     if (rounds === MAX_ROUNDS) {
       throw new Error(`system placement did not settle in ${MAX_ROUNDS} rounds, still flipping ${flipped.slice(0, 20).map(pairLabel).join(', ')}`);
     }
-    const kept = new Set([...verdicts].filter(([, v]) => keepsAt(v)).map(([p]) => p));
+    const kept = new Set([...verdicts].filter(([, v]) => isKept(v)).map(([p]) => p));
     const keepsPair = (p: DecomposedPair): boolean => kept.has(p);
     round = { placement: placeSystems(systems, keepsPair), readingsOf, closerSides: (p) => closerSides(systems.get(p.pair.wdsId)!, keepsPair, p) };
     open = pairsOf(new Set(flipped.map((p) => p.pair.wdsId)));
