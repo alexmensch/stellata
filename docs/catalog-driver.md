@@ -1168,9 +1168,12 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
    catalogue printed. A component letter is the one WDS assigns.
 2. **A position measurement.** The issuing catalogue's position, carried to
    the other catalogue's epoch with the star's proper motion, landing on one
-   source well inside the separation of the system's stars. For HIP, Gaia's
-   cross-match distance is that measurement: HIP 84405 lands 0.015″ from
-   36 Oph B. Where positions cannot separate the stars, measured brightness
+   source well inside the separation of the system's stars. For a HIP that is
+   its HIP2 position against every pulled Gaia source near it
+   ([The star a HIP names](/scripts/catalog/membership/positional-witness/README.md#the-star-a-hip-names)):
+   HIP 84405 lands 0.015″ from 36 Oph B. Gaia's own HIP cross-match often names
+   the companion of a close pair, so its distance decides only where the
+   position names none. Where positions cannot separate the stars, measured brightness
    against each component breaks the tie
    ([Crossed HD numbers](/scripts/catalog/classic-ids/README.md#crossed-hd-numbers)).
 3. **Curated cross-identifications** — SIMBAD, IV/25, IV/27A, I/239's HD
