@@ -11,21 +11,22 @@ and the per-script table are the parent's (`../README.md`).
 | `refresh:hip2` | `I/311/hip2` | `data/hipparcos/hip2_van_leeuwen.tsv` |
 | `refresh:gliese` | `V/70A/catalog` | `data/gliese/gliese_v70a.tsv` |
 | `refresh:msc` | `J/ApJS/235/6/{systems,orbits,catalog}` | `data/msc/msc_{systems,orbits,components}.tsv` |
+| `refresh:sb9` | `B/sb9/{main,orbits,alias}` | `data/sb9/sb9_{main,orbits,alias}.tsv` |
 
 Output paths are `DATA_FILES`' (`/src/catalog-format/pipeline-outputs/`), the
 names the catalogue's and the binaries' sources read. A pull's tables land in
-one emission, so classic-ids' four and msc's three commit together or not at
-all; there is no per-table run.
+one emission, so classic-ids' four, msc's three and sb9's three commit together
+or not at all; there is no per-table run.
 
 ## Files
 
-- `vizier-pure.ts` — the ten `PullTable`s: each VizieR column under the name
+- `vizier-pure.ts` — the `PullTable`s: each VizieR column under the name
   its TSV writes (`vizierColumn`), formats, sort keys, bands and spot rows;
   `vizierQuery`, one query as its ADQL parts and its ASU form, which the
   Tycho-2 bands build on too.
-- `vizier.ts` — the five `Pull`s; `vizier-outputs.ts`, their
+- `vizier.ts` — the `Pull`s; `vizier-outputs.ts`, their
   `declareOutputs`.
-- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,msc}.ts` — one entry
+- `refresh-{classic-ids,hipparcos-vmag,hipparcos2,gliese,msc,sb9}.ts` — one entry
   per step.
 - `<table>.cfa.{tsv,fits}` — each table's [replies](#replies) recorded from CfA.
 - `vizier.test.ts` — each table's replies replayed into lines of its
