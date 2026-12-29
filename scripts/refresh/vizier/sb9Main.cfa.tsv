@@ -1,0 +1,48 @@
+#
+#   VizieR Astronomical Server vizier.cfa.harvard.edu
+#    Date: 2026-12-28T06:29:19 [V7.6.1]
+#   In case of problem, please report to:	cds-question@unistra.fr
+#
+#
+#Coosys	J2000:	eq_FK5 J2000
+#INFO	service_protocol=ASU	  IVOID of the protocol through which the data was retrieved
+#INFO	request_date=2026-12-28T06:29:19	  Query execution date
+#INFO	request=https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B%2fsb9%2fmain&-out=Seq%2cRAJ2000%2cDEJ2000%2cComp%2cmag1%2cn_mag1%2cmag2%2cn_mag2%2cSp1%2cSp2%2cName&Seq=1%2c580%2c800%2c4057&-out.max=21	  Full request URL
+#INFO	contact=cds-question@unistra.fr	  Email or URL to contact publisher
+#INFO	server_software=VizieR/7.6.1	  Software version
+#INFO	publisher=CDS	  Data centre that produced the VOTable
+
+#RESOURCE=yCat_102020
+#Name: B/sb9
+#Title: SB9: 9th Catalogue of Spectroscopic Binary Orbits (Pourbaix+ 2004-2014)
+#INFO	ivoid=ivo://cds.vizier/b/sb9	    IVOID of underlying data collection
+#INFO	data_ivoid=ivo://cds.vizier/b/sb9	    IVOID of underlying data collection
+#INFO	creator=Pourbaix D.	    First author or institution
+#INFO	cites=bibcode:2004A&A...424..727P	    Article or Data origin sources
+#INFO	journal=A&A	    Journal name
+#INFO	original_date=2004	    Year of the article publication
+#INFO	reference_url=https://cdsarc.cds.unistra.fr/viz-bin/cat/B/sb9	    Dataset landing page
+#INFO	publication_date=2024-07-01	    Date of first publication in the data centre
+#INFO	rights_uri=https://cds.unistra.fr/vizier-org/licences_vizier.html	    Licence URI
+#Table	B_sb9_main:
+#Name: B/sb9/main
+#Title: Position, magnitudes and spectral types
+#Column	Seq	(I4)	System Number (SB8 number when Seq<=1469)	[ucd=meta.id;meta.main]
+#Column	RAJ2000	(A11)	Right Ascension J2000	[ucd=pos.eq.ra;meta.main]
+#Column	DEJ2000	(A11)	Declination J2000	[ucd=pos.eq.dec;meta.main]
+#Column	Comp	(a7)	? Component	[ucd=meta.code.multip]
+#Column	mag1	(F6.3)	? Magnitude of component 1	[ucd=phot.mag]
+#Column	n_mag1	(A1)	[GJPBVRyrIK] Filter in which mag1 is given	[ucd=meta.note]
+#Column	mag2	(F6.3)	? Magnitude of component 2	[ucd=phot.mag]
+#Column	n_mag2	(A1)	[PBVRyrIK] Filter in which mag2 is given	[ucd=meta.note]
+#Column	Sp1	(a32)	MK Spectral type component 1	[ucd=src.spType]
+#Column	Sp2	(a10)	MK Spectral type component 2	[ucd=src.spType]
+#Column	Name	(a29)	Name of the source (HIP when existing)	[ucd=meta.id]
+Seq	RAJ2000	DEJ2000	Comp	mag1	n_mag1	mag2	n_mag2	Sp1	Sp2	Name
+ 	"h:m:s"	"d:m:s"	 	mag	 	mag	 	 	 	
+----	-----------	-----------	-------	------	-	------	-	--------------------------------	----------	-----------------------------
+   1	00 05 20.14	-05 42 27.4	       	 4.610	V	      	 	K1III                           	          	HIP 443
+ 580	09 41 09.03	+09 53 32.3	A      	 3.520	V	      	 	A5V                             	F6II      	HIP 47508
+ 800	14 04 23.35	+64 22 33.1	       	 3.650	V	      	 	A0III                           	          	HIP 68756
+4057	15 36 12.80	-06 23 18.6	Aa,Ab  	 7.900	V	      	 	G6V                             	          	HIP 76400
+

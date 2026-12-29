@@ -1818,6 +1818,19 @@ In Neptune and Triton (Cruikshank ed.), Univ. of Arizona Press (1995), pp. 703-8
 |---|---|---|---|---|
 | Neptune ring radii, widths, normal optical depths (Adams tau azimuthally averaged incl. arcs) |  | unverified |  |  |
 
+<a id="pourbaix2004"></a>
+### Pourbaix 2004 — SB9: The ninth catalogue of spectroscopic binary orbits
+
+A&A 424, 727-732 (2004) · [doi:10.1051/0004-6361:20041213](https://doi.org/10.1051/0004-6361:20041213) · [arXiv:astro-ph/0406573](https://arxiv.org/abs/astro-ph/0406573) · [2004A&A...424..727P](https://ui.adsabs.harvard.edu/abs/2004A%26A...424..727P)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| SB9 compiles the orbits of spectroscopic binaries, continuing Batten's series | 2,386 systems on 2004 May 1 | verified | p. 1, abstract | “continues the series of compilations of spectroscopic orbits carried out over the past 35 years by Batten and collaborators. As of 2004 May 1st, the new Catalogue holds orbits for 2 386 systems.” |
+| SB9 lists a system's several published orbits, not one best orbit, and aims at all of them |  | verified | p. 2, Sect. 3 | “plans to list all available orbits, whether they turn out to be wrong, preliminary or definitive” |
+| A triple star is two systems, told apart by the component descriptor |  | verified | p. 2, Sect. 2 | “A triple star is thus seen as two distinct systems identified through the component descriptor.” |
+
 <a id="pourbaix2016"></a>
 ### Pourbaix 2016 — Parallax and masses of alpha Centauri revisited
 
