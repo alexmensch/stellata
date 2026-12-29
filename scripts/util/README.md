@@ -181,8 +181,8 @@ same thing — single-use helpers stay with their consumer.
   `inputHashes` map with each path that differs on disk from `commit`
   re-hashed from `commit`'s copy (code by identity; LFS content read from the
   local object its pointer names, never fetched, so no network call and no
-  `GIT_LFS_SKIP_SMUDGE` pointer read as content), `unknown` where git holds
-  no copy — a git-ignored input, or LFS content not stored locally;
+  `GIT_LFS_SKIP_SMUDGE` pointer read as content: `lfsHeld`), `unknown` where
+  git holds no copy — a git-ignored input, or LFS content not stored locally;
   `onDiskHashes(paths, hashed)`, a map over `paths` taking what it is handed
   and hashing the rest from disk. Kept out
   of `git-provenance.ts` so the perf instruments reading that do not load the

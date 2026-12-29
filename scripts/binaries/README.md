@@ -121,6 +121,8 @@ scripts/binaries/
                                   type, each pair's total mass, which
                                   Stage 5 reads, and each orbit's mass
                                   ratio, which Stage 6 reads. Own README.
+  touched-systems/                The systems a multiples.tsv change
+                                  touches, for review. Own README.
   multiples-record-pure.ts        MultiplesRecord, the closed value sets
                                   and the properties a set's members
                                   carry (each orbit route's elements,
@@ -137,7 +139,7 @@ scripts/binaries/
                                   comp and a WDS id on every row, so
                                   every row composes a synthetic key —
                                   and
-                                  the only parse of the file. Its test
+                                  the parse every build reads. Its test
                                   round-trips the committed file byte for
                                   byte. Its rowKey cites a row by
                                   (system_id, comp) for lineage

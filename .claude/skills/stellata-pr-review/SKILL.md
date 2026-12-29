@@ -157,9 +157,9 @@ offender is a comment block restating what the folder README now says.
 closing bead's parent chain up to the root, the design doc is the folder
 README, and "settled" is spelled SETTLED.
 
-- The tracker search is the `beads` skill's Text search command on the
-  thing you changed — never `bd search`, which reads titles only and skips
-  closed beads.
+- `stale_tickets.py` runs on the `beads` skill's ticket export. A diff that
+  changes `data/binaries/multiples.tsv` passes it `--objects`, the file
+  [below](#the-systems-a-multiplestsv-change-touches).
 - The raw description is `bd show <id> --json`.
 - The edit goes through `--body-file` / `--design-file` — inside a worktree
   the only workable route, since the guard rejects `$( )`.
@@ -168,6 +168,18 @@ README, and "settled" is spelled SETTLED.
 
 A deferred finding's bead goes under whichever epic owns the code
 ([Choosing the parent epic](../stellata-beads/SKILL.md#choosing-the-parent-epic) in the `stellata-beads` skill).
+
+### The systems a multiples.tsv change touches
+
+Each system with a pair row gained or lost, or a distance moved over 1.1 times
+([the rule](/scripts/binaries/touched-systems/README.md)), one WDS ID a line:
+
+```bash
+pnpm --silent run audit:touched-systems origin/<base> <head> > <tmp>/objects || rm <tmp>/objects
+```
+
+It prints nothing when no system is touched. A failure says why and leaves no
+file, so `stale_tickets.py` stops rather than report on no systems.
 
 ## Mark the PR reviewed once the fixes are on it
 
