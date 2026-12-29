@@ -158,6 +158,16 @@ describe('runPull', () => {
     expect(second.asked).toEqual(['SELECT source_id, parallax FROM gaiadr3.gaia_source WHERE parallax IS NOT NULL OR source_id = 2']);
   });
 
+  it('a column now read as stored asks again, since its cached cells were rounded', async () => {
+    const drifted = { ...STARS, band: { min: 9, max: 9 } };
+    await expect(runPull(pullOf({ stars: drifted, pairs: PAIRS }), deps(GOOD).deps)).rejects.toThrow(EmissionRefused);
+
+    const second = deps(GOOD);
+    const stored: PullTable = { ...STARS, columns: [{ name: 'source_id' }, { name: 'parallax', format: { repr: true, stored: true } }] };
+    await runPull(pullOf({ stars: stored, pairs: PAIRS }), second.deps);
+    expect(second.asked).toEqual(['SELECT source_id, parallax FROM gaiadr3.gaia_source']);
+  });
+
   it('a multi-output pull that fails after its first output leaves every prior output untouched', async () => {
     writeFileSync(join(dir, 'stars.tsv'), 'old stars\n');
     writeFileSync(join(dir, 'pairs.tsv'), 'old pairs\n');

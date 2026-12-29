@@ -6,7 +6,7 @@ import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type Check, type DeclaredOutputs, type Projection, type PullDescription } from '../../util/emit-artifacts';
 import { checkpoint } from './checkpoint';
 import {
-  cellReader, checkedRows, formatTsv, projection, sortRows, type Column, type Row, type SortKey,
+  cellReader, checkedRows, formatTsv, projection, sortRows, storedColumns, type Column, type Row, type SortKey,
 } from './columns-pure';
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
@@ -187,8 +187,12 @@ export function batchQueries(table: PullTable, quote: TapArchive['quote']): stri
 /** Each query `phase` sends, its ASU form beside the ADQL where it has one: a whole-table phase sends one query. */
 function archiveQueries(phase: Phase, ids: readonly string[] | undefined, quote: TapArchive['quote']): ArchiveQuery[] {
   const asu = phase.scope.kind === 'whole-table' ? phase.scope.asu : undefined;
-  return phaseQueries(phase, ids, quote).map((adql) => (asu === undefined ? { adql } : { adql, asu }));
+  const stored = storedColumns(phase.columns);
+  return phaseQueries(phase, ids, quote).map((adql) => ({ adql, ...(asu && { asu }), ...(stored.length > 0 && { stored }) }));
 }
+
+/** What the checkpoint keys an answer on: the text sent, and any columns read as stored, whose cached cells differ. */
+const cacheKey = (sent: string, stored: readonly string[] = []): string => (stored.length > 0 ? `${sent}\nstored: ${stored.join(', ')}` : sent);
 
 /** Refuses, before any query, a phase an ASU mirror of the archive could not ask. */
 function assertAsuForms(archive: TapArchive, phases: Readonly<Record<string, Phase>>): void {
@@ -332,7 +336,7 @@ export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps:
     const rows: Row[] = [];
     for (const [i, query] of queries.entries()) {
       const forms = [query.adql, ...Object.values(mirrorForms(pull.archive, query.adql))];
-      const cached = forms.map((text) => cache.load(text)).find((c) => c !== null) ?? null;
+      const cached = forms.map((text) => cache.load(cacheKey(text, query.stored))).find((c) => c !== null) ?? null;
       let answer: TapAnswer | null = null;
       let result: TapResult;
       if (cached === null) {
@@ -343,7 +347,7 @@ export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps:
         result = readCsv(cached.body, limit, name);
       }
       const checked = checkedRows(phase.columns, result, name);
-      if (answer !== null) cache.save(answer.sent, answer);
+      if (answer !== null) cache.save(cacheKey(answer.sent, query.stored), answer);
       for (const row of checked) rows.push(row);
       deps.log(`  ${name} batch ${i + 1}/${queries.length}: ${result.rows.length} rows${cached === null ? '' : ' from checkpoint'} (total ${rows.length})`);
       if (phase.scope.kind !== 'request' && rows.length > phase.scope.maxRows) {
