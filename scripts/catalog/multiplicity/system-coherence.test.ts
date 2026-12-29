@@ -55,9 +55,9 @@ describe('system distance coherence', () => {
     const s = star({ gaiaSourceId: '1', x: 60, y: 80, z: 0, motion: moving((0.6 * 3 - 0.8 * 2) * V, (0.8 * 3 + 0.6 * 2) * V, 4 * V), physicalRadius: 8 });
     decide([s], [{ systemId: '00001+0001-AB', comp: 'A', orbitRole: 'primary', gaiaSourceId: '1', distPc: 50 }]);
     expect([s.x, s.y, s.z].map((v) => Number(v.toFixed(9)))).toEqual([30, 40, 0]);
-    expect((s.motion.velocity.x * 0.6 + s.motion.velocity.y * 0.8) / V).toBeCloseTo(3, 9);
-    expect((-s.motion.velocity.x * 0.8 + s.motion.velocity.y * 0.6) / V / 50).toBeCloseTo(2 / 100, 9);
-    expect(s.motion.velocity.z / V / 50).toBeCloseTo(4 / 100, 9);
+    expect((s.motion.x * 0.6 + s.motion.y * 0.8) / V).toBeCloseTo(3, 9);
+    expect((-s.motion.x * 0.8 + s.motion.y * 0.6) / V / 50).toBeCloseTo(2 / 100, 9);
+    expect(s.motion.z / V / 50).toBeCloseTo(4 / 100, 9);
     expect(s.absmag).toBeCloseTo(5 + 5 * Math.log10(100 / 50), 9);
     expect(s.physicalRadius).toBeCloseTo(8 / 2, 9);
   });

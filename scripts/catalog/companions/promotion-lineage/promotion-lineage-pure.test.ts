@@ -76,7 +76,7 @@ describe('promotionDecision', () => {
 
   it('names a mint on its own motion, and what each member with none was lent', () => {
     const refs = [sourceRowRef(TYCHO2, '1-1-1'), sourceRowRef(TYCHO2, '1-1-1')];
-    const motion: StarMotion = { kind: 'measured', velocity: { x: 1, y: 0, z: 0 }, source: { record: 'spine:7', via: 'tycho2_pm', evidence: refs } };
+    const motion: StarMotion = { kind: 'measured', x: 1, y: 0, z: 0, source: { record: 'spine:7', via: 'tycho2_pm', evidence: refs } };
     expect(ownMotionRows({ originKey: 'spine:7', motion }).map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
       ['spine:7', 'promotion.motion.own', '{"via":"tycho2_pm"}', ['i259:1-1-1']],
     ]);

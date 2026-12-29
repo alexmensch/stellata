@@ -12,7 +12,7 @@ describe('lendSystemMotion', () => {
   it('gives a still member the whole velocity of the nearest one that moves', () => {
     const far = makeStar({ x: 20, y: 0.01, motion: moving(9), originKey: 'spine:1' });
     const near = makeStar({ x: 20, y: 0.001, motion: moving(1, 2, 3), originKey: 'spine:2' });
-    const star = still({ x: 20, motion: { kind: 'unmeasured', velocity: moving(5).velocity }, originKey: 'spine:3' });
+    const star = still({ x: 20, motion: { kind: 'unmeasured', x: 5, y: 0, z: 0 }, originKey: 'spine:3' });
     expect(lend([far, near, star])).toEqual([{ kind: 'lent', star, from: near }]);
     expect(star.motion).toEqual(moving(1, 2, 3));
   });
@@ -31,7 +31,7 @@ describe('lendSystemMotion', () => {
     expect(lend([alone, apart, mover], [1, 2, 2])).toEqual([
       { kind: 'none-moves', star: alone }, { kind: 'beyond-tidal-limit', star: apart, nearest: mover },
     ]);
-    expect([alone.motion.velocity.x, apart.motion.velocity.x]).toEqual([0, 0]);
+    expect([alone.motion.x, apart.motion.x]).toEqual([0, 0]);
   });
 
   it('looks in every system a star is a member of', () => {

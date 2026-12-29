@@ -41,23 +41,21 @@ type Moved = Position & Pick<WalkedStar, 'motion'>;
 function alongSightline({ motion, ...star }: Moved, fromPc: number, toPc: number): Moved {
   const scale = toPc / fromPc;
   const u = { x: star.x / fromPc, y: star.y / fromPc, z: star.z / fromPc };
-  const radial = dot(motion.velocity, u) * (1 - scale);
+  const radial = dot(motion, u) * (1 - scale);
   return {
     x: star.x * scale, y: star.y * scale, z: star.z * scale,
     motion: {
       ...motion,
-      velocity: {
-        x: motion.velocity.x * scale + u.x * radial, y: motion.velocity.y * scale + u.y * radial, z: motion.velocity.z * scale + u.z * radial,
-      },
+      x: motion.x * scale + u.x * radial, y: motion.y * scale + u.y * radial, z: motion.z * scale + u.z * radial,
     },
   };
 }
 
 /** The walk's own limits, on what a move ships. */
-function refuseOutOfBounds(star: WalkedStar, row: string, toPc: number, { motion: { velocity } }: Moved): void {
+function refuseOutOfBounds(star: WalkedStar, row: string, toPc: number, { motion }: Moved): void {
   const what = `system coherence: ${star.originKey} moves to ${toPc.toFixed(0)} pc on ${row}`;
   if (toPc > MAX_DIST_PC) throw new Error(`${what}, past MAX_DIST_PC (${MAX_DIST_PC})`);
-  const speed = Math.hypot(velocity.x, velocity.y, velocity.z);
+  const speed = Math.hypot(motion.x, motion.y, motion.z);
   if (speedBand(speed) === 'clamped') throw new Error(`${what}, where its proper motion is ${(speed / KM_S_TO_PC_YR).toFixed(0)} km/s, past the sanity ceiling`);
 }
 

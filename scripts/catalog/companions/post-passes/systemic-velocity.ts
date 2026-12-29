@@ -41,8 +41,8 @@ function systemicMotion(g: SystemicGroup, members: readonly NamedStar[], starAt:
     return anchor.kind === 'measured' ? anchor : moving[0];
   }
   if (moving.length === 1) return moving[0];
-  const [{ velocity: p }, { velocity: s }] = moving;
+  const [p, s] = moving;
   const w = Math.max(0, Math.min(1, g.pairs[0].q));
   const blend = (a: number, b: number): number => (1 - w) * a + w * b;
-  return { kind: 'measured', velocity: { x: blend(p.x, s.x), y: blend(p.y, s.y), z: blend(p.z, s.z) }, source: null };
+  return { kind: 'measured', x: blend(p.x, s.x), y: blend(p.y, s.y), z: blend(p.z, s.z), source: null };
 }

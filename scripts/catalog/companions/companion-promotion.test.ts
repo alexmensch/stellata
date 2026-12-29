@@ -1495,8 +1495,8 @@ describe('promoteCompanions', () => {
     });
     const { newStars } = promote(siriusRows(), [primary], inputs());
     expect(newStars).toHaveLength(1);
-    expect(newStars[0].motion.velocity)
-      .toEqual(primary.motion.velocity);
+    expect(newStars[0].motion)
+      .toEqual(primary.motion);
   });
 
   it('assigns a promoted companion its own positional constellation', () => {
@@ -1552,8 +1552,8 @@ describe('promoteCompanions', () => {
       y: (1 - q) * vA.y + q * vB.y,
       z: (1 - q) * vA.z + q * vB.z,
     };
-    expect(a.motion.velocity).toEqual({ x: expected.x, y: expected.y, z: expected.z });
-    expect(b.motion.velocity).toEqual(a.motion.velocity);
+    expect(a.motion).toMatchObject({ x: expected.x, y: expected.y, z: expected.z });
+    expect(b.motion).toEqual(a.motion);
   });
 
   // Fomalhaut C's shape. It arrives as CNS5's GJ 13282 — its own record since
@@ -2386,8 +2386,8 @@ describe('promoteCompanions', () => {
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104');
     expect(d, 'D promoted').toBeDefined();
     expect(d?.conIndex).toBe(vel);
-    expect(d?.motion.velocity)
-      .toEqual(alsephina.motion.velocity);
+    expect(d?.motion)
+      .toEqual(alsephina.motion);
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
   });
 
@@ -2395,10 +2395,10 @@ describe('promoteCompanions', () => {
     const velocity = { x: 0.01, y: 0.02, z: 0.03 };
     const asked: string[] = [];
     const { newStars, codes } = promote(alsephinaCDRows(), [], inputs({
-      ownMotion: ({ sourceId }, distPc, record) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return { kind: 'measured', velocity, source: { record, via: 'gaia_pm', evidence: [] } }; },
+      ownMotion: ({ sourceId }, distPc, record) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return { kind: 'measured', ...velocity, source: { record, via: 'gaia_pm', evidence: [] } }; },
     }));
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104')!;
-    expect(d.motion.velocity).toEqual(velocity);
+    expect(d.motion).toMatchObject(velocity);
     expect(asked).toEqual(['5317053587001807104 24.70']);
     expect(codes['promotion.motion.own']).toBe(1);
   });
@@ -2416,7 +2416,7 @@ describe('promoteCompanions', () => {
     const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, motion: moving(1e-4, 2e-5, -3e-5), originKey: 'spine:300113' });
     const { newStars, codes } = promote(rows, [hip], inputs());
     expect(newStars).toHaveLength(1);
-    expect(newStars[0].motion.velocity).toEqual(hip.motion.velocity);
+    expect(newStars[0].motion).toEqual(hip.motion);
     expect(codes['promotion.motion.lent']).toBe(1);
   });
 
@@ -2432,7 +2432,7 @@ describe('promoteCompanions', () => {
     expect(d, 'D promoted').toBeDefined();
     expect(d?.conIndex).toBe(vel);
     expect(d?.desigCon).toEqual(NO_DESIGNATION_CON);
-    expect(d?.motion.velocity).toEqual({ x: 0, y: 0, z: 0 });
+    expect(d?.motion).toMatchObject({ x: 0, y: 0, z: 0 });
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
   });
 
@@ -2886,7 +2886,7 @@ describe('promoteCompanions', () => {
         end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
       ], [a, b], inputs());
       expect(rows[3].outcome).toMatchObject({ kind: 'adopted', via: 'earlier-mint' });
-      expect([b.motion.velocity.x, newStars[0].motion.velocity.x]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
+      expect([b.motion.x, newStars[0].motion.x]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
     });
 
     it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
@@ -3317,7 +3317,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     const sepAu = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * AU_PER_PC;
     expect(sepAu).toBeCloseTo(29.27, 1);
     // A's velocity, so the systemic blend cannot drag A's proper motion.
-    expect(b.motion.velocity).toEqual(a.motion.velocity);
+    expect(b.motion).toEqual(a.motion);
     // A's 1.454 plus the WDS 9.91 magnitude difference.
     expect(b.absmag).toBeCloseTo(11.364, 3);
     // Not read off the astrometric fit, so untouched.

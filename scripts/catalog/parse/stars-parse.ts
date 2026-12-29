@@ -497,7 +497,7 @@ export function rowResolver({
     // term. The origin is forced to exactly zero so the advance pass leaves the
     // world origin fixed.
     const { motion, speedPcYr, band: speed }: SpaceMotion = origin !== null
-      ? { motion: { kind: 'measured', velocity: { x: 0, y: 0, z: 0 }, source: null }, speedPcYr: 0, band: 'bound' }
+      ? { motion: { kind: 'measured', x: 0, y: 0, z: 0, source: null }, speedPcYr: 0, band: 'bound' }
       : spaceMotion(dirRes, pm, rv, dist, null);
 
     let apsis: CitedValue<ApsisRow> | null = null;

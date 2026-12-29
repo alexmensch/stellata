@@ -62,12 +62,12 @@ export function speedBand(speedPcYr: number): SpeedBand {
   return speedPcYr > GALACTIC_ESCAPE_VELOCITY_PC_YR ? 'above_escape' : 'bound';
 }
 
-/** A record's space motion, pc/yr. `unmeasured` ships its radial term alone, or zero, until its system lends it a motion. */
-export type StarMotion = MeasuredMotion | { readonly kind: 'unmeasured'; readonly velocity: UnitVector };
+/** A record's space velocity, pc/yr, and whether it was measured. One flat object, since the build holds one per record:
+ *  /scripts/util/heap-budget/README.md#buildcatalog. `unmeasured` ships its radial term alone, or zero, until its system lends it a motion. */
+export type StarMotion = MeasuredMotion | (UnitVector & { readonly kind: 'unmeasured' });
 
-export interface MeasuredMotion {
+export interface MeasuredMotion extends UnitVector {
   readonly kind: 'measured';
-  readonly velocity: UnitVector;
   /** What a mint measured it from; null on the record walk's, whose placement rows say so, and on a blend. */
   readonly source: MintMotionSource | null;
 }
@@ -79,7 +79,7 @@ export interface MintMotionSource {
   readonly evidence: readonly AnySourceRowRef[];
 }
 
-export const NO_MOTION: StarMotion = { kind: 'unmeasured', velocity: { x: 0, y: 0, z: 0 } };
+export const NO_MOTION: StarMotion = { kind: 'unmeasured', x: 0, y: 0, z: 0 };
 
 /** Space-motion velocity in the equatorial Cartesian frame `catalog.bin`
  *  uses, in pc/yr:

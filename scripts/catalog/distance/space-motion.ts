@@ -70,11 +70,11 @@ export function spaceMotion(
   { srcRaDeg, srcDecDeg }: DirectionSolution, { pmRaMasyr, pmDecMasyr }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
   source: MintMotionSource | null,
 ): SpaceMotion {
-  const velocity = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
-  const speedPcYr = Math.hypot(velocity.x, velocity.y, velocity.z);
+  const { x, y, z } = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
+  const speedPcYr = Math.hypot(x, y, z);
   const band = speedBand(speedPcYr);
   if (band === 'clamped') return { motion: NO_MOTION, speedPcYr, band };
-  const motion: StarMotion = pmRaMasyr === null || pmDecMasyr === null ? { kind: 'unmeasured', velocity } : { kind: 'measured', velocity, source };
+  const motion: StarMotion = pmRaMasyr === null || pmDecMasyr === null ? { kind: 'unmeasured', x, y, z } : { kind: 'measured', x, y, z, source };
   return { motion, speedPcYr, band };
 }
 

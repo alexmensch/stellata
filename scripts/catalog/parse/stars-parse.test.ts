@@ -530,8 +530,8 @@ describe('readStars PM rescue', () => {
   const gaiaRow = (overrides: Partial<GaiaAstrometryRow> = {}) =>
     new Map([[SOURCE_ID, calibratedGaiaRow(overrides)]]);
 
-  const speed = ({ motion: { velocity } }: Pick<WalkedStar, 'motion'>): number =>
-    Math.hypot(velocity.x, velocity.y, velocity.z);
+  const speed = ({ motion }: Pick<WalkedStar, 'motion'>): number =>
+    Math.hypot(motion.x, motion.y, motion.z);
 
   it('rescues a 2p row off its own TYC, and credits Tycho-2 not the tier', () => {
     const { stars, stats, counts } = readStarsDiscarding(
@@ -717,7 +717,7 @@ describe('readStars advances the position on a rescued PM', () => {
     // One motion, both terms: the tangential velocity direction must agree with
     // the direction the position moved in.
     const star = built().stars[0];
-    const speed = Math.hypot(star.motion.velocity.x, star.motion.velocity.y, star.motion.velocity.z);
+    const speed = Math.hypot(star.motion.x, star.motion.y, star.motion.z);
     expect(speed).toBeGreaterThan(0);
     const moved = {
       x: star.x / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).x,
@@ -725,7 +725,7 @@ describe('readStars advances the position on a rescued PM', () => {
       z: star.z / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).z,
     };
     const movedNorm = Math.hypot(moved.x, moved.y, moved.z);
-    const cos = (moved.x * star.motion.velocity.x + moved.y * star.motion.velocity.y + moved.z * star.motion.velocity.z)
+    const cos = (moved.x * star.motion.x + moved.y * star.motion.y + moved.z * star.motion.z)
       / (movedNorm * speed);
     expect(cos).toBeCloseTo(1, 6);
   });
