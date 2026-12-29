@@ -144,7 +144,7 @@ describe('tapClient', () => {
     await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[0]] }).query({ adql: 'Q' }, 10)).rejects.toThrow('ESA-sync: HTTP 503, Message: Server overloaded');
   });
 
-  it('a full job queue (429) is transient: retried, then the next mirror', async () => {
+  it('ESA\'s per-user job limit (429) is transient: retried, then the next mirror', async () => {
     const queueFull = '<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="ERROR">User (anonymous) has reached the maximum number of jobs allowed per user in the queue (50). Please wait until this queue gets released.</INFO></RESOURCE></VOTABLE>';
     const { client, syncCalls, reported } = fake(({ url }) => {
       if (url.endsWith('/capabilities')) return capabilities(null);

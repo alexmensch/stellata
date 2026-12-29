@@ -255,8 +255,8 @@ CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
 naming the clause it rejected (`queryStatus`). A message naming a query fault
 (unknown column, parse error, …) is `TapRefused` on any status, since a 5xx
-can carry one, and so is any other message on a 4xx but 429 (ESA's anonymous
-job queue full). Everything else is transient (retried through the archive's
+can carry one, and so is any other message on a 4xx but 429 (ESA's limit of
+50 queued jobs per user, which every pull shares as the user "anonymous"). Everything else is transient (retried through the archive's
 delays, then the next mirror): a 5xx, a 429, a 4xx with no such message, a
 network failure, a 2xx in another format than asked, a FITS reply cut short.
 Only the parsed message is matched for a query fault: a proxy's HTML
@@ -271,7 +271,9 @@ probes seconds apart got 1 answer in 3, then 1 in 6 (2026-12-29). So it is
 retried after 2, 4 and 8 s, then every 10 s (`GAIA`'s
 `queueFullDelaysMs`), and only
 then is ARI asked. The pull logs one line when a query starts waiting. Every other transient failure keeps the archive's
-`retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), counted apart, so refusals before it
+`retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), ESA's 429 included: it refused 24 runs
+10 minutes apart across 5.5 hours (2026-12-02), which no wait of minutes
+outlasts. They are counted apart, so refusals before it
 use none of them up. Neither schedule is part of a pull's describe: changing
 one stales no record.
 
