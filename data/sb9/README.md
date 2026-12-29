@@ -42,9 +42,13 @@ is some other event, an eclipse say (982 orbits).
   ([Pourbaix 2004](/data/papers/index.md#pourbaix2004)), and `orbit` is not a
   ranking. `grade` runs 0 (poor) to 5 (definitive) and is empty on 2,637
   orbits, most of the newer ones among them.
-- **Star 1 is whichever star SB9 lists first**, which can be the other one
-  than WDS's or the MSC's primary: ο Leo (`seq` 580) lists the A5V star first
-  and the F6II giant second.
+- **Star 1 is set per orbit**, by the paper the orbit comes from. It can
+  differ from WDS's or the MSC's primary, from the star `main`'s `sp1` types,
+  and between orbits of one system. ο Leo (`seq` 580): `sp1` is the A5V star,
+  and K1 / (K1 + K2) is 0.538 on orbit 1 and 0.469 and 0.470 on orbits 2 and
+  3. Of the 264 systems with two or more orbits giving both velocities, 18
+  have that ratio on both sides of 0.5 by over 0.01. A correction is keyed on
+  `seq` and `orbit`.
 
 ## What VizieR rounds
 
