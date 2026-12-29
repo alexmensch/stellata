@@ -171,28 +171,15 @@ A deferred finding's bead goes under whichever epic owns the code
 
 ### The systems a multiples.tsv change touches
 
-One WDS ID a line: each system with a pair the file gained or lost — it holds
-kept pairs only, so that is a changed kept / rejected verdict — or with a pair
-member whose `dist_pc` moved over 1.1 times, or appeared or vanished. `<base>`
-is the merge base, `<tmp>` a temp folder:
+Each system with a pair row gained or lost, or a distance moved over 1.1 times
+([the rule](/scripts/binaries/touched-systems/README.md)), one WDS ID a line:
 
 ```bash
-git show <base>:data/binaries/multiples.tsv | git lfs smudge > <tmp>/base.tsv
-git show <head>:data/binaries/multiples.tsv | git lfs smudge > <tmp>/head.tsv
-awk -F'\t' '
-  FNR == 1 { file++; for (i = 1; i <= NF; i++) col[$i] = i; next }
-  $col["orbit_role"] == "standalone" { next }
-  { key = $col["system_id"] FS $col["comp"]; pc = $col["dist_pc"] }
-  file == 1 { was[key] = pc; next }
-  !(key in was) || was[key] > 1.1 * pc || pc > 1.1 * was[key] { print substr(key, 1, 10) }
-  { delete was[key] }
-  END { for (key in was) print substr(key, 1, 10) }
-' <tmp>/base.tsv <tmp>/head.tsv | sort -u > <tmp>/objects
-wc -l <tmp>/base.tsv <tmp>/head.tsv <tmp>/objects
+pnpm --silent run audit:touched-systems origin/<base> <head> > <tmp>/objects || rm <tmp>/objects
 ```
 
-Either table under 40,000 lines is an LFS pointer that did not resolve, not
-the table: `git lfs fetch origin <base> <head>`, then again.
+It prints nothing when no system is touched. A failure says why and leaves no
+file, so `stale_tickets.py` stops rather than report on no systems.
 
 ## Mark the PR reviewed once the fixes are on it
 
