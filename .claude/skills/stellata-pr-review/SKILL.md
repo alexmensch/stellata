@@ -157,9 +157,9 @@ offender is a comment block restating what the folder README now says.
 closing bead's parent chain up to the root, the design doc is the folder
 README, and "settled" is spelled SETTLED.
 
-- The tracker search is the `beads` skill's Text search command on the
-  thing you changed — never `bd search`, which reads titles only and skips
-  closed beads.
+- `stale_tickets.py` runs on the `beads` skill's ticket export. A diff that
+  changes `data/binaries/multiples.tsv` passes it `--objects`, the file
+  [below](#the-systems-a-multiplestsv-change-touches).
 - The raw description is `bd show <id> --json`.
 - The edit goes through `--body-file` / `--design-file` — inside a worktree
   the only workable route, since the guard rejects `$( )`.
@@ -168,6 +168,31 @@ README, and "settled" is spelled SETTLED.
 
 A deferred finding's bead goes under whichever epic owns the code
 ([Choosing the parent epic](../stellata-beads/SKILL.md#choosing-the-parent-epic) in the `stellata-beads` skill).
+
+### The systems a multiples.tsv change touches
+
+One WDS ID a line: each system with a pair the file gained or lost — it holds
+kept pairs only, so that is a changed kept / rejected verdict — or with a pair
+member whose `dist_pc` moved over 1.1 times, or appeared or vanished. `<base>`
+is the merge base, `<tmp>` a temp folder:
+
+```bash
+git show <base>:data/binaries/multiples.tsv | git lfs smudge > <tmp>/base.tsv
+git show <head>:data/binaries/multiples.tsv | git lfs smudge > <tmp>/head.tsv
+awk -F'\t' '
+  FNR == 1 { file++; for (i = 1; i <= NF; i++) col[$i] = i; next }
+  $col["orbit_role"] == "standalone" { next }
+  { key = $col["system_id"] FS $col["comp"]; pc = $col["dist_pc"] }
+  file == 1 { was[key] = pc; next }
+  !(key in was) || was[key] > 1.1 * pc || pc > 1.1 * was[key] { print substr(key, 1, 10) }
+  { delete was[key] }
+  END { for (key in was) print substr(key, 1, 10) }
+' <tmp>/base.tsv <tmp>/head.tsv | sort -u > <tmp>/objects
+wc -l <tmp>/base.tsv <tmp>/head.tsv <tmp>/objects
+```
+
+Either table under 40,000 lines is an LFS pointer that did not resolve, not
+the table: `git lfs fetch origin <base> <head>`, then again.
 
 ## Mark the PR reviewed once the fixes are on it
 
