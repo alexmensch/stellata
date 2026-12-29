@@ -7,11 +7,11 @@ import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import { lookupSimbadValues, type SimbadValueIndex, type SimbadValueRow } from '../simbad/simbad-values-parse';
 import { resolveDirection, type DirectionLookups, type DirectionSolution } from './direction-cascade';
-import { resolvePmRescue, type PmRescueResolution } from './pm-rescue/pm-rescue';
+import { properMotionVia, resolvePmRescue, type PmRescueResolution } from './pm-rescue/pm-rescue';
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
 } from './radial-velocity/radial-velocity';
-import { NO_MOTION, speedBand, velocityPcPerYr, type SpeedBand, type StarMotion } from './velocity';
+import { NO_MOTION, speedBand, velocityPcPerYr, type MintMotionSource, type SpeedBand, type StarMotion } from './velocity';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 
 export interface ProperMotionSources {
@@ -68,12 +68,14 @@ export interface SpaceMotion {
 
 export function spaceMotion(
   { srcRaDeg, srcDecDeg }: DirectionSolution, { pmRaMasyr, pmDecMasyr }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
+  source: MintMotionSource | null,
 ): SpaceMotion {
   const velocity = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
   const speedPcYr = Math.hypot(velocity.x, velocity.y, velocity.z);
   const band = speedBand(speedPcYr);
   if (band === 'clamped') return { motion: NO_MOTION, speedPcYr, band };
-  return { motion: { kind: pmRaMasyr === null || pmDecMasyr === null ? 'unmeasured' : 'measured', velocity }, speedPcYr, band };
+  const motion: StarMotion = pmRaMasyr === null || pmDecMasyr === null ? { kind: 'unmeasured', velocity } : { kind: 'measured', velocity, source };
+  return { motion, speedPcYr, band };
 }
 
 export interface OwnMotionSources extends ProperMotionSources {
@@ -81,11 +83,11 @@ export interface OwnMotionSources extends ProperMotionSources {
   readonly closestCompanionArcsec: ReadonlyMap<string, number>;
 }
 
-/** The motion a star's own identifiers measure at `distPc`. */
-export type OwnMotion = (keys: SimbadRecordKeys, distPc: number) => StarMotion;
+/** The motion a star's own identifiers measure at `distPc`, for the record minted under origin key `record`. */
+export type OwnMotion = (keys: SimbadRecordKeys, distPc: number, record: string) => StarMotion;
 
 export function ownMotionFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnMotionSources): OwnMotion {
-  return (keys, distPc) => {
+  return (keys, distPc, record) => {
     const { sourceId } = keys;
     const simbad = lookupSimbadValues(simbadValues, keys);
     const direction = resolveDirection({
@@ -95,6 +97,11 @@ export function ownMotionFrom({ simbadValues, closestCompanionArcsec, ...sources
     if (direction.via === 'none') return NO_MOTION;
     const gaia = sourceId === null ? null : sources.directions.gaiaAstrometry.get(sourceId) ?? null;
     const pm = resolveProperMotion(direction.value, keys, gaia, simbad, sources);
-    return spaceMotion(direction.value, pm, keptRadialVelocity(gaia, simbad), distPc).motion;
+    const rv = keptRadialVelocity(gaia, simbad);
+    const pmEvidence = pm.rescue === null ? direction.evidence : pm.rescue.via === 'none' ? [] : pm.rescue.evidence;
+    const rvEvidence = rv.kmS === null || rv.resolution.via === 'none' ? [] : rv.resolution.evidence;
+    return spaceMotion(direction.value, pm, rv, distPc, {
+      record, via: properMotionVia(direction.value, pm.rescue), evidence: [...pmEvidence, ...rvEvidence],
+    }).motion;
   };
 }

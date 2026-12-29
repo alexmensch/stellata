@@ -3,7 +3,7 @@
 import { carriesOwnId } from '../../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_ROW_KEY } from '../../../binaries/multiples-row-key-pure';
 import { starDesignations, synthDesignation } from '../../../sid/sid-pure';
-import { rowKeyText } from '../../../util/sources/row-ref-pure';
+import { rowKeyText, sourceRowRefText } from '../../../util/sources/row-ref-pure';
 import { identityRow, recordKeyCells, type IdentityRow } from '../../lineage/identity/identity-pure';
 import {
   lineageInvariant, namedExceptionsInvariant, NO_EXCEPTIONS, type LineageInvariant,
@@ -56,7 +56,6 @@ const FACET_CODES = {
   'spectral.ms-from-own-absmag': outcomeCode('The minted record\'s spectral class is a main-sequence estimate from its own absolute magnitude, the row\'s type being its primary\'s or blank.'),
   'constellation.split-from-anchor': outcomeCode('The minted record\'s position falls in another IAU constellation than its anchor\'s.'),
   'desig-con.from-anchor': outcomeCode('The adopted record carried no designation constellation and takes its anchor\'s.'),
-  'motion.own': withParams(outcomeCode('The minted record\'s anchor has no measured motion, or it has no anchor, so its velocity is its own catalogued proper motion and radial velocity at the distance it is drawn at.'), {}),
   'fit.owned': outcomeCode('The refused row carries a per-component fit on an identifier of its own.'),
 };
 type Facet = keyof typeof FACET_CODES;
@@ -83,10 +82,12 @@ const HELD_CODES = {
 };
 type HeldCode = keyof typeof HELD_CODES;
 
-const STILL_CODES = {
-  'motion.lent': withParams(outcomeCode('No proper motion was measured for the record, so it takes the velocity of the nearest member of its system one was measured for, the record it cites.'), {}),
-  'motion.unlent.none-moves': withParams(outcomeCode('No proper motion was measured for the record or for any other member of its system, so it ships none.'), {}),
-  'motion.unlent.beyond-tidal-limit': withParams(outcomeCode('No proper motion was measured for the record, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.'), {}),
+const MOTION_CODES = {
+  'motion.own': withParams(outcomeCode('The minted record had no anchor with a measured motion to give, so its velocity is its own proper motion from the catalogue params.via, with its radial velocity where one was measured, at the distance it is drawn at.'), { via: textParam() }),
+
+  'motion.lent': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, so it takes the velocity of the nearest member of its system that moves, the record it cites.'), {}),
+  'motion.unlent.none-moves': withParams(outcomeCode('Neither the record nor any other member of its system has a usable proper motion: no catalogue states one, or the sanity ceiling refused it.'), {}),
+  'motion.unlent.beyond-tidal-limit': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.'), {}),
 };
 
 type CuratedSource = Exclude<RecuratedBrightness, 'held'>;
@@ -141,7 +142,7 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   ...FACET_CODES,
   ...SIZE_CODES,
   ...HELD_CODES,
-  ...STILL_CODES,
+  ...MOTION_CODES,
 });
 
 type Branch = Parameters<typeof PROMOTION_CODES.code>[0];
@@ -296,7 +297,6 @@ export function promotionDecision(r: PromotedRow, recordKey: (idx: number) => st
           facet(dustFacet(b), dustParams(b.av)),
         ]),
         flag(o.constellationSplit, 'constellation.split-from-anchor'),
-        flag(o.ownMotion, 'motion.own'),
       ]);
     }
     case 'primary-unresolved':
@@ -344,8 +344,15 @@ export function rewriteRows(key: string, rewrite: Readonly<RecordRewrite>, recor
   return [sized(`size.${rewrite.sizing.pass}`, radiusRouteParams(rewrite.sizing.radius)), ...rewrite.brightness.map(brightnessRow)];
 }
 
+/** The row of a mint shipping its own measured motion; none for one whose motion a later pass replaced. */
+export function ownMotionRows({ originKey, motion }: Pick<NamedStar, 'originKey' | 'motion'>): LineageRow[] {
+  if (motion.kind !== 'measured' || motion.source?.record !== originKey) return [];
+  const { via, evidence } = motion.source;
+  return [stageRow(PROMOTION_CODES, originKey, 'motion.own', { via }, [...new Set(evidence.map(sourceRowRefText))])];
+}
+
 export function stillMemberRow(o: StillMemberOutcome): LineageRow {
-  const row = (code: keyof typeof STILL_CODES, evidence: readonly string[]): LineageRow => (
+  const row = (code: Exclude<keyof typeof MOTION_CODES, 'motion.own'>, evidence: readonly string[]): LineageRow => (
     stageRow(PROMOTION_CODES, o.star.originKey, code, {}, evidence)
   );
   switch (o.kind) {
@@ -418,6 +425,7 @@ export function promotionLineage(
   const lineage = [
     ...decided.flatMap(decisionRows),
     ...[...rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, recordKey)),
+    ...rows.flatMap(({ outcome: o }) => (o.kind === 'minted' ? ownMotionRows(stars[o.idx]) : [])),
     ...stillMembers.map(stillMemberRow),
   ];
   const synth = mintSynthDesignations(rows, stars);

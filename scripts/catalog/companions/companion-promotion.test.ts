@@ -4,7 +4,7 @@ import type { Stage6Offset } from './placement/anchor-offset-pure';
 import { polarToTangent, tangentToPolar } from '../../../src/astro-core/equatorial-basis';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
 import {
-  decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, rewriteRows, stillMemberRow, type PromotionCounts,
+  decisionRows, familyTotal, PROMOTION_CODES, promotionDecision, ownMotionRows, rewriteRows, stillMemberRow, type PromotionCounts,
 } from './promotion-lineage/promotion-lineage-pure';
 import {
   imputeCompanionAbsmag, companionCi, promoteCompanions, SECONDARY_ROW, type CompanionAbsmag, type PromotionInputs,
@@ -51,6 +51,7 @@ function promote(rows: MultiplesTsvRow[], stars: readonly Star[], inputs: Promot
   const lines = [
     ...result.rows.flatMap((r) => decisionRows(promotionDecision(r, () => 'spine:0'))),
     ...[...result.rewrites].flatMap(([star, rewrite]) => rewriteRows(star.originKey, rewrite, () => 'spine:0')),
+    ...result.newStars.flatMap(ownMotionRows),
     ...result.stillMembers.map(stillMemberRow),
   ].map((row) => stageLineageLine(PROMOTION_CODES, row));
   return { ...result, codes: foldStageLines(PROMOTION_CODES, lines) };
@@ -2391,13 +2392,13 @@ describe('promoteCompanions', () => {
   });
 
   it('takes its own measured motion where there is no anchor to inherit one from', () => {
-    const own = moving(0.01, 0.02, 0.03);
+    const velocity = { x: 0.01, y: 0.02, z: 0.03 };
     const asked: string[] = [];
     const { newStars, codes } = promote(alsephinaCDRows(), [], inputs({
-      ownMotion: ({ sourceId }, distPc) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return own; },
+      ownMotion: ({ sourceId }, distPc, record) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return { kind: 'measured', velocity, source: { record, via: 'gaia_pm', evidence: [] } }; },
     }));
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104')!;
-    expect(d.motion).toEqual(own);
+    expect(d.motion.velocity).toEqual(velocity);
     expect(asked).toEqual(['5317053587001807104 24.70']);
     expect(codes['promotion.motion.own']).toBe(1);
   });

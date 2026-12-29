@@ -30,8 +30,6 @@ export type RowOutcome =
     synthetic: boolean;
     brightness: MintedBrightness;
     constellationSplit: boolean;
-    /** Its velocity is its own measured one, no anchor having one to give. */
-    ownMotion: boolean;
   }
   | { kind: 'primary-unresolved' }
   | { kind: 'unpaired' }

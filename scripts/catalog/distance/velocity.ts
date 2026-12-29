@@ -2,6 +2,7 @@
 // thresholds, and which catalogue supplied the proper motion.
 
 import { alongBasis, equatorialTangentBasis, type UnitVector } from '../../../src/astro-core/equatorial-basis';
+import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import {
   DAYS_PER_JULIAN_YEAR, KM_PC, MAS_TO_RAD, SECONDS_PER_DAY,
 } from '../../../src/astro-core/astronomy-constants';
@@ -67,6 +68,15 @@ export type StarMotion = MeasuredMotion | { readonly kind: 'unmeasured'; readonl
 export interface MeasuredMotion {
   readonly kind: 'measured';
   readonly velocity: UnitVector;
+  /** What a mint measured it from; null on the record walk's, whose placement rows say so, and on a blend. */
+  readonly source: MintMotionSource | null;
+}
+
+/** `record`: the origin key of the star measured, which a star that was lent the motion is not. */
+export interface MintMotionSource {
+  readonly record: string;
+  readonly via: VelocityVia;
+  readonly evidence: readonly AnySourceRowRef[];
 }
 
 export const NO_MOTION: StarMotion = { kind: 'unmeasured', velocity: { x: 0, y: 0, z: 0 } };

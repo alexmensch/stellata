@@ -3,6 +3,7 @@
 // README.md.
 
 import { gaiaRefusals, refusedPublicationCited } from '../gaia-distrust';
+import type { DirectionSolution } from '../direction-cascade';
 import type { VelocityVia } from '../velocity';
 import type { GaiaAstrometryRow } from '../../sources/gaia-astrometry-source';
 import type { Tycho2Row } from '../../tycho2-parse';
@@ -70,6 +71,11 @@ export type PmRescueOutcome = (typeof PM_RESCUE_OUTCOMES)[number];
 export function pmRescueOutcome(res: PmRescueResolution): PmRescueOutcome {
   if (res.via !== 'none') return res.via;
   return res.refusals.length > 0 ? 'gaia_bibcode_skipped' : 'none';
+}
+
+/** The catalogue a resolved proper motion came from; `zero` where none states one. */
+export function properMotionVia({ velVia }: Pick<DirectionSolution, 'velVia'>, rescue: PmRescueResolution | null): VelocityVia {
+  return rescue === null ? velVia : VELOCITY_VIA_BY_PM_RESCUE[rescue.via];
 }
 
 /** See README.md#what-reaches-it-and-where-it-goes. */

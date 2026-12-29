@@ -27,7 +27,7 @@ outcome row (a mint is `promotion.minted.keyed` or `.synthetic`, a refused
 parked record `.gaia-5p` or `.other-route` by route), then a facet row, effect
 `none` and no evidence, per flag the outcome carries
 (`promotion.brightness.*`, `spectral.*`, `colour.*`, `dust.*`,
-`constellation.*`, `desig-con.*`, `fit.owned`, `motion.own`), so every per-row count is a
+`constellation.*`, `desig-con.*`, `fit.owned`), so every per-row count is a
 code's line count.
 
 A lit mint's facets are its brightness lineage, since the record walk's
@@ -90,7 +90,10 @@ record it merges into in `params.record`. Both are origin keys: every record
 carries its own from the manifest's `origin_key` column
 (`../../membership/README.md#columns`), so these are joins on the origin key.
 
-Each system member with no measured motion when the
+A mint shipping its own measured motion writes `motion.own`, read off the record's
+final `motion` so no later pass can leave it stale: `params.via` names the
+catalogue, and it cites the source rows its proper motion and radial velocity were
+read from. Each system member with no usable motion when the
 [system-motion pass](../post-passes/README.md#system-motion) runs gets one row on
 its own origin key: `motion.lent`, citing the record whose velocity it took,
 `motion.unlent.none-moves`, or `motion.unlent.beyond-tidal-limit`, citing the

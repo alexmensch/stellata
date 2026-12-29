@@ -8,13 +8,16 @@ import {
 } from '../../lineage/lineage-row-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../../lineage/count-block-fixture';
 import { makeStar } from '../../parse/star-fixture';
+import type { StarMotion } from '../../distance/velocity';
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { TYCHO2 } from '../../tycho2-source';
 import type { RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type {
   LitBrightness, PromotedRow, PromotionStats, RecordRewrite, RowOutcome,
 } from '../promotion-outcome';
 import { multiplesRow } from '../multiples-fixture';
 import {
-  decisionRows, PROMOTION_CODES, PROMOTION_INVARIANTS, promotionDecision, promotionLineage, promotionOriginKey, promotionSummary, rewriteRows, stillMemberRow,
+  decisionRows, PROMOTION_CODES, PROMOTION_INVARIANTS, promotionDecision, promotionLineage, promotionOriginKey, promotionSummary, ownMotionRows, rewriteRows, stillMemberRow,
 } from './promotion-lineage-pure';
 import { enterPhase } from '../../record/record-phase';
 
@@ -34,8 +37,8 @@ const OUTCOMES: RowOutcome[] = [
   { kind: 'dropped', reason: 'parked-record', parked: 'spine:2', viaGaia5p: false, ownedFit: false },
   { kind: 'adopted', idx: 3, via: 'earlier-mint' },
   { kind: 'adopted', idx: 4, via: 'own-hip', desigConFromAnchor: true, recurated: null },
-  { kind: 'minted', idx: 5, synthetic: true, brightness: { source: 'wds_mag', spectMsFromOwnAbsmag: true, ci: 'spectral_derived', av: 0.5, adjustment: null }, constellationSplit: true, ownMotion: false },
-  { kind: 'minted', idx: 6, synthetic: false, brightness: own, constellationSplit: false, ownMotion: false },
+  { kind: 'minted', idx: 5, synthetic: true, brightness: { source: 'wds_mag', spectMsFromOwnAbsmag: true, ci: 'spectral_derived', av: 0.5, adjustment: null }, constellationSplit: true },
+  { kind: 'minted', idx: 6, synthetic: false, brightness: own, constellationSplit: false },
   { kind: 'primary-unresolved' },
   { kind: 'unpaired' },
   { kind: 'pair-anchor', ownStar: true },
@@ -72,8 +75,12 @@ describe('promotionDecision', () => {
   });
 
   it('names a mint on its own motion, and what each member with none was lent', () => {
-    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: false, ownMotion: true })
-      .map((r) => r.code)).toContain('promotion.motion.own');
+    const refs = [sourceRowRef(TYCHO2, '1-1-1'), sourceRowRef(TYCHO2, '1-1-1')];
+    const motion: StarMotion = { kind: 'measured', velocity: { x: 1, y: 0, z: 0 }, source: { record: 'spine:7', via: 'tycho2_pm', evidence: refs } };
+    expect(ownMotionRows({ originKey: 'spine:7', motion }).map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
+      ['spine:7', 'promotion.motion.own', '{"via":"tycho2_pm"}', ['i259:1-1-1']],
+    ]);
+    expect(ownMotionRows({ originKey: 'spine:8', motion })).toEqual([]);
     const star = makeStar({ originKey: 'spine:8' });
     const other = makeStar({ originKey: 'spine:9' });
     expect([
@@ -87,7 +94,7 @@ describe('promotionDecision', () => {
   });
 
   it('writes a no-light mint\'s one brightness facet, and no colour or dust row', () => {
-    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: true, ownMotion: false })
+    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: true })
       .map((r) => r.code)).toEqual([
       'promotion.minted.synthetic', 'promotion.brightness.unlit', 'promotion.constellation.split-from-anchor',
     ]);
@@ -104,7 +111,7 @@ describe('promotionDecision', () => {
 
   it('writes the post-pass that changed the minted absmag beside its source', () => {
     const adjusted = (brightness: LitBrightness) => rowsOf({
-      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false, ownMotion: false, brightness,
+      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false, brightness,
     }).slice(1, 3).map((r) => [r.code, paramsOf(r)]);
     expect(adjusted({ ...own, adjustment: { pass: 'blend-split', n: 3 } })).toEqual([
       ['promotion.brightness.own', {}],
@@ -118,7 +125,7 @@ describe('promotionDecision', () => {
 
   it('names which values the A_V corrected: absmag unless class-derived, B−V only when observed', () => {
     const dust = (source: 'own' | 'spectral', ci: 'own' | 'spectral_derived' | 'none'): string | undefined => rowsOf({
-      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false, ownMotion: false,
+      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false,
       brightness: { source, spectMsFromOwnAbsmag: false, ci, av: 0, adjustment: null },
     }).find((r) => r.code.startsWith('promotion.dust.'))?.code;
     expect([
@@ -215,7 +222,7 @@ describe('promotionLineage identity', () => {
 
   it('writes one identity row per minted record, and none for a row whose every designation a mint carries', () => {
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false, ownMotion: false }),
+      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false }),
       promoted({ kind: 'adopted', idx: 0, via: 'earlier-mint' }),
       promoted({ kind: 'pair-anchor', ownStar: true }),
     ], enterPhase('promoted', stars), new Set(), new Map(), []);
@@ -260,7 +267,7 @@ describe('promotionLineage identity', () => {
   it('carries a keyed mint\'s row synthetic key on its identity row', () => {
     const keyed = makeStar({ originKey: 'multiples:22266-1645-AB/B', hip: null, gaiaSourceId: '2595463996992115840', syntheticId: null });
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false, ownMotion: false }),
+      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
     ], enterPhase('promoted', [keyed]), new Set(), new Map(), []);
     expect(identity.map((r) => r.designations)).toEqual([['gaia_dr3:2595463996992115840', 'synth:22266-1645-B']]);
   });
@@ -268,7 +275,7 @@ describe('promotionLineage identity', () => {
   it('names each minted record\'s row synthetic key by the record\'s origin key, a keyed mint\'s included', () => {
     const keyed = makeStar({ originKey: 'multiples:22266-1645-AB/B', hip: null, gaiaSourceId: '2595463996992115840', syntheticId: null });
     const { mintSynth } = promotionLineage([
-      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false, ownMotion: false }),
+      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
       promoted({ kind: 'dropped', reason: 'no-absmag' }, { synthKey: 'synth-22266-1645-C' }),
     ], enterPhase('promoted', [keyed]), new Set(), new Map(), []);
     expect([...mintSynth]).toEqual([['multiples:22266-1645-AB/B', 'synth:22266-1645-B']]);
@@ -280,7 +287,7 @@ describe('promotionLineage identity', () => {
       via: 'unpaired', outcome: { kind: 'unpaired' }, anchor: null, systemAnchor: null, synthKey: `synth-21050+1243-${comp}`,
     });
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false, ownMotion: false }),
+      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false }),
       unpaired('A', { hip: 104066 }),
       unpaired('B', { gaiaSourceId: '2595463996992115840' }),
       unpaired('C', { hip: 104066, gaiaSourceId: '77' }),
@@ -377,7 +384,7 @@ describe('PROMOTION_INVARIANTS', () => {
     const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
       ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
-      ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false, ownMotion: false }),
+      ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
       ...linesOf(['multiples:00003+0003-BC/C'], { kind: 'adopted', idx: 3, via: 'own-id', desigConFromAnchor: false, recurated: null }),
       ...unlentLines([...unlent, 'spine:4']),
     ];

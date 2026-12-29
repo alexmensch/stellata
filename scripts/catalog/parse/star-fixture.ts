@@ -6,7 +6,7 @@ import type { StarMotion } from '../distance/velocity';
 import type { Star } from './stars-parse';
 import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 
-export const moving = (x: number, y = 0, z = 0): StarMotion => ({ kind: 'measured', velocity: { x, y, z } });
+export const moving = (x: number, y = 0, z = 0): StarMotion => ({ kind: 'measured', velocity: { x, y, z }, source: null });
 
 export function makeStar(overrides: Partial<Star> = {}): Star {
   return {

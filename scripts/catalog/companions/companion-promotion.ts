@@ -660,7 +660,7 @@ function promoteRow(
     ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
   const motion = inheritAnchor?.motion.kind === 'measured' ? inheritAnchor.motion : state.ownMotion(
-    { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),
+    { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position), promotionOriginKey(row),
   );
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
@@ -702,7 +702,6 @@ function promoteRow(
     synthetic: usesSynth,
     brightness: photometry.brightness,
     constellationSplit: inheritAnchor !== null && conIndex !== inheritAnchor.conIndex,
-    ownMotion: motion.kind === 'measured' && motion !== inheritAnchor?.motion,
   };
 }
 
