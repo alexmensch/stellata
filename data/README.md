@@ -77,7 +77,7 @@ When adding a new external source:
    refresh recipe.
 2. Files over ~1 MB ride Git LFS — add the `data/<source>/*.{tsv,csv,…}
    filter=lfs …` line to `.gitattributes`.
-3. Document the source URL + retrieval date in [Data sources](/SCIENCE.md#data-sources)
+3. Document the source URL, retrieval date and its origin's licence in [Data sources](/SCIENCE.md#data-sources)
    and add the row to the per-source README's *Provenance*
    block.
 4. Build scripts read from `data/<source>/<file>`. They do not hit
@@ -86,6 +86,34 @@ When adding a new external source:
    `scripts/refresh/refresh-<source>.py`) and gate it from
    `pnpm run build` — refresh is a separate command, not a build
    step.
+
+## Licences of catalogue tables
+
+VizieR sets no licence of its own. [CDS's rules](https://web.archive.org/web/20251218180444/https://cds.unistra.fr/vizier-org/licences_vizier.html)
+(archived 2025-12-18) make its data free to use "in a scientific context",
+citing the authors and publisher, and leave commercial use to the terms of
+each table's origin. Take the first of these that exists:
+
+1. the licence line in the table's ReadMe, read at
+   `https://vizier.cfa.harvard.edu/ftp/cats/<table>/ReadMe`;
+2. the licence on the authors' own release of the table, which the paper
+   names: a Zenodo or Dataverse record, or the German Astrophysical Virtual
+   Observatory (GAVO);
+3. the policy of the journal that published it, or of the archive that
+   serves it.
+
+What each settles for the tables here, read 2026-12-28:
+
+| Step and origin | Terms |
+|---|---|
+| 1. ESA (Hipparcos and Tycho Catalogues `I/239`, Tycho-2 `I/259`, and Gaia, pulled from ESA's own archive) | CC BY-NC 3.0 IGO: [Hipparcos](https://www.cosmos.esa.int/web/hipparcos/catalogues), "Credit: ESA"; [Gaia](https://www.cosmos.esa.int/web/gaia-users/license), "ESA/Gaia/DPAC"; [ESA's terms](https://www.cosmos.esa.int/web/esdc/terms-and-conditions) want a request to data.licences@esa.int before any use that "directly or indirectly generates a financial gain" |
+| 2. Authors' releases: CNS5 `J/A+A/670/A19`, Bailer-Jones `I/352`, El-Badry `J/MNRAS/506/2269` | CC BY 4.0 |
+| 2. Authors' releases: Zucker 2020 `J/A+A/633/A51`, Zucker 2021 (not on VizieR) | CC0 1.0 |
+| 3. *A&A*, article not open access: `I/311`, `IV/25` | [EDP Sciences](https://www.edpsciences.org/en/authors/copyright-and-licensing): copyright transferred to the publisher or the journal's owner; permission needed to share or adapt |
+| 3. AAS journals (*AJ*, *ApJ*, *ApJS*), before 2021-10-11 and not gold open access: MSC `J/ApJS/235/6` | [AAS copyright](https://journals.aas.org/article-charges-and-copyright): cite the publication; permission is through IOP Publishing. Later articles are CC BY |
+| None of the three: `IV/27A`, `V/50`, `V/70A` | none stated; CDS's scientific-use rule is all there is |
+
+Each folder's README names its table's origin and terms.
 
 ## Reference epoch and proper motion
 

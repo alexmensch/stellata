@@ -191,7 +191,8 @@ and 3.7″ away on the observation epochs.
   CDS is unreachable. The stamp (`data/stamps/refresh-tycho2.json`,
   `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-25; re-pulled from CfA 2026-11-16 with the rows naming a manifest HIP.
-- **Licence**: CDS/VizieR standard academic use; cite
+- **Licence**: CC BY-NC 3.0 IGO, on its [ReadMe](https://vizier.cfa.harvard.edu/ftp/cats/I/259/ReadMe); credit ESA
+  ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)). Cite
   [Høg 2000](/data/papers/index.md#hog2000).
 
 Tycho-2 is a completed 1997-epoch publication, so upstream will not
