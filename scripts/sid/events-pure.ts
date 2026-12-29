@@ -1,5 +1,6 @@
 // A registry events file's row shape, cell encoding, structural checks and the retired-state count. See /docs/sid.md#43-ledger--datasidledgertsv.
 
+import { isIsoDate } from '../util/iso-date-pure';
 import type { TableRow } from '../util/tsv/table-pure';
 
 export const SID_EVENTS = ['mint', 'retire', 'reinstate', 'merge'] as const;
@@ -49,7 +50,6 @@ function removes(e: EventRow): boolean {
   return e.event === 'retire' || e.event === 'merge';
 }
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const VERSION_RE = /^\d+\.\d+\.\d+$/;
 
 /** `inLedger` answers for the ledger the events belong to; `isCode` whether the generated reason-code list holds a code. */
@@ -62,7 +62,7 @@ export function validateEvents(
   for (const e of rows) {
     const at = `${e.event} of sid ${e.sid}`;
     if (!inLedger(e.sid)) errors.push(`${at}: sid not in ledger`);
-    if (!ISO_DATE_RE.test(e.date)) errors.push(`${at}: bad date "${e.date}"`);
+    if (!isIsoDate(e.date)) errors.push(`${at}: bad date "${e.date}"`);
     if (!VERSION_RE.test(e.buildVersion)) errors.push(`${at}: bad build version "${e.buildVersion}"`);
     if (!isCode(e.code)) errors.push(`${at}: code "${e.code}" is not in the reason-code list`);
     if (e.params !== '' && !isJsonObject(e.params)) errors.push(`${at}: params is not a JSON object`);

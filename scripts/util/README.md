@@ -143,6 +143,8 @@ same thing — single-use helpers stay with their consumer.
   split f-strings into tokens) and a local identity must equal CI's.
   Changing either normaliser changes every recorded code identity, so it
   re-keys the committed `data/stamps/` records in the same commit.
+- `iso-date-pure.ts` (+ test) — `IsoDate`, a `YYYY-MM-DD` date's type, and
+  `isIsoDate`, true only for a day the calendar holds.
 - `import-closure.ts` / `import-closure-pure.ts` (+ test) — a TypeScript
   build's code inputs. `entryClosure(entries)` is every module the given
   entry files import, read from an esbuild metafile (`entryMetafile`, which
