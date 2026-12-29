@@ -119,23 +119,24 @@ const AXIS = 2 ** 17;
 const cellOf = (c: number): number => Math.floor(c / CELL_RAD) + CELL_OFFSET;
 const cellKey = (cx: number, cy: number, cz: number): number => (cx * AXIS + cy) * AXIS + cz;
 
-interface Placed {
-  hip: number;
-  u: UnitVector;
+interface Nearby<K> {
+  key: K;
+  separationArcsec: number;
 }
 
-/** A grid over unit vectors, so a query reads its own cell and the 26 around it. */
-export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNear {
+/** `HipsNear` over any keyed positions: a grid over unit vectors, so a query reads its own cell and the 26 around it. */
+function positionsNear<K>(positions: Iterable<readonly [K, HipparcosAstrometry]>): (at: SkyPosition, epoch: number) => Nearby<K>[] {
+  interface Placed { key: K; order: number; u: UnitVector }
   const byEpoch = new Map<number, Map<number, Placed[]>>();
   const gridAt = (epoch: number): Map<number, Placed[]> => {
     const held = byEpoch.get(epoch);
     if (held !== undefined) return held;
     const grid = new Map<number, Placed[]>();
-    for (const [hip, astrometry] of hips) {
+    let order = 0;
+    for (const [key, astrometry] of positions) {
       const { raDeg, decDeg } = hipparcosPositionAt(astrometry, epoch);
       const u = unitVectorFromRaDec(raDeg, decDeg);
-      const key = cellKey(cellOf(u.x), cellOf(u.y), cellOf(u.z));
-      pushTo(grid, key, { hip, u });
+      pushTo(grid, cellKey(cellOf(u.x), cellOf(u.y), cellOf(u.z)), { key, order: order++, u });
     }
     byEpoch.set(epoch, grid);
     return grid;
@@ -146,7 +147,7 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
     const cx = cellOf(u.x);
     const cy = cellOf(u.y);
     const cz = cellOf(u.z);
-    const out: NearHip[] = [];
+    const out: (Nearby<K> & { order: number })[] = [];
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         for (let dz = -1; dz <= 1; dz++) {
@@ -154,13 +155,18 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
           if (cell === undefined) continue;
           for (const entry of cell) {
             const separationArcsec = angularSeparationArcsec(u, entry.u);
-            if (separationArcsec <= HIPPARCOS_FORWARD_TOLERANCE_ARCSEC) out.push({ hip: entry.hip, separationArcsec });
+            if (separationArcsec <= HIPPARCOS_FORWARD_TOLERANCE_ARCSEC) out.push({ key: entry.key, order: entry.order, separationArcsec });
           }
         }
       }
     }
-    return out.length < 2 ? out : out.sort((a, b) => ascending(a.separationArcsec, b.separationArcsec) || a.hip - b.hip);
+    return out.length < 2 ? out : out.sort((a, b) => ascending(a.separationArcsec, b.separationArcsec) || a.order - b.order);
   };
+}
+
+export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNear {
+  const near = positionsNear(hips);
+  return (at, epoch) => near(at, epoch).map(({ key, separationArcsec }) => ({ hip: key, separationArcsec }));
 }
 
 /** Every HIP2 row with a proper motion to carry it by, indexed. */
@@ -231,10 +237,10 @@ export function placedSources(
       carries.push({ hip, carried: { raDeg, decDeg, pmRaMasyr, pmDeMasyr: pmDecMasyr }, near: [...moving.get(hip) ?? []] });
     }
   }
-  const nearCarry = hipsNear(new Map(carries.map((c, i) => [i, c.carried])));
+  const nearCarry = positionsNear(carries.map((c) => [c, c.carried] as const));
   for (const [sourceId, row] of sources) {
     if (sourceMotion(row.pmraMasyr, row.pmdecMasyr) !== null) continue;
-    for (const { hip: carry, separationArcsec } of nearCarry(row, row.refEpoch)) carries[carry].near.push({ sourceId, separationArcsec });
+    for (const { key, separationArcsec } of nearCarry(row, row.refEpoch)) key.near.push({ sourceId, separationArcsec });
   }
   for (const c of carries) {
     if (placedSource(c.near)?.sourceId !== placed.get(c.hip)?.sourceId) placed.delete(c.hip);
