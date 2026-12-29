@@ -53,7 +53,9 @@ every identifier is quoted (`VIZIER.quote`); a column whose TSV name differs
 is projected `"<VizieR name>" AS <tsv name>`. A VOTable `float` is written
 `FLOAT` (`{repr: true, float32: true}`) and a `double` `DOUBLE`
 (`{repr: true}`): the value at its declared precision, as Python's repr of
-it. Which columns are which was read from each table's VOTable `FIELD`s on
+it. `STORED_DOUBLE` is a `double` VizieR displays with fewer decimals than its
+catalogue gives, written [as stored](../pull/README.md#fits-replies): SB9's
+period, T0 and their errors. Which columns are which was read from each table's VOTable `FIELD`s on
 the CfA mirror (2026-11-15). `V/70A`'s B1950 position is a computed `double`
 VizieR declares `F8.3`, so it is written to 0.001°, finer than the
 catalogue's own ~6–10″ ([data/gliese](/data/gliese/README.md#the-astrometry-and-cross-name-columns)).

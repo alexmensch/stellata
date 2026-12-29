@@ -9,6 +9,8 @@ import { VIZIER } from '../pull/tap-pure';
 export const FLOAT: Format = { repr: true, float32: true };
 /** A VOTable `double`, written as Python's repr. */
 export const DOUBLE: Format = { repr: true };
+/** A `double` VizieR displays with fewer decimals than its catalogue gives, written as stored. */
+export const STORED_DOUBLE: Format = { repr: true, stored: true };
 
 /** A column under the name its TSV writes, keeping the VizieR name an ASU mirror asks it by. */
 export interface VizierColumn extends Column {
@@ -253,8 +255,8 @@ export const SB9_ORBITS = wholeTable(
   'B/sb9/orbits',
   [
     vizierColumn('Seq', 'seq'), vizierColumn('o', 'orbit'),
-    vizierColumn('Per', 'per_d', DOUBLE), vizierColumn('f_Per', 'per_flag'), vizierColumn('e_Per', 'e_per_d', DOUBLE),
-    vizierColumn('T0', 't0_jd', DOUBLE), vizierColumn('n_T0', 't0_flag'), vizierColumn('e_T0', 'e_t0_d', DOUBLE), vizierColumn('f_T0', 't0_kind', FLOAT),
+    vizierColumn('Per', 'per_d', STORED_DOUBLE), vizierColumn('f_Per', 'per_flag'), vizierColumn('e_Per', 'e_per_d', STORED_DOUBLE),
+    vizierColumn('T0', 't0_jd', STORED_DOUBLE), vizierColumn('n_T0', 't0_flag'), vizierColumn('e_T0', 'e_t0_d', STORED_DOUBLE), vizierColumn('f_T0', 't0_kind', FLOAT),
     vizierColumn('e', 'e', FLOAT), vizierColumn('f_e', 'e_flag'), vizierColumn('e_e', 'e_e', FLOAT),
     vizierColumn('omega', 'omega_deg', DOUBLE), vizierColumn('f_omega', 'omega_flag'), vizierColumn('e_omega', 'e_omega_deg', DOUBLE),
     vizierColumn('K1', 'k1_kms', FLOAT), vizierColumn('u_K1', 'k1_uncertain'), vizierColumn('f_K1', 'k1_flag'), vizierColumn('e_K1', 'e_k1_kms', FLOAT),
@@ -268,6 +270,7 @@ export const SB9_ORBITS = wholeTable(
   { min: 5_000, max: 5_500 },
   [
     spot('seq', '1', { orbit: '1', per_d: near(72.93, 0.005), k1_kms: near(16.43, 0.005), k2_kms: null, grade: near(5, 0.05), ref: '1926PDAO....3..341H' }),
+    spot('seq', '2452', { per_d: near(1.2119189, 1e-8), k1_kms: near(0.26, 0.0005) }),
     spot('seq', '4057', { per_flag: 'a', k1_kms: near(1.41, 0.005), k1_flag: null, k2_kms: near(5.73, 0.005), k2_flag: 'a' }),
   ],
 );

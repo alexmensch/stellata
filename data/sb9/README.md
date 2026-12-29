@@ -42,16 +42,23 @@ is some other event, an eclipse say (982 orbits).
   than WDS's or the MSC's primary: ο Leo (`seq` 580) lists the A5V star first
   and the F6II giant second.
 
-## VizieR rounds the catalogue file
+## What VizieR rounds
 
-VizieR's tables hold fewer decimals than the catalogue's own `orbits.dat`:
-velocities 2, periods, T0, e and omega 4. Its FITS reply gives a position in
-degrees to 5 decimals, 0.02″ at most from the printed sexagesimal. Against that file
-(`https://vizier.cfa.harvard.edu/ftp/cats/B/sb9/`, read 2026-12-28) it
-rounds 382 K1s, by at most 1.9 % (`seq` 2452, 0.265 km/s to 0.27), 144 K2s,
-by at most 0.12 %, and 1,122 periods, by at most 0.08 %. **An error of 0 is an
-error too small for the decimals, never an exact value**, and an e of 0 can be
-one below 0.00005.
+Against the catalogue's own `orbits.dat`
+(`https://vizier.cfa.harvard.edu/ftp/cats/B/sb9/`, read 2026-12-29):
+
+- **Period, T0, their errors, omega and its error are exact.** VizieR displays
+  the first four at 4 decimals but stores them whole, and the pull writes the
+  stored value ([FITS replies](/scripts/refresh/pull/README.md#fits-replies)).
+- **Velocities and residuals hold 2 decimals, e and its error 4**, because
+  VizieR stores them so. That rounds 382 K1s, by at most 1.9 % (`seq` 2452,
+  0.265 km/s to 0.26), and 144 K2s, by at most 0.12 %. An e of 0 can be one
+  below 0.00005.
+- A position in degrees holds 5 decimals, 0.02″ at most from the printed
+  sexagesimal.
+
+**An error of 0 is no measured error**: rounded to 0 here, or already 0 in
+`orbits.dat`.
 
 ## Provenance
 
@@ -62,7 +69,7 @@ one below 0.00005.
   `answeredBy`) names which answered.
 - **Edition**: VizieR's revision of 2024-04-22; its orbits last changed on
   2023-10-02 (the catalogue ReadMe's History).
-- **Retrieved**: 2026-12-28.
+- **Retrieved**: 2026-12-29.
 - **Licence**: none stated by its origin. The ReadMe and
   [SB9's introduction page](https://web.archive.org/web/2023/http://sb9.astro.ulb.ac.be/intro.html)
   name no licence or copyright, and the A&A article describes the tables
