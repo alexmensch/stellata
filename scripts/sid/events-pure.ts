@@ -15,7 +15,8 @@ export interface EventRow {
   params: string;
   /** Set on a merge only. */
   successor: number | null;
-  buildVersion: string;
+  /** The release a legacy row states; null on every row allocation writes. */
+  buildVersion: string | null;
 }
 
 export const EVENT_COLUMNS = ['sid', 'date', 'event', 'code', 'params', 'successor', 'build_version'] as const;
@@ -29,7 +30,7 @@ export function decodeEventRow(row: TableRow<EventColumn>): EventRow {
     code: row.raw('code'),
     params: row.raw('params'),
     successor: row.id('successor'),
-    buildVersion: row.raw('build_version'),
+    buildVersion: row.raw('build_version') || null,
   };
 }
 
@@ -41,7 +42,7 @@ export function encodeEventRow(r: EventRow): Record<EventColumn, string> {
     code: r.code,
     params: r.params,
     successor: r.successor === null ? '' : String(r.successor),
-    build_version: r.buildVersion,
+    build_version: r.buildVersion ?? '',
   };
 }
 
@@ -63,7 +64,7 @@ export function validateEvents(
     const at = `${e.event} of sid ${e.sid}`;
     if (!inLedger(e.sid)) errors.push(`${at}: sid not in ledger`);
     if (!isIsoDate(e.date)) errors.push(`${at}: bad date "${e.date}"`);
-    if (!VERSION_RE.test(e.buildVersion)) errors.push(`${at}: bad build version "${e.buildVersion}"`);
+    if (e.buildVersion !== null && !VERSION_RE.test(e.buildVersion)) errors.push(`${at}: bad build version "${e.buildVersion}"`);
     if (!isCode(e.code)) errors.push(`${at}: code "${e.code}" is not in the reason-code list`);
     if (e.params !== '' && !isJsonObject(e.params)) errors.push(`${at}: params is not a JSON object`);
     if (e.event === 'merge') {

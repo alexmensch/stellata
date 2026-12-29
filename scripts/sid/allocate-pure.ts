@@ -53,7 +53,6 @@ export interface AllocateInput {
   /** Whether this caller allocates a ledger namespace: only a SID keyed in one can leave its build. */
   readonly scope: (ns: string) => boolean;
   readonly date: string;
-  readonly version: string;
 }
 
 export type ObjectOutcome =
@@ -299,7 +298,7 @@ export function allocate(input: AllocateInput, upstream: Upstream): Allocation {
   const event = (sid: number, kind: EventRow['event'], code: string, origin: string, successor: number | null = null): EventRow => ({
     sid, date: input.date, event: kind, code,
     params: JSON.stringify({ key: origin }),
-    successor, buildVersion: input.version,
+    successor, buildVersion: null,
   });
   const removalOrder = new Map(ledger.map((r, i) => [r.sid, i]));
   const events: EventRow[] = [...removals]

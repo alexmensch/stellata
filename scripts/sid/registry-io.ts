@@ -1,6 +1,5 @@
 // The committed SID registry: every partition read and structurally validated, and one partition's files rewritten with an allocation's appends.
 
-import { releaseAt } from '../util/release-version';
 import { artifactText, readArtifact } from '../util/sources/source';
 import { LEDGERS } from './ledger-tsv';
 import type { EventRow } from './events-pure';
@@ -48,9 +47,9 @@ export function loadRegistry(): Registry {
   return { ...unionOf(parts), storedEdges: loadStoredEdges() };
 }
 
-/** The date and build version this run's mints and events carry. */
-export function allocationRun(): { date: string; version: string } {
-  return { date: new Date().toISOString().slice(0, 10), version: releaseAt() };
+/** The date this run's mints and events carry. */
+export function allocationDate(): string {
+  return new Date().toISOString().slice(0, 10);
 }
 
 /** One partition's ledger and events with the allocation's rows appended, never a committed line rewritten, and its head recomputed over both. */

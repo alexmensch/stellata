@@ -47,6 +47,12 @@ describe('validateEvents', () => {
     expect(validateEvents([{ ...ev(1, 'retire'), params: '[1]' }], inLedger, isCode)[0]).toMatch(/params/);
   });
 
+  it('takes a row that states no build version, and writes it back as an empty last cell', () => {
+    const row = { ...ev(1, 'retire'), buildVersion: null };
+    expect(validateEvents([row], inLedger, isCode)).toEqual([]);
+    expect(EVENTS.catalog.encodeLine(row)).toBe('1\t2026-07-10\tretire\tc\t\t\t');
+  });
+
   it('refuses taking a sid out twice, reinstating one in service, and a second mint', () => {
     expect(validateEvents([ev(1, 'retire'), ev(1, 'merge', 2)], inLedger, isCode)[0]).toMatch(/already out/);
     expect(validateEvents([ev(1, 'reinstate')], inLedger, isCode)[0]).toMatch(/reinstated while in service/);

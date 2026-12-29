@@ -24,7 +24,6 @@ const allocation = allocate({
   events: [],
   scope: () => true,
   date: '2026-11-01',
-  version: '7.1.8',
 }, {
   causes: () => new Map([['gaia_dr3:2', {
     decisions: [{ stage: 'placement', origin: 'spine:7', code: 'placement.park.no-position', effect: 'park', into: null }],
