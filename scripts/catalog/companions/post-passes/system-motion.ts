@@ -30,7 +30,7 @@ export function lendSystemMotion(members: Iterable<SystemMember>, starAt: (idx: 
   const systemsOf = new Map<NamedStar, string[]>();
   for (const { system, idx } of members) {
     const star = starAt(idx);
-    if (star.motionMeasured) pushTo(moversOf, system, star);
+    if (star.motion.kind === 'measured') pushTo(moversOf, system, star);
     else pushTo(systemsOf, star, system);
   }
   return [...systemsOf].map(([star, systems]): StillMemberOutcome => {
@@ -38,7 +38,7 @@ export function lendSystemMotion(members: Iterable<SystemMember>, starAt: (idx: 
     if (movers.length === 0) return { kind: 'none-moves', star };
     const from = nearestTo(star, movers);
     if (apartPc(star, from) > OPTICAL_DOUBLE_MIN_SEP_PC) return { kind: 'beyond-tidal-limit', star, nearest: from };
-    Object.assign(star, { vx: from.vx, vy: from.vy, vz: from.vz, motionMeasured: true });
+    star.motion = from.motion;
     return { kind: 'lent', star, from };
   });
 }

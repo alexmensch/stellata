@@ -29,11 +29,11 @@ scripts/catalog/distance/
                                   catalogue supplied the PM.
   space-motion.ts (+ test)        One star's motion from the cascades, in the
                                   three steps the record walk and a companion's
-                                  mint both take (ownVelocityFrom runs all
+                                  mint both take (ownMotionFrom runs all
                                   three for a mint): resolveProperMotion (the
                                   direction tier's, else pm-rescue/'s),
                                   keptRadialVelocity (a term past the ceiling
-                                  dropped) and spaceVelocity (the clamp).
+                                  dropped) and spaceMotion (the clamp, and whether it is measured).
   gaia-distrust.ts (+ test)       `gaiaHas5pSolution`, `gaiaRowIs2p`,
                                   `gaia5pUnreliable` (with its RUWE and
                                   ipd_frac_multi_peak thresholds, which the

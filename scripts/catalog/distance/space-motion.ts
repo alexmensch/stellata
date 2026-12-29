@@ -1,7 +1,6 @@
 // One star's measured space motion: its proper motion, its radial velocity and
 // the velocity they give at a distance. See README.md#space-motion-velocity.
 
-import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { lookupGlieseOwnRow, type GlieseIndex } from '../gliese-parse-pure';
@@ -12,7 +11,7 @@ import { resolvePmRescue, type PmRescueResolution } from './pm-rescue/pm-rescue'
 import {
   radialTermExceedsCeiling, resolveRadialVelocity, type RadialVelocityResolution,
 } from './radial-velocity/radial-velocity';
-import { speedBand, velocityPcPerYr, type SpeedBand } from './velocity';
+import { NO_MOTION, speedBand, velocityPcPerYr, type SpeedBand, type StarMotion } from './velocity';
 import type { GaiaAstrometryRow } from '../sources/gaia-astrometry-source';
 
 export interface ProperMotionSources {
@@ -59,31 +58,33 @@ export function keptRadialVelocity(gaia: GaiaAstrometryRow | null, simbad: Simba
   return { resolution, rejected, kmS: rejected ? null : kmS };
 }
 
-export interface SpaceVelocity {
-  /** pc/yr; zero where the sanity ceiling clamped it. */
-  readonly velocity: UnitVector;
+export interface SpaceMotion {
+  /** Unmeasured where no proper motion was stated or the sanity ceiling refused the speed. */
+  readonly motion: StarMotion;
+  /** Before any clamp. */
   readonly speedPcYr: number;
   readonly band: SpeedBand;
 }
 
-export function spaceVelocity(
+export function spaceMotion(
   { srcRaDeg, srcDecDeg }: DirectionSolution, { pmRaMasyr, pmDecMasyr }: ResolvedProperMotion, rv: KeptRadialVelocity, distPc: number,
-): SpaceVelocity {
+): SpaceMotion {
   const velocity = velocityPcPerYr(srcRaDeg, srcDecDeg, pmRaMasyr, pmDecMasyr, distPc, rv.kmS);
   const speedPcYr = Math.hypot(velocity.x, velocity.y, velocity.z);
   const band = speedBand(speedPcYr);
-  return { velocity: band === 'clamped' ? { x: 0, y: 0, z: 0 } : velocity, speedPcYr, band };
+  if (band === 'clamped') return { motion: NO_MOTION, speedPcYr, band };
+  return { motion: { kind: pmRaMasyr === null || pmDecMasyr === null ? 'unmeasured' : 'measured', velocity }, speedPcYr, band };
 }
 
-export interface OwnVelocitySources extends ProperMotionSources {
+export interface OwnMotionSources extends ProperMotionSources {
   readonly simbadValues: SimbadValueIndex;
   readonly closestCompanionArcsec: ReadonlyMap<string, number>;
 }
 
-/** The velocity a star's own identifiers measure at `distPc`; null where no catalogue states a proper motion or the ceiling clamps it. */
-export type OwnVelocity = (keys: SimbadRecordKeys, distPc: number) => UnitVector | null;
+/** The motion a star's own identifiers measure at `distPc`. */
+export type OwnMotion = (keys: SimbadRecordKeys, distPc: number) => StarMotion;
 
-export function ownVelocityFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnVelocitySources): OwnVelocity {
+export function ownMotionFrom({ simbadValues, closestCompanionArcsec, ...sources }: OwnMotionSources): OwnMotion {
   return (keys, distPc) => {
     const { sourceId } = keys;
     const simbad = lookupSimbadValues(simbadValues, keys);
@@ -91,11 +92,9 @@ export function ownVelocityFrom({ simbadValues, closestCompanionArcsec, ...sourc
       ...keys, simbad: simbad?.astrometry ?? null, curated: null,
       closestCompanionArcsec: sourceId === null ? null : closestCompanionArcsec.get(sourceId) ?? null,
     }, sources.directions);
-    if (direction.via === 'none') return null;
+    if (direction.via === 'none') return NO_MOTION;
     const gaia = sourceId === null ? null : sources.directions.gaiaAstrometry.get(sourceId) ?? null;
     const pm = resolveProperMotion(direction.value, keys, gaia, simbad, sources);
-    if (pm.pmRaMasyr === null || pm.pmDecMasyr === null) return null;
-    const { velocity, band } = spaceVelocity(direction.value, pm, keptRadialVelocity(gaia, simbad), distPc);
-    return band === 'clamped' ? null : velocity;
+    return spaceMotion(direction.value, pm, keptRadialVelocity(gaia, simbad), distPc).motion;
   };
 }

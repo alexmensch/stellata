@@ -61,6 +61,16 @@ export function speedBand(speedPcYr: number): SpeedBand {
   return speedPcYr > GALACTIC_ESCAPE_VELOCITY_PC_YR ? 'above_escape' : 'bound';
 }
 
+/** A record's space motion, pc/yr. `unmeasured` ships its radial term alone, or zero, until its system lends it a motion. */
+export type StarMotion = MeasuredMotion | { readonly kind: 'unmeasured'; readonly velocity: UnitVector };
+
+export interface MeasuredMotion {
+  readonly kind: 'measured';
+  readonly velocity: UnitVector;
+}
+
+export const NO_MOTION: StarMotion = { kind: 'unmeasured', velocity: { x: 0, y: 0, z: 0 } };
+
 /** Space-motion velocity in the equatorial Cartesian frame `catalog.bin`
  *  uses, in pc/yr:
  *

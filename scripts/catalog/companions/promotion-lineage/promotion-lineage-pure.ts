@@ -292,7 +292,7 @@ export function promotionDecision(r: PromotedRow, recordKey: (idx: number) => st
           facet(dustFacet(b), dustParams(b.av)),
         ]),
         flag(o.constellationSplit, 'constellation.split-from-anchor'),
-        flag(o.motion === 'own', 'motion.own'),
+        flag(o.ownMotion, 'motion.own'),
       ]);
     }
     case 'primary-unresolved':

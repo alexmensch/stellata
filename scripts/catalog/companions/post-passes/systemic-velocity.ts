@@ -1,5 +1,6 @@
 // Systemic velocity: the members of each renderable-orbit system share one velocity. See README.md#systemic-velocity.
 
+import type { StarMotion } from '../../distance/velocity';
 import type { NamedStar } from '../../parse/stars-parse';
 
 interface SystemicGroup {
@@ -25,27 +26,23 @@ export class SystemicGroups {
   reconcile(starAt: (idx: number) => NamedStar): void {
     for (const g of this.byRoot.values()) {
       const members = g.pairs.flatMap(({ pIdx, sIdx }) => [starAt(pIdx), starAt(sIdx)]);
-      const shared = systemicVelocity(g, members, starAt);
-      if (shared !== null) for (const star of members) Object.assign(star, shared, { motionMeasured: true });
+      const shared = systemicMotion(g, members, starAt);
+      if (shared !== null) for (const star of members) star.motion = shared;
     }
   }
 }
 
-type Velocity = Pick<NamedStar, 'vx' | 'vy' | 'vz'>;
-
-const velocityOf = ({ vx, vy, vz }: NamedStar): Velocity => ({ vx, vy, vz });
-
 /** Null where no member moves. */
-function systemicVelocity(g: SystemicGroup, members: readonly NamedStar[], starAt: (idx: number) => NamedStar): Velocity | null {
-  const moving = members.filter((s) => s.motionMeasured);
+function systemicMotion(g: SystemicGroup, members: readonly NamedStar[], starAt: (idx: number) => NamedStar): StarMotion | null {
+  const moving = members.map((s) => s.motion).filter((m) => m.kind === 'measured');
   if (moving.length === 0) return null;
   if (g.pairs.length > 1) {
-    const anchor = starAt(g.anchorIdx ?? g.pairs[0].pIdx);
-    return velocityOf(anchor.motionMeasured ? anchor : moving[0]);
+    const anchor = starAt(g.anchorIdx ?? g.pairs[0].pIdx).motion;
+    return anchor.kind === 'measured' ? anchor : moving[0];
   }
-  if (moving.length === 1) return velocityOf(moving[0]);
-  const [p, s] = members;
+  if (moving.length === 1) return moving[0];
+  const [{ velocity: p }, { velocity: s }] = moving;
   const w = Math.max(0, Math.min(1, g.pairs[0].q));
   const blend = (a: number, b: number): number => (1 - w) * a + w * b;
-  return { vx: blend(p.vx, s.vx), vy: blend(p.vy, s.vy), vz: blend(p.vz, s.vz) };
+  return { kind: 'measured', velocity: { x: blend(p.x, s.x), y: blend(p.y, s.y), z: blend(p.z, s.z) } };
 }

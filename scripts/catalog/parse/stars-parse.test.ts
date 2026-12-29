@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { moving } from './star-fixture';
 
 import {
   FLAG_IS_SOL,
@@ -39,7 +40,7 @@ import {
 } from '../distance/placement-lineage-pure';
 import type { PlacementCounts } from '../distance/placement-counts-pure';
 import { foldStageLines, type LineageLine } from '../lineage/lineage-row-pure';
-import { MAX_DIST_PC, readStars, rowResolver } from './stars-parse';
+import { MAX_DIST_PC, readStars, rowResolver, type WalkedStar } from './stars-parse';
 import { CURATED_RECORDS } from '../record/curated-records';
 import { BAILER_JONES } from '../distance/refinement/bailer-jones-source';
 import { LMC_CENTRE_DEC_DEG, LMC_CENTRE_RA_HOURS } from '../distance/refinement/distance-overrides-pure';
@@ -461,7 +462,7 @@ describe('readStars constellation assignment', () => {
       { ...BASE_OPTIONS, curatedRecords: CURATED_RECORDS },
     );
     expect(stars[0]).toMatchObject({
-      x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0,
+      x: 0, y: 0, z: 0, motion: moving(0),
       absmag: SOL_ABSOLUTE_V_MAGNITUDE, spectDisplay: 'G2V', vVia: 'curated',
     });
     expect(stars[0].flags & FLAG_IS_SOL).toBe(FLAG_IS_SOL);
@@ -529,8 +530,8 @@ describe('readStars PM rescue', () => {
   const gaiaRow = (overrides: Partial<GaiaAstrometryRow> = {}) =>
     new Map([[SOURCE_ID, calibratedGaiaRow(overrides)]]);
 
-  const speed = (s: { vx: number; vy: number; vz: number }): number =>
-    Math.hypot(s.vx, s.vy, s.vz);
+  const speed = ({ motion: { velocity } }: Pick<WalkedStar, 'motion'>): number =>
+    Math.hypot(velocity.x, velocity.y, velocity.z);
 
   it('rescues a 2p row off its own TYC, and credits Tycho-2 not the tier', () => {
     const { stars, stats, counts } = readStarsDiscarding(
@@ -716,7 +717,7 @@ describe('readStars advances the position on a rescued PM', () => {
     // One motion, both terms: the tangential velocity direction must agree with
     // the direction the position moved in.
     const star = built().stars[0];
-    const speed = Math.hypot(star.vx, star.vy, star.vz);
+    const speed = Math.hypot(star.motion.velocity.x, star.motion.velocity.y, star.motion.velocity.z);
     expect(speed).toBeGreaterThan(0);
     const moved = {
       x: star.x / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).x,
@@ -724,7 +725,7 @@ describe('readStars advances the position on a rescued PM', () => {
       z: star.z / DIST_PC - unitVectorFromRaDec(OBSERVED_RA, OBSERVED_DEC).z,
     };
     const movedNorm = Math.hypot(moved.x, moved.y, moved.z);
-    const cos = (moved.x * star.vx + moved.y * star.vy + moved.z * star.vz)
+    const cos = (moved.x * star.motion.velocity.x + moved.y * star.motion.velocity.y + moved.z * star.motion.velocity.z)
       / (movedNorm * speed);
     expect(cos).toBeCloseTo(1, 6);
   });

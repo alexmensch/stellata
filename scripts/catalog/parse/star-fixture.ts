@@ -2,18 +2,18 @@
 
 import { NO_CONSTELLATION_INDEX } from '../../../src/catalog-format/record/catalog-pure';
 import { SPECTRAL_UNKNOWN } from '../../../src/catalog-format/spectral/spectral-classify';
+import type { StarMotion } from '../distance/velocity';
 import type { Star } from './stars-parse';
 import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
+
+export const moving = (x: number, y = 0, z = 0): StarMotion => ({ kind: 'measured', velocity: { x, y, z } });
 
 export function makeStar(overrides: Partial<Star> = {}): Star {
   return {
     x: 0,
     y: 0,
     z: 0,
-    vx: 0,
-    vy: 0,
-    vz: 0,
-    motionMeasured: true,
+    motion: moving(0),
     absmag: 0,
     ci: 0,
     ciObserved: false,

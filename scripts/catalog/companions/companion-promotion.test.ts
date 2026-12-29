@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { NO_MOTION } from '../distance/velocity';
 import type { Stage6Offset } from './placement/anchor-offset-pure';
 import { polarToTangent, tangentToPolar } from '../../../src/astro-core/equatorial-basis';
 import { foldStageLines, stageLineageLine } from '../lineage/lineage-row-pure';
@@ -31,7 +32,7 @@ import { STELLARIUM } from '../parse/constellations/stellarium-source';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
 import type { NamedStar, Star } from '../parse/stars-parse';
-import { makeStar as makeStarWithDefaults } from '../parse/star-fixture';
+import { makeStar as makeStarWithDefaults, moving } from '../parse/star-fixture';
 import { NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import { multiplesRow, tracedTogether, type MultiplesRowOverrides } from './multiples-fixture';
 import { inheritedFrom, OWN } from '../../binaries/multiples-record-pure';
@@ -71,7 +72,7 @@ function inputs(overrides: Partial<PromotionInputs> = {}): PromotionInputs {
     dustGrid: TRANSPARENT_DUST,
     refusals: emptyRefusalIndex(),
     gaiaAstrometry: new Map(),
-    ownVelocity: () => null,
+    ownMotion: () => NO_MOTION,
     synthGaiaBridges: new Map(),
     deferred: new Map(),
     ...overrides,
@@ -1489,12 +1490,12 @@ describe('promoteCompanions', () => {
       x: -0.494, y: 2.477, z: -0.758, absmag: 1.45, ci: 0.01,
       spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 }, printedName: 'Sirius', hip: 32349,
       gaiaSourceId: null,
-      vx: 1.1e-5, vy: -2.3e-5, vz: 3.7e-6,
+      motion: moving(1.1e-5, -2.3e-5, 3.7e-6),
     });
     const { newStars } = promote(siriusRows(), [primary], inputs());
     expect(newStars).toHaveLength(1);
-    expect([newStars[0].vx, newStars[0].vy, newStars[0].vz])
-      .toEqual([primary.vx, primary.vy, primary.vz]);
+    expect(newStars[0].motion.velocity)
+      .toEqual(primary.motion.velocity);
   });
 
   it('assigns a promoted companion its own positional constellation', () => {
@@ -1523,11 +1524,11 @@ describe('promoteCompanions', () => {
     const vB = { x: 4e-5, y: -1e-5, z: 5e-5 };
     const a = makeStar({
       x: 10, y: 0, z: 0, absmag: 1.0, printedName: 'PairA', gaiaSourceId: 'A',
-      vx: vA.x, vy: vA.y, vz: vA.z,
+      motion: moving(vA.x, vA.y, vA.z),
     });
     const b = makeStar({
       x: 10.0005, y: 0, z: 0, absmag: 5.0, gaiaSourceId: 'B',
-      vx: vB.x, vy: vB.y, vz: vB.z,
+      motion: moving(vB.x, vB.y, vB.z),
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -1550,8 +1551,8 @@ describe('promoteCompanions', () => {
       y: (1 - q) * vA.y + q * vB.y,
       z: (1 - q) * vA.z + q * vB.z,
     };
-    expect([a.vx, a.vy, a.vz]).toEqual([expected.x, expected.y, expected.z]);
-    expect([b.vx, b.vy, b.vz]).toEqual([a.vx, a.vy, a.vz]);
+    expect(a.motion.velocity).toEqual({ x: expected.x, y: expected.y, z: expected.z });
+    expect(b.motion.velocity).toEqual(a.motion.velocity);
   });
 
   // Fomalhaut C's shape. It arrives as CNS5's GJ 13282 — its own record since
@@ -2377,26 +2378,26 @@ describe('promoteCompanions', () => {
       gaiaSourceId: null, hip: 42913,
       absmag: -0.033, printedName: 'Alsephina',
       x: -9.394045, y: 10.739872, z: -20.158656,
-      conIndex: vel, vx: 0.011, vy: -0.022, vz: 0.033,
+      conIndex: vel, motion: moving(0.011, -0.022, 0.033),
     });
     const { newStars, codes } = promote(
       alsephinaCDRows(), [alsephina], inputs());
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104');
     expect(d, 'D promoted').toBeDefined();
     expect(d?.conIndex).toBe(vel);
-    expect([d?.vx, d?.vy, d?.vz])
-      .toEqual([alsephina.vx, alsephina.vy, alsephina.vz]);
+    expect(d?.motion.velocity)
+      .toEqual(alsephina.motion.velocity);
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
   });
 
   it('takes its own measured motion where there is no anchor to inherit one from', () => {
-    const own = { x: 0.01, y: 0.02, z: 0.03 };
+    const own = moving(0.01, 0.02, 0.03);
     const asked: string[] = [];
     const { newStars, codes } = promote(alsephinaCDRows(), [], inputs({
-      ownVelocity: ({ sourceId }, distPc) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return own; },
+      ownMotion: ({ sourceId }, distPc) => { asked.push(`${sourceId} ${distPc.toFixed(2)}`); return own; },
     }));
     const d = newStars.find((s) => s.gaiaSourceId === '5317053587001807104')!;
-    expect([d.vx, d.vy, d.vz, d.motionMeasured]).toEqual([0.01, 0.02, 0.03, true]);
+    expect(d.motion).toEqual(own);
     expect(asked).toEqual(['5317053587001807104 24.70']);
     expect(codes['promotion.motion.own']).toBe(1);
   });
@@ -2411,10 +2412,10 @@ describe('promoteCompanions', () => {
       }),
       multiplesRow({ systemId: '22329+5348-_A', comp: 'A', orbitRole: 'standalone', hip: 111293, astrometryVia: 'simbad', ...at }),
     ];
-    const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, vx: 1e-4, vy: 2e-5, vz: -3e-5, originKey: 'spine:300113' });
+    const hip = makeStar({ hip: 111293, x: at.x_pc, y: at.y_pc, z: at.z_pc, motion: moving(1e-4, 2e-5, -3e-5), originKey: 'spine:300113' });
     const { newStars, codes } = promote(rows, [hip], inputs());
     expect(newStars).toHaveLength(1);
-    expect([newStars[0].vx, newStars[0].vy, newStars[0].vz]).toEqual([hip.vx, hip.vy, hip.vz]);
+    expect(newStars[0].motion.velocity).toEqual(hip.motion.velocity);
     expect(codes['promotion.motion.lent']).toBe(1);
   });
 
@@ -2430,7 +2431,7 @@ describe('promoteCompanions', () => {
     expect(d, 'D promoted').toBeDefined();
     expect(d?.conIndex).toBe(vel);
     expect(d?.desigCon).toEqual(NO_DESIGNATION_CON);
-    expect([d?.vx, d?.vy, d?.vz]).toEqual([0, 0, 0]);
+    expect(d?.motion.velocity).toEqual({ x: 0, y: 0, z: 0 });
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
   });
 
@@ -2875,8 +2876,8 @@ describe('promoteCompanions', () => {
     });
 
     it('shares one velocity across a drawn orbit whose companion another row minted', () => {
-      const a = makeStar({ gaiaSourceId: A, absmag: 3, x: 50, y: 0, z: 0, vx: 1e-5, vy: 0, vz: 0 });
-      const b = makeStar({ gaiaSourceId: '8', absmag: 4, x: 50, y: 0.0005, z: 0, vx: 3e-5, vy: 0, vz: 0 });
+      const a = makeStar({ gaiaSourceId: A, absmag: 3, x: 50, y: 0, z: 0, motion: moving(1e-5, 0, 0) });
+      const b = makeStar({ gaiaSourceId: '8', absmag: 4, x: 50, y: 0.0005, z: 0, motion: moving(3e-5, 0, 0) });
       const { newStars, rows } = promote([
         end({ systemId: 'W-AC', comp: 'A', orbitRole: 'primary', sepArcsec: 2, paDeg: 80, dmag: 1 }),
         end({ systemId: 'W-AC', comp: 'C', gaiaSourceId: null, sepArcsec: 2, paDeg: 80, dmag: 1 }),
@@ -2884,7 +2885,7 @@ describe('promoteCompanions', () => {
         end({ systemId: 'W-BC', comp: 'C', gaiaSourceId: null, sepArcsec: 0.1, paDeg: 0, dmag: 0.5, ...orbit }),
       ], [a, b], inputs());
       expect(rows[3].outcome).toMatchObject({ kind: 'adopted', via: 'earlier-mint' });
-      expect([b.vx, newStars[0].vx]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
+      expect([b.motion.velocity.x, newStars[0].motion.velocity.x]).toEqual([expect.closeTo(2e-5, 12), expect.closeTo(2e-5, 12)]);
     });
 
     it('anchors a pair on its primary\'s own mint where another star\'s record holds its HIP (15268+2840 BC)', () => {
@@ -3267,7 +3268,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
   const siriusA = () => makeStar({
     hip: 32349, absmag: 1.454, spectDisplay: 'A0mA1Va',
     x: -0.494207, y: 2.476725, z: -0.758737,
-    vx: 8.9e-6, vy: -6.1e-6, vz: -1.4e-5,
+    motion: moving(8.9e-6, -6.1e-6, -1.4e-5),
   });
 
   // B's own Gaia position, ~7.3" off A rather than the measured 11.1".
@@ -3275,7 +3276,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     gaiaSourceId: SIRIUS_B_SOURCE, distVia: 'bailer_jones',
     absmag: 11.4666, spectDisplay: 'DA1.9',
     x: -0.494296, y: 2.476716, z: -0.75871,
-    vx: 1.2e-5, vy: -2.0e-6, vz: -9.0e-6,
+    motion: moving(1.2e-5, -2.0e-6, -9.0e-6),
   });
 
   function rejectedFit() {
@@ -3315,9 +3316,7 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     const sepAu = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) * AU_PER_PC;
     expect(sepAu).toBeCloseTo(29.27, 1);
     // A's velocity, so the systemic blend cannot drag A's proper motion.
-    expect(b.vx).toBe(a.vx);
-    expect(b.vy).toBe(a.vy);
-    expect(b.vz).toBe(a.vz);
+    expect(b.motion.velocity).toEqual(a.motion.velocity);
     // A's 1.454 plus the WDS 9.91 magnitude difference.
     expect(b.absmag).toBeCloseTo(11.364, 3);
     // Not read off the astrometric fit, so untouched.
@@ -3399,14 +3398,14 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
   it('leaves a member alone when Gaia stands behind its own fit', () => {
     const a = siriusA();
     const b = siriusB();
-    const before = { x: b.x, absmag: b.absmag, vx: b.vx };
+    const before = { x: b.x, absmag: b.absmag, motion: b.motion };
     const { codes } = promote(
       siriusRows(), [a, b], inputs({ gaiaAstrometry: acceptedFit() }),
     );
     expect(recuratedTotal(codes)).toBe(0);
     expect(b.x).toBe(before.x);
     expect(b.absmag).toBe(before.absmag);
-    expect(b.vx).toBe(before.vx);
+    expect(b.motion).toBe(before.motion);
   });
 
   it('leaves a member alone when an independent tier placed it', () => {

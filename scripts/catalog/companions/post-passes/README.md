@@ -74,7 +74,7 @@ Over the renderable-orbit pairs this build resolves, grouped by WDS root: a
 lone pair takes the barycentric blend v_sys = (1−q)·v_p + q·v_s, cancelling
 orbital contamination in the per-member PMs to first order, and a root with
 ≥2 orbit pairs takes the root anchor's velocity for every member. Only a member
-whose motion was measured (`motionMeasured`) counts: a blend with a still one
+whose motion was measured (`motion.kind`) counts: a blend with a still one
 would slow its partner, so the pair takes the mover's, and a root whose anchor
 has none its first moving member's. Pairs `binaries.bin`'s runtime
 pairing re-homes, and its Tier-3 static pairs, are not grouped here; harmless
@@ -84,7 +84,7 @@ while Tier-1/2 offsets are elements-owned.
 
 A record's velocity is zero, or its radial term alone, where no catalogue
 states a proper motion for it or the sanity ceiling clamped it: 0 there means
-*not measured*, which `NamedStar.motionMeasured` says and the velocity cannot.
+*not measured*, which `motion.kind` says and the velocity cannot.
 Left so, the clock pulls it off its system.
 
 `lendSystemMotion` gives each such member the whole velocity of the nearest

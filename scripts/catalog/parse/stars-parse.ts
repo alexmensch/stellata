@@ -33,9 +33,9 @@ import {
   directionOnPm,
   type DirectionSources,
 } from '../distance/direction-cascade';
-import { KM_S_TO_PC_YR } from '../distance/velocity';
+import { KM_S_TO_PC_YR, type StarMotion } from '../distance/velocity';
 import {
-  keptRadialVelocity, resolveProperMotion, spaceVelocity, type ResolvedProperMotion, type SpaceVelocity,
+  keptRadialVelocity, resolveProperMotion, spaceMotion, type ResolvedProperMotion, type SpaceMotion,
 } from '../distance/space-motion';
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { resolveParallax } from '../distance/parallax/parallax-cascade';
@@ -99,15 +99,9 @@ export const MAX_DIST_PC = 50_000;
 /** A record as the walk builds it; the naming step attaches `NamingFields` (../record/README.md#field-groups). */
 export interface WalkedStar {
   x: number; y: number; z: number;
-  /** Space-motion velocity, equatorial Cartesian pc/yr (Sol at origin).
-   *  Written to catalog.bin v8; the runtime epoch-advance pass reads it
-   *  once at load to propagate positions off the J2016.0 baseline. Pair
-   *  members share one systemic velocity so the advance never shears a
-   *  pair (see companions/post-passes/systemic-velocity.ts). */
-  vx: number; vy: number; vz: number;
-  /** Build-time only: the velocity rests on a measured proper motion, this star's or its system's. False on a
-   *  star that ships still, or on its radial term alone, for want of one. */
-  motionMeasured: boolean;
+  /** Equatorial Cartesian, Sol at origin. The runtime epoch-advance pass reads it once at load to propagate
+   *  positions off the J2016.0 baseline. */
+  motion: StarMotion;
   absmag: number;
   ci: number;
   /** Build-time only: `ci` is a measurement with the Sol-to-star reddening taken out, so a move to another A_V changes it. */
@@ -502,9 +496,9 @@ export function rowResolver({
     // resolved above + the final stack distance + the rv cascade's radial
     // term. The origin is forced to exactly zero so the advance pass leaves the
     // world origin fixed.
-    const { velocity: vel, speedPcYr, band: speed }: SpaceVelocity = origin !== null
-      ? { velocity: { x: 0, y: 0, z: 0 }, speedPcYr: 0, band: 'bound' }
-      : spaceVelocity(dirRes, pm, rv, dist);
+    const { motion, speedPcYr, band: speed }: SpaceMotion = origin !== null
+      ? { motion: { kind: 'measured', velocity: { x: 0, y: 0, z: 0 } }, speedPcYr: 0, band: 'bound' }
+      : spaceMotion(dirRes, pm, rv, dist);
 
     let apsis: CitedValue<ApsisRow> | null = null;
     if (gaiaSourceId) {
@@ -563,8 +557,7 @@ export function rowResolver({
 
     const star: WalkedStar = {
       x, y, z,
-      vx: vel.x, vy: vel.y, vz: vel.z,
-      motionMeasured: origin !== null || (pmRaMasyr !== null && pmDecMasyr !== null && speed !== 'clamped'),
+      motion,
       absmag, ci, ciObserved: ciIsObserved(ciRes.via),
       spectral: spectInfo,
       physicalRadius: radius.rSun,

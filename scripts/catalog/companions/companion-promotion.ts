@@ -7,7 +7,6 @@ import {
   FLAG_NO_LIGHT,
   recordHasLight,
 } from '../../../src/catalog-format/record/catalog-pure';
-import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import {
   SPECTRAL_UNKNOWN,
@@ -36,13 +35,13 @@ import type { ConstellationAssignment } from '../parse/constellations/constellat
 import type { NamedStar } from '../parse/stars-parse';
 import { inheritedDesignationCon, NO_DESIGNATION_CON } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import type { CalibratedGaiaRow } from '../distance/gaia-calibration/calibrated-row-pure';
-import type { OwnVelocity } from '../distance/space-motion';
+import type { OwnMotion } from '../distance/space-motion';
 import { isAnchorGrade } from '../multiplicity/anchor-grade-pure';
 import { heldPhotometry } from '../multiplicity/held-photometry-pure';
 import { rebasedAnchorOffset } from './placement/anchor-offset-pure';
 import type { MultiplesTsvRow } from './multiples-row';
 import {
-  adjustMinted, type CompanionAbsmagSource, type HeldVia, type MintMotion, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
+  adjustMinted, type CompanionAbsmagSource, type HeldVia, type CompanionCiVia, type HeldRecordBrightness, type LitAbsmag, type NoLightBrightness,
   type LitBrightness,
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass,
 } from './promotion-outcome';
@@ -308,7 +307,7 @@ interface PromotionState {
    *  record, so a member reached from two cursors subtracts its flux once. */
   existingDimMembers: Set<string>;
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
-  ownVelocity: OwnVelocity;
+  ownMotion: OwnMotion;
   synthGaiaBridges: Map<string, string>;
   deferred: ReadonlyMap<string, DeferredIdentity>;
   /** The Gaia source each deferred row's HIP is on: that record alone ships the HIP. */
@@ -431,9 +430,7 @@ function recurateExistingMember(
   member.z = position.z;
   member.conIndex = state.conAssignment.indexAt(position.x, position.y, position.z);
   const inheritAnchor = anchorStar ?? systemAnchorStar;
-  if (inheritAnchor?.motionMeasured) {
-    Object.assign(member, { vx: inheritAnchor.vx, vy: inheritAnchor.vy, vz: inheritAnchor.vz, motionMeasured: true });
-  }
+  if (inheritAnchor?.motion.kind === 'measured') member.motion = inheritAnchor.motion;
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, spectral, {
@@ -594,13 +591,6 @@ function registerLitMint(
   }
 }
 
-/** README.md#promoted-companion-field-inheritance. */
-function mintVelocity(anchor: NamedStar | null, ownVelocity: () => UnitVector | null): { motion: MintMotion; velocity: UnitVector } {
-  if (anchor?.motionMeasured) return { motion: 'anchor', velocity: { x: anchor.vx, y: anchor.vy, z: anchor.vz } };
-  const own = ownVelocity();
-  return own === null ? { motion: 'none', velocity: { x: 0, y: 0, z: 0 } } : { motion: 'own', velocity: own };
-}
-
 /** Shared by the secondary loop and the pair-row-primary escape; only the
  *  position and anchor sources differ between them. */
 function promoteRow(
@@ -668,13 +658,12 @@ function promoteRow(
   const designations: RowDesignations = deferred === undefined
     ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
-  const { motion, velocity } = mintVelocity(inheritAnchor, () => state.ownVelocity(
+  const motion = inheritAnchor?.motion.kind === 'measured' ? inheritAnchor.motion : state.ownMotion(
     { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),
-  ));
+  );
   state.newStars.push({
     x: position.x, y: position.y, z: position.z,
-    vx: velocity.x, vy: velocity.y, vz: velocity.z,
-    motionMeasured: motion !== 'none',
+    motion,
     absmag: photometry.absmag, ci: photometry.ci,
     ciObserved: photometry.kind === 'lit' && companionCiIsObservedVia(photometry.brightness.ci),
     spectral: photometry.spectral.info,
@@ -712,12 +701,12 @@ function promoteRow(
     synthetic: usesSynth,
     brightness: photometry.brightness,
     constellationSplit: inheritAnchor !== null && conIndex !== inheritAnchor.conIndex,
-    motion,
+    ownMotion: motion.kind === 'measured' && motion !== inheritAnchor?.motion,
   };
 }
 
 export interface PromotionInputs {
-  ownVelocity: OwnVelocity;
+  ownMotion: OwnMotion;
   conAssignment: ConstellationAssignment;
   dustGrid: DustGrid;
   refusals: RefusalIndex;
