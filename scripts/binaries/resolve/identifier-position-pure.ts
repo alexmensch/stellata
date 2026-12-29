@@ -8,8 +8,6 @@ import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 /** A star within this of a predicted position is the one predicted: below the
  *  typical inter-source separation outside the densest clusters. */
 export const POSITION_TOLERANCE_ARCSEC = 2.0;
-/** The nearest candidate decides only at this fraction of the runner-up's distance or less. */
-export const POSITION_RUNNERUP_FACTOR = 0.5;
 
 export function sourceDirection(source: string, indices: Pick<IdentifierIndices, 'srcToAstrometry'>): UnitVector | null {
   const a = indices.srcToAstrometry.get(source);

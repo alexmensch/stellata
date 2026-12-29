@@ -146,6 +146,14 @@ describe('auditBindingIntegrity', () => {
     expect(v[0].action).toBeNull();
   });
 
+  it('skips an ambiguous source both ends of a close pair are marked owner of (18253+4846 A/B)', () => {
+    const { verdicts } = audit(
+      [['AB', 0.2, 197, [SX, null], [SX, null]], ['AC', 1.0, 26, [SX, null], [SC, null]]],
+      [biAstro(SX, 0, -0.8), biAstro(SC, 0, 0)],
+    );
+    expect(ofShape(verdicts, 'source_letters').map((v) => [v.verdict, v.action])).toEqual([['skipped_photocentre_blend', null]]);
+  });
+
   it('unbinds a measured blend whose source sits on one component', () => {
     const { verdicts } = audit(blendRows, [biAstro(SX, 0, -9.7), biAstro(SC, 0, 0)], { blend: true });
     const v = ofShape(verdicts, 'source_letters');

@@ -53,7 +53,7 @@ candidate is a refusal on the result, not a tier: `pmRescueOutcome` splits the
 | `cns5` | its own GJ, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.cns5 -->22<!-- /count -->** |
 | `gliese` | the V/70A row measuring its own star (`lookupGlieseOwnRow`), rotated to J2000 (`glieseProperMotion`) | **<!-- count:build-catalog/placement.pm-rescue.gliese -->28<!-- /count -->** |
 | `simbad` | bibcoded `pmra`/`pmdec`, non-Gaia citation only | **<!-- count:build-catalog/placement.pm-rescue.simbad -->120<!-- /count -->** |
-| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->52<!-- /count -->** |
+| `gaia_bibcode_skipped` | — | **<!-- count:build-catalog/placement.pm-rescue.none.gaia-release-refused -->53<!-- /count -->** |
 | `none` | — | **<!-- count:build-catalog/placement.pm-rescue.none.unreached -->54<!-- /count -->** |
 
 The order is the direction cascade's own designation-joined order, with V/70A
@@ -67,7 +67,7 @@ from Tycho-2 whether the direction tier or this cascade found it, so
 `velocityTycho2Pm` (**<!-- count:build-catalog/velocityTycho2Pm -->172<!-- /count -->**) counts the direction tier's own Tycho-2 motions
 plus this cascade's `tycho2` row above, against a `tycho2` direction tier of
 **<!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count -->** mean, **<!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count -->** photocentre and **<!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count -->** observed positions, and the two counts answer different questions. `velocityZero`
-(**<!-- count:build-catalog/velocityZero -->108<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
+(**<!-- count:build-catalog/velocityZero -->109<!-- /count -->**) is Sol, the **<!-- count:build-catalog/placement.velocity.clamped -->1<!-- /count -->** rows the sanity ceiling clamped, and the
 rows this cascade leaves without a motion.
 
 **Neither join widens, and that is measured rather than argued.** A 2p row is
@@ -177,7 +177,7 @@ Tycho-2 and V/70A need no such check — both were complete before Gaia flew.
 there is no Gaia fit at all there is no blend to distrust and a Gaia bibcode is
 an ordinary citation; all 3 Tycho-2-shaped rows route `simbad` on an
 EDR3-cited PM for exactly that reason. This mirrors the rv cascade, which
-keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,531<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->442<!-- /count -->** on blended rows.
+keeps **<!-- count:build-catalog/placement.rv.simbad.gaia-release -->14,531<!-- /count -->** ordinary Gaia citations while skipping **<!-- count:build-catalog/placement.rv.refused.gaia-release -->441<!-- /count -->** on blended rows.
 
 **The cost is the rows nothing else reaches, which stay static unless their system lends
 them a motion** ([System motion](../../companions/post-passes/README.md#system-motion)). V/70A keeps

@@ -2,7 +2,7 @@
 
 import { canonicalCompLetter, compoundContains, relatedHier } from '../../component-tokens-pure';
 import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
-import { componentIdentifierStars } from '../../identifier-stars/identifier-stars-pure';
+import { componentIdentifierStars, sharesEntry } from '../../identifier-stars/identifier-stars-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
 import { fold } from '../../../util/counts/tally-pure';
@@ -14,7 +14,8 @@ import { holdsAsOwn, primaryLetter } from '../assignment/letters-pure';
 import type { StarAssignment } from '../assignment/star-assignment-pure';
 import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
-import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
+import { POSITION_RUNNERUP_FACTOR } from '../../../catalog/membership/positional-witness/positional-witness-pure';
+import { POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
 import { UnionFind } from '../../../util/union-find-pure';
 import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
@@ -81,7 +82,7 @@ export interface SystemContext {
   readonly tokenSources: Map<string, Map<string, GaiaVia>>;
   readonly tokenMag: Map<string, number>;
   readonly blendPairs: [string, string][];
-  /** Sources a measured pair's secondary copies from another star: Gaia blends. */
+  /** Sources a measured pair's secondary copies, or claims beside its primary: Gaia blends. */
   readonly blendSources: Set<string>;
   readonly adj: Map<string, Map<string, Edge>>;
   /** Canonical token → its instances, as (pair index, side). */
@@ -95,7 +96,7 @@ export interface Instance {
 
 export function buildSystemContexts(pairs: readonly DecomposedPair[]): ReadonlyMap<string, SystemContext> {
   const systems = new Map<string, SystemContext>();
-  const starsOf = componentIdentifierStars(pairs, 'contested');
+  const starsOf = componentIdentifierStars(pairs);
   pairs.forEach((sides, pairIdx) => {
     const { pair, primary: p, secondary: s } = sides;
     let ctx = systems.get(pair.wdsId);
@@ -109,7 +110,7 @@ export function buildSystemContexts(pairs: readonly DecomposedPair[]): ReadonlyM
     const pTok = p.component;
     const sTok = canonicalCompLetter(pTok, s.component);
     if (pair.rhoLast === null || pair.rhoLast === 0) ctx.blendPairs.push([pTok, sTok]);
-    else if (s.gaia !== null && starsOf(s, sides).gaia?.claim === 'copied') ctx.blendSources.add(s.gaia.value);
+    else if (s.gaia !== null && sharesEntry(starsOf(p, sides).gaia, starsOf(s, sides).gaia)) ctx.blendSources.add(s.gaia.value);
     for (const [tok, side, mag] of [[pTok, 'primary', pair.magPri], [sTok, 'secondary', pair.magSec]] as const) {
       pushTo(ctx.instances, tok, { pairIdx, side });
       const c = side === 'primary' ? p : s;

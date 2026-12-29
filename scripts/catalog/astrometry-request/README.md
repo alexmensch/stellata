@@ -2,7 +2,7 @@
 
 The source_id list the one Gaia 5p pull is made against. `pnpm run
 build:astrometry-request` emits `data/gaia/gaia_astrometry_source_id_request.tsv`
-— **389,670** ids, the union of four contributions the table's
+— **389,795** ids, the union of four contributions the table's
 consumers need ([The request is a union](#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull and not on the
 `build:catalog` path: this is **input preparation** for `scripts/refresh/`,
 which is why it sits beside the record build rather than inside it
@@ -18,8 +18,8 @@ scripts/catalog/astrometry-request/
                                   the review dispositions' kept ids, sorts,
                                   and emits the request through
                                   emitArtifacts. Streams the ~220 MB magnitude
-                                  pull and reads HIP2 for the floor sources
-                                  near each HIP. Reads no build:membership or
+                                  pull and reads HIP2 for every source of it
+                                  near a HIP. Reads no build:membership or
                                   build:binaries output. Runs under the CI
                                   heap cap (../../util/heap-budget/).
   astrometry-request-outputs.ts   ASTROMETRY_REQUEST_OUTPUTS — the request
@@ -47,7 +47,8 @@ scripts/catalog/astrometry-request/
 Each contribution lives with the consumer that defines it, not here — this
 folder decides what to *request*, not what a route may propose:
 `magnitudeWeighableSourceIds` in `../classic-ids/classic-id-overlay-pure.ts`,
-`derivationCandidateSourceIds` in `../membership/binding/binding-derivation-pure.ts`,
+`derivationCandidateSourceIds` in `../membership/binding/binding-derivation-pure.ts`
+with `nearHipSourceIds` in `../membership/magnitude-term/magnitude-term-pure.ts`,
 `astrometryRequestIds` in `../../binaries/resolve/resolve-pairs.ts`, and
 `data/membership/binding-review-dispositions.tsv` itself for the kept ids.
 
@@ -65,7 +66,7 @@ through the astrometry pull back into `build:membership`
 The derivation's candidates cover every binding it can reach, since a binding
 is one of its candidates; what they leave out is a reviewed id no committed
 source proposes
-(<!-- count:membership-manifest/membership.disposition.asserted -->31<!-- /count --> today), which is why the dispositions file is the fourth
+(<!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count --> today), which is why the dispositions file is the fourth
 contribution. `membership-manifest-gate.test.ts` asserts the result: every
 `term = primaries` manifest row's `gaia_source_id` is in the request.
 
@@ -75,8 +76,9 @@ is the magnitude pull's own
 ([The astrometry comes with it](../membership/magnitude-term/README.md#the-astrometry-comes-with-it)),
 and requesting them all would re-pull rows that file already holds.
 A few thousand are in the request anyway because a contribution names them as a
-candidate — a refused binding, a Stage 2 component, a floor source within 1″
-of a HIP the position witness could bind.
+candidate — a refused binding, a Stage 2 component, a source within 1″ of a
+HIP, which the HIP's position is weighed over
+([The star a HIP names](../membership/positional-witness/README.md#the-star-a-hip-names)).
 
 ## The request is a union, and why that is not a compromise
 
@@ -86,9 +88,9 @@ different sets, so the request is the union of all four:
 | Contribution | Ids | Consumer |
 |---|---|---|
 | `../classic-ids/`' binding-gate candidates | 354,987 | the gate's `phot_g_mean_mag` evidence |
-| `../membership/`' binding-derivation candidates | 377,079, +22,327 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to: the corrected spine's rows both as they stand and with every move the pair rule's Gaia test makes, and every pair-review disposition, applied, so either entry a queued pair can ship on is covered ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)), and every addition item `additionItemCells` enumerates over each arrangement, admitted or not |
-| `../../binaries/`' Stage 2 candidates | 21,737, +12,324 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
-| `binding-review-dispositions.tsv`' `keep_source_id` column | 51, +28 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
+| `../membership/`' binding-derivation candidates | 377,242, +22,487 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to: the corrected spine's rows both as they stand and with every move the pair rule's Gaia test makes, and every pair-review disposition, applied, so either entry a queued pair can ship on is covered ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)), and every addition item `additionItemCells` enumerates over each arrangement, admitted or not; and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
+| `../../binaries/`' Stage 2 candidates | 22,056, +12,294 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
+| `binding-review-dispositions.tsv`' `keep_source_id` column | 49, +27 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
 
 `build:astrometry-request` prints every figure in this table — each
 contribution's own size and its increment over the ones above it — so all four
@@ -181,10 +183,8 @@ silently accepting bindings: the overlay through classic-ID lineage's
 `unweighed-no-pulled-row` invariant, which names each designation and source,
 and the derivation through membership lineage's
 `binding.unweighed-no-pulled-row` invariant, which names each record and
-source ([Invariants](../lineage/invariants/README.md)). Neither fires today. The pull holds 388,982 rows against the request's
-388,984: 2 requested ids have no row, and both are reviewed bindings rather
-than candidates — the two DR2 ids of `data/athyg/stale_gaia_source_ids.tsv` SIMBAD
-holds no DR3 successor for ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).
+source ([Invariants](../lineage/invariants/README.md)). Neither fires today: every
+requested id has a row in the pull.
 HD 2094 B's source, which only the spine's uncorrected TYC reached
 ([Correcting a merge decision](../membership/spine-corrections/README.md#correcting-a-merge-decision)), is not requested and has no row here: it ships as a
 magnitude-term row on the magnitude pull's own astrometry, which is why the

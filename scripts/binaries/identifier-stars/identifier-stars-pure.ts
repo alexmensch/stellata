@@ -23,6 +23,11 @@ export function isApartFrom(mine: NamedByIdentifier | null, theirs: NamedByIdent
   return mine?.claim === 'own' && mine.owner !== theirs?.owner;
 }
 
+/** The pair's two ends answer to one entry: `theirs` copied it, or both are marked its owner. */
+export function sharesEntry(mine: NamedByIdentifier | null, theirs: NamedByIdentifier | null): boolean {
+  return theirs?.claim === 'copied' || (theirs?.claim === 'contested' && theirs.owner === mine?.owner);
+}
+
 /** A row beside whose star each of its identifiers names. */
 export interface IdentifiedByStar {
   readonly gaiaSourceId: string | null;
@@ -76,11 +81,8 @@ type Identifier = (typeof IDENTIFIERS)[number];
 /** Two tokens one star answers to: a letter and its primary line, a compound and a letter in it. */
 export const nameOneStar = (a: string, b: string): boolean => a === b || primaryLine(a, b) || primaryLine(b, a) || compoundContains(a, b);
 
-/** Two stars marked owner of one identifier: `settled` gives it to the more canonical, `contested` to each, for the audit that decides between them. */
-export type DoubleClaims = 'settled' | 'contested';
-
 /** README.md#following-a-copy */
-function traceHoldings(holdings: readonly Holding[], claims: DoubleClaims): (h: Holding) => IdentifierStars {
+function traceHoldings(holdings: readonly Holding[]): (h: Holding) => IdentifierStars {
   const originOf = new Map<string, IdOrigin>();
   /** Per system and value, the most canonical component marked its own. */
   const claimant = new Map<string, string>();
@@ -107,7 +109,7 @@ function traceHoldings(holdings: readonly Holding[], claims: DoubleClaims): (h: 
       if (NAMES_ANOTHER_STAR[origin.how](origin.from, owner)) claim = 'copied';
       owner = origin.from;
     }
-    const first = claims === 'contested' ? undefined : claimant.get(keyOf(id, wdsId, '', held.value));
+    const first = claimant.get(keyOf(id, wdsId, '', held.value));
     return first === undefined || nameOneStar(first, owner) ? { owner, claim } : { owner: first, claim: claim === 'own' ? 'contested' : claim };
   };
   return (h) => ({ gaia: trace('gaia', h), hip: trace('hip', h) });
@@ -135,17 +137,17 @@ export function rowIdentifierStars<R extends IdentifiedRow>(rows: readonly R[]):
     gaia: r.gaiaSourceId === null ? null : { value: r.gaiaSourceId, origin: r.gaiaOrigin },
     hip: r.hip === null ? null : { value: r.hip, origin: r.hipOrigin },
   });
-  const trace = traceHoldings(rows.map(holding), 'settled');
+  const trace = traceHoldings(rows.map(holding));
   return (row) => trace(holding(row));
 }
 
 /** The same for components no row is written for yet. */
 export function componentIdentifierStars(
-  pairs: readonly DecomposedPair[], claims: DoubleClaims,
+  pairs: readonly DecomposedPair[],
 ): (c: ResolvedComponent, pair: DecomposedPair) => IdentifierStars {
   const holding = (c: ResolvedComponent, { tokens }: DecomposedPair): Holding => (
     { wdsId: c.wdsId, token: c.isPrimary ? tokens[0] : canonicalCompLetter(...tokens), gaia: c.gaia, hip: c.hip }
   );
-  const trace = traceHoldings(pairs.flatMap((p) => [holding(p.primary, p), holding(p.secondary, p)]), claims);
+  const trace = traceHoldings(pairs.flatMap((p) => [holding(p.primary, p), holding(p.secondary, p)]));
   return (c, pair) => trace(holding(c, pair));
 }

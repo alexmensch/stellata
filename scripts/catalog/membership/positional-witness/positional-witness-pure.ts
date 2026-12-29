@@ -10,6 +10,7 @@ import type { V70aAstrometry } from '../../gliese-parse-pure';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import type { ObservedPosition, Tycho2Row } from '../../tycho2-parse';
+import { pushTo } from '../../../util/map-buckets-pure';
 
 /** In the 13.5″ → 20.7″ gap of the measured separations (README.md#the-tolerances). */
 export const V70A_WITNESS_TOLERANCE_ARCSEC = 15;
@@ -118,25 +119,24 @@ const AXIS = 2 ** 17;
 const cellOf = (c: number): number => Math.floor(c / CELL_RAD) + CELL_OFFSET;
 const cellKey = (cx: number, cy: number, cz: number): number => (cx * AXIS + cy) * AXIS + cz;
 
-interface Placed {
-  hip: number;
-  u: UnitVector;
+interface Nearby<K> {
+  key: K;
+  separationArcsec: number;
 }
 
-/** A grid over unit vectors, so a query reads its own cell and the 26 around it. */
-export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNear {
+/** `HipsNear` over any keyed positions: a grid over unit vectors, so a query reads its own cell and the 26 around it. */
+function positionsNear<K>(positions: Iterable<readonly [K, HipparcosAstrometry]>): (at: SkyPosition, epoch: number) => Nearby<K>[] {
+  interface Placed { key: K; order: number; u: UnitVector }
   const byEpoch = new Map<number, Map<number, Placed[]>>();
   const gridAt = (epoch: number): Map<number, Placed[]> => {
     const held = byEpoch.get(epoch);
     if (held !== undefined) return held;
     const grid = new Map<number, Placed[]>();
-    for (const [hip, astrometry] of hips) {
+    let order = 0;
+    for (const [key, astrometry] of positions) {
       const { raDeg, decDeg } = hipparcosPositionAt(astrometry, epoch);
       const u = unitVectorFromRaDec(raDeg, decDeg);
-      const key = cellKey(cellOf(u.x), cellOf(u.y), cellOf(u.z));
-      const cell = grid.get(key);
-      if (cell === undefined) grid.set(key, [{ hip, u }]);
-      else cell.push({ hip, u });
+      pushTo(grid, cellKey(cellOf(u.x), cellOf(u.y), cellOf(u.z)), { key, order: order++, u });
     }
     byEpoch.set(epoch, grid);
     return grid;
@@ -147,7 +147,7 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
     const cx = cellOf(u.x);
     const cy = cellOf(u.y);
     const cz = cellOf(u.z);
-    const out: NearHip[] = [];
+    const out: (Nearby<K> & { order: number })[] = [];
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         for (let dz = -1; dz <= 1; dz++) {
@@ -155,20 +155,140 @@ export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNe
           if (cell === undefined) continue;
           for (const entry of cell) {
             const separationArcsec = angularSeparationArcsec(u, entry.u);
-            if (separationArcsec <= HIPPARCOS_FORWARD_TOLERANCE_ARCSEC) out.push({ hip: entry.hip, separationArcsec });
+            if (separationArcsec <= HIPPARCOS_FORWARD_TOLERANCE_ARCSEC) out.push({ key: entry.key, order: entry.order, separationArcsec });
           }
         }
       }
     }
-    return out.length < 2 ? out : out.sort((a, b) => ascending(a.separationArcsec, b.separationArcsec) || a.hip - b.hip);
+    return out.length < 2 ? out : out.sort((a, b) => ascending(a.separationArcsec, b.separationArcsec) || a.order - b.order);
   };
 }
 
-/** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
-export interface SourceAstrometry extends SkyPosition {
+export function hipsNear(hips: ReadonlyMap<number, HipparcosAstrometry>): HipsNear {
+  const near = positionsNear(hips);
+  return (at, epoch) => near(at, epoch).map(({ key, separationArcsec }) => ({ hip: key, separationArcsec }));
+}
+
+/** Every HIP2 row with a proper motion to carry it by, indexed. */
+export function hip2Near(hip2: ReadonlyMap<number, Hip2AstrometryRow>): HipsNear {
+  const carried = new Map<number, HipparcosAstrometry>();
+  for (const [hip, row] of hip2) {
+    const astrometry = hipparcosAstrometry(row);
+    if (astrometry !== null) carried.set(hip, astrometry);
+  }
+  return hipsNear(carried);
+}
+
+/** The nearest candidate decides only at this fraction of the runner-up's distance or less. */
+export const POSITION_RUNNERUP_FACTOR = 0.5;
+
+/** The one Gaia source a HIP's position names: README.md#the-star-a-hip-names. */
+export interface PlacedSource {
+  sourceId: string;
+  separationArcsec: number;
+}
+
+/** `near` must hold every source within HIPPARCOS_FORWARD_TOLERANCE_ARCSEC: README.md#the-star-a-hip-names. */
+export function placedSource(near: readonly PlacedSource[]): PlacedSource | null {
+  const [first, runnerUp] = [...near].sort((a, b) => ascending(a.separationArcsec, b.separationArcsec));
+  if (first === undefined || !hipparcosNamesSource(first.separationArcsec)) return null;
+  return runnerUp === undefined || first.separationArcsec <= POSITION_RUNNERUP_FACTOR * runnerUp.separationArcsec ? first : null;
+}
+
+/** See README.md#the-star-a-hip-names. */
+export function hipsNearSource(near: HipsNear, source: SkyPosition & { refEpoch: number }, motion: SourceMotion | null): NearHip[] {
+  return motion === null
+    ? near(source, source.refEpoch)
+    : near(skyPositionAtEpoch(source, motion, source.refEpoch, HIPPARCOS_EPOCH_JYEAR), HIPPARCOS_EPOCH_JYEAR);
+}
+
+/** A Gaia source as the astrometry pull states it, with or without a proper motion. */
+export interface CandidateSource extends SkyPosition {
   refEpoch: number;
+  pmraMasyr: number | null;
+  pmdecMasyr: number | null;
+}
+
+/** HIP2's position carried on one motion Tycho-2 states for an entry it names the HIP on. */
+interface OtherReading {
+  readonly hip: number;
+  readonly carried: HipparcosAstrometry;
+}
+
+/** Every place a HIP's position is read at: README.md#a-source-with-no-motion. */
+export interface HipReadings {
+  /** On HIP2's own motion. */
+  readonly own: HipsNear;
+  readonly others: readonly OtherReading[];
+  /** The other readings a source with no motion of its own is near. */
+  readonly othersNear: (source: SkyPosition & { refEpoch: number }) => { reading: OtherReading; separationArcsec: number }[];
+}
+
+export function hipReadings(
+  hip2: ReadonlyMap<number, Hip2AstrometryRow>, tycho2: ReadonlyMap<string, Tycho2Row>,
+): HipReadings {
+  const others: OtherReading[] = [];
+  for (const { hip, pmRaMasyr, pmDecMasyr } of tycho2.values()) {
+    const row = hip === null ? undefined : hip2.get(hip);
+    if (hip === null || row === undefined || pmRaMasyr === null || pmDecMasyr === null) continue;
+    others.push({ hip, carried: { raDeg: row.raDeg, decDeg: row.decDeg, pmRaMasyr, pmDeMasyr: pmDecMasyr } });
+  }
+  const near = positionsNear(others.map((o) => [o, o.carried] as const));
+  return {
+    own: hip2Near(hip2),
+    others,
+    othersNear: (source) => near(source, source.refEpoch).map(({ key, separationArcsec }) => ({ reading: key, separationArcsec })),
+  };
+}
+
+/** Whether any reading of any HIP weighs the source, so whether the astrometry pull has to hold it. */
+export function nearAnyReading(readings: HipReadings, source: SkyPosition & { refEpoch: number }, motion: SourceMotion | null): boolean {
+  return hipsNearSource(readings.own, source, motion).length > 0 || (motion === null && readings.othersNear(source).length > 0);
+}
+
+/** Every HIP's placed source; one with no motion of its own only where every other reading names it too. */
+export function placedSources(sources: ReadonlyMap<string, CandidateSource>, readings: HipReadings): Map<number, PlacedSource> {
+  const moving = new Map<number, PlacedSource[]>();
+  const motionless = new Map<number, PlacedSource[]>();
+  const byReading = new Map<OtherReading, PlacedSource[]>();
+  for (const [sourceId, row] of sources) {
+    const motion = motionOfSource(row);
+    for (const { hip, separationArcsec } of hipsNearSource(readings.own, row, motion)) {
+      pushTo(motion === null ? motionless : moving, hip, { sourceId, separationArcsec });
+    }
+    if (motion !== null) continue;
+    for (const { reading, separationArcsec } of readings.othersNear(row)) pushTo(byReading, reading, { sourceId, separationArcsec });
+  }
+  const placed = new Map<number, PlacedSource>();
+  const unmoved = new Map<number, string>();
+  for (const hip of new Set([...moving.keys(), ...motionless.keys()])) {
+    const source = placedSource([...moving.get(hip) ?? [], ...motionless.get(hip) ?? []]);
+    if (source === null) continue;
+    placed.set(hip, source);
+    if (motionless.get(hip)?.some((s) => s.sourceId === source.sourceId)) unmoved.set(hip, source.sourceId);
+  }
+  for (const reading of readings.others) {
+    const named = unmoved.get(reading.hip);
+    if (named === undefined) continue;
+    if (placedSource([...moving.get(reading.hip) ?? [], ...byReading.get(reading) ?? []])?.sourceId !== named) placed.delete(reading.hip);
+  }
+  return placed;
+}
+
+export interface SourceMotion {
   pmRaMasyr: number;
   pmDecMasyr: number;
+}
+
+export const sourceMotion = (pmRaMasyr: number | null, pmDecMasyr: number | null): SourceMotion | null =>
+  pmRaMasyr === null || pmDecMasyr === null ? null : { pmRaMasyr, pmDecMasyr };
+
+export const motionOfSource = ({ pmraMasyr, pmdecMasyr }: Pick<CandidateSource, 'pmraMasyr' | 'pmdecMasyr'>): SourceMotion | null =>
+  sourceMotion(pmraMasyr, pmdecMasyr);
+
+/** A Gaia source's position at its reference epoch, with the proper motion that carries it. */
+export interface SourceAstrometry extends SkyPosition, SourceMotion {
+  refEpoch: number;
 }
 
 /** The source carried back to J1991.25, against HIP2's position there: README.md#a-source-against-its-hip. */

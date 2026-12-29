@@ -5,6 +5,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { isReadable } from '../util/sources/source';
 import { canonicalCompLetter, componentKey, wdsRootOf } from './component-tokens-pure';
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
+import { buildManifestIndex } from './load/manifest-stars-pure';
+import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
 import { readBindableSources } from '../refresh/wide-binaries/bindable-sources';
 import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
@@ -38,11 +40,16 @@ import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
 import { ascending } from '../../src/astro-core/order-pure';
+import { buildStarAssignment } from './resolve/assignment/star-assignment-pure';
 import { holdsAsOwn, primaryLetter } from './resolve/assignment/letters-pure';
 import { addTo, groupBy } from '../util/map-buckets-pure';
 import { readMagnitudeTermSourceIds } from '../catalog/membership/magnitude-term/magnitude-term';
 
 const readRepoFile = (file: string): string => readFileSync(resolve(__dirname, '../..', file), 'utf8');
+
+const HIPS_OFF_THEIR_ASSIGNED_STAR: readonly number[] = [
+  7337, 16376, 23624, 29737, 54844, 73255, 77188, 90075, 90284, 96796,
+];
 
 /** Two q this far apart are not one estimate's scatter. */
 const CLEARLY_APART = 0.1;
@@ -109,6 +116,25 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(weighed.filter((id) => !bindable.has(id)), 'the wide-binaries pull keeps pairs of these').toEqual([]);
   });
 
+  // see /scripts/catalog/membership/binding/README.md#the-star-a-hips-position-names
+  it('pins the HIPs the manifest and the star-to-letter assignment put on different known stars', () => {
+    const assignment = buildStarAssignment(c);
+    const manifestHips = buildManifestIndex(MEMBERSHIP_MANIFEST.rows(readRepoFile(MEMBERSHIP_MANIFEST.file)), {
+      gaiaAstrometry: new Map(), hip2: new Map(), nss: new Map(), tycho2: new Map(),
+    }).hipToGaia;
+    const systemsOf = new Map<number, Set<string>>();
+    for (const x of c.simbadWdsXids.values()) if (x.hip !== null) addTo(systemsOf, x.hip, x.wdsId);
+    for (const p of r.pairs) {
+      for (const side of [p.primary, p.secondary]) if (side.hip !== null) addTo(systemsOf, side.hip.value, side.wdsId);
+    }
+    const split = [...manifestHips].flatMap(([hip, source]) => [...(systemsOf.get(hip) ?? [])].flatMap((wdsId) => {
+      const o = assignment.hipOwner(wdsId, hip);
+      const known = o.kind === 'owned' ? assignment.starOf(wdsId, o.owner.letter) : null;
+      return known === null || known.source === source ? [] : [hip];
+    }));
+    expect([...new Set(split)].sort(ascending)).toEqual(HIPS_OFF_THEIR_ASSIGNED_STAR);
+  });
+
   it('marks no copy of a star its named letter does not hold', () => {
     const sides = r.pairs.flatMap((p) => [p.primary, p.secondary]);
     const bySystem = groupBy(sides, (c) => c.wdsId);
@@ -128,7 +154,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       }
       return [...letters].filter(([, held]) => [...held].some((a) => [...held].some((b) => !holdsAsOwn(a, b)))).map(([star]) => star).sort();
     };
-    expect(owners('gaia')).toEqual(['20315+3347 1863898674120773760']);
+    expect(owners('gaia')).toEqual(['18253+4846 2123486226903432448', '20315+3347 1863898674120773760']);
     expect(owners('hip')).toEqual(['06003-3102 28442', '08554+7048 43820', '11182+3132 55203', '20315+3347 101262']);
   });
 
@@ -258,7 +284,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   it('hears WDS motion agree with the orbits and the decisive gaps it did not decide', () => {
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
-    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1511, optical: 1 });
+    expect(motionUnder('fitting_orbit')).toEqual({ physical: 1510, optical: 1 });
     expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 591 });
   });
 

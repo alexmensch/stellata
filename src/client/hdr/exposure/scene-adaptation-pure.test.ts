@@ -191,7 +191,7 @@ describe('the adaptation contribution table', () => {
       galacticDirection(180, 0),
     );
     const milkyWayBand = surfaceBrightnessLuminance(EXPOSURE, bandAnticentreSb, OMEGA_PX);
-    expect(bandAnticentreSb).toBeCloseTo(22.650, 3);
+    expect(bandAnticentreSb).toBeCloseTo(22.6495, 4);
     expect(thresholdStars).toBeCloseTo(1.04e-4, 5);
     expect(milkyWayBand).toBeCloseTo(6.3558e-4, 5);
     expect(milkyWayBand / thresholdStars).toBeCloseTo(6.14, 2);

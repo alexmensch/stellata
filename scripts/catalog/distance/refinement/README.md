@@ -201,7 +201,7 @@ Constants in `distance-overrides-pure.ts`:
 
 Every row inside the cone writes its verdict, so the cone's candidates are
 the snap plus its three refusals. At `V ≤ 11` it snaps **<!-- count:build-catalog/placement.distance.lmc-kinematic -->168<!-- /count -->**;
-**<!-- count:build-catalog/placement.distance.lmc-refused-pm-outside-gate -->14,439<!-- /count -->** fail the PM tolerance (MW halo / runaway stars whose PMs sit
+**<!-- count:build-catalog/placement.distance.lmc-refused-pm-outside-gate -->14,437<!-- /count -->** fail the PM tolerance (MW halo / runaway stars whose PMs sit
 far from the LMC bulk centroid), **<!-- count:build-catalog/placement.distance.lmc-refused-no-pm -->2<!-- /count -->** carries no PM to test, and the
 own-parallax refusals follow.
 

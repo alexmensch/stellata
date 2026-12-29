@@ -12,6 +12,7 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
+import { motionOfSource, placedSources, type HipReadings } from '../positional-witness/positional-witness-pure';
 
 export function loadHipVMag(): Map<number, PrintedHipValue> {
   return HIP_PHOTOMETRY.read().vmag;
@@ -35,22 +36,23 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
-/** HIP2's J1991.25 positions, Gaia's, and Gaia's HIP cross-match. */
+/** HIP2's J1991.25 positions, Gaia's, Gaia's HIP cross-match, and the source each HIP's position names. */
 export function measuredPositions(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
   hip2: ReadonlyMap<number, Hip2AstrometryRow>,
+  readings: HipReadings,
   hipToSource: ReadonlyMap<number, string>,
 ): MeasuredPositions {
+  const placed = placedSources(gaiaAstrometry, readings);
   return {
+    placed: (hip) => placed.get(hip) ?? null,
     hipparcos: (hip) => hip2.get(hip) ?? null,
     hipCrossMatch: (hip) => hipToSource.get(hip) ?? null,
     gaia: (sourceId) => {
       const row = gaiaAstrometry.get(sourceId);
-      if (row === undefined || row.pmraMasyr === null || row.pmdecMasyr === null) return null;
-      return {
-        raDeg: row.raDeg, decDeg: row.decDeg, refEpoch: row.refEpoch,
-        pmRaMasyr: row.pmraMasyr, pmDecMasyr: row.pmdecMasyr,
-      };
+      const motion = row === undefined ? null : motionOfSource(row);
+      if (row === undefined || motion === null) return null;
+      return { raDeg: row.raDeg, decDeg: row.decDeg, refEpoch: row.refEpoch, ...motion };
     },
   };
 }

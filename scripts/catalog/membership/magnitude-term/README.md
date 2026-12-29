@@ -27,7 +27,9 @@ scripts/catalog/membership/magnitude-term/
                                 on its Gaia DR3 source_id.
   magnitude-selection.ts        The floor's selection, streamed over the
                                 ~220 MB pull, with HIP2 indexed for each HIP's
-                                nearby kept sources (`readFloorSelection`, the
+                                nearby kept sources and every place its position
+                                is read at for the pull rows near one
+                                (`readFloorSelection`, the
                                 one reader the builds and gate tests share).
                                 Reaches no manifest declaration:
                                 build:astrometry-request reads it, and must not
@@ -102,8 +104,8 @@ run's derivation moved.
 and loses precision silently as a float64, so a numeric key merges distinct
 sources without erroring.
 
-Measured 2026-12-25, the union holds 375,401 bound source_ids, 331,718 of them
-in the kept set, so 598,211 rows are the term's own and the union is 973,612
+Measured 2026-12-28, the union holds 375,412 bound source_ids, 331,746 of them
+in the kept set, so 598,183 rows are the term's own and the union is 973,595
 source_ids; the count snapshot holds the term's rows as its
 `admit.magnitude.*` codes. The record total that implies, once promotion and parking
 apply: [The record total the floor implies](#the-record-total-the-floor-implies--measured), below.
@@ -143,13 +145,13 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | term | projected | measured | now |
 |---|---|---|---|
 | `V <= 11` source_ids from the pull | 929,929 | 929,929 | <!-- count:membership-manifest/magnitudeTerm.kept -->929,929<!-- /count --> |
-| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,401 |
-| in both | 327,701 | 327,701 | 331,718 |
-| source_id union | 973,222 | 973,222 | 973,612 |
-| manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,527 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,176<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,820<!-- /count --> synthetic |
-| rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,084<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,223<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->981,030<!-- /count -->** |
+| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,412 |
+| in both | 327,701 | 327,701 | 331,746 |
+| source_id union | 973,222 | 973,222 | 973,595 |
+| manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,516 |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,198<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,808<!-- /count --> synthetic |
+| rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,095<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,991<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -171,8 +173,8 @@ rows reach the record only through a stored same-as edge
 
 | reason | today | at `V <= 11` | now |
 |---|---|---|---|
-| `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,084<!-- /count --> |
-| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,223<!-- /count --> |
+| `no_parallax_published` | 3,423 | 9,032 | <!-- count:build-catalog/placement.park.no-parallax-published -->7,095<!-- /count --> |
+| `refused_no_defensible_parallax` | 975 | 1,027 | <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> |
 | `no_v_magnitude` | 688 | 688 | <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> |
 | `no_position` | 1 | 1 | <!-- count:build-catalog/placement.park.no-position -->0<!-- /count --> |
 
@@ -189,9 +191,9 @@ structure. At the floor the same bins read 113,478 · 298,221 · 482,489, rising
 to the floor with no turnover. The additions land where the 2026-09-14 working
 predicted, 250 pc – 2.5 kpc concentrated toward the plane.
 
-**43,293 of the manifest's bindings sit outside the kept set** — stars fainter
+**43,666 of the manifest's bindings sit outside the kept set** — stars fainter
 than the floor that the classic-ID term keeps deliberately (Proxima, `V ≈
-11.1`), plus the 855 pull rows no transform served that a designation reaches
+11.1`), plus the pull rows no transform served that a designation reaches
 anyway. The floor bounds the magnitude term, never the catalogue.
 
 Reproduce the projection by streaming the pull through `rielloVMagnitude` and
