@@ -270,7 +270,7 @@ queued jobs (150) reached" (`TapQueueFull`). The refusals are intermittent:
 probes seconds apart got 1 answer in 3, then 1 in 6 (2026-12-29). So it is
 retried after 2, 4 and 8 s, then every 10 s (`GAIA`'s
 `queueFullDelaysMs`), and only
-then is ARI asked. Every other transient failure keeps the archive's
+then is ARI asked. The pull logs one line when a query starts waiting. Every other transient failure keeps the archive's
 `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s), counted apart, so refusals before it
 use none of them up. Neither schedule is part of a pull's describe: changing
 one stales no record.

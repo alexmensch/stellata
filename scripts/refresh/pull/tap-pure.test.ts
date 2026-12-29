@@ -37,11 +37,13 @@ function fake(answer: (call: Call) => HttpReply | Error) {
   };
   const reported: string[] = [];
   const sleeps: number[] = [];
+  const logged: string[] = [];
   const client = (archive: TapArchive) => tapClient(archive, {
     ...QUIET_DEPS, transport, report: (s) => reported.push(s), sleep: async (ms) => { sleeps.push(ms); },
+    log: (line) => logged.push(line),
   });
   const syncCalls = () => calls.filter((c) => c.url.endsWith('/sync'));
-  return { calls, syncCalls, reported, sleeps, client };
+  return { calls, syncCalls, reported, sleeps, logged, client };
 }
 
 describe('readCsv', () => {
@@ -164,9 +166,10 @@ describe('tapClient', () => {
     });
 
     it('is ridden out for ten minutes before the next mirror is asked', async () => {
-      const { client, syncCalls, sleeps, reported } = esaAnswers(Array<HttpReply>(1_000).fill(QUEUE_FULL));
+      const { client, syncCalls, sleeps, logged, reported } = esaAnswers(Array<HttpReply>(1_000).fill(QUEUE_FULL));
       await client(GAIA).query({ adql: 'Q' }, 10);
       expect(sleeps).toEqual(QUEUE_DELAYS);
+      expect(logged.filter((line) => line.includes('queue full'))).toEqual(['  ESA-sync queue full: retrying for up to 10 minutes']);
       expect(sleeps.reduce((a, b) => a + b, 0)).toBe(10 * MINUTE_MS + 4_000);
       expect(syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(QUEUE_DELAYS.length + 1);
       expect(reported).toEqual(['ARI-sync']);

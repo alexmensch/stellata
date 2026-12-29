@@ -372,13 +372,22 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 
   const { queueFullDelaysMs = [] } = archive;
+  const queueWaitMs = queueFullDelaysMs.reduce((total, ms) => total + ms, 0);
   const queueFull = (err: unknown): boolean => err instanceof TapQueueFull && queueFullDelaysMs.length > 0;
 
   /** `mirror`'s answer, a full queue waited out on its own delays round the ordinary retries of every other failure. */
-  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
-    () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || queueFull(err)),
-    queueFullDelaysMs, deps.sleep, (err) => !queueFull(err),
-  );
+  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
+    let announced = false;
+    const sleepInQueue = (ms: number): Promise<void> => {
+      if (!announced) deps.log(`  ${mirror.name} queue full: retrying for up to ${Math.round(queueWaitMs / 60_000)} minutes`);
+      announced = true;
+      return deps.sleep(ms);
+    };
+    return withRetry(
+      () => withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || queueFull(err)),
+      queueFullDelaysMs, sleepInQueue, (err) => !queueFull(err),
+    );
+  };
 
   return {
     services: archive.mirrors.map((m) => m.name),
