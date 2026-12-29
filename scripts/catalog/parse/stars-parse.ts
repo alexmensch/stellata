@@ -33,11 +33,10 @@ import {
   directionOnPm,
   type DirectionSources,
 } from '../distance/direction-cascade';
+import { KM_S_TO_PC_YR } from '../distance/velocity';
 import {
-  velocityPcPerYr,
-  KM_S_TO_PC_YR,
-  speedBand,
-} from '../distance/velocity';
+  keptRadialVelocity, resolveProperMotion, spaceVelocity, type ResolvedProperMotion, type SpaceVelocity,
+} from '../distance/space-motion';
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { resolveParallax } from '../distance/parallax/parallax-cascade';
 import type { RecordIdentifiers } from '../lineage/identity/identity-pure';
@@ -51,11 +50,6 @@ import {
   lookupPairMemberParallax,
   type PairMemberParallaxIndex,
 } from '../distance/parallax/pair-member-parallax';
-import { resolvePmRescue } from '../distance/pm-rescue/pm-rescue';
-import {
-  radialTermExceedsCeiling,
-  resolveRadialVelocity,
-} from '../distance/radial-velocity/radial-velocity';
 import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-pure';
 import { GAIA_APSIS } from '../record/gaia-apsis-source';
 import type { BrightnessColour, DustStep, ShippedBrightness } from '../photometry/brightness-colour-lineage-pure';
@@ -78,7 +72,6 @@ import {
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
-import { glieseProperMotion } from '../gliese-astrometry-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -382,17 +375,8 @@ export function rowResolver({
       gl: row.gl,
     };
     const simbadRow = lookupSimbadValues(simbadValues, simbadKeys);
-    const rvRes = resolveRadialVelocity({ gaia: gaiaRow, simbad: simbadRow?.rv ?? null });
-    const resolvedRvKmS = rvRes.via === 'none' ? null : rvRes.value.kmS;
-    // A radial term past the sanity ceiling on its own is rejected here rather
-    // than left to the whole-vector clamp below, which would drop the row's
-    // measured proper motion with it.
-    const rvRejected = radialTermExceedsCeiling(resolvedRvKmS);
-    const rvKmS = rvRejected ? null : resolvedRvKmS;
+    const rv = keptRadialVelocity(gaiaRow, simbadRow);
 
-    const tycho2Row = simbadKeys.tyc !== null
-      ? directions.tycho2.get(simbadKeys.tyc) ?? null
-      : null;
     const key = row.originKey;
     const ids: RecordIdentifiers = { tyc: simbadKeys.tyc, hip, hd: row.hd, gl: simbadKeys.gl, gaiaSourceId };
 
@@ -477,18 +461,10 @@ export function rowResolver({
     // solution — the tangential term re-keys on the record's own designations
     // rather than shipping static. See ../distance/README.md#the-proper-motion-rescue-cascade.
     const origin = plxRes.via === 'curated' ? plxRes.value : null;
-    const pmRescue = origin === null && dirRes.velVia === 'zero'
-      ? resolvePmRescue({
-          tycho2: tycho2Row,
-          cns5: lookupCns5Astrometry(directions.cns5, simbadKeys.gl)?.pm ?? null,
-          gliese: glieseProperMotion(lookupGlieseOwnRow(gliese, simbadKeys.gl)),
-          simbad: simbadRow?.astrometry?.pm ?? null,
-          gaia: gaiaRow,
-        })
-      : null;
-    const { pmRaMasyr, pmDecMasyr } = pmRescue === null
-      ? { pmRaMasyr: dirRes.srcPmraMasyr, pmDecMasyr: dirRes.srcPmdecMasyr }
-      : pmRescue.via === 'none' ? { pmRaMasyr: null, pmDecMasyr: null } : pmRescue.value;
+    const pm: ResolvedProperMotion = origin === null
+      ? resolveProperMotion(dirRes, simbadKeys, gaiaRow, simbadRow, { directions, gliese })
+      : { rescue: null, pmRaMasyr: dirRes.srcPmraMasyr, pmDecMasyr: dirRes.srcPmdecMasyr };
+    const { pmRaMasyr, pmDecMasyr } = pm;
 
     const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
     const refined = plxRes.via === 'curated' ? AT_ORIGIN : refineDistance({
@@ -523,20 +499,9 @@ export function rowResolver({
     // resolved above + the final stack distance + the rv cascade's radial
     // term. The origin is forced to exactly zero so the advance pass leaves the
     // world origin fixed.
-    let vel = origin !== null
-      ? { x: 0, y: 0, z: 0 }
-      : velocityPcPerYr(
-          dirRes.srcRaDeg, dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr, dist, rvKmS,
-        );
-    // Physical sanity: a space velocity past the ceiling is a PM×distance
-    // artifact (spurious PM on a faint distant star). Drop to zero — kept
-    // at J2016.0, the same fall-through as no-PM rows — so it doesn't
-    // streak under the epoch-advance. Above the escape velocity a row is kept
-    // (a proven escaper must survive) but tracked: that band is almost all
-    // PM×distance / bad-RV artifacts.
-    const speedPcYr = Math.hypot(vel.x, vel.y, vel.z);
-    const speed = speedBand(speedPcYr);
-    if (speed === 'clamped') vel = { x: 0, y: 0, z: 0 };
+    const { velocity: vel, speedPcYr, band: speed }: SpaceVelocity = origin !== null
+      ? { velocity: { x: 0, y: 0, z: 0 }, speedPcYr: 0, band: 'bound' }
+      : spaceVelocity(dirRes, pm, rv, dist);
 
     let apsis: CitedValue<ApsisRow> | null = null;
     if (gaiaSourceId) {
@@ -618,10 +583,10 @@ export function rowResolver({
         key,
         parallax: plxRes,
         direction,
-        pmRescue,
+        pmRescue: pm.rescue,
         bailerJones: refined.bailerJones,
         lmc: refined.lmc,
-        rv: rvRejected && rvRes.via !== 'none' ? { kind: 'rejected', rv: rvRes } : { kind: 'kept', rv: rvRes },
+        rv: rv.rejected && rv.resolution.via !== 'none' ? { kind: 'rejected', rv: rv.resolution } : { kind: 'kept', rv: rv.resolution },
         speed,
       },
       brightness: { kind: 'shipped', key, v: vRes, spectral, ci: ciRes, dust },

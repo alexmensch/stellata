@@ -27,6 +27,12 @@ scripts/catalog/distance/
                                   conversion, the sanity ceiling and escape
                                   threshold, and VelocityVia — which
                                   catalogue supplied the PM.
+  space-motion.ts (+ test)        One star's motion from the cascades, in the
+                                  three steps the record walk and a companion's
+                                  mint both take: resolveProperMotion (the
+                                  direction tier's, else pm-rescue/'s),
+                                  keptRadialVelocity (a term past the ceiling
+                                  dropped) and spaceVelocity (the clamp).
   gaia-distrust.ts (+ test)       `gaiaHas5pSolution`, `gaiaRowIs2p`,
                                   `gaia5pUnreliable` (with its RUWE and
                                   ipd_frac_multi_peak thresholds, which the
