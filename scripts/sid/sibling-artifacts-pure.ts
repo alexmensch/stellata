@@ -38,7 +38,7 @@ export const SIBLING_ARTIFACTS = {
     mintCode: allocationAdmissionCode('mint.cloud'),
     rowId: 'clouds',
     lineage: CLOUDS_ALLOCATION_LINEAGE,
-    codes: objectOutcomeCodes(CLOUDS_ALLOCATION_LINEAGE.stage, '2026-11-05'),
+    codes: objectOutcomeCodes(CLOUDS_ALLOCATION_LINEAGE.stage, { resolved: '2026-11-05', minted: '2026-11-05', reinstated: '2026-11-05' }),
   },
   'local-group': {
     ns: LOCAL_GROUP_PARTITION,
@@ -47,7 +47,7 @@ export const SIBLING_ARTIFACTS = {
     mintCode: allocationAdmissionCode('mint.local-group'),
     rowId: 'local-group',
     lineage: LOCAL_GROUP_ALLOCATION_LINEAGE,
-    codes: objectOutcomeCodes(LOCAL_GROUP_ALLOCATION_LINEAGE.stage, '2026-11-05'),
+    codes: objectOutcomeCodes(LOCAL_GROUP_ALLOCATION_LINEAGE.stage, { resolved: '2026-11-05', minted: '2026-11-05', reinstated: '2026-11-05' }),
   },
 } as const satisfies Record<string, SiblingArtifactSpec>;
 

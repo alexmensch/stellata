@@ -109,11 +109,6 @@ function classCodes<P extends string, C extends PrimariesBindingClass>(
   )) as Record<`${P}.${ClassBranch<C>}`, CodeDeclaration<typeof LIVE>>;
 }
 
-const ADDITION_CLASSES_ADDED: Readonly<Record<AdditionBindingClass, IsoDate>> = {
-  crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
-};
-const SPINE_CLASSES_ADDED: Readonly<Record<(typeof SPINE_BINDING_CLASSES)[number], IsoDate>> = { ...ADDITION_CLASSES_ADDED, reviewed: '2026-11-12' };
-
 /** The admission code of a floor source bound only where nothing else did, which `position-named` replaces. */
 function retiredPositionCode<P extends string>(prefix: P, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<Retired>> {
   return {
@@ -612,20 +607,30 @@ function ledCodes<P extends string, O extends string, S extends BindingSource>(
 
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'admit.spine': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS.spine, 'none', retired('2026-11-12')),
-  ...classCodes('admit.spine', SPINE_CLASSES_ADDED, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
+  ...classCodes('admit.spine', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', reviewed: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
   ...retiredPositionCode('admit.spine', ADMIT_DESCRIPTIONS.spine),
   fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
   'admit.hd-link-gap': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', retired('2026-11-12')),
   'admit.hd-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', retired('2026-11-12')),
   'admit.hip-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', retired('2026-11-12')),
   'admit.cns5-census': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', retired('2026-11-12')),
-  ...classCodes('admit.hd-link-gap', ADDITION_CLASSES_ADDED, ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
+  ...classCodes('admit.hd-link-gap', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
   ...retiredPositionCode('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
-  ...classCodes('admit.hd-omitted', ADDITION_CLASSES_ADDED, ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
+  ...classCodes('admit.hd-omitted', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
   ...retiredPositionCode('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
-  ...classCodes('admit.hip-omitted', ADDITION_CLASSES_ADDED, ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
+  ...classCodes('admit.hip-omitted', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
   ...retiredPositionCode('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
-  ...classCodes('admit.cns5-census', ADDITION_CLASSES_ADDED, ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
+  ...classCodes('admit.cns5-census', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
   ...retiredPositionCode('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
   component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
   'admit.magnitude': outcomeCode('2026-10-29', ADMIT_MAGNITUDE, 'none', retired('2026-11-12')),

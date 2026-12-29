@@ -12,18 +12,20 @@ import { ALLOCATION_LINEAGE } from '../../src/catalog-format/pipeline-outputs/li
 
 export const ALLOCATION_LINEAGE_BUDGET = { gzipBytes: 19_300_000, writeMs: 28_000 };
 
-const objectOutcomes = (added: IsoDate) => ({
-  resolved: outcomeCode(added, 'The object\'s same-as class reaches one SID in service, which it keeps.'),
-  minted: outcomeCode(added, 'The object\'s same-as class reaches no ledger row, so it takes the next SID under its canonical key.'),
-  reinstated: outcomeCode(added, 'The object\'s same-as class reaches only one retired SID, which returns to service.'),
-});
+type ObjectBranch = 'resolved' | 'minted' | 'reinstated';
+type ObjectOutcomeDates = Readonly<Record<ObjectBranch, IsoDate>>;
 
-type ObjectBranch = keyof ReturnType<typeof objectOutcomes>;
+const objectOutcomes = (added: ObjectOutcomeDates) => ({
+  resolved: outcomeCode(added.resolved, 'The object\'s same-as class reaches one SID in service, which it keeps.'),
+  minted: outcomeCode(added.minted, 'The object\'s same-as class reaches no ledger row, so it takes the next SID under its canonical key.'),
+  reinstated: outcomeCode(added.reinstated, 'The object\'s same-as class reaches only one retired SID, which returns to service.'),
+}) satisfies Record<ObjectBranch, unknown>;
+
 export type ObjectOutcomeCodes = StageCodes<ObjectBranch>;
 
 
 /** A stage that allocates objects and settles no orphan: its object outcomes' codes. */
-export function objectOutcomeCodes(stage: string, added: IsoDate): ObjectOutcomeCodes {
+export function objectOutcomeCodes(stage: string, added: ObjectOutcomeDates): ObjectOutcomeCodes {
   return stageCodes(stage, objectOutcomes(added));
 }
 
@@ -35,7 +37,7 @@ const ADMISSIONS = {
 };
 
 export const ALLOCATION_CODES = stageCodes(ALLOCATION_LINEAGE.stage, {
-  ...objectOutcomes('2026-11-01'),
+  ...objectOutcomes({ resolved: '2026-11-01', minted: '2026-11-01', reinstated: '2026-11-01' }),
   merged: outcomeCode('2026-11-01', 'A SID no object keeps any more merges into the SID of the record its upstream decision names.', 'merge'),
   'merged.same-class': outcomeCode('2026-11-08', 'One record now carries the keys of two SIDs in service and no stage decided the merge, so the same-as class is the decision: the SID that loses the canonical-key ladder merges into the one that wins.', 'merge'),
   retired: outcomeCode('2026-11-01', 'A SID no object keeps any more leaves service under its upstream decision\'s code.', 'retire'),

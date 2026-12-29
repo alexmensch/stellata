@@ -2,7 +2,7 @@
 
 import { paramsOf, stageLines, type LineageLine, type LineageParams, type LineageRow, stageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type LIVE, type StageCounts, withParams,
+  exactDates, outcomeCode, refusalCode, retired, stageCodes, type CodeDeclaration, type LIVE, type StageCounts, withParams,
 } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
@@ -48,11 +48,6 @@ const BORROWED: Record<BorrowReason, string> = {
 };
 const BORROW_REASONS = Object.keys(BORROWED) as BorrowReason[];
 
-const TIERS_ADDED: Readonly<Record<NameTier, IsoDate>> = {
-  override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11', bayer_latin: '2026-11-11',
-  gould: '2026-11-11', gcvs: '2026-11-11', catalogue: '2026-11-11',
-};
-
 /** One live code per tier under `prefix`, the label's tier named in each description. */
 function perTier<P extends string>(
   prefix: P, added: Readonly<Record<NameTier, IsoDate>>, description: string, whose: string, tiers: readonly NameTier[] = NAME_TIERS,
@@ -64,13 +59,25 @@ function perTier<P extends string>(
 
 export const NAMING_CODES = stageCodes(NAMING_LINEAGE.stage, {
   'name.own': outcomeCode('2026-11-06', `${OWN}.`, 'none', retired('2026-11-11')),
-  ...perTier('name.own', TIERS_ADDED, OWN, 'its'),
+  ...perTier('name.own', {
+    override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11',
+    bayer_latin: '2026-11-11', gould: '2026-11-11', gcvs: '2026-11-11', catalogue: '2026-11-11',
+  }, OWN, 'its'),
   'name.borrowed.no-own-designation': outcomeCode('2026-11-06', `${BORROWED['no-own-designation']}.`, 'none', retired('2026-11-11')),
-  ...perTier('name.borrowed.no-own-designation', TIERS_ADDED, BORROWED['no-own-designation'], 'the anchor\'s', BORROWABLE_TIERS['no-own-designation']),
+  ...perTier('name.borrowed.no-own-designation', {
+    override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11',
+    bayer_latin: '2026-11-11', gould: '2026-11-11', gcvs: '2026-11-11', catalogue: '2026-11-11',
+  }, BORROWED['no-own-designation'], 'the anchor\'s', BORROWABLE_TIERS['no-own-designation']),
   'name.borrowed.system-designation': outcomeCode('2026-11-06', `${BORROWED['system-designation']}.`, 'none', retired('2026-11-11')),
-  ...perTier('name.borrowed.system-designation', TIERS_ADDED, BORROWED['system-designation'], 'the anchor\'s', BORROWABLE_TIERS['system-designation']),
+  ...perTier('name.borrowed.system-designation', {
+    override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11',
+    bayer_latin: '2026-11-11', gould: '2026-11-11', gcvs: '2026-11-11', catalogue: '2026-11-11',
+  }, BORROWED['system-designation'], 'the anchor\'s', BORROWABLE_TIERS['system-designation']),
   'name.borrowed.outranked-identifier': outcomeCode('2026-11-06', `${BORROWED['outranked-identifier']}.`, 'none', retired('2026-11-11')),
-  ...perTier('name.borrowed.outranked-identifier', TIERS_ADDED, BORROWED['outranked-identifier'], 'the anchor\'s', BORROWABLE_TIERS['outranked-identifier']),
+  ...perTier('name.borrowed.outranked-identifier', exactDates(BORROWABLE_TIERS['outranked-identifier'], {
+    override: '2026-11-11', iau: '2026-11-11', eponym: '2026-11-11', bayer: '2026-11-11', flamsteed: '2026-11-11',
+    bayer_latin: '2026-11-11', gould: '2026-11-11', gcvs: '2026-11-11',
+  }), BORROWED['outranked-identifier'], 'the anchor\'s', BORROWABLE_TIERS['outranked-identifier']),
   'name.unlabelled': outcomeCode('2026-11-06', 'The record carries nothing the ladder renders and has no anchor to borrow from, so the runtime displays its Gaia DR3 or SID fallback.'),
   'name.lower-tier': refusalCode('2026-11-06', 'A designation the record carries, refused because a higher tier of the ladder supplied its label.'),
   'name.borrowed-over': refusalCode('2026-11-06', 'A designation the record carries, refused because it displays its system anchor\'s base instead.'),
