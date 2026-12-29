@@ -97,7 +97,8 @@ scripts/binaries/
                                   4 GiB default heap.
   build-binaries-inputs-fixture   Test-only: BUILD_BINARIES_INPUTS, every
     .ts                           committed input a full run reads, which
-                                  both suites skip without.
+                                  both suites skip without, and
+                                  FULL_RUN_TIMEOUT_MS, their time limit.
   binaries-outputs.ts             BINARIES_LINEAGE, the lineage stages it
                                   writes, and BINARIES_OUTPUTS, its
                                   declaration, derived from that list.

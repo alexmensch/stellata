@@ -12,7 +12,7 @@ import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
 import { runStages, type StageResults } from './build-binaries';
-import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
+import { BUILD_BINARIES_INPUTS, FULL_RUN_TIMEOUT_MS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -76,7 +76,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
     mark('evidence');
     process.stderr.write(`HOOKTIME total ${((performance.now() - t0) / 1000).toFixed(1)} s\n`);
-  }, 600_000);
+  }, FULL_RUN_TIMEOUT_MS);
 
   it('logs Stage 1 with no input-drift warning', () => {
     expect(log.length).toBeGreaterThan(0);
