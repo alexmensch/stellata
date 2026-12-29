@@ -31,10 +31,7 @@ import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { LMC_DISTANCE_PC } from '../catalog/distance/refinement/distance-overrides-pure';
-import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
-import { lightKeys, loadComponentLight } from './components/component-light';
-import { pairMasses } from './masses/pair-masses';
 import { fold } from '../util/counts/tally-pure';
 import type { Stage6Result } from './multiples/attach-multiples';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
@@ -76,10 +73,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const mark = (what: string): void => { const n = performance.now(); if (n - last > 300) process.stderr.write(`HOOKTIME ${((n - last) / 1000).toFixed(1)} s, gc so far ${(gc / 1000).toFixed(1)} s, to: ${what.slice(0, 70)}\n`); last = n; };
     results = await runStages((line) => { log.push(line); mark(line); });
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
-    const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
-    evidence = [...stage5Evidence(s3, s4, results.systemReads, {
-      indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
-    })];
+    evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
     mark('evidence');
     process.stderr.write(`HOOKTIME total ${((performance.now() - t0) / 1000).toFixed(1)} s\n`);
   }, 600_000);

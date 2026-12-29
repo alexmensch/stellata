@@ -59,6 +59,7 @@ export interface StageResults {
   readonly placement: SystemPlacement;
   /** What Stage 5 judged each pair at. */
   readonly systemReads: SystemReads;
+  readonly opticalReads: Stage5Reads;
   readonly multiples: Stage6Result;
 }
 
@@ -84,7 +85,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   for (const line of stage5Report(optical)) log(line);
   const multiples = attachStage6(astrometry, orbits, optical, placement, { indices, simbadWdsXids: reference.simbadWdsXids, bailerJones });
   for (const line of stage6Report(multiples)) log(line);
-  return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, multiples };
+  return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, opticalReads, multiples };
 }
 
 const log = (line: string): void => console.log(`[build-binaries] ${line}`);
