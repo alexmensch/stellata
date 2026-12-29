@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitsBytes } from './fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
-  CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, parseRetryAfter, queryStatus, readCsv, tapClient, textReply,
+  CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, RETRY_SPREAD, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, parseRetryAfter, queryStatus, readCsv, spreadWait, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -88,6 +88,11 @@ describe('parseRetryAfter', () => {
     expect(parseRetryAfter(null, NOW)).toBeUndefined();
     expect(parseRetryAfter('soon', NOW)).toBeUndefined();
   });
+});
+
+it('spreadWait lengthens a wait by up to a fifth, and never shortens it', () => {
+  expect(RETRY_SPREAD).toBe(0.2);
+  expect([0, 0.5, 1].map((random) => spreadWait(120_000, random))).toEqual([120_000, 132_000, 144_000]);
 });
 
 describe('tapClient', () => {

@@ -324,6 +324,12 @@ const fatal = (err: unknown): boolean => err instanceof TapRefused || err instan
 const totalMs = (delaysMs: readonly number[]): number => delaysMs.reduce((total, ms) => total + ms, 0);
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
+/** The most a wait is lengthened by, as a share of it: README.md#how-often-a-service-is-asked. */
+export const RETRY_SPREAD = 0.2;
+
+/** `ms` lengthened by `random` (0 to 1) of the spread; never shortened, so no service is asked sooner than it said. */
+export const spreadWait = (ms: number, random: number): number => ms * (1 + RETRY_SPREAD * random);
+
 /** The longest a service's `Retry-After` stretches one call's waits to in all: README.md#how-often-a-service-is-asked. */
 export const LONGEST_ASKED_WAIT_MS = 600_000;
 

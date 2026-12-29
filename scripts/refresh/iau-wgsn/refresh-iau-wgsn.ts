@@ -1,9 +1,8 @@
 // refresh:iau-wgsn — the IAU WGSN naked-eye catalogue and faint approved names, fetched over plain HTTP and committed verbatim. See README.md.
 
-import { setTimeout as sleep } from 'node:timers/promises';
-
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
+import { retrySleep } from '../pull/pull';
 import { TapTransient, parseRetryAfter, withRetry } from '../pull/tap-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
@@ -21,7 +20,7 @@ async function fetchText(url: string): Promise<string> {
       throw new TapTransient(`${url}: ${err instanceof Error ? err.message : String(err)}`);
     }
     return fetchedText(url, response.status, await response.arrayBuffer(), parseRetryAfter(response.headers.get('retry-after'), Date.now()));
-  }, RETRY_DELAYS_MS, (ms) => sleep(ms));
+  }, RETRY_DELAYS_MS, retrySleep);
 }
 
 export const describe = (): PullDescription => describeWgsn();

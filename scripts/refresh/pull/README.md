@@ -327,6 +327,12 @@ behind ESA, so a query both refuse ends the pull, and each restart asks ARI
 again: on 2026-12-29 it refused all five tries of every query it was sent, 11
 queries in three hours. Two tries span the time the five did.
 
+**Every wait is lengthened by a random 0 to 20 %** (`RETRY_SPREAD`, in
+`retrySleep`), so pulls refused at the same moment do not ask again at the
+same moment. The 120 s pauses spread over 24 s, and the ten-minute wait for
+ESA takes ten to twelve. A wait is never shortened: a service is asked no
+sooner than its schedule or its `Retry-After` says.
+
 **A `Retry-After` header is honoured.** A refusal that states one, in seconds
 or as a date, is waited out for that long when it is longer than the
 schedule's own delay (`withRetry`, from `HttpReply.retryAfterMs`), on every
