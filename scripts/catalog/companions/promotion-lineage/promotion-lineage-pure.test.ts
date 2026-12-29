@@ -8,15 +8,19 @@ import {
 } from '../../lineage/lineage-row-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../../lineage/count-block-fixture';
 import { makeStar } from '../../parse/star-fixture';
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { TYCHO2 } from '../../tycho2-source';
 import type { RadiusResolution } from '../../../../src/catalog-format/spectral/physical-radius';
 import type {
   LitBrightness, PromotedRow, PromotionStats, RecordRewrite, RowOutcome,
 } from '../promotion-outcome';
 import { multiplesRow } from '../multiples-fixture';
 import {
-  decisionRows, PROMOTION_CODES, PROMOTION_INVARIANTS, promotionDecision, promotionLineage, promotionOriginKey, promotionSummary, rewriteRows,
+  decisionRows, PROMOTION_CODES, PROMOTION_INVARIANTS, promotionDecision, promotionLineage, promotionOriginKey, promotionSummary, ownMotionRows, rewriteRows, stillMemberRow,
 } from './promotion-lineage-pure';
 import { enterPhase } from '../../record/record-phase';
+
+const NO_MOTIONS = { own: new Map(), still: [] };
 
 const row = multiplesRow({ systemId: '22266-1645-AB', comp: 'B' });
 const rowOnOwnSource = multiplesRow({ systemId: '22266-1645-AB', comp: 'B', gaiaSourceId: '2595284016771502080' });
@@ -69,6 +73,25 @@ describe('promotionDecision', () => {
       ['promotion.pair-anchor.own-star'],
     ]);
     expect(() => stageLineageText(PROMOTION_CODES, sortLineageLines(LINES))).not.toThrow();
+  });
+
+  it('names a mint on its own motion, and what each member with none was lent', () => {
+    const refs = [sourceRowRef(TYCHO2, '1-1-1'), sourceRowRef(TYCHO2, '1-1-1')];
+    const cited = { motion: makeStar().motion, via: 'tycho2_pm' as const, evidence: refs };
+    expect(ownMotionRows({ originKey: 'spine:7', motion: cited.motion }, cited).map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
+      ['spine:7', 'promotion.motion.own', '{"via":"tycho2_pm"}', ['i259:1-1-1']],
+    ]);
+    expect(ownMotionRows({ originKey: 'spine:7', motion: makeStar().motion }, cited)).toEqual([]);
+    const star = makeStar({ originKey: 'spine:8' });
+    const other = makeStar({ originKey: 'spine:9' });
+    expect([
+      stillMemberRow({ kind: 'lent', star, from: other }), stillMemberRow({ kind: 'none-moves', star }),
+      stillMemberRow({ kind: 'beyond-tidal-limit', star, nearest: other }),
+    ].map((r) => [r.key, r.code, r.evidence])).toEqual([
+      ['spine:8', 'promotion.motion.lent', ['spine:9']],
+      ['spine:8', 'promotion.motion.unlent.none-moves', []],
+      ['spine:8', 'promotion.motion.unlent.beyond-tidal-limit', ['spine:9']],
+    ]);
   });
 
   it('writes a no-light mint\'s one brightness facet, and no colour or dust row', () => {
@@ -203,7 +226,7 @@ describe('promotionLineage identity', () => {
       promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false }),
       promoted({ kind: 'adopted', idx: 0, via: 'earlier-mint' }),
       promoted({ kind: 'pair-anchor', ownStar: true }),
-    ], enterPhase('promoted', stars), new Set(), new Map());
+    ], enterPhase('promoted', stars), new Set(), new Map(), NO_MOTIONS);
     expect(identity).toEqual([{
       key: 'multiples:22266-1645-AB/B', tyc: '', hip: '', hd: '', gl: '',
       gaia_source_id: '2595463996992115840',
@@ -216,7 +239,7 @@ describe('promotionLineage identity', () => {
     const { identity } = promotionLineage([
       { row: standalone, via: 'unpaired', outcome: { kind: 'unpaired' }, anchor: null, systemAnchor: null, synthKey: 'synth-19082+3829-C' },
       promoted({ kind: 'dropped', reason: 'no-absmag' }),
-    ], enterPhase('promoted', stars), new Set(['synth:22266-1645-B']), new Map());
+    ], enterPhase('promoted', stars), new Set(['synth:22266-1645-B']), new Map(), NO_MOTIONS);
     expect(identity).toEqual([
       {
         key: 'multiples:19082+3829-_C/C', tyc: '', hip: '42', hd: '', gl: '',
@@ -234,7 +257,7 @@ describe('promotionLineage identity', () => {
       }),
       promoted({ kind: 'pair-anchor', ownStar: true }, { row: multiplesRow({ systemId: '22266-1645-AD', comp: 'A' }), synthKey: 'synth-22266-1645-A' }),
       promoted({ kind: 'pair-anchor', ownStar: false }, { row: multiplesRow({ systemId: '22266-1645-AE', comp: 'A' }), synthKey: 'synth-22266-1645-Ax' }),
-    ], enterPhase('promoted', stars), new Set(), new Map());
+    ], enterPhase('promoted', stars), new Set(), new Map(), NO_MOTIONS);
     expect(identity.map((r) => [r.key, r.designations])).toEqual([
       ['multiples:22266-1645-AB/B', ['synth:22266-1645-B']],
       ['multiples:22266-1645-AC/C', ['synth:22266-1645-C']],
@@ -246,7 +269,7 @@ describe('promotionLineage identity', () => {
     const keyed = makeStar({ originKey: 'multiples:22266-1645-AB/B', hip: null, gaiaSourceId: '2595463996992115840', syntheticId: null });
     const { identity } = promotionLineage([
       promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
-    ], enterPhase('promoted', [keyed]), new Set(), new Map());
+    ], enterPhase('promoted', [keyed]), new Set(), new Map(), NO_MOTIONS);
     expect(identity.map((r) => r.designations)).toEqual([['gaia_dr3:2595463996992115840', 'synth:22266-1645-B']]);
   });
 
@@ -255,7 +278,7 @@ describe('promotionLineage identity', () => {
     const { mintSynth } = promotionLineage([
       promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
       promoted({ kind: 'dropped', reason: 'no-absmag' }, { synthKey: 'synth-22266-1645-C' }),
-    ], enterPhase('promoted', [keyed]), new Set(), new Map());
+    ], enterPhase('promoted', [keyed]), new Set(), new Map(), NO_MOTIONS);
     expect([...mintSynth]).toEqual([['multiples:22266-1645-AB/B', 'synth:22266-1645-B']]);
   });
 
@@ -269,7 +292,7 @@ describe('promotionLineage identity', () => {
       unpaired('A', { hip: 104066 }),
       unpaired('B', { gaiaSourceId: '2595463996992115840' }),
       unpaired('C', { hip: 104066, gaiaSourceId: '77' }),
-    ], enterPhase('promoted', stars), new Set(['hip:104066', 'synth:21050+1243-A', 'synth:21050+1243-B']), new Map());
+    ], enterPhase('promoted', stars), new Set(['hip:104066', 'synth:21050+1243-A', 'synth:21050+1243-B']), new Map(), NO_MOTIONS);
     expect(identity.map((r) => [r.key, r.hip, r.gaia_source_id, r.designations])).toEqual([
       ['multiples:22266-1645-AB/B', '', '2595463996992115840', ['synth:22266-1645-B', 'gaia_dr3:2595463996992115840']],
       ['multiples:21050+1243-_X/C', '', '77', ['synth:21050+1243-C', 'gaia_dr3:77']],
@@ -323,7 +346,7 @@ describe('rewriteRows', () => {
     const { lineage } = promotionLineage([], enterPhase('promoted', [star]), new Set(), new Map([[star, {
       sizing: { pass: 'recurated', radius: classTeff },
       brightness: [{ pass: 'recurated', source: 'spectral', absmag: 5, av: 0, ci: 'spectral_derived' }],
-    }]]));
+    }]]), NO_MOTIONS);
     expect(lineage.map((r) => r.code)).toEqual(['promotion.size.recurated', 'promotion.existing.recurated.spectral']);
     const lines = sortLineageLines(lineage.map((r) => stageLineageLine(PROMOTION_CODES, r)));
     expect(() => stageLineageText(PROMOTION_CODES, lines)).not.toThrow();
@@ -332,7 +355,7 @@ describe('rewriteRows', () => {
 
 describe('PROMOTION_INVARIANTS', () => {
   const violations = (lines: LineageLine[]) => invariantViolations(PROMOTION_INVARIANTS, lines);
-  const [, bridged] = violations([]).map((v) => v.stale.map((s) => s.name));
+  const [, bridged, , unlent] = violations([]).map((v) => v.stale.map((s) => s.name));
   const rowAt = (key: string) => {
     const [systemId, comp] = key.slice(`${MULTIPLES_ROW_KEY.id}:`.length).split('/');
     return multiplesRow({ systemId, comp });
@@ -342,25 +365,32 @@ describe('PROMOTION_INVARIANTS', () => {
   const anchorIsComponent: RowOutcome = { kind: 'dropped', reason: 'anchor-is-component', idx: 7 };
   const sameasBridge: RowOutcome = { kind: 'adopted', idx: 3, via: 'sameas-bridge', desigConFromAnchor: false, recurated: null };
 
-  it('excepts the 6 same-as bridged rows by row key, and nothing else', () => {
+  const mover = makeStar({ originKey: 'spine:9' });
+  const unlentLines = (keys: readonly string[]) => keys.map((originKey) => (
+    stageLineageLine(PROMOTION_CODES, stillMemberRow({ kind: 'beyond-tidal-limit', star: makeStar({ originKey }), nearest: mover }))
+  ));
+
+  it('excepts the 6 same-as bridged rows and the 8 unlent records by key, and nothing else', () => {
     expect(bridged).toHaveLength(6);
-    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule', 'rule']);
+    expect(unlent).toHaveLength(8);
+    expect(PROMOTION_INVARIANTS.map((v) => v.exceptions.kind)).toEqual(['rule', 'named', 'rule', 'named', 'rule']);
   });
 
   it('holds over exactly the named rows', () => {
-    const lines = linesOf(bridged, sameasBridge);
-    expect(violations(lines).map(invariantCheck).map((c) => c.kind)).toEqual(['pass', 'pass', 'pass', 'pass']);
+    const lines = [...linesOf(bridged, sameasBridge), ...unlentLines(unlent)];
+    expect(violations(lines).map(invariantCheck).map((c) => c.kind)).toEqual(['pass', 'pass', 'pass', 'pass', 'pass']);
   });
 
-  it('names every row onto its anchor\'s own record, every anchor-collocated mint and every adoption through a copied id', () => {
+  it('names every row onto its anchor\'s own record, every anchor-collocated mint, every unlent member and every adoption through a copied id', () => {
     const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
       ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
       ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
       ...linesOf(['multiples:00003+0003-BC/C'], { kind: 'adopted', idx: 3, via: 'own-id', desigConFromAnchor: false, recurated: null }),
+      ...unlentLines([...unlent, 'spine:4']),
     ];
     expect(violations(lines).map((v) => v.rows.map((r) => r.key))).toEqual([
-      ['multiples:00001+0001-AB/B'], [], ['multiples:00002+0002-AB/B'],
+      ['multiples:00001+0001-AB/B'], [], ['multiples:00002+0002-AB/B'], ['spine:4'],
       ['multiples:00003+0003-BC/C'],
     ]);
   });

@@ -228,16 +228,13 @@ at `primary + baseDiffPc + ΔR(t)` from the **elements alone** (never
 advance regardless of the members' baked velocities — orbital motion stays
 owned by this Kepler layer with no double-counting. The velocity coherence
 therefore matters only for **Tier-3 static** companions (skipped here): they
-ride their baked velocity directly, so a promoted companion with no own PM
-inherits its primary's systemic velocity at build time
-(`scripts/catalog/companions/companion-promotion.ts`) or it would freeze at `v=0` and
-shear from a drifting primary. Full systemic coherence for *every*
-binaries.bin pair — keyed on this file's authoritative resolved pairing
-(`planRecords`, `/scripts/binaries/runtime-binaries-pure.ts`) — is deferred
-to `stellata-zau1`; until it
-lands, the ~950 divergent-velocity Tier-3 wide pairs shear up to tens of
-arcminutes at the scrub-range extremes ([Current-epoch star](/docs/science-catalog-ingestion.md#current-epoch-star-positions--space-motion-propagation-to-t)
-positions).
+ride their baked velocity directly, so the build gives any system member with no
+motion of its own its system's
+([System motion](/scripts/catalog/companions/post-passes/README.md#system-motion)).
+A Tier-3 pair whose members both measured one keeps both and shears under a deep
+scrub, by up to degrees for the worst
+([Current-epoch star positions](/docs/science-catalog-ingestion.md#current-epoch-star-positions--space-motion-propagation-to-t));
+one shared velocity for those is `stellata-zau1`.
 
 ### Focal-frame ride
 

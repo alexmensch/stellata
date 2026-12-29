@@ -13,7 +13,7 @@ import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
 import { runStages, type StageResults } from './build-binaries';
-import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
+import { BUILD_BINARIES_INPUTS, FULL_RUN_TIMEOUT_MS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -25,17 +25,14 @@ import { resolveCounts, resolveLineageLines } from './resolve/resolve-lineage-pu
 import { astrometryCounts, astrometryLineageLines } from './astrometry/astrometry-lineage-pure';
 import { orbitsCounts, orbitsLineageLines } from './orbits/orbits-lineage-pure';
 import type { ReferenceCatalogs } from './load/reference-catalogs';
-import type { Stage4Result } from './orbits/attach-orbits';
-import { stage5Evidence, type Stage5Result } from './optical/attach-optical';
+import { attachStage4, type Stage4Result } from './orbits/attach-orbits';
+import { attachStage5, stage5Evidence, type Stage5Result } from './optical/attach-optical';
 import { radialVelocityTestimony, weighsVelocities } from './optical/radial-velocity-pure';
 import { motionTestimony } from './optical/baseline-motion-pure';
 import type { Answer, PairEvidence } from './optical/evidence-pure';
 import { DECISIVE_GAP_SIGMA, disturbedGapTestimony, ownParallaxGap, parallaxGapTestimony, placedParallaxGap, separationExceedsLimit, RADIAL_SEPARATION_SIGMA } from './optical/separation-pure';
 import { LMC_DISTANCE_PC } from '../catalog/distance/refinement/distance-overrides-pure';
-import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
-import { lightKeys, loadComponentLight } from './components/component-light';
-import { pairMasses } from './masses/pair-masses';
 import { fold } from '../util/counts/tally-pure';
 import type { Stage6Result } from './multiples/attach-multiples';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
@@ -78,11 +75,14 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
   beforeAll(async () => {
     results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
-    const light = loadComponentLight(lightKeys(s3.pairs, c.simbadWdsXids.values(), c.indices), c.indices.values);
-    evidence = [...stage5Evidence(s3, s4, results.systemReads, {
-      indices: c.indices, masses: pairMasses(s3.pairs, { ...c.indices, light }), rejections: c.opticalPairRejections, wideBinaries: WIDE_BINARIES.read(),
-    })];
-  }, 120_000);
+    evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
+  }, FULL_RUN_TIMEOUT_MS);
+
+  it('returns the orbits and verdicts every pair gets at the settled placement, no system left on an older one', () => {
+    const orbits = attachStage4(s3, c, results.placement);
+    expect(orbits.decisions).toEqual(s4.decisions);
+    expect(attachStage5(s3, orbits, results.systemReads, results.opticalReads).optical).toEqual(s5.optical);
+  });
 
   it('logs Stage 1 with no input-drift warning', () => {
     expect(log.length).toBeGreaterThan(0);
