@@ -29,6 +29,7 @@ import {
   hipparcosNamesSource,
   hipparcosSeparationFromSource,
   type NearSource,
+  type PlacedSource,
 } from '../positional-witness/positional-witness-pure';
 
 /** Precedence order: the record's own TYC through the Tycho-2 best-neighbour
@@ -158,18 +159,21 @@ export interface RejectedCandidate extends RankedCandidate {
   reason: GateReason;
 }
 
-/** Which witness bound a winner every candidate had refused, or a row with none: README.md#both-gates-weigh-every-candidate,
+/** What bound a winner precedence did not: the HIP's position over it (README.md#the-star-a-hips-position-names), or the
+ *  witness of a row nothing bound: README.md#both-gates-weigh-every-candidate,
  *  README.md#identity-outranks-a-blended-magnitude, README.md#the-position-witness. */
-export type Rescue = 'component' | 'identity' | 'position';
+export type BoundBy = 'placement' | 'component' | 'identity' | 'position';
 
 export interface DerivedBinding {
   sourceId: string | null;
   via: BindingSource[];
   binding: DerivedBindingClass;
-  rescue: Rescue | null;
+  boundBy: BoundBy | null;
   /** The identity witness, where it named a refused candidate: the winner when its position
    *  confirms it, else the row is queued (`isUnconfirmed`). */
   identity: IdentityWitness | null;
+  /** The source the HIP's position names, where there is one. */
+  placement: Placement | null;
   /** The position witness, where it bound the row. */
   position: BoundPosition | null;
   /** The winner, where it passed only as the HIP's measured star (`GateRow.measured`). */
@@ -195,6 +199,8 @@ export interface RowGateEvidence extends GateRow {
   tycWitness: string | null;
   /** Null where SIMBAD files the row's HIP under no source or under two. */
   identity: IdentityWitness | null;
+  /** Null where the HIP's position names no source, or more than one. */
+  placed: PlacedSource | null;
   /** Null where no floor source the sibling arm passes lies within a second of arc of the HIP. */
   position: PositionWitness | null;
   evidence: BindingEvidence;
@@ -209,7 +215,17 @@ export interface IdentityWitness {
   vMag: number | null;
 }
 
-/** README.md#the-position-witness: the brightest floor source near the HIP, and how many others were. */
+/** README.md#the-star-a-hips-position-names. */
+export interface Placement extends PlacedSource {
+  gMag: number | null;
+  vMag: number | null;
+  /** Precedence's own choice, where it is another source. */
+  over: string | null;
+  /** The gate that keeps the row off the source. */
+  refused: GateReason | null;
+}
+
+/** README.md#the-position-witness: the floor source the witness takes, and how many others were near. */
 export interface PositionWitness extends NearSource {
   others: number;
   vMag: number | null;
@@ -230,10 +246,12 @@ export interface PositionEvidence extends MeasuredPositions {
 /** README.md#the-position-witness. */
 export function positionWitness(
   row: SiblingRow, near: readonly NearSource[], wdsXids: BindingEvidence['wdsXids'], vMag: number | null,
+  placed: PlacedSource | null,
 ): PositionWitness | null {
+  const isPlaced = (s: NearSource): number => (s.sourceId === placed?.sourceId ? 1 : 0);
   const passing = near
     .filter((s) => siblingOutcome(s.sourceId, row, wdsXids) !== 'rejected')
-    .sort((a, b) => a.gMag - b.gMag || compareSourceIds(a.sourceId, b.sourceId));
+    .sort((a, b) => isPlaced(b) - isPlaced(a) || a.gMag - b.gMag || compareSourceIds(a.sourceId, b.sourceId));
   return passing.length === 0 ? null : { ...passing[0], others: passing.length - 1, vMag };
 }
 
@@ -261,6 +279,7 @@ export function rowGateEvidence(
 ): RowGateEvidence {
   const hip = intCell(row.hip);
   const measured = measuredSource(hip, positions);
+  const placed = hip === null ? null : positions.placed(hip);
   const tycWitness = row.tyc === '' ? null : simbad.byTyc.get(row.tyc) ?? null;
   const printed = printedV({
     printed_hip: hip === null ? [] : [hip],
@@ -268,9 +287,9 @@ export function rowGateEvidence(
     gliese: row.gl === '' ? [] : [row.gl],
   }, evidence.printedV);
   return {
-    hip, printedV: printed, tycWitness,
+    hip, printedV: printed, tycWitness, placed,
     identity: identityWitness(hip, simbad, positions, evidence.gMagOf, printed),
-    position: positionWitness({ hip, measured }, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null),
+    position: positionWitness({ hip, measured }, hip === null ? [] : positions.keptNearHip.get(hip) ?? [], evidence.wdsXids, printed?.vMag ?? null, placed),
     measured,
     evidence,
   };
@@ -298,22 +317,32 @@ export function deriveBinding(
   const gateable = gate.printedV !== null;
   const unweighedNoPulledRow: RankedCandidate[] = [];
   const weighedNullGMag: RankedCandidate[] = [];
-  let passed: RankedCandidate | null = null;
-  for (const candidate of ranked) {
+  let preferred: RankedCandidate | null = null;
+  const weigh = (candidate: RankedCandidate): GateReason | null => {
     const verdict = weighBinding(candidate.sourceId, gate, gate.evidence);
     if (verdict.magnitude === 'null_g') weighedNullGMag.push(candidate);
     if (verdict.magnitude === 'no_pulled_row') unweighedNoPulledRow.push(candidate);
-    const reason = rejectionOf(verdict);
+    return rejectionOf(verdict);
+  };
+  for (const candidate of ranked) {
+    const reason = weigh(candidate);
     if (reason !== null) rejected.push({ ...candidate, reason });
-    else passed ??= candidate;
+    else preferred ??= candidate;
   }
+  const linked = ranked.find((c) => c.sourceId === gate.placed?.sourceId);
+  const named = gate.placed === null ? null : linked ?? { sourceId: gate.placed.sourceId, via: [] };
+  const refused = named === null ? null
+    : linked === undefined ? weigh(named) : rejected.find((r) => r.sourceId === named.sourceId)?.reason ?? null;
+  const placement = placementOf(gate, preferred, refused);
+  const placed = refused === null ? named : null;
+  const passed = placed ?? preferred;
   const component = passed === null ? componentRescue(rejected, gate) : -1;
-  const named = passed === null && component < 0 ? identityNamed(rejected, gate.identity) : null;
-  const rescue: { index: number; by: Rescue } | null = component >= 0
+  const identified = passed === null && component < 0 ? identityNamed(rejected, gate.identity) : null;
+  const rescue: { index: number; by: BoundBy } | null = component >= 0
     ? { index: component, by: 'component' }
-    : named?.confirmed ? { index: named.index, by: 'identity' } : null;
+    : identified?.confirmed ? { index: identified.index, by: 'identity' } : null;
   const [taken] = rescue === null ? [] : rejected.splice(rescue.index, 1);
-  const position = passed === null && named === null && taken === undefined
+  const position = passed === null && identified === null && taken === undefined
     ? positionRescue(ranked, rejected, gate.position) : null;
   const won = passed ?? taken ?? position?.won ?? null;
   const overruled = won !== null && taken === undefined
@@ -321,12 +350,25 @@ export function deriveBinding(
   return {
     sourceId: won?.sourceId ?? null,
     via: won?.via ?? [],
-    binding: position === null ? bindingClassOf(won?.via ?? []) : 'position_witnessed',
-    rescue: position === null ? rescue?.by ?? null : 'position',
-    identity: named === null ? null : gate.identity,
+    binding: position !== null || (placed !== null && placed.via.length === 0) ? 'position_witnessed' : bindingClassOf(won?.via ?? []),
+    boundBy: position !== null ? 'position' : placed !== null && placed.sourceId !== preferred?.sourceId ? 'placement' : rescue?.by ?? null,
+    identity: identified === null ? null : gate.identity,
+    placement,
     position: position?.bound ?? null,
     siblingOverruled: overruled ? won.sourceId : null,
     ranked, rejected, gateable, unweighedNoPulledRow, weighedNullGMag,
+  };
+}
+
+function placementOf(gate: RowGateEvidence, preferred: RankedCandidate | null, refused: GateReason | null): Placement | null {
+  if (gate.placed === null) return null;
+  const { sourceId } = gate.placed;
+  return {
+    ...gate.placed,
+    gMag: gate.evidence.gMagOf(sourceId),
+    vMag: gate.printedV?.vMag ?? null,
+    over: preferred === null || preferred.sourceId === sourceId ? null : preferred.sourceId,
+    refused,
   };
 }
 
@@ -362,14 +404,13 @@ function identityNamed(
   return { index, confirmed: identity.separationArcsec !== null && hipparcosNamesSource(identity.separationArcsec) };
 }
 
-/** What the astrometry pull has to carry for these rows:
+/** Every source a catalogue link proposes for these rows:
  *  `../../astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise`. */
 export function derivationCandidateSourceIds(
   rows: Iterable<BindingCells>,
   tables: BindingTables,
   cns5ByOwnKey: ReadonlyMap<string, Cns5Row>,
   simbad: SimbadSourceIndex,
-  keptNearHip: PositionEvidence['keptNearHip'],
 ): Set<string> {
   const ids = new Set<string>();
   for (const row of rows) {
@@ -378,8 +419,6 @@ export function derivationCandidateSourceIds(
       const id = candidates[source];
       if (id !== null) ids.add(id);
     }
-    const hip = intCell(row.hip);
-    for (const near of hip === null ? [] : keptNearHip.get(hip) ?? []) ids.add(near.sourceId);
   }
   return ids;
 }

@@ -11,10 +11,14 @@ import {
   magnitudeTermBlock,
   magnitudeTermSummary,
 } from './magnitude-term-pure';
-import { hipsNear } from '../positional-witness/positional-witness-pure';
+import { hipReadings } from '../positional-witness/positional-witness-pure';
+import { tycho2Row } from '../../tycho2-fixture';
+import type { Hip2AstrometryRow } from '../../sources/hip2-source';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 
 const FROM = { file: 'pull.tsv', hint: 'h' };
-const NO_HIPS = hipsNear(new Map());
+const HIP_7 = new Map([[7, { raDeg: 1, decDeg: 2, pmRaMasyr: 0, pmDeMasyr: 0 } as Hip2AstrometryRow]]);
+const NO_HIPS = hipReadings(new Map(), new Map());
 const select = (text: string, floorV: number) => selectMagnitudeTerm(text, floorV, NO_HIPS, FROM);
 
 const HEADER = [
@@ -22,8 +26,8 @@ const HEADER = [
   'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
 ].join('\t');
 
-function row(sourceId: string, g: string, bp: string, rp: string, ra = '1.0', dec = '2.0'): string {
-  return [sourceId, ra, dec, '5.0', '1.0', '1.0', '2016.0', '1.0', g, bp, rp].join('\t');
+function row(sourceId: string, g: string, bp: string, rp: string, ra = '1.0', dec = '2.0', pm = '1.0'): string {
+  return [sourceId, ra, dec, '5.0', pm, pm, '2016.0', '1.0', g, bp, rp].join('\t');
 }
 
 // G 10 at BP−RP 0 transforms to V 10.027; G 10.9 at BP−RP 3 to V 12.44.
@@ -79,9 +83,9 @@ describe('selectMagnitudeTerm', () => {
   });
 
   it('lists, per HIP, the kept sources near its carried position and none above the floor', () => {
-    const near = hipsNear(new Map([[7, { raDeg: 1, decDeg: 2, pmRaMasyr: 0, pmDeMasyr: 0 }]]));
+    const near = hipReadings(HIP_7, new Map());
     const halfArcsec = String(2 + 0.5 / 3600);
-    const { keptNearHip } = selectMagnitudeTerm([
+    const { keptNearHip, nearHipSourceIds } = selectMagnitudeTerm([
       HEADER, row('11', '10.0', '0.5', '0.5'), row('12', '9.5', '0.5', '0.5', '1.0', halfArcsec),
       row('22', '10.9', '11.9', '8.9'), row('13', '9.0', '0.5', '0.5', '1.0', '2.1'),
     ].join('\n'), 11, near, FROM);
@@ -89,6 +93,15 @@ describe('selectMagnitudeTerm', () => {
       { sourceId: '11', gMag: 10, separationArcsec: expect.closeTo(0, 6) },
       { sourceId: '12', gMag: 9.5, separationArcsec: expect.closeTo(0.5, 6) },
     ]]]);
+    expect([...nearHipSourceIds]).toEqual(['11', '12', '22']);
+  });
+
+  it('lists a motionless source only another reading of the HIP is near', () => {
+    const at = String(2 + 2 / 3600);
+    const text = [HEADER, row('31', '10.0', '0.5', '0.5', '1.0', at, '')].join('\n');
+    const tycho2 = new Map([['1-1-1', tycho2Row('1-1-1', { hip: 7, pmRaMasyr: 0, pmDecMasyr: 2000 / (2016 - HIPPARCOS_EPOCH_JYEAR) })]]);
+    expect([...selectMagnitudeTerm(text, 11, hipReadings(HIP_7, new Map()), FROM).nearHipSourceIds]).toEqual([]);
+    expect([...selectMagnitudeTerm(text, 11, hipReadings(HIP_7, tycho2), FROM).nearHipSourceIds]).toEqual(['31']);
   });
 
   it('throws on a header missing a band rather than zeroing the term', () => {
@@ -126,7 +139,7 @@ describe('magnitudeTermBlock', () => {
 
   it('files the selection\'s partition under its magnitudeTerm key paths', () => {
     const counts = { rows: 3, kept: 1, above_floor: 1, no_v: 1 };
-    expect(magnitudeTermBlock({ keptSourceIds: new Set(['1']), keptNearHip: new Map(), counts })).toEqual({
+    expect(magnitudeTermBlock({ keptSourceIds: new Set(['1']), keptNearHip: new Map(), nearHipSourceIds: new Set(), counts })).toEqual({
       kind: 'counted',
       counts: { 'magnitudeTerm.rows': 3, 'magnitudeTerm.kept': 1, 'magnitudeTerm.above_floor': 1, 'magnitudeTerm.no_v': 1 },
     });

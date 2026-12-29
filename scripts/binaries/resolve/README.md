@@ -48,9 +48,10 @@ scripts/binaries/resolve/
                                resolveViaPosition, each proposing through
                                the binder.
   identifier-position-pure.ts  Where a HIP or Gaia source sits at the WDS
-                               epoch, and the one tolerance and runner-up
-                               factor by which a position decides, for
-                               every pass here.
+                               epoch, and the one tolerance within which a
+                               position decides, for every pass here; the
+                               runner-up factor is
+                               /scripts/catalog/membership/positional-witness/'s.
   position-match-pure.ts       The position match, over any MatchStar
                                list: the 1° grid, the nearest-star search
                                by reading, pairPositionMatches. Stage 2

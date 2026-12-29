@@ -44,7 +44,7 @@ overflow, wider than 999.9″, and never blends.
 A star's position (a Gaia source's, or a HIP's HIP2 position, both carried
 to J2000) **decides** a letter when it lies within 2″ of it and at most half
 the distance of the nearest letter outside its primary line
-(`POSITION_RUNNERUP_FACTOR`). Not decisive, with every letter in reach
+(`POSITION_RUNNERUP_FACTOR`, the membership build's own). Not decisive, with every letter in reach
 in one blend group: the group's primary.
 
 ### Where Gaia splits a pair

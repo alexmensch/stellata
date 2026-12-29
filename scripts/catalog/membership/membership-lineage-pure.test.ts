@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { IdentityRow } from '../lineage/identity/identity-pure';
-import { componentsOfBindingLineage, derivedOnlyMoveOf, identityLookup, multiplesComponentJoin } from './membership-lineage-pure';
-import type { LineageRow } from '../lineage/lineage-row-pure';
+import { componentsOfBindingLineage, derivedOnlyMoveOf, identityLookup, membershipLineageRow, multiplesComponentJoin } from './membership-lineage-pure';
+import { paramsOf, type LineageRow } from '../lineage/lineage-row-pure';
 import type { MergeDivergenceRow } from './ledger-rows-pure';
 
 describe('derivedOnlyMoveOf', () => {
@@ -63,5 +63,21 @@ describe('componentsOfBindingLineage', () => {
       { systemId: '00057+4549-AB', comp: 'A', hip: 10 },
       { systemId: '00057+4549-AB', comp: 'B', hip: 10 },
     ]);
+  });
+});
+
+describe('a placement row', () => {
+  const placement = { kind: 'placement', subject: 'spine', sourceId: '7', separationArcsec: 0.02, gMag: 7.008, vMag: null, over: null, refused: null } as const;
+
+  it('omits the magnitudes and the displaced source it has none of', () => {
+    const row = membershipLineageRow({ key: 'k', outcome: placement });
+    expect(row.code).toBe('membership.binding.placement');
+    expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008' });
+  });
+
+  it('names the gate on a refusal, under the addition\'s own code', () => {
+    const row = membershipLineageRow({ key: 'k', outcome: { ...placement, subject: 'addition', over: '8', refused: 'mag' } });
+    expect(row.code).toBe('membership.addition-binding.placement-refused');
+    expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008', over: '8', refused: 'mag' });
   });
 });

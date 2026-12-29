@@ -66,8 +66,10 @@ disconnected system graph — when geometry refutes every reachable
 candidate and leaves exactly one unreachable home.
 
 **Photocentre blends.** A source the secondary of a *measured
-(ρ > 0) pair* holds as a marked copy of another star's is a genuine Gaia blend — one photocentre for two
-components Gaia could not resolve (Castor A/B, saturated at ~5″).
+(ρ > 0) pair* holds as a marked copy of another star's, or both its ends are
+marked owner of, is a genuine Gaia blend — one photocentre for two components
+Gaia could not resolve (Castor A/B, saturated at ~5″; 18253+4846 A/B, 0.2″
+apart).
 Enforcement unbinds a blend loser only when geometry lands the source
 essentially ON one component (winner error within a tight `1″` floor,
 i.e. a crosswalk error masquerading as a blend, e.g. σ CrB's C/E

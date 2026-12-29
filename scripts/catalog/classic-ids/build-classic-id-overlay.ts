@@ -6,6 +6,7 @@ import { loadBindingEvidence, loadHipVMag, measuredPositions } from '../membersh
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { GLIESE } from '../gliese-source';
 import { TYCHO2 } from '../tycho2-source';
+import { hipReadings } from '../membership/positional-witness/positional-witness-pure';
 import { HIP2 } from '../sources/hip2-source';
 import {
   buildClassicIdOverlay,
@@ -62,11 +63,13 @@ function logOverlay(
 }
 
 export async function main(): Promise<void> {
+  const tycho2 = TYCHO2.read();
   const { evidence, gaiaAstrometry } = loadBindingEvidence(
-    printedVLookups(loadHipVMag(), TYCHO2.read(), GLIESE.read()),
+    printedVLookups(loadHipVMag(), tycho2, GLIESE.read()),
   );
   const walks = await loadClassicIdCrossWalks();
-  const positions = measuredPositions(gaiaAstrometry, HIP2.read().astrometry, walks.hipToSource);
+  const hip2 = HIP2.read().astrometry;
+  const positions = measuredPositions(gaiaAstrometry, hip2, hipReadings(hip2, tycho2), walks.hipToSource);
   const join = buildClassicIdOverlay({ ...walks, evidence, positions });
   const rows = classicIdLineage(join, CLASSIC_ID_KEYS);
   const disagreements = routeDisagreementsView(rows);

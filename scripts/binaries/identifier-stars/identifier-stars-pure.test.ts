@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { inheritedFrom, OWN, type IdOrigin, type InheritanceKind, type OrbitRole } from '../multiples-record-pure';
 import { biPair, decomposed } from '../resolve/resolve-fixture';
-import { componentIdentifierStars, isApartFrom, rowIdentifierStars, type IdentifiedRow } from './identifier-stars-pure';
+import { componentIdentifierStars, isApartFrom, rowIdentifierStars, sharesEntry, type IdentifiedRow } from './identifier-stars-pure';
 
 const row = (systemId: string, comp: string, orbitRole: OrbitRole, gaiaOrigin: IdOrigin | null, source = '7'): IdentifiedRow => ({
   systemId, comp, orbitRole, hip: null, hipOrigin: null,
@@ -61,10 +61,20 @@ describe('rowIdentifierStars', () => {
 });
 
 describe('componentIdentifierStars', () => {
-  it('leaves each of two marked owners its own while the claim is contested', () => {
+  it('reads the second of two marked owners contested', () => {
     const pair = decomposed(biPair('W', 'AB', 1, 0), { primary: { gaiaSourceId: '7' }, secondary: { gaiaSourceId: '7' } });
-    const claim = (claims: 'settled' | 'contested') => componentIdentifierStars([pair], claims)(pair.secondary, pair).gaia?.claim;
-    expect([claim('settled'), claim('contested')]).toEqual(['contested', 'own']);
+    expect(componentIdentifierStars([pair])(pair.secondary, pair).gaia).toEqual({ owner: 'A', claim: 'contested' });
+  });
+});
+
+describe('sharesEntry', () => {
+  it('holds for a copy, and for a claim the pair\'s own primary contests, not one a third star does', () => {
+    const own = { owner: 'A', claim: 'own' } as const;
+    expect(sharesEntry(own, { owner: 'C', claim: 'copied' })).toBe(true);
+    expect(sharesEntry(own, { owner: 'A', claim: 'contested' })).toBe(true);
+    expect(sharesEntry(own, { owner: 'C', claim: 'contested' })).toBe(false);
+    expect(sharesEntry(own, { owner: 'B', claim: 'own' })).toBe(false);
+    expect(sharesEntry(null, null)).toBe(false);
   });
 });
 

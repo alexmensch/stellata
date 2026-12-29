@@ -50,6 +50,7 @@ const ALLOWED: Record<string, string> = {
   'parallax | scripts/catalog/parse/stars-parse.ts': HANDS_OVER,
   'V | scripts/catalog/photometry/v-magnitude-pure.ts': 'the shared order',
   'V | scripts/catalog/membership/binding/binding-evidence.ts': IDENTITY,
+  'proper motion | scripts/catalog/membership/positional-witness/positional-witness-pure.ts': IDENTITY,
   'spectral type | scripts/catalog/spectral/spectral-resolve.ts': 'the shared order',
   'position | scripts/binaries/resolve/identifier-position-pure.ts': IDENTITY,
   'proper motion | scripts/binaries/resolve/identifier-position-pure.ts': IDENTITY,

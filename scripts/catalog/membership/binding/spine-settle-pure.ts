@@ -162,7 +162,7 @@ function settleRow(
       key, outcome: { kind: 'weighed-null-g', sourceId: c.sourceId, via: c.via.join('+') },
     })),
   ];
-  if (!d.gateable && d.ranked.length > 0) outcomes.push({ key, outcome: { kind: 'ungateable' } });
+  if (!d.gateable && (d.ranked.length > 0 || d.placement !== null)) outcomes.push({ key, outcome: { kind: 'ungateable' } });
   const { asserted, ...settled } = settleBinding(b, disposition, evidence);
   if (disposition !== undefined) {
     if (asserted) {

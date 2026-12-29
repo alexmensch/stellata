@@ -43,7 +43,7 @@ export function* stage5Evidence(
   stage3: Stage3Result, stage4: Stage4Result, { closerSides, readingsOf }: SystemReads, { indices, masses, rejections, wideBinaries }: Stage5Reads,
 ): Generator<PairEvidence> {
   const bySystem = groupBy(stage3.pairs, (p) => p.pair.wdsId);
-  const starsOf = componentIdentifierStars(stage3.pairs, 'settled');
+  const starsOf = componentIdentifierStars(stage3.pairs);
   for (const p of stage3.pairs) {
     const wdsId = p.pair.wdsId;
     const astrometry = stage3.astrometry.get(p)!;

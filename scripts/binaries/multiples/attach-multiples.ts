@@ -37,7 +37,7 @@ export function attachStage6(
 ): Stage6Result {
   const { indices, bailerJones } = reference;
   const anchors = computeAnchorOffsets(stage3.pairs, stage5.optical, indices.msc);
-  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), starsOf: componentIdentifierStars(stage3.pairs, 'settled'), closestCompanion: stage3.closestCompanion, placement, bailerJones };
+  const ctx = { indices, anchors, letters: componentSourceLetters(stage3.pairs), starsOf: componentIdentifierStars(stage3.pairs), closestCompanion: stage3.closestCompanion, placement, bailerJones };
   const massReads = new Map<MultiplesRecord, MassRead | null>();
   const droppedNoPosition: DecomposedPair[] = [];
   const mscMagFills: string[] = [];

@@ -9,7 +9,8 @@ import { compareAnchorRank, pairComponentTokens, primaryLine, tokenLetters } fro
 import { predictSecondaryPosition, tangentOffset } from '../../sky-geometry-pure';
 import { UnionFind } from '../../../util/union-find-pure';
 import { measuredOffset, type MeasuredOffset, type WdsPair } from '../../../wds/wds-pure';
-import { POSITION_RUNNERUP_FACTOR, POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
+import { POSITION_RUNNERUP_FACTOR } from '../../../catalog/membership/positional-witness/positional-witness-pure';
+import { POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
 import { holdsAsOwn, isSingleLetterToken, primaryLetter } from './letters-pure';
 
 const moreCanonical = (a: string, b: string): boolean => compareAnchorRank(a, b) <= 0;
