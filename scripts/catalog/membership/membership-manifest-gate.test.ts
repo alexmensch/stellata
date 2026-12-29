@@ -46,6 +46,7 @@ import { HIP2 } from '../sources/hip2-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
+import { hipReadings, type HipReadings } from './positional-witness/positional-witness-pure';
 import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { applySpineCorrections, type SpineFold } from './spine-corrections/spine-corrections-pure';
@@ -147,9 +148,12 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
   let positions: MeasuredPositions;
+  let readings: HipReadings;
 
   beforeAll(() => {
-    positions = measuredPositions(GAIA_ASTROMETRY.read(), HIP2.read().astrometry, TYCHO2.read(), GAIA_HIP_XMATCH.read().sources);
+    const hip2 = HIP2.read().astrometry;
+    readings = hipReadings(hip2, TYCHO2.read());
+    positions = measuredPositions(GAIA_ASTROMETRY.read(), hip2, readings, GAIA_HIP_XMATCH.read().sources);
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
     spine = INHERITED_SPINE.parse(readFileSync(SPINE_PATH, 'utf-8'));
@@ -201,7 +205,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     let keptNearHip: Map<number, NearSource[]>;
 
     beforeAll(async () => {
-      keptNearHip = (await readFloorSelection(HIP2.read().astrometry))?.keptNearHip ?? new Map();
+      keptNearHip = (await readFloorSelection(readings))?.keptNearHip ?? new Map();
     }, 180_000);
 
     // see binding/README.md#the-position-witness

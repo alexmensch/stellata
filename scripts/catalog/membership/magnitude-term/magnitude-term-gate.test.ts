@@ -8,8 +8,9 @@ import { REPO_ROOT, lfsContentReadable } from '../../../util/paths';
 import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { MAGNITUDE_PULL } from './magnitude-pull-source';
 import { readMagnitudeTermAstrometry } from './magnitude-term';
-import { hip2Near } from '../positional-witness/positional-witness-pure';
+import { hipReadings } from '../positional-witness/positional-witness-pure';
 import { readMagnitudeTerm } from './magnitude-selection';
+import { TYCHO2 } from '../../tycho2-source';
 import { HIP2 } from '../../sources/hip2-source';
 import {
   magnitudeTermNewcomers,
@@ -32,7 +33,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
   // the union — the term is ON. Deduping the kept set against the whole file
   // would measure the term against its own output and report zero newcomers.
   beforeAll(async () => {
-    selection = await readMagnitudeTerm(GATE_FLOOR_V, hip2Near(HIP2.read().astrometry));
+    selection = await readMagnitudeTerm(GATE_FLOOR_V, hipReadings(HIP2.read().astrometry, TYCHO2.read()));
     boundSourceIds = new Set<string>();
     committedTermRows = 0;
     for (const row of MEMBERSHIP_MANIFEST.rows(readFileSync(MANIFEST_PATH, 'utf8'))) {

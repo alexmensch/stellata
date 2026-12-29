@@ -12,9 +12,7 @@ import {
 } from './binding-gate-pure';
 import { SIMBAD_WDS_XIDS } from './simbad-wds-xids-source';
 import type { Hip2AstrometryRow } from '../../sources/hip2-source';
-import { motionOfSource, placedSources, sourceMotion, type SourceMotion } from '../positional-witness/positional-witness-pure';
-import type { Tycho2Row } from '../../tycho2-parse';
-import { pushTo } from '../../../util/map-buckets-pure';
+import { motionOfSource, placedSources, type HipReadings } from '../positional-witness/positional-witness-pure';
 
 export function loadHipVMag(): Map<number, PrintedHipValue> {
   return HIP_PHOTOMETRY.read().vmag;
@@ -38,24 +36,14 @@ export function loadBindingEvidence(printedV: PrintedVLookups): {
   return { evidence: bindingEvidence(sourceGMag, wdsXids, printedV, gaiaAstrometry), gaiaAstrometry, wdsXids };
 }
 
-/** The proper motions Tycho-2 measured for the entries it names each HIP on. */
-function tycho2Motions(tycho2: ReadonlyMap<string, Tycho2Row>): Map<number, SourceMotion[]> {
-  const byHip = new Map<number, SourceMotion[]>();
-  for (const { hip, pmRaMasyr, pmDecMasyr } of tycho2.values()) {
-    const motion = sourceMotion(pmRaMasyr, pmDecMasyr);
-    if (hip !== null && motion !== null) pushTo(byHip, hip, motion);
-  }
-  return byHip;
-}
-
 /** HIP2's J1991.25 positions, Gaia's, Gaia's HIP cross-match, and the source each HIP's position names. */
 export function measuredPositions(
   gaiaAstrometry: ReadonlyMap<string, GaiaAstrometryRow>,
   hip2: ReadonlyMap<number, Hip2AstrometryRow>,
-  tycho2: ReadonlyMap<string, Tycho2Row>,
+  readings: HipReadings,
   hipToSource: ReadonlyMap<number, string>,
 ): MeasuredPositions {
-  const placed = placedSources(gaiaAstrometry, hip2, tycho2Motions(tycho2));
+  const placed = placedSources(gaiaAstrometry, readings);
   return {
     placed: (hip) => placed.get(hip) ?? null,
     hipparcos: (hip) => hip2.get(hip) ?? null,

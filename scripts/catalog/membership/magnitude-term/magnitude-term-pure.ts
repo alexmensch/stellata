@@ -9,7 +9,7 @@ import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
-import { hipsNearSource, sourceMotion, type HipsNear, type NearSource } from '../positional-witness/positional-witness-pure';
+import { nearAnyReading, sourceMotion, type HipReadings, type NearSource } from '../positional-witness/positional-witness-pure';
 
 /** Johnson V the term admits on; `null` is the primaries alone.
  *  README.md#the-floor-is-one-constant. */
@@ -69,7 +69,7 @@ export function magnitudeTermSummary(block: CountBlock<MagnitudeTermKey>): strin
     + `above the floor ${c['magnitudeTerm.above_floor']}, no transformed V ${c['magnitudeTerm.no_v']}`;
 }
 
-function magnitudeTermFold(floorV: number, near: HipsNear): {
+function magnitudeTermFold(floorV: number, readings: HipReadings): {
   fold: (row: PullRow) => void;
   result: () => MagnitudeTermSelection;
 } {
@@ -102,11 +102,11 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
       );
       counts[verdict]++;
       const at = { raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec'), refEpoch: row.requiredFloat('ref_epoch') };
-      if (hipsNearSource(near, at, sourceMotion(row.float('pmra'), row.float('pmdec'))).length > 0) nearHipSourceIds.add(sourceId);
+      if (nearAnyReading(readings, at, sourceMotion(row.float('pmra'), row.float('pmdec')))) nearHipSourceIds.add(sourceId);
       if (verdict !== 'kept') return;
       keptSourceIds.add(sourceId);
       const gMag = row.requiredFloat('phot_g_mean_mag');
-      for (const { hip, separationArcsec } of near(at, at.refEpoch)) {
+      for (const { hip, separationArcsec } of readings.own(at, at.refEpoch)) {
         nearHipSourceIds.add(sourceId);
         pushTo(keptNearHip, hip, { sourceId, gMag, separationArcsec });
       }
@@ -117,21 +117,21 @@ function magnitudeTermFold(floorV: number, near: HipsNear): {
 
 /** Line-fed, so the streaming reader over the ~200 MB pull folds rows
  *  exactly as the whole-text filter does. */
-export function magnitudeTermAccumulator(floorV: number, near: HipsNear, from: Declared): {
+export function magnitudeTermAccumulator(floorV: number, readings: HipReadings, from: Declared): {
   line: (raw: string) => void;
   result: () => MagnitudeTermSelection;
 } {
-  const { fold, result } = magnitudeTermFold(floorV, near);
+  const { fold, result } = magnitudeTermFold(floorV, readings);
   return { line: tableLineReader({ ...from, columns: MAGNITUDE_PULL_COLUMNS }, fold), result };
 }
 
 export function selectMagnitudeTerm(
   text: string,
   floorV: number,
-  near: HipsNear,
+  readings: HipReadings,
   from: Declared,
 ): MagnitudeTermSelection {
-  const { fold, result } = magnitudeTermFold(floorV, near);
+  const { fold, result } = magnitudeTermFold(floorV, readings);
   for (const row of readTable({ ...from, columns: MAGNITUDE_PULL_COLUMNS }, text)) fold(row);
   return result();
 }

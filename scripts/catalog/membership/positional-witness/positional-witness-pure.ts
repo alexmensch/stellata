@@ -209,41 +209,68 @@ export interface CandidateSource extends SkyPosition {
   pmdecMasyr: number | null;
 }
 
-/** Every HIP's placed source; one with no motion of its own only where every motion in
- *  `otherMotions` names it too: README.md#a-source-with-no-motion. */
-export function placedSources(
-  sources: ReadonlyMap<string, CandidateSource>,
-  hip2: ReadonlyMap<number, Hip2AstrometryRow>,
-  otherMotions: ReadonlyMap<number, readonly SourceMotion[]>,
-): Map<number, PlacedSource> {
-  const near = hip2Near(hip2);
+/** HIP2's position carried on one motion Tycho-2 measured for an entry it names the HIP on. */
+interface OtherReading {
+  readonly hip: number;
+  readonly carried: HipparcosAstrometry;
+}
+
+/** Every place a HIP's position is read at: README.md#a-source-with-no-motion. */
+export interface HipReadings {
+  /** On HIP2's own motion. */
+  readonly own: HipsNear;
+  readonly others: readonly OtherReading[];
+  /** The other readings a source with no motion of its own is near. */
+  readonly othersNear: (source: SkyPosition & { refEpoch: number }) => { reading: OtherReading; separationArcsec: number }[];
+}
+
+export function hipReadings(
+  hip2: ReadonlyMap<number, Hip2AstrometryRow>, tycho2: ReadonlyMap<string, Tycho2Row>,
+): HipReadings {
+  const others: OtherReading[] = [];
+  for (const { hip, pmRaMasyr, pmDecMasyr } of tycho2.values()) {
+    const row = hip === null ? undefined : hip2.get(hip);
+    if (hip === null || row === undefined || pmRaMasyr === null || pmDecMasyr === null) continue;
+    others.push({ hip, carried: { raDeg: row.raDeg, decDeg: row.decDeg, pmRaMasyr, pmDeMasyr: pmDecMasyr } });
+  }
+  const near = positionsNear(others.map((o) => [o, o.carried] as const));
+  return {
+    own: hip2Near(hip2),
+    others,
+    othersNear: (source) => near(source, source.refEpoch).map(({ key, separationArcsec }) => ({ reading: key, separationArcsec })),
+  };
+}
+
+/** Whether any reading of any HIP weighs the source, so whether the astrometry pull has to hold it. */
+export function nearAnyReading(readings: HipReadings, source: SkyPosition & { refEpoch: number }, motion: SourceMotion | null): boolean {
+  return hipsNearSource(readings.own, source, motion).length > 0 || (motion === null && readings.othersNear(source).length > 0);
+}
+
+/** Every HIP's placed source; one with no motion of its own only where every other reading names it too. */
+export function placedSources(sources: ReadonlyMap<string, CandidateSource>, readings: HipReadings): Map<number, PlacedSource> {
   const moving = new Map<number, PlacedSource[]>();
   const motionless = new Map<number, PlacedSource[]>();
+  const byReading = new Map<OtherReading, PlacedSource[]>();
   for (const [sourceId, row] of sources) {
     const motion = motionOfSource(row);
-    for (const { hip, separationArcsec } of hipsNearSource(near, row, motion)) {
+    for (const { hip, separationArcsec } of hipsNearSource(readings.own, row, motion)) {
       pushTo(motion === null ? motionless : moving, hip, { sourceId, separationArcsec });
     }
+    if (motion !== null) continue;
+    for (const { reading, separationArcsec } of readings.othersNear(row)) pushTo(byReading, reading, { sourceId, separationArcsec });
   }
   const placed = new Map<number, PlacedSource>();
-  const carries: { hip: number; carried: HipparcosAstrometry; near: PlacedSource[] }[] = [];
+  const unmoved = new Map<number, string>();
   for (const hip of new Set([...moving.keys(), ...motionless.keys()])) {
     const source = placedSource([...moving.get(hip) ?? [], ...motionless.get(hip) ?? []]);
     if (source === null) continue;
     placed.set(hip, source);
-    if (!motionless.get(hip)?.some((s) => s.sourceId === source.sourceId)) continue;
-    const { raDeg, decDeg } = hip2.get(hip)!;
-    for (const { pmRaMasyr, pmDecMasyr } of otherMotions.get(hip) ?? []) {
-      carries.push({ hip, carried: { raDeg, decDeg, pmRaMasyr, pmDeMasyr: pmDecMasyr }, near: [...moving.get(hip) ?? []] });
-    }
+    if (motionless.get(hip)?.some((s) => s.sourceId === source.sourceId)) unmoved.set(hip, source.sourceId);
   }
-  const nearCarry = positionsNear(carries.map((c) => [c, c.carried] as const));
-  for (const [sourceId, row] of sources) {
-    if (motionOfSource(row) !== null) continue;
-    for (const { key, separationArcsec } of nearCarry(row, row.refEpoch)) key.near.push({ sourceId, separationArcsec });
-  }
-  for (const c of carries) {
-    if (placedSource(c.near)?.sourceId !== placed.get(c.hip)?.sourceId) placed.delete(c.hip);
+  for (const reading of readings.others) {
+    const named = unmoved.get(reading.hip);
+    if (named === undefined) continue;
+    if (placedSource([...moving.get(reading.hip) ?? [], ...byReading.get(reading) ?? []])?.sourceId !== named) placed.delete(reading.hip);
   }
   return placed;
 }

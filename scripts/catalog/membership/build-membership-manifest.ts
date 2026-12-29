@@ -31,6 +31,7 @@ import {
   LABEL_FLIPS,
 } from '../classic-ids/label-merge/label-flips-tsv';
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
+import { hipReadings } from './positional-witness/positional-witness-pure';
 import { magnitudeTermBlock, magnitudeTermSummary } from './magnitude-term/magnitude-term-pure';
 import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { ORIGIN_KEYS } from './origin-keys';
@@ -70,7 +71,8 @@ async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnit
     printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese),
   );
   const hip2 = HIP2.read().astrometry;
-  const magnitudeTerm = await readFloorSelection(hip2);
+  const readings = hipReadings(hip2, tables.tycho2);
+  const magnitudeTerm = await readFloorSelection(readings);
   const decisions = decideMembership({
     spine,
     tables,
@@ -81,7 +83,7 @@ async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnit
     ),
     evidence,
     positions: {
-      ...measuredPositions(gaiaAstrometry, hip2, tables.tycho2, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
+      ...measuredPositions(gaiaAstrometry, hip2, readings, tables.hipToSource), keptNearHip: magnitudeTerm?.keptNearHip ?? new Map(),
     },
     dispositions: BINDING_REVIEW_DISPOSITIONS.read(),
     corrections: SPINE_CORRECTIONS.read(),

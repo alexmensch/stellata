@@ -30,7 +30,10 @@ scripts/catalog/membership/positional-witness/
                                   Gaia source, and placedSource with
                                   POSITION_RUNNERUP_FACTOR, which
                                   /scripts/binaries/resolve/ reads too;
-                                  placedSources, that over every HIP. Pure.
+                                  placedSources, that over every HIP;
+                                  hipReadings, every place a HIP's position is
+                                  read at, and nearAnyReading, whether one
+                                  weighs a source. Pure.
   positional-witness-spread.test.ts
                                   The verdict counts and gaps below,
                                   recomputed over the corrected spine's
@@ -171,7 +174,9 @@ for the star names it** (`placedSources`). HIP2's motion carries its position
 0.1″, is the size of the gap between the candidates. So HIP2's position is
 carried again on each motion Tycho-2 measured for an entry it names the HIP on,
 from a century's baseline, and a reading that names another source, or none,
-leaves the HIP to the rest of the derivation. Measured 2026-12-29 over the
+leaves the HIP to the rest of the derivation. `hipReadings` holds those
+carried positions once, for this and for the astrometry request, which asks for
+every magnitude-pull source near any of them. Measured 2026-12-29 over the
 1,855 picks that are motionless: 49 fall. HIP 2232 is the shape: HIP2's motion
 lands 0.08″ from B, Tycho-2's 0.14″ from A, the star Hipparcos measured. HIP
 101150's middle source, which WDS does not list, falls because Tycho-2's motion
