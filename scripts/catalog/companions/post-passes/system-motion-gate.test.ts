@@ -7,8 +7,8 @@ import { ownStarGaia, ownStarHip } from '../../../binaries/identifier-stars/iden
 import { addTo } from '../../../util/map-buckets-pure';
 import { publicFile } from '../../../util/paths';
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
-import { CATALOG_MANIFEST_FILENAME } from '../../../../src/catalog-format/record/catalog-pure';
-import { AU_PER_PC } from '../../../../src/astro-core/astronomy-constants';
+import { CATALOG_MANIFEST_FILENAME, CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catalog-pure';
+import { AU_PER_PC, CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 import { readCatalogColumns, type CatalogColumns } from '../../columns/catalog-columns';
 import { resolveMultiplesIdx, type CatalogRowIndexMap } from '../record-index/catalog-row-index-map-pure';
 import { CATALOG_ROW_INDEX_MAP } from '../record-index/catalog-row-index-map-source';
@@ -18,9 +18,6 @@ import { systemRows } from './system-members-pure';
 import { readMultiplesTsv } from '../multiples-row';
 
 const skip = !existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) || !existsSync(BUILD_FILES.catalogRowIndexMap);
-
-/** The clock's reach either side of the scene epoch. */
-const CLOCK_REACH_YEARS = [-5016, 984];
 
 describe.skipIf(skip)('system motion gate', () => {
   let c: CatalogColumns<'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'>;
@@ -56,6 +53,6 @@ describe.skipIf(skip)('system motion gate', () => {
     const apartAu = (years: number): number => AU_PER_PC * Math.hypot(...(['x', 'y', 'z'] as const).map((k) => (
       c[k][a] - c[k][b] + (c[`v${k}`][a] - c[`v${k}`][b]) * years
     )));
-    for (const years of [0, ...CLOCK_REACH_YEARS]) expect(apartAu(years)).toBeCloseTo(8.2, 0);
+    for (const jyear of [CATALOG_SCENE_EPOCH, CLOCK_MIN_JYEAR, CLOCK_MAX_JYEAR]) expect(apartAu(jyear - CATALOG_SCENE_EPOCH)).toBeCloseTo(8.2, 0);
   });
 });

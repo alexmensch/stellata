@@ -1,6 +1,7 @@
 // Simulation time `t` (Unix-seconds double) + UT ↔ Julian-day helpers.
 // See ./README.md#timescales.
 
+import { CLOCK_MAX_JYEAR, CLOCK_MIN_JYEAR } from '../../../astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../../astro-core/precession';
 import { deltaTSeconds } from './delta-t-pure';
 
@@ -53,13 +54,8 @@ export function julianEpochYearToT(jyr: number): number {
   return jdUtToT(jdOfJulianYear(jyr));
 }
 
-// Model-clock clamp: the Standish 1992 (/data/papers/index.md#standish1992)
-// ephemeris window (3000 BC – 3000 AD;
-// /docs/science-solar-system.md#solar-system). Outside it planet positions are
-// garbage and linear star propagation has long since degraded, so `t` never
-// leaves it.
-export const T_CLAMP_MIN_S = julianEpochYearToT(-2999.0);
-export const T_CLAMP_MAX_S = julianEpochYearToT(3001.0);
+export const T_CLAMP_MIN_S = julianEpochYearToT(CLOCK_MIN_JYEAR);
+export const T_CLAMP_MAX_S = julianEpochYearToT(CLOCK_MAX_JYEAR);
 
 export function clampT(secs: number): number {
   return Math.min(Math.max(secs, T_CLAMP_MIN_S), T_CLAMP_MAX_S);
