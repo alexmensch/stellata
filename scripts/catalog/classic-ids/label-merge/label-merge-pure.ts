@@ -439,6 +439,10 @@ function overlayProposal(
   return { spine, candidates, value: agrees ? null : candidates[0] ?? null };
 }
 
+/** The override row that takes a record out of the close-pair rule. */
+const holdRow = (r: LabelMergeRecord): string =>
+  `hold it with an empty hd row for ${r.gaiaSourceId} in classic_id_overrides.tsv`;
+
 const NO_MOVES: ReadonlyMap<LabelField, string> = new Map();
 
 /** The HD and HR the close-pair rule puts on a record in place of the ones it would ship: README.md#the-close-pair-rule. */
@@ -508,6 +512,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
 
   const hipSpec = specOf('hip');
   applyCollisionGuard(records, proposals, [...hipsHeldElsewhere].map((hip) => cellKey(hipSpec, String(hip))));
+  requireUnheldMoves(records, labels, proposals);
   partitionExtras(records, proposals, siblingRenderedSourceIds);
 
   for (const p of proposals) {
@@ -600,31 +605,15 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
   proposals: readonly Proposal[],
   heldElsewhere: readonly string[],
 ): void {
-  const spineCells: string[] = [];
-  for (const r of records) {
-    for (const spec of LABEL_FIELD_SPECS) {
-      const v = spec.read(r);
-      if (v !== null) spineCells.push(cellKey(spec, v));
-    }
-  }
-  const spineOwners = tally(spineCells);
+  const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
 
   // Assignment as the proposals stand: every record's cells with each pending
   // proposal applied. Rebuilt each pass, since withholding one changes it.
   const movers = proposals.filter((p) => p.value !== null && p.decidedBy === null);
-  const proposalByCell = new Map<string, Proposal>();
-  for (const p of proposals) proposalByCell.set(`${p.recordIdx}\t${p.spec.field}`, p);
+  const shipped = shippedCell(proposals);
 
   for (let pass = 0; ; pass++) {
-    const assigned: string[] = [...heldElsewhere];
-    records.forEach((r, i) => {
-      for (const spec of LABEL_FIELD_SPECS) {
-        const p = proposalByCell.get(`${i}\t${spec.field}`);
-        const value = p?.value ?? spec.read(r);
-        if (value !== null) assigned.push(cellKey(spec, value));
-      }
-    });
-    const owners = tally(assigned);
+    const owners = tally([...heldElsewhere, ...cellsOf(records, shipped)]);
     let changed = false;
     for (const p of movers) {
       if (p.value === null) continue;
@@ -644,6 +633,26 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
           'withheld proposal keeps re-exposing another record\'s value',
       );
     }
+  }
+}
+
+/** The guard withholds no close-pair move, so one onto a value another record keeps fails the build here: README.md#the-close-pair-rule. */
+function requireUnheldMoves<R extends LabelMergeRecord>(
+  records: readonly R[], labels: readonly string[], proposals: readonly Proposal[],
+): void {
+  const moves = proposals.filter((p) => p.decidedBy === 'close-pair');
+  if (moves.length === 0) return;
+  const shipped = shippedCell(proposals);
+  const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
+  const owners = tally(cellsOf(records, shipped));
+  for (const { recordIdx, spec, value } of moves) {
+    const target = cellKey(spec, value!);
+    if (owners.get(target)! <= 1 || (spineOwners.get(target) ?? 0) > 1) continue;
+    const holder = records.findIndex((r, i) => {
+      const cell = i === recordIdx ? null : shipped(r, spec, i);
+      return cell !== null && cellKey(spec, cell) === target;
+    });
+    throw new Error(`close-pair rule: ${labels[recordIdx]} moves to ${spec.field} ${value}, which ${labels[holder]} ships: ${holdRow(records[recordIdx])}`);
   }
 }
 
@@ -676,13 +685,8 @@ function partitionExtras<R extends LabelMergeRecord>(
   };
 
   const active = proposals.filter((p) => !p.suppressed && p.decidedBy === null);
-  const byCell = new Map<string, Proposal>();
-  for (const p of proposals) byCell.set(`${p.recordIdx}\t${p.spec.field}`, p);
   const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
-  const displayOwners = tally(cellsOf(
-    records,
-    (r, spec, i) => byCell.get(`${i}\t${spec.field}`)?.value ?? spec.read(r),
-  ));
+  const displayOwners = tally(cellsOf(records, shippedCell(proposals)));
   const aliasProposed = tally(
     active.flatMap((p) => (p.spec.writeAlt === null ? [] : extrasOf(p).map((e) => cellKey(p.spec, e)))),
   );
@@ -706,6 +710,12 @@ function partitionExtras<R extends LabelMergeRecord>(
       }
     }
   }
+}
+
+/** The value a record ships for a field as the proposals stand. */
+function shippedCell(proposals: readonly Proposal[]): (r: LabelMergeRecord, spec: FieldSpec, i: number) => string | null {
+  const byCell = new Map(proposals.map((p) => [`${p.recordIdx}\t${p.spec.field}`, p]));
+  return (r, spec, i) => byCell.get(`${i}\t${spec.field}`)?.value ?? spec.read(r);
 }
 
 /** Every record's cell per field, as comparison keys, skipping the fields a

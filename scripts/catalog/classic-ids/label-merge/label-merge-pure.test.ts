@@ -452,6 +452,15 @@ describe('the close-pair rule', () => {
     expect(flips.map((f) => f.disposition)).toEqual(['overlay-wins', 'close-pair']);
   });
 
+  it('throws where the move lands on a number another record keeps, HD or HR', () => {
+    const keeps = (over: Partial<LabelMergeRecord>) => () => run(
+      [record({ tyc: '1-1-1', hd: 10, hr: 1 }), record({ gaiaSourceId: SRC_B, ...over })], new Map(), rule(own, [[10, 1], [20, 2]]),
+    );
+    const hold = `hold it with an empty hd row for ${SRC_A}`;
+    expect(keeps({ hd: 20 })).toThrow(`record 0 moves to hd 20, which record 1 ships: ${hold}`);
+    expect(keeps({ hr: 2 })).toThrow(`record 0 moves to hr 2, which record 1 ships: ${hold}`);
+  });
+
   it('settles on the spine\'s own value where the overlay names the neighbour, changing no designation', () => {
     const records = [record({ tyc: '1-1-1', hd: 20, hr: 2 })];
     const { flips } = run(records, new Map([[SRC_A, entry({ hd: [10] })]]), rule(own, [[20, 2]]));
