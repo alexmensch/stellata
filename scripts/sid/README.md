@@ -26,8 +26,10 @@ sid-pure.ts               Pure algebra: designation grammar (/docs/sid.md#3-desi
                           Imports no declaration, so its many importers
                           reach no registry file through it. Tests import
                           its constants — never redefine them.
-ledger-pure.ts            A registry ledger's row shape, SID_KINDS and cell
-                          encoding, apart from its declarations.
+ledger-pure.ts            A registry ledger's row shape and cell encoding,
+                          apart from its declarations. The kinds are the
+                          interface's KINDS
+                          (/src/catalogue-interface/declarations.ts).
 ledger-tsv.ts (+ test)    LEDGERS — each partition's ledger codec, plus
                           ledgerFile. Every
                           registry file reads a sid as TableRow.id

@@ -8,8 +8,9 @@ import { createHash } from 'node:crypto';
 import type { Declared } from '../util/sources/source';
 import { readTable, type TableRow, type TableSpec } from '../util/tsv/table-pure';
 import {
-  decodeLedgerRow, LEDGER_COLUMNS, SID_KINDS, type LedgerRow, type SidKind,
+  decodeLedgerRow, LEDGER_COLUMNS, type LedgerRow,
 } from './ledger-pure';
+import { KINDS, type Kind } from '../../src/catalogue-interface/declarations';
 import { ascending, compareCodeUnits } from '../../src/astro-core/order-pure';
 
 // ---- Designation grammar (/docs/sid.md#3-designation-namespaces) -------------------------------
@@ -183,7 +184,7 @@ export function canonicalKeyOf(designations: Iterable<string>): string {
 
 // ---- Ledger / registry codecs (/docs/sid.md#43-ledger--datasidledgertsv) ---------------------
 
-export { SID_KINDS, type LedgerRow, type SidKind };
+export type { LedgerRow };
 
 const SAMEAS_COLUMNS = ['a', 'b', 'note'] as const;
 const OBJECT_MINT_COLUMNS = ['key', 'kind'] as const;
@@ -229,7 +230,7 @@ export function parseSameasTsv(text: string, from: Declared): SameasEdge[] {
 
 export interface SolObjectRow {
   key: string;
-  kind: SidKind;
+  kind: Kind;
 }
 
 /** A `key\tkind` mint list (sol-objects / shell-objects), each key valid
@@ -238,7 +239,7 @@ function parseObjectMintTsv(text: string, from: Declared, ns: string): SolObject
   return registryRows({ ...from, columns: OBJECT_MINT_COLUMNS }, text).map((row) => {
     const key = row.raw('key');
     parseDesignation(`${ns}:${key}`);
-    return { key, kind: row.oneOf('kind', SID_KINDS) };
+    return { key, kind: row.oneOf('kind', KINDS) };
   });
 }
 
@@ -272,7 +273,7 @@ export function validateLedger(rows: LedgerRow[]): string[] {
       errors.push(`sid ${row.sid}: duplicate canonical key "${row.canonicalKey}"`);
     }
     keys.add(row.canonicalKey);
-    if (!(SID_KINDS as readonly string[]).includes(row.kind)) {
+    if (!(KINDS as readonly string[]).includes(row.kind)) {
       errors.push(`sid ${row.sid}: bad kind "${row.kind}"`);
     }
   });

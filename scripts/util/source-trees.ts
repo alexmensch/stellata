@@ -1,18 +1,26 @@
 // Which source tree a repo path belongs to. See README.md.
 import { sep } from 'node:path';
 
-export type Tree = 'astro-core' | 'catalog-format' | 'viewer' | 'pipeline' | 'tooling' | 'integration' | 'other';
+export type Tree =
+  | 'astro-core' | 'catalog-format' | 'catalogue-interface' | 'viewer' | 'pipeline' | 'tooling' | 'integration' | 'other';
 
 // Longest prefix wins, so the tooling roots carve out of scripts/.
 export const TREE_ROOTS: ReadonlyArray<readonly [string, Tree]> = [
   ['src/astro-core/', 'astro-core'],
   ['src/catalog-format/', 'catalog-format'],
+  ['src/catalogue-interface/', 'catalogue-interface'],
   ['src/client/', 'viewer'],
   ['scripts/perf/', 'tooling'],
   ['scripts/release/', 'tooling'],
   ['scripts/', 'pipeline'],
   ['tests/integration/', 'integration'],
 ];
+
+/** The only modules of the interface tree another tree may import; a browser tree, `declarations` alone. */
+export const INTERFACE_ENTRIES = {
+  declarations: 'src/catalogue-interface/declarations.ts',
+  reader: 'src/catalogue-interface/reader.ts',
+} as const;
 
 /** The trees the browser bundle is built from. */
 export const BROWSER_TREES: ReadonlySet<Tree> = new Set(['viewer', 'astro-core', 'catalog-format']);
