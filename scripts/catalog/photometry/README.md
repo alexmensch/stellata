@@ -49,10 +49,12 @@ scripts/catalog/photometry/
     (+ test)                     printed Johnson V and B−V, as two maps off
                                  one walk, plus `printedByHip` — the one
                                  HIP-keyed read of either. The ci cascade
-                                 calls it for B−V; V reaches its readers (the
-                                 V cascade, both binding gates, the
-                                 astrometry request) as `printedVLookups`'s
-                                 `printed_hip` tier, which calls it too.
+                                 calls it for B−V, and the binaries' Stage 1
+                                 for the V it gates the HIP cross-walk on; V
+                                 reaches its other readers (the V cascade,
+                                 both binding gates, the astrometry request)
+                                 as `printedVLookups`'s `printed_hip` tier,
+                                 which calls it too.
                                  The same walk lists every HIP and HD the
                                  slice publishes and its HIP → HD pairing,
                                  which ../spine/primaries-tables.ts reads as

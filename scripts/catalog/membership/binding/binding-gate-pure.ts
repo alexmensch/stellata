@@ -243,7 +243,7 @@ export function measuredSource(hip: number | null, positions: MeasuredPositions)
 export function weighBinding(
   sourceId: string, row: GateRow, evidence: BindingEvidence,
 ): BindingVerdict {
-  const magnitude = magnitudeOutcome(sourceId, row.printedV, evidence);
+  const magnitude = magnitudeOutcome(sourceId, row.printedV?.vMag ?? null, evidence);
   return { magnitude, sibling: magnitude === 'rejected' ? 'not_run' : siblingOutcome(sourceId, row, evidence.wdsXids) };
 }
 
@@ -256,11 +256,11 @@ export function siblingOutcome(sourceId: string, row: SiblingRow, wdsXids: Simba
   return sourceId === row.measured ? 'measured' : 'rejected';
 }
 
-function magnitudeOutcome(
-  sourceId: string, printedV: PrintedV | null, evidence: BindingEvidence,
+export function magnitudeOutcome(
+  sourceId: string, printedVMag: number | null, evidence: Pick<BindingEvidence, 'gMagOf' | 'hasPulledRow'>,
 ): MagnitudeOutcome {
-  if (printedV === null) return 'no_printed_v';
+  if (printedVMag === null) return 'no_printed_v';
   const g = evidence.gMagOf(sourceId);
   if (g === null) return evidence.hasPulledRow(sourceId) ? 'null_g' : 'no_pulled_row';
-  return gMinusVRejects(g, printedV.vMag) ? 'rejected' : 'consistent';
+  return gMinusVRejects(g, printedVMag) ? 'rejected' : 'consistent';
 }

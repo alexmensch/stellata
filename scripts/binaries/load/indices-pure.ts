@@ -2,12 +2,11 @@
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
-import { gMinusVRejects } from '../../catalog/membership/binding/binding-gate-pure';
+import { magnitudeOutcome } from '../../catalog/membership/binding/binding-gate-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { ComponentKey } from '../component-tokens-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { ManifestDesignations, ManifestHds, ManifestIndex } from './manifest-stars-pure';
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
@@ -61,17 +60,6 @@ export interface IdentifierIndices {
 /** Gaia's HIP cross-walk, else the membership manifest's derived source. */
 export function sourceForHip(hip: number, indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>): string | null {
   return indices.hipToGaia.get(hip) ?? indices.hipToManifestGaia.get(hip) ?? null;
-}
-
-/** A bound source more than the threshold fainter in G than the star's V
- *  cannot carry the light the HIP names. Missing V, an unpulled source or a
- *  missing G is unverifiable, and trusted. */
-function magInconsistent(
-  printed: PrintedHipValue | null, sourceId: string, astrometry: ReadonlyMap<string, GaiaAstrometryRow>,
-): boolean {
-  if (printed === null) return false;
-  const gMag = astrometry.get(sourceId)?.gMag ?? null;
-  return gMag !== null && gMinusVRejects(gMag, printed.value);
 }
 
 export interface CcdmIndex {
@@ -155,10 +143,14 @@ export function motionlessOutcome({ rescue }: ResolvedProperMotion): MotionlessO
  *  (against Hipparcos's printed V) before its inverse is taken, so no rejected
  *  source is ever attributed to the HIP. */
 export function buildIndices(inputs: IndexInputs): IdentifierIndices {
+  const gaia = {
+    gMagOf: (sourceId: string) => inputs.srcToAstrometry.get(sourceId)?.gMag ?? null,
+    hasPulledRow: (sourceId: string) => inputs.srcToAstrometry.has(sourceId),
+  };
   const xwalkMagRejected: RejectedBinding[] = [];
   const hipToGaia = new Map<number, string>();
   for (const [hip, sourceId] of inputs.hipToGaia) {
-    if (magInconsistent(printedByHip(inputs.hipVMag, hip), sourceId, inputs.srcToAstrometry)) {
+    if (magnitudeOutcome(sourceId, printedByHip(inputs.hipVMag, hip)?.value ?? null, gaia) === 'rejected') {
       xwalkMagRejected.push({ hip, sourceId });
       continue;
     }
