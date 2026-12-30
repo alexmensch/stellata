@@ -50,6 +50,15 @@ describe('SystemIndex', () => {
       expect(new SystemIndex([...measured, anchor], [primary]).frameStar({ systemId: `${ROOT}-_B` })).toEqual({ row: anchor, at: primary });
       expect(new SystemIndex([row({ comp: 'B', x_pc: 2 })], []).frameStar({ systemId: `${ROOT}-_B` })).toBeNull();
     });
+
+    it('frames each system of an anchorless root on its own star', () => {
+      const pair = (comps: string, near: string, far: string, distPc: number) => [near, far].map((comp, i) => multiplesRow({
+        systemId: `${ROOT}-${comps}`, comp, orbitRole: i === 0 ? 'primary' : 'secondary', astrometryVia: 'gaia_2p', distPc, x_pc: distPc, ...offset(comp),
+      }));
+      const index = new SystemIndex([...pair('BC', 'B', 'C', 90), ...pair('DE', 'D', 'E', 400)], []);
+      expect(index.frameStar({ systemId: `${ROOT}-BC` })).toMatchObject({ row: { comp: 'B' }, at: { x: 90 } });
+      expect(index.frameStar({ systemId: `${ROOT}-DE` })).toMatchObject({ row: { comp: 'D' }, at: { x: 400 } });
+    });
   });
 
   it('orders each pair after the pairs whose secondary its primary stands on, whatever the file order', () => {
