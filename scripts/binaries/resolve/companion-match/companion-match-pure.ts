@@ -41,8 +41,8 @@ export interface PrimaryStar {
   readonly gaia: string | null;
   readonly hip: number | null;
   readonly position: MeasuredPosition;
-  /** Whether the position match found it on this row: README.md#a-pair-on-one-star. */
-  readonly matchedHere: boolean;
+  /** The star the position match found for the primary on this row, which need not be the one it holds: README.md#a-pair-on-one-star. */
+  readonly matched: ManifestStar | null;
 }
 
 /** Where a pair's offset is laid off from, and the epoch the stars are compared at. */
@@ -99,7 +99,7 @@ export interface CompanionEvidence {
   readonly ratios: readonly number[];
 }
 
-function isStarOf(primary: PrimaryStar | null, s: ManifestStar): boolean {
+function isStarOf(primary: Pick<PrimaryStar, 'gaia' | 'hip'> | null, s: ManifestStar): boolean {
   return primary !== null && ((s.gaia !== null && s.gaia === primary.gaia) || (s.hip !== null && s.hip === primary.hip));
 }
 
@@ -146,7 +146,7 @@ const isBindable = (s: ManifestStar): boolean => s.gaia !== null || s.hip !== nu
 
 /** README.md#a-pair-on-one-star */
 function unsplitStar({ pair, primary, place, epoch, around }: CompanionEvidence, stars: readonly ManifestStar[]): number | null {
-  if (!isClose(pair) || primary?.matchedHere) return null;
+  if (!isClose(pair) || (primary !== null && primary.matched !== null && isStarOf(primary, primary.matched))) return null;
   const near = around.filter((i) => isBindable(stars[i]) && (primary === null || isStarOf(primary, stars[i])))
     .map((i) => ({ i, d: unitChordSq(directionAt(stars[i].position, epoch), place) }))
     .filter(({ d }) => d <= chordSqForTolerance(POSITION_TOLERANCE_ARCSEC));

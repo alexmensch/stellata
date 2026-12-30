@@ -76,7 +76,7 @@ export function fitMagnitudeDifference(differences: readonly number[]): Magnitud
 /** The primary's star as `resolveStage2` left it; nothing here proposes a pair's one star, so no row counts as matched. */
 function primaryOf({ primary }: DecomposedPair, indices: IdentifierIndices): PrimaryStar | null {
   const position = primary.gaia === null ? null : heldStarPosition(primary, indices);
-  return position === null ? null : { gaia: valueOf(primary.gaia), hip: valueOf(primary.hip), position, matchedHere: false };
+  return position === null ? null : { gaia: valueOf(primary.gaia), hip: valueOf(primary.hip), position, matched: null };
 }
 
 function evidenceOver(pairs: readonly DecomposedPair[], indices: IdentifierIndices, catalogue: CompanionCatalogue, turnedDeg = 0): { readonly p: DecomposedPair; readonly e: CompanionEvidence }[] {

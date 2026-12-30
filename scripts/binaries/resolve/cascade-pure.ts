@@ -167,14 +167,14 @@ export function resolveViaPosition(
   };
   const grid = buildStarGrid(stars);
   const index = pairsByDiscoverer(pairRows(pairs));
-  const matchedRows = new Set<WdsPair>();
+  const matched = new Map<WdsPair, ManifestStar>();
   for (const { pair, primary } of w.pairs) {
     if (primary.gaia !== null) continue;
     const row = findOwningPair(primary, index);
     if (row === null || row.precise === null) continue;
     const star = nearestStar(row.precise, grid, stars);
     if (star === null) continue;
-    matchedRows.add(pair);
+    matched.set(pair, stars[star]);
     bindStar(primary, pair, stars[star]);
   }
 
@@ -190,7 +190,7 @@ export function resolveViaPosition(
     const star = primary.gaia !== null || primary.hip !== null ? primary : starElsewhere(pair.wdsId, primary.component);
     const position = star === null ? null : heldStarPosition(star, indices);
     const evidence = companionEvidence(
-      pair, star === null || position === null ? null : { gaia: valueOf(star.gaia), hip: valueOf(star.hip), position, matchedHere: matchedRows.has(pair) }, catalogue,
+      pair, star === null || position === null ? null : { gaia: valueOf(star.gaia), hip: valueOf(star.hip), position, matched: matched.get(pair) ?? null }, catalogue,
     );
     return evidence === null ? [] : [{ secondary, evidence }];
   });

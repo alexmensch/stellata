@@ -318,6 +318,18 @@ describe('resolveViaPosition', () => {
     expect(pairs.map((p) => [p.primary.gaia?.value, p.secondary.gaia])).toEqual([['7', null], ['7', null]]);
   });
 
+  it('proposes the primary\'s star where the match found another, which the assignment refused (02039+4220 BC)', () => {
+    const pair = pairAt({ wdsId: '02039+4220', components: 'BC', ra: 100, dec: 0, rhoLast: 0.4, thetaLast: 0, dateLast: 2000, magSec: 14 });
+    const xids = new Map([[componentKey('02039+4220', 'A'), xid('02039+4220', 'A', '111')]]);
+    const [aDeg, bDeg] = [-1.5 / 3600, 1.9 / 3600];
+    const stars = [starAt({ ra: 100, dec: aDeg, gaia: '111', gMag: 2 }), starAt({ ra: 100, dec: bDeg, gaia: '8' })];
+    const idx = indices({ srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '8', raDeg: 100, decDeg: bDeg, pmraMasyr: 0, pmdecMasyr: 0 })]) });
+    const { pairs: [r], refusals } = through([decomposed(pair, { primary: {}, secondary: {} })], idx, (b) =>
+      resolveViaPosition([decomposed(pair, { primary: {}, secondary: {} })], stars, idx, b, { starOf: () => ({ source: '8', rank: 'position' }) }) as DecomposedPair[], xids);
+    expect(refusals.map((x) => x.component)).toEqual(['B']);
+    expect(r.secondary.gaia?.value).toBe('8');
+  });
+
   it('looks for a companion off the star its primary holds on another row, or the assignment gives it (06579-4417)', () => {
     const at = (components: string, over = {}) => pairAt({ wdsId: '06579-4417', components, ra: 100, dec: 0, ...over });
     const bc = decomposed(at('BC', { ra: 100, dec: 0, rhoLast: 30, thetaLast: 0, dateLast: 2000 }), { primary: {}, secondary: {} });

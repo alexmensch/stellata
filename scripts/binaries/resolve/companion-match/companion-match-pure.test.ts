@@ -19,7 +19,7 @@ function starOff(rho: number, theta: number, over: Partial<ManifestStar> = {}): 
 
 const still = (raDeg: number, decDeg: number, motion: [number, number] = [0, 0]): MeasuredPosition =>
   ({ raDeg, decDeg, epoch: sameEpoch(2000), motion: carryingMotion(...motion) });
-const primary = (over: Partial<PrimaryStar> = {}): PrimaryStar => ({ gaia: '1', hip: null, position: still(A.ra, A.dec), matchedHere: false, ...over });
+const primary = (over: Partial<PrimaryStar> = {}): PrimaryStar => ({ gaia: '1', hip: null, position: still(A.ra, A.dec), matched: null, ...over });
 const ab = (over: Parameters<typeof pairAt>[0] = {}) => pairAt({ components: 'AB', ...A, dateLast: 2000, rhoLast: 60, thetaLast: 90, magSec: 10.2, ...over });
 const evidenceOf = (pair: ReturnType<typeof pairAt>, from: PrimaryStar | null, stars: readonly ManifestStar[], magnitudeShare = 0.3) =>
   companionEvidence(pair, from, { stars, grid: buildStarGrid(stars), magnitudeShare: () => magnitudeShare });
@@ -79,7 +79,7 @@ describe('companionStar', () => {
   it('gives an unsplit pair\'s companion the primary\'s star, but not one this match found for the primary', () => {
     const own = starAt({ ...A, gaia: '1', gMag: 9 });
     expect(match(ab({ rhoLast: 0.4 }), primary(), [own])).toBe(0);
-    expect(match(ab({ rhoLast: 0.4 }), primary({ matchedHere: true }), [own])).toBeNull();
+    expect(match(ab({ rhoLast: 0.4 }), primary({ matched: own }), [own])).toBeNull();
     expect(match(ab({ rhoLast: 3 }), primary(), [own])).toBeNull();
   });
 
