@@ -53,6 +53,15 @@ describe('SystemIndex', () => {
     });
   });
 
+  it('orders each pair after the pairs whose secondary its primary stands on, whatever the file order', () => {
+    const root = '19456+1655';
+    const pairRows = (comps: string, p: string, s: string) => [
+      multiplesRow({ systemId: `${root}-${comps}`, comp: p, orbitRole: 'primary' }), multiplesRow({ systemId: `${root}-${comps}`, comp: s }),
+    ];
+    const rows = [...pairRows('Ca,Cb', 'Ca', 'Cb'), ...pairRows('BC', 'B', 'C'), ...pairRows('AB', 'A', 'B')];
+    expect([...new SystemIndex(rows, []).groups.keys()]).toEqual([`${root}-AB`, `${root}-BC`, `${root}-Ca,Cb`]);
+  });
+
   it('confirms a compound only from single letters resolved elsewhere in its root', () => {
     const rows = [
       multiplesRow({ systemId: '04153-0739-AB', comp: 'A', orbitRole: 'primary' }),

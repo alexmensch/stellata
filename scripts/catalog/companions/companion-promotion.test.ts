@@ -2354,7 +2354,7 @@ describe('promoteCompanions', () => {
     expect(lent.newStars).toEqual([]);
   });
 
-  it('places a pair off the primary an earlier row minted, not the system anchor (00093+5324 CD)', () => {
+  it('places a pair off the primary another row mints, in either file order, not the system anchor (00093+5324 CD)', () => {
     const a = makeStar({ gaiaSourceId: 'gA', x: 100, y: 0, z: 0, absmag: 1 });
     const at = { x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100 };
     const root = '00093+5324';
@@ -2364,10 +2364,12 @@ describe('promoteCompanions', () => {
       multiplesRow({ systemId: `${root}-CD`, comp: 'C', orbitRole: 'primary', astrometryVia: 'system_inherited', ...at }),
       multiplesRow({ systemId: `${root}-CD`, comp: 'D', astrometryVia: 'system_inherited', sepArcsec: 10, paDeg: 0, sepPaEpochJd: 2457023.75, dmag: 1, ...at }),
     ];
-    const { newStars, codes } = promote(rows, [a], inputs());
-    expect(codes['promotion.pair-anchor.own-star']).toBe(2);
-    expect(newStars).toHaveLength(2);
-    expect(apartAu(newStars[1], newStars[0])).toBeCloseTo(1000, 0);
+    for (const order of [rows, rows.toReversed()]) {
+      const { newStars, codes } = promote(order, [a], inputs());
+      expect(codes['promotion.pair-anchor.own-star']).toBe(2);
+      expect(newStars).toHaveLength(2);
+      expect(apartAu(newStars[1], newStars[0])).toBeCloseTo(1000, 0);
+    }
   });
 
   it('inherits velocity from the WDS-root system primary when the local anchor is uncatalogued (Alsephina D)', () => {

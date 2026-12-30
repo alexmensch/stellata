@@ -1,6 +1,6 @@
 // The system index promotion walks: pair cursors per system, and the records the catalogue already holds. See README.md#the-system-index.
 
-import { componentKey, isMoreCanonicalAnchor, wdsRootOf, type ComponentKey } from '../../../binaries/component-tokens-pure';
+import { canonicalCompLetter, componentKey, isMoreCanonicalAnchor, parentComponentToken, wdsRootOf, type ComponentKey } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { measuredPlace, type FrameStar, type ProjectionAnchor } from '../placement/placement';
@@ -16,6 +16,34 @@ export interface SystemAnchor {
   star: NamedStar;
   primaryRow: MultiplesTsvRow;
   catalogIdx: number;
+}
+
+/** The pairs in file order, but each after every pair whose secondary its primary stands on: README.md#the-system-index. */
+function primariesFirst(groups: ReadonlyMap<string, PairCursor>): Map<string, PairCursor> {
+  const naming = new Map<ComponentKey, string[]>();
+  for (const [systemId, { primary, secondaries }] of groups) {
+    const root = wdsRootOf(systemId);
+    if (root === null || primary === null) continue;
+    for (const { comp } of secondaries) {
+      const key = componentKey(root, canonicalCompLetter(primary.comp, comp));
+      naming.set(key, [...(naming.get(key) ?? []), systemId]);
+    }
+  }
+  const ordered = new Map<string, PairCursor>();
+  const seen = new Set<string>();
+  const visit = (systemId: string, cursor: PairCursor): void => {
+    if (seen.has(systemId)) return;
+    seen.add(systemId);
+    const root = wdsRootOf(systemId);
+    if (root !== null && cursor.primary !== null) {
+      for (const comp of [parentComponentToken(cursor.primary.comp), cursor.primary.comp]) {
+        for (const id of comp === null ? [] : naming.get(componentKey(root, comp)) ?? []) visit(id, groups.get(id)!);
+      }
+    }
+    ordered.set(systemId, cursor);
+  };
+  for (const [systemId, cursor] of groups) visit(systemId, cursor);
+  return ordered;
 }
 
 /** README.md#the-system-index. */
@@ -43,7 +71,7 @@ export class SystemIndex {
       if (r.orbitRole === 'primary') cursor.primary = r;
       else cursor.secondaries.push(r);
     }
-    this.groups = groups;
+    this.groups = primariesFirst(groups);
     for (const row of rows) {
       const root = wdsRootOf(row.systemId);
       if (root === null) continue;

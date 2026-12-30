@@ -29,7 +29,9 @@ scripts/catalog/companions/identity/
 ## The system index
 
 `SystemIndex` holds the pair rows grouped per `system_id` (a standalone row
-sits in a cursor with no primary), the held records indexed by Gaia source,
+sits in a cursor with no primary), each pair after every pair of its root whose
+secondary is its primary or that primary's parent, so the walk finds the
+primary's mint wherever the file lists it; the held records indexed by Gaia source,
 HIP and `proper` cell (first-wins), each WDS root's canonical anchor and its
 single-letter components. Nothing promotion mints is in it: those are
 `MintedIds`, filled as the walk mints.
