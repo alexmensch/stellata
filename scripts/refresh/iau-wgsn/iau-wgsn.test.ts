@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { REPO_ROOT } from '../../util/paths';
-import { TapRefused, TapTransient } from '../pull/tap-pure';
+import { TapRefused, TapTransient, textReply } from '../pull/tap-pure';
 import { describeWgsn, fetchedText, wgsnChecks } from './iau-wgsn-pure';
 
 const committed = (file: string): string => readFileSync(join(REPO_ROOT, file), 'utf8');
@@ -30,11 +30,12 @@ describe('the WGSN gates', () => {
   });
 
   it('read a 200 as UTF-8 with its byte-order mark dropped, retry a 5xx, refuse any other status', () => {
-    const bytes = (text: string): ArrayBuffer => new TextEncoder().encode(text).buffer as ArrayBuffer;
-    expect(fetchedText('u', 200, bytes('﻿NEC,Name\nτ\n'))).toBe('NEC,Name\nτ\n');
-    expect(() => fetchedText('u', 503, bytes(''))).toThrow(TapTransient);
-    expect(() => fetchedText('u', 404, bytes(''))).toThrow(TapRefused);
-    expect(() => fetchedText('u', 301, bytes(''))).toThrow(TapRefused);
+    const fetched = (status: number, text = '', askAgainAtMs?: number) => () => fetchedText('u', { ...textReply(status, 'text/csv', text), askAgainAtMs });
+    expect(fetched(200, '\uFEFFNEC,Name\nτ\n')()).toBe('NEC,Name\nτ\n');
+    expect(fetched(503)).toThrow(TapTransient);
+    expect(fetched(503, '', 5_000)).toThrow(expect.objectContaining({ askAgainAtMs: 5_000 }));
+    expect(fetched(404)).toThrow(TapRefused);
+    expect(fetched(301)).toThrow(TapRefused);
   });
 
   it('describe the two URLs as the query, the host as the service', () => {
