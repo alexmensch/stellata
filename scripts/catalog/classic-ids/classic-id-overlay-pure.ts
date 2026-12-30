@@ -294,7 +294,7 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
   let iv25Rows = 0;
   let ambiguousRows = 0;
   for (const row of tyc2Hd) {
-    if (row.statedBy === 'iv25') {
+    if (row.statedBy !== 'hd_extension') {
       iv25Rows++;
       distinctTyc.add(row.tyc);
     }
@@ -304,7 +304,7 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
     else if (!entries.some((e) => e.tyc === row.tyc)) entries.push(row);
     const sourceId = tycToSource.get(row.tyc);
     if (sourceId === undefined) continue;
-    if (row.statedBy === 'iv25') resolvedTyc.add(row.tyc);
+    if (row.statedBy !== 'hd_extension') resolvedTyc.add(row.tyc);
     const tycs = tycsBySource.get(sourceId);
     if (tycs === undefined) tycsBySource.set(sourceId, [row.tyc]);
     else addValue(tycs, row.tyc);

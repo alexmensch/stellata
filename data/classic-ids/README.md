@@ -14,8 +14,9 @@ tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
                                    of a Tycho-2 pair carries, with its
                                    authority; IV/25 and SIMBAD's TYC → HD
                                    pull are both read corrected by it;
-                                   twenty-five rows: twelve pairs, and
-                                   one entry IV/25 leaves out
+                                   forty rows: twelve pairs, one entry
+                                   IV/25 leaves out, and fifteen numbers
+                                   it prints on the pair's other star
                                    (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections

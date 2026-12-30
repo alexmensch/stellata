@@ -6,6 +6,7 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { angularSeparationArcsec, skyPositionAtEpoch, unitVectorFromRaDec } from '../../../../src/astro-core/equatorial-basis';
 import { REPO_ROOT, lfsContentReadable } from '../../../util/paths';
 import { readArtifact } from '../../../util/sources/source';
+import { SIMBAD_WDS_XIDS } from '../../membership/binding/simbad-wds-xids-source';
 import { hipparcosAstrometry, witnessHipparcos } from '../../membership/positional-witness/positional-witness-pure';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
@@ -18,7 +19,7 @@ import { parseTyc2HdTsv, type Tyc2HdRow } from '../classic-ids-parse';
 import { tyc2HdRowKey } from '../tyc2-hd-row-key';
 import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
-  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection,
+  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection, type TycHdAuthority,
 } from './crossed-hd-pure';
 import { TYC2_HD_CORRECTIONS } from './tyc2-hd-corrections-source';
 
@@ -27,6 +28,9 @@ const MIN_VT_GAP = 0.13;
 const MIN_COLOUR_GAP = 0.25;
 /** The charts' positions are good to several arcseconds; Ross 709 moves 47" from 1895.5 to 2000. */
 const CHART_POSITION_ARCSEC = 10;
+
+/** Whether a star of the type is the redder of a pair: A0 is colour zero, and the carbon class N is redder than any M star. */
+const SPECTRAL_TYPE_IS_REDDER: Readonly<Record<string, boolean>> = { A0: false, Nb: true };
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 
@@ -39,8 +43,8 @@ const TYC2_HD = [
 
 describe('Tycho-2 HD corrections', () => {
   const corrections = (body: string): ReturnType<typeof parseTyc2HdCorrectionsTsv> =>
-    parseTyc2HdCorrectionsTsv(`tyc\thd\tauthority\tprinted\n${body}`, FROM);
-  const SWAP = '# crossed\n3105-2070-1\t224700\tsimbad\t\n1-381-1\t172167\tsimbad\t\n';
+    parseTyc2HdCorrectionsTsv(`tyc\thd\tprinted_on\tauthority\tprinted\n${body}`, FROM);
+  const SWAP = '# crossed\n3105-2070-1\t224700\t\tsimbad\t\n1-381-1\t172167\t\tsimbad\t\n';
   const simbadRow = (hd: string) => ({ hdIdents: [hd], simbadOid: 1, mainId: null });
 
   it('exchanges the HDs IV/25 crosses on a pair and leaves every other row', () => {
@@ -54,7 +58,7 @@ describe('Tycho-2 HD corrections', () => {
     const pull = new Map([
       ['3105-2070-1', simbadRow('172167')], ['1-381-1', simbadRow('224700')], ['4-5-1', simbadRow('999')],
     ]);
-    const out = applySimbadTycHdCorrections(pull, corrections(`${SWAP}4-5-1\t999\tsimbad\t\n7-7-7\t5\tsimbad\t\n`), FROM);
+    const out = applySimbadTycHdCorrections(pull, corrections(`${SWAP}4-5-1\t999\t\tsimbad\t\n7-7-7\t5\t\tsimbad\t\n`), FROM);
     expect([...out].map(([tyc, r]) => [tyc, r.hdIdents])).toEqual([
       ['3105-2070-1', ['224700']], ['1-381-1', ['172167']], ['4-5-1', ['999']],
     ]);
@@ -62,43 +66,58 @@ describe('Tycho-2 HD corrections', () => {
 
   it('adds the entry and HD an `hd_extension` row states, only where IV/25 prints neither', () => {
     const iv25 = parseTyc2HdTsv(TYC2_HD, FROM);
-    expect(applyTyc2HdCorrections(iv25, corrections('7-7-7\t5\thd_extension\t1 2 1895.5\n'), FROM))
+    expect(applyTyc2HdCorrections(iv25, corrections('7-7-7\t5\t\thd_extension\t1 2 1895.5\n'), FROM))
       .toEqual([...iv25, { tyc: '7-7-7', hd: 5, nHd: 1, nTyc: 1, statedBy: 'hd_extension' }]);
-    expect(() => applyTyc2HdCorrections(iv25, corrections('7-7-7\t999\thd_extension\t1 2 1895.5\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
-    expect(() => applyTyc2HdCorrections(iv25, corrections('4-5-1\t999\thd_extension\t1 2 1895.5\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+    expect(() => applyTyc2HdCorrections(iv25, corrections('7-7-7\t999\t\thd_extension\t1 2 1895.5\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+    expect(() => applyTyc2HdCorrections(iv25, corrections('4-5-1\t999\t\thd_extension\t1 2 1895.5\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+  });
+
+  it('takes a number off the entry IV/25 prints it on for the pair\'s other entry, which IV/25 leaves out', () => {
+    const iv25 = parseTyc2HdTsv(TYC2_HD, FROM);
+    const rekey = (tyc: string, hd: number, on: string) => applyTyc2HdCorrections(iv25, corrections(`${tyc}\t${hd}\t${on}\thd_magnitude\t8.4\n`), FROM);
+    expect(rekey('4-5-2', 999, '4-5-1')).toEqual([...iv25.slice(0, 2), { tyc: '4-5-2', hd: 999, nHd: 2, nTyc: 3, statedBy: 'hd_rekeyed' }]);
+    expect(() => rekey('4-5-2', 998, '4-5-1')).toThrow(/IV\/25 prints TYC 4-5-1 HD 999: a re-keyed row/);
+    expect(() => rekey('1-381-1', 999, '4-5-1')).toThrow(/IV\/25 prints TYC 1-381-1 HD 224700, TYC 4-5-1 HD 999/);
+    expect(() => rekey('4-5-2', 7, '4-5-3')).toThrow(/IV\/25 prints none of them/);
+  });
+
+  it('re-keys nothing in SIMBAD\'s pull, which a letter can name on both entries', () => {
+    const pull = new Map([['4-5-1', simbadRow('999B')], ['4-5-2', simbadRow('999')]]);
+    expect(applySimbadTycHdCorrections(pull, corrections('4-5-2\t999\t4-5-1\thd_magnitude\t8.4\n'), FROM)).toEqual(pull);
   });
 
   it('keys an added row on the corrections file, never on an IV/25 row that does not exist', () => {
     expect(tyc2HdRowKey({ tyc: '1-381-1', statedBy: 'iv25' })).toBe('iv25:1-381-1');
     expect(tyc2HdRowKey({ tyc: '7-7-7', statedBy: 'hd_extension' })).toBe('tyc2-hd-corrections:7-7-7');
+    expect(tyc2HdRowKey({ tyc: '4-5-2', statedBy: 'hd_rekeyed' })).toBe('tyc2-hd-corrections:4-5-2');
   });
 
   it('throws on a second row for one entry', () => {
-    expect(() => corrections('1-381-1\t224700\tsimbad\t\n1-381-1\t172167\tsimbad\t\n')).toThrow(/TYC 1-381-1's HD twice/);
+    expect(() => corrections('1-381-1\t224700\t\tsimbad\t\n1-381-1\t172167\t\tsimbad\t\n')).toThrow(/TYC 1-381-1's HD twice/);
   });
 
   it('throws on an unknown authority or a missing HD', () => {
-    expect(() => corrections('1-381-1\t224700\thearsay\t\n')).toThrow(/authority/);
-    expect(() => corrections('1-381-1\t\tsimbad\t\n')).toThrow(/no hd/);
+    expect(() => corrections('1-381-1\t224700\t\thearsay\t\n')).toThrow(/authority/);
+    expect(() => corrections('1-381-1\t\t\tsimbad\t\n')).toThrow(/no hd/);
   });
 
   it('throws on a printed value its authority does not rest on, and on one it needs and lacks', () => {
-    expect(() => corrections('1-381-1\t224700\tsimbad\t4.7\n')).toThrow(/rests on no printed value/);
-    expect(() => corrections('1-381-1\t224700\thd_magnitude\t\n')).toThrow(/states no printed value/);
+    expect(() => corrections('1-381-1\t224700\t\tsimbad\t4.7\n')).toThrow(/rests on no printed value/);
+    expect(() => corrections('1-381-1\t224700\t\thd_magnitude\t\n')).toThrow(/states no printed value/);
   });
 
   it('throws where the catalogue prints several HDs for the entry and none is the curated one', () => {
     expect(() => applySimbadTycHdCorrections(
-      new Map([['1-381-1', { hdIdents: ['1', '2'], simbadOid: 1, mainId: null }]]), corrections('1-381-1\t3\tsimbad\t\n'), FROM,
+      new Map([['1-381-1', { hdIdents: ['1', '2'], simbadOid: 1, mainId: null }]]), corrections('1-381-1\t3\t\tsimbad\t\n'), FROM,
     )).toThrow(/SIMBAD prints 1, 2/);
   });
 
   it('throws on a set that would mint or drop an HD, in either catalogue', () => {
     expect(() => applyTyc2HdCorrections(
-      parseTyc2HdTsv(TYC2_HD, FROM), corrections('1-381-1\t172167\tsimbad\t\n'), FROM,
+      parseTyc2HdTsv(TYC2_HD, FROM), corrections('1-381-1\t172167\t\tsimbad\t\n'), FROM,
     )).toThrow(/IV\/25's HDs 224700 to 172167/);
     expect(() => applySimbadTycHdCorrections(
-      new Map([['1-381-1', simbadRow('224700')]]), corrections('1-381-1\t172167\tsimbad\t\n'), FROM,
+      new Map([['1-381-1', simbadRow('224700')]]), corrections('1-381-1\t172167\t\tsimbad\t\n'), FROM,
     )).toThrow(/SIMBAD's HDs 224700 to 172167/);
   });
 });
@@ -124,7 +143,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
           return row === undefined ? [] : hdNumbers(row);
         }, 'SIMBAD', FROM).keys(),
       ]);
-      expect(committed.filter((c) => c.authority !== 'hd_extension' && !corrected.has(c.tyc))).toEqual([]);
+      expect(committed.filter((c) => c.authority !== 'hd_extension' && c.printedOn === null && !corrected.has(c.tyc))).toEqual([]);
     });
 
     it('each measured pair: the entries order by Tycho-2 as the values printed for their HDs do', () => {
@@ -140,7 +159,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       };
       const checked: string[] = [];
       for (const c of committed) {
-        if (!(c.authority in measured)) continue;
+        if (!(c.authority in measured) || c.printedOn !== null) continue;
         const { printed, entry, least } = measured[c.authority as keyof typeof measured];
         const partner = committed.find((o) => o.authority === c.authority && iv25.get(c.tyc)?.has(o.hd));
         expect(partner, `${c.tyc} has no partner entry`).toBeDefined();
@@ -152,10 +171,43 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       expect(checked).toHaveLength(12);
     });
 
+    it('each re-keyed number: its printed value fits the entry it moves to better than the one IV/25 prints it on', () => {
+      const tycho2 = TYCHO2.read();
+      const wdsA = new Set([...SIMBAD_WDS_XIDS.read()(['component', 'hip'] as const)].flatMap((r) => (r.text('component') === 'A' ? [r.text('hip')] : [])));
+      const vt = (tyc: string): number => tycho2.get(tyc)!.vtMag!;
+      const colour = (tyc: string): number => tycho2.get(tyc)!.btMag! - vt(tyc);
+      const off = (tyc: string, c: Tyc2HdCorrection): number => Math.abs(vt(tyc) - Number(c.printed));
+      const fits: Partial<Record<TycHdAuthority, (c: Tyc2HdCorrection, on: string) => void>> = {
+        hd_magnitude: (c, on) => {
+          expect(vt(on) - vt(c.tyc), c.tyc).toBeGreaterThanOrEqual(MIN_VT_GAP);
+          expect(off(c.tyc, c), c.tyc).toBeLessThan(off(on, c));
+        },
+        hd_spectral_type: (c, on) => {
+          const redder = SPECTRAL_TYPE_IS_REDDER[c.printed!];
+          expect(redder, `${c.printed} has no side`).toBeDefined();
+          expect((colour(c.tyc) - colour(on)) * (redder ? 1 : -1), c.tyc).toBeGreaterThanOrEqual(MIN_COLOUR_GAP);
+        },
+        hd_combined_light: (c, on) => {
+          const combined = -2.5 * Math.log10(10 ** (-0.4 * vt(c.tyc)) + 10 ** (-0.4 * vt(on)));
+          expect(Math.abs(combined - Number(c.printed)), c.tyc).toBeLessThan(Math.min(off(c.tyc, c), off(on, c)));
+          expect(wdsA, c.tyc).toContain(String(tycho2.get(c.tyc)!.hip));
+        },
+      };
+      const rekeyed = committed.filter((c) => c.printedOn !== null);
+      expect(rekeyed).toHaveLength(15);
+      for (const c of rekeyed) {
+        if (c.authority === 'hd_extension') continue;
+        const check = fits[c.authority];
+        expect(check, `${c.tyc}: ${c.authority} checks no re-keyed number`).toBeDefined();
+        check!(c, c.printedOn!);
+      }
+      expect(() => applyTyc2HdCorrections(rawIv25, committed, FROM)).not.toThrow();
+    });
+
     it('each `hd_extension` row: the entry\'s own motion puts it on the position the charts print for the HD', () => {
       const tycho2 = TYCHO2.read();
       const rows = committed.filter((c) => c.authority === 'hd_extension');
-      expect(rows).toHaveLength(1);
+      expect(rows).toHaveLength(2);
       for (const c of rows) {
         const [raDeg, decDeg, epoch] = c.printed!.split(' ').map(Number);
         const { mean, pmRaMasyr, pmDecMasyr } = tycho2.get(c.tyc)!;

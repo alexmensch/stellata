@@ -8,15 +8,19 @@ import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids-parse';
 
 /** Who settles a Tycho-2 entry's HD. Meanings: README.md#crossed-hd-numbers. */
-export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_extension'] as const;
+export const TYC_HD_AUTHORITIES = [
+  'simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_combined_light', 'hd_extension',
+] as const;
 export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
 /** The authorities that rest on a value the issuing catalogue prints for the number, stated in `printed`. */
-const PRINTED_AUTHORITIES: readonly TycHdAuthority[] = ['hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_extension'];
+const PRINTED_AUTHORITIES: readonly TycHdAuthority[] = ['hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_combined_light', 'hd_extension'];
 
 /** One curated statement of the HD a Tycho-2 entry carries. See README.md#crossed-hd-numbers. */
 export interface Tyc2HdCorrection {
   tyc: string;
   hd: number;
+  /** The entry IV/25 prints the number on, which carries none once it leaves; null where the row exchanges or adds. */
+  printedOn: string | null;
   authority: TycHdAuthority;
   printed: string | null;
 }
@@ -24,7 +28,7 @@ export interface Tyc2HdCorrection {
 export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdCorrection[] {
   const out: Tyc2HdCorrection[] = [];
   const seen = new Set<string>();
-  for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'authority', 'printed'] as const, comments: true }, text)) {
+  for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'printed_on', 'authority', 'printed'] as const, comments: true }, text)) {
     const tyc = row.requiredText('tyc');
     if (seen.has(tyc)) row.fail(`states TYC ${tyc}'s HD twice`);
     seen.add(tyc);
@@ -33,7 +37,7 @@ export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdC
     if (PRINTED_AUTHORITIES.includes(authority) !== (printed !== null)) {
       row.fail(`TYC ${tyc}: ${authority} ${printed === null ? 'states no printed value' : 'rests on no printed value'}`);
     }
-    out.push({ tyc, hd: row.int('hd') ?? row.fail('no hd'), authority, printed });
+    out.push({ tyc, hd: row.int('hd') ?? row.fail('no hd'), printedOn: row.text('printed_on'), authority, printed });
   }
   return out;
 }
@@ -49,6 +53,7 @@ export function plannedTycHdReplacements(
   const out = new Map<string, number>();
   const printedHds: number[] = [];
   for (const c of corrections) {
+    if (c.printedOn !== null) continue;
     const printed = printedOf(c.tyc);
     if (printed.length === 0 || printed.includes(c.hd)) continue;
     if (printed.length > 1) {
@@ -75,18 +80,38 @@ export function applyTyc2HdCorrections(
 ): Tyc2HdRow[] {
   const printed = iv25HdSets(rows);
   const replace = plannedTycHdReplacements(corrections, (tyc) => [...(printed.get(tyc) ?? [])], 'IV/25', from);
-  const corrected = rows.map((r) => {
+  const rekeyed = rekeyedEntries(rows, corrections, from);
+  const corrected = rows.map((r): Tyc2HdRow => {
+    const tyc = rekeyed.get(r.tyc);
+    if (tyc !== undefined) return { ...r, tyc, statedBy: 'hd_rekeyed' };
     const hd = replace.get(r.tyc);
     return hd === undefined ? r : { ...r, hd };
   });
   return [...corrected, ...hdExtensionRows(rows, corrections, from)];
 }
 
+/** The entry each re-keyed IV/25 row belongs to, by the entry it is printed on. see README.md#a-number-on-the-wrong-entry */
+function rekeyedEntries(
+  rows: readonly Tyc2HdRow[], corrections: readonly Tyc2HdCorrection[], from: Declared,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const { tyc, hd, printedOn } of corrections) {
+    if (printedOn === null) continue;
+    const touched = rows.filter((r) => r.hd === hd || r.tyc === tyc || r.tyc === printedOn);
+    if (touched.length !== 1 || touched[0].tyc !== printedOn || touched[0].hd !== hd) {
+      const found = touched.map((r) => `TYC ${r.tyc} HD ${r.hd}`).join(', ') || 'none of them';
+      throw new Error(`${from.file} takes HD ${hd} off TYC ${printedOn} for TYC ${tyc}, but IV/25 prints ${found}: a re-keyed row moves the one number IV/25 gives the pair.`);
+    }
+    out.set(printedOn, tyc);
+  }
+  return out;
+}
+
 /** see README.md#crossed-hd-numbers */
 function hdExtensionRows(
   rows: readonly Tyc2HdRow[], corrections: readonly Tyc2HdCorrection[], from: Declared,
 ): Tyc2HdRow[] {
-  return corrections.filter((c) => c.authority === 'hd_extension').map(({ tyc, hd }) => {
+  return corrections.filter((c) => c.authority === 'hd_extension' && c.printedOn === null).map(({ tyc, hd }) => {
     const printed = rows.find((r) => r.tyc === tyc || r.hd === hd);
     if (printed !== undefined) {
       throw new Error(`${from.file} adds TYC ${tyc} HD ${hd}, but IV/25 prints TYC ${printed.tyc} HD ${printed.hd}: an hd_extension row only fills what IV/25 leaves out.`);
