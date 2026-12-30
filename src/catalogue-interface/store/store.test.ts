@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 import { PUBLISHED_TABLES } from '../schema/published-tables';
 import { INTERFACE_VERSION, parseVersion } from '../schema/version-pure';
-import { integer, type Table, text } from '../table-model/declare-pure';
-import { contentHash, dumpLines, fileContentHash } from './canonical-dump';
+import { group, integer, nullable, real, type Table, tag, text } from '../table-model/declare-pure';
+import { contentHash, dumpLines, fileContentHash, schemaHash } from './canonical-dump';
 import { type Catalogue, openCatalogue, StoreRefusedError } from './open-catalogue';
 import { openTables } from './open-tables';
 import { type FixtureRows, MEASURED_LIGHT, SAMPLE_ROWS, starRow, withFolder, writeStore, writeTables } from './store-fixture';
@@ -195,5 +195,21 @@ describe('the canonical dump', () => {
   it('moves with one value', () => {
     const moved = { ...SAMPLE_ROWS, star: [starRow(1, { light: { ...MEASURED_LIGHT, absmag: -0.17 } }), SAMPLE_ROWS.star![1]] };
     expect(hashOf(moved)).not.toBe(hashOf(SAMPLE_ROWS));
+  });
+});
+
+describe('schemaHash', () => {
+  const table = (fields: Table['fields']) =>
+    schemaHash({ t: { name: 't', fields, primaryKey: ['id'], indexes: [], notBoth: [] } });
+  const base = table({ id: integer, speed: group({ v: real }), hue: tag('red', 'blue') });
+
+  it('moves with anything a consumer sees, a group\'s name among them', () => {
+    expect(table({ id: integer, pace: group({ v: real }), hue: tag('red', 'blue') })).not.toBe(base);
+    expect(table({ id: integer, speed: group({ v: real }), hue: nullable(tag('red', 'blue')) })).not.toBe(base);
+    expect(table({ id: integer, speed: group({ v: real }), hue: tag('red', 'blue', 'green') })).not.toBe(base);
+  });
+
+  it('stays with the order fields and values are declared in', () => {
+    expect(table({ hue: tag('blue', 'red'), id: integer, speed: group({ v: real }) })).toBe(base);
   });
 });

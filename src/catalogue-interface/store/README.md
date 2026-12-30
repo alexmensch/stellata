@@ -15,7 +15,7 @@ a store belongs to whom is the architecture's
   store.
 - `canonical-dump.ts` — `dumpLines`, `contentHash` over an open database,
   `fileContentHash` over a file, and `schemaHash`, which hashes the
-  declarations' DDL rather than any rows.
+  declarations rather than any rows.
 - `insert-rows.ts` — `insertInto(db, table)`, a typed insert, for whatever
   writes a store.
 - `store-fixture.ts` — a published store from typed rows, for tests.

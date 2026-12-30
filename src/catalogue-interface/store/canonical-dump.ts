@@ -5,7 +5,6 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import { META } from '../schema/published-tables';
 import { flatColumns, type FlatColumn, type Tables } from '../table-model/declare-pure';
-import { tablesDdl } from '../table-model/ddl-pure';
 import type { StoredValue } from '../table-model/row-codec-pure';
 import { openReadOnly, selectInKeyOrder } from './open-tables';
 
@@ -47,6 +46,13 @@ export function fileContentHash(path: string, tables: Tables): string {
   }
 }
 
-/** What `schema-versions.json` records: the hash of the DDL the declarations generate. */
-export const schemaHash = (tables: Tables): string =>
-  createHash('sha256').update(tablesDdl(tables).join('\n')).digest('hex');
+/** What `schema-versions.json` records: the hash of the declarations, their keys
+ *  and tag values in name order so that neither's order moves it. */
+export function schemaHash(tables: Tables): string {
+  const ordered = (key: string, value: unknown): unknown => {
+    if (Array.isArray(value)) return key === 'values' ? [...value].sort() : value;
+    if (typeof value !== 'object' || value === null) return value;
+    return Object.fromEntries(Object.keys(value).sort().map((k) => [k, (value as Record<string, unknown>)[k]]));
+  };
+  return createHash('sha256').update(JSON.stringify(tables, ordered)).digest('hex');
+}

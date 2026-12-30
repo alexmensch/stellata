@@ -388,8 +388,10 @@ catalogue's.
 ## Versioning
 
 The interface's version is `major.minor`: the newest entry of
-`schema-versions.json`, which records each version with the hash of the DDL
-its declarations generated. `/tests/catalogue-interface-version.test.ts`
+`schema-versions.json`, which records each version with the hash of its
+declarations, group names included, since they name a row's properties. A
+change to how `table-model/` stores an unchanged declaration does not move
+that hash, so it appends a version by hand. `/tests/catalogue-interface-version.test.ts`
 fails when the declared hash is not the newest entry's, and when an entry
 main already holds was edited rather than a new one appended, so no change to
 a declaration lands under a version already given out.
