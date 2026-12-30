@@ -332,11 +332,12 @@ describe('LIVE', () => {
     const server = createServer((_, res) => { res.writeHead(503, { 'Retry-After': '7' }).end('busy'); });
     await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
     try {
-      const askedMs = Date.now();
+      const askedMs = performance.now();
       const reply = await LIVE.transport(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, undefined, 5_000);
       expect(reply.status).toBe(503);
-      expect(reply.askAgainAtMs).toBeGreaterThanOrEqual(askedMs + 7_000);
-      expect(reply.askAgainAtMs).toBeLessThanOrEqual(Date.now() + 7_000);
+      expect(reply.askedWait?.forMs).toBe(7_000);
+      expect(reply.askedWait?.untilMs).toBeGreaterThanOrEqual(askedMs + 7_000);
+      expect(reply.askedWait?.untilMs).toBeLessThanOrEqual(LIVE.now() + 7_000);
     } finally {
       server.close();
     }

@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 import { grantedReuse, reportService, type Reuse } from '../../util/answered-by';
 import { emitArtifacts, type Check, type DeclaredOutputs, type Projection, type PullDescription } from '../../util/emit-artifacts';
+import { retryAfterMs } from '../../util/retry-after';
 import { checkpoint } from './checkpoint';
 import {
   cellReader, checkedRows, formatTsv, projection, sortRows, storedColumns, type Column, type Row, type SortKey,
@@ -13,7 +14,7 @@ import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, ty
 import { askedText, readHeld, withoutEmpty, type HeldRows } from './held-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import {
-  mirrorForms, parseRetryAfter, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  askedWait, mirrorForms, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */
@@ -265,24 +266,27 @@ export function describePhasedPull<K extends string, A extends string = never>(p
   return { query: JSON.stringify(query), ...archiveDescription(pull.archive, pull.release), ...pull.request };
 }
 
+const monotonicNow = (): number => performance.now();
+
 const fetchTransport: Transport = async (url, form, timeoutMs) => {
   const response = await fetch(url, {
     method: form ? 'POST' : 'GET',
     body: form,
     signal: AbortSignal.timeout(timeoutMs),
   });
+  const waitMs = retryAfterMs(response.headers.get('retry-after'));
   return {
     status: response.status,
     contentType: response.headers.get('content-type') ?? '',
     body: new Uint8Array(await response.arrayBuffer()),
-    askAgainAtMs: parseRetryAfter(response.headers.get('retry-after'), Date.now()),
+    askedWait: waitMs === undefined ? undefined : askedWait(waitMs, monotonicNow()),
   };
 };
 
 /** The live wait between tries, randomly spread so that several pulls refused together do not ask again together. */
 const retrySleep = (ms: number): Promise<void> => sleep(spreadWait(ms, Math.random()));
 
-export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, now: Date.now, report: reportService, log: console.log };
+export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, now: monotonicNow, report: reportService, log: console.log };
 
 /** The most rows a whole or sliced phase can hold: every query at its limit, or `ask`'s refusal past `maxRows`, which lets at most one more query's limit in. */
 function heldRows(phase: Phase, scope: Exclude<PhaseScope, { kind: 'request' }>, quote: TapArchive['quote']): number {

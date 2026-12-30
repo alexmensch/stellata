@@ -259,6 +259,10 @@ same thing — single-use helpers stay with their consumer.
   (`nestByStage` over count blocks, `flattenStages`). Own README.
 - `stopwatch.ts` — a log line's elapsed time, off the monotonic clock, so a
   step reads no date to time itself.
+- `retry-after.ts` (+ test) — the wait a `Retry-After` header asks for, in
+  milliseconds. A header may name a clock time, so this is the one module of a
+  pull that reads the wall clock to wait; it hands out a duration and never a
+  date ([Committed files depend only on the tree](../pipeline/README.md#committed-files-depend-only-on-the-tree)).
 - `staged-write.ts` — the one stage-then-rename: `writeStaged` writes
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
