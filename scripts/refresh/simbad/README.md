@@ -90,7 +90,7 @@ The fake matches the same way (`simbadMatchKey`).
 `resolveOids` refuses any suffix outside
 `[A-Za-z0-9 .+-]` rather than composing a query it cannot quote.
 
-## An id lookup asks 200 at a time
+## An id lookup asks fewer ids than an oid query
 
 Looking ids up by their text (`id IN ('Gaia DR3 …', …)`, the resolve phase)
 carries `IDENT_LOOKUP_BATCH_SIZE` (200) per query; every query by integer oid

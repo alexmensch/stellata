@@ -11,7 +11,7 @@ import {
 /** The most ids one object holds under one namespace in a batch, on average: sizes an ident batch's limit. */
 export const IDENTS_PER_NAMESPACE = 2;
 
-/** Ids per lookup by id text: README.md#an-id-lookup-asks-200-at-a-time. */
+/** Ids per lookup by id text: README.md#an-id-lookup-asks-fewer-ids-than-an-oid-query. */
 export const IDENT_LOOKUP_BATCH_SIZE = 200;
 
 export interface SimbadPhases {
