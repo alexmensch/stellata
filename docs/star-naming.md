@@ -430,7 +430,8 @@ Each choice has one owner:
 **The viewer has two orders.** The label takes the first hit of
 [§ 3](#3-the-ladder). The focus card lists every designation the star carries
 (`starDesignations`): name, Bayer, Flamsteed, Gould, GCVS, HR, HD, HIP,
-Gliese, Gaia DR3, with several HD or HR numbers in numeric order. They differ
+Gliese, Gaia DR3, with several HD or HR numbers in numeric order, less the
+label heading the card and a GCVS name in Bayer form (`bet Per`). They differ
 in two places: the label takes HIP before HD before HR, and a Flamsteed
 number before a Latin Bayer letter. Both are Stellata's convention; no
 authority ranks one catalogue's designation over another's.
