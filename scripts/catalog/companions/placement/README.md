@@ -65,7 +65,9 @@ returns once something measures it).
 A row whose [system](../identity/README.md#system-members) is not the root
 anchor's has no anchor: no kept pair ties it there, and it is at another distance
 or at none. It is not offset from that star, and neither it nor the companion it
-heads takes the star's name or motion. A cursor primary no record holds then mints
+heads takes the star's motion; what each is called is
+[the letter rule's](../record-index/README.md#component-letter-search-designations).
+A cursor primary no record holds then mints
 on its own fit and its own motion, or not at all
 (`promotion.parked.primary-unresolved`). 02193-0259 C is HD 14411, 746 pc away
 behind Mira, and B has no measurement: AB and AC are rejected and BC is kept, so B
