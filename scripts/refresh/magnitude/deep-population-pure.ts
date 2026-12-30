@@ -5,7 +5,7 @@ import { GAIA_REQUEST_BATCH, GAIA_SOURCE } from '../gaia-request/gaia-request-pu
 import { cellReader, type Cell, type Column } from '../pull/columns-pure';
 import { bandCheck, coverageCheck, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { Phase, PhasedPull } from '../pull/pull';
-import type { TapArchive } from '../pull/tap-pure';
+import type { FixedArchive } from '../pull/tap-pure';
 import { magnitudeBound } from './magnitude-pure';
 
 /** The least share of the request either leg answers: the magnitude leg's band says nothing about the request leg. */
@@ -23,7 +23,7 @@ export interface DeepPopulationTable {
 }
 
 export interface DeepPopulationPull {
-  readonly archive: TapArchive;
+  readonly archive: FixedArchive;
   readonly outputs: DeclaredOutputs<'table' | 'asked'>;
   readonly release: string;
   readonly table: DeepPopulationTable;
@@ -34,7 +34,7 @@ export interface DeepPopulationPull {
 const SOURCE_ID = 'source_id';
 
 /** The magnitude leg asks every slice of the bound; the request leg only the ids it did not return, so each source answers once. */
-export function deepPopulationPull({ archive, outputs, release, table, request }: DeepPopulationPull): PhasedPull<'table', 'asked'> {
+export function deepPopulationPull({ archive, outputs, release, table, request }: DeepPopulationPull): PhasedPull<'table'> {
   const columns: readonly [Column, ...Column[]] = [{ name: SOURCE_ID }, ...table.values];
   const joined = (c: Column): Column => ({ ...c, select: `t.${c.name}` });
   const { where, scope } = magnitudeBound('g.phot_g_mean_mag');
@@ -54,7 +54,7 @@ export function deepPopulationPull({ archive, outputs, release, table, request }
     outputs,
     release,
     phases: { magnitude, request: remainder },
-    incremental: { table: 'table', asked: 'asked', request: 'request', idColumn: SOURCE_ID, selection: 'magnitude' },
+    incremental: { table: 'table', request: 'request', idColumn: SOURCE_ID, selection: 'magnitude' },
     tables: {
       table: {
         columns,

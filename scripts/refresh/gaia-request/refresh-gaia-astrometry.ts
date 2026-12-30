@@ -7,12 +7,12 @@ import { ASTROMETRY_REQUEST } from './astrometry-request-source';
 import { GAIA_ASTROMETRY_OUTPUTS } from './gaia-request-outputs';
 import { ASTROMETRY_SPOTS, astrometryTable } from './gaia-request-pure';
 
-const pull = (): Pull<'astrometry', 'asked'> => ({
+const pull = (): Pull<'astrometry'> => ({
   archive: GAIA,
   outputs: GAIA_ASTROMETRY_OUTPUTS,
   release: GAIA_DR3_RELEASE,
   tables: { astrometry: astrometryTable(ASTROMETRY_REQUEST.read(), ASTROMETRY_SPOTS) },
-  incremental: { table: 'astrometry', asked: 'asked' },
+  incremental: { table: 'astrometry' },
 });
 
 export const describe = (): PullDescription => describePull(pull());

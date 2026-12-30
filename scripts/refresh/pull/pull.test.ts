@@ -254,7 +254,7 @@ describe('a pull that holds its last run\'s rows', () => {
     const ids = /IN \(([^)]*)\)/.exec(adql)?.[1].split(', ') ?? [];
     return `source_id,period\n${ids.flatMap((id) => (ROWS[id] ? [`${ROWS[id]}\n`] : [])).reverse().join('')}`;
   };
-  const incremental = (ids: readonly string[], spot: PullTable['spotRows'] = PAIRS.spotRows, band = { min: 1, max: 9 }): Pull<'pairs', 'asked'> => ({
+  const incremental = (ids: readonly string[], spot: PullTable['spotRows'] = PAIRS.spotRows, band = { min: 1, max: 9 }): Pull<'pairs'> => ({
     archive: GAIA,
     outputs: declareOutputs({ pairs: join(dir, 'pairs.tsv'), asked: join(dir, 'pairs.asked.tsv') }),
     tables: {
@@ -263,7 +263,7 @@ describe('a pull that holds its last run\'s rows', () => {
         scope: { ...PAIRS_REQUEST, ids }, spotRows: spot, band,
       },
     },
-    incremental: { table: 'pairs', asked: 'asked' },
+    incremental: { table: 'pairs' },
   });
   const SPOT: PullTable['spotRows'] = [{ key: 'source_id', value: '2', cells: { period: { near: 10, within: 0.01 } } }];
   const both = (): string[] => ['pairs.tsv', 'pairs.asked.tsv'].map(read);
@@ -419,7 +419,7 @@ describe('a phased pull', () => {
     ? 'oidref,id\n7,HIP 1\n9,HIP 2\n'
     : 'oid,sp_type\n9,K0\n7,G2V\n');
 
-  const typesPull = (run: PhasedPull<'types'>['run'], extra: Partial<PhasedPull<'types'>> = {}): PhasedPull<'types'> => ({
+  const typesPull = (run: PhasedPull<'types'>['run'], extra: Partial<Pick<PhasedPull<'types'>, 'phases' | 'request' | 'parameters'>> = {}): PhasedPull<'types'> => ({
     archive: SIMBAD,
     outputs: declareOutputs({ types: join(dir, 'types.tsv') }),
     phases: { resolve: RESOLVE, basic: BASIC },
@@ -545,6 +545,18 @@ export function pullsWithoutRequiredGatesDoNotCompile(): PullTable[] {
     { ...ungated, band },
     // @ts-expect-error a table with an empty spot-row list
     { ...ungated, band, spotRows: [] },
+  ];
+}
+
+export function incrementalPullsOfAMovingArchiveDoNotCompile(): Pull<'pairs'>[] {
+  const outputs = declareOutputs({ pairs: 'pairs.tsv', asked: 'pairs.asked.tsv' });
+  const shared = { tables: { pairs: PAIRS }, incremental: { table: 'pairs' } } as const;
+  return [
+    { ...shared, outputs, archive: GAIA },
+    // @ts-expect-error SIMBAD's rows change under a fixed id
+    { ...shared, outputs, archive: SIMBAD },
+    // @ts-expect-error an incremental pull that writes no asked-id file
+    { ...shared, outputs: declareOutputs({ pairs: 'pairs.tsv' }), archive: GAIA },
   ];
 }
 

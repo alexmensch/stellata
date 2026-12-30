@@ -10,7 +10,7 @@ import { BAILER_JONES_OUTPUTS } from './magnitude-outputs';
 
 export const BAILER_JONES_RELEASE = 'Bailer-Jones 2021 (Gaia EDR3)';
 
-export const bailerJonesPull = (request: readonly bigint[]): PhasedPull<'table', 'asked'> => deepPopulationPull({
+export const bailerJonesPull = (request: readonly bigint[]): PhasedPull<'table'> => deepPopulationPull({
   archive: GAIA, outputs: BAILER_JONES_OUTPUTS, release: BAILER_JONES_RELEASE, table: BAILER_JONES_TABLE, request,
 });
 

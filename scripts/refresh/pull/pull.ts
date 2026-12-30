@@ -14,7 +14,7 @@ import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, ty
 import { askedText, readHeld, withoutEmpty, type HeldRows } from './held-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import {
-  askedWait, mirrorForms, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  askedWait, mirrorForms, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */
@@ -67,15 +67,16 @@ export interface PullTable extends WrittenTable {
   readonly scope: Scope;
 }
 
-/** `A` names the output listing asked ids (README.md#asking-only-for-new-ids), for a pull that has one. */
-export interface Pull<K extends string, A extends string = never> {
-  readonly archive: TapArchive;
-  readonly outputs: DeclaredOutputs<K | A>;
+/** An incremental pull (README.md#asking-only-for-new-ids) asks a fixed archive and writes `asked`, the file listing asked ids. */
+type Kept<K extends string, I> =
+  | { readonly archive: TapArchive; readonly outputs: DeclaredOutputs<K>; readonly incremental?: undefined }
+  | { readonly archive: FixedArchive; readonly outputs: DeclaredOutputs<K | 'asked'>; readonly incremental: I };
+
+/** An incremental one names the request-scoped table asked only for new ids. */
+export type Pull<K extends string> = Kept<K, { readonly table: K }> & {
   readonly tables: Readonly<Record<K, PullTable>>;
   readonly release?: string;
-  /** A request-scoped table asked only for ids its last run did not. */
-  readonly incremental?: { readonly table: K; readonly asked: A };
-}
+};
 
 /** A phase's ids come at run time, from earlier answers; a whole-table or sliced phase states the most rows it may return, all queries together. */
 export type PhaseScope =
@@ -101,9 +102,8 @@ export interface PhasedResult<K extends string> {
 }
 
 /** What a pull keeps between runs (README.md#asking-only-for-new-ids): each phase is named by its key in `phases`. */
-export interface Incremental<K extends string, A extends string> {
+export interface Incremental<K extends string> {
   readonly table: K;
-  readonly asked: A;
   /** The request-scoped phase, its ids bare integers. */
   readonly request: string;
   /** The declared column that answers with the request id. */
@@ -113,9 +113,7 @@ export interface Incremental<K extends string, A extends string> {
 }
 
 /** A pull whose later queries depend on earlier answers. It may ask only the phases it declares, so its describe states every query it can send. */
-export interface PhasedPull<K extends string, A extends string = never> {
-  readonly archive: TapArchive;
-  readonly outputs: DeclaredOutputs<K | A>;
+export type PhasedPull<K extends string> = Kept<K, Incremental<K>> & {
   readonly phases: Readonly<Record<string, Phase>>;
   readonly tables: Readonly<Record<K, WrittenTable>>;
   readonly release?: string;
@@ -123,9 +121,8 @@ export interface PhasedPull<K extends string, A extends string = never> {
   readonly request?: Projection;
   /** What decides the bytes besides the queries and formats (a seed, a draw's targets), so a change to it stales the record. */
   readonly parameters?: object;
-  readonly incremental?: Incremental<K, A>;
   run(ask: Ask, log: (line: string) => void): Promise<PhasedResult<K>>;
-}
+};
 
 /** A query's limit over the rows it should return, so the band, not the overflow, reports a moved table. */
 export const LIMIT_HEADROOM = 2;
@@ -254,12 +251,12 @@ const archiveDescription = (archive: TapArchive, release: string | undefined): P
   ...(release === undefined ? {} : { release }),
 });
 
-export function describePull<K extends string, A extends string = never>(pull: Pull<K, A>): PullDescription {
+export function describePull<K extends string>(pull: Pull<K>): PullDescription {
   const queries = Object.fromEntries(keysOf(pull.tables).map((k) => [k, tableDescription(pull.tables[k], pull.archive)]));
   return { query: JSON.stringify(queries), ...archiveDescription(pull.archive, pull.release) };
 }
 
-export function describePhasedPull<K extends string, A extends string = never>(pull: PhasedPull<K, A>): PullDescription & Partial<Projection> {
+export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullDescription & Partial<Projection> {
   const phases = Object.fromEntries(Object.entries(pull.phases).map(([name, p]) => [name, phaseDescription(p, pull.archive)]));
   const tables = Object.fromEntries(keysOf(pull.tables).map((k) => [k, { formats: formatsOf(pull.tables[k]), sortBy: pull.tables[k].sortBy }]));
   const query = { phases, tables, ...(pull.parameters === undefined ? {} : { parameters: pull.parameters }) };
@@ -305,7 +302,7 @@ function assertPhasesFit(phases: Readonly<Record<string, Phase>>, quote: TapArch
   }
 }
 
-export function assertTablesFit<K extends string, A extends string = never>(pull: Pull<K, A>): void {
+export function assertTablesFit<K extends string>(pull: Pull<K>): void {
   assertPhasesFit(phased(pull).phases, pull.archive.quote);
 }
 
@@ -315,13 +312,13 @@ function requestIdColumn({ scope }: PullTable, table: string): string {
 }
 
 /** The static pull as phases: one per table, each asked once with its own ids, its coverage computed over them. */
-function phased<K extends string, A extends string>({ incremental, ...pull }: Pull<K, A>): PhasedPull<K, A> {
+function phased<K extends string>(pull: Pull<K>): PhasedPull<K> {
   const phases = Object.fromEntries(keysOf(pull.tables).map((k) => [k, phaseOf(pull.tables[k])])) as Record<K, Phase>;
-  return {
-    ...pull,
+  const asked = {
     phases,
-    ...(incremental && { incremental: { ...incremental, request: incremental.table, idColumn: requestIdColumn(pull.tables[incremental.table], incremental.table) } }),
-    async run(ask) {
+    tables: pull.tables,
+    release: pull.release,
+    async run(ask: Ask): Promise<PhasedResult<K>> {
       const rows = {} as Record<K, Row[]>;
       const checks: Check[] = [];
       for (const key of keysOf(pull.tables)) {
@@ -334,10 +331,13 @@ function phased<K extends string, A extends string>({ incremental, ...pull }: Pu
       return { rows, checks };
     },
   };
+  if (pull.incremental === undefined) return { archive: pull.archive, outputs: pull.outputs, ...asked };
+  const { table } = pull.incremental;
+  return { archive: pull.archive, outputs: pull.outputs, ...asked, incremental: { table, request: table, idColumn: requestIdColumn(pull.tables[table], table) } };
 }
 
-export const runPull = <K extends string, A extends string = never>(
-  pull: Pull<K, A>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
+export const runPull = <K extends string>(
+  pull: Pull<K>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
 ): Promise<void> => runPhasedPull(phased(pull), deps, reuse);
 
 /** Which mirror answered, in the archive's terms: its first mirror, or the fallbacks it was unreachable for; `answered` in first-answer order. */
@@ -353,16 +353,16 @@ export function answeredLine(archive: TapArchive, answered: readonly string[]): 
 }
 
 /** The last run's rows, or null where every id is to be asked. */
-function rowsOnDisk<K extends string, A extends string>({ incremental, outputs: { files }, tables }: PhasedPull<K, A>, reuse: Reuse | null): HeldRows | null {
-  if (incremental === undefined) {
+function rowsOnDisk<K extends string>(pull: PhasedPull<K>, reuse: Reuse | null): HeldRows | null {
+  if (pull.incremental === undefined) {
     if (reuse?.reaskEmpty) throw new Error('this pull keeps no list of the ids that had no row: re-run it whole with --force');
     return null;
   }
   if (reuse === null) return null;
-  const { table, asked, idColumn, selection } = incremental;
+  const { incremental: { table, idColumn, selection }, outputs: { files }, tables } = pull;
   const held = readHeld({
     table: { file: files[table], columns: tables[table].columns, text: readFileSync(files[table], 'utf8') },
-    asked: { file: files[asked], text: readFileSync(files[asked], 'utf8') },
+    asked: { file: files.asked, text: readFileSync(files.asked, 'utf8') },
     idColumn,
     hasSelection: selection !== undefined,
   });
@@ -370,8 +370,8 @@ function rowsOnDisk<K extends string, A extends string>({ incremental, outputs: 
 }
 
 /** The resume cache sits beside the first output and goes only once every output has landed. */
-export async function runPhasedPull<K extends string, A extends string = never>(
-  pull: PhasedPull<K, A>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
+export async function runPhasedPull<K extends string>(
+  pull: PhasedPull<K>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
 ): Promise<void> {
   assertPhasesFit(pull.phases, pull.archive.quote);
   assertAsuForms(pull.archive, pull.phases);
@@ -445,7 +445,7 @@ export async function runPhasedPull<K extends string, A extends string = never>(
   };
 
   const result = await pull.run(ask, deps.log);
-  const files = {} as Record<K | A, string>;
+  const files = {} as Record<K, string>;
   const checks: Check[] = [...result.checks];
   for (const key of keys) {
     const table = pull.tables[key];
@@ -453,11 +453,12 @@ export async function runPhasedPull<K extends string, A extends string = never>(
     checks.push(bandCheck(key, rows.length, table.band), spotRowCheck(key, rows.map(cellReader(table.columns, key)), table.spotRows));
     files[key] = formatTsv(pull.outputs.files[key], table.columns, sortRows(table.columns, rows, table.sortBy, key));
   }
-  if (incremental !== undefined) {
-    const { asked, idColumn, selection } = incremental;
-    files[asked] = askedText(pull.outputs.files[asked], idColumn, answeredIds, selection !== undefined);
+  if (pull.incremental === undefined) emitArtifacts<K>({ outputs: pull.outputs, files, checks });
+  else {
+    const { idColumn, selection } = pull.incremental;
+    const asked = askedText(pull.outputs.files.asked, idColumn, answeredIds, selection !== undefined);
+    emitArtifacts<K | 'asked'>({ outputs: pull.outputs, files: { ...files, asked }, checks });
   }
-  emitArtifacts<K | A>({ outputs: pull.outputs, files, checks });
   cache.clear();
   deps.log(answered.length === 0 && held !== null ? 'no archive asked: every row held from the last run' : answeredLine(pull.archive, answered));
 }

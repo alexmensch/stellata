@@ -161,8 +161,8 @@ limit, so a pull sized for ESA's 50,000 keeps `sliceRows` at most 24,999.
 A Gaia data release is fixed, so a row fetched once does not change. A pull
 that declares `incremental` asks the archive only for the ids its last run did
 not, and writes the bytes a full pull would. Astrometry, GSPC, Apsis and
-Bailer-Jones declare it. A SIMBAD pull may not: its content changes under a
-fixed id.
+Bailer-Jones declare it. Only a pull of a `FixedArchive` compiles with it, and
+`GAIA` is the one: SIMBAD's content changes under a fixed id.
 
 **The pull's `asked` output lists what the table cannot say itself**: each id
 asked that has no row (`none`) and, where the table also holds rows no id asked

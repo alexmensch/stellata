@@ -49,7 +49,13 @@ export const GAIA_DR3_RELEASE = 'Gaia DR3';
 /** The most rows a sliced Gaia pull puts in one slice: at LIMIT_HEADROOM 2 a slice asks 48,001 rows, inside ESA's hard output limit of 50,000. */
 export const GAIA_SLICE_ROWS = 24_000;
 
-export const GAIA: TapArchive = {
+/** An archive whose rows never change under a fixed id: what an incremental pull may ask. */
+export interface FixedArchive extends TapArchive {
+  readonly fixedRows: true;
+}
+
+export const GAIA: FixedArchive = {
+  fixedRows: true,
   mirrors: [
     { name: 'ESA-sync', protocol: 'tap', verified: true, url: 'https://gea.esac.esa.int/tap-server/tap' },
     {
