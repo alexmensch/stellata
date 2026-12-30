@@ -10514,3 +10514,9 @@ sid	date	event	code	params	successor	build_version
 318338	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:14025+0941-BC/C"}		
 988642	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:00240+0346-Aa,Ab/Ab"}		
 988643	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20202-1444-Aa,Ab/Ab"}		
+336188	2026-12-30	merge	allocation.merged.same-class	{"key":"spine:212117"}	12581	
+352093	2026-12-30	merge	allocation.merged.same-class	{"key":"spine:30956"}	75215	
+359561	2026-12-30	merge	allocation.merged.same-class	{"key":"spine:101485"}	48807	
+988644	2026-12-30	mint	membership.admit.hd-link-gap.crosswalk-gated	{"key":"iv25:5321-2147-1"}		
+988645	2026-12-30	mint	membership.admit.hd-omitted.crosswalk-gated	{"key":"iv25:1567-2517-2"}		
+988646	2026-12-30	mint	membership.admit.hd-link-gap.crosswalk-gated	{"key":"iv25:4885-486-2"}		

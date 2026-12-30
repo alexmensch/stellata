@@ -48,7 +48,7 @@ import {
 } from '../membership-lineage-pure';
 import {
   manifestDesignations,
-  primariesManifestRecord,
+  labelledManifestRecord,
   type ManifestRecord,
 } from '../membership-manifest-tsv';
 import {
@@ -219,7 +219,7 @@ function originRank(item: AdditionCohorts): number {
 
 function itemOrigin(item: AdditionCohorts, keys: OriginKeys): string {
   switch (ORIGIN_LADDER[originRank(item)]) {
-    case 'hd': return keys.iv25(item.hd!.tyc);
+    case 'hd': return keys.tyc2Hd(item.hd!);
     case 'hip': return keys.i239(item.hip!.hip);
     case 'cns5': return keys.cns5(item.cns5!.cns5);
   }
@@ -376,8 +376,8 @@ function admitGroup(
     hip, hd: hds[0] ?? null, hr: hrs[0] ?? null, gl, flam,
     hdAlt: hds.slice(1), hrAlt: hrs.slice(1),
   };
-  const row = primariesManifestRecord(
-    null, record, group.binding, group.origin,
+  const row = labelledManifestRecord(
+    'primaries', record, group.binding, group.origin,
   );
   return { blocked, verdict: { kind: 'admitted', reason, row, record } };
 }

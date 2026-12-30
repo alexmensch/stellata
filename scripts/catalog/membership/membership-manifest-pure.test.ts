@@ -31,9 +31,11 @@ import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { DiffersDispositions } from './merge-derivation/differs-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import { derivedOnlyDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
 import {
+  isSolRecord,
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
   manifestRecord,
@@ -52,7 +54,6 @@ import {
 } from './membership-lineage-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
 import { foldStageLines } from '../lineage/lineage-row-pure';
-import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { BINDING_SOURCES } from './binding/binding-derivation-pure';
 import { LABEL_FIELDS } from '../classic-ids/label-merge/label-merge-pure';
 import { fold } from '../../util/counts/tally-pure';
@@ -156,22 +157,22 @@ const tycToSource = new Map<string, string>([
 
 const tables: PrimaryTables = {
   iv25: [
-    { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1 },
-    { tyc: '1-2-1', hd: 5, nHd: 1, nTyc: 1 },
-    { tyc: '9-8-1', hd: 40, nHd: 1, nTyc: 1 },
-    { tyc: '2-1-1', hd: 60, nHd: 1, nTyc: 1 },
-    { tyc: '2-2-1', hd: 200500, nHd: 1, nTyc: 1 },
-    { tyc: '2-3-1', hd: 100001, nHd: 1, nTyc: 2 },
-    { tyc: '2-4-1', hd: 61, nHd: 1, nTyc: 1 },
-    { tyc: '2-5-1', hd: 62, nHd: 1, nTyc: 1 },
-    { tyc: '2-6-1', hd: 60, nHd: 1, nTyc: 2 },
-    { tyc: '2-7-1', hd: 70, nHd: 1, nTyc: 2 },
-    { tyc: '2-8-1', hd: 70, nHd: 1, nTyc: 2 },
-    { tyc: '3-1-1', hd: 80, nHd: 1, nTyc: 1 },
-    { tyc: '3-2-1', hd: 81, nHd: 1, nTyc: 1 },
-    { tyc: '3-3-1', hd: 82, nHd: 1, nTyc: 1 },
-    { tyc: '3-4-1', hd: 83, nHd: 2, nTyc: 1 },
-    { tyc: '3-4-1', hd: 5, nHd: 2, nTyc: 1 },
+    { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '1-2-1', hd: 5, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '9-8-1', hd: 40, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '2-1-1', hd: 60, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '2-2-1', hd: 200500, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '2-3-1', hd: 100001, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+    { tyc: '2-4-1', hd: 61, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '2-5-1', hd: 62, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '2-6-1', hd: 60, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+    { tyc: '2-7-1', hd: 70, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+    { tyc: '2-8-1', hd: 70, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+    { tyc: '3-1-1', hd: 80, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '3-2-1', hd: 81, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '3-3-1', hd: 82, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '3-4-1', hd: 83, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '3-4-1', hd: 5, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
   ],
   v50: [
     { hr: 1, hd: 100001, name: null },
@@ -247,6 +248,7 @@ const input = {
   corrections: [] as SpineCorrectionRow[],
   simbadTycHd: new Map<string, SimbadTycHdRow>(),
   pairDispositions: new Map(),
+  differsDispositions: new DiffersDispositions(),
   magnitudeTerm: null,
   publishesGaiaParallax: (_sourceId: string) => true,
   keys: ORIGIN_KEYS,
@@ -449,7 +451,7 @@ describe('buildMembership — the spine side', () => {
     const filled = buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '4-4-1', hd: 400, nHd: 1, nTyc: 1 }],
+        iv25: [...tables.iv25, { tyc: '4-4-1', hd: 400, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
         hipI239: new Set([...tables.hipI239, 44]),
         tycho2: new Map([...tables.tycho2, ['4-4-1', tycho2(11)]]),
         tycToSource: new Map([...tycToSource, ['4-4-1', '1616']]),
@@ -640,8 +642,8 @@ describe('buildMembership — the spine side', () => {
       .toEqual(['flam:1:added', 'hr:1:added']);
   });
 
-  it('puts Sol first, on its proper name alone', () => {
-    expect(result.rows[0]).toMatchObject({ proper: 'Sol', binding: 'none', routes: 'proper:sol' });
+  it('puts Sol first, on its own term alone', () => {
+    expect(result.rows[0]).toMatchObject({ term: 'sol', binding: 'none', routes: '' });
     expect(manifestDesignations(result.rows[0])).toEqual(['sol:sun']);
   });
 });
@@ -818,7 +820,7 @@ describe('buildMembership — the additions', () => {
     const pair = (publishesGaiaParallax: (sourceId: string) => boolean) => buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '6-1-1', hd: 90, nHd: 1, nTyc: 2 }, { tyc: '6-2-1', hd: 90, nHd: 1, nTyc: 2 }],
+        iv25: [...tables.iv25, { tyc: '6-1-1', hd: 90, nHd: 1, nTyc: 2, statedBy: 'iv25' as const }, { tyc: '6-2-1', hd: 90, nHd: 1, nTyc: 2, statedBy: 'iv25' as const }],
         tycho2: new Map([...tables.tycho2, ['6-1-1', tycho2(9)], ['6-2-1', tycho2(9)]]),
         tycToSource: new Map([...tycToSource, ['6-1-1', '6101'], ['6-2-1', '6201']]),
       }),
@@ -867,7 +869,7 @@ describe('buildMembership — the additions', () => {
     const viaSimbad = buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '5-5-1', hd: 500, nHd: 1, nTyc: 1 }],
+        iv25: [...tables.iv25, { tyc: '5-5-1', hd: 500, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
         tycho2: new Map([...tables.tycho2, ['5-5-1', tycho2(9)]]),
         simbadBySourceId: new Map([...tables.simbadBySourceId, ['5050', { oid: 0, hip: null, tyc: '5-5-1', gj: null }]]),
       }),
@@ -923,7 +925,7 @@ describe('buildMembership — the additions', () => {
     const oneStar = buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1 }],
+        iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
         hipI239: new Set([...tables.hipI239, 61]),
         tycho2: new Map([...tables.tycho2, ['5-6-1', tycho2(9)]]),
         simbadBySourceId: new Map([...tables.simbadBySourceId, ['5151', { oid: 0, hip: 61, tyc: '5-6-1', gj: null }]]),
@@ -940,7 +942,7 @@ describe('buildMembership — the additions', () => {
     const oneStar = buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1 }],
+        iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
         hipI239: new Set([...tables.hipI239, 61]),
         tycho2: new Map([...tables.tycho2, ['5-6-1', { ...tycho2(9), btMag: 9.2 }]]),
         simbadBySourceId: new Map([...tables.simbadBySourceId, ['5151', { oid: 0, hip: 61, tyc: '5-6-1', gj: null }]]),
@@ -959,7 +961,7 @@ describe('buildMembership — the additions', () => {
   it('cites the non-anchor item whose own derivation weighed the unpulled source', () => {
     const t = {
       ...tables,
-      iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1 }],
+      iv25: [...tables.iv25, { tyc: '5-6-1', hd: 501, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
       hipI239: new Set([...tables.hipI239, 61]),
       tycho2: new Map([...tables.tycho2, ['5-6-1', { ...tycho2(9), btMag: 9.2 }]]),
       simbadBySourceId: new Map([...tables.simbadBySourceId, ['5151', { oid: 0, hip: 61, tyc: '5-6-1', gj: null }]]),
@@ -983,7 +985,7 @@ describe('buildMembership — the additions', () => {
     const twoSources = buildMembership({
       ...withTables({
         ...tables,
-        iv25: [...tables.iv25, { tyc: '5-7-1', hd: 502, nHd: 1, nTyc: 1 }],
+        iv25: [...tables.iv25, { tyc: '5-7-1', hd: 502, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
         tycho2: new Map([...tables.tycho2, ['5-7-1', tycho2(9)]]),
         tycToSource: new Map([...tycToSource, ['5-7-1', '5171']]),
         simbadBySourceId: new Map([...tables.simbadBySourceId, ['5172', { oid: 0, hip: null, tyc: '5-7-1', gj: null }]]),
@@ -1020,8 +1022,8 @@ describe('a group holding two items of one cohort', () => {
   it('refuses to build rather than admit the first and drop the rest', () => {
     const twoTycsOneHip: PrimaryTables = {
       ...tables,
-      iv25: [...tables.iv25, { tyc: '4-1-1', hd: 90, nHd: 1, nTyc: 2 },
-        { tyc: '4-2-1', hd: 91, nHd: 1, nTyc: 2 }],
+      iv25: [...tables.iv25, { tyc: '4-1-1', hd: 90, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+        { tyc: '4-2-1', hd: 91, nHd: 1, nTyc: 2, statedBy: 'iv25' as const }],
       hipI239: new Set([...tables.hipI239, 60]),
       tycho2: new Map([...tables.tycho2,
         ['4-1-1', tycho2(11, 60)], ['4-2-1', tycho2(11, 60)]]),
@@ -1100,13 +1102,13 @@ describe('codecs', () => {
     );
     const t: PrimaryTables = {
       ...tables,
-      iv25: [...tables.iv25, { tyc: '4-1-1', hd: 300, nHd: 1, nTyc: 1 }, { tyc: '4-2-1', hd: 301, nHd: 1, nTyc: 1 }],
+      iv25: [...tables.iv25, { tyc: '4-1-1', hd: 300, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }, { tyc: '4-2-1', hd: 301, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
       cns5: [...tables.cns5, { cns5: 9, gj: '9390', gjComp: 'A', gaiaSourceId: null, hip: 90, astrometry: null }],
       gliese: parseGlieseTsv(gliese, GLIESE),
       tycho2: new Map([...tables.tycho2, ['4-1-1', tycho2(9, 90)], ['4-2-1', tycho2(9)]]),
     };
     const closePairWitnesses = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
-    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePairWitnesses, positional: { v70a: () => null, tycho2: () => undefined } };
+    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePairWitnesses, differsDispositions: new DiffersDispositions(), positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
     const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
       .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));
@@ -1195,7 +1197,7 @@ describe('matchSpineToManifest', () => {
   // record onto its sibling and HD 7 the other way, as the overlay does for
   // resolved pairs whose components AT-HYG had crossed.
   const manifest = [
-    manifestRow({ proper: 'Sol' }),
+    manifestRow({ term: 'sol' }),
     manifestRow({ hip: '10', hd: '100001', gaia_source_id: '111' }),
     manifestRow({ hip: '12', hd: '7', gaia_source_id: '222' }),
     manifestRow({ gl: 'GJ 9140', gaia_source_id: '333' }),
@@ -1278,7 +1280,7 @@ describe('membership lineage — per-row facts', () => {
   it('writes ships-none for exactly the spine rows that ship no source, and the V <= 3 split for Sol', () => {
     const unbound = result.rows.filter((r) => r.originKey.startsWith('spine:') && r.gaiaSourceId === null).map((r) => r.originKey);
     expect(rowsOf(result, 'binding.ships-none').map((r) => r.key).sort()).toEqual(unbound.sort());
-    const sol = result.rows.find((r) => r.proper === SOL_PROPER_NAME)!;
+    const sol = result.rows.find(isSolRecord)!;
     expect(rowsOf(result, 'overlay.bright.no-entry').map((r) => r.key)).toEqual([sol.originKey]);
     expect(rowsOf(result, 'overlay.bright.entry')).toEqual([]);
     expect(codes(result)['binding.ungateable']).toBe(2);
@@ -1307,14 +1309,6 @@ describe('membership lineage — per-row facts', () => {
       evidence: gateEvidence(tables, new Map([['6062', 5.1], ['777', 14.0]]), printedHipTable([[60, 5.0]]), new Set(['888', '6060', '777', '6061', '6062'])),
     });
     expect(rowsOf(nullG, 'binding.weighed-null-g').map((r) => paramsOf(r).source_id)).toEqual(['6061']);
-  });
-
-  it('writes an unattested row carrying the value of a proper name no primary publishes', () => {
-    const named = buildMembership({
-      ...withTables({ ...tables, hipI239: new Set([...tables.hipI239, 70]) }),
-      spine: [...spine, spineRow({ tyc: '7-7-1', hip: '70', proper: 'Nonesuch' })],
-    });
-    expect(rowsOf(named, 'unattested.proper').map((r) => paramsOf(r).value)).toEqual(['Nonesuch']);
   });
 
   it('codes a disposition on a row the derivation settled as settled, not queued', () => {
@@ -1422,7 +1416,7 @@ describe('membership lineage', () => {
 describe('buildMembership — the pair rule', () => {
   const pairTables: PrimaryTables = {
     ...tables,
-    iv25: [...tables.iv25, { tyc: '5-5-1', hd: 500, nHd: 1, nTyc: 1 }, { tyc: '5-5-2', hd: 501, nHd: 1, nTyc: 1 }],
+    iv25: [...tables.iv25, { tyc: '5-5-1', hd: 500, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }, { tyc: '5-5-2', hd: 501, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
     hipI239: new Set([...tables.hipI239, 90]),
     tycho2: new Map([...tables.tycho2, ['5-5-1', tycho2(8.5, 90)], ['5-5-2', tycho2(8.6, 90)]]),
     tycToSource: new Map([...tycToSource, ['5-5-2', '5050']]),

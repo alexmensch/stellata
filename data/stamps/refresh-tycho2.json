@@ -1,7 +1,5 @@
 {
-  "inputs": {
-    "data/classic-ids/tyc2_hd_corrections.tsv": "5c1fb998be54b3d26f5df0d239ac0ebe123ddaff"
-  },
+  "inputs": {},
   "outputs": {
     "data/tycho2/tycho2_main.tsv": "7e3b326830215eff59f29ca70f2e2651caf369bf",
     "data/tycho2/tycho2_suppl1.tsv": "bbc669983c0cfabdb73ed013769b5629382974ba"
@@ -14,6 +12,7 @@
   "request": "556a4dd70c768f24f70015aa3e89ddef7e9b9a9f",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
-    "data/classic-ids/tyc2_hd.tsv"
+    "data/classic-ids/tyc2_hd.tsv",
+    "data/classic-ids/tyc2_hd_corrections.tsv"
   ]
 }

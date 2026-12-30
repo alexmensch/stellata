@@ -263,7 +263,7 @@
       "gcvsMatchedByGaia": 2801,
       "gcvsMatchedByHip": 404,
       "gcvsMatchedByHd": 1359,
-      "gcvsNamed": 15239
+      "gcvsNamed": 15238
     },
     "allocation": {
       "allocation.resolved": 980977,
@@ -311,7 +311,7 @@
       "naming.name.borrowed.outranked-identifier.gould": 9,
       "naming.name.borrowed.outranked-identifier.gcvs": 105,
       "naming.name.unlabelled": 596103,
-      "naming.name.lower-tier": 21365,
+      "naming.name.lower-tier": 21364,
       "naming.name.borrowed-over": 476,
       "naming.letter.stated": 43,
       "naming.letter.yielded-to-wds": 6,

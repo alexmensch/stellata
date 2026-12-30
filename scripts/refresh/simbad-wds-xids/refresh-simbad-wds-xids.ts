@@ -13,7 +13,7 @@ function pull(): PhasedPull<'xids'> {
     components: wdsComponents(WDS_SUMM.read()),
     overrides: WDS_XIDS_OVERRIDES.read(),
     overridesFile: WDS_XIDS_OVERRIDES.file,
-    requestFrom: [WDS_SUMM.file, WDS_XIDS_OVERRIDES.file],
+    requestFrom: [WDS_SUMM, WDS_XIDS_OVERRIDES],
   });
 }
 

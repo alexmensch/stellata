@@ -66,11 +66,12 @@ import {
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
-import { ADDITION_REASONS, COMPONENT_REASON_PREFIX } from './ledger-rows-pure';
+import { ADDITION_REASONS, COMPONENT_REASON_PREFIX, LABEL_DROP_REASONS } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import {
+  isSolRecord,
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
   type ManifestRecord,
@@ -306,11 +307,15 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // merge-derivation/README.md#disposing-a-queued-pair
   it('puts HIP 84405 on 36 Oph B, and leaves A its own names', () => {
     expect(manifest.filter((r) => r.tyc === '6820-326-1' || r.tyc === '6820-326-2')
-      .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl, r.proper])
+      .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl])
       .sort(([a], [b]) => compareCodeUnits(String(a), String(b)))).toEqual([
-      ['6820-326-1', null, 155886, 6402, 'Gl 663A', 'Guniibuu'],
-      ['6820-326-2', 84405, 155885, 6401, null, null],
+      ['6820-326-1', null, 155886, 6402, 'Gl 663A'],
+      ['6820-326-2', 84405, 155885, 6401, null],
     ]);
+  });
+
+  it('marks one row the Sun, on no identifier', () => {
+    expect(manifest.filter(isSolRecord).map(manifestDesignations)).toEqual([['sol:sun']]);
   });
 
   it('matches the pinned row counts', () => {
@@ -506,9 +511,8 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       expect(manifestKeys.has(recordKey(d)), `label drop keys a manifest row: ${recordKey(d)}`).toBe(true);
       expect(['hd', 'flam']).toContain(d.cell);
     }
-    const byReason = new Map<string, number>();
-    for (const d of drops) byReason.set(d.reason, (byReason.get(d.reason) ?? 0) + 1);
-    expect(Object.fromEntries(byReason)).toEqual(expected.labelDropsByReason);
+    expect(Object.fromEntries(LABEL_DROP_REASONS.map((reason) => [reason, drops.filter((d) => d.reason === reason).length])))
+      .toEqual(expected.labelDropsByReason);
   });
 
   // A dropped label is a designation leaving a record, so the identity rules (/docs/catalog-driver.md#7-identity-and-ordering-rules) ask whether it

@@ -51,6 +51,11 @@ export function listingFiles(listing: Listing): readonly string[] {
   return listing.kind === 'listed' ? listing.files : [listing.file];
 }
 
+/** Every file a declaration stands for: a source's own and its members', or the one it names. */
+export function filesOf(declared: Declared | Source<unknown, never>): readonly string[] {
+  return 'files' in declared ? listingFiles(declared.files()) : [declared.file];
+}
+
 export function isReadable(declared: Declared): boolean {
   return lfsContentReadable(resolve(REPO_ROOT, declared.file));
 }

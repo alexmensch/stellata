@@ -34,7 +34,7 @@ behind it, are [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membe
 
 ```
 scripts/catalog/spine/
-  inherited-spine-pure.ts         Column layout, row assembly, per-column
+  inherited-spine-pure.ts         Column layout, per-column
     (+ test)                      counts, the designation recovery
                                   (spineDesignations), and spineIds, the
                                   one number form of a row's hip / hd / hr
@@ -93,18 +93,18 @@ scripts/catalog/spine/
 
 ## Where each column comes from
 
-`COLUMN_SPEC` in `inherited-spine-pure.ts` is the single ordered table
-driving file layout, per-column origin, and the counts. Two origins:
+`SPINE_COLUMNS` in `inherited-spine-pure.ts` is the single ordered list
+driving file layout and the counts. The columns have two origins:
 
-- **`star`** — `hip`, `hd`, `hr`, `gl`, `flam`, `bayer`, `proper`,
-  `gaia_source_id` come off the in-memory record, so they are the values
-  the shipped build resolved: `gaia_source_id` has been through the native
+- **Resolved** — `hip`, `hd`, `hr`, `gl`, `flam`, `bayer`, `proper`,
+  `gaia_source_id` are the values the build the file was frozen from
+  resolved: `gaia_source_id` has been through the native
   → HIP-cross-walk precedence and both binding gates, the three
   `multiples.tsv` HD-only primaries carry their backfilled HIP + source_id,
   and ξ UMa B carries the one written by the collocated-double merge. That
   is what makes the per-record designation set — and therefore every SID —
   identical by construction.
-- **`printed`** — every other column is the AT-HYG cell **verbatim**, under
+- **Printed** — every other column is the AT-HYG cell **verbatim**, under
   its own upstream name. No parse/format round-trip, so the spine is a
   faithful slice of what AT-HYG printed and the file is trivially
   reproducible.
@@ -155,7 +155,7 @@ moved that is not a retired gate traces to these four**:
 | `ciSpectralDerived` (now `ciVia.spectral_derived`) | +2 | ξ Sco and ξ UMa B — the two with an empty printed `ci` and no Apsis Teff, so the now-parseable class supplied the colour where classIdx=8 had fallen through to solar. **At the swap only:** `stellata-3bsf.12` put a Gaia relation above that tier and the same pull reached these sources, so both now route `ciVia.gaia_relation` and neither is in the 279 ([The ci cascade](../photometry/README.md#the-ci-cascade)) |
 | `vPrintedHip` / `vCatalogued` | +3 / −3 | the three primaries: a HIP reaches the V cascade's printed tier |
 | `companionAlreadyInCatalog` (now the sum of the `promotion.adopted.*` codes) | +1 | ξ UMa B: its record now carries the source_id, so `findOwn` hits and the pair row returns early |
-| `companionRepositionedCollocatedDouble` (now a build failure, [Collocated-double refusal](../companions/README.md#collocated-double-refusal)) | 1 → 0 | ξ UMa B: that early return precedes the collocated-double merge, which is what used to write the source_id |
+| `companionRepositionedCollocatedDouble` (no longer counted) | 1 → 0 | ξ UMa B: that early return precedes the collocated-double merge, which is what used to write the source_id |
 | `companionAbsmagWdsMagDerived` (now `promotion.brightness.wds-mag`) | −1 | ξ UMa B: the early return also precedes `imputeCompanionAbsmag` |
 | `systemCoherenceSystems` (no longer counted) | +1 | ξ UMa B: the coherence pass resolves members by source_id then HIP, so B used to collapse onto A's record on the shared HIP 55203 and the root never reached two members |
 | `bjEligible` | −1 | none of the four — the one `tooFar` row the old walk counted as eligible before dropping it; the spine never carried it |
@@ -242,8 +242,9 @@ questions, one pass over the rows:
   `flam` `proper`), which primary publishes it: HD by IV/25, then V/50, then
   I/239's own `HD` column. A row none of whose carried cells is attested
   exists on AT-HYG's authority alone. **0 rows** do; 51 carry one
-  unattested *label* (1 HDE number, 4 Flamsteed cells, the 46 disposed
-  proper names — [The spine side](../membership/README.md#the-spine-side) disposes them;
+  unattested *label* (1 HDE number and 4 Flamsteed cells, which
+  [leave the row](../membership/README.md#the-unattested-labels-leave-the-row), and
+  46 proper names, which [naming settles](../naming/README.md#string-designations);
   measured 2026-11-16, SIMBAD's accepted numbers attesting 116 Flamsteed cells).
 - **Identity** — the spine's `gaia_source_id` against what the raw TYC / HIP /
   CNS5 walks bind, pre-gate. 300,155 agree, 11,721 no walk reaches, 10 a walk
@@ -304,16 +305,16 @@ cross-IDs under a cell's source carrying another cell's value.
 **Both witnesses reach `tyc`, `hip` and `gl` only**, so an `hd` or `hr` cell
 the primaries do not link stays disconnected whatever they say: the walks key
 on TYC and HIP, CNS5 supplies the GJ, and `simbad_sptype.tsv`'s cross-ID
-columns are `hip` / `tyc` / `gj` with no HD among them. The two `hd` rows and
+columns are `hip` / `tyc` / `gj` with no HD among them. The one `hd` row and
 the one `hr` row below are therefore the `published` residual unchanged, not a
 verdict that the witnesses examined them. An HD cross-ID column on the frozen
 SIMBAD identifier pull [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order) proposes would bring
 them into reach.
 
-Measured 2026-09-20: 312,280 rows carry two or more of the five cells;
-**316** do not connect under `published`, **136** under `witnessed` — 131 a
+Measured 2026-12-30: 312,280 rows carry two or more of the five cells;
+**315** do not connect under `published`, **134** under `witnessed` — 130 a
 GJ number on a TYC+HIP row with no HD, plus HD 96600 / HIP 54335,
-HD 336196 / HIP 90265, HR 4401 / HD 99104, HIP 55203 on ξ UMa, and
+HR 4401 / HD 99104, HIP 55203 on ξ UMa, and
 Gl 863.1A / HIP 111293 with no TYC. [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order) carries
 the table and what each pattern needs. `--out=<dir>` writes
 `disconnected.tsv`, one row per `witnessed` miss with both partitions, so

@@ -3,79 +3,17 @@
 
 import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { starDesignations } from '../../sid/sid-pure';
-import { nullableCell } from '../../util/tsv/artifact-pure';
 import { idCell } from '../../util/tsv/table-pure';
-import type { Star } from '../parse/stars-parse';
 
-/** Identifier fields the build resolved — the designation set
- *  `starDesignations` reads, plus the label columns the naming ladder will. */
-type SpineStarFields = Pick<
-  Star,
-  'hip' | 'hd' | 'hr' | 'flam' | 'gl' | 'bayer' | 'printedName' | 'gaiaSourceId'
->;
-
-type ColumnSpec =
-  | { readonly column: string; readonly star: keyof SpineStarFields }
-  | { readonly column: string; readonly printed: true };
-
-/** Column order of the file. `star` columns carry the build's resolved value
- *  (so the spine's designation set is the one SID allocation saw); `printed`
- *  columns are the AT-HYG cell verbatim, under its own upstream name. */
-const COLUMN_SPEC = [
-  { column: 'tyc', printed: true },
-  { column: 'hip', star: 'hip' },
-  { column: 'hd', star: 'hd' },
-  { column: 'hr', star: 'hr' },
-  { column: 'gl', star: 'gl' },
-  { column: 'flam', star: 'flam' },
-  { column: 'bayer', star: 'bayer' },
-  { column: 'proper', star: 'printedName' },
-  { column: 'gaia_source_id', star: 'gaiaSourceId' },
-  { column: 'ra', printed: true },
-  { column: 'dec', printed: true },
-  { column: 'dist', printed: true },
-  { column: 'mag', printed: true },
-  { column: 'ci', printed: true },
-  { column: 'spect', printed: true },
-  { column: 'rv', printed: true },
-  { column: 'pm_ra', printed: true },
-  { column: 'pm_dec', printed: true },
-  { column: 'pos_src', printed: true },
-  { column: 'dist_src', printed: true },
-  { column: 'mag_src', printed: true },
-  { column: 'rv_src', printed: true },
-  { column: 'pm_src', printed: true },
-  { column: 'spect_src', printed: true },
-] as const satisfies readonly ColumnSpec[];
-
-export type SpineColumn = (typeof COLUMN_SPEC)[number]['column'];
-export type SpinePrintedColumn = Extract<
-  (typeof COLUMN_SPEC)[number],
-  { printed: true }
->['column'];
-
-export const SPINE_COLUMNS: readonly SpineColumn[] = COLUMN_SPEC.map((c) => c.column);
-export const SPINE_PRINTED_COLUMNS: readonly SpinePrintedColumn[] = COLUMN_SPEC
-  .filter((c): c is Extract<typeof c, { printed: true }> => 'printed' in c)
-  .map((c) => c.column);
+export const SPINE_COLUMNS = [
+  'tyc', 'hip', 'hd', 'hr', 'gl', 'flam', 'bayer', 'proper', 'gaia_source_id',
+  'ra', 'dec', 'dist', 'mag', 'ci', 'spect', 'rv', 'pm_ra', 'pm_dec',
+  'pos_src', 'dist_src', 'mag_src', 'rv_src', 'pm_src', 'spect_src',
+] as const;
+export type SpineColumn = (typeof SPINE_COLUMNS)[number];
 
 /** One emitted row: every cell already in its on-disk string form. */
 export type SpineRow = Record<SpineColumn, string>;
-/** The AT-HYG cells a row copies verbatim, keyed by their upstream name. */
-export type SpinePrintedCells = Record<SpinePrintedColumn, string>;
-
-export function buildSpineRow(
-  star: SpineStarFields,
-  printed: SpinePrintedCells,
-): SpineRow {
-  const row = {} as SpineRow;
-  for (const spec of COLUMN_SPEC) {
-    row[spec.column] = 'star' in spec
-      ? nullableCell(star[spec.star])
-      : printed[spec.column];
-  }
-  return row;
-}
 
 export interface SpineIds {
   readonly hip: number | null;
@@ -88,12 +26,16 @@ export function spineIds(row: SpineRow): SpineIds {
   return { hip: idCell(row.hip), hd: idCell(row.hd), hr: idCell(row.hr) };
 }
 
+export function isSolRow(row: Pick<SpineRow, 'proper'>): boolean {
+  return row.proper === SOL_PROPER_NAME;
+}
+
 /** The `starDesignations` set a spine row stands in for — the membership term's
  *  half of SID resolution once AT-HYG leaves the build's input set. `synth:`
  *  is absent by construction: promoted companions are not spine rows. */
 export function spineDesignations(row: SpineRow): string[] {
   return starDesignations({
-    isSol: row.proper === SOL_PROPER_NAME,
+    isSol: isSolRow(row),
     ...spineIds(row),
     // The spine states one value per identifier; the alias lists are the
     // overlay's addition, and the review queue is what accounts for them.

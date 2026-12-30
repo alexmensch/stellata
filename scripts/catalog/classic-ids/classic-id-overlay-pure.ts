@@ -1,6 +1,6 @@
 // The source_id-keyed classic-ID overlay join and its coverage counts.
 // Routes, ambiguity policy and precedence: /docs/catalog-driver.md#2-identifier-sources--frozen-cds-files-not-live-simbad and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
-import type { Bsc5Row, Cns5Row, CrossIndexRow, Tyc2HdRow } from './classic-ids-parse';
+import type { Bsc5Row, Cns5Row, CrossIndexRow, Tyc2HdRow, Tyc2HdRowId } from './classic-ids-parse';
 import type { HdHipRouteDisagreement } from './route-disagreements-tsv';
 import type { TycSources } from '../parse/gaia-xmatch';
 import {
@@ -205,7 +205,7 @@ export type Reach<R extends string> =
 /** One designation the join reads, and where its route took it: the overlay
  *  and its counts are projections of these. */
 export type DesignationReach =
-  | { readonly kind: 'hd'; readonly hd: number; readonly tycs: readonly string[]; readonly reach: Reach<'tyc'> }
+  | { readonly kind: 'hd'; readonly hd: number; readonly entries: readonly Tyc2HdRowId[]; readonly reach: Reach<'tyc'> }
   | { readonly kind: 'hip'; readonly hip: number; readonly source: string }
   | {
     readonly kind: 'bayer' | 'flamsteed';
@@ -287,20 +287,24 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
   // HD → TYC → source_id is the primary route: every HD-bearing AT-HYG row
   // also carries a TYC, so no HD needs the HIP route as an authority.
   const hdToSources = new Map<number, string[]>();
-  const tycsByHd = new Map<number, string[]>();
+  const entriesByHd = new Map<number, Tyc2HdRow[]>();
   const tycsBySource = new Map<string, string[]>();
   const distinctTyc = new Set<string>();
   const resolvedTyc = new Set<string>();
+  let iv25Rows = 0;
   let ambiguousRows = 0;
   for (const row of tyc2Hd) {
-    distinctTyc.add(row.tyc);
+    if (row.statedBy === 'iv25') {
+      iv25Rows++;
+      distinctTyc.add(row.tyc);
+    }
     if (row.nHd > 1 || row.nTyc > 1) ambiguousRows++;
-    const tycsOfHd = tycsByHd.get(row.hd);
-    if (tycsOfHd === undefined) tycsByHd.set(row.hd, [row.tyc]);
-    else addValue(tycsOfHd, row.tyc);
+    const entries = entriesByHd.get(row.hd);
+    if (entries === undefined) entriesByHd.set(row.hd, [row]);
+    else if (!entries.some((e) => e.tyc === row.tyc)) entries.push(row);
     const sourceId = tycToSource.get(row.tyc);
     if (sourceId === undefined) continue;
-    resolvedTyc.add(row.tyc);
+    if (row.statedBy === 'iv25') resolvedTyc.add(row.tyc);
     const tycs = tycsBySource.get(sourceId);
     if (tycs === undefined) tycsBySource.set(sourceId, [row.tyc]);
     else addValue(tycs, row.tyc);
@@ -308,8 +312,8 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
     if (sources === undefined) hdToSources.set(row.hd, [sourceId]);
     else addValue(sources, sourceId);
   }
-  for (const [hd, tycs] of tycsByHd) {
-    reaches.push({ kind: 'hd', hd, tycs, reach: reachOf('tyc', hdToSources.get(hd) ?? []) });
+  for (const [hd, entries] of entriesByHd) {
+    reaches.push({ kind: 'hd', hd, entries, reach: reachOf('tyc', hdToSources.get(hd) ?? []) });
   }
 
   // HIP is a designation in its own right, so every cross-walk entry keys a
@@ -360,7 +364,7 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
     reaches,
     routeChecks,
     routeCounts: {
-      tyc2HdRows: tyc2Hd.length,
+      tyc2HdRows: iv25Rows,
       tyc2HdDistinctTyc: distinctTyc.size,
       tyc2HdAmbiguousRows: ambiguousRows,
       tycResolvedToSource: resolvedTyc.size,

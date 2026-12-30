@@ -3,7 +3,7 @@
 import type { ManifestRecord, MembershipTerm } from '../../catalog/membership/membership-manifest-tsv';
 import { share } from '../../util/counts/tally-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
-import type { PhasedPull, WrittenTable } from '../pull/pull';
+import type { PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import type { SpotRow } from '../pull/gates-pure';
 import { SIMBAD } from '../pull/tap-pure';
 import { keyedRows, membershipKeys, requestLines } from '../simbad/membership-keys-pure';
@@ -18,8 +18,11 @@ export const BASIC = [OID, MAIN_ID, SP_TYPE, SP_QUAL, SP_BIBCODE, OTYPE] as cons
 export const IDENTS = [HIP, GAIA_DR3, TYC, GJ];
 export const SPTYPE_PHASES = simbadPhases({ basic: BASIC, idents: IDENTS });
 
+/** The Sun binds no source, so it has no share to floor. */
+type SourcedTerm = Exclude<MembershipTerm, 'sol'>;
+
 /** README.md#the-request-and-the-gates. */
-export const SP_TYPE_FLOORS: Readonly<Record<MembershipTerm, number>> = { primaries: 0.8, magnitude: 0.15 };
+export const SP_TYPE_FLOORS: Readonly<Record<SourcedTerm, number>> = { primaries: 0.8, magnitude: 0.15 };
 /** Recovered rows printed per run: a sample of what the union added, beside its counts. */
 export const RECOVERED_SAMPLE = 25;
 
@@ -47,8 +50,9 @@ export function sptypeTable(keyed: number): WrittenTable {
 export function typedByTerm(
   records: Iterable<ManifestRecord>, bound: ReadonlyMap<string, number>, cells: ReadonlyMap<number, BasicCells>,
 ): Check[] {
-  const objects = new Map<MembershipTerm, Set<number>>(Object.keys(SP_TYPE_FLOORS).map((t) => [t as MembershipTerm, new Set()]));
+  const objects = new Map<SourcedTerm, Set<number>>(Object.keys(SP_TYPE_FLOORS).map((t) => [t as SourcedTerm, new Set()]));
   for (const record of records) {
+    if (record.term === 'sol') continue;
     const oid = record.gaiaSourceId === null ? undefined : bound.get(record.gaiaSourceId);
     if (oid !== undefined && cells.has(oid)) objects.get(record.term)?.add(oid);
   }
@@ -61,7 +65,7 @@ export function typedByTerm(
 }
 
 export function sptypePull(
-  outputs: DeclaredOutputs<'sptype'>, records: () => Iterable<ManifestRecord>, requestFrom: readonly string[],
+  outputs: DeclaredOutputs<'sptype'>, records: () => Iterable<ManifestRecord>, requestFrom: PullRequest['requestFrom'],
 ): PhasedPull<'sptype'> {
   const keys = membershipKeys(records());
   return {

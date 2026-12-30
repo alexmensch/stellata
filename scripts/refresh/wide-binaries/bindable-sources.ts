@@ -13,5 +13,5 @@ export async function readBindableSources(): Promise<WideBinariesInputs> {
     if (!header && line !== '') bindable.add(line.slice(0, line.indexOf('\t')));
     header = false;
   });
-  return { bindable, requestFrom: BINDABLE_FROM.map((source) => source.file) };
+  return { bindable, requestFrom: BINDABLE_FROM };
 }

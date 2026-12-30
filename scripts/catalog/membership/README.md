@@ -5,7 +5,7 @@ primaries admit: the spine's <!-- count:inherited-spine/rows -->313,257<!-- /cou
 primaries publish for them, less the one a correction folds
 ([Correcting a merge decision](#correcting-a-merge-decision)), plus the records the primaries name
 that AT-HYG's subset never carried, and the V <= 11 magnitude term on top
-(`magnitude-term/README.md`) — 975,373 rows in all, measured 2026-11-12; the
+(`magnitude-term/README.md`); the
 count snapshot holds each part as its admission codes
 ([Membership lineage](#membership-lineage)). **`readStars` walks it, and
 membership is exactly these rows less the [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks**
@@ -26,9 +26,9 @@ scripts/catalog/membership/
                                   the columns, the term set, and
                                   ManifestRecord — typed ids, alias lists,
                                   binding and term checked against their
-                                  sets, isSol. manifestRecord is the file
-                                  decoder's constructor;
-                                  primariesManifestRecord and
+                                  sets — and isSolRecord. manifestRecord
+                                  is the file decoder's constructor;
+                                  labelledManifestRecord and
                                   magnitudeManifestRecord are the generator's,
                                   which meets cells only through encode.
                                   Leaf: readers import it, not the generator
@@ -107,7 +107,7 @@ scripts/catalog/membership/
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
                                   the curated sibling lists,
-                                  both queues' dispositions
+                                  the three queues' dispositions
                                   and SIMBAD's TYC→HD pull, and emits data/membership/ plus the label
                                   merge's queue
                                   (data/classic-ids/label_flips.tsv) and its
@@ -170,17 +170,16 @@ audit, so the two instruments read one table set.
 ## Columns
 
 ```
-tyc  hip  hd  hd_alt  hr  hr_alt  gl  flam  proper
+tyc  hip  hd  hd_alt  hr  hr_alt  gl  flam
 gaia_source_id  binding  routes  term  origin_key
 ```
 
 - The identifier cells carry the record's **final** labels: for a spine row
   the classic-ID label merge has already run
   (`../classic-ids/label-merge/README.md`), so `hd_alt` / `hr_alt` hold the
-  alias lists and there is no second designation set to flip against. `proper`
-  is the spine's printed cell on spine rows and empty on additions. Bayer
-  designations are the naming ladder's, from the authority's tables by
-  HR / HD / HIP (`../naming/README.md`).
+  alias lists and there is no second designation set to flip against. Bayer
+  designations and proper names are the naming ladder's, by HR / HD / HIP
+  (`../naming/README.md`).
 - `binding` says how `gaia_source_id` is justified: `crosswalk_gated` (a TYC,
   HIP or CNS5 candidate the [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) gates passed), `simbad_corroborated` (the
   source SIMBAD's frozen cross-IDs hold under the record's own HIP, TYC or GJ,
@@ -191,13 +190,14 @@ gaia_source_id  binding  routes  term  origin_key
   [The position witness](binding/README.md#the-position-witness)), or `none`. [Both gates weigh every candidate](binding/README.md#both-gates-weigh-every-candidate)
   is the rule.
 - `term` is which side of [§ 1](/docs/catalog-driver.md#1-the-driver-model)'s union admitted the
-  row — `primaries` or `magnitude`; `magnitude-term/README.md` owns the
-  other side, its floor and its dedupe against the bindings derived below.
+  row — `primaries` or `magnitude`, or `sol` on the Sun's row, which neither
+  side lists and which carries no identifier (`isSolRecord`);
+  `magnitude-term/README.md` owns the magnitude side, its floor and its dedupe
+  against the bindings derived below.
 - `routes` names the primary attesting each classical cell
   (`hd:iv25|hip:i239|gl:cns5|tyc:tycho2`), computed by the audit's
-  `attestSpineRow` over the merged cells. A cell absent from the list is one
-  no primary publishes — <!-- count:membership-manifest/membership.unattested.proper -->46<!-- /count --> today, proper names naming no longer
-  reads ([String designations](../naming/README.md#string-designations)); an unattested
+  `attestIdentifiers` over the merged cells. A cell absent from the list is one
+  no primary publishes; an unattested
   Flamsteed or HD cell leaves the row for `label-drops.tsv` instead
   ([The unattested labels leave the row](#the-unattested-labels-leave-the-row)).
 - `origin_key` is the record's lineage origin key, the same one its lineage

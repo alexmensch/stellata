@@ -3,10 +3,7 @@
 import type { Declared } from '../../util/sources/source';
 import { sourceRowRef, type RowKeyed, type OneRowRef } from '../../util/sources/row-ref-pure';
 import { readTable } from '../../util/tsv/table-pure';
-import { ascending } from '../../../src/astro-core/order-pure';
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
-import { hdNumbers, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { citedParallax, type CitedParallax } from '../cited-parallax';
 import { citedProperMotion, type CitedProperMotion } from '../cited-proper-motion';
 
@@ -20,7 +17,12 @@ export interface Tyc2HdRow {
   hd: number;
   nHd: number;
   nTyc: number;
+  /** The file the row is read off: IV/25, or the curated corrections for an entry IV/25 leaves out. */
+  statedBy: 'iv25' | 'hd_extension';
 }
+
+/** What a row's key is built from. */
+export type Tyc2HdRowId = Pick<Tyc2HdRow, 'tyc' | 'statedBy'>;
 
 const TYC2_HD_COLUMNS = ['tyc1', 'tyc2', 'tyc3', 'hd', 'n_hd', 'n_tyc'] as const;
 
@@ -38,94 +40,8 @@ export function parseTyc2HdTsv(text: string, from: Declared): Tyc2HdRow[] {
       hd,
       nHd: row.int('n_hd') ?? 1,
       nTyc: row.int('n_tyc') ?? 1,
+      statedBy: 'iv25',
     });
-  }
-  return out;
-}
-
-/** Who settles a Tycho-2 entry's HD: SIMBAD's TYC → HD pull, or V/50's HR ↔ HD for the WGSN HR of the HIP HIP2 puts on the entry. */
-export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn'] as const;
-export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
-
-/** One curated statement of the HD a Tycho-2 entry carries. See README.md#crossed-hd-numbers. */
-export interface Tyc2HdCorrection {
-  tyc: string;
-  hd: number;
-  authority: TycHdAuthority;
-}
-
-export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdCorrection[] {
-  const out: Tyc2HdCorrection[] = [];
-  const seen = new Set<string>();
-  for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'authority'] as const, comments: true }, text)) {
-    const tyc = row.requiredText('tyc');
-    if (seen.has(tyc)) row.fail(`states TYC ${tyc}'s HD twice`);
-    seen.add(tyc);
-    out.push({
-      tyc,
-      hd: row.int('hd') ?? row.fail('no hd'),
-      authority: row.oneOf('authority', TYC_HD_AUTHORITIES),
-    });
-  }
-  return out;
-}
-
-/** The HD each corrected entry takes in one catalogue, keyed on its TYC: only entries where that catalogue prints another.
- *  see README.md#crossed-hd-numbers */
-export function plannedTycHdReplacements(
-  corrections: readonly Tyc2HdCorrection[],
-  printedOf: (tyc: string) => readonly number[],
-  catalogue: string,
-  from: Declared,
-): Map<string, number> {
-  const out = new Map<string, number>();
-  const printedHds: number[] = [];
-  for (const c of corrections) {
-    const printed = printedOf(c.tyc);
-    if (printed.length === 0 || printed.includes(c.hd)) continue;
-    if (printed.length > 1) {
-      throw new Error(`${from.file} gives TYC ${c.tyc} HD ${c.hd}, but ${catalogue} prints ${printed.join(', ')} for it, and the file cannot choose among several: settle the entry another way.`);
-    }
-    printedHds.push(printed[0]);
-    out.set(c.tyc, c.hd);
-  }
-  const sorted = (hds: number[]): string => [...hds].sort(ascending).join(',');
-  if (sorted(printedHds) !== sorted([...out.values()])) {
-    throw new Error(
-      `${from.file} re-points ${catalogue}'s HDs ${sorted(printedHds)} to ${sorted([...out.values()])}: a correction exchanges ` +
-        `HD numbers between ${catalogue}'s own rows and cannot mint or drop one.`,
-    );
-  }
-  return out;
-}
-
-/** IV/25 with each entry's curated HD in place of the one it prints. see README.md#crossed-hd-numbers */
-export function applyTyc2HdCorrections(
-  rows: readonly Tyc2HdRow[],
-  corrections: readonly Tyc2HdCorrection[],
-  from: Declared,
-): Tyc2HdRow[] {
-  const printed = iv25HdSets(rows);
-  const replace = plannedTycHdReplacements(corrections, (tyc) => [...(printed.get(tyc) ?? [])], 'IV/25', from);
-  return rows.map((r) => {
-    const hd = replace.get(r.tyc);
-    return hd === undefined ? r : { ...r, hd };
-  });
-}
-
-/** SIMBAD's TYC → HD pull with each entry's curated HD in place of the one it names. see README.md#crossed-hd-numbers */
-export function applySimbadTycHdCorrections(
-  pull: ReadonlyMap<string, SimbadTycHdRow>,
-  corrections: readonly Tyc2HdCorrection[],
-  from: Declared,
-): Map<string, SimbadTycHdRow> {
-  const named = (tyc: string): readonly number[] => {
-    const row = pull.get(tyc);
-    return row === undefined ? [] : hdNumbers(row);
-  };
-  const out = new Map(pull);
-  for (const [tyc, hd] of plannedTycHdReplacements(corrections, named, 'SIMBAD', from)) {
-    out.set(tyc, { ...pull.get(tyc)!, hdIdents: [String(hd)] });
   }
   return out;
 }

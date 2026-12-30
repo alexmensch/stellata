@@ -2,7 +2,6 @@
 // AT-HYG merged: per-row designation attestation, source_id reproduction from
 // the raw cross-walks, and the records the primaries admit that the spine lacks.
 
-import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
 import { acceptedFlamsteed, type SimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
 import type {
@@ -18,7 +17,7 @@ import type { Tycho2Row } from '../tycho2-parse';
 import type { TycSources } from '../parse/gaia-xmatch';
 import type { Hip2Table } from '../sources/hip2-source';
 import type { SimbadXids } from '../spectral/spectral-resolve';
-import type { SpineRow } from './inherited-spine-pure';
+import { isSolRow, type SpineRow } from './inherited-spine-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 /** The HD number above which AT-HYG's Tycho-2 → HD link took effect. Below it
@@ -100,6 +99,8 @@ export interface Cns5Index {
 
 export interface PrimaryIndex extends Cns5Index {
   hdToTycs: Map<number, string[]>;
+  /** The HDs of `hdToTycs` the HD extension states, not IV/25. */
+  extensionHds: ReadonlySet<number>;
   tycToHds: Map<string, Tyc2HdRow[]>;
   hrSet: Set<number>;
   v50Hd: Set<number>;
@@ -120,7 +121,9 @@ export function addKeyed(by: Map<number, Set<number>>, key: number, value: numbe
 export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const hdToTycs = new Map<number, string[]>();
   const tycToHds = new Map<string, Tyc2HdRow[]>();
+  const extensionHds = new Set<number>();
   for (const row of t.iv25) {
+    if (row.statedBy === 'hd_extension') extensionHds.add(row.hd);
     const tycs = hdToTycs.get(row.hd) ?? [];
     tycs.push(row.tyc);
     hdToTycs.set(row.hd, tycs);
@@ -144,7 +147,7 @@ export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const i239HipsByHd = new Map<number, Set<number>>();
   for (const [hip, hd] of t.i239HipHd) addKeyed(i239HipsByHd, hd, hip);
   return {
-    hdToTycs, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
+    hdToTycs, extensionHds, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
     iv27aFlamByHd, iv27aFlamByHip, i239HipsByHd, ...indexCns5(t.cns5),
   };
 }
@@ -169,10 +172,10 @@ export function indexCns5(rows: readonly Cns5Row[]): Cns5Index {
   return { cns5Keys, cns5ByKey, cns5ByOwnKey };
 }
 
-export type HdAttestation = 'iv25' | 'v50' | 'i239' | null;
+export type HdAttestation = Tyc2HdRow['statedBy'] | 'v50' | 'i239' | null;
 
 export function attestHd(hd: number, idx: PrimaryIndex, tables: PrimaryTables): HdAttestation {
-  if (idx.hdToTycs.has(hd)) return 'iv25';
+  if (idx.hdToTycs.has(hd)) return idx.extensionHds.has(hd) ? 'hd_extension' : 'iv25';
   if (idx.v50Hd.has(hd)) return 'v50';
   return tables.hdI239.has(hd) ? 'i239' : null;
 }
@@ -247,14 +250,12 @@ export interface Attestation {
   tyc: 'tycho2' | null;
 }
 
-export type IdentifierCell = 'hd' | 'hr' | 'hip' | 'gl' | 'flam' | 'proper';
-export type ClassicalCell = IdentifierCell | 'bayer';
+export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl', 'flam'] as const;
+export type IdentifierCell = (typeof IDENTIFIER_CELLS)[number];
+export type ClassicalCell = IdentifierCell | 'bayer' | 'proper';
 export const CLASSICAL_CELLS: readonly ClassicalCell[] = [
   'hd', 'hr', 'hip', 'gl', 'bayer', 'flam', 'proper',
 ];
-export const IDENTIFIER_CELLS: readonly IdentifierCell[] = CLASSICAL_CELLS.filter(
-  (c): c is IdentifierCell => c !== 'bayer',
-);
 
 export interface RowAttestation<C extends ClassicalCell = ClassicalCell> {
   attestation: Pick<Attestation, C | 'tyc'>;
@@ -313,7 +314,6 @@ export interface Identifiers {
   hr: number | null;
   gl: string | null;
   flam: number | null;
-  proper: string | null;
 }
 
 const nonEmpty = (cell: string): string | null => (cell === '' ? null : cell);
@@ -330,14 +330,17 @@ export function attestSpineRow(
     hr: intCell(row.hr),
     gl: nonEmpty(row.gl),
     flam: intCell(row.flam),
-    proper: nonEmpty(row.proper),
   };
   const bayer = nonEmpty(row.bayer);
+  const proper = nonEmpty(row.proper);
   const attestation: Attestation = {
     ...attestIdentifiers(ids, tables, idx).attestation,
     bayer: bayer === null ? null : attestBayer(ids.hd, ids.hip, idx, tables.wgsn),
+    proper: proper === null
+      ? null
+      : isSolRow(row) ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
   };
-  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), bayer: bayer !== null });
+  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), bayer: bayer !== null, proper: proper !== null });
 }
 
 export function attestIdentifiers(
@@ -345,16 +348,13 @@ export function attestIdentifiers(
   tables: PrimaryTables,
   idx: PrimaryIndex,
 ): RowAttestation<IdentifierCell> {
-  const { hd, hr, hip, flam, gl, proper, tyc } = ids;
+  const { hd, hr, hip, flam, gl, tyc } = ids;
   const attestation: Pick<Attestation, IdentifierCell | 'tyc'> = {
     hd: hd === null ? null : attestHd(hd, idx, tables),
     hr: hr === null ? null : idx.hrSet.has(hr) ? 'v50' : null,
     hip: hip === null ? null : tables.hipI239.has(hip) ? 'i239' : null,
     gl: gl === null ? null : attestGl(gl, idx, tables.gliese),
     flam: flam === null ? null : attestFlam(flam, hd, hip, idx, tables),
-    proper: proper === null
-      ? null
-      : proper === SOL_PROPER_NAME ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
     tyc: tyc !== null && tables.tycho2.has(tyc) ? 'tycho2' : null,
   };
   return summarise(IDENTIFIER_CELLS, attestation, carriedCells(ids));
@@ -363,7 +363,7 @@ export function attestIdentifiers(
 function carriedCells(ids: Identifiers): Record<IdentifierCell, boolean> {
   return {
     hd: ids.hd !== null, hr: ids.hr !== null, hip: ids.hip !== null, gl: ids.gl !== null,
-    flam: ids.flam !== null, proper: ids.proper !== null,
+    flam: ids.flam !== null,
   };
 }
 
@@ -462,7 +462,7 @@ export function checkIdentity(
   }
   const anyRoute = viaTyc !== null || viaHip !== null || viaCns5 !== null;
   let verdict: IdentityVerdict;
-  if (row.proper === SOL_PROPER_NAME) verdict = 'sol';
+  if (isSolRow(row)) verdict = 'sol';
   else if (spine === null) verdict = anyRoute ? 'no_spine_id_walk_binds' : 'no_spine_id_unreachable';
   else if (agreeing.length > 0) verdict = 'agree';
   else verdict = anyRoute ? 'disagree' : 'unreachable';
@@ -480,6 +480,7 @@ export function checkIdentity(
  *  primaries admit and AT-HYG's subset did not. */
 export interface HdAddition {
   tyc: string;
+  statedBy: Tyc2HdRow['statedBy'];
   hds: number[];
   /** Lowest HD on the TYC — the number the link-floor band and the sort key
    *  both read, since a TYC carrying several is admitted once. */
@@ -592,6 +593,7 @@ export function findAdditions(
     const t2 = tables.tycho2.get(tyc);
     hd.push({
       tyc,
+      statedBy: rows[0].statedBy,
       hds,
       lowestHd: Math.min(...hds),
       ambiguous: rows.some((r) => r.nHd > 1 || r.nTyc > 1),

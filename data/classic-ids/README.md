@@ -14,8 +14,9 @@ tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
                                    of a Tycho-2 pair carries, with its
                                    authority; IV/25 and SIMBAD's TYC → HD
                                    pull are both read corrected by it;
-                                   twelve rows, six pairs
-                                   (/scripts/catalog/classic-ids/README.md#crossed-hd-numbers).
+                                   twenty-five rows: twelve pairs, and
+                                   one entry IV/25 leaves out
+                                   (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections
                                    below, which every consumer reads through
@@ -32,7 +33,7 @@ cns5.tsv                           ~953 KB, LFS. GJ ↔ Gaia EDR3 ↔ HIP,
 classic_id_overlay.tsv             ~11 MB, LFS. Pipeline-derived: every
                                    designation above keyed on Gaia DR3
                                    source_id (357,265 rows, post-gate).
-hd_hip_route_disagreements.tsv     20 rows. Pipeline-derived review queue
+hd_hip_route_disagreements.tsv     18 rows. Pipeline-derived review queue
                                    (README.md#classic_id_overlaytsv--the-derived-overlay),
                                    a view of build:classic-ids' lineage
                                    (/scripts/catalog/classic-ids/README.md#classic-id-lineage).
@@ -178,12 +179,12 @@ gaia_source_id  hd  hr  hip  gj  bayer  flamsteed
 - Rows are sorted by numeric source_id (ids exceed 2^53, so the sort is
   BigInt, matching the astrometry request files).
 
-`hd_hip_route_disagreements.tsv` enumerates the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> IV/27A rows whose
+`hd_hip_route_disagreements.tsv` enumerates the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> IV/27A rows whose
 HD→TYC→source_id and HIP→source_id routes land on different sources
 (every pair differs only in its low digits — resolved close pairs where
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
-resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> are disposed `no-identity-event` in
+resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> are disposed `no-identity-event` in
 `hd_hip_route_disagreements_review.tsv`: in every row one spine record
 holds both designations, so the disagreement is over which component's
 source the walks bound, never over which record the star is
@@ -231,8 +232,8 @@ row no printed tier reaches). `v_via` says which printed tier the rejection rest
 218 printed_hip · 165 tycho2 · 27 gliese on the magnitude arm.
 
 The HD/HIP route cross-check above cannot substitute for this. Both walks
-routinely land on the *same* wrong source, so α Cen B counted among the <!-- count:classic-id-overlay/classic-ids.route.agree -->2,636<!-- /count -->
-route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagree -->20<!-- /count --> disagreements.
+routinely land on the *same* wrong source, so α Cen B counted among the <!-- count:classic-id-overlay/classic-ids.route.agree -->2,639<!-- /count -->
+route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> disagreements.
 
 **The gate reads the V cascade's three printed tiers**, keyed on designations
 the overlay row itself carries — deliberately not on AT-HYG, which the overlay
@@ -266,23 +267,24 @@ evidence.
 
 ## Coverage — the overlay is a union term, not the label authority
 
-Measured 2026-08-01 against the inherited spine's 313,257 rows — the
+Against the inherited spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows — the
 membership term itself, so these are the records the labels actually land on.
 Coverage is the label merge's own routing (counts pinned in
-`scripts/catalog/classic-ids/classic-id-overlay-expected.json`): `keyed` is
+`scripts/catalog/membership/membership-manifest-expected.json`): `keyed` is
 every spine row carrying the identifier, `reproduces` the subset the overlay
 confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
 | Identifier | Spine rows keyed | Overlay reproduces | | Flips |
 |---|---|---|---|---|
-| hd | 293,325 | 280,531 | 95.6% | 43 |
-| hip | 117,652 | 99,059 | 84.2% | 0 |
-| hr | 9,012 | 7,283 | 80.8% | 23 |
-| gl | 3,146 | 1,840 | 58.5% | 79 |
-| flam | 2,724 | 2,028 | 74.4% | 2 |
+| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,500<!-- /count --> | 95.6% | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->36<!-- /count --> |
+| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,192<!-- /count --> | 84.3% | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
+| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,288<!-- /count --> | 80.9% | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->21<!-- /count --> |
+| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->1,843<!-- /count --> | 58.6% | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->79<!-- /count --> |
+| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | 74.5% | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
 
-Additions the spine had no value for: hd 149, hr 4, gl 205, flam 67.
+Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->148<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->4<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->206<!-- /count -->,
+flam <!-- count:membership-manifest/membership.label.added.flam -->67<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
