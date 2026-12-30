@@ -19,7 +19,7 @@ import {
 import { BINDING_REVIEW_DISPOSITIONS } from '../membership/binding/binding-review-dispositions-source';
 import { PAIR_REVIEW_DISPOSITIONS } from '../membership/pair-review-dispositions-source';
 import { additionItemCells } from '../membership/additions/addition-items-pure';
-import { applyEveryPairMove, pairLinksFrom } from '../membership/merge-derivation/merge-derivation-pure';
+import { applyEveryPairMove, pairLinksFrom } from '../membership/merge-derivation/pair-rule/pair-rule-pure';
 import { applySpineCorrections } from '../membership/spine-corrections/spine-corrections-pure';
 import { SPINE_CORRECTIONS } from '../membership/spine-corrections/spine-corrections-source';
 import { printedVLookups } from '../photometry/v-magnitude-pure';

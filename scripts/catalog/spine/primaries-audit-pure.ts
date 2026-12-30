@@ -99,8 +99,8 @@ export interface Cns5Index {
 
 export interface PrimaryIndex extends Cns5Index {
   hdToTycs: Map<number, string[]>;
-  /** The HDs of `hdToTycs` the HD extension states, not IV/25. */
-  extensionHds: ReadonlySet<number>;
+  /** The HDs of `hdToTycs` whose entry the curated corrections state, not IV/25. */
+  correctedHds: ReadonlyMap<number, Exclude<Tyc2HdRow['statedBy'], 'iv25'>>;
   tycToHds: Map<string, Tyc2HdRow[]>;
   hrSet: Set<number>;
   v50Hd: Set<number>;
@@ -121,9 +121,9 @@ export function addKeyed(by: Map<number, Set<number>>, key: number, value: numbe
 export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const hdToTycs = new Map<number, string[]>();
   const tycToHds = new Map<string, Tyc2HdRow[]>();
-  const extensionHds = new Set<number>();
+  const correctedHds = new Map<number, Exclude<Tyc2HdRow['statedBy'], 'iv25'>>();
   for (const row of t.iv25) {
-    if (row.statedBy === 'hd_extension') extensionHds.add(row.hd);
+    if (row.statedBy !== 'iv25') correctedHds.set(row.hd, row.statedBy);
     const tycs = hdToTycs.get(row.hd) ?? [];
     tycs.push(row.tyc);
     hdToTycs.set(row.hd, tycs);
@@ -147,7 +147,7 @@ export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const i239HipsByHd = new Map<number, Set<number>>();
   for (const [hip, hd] of t.i239HipHd) addKeyed(i239HipsByHd, hd, hip);
   return {
-    hdToTycs, extensionHds, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
+    hdToTycs, correctedHds, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
     iv27aFlamByHd, iv27aFlamByHip, i239HipsByHd, ...indexCns5(t.cns5),
   };
 }
@@ -175,7 +175,7 @@ export function indexCns5(rows: readonly Cns5Row[]): Cns5Index {
 export type HdAttestation = Tyc2HdRow['statedBy'] | 'v50' | 'i239' | null;
 
 export function attestHd(hd: number, idx: PrimaryIndex, tables: PrimaryTables): HdAttestation {
-  if (idx.hdToTycs.has(hd)) return idx.extensionHds.has(hd) ? 'hd_extension' : 'iv25';
+  if (idx.hdToTycs.has(hd)) return idx.correctedHds.get(hd) ?? 'iv25';
   if (idx.v50Hd.has(hd)) return 'v50';
   return tables.hdI239.has(hd) ? 'i239' : null;
 }
