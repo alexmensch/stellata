@@ -13,13 +13,13 @@ it never replaces it.
 
 ## Priority order — stellata readings
 
-- **(1) Correctness** includes every citation the diff adds or touches:
-  [Citations](#citations--two-checks-on-every-diff) below.
-- **(2) Resource and performance cost** is [GPU and memory cost](#gpu-and-memory-cost--scrutinise-every-pr-for-it) below.
-- **(5) Architectural fit**: a diff touching `src/client/stellata.ts` is
+- **Citations** are a correctness check stellata adds to that list: every
+  citation the diff adds or touches, by [Citations](#citations--two-checks-on-every-diff) below.
+- **Resource and performance cost** is [GPU and memory cost](#gpu-and-memory-cost--scrutinise-every-pr-for-it) below.
+- **Architectural fit**: a diff touching `src/client/stellata.ts` is
   checked against [the integration-shell rule](/AGENTS.md#folder--module-conventions--where-new-code-lands) —
   any new field, tick or module-scope function landing there is a finding.
-- **(7) Plan drift** is [Epic drift](#epic-drift) below.
+- **Plan drift** is [Epic drift](#epic-drift) below.
 
 ## Getting the diff — the design docs are the folder READMEs
 
