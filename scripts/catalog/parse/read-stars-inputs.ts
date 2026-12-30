@@ -17,7 +17,7 @@ import { GAIA_GSPC } from '../photometry/gspc-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';
 import { GLIESE } from '../gliese-source';
-import { ASTROMETRY_EXCLUSIONS } from '../../binaries/load/curated-source';
+import { ASTROMETRY_EXCLUSIONS } from '../../binaries/load/astrometry-exclusions-source';
 import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';

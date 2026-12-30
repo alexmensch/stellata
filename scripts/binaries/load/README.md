@@ -32,9 +32,11 @@ scripts/binaries/load/
   curated-pure.ts              The four hand-curated tables.
   curated-source.ts            ORB6_COMPONENT_OVERRIDES,
                                COMPONENT_SPTYPE_OVERRIDES,
-                               ASTROMETRY_EXCLUSIONS,
                                OPTICAL_PAIR_REJECTIONS (Stage 5's
                                curated tier, carried through).
+  astrometry-exclusions-source.ts
+                               ASTROMETRY_EXCLUSIONS, apart because
+                               build:catalog reads it too.
   gaia-pure.ts                 The curated astrometry exclusions and the NSS
                                orbit columns; NSS_SOLUTION_TYPES, one table naming
                                what each solution type's columns constrain,

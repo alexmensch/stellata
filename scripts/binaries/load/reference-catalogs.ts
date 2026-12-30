@@ -21,8 +21,9 @@ import {
   BLANK_RESCUE_OUTCOMES, rescueBlankComponents, type BlankRescueDecision,
 } from './blank-rescue-pure';
 import {
-  ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
+  COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './curated-source';
+import { ASTROMETRY_EXCLUSIONS } from './astrometry-exclusions-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
   buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,

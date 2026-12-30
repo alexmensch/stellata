@@ -46,9 +46,11 @@ import { HIP2 } from '../sources/hip2-source';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { GAIA_HIP_XMATCH } from '../parse/gaia-hip-xmatch-source';
 import { readFloorSelection } from './magnitude-term/magnitude-selection';
-import { isMoving } from '../measured-position/measured-position-pure';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../src/astro-core/astronomy-constants';
+import { pushTo } from '../../util/map-buckets-pure';
+import { carriedTo, isMoving, separationArcsec, type MovingPosition } from '../measured-position/measured-position-pure';
 import { gaiaPosition } from '../measured-position/source-positions-pure';
-import { hipReadings, placedSources, type HipReadings } from './positional-witness/positional-witness-pure';
+import { HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, hipparcosAstrometry, hipReadings, placedSources, type HipReadings } from './positional-witness/positional-witness-pure';
 import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { applySpineCorrections, type SpineFold } from './spine-corrections/spine-corrections-pure';
@@ -213,6 +215,35 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(named).toBe(MOTIONLESS_NAMED_HIPS);
     expect(motionless({ ...readings, others: [], othersNear: () => [] }) - named).toBe(MOTIONLESS_DISPUTED_HIPS);
   });
+
+  // The index searches at one epoch and tests each pair at its own: a pair it never offers is lost without a word.
+  it('finds every HIP a search eight times as wide finds within the tolerance', () => {
+    const REACH_ARCSEC = 32;
+    const cell = (c: number) => Math.floor(c / ((REACH_ARCSEC / 3600) * (Math.PI / 180)));
+    const cells = new Map<string, { hip: number; position: MovingPosition }[]>();
+    for (const [hip, row] of HIP2.read().astrometry) {
+      const position = hipparcosAstrometry(row);
+      if (position === null) continue;
+      const u = carriedTo(position, HIPPARCOS_EPOCH_JYEAR);
+      pushTo(cells, `${cell(u.x)},${cell(u.y)},${cell(u.z)}`, { hip, position });
+    }
+    const near = [-1, 0, 1];
+    const missed: string[] = [];
+    let found = 0;
+    for (const [sourceId, row] of GAIA_ASTROMETRY.read()) {
+      const source = gaiaPosition(row);
+      if (!isMoving(source)) continue;
+      const u = carriedTo(source, HIPPARCOS_EPOCH_JYEAR);
+      const wide = near.flatMap((dx) => near.flatMap((dy) => near.flatMap((dz) => (
+        cells.get(`${cell(u.x) + dx},${cell(u.y) + dy},${cell(u.z) + dz}`) ?? []))))
+        .filter(({ position }) => separationArcsec(source, position) <= HIPPARCOS_FORWARD_TOLERANCE_ARCSEC);
+      found += wide.length;
+      const offered = new Set(wide.length === 0 ? [] : readings.own(source).map(({ hip }) => hip));
+      missed.push(...wide.filter(({ hip }) => !offered.has(hip)).map(({ hip }) => `${sourceId} HIP ${hip}`));
+    }
+    expect(missed).toEqual([]);
+    expect(found).toBeGreaterThan(100_000);
+  }, 120_000);
 
   it('binds the pinned rows on position alone, no link proposing the source', () => {
     expect(expected.bindingByClass.position_witnessed).toBe(POSITION_NAMED_ROWS);
