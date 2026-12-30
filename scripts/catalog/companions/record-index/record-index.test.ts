@@ -343,16 +343,16 @@ describe('buildComponentDesignations', () => {
       }),
     ];
     const m = designate(rows, [a, b, c]);
-    expect(m.get(0)).toEqual({ comp: 'A', primaryIdx: 0 });
-    expect(m.get(1)).toEqual({ comp: 'B', primaryIdx: 0 });
-    expect(m.get(2)).toEqual({ comp: 'C', primaryIdx: 0 });
+    expect(m.get(0)).toEqual({ comp: 'A', primaryIdx: 0, inSystem: true });
+    expect(m.get(1)).toEqual({ comp: 'B', primaryIdx: 0, inSystem: true });
+    expect(m.get(2)).toEqual({ comp: 'C', primaryIdx: 0, inSystem: true });
   });
 
   it.each([
-    ['whose primary nothing measures (02193-0259 C, HD 14411)', null, undefined],
-    ['whose primary measures its own distance (12392-0800 D, HIP 61721)', 746, undefined],
-    ['placed at the anchor\'s distance', 91.7, { comp: 'C', primaryIdx: 0 }],
-  ])('letters off the anchor only a pair of its system: one %s', (_, bDistPc, c) => {
+    ['whose primary nothing measures (02193-0259 C, HD 14411)', null, false],
+    ['whose primary measures its own distance (12392-0800 D, HIP 61721)', 746, false],
+    ['placed at the anchor\'s distance', 91.7, true],
+  ])('marks a letter by whether its pair is of the anchor\'s system: one %s', (_, bDistPc, inSystem) => {
     const rows = [
       multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Aa', hip: 10826, orbitRole: 'primary', distPc: 91.7 }),
       multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Ab', orbitRole: 'secondary', distPc: 91.7 }),
@@ -360,8 +360,22 @@ describe('buildComponentDesignations', () => {
       multiplesRow({ systemId: 'W-BC', comp: 'C', gaiaSourceId: '7', orbitRole: 'secondary', distPc: 746 }),
     ];
     const held = [makeStar({ hip: 10826 }), makeStar({ gaiaSourceId: '7' })];
+    const c = { comp: 'C', primaryIdx: 0, inSystem };
     expect(designate(rows, held).get(1)).toEqual(c);
     expect(designate(rows, [...held, makeStar({ hip: 5 })]).get(1)).toEqual(c);
+  });
+
+  it('letters a star from its own system before a root that only lists it', () => {
+    const rows = [
+      multiplesRow({ systemId: 'V-AB', comp: 'A', hip: 1, orbitRole: 'primary', distPc: 90 }),
+      multiplesRow({ systemId: 'V-AB', comp: 'B', orbitRole: 'secondary', distPc: 90 }),
+      multiplesRow({ systemId: 'V-DE', comp: 'D', hip: 3, orbitRole: 'primary', distPc: 400 }),
+      multiplesRow({ systemId: 'V-DE', comp: 'E', orbitRole: 'secondary', distPc: 400 }),
+      multiplesRow({ systemId: 'W-AB', comp: 'A', hip: 2, orbitRole: 'primary', distPc: 400 }),
+      multiplesRow({ systemId: 'W-AB', comp: 'B', hip: 3, orbitRole: 'secondary', distPc: 400 }),
+    ];
+    const m = designate(rows, [makeStar({ hip: 1 }), makeStar({ hip: 2 }), makeStar({ hip: 3 })]);
+    expect(m.get(2)).toEqual({ comp: 'B', primaryIdx: 1, inSystem: true });
   });
 
   it('letters a star by its own token before a compound naming it (μ Her B)', () => {
@@ -383,7 +397,7 @@ describe('buildComponentDesignations', () => {
       multiplesRow({ systemId: 'W1-Aa,Ab', comp: 'Ab', hip: 100, gaiaSourceId: 'g5', orbitRole: 'secondary' }),
     ];
     const m = designate(rows, [aa, ab]);
-    expect(m.get(1)).toEqual({ comp: 'Ab', primaryIdx: 0 });
+    expect(m.get(1)).toEqual({ comp: 'Ab', primaryIdx: 0, inSystem: true });
   });
 
   it('omits a secondary that collapses onto the primary (no distinct record)', () => {
@@ -393,7 +407,7 @@ describe('buildComponentDesignations', () => {
       multiplesRow({ systemId: 'W1-Aa,Ab', comp: 'Ab', hip: 100, gaiaSourceId: 'g5', orbitRole: 'secondary' }),
     ];
     const m = designate(rows, [aa]);
-    expect(m.get(0)).toEqual({ comp: 'Aa', primaryIdx: 0 });
+    expect(m.get(0)).toEqual({ comp: 'Aa', primaryIdx: 0, inSystem: true });
     expect(m.size).toBe(1);
   });
 

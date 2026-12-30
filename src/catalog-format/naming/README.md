@@ -67,7 +67,9 @@ relational:
    B's Flamsteed 53 is ξ UMa's). A sky designation that singles the star
    out wins however high the anchor's tier: β² Sco stays β² Sco rather than
    becoming a lettered Acrab, and θ¹ Tau stays θ¹ Tau rather than borrowing
-   θ² Tau's approved name.
+   θ² Tau's approved name. A star WDS lists with the anchor but of another
+   system (`unrelated`) keeps a catalogue number or GCVS serial of its own
+   too: χ Vir D, 310 pc behind χ Vir, is HIP 61721.
 3. **The letter.** Appended to a DESIGNATION only where it has to be: the
    authority attributes the designation to a component (`p Eri A` / `p Eri
    B`, which WDS letters only one of), or a sibling owns the same

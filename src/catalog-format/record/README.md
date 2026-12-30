@@ -398,6 +398,8 @@ The pair drives both the composed display label ("Sirius B") and the
 runtime "<system> <letter>" aliases ("Alpha Centauri C" / "α Cen C" →
 Proxima). `cp` is the WDS ROOT's anchor, not the pair cursor's:
 [Component-letter search designations](../../../scripts/catalog/companions/record-index/README.md#component-letter-search-designations).
+`cu` marks a star WDS only lists with `cp`'s system, which displays its own
+identifier before the letter.
 Coverage is bounded by what decomposes in `multiples.tsv`
 (`componentDesignations` in build-counts pins the total).
 

@@ -184,6 +184,10 @@ it gives the authority's letter to another star of the system, the record
 keeps the name and gives up the letter (`naming.letter.yielded-to-wds`), so
 HR 2937 is `f Pup` beside its companion `f Pup C`.
 
+WDS also letters stars that only line up with an entry's main star. Such a star
+displays its own name or identifier first, and the lettered label only where it
+has neither (`HIP 61721`, not `χ Vir D`; but `λ Cyg C`).
+
 AT-HYG's `proper` column feeds no tier. Its 442 confirmed names arrive
 through tier 2 (the authority asserts them), and the rest through
 `data/naming/`, keyed on the record's identifiers rather than on the
@@ -201,7 +205,7 @@ carries **structure**; every spelling is derived ([§ 5](#5-aliases--ship-what-c
 | Flamsteed | integer | `f` |
 | Gould | integer | `gd` |
 | designation constellation | IAU 3-letter code | `dc` (`stellata-sp4q.2`), mandatory wherever `b`/`f`/`gd` is set |
-| component | WDS/CCDM letter string | `cl` + `cp` (the WDS ROOT's naming anchor) |
+| component | WDS/CCDM letter string | `cl` + `cp` (the WDS ROOT's naming anchor), `cu` where the star is not of its system |
 | component the authority attributes a Bayer designation to | WDS letter string | `bc` |
 
 The glyph *is* the canonical letter, so rendering is `b + sup(bx) + ' ' + dc`

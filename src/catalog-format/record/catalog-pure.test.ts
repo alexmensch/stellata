@@ -388,7 +388,7 @@ describe('catalog-pure / search-index wire contract', () => {
   // record-layout pin above.
   const SEARCH_ENTRY_KEYS = [
     'i', 'p', 'b', 'bx', 'bc', 'f', 'gd', 'gh', 'c', 'dc', 's', 'g', 'hip',
-    'hd', 'hr', 'hda', 'hra', 'gl', 'cl', 'cp', 'al',
+    'hd', 'hr', 'hda', 'hra', 'gl', 'cl', 'cp', 'cu', 'al',
   ];
 
   it('SearchEntry exposes exactly the documented wire keys', () => {
@@ -397,7 +397,7 @@ describe('catalog-pure / search-index wire contract', () => {
     const full: Required<SearchEntry> = {
       i: 0, p: 'Sirius', b: 'α', bx: 1, bc: 'A', f: 9, gd: 268, gh: 'Cau', c: 34,
       dc: 3, s: 'A1V', g: 'R CrB', hip: 32349, hd: 48915, hr: 2491,
-      hda: [48916], hra: [2492], gl: 'GJ 244', cl: 'B', cp: 5,
+      hda: [48916], hra: [2492], gl: 'GJ 244', cl: 'B', cp: 5, cu: 1,
       al: ['Alhabor'],
     };
     expect(Object.keys(full).sort()).toEqual([...SEARCH_ENTRY_KEYS].sort());
@@ -423,7 +423,7 @@ describe('catalog-pure / search-index wire contract', () => {
       }),
       'Sirius',
       0,
-      { comp: 'B', primaryIdx: 5 },
+      { comp: 'B', primaryIdx: 5, inSystem: false },
     );
     expect(entry).not.toBeNull();
     expect(Object.keys(entry as SearchEntry).sort())
@@ -480,7 +480,7 @@ describe('catalog-pure / search-index wire contract', () => {
     // Aquarius but is "α PsA C").
     const component = buildSearchEntry(
       source({ conIndex: 4, desigCon: { index: 65 } }),
-      'Fomalhaut C', 0, { comp: 'C', primaryIdx: 5 },
+      'Fomalhaut C', 0, { comp: 'C', primaryIdx: 5, inSystem: true },
     );
     expect(component?.dc).toBe(65);
   });
