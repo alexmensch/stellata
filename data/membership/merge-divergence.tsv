@@ -1,15 +1,15 @@
 tyc	hip	hd	gl	gaia_source_id	divergence	cells	derived	evidence
 	111293		Gl 863.1A		unlinked	hip	gl | hip	gl | hip; no-rule
-1003-1434-1	85229			4542224169482067840	derived_only	hd	157789	held; close-pair-held
+1003-1434-1	85229	157789		4542224169482067840	derived_only	hd	157789	held; issuer_record; from spine:194844
 1430-175-1	53953		GJ 1141B	3969885761146749824	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 48.7"
 1430-440-1	53947		GJ 1141A	3969885761146749952	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 35.6"
-1485-383-1	73543			1186926414252534912	derived_only	hd	133031	held; close-pair-unanswered
+1485-383-1	73543	133031		1186926414252534912	derived_only	hd	133031	held; issuer_record; from spine:160986
 153-2501-1	33513	51566		3115721215281475840	differs	hd	51565	from hip; ships 51566; undecided, close-pair-split
 1705-1367-1	111981		GJ 9793	2833296363603666816	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 652.3"
 1732-381-1	162		Gl 914B	2853948082487665408	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 160.4"
 1745-2183-1		4758		2809005372903101824	hip_leaves	hip	1745-2184-1	hip2_position
-2095-3227-1	88421			4579553134705380992	derived_only	hd	335569	held; close-pair-unanswered
-2359-1260-1	17468			216681447977356544	derived_only	hd	281159	held; close-pair-unanswered
+2095-3227-1	88421			4579553134705380992	derived_only	hd	335569	held; undecided, close-pair-unanswered
+2359-1260-1	17468			216681447977356544	derived_only	hd	281159	held; undecided, close-pair-unanswered
 2470-118-1	40665		GJ 3491	900894236723156224	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 552.8"
 2520-2634-1	55203	98231	Gl 423A	756853643638639104	unlinked	hip	tyc+hd+hr+gl | hip	tyc+hd+hr+gl | hip; no-rule
 2644-1084-1	94273		GJ 4103	2043281904549577856	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 258.4"
@@ -21,23 +21,23 @@ tyc	hip	hd	gl	gaia_source_id	divergence	cells	derived	evidence
 3446-943-1	53608		GJ 9342	831845696773254272	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 327.8"
 3454-1692-1	57493		GJ 1150	791297254127958784	derived_only	gl	GJ 1150	held; cns5-source; from spine:125186
 3462-2316-1	64088		GJ 3765	1554837642156709120	unlinked	gl	tyc+hip | gl	tyc+hip | gl; no-v70a-astrometry
-3784-881-1	34866			988195941005525760	derived_only	hd	54649	held; close-pair-held
+3784-881-1	34866	54649		988195941005525760	derived_only	hd	54649	held; issuer_record; from spine:87519
 3890-1396-1		154905	GJ 9584B	1420101696285626624	hip_leaves	hip	3890-1396-2	hip2_position
-4019-1825-1	2656			430763165145655296	derived_only	hd	2973	held; close-pair-held
+4019-1825-1	2656	2973		430763165145655296	derived_only	hd	2973	held; issuer_record; from spine:3216
 4049-475-1	14864		GJ 3206	463237069266956416	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 76.5"
 4177-896-1	67756		Gl 533.1	1671341275759472256	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 20.7"
 4407-717-1	64251		GJ 9433	1688655628958778368	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 488.3"
-4463-1344-1	109339			2220030941329824256	derived_only	hd	210604	held; close-pair-unanswered
+4463-1344-1	109339	210604		2220030941329824256	derived_only	hd	210604	held; issuer_record; from spine:296119
 4463-938-1	109980		GJ 854	2220169200616370432	derived_only	gl	GJ 854	held; cns5-source; from spine:297388
 4982-1597-1	69962	125354	GJ 9477	3639984066101401344	renumbered	gl	GJ 9477	ships Gl 542.2; cns5-hip
 5422-836-1	37978		GJ 1100	3029689554311211264	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 35.1"
 5483-418-1	48336		GJ 369	5690980582306104448	derived_only	gl	GJ 369	held; cns5-source; from spine:104392
 556-1289-1	107948		GJ 4231	2697021694162378880	derived_only	gl	GJ 4231	held; cns5-hip; from spine:293291
-5862-1078-1	11323			5129686394613070208	derived_only	hd	15146	held; close-pair-held
+5862-1078-1	11323	15146		5129686394613070208	derived_only	hd	15146	held; issuer_record; from spine:12684
 5863-577-1	13002	17405		5157020665996037248	differs	hd	17404	from hip; ships 17405; undecided, close-pair-split
 6385-683-1		212697	Gl 859B	2595463996992115840	hip_leaves	hip	6385-1461-1	hip2_position
 6444-454-1	14559		GJ 1054B	5059643037160190336	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 84.8"
-6566-120-1	39545			5597873220423123584	derived_only	hd	66964	held; close-pair-held
+6566-120-1	39545			5597873220423123584	derived_only	hd	66964	held; undecided, close-pair-held
 6820-326-1		155886	Gl 663A	4109030160308320128	hip_leaves	hip	6820-326-2	hip2_position
 7275-2074-1	65109	115892	GJ 9441	6165699748417797504	renumbered	gl	GJ 9441	ships Gl 508.1; cns5-hip
 7733-2010-1	54538		GJ 9350	5389218417770642432	unlinked	gl	tyc+hip | gl	tyc+hip | gl; v70a-none; v70a 36.6"

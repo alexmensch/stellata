@@ -27,11 +27,11 @@ scripts/catalog/membership/merge-derivation/
                              renumberings as per-cell edits) and
                              applyLabelEdits. Pure.
   merge-links-fixture.ts     The link tables and rows both folders' tests use.
-  differs-dispositions-pure.ts  The queued differs cells' dispositions:
+  cell-dispositions-pure.ts  The queued cells' dispositions:
     (+ test)                 columns, closed basis set, reader, and
-                             DiffersDispositions, which looks one up and
+                             CellDispositions, which looks one up and
                              fails on a stale or unused one. Pure.
-  differs-dispositions-source.ts  DIFFERS_DISPOSITIONS, declared.
+  cell-dispositions-source.ts  CELL_DISPOSITIONS, declared.
 ```
 
 [`pair-rule/`](pair-rule/README.md) decides which entry of a resolved Tycho-2
@@ -101,8 +101,8 @@ did not resolve
 | `hip` | none | — |
 
 Everything else queues as `merge.differs.<to>.<from>.queued` until a
-disposition takes it ([Disposing a queued differs
-cell](#disposing-a-queued-differs-cell)), the reason as the evidence's last
+disposition takes it ([Disposing a queued
+cell](#disposing-a-queued-cell)), the reason as the evidence's last
 field:
 `close-pair-split` (the two TYC witnesses share no HD), `close-pair-unanswered`
 (IV/25 or SIMBAD has no row for the record's TYC, or it has none),
@@ -111,29 +111,34 @@ several HDs, none the shipped one), `close-pair-move` (all four witnesses name a
 HD, and a row of `classic_id_overrides.tsv` holds the record out of the rule), or
 `no-rule`.
 
-## Disposing a queued differs cell
+## Disposing a queued cell
 
-`data/membership/differs-dispositions.tsv` is hand-written and read by
-`build:membership`, which never writes it: one row per queued `hd` link: the
-record's `tyc`, the `cell`, the record cell the link reads (`from`), the value
-the record `ships` and the ones the primary names (`derived`),
-both restated, a `basis` and the `evidence`. Neither basis changes what ships:
+`data/membership/cell-dispositions.tsv` is hand-written and read by
+`build:membership`, which never writes it: one row per queued `hd` cell, with
+the record's `tyc`, the `divergence`, the `cell`, a `basis` and the `evidence`.
+A `differs` row names the record cell the link reads (`from`) and restates the
+value the record `ships` and the ones the primary names (`derived`); a
+`derived_only` row names the one value (`derived`), the record shipping none.
 
-- **`issuer_record`** — the catalogue that issued the number puts it on this
-  star, so the primary that differs is wrong. Writes
-  `merge.differs.<to>.<from>.disposed` and no ledger row.
-- **`undecided`** — the issuer's record, position and brightness cannot say
-  which star the number is and the curated listings disagree
-  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
-  Writes `merge.differs.<to>.<from>.undecided` and stays in the ledger, a row
-  of the invariants' [rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend)
-  until a measurement settles it.
+| `basis` | `differs` | `derived_only` |
+|---|---|---|
+| **`issuer_record`**: the catalogue that issued the number puts it on this record's star | the shipped value stands, the primary that differs being wrong; `merge.differs.<to>.<from>.disposed`, no ledger row | the value moves onto this record, off the one other record shipping it; `merge.derived-only.<cell>.moves.disposed`, ledgered |
+| **`undecided`**: the issuer's record, position and brightness cannot say which star the number is, and the curated listings disagree ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)) | the shipped value stands; `merge.differs.<to>.<from>.undecided`, ledgered | the value stays on the record shipping it; `merge.derived-only.<cell>.undecided`, ledgered |
 
-The build fails on a disposition whose restated values have moved and on one
-that settles no queued cell, so a cell a rule starts to settle drops its row
-here. An HD that belongs on the pair's other star is no disposition: it is a
-correction to the catalogue that crossed it
-([Crossed HD numbers](../../classic-ids/crossed-hd/README.md#crossed-hd-numbers)).
+An undecided cell is a row of the invariants'
+[rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend)
+until a measurement settles it. The build fails on a disposition whose restated
+values have moved, on a move off anything but one record, and on one that
+settles no queued cell, so a cell a rule starts to settle drops its row here.
+
+Which file takes a decision turns on which source is wrong. An HD the record's
+own Tycho-2 entry should not carry is a correction to the catalogue that put it
+there ([Crossed HD numbers](../../classic-ids/crossed-hd/README.md#crossed-hd-numbers),
+[A number on the wrong entry](../../classic-ids/crossed-hd/README.md#a-number-on-the-wrong-entry)).
+Where that catalogue is right and another record holds the number, on I/239's
+word and AT-HYG's, the decision is a disposition: six HDs shared by two HIPs
+sit on the brighter one so (HD 157789, 133031, 54649, 2973, 210604, 15146), and
+three are undecided (HD 335569, 281159, 66964).
 
 ## Settling a derived-only cell
 
@@ -151,6 +156,7 @@ confirms). The owner's, 2026-12-02. Codes `merge.derived-only.<cell>.<verdict>`:
 | `holder.<settlement>` | another spine record ships it, and the `differs` rule settles that record | it keeps the value | no |
 | `moves.<rule>` | another record ships it, the rule names this record and does not settle the holder | the value moves onto this record and off the holder | yes |
 | `refused.cns5-other-star` | CNS5 prints the GJ against the HIP on another row than the record's ([The GJ of a HIP](#the-gj-of-a-hip)) | none; it is another star's | no |
+| `moves.disposed`, `undecided` | a disposition settles a queued `hd` ([Disposing a queued cell](#disposing-a-queued-cell)) | the value moves; none | yes |
 | `queued` | anything else | none; the shipped cells stand | yes |
 
 **The close-pair rule moves no HD between records** (`DERIVED_ONLY_MOVES_BY_CELL`,
@@ -158,7 +164,8 @@ the owner's, 2026-12-02): it reads only the Tycho-2 entries' witnesses, while
 the holder is a HIP Hipparcos resolved, whose HD I/239 prints. On the seven
 HDs it would have moved, SIMBAD's own HIP object contradicted two (HD 53404
 is HIP 34008's companion `53404B`; HD 223621 would land on the fainter star).
-Such a cell queues as `close-pair-held`. A GJ moves where CNS5's row for the
+Such a cell queues as `close-pair-held`, for a disposition or a correction to
+IV/25 to settle ([Disposing a queued cell](#disposing-a-queued-cell)). A GJ moves where CNS5's row for the
 record names it — GJ 1150, 854 and 369 by its source, GJ 4231 by its HIP.
 
 The queue reasons are the `differs` ones plus `close-pair-refuse`,
@@ -174,7 +181,8 @@ to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
 fills but attestation emptied fails the build rather than replacing it.
 The derived-only verdicts read the records before any edit; the `unlinked`
 and `differs` cells are weighed against them after, so a record a move took
-a value off reads that cell as `not-shipped`. A record the
+a value off reads that cell as `not-shipped`, and a primary still naming
+the value there writes no `differs` row, the move's row being the decision. A record the
 pair rule moved, disposed or refused, or one that received a HIP, takes no
 edit: the rule's SIMBAD check read its labels as merged, and the build fails
 rather than edit one. A row queued without a move keeps its entry and takes

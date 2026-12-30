@@ -39,7 +39,7 @@ import {
 import {
   PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness,
 } from './merge-derivation/pair-rule/pair-rule-pure';
-import type { DiffersDispositionBasis } from './merge-derivation/differs-dispositions-pure';
+import { DISPOSED_CELLS, type CellDispositionBasis, type DisposedCell } from './merge-derivation/cell-dispositions-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
 import {
@@ -372,13 +372,17 @@ type DerivedOnlyBranch = {
     | `merge.derived-only.${C}.fills.${DerivedOnlyConfirm<C>}`
     | `merge.derived-only.${C}.moves.${DerivedOnlyMove<C>}`
     | `merge.derived-only.${C}.holder.${DiffersSettlement<C>}`;
-}[DerivedOnlyCell] | 'merge.derived-only.gl.refused.cns5-other-star';
+}[DerivedOnlyCell] | 'merge.derived-only.gl.refused.cns5-other-star' | DerivedOnlyDisposedBranch;
+const derivedOnlyDisposedBranch = (c: DisposedCell, basis: CellDispositionBasis) =>
+  `merge.derived-only.${c}.${basis === 'undecided' ? 'undecided' : 'moves.disposed'}` as const;
+type DerivedOnlyDisposedBranch = ReturnType<typeof derivedOnlyDisposedBranch>;
 const derivedOnlyBranch = (c: DerivedOnlyCell, outcome: 'shipped' | 'queued'): DerivedOnlyBranch =>
   `merge.derived-only.${c}.${outcome}`;
 const derivedOnlyRuleBranch = <C extends DerivedOnlyCell>(
   c: C, outcome: 'fills' | 'moves' | 'holder', rule: DiffersSettlement<C>,
 ): DerivedOnlyBranch => `merge.derived-only.${c}.${outcome}.${rule}` as DerivedOnlyBranch;
 function derivedOnlyVerdictBranch(c: DerivedOnlyCell, v: DerivedOnlyVerdict): DerivedOnlyBranch {
+  if ('disposed' in v) return derivedOnlyDisposedBranch(c as DisposedCell, v.disposed);
   if ('settled' in v) return derivedOnlyBranch(c, 'shipped');
   if ('fills' in v) return derivedOnlyRuleBranch(c, 'fills', v.fills);
   if ('holder' in v) return derivedOnlyRuleBranch(c, 'holder', v.holder);
@@ -418,7 +422,7 @@ const differsPrefix = (l: DiffersLink): string =>
   `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values naming none the record answers to after the label merge, outside the pair rule`;
 
 type DiffersQueuedBranch =`${DiffersBranch}.queued`;
-const differsDisposedBranch = (l: DisposableLink, basis: DiffersDispositionBasis) =>
+const differsDisposedBranch = (l: DisposableLink, basis: CellDispositionBasis) =>
   `merge.differs.${l.to}.${l.from}.${basis === 'undecided' ? 'undecided' : 'disposed'}` as const;
 type DiffersDisposedBranch = ReturnType<typeof differsDisposedBranch>;
 
@@ -568,6 +572,16 @@ const MERGE_BRANCHES: readonly {
       })),
     ];
   }),
+  ...DISPOSED_CELLS.flatMap((c) => [
+    {
+      branch: derivedOnlyDisposedBranch(c, 'issuer_record'), of: 'derived-only' as const, ledger: 'derived_only' as const,
+      description: `${derivedOnlyPrefix(c)}; another spine record ships it, no rule settles which record it belongs to, and a disposition cites the issuing catalogue's own record of this star: the value moves onto this record.`,
+    },
+    {
+      branch: derivedOnlyDisposedBranch(c, 'undecided'), of: 'derived-only' as const, ledger: 'derived_only' as const,
+      description: `${derivedOnlyPrefix(c)}, no rule settles which record it belongs to, and a disposition records that no measurement does either: the shipped cells stand until one does.`,
+    },
+  ]),
   {
     branch: 'merge.derived-only.gl.refused.cns5-other-star', of: 'derived-only', ledger: null,
     description: `${derivedOnlyPrefix('gl')}, and CNS5 prints it on another row than the record's own, so the number is another star's: the shipped cells stand.`,
@@ -604,6 +618,7 @@ export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[
 }
 
 const MERGE_ADDED: Readonly<Record<MergeBranch, IsoDate>> = {
+  'merge.derived-only.hd.moves.disposed': '2026-12-30', 'merge.derived-only.hd.undecided': '2026-12-30',
   'merge.derived-only.gl.fills.cns5-hip': '2026-12-30', 'merge.derived-only.gl.holder.cns5-hip': '2026-12-30',
   'merge.derived-only.gl.moves.cns5-hip': '2026-12-30', 'merge.derived-only.gl.refused.cns5-other-star': '2026-12-30',
   'merge.differs.gl.hd.cns5-hip': '2026-12-30', 'merge.differs.gl.hip.cns5-hip': '2026-12-30',
@@ -1109,6 +1124,9 @@ function pairQueuedEvidence(q: PairQueued): string {
 
 /** `held` where another spine record ships the value, then the rule's verdict. */
 function derivedOnlyEvidence(v: DerivedOnlyVerdict): string {
+  if ('disposed' in v) {
+    return v.disposed === 'undecided' ? `${v.held ? 'held' : 'free'}; undecided, ${v.queued}` : `held; ${v.disposed}; from ${v.from}`;
+  }
   if ('settled' in v) return v.settled;
   if ('fills' in v) return `free; ${v.fills}`;
   if ('holder' in v) return `held; ${v.holder}`;

@@ -73,7 +73,7 @@ scripts/catalog/membership/
                                   — the pair rule, binding/spine-settle and
                                   the spine side (repeated until SIMBAD's
                                   check refuses no move), the derived-only
-                                  verdicts, the spine side again with their
+                                  verdicts and GJ renumberings, the spine side again with their
                                   edits, the rest of the merge derivation
                                   on the edited records, the fold check,
                                   additions/admission, the magnitude rows —
@@ -83,8 +83,8 @@ scripts/catalog/membership/
                                   ledgers (#heap). The test covers every
                                   phase through both. Pure.
   spine-side-pure.ts              The spine side: the label merge on the
-                                  settled bindings, the derived-only label
-                                  edits over it, the unattested labels
+                                  settled bindings, the merge derivation's
+                                  label edits over it, the unattested labels
                                   dropped, one manifest row per kept spine
                                   row, the label flips' outcomes. Pure.
   spine-match-pure.ts             matchSpineToManifest, the parity gate's
@@ -219,8 +219,9 @@ star — which is the one thing AT-HYG supplies that no primary does
 through `mergeClassicIdLabels`, **keyed on the binding derived below and never
 on the frozen cell**, and this build writes the resulting
 `data/classic-ids/label_flips.tsv`. **The merge happens once, here**, and one
-producer is what says that queue, with the derived-only fills and moves applied
-after it ([Settling a derived-only cell](merge-derivation/README.md#settling-a-derived-only-cell)),
+producer is what says that queue, with the merge derivation's label edits applied
+after it ([Settling a derived-only cell](merge-derivation/README.md#settling-a-derived-only-cell),
+[The GJ of a HIP](merge-derivation/README.md#the-gj-of-a-hip)),
 enumerates every departure from the spine's cells — the property
 [Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now) rests on.
 The record build reads the manifest's cells as final and

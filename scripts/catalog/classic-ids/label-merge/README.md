@@ -23,7 +23,7 @@ scripts/catalog/classic-ids/label-merge/
 
 `mergeClassicIdLabels` (`label-merge-pure.ts`) runs in **one place**, and one
 producer is what makes `label_flips.tsv` describe the labels it ships; the
-derived-only fills and moves after it are lineage rows
+derived-only fills, moves and GJ renumberings after it are lineage rows
 ([Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)).
 
 **The key is the DERIVED binding** ([The four sources, in precedence order](../../membership/binding/README.md#the-four-sources-in-precedence-order)).

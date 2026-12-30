@@ -130,7 +130,7 @@ scripts/catalog/classic-ids/
   parity-ledger.test.ts           The swap parity ledger's committed gates:
                                   route-disagreement review join, the
                                   canonical-key audit of the label delta and
-                                  the derived-only moves against the SID
+                                  the later label removals against the SID
                                   ledger + bridges, and the
                                   V/50 HD-less out-of-scope pin
                                   (../spine/README.md#the-swap-parity-ledger).

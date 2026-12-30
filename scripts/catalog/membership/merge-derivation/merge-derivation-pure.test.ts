@@ -4,10 +4,10 @@ import type { SpineRow } from '../../spine/inherited-spine-pure';
 import { skyPositionAtEpoch } from '../../../../src/astro-core/equatorial-basis';
 import { TYCHO2_MEAN_EPOCH } from '../../measured-position/source-positions-pure';
 import { tycho2Row } from '../../tycho2-fixture';
-import { DiffersDispositions, type DiffersDisposition } from './differs-dispositions-pure';
+import { CellDispositions, type DerivedOnlyDisposition, type DiffersDisposition } from './cell-dispositions-pure';
 import {
-  applyLabelEdits, derivedLabelEdits, hdToHr, renumberedDivergences,
-  type HolderCells, type MergeDivergence, type MergeLinks, type ShippedCells,
+  applyLabelEdits, derivedLabelEdits, disposedRefs, hdToHr, renumberedDivergences,
+  type HolderCells, type LabelEdit, type MergeDivergence, type MergeLinks, type ShippedCells,
 } from './merge-derivation-pure';
 import { A, B, divergences, links, mergeLinks, row, shippedAsIs } from './merge-links-fixture';
 
@@ -181,6 +181,37 @@ describe('mergeDivergences', () => {
       .toEqual([{ queued: 'close-pair-refuse', held: false }]);
   });
 
+  describe('settles a queued derived-only HD by its disposition', () => {
+    const own = row({ tyc: '2-2-2' });
+    const holder = row({ tyc: '9-9-9', hip: '90', hd: '300' });
+    const disposed = (basis: DerivedOnlyDisposition['basis'], spine: readonly SpineRow[] = [holder]) => {
+      const cellDispositions = new CellDispositions([{ divergence: 'derived_only', tyc: '2-2-2', cell: 'hd', value: '300', basis, evidence: 'e' }]);
+      return divergences(own, { ...mergeLinks(links({}), spine), cellDispositions });
+    };
+    const hd = (ds: readonly MergeDivergence[]) => ds.flatMap((d) => (d.kind === 'derived-only' && d.cell === 'hd' ? [d.verdict] : []));
+
+    it('moves it off its one holder, or leaves it there undecided', () => {
+      expect(hd(disposed('issuer_record'))).toEqual([{ disposed: 'issuer_record', from: 'spine:9-9-9' }]);
+      expect(hd(disposed('undecided'))).toEqual([{ disposed: 'undecided', queued: 'close-pair-unanswered', held: true }]);
+    });
+    it('refuses to move one no other record, or two, ship', () => {
+      expect(() => disposed('issuer_record', [])).toThrow(/hd 300 onto TYC 2-2-2, but 0 other records ship it/);
+      expect(() => disposed('issuer_record', [holder, row({ tyc: '8-8-8', hd: '300' })])).toThrow(/but 2 other records ship it/);
+    });
+    it('names each cell it settled', () => {
+      expect(disposedRefs('2-2-2', disposed('undecided'))).toEqual([{ divergence: 'derived_only', tyc: '2-2-2', cell: 'hd', value: '300' }]);
+      expect(disposedRefs('2-2-2', divergences(own, mergeLinks(links({}), [holder])))).toEqual([]);
+    });
+    it('leaves no differs row on the holder, whose primaries still name the number', () => {
+      const atHolder = (edits: LabelEdit[]) => divergences(
+        row({ tyc: '3-3-3', hip: '10', hd: '100' }), mergeLinks(links({})), undefined, false,
+        { ...shippedAsIs(row({ tyc: '3-3-3', hip: '10' })) }, edits,
+      ).filter((d) => d.kind === 'differs' && d.link.key === 'hd<hip');
+      expect(atHolder([])).toHaveLength(1);
+      expect(atHolder([{ cell: 'hd', change: 'remove', value: '100' }])).toEqual([]);
+    });
+  });
+
   describe('derivedLabelEdits', () => {
     const record = (originKey: string, cells: Partial<ShippedCells>) => ({
       tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey, ...cells,
@@ -194,9 +225,13 @@ describe('mergeDivergences', () => {
         { key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) },
         { key: 'd', divergence: derivedOnly('hr', '9', { moves: 'v50-pair', from: 'e' }) },
         { key: 'a', divergence: derivedOnly('gl', 'GJ 1', { queued: 'no-rule', held: false }) },
-      ], [record('a', {}), record('b', {}), record('c', { gl: 'Gl 854' }), record('d', {}), record('e', { hr: 9, hrAlt: [10] })]);
+        { key: 'f', divergence: derivedOnly('hd', '7', { disposed: 'issuer_record', from: 'g' }) },
+        { key: 'a', divergence: derivedOnly('hd', '8', { disposed: 'undecided', queued: 'no-rule', held: true }) },
+      ], [record('a', {}), record('b', {}), record('c', { gl: 'Gl 854' }), record('d', {}), record('e', { hr: 9, hrAlt: [10] }), record('f', {}), record('g', { hd: 7 })]);
       expect(Object.fromEntries(edits)).toEqual({
         a: [{ cell: 'hd', change: 'add', value: '300' }],
+        f: [{ cell: 'hd', change: 'add', value: '7' }],
+        g: [{ cell: 'hd', change: 'remove', value: '7' }],
         b: [{ cell: 'gl', change: 'add', value: 'GJ 854' }],
         c: [{ cell: 'gl', change: 'remove', value: 'GJ 854' }],
         d: [{ cell: 'hr', change: 'add', value: '9' }],
@@ -381,9 +416,9 @@ describe('settling a differs cell', () => {
   });
 
   it('gives a queued HD its disposition, and a cell a rule settles none', () => {
-    const stated: DiffersDisposition = { tyc: '2-2-2', cell: 'hd', from: 'tyc', ships: '999', derived: ['300'], basis: 'undecided', evidence: 'e' };
+    const stated: DiffersDisposition = { divergence: 'differs', tyc: '2-2-2', cell: 'hd', from: 'tyc', ships: '999', derived: ['300'], basis: 'undecided', evidence: 'e' };
     const at = (iv25: number[], simbad: number[], d: DiffersDisposition = stated) => verdictOf(hdRow, {
-      ...mergeLinks(links({})), closePairWitnesses: closePairWitnesses(iv25, simbad, 5), differsDispositions: new DiffersDispositions([d]),
+      ...mergeLinks(links({})), closePairWitnesses: closePairWitnesses(iv25, simbad, 5), cellDispositions: new CellDispositions([d]),
     }, 'hd');
     expect(at([300], [999])).toEqual([{ disposed: 'undecided', queued: 'close-pair-split' }]);
     expect(at([999], [999])).toEqual([{ settled: 'close-pair-uncontested' }]);

@@ -116,11 +116,12 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
-differs-dispositions.tsv Regular git. Hand-curated. Each queued `differs` HD
-                         cell a review settled: the shipped value confirmed by
-                         its issuing catalogue (`issuer_record`) or
-                         `undecided`, with the evidence
-                         (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-differs-cell).
+cell-dispositions.tsv    Regular git. Hand-curated. Each queued HD cell a
+                         review settled: a `differs` one confirmed as shipped
+                         or a `derived_only` one moved onto the record its
+                         issuing catalogue names (`issuer_record`), or either
+                         left `undecided`, with the evidence
+                         (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
                          HIP ships on, as the authority, on the basis
@@ -175,7 +176,7 @@ overlay `../classic-ids/classic_id_overlay.tsv`,
 `../classic-ids/cross_index_corrections.tsv` (which IV/27A arrives through, so
 an addition's Flamsteed number carries the correction too), and
 this folder's own `binding-review-dispositions.tsv`,
-`pair-review-dispositions.tsv`, `differs-dispositions.tsv`, `spine-corrections.tsv`,
+`pair-review-dispositions.tsv`, `cell-dispositions.tsv`, `spine-corrections.tsv`,
 `sibling-rendered.tsv` and `sibling-unrendered.tsv`. It reads no
 `../binaries/multiples.tsv`: `build:binaries` reads the manifest. Licence follows the inputs: CC-BY-SA-4.0 through the
 spine.

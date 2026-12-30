@@ -55,7 +55,7 @@ label_flips.tsv                    Pipeline-derived, and by
                                    the spine's labels, with a disposition
                                    each — the parity ledger
                                    `/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change` requires;
-                                   the derived-only fills and moves applied
+                                   the derived-only fills, moves and GJ renumberings applied
                                    after the merge are lineage rows instead
                                    (/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell).
 classic_id_overrides.tsv           Hand-curated. The escape

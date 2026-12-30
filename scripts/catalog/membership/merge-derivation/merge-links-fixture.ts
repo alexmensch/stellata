@@ -3,9 +3,9 @@
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import type { WitnessVerdict } from '../positional-witness/positional-witness-pure';
-import { DiffersDispositions } from './differs-dispositions-pure';
+import { CellDispositions } from './cell-dispositions-pure';
 import {
-  derivedOnlyDivergences, mergeDivergences, shippedHolders, type HolderCells, type MergeDivergence, type MergeLinks,
+  derivedOnlyDivergences, mergeDivergences, shippedHolders, type HolderCells, type LabelEdit, type MergeDivergence, type MergeLinks,
 } from './merge-derivation-pure';
 import type { PairDecision } from './pair-rule/pair-rule-pure';
 
@@ -50,7 +50,7 @@ export function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], posit
     cns5BySource: new Map(),
     holders: shippedHolders(spine.map(shippedAsIs)),
     closePairWitnesses: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
-    differsDispositions: new DiffersDispositions(),
+    cellDispositions: new CellDispositions(),
     positional: { v70a: () => null, tycho2: () => undefined },
   };
 }
@@ -67,7 +67,7 @@ export function shippedAsIs(r: SpineRow): HolderCells {
 }
 
 export function divergences(
-  r: SpineRow, m: MergeLinks, decided?: PairDecision, received = false, shipped = shippedAsIs(r),
+  r: SpineRow, m: MergeLinks, decided?: PairDecision, received = false, shipped = shippedAsIs(r), edits: readonly LabelEdit[] = [],
 ): MergeDivergence[] {
-  return mergeDivergences(r, shipped, derivedOnlyDivergences(r, shipped, m), m, decided, received);
+  return mergeDivergences(r, shipped, derivedOnlyDivergences(r, shipped, m), edits, m, decided, received);
 }
