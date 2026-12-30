@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { loadDeclaredOutputs } from '../scripts/pipeline/step-table/load-table';
 import { NON_STEP_WRITERS } from '../scripts/pipeline/step-table/non-step-writers';
-import { claims, claimsOf, isBuild, type OutputsRef } from '../scripts/pipeline/step-table/step-table-pure';
+import { claims, claimsOf, type OutputsRef } from '../scripts/pipeline/step-table/step-table-pure';
 import { STEPS } from '../scripts/pipeline/step-table/steps';
 import { pipelineTree } from '../scripts/pipeline/pipeline-tree';
 import { gitFiles } from '../scripts/util/git-files';
@@ -26,6 +26,8 @@ const PERF = 'scripts/perf/';
 const EXCEPTIONS: readonly { readonly importer: string; readonly reads: readonly Read[]; readonly why: string }[] = [
   { importer: PERF, reads: ['release version', 'date'], why: 'a perf record describes a run made on that version, that day' },
   { importer: 'scripts/sid/registry-io.ts', reads: ['date'], why: 'a SID event states its day, as does the ledger row its mint adds' },
+  ...['scripts/ephemerides/fetch-planet-elements.ts', 'scripts/probes/fetch-probe-trajectories.ts']
+    .map((importer) => ({ importer, reads: ['date'] as const, why: 'a pull records when its outside data was taken' })),
 ];
 
 const isDate = (node: ts.Node): boolean => ts.isIdentifier(node) && node.text === 'Date';
@@ -76,7 +78,7 @@ async function writesCommitted(ref: OutputsRef): Promise<boolean> {
 
 const scripts = packageScripts();
 const CANDIDATES: readonly { readonly name: string; readonly entries: readonly string[]; readonly outputs: readonly OutputsRef[] }[] = [
-  ...STEPS.steps.filter(isBuild).map((s) => ({ name: s.name, entries: [s.entry], outputs: [s.outputs] })),
+  ...STEPS.steps.filter((s) => s.language === 'ts').map((s) => ({ name: s.name, entries: [s.entry], outputs: [s.outputs] })),
   ...Object.entries(NON_STEP_WRITERS).flatMap(([name, w]) => ('outputs' in w ? [{ name, entries: tsxEntries(scripts, name), outputs: w.outputs }] : [])),
 ];
 
@@ -88,8 +90,8 @@ const WRITERS: readonly (readonly [string, readonly string[]])[] = [
 ];
 
 describe('a step that writes a committed file', () => {
-  it('is found among the build steps, the hand-run writers and the perf instruments', () => {
-    expect(WRITERS.map(([name]) => name)).toEqual(expect.arrayContaining(['lineage:codes', 'build:catalog', 'build:local-group', 'perf', 'perf:pin']));
+  it('is found among the build steps, the pulls, the hand-run writers and the perf instruments', () => {
+    expect(WRITERS.map(([name]) => name)).toEqual(expect.arrayContaining(['lineage:codes', 'build:catalog', 'build:local-group', 'refresh:gaia-hip', 'fetch:probes', 'perf', 'perf:pin']));
   });
 
   it.each(WRITERS)('%s reads neither the release version nor the date', async (_name, entries) => {

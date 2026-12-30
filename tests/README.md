@@ -311,10 +311,10 @@ three-version-audit.test.ts
                          audit below was last run against. Fails on any
                          bump of the dependency range.
 tree-only-outputs.test.ts
-                         No build step, hand-run writer or perf instrument
-                         that writes a committed file reads the release
-                         version or the date, its two named exceptions
-                         aside
+                         No TypeScript step, hand-run writer or perf
+                         instrument that writes a committed file reads the
+                         release version or the date, its three named
+                         exceptions aside
                          (/scripts/pipeline/README.md#committed-files-depend-only-on-the-tree).
 tsl-frag-depth.test.ts   The frag-depth roster — no node material may
                          write depthNode / frag_depth (a static write

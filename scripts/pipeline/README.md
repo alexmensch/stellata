@@ -190,10 +190,11 @@ A date such a file states is written by the author in the declaration it is
 generated from ([Reason codes](../catalog/lineage/reason-codes/README.md#the-rules)).
 
 `tests/tree-only-outputs.test.ts` holds it: no module in the import closure
-of a build step or hand-run writer whose outputs git tracks reads
-`releaseAt()` or today's date. A step times itself with
-`../util/stopwatch.ts`. Its `EXCEPTIONS` are two: a perf record, which
-describes a run made on that version, that day, and a SID event's date.
+of a TypeScript step (build, pull or bake) or hand-run writer whose outputs
+git tracks reads `releaseAt()` or today's date. A step times itself with
+`../util/stopwatch.ts`. Its `EXCEPTIONS` are three: a perf record, which
+describes a run made on that version, that day; a SID event's date; and the
+day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
 
 ## The runner — `run.ts`
 
