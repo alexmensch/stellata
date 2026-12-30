@@ -165,7 +165,7 @@ The contribution is the overlay join's own candidates —
 agree by construction rather than by a test holding two copies in step. A
 source is a candidate where any of the V cascade's three printed tiers answers
 for it, which is nearly the
-whole overlay — only the <!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,738<!-- /count --> rows no tier reaches are skipped, because
+whole overlay — only the <!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count --> rows no tier reaches are skipped, because
 without a printed V a `G` decides nothing.
 
 The gate's contribution therefore reads the same tables the derivation's does,
