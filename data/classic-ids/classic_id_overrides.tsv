@@ -16,9 +16,12 @@ gaia_source_id	field	value
 # (/scripts/catalog/simbad/README.md#which-witness-decides-a-close-pairs-hd). An
 # `hd` row with an empty value here keeps the spine's HD and HR instead.
 5321120641845425024	hd	
-# ^ HIP 41861. Keeps 72737 / HR 3386; the rule names 72738. V/50 measured HR 3386
-#   as the pair together (V 5.69, K0III+A3; the stars are 6.03 and 7.09), so the HR
-#   stays on this record and cannot follow the HD (stellata-hooj.38).
+# ^ HIP 41861. Keeps 72737 / HR 3386; the rule names 72738. V/50's row for
+#   HR 3386 (Hoffleit 1991, /data/papers/index.md#hoffleit1991; read 2026-12-30 from
+#   HEASARC's copy, bsc5p) prints V 5.69 and type K0III+A3, the pair together:
+#   data/simbad/simbad_values.tsv has HD 72738A at V 6.03 and HD 72738B at 7.09, 5.68
+#   combined. So the HR stays on this record and cannot follow the HD
+#   (stellata-hooj.38).
 #
 # A MALFORMED SPINE SPELLING the overlay cannot reach: AT-HYG transcribed
 # V/70A's `comp` null marker `-` into the cell, reading GJ 1255-. V/70A's three

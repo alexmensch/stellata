@@ -230,8 +230,9 @@ and `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
 **One is a hold on the close-pair rule** (HIP 41861): an empty `hd` keeps the
-spine's HD, and the HR with it. V/50 measured HR 3386 as the pair together, and
-a blend's number stays on the brighter star
+spine's HD, and the HR with it. Its HR 3386 is the pair's in V/50
+([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
+evidence), and a blend's number stays on the brighter star
 ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)),
 so it cannot follow the HD. The test pinning the hold fails one the rule would
 no longer move.
