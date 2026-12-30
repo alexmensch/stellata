@@ -161,9 +161,10 @@ catalogue-interface-version.test.ts
                          The catalogue interface's version moves with its
                          declared schema, append-only against main
                          (/src/catalogue-interface/schema/README.md#versioning).
-catalogue-store-identity.test.ts
+output-identity-comparisons.test.ts
                          identity:diff compares a catalogue store by its
-                         canonical dump, not its bytes.
+                         canonical dump and a lineage stage header without
+                         its commit, neither by its bytes.
 record-codec-imports.test.ts
                          src/catalog-format/record/ imports nothing from
                          outside itself. README.md#record-codec-imports
