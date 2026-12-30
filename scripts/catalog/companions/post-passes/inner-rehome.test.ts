@@ -44,6 +44,9 @@ describe('reHomeInnerPairs', () => {
     slots.claimBySecondary('07346+3153', 'Bb', 2);
     const moved = reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => null, (i) => i === 2, (i) => stars[i]);
     expect(moved).toEqual([{ idx: 2, witness: 'orbit' }]);
+    stars[2] = { ...bb, x: 15 };
+    expect(reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => 1, (i) => i === 2, (i) => stars[i])).toEqual(moved);
+    stars[2] = bb;
     expect(Math.hypot(bb.x - castorB.x, bb.y - castorB.y, bb.z - castorB.z) * AU_PER_PC).toBeCloseTo(0.03, 6);
     expect(bb.motion.x).toBe(castorB.motion.x);
     const bb2 = { ...bb, x: 15 };

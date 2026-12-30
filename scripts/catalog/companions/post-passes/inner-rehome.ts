@@ -58,9 +58,9 @@ export function reHomeInnerPairs(
 ): ReHomed[] {
   const moved: ReHomed[] = [];
   for (const cursor of groups) {
-    if (cursor.primary === null || ownRecord(cursor.primary) !== null) continue;
+    if (cursor.primary === null) continue;
     const parentIdx = parentRecordIdx(cursor.primary, slots, minted);
-    if (parentIdx === undefined) continue;
+    if (parentIdx === undefined || (ownRecord(cursor.primary) ?? parentIdx) !== parentIdx) continue;
     const parentStar = starAt(parentIdx);
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') continue;
