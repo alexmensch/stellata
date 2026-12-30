@@ -128,9 +128,8 @@ pos_src  dist_src  mag_src  rv_src  pm_src  spect_src
 - The identifier columns carry the values the **build resolved**, not the
   raw cells: `gaia_source_id` has been through the native → HIP-cross-walk
   precedence and both binding gates; the three `multiples.tsv` HD-only
-  primaries carry their backfilled HIP + source_id; and ξ UMa B, the one
-  collocated AT-HYG double promotion merges rather than twins, carries the
-  source_id that merge writes. That is what makes each record's designation
+  primaries carry their backfilled HIP + source_id; and ξ UMa B carries its
+  own Gaia source_id, resolved by the build the file was frozen from. That is what makes each record's designation
   set — and so its SID — identical by construction. Every other column is
   the AT-HYG cell verbatim.
 - `gaia_source_id` is empty on 1,371 rows (the no-Gaia residual). Ids are
