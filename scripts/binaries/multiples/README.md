@@ -358,8 +358,8 @@ Three system-level mechanisms run at emit time:
   `has_orbit` contract requires, for the NON-VISUAL orbit routes (one
   visual exception below)
   (`ORBIT_VIA_PROPERTIES`' `estimatedElements`: gaia_nss + orb6_spectroscopic + msc —
-  those pairs are sub-resolution, so an estimate can only add motion,
-  never contradict a measured WDS placement; estimating an `a` or ω for
+  an estimate adds motion and moves no baked place, since a measured WDS
+  separation [outranks it](/scripts/catalog/companions/placement/README.md#an-orbit-against-a-wds-separation); estimating an `a` or ω for
   visual pairs would add rows to [rule 4](/scripts/catalog/validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)'s
   `orbit.offset` count): `q` ←
   `UNKNOWN_COMPANION_MASS_RATIO_Q` (⅓ — companion at half the

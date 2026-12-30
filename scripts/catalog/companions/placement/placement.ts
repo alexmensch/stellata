@@ -5,6 +5,7 @@ import { ARCSEC_TO_RAD } from '../../../../src/astro-core/astronomy-constants';
 import { alongBasis, equatorialTangentBasisAt, polarToTangent } from '../../../../src/astro-core/equatorial-basis';
 import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../../multiplicity/binary-flags-pure';
 import { carriesOthersIdsAlone, carriesOwnId, isApartFrom } from '../../../binaries/identifier-stars/identifier-stars-pure';
+import { ORBIT_VIA_PROPERTIES } from '../../../binaries/multiples-record-pure';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { rebasedAnchorOffset, type AnchorOffsetRow } from './anchor-offset-pure';
 
@@ -124,6 +125,11 @@ function resolveFrameOffset(row: AnchorOffsetRow, frame: FrameStar | null): Comp
   return frame === null || offset === null ? null : projected(frame.at, offset.sepArcsec, offset.paDeg, 'root-offset');
 }
 
+/** Whether the pair's orbit outranks its WDS separation: README.md#an-orbit-against-a-wds-separation. */
+function orbitOutranksWds(row: MultiplesTsvRow): boolean {
+  return ORBIT_VIA_PROPERTIES[row.orbitVia].fitsResolvedPositions && row.aVia === 'catalog';
+}
+
 /** A secondary's placement, or why it has none. */
 export function resolvePosition(
   row: MultiplesTsvRow,
@@ -136,13 +142,14 @@ export function resolvePosition(
     const own = carriesOwnId(row) ? measuredPlace(row) : null;
     return own === null ? resolveFrameOffset(row, frame) ?? 'no-measured-place' : { ...own, witness: 'own-fit' };
   }
+  const { sepArcsec, paDeg } = row;
+  const wds = sepArcsec === null || sepArcsec === 0 || paDeg === null ? null : { sepArcsec, paDeg };
   const orbit = pairKeplerParams(row);
-  if (orbit !== null) {
+  if (orbit !== null && (wds === null || orbitOutranksWds(row))) {
     return { ...offsetFrom(pairOrigin, relationBaselineOffsetPc(row, orbit, pairOrigin)), witness: 'orbit' };
   }
-  const { sepArcsec, paDeg } = row;
-  if (sepArcsec === null || sepArcsec === 0 || paDeg === null) return 'no-position';
-  return projected(pairOrigin, sepArcsec, paDeg, 'wds-pair') ?? 'no-position';
+  if (wds === null) return 'no-position';
+  return projected(pairOrigin, wds.sepArcsec, wds.paDeg, 'wds-pair') ?? 'no-position';
 }
 
 /** README.md#position-for-pair-row-primaries. */

@@ -139,7 +139,8 @@ the per-pair flags):
   (Alsephina Ab at 0.562 AU vs apoapsis 0.52 AU). The baked catalog
   position is now purely a static record + the LOD fallback ([Walk-active LOD](#walk-active-lod)). Promotion bakes a companion with no
   fit of its own at this same R(epoch), sub-resolution pairs (WDS ρ 0.000 /
-  unmeasured) included; one with its own fit ships where it was measured
+  unmeasured) included; one with its own fit ships where it was measured, and
+  one whose orbit is no match for its WDS separation where WDS measured it
   ([Position](/scripts/catalog/companions/placement/README.md#position)).
 - **Tier 2** (`has_orbit & !has_inclination`) — Kepler eval with the
   orbit normal forced to the galactic Z axis. The in-plane (x, y) AU

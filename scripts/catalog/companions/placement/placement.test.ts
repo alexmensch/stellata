@@ -38,7 +38,7 @@ describe('resolvePosition', () => {
 
 describe('resolvePosition, off what it was measured from', () => {
   const primary = multiplesRow({ comp: 'B', orbitRole: 'primary', astrometryVia: 'system_inherited' });
-  const ORBIT = { pDays: 3650, tJd: 2451000, e: 0.3, aAU: 12, iRad: 1.1, omegaRad: 0.4, OmegaRad: 2, q: 0.4 };
+  const ORBIT = { orbitVia: 'orb6', aVia: 'catalog', pDays: 3650, tJd: 2451000, e: 0.3, aAU: 12, iRad: 1.1, omegaRad: 0.4, OmegaRad: 2, q: 0.4 } as const;
   const elements = { P: 3650, T: 2451000, e: 0.3, a: 12, i: 1.1, omega: 0.4, Omega: 2, q: 0.4 };
   const offsetOf = (row: ReturnType<typeof multiplesRow>) => {
     const placed = resolvePosition(row, primary, off(ON_EQUATOR));
@@ -55,6 +55,19 @@ describe('resolvePosition, off what it was measured from', () => {
     const r = evaluateOrbitOffsetPc({ ...elements, i: tier === 1 ? 1.1 : 0 }, tier, jd, ON_EQUATOR);
     expect(witness).toBe('orbit');
     [r.x, r.y, r.z].forEach((v, i) => { expect(d[i]).toBeCloseTo(v, 12); });
+  });
+
+  it.each([
+    ['whose size was estimated', { aVia: 'kepler_mass_estimate' }],
+    ['no resolved position went into', { orbitVia: 'orb6_spectroscopic' }],
+    ['from Gaia\'s non-single-star fits', { orbitVia: 'gaia_nss', iRad: null }],
+  ] as const)('places a pair by its WDS separation over an orbit %s, and by that orbit without one', (_, cells) => {
+    const row = { comp: 'C', ...ORBIT, ...cells, paDeg: 90 };
+    const { witness, d } = offsetOf(multiplesRow({ ...row, sepArcsec: 6 }));
+    expect(witness).toBe('wds-pair');
+    expect(d[1]).toBeCloseTo(6 * ARCSEC_TO_RAD * 100, 12);
+    expect(offsetOf(multiplesRow({ ...row, sepArcsec: 0 })).witness).toBe('orbit');
+    expect(offsetOf(multiplesRow({ ...row, sepArcsec: null })).witness).toBe('orbit');
   });
 
   it('keeps an own fit over the orbit', () => {

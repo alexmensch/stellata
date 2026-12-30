@@ -32,8 +32,10 @@ and the mint's `promotion.place.*` row names it:
    without is a place the catalogue may already hold a star at (17439-3239 C).
 2. **`orbit`** — off the pair's primary by R at the separation's epoch, in 3D,
    from the function the viewer draws the pair with
-   (`relationBaselineOffsetPc`). An unresolved pair (ρ 0.000 or none) is
-   placed by it like any other, never on its primary.
+   (`relationBaselineOffsetPc`), where the orbit
+   [outranks the pair's WDS separation](#an-orbit-against-a-wds-separation) or
+   the pair has none: an unresolved pair (ρ 0.000 or none) is
+   placed by its orbit, never on its primary.
 3. **`wds-pair`** — off the pair's primary by the WDS separation and position
    angle, at the primary's distance.
 4. **`root-offset`** — where the pair's primary has no place: the row's own
@@ -68,6 +70,18 @@ residue. A `gaia_2p` row's place is
 its own and its depth another catalogue's; whether that is an independent fit
 is open (`stellata-hooj.17.9.14`), so it is offset from its primary, as `tycho2`,
 `cns5` and `simbad` rows are.
+
+### An orbit against a WDS separation
+
+An orbit fitted to the two stars' resolved positions, its size published (`orb6`
+with `a_via` `catalog`), outranks the WDS separation: it is a fit to many
+measures, where the summary prints one to 0.1″. Any other orbit does not: its
+size is our estimate, or no resolved position of the pair went into it
+(`fitsResolvedPositions`), so it is no evidence against a separation WDS
+measured. The split is by what the orbit was fitted to, never by how far the two
+disagree, which has no gap to cut at, nor by ORB6 grade, which does not separate
+the orbits that contradict WDS from the rest. Either way the disagreement is a
+row of [rule 4](../../validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor).
 
 ## Projected-separation tidal gate
 
