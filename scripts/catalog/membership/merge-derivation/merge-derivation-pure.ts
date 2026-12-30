@@ -21,7 +21,6 @@ import { pairVerdict, type PairDecision, type PairDivergence, type PairLinks } f
 export const DERIVED_ONLY_CELLS = ['hip', 'hd', 'hr', 'gl'] as const satisfies readonly KeyCell[];
 export type DerivedOnlyCell = (typeof DERIVED_ONLY_CELLS)[number];
 
-
 /** A primary's link from one cell of the row to another: `to` is the cell
  *  it fills, `from` the cell it reads. */
 export const DIFFERS_LINKS = [
@@ -95,6 +94,7 @@ type DerivedOnlyOf<C extends DerivedOnlyCell> = {
   readonly value: string;
   readonly verdict: DerivedOnlyVerdict<C>;
 };
+
 type DerivedOnly = { [C in DerivedOnlyCell]: DerivedOnlyOf<C> }[DerivedOnlyCell];
 
 /** A GJ the record ships that CNS5 numbers otherwise for its HIP. see README.md#the-gj-of-a-hip */
@@ -131,6 +131,7 @@ type UnlinkedOf<C extends KeyCell> = {
   /** The positional witness's separations, nearest first, where it ran. */
   readonly separations: readonly WitnessSeparation[];
 };
+
 type Unlinked = { [C in KeyCell]: UnlinkedOf<C> }[KeyCell];
 
 type DiffersOf<L extends DiffersLink> = {
@@ -141,6 +142,7 @@ type DiffersOf<L extends DiffersLink> = {
   readonly derived: readonly string[];
   readonly verdict: DiffersVerdict<L['to']> | (L['to'] extends DisposedCell ? DiffersDisposed : never);
 };
+
 type Differs = { [K in DiffersLink['key']]: DiffersOf<Extract<DiffersLink, { key: K }>> }[DiffersLink['key']];
 export type DisposableLink = Extract<DiffersLink, { to: DisposedCell }>;
 type DisposableDiffers = Extract<Differs, { link: DisposableLink }>;

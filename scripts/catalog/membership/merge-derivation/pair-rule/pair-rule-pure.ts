@@ -85,6 +85,7 @@ export function pairRuleTycs(
 ): string[] {
   return [...iv25Tycs, ...pairEntries(tycho2)];
 }
+
 export function pairLinksFrom(tables: PrimaryTables): PairLinks {
   const entryRow = (tyc: string): Tycho2Row => {
     const row = tables.tycho2.get(tyc);
@@ -115,6 +116,7 @@ export function pairOwner(
   if (matches.length > 1) return { reason: 'several_match' };
   return { owner: matches[0], witness: { by: 'gaia', sourceId } };
 }
+
 /** The pair rule's verdict on a spine row whose HIP Tycho-2 gives to two or
  *  more entries, and the HIP the row's other cells derive from. */
 export function pairVerdict(row: SpineRow, spineHip: number | null, m: PairLinks): {
