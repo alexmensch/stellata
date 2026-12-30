@@ -48,7 +48,7 @@ HIP and HD, so the join reaches it by key.
 ## The run
 
 1. **Whole-sky classes** in one whole-table query.
-2. **Reached classes** for every requested oid, `SIMBAD_BATCH_SIZE` per query.
+2. **Reached classes** for every requested oid, `SIMBAD_OID_BATCH_SIZE` per query.
 3. **Keys** — every `HIP`, `HD`, `GJ` and `Gaia DR3` id each held object
    carries. A component-lettered HIP or HD (`HD 12345B`) is skipped, as the
    other SIMBAD pulls skip it: the bare number is the record's key.

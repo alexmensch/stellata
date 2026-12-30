@@ -36,7 +36,7 @@ three moving stales the record.
 ## The run
 
 1. **Resolve.** Each TYC against SIMBAD's `ident` table as `TYC <tyc>`,
-   `SIMBAD_BATCH_SIZE` per query. SIMBAD answers in its stored spelling, the
+   `IDENT_LOOKUP_BATCH_SIZE` per query. SIMBAD answers in its stored spelling, the
    first field right-aligned (`TYC   40-1338-1`); `parseIdent` strips it, so
    the reply joins its request
    ([Two invariants](../simbad/README.md#two-invariants-the-adql-depends-on)).

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { phaseTemplate } from '../pull/pull';
+import { phaseQueries, phaseTemplate } from '../pull/pull';
 import { SIMBAD } from '../pull/tap-pure';
 import { fakeAsk } from './simbad-fake-pure';
 import {
-  fetchBasic, fetchFlux, fetchIdentSets, fetchIdents, parseLedger, phaseRecord, resolveOids, simbadPhases,
+  IDENT_LOOKUP_BATCH_SIZE, fetchBasic, fetchFlux, fetchIdentSets, fetchIdents, parseLedger, phaseRecord, resolveOids, simbadPhases,
 } from './simbad-fetch-pure';
 import {
   GAIA_DR3, GJ, HIP, MAIN_ID, OID, SP_TYPE, TYC, compose, fluxColumns, likePattern, parseIdent,
@@ -53,6 +53,14 @@ describe('the phases', () => {
     );
     expect(text('releases')).toContain("id LIKE 'Gaia DR3 %' OR id LIKE 'Gaia DR2 %' OR id LIKE 'Gaia DR1 %'");
     expect(text('flux')).toBe("SELECT oidref, filter, flux, flux_err, bibcode FROM flux WHERE (filter IN ('B', 'V')) AND oidref IN ({request})");
+  });
+
+  it('ask ids by their text in batches Harvard answers', () => {
+    const ids = Array.from({ length: IDENT_LOOKUP_BATCH_SIZE + 1 }, (_, i) => `'HIP ${i + 1}'`);
+    const queries = phaseQueries(PHASES.resolve, ids, SIMBAD.quote);
+    expect(IDENT_LOOKUP_BATCH_SIZE).toBe(200);
+    expect(queries).toHaveLength(2);
+    expect(queries[1]).toBe(`SELECT oidref, id FROM ident WHERE id IN ('HIP ${ids.length}')`);
   });
 
   it('name a flux phase only when the pull asks for bands', () => {
