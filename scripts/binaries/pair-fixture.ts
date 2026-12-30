@@ -21,7 +21,7 @@ export function pair(systemId = '00000+0000-AB', over: PairOver = {}): Multiples
   return {
     systemId, wdsId: wdsRootOf(systemId) as string, origin: rowKeyText(MULTIPLES_ROW_KEY, { systemId, comp: secondaryCell }),
     primaryComp, secondaryComp: canonicalCompLetter(primaryComp, secondaryCell),
-    primaryGaia: '1', primaryHip: null, primaryOwnGaia: null, primaryOwnHip: null, primaryDistPc: null, secondaryGaia: '2', secondaryHip: null,
+    primaryGaia: '1', primaryHip: null, primaryOwnGaia: null, primaryOwnHip: null, secondaryGaia: '2', secondaryHip: null,
     ...Object.fromEntries(Object.entries(over).filter(([k]) => !isElement(k))),
     elements: Object.fromEntries(BINARY_ELEMENT_KEYS.map((k) => [k, over[k] ?? null])) as BinaryElements,
   };

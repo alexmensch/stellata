@@ -7,16 +7,16 @@ describe('SystemicGroups', () => {
   it('gives a lone pair its q-weighted barycentric velocity', () => {
     const stars = [makeStar({ motion: moving(10) }), makeStar({ motion: moving(20) })];
     const groups = new SystemicGroups();
-    groups.add('root', 0, 0, 1, 0.25);
+    groups.add(1, 0, 0, 1, 0.25);
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => s.motion.x)).toEqual([12.5, 12.5]);
   });
 
-  it('gives every member of a multi-pair root its anchor\'s velocity', () => {
+  it('gives every member of a multi-pair system its anchor\'s velocity', () => {
     const stars = [makeStar({ motion: moving(1) }), makeStar({ motion: moving(2) }), makeStar({ motion: moving(3) }), makeStar({ motion: moving(4) })];
     const groups = new SystemicGroups();
-    groups.add('root', null, 1, 2, 0.5);
-    groups.add('root', 0, 1, 3, 0.5);
+    groups.add(1, null, 1, 2, 0.5);
+    groups.add(1, 0, 1, 3, 0.5);
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => s.motion.x)).toEqual([1, 1, 1, 1]);
   });
@@ -24,16 +24,16 @@ describe('SystemicGroups', () => {
   it('leaves a member with no measured motion out of the blend, and gives it the mover\'s', () => {
     const stars = [makeStar({ motion: moving(10) }), makeStar({ motion: NO_MOTION })];
     const groups = new SystemicGroups();
-    groups.add('root', 0, 0, 1, 0.25);
+    groups.add(1, 0, 0, 1, 0.25);
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => [s.motion.x, s.motion.kind])).toEqual([[10, 'measured'], [10, 'measured']]);
   });
 
-  it('reads a multi-pair root off its first moving member where the anchor has no motion', () => {
+  it('reads a multi-pair system off its first moving member where the anchor has no motion', () => {
     const stars = [makeStar({ motion: NO_MOTION }), makeStar({ motion: NO_MOTION }), makeStar({ motion: moving(3) })];
     const groups = new SystemicGroups();
-    groups.add('root', 0, 0, 1, 0.5);
-    groups.add('root', 0, 0, 2, 0.5);
+    groups.add(1, 0, 0, 1, 0.5);
+    groups.add(1, 0, 0, 2, 0.5);
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => s.motion.x)).toEqual([3, 3, 3]);
   });
@@ -41,7 +41,7 @@ describe('SystemicGroups', () => {
   it('leaves a group none of whose members moves still', () => {
     const stars = [makeStar({ motion: NO_MOTION }), makeStar({ motion: NO_MOTION })];
     const groups = new SystemicGroups();
-    groups.add('root', 0, 0, 1, 0.5);
+    groups.add(1, 0, 0, 1, 0.5);
     groups.reconcile((i) => stars[i]);
     expect(stars.map((s) => s.motion.kind)).toEqual(['unmeasured', 'unmeasured']);
   });

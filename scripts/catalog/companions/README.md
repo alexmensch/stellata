@@ -185,7 +185,9 @@ Per-row gates and resolution:
   true parent component ([Inner-pair re-home](post-passes/README.md#inner-pair-re-home)).
 - **Pair-row primaries.** A cursor primary no record holds (40 Eri B) is
   promoted as a companion of the WDS-root anchor, placed by its own fit or
-  its re-based Stage 6 offset, and dropped with neither
+  its re-based Stage 6 offset, and dropped with neither; one of
+  [another system](placement/README.md#outside-the-anchors-system) is a star of
+  its own
   ([Position for pair-row primaries](placement/README.md#position-for-pair-row-primaries)).
 - <a id="blended-identifier-escape"></a>**Blended-identifier escape.** The pair-row-primary escape fires not
   only when the cursor primary resolves to nothing, but also when a

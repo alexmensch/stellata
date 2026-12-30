@@ -2317,7 +2317,25 @@ describe('promoteCompanions', () => {
     ];
   }
 
-  it('gives a pair outside the anchor\'s group no anchor: B is not placed, and C keeps its own name (02193-0259)', () => {
+  it('mints a pair-row primary of another system as a star of its own, on its own motion, and keeps each system\'s orbit pairs apart (20399+1115 C)', () => {
+    const orbit = { ...ORBIT_ELEMENTS, orbitVia: 'orb6' as const, aVia: 'catalog' as const };
+    const at = (systemId: string, comp: string, hip: number | null, gaiaSourceId: string | null, distPc: number, orbitRole: 'primary' | 'secondary') => multiplesRow({
+      systemId, comp, hip, gaiaSourceId, distPc, orbitRole, x_pc: distPc, y_pc: 0, z_pc: 0, absmag: 5, astrometryVia: 'gaia_5p', photometryVia: 'gaia_riello', sepArcsec: 0.2, paDeg: 10, ...orbit,
+    });
+    const rows = [
+      at('20399+1115-Aa,Ab', 'Aa', 1, 'gA', 34, 'primary'), at('20399+1115-Aa,Ab', 'Ab', null, 'gAb', 34, 'secondary'),
+      at('20399+1115-AB', 'A', 1, 'gA', 34, 'primary'), at('20399+1115-AB', 'B', null, 'gB', 34, 'secondary'),
+      at('20399+1115-CD', 'C', null, 'gC', 39.6, 'primary'), at('20399+1115-CD', 'D', null, 'gD', 39.6, 'secondary'),
+    ];
+    const a = makeStar({ hip: 1, gaiaSourceId: 'gA', x: 34, y: 0, z: 0, motion: moving(1) });
+    const { newStars } = promote(rows, [a], inputs({
+      ownMotion: ({ sourceId }) => ({ motion: moving(sourceId === 'gC' || sourceId === 'gD' ? 2 : 9), via: 'gaia_pm', evidence: [] }),
+    }));
+    const motionOf = (id: string) => newStars.find((s) => s.gaiaSourceId === id)?.motion.x;
+    expect(['gAb', 'gB', 'gC', 'gD'].map(motionOf)).toEqual([1, 1, 2, 2]);
+  });
+
+  it('gives a pair outside the anchor\'s system no anchor: B is not placed, and C keeps its own name (02193-0259)', () => {
     const at = (systemId: string, comp: string, over: Parameters<typeof multiplesRow>[0]) => multiplesRow({ systemId, comp, anchorComp: 'A', ...over });
     const offset = (sepArcsec: number) => ({ kind: 'offset' as const, offset: { eastArcsec: sepArcsec, northArcsec: 0 } });
     const rows = (bDistPc: number | null) => [

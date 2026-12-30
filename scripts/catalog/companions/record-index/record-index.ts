@@ -1,6 +1,6 @@
 // The row-index sidecar and the post-sort readers of resolvePairs. See README.md.
 
-import { isInAnchorsGroup } from '../placement/placement';
+import type { SystemOf } from '../identity/system-members-pure';
 import { groupPrimaryClaims, type PrimaryClaims } from '../../multiplicity/binary-flags-pure';
 import type { MultiplicityCounts } from '../../multiplicity/multiplicity-stage-pure';
 import { isMoreCanonicalAnchor, tokenLetters } from '../../../binaries/component-tokens-pure';
@@ -105,13 +105,14 @@ type AnchoredPair = ResolvedPair & { readonly own: { readonly primary: number; r
 
 export function buildComponentDesignations(
   resolved: readonly ResolvedPair[],
+  systemOf: SystemOf,
 ): Pick<MultiplicityCounts, 'componentDesignations'> & { designations: Map<number, ComponentDesignation> } {
   const anchored = resolved.filter((r): r is AnchoredPair => r.own.primary !== null);
-  const anchors = new Map<string, { comp: string; idx: number; distPc: number | null }>();
+  const anchors = new Map<string, { comp: string; idx: number; system: number }>();
   for (const { pair, own: { primary } } of anchored) {
     const incumbent = anchors.get(pair.wdsId);
     if (!incumbent || isMoreCanonicalAnchor(pair.primaryComp, incumbent.comp)) {
-      anchors.set(pair.wdsId, { comp: pair.primaryComp, idx: primary, distPc: pair.primaryDistPc });
+      anchors.set(pair.wdsId, { comp: pair.primaryComp, idx: primary, system: systemOf(pair.systemId) });
     }
   }
 
@@ -134,6 +135,12 @@ export function buildComponentDesignations(
     }
   }
 
+  /** The root's anchor, where the pair is of its system. */
+  const anchorOf = ({ wdsId, systemId }: ResolvedPair['pair']): { idx: number } | undefined => {
+    const anchor = anchors.get(wdsId);
+    return anchor !== undefined && anchor.system === systemOf(systemId) ? anchor : undefined;
+  };
+
   const out = new Map<number, ComponentDesignation>();
   const designate = (idx: number | null, comp: string, anchorIdx: number): void => {
     if (idx === null || out.has(idx)) return;
@@ -143,14 +150,14 @@ export function buildComponentDesignations(
   for (const compounds of [false, true]) {
     const letters = (comp: string): boolean => (tokenLetters(comp).size > 1) === compounds;
     for (const { pair, own: { primary, secondary } } of anchored) {
-      const anchor = anchors.get(pair.wdsId);
+      const anchor = anchorOf(pair);
       if (anchor === undefined) continue;
       if (letters(pair.primaryComp)) designate(primary, pair.primaryComp, anchor.idx);
       if (secondary !== primary && letters(pair.secondaryComp)) designate(secondary, pair.secondaryComp, anchor.idx);
     }
     for (const { pair, own } of resolved) {
-      const anchor = anchors.get(pair.wdsId);
-      if (anchor === undefined || !isInAnchorsGroup({ distPc: pair.primaryDistPc }, { distPc: anchor.distPc }) || own.secondary === anchor.idx || !letters(pair.secondaryComp)) continue;
+      const anchor = anchorOf(pair);
+      if (anchor === undefined || own.secondary === anchor.idx || !letters(pair.secondaryComp)) continue;
       designate(own.secondary, pair.secondaryComp, anchor.idx);
     }
   }

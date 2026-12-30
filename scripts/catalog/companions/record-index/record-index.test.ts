@@ -9,6 +9,7 @@ import type { Star } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { inheritedFrom } from '../../../binaries/multiples-record-pure';
 import { multiplesRow } from '../multiples-fixture';
+import { systemLookup, systemRows } from '../identity/system-members-pure';
 import {
   buildCatalogRowIndexMap,
   buildComponentDesignations,
@@ -324,7 +325,7 @@ describe('resolvedMemberIndices', () => {
 
 describe('buildComponentDesignations', () => {
   const designate = (rows: MultiplesTsvRow[], stars: Star[]) =>
-    buildComponentDesignations(resolved(rows, stars)).designations;
+    buildComponentDesignations(resolved(rows, stars), systemLookup(systemRows(rows))).designations;
 
   it('maps every component (including the primary) to the primary as base', () => {
     // α Cen shape: A (the Bayer-bearing primary) + B resolve by HIP, C by
@@ -347,16 +348,20 @@ describe('buildComponentDesignations', () => {
     expect(m.get(2)).toEqual({ comp: 'C', primaryIdx: 0 });
   });
 
-  it('letters no star of a pair the placement left out of the anchor\'s group (02193-0259 C, HD 14411)', () => {
-    const rows = (bDistPc: number | null) => [
+  it.each([
+    ['whose primary nothing measures (02193-0259 C, HD 14411)', null, undefined],
+    ['whose primary measures its own distance (12392-0800 D, HIP 61721)', 746, undefined],
+    ['placed at the anchor\'s distance', 91.7, { comp: 'C', primaryIdx: 0 }],
+  ])('letters off the anchor only a pair of its system: one %s', (_, bDistPc, c) => {
+    const rows = [
       multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Aa', hip: 10826, orbitRole: 'primary', distPc: 91.7 }),
       multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Ab', orbitRole: 'secondary', distPc: 91.7 }),
-      multiplesRow({ systemId: 'W-BC', comp: 'B', orbitRole: 'primary', distPc: bDistPc }),
+      multiplesRow({ systemId: 'W-BC', comp: 'B', hip: 5, orbitRole: 'primary', distPc: bDistPc }),
       multiplesRow({ systemId: 'W-BC', comp: 'C', gaiaSourceId: '7', orbitRole: 'secondary', distPc: 746 }),
     ];
-    const stars = [makeStar({ hip: 10826 }), makeStar({ gaiaSourceId: '7' })];
-    expect(designate(rows(null), stars).get(1)).toBeUndefined();
-    expect(designate(rows(91.7), stars).get(1)).toEqual({ comp: 'C', primaryIdx: 0 });
+    const held = [makeStar({ hip: 10826 }), makeStar({ gaiaSourceId: '7' })];
+    expect(designate(rows, held).get(1)).toEqual(c);
+    expect(designate(rows, [...held, makeStar({ hip: 5 })]).get(1)).toEqual(c);
   });
 
   it('letters a star by its own token before a compound naming it (μ Her B)', () => {

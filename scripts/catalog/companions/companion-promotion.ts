@@ -47,7 +47,6 @@ import {
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass, type SystemMotions,
 } from './promotion-outcome';
 import {
-  isInAnchorsGroup,
   measuredPlace, resolveEscapePosition, resolvePosition, type CompanionPlacement, type Unplaced,
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
@@ -57,7 +56,6 @@ import type { DeferredIdentity, RowDesignations } from '../parse/stars-parse';
 import { recordSpectralInfo, starDistPc } from './post-passes/held-record';
 import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split';
 import { SystemicGroups } from './post-passes/systemic-velocity';
-import { systemRows } from './post-passes/system-members-pure';
 import { lendSystemMotion, type SystemMember } from './post-passes/system-motion';
 import { ComponentSlots, parentRecordIdx, reHomeInnerPairs, type ReHomed } from './post-passes/inner-rehome';
 import {
@@ -238,8 +236,8 @@ function copiesOwnCompanion(primary: MultiplesTsvRow, secondaries: readonly Mult
 
 interface PromoteRowContext {
   row: MultiplesTsvRow;
-  /** The SAME row the caller resolved `position` against, or `promotion.fit.owned` answers about a different pairing. */
-  anchorPrimaryRow: MultiplesTsvRow;
+  /** The SAME row the caller resolved `position` against, or `promotion.fit.owned` answers about a different pairing; null for a cursor primary of no anchor's system. */
+  anchorPrimaryRow: MultiplesTsvRow | null;
   /** Catalog NamedStar of the local anchor primary; null when it never made it
    *  into the catalog. */
   anchorStar: NamedStar | null;
@@ -332,7 +330,7 @@ function registerExistingMemberForAnchorDim(
 ): void {
   const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
   if (recurated === 'spectral') return;
-  if (anchorCatalogIdx === null || anchorStar === null
+  if (anchorCatalogIdx === null || anchorStar === null || anchorPrimaryRow === null
       || memberIdx === anchorCatalogIdx
       || !anchorMagIsCatalogued(anchorStar)) {
     return;
@@ -532,7 +530,7 @@ function registerMintForAnchorDim(
 ): boolean {
   const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx } = ctx;
   const { source } = brightness;
-  if (!isOwnBrightnessSource(source) || anchorCatalogIdx === null || anchorStar === null || !anchorMagIsCatalogued(anchorStar)) return false;
+  if (!isOwnBrightnessSource(source) || anchorCatalogIdx === null || anchorStar === null || anchorPrimaryRow === null || !anchorMagIsCatalogued(anchorStar)) return false;
   state.anchorDimCandidates.push({
     anchorIdx: anchorCatalogIdx,
     member: minted,
@@ -725,7 +723,7 @@ export function promoteCompanions(
     if (outcome.kind === 'minted') outcome.place = placedBy.get(outcome.idx) ?? outcome.place;
   }
   systemic.reconcile(starAt);
-  const stillMembers = lendSystemMotion(systemMembers(index, state.minted, multiplesRows), starAt);
+  const stillMembers = lendSystemMotion(systemMembers(index, state.minted), starAt);
   for (const { cand, n, radius } of splitBlends(state.gaiaPhotometryByBackingSource.values())) {
     adjustMinted(cand.brightness, { pass: 'blend-split', n });
     recordRewrite(state, cand.star, 'blend-split', radius);
@@ -756,8 +754,8 @@ function ownRecordIdx(index: SystemIndex, minted: MintedIds, row: MultiplesTsvRo
 }
 
 /** Every record a row names as its own star, under its system. */
-function* systemMembers(index: SystemIndex, minted: MintedIds, rows: readonly MultiplesTsvRow[]): Iterable<SystemMember> {
-  for (const { row, synthKey, system } of systemRows(rows)) {
+function* systemMembers(index: SystemIndex, minted: MintedIds): Iterable<SystemMember> {
+  for (const { row, synthKey, system } of index.members) {
     const idx = ownRecordIdx(index, minted, row, synthKey);
     if (idx !== null) yield { system, idx };
   }
@@ -804,13 +802,16 @@ function walkCursors(
   );
   const escaped = new Set<MultiplesTsvRow>();
   const escapeCursorPrimary = (cursor: PairCursor): number | null => {
-    const anchor = escapeAnchorOf(cursor, index);
-    if (anchor === null) return null;
-    const synthKey = rowSyntheticId(anchor.primary, null);
-    const outcome = promoteCursorPrimary(anchor.primary, anchor.system, synthKey, state);
-    const systemKey = anchor.system.star.originKey;
-    record({ row: anchor.primary, via: 'escape', outcome, anchor: systemKey, systemAnchor: systemKey, synthKey });
-    escaped.add(anchor.primary);
+    const { primary } = cursor;
+    if (primary === null || !index.rootIsAnchored(primary)) return null;
+    const anchor = index.anchorOf(primary);
+    if (anchor?.primaryRow === primary) return null;
+    const synthKey = rowSyntheticId(primary, null);
+    const outcome = promoteCursorPrimary(primary, anchor ?? null, synthKey, state);
+    if (outcome === null) return null;
+    const systemKey = anchor?.star.originKey ?? null;
+    record({ row: primary, via: 'escape', outcome, anchor: systemKey, systemAnchor: systemKey, synthKey });
+    escaped.add(primary);
     return placedRecordIdx(outcome);
   };
 
@@ -827,7 +828,7 @@ function walkCursors(
     const earlierMint = state.minted.ownOf(cursor.primary, primarySynthKey);
     let primaryCatalogIdx = earlierMint ?? index.findExistingPrimary(cursor.primary);
     const cursorRoot = wdsRootOf(cursor.primary.systemId);
-    const rootAnchor = anchorOf(index, cursor.primary);
+    const rootAnchor = index.anchorOf(cursor.primary);
     if (
       earlierMint === null && primaryCatalogIdx !== null && standsOnAnother(cursor.primary, index.findOwn(cursor.primary)?.idx ?? null, rootAnchor)
       && /^[A-Z]$/.test(cursor.primary.comp) && !copiesOwnCompanion(cursor.primary, cursor.secondaries)
@@ -866,7 +867,7 @@ function walkCursors(
     const orbitPrimary = anchorStar ?? (parentIdx === undefined ? null : starAt(parentIdx));
     const placeSources = {
       pairOrigin: orbitPrimary ?? measuredPlace(cursor.primary) ?? index.componentPlace(cursorRoot, parentComponentToken(cursor.primary.comp)),
-      frame: index.frameStar(cursorRoot),
+      frame: index.frameStar(cursor.primary),
     };
 
     for (const row of cursor.secondaries) {
@@ -911,8 +912,7 @@ function walkCursors(
       if (hasRenderableOrbit(row) && primaryCatalogIdx !== null) {
         const secIdx = componentRecordIdx(outcome);
         if (secIdx !== null && secIdx !== primaryCatalogIdx) {
-          const root = wdsRoot ?? row.systemId;
-          systemic.add(root, index.rootAnchor(root)?.catalogIdx ?? primaryCatalogIdx, primaryCatalogIdx, secIdx, row.q);
+          systemic.add(index.systemOf(row.systemId), rootAnchor?.catalogIdx ?? null, primaryCatalogIdx, secIdx, row.q);
         }
       }
     }
@@ -920,49 +920,24 @@ function walkCursors(
   return { promoted, slots, systemic, noLightAnchors };
 }
 
-/** The WDS root's anchor, for a row the system placement puts with it: placement/README.md#outside-the-anchors-group. */
-function anchorOf(index: SystemIndex, primary: MultiplesTsvRow): SystemAnchor | undefined {
-  const anchor = index.rootAnchor(wdsRootOf(primary.systemId));
-  return anchor !== undefined && isInAnchorsGroup(primary, anchor.primaryRow) ? anchor : undefined;
-}
-
-interface EscapeAnchor {
-  primary: MultiplesTsvRow;
-  system: SystemAnchor;
-}
-
-function escapeAnchorOf(
-  cursor: PairCursor,
-  index: SystemIndex,
-): EscapeAnchor | null {
-  const primary = cursor.primary;
-  if (primary === null) return null;
-  // No own-identifier requirement: an id-less row mints an addressable
-  // synth-<wds>-<comp> slot like any identifier-less secondary, and the gates
-  // in promoteCursorPrimary are position and brightness rather than identity.
-  const system = anchorOf(index, primary);
-  if (!system) return null;
-  if (system.primaryRow === primary) return null;  // would self-promote
-  return { primary, system };
-}
-
+/** Null for a star in no anchor's system with no fit of its own: placement/README.md#outside-the-anchors-system. */
 function promoteCursorPrimary(
   primary: MultiplesTsvRow,
-  anchor: SystemAnchor,
+  anchor: SystemAnchor | null,
   synthKey: string,
   state: PromotionState,
-): RowOutcome {
-  const position = resolveEscapePosition(primary, { row: anchor.primaryRow, at: anchor.star });
+): RowOutcome | null {
+  const position = resolveEscapePosition(primary, anchor === null ? null : { row: anchor.primaryRow, at: anchor.star });
   if (position === 'beyond-tidal') return { kind: 'dropped', reason: 'beyond-tidal-limit' };
-  if (position === null) return { kind: 'dropped', reason: 'collocated-primary' };
+  if (position === null) return anchor === null ? null : { kind: 'dropped', reason: 'collocated-primary' };
   return promoteRow(
     {
       row: primary,
-      anchorPrimaryRow: anchor.primaryRow,
-      anchorStar: anchor.star,
-      orbitPrimary: anchor.star,
-      systemAnchorStar: anchor.star,
-      anchorCatalogIdx: anchor.catalogIdx,
+      anchorPrimaryRow: anchor?.primaryRow ?? null,
+      anchorStar: anchor?.star ?? null,
+      orbitPrimary: anchor?.star ?? null,
+      systemAnchorStar: anchor?.star ?? null,
+      anchorCatalogIdx: anchor?.catalogIdx ?? null,
       position,
       canonicalComp: primary.comp,
       synthKey,

@@ -48,8 +48,8 @@ export class MintedIds {
 }
 
 export interface RowAnchor {
-  /** The anchor primary's multiples row — the inheritance gates' reference. */
-  primaryRow: MultiplesTsvRow;
+  /** The anchor primary's multiples row — the inheritance gates' reference; null for a star of no anchor's system. */
+  primaryRow: MultiplesTsvRow | null;
   star: NamedStar | null;
   catalogIdx: number | null;
 }
@@ -95,7 +95,8 @@ function claimsRecord(row: MultiplesTsvRow, star: RecordKeys): boolean {
 }
 
 /** The row carries an identifier of its anchor's star. */
-export function copiesAnchor(row: MultiplesTsvRow, anchorRow: MultiplesTsvRow): boolean {
+export function copiesAnchor(row: MultiplesTsvRow, anchorRow: MultiplesTsvRow | null): boolean {
+  if (anchorRow === null) return false;
   const copied = (mine: NamedByIdentifier | null, anchors: NamedByIdentifier | null): boolean => (
     mine !== null && mine.claim !== 'own' && (mine.owner === anchors?.owner || nameOneStar(mine.owner, anchorRow.comp))
   );

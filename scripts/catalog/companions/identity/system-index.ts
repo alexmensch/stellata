@@ -5,6 +5,7 @@ import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
 import { measuredPlace, type FrameStar, type ProjectionAnchor } from '../placement/placement';
 import { HeldRecords, type OwnRecord } from './held-records-pure';
+import { systemLookup, systemRows, type SystemOf, type SystemRow } from './system-members-pure';
 
 export interface PairCursor {
   primary: MultiplesTsvRow | null;
@@ -49,14 +50,19 @@ function primariesFirst(groups: ReadonlyMap<string, PairCursor>): Map<string, Pa
 /** README.md#the-system-index. */
 export class SystemIndex {
   readonly groups: ReadonlyMap<string, PairCursor>;
+  readonly members: readonly SystemRow[];
+  /** README.md#system-members. */
+  readonly systemOf: SystemOf;
   private readonly held: HeldRecords;
   private readonly rootAnchors = new Map<string, SystemAnchor>();
-  private readonly measuredFrames = new Map<string, FrameStar>();
+  private readonly measuredFrames = new Map<number, FrameStar>();
   private readonly componentPlaces = new Map<ComponentKey, ProjectionAnchor>();
   private readonly singleLettersByRoot = new Map<string, Set<string>>();
 
   constructor(rows: readonly MultiplesTsvRow[], stars: readonly NamedStar[]) {
     this.held = new HeldRecords(stars);
+    this.members = systemRows(rows);
+    this.systemOf = systemLookup(this.members);
     const groups = new Map<string, PairCursor>();
     for (const r of rows) {
       let cursor = groups.get(r.systemId);
@@ -78,8 +84,9 @@ export class SystemIndex {
       else if (measured !== null && !this.componentPlaces.has(component)) this.componentPlaces.set(component, measured);
       const at = row.anchorOffset.kind === 'unreached' ? null : measured;
       if (at === null) continue;
-      const incumbent = this.measuredFrames.get(root);
-      if (!incumbent || isMoreCanonicalAnchor(row.comp, incumbent.row.comp)) this.measuredFrames.set(root, { row, at });
+      const system = this.systemOf(row.systemId);
+      const incumbent = this.measuredFrames.get(system);
+      if (!incumbent || isMoreCanonicalAnchor(row.comp, incumbent.row.comp)) this.measuredFrames.set(system, { row, at });
     }
     for (const [sysId, cursor] of groups) {
       const root = wdsRootOf(sysId);
@@ -118,8 +125,20 @@ export class SystemIndex {
     return this.held.named(row);
   }
 
-  rootAnchor(root: string | null): SystemAnchor | undefined {
+  private rootAnchorOf({ systemId }: Pick<MultiplesTsvRow, 'systemId'>): SystemAnchor | undefined {
+    const root = wdsRootOf(systemId);
     return root === null ? undefined : this.rootAnchors.get(root);
+  }
+
+  /** Whether the row's WDS root has an anchor, of the row's system or not. */
+  rootIsAnchored(row: Pick<MultiplesTsvRow, 'systemId'>): boolean {
+    return this.rootAnchorOf(row) !== undefined;
+  }
+
+  /** The WDS root's anchor, for a row of its system: ../placement/README.md#outside-the-anchors-system. */
+  anchorOf(row: Pick<MultiplesTsvRow, 'systemId'>): SystemAnchor | undefined {
+    const anchor = this.rootAnchorOf(row);
+    return anchor !== undefined && this.systemOf(anchor.primaryRow.systemId) === this.systemOf(row.systemId) ? anchor : undefined;
   }
 
   /** Where a component was measured, by any row of the root naming it: its held record, else its own place. */
@@ -127,11 +146,11 @@ export class SystemIndex {
     return root === null || comp === null ? null : this.componentPlaces.get(componentKey(root, comp)) ?? null;
   }
 
-  /** The star the root's Stage 6 offsets are re-based onto: its anchor record, else its most canonical measured row. */
-  frameStar(root: string | null): FrameStar | null {
-    const anchor = this.rootAnchor(root);
+  /** The star a row's Stage 6 offset is re-based onto: the root's anchor record, else its own system's most canonical measured row. */
+  frameStar(row: Pick<MultiplesTsvRow, 'systemId'>): FrameStar | null {
+    const anchor = this.anchorOf(row);
     if (anchor !== undefined) return { row: anchor.primaryRow, at: anchor.star };
-    return root === null ? null : this.measuredFrames.get(root) ?? null;
+    return this.measuredFrames.get(this.systemOf(row.systemId)) ?? null;
   }
 
   isUnresolvedCompound(comp: string, root: string): boolean {

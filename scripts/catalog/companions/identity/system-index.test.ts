@@ -21,8 +21,7 @@ describe('SystemIndex', () => {
       multiplesRow({ systemId: '00001+0001-AB', comp: 'B' }),
     ];
     const index = new SystemIndex(rows, [primary, secondary]);
-    expect(index.rootAnchor('00001+0001')?.catalogIdx).toBe(0);
-    expect(index.rootAnchor(null)).toBeUndefined();
+    expect(index.anchorOf({ systemId: '00001+0001-AB' })?.catalogIdx).toBe(0);
     expect([...index.groups.keys()]).toEqual(['00001+0001-AaAb', '00001+0001-AB']);
     expect(index.groups.get('00001+0001-AB')?.secondaries.map((r) => r.comp)).toEqual(['B']);
   });
@@ -46,10 +45,10 @@ describe('SystemIndex', () => {
 
     it('frames the root on its anchor record, else its most canonical measured row with a reached offset', () => {
       const measured = [row({ comp: 'D', x_pc: 4, ...offset('D') }), row({ comp: 'C', x_pc: 3, ...offset('C') }), row({ comp: 'B', x_pc: 2 })];
-      expect(new SystemIndex(measured, []).frameStar(ROOT)).toMatchObject({ row: { comp: 'C' }, at: { x: 3 } });
+      expect(new SystemIndex(measured, []).frameStar({ systemId: `${ROOT}-_B` })).toMatchObject({ row: { comp: 'C' }, at: { x: 3 } });
       const anchor = multiplesRow({ systemId: `${ROOT}-AB`, comp: 'A', orbitRole: 'primary', gaiaSourceId: '100' });
-      expect(new SystemIndex([...measured, anchor], [primary]).frameStar(ROOT)).toEqual({ row: anchor, at: primary });
-      expect(new SystemIndex([row({ comp: 'B', x_pc: 2 })], []).frameStar(ROOT)).toBeNull();
+      expect(new SystemIndex([...measured, anchor], [primary]).frameStar({ systemId: `${ROOT}-_B` })).toEqual({ row: anchor, at: primary });
+      expect(new SystemIndex([row({ comp: 'B', x_pc: 2 })], []).frameStar({ systemId: `${ROOT}-_B` })).toBeNull();
     });
   });
 

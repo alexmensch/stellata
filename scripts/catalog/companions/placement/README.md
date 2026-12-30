@@ -60,16 +60,16 @@ primary has only a lent place and whose own offset reaches no placed star
 (`promotion.dropped.no-measured-place`, which parks its SID: the star is real and
 returns once something measures it).
 
-### Outside the anchor's group
+### Outside the anchor's system
 
-A row with no distance, under an anchor whose row has one, is a component the
-system placement left out of the anchor's group and could place nowhere else
-([Groups](/scripts/binaries/placement/README.md#groups)): every pair tying it to
-the anchor was rejected. `isInAnchorsGroup` then gives it no anchor, so it is not
-offset from one, and neither it nor the companion it heads takes the anchor's
-name or motion. 02193-0259 C is HD 14411, 746 pc away behind Mira, and B has no
-measurement: AB and AC are rejected and BC is kept, so B is not placed and C
-stays the star it is.
+A row whose [system](../identity/README.md#system-members) is not the root
+anchor's has no anchor: no kept pair ties it there, and it is at another distance
+or at none. It is not offset from that star, and neither it nor the companion it
+heads takes the star's name or motion. A cursor primary no record holds then mints
+on its own fit and its own motion, or not at all
+(`promotion.parked.primary-unresolved`). 02193-0259 C is HD 14411, 746 pc away
+behind Mira, and B has no measurement: AB and AC are rejected and BC is kept, so B
+is not placed and C stays the star it is.
 
 ### An independent fit
 
@@ -147,6 +147,6 @@ with no identifier bound, and the catalogue usually holds its star unlinked —
 placing it would mint a twin of that record.
 
 A secondary re-bases onto `SystemIndex.frameStar`: the root's anchor record, else
-the root's most canonical row with a measured place and a reached offset. The
+its own system's most canonical row with a measured place and a reached offset. The
 second case is geometry alone; it makes no anchor for brightness, motion or
 naming.

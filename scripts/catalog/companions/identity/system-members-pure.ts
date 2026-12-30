@@ -34,3 +34,15 @@ export function systemRows(rows: readonly MultiplesTsvRow[]): SystemRow[] {
   }
   return keyed.map((k) => ({ ...k, system: systemOf.get(k.synthKey)! }));
 }
+
+/** The system a `system_id` belongs to: a pair's two rows are always in one. */
+export type SystemOf = (systemId: string) => number;
+
+export function systemLookup(rows: readonly SystemRow[]): SystemOf {
+  const systems = new Map(rows.map(({ row, system }) => [row.systemId, system]));
+  return (systemId) => {
+    const system = systems.get(systemId);
+    if (system === undefined) throw new Error(`multiples.tsv holds no row of ${systemId}`);
+    return system;
+  };
+}
