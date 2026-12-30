@@ -76,7 +76,7 @@ export function oversizedSlices<T extends SliceKey>(
   };
 }
 
-/** A written table's recorded reply against its committed `file`, as cases of the enclosing `describe`: its lines, its spot rows, and the committed rows gated and re-written, as an incremental pull does. */
+/** A written table's recorded reply against its committed `file`, as cases of the enclosing `describe`: its lines, its spot rows, its order. */
 export function recordedTableCases(name: string, file: string, table: WrittenTable, reply: readonly string[] | RecordedAsu): void {
   const readable = lfsContentReadable(join(REPO_ROOT, file));
 
@@ -89,13 +89,22 @@ export function recordedTableCases(name: string, file: string, table: WrittenTab
     expect(spotRowCheck(name, rows.map(cellReader(table.columns, name)), table.spotRows).kind).toBe('pass');
   });
 
+  it.skipIf(!readable)('orders the committed table by its sort key, as a pull writes it', () => {
+    const { lines, rows } = committedRows(file);
+    expect(sortRows(table.columns, rows, table.sortBy, name).map((row) => row.map((c) => c ?? '').join('\t'))).toEqual(lines);
+  });
+}
+
+/** What an incremental pull does with its last run's rows, on the committed `file`: gate the written cells and write them again. */
+export function heldTableCases(name: string, file: string, table: WrittenTable): void {
+  const readable = lfsContentReadable(join(REPO_ROOT, file));
+
   it.skipIf(!readable)('passes its spot rows on the committed table\'s rounded cells', () => {
     const cells = committedRows(file).rows.map(cellReader(table.columns, name));
     expect(spotRowCheck(name, cells, table.spotRows)).toMatchObject({ kind: 'pass' });
   });
 
-  it.skipIf(!readable)('writes the committed table\'s own rows back byte for byte, in its sort key\'s order', () => {
-    const { rows } = committedRows(file);
-    expect(formatTsv(file, table.columns, sortRows(table.columns, rows, table.sortBy, name)) === committedText(file)).toBe(true);
+  it.skipIf(!readable)('writes the committed table\'s own rows back byte for byte', () => {
+    expect(formatTsv(file, table.columns, committedRows(file).rows) === committedText(file)).toBe(true);
   });
 }

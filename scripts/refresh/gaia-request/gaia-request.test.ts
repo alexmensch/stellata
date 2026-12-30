@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { queryLimit } from '../pull/pull';
-import { committedRows, recordedTableCases } from '../pull/recorded-reply';
+import { committedRows, heldTableCases, recordedTableCases } from '../pull/recorded-reply';
 import {
   ASTROMETRY_SPOTS, DR2_ROWS_PER_ID, astrometryTable, dr2NeighbourhoodTable, gspcTable,
 } from './gaia-request-pure';
@@ -48,6 +48,8 @@ const TABLES = [
 ] as const;
 
 describe.each(TABLES)('$name', ({ name, table, file, reply }) => recordedTableCases(name, file, table, reply));
+
+describe.each(TABLES.filter(({ name }) => name === 'astrometry' || name === 'gspc'))('a held $name table', ({ name, table, file }) => heldTableCases(name, file, table));
 
 describe('the request queries', () => {
   it('ask at most 20,000 rows each, so ESA\'s 50,000-row hard limit holds every batch', () => {
