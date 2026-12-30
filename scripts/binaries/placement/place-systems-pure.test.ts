@@ -132,6 +132,13 @@ describe('placeSystems: real depth', () => {
     expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'A'], ['apart', 'BCD']]);
   });
 
+  it('takes with it a close companion whose looser parallax agrees with the star it started from (22375-6706)', () => {
+    const p = place(system(['AB', 'AC'], { A: apartBy(1), B: { mas: (near + far) / 2, error: 0.1 }, C: { mas: near, error: 0.002 } }));
+    expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'C'], ['apart', 'AB']]);
+    expect(masOf(p, 'B')).toBe(masOf(p, 'A'));
+    expect(masOf(p, 'C')).toBe(near);
+  });
+
   it('is no depth where the gap is under 3σ of the system\'s distance', () => {
     expect(masOf(place(system(['AB'], { A: { mas: near, error: 0.05 }, B: { ...apartBy(1), error: 0.05 } })), 'B')).toBeCloseTo((near + far) / 2, 9);
   });

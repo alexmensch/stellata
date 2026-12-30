@@ -134,8 +134,18 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   const apart = refused.filter((s) => depthIsReal(s.best, s.direction, parallax, start.direction));
   const apartTokens = new Set(apart.map((s) => s.token));
   const together = new Set(tokens.filter((t) => !apartTokens.has(t)));
-  const near = reached(members.map((s) => s.token), links, together);
+  const near = reached([start.token], links, together);
   const nearTokens = tokens.filter((t) => near.has(t));
+  const joined = new Map([...links].map(([t, to]) => [t, new Set(to)]));
+  for (const a of apart) for (const b of apart) if (a !== b && agree(a.best, b.best)) addTo(joined, a.token, b.token);
+  const placeParts = (): void => {
+    for (const part of linkedGroups(tokens.filter((t) => !near.has(t)), joined)) placeGroup(placing, part, joined, 'apart');
+  };
+  if (members.some((s) => !near.has(s.token))) {
+    placeGroup(placing, nearTokens as [string, ...string[]], links, kind);
+    placeParts();
+    return;
+  }
 
   const distance = distanceOf(parallax, taken);
   put(placing, nearTokens, parallax, distance, taken);
@@ -144,10 +154,7 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
     const [first, ...rest] = taken.map((r) => r.ref);
     groups.push({ wdsId, components: nearTokens, outcome: { kind, parallax, distance, from: [first, ...rest], refused: left } });
   }
-  if (apart.length === 0) return;
-  const joined = new Map([...links].map(([t, to]) => [t, new Set(to)]));
-  for (const a of apart) for (const b of apart) if (a !== b && agree(a.best, b.best)) addTo(joined, a.token, b.token);
-  for (const part of linkedGroups(tokens.filter((t) => !near.has(t)), joined)) placeGroup(placing, part, joined, 'apart');
+  if (apart.length > 0) placeParts();
 }
 
 const measuresAny = (s: StarMeasurements | undefined): boolean => s !== undefined && (s.best !== null || s.statedPm !== null);
