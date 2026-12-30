@@ -82,7 +82,7 @@ are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
 | `p` | wire — the composed display name, approved-name tiers only |
 | `b`, `bx`, `bc` | data — the `bayer` row's `value`, `bayer_sup`, `component` |
 | `f`; `gd`, `gh` | data — the `flamsteed` row; the `gould` row's `value`, `gould_half` |
-| `dc` | data — `designation_constellation`; one per record, and its absence where it equals `c`, are wire |
+| `dc` | data — `designation_constellation`; its absence where it equals `c` is wire, and so is one per record, which misnames a Flamsteed number whose constellation differs from the Bayer letter's (stellata-hooj.46.8) |
 | `g`, `hip`, `hd`, `hr`, `gl` | data — the `gcvs`, `hip`, `hd`, `hr`, `gl` rows; which of several HD or HR numbers is this one, the lowest, is wire |
 | `hda`, `hra` | data — the object's other `hd` / `hr` rows |
 | `al` | data — the `alias` rows and the `iau_name` rows the composer passes over; a Flamsteed number spelled out because `dc` holds another constellation is wire |
