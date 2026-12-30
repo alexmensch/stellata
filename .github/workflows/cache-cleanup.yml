@@ -6,16 +6,18 @@ on:
 
 permissions:
   actions: write
+  contents: read
 
 jobs:
   delete:
     name: Delete the pull request's caches
     runs-on: ubuntu-latest
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          REF: refs/pull/${{ github.event.pull_request.number }}/merge
-        run: |
-          set -o pipefail
-          gh cache list --ref "$REF" --limit 1000 --json id --jq '.[].id' | xargs -r -n1 gh cache delete
+      # The default branch: a closed pull request's merge ref can be gone.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/delete-caches
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/merge
