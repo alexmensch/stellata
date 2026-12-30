@@ -185,7 +185,8 @@ describe('mergeDivergences', () => {
     const own = row({ tyc: '2-2-2' });
     const holder = row({ tyc: '9-9-9', hip: '90', hd: '300' });
     const disposed = (basis: DerivedOnlyDisposition['basis'], spine: readonly SpineRow[] = [holder]) => {
-      const cellDispositions = new CellDispositions([{ divergence: 'derived_only', tyc: '2-2-2', cell: 'hd', value: '300', basis, evidence: 'e' }]);
+      const at = { divergence: 'derived_only', tyc: '2-2-2', cell: 'hd', value: '300', evidence: 'e' } as const;
+      const cellDispositions = new CellDispositions([basis === 'undecided' ? { ...at, basis } : { ...at, basis, move: { leaves: '9-9-9', authority: 'simbad', printed: null } }]);
       return divergences(own, { ...mergeLinks(links({}), spine), cellDispositions });
     };
     const hd = (ds: readonly MergeDivergence[]) => ds.flatMap((d) => (d.kind === 'derived-only' && d.cell === 'hd' ? [d.verdict] : []));

@@ -1,19 +1,19 @@
-tyc	divergence	cell	from	ships	derived	basis	evidence
-153-2501-1	differs	hd	hip	51566	51565	undecided	HD types 51565 A2 and 51566 G under one combined V 7.7; BT-VT 0.31 on this entry and 0.43 on 153-2501-2 fit neither order clearly
-161-1791-1	differs	hd	hip	266532	266432	issuer_record	HD catalogue puts 266532 (B9) 0.5' from this entry (BT-VT -0.08) and 266432 (F0) 19' away on 161-2052-1; SIMBAD and I/239 print 266432 here
-2858-2673-1	differs	hd	tyc	18281	18282	undecided	HD types both F8 under one combined V 8.6; SIMBAD and I/239 name 18281, IV/25 18282
-2858-2674-1	differs	hd	tyc	18282	18281	undecided	HD types both F8 under one combined V 8.6; SIMBAD and I/239 name 18282, IV/25 18281
-4480-1545-1	differs	hd	tyc	213973	213974	issuer_record	V/50 gives the 0.3" pair one number, HR 8595, on HD 213973; one record holds both stars' light, so the pair's number stays on it
-5863-577-1	differs	hd	hip	17405	17404	undecided	HD types 17404 F5 and 17405 A3 under one combined V 8.3; the A3 fits neither star (this entry BT-VT 0.40, its companion 2.3 mag fainter at one distance)
-7911-5035-1	differs	hd	hip	165190	165189	undecided	HD types both A3 under one combined V 5.77; VT 5.65 and 5.68; only V/50's component letters tell them apart
-866-372-1	differs	hd	hip	106513	106512	undecided	HD types both F5 under one combined V 8.7; both entries VT 9.46
-866-444-1	differs	hd	hip	106512	106513	undecided	HD types both F5 under one combined V 8.7; both entries VT 9.46
-1003-1434-1	derived_only	hd			157789	issuer_record	HD catalogue prints V 8.0, F8: this star is VT 8.53, HIP 85227 26" away 9.44; WDS A; SIMBAD names it by source, HIP and TYC
-1485-383-1	derived_only	hd			133031	issuer_record	HD catalogue prints V 8.5, G5, BD+16 2724: this star is VT 8.99, B-V 0.94, HIP 73542 26" away 9.61, 1.45; WDS A; SIMBAD names it BD+16 2724
-2095-3227-1	derived_only	hd			335569	undecided	HD extension charts put component A 0.5" from this star (B-V 1.02), but type it F2, which fits HIP 88424 23" away (0.40); SIMBAD and I/239 name HIP 88424, IV/25 this
-2359-1260-1	derived_only	hd			281159	undecided	HD extension charts put it 3" from this star (V 9.67), but type it B5; HIP 17465 23" away (V 8.51) is WDS A; SIMBAD and I/239 name HIP 17465, IV/25 this
-3784-881-1	derived_only	hd			54649	issuer_record	HD catalogue prints V 7.7, the pair combined (7.6): the number goes to the primary, this star, WDS A at VT 8.37 against HIP 34869 at 8.67; SIMBAD names it by source, HIP and TYC
-4019-1825-1	derived_only	hd			2973	issuer_record	HD catalogue prints V 8.0, G5: this star is VT 8.41, B-V 1.07, HIP 2657 13" away 10.55, 0.19; WDS A; SIMBAD names it by TYC
-4463-1344-1	derived_only	hd			210604	issuer_record	HD catalogue prints V 8.0, A0: this star is VT 8.56, B-V 0.05, HIP 109335 23" away 9.92, 0.40; WDS A
-5862-1078-1	derived_only	hd			15146	issuer_record	HD catalogue prints V 8.9: this star is V 9.12, WDS A, HIP 11324 15" away 9.48; SIMBAD names it HD 15146A by source, HIP and TYC
-6566-120-1	derived_only	hd			66964	undecided	HD catalogue prints V 10.8, type A, for stars of V 9.84 and 9.97 47" apart, both B-V 0.23 to 0.24; SIMBAD and IV/25 name this star, I/239 HIP 39542
+tyc	divergence	cell	from	ships	derived	basis	leaves	authority	printed	evidence
+153-2501-1	differs	hd	hip	51566	51565	undecided				HD types 51565 A2 and 51566 G under one combined V 7.7; BT-VT 0.31 on this entry and 0.43 on 153-2501-2 fit neither order clearly
+161-1791-1	differs	hd	hip	266532	266432	issuer_record				HD catalogue puts 266532 (B9) 0.5' from this entry (BT-VT -0.08) and 266432 (F0) 19' away on 161-2052-1; SIMBAD and I/239 print 266432 here
+2858-2673-1	differs	hd	tyc	18281	18282	undecided				HD types both F8 under one combined V 8.6; SIMBAD and I/239 name 18281, IV/25 18282
+2858-2674-1	differs	hd	tyc	18282	18281	undecided				HD types both F8 under one combined V 8.6; SIMBAD and I/239 name 18282, IV/25 18281
+4480-1545-1	differs	hd	tyc	213973	213974	issuer_record				V/50 gives the 0.3" pair one number, HR 8595, on HD 213973; one record holds both stars' light, so the pair's number stays on it
+5863-577-1	differs	hd	hip	17405	17404	undecided				HD types 17404 F5 and 17405 A3 under one combined V 8.3; the A3 fits neither star (this entry BT-VT 0.40, its companion 2.3 mag fainter at one distance)
+7911-5035-1	differs	hd	hip	165190	165189	undecided				HD types both A3 under one combined V 5.77; VT 5.65 and 5.68; only V/50's component letters tell them apart
+866-372-1	differs	hd	hip	106513	106512	undecided				HD types both F5 under one combined V 8.7; both entries VT 9.46
+866-444-1	differs	hd	hip	106512	106513	undecided				HD types both F5 under one combined V 8.7; both entries VT 9.46
+1003-1434-1	derived_only	hd			157789	issuer_record	1003-872-1	hd_magnitude	8.0	HD catalogue prints V 8.0, F8: this star is VT 8.53, HIP 85227 26" away 9.44; WDS A; SIMBAD names it by source, HIP and TYC
+1485-383-1	derived_only	hd			133031	issuer_record	1485-347-1	hd_magnitude	8.5	HD catalogue prints V 8.5, G5, BD+16 2724: this star is VT 8.99, B-V 0.94, HIP 73542 26" away 9.61, 1.45; WDS A; SIMBAD names it BD+16 2724
+2095-3227-1	derived_only	hd			335569	undecided				HD extension charts put component A 0.5" from this star (B-V 1.02), but type it F2, which fits HIP 88424 23" away (0.40); SIMBAD and I/239 name HIP 88424, IV/25 this
+2359-1260-1	derived_only	hd			281159	undecided				HD extension charts put it 3" from this star (V 9.67), but type it B5; HIP 17465 23" away (V 8.51) is WDS A; SIMBAD and I/239 name HIP 17465, IV/25 this
+3784-881-1	derived_only	hd			54649	issuer_record	3784-1218-1	hd_combined_light	7.7	HD catalogue prints V 7.7, the pair combined (7.6): the number goes to the primary, this star, WDS A at VT 8.37 against HIP 34869 at 8.67; SIMBAD names it by source, HIP and TYC
+4019-1825-1	derived_only	hd			2973	issuer_record	4019-3950-1	hd_magnitude	8.0	HD catalogue prints V 8.0, G5: this star is VT 8.41, B-V 1.07, HIP 2657 13" away 10.55, 0.19; WDS A; SIMBAD names it by TYC
+4463-1344-1	derived_only	hd			210604	issuer_record	4463-834-1	hd_magnitude	8.0	HD catalogue prints V 8.0, A0: this star is VT 8.56, B-V 0.05, HIP 109335 23" away 9.92, 0.40; WDS A
+5862-1078-1	derived_only	hd			15146	issuer_record	5862-2564-1	simbad		SIMBAD names this star HD 15146A by source, HIP and TYC, and WDS letters it A; HD catalogue prints V 8.9 for stars of VT 9.24 and 9.37 15" apart, 0.13 mag, too close for magnitude alone
+6566-120-1	derived_only	hd			66964	undecided				HD catalogue prints V 10.8, type A, for stars of V 9.84 and 9.97 47" apart, both B-V 0.23 to 0.24; SIMBAD and IV/25 name this star, I/239 HIP 39542

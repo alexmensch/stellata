@@ -6,7 +6,7 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { angularSeparationArcsec, skyPositionAtEpoch, unitVectorFromRaDec } from '../../../../src/astro-core/equatorial-basis';
 import { REPO_ROOT, lfsContentReadable } from '../../../util/paths';
 import { readArtifact } from '../../../util/sources/source';
-import { SIMBAD_WDS_XIDS } from '../../membership/binding/simbad-wds-xids-source';
+import { wdsPrimaryHips } from '../../membership/binding/simbad-wds-xids-source';
 import { hipparcosAstrometry, witnessHipparcos } from '../../membership/positional-witness/positional-witness-pure';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
@@ -19,18 +19,13 @@ import { parseTyc2HdTsv, type Tyc2HdRow } from '../classic-ids-parse';
 import { tyc2HdRowKey } from '../tyc2-hd-row-key';
 import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
-  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection, type RekeyAuthority,
+  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection,
 } from './crossed-hd-pure';
+import { MIN_COLOUR_GAP, MIN_VT_GAP, printedMisfit } from './printed-fit-pure';
 import { TYC2_HD_CORRECTIONS } from './tyc2-hd-corrections-source';
 
-/** ε² Lyr's stars, the closest pair decided, are 0.137 apart. */
-const MIN_VT_GAP = 0.13;
-const MIN_COLOUR_GAP = 0.25;
 /** The charts' positions are good to several arcseconds; Ross 709 moves 47" from 1895.5 to 2000. */
 const CHART_POSITION_ARCSEC = 10;
-
-/** Whether a star of the type is the redder of a pair: A0 is colour zero, and the carbon class N is redder than any M star. */
-const SPECTRAL_TYPE_IS_REDDER: Readonly<Record<string, boolean>> = { A0: false, Nb: true };
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };
 
@@ -181,34 +176,14 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
 
     it('each re-keyed number: its printed value fits the entry it moves to better than the one IV/25 prints it on', () => {
       const tycho2 = TYCHO2.read();
-      const wdsA = new Set([...SIMBAD_WDS_XIDS.read()(['component', 'hip'] as const)].flatMap((r) => (r.text('component') === 'A' ? [r.text('hip')] : [])));
-      const vt = (tyc: string): number => tycho2.get(tyc)!.vtMag!;
-      const colour = (tyc: string): number => tycho2.get(tyc)!.btMag! - vt(tyc);
-      const off = (tyc: string, c: Tyc2HdCorrection): number => Math.abs(vt(tyc) - Number(c.printed));
-      const fits: Partial<Record<RekeyAuthority, (c: Tyc2HdCorrection, on: string) => void>> = {
-        hd_magnitude: (c, on) => {
-          expect(vt(on) - vt(c.tyc), c.tyc).toBeGreaterThanOrEqual(MIN_VT_GAP);
-          expect(off(c.tyc, c), c.tyc).toBeLessThan(off(on, c));
-        },
-        hd_spectral_type: (c, on) => {
-          const redder = SPECTRAL_TYPE_IS_REDDER[c.printed!];
-          expect(redder, `${c.printed} has no side`).toBeDefined();
-          expect((colour(c.tyc) - colour(on)) * (redder ? 1 : -1), c.tyc).toBeGreaterThanOrEqual(MIN_COLOUR_GAP);
-        },
-        hd_combined_light: (c, on) => {
-          const combined = -2.5 * Math.log10(10 ** (-0.4 * vt(c.tyc)) + 10 ** (-0.4 * vt(on)));
-          expect(Math.abs(combined - Number(c.printed)), c.tyc).toBeLessThan(Math.min(off(c.tyc, c), off(on, c)));
-          expect(wdsA, c.tyc).toContain(String(tycho2.get(c.tyc)!.hip));
-        },
-      };
+      const evidence = { tycho2, wdsPrimaryHips: wdsPrimaryHips() };
       const rekeyed = committed.flatMap((c) => (c.op === 'rekey' ? [c] : []));
       expect(rekeyed).toHaveLength(15);
-      for (const c of rekeyed) {
-        if (c.authority === 'hd_extension') continue;
-        const check = fits[c.authority];
-        expect(check, `${c.tyc}: ${c.authority} checks no re-keyed number`).toBeDefined();
-        check!(c, c.printedOn);
-      }
+      const misfits = rekeyed.flatMap(({ tyc: to, printedOn: off, authority, printed }) => {
+        const misfit = authority === 'hd_extension' ? null : printedMisfit({ authority, printed, to, off }, evidence);
+        return misfit === null ? [] : [`${to}: ${misfit}`];
+      });
+      expect(misfits).toEqual([]);
       expect(() => applyTyc2HdCorrections(rawIv25, committed, FROM)).not.toThrow();
     });
 

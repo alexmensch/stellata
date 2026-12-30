@@ -28,7 +28,8 @@ scripts/catalog/membership/merge-derivation/
                              applyLabelEdits. Pure.
   merge-links-fixture.ts     The link tables and rows both folders' tests use.
   cell-dispositions-pure.ts  The queued cells' dispositions:
-    (+ test)                 columns, closed basis set, reader, and
+    (+ test)                 columns, closed basis set, reader (which
+                             refuses a value a row's kind has no use for), and
                              CellDispositions, which looks one up and
                              fails on a stale or unused one. Pure.
   cell-dispositions-source.ts  CELL_DISPOSITIONS, declared.
@@ -119,6 +120,13 @@ the record's `tyc`, the `divergence`, the `cell`, a `basis` and the `evidence`.
 A `differs` row names the record cell the link reads (`from`) and restates the
 value the record `ships` and the ones the primary names (`derived`); a
 `derived_only` row names the one value (`derived`), the record shipping none.
+One that moves the value also states the entry it `leaves`, the `authority` and
+the `printed` value: those of a re-keyed number
+([A number on the wrong entry](../../classic-ids/crossed-hd/README.md#a-number-on-the-wrong-entry)),
+or `simbad`, which prints none, where SIMBAD's TYC → HD pull gives the bare HD to
+this entry alone. `cell-dispositions-pure.test.ts` recomputes each
+(`printedMisfit`). HD 15146 is the one `simbad` move: its stars are 0.13 mag
+apart in VT, under the magnitude margin.
 
 | `basis` | `differs` | `derived_only` |
 |---|---|---|

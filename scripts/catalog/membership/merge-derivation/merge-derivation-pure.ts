@@ -288,8 +288,9 @@ function disposedDerivedOnly(
   tyc: string, cell: DerivedOnlyCell, value: string, verdict: DerivedOnlyVerdict, shipped: HolderCells, m: MergeLinks,
 ): DerivedOnlyDisposed | null {
   if (!('queued' in verdict) || 'disposed' in verdict) return null;
-  const basis = m.cellDispositions.basisOf({ divergence: 'derived_only', tyc, cell, value });
-  if (basis === null) return null;
+  const disposition = m.cellDispositions.ofValue({ divergence: 'derived_only', tyc, cell, value });
+  if (disposition === null) return null;
+  const { basis } = disposition;
   if (basis === 'undecided') return { disposed: basis, queued: verdict.queued, held: verdict.held };
   const holders = m.holders(cell, value).filter((h) => h.originKey !== shipped.originKey);
   if (holders.length !== 1) throw new Error(`derived-only disposition moves ${cell} ${value} onto TYC ${tyc}, but ${holders.length} other records ship it: review it again`);

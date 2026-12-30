@@ -14,6 +14,11 @@ scripts/catalog/classic-ids/crossed-hd/
                                   pull (applySimbadTycHdCorrections). The test
                                   checks every committed row against its
                                   authority. Pure.
+  printed-fit-pure.ts (+ test)    printedMisfit: whether a printed value fits
+                                  one entry of a pair over the other, with its
+                                  margins; the test of the re-keyed rows here
+                                  and of the moves in
+                                  data/membership/cell-dispositions.tsv. Pure.
   tyc2-hd-corrections-source.ts   TYC2_HD_CORRECTIONS,
                                   data/classic-ids/tyc2_hd_corrections.tsv
                                   declared, keyed on the TYC; ../tyc2-hd-source.ts and
