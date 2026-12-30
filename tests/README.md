@@ -157,6 +157,13 @@ pipeline-viewer-boundary.test.ts
                          One-way imports between scripts/ (the pipeline),
                          src/client/ (the viewer) and the two trees they
                          share. README.md#pipeline-viewer-boundary below.
+catalogue-interface-version.test.ts
+                         The catalogue interface's version moves with its
+                         declared schema, append-only against main
+                         (/src/catalogue-interface/schema/README.md#versioning).
+catalogue-store-identity.test.ts
+                         identity:diff compares a catalogue store by its
+                         canonical dump, not its bytes.
 record-codec-imports.test.ts
                          src/catalog-format/record/ imports nothing from
                          outside itself. README.md#record-codec-imports
@@ -559,7 +566,9 @@ flake that trains readers to re-run.
 `node-import-boundary.test.ts` scans **direct** import specifiers in the
 browser trees — `src/client/` and the two shared trees, `BROWSER_TREES` in
 `scripts/util/source-trees.ts` — so a builtin anywhere the bundle reaches is caught where
-it is written. What it cannot see is a builtin behind an import from outside
+it is written. The catalogue interface's declarations, the one module a
+browser tree may import from outside them, are walked to every module they
+load. What it cannot see is a builtin behind any other import from outside
 those trees, which the pipeline-viewer boundary already forbids.
 
 ## Vite config import extensions
@@ -585,10 +594,15 @@ direction:
 | --- | --- | --- |
 | shared physics and primitives | `src/astro-core/` | itself |
 | format | `src/catalog-format/` | itself, astro-core |
-| viewer | `src/client/` | itself, format, astro-core, the rest of `src/` |
-| pipeline | `scripts/` | itself, format, astro-core, the rest of `src/` |
+| catalogue interface | `src/catalogue-interface/` | itself |
+| viewer | `src/client/` | itself, the interface's declarations, format, astro-core, the rest of `src/` |
+| pipeline | `scripts/` | itself, the interface, format, astro-core, the rest of `src/` |
 | tooling | `scripts/perf/`, `scripts/release/` | anything |
 | integration | `tests/integration/` | anything |
+
+The catalogue interface is reached through its two entries alone
+(`INTERFACE_ENTRIES`), a browser tree through `declarations.ts` only, and
+imports no package but Node's own modules (its tests, `vitest`).
 
 Type-only imports count: a workspace package needs the dependency whether or
 not the import survives erasure, and the trees are laid out so each lifts into
@@ -600,7 +614,9 @@ tooling roots drive or check the built viewer — the perf runner its frame-cost
 instrument, the release check its share-URL grammar — so they read it by
 design; the suite fails if either stops, so an unused exemption cannot
 linger. A new fact both sides need goes into the format tree (a wire shape,
-a file name, a rule over record fields) or astro-core (physics and shared primitives, such as the sort order), never into
+a file name, a rule over record fields), the catalogue interface (what the
+catalogue store publishes: a table, a kind, the store's file name) or
+astro-core (physics and shared primitives, such as the sort order), never into
 the side that happens to compute it first.
 
 ## Record codec imports

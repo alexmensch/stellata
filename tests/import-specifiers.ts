@@ -36,5 +36,7 @@ export const isFixture = (p: string) => p.endsWith('-fixture.ts');
 
 export const isTypeScript = (p: string) => /\.m?ts$/.test(p) && !p.endsWith('.d.ts');
 
+export const isTest = (p: string) => /\.test\.m?ts$/.test(p);
+
 export const isShippedSource = (p: string) =>
-  isTypeScript(p) && !/\.test\.m?ts$/.test(p) && !isFixture(p);
+  isTypeScript(p) && !isTest(p) && !isFixture(p);

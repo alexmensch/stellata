@@ -191,7 +191,8 @@ same thing — single-use helpers stay with their consumer.
   TypeScript compiler. The lineage baseline verdict reads it
   ([The verdict](../catalog/lineage/baseline/README.md#the-verdict--one-map-comparison)).
 - `source-trees.ts` — `TREE_ROOTS` and `treeOf`, which tree a repo path
-  belongs to, and `BROWSER_TREES`: the one list both import-boundary tests
+  belongs to, `BROWSER_TREES`, and `INTERFACE_ENTRIES`, the catalogue
+  interface's two importable files: the one list both import-boundary tests
   (`/tests/README.md#pipeline-viewer-boundary`) and the step table's
   outputs-module walk ([Load-time rules](../pipeline/step-table/README.md#load-time-rules)) read.
 - `rounding/` — the one rounding, and the decimal text of a number. Own README.
@@ -412,6 +413,10 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    each stamp's recorded outputs outside it, such as
    `build/catalog-row-index-map.json`. Both sets are read off disk, so a new
    step or emitter joins without an edit, and a stray file reads as appeared.
+   The published catalogue store is compared by the hash of its canonical
+   dump, recomputed from its rows
+   ([The canonical dump](/src/catalogue-interface/store/README.md#the-canonical-dump)),
+   not by its bytes, which move with the SQLite library.
    A lineage stage header (`build/lineage/<stage>.header.json`, one per
    `LINEAGE_STAGES` entry) is hashed without its `commit` and without every
    code-file entry of its `inputs` (`CODE_FILE`, keys and all;

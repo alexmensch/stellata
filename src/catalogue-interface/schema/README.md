@@ -4,8 +4,22 @@ The columns of every published table, the destination of every pipeline
 folder, and the versioning rule; the verdict on every field the viewer's
 artefacts carry today is in [wire-verdicts/](wire-verdicts/README.md). The table shape and its rules are the architecture's
 ([Published schema](../architecture/README.md#published-schema)); this file
-fills them in. The interface's declarations are written from it, and once
-they exist they are the authority and this file describes them.
+says what each column means. **The declarations beside it are the
+authority**: a column's name, type, values and nullability are read off them,
+and this file describes them.
+
+## Files
+
+- `kinds.ts` — `KINDS`, the one list of kinds; the SID registry imports it.
+- `object-tables.ts` — `objects`, `identifiers`, `relations`, `pair_orbit`.
+- `detail-tables.ts` — `DETAIL_TABLES`, one per kind; `star-tables.ts` holds
+  the star's and `star_shared_velocity`.
+- `published-tables.ts` — `meta`, `PUBLISHED_TABLES` and the store's file
+  name.
+- `class-basis-pure.ts` — `classBasis` ([Class basis](#star)).
+- `version-pure.ts`, `schema-versions.json` — [Versioning](#versioning).
+- `published-schema.test.ts` — each table's keys and references resolve;
+  `classBasis`; which versions open which.
 
 ## Conventions
 
@@ -31,14 +45,19 @@ they exist they are the authority and this file describes them.
 - **A column group that exists only on one variant is a union on its
   discriminator**, in the generated row type and in the table's constraint,
   as `objects` is on `state`: on `star`, `light` over the light columns,
-  `spectral_class` over `spectral_letter`, `spectral_subclass` and
-  `luminosity_class` (`mk`) and `wd_temperature_index` (`white-dwarf`),
+  `spectral_class` over `spectral_letter` and `luminosity_class` (`mk`),
+  `spectral_subclass` (`mk`, `carbon`, `wolf-rayet`) and
+  `wd_temperature_index` (`white-dwarf`),
   `teff_route` over `teff_k`, `radius_route` over
   `radius_rsun` and `radius_clamp`, a source tag over its value
   (`velocity_source` over the `vt_sol_j2016_*` columns); on
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
   `identifiers`, `namespace` over the designation-structure columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
+  In the row type such a group is one property
+  ([The vocabulary](../table-model/README.md#the-vocabulary)); one with no
+  discriminator column of its own is named in the declaration
+  (`tangential_velocity`, `temperature`, `elements`).
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
 
@@ -130,7 +149,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13) |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
-| `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN` `NULL` | NULL when GCVS names no variability, or none of its families |
+| `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN`, in lower case (`rr-lyrae`) `NULL` | NULL when GCVS names no variability, or none of its families |
 | `variability_period_d`, `variability_amplitude_mag` | float64 `NULL` | NULL where GCVS states none |
 
 **Space motion** (owner, F1, 2026-12-13). The store holds each star's
@@ -188,7 +207,8 @@ stated subclass or white-dwarf index, `DEFAULT_SUBCLASS` for one the
 source left out, or the neutral row of an unknown class — is an accessor
 on the generated row type, derived from `spectral_class`,
 `spectral_subclass`, `wd_temperature_index` and the route
-(`classIndex` in `physical-radius.ts`). It is never a column, so it
+(`classIndex` in `physical-radius.ts`): `classBasis(spectral_class, route)`,
+`route` being the temperature's or the radius's. It is never a column, so it
 cannot disagree with them.
 
 ### `cloud`
@@ -292,13 +312,13 @@ under `name-overrides`, the source the composer's override tier reads.
 | `a_sid` | integer | primary, root anchor or host |
 | `b_sid` | integer | secondary, component or orbiter |
 | `parent_relation_id` | integer `NULL` | the outer pair a `pair` sits inside |
-| `source` | tag | the judgement that made the relation; its value list is stellata-hhaw.62.9's |
+| `source` | text | the judgement that made the relation; a tag once stellata-hhaw.62.9 lists its values |
 
 `pair_orbit`, keyed on `relation_id`, holds a `pair`'s elements and WDS
 geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 `node_rad`, `q`, `sep_arcsec`, `pa_deg`, `sep_pa_epoch_jd` (absolute JD),
-`dmag`, each `NULL` where absent, with `orbit_source` and `a_source`
-(`multiples.tsv`'s `orbit_via`, `a_via`).
+`dmag`, each `NULL` where absent, with `orbit_source` over the elements and
+`a_source` over `a_au` (`multiples.tsv`'s `orbit_via`, `a_via`).
 
 - **`pair`** — today's `binaries.bin` records and the CCDM and eclipsing
   claims, each a judgement of the catalogue's pair resolution
@@ -367,8 +387,12 @@ catalogue's.
 
 ## Versioning
 
-The interface's version is `major.minor`, forced by the schema-hash test
-([Published schema](../architecture/README.md#published-schema)).
+The interface's version is `major.minor`: the newest entry of
+`schema-versions.json`, which records each version with the hash of the DDL
+its declarations generated. `/tests/catalogue-interface-version.test.ts`
+fails when the declared hash is not the newest entry's, and when an entry
+main already holds was edited rather than a new one appended, so no change to
+a declaration lands under a version already given out.
 
 | Change | Level |
 | --- | --- |

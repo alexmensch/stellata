@@ -1,0 +1,199 @@
+import { DatabaseSync } from 'node:sqlite';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+import { PUBLISHED_TABLES } from '../schema/published-tables';
+import { INTERFACE_VERSION, parseVersion } from '../schema/version-pure';
+import { integer, type Table, text } from '../table-model/declare-pure';
+import { contentHash, dumpLines, fileContentHash } from './canonical-dump';
+import { type Catalogue, openCatalogue, StoreRefusedError } from './open-catalogue';
+import { openTables } from './open-tables';
+import { type FixtureRows, MEASURED_LIGHT, SAMPLE_ROWS, starRow, withFolder, writeStore, writeTables } from './store-fixture';
+
+type Rows = typeof SAMPLE_ROWS;
+
+function withStore<T>(rows: Rows, use: (catalogue: Catalogue, path: string) => T): T {
+  return withFolder((dir) => {
+    const path = join(dir, 'store.sqlite');
+    writeStore(path, rows);
+    const catalogue = openCatalogue(path);
+    try {
+      return use(catalogue, path);
+    } finally {
+      catalogue.close();
+    }
+  });
+}
+
+describe('openCatalogue', () => {
+  it('refuses a store of another version, naming both', () => {
+    const { major, minor } = parseVersion(INTERFACE_VERSION)!;
+    for (const version of [`${major}.${minor + 1}`, `${major + 1}.${minor}`, 'next']) {
+      withFolder((dir) => {
+        const path = join(dir, 'store.sqlite');
+        writeStore(path, SAMPLE_ROWS, version);
+        expect(() => openCatalogue(path)).toThrow(StoreRefusedError);
+        expect(() => openCatalogue(path)).toThrow(`interface version ${version}, which a ${INTERFACE_VERSION} reader does not open`);
+      });
+    }
+  });
+
+  it('refuses a file that is no published store, and names one that is absent', () => {
+    withFolder((dir) => {
+      const text = join(dir, 'text');
+      writeFileSync(text, 'not a database, and long enough to have a header to misread');
+      expect(() => openCatalogue(text)).toThrow(StoreRefusedError);
+      const bare = join(dir, 'bare.sqlite');
+      writeTables(bare, { objects: PUBLISHED_TABLES.objects }, {});
+      expect(() => openCatalogue(bare)).toThrow(StoreRefusedError);
+      const metaless = join(dir, 'metaless.sqlite');
+      writeTables(metaless, PUBLISHED_TABLES, {});
+      expect(() => openCatalogue(metaless)).toThrow('0 meta rows, not one');
+      expect(() => openCatalogue(join(dir, 'absent'))).toThrow(join(dir, 'absent'));
+    });
+  });
+
+  it('exposes the recorded hash without recomputing it', () => {
+    withFolder((dir) => {
+      const path = join(dir, 'store.sqlite');
+      writeStore(path, SAMPLE_ROWS);
+      const db = new DatabaseSync(path);
+      db.exec("UPDATE meta SET content_hash = 'recorded'");
+      db.close();
+      const catalogue = openCatalogue(path);
+      expect(catalogue.contentHash).toBe('recorded');
+      expect(catalogue.version).toBe(INTERFACE_VERSION);
+      catalogue.close();
+    });
+  });
+});
+
+describe('an object', () => {
+  it('comes with its detail, identifiers, relations and shared velocity', () => {
+    withStore(SAMPLE_ROWS, (catalogue) => {
+      const algol = catalogue.object(1)!;
+      expect(algol.kind).toEqual({ tag: 'star' });
+      expect(algol.state).toEqual({
+        tag: 'shipped', detail: { tag: 'star', row: starRow(1, { light: MEASURED_LIGHT }), sharedVelocity: null },
+      });
+      expect(algol.identifiers.map((i) => [i.namespace.tag, i.value])).toEqual([
+        ['bayer', 'β'], ['hd', '19356'], ['iau_name', 'Algol'],
+      ]);
+      expect(algol.relations.map((r) => [r.relation.kind.tag, r.orbit?.q])).toEqual([
+        ['pair', 0.22], ['geometric-neighbour-j2016', undefined],
+      ]);
+      expect(catalogue.object(2)!.state).toMatchObject({
+        detail: { sharedVelocity: { rule: { tag: 'inherit-anchor', from_sid: 1 } } },
+      });
+      expect(catalogue.object(6)!.state).toEqual({ tag: 'shipped', detail: { tag: 'planet', row: { sid: 6 } } });
+    });
+  });
+
+  it('carries only what its state has when out of service', () => {
+    withStore(SAMPLE_ROWS, (catalogue) => {
+      expect(catalogue.object(3)!.state).toEqual({ tag: 'merged', settled_code: 'allocation.merge', successor_sid: 1 });
+      expect(catalogue.object(4)!.state).toEqual({ tag: 'parked', settled_code: 'allocation.park' });
+      expect(catalogue.object(5)!.state).toEqual({ tag: 'retired', settled_code: 'allocation.retire' });
+      expect(catalogue.object(99)).toBeNull();
+    });
+  });
+
+  it('is found by any designation, two of them by one they share', () => {
+    withStore(SAMPLE_ROWS, (catalogue) => {
+      const sids = (found: ReturnType<Catalogue['objectsNamed']>) => found.map((o) => o.sid);
+      expect(sids(catalogue.objectsNamed('iau_name', 'Algol'))).toEqual([1]);
+      expect(sids(catalogue.objectsNamed('hd', '19356'))).toEqual([1, 2]);
+      expect(sids(catalogue.objectsNamed('hip', '3'))).toEqual([3]);
+      expect(catalogue.objectsNamed('hr', '1')).toEqual([]);
+    });
+  });
+
+  it('throws when it is shipped with no detail row, never a partial view', () => {
+    withStore({ ...SAMPLE_ROWS, planet: [] }, (catalogue) => {
+      expect(() => catalogue.object(6)).toThrow('shipped object 6 has no planet row');
+    });
+  });
+});
+
+describe('scan', () => {
+  it('yields a table in key order, whatever order it was written in, and nests', () => {
+    withStore({ ...SAMPLE_ROWS, star: [...SAMPLE_ROWS.star!].reverse() }, (catalogue) => {
+      const pairs = [...catalogue.scan('star')].map((s) => s.sid);
+      expect(pairs).toEqual([1, 2]);
+      const nested: number[] = [];
+      for (const { sid } of catalogue.scan('star')) for (const o of catalogue.scan('star')) nested.push(sid * 10 + o.sid);
+      expect(nested).toEqual([11, 12, 21, 22]);
+    });
+  });
+});
+
+describe('a query by SID or identifier', () => {
+  it('reads an index, never the table', () => {
+    withStore(SAMPLE_ROWS, (_, path) => {
+      const db = new DatabaseSync(path, { readOnly: true });
+      const plan = (sql: string) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail).join('; ');
+      expect(plan('SELECT * FROM objects WHERE sid = 1')).toMatch(/^SEARCH/);
+      expect(plan("SELECT * FROM identifiers WHERE namespace = 'hd' AND value = '1'")).toMatch(/^SEARCH/);
+      expect(plan('SELECT * FROM identifiers WHERE sid = 1')).toMatch(/^SEARCH/);
+      expect(plan('SELECT * FROM relations WHERE b_sid = 1')).toMatch(/^SEARCH/);
+      db.close();
+    });
+  });
+});
+
+describe('openTables', () => {
+  const PART = {
+    note: { name: 'note', fields: { key_id: integer, body: text }, primaryKey: ['key_id', 'body'], indexes: [], notBoth: [] },
+  } as const satisfies Record<string, Table>;
+
+  it('reads any declared tables, a store with no meta among them', () => {
+    withFolder((dir) => {
+      const path = join(dir, 'part.sqlite');
+      const rows: FixtureRows<typeof PART> = { note: [{ key_id: 2, body: 'b' }, { key_id: 1, body: 'a' }] };
+      writeTables(path, PART, rows);
+      const part = openTables(path, PART);
+      expect([...part.scan('note')]).toEqual([{ key_id: 1, body: 'a' }, { key_id: 2, body: 'b' }]);
+      expect(part.find('note', { body: 'b' })).toEqual([{ key_id: 2, body: 'b' }]);
+      expect(() => part.find('note', { nobody: 'b' })).toThrow(/no such column/);
+      part.close();
+    });
+  });
+});
+
+describe('the canonical dump', () => {
+  const hashOf = (rows: Rows) => withStore(rows, (_, path) => fileContentHash(path, PUBLISHED_TABLES));
+
+  it('is typed text, NULL apart from any value, meta left out', () => {
+    withStore(SAMPLE_ROWS, (_, path) => {
+      const db = new DatabaseSync(path, { readOnly: true });
+      const lines = [...dumpLines(db, PUBLISHED_TABLES)];
+      db.close();
+      expect(lines).toContain('objects\tcanonical_key\tfirst_seen\tkind\tsettled_code\tsid\tstate\tsuccessor_sid');
+      expect(lines).toContain('t"hip:14576"\td2026-06-01\tt"star"\t-\ti1\tt"shipped"\t-');
+      expect(lines.some((l) => l.startsWith('meta'))).toBe(false);
+    });
+  });
+
+  it('hashes to what the store records, and to the same whatever order rows went in', () => {
+    withStore(SAMPLE_ROWS, (catalogue, path) => {
+      expect(fileContentHash(path, PUBLISHED_TABLES)).toBe(catalogue.contentHash);
+    });
+    const reversed = Object.fromEntries(Object.entries(SAMPLE_ROWS).map(([name, rows]) => [name, [...rows].reverse()])) as Rows;
+    expect(hashOf(reversed)).toBe(hashOf(SAMPLE_ROWS));
+  });
+
+  it('survives a physical rewrite: another page size, vacuumed, with the indexes dropped', () => {
+    withStore(SAMPLE_ROWS, (catalogue, path) => {
+      const db = new DatabaseSync(path);
+      db.exec('DROP INDEX relations_by_a_sid; PRAGMA page_size = 8192; VACUUM; ANALYZE;');
+      expect(contentHash(db, PUBLISHED_TABLES)).toBe(catalogue.contentHash);
+      db.close();
+    });
+  });
+
+  it('moves with one value', () => {
+    const moved = { ...SAMPLE_ROWS, star: [starRow(1, { light: { ...MEASURED_LIGHT, absmag: -0.17 } }), SAMPLE_ROWS.star![1]] };
+    expect(hashOf(moved)).not.toBe(hashOf(SAMPLE_ROWS));
+  });
+});

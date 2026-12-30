@@ -155,8 +155,8 @@ these rules govern *where* new code goes.
   `milkyway/`, `galactic/`, `molecular-clouds/`, `chart-mode/`,
   `star-pipeline/`.
 - **A fact client/ and scripts/ share lands in `src/astro-core/`**
-  (physics and shared primitives) or `src/catalog-format/` (wire shapes,
-  file names).
+  (physics, primitives), `src/catalog-format/` (wire shapes, file names)
+  or `src/catalogue-interface/` (the store's schema).
 - **Cross-cutting plumbing lands in the matching type folder.**
   `overlays/`, `camera/`, `loaders/`, `ui/`, `util/`, `typeahead/`,
   `modals/`, `debug/` — small one-off helpers (texture/buffer
