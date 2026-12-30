@@ -4,7 +4,8 @@ import { resolve } from 'node:path';
 import { beforeAll, describe, it, expect } from 'vitest';
 
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
-import { isReadable, readArtifact } from '../../util/sources/source';
+import { artifactRows, isReadable, readArtifact } from '../../util/sources/source';
+import { BSC5 } from '../classic-ids/bsc5-source';
 import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
 import { CLASSIC_ID_OVERRIDES } from '../classic-ids/label-merge/classic-id-overrides-source';
 import { LABEL_FLIPS } from '../classic-ids/label-merge/label-flips-tsv';
@@ -180,6 +181,15 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
 
 const SRC_SIMBAD_SPTYPE = AT(SIMBAD_SPTYPE.file);
 const objectOf = (xids: ReadonlyMap<string, SimbadXids>) => (s: string) => xids.get(s)?.oid;
+const readWitnesses = (): ClosePairWitnesses => {
+  const iv = iv25HdSets(TYC2_HD.read());
+  return {
+    iv25Hds: (tyc) => iv.get(tyc),
+    simbadTycHd: SIMBAD_TYC_HD.read(),
+    simbadObjectOf: objectOf(SIMBAD_SPTYPE.read().xids),
+  };
+};
+
 const SPLIT_INPUTS = [...ADJUDICATION_INPUTS, SRC_SIMBAD_SPTYPE];
 
 /** The records the rule would move but a hold in classic_id_overrides.tsv keeps:
@@ -204,12 +214,7 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
   let held: string[];
 
   beforeAll(() => {
-    const iv = iv25HdSets(TYC2_HD.read());
-    const w: ClosePairWitnesses = {
-      iv25Hds: (tyc) => iv.get(tyc),
-      simbadTycHd: SIMBAD_TYC_HD.read(),
-      simbadObjectOf: objectOf(SIMBAD_SPTYPE.read().xids),
-    };
+    const w = readWitnesses();
 
     // Keyed on the TYC, not the source: a mutual swap is two rows.
     move = [];
@@ -245,23 +250,18 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
   });
 });
 
-/** Each record the label merge ships on the rule, with the HD it takes. */
-const RULE_MOVED = {
-  '1165987658411302272': 138918,
-  '1337345927125084416': 157779,
-  '2517584007848935808': 12447,
-  '2678143182592080768': 213052,
-  '3377072212924335488': 42995,
-  '4856719713756945664': 24072,
-  '5984491573534116224': 330123,
-  '657244586015485440': 68257,
-  '6726876327040344576': 170868,
-  '6910418142353215104': 200497,
-};
-
-describe.skipIf(!isReadable(LABEL_FLIPS))('the records the rule moves', () => {
-  it('are these ten', () => {
-    const moved = readArtifact(LABEL_FLIPS).filter((f) => f.disposition === 'close-pair' && f.field === 'hd');
-    expect(Object.fromEntries(moved.map((f) => [f.sourceId, Number(f.applied)]))).toEqual(RULE_MOVED);
+describe.skipIf(!isReadable(LABEL_FLIPS) || !isReadable(BSC5) || !SPLIT_INPUTS.every(lfsContentReadable))('the records the rule moves', () => {
+  it('ship an HD the TYC witnesses back, with the HR V/50 pairs with it', () => {
+    const moved = new Map(readArtifact(LABEL_FLIPS)
+      .filter((f) => f.disposition === 'close-pair' && f.field === 'hd').map((f) => [f.sourceId, Number(f.applied)]));
+    const hrOf = new Map(BSC5.read().map((r) => [r.hd, r.hr]));
+    const w = readWitnesses();
+    const shipped = [...artifactRows(MEMBERSHIP_MANIFEST)].filter((r) => r.gaiaSourceId !== null && moved.has(r.gaiaSourceId));
+    expect(shipped).toHaveLength(moved.size);
+    for (const row of shipped) {
+      expect(row.hd, row.tyc!).toBe(moved.get(row.gaiaSourceId!));
+      expect(row.hr, row.tyc!).toBe(hrOf.get(row.hd!) ?? null);
+      expect(closePairHdVerdict(row, w), row.tyc!).toEqual({ kind: 'uncontested' });
+    }
   });
 });

@@ -242,8 +242,9 @@ split, over the committed tables, so a re-pull that moves a row fails the suite
 rather than ageing this section.
 
 **A moved record leaves that partition**, since it ships the HD both TYC
-witnesses name. So the same test pins the records the label merge moves, off
-`label_flips.tsv`, and holds any move left over to exactly the ones
+witnesses name. So the same test checks each record the label merge moves
+(`label_flips.tsv`) on the manifest: the HD uncontested, the HR the one V/50
+pairs with it. It holds any move left over to exactly the ones
 `classic_id_overrides.tsv` holds. What a move costs the search index is
 [What a freed number costs](../classic-ids/label-merge/README.md#what-a-freed-number-costs).
 Each moved record's spectral type, keyed on its Gaia source and so independent

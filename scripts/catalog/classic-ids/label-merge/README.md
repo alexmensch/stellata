@@ -216,8 +216,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   keeps its HD, and the test below pins that none is in that state.
 - **A curated `hd` row outranks it**: an empty value is a hold.
 
-The records it moves and the move held are pinned in
-`../../simbad/simbad-tyc-hd-parse.test.ts`.
+`label_flips.tsv` lists the records it moves.
+`../../simbad/simbad-tyc-hd-parse.test.ts` checks each against the witnesses and
+V/50, and pins the move held.
 
 ## Curated overrides, and what does NOT belong in them
 
