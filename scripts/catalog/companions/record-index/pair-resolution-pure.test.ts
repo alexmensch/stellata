@@ -41,6 +41,12 @@ describe('resolvePairs', () => {
     expect(resolved.map((r) => r.rendered.primary)).toEqual([B, B, A]);
   });
 
+  it('leaves an inner primary that has a record of its own on it', () => {
+    const BA = 500000;
+    const withBa = { ...castor, bySynth: { ...castor.bySynth, 'synth-07346+3153-Ba': BA } };
+    expect(resolvePairs([ab, baBb], withBa)[1].rendered).toEqual({ primary: BA, secondary: BB });
+  });
+
   it('re-homes onto nothing when the parent slot does not resolve', () => {
     const unresolvedB = pair('07346+3153-AB', { primaryGaia: '10', secondaryGaia: null });
     const [, inner] = resolvePairs([unresolvedB, baBb], { ...castor, bySynth: {} });

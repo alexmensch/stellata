@@ -26,12 +26,13 @@ function resolveEnd(
 function reHomeInnerPrimaries(
   pairs: readonly MultiplesPair[],
   own: readonly PairEnds[],
+  { bySynth }: CatalogRowIndexMap,
 ): PairEnds[] {
   const parents = assignParentRelations(pairs);
   const primary = own.map((e) => e.primary);
   for (const i of topologicalWalkOrder(parents)) {
     const parentI = parents[i];
-    if (parentI === NO_PARENT) continue;
+    if (parentI === NO_PARENT || bySynth[composeSyntheticId(pairs[i].systemId, pairs[i].primaryComp)] !== undefined) continue;
     const parentTok = parentComponentToken(pairs[i].primaryComp);
     const pp = pairs[parentI];
     let slot: number | null;
@@ -51,7 +52,7 @@ export function resolvePairs(
     primary: resolveEnd(p.systemId, p.primaryGaia, p.primaryHip, p.primaryComp, map),
     secondary: resolveEnd(p.systemId, p.secondaryGaia, p.secondaryHip, p.secondaryComp, map),
   }));
-  const rendered = reHomeInnerPrimaries(pairs, own);
+  const rendered = reHomeInnerPrimaries(pairs, own, map);
   return pairs.map((pair, i) => ({ pair, own: own[i], rendered: rendered[i] }));
 }
 
