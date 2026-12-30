@@ -1,9 +1,12 @@
-tyc	hd	authority
+tyc	hd	authority	printed
 # The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
 # TYC -> HD pull gives it the other entry's. Every reader of either catalogue
 # sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
-# `authority` names who settles the HD, and crossed-hd-pure.test.ts checks
-# each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
+# `authority` names who settles the HD, `printed` the value it rests on where
+# that is a number's own printed record, and crossed-hd-pure.test.ts checks
+# each row against it: `hd_magnitude` (the HD catalogue's V for the number),
+# `v50_colour` (V/50's B-V) and `hd_spectral_type` (the HD catalogue's type)
+# order the pair's entries as Tycho-2's VT or BT-VT does; `simbad` (SIMBAD's TYC -> HD pull names it) or
 # `bsc5_wgsn` (the entry HIP2's position puts the pair's HIP on carries the
 # HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
 # the other). The loaders hard-fail on a set that is not a permutation of
@@ -37,20 +40,11 @@ tyc	hd	authority
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
 #   1066-3553-2), never on IV/25's.
 #
-#   Six pairs whose HDs IV/25 crosses, by what the HD catalogue (III/135A) and
-#   V/50 record of each number against each entry's Tycho-2 VT and BT-VT:
-#     mu Cyg (HD 206826 / 206827). HD prints V 4.73 and 6.08; 2201-2078-1 is
-#     VT 4.75, 2201-2078-2 6.18.
-#     HD 4083 / 4082. HD prints V 8.1 and 8.5; 8466-1343-1 is VT 8.51,
-#     8466-1344-1 8.86.
-#     eps2 Lyr (HD 173607 / 173608). HD prints V 5.14 and 5.37; 3122-3439-1 is
-#     VT 5.25 and Gaia G 5.22, 3122-3439-2 5.38 and 5.40.
-#     55 Eri (HD 30020 / 30021). V/50 prints B-V 0.39 and 0.92; 5321-2146-1 is
-#     BT-VT 0.47, 5321-2147-1 1.00.
-#     HD 166479 / 166480. HD types them F2 and A0; 1567-2517-1 is BT-VT 1.29,
-#     1567-2517-2 0.06.
-#     HD 82072 / 82073. HD types them F5 and A3; 4885-486-1 is BT-VT 1.06,
-#     4885-486-2 0.12.
+#   mu Cyg (HD 206826 / 206827), HD 4083 / 4082, eps2 Lyr (HD 173607 /
+#   173608), 55 Eri (HD 30020 / 30021), HD 166479 / 166480 and HD 82072 /
+#   82073: IV/25 crosses each pair, by the `printed` values (HD catalogue
+#   III/135A from GAVO's copy, V/50 from HEASARC's, both read 2026-12-30).
+#   eps2 Lyr is the closest: 0.14 apart in VT, 0.18 in Gaia G.
 #
 #   HD 336196 (Ross 709, HIP 90265). IV/25 has no row for 2097-1133-1 or for
 #   the HD. The HD extension charts (HEASARC hdec) list HD 336196 at 276.2714
@@ -60,28 +54,28 @@ tyc	hd	authority
 #
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
-7167-716-1	83232	simbad
-7167-1508-1	83231	simbad
-9191-1378-1	62154	simbad
-9191-1378-2	62153	simbad
-1209-1833-1	11503	bsc5_wgsn
-1209-1835-1	11502	bsc5_wgsn
-3770-2146-1	48766	simbad
-3770-2146-2	48767	simbad
-1066-3553-1	187260	simbad
-1066-3553-2	187259	simbad
-2772-917-1	224636	simbad
-2772-1532-1	224635	simbad
-2201-2078-1	206826	simbad
-2201-2078-2	206827	simbad
-8466-1343-1	4083	simbad
-8466-1344-1	4082	simbad
-3122-3439-1	173607	simbad
-3122-3439-2	173608	simbad
-5321-2146-1	30020	simbad
-5321-2147-1	30021	simbad
-1567-2517-1	166479	simbad
-1567-2517-2	166480	simbad
-4885-486-1	82072	simbad
-4885-486-2	82073	simbad
-2097-1133-1	336196	hd_extension
+7167-716-1	83232	simbad	
+7167-1508-1	83231	simbad	
+9191-1378-1	62154	simbad	
+9191-1378-2	62153	simbad	
+1209-1833-1	11503	bsc5_wgsn	
+1209-1835-1	11502	bsc5_wgsn	
+3770-2146-1	48766	simbad	
+3770-2146-2	48767	simbad	
+1066-3553-1	187260	simbad	
+1066-3553-2	187259	simbad	
+2772-917-1	224636	simbad	
+2772-1532-1	224635	simbad	
+2201-2078-1	206826	hd_magnitude	4.73
+2201-2078-2	206827	hd_magnitude	6.08
+8466-1343-1	4083	hd_magnitude	8.1
+8466-1344-1	4082	hd_magnitude	8.5
+3122-3439-1	173607	hd_magnitude	5.14
+3122-3439-2	173608	hd_magnitude	5.37
+5321-2146-1	30020	v50_colour	0.39
+5321-2147-1	30021	v50_colour	0.92
+1567-2517-1	166479	hd_spectral_type	F2
+1567-2517-2	166480	hd_spectral_type	A0
+4885-486-1	82072	hd_spectral_type	F5
+4885-486-2	82073	hd_spectral_type	A3
+2097-1133-1	336196	hd_extension	276.2714 24.6459 1895.5

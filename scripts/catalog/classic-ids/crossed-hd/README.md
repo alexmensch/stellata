@@ -40,12 +40,14 @@ loader fails where it prints either. Such a row says so (`statedBy`), so its
 lineage key, its origin key and the manifest's `routes` name the corrections
 file (`tyc2-hd-corrections:<tyc>`, `hd:hd_extension`), and the IV/25 counts
 leave it out. `crossed-hd-pure.test.ts` checks every
-row against its authority — `simbad`: SIMBAD's pull names the HD;
+row against its authority — `hd_magnitude`, `v50_colour` and
+`hd_spectral_type`: the values the HD catalogue or V/50 prints for the pair's
+two numbers (`printed`) order the entries as Tycho-2's `VT` or `BT − VT` does,
+by at least the test's margin; `simbad`: SIMBAD's pull names the HD;
 `bsc5_wgsn`: the entry HIP2's position puts the pair's HIP on carries the HD
 V/50 pairs with the HR the IAU WGSN gives that HIP, and its partner the
-other; `hd_extension`: the HD extension charts' own position for the number
-falls on the star (stated in the file), and SIMBAD's pull names the HD — and
-that every row corrects at least one catalogue.
+other; `hd_extension`: the entry's own Tycho-2 motion carries it onto the position
+and epoch the HD extension charts print — and that every row corrects at least one catalogue.
 
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
 decides** ([Testing a proposed identifier rule](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).

@@ -8,28 +8,32 @@ import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids-parse';
 
 /** Who settles a Tycho-2 entry's HD. Meanings: README.md#crossed-hd-numbers. */
-export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_extension'] as const;
+export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_extension'] as const;
 export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
+/** The authorities that rest on a value the issuing catalogue prints for the number, stated in `printed`. */
+const PRINTED_AUTHORITIES: readonly TycHdAuthority[] = ['hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_extension'];
 
 /** One curated statement of the HD a Tycho-2 entry carries. See README.md#crossed-hd-numbers. */
 export interface Tyc2HdCorrection {
   tyc: string;
   hd: number;
   authority: TycHdAuthority;
+  printed: string | null;
 }
 
 export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdCorrection[] {
   const out: Tyc2HdCorrection[] = [];
   const seen = new Set<string>();
-  for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'authority'] as const, comments: true }, text)) {
+  for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'authority', 'printed'] as const, comments: true }, text)) {
     const tyc = row.requiredText('tyc');
     if (seen.has(tyc)) row.fail(`states TYC ${tyc}'s HD twice`);
     seen.add(tyc);
-    out.push({
-      tyc,
-      hd: row.int('hd') ?? row.fail('no hd'),
-      authority: row.oneOf('authority', TYC_HD_AUTHORITIES),
-    });
+    const authority = row.oneOf('authority', TYC_HD_AUTHORITIES);
+    const printed = row.text('printed');
+    if (PRINTED_AUTHORITIES.includes(authority) !== (printed !== null)) {
+      row.fail(`TYC ${tyc}: ${authority} ${printed === null ? 'states no printed value' : 'rests on no printed value'}`);
+    }
+    out.push({ tyc, hd: row.int('hd') ?? row.fail('no hd'), authority, printed });
   }
   return out;
 }
