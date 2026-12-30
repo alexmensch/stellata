@@ -20,7 +20,9 @@ import { cns5Gl } from '../additions/addition-items-pure';
 import { hdNumbers, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse';
 import type { PairReviewReason } from '../ledger-rows-pure';
 import type { PairDisposition, PairDispositionBasis } from '../pair-review-dispositions-pure';
-import type { DiffersDispositionBasis, DiffersDispositions } from './differs-dispositions-pure';
+import {
+  DIFFERS_DISPOSED_CELLS, type DiffersDisposedCell, type DiffersDispositionBasis, type DiffersDispositions,
+} from './differs-dispositions-pure';
 
 /** The cells a spine row can leave empty that a primary's link fills. */
 export const DERIVED_ONLY_CELLS = ['hip', 'hd', 'hr', 'gl'] as const satisfies readonly KeyCell[];
@@ -127,9 +129,14 @@ type DiffersOf<L extends DiffersLink> = {
   /** The value the record ships in the cell; null where a label rule emptied the spine's. */
   readonly ships: string | null;
   readonly derived: readonly string[];
-  readonly verdict: DiffersVerdict<L['to']> | DiffersDisposed;
+  readonly verdict: DiffersVerdict<L['to']> | (L['to'] extends DiffersDisposedCell ? DiffersDisposed : never);
 };
 type Differs = { [K in DiffersLink['key']]: DiffersOf<Extract<DiffersLink, { key: K }>> }[DiffersLink['key']];
+export type DisposableLink = Extract<DiffersLink, { to: DiffersDisposedCell }>;
+type DisposableDiffers = Extract<Differs, { link: DisposableLink }>;
+
+export const isDisposableLink = (link: DiffersLink): link is DisposableLink => (DIFFERS_DISPOSED_CELLS as readonly string[]).includes(link.to);
+export const isDisposable = (d: Differs): d is DisposableDiffers => isDisposableLink(d.link);
 
 export type MergeDivergence =
   | Unlinked
@@ -729,15 +736,18 @@ function unlinkedOf(
 }
 
 function differsOf<L extends DiffersLink>(
-  tyc: string, link: L, ships: string | null, derived: readonly string[], shipped: ShippedCells, m: MergeLinks,
+  link: L, ships: string | null, derived: readonly string[], shipped: ShippedCells, m: MergeLinks,
 ): DiffersOf<L> {
-  const byRule: (s: ShippedCells, m: MergeLinks) => DiffersVerdict<L['to']> = DIFFERS_VERDICT[link.to];
-  const verdict = byRule(shipped, m);
-  const disposition = 'queued' in verdict ? m.differsDispositions.of({ tyc, cell: link.to, from: link.from }, ships, derived) : null;
-  return {
-    kind: 'differs', link, ships, derived,
-    verdict: 'queued' in verdict && disposition !== null ? { disposed: disposition.basis, queued: verdict.queued } : verdict,
-  };
+  const verdict: (s: ShippedCells, m: MergeLinks) => DiffersVerdict<L['to']> = DIFFERS_VERDICT[link.to];
+  return { kind: 'differs', link, ships, derived, verdict: verdict(shipped, m) };
+}
+
+/** see README.md#disposing-a-queued-differs-cell */
+function withDisposition(tyc: string, d: DisposableDiffers, m: MergeLinks): DisposableDiffers {
+  if (!('queued' in d.verdict)) return d;
+  const { queued } = d.verdict;
+  const disposition = m.differsDispositions.of({ tyc, cell: d.link.to, from: d.link.from }, d.ships, d.derived);
+  return disposition === null ? d : { ...d, verdict: { disposed: disposition.basis, queued } };
 }
 
 /** see README.md#the-divergence-ledger */
@@ -759,7 +769,8 @@ function differsCells(
     if (row[link.from] === '' || row[link.to] === '') continue;
     const derived = [...new Set(derivedBy[link.key]().map(String))].sort();
     if (derived.length === 0 || derived.some((d) => held.some((h) => confirmsLabel(link.to, d, h)))) continue;
-    out.push(differsOf(row.tyc, link, held[0] ?? null, derived, shipped, m) as Differs);
+    const differs = differsOf(link, held[0] ?? null, derived, shipped, m) as Differs;
+    out.push(isDisposable(differs) ? withDisposition(row.tyc, differs, m) : differs);
   }
   return out;
 }

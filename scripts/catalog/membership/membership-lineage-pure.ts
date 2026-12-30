@@ -31,12 +31,12 @@ import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
 import {
   DERIVED_ONLY_CELLS, DERIVED_ONLY_CONFIRMS_BY_CELL, DERIVED_ONLY_MOVES_BY_CELL, DIFFERS_LINKS, DIFFERS_SETTLEMENTS_BY_CELL,
-  UNLINKED_SETTLEMENTS_BY_CELL,
-  type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement,
+  isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
+  type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
   type MergeDivergence,
   PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
-import { DIFFERS_DISPOSED_CELLS, type DiffersDispositionBasis, type DiffersDisposedCell } from './merge-derivation/differs-dispositions-pure';
+import type { DiffersDispositionBasis } from './merge-derivation/differs-dispositions-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
 import {
@@ -413,13 +413,9 @@ const differsPrefix = (l: DiffersLink): string =>
   `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values naming none the record answers to after the label merge, outside the pair rule`;
 
 type DiffersQueuedBranch =`${DiffersBranch}.queued`;
-type DisposedDiffersLink = Extract<DiffersLink, { to: DiffersDisposedCell }>;
-const DISPOSED_DIFFERS_LINKS = DIFFERS_LINKS.filter(
-  (l): l is DisposedDiffersLink => (DIFFERS_DISPOSED_CELLS as readonly string[]).includes(l.to),
-);
-type DiffersDisposedBranch = `${DiffersBranchOf<DisposedDiffersLink>}.${'disposed' | 'undecided'}`;
-const differsDisposedBranch = (l: DiffersLink, basis: DiffersDispositionBasis): DiffersDisposedBranch =>
-  `${differsBranch(l)}.${basis === 'undecided' ? 'undecided' : 'disposed'}` as DiffersDisposedBranch;
+const differsDisposedBranch = (l: DisposableLink, basis: DiffersDispositionBasis) =>
+  `merge.differs.${l.to}.${l.from}.${basis === 'undecided' ? 'undecided' : 'disposed'}` as const;
+type DiffersDisposedBranch = ReturnType<typeof differsDisposedBranch>;
 
 const differsQueuedBranch = (l: DiffersLink): DiffersQueuedBranch => `${differsBranch(l)}.queued`;
 
@@ -570,7 +566,7 @@ const MERGE_BRANCHES: readonly {
     branch: differsQueuedBranch(l), of: 'differs' as const, ledger: 'differs' as const,
     description: `${differsPrefix(l)}, and no rule settles the cell: it is queued for review and the shipped value stands.`,
   })),
-  ...DISPOSED_DIFFERS_LINKS.flatMap((l) => [
+  ...DIFFERS_LINKS.filter(isDisposableLink).flatMap((l) => [
     {
       branch: differsDisposedBranch(l, 'issuer_record'), of: 'differs' as const, ledger: null,
       description: `${differsPrefix(l)}, no rule settles the cell, and a disposition cites the issuing catalogue's own record of the shipped value's star: the shipped value stands.`,
@@ -1147,7 +1143,7 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       if ('settled' in d.verdict) {
         return row(key, differsSettledBranch(d.link, d.verdict.settled), { ...params, evidence });
       }
-      if ('disposed' in d.verdict) {
+      if (isDisposable(d) && 'disposed' in d.verdict) {
         return row(key, differsDisposedBranch(d.link, d.verdict.disposed), { ...params, evidence: `${evidence}; ${d.verdict.disposed}, ${d.verdict.queued}` });
       }
       return row(key, differsQueuedBranch(d.link), { ...params, evidence: `${evidence}; ${d.verdict.queued}` });
