@@ -120,7 +120,7 @@ One Gaia source, one record; one star's light, one drawn point.
 - **Folds in:** none retires. `naming-duplicates.tsv` is a label finding, so it
   belongs to rule 3. The overlap gate
   ([Overlap gate](../../overlap/README.md#overlap-gate),
-  <!-- count:build-catalog/overlap.inside -->24<!-- /count --> named pairs)
+  <!-- count:build-catalog/overlap.inside -->5<!-- /count --> named pairs)
   stays as the overlap stage's tripwire. It counts stars drawn inside one
   another, which is a different fact: any of its pairs that is one star twice
   is also a row here. `validate:record-parity`'s "a SID two records carry"
@@ -202,7 +202,12 @@ listing moves it to a secondary.
     passes: the baked offset against R at `sep_pa_epoch_jd`, float32 only.
     A collocated bake counts, whatever its tier (`orbit.collocated`); any other Tier-2 pair, whose
     direction is a convention, is judged on its distance from the primary
-    alone (`orbit.distance`).
+    alone (`orbit.distance`). R itself is then held to the pair's WDS measure
+    (`orbit.wds`), wherever the companion is drawn: a Tier-1 orbit whose offset
+    on the sky at the WDS epoch lies further from the printed ρ and θ than half
+    a printed step of each (`WDS_SUMM_RHO_STEP_ARCSEC`,
+    `WDS_SUMM_THETA_STEP_DEG`). A companion placed by its orbit agrees with that
+    orbit by construction, so this check is the one that can fault the orbit.
   - **WDS pairs**, every other pair `build/catalog-pair-ends.json` draws
     both ends of, positions moved by their own velocities to the WDS epoch.
     On the sky (`wds.sky`): half the summary's printed ρ step
@@ -219,7 +224,7 @@ listing moves it to a secondary.
     (`wds.depth-unmeasured`). A pair-end record the file lacks throws.
 - **Reads:** `catalog.bin` positions and velocities, `binaries.bin`
   relations and elements, `build/catalog-pair-ends.json`, `multiples.tsv`
-  separations and epochs, `build/own-distance-errors.tsv`.
+  separations, position angles and epochs, `build/own-distance-errors.tsv`.
 - **Folds in:** nothing retires. The overlap gate's named pairs
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at
@@ -228,10 +233,12 @@ listing moves it to a secondary.
   their stated separation (`HELD_PAIRS`).
 - **What the rows are.** Promotion [places a companion](../../companions/placement/README.md#position)
   by its own fit, else off its pair's primary by the orbit or the WDS
-  separation, so nearly every row has a secondary with a measured place of its own: an
-  `orbit.offset` row is an orbit and a position fit that disagree, in depth
-  where the fit has none, and a `wds.sky` row a WDS separation the two
-  positions do not reproduce.
+  separation. An `orbit.offset` row is an orbit that disagrees with the
+  secondary's position fit, in depth where the fit has none, or with the WDS
+  separation that [outranked it](../../companions/placement/README.md#an-orbit-against-a-wds-separation);
+  a `wds.sky` row is a WDS separation the two positions do not reproduce; and an
+  `orbit.wds` row is an orbit WDS contradicts: attached to the wrong pair,
+  turned by 180°, or finer than WDS prints.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 
