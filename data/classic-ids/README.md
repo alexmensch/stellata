@@ -56,14 +56,9 @@ label_flips.tsv                    Pipeline-derived, and by
                                    the derived-only fills and moves applied
                                    after the merge are lineage rows instead
                                    (/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell).
-classic_id_overrides.tsv           Hand-curated. 5 rows; the escape
+classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
-                                   One holds a record out of the
-                                   close-pair rule
-                                   (/scripts/catalog/classic-ids/label-merge/README.md#the-close-pair-rule),
-                                   three are CNS5 renumberings no overlay
-                                   entry reaches.
 ```
 
 ## Provenance
