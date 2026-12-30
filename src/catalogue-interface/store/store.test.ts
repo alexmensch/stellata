@@ -3,12 +3,13 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { type Kind, KINDS } from '../schema/kinds';
 import { PUBLISHED_TABLES } from '../schema/published-tables';
 import { INTERFACE_VERSION, parseVersion } from '../schema/version-pure';
 import { group, integer, nullable, real, type Table, tag, text } from '../table-model/declare-pure';
 import { contentHash, dumpLines, fileContentHash, schemaHash } from './canonical-dump';
 import { type Catalogue, openCatalogue, StoreRefusedError } from './open-catalogue';
-import { openTables } from './open-tables';
+import { openTables, selectInKeyOrder } from './open-tables';
 import { type FixtureRows, MEASURED_LIGHT, SAMPLE_ROWS, starRow, withFolder, writeStore, writeTables } from './store-fixture';
 
 type Rows = typeof SAMPLE_ROWS;
@@ -164,16 +165,24 @@ describe('scan', () => {
   });
 });
 
-describe('a query by SID or identifier', () => {
-  it('reads an index, never the table', () => {
+describe('every lookup an object is assembled from', () => {
+  const LOOKUPS: readonly [keyof typeof PUBLISHED_TABLES, readonly string[]][] = [
+    ['objects', ['sid']],
+    ...KINDS.map((kind): [Kind, string[]] => [kind, ['sid']]),
+    ['star_shared_velocity', ['sid']],
+    ['identifiers', ['sid']],
+    ['identifiers', ['namespace', 'value']],
+    ['relations', ['a_sid']],
+    ['relations', ['b_sid']],
+    ['pair_orbit', ['relation_id']],
+  ];
+
+  it.each(LOOKUPS)('reads an index of %s by %j, never the table', (name, by) => {
     withStore(SAMPLE_ROWS, (_, path) => {
       const db = new DatabaseSync(path, { readOnly: true });
-      const plan = (sql: string) => db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all().map((r) => r.detail).join('; ');
-      expect(plan('SELECT * FROM objects WHERE sid = 1')).toMatch(/^SEARCH/);
-      expect(plan("SELECT * FROM identifiers WHERE namespace = 'hd' AND value = '1'")).toMatch(/^SEARCH/);
-      expect(plan('SELECT * FROM identifiers WHERE sid = 1')).toMatch(/^SEARCH/);
-      expect(plan('SELECT * FROM relations WHERE b_sid = 1')).toMatch(/^SEARCH/);
+      const plan = db.prepare(`EXPLAIN QUERY PLAN ${selectInKeyOrder(PUBLISHED_TABLES[name], by, by)}`).all(...by.map(() => 1));
       db.close();
+      expect(plan[0].detail).toMatch(/^SEARCH/);
     });
   });
 });

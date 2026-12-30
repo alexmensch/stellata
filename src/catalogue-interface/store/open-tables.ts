@@ -23,18 +23,19 @@ export function openReadOnly(path: string): DatabaseSync {
   }
 }
 
-export const selectInKeyOrder = (table: Table, columns: readonly string[], where = ''): string =>
-  `SELECT ${quoteNames(columns)} FROM ${quoteName(table.name)}${where} ORDER BY ${quoteNames(table.primaryKey)}`;
+/** The rows equal on each of `by`, all of them when there is none. */
+export function selectInKeyOrder(table: Table, columns: readonly string[], by: readonly string[] = []): string {
+  const where = by.length === 0 ? '' : ` WHERE ${by.map((c) => `${quoteName(c)} = ?`).join(' AND ')}`;
+  return `SELECT ${quoteNames(columns)} FROM ${quoteName(table.name)}${where} ORDER BY ${quoteNames(table.primaryKey)}`;
+}
 
 export function openTables<const Ts extends Tables>(path: string, tables: Ts): OpenTables<Ts> {
   const db = openReadOnly(path);
   const codecs = new Map<string, RowCodec<Table>>(Object.entries(tables).map(([name, t]) => [name, rowCodec(t)]));
   const finds = new Map<string, StatementSync>();
 
-  const select = (name: string, by: readonly string[]): StatementSync => {
-    const where = by.length === 0 ? '' : ` WHERE ${by.map((c) => `${quoteName(c)} = ?`).join(' AND ')}`;
-    return db.prepare(selectInKeyOrder(tables[name], codecs.get(name)!.columns, where), { returnArrays: true });
-  };
+  const select = (name: string, by: readonly string[]): StatementSync =>
+    db.prepare(selectInKeyOrder(tables[name], codecs.get(name)!.columns, by), { returnArrays: true });
   const decode = (name: string, row: unknown) => codecs.get(name)!.decode(row as StoredValue[]) as Row<Ts[string]>;
 
   return {
