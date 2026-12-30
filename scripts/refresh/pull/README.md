@@ -168,24 +168,25 @@ Bailer-Jones declare it. Only a pull of a `FixedArchive` compiles with it, and
 asked that has no row (`none`) and, where the table also holds rows no id asked
 for (a deep-population pull's magnitude leg, `selection`), each id that has one
 (`row`). Every other row answered an id. So the two files tell an id with no row
-from one never asked, and a removed id's row from a selected one. The file is a
-function of the request and the table alone, so a full pull writes the same one,
-and it is hashed in the record like any output.
+from one never asked, and a removed id's row from a selected one. The file
+depends on the request and on what the archive answers each phase, never on
+which run asked, so a full pull writes the same one, and it is hashed in the
+record like any output.
 
-`incrementalAsk` is where the reuse happens: the selection phase answers with its held
-rows, and the request phase with the held rows of the ids still requested plus
+`incrementalAsk` is where the reuse happens: the selection phase answers with
+its held rows, and the request phase with the held rows of the ids still requested plus
 the archive's for the rest. `run`, the sort and every gate see the whole table
 and cannot tell which rows were held. A held cell is the written, rounded text;
 writing it again gives the same text, and a spot row's tolerance is no finer than
-its column's rounding; `incremental-pulls.test.ts` holds both over
-the committed table of every pull that declares an `asked` output, off its
+its column's rounding; `incremental-pulls.test.ts` holds both over the committed
+table of every pull that declares an `asked` output, off its
 entry's exported `pull`.
 
 **`record.ts` decides whether the last run may be reused** (`reusableServices`,
 `../../pipeline/freshness.ts`), and grants it through `../../util/answered-by.ts`.
 It does only for a pull whose describe says `incremental` (beside the query, so
-no record's hash covers it), and only where the record's query hash, release and output hashes all still
-hold, every service it names is still a mirror, and it names one. So a changed
+no record's hash covers it), and only where the record's query hash, release
+and output hashes all still hold, every service it names is still a mirror, and it names one. So a changed
 column, `WHERE`, rounding, order, release or table name asks for everything, as
 does a script run directly. The pull reports the record's services as it reuses
 their rows, so `answeredBy` names every mirror behind the file, held rows
