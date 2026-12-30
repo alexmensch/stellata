@@ -36,6 +36,7 @@ import {
   type MergeDivergence,
   PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
+import { DIFFERS_DISPOSED_CELLS, type DiffersDispositionBasis, type DiffersDisposedCell } from './merge-derivation/differs-dispositions-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
 import {
@@ -411,6 +412,14 @@ const differsPrefix = (l: DiffersLink): string =>
   `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values naming none the record answers to after the label merge, outside the pair rule`;
 
 type DiffersQueuedBranch =`${DiffersBranch}.queued`;
+type DisposedDiffersLink = Extract<DiffersLink, { to: DiffersDisposedCell }>;
+const DISPOSED_DIFFERS_LINKS = DIFFERS_LINKS.filter(
+  (l): l is DisposedDiffersLink => (DIFFERS_DISPOSED_CELLS as readonly string[]).includes(l.to),
+);
+type DiffersDisposedBranch = `${DiffersBranchOf<DisposedDiffersLink>}.${'disposed' | 'undecided'}`;
+const differsDisposedBranch = (l: DiffersLink, basis: DiffersDispositionBasis): DiffersDisposedBranch =>
+  `${differsBranch(l)}.${basis === 'undecided' ? 'undecided' : 'disposed'}` as DiffersDisposedBranch;
+
 const differsQueuedBranch = (l: DiffersLink): DiffersQueuedBranch => `${differsBranch(l)}.queued`;
 
 const UNLINKED_DESCRIPTION = 'Neither the primaries\' own cross-references nor the Gaia and SIMBAD witnesses connect every identifier the spine row carries; only AT-HYG associates them.';
@@ -436,7 +445,7 @@ type MergeBranch =
   | PairDisposedBranch
   | 'merge.pair.hip2.confirmed' | 'merge.pair.hip2.moves' | 'merge.pair.hip2.moves-record'
   | UnlinkedQueuedBranch | UnlinkedSettledBranch
-  | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch;
+  | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch | DiffersDisposedBranch;
 
 const PAIR_DISPOSED_BRANCHES = {
   unnamed: {
@@ -560,6 +569,16 @@ const MERGE_BRANCHES: readonly {
     branch: differsQueuedBranch(l), of: 'differs' as const, ledger: 'differs' as const,
     description: `${differsPrefix(l)}, and no rule settles the cell: it is queued for review and the shipped value stands.`,
   })),
+  ...DISPOSED_DIFFERS_LINKS.flatMap((l) => [
+    {
+      branch: differsDisposedBranch(l, 'issuer_record'), of: 'differs' as const, ledger: null,
+      description: `${differsPrefix(l)}, no rule settles the cell, and a disposition cites the issuing catalogue's own record of the shipped value's star: the shipped value stands.`,
+    },
+    {
+      branch: differsDisposedBranch(l, 'undecided'), of: 'differs' as const, ledger: 'differs' as const,
+      description: `${differsPrefix(l)}, no rule settles the cell, and a disposition records that no measurement does either: the shipped value stands until one does.`,
+    },
+  ]),
   ...DIFFERS_LINKS.flatMap((l) => (DIFFERS_SETTLEMENTS_BY_CELL[l.to] as readonly DiffersSettlement[]).map((s) => ({
     branch: differsSettledBranch(l, s), of: 'differs' as const, ledger: null,
     description: `${differsPrefix(l)}, and ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: the shipped value stands.`,
@@ -582,6 +601,8 @@ const MERGE_ADDED: Readonly<Record<MergeBranch, IsoDate>> = {
   'merge.derived-only.hr.queued': '2026-12-09', 'merge.derived-only.hr.shipped': '2026-12-09', 'merge.differs.gl.hd.cns5-source': '2026-11-16',
   'merge.differs.gl.hd.queued': '2026-11-16', 'merge.differs.gl.hip.cns5-source': '2026-11-16', 'merge.differs.gl.hip.queued': '2026-11-16',
   'merge.differs.hd.hip.close-pair-refuse': '2026-11-16', 'merge.differs.hd.hip.close-pair-uncontested': '2026-11-16',
+  'merge.differs.hd.hip.disposed': '2026-12-30', 'merge.differs.hd.hip.undecided': '2026-12-30',
+  'merge.differs.hd.tyc.disposed': '2026-12-30', 'merge.differs.hd.tyc.undecided': '2026-12-30',
   'merge.differs.hd.hip.queued': '2026-11-16', 'merge.differs.hd.tyc.close-pair-refuse': '2026-11-16',
   'merge.differs.hd.tyc.close-pair-uncontested': '2026-11-16', 'merge.differs.hd.tyc.queued': '2026-11-16',
   'merge.differs.hip.tyc.queued': '2026-11-16', 'merge.differs.hr.hd.queued': '2026-11-16', 'merge.differs.hr.hd.v50-pair': '2026-11-16',
@@ -1122,6 +1143,9 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       const params = { cells: d.link.to, derived: d.derived.join('|') };
       if ('settled' in d.verdict) {
         return row(key, differsSettledBranch(d.link, d.verdict.settled), { ...params, evidence });
+      }
+      if ('disposed' in d.verdict) {
+        return row(key, differsDisposedBranch(d.link, d.verdict.disposed), { ...params, evidence: `${evidence}; ${d.verdict.disposed}, ${d.verdict.queued}` });
       }
       return row(key, differsQueuedBranch(d.link), { ...params, evidence: `${evidence}; ${d.verdict.queued}` });
     }

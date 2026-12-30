@@ -23,6 +23,7 @@ import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
+import type { DiffersDispositions } from './merge-derivation/differs-dispositions-pure';
 import { requireWitnessedKeeps, type PairDisposition } from './pair-review-dispositions-pure';
 import type { MagnitudeTermSelection } from './magnitude-term/magnitude-term-pure';
 import {
@@ -72,6 +73,8 @@ export interface MembershipInput {
   simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
   /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/README.md#disposing-a-queued-pair). */
   pairDispositions: ReadonlyMap<number, PairDisposition>;
+  /** The committed dispositions of the queued differs cells (merge-derivation/README.md#disposing-a-queued-differs-cell). */
+  differsDispositions: DiffersDispositions;
   /** `magnitude-term/README.md#the-union-dedupes-on-the-derived-binding`. */
   magnitudeTerm: MagnitudeTermSelection | null;
   /** Whether the pulled astrometry gives this source a parallax — what decides
@@ -145,6 +148,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     ...pairLinks,
     holders: shippedHolders(merged.rows),
     closePairWitnesses,
+    differsDispositions: input.differsDispositions,
     positional: {
       v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
@@ -160,9 +164,15 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     }
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);
-  const merge: KeyedOutcome[] = kept.flatMap((row, i) => mergeDivergences(
+  const divergences = kept.map((row, i) => mergeDivergences(
     row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
-  ).map((divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } })));
+  ));
+  input.differsDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => divergences[i].flatMap(
+    (d) => (d.kind === 'differs' && 'disposed' in d.verdict ? [{ tyc, cell: d.link.to }] : []),
+  )));
+  const merge: KeyedOutcome[] = divergences.flatMap((ds, i) => ds.map(
+    (divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } }),
+  ));
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
     tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,

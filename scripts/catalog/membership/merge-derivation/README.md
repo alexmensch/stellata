@@ -32,6 +32,11 @@ scripts/catalog/membership/merge-derivation/
                              each value), derivedLabelEdits (the fills
                              and moves as per-cell edits) and
                              applyLabelEdits. Pure.
+  differs-dispositions-pure.ts  The queued differs cells' dispositions:
+    (+ test)                 columns, closed basis set, reader, and
+                             DiffersDispositions, which looks one up and
+                             fails on a stale or unused one. Pure.
+  differs-dispositions-source.ts  DIFFERS_DISPOSITIONS, declared.
 ```
 
 `../membership-manifest-pure.ts` applies the pair rule to the kept spine rows
@@ -319,14 +324,39 @@ did not resolve
 | `gl` | a record's identity is its Gaia binding | `cns5-source` (CNS5's row for the record's own source names the shipped GJ) |
 | `hip` | none | — |
 
-Everything else queues as `merge.differs.<to>.<from>.queued`, the reason as
-the evidence's last field:
+Everything else queues as `merge.differs.<to>.<from>.queued` until a
+disposition takes it ([Disposing a queued differs
+cell](#disposing-a-queued-differs-cell)), the reason as the evidence's last
+field:
 `close-pair-split` (the two TYC witnesses share no HD), `close-pair-unanswered`
 (IV/25 or SIMBAD has no row for the record's TYC, or it has none),
 `close-pair-source-silent`, `close-pair-ambiguous` (the two TYC witnesses share
 several HDs, none the shipped one), `close-pair-move` (all four witnesses name another
 HD, and a row of `classic_id_overrides.tsv` holds the record out of the rule), or
 `no-rule`.
+
+## Disposing a queued differs cell
+
+`data/membership/differs-dispositions.tsv` is hand-written and read by
+`build:membership`, which never writes it: one row per queued `hd` cell, its
+`tyc`, the value the record `ships` and the ones the primary names (`derived`),
+both restated, a `basis` and the `evidence`. Neither basis changes what ships:
+
+- **`issuer_record`** — the catalogue that issued the number puts it on this
+  star, so the primary that differs is wrong. Writes
+  `merge.differs.<to>.<from>.disposed` and no ledger row.
+- **`undecided`** — the issuer's record, position and brightness cannot say
+  which star the number is and the curated listings disagree
+  ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  Writes `merge.differs.<to>.<from>.undecided` and stays in the ledger, a row
+  of the invariants' [rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend)
+  until a measurement settles it.
+
+The build fails on a disposition whose restated values have moved and on one
+that settles no queued cell, so a cell a rule starts to settle drops its row
+here. An HD that belongs on the pair's other star is no disposition: it is a
+correction to the catalogue that crossed it
+([Crossed HD numbers](../../classic-ids/crossed-hd/README.md#crossed-hd-numbers)).
 
 ## Settling a derived-only cell
 

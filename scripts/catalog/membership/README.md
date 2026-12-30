@@ -107,7 +107,7 @@ scripts/catalog/membership/
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
                                   the curated sibling lists,
-                                  both queues' dispositions
+                                  the three queues' dispositions
                                   and SIMBAD's TYC→HD pull, and emits data/membership/ plus the label
                                   merge's queue
                                   (data/classic-ids/label_flips.tsv) and its

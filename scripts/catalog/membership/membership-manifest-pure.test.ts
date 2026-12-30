@@ -31,6 +31,7 @@ import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { DiffersDispositions } from './merge-derivation/differs-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import { derivedOnlyDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
 import {
@@ -247,6 +248,7 @@ const input = {
   corrections: [] as SpineCorrectionRow[],
   simbadTycHd: new Map<string, SimbadTycHdRow>(),
   pairDispositions: new Map(),
+  differsDispositions: new DiffersDispositions(),
   magnitudeTerm: null,
   publishesGaiaParallax: (_sourceId: string) => true,
   keys: ORIGIN_KEYS,
@@ -1106,7 +1108,7 @@ describe('codecs', () => {
       tycho2: new Map([...tables.tycho2, ['4-1-1', tycho2(9, 90)], ['4-2-1', tycho2(9)]]),
     };
     const closePairWitnesses = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
-    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePairWitnesses, positional: { v70a: () => null, tycho2: () => undefined } };
+    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePairWitnesses, differsDispositions: new DiffersDispositions(), positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
     const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
       .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));

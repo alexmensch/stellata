@@ -11,6 +11,7 @@ import type { WitnessVerdict } from '../positional-witness/positional-witness-pu
 import { skyPositionAtEpoch } from '../../../../src/astro-core/equatorial-basis';
 import { TYCHO2_MEAN_EPOCH } from '../../measured-position/source-positions-pure';
 import { tycho2Row } from '../../tycho2-fixture';
+import { DiffersDispositions, type DiffersDisposition } from './differs-dispositions-pure';
 
 function row(cells: Partial<SpineRow>): SpineRow {
   const out = {} as SpineRow;
@@ -53,6 +54,7 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
     cns5BySource: new Map(),
     holders: shippedHolders(spine.map(shippedAsIs)),
     closePairWitnesses: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
+    differsDispositions: new DiffersDispositions(),
     positional: { v70a: () => null, tycho2: () => undefined },
   };
 }
@@ -703,6 +705,17 @@ describe('settling a differs cell', () => {
     expect(at([300], [300], 5)).toEqual([{ queued: 'close-pair-move' }]);
     expect(at([300], [999], 5)).toEqual([{ queued: 'close-pair-split' }]);
     expect(at([300, 301], [300, 301], 5)).toEqual([{ queued: 'close-pair-ambiguous' }]);
+  });
+
+  it('gives a queued HD its disposition, and a cell a rule settles none', () => {
+    const stated: DiffersDisposition = { tyc: '2-2-2', cell: 'hd', ships: '999', derived: ['300'], basis: 'undecided', evidence: 'e' };
+    const at = (iv25: number[], simbad: number[], d: DiffersDisposition = stated) => verdictOf(hdRow, {
+      ...mergeLinks(links({})), closePairWitnesses: closePairWitnesses(iv25, simbad, 5), differsDispositions: new DiffersDispositions([d]),
+    }, 'hd');
+    expect(at([300], [999])).toEqual([{ disposed: 'undecided', queued: 'close-pair-split' }]);
+    expect(at([999], [999])).toEqual([{ settled: 'close-pair-uncontested' }]);
+    expect(() => at([300], [999], { ...stated, ships: '998' })).toThrow(/taken over 998 against 300, but the record ships 999/);
+    expect(() => at([300], [999], { ...stated, derived: ['301'] })).toThrow(/review it again/);
   });
 
   it('settles an HR V/50 pairs with the shipped HD', () => {
