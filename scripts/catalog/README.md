@@ -15,7 +15,8 @@ and nothing else — `data/athyg/` left this build's input set entirely. A row
 the walk defers to a companion ships as the companion promotion mints
 ([Per-row pipeline](parse/README.md#per-row-pipeline)). Classic
 designations arrive already merged, so this build applies no label layer of its
-own. Contract: `docs/catalog-driver.md`; term: `membership/README.md`.
+own. Contract: `docs/catalog-driver.md`; term: `membership/README.md`. What may
+set a limit in any rule here: [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it).
 
 This file owns the **orchestration** — which stage runs when, whose
 mechanism is [Record phases](record/README.md#record-phases) — SID
