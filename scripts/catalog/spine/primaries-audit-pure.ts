@@ -246,14 +246,12 @@ export interface Attestation {
   tyc: 'tycho2' | null;
 }
 
-export type IdentifierCell = 'hd' | 'hr' | 'hip' | 'gl' | 'flam';
+export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl', 'flam'] as const;
+export type IdentifierCell = (typeof IDENTIFIER_CELLS)[number];
 export type ClassicalCell = IdentifierCell | 'bayer' | 'proper';
 export const CLASSICAL_CELLS: readonly ClassicalCell[] = [
   'hd', 'hr', 'hip', 'gl', 'bayer', 'flam', 'proper',
 ];
-export const IDENTIFIER_CELLS: readonly IdentifierCell[] = CLASSICAL_CELLS.filter(
-  (c): c is IdentifierCell => c !== 'bayer' && c !== 'proper',
-);
 
 export interface RowAttestation<C extends ClassicalCell = ClassicalCell> {
   attestation: Pick<Attestation, C | 'tyc'>;
