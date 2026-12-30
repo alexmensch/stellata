@@ -55,8 +55,9 @@ Every PR carries exactly one release level label:
   breaks bookmarks / saved links.
 - **`release:minor`** — new user-visible features (rendering modes,
   overlays, data sources), backward-compatible.
-- **`release:patch`** — bug fixes, copy tweaks, dependency bumps with no
-  user-visible behaviour change.
+- **`release:patch`** — bug fixes, copy tweaks, and updates to a
+  dependency whose code runs in the browser, even with no user-visible
+  behaviour change.
 - **`skip-version-bump`** — no release
   ([the live-app consumer test](#the-live-app-consumer-test)).
 
@@ -78,17 +79,31 @@ level label is on.
 ### The live-app consumer test
 
 At commit time, ask: **does merging this PR change anything the
-deployed site serves by the next push to main?** Yes → a release level.
-No → `skip-version-bump`. No covers docs, CI, `.beads`, repo config, and
-build scripts whose output to the site is unchanged — data-pipeline
-output unused by the current `build-catalog.ts` / `catalog-loader.ts`,
-refresh-script work producing a TSV the build doesn't yet read,
-partial multi-stage rewrites mid-stream.
+deployed site serves by the next push to main?** Yes → a release level,
+except for [a build or development tool update](#dependency-updates) no
+visitor could notice. No → `skip-version-bump`. No covers docs, CI,
+`.beads`, repo config, and build scripts whose output to the site is
+unchanged — data-pipeline output unused by the current
+`build-catalog.ts` / `catalog-loader.ts`, refresh-script work producing
+a TSV the build doesn't yet read, partial multi-stage rewrites
+mid-stream.
 
 "Patch" is not the floor for a code change: pipeline, build-script or
 tooling work whose output is **not yet wired into the live deployed
 app** skips. The release rides the PR that wires new code into its live
 consumer, not the PR that adds it in isolation.
+
+<a id="dependency-updates"></a>**A dependency update is judged by where the
+package's code runs**, not by its section of `package.json`:
+
+| Update | Example | Level |
+| --- | --- | --- |
+| Its code runs in the browser | three.js patch | `release:patch` or higher |
+| Build or development tool, nothing a visitor could notice changes | Vite or vitest patch | `skip-version-bump`, even if the served files differ in bytes |
+| Build or development tool, a visitor could notice the change | Vite update that breaks or fixes a page | the level that change deserves |
+
+A build tool's own helper code in the bundle, such as Vite's module
+preloader, is build output: the tool stays a build tool.
 
 Attach the label at creation (`gh pr create --label release:minor`, or
 `gh pr edit <N> --add-label skip-version-bump`). Under
