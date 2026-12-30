@@ -33,20 +33,20 @@ const GROUP_PARAMS = { components: textParam() };
 
 export const SYSTEM_PLACEMENT_CODES = stageCodes(SYSTEM_PLACEMENT_LINEAGE.stage, {
   placed: withParams(
-    outcomeCode('The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes, inverted, or where only one counts, the distance the catalogue gives that star alone (pc_via).'),
+    outcomeCode('2026-12-28', 'The one distance of a group of components that belong together: the inverse-variance mean of its agreeing parallaxes, inverted, or where only one counts, the distance the catalogue gives that star alone (pc_via).'),
     { ...GROUP_PARAMS, ...PARALLAX_PARAMS, ...DISTANCE_PARAMS },
   ),
   apart: withParams(
-    outcomeCode(`Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
+    outcomeCode('2026-12-28', `Components of a system kept at a distance of their own: their parallax differs from the system's by ${RADIAL_SEPARATION_SIGMA}σ or more, by no more depth than ${REAL_DEPTH_RATIO_MAX} times their separation on the sky.`),
     { ...GROUP_PARAMS, ...PARALLAX_PARAMS, ...DISTANCE_PARAMS },
   ),
-  ...taggedCodes('unplaced.', UNPLACED_REASONS, (reason) => withParams(outcomeCode(`A group of components with no distance: ${UNPLACED_TEXT[reason]}`), GROUP_PARAMS)),
+  ...taggedCodes('unplaced.', UNPLACED_REASONS, { nothing_measured: '2026-12-28', primary_unmeasured: '2026-12-28' }, (added, reason) => withParams(outcomeCode(added, `A group of components with no distance: ${UNPLACED_TEXT[reason]}`), GROUP_PARAMS)),
   'left-out': withParams(
-    refusalCode('A component\'s parallax that disagrees with its group\'s, so it is drawn at the group\'s distance and not at its own.'),
+    refusalCode('2026-12-28', 'A component\'s parallax that disagrees with its group\'s, so it is drawn at the group\'s distance and not at its own.'),
     { ...PARALLAX_PARAMS, group_mas: MAS, group_error_mas: optional(MAS) },
   ),
   unconfirmed: withParams(
-    outcomeCode('A component kept in its system with nothing to check it: it measures no parallax, and only the magnitude backstop kept its pairs.'),
+    outcomeCode('2026-12-28', 'A component kept in its system with nothing to check it: it measures no parallax, and only the magnitude backstop kept its pairs.'),
     {},
   ),
 });

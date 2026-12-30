@@ -76,9 +76,8 @@ A stamp hashes every file the step reads as data or code and every file it write
 step hits on whatever build last made it from the same inputs, whatever
 commit that was, and a file no step reads that way (a workflow, a
 `package.json` script, a README) moves nothing. Build provenance is not an input:
-the release and HEAD that lineage and registry headers record
-(`releaseAt()` in `../util/release-version.ts`, `../util/git-provenance.ts`)
-name the build that made a reused output, not
+the HEAD a lineage header records (`headCommit`, `../util/git-provenance.ts`)
+names the build that made a reused output, not
 the commit that reused it.
 
 **The prefix carries what no stamp records**: the runner OS, the Node and

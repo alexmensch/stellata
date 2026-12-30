@@ -10,8 +10,9 @@ import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
 import {
-  outcomeCode, refusalCode, RETIRED, stageCodes, withParams, LIVE, type CodeDeclaration, type StageCodes, type StageCounts,
+  outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type Retired, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { decimalParam, enumParam, optional, textParam, type ParamDeclarations, type ParamValues } from '../lineage/reason-codes/code-params-pure';
 import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
 import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
@@ -101,18 +102,18 @@ const spineAdmitBranch = (c: PrimariesBindingClass): SpineAdmitBranch => `admit.
 const additionAdmitBranch = (r: AdditionReason, c: AdditionBindingClass): AdditionAdmitBranch => `${ADDITION_BRANCHES[r]}.${CLASS_BRANCHES[c]}`;
 
 function classCodes<P extends string, C extends PrimariesBindingClass>(
-  prefix: P, description: string, classes: readonly C[],
+  prefix: P, added: Readonly<Record<C, IsoDate>>, description: string, classes: readonly C[],
 ): Record<`${P}.${ClassBranch<C>}`, CodeDeclaration<typeof LIVE>> {
   return Object.fromEntries(classes.map(
-    (c) => [`${prefix}.${CLASS_BRANCHES[c]}`, withParams(outcomeCode(`${description} ${CLASS_DESCRIPTIONS[c]}`), {})],
+    (c) => [`${prefix}.${CLASS_BRANCHES[c]}`, withParams(outcomeCode(added[c], `${description} ${CLASS_DESCRIPTIONS[c]}`), {})],
   )) as Record<`${P}.${ClassBranch<C>}`, CodeDeclaration<typeof LIVE>>;
 }
 
 /** The admission code of a floor source bound only where nothing else did, which `position-named` replaces. */
-function retiredPositionCode<P extends string>(prefix: P, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<typeof RETIRED>> {
+function retiredPositionCode<P extends string>(prefix: P, added: IsoDate, description: string): Record<`${P}.position-witnessed`, CodeDeclaration<Retired>> {
   return {
-    [`${prefix}.position-witnessed`]: outcomeCode(`${description} It ships the floor source its HIP's carried position lands on, nothing else binding.`, 'none', RETIRED),
-  } as Record<`${P}.position-witnessed`, CodeDeclaration<typeof RETIRED>>;
+    [`${prefix}.position-witnessed`]: outcomeCode(added, `${description} It ships the floor source its HIP's carried position lands on, nothing else binding.`, 'none', retired('2026-12-29')),
+  } as Record<`${P}.position-witnessed`, CodeDeclaration<Retired>>;
 }
 
 export const QUEUED_BINDING_OUTCOMES = ['contested', 'collision', 'unconfirmed', 'position-disputed'] as const;
@@ -233,12 +234,34 @@ function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
   return `label.${d}.${f}` as LabelBranch;
 }
 
+const RETIRED_LABEL_ADDED: Readonly<Record<LabelDisposition, IsoDate>> = {
+  added: '2026-10-29', 'overlay-wins': '2026-10-29', 'override-spine': '2026-10-29', 'override-value': '2026-10-29', 'suppressed-collision': '2026-10-29',
+  'extra-alias': '2026-10-29', 'extra-sibling-rendered': '2026-10-29', 'extra-dropped': '2026-10-29',
+};
+
 const RETIRED_LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.map(
-  (d) => [`label.${d}`, outcomeCode(LABEL_DESCRIPTIONS[d], 'none', RETIRED)],
-)) as Record<`label.${LabelDisposition}`, CodeDeclaration<typeof RETIRED>>;
+  (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
+)) as Record<`label.${LabelDisposition}`, CodeDeclaration<Retired>>;
+
+const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
+  'label.added.flam': '2026-11-12', 'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
+  'label.added.hr': '2026-11-12', 'label.extra-alias.hd': '2026-11-12', 'label.extra-alias.hr': '2026-11-12',
+  'label.extra-dropped.flam': '2026-11-12', 'label.extra-dropped.gl': '2026-11-12', 'label.extra-dropped.hd': '2026-11-12',
+  'label.extra-dropped.hip': '2026-11-12', 'label.extra-dropped.hr': '2026-11-12', 'label.extra-sibling-rendered.hd': '2026-11-12',
+  'label.extra-sibling-rendered.hr': '2026-11-12', 'label.overlay-wins.flam': '2026-11-12', 'label.overlay-wins.gl': '2026-11-12',
+  'label.overlay-wins.hd': '2026-11-12', 'label.overlay-wins.hip': '2026-11-12', 'label.overlay-wins.hr': '2026-11-12',
+  'label.override-spine.flam': '2026-11-12', 'label.override-spine.gl': '2026-11-12', 'label.override-spine.hd': '2026-11-12',
+  'label.override-spine.hip': '2026-11-12', 'label.override-spine.hr': '2026-11-12', 'label.override-value.flam': '2026-11-12',
+  'label.override-value.gl': '2026-11-12', 'label.override-value.hd': '2026-11-12', 'label.override-value.hip': '2026-11-12',
+  'label.override-value.hr': '2026-11-12', 'label.suppressed-collision.flam': '2026-11-12', 'label.suppressed-collision.gl': '2026-11-12',
+  'label.suppressed-collision.hd': '2026-11-12', 'label.suppressed-collision.hip': '2026-11-12', 'label.suppressed-collision.hr': '2026-11-12',
+};
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
-  (f) => [labelBranch(d, f), outcomeCode(`${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)],
+  (f) => {
+    const branch = labelBranch(d, f);
+    return [branch, outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)];
+  },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
 
 const ADMIT_DESCRIPTIONS = {
@@ -346,8 +369,9 @@ function derivedOnlyVerdictBranch(c: DerivedOnlyCell, v: DerivedOnlyVerdict): De
   if ('moves' in v) return derivedOnlyRuleBranch(c, 'moves', v.moves);
   return derivedOnlyBranch(c, 'queued');
 }
-type DiffersBranch = `merge.differs.${DiffersLink['to']}.${DiffersLink['from']}`;
-const differsBranch = (l: DiffersLink): DiffersBranch => `merge.differs.${l.to}.${l.from}`;
+type DiffersBranchOf<L> = L extends DiffersLink ? `merge.differs.${L['to']}.${L['from']}` : never;
+type DiffersBranch = DiffersBranchOf<DiffersLink>;
+const differsBranch = (l: DiffersLink): DiffersBranch => `merge.differs.${l.to}.${l.from}` as DiffersBranch;
 type DiffersSettledBranch = {
   [K in DiffersLink['key']]: Extract<DiffersLink, { key: K }> extends infer L extends DiffersLink
     ? `merge.differs.${L['to']}.${L['from']}.${DiffersSettlement<L['to']>}` : never;
@@ -535,137 +559,202 @@ export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[
   return MERGE_BRANCHES.filter((d) => d.ledger === kind).map((d) => d.branch);
 }
 
-const MERGE_CODES = Object.fromEntries(
-  MERGE_BRANCHES.map((d) => [d.branch, d.params === undefined ? outcomeCode(d.description) : withParams(outcomeCode(d.description), d.params)]),
-) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
+const MERGE_ADDED: Readonly<Record<MergeBranch, IsoDate>> = {
+  'merge.derived-only.gl.fills.cns5-source': '2026-12-09', 'merge.derived-only.gl.holder.cns5-source': '2026-12-09',
+  'merge.derived-only.gl.moves.cns5-source': '2026-12-09', 'merge.derived-only.gl.queued': '2026-12-09',
+  'merge.derived-only.gl.shipped': '2026-12-09', 'merge.derived-only.hd.fills.close-pair-uncontested': '2026-12-09',
+  'merge.derived-only.hd.holder.close-pair-refuse': '2026-12-09', 'merge.derived-only.hd.holder.close-pair-uncontested': '2026-12-09',
+  'merge.derived-only.hd.queued': '2026-12-09', 'merge.derived-only.hd.shipped': '2026-12-09', 'merge.derived-only.hip.queued': '2026-12-09',
+  'merge.derived-only.hip.shipped': '2026-12-09', 'merge.derived-only.hr.fills.v50-pair': '2026-12-09',
+  'merge.derived-only.hr.holder.v50-pair': '2026-12-09', 'merge.derived-only.hr.moves.v50-pair': '2026-12-09',
+  'merge.derived-only.hr.queued': '2026-12-09', 'merge.derived-only.hr.shipped': '2026-12-09', 'merge.differs.gl.hd.cns5-source': '2026-11-16',
+  'merge.differs.gl.hd.queued': '2026-11-16', 'merge.differs.gl.hip.cns5-source': '2026-11-16', 'merge.differs.gl.hip.queued': '2026-11-16',
+  'merge.differs.hd.hip.close-pair-refuse': '2026-11-16', 'merge.differs.hd.hip.close-pair-uncontested': '2026-11-16',
+  'merge.differs.hd.hip.queued': '2026-11-16', 'merge.differs.hd.tyc.close-pair-refuse': '2026-11-16',
+  'merge.differs.hd.tyc.close-pair-uncontested': '2026-11-16', 'merge.differs.hd.tyc.queued': '2026-11-16',
+  'merge.differs.hip.tyc.queued': '2026-11-16', 'merge.differs.hr.hd.queued': '2026-11-16', 'merge.differs.hr.hd.v50-pair': '2026-11-16',
+  'merge.pair.confirmed': '2026-11-14', 'merge.pair.disposed': '2026-11-16', 'merge.pair.disposed-addition': '2026-12-13',
+  'merge.pair.disposed-named': '2026-12-26', 'merge.pair.disposed-named-addition': '2026-12-26', 'merge.pair.disposed-named-record': '2026-12-26',
+  'merge.pair.disposed-record': '2026-11-16', 'merge.pair.hip2.confirmed': '2026-12-26', 'merge.pair.hip2.moves': '2026-12-26',
+  'merge.pair.hip2.moves-record': '2026-12-26', 'merge.pair.moves': '2026-11-14', 'merge.pair.moves-record': '2026-11-16',
+  'merge.pair.review.gate-refused': '2026-11-16', 'merge.pair.review.no-entry-matches': '2026-11-14',
+  'merge.pair.review.several-match': '2026-11-14', 'merge.pair.review.simbad-refused-move': '2026-11-18',
+  'merge.pair.review.unwitnessed': '2026-11-18', 'merge.unlinked.gl.cns5-source': '2026-11-17', 'merge.unlinked.gl.not-shipped': '2026-11-17',
+  'merge.unlinked.gl.queued': '2026-11-17', 'merge.unlinked.gl.v70a-position': '2026-11-17', 'merge.unlinked.hd.close-pair-refuse': '2026-11-17',
+  'merge.unlinked.hd.close-pair-uncontested': '2026-11-17', 'merge.unlinked.hd.not-shipped': '2026-11-17', 'merge.unlinked.hd.queued': '2026-11-17',
+  'merge.unlinked.hip.not-shipped': '2026-11-17', 'merge.unlinked.hip.queued': '2026-11-17', 'merge.unlinked.hr.not-shipped': '2026-11-17',
+  'merge.unlinked.hr.queued': '2026-11-17', 'merge.unlinked.hr.v50-pair': '2026-11-17', 'merge.unlinked.tyc.entry-relabelled': '2026-12-13',
+  'merge.unlinked.tyc.not-shipped': '2026-11-17', 'merge.unlinked.tyc.queued': '2026-11-17',
+};
+
+const MERGE_CODES = Object.fromEntries(MERGE_BRANCHES.map(({ branch, description, params }) => {
+  const code = outcomeCode(MERGE_ADDED[branch], description);
+  return [branch, params === undefined ? code : withParams(code, params)];
+})) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
+
+const RETIRED_PAIR_POSITION_ADDED: Readonly<Record<keyof typeof PAIR_HIP2_FALLS, IsoDate>> = {
+  confirmed: '2026-11-18', moves: '2026-11-18', 'moves-record': '2026-11-18',
+};
+
+const RETIRED_DERIVED_ONLY_ADDED: Readonly<Record<DerivedOnlyCell, Readonly<Record<'free' | 'held', IsoDate>>>> = {
+  hip: { free: '2026-11-14', held: '2026-11-14' },
+  hd: { free: '2026-11-14', held: '2026-11-14' },
+  hr: { free: '2026-11-14', held: '2026-11-14' },
+  gl: { free: '2026-11-14', held: '2026-11-14' },
+};
 
 const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
   `merge.derived-only.${c}.${h}`,
-  outcomeCode(`A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', RETIRED),
-]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<typeof RETIRED>>;
+  outcomeCode(RETIRED_DERIVED_ONLY_ADDED[c][h], `A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', retired('2026-12-09')),
+]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<Retired>>;
+
+const RETIRED_DIFFERS_ADDED: Readonly<Record<DiffersLink['key'], IsoDate>> = {
+  'hip<tyc': '2026-11-14', 'hd<tyc': '2026-11-14', 'hd<hip': '2026-11-14', 'hr<hd': '2026-11-14', 'gl<hip': '2026-11-14', 'gl<hd': '2026-11-14',
+};
 
 const RETIRED_DIFFERS_CODES = Object.fromEntries(DIFFERS_LINKS.map((l) => [
   differsBranch(l),
-  outcomeCode(`A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', RETIRED),
-])) as Record<DiffersBranch, CodeDeclaration<typeof RETIRED>>;
+  outcomeCode(RETIRED_DIFFERS_ADDED[l.key], `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', retired('2026-11-16')),
+])) as Record<DiffersBranch, CodeDeclaration<Retired>>;
 
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
-  prefix: P, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
+  prefix: P, added: Readonly<Record<O, Readonly<Record<S, IsoDate>>>>, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
 ): Record<`${P}.${O}.${S}`, CodeDeclaration<typeof LIVE>> {
-  return Object.fromEntries(Object.entries<string>(descriptions).flatMap(([outcome, d]) => leads.map(
-    (lead) => [`${prefix}.${outcome}.${lead}`, outcomeCode(`${d} ${LEAD_DESCRIPTIONS[lead]}`)],
+  return Object.fromEntries((Object.entries(descriptions) as [O, string][]).flatMap(([outcome, d]) => leads.map(
+    (lead) => [`${prefix}.${outcome}.${lead}`, outcomeCode(added[outcome][lead], `${d} ${LEAD_DESCRIPTIONS[lead]}`)],
   ))) as Record<`${P}.${O}.${S}`, CodeDeclaration<typeof LIVE>>;
 }
 
 export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
-  'admit.spine': outcomeCode(ADMIT_DESCRIPTIONS.spine, 'none', RETIRED),
-  ...classCodes('admit.spine', ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
-  ...retiredPositionCode('admit.spine', ADMIT_DESCRIPTIONS.spine),
-  fold: outcomeCode('Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
-  'admit.hd-link-gap': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', RETIRED),
-  'admit.hd-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', RETIRED),
-  'admit.hip-omitted': outcomeCode(ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', RETIRED),
-  'admit.cns5-census': outcomeCode(ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', RETIRED),
-  ...classCodes('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hd-link-gap', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
-  ...classCodes('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hd-omitted', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
-  ...classCodes('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.hip-omitted', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
-  ...classCodes('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
-  ...retiredPositionCode('admit.cns5-census', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
-  component: outcomeCode('Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
-  'admit.magnitude': outcomeCode(ADMIT_MAGNITUDE, 'none', RETIRED),
-  'admit.magnitude.no-own-candidate': outcomeCode(`${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
-  'admit.magnitude.refused-mag': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
-  'admit.magnitude.refused-sibling': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`),
-  'admit.magnitude.withheld': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`),
-  'admit.magnitude.runner-up': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`),
-  'admit.magnitude.component': outcomeCode(`${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`),
-  'binding.bound': outcomeCode(SPINE_LED_DESCRIPTIONS.bound, 'none', RETIRED),
-  'binding.rescued': outcomeCode(SPINE_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
-  'binding.contested': outcomeCode(SPINE_LED_DESCRIPTIONS.contested, 'none', RETIRED),
+  'admit.spine': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS.spine, 'none', retired('2026-11-12')),
+  ...classCodes('admit.spine', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', reviewed: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
+  ...retiredPositionCode('admit.spine', '2026-11-18', ADMIT_DESCRIPTIONS.spine),
+  fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
+  'admit.hd-link-gap': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', retired('2026-11-12')),
+  'admit.hd-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', retired('2026-11-12')),
+  'admit.hip-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', retired('2026-11-12')),
+  'admit.cns5-census': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:cns5_census'], 'none', retired('2026-11-12')),
+  ...classCodes('admit.hd-link-gap', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hd-link-gap', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hd_link_gap']),
+  ...classCodes('admit.hd-omitted', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hd_omitted'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hd-omitted', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hd_omitted']),
+  ...classCodes('admit.hip-omitted', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:hip_omitted'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.hip-omitted', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:hip_omitted']),
+  ...classCodes('admit.cns5-census', {
+    crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
+  }, ADMIT_DESCRIPTIONS['admitted:cns5_census'], ADDITION_BINDING_CLASSES),
+  ...retiredPositionCode('admit.cns5-census', '2026-11-18', ADMIT_DESCRIPTIONS['admitted:cns5_census']),
+  component: outcomeCode('2026-10-29', 'Every designation the primaries give this star already names another record, so it is ledgered onto that record instead of admitted.'),
+  'admit.magnitude': outcomeCode('2026-10-29', ADMIT_MAGNITUDE, 'none', retired('2026-11-12')),
+  'admit.magnitude.no-own-candidate': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} No primaries row weighed it as a binding candidate.`),
+  'admit.magnitude.refused-mag': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the magnitude gate refused it.`),
+  'admit.magnitude.refused-sibling': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation weighed it, and the sibling gate refused it.`),
+  'admit.magnitude.withheld': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and the row was withheld from it.`),
+  'admit.magnitude.runner-up': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation passed it, and a higher-ranked candidate won.`),
+  'admit.magnitude.component': outcomeCode('2026-11-12', `${ADMIT_MAGNITUDE} A primaries row's derivation won it, and review names it the other star of the row's pair.`),
+  'binding.bound': outcomeCode('2026-10-29', SPINE_LED_DESCRIPTIONS.bound, 'none', retired('2026-11-12')),
+  'binding.rescued': outcomeCode('2026-10-29', SPINE_LED_DESCRIPTIONS.rescued, 'none', retired('2026-11-12')),
+  'binding.contested': outcomeCode('2026-10-29', SPINE_LED_DESCRIPTIONS.contested, 'none', retired('2026-11-12')),
   ...ledCodes('binding', {
+    bound: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12', simbad: '2026-11-12' },
+    rescued: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12', simbad: '2026-11-12' },
+    identified: { tyc: '2026-11-17', hip: '2026-11-17', cns5: '2026-11-17', simbad: '2026-11-17' },
+  }, {
     bound: SPINE_LED_DESCRIPTIONS.bound, rescued: SPINE_LED_DESCRIPTIONS.rescued, identified: SPINE_LED_DESCRIPTIONS.identified,
   }, BINDING_SOURCES),
-  'binding.unconfirmed': outcomeCode(UNCONFIRMED),
-  'binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED, 'none', RETIRED), { source_id: textParam() }),
-  'binding.sibling-overruled': withParams(outcomeCode(SIBLING_OVERRULED), { source_id: textParam() }),
-  'binding.placed': withParams(outcomeCode(PLACED), PLACED_PARAMS),
-  'binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
-  'binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
-  'binding.positioned': outcomeCode(POSITIONED, 'none', RETIRED),
-  'binding.position-bound': withParams(outcomeCode(POSITION_BOUND), PLACED_PARAMS),
-  'binding.position-witness': outcomeCode(POSITION_WITNESS),
-  'binding.position-disputed': outcomeCode(POSITION_DISPUTED),
-  ...ledCodes('binding', { contested: SPINE_LED_DESCRIPTIONS.contested }, CONTESTED_LEADS),
-  'binding.refused': outcomeCode('No Gaia source survives the binding gates; the record ships unbound.'),
-  'binding.collision': outcomeCode('Another spine row derives the same Gaia source, so both are withheld and queued for review.'),
-  'binding.sol': outcomeCode('The Sun takes no Gaia binding.'),
-  'binding.gate-mag': refusalCode('A binding candidate refused because its Gaia G is more than a magnitude fainter than the record\'s printed V.'),
-  'binding.gate-sibling': refusalCode('A binding candidate refused because SIMBAD gives that Gaia source to a different component of the record\'s system.'),
-  'binding.runner-up': refusalCode('A binding candidate that passed both gates but lost to a higher-ranked one.'),
-  'binding.consensus': outcomeCode('The record ships the derived winner, and two or more sources proposed it.'),
-  'binding.ungateable': outcomeCode('The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.'),
-  'binding.weighed-null-g': outcomeCode('A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.'),
-  'binding.ships-none': outcomeCode('The spine row ships no Gaia source, so no classic-ID overlay entry can reach its labels.'),
-  'overlay.bright.entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`),
-  'overlay.bright.no-entry': outcomeCode(`The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`),
-  'binding.unweighed-no-pulled-row': outcomeCode('A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'),
-  'disposition.derived': outcomeCode(DISPOSITION_DESCRIPTIONS.derived, 'none', RETIRED),
-  'disposition.other': outcomeCode(DISPOSITION_DESCRIPTIONS.other, 'none', RETIRED),
-  'disposition.none': outcomeCode(DISPOSITION_DESCRIPTIONS.none, 'none', RETIRED),
-  'disposition.asserted': outcomeCode('A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'),
-  'disposition.derived.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.derived.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'disposition.other.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.other.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'disposition.none.queued': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
-  'disposition.none.settled': outcomeCode(`${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
-  'addition-binding.bound': outcomeCode(ADDITION_LED_DESCRIPTIONS.bound, 'none', RETIRED),
-  'addition-binding.rescued': outcomeCode(ADDITION_LED_DESCRIPTIONS.rescued, 'none', RETIRED),
-  ...ledCodes('addition-binding', ADDITION_GROUP_LED_DESCRIPTIONS, BINDING_SOURCES),
-  'addition-binding.on-spine': outcomeCode('The admitted star\'s Gaia source is a spine record\'s, so the star ships unbound.'),
-  'addition-binding.shared': outcomeCode('Two admitted stars reach the same Gaia source, so neither takes it.'),
-  'addition-binding.refused': outcomeCode('Every Gaia candidate of the admitted star failed a binding gate.'),
-  'addition-binding.no-candidate': outcomeCode('No catalogue proposes a Gaia source for the admitted star.'),
-  'addition-binding.unconfirmed': outcomeCode(UNCONFIRMED),
-  'addition-binding.identity-witness': outcomeCode(IDENTITY_WITNESS),
-  'addition-binding.sibling-measured': withParams(outcomeCode(SIBLING_MEASURED, 'none', RETIRED), { source_id: textParam() }),
-  'addition-binding.sibling-overruled': withParams(outcomeCode(SIBLING_OVERRULED), { source_id: textParam() }),
-  'addition-binding.placed': withParams(outcomeCode(PLACED), ADDITION_PLACED_PARAMS),
-  'addition-binding.placement': withParams(outcomeCode(PLACEMENT), PLACEMENT_PARAMS),
-  'addition-binding.placement-refused': withParams(outcomeCode(PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
-  'addition-binding.positioned': outcomeCode(POSITIONED, 'none', RETIRED),
-  'addition-binding.position-bound': withParams(outcomeCode(POSITION_BOUND), ADDITION_PLACED_PARAMS),
-  'addition-binding.position-witness': outcomeCode(POSITION_WITNESS),
-  'addition-binding.position-disputed': outcomeCode(POSITION_DISPUTED),
-  'addition-binding.contested': outcomeCode('The addition group binds its winner, and a runner-up also passed both gates; precedence chose it.'),
-  'addition-binding.route-disagree': outcomeCode('The addition group\'s TYC route and HIP route propose different Gaia sources.'),
-  'addition.blocked-designation': outcomeCode('The admitted star ships without a designation its primaries publish, because another record answers to it.'),
-  'addition-binding.gate-mag': refusalCode('An addition group\'s binding candidate refused because its Gaia G is more than a magnitude fainter than the group\'s printed V.'),
-  'addition-binding.gate-sibling': refusalCode('An addition group\'s binding candidate refused because SIMBAD gives that Gaia source to a different component of the group\'s system.'),
-  'addition-binding.runner-up': refusalCode('An addition group\'s binding candidate that passed both gates but lost to a higher-ranked one.'),
+  'binding.unconfirmed': outcomeCode('2026-11-17', UNCONFIRMED),
+  'binding.identity-witness': outcomeCode('2026-11-17', IDENTITY_WITNESS),
+  'binding.sibling-measured': withParams(outcomeCode('2026-12-26', SIBLING_MEASURED, 'none', retired('2026-12-29')), { source_id: textParam() }),
+  'binding.sibling-overruled': withParams(outcomeCode('2026-12-29', SIBLING_OVERRULED), { source_id: textParam() }),
+  'binding.placed': withParams(outcomeCode('2026-12-29', PLACED), PLACED_PARAMS),
+  'binding.placement': withParams(outcomeCode('2026-12-29', PLACEMENT), PLACEMENT_PARAMS),
+  'binding.placement-refused': withParams(outcomeCode('2026-12-29', PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
+  'binding.positioned': outcomeCode('2026-11-18', POSITIONED, 'none', retired('2026-12-29')),
+  'binding.position-bound': withParams(outcomeCode('2026-12-29', POSITION_BOUND), PLACED_PARAMS),
+  'binding.position-witness': outcomeCode('2026-11-18', POSITION_WITNESS),
+  'binding.position-disputed': outcomeCode('2026-11-18', POSITION_DISPUTED),
+  ...ledCodes('binding', { contested: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12' } }, { contested: SPINE_LED_DESCRIPTIONS.contested }, CONTESTED_LEADS),
+  'binding.refused': outcomeCode('2026-10-29', 'No Gaia source survives the binding gates; the record ships unbound.'),
+  'binding.collision': outcomeCode('2026-10-29', 'Another spine row derives the same Gaia source, so both are withheld and queued for review.'),
+  'binding.sol': outcomeCode('2026-10-29', 'The Sun takes no Gaia binding.'),
+  'binding.gate-mag': refusalCode('2026-10-29', 'A binding candidate refused because its Gaia G is more than a magnitude fainter than the record\'s printed V.'),
+  'binding.gate-sibling': refusalCode('2026-10-29', 'A binding candidate refused because SIMBAD gives that Gaia source to a different component of the record\'s system.'),
+  'binding.runner-up': refusalCode('2026-10-29', 'A binding candidate that passed both gates but lost to a higher-ranked one.'),
+  'binding.consensus': outcomeCode('2026-11-12', 'The record ships the derived winner, and two or more sources proposed it.'),
+  'binding.ungateable': outcomeCode('2026-11-12', 'The record reached a binding candidate with no printed V under any tier, so only the sibling gate weighs its candidates.'),
+  'binding.weighed-null-g': outcomeCode('2026-11-12', 'A binding candidate weighed on an astrometry row publishing no Gaia G, so the magnitude gate passed it unweighed.'),
+  'binding.ships-none': outcomeCode('2026-11-12', 'The spine row ships no Gaia source, so no classic-ID overlay entry can reach its labels.'),
+  'overlay.bright.entry': outcomeCode('2026-11-12', `The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has a row for the source it ships.`),
+  'overlay.bright.no-entry': outcomeCode('2026-11-12', `The spine row is at V <= ${BRIGHT_TIER_MAG_CEILING}, and the classic-ID overlay has no row for the source it ships, or it ships none.`),
+  'binding.unweighed-no-pulled-row': outcomeCode('2026-11-01', 'A binding candidate the magnitude gate passed unweighed, because the astrometry pull holds no row for it.'),
+  'disposition.derived': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.derived, 'none', retired('2026-11-12')),
+  'disposition.other': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.other, 'none', retired('2026-11-12')),
+  'disposition.none': outcomeCode('2026-10-29', DISPOSITION_DESCRIPTIONS.none, 'none', retired('2026-11-12')),
+  'disposition.asserted': outcomeCode('2026-11-12', 'A committed review disposition keeps a Gaia source no committed source proposes, on its stated basis alone.'),
+  'disposition.derived.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
+  'disposition.derived.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.derived} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
+  'disposition.other.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
+  'disposition.other.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.other} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
+  'disposition.none.queued': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.queued}`),
+  'disposition.none.settled': outcomeCode('2026-11-12', `${DISPOSITION_DESCRIPTIONS.none} ${DISPOSITION_QUEUE_DESCRIPTIONS.settled}`),
+  'addition-binding.bound': outcomeCode('2026-10-29', ADDITION_LED_DESCRIPTIONS.bound, 'none', retired('2026-11-12')),
+  'addition-binding.rescued': outcomeCode('2026-10-29', ADDITION_LED_DESCRIPTIONS.rescued, 'none', retired('2026-11-12')),
+  ...ledCodes('addition-binding', {
+    bound: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12', simbad: '2026-11-12' },
+    rescued: { tyc: '2026-11-12', hip: '2026-11-12', cns5: '2026-11-12', simbad: '2026-11-12' },
+    identified: { tyc: '2026-11-17', hip: '2026-11-17', cns5: '2026-11-17', simbad: '2026-11-17' },
+  }, ADDITION_GROUP_LED_DESCRIPTIONS, BINDING_SOURCES),
+  'addition-binding.on-spine': outcomeCode('2026-10-29', 'The admitted star\'s Gaia source is a spine record\'s, so the star ships unbound.'),
+  'addition-binding.shared': outcomeCode('2026-10-29', 'Two admitted stars reach the same Gaia source, so neither takes it.'),
+  'addition-binding.refused': outcomeCode('2026-10-29', 'Every Gaia candidate of the admitted star failed a binding gate.'),
+  'addition-binding.no-candidate': outcomeCode('2026-10-29', 'No catalogue proposes a Gaia source for the admitted star.'),
+  'addition-binding.unconfirmed': outcomeCode('2026-11-17', UNCONFIRMED),
+  'addition-binding.identity-witness': outcomeCode('2026-11-17', IDENTITY_WITNESS),
+  'addition-binding.sibling-measured': withParams(outcomeCode('2026-12-26', SIBLING_MEASURED, 'none', retired('2026-12-29')), { source_id: textParam() }),
+  'addition-binding.sibling-overruled': withParams(outcomeCode('2026-12-29', SIBLING_OVERRULED), { source_id: textParam() }),
+  'addition-binding.placed': withParams(outcomeCode('2026-12-29', PLACED), ADDITION_PLACED_PARAMS),
+  'addition-binding.placement': withParams(outcomeCode('2026-12-29', PLACEMENT), PLACEMENT_PARAMS),
+  'addition-binding.placement-refused': withParams(outcomeCode('2026-12-29', PLACEMENT_REFUSED), PLACEMENT_REFUSED_PARAMS),
+  'addition-binding.positioned': outcomeCode('2026-11-18', POSITIONED, 'none', retired('2026-12-29')),
+  'addition-binding.position-bound': withParams(outcomeCode('2026-12-29', POSITION_BOUND), ADDITION_PLACED_PARAMS),
+  'addition-binding.position-witness': outcomeCode('2026-11-18', POSITION_WITNESS),
+  'addition-binding.position-disputed': outcomeCode('2026-11-18', POSITION_DISPUTED),
+  'addition-binding.contested': outcomeCode('2026-11-12', 'The addition group binds its winner, and a runner-up also passed both gates; precedence chose it.'),
+  'addition-binding.route-disagree': outcomeCode('2026-11-12', 'The addition group\'s TYC route and HIP route propose different Gaia sources.'),
+  'addition.blocked-designation': outcomeCode('2026-11-12', 'The admitted star ships without a designation its primaries publish, because another record answers to it.'),
+  'addition-binding.gate-mag': refusalCode('2026-11-12', 'An addition group\'s binding candidate refused because its Gaia G is more than a magnitude fainter than the group\'s printed V.'),
+  'addition-binding.gate-sibling': refusalCode('2026-11-12', 'An addition group\'s binding candidate refused because SIMBAD gives that Gaia source to a different component of the group\'s system.'),
+  'addition-binding.runner-up': refusalCode('2026-11-12', 'An addition group\'s binding candidate that passed both gates but lost to a higher-ranked one.'),
   ...RETIRED_LABEL_CODES,
   ...LABEL_CODES,
-  'unattested.hip': outcomeCode('The record ships a HIP no primary attests for it.'),
-  'unattested.hr': outcomeCode('The record ships an HR number no primary attests for it.'),
-  'unattested.bayer': outcomeCode('The record ships a Bayer designation no primary attests for it.', 'none', RETIRED),
-  'unattested.gl': outcomeCode('The record ships a GJ designation no primary attests for it.'),
-  'unattested.proper': outcomeCode('The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.'),
-  'label-drop.flamsteed-unattested': outcomeCode('No primary publishes this Flamsteed number for the star, so it leaves the record.'),
-  'label-drop.hd-unattested': outcomeCode('No HD primary publishes this HD number for the star, so it leaves the record.'),
-  'label-drop.hd-other-hip': outcomeCode('I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),
-  'label-drop.not-taken.hd-simbad-silent': outcomeCode('I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
+  'unattested.hip': outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'),
+  'unattested.hr': outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'),
+  'unattested.bayer': outcomeCode('2026-11-12', 'The record ships a Bayer designation no primary attests for it.', 'none', retired('2026-11-16')),
+  'unattested.gl': outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'),
+  'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.'),
+  'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.'),
+  'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.'),
+  'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),
+  'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
   ...MERGE_CODES,
-  'merge.unlinked': outcomeCode(UNLINKED_DESCRIPTION, 'none', RETIRED),
-  ...Object.fromEntries(Object.entries(PAIR_HIP2_FALLS).map(([what, falls]) => [
+  'merge.unlinked': outcomeCode('2026-11-14', UNLINKED_DESCRIPTION, 'none', retired('2026-11-17')),
+  ...Object.fromEntries((Object.keys(PAIR_HIP2_FALLS) as (keyof typeof PAIR_HIP2_FALLS)[]).map((what) => [
     `merge.pair.position.${what}`,
-    outcomeCode(`${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${falls}`, 'none', RETIRED),
+    outcomeCode(
+      RETIRED_PAIR_POSITION_ADDED[what],
+      `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${PAIR_HIP2_FALLS[what]}`, 'none', retired('2026-12-26'),
+    ),
   ])),
-  'merge.pair.review.no-hip-source': outcomeCode(`${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', RETIRED),
-  'merge.pair.review.simbad-refused': outcomeCode(`${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', RETIRED),
+  'merge.pair.review.no-hip-source': outcomeCode('2026-11-14', `${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', retired('2026-11-18')),
+  'merge.pair.review.simbad-refused': outcomeCode('2026-11-16', `${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', retired('2026-11-18')),
   ...RETIRED_DIFFERS_CODES,
   ...RETIRED_DERIVED_ONLY_CODES,
 });

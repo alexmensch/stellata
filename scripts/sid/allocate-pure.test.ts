@@ -8,7 +8,6 @@ import type { EventRow } from './events-pure';
 import { starDesignations, type LedgerRow } from './sid-pure';
 
 const date = '2026-11-01';
-const version = '7.1.8';
 const STAR_NS = new Set(['sol', 'hip', 'hd', 'hr', 'gl', 'gaia_dr3', 'synth']);
 const STARS = (ns: string): boolean => STAR_NS.has(ns);
 const ALL = (): boolean => true;
@@ -38,7 +37,7 @@ function upstream(causes: Record<string, Causes> = {}, admissions: Record<string
 const ADMIT = 'membership.admit.spine';
 
 function run(input: Partial<AllocateInput> & Pick<AllocateInput, 'objects'>, up: Upstream = upstream()): Allocation {
-  return allocate({ storedEdges: [], ledger: [], events: [], scope: STARS, date, version, ...input }, up);
+  return allocate({ storedEdges: [], ledger: [], events: [], scope: STARS, date, ...input }, up);
 }
 
 function allocated(a: Allocation): Extract<Allocation, { kind: 'allocated' }> {
@@ -73,13 +72,13 @@ describe('allocate: resolution and minting', () => {
       [6, 'sol:pluto', 'planet', date],
     ]);
     expect(a.outcomes.map((o) => o.sid)).toEqual([1, 2, 3, 4, 5, 6]);
-    expect(a.events.map((e) => [e.sid, e.event, e.code, e.params, e.buildVersion])).toEqual([
-      [1, 'mint', ADMIT, '{"key":"spine:1"}', version],
-      [2, 'mint', ADMIT, '{"key":"spine:2"}', version],
-      [3, 'mint', ADMIT, '{"key":"magnitude:5"}', version],
-      [4, 'mint', ADMIT, '{"key":"multiples:04357+1010/Aa,Ab"}', version],
-      [5, 'mint', 'allocation.mint.cloud', '{"key":"clouds:orion-a"}', version],
-      [6, 'mint', 'allocation.mint.sol-list', '{"key":"sol-objects:pluto"}', version],
+    expect(a.events.map((e) => [e.sid, e.event, e.code, e.params])).toEqual([
+      [1, 'mint', ADMIT, '{"key":"spine:1"}'],
+      [2, 'mint', ADMIT, '{"key":"spine:2"}'],
+      [3, 'mint', ADMIT, '{"key":"magnitude:5"}'],
+      [4, 'mint', ADMIT, '{"key":"multiples:04357+1010/Aa,Ab"}'],
+      [5, 'mint', 'allocation.mint.cloud', '{"key":"clouds:orion-a"}'],
+      [6, 'mint', 'allocation.mint.sol-list', '{"key":"sol-objects:pluto"}'],
     ]);
   });
 
@@ -164,7 +163,7 @@ describe('allocate: SIDs that leave the build', () => {
     const a = allocated(run({ objects: live, ledger }, up));
     expect(a.events).toEqual([{
       sid: 2, date, event: 'retire', code: 'promotion.dropped.no-absmag',
-      params: '{"key":"multiples:X/B"}', successor: null, buildVersion: version,
+      params: '{"key":"multiples:X/B"}', successor: null, buildVersion: null,
     }]);
     expect(up.asked).toEqual([['gaia_dr3:2']]);
   });

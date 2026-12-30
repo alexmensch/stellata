@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import { EVENT_COLUMNS, retiredSids, sidSuccessorPairs, validateEvents, type EventRow } from './events-pure';
+import type { IsoDate } from '../util/iso-date-pure';
 import { EVENTS } from './events-tsv';
 
-const ev = (sid: number, event: EventRow['event'], successor: number | null = null, date = '2026-07-10'): EventRow => (
+const ev = (sid: number, event: EventRow['event'], successor: number | null = null, date: IsoDate = '2026-07-10'): EventRow => (
   { sid, date, event, code: 'c', params: '', successor, buildVersion: '7.1.6' }
 );
 const isCode = (code: string): boolean => code === 'c';
@@ -17,9 +18,10 @@ describe('events codec', () => {
     expect(EVENTS.catalog.parse(text)).toEqual(rows);
   });
 
-  it('refuses an unknown event and a padded successor', () => {
+  it('refuses an unknown event, a bad date and a padded successor', () => {
     const head = EVENT_COLUMNS.join('\t');
     expect(() => EVENTS.catalog.parse(`${head}\n5\t2026-07-10\tpark\tc\t\t\t7.1.6\n`)).toThrow(/event/);
+    expect(() => EVENTS.catalog.parse(`${head}\n5\tJuly\tretire\tc\t\t\t\n`)).toThrow(/date: "July" is not a date/);
     expect(() => EVENTS.catalog.parse(`${head}\n5\t2026-07-10\tmerge\tc\t\t03\t7.1.6\n`)).toThrow(/successor/);
   });
 });
@@ -40,11 +42,16 @@ describe('validateEvents', () => {
     expect(validateEvents([ev(1, 'retire', 2)], inLedger, isCode)[0]).toMatch(/only a merge/);
   });
 
-  it('refuses an unlisted code, a bad date, a bad version and non-object params', () => {
+  it('refuses an unlisted code, a bad version and non-object params', () => {
     expect(validateEvents([{ ...ev(1, 'retire'), code: 'x' }], inLedger, isCode)[0]).toMatch(/not in the reason-code list/);
-    expect(validateEvents([ev(1, 'retire', null, 'July')], inLedger, isCode)[0]).toMatch(/bad date/);
     expect(validateEvents([{ ...ev(1, 'retire'), buildVersion: 'v7' }], inLedger, isCode)[0]).toMatch(/bad build version/);
     expect(validateEvents([{ ...ev(1, 'retire'), params: '[1]' }], inLedger, isCode)[0]).toMatch(/params/);
+  });
+
+  it('takes a row that states no build version, and writes it back as an empty last cell', () => {
+    const row = { ...ev(1, 'retire'), buildVersion: null };
+    expect(validateEvents([row], inLedger, isCode)).toEqual([]);
+    expect(EVENTS.catalog.encodeLine(row)).toBe('1\t2026-07-10\tretire\tc\t\t\t');
   });
 
   it('refuses taking a sid out twice, reinstating one in service, and a second mint', () => {

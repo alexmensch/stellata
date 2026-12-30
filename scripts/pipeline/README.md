@@ -181,6 +181,25 @@ Manual-step stamps are committed because frozen data needs a committed record
 of what produced it; `build/` is gitignored. One file per step, since several
 write more than one file (classic-ids four, Tycho-2 two).
 
+## Committed files depend only on the tree
+
+A committed generated file is a function of what is in the repo: never of a
+release tag, which is made after a PR lands, nor of the clock. Otherwise the
+same commit fails its check, or goes quietly wrong, once a tag is published.
+A date such a file states is written by the author in the declaration it is
+generated from ([Reason codes](../catalog/lineage/reason-codes/README.md#the-rules)).
+
+`tests/tree-only-outputs.test.ts` holds it: no TypeScript module in the import
+closure of a step or hand-run writer whose outputs git tracks, or of the script
+that runs it, reads `releaseAt()` or today's date. That covers `record.ts`,
+which writes every manual step's committed stamp; the body of a Python step is
+outside it. A step times itself with
+`../util/stopwatch.ts`; a pull reads the wait a service asks for through
+`../util/retry-after.ts`, which hands out a duration and never a date, so the
+guard passes its clock read by name. Its `EXCEPTIONS` are three: a perf record, which
+describes a run made on that version, that day; a SID event's date; and the
+day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
+
 ## The runner — `run.ts`
 
 `run.ts <target…> [--force] [--update-snapshots] [--verify-committed]`
