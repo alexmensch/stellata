@@ -4,7 +4,7 @@ import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
 import { GAIA_REQUEST_BATCH, GAIA_SOURCE } from '../gaia-request/gaia-request-pure';
 import { cellReader, type Cell, type Column } from '../pull/columns-pure';
 import { bandCheck, coverageCheck, type RowBand, type SpotRow } from '../pull/gates-pure';
-import type { Phase, PhasedPull } from '../pull/pull';
+import type { Phase, PhasedPull, RequestPhase } from '../pull/pull';
 import type { FixedArchive } from '../pull/tap-pure';
 import { magnitudeBound } from './magnitude-pure';
 
@@ -44,7 +44,7 @@ export function deepPopulationPull({ archive, outputs, release, table, request }
     columns: [joined(columns[0]), ...table.values.map(joined)],
     scope: { ...scope, maxRows: table.magnitudeBand.max },
   };
-  const remainder: Phase = { from: table.from, columns, scope: { kind: 'request', key: SOURCE_ID, batchSize: GAIA_REQUEST_BATCH, rowsPerId: 1 } };
+  const remainder: RequestPhase = { from: table.from, columns, scope: { kind: 'request', key: SOURCE_ID, batchSize: GAIA_REQUEST_BATCH, rowsPerId: 1 } };
   const label = outputs.files.table;
   const cellOf = cellReader(columns, label);
   const requested = request.map(String);
@@ -54,7 +54,7 @@ export function deepPopulationPull({ archive, outputs, release, table, request }
     outputs,
     release,
     phases: { magnitude, request: remainder },
-    incremental: { table: 'table', request: 'request', idColumn: SOURCE_ID, selection: 'magnitude' },
+    incremental: { table: 'table', request: remainder, idColumn: SOURCE_ID, selection: magnitude },
     tables: {
       table: {
         columns,

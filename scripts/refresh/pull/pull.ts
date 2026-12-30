@@ -78,10 +78,17 @@ export type Pull<K extends string> = Kept<K, { readonly table: K }> & {
   readonly release?: string;
 };
 
+interface RequestScope {
+  readonly kind: 'request';
+  readonly key: string;
+  readonly batchSize: number;
+  readonly rowsPerId: number;
+}
+
 /** A phase's ids come at run time, from earlier answers; a whole-table or sliced phase states the most rows it may return, all queries together. */
 export type PhaseScope =
   | WholeTable & { readonly maxRows: number }
-  | { readonly kind: 'request'; readonly key: string; readonly batchSize: number; readonly rowsPerId: number }
+  | RequestScope
   | SlicedScope & { readonly maxRows: number };
 
 export interface Phase {
@@ -90,6 +97,10 @@ export interface Phase {
   readonly orderBy?: string;
   readonly columns: readonly [Column, ...Column[]];
   readonly scope: PhaseScope;
+}
+
+export interface RequestPhase extends Phase {
+  readonly scope: RequestScope;
 }
 
 /** The header-checked rows of every batch of `phase`, `ids` being ADQL literals for a request-scoped one. */
@@ -101,15 +112,15 @@ export interface PhasedResult<K extends string> {
   readonly checks: readonly Check[];
 }
 
-/** What a pull keeps between runs (README.md#asking-only-for-new-ids): each phase is named by its key in `phases`. */
+/** What a pull keeps between runs (README.md#asking-only-for-new-ids), each phase the very one in `phases`. */
 export interface Incremental<K extends string> {
   readonly table: K;
-  /** The request-scoped phase, its ids bare integers. */
-  readonly request: string;
+  /** Its ids are bare integers. */
+  readonly request: RequestPhase;
   /** The declared column that answers with the request id. */
   readonly idColumn: string;
   /** The phase whose rows no id asks for, where `table` holds one's. */
-  readonly selection?: string;
+  readonly selection?: Phase;
 }
 
 /** A pull whose later queries depend on earlier answers. It may ask only the phases it declares, so its describe states every query it can send. */
@@ -162,13 +173,12 @@ function batches(text: string, ids: readonly string[], batchSize: number): strin
 /** A static table as the phase that asks it: a whole or sliced table holds at most its band's ceiling. */
 function phaseOf(table: PullTable): Phase {
   const { scope } = table;
-  return {
-    ...table,
-    scope: scope.kind === 'whole-table' ? { ...scope, maxRows: table.band.max }
-      : scope.kind === 'sliced' ? { ...scope, maxRows: table.band.max }
-        : { kind: 'request', key: scope.key, batchSize: scope.batchSize, rowsPerId: scope.rowsPerId },
-  };
+  if (scope.kind === 'request') return requestPhaseOf(table, scope);
+  return { ...table, scope: scope.kind === 'whole-table' ? { ...scope, maxRows: table.band.max } : { ...scope, maxRows: table.band.max } };
 }
+
+const requestPhaseOf = (table: PullTable, { key, batchSize, rowsPerId }: RequestScope): RequestPhase =>
+  ({ ...table, scope: { kind: 'request', key, batchSize, rowsPerId } });
 
 /** The phase's ADQL with the request ids left as `{request}` and a slice's range as `{slice}`: the text a pull's query hash covers. */
 export function phaseTemplate(phase: Phase, quote: TapArchive['quote']): string {
@@ -306,15 +316,10 @@ export function assertTablesFit<K extends string>(pull: Pull<K>): void {
   assertPhasesFit(phased(pull).phases, pull.archive.quote);
 }
 
-function requestIdColumn({ scope }: PullTable, table: string): string {
-  if (scope.kind !== 'request') throw new Error(`${table}: only a request-scoped table can be asked for new ids alone`);
-  return scope.idColumn;
-}
-
 /** The static pull as phases: one per table, each asked once with its own ids, its coverage computed over them. */
 function phased<K extends string>(pull: Pull<K>): PhasedPull<K> {
   const phases = Object.fromEntries(keysOf(pull.tables).map((k) => [k, phaseOf(pull.tables[k])])) as Record<K, Phase>;
-  const asked = {
+  const shared = {
     phases,
     tables: pull.tables,
     release: pull.release,
@@ -331,9 +336,18 @@ function phased<K extends string>(pull: Pull<K>): PhasedPull<K> {
       return { rows, checks };
     },
   };
-  if (pull.incremental === undefined) return { archive: pull.archive, outputs: pull.outputs, ...asked };
+  if (pull.incremental === undefined) return { archive: pull.archive, outputs: pull.outputs, ...shared };
   const { table } = pull.incremental;
-  return { archive: pull.archive, outputs: pull.outputs, ...asked, incremental: { table, request: table, idColumn: requestIdColumn(pull.tables[table], table) } };
+  const { scope } = pull.tables[table];
+  if (scope.kind !== 'request') throw new Error(`${table}: only a request-scoped table can be asked for new ids alone`);
+  const request = requestPhaseOf(pull.tables[table], scope);
+  phases[table] = request;
+  return {
+    archive: pull.archive,
+    outputs: pull.outputs,
+    ...shared,
+    incremental: { table, request, idColumn: scope.idColumn },
+  };
 }
 
 export const runPull = <K extends string>(
@@ -436,8 +450,8 @@ export async function runPhasedPull<K extends string>(
   const ask: Ask = async (phase, ids) => {
     const name = named.get(phase);
     if (name === undefined) throw new Error('a phase the pull does not declare cannot be asked: its describe would not state it');
-    if (name === incremental?.request && ids !== undefined) return askNew(name, phase, incremental.idColumn, ids);
-    if (name === incremental?.selection && held !== null) {
+    if (phase === incremental?.request && ids !== undefined) return askNew(name, phase, incremental.idColumn, ids);
+    if (phase === incremental?.selection && held !== null) {
       deps.log(`  ${name}: ${held.selected.length} rows held from the last run`);
       return [...held.selected];
     }
