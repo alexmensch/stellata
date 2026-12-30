@@ -261,8 +261,7 @@ veto on a coin toss. One membership designation is in this position (`GJ 277A`).
 `UNION_NAMESPACES` is `WIDENING_LADDER` — HIP, TYC, GJ — and deliberately
 not Gaia. A source_id reaches the union only when Phase A's Gaia lookup
 failed to RESOLVE it, so asking again puts the same id to the same `ident`
-table for the same answer: ~3.3k ids, one batched round trip, no recovery
-possible. The distinction the pass has to hold is between "asked, and
+table for the same answer: ~3.3k ids asked again, no recovery possible. The distinction the pass has to hold is between "asked, and
 answered with no such object" and "never asked" — the first is Phase A's
 job and is finished; only the second is the union's.
 
