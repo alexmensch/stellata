@@ -111,7 +111,7 @@ function rowOf(tyc1: number, tyc2: number, tyc3: number, hip = ''): Row {
 }
 
 function runWith(request: Tycho2Request, mainRows: readonly Row[], hips: ReadonlySet<number> = new Set()) {
-  const pull = tycho2Pull(OUTPUTS, { request, requestFrom: ['manifest.tsv', 'tyc2_hd.tsv'], hips });
+  const pull = tycho2Pull(OUTPUTS, { request, requestFrom: [{ file: 'manifest.tsv', hint: 'h' }, { file: 'tyc2_hd.tsv', hint: 'h' }], hips });
   const ask: Ask = async (phase) => {
     if (!phase.from.includes('tyc2')) return [];
     const where = /BETWEEN (\d+) AND (\d+)/.exec(phase.where ?? '');
@@ -142,7 +142,7 @@ describe('the run', () => {
   });
 
   it('describes its 48 band queries and the mentioned TYCs and manifest HIPs as its request', () => {
-    const described = describePhasedPull(tycho2Pull(OUTPUTS, { request, requestFrom: ['m', 't'], hips }));
+    const described = describePhasedPull(tycho2Pull(OUTPUTS, { request, requestFrom: [{ file: 'm', hint: 'h' }, { file: 't', hint: 'h' }], hips }));
     expect(Object.keys(JSON.parse(described.query).phases)).toHaveLength(48);
     expect(described.request).toEqual(['1-2-1', '4-5-1', '9000-3-1', 'HIP 77']);
     expect(described.services).toEqual(['CDS', 'CfA']);

@@ -4,7 +4,7 @@ import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Row } from '../pull/columns-pure';
 import { bandCheck, near, type RowBand } from '../pull/gates-pure';
-import type { Phase, PhasedPull, WrittenTable } from '../pull/pull';
+import type { Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import { VIZIER } from '../pull/tap-pure';
 import { DOUBLE, vizierColumn, vizierQuery, vizierRelease } from '../vizier/vizier-pure';
 
@@ -45,7 +45,7 @@ export function bandPhase([min, max]: RecnoBand): Phase {
 export interface WideBinariesInputs {
   readonly bindable: ReadonlySet<string>;
   /** The files `bindable` is read off. */
-  readonly requestFrom: readonly string[];
+  readonly requestFrom: PullRequest['requestFrom'];
 }
 
 export function wideBinariesPull(outputs: DeclaredOutputs<'pairs'>, { bindable, requestFrom }: WideBinariesInputs): PhasedPull<'pairs'> {

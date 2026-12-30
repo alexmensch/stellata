@@ -4,7 +4,6 @@ import { TYC2_HD } from '../../catalog/classic-ids/tyc2-hd-source';
 import { MEMBERSHIP_MANIFEST } from '../../catalog/membership/membership-manifest-tsv';
 import { pairRuleTycs } from '../../catalog/membership/merge-derivation/merge-derivation-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
-import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { artifactRows } from '../../util/sources/source';
 import { parseTyc, tycho2Request, type Tyc, type Tycho2Inputs, type Tycho2PullInputs } from './tycho2-pure';
 
@@ -16,12 +15,12 @@ function tycsOf(file: string, cells: readonly string[]): Tyc[] {
   });
 }
 
-function tycInputs(
-  manifest: readonly { tyc: string | null }[], asked: readonly string[], askedFrom: readonly string[],
+export function tycInputs(
+  manifest: readonly { tyc: string | null }[], asked: readonly string[], askedFrom: Tycho2Inputs['requestFrom'],
 ): Tycho2Inputs {
   return {
     request: tycho2Request(manifest.map((record) => record.tyc), tycsOf(TYC2_HD.file, asked)),
-    requestFrom: [MEMBERSHIP_MANIFEST.file, TYC2_HD.file, ...askedFrom],
+    requestFrom: [MEMBERSHIP_MANIFEST, TYC2_HD, ...askedFrom],
   };
 }
 
@@ -31,7 +30,7 @@ const iv25Tycs = (): string[] => TYC2_HD.read().map((row) => row.tyc);
 export const readTycRequest = (): Tycho2Inputs => tycInputs(
   [...artifactRows(MEMBERSHIP_MANIFEST)],
   pairRuleTycs(iv25Tycs(), TYCHO2.read()),
-  [DATA_FILES.tycho2Main, DATA_FILES.tycho2Suppl1],
+  [TYCHO2],
 );
 
 export function readTycho2Inputs(): Tycho2PullInputs {

@@ -24,7 +24,7 @@ async function pull(): Promise<PhasedPull<'values'>> {
   return valuesPull(SIMBAD_VALUES_OUTPUTS, {
     records: () => artifactRows(MEMBERSHIP_MANIFEST),
     gaiaComplete: await gaiaComplete(),
-    requestFrom: [MEMBERSHIP_MANIFEST.file, GAIA_ASTROMETRY.file, MAGNITUDE_PULL.file],
+    requestFrom: [MEMBERSHIP_MANIFEST, GAIA_ASTROMETRY, MAGNITUDE_PULL],
   });
 }
 

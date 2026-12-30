@@ -38,7 +38,7 @@ describe('the record bands', () => {
 });
 
 describe('the run', () => {
-  const pull = wideBinariesPull(OUTPUTS, { bindable: new Set(['10', '9', '30']), requestFrom: ['request.tsv', 'pull.tsv'] });
+  const pull = wideBinariesPull(OUTPUTS, { bindable: new Set(['10', '9', '30']), requestFrom: [{ file: 'request.tsv', hint: 'h' }, { file: 'pull.tsv', hint: 'h' }] });
   const run = (first: readonly (readonly string[])[]) => {
     let asked = 0;
     const ask: Ask = async () => (asked++ === 0 ? first.map((row) => [...row]) : []);

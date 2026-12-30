@@ -11,6 +11,7 @@
   "requestFrom": [
     "data/membership/membership-manifest.tsv",
     "data/classic-ids/tyc2_hd.tsv",
+    "data/classic-ids/tyc2_hd_corrections.tsv",
     "data/tycho2/tycho2_main.tsv",
     "data/tycho2/tycho2_suppl1.tsv"
   ]

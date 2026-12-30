@@ -2,8 +2,8 @@
 
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import { share } from '../../util/counts/tally-pure';
-import type { Check, DeclaredOutputs, Projection } from '../../util/emit-artifacts';
-import type { PhasedPull, WrittenTable } from '../pull/pull';
+import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
+import type { PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import { SIMBAD } from '../pull/tap-pure';
 import { GAIA_NATIVE_BINDING, keyedRows, membershipKeys, requestLines, valueCohort } from '../simbad/membership-keys-pure';
 import { requestReport, resolveMembershipKeys } from '../simbad/resolve-membership-pure';
@@ -73,13 +73,13 @@ export function valuesTable(keyed: number): WrittenTable {
 export interface ValuesInputs {
   readonly records: () => Iterable<ManifestRecord>;
   readonly gaiaComplete: ReadonlySet<string>;
-  readonly requestFrom: readonly string[];
+  readonly requestFrom: PullRequest['requestFrom'];
 }
 
 export function valuesPull(outputs: DeclaredOutputs<'values'>, inputs: ValuesInputs): PhasedPull<'values'> {
   const inCohort = valueCohort(inputs.gaiaComplete);
   const keys = membershipKeys(inputs.records(), inCohort);
-  const request: Projection = { request: requestLines(keys), requestFrom: inputs.requestFrom };
+  const request: PullRequest = { request: requestLines(keys), requestFrom: inputs.requestFrom };
   return {
     archive: SIMBAD,
     outputs,
