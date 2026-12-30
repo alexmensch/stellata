@@ -71,13 +71,13 @@ describe('a placement row', () => {
 
   it('omits the magnitudes and the displaced source it has none of', () => {
     const row = membershipLineageRow({ key: 'k', outcome: placement });
-    expect(row.code).toBe('membership.binding.placement');
+    expect(row.code).toBe('membership.binding.position-placement');
     expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008' });
   });
 
   it('names the gate on a refusal, under the addition\'s own code', () => {
     const row = membershipLineageRow({ key: 'k', outcome: { ...placement, subject: 'addition', over: '8', refused: 'mag' } });
-    expect(row.code).toBe('membership.addition-binding.placement-refused');
+    expect(row.code).toBe('membership.addition-binding.position-placement-refused');
     expect(paramsOf(row)).toEqual({ source_id: '7', separation_arcsec: '0.020', g_mag: '7.008', over: '8', refused: 'mag' });
   });
 });

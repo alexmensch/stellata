@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../src/astro-core/astronomy-constants';
+import { movingAt, stillAt } from '../measured-position/measured-position-fixture';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -295,8 +297,8 @@ describe('applyBindingGate', () => {
     );
     const measuredAt = (decDeg: number) => ({
       placed: () => null,
-      hipparcos: () => at,
-      gaia: () => ({ raDeg: at.raDeg, decDeg, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipparcos: () => stillAt(at.raDeg, at.decDeg, HIPPARCOS_EPOCH_JYEAR),
+      gaia: () => movingAt(at.raDeg, decDeg, 2016, [0, 0]),
       hipCrossMatch: () => src,
     });
     expect(applyBindingGate(overlay(), evidence, new Map(), measuredAt(at.decDeg)).refused).toEqual([]);

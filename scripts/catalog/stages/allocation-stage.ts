@@ -9,7 +9,7 @@ import {
 } from '../../sid/allocation-lineage-pure';
 import { catalogSidObjects } from '../../sid/catalog-objects';
 import { catalogUpstream, type CatalogLineage } from '../../sid/catalog-upstream';
-import { allocationRun, loadRegistry } from '../../sid/registry-io';
+import { allocationDate, loadRegistry } from '../../sid/registry-io';
 import { inPartition } from '../../sid/registry-partitions-pure';
 import { synthChurnReport } from '../../sid/synth-churn-pure';
 import { CATALOG_PARTITION } from '../../../src/catalog-format/pipeline-outputs/data-files';
@@ -45,7 +45,7 @@ export function allocationStage(
     ledger: registry.ledger,
     events: registry.events,
     scope: inPartition(CATALOG_PARTITION),
-    ...allocationRun(),
+    date: allocationDate(),
   }, catalogUpstream(upstream));
   if (allocation.kind === 'failed') throw new Error(allocationFailure(allocation, sidObjects, multiplesRows));
   for (const { designation, objects } of allocation.ambiguous) {

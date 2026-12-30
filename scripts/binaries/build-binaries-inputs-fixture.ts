@@ -13,8 +13,9 @@ import { MAGNITUDE_PULL } from '../catalog/membership/magnitude-term/magnitude-p
 import { TYCHO2 } from '../catalog/tycho2-source';
 import { ORB6, WDS_SUMM } from '../wds/wds-source';
 import {
-  ASTROMETRY_EXCLUSIONS, COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
+  COMPONENT_SPTYPE_OVERRIDES, OPTICAL_PAIR_REJECTIONS, ORB6_COMPONENT_OVERRIDES,
 } from './load/curated-source';
+import { ASTROMETRY_EXCLUSIONS } from './load/astrometry-exclusions-source';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './load/msc-source';
 import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';

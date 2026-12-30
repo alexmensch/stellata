@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
+import { movingAt, stillAt } from '../../measured-position/measured-position-fixture';
 
 import { columnTable } from '../../../util/tsv/table-pure';
 
@@ -265,11 +267,11 @@ describe('deriveBinding', () => {
   describe('the identity witness', () => {
     const blend = bindingEvidence(new Map([['900', 6.63]]), null, printedVOf({ hip: new Map([[90, 4.98]]) }));
     const index = indexSimbadSources(new Map([['900', { oid: 0, hip: 90, tyc: null, gj: null }]]), []);
-    const hip90 = { raDeg: 83.81588707, decDeg: -5.38727971 };
+    const hip90 = stillAt(83.81588707, -5.38727971, HIPPARCOS_EPOCH_JYEAR);
     const at = (raDeg: number, decDeg: number, hipCrossMatch: string | null = null): PositionEvidence => ({
       placed: () => null,
       hipparcos: (hip) => (hip === 90 ? hip90 : null),
-      gaia: (id) => (id === '900' ? { raDeg, decDeg, pmRaMasyr: 1.3552, pmDecMasyr: 0.2501, refEpoch: 2016 } : null),
+      gaia: (id) => (id === '900' ? movingAt(raDeg, decDeg, 2016, [1.3552, 0.2501]) : null),
       keptNearHip: new Map(),
       hipCrossMatch: (hip) => (hip === 90 ? hipCrossMatch : null),
     });
@@ -439,8 +441,8 @@ describe('the position witness', () => {
   it('takes the star the HIP measured though the magnitude gate refuses it and SIMBAD letters it a companion', () => {
     const measured: PositionEvidence = {
       ...near(50, [{ sourceId: '501', gMag: 10.6, separationArcsec: 0.02 }]),
-      hipparcos: () => ({ raDeg: 10, decDeg: 0 }),
-      gaia: () => ({ raDeg: 10, decDeg: 0, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }),
+      hipparcos: () => stillAt(10, 0, HIPPARCOS_EPOCH_JYEAR),
+      gaia: () => movingAt(10, 0, 2016, [0, 0]),
       hipCrossMatch: () => '501',
     };
     const faint = bindingEvidence(new Map([['501', 10.6]]), WDS_XIDS, printedVOf({ hip: new Map([[50, 9.16]]) }));
@@ -452,8 +454,8 @@ describe('the position witness', () => {
 
   it('leaves a row SIMBAD names a refused source for to the identity witness, confirmed or not', () => {
     const index = indexSimbadSources(new Map([['far', { oid: 0, hip: 37096, tyc: null, gj: null }]]), []);
-    const unconfirmed: PositionEvidence = { ...near(37096, [fPup]), hipparcos: () => ({ raDeg: 0, decDeg: 0 }),
-      gaia: () => ({ raDeg: 10, decDeg: 10, pmRaMasyr: 0, pmDecMasyr: 0, refEpoch: 2016 }) };
+    const unconfirmed: PositionEvidence = { ...near(37096, [fPup]), hipparcos: () => stillAt(0, 0, HIPPARCOS_EPOCH_JYEAR),
+      gaia: () => movingAt(10, 10, 2016, [0, 0]) };
     const d = deriveBinding(candidates({ simbad: 'far' }),
       rowGateEvidence({ tyc: '', hip: '37096', gl: '' }, evidence, index, unconfirmed));
     expect(d).toMatchObject({ sourceId: null, position: null });

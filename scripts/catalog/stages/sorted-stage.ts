@@ -39,6 +39,7 @@ import { attach, type Sorted } from '../record/record-phase';
 import { SIMBAD_OTYPE_MULTIPLE } from '../spectral/spectral-resolve';
 import { buildSystemMembership, lentDistanceRecords, systemMembershipSummary } from '../system-membership/system-membership-pure';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
+import { stopwatch } from '../../util/stopwatch';
 
 export interface SortedPassInputs {
   readonly multiplesRows: readonly MultiplesTsvRow[];
@@ -57,19 +58,19 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   const figureLines = buildFigureLines(STELLARIUM.read(), hipToIndex);
 
   console.log('Inferring binary/multiple systems...');
-  const tBin = Date.now();
+  const binariesTime = stopwatch();
   const binaries = inferBinaries(sorted);
   const linked = attach(sorted, (_, i): MultiplicityFields => ({ companionIdx: binaries.nearest[i] }));
-  console.log(`  in ${Date.now() - tBin}ms`);
+  console.log(`  in ${binariesTime()}`);
 
   const { records, counts: gcvsCounts } = variability(linked);
 
   console.log('Parsing Hipparcos CCDM double-star cross-reference...');
-  const tCcdm = Date.now();
+  const ccdmTime = stopwatch();
   const doubles = doublesEvidence(
     parseHipCcdm(HIP_CCDM.read()), collectPhysicalPairKeys(inputs.multiplesRows), hipToIndex,
   );
-  console.log(`  in ${Date.now() - tCcdm}ms`);
+  console.log(`  in ${ccdmTime()}`);
 
   const rowIndexMap = buildCatalogRowIndexMap(records, inputs.synthGaiaBridges);
   const resolvedPairs = resolvePairs(pairsFromRows(inputs.multiplesRows), rowIndexMap);
@@ -120,14 +121,14 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
  *  DR3 ↔ HIP cross-walk, so a record with a gaia_source_id but no HIP still resolves. */
 function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
   console.log('Parsing GCVS variable-star catalogue...');
-  const tGcvs = Date.now();
+  const gcvsTime = stopwatch();
   const gcvsData = GCVS.read();
   const xref = GCVS_CROSSID.read();
-  const tX = Date.now();
+  const crosswalkTime = stopwatch();
   const hipToGaia = GAIA_HIP_XMATCH.read().sources;
-  console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${Date.now() - tX}ms`);
+  console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${crosswalkTime()}`);
   bridgeGcvsByGaia(xref, hipToGaia);
   const variable = applyVariability(sorted, gcvsData, xref);
-  console.log(`  ${gcvsSummary(variable.counts)} in ${Date.now() - tGcvs}ms`);
+  console.log(`  ${gcvsSummary(variable.counts)} in ${gcvsTime()}`);
   return variable;
 }

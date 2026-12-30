@@ -5,6 +5,7 @@ import {
   SOL_APPARENT_V_MAGNITUDE,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
+import { sameEpoch } from '../measured-position/measured-position-pure';
 import { type DirectionSolution } from '../distance/direction-cascade';
 import type { OriginPlacement } from '../distance/parallax/parallax-cascade';
 import type { ManifestRecord } from '../membership/membership-manifest-tsv';
@@ -27,9 +28,7 @@ const SOL: CuratedRecord = {
   // Arbitrary and unobservable: at distance zero the walk multiplies it to the
   // origin whatever it points at.
   direction: {
-    srcRaDeg: 0, srcDecDeg: 0,
-    srcEpoch: CATALOG_SCENE_EPOCH,
-    srcPmraMasyr: null, srcPmdecMasyr: null,
+    position: { raDeg: 0, decDeg: 0, epoch: sameEpoch(CATALOG_SCENE_EPOCH), motion: null },
     velVia: 'zero',
   },
   spectral: curatedSpectralValue('G2V', (m) => { throw new Error(`Sol: ${m}`); }),

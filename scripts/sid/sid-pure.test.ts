@@ -177,14 +177,11 @@ describe('structural validation', () => {
     expect(validateLedger([row(2, 'hip:1')])[0]).toMatch(/dense and ascending/);
   });
 
-  it('catches duplicate keys, bad grammar, bad kind, bad date', () => {
+  it('catches duplicate keys, bad grammar, bad kind', () => {
     expect(validateLedger([row(1, 'hip:1'), row(2, 'hip:1')])[0]).toMatch(/duplicate/);
     expect(validateLedger([row(1, 'bad key:1')])[0]).toMatch(/grammar/);
     expect(validateLedger([{ ...row(1, 'hip:1'), kind: 'nebula' as never }])[0]).toMatch(
       /bad kind/,
-    );
-    expect(validateLedger([{ ...row(1, 'hip:1'), firstSeen: 'July 10' }])[0]).toMatch(
-      /bad first_seen/,
     );
   });
 

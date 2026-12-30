@@ -198,8 +198,6 @@ export interface SameasEdge {
   b: string;
 }
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 function registryRows<C extends string>(spec: TableSpec<C>, text: string): TableRow<C>[] {
   return [...readTable({ ...spec, exact: true }, text)];
 }
@@ -276,9 +274,6 @@ export function validateLedger(rows: LedgerRow[]): string[] {
     keys.add(row.canonicalKey);
     if (!(SID_KINDS as readonly string[]).includes(row.kind)) {
       errors.push(`sid ${row.sid}: bad kind "${row.kind}"`);
-    }
-    if (!ISO_DATE_RE.test(row.firstSeen)) {
-      errors.push(`sid ${row.sid}: bad first_seen "${row.firstSeen}"`);
     }
   });
   return errors;

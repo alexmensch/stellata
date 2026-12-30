@@ -38,7 +38,7 @@ function upstreamOf(stages: readonly { stage: string; lines: readonly LineageLin
 
 function allocateOver(objects: readonly SidObject[], up: Upstream): Allocation {
   return allocate({
-    objects, storedEdges: [], events: [], scope: () => true, date: '2026-11-16', version: '7.1.31',
+    objects, storedEdges: [], events: [], scope: () => true, date: '2026-11-16',
     ledger: [
       { sid: ANCHOR_SID, canonicalKey: 'hip:100', kind: 'star', firstSeen: '2026-07-01' },
       { sid: SYNTH_SID, canonicalKey: 'synth:00010+0010-B', kind: 'star', firstSeen: '2026-07-01' },

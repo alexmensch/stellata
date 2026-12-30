@@ -2,6 +2,7 @@
 // names, with an empty cell and a malformed one kept apart. See README.md.
 
 import { ascending } from '../../../src/astro-core/order-pure';
+import { isIsoDate, type IsoDate } from '../iso-date-pure';
 
 export interface TableSpec<C extends string> {
   /** Repo-relative path; also the label every parse error names. */
@@ -128,6 +129,13 @@ function present<T>(v: T | null): T {
   return v;
 }
 
+export function dateCell(raw: string | undefined): IsoDate | null {
+  const text = raw ?? '';
+  if (text === '') return null;
+  if (!isIsoDate(text)) throw new Error(`"${text}" is not a date`);
+  return text;
+}
+
 export function oneOfCell<T extends string>(raw: string | undefined, allowed: readonly T[]): T {
   const t = raw ?? '';
   if (!(allowed as readonly string[]).includes(t)) {
@@ -208,6 +216,14 @@ export class TableRow<C extends string> {
 
   sourceIdList(c: C, separator: string): string[] {
     return this.cell(c, (raw) => listCell(raw, separator, sourceIdCell));
+  }
+
+  date(c: C): IsoDate | null {
+    return this.cell(c, dateCell);
+  }
+
+  requiredDate(c: C): IsoDate {
+    return this.cell(c, (raw) => present(dateCell(raw)));
   }
 
   oneOf<T extends string>(c: C, allowed: readonly T[]): T {

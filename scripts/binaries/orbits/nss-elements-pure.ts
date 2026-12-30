@@ -3,7 +3,7 @@
 import { secondaryShare } from '../masses/mass-estimate-pure';
 import { DAYS_PER_JULIAN_YEAR, DEG_TO_RAD } from '../../../src/astro-core/astronomy-constants';
 import { jdOfJulianYear } from '../../../src/astro-core/precession';
-import { GAIA_DR3_REF_EPOCH } from '../../catalog/distance/direction-cascade';
+import { GAIA_DR3_REF_EPOCH } from '../../catalog/measured-position/source-positions-pure';
 import { NSS_SOLUTION_TYPES, type NssOrbitRow } from '../load/gaia-pure';
 import { pyMod } from '../../../src/astro-core/angles';
 
