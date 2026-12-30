@@ -158,11 +158,6 @@ export function motionTestimony(e: PairEvidence): Testimony {
   return own === 'silent' || own === weighed ? weighed : 'silent';
 }
 
-/** A side with no independent parallax: one nothing measures, or one that binds no source or HIP and so borrows its place. */
-function borrowsItsPlace(c: ResolvedComponent, a: ComponentAstrometry): boolean {
-  return a.astrometryVia === 'unresolved' || (c.gaia === null && c.hip === null);
-}
-
 export function movedApart(drift: BaselineDrift | null): Testimony {
   if (drift === null || drift.slipArcsec < CPM_SLIP_MIN_ARCSEC) return 'silent';
   if (drift.driftArcsec >= CPM_DRIFT_REJECT_FRACTION * drift.slipArcsec) return 'optical';
@@ -170,5 +165,5 @@ export function movedApart(drift: BaselineDrift | null): Testimony {
 }
 
 export function movedApartTestimony(e: PairEvidence): Testimony {
-  return borrowsItsPlace(e.pair.secondary, e.astrometry.secondary) ? movedApart(baselineDrift(e.pair.pair, e.primaryMotion?.pm ?? null)) : 'silent';
+  return e.astrometry.secondary.astrometryVia === 'unresolved' ? movedApart(baselineDrift(e.pair.pair, e.primaryMotion?.pm ?? null)) : 'silent';
 }

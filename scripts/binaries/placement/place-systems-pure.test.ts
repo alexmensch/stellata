@@ -134,7 +134,7 @@ describe('placeSystems: real depth', () => {
 
   it('takes with it a close companion whose looser parallax agrees with the star it started from (22375-6706)', () => {
     const p = place(system(['AB', 'AC'], { A: apartBy(1), B: { mas: (near + far) / 2, error: 0.1 }, C: { mas: near, error: 0.002 } }));
-    expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'C'], ['apart', 'AB']]);
+    expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['apart', 'AB']]);
     expect(masOf(p, 'B')).toBe(masOf(p, 'A'));
     expect(masOf(p, 'C')).toBe(near);
   });

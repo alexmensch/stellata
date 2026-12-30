@@ -25,11 +25,11 @@ const ATHYG_HEADER = '"id","tyc","gaia","hyg","hip","hd","hr","gl","bayer","flam
   + '"pm_src","vx","vy","vz","spect","spect_src"';
 
 describe('parseAthygRows', () => {
-  it('surfaces hip and gaia, RA in degrees', () => {
+  it('surfaces hip, gaia and V, of a row with no distance too', () => {
     const rows = parseAthygRows(...athygTable([
       ATHYG_HEADER,
       '1,"",,0,,,"","","","","",Sol,0.0,0.0,OTHER,0.0,0.000005,0.0,0.0,OTHER,-26.7,4.85,0.656,OTHER,,OTHER,,,OTHER,,,,G2 V,OTHER',
-      '21,"5841-1155-1",2341871673090078592,0,2,,"","","","","",,0.0008,75.48,Hip,219.30,55.93,0.42,212.74,Hip,9.27,-1.45,1.46,Hip,,OTHER,,,Hip,,,,K0V,Hip',
+      '21,"5841-1155-1",2341871673090078592,0,2,,"","","","","",,0.0008,75.48,Hip,,55.93,0.42,212.74,Hip,9.27,-1.45,1.46,Hip,,OTHER,,,Hip,,,,K0V,Hip',
     ].join('\n')));
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ hip: null, gaia: null });
@@ -45,19 +45,10 @@ describe('parseAthygRows', () => {
     expect(rows[0]).toMatchObject({ hip: null, gaia: null });
   });
 
-  it('skips a row with no position or no distance', () => {
-    const rows = parseAthygRows(...athygTable([
-      ATHYG_HEADER,
-      '2,"",,0,,,"","","","","",,,10.0,OTHER,100.0,80.0,40.0,40.0,OTHER,8.5,5.0,,OTHER,,OTHER,,,OTHER,,,,,',
-      '3,"",,0,,,"","","","","",,1.0,10.0,OTHER,,80.0,40.0,40.0,OTHER,8.5,5.0,,OTHER,,OTHER,,,OTHER,,,,,',
-    ].join('\n')));
-    expect(rows).toEqual([]);
-  });
-
   it('throws on a missing column rather than reading every row as absent', () => {
-    const noDist = ATHYG_HEADER.replace('"dist",', '');
-    expect(() => parseAthygRows(...athygTable(`${noDist}\n1,"",,0,,,"","","","","",Sol,0.0,0.0,OTHER\n`)))
-      .toThrow(/missing required columns: dist/);
+    const noMag = ATHYG_HEADER.replace('"mag",', '');
+    expect(() => parseAthygRows(...athygTable(`${noMag}\n1,"",,0,,,"","","","","",Sol,0.0,0.0,OTHER\n`)))
+      .toThrow(/missing required columns: mag/);
   });
 });
 

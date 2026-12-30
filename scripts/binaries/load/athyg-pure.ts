@@ -11,7 +11,7 @@ export interface AthygRow {
   readonly vMag: number | null;
 }
 
-const COLUMNS = ['id', 'hip', 'gaia', 'ra', 'dec', 'dist', 'mag'] as const;
+const COLUMNS = ['id', 'hip', 'gaia', 'mag'] as const;
 type Column = (typeof COLUMNS)[number];
 
 /** AT-HYG writes an absent identifier as empty or `0`. */
@@ -20,11 +20,9 @@ function identifier(row: TableRow<Column>, column: Column): string | null {
   return t === null || t === '0' ? null : t;
 }
 
-/** Every row with a position and a distance. */
 export function parseAthygRows(table: ColumnTable, from: RowKeyed<number>): AthygRow[] {
   const rows: AthygRow[] = [];
   for (const row of table(COLUMNS)) {
-    if (row.float('ra') === null || row.float('dec') === null || row.float('dist') === null) continue;
     rows.push({
       ref: sourceRowRef(from, row.requiredId('id')),
       hip: identifier(row, 'hip') === null ? null : row.int('hip'),
