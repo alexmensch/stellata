@@ -8,7 +8,7 @@ import { ROUTED_VIA } from './routes-pure';
 type RatedCounts = Parameters<typeof stage3Rates>[0];
 
 const counts = (over: Partial<RatedCounts>): RatedCounts => ({
-  wds_pairs_total: 0, synthesized_nss_inner_pairs: 0, athyg_match_sibling_claimed_rejected: 0, decomposing_pairs: 0, components_total: 0,
+  wds_pairs_total: 0, synthesized_nss_inner_pairs: 0, decomposing_pairs: 0, components_total: 0,
   ...prefixed('resolution_', emptyTallyPartition(RESOLVE_VIA)),
   ...prefixed('astrometry_', emptyTallyPartition(ROUTED_VIA)),
   ...over,

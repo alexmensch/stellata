@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import { wdsPair } from '../../wds/wds-fixture';
-import { athygRow } from '../load/load-fixture';
 import {
   inheritDownwardParentBindings, inheritParentStars, propagateBlendIdentity, propagateWithinSystem,
   seedSynthesizedComponentBindings,
@@ -95,19 +94,17 @@ describe('propagateWithinSystem', () => {
 });
 
 describe('propagateBlendIdentity', () => {
-  const row = athygRow({ gaia: '42', hip: 7 });
   const run = (rho: number | null, secondaryHip: number | null = null) => propagateBlendIdentity([decomposed(
     wdsPair({ wdsId: 'W1', components: 'Aa,Ab', rhoLast: rho }),
-    { primary: { gaiaSourceId: '42', resolveVia: 'orb6_hip', hip: 7, athygRow: row }, secondary: { hip: secondaryHip } },
+    { primary: { gaiaSourceId: '42', resolveVia: 'orb6_hip', hip: 7 }, secondary: { hip: secondaryHip } },
   )], OPEN);
 
   it('gives a ρ = 0 secondary its primary\'s identity', () => {
     const r = run(0);
     expect(r.seeded).toHaveLength(1);
     expect(ids(r.pairs[0].secondary)).toMatchObject({ gaiaSourceId: '42', hip: 7, resolveVia: 'orb6_hip' });
-    expect(r.pairs[0].secondary.athyg?.value).toBe(row);
-    const { gaia, hip, athyg } = r.pairs[0].secondary;
-    expect([gaia?.origin, hip?.origin, athyg?.origin]).toEqual(Array(3).fill(inheritedFrom('Aa', 'blend')));
+    const { gaia, hip } = r.pairs[0].secondary;
+    expect([gaia?.origin, hip?.origin]).toEqual(Array(2).fill(inheritedFrom('Aa', 'blend')));
   });
 
   it('leaves a measured pair alone', () => {
@@ -128,16 +125,14 @@ describe('seedSynthesizedComponentBindings', () => {
     wdsPair({ wdsId: 'W1', discoverer, components, dateLast: null, rhoLast: 0, thetaLast: 0, magPri: null, magSec: null, precise: null });
 
   it('gives a synthesized primary its parent token\'s binding, and the secondary the primary\'s (Castor C)', () => {
-    const row = athygRow({ gaia: '777' });
     const parent = decomposed(wdsPair({ wdsId: 'W1', components: 'A,C' }), {
-      primary: {}, secondary: { gaiaSourceId: '777', resolveVia: 'simbad_xid', hip: 101, athygRow: row },
+      primary: {}, secondary: { gaiaSourceId: '777', resolveVia: 'simbad_xid', hip: 101 },
     });
     const yyGem = synth('YY Gem', 'Ca,Cb');
     const r = seedSynthesizedComponentBindings([parent, decomposed(yyGem, { primary: {}, secondary: {} })], [yyGem], OPEN);
     expect(r.seeded).toHaveLength(2);
     for (const child of [r.pairs[1].primary, r.pairs[1].secondary]) {
       expect(ids(child)).toMatchObject({ gaiaSourceId: '777', resolveVia: 'simbad_xid', hip: 101 });
-      expect(child.athyg?.value).toBe(row);
     }
     expect(r.pairs[1].primary.gaia?.origin).toEqual(inheritedFrom('C', 'parent'));
     expect(r.pairs[1].secondary.gaia?.origin).toEqual(inheritedFrom('Ca', 'partner'));

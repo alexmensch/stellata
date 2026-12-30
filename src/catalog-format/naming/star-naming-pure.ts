@@ -177,6 +177,9 @@ export interface DisplayNameInput<K> {
   /** The WDS root's naming anchor: the record whose designation a component
    *  with nothing better of its own borrows a base from. */
   anchorKey?: K;
+  /** WDS lists the star with the anchor, but it is of another system: its own
+   *  identifier, however low its tier, is not outranked by the anchor's. */
+  unrelated?: boolean;
 }
 
 /** Why a component took its system anchor's base over its own designation. */
@@ -220,6 +223,7 @@ function borrowReason(
   own: { base: string; tier: NameTier } | undefined,
   anchorSet: DesignationSet,
   anchorTier: NameTier,
+  unrelated: boolean,
 ): BorrowReason | null {
   if (own === undefined) return 'no-own-designation';
   // A designation the SYSTEM also carries names the system, not this
@@ -227,7 +231,7 @@ function borrowReason(
   // "Alula Australis B" rather than "53 UMa" — and the same holds of
   // a catalogue number the anchor displays too.
   if (designationAtTier(anchorSet, own.tier) === own.base) return 'system-designation';
-  if (!SKY_DESIGNATION_TIERS.has(own.tier)
+  if (!unrelated && !SKY_DESIGNATION_TIERS.has(own.tier)
       && (TIER_RANK.get(anchorTier) ?? 0) < (TIER_RANK.get(own.tier) ?? 0)) {
     return 'outranked-identifier';
   }
@@ -274,7 +278,7 @@ export function resolveDisplayNames<K>(
     const anchorInput = anchorKey === undefined ? undefined : byKey.get(anchorKey);
     const anchor = anchorKey === undefined ? undefined : own.get(anchorKey);
     const reason = anchor !== undefined && anchorInput !== undefined
-      ? borrowReason(o, anchorInput.set, anchor.tier) : null;
+      ? borrowReason(o, anchorInput.set, anchor.tier, input.unrelated === true) : null;
     if (reason !== null && anchor !== undefined && anchorKey !== undefined
         && input.component !== undefined) {
       const base = systemBaseOf(anchor.base, anchorInput?.component);
@@ -352,6 +356,7 @@ export function displayNamesFromSearchIndex(
     if (entry.cl !== undefined) input.component = entry.cl;
     if (entry.bc !== undefined) input.statedComponent = entry.bc;
     if (entry.cp !== undefined) input.anchorKey = entry.cp;
+    if (entry.cu !== undefined) input.unrelated = true;
     return input;
   }));
 }

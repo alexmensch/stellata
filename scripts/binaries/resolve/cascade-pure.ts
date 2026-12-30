@@ -11,13 +11,15 @@ import { measuredOffset, type Orb6Entry, type WdsPair } from '../../wds/wds-pure
 import {
   chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
-import { pairPositionMatches } from './position-match-pure';
+import { cataloguedShares, catalogueMagnitudes, companionEvidence, companionStar } from './companion-match/companion-match-pure';
+import { buildStarGrid, nearestStar } from './position-match-pure';
 import {
-  componentSides, findOwningPair, pairRows, pairsByDiscoverer, working,
-  type DecomposedPair, type Draft, type HipRefusal,
+  componentSides, findOwningPair, ownGaia, ownValue, pairRows, pairsByDiscoverer, valueOf, working,
+  type DecomposedPair, type Draft, type HipRefusal, type ResolvedComponent,
 } from './components-pure';
-import { placedHipAt } from './identifier-position-pure';
-import { foundSource, type StarBinder } from './star-value-pure';
+import { heldStarPosition, placedHipAt } from './identifier-position-pure';
+import { foundSource, viaOfRank, type StarBinder } from './star-value-pure';
+import type { StarAssignment } from './assignment/star-assignment-pure';
 
 /** A star measured at the WDS epoch itself needed no motion, and has none. */
 const VIA_OF_PLACED = { motion: 'position_pm', own_epoch: 'position_nopm', held_where_measured: 'position_nopm' } as const satisfies Record<Placed['by'], GaiaVia>;
@@ -145,22 +147,57 @@ export function resolveViaCcdm(
   return w.pairs;
 }
 
-/** Each own match binds the matched manifest star's source and HIP, through the assignment. */
+/** Each letter's star as its first row holding one of its own has it. */
+function firstHeldStars(pairs: readonly DecomposedPair[]): ReadonlyMap<ComponentKey, Pick<ResolvedComponent, 'gaia' | 'hip'>> {
+  const held = new Map<ComponentKey, Pick<ResolvedComponent, 'gaia' | 'hip'>>();
+  for (const { component: c } of componentSides(pairs)) {
+    const key = componentKey(c.wdsId, c.component);
+    if (!held.has(key) && (ownValue(c.gaia) ?? ownValue(c.hip)) !== null) held.set(key, { gaia: c.gaia, hip: c.hip });
+  }
+  return held;
+}
+
+/** README.md#what-each-tier-decides (`position_pm`). Primaries bind first: a companion is looked for off its primary's own star. */
 export function resolveViaPosition(
-  pairs: readonly DecomposedPair[], stars: readonly ManifestStar[], binder: StarBinder,
+  pairs: readonly DecomposedPair[], stars: readonly ManifestStar[], indices: IdentifierIndices, binder: StarBinder, assignment: Pick<StarAssignment, 'starOf'>,
 ): readonly DecomposedPair[] {
-  const { matches } = pairPositionMatches(pairs, stars, { skip: (_i, c) => c.gaia !== null, guardSiblingHips: false });
-  const sides = componentSides(pairs);
   const w = working(pairs);
-  const out = w.components;
-  for (const m of matches) {
-    if (m.origin.kind !== 'own') continue;
-    const c = out[m.componentIdx];
-    const star = stars[m.starIdx];
-    binder.bind(
-      c, { ...foundSource(star.gaia, VIA_OF_PLACED[star.placedBy]), hip: star.hip },
-      { pair: sides[m.componentIdx].row, component: c.component },
+  const bindStar = (c: Draft, pair: WdsPair, { gaia, hip, placedBy }: ManifestStar): void => {
+    binder.bind(c, { ...foundSource(gaia, VIA_OF_PLACED[placedBy]), hip }, { pair, component: c.component });
+  };
+  const grid = buildStarGrid(stars);
+  const index = pairsByDiscoverer(pairRows(pairs));
+  const matched = new Map<WdsPair, ManifestStar>();
+  for (const { pair, primary } of w.pairs) {
+    if (primary.gaia !== null) continue;
+    const row = findOwningPair(primary, index);
+    if (row === null || row.precise === null) continue;
+    const star = nearestStar(row.precise, grid, stars);
+    if (star === null) continue;
+    matched.set(pair, stars[star]);
+    bindStar(primary, pair, stars[star]);
+  }
+
+  const catalogue = { stars, grid, magnitudeShare: catalogueMagnitudes(stars) };
+  const held = firstHeldStars(w.pairs);
+  const starElsewhere = (wdsId: string, letter: string): Pick<ResolvedComponent, 'gaia' | 'hip'> | null => {
+    const known = held.get(componentKey(wdsId, letter));
+    const assigned = known === undefined ? assignment.starOf(wdsId, letter) : null;
+    return known ?? (assigned === null ? null : { gaia: ownGaia(assigned.source, viaOfRank(assigned.rank)), hip: null });
+  };
+  const unbound = w.pairs.flatMap(({ pair, primary, secondary }) => {
+    if (secondary.gaia !== null) return [];
+    const star = primary.gaia !== null || primary.hip !== null ? primary : starElsewhere(pair.wdsId, primary.component);
+    const position = star === null ? null : heldStarPosition(star, indices);
+    const evidence = companionEvidence(
+      pair, star === null || position === null ? null : { gaia: valueOf(star.gaia), hip: valueOf(star.hip), position, matched: matched.get(pair) ?? null }, catalogue,
     );
+    return evidence === null ? [] : [{ secondary, evidence }];
+  });
+  const shareOf = cataloguedShares(unbound.map((u) => u.evidence));
+  for (const { secondary, evidence } of unbound) {
+    const star = companionStar(evidence, shareOf(evidence.pair), stars);
+    if (star !== null) bindStar(secondary, evidence.pair, stars[star]);
   }
   return w.pairs;
 }

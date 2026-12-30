@@ -21,7 +21,7 @@ export interface ComponentPlacement {
   /** What was measured, for a test of agreement; `distPc` is where it is drawn. */
   readonly parallax: Parallax;
   readonly distPc: number;
-  /** Whether a sound parallax is among those it rests on, or only disturbed Gaia fits and borrowed ones. */
+  /** Whether a sound parallax is among those it rests on, or only disturbed Gaia fits. */
   readonly basis: 'sound' | 'unsound';
   /** The motion a component with none of its own takes. */
   readonly pm: StatedProperMotion | null;

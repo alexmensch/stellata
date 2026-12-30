@@ -106,13 +106,12 @@ describe('resolveCounts', () => {
 });
 
 describe('RESOLVE_INVARIANTS', () => {
-  it('fails an ambiguous unbinding it does not name, and names every listed row no line carries', () => {
+  it('fails an ambiguous unbinding', () => {
     const ambiguous = stage2(
       [['AB', 3.0, 0.0, [SA, null], [SX, null]], ['AC', 5.0, 0.0, [SA, null], [SX, null]]],
       [biAstro(SA, 0, 0), biAstro(SX, 0, 4)],
     );
     const [, , sources] = invariantViolations(RESOLVE_INVARIANTS, sortLineageLines(resolveLineageLines(ambiguous)));
     expect(sources.rows.map((row) => row.key)).toEqual([`multiples:${BI_WDS}-AB/B`, `multiples:${BI_WDS}-AC/C`]);
-    expect(sources.stale).toHaveLength(4);
   });
 });

@@ -45,8 +45,9 @@ scripts/binaries/load/
   simbad-pure.ts               SIMBAD's WDS cross-IDs, the sp_type pull, and
                                their join on simbad_oid.
   simbad-wds-sptype-source.ts  SIMBAD_WDS_SPTYPE.
-  athyg-pure.ts                The AT-HYG rows, off ATHYG_CLASSIC_IDS, each
-                               citing its row (`athyg:<id>`).
+  athyg-pure.ts                The AT-HYG rows' HIP, Gaia source and V, off
+                               ATHYG_CLASSIC_IDS, which the magnitude gate
+                               reads.
   readers-pure.test.ts         The curated, Gaia, SIMBAD, AT-HYG and MSC
                                readers.
   indices-pure.ts (+ test)     IdentifierIndices, the CCDM index, and the
@@ -122,8 +123,7 @@ column throws, an empty cell is absent, and a non-empty cell that does not
 parse throws, naming file, line and column. The fixed-width WDS and ORB6
 fields read the same way, plus their own sentinels
 ([How the readers read](../../wds/README.md#how-the-readers-read)). A row that is a rejected archive record or carries no key is
-skipped: a Gaia astrometry row with no position or epoch, an AT-HYG row with
-no position or distance, a SIMBAD cross-ID with no
+skipped: a Gaia astrometry row with no position or epoch, a SIMBAD cross-ID with no
 wds_id, component or oid. A curated row missing a cell it exists to state
 throws ([Cell corrections](../../util/tsv/README.md#cell-corrections)).
 AT-HYG spells an absent identifier `0` as well as empty.
@@ -283,7 +283,7 @@ four points in the pipeline:
   inner pair per `(wds_id, source_id)`, named one hierarchy level
   down from the deepest carrier token that has a deeper WDS convention
   (`A` → `Aa,Ab`, `Aa` → `Aa1,Aa2`; a compound `AB` never outranks
-  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->499<!-- /count --> pairs. Skipped when the carrier token has no
+  `A`) — ~<!-- count:build-binaries/synthesized_nss_inner_pairs -->504<!-- /count --> pairs. Skipped when the carrier token has no
   deeper WDS convention (compound / digit-bearing), the child tokens
   already exist in the system, the NSS row is outside the
   detectability regime, or the elements can never render (missing

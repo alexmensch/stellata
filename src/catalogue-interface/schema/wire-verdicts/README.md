@@ -88,6 +88,7 @@ are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
 | `c` | data — `constellation_sol_j2016` (a copy of byte 34) |
 | `s` | data — `spectral_text` |
 | `cp` | data — a `component-of` relation |
+| `cu` | data — whether the star is of its anchor's system, a column on that relation added at a minor version |
 | entry set (records with a typeable identifier) | wire |
 
 ## `clouds.json` and `local-group.json`

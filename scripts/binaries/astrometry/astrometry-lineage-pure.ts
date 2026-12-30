@@ -1,12 +1,11 @@
-// Stage 3's decisions per WDS component as the astrometry lineage stage: the route it took, citing the row it read, and each AT-HYG match refused. See README.md#astrometry-lineage.
+// Stage 3's decisions per WDS component as the astrometry lineage stage: the route it took, citing the row it read. See README.md#astrometry-lineage.
 
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import {
   foldStageLines, stageLines, stageRow, type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
 import { decimalParam, enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
-import { kebab, outcomeCode, refusalCode, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
-import { hipDesignation } from '../../sid/sid-pure';
+import { kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type Kebab } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { sourceRowRefText } from '../../util/sources/row-ref-pure';
 import { componentRowKey } from '../multiples-row-key-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
@@ -34,7 +33,6 @@ const ROUTE_DESCRIPTIONS: Record<MeasuredVia, string> = {
   tycho2: 'The component\'s Tycho-2 row, by its catalogue record\'s TYC: neither Gaia nor HIP2 places it.',
   cns5: 'The component\'s CNS5 row, by its catalogue record\'s GJ: no source above places it.',
   simbad: 'SIMBAD\'s bibcoded position for the component\'s own identifiers: no source above places it.',
-  athyg_position: 'An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.',
 };
 
 const PARALLAX_DESCRIPTIONS: Record<ParallaxVia, string> = {
@@ -44,7 +42,6 @@ const PARALLAX_DESCRIPTIONS: Record<ParallaxVia, string> = {
   cns5_plx: 'The CNS5 parallax of the component\'s catalogue record, cited to a publication the build has not refused.',
   simbad_plx: 'SIMBAD\'s bibcoded parallax for the component\'s own identifiers, cited to a publication the build has not refused.',
   gliese_photometric_plx: 'V/70A\'s photometric or spectroscopic parallax estimate: nothing measures the component.',
-  athyg_distance: 'The distance of the AT-HYG row the component was matched to on position, inverted.',
 };
 
 const PARALLAX_REFUSAL_DESCRIPTIONS: Record<ParallaxRefusal['reason'], string> = {
@@ -67,26 +64,29 @@ const INFLATION_DESCRIPTIONS: Record<ErrorInflationNotApplied, string> = {
 };
 
 const PARAM_DECIMALS = 4;
-const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()), athyg: optional(textParam()) };
+const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()) };
+const ATHYG_PARAMS = { ...ID_PARAMS, athyg: optional(textParam()) };
 const INFLATED_PARAMS = { ...ID_PARAMS, factor: decimalParam(PARAM_DECIMALS) };
 
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
   ...taggedCodes('route.', MEASURED_VIA, {
     gaia_nss_systemic: '2026-11-16', hip2_long_baseline: '2026-11-16', gaia_5p: '2026-11-16', gaia_2p: '2026-12-28', tycho2: '2026-12-28',
-    cns5: '2026-12-28', simbad: '2026-12-28', athyg_position: '2026-11-16',
+    cns5: '2026-12-28', simbad: '2026-12-28',
   }, (added, via) => withParams(outcomeCode(added, ROUTE_DESCRIPTIONS[via]), ID_PARAMS)),
   'route.unresolved.nothing-bound': outcomeCode('2026-11-16', 'No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
   'route.unresolved.identifier-bound': outcomeCode('2026-11-16', 'No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
   ...taggedCodes('parallax.', PARALLAX_VIA, {
     gaia_dr3_inversion: '2026-12-28', hip2_parallax: '2026-12-28', gliese_plx: '2026-12-28', cns5_plx: '2026-12-28', simbad_plx: '2026-12-28',
-    gliese_photometric_plx: '2026-12-28', athyg_distance: '2026-12-28',
+    gliese_photometric_plx: '2026-12-28',
   }, (added, via) => withParams(outcomeCode(added, PARALLAX_DESCRIPTIONS[via]), ID_PARAMS)),
   ...taggedCodes('parallax.refused.', PARALLAX_REFUSAL_REASONS, {
     below_sn_floor: '2026-12-28', larger_error: '2026-12-28', gaia_release: '2026-12-28', hipparcos2: '2026-12-28',
   }, (added, r) => withParams(
     refusalCode(added, PARALLAX_REFUSAL_DESCRIPTIONS[r]), { ...ID_PARAMS, tier: enumParam(PARALLAX_TIERS) },
   )),
-  'refused.athyg-match-sibling-claimed': refusalCode('2026-11-16', 'An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
+  'refused.athyg-match-sibling-claimed': refusalCode('2026-11-16', 'An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', retired('2026-12-30')),
+  'route.athyg-position': withParams(outcomeCode('2026-11-16', 'An AT-HYG row matched on position, the Gaia / HIP2 cascade having reached nothing.', 'none', retired('2026-12-30')), ATHYG_PARAMS),
+  'parallax.athyg-distance': withParams(outcomeCode('2026-12-28', 'The distance of the AT-HYG row the component was matched to on position, inverted.', 'none', retired('2026-12-30')), ATHYG_PARAMS),
   'calibration.zero-point.applied': withParams(
     outcomeCode('2026-12-28', 'The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
     { ...ID_PARAMS, zero_point_mas: decimalParam(PARAM_DECIMALS) },
@@ -132,16 +132,16 @@ function* calibrationRows(
     zeroPointRow(calibration.zeroPoint),
     inflationRow(calibration.inflation, elBadryFitSample(row.ruwe, minRho.get(sourceId) ?? null)),
   ];
-  for (const [branch, params] of steps) yield stageRow(ASTROMETRY_CODES, key, branch, { ...idParams(c), ...params }, evidence);
+  for (const [branch, params] of steps) yield stageRow(ASTROMETRY_CODES, key, branch, { ...componentIdParams(c), ...params }, evidence);
 }
 
-const bound = (c: ResolvedComponent): boolean => c.gaia !== null || c.hip !== null || c.athyg !== null;
+const bound = (c: ResolvedComponent): boolean => c.gaia !== null || c.hip !== null;
 
 function* parallaxRows(key: string, c: ResolvedComponent, a: MeasuredAstrometry): Generator<LineageRow> {
   for (const r of a.parallaxRefusals) {
-    yield stageRow(ASTROMETRY_CODES, key, `parallax.refused.${kebab(r.reason)}`, { ...idParams(c), tier: r.tier }, [sourceRowRefText(r.ref)]);
+    yield stageRow(ASTROMETRY_CODES, key, `parallax.refused.${kebab(r.reason)}`, { ...componentIdParams(c), tier: r.tier }, [sourceRowRefText(r.ref)]);
   }
-  if (a.parallaxVia !== null) yield stageRow(ASTROMETRY_CODES, key, `parallax.${kebab(a.parallaxVia)}`, idParams(c), a.from.map(sourceRowRefText));
+  if (a.parallaxVia !== null) yield stageRow(ASTROMETRY_CODES, key, `parallax.${kebab(a.parallaxVia)}`, componentIdParams(c), a.from.map(sourceRowRefText));
 }
 
 function routeBranch(c: ResolvedComponent, a: ComponentAstrometry): AstrometryBranch {
@@ -149,33 +149,21 @@ function routeBranch(c: ResolvedComponent, a: ComponentAstrometry): AstrometryBr
   return bound(c) ? 'route.unresolved.identifier-bound' : 'route.unresolved.nothing-bound';
 }
 
-function idParams(c: ResolvedComponent): LineageParams {
-  return {
-    ...componentIdParams(c),
-    ...(c.athyg === null ? {} : { athyg: sourceRowRefText(c.athyg.value.ref) }),
-  };
-}
-
-type LineageInput = Pick<Stage3Result, 'pairs' | 'astrometry' | 'siblingClaimed'>;
+type LineageInput = Pick<Stage3Result, 'pairs' | 'astrometry'>;
 
 export function* astrometryLineageRows(
   result: LineageInput, srcToAstrometry: ReadonlyMap<string, CalibratedGaiaRow>,
 ): Generator<LineageRow> {
-  const rowOf = new Map<ResolvedComponent, string>();
   const minRho = minRhoPerSource(result.pairs);
   for (const p of result.pairs) {
     const a = result.astrometry.get(p)!;
     for (const [c, side] of [[p.primary, a.primary], [p.secondary, a.secondary]] as const) {
       const key = componentRowKey(p.pair, c.component);
-      rowOf.set(c, key);
       const evidence = side.astrometryVia === 'unresolved' ? [] : side.from.map(sourceRowRefText);
-      yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), idParams(c), evidence);
+      yield stageRow(ASTROMETRY_CODES, key, routeBranch(c, side), componentIdParams(c), evidence);
       if (side.astrometryVia !== 'unresolved') yield* parallaxRows(key, c, side);
       yield* calibrationRows(key, c, srcToAstrometry, minRho);
     }
-  }
-  for (const s of result.siblingClaimed) {
-    yield stageRow(ASTROMETRY_CODES, rowOf.get(s.component)!, 'refused.athyg-match-sibling-claimed', { hip: hipDesignation(s.hip) }, []);
   }
 }
 
@@ -188,7 +176,7 @@ export type AstrometryCounts = Record<`astrometry_${RoutedVia}` | `astrometry_pa
 
 export function astrometryCounts(lines: readonly LineageLine[]): AstrometryCounts {
   const perCode = foldStageLines(ASTROMETRY_CODES, lines);
-  const count = (branch: Exclude<AstrometryBranch, 'refused.athyg-match-sibling-claimed'>): number => perCode[ASTROMETRY_CODES.liveCode(branch)];
+  const count = (branch: Parameters<typeof ASTROMETRY_CODES.liveCode>[0]): number => perCode[ASTROMETRY_CODES.liveCode(branch)];
   const counts = Object.fromEntries(MEASURED_VIA.map((via) => [`astrometry_${via}`, count(`route.${kebab(via)}`)])) as Record<`astrometry_${MeasuredVia}`, number>;
   const parallaxes = Object.fromEntries(PARALLAX_VIA.map((via) => [`astrometry_parallax_${via}`, count(`parallax.${kebab(via)}`)])) as Record<`astrometry_parallax_${ParallaxVia}`, number>;
   return { ...counts, ...parallaxes, astrometry_unresolved: count('route.unresolved.nothing-bound') + count('route.unresolved.identifier-bound') };
@@ -201,11 +189,8 @@ function unresolvedRows(what: string, rows: readonly (readonly [string, string, 
 export const ASTROMETRY_INVARIANTS: readonly LineageInvariant[] = [
   namedExceptionsInvariant(
     ASTROMETRY_CODES, 'route.unresolved.identifier-bound',
-    'every component that binds a Gaia source, a HIP or an AT-HYG row gets astrometry, but the rows named',
+    'every component that binds a Gaia source or a HIP gets astrometry, but the rows named',
     new Map([
-      ...unresolvedRows('binds a HIP that HIP2 does not carry, with no Gaia source and no AT-HYG match', [
-        ['18072-1854', 'A,BC', 'BC'],
-      ]),
       ...unresolvedRows('Sirius B: binds a Gaia source whose fit is curated out', [
         ['06451-1643', 'AB', 'B'], ['06451-1643', 'Ba,Bb', 'Ba'], ['06451-1643', 'Ba,Bb', 'Bb'],
       ]),

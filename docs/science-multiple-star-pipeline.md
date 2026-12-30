@@ -117,11 +117,12 @@ astronomer-relevant summary:
    SIMBAD per-component spectra into identifier-keyed indices.
 2. **Resolve each WDS component to a Gaia DR3 source_id** via a strict
    priority cascade. ORB6's published HIP wins where it has one;
-   AT-HYG-native gaia field (HIP-mediated) is next; SIMBAD's curated
+   the membership manifest's source for that HIP is next; SIMBAD's curated
    per-component WDS cross-ID is the principled fallback for
    sub-arcsec components; CCDM-sibling HIP position-match handles
-   systems CCDM enumerates that the prior tiers missed; AT-HYG
-   position-match (PM-propagated to J2000) is the final fall-through.
+   systems CCDM enumerates that the prior tiers missed; a position
+   match against the catalogue's own stars is the final fall-through, a
+   companion taken only where an unrelated star is under 1 % as likely.
    ~99% of decomposing WDS pairs resolve at least one component
    through this cascade; the residual unresolved fraction is
    dominated by Aitken-only Tycho doubles with no Gaia coverage at

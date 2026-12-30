@@ -60,6 +60,21 @@ primary has only a lent place and whose own offset reaches no placed star
 (`promotion.dropped.no-measured-place`, which parks its SID: the star is real and
 returns once something measures it).
 
+### Outside the anchor's system
+
+A row whose [system](../identity/README.md#system-members) is not the root
+anchor's has no anchor: no kept pair ties it there, and it is at another distance
+or at none. It is not offset from that star, and neither it nor the companion it
+heads takes the star's motion; what each is called is
+[the letter rule's](../record-index/README.md#component-letter-search-designations).
+A cursor primary no record holds then mints
+on its own fit and its own motion, or not at all
+(`promotion.parked.primary-unresolved`). That is only under a root that has an
+anchor (`SystemIndex.rootIsAnchored`): a root with none mints no primary, whatever
+fit it has, which stellata-hooj.31 is to settle. 02193-0259 C is HD 14411, 746 pc away
+behind Mira, and B has no measurement: AB and AC are rejected and BC is kept, so B
+is not placed and C stays the star it is.
+
 ### An independent fit
 
 Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its
@@ -136,6 +151,6 @@ with no identifier bound, and the catalogue usually holds its star unlinked —
 placing it would mint a twin of that record.
 
 A secondary re-bases onto `SystemIndex.frameStar`: the root's anchor record, else
-the root's most canonical row with a measured place and a reached offset. The
+its own system's most canonical row with a measured place and a reached offset. The
 second case is geometry alone; it makes no anchor for brightness, motion or
 naming.

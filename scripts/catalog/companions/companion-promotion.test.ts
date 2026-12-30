@@ -1857,7 +1857,7 @@ describe('promoteCompanions', () => {
         hip: null, gaiaSourceId: null,
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
+        astrometryVia: 'system_inherited', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
         ...ORBIT_ELEMENTS,
@@ -2000,7 +2000,7 @@ describe('promoteCompanions', () => {
 
   it('projects from sep+PA when the secondary xyz differs from primary only by Stage 3 float residue (HIP-only-system case)', () => {
     // Algol Aa,Ab shape: primary route is hip2_long_baseline, secondary
-    // route is athyg_position. Both anchor on the same AT-HYG row, but
+    // route is system_inherited. Both anchor on the same place, but
     // different float paths through Stage 3 leave a µpc-scale residue
     // (here ~3 µpc on x, ~2 µpc on y, ~3 µpc on z → ~5 µpc total ≈ 1
     // mAU). Strict-equality collocation detection misses this and the
@@ -2029,7 +2029,7 @@ describe('promoteCompanions', () => {
         // far above strict equality.
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
+        astrometryVia: 'system_inherited', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
@@ -2105,12 +2105,12 @@ describe('promoteCompanions', () => {
     expect(sep).toBeLessThan(1e-3);
   });
 
-  it('drops an athyg_position secondary when sep+PA are unmeasured (null)', () => {
+  it('drops a system_inherited secondary when sep+PA are unmeasured (null)', () => {
     // Spica-shape: an unmeasured pair carries null sep/pa (Stage 6 now
     // emits None for WDS's -1 sentinel — parse-boundary translation). The
     // sep+PA tangent branch has nothing to project, so the row drops.
     const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
+    rows[1].astrometryVia = 'system_inherited';
     rows[1].sepArcsec = null;
     rows[1].paDeg = null;
     const { codes } = promote(rows, [sirius_a_existing], inputs());
@@ -2188,7 +2188,7 @@ describe('promoteCompanions', () => {
     // and its light is already in the anchor's blend photometry —
     // promoting it renders a duplicate star inside the primary's disc.
     const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
+    rows[1].astrometryVia = 'system_inherited';
     rows[1].sepArcsec = 0.0;
     rows[1].paDeg = 75.0;
     const { codes } = promote(rows, [sirius_a_existing], inputs());
@@ -2316,6 +2316,44 @@ describe('promoteCompanions', () => {
       }),
     ];
   }
+
+  it('mints a pair-row primary of another system as a star of its own, on its own motion, and keeps each system\'s orbit pairs apart (20399+1115 C)', () => {
+    const orbit = { ...ORBIT_ELEMENTS, orbitVia: 'orb6' as const, aVia: 'catalog' as const };
+    const at = (systemId: string, comp: string, hip: number | null, gaiaSourceId: string | null, distPc: number, orbitRole: 'primary' | 'secondary') => multiplesRow({
+      systemId, comp, hip, gaiaSourceId, distPc, orbitRole, x_pc: distPc, y_pc: 0, z_pc: 0, absmag: 5, astrometryVia: 'gaia_5p', photometryVia: 'gaia_riello', sepArcsec: 0.2, paDeg: 10, ...orbit,
+    });
+    const rows = [
+      at('20399+1115-Aa,Ab', 'Aa', 1, 'gA', 34, 'primary'), at('20399+1115-Aa,Ab', 'Ab', null, 'gAb', 34, 'secondary'),
+      at('20399+1115-AB', 'A', 1, 'gA', 34, 'primary'), at('20399+1115-AB', 'B', null, 'gB', 34, 'secondary'),
+      at('20399+1115-CD', 'C', null, 'gC', 39.6, 'primary'), at('20399+1115-CD', 'D', null, 'gD', 39.6, 'secondary'),
+    ];
+    const a = makeStar({ hip: 1, gaiaSourceId: 'gA', x: 34, y: 0, z: 0, motion: moving(1) });
+    const { newStars } = promote(rows, [a], inputs({
+      ownMotion: ({ sourceId }) => ({ motion: moving(sourceId === 'gC' || sourceId === 'gD' ? 2 : 9), via: 'gaia_pm', evidence: [] }),
+    }));
+    const motionOf = (id: string) => newStars.find((s) => s.gaiaSourceId === id)?.motion.x;
+    expect(['gAb', 'gB', 'gC', 'gD'].map(motionOf)).toEqual([1, 1, 2, 2]);
+  });
+
+  it('gives a pair outside the anchor\'s system no anchor: B is not placed, and C keeps its own name (02193-0259)', () => {
+    const at = (systemId: string, comp: string, over: Parameters<typeof multiplesRow>[0]) => multiplesRow({ systemId, comp, anchorComp: 'A', ...over });
+    const offset = (sepArcsec: number) => ({ kind: 'offset' as const, offset: { eastArcsec: sepArcsec, northArcsec: 0 } });
+    const rows = (bDistPc: number | null) => [
+      at('02193-0259-AH', 'A', { hip: 10826, orbitRole: 'primary', x_pc: 91.7, y_pc: 0, z_pc: 0, distPc: 91.7, astrometryVia: 'hip2_long_baseline', anchorOffset: { kind: 'origin' } }),
+      at('02193-0259-AH', 'H', { orbitRole: 'secondary', x_pc: 91.7, y_pc: 0, z_pc: 0, distPc: 91.7, astrometryVia: 'system_inherited', sepArcsec: 0.4, paDeg: 10, magSec: 11, anchorOffset: offset(0.4) }),
+      at('02193-0259-BC', 'B', { orbitRole: 'primary', distPc: bDistPc, astrometryVia: 'unresolved', magPri: 14, anchorOffset: offset(71.5) }),
+      at('02193-0259-BC', 'C', {
+        gaiaSourceId: '2493390452775179776', orbitRole: 'secondary', x_pc: 745, y_pc: 0.4, z_pc: 0, distPc: 745, absmag: -0.5, photometryVia: 'gaia_riello',
+        astrometryVia: 'gaia_5p', sepArcsec: 50.3, paDeg: 90, anchorOffset: offset(121.8),
+      }),
+    ];
+    const mira = makeStar({ hip: 10826, gaiaSourceId: null, absmag: 1.7, x: 91.7, y: 0, z: 0 });
+    const hd14411 = makeStar({ gaiaSourceId: '2493390452775179776', hd: 14411, absmag: -0.5, x: 745, y: 0.4, z: 0 });
+    const outside = promote(rows(null), [mira, hd14411], inputs());
+    expect([outside.codes['promotion.place.root-offset'], outside.newStars.filter((s) => s.syntheticId?.endsWith('-B')).length]).toEqual([0, 0]);
+    expect(outside.codes['promotion.desig-con.from-anchor']).toBe(0);
+    expect(promote(rows(91.7), [mira, hd14411], inputs()).codes['promotion.place.root-offset']).toBe(1);
+  });
 
   it('places a sub-pair secondary off its uncatalogued primary\'s own place, never off one lent it (Alsephina D)', () => {
     const alsephina: Star = makeStar({

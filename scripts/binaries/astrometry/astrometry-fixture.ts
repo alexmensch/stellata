@@ -20,7 +20,7 @@ export function measured(
   return {
     astrometryVia: 'gaia_5p', position: { raDeg, decDeg, epoch: sameEpoch(year), motion: carryingMotion(pmraMasyr, pmdecMasyr) },
     parallaxMas: 10.0, parallaxErrorMas: 0.05,
-    parallaxVia: 'gaia_dr3_inversion', parallaxFrom: sourceRowRef(GAIA_ASTROMETRY, '1'), parallaxRefusals: [], identifiedBy: 'own_identifiers',
+    parallaxVia: 'gaia_dr3_inversion', parallaxFrom: sourceRowRef(GAIA_ASTROMETRY, '1'), parallaxRefusals: [],
     from: [sourceRowRef(GAIA_ASTROMETRY, '1')], ...over,
   };
 }

@@ -286,13 +286,6 @@ function conflictRows(wds: string, what: string, rows: readonly (readonly [strin
   return rows.map(([components, comp]) => [rowKey({ wdsId: wds, components }, comp), what]);
 }
 
-const AMBIGUOUS_SOURCE_LETTERS = new Map([
-  ...conflictRows('01516+8022', 'B and C on one Gaia source, neither decisive against its offset from A', [['AB', 'B'], ['AC', 'C']]),
-  ...conflictRows('07366-1429', 'O and T on one Gaia source, neither decisive against its offset from A', [['AT', 'T'], ['GO', 'O']]),
-]);
-
-const AMBIGUOUS_HOLDS = 'no component loses its Gaia source to an ambiguous binding-integrity verdict but the rows named';
-
 const UNHELD_SIMBAD_STARS = new Map([
   ...conflictRows('18509+2058', 'C\'s source, WDS and SIMBAD lettering A and C opposite ways', [['_C', 'C']]),
   ...conflictRows('03400+6352', 'B\'s source, SIMBAD giving B and BC a source each and the assignment both to B', [['_B', 'B']]),
@@ -303,5 +296,5 @@ export const RESOLVE_INVARIANTS: readonly LineageInvariant[] = [
     RESOLVE_CODES, 'simbad.unheld', 'every Gaia source SIMBAD lists in a system is bound to a component of it but the rows named', UNHELD_SIMBAD_STARS,
   ),
   lineageInvariant(RESOLVE_CODES, 'audit.letter-sources.unbound-ambiguous.refused', 'no letter loses its Gaia source to an ambiguous binding-integrity verdict over two', NO_EXCEPTIONS),
-  namedExceptionsInvariant(RESOLVE_CODES, 'audit.source-letters.unbound-ambiguous.refused', AMBIGUOUS_HOLDS, AMBIGUOUS_SOURCE_LETTERS),
+  lineageInvariant(RESOLVE_CODES, 'audit.source-letters.unbound-ambiguous.refused', 'no component loses its Gaia source to an ambiguous binding-integrity verdict', NO_EXCEPTIONS),
 ];

@@ -153,6 +153,6 @@ export function resolvePosition(
 }
 
 /** README.md#position-for-pair-row-primaries. */
-export function resolveEscapePosition(primary: MultiplesTsvRow, frame: { row: MultiplesTsvRow; at: ProjectionAnchor }): CompanionPlacement | 'beyond-tidal' | null {
-  return resolveIndependentAstrometry(primary, frame.row) ?? resolveFrameOffset(primary, frame);
+export function resolveEscapePosition(primary: MultiplesTsvRow, frame: { row: MultiplesTsvRow; at: ProjectionAnchor } | null): CompanionPlacement | 'beyond-tidal' | null {
+  return resolveIndependentAstrometry(primary, frame?.row ?? null) ?? resolveFrameOffset(primary, frame);
 }
