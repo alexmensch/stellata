@@ -101,7 +101,7 @@ the entry that, once corrected, carries the record's own HD. Corrected, the
 pair rule's ordinary move carries the record onto that star and the label
 merge gives it the entry's own HD and HR; the vacated entry is admitted as a
 record of its own
-([Applying the pair rule](../../membership/merge-derivation/README.md#applying-the-pair-rule)).
+([Applying the pair rule](../../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
 HR 546 on Mesarthim's star; HD 48766 / 48767 (HIP 32609) is among the
 six undecided; π Aql and HD 224635 / 224636 are among the nine a measurement does.

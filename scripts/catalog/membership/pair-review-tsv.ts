@@ -1,4 +1,4 @@
-// Codec for data/membership/pair-review.tsv. See merge-derivation/README.md#the-pair-review-queue.
+// Codec for data/membership/pair-review.tsv. See merge-derivation/pair-rule/README.md#the-pair-review-queue.
 
 import { defineArtifact } from '../../util/tsv/artifact-pure';
 import { recordKeyCells, rowRecordIdentifiers } from '../lineage/identity/identity-pure';

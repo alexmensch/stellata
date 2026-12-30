@@ -102,7 +102,7 @@ scripts/catalog/membership/
                                   requireWitnessedKeeps (every basis
                                   recomputed), and
   pair-review-dispositions-       PAIR_REVIEW_DISPOSITIONS, declared
-    source.ts                     (merge-derivation/README.md#disposing-a-queued-pair).
+    source.ts                     (merge-derivation/pair-rule/README.md#disposing-a-queued-pair).
   build-membership-manifest.ts    `pnpm run build:membership` — loads the
                                   spine and its corrections, the primaries, the
                                   overlay, the binding gates' evidence,
@@ -306,7 +306,7 @@ arithmetic and label-flips replay:
   record answers to once the pair rule has moved a HIP onto another spine
   record, or off it for an addition (`withRecordMoves`, over the `pair_moves` and
   `hip_leaves` rows, count pinned;
-  [Applying the pair rule](merge-derivation/README.md#applying-the-pair-rule)).
+  [Applying the pair rule](merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
   A row the HIP left for an addition takes its record's own HD and GJ off the
   ledger row: with the HIP gone its HD is its canonical key, and the spine's
   HD can be the sibling's (65 Psc's HD 4757, 36 Oph A's HD 155885), which the
@@ -377,7 +377,7 @@ row. `membershipLedgers` generates the six ledgers from those rows and the
 identity rows alone; the first four are byte-identical to the files they
 replaced as writers, and `merge-divergence.tsv` and `pair-review.tsv` were
 born views ([The divergence ledger](merge-derivation/README.md#the-divergence-ledger),
-[The pair-review queue](merge-derivation/README.md#the-pair-review-queue)).
+[The pair-review queue](merge-derivation/pair-rule/README.md#the-pair-review-queue)).
 
 **The count snapshot is a fold of these rows.** `membership-manifest-expected.json`
 is staged ([The staged snapshot](../../util/counts/README.md#the-staged-snapshot)):

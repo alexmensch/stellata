@@ -457,10 +457,10 @@ decides, else Gaia, else review** — the one entry HIP2's position falls on
 takes the HIP and its HD, or where it names none, the entry the HIP's own
 Gaia source sits on; with no such entry, or where the binding gates or
 SIMBAD's TYC→HD cross-identification contradict the move, the row is queued and the spine's choice ships meanwhile
-([The pair rule](/scripts/catalog/membership/merge-derivation/README.md#connected-is-not-unique--the-pair-rule)).
+([The pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule)).
 The cells a primary fills where the spine row leaves them empty, and the filled
 cells a primary's link fills with other values, are on the same surface. `build:membership` applies the pair rule
-([Applying the pair rule](/scripts/catalog/membership/merge-derivation/README.md#applying-the-pair-rule)),
+([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
 measures the rest in a shadow that moves no row, and writes
 `data/membership/merge-divergence.tsv`, counts pinned under
 `membership.merge.*` ([The divergence ledger](/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger)).

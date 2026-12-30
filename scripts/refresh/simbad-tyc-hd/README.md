@@ -27,7 +27,7 @@ Tycho-2 pull keeps rows by — plus every entry of a Tycho-2 pair: each entry
 whose HIP Tycho-2 gives to another entry too (`pairEntries`, read off the
 committed Tycho-2 tables). Those are the entries the pair rule can move a HIP
 onto, and the build's SIMBAD check reads only them and IV/25's
-([Applying the pair rule](/scripts/catalog/membership/merge-derivation/README.md#applying-the-pair-rule)),
+([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
 so whichever entry a move lands on was asked. `pairRuleTycs` is the
 one set both read, so the two cannot drift. `readTycRequest` builds it; its
 describe states every key, off the manifest, IV/25 and Tycho-2, so any of the

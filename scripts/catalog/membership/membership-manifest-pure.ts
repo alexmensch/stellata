@@ -16,9 +16,11 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, renumberedDivergences, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
-  type PairDecision,
+  derivedLabelEdits, derivedOnlyDivergences, labelLinksFrom, type LabelEdit, mergeDivergences, renumberedDivergences, shippedHolders,
 } from './merge-derivation/merge-derivation-pure';
+import {
+  hipsForAdditions, pairLinksFrom, pairRuleTycs, requestedTycHds, settlePairRule, type PairDecision,
+} from './merge-derivation/pair-rule/pair-rule-pure';
 import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
@@ -69,9 +71,9 @@ export interface MembershipInput {
   /** The committed corrections to AT-HYG's merge decisions
    *  (spine-corrections/README.md). */
   corrections: readonly SpineCorrectionRow[];
-  /** SIMBAD's TYC→HD pull, which can refuse a pair move (merge-derivation/README.md#applying-the-pair-rule). */
+  /** SIMBAD's TYC→HD pull, which can refuse a pair move (merge-derivation/pair-rule/README.md#applying-the-pair-rule). */
   simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
-  /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/README.md#disposing-a-queued-pair). */
+  /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/pair-rule/README.md#disposing-a-queued-pair). */
   pairDispositions: ReadonlyMap<number, PairDisposition>;
   /** The committed dispositions of the queued differs cells (merge-derivation/README.md#disposing-a-queued-differs-cell). */
   differsDispositions: DiffersDispositions;
@@ -108,6 +110,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const correctedSpine = applySpineCorrections(input.spine, corrections);
   const { corrected, keptSpineIndex, folds } = correctedSpine;
   const pairLinks = pairLinksFrom(tables);
+  const labelLinks = labelLinksFrom(tables, pairLinks.links);
   requireWitnessedKeeps(input.pairDispositions, {
     printedHipV: evidence.printedV.printed_hip,
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
@@ -128,7 +131,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
   ) => spineSide({
     kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
-    closePair: { witnesses: closePairWitnesses, hdHr: pairLinks.hdHr },
+    closePair: { witnesses: closePairWitnesses, hdHr: labelLinks.hdHr },
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
     hipsForAdditions: hipsForAdditions(decided),
   });
@@ -146,6 +149,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
+    ...labelLinks,
     holders: shippedHolders(merged.rows),
     closePairWitnesses,
     differsDispositions: input.differsDispositions,

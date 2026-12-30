@@ -135,7 +135,7 @@ answers for, both IV/25 and this pull read through their curated corrections
   ships the HD both TYC witnesses name. And a record the pair rule moves onto
   its own Tycho-2 entry — ε Boo, 32 Eri, β Mon, k¹ Pup, ζ Boo, ε¹ Lyr,
   CD-29 12513 and four plain-HD stars — carries a TYC whose HD both witnesses
-  agree it ships ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)).
+  agree it ships ([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
   Why neither can be re-flagged here: [Which witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd).
 
 Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
@@ -158,7 +158,7 @@ witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd), Sil
 **`build:membership` reads it three times.** Its pair rule queues a move
 onto the other entry of a Tycho-2 pair wherever SIMBAD names that entry by
 HDs the moved record does not ship
-([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)),
+([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
 and its divergence ledger joins the next section's rule to settle or queue an
 HD cell a primary contradicts
 ([Settling a differs cell](../membership/merge-derivation/README.md#settling-a-differs-cell)).

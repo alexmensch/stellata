@@ -34,8 +34,11 @@ import {
   isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
   type MergeDivergence,
-  PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness, type UnlinkedSettlement,
+  type UnlinkedSettlement,
 } from './merge-derivation/merge-derivation-pure';
+import {
+  PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness,
+} from './merge-derivation/pair-rule/pair-rule-pure';
 import type { DiffersDispositionBasis } from './merge-derivation/differs-dispositions-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';

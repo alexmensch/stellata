@@ -115,7 +115,7 @@ merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
 pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
-                         (/scripts/catalog/membership/merge-derivation/README.md#the-pair-review-queue).
+                         (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
 differs-dispositions.tsv Regular git. Hand-curated. Each queued `differs` HD
                          cell a review settled: the shipped value confirmed by
                          its issuing catalogue (`issuer_record`) or
@@ -126,7 +126,7 @@ pair-review-dispositions.tsv
                          HIP ships on, as the authority, on the basis
                          `tycho2_photometry`, `hip2_position` or
                          `pair_component`
-                         (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-pair).
+                         (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#disposing-a-queued-pair).
 sibling-rendered.tsv     Regular git. Hand-curated: the Gaia sources whose
                          WDS system has another component of its own record
                          that SIMBAD's WDS cross-IDs do not name, with that

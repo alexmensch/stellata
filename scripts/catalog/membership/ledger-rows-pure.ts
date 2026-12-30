@@ -86,7 +86,7 @@ export const PAIR_REVIEW_REASONS = [
 export type PairReviewReason = (typeof PAIR_REVIEW_REASONS)[number];
 
 export const PAIR_REVIEW_COLUMNS = [...RECORD_KEY_COLUMNS, 'entries', 'reason'] as const;
-/** see merge-derivation/README.md#the-pair-review-queue */
+/** see merge-derivation/pair-rule/README.md#the-pair-review-queue */
 export interface PairReviewRow extends RecordIdentifiers {
   entries: readonly string[];
   reason: PairReviewReason;
