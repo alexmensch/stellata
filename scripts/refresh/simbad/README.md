@@ -99,8 +99,7 @@ about 0.3 s and returns its proxy's 504 after 60 s on 300 or more, while 1,000
 oids take 0.5 s (2026-12-30). It answered 1,000 text ids per query on
 2026-11-08, so the limit moves with the service: measure it again before
 changing the size. A batch size is no part of a pull's describe, so
-changing one stales no record; it does change each query's text, so a failed
-run's checkpoint is not replayed.
+changing one stales no record.
 
 ## An unbibcoded value never reaches the file
 
