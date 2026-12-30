@@ -1,4 +1,4 @@
-// record.ts <manual step> [--force | --owe <bead>] [args…]: every pull and bake's package.json target. See README.md#recording-a-manual-step--recordts.
+// record.ts <manual step> [--force | --reask-empty | --owe <bead>] [args…]: every pull and bake's package.json target. See README.md#recording-a-manual-step--recordts.
 
 import { REPO_ROOT } from '../util/paths';
 import { deriveRepoInputs, loadRepoTable } from './step-table/repo-table';
@@ -6,7 +6,7 @@ import { parseRecordArgs } from './record-args-pure';
 import { owePull, recordStep } from './record-step';
 import type { LoadedTable } from './step-table/load-table';
 
-const USAGE = 'usage: record.ts <manual step> [--force | --owe <bead>] [args…]';
+const USAGE = 'usage: record.ts <manual step> [--force | --reask-empty | --owe <bead>] [args…]';
 
 async function owe(loaded: LoadedTable, step: string, bead: string): Promise<number> {
   const outcome = await owePull(loaded, { root: REPO_ROOT, step, bead, log: (line) => console.log(line) });
@@ -36,7 +36,7 @@ export async function main(): Promise<number> {
   const outcome = await recordStep(loaded, {
     root: REPO_ROOT,
     step,
-    force: command.force,
+    rerun: command.rerun,
     args: command.args,
     deriveInputs: deriveRepoInputs,
     log: (line) => console.log(line),

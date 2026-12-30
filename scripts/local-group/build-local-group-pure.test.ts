@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { roundHalfEven, roundSignificant } from '../util/round-pure';
+import { roundHalfEven, roundSignificant } from '../util/rounding/round-pure';
 import { lgObjectStub } from './lg-object-mock';
 import {
   localGroupPayload,

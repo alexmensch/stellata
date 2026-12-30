@@ -51,7 +51,7 @@ function deps(reply: (adql: string) => string) {
 }
 
 const pullOf = (request: readonly bigint[], table: DeepPopulationTable = PARAMS) => deepPopulationPull({
-  archive: GAIA, outputs: declareOutputs({ table: join(dir, 'params.tsv') }), release: 'Gaia DR3', table, request,
+  archive: GAIA, outputs: declareOutputs({ table: join(dir, 'params.tsv'), asked: join(dir, 'params.asked.tsv') }), release: 'Gaia DR3', table, request,
 });
 
 describe('a deep-population pull', () => {
@@ -67,10 +67,31 @@ describe('a deep-population pull', () => {
     expect(asked[52]).toBe('SELECT source_id, teff FROM gaiadr3.astrophysical_parameters WHERE source_id IN (40)');
   });
 
+  it('holds the magnitude leg and every id asked before, and writes what a full pull would', async () => {
+    const both = () => ['params.tsv', 'params.asked.tsv'].map((name) => readFileSync(join(dir, name), 'utf8'));
+    const reply = (adql: string): string => answer(adql, ['50']);
+    const wide = { ...PARAMS, magnitudeBand: { min: 2, max: 9 } };
+    const ids = Array.from({ length: 20 }, (_, i) => BigInt(100 + i));
+    const before = [20n, 30n, 40n, 50n, ...ids];
+    const after = [30n, 50n, 60n, ...ids];
+
+    await runPhasedPull(pullOf(after, wide), deps(reply).deps);
+    const full = both();
+    await runPhasedPull(pullOf(before, wide), deps(reply).deps);
+    expect(both()[1]).toBe(`source_id\tanswer\n40\trow\n50\tnone\n${ids.map((id) => `${id}\trow\n`).join('')}`);
+
+    const { deps: d, asked } = deps(reply);
+    await runPhasedPull(pullOf(after, wide), d, { services: ['ESA-sync'], reaskEmpty: false });
+    expect(asked).toEqual(['SELECT source_id, teff FROM gaiadr3.astrophysical_parameters WHERE source_id IN (60)']);
+    expect(both()).toEqual(full);
+    expect(full[0]).toContain('20\t6000.0\n');
+    expect(full[0]).not.toContain('40\t');
+  });
+
   it('refuses a request either leg covers under 90%, and writes nothing', async () => {
     const request = [20n, 30n, ...Array.from({ length: 9 }, (_, i) => BigInt(100 + i))];
     await runPhasedPull(pullOf(request), deps((adql) => answer(adql, ['100'])).deps);
-    rmSync(join(dir, 'params.tsv'));
+    for (const name of ['params.tsv', 'params.asked.tsv']) rmSync(join(dir, name));
     await expect(runPhasedPull(pullOf(request), deps((adql) => answer(adql, ['100', '101'])).deps)).rejects.toThrow(EmissionRefused);
     expect(readdirSync(dir).filter((f) => f.endsWith('.tsv'))).toEqual([]);
   });
@@ -122,7 +143,7 @@ describe('the Apsis and Bailer-Jones pulls', () => {
           return textReply(200, 'text/csv', header);
         },
       };
-      const pull = { ...bailerJonesPull([1n]), outputs: declareOutputs({ table: join(dir, 'bj.tsv') }) };
+      const pull = { ...bailerJonesPull([1n]), outputs: declareOutputs({ table: join(dir, 'bj.tsv'), asked: join(dir, 'bj.asked.tsv') }) };
       await expect(runPhasedPull(pull, d)).rejects.toThrow(EmissionRefused);
       expect(asked).toHaveLength(phaseQueries(pull.phases.magnitude, undefined, GAIA.quote).length + 1);
       expect(asked.every((adql) => adql.includes(`FROM ${table}`))).toBe(true);

@@ -2,7 +2,7 @@
 // TSV parser plus an integration test that reads the committed LVDB
 // CSV and pins display-name routing for every renderable name.
 
-import { roundEach, roundHalfEven } from '../util/round-pure';
+import { roundEach, roundHalfEven } from '../util/rounding/round-pure';
 import { columnTable } from '../util/tsv/table-pure';
 import { describe, expect, it } from 'vitest';
 import { parseAliases, parseLvdb, parseOverrides } from './local-group-parse';
