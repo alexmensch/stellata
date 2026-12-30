@@ -84,11 +84,12 @@ The runner rejects the table, before running anything, when:
 - a `build` step's declared output is a symlink on disk (the "never symlink
   `public/`" rule becomes this check);
 - a step's outputs module reaches, over its import closure, a module beyond
-  `util/emit-artifacts`, `util/paths` and the two boundary trees
-  (`src/catalog-format/**`, `src/astro-core/**`, as `util/source-trees.ts`
-  roots them). A filename suffix grants nothing: a name an outputs module
+  `util/emit-artifacts`, `util/paths` and the three boundary trees
+  (`src/catalog-format/**`, `src/catalogue-interface/**`, `src/astro-core/**`,
+  as `util/source-trees.ts` roots them). A filename suffix grants nothing: a name an outputs module
   declares lives in the format tree (`/src/catalog-format/pipeline-outputs/`
-  for the files the viewer never fetches), and the module that reads or
+  for the files the viewer never fetches) or, for the published store, in the
+  interface's declarations, and the module that reads or
   writes the file imports it from there;
 - a module that loading imports could act on import: an outputs module or
   one the walk accepts imports a package, a Node built-in other than
