@@ -301,7 +301,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const motionUnder = (witness: WitnessName) => fold(['physical', 'optical'], [...s5.optical.values()]
       .filter(({ decider }) => decider.witness === witness).flatMap(({ heard }) => heard.filter((s) => s.witness === 'motion')), (s) => s.answer);
     expect(motionUnder('fitting_orbit')).toEqual({ physical: 1513, optical: 1 });
-    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 629 });
+    expect(motionUnder('parallax_gap')).toEqual({ physical: 9, optical: 628 });
   });
 
   it('finds few real pairs whose two parallaxes differ by 10σ, the margin the decisive gap rests on', () => {
@@ -371,7 +371,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     ]);
     expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
     expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([
-      { turnedDeg: 0, matched: [1151] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
+      { turnedDeg: 0, matched: [1152] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
     ]);
   });
 

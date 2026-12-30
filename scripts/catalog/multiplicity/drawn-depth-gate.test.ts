@@ -79,7 +79,7 @@ describe.skipIf(skip)('drawn-depth gate', () => {
     const apart = groupBy(pairs.filter(({ pc: [a, b] }) => Math.abs(a - b) > SEPARATION_LIMIT_PC), reasonFor);
     expect((apart.get('unexplained') ?? []).map((p) => p.systemId)).toEqual([]);
     expect(Object.fromEntries(REASONS.map((r) => [r, apart.get(r)?.length ?? 0]))).toEqual({
-      'own distances': 26, 'one end unplaced': 17, 'claimed by another system': 22, named: Object.keys(NAMED).length, unexplained: 0,
+      'own distances': 26, 'one end unplaced': 6, 'claimed by another system': 22, named: Object.keys(NAMED).length, unexplained: 0,
     });
   });
 });

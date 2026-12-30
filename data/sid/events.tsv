@@ -10545,8 +10545,10 @@ sid	date	event	code	params	successor	build_version
 307909	2026-12-30	retire	pairs.rejected.separation	{"key":"wds:02020+0246/PWL   1/AD"}		
 308806	2026-12-30	retire	pairs.rejected.disturbed-gap	{"key":"wds:15295-5821/CPO  16/AC"}		
 310837	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:11547-6622-AB/B"}	310258	
+314625	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:19220+2512/RAS  29/AC"}		
 316772	2026-12-30	retire	pairs.rejected.disturbed-gap	{"key":"wds:17563+6237/STTA163/AC"}		
 317594	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:16458+3538/KPR   3/AC"}		
+317751	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:13443-5101/VSP  40/A,Bb"}		
 317916	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:21442+2631/BUP 230/AD"}		
 318348	2026-12-30	retire	pairs.rejected.motion	{"key":"wds:20423+4549/WAL 132/AC"}		
 318386	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:10029+6847/ODE   7/AC"}		
@@ -10557,12 +10559,23 @@ sid	date	event	code	params	successor	build_version
 319457	2026-12-30	retire	pairs.rejected.disturbed-gap	{"key":"wds:20399+1115/TOK 631/AC"}		
 319520	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:13594+2515/BUP 155/AC"}		
 320118	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:05244+1723-AC/C"}	320461	
+320243	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:17195-3543/VSP  61/AD"}		
+320245	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:17195-3543/VSP  61/AE"}		
+320497	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:16546-0609/DSG   1/AC"}		
 320693	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:22324-1056/STF2914/Aa,Ab"}		
 321113	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:12489+1206-BC/C"}	542012	
 321215	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:10475-2221-AC/C"}	320881	
 322061	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:23189+0524/BU   80/AE"}		
+322243	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:17195-3543/VSP  61/AC"}		
+322341	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:17055-4141/VSP  64/AC"}		
+323281	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:15072-2930/HNK   2/AC"}		
 325070	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:10314-5343-AC/C"}	384478	
+325647	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:16329+0315/DSG   7/Aa,Ac"}		
+326225	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:19094+3843/KOI 975/AC"}		
+326992	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:18055-2326/SKF2529/AC"}		
+327397	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:15326-5221/CVN  51/AC"}		
 327417	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:04498+0658/LAF  32/AD"}		
+327434	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:10327-4441/CVN  85/AE"}		
 327440	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:20315+3347/LAF  62/AC"}		
 328231	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:11005-5022-AB/B"}	406844	
 328785	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:17591+3228-AB/B"}	441913	
@@ -10571,13 +10584,21 @@ sid	date	event	code	params	successor	build_version
 329534	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:02193-0259-BC/C"}	339650	
 330169	2026-12-30	merge	promotion.pair-anchor.own-star	{"key":"multiples:23332+5724-BC/B"}	988645	
 330190	2026-12-30	merge	promotion.pair-anchor.own-star	{"key":"multiples:21538-2000-BC/B"}	988647	
+984247	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:05363-0018/RAS  21/AC"}		
+984253	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:10439-5933/VSP  60/Aa,Ac"}		
 984329	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:22375-6706-AC/C"}	320825	
+984444	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:15281+0255/TDS9524/AC"}		
 984489	2026-12-30	retire	pairs.rejected.radial-velocity	{"key":"wds:07407-1425/XMI  69/AB"}		
+984495	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:18188-1346/VSP  67/Aa,Ac"}		
+984496	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:18188-1346/VSP  67/Aa,Ad"}		
 984515	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:11003+4255-AC/C"}	320776	
+984537	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:20527+6537/TOI1288/AC"}		
+986054	2026-12-30	retire	pairs.rejected.magnitude	{"key":"wds:22158-5857/MED   4/AC"}		
 986421	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:12392-0800/ENG  47/AC"}		
 988173	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:11037+6145-AC/C"}	380208	
 988175	2026-12-30	retire	pairs.rejected.parallax-gap	{"key":"wds:07470+2643/BUP 105/AD"}		
 988183	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:09276-0840-AB/B"}	649990	
+185672	2026-12-30	reinstate	promotion.minted.synthetic	{"key":"multiples:21585+2725-AB/B"}		
 304990	2026-12-30	reinstate	promotion.minted.synthetic	{"key":"multiples:20574-5905-Ba,Bb/Bb"}		
 988644	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:06085+4725-AB/B"}		
 184741	2026-12-30	reinstate	promotion.minted.synthetic	{"key":"multiples:05428+3322-AB/B"}		
@@ -10585,11 +10606,10 @@ sid	date	event	code	params	successor	build_version
 232523	2026-12-30	reinstate	promotion.minted.synthetic	{"key":"multiples:20559+3206-AB/B"}		
 988646	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20213+0250-AB/B"}		
 988647	2026-12-30	mint	membership.admit.magnitude.no-own-candidate	{"key":"gaia-dr3:6824222340605503104"}		
-988648	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:10455-2502-AC/C"}		
-988649	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:18483-6856-AB/B"}		
-988650	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17352+2635-AB/B"}		
-988651	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:01498-3824-Ba,Bb/Bb"}		
-988652	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:01498-3824-Aa,Ab/Ab"}		
-988653	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:08069+2530-Aa,Ab/Ab"}		
-988654	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17089+6925-Aa,Ab/Ab"}		
-988655	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20399+1115-Ca,Cb/Cb"}		
+988648	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:18483-6856-AB/B"}		
+988649	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17352+2635-AB/B"}		
+988650	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:01498-3824-Ba,Bb/Bb"}		
+988651	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:01498-3824-Aa,Ab/Ab"}		
+988652	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:08069+2530-Aa,Ab/Ab"}		
+988653	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17089+6925-Aa,Ab/Ab"}		
+988654	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20399+1115-Ca,Cb/Cb"}		

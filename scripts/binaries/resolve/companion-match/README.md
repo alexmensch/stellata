@@ -93,7 +93,7 @@ Over the companions SIMBAD identifies, their share fitted over themselves:
 
 At 1 % it finds 97.6 % of the stars the catalogue holds, at 0.1 % 95.2 %, and the
 tighter limit removes 1 of the 17 wrong. Over the companions no
-identifier binds, past 10″, it matches 1,151; with θ turned by 90° or 270°, where
+identifier binds, past 10″, it matches 1,152; with θ turned by 90° or 270°, where
 every match is wrong, 1 and 0. `../../build-binaries.test.ts` pins all of it.
 
 ## A pair on one star
