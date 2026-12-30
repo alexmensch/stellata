@@ -33,10 +33,11 @@ scripts/catalog/simbad/
                                   IV/25. The test carries the adjudication
                                   below, pinned over the committed tables.
   close-pair-hd-pure.ts (+ test)  closePairHdVerdict, the four-witness rule
-                                  below as one function: the adjudication
-                                  test and build:membership's divergence
-                                  ledger both call it
-                                  (../membership/merge-derivation/README.md#settling-a-differs-cell);
+                                  below as one function: the label merge
+                                  (../classic-ids/label-merge/README.md#the-close-pair-rule),
+                                  build:membership's divergence ledger
+                                  (../membership/merge-derivation/README.md#settling-a-differs-cell)
+                                  and the adjudication test call it;
                                   iv25HdSets, IV/25's HD set per Tycho entry,
                                   which the spine's link tables read too.
                                   Pure.
@@ -130,7 +131,7 @@ answers for, both IV/25 and this pull read through their curated corrections
   backs the shipped cell on most: [Which witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd)
   partitions them and carries what is left of the move set.
 
-  **Two things keep the class this small.** An asserted row (`stellata-hooj.14`)
+  **Two things keep the class this small.** A record the label merge moves
   ships the HD both TYC witnesses name. And a record the pair rule moves onto
   its own Tycho-2 entry — ε Boo, 32 Eri, β Mon, k¹ Pup, ζ Boo, ε¹ Lyr,
   CD-29 12513 and four plain-HD stars — carries a TYC whose HD both witnesses
@@ -155,19 +156,15 @@ A consumer therefore has three verdicts to handle, not two — agrees, dissents,
 and silent, the last being the rows the pull answers for at all ([Which
 witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd), Silence is silence).
 
-**`build:membership` reads it twice.** Its pair rule queues a move
+**`build:membership` reads it three times.** Its pair rule queues a move
 onto the other entry of a Tycho-2 pair wherever SIMBAD names that entry by
 HDs the moved record does not ship
 ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)),
 and its divergence ledger joins the next section's rule to settle or queue an
 HD cell a primary contradicts
 ([Settling a differs cell](../membership/merge-derivation/README.md#settling-a-differs-cell)).
-That rule's moves reach the build through curation rather than the join:
-eight of the
-nine records it licenses are asserted as rows of
-`data/classic-ids/classic_id_overrides.tsv` (`stellata-hooj.14`), each carrying
-the component the witnesses named. α Psc is the ninth, held back on
-`stellata-hooj.16`.
+The label merge applies that rule's moves
+([The close-pair rule](../classic-ids/label-merge/README.md#the-close-pair-rule)).
 
 ## Which witness decides a close pair's HD
 
@@ -206,7 +203,8 @@ fourth witness splits them:
 | refuse | 12 | the record's source is the OTHER component, so the TYC cell is the crossed one and the HD stands |
 | silent | 2 | no SIMBAD object for the record's source (TYC 8568-3121-1, 2604-1777-1) |
 
-Over today's manifest the split is move 3 / refuse 0 / silent 0. A refused
+Over today's manifest the split is move 3 / refuse 0 / silent 0, the three being
+the moves `classic_id_overrides.tsv` holds. A refused
 row's TYC cell is the crossed one, and the pair rule moves all twelve records
 onto their own entry: eleven on the source Gaia cross-matches, the twelfth,
 HD 197312 (HIP 102206), on HIP2's position, Gaia naming no source for it.
@@ -237,39 +235,16 @@ no answer from the pull at all, f Pup among them, and a rule must leave a row
 whose source has no object alone rather than treat absence as agreement. The
 two of these 23 that were silent (TYC 8568-3121-1 / HD 72737, 2604-1777-1 /
 HD 157778) bound no source then; each now binds one SIMBAD names under the
-row's own TYC, so both sit in the move set, awaiting review.
+row's own TYC, so both sit in the move set.
 
 The partition is pinned in `simbad-tyc-hd-parse.test.ts`'s *the four-witness
 split, over the committed tables, so a re-pull that moves a row fails the suite
 rather than ageing this section.
 
-**An assertion takes its row out of that partition, so a second suite is what
-guards it.** The contested set is keyed on the manifest's SHIPPED HD, and an
-asserted row ships the HD both TYC witnesses name — so the row stops being
-contested the moment the override lands, and the fourth witness would never be
-weighed on it again. `simbad-tyc-hd-parse.test.ts`'s *the asserted move set*
-re-derives all four on the value ASSERTED instead, and pins V/50's HD↔HR
-pairing, which the move-together rule turns on and nothing else checks. That is
-also why [What the TYC → HD pull adjudicates](#what-the-tyc--hd-pull-adjudicates) counts 3: the eight left the
-class by being fixed, and the pair rule's twelve by their records moving, not
-by being re-measured.
-
-**Eight of the nine are asserted**, in
-`data/classic-ids/classic_id_overrides.tsv` ([Curated overrides](../classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them)),
-and the move set the test pins is what is left. What the
-assertion cost: `labelOverridden` hd 1 → 9 / hr 0 → 7, five freed HD numbers
-admitted as manifest rows of their own — three building a record (f Eri B,
-δ Ser B, 12 Aqr B) and two parking — one `hd:` SID minted (δ Ser B; the other
-two already keyed their designations as promoted companions, so
-`companionPromoted` (now `promotion.minted.keyed` + `.synthetic`) falls by the
-2 that `companionAlreadyInCatalog` (now the `promotion.adopted.*` codes) gains and
-`recordCount` nets +1), `namingDuplicateLabels` 48 → **47**. Five designations
-leave the search index in the trade
-([What a freed number costs](../classic-ids/label-merge/README.md#what-a-freed-number-costs)). Each
-record's spectral type — keyed on its Gaia source, so independent of every
-witness above — now matches the component whose HD it carries.
-
-**α Psc is the ninth and is held back.** Correcting it letters the anchor A
-where the authority letters HD 12446 B, and promotion's twin guard keys on
-exactly that letter, so the 02020+0246-AB row would mint a copy of its own
-anchor again — the defect `sid:193218` was retired for. `stellata-hooj.16`.
+**A moved record leaves that partition**, since it ships the HD both TYC
+witnesses name. So the same test pins the records the label merge moves, off
+`label_flips.tsv`, and holds the moves left over to exactly the ones
+`classic_id_overrides.tsv` holds. What a move costs the search index is
+[What a freed number costs](../classic-ids/label-merge/README.md#what-a-freed-number-costs).
+Each moved record's spectral type, keyed on its Gaia source and so independent
+of every witness above, matches the component whose HD it carries.

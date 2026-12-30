@@ -614,11 +614,11 @@ after the join <!-- count:classic-id-overlay/sourcesWithMultipleHd -->136<!-- /c
 disagreement — surfacing AT-HYG's cross-ID errors is the accuracy
 point of the swap; Izar is the case that settles it (AT-HYG says HR 5505,
 IV/27A and V/50 say 5506, and ε Boo IS HR 5506). Every flip is enumerated in
-the parity ledger (`data/classic-ids/label_flips.tsv`, 736 rows: 147 flips,
-427 additions, 31 suppressions, 130 extras, 1 curated override) with a curated
-override file for cases where review finds the CDS join wrong (same pattern as
-`wds_xids_overrides.tsv`; one row — Propus, where Gaia fits one source across a
-resolved Tycho-2 pair and its cross-match keys it to the sibling).
+the parity ledger (`data/classic-ids/label_flips.tsv`). Where the overlay or
+the spine puts a close pair's HD on the wrong star of it, four witnesses decide
+([The close-pair rule](/scripts/catalog/classic-ids/label-merge/README.md#the-close-pair-rule)),
+and a curated override file covers the cases where review finds the CDS join
+wrong (same pattern as `wds_xids_overrides.tsv`).
 
 A `gl` disagreement is scored on the component the two sides name rather than
 on the bare number: two spellings of one component agree, two different

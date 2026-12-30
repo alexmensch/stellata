@@ -159,8 +159,8 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('withheld sibling HD numbers',
   });
 });
 
-describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', () => {
-  // label-merge/README.md#what-a-freed-number-costs. A curated correction
+describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('HD numbers the close-pair rule frees', () => {
+  // label-merge/README.md#what-a-freed-number-costs. The close-pair rule
   // hands the neighbour's number back, and where the row that takes it does
   // not build, the number resolves NOWHERE — worse reach than before the
   // correction, which is the price the section states. The suite above keys on
@@ -182,11 +182,12 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', (
   let parkedReason: Map<string, string>;
 
   beforeAll(() => {
-    const flips = readArtifact(LABEL_FLIPS).filter((f) => f.disposition === 'override-value' && f.field === 'hd');
-    // A mutual swap frees nothing: the partner's override takes the value the
-    // other vacates, so only a spine value no override applies is freed.
+    const flips = readArtifact(LABEL_FLIPS).filter((f) => f.field === 'hd');
+    // A mutual swap frees nothing: whatever moves the partner takes the value
+    // the other vacates.
     const taken = new Set(flips.map((f) => f.applied));
     freed = flips
+      .filter((f) => f.disposition === 'close-pair')
       .map((f) => f.spine)
       .filter((v): v is string => v !== null && v !== '' && !taken.has(v))
       .sort((a, b) => Number(a) - Number(b));
@@ -204,7 +205,7 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('override-freed HD numbers', (
     );
   });
 
-  it('frees six numbers, the four mutual-swap cells freeing none', () => {
+  it('frees six numbers, the mutual swap and the record keeping its own freeing none', () => {
     expect(freed).toEqual(FREED);
   });
 

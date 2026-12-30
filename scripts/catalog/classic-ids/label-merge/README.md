@@ -2,7 +2,8 @@
 
 The per-identifier rule that turns the source_id-keyed overlay (`../README.md`)
 and the inherited spine's cells into the manifest's final labels, with the
-collision guard, the curated overrides and the review queue behind it. The
+collision guard, the close-pair rule, the curated overrides and the review
+queue behind it. The
 contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
 
 ## Files in this area
@@ -10,7 +11,8 @@ contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
 ```
 scripts/catalog/classic-ids/label-merge/
   label-merge-pure.ts (+ test)    The merge itself: the per-identifier rule,
-                                  the collision guard, the curated overrides,
+                                  the collision guard, the close-pair rule,
+                                  the curated overrides,
                                   the designation delta, and
                                   the unnetted removals the parity ledger's
                                   canonical-key audit reads. Pure.
@@ -185,29 +187,43 @@ it to the addition after this merge runs
 Without it the overlay re-adds the HIP to the record the disposition took it
 off — 36 Oph A, whose source's CNS5 row names HIP 84405.
 
+## The close-pair rule
+
+Gaia fits one source across some pairs Tycho-2 resolves, and such a record can
+print its neighbour's HD. The merge asks `closePairHdVerdict`
+([Which witness decides a close pair's HD](../../simbad/README.md#which-witness-decides-a-close-pairs-hd))
+about the HD each record would ship, the overlay's proposal included, and on a
+`move` writes the HD the witnesses name as `close-pair`.
+
+- **HR follows HD through V/50's pairing**, as a `close-pair` row of its own
+  where it changes. A move onto an HD V/50 pairs with no HR, on a record that
+  would ship one, throws: hold the record or settle it.
+- **A move is exempt from the collision guard and leaves no extras**, as a
+  curated value is, so a mutual swap goes through (κ¹ / κ² CrA, κ² reached by
+  the overlay alone).
+- **It can settle on the spine's own value.** Propus is the case: its TYC
+  cross-match keys its source to the secondary, so the overlay proposes the
+  sibling's HD 253820 and the rule keeps η Gem's 42995. The row records the
+  decision and moves no designation.
+- **A record that would ship no HD is not asked**; that cell is
+  [Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)'s.
+- **A curated `hd` row outranks it**: an empty value is a hold.
+
+The records it moves and the moves held are pinned in
+`../../simbad/simbad-tyc-hd-parse.test.ts`.
+
 ## Curated overrides, and what does NOT belong in them
 
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the spine's". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**20 rows**, and they are four shapes rather than 20 judgements. The count is
-the `membership.label.override-spine.*` and `membership.label.override-value.*`
-codes summed in `../../membership/membership-manifest-expected.json`.
+**7 rows**, in three shapes. The count is the `membership.label.override-spine.*`
+and `membership.label.override-value.*` codes summed in
+`../../membership/membership-manifest-expected.json`.
 
-**One is a refusal.** Propus, where a Gaia source keyed to the wrong component
-of a resolved Tycho-2 pair would take η Gem's own HD off the star; the file's
-own header states the evidence.
-
-**Fifteen are a RULE's output**, eight records' `hd` and `hr` moved together
-because the record ships its neighbour's number and all four witnesses agree
-which component the record is ([Which witness decides a close pair's HD](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
-They sit here rather than in a mechanism of their own
-because the rule's reach is nine records and one of those is held back: a curated
-file whose rows are a stated rule's output, each carrying the component the
-witnesses named, is the honest shape for a set that small. **HD and HR move
-together or not at all** — V/50 publishes them as a pair, so moving one alone
-composes a pair no catalogue prints, and the one record of the eight carrying no
-HR moves a single field.
+**Three are holds on the close-pair rule** (α Psc A, HIP 41861, ρ Her A): an
+empty `hd` keeps the spine's HD, and the HR with it. The file states each one's
+reason, and the test pinning them fails a hold the rule would no longer move.
 
 **One is a malformed spine spelling the overlay cannot reach.** AT-HYG
 transcribed V/70A's `comp` null marker `-` into HIP 102970's cell, reading
@@ -273,10 +289,10 @@ resolving to the wrong star is worse than one resolving to nothing. No second
 Tycho entry names the freed number — the case [A withheld number attaches to no record](#a-withheld-number-attaches-to-no-record-and-that-is-the-answer) already
 describes for the withheld set.
 
-The split is a ratchet, not a note: the *override-freed HD numbers* case in
+The split is a ratchet, not a note: the *HD numbers the close-pair rule frees* case in
 `../parity-ledger.test.ts` pins which five ship and which one does not, so a seventh freed
 number, or one of these six changing side, fails rather than ageing this
-table. It keys on the `override-value` disposition where the withheld ratchet
+table. It keys on the `close-pair` disposition where the withheld ratchet
 keys on `extra-sibling-rendered`, which is why they are two suites and not one.
 
 ## What the merge compares values on

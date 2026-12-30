@@ -22,6 +22,7 @@ import {
   parseLabelOverridesTsv,
   spineDesignationsRemovedBy,
   withAliasValues,
+  type ClosePairRule,
   type LabelDisposition,
   type LabelField,
   type LabelFlip,
@@ -41,11 +42,16 @@ function entry(over: Partial<OverlayEntry> = {}): OverlayEntry {
 
 function record(over: Partial<LabelMergeRecord> = {}): LabelMergeRecord {
   return {
-    gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null, flam: null,
+    tyc: null, gaiaSourceId: SRC_A, hip: null, hd: null, hr: null, gl: null, flam: null,
     hdAlt: [], hrAlt: [],
     ...over,
   };
 }
+
+const NO_WITNESSES: ClosePairRule = {
+  witnesses: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
+  hdHr: new Map(),
+};
 
 function merge(
   records: LabelMergeRecord[],
@@ -53,12 +59,14 @@ function merge(
   overrides = new Map<string, string | null>(),
   siblingRenderedSourceIds: ReadonlySet<string> = new Set<string>(),
   hipsHeldElsewhere: ReadonlySet<number> = new Set<number>(),
+  closePair: ClosePairRule = NO_WITNESSES,
 ) {
   const result = mergeClassicIdLabels({
     records,
     labels: records.map((_, i) => `record ${i}`),
     overlay,
     overrides,
+    closePair,
     siblingRenderedSourceIds,
     hipsHeldElsewhere,
   });
@@ -404,6 +412,70 @@ describe('mergeClassicIdLabels', () => {
     expect(() => parseLabelOverridesTsv(
       `gaia_source_id\tfield\tvalue\n${SRC_A}\tbayer\talf\n`, OVERRIDES_FROM,
     )).toThrow(/classic_id_overrides\.tsv:2: field: "bayer" is not one of hip \| hd \| hr \| gl \| flam/);
+  });
+});
+
+describe('the close-pair rule', () => {
+  /** Every witness puts `hd` on `tyc`, whose SIMBAD object is the source's. */
+  function rule(entries: readonly { tyc: string; sourceId: string; hd: number }[], hdHr: [number, number][]): ClosePairRule {
+    const byTyc = new Map(entries.map((e, i) => [e.tyc, { ...e, oid: i + 1 }]));
+    const oidOf = new Map([...byTyc.values()].map((e) => [e.sourceId, e.oid]));
+    return {
+      witnesses: {
+        iv25Hds: (tyc) => (byTyc.has(tyc) ? new Set([byTyc.get(tyc)!.hd]) : undefined),
+        simbadTycHd: new Map([...byTyc].map(([tyc, e]) => [tyc, { hdIdents: [String(e.hd)], simbadOid: e.oid, mainId: null }])),
+        simbadObjectOf: (s) => oidOf.get(s),
+      },
+      hdHr: new Map(hdHr),
+    };
+  }
+  const run = (
+    records: LabelMergeRecord[], overlay: ClassicIdOverlay, closePair: ClosePairRule, overrides = new Map<string, string | null>(),
+  ) => merge(records, overlay, overrides, new Set(), new Set(), closePair);
+  const own = [{ tyc: '1-1-1', sourceId: SRC_A, hd: 20 }];
+
+  it('moves HD to the witnessed number and HR to the one V/50 pairs with it', () => {
+    const records = [record({ tyc: '1-1-1', hd: 10, hr: 1 })];
+    const { flips } = run(records, new Map(), rule(own, [[10, 1], [20, 2]]));
+    expect(records[0]).toMatchObject({ hd: 20, hr: 2 });
+    expect(flips.map((f) => [f.field, f.spine, f.applied, f.disposition])).toEqual([
+      ['hd', '10', '20', 'close-pair'], ['hr', '1', '2', 'close-pair'],
+    ]);
+  });
+
+  it('moves a mutual swap both ways, past the collision guard, one side the overlay\'s', () => {
+    const records = [record({ tyc: '1-1-1', hd: 10 }), record({ tyc: '1-1-2', gaiaSourceId: SRC_B, hd: 20 })];
+    const { flips } = run(
+      records, new Map([[SRC_A, entry({ hd: [20] })]]), rule([...own, { tyc: '1-1-2', sourceId: SRC_B, hd: 10 }], []),
+    );
+    expect(records.map((r) => r.hd)).toEqual([20, 10]);
+    expect(flips.map((f) => f.disposition)).toEqual(['overlay-wins', 'close-pair']);
+  });
+
+  it('settles on the spine\'s own value where the overlay names the neighbour, changing no designation', () => {
+    const records = [record({ tyc: '1-1-1', hd: 20, hr: 2 })];
+    const { flips } = run(records, new Map([[SRC_A, entry({ hd: [10] })]]), rule(own, [[20, 2]]));
+    expect(records[0]).toMatchObject({ hd: 20, hr: 2 });
+    expect(flips).toMatchObject([{ field: 'hd', spine: '20', overlay: '10', applied: '20', disposition: 'close-pair' }]);
+    expect(spineDesignationsRemovedBy(flips)).toEqual([]);
+    expect([...labelFlipDesignationDelta(flips)]).toEqual([]);
+  });
+
+  it('leaves a held record as the spine has it, HR included', () => {
+    const records = [record({ tyc: '1-1-1', hd: 10, hr: 1 })];
+    const { flips } = run(records, new Map(), rule(own, [[10, 1], [20, 2]]), new Map([[`${SRC_A}\thd`, null]]));
+    expect(records[0]).toMatchObject({ hd: 10, hr: 1 });
+    expect(flips.map((f) => f.disposition)).toEqual(['override-spine']);
+  });
+
+  it('leaves a record that would ship no HD to the derived-only cells', () => {
+    const records = [record({ tyc: '1-1-1' })];
+    expect(run(records, new Map(), rule(own, [])).flips).toEqual([]);
+  });
+
+  it('throws where the move would strand an HR V/50 pairs with another HD', () => {
+    expect(() => run([record({ tyc: '1-1-1', hd: 10, hr: 1 })], new Map(), rule(own, [[10, 1]])))
+      .toThrow(/moves to HD 20, which V\/50 pairs with no HR, and would ship HR 1/);
   });
 });
 
