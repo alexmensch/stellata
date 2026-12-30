@@ -110,9 +110,45 @@ describe('an object', () => {
   });
 
   it('throws when it is shipped with no detail row, never a partial view', () => {
-    withStore({ ...SAMPLE_ROWS, planet: [] }, (catalogue) => {
+    withStore(SAMPLE_ROWS, (catalogue, path) => {
+      const db = new DatabaseSync(path);
+      db.exec('DELETE FROM planet');
+      db.close();
       expect(() => catalogue.object(6)).toThrow('shipped object 6 has no planet row');
     });
+  });
+});
+
+describe('crossTableViolations', () => {
+  const [first, ...rest] = SAMPLE_ROWS.relations!;
+
+  it('is empty over the sample store', () => {
+    expect(() => withStore(SAMPLE_ROWS, () => {})).not.toThrow();
+  });
+
+  it.each<[string, Rows]>([
+    ['1 × shipped planet with no planet row: 6', { ...SAMPLE_ROWS, planet: [] }],
+    ['1 × star row whose object is no shipped star: 4', { ...SAMPLE_ROWS, star: [...SAMPLE_ROWS.star!, starRow(4)] }],
+    ['1 × star row whose object is no shipped star: 6', { ...SAMPLE_ROWS, star: [...SAMPLE_ROWS.star!, starRow(6)] }],
+    ['1 × orbit on a relation that is no pair: 2', {
+      ...SAMPLE_ROWS, pair_orbit: [...SAMPLE_ROWS.pair_orbit!, { ...SAMPLE_ROWS.pair_orbit![0], relation_id: 2 }],
+    }],
+    ['1 × pair whose parent is itself or no pair: 1', {
+      ...SAMPLE_ROWS, relations: [{ ...first, kind: { tag: 'pair', parent_relation_id: 1 } }, ...rest],
+    }],
+    ['1 × pair whose parent is itself or no pair: 1', {
+      ...SAMPLE_ROWS, relations: [{ ...first, kind: { tag: 'pair', parent_relation_id: 2 } }, ...rest],
+    }],
+    ['1 × relation of an object to itself: 1', { ...SAMPLE_ROWS, relations: [{ ...first, b_sid: 1 }, ...rest] }],
+    ['1 × shared velocity blended over a relation that is no pair: 2', {
+      ...SAMPLE_ROWS,
+      star_shared_velocity: [{
+        sid: 2,
+        rule: { tag: 'mass-blend', pair_relation_id: 2, systemic_tangential_velocity: null, rv_sol_km_s: null },
+      }],
+    }],
+  ])('names %s', (violation, rows) => {
+    expect(() => withStore(rows, () => {})).toThrow(violation);
   });
 });
 

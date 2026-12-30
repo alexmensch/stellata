@@ -55,6 +55,8 @@ and this file describes them.
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
   `identifiers`, `namespace` over the designation-structure columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
+  `pair_orbit` is a table of its own, so that half is `crossTableViolations`'s
+  ([Store access](../store/README.md#files)).
   In the row type such a group is one property
   ([The vocabulary](../table-model/README.md#the-vocabulary)); one with no
   discriminator column of its own is named in the declaration

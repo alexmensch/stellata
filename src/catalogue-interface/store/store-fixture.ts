@@ -11,6 +11,7 @@ import type { Table, Tables } from '../table-model/declare-pure';
 import { tablesDdl } from '../table-model/ddl-pure';
 import type { NewRow } from '../table-model/row-types';
 import { contentHash } from './canonical-dump';
+import { crossTableViolations } from './cross-table-rules';
 import { insertInto } from './insert-rows';
 
 export type FixtureRows<Ts extends Tables> = { readonly [N in keyof Ts]?: readonly NewRow<Ts[N]>[] };
@@ -44,10 +45,14 @@ export function writeTables<const Ts extends Tables>(
 }
 
 export function writeStore(path: string, rows: FixtureRows<Omit<PublishedTables, 'meta'>>, version = INTERFACE_VERSION): void {
-  writeTables(path, PUBLISHED_TABLES, rows, (db) => insertInto(db, PUBLISHED_TABLES.meta)({
-    interface_version: version,
-    content_hash: contentHash(db, PUBLISHED_TABLES),
-  }));
+  writeTables(path, PUBLISHED_TABLES, rows, (db) => {
+    const violations = crossTableViolations(db);
+    if (violations.length > 0) throw new Error(violations.join('\n'));
+    insertInto(db, PUBLISHED_TABLES.meta)({
+      interface_version: version,
+      content_hash: contentHash(db, PUBLISHED_TABLES),
+    });
+  });
 }
 
 type StarRow = NewRow<PublishedTables['star']>;

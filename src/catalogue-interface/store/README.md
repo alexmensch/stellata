@@ -16,6 +16,11 @@ a store belongs to whom is the architecture's
 - `canonical-dump.ts` — `dumpLines`, `contentHash` over an open database,
   `fileContentHash` over a file, and `schemaHash`, which hashes the
   declarations rather than any rows.
+- `cross-table-rules.ts` — `crossTableViolations(db)`: the rules that span
+  tables, which a `CHECK` cannot hold. A shipped object has one detail row, in
+  its kind's table, and no other object has any; an orbit, and a velocity
+  blend, belongs to a `pair`; a pair's parent is another pair; a relation's
+  ends differ. Whatever writes a store calls it before recording the hash.
 - `insert-rows.ts` — `insertInto(db, table)`, a typed insert, for whatever
   writes a store.
 - `store-fixture.ts` — a published store from typed rows, for tests.
