@@ -2419,19 +2419,14 @@ describe('promoteCompanions', () => {
     expect(codes['promotion.constellation.split-from-anchor']).toBe(0);
   });
 
-  it('promotes a secondary whose local anchor is present but carries no designation (Eps Equ C)', () => {
-    // ε Equ's BC sub-pair: the local primary B resolves to an existing but
-    // nameless catalog record (HIP 103571 — no proper/Bayer/Flamsteed),
-    // while the system primary A is the named first-class "Eps Equ"
-    // (HIP 103569). C's name must climb past the nameless local anchor to
-    // the WDS-root system primary → "Eps Equ C", not Unnamed.
+  it('mints the secondary of a pair whose primary is a held record other than the root anchor (ε Equ C)', () => {
     const epsEquA: Star = makeStar({
       gaiaSourceId: null, hip: 103569,
       absmag: 1.5,
       x: 30.0, y: 40.0, z: 10.0,
     });
     const epsEquB: Star = makeStar({
-      gaiaSourceId: null, hip: 103571,   // nameless: no proper/bayer/flam
+      gaiaSourceId: null, hip: 103571,
       absmag: 5.0, x: 30.01, y: 40.01, z: 10.0,
     });
     const rows: MultiplesTsvRow[] = [
