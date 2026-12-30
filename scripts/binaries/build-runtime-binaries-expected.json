@@ -7,11 +7,11 @@
       "pairs_inner_of_hierarchy": 2435
     },
     "runtime-pairs": {
-      "runtime-pairs.emitted": 17970,
-      "runtime-pairs.dropped.primary-unresolved": 2043,
+      "runtime-pairs.emitted": 17972,
+      "runtime-pairs.dropped.primary-unresolved": 2040,
       "runtime-pairs.dropped.secondary-unresolved": 1123,
       "runtime-pairs.dropped.degenerate-idx": 8,
-      "runtime-pairs.dropped.same-relation-alias": 4,
+      "runtime-pairs.dropped.same-relation-alias": 5,
       "runtime-pairs.dropped.duplicate-relation": 1
     }
   }

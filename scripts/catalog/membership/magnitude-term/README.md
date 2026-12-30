@@ -149,9 +149,9 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | in both | 327,701 | 327,701 | 331,749 |
 | source_id union | 973,222 | 973,222 | 973,595 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,515 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,205<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,670<!-- /count --> synthetic |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,205<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,672<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,085<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,859<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,861<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -277,7 +277,7 @@ decision.
 29.8 → 66.9 MB gz, 2.24×, but the loader paints from the first transport chunk
 and fills behind it ([On-disk transport chunking](../../../../src/catalog-format/record/README.md#on-disk-transport-chunking),
 [Progressive catalog load](../../../../src/client/loaders/README.md#progressive-catalog-load)). That
-chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,412<!-- /count --> records to apparent
+chunk is a fixed byte budget, so it holds the same <!-- count:build-catalog/recordsInFirstChunk -->10,416<!-- /count --> records to apparent
 V 6.62 at either depth: the naked-eye sky arrives at the speed it always did
 and the depth streams in. Summed over nine separately-compressed chunks the
 transfer is 65.72 MB gz rather than the 62.4 MB the table's single-blob
