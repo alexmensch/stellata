@@ -1,4 +1,4 @@
-// Test support: a FITS binary table written from typed cells, as an archive answers one. See README.md#files.
+// Test support: a FITS binary table written from typed cells, as an archive answers one. See README.md.
 
 const BLOCK = 2880;
 

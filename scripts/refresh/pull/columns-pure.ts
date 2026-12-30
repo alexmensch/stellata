@@ -72,7 +72,7 @@ export function checkedRows(columns: readonly Column[], result: TapResult, label
   }));
 }
 
-/** The columns a FITS reply is read at their stored value, not their declared display: README.md#fits-replies. */
+/** The columns a FITS reply is read at their stored value, not their declared display: fits/README.md#fits-replies. */
 export const storedColumns = (columns: readonly Column[]): readonly string[] =>
   columns.filter(({ format }) => format !== undefined && 'repr' in format && format.stored).map((c) => c.name);
 

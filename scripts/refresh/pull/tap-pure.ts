@@ -2,7 +2,7 @@
 
 import { parse } from 'csv-parse/sync';
 
-import { readFitsTable } from './fits-pure';
+import { readFitsTable } from './fits/fits-pure';
 
 export interface TapMirror {
   readonly name: string;
@@ -79,7 +79,7 @@ export function mirrorForms(archive: TapArchive, adql: string): Record<string, s
   return Object.fromEntries(archive.mirrors.map((m) => [m.name, mirrorAdql(m, adql)]).filter(([, text]) => text !== adql));
 }
 
-/** FITS, so a double reaches the TSV as stored: CDS's CSV and CfA's ASU text each round it their own way (README.md#fits-replies). */
+/** FITS, so a double reaches the TSV as stored: CDS's CSV and CfA's ASU text each round it their own way (fits/README.md#fits-replies). */
 export const VIZIER: TapArchive = {
   mirrors: [
     { name: 'CDS', protocol: 'tap', verified: false, url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },

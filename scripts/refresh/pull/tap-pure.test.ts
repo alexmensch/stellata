@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { fitsBytes } from './fits-fixture';
+import { fitsBytes } from './fits/fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
   CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, RETRY_SPREAD, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, parseRetryAfter, queryStatus, readCsv, spreadWait, tapClient, textReply,

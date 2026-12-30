@@ -210,7 +210,7 @@ same thing — single-use helpers stay with their consumer.
   a VizieR value at its catalogue's declared `Fw.d`: those shortest digits
   rounded half away from zero, which reproduces CDS's printed values where
   rounding the exact binary value does not
-  ([FITS replies](../refresh/pull/README.md#fits-replies)).
+  ([FITS replies](../refresh/pull/fits/README.md#fits-replies)).
 - `seeded-random-pure.ts` (+ test) — `mulberry32(seed)`, the one seeded
   uniform generator: the synthetic faint catalogue's draws
   (`../perf/synthetic-catalog/`) and the SIMBAD validation sample's

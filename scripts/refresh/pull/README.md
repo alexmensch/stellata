@@ -21,9 +21,7 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
   `emitArtifacts` check.
 - `slices-pure.ts` (+ test) — the sliced scope's key ranges: their ADQL
   conditions, per-slice counts, and cutting edges from a table.
-- `fits-pure.ts` (+ test) — `readFitsTable`, a FITS reply's first binary
-  table as text cells ([FITS replies](#fits-replies)); `fits-fixture.ts`,
-  for tests, writes one from typed cells.
+- `fits/` — a FITS reply read as text cells. Own README.
 - `checkpoint.ts` — the resume cache.
 - `recorded-reply.ts` — for a pull's own tests: a reply recorded from the
   archive, CSV lines or an ASU mirror's TSV and FITS pair read through
@@ -163,7 +161,7 @@ Each answered query is cached as CSV (a FITS answer written as the CSV
 check, under
 `<first output>.ckpt/`, named by the hash of the query's text as the
 answering mirror was sent it ([The TAP backend](#the-tap-backend)) and the
-columns read [as stored](#fits-replies), beside the
+columns read [as stored](fits/README.md#fits-replies), beside the
 mirror that answered it; a re-run replays a cached reply (re-checked against
 the limit and the columns) and asks only what is missing. **A replay reports
 its cached mirror**, so the record's `answeredBy` names who answered whichever
@@ -182,7 +180,7 @@ differ per mirror.** `POST <mirror>/sync` with `REQUEST=doQuery`, `LANG=ADQL`,
 `FORMAT=<the archive's format>`, and `MAXREC = limit + 1`. An archive (`GAIA`,
 `VIZIER`, `SIMBAD`) is its mirrors in fallback order, the format its TAP
 mirrors answer in (`csv`, or `fits` where a text reply would round a stored
-double: [FITS replies](#fits-replies)), its retry delays, those for a full
+double: [FITS replies](fits/README.md#fits-replies)), its retry delays, those for a full
 queue where it has them, and how it quotes an
 identifier (VizieR double-quotes every one: table ids carry `/`, columns carry
 case and parentheses).
@@ -209,7 +207,7 @@ twice, `GET <mirror>/asu-tsv?…` and `GET <mirror>/asu-binfits?…`, with
 `-source=<table>&-out=<columns>&<constraints>&-out.max=<limit + 1>` from the
 query's ASU form (`AsuQuery`: each archive column under the name it answers
 as, and `column=value` constraints). `joinAsu` takes the float columns from
-the FITS, at their declared precision ([FITS replies](#fits-replies)), and
+the FITS, at their declared precision ([FITS replies](fits/README.md#fits-replies)), and
 every other cell from the TSV (`readAsuTsv`), whose blank is the catalogue's
 null where both binary writers put a 0 (IV/27A's blank `Fl`, measured
 2026-11-15; the catalogue standard makes a null a blank field). A non-float
@@ -345,41 +343,6 @@ waits for one query would pass ten minutes in all (`LONGEST_ASKED_WAIT_MS`) is
 left for the next one instead of being asked sooner than it said, and no later
 query of the run asks it before then (`tapClient`'s `whenAllowed`). ESA's
 queue-full 503 carries no such header (2026-12-29).
-
-## FITS replies
-
-**A VizieR number means what its declared format says, unless its column asks
-for the stored value.** The
-catalogue standard makes a catalogue its ASCII file and ReadMe format
-([Standards for Astronomical Catalogues](https://vizier.cfa.harvard.edu/vizier/catstd/catstd-3.4.htx)),
-and VOTable's `precision` is the meaningful digits "irrespective of the
-number of digits presented"; VizieR's stored doubles carry noise below it
-(`e_pmRA` `0.015000000000000001`). A FITS reply carries the stored value and
-the declared format as `TDISPn`. `readFitsTable` writes an `E` or `D` cell at
-its `TDISPn = 'Fw.d'` (`formatDeclared`: the shortest digits, rounded half
-away from zero, which reproduces all 235,910 of hip2's committed CDS RA/Dec
-cells), or as the shortest digits that read back to it where none is
-declared or an exponent display (`D25.18`) holds every digit a double has;
-any other display format throws. VizieR's display can be shorter than the
-catalogue's own format: SB9's ReadMe declares the period `F16.9`, VizieR
-displays it at `F12.4` and stores it whole. A column formatted
-`{repr: true, stored: true}` is written as the shortest digits that read
-back to the stored value; measure the table against the catalogue's own file
-before setting it. A NaN is `null`. An integer is
-`null` at its `TNULLn`, or at its signed type's minimum where none is
-declared: VizieR writes that for a blank without declaring it (V/50 `HD`,
-CNS5 `GaiaDR3`). A string drops the blanks or NULs at either end, `null` when
-nothing is left: CfA's FITS keeps a right-justified field's leading blanks
-(`  3Alp Lyr` in V/50) where CDS's text replies drop them. Arrays, bit
-fields, heaps and scaled columns throw: no pull asks for one. The table
-states which columns are floats, for [the CfA mirror's join](#the-tap-backend).
-
-A file whose bytes end inside a header block or the rows is `incomplete`,
-which a retry can change: CfA's ASU sends a 1,120-byte `200` reply cut
-inside the primary header, now and then on 2026-11-15 and on 15 of 18 replies
-on 2026-12-28. A run that spends its retries on them keeps every table already
-answered ([The checkpoint](#the-checkpoint)), so run it again. A complete
-file with no table is `no-table`, ASU's answer to a query no row matched.
 
 ## Columns
 
