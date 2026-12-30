@@ -45,6 +45,10 @@ single-letter components. Nothing promotion mints is in it: those are
 - **`rootAnchor`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`
   ([Promoted-companion field inheritance](../README.md#promoted-companion-field-inheritance)).
+- **`componentPlace`** and **`frameStar`** — where any row of the root measured a
+  component, and the placed star the root's Stage 6 offsets are re-based onto:
+  what promotion places a component from when its pair's primary has no record
+  ([Position](../placement/README.md#position)).
 - **`isUnresolvedCompound`** — WDS shorthand for an unresolved aggregate:
   2+ characters, every one a single-letter comp elsewhere in the same root.
   40 Eri's `A,BC` row carries `comp="BC"` while the root also has resolved

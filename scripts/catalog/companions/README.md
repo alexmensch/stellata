@@ -61,8 +61,8 @@ scripts/catalog/companions/
   identity/                       Which record a pair row names: the
                                   system index and the per-row identity
                                   gates (identity/README.md).
-  placement/                      Where a component sits: own fit, else a
-                                  WDS projection off its anchor
+  placement/                      Where a component sits and what measured
+                                  it: own fit, orbit, WDS pair or root offset
                                   (placement/README.md).
   post-passes/                    Inner-pair re-home, systemic velocity,
                                   system motion, blend split, anchor flux conservation
@@ -151,10 +151,10 @@ Per-row gates and resolution:
   every other tier is an independent measurement, including a clean sibling's
   parallax lent through `pair_member_parallax`) — the curated treatment a minted
   member gets is the better source, so it is applied in place — but only
-  where a minted member would have taken the WDS projection, since a row
+  where a minted member would have been placed off its primary, since a row
   Stage 3 gave its own per-component fit has no curated geometry to apply
   and its placement is the cascade's answer, not the rejected solution's.
-  What it takes: the WDS (ρ, θ) tangent projection off the anchor, the
+  What it takes: the pair's placement off the anchor (its orbit, else the WDS (ρ, θ)), the
   anchor's `distVia` (as a minted member does — it now sits at the anchor's
   distance, not its own fit's), the anchor's systemic velocity where one was measured,
   and a **curated** brightness with its
@@ -188,10 +188,10 @@ Per-row gates and resolution:
   AT-HYG's own convention and nothing else — the index it hits holds the
   manifest's `proper` cells alone, so a base composed off a Bayer or catalogue
   designation could never match one and none is tried.
-- **Position** ([Promotion placement](placement/README.md)). The row's own
-  per-component fit, else the WDS (ρ, θ) projection off its anchor record;
-  a projection past the 1 pc tidal limit, or a sub-resolution pair with no
-  renderable orbit, drops.
+- **Position** ([Promotion placement](placement/README.md#position)). The row's own
+  per-component fit, else off its pair's primary by the orbit or the WDS (ρ, θ),
+  else off another placed star of the system; a projection past the 1 pc tidal
+  limit, a pair stating no geometry, or one nothing measured places, drops.
 - **Inner-pair re-homing (post-pass).** An inner pair's secondary baked on a
   sibling through its cursor primary's blended identifier is re-placed off its
   true parent component ([Inner-pair re-home](post-passes/README.md#inner-pair-re-home)).
@@ -320,7 +320,8 @@ from the anchor primary (system-level property), **system-derived**
 unset** (filled later or never). The derivation prose above is
 per-field detail; this is the whole-record contract.
 
-"Anchor" here means the local anchor primary, or the WDS-root system
+"Anchor" here means the local anchor primary, its parent component's record
+where it has none of its own, or the WDS-root system
 primary when the local anchor never made it into the catalog (δ Vel CD
 class). Both inherited fields below resolve that same anchor, so a
 companion never gets one without the other.
@@ -341,7 +342,7 @@ Every read of a Stage 6 offset is re-based onto that anchor
 | `desigCon` | inherited | anchor's designation constellation, sourced `anchor` — a composed name ("Xi Boo B") is named for whatever the primary's designation is. Sourced from IV/27A keyed on the anchor's HD/HIP, so a boundary-straddling companion composes against the primary's designation (Fomalhaut C is "α PsA C" though it sits in Aquarius) rather than its own positional index ([The designation constellation](../classic-ids/designation-constellation/README.md#the-designation-constellation)). |
 | `motion` | inherited | anchor's systemic velocity — a static companion shears off the primary under the epoch-advance otherwise ([Space-motion velocity](../distance/README.md#space-motion-velocity), Pair coherence). With no anchor, or one with no measured motion, the star's own catalogued motion at the distance it is drawn at (`ownMotionFrom`), else its nearest moving system member's ([System motion](post-passes/README.md#system-motion)). |
 | `distVia` | inherited | the anchor's tier, since the record sits at the anchor's distance — the optical-double suppression must weigh both members the same way. Null with no anchor, never `none`: that is a membership event, and this record ships. |
-| `x/y/z` | system-derived | anchor ICRS position + WDS (ρ, θ) tangent projection at the anchor's distance. |
+| `x/y/z` | per-component or system-derived | the row's own fit, else its pair's primary + the orbit's R or the WDS (ρ, θ) projection ([Position](placement/README.md#position)). |
 | `hip`, `gaiaSourceId` | per-component | the row's own id — `null` (→ `synth-<wds_id>-<comp>`) where it is a marked copy or the anchor's record carries it, per the [inheritance gates](identity/README.md#gaia-and-hip-inheritance-gates). |
 | `absmag` | per-component | Stage-5 decomposition / dmag / blend split; NaN on a [no-light companion](#no-light-companions). |
 | `ci` | per-component | own observed B–V, else [Ballesteros 2012](/data/papers/index.md#ballesteros2012) from the resolved spectral type; NaN on a no-light companion. |

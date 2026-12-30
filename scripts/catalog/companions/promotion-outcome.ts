@@ -5,6 +5,7 @@ import type { NamedStar } from '../parse/stars-parse';
 import type { CitedMotion } from '../distance/space-motion';
 import type { StillMemberOutcome } from './post-passes/system-motion';
 import type { MultiplesTsvRow } from './multiples-row';
+import type { PlaceWitness } from './placement/placement';
 
 /** How a pair row reached a record the catalogue already held — identity/README.md#row-identity. */
 export type HeldVia = 'own-id' | 'own-hip' | 'sameas-bridge';
@@ -14,7 +15,7 @@ export type RowOutcome =
   | {
     kind: 'dropped';
     reason: 'compound-comp' | 'beyond-tidal-limit' | 'collocated-primary'
-      | 'no-position' | 'no-absmag';
+      | 'no-position' | 'no-measured-place' | 'no-absmag';
   }
   | { kind: 'dropped'; reason: 'anchor-is-component'; idx: number }
   | { kind: 'dropped'; reason: 'parked-record'; parked: string; viaGaia5p: boolean; ownedFit: boolean }
@@ -30,6 +31,8 @@ export type RowOutcome =
     kind: 'minted';
     idx: number;
     synthetic: boolean;
+    /** What measured the place it ships at; the inner-pair re-home rewrites it. */
+    place: PlaceWitness;
     brightness: MintedBrightness;
     constellationSplit: boolean;
   }

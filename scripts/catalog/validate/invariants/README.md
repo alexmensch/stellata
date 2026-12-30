@@ -224,7 +224,14 @@ listing moves it to a secondary.
   ([Overlap gate](../../overlap/README.md#overlap-gate)) stay as the overlap
   stage's tripwire: two stars drawn inside each other may each still sit at
   their stated separation from their own anchor.
-- **Test:** `separation.test.ts`.
+- **Test:** `separation.test.ts`, which also holds a few named pairs drawn at
+  their stated separation (`HELD_PAIRS`).
+- **What the rows are.** Promotion [places a companion](../../companions/placement/README.md#position)
+  by its own fit, else off its pair's primary by the orbit or the WDS
+  separation, so nearly every row has a secondary with a measured place of its own: an
+  `orbit.offset` row is an orbit and a position fit that disagree, in depth
+  where the fit has none, and a `wds.sky` row a WDS separation the two
+  positions do not reproduce.
 - **Mechanism beads:** `stellata-hooj.44.5` (every baked component position
   comes from its own witness relative to its own anchor).
 

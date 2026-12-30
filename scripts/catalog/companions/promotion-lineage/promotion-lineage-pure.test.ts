@@ -38,8 +38,8 @@ const OUTCOMES: RowOutcome[] = [
   { kind: 'dropped', reason: 'parked-record', parked: 'spine:2', viaGaia5p: false, ownedFit: false },
   { kind: 'adopted', idx: 3, via: 'earlier-mint' },
   { kind: 'adopted', idx: 4, via: 'own-hip', desigConFromAnchor: true, recurated: null },
-  { kind: 'minted', idx: 5, synthetic: true, brightness: { source: 'wds_mag', spectMsFromOwnAbsmag: true, ci: 'spectral_derived', av: 0.5, adjustment: null }, constellationSplit: true },
-  { kind: 'minted', idx: 6, synthetic: false, brightness: own, constellationSplit: false },
+  { kind: 'minted', idx: 5, synthetic: true, place: 'wds-pair', brightness: { source: 'wds_mag', spectMsFromOwnAbsmag: true, ci: 'spectral_derived', av: 0.5, adjustment: null }, constellationSplit: true },
+  { kind: 'minted', idx: 6, synthetic: false, place: 'wds-pair', brightness: own, constellationSplit: false },
   { kind: 'primary-unresolved' },
   { kind: 'unpaired' },
   { kind: 'pair-anchor', ownStar: true },
@@ -60,12 +60,12 @@ describe('promotionDecision', () => {
       ['promotion.adopted.earlier-mint'],
       ['promotion.adopted.own-hip', 'promotion.desig-con.from-anchor'],
       [
-        'promotion.minted.synthetic', 'promotion.brightness.wds-mag', 'promotion.spectral.ms-from-own-absmag',
+        'promotion.minted.synthetic', 'promotion.place.wds-pair', 'promotion.brightness.wds-mag', 'promotion.spectral.ms-from-own-absmag',
         'promotion.colour.spectral-derived', 'promotion.dust.edenhofer2024.absmag-only',
         'promotion.constellation.split-from-anchor',
       ],
       [
-        'promotion.minted.keyed', 'promotion.brightness.own', 'promotion.colour.own',
+        'promotion.minted.keyed', 'promotion.place.wds-pair', 'promotion.brightness.own', 'promotion.colour.own',
         'promotion.dust.edenhofer2024.absmag-and-ci',
       ],
       ['promotion.parked.primary-unresolved'],
@@ -95,15 +95,16 @@ describe('promotionDecision', () => {
   });
 
   it('writes a no-light mint\'s one brightness facet, and no colour or dust row', () => {
-    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, brightness: { source: 'no_light' }, constellationSplit: true })
+    expect(rowsOf({ kind: 'minted', idx: 7, synthetic: true, place: 'wds-pair', brightness: { source: 'no_light' }, constellationSplit: true })
       .map((r) => r.code)).toEqual([
-      'promotion.minted.synthetic', 'promotion.brightness.unlit', 'promotion.constellation.split-from-anchor',
+      'promotion.minted.synthetic', 'promotion.place.wds-pair', 'promotion.brightness.unlit', 'promotion.constellation.split-from-anchor',
     ]);
   });
 
   it('writes a facet row with no evidence, and params only on the dust row', () => {
     const facets = rowsOf(OUTCOMES[6]).slice(1);
     expect(facets.map((r) => [r.code, paramsOf(r), r.evidence])).toEqual([
+      ['promotion.place.wds-pair', {}, []],
       ['promotion.brightness.own', {}, []],
       ['promotion.colour.own', {}, []],
       ['promotion.dust.edenhofer2024.absmag-and-ci', { av: '0.1235' }, []],
@@ -112,8 +113,8 @@ describe('promotionDecision', () => {
 
   it('writes the post-pass that changed the minted absmag beside its source', () => {
     const adjusted = (brightness: LitBrightness) => rowsOf({
-      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false, brightness,
-    }).slice(1, 3).map((r) => [r.code, paramsOf(r)]);
+      kind: 'minted', idx: 6, synthetic: false, place: 'wds-pair', constellationSplit: false, brightness,
+    }).slice(2, 4).map((r) => [r.code, paramsOf(r)]);
     expect(adjusted({ ...own, adjustment: { pass: 'blend-split', n: 3 } })).toEqual([
       ['promotion.brightness.own', {}],
       ['promotion.brightness.blend-split', { n: '3' }],
@@ -126,7 +127,7 @@ describe('promotionDecision', () => {
 
   it('names which values the A_V corrected: absmag unless class-derived, B−V only when observed', () => {
     const dust = (source: 'own' | 'spectral', ci: 'own' | 'spectral_derived' | 'none'): string | undefined => rowsOf({
-      kind: 'minted', idx: 6, synthetic: false, constellationSplit: false,
+      kind: 'minted', idx: 6, synthetic: false, place: 'wds-pair', constellationSplit: false,
       brightness: { source, spectMsFromOwnAbsmag: false, ci, av: 0, adjustment: null },
     }).find((r) => r.code.startsWith('promotion.dust.'))?.code;
     expect([
@@ -223,7 +224,7 @@ describe('promotionLineage identity', () => {
 
   it('writes one identity row per minted record, and none for a row whose every designation a mint carries', () => {
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false }),
+      promoted({ kind: 'minted', idx: 1, synthetic: false, place: 'wds-pair', brightness: own, constellationSplit: false }),
       promoted({ kind: 'adopted', idx: 0, via: 'earlier-mint' }),
       promoted({ kind: 'pair-anchor', ownStar: true }),
     ], enterPhase('promoted', stars), new Set(), new Map(), NO_MOTIONS);
@@ -268,7 +269,7 @@ describe('promotionLineage identity', () => {
   it('carries a keyed mint\'s row synthetic key on its identity row', () => {
     const keyed = makeStar({ originKey: 'multiples:22266-1645-AB/B', hip: null, gaiaSourceId: '2595463996992115840', syntheticId: null });
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
+      promoted({ kind: 'minted', idx: 0, synthetic: false, place: 'wds-pair', brightness: own, constellationSplit: false }),
     ], enterPhase('promoted', [keyed]), new Set(), new Map(), NO_MOTIONS);
     expect(identity.map((r) => r.designations)).toEqual([['gaia_dr3:2595463996992115840', 'synth:22266-1645-B']]);
   });
@@ -276,7 +277,7 @@ describe('promotionLineage identity', () => {
   it('names each minted record\'s row synthetic key by the record\'s origin key, a keyed mint\'s included', () => {
     const keyed = makeStar({ originKey: 'multiples:22266-1645-AB/B', hip: null, gaiaSourceId: '2595463996992115840', syntheticId: null });
     const { mintSynth } = promotionLineage([
-      promoted({ kind: 'minted', idx: 0, synthetic: false, brightness: own, constellationSplit: false }),
+      promoted({ kind: 'minted', idx: 0, synthetic: false, place: 'wds-pair', brightness: own, constellationSplit: false }),
       promoted({ kind: 'dropped', reason: 'no-absmag' }, { synthKey: 'synth-22266-1645-C' }),
     ], enterPhase('promoted', [keyed]), new Set(), new Map(), NO_MOTIONS);
     expect([...mintSynth]).toEqual([['multiples:22266-1645-AB/B', 'synth:22266-1645-B']]);
@@ -288,7 +289,7 @@ describe('promotionLineage identity', () => {
       via: 'unpaired', outcome: { kind: 'unpaired' }, anchor: null, systemAnchor: null, synthKey: `synth-21050+1243-${comp}`,
     });
     const { identity } = promotionLineage([
-      promoted({ kind: 'minted', idx: 1, synthetic: false, brightness: own, constellationSplit: false }),
+      promoted({ kind: 'minted', idx: 1, synthetic: false, place: 'wds-pair', brightness: own, constellationSplit: false }),
       unpaired('A', { hip: 104066 }),
       unpaired('B', { gaiaSourceId: '2595463996992115840' }),
       unpaired('C', { hip: 104066, gaiaSourceId: '77' }),
@@ -385,7 +386,7 @@ describe('PROMOTION_INVARIANTS', () => {
     const anchorCollocated: LitBrightness = { ...own, source: 'anchor_collocated' };
     const lines = [
       ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
-      ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, brightness: anchorCollocated, constellationSplit: false }),
+      ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, place: 'wds-pair', brightness: anchorCollocated, constellationSplit: false }),
       ...linesOf(['multiples:00003+0003-BC/C'], { kind: 'adopted', idx: 3, via: 'own-id', desigConFromAnchor: false, recurated: null }),
       ...unlentLines([...unlent, 'spine:4']),
     ];

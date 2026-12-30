@@ -1,10 +1,10 @@
 // Inner-pair re-home: re-place an inner pair's secondary off its true parent component. See README.md#inner-pair-re-home.
 
 import {
-  canonicalCompLetter, composeSyntheticId, parentComponentToken, wdsRootOf,
+  canonicalCompLetter, composeSyntheticId, parentComponentToken, rowSyntheticId, wdsRootOf,
 } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
-import { resolvePosition } from '../placement/placement';
+import { resolvePosition, type PlaceWitness } from '../placement/placement';
 import type { MintedIds } from '../identity/row-identity';
 import type { MultiplesTsvRow } from '../multiples-row';
 import type { PairCursor } from '../identity/system-index';
@@ -42,33 +42,38 @@ export function parentRecordIdx(primary: MultiplesTsvRow, slots: ComponentSlots,
   return minted.onSynth(composeSyntheticId(primary.systemId, parentTok)) ?? slots.get(wdsRootOf(primary.systemId), parentTok);
 }
 
-/** Returns the records it moved. */
+export interface ReHomed {
+  readonly idx: number;
+  readonly witness: PlaceWitness;
+}
+
+/** Returns the mints it moved, and what now places each. A held record stays where the catalogue measured it. */
 export function reHomeInnerPairs(
   groups: Iterable<PairCursor>,
   slots: ComponentSlots,
   minted: MintedIds,
+  isMint: (idx: number) => boolean,
   starAt: (idx: number) => NamedStar,
-): NamedStar[] {
-  const moved: NamedStar[] = [];
+): ReHomed[] {
+  const moved: ReHomed[] = [];
   for (const cursor of groups) {
-    if (cursor.primary === null) continue;
+    if (cursor.primary === null || minted.ownOf(cursor.primary, rowSyntheticId(cursor.primary, null)) !== null) continue;
     const parentIdx = parentRecordIdx(cursor.primary, slots, minted);
     if (parentIdx === undefined) continue;
     const parentStar = starAt(parentIdx);
-    const parentAnchor = { x: parentStar.x, y: parentStar.y, z: parentStar.z };
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') continue;
       const secIdx = slots.get(wdsRootOf(row.systemId), canonicalCompLetter(cursor.primary.comp, row.comp));
-      if (secIdx === undefined || secIdx === parentIdx) continue;
-      const placed = resolvePosition(row, cursor.primary, parentAnchor);
-      if (placed === null || placed === 'beyond-tidal') continue;
+      if (secIdx === undefined || secIdx === parentIdx || !isMint(secIdx)) continue;
+      const placed = resolvePosition(row, cursor.primary, { pairOrigin: parentStar, frame: null });
+      if (typeof placed === 'string') continue;
       const secStar = starAt(secIdx);
       if (secStar.x === placed.x && secStar.y === placed.y && secStar.z === placed.z) continue;
       secStar.x = placed.x;
       secStar.y = placed.y;
       secStar.z = placed.z;
       if (parentStar.motion.kind === 'measured') secStar.motion = parentStar.motion;
-      moved.push(secStar);
+      moved.push({ idx: secIdx, witness: placed.witness });
     }
   }
   return moved;

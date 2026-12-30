@@ -18,6 +18,7 @@ import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from
 import { companionAbsmagIsObserved, companionCiIsObservedVia } from '../companion-dust-pure';
 import type { CitedMotion } from '../../distance/space-motion';
 import type { MultiplesTsvRow } from '../multiples-row';
+import type { PlaceWitness } from '../placement/placement';
 import type { StillMemberOutcome } from '../post-passes/system-motion';
 import type {
   CompanionAbsmagSource, CompanionCiVia, HeldRecordBrightness, LitBrightness, MintedAdjustment, PromotedRow, PromotionStats, RecordRewrite, RecuratedBrightness, RowOutcome, SizingPass, SystemMotions,
@@ -25,7 +26,7 @@ import type {
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
 
-export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_040_000, writeMs: 10_000 };
+export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_100_000, writeMs: 10_000 };
 
 const BRIGHTNESS_CODES = {
   dmag_imputed: 'dmag-imputed', own: 'own', wds_mag: 'wds-mag', spectral: 'spectral',
@@ -35,6 +36,13 @@ const BRIGHTNESS_CODES = {
 const COLOUR_CODES = {
   own: 'colour.own', spectral_derived: 'colour.spectral-derived', none: 'colour.none',
 } as const satisfies Record<CompanionCiVia, string>;
+
+const PLACE_CODES = {
+  'place.own-fit': withParams(outcomeCode('2026-12-30', 'The minted record sits where its row\'s own Gaia or Hipparcos fit measured it.'), {}),
+  'place.orbit': withParams(outcomeCode('2026-12-30', 'The minted record sits off its pair\'s primary by the pair\'s orbit, evaluated at its separation\'s epoch.'), {}),
+  'place.wds-pair': withParams(outcomeCode('2026-12-30', 'The minted record sits off its pair\'s primary by the pair\'s WDS separation and position angle.'), {}),
+  'place.root-offset': withParams(outcomeCode('2026-12-30', 'The minted record sits off a placed star of its system by the row\'s own offset from it, composed over the system\'s WDS pairs.'), {}),
+} as const satisfies Record<`place.${PlaceWitness}`, unknown>;
 
 const FACET_CODES = {
   'brightness.dmag-imputed': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is its anchor\'s absolute magnitude plus the pair\'s magnitude difference.'),
@@ -58,6 +66,7 @@ const FACET_CODES = {
   'constellation.split-from-anchor': outcomeCode('2026-11-12', 'The minted record\'s position falls in another IAU constellation than its anchor\'s.'),
   'desig-con.from-anchor': outcomeCode('2026-11-12', 'The adopted record carried no designation constellation and takes its anchor\'s.'),
   'fit.owned': outcomeCode('2026-11-12', 'The refused row carries a per-component fit on an identifier of its own.'),
+  ...PLACE_CODES,
 };
 type Facet = keyof typeof FACET_CODES;
 
@@ -114,6 +123,7 @@ export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
   'dropped.parked-record.gaia-5p': outcomeCode('2026-11-12', 'The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is gaia_5p.', 'park'),
   'dropped.parked-record.other-route': outcomeCode('2026-11-12', 'The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is not gaia_5p.', 'park'),
   'dropped.no-position': outcomeCode('2026-10-29', 'The row has neither an independent fit nor a measured separation and position angle off its anchor.', 'retire'),
+  'dropped.no-measured-place': withParams(outcomeCode('2026-12-30', 'The pair\'s primary has no place of its own, only its system\'s lent to it, and the row\'s offset from no placed star of the system is known, so nothing measured says where the row is.', 'retire'), { via: textParam() }),
   'dropped.no-absmag': outcomeCode('2026-10-29', 'The row has no brightness of its own: no photometry, magnitude difference, WDS magnitude or per-component spectral type, and no renderable orbit.', 'retire'),
   'adopted.own-id': outcomeCode('2026-10-29', 'The row\'s own Gaia source or HIP names a record already in the catalogue, which is the component.', 'merge'),
   'adopted.own-hip': outcomeCode('2026-10-29', 'The row\'s Gaia source names no record, but its own HIP names one other than the anchor, which is the component.', 'merge'),
@@ -292,6 +302,7 @@ export function promotionDecision(r: PromotedRow, recordKey: (idx: number) => st
     case 'minted': {
       const b = o.brightness;
       return decided(row(MINT_BRANCHES[o.synthetic ? 'synthetic' : 'keyed'], { via }), [
+        facet(`place.${o.place}`, {}),
         facet(brightnessFacet(b.source), {}),
         ...(b.source === 'no_light' ? [] : [
           b.adjustment !== null && adjustmentFacet(b.adjustment, recordKey),
@@ -395,7 +406,8 @@ export function promotionSummary(counts: PromotionCounts, derived: PromotionStat
     + `already-in-catalog ${familyTotal(counts, 'adopted')} `
     + `(re-curated ${formatPartition(recuratedPartition(counts))}, `
     + `${c('adopted.sameas-bridge')} via same-as bridge); `
-    + `dropped (no-position=${c('dropped.no-position')}, beyond-tidal=${c('dropped.beyond-tidal-limit')}, `
+    + `dropped (no-position=${c('dropped.no-position')}, no-measured-place=${c('dropped.no-measured-place')}, `
+    + `beyond-tidal=${c('dropped.beyond-tidal-limit')}, `
     + `no-absmag=${c('dropped.no-absmag')}, compound-comp=${c('dropped.compound-comp')}, `
     + `collocated-primary=${c('dropped.collocated-primary')}, anchor-is-component=${c('dropped.anchor-is-component')}); `
     + `absmag spectral-derived=${c('brightness.spectral')}, spect ms-from-own-absmag=${c('spectral.ms-from-own-absmag')}, `

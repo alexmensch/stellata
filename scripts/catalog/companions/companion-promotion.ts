@@ -26,7 +26,7 @@ import { avSolToStar, type DustGrid } from '../distance/dust/dust-deextinction-p
 import { R_V } from '../../../src/astro-core/extinction/dust-raymarch-pure';
 import { carriesOthersIdsAlone, nameOneStar } from '../../binaries/identifier-stars/identifier-stars-pure';
 import type { PhotometryVia, SpectVia } from '../../binaries/multiples-record-pure';
-import { canonicalCompLetter, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
+import { canonicalCompLetter, parentComponentToken, rowSyntheticId, wdsRootOf } from '../../binaries/component-tokens-pure';
 import { hasRenderableOrbit } from '../../../src/catalog-format/binaries/binaries-format';
 import { fold } from '../../util/counts/tally-pure';
 import { promotionOriginKey } from './promotion-lineage/promotion-lineage-pure';
@@ -47,7 +47,7 @@ import {
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass, type SystemMotions,
 } from './promotion-outcome';
 import {
-  hasIndependentFitRoute, resolveEscapePosition, resolvePosition, type CompanionPlacement, type ProjectionAnchor,
+  hasIndependentFitRoute, measuredPlace, resolveEscapePosition, resolvePosition, type CompanionPlacement, type Unplaced,
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
 import { copiesAnchor, isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
@@ -58,7 +58,7 @@ import { splitBlends, type BlendSplitCandidate } from './post-passes/blend-split
 import { SystemicGroups } from './post-passes/systemic-velocity';
 import { systemRows } from './post-passes/system-members-pure';
 import { lendSystemMotion, type SystemMember } from './post-passes/system-motion';
-import { ComponentSlots, parentRecordIdx, reHomeInnerPairs } from './post-passes/inner-rehome';
+import { ComponentSlots, parentRecordIdx, reHomeInnerPairs, type ReHomed } from './post-passes/inner-rehome';
 import {
   ANCHOR_DIM_VERDICTS, anchorMagIsCatalogued, componentDepth, dimAnchors, type AnchorDimCandidate, type AnchorDimVerdict,
 } from './post-passes/anchor-dim';
@@ -264,11 +264,8 @@ interface PromoteRowContext {
    *  promotes). */
   systemAnchorStar: NamedStar | null;
   anchorCatalogIdx: number | null;
-  /** Pre-computed position for the row. Caller is responsible for
-   *  resolving it (resolvePosition for secondaries; collocate-on-anchor
-   *  for pair-row primaries). Null signals the position couldn't be
-   *  resolved — drop with promotion.dropped.no-position. */
-  position: CompanionPlacement | null;
+  /** The caller's `resolvePosition` or `resolveEscapePosition`; a row neither adopted nor placed drops with the reason. */
+  position: CompanionPlacement | Unplaced;
   /** Canonical comp letter for the row — the composer's component letter post-sort. */
   canonicalComp: string;
   /** `rowSyntheticId` of the row, over `canonicalComp`: the key a mint
@@ -278,6 +275,11 @@ interface PromoteRowContext {
    *  itself, promoted as a companion of the WDS-root anchor); drives
    *  anchorDmagApplies=false in imputeCompanionAbsmag. */
   isPairRowPrimary: boolean;
+}
+
+/** The record a companion takes its system's properties from: README.md#promoted-companion-field-inheritance. */
+function inheritedFrom(ctx: PromoteRowContext): NamedStar | null {
+  return ctx.orbitPrimary ?? ctx.systemAnchorStar;
 }
 
 type DimCandidate = AnchorDimCandidate & {
@@ -413,9 +415,8 @@ function recurateExistingMember(
 ): RecuratedBrightness | null {
   const prior = state.recuratedMembers.get(memberIdx);
   if (prior !== undefined) return prior;
-  const { row, anchorPrimaryRow, anchorStar, systemAnchorStar, position,
-          isPairRowPrimary } = ctx;
-  if (isPairRowPrimary || position === null) return null;
+  const { row, anchorPrimaryRow, position, isPairRowPrimary } = ctx;
+  if (isPairRowPrimary || typeof position === 'string') return null;
   if (hasIndependentFitRoute(row, anchorPrimaryRow)) {
     return null;
   }
@@ -433,7 +434,7 @@ function recurateExistingMember(
   member.y = position.y;
   member.z = position.z;
   member.conIndex = state.conAssignment.indexAt(position.x, position.y, position.z);
-  const inheritAnchor = anchorStar ?? systemAnchorStar;
+  const inheritAnchor = inheritedFrom(ctx);
   if (inheritAnchor?.motion.kind === 'measured') member.motion = inheritAnchor.motion;
   member.distVia = inheritAnchor?.distVia ?? null;
   const spectral = recordSpectralInfo(member);
@@ -477,7 +478,7 @@ function adoptExistingMember(
   via: HeldVia,
 ): RowOutcome {
   const desigConFromAnchor = inheritAnchorDesignationCon(
-    state.existingStars[memberIdx], ctx.anchorStar ?? ctx.systemAnchorStar,
+    state.existingStars[memberIdx], inheritedFrom(ctx),
   );
   const recurated = recurateExistingMember(ctx, state, memberIdx);
   registerExistingMemberForAnchorDim(ctx, state, memberIdx, recurated);
@@ -601,7 +602,7 @@ function promoteRow(
   ctx: PromoteRowContext,
   state: PromotionState,
 ): RowOutcome {
-  const { row, anchorPrimaryRow, anchorStar, systemAnchorStar, anchorCatalogIdx,
+  const { row, anchorPrimaryRow, anchorStar, anchorCatalogIdx,
           position, canonicalComp, isPairRowPrimary, synthKey: synthId } = ctx;
   const identity = resolveRowIdentity(
     row, { primaryRow: anchorPrimaryRow, star: anchorStar, catalogIdx: anchorCatalogIdx }, canonicalComp, synthId, state,
@@ -612,9 +613,7 @@ function promoteRow(
   }
   if (identity.kind === 'held') return adoptExistingMember(ctx, state, identity.idx, identity.via);
   const { gaia: companionGaia, hip: companionHip, synthetic: usesSynth, idsInheritedFromAnchor } = identity;
-  if (position === null) {
-    return { kind: 'dropped', reason: 'no-position' };
-  }
+  if (typeof position === 'string') return { kind: 'dropped', reason: position };
   const rowSpectral = resolveCompanionSpectral(row);
   const imputed = imputeCompanionAbsmag(row, anchorPrimaryRow, rowSpectral.info, {
     anchorDmagApplies: !isPairRowPrimary,
@@ -628,7 +627,7 @@ function promoteRow(
     ? NO_LIGHT_PHOTOMETRY
     : litPhotometry(row, imputed, rowSpectral, avSolToStar(state.dustGrid, position.x, position.y, position.z));
   // README.md#promoted-companion-field-inheritance.
-  const inheritAnchor = anchorStar ?? systemAnchorStar;
+  const inheritAnchor = inheritedFrom(ctx);
   if (anchorStar !== null && anchorCatalogIdx !== null) {
     for (const probe of athygDoubleProbeNames(ctx, anchorStar)) {
       const dupIdx = state.index.existingOnProper(probe);
@@ -704,6 +703,7 @@ function promoteRow(
     kind: 'minted',
     idx: newIdx,
     synthetic: usesSynth,
+    place: position.witness,
     brightness: photometry.brightness,
     constellationSplit: inheritAnchor !== null && conIndex !== inheritAnchor.conIndex,
   };
@@ -750,7 +750,11 @@ export function promoteCompanions(
 
   const { promoted, slots, systemic, noLightAnchors } = walkCursors(index, state, starAt);
 
-  const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, starAt);
+  const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, (idx) => idx >= existingStars.length, starAt);
+  const placedBy = new Map(reHomed.map(({ idx, witness }) => [idx, witness]));
+  for (const { outcome } of promoted.values()) {
+    if (outcome.kind === 'minted') outcome.place = placedBy.get(outcome.idx) ?? outcome.place;
+  }
   systemic.reconcile(starAt);
   const stillMembers = lendSystemMotion(systemMembers(index, state.minted, multiplesRows), starAt);
   for (const { cand, n, radius } of splitBlends(state.gaiaPhotometryByBackingSource.values())) {
@@ -786,7 +790,7 @@ function* systemMembers(index: SystemIndex, minted: MintedIds, rows: readonly Mu
 }
 
 function promotionStats(
-  reHomed: readonly NamedStar[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[], noLightAnchors: number,
+  reHomed: readonly ReHomed[], dimVerdicts: readonly { verdict: AnchorDimVerdict }[], noLightAnchors: number,
 ): PromotionStats {
   const dim = fold(ANCHOR_DIM_VERDICTS, dimVerdicts, (v) => v.verdict);
   return {
@@ -843,19 +847,19 @@ function walkCursors(
       continue;
     }
 
-    // Existing records first, then previously-promoted ones — 40 Eri B is
-    // promoted in the BC group and reused as the anchor for BD.
-    let primaryCatalogIdx = index.findExistingPrimary(cursor.primary);
+    // A mint of the primary's own first: 40 Eri B, minted in the BC group,
+    // anchors BD, and a copied identifier would name its donor instead.
     const primarySynthKey = rowSyntheticId(cursor.primary, null);
+    const earlierMint = state.minted.ownOf(cursor.primary, primarySynthKey);
+    let primaryCatalogIdx = earlierMint ?? index.findExistingPrimary(cursor.primary);
     const cursorRoot = wdsRootOf(cursor.primary.systemId);
     const rootAnchor = index.rootAnchor(cursorRoot);
     if (
-      primaryCatalogIdx !== null && standsOnAnother(cursor.primary, index.findOwn(cursor.primary)?.idx ?? null, rootAnchor)
+      earlierMint === null && primaryCatalogIdx !== null && standsOnAnother(cursor.primary, index.findOwn(cursor.primary)?.idx ?? null, rootAnchor)
       && /^[A-Z]$/.test(cursor.primary.comp) && !copiesOwnCompanion(cursor.primary, cursor.secondaries)
     ) {
       // README.md#blended-identifier-escape.
-      const escapedIdx =
-        state.minted.ownOf(cursor.primary, primarySynthKey) ?? escapeCursorPrimary(cursor);
+      const escapedIdx = escapeCursorPrimary(cursor);
       if (escapedIdx !== null) {
         primaryCatalogIdx = escapedIdx;
       }
@@ -869,8 +873,6 @@ function walkCursors(
       primaryCatalogIdx = escapeCursorPrimary(cursor);
     }
     const anchorStar = primaryCatalogIdx !== null ? starAt(primaryCatalogIdx) : null;
-    const anchor: ProjectionAnchor | null = anchorStar !== null
-      ? { x: anchorStar.x, y: anchorStar.y, z: anchorStar.z } : null;
 
     const anchorKey = keyAt(primaryCatalogIdx);
     const systemAnchorKey = rootAnchor?.star.originKey ?? null;
@@ -888,6 +890,10 @@ function walkCursors(
     if (isNoLight(anchorStar)) noLightAnchors++;
     const parentIdx = parentRecordIdx(cursor.primary, slots, state.minted);
     const orbitPrimary = anchorStar ?? (parentIdx === undefined ? null : starAt(parentIdx));
+    const placeSources = {
+      pairOrigin: orbitPrimary ?? measuredPlace(cursor.primary) ?? index.componentPlace(cursorRoot, parentComponentToken(cursor.primary.comp)),
+      frame: index.frameStar(cursorRoot),
+    };
 
     for (const row of cursor.secondaries) {
       if (row.orbitRole !== 'secondary') {
@@ -904,7 +910,7 @@ function walkCursors(
         record(decided({ kind: 'dropped', reason: 'compound-comp' }));
         continue;
       }
-      const resolved = resolvePosition(row, cursor.primary, anchor);
+      const resolved = resolvePosition(row, cursor.primary, placeSources);
       if (resolved === 'beyond-tidal') {
         record(decided({ kind: 'dropped', reason: 'beyond-tidal-limit' }));
         continue;
@@ -968,7 +974,7 @@ function promoteCursorPrimary(
   synthKey: string,
   state: PromotionState,
 ): RowOutcome {
-  const position = resolveEscapePosition(primary, anchor.primaryRow, anchor.star);
+  const position = resolveEscapePosition(primary, { row: anchor.primaryRow, at: anchor.star });
   if (position === 'beyond-tidal') return { kind: 'dropped', reason: 'beyond-tidal-limit' };
   if (position === null) return { kind: 'dropped', reason: 'collocated-primary' };
   return promoteRow(

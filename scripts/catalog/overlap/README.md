@@ -32,9 +32,7 @@ drawn nowhere and has no radius, so it is in no pair.
 
 A pair is exempt only when a chain of renderable orbits fixes their relative
 position — one record an ancestor of the other along (primary, secondary)
-relations — since the runtime then draws them apart from the elements, and a
-bit-identical bake there is the deliberate sub-resolution placement
-([Promotion placement](../companions/placement/README.md)). Two siblings of
+relations — since the runtime then draws them apart from the elements. Two siblings of
 one primary are not exempt: each moves on its own orbit, and nothing keeps
 them apart. The relations come from the runtime's own pairing —
 `renderableOrbitRelations` in `../companions/record-index/`, the `rendered`
