@@ -2329,8 +2329,8 @@ describe('promoteCompanions', () => {
         astrometryVia: 'gaia_5p', sepArcsec: 50.3, paDeg: 90, anchorOffset: offset(121.8),
       }),
     ];
-    const mira = makeStar({ hip: 10826, gaiaSourceId: null, printedName: 'Mira', absmag: 1.7, x: 91.7, y: 0, z: 0 });
-    const hd14411 = makeStar({ gaiaSourceId: '2493390452775179776', hd: 14411, printedName: '', absmag: -0.5, x: 745, y: 0.4, z: 0 });
+    const mira = makeStar({ hip: 10826, gaiaSourceId: null, absmag: 1.7, x: 91.7, y: 0, z: 0 });
+    const hd14411 = makeStar({ gaiaSourceId: '2493390452775179776', hd: 14411, absmag: -0.5, x: 745, y: 0.4, z: 0 });
     const outside = promote(rows(null), [mira, hd14411], inputs());
     expect([outside.codes['promotion.place.root-offset'], outside.newStars.filter((s) => s.syntheticId?.endsWith('-B')).length]).toEqual([0, 0]);
     expect(outside.codes['promotion.desig-con.from-anchor']).toBe(0);
