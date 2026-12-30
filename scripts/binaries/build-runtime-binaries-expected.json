@@ -1,14 +1,14 @@
 {
   "stages": {
     "encode": {
-      "pairs_total": 21179,
+      "pairs_total": 21175,
       "pairs_with_orbit": 3999,
       "pairs_with_inclination": 3394,
       "pairs_inner_of_hierarchy": 2437
     },
     "runtime-pairs": {
       "runtime-pairs.emitted": 18007,
-      "runtime-pairs.dropped.primary-unresolved": 2036,
+      "runtime-pairs.dropped.primary-unresolved": 2032,
       "runtime-pairs.dropped.secondary-unresolved": 1123,
       "runtime-pairs.dropped.degenerate-idx": 8,
       "runtime-pairs.dropped.same-relation-alias": 4,

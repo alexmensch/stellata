@@ -149,9 +149,9 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | in both | 327,701 | 327,701 | 331,749 |
 | source_id union | 973,222 | 973,222 | 973,595 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,515 |
-| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,206<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,706<!-- /count --> synthetic |
+| companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,206<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,704<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,084<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,897<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,895<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
