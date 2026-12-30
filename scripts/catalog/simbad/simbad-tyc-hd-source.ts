@@ -2,8 +2,8 @@
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { defineSource } from '../../util/sources/source';
-import { applySimbadTycHdCorrections, parseTyc2HdCorrectionsTsv } from '../classic-ids/classic-ids-parse';
-import { TYC2_HD_CORRECTIONS } from '../classic-ids/tyc2-hd-source';
+import { applySimbadTycHdCorrections, parseTyc2HdCorrectionsTsv } from '../classic-ids/crossed-hd/crossed-hd-pure';
+import { TYC2_HD_CORRECTIONS } from '../classic-ids/crossed-hd/tyc2-hd-corrections-source';
 import { parseSimbadTycHdTsv } from './simbad-tyc-hd-parse';
 
 export const SIMBAD_TYC_HD = defineSource({

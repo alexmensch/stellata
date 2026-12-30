@@ -1,13 +1,10 @@
-// IV/25, the Tycho-2 → HD cross-identification, with its curated corrections applied, declared. See README.md#crossed-hd-numbers.
+// IV/25, the Tycho-2 → HD cross-identification, with its curated corrections applied, declared. See crossed-hd/README.md#crossed-hd-numbers.
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { defineSource, type Declared } from '../../util/sources/source';
-import { applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, parseTyc2HdTsv } from './classic-ids-parse';
-
-export const TYC2_HD_CORRECTIONS: Declared = {
-  file: 'data/classic-ids/tyc2_hd_corrections.tsv',
-  hint: 'Restore it from the repo — it is hand-curated, not generated.',
-};
+import { defineSource } from '../../util/sources/source';
+import { parseTyc2HdTsv } from './classic-ids-parse';
+import { applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv } from './crossed-hd/crossed-hd-pure';
+import { TYC2_HD_CORRECTIONS } from './crossed-hd/tyc2-hd-corrections-source';
 
 export const TYC2_HD = defineSource({
   file: DATA_FILES.tyc2Hd,

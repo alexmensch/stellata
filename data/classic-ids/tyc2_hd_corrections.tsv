@@ -2,7 +2,7 @@ tyc	hd	authority
 # The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
 # TYC -> HD pull gives it the other entry's. Every reader of either catalogue
 # sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
-# `authority` names who settles the HD, and classic-ids-parse.test.ts checks
+# `authority` names who settles the HD, and crossed-hd-pure.test.ts checks
 # each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
 # `bsc5_wgsn` (the entry HIP2's position puts the pair's HIP on carries the
 # HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
@@ -36,7 +36,7 @@ tyc	hd	authority
 #   1066-3553-2), never on IV/25's.
 #
 # The class, and the coded rule that would replace this file:
-# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers.
+# /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
 7167-716-1	83232	simbad
 7167-1508-1	83231	simbad
 9191-1378-1	62154	simbad

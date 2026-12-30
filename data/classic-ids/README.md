@@ -15,7 +15,7 @@ tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
                                    authority; IV/25 and SIMBAD's TYC → HD
                                    pull are both read corrected by it;
                                    twelve rows, six pairs
-                                   (/scripts/catalog/classic-ids/README.md#crossed-hd-numbers).
+                                   (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections
                                    below, which every consumer reads through

@@ -144,7 +144,7 @@ calls HD 83231 and IV/25, crossed, HD 83232. Read uncorrected, the addition
 IV/25 made of 7167-1508-1 as HD 83232 falls away and HD 83232 ships on no
 star; the curated IV/25 correction re-points the pair's two HDs, so HD 83232
 lands on 7167-716-1, its own star
-([Crossed HD numbers](../../classic-ids/README.md#crossed-hd-numbers)).
+([Crossed HD numbers](../../classic-ids/crossed-hd/README.md#crossed-hd-numbers)).
 
 A row the rule queues keeps the spine's entry while it waits.
 `mergeDivergences` refuses a row the rule would still move, so a move cannot
@@ -231,7 +231,7 @@ takes a binding disposition beside it keeping the entry's own TYC cross-match;
 none does today.
 HIP 36914 needs no disposition: once IV/25's crossed HD 62153 / 62154
 are corrected
-([Crossed HD numbers](../../classic-ids/README.md#crossed-hd-numbers)),
+([Crossed HD numbers](../../classic-ids/crossed-hd/README.md#crossed-hd-numbers)),
 SIMBAD names its HIP2 entry by the record's own HD and the rule's position
 move stands.
 

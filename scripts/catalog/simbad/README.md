@@ -23,7 +23,7 @@ scripts/catalog/simbad/
                                   cascades alike.
   simbad-tyc-hd-source.ts         SIMBAD_TYC_HD, declared, with
                                   ../classic-ids/'s Tycho-2 HD corrections
-                                  applied (../classic-ids/README.md#crossed-hd-numbers).
+                                  applied (../classic-ids/crossed-hd/README.md#crossed-hd-numbers).
                                   build:membership reads it for the pair
                                   rule's check; the adjudication test reads
                                   it too.
@@ -98,7 +98,7 @@ row shows in CI's regenerate-and-diff; its codec is
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
 over the 331,771 manifest rows carrying both a TYC and an HD that this file
 answers for, both IV/25 and this pull read through their curated corrections
-([Crossed HD numbers](../classic-ids/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
+([Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 
 - **SIMBAD shares no HD with IV/25 on the row's own TYC — 212 rows.** IV/25 is
   internally consistent on every one (`n_hd=1 n_tyc=1`, and its HD→TYC
@@ -142,7 +142,7 @@ Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
 and HD 224635 / 224636 — left the class once IV/25's swapped numbers were
 corrected to SIMBAD's lettering, and γ Ari left it the other way, its pull
 corrected to IV/25's on V/50 and the IAU WGSN's authority
-([Crossed HD numbers](../classic-ids/README.md#crossed-hd-numbers)),
+([Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers)),
 π Aql and TYC 2772-917-1 among them: the two dissents `stellata-3bsf.50`
 measured live, which is what said the file agrees with the hand measurement
 that motivated it.
