@@ -108,7 +108,7 @@ row's Gaia source or HIP where its origin says it copies another star's
 so a companion with no record is `null`, not the
 record its donor holds. A copy that names the same star stays. A primary keeps its copy: with no slot of its own it
 stands on the blend's record ([The parent re-home](#the-parent-re-home)).
-`pair-ends-gate.test.ts` holds the built file to it, and names the five pairs
+`pair-ends-gate.test.ts` holds the built file to it, and names the pairs
 whose primary does, each with why.
 
 **`bySynth` also carries bridged keys.** A component whose row carries no
