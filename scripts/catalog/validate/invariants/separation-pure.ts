@@ -6,7 +6,7 @@ import type { Vec3 } from '../../../../src/astro-core/binary-orbit-pure';
 import { dot, equatorialTangentBasisAt, polarToTangent } from '../../../../src/astro-core/equatorial-basis';
 import { julianYearOfJd } from '../../../../src/astro-core/precession';
 import type { DecodedBinaryRecord } from '../../../../src/catalog-format/binaries/binaries-format';
-import { keplerRelationParams, relationBaselineOffsetPc } from '../../../../src/catalog-format/binaries/kepler-relation';
+import { keplerRelationParams, relationBaselineOffsetPc, type KeplerRelationParams } from '../../../../src/catalog-format/binaries/kepler-relation';
 import { CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catalog-pure';
 import { RADIAL_SEPARATION_SIGMA } from '../../../binaries/optical/separation-pure';
 import { WDS_SUMM_RHO_STEP_ARCSEC, WDS_SUMM_THETA_STEP_DEG } from '../../../wds/wds-pure';
@@ -84,11 +84,12 @@ const minus = (a: Vec3, b: Vec3): Vec3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z 
 const sig = (n: number): string => n.toPrecision(3);
 
 /** How far on the sky an orbit's offset at the WDS epoch lies from the WDS ρ and θ, and the most
- *  their printed steps allow; null where WDS states no place at that epoch. */
-function orbitWdsMiss(stated: Vec3, from: Vec3, w: WdsPair): { miss: number; allowance: number } | null {
-  if (w.epochJd === null || (w.paDeg === null && w.sepArcsec !== 0)) return null;
+ *  their printed steps allow; null where WDS dates no place, or the orbit's direction is a convention (Tier 2). */
+function orbitWdsMiss(orbit: KeplerRelationParams, from: Vec3, w: WdsPair): { miss: number; allowance: number } | null {
+  if (orbit.tier === 2 || w.epochJd === null || (w.paDeg === null && w.sepArcsec !== 0)) return null;
   const at = equatorialTangentBasisAt(from.x, from.y, from.z);
   if (at === null) return null;
+  const stated = relationBaselineOffsetPc({ sepPaEpochJd: w.epochJd }, orbit, from);
   const wds = polarToTangent(w.sepArcsec, w.paDeg ?? 0);
   const arcsec = (pc: number): number => pc / at.rPc / ARCSEC_TO_RAD;
   return {
@@ -116,8 +117,7 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
   const row = (p: PlacedRecord, s: PlacedRecord, reason: string, subject: string, unit: string, miss: number, allowance: number) =>
     out.push({ key: pairKey(p.sid, s.sid), subject, reason, values: [unit, sig(miss), sig(allowance)] });
 
-  /** Each orbit pair's R where its elements give it a direction, else null. */
-  const orbitPairs = new Map<string, Vec3 | null>();
+  const orbitPairs = new Map<string, KeplerRelationParams>();
   for (const { relation: r, systemId } of inputs.relations) {
     const params = keplerRelationParams(r);
     if (params === null) continue;
@@ -125,7 +125,7 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     const s = record(r.secondaryIdx);
     const baked = minus(s, p);
     const stated = relationBaselineOffsetPc(r, params, p);
-    orbitPairs.set(`${r.primaryIdx},${r.secondaryIdx}`, params.tier === 1 ? stated : null);
+    orbitPairs.set(`${r.primaryIdx},${r.secondaryIdx}`, params);
     const allowanceAu = offsetResolutionPc(p, s) * AU_PER_PC;
     const collocated = norm(baked) === 0;
     const missAu = (params.tier === 2 && !collocated
@@ -141,9 +141,9 @@ export function separationViolations(inputs: SeparationInputs): Violation[] {
     if (w.primary === w.secondary) continue;
     const pr = record(w.primary);
     const sr = record(w.secondary);
-    const stated = orbitPairs.get(`${w.primary},${w.secondary}`);
-    if (stated !== undefined) {
-      const against = stated === null ? null : orbitWdsMiss(stated, pr, w);
+    const orbit = orbitPairs.get(`${w.primary},${w.secondary}`);
+    if (orbit !== undefined) {
+      const against = orbitWdsMiss(orbit, pr, w);
       if (against !== null && against.miss > against.allowance) {
         row(pr, sr, SEPARATION_REASONS.orbitWds, w.systemId, 'arcsec', against.miss, against.allowance);
       }

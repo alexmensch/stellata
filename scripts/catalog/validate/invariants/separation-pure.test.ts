@@ -98,6 +98,12 @@ describe('rule 4, orbit pairs', () => {
       expect(against({ sepArcsec: 0, epochJd: null })).toEqual([]);
     });
 
+    it('evaluates the orbit at each WDS pair\'s own epoch, where two pairs name one relation', () => {
+      const later = ORBIT.sepPaEpochJd! + ORBIT.pDays! / 2;
+      expect(against({ epochJd: later })).toEqual([SEPARATION_REASONS.orbitWds]);
+      expect(against({ epochJd: ORBIT.sepPaEpochJd! + ORBIT.pDays! })).toEqual([]);
+    });
+
     it('leaves out a Tier-2 orbit, whose direction is a convention', () => {
       expect(against({ sepArcsec: 99 }, { ...ORBIT, flags: FLAG_HAS_ORBIT })).toEqual([]);
     });
