@@ -648,12 +648,12 @@ const CLOSE_PAIR_QUEUE = {
   split: 'close-pair-split',
   'source-silent': 'close-pair-source-silent',
   move: 'close-pair-move',
-} as const satisfies Partial<Record<ClosePairVerdict, DiffersQueueReason>>;
+} as const satisfies Partial<Record<ClosePairVerdict['kind'], DiffersQueueReason>>;
 
 /** see README.md#settling-a-differs-cell */
 const DIFFERS_VERDICT: { [C in DiffersCell]: (shipped: ShippedCells, m: MergeLinks) => DiffersVerdict<C> } = {
   hd: (shipped, m) => {
-    const kind = closePairHdVerdict(shipped, m.closePair);
+    const { kind } = closePairHdVerdict(shipped, m.closePair);
     if (kind === 'uncontested') return { settled: 'close-pair-uncontested' };
     if (kind === 'refuse') return { settled: 'close-pair-refuse' };
     return { queued: CLOSE_PAIR_QUEUE[kind] };

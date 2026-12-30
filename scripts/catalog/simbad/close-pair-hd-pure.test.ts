@@ -25,24 +25,29 @@ describe('iv25HdSets', () => {
 
 describe('closePairHdVerdict', () => {
   it('is unanswered without a Tycho entry or either TYC witness', () => {
-    expect(closePairHdVerdict(record(1, null), witnesses([1], [1], OWN))).toBe('unanswered');
-    expect(closePairHdVerdict(record(1), witnesses(null, [1], OWN))).toBe('unanswered');
-    expect(closePairHdVerdict(record(1), witnesses([1], null, OWN))).toBe('unanswered');
+    expect(closePairHdVerdict(record(1, null), witnesses([1], [1], OWN))).toEqual({ kind: 'unanswered' });
+    expect(closePairHdVerdict(record(1), witnesses(null, [1], OWN))).toEqual({ kind: 'unanswered' });
+    expect(closePairHdVerdict(record(1), witnesses([1], null, OWN))).toEqual({ kind: 'unanswered' });
   });
 
   it('splits where the TYC witnesses share no HD, whichever the record ships', () => {
-    expect(closePairHdVerdict(record(1), witnesses([1], [2], OWN))).toBe('split');
+    expect(closePairHdVerdict(record(1), witnesses([1], [2], OWN))).toEqual({ kind: 'split' });
   });
 
   it('leaves a row uncontested where either TYC witness names the shipped HD', () => {
-    expect(closePairHdVerdict(record(1), witnesses([1], [1], 99))).toBe('uncontested');
-    expect(closePairHdVerdict(record(2), witnesses([1, 2], [1], OWN))).toBe('uncontested');
+    expect(closePairHdVerdict(record(1), witnesses([1], [1], 99))).toEqual({ kind: 'uncontested' });
+    expect(closePairHdVerdict(record(2), witnesses([1, 2], [1], OWN))).toEqual({ kind: 'uncontested' });
   });
 
   it('moves a contested row only where the source is the TYC\'s own object', () => {
-    expect(closePairHdVerdict(record(2), witnesses([1], [1], OWN))).toBe('move');
-    expect(closePairHdVerdict(record(null), witnesses([1], [1], OWN))).toBe('move');
-    expect(closePairHdVerdict(record(2), witnesses([1], [1], 99))).toBe('refuse');
-    expect(closePairHdVerdict(record(2), witnesses([1], [1], null))).toBe('source-silent');
+    expect(closePairHdVerdict(record(2), witnesses([1], [1], OWN))).toEqual({ kind: 'move', hd: 1 });
+    expect(closePairHdVerdict(record(null), witnesses([1], [1], OWN))).toEqual({ kind: 'move', hd: 1 });
+    expect(closePairHdVerdict(record(2), witnesses([1], [1], 99))).toEqual({ kind: 'refuse' });
+    expect(closePairHdVerdict(record(2), witnesses([1], [1], null))).toEqual({ kind: 'source-silent' });
+  });
+
+  it('throws where the witnesses share two HDs, naming no one HD to move to', () => {
+    expect(() => closePairHdVerdict(record(3), witnesses([1, 2], [1, 2], OWN))).toThrow(/HD 1 and 2/);
+    expect(closePairHdVerdict(record(3), witnesses([1, 2], [1, 2], 99))).toEqual({ kind: 'refuse' });
   });
 });
