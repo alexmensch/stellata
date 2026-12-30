@@ -509,8 +509,7 @@ is held by the gates that remain:
    nothing the ledger does not enumerate.
 6. `17.5` — the baseline swap, after `17.11` so the previous manifest the gate
    adopts is the re-derived one.
-7. `17.9` — move `build:binaries` off the AT-HYG CSV (below); independent of
-   the spine children, so it runs alongside them.
+7. `17.9` — `build:binaries` off the AT-HYG CSV (below). **Landed**.
 8. `17.7` — drop the file, retire the instruments and the byte guard, sweep
    the prose, restate the licence once.
 
