@@ -16,7 +16,7 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
+  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, renumberedDivergences, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
   type PairDecision,
 } from './merge-derivation/merge-derivation-pure';
 import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
@@ -154,9 +154,11 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
     },
   };
-  const derivedOnly = kept.map((row, i) => derivedOnlyDivergences(row, merged.rows[i], mergeLinks));
+  const editing = kept.map((row, i) => [
+    ...derivedOnlyDivergences(row, merged.rows[i], mergeLinks), ...renumberedDivergences(row, merged.rows[i], mergeLinks),
+  ]);
   const edits = derivedLabelEdits(
-    derivedOnly.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
+    editing.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
   );
   for (const i of [...decided.keys(), ...received]) {
     if (edits.has(keyOf(i))) {
@@ -165,7 +167,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);
   const divergences = kept.map((row, i) => mergeDivergences(
-    row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
+    row, spine.rows[i], editing[i], mergeLinks, decided.get(i), received.has(i),
   ));
   input.differsDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => divergences[i].flatMap(
     (d) => (d.kind === 'differs' && 'disposed' in d.verdict ? [{ tyc, cell: d.link.to, from: d.link.from }] : []),

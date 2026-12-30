@@ -6,7 +6,8 @@ what the primaries' own links derive for its identifier cells, and where that
 departs from the merge decision the spine records. **The pair rule is applied**
 ([Applying the pair rule](#applying-the-pair-rule)), and so are the
 derived-only fills and moves
-([Settling a derived-only cell](#settling-a-derived-only-cell)); no other
+([Settling a derived-only cell](#settling-a-derived-only-cell)) and the GJ
+renumberings ([The GJ of a HIP](#the-gj-of-a-hip)); no other
 divergence changes a manifest row. Its output is the divergence ledger that `stellata-hooj.17.11` switches
 the build onto: every row of it becomes an evidenced correction, a review
 queue row, or a manifest change with a lineage row, and the spine stops being
@@ -30,7 +31,8 @@ scripts/catalog/membership/merge-derivation/
                              each differs, unlinked and derived-only cell's
                              verdict, shippedHolders (the records shipping
                              each value), derivedLabelEdits (the fills
-                             and moves as per-cell edits) and
+                             and moves as per-cell edits),
+                             renumberedDivergences and
                              applyLabelEdits. Pure.
   differs-dispositions-pure.ts  The queued differs cells' dispositions:
     (+ test)                 columns, closed basis set, reader, and
@@ -280,6 +282,7 @@ cells like the other ledgers, one row per divergence:
 | `pair_moves` | `hip` | the entry the pair rule moved the HIP onto, another spine record's | the HIP's Gaia source |
 | `hip_leaves` | `hip` | the entry a disposition put the HIP on, no spine record's: the HIP leaves for that star's addition | the disposition's basis |
 | `derived_only` | the cell | the value a primary's link puts there | `held` if another spine record ships it, else `free`; the queue reason, or for a move the confirming rule and the record the value left |
+| `renumbered` | `gl` | the GJ CNS5 gives the record's HIP, now shipped | the GJ it replaced, and the rule |
 | `differs` | the cell the spine fills | the values a primary's link puts there, none of them one the record ships | the cell the link reads, and the value the record ships (`none` where a label rule emptied it) |
 
 `unlinked` is the association audit's `witnessed` residual over the corrected
@@ -321,7 +324,7 @@ did not resolve
 |---|---|---|
 | `hd` | the close-pair rule, `closePairHdVerdict` ([Which witness decides a close pair's HD](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)) on the shipped HD | `close-pair-uncontested` (both TYC witnesses share an HD and one names the shipped value), `close-pair-refuse` (the record's source is another object than its TYC's, so the HD stands) |
 | `hr` | V/50 publishes HD and HR as a pair | `v50-pair` (V/50 pairs the shipped HR with the shipped HD) |
-| `gl` | a record's identity is its Gaia binding | `cns5-source` (CNS5's row for the record's own source names the shipped GJ) |
+| `gl` | [the GJ of a HIP](#the-gj-of-a-hip) | `cns5-source`, `cns5-hip` (CNS5's row for the record's own source, or for its HIP, names the shipped GJ) |
 | `hip` | none | — |
 
 Everything else queues as `merge.differs.<to>.<from>.queued` until a
@@ -364,7 +367,7 @@ correction to the catalogue that crossed it
 A `derived_only` value is held against the record **as shipped**, as a
 `differs` cell is, and weighed by the same per-cell rule, asked of the record
 as if it carried the value (`DERIVED_ONLY_CONFIRMS_BY_CELL`: the close-pair
-rule's `uncontested` for `hd`, `v50-pair` for `hr`, `cns5-source` for `gl`;
+rule's `uncontested` for `hd`, `v50-pair` for `hr`, `cns5-source` and `cns5-hip` for `gl`;
 `close-pair-refuse` names the record's TYC as the crossed cell, so it never
 confirms). The owner's, 2026-12-02. Codes `merge.derived-only.<cell>.<verdict>`:
 
@@ -374,6 +377,7 @@ confirms). The owner's, 2026-12-02. Codes `merge.derived-only.<cell>.<verdict>`:
 | `fills.<rule>` | no other spine record ships it, the rule names this record, and its cell is empty | the record takes the value | no |
 | `holder.<settlement>` | another spine record ships it, and the `differs` rule settles that record | it keeps the value | no |
 | `moves.<rule>` | another record ships it, the rule names this record and does not settle the holder | the value moves onto this record and off the holder | yes |
+| `refused.cns5-other-star` | CNS5 prints the GJ against the HIP on another row than the record's ([The GJ of a HIP](#the-gj-of-a-hip)) | none; it is another star's | no |
 | `queued` | anything else | none; the shipped cells stand | yes |
 
 **The close-pair rule moves no HD between records** (`DERIVED_ONLY_MOVES_BY_CELL`,
@@ -382,12 +386,12 @@ the holder is a HIP Hipparcos resolved, whose HD I/239 prints. On the seven
 HDs it would have moved, SIMBAD's own HIP object contradicted two (HD 53404
 is HIP 34008's companion `53404B`; HD 223621 would land on the fainter star).
 Such a cell queues as `close-pair-held`. A GJ moves where CNS5's row for the
-record's own source names it — GJ 1150, 854 and 369, each also by its HIP.
+record names it — GJ 1150, 854 and 369 by its source, GJ 4231 by its HIP.
 
 The queue reasons are the `differs` ones plus `close-pair-refuse`,
 `close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
 rule confirms the value but the record's single cell already ships another).
-`derivedLabelEdits` turns the fills and moves into per-cell edits by origin
+`derivedLabelEdits` turns the fills, moves and renumberings into per-cell edits by origin
 key — one value added or removed — failing where two of them land one value on
 two records (each verdict read the holders before any edit), and
 `decideMembership` runs the spine side again with them applied
@@ -403,6 +407,21 @@ edit: the rule's SIMBAD check read its labels as merged, and the build fails
 rather than edit one. A row queued without a move keeps its entry and takes
 edits like any other (HIP 90153's HD 313300).
 
+## The GJ of a HIP
+
+CNS5 issues the number, so its row for the record decides (`cns5Naming`): the
+row carrying the record's own Gaia source; else the one row printed against its
+HIP with no source, whose astrometry is Hipparcos's; else the HIP's only row,
+whatever source it carries. The last covers a system CNS5 lists once, under its
+HIP and the companion's source: GJ 11889 (HIP 63762) and GJ 13241 (HIP 110922)
+are the system's number and ship on the primary. Two rows with other stars'
+sources name neither (HIP 102141). A HIP's remaining rows are other stars'.
+
+A spine row's GJ the HIP's row contradicts is **renumbered** to CNS5's
+(`merge.renumbered.gl.cns5-hip`) unless another record ships the new number:
+HIP 65109, 69962, 107522 and 102488. Where the record's source has a row, the
+label merge's overlay has already done it.
+
 ## Settling an unlinked cell
 
 An `unlinked` cell — one only AT-HYG joins to the rest of its row — is weighed
@@ -415,7 +434,7 @@ value standing while it waits.
 |---|---|
 | any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop or a derived-only move — already moved the spine's value off the record, and that rule's row is the decision |
 | `hd`, `hr` | the `differs` rule for the cell, above |
-| `gl` | `cns5-source`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
+| `gl` | `cns5-source` or `cns5-hip`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
 | `tyc` | `entry-relabelled`: the record no longer ships the HD or HR the spine row carried (a cell the spine left empty passes), and ships the entry's own in their place (IV/25's HD for the entry, V/50's HR for that HD), so it ships the entry's star under its own names; the spine rows of 65 Psc (HIP 3885) and 36 Oph (HIP 84405) put one star's Tycho-2 entry beside the other's HD and HR |
 | `hip` | no rule |
 

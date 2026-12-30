@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SPINE_COLUMNS, type SpineRow } from '../../spine/inherited-spine-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
 import {
-  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycs, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
+  applyEveryPairMove, applyPairRule, hdToHr, hipsForAdditions, derivedOnlyDivergences, mergeDivergences, pairEntries, pairOwner, pairRuleTycs, renumberedDivergences, requestedTycHds, settlePairRule, shippedHolders, simbadRefusedMoves, derivedLabelEdits, applyLabelEdits,
   type MergeDivergence, type MergeLinks, type PairDecision, type ShippedCells, type HolderCells,
 } from './merge-derivation-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
@@ -49,7 +49,7 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
     positionWitness: () => position,
     hipEntries: new Map([[10, [A, B]], [20, ['2-2-2']]]),
     hdHr: new Map([[100, 7], [300, 9]]),
-    cns5ByHip: new Map([[20, ['GJ 1234']]]),
+    cns5ByHip: new Map([[20, [{ gl: 'GJ 1234', sourceId: null }]]]),
     v70aByHd: new Map([[300, ['GJ 1234']]]),
     cns5BySource: new Map(),
     holders: shippedHolders(spine.map(shippedAsIs)),
@@ -474,6 +474,55 @@ describe('mergeDivergences', () => {
     });
   });
 
+  describe('settles a GJ by the row CNS5 prints against the record\'s HIP', () => {
+    const A_ROW = { gl: 'GJ 1A', sourceId: null };
+    const B_ROW = { gl: 'GJ 1B', sourceId: 'SB' };
+    const own = row({ tyc: '2-2-2', hip: '20', gaia_source_id: 'S2' });
+    const linked = (rows: { gl: string; sourceId: string | null }[], bySource: Record<string, string> = {}, spine: readonly SpineRow[] = []): MergeLinks => ({
+      ...mergeLinks(links({}), spine), cns5ByHip: new Map([[20, rows]]), cns5BySource: new Map(Object.entries(bySource).map(([k, v]) => [k, [v]])),
+      v70aByHd: new Map(),
+    });
+    const verdicts = (m: MergeLinks) => divergences(own, m).flatMap((d) => (d.kind === 'derived-only' && d.cell === 'gl' ? [d.verdict] : []));
+
+    it('takes the one row with no Gaia source, and gives a row with another source\'s to that star', () => {
+      expect(verdicts(linked([A_ROW, B_ROW]))).toEqual([{ fills: 'cns5-hip' }, { refused: 'cns5-other-star' }]);
+    });
+    it('takes the HIP\'s only row whatever source it carries', () => {
+      expect(verdicts(linked([B_ROW]))).toEqual([{ fills: 'cns5-hip' }]);
+    });
+    it('takes neither of two rows with other sources, nor of two with none', () => {
+      const queued = { queued: 'no-rule', held: false };
+      expect(verdicts(linked([{ gl: 'GJ 1A', sourceId: 'SA' }, B_ROW]))).toEqual([queued, queued]);
+      expect(verdicts(linked([A_ROW, { gl: 'GJ 1C', sourceId: null }]))).toEqual([queued, queued]);
+    });
+    it('puts the record\'s own source\'s row first, so the HIP\'s other rows are other stars\'', () => {
+      expect(verdicts(linked([A_ROW], { S2: 'GJ 1B' }))).toEqual([{ refused: 'cns5-other-star' }]);
+    });
+    it('moves the GJ off a record CNS5 does not name, and leaves it on one it does', () => {
+      const holder = row({ tyc: '9-9-9', gl: 'GJ 1A', gaia_source_id: 'S9' });
+      expect(verdicts(linked([A_ROW], {}, [holder]))).toEqual([{ moves: 'cns5-hip', from: 'spine:9-9-9' }]);
+      expect(verdicts(linked([A_ROW], { S9: 'GJ 1A' }, [holder]))).toEqual([{ queued: 'both-confirmed', held: true }]);
+    });
+
+    describe('renumbers a GJ the record ships', () => {
+      const renumbered = (gl: string, m: MergeLinks, shipped: Partial<HolderCells> = {}) => {
+        const r = { ...own, gl };
+        return renumberedDivergences(r, { ...shippedAsIs(r), ...shipped }, m);
+      };
+      it('where CNS5\'s row for the HIP names another number or component', () => {
+        const to = (ships: string) => [{ kind: 'renumbered', cell: 'gl', ships, value: 'GJ 1A', rule: 'cns5-hip' }];
+        expect(renumbered('Gl 806.1A', linked([A_ROW, B_ROW]))).toEqual(to('Gl 806.1A'));
+        expect(renumbered('GJ 1B', linked([A_ROW, B_ROW]))).toEqual(to('GJ 1B'));
+      });
+      it('but not where the number agrees, the record\'s own source has a row, or another record ships the new one', () => {
+        expect(renumbered('Gl 1', linked([A_ROW]))).toEqual([]);
+        expect(renumbered('Gl 5', linked([A_ROW], { S2: 'GJ 5' }))).toEqual([]);
+        expect(renumbered('Gl 5', linked([A_ROW], {}, [row({ tyc: '9-9-9', gl: 'GJ 1A' })]))).toEqual([]);
+        expect(renumbered('Gl 5', linked([A_ROW]), { gl: null })).toEqual([]);
+      });
+    });
+  });
+
   describe('settles a derived-only HR by V/50\'s pairing with the record\'s shipped HD', () => {
     const own = row({ tyc: '2-2-2' });
     const hr = (spine: readonly SpineRow[]) => divergences(
@@ -537,6 +586,13 @@ describe('mergeDivergences', () => {
         e: [{ cell: 'hr', change: 'remove', value: '9' }],
       });
       expect(applyLabelEdits(record('e', { hr: 9, hrAlt: [10] }), edits.get('e')!, 'e')).toMatchObject({ hr: 10, hrAlt: [] });
+    });
+
+    it('replaces a renumbered GJ', () => {
+      const edits = derivedLabelEdits(
+        [{ key: 'a', divergence: { kind: 'renumbered', cell: 'gl', ships: 'Gl 508.1', value: 'GJ 9441', rule: 'cns5-hip' } }], [record('a', { gl: 'Gl 508.1' })],
+      );
+      expect(applyLabelEdits(record('a', { gl: 'Gl 508.1' }), edits.get('a')!, 'a').gl).toBe('GJ 9441');
     });
 
     it('changes only the edited cell, so a label attestation will drop is still there for it to drop', () => {
@@ -607,7 +663,7 @@ describe('mergeDivergences', () => {
   });
 
   it('compares a GJ on the label merge\'s specificity rule: a system names its component, another component does not', () => {
-    const m = { ...mergeLinks(links({})), cns5ByHip: new Map([[20, ['GJ 1234A']]]) };
+    const m = { ...mergeLinks(links({})), cns5ByHip: new Map([[20, [{ gl: 'GJ 1234A', sourceId: null }]]]) };
     const gl = (cell: string) => divergences(row({ tyc: '2-2-2', hip: '20', hd: '300', gl: cell }), m)
       .filter((x) => x.kind === 'differs' && x.link.key === 'gl<hip');
     expect(gl('GJ 1234')).toEqual([]);
@@ -731,7 +787,7 @@ describe('settling a differs cell', () => {
   it('settles a GJ CNS5\'s row for the record\'s own source names', () => {
     const m = {
       ...mergeLinks(links({})),
-      cns5ByHip: new Map([[20, ['GJ 1234A']]]),
+      cns5ByHip: new Map([[20, [{ gl: 'GJ 1234A', sourceId: null }]]]),
       cns5BySource: new Map([['S9', ['GJ 1234B']]]),
     };
     expect(verdictOf(row({ tyc: '2-2-2', hip: '20', hd: '300', gl: 'GJ 1234B', gaia_source_id: 'S9' }), m, 'gl'))
