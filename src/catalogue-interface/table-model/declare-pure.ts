@@ -29,7 +29,14 @@ export interface Union<Cs extends Cases = Cases, N extends boolean = boolean> {
   readonly nullable: N;
 }
 
-export type Field = ScalarColumn | TagColumn | Group<any> | Union<any>;
+/** Exactly one of its columns is set; its key names no column. */
+export interface OneOf<Fs extends Fields = Fields, N extends boolean = boolean> {
+  readonly field: 'one-of';
+  readonly fields: Fs;
+  readonly nullable: N;
+}
+
+export type Field = ScalarColumn | TagColumn | Group<any> | Union<any> | OneOf<any>;
 export interface Fields { readonly [key: string]: Field }
 export interface Cases { readonly [tag: string]: Fields }
 
@@ -51,10 +58,15 @@ export const group = <Fs extends Fields>(fields: Fs): Group<Fs> => ({ field: 'gr
 
 export const union = <Cs extends Cases>(cases: Cs): Union<Cs, false> => ({ field: 'union', cases, nullable: false });
 
+export const oneOf = <Fs extends { readonly [key: string]: ScalarColumn<Scalar, false> | TagColumn<string, false> }>(
+  fields: Fs,
+): OneOf<Fs, false> => ({ field: 'one-of', fields, nullable: false });
+
 export function nullable<S extends Scalar>(column: ScalarColumn<S, false>): ScalarColumn<S, true>;
 export function nullable<V extends string>(column: TagColumn<V, false>): TagColumn<V, true>;
 export function nullable<Cs extends Cases>(column: Union<Cs, false>): Union<Cs, true>;
-export function nullable(column: ScalarColumn | TagColumn | Union): Field {
+export function nullable<Fs extends Fields>(column: OneOf<Fs, false>): OneOf<Fs, true>;
+export function nullable(column: ScalarColumn | TagColumn | Union | OneOf): Field {
   return { ...column, nullable: true };
 }
 
@@ -69,8 +81,6 @@ export interface Table<Fs extends Fields = Fields> {
   readonly fields: Fs;
   readonly primaryKey: readonly string[];
   readonly indexes: readonly Index[];
-  /** Pairs of columns of which at most one is set. */
-  readonly notBoth: ReadonlyArray<readonly [string, string]>;
 }
 
 export interface Tables { readonly [name: string]: Table<any> }
@@ -97,7 +107,7 @@ function tagValues(at: string, values: readonly string[]): readonly string[] {
 
 /** The columns that are set in every instance of `fields`, a union's discriminator among them. */
 export const requiredColumns = (fields: Fields): string[] =>
-  Object.entries(fields).filter(([, f]) => f.field !== 'group' && !f.nullable).map(([name]) => name);
+  Object.entries(fields).filter(([, f]) => f.field !== 'group' && f.field !== 'one-of' && !f.nullable).map(([name]) => name);
 
 /** Every column under `fields`, in declaration order. Two cases of one union may share a column of one type. */
 export function flatColumns(fields: Fields): FlatColumn[] {
@@ -121,6 +131,9 @@ export function flatColumns(fields: Fields): FlatColumn[] {
         break;
       case 'group':
         if (requiredColumns(field.fields).length === 0) throw new Error(`${name}: a group with no required column reads the same absent or empty`);
+        for (const column of flatColumns(field.fields)) add(column, none);
+        break;
+      case 'one-of':
         for (const column of flatColumns(field.fields)) add(column, none);
         break;
       case 'union': {

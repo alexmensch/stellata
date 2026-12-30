@@ -1,6 +1,6 @@
 // A table declaration as SQLite DDL. See README.md.
 
-import { type Fields, flatColumns, type FlatColumn, type Index, requiredColumns, type Table, type Tables, type Union } from './declare-pure';
+import { type Fields, flatColumns, type FlatColumn, type Index, type OneOf, requiredColumns, type Table, type Tables, type Union } from './declare-pure';
 
 const SQL_TYPE = { integer: 'INTEGER', real: 'REAL', text: 'TEXT', date: 'TEXT' } as const;
 const DATE_GLOB = '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]';
@@ -20,6 +20,7 @@ const namesIn = (fields: Fields): string[] => flatColumns(fields).map((c) => c.n
 function groupTerms(fields: Fields): string[] {
   return Object.entries(fields).flatMap(([name, field]) => {
     if (field.field === 'group') return [`(${absent(namesIn(field.fields))} OR ${wellFormed(field.fields)})`];
+    if (field.field === 'one-of') return [oneOfTerm(field)];
     return field.field === 'union' ? [unionTerm(name, field)] : [];
   });
 }
@@ -39,6 +40,12 @@ function unionTerm(name: string, union: Union): string {
     ]);
   });
   return `(${[...(union.nullable ? [absent(all)] : []), ...cases].join(' OR ')})`;
+}
+
+function oneOfTerm({ fields, nullable }: OneOf): string {
+  const all = namesIn(fields);
+  const each = all.map((set) => and(all.map((c) => `${quoteName(c)} IS ${c === set ? 'NOT ' : ''}NULL`)));
+  return `(${[...(nullable ? [absent(all)] : []), ...each].join(' OR ')})`;
 }
 
 function columnDdl(column: FlatColumn, required: ReadonlySet<string>, integerKey: string | null): string {
@@ -70,7 +77,6 @@ export function tableDdl(table: Table): string[] {
     ...columns.map((c) => columnDdl(c, new Set(requiredColumns(table.fields)), integerKey)),
     ...(integerKey === null ? [`PRIMARY KEY (${quoteNames(table.primaryKey)})`] : []),
     ...groupTerms(table.fields).map((term) => `CHECK ${term}`),
-    ...table.notBoth.map(([a, b]) => `CHECK (${quoteName(a)} IS NULL OR ${quoteName(b)} IS NULL)`),
   ];
   return [
     `CREATE TABLE ${quoteName(table.name)} (\n  ${parts.join(',\n  ')}\n) STRICT${integerKey === null ? ', WITHOUT ROWID' : ''}`,

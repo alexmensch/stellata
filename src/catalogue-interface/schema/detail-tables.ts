@@ -39,7 +39,6 @@ const CLOUD = {
   },
   primaryKey: ['sid'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;
 
 const SERSIC = ['reff_a_pc', 'reff_b_pc', 'reff_c_pc', 'n', 'bn', 'pn', 'u_max', 'density0'] as const;
@@ -73,11 +72,10 @@ const GALAXY = {
   },
   primaryKey: ['sid'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;
 
 const sidOnly = <N extends string>(name: N) =>
-  ({ name, fields: { sid: reference('objects') }, primaryKey: ['sid'], indexes: [], notBoth: [] }) as const satisfies Table;
+  ({ name, fields: { sid: reference('objects') }, primaryKey: ['sid'], indexes: [] }) as const satisfies Table;
 
 export const DETAIL_TABLES = {
   star: STAR,

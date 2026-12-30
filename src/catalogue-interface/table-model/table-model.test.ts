@@ -1,7 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it } from 'vitest';
 
-import { date, flatColumns, group, integer, nullable, real, reference, type Table, tag, text, union } from './declare-pure';
+import { date, flatColumns, group, integer, nullable, oneOf, real, reference, type Table, tag, text, union } from './declare-pure';
 import { quoteName, quoteNames, tableDdl } from './ddl-pure';
 import { rowCodec, type StoredValue } from './row-codec-pure';
 import type { NewRow, Row } from './row-types';
@@ -18,13 +18,13 @@ const THING = {
       dim: { lumens: real },
       off: {},
     })),
+    size: nullable(oneOf({ width_m: real, bound: tag('floor') })),
   },
   primaryKey: ['id'],
   indexes: [{ on: ['day'] }, { on: ['hue'], uniqueWhere: { column: 'hue', values: ['red'] } }],
-  notBoth: [['hue', 'speed_km_s']],
 } as const satisfies Table;
 
-const row: NewRow<typeof THING> = { id: 1, day: '2026-12-30', hue: null, speed: null, light: null };
+const row: NewRow<typeof THING> = { id: 1, day: '2026-12-30', hue: null, speed: null, light: null, size: null };
 
 describe('row types', () => {
   it('derive from the declaration, open on read and closed on write', () => {
@@ -35,6 +35,7 @@ describe('row types', () => {
     expectTypeOf<NewRow<typeof THING>['hue']>().toEqualTypeOf<{ readonly tag: 'red' | 'blue' } | null>();
     expectTypeOf<NonNullable<Read['light']>['tag']>().toEqualTypeOf<'on' | 'dim' | 'off' | 'unknown'>();
     expectTypeOf<Extract<Read['light'], { tag: 'on' }>['note']>().toEqualTypeOf<string | null>();
+    expectTypeOf<Extract<Read['size'], { tag: 'width_m' }>>().not.toHaveProperty('bound');
     expectTypeOf<Extract<Read['light'], { tag: 'off' }>>().not.toHaveProperty('lumens');
   });
 });
@@ -42,7 +43,7 @@ describe('row types', () => {
 describe('flatColumns', () => {
   it('lays groups and unions out flat, a column two cases share once', () => {
     expect(flatColumns(THING.fields).map((c) => c.name)).toEqual([
-      'id', 'day', 'hue', 'speed_km_s', 'speed_source', 'light', 'lumens', 'note', 'lamp_model',
+      'id', 'day', 'hue', 'speed_km_s', 'speed_source', 'light', 'lumens', 'note', 'lamp_model', 'width_m', 'bound',
     ]);
   });
 
@@ -79,6 +80,7 @@ describe('the generated table', () => {
     ['a case with its nested group', { light: 'on', lumens: 1, lamp_model: 'x' }],
     ['a case with no columns', { light: 'off' }],
     ['a whole group', { speed_km_s: 1, speed_source: 'radar' }],
+    ['one of two exclusive columns', { bound: 'floor' }],
   ])('admits %s', (_, over) => {
     expect(() => insertStored({ ...base, ...over })).not.toThrow();
   });
@@ -92,7 +94,7 @@ describe('the generated table', () => {
     ['a case holding another\'s column', { light: 'dim', lumens: 1, note: 'x' }],
     ['a case with no columns holding one', { light: 'off', lumens: 1 }],
     ['a case\'s column with no case', { lumens: 1 }],
-    ['both of two exclusive columns', { hue: 'red', speed_km_s: 1, speed_source: 'radar' }],
+    ['both of two exclusive columns', { width_m: 1, bound: 'floor' }],
     ['a malformed date', { day: '30/12/2026' }],
     ['a value of the wrong type', { light: 'on', lumens: 'bright' }],
   ])('refuses %s', (_, over) => {
@@ -106,9 +108,17 @@ describe('the generated table', () => {
     expect(() => insertStored({ ...base, id: 4, hue: 'red' })).toThrow(/UNIQUE/);
   });
 
+  it('refuses a required one-of with neither column set', () => {
+    db.exec(tableDdl({
+      name: 'sized', fields: { id: integer, size: oneOf({ a: real, b: real }) }, primaryKey: ['id'], indexes: [],
+    })[0]);
+    expect(() => db.exec('INSERT INTO sized VALUES (1, NULL, NULL)')).toThrow(/CHECK/);
+    expect(() => db.exec('INSERT INTO sized VALUES (1, NULL, 2)')).not.toThrow();
+  });
+
   it('keys a composite table by its clustered primary key, and refuses a dangling reference at commit', () => {
     const PART = {
-      name: 'part', fields: { thing_id: reference('thing'), slot: text }, primaryKey: ['thing_id', 'slot'], indexes: [], notBoth: [],
+      name: 'part', fields: { thing_id: reference('thing'), slot: text }, primaryKey: ['thing_id', 'slot'], indexes: [],
     } as const satisfies Table;
     const [ddl] = tableDdl(PART);
     expect(ddl).toContain('PRIMARY KEY ("thing_id", "slot")');
@@ -130,6 +140,7 @@ describe('rowCodec', () => {
       hue: { tag: 'red' },
       speed: { speed_km_s: 2.5, speed_source: { tag: 'radar' } },
       light: { tag: 'on', lumens: 3, note: 'n', lamp: { lamp_model: 'x' } },
+      size: { tag: 'bound', bound: { tag: 'floor' } },
     }],
     ['a case with an absent nested group', { ...row, light: { tag: 'on', lumens: 3, note: null, lamp: null } }],
   ])('round-trips %s', (_, value) => {

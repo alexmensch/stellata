@@ -14,7 +14,7 @@ describe('the published tables', () => {
     const columns = flatColumns(table.fields).map((c) => c.name);
     expect(table.name).toBe(key);
     const cited = [
-      ...table.primaryKey, ...table.notBoth.flat(),
+      ...table.primaryKey,
       ...table.indexes.flatMap((i) => [...i.on, ...(i.uniqueWhere ? [i.uniqueWhere.column] : [])]),
     ];
     expect(cited.filter((c) => !columns.includes(c))).toEqual([]);

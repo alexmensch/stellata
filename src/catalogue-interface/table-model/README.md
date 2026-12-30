@@ -28,8 +28,9 @@ A table's `fields` map a key to one of:
 | `tag(...values)` | a text column | `{ tag }` |
 | `group({…})` | its fields' columns; the key names none | an object, or `null` with every column NULL |
 | `union({ case: {…} })` | a text column of that key, and the cases' columns | `{ tag: case, …that case's fields }` |
+| `oneOf({…})` | its fields' columns; the key names none | `{ tag: the column set, …that column }` |
 
-`nullable(…)` wraps a column, a tag or a union. Groups and unions nest.
+`nullable(…)` wraps a column, a tag, a union or a one-of. Groups and unions nest.
 
 - **A group is whole or absent.** A value and its source tag go in one, so
   neither can be stored without the other. It needs a column that is always
@@ -37,6 +38,8 @@ A table's `fields` map a key to one of:
   `flatColumns` refuses one without.
 - **A union's columns exist on the cases that name them**, and are NULL on
   every other. Two cases may name one column if both give it the same type.
+- **A one-of holds exactly one of its columns**, or none where nullable: a
+  radius or the bound that clamped it.
 - **A nested union is a property, not a spread.** `row.light` holds the
   light columns. Intersecting a row's independent unions into one flat type
   would multiply their cases, past what the compiler expands for the star
@@ -45,8 +48,8 @@ A table's `fields` map a key to one of:
 ## What enforces it
 
 - **The file.** Every table is `STRICT`; a column set in every row is
-  `NOT NULL`; a tag's column admits its listed values alone; each group and
-  union is a `CHECK` over its columns. Terms compare with `IS`, never `=`:
+  `NOT NULL`; a tag's column admits its listed values alone; each group,
+  union and one-of is a `CHECK` over its columns. Terms compare with `IS`, never `=`:
   a `CHECK` whose expression is NULL passes. References are checked at
   commit, so insertion order is free.
 - **The compiler.** A union narrows on `tag`, so a column is read only on a

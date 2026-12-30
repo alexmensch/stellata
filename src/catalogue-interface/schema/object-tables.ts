@@ -22,7 +22,6 @@ export const OBJECTS = {
   },
   primaryKey: ['sid'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;
 
 const constellation = {
@@ -71,7 +70,6 @@ export const IDENTIFIERS = {
     { on: ['namespace', 'value'] },
     { on: ['sid', 'namespace'], uniqueWhere: { column: 'namespace', values: ['bayer', 'flamsteed', 'gould'] } },
   ],
-  notBoth: [],
 } as const satisfies Table;
 
 export const RELATIONS = {
@@ -90,7 +88,6 @@ export const RELATIONS = {
   },
   primaryKey: ['relation_id'],
   indexes: [{ on: ['a_sid'] }, { on: ['b_sid'] }],
-  notBoth: [],
 } as const satisfies Table;
 
 export const PAIR_ORBIT = {
@@ -115,5 +112,4 @@ export const PAIR_ORBIT = {
   },
   primaryKey: ['relation_id'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;

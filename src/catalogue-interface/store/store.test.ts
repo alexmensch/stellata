@@ -144,7 +144,7 @@ describe('a query by SID or identifier', () => {
 
 describe('openTables', () => {
   const PART = {
-    note: { name: 'note', fields: { key_id: integer, body: text }, primaryKey: ['key_id', 'body'], indexes: [], notBoth: [] },
+    note: { name: 'note', fields: { key_id: integer, body: text }, primaryKey: ['key_id', 'body'], indexes: [] },
   } as const satisfies Record<string, Table>;
 
   it('reads any declared tables, a store with no meta among them', () => {
@@ -200,7 +200,7 @@ describe('the canonical dump', () => {
 
 describe('schemaHash', () => {
   const table = (fields: Table['fields']) =>
-    schemaHash({ t: { name: 't', fields, primaryKey: ['id'], indexes: [], notBoth: [] } });
+    schemaHash({ t: { name: 't', fields, primaryKey: ['id'], indexes: [] } });
   const base = table({ id: integer, speed: group({ v: real }), hue: tag('red', 'blue') });
 
   it('moves with anything a consumer sees, a group\'s name among them', () => {

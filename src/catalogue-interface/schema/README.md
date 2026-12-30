@@ -146,7 +146,7 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 | `teff_gspspec_k`, `logg_gspspec`, `mh_gspspec` | float64 `NULL` | Gaia DR3 Apsis gspspec, as published |
 | `radius_rsun` | float64 `NULL` | NULL on `non-finite-luminosity`, on `class-teff` with an unknown class, on a clamp, and on no light |
 | `radius_route` | `apsis-teff` \| `class-teff` \| `white-dwarf` \| `non-finite-luminosity` `NULL` | |
-| `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13) |
+| `radius_clamp` | `RadiusClamp`: `floor` \| `ceiling` `NULL` | the bound of `[0.08, 2500]` the computed radius fell outside; `radius_rsun` is NULL then (owner, G1, 2026-12-13). `apsis-teff` always has one of the two; `class-teff` has neither on an unknown class |
 | `constellation_sol_j2016` | IAU abbreviation `NULL` | positional, from the stored position; NULL on the Sun only |
 | `multiplicity` | `single` \| `resolved` \| `unresolved` | |
 | `variability_type` | the `VAR_TYPE_*` names but `UNKNOWN`, in lower case (`rr-lyrae`) `NULL` | NULL when GCVS names no variability, or none of its families |

@@ -11,7 +11,6 @@ export const META = {
   fields: { interface_version: text, content_hash: text },
   primaryKey: ['interface_version'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;
 
 export const PUBLISHED_TABLES = {

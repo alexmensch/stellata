@@ -1,7 +1,7 @@
 // The star detail table and the velocities stars share. See README.md#star.
 
 import {
-  type Fields, group, nullable, real, reference, type Table, tag, text, union,
+  type Fields, group, nullable, oneOf, real, reference, type Table, tag, text, union,
 } from '../table-model/declare-pure';
 
 const tangentialVelocity = {
@@ -21,7 +21,7 @@ const spectralClass = union({
   'white-dwarf': { wd_temperature_index: nullable(real) },
 });
 
-const radius = { radius_rsun: nullable(real), radius_clamp: nullable(tag('floor', 'ceiling')) } as const satisfies Fields;
+const radius = oneOf({ radius_rsun: real, radius_clamp: tag('floor', 'ceiling') });
 
 const measuredLight = {
   v_mag: group({
@@ -44,8 +44,8 @@ const measuredLight = {
     teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),
   }),
   radius_route: union({
-    'apsis-teff': radius,
-    'class-teff': radius,
+    'apsis-teff': { radius },
+    'class-teff': { radius: nullable(radius) },
     'white-dwarf': { radius_rsun: real },
     'non-finite-luminosity': {},
   }),
@@ -91,7 +91,6 @@ export const STAR = {
   },
   primaryKey: ['sid'],
   indexes: [],
-  notBoth: [['radius_rsun', 'radius_clamp']],
 } as const satisfies Table;
 
 const systemicVelocity = {
@@ -111,5 +110,4 @@ export const STAR_SHARED_VELOCITY = {
   },
   primaryKey: ['sid'],
   indexes: [],
-  notBoth: [],
 } as const satisfies Table;

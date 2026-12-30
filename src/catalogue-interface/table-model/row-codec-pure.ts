@@ -42,6 +42,14 @@ function fieldDecoder(name: string, field: Field, at: Positions): Decode {
       const present = at.get(requiredColumns(field.fields)[0])!;
       return (stored) => (stored[present] === null ? null : decode(stored));
     }
+    case 'one-of': {
+      const each = Object.keys(field.fields).map((tag) =>
+        ({ tag, at: at.get(tag)!, decode: fieldsDecoder({ [tag]: field.fields[tag] }, at) }));
+      return (stored) => {
+        const set = each.find((one) => stored[one.at] !== null);
+        return set === undefined ? null : { tag: set.tag, ...set.decode(stored) };
+      };
+    }
     case 'union': {
       const cases = new Map(Object.entries<Fields>(field.cases).map(([tag, f]) => [tag, fieldsDecoder(f, at)]));
       return (stored) => {
@@ -78,6 +86,10 @@ function fieldEncoder(name: string, field: Field, at: Positions): Encode {
     case 'group': {
       const encode = fieldsEncoder(field.fields, at);
       return (value, stored) => { if (value !== null) encode(value, stored); };
+    }
+    case 'one-of': {
+      const each = new Map(Object.keys(field.fields).map((tag) => [tag, fieldsEncoder({ [tag]: field.fields[tag] }, at)]));
+      return (value, stored) => { if (value !== null) each.get(value.tag)!(value, stored); };
     }
     case 'union': {
       const cases = new Map(Object.entries<Fields>(field.cases).map(([tag, f]) => [tag, fieldsEncoder(f, at)]));

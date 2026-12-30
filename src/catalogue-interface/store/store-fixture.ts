@@ -84,7 +84,7 @@ export const MEASURED_LIGHT: Extract<StarRow['light'], { tag: 'measured' }> = {
   spectral_text: 'B8V',
   spectral_source: { tag: 'simbad' },
   temperature: { teff_k: 11400, teff_route: { tag: 'class-table' } },
-  radius_route: { tag: 'class-teff', radius_rsun: 2.9, radius_clamp: null },
+  radius_route: { tag: 'class-teff', radius: { tag: 'radius_rsun', radius_rsun: 2.9 } },
 };
 
 const object = (
