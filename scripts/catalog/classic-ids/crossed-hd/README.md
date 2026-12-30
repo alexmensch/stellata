@@ -52,20 +52,28 @@ and epoch the HD extension charts print — and that every row corrects at least
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
 decides** ([Testing a proposed identifier rule](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
 Over the 16 HIP pairs whose two catalogues each give both entries one HD and
-swap them, a measurement decides nine, all for SIMBAD. Each compares what the
+swap them, a measurement decides nine, each for SIMBAD. It compares what the
 issuing catalogue records of a number with the entries' Tycho-2 `VT` and
 `BT − VT`: the HD catalogue's own magnitude or V/50's, V/50's ADS component
 letter on the brighter entry, V/50's B−V (55 Eri), or the HD catalogue's
-spectral type (HD 166479 / 166480, HD 82072 / 82073). On one more the IAU's
-own record speaks: γ Ari, where the WGSN names Mesarthim HIP 8832 / HR 546 and
-V/50 pairs HR 546 with HD 11502, so SIMBAD is the crossed catalogue and the
-`bsc5_wgsn` rows correct it. The other six (HIP 3885, 32609, 33513, 36914,
-47108, 88726) nothing decides, so their identifiers ship as they are and each
-pair is an undecided row in the catalogue invariants' identifier rule
+spectral type (HD 166479 / 166480, HD 82072 / 82073). **Seven of the nine are
+corrected here; HIP 13914 (ε Ari) and HIP 88404 (τ Oph) still ship IV/25's
+crossed numbers** (`stellata-hooj.46.4.1`). On one more the IAU's own record
+speaks: γ Ari, where the WGSN names Mesarthim HIP 8832 / HR 546 and V/50 pairs
+HR 546 with HD 11502, so SIMBAD is the crossed catalogue and the `bsc5_wgsn`
+rows correct it. The other six:
+
+| HIP | Evidence | Ships |
+|---|---|---|
+| 32609, 33513, 36914 | none that separates the stars | 32609 and 36914 SIMBAD's numbers, by a row here; 33513 IV/25's |
+| 88726 | V/50's component letters and the WDS position angle, for SIMBAD; the stars are 0.03 mag apart | IV/25's |
+| 3885 (65 Psc) | the same two, for IV/25; the stars are 0.01 mag apart | IV/25's |
+| 47108 | the HD catalogue's types, for IV/25: HD 83231 is A3 and HD 83232 G, on entries 0.205 and 0.820 in `BT − VT` | SIMBAD's, by a row here; `stellata-hooj.46.4.3` |
+
+None of the six rests on a decision, so each is an undecided row in the
+catalogue invariants' identifier rule
 ([rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend))
-until a measurement settles it. I/239's HD for the HIP is no witness here ([I/239's HD for a HIP is not a fourth opinion](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
-HIP 47108's types speak against its correction: HD 83231 is A3 and HD 83232 G,
-and it puts the A3 number on the redder entry (`stellata-hooj.46.4.3`).
+until one is taken. I/239's HD for the HIP is no witness here ([I/239's HD for a HIP is not a fourth opinion](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)).
 
 **How far each witness holds**, measured 2026-12-30 on the pairs where IV/25
 and SIMBAD agree on both numbers: the HD catalogue's own magnitudes order the
@@ -93,8 +101,8 @@ merge gives it the entry's own HD and HR; the vacated entry is admitted as a
 record of its own
 ([Applying the pair rule](../../membership/merge-derivation/README.md#applying-the-pair-rule)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
-HR 546 on Mesarthim's star; HD 48766 / 48767 is among the six nothing
-decides; π Aql and HD 224635 / 224636 are among the nine a measurement does.
+HR 546 on Mesarthim's star; HD 48766 / 48767 (HIP 32609) is among the
+six undecided; π Aql and HD 224635 / 224636 are among the nine a measurement does.
 The other six pairs are μ Cyg, 55 Eri, ε² Lyr, HD 166479 / 166480,
 HD 82072 / 82073 and HD 4082 / 4083, the last on two HIPs of its own: each
 record keeps its entry and takes the entry's own HD and HR. The coded rule for the whole class, which would retire this file, is `stellata-hooj.46.4`.
