@@ -2188,22 +2188,6 @@ describe('promoteCompanions', () => {
     expect(familyTotal(codes, 'minted')).toBe(1);
   });
 
-  it('fails the build on a membership record reached only by name, bit-identical on its anchor', () => {
-    const primaryStar = makeStar({
-      x: -0.494, y: 2.477, z: -0.758,
-      absmag: 4.24, printedName: 'Testar', hip: 55203, originKey: 'spine:1',
-    });
-    const athygB = makeStar({
-      x: -0.494, y: 2.477, z: -0.758,
-      absmag: 4.71, printedName: 'Testar B', originKey: 'spine:2',
-    });
-    const rows = siriusRows();
-    rows[0].hip = 55203;
-    rows[1].hip = null;
-    expect(() => promoteCompanions(rows, enterPhase('named', [primaryStar, athygB]), inputs()))
-      .toThrow(/spine:2 \("Testar B"\) sits bit-identically on its anchor spine:1/);
-  });
-
   it('drops a sep-0.000 secondary with no renderable orbit (ξ UMa Bb class)', () => {
     // Sub-resolution spectroscopic pair with NO orbital elements:
     // nothing can ever separate the collocated record from its anchor,

@@ -177,17 +177,6 @@ Per-row gates and resolution:
   1339.4 mas/yr to 1282.7. Counted `promotion.existing.recurated.<source>`
   (`held` for the fallback), one row per member however many cursors reach
   it ([Promotion lineage](promotion-lineage/README.md#promotion-lineage)).
-- <a id="collocated-double-refusal"></a>**Collocated-double refusal.** A
-  record named `<its name for the anchor> <letter>` sitting bit-identical on
-  the anchor (AT-HYG's convention for both members of a resolved pair at one
-  printed blend coordinate) is this component, reached by name because the
-  row's identifiers missed it — so minting would draw the pair twice. That is
-  a membership defect, fixed by giving the record the component's identifier:
-  the build throws, naming the row and the record. ξ UMa B carries its own
-  Gaia source and is adopted by id before this probe runs. The probe reads
-  AT-HYG's own convention and nothing else — the index it hits holds the
-  manifest's `proper` cells alone, so a base composed off a Bayer or catalogue
-  designation could never match one and none is tried.
 - **Position** ([Promotion placement](placement/README.md#position)). The row's own
   per-component fit, else off its pair's primary by the orbit or the WDS (ρ, θ),
   else off another placed star of the system; a projection past the 1 pc tidal
