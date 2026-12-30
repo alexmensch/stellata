@@ -211,7 +211,9 @@ Designations read each pair's `own` ends. A letter is root-relative, so a
 component is addressable even when its own pair's primary is not: Rigil's
 `Ba,Bb` pair has an unresolvable Ba, and requiring the primary to resolve
 left Bb with no letter and no base to compose against. Naming needs only the
-letter and the root.
+letter and the root, and a pair the system placement keeps
+[in the anchor's group](../placement/README.md#outside-the-anchors-group):
+02193-0259 C keeps its own HD 14411.
 
 Emitted as the search index's `cl` / `cp` fields —
 [Search index](../../../../src/catalog-format/record/README.md#search-index-publicsearch-indexjson), [Star search](/src/client/typeahead/README.md#star-search),

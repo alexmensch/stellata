@@ -23,6 +23,8 @@ export interface MultiplesPair {
   /** The primary row's, null where a copy of another star's. */
   readonly primaryOwnGaia: string | null;
   readonly primaryOwnHip: number | null;
+  /** Null where the system placement gave the primary no distance. */
+  readonly primaryDistPc: number | null;
   /** Null, as `secondaryHip` is, where the row's is a copy of another star's: the end would resolve to that star. */
   readonly secondaryGaia: string | null;
   readonly secondaryHip: number | null;
@@ -31,7 +33,7 @@ export interface MultiplesPair {
 }
 
 /** The cells of a multiples.tsv row a pair is built from. */
-export type PairRow = IdentifiedRow & Pick<MultiplesRecordFields, BinaryElementKey>;
+export type PairRow = IdentifiedRow & Pick<MultiplesRecordFields, BinaryElementKey | 'distPc'>;
 
 export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
   const starsOf = rowIdentifierStars(rows);
@@ -56,6 +58,7 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
     const primary = { ...p, stars: starsOf(p) };
     const companion = { ...s, stars: starsOf(s) };
     pairs.push({
+      primaryDistPc: p.distPc,
       systemId,
       wdsId,
       origin: rowKeyText(MULTIPLES_ROW_KEY, s),

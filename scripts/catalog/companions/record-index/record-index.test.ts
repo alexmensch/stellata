@@ -347,6 +347,18 @@ describe('buildComponentDesignations', () => {
     expect(m.get(2)).toEqual({ comp: 'C', primaryIdx: 0 });
   });
 
+  it('letters no star of a pair the placement left out of the anchor\'s group (02193-0259 C, HD 14411)', () => {
+    const rows = (bDistPc: number | null) => [
+      multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Aa', hip: 10826, orbitRole: 'primary', distPc: 91.7 }),
+      multiplesRow({ systemId: 'W-Aa,Ab', comp: 'Ab', orbitRole: 'secondary', distPc: 91.7 }),
+      multiplesRow({ systemId: 'W-BC', comp: 'B', orbitRole: 'primary', distPc: bDistPc }),
+      multiplesRow({ systemId: 'W-BC', comp: 'C', gaiaSourceId: '7', orbitRole: 'secondary', distPc: 746 }),
+    ];
+    const stars = [makeStar({ hip: 10826 }), makeStar({ gaiaSourceId: '7' })];
+    expect(designate(rows(null), stars).get(1)).toBeUndefined();
+    expect(designate(rows(91.7), stars).get(1)).toEqual({ comp: 'C', primaryIdx: 0 });
+  });
+
   it('letters a star by its own token before a compound naming it (μ Her B)', () => {
     const rows = [
       multiplesRow({ systemId: 'W-A,BC', comp: 'A', hip: 1, orbitRole: 'primary' }),
