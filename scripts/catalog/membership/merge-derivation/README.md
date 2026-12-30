@@ -6,8 +6,9 @@ what the primaries' own links derive for its identifier cells, and where that
 departs from the merge decision the spine records. **The pair rule is applied**
 ([Applying the pair rule](pair-rule/README.md#applying-the-pair-rule)), and so are the
 derived-only fills and moves
-([Settling a derived-only cell](#settling-a-derived-only-cell)) and the GJ
-renumberings ([The GJ of a HIP](#the-gj-of-a-hip)); no other
+([Settling a derived-only cell](#settling-a-derived-only-cell)), the GJ
+renumberings ([The GJ of a HIP](#the-gj-of-a-hip)) and the GJs that are
+another star's ([Settling an unlinked cell](#settling-an-unlinked-cell)); no other
 divergence changes a manifest row. Its output is the divergence ledger that `stellata-hooj.17.11` switches
 the build onto: every row of it becomes an evidenced correction, a review
 queue row, or a manifest change with a lineage row, and the spine stops being
@@ -22,10 +23,12 @@ scripts/catalog/membership/merge-derivation/
     (+ test)                 from) and mergeDivergences, one row's divergences
                              with each differs, unlinked and derived-only
                              cell's verdict; renumberedDivergences;
+                             unlinkedDivergences;
                              shippedHolders (the records shipping each value);
-                             derivedLabelEdits (the fills, moves and
-                             renumberings as per-cell edits) and
-                             applyLabelEdits. Pure.
+                             derivedLabelEdits (the fills, moves,
+                             renumberings and departures as per-cell edits),
+                             applyLabelEdits, and withoutDepartedGjs, the
+                             spine rows the additions are measured against. Pure.
   merge-links-fixture.ts     The link tables and rows both folders' tests use.
   cell-dispositions-pure.ts  The queued cells' dispositions:
     (+ test)                 columns, closed basis set, reader (which
@@ -52,7 +55,7 @@ cells like the other ledgers, one row per divergence:
 
 | `divergence` | `cells` | `derived` | `evidence` |
 |---|---|---|---|
-| `unlinked` | one cell outside the row's largest connected group | the witnessed partition | the published partition, the queue reason, and the positional witness's separation where it ran |
+| `unlinked` | one cell outside the row's largest connected group | the witnessed partition | the published partition, the queue reason or the GJ that left the record and the entry it went onto, and the positional witness's separation where it ran |
 | `pair_moves` | `hip` | the entry the pair rule moved the HIP onto, another spine record's | the HIP's Gaia source |
 | `hip_leaves` | `hip` | the entry a disposition put the HIP on, no spine record's: the HIP leaves for that star's addition | the disposition's basis |
 | `derived_only` | the cell | the value a primary's link puts there | `held` if another spine record ships it, else `free`; the queue reason, or for a move the confirming rule and the record the value left |
@@ -60,7 +63,7 @@ cells like the other ledgers, one row per divergence:
 | `differs` | the cell the spine fills | the values a primary's link puts there, none of them one the record ships | the cell the link reads, and the value the record ships (`none` where a label rule emptied it) |
 
 `unlinked` is the association audit's `witnessed` residual over the corrected
-rows, one row per cell, and only for a cell no rule settles
+rows, one row per cell, and only for a value that leaves its record or a cell nothing settles
 ([Settling an unlinked cell](#settling-an-unlinked-cell)). `derived_only` covers a cell the spine leaves empty and a primary fills,
 ledgered only where a rule moves the value between records or none settles it
 ([Settling a derived-only cell](#settling-a-derived-only-cell)):
@@ -115,8 +118,10 @@ HD, and a row of `classic_id_overrides.tsv` holds the record out of the rule), o
 ## Disposing a queued cell
 
 `data/membership/cell-dispositions.tsv` is hand-written and read by
-`build:membership`, which never writes it: one row per queued `hd` cell, with
+`build:membership`, which never writes it: one row per queued cell, with
 the record's `tyc`, the `divergence`, the `cell`, a `basis` and the `evidence`.
+This section covers `hd` cells; an `unlinked` row is
+[Disposing an unlinked cell](#disposing-an-unlinked-cell)'s.
 A `differs` row names the record cell the link reads (`from`) and restates the
 value the record `ships` and the ones the primary names (`derived`); a
 `derived_only` row names the one value (`derived`), the record shipping none.
@@ -188,9 +193,10 @@ two records (each verdict read the holders before any edit), and
 edit touches its own cell alone, so a label attestation drops is still there
 to drop and keeps its `label-drops.tsv` row; an add into a cell the merge
 fills but attestation emptied fails the build rather than replacing it.
-The derived-only verdicts read the records before any edit; the `unlinked`
-and `differs` cells are weighed against them after, so a record a move took
-a value off reads that cell as `not-shipped`, and a primary still naming
+The derived-only verdicts read the records before any edit. The `unlinked`
+cells are weighed after the fills, moves and renumberings, so a record a move
+took a value off reads that cell as `not-shipped`; the `differs` cells after
+the unlinked departures too, and a primary still naming
 the value there writes no `differs` row, the move's row being the decision. A record the
 pair rule moved, disposed or refused, or one that received a HIP, takes no
 edit: the rule's SIMBAD check read its labels as merged, and the build fails
@@ -218,9 +224,11 @@ label merge's overlay has already done it.
 
 An `unlinked` cell — one only AT-HYG joins to the rest of its row — is weighed
 the same way, cell by cell: a settled cell writes
-`merge.unlinked.<cell>.<settlement>` in lineage and no ledger row; anything
-else is `merge.unlinked.<cell>.queued`, ledgered with its reason, the shipped
-value standing while it waits.
+`merge.unlinked.<cell>.<settlement>` in lineage and no ledger row. A GJ that is
+another star's leaves the record (`merge.unlinked.gl.leaves.*`, ledgered), by
+CNS5 or by a disposition ([Disposing an unlinked cell](#disposing-an-unlinked-cell)).
+Anything else is `merge.unlinked.<cell>.queued`, ledgered with its reason, the
+shipped value standing while it waits.
 
 | Cell | Settles as |
 |---|---|
@@ -235,3 +243,37 @@ tolerance), `no-v70a-astrometry` (V/70A prints no position for it) or
 `no-tycho2-entry`; the separation rides in the
 evidence. The other reasons are the `differs` ones. The counts are the
 `membership.merge.unlinked.*` codes in `../membership-manifest-expected.json`.
+
+**A GJ CNS5 gives only to other stars leaves the record**
+(`leaves.cns5-other-star`): CNS5 issues the number, and every row it has for it
+carries another Gaia source or HIP. The rule is asked only of an unlinked GJ
+the witness did not match, and a row lettered otherwise than the number
+(`GJ 914` for `Gl 914B`) counts only where V/70A's position fell outside the
+tolerance, since it may name the system. Both limits carry the rule: asked of every manifest GJ on
+2026-12-30 it named 11 records with a Gaia source or a HIP of their own, and was
+wrong on three whose CNS5 row is the system's or a sibling's (Gl 273.1,
+Gl 559B, Gl 859B).
+
+A GJ that leaves for no spine record is free for the additions
+(`withoutDepartedGjs`), which admit CNS5's star for it
+([Grouping and admission](../additions/README.md#grouping-and-admission))
+unless a sibling's GJ already represents the system: GJ 1054B and Gl 914B are
+drawn as companions of HIP 14555 and HIP 171.
+
+## Disposing an unlinked cell
+
+An `unlinked` row of `cell-dispositions.tsv` settles a GJ or HIP that would
+queue. It restates the value the record `ships`, and its `tyc` is empty where
+the record has none. The build fails on one whose cell a rule settles or whose
+value has moved.
+
+| `basis` | Cell | Effect |
+|---|---|---|
+| **`issuer_record`**: V/70A prints this star, by its motion, brightness or cross-name, at a wrong position | `gl` | the number stands; `merge.unlinked.gl.disposed`, no ledger row |
+| **`other_star`**: V/70A's motion, brightness or cross-name is another star's | `gl` | the number leaves the record for the one on the Tycho-2 entry `onto` names, or for none where `onto` is empty; `merge.unlinked.gl.leaves.disposed`, ledgered |
+| **`blend`**: Hipparcos measured a pair as one star ([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it), rank 4) | `hip` | the number is the pair's and stands on its primary; `merge.unlinked.hip.blend`, no ledger row |
+
+V/70A's position is good to about 10″ and wrong by arcminutes on some rows,
+while its proper motion and V come from the star itself, so those decide where
+the position fails. Two records can exchange their numbers: GJ 1141 A and B
+print one shared place, and the brighter star, WDS's A, is HIP 53953.

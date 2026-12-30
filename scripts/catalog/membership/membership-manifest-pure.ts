@@ -16,7 +16,8 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, disposedRefs, labelLinksFrom, type LabelEdit, mergeDivergences, renumberedDivergences, shippedHolders,
+  applyLabelEdits, derivedLabelEdits, derivedOnlyDivergences, disposedRefs, labelLinksFrom, type LabelEdit, type MergeDivergence,
+  mergeDivergences, renumberedDivergences, shippedHolders, unlinkedDivergences, withoutDepartedGjs,
 } from './merge-derivation/merge-derivation-pure';
 import {
   hipsForAdditions, pairLinksFrom, pairRuleTycs, requestedTycHds, settlePairRule, type PairDecision,
@@ -146,7 +147,6 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     },
   );
   const { rows: kept, decided, received, value: { settlement, spine: merged } } = pair;
-  const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
     ...labelLinks,
@@ -159,12 +159,18 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
     },
   };
-  const editing = kept.map((row, i) => [
+  const editsOf = (verdicts: readonly (readonly MergeDivergence[])[]) => derivedLabelEdits(
+    verdicts.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
+  );
+  const linked = kept.map((row, i) => [
     ...derivedOnlyDivergences(row, merged.rows[i], mergeLinks), ...renumberedDivergences(row, merged.rows[i], mergeLinks),
   ]);
-  const edits = derivedLabelEdits(
-    editing.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
-  );
+  const linkedEdits = editsOf(linked);
+  const editing = kept.map((row, i) => [
+    ...unlinkedDivergences(row, applyLabelEdits(merged.rows[i], linkedEdits.get(keyOf(i)) ?? [], keyOf(i)), mergeLinks),
+    ...linked[i],
+  ]);
+  const edits = editsOf(editing);
   for (const i of [...decided.keys(), ...received]) {
     if (edits.has(keyOf(i))) {
       throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
@@ -180,7 +186,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   ));
   const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
   const additions = admitAdditions({
-    tables, idx, spineKeys: keptKeys, spineRecords: spine.records, derive, keys,
+    tables, idx, spineKeys: spineKeys(withoutDepartedGjs(kept, divergences)), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
   const primariesRows = [...spine.rows, ...additions.rows];

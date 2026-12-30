@@ -1,13 +1,13 @@
-// The queued cells' dispositions, differs and derived-only: columns, reader, lookup. See README.md#disposing-a-queued-cell.
+// The queued cells' dispositions: columns, reader, lookup. See README.md#disposing-a-queued-cell.
 
 import { PRINTED_FIT_AUTHORITIES, type PrintedFitAuthority } from '../../classic-ids/crossed-hd/printed-fit-pure';
 import type { Declared } from '../../../util/sources/source';
 import { readTable, type TableRow } from '../../../util/tsv/table-pure';
 import { evidenceOf } from '../../../util/tsv/cell-corrections-pure';
 
-export const CELL_DISPOSITION_COLUMNS = ['tyc', 'divergence', 'cell', 'from', 'ships', 'derived', 'basis', 'leaves', 'authority', 'printed', 'evidence'] as const;
-const DISPOSED_DIVERGENCES = ['differs', 'derived_only'] as const;
-/** The cells a disposition can settle. */
+export const CELL_DISPOSITION_COLUMNS = ['tyc', 'divergence', 'cell', 'from', 'ships', 'derived', 'basis', 'leaves', 'onto', 'authority', 'printed', 'evidence'] as const;
+const DISPOSED_DIVERGENCES = ['differs', 'derived_only', 'unlinked'] as const;
+/** The cells a differs or derived-only disposition can settle. */
 export const DISPOSED_CELLS = ['hd'] as const;
 export type DisposedCell = (typeof DISPOSED_CELLS)[number];
 /** The record cells a primary's link to a disposed cell reads. */
@@ -15,6 +15,14 @@ const DISPOSED_FROM = ['tyc', 'hip'] as const;
 /** Meanings: README.md#disposing-a-queued-cell. */
 const CELL_DISPOSITION_BASES = ['issuer_record', 'undecided'] as const;
 export type CellDispositionBasis = (typeof CELL_DISPOSITION_BASES)[number];
+/** What can settle an unlinked cell. Meanings: README.md#disposing-an-unlinked-cell. */
+export const UNLINKED_BASES_BY_CELL = {
+  hip: ['blend'],
+  gl: ['issuer_record', 'other_star'],
+} as const;
+export type UnlinkedDisposedCell = keyof typeof UNLINKED_BASES_BY_CELL;
+const UNLINKED_DISPOSED_CELLS = ['hip', 'gl'] as const satisfies readonly UnlinkedDisposedCell[];
+export const isUnlinkedDisposedCell = (cell: string): cell is UnlinkedDisposedCell => (UNLINKED_DISPOSED_CELLS as readonly string[]).includes(cell);
 
 interface Disposed {
   readonly tyc: string;
@@ -41,15 +49,34 @@ export type DerivedOnlyDisposition = Disposed & { readonly divergence: 'derived_
   | { readonly basis: 'issuer_record'; readonly move: MoveEvidence }
   | { readonly basis: 'undecided' });
 
-export type CellDisposition = DiffersDisposition | DerivedOnlyDisposition;
+/** `ships` is the value the record ships that only AT-HYG ties to it. */
+export type UnlinkedDisposition = {
+  readonly divergence: 'unlinked';
+  /** Null where the record has none. */
+  readonly tyc: string | null;
+  readonly ships: string;
+  readonly evidence: string;
+} & (
+  | { readonly cell: 'hip'; readonly basis: 'blend' }
+  | { readonly cell: 'gl'; readonly basis: 'issuer_record' }
+  /** `onto` is the Tycho-2 entry of the record the number names, null where no spine record is that star. */
+  | { readonly cell: 'gl'; readonly basis: 'other_star'; readonly onto: string | null });
+
+export type CellDisposition = DiffersDisposition | DerivedOnlyDisposition | UnlinkedDisposition;
 
 /** What names the cell a disposition settles. */
 export type DisposedRef =
   | { readonly divergence: 'differs'; readonly tyc: string; readonly cell: string; readonly from: string }
-  | { readonly divergence: 'derived_only'; readonly tyc: string; readonly cell: string; readonly value: string };
+  | { readonly divergence: 'derived_only'; readonly tyc: string; readonly cell: string; readonly value: string }
+  | { readonly divergence: 'unlinked'; readonly tyc: string | null; readonly cell: string; readonly ships: string };
 
-const keyOf = (r: DisposedRef): string =>
-  (r.divergence === 'differs' ? `${r.tyc} ${r.cell} from ${r.from}` : `${r.tyc} ${r.cell} ${r.value} derived only`);
+function keyOf(r: DisposedRef): string {
+  switch (r.divergence) {
+    case 'differs': return `${r.tyc} ${r.cell} from ${r.from}`;
+    case 'derived_only': return `${r.tyc} ${r.cell} ${r.value} derived only`;
+    case 'unlinked': return `${r.tyc ?? 'no TYC'} ${r.cell} ${r.ships} unlinked`;
+  }
+}
 
 export class CellDispositions {
   private readonly byKey = new Map<string, CellDisposition>();
@@ -62,6 +89,12 @@ export class CellDispositions {
   ofValue(ref: Extract<DisposedRef, { divergence: 'derived_only' }>): DerivedOnlyDisposition | null {
     const d = this.byKey.get(keyOf(ref));
     return d?.divergence === 'derived_only' ? d : null;
+  }
+
+  /** An unlinked value's disposition, null where it has none. */
+  ofUnlinked(ref: Extract<DisposedRef, { divergence: 'unlinked' }>): UnlinkedDisposition | null {
+    const d = this.byKey.get(keyOf(ref));
+    return d?.divergence === 'unlinked' ? d : null;
   }
 
   /** A differs link's basis; throws on one taken over other values. */
@@ -98,11 +131,28 @@ function moveEvidence(row: DispositionRow): MoveEvidence {
   return { leaves, authority, printed: null };
 }
 
+function unlinkedDisposition(row: DispositionRow): UnlinkedDisposition {
+  requireBlank(row, ['from', 'derived', 'leaves', 'authority', 'printed']);
+  const cell = row.oneOf('cell', UNLINKED_DISPOSED_CELLS);
+  const ships = row.requiredText('ships');
+  const at = { divergence: 'unlinked', tyc: row.text('tyc'), ships, evidence: evidenceOf(row, 'evidence', ships) } as const;
+  if (cell === 'gl') {
+    const basis = row.oneOf('basis', UNLINKED_BASES_BY_CELL.gl);
+    if (basis === 'other_star') return { ...at, cell, basis, onto: row.text('onto') };
+    requireBlank(row, ['onto']);
+    return { ...at, cell, basis };
+  }
+  requireBlank(row, ['onto']);
+  return { ...at, cell, basis: row.oneOf('basis', UNLINKED_BASES_BY_CELL.hip) };
+}
+
 function dispositionOf(row: DispositionRow): CellDisposition {
+  const divergence = row.oneOf('divergence', DISPOSED_DIVERGENCES);
+  if (divergence === 'unlinked') return unlinkedDisposition(row);
+  requireBlank(row, ['onto']);
   const at = { tyc: row.requiredText('tyc'), cell: row.oneOf('cell', DISPOSED_CELLS), evidence: evidenceOf(row, 'evidence', row.requiredText('tyc')) };
   const derived = row.requiredText('derived').split('|');
   const basis = row.oneOf('basis', CELL_DISPOSITION_BASES);
-  const divergence = row.oneOf('divergence', DISPOSED_DIVERGENCES);
   if (divergence === 'derived_only' && basis === 'issuer_record') {
     requireBlank(row, ['from', 'ships']);
     return { ...at, divergence, value: derived[0], basis, move: moveEvidence(row) };

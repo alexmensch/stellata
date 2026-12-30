@@ -105,7 +105,8 @@ merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          with the derived value and its witness. Its
                          pair_moves rows are the pair rule's HIP moves onto
                          another spine record, its hip_leaves rows a HIP
-                         leaving for an addition's own star; parity gate
+                         leaving for an addition's own star, its unlinked
+                         rows a GJ that left the record; parity gate
                          (i) reads both; a
                          derived_only row is a value moved between records or a
                          cell queued for review, and the other kinds move no
@@ -116,11 +117,13 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
-cell-dispositions.tsv    Regular git. Hand-curated. Each queued HD cell a
-                         review settled: a `differs` one confirmed as shipped
+cell-dispositions.tsv    Regular git. Hand-curated. Each queued cell a
+                         review settled: an HD `differs` one confirmed as shipped
                          or a `derived_only` one moved onto the record its
                          issuing catalogue names (`issuer_record`), or either
-                         left `undecided`, with the evidence
+                         left `undecided`; an `unlinked` GJ that stands
+                         (`issuer_record`) or leaves (`other_star`), or a HIP that
+                         is a pair's (`blend`); with the evidence
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed

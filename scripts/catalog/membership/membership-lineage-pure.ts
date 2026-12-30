@@ -34,12 +34,14 @@ import {
   isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
   type MergeDivergence,
+  type UnlinkedLeaves,
   type UnlinkedSettlement,
+  type UnlinkedStands,
 } from './merge-derivation/merge-derivation-pure';
 import {
   PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness,
 } from './merge-derivation/pair-rule/pair-rule-pure';
-import { DISPOSED_CELLS, type CellDispositionBasis, type DisposedCell } from './merge-derivation/cell-dispositions-pure';
+import { DISPOSED_CELLS, type CellDispositionBasis, type DisposedCell, type UnlinkedDisposedCell } from './merge-derivation/cell-dispositions-pure';
 import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
 import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
 import {
@@ -435,6 +437,17 @@ type UnlinkedSettledBranch = { [C in KeyCell]: `merge.unlinked.${C}.${UnlinkedSe
 const unlinkedQueuedBranch = (c: KeyCell): UnlinkedQueuedBranch => `merge.unlinked.${c}.queued`;
 const unlinkedSettledBranch = <C extends KeyCell>(c: C, s: UnlinkedSettlement<C>): UnlinkedSettledBranch =>
   `merge.unlinked.${c}.${s}` as UnlinkedSettledBranch;
+const UNLINKED_STANDS_BRANCHES = {
+  issuer_record: 'merge.unlinked.gl.disposed',
+  blend: 'merge.unlinked.hip.blend',
+} as const satisfies Record<UnlinkedStands[UnlinkedDisposedCell], string>;
+const UNLINKED_LEAVES_BRANCHES = {
+  'cns5-other-star': 'merge.unlinked.gl.leaves.cns5-other-star',
+  disposed: 'merge.unlinked.gl.leaves.disposed',
+} as const satisfies Record<UnlinkedLeaves['leaves'], string>;
+type UnlinkedDecidedBranch =
+  | (typeof UNLINKED_STANDS_BRANCHES)[keyof typeof UNLINKED_STANDS_BRANCHES]
+  | (typeof UNLINKED_LEAVES_BRANCHES)[keyof typeof UNLINKED_LEAVES_BRANCHES];
 
 const UNLINKED_SETTLEMENT_DESCRIPTIONS = {
   ...DIFFERS_SETTLEMENT_DESCRIPTIONS,
@@ -450,7 +463,7 @@ type MergeBranch =
   | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
   | PairDisposedBranch
   | 'merge.pair.hip2.confirmed' | 'merge.pair.hip2.moves' | 'merge.pair.hip2.moves-record'
-  | UnlinkedQueuedBranch | UnlinkedSettledBranch
+  | UnlinkedQueuedBranch | UnlinkedSettledBranch | UnlinkedDecidedBranch
   | 'merge.renumbered.gl.cns5-hip'
   | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch | DiffersDisposedBranch;
 
@@ -501,6 +514,26 @@ const MERGE_BRANCHES: readonly {
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
     params: cellParams(c),
   }))),
+  {
+    branch: UNLINKED_STANDS_BRANCHES.issuer_record, of: 'unlinked', ledger: null,
+    description: `${unlinkedPrefix('gl')}, no rule settles the cell, and a disposition cites V/70A's own record of the star: the shipped value stands.`,
+    params: cellParams('gl'),
+  },
+  {
+    branch: UNLINKED_STANDS_BRANCHES.blend, of: 'unlinked', ledger: null,
+    description: `${unlinkedPrefix('hip')}, and a disposition cites Hipparcos's measurement of the pair as one star: the number is the pair's, and stands on its primary.`,
+    params: cellParams('hip'),
+  },
+  {
+    branch: UNLINKED_LEAVES_BRANCHES['cns5-other-star'], of: 'unlinked', ledger: 'unlinked',
+    description: `${unlinkedPrefix('gl')}, V/70A's position does not confirm it, and every CNS5 row for the number names another star: it leaves the record.`,
+    params: cellParams('gl'),
+  },
+  {
+    branch: UNLINKED_LEAVES_BRANCHES.disposed, of: 'unlinked', ledger: 'unlinked',
+    description: `${unlinkedPrefix('gl')}, no rule settles the cell, and a disposition cites V/70A's own record of another star: it leaves the record, for the one that star is where the spine holds it.`,
+    params: cellParams('gl'),
+  },
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
     description: `${PAIR} the HIP's Gaia source is the spine entry's own.`,
@@ -629,6 +662,8 @@ export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[
 }
 
 const MERGE_ADDED: Readonly<Record<MergeBranch, IsoDate>> = {
+  'merge.unlinked.gl.disposed': '2026-12-30', 'merge.unlinked.hip.blend': '2026-12-30',
+  'merge.unlinked.gl.leaves.cns5-other-star': '2026-12-30', 'merge.unlinked.gl.leaves.disposed': '2026-12-30',
   'merge.derived-only.hd.moves.disposed': '2026-12-30', 'merge.derived-only.hd.undecided': '2026-12-30',
   'merge.derived-only.gl.fills.cns5-hip': '2026-12-30', 'merge.derived-only.gl.holder.cns5-hip': '2026-12-30',
   'merge.derived-only.gl.moves.cns5-hip': '2026-12-30', 'merge.derived-only.gl.refused.cns5-other-star': '2026-12-30',
@@ -1151,11 +1186,16 @@ const DERIVED_ONLY_MOVE_EVIDENCE = /^held; [^;]+; from (\S+)$/;
 const renumberedEvidence = (ships: string, rule: string): string => `ships ${ships}; ${rule}`;
 const RENUMBERED_EVIDENCE = /^ships ([^;]+); [^;]+$/;
 
+const unlinkedLeavesEvidence = ({ leaves, onto, ships }: UnlinkedLeaves): string =>
+  `leaves ${ships}; ${leaves}; ${onto === null ? 'onto no spine record' : `onto ${onto}`}`;
+const UNLINKED_LEAVES_EVIDENCE = /; leaves ([^;]+); [^;]+; onto /;
+
 /** The value a ledger row's edit took off a record, read back from its evidence: a derived-only move's off the record
- *  holding it, a renumbering's off its own. Null where the row edits nothing. */
+ *  holding it, a renumbering's and an unlinked departure's off its own. Null where the row edits nothing. */
 export function labelRemovalOf(r: MergeDivergenceRow): { cell: string; value: string } | null {
   if (r.divergence === 'derived_only') return DERIVED_ONLY_MOVE_EVIDENCE.test(r.evidence) ? { cell: r.cells, value: r.derived } : null;
-  const ships = r.divergence === 'renumbered' ? RENUMBERED_EVIDENCE.exec(r.evidence)?.[1] : undefined;
+  const evidence = r.divergence === 'renumbered' ? RENUMBERED_EVIDENCE : r.divergence === 'unlinked' ? UNLINKED_LEAVES_EVIDENCE : null;
+  const ships = evidence?.exec(r.evidence)?.[1];
   return ships === undefined ? null : { cell: r.cells, value: ships };
 }
 
@@ -1166,6 +1206,12 @@ function mergeRow(key: string, d: MergeDivergence): LineageRow {
       const params = { cells: d.cell, derived: d.witnessed };
       if ('settled' in d.verdict) {
         return row(key, unlinkedSettledBranch(d.cell, d.verdict.settled), { ...params, evidence: `${d.published}${witness}` });
+      }
+      if ('disposed' in d.verdict) {
+        return row(key, UNLINKED_STANDS_BRANCHES[d.verdict.disposed], { ...params, evidence: `${d.published}; ${d.verdict.disposed}${witness}` });
+      }
+      if ('leaves' in d.verdict) {
+        return row(key, UNLINKED_LEAVES_BRANCHES[d.verdict.leaves], { ...params, evidence: `${d.published}; ${unlinkedLeavesEvidence(d.verdict)}${witness}` });
       }
       return row(key, unlinkedQueuedBranch(d.cell), { ...params, evidence: `${d.published}; ${d.verdict.queued}${witness}` });
     }
