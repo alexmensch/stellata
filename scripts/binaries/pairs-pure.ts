@@ -20,6 +20,9 @@ export interface MultiplesPair {
   readonly secondaryComp: string;
   readonly primaryGaia: string | null;
   readonly primaryHip: number | null;
+  /** The primary row's, null where a copy of another star's. */
+  readonly primaryOwnGaia: string | null;
+  readonly primaryOwnHip: number | null;
   /** Null, as `secondaryHip` is, where the row's is a copy of another star's: the end would resolve to that star. */
   readonly secondaryGaia: string | null;
   readonly secondaryHip: number | null;
@@ -50,6 +53,7 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
     if (wdsId === null) throw new Error(`multiples.tsv: system ${systemId} names no WDS id`);
     const primaryComp = p.comp.trim();
     const secondaryComp = canonicalCompLetter(primaryComp, s.comp);
+    const primary = { ...p, stars: starsOf(p) };
     const companion = { ...s, stars: starsOf(s) };
     pairs.push({
       systemId,
@@ -59,6 +63,8 @@ export function pairsFromRows(rows: readonly PairRow[]): MultiplesPair[] {
       secondaryComp,
       primaryGaia: p.gaiaSourceId,
       primaryHip: p.hip,
+      primaryOwnGaia: ownStarGaia(primary),
+      primaryOwnHip: ownStarHip(primary),
       secondaryGaia: ownStarGaia(companion),
       secondaryHip: ownStarHip(companion),
       elements: pickBinaryElements(p),

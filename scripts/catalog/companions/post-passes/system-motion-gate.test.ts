@@ -48,12 +48,12 @@ describe.skipIf(skip)('system motion gate', () => {
     expect(nearestMoverPc.size).toBe(UNLENT_ROWS.size);
   });
 
-  it('keeps HIP 111293 and its companion about 8 AU apart at both ends of the clock', () => {
+  it('keeps HIP 111293 and its companion 4.7 AU apart, where their orbit puts them, at both ends of the clock', () => {
     const a = map.byHip['111293'];
     const b = map.byGaia['2003261399275540480'];
     const apartAu = (years: number): number => AU_PER_PC * Math.hypot(...(['x', 'y', 'z'] as const).map((k) => (
       c[k][a] - c[k][b] + (c[`v${k}`][a] - c[`v${k}`][b]) * years
     )));
-    for (const jyear of [CATALOG_SCENE_EPOCH, CLOCK_MIN_JYEAR, CLOCK_MAX_JYEAR]) expect(apartAu(jyear - CATALOG_SCENE_EPOCH)).toBeCloseTo(8.2, 0);
+    for (const jyear of [CATALOG_SCENE_EPOCH, CLOCK_MIN_JYEAR, CLOCK_MAX_JYEAR]) expect(apartAu(jyear - CATALOG_SCENE_EPOCH)).toBeCloseTo(4.67, 1);
   });
 });

@@ -2,17 +2,24 @@
 
 import { J2000_JD } from '../../astro-core/astronomy-constants';
 import { evaluateOrbitOffsetPc, type OrbitalElements, type Vec3 } from '../../astro-core/binary-orbit-pure';
-import { FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, type DecodedBinaryRecord } from './binaries-format';
+import {
+  FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, hasRenderableOrbit, type BinaryElements, type DecodedBinaryRecord, type RenderableOrbit,
+} from './binaries-format';
 
-export function relationToElements(r: DecodedBinaryRecord): OrbitalElements {
+type OrbitCells = RenderableOrbit<Pick<BinaryElements, 'pDays' | 'tJd' | 'e' | 'aAU' | 'omegaRad' | 'q' | 'iRad' | 'OmegaRad'>>;
+
+const finiteOrZero = (v: number | null): number => (v !== null && Number.isFinite(v) ? v : 0);
+
+/** An angle the source does not state reads 0, its reference direction being a convention then. */
+export function relationToElements(r: OrbitCells): OrbitalElements {
   return {
     P: r.pDays,
     T: r.tJd,
     e: r.e,
     a: r.aAU,
-    i: Number.isFinite(r.iRad) ? r.iRad : 0,
-    omega: Number.isFinite(r.omegaRad) ? r.omegaRad : 0,
-    Omega: Number.isFinite(r.OmegaRad) ? r.OmegaRad : 0,
+    i: finiteOrZero(r.iRad),
+    omega: finiteOrZero(r.omegaRad),
+    Omega: finiteOrZero(r.OmegaRad),
     q: r.q,
   };
 }
@@ -36,13 +43,19 @@ export function keplerRelationParams(r: DecodedBinaryRecord): KeplerRelationPara
   return { tier, elements: relationToElements(r) };
 }
 
-/** R at the record's sep+PA epoch (J2000 when it carries none), as an ICRS pc
+/** `keplerRelationParams` for a pair not yet written: the tier and elements its record will read back as. */
+export function pairKeplerParams(row: BinaryElements): KeplerRelationParams | null {
+  if (!hasRenderableOrbit(row)) return null;
+  return { tier: row.iRad === null ? 2 : 1, elements: relationToElements(row) };
+}
+
+/** R at the pair's sep+PA epoch (J2000 when it states none), as an ICRS pc
  *  offset of the secondary from the primary at `primaryXyzPc`. */
 export function relationBaselineOffsetPc(
-  r: DecodedBinaryRecord,
+  r: Pick<BinaryElements, 'sepPaEpochJd'>,
   params: KeplerRelationParams,
   primaryXyzPc: Vec3,
 ): Vec3 {
-  const baselineJd = Number.isFinite(r.sepPaEpochJd) ? r.sepPaEpochJd : J2000_JD;
+  const baselineJd = r.sepPaEpochJd !== null && Number.isFinite(r.sepPaEpochJd) ? r.sepPaEpochJd : J2000_JD;
   return evaluateOrbitOffsetPc(params.elements, params.tier, baselineJd, primaryXyzPc);
 }

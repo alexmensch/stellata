@@ -13,7 +13,7 @@ import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 export const SYNTH_MSC_DISCOVERER = 'MSC';
 
 /** ρ = 0 is WDS's own convention for a measured-but-unresolved pair (Castor
- *  CIA 29 Aa,Ab): companion promotion collocates it on the primary. */
+ *  CIA 29 Aa,Ab). */
 export const SYNTH_SUB_RESOLUTION_RHO_ARCSEC = 0.0;
 export const SYNTH_SUB_RESOLUTION_THETA_DEG = 0.0;
 

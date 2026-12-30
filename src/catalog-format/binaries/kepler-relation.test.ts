@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { J2000_JD } from '../../astro-core/astronomy-constants';
 import { evaluateOrbitOffsetPc } from '../../astro-core/binary-orbit-pure';
 import { FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, NO_PARENT, type DecodedBinaryRecord } from './binaries-format';
-import { keplerRelationParams, relationBaselineOffsetPc } from './kepler-relation';
+import { keplerRelationParams, pairKeplerParams, relationBaselineOffsetPc } from './kepler-relation';
 
 const ORBIT: DecodedBinaryRecord = {
   primaryIdx: 0, secondaryIdx: 1, flags: FLAG_HAS_ORBIT | FLAG_HAS_INCLINATION, parentRelation: NO_PARENT,
@@ -28,6 +28,14 @@ describe('keplerRelationParams', () => {
   });
 });
 
+describe('pairKeplerParams', () => {
+  it('answers for a pair as its written record will', () => {
+    expect(pairKeplerParams(ORBIT)).toEqual(keplerRelationParams(ORBIT));
+    expect(pairKeplerParams({ ...ORBIT, iRad: null })).toEqual(keplerRelationParams({ ...ORBIT, iRad: NaN, flags: FLAG_HAS_ORBIT }));
+    expect(pairKeplerParams({ ...ORBIT, q: null })).toBeNull();
+  });
+});
+
 describe('relationBaselineOffsetPc', () => {
   const params = keplerRelationParams(ORBIT)!;
 
@@ -37,7 +45,8 @@ describe('relationBaselineOffsetPc', () => {
   });
 
   it('falls back to J2000 when the record carries no epoch', () => {
-    expect(relationBaselineOffsetPc({ ...ORBIT, sepPaEpochJd: NaN }, params, PRIMARY))
-      .toEqual(evaluateOrbitOffsetPc(params.elements, 1, J2000_JD, PRIMARY));
+    for (const sepPaEpochJd of [NaN, null]) {
+      expect(relationBaselineOffsetPc({ sepPaEpochJd }, params, PRIMARY)).toEqual(evaluateOrbitOffsetPc(params.elements, 1, J2000_JD, PRIMARY));
+    }
   });
 });
