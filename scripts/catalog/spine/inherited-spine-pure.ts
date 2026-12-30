@@ -11,8 +11,8 @@ import type { Star } from '../parse/stars-parse';
  *  `starDesignations` reads, plus the label columns the naming ladder will. */
 type SpineStarFields = Pick<
   Star,
-  'hip' | 'hd' | 'hr' | 'flam' | 'gl' | 'bayer' | 'printedName' | 'gaiaSourceId'
->;
+  'hip' | 'hd' | 'hr' | 'flam' | 'gl' | 'bayer' | 'gaiaSourceId'
+> & { readonly printedName: string | null };
 
 type ColumnSpec =
   | { readonly column: string; readonly star: keyof SpineStarFields }

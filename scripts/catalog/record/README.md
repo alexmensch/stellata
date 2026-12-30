@@ -98,8 +98,8 @@ and `encodeCatalog` sets the bit from its union.
 
 `Finalised` is the sorted records with each one's SID and display name, built
 only by `finalise`, which throws unless the three pair one-for-one, and is
-what `encodeCatalog` and `buildSearchIndex` take; a record carries only its
-printed name (`printedName`), so no reader can take the one for the other.
+what `encodeCatalog` and `buildSearchIndex` take. A record itself carries no
+display name.
 
 ## Field groups
 

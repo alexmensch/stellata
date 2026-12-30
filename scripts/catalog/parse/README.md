@@ -166,7 +166,7 @@ its pair primary's, and never a compound's (BC), which promotion does not
 mint (`companionOwnGaiaSources`) — **defers** under
 `placement.deferred.binary-component`:
 companion promotion mints that component carrying the source and the row's
-identifier cells and printed `proper` (`DeferredIdentity`, the walk's `deferred` map), so the record
+identifier cells (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
 mint leaves its SID with no decision, and allocation fails naming it. The
 companion is placed from its pair, never by a parallax step 0 refused: the

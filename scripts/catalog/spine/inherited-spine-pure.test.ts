@@ -18,8 +18,10 @@ function printed(overrides: Partial<SpinePrintedCells> = {}): SpinePrintedCells 
   return { ...cells, ...overrides };
 }
 
+const star = (overrides: Parameters<typeof makeStar>[0] = {}) => ({ ...makeStar(overrides), printedName: null });
+
 function row(overrides: Partial<SpineRow> = {}): SpineRow {
-  return { ...buildSpineRow(makeStar(), printed()), ...overrides };
+  return { ...buildSpineRow(star(), printed()), ...overrides };
 }
 
 describe('spine column layout', () => {
@@ -41,7 +43,7 @@ describe('spine column layout', () => {
 describe('buildSpineRow', () => {
   it('takes identifiers from the resolved record, printed cells verbatim', () => {
     const built = buildSpineRow(
-      makeStar({ hip: 32349, hd: 48915, gaiaSourceId: '2947050466531873024' }),
+      star({ hip: 32349, hd: 48915, gaiaSourceId: '2947050466531873024' }),
       printed({ tyc: '5949-2777-1', mag: '-1.44', spect: 'A0m...' }),
     );
     expect(built.hip).toBe('32349');
@@ -52,7 +54,7 @@ describe('buildSpineRow', () => {
   });
 
   it('writes an absent identifier as an empty cell', () => {
-    const built = buildSpineRow(makeStar(), printed());
+    const built = buildSpineRow(star(), printed());
     expect(built.hip).toBe('');
     expect(built.gaia_source_id).toBe('');
   });

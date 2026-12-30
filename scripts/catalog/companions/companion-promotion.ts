@@ -627,7 +627,7 @@ function promoteRow(
   const hipHolder = companionHip === null ? undefined : state.deferredHipSources.get(companionHip);
   const mintedHip = companionGaia !== null && hipHolder !== undefined && hipHolder !== companionGaia ? null : companionHip;
   const designations: RowDesignations = deferred === undefined
-    ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
+    ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
   const own = inheritAnchor?.motion.kind === 'measured' ? null : state.ownMotion(
     { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),

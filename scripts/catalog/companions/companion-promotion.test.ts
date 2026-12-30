@@ -460,7 +460,7 @@ describe('a deferred record shipped as its companion', () => {
   const anchor = () => makeStar({ hip: 24000, gaiaSourceId: '3214697293514063000', absmag: 2.0, x: 100, y: 0, z: 0 });
   const deferred: DeferredIdentity = {
     gaiaSourceId: '3214697293514063616', hip: null, hd: 33754, hr: null, flam: null,
-    hdAlt: [], hrAlt: [], gl: null, tyc: '4755-226-1', printedName: null,
+    hdAlt: [], hrAlt: [], gl: null, tyc: '4755-226-1',
   };
   const withDeferred = (d: DeferredIdentity) => inputs({ deferred: new Map([[d.gaiaSourceId, d]]) });
 
@@ -468,11 +468,6 @@ describe('a deferred record shipped as its companion', () => {
     const { newStars } = promote(rows(), [anchor()], withDeferred(deferred));
     expect(newStars).toHaveLength(1);
     expect(newStars[0]).toMatchObject({ gaiaSourceId: '3214697293514063616', hd: 33754, tyc: '4755-226-1', hip: null });
-  });
-
-  it('carries its printed proper name too', () => {
-    const { newStars } = promote(rows(), [anchor()], withDeferred({ ...deferred, printedName: 'Test Star' }));
-    expect(newStars[0].printedName).toBe('Test Star');
   });
 
   it('refuses to mint when the deferred row and multiples.tsv name different HIPs for the source', () => {
@@ -556,7 +551,7 @@ describe('anchor flux dimming', () => {
   // anchor to a printed tier.
   const blendAnchor = (overrides: Partial<Star> = {}) =>
     makeStar({
-      hip: 7777, absmag: 1.0, printedName: 'Blendy', x: 10, y: 0, z: 0,
+      hip: 7777, absmag: 1.0, x: 10, y: 0, z: 0,
       vVia: 'printed_hip', ...overrides,
     });
 
@@ -674,7 +669,7 @@ describe('anchor flux dimming', () => {
     // V = 7.331. B's light was never in it, so the pre-cascade dim of
     // +0.684 mag would subtract the companion a second time.
     const anchor = makeStar({
-      hip: 13772, gaiaSourceId: '5076269164798851712', printedName: 'Gaian',
+      hip: 13772, gaiaSourceId: '5076269164798851712',
       absmag: 8.040 - 5 * Math.log10(22.466861 / 10),
       x: 22.466861, y: 0, z: 0,
     });
@@ -694,7 +689,7 @@ describe('anchor flux dimming', () => {
     // as one photocentre, so the transformed V lands on the A+B blend and the
     // companion's light IS being double-counted.
     const anchor = makeStar({
-      hip: 13772, gaiaSourceId: '5076269164798851712', printedName: 'Gaian',
+      hip: 13772, gaiaSourceId: '5076269164798851712',
       absmag: blendMag(10.50, 10.50), x: 10, y: 0, z: 0,
     });
     const rows = gaiaAnchorRows(10.50, 10.50, 10);
@@ -1432,7 +1427,6 @@ describe('promoteCompanions', () => {
     x: -0.494, y: 2.477, z: -0.758,
     absmag: 1.45, ci: 0.01,
     spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 },
-    printedName: 'Sirius',
     hip: 32349,
     gaiaSourceId: null,
   });
@@ -1491,7 +1485,7 @@ describe('promoteCompanions', () => {
     // shear from a drifting primary under the epoch-advance.
     const primary = makeStar({
       x: -0.494, y: 2.477, z: -0.758, absmag: 1.45, ci: 0.01,
-      spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 }, printedName: 'Sirius', hip: 32349,
+      spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 }, hip: 32349,
       gaiaSourceId: null,
       motion: moving(1.1e-5, -2.3e-5, 3.7e-6),
     });
@@ -1509,7 +1503,7 @@ describe('promoteCompanions', () => {
     expect(cma).toBeGreaterThanOrEqual(0);
     const primary = makeStar({
       x: -0.494, y: 2.477, z: -0.758, absmag: 1.45, ci: 0.01,
-      spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 }, printedName: 'Sirius', hip: 32349,
+      spectral: { kind: 'mk', letter: 2, subclass: null, lumClass: 2 }, hip: 32349,
       gaiaSourceId: null, conIndex: cma,
     });
     const { newStars, codes } = promote(siriusRows(), [primary], inputs());
@@ -1526,7 +1520,7 @@ describe('promoteCompanions', () => {
     const vA = { x: 1e-5, y: 2e-5, z: -3e-5 };
     const vB = { x: 4e-5, y: -1e-5, z: 5e-5 };
     const a = makeStar({
-      x: 10, y: 0, z: 0, absmag: 1.0, printedName: 'PairA', gaiaSourceId: 'A',
+      x: 10, y: 0, z: 0, absmag: 1.0, gaiaSourceId: 'A',
       motion: moving(vA.x, vA.y, vA.z),
     });
     const b = makeStar({
@@ -1567,7 +1561,7 @@ describe('promoteCompanions', () => {
     const psa = CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === 'psa');
     const aqr = CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === 'aqr');
     const anchor = makeStar({
-      x: 10, y: 0, z: 0, absmag: 1.0, printedName: 'Fomalhaut', gaiaSourceId: 'A',
+      x: 10, y: 0, z: 0, absmag: 1.0, gaiaSourceId: 'A',
       conIndex: psa, desigCon: { via: 'iv27a', index: psa },
     });
     const member = makeStar({
@@ -1598,7 +1592,7 @@ describe('promoteCompanions', () => {
     const psa = CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === 'psa');
     const aqr = CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === 'aqr');
     const anchor = makeStar({
-      x: 10, y: 0, z: 0, absmag: 1.0, printedName: 'Fomalhaut', gaiaSourceId: 'A',
+      x: 10, y: 0, z: 0, absmag: 1.0, gaiaSourceId: 'A',
       conIndex: psa, desigCon: { via: 'iv27a', index: psa },
     });
     const member = makeStar({
@@ -1629,7 +1623,7 @@ describe('promoteCompanions', () => {
     // still names that record — promoting would mint a duplicate whose
     // HIP round-trips onto the existing record (06583-3525 C class).
     const anchor = makeStar({
-      x: 10, y: 0, z: 0, absmag: 1.0, printedName: 'Anchor', hip: 111,
+      x: 10, y: 0, z: 0, absmag: 1.0, hip: 111,
       gaiaSourceId: '1000',
     });
     const cExisting = makeStar({
@@ -1662,7 +1656,7 @@ describe('promoteCompanions', () => {
     const GA = '900900900';
     const a_existing: Star = makeStar({
       x: 10, y: 0, z: 0, absmag: 2.0, ci: 0.0,
-      printedName: 'Castor', hip: 500, gaiaSourceId: GA,
+      hip: 500, gaiaSourceId: GA,
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -1713,7 +1707,7 @@ describe('promoteCompanions', () => {
     const GA_C = '800800800';
     const castorA: Star = makeStar({
       x: 10, y: 0, z: 0, absmag: 1.6, ci: 0.0,
-      printedName: 'Castor', hip: 500, gaiaSourceId: GA_A,
+      hip: 500, gaiaSourceId: GA_A,
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -1759,7 +1753,7 @@ describe('promoteCompanions', () => {
     const COMBINED = 8.105;
     const castorA: Star = makeStar({
       x: 10, y: 0, z: 0, absmag: 1.6, ci: 0.0,
-      printedName: 'Castor', hip: 500, gaiaSourceId: GA_A,
+      hip: 500, gaiaSourceId: GA_A,
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -1871,7 +1865,7 @@ describe('promoteCompanions', () => {
     ];
     const algolPrimary = makeStar({
       x: 14.189408, y: 15.238769, z: 18.072089,
-      absmag: -0.112, hip: 14576, printedName: 'Algol',
+      absmag: -0.112, hip: 14576,
     });
     const { newStars, codes } = promote(rows, [algolPrimary], inputs());
     expect(codes['promotion.minted.synthetic']).toBe(1);
@@ -1904,7 +1898,7 @@ describe('promoteCompanions', () => {
     // HD 209942, HIP 12638, HIP 7869: Gaia fits one source to the blended pair.
     const primaryWithGaia = makeStar({
       x: -0.494, y: 2.477, z: -0.758,
-      absmag: 1.45, printedName: 'Testar', hip: 32349,
+      absmag: 1.45, hip: 32349,
       gaiaSourceId: '555000111',
     });
     const rows = siriusRows();
@@ -2015,7 +2009,7 @@ describe('promoteCompanions', () => {
     const algolPrimary = makeStar({
       // AT-HYG-truncated catalog xyz (Stage 3 vs catalog can also drift):
       x: 14.18941, y: 15.23877, z: 18.07209,
-      absmag: -0.112, hip: 14576, printedName: 'Algol',
+      absmag: -0.112, hip: 14576,
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -2081,7 +2075,7 @@ describe('promoteCompanions', () => {
       photometryVia: 'printed_hip',
     });
     const existing = makeStar({
-      x: 0, y: 0, z: 2.637, absmag: 1.45, hip: 32349, printedName: 'Test',
+      x: 0, y: 0, z: 2.637, absmag: 1.45, hip: 32349,
     });
     const { newStars } = promote([primaryRow, secondaryRow], [existing], inputs());
     expect(newStars).toHaveLength(1);
@@ -2223,7 +2217,7 @@ describe('promoteCompanions', () => {
     // exists to animate it away at runtime. Drop instead.
     const alsephina: Star = makeStar({
       gaiaSourceId: null, hip: 42913,
-      absmag: -0.033, printedName: 'Alsephina',
+      absmag: -0.033,
       x: -9.394045, y: 10.739872, z: -20.158656,
     });
     const rows: MultiplesTsvRow[] = [
@@ -2258,7 +2252,7 @@ describe('promoteCompanions', () => {
     // wins over both the compound-proxy projection and the drop path.
     const anchor: Star = makeStar({
       gaiaSourceId: 'g_anchor_a', hip: 12345,
-      absmag: 4.0, printedName: 'Testar',
+      absmag: 4.0,
       x: 10.0, y: 0.0, z: 0.0,
     });
     const rows: MultiplesTsvRow[] = [
@@ -2326,7 +2320,7 @@ describe('promoteCompanions', () => {
   it('places a sub-pair secondary off its uncatalogued primary\'s own place, never off one lent it (Alsephina D)', () => {
     const alsephina: Star = makeStar({
       gaiaSourceId: null, hip: 42913,
-      absmag: -0.033, printedName: 'Alsephina',
+      absmag: -0.033,
       x: -9.394045, y: 10.739872, z: -20.158656,
     });
     const measured = promote(alsephinaCDRows(), [alsephina], inputs());
@@ -2364,7 +2358,7 @@ describe('promoteCompanions', () => {
     expect(vel).toBeGreaterThanOrEqual(0);
     const alsephina: Star = makeStar({
       gaiaSourceId: null, hip: 42913,
-      absmag: -0.033, printedName: 'Alsephina',
+      absmag: -0.033,
       x: -9.394045, y: 10.739872, z: -20.158656,
       conIndex: vel, motion: moving(0.011, -0.022, 0.033),
     });
@@ -2433,7 +2427,7 @@ describe('promoteCompanions', () => {
     // the WDS-root system primary → "Eps Equ C", not Unnamed.
     const epsEquA: Star = makeStar({
       gaiaSourceId: null, hip: 103569,
-      absmag: 1.5, printedName: 'Eps Equ',
+      absmag: 1.5,
       x: 30.0, y: 40.0, z: 10.0,
     });
     const epsEquB: Star = makeStar({
@@ -2482,7 +2476,7 @@ describe('promoteCompanions', () => {
     // AB orbital pair animates B at runtime).
     const keid: Star = makeStar({
       gaiaSourceId: '3195919528989223040', hip: 19849,
-      absmag: 5.931, printedName: 'Keid',
+      absmag: 5.931,
       x: 2.191467, y: 4.455210, z: -0.668480,
     });
     const rows: MultiplesTsvRow[] = [
@@ -2576,7 +2570,7 @@ describe('promoteCompanions', () => {
     // doesn't apply to D since D never appears as a primary).
     const keid: Star = makeStar({
       gaiaSourceId: '3195919528989223040', hip: 19849,
-      absmag: 5.931, printedName: 'Keid',
+      absmag: 5.931,
       x: 2.191467, y: 4.455210, z: -0.668480,
     });
     const rows: MultiplesTsvRow[] = [
@@ -2674,7 +2668,7 @@ describe('promoteCompanions', () => {
     // anchor offset (from the Stage-5-rejected AB row) gives an honest
     // placement, so it mints as "Acrux B" and the BC pair anchors there.
     const acrux: Star = makeStar({
-      hip: 60718, absmag: -3.77, printedName: 'Acrux',
+      hip: 60718, absmag: -3.77,
       x: 100, y: 0, z: 0,
       vVia: 'printed_hip',  // Gaia-saturated, so its V is the printed blend
     });
@@ -2897,7 +2891,7 @@ describe('promoteCompanions', () => {
     // attempt drops (promotion.dropped.collocated-primary) and the cursor falls back
     // to the anchor record, exactly the pre-escape behaviour.
     const anchor: Star = makeStar({
-      hip: 60718, absmag: -3.77, printedName: 'Acrux', x: 100, y: 0, z: 0,
+      hip: 60718, absmag: -3.77, x: 100, y: 0, z: 0,
     });
     const rows: MultiplesTsvRow[] = [
       multiplesRow({
@@ -2939,7 +2933,7 @@ describe('promoteCompanions', () => {
     // for lack of a primary's catalog row.
     const keid: Star = makeStar({
       gaiaSourceId: '3195919528989223040', hip: 19849,
-      absmag: 5.931, printedName: 'Keid',
+      absmag: 5.931,
       x: 2.191467, y: 4.455210, z: -0.668480,
     });
     const rows: MultiplesTsvRow[] = [
@@ -2963,7 +2957,7 @@ describe('promoteCompanions', () => {
     ];
     const { newStars } = promote(rows, [keid], inputs());
     // No promotion for the no-ID X primary.
-    expect(newStars.find(s => s.printedName === 'Keid X')).toBeUndefined();
+    expect(newStars.find(s => s.syntheticId === 'synth-04153-0739-X')).toBeUndefined();
   });
 
   it('skips standalone-role rows (orbit_role !== "secondary")', () => {
@@ -2990,7 +2984,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   const PARKED_HIP = 26549;
   const PARKED_SOURCE = '3216486443742786048';
   const anchor = makeStar({
-    hip: 26551, gaiaSourceId: '3216486478101982592', printedName: 'Sibling',
+    hip: 26551, gaiaSourceId: '3216486478101982592',
     x: 37.361449, y: 401.989966, z: -18.330760,
   });
   const rows: MultiplesTsvRow[] = [
@@ -3052,7 +3046,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   const BLEND_HIP = 7979;
   const BLEND_SOURCE = '405578335904111744';
   const blendedPrimary = makeStar({
-    hip: BLEND_HIP, gaiaSourceId: BLEND_SOURCE, printedName: 'Blended Primary',
+    hip: BLEND_HIP, gaiaSourceId: BLEND_SOURCE,
     x: 300, y: 900, z: -40,
   });
   const blendedRows: MultiplesTsvRow[] = [
@@ -3186,7 +3180,7 @@ describe('promoteCompanions / a parked record does not arrive by promotion', () 
   const ALF_HER_BLEND_SOURCE = '4541877995116193408';
   const ALF_HER_REFUSED_MAS = 9.9114;
   const rasalgethi = makeStar({
-    hip: 84345, gaiaSourceId: null, printedName: 'Rasalgethi',
+    hip: 84345, gaiaSourceId: null,
     x: -20.995612, y: -104.710117, z: 27.401246,
   });
   const alfHerRows: MultiplesTsvRow[] = [

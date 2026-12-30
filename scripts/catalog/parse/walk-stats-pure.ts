@@ -23,8 +23,8 @@ export interface WalkStats {
   rvRadialRejectedSample: string[];   // per-rejected-star "id: rv @ dist" for build-log review
 }
 
-function sampleLabel({ printedName, hip, gaiaSourceId }: WalkedStar): string {
-  return printedName ?? (hip !== null ? `HIP ${hip}` : gaiaSourceId ? `Gaia ${gaiaSourceId}` : '(anon)');
+function sampleLabel({ hip, gaiaSourceId }: WalkedStar): string {
+  return hip !== null ? `HIP ${hip}` : gaiaSourceId ? `Gaia ${gaiaSourceId}` : '(anon)';
 }
 
 /** A streaming fold, so the walk holds no outcome past its own row. */

@@ -321,7 +321,7 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 | 97–99 | reserved | wire |
 
 Fields on the record no byte carries: `hdAlt` / `hrAlt`, `tyc`,
-`printedName`, `syntheticId`, `gcvsName` and the naming fields are
+`syntheticId`, `gcvsName` and the naming fields are
 identifiers; `spectral` is the `spectral_*` columns; `distVia` and `vVia`
 are `distance_source` and `v_mag_sol_source`. `plxDistPc`, `plxVia` and
 `originKey` are lineage: the pre-override inversion and the key lineage
