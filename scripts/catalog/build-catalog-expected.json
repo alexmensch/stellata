@@ -1,12 +1,12 @@
 {
   "stages": {
     "inputs": {
-      "bjEntries": 1277738,
-      "apsisEntries": 1288722,
+      "bjEntries": 1277737,
+      "apsisEntries": 1288721,
       "gspcEntries": 347054,
       "simbadSptypeEntries": 957241,
       "simbadValuesEntries": 115652,
-      "gaiaAstrometryEntries": 982700,
+      "gaiaAstrometryEntries": 982699,
       "hip2Entries": 117955,
       "hipVMagEntries": 118217,
       "hipBvEntries": 116937,

@@ -9,7 +9,7 @@ fails.
 
 ```
 bailer-jones-dr3.tsv   ~95 MB, LFS. Keyed by Gaia DR3 source_id.
-                       1,277,738 rows.
+                       1,277,737 rows.
 bailer-jones-dr3.asked.tsv   ~1 MB, LFS. The request's ids asked for by id,
                        each with or without a row
                        (/scripts/refresh/pull/README.md#asking-only-for-new-ids).

@@ -1,10 +1,10 @@
 {
   "inputs": {
-    "data/gaia/gaia_astrometry_source_id_request.tsv": "694046e66e26fb7828a8e0614d7df6c4d7aaf697"
+    "data/gaia/gaia_astrometry_source_id_request.tsv": "167ffd20ded6cf85e368ded2255087d1c52a377d"
   },
   "outputs": {
-    "data/bailer-jones/bailer-jones-dr3.asked.tsv": "1d4a4a2bad38bd1332ef4f20f72af15018f6db98",
-    "data/bailer-jones/bailer-jones-dr3.tsv": "64a4ea2841e138281764efc5f4b7771bf6fb260f"
+    "data/bailer-jones/bailer-jones-dr3.asked.tsv": "20934031e283a5a1208abd22bfe87ee071be2e50",
+    "data/bailer-jones/bailer-jones-dr3.tsv": "5a88c43e59baf932d145c80b56afbd05dc992a08"
   },
   "query": "e0fd1b33465cc8867f7e86f044ee4d0fad3a9266",
   "answeredBy": [
