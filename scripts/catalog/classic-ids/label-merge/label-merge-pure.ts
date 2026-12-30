@@ -32,7 +32,6 @@ export function emptyLabelPartition(): LabelPartition {
  *  where the spine spells them "Alp", and choosing between the two is the
  *  naming ladder's gate (docs/star-naming.md), not this join's. */
 export interface LabelMergeRecord {
-  /** The Tycho-2 entry the close-pair rule asks its witnesses about; the merge never writes it. */
   readonly tyc: string | null;
   gaiaSourceId: string | null;
   hip: number | null;
