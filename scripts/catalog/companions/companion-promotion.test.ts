@@ -2404,7 +2404,7 @@ describe('promoteCompanions', () => {
     expect(codes['promotion.motion.own']).toBe(1);
   });
 
-  it('lends the record no pair links to it its motion: Gl 863.1 Ab off HIP 111293', () => {
+  it('places a companion off its parent component\'s standalone record, and takes its motion: Gl 863.1 Ab off HIP 111293', () => {
     const at = { x_pc: 11.978434, y_pc: -4.779682, z_pc: 17.618115, distPc: 21.834061 };
     const rows = [
       multiplesRow({ systemId: '22329+5348-Aa,Ab', comp: 'Aa', orbitRole: 'primary', gaiaSourceId: '2003261399291679104', astrometryVia: 'system_inherited', ...at }),
@@ -2418,6 +2418,8 @@ describe('promoteCompanions', () => {
     const { newStars, codes } = promote(rows, [hip], inputs());
     expect(newStars).toHaveLength(1);
     expect(newStars[0].motion).toEqual(hip.motion);
+    expect(apartAu(newStars[0], hip)).toBeCloseTo(0.3 * at.distPc, 1);
+    expect(codes['promotion.place.wds-pair']).toBe(1);
     expect(codes['promotion.motion.lent']).toBe(1);
   });
 
