@@ -17,8 +17,8 @@ tyc	hd	printed_on	authority	printed
 # against `printed_on`: `hd_magnitude` (the brighter, and nearer the printed V),
 # `hd_spectral_type` (the colour nearer the type) and `hd_combined_light` (the
 # printed V is nearer the pair's combined light than either star's, so the number
-# is the pair's and stays on WDS's primary). `hd_extension` alone adds:
-# an entry and an HD IV/25 prints nowhere, by the HD extension's own position
+# is the pair's and stays on WDS's primary). `hd_extension` without a
+# `printed_on` adds an entry and an HD IV/25 prints nowhere, by the HD extension's own position
 # for the number, SIMBAD naming the same HD for the entry. `#` in the first column
 # comments a line; the header stays the first line.
 #
