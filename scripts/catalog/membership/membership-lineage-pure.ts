@@ -262,10 +262,9 @@ const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
 const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
-  (f) => {
+  (f): [LabelBranch, CodeDeclaration<typeof LIVE>] => {
     const branch = labelBranch(d, f);
-    const code = outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`);
-    return [branch, d === 'close-pair' ? withParams(code, LABEL_FLIP_PARAMS) : code];
+    return [branch, withParams(outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`), LABEL_FLIP_PARAMS)];
   },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
 
