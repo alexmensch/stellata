@@ -267,23 +267,24 @@ evidence.
 
 ## Coverage — the overlay is a union term, not the label authority
 
-Measured 2026-08-01 against the inherited spine's 313,257 rows — the
+Against the inherited spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows — the
 membership term itself, so these are the records the labels actually land on.
 Coverage is the label merge's own routing (counts pinned in
-`scripts/catalog/classic-ids/classic-id-overlay-expected.json`): `keyed` is
+`scripts/catalog/membership/membership-manifest-expected.json`): `keyed` is
 every spine row carrying the identifier, `reproduces` the subset the overlay
 confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
 | Identifier | Spine rows keyed | Overlay reproduces | | Flips |
 |---|---|---|---|---|
-| hd | 293,325 | 280,531 | 95.6% | 43 |
-| hip | 117,652 | 99,059 | 84.2% | 0 |
-| hr | 9,012 | 7,283 | 80.8% | 23 |
-| gl | 3,146 | 1,840 | 58.5% | 79 |
-| flam | 2,724 | 2,028 | 74.4% | 2 |
+| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,500<!-- /count --> | 95.6% | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->36<!-- /count --> |
+| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,192<!-- /count --> | 84.3% | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
+| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,288<!-- /count --> | 80.9% | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->21<!-- /count --> |
+| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->1,843<!-- /count --> | 58.6% | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->79<!-- /count --> |
+| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | 74.5% | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
 
-Additions the spine had no value for: hd 149, hr 4, gl 205, flam 67.
+Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->148<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->4<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->206<!-- /count -->,
+flam <!-- count:membership-manifest/membership.label.added.flam -->67<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
