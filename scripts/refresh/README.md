@@ -313,13 +313,10 @@ catalogue-refresh PR.
 
 The full Gaia data-release transition takes coordinated refreshes
 because the source_id space changes; partial refreshes leave the
-catalogue inconsistent. Order matters:
+catalogue inconsistent. A new AT-HYG CSV takes no part in it
+([Catalogue refresh policy](/RELEASING.md#catalogue-refresh-policy)). Order matters:
 
-1. **Swap AT-HYG.** Drop the new `athyg_3X_classic_ids.csv` into
-   `data/athyg/`. No build reads it
-   ([Consumed by](/data/athyg/README.md#consumed-by)): membership is the
-   primaries-derived manifest, so the swap moves no record.
-2. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
+1. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
    `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-magnitude`,
    `build:astrometry-request`,
    `refresh:gaia-astrometry`, `refresh:gaia-apsis`,
@@ -331,20 +328,20 @@ catalogue inconsistent. Order matters:
    request's `gaia_dr3:` ids bridge through
    [§ 6](/docs/sid.md#6-gaia-data-release-reconciliation) first —
    requesting DR3 ids against a DR4 table returns nothing.
-3. **Refresh HIP2 + SIMBAD if upstream republished** — these are
+2. **Refresh HIP2 + SIMBAD if upstream republished** — these are
    keyed on HIP / SIMBAD `oid` respectively, so they don't change
    under a Gaia DR transition unless their own pipeline updated.
    The SIMBAD pulls key their requests off the manifest, so any that run
-   go after step 2's `build:membership`.
-4. **Re-run `pnpm run build:binaries`**, **`pnpm run build:membership`**,
+   go after step 1's `build:membership`.
+3. **Re-run `pnpm run build:binaries`**, **`pnpm run build:membership`**,
    then **`pnpm run build:catalog`**.
    Both build steps reassert against their snapshots; the count diffs
    are the first place to look for regressions.
-5. **`pnpm run build:catalog --update-snapshots`** to
+4. **`pnpm run build:catalog --update-snapshots`** to
    refresh both snapshots once the new build is reviewed. Re-edit the
    `reason` strings on the distance-outliers snapshot for any new
    outliers.
-6. **Re-run Tier A and Tier C.** Tier A's known-stars table may need
+5. **Re-run Tier A and Tier C.** Tier A's known-stars table may need
    per-row source_id updates if Gaia DR4's source_ids changed for the
    tracked stars (Gaia publishes a DR3↔DR4 cross-walk during the
    transition window). Tier C's `simbad_sample.tsv` should be
