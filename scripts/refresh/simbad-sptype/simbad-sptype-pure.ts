@@ -18,10 +18,10 @@ export const BASIC = [OID, MAIN_ID, SP_TYPE, SP_QUAL, SP_BIBCODE, OTYPE] as cons
 export const IDENTS = [HIP, GAIA_DR3, TYC, GJ];
 export const SPTYPE_PHASES = simbadPhases({ basic: BASIC, idents: IDENTS });
 
-/** README.md#the-request-and-the-gates. */
 /** The Sun binds no source, so it has no share to floor. */
 type SourcedTerm = Exclude<MembershipTerm, 'sol'>;
 
+/** README.md#the-request-and-the-gates. */
 export const SP_TYPE_FLOORS: Readonly<Record<SourcedTerm, number>> = { primaries: 0.8, magnitude: 0.15 };
 /** Recovered rows printed per run: a sample of what the union added, beside its counts. */
 export const RECOVERED_SAMPLE = 25;
