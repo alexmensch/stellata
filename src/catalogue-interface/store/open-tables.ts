@@ -43,7 +43,7 @@ export function openTables<const Ts extends Tables>(path: string, tables: Ts): O
       for (const row of select(name, []).iterate()) yield decode(name, row) as Row<Ts[typeof name]>;
     },
     find(name, match) {
-      const wanted: Readonly<Record<string, string | number>> = match;
+      const wanted = match as Readonly<Record<string, string | number>>;
       const by = Object.keys(wanted);
       const key = [name, ...by].join(' ');
       const held = finds.get(key) ?? select(name, by);
