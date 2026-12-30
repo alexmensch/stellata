@@ -3424,6 +3424,18 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     expect(b.absmag).toBe(11.4666);
   });
 
+  it('leaves a member alone whose own measured place put it there, its pair\'s primary having none', () => {
+    const rows = siriusRows();
+    Object.assign(rows[0], { hip: null, astrometryVia: 'system_inherited' });
+    Object.assign(rows[1], { astrometryVia: 'gaia_nss_systemic' });
+    const b = siriusB();
+    const x = b.x;
+    const { codes } = promote(tracedTogether(rows), [b], inputs({ gaiaAstrometry: rejectedFit() }));
+    expect(codes['promotion.adopted.own-id']).toBe(1);
+    expect(recuratedTotal(codes)).toBe(0);
+    expect(b.x).toBe(x);
+  });
+
   it('leaves a member alone when no astrometry row answers for it', () => {
     const a = siriusA();
     const b = siriusB();

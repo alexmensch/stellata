@@ -47,7 +47,7 @@ import {
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass, type SystemMotions,
 } from './promotion-outcome';
 import {
-  hasIndependentFitRoute, measuredPlace, resolveEscapePosition, resolvePosition, type CompanionPlacement, type Unplaced,
+  measuredPlace, resolveEscapePosition, resolvePosition, type CompanionPlacement, type Unplaced,
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
 import { copiesAnchor, isRowStar, MintedIds, resolveRowIdentity } from './identity/row-identity';
@@ -416,10 +416,7 @@ function recurateExistingMember(
   const prior = state.recuratedMembers.get(memberIdx);
   if (prior !== undefined) return prior;
   const { row, anchorPrimaryRow, position, isPairRowPrimary } = ctx;
-  if (isPairRowPrimary || typeof position === 'string') return null;
-  if (hasIndependentFitRoute(row, anchorPrimaryRow)) {
-    return null;
-  }
+  if (isPairRowPrimary || typeof position === 'string' || position.witness === 'own-fit') return null;
   const member = state.existingStars[memberIdx];
   if (!ownFitFailsAnchorGrade(member, state.gaiaAstrometry)) return null;
 
