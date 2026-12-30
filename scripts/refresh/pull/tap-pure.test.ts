@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fitsBytes } from './fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import {
-  askedWait, CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, RETRY_SPREAD, SIMBAD, TapOverflow, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, spreadWait, tapClient, textReply,
+  askedWait, CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, RETRY_SPREAD, SIMBAD, TapOverflow, TapQueueFull, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, spreadWait, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -270,7 +270,7 @@ describe('tapClient', () => {
       await client(GAIA).query({ adql: 'Q' }, 10);
       expect(sleeps).toEqual([10_000, 10_000, 10_000, 16_000]);
       expect(logged.filter((line) => line.includes('as it asks'))).toEqual(
-        Array(3).fill('  ESA-sync: HTTP 503, busy (asked for no request for 10 s): waiting 10 s, as it asks'),
+        Array(3).fill('  ESA-sync: HTTP 503, busy (asks for no request for 10 s): waiting 10 s, as it asks'),
       );
     });
 
@@ -289,7 +289,7 @@ describe('tapClient', () => {
       expect(once.sleeps).toEqual([]);
       expect(once.syncCalls().filter((c) => c.url.includes('esac'))).toHaveLength(1);
       expect(once.reported).toEqual(['ARI-sync']);
-      expect(once.logged).toEqual(['  ESA-sync unavailable: ESA-sync: HTTP 503, busy (asked for no request for 601 s)']);
+      expect(once.logged).toEqual(['  ESA-sync unavailable: ESA-sync: HTTP 503, busy (asks for no request for 601 s)']);
       const adding = esaSync(askingFor(250_000));
       await adding.client(GAIA).query({ adql: 'Q' }, 10);
       expect(adding.sleeps).toEqual([250_000, 250_000]);
@@ -313,10 +313,19 @@ describe('tapClient', () => {
       return { ...run, secondQuery, esaCalls: () => run.syncCalls().filter((c) => c.url.includes('esac')).length };
     };
 
-    it('is not asked by the next query before the time it gave', async () => {
-      const { secondQuery, esaCalls } = thenAriFails(3_600_000);
-      await expect(secondQuery()).rejects.toThrow('ESA-sync: HTTP 503, busy (asked for no request for 3600 s)');
+    it('is not asked by the next query before the time it gave, and says what is left of it', async () => {
+      const { secondQuery, esaCalls, sleeps } = thenAriFails(3_600_000);
+      await expect(secondQuery()).rejects.toThrow('ESA-sync: HTTP 503, busy (asks for no request for 3570 s)');
+      expect(sleeps).toEqual([30_000]);
       expect(esaCalls()).toBe(1);
+    });
+
+    it('keeps its class, so a full queue keeps its own delays', () => {
+      const full = new TapQueueFull('full', askedWait(10_000, 0));
+      expect(full.stillAsking(4_000)).toBeInstanceOf(TapQueueFull);
+      expect(full.stillAsking(4_000)?.askedWait).toEqual({ forMs: 6_000, untilMs: 10_000 });
+      expect(full.stillAsking(10_000)).toBeUndefined();
+      expect(new TapQueueFull('full').stillAsking(0)).toBeUndefined();
     });
 
     it('is asked by the next query once what is left of that time fits the limit', async () => {

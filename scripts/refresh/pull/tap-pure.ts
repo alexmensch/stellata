@@ -147,9 +147,15 @@ export class TapTransient extends Error {
   override name = 'TapTransient';
   readonly askedWait: AskedWait | undefined;
 
-  constructor(message: string, askedWait?: AskedWait) {
-    super(askedWait === undefined ? message : `${message} (asked for no request for ${Math.ceil(askedWait.forMs / 1_000)} s)`);
+  constructor(private readonly refusal: string, askedWait?: AskedWait) {
+    super(askedWait === undefined ? refusal : `${refusal} (asks for no request for ${Math.ceil(askedWait.forMs / 1_000)} s)`);
     this.askedWait = askedWait;
+  }
+
+  /** This refusal, of its own class, stating what is left of its wait; `undefined` once the wait is over. */
+  stillAsking(nowMs: number): TapTransient | undefined {
+    const leftMs = this.askedWait === undefined ? 0 : this.askedWait.untilMs - nowMs;
+    return leftMs > 0 ? new (this.constructor as typeof TapTransient)(this.refusal, askedWait(leftMs, nowMs)) : undefined;
   }
 }
 
@@ -380,8 +386,8 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
 
   /** `request`, or the mirror's last refusal again while the time it asked not to be asked before is still to come. */
   const whenAllowed = async <T>(mirror: TapMirror, request: () => Promise<T>): Promise<T> => {
-    const refusal = refusals.get(mirror.name);
-    if (refusal?.askedWait !== undefined && refusal.askedWait.untilMs > deps.now()) throw refusal;
+    const refusal = refusals.get(mirror.name)?.stillAsking(deps.now());
+    if (refusal !== undefined) throw refusal;
     try {
       return await request();
     } catch (err) {
