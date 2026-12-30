@@ -76,7 +76,7 @@ import {
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
-import type { ManifestRecord } from '../membership/membership-manifest-tsv';
+import { isSolRecord, type ManifestRecord } from '../membership/membership-manifest-tsv';
 import type { CuratedRecords } from '../record/curated-records';
 import { type ConstellationAssignment } from './constellations/constellations';
 import type { DesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
@@ -559,7 +559,7 @@ export function rowResolver({
       spectral: spectInfo,
       physicalRadius: radius.rSun,
       conIndex,
-      flags: row.isSol ? FLAG_IS_SOL : 0,
+      flags: isSolRecord(row) ? FLAG_IS_SOL : 0,
       hip: names.hip, hd: names.hd, hr: names.hr, flam: names.flam, hdAlt: names.hdAlt, hrAlt: names.hrAlt,
       gl: names.gl, tyc: names.tyc,
       gaiaSourceId,

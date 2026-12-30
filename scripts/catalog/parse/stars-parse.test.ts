@@ -142,8 +142,8 @@ describe('readStars build-time de-extinction of ci', () => {
     // measured colour a row with no Gaia source can reach.
     const { stars } = readStars(
       manifestRows([
-        { ...AT_ORIGIN_SIGHTLINE, proper: 'BlankCi' },
-        { ...AT_ORIGIN_SIGHTLINE, proper: 'ObservedCi', hip: '11111' },
+        AT_ORIGIN_SIGHTLINE,
+        { ...AT_ORIGIN_SIGHTLINE, hip: '11111' },
       ]),
       {
         ...BASE_OPTIONS,
@@ -456,7 +456,7 @@ describe('readStars constellation assignment', () => {
 
   it('carries no naming field — the manifest has no editorial constellation cell, and the naming step attaches them', () => {
     const { stars } = readStarsDiscarding(
-      manifestRows([RHO_AQL, { ...AT_ORIGIN_SIGHTLINE, proper: 'Anon' }]),
+      manifestRows([RHO_AQL, AT_ORIGIN_SIGHTLINE]),
       { ...BASE_OPTIONS, directions: RHO_AQL_DIRECTIONS(), gliese: RHO_AQL_GLIESE() },
     );
     expect(stars.map((s) => 'desigCon' in s || 'bayer' in s || 'aliases' in s)).toEqual([false, false]);
@@ -464,7 +464,7 @@ describe('readStars constellation assignment', () => {
 
   it('leaves Sol unclassified — the origin has no sky direction', () => {
     const { stars } = readStarsDiscarding(
-      manifestRows([{ proper: 'Sol' }]),
+      manifestRows([{ term: 'sol' }]),
       { ...BASE_OPTIONS, curatedRecords: CURATED_RECORDS },
     );
     expect(stars).toHaveLength(1);
@@ -474,7 +474,7 @@ describe('readStars constellation assignment', () => {
 
   it('builds Sol from its curated record alone: origin, at rest, G2V, every tier curated', () => {
     const { stars, stats, counts } = readStarsDiscarding(
-      manifestRows([{ proper: 'Sol' }]),
+      manifestRows([{ term: 'sol' }]),
       { ...BASE_OPTIONS, curatedRecords: CURATED_RECORDS },
     );
     expect(stars[0]).toMatchObject({
@@ -488,7 +488,7 @@ describe('readStars constellation assignment', () => {
   });
 
   it('parks Sol where no curated record answers for it', () => {
-    const { stars, stats } = readStarsDiscarding(manifestRows([{ proper: 'Sol' }]), BASE_OPTIONS);
+    const { stars, stats } = readStarsDiscarding(manifestRows([{ term: 'sol' }]), BASE_OPTIONS);
     expect(stars).toEqual([]);
     expect(stats.parked).toHaveLength(1);
   });
@@ -519,7 +519,7 @@ describe('readStars PM rescue', () => {
   const CNS5_REF = sourceRowRef(CNS5, 1);
 
   const MANIFEST_ROW: ManifestRow = {
-    tyc: RESCUE_TYC, gl: RESCUE_GL, proper: 'Rescued',
+    tyc: RESCUE_TYC, gl: RESCUE_GL,
   };
 
   // Tycho-2 serves V here as it does for the AT_ORIGIN rows above; `pm` is

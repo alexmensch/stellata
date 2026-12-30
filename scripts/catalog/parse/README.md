@@ -272,7 +272,7 @@ high-PM stars ([Driver astrometry](/docs/science-catalog-ingestion.md#driver-ast
 ([Curated records](../record/README.md#curated-records)) supplies the
 `curated` tier of parallax, V, direction and spectral class; its placement is
 the origin, which is what zeroes its velocity, skips the PM rescue and
-leaves its constellation unclassified. `readStars` reads `isSol` only to set
+leaves its constellation unclassified. `readStars` reads `isSolRecord` only to set
 `FLAG_IS_SOL`.
 
 ## Space-motion velocity

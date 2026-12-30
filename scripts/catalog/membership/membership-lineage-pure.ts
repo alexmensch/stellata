@@ -188,14 +188,13 @@ export type DispositionQueue = (typeof DISPOSITION_QUEUES)[number];
 type DispositionBranch = `disposition.${BindingDisposition}.${DispositionQueue}`;
 
 /** The classical cells a manifest row can ship unattested: `hd` and `flam` leave the row instead (label-attestation/README.md#the-unattested-labels-leave-the-row). */
-export const UNATTESTED_CELLS = ['hip', 'hr', 'gl', 'proper'] as const satisfies readonly IdentifierCell[];
+export const UNATTESTED_CELLS = ['hip', 'hr', 'gl'] as const satisfies readonly IdentifierCell[];
 export type UnattestedCell = (typeof UNATTESTED_CELLS)[number];
 
 const UNATTESTED_BRANCHES = {
   hip: 'unattested.hip',
   hr: 'unattested.hr',
   gl: 'unattested.gl',
-  proper: 'unattested.proper',
 } as const satisfies Record<UnattestedCell, string>;
 
 const LABEL_DROP_BRANCHES = {
@@ -763,7 +762,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'unattested.hr': outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'),
   'unattested.bayer': outcomeCode('2026-11-12', 'The record ships a Bayer designation no primary attests for it.', 'none', retired('2026-11-16')),
   'unattested.gl': outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'),
-  'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.'),
+  'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.', 'none', retired('2026-12-30')),
   'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.'),
   'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.'),
   'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),

@@ -20,7 +20,7 @@ import {
 } from './naming-parity-pure';
 import { NAMING_DUPLICATES } from './naming-duplicates-tsv';
 import { NAMING_PARITY } from './naming-parity-tsv';
-import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
+import { EPONYMS, NAME_DROPS } from './string-designations-source';
 import { loadCatalog } from '../catalog-lookup';
 import { LINEAGE_LAYOUT } from '../lineage/storage/lineage-layout-pure';
 import { builtLabels, builtLabelsReady } from './built-labels';
@@ -28,7 +28,9 @@ import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/publi
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 
 const WGSN_NAMES_PATH = resolve(REPO_ROOT, WGSN_NAMES.file);
-const MANIFEST = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
+
+/** AT-HYG's component names the ladder composes, so no `data/naming/` table lists them. */
+const COMPOSED_COMPONENT_NAMES = ['Alula Australis B', 'Dziban B', 'Revati B'];
 
 /** Published names reaching no record: the wgsnFaints hosts whose only key
  *  was a survey id the normaliser drops (they name stars outside the
@@ -121,12 +123,7 @@ describe.runIf(FIXTURES_READY)('naming parity ledger', () => {
   });
 
   it('every published name resolves, and every displaced label as pinned', () => {
-    // The searchability rule's hard invariant (/docs/star-naming.md#81-searchability-never-regresses), stated over the strings that HAVE external
-    // provenance: every name the authority approves and every name the
-    // manifest carries must reach a record. A string the build composed
-    // itself has none, so the alias rule (/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets it disappear with the composition —
-    // which is what the ledger's `resolves` column enumerates, reviewed
-    // once and pinned so a later change cannot quietly widen the set.
+    // README.md#the-parity-ledger
     const { raw, constellations, indexByKey } = FIXTURES!;
     const index = buildSearchIndex(raw, constellations);
     const byLabel = labelIndexOf(index);
@@ -137,9 +134,8 @@ describe.runIf(FIXTURES_READY)('naming parity ledger', () => {
     for (const row of WGSN_NAMES.parse(readFileSync(WGSN_NAMES_PATH, 'utf8'))) {
       for (const spelling of [row.name, ...row.aliases]) published.add(spelling);
     }
-    for (const r of MEMBERSHIP_MANIFEST.rows(readFileSync(MANIFEST, 'utf8'))) {
-      if (r.proper !== null) published.add(r.proper);
-    }
+    for (const { name } of [...EPONYMS.read(), ...NAME_DROPS.read()]) published.add(name);
+    for (const name of COMPOSED_COMPONENT_NAMES) published.add(name);
     // A name the authority approves for a star the catalogue does not carry
     // has no record to reach; those are counted at ingest
     // (`namingIauUnreached`) rather than asserted here.
