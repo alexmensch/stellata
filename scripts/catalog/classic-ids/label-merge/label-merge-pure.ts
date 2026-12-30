@@ -1,5 +1,5 @@
 // The classic-ID overlay's label merge: overlay ∪ spine per identifier, with
-// the collision guard and the curated overrides. See README.md#the-label-merge--overlay--spine-per-identifier
+// the collision guard, the close-pair rule and the curated overrides. See README.md#the-label-merge--overlay--spine-per-identifier
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import { starDesignations } from '../../../sid/sid-pure';
 import type { Declared } from '../../../util/sources/source';

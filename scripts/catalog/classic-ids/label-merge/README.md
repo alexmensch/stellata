@@ -40,6 +40,8 @@ already applied.
 Per identifier (`hip`, `hd`, `hr`, `gl`, `flam`), first hit wins:
 
 ```
+a curated row names the cell   -> its value, or the spine's where it is empty
+the close-pair rule moves it   -> the HD the witnesses name, and its HR
 overlay asserts nothing        -> the spine's value stands (the backstop)
 overlay confirms the spine     -> the spine's own SPELLING is kept
 spine has no value             -> the overlay's is added
