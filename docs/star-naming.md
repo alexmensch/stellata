@@ -413,8 +413,8 @@ from the root, so nothing doubles.
 
 How naming divides once the catalogue ends in the store
 ([architecture](/src/catalogue-interface/architecture/README.md#boundary-stages);
-owner, 2026-12-30). Until the switchover, the sections above describe where
-the code runs.
+owner, 2026-12-30). Until the composer leaves the generator, the sections above
+describe where the code runs.
 
 **The catalogue publishes designations and no preference among them.** Each
 is a structured row with its source
