@@ -1,0 +1,24 @@
+# The calling job needs a checkout, to load this file, and `actions: write`.
+name: delete-caches
+description: Delete the Actions cache entries of one ref
+inputs:
+  ref:
+    description: The ref the entries are scoped to
+    required: true
+  key:
+    description: Only entries whose key starts with this
+    default: ''
+  delete:
+    description: jq filter from the entries' `id`, `key` and `createdAt` to the ids to delete
+    default: '.[].id'
+runs:
+  using: composite
+  steps:
+    - env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        REF: ${{ inputs.ref }}
+        KEY: ${{ inputs.key }}
+        DELETE: ${{ inputs.delete }}
+      run: gh cache list --ref "$REF" --key "$KEY" --sort created_at --order desc --limit 1000 --json id,key,createdAt --jq "$DELETE" | xargs -r -n1 gh cache delete
+      shell: bash

@@ -182,12 +182,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      contents: read
     # Two runs deleting one entry at once would fail the second.
     concurrency: prune-main-builds
     steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -o pipefail
-          gh cache list --ref "$GITHUB_REF" --key "$DATA_BUILD" --sort created_at --order desc --limit 1000 --json id --jq '.[1:][].id' | xargs -r -n1 gh cache delete
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/actions
+      - uses: ./.github/actions/delete-caches
+        with:
+          ref: ${{ github.ref }}
+          key: ${{ env.DATA_BUILD }}
+          delete: '.[1:][].id'

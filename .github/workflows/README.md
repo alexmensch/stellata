@@ -114,6 +114,9 @@ anything else its runs saved. No other run can restore them, and the
 repository's cache store evicts least-recently-used entries past its cap,
 main's builds among them.
 
+It and `test.yml`'s `prune-main-builds` both delete through
+`.github/actions/delete-caches`, each naming the ref and which entries go.
+
 ## `test.yml`
 
 CI pipeline on every PR and push to `main`. Required for merge. A
