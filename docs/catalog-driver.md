@@ -142,8 +142,7 @@ pos_src  dist_src  mag_src  rv_src  pm_src  spect_src
   shipped against a need that never arose — the LMC override's bulk-PM gate
   is fed from the direction cascade and the PM rescue, never from this
   file — and stay because a frozen artifact cannot lose a column either.
-  `mag` has the one reader among them, a coverage counter in
-  `build:membership` ([§ 3.2](#32-retiring-the-spines-consumers--per-column-per-consumer-in-order)). [Where each column comes from](/scripts/catalog/spine/README.md#where-each-column-comes-from)
+  [Where each column comes from](/scripts/catalog/spine/README.md#where-each-column-comes-from)
   owns the column list.
 - There is no separate keep-list file: no-Gaia rows are ordinary
   spine rows with an empty `gaia_source_id`.
