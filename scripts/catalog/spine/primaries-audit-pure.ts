@@ -2,7 +2,6 @@
 // AT-HYG merged: per-row designation attestation, source_id reproduction from
 // the raw cross-walks, and the records the primaries admit that the spine lacks.
 
-import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
 import { acceptedFlamsteed, type SimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
 import type {
@@ -18,7 +17,7 @@ import type { Tycho2Row } from '../tycho2-parse';
 import type { TycSources } from '../parse/gaia-xmatch';
 import type { Hip2Table } from '../sources/hip2-source';
 import type { SimbadXids } from '../spectral/spectral-resolve';
-import type { SpineRow } from './inherited-spine-pure';
+import { isSolRow, type SpineRow } from './inherited-spine-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 /** The HD number above which AT-HYG's Tycho-2 → HD link took effect. Below it
@@ -337,7 +336,7 @@ export function attestSpineRow(
     bayer: bayer === null ? null : attestBayer(ids.hd, ids.hip, idx, tables.wgsn),
     proper: proper === null
       ? null
-      : proper === SOL_PROPER_NAME ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
+      : isSolRow(row) ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
   };
   return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), bayer: bayer !== null, proper: proper !== null });
 }
@@ -461,7 +460,7 @@ export function checkIdentity(
   }
   const anyRoute = viaTyc !== null || viaHip !== null || viaCns5 !== null;
   let verdict: IdentityVerdict;
-  if (row.proper === SOL_PROPER_NAME) verdict = 'sol';
+  if (isSolRow(row)) verdict = 'sol';
   else if (spine === null) verdict = anyRoute ? 'no_spine_id_walk_binds' : 'no_spine_id_unreachable';
   else if (agreeing.length > 0) verdict = 'agree';
   else verdict = anyRoute ? 'disagree' : 'unreachable';
