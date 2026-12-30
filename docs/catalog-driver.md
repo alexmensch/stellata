@@ -562,14 +562,10 @@ Whatever the pull does not reach goes through the two seams that exist:
 `spine-corrections.tsv` for a merge decision review finds wrong, beside the
 coded settlements and review queues of `data/membership/merge-divergence.tsv`.
 
-**The licence does not leave with the spine.** `scripts/binaries/build-binaries.ts`
-Stage 1 parses `data/athyg/athyg_33_classic_ids.csv` on the `build:binaries`
-path, for its magnitude gate; the later stages read the membership manifest and
-owned astrometry — so `multiples.tsv` and every companion built from it inherit
-CC-BY-SA-4.0 through the CSV whatever `17.7` deletes. Severing that read is
-`17.9`, and `17.7` depends on it: the licence is restated once, after the
-last AT-HYG read is gone, never as an interim statement naming the binaries
-build as the path still open.
+**The binaries build reads no AT-HYG file** (`17.9`): it takes its stars from
+the membership manifest, its astrometry from the owned pulls, and the V its
+magnitude gate weighs from Hipparcos. The spine is the last AT-HYG-derived
+build input, so the licence is restated once, in `17.7`.
 
 ## 4. How HD reaches Gaia
 

@@ -316,10 +316,9 @@ because the source_id space changes; partial refreshes leave the
 catalogue inconsistent. Order matters:
 
 1. **Swap AT-HYG.** Drop the new `athyg_3X_classic_ids.csv` into
-   `data/athyg/`. Its one build consumer is `build:binaries` Stage 1's parse
-   ([Consumed by](/data/athyg/README.md#consumed-by)), which step 4 re-runs. Membership is
-   the primaries-derived manifest and `build:catalog` reads neither this file
-   nor the frozen spine, so the swap moves no record.
+   `data/athyg/`. No build reads it
+   ([Consumed by](/data/athyg/README.md#consumed-by)): membership is the
+   primaries-derived manifest, so the swap moves no record.
 2. **Refresh the Gaia DR4-keyed side-files** — `refresh:gaia-hip`,
    `refresh:gaia-tyc`, `refresh:gaia-nss`, `refresh:gaia-magnitude`,
    `build:astrometry-request`,

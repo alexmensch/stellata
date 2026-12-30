@@ -136,8 +136,8 @@ carries it. It runs them with the manifest withheld, since a step may not
 read it: the two Stage 2 tiers that read the manifest bind manifest
 `gaia_source_id`s, which this request (primaries) or the magnitude pull
 (the magnitude term) already covers, and `../../binaries/build-binaries.test.ts`
-measures that ([The manifest](../../binaries/load/README.md#the-manifest)). Stage 1's magnitude gate reads this pull — a cross-walk or AT-HYG
-binding whose `G` disagrees with its V is refused — so the request depends on
+measures that ([The manifest](../../binaries/load/README.md#the-manifest)). Stage 1's magnitude gate reads this pull — a cross-walk
+binding whose `G` disagrees with Hipparcos's V is refused — so the request depends on
 the pull it requests: a kept loop
 ([Loops through committed files](../../pipeline/README.md#loops-through-committed-files)).
 The stale-pull stop is its convergence check. The share keeps a refused

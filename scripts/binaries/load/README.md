@@ -17,8 +17,7 @@ scripts/binaries/load/
                                ReferenceCatalogs, ROW_BANDS, stage1Counts.
   assemble.test.ts             The passes over fixtures: order, outcomes,
                                counts, bands.
-  stage1-report-pure.ts        The build-log lines, read off the result;
-                               the AT-HYG Gaia-coverage warning band.
+  stage1-report-pure.ts        The build-log lines, read off the result.
   msc-pure.ts (+ test)         The MSC tables, the label → WDS token map,
                                the MscLookup (orbits with their
                                velocities, magnitudes, masses, types),
@@ -45,14 +44,10 @@ scripts/binaries/load/
   simbad-pure.ts               SIMBAD's WDS cross-IDs, the sp_type pull, and
                                their join on simbad_oid.
   simbad-wds-sptype-source.ts  SIMBAD_WDS_SPTYPE.
-  athyg-pure.ts                The AT-HYG rows' HIP, Gaia source and V, off
-                               ATHYG_CLASSIC_IDS, which the magnitude gate
-                               reads.
-  readers-pure.test.ts         The curated, Gaia, SIMBAD, AT-HYG and MSC
-                               readers.
+  readers-pure.test.ts         The curated, Gaia, SIMBAD and MSC readers.
   indices-pure.ts (+ test)     IdentifierIndices, the CCDM index, and the
-                               magnitude gate (scrubAthygGaia, and the HIP
-                               cross-walk's inside buildIndices);
+                               magnitude gate on the HIP cross-walk
+                               (inside buildIndices);
                                sourceForHip, a HIP's Gaia source;
                                hipparcosReference, each double-star HIP's
                                reference letter beside its gated match and
@@ -79,9 +74,9 @@ The MSC tables and their corrections, the curated tables and SIMBAD's
 per-component types are declared here. The WDS summary and ORB6 are
 declared in [`../../wds/`](../../wds/README.md), which the SIMBAD WDS cross-ID
 pull reads too, with the duplicate-row collapse and `measuredOffset`. The rest are files the catalogue build
-reads too, read through **its** declaration, never a second one: AT-HYG
-(`../../catalog/spine/`), HIP↔CCDM (`../../catalog/multiplicity/`), the
-Hipparcos main slice (`../../catalog/photometry/`), HIP2,
+reads too, read through **its** declaration, never a second one: HIP↔CCDM (`../../catalog/multiplicity/`), the
+Hipparcos main slice (`../../catalog/photometry/`: the printed V the
+magnitude gate weighs, and the reference letters), HIP2,
 the Gaia astrometry pull and the NSS table (`../../catalog/sources/`), the two Gaia best-neighbour walks
 (`../../catalog/parse/`), SIMBAD's WDS cross-IDs
 (`../../catalog/membership/binding/`), the three the manifest's
@@ -98,9 +93,9 @@ one before:
 
 1. Collapse duplicate WDS rows; stamp the curated ORB6 letters.
 2. Synthesize the ORB6 orphan pairs, from the curated ORB6.
-3. Drop the curated astrometry exclusions, then the magnitude gate empties
-   refused AT-HYG `gaia` cells; place the manifest's stars; the indices are
-   built from the scrubbed rows and the manifest's HIP → source map. Every
+3. Drop the curated astrometry exclusions; place the manifest's stars; the
+   indices are built from the manifest's HIP → source map and the HIP
+   cross-walk, less what the magnitude gate refuses. Every
    kept Gaia row enters `srcToAstrometry` calibrated
    ([Gaia DR3 parallax calibration](/scripts/catalog/distance/gaia-calibration/README.md)):
    its `parallaxMas` and `parallaxErrorMas` are the corrected pair, the
@@ -126,7 +121,6 @@ fields read the same way, plus their own sentinels
 skipped: a Gaia astrometry row with no position or epoch, a SIMBAD cross-ID with no
 wds_id, component or oid. A curated row missing a cell it exists to state
 throws ([Cell corrections](../../util/tsv/README.md#cell-corrections)).
-AT-HYG spells an absent identifier `0` as well as empty.
 
 Each of these stops the build: a Gaia source_id that is not bare digits as
 written, padded or zero-led, which would otherwise miss its join; an `=====`

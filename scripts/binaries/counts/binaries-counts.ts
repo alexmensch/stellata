@@ -61,7 +61,6 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
       wds_pairs_total: s3.wds_pairs_total,
       msc_orbits_unmapped: s1.msc_orbits_unmapped,
       xwalk_hip_mag_rejected: s1.xwalk_hip_mag_rejected,
-      athyg_gaia_mag_rejected: s1.athyg_gaia_mag_rejected,
       ...withPrefix(s1, 'motionless_sources_'),
     },
     subdivide: {

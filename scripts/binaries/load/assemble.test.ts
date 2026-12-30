@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import { discovererKey } from '../component-tokens-pure';
 import { blankPair, orb6Entry, wdsPair } from '../../wds/wds-fixture';
-import { athygRow, gaia5pRow, mscOrbit, mscSystem } from './load-fixture';
+import { gaia5pRow, mscOrbit, mscSystem } from './load-fixture';
 import { assembleReferenceCatalogs, stage1Counts, type Stage1Inputs } from './reference-catalogs';
 import { stage1Report } from './stage1-report-pure';
+import { printedHipTable } from '../../catalog/photometry/photometry-fixture';
 
 function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
   return {
@@ -22,17 +23,17 @@ function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
       grades: ['graded', 'graded'],
     },
     orb6ComponentOverrides: new Map([[discovererKey('30000+0000', 'TST   2'), 'Aa,Ab']]),
-    athyg: [athygRow({ hip: 1, gaia: '11', vMag: 1 }), athygRow({ hip: 2, gaia: '22', vMag: 5 })],
     ccdm: { hipToCcdm: new Map(), ccdmToHips: new Map(), rows: 0 },
     hip2: new Map(),
-    hipToGaia: new Map(),
+    hipToGaia: new Map([[1, '11'], [2, '99']]),
     hipMatchArcsec: new Map(),
     hipReferenceComponent: new Map(),
+    hipVMag: printedHipTable([[1, 1], [2, 1]]),
     tycToGaia: new Map(),
     nss: new Map(),
     astrometry: new Map([
       ['11', gaia5pRow({ sourceId: '11', gMag: 9 })],
-      ['99', gaia5pRow({ sourceId: '99' })],
+      ['99', gaia5pRow({ sourceId: '99', gMag: 9 })],
     ]),
     astrometryExclusions: new Map([['99', 'blend']]),
     opticalPairRejections: new Map(),
@@ -62,16 +63,16 @@ describe('assembleReferenceCatalogs', () => {
     expect(c.orb6Overrides).toEqual(['unchanged', 'applied']);
   });
 
-  it('drops excluded astrometry before the magnitude gate weighs AT-HYG', () => {
+  it('drops excluded astrometry before the magnitude gate weighs the HIP cross-walk', () => {
     expect(c.astrometryExclusion).toEqual(['kept', 'excluded']);
-    expect(c.athyg.map((r) => r.gaia)).toEqual([null, '22']);
+    expect([...c.indices.hipToGaia]).toEqual([[2, '99']]);
+    expect(c.indices.xwalkMagRejected).toEqual([{ hip: 1, sourceId: '11' }]);
   });
 
   it('counts its snapshot keys from the outcomes', () => {
     expect(stage1Counts(c)).toEqual({
       msc_orbits_unmapped: 0,
-      xwalk_hip_mag_rejected: 0,
-      athyg_gaia_mag_rejected: 1,
+      xwalk_hip_mag_rejected: 1,
       synthesized_orb6_orphan_pairs: 1,
       synthesized_msc_inner_pairs: 1,
       blank_components_rescued: 1,
@@ -84,15 +85,7 @@ describe('assembleReferenceCatalogs', () => {
     expect(c.checks.map((check) => check.kind)).toEqual(['fail', 'fail', 'fail', 'fail', 'fail']);
   });
 
-  it('reports AT-HYG Gaia coverage outside its band', () => {
-    const sparse = assembleReferenceCatalogs(inputs({ athyg: [athygRow({ hip: 1 }), athygRow({ hip: 2, gaia: '22' })] }));
-    expect(stage1Report(sparse).at(-1)).toMatch(/^WARNING: AT-HYG gaia coverage 50\.0% outside/);
-    expect(stage1Report(c).some((line) => line.startsWith('WARNING'))).toBe(false);
-  });
-
-  it('reports an empty AT-HYG as coverage n/a, outside the band', () => {
-    const report = stage1Report(assembleReferenceCatalogs(inputs({ athyg: [] })));
-    expect(report).toContain('0 / 0 AT-HYG rows carry gaia (n/a)');
-    expect(report.at(-1)).toBe('WARNING: AT-HYG gaia coverage n/a outside [90.0%, 100.0%] — input drift suspected');
+  it('reports what the magnitude gate rejected', () => {
+    expect(stage1Report(c)).toContain('rejected 1 magnitude-inconsistent HIP cross-walk bindings (G - V > 1)');
   });
 });

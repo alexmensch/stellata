@@ -1,7 +1,7 @@
 # Catalogue cross-match — binary-system pipeline
 
 `build:binaries`: how WDS pairs cross-match against ORB6 + the membership
-manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
+manifest + CCDM + Hipparcos + HIP2 + Tycho-2 + Gaia (xmatches, NSS, 5p
 astrometry, the magnitude pull) + SIMBAD WDS cross-IDs + SIMBAD
 per-component spectra + Tokovinin's Multiple Star Catalog (MSC) +
 [El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide binaries to produce
@@ -15,8 +15,7 @@ stage's in its own subfolder's README.
 
 ## When to read this
 
-- You're refreshing external catalogues — Gaia DR4 landed, AT-HYG cut a
-  new release, B-J republished posteriors, SIMBAD updated sp_type
+- You're refreshing external catalogues — Gaia DR4 landed, B-J republished posteriors, SIMBAD updated sp_type
   bibcodes. See [Refreshing data when DR4 / new AT-HYG lands](/scripts/refresh/README.md#refreshing-data-when-dr4--new-at-hyg-lands).
 - You're adding a star to the Tier-A validation corpus
   (`scripts/catalog/validate/known-stars.tsv`).
@@ -270,7 +269,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
 `build/catalog-pair-ends.json` as hand-offs:
 
 1. **Binary-system pipeline** (`build-binaries.ts`). Reads WDS + ORB6 +
-   the membership manifest + AT-HYG + CCDM + HIP2 + Tycho-2 + Gaia
+   the membership manifest + CCDM + Hipparcos + HIP2 + Tycho-2 + Gaia
    (xmatches, NSS, 5p astrometry, the magnitude pull) + SIMBAD WDS
    cross-IDs + SIMBAD per-component spectra + the MSC + El-Badry 2021's
    wide binaries + the Bailer-Jones posteriors. Emits

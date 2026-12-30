@@ -322,9 +322,9 @@ component carries a source without a tier, and `gaia_resolve_rate`
 | `unresolved` | All strategies missed. The component still binds a HIP whenever any tier surfaced one — Stage 3's HIP2 long-baseline fallback can attach astrometry to a Gaia-source-less Sirius A or α Cen B from the bare HIP. |
 
 Before any tier runs, Stage 1's `buildIndices` applies a one-sided
-**magnitude-consistency gate** to every HIP-anchored Gaia binding —
-both Gaia's `hipparcos2_best_neighbour` xwalk rows and AT-HYG's own
-`gaia` cells (which ingest the same xwalk). The xwalk has no magnitude
+**magnitude-consistency gate** to every row of Gaia's
+`hipparcos2_best_neighbour` xwalk, against the V Hipparcos prints for
+the HIP (`HIP_PHOTOMETRY`). The xwalk has no magnitude
 check, so a HIP too saturated for a DR3 source best-matches whatever
 source IS nearby: the resolvable companion (Castor A → B's source) or
 a faint background star (α Cen B → a G=20.9 source). A bound source
@@ -332,11 +332,10 @@ with `G − V > 1.0` (`GAIA_BINDING_G_MINUS_V_REJECT_MAG`) cannot carry
 the light the HIP names — the physical ceiling is ~+0.1 for the bluest
 stars plus ~+0.75 of equal-blend headroom; red stars run G *brighter*
 so the gate never fires on them — and is unbound at the ingest
-boundary (AT-HYG cells scrubbed to `None`, xwalk rows dropped from
-`hip_to_gaia` / `src_to_hip`). The bare HIP survives for Stage 3's
+boundary (dropped from `hipToGaia` and `srcToHip`). The bare HIP survives for Stage 3's
 HIP2 fallback. Unverifiable bindings (no V, source outside the
-astrometry pull, no G) are trusted. Counted `xwalk_hip_mag_rejected` /
-`athyg_gaia_mag_rejected` in the Stage-7 snapshot.
+astrometry pull, no G) are trusted. Counted `xwalk_hip_mag_rejected` in the
+Stage-7 snapshot.
 
 After the cascade, `propagateWithinSystem` (same file) smears each
 letter binding across every WDS pair row in the same system that

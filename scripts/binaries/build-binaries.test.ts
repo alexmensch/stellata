@@ -112,7 +112,6 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(Object.isFrozen(c)).toBe(true);
     expect(Object.isFrozen(c.pairs)).toBe(true);
     expect(Object.isFrozen(c.pairs[0])).toBe(true);
-    expect(Object.isFrozen(c.athyg)).toBe(true);
     expect(Object.isFrozen(c.indices)).toBe(true);
   });
 
