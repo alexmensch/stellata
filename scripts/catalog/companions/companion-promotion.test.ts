@@ -90,9 +90,9 @@ function makeStar(overrides: Partial<Star> = {}): Star {
 }
 
 
-/** Complete Tier-1 element set — a renderable orbit. */
 const apartAu = (a: NamedStar, b: NamedStar): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * AU_PER_PC;
 
+/** Complete Tier-1 element set — a renderable orbit. */
 const ORBIT_ELEMENTS = {
   pDays: 680.168, tJd: 2446927.22, e: 0.227, aAU: 2.576,
   iRad: 1.46, omegaRad: 5.41, q: 0.5,
