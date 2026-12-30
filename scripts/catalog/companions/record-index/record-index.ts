@@ -91,20 +91,9 @@ export interface ComponentDesignation {
   inSystem: boolean;
 }
 
-/** A component letter is stated relative to the WDS ROOT, so the base it
- *  attaches to has to be the root's, not the cursor primary's — a cursor
- *  primary is routinely a component of a DIFFERENT root, and composing
- *  against it collides with that root's own letter.
- *
- *  A root may not borrow its identity from a star another root already owns.
- *  Refusing the anchor leaves those records on their own designations, which
- *  is what the gate means by a surviving collision being a data finding
- *  rather than a renderer concession (/docs/star-naming.md#8-parity--the-gate-on-any-naming-change).
- *
- *  The anchor is included with its own comp letter so "α Cen A" focuses it,
- *  and a record shared across pairs takes first-write-wins. */
 type AnchoredPair = ResolvedPair & { readonly own: { readonly primary: number; readonly secondary: number | null } };
 
+/** README.md#component-letter-search-designations */
 export function buildComponentDesignations(
   resolved: readonly ResolvedPair[],
   systemOf: SystemOf,
@@ -138,7 +127,7 @@ export function buildComponentDesignations(
   }
 
   const out = new Map<number, ComponentDesignation>();
-  // README.md#component-letter-search-designations: its own system's letter first, then a star's own letter before any compound naming it.
+  // Its own system's letter first, then a star's own letter before any compound naming it.
   for (const [inSystem, compounds] of [[true, false], [true, true], [false, false], [false, true]]) {
     const anchorOf = ({ wdsId, systemId }: ResolvedPair['pair']): { idx: number } | undefined => {
       const anchor = anchors.get(wdsId);
