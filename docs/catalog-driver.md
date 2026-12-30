@@ -87,7 +87,8 @@ Caveats verified at the gate:
   never a stored form.
 - **CNS5 beats hand-rolling Gliese**: modern, curated, carries
   GJ ↔ Gaia EDR3 (same source_id space as DR3) ↔ HIP directly, plus
-  component structure. V/70A (CNS3) is not ingested. **CNS5 is
+  component structure. V/70A (CNS3, `data/gliese/`) supplies values and
+  positions and attests GJ numbers; no star is admitted on it alone. **CNS5 is
   volume-limited to 25 pc**, which bounds it to ~62% of AT-HYG's `gl`
   labels (measured at ingest, 2026-07-28): 91% of the 1,126 misses lie
   beyond 25 pc (median 31 pc, p90 89 pc), in the Gliese-Jahreiß / NLTT
