@@ -606,11 +606,9 @@ upstream catalogue release:
   per-row source_id updates against the DR3↔DR4 cross-walk.
 - **AT-HYG point release** — drop the new
   `data/athyg/athyg_3X_classic_ids.csv` in, re-point its filename pin
-  (`ATHYG_CLASSIC_IDS` in `scripts/catalog/spine/athyg-classic-ids-source.ts`,
-  which `build:binaries` reads through too) and re-run
-  `pnpm run build:binaries`, its one build consumer
-  ([Consumed by](data/athyg/README.md#consumed-by) lists every reader).
-  `build:catalog` reads neither it nor the frozen spine.
+  (`ATHYG_CLASSIC_IDS` in `scripts/catalog/spine/athyg-classic-ids-source.ts`).
+  No build reads it ([Consumed by](data/athyg/README.md#consumed-by) lists
+  every reader).
 - **Bailer-Jones republication** — re-run `pnpm run refresh:bailer-jones`
   against the republished ESA table (`BAILER_JONES_TABLE.from` in
   `scripts/refresh/magnitude/deep-population-tables-pure.ts`),
