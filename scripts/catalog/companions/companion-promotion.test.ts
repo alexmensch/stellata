@@ -2339,6 +2339,26 @@ describe('promoteCompanions', () => {
     ];
   }
 
+  it('gives a pair outside the anchor\'s group no anchor: B is not placed, and C keeps its own name (02193-0259)', () => {
+    const at = (systemId: string, comp: string, over: Parameters<typeof multiplesRow>[0]) => multiplesRow({ systemId, comp, anchorComp: 'A', ...over });
+    const offset = (sepArcsec: number) => ({ kind: 'offset' as const, offset: { eastArcsec: sepArcsec, northArcsec: 0 } });
+    const rows = (bDistPc: number | null) => [
+      at('02193-0259-AH', 'A', { hip: 10826, orbitRole: 'primary', x_pc: 91.7, y_pc: 0, z_pc: 0, distPc: 91.7, astrometryVia: 'hip2_long_baseline', anchorOffset: { kind: 'origin' } }),
+      at('02193-0259-AH', 'H', { orbitRole: 'secondary', x_pc: 91.7, y_pc: 0, z_pc: 0, distPc: 91.7, astrometryVia: 'system_inherited', sepArcsec: 0.4, paDeg: 10, magSec: 11, anchorOffset: offset(0.4) }),
+      at('02193-0259-BC', 'B', { orbitRole: 'primary', distPc: bDistPc, astrometryVia: 'unresolved', magPri: 14, anchorOffset: offset(71.5) }),
+      at('02193-0259-BC', 'C', {
+        gaiaSourceId: '2493390452775179776', orbitRole: 'secondary', x_pc: 745, y_pc: 0.4, z_pc: 0, distPc: 745, absmag: -0.5, photometryVia: 'gaia_riello',
+        astrometryVia: 'gaia_5p', sepArcsec: 50.3, paDeg: 90, anchorOffset: offset(121.8),
+      }),
+    ];
+    const mira = makeStar({ hip: 10826, gaiaSourceId: null, printedName: 'Mira', absmag: 1.7, x: 91.7, y: 0, z: 0 });
+    const hd14411 = makeStar({ gaiaSourceId: '2493390452775179776', hd: 14411, printedName: '', absmag: -0.5, x: 745, y: 0.4, z: 0 });
+    const outside = promote(rows(null), [mira, hd14411], inputs());
+    expect([outside.codes['promotion.place.root-offset'], outside.newStars.filter((s) => s.syntheticId?.endsWith('-B')).length]).toEqual([0, 0]);
+    expect(outside.codes['promotion.desig-con.from-anchor']).toBe(0);
+    expect(promote(rows(91.7), [mira, hd14411], inputs()).codes['promotion.place.root-offset']).toBe(1);
+  });
+
   it('places a sub-pair secondary off its uncatalogued primary\'s own place, never off one lent it (Alsephina D)', () => {
     const alsephina: Star = makeStar({
       gaiaSourceId: null, hip: 42913,

@@ -47,6 +47,7 @@ import {
   type PromotedRow, type PromotionStats, type RecordRewrite, type RecuratedBrightness, type RowOutcome, type SizingPass, type SystemMotions,
 } from './promotion-outcome';
 import {
+  isInAnchorsGroup,
   measuredPlace, resolveEscapePosition, resolvePosition, type CompanionPlacement, type Unplaced,
 } from './placement/placement';
 import { SystemIndex, type PairCursor, type SystemAnchor } from './identity/system-index';
@@ -855,7 +856,7 @@ function walkCursors(
     const earlierMint = state.minted.ownOf(cursor.primary, primarySynthKey);
     let primaryCatalogIdx = earlierMint ?? index.findExistingPrimary(cursor.primary);
     const cursorRoot = wdsRootOf(cursor.primary.systemId);
-    const rootAnchor = index.rootAnchor(cursorRoot);
+    const rootAnchor = anchorOf(index, cursor.primary);
     if (
       earlierMint === null && primaryCatalogIdx !== null && standsOnAnother(cursor.primary, index.findOwn(cursor.primary)?.idx ?? null, rootAnchor)
       && /^[A-Z]$/.test(cursor.primary.comp) && !copiesOwnCompanion(cursor.primary, cursor.secondaries)
@@ -948,6 +949,12 @@ function walkCursors(
   return { promoted, slots, systemic, noLightAnchors };
 }
 
+/** The WDS root's anchor, for a row the system placement puts with it: placement/README.md#outside-the-anchors-group. */
+function anchorOf(index: SystemIndex, primary: MultiplesTsvRow): SystemAnchor | undefined {
+  const anchor = index.rootAnchor(wdsRootOf(primary.systemId));
+  return anchor !== undefined && isInAnchorsGroup(primary, anchor.primaryRow) ? anchor : undefined;
+}
+
 interface EscapeAnchor {
   primary: MultiplesTsvRow;
   system: SystemAnchor;
@@ -962,9 +969,7 @@ function escapeAnchorOf(
   // No own-identifier requirement: an id-less row mints an addressable
   // synth-<wds>-<comp> slot like any identifier-less secondary, and the gates
   // in promoteCursorPrimary are position and brightness rather than identity.
-  const wdsRoot = wdsRootOf(primary.systemId);
-  if (wdsRoot === null) return null;
-  const system = index.rootAnchor(wdsRoot);
+  const system = anchorOf(index, primary);
   if (!system) return null;
   if (system.primaryRow === primary) return null;  // would self-promote
   return { primary, system };

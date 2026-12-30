@@ -60,6 +60,17 @@ primary has only a lent place and whose own offset reaches no placed star
 (`promotion.dropped.no-measured-place`, which parks its SID: the star is real and
 returns once something measures it).
 
+### Outside the anchor's group
+
+A row with no distance, under an anchor whose row has one, is a component the
+system placement left out of the anchor's group and could place nowhere else
+([Groups](/scripts/binaries/placement/README.md#groups)): every pair tying it to
+the anchor was rejected. `isInAnchorsGroup` then gives it no anchor, so it is not
+offset from one, and neither it nor the companion it heads takes the anchor's
+name or motion. 02193-0259 C is HD 14411, 746 pc away behind Mira, and B has no
+measurement: AB and AC are rejected and BC is kept, so B is not placed and C
+stays the star it is.
+
 ### An independent fit
 
 Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its

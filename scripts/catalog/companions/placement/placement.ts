@@ -39,9 +39,16 @@ export interface ProjectionAnchor {
   z: number;
 }
 
+type PlacedOffsetRow = AnchorOffsetRow & Pick<MultiplesTsvRow, 'distPc'>;
+
+/** Whether the system placement puts a row's component with the system's anchor: README.md#outside-the-anchors-group. */
+export function isInAnchorsGroup(row: Pick<MultiplesTsvRow, 'distPc'>, anchorRow: Pick<MultiplesTsvRow, 'distPc'>): boolean {
+  return row.distPc !== null || anchorRow.distPc === null;
+}
+
 /** A placed star of the system and its row, whose Stage 6 offset re-bases another row's onto it. */
 export interface FrameStar {
-  row: AnchorOffsetRow;
+  row: PlacedOffsetRow;
   at: ProjectionAnchor;
 }
 
@@ -120,8 +127,8 @@ function projected(from: ProjectionAnchor, sepArcsec: number, paDeg: number, wit
   return place === null ? null : { ...place, witness };
 }
 
-function resolveFrameOffset(row: AnchorOffsetRow, frame: FrameStar | null): CompanionPlacement | 'beyond-tidal' | null {
-  const offset = frame === null ? null : rebasedAnchorOffset(row, frame.row);
+function resolveFrameOffset(row: PlacedOffsetRow, frame: FrameStar | null): CompanionPlacement | 'beyond-tidal' | null {
+  const offset = frame === null || !isInAnchorsGroup(row, frame.row) ? null : rebasedAnchorOffset(row, frame.row);
   return frame === null || offset === null ? null : projected(frame.at, offset.sepArcsec, offset.paDeg, 'root-offset');
 }
 
