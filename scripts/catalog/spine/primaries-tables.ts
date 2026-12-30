@@ -18,7 +18,7 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
-import { pairRuleTycs } from '../membership/merge-derivation/merge-derivation-pure';
+import { pairRuleTycs } from '../membership/merge-derivation/pair-rule/pair-rule-pure';
 import {
   addKeyed, glAliasesFromEdges,
   type BindingTables, type PrimaryTables, type WgsnKeys,

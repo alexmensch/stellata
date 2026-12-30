@@ -23,7 +23,7 @@ scripts/catalog/classic-ids/label-merge/
 
 `mergeClassicIdLabels` (`label-merge-pure.ts`) runs in **one place**, and one
 producer is what makes `label_flips.tsv` describe the labels it ships; the
-derived-only fills and moves after it are lineage rows
+derived-only fills, moves and GJ renumberings after it are lineage rows
 ([Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)).
 
 **The key is the DERIVED binding** ([The four sources, in precedence order](../../membership/binding/README.md#the-four-sources-in-precedence-order)).
@@ -185,7 +185,7 @@ proposal can re-expose a value its partner had proposed to vacate.
 **A HIP a pair disposition gives to an addition counts as held**
 (`hipsHeldElsewhere`), though no spine record carries it yet: admission hands
 it to the addition after this merge runs
-([Disposing a queued pair](../../membership/merge-derivation/README.md#disposing-a-queued-pair)).
+([Disposing a queued pair](../../membership/merge-derivation/pair-rule/README.md#disposing-a-queued-pair)).
 Without it the overlay re-adds the HIP to the record the disposition took it
 off — 36 Oph A, whose source's CNS5 row names HIP 84405.
 
@@ -227,7 +227,7 @@ V/50, and pins the move held.
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the spine's". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**6 rows**, in three shapes. The count is the `membership.label.override-spine.*`
+**2 rows**, in two shapes. The count is the `membership.label.override-spine.*`
 and `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
@@ -247,13 +247,9 @@ record's own. `../../membership/membership-manifest-gate.test.ts` asserts no
 manifest `gl` cell ends in punctuation, so a second such cell fails there
 rather than shipping.
 
-**Four are CNS5 renumberings no overlay entry reaches** (HIP 65109 → GJ 9441,
-HIP 69962 → GJ 9477, HIP 107522 → GJ 9753, HIP 102488 → GJ 9707A). The rule is the overlay's own,
-the one that renames ψ Ser's `Gl 596.1A` to `GJ 9527`: CNS5's number for the
-star wins. CNS5's row carries the record's HIP and no Gaia source, and the HIP
-walk has no row for it, so nothing keys the renumbered GJ onto the record's
-source; widening that route retires the four rows (`stellata-hooj.17.11.3.5`).
-Each keys its SID on its HIP, so the rename needs no same-as bridge.
+A CNS5 renumbering the overlay cannot key, its row carrying the record's HIP and
+no Gaia source, is no override: the merge derivation applies it after the merge
+([The GJ of a HIP](../../membership/merge-derivation/README.md#the-gj-of-a-hip)).
 
 An override is applied before the collision guard and before the extras
 partition, so a curated value neither suppresses nor aliases: it is what the

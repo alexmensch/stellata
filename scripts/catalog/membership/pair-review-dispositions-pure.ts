@@ -1,4 +1,4 @@
-// The pair-review dispositions' columns and reader. See merge-derivation/README.md#disposing-a-queued-pair.
+// The pair-review dispositions' columns and reader. See merge-derivation/pair-rule/README.md#disposing-a-queued-pair.
 
 import type { Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
@@ -7,7 +7,7 @@ import type { PrintedVLookups } from '../photometry/v-magnitude-pure';
 import type { WitnessVerdict } from './positional-witness/positional-witness-pure';
 
 export const PAIR_DISPOSITION_COLUMNS = ['hip', 'entries', 'keep_entry', 'basis', 'evidence'] as const;
-/** Meanings: merge-derivation/README.md#disposing-a-queued-pair. */
+/** Meanings: merge-derivation/pair-rule/README.md#disposing-a-queued-pair. */
 export const PAIR_DISPOSITION_BASES = ['tycho2_photometry', 'hip2_position', 'pair_component'] as const;
 export type PairDispositionBasis = (typeof PAIR_DISPOSITION_BASES)[number];
 
@@ -47,7 +47,7 @@ export interface PairWitnesses {
 const separationsOf = (verdict: WitnessVerdict): string =>
   verdict.separations.map((s) => `${s.tyc} ${s.separationArcsec.toFixed(2)}"`).join(', ');
 
-// see merge-derivation/README.md#disposing-a-queued-pair
+// see merge-derivation/pair-rule/README.md#disposing-a-queued-pair
 export function requireWitnessedKeeps(
   dispositions: ReadonlyMap<number, PairDisposition>,
   witnesses: PairWitnesses,

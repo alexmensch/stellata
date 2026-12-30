@@ -9,3 +9,13 @@ export const SIMBAD_WDS_XIDS = defineSource({
   hint: 'Run `pnpm run refresh:simbad-wds-xids`.',
   parse: (input) => columnTable({ file: input.file, hint: input.hint }, input.text()),
 });
+
+/** The HIPs SIMBAD letters WDS component A. */
+export function wdsPrimaryHips(): Set<number> {
+  const out = new Set<number>();
+  for (const row of SIMBAD_WDS_XIDS.read()(['component', 'hip'])) {
+    const hip = row.int('hip');
+    if (hip !== null && row.text('component') === 'A') out.add(hip);
+  }
+  return out;
+}

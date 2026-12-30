@@ -215,8 +215,8 @@ The property both rest on: **every departure from the spine's designation set
 is accounted for by an enumerated file**, never by a relaxed comparison. The
 classic-ID label layer moves designations off the spine's inherited cells by
 design ([§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia)), and `data/classic-ids/label_flips.tsv` — flips,
-additions, suppressions and dropped extras — with the derived-only fills and
-moves applied after the merge ([Settling a derived-only cell](../membership/merge-derivation/README.md#settling-a-derived-only-cell))
+additions, suppressions and dropped extras — with the derived-only fills, moves and GJ
+renumberings applied after the merge ([Settling a derived-only cell](../membership/merge-derivation/README.md#settling-a-derived-only-cell))
 is the COMPLETE enumeration of that delta. That is what keeps every SID preserved by construction, and a
 queue failing to list one departure fails the gate.
 

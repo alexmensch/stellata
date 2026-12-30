@@ -6,7 +6,7 @@ separation from it is tested against the source's tolerance. One helper for
 both settling surfaces — the unlinked GJ cells of
 `data/membership/merge-divergence.tsv`, which the merge derivation settles
 with it, and the pair rule, whose first step it is
-([Connected is not unique](../merge-derivation/README.md#connected-is-not-unique--the-pair-rule))
+([Connected is not unique](../merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule))
 — and, through the same Hipparcos tolerance, whether a HIP's position names
 one Gaia source: the binding derivation's identity witness
 ([A source against its HIP](#a-source-against-its-hip)) — and which HIPs

@@ -34,7 +34,7 @@ pair's entries
 
 A row is also kept when its `hip` names a manifest HIP. Tycho-2 gives one HIP
 to both entries of a resolved pair, and the pair rule
-([The pair rule](/scripts/catalog/membership/merge-derivation/README.md#connected-is-not-unique--the-pair-rule))
+([The pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule))
 finds a pair only when both entries' rows are in the table. A move leaves the
 manifest naming one entry, so a TYC-keyed request alone would drop the other
 on the next pull, and the rule would no longer see the pair it moved. The

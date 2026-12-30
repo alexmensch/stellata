@@ -16,14 +16,16 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
-  type PairDecision,
+  derivedLabelEdits, derivedOnlyDivergences, disposedRefs, labelLinksFrom, type LabelEdit, mergeDivergences, renumberedDivergences, shippedHolders,
 } from './merge-derivation/merge-derivation-pure';
+import {
+  hipsForAdditions, pairLinksFrom, pairRuleTycs, requestedTycHds, settlePairRule, type PairDecision,
+} from './merge-derivation/pair-rule/pair-rule-pure';
 import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
-import type { DiffersDispositions } from './merge-derivation/differs-dispositions-pure';
+import type { CellDispositions } from './merge-derivation/cell-dispositions-pure';
 import { requireWitnessedKeeps, type PairDisposition } from './pair-review-dispositions-pure';
 import type { MagnitudeTermSelection } from './magnitude-term/magnitude-term-pure';
 import {
@@ -69,12 +71,12 @@ export interface MembershipInput {
   /** The committed corrections to AT-HYG's merge decisions
    *  (spine-corrections/README.md). */
   corrections: readonly SpineCorrectionRow[];
-  /** SIMBAD's TYC→HD pull, which can refuse a pair move (merge-derivation/README.md#applying-the-pair-rule). */
+  /** SIMBAD's TYC→HD pull, which can refuse a pair move (merge-derivation/pair-rule/README.md#applying-the-pair-rule). */
   simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
-  /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/README.md#disposing-a-queued-pair). */
+  /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/pair-rule/README.md#disposing-a-queued-pair). */
   pairDispositions: ReadonlyMap<number, PairDisposition>;
-  /** The committed dispositions of the queued differs cells (merge-derivation/README.md#disposing-a-queued-differs-cell). */
-  differsDispositions: DiffersDispositions;
+  /** The committed dispositions of the queued cells (merge-derivation/README.md#disposing-a-queued-cell). */
+  cellDispositions: CellDispositions;
   /** `magnitude-term/README.md#the-union-dedupes-on-the-derived-binding`. */
   magnitudeTerm: MagnitudeTermSelection | null;
   /** Whether the pulled astrometry gives this source a parallax — what decides
@@ -108,6 +110,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const correctedSpine = applySpineCorrections(input.spine, corrections);
   const { corrected, keptSpineIndex, folds } = correctedSpine;
   const pairLinks = pairLinksFrom(tables);
+  const labelLinks = labelLinksFrom(tables, pairLinks.links);
   requireWitnessedKeeps(input.pairDispositions, {
     printedHipV: evidence.printedV.printed_hip,
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
@@ -128,7 +131,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
   ) => spineSide({
     kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
-    closePair: { witnesses: closePairWitnesses, hdHr: pairLinks.hdHr },
+    closePair: { witnesses: closePairWitnesses, hdHr: labelLinks.hdHr },
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
     hipsForAdditions: hipsForAdditions(decided),
   });
@@ -146,17 +149,21 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const keptKeys = spineKeys(kept);
   const mergeLinks = {
     ...pairLinks,
+    ...labelLinks,
     holders: shippedHolders(merged.rows),
     closePairWitnesses,
-    differsDispositions: input.differsDispositions,
+    cellDispositions: input.cellDispositions,
+    overrides: input.overrides,
     positional: {
       v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
     },
   };
-  const derivedOnly = kept.map((row, i) => derivedOnlyDivergences(row, merged.rows[i], mergeLinks));
+  const editing = kept.map((row, i) => [
+    ...derivedOnlyDivergences(row, merged.rows[i], mergeLinks), ...renumberedDivergences(row, merged.rows[i], mergeLinks),
+  ]);
   const edits = derivedLabelEdits(
-    derivedOnly.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
+    editing.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
   );
   for (const i of [...decided.keys(), ...received]) {
     if (edits.has(keyOf(i))) {
@@ -165,11 +172,9 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);
   const divergences = kept.map((row, i) => mergeDivergences(
-    row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
+    row, spine.rows[i], editing[i], edits.get(keyOf(i)) ?? [], mergeLinks, decided.get(i), received.has(i),
   ));
-  input.differsDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => divergences[i].flatMap(
-    (d) => (d.kind === 'differs' && 'disposed' in d.verdict ? [{ tyc, cell: d.link.to, from: d.link.from }] : []),
-  )));
+  input.cellDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => disposedRefs(tyc, divergences[i])));
   const merge: KeyedOutcome[] = divergences.flatMap((ds, i) => ds.map(
     (divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } }),
   ));

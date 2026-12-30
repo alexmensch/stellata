@@ -130,7 +130,7 @@ scripts/catalog/classic-ids/
   parity-ledger.test.ts           The swap parity ledger's committed gates:
                                   route-disagreement review join, the
                                   canonical-key audit of the label delta and
-                                  the derived-only moves against the SID
+                                  the later label removals against the SID
                                   ledger + bridges, and the
                                   V/50 HD-less out-of-scope pin
                                   (../spine/README.md#the-swap-parity-ledger).
@@ -223,7 +223,7 @@ is a pass either way and only one of the causes is fixable:
 
 `gateableVia` partitions the rows the gate could weigh by which tier supplied
 their V — **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count --> · tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count --> · gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,053<!-- /count -->** — and
-`gateSkippedNoPrintedV` is what is left: **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,738<!-- /count -->** rows no printed tier reaches
+`gateSkippedNoPrintedV` is what is left: **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count -->** rows no printed tier reaches
 at all, whether or not the sibling arm then refused them, so the partition
 always sums to the rows weighed. None of them carries a HIP, so that arm has
 nothing to key on there today. The request reads the same join and the same
