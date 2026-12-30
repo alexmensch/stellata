@@ -30,8 +30,8 @@ export function selectInKeyOrder(table: Table, columns: readonly string[], by: r
 }
 
 export function openTables<const Ts extends Tables>(path: string, tables: Ts): OpenTables<Ts> {
-  const db = openReadOnly(path);
   const codecs = new Map<string, RowCodec<Table>>(Object.entries(tables).map(([name, t]) => [name, rowCodec(t)]));
+  const db = openReadOnly(path);
   const finds = new Map<string, StatementSync>();
 
   const select = (name: string, by: readonly string[]): StatementSync =>
