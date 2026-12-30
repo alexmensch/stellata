@@ -13,7 +13,7 @@ here are the published schema's
 | Field | Verdict |
 | --- | --- |
 | magic, version, count, `nameTableOffset`, `nameTableLength`, reserved bytes 20–31 | wire |
-| name table | wire — the display names, composed per stellata-hhaw.62.37 |
+| name table | wire — the display names at the approved-name tiers, composed by the exporter |
 | manifest `chunkBytes`, `totalBytes` | wire — transport chunking |
 | manifest `sidSuccessors` | data — `objects.successor_sid` |
 | record order (apparent V from Sol at J2016.0, brightest first) | wire — the exporter computes the key from `absmag`, `av_sol_j2016` and the position (`apparentVFromSol`); no-light records sort last, keyless |
@@ -77,8 +77,14 @@ are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
 | Key | Verdict |
 | --- | --- |
 | `i` | wire — record index |
-| `p` | wire — the composed display name (stellata-hhaw.62.37) |
-| `b`, `bx`, `bc`, `f`, `gd`, `gh`, `dc`, `g`, `hip`, `hd`, `hr`, `hda`, `hra`, `gl`, `al`, `cl` | data — identifiers, their structure stellata-hhaw.62.37's |
+| `p` | wire — the composed display name, approved-name tiers only |
+| `b`, `bx`, `bc` | data — the `bayer` row's `value`, `bayer_sup`, `component` |
+| `f`; `gd`, `gh` | data — the `flamsteed` row; the `gould` row's `value`, `gould_half` |
+| `dc` | data — `designation_constellation`; one per record, and its absence where it equals `c`, are wire |
+| `g`, `hip`, `hd`, `hr`, `gl` | data — the `gcvs`, `hip`, `hd`, `hr`, `gl` rows; which of several HD or HR numbers is this one, the lowest, is wire |
+| `hda`, `hra` | data — the object's other `hd` / `hr` rows |
+| `al` | data — the `alias` rows and the `iau_name` rows the composer passes over; a Flamsteed number spelled out because `dc` holds another constellation is wire |
+| `cl` | data — the `wds_component` row |
 | `c` | data — `constellation_sol_j2016` (a copy of byte 34) |
 | `s` | data — `spectral_text` |
 | `cp` | data — a `component-of` relation |

@@ -37,6 +37,7 @@ they exist they are the authority and this file describes them.
   `radius_rsun` and `radius_clamp`, a source tag over its value
   (`velocity_source` over the `vt_sol_j2016_*` columns); on
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
+  `identifiers`, `namespace` over the designation-structure columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
@@ -233,15 +234,44 @@ its one detail row, and gains columns when a generator finalises a value.
 | --- | --- | --- |
 | `sid` | integer | |
 | `namespace` | text | `hip`, `hd`, `hr`, `gl`, `gaia_dr3`, `tyc`, `synth`, `iau_name`, `eponym`, `printed_name`, `bayer`, `flamsteed`, `gould`, `gcvs`, `wds_component`, `alias`, `sol`, `lg`, `cloud`, `shell` |
-| `value` | text | |
-| `source` | tag | the catalogue the designation comes from; its value list is stellata-hhaw.62.37's |
+| `value` | text | the designation in canonical form ([Canonical designation forms](/docs/star-naming.md#4-canonical-designation-forms)): a Bayer letter's glyph, a Flamsteed or Gould number alone, never a composed label |
+| `source` | tag | what stated that the object carries the designation; see below |
+| `bayer_sup` | integer `NULL` | on `bayer`: the superscript, NULL when the letter has none |
+| `component` | text `NULL` | on `bayer`: the component letter the authority attributes the designation to; NULL where it states none, and where WDS gives that letter to another star of the system |
+| `gould_half` | `Cap` \| `Cau` `NULL` | on `gould`: Serpens' halves, numbered separately |
+| `designation_constellation` | IAU abbreviation `NULL` | on `bayer`, `flamsteed` and `gould`, never NULL there: the constellation this designation is named for, which need not be the one the star lies in |
+| `designation_constellation_source` | tag `NULL` | beside it: `wgsn`, `iv27a`, `simbad`, `gcvs`, or `anchor` for a companion that takes its system anchor's |
 
-Lookup is by `(namespace, value)`, which is not unique: HD numbered both
+The primary key is `(sid, namespace, value)`. Lookup is by
+`(namespace, value)`, which is not unique: HD numbered both
 members of many close pairs. Every object in every state keeps its rows.
-The authority, tier and rank columns, the structure of a constellation-
-relative designation (Bayer glyph, superscript, attributed component,
-designation constellation) and whether one chosen name is published are
-stellata-hhaw.62.37's.
+
+**The table states no preference** (owner, A1 and E1, 2026-12-30): no chosen
+display name, and nothing marking one of an object's entries over another. A
+consumer composes a label from these rows and the `component-of` relation;
+every choice among them is the viewer's composer's
+([The catalogue boundary](/docs/star-naming.md#10-the-catalogue-boundary)).
+An object can hold several rows in one namespace: both HD numbers of an
+unresolved pair
+([An alias stops at the blend](/scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend)),
+or two names the authority approved (`Unurgunite` and `Nganurganity`). A
+spelling the authority prints as an alternate (`Yunu` in `Yunü (Yunu)`) is an
+`alias` row under `wgsn`. Which object a designation belongs to is settled
+before the row exists, by the catalogue's evidence rules, and is lineage.
+
+**Each constellation-relative row carries its own constellation**, so a
+Flamsteed number named for another constellation than the star's Bayer letter
+(16 Lyn, also ψ¹⁰ Aur) is an ordinary `flamsteed` row. The wire's single `dc`
+and the alias it forces are the exporter's.
+
+**`source` values**: `i239`, `iv25`, `v50`, `cns5`, `v70a`, `iv27a`,
+`tycho2`, `gaia-dr3`, `gcvs`, `wds`, `wgsn`, `simbad`; the curated tables
+`eponyms`, `name-drops` and `name-overrides`; `sid-registry` for a key the
+registry mints (`synth`, `sol`, `lg`, `cloud`, `shell`); `curated` for Sol's
+name. A cloud's or galaxy's `name` and `aliases` are `printed_name` and
+`alias` rows under its own `source` value. A curated override
+([Curation seam](/docs/star-naming.md#7-curation-seam)) is an `iau_name` row
+under `name-overrides`, the source the composer's override tier reads.
 
 ## `relations`
 
@@ -291,7 +321,7 @@ every package, which stays at the root through stellata-hhaw.51.
 | Folder | Destination |
 | --- | --- |
 | `record/` | per export group: the column vocabularies (`CATALOG_SCENE_EPOCH`, `DIST_VIA_VALUES`, the `VAR_TYPE_*` names, `MULTIPLICITY_*`) → interface, each as its column's enum; the curated Sol constants (`SOL_PROPER_NAME`, `SOL_*_V_MAGNITUDE`) → catalogue; the layout, codes, sentinels, chunk plan and `SearchEntry` → viewer |
-| `naming/` | viewer — the composer (stellata-hhaw.62.37) |
+| `naming/` | viewer — the composer, the designation list and the search corpus; `greek-forms.ts` → astro-core, read by the catalogue's normalisers too |
 | `spectral/` | catalogue — the MK parser and radius chain; `spectral-record-bytes.ts` and the shader's `LUM_CLASS_*` byte codes are viewer wire. The focus card's `classifyFromSimbad` / `tempKelvin` imports leave with stellata-hhaw.62.29 and .30 |
 | `binaries/`, `boundaries/`, `clouds/`, `local-group/`, `public-artifacts/` | viewer |
 | `ephemerides/`, `probes/` | viewer |

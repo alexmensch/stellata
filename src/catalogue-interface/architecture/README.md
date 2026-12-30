@@ -204,7 +204,8 @@ under major 0 it opens its own exact version only.
 | the list of kinds | the interface's declarations entry | the SID registry imports it; a detail table names the kinds it holds |
 | the published store's file name | the interface's declarations entry | `build:store` and every exporter declare the file from it, which is what orders them; the step table's outputs rule admits the interface tree |
 | a part's file name | the catalogue | read by assembly alone |
-| which identifiers name an object, and their authority | the catalogue | the viewer composes a label from them |
+| which designations an object carries, their structure and source | the catalogue | the viewer composes a label from them |
+| which designation displays, which of several in one namespace is preferred, and the order a list reads in | the viewer's composer | never stored |
 | which relations exist between objects | the catalogue's resolved pairs | an exporter packs what it reads |
 | the order SIDs are minted in | a key the catalogue owns | independent of any draw order |
 | record order, chunking, quantisation, flag bits | the viewer's exporter | never read by a generator as a fact |
@@ -232,9 +233,12 @@ splits along it:
 - **Runtime pairs.** Which relations exist, which is the parent, and which
   duplicate is dropped are catalogue judgements with lineage. The
   `binaries.bin` exporter decides nothing about relations.
-- **Naming.** The catalogue owns identifiers and naming authority: which
-  designations an object has and how each ranks. Choosing and composing the
-  displayed label is the viewer's.
+- **Naming.** The catalogue owns which designations an object has, how each
+  is structured and what stated it, and its lineage stops there. Choosing,
+  ordering and composing what is displayed is the viewer's, as is the search
+  corpus. The composer's call leaves the generator after the switch and
+  directly before the old path is deleted
+  ([The catalogue boundary](/docs/star-naming.md#10-the-catalogue-boundary)).
 - **Overlap.** The catalogue's gate measures at stored precision, where a
   hit means one object counted twice or a wrong distance or radius. The
   viewer's packing check measures the float32 positions it ships, where a hit

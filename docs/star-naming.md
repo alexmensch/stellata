@@ -408,3 +408,52 @@ identity line, or an invention, and belongs only in the alias index); a
 guard that strips a component letter a composed base doubled — the base is
 the ROOT anchor's designation and the canonical comp encodes the full path
 from the root, so nothing doubles.
+
+## 10. The catalogue boundary
+
+How naming divides once the catalogue ends in the store
+([architecture](/src/catalogue-interface/architecture/README.md#boundary-stages);
+owner, 2026-12-30). Until the switchover, the sections above describe where
+the code runs.
+
+**The catalogue publishes designations and no preference among them.** Each
+is a structured row with its source
+([`identifiers`](/src/catalogue-interface/schema/README.md#identifiers)).
+Each choice has one owner:
+
+| Choice | Owner | Rule |
+|---|---|---|
+| which object a designation belongs to | the catalogue, with lineage | the evidence rules of [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) and the label merge |
+| which of an object's several entries in one namespace is preferred | the composer | approved names: the shortest; HD and HR: the lowest number |
+| which namespace displays, and the order a list reads in | the composer | below |
+
+**The viewer has two orders.** The label takes the first hit of
+[§ 3](#3-the-ladder). The focus card lists every designation the star carries
+(`starDesignations`): name, Bayer, Flamsteed, Gould, GCVS, HR, HD, HIP,
+Gliese, Gaia DR3, with several HD or HR numbers in numeric order. They differ
+in two places: the label takes HIP before HD before HR, and a Flamsteed
+number before a Latin Bayer letter. Both are Stellata's convention; no
+authority ranks one catalogue's designation over another's.
+
+**Naming lineage keeps the decisions about designations**: the constellation
+one is named for (`dc.*`), the component the authority attributes it to
+(`letter.stated`, keyed on the attribution rather than on a label showing it)
+and a letter yielded to WDS (`letter.yielded-to-wds`). The `name.*` codes,
+`letter.sibling-owns` and `letter.borrowed` describe a label, so they leave
+with the composer. A label is a pure function of the stored rows, so a viewer
+command reruns the composer to say why one star reads as it does: the winning
+tier, the tiers it beat, the borrowing rule and anchor, and the letter's
+source. It lands before those codes go. The parity ledger, the duplicate list
+([§ 8](#8-parity--the-gate-on-any-naming-change)) and the per-tier counts
+become the viewer's.
+
+**Each exporter decides how to build what its consumer needs.** The search
+index's exporter writes the structured designations, and the browser composes
+labels and the search corpus from them. Composing either in the exporter
+instead is a change to that artefact alone, open once the switchover no
+longer holds it byte-identical.
+
+**The composer leaves the generator between the switchover and the deletion
+of the old path, directly before the deletion**: earlier edits code the
+deletion removes, and after it the catalogue may import no viewer code. Until
+then one copy of the composer serves both paths.
