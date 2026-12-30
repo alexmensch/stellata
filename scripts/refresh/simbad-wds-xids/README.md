@@ -41,7 +41,7 @@ changed override stales the record.
 ## The run
 
 1. **Ident lookup.** Each component's ident against SIMBAD's `ident` table,
-   `SIMBAD_BATCH_SIZE` per query. An ident SIMBAD answers under two objects
+   `IDENT_LOOKUP_BATCH_SIZE` per query. An ident SIMBAD answers under two objects
    fails the pull: an id names one object. SIMBAD matches ids case-folded,
    so asking `…Ab` can answer the stored `…AB`: an answer naming an asked
    component only case-folded (`simbadMatchKey`) names another component,

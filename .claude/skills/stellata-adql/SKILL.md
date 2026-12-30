@@ -91,6 +91,8 @@ oid` works) even where the same alias is required elsewhere in the query.
 not. SIMBAD's long-format `flux` table carries bibcodes and `allfluxes` does
 not — which is a policy constraint here, not just a schema one
 ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
+`id IN (…)` by text on `ident` times out on Harvard (504 at 60 s) at far fewer
+ids than an oid query takes: [the measured sizes](/scripts/refresh/simbad/README.md#an-id-lookup-asks-fewer-ids-than-an-oid-query).
 
 ### VizieR
 
