@@ -126,7 +126,7 @@ reads the first; Stage 4 sizes an orbit and Stage 6 draws on the second.
 - **A mean of several is inverted.** No published posterior treats an average,
   so a weak one keeps the bias of 1/parallax.
 
-Of <!-- count:build-binaries/system-placement.placed -->12,909<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
+Of <!-- count:build-binaries/system-placement.placed -->12,917<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
 distance (2026-12-28); the inversion would put 411 of them over 1 % off, 58
 over 10 %. A Gaia parallax with no posterior on file stops the build, naming
 the source: the pull covers every source this step reads.

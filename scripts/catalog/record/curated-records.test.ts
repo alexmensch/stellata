@@ -17,7 +17,7 @@ describe('CURATED_RECORDS', () => {
     expect(CURATED_RECORDS(row({ proper: 'Sol' }))).toMatchObject({
       placement: { absoluteVMagnitude: SOL_ABSOLUTE_V_MAGNITUDE },
       vMagnitude: SOL_APPARENT_V_MAGNITUDE,
-      direction: { velVia: 'zero', srcPmraMasyr: null, srcPmdecMasyr: null },
+      direction: { velVia: 'zero', position: { motion: null } },
       spectral: { spectDisplay: 'G2V', info: { kind: 'mk' } },
     });
     expect(CURATED_RECORDS(row({ proper: 'Sirius', hip: '32349' }))).toBeNull();

@@ -199,7 +199,7 @@ never a membership decision — so the walk throws, naming the row.
    printed HIP photometry lit, for which SIMBAD resolves no object at all, so
    the coordinate tier has nothing to serve it either. Every other row of that
    shape reaches SIMBAD coordinates ([The values pull](/data/simbad/README.md#the-values-pull)).
-3. **Proper-motion rescue** (`resolvePmRescue`), where the direction tier
+3. **Proper-motion rescue** (`resolveProperMotion`), where the direction tier
    states a position but no motion. See [Space-motion velocity](../distance/README.md#space-motion-velocity).
 4. **Distance overrides**, in order, each superseding the last on the rows it
    claims. `dist = 1000/plx` from step 0, then
@@ -214,7 +214,7 @@ never a membership decision — so the walk throws, naming the row.
 5. **`MAX_DIST_PC = 50_000` bounded-scope cutoff** (`stars-parse.ts`). A
    row still beyond LMC depth after every override **fails the walk**.
 6. **absmag** — astro-core's `absoluteMagnitude` on step 1's V and the distance
-   the whole override stack settled; **position** — `directionOnPm` advances
+   the whole override stack settled; **position** — `positionOnMotion` advances
    the step-2 solution to the scene epoch on the motion the row ends up
    carrying, and `xyz = direction × distance` in float64; then **velocity**
    assembly ([Space-motion velocity](../distance/README.md#space-motion-velocity)).

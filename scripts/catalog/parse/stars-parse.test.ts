@@ -108,7 +108,6 @@ function tycho2Sources(
     cns5: new Map(),
     tycho2: new Map(rows.map((r) => [r.tyc, tycho2Row(r.tyc, {
       raDeg: r.raDeg, decDeg: r.decDeg,
-      epoch: CATALOG_SCENE_EPOCH,
       pmRaMasyr: 0, pmDecMasyr: 0,
       btMag: r.vMag, vtMag: r.vMag,
     })])),
@@ -536,7 +535,6 @@ describe('readStars PM rescue', () => {
       nss: new Map(),
       cns5: new Map(),
       tycho2: new Map([[RESCUE_TYC, tycho2Row(RESCUE_TYC, {
-        epoch: CATALOG_SCENE_EPOCH,
         pmRaMasyr: pm.pmRaMasyr, pmDecMasyr: pm.pmDecMasyr,
         btMag: 10, vtMag: 10,
       })]]),
@@ -695,10 +693,8 @@ describe('readStars advances the position on a rescued PM', () => {
         nss: new Map(),
         cns5: new Map(),
         tycho2: new Map([[NO_MEAN_TYC, tycho2Row(NO_MEAN_TYC, {
-          raDeg: OBSERVED_RA, decDeg: OBSERVED_DEC,
-          epoch: TYCHO2_ICRS_EPOCH,
+          raDeg: OBSERVED_RA, decDeg: OBSERVED_DEC, mean: null,
           btMag: 10.0, vtMag: 10.0,
-          fromIcrs: true,
         })]]),
       },
     },
@@ -713,7 +709,7 @@ describe('readStars advances the position on a rescued PM', () => {
   });
 
   it('ships the advanced place, 2.337″ off the unpropagated observed cell', () => {
-    // The assertion with teeth: drop the directionOnPm call in stars-parse and
+    // The assertion with teeth: drop the positionOnMotion call in stars-parse and
     // the record lands on the raw observed cell, which is what the second
     // expectation measures the distance to. 24.75 yr of this star's motion,
     // since a row with no mean solution states its position at J1991.25.

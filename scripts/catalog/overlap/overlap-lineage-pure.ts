@@ -9,7 +9,7 @@ import type { Sorted } from '../record/record-phase';
 export const OVERLAP_LINEAGE_BUDGET = { gzipBytes: 2_000, writeMs: 1_000 };
 
 export const OVERLAP_CODES = stageCodes(OVERLAP_LINEAGE.stage, {
-  inside: outcomeCode('A record drawn inside another at the positions the catalogue ships, no orbit chain holding them apart; params name the other record.'),
+  inside: outcomeCode('2026-11-15', 'A record drawn inside another at the positions the catalogue ships, no orbit chain holding them apart; params name the other record.'),
 });
 
 export type OverlapCounts = StageCounts<typeof OVERLAP_CODES>;

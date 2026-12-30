@@ -3,14 +3,14 @@ import { calibrateGaiaRow } from '../../catalog/distance/gaia-calibration/calibr
 import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import { wdsPair } from '../../wds/wds-fixture';
 import type { WdsPair } from '../../wds/wds-pure';
-import { measured } from '../astrometry/astrometry-fixture';
+import { measured, type LoosePosition } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import { evidence, gaiaRow, plx, sixtyOneCyg, type Case } from './evidence-fixture';
 import { RADIAL_SEPARATION_SIGMA } from './separation-pure';
 import { DISAGREE_TAGS, disagreementOf, judgePair, OPTICAL_REJECT_VIA, tagOf, WITNESSES } from './witnesses-pure';
 
 const classify = (c: Case = {}) => tagOf(judgePair(evidence(c)).decider);
-const fastMoving = (over: Partial<MeasuredAstrometry> = {}): MeasuredAstrometry => measured({ pmraMasyr: 4100, pmdecMasyr: -3200, ...over });
+const fastMoving = (over: Partial<MeasuredAstrometry> & LoosePosition = {}): MeasuredAstrometry => measured({ pmraMasyr: 4100, pmdecMasyr: -3200, ...over });
 
 describe('judgePair: curated rejection', () => {
   it('rejects a listed pair before any other witness, a WDS physical flag and an orbit included', () => {

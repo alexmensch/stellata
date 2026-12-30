@@ -295,9 +295,9 @@ describe('resolveViaPosition', () => {
     expect(r.primary.gaia?.origin).toEqual(OWN);
   });
 
-  it('tags a star whose position states no proper motion position_nopm', () => {
+  it('tags a star held where it was measured position_nopm', () => {
     const pair = pairAt({ components: 'AB', ra: 100, dec: 0 });
-    const { pairs: [r] } = position([decomposed(pair, { primary: {} })], [starAt({ ra: 100, dec: 0, gaia: '7', hasPm: false })]);
+    const { pairs: [r] } = position([decomposed(pair, { primary: {} })], [starAt({ ra: 100, dec: 0, gaia: '7', placedBy: 'held_where_measured' })]);
     expect(ids(r.primary)).toMatchObject({ resolveVia: 'position_nopm', gaiaSourceId: '7' });
   });
 

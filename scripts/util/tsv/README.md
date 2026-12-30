@@ -99,6 +99,8 @@ the target that rebuilds or re-pulls the file.
   `compareSourceIds` is the one order over them: absent
   first, then by `BigInt` value.
   `oneOf(column, values)` returns the cell typed to a closed set or throws.
+  `date` and `requiredDate` return an `IsoDate`, refusing a day the calendar
+  does not hold.
 - **A declared table several readers share** returns a `ColumnTable` from its
   parse (`columnTable(format, text)`): the declaration owns the format
   (`csv`, `comments`), each reader names its own columns and keeps its own

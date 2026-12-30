@@ -23,7 +23,7 @@ and asks the verdict.
 A fresh worktree is seeded with the main checkout's last `build/lineage/`
 (`.worktreeinclude`), which may come from an older commit. So each stage
 writes a header beside its files, `<stage>.header.json`, recording the
-build version, the commit, **the input map the stage read** — path → hash,
+commit, **the input map the stage read** — path → hash,
 the runner's pre-run map handed to the step (`stepInputHashes`,
 `../../../util/step-input-hashes.ts`), in the build stamp's shape — and the
 sha1 of each stage file it was written with. A header per stage is what lets

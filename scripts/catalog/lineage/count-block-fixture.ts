@@ -14,7 +14,7 @@ export function seededCodeCheck(codes: StageCodes<string>, lines: readonly Linea
     [codes.stage], [{ stage: codes.stage, block: { kind: 'counted', counts } }],
   );
   const committed = snapshot(foldStageLines(codes, lines));
-  const seeded = stageCodes(codes.stage, { ...codes.declarations, [SEEDED_BRANCH]: outcomeCode('A new rule.') });
+  const seeded = stageCodes(codes.stage, { ...codes.declarations, [SEEDED_BRANCH]: outcomeCode('2026-01-01', 'A new rule.') });
   const built = snapshot(foldStageLines(seeded, lines));
   return {
     drift: compareCountSnapshot<object>(committed, built),

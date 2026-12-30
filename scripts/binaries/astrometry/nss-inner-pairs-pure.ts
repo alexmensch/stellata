@@ -113,7 +113,7 @@ export function synthesizeNssInnerPairs(
     }
     foundingSystem.set(sourceId, c.wdsId);
     const pair = subResolutionPair(
-      nss.origin, c.wdsId, SYNTH_NSS_DISCOVERER, `${a},${b}`, measured === null ? null : { raDeg: measured.raDeg, decDeg: measured.decDeg },
+      nss.origin, c.wdsId, SYNTH_NSS_DISCOVERER, `${a},${b}`, measured === null ? null : { raDeg: measured.position.raDeg, decDeg: measured.position.decDeg },
     );
     const fromCarrier = inheritedFrom(c.component, 'parent');
     const child = (component: string, isPrimary: boolean): ResolvedComponent => ({

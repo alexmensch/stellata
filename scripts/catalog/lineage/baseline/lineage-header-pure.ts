@@ -5,8 +5,6 @@ import type { HashesAt } from '../../../util/input-hashes-at';
 
 export interface StageHeader {
   readonly stage: string;
-  /** The release the build stands on (`releaseAt()`): the build version the README keeps off every row. */
-  readonly version: string;
   readonly commit: string;
   /** What the stage read: the runner's pre-run input map, path → hash. */
   readonly inputs: FileHashes;
@@ -27,7 +25,7 @@ const isHashMap = (value: unknown, allowNull: boolean): boolean =>
 
 export function parseHeader(text: string, file: string): StageHeader {
   const h = JSON.parse(text) as Partial<StageHeader>;
-  const strings = ['stage', 'version', 'commit'] as const;
+  const strings = ['stage', 'commit'] as const;
   for (const field of strings) {
     if (typeof h[field] !== 'string' || h[field] === '') throw new Error(`${file}: header has no ${field}`);
   }

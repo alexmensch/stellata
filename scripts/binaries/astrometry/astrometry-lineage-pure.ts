@@ -71,28 +71,38 @@ const ID_PARAMS = { gaia: optional(textParam()), hip: optional(textParam()), ath
 const INFLATED_PARAMS = { ...ID_PARAMS, factor: decimalParam(PARAM_DECIMALS) };
 
 export const ASTROMETRY_CODES = stageCodes(ASTROMETRY_LINEAGE.stage, {
-  ...taggedCodes('route.', MEASURED_VIA, (via) => withParams(outcomeCode(ROUTE_DESCRIPTIONS[via]), ID_PARAMS)),
-  'route.unresolved.nothing-bound': outcomeCode('No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
-  'route.unresolved.identifier-bound': outcomeCode('No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
-  ...taggedCodes('parallax.', PARALLAX_VIA, (via) => withParams(outcomeCode(PARALLAX_DESCRIPTIONS[via]), ID_PARAMS)),
-  ...taggedCodes('parallax.refused.', PARALLAX_REFUSAL_REASONS, (r) => withParams(
-    refusalCode(PARALLAX_REFUSAL_DESCRIPTIONS[r]), { ...ID_PARAMS, tier: enumParam(PARALLAX_TIERS) },
+  ...taggedCodes('route.', MEASURED_VIA, {
+    gaia_nss_systemic: '2026-11-16', hip2_long_baseline: '2026-11-16', gaia_5p: '2026-11-16', gaia_2p: '2026-12-28', tycho2: '2026-12-28',
+    cns5: '2026-12-28', simbad: '2026-12-28', athyg_position: '2026-11-16',
+  }, (added, via) => withParams(outcomeCode(added, ROUTE_DESCRIPTIONS[via]), ID_PARAMS)),
+  'route.unresolved.nothing-bound': outcomeCode('2026-11-16', 'No route reached the component, which binds no Gaia source, HIP or AT-HYG row.'),
+  'route.unresolved.identifier-bound': outcomeCode('2026-11-16', 'No route reached the component, though it binds a Gaia source, a HIP or an AT-HYG row.'),
+  ...taggedCodes('parallax.', PARALLAX_VIA, {
+    gaia_dr3_inversion: '2026-12-28', hip2_parallax: '2026-12-28', gliese_plx: '2026-12-28', cns5_plx: '2026-12-28', simbad_plx: '2026-12-28',
+    gliese_photometric_plx: '2026-12-28', athyg_distance: '2026-12-28',
+  }, (added, via) => withParams(outcomeCode(added, PARALLAX_DESCRIPTIONS[via]), ID_PARAMS)),
+  ...taggedCodes('parallax.refused.', PARALLAX_REFUSAL_REASONS, {
+    below_sn_floor: '2026-12-28', larger_error: '2026-12-28', gaia_release: '2026-12-28', hipparcos2: '2026-12-28',
+  }, (added, r) => withParams(
+    refusalCode(added, PARALLAX_REFUSAL_DESCRIPTIONS[r]), { ...ID_PARAMS, tier: enumParam(PARALLAX_TIERS) },
   )),
-  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
+  'refused.athyg-match-sibling-claimed': refusalCode('2026-11-16', 'An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.'),
   'calibration.zero-point.applied': withParams(
-    outcomeCode('The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
+    outcomeCode('2026-12-28', 'The Lindegren 2021 zero-point is subtracted from the component\'s Gaia parallax.'),
     { ...ID_PARAMS, zero_point_mas: decimalParam(PARAM_DECIMALS) },
   ),
-  ...taggedCodes('calibration.zero-point.not-applied.', ZERO_POINT_NOT_APPLIED, (r) => withParams(outcomeCode(ZERO_POINT_DESCRIPTIONS[r]), ID_PARAMS)),
+  ...taggedCodes('calibration.zero-point.not-applied.', ZERO_POINT_NOT_APPLIED, {
+    'no-g-magnitude': '2026-12-28', 'g-magnitude-out-of-range': '2026-12-28', 'colour-out-of-range': '2026-12-28',
+  }, (added, r) => withParams(outcomeCode(added, ZERO_POINT_DESCRIPTIONS[r]), ID_PARAMS)),
   'calibration.inflation.applied': withParams(
-    outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1; the source is in the fit\'s sample (RUWE < 1.4, no companion within 5″).'),
+    outcomeCode('2026-12-28', 'The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1; the source is in the fit\'s sample (RUWE < 1.4, no companion within 5″).'),
     INFLATED_PARAMS,
   ),
   'calibration.inflation.applied.lower-limit': withParams(
-    outcomeCode('The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit\'s sample.'),
+    outcomeCode('2026-12-28', 'The component\'s Gaia parallax error is scaled by El-Badry 2021\'s f(G), floored at 1, a lower limit: RUWE ≥ 1.4 or a companion within 5″ puts the source outside the fit\'s sample.'),
     INFLATED_PARAMS,
   ),
-  ...taggedCodes('calibration.inflation.not-applied.', ERROR_INFLATION_NOT_APPLIED, (r) => withParams(outcomeCode(INFLATION_DESCRIPTIONS[r]), ID_PARAMS)),
+  ...taggedCodes('calibration.inflation.not-applied.', ERROR_INFLATION_NOT_APPLIED, { 'no-g-magnitude': '2026-12-28', 'g-magnitude-out-of-range': '2026-12-28' }, (added, r) => withParams(outcomeCode(added, INFLATION_DESCRIPTIONS[r]), ID_PARAMS)),
 });
 
 type AstrometryBranch = Parameters<typeof ASTROMETRY_CODES.code>[0];

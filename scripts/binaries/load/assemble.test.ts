@@ -75,6 +75,8 @@ describe('assembleReferenceCatalogs', () => {
       synthesized_orb6_orphan_pairs: 1,
       synthesized_msc_inner_pairs: 1,
       blank_components_rescued: 1,
+      motionless_sources_hip2: 0, motionless_sources_tycho2: 0, motionless_sources_cns5: 0, motionless_sources_gliese: 0,
+      motionless_sources_simbad: 0, motionless_sources_held: 0,
     });
   });
 

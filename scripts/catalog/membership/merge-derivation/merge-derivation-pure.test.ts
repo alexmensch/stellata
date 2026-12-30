@@ -9,7 +9,7 @@ import {
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import type { WitnessVerdict } from '../positional-witness/positional-witness-pure';
 import { skyPositionAtEpoch } from '../../../../src/astro-core/equatorial-basis';
-import { TYCHO2_MEAN_EPOCH } from '../../tycho2-parse';
+import { TYCHO2_MEAN_EPOCH } from '../../measured-position/source-positions-pure';
 import { tycho2Row } from '../../tycho2-fixture';
 
 function row(cells: Partial<SpineRow>): SpineRow {

@@ -2,7 +2,9 @@
 // override layers, direction cascade and the rest — folded into the in-memory
 // Star records every downstream builder step reads. See scripts/catalog/README.md.
 
+import { heldWhereMeasured, positionAt } from '../measured-position/measured-position-pure';
 import {
+  CATALOG_SCENE_EPOCH,
   FLAG_IS_SOL,
   NO_CONSTELLATION_INDEX,
   SOLAR_BV_FALLBACK,
@@ -30,12 +32,11 @@ import {
 } from '../../../src/catalog-format/spectral/physical-radius';
 import {
   resolveDirection,
-  directionOnPm,
   type DirectionSources,
 } from '../distance/direction-cascade';
 import { KM_S_TO_PC_YR, type StarMotion } from '../distance/velocity';
 import {
-  keptRadialVelocity, resolveProperMotion, spaceMotion, type ResolvedProperMotion, type SpaceMotion,
+  keptRadialVelocity, motionAsCurated, positionOnMotion, resolveProperMotion, spaceMotion, type ResolvedProperMotion, type SpaceMotion,
 } from '../distance/space-motion';
 import { lookupCns5Astrometry } from '../classic-ids/classic-ids-parse';
 import { resolveParallax } from '../distance/parallax/parallax-cascade';
@@ -293,6 +294,8 @@ export interface ReadStarsOptions {
    *  values keyed on the record's own `gl` — the V cascade's tier below
    *  Tycho-2, and the only one reaching the GJ-only cohort. Absent parks those rows. */
   gliese?: GlieseIndex;
+  /** Sources whose Gaia fit is curated out (`ASTROMETRY_EXCLUSIONS`), which the proper-motion rule refuses. */
+  excludedGaiaFits?: ReadonlySet<string>;
   /** Anchor-grade parallaxes of each record's own bound siblings — the
    *  cascade's tier below SIMBAD. Absent parks the rows it would have
    *  rescued. */
@@ -344,6 +347,7 @@ export function rowResolver({
   hipVMag = new Map(),
   hipBv = new Map(),
   gliese = emptyGlieseIndex(),
+  excludedGaiaFits = new Set(),
   pairMemberParallax = emptyPairMemberParallaxIndex(),
   companionGaiaSources = new Set(),
   closestCompanionArcsec = new Map(),
@@ -453,20 +457,16 @@ export function rowResolver({
     }
     const dirRes = direction.value;
 
-    // The direction tier supplies the PM wherever its own solution carries
-    // one. Where it does not — the 2p Gaia cohort, Tycho-2's rows with no mean
-    // solution — the tangential term re-keys on the record's own designations
-    // rather than shipping static. See ../distance/README.md#the-proper-motion-rescue-cascade.
     const origin = plxRes.via === 'curated' ? plxRes.value : null;
     const pm: ResolvedProperMotion = origin === null
-      ? resolveProperMotion(dirRes, simbadKeys, gaiaRow, simbadRow, { directions, gliese })
-      : { rescue: null, pmRaMasyr: dirRes.srcPmraMasyr, pmDecMasyr: dirRes.srcPmdecMasyr };
-    const { pmRaMasyr, pmDecMasyr } = pm;
+      ? resolveProperMotion(dirRes, simbadKeys, gaiaRow, simbadRow, { directions, gliese, excludedGaiaFits })
+      : motionAsCurated(dirRes);
 
     const plxDistPc = plxRes.via === 'curated' ? null : 1000 / plxRes.value.mas;
     const refined = plxRes.via === 'curated' ? AT_ORIGIN : refineDistance({
       gaiaSourceId: isBailerJonesEligible(gaiaSourceId, plxRes.via) ? gaiaSourceId : null, parallax: plxRes.value,
-      raDeg: dirRes.srcRaDeg, decDeg: dirRes.srcDecDeg, pmRaMasyr, pmDecMasyr,
+      raDeg: dirRes.position.raDeg, decDeg: dirRes.position.decDeg,
+      pmRaMasyr: pm.motion?.pmRaMasyr ?? null, pmDecMasyr: pm.motion?.pmDecMasyr ?? null,
     }, bailerJones);
     const dist = refined.distPc;
     const distVia = shippedDistVia({ parallax: plxRes, bailerJones: refined.bailerJones, lmc: refined.lmc });
@@ -485,9 +485,7 @@ export function rowResolver({
       ? origin.absoluteVMagnitude
       : absoluteMagnitude(vRes.value.vMag, dist);
 
-    // Must follow the PM rescue: the position advances on the motion the row
-    // ends up carrying, which is the rescue's wherever the tier states none.
-    const dir = directionOnPm(dirRes, pmRaMasyr, pmDecMasyr);
+    const { direction: dir } = heldWhereMeasured(positionAt(positionOnMotion(dirRes.position, pm), CATALOG_SCENE_EPOCH));
     const x = dir.x * dist;
     const y = dir.y * dist;
     const z = dir.z * dist;

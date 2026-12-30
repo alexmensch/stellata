@@ -1,5 +1,6 @@
 // Stage 2: every decomposing WDS pair's two components bound to Gaia DR3 / HIP, audited, as DecomposedPairs. See README.md.
 
+import { placedSourceAt } from './identifier-position-pure';
 import { compareAnchorRank, componentKey, pairRowKey, tokenLetters, type ComponentKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
@@ -17,7 +18,7 @@ import { groupOrb6ByPair } from '../orbits/catalog-elements-pure';
 import {
   resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
-import {
+import { componentsOf,
   STAGE2_GATES, decompose, freezePairs, unresolvedComponent, working,
   type DecomposedPair, type Draft, type DraftPair, type RefusalSite, type ResolvedComponent, type Stage2Gate, type Stage2Refusal,
 } from './components-pure';
@@ -141,6 +142,8 @@ export interface Stage2Result {
   readonly touches: readonly VerdictTouch[];
   readonly splitCopies: readonly SplitCopy[];
   readonly unconfirmedHips: readonly UnconfirmedHip[];
+  /** The Gaia sources Stage 2 bound that no catalogue moves: every position it weighed them at is where Gaia measured them. */
+  readonly heldSources: ReadonlySet<string>;
   /** SIMBAD's objects and their spectral types under the letters the assignment gives their stars: what every later stage reads. */
   readonly simbad: ReletteredSimbad;
 }
@@ -223,6 +226,8 @@ export function resolveStage2(reference: ReferenceCatalogs): Stage2Result {
     touches: Object.freeze(verdictTouches(audit)),
     splitCopies: Object.freeze([...settled.splitCopies]),
     unconfirmedHips: Object.freeze(unconfirmedHips(pairs, assignment)),
+    heldSources: new Set(componentsOf(pairs).flatMap(({ gaia }) => (
+      gaia !== null && placedSourceAt(gaia.value, reference.indices)?.by === 'held_where_measured' ? [gaia.value] : []))),
     simbad: reletterSimbad(reference.simbadWdsXids, reference.indices.simbadWdsSpectra, assignment),
   });
 }

@@ -165,11 +165,10 @@ scripts/catalog/
                                   `parallaxSignalToNoise`.
   tycho2-source.ts                TYCHO2: main and supplement 1 as one
                                   declared source (../util/sources/).
-  tycho2-parse.ts (+ test)        data/tycho2/ indexed on the full TYC, with
-                                  the position-to-propagate-from choice and
-                                  the main-table-wins rule resolved at parse
-                                  time (data/tycho2/README.md), plus every
-                                  entry's observed cell at its own epochs. Feeds the
+  tycho2-parse.ts (+ test)        data/tycho2/ indexed on the full TYC, the
+                                  main table winning a shared one: every
+                                  entry's mean and observed positions, which
+                                  measured-position/ chooses between. Feeds the
                                   direction, PM-rescue and V cascades and
                                   membership/positional-witness/.
   tycho2-fixture.ts               Test-only Tycho2Row builder: suites in
@@ -266,7 +265,7 @@ through `GAIA_APSIS` (`record/gaia-apsis-source.ts`) into a `Map<source_id, Apsi
 `encodeCatalog` (`record/encode-catalog-pure.ts`) writes
 seven `float32` Apsis fields per record into the v6 binary (offsets
 52–79; see [Binary catalog format](../../src/catalog-format/record/README.md#binary-catalog-format-publiccatalogbini--manifest) above). Coverage: 98.7% of records
-match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,347<!-- /count --> of <!-- count:build-catalog/recordCount -->980,991<!-- /count -->); 88.3% of the catalogue has a
+match an Apsis row (<!-- count:build-catalog/apsisMatched -->968,354<!-- /count --> of <!-- count:build-catalog/recordCount -->981,000<!-- /count -->); 88.3% of the catalogue has a
 non-null Teff in either gspphot or gspspec. The remaining ~12%
 (typically faint Tycho-only stars without high-S/N BP/RP photometry,
 plus hot O/B stars where gspphot doesn't converge) are written as

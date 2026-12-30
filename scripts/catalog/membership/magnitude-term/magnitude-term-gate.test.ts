@@ -52,9 +52,9 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
   });
 
   it('unions onto the primaries at the record total the floor implies', () => {
-    expect(boundSourceIds.size).toBe(375_412);
+    expect(boundSourceIds.size).toBe(375_414);
     const newcomers = magnitudeTermNewcomers(selection.keptSourceIds, boundSourceIds);
-    expect(newcomers.length).toBe(598_183);
+    expect(newcomers.length).toBe(598_181);
     expect(boundSourceIds.size + newcomers.length).toBe(973_595);
   });
 
@@ -63,12 +63,12 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
     expect(committedTermRows).toBe(newcomers.length);
   });
 
-  it('keeps 331,746 sources the primaries already bind', () => {
+  it('keeps 331,748 sources the primaries already bind', () => {
     let both = 0;
     for (const sourceId of selection.keptSourceIds) {
       if (boundSourceIds.has(sourceId)) both++;
     }
-    expect(both).toBe(331_746);
+    expect(both).toBe(331_748);
     expect(boundSourceIds.size - both).toBe(43_666);
   });
 
