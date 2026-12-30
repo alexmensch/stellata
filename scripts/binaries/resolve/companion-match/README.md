@@ -81,8 +81,9 @@ is no longer the fit to two figures.
 
 ## The limit
 
-`CHANCE_MAX` is the loosest limit at which the rule's figure means what it says.
-Over the companions SIMBAD identifies, their share fitted over themselves:
+`CHANCE_MAX` is where the rule's matches stay as often right as the 1 % says: 17 of
+the 4,504 it accepts are wrong, 0.4 %, and of the next 40 it would accept, stated at
+1–3 %, 6 are. Over the companions SIMBAD identifies, their share fitted over themselves:
 
 | Chance the rule states | Matched | Wrong |
 | --- | --- | --- |
@@ -92,7 +93,10 @@ Over the companions SIMBAD identifies, their share fitted over themselves:
 | 3–10 % | 20 | 5 |
 
 At 1 % it finds 97.6 % of the stars the catalogue holds, at 0.1 % 95.2 %, and the
-tighter limit removes 1 of the 17 wrong. Over the companions no
+tighter limit removes 1 of the 17 wrong. The first band is wrong more often than it
+states, 0.36 %: a star far off or far too bright for the pair is one the odds rule
+out, so an error in SIMBAD's letter is the likelier cause, unchecked system by
+system. Over the companions no
 identifier binds, past 10″, it matches 1,152; with θ turned by 90° or 270°, where
 every match is wrong, 1 and 0. `../../build-binaries.test.ts` pins all of it.
 
