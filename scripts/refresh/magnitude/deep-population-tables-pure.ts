@@ -34,7 +34,7 @@ const apsisSpot = (sourceId: string, phot: readonly [number, number, number, num
   key: 'source_id',
   value: sourceId,
   cells: {
-    teff_gspphot: phot && near(phot[0], 0.01),
+    teff_gspphot: phot && near(phot[0], 0.1),
     logg_gspphot: phot && near(phot[1], 0.001),
     mh_gspphot: phot && near(phot[2], 0.001),
     azero_gspphot: phot && near(phot[3], 0.001),

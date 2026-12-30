@@ -1,7 +1,7 @@
 // Doc-figure markers: parse them, resolve each key against the count snapshots, render the figure.
 import { Lexer, walkTokens } from 'marked';
 import { escapeRegExp } from '../util/escape-regexp';
-import { roundSignificant } from '../util/round-pure';
+import { roundSignificant } from '../util/rounding/round-pure';
 import { ascending } from '../../src/astro-core/order-pure';
 
 export type FigureFormat =

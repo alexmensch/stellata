@@ -3,7 +3,7 @@
 // assembly over the profile geometry + the shared ρ₀ solve. Off the I/O path.
 
 import { siblingSlug } from '../sid/sibling-artifacts-pure';
-import { roundEach, roundHalfEven, roundSignificant } from '../util/round-pure';
+import { roundEach, roundHalfEven, roundSignificant } from '../util/rounding/round-pure';
 import {
   fluxNumber,
   solveDensity0,

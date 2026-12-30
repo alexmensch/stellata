@@ -95,6 +95,12 @@ columns, its magnitude leg's band, its spot rows and any further gates.
   did not return, in `source_id IN` batches of 5,000. That restriction keeps
   each source to one row.
 
+**A re-pull holds the magnitude leg whole** and asks the request leg only for
+ids its last run did not
+([Asking only for new ids](../pull/README.md#asking-only-for-new-ids)): the
+request leg's ids are listed in the table's `.asked.tsv`, so every other row is
+the magnitude leg's.
+
 **Both legs need a gate, and they are different gates.** The magnitude leg
 answers to its own row band; that says nothing about the request leg, so a
 request leg returning nothing would otherwise pass every check and drop exactly

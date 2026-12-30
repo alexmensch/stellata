@@ -7,8 +7,12 @@ import { ASTROMETRY_REQUEST } from './astrometry-request-source';
 import { GAIA_GSPC_OUTPUTS } from './gaia-request-outputs';
 import { gspcTable } from './gaia-request-pure';
 
-const pull = (): Pull<'gspc'> => ({
-  archive: GAIA, outputs: GAIA_GSPC_OUTPUTS, release: GAIA_DR3_RELEASE, tables: { gspc: gspcTable(ASTROMETRY_REQUEST.read()) },
+export const pull = (): Pull<'gspc'> => ({
+  archive: GAIA,
+  outputs: GAIA_GSPC_OUTPUTS,
+  release: GAIA_DR3_RELEASE,
+  tables: { gspc: gspcTable(ASTROMETRY_REQUEST.read()) },
+  incremental: { table: 'gspc' },
 });
 
 export const describe = (): PullDescription => describePull(pull());

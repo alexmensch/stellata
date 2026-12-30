@@ -14,5 +14,6 @@ export const bailerJonesPull = (request: readonly bigint[]): PhasedPull<'table'>
   archive: GAIA, outputs: BAILER_JONES_OUTPUTS, release: BAILER_JONES_RELEASE, table: BAILER_JONES_TABLE, request,
 });
 
-export const describe = (): PullDescription => describePhasedPull(bailerJonesPull(ASTROMETRY_REQUEST.read()));
-export const main = (): Promise<void> => runPhasedPull(bailerJonesPull(ASTROMETRY_REQUEST.read()));
+export const pull = (): PhasedPull<'table'> => bailerJonesPull(ASTROMETRY_REQUEST.read());
+export const describe = (): PullDescription => describePhasedPull(pull());
+export const main = (): Promise<void> => runPhasedPull(pull());

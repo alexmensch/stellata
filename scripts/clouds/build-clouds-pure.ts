@@ -22,7 +22,7 @@ import {
   type Vec3,
 } from './cloud-model-pure';
 import { siblingSlug } from '../sid/sibling-artifacts-pure';
-import { roundEach, roundHalfEven } from '../util/round-pure';
+import { roundEach, roundHalfEven } from '../util/rounding/round-pure';
 import type { Sightline, Z2021Extent, Z2021Mass } from './zucker-parse';
 import { compareCodeUnits } from '../../src/astro-core/order-pure';
 

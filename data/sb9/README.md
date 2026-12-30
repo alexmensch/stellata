@@ -59,7 +59,7 @@ Against the catalogue's own `orbits.dat`
 
 - **Period, T0, their errors, omega and its error are exact.** VizieR displays
   the first four at 4 decimals but stores them whole, and the pull writes the
-  stored value ([FITS replies](/scripts/refresh/pull/README.md#fits-replies)).
+  stored value ([FITS replies](/scripts/refresh/pull/fits/README.md#fits-replies)).
 - **Velocities and residuals hold 2 decimals, e and its error 4**, because
   VizieR stores them so. That rounds 382 K1s, by at most 1.9 % (`seq` 2452,
   0.265 km/s to 0.26), and 144 K2s, by at most 0.12 %. An e of 0 can be one

@@ -286,8 +286,8 @@ a standing global rule; **never push or commit to main**, and diff size is
 never a justification. What this project adds:
 
 - **One release level label** on `gh pr create` — `release:major|minor|patch`,
-  or `skip-version-bump` if the site is unchanged; the version is derived
-  on landing ([Version policy](RELEASING.md#version-policy)).
+  or `skip-version-bump`, chosen by the [Version policy](RELEASING.md#version-policy);
+  the version is derived on landing.
 - **`## Release notes` is required whenever the PR releases.** Every PR
   with a level fills that block in the PR body (Summary /
   New features / Bugfixes / Changes). The deploy workflow extracts it and
