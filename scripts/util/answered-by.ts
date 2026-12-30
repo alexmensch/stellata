@@ -13,6 +13,11 @@ export interface Reuse {
   readonly reaskEmpty: boolean;
 }
 
+/** What a pull's `--describe` adds when it can keep its last run's rows: `record.ts` grants them to no other. */
+export interface MayKeepRows {
+  readonly incremental?: true;
+}
+
 export const reuseEnv = (reuse: Reuse | null): NodeJS.ProcessEnv => ({ [REUSE_ENV]: JSON.stringify(reuse) });
 
 /** Null outside `record.ts`, and wherever it finds the last run's answers unfit to keep: ask for everything. */

@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
+import type { MayKeepRows } from '../util/answered-by';
 import {
   asStamp, changedSince, fileHashes, inputHashes, readStamp, readStampJson, recordedChanges,
   type FileHashes, type RecordedReads, type Stamp,
@@ -72,7 +73,7 @@ export type ManualRead =
 /** What a manual step prints under `--describe`, with no network call. A bake
  *  prints only its projection. */
 export type Description =
-  | ({ readonly kind: 'pull' } & PullDescription & Projection)
+  | ({ readonly kind: 'pull' } & PullDescription & MayKeepRows & Projection)
   | ({ readonly kind: 'bake' } & Projection);
 
 export const pullQueryHash = ({ query }: Pick<PullDescription, 'query'>): string => hashBytes(query);

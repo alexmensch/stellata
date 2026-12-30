@@ -199,8 +199,6 @@ export interface PullDescription {
   readonly query: string;
   readonly services: readonly string[];
   readonly release?: string;
-  /** It can keep its last run's rows, so `record.ts` may grant them. */
-  readonly incremental?: true;
 }
 
 /** The part of a file a manual step reads, as the request its record hashes,

@@ -2,7 +2,7 @@
 
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { grantedReuse, reportService, type Reuse } from '../../util/answered-by';
+import { grantedReuse, reportService, type MayKeepRows, type Reuse } from '../../util/answered-by';
 import { emitArtifacts, type Check, type DeclaredOutputs, type Projection, type PullDescription } from '../../util/emit-artifacts';
 import { retryAfterMs } from '../../util/retry-after';
 import { checkpoint } from './checkpoint';
@@ -268,18 +268,18 @@ function phaseDescription(phase: Phase, archive: TapArchive): object | string {
 
 const archiveDescription = (
   { archive, release, incremental }: { readonly archive: TapArchive; readonly release?: string; readonly incremental?: object },
-): Omit<PullDescription, 'query'> => ({
+): Omit<PullDescription, 'query'> & MayKeepRows => ({
   services: archive.mirrors.map((m) => m.name),
   ...(release === undefined ? {} : { release }),
   ...(incremental === undefined ? {} : { incremental: true }),
 });
 
-export function describePull<K extends string>(pull: Pull<K>): PullDescription {
+export function describePull<K extends string>(pull: Pull<K>): PullDescription & MayKeepRows {
   const queries = Object.fromEntries(keysOf(pull.tables).map((k) => [k, tableDescription(pull.tables[k], pull.archive)]));
   return { query: JSON.stringify(queries), ...archiveDescription(pull) };
 }
 
-export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullDescription & Partial<Projection> {
+export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullDescription & MayKeepRows & Partial<Projection> {
   const phases = Object.fromEntries(Object.entries(pull.phases).map(([name, p]) => [name, phaseDescription(p, pull.archive)]));
   const tables = Object.fromEntries(keysOf(pull.tables).map((k) => [k, { formats: formatsOf(pull.tables[k]), sortBy: pull.tables[k].sortBy }]));
   const query = { phases, tables, ...(pull.parameters === undefined ? {} : { parameters: pull.parameters }) };

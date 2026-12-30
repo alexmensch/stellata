@@ -325,7 +325,7 @@ same thing — single-use helpers stay with their consumer.
   `record.ts` it records nothing. Its callers: the refresh pulls' TAP client
   (`../refresh/pull/`) and `fetchHorizonsText`, so both Horizons fetchers
   record `HORIZONS_SERVICE`. `grantedReuse()` reads what `record-step.ts`
-  hands back through `REUSE_ENV`: the last run's services, where a pull may
+  hands back, to a pull whose describe is `MayKeepRows`, through `REUSE_ENV`: the last run's services, where a pull may
   keep its rows ([Asking only for new
   ids](../refresh/pull/README.md#asking-only-for-new-ids)).
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,
