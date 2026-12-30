@@ -9,10 +9,11 @@ import { measuredOffset, type MeasuredOffset, type WdsPair } from '../../../wds/
 import { isComponentToken, pairComponentTokens } from '../../component-tokens-pure';
 import type { DecomposedPair } from '../components-pure';
 import type { ManifestStar } from '../../load/manifest-stars-pure';
+import { groupBy } from '../../../util/map-buckets-pure';
 import { WDS_PRECISE_COORD_EPOCH, chordSqForTolerance, predictSecondaryPosition, unitChordSq } from '../../sky-geometry-pure';
 import { POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
 import { starsAround, type StarGrid } from '../position-match-pure';
-import { companionOdds, decisiveCandidate, type Miss, type OffsetOrigin } from './companion-odds-pure';
+import { CHANCE_MAX, cataloguedShare, likeliestCandidate, likelihoodRatio, type Miss, type OffsetOrigin } from './companion-odds-pure';
 
 /** Wide enough to hold a few catalogue stars almost anywhere, and any candidate's motion since J2000. */
 export const DENSITY_RADIUS_ARCSEC = 600;
@@ -74,64 +75,86 @@ export function missOf(star: MeasuredPosition, { rhoArcsec, thetaDeg }: Measured
   return { alongArcsec: east * sin + north * cos, acrossArcsec: east * cos - north * sin };
 }
 
-/** README.md#a-pair-on-one-star */
-function nearestWithin(candidates: readonly number[], directionOf: (i: number) => UnitVector, place: UnitVector): number | null {
-  const near = candidates.map((i) => ({ i, d: unitChordSq(directionOf(i), place) })).filter(({ d }) => d <= chordSqForTolerance(POSITION_TOLERANCE_ARCSEC));
-  return near.length === 0 ? null : near.reduce((a, b) => (b.d < a.d ? b : a)).i;
-}
-
 /** A companion whose star SIMBAD's WDS cross-IDs name, apart from its primary's: known without any position match. */
 export function simbadIdentified({ primary, secondary: { gaia } }: DecomposedPair): boolean {
   return gaia !== null && gaia.via === 'simbad_xid' && gaia.origin.kind === 'own' && gaia.value !== primary.gaia?.value;
-}
-
-/** How often a companion of WDS's magnitude is a catalogue star: over those SIMBAD identifies, per whole magnitude. README.md#the-share-in-the-catalogue */
-export function cataloguedShares(pairs: readonly DecomposedPair[], stars: readonly Pick<ManifestStar, 'gaia'>[]): (magSec: number | null) => number {
-  const catalogued = new Set(stars.map((s) => s.gaia));
-  const bins = new Map<number | null, { held: number; all: number }>();
-  const binOf = (magSec: number | null): number | null => (magSec === null ? null : Math.floor(magSec));
-  for (const p of pairs) {
-    if (!simbadIdentified(p)) continue;
-    const bin = bins.get(binOf(p.pair.magSec)) ?? { held: 0, all: 0 };
-    bins.set(binOf(p.pair.magSec), { held: bin.held + (catalogued.has(p.secondary.gaia!.value) ? 1 : 0), all: bin.all + 1 });
-  }
-  return (magSec) => {
-    const { held, all } = bins.get(binOf(magSec)) ?? { held: 0, all: 0 };
-    return (held + 1) / (all + 2);
-  };
 }
 
 export interface CompanionCatalogue {
   readonly stars: readonly ManifestStar[];
   readonly grid: StarGrid;
   readonly magnitudeShare: (gMag: number) => number;
-  readonly cataloguedShare: (magSec: number | null) => number;
 }
 
-/** The catalogue star the pair's companion is, else the one star an unsplit close pair sits on; null for neither. */
-export function matchCompanion(pair: WdsPair, primary: PrimaryStar | null, { stars, grid, magnitudeShare, cataloguedShare }: CompanionCatalogue): number | null {
+/** A pair whose companion has a place to look at, and what the catalogue holds around it. */
+export interface CompanionEvidence {
+  readonly pair: WdsPair;
+  readonly primary: PrimaryStar | null;
+  readonly place: UnitVector;
+  readonly epoch: number;
+  /** Every catalogue star around the place, the primary's among them. */
+  readonly around: readonly number[];
+  /** Every star around but the primary's, and each one's likelihood ratio. */
+  readonly candidates: readonly number[];
+  readonly ratios: readonly number[];
+}
+
+function isStarOf(primary: PrimaryStar | null, s: ManifestStar): boolean {
+  return primary !== null && ((s.gaia !== null && s.gaia === primary.gaia) || (s.hip !== null && s.hip === primary.hip));
+}
+
+/** Null for a pair with no measured offset, or nothing to lay it off from. */
+export function companionEvidence(pair: WdsPair, primary: PrimaryStar | null, { stars, grid, magnitudeShare }: CompanionCatalogue): CompanionEvidence | null {
   const offset = measuredOffset(pair);
   const frame = offsetFrame(pair, primary);
   if (offset === null || frame === null) return null;
   const at = predictSecondaryPosition(raDecFromUnitVector(frame.basis.u), offset);
   const place = unitVectorFromRaDec(at.raDeg, at.decDeg);
   const within = chordSqForTolerance(DENSITY_RADIUS_ARCSEC);
-  const bindable = (s: ManifestStar): boolean => s.gaia !== null || s.hip !== null;
-  const around = starsAround(at, grid).filter((i) => bindable(stars[i]) && unitChordSq(stars[i].direction, place) <= within);
-  const isPrimary = (s: ManifestStar): boolean =>
-    primary !== null && ((s.gaia !== null && s.gaia === primary.gaia) || (s.hip !== null && s.hip === primary.hip));
-
-  const others = around.filter((i) => !isPrimary(stars[i]));
-  const odds = others.map((i) => {
+  const around = starsAround(at, grid).filter((i) => unitChordSq(stars[i].direction, place) <= within);
+  const candidates = around.filter((i) => !isStarOf(primary, stars[i]));
+  const ratios = candidates.map((i) => {
     const { position, gMag } = stars[i];
-    return companionOdds({
-      rhoArcsec: offset.rhoArcsec, miss: missOf(position, offset, frame), from: frame.from,
-      cataloguedShare: cataloguedShare(pair.magSec), starDensity: others.length / DENSITY_AREA_SQ_ARCSEC,
+    return likelihoodRatio({
+      rhoArcsec: offset.rhoArcsec, miss: missOf(position, offset, frame), from: frame.from, starDensity: candidates.length / DENSITY_AREA_SQ_ARCSEC,
       brightness: gMag === null || pair.magSec === null ? null : { difference: gMag - pair.magSec, catalogueShare: magnitudeShare(gMag) },
     });
   });
-  const decisive = decisiveCandidate(odds, isComponentToken(pairComponentTokens(pair.components)![1]) ? 'single' : 'compound');
-  if (decisive !== null) return others[decisive];
-  if (offset.rhoArcsec > POSITION_TOLERANCE_ARCSEC || primary?.matchedHere) return null;
-  return nearestWithin(primary === null ? around : around.filter((i) => isPrimary(stars[i])), (i) => directionAt(stars[i].position, frame.epoch), place);
+  return { pair, primary, place, epoch: frame.epoch, around, candidates, ratios };
+}
+
+const isClose = ({ rhoLast }: WdsPair): boolean => rhoLast! <= POSITION_TOLERANCE_ARCSEC;
+
+/** The share in the catalogue per WDS magnitude, close pairs apart, over the companions it is asked for: README.md#the-share-in-the-catalogue */
+export function cataloguedShares(evidence: readonly CompanionEvidence[]): (pair: WdsPair) => number {
+  const binOf = (pair: WdsPair): string => `${isClose(pair) ? 'close' : 'wide'} ${pair.magSec === null ? '' : Math.floor(pair.magSec)}`;
+  const shares = new Map([...groupBy(evidence, (e) => binOf(e.pair))].map(([bin, of]) => [bin, cataloguedShare(of.map((e) => e.ratios))]));
+  return (pair) => {
+    const share = shares.get(binOf(pair));
+    if (share === undefined) throw new Error(`no catalogued share for ${pair.wdsId} ${pair.components}: it was not among the companions fitted`);
+    return share;
+  };
+}
+
+/** The companion's likeliest star and its chance: README.md#the-odds */
+export function likeliestStar({ pair, candidates, ratios }: CompanionEvidence, share: number): { readonly star: number; readonly chance: number } | null {
+  const best = likeliestCandidate(ratios, share, isComponentToken(pairComponentTokens(pair.components)![1]) ? 'single' : 'compound');
+  return best === null ? null : { star: candidates[best.index], chance: best.chance };
+}
+
+const isBindable = (s: ManifestStar): boolean => s.gaia !== null || s.hip !== null;
+
+/** README.md#a-pair-on-one-star */
+function unsplitStar({ pair, primary, place, epoch, around }: CompanionEvidence, stars: readonly ManifestStar[]): number | null {
+  if (!isClose(pair) || primary?.matchedHere) return null;
+  const near = around.filter((i) => isBindable(stars[i]) && (primary === null || isStarOf(primary, stars[i])))
+    .map((i) => ({ i, d: unitChordSq(directionAt(stars[i].position, epoch), place) }))
+    .filter(({ d }) => d <= chordSqForTolerance(POSITION_TOLERANCE_ARCSEC));
+  return near.length === 0 ? null : near.reduce((a, b) => (b.d < a.d ? b : a)).i;
+}
+
+/** The catalogue star the pair's companion is, else the one star an unsplit close pair sits on; null for neither, or for a star with nothing to bind. */
+export function companionStar(evidence: CompanionEvidence, share: number, stars: readonly ManifestStar[]): number | null {
+  const best = likeliestStar(evidence, share);
+  return best !== null && best.chance < CHANCE_MAX && isBindable(stars[best.star]) ? best.star : unsplitStar(evidence, stars);
 }

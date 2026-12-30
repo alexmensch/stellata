@@ -39,8 +39,10 @@ import { fold } from '../util/counts/tally-pure';
 import type { Stage6Result } from './multiples/attach-multiples';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
-import { fitMagnitudeDifference, fitMissScatter, fitSample } from './resolve/companion-match/fit-fixture';
-import { MAGNITUDE_DIFFERENCE, MISS_SCATTER } from './resolve/companion-match/companion-odds-pure';
+import { calibration, fitMagnitudeDifference, fitMissScatter, fitSample, turnedMatches } from './resolve/companion-match/fit-fixture';
+import { catalogueMagnitudes } from './resolve/companion-match/companion-match-pure';
+import { buildStarGrid } from './resolve/position-match-pure';
+import { CHANCE_MAX, MAGNITUDE_DIFFERENCE, MISS_SCATTER } from './resolve/companion-match/companion-odds-pure';
 import { spotCheckProblems, strongestComponents } from './resolve/spot-check-pure';
 import { SPOT_CHECK_GROUND_TRUTH } from './resolve/spot-check-source';
 import { ascending } from '../../src/astro-core/order-pure';
@@ -358,6 +360,19 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     }
     const { centre, width } = fitMagnitudeDifference(magnitudeDifferences);
     expect({ centre: twoFigures(centre), width: twoFigures(width) }).toEqual(MAGNITUDE_DIFFERENCE);
+  });
+
+  it('accepts a companion up to the chance at which the rule\'s own figure still holds', () => {
+    const stars = c.manifestStars;
+    const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars) };
+    const { bands, foundAt } = calibration(r.pairs, c.indices, catalogue);
+    expect(bands.map(({ chance, matched, wrong }) => [...chance, matched, wrong])).toEqual([
+      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 40, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
+    ]);
+    expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
+    expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([
+      { turnedDeg: 0, matched: [1151] }, { turnedDeg: 90, matched: [1] }, { turnedDeg: 270, matched: [0] },
+    ]);
   });
 
   it('binds each wide companion the whole-degree angle hides to its own star', () => {

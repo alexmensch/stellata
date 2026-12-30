@@ -8,7 +8,9 @@ import {
   resolveViaCcdm, resolveViaOrb6, resolveViaPosition, resolveViaSimbad,
 } from './cascade-pure';
 import { componentsOf, resolveViaOf, unresolvedComponent, type DecomposedPair } from './components-pure';
-import { alone, binderOver, decomposed, hip2At, indices, lone, pairAt, ids, resolved, starAt, xid } from './resolve-fixture';
+import { alone, astrometryMap, binderOver, decomposed, hip2At, indices, lone, pairAt, ids, resolved, starAt, xid } from './resolve-fixture';
+import type { KnownStar } from './assignment/star-assignment-pure';
+import { gaia5pRow } from '../load/load-fixture';
 import { OWN, inheritedFrom } from '../multiples-record-pure';
 
 const orb6 = (wdsId: string, components: string, hip: number | null): Orb6Entry =>
@@ -286,7 +288,7 @@ describe('resolveViaCcdm', () => {
 
 describe('resolveViaPosition', () => {
   const position = (pairs: DecomposedPair[], stars: ReturnType<typeof starAt>[], idx = indices(), xids: Parameters<typeof binderOver>[2] = new Map()) =>
-    through(pairs, idx, (b) => resolveViaPosition(pairs, stars, idx, b) as DecomposedPair[], xids);
+    through(pairs, idx, (b) => resolveViaPosition(pairs, stars, idx, b, { starOf: () => null }) as DecomposedPair[], xids);
 
   it('binds a primary to the manifest star at its coord', () => {
     const pair = pairAt({ components: 'Ca,Cb', ra: 217.4296, dec: -62.6795 });
@@ -307,6 +309,17 @@ describe('resolveViaPosition', () => {
     const { pairs: [r] } = position([decomposed(pair, { primary: {}, secondary: {} })], stars);
     expect(r.primary.gaia?.value).toBe('111');
     expect(ids(r.secondary)).toMatchObject({ gaiaSourceId: '222', resolveVia: 'position_pm' });
+  });
+
+  it('looks for a companion off the star its primary holds on another row, or the assignment gives it (06579-4417)', () => {
+    const at = (components: string, over = {}) => pairAt({ wdsId: '06579-4417', components, ra: 100, dec: 0, ...over });
+    const bc = decomposed(at('BC', { ra: 100, dec: 0, rhoLast: 30, thetaLast: 0, dateLast: 2000 }), { primary: {}, secondary: {} });
+    const b = astrometryMap([gaia5pRow({ sourceId: '7', raDeg: 100, decDeg: 1, pmraMasyr: 0, pmdecMasyr: 0 })]);
+    const stars = [starAt({ ra: 100, dec: 1 + 30 / 3600, gaia: '8' })];
+    const run = (pairs: DecomposedPair[], starOf: () => KnownStar | null) => through(pairs, indices({ srcToAstrometry: b }), (binder) =>
+      resolveViaPosition(pairs, stars, indices({ srcToAstrometry: b }), binder, { starOf }) as DecomposedPair[]).pairs.at(-1)!.secondary.gaia?.value;
+    const ab = decomposed(at('AB'), { secondary: { gaiaSourceId: '7' } });
+    expect([run([ab, bc], () => null), run([bc], () => ({ source: '7', rank: 'position' })), run([bc], () => null)]).toEqual(['8', '8', undefined]);
   });
 
   it('binds no ρ = 0 secondary to its primary\'s star: the primary\'s source would bind to it too', () => {

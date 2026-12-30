@@ -4,10 +4,9 @@ import { offsetDirection, polarToTangent, raDecFromUnitVector } from '../../../.
 import { ARCSEC_TO_RAD } from '../../../../src/astro-core/astronomy-constants';
 import { carryingMotion, sameEpoch, type MeasuredPosition } from '../../../catalog/measured-position/measured-position-pure';
 import type { ManifestStar } from '../../load/manifest-stars-pure';
-import { OWN, inheritedFrom } from '../../multiples-record-pure';
 import { buildStarGrid } from '../position-match-pure';
-import { decomposed, pairAt, starAt } from '../resolve-fixture';
-import { cataloguedShares, catalogueMagnitudes, matchCompanion, missOf, offsetFrame, type PrimaryStar } from './companion-match-pure';
+import { pairAt, starAt } from '../resolve-fixture';
+import { cataloguedShares, catalogueMagnitudes, companionEvidence, companionStar, missOf, offsetFrame, type PrimaryStar } from './companion-match-pure';
 
 const A = { ra: 100, dec: 20 };
 
@@ -22,8 +21,12 @@ const still = (raDeg: number, decDeg: number, motion: [number, number] = [0, 0])
   ({ raDeg, decDeg, epoch: sameEpoch(2000), motion: carryingMotion(...motion) });
 const primary = (over: Partial<PrimaryStar> = {}): PrimaryStar => ({ gaia: '1', hip: null, position: still(A.ra, A.dec), matchedHere: false, ...over });
 const ab = (over: Parameters<typeof pairAt>[0] = {}) => pairAt({ components: 'AB', ...A, dateLast: 2000, rhoLast: 60, thetaLast: 90, magSec: 10.2, ...over });
-const match = (pair: ReturnType<typeof pairAt>, from: PrimaryStar | null, stars: readonly ManifestStar[], cataloguedShare = 0.8, magnitudeShare = 0.3) =>
-  matchCompanion(pair, from, { stars, grid: buildStarGrid(stars), magnitudeShare: () => magnitudeShare, cataloguedShare: () => cataloguedShare });
+const evidenceOf = (pair: ReturnType<typeof pairAt>, from: PrimaryStar | null, stars: readonly ManifestStar[], magnitudeShare = 0.3) =>
+  companionEvidence(pair, from, { stars, grid: buildStarGrid(stars), magnitudeShare: () => magnitudeShare });
+const match = (pair: ReturnType<typeof pairAt>, from: PrimaryStar | null, stars: readonly ManifestStar[], share = 0.8, magnitudeShare = 0.3) => {
+  const evidence = evidenceOf(pair, from, stars, magnitudeShare);
+  return evidence === null ? null : companionStar(evidence, share, stars);
+};
 
 describe('missOf', () => {
   it('splits a miss along the separation and across it', () => {
@@ -34,7 +37,7 @@ describe('missOf', () => {
   });
 });
 
-describe('matchCompanion', () => {
+describe('companionStar', () => {
   it('finds a wide companion its whole-degree angle misplaces by more than 2″ (11003+4255 C)', () => {
     expect(match(ab({ components: 'AC', rhoLast: 968, thetaLast: 342 }), primary(), [starOff(968.2, 342.22)])).toBe(0);
   });
@@ -63,8 +66,9 @@ describe('matchCompanion', () => {
     expect(match(ab({ components: 'A,BC' }), primary(), stars)).toBe(0);
   });
 
-  it('passes over a star that carries no Gaia source and no HIP', () => {
-    expect(match(ab(), primary(), [starOff(60, 90, { gaia: null }), starOff(60.1, 90)])).toBe(1);
+  it('leaves a companion unbound where a star with no Gaia source and no HIP fits as well, or best', () => {
+    expect(match(ab(), primary(), [starOff(60, 90, { gaia: null }), starOff(60.1, 90)])).toBeNull();
+    expect(match(ab(), primary(), [starOff(60, 90, { gaia: null })])).toBeNull();
   });
 
   it('lays the offset off WDS\'s coordinate where the primary holds no star', () => {
@@ -85,14 +89,14 @@ describe('matchCompanion', () => {
 });
 
 describe('cataloguedShares', () => {
-  it('counts per magnitude the companions SIMBAD names, copies and other tiers left out', () => {
-    const pair = (magSec: number, gaiaSourceId: string, over = {}) =>
-      decomposed(ab({ magSec }), { primary: { gaiaSourceId: '1' }, secondary: { gaiaSourceId, gaiaOrigin: OWN, resolveVia: 'simbad_xid', ...over } });
-    const share = cataloguedShares([
-      pair(10.1, '2'), pair(10.9, '3'), pair(11.5, '4'),
-      pair(10.5, '5', { gaiaOrigin: inheritedFrom('A', 'blend') }), pair(10.5, '6', { resolveVia: 'position_pm' }),
-    ], [{ gaia: '2' }, { gaia: '3' }]);
-    expect([share(10), share(11), share(15)]).toEqual([3 / 4, 1 / 3, 1 / 2]);
+  it('fits one share per magnitude, close pairs apart, and refuses a pair it was not fitted over', () => {
+    const [there, gone] = [[starOff(60, 90)], [starOff(500, 225)]];
+    const at = (magSec: number, stars: readonly ManifestStar[], rhoLast = 60) => evidenceOf(ab({ magSec, rhoLast }), primary(), stars)!;
+    const share = cataloguedShares([at(10.1, there), at(10.9, there), ...Array.from({ length: 4 }, () => at(11.5, gone)), ...Array.from({ length: 4 }, () => at(10.5, gone, 1))]);
+    expect(share(ab({ magSec: 10.5 }))).toBeGreaterThan(0.7);
+    expect(share(ab({ magSec: 11.2 }))).toBeLessThan(0.4);
+    expect(share(ab({ magSec: 10.5, rhoLast: 1 }))).toBeLessThan(0.4);
+    expect(() => share(ab({ magSec: 15 }))).toThrow(/not among the companions fitted/);
   });
 });
 

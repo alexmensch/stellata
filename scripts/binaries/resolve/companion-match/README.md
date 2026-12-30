@@ -11,35 +11,40 @@ what it finds.
 
 ```
 scripts/binaries/resolve/companion-match/
-  companion-match-pure.ts     matchCompanion (one pair's companion star),
-    (+ test)                  offsetFrame and missOf (where the offset is laid
-                              off from, and how far a star misses it),
-                              simbadIdentified, cataloguedShares and
-                              catalogueMagnitudes, the two shares read off
-                              each run's own inputs.
-  companion-odds-pure.ts      companionOdds, decisiveCandidate, the densities
-    (+ test)                  they weigh, and the fitted constants.
-  fit-fixture.ts              Test-only: the fits the constants are held to.
+  companion-match-pure.ts     companionEvidence (what the catalogue holds
+    (+ test)                  around one companion's place), cataloguedShares,
+                              companionStar (the star it is), offsetFrame and
+                              missOf (where the offset is laid off from, and
+                              how far a star misses it), simbadIdentified.
+  companion-odds-pure.ts      likelihoodRatio, cataloguedShare and
+    (+ test)                  likeliestCandidate, the densities they weigh,
+                              and the fitted constants.
+  fit-fixture.ts              Test-only: the fits the constants are held to
+                              and the measurements the limit rests on.
 ```
 
 ## The odds
 
-No distance decides. For each catalogue star near the place, `companionOdds` is
-how many times likelier it is to be the companion than an unrelated star:
+No distance decides. `likelihoodRatio` is how many times likelier a catalogue
+star near the place is found there if it is the companion than if it is an
+unrelated star:
 
 ```
-        share in the catalogue × how often a companion misses by this much
-odds =  ----------------------------------------------------------------- × brightness
-                      catalogue stars per square arcsecond
+         how often a companion misses by this much
+ratio =  ----------------------------------------- × brightness
+           catalogue stars per square arcsecond
 ```
 
 `brightness` is how often a companion's G differs from WDS's magnitude by this
 much, over the share of catalogue stars at that G; 1 where either is missing.
-The likeliest star is the companion where chance and every rival star together
-are under `CHANCE_MAX` (1 %) as likely. So a 21″ miss is accepted for Alcor,
-beside Mizar at 715.5″, on a 4.0 star in an empty field, and 1″ is refused where two
-stars fit alike. A compound (`BC`) is several stars: another that fits is one of
-its own, not a rival.
+Times the companions' [share in the catalogue](#the-share-in-the-catalogue) it is
+the star's odds. `likeliestCandidate` sets against the likeliest star an
+unrelated one, and every rival's odds; the star is the companion where that
+`chance` is under `CHANCE_MAX` (1 %). So a 21″ miss is accepted for Alcor, beside Mizar
+at 715.5″, on a 4.0 star in an empty field, and 1″ is refused where two stars fit
+alike. A star with no Gaia source and no HIP counts as any other, and binds
+nothing where it wins. A compound (`BC`) is several stars: another that fits is
+one of its own, not a rival.
 
 The form is [El-Badry 2021](/data/papers/index.md#elbadry2021)'s
 chance-alignment ratio, on place and brightness.
@@ -49,17 +54,21 @@ chance-alignment ratio, on place and brightness.
 From the primary's own star, both stars carried to the date of WDS's last
 measure (`primary_star`): 06422+5038 C is 0.23″ from its place in 2019 and 2.73″
 at J2000. Where the primary holds no star, or the row no date, from WDS's J2000
-coordinate (`wds_coordinate`), ten times coarser.
+coordinate (`wds_coordinate`), five to ten times coarser, least at wide
+separations. The primary's star is the one its row holds, else one its letter
+holds on another row or the assignment gives it.
 
 The miss is split along the separation, which WDS prints to 0.1″, and across it,
 where θ's whole degree is ±8.4″ at 968″.
 
 ## The share in the catalogue
 
-How often a companion of WDS's magnitude is a catalogue star at all, over the
-companions SIMBAD identifies (`cataloguedShares`), per whole magnitude: 97 % to
-magnitude 9, 80 % at 10, 11 % at 11, 2 % past 12. The catalogue's own magnitude limit
-makes it, so it is counted each run and never typed in.
+How often such a companion is a catalogue star at all (`cataloguedShares`), per
+whole WDS magnitude, pairs at ρ ≤ 2″ apart, fitted each run over the very
+companions the rule is asked about: the share that best explains the ratios their
+own candidates have. Past 2″ it is 93 % at magnitude 8, 68 % at 10, 7 % at 11 and
+under 1 % past 12, the catalogue's own magnitude limit. The companions SIMBAD
+identifies are no guide to it: SIMBAD lists the ones with a source.
 
 ## The fits
 
@@ -70,17 +79,22 @@ measures that are simply wrong; magnitudes follow Student's t with two degrees
 of freedom. `../../build-binaries.test.ts` refits both and fails when a constant
 is no longer the fit to two figures.
 
-With θ turned by 90° or 270°, where every match is wrong, the rule accepts at most 1
-companion past 10″, against 1,161 at the true angle (2026-12-30).
-
 ## The limit
 
-`CHANCE_MAX` is the loosest limit at which the odds mean what they say, measured
-on 11,825 companions SIMBAD identifies, 7,229 of them on a star the catalogue
-does not hold (2026-12-30). Where the rule puts chance at 0.1–1 %, 0 of 112
-matches were wrong; at 1–3 %, 3 of 37; at 3–10 %, 3 of 18. At 1 % it finds 97.7 %
-of the stars the catalogue holds. A tighter limit removes none of the 15 matches
-SIMBAD disputes, all within 0.8″ of WDS's place, and at 0.1 % finds 95.3 %.
+`CHANCE_MAX` is the loosest limit at which the rule's figure means what it says.
+Over the companions SIMBAD identifies, their share fitted over themselves:
+
+| Chance the rule states | Matched | Wrong |
+| --- | --- | --- |
+| under 0.1 % | 4,391 | 16 |
+| 0.1–1 % | 113 | 1 |
+| 1–3 % | 40 | 6 |
+| 3–10 % | 20 | 5 |
+
+At 1 % it finds 97.6 % of the stars the catalogue holds, at 0.1 % 95.2 %, and the
+tighter limit removes 1 of the 17 wrong. Over the companions no
+identifier binds, past 10″, it matches 1,151; with θ turned by 90° or 270°, where
+every match is wrong, 1 and 0. `../../build-binaries.test.ts` pins all of it.
 
 ## A pair on one star
 

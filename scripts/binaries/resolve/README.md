@@ -48,8 +48,9 @@ scripts/binaries/resolve/
                                resolveViaPosition, each proposing through
                                the binder.
   identifier-position-pure.ts  Where a HIP or Gaia source sits at the WDS
-                               epoch, and the one tolerance within which a
-                               position decides, for every pass here; the
+                               epoch, and the 2″ the primary match, the
+                               assignment, the binding audit and a close
+                               pair's one star decide within; the
                                runner-up factor is
                                /scripts/catalog/membership/positional-witness/'s.
   position-match-pure.ts       The manifest stars in a 1° grid, and the
@@ -216,7 +217,8 @@ cleaner one would move a row; changing one is a correctness item of its own:
 
 - **`findOwningPair` reads the first matching row**, not the row that produced
   the component: a discoverer's `AB` and `AC` rows both answer for primary
-  `A`. The CCDM, position and seeding passes look pairs up this way.
+  `A`. The CCDM and seeding passes look pairs up this way, and the position
+  match its primaries.
 - **Gaia source_ids sort numerically** (`compareSourceIds`): the audit's
   source order, a contested label, the request file.
 - **A rebind takes its donor's tier.** Every instance of the rebound letter

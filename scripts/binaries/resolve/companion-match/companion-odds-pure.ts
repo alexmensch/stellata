@@ -56,8 +56,6 @@ export interface CandidateEvidence {
   readonly rhoArcsec: number;
   readonly miss: Miss;
   readonly from: OffsetOrigin;
-  /** How often a companion of this magnitude is a catalogue star at all. */
-  readonly cataloguedShare: number;
   /** Catalogue stars per square arcsecond around the place. */
   readonly starDensity: number;
   /** Null where the star has no G or WDS prints no companion magnitude: brightness then says nothing. */
@@ -68,16 +66,36 @@ export interface CandidateEvidence {
   } | null;
 }
 
-/** How many times likelier the star is to be the companion than an unrelated one. */
-export function companionOdds({ rhoArcsec, miss, from, cataloguedShare, starDensity, brightness }: CandidateEvidence): number {
-  const byPlace = cataloguedShare * missDensity(rhoArcsec, miss, MISS_SCATTER[from]) / starDensity;
+/** How many times likelier the evidence is of the companion than of an unrelated star. */
+export function likelihoodRatio({ rhoArcsec, miss, from, starDensity, brightness }: CandidateEvidence): number {
+  const byPlace = missDensity(rhoArcsec, miss, MISS_SCATTER[from]) / starDensity;
   return brightness === null ? byPlace : byPlace * magnitudeDensity(brightness.difference, MAGNITUDE_DIFFERENCE) / brightness.catalogueShare;
 }
 
-/** An index into `odds`: README.md#the-odds */
-export function decisiveCandidate(odds: readonly number[], companion: 'single' | 'compound'): number | null {
-  if (odds.length === 0) return null;
-  const best = odds.reduce((b, o, i) => (o > odds[b] ? i : b), 0);
-  const rivals = companion === 'compound' ? 0 : odds.reduce((sum, o, i) => (i === best ? sum : sum + o), 0);
-  return (1 + rivals) / odds[best] < CHANCE_MAX ? best : null;
+const FIT_ROUNDS = 100;
+
+/** The share of these companions that are catalogue stars at all, by maximum likelihood over their own candidates' ratios
+ *  (expectation–maximisation from an even start), one counted either way beside them: README.md#the-share-in-the-catalogue */
+export function cataloguedShare(ratios: readonly (readonly number[])[]): number {
+  const evidence = ratios.map((r) => r.reduce((sum, x) => sum + x, 0));
+  let share = 0.5;
+  for (let round = 0; round < FIT_ROUNDS; round++) {
+    share = (1 + evidence.reduce((sum, x) => sum + (share * x) / (1 - share + share * x), 0)) / (evidence.length + 2);
+  }
+  return share;
+}
+
+export interface Candidate {
+  /** Into the ratios. */
+  readonly index: number;
+  /** Everything else that could stand there, over the candidate. */
+  readonly chance: number;
+}
+
+/** The likeliest candidate and its chance: README.md#the-odds */
+export function likeliestCandidate(ratios: readonly number[], share: number, companion: 'single' | 'compound'): Candidate | null {
+  if (ratios.length === 0) return null;
+  const index = ratios.reduce((b, r, i) => (r > ratios[b] ? i : b), 0);
+  const rivals = companion === 'compound' ? 0 : ratios.reduce((sum, r, i) => (i === index ? sum : sum + r), 0);
+  return { index, chance: (1 + share * rivals) / (share * ratios[index]) };
 }

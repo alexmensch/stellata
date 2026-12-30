@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHANCE_MAX, MISS_SCATTER, companionOdds, decisiveCandidate, magnitudeDensity, missDensity, type CandidateEvidence } from './companion-odds-pure';
+import { MISS_SCATTER, cataloguedShare, likeliestCandidate, likelihoodRatio, magnitudeDensity, missDensity, type CandidateEvidence } from './companion-odds-pure';
 
 const SCATTER = MISS_SCATTER.primary_star;
 const near = (over: Partial<CandidateEvidence> = {}): CandidateEvidence => ({
-  rhoArcsec: 60, miss: { alongArcsec: 0.1, acrossArcsec: 0.3 }, from: 'primary_star', cataloguedShare: 0.8, starDensity: 4e-6, brightness: null, ...over,
+  rhoArcsec: 60, miss: { alongArcsec: 0.1, acrossArcsec: 0.3 }, from: 'primary_star', starDensity: 4e-6, brightness: null, ...over,
 });
 
 describe('missDensity', () => {
@@ -32,32 +32,44 @@ describe('magnitudeDensity', () => {
   });
 });
 
-describe('companionOdds', () => {
-  it('falls with the crowding and with a fainter companion\'s smaller share in the catalogue', () => {
-    expect(companionOdds(near({ starDensity: 4e-5 }))).toBeCloseTo(companionOdds(near()) / 10, 6);
-    expect(companionOdds(near({ cataloguedShare: 0.08 }))).toBeCloseTo(companionOdds(near()) / 10, 6);
+describe('likelihoodRatio', () => {
+  it('falls with the crowding', () => {
+    expect(likelihoodRatio(near({ starDensity: 4e-5 }))).toBeCloseTo(likelihoodRatio(near()) / 10, 6);
   });
 
   it('weighs a brightness that agrees up, and one magnitudes off down', () => {
-    const of = (difference: number) => companionOdds(near({ brightness: { difference, catalogueShare: 0.3 } }));
-    expect(of(-0.17)).toBeGreaterThan(companionOdds(near()));
-    expect(of(4)).toBeLessThan(companionOdds(near()));
+    const of = (difference: number) => likelihoodRatio(near({ brightness: { difference, catalogueShare: 0.3 } }));
+    expect(of(-0.17)).toBeGreaterThan(likelihoodRatio(near()));
+    expect(of(4)).toBeLessThan(likelihoodRatio(near()));
   });
 });
 
-describe('decisiveCandidate', () => {
-  it('takes a star chance is under the limit as likely as, and none at it', () => {
-    expect(decisiveCandidate([1.01 / CHANCE_MAX], 'single')).toBe(0);
-    expect(decisiveCandidate([1 / CHANCE_MAX], 'single')).toBeNull();
-    expect(decisiveCandidate([], 'single')).toBeNull();
+describe('cataloguedShare', () => {
+  it('finds the share of companions with a star that fits, from the evidence alone', () => {
+    const ratios = [...Array.from({ length: 30 }, () => [1e6]), ...Array.from({ length: 70 }, () => [1e-6])];
+    expect(cataloguedShare(ratios)).toBeCloseTo(31 / 102, 6);
   });
 
-  it('decides between two stars that both fit only where one far outweighs the other', () => {
-    expect(decisiveCandidate([6500, 1300], 'single')).toBeNull();
-    expect(decisiveCandidate([3, 6500], 'single')).toBe(1);
+  it('counts a companion with nothing around it as one the catalogue lacks', () => {
+    expect(cataloguedShare([[], [], []])).toBeCloseTo(1 / 5, 6);
+  });
+});
+
+describe('likeliestCandidate', () => {
+  const chance = (ratios: number[], share: number, of: 'single' | 'compound' = 'single') => likeliestCandidate(ratios, share, of)!.chance;
+
+  it('weighs everything else that could stand there against the likeliest star', () => {
+    expect(likeliestCandidate([3, 8000], 0.5, 'single')).toEqual({ index: 1, chance: (1 + 1.5) / 4000 });
+    expect(likeliestCandidate([], 0.5, 'single')).toBeNull();
   });
 
-  it('takes a compound\'s likeliest star beside another that fits: BC is both', () => {
-    expect(decisiveCandidate([7800, 410], 'compound')).toBe(0);
+  it('is likelier chance where the catalogue seldom holds such a companion', () => {
+    expect(chance([1000], 0.001)).toBeCloseTo(1, 12);
+    expect(chance([1000], 0.9)).toBeLessThan(0.002);
+  });
+
+  it('counts a second star that fits as a rival, but not for a compound: BC is both', () => {
+    expect(chance([6500, 1300], 0.9)).toBeGreaterThan(0.1);
+    expect(chance([6500, 1300], 0.9, 'compound')).toBeLessThan(0.001);
   });
 });

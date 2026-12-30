@@ -7,8 +7,7 @@ import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from './components-pure';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 
-/** A star within this of a predicted position is the one predicted: below the
- *  typical inter-source separation outside the densest clusters. */
+/** Its readers: README.md#files-in-this-area. A companion is matched by its odds instead. */
 export const POSITION_TOLERANCE_ARCSEC = 2.0;
 
 type SourceIndices = Pick<IdentifierIndices, 'srcToAstrometry' | 'motionlessSources'>;
