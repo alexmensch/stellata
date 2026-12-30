@@ -246,5 +246,3 @@ witnesses name. So the same test checks each record the label merge moves
 pairs with it. It holds any move left over to exactly the ones
 `classic_id_overrides.tsv` holds. What a move costs the search index is
 [What a freed number costs](../classic-ids/label-merge/README.md#what-a-freed-number-costs).
-Each moved record's spectral type, keyed on its Gaia source and so independent
-of every witness above, matches the component whose HD it carries.
