@@ -14,13 +14,12 @@ import {
   type LabelOverrides,
 } from '../classic-ids/label-merge/label-merge-pure';
 import type { SpineRow } from '../spine/inherited-spine-pure';
-import { textCell } from '../../util/tsv/table-pure';
 import { addKeyed, type PrimaryIndex, type PrimaryTables } from '../spine/primaries-audit-pure';
 import type { SpineSettlement } from './binding/spine-settle-pure';
 import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
 import { applyLabelEdits, type LabelEdit } from './merge-derivation/merge-derivation-pure';
-import { primariesManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
+import { labelledManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
 
 export interface SpineSide {
   /** Per kept spine row, in order. */
@@ -79,7 +78,7 @@ export function spineSide(input: {
       const overlayEntry = record.gaiaSourceId !== null && overlay.has(record.gaiaSourceId);
       outcomes.push({ key, outcome: { kind: 'bright', overlayEntry } });
     }
-    const merged = primariesManifestRecord(textCell(kept[i].proper), record, settled[i].ships.binding, key);
+    const merged = labelledManifestRecord(b.outcome === 'sol' ? 'sol' : 'primaries', record, settled[i].ships.binding, key);
     const labels = attestedLabels(merged, tables, idx, shippedHdsByHip);
     for (const d of labels.drops) outcomes.push({ key, outcome: { kind: 'label-drop', ...d } });
     for (const value of labels.simbadSilentHds) outcomes.push({ key, outcome: { kind: 'hd-other-hip-simbad-silent', value } });

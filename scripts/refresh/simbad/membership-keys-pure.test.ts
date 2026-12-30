@@ -14,7 +14,7 @@ describe('membershipKeys', () => {
       record({ hip: 777, tyc: '3-4-1' }),
       record({ tyc: '5-6-1', gl: 'GJ 3207' }),
       record({ gl: 'Gl 165A' }),
-      record({ proper: 'Sol' }),
+      record({ term: 'sol' }),
     ]);
     expect(keys.sourceIds).toEqual(['12345']);
     expect(keys.byNamespace).toEqual({ hip: ['777'], tyc: ['5-6-1'], gj: ['165A'] });
@@ -52,16 +52,16 @@ describe('membershipKeys', () => {
 describe('requestLines', () => {
   it('names every key a row is asked under, source_id rows first', () => {
     expect(requestLines(membershipKeys([
-      record({ gaiaSourceId: '1', hip: 5, tyc: '1-2-1', gl: 'GJ 9', proper: 'A' }),
-      record({ gaiaSourceId: '2', proper: 'B' }),
+      record({ gaiaSourceId: '1', hip: 5, tyc: '1-2-1', gl: 'GJ 9' }),
+      record({ gaiaSourceId: '2' }),
       record({ tyc: '9-9-1' }),
       record({ hip: 7 }),
     ]))).toEqual(['source_id:1 gj:9 hip:5 tyc:1-2-1', 'source_id:2', 'hip:7', 'tyc:9-9-1']);
   });
 
   it('ignores a column no key reads', () => {
-    expect(requestLines(membershipKeys([record({ gaiaSourceId: '1', hip: 5, proper: 'A' })])))
-      .toEqual(requestLines(membershipKeys([record({ gaiaSourceId: '1', hip: 5, proper: 'B' })])));
+    expect(requestLines(membershipKeys([record({ gaiaSourceId: '1', hip: 5, routes: '' })])))
+      .toEqual(requestLines(membershipKeys([record({ gaiaSourceId: '1', hip: 5, routes: 'hip:i239' })])));
   });
 });
 

@@ -14,7 +14,7 @@ export function catalogSidObjects(stars: Sorted, mintSynth: ReadonlyMap<string, 
   const records = stars.map((s, i): SidObject => ({
     designations: withDesignation(starDesignations({ ...s, isSol: (s.flags & FLAG_IS_SOL) !== 0 }), mintSynth.get(s.originKey)),
     kind: 'star',
-    label: `record ${i}${s.printedName ? ` (${s.printedName})` : ''}`,
+    label: `record ${i} (${s.originKey})`,
     origin: s.originKey,
     admission: { kind: 'lineage' },
   }));

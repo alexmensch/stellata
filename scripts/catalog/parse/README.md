@@ -166,7 +166,7 @@ its pair primary's, and never a compound's (BC), which promotion does not
 mint (`companionOwnGaiaSources`) — **defers** under
 `placement.deferred.binary-component`:
 companion promotion mints that component carrying the source and the row's
-identifier cells and printed `proper` (`DeferredIdentity`, the walk's `deferred` map), so the record
+identifier cells (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
 mint leaves its SID with no decision, and allocation fails naming it. The
 companion is placed from its pair, never by a parallax step 0 refused: the
@@ -272,7 +272,7 @@ high-PM stars ([Driver astrometry](/docs/science-catalog-ingestion.md#driver-ast
 ([Curated records](../record/README.md#curated-records)) supplies the
 `curated` tier of parallax, V, direction and spectral class; its placement is
 the origin, which is what zeroes its velocity, skips the PM rescue and
-leaves its constellation unclassified. `readStars` reads `isSol` only to set
+leaves its constellation unclassified. `readStars` reads `isSolRecord` only to set
 `FLAG_IS_SOL`.
 
 ## Space-motion velocity

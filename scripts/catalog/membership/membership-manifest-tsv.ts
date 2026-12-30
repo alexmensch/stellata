@@ -2,7 +2,6 @@
 
 import { defineArtifact, nullableCell } from '../../util/tsv/artifact-pure';
 import { compareSourceIds, idCell, idListCell, sourceIdCell } from '../../util/tsv/table-pure';
-import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { canonicalKeyOf, compareDesignations, starDesignations } from '../../sid/sid-pure';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { BINDING_CLASSES, type BindingClass } from './ledger-rows-pure';
@@ -17,19 +16,18 @@ export function joinManifestValues(values: readonly (string | number)[]): string
 }
 
 export const MANIFEST_COLUMNS = [
-  'tyc', 'hip', 'hd', 'hd_alt', 'hr', 'hr_alt', 'gl', 'flam', 'proper',
+  'tyc', 'hip', 'hd', 'hd_alt', 'hr', 'hr_alt', 'gl', 'flam',
   'gaia_source_id', 'binding', 'routes', 'term', 'origin_key',
 ] as const;
 export type ManifestColumn = (typeof MANIFEST_COLUMNS)[number];
 
-/** Which term of `/docs/catalog-driver.md#1-the-driver-model`'s union admitted the row.
+/** Which term of `/docs/catalog-driver.md#1-the-driver-model`'s union admitted the row, or `sol`, the Sun's own.
  *  `magnitude-term/README.md#the-column-is-the-ledger`. */
-export const MEMBERSHIP_TERMS = ['primaries', 'magnitude'] as const;
+export const MEMBERSHIP_TERMS = ['primaries', 'magnitude', 'sol'] as const;
 export type MembershipTerm = (typeof MEMBERSHIP_TERMS)[number];
 
-
-export function isSolProper(proper: string | null): boolean {
-  return proper === SOL_PROPER_NAME;
+export function isSolRecord(r: { readonly term: MembershipTerm }): boolean {
+  return r.term === 'sol';
 }
 
 export interface ManifestRecord {
@@ -41,7 +39,6 @@ export interface ManifestRecord {
   hrAlt: number[];
   gl: string | null;
   flam: number | null;
-  proper: string | null;
   /** Kept as a string: a DR3 source_id exceeds Number.MAX_SAFE_INTEGER. */
   gaiaSourceId: string | null;
   binding: BindingClass;
@@ -49,7 +46,6 @@ export interface ManifestRecord {
   term: MembershipTerm;
   /** The record's lineage origin key (../lineage/identity/README.md). */
   originKey: string;
-  isSol: boolean;
 }
 
 /** Builds a record from a row's cells as written. Throws, through `fail`, on
@@ -72,7 +68,6 @@ export function manifestRecord(
   };
   const int = (c: ManifestColumn): number | null => parsed(c, idCell);
   const ints = (c: ManifestColumn): number[] => parsed(c, (raw) => idListCell(raw, MANIFEST_VALUE_SEPARATOR));
-  const proper = text('proper');
   return {
     tyc: text('tyc'),
     hip: int('hip'),
@@ -82,19 +77,17 @@ export function manifestRecord(
     hrAlt: ints('hr_alt'),
     gl: text('gl'),
     flam: int('flam'),
-    proper,
     gaiaSourceId: parsed('gaia_source_id', sourceIdCell),
     binding: oneOf('binding', BINDING_CLASSES),
     routes: cell('routes'),
     term: oneOf('term', MEMBERSHIP_TERMS),
     originKey: cell('origin_key') || fail('origin_key is empty'),
-    isSol: isSolProper(proper),
   };
 }
 
-/** A primaries row from its merged labels (README.md#columns). */
-export function primariesManifestRecord(
-  proper: string | null,
+/** A row from its merged labels (README.md#columns). */
+export function labelledManifestRecord(
+  term: Exclude<MembershipTerm, 'magnitude'>,
   r: LabelMergeRecord,
   binding: BindingClass,
   originKey: string,
@@ -108,13 +101,11 @@ export function primariesManifestRecord(
     hrAlt: [...r.hrAlt],
     gl: r.gl,
     flam: r.flam,
-    proper,
     gaiaSourceId: r.gaiaSourceId,
     binding,
     routes: '',
-    term: 'primaries',
+    term,
     originKey,
-    isSol: isSolProper(proper),
   };
 }
 
@@ -123,13 +114,11 @@ export function primariesManifestRecord(
 export function magnitudeManifestRecord(sourceId: string, originKey: string): ManifestRecord {
   return {
     tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, flam: null,
-    proper: null,
     gaiaSourceId: sourceId,
     binding: 'gaia_native',
     routes: '',
     term: 'magnitude',
     originKey,
-    isSol: false,
   };
 }
 
@@ -137,7 +126,7 @@ export function magnitudeManifestRecord(sourceId: string, originKey: string): Ma
  *  term's half of SID resolution. */
 export function manifestDesignations(r: ManifestRecord): string[] {
   return starDesignations({
-    isSol: r.isSol,
+    isSol: isSolRecord(r),
     hip: r.hip,
     hd: r.hd,
     hr: r.hr,
@@ -175,7 +164,6 @@ export const MEMBERSHIP_MANIFEST = defineArtifact({
     hr_alt: joinManifestValues(r.hrAlt),
     gl: nullableCell(r.gl),
     flam: nullableCell(r.flam),
-    proper: nullableCell(r.proper),
     gaia_source_id: nullableCell(r.gaiaSourceId),
     binding: r.binding,
     routes: r.routes,
