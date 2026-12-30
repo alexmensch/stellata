@@ -4,15 +4,15 @@
       "pairs_total": 21203,
       "pairs_with_orbit": 3993,
       "pairs_with_inclination": 3390,
-      "pairs_inner_of_hierarchy": 2437
+      "pairs_inner_of_hierarchy": 2439
     },
     "runtime-pairs": {
-      "runtime-pairs.emitted": 18026,
+      "runtime-pairs.emitted": 18028,
       "runtime-pairs.dropped.primary-unresolved": 2037,
       "runtime-pairs.dropped.secondary-unresolved": 1125,
       "runtime-pairs.dropped.degenerate-idx": 8,
       "runtime-pairs.dropped.same-relation-alias": 4,
-      "runtime-pairs.dropped.duplicate-relation": 3
+      "runtime-pairs.dropped.duplicate-relation": 1
     }
   }
 }

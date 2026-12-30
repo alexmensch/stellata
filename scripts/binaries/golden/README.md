@@ -5,10 +5,10 @@ Pins the runtime encoder (`../runtime-binaries-pure.ts`,
 data, so any restructuring of it can prove it writes the same
 `public/binaries.bin`.
 
-- `fixture-multiples.tsv` — every `multiples.tsv` row of 24 WDS systems,
+- `fixture-multiples.tsv` — every `multiples.tsv` row of 25 WDS systems,
   in the real file's column order. Chosen so every pair count is
   nonzero: both unresolved drops, degenerate-index, same-relation alias
-  (18025+4414) and duplicate-relation (θ¹ Ori, 05353-0523) drops, orbit and
+  (18025+4414) and duplicate-relation (07096+3828) drops, orbit and
   inclination flags, and hierarchy nesting (Algol 03082+4057, Castor
   07346+3153, Acrux 12266-6306). 04049-3527 carries the synth re-home of a
   pair-mate's inherited source (C onto `synth-04049-3527-C`).
@@ -26,7 +26,7 @@ data, so any restructuring of it can prove it writes the same
   `FIXTURE_SYSTEMS` is the system list; the test holds the committed
   fixture to it.
 - `binaries.golden.bin` — the encoder's output on the two fixtures:
-  62 pairs.
+  65 pairs.
 - `/tests/integration/binaries-bin-golden.test.ts` — runs the encoder on the
   fixtures, pins its counts (every one nonzero), and compares against the
   golden, naming the first differing record and field; then parses the
