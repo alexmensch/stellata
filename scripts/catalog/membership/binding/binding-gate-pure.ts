@@ -11,9 +11,8 @@ import {
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
  *  pipeline's Stage 1 reads too. A bound source more than this much fainter in G
  *  than the star's V is not the star — Gaia's fit fails on saturated
- *  bright stars, so both AT-HYG's `gaia` cell and the
- *  hipparcos2_best_neighbour cross-walk can land on a resolvable
- *  companion or background star instead (Toliman → a G=20.95 source,
+ *  bright stars, so the hipparcos2_best_neighbour cross-walk can land on
+ *  a resolvable companion or background star instead (Toliman → a G=20.95 source,
  *  Castor → Castor B's source). */
 export const GAIA_BINDING_G_MINUS_V_REJECT_MAG = 1.0;
 
