@@ -16,9 +16,11 @@ both read the file through it.
 `kepler-relation.ts` (+ test) is the rule over a decoded record's fields that
 says whether it is an orbit: `keplerRelationParams` (the `FLAG_HAS_ORBIT` +
 finite-elements gate → tier and `relationToElements`' elements, null for a
-Tier-3 or malformed record) and `relationBaselineOffsetPc`, R at the record's
+Tier-3 or malformed record), `pairKeplerParams`, the same answer for a pair not
+yet written, and `relationBaselineOffsetPc`, R at the pair's
 `sep_pa_epoch_jd` (J2000 when it carries none). Every surface that reads a pair
-as an orbit — the viewer's walk, path layer and cards, and rule 4 of
+as an orbit — the viewer's walk, path layer and cards, companion promotion's
+[placement](/scripts/catalog/companions/placement/README.md#position), and rule 4 of
 [the catalogue invariants](/scripts/catalog/validate/invariants/README.md) —
 asks it, so none disagrees with what the walk animates.
 
