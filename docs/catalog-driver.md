@@ -415,13 +415,13 @@ links too: IV/25 TYC↔HD · Tycho-2's `hip` column TYC↔HIP · I/239's `HD`
 column and IV/27A HIP↔HD · V/50 HR↔HD · CNS5's `hip` GJ↔HIP · V/70A's `HD`
 column GJ↔HD. Over the 312,280 rows carrying two or more of
 `tyc`/`hip`/`hd`/`hr`/`gl`, those columns connect every identifier on all
-but **316**; adding the two witnesses the binding derivation already trusts —
+but **315**; adding the two witnesses the binding derivation already trusts —
 the Gaia best-neighbour walks naming one source, and SIMBAD's frozen
-cross-IDs under that source — leaves **136** rows whose association only
+cross-IDs under that source — leaves **134** rows whose association only
 AT-HYG makes. Both witnesses key on `tyc`, `hip` and `gl` alone, so the `hd`
 and `hr` rows below carry the `published` verdict unchanged rather than one
 the witnesses reached; `simbad_idents.tsv` carries each object's HD beside
-its HIP, so a witness reading it would reach them. Those 136 are the **connectivity**
+its HIP, so a witness reading it would reach them. Those 134 are the **connectivity**
 residual — rows whose cells nothing but AT-HYG joins — not the whole
 merge-decision surface, which the next paragraph widens. Over the corrected
 rows each carries one unlinked cell, and
@@ -439,7 +439,7 @@ queueing the rest with the shipped value standing
 
 The two `hip` rows are the <!-- count:membership-manifest/membership.merge.unlinked.hip.queued -->2<!-- /count --> of `membership.merge.unlinked.hip.queued`.
 
-**Connected is not unique, so the 136 is not the whole surface.** Tycho-2's
+**Connected is not unique, so the 134 is not the whole surface.** Tycho-2's
 own `hip` column gives 5,961 spine HIPs (the sum of the `membership.merge.pair.*`
 codes; the pull keeps every entry a manifest HIP names, [The request set](/scripts/refresh/tycho2/README.md#the-request-set)) to two entries of a resolved pair, so a row carrying either entry
 connects, and only the spine says which entry is the HIP's record. The
