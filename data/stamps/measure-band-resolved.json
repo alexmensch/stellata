@@ -23,12 +23,12 @@
     "src/astro-core/milkyway/column/milkyway-column-pure.ts": "05659cdc2b1eeb615875af698320072c332bfd69",
     "src/astro-core/perceptual-magnitude.ts": "6d7aac33f16b24ca26a5110d33b86c4e70fb0c52",
     "src/astro-core/tonemap/tonemap-pure.ts": "18dda3006619a2623a578456ee9e013947355f05",
-    "src/catalog-format/record/catalog-pure.ts": "9e32182410afca39e8e1505a904e3a046c17bda2"
+    "src/catalog-format/record/catalog-pure.ts": "4a46c308ae38fbf5975e0f0f66d623d14c17b031"
   },
   "outputs": {
-    "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "cc716d41a62d72dbd7f0562095af005130a8b934"
+    "src/astro-core/milkyway/calibration/resolved-hole-table.ts": "919384c7e0f008247009270a4d7c2064b3fb8454"
   },
-  "request": "c383f8a688c76da54224e190730d50c980331777",
+  "request": "1f645e57890a35d7d36f99e936968a44277f8092",
   "requestFrom": [
     "public/catalog-manifest.json"
   ]

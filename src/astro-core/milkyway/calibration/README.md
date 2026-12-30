@@ -247,7 +247,7 @@ anticentre <!-- count:milkyway-sightlines/holeDimsAnticentre d2 -->0.59<!-- /cou
 where the column reaches through the plane — <!-- count:milkyway-sightlines/holeDimsB5 d2 -->0.18<!-- /count -->.
 
 **Band plus catalogue at the pole differs from the band without the hole by
-<!-- count:milkyway-sightlines/poleIdentityResidual d3 -->−0.011<!-- /count --> mag (positive is fainter)**, where moving light from the march into the
+<!-- count:milkyway-sightlines/poleIdentityResidual d3 -->−0.012<!-- /count --> mag (positive is fainter)**, where moving light from the march into the
 points would leave it unchanged. Three things open the gap. Dust: the hole comes
 out of a dusty march and the cap is de-extincted, and with the dust off the gap
 is <!-- count:milkyway-sightlines/poleIdentityResidualDustFree d3 -->0.022<!-- /count --> mag. The average: the hole is a shell × |sin b| mean and the
@@ -293,7 +293,7 @@ does converge as its cells shrink.
 **Resampling the table onto the 64-cube is the price**, measured against the
 shipped table over the 32-step log march, emissivity-weighted and dust-free,
 worst of eight sightlines and concentrated at the poles: far above the
-half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00034<!-- /count --> mag worst, pinned) and far under what a single
+half-float loss (<!-- count:milkyway-sightlines/halfFloatLossMag d5 -->0.00041<!-- /count --> mag worst, pinned) and far under what a single
 scalar rescale of the hole would cost. It is a field in galactocentric
 space, so it is right from every vantage, not just Sol's.
 
