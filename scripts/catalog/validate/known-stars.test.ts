@@ -83,11 +83,7 @@ interface CorpusCompanion {
   hip: number | null;
   gaiaSourceId: string | null;
   absmag: number;
-  /** Optional pin: companion's catalog.bin xyz must sit within this
-   *  many AU of the primary's catalog.bin xyz. Regression-guards
-   *  synth-promoted secondaries whose tangent-projected position
-   *  depends on companions/placement's route-based collocation
-   *  detector. */
+  /** The companion's catalog.bin xyz must sit within this many AU of the primary's. */
   maxSepAuFromPrimary: number | null;
 }
 
