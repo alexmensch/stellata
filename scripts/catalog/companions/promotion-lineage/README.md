@@ -26,11 +26,15 @@ scripts/catalog/companions/promotion-lineage/
 outcome row (a mint is `promotion.minted.keyed` or `.synthetic`, a refused
 parked record `.gaia-5p` or `.other-route` by route), then a facet row, effect
 `none` and no evidence, per flag the outcome carries
-(`promotion.brightness.*`, `spectral.*`, `colour.*`, `dust.*`,
+(`promotion.place.*`, `brightness.*`, `spectral.*`, `colour.*`, `dust.*`,
 `constellation.*`, `desig-con.*`, `fit.owned`), so every per-row count is a
 code's line count.
 
-A lit mint's facets are its brightness lineage, since the record walk's
+Every mint has one `place.*` facet, what measured where it ships
+([Position](../placement/README.md#position)), rewritten when the inner-pair
+re-home moves it.
+
+A lit mint's other facets are its brightness lineage, since the record walk's
 [brightness-colour stage](../../photometry/README.md#brightness-colour-lineage)
 never sees it: the absmag source (`brightness.*`), a row for the post-pass,
 if any, that changed that absmag after the mint — at most one, since blend
@@ -118,7 +122,8 @@ mint, 2,048 anchor re-split, 1,988 anchor-dimmed, 262 blend-split, 66
 recurated) and 2,064 held-record brightness rows — and 51,108 identity rows
 (the 17,116 minted companions and the 33,992 rows promotion retires, parks or
 merges), 1.99 MB gzipped in 0.20 s (header, diff, write and invariants; 41 ms
-of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins 2.04 MB and 10 s. A CI run with a diff took
+of it the baseline); `PROMOTION_LINEAGE_BUDGET` pins 2.1 MB and 10 s: the 15,959 `place.*` facets
+added since take it to 2.05 MB (2026-12-30). A CI run with a diff took
 6.9 s (2026-11-07), almost all of it the baseline phase.
 
 ## Promotion's invariants

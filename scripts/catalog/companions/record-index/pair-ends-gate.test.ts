@@ -16,7 +16,7 @@ const skip = !existsSync(BUILD_FILES.catalogPairEnds) || !existsSync(BUILD_FILES
 /** Pairs whose primary stands on the record its copied identifier names, by why. */
 const PRIMARY_ON_DONOR = {
   'the donor\'s record is the blend that holds it': [
-    '02511+6025-Ab1,Ab2', '05250-0249-Ab1,Ab2', '05353-0523-Bb,Bc', '05353-0523-Bb,Bd', '09527-7933-Ab1,Ab2',
+    '02511+6025-Ab1,Ab2', '05250-0249-Ab1,Ab2', '09527-7933-Ab1,Ab2',
   ],
   'the record on the shared HIP is the primary itself': ['23328-1651-BC'],
   'the parent component has no record, so it stands on another star': ['03194+4304-Ba,Bb'],

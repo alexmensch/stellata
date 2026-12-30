@@ -1,12 +1,12 @@
 {
   "ledger": {
-    "rows": 988422,
-    "max_sid": 988641,
-    "sha256": "4b91344dcd2829e471b68fbb3a18e058b7af312d7427501680dbe5943cb4e803"
+    "rows": 988424,
+    "max_sid": 988643,
+    "sha256": "157a1e08b4265dbf079ac7ad75d0845ac56aded2403f9292d9712f3f051ad328"
   },
   "events": {
-    "rows": 10508,
-    "max_sid": 988641,
-    "sha256": "c33996b7663ed55a25aa138353f03898ef8a04028eb749c9d301ffae72657ed9"
+    "rows": 10515,
+    "max_sid": 988643,
+    "sha256": "d2ae3297b1b8f3f4a2aba0e1bb1bdc3e321a867582e38e479e04c9d741c0adf7"
   }
 }

@@ -24,12 +24,12 @@ describe('overlapLineageLines', () => {
   });
 
   it('a listed pair passes; a new pair fails by name though its key is a listed row\'s', () => {
-    const listed = [{ originKey: 'multiples:00315-6257-FH/H' }, { originKey: 'multiples:00315-6257-FI/I' }];
+    const listed = [{ originKey: 'multiples:08480+0308-AB/B' }, { originKey: 'multiples:08480+0308-AC/C' }];
     const unlisted = [listed[0], { originKey: 'multiples:99999+9999-AB/B' }];
     const lines = [...overlapLineageLines([[0, 1]], enterPhase('sorted', listed)), ...overlapLineageLines([[0, 1]], enterPhase('sorted', unlisted))];
     const [v] = invariantViolations(OVERLAP_INVARIANTS, lines);
     expect(v.rows.map((r) => [r.key, r.params])).toEqual([
-      ['multiples:00315-6257-FH/H', paramsText({ other: 'multiples:99999+9999-AB/B' })],
+      ['multiples:08480+0308-AB/B', paramsText({ other: 'multiples:99999+9999-AB/B' })],
     ]);
   });
 });

@@ -37,7 +37,8 @@ import { multiplesRow, tracedTogether, type MultiplesRowOverrides } from './mult
 import { inheritedFrom, OWN } from '../../binaries/multiples-record-pure';
 import { MULTIPLES_HEADER, multiplesLine } from '../../binaries/multiples-tsv-fixture';
 import { calibratedGaiaRow } from '../sources/gaia-astrometry-fixture';
-import { AU_PER_PC } from '../../../src/astro-core/astronomy-constants';
+import { AU_PER_PC, J2000_JD } from '../../../src/astro-core/astronomy-constants';
+import { evaluateOrbitSeparationAU } from '../../../src/astro-core/binary-orbit-pure';
 import { enterPhase } from '../record/record-phase';
 
 const ESCAPE_ROW = { ...SECONDARY_ROW, anchorDmagApplies: false } as const;
@@ -88,6 +89,8 @@ function makeStar(overrides: Partial<Star> = {}): Star {
   });
 }
 
+
+const apartAu = (a: NamedStar, b: NamedStar): number => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) * AU_PER_PC;
 
 /** Complete Tier-1 element set — a renderable orbit. */
 const ORBIT_ELEMENTS = {
@@ -1693,9 +1696,10 @@ describe('promoteCompanions', () => {
     expect(b, 'B promoted').toBeDefined();
     expect(bb, 'Bb promoted').toBeDefined();
     expect(stats.companionRepositionedInnerToParent).toBeGreaterThanOrEqual(1);
-    // B is a distinct position from A (measured 5″ sep); Bb collocates on B.
+    // B is a distinct position from A (measured 5″ sep); Bb sits off B by its orbit.
     expect([b!.x, b!.y, b!.z]).not.toEqual([a_existing.x, a_existing.y, a_existing.z]);
-    expect([bb!.x, bb!.y, bb!.z]).toEqual([b!.x, b!.y, b!.z]);
+    expect(apartAu(bb!, b!)).toBeCloseTo(0.05, 6);
+    expect(apartAu(bb!, a_existing)).toBeGreaterThan(40);
   });
 
   it('mints a distinct record for a subdivided inner pair (Castor Ca,Cb)', () => {
@@ -2214,32 +2218,15 @@ describe('promoteCompanions', () => {
     expect(familyTotal(codes, 'minted')).toBe(0);
   });
 
-  it('collocates a sep-0.000 ORBITAL secondary bit-identically on the anchor (zero-baseline bake)', () => {
+  it.each([['a sep-0.000', 0, 43], ['an unmeasured-sep', null, null]] as const)('places %s ORBITAL secondary off the anchor by its orbit', (_, sepArcsec, paDeg) => {
     const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
-    rows[1].sepArcsec = 0.0;
-    rows[1].paDeg = 43.0;
-    Object.assign(rows[1], ORBIT_ELEMENTS);
+    rows[1].astrometryVia = 'system_inherited';
+    Object.assign(rows[1], ORBIT_ELEMENTS, { sepArcsec, paDeg, sepPaEpochJd: null });
     const { newStars, codes } = promote(rows, [sirius_a_existing], inputs());
     expect(familyTotal(codes, 'minted')).toBe(1);
-    expect(newStars[0].x).toBe(sirius_a_existing.x);
-    expect(newStars[0].y).toBe(sirius_a_existing.y);
-    expect(newStars[0].z).toBe(sirius_a_existing.z);
-  });
-
-  it('collocates an unmeasured-sep (null) ORBITAL secondary instead of dropping it', () => {
-    // Spica-shape spectroscopic pairs with elements but no measured
-    // rho (null sep/pa): the zero-baseline bake lets the runtime place
-    // them via R(t) rather than dropping.
-    const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
-    rows[1].sepArcsec = null;
-    rows[1].paDeg = null;
-    Object.assign(rows[1], ORBIT_ELEMENTS);
-    const { newStars, codes } = promote(rows, [sirius_a_existing], inputs());
-    expect(codes['promotion.dropped.no-position']).toBe(0);
-    expect(familyTotal(codes, 'minted')).toBe(1);
-    expect(newStars[0].x).toBe(sirius_a_existing.x);
+    expect(codes['promotion.place.orbit']).toBe(1);
+    const elements = { P: ORBIT_ELEMENTS.pDays, T: ORBIT_ELEMENTS.tJd, e: ORBIT_ELEMENTS.e, a: ORBIT_ELEMENTS.aAU, i: 0, omega: 0, Omega: 0, q: 0.5 };
+    expect(apartAu(newStars[0], sirius_a_existing)).toBeCloseTo(evaluateOrbitSeparationAU(elements, J2000_JD), 6);
   });
 
   it('drops a pair-row primary with no compound proxy and no independent astrometry (Alsephina C class)', () => {
@@ -2320,11 +2307,10 @@ describe('promoteCompanions', () => {
     expect(c.z).toBeCloseTo(0.0, 6);
   });
 
-  // δ Vel CD sub-pair: local primary C is nameless (source=wds) and can't
-  // promote (system_inherited, no compound proxy), so D's cursor anchor is
-  // null and every system-level property must climb to the WDS-root system
+  // δ Vel CD sub-pair: C has no parallax and no offset from A, so it can't
+  // promote and D's cursor anchor is null and every system-level property must climb to the WDS-root system
   // primary A ("Alsephina", HIP 42913).
-  function alsephinaCDRows(): MultiplesTsvRow[] {
+  function alsephinaCDRows(cVia: 'gaia_2p' | 'system_inherited' = 'gaia_2p'): MultiplesTsvRow[] {
     return [
       multiplesRow({
         systemId: '08447-5443-AB', comp: 'A',
@@ -2338,7 +2324,7 @@ describe('promoteCompanions', () => {
         gaiaSourceId: '5317053587002655872', hip: null,
         x_pc: -9.394045, y_pc: 10.739872, z_pc: -20.158656, distPc: 24.697,
         absmag: 2.467, ci: 0.77, spect: 'G8',
-        photometryVia: 'none', astrometryVia: 'system_inherited',
+        photometryVia: 'none', astrometryVia: cVia,
         orbitRole: 'primary',
       }),
       multiplesRow({
@@ -2353,19 +2339,37 @@ describe('promoteCompanions', () => {
     ];
   }
 
-  it('promotes a sub-pair secondary whose local primary never made it into the catalog (Alsephina D)', () => {
-    // D still promotes off C's inherited position, and its name must climb
-    // to the WDS-root system primary (A = "Alsephina") → "Alsephina D".
+  it('places a sub-pair secondary off its uncatalogued primary\'s own place, never off one lent it (Alsephina D)', () => {
     const alsephina: Star = makeStar({
       gaiaSourceId: null, hip: 42913,
       absmag: -0.033, printedName: 'Alsephina',
       x: -9.394045, y: 10.739872, z: -20.158656,
     });
-    const { newStars, codes } = promote(
-      alsephinaCDRows(), [alsephina], inputs());
-    expect(codes['promotion.dropped.collocated-primary']).toBe(1);  // C still drops
-    const d = newStars.find(s => s.gaiaSourceId === '5317053587001807104');
-    expect(d, 'D promoted').toBeDefined();
+    const measured = promote(alsephinaCDRows(), [alsephina], inputs());
+    expect(measured.codes['promotion.dropped.collocated-primary']).toBe(1);
+    expect(measured.codes['promotion.place.wds-pair']).toBe(1);
+    expect(measured.newStars.map((s) => s.gaiaSourceId)).toEqual(['5317053587001807104']);
+    const lent = promote(alsephinaCDRows('system_inherited'), [alsephina], inputs());
+    expect(lent.codes['promotion.dropped.no-measured-place']).toBe(1);
+    expect(lent.newStars).toEqual([]);
+  });
+
+  it('places a pair off the primary another row mints, in either file order, not the system anchor (00093+5324 CD)', () => {
+    const a = makeStar({ gaiaSourceId: 'gA', x: 100, y: 0, z: 0, absmag: 1 });
+    const at = { x_pc: 100, y_pc: 0, z_pc: 0, distPc: 100 };
+    const root = '00093+5324';
+    const rows = [
+      multiplesRow({ systemId: `${root}-AC`, comp: 'A', orbitRole: 'primary', gaiaSourceId: 'gA', ...at }),
+      multiplesRow({ systemId: `${root}-AC`, comp: 'C', astrometryVia: 'system_inherited', sepArcsec: 173.3, paDeg: 90, sepPaEpochJd: 2457023.75, dmag: 1, ...at }),
+      multiplesRow({ systemId: `${root}-CD`, comp: 'C', orbitRole: 'primary', astrometryVia: 'system_inherited', ...at }),
+      multiplesRow({ systemId: `${root}-CD`, comp: 'D', astrometryVia: 'system_inherited', sepArcsec: 10, paDeg: 0, sepPaEpochJd: 2457023.75, dmag: 1, ...at }),
+    ];
+    for (const order of [rows, [...rows].reverse()]) {
+      const { newStars, codes } = promote(order, [a], inputs());
+      expect(codes['promotion.pair-anchor.own-star']).toBe(2);
+      expect(newStars).toHaveLength(2);
+      expect(apartAu(newStars[1], newStars[0])).toBeCloseTo(1000, 0);
+    }
   });
 
   it('inherits velocity from the WDS-root system primary when the local anchor is uncatalogued (Alsephina D)', () => {
@@ -2402,7 +2406,7 @@ describe('promoteCompanions', () => {
     expect(codes['promotion.motion.own']).toBe(1);
   });
 
-  it('lends the record no pair links to it its motion: Gl 863.1 Ab off HIP 111293', () => {
+  it('places a companion off its parent component\'s standalone record, and takes its motion: Gl 863.1 Ab off HIP 111293', () => {
     const at = { x_pc: 11.978434, y_pc: -4.779682, z_pc: 17.618115, distPc: 21.834061 };
     const rows = [
       multiplesRow({ systemId: '22329+5348-Aa,Ab', comp: 'Aa', orbitRole: 'primary', gaiaSourceId: '2003261399291679104', astrometryVia: 'system_inherited', ...at }),
@@ -2416,6 +2420,8 @@ describe('promoteCompanions', () => {
     const { newStars, codes } = promote(rows, [hip], inputs());
     expect(newStars).toHaveLength(1);
     expect(newStars[0].motion).toEqual(hip.motion);
+    expect(apartAu(newStars[0], hip)).toBeCloseTo(0.3 * at.distPc, 1);
+    expect(codes['promotion.place.wds-pair']).toBe(1);
     expect(codes['promotion.motion.lent']).toBe(1);
   });
 
@@ -3420,6 +3426,18 @@ describe('an existing member whose own 5p solution Gaia rejects', () => {
     );
     expect(recuratedTotal(codes)).toBe(0);
     expect(b.absmag).toBe(11.4666);
+  });
+
+  it('leaves a member alone whose own measured place put it there, its pair\'s primary having none', () => {
+    const rows = siriusRows();
+    Object.assign(rows[0], { hip: null, astrometryVia: 'system_inherited' });
+    Object.assign(rows[1], { astrometryVia: 'gaia_nss_systemic' });
+    const b = siriusB();
+    const x = b.x;
+    const { codes } = promote(tracedTogether(rows), [b], inputs({ gaiaAstrometry: rejectedFit() }));
+    expect(codes['promotion.adopted.own-id']).toBe(1);
+    expect(recuratedTotal(codes)).toBe(0);
+    expect(b.x).toBe(x);
   });
 
   it('leaves a member alone when no astrometry row answers for it', () => {
