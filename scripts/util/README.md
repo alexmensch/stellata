@@ -143,6 +143,8 @@ same thing — single-use helpers stay with their consumer.
   split f-strings into tokens) and a local identity must equal CI's.
   Changing either normaliser changes every recorded code identity, so it
   re-keys the committed `data/stamps/` records in the same commit.
+- `iso-date-pure.ts` (+ test) — `IsoDate`, a `YYYY-MM-DD` date's type, and
+  `isIsoDate`, true only for a day the calendar holds.
 - `import-closure.ts` / `import-closure-pure.ts` (+ test) — a TypeScript
   build's code inputs. `entryClosure(entries)` is every module the given
   entry files import, read from an esbuild metafile (`entryMetafile`, which
@@ -154,7 +156,7 @@ same thing — single-use helpers stay with their consumer.
 - `release-version.ts` (+ test) — the release version and its tag
   (`TAG_PREFIX`, `TAG_GLOB`, `tagOf`, `versionOfTag`, `parseVersion`), and
   `releaseAt(ref)`, the newest release tag reachable from `ref`: the
-  version every build, site figure and recorded provenance names, since no
+  version every site figure, deploy and perf record names, since no
   file in the tree states one; `releaseCommitAt(ref)`, the commit that
   release was cut at, where the deploy's release plan starts; and
   `releaseOn(commit)`, the newest release a commit itself was tagged as
@@ -255,6 +257,8 @@ same thing — single-use helpers stay with their consumer.
   [Proving a restructuring byte-identical](#proving-a-restructuring-byte-identical).
 - `counts/` — the one tally (`fold`) and the staged count snapshot
   (`nestByStage` over count blocks, `flattenStages`). Own README.
+- `stopwatch.ts` — a log line's elapsed time, off the monotonic clock, so a
+  step reads no date to time itself.
 - `staged-write.ts` — the one stage-then-rename: `writeStaged` writes
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
@@ -423,7 +427,7 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    `LINEAGE_STAGES` entry) is hashed without its `commit` and without every
    code-file entry of its `inputs` (`CODE_FILE`, keys and all;
    `comparableHeaderText`), since both differ between any two commits that
-   edit pipeline code; its stage, version, data-file inputs and `files`
+   edit pipeline code; its stage, data-file inputs and `files`
    still count, by path as well as hash, so moving a data input a stage reads
    reads its header changed. The snapshot runs the base commit's own copy of
    this module, so headers compare this way only when the base contains

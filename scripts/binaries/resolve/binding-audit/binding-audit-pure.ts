@@ -1,7 +1,7 @@
 // The binding-integrity audit: verdicts on one source across disjoint letters and one letter across sources, then their enforcement. See README.md#the-binding-integrity-audit.
 
 import { canonicalCompLetter, compoundContains, relatedHier } from '../../component-tokens-pure';
-import { polarToTangent, skyPositionAtEpoch, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
+import { polarToTangent, raDecFromUnitVector, type TangentOffset } from '../../../../src/astro-core/equatorial-basis';
 import { componentIdentifierStars, sharesEntry } from '../../identifier-stars/identifier-stars-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import { measuredOffset, type WdsPair } from '../../../wds/wds-pure';
@@ -15,11 +15,11 @@ import type { StarAssignment } from '../assignment/star-assignment-pure';
 import { dropHip, dropSource, type StarBinder } from '../star-value-pure';
 import type { GaiaVia } from '../../multiples-record-pure';
 import { POSITION_RUNNERUP_FACTOR } from '../../../catalog/membership/positional-witness/positional-witness-pure';
-import { POSITION_TOLERANCE_ARCSEC } from '../identifier-position-pure';
+import { heldWhereMeasured, positionAt, type MeasuredPosition } from '../../../catalog/measured-position/measured-position-pure';
+import { POSITION_TOLERANCE_ARCSEC, sourcePosition } from '../identifier-position-pure';
 import { UnionFind } from '../../../util/union-find-pure';
 import { inheritDownwardParentBindings, propagateIdentities, smearIfSeeded } from '../propagate-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
-import type { GaiaAstrometryRow } from '../../../catalog/sources/gaia-astrometry-source';
 
 export const BINDING_SHAPES = ['source_letters', 'letter_sources'] as const;
 export type BindingShape = (typeof BINDING_SHAPES)[number];
@@ -171,16 +171,15 @@ export function bfsOffset(adj: SystemContext['adj'], start: string, goal: string
   })).get(goal) ?? null;
 }
 
-function sourceOffset(src: GaiaAstrometryRow, ref: GaiaAstrometryRow, epoch: number | null): TangentOffset {
-  if (epoch === null) return tangentOffset({ raDeg: src.raDeg, decDeg: src.decDeg }, { raDeg: ref.raDeg, decDeg: ref.decDeg });
-  const at = (r: GaiaAstrometryRow) => skyPositionAtEpoch(
-    { raDeg: r.raDeg, decDeg: r.decDeg }, { pmRaMasyr: r.pmraMasyr, pmDecMasyr: r.pmdecMasyr }, r.refEpoch, epoch,
-  );
+/** Both Gaia positions, at their own shared epoch where `epoch` is null. */
+function sourceOffset(src: MeasuredPosition, ref: MeasuredPosition, epoch: number | null): TangentOffset {
+  if (epoch === null) return tangentOffset(src, ref);
+  const at = (p: MeasuredPosition) => raDecFromUnitVector(heldWhereMeasured(positionAt(p, epoch)).direction);
   return tangentOffset(at(src), at(ref));
 }
 
 /** The better of J2016.0 and, when the chain carries one, the WDS edge epoch. */
-function arbitrationError(src: GaiaAstrometryRow, ref: GaiaAstrometryRow, predicted: Edge): number {
+function arbitrationError(src: MeasuredPosition, ref: MeasuredPosition, predicted: Edge): number {
   const miss = (o: TangentOffset) => Math.hypot(o.eastArcsec - predicted.eastArcsec, o.northArcsec - predicted.northArcsec);
   const err = miss(sourceOffset(src, ref, null));
   return predicted.epoch === null ? err : Math.min(err, miss(sourceOffset(src, ref, predicted.epoch)));
@@ -260,7 +259,7 @@ export type BindingVerdict = {
 interface Reference {
   readonly token: string;
   readonly sourceId: string;
-  readonly astro: GaiaAstrometryRow;
+  readonly position: MeasuredPosition;
 }
 
 /** A letter whose one source has astrometry, every predicted offset's anchor:
@@ -273,10 +272,10 @@ function selectReference(
     if (excludeTokens.has(tok) || sources.size !== 1) continue;
     const [src] = sources.keys();
     if (excludeSources.has(src)) continue;
-    const astro = indices.srcToAstrometry.get(src);
-    if (astro === undefined) continue;
+    const position = sourcePosition(src, indices);
+    if (position === null) continue;
     const rank: [number, number, string] = [tok === 'A' ? 0 : 1, ctx.tokenMag.get(tok) ?? Infinity, tok];
-    if (best === null || rankBefore(rank, best.rank)) best = { rank, ref: { token: tok, sourceId: src, astro } };
+    if (best === null || rankBefore(rank, best.rank)) best = { rank, ref: { token: tok, sourceId: src, position } };
   }
   return best === null ? null : best.ref;
 }
@@ -307,13 +306,13 @@ function clusterRepresentative(cluster: readonly string[]): string {
 function clusterError(
   ctx: SystemContext, ref: Reference, tokens: readonly string[], source: string, indices: IdentifierIndices,
 ): { err: number; sep: number } {
-  const srcAstro = indices.srcToAstrometry.get(source);
-  if (srcAstro === undefined) return { err: Infinity, sep: 0 };
+  const position = sourcePosition(source, indices);
+  if (position === null) return { err: Infinity, sep: 0 };
   let best = { err: Infinity, sep: 0 };
   for (const tok of tokens) {
     const pred = bfsOffset(ctx.adj, ref.token, tok);
     if (pred === null) continue;
-    const err = arbitrationError(srcAstro, ref.astro, pred);
+    const err = arbitrationError(position, ref.position, pred);
     if (err < best.err) best = { err, sep: Math.hypot(pred.eastArcsec, pred.northArcsec) };
   }
   return best;

@@ -17,6 +17,7 @@ import { GAIA_GSPC } from '../photometry/gspc-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { TYCHO2 } from '../tycho2-source';
 import { GLIESE } from '../gliese-source';
+import { ASTROMETRY_EXCLUSIONS } from '../../binaries/load/astrometry-exclusions-source';
 import { CNS5 } from '../classic-ids/cns5-source';
 import { cns5AstrometryByGj } from '../classic-ids/classic-ids-parse';
 import { createConstellationAssignment, iauEdgeRecords } from './constellations/constellations';
@@ -26,6 +27,7 @@ import { companionOwnGaiaSources, readMultiplesTsv } from '../companions/multipl
 import { buildPairMemberParallaxIndex, unpulledSiblingsMessage } from '../distance/parallax/pair-member-parallax';
 import { addMagnitudeTermAstrometry, readMagnitudeTermSourceIds } from '../membership/magnitude-term/magnitude-term';
 import type { ReadStarsOptions } from './stars-parse';
+import { stopwatch } from '../../util/stopwatch';
 
 /** The inputs stage's count block: the size of each upstream table loaded. */
 export type InputsCounts = {
@@ -94,8 +96,8 @@ export interface ReadStarsInputs extends Required<ReadStarsOptions> {
 
 function timer(label: string): (summary: string) => void {
   console.log(`${label}...`);
-  const t = Date.now();
-  return (summary) => console.log(`  ${summary} in ${Date.now() - t}ms`);
+  const elapsed = stopwatch();
+  return (summary) => console.log(`  ${summary} in ${elapsed()}`);
 }
 
 function timed<T>(label: string, read: () => T, size: (value: T) => string): T {
@@ -192,6 +194,6 @@ export async function loadReadStarsInputs(): Promise<ReadStarsInputs> {
   return {
     curatedRecords: CURATED_RECORDS,
     bailerJones, apsisMap, gspcMap, simbadSpectral, sptypeOverrides, simbadValues, directions,
-    hipVMag, hipBv, gliese, pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
+    hipVMag, hipBv, gliese, excludedGaiaFits: new Set(ASTROMETRY_EXCLUSIONS.read().keys()), pairMemberParallax, companionGaiaSources, closestCompanionArcsec, dustGrid, conAssignment, counts,
   };
 }

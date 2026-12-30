@@ -9,7 +9,8 @@ import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
-import { nearAnyReading, sourceMotion, type HipReadings, type NearSource } from '../positional-witness/positional-witness-pure';
+import { gaiaPosition } from '../../measured-position/source-positions-pure';
+import { nearAnyReading, type HipReadings, type NearSource } from '../positional-witness/positional-witness-pure';
 
 /** Johnson V the term admits on; `null` is the primaries alone.
  *  README.md#the-floor-is-one-constant. */
@@ -22,7 +23,7 @@ export const MAGNITUDE_PULL_G_BOUND = 11;
 export const MAGNITUDE_PULL_HINT = 'run `pnpm run refresh:gaia-magnitude`.';
 
 const MAGNITUDE_PULL_COLUMNS = [
-  'source_id', 'ra', 'dec', 'pmra', 'pmdec', 'ref_epoch', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
+  'source_id', 'ra', 'dec', 'pmra', 'pmra_error', 'pmdec', 'pmdec_error', 'ref_epoch', 'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
 ] as const;
 
 type PullRow = TableRow<(typeof MAGNITUDE_PULL_COLUMNS)[number]>;
@@ -101,13 +102,16 @@ function magnitudeTermFold(floorV: number, readings: HipReadings): {
         floorV,
       );
       counts[verdict]++;
-      const at = { raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec'), refEpoch: row.requiredFloat('ref_epoch') };
-      if (nearAnyReading(readings, at, sourceMotion(row.float('pmra'), row.float('pmdec')))) nearHipSourceIds.add(sourceId);
+      const source = gaiaPosition({
+        raDeg: row.requiredFloat('ra'), decDeg: row.requiredFloat('dec'), refEpoch: row.requiredFloat('ref_epoch'),
+        pmraMasyr: row.float('pmra'), pmdecMasyr: row.float('pmdec'),
+        pmraErrorMasyr: row.float('pmra_error'), pmdecErrorMasyr: row.float('pmdec_error'),
+      });
+      if (nearAnyReading(readings, source)) nearHipSourceIds.add(sourceId);
       if (verdict !== 'kept') return;
       keptSourceIds.add(sourceId);
       const gMag = row.requiredFloat('phot_g_mean_mag');
-      for (const { hip, separationArcsec } of readings.own(at, at.refEpoch)) {
-        nearHipSourceIds.add(sourceId);
+      for (const { hip, separationArcsec } of readings.own(source)) {
         pushTo(keptNearHip, hip, { sourceId, gMag, separationArcsec });
       }
     },

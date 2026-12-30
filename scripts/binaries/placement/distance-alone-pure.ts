@@ -23,7 +23,8 @@ export function chosenGaiaSource({ parallaxVia, parallaxFrom }: MeasuredAstromet
 export function distanceAlone(star: MeasuredAstrometry, parallax: Parallax, gaiaSourceId: string | null, bailerJones: BailerJonesIndex): PlacedDistance {
   const refined = refineDistance({
     gaiaSourceId, parallax: { mas: parallax.parallaxMas, errMas: parallax.parallaxErrorMas },
-    raDeg: star.raDeg, decDeg: star.decDeg, pmRaMasyr: star.pmraMasyr, pmDecMasyr: star.pmdecMasyr,
+    raDeg: star.position.raDeg, decDeg: star.position.decDeg,
+    pmRaMasyr: star.position.motion?.pmRaMasyr ?? null, pmDecMasyr: star.position.motion?.pmDecMasyr ?? null,
   }, bailerJones);
   const { distPc, bailerJones: step } = refined;
   const via = winningLayer(refined);

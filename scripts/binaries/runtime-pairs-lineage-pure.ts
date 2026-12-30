@@ -10,12 +10,12 @@ import { RUNTIME_PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs
 export const RUNTIME_PAIRS_LINEAGE_BUDGET = { gzipBytes: 175_000, writeMs: 1_000 };
 
 export const RUNTIME_PAIRS_CODES = stageCodes(RUNTIME_PAIRS_LINEAGE.stage, {
-  emitted: outcomeCode('A pair emitted to the runtime orbit file as a record of its own.'),
-  'dropped.primary-unresolved': outcomeCode('A pair whose primary resolves to no catalogue record.'),
-  'dropped.secondary-unresolved': outcomeCode('A pair whose secondary resolves to no catalogue record.'),
-  'dropped.degenerate-idx': outcomeCode('A pair whose two ends resolve to one catalogue record.'),
-  'dropped.same-relation-alias': outcomeCode('A pair naming the same physical link as the kept pair of its (primary, secondary) records, at another granularity.'),
-  'dropped.duplicate-relation': outcomeCode('A pair whose distinct star collapsed onto the records of another pair, the one kept: a missing minted slot.'),
+  emitted: outcomeCode('2026-11-15', 'A pair emitted to the runtime orbit file as a record of its own.'),
+  'dropped.primary-unresolved': outcomeCode('2026-11-15', 'A pair whose primary resolves to no catalogue record.'),
+  'dropped.secondary-unresolved': outcomeCode('2026-11-15', 'A pair whose secondary resolves to no catalogue record.'),
+  'dropped.degenerate-idx': outcomeCode('2026-11-15', 'A pair whose two ends resolve to one catalogue record.'),
+  'dropped.same-relation-alias': outcomeCode('2026-11-15', 'A pair naming the same physical link as the kept pair of its (primary, secondary) records, at another granularity.'),
+  'dropped.duplicate-relation': outcomeCode('2026-11-15', 'A pair whose distinct star collapsed onto the records of another pair, the one kept: a missing minted slot.'),
 });
 
 const COLLAPSED_ROWS = new Map([

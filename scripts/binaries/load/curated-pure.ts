@@ -6,6 +6,8 @@ import {
   componentKey, discovererKey, pairRowKey, type ComponentKey, type DiscovererKey, type PairRowKey,
 } from '../component-tokens-pure';
 
+export const CURATED_HINT = 'It is hand-curated: complete or correct the row, or comment it out with `#` (data/binaries/README.md).';
+
 export function parseOrb6ComponentOverrides(text: string, from: Declared): Map<DiscovererKey, string> {
   const out = new Map<DiscovererKey, string>();
   const columns = ['wds_id', 'discoverer', 'components'] as const;

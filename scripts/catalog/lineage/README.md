@@ -132,10 +132,8 @@ Every stage writes the same envelope:
   writes rows only for the pairs it holds for, so there a missing row means
   the fact does not hold ([Overlap lineage](../overlap/README.md#overlap-lineage)).
 - SID, record index and designations live on the identity row only; the
-  build version — the release the build stood on as it ran (`releaseAt()`),
-  which for a releasing commit can be the release before it or its own,
-  depending on whether its tag was pushed yet — lives in a per-build header
-  file. Repeating them on every
+  commit the build ran at, which `releaseAt(<commit>)` turns into a release,
+  lives in a per-stage header file. Repeating them on every
   stage row roughly doubles each stage file.
 
 ### SourceRowRef

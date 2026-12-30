@@ -11,7 +11,7 @@ import {
 import { sortUtf8, stageRow, type LineageParams, type LineageRow } from '../../lineage/lineage-row-pure';
 import { optional, textParam } from '../../lineage/reason-codes/code-params-pure';
 import { formatPartition } from '../../../util/counts/tally-pure';
-import { codeEffects, outcomeCode, RETIRED, stageCodes, withParams, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
+import { codeEffects, outcomeCode, retired, stageCodes, withParams, type StageCounts } from '../../lineage/reason-codes/reason-codes-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import { AV_PARAM_DECIMALS, dustParams, EDENHOFER_AV_PHRASE } from '../../photometry/brightness-colour-lineage-pure';
 import { ABSMAG_PARAM_DECIMALS, radiusRouteParams, type RadiusRouteParams } from '../../spectral/size-lineage-pure';
@@ -37,58 +37,58 @@ const COLOUR_CODES = {
 } as const satisfies Record<CompanionCiVia, string>;
 
 const FACET_CODES = {
-  'brightness.dmag-imputed': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s absolute magnitude plus the pair\'s magnitude difference.'),
-  'brightness.own': outcomeCode('The minted record\'s absolute magnitude is the row\'s own photometry.'),
-  'brightness.wds-mag': outcomeCode('The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
-  'brightness.spectral': outcomeCode('The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
-  'brightness.inherited-twin': outcomeCode('The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', RETIRED),
-  'brightness.no-light': outcomeCode('The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.', 'none', RETIRED),
-  'brightness.unlit': withParams(outcomeCode('The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'), {}),
-  'brightness.anchor-collocated': outcomeCode('The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
-  'brightness.blend-split': outcomeCode('The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
-  'brightness.anchor-re-split': outcomeCode('The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),
-  'colour.own': outcomeCode('The minted record\'s B−V is the row\'s own observed colour.'),
-  'colour.spectral-derived': outcomeCode('The minted record\'s B−V is the intrinsic colour of its spectral class (Ballesteros 2012, /data/papers/index.md#ballesteros2012), the row carrying no colour of its own.'),
-  'colour.none': outcomeCode('The minted record has no colour of its own and no derivable spectral class, so it bakes the solar B−V.'),
-  'dust.edenhofer2024.absmag-and-ci': outcomeCode(`${EDENHOFER_AV_PHRASE} at the minted position is subtracted from absmag, and A_V/R_V from the observed B−V.`),
-  'dust.edenhofer2024.absmag-only': outcomeCode(`${EDENHOFER_AV_PHRASE} at the minted position is subtracted from absmag; the B−V is intrinsic, so it is left as it is.`),
-  'dust.edenhofer2024.ci-only': outcomeCode(`${EDENHOFER_AV_PHRASE} at the minted position, as A_V/R_V, is subtracted from the observed B−V; the absmag is its spectral class\'s, intrinsic, so it is left as it is.`),
-  'dust.edenhofer2024.not-applied': outcomeCode(`${EDENHOFER_AV_PHRASE} at the minted position is subtracted from neither value: the absmag is its spectral class\'s and the B−V intrinsic.`),
-  'spectral.ms-from-own-absmag': outcomeCode('The minted record\'s spectral class is a main-sequence estimate from its own absolute magnitude, the row\'s type being its primary\'s or blank.'),
-  'constellation.split-from-anchor': outcomeCode('The minted record\'s position falls in another IAU constellation than its anchor\'s.'),
-  'desig-con.from-anchor': outcomeCode('The adopted record carried no designation constellation and takes its anchor\'s.'),
-  'fit.owned': outcomeCode('The refused row carries a per-component fit on an identifier of its own.'),
+  'brightness.dmag-imputed': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is its anchor\'s absolute magnitude plus the pair\'s magnitude difference.'),
+  'brightness.own': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is the row\'s own photometry.'),
+  'brightness.wds-mag': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is the row\'s own WDS magnitude at the system\'s distance.'),
+  'brightness.spectral': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is its per-component spectral type\'s absolute magnitude.'),
+  'brightness.inherited-twin': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is the primary\'s inherited magnitude, kept because the pair has a renderable orbit.', 'none', retired('2026-12-10')),
+  'brightness.no-light': outcomeCode('2026-12-10', 'The pair has a renderable orbit but the row carries only its system\'s light, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.', 'none', retired('2026-12-28')),
+  'brightness.unlit': withParams(outcomeCode('2026-12-28', 'The pair has a renderable orbit but no source gives the component a brightness of its own, so the minted record is a no-light record: no magnitude, colour, radius or spectral type of its own.'), {}),
+  'brightness.anchor-collocated': outcomeCode('2026-11-12', 'The minted record\'s absolute magnitude is its anchor\'s magnitude, the last resort for a pair\'s primary promoted as the anchor\'s companion.'),
+  'brightness.blend-split': outcomeCode('2026-11-14', 'The minted record shares its Gaia source with n records in all, whose light it is the blend of, so its absolute magnitude is dimmed by 2.5·log₁₀(n), an equal split.'),
+  'brightness.anchor-re-split': outcomeCode('2026-11-14', 'The anchor its magnitude difference is read off was dimmed to remove its members\' light, so the minted record\'s absolute magnitude is re-split from the anchor\'s new one.'),
+  'colour.own': outcomeCode('2026-11-14', 'The minted record\'s B−V is the row\'s own observed colour.'),
+  'colour.spectral-derived': outcomeCode('2026-11-14', 'The minted record\'s B−V is the intrinsic colour of its spectral class (Ballesteros 2012, /data/papers/index.md#ballesteros2012), the row carrying no colour of its own.'),
+  'colour.none': outcomeCode('2026-11-14', 'The minted record has no colour of its own and no derivable spectral class, so it bakes the solar B−V.'),
+  'dust.edenhofer2024.absmag-and-ci': outcomeCode('2026-11-14', `${EDENHOFER_AV_PHRASE} at the minted position is subtracted from absmag, and A_V/R_V from the observed B−V.`),
+  'dust.edenhofer2024.absmag-only': outcomeCode('2026-11-14', `${EDENHOFER_AV_PHRASE} at the minted position is subtracted from absmag; the B−V is intrinsic, so it is left as it is.`),
+  'dust.edenhofer2024.ci-only': outcomeCode('2026-11-14', `${EDENHOFER_AV_PHRASE} at the minted position, as A_V/R_V, is subtracted from the observed B−V; the absmag is its spectral class\'s, intrinsic, so it is left as it is.`),
+  'dust.edenhofer2024.not-applied': outcomeCode('2026-11-14', `${EDENHOFER_AV_PHRASE} at the minted position is subtracted from neither value: the absmag is its spectral class\'s and the B−V intrinsic.`),
+  'spectral.ms-from-own-absmag': outcomeCode('2026-11-12', 'The minted record\'s spectral class is a main-sequence estimate from its own absolute magnitude, the row\'s type being its primary\'s or blank.'),
+  'constellation.split-from-anchor': outcomeCode('2026-11-12', 'The minted record\'s position falls in another IAU constellation than its anchor\'s.'),
+  'desig-con.from-anchor': outcomeCode('2026-11-12', 'The adopted record carried no designation constellation and takes its anchor\'s.'),
+  'fit.owned': outcomeCode('2026-11-12', 'The refused row carries a per-component fit on an identifier of its own.'),
 };
 type Facet = keyof typeof FACET_CODES;
 
 const LAST_SIZED = 'and no later promotion pass re-sized it; params name the radius route and its inputs';
 
 const SIZE_CODES = {
-  'size.mint': outcomeCode(`Promotion sized the minted record from its absolute magnitude and spectral class, ${LAST_SIZED}.`),
-  'size.recurated': outcomeCode(`Re-curation re-derived the held record's radius from its new absolute magnitude, ${LAST_SIZED}.`),
-  'size.blend-split': outcomeCode(`Blend split re-derived the minted record's radius from its split absolute magnitude, ${LAST_SIZED}.`),
-  'size.anchor-dimmed': outcomeCode(`Anchor dimming re-derived the record's radius from its dimmed absolute magnitude, ${LAST_SIZED}.`),
-  'size.anchor-re-split': outcomeCode(`The anchor re-split re-derived the record's radius from its re-split absolute magnitude, ${LAST_SIZED}.`),
+  'size.mint': outcomeCode('2026-11-15', `Promotion sized the minted record from its absolute magnitude and spectral class, ${LAST_SIZED}.`),
+  'size.recurated': outcomeCode('2026-11-15', `Re-curation re-derived the held record's radius from its new absolute magnitude, ${LAST_SIZED}.`),
+  'size.blend-split': outcomeCode('2026-11-15', `Blend split re-derived the minted record's radius from its split absolute magnitude, ${LAST_SIZED}.`),
+  'size.anchor-dimmed': outcomeCode('2026-11-15', `Anchor dimming re-derived the record's radius from its dimmed absolute magnitude, ${LAST_SIZED}.`),
+  'size.anchor-re-split': outcomeCode('2026-11-15', `The anchor re-split re-derived the record's radius from its re-split absolute magnitude, ${LAST_SIZED}.`),
 } as const satisfies Record<`size.${SizingPass}`, unknown>;
 type SizeCode = keyof typeof SIZE_CODES;
 
 const RECURATED = 'Re-curation moved the held record onto its anchor\'s distance and replaced its absolute magnitude with';
 const HELD_CODES = {
-  'existing.recurated.dmag-imputed': outcomeCode(`${RECURATED} its anchor's plus the pair's magnitude difference, de-reddened by params.av at its new position, and its B−V by params.ci_via.`),
-  'existing.recurated.wds-mag': outcomeCode(`${RECURATED} the row's own WDS magnitude at the distance it now sits at, de-reddened by params.av at its new position, and its B−V by params.ci_via.`),
-  'existing.recurated.spectral': outcomeCode(`${RECURATED} its spectral class's absolute magnitude, and its B−V by params.ci_via de-reddened by params.av where observed.`),
-  'existing.recurated.held': outcomeCode('Re-curation moved the held record onto its anchor\'s distance with no curated brightness, so it keeps its apparent brightness: its absolute magnitude is re-derived across params.from_pc to params.to_pc and the A_V change params.av_from to params.av_to, its B−V untouched.'),
-  'existing.anchor-dimmed': outcomeCode('The record anchors members whose light its catalogued magnitude holds, so its absolute magnitude is dimmed to the residual once the light of the members it cites is removed.'),
-  'existing.anchor-re-split': outcomeCode('The held record\'s absolute magnitude is re-split by its magnitude difference from the anchor params.record, whose absolute magnitude anchor dimming lowered.'),
+  'existing.recurated.dmag-imputed': outcomeCode('2026-11-15', `${RECURATED} its anchor's plus the pair's magnitude difference, de-reddened by params.av at its new position, and its B−V by params.ci_via.`),
+  'existing.recurated.wds-mag': outcomeCode('2026-11-15', `${RECURATED} the row's own WDS magnitude at the distance it now sits at, de-reddened by params.av at its new position, and its B−V by params.ci_via.`),
+  'existing.recurated.spectral': outcomeCode('2026-11-15', `${RECURATED} its spectral class's absolute magnitude, and its B−V by params.ci_via de-reddened by params.av where observed.`),
+  'existing.recurated.held': outcomeCode('2026-11-15', 'Re-curation moved the held record onto its anchor\'s distance with no curated brightness, so it keeps its apparent brightness: its absolute magnitude is re-derived across params.from_pc to params.to_pc and the A_V change params.av_from to params.av_to, its B−V untouched.'),
+  'existing.anchor-dimmed': outcomeCode('2026-11-15', 'The record anchors members whose light its catalogued magnitude holds, so its absolute magnitude is dimmed to the residual once the light of the members it cites is removed.'),
+  'existing.anchor-re-split': outcomeCode('2026-11-15', 'The held record\'s absolute magnitude is re-split by its magnitude difference from the anchor params.record, whose absolute magnitude anchor dimming lowered.'),
 };
 type HeldCode = keyof typeof HELD_CODES;
 
 const MOTION_CODES = {
-  'motion.own': withParams(outcomeCode('The minted record had no anchor with a measured motion to give, so its velocity is its own proper motion from the catalogue params.via, with its radial velocity where one was measured, at the distance it is drawn at.'), { via: textParam() }),
+  'motion.own': withParams(outcomeCode('2026-12-29', 'The minted record had no anchor with a measured motion to give, so its velocity is its own proper motion from the catalogue params.via, with its radial velocity where one was measured, at the distance it is drawn at.'), { via: textParam() }),
 
-  'motion.lent': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, so it takes the velocity of the nearest member of its system that moves, the record it cites.'), {}),
-  'motion.unlent.none-moves': withParams(outcomeCode('Neither the record nor any other member of its system has a usable proper motion: no catalogue states one, or the sanity ceiling refused it.'), {}),
-  'motion.unlent.beyond-tidal-limit': withParams(outcomeCode('The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.'), {}),
+  'motion.lent': withParams(outcomeCode('2026-12-29', 'The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, so it takes the velocity of the nearest member of its system that moves, the record it cites.'), {}),
+  'motion.unlent.none-moves': withParams(outcomeCode('2026-12-29', 'Neither the record nor any other member of its system has a usable proper motion: no catalogue states one, or the sanity ceiling refused it.'), {}),
+  'motion.unlent.beyond-tidal-limit': withParams(outcomeCode('2026-12-29', 'The record has no usable proper motion, since no catalogue states one or the sanity ceiling refused it, and the nearest member of its system that moves, the record it cites, is drawn past the 1 pc tidal limit from it, so it ships none.'), {}),
 };
 
 type CuratedSource = Exclude<RecuratedBrightness, 'held'>;
@@ -105,41 +105,43 @@ function dustFacet(b: LitBrightness): Extract<Facet, `dust.${string}`> {
 }
 
 export const PROMOTION_CODES = stageCodes(PROMOTION_LINEAGE.stage, {
-  'dropped.compound-comp': outcomeCode('The row\'s component letter is an unresolved aggregate of components that have rows of their own, so it is not one star.', 'retire'),
-  'dropped.beyond-tidal-limit': outcomeCode('Projected at the anchor\'s distance, the pair is wider than the 1 pc tidal limit, so it cannot be bound.', 'retire'),
-  'dropped.collocated-primary': outcomeCode('A pair\'s primary promoted as the system anchor\'s companion has neither its own fit nor a measured offset from the anchor, so it has no position.', 'retire'),
-  'dropped.no-identifier': outcomeCode('The row has no Gaia source, no HIP of its own and no composable synthetic key.', 'retire', RETIRED),
-  'dropped.anchor-is-component': outcomeCode('The row\'s ids resolve to its anchor\'s record, which the naming authority already letters as this component, so that record is the component.', 'merge'),
-  'dropped.parked-record': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record.', 'park', RETIRED),
-  'dropped.parked-record.gaia-5p': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is gaia_5p.', 'park'),
-  'dropped.parked-record.other-route': outcomeCode('The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is not gaia_5p.', 'park'),
-  'dropped.no-position': outcomeCode('The row has neither an independent fit nor a measured separation and position angle off its anchor.', 'retire'),
-  'dropped.no-absmag': outcomeCode('The row has no brightness of its own: no photometry, magnitude difference, WDS magnitude or per-component spectral type, and no renderable orbit.', 'retire'),
-  'adopted.own-id': outcomeCode('The row\'s own Gaia source or HIP names a record already in the catalogue, which is the component.', 'merge'),
-  'adopted.own-hip': outcomeCode('The row\'s Gaia source names no record, but its own HIP names one other than the anchor, which is the component.', 'merge'),
+  'dropped.compound-comp': outcomeCode('2026-10-29', 'The row\'s component letter is an unresolved aggregate of components that have rows of their own, so it is not one star.', 'retire'),
+  'dropped.beyond-tidal-limit': outcomeCode('2026-10-29', 'Projected at the anchor\'s distance, the pair is wider than the 1 pc tidal limit, so it cannot be bound.', 'retire'),
+  'dropped.collocated-primary': outcomeCode('2026-10-29', 'A pair\'s primary promoted as the system anchor\'s companion has neither its own fit nor a measured offset from the anchor, so it has no position.', 'retire'),
+  'dropped.no-identifier': outcomeCode('2026-10-29', 'The row has no Gaia source, no HIP of its own and no composable synthetic key.', 'retire', retired('2026-11-12')),
+  'dropped.anchor-is-component': outcomeCode('2026-10-29', 'The row\'s ids resolve to its anchor\'s record, which the naming authority already letters as this component, so that record is the component.', 'merge'),
+  'dropped.parked-record': outcomeCode('2026-10-29', 'The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record.', 'park', retired('2026-11-12')),
+  'dropped.parked-record.gaia-5p': outcomeCode('2026-11-12', 'The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is gaia_5p.', 'park'),
+  'dropped.parked-record.other-route': outcomeCode('2026-11-12', 'The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row\'s astrometry route is not gaia_5p.', 'park'),
+  'dropped.no-position': outcomeCode('2026-10-29', 'The row has neither an independent fit nor a measured separation and position angle off its anchor.', 'retire'),
+  'dropped.no-absmag': outcomeCode('2026-10-29', 'The row has no brightness of its own: no photometry, magnitude difference, WDS magnitude or per-component spectral type, and no renderable orbit.', 'retire'),
+  'adopted.own-id': outcomeCode('2026-10-29', 'The row\'s own Gaia source or HIP names a record already in the catalogue, which is the component.', 'merge'),
+  'adopted.own-hip': outcomeCode('2026-10-29', 'The row\'s Gaia source names no record, but its own HIP names one other than the anchor, which is the component.', 'merge'),
   'adopted.copied-id': withParams(
-    outcomeCode('The row was adopted by a held record though every Gaia source and HIP it carries is copied from another star, so the record is that star\'s.', 'merge'),
+    outcomeCode('2026-12-29', 'The row was adopted by a held record though every Gaia source and HIP it carries is copied from another star, so the record is that star\'s.', 'merge'),
     { via: textParam(), record: textParam(), recurated: optional(textParam()) },
   ),
-  'adopted.sameas-bridge': outcomeCode('A same-as edge bridges the row\'s synthetic key to a Gaia source already in the catalogue, whose record is the component.', 'merge'),
-  'adopted.earlier-mint': outcomeCode('An earlier row of this build already minted the record this row names.', 'merge'),
-  minted: outcomeCode('The row becomes a new catalogue record.', 'none', RETIRED),
-  'minted.keyed': outcomeCode('The row becomes a new catalogue record, keyed on a Gaia source or HIP of its own.'),
-  'minted.synthetic': outcomeCode('The row becomes a new catalogue record, addressed only by its synthetic key.'),
-  repositioned: outcomeCode('An AT-HYG record sitting on the anchor under the anchor\'s name plus this letter is the component, and moves to the row\'s position.', 'merge', RETIRED),
+  'adopted.sameas-bridge': outcomeCode('2026-10-29', 'A same-as edge bridges the row\'s synthetic key to a Gaia source already in the catalogue, whose record is the component.', 'merge'),
+  'adopted.earlier-mint': outcomeCode('2026-10-29', 'An earlier row of this build already minted the record this row names.', 'merge'),
+  minted: outcomeCode('2026-10-29', 'The row becomes a new catalogue record.', 'none', retired('2026-11-12')),
+  'minted.keyed': outcomeCode('2026-11-12', 'The row becomes a new catalogue record, keyed on a Gaia source or HIP of its own.'),
+  'minted.synthetic': outcomeCode('2026-11-12', 'The row becomes a new catalogue record, addressed only by its synthetic key.'),
+  repositioned: outcomeCode('2026-10-29', 'An AT-HYG record sitting on the anchor under the anchor\'s name plus this letter is the component, and moves to the row\'s position.', 'merge', retired('2026-11-12')),
   'primary-unresolved': outcomeCode(
+    '2026-10-29',
     'A pair\'s primary resolves to no catalogue record and no escape places it, so its pair runs with no anchor.',
-    'none', RETIRED,
+    'none', retired('2026-11-01'),
   ),
   'not-applicable': outcomeCode(
+    '2026-10-29',
     'Promotion decides nothing for the row: a pair\'s primary that anchors it, or a row in no pair.',
-    'none', RETIRED,
+    'none', retired('2026-11-01'),
   ),
-  'parked.primary-unresolved': outcomeCode('A pair\'s primary resolves to no catalogue record and no escape places it, so it ships no record of its own and its pair runs with no anchor.', 'park'),
-  'parked.unpaired': outcomeCode('The row is in no pair, so promotion has no geometry to place it with and ships no record for it.', 'park'),
-  'not-applicable.pair-anchor': outcomeCode('Promotion decides nothing for the row: it is a pair\'s primary that anchors the pair.', 'none', RETIRED),
-  'pair-anchor.own-star': outcomeCode('The row is a pair\'s primary resolved to the record params.record, which anchors the pair and carries the row\'s own Gaia source, HIP or synthetic key, so it is the row\'s star and a SID keyed on the row\'s identifiers or synthetic key merges into that record\'s.', 'merge'),
-  'pair-anchor.other-record': outcomeCode('The row is a pair\'s primary resolved to the record params.record, which anchors the pair but carries none of the row\'s own Gaia source, HIP or synthetic key, so promotion decides nothing for a SID keyed on the row.'),
+  'parked.primary-unresolved': outcomeCode('2026-11-01', 'A pair\'s primary resolves to no catalogue record and no escape places it, so it ships no record of its own and its pair runs with no anchor.', 'park'),
+  'parked.unpaired': outcomeCode('2026-11-01', 'The row is in no pair, so promotion has no geometry to place it with and ships no record for it.', 'park'),
+  'not-applicable.pair-anchor': outcomeCode('2026-11-01', 'Promotion decides nothing for the row: it is a pair\'s primary that anchors the pair.', 'none', retired('2026-11-17')),
+  'pair-anchor.own-star': outcomeCode('2026-11-17', 'The row is a pair\'s primary resolved to the record params.record, which anchors the pair and carries the row\'s own Gaia source, HIP or synthetic key, so it is the row\'s star and a SID keyed on the row\'s identifiers or synthetic key merges into that record\'s.', 'merge'),
+  'pair-anchor.other-record': outcomeCode('2026-11-17', 'The row is a pair\'s primary resolved to the record params.record, which anchors the pair but carries none of the row\'s own Gaia source, HIP or synthetic key, so promotion decides nothing for a SID keyed on the row.'),
   ...FACET_CODES,
   ...SIZE_CODES,
   ...HELD_CODES,

@@ -3,6 +3,8 @@
 import { unitVectorFromRaDec, type SkyPosition } from '../../../src/astro-core/equatorial-basis';
 import { componentKey, pairRowKey, type ComponentKey, type PairRowKey } from '../component-tokens-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import type { Placed } from '../../catalog/measured-position/measured-position-pure';
+import type { GaiaVia } from '../multiples-record-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { measuredOffset, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
@@ -14,8 +16,11 @@ import {
   componentSides, findOwningPair, pairRows, pairsByDiscoverer, working,
   type DecomposedPair, type Draft, type HipRefusal,
 } from './components-pure';
-import { hipDirection } from './identifier-position-pure';
+import { placedHipAt } from './identifier-position-pure';
 import { foundSource, type StarBinder } from './star-value-pure';
+
+/** A star measured at the WDS epoch itself needed no motion, and has none. */
+const VIA_OF_PLACED = { motion: 'position_pm', own_epoch: 'position_nopm', held_where_measured: 'position_nopm' } as const satisfies Record<Placed['by'], GaiaVia>;
 
 /** ε Equ's ORB6 row lists HIP 103579, ~40° away, for its HIP 103569: 5′
  *  clears any PM / epoch residual and is far inside the smallest such typo. */
@@ -24,7 +29,7 @@ export const ORB6_HIP_COORD_SANITY_TOLERANCE_ARCSEC = 300.0;
 /** Only a positive mismatch refutes: no pair coord or no HIP position trusts ORB6. */
 function orb6HipMatchesPairCoord(hip: number, pair: WdsPair, indices: IdentifierIndices): boolean {
   if (pair.precise === null) return true;
-  const dir = hipDirection(hip, indices);
+  const dir = placedHipAt(hip, indices)?.direction ?? null;
   return dir === null || directionsWithin(
     dir, unitVectorFromRaDec(pair.precise.raDeg, pair.precise.decDeg), ORB6_HIP_COORD_SANITY_TOLERANCE_ARCSEC,
   );
@@ -86,7 +91,7 @@ function ccdmCandidates(target: SkyPosition, candidates: readonly number[], indi
   const at = unitVectorFromRaDec(target.raDeg, target.decDeg);
   return candidates
     .flatMap((hip) => {
-      const cand = hipDirection(hip, indices);
+      const cand = placedHipAt(hip, indices)?.direction ?? null;
       const d = cand === null ? Infinity : unitChordSq(cand, at);
       return d > threshold ? [] : [{ hip, d }];
     })
@@ -153,7 +158,7 @@ export function resolveViaPosition(
     const c = out[m.componentIdx];
     const star = stars[m.starIdx];
     binder.bind(
-      c, { ...foundSource(star.gaia, star.hasPm ? 'position_pm' : 'position_nopm'), hip: star.hip },
+      c, { ...foundSource(star.gaia, VIA_OF_PLACED[star.placedBy]), hip: star.hip },
       { pair: sides[m.componentIdx].row, component: c.component },
     );
   }

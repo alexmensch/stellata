@@ -25,6 +25,7 @@ import {
 import { enterPhase } from '../record/record-phase';
 import { SIZE_CODES, SIZE_LINEAGE_BUDGET, sizeLineageLines } from '../spectral/size-lineage-pure';
 import { catalogCountedStageLineage, catalogStageLineage } from './catalog-stage-lineage';
+import { stopwatch } from '../../util/stopwatch';
 
 const PLACEMENT_EFFECTS = codeEffects([PLACEMENT_CODES]);
 
@@ -32,9 +33,9 @@ export type WalkStage = ReturnType<typeof walkStage>;
 
 export function walkStage(inputs: ReadStarsInputs, stepInputs: FileHashes) {
   console.log(`Reading ${MEMBERSHIP_MANIFEST.file}...`);
-  const t0 = Date.now();
+  const elapsed = stopwatch();
   const { stars, ...walk } = walkManifest(inputs, stepInputs);
-  console.log(`  parsed ${walk.stats.total} rows in ${Date.now() - t0}ms`);
+  console.log(`  parsed ${walk.stats.total} rows in ${elapsed()}`);
   console.log(`  kept ${stars.length} stars; parked ${walk.stats.parked.length}`);
   console.log(placementSummary(walk.placementEmission.counts, walk.stats.placementDerived));
   console.log(brightnessColourSummary(walk.brightnessEmission.counts));

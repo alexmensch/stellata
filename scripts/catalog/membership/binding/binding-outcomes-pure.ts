@@ -34,7 +34,7 @@ export function rowDeriver(
   };
 }
 
-const BOUND_BY_OUTCOMES = { placement: 'placed', component: 'rescued', identity: 'identified', position: 'position-bound' } as const;
+const BOUND_BY_OUTCOMES = { placement: 'position-placed', component: 'rescued', identity: 'identified', position: 'position-nearest' } as const;
 
 /** A winning derivation's outcome: bound outright, or by what bound it instead of precedence. */
 export function boundOutcome(d: DerivedBinding): 'bound' | (typeof BOUND_BY_OUTCOMES)[keyof typeof BOUND_BY_OUTCOMES] {
