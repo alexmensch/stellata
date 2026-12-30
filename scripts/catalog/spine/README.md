@@ -34,7 +34,7 @@ behind it, are [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membe
 
 ```
 scripts/catalog/spine/
-  inherited-spine-pure.ts         Column layout, row assembly, per-column
+  inherited-spine-pure.ts         Column layout, per-column
     (+ test)                      counts, the designation recovery
                                   (spineDesignations), and spineIds, the
                                   one number form of a row's hip / hd / hr
@@ -93,18 +93,18 @@ scripts/catalog/spine/
 
 ## Where each column comes from
 
-`COLUMN_SPEC` in `inherited-spine-pure.ts` is the single ordered table
-driving file layout, per-column origin, and the counts. Two origins:
+`SPINE_COLUMNS` in `inherited-spine-pure.ts` is the single ordered list
+driving file layout and the counts. The columns have two origins:
 
-- **`star`** — `hip`, `hd`, `hr`, `gl`, `flam`, `bayer`, `proper`,
-  `gaia_source_id` come off the in-memory record, so they are the values
-  the shipped build resolved: `gaia_source_id` has been through the native
+- **Resolved** — `hip`, `hd`, `hr`, `gl`, `flam`, `bayer`, `proper`,
+  `gaia_source_id` are the values the build the file was frozen from
+  resolved: `gaia_source_id` has been through the native
   → HIP-cross-walk precedence and both binding gates, the three
   `multiples.tsv` HD-only primaries carry their backfilled HIP + source_id,
   and ξ UMa B carries the one written by the collocated-double merge. That
   is what makes the per-record designation set — and therefore every SID —
   identical by construction.
-- **`printed`** — every other column is the AT-HYG cell **verbatim**, under
+- **Printed** — every other column is the AT-HYG cell **verbatim**, under
   its own upstream name. No parse/format round-trip, so the spine is a
   faithful slice of what AT-HYG printed and the file is trivially
   reproducible.

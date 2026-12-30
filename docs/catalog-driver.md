@@ -658,9 +658,8 @@ catalogue pulled first-hand into `data/`. A value we cannot re-pull
 ourselves cannot be defended or refreshed — traceability beats a
 marginally better but unattributable number (decision 2026-08-15,
 `stellata-3bsf.21`). The spine's printed columns are therefore **not a
-tier**: every cascade below is sourced first-hand end to end, and
-`SPINE_PRINTED_COLUMNS` has no build consumer — the spine is read for its
-identifier and binding cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
+tier**: every cascade below is sourced first-hand end to end, and no build
+step reads one — the spine is read for its identifier cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
 
 **One order per measured quantity, for both pipelines.** Position, parallax,
 proper motion, V, B−V and spectral type each have one ranking function, and
