@@ -2364,7 +2364,7 @@ describe('promoteCompanions', () => {
       multiplesRow({ systemId: `${root}-CD`, comp: 'C', orbitRole: 'primary', astrometryVia: 'system_inherited', ...at }),
       multiplesRow({ systemId: `${root}-CD`, comp: 'D', astrometryVia: 'system_inherited', sepArcsec: 10, paDeg: 0, sepPaEpochJd: 2457023.75, dmag: 1, ...at }),
     ];
-    for (const order of [rows, rows.toReversed()]) {
+    for (const order of [rows, [...rows].reverse()]) {
       const { newStars, codes } = promote(order, [a], inputs());
       expect(codes['promotion.pair-anchor.own-star']).toBe(2);
       expect(newStars).toHaveLength(2);
