@@ -14,12 +14,12 @@ const row = (cells: Partial<Record<ManifestColumn, string>>) => manifestRecord(
 
 describe('CURATED_RECORDS', () => {
   it('answers for the row whose identity is Sol, and for no other', () => {
-    expect(CURATED_RECORDS(row({ proper: 'Sol' }))).toMatchObject({
+    expect(CURATED_RECORDS(row({ term: 'sol' }))).toMatchObject({
       placement: { absoluteVMagnitude: SOL_ABSOLUTE_V_MAGNITUDE },
       vMagnitude: SOL_APPARENT_V_MAGNITUDE,
       direction: { velVia: 'zero', position: { motion: null } },
       spectral: { spectDisplay: 'G2V', info: { kind: 'mk' } },
     });
-    expect(CURATED_RECORDS(row({ proper: 'Sirius', hip: '32349' }))).toBeNull();
+    expect(CURATED_RECORDS(row({ hip: '32349' }))).toBeNull();
   });
 });

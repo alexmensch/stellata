@@ -76,7 +76,7 @@ import {
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
-import type { ManifestRecord } from '../membership/membership-manifest-tsv';
+import { isSolRecord, type ManifestRecord } from '../membership/membership-manifest-tsv';
 import type { CuratedRecords } from '../record/curated-records';
 import { type ConstellationAssignment } from './constellations/constellations';
 import type { DesignationCon } from '../classic-ids/designation-constellation/designation-constellation-pure';
@@ -116,8 +116,6 @@ export interface WalkedStar {
   conIndex: number;
   /** The bits fixed at creation; `encodeCatalog` adds the derived ones (../record/README.md). */
   readonly flags: number;
-  /** The manifest's printed `proper` cell, never the display name. */
-  readonly printedName: string | null;
   hip: number | null;
   hd: number | null;
   hr: number | null;
@@ -223,7 +221,7 @@ export interface ShippedFacts {
 }
 
 /** The manifest's identifier cells a walked record carries, which a deferred row's companion carries in its place. */
-export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc' | 'printedName'>;
+export type RowDesignations = Pick<WalkedStar, 'hip' | 'hd' | 'hr' | 'flam' | 'hdAlt' | 'hrAlt' | 'gl' | 'tyc'>;
 
 export interface DeferredIdentity extends RowDesignations {
   readonly gaiaSourceId: string;
@@ -232,7 +230,6 @@ export interface DeferredIdentity extends RowDesignations {
 function rowDesignations(row: ManifestRecord): RowDesignations {
   return {
     hip: row.hip, hd: row.hd, hr: row.hr, flam: row.flam, hdAlt: row.hdAlt, hrAlt: row.hrAlt, gl: row.gl, tyc: row.tyc,
-    printedName: row.proper,
   };
 }
 
@@ -562,9 +559,9 @@ export function rowResolver({
       spectral: spectInfo,
       physicalRadius: radius.rSun,
       conIndex,
-      flags: row.isSol ? FLAG_IS_SOL : 0,
+      flags: isSolRecord(row) ? FLAG_IS_SOL : 0,
       hip: names.hip, hd: names.hd, hr: names.hr, flam: names.flam, hdAlt: names.hdAlt, hrAlt: names.hrAlt,
-      gl: names.gl, tyc: names.tyc, printedName: names.printedName,
+      gl: names.gl, tyc: names.tyc,
       gaiaSourceId,
       spectDisplay: spectral.via === 'none' ? null : spectral.value.spectDisplay,
       plxDistPc,

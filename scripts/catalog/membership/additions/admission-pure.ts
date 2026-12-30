@@ -48,7 +48,7 @@ import {
 } from '../membership-lineage-pure';
 import {
   manifestDesignations,
-  primariesManifestRecord,
+  labelledManifestRecord,
   type ManifestRecord,
 } from '../membership-manifest-tsv';
 import {
@@ -376,8 +376,8 @@ function admitGroup(
     hip, hd: hds[0] ?? null, hr: hrs[0] ?? null, gl, flam,
     hdAlt: hds.slice(1), hrAlt: hrs.slice(1),
   };
-  const row = primariesManifestRecord(
-    null, record, group.binding, group.origin,
+  const row = labelledManifestRecord(
+    'primaries', record, group.binding, group.origin,
   );
   return { blocked, verdict: { kind: 'admitted', reason, row, record } };
 }

@@ -294,7 +294,8 @@ alias rather than going unsearchable.
   refuses any within-one-WDS-root duplicate this file does not enumerate.
 
 The gate is stated over strings with EXTERNAL provenance — every name the
-authority approves and every name the manifest carries must reach a record.
+authority approves, every cited eponym and dropped name, and the three AT-HYG
+component names the ladder composes must reach a record.
 A string the build composed itself has no external existence, so [§ 5](/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets
 it disappear with the composition that made it; 1,797 do, and the ledger's
 `resolves` column is where each one is reviewable.

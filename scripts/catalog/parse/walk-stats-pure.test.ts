@@ -55,7 +55,7 @@ const shipped = (
   size: {
     key: 'spine:1', radius: physicalRadius(4.83, SPECTRAL_UNKNOWN), apsis: null, classEvidence: [],
   },
-  star: makeStar({ printedName: 'Fixture', spectral: SPECTRAL_UNKNOWN }),
+  star: makeStar({ hip: 1, spectral: SPECTRAL_UNKNOWN }),
   facts: { distPc: 100, speedKmS: 30, ...facts },
 });
 
@@ -93,7 +93,7 @@ describe('walkStatsFold', () => {
         kind: 'deferred', brightness: null,
         placement: { kind: 'deferred-to-component', key: 'spine:5', ids, parallax: { via: 'none', refusals: [refusal(5), refusal(6)] } },
         identity: {
-          gaiaSourceId: '5', hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null,
+          gaiaSourceId: '5', hip: null, hd: 129988, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null,
         },
       },
     ]);
@@ -110,8 +110,8 @@ describe('walkStatsFold', () => {
       shipped(),
     ]);
     expect(stats.velocityAboveEscapeSample).toHaveLength(VELOCITY_ABOVE_ESCAPE_SAMPLE_CAP);
-    expect(stats.velocityAboveEscapeSample[0]).toBe('Fixture: 600 km/s @ 100 pc');
-    expect(stats.velocityClampedSample).toEqual(['Fixture: 2000 km/s @ 100 pc']);
+    expect(stats.velocityAboveEscapeSample[0]).toBe('HIP 1: 600 km/s @ 100 pc');
+    expect(stats.velocityClampedSample).toEqual(['HIP 1: 2000 km/s @ 100 pc']);
     expect(stats.placementDerived).toMatchObject({ velocityTycho2Pm: VELOCITY_ABOVE_ESCAPE_SAMPLE_CAP + 2, velocityZero: 1 });
   });
 });
@@ -136,11 +136,11 @@ describe('walkVelocitySummary', () => {
     ]);
     expect(walkVelocitySummary(stats).split('\n')).toEqual([
       `  radial term rejected (>${VELOCITY_SANITY_CEILING_KM_S} km/s, proper motion kept):`,
-      '    Fixture: 1800.0 km/s @ 12.3 pc',
+      '    HIP 1: 1800.0 km/s @ 12.3 pc',
       `  velocity clamped (>${VELOCITY_SANITY_CEILING_KM_S} km/s, zeroed as artifacts):`,
-      '    Fixture: 2000 km/s @ 100 pc',
+      '    HIP 1: 2000 km/s @ 100 pc',
       `  velocity above escape (>${GALACTIC_ESCAPE_VELOCITY_KM_S} km/s, kept + tracked) — sample (first 1):`,
-      '    Fixture: 600 km/s @ 100 pc',
+      '    HIP 1: 600 km/s @ 100 pc',
     ]);
   });
 });

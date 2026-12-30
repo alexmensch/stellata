@@ -226,21 +226,6 @@ function resolveCompanionSpectral(row: MultiplesTsvRow): ResolvedSpectral {
   return { info: SPECTRAL_UNKNOWN, display: null };
 }
 
-/** Not display names — the ladder composes those from structure
- *  (`../naming/README.md`). These probe AT-HYG's OWN convention, the
- *  anchor's name with the component letter appended, and the index they hit
- *  holds the manifest's `proper` cells alone, so a base composed off a
- *  Bayer or catalogue designation could never match one. */
-function athygDoubleProbeNames(
-  ctx: PromoteRowContext,
-  anchorStar: NamedStar | null,
-): string[] {
-  const { systemAnchorStar, canonicalComp } = ctx;
-  if (!canonicalComp) return [];
-  const bases = [anchorStar?.printedName ?? '', systemAnchorStar?.printedName ?? ''].map((b) => b.trim()).filter((b) => b !== '');
-  return [...new Set(bases.map((base) => `${base} ${canonicalComp}`))];
-}
-
 /** No record is the primary's own, or the one its own identifier names is where its root's anchor, another star, stands. */
 function standsOnAnother(primary: MultiplesTsvRow, ownIdx: number | null, root: SystemAnchor | undefined): boolean {
   return ownIdx === null || (ownIdx === root?.catalogIdx && !nameOneStar(primary.comp, root.primaryRow.comp));
@@ -626,20 +611,6 @@ function promoteRow(
     : litPhotometry(row, imputed, rowSpectral, avSolToStar(state.dustGrid, position.x, position.y, position.z));
   // README.md#promoted-companion-field-inheritance.
   const inheritAnchor = inheritedFrom(ctx);
-  if (anchorStar !== null && anchorCatalogIdx !== null) {
-    for (const probe of athygDoubleProbeNames(ctx, anchorStar)) {
-      const dupIdx = state.index.existingOnProper(probe);
-      if (dupIdx === undefined || dupIdx === anchorCatalogIdx) continue;
-      const dup = state.existingStars[dupIdx];
-      if (dup.x === anchorStar.x && dup.y === anchorStar.y && dup.z === anchorStar.z) {
-        throw new Error(
-          `${row.systemId} ${row.comp}: ${dup.originKey} ("${probe}") sits bit-identically on its anchor `
-            + `${anchorStar.originKey}, reached by name alone — a membership record for this component `
-            + 'with no identifier the row resolves (README.md#collocated-double-refusal)',
-        );
-      }
-    }
-  }
   let flags = FLAG_BINARY_COMPANION_ONLY;
   if (usesSynth) flags |= FLAG_BINARY_COMPANION_SYNTHETIC;
   if (photometry.kind === 'no-light') flags |= FLAG_NO_LIGHT;
@@ -657,7 +628,7 @@ function promoteRow(
   const hipHolder = companionHip === null ? undefined : state.deferredHipSources.get(companionHip);
   const mintedHip = companionGaia !== null && hipHolder !== undefined && hipHolder !== companionGaia ? null : companionHip;
   const designations: RowDesignations = deferred === undefined
-    ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null, printedName: null }
+    ? { hip: mintedHip, hd: null, hr: null, flam: null, hdAlt: [], hrAlt: [], gl: null, tyc: null }
     : { ...deferred, hip: deferred.hip ?? mintedHip };
   const own = inheritAnchor?.motion.kind === 'measured' ? null : state.ownMotion(
     { sourceId: companionGaia, hip: designations.hip, tyc: designations.tyc, gl: designations.gl }, starDistPc(position),

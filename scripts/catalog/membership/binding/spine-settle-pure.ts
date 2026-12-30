@@ -1,7 +1,7 @@
 // Each spine row's binding settled: the derivation, the collision rule, the review queue and the dispositions that settle it. See README.md#what-the-derivation-cannot-settle-alone.
 
 import type { PrimaryTables } from '../../spine/primaries-audit-pure';
-import type { SpineRow } from '../../spine/inherited-spine-pure';
+import { isSolRow, type SpineRow } from '../../spine/inherited-spine-pure';
 import {
   BINDING_SOURCES,
   type DerivedBinding,
@@ -36,7 +36,6 @@ import {
   type MembershipOutcome,
   type PrimariesBindingClass,
 } from '../membership-lineage-pure';
-import { isSolProper } from '../membership-manifest-tsv';
 
 type BindingOutcome = 'bound' | 'refused' | 'contested' | 'position-disputed' | 'collision' | 'sol';
 
@@ -80,7 +79,7 @@ function bindingOutcome(derived: DerivedBinding, withheld: boolean): BindingOutc
 
 /** Withholds any source two rows derive — see README.md. */
 function deriveSpineBindings(spine: readonly SpineRow[], derive: RowDeriver): SpineBinding[] {
-  const derivations = spine.map((row) => (isSolProper(row.proper) ? null : derive(row)));
+  const derivations = spine.map((row) => (isSolRow(row) ? null : derive(row)));
   const collisions = heldMoreThanOnce(derivations.map((d) => d?.derived.sourceId ?? null));
   requireNoPositionCollision(derivations.map((d) => d?.derived ?? null), collisions, 'spine bindings');
   return derivations.map((d): SpineBinding => {
