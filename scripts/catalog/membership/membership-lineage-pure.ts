@@ -2,7 +2,7 @@
 
 import {
   LABEL_DISPOSITIONS, LABEL_FIELDS, dispositionFields,
-  type AliasDisposition, type AliasField, type LabelDisposition, type LabelField, type LabelFlip,
+  type HdHrDisposition, type AliasField, type LabelDisposition, type LabelField, type LabelFlip,
 } from '../classic-ids/label-merge/label-merge-pure';
 import { recordIdentifiersOf, type IdentityRow } from '../lineage/identity/identity-pure';
 import { idCell, oneOfCell } from '../../util/tsv/table-pure';
@@ -220,6 +220,7 @@ const LABEL_DESCRIPTIONS = {
   'overlay-wins': 'The overlay and the spine disagree on a designation, and the overlay\'s value is taken.',
   'override-spine': 'A curated override keeps the spine\'s designation over the overlay\'s.',
   'override-value': 'A curated override sets the designation.',
+  'close-pair': 'The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record\'s own star.',
   'suppressed-collision': 'The overlay\'s designation already names another record, so it is not added.',
   'extra-alias': 'The overlay names a further value for a field, carried as an alias the record answers to.',
   'extra-sibling-rendered': 'The overlay\'s further value belongs to a companion drawn as its own star, so it is left to that star.',
@@ -227,25 +228,26 @@ const LABEL_DESCRIPTIONS = {
 } as const satisfies Record<LabelDisposition, string>;
 
 type LabelBranch =
-  | `label.${Exclude<LabelDisposition, AliasDisposition>}.${LabelField}`
-  | `label.${AliasDisposition}.${AliasField}`;
+  | `label.${Exclude<LabelDisposition, HdHrDisposition>}.${LabelField}`
+  | `label.${HdHrDisposition}.${AliasField}`;
 function labelBranch(d: LabelDisposition, f: LabelField): LabelBranch {
   if (!dispositionFields(d).includes(f)) throw new Error(`label merge: no ${d} disposition reaches the ${f} field`);
   return `label.${d}.${f}` as LabelBranch;
 }
 
-const RETIRED_LABEL_ADDED: Readonly<Record<LabelDisposition, IsoDate>> = {
+type RetiredLabelDisposition = Exclude<LabelDisposition, 'close-pair'>;
+const RETIRED_LABEL_ADDED: Readonly<Record<RetiredLabelDisposition, IsoDate>> = {
   added: '2026-10-29', 'overlay-wins': '2026-10-29', 'override-spine': '2026-10-29', 'override-value': '2026-10-29', 'suppressed-collision': '2026-10-29',
   'extra-alias': '2026-10-29', 'extra-sibling-rendered': '2026-10-29', 'extra-dropped': '2026-10-29',
 };
 
-const RETIRED_LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.map(
+const RETIRED_LABEL_CODES = Object.fromEntries((Object.keys(RETIRED_LABEL_ADDED) as RetiredLabelDisposition[]).map(
   (d) => [`label.${d}`, outcomeCode(RETIRED_LABEL_ADDED[d], LABEL_DESCRIPTIONS[d], 'none', retired('2026-11-12'))],
-)) as Record<`label.${LabelDisposition}`, CodeDeclaration<Retired>>;
+)) as Record<`label.${RetiredLabelDisposition}`, CodeDeclaration<Retired>>;
 
 const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
   'label.added.flam': '2026-11-12', 'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
-  'label.added.hr': '2026-11-12', 'label.extra-alias.hd': '2026-11-12', 'label.extra-alias.hr': '2026-11-12',
+  'label.added.hr': '2026-11-12', 'label.close-pair.hd': '2026-12-30', 'label.close-pair.hr': '2026-12-30', 'label.extra-alias.hd': '2026-11-12', 'label.extra-alias.hr': '2026-11-12',
   'label.extra-dropped.flam': '2026-11-12', 'label.extra-dropped.gl': '2026-11-12', 'label.extra-dropped.hd': '2026-11-12',
   'label.extra-dropped.hip': '2026-11-12', 'label.extra-dropped.hr': '2026-11-12', 'label.extra-sibling-rendered.hd': '2026-11-12',
   'label.extra-sibling-rendered.hr': '2026-11-12', 'label.overlay-wins.flam': '2026-11-12', 'label.overlay-wins.gl': '2026-11-12',
@@ -257,10 +259,12 @@ const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
   'label.suppressed-collision.hd': '2026-11-12', 'label.suppressed-collision.hip': '2026-11-12', 'label.suppressed-collision.hr': '2026-11-12',
 };
 
+const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
+
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
-  (f) => {
+  (f): [LabelBranch, CodeDeclaration<typeof LIVE>] => {
     const branch = labelBranch(d, f);
-    return [branch, outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)];
+    return [branch, withParams(outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`), LABEL_FLIP_PARAMS)];
   },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
 

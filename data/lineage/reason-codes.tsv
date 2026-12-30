@@ -353,6 +353,8 @@ membership.label.added.gl	membership	none	outcome	live	2026-11-12		The classic-I
 membership.label.added.hd	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hd.
 membership.label.added.hip	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hip.
 membership.label.added.hr	membership	none	outcome	live	2026-11-12		The classic-ID overlay adds a designation the spine row lacked. Identifier: hr.
+membership.label.close-pair.hd	membership	none	outcome	live	2026-12-30		The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record's own star. Identifier: hd.
+membership.label.close-pair.hr	membership	none	outcome	live	2026-12-30		The close-pair rule sets the designation: four witnesses put it, or the HD it is paired with in V/50, on the record's own star. Identifier: hr.
 membership.label.extra-alias	membership	none	outcome	retired	2026-10-29	2026-11-12	The overlay names a further value for a field, carried as an alias the record answers to.
 membership.label.extra-alias.hd	membership	none	outcome	live	2026-11-12		The overlay names a further value for a field, carried as an alias the record answers to. Identifier: hd.
 membership.label.extra-alias.hr	membership	none	outcome	live	2026-11-12		The overlay names a further value for a field, carried as an alias the record answers to. Identifier: hr.

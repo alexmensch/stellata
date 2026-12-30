@@ -168,9 +168,9 @@ listing moves it to a secondary.
 - **Folds in:** retires the HD, HR and HIP rows of `naming-duplicates.tsv`.
   Two zero-pins stay: `KNOWN_HIP_ROUNDTRIP_VIOLATIONS` (no promoted companion's
   HIP resolves to another record) and the corpus-wide "no two corpus records
-  share a HIP" check. `FOUR_WITNESS_MOVE`
+  share a HIP" check. `HELD_MOVES`
   (`scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`) stays as the
-  close-pair HD rule's own reach list: it names the entries a decision moves,
+  close-pair HD rule's own list: it names the moves a curated row holds back,
   not violations. The binding audit's `arbitration_skipped_no_reference`
   stays a tally of conflicts it left unsettled
   ([Binding audit](/scripts/binaries/resolve/binding-audit/README.md)); each

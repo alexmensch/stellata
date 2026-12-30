@@ -94,14 +94,13 @@ export function manifestRecord(
 
 /** A primaries row from its merged labels (README.md#columns). */
 export function primariesManifestRecord(
-  printed: { tyc: string | null; proper: string | null },
+  proper: string | null,
   r: LabelMergeRecord,
   binding: BindingClass,
   originKey: string,
 ): ManifestRecord {
-  const { tyc, proper } = printed;
   return {
-    tyc,
+    tyc: r.tyc,
     hip: r.hip,
     hd: r.hd,
     hdAlt: [...r.hdAlt],
