@@ -100,6 +100,8 @@ export interface Cns5Index {
 
 export interface PrimaryIndex extends Cns5Index {
   hdToTycs: Map<number, string[]>;
+  /** The HDs of `hdToTycs` the HD extension states, not IV/25. */
+  extensionHds: ReadonlySet<number>;
   tycToHds: Map<string, Tyc2HdRow[]>;
   hrSet: Set<number>;
   v50Hd: Set<number>;
@@ -120,7 +122,9 @@ export function addKeyed(by: Map<number, Set<number>>, key: number, value: numbe
 export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const hdToTycs = new Map<number, string[]>();
   const tycToHds = new Map<string, Tyc2HdRow[]>();
+  const extensionHds = new Set<number>();
   for (const row of t.iv25) {
+    if (row.statedBy === 'hd_extension') extensionHds.add(row.hd);
     const tycs = hdToTycs.get(row.hd) ?? [];
     tycs.push(row.tyc);
     hdToTycs.set(row.hd, tycs);
@@ -144,7 +148,7 @@ export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   const i239HipsByHd = new Map<number, Set<number>>();
   for (const [hip, hd] of t.i239HipHd) addKeyed(i239HipsByHd, hd, hip);
   return {
-    hdToTycs, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
+    hdToTycs, extensionHds, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
     iv27aFlamByHd, iv27aFlamByHip, i239HipsByHd, ...indexCns5(t.cns5),
   };
 }
@@ -169,10 +173,10 @@ export function indexCns5(rows: readonly Cns5Row[]): Cns5Index {
   return { cns5Keys, cns5ByKey, cns5ByOwnKey };
 }
 
-export type HdAttestation = 'iv25' | 'v50' | 'i239' | null;
+export type HdAttestation = Tyc2HdRow['statedBy'] | 'v50' | 'i239' | null;
 
 export function attestHd(hd: number, idx: PrimaryIndex, tables: PrimaryTables): HdAttestation {
-  if (idx.hdToTycs.has(hd)) return 'iv25';
+  if (idx.hdToTycs.has(hd)) return idx.extensionHds.has(hd) ? 'hd_extension' : 'iv25';
   if (idx.v50Hd.has(hd)) return 'v50';
   return tables.hdI239.has(hd) ? 'i239' : null;
 }
@@ -480,6 +484,7 @@ export function checkIdentity(
  *  primaries admit and AT-HYG's subset did not. */
 export interface HdAddition {
   tyc: string;
+  statedBy: Tyc2HdRow['statedBy'];
   hds: number[];
   /** Lowest HD on the TYC — the number the link-floor band and the sort key
    *  both read, since a TYC carrying several is admitted once. */
@@ -592,6 +597,7 @@ export function findAdditions(
     const t2 = tables.tycho2.get(tyc);
     hd.push({
       tyc,
+      statedBy: rows[0].statedBy,
       hds,
       lowestHd: Math.min(...hds),
       ambiguous: rows.some((r) => r.nHd > 1 || r.nTyc > 1),

@@ -15,7 +15,7 @@ scripts/catalog/classic-ids/crossed-hd/
                                   authority. Pure.
   tyc2-hd-corrections-source.ts   TYC2_HD_CORRECTIONS,
                                   data/classic-ids/tyc2_hd_corrections.tsv
-                                  declared; ../tyc2-hd-source.ts and
+                                  declared, keyed on the TYC; ../tyc2-hd-source.ts and
                                   ../../simbad/simbad-tyc-hd-source.ts read it.
 ```
 
@@ -36,7 +36,10 @@ entry and none is the stated one, and on a set that is not a permutation of
 the HDs it re-points: a correction exchanges numbers between that catalogue's
 own rows and never mints or drops one. An `hd_extension` row is the one that
 adds: it gives IV/25 an entry and an HD that IV/25 prints nowhere, and the
-loader fails where it prints either. `crossed-hd-pure.test.ts` checks every
+loader fails where it prints either. Such a row says so (`statedBy`), so its
+lineage key, its origin key and the manifest's `routes` name the corrections
+file (`tyc2-hd-corrections:<tyc>`, `hd:hd_extension`), and the IV/25 counts
+leave it out. `crossed-hd-pure.test.ts` checks every
 row against its authority — `simbad`: SIMBAD's pull names the HD;
 `bsc5_wgsn`: the entry HIP2's position puts the pair's HIP on carries the HD
 V/50 pairs with the HR the IAU WGSN gives that HIP, and its partner the

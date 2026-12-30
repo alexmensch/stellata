@@ -219,7 +219,7 @@ function originRank(item: AdditionCohorts): number {
 
 function itemOrigin(item: AdditionCohorts, keys: OriginKeys): string {
   switch (ORIGIN_LADDER[originRank(item)]) {
-    case 'hd': return keys.iv25(item.hd!.tyc);
+    case 'hd': return keys.tyc2Hd(item.hd!);
     case 'hip': return keys.i239(item.hip!.hip);
     case 'cns5': return keys.cns5(item.cns5!.cns5);
   }

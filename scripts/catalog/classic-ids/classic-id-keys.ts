@@ -6,10 +6,10 @@ import { BSC5 } from './bsc5-source';
 import type { ClassicIdKeys } from './classic-id-lineage-pure';
 import { CNS5 } from './cns5-source';
 import { CROSS_INDEX } from './cross-index-source';
-import { TYC2_HD } from './tyc2-hd-source';
+import { tyc2HdRowKey } from './tyc2-hd-row-key';
 
 export const CLASSIC_ID_KEYS: ClassicIdKeys = {
-  iv25: (tyc) => sourceRowRefText(sourceRowRef(TYC2_HD, tyc)),
+  tyc2Hd: tyc2HdRowKey,
   hipXmatch: (hip) => sourceRowRefText(sourceRowRef(GAIA_HIP_XMATCH, hip)),
   iv27a: (hd) => sourceRowRefText(sourceRowRef(CROSS_INDEX, hd)),
   v50: (hr) => sourceRowRefText(sourceRowRef(BSC5, hr)),

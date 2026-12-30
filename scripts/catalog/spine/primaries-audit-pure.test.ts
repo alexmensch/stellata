@@ -49,10 +49,10 @@ const SIMBAD_OBJECTS: SimbadIdentsObject[] = [{ oid: 1, hips: [20], hds: [], sou
 
 const tables: PrimaryTables = {
   iv25: [
-    { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1 },
-    { tyc: '1-2-1', hd: 5, nHd: 1, nTyc: 1 },
-    { tyc: '9-9-1', hd: 200000, nHd: 2, nTyc: 1 },
-    { tyc: '9-8-1', hd: 40, nHd: 1, nTyc: 1 },
+    { tyc: '1-1-1', hd: 100001, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '1-2-1', hd: 5, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '9-9-1', hd: 200000, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+    { tyc: '9-8-1', hd: 40, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
   ],
   v50: [
     { hr: 1, hd: 100001, name: null },
@@ -266,7 +266,7 @@ describe('findAdditions', () => {
   it('lists IV/25 stars whose TYC is no spine row, with Tycho-2 and DR3 reach', () => {
     expect(additions.hd.map((a) => a.tyc)).toEqual(['9-8-1', '9-9-1']);
     expect(additions.hd[1]).toEqual({
-      tyc: '9-9-1', hds: [200000], lowestHd: 200000, ambiguous: true,
+      tyc: '9-9-1', statedBy: 'iv25', hds: [200000], lowestHd: 200000, ambiguous: true,
       vtMag: 11.7, inTycho2: true, gaiaSourceId: '999',
     });
     expect(additions.hd[0].inTycho2).toBe(false);

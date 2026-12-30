@@ -19,7 +19,7 @@ const TOLIMAN_HIP = 71681;
 /** α Cen B's shape: HD 128621 / HR 5460 / HIP 71681 / α Cen all reach the G = 20.95 background source beside the saturated star. */
 function toliman(overrides: Partial<OverlayInput> = {}): OverlayInput {
   return {
-    tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1 }],
+    tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
     crossIndex: [{ hd: 128621, hip: TOLIMAN_HIP, bayer: 'alf', flamsteed: null, cst: 'Cen' }],
     bsc5: [{ hr: 5460, hd: 128621, name: 'Alp2Cen' }],
     cns5: [],
@@ -56,8 +56,8 @@ describe('classicIdLineage', () => {
     const kept = '111111111111111111';
     const rows = lineageOf(toliman({
       tyc2Hd: [
-        { tyc: '9007-5849-2', hd: 128621, nHd: 1, nTyc: 2 },
-        { tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 2 },
+        { tyc: '9007-5849-2', hd: 128621, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+        { tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
       ],
       crossIndex: [],
       bsc5: [],
@@ -79,9 +79,9 @@ describe('classicIdLineage', () => {
     const refusedSource = '222222222222222222';
     const rows = lineageOf(toliman({
       tyc2Hd: [
-        { tyc: '1-1-1', hd: 100, nHd: 2, nTyc: 2 },
-        { tyc: '1-1-2', hd: 100, nHd: 1, nTyc: 2 },
-        { tyc: '1-1-1', hd: 200, nHd: 2, nTyc: 1 },
+        { tyc: '1-1-1', hd: 100, nHd: 2, nTyc: 2, statedBy: 'iv25' as const },
+        { tyc: '1-1-2', hd: 100, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+        { tyc: '1-1-1', hd: 200, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
       ],
       crossIndex: [],
       bsc5: [],
@@ -96,7 +96,7 @@ describe('classicIdLineage', () => {
 
   it('gives a designation no route reaches a row of its own', () => {
     const codes = lineageOf(toliman({
-      tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1 }],
+      tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
       bsc5: [{ hr: 5460, hd: 128621, name: 'Alp2Cen' }, { hr: 5459, hd: null, name: 'Alp1Cen' }],
       cns5: [cns5Row({ gj: '9848' })],
       tycToSource: new Map(),

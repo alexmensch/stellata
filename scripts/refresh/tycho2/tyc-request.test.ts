@@ -16,7 +16,7 @@ import { tycHdPull } from '../simbad-tyc-hd/simbad-tyc-hd-pure';
 import { tycInputs } from './tyc-request';
 import { tycho2Pull, type Tycho2Inputs } from './tycho2-pure';
 
-const IV25 = [{ tyc: '1-1-1', hd: 10, nHd: 1, nTyc: 1 }, { tyc: '1-1-2', hd: 11, nHd: 1, nTyc: 1 }];
+const IV25 = [{ tyc: '1-1-1', hd: 10, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }, { tyc: '1-1-2', hd: 11, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }];
 const SWAP: Tyc2HdCorrection[] = [{ tyc: '1-1-1', hd: 11, authority: 'simbad' }, { tyc: '1-1-2', hd: 10, authority: 'simbad' }];
 const NEW_ENTRY: Tyc2HdCorrection = { tyc: '2-2-1', hd: 12, authority: 'hd_extension' };
 const inputsUnder = (corrections: readonly Tyc2HdCorrection[]): Tycho2Inputs => tycInputs(

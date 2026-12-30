@@ -17,7 +17,12 @@ export interface Tyc2HdRow {
   hd: number;
   nHd: number;
   nTyc: number;
+  /** The file the row is read off: IV/25, or the curated corrections for an entry IV/25 leaves out. */
+  statedBy: 'iv25' | 'hd_extension';
 }
+
+/** What a row's key is built from. */
+export type Tyc2HdRowId = Pick<Tyc2HdRow, 'tyc' | 'statedBy'>;
 
 const TYC2_HD_COLUMNS = ['tyc1', 'tyc2', 'tyc3', 'hd', 'n_hd', 'n_tyc'] as const;
 
@@ -35,6 +40,7 @@ export function parseTyc2HdTsv(text: string, from: Declared): Tyc2HdRow[] {
       hd,
       nHd: row.int('n_hd') ?? 1,
       nTyc: row.int('n_tyc') ?? 1,
+      statedBy: 'iv25',
     });
   }
   return out;

@@ -87,7 +87,7 @@ function hdExtensionRows(
     if (printed !== undefined) {
       throw new Error(`${from.file} adds TYC ${tyc} HD ${hd}, but IV/25 prints TYC ${printed.tyc} HD ${printed.hd}: an hd_extension row only fills what IV/25 leaves out.`);
     }
-    return { tyc, hd, nHd: 1, nTyc: 1 };
+    return { tyc, hd, nHd: 1, nTyc: 1, statedBy: 'hd_extension' };
   });
 }
 

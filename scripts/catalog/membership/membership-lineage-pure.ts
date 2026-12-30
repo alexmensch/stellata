@@ -46,6 +46,7 @@ import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs
 import { milliCell } from '../../util/tsv/artifact-pure';
 import { parseComponentRowKey } from '../../binaries/multiples-row-key-pure';
 import { hipOfDesignation } from '../../sid/sid-pure';
+import type { Tyc2HdRowId } from '../classic-ids/classic-ids-parse';
 
 export const MEMBERSHIP_LINEAGE_BUDGET = { gzipBytes: 41_000_000, writeMs: 20_000 };
 
@@ -54,7 +55,7 @@ export const MEMBERSHIP_LINEAGE_BUDGET = { gzipBytes: 41_000_000, writeMs: 20_00
 export interface OriginKeys {
   /** By the row's index in the committed spine. */
   spine(index: number): string;
-  iv25(tyc: string): string;
+  tyc2Hd(row: Tyc2HdRowId): string;
   i239(hip: number): string;
   cns5(id: number): string;
   gaia(sourceId: string): string;

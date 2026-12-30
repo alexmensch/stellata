@@ -53,6 +53,8 @@ scripts/catalog/classic-ids/
     (+ test)                      reason codes, one row per designation, the
                                   refused and route rows, and the two gate
                                   queues as views of them. Pure.
+  tyc2-hd-row-key.ts              tyc2HdRowKey: a Tycho-2 → HD row's key, on
+                                  the file that states it.
   classic-id-keys.ts              CLASSIC_ID_KEYS: each row's key, from the
                                   declaration of the catalogue row it reads;
                                   the build and the unit suite share it.

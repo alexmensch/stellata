@@ -67,7 +67,7 @@ record, so this hands SIMBAD no identity. The authoritative source per identifie
 |---|---|---|---|---|
 | Tycho-2→DR3 cross-walk | `gaiadr3.tycho2tdsc_merge_best_neighbour` | 2,518,330 (in-tree) | TYC → `gaia_source_id` | already `data/gaia/gaia_dr3_tyc_xmatch.tsv` |
 | HIP→DR3 cross-walk | `gaiadr3.hipparcos2_best_neighbour` | <!-- count:classic-id-overlay/hipXmatchEntries -->99,525<!-- /count --> (in-tree) | HIP → `gaia_source_id` | already `data/gaia/gaia_dr3_hip_xmatch.tsv` |
-| Tycho-2 HD identifications | `IV/25/tyc2_hd` | <!-- count:classic-id-overlay/tyc2HdRows -->353,528<!-- /count --> | HD ↔ TYC (with `n_HD`/`n_TYC` ambiguity flags) | [Fabricius 2002a](/data/papers/index.md#fabricius2002a) |
+| Tycho-2 HD identifications | `IV/25/tyc2_hd` | <!-- count:classic-id-overlay/tyc2HdRows -->353,527<!-- /count --> | HD ↔ TYC (with `n_HD`/`n_TYC` ambiguity flags) | [Fabricius 2002a](/data/papers/index.md#fabricius2002a) |
 | Cross index | `IV/27A/catalog` | 3,690 | Bayer + Flamsteed ↔ HD/HIP | [Kostjuk 2002](/data/papers/index.md#kostjuk2002) |
 | Bright Star Catalogue 5th rev. | `V/50/catalog` | <!-- count:classic-id-overlay/bsc5Rows -->9,110<!-- /count --> (9,096 with HD) | HR ↔ HD | [Hoffleit 1991](/data/papers/index.md#hoffleit1991) |
 | CNS5 | `J/A+A/670/A19/cns5` | <!-- count:classic-id-overlay/cns5Rows -->5,909<!-- /count --> (VizieR table as corrected 2023-12-13; the paper counts 5,931 objects) | GJ ↔ Gaia EDR3 source_id ↔ HIP, component letters | [Golovin 2023](/data/papers/index.md#golovin2023) |

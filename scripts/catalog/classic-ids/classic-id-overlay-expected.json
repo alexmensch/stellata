@@ -33,10 +33,10 @@
       "classic-ids.unweighed-no-pulled-row": 0
     },
     "classic-ids-derived": {
-      "tyc2HdRows": 353528,
-      "tyc2HdDistinctTyc": 353331,
+      "tyc2HdRows": 353527,
+      "tyc2HdDistinctTyc": 353330,
       "tyc2HdAmbiguousRows": 410,
-      "tycResolvedToSource": 336699,
+      "tycResolvedToSource": 336698,
       "tycUnresolved": 16632,
       "crossIndexRows": 3688,
       "bsc5Rows": 9110,

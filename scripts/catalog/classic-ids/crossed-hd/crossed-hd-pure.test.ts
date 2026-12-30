@@ -14,6 +14,7 @@ import { HIP2 } from '../../sources/hip2-source';
 import { TYCHO2 } from '../../tycho2-source';
 import { BSC5 } from '../bsc5-source';
 import { parseTyc2HdTsv, type Tyc2HdRow } from '../classic-ids-parse';
+import { tyc2HdRowKey } from '../tyc2-hd-row-key';
 import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
   applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection,
@@ -55,9 +56,14 @@ describe('Tycho-2 HD corrections', () => {
   it('adds the entry and HD an `hd_extension` row states, only where IV/25 prints neither', () => {
     const iv25 = parseTyc2HdTsv(TYC2_HD, FROM);
     expect(applyTyc2HdCorrections(iv25, corrections('7-7-7\t5\thd_extension\n'), FROM))
-      .toEqual([...iv25, { tyc: '7-7-7', hd: 5, nHd: 1, nTyc: 1 }]);
+      .toEqual([...iv25, { tyc: '7-7-7', hd: 5, nHd: 1, nTyc: 1, statedBy: 'hd_extension' }]);
     expect(() => applyTyc2HdCorrections(iv25, corrections('7-7-7\t999\thd_extension\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
     expect(() => applyTyc2HdCorrections(iv25, corrections('4-5-1\t999\thd_extension\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+  });
+
+  it('keys an added row on the corrections file, never on an IV/25 row that does not exist', () => {
+    expect(tyc2HdRowKey({ tyc: '1-381-1', statedBy: 'iv25' })).toBe('iv25:1-381-1');
+    expect(tyc2HdRowKey({ tyc: '7-7-7', statedBy: 'hd_extension' })).toBe('tyc2-hd-corrections:7-7-7');
   });
 
   it('throws on a second row for one entry', () => {
