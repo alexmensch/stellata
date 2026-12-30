@@ -91,7 +91,7 @@ const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 88745];
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
-const WGSN_HIP_HR_SPLIT = ['Alrescha', 'Guniibuu', 'Tegmine'];
+const WGSN_HIP_HR_SPLIT = ['Guniibuu', 'Tegmine'];
 
 const queue = BINDING_REVIEW.parse(readFileSync(resolve(REPO_ROOT, BINDING_REVIEW.file), 'utf-8'));
 const dispositions = BINDING_REVIEW_DISPOSITIONS.read();

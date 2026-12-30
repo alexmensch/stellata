@@ -48,7 +48,7 @@ export const DIFFERS_SETTLEMENTS_BY_CELL = {
 } as const satisfies Record<DiffersCell, readonly string[]>;
 export type DiffersSettlement<C extends DiffersCell = DiffersCell> = (typeof DIFFERS_SETTLEMENTS_BY_CELL)[C][number];
 type DiffersQueueReason =
-  | 'close-pair-unanswered' | 'close-pair-split' | 'close-pair-source-silent' | 'close-pair-move' | 'no-rule';
+  | 'close-pair-unanswered' | 'close-pair-split' | 'close-pair-source-silent' | 'close-pair-ambiguous' | 'close-pair-move' | 'no-rule';
 export type DiffersVerdict<C extends DiffersCell = DiffersCell> =
   | { readonly settled: DiffersSettlement<C> }
   | { readonly queued: DiffersQueueReason };
@@ -195,7 +195,7 @@ export interface PairLinks {
 export interface MergeLinks extends PairLinks {
   /** Every spine record that answers to the value in the cell, as shipped. */
   holders: (cell: DerivedOnlyCell, value: string) => readonly HolderCells[];
-  closePair: ClosePairWitnesses;
+  closePairWitnesses: ClosePairWitnesses;
   positional: {
     v70a: (gl: string) => V70aAstrometry | null;
     tycho2: (tyc: string) => Tycho2Row | undefined;
@@ -647,13 +647,14 @@ const CLOSE_PAIR_QUEUE = {
   unanswered: 'close-pair-unanswered',
   split: 'close-pair-split',
   'source-silent': 'close-pair-source-silent',
+  ambiguous: 'close-pair-ambiguous',
   move: 'close-pair-move',
-} as const satisfies Partial<Record<ClosePairVerdict, DiffersQueueReason>>;
+} as const satisfies Partial<Record<ClosePairVerdict['kind'], DiffersQueueReason>>;
 
 /** see README.md#settling-a-differs-cell */
 const DIFFERS_VERDICT: { [C in DiffersCell]: (shipped: ShippedCells, m: MergeLinks) => DiffersVerdict<C> } = {
   hd: (shipped, m) => {
-    const kind = closePairHdVerdict(shipped, m.closePair);
+    const { kind } = closePairHdVerdict(shipped, m.closePairWitnesses);
     if (kind === 'uncontested') return { settled: 'close-pair-uncontested' };
     if (kind === 'refuse') return { settled: 'close-pair-refuse' };
     return { queued: CLOSE_PAIR_QUEUE[kind] };

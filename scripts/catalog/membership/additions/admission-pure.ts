@@ -371,12 +371,13 @@ function admitGroup(
     ? (hds[0] < ATHYG_HD_LINK_FLOOR ? 'admitted:hd_link_gap' : 'admitted:hd_omitted')
     : hip !== null ? 'admitted:hip_omitted' : 'admitted:cns5_census';
   const record: LabelMergeRecord = {
+    tyc: hdItem?.tyc ?? null,
     gaiaSourceId: source,
     hip, hd: hds[0] ?? null, hr: hrs[0] ?? null, gl, flam,
     hdAlt: hds.slice(1), hrAlt: hrs.slice(1),
   };
   const row = primariesManifestRecord(
-    { tyc: hdItem?.tyc ?? null, proper: null }, record, group.binding, group.origin,
+    null, record, group.binding, group.origin,
   );
   return { blocked, verdict: { kind: 'admitted', reason, row, record } };
 }

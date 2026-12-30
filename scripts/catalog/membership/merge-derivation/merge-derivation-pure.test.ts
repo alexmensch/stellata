@@ -52,7 +52,7 @@ function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], position: Wi
     v70aByHd: new Map([[300, ['GJ 1234']]]),
     cns5BySource: new Map(),
     holders: shippedHolders(spine.map(shippedAsIs)),
-    closePair: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
+    closePairWitnesses: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
     positional: { v70a: () => null, tycho2: () => undefined },
   };
 }
@@ -488,12 +488,12 @@ describe('mergeDivergences', () => {
 
   it('fills an HD both of the record\'s TYC witnesses name, and never moves one off another record', () => {
     const own = row({ tyc: '2-2-2', gaia_source_id: 'S2' });
-    const closePair = {
+    const closePairWitnesses = {
       iv25Hds: () => new Set([300]),
       simbadTycHd: new Map([['2-2-2', { hdIdents: ['300'], simbadOid: 1, mainId: null }]]),
       simbadObjectOf: () => undefined,
     };
-    const hd = (spine: readonly SpineRow[]) => divergences(own, { ...mergeLinks(links({}), spine), closePair })
+    const hd = (spine: readonly SpineRow[]) => divergences(own, { ...mergeLinks(links({}), spine), closePairWitnesses })
       .flatMap((x) => (x.kind === 'derived-only' && x.cell === 'hd' ? [x.verdict] : []));
     expect(hd([])).toEqual([{ fills: 'close-pair-uncontested' }]);
     expect(hd([row({ tyc: '9-9-9', hip: '90', hd: '300' })])).toEqual([{ queued: 'close-pair-held', held: true }]);
@@ -503,8 +503,8 @@ describe('mergeDivergences', () => {
     const own = row({ tyc: '2-2-2', gaia_source_id: 'S2' });
     const answered = (tycs: readonly string[], hd = '300') =>
       new Map(tycs.map((tyc) => [tyc, { hdIdents: [hd], simbadOid: 1, mainId: null }]));
-    const hd = (spine: readonly SpineRow[], closePair: MergeLinks['closePair']) =>
-      divergences(own, { ...mergeLinks(links({}), spine), closePair })
+    const hd = (spine: readonly SpineRow[], closePairWitnesses: MergeLinks['closePairWitnesses']) =>
+      divergences(own, { ...mergeLinks(links({}), spine), closePairWitnesses })
         .flatMap((x) => (x.kind === 'derived-only' && x.cell === 'hd' ? [x.verdict] : []));
     const holder = row({ tyc: '9-9-9', hd: '300' });
     expect(hd([holder], { iv25Hds: () => new Set([300]), simbadTycHd: answered(['9-9-9']), simbadObjectOf: () => undefined }))
@@ -657,7 +657,7 @@ describe('settling an unlinked cell', () => {
     const hdRow = row({ tyc: '2-2-2', hip: '20', hd: '999' });
     const m = {
       ...mergeLinks(links({})),
-      closePair: {
+      closePairWitnesses: {
         iv25Hds: (tyc: string) => (tyc === '2-2-2' ? new Set([999]) : undefined),
         simbadTycHd: new Map([['2-2-2', { hdIdents: ['999'], simbadOid: 5, mainId: null }]]),
         simbadObjectOf: () => undefined,
@@ -687,7 +687,7 @@ describe('settling an unlinked cell', () => {
 describe('settling a differs cell', () => {
   const verdictOf = (r: SpineRow, m: MergeLinks, to: string) => divergences(r, m)
     .flatMap((x) => (x.kind === 'differs' && x.link.to === to ? [x.verdict] : []));
-  const closePair = (iv25: number[], simbad: number[], objectOfSource: number) => ({
+  const closePairWitnesses = (iv25: number[], simbad: number[], objectOfSource: number) => ({
     iv25Hds: (tyc: string) => (tyc === '2-2-2' ? new Set(iv25) : undefined),
     simbadTycHd: new Map([['2-2-2', { hdIdents: simbad.map(String), simbadOid: 5, mainId: null }]]),
     simbadObjectOf: (s: string) => (s === 'S9' ? objectOfSource : undefined),
@@ -696,12 +696,13 @@ describe('settling a differs cell', () => {
 
   it('runs an HD through the close-pair rule: uncontested and refused stand, the rest queue', () => {
     const at = (iv25: number[], simbad: number[], oid: number) => verdictOf(
-      hdRow, { ...mergeLinks(links({})), closePair: closePair(iv25, simbad, oid) }, 'hd',
+      hdRow, { ...mergeLinks(links({})), closePairWitnesses: closePairWitnesses(iv25, simbad, oid) }, 'hd',
     );
     expect(at([999], [999], 5)).toEqual([{ settled: 'close-pair-uncontested' }]);
     expect(at([300], [300], 6)).toEqual([{ settled: 'close-pair-refuse' }]);
     expect(at([300], [300], 5)).toEqual([{ queued: 'close-pair-move' }]);
     expect(at([300], [999], 5)).toEqual([{ queued: 'close-pair-split' }]);
+    expect(at([300, 301], [300, 301], 5)).toEqual([{ queued: 'close-pair-ambiguous' }]);
   });
 
   it('settles an HR V/50 pairs with the shipped HD', () => {

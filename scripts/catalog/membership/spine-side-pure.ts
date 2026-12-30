@@ -8,6 +8,7 @@ import {
 import {
   mergeClassicIdLabels,
   spineLabelMergeRecord,
+  type ClosePairRule,
   type LabelMergeCounts,
   type LabelMergeRecord,
   type LabelOverrides,
@@ -36,6 +37,7 @@ export function spineSide(input: {
   settled: SpineSettlement['rows'];
   overlay: ClassicIdOverlay;
   overrides: LabelOverrides;
+  closePair: ClosePairRule;
   siblingRenderedSourceIds: ReadonlySet<string>;
   tables: PrimaryTables;
   idx: PrimaryIndex;
@@ -54,6 +56,7 @@ export function spineSide(input: {
     labels: spineSides.map((s) => s.label),
     overlay,
     overrides: input.overrides,
+    closePair: input.closePair,
     siblingRenderedSourceIds: input.siblingRenderedSourceIds,
     hipsHeldElsewhere: input.hipsForAdditions,
   });
@@ -76,8 +79,7 @@ export function spineSide(input: {
       const overlayEntry = record.gaiaSourceId !== null && overlay.has(record.gaiaSourceId);
       outcomes.push({ key, outcome: { kind: 'bright', overlayEntry } });
     }
-    const printed = { tyc: textCell(kept[i].tyc), proper: textCell(kept[i].proper) };
-    const merged = primariesManifestRecord(printed, record, settled[i].ships.binding, key);
+    const merged = primariesManifestRecord(textCell(kept[i].proper), record, settled[i].ships.binding, key);
     const labels = attestedLabels(merged, tables, idx, shippedHdsByHip);
     for (const d of labels.drops) outcomes.push({ key, outcome: { kind: 'label-drop', ...d } });
     for (const value of labels.simbadSilentHds) outcomes.push({ key, outcome: { kind: 'hd-other-hip-simbad-silent', value } });

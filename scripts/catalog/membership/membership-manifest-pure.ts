@@ -19,6 +19,7 @@ import {
   derivedLabelEdits, derivedOnlyDivergences, hipsForAdditions, type LabelEdit, mergeDivergences, pairLinksFrom, shippedHolders, pairRuleTycs, requestedTycHds, settlePairRule,
   type PairDecision,
 } from './merge-derivation/merge-derivation-pure';
+import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { lookupGliese } from '../gliese-parse-pure';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
@@ -113,11 +114,18 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycs(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
+  const closePairWitnesses: ClosePairWitnesses = {
+    iv25Hds: (tyc) => pairLinks.links.tycHd.get(tyc),
+    simbadTycHd: input.simbadTycHd,
+    simbadObjectOf: (sourceId) => tables.simbadBySourceId.get(sourceId)?.oid,
+  };
+
   const runSpineSide = (
     rows: readonly SpineRow[], decided: ReadonlyMap<number, PairDecision>, settled: SpineSettlement['rows'],
     labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
   ) => spineSide({
     kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
+    closePair: { witnesses: closePairWitnesses, hdHr: pairLinks.hdHr },
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
     hipsForAdditions: hipsForAdditions(decided),
   });
@@ -136,11 +144,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const mergeLinks = {
     ...pairLinks,
     holders: shippedHolders(merged.rows),
-    closePair: {
-      iv25Hds: (tyc: string) => pairLinks.links.tycHd.get(tyc),
-      simbadTycHd: input.simbadTycHd,
-      simbadObjectOf: (sourceId: string) => tables.simbadBySourceId.get(sourceId)?.oid,
-    },
+    closePairWitnesses,
     positional: {
       v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
