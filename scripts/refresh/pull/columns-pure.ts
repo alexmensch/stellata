@@ -128,6 +128,9 @@ function formatted(file: string, column: Column, cell: string | null): string {
   return formatRepr(value, format.float32 ? 'float32' : 'double');
 }
 
+/** A data line `formatTsv` wrote, as a row of its written cells. */
+export const tsvRow = (line: string): Row => line.split('\t').map((cell) => (cell === '' ? null : cell));
+
 export function formatTsv(file: string, columns: readonly Column[], rows: readonly Row[]): string {
   const names = columns.map((c) => c.name);
   return tsvText(names, rows.map((row) => tsvLine(file, names, columns.map((c, i) => formatted(file, c, row[i])))));

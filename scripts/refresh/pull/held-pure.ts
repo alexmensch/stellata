@@ -3,7 +3,7 @@
 import { readTable, readTableLines, type TableSpec } from '../../util/tsv/table-pure';
 import { tsvLine, tsvText } from '../../util/tsv/artifact-pure';
 import { ascending } from '../../../src/astro-core/order-pure';
-import { cellReader, type Column, type Row } from './columns-pure';
+import { cellReader, tsvRow, type Column, type Row } from './columns-pure';
 
 const ANSWERS = ['row', 'none'] as const;
 /** What the archive answered for an asked id. */
@@ -48,7 +48,7 @@ export function readHeld({ table, asked, idColumn, hasSelection }: HeldFiles): H
   const selected: Row[] = [];
   const spec = { file: table.file, columns: table.columns.map((c) => c.name), hint: HINT, exact: true };
   for (const line of readTableLines(spec, table.text)) {
-    const row = line.split('\t').map((cell) => (cell === '' ? null : cell));
+    const row = tsvRow(line);
     const id = cellOf(row)(idColumn) ?? '';
     if (hasSelection && !listed.has(id)) {
       selected.push(row);
