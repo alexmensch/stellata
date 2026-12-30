@@ -227,7 +227,7 @@ V/50, and pins the move held.
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the spine's". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**5 rows**, in three shapes. The count is the `membership.label.override-spine.*`
+**6 rows**, in three shapes. The count is the `membership.label.override-spine.*`
 and `membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
@@ -247,12 +247,12 @@ record's own. `../../membership/membership-manifest-gate.test.ts` asserts no
 manifest `gl` cell ends in punctuation, so a second such cell fails there
 rather than shipping.
 
-**Three are CNS5 renumberings no overlay entry reaches** (HIP 65109 → GJ 9441,
-HIP 69962 → GJ 9477, HIP 107522 → GJ 9753). The rule is the overlay's own,
+**Four are CNS5 renumberings no overlay entry reaches** (HIP 65109 → GJ 9441,
+HIP 69962 → GJ 9477, HIP 107522 → GJ 9753, HIP 102488 → GJ 9707A). The rule is the overlay's own,
 the one that renames ψ Ser's `Gl 596.1A` to `GJ 9527`: CNS5's number for the
 star wins. CNS5's row carries the record's HIP and no Gaia source, and the HIP
 walk has no row for it, so nothing keys the renumbered GJ onto the record's
-source; widening that route retires the three rows (`stellata-hooj.17.11.3.5`).
+source; widening that route retires the four rows (`stellata-hooj.17.11.3.5`).
 Each keys its SID on its HIP, so the rename needs no same-as bridge.
 
 An override is applied before the collision guard and before the extras

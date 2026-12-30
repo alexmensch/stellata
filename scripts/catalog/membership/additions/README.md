@@ -86,10 +86,9 @@ components of their own primaries. Whether the system is represented at all is
 the cohort filter's question, and `spineKeys` answers it against the bare
 number there.
 
-Three admitted rows ship without a designation their primaries publish
+<!-- count:membership-manifest/membership.addition.blocked-designation -->2<!-- /count --> admitted rows ship without a designation their primaries publish
 (`addition.blocked-designation`): TYC 8188-4142-1 on HIP 50798 without
-HD 90034, TYC 1567-2517-2 on HD 166479 without HR 6803, TYC 8374-2988-1 on
-HIP 93538 without HD 176555, each held by a spine record. The record ships; only the label is withheld.
+HD 90034, TYC 8374-2988-1 on HIP 93538 without HD 176555, each held by a spine record. The record ships; only the label is withheld.
 
 No admitted row keys on a Gaia id alone — admission throws on one, since a
 group with no classical designation left is ledgered as a component — and no

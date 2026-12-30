@@ -5,6 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { grantedReuse, reportService, type MayKeepRows, type Reuse } from '../../util/answered-by';
 import { emitArtifacts, type Check, type DeclaredOutputs, type Projection, type PullDescription } from '../../util/emit-artifacts';
 import { retryAfterMs } from '../../util/retry-after';
+import { filesOf, type Declared, type Source } from '../../util/sources/source';
 import { checkpoint } from './checkpoint';
 import {
   cellReader, checkedRows, formatTsv, projection, sortRows, storedColumns, type Column, type Row, type SortKey,
@@ -130,6 +131,12 @@ export interface Incremental<K extends string> {
   readonly selection?: Phase;
 }
 
+/** A pull's request and the declared files it is read off; describing it names each source's members too (../../pipeline/README.md#freshness--one-mechanism). */
+export interface PullRequest {
+  readonly request: readonly string[];
+  readonly requestFrom: readonly (Declared | Source<unknown, never>)[];
+}
+
 /** A pull whose later queries depend on earlier answers. It may ask only the phases it declares, so its describe states every query it can send. */
 export type PhasedPull<K extends string> = (Whole<K> | Keeping<K, Incremental<K>>) & PhasedFields<K>;
 export type IncrementalPull<K extends string> = Keeping<K, Incremental<K>> & PhasedFields<K>;
@@ -139,7 +146,7 @@ interface PhasedFields<K extends string> {
   readonly tables: Readonly<Record<K, WrittenTable>>;
   readonly release?: string;
   /** The keys the run derives its first request from, and the files they come off (../../pipeline/README.md#freshness--one-mechanism). */
-  readonly request?: Projection;
+  readonly request?: PullRequest;
   /** What decides the bytes besides the queries and formats (a seed, a draw's targets), so a change to it stales the record. */
   readonly parameters?: object;
   run(ask: Ask, log: (line: string) => void): Promise<PhasedResult<K>>;
@@ -283,7 +290,11 @@ export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullD
   const phases = Object.fromEntries(Object.entries(pull.phases).map(([name, p]) => [name, phaseDescription(p, pull.archive)]));
   const tables = Object.fromEntries(keysOf(pull.tables).map((k) => [k, { formats: formatsOf(pull.tables[k]), sortBy: pull.tables[k].sortBy }]));
   const query = { phases, tables, ...(pull.parameters === undefined ? {} : { parameters: pull.parameters }) };
-  return { query: JSON.stringify(query), ...archiveDescription(pull), ...pull.request };
+  const { request } = pull;
+  return {
+    query: JSON.stringify(query), ...archiveDescription(pull),
+    ...(request === undefined ? {} : { request: request.request, requestFrom: request.requestFrom.flatMap(filesOf) }),
+  };
 }
 
 const monotonicNow = (): number => performance.now();

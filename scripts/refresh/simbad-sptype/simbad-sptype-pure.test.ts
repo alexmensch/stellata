@@ -38,10 +38,10 @@ describe('typedByTerm', () => {
 
 describe('sptypePull', () => {
   const records = [record({ gaiaSourceId: '12345', hip: 777 }), record({ hip: 8 })];
-  const pull = sptypePull(outputs, () => records, ['manifest.tsv']);
+  const pull = sptypePull(outputs, () => records, [{ file: 'manifest.tsv', hint: 'h' }]);
 
   it('asks under every manifest key', () => {
-    expect(pull.request).toEqual({ request: ['source_id:12345 hip:777', 'hip:8'], requestFrom: ['manifest.tsv'] });
+    expect(pull.request).toEqual({ request: ['source_id:12345 hip:777', 'hip:8'], requestFrom: [{ file: 'manifest.tsv', hint: 'h' }] });
   });
 
   it('adds the object the union recovers beside the ones Phase A bound, each with its cross-IDs', async () => {

@@ -4,7 +4,7 @@ import { compareCodeUnits } from '../../../src/astro-core/order-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Row, type SortKey } from '../pull/columns-pure';
 import { near, type RowBand, type SpotRow } from '../pull/gates-pure';
-import type { Phase, PhasedPull, WrittenTable } from '../pull/pull';
+import type { Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import { VIZIER } from '../pull/tap-pure';
 import { DOUBLE, FLOAT, vizierColumn, vizierQuery, vizierRelease, type VizierColumn } from '../vizier/vizier-pure';
 
@@ -181,7 +181,7 @@ export function membershipCover(membership: ReadonlySet<string>, reached: Readon
 export interface Tycho2Inputs {
   readonly request: Tycho2Request;
   /** The files the request is read off, which order the pull after their writers. */
-  readonly requestFrom: readonly string[];
+  readonly requestFrom: PullRequest['requestFrom'];
 }
 
 export interface Tycho2PullInputs extends Tycho2Inputs {
@@ -207,7 +207,7 @@ export function tycho2Pull(outputs: DeclaredOutputs<Tycho2Key>, inputs: Tycho2Pu
     release: vizierRelease(keys.map((key) => TABLES[key])),
     request: { request: tycho2RequestLines(inputs), requestFrom },
     async run(ask, log) {
-      if (request.mentioned.size === 0) throw new Error(`${requestFrom.join(' and ')} name no TYC between them, so there is nothing to pull`);
+      if (request.mentioned.size === 0) throw new Error(`${requestFrom.map((from) => from.file).join(' and ')} name no TYC between them, so there is nothing to pull`);
       const outside = unscannable(request.mentioned);
       if (outside.length > 0) {
         throw new Error(`${outside.length} mentioned TYC(s) fall outside the scanned TYC1 span [${TYC1_MIN}, ${TYC1_MAX}] `

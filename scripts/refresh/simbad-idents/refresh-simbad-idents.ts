@@ -6,7 +6,7 @@ import { SIMBAD_IDENTS_OUTPUTS } from './simbad-idents-outputs';
 import { identsPull, type IdentsRequest } from './simbad-idents-pure';
 import { SPTYPE_OIDS } from './sptype-oids-source';
 
-export const readIdentsRequest = (): IdentsRequest => ({ oids: SPTYPE_OIDS.read(), requestFrom: [SPTYPE_OIDS.file] });
+export const readIdentsRequest = (): IdentsRequest => ({ oids: SPTYPE_OIDS.read(), requestFrom: [SPTYPE_OIDS] });
 
 const pull = () => identsPull(SIMBAD_IDENTS_OUTPUTS, readIdentsRequest());
 

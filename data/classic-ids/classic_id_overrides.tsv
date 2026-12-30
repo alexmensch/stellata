@@ -31,7 +31,7 @@ gaia_source_id	field	value
 # spelling.
 2277839861099828480	gl	GJ 1255
 #
-# THREE CNS5 RENUMBERINGS the overlay cannot reach, a rule's output: CNS5's
+# FOUR CNS5 RENUMBERINGS the overlay cannot reach, a rule's output: CNS5's
 # row for the record's HIP names one GJ, a different number from the spine's
 # V/70A entry, and carries no Gaia source of its own (its astrometry is
 # Hipparcos), while the HIP walk carries no row either, so no overlay entry
@@ -44,3 +44,7 @@ gaia_source_id	field	value
 # ^ HIP 69962. Ships Gl 542.2.
 6458881569025875840	gl	GJ 9753
 # ^ HIP 107522. Ships Gl 836.9A.
+1869302503206674304	gl	GJ 9707A
+# ^ HIP 102488 (eps Cyg). Ships Gl 806.1A. CNS5 links the HIP to GJ 9707's A and
+#   B rows: A carries the HIP's own HIP2 astrometry, B the Gaia source of the
+#   M star 78" west (V/70A's Gl 806.1B), so A is this record.

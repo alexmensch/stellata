@@ -3,7 +3,7 @@
 Pipeline-derived, like `../binaries/multiples.tsv`: written by
 `pnpm run build:membership` (`scripts/catalog/membership/`; `parked-ledger.tsv`
 and `simbad_sourced_distances.tsv` by `build:catalog`), regenerated and diffed in CI, never hand-edited — except
-the five files marked hand-curated below, which the build reads as input. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+the six files marked hand-curated below, which the build reads as input. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 
 ```
 membership-manifest.tsv  LFS. One row per admitted record: final
@@ -96,7 +96,7 @@ label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parit
                          spine Flamsteed / HD cell no primary attests, or HD
                          I/239 and SIMBAD give to another HIP whose record ships it, keyed on
                          the manifest row it left, under
-                         flamsteed_unattested (3) · hd_unattested (1) ·
+                         flamsteed_unattested (3) · hd_unattested (0) ·
                          hd_other_hip (1).
 merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          row's merge decision departs from what the
@@ -116,6 +116,11 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/README.md#the-pair-review-queue).
+differs-dispositions.tsv Regular git. Hand-curated. Each queued `differs` HD
+                         cell a review settled: the shipped value confirmed by
+                         its issuing catalogue (`issuer_record`) or
+                         `undecided`, with the evidence
+                         (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-differs-cell).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
                          HIP ships on, as the authority, on the basis
@@ -170,7 +175,7 @@ overlay `../classic-ids/classic_id_overlay.tsv`,
 `../classic-ids/cross_index_corrections.tsv` (which IV/27A arrives through, so
 an addition's Flamsteed number carries the correction too), and
 this folder's own `binding-review-dispositions.tsv`,
-`pair-review-dispositions.tsv`, `spine-corrections.tsv`,
+`pair-review-dispositions.tsv`, `differs-dispositions.tsv`, `spine-corrections.tsv`,
 `sibling-rendered.tsv` and `sibling-unrendered.tsv`. It reads no
 `../binaries/multiples.tsv`: `build:binaries` reads the manifest. Licence follows the inputs: CC-BY-SA-4.0 through the
 spine.

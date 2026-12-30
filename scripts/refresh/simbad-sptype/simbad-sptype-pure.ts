@@ -3,7 +3,7 @@
 import type { ManifestRecord, MembershipTerm } from '../../catalog/membership/membership-manifest-tsv';
 import { share } from '../../util/counts/tally-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
-import type { PhasedPull, WrittenTable } from '../pull/pull';
+import type { PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import type { SpotRow } from '../pull/gates-pure';
 import { SIMBAD } from '../pull/tap-pure';
 import { keyedRows, membershipKeys, requestLines } from '../simbad/membership-keys-pure';
@@ -65,7 +65,7 @@ export function typedByTerm(
 }
 
 export function sptypePull(
-  outputs: DeclaredOutputs<'sptype'>, records: () => Iterable<ManifestRecord>, requestFrom: readonly string[],
+  outputs: DeclaredOutputs<'sptype'>, records: () => Iterable<ManifestRecord>, requestFrom: PullRequest['requestFrom'],
 ): PhasedPull<'sptype'> {
   const keys = membershipKeys(records());
   return {

@@ -18,7 +18,7 @@ function fake(objects: Record<number, { mainId: string; ids: readonly string[] }
 }
 
 async function run(simbad: FakeSimbad, components: readonly WdsComponent[], overrides: readonly WdsXidOverride[] = []) {
-  const pull = xidsPull(OUTPUTS, { components, overrides, overridesFile: 'o.tsv', requestFrom: ['wds.txt', 'o.tsv'] });
+  const pull = xidsPull(OUTPUTS, { components, overrides, overridesFile: 'o.tsv', requestFrom: [{ file: 'wds.txt', hint: 'h' }, { file: 'o.tsv', hint: 'h' }] });
   const { ask, asked } = fakeAsk(simbad);
   const log: string[] = [];
   const result = await pull.run(ask, (line) => log.push(line));
@@ -108,7 +108,7 @@ describe('xidsPull', () => {
 
   it('describes every phase it asks, and its request off the WDS summary and the overrides', () => {
     const description = describePhasedPull(xidsPull(OUTPUTS, {
-      components: [c('06451-1643', 'A')], overrides: [{ wdsId: '06451-1643', component: 'A', oid: 7 }], overridesFile: 'o.tsv', requestFrom: ['wds.txt', 'o.tsv'],
+      components: [c('06451-1643', 'A')], overrides: [{ wdsId: '06451-1643', component: 'A', oid: 7 }], overridesFile: 'o.tsv', requestFrom: [{ file: 'wds.txt', hint: 'h' }, { file: 'o.tsv', hint: 'h' }],
     }));
     expect(Object.keys(JSON.parse(description.query).phases)).toEqual(['resolve', 'aliases', 'cascade', 'basic', 'xrefs']);
     expect(description).toMatchObject({ request: ['WDS J06451-1643A', 'override 06451-1643 A 7'], requestFrom: ['wds.txt', 'o.tsv'], services: expect.any(Array) });
