@@ -58,10 +58,12 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         primaries-derived membership manifest, frozen-CDS
                         classic-ID label overlay, HD→Gaia join route,
                         bright / no-Gaia rescue tiers, record-parity
-                        contract, SID migration policy, and which
-                        witness decides an identifier's star. Spans
-                        scripts/catalog/, scripts/refresh/, data/,
-                        url-state, and the SID ledger.
+                        contract, SID migration policy, which
+                        witness decides an identifier's star, and what
+                        may set a limit in a catalogue rule. Spans
+                        scripts/catalog/, scripts/binaries/,
+                        scripts/refresh/, data/, url-state, and the SID
+                        ledger.
 star-naming.md          Design gate for the naming-authority epic:
                         the IAU WGSN authority ladder, canonical
                         designation forms + their normalisers, the

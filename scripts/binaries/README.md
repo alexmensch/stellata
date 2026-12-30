@@ -27,6 +27,7 @@ stage's in its own subfolder's README.
 - You're extending the multi-star pipeline — adding a new astrometry
   route, a new physical-or-optical witness, or a new SIMBAD-anchored
   cross-ID side-file.
+- You're setting a limit: [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it) says what may set one.
 
 ## The stages
 

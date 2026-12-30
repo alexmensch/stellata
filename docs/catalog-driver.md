@@ -1195,6 +1195,29 @@ Measure a rule's **premise**, not just its acceptance afterwards. A stated rule
 in this space routinely rests on a claim a second witness refutes, and the
 measurement is cheaper than the implementation plus the revert.
 
+**A limit comes from measurement errors or odds, never from a number fitted to
+today's data.** This holds for every limit that decides anything in the
+catalogue, not only identifier rules. A cut-off chosen because it fits — 2″,
+50 mas/yr, 3 or 10 times the error read off the current distribution — is a
+fudge factor: it is picked at one point in time and stops being right when the
+distribution changes, which a scientific product cannot accept. Use instead,
+in this order:
+
+1. **No limit.** The measurements decide between the candidates: the nearer of
+   two, each distance weighed by its own errors.
+2. **The odds of the match against chance**, with the scatter recomputed from
+   the data by a test. Such odds may carry an accepted error rate, which states
+   how often being wrong is accepted. Measure how often the match is wrong at
+   each candidate rate, and every other input the odds assume, then propose a
+   rate to the owner with that evidence; never assume one. A test of whether
+   two measurements agree belongs here too: a multiple of their combined error
+   is allowed only as a stated rate of wrongly calling a true match different,
+   measured on real data and proposed the same way.
+3. **A limit derived from a physical or instrumental fact**, citing the fact.
+
+A question to the owner never offers a fitted cut-off as an option. Where none
+of the three is known to work, say so and propose a design session.
+
 **Ask what the RECORD is, not what one of its designations names.** A record is
 its Gaia binding — the id the manifest justified and `readStars` builds from —
 so SIMBAD's object for that source outranks any printed cross-index keyed on a
