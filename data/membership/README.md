@@ -96,7 +96,7 @@ label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parit
                          spine Flamsteed / HD cell no primary attests, or HD
                          I/239 and SIMBAD give to another HIP whose record ships it, keyed on
                          the manifest row it left, under
-                         flamsteed_unattested (3) · hd_unattested (1) ·
+                         flamsteed_unattested (3) · hd_unattested (0) ·
                          hd_other_hip (1).
 merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          row's merge decision departs from what the

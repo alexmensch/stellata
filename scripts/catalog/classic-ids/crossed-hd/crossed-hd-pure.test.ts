@@ -52,6 +52,14 @@ describe('Tycho-2 HD corrections', () => {
     ]);
   });
 
+  it('adds the entry and HD an `hd_extension` row states, only where IV/25 prints neither', () => {
+    const iv25 = parseTyc2HdTsv(TYC2_HD, FROM);
+    expect(applyTyc2HdCorrections(iv25, corrections('7-7-7\t5\thd_extension\n'), FROM))
+      .toEqual([...iv25, { tyc: '7-7-7', hd: 5, nHd: 1, nTyc: 1 }]);
+    expect(() => applyTyc2HdCorrections(iv25, corrections('7-7-7\t999\thd_extension\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+    expect(() => applyTyc2HdCorrections(iv25, corrections('4-5-1\t999\thd_extension\n'), FROM)).toThrow(/IV\/25 prints TYC 4-5-1 HD 999/);
+  });
+
   it('throws on a second row for one entry', () => {
     expect(() => corrections('1-381-1\t224700\tsimbad\n1-381-1\t172167\tsimbad\n')).toThrow(/TYC 1-381-1's HD twice/);
   });
@@ -89,7 +97,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       rawIv25 = parseTyc2HdTsv(readFileSync(resolve(REPO_ROOT, TYC2_HD_SOURCE.file), 'utf-8'), TYC2_HD_SOURCE);
     });
 
-    it('each row corrects IV/25 or SIMBAD, so none does nothing', () => {
+    it('each row corrects IV/25 or SIMBAD or fills what IV/25 leaves out, so none does nothing', () => {
       const iv25 = iv25HdSets(rawIv25);
       const corrected = new Set([
         ...plannedTycHdReplacements(committed, (tyc) => [...(iv25.get(tyc) ?? [])], 'IV/25', FROM).keys(),
@@ -98,11 +106,11 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
           return row === undefined ? [] : hdNumbers(row);
         }, 'SIMBAD', FROM).keys(),
       ]);
-      expect(committed.filter((c) => !corrected.has(c.tyc))).toEqual([]);
+      expect(committed.filter((c) => c.authority !== 'hd_extension' && !corrected.has(c.tyc))).toEqual([]);
     });
 
-    it('each `simbad` row is the HD SIMBAD names for the entry', () => {
-      for (const c of committed.filter((r) => r.authority === 'simbad')) {
+    it('each `simbad` or `hd_extension` row is the HD SIMBAD names for the entry', () => {
+      for (const c of committed.filter((r) => r.authority !== 'bsc5_wgsn')) {
         const row = rawSimbad.get(c.tyc);
         expect(row === undefined ? [] : hdNumbers(row), c.tyc).toContain(c.hd);
       }

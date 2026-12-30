@@ -7,8 +7,8 @@ import { hdNumbers, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids-parse';
 
-/** Who settles a Tycho-2 entry's HD: SIMBAD's TYC → HD pull, or V/50's HR ↔ HD for the WGSN HR of the HIP HIP2 puts on the entry. */
-export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn'] as const;
+/** Who settles a Tycho-2 entry's HD. Meanings: README.md#crossed-hd-numbers. */
+export const TYC_HD_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_extension'] as const;
 export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
 
 /** One curated statement of the HD a Tycho-2 entry carries. See README.md#crossed-hd-numbers. */
@@ -63,7 +63,7 @@ export function plannedTycHdReplacements(
   return out;
 }
 
-/** IV/25 with each entry's curated HD in place of the one it prints. see README.md#crossed-hd-numbers */
+/** IV/25 with each entry's curated HD in place of the one it prints, and the entries it leaves out. see README.md#crossed-hd-numbers */
 export function applyTyc2HdCorrections(
   rows: readonly Tyc2HdRow[],
   corrections: readonly Tyc2HdCorrection[],
@@ -71,9 +71,23 @@ export function applyTyc2HdCorrections(
 ): Tyc2HdRow[] {
   const printed = iv25HdSets(rows);
   const replace = plannedTycHdReplacements(corrections, (tyc) => [...(printed.get(tyc) ?? [])], 'IV/25', from);
-  return rows.map((r) => {
+  const corrected = rows.map((r) => {
     const hd = replace.get(r.tyc);
     return hd === undefined ? r : { ...r, hd };
+  });
+  return [...corrected, ...hdExtensionRows(rows, corrections, from)];
+}
+
+/** see README.md#crossed-hd-numbers */
+function hdExtensionRows(
+  rows: readonly Tyc2HdRow[], corrections: readonly Tyc2HdCorrection[], from: Declared,
+): Tyc2HdRow[] {
+  return corrections.filter((c) => c.authority === 'hd_extension').map(({ tyc, hd }) => {
+    const printed = rows.find((r) => r.tyc === tyc || r.hd === hd);
+    if (printed !== undefined) {
+      throw new Error(`${from.file} adds TYC ${tyc} HD ${hd}, but IV/25 prints TYC ${printed.tyc} HD ${printed.hd}: an hd_extension row only fills what IV/25 leaves out.`);
+    }
+    return { tyc, hd, nHd: 1, nTyc: 1 };
   });
 }
 

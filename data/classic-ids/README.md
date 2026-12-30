@@ -14,7 +14,8 @@ tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
                                    of a Tycho-2 pair carries, with its
                                    authority; IV/25 and SIMBAD's TYC → HD
                                    pull are both read corrected by it;
-                                   twenty-four rows, twelve pairs
+                                   twenty-five rows: twelve pairs, and
+                                   one entry IV/25 leaves out
                                    (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
                                    (3,690 rows; 3,688 after the corrections
@@ -307,7 +308,7 @@ from a source_id-keyed table by construction, not by a join defect.
 
 Three structural bounds behind the shortfalls:
 
-1. **<!-- count:classic-id-overlay/tycUnresolved -->16,632<!-- /count --> of IV/25's <!-- count:classic-id-overlay/tyc2HdDistinctTyc -->353,330<!-- /count --> Tycho ids are absent from
+1. **<!-- count:classic-id-overlay/tycUnresolved -->16,632<!-- /count --> of IV/25's <!-- count:classic-id-overlay/tyc2HdDistinctTyc -->353,331<!-- /count --> Tycho ids are absent from
    `gaiadr3.tycho2tdsc_merge_best_neighbour`.** Any HD whose only route
    is one of those TYCs cannot be keyed. AT-HYG assigned a source_id to
    many of them through merge history we cannot replay — the same

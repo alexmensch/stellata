@@ -96,7 +96,7 @@ row shows in CI's regenerate-and-diff; its codec is
 ## What the TYC → HD pull adjudicates
 
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
-over the 331,771 manifest rows carrying both a TYC and an HD that this file
+over the 331,772 manifest rows carrying both a TYC and an HD that this file
 answers for, both IV/25 and this pull read through their curated corrections
 ([Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 

@@ -8,7 +8,9 @@ tyc	hd	authority
 # HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
 # the other). The loaders hard-fail on a set that is not a permutation of
 # the HDs a catalogue printed: a correction exchanges numbers between that
-# catalogue's own rows, so no HD is minted or lost. `#` in the first column
+# catalogue's own rows, so no HD is minted or lost. `hd_extension` alone adds:
+# an entry and an HD IV/25 prints nowhere, by the HD extension's own position
+# for the number, SIMBAD naming the same HD for the entry. `#` in the first column
 # comments a line; the header stays the first line.
 #
 #   HD 83231 / HD 83232. IV/25 gives 7167-716-1 HD 83231 and 7167-1508-1
@@ -50,6 +52,12 @@ tyc	hd	authority
 #     HD 82072 / 82073. HD types them F5 and A3; 4885-486-1 is BT-VT 1.06,
 #     4885-486-2 0.12.
 #
+#   HD 336196 (Ross 709, HIP 90265). IV/25 has no row for 2097-1133-1 or for
+#   the HD. The HD extension charts (HEASARC hdec) list HD 336196 at 276.2714
+#   +24.6459, epoch 1895.5, and at 276.2704 +24.6369; Gaia's fit for Ross 709
+#   (0.45"/yr) puts it 6" from the first in 1895.5 and within 1" of the second
+#   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
+#
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
 7167-716-1	83232	simbad
@@ -76,3 +84,4 @@ tyc	hd	authority
 1567-2517-2	166480	simbad
 4885-486-1	82072	simbad
 4885-486-2	82073	simbad
+2097-1133-1	336196	hd_extension

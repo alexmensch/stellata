@@ -34,11 +34,15 @@ catalogue that already prints the stated HD, or prints none for the entry,
 stands. Each loader hard-fails where the catalogue prints several HDs for the
 entry and none is the stated one, and on a set that is not a permutation of
 the HDs it re-points: a correction exchanges numbers between that catalogue's
-own rows and never mints or drops one. `crossed-hd-pure.test.ts` checks every
+own rows and never mints or drops one. An `hd_extension` row is the one that
+adds: it gives IV/25 an entry and an HD that IV/25 prints nowhere, and the
+loader fails where it prints either. `crossed-hd-pure.test.ts` checks every
 row against its authority — `simbad`: SIMBAD's pull names the HD;
 `bsc5_wgsn`: the entry HIP2's position puts the pair's HIP on carries the HD
 V/50 pairs with the HR the IAU WGSN gives that HIP, and its partner the
-other — and that every row corrects at least one catalogue.
+other; `hd_extension`: the HD extension charts' own position for the number
+falls on the star (stated in the file), and SIMBAD's pull names the HD — and
+that every row corrects at least one catalogue.
 
 **Where IV/25 and SIMBAD swap a pair's two HDs, the order of witnesses
 decides** ([Testing a proposed identifier rule](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
@@ -66,6 +70,10 @@ component letters match the WDS position angle on 37 of 38. The component
 letter in the HD catalogue's DM column is no witness: `A` is the brighter
 entry on 142 of 163 pairs 0.3 mag or more apart, and on τ Oph it is the
 fainter.
+
+HD 336196 is the one `hd_extension` row: Ross 709 (HIP 90265), whose proper
+motion carries it past both positions the charts list for the number, and for
+which I/239 prints a star 12′ away.
 
 Twelve pairs today. HD 83231 / HD 83232 (`7167-1508-1` / `7167-716-1`): without
 it the HIP 47108 record that HIP2's position puts on `7167-1508-1` takes over
