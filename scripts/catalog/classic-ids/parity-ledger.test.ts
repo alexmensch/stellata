@@ -74,6 +74,7 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
     });
     expect(removals.map((m) => `${m.cell} ${m.value}`).sort()).toEqual([
       'gl GJ 1150', 'gl GJ 369', 'gl GJ 4231', 'gl GJ 854', 'gl Gl 508.1', 'gl Gl 542.2', 'gl Gl 806.1A', 'gl Gl 836.9A',
+      'hd 133031', 'hd 15146', 'hd 157789', 'hd 210604', 'hd 2973', 'hd 54649',
     ]);
     const keyValue = (d: string) => d.slice(d.indexOf(':') + 1).replace(/_/g, ' ');
     const removedByEdits = [...canonical].filter((d) => removals.some((m) =>

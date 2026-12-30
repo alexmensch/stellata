@@ -481,6 +481,9 @@ const PAIR_HIP2_FALLS = {
   'moves-record': 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.',
 } as const;
 
+/** The params of a merge code about one cell. */
+const cellParams = (cell: KeyCell): ParamDeclarations => ({ cells: enumParam([cell]), derived: textParam(), evidence: textParam() });
+
 /** Every merge code with the divergence it records and the merge-divergence.tsv kind it writes, if any: the one table the declarations and the ledger view read. */
 const MERGE_BRANCHES: readonly {
   branch: MergeBranch;
@@ -496,7 +499,7 @@ const MERGE_BRANCHES: readonly {
   ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
     branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
-    ...(s === 'entry-relabelled' ? { params: { cells: enumParam([c]), derived: textParam(), evidence: textParam() } } : {}),
+    ...(s === 'entry-relabelled' || s === 'cns5-hip' ? { params: cellParams(c) } : {}),
   }))),
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
@@ -561,14 +564,17 @@ const MERGE_BRANCHES: readonly {
       ...confirms.map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'fills', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; no other spine record ships it, and ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}: the record takes the value.`,
+        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
       })),
       ...(DERIVED_ONLY_MOVES_BY_CELL[c] as readonly DerivedOnlyMove[]).map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'moves', s), of: 'derived-only' as const, ledger: 'derived_only' as const,
         description: `${at}; another spine record ships it, ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}, and the rule does not stand by the other record: the value moves onto this record.`,
+        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
       })),
       ...(DIFFERS_SETTLEMENTS_BY_CELL[c] as readonly DiffersSettlement[]).map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'holder', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; another spine record ships it, and for that record ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: it keeps the value.`,
+        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
       })),
     ];
   }),
@@ -576,19 +582,23 @@ const MERGE_BRANCHES: readonly {
     {
       branch: derivedOnlyDisposedBranch(c, 'issuer_record'), of: 'derived-only' as const, ledger: 'derived_only' as const,
       description: `${derivedOnlyPrefix(c)}; another spine record ships it, no rule settles which record it belongs to, and a disposition cites the issuing catalogue's own record of this star: the value moves onto this record.`,
+      params: cellParams(c),
     },
     {
       branch: derivedOnlyDisposedBranch(c, 'undecided'), of: 'derived-only' as const, ledger: 'derived_only' as const,
       description: `${derivedOnlyPrefix(c)}, no rule settles which record it belongs to, and a disposition records that no measurement does either: the shipped cells stand until one does.`,
+      params: cellParams(c),
     },
   ]),
   {
     branch: 'merge.derived-only.gl.refused.cns5-other-star', of: 'derived-only', ledger: null,
     description: `${derivedOnlyPrefix('gl')}, and CNS5 prints it on another row than the record's own, so the number is another star's: the shipped cells stand.`,
+    params: cellParams('gl'),
   },
   {
     branch: 'merge.renumbered.gl.cns5-hip', of: 'renumbered', ledger: 'renumbered',
     description: 'The record ships a gl value, CNS5 has no row for its own Gaia source, and CNS5\'s row for its HIP names another number no other spine record ships: the record takes CNS5\'s.',
+    params: cellParams('gl'),
   },
   ...DIFFERS_LINKS.map((l) => ({
     branch: differsQueuedBranch(l), of: 'differs' as const, ledger: 'differs' as const,
@@ -598,17 +608,18 @@ const MERGE_BRANCHES: readonly {
     {
       branch: differsDisposedBranch(l, 'issuer_record'), of: 'differs' as const, ledger: null,
       description: `${differsPrefix(l)}, no rule settles the cell, and a disposition cites the issuing catalogue's own record of the shipped value's star: the shipped value stands.`,
-      params: { cells: enumParam([l.to]), derived: textParam(), evidence: textParam() },
+      params: cellParams(l.to),
     },
     {
       branch: differsDisposedBranch(l, 'undecided'), of: 'differs' as const, ledger: 'differs' as const,
       description: `${differsPrefix(l)}, no rule settles the cell, and a disposition records that no measurement does either: the shipped value stands until one does.`,
-      params: { cells: enumParam([l.to]), derived: textParam(), evidence: textParam() },
+      params: cellParams(l.to),
     },
   ]),
   ...DIFFERS_LINKS.flatMap((l) => (DIFFERS_SETTLEMENTS_BY_CELL[l.to] as readonly DiffersSettlement[]).map((s) => ({
     branch: differsSettledBranch(l, s), of: 'differs' as const, ledger: null,
     description: `${differsPrefix(l)}, and ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: the shipped value stands.`,
+    ...(s === 'cns5-hip' ? { params: cellParams(l.to) } : {}),
   }))),
 ];
 
