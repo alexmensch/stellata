@@ -304,7 +304,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       .toEqual([[null, 'magnitude']]);
   });
 
-  // merge-derivation/README.md#disposing-a-queued-pair
+  // merge-derivation/pair-rule/README.md#disposing-a-queued-pair
   it('puts HIP 84405 on 36 Oph B, and leaves A its own names', () => {
     expect(manifest.filter((r) => r.tyc === '6820-326-1' || r.tyc === '6820-326-2')
       .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl])

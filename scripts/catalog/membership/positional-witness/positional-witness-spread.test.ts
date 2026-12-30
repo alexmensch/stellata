@@ -15,7 +15,7 @@ import { linkTablesFrom, partitionRow } from '../../spine/association-audit-pure
 import { loadPrimaryTables } from '../../spine/primaries-tables';
 import { applySpineCorrections } from '../spine-corrections/spine-corrections-pure';
 import { SPINE_CORRECTIONS } from '../spine-corrections/spine-corrections-source';
-import { pairLinksFrom } from '../merge-derivation/merge-derivation-pure';
+import { pairLinksFrom } from '../merge-derivation/pair-rule/pair-rule-pure';
 import { spineIds } from '../../spine/inherited-spine-pure';
 import {
   HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC,

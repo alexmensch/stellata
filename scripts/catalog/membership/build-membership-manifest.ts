@@ -52,7 +52,7 @@ import { MEMBERSHIP_MANIFEST } from './membership-manifest-tsv';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
 import { SPINE_CORRECTIONS } from './spine-corrections/spine-corrections-source';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
-import { DIFFERS_DISPOSITIONS } from './merge-derivation/differs-dispositions-source';
+import { CELL_DISPOSITIONS } from './merge-derivation/cell-dispositions-source';
 import { PAIR_REVIEW_DISPOSITIONS } from './pair-review-dispositions-source';
 import { stageFile, BINDING_LINEAGE, MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { sourcesWithSiblingComponent } from './binding/binding-gate-pure';
@@ -90,7 +90,7 @@ async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnit
     corrections: SPINE_CORRECTIONS.read(),
     simbadTycHd: SIMBAD_TYC_HD.read(),
     pairDispositions: PAIR_REVIEW_DISPOSITIONS.read(),
-    differsDispositions: DIFFERS_DISPOSITIONS.read(),
+    cellDispositions: CELL_DISPOSITIONS.read(),
     magnitudeTerm,
     publishesGaiaParallax: (sourceId) => {
       const row = gaiaAstrometry.get(sourceId);
