@@ -46,8 +46,8 @@ describe('closePairHdVerdict', () => {
     expect(closePairHdVerdict(record(2), witnesses([1], [1], null))).toEqual({ kind: 'source-silent' });
   });
 
-  it('throws where the witnesses share two HDs, naming no one HD to move to', () => {
-    expect(() => closePairHdVerdict(record(3), witnesses([1, 2], [1, 2], OWN))).toThrow(/HD 1 and 2/);
+  it('is ambiguous where the witnesses share two HDs, naming no one HD to move to', () => {
+    expect(closePairHdVerdict(record(3), witnesses([1, 2], [1, 2], OWN))).toEqual({ kind: 'ambiguous' });
     expect(closePairHdVerdict(record(3), witnesses([1, 2], [1, 2], 99))).toEqual({ kind: 'refuse' });
   });
 });

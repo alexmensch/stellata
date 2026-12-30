@@ -702,6 +702,7 @@ describe('settling a differs cell', () => {
     expect(at([300], [300], 6)).toEqual([{ settled: 'close-pair-refuse' }]);
     expect(at([300], [300], 5)).toEqual([{ queued: 'close-pair-move' }]);
     expect(at([300], [999], 5)).toEqual([{ queued: 'close-pair-split' }]);
+    expect(at([300, 301], [300, 301], 5)).toEqual([{ queued: 'close-pair-ambiguous' }]);
   });
 
   it('settles an HR V/50 pairs with the shipped HD', () => {

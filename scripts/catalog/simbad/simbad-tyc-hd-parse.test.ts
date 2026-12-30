@@ -193,10 +193,14 @@ const FOUR_WITNESS_REFUSE: string[] = [];
  *  is silent and the rule leaves them alone. */
 const FOUR_WITNESS_SILENT: string[] = [];
 
+/** Rows whose TYC witnesses share several HDs, none of them the shipped one. */
+const FOUR_WITNESS_AMBIGUOUS: string[] = [];
+
 describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split', () => {
   let move: string[];
   let refuse: string[];
   let silent: string[];
+  let ambiguous: string[];
   let held: string[];
 
   beforeAll(() => {
@@ -211,6 +215,7 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
     move = [];
     refuse = [];
     silent = [];
+    ambiguous = [];
     held = [];
     const overrides = CLASSIC_ID_OVERRIDES.read();
     for (const row of MEMBERSHIP_MANIFEST.rows(readFileSync(SPLIT_INPUTS[2], 'utf-8'))) {
@@ -220,8 +225,9 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
       if (kind === 'move') move.push(row.tyc);
       else if (kind === 'refuse') refuse.push(row.tyc);
       else if (kind === 'source-silent') silent.push(row.tyc);
+      else if (kind === 'ambiguous') ambiguous.push(row.tyc);
     }
-    for (const list of [move, refuse, silent, held]) list.sort();
+    for (const list of [move, refuse, silent, ambiguous, held]) list.sort();
   });
 
   it('leaves no contested row but the held moves, and no hold the rule would not move', () => {
@@ -229,6 +235,7 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
     expect(held).toEqual(HELD_MOVES);
     expect(refuse).toEqual(FOUR_WITNESS_REFUSE);
     expect(silent).toEqual(FOUR_WITNESS_SILENT);
+    expect(ambiguous).toEqual(FOUR_WITNESS_AMBIGUOUS);
   });
 
   // see README.md#which-witness-decides-a-close-pairs-hd

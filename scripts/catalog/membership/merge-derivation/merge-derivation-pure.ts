@@ -48,7 +48,7 @@ export const DIFFERS_SETTLEMENTS_BY_CELL = {
 } as const satisfies Record<DiffersCell, readonly string[]>;
 export type DiffersSettlement<C extends DiffersCell = DiffersCell> = (typeof DIFFERS_SETTLEMENTS_BY_CELL)[C][number];
 type DiffersQueueReason =
-  | 'close-pair-unanswered' | 'close-pair-split' | 'close-pair-source-silent' | 'close-pair-move' | 'no-rule';
+  | 'close-pair-unanswered' | 'close-pair-split' | 'close-pair-source-silent' | 'close-pair-ambiguous' | 'close-pair-move' | 'no-rule';
 export type DiffersVerdict<C extends DiffersCell = DiffersCell> =
   | { readonly settled: DiffersSettlement<C> }
   | { readonly queued: DiffersQueueReason };
@@ -647,6 +647,7 @@ const CLOSE_PAIR_QUEUE = {
   unanswered: 'close-pair-unanswered',
   split: 'close-pair-split',
   'source-silent': 'close-pair-source-silent',
+  ambiguous: 'close-pair-ambiguous',
   move: 'close-pair-move',
 } as const satisfies Partial<Record<ClosePairVerdict['kind'], DiffersQueueReason>>;
 

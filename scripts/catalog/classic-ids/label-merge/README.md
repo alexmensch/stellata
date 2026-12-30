@@ -212,6 +212,8 @@ about the HD each record would ship, the overlay's proposal included, and on a
   decision and moves no designation.
 - **A record that would ship no HD is not asked**; that cell is
   [Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)'s.
+- **Witnesses that share several HDs move nothing** (`ambiguous`): the record
+  keeps its HD, and the test below pins that none is in that state.
 - **A curated `hd` row outranks it**: an empty value is a hold.
 
 The records it moves and the move held are pinned in

@@ -24,10 +24,11 @@ export function iv25HdSets(rows: Iterable<{ readonly tyc: string; readonly hd: n
 /** `split`: the two TYC witnesses share no HD. `uncontested`: they share one,
  *  and either names the HD the record ships. Otherwise the row is contested,
  *  and the fourth witness — SIMBAD's object for the record's own source — says
- *  whether that HD is the record's (`move`, carrying it), the TYC cell is the
- *  crossed one (`refuse`), or nothing (`source-silent`). */
+ *  whether that HD is the record's (`move`, carrying it; `ambiguous` where they
+ *  share several), the TYC cell is the crossed one (`refuse`), or nothing
+ *  (`source-silent`). */
 export type ClosePairVerdict =
-  | { readonly kind: 'unanswered' | 'split' | 'uncontested' | 'refuse' | 'source-silent' }
+  | { readonly kind: 'unanswered' | 'split' | 'uncontested' | 'refuse' | 'source-silent' | 'ambiguous' }
   | { readonly kind: 'move'; readonly hd: number };
 
 export function closePairHdVerdict(
@@ -44,6 +45,6 @@ export function closePairHdVerdict(
   const ofSource = record.gaiaSourceId === null ? undefined : w.simbadObjectOf(record.gaiaSourceId);
   if (ofSource === undefined) return { kind: 'source-silent' };
   if (ofSource !== answer.simbadOid) return { kind: 'refuse' };
-  if (shared.length > 1) throw new Error(`close-pair rule: both TYC witnesses give ${record.tyc} HD ${shared.join(' and ')}, so it names no one HD to move to`);
+  if (shared.length > 1) return { kind: 'ambiguous' };
   return { kind: 'move', hd: shared[0] };
 }

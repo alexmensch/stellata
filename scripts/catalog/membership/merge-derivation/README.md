@@ -323,7 +323,8 @@ Everything else queues as `merge.differs.<to>.<from>.queued`, the reason as
 the evidence's last field:
 `close-pair-split` (the two TYC witnesses share no HD), `close-pair-unanswered`
 (IV/25 or SIMBAD has no row for the record's TYC, or it has none),
-`close-pair-source-silent`, `close-pair-move` (all four witnesses name another
+`close-pair-source-silent`, `close-pair-ambiguous` (the two TYC witnesses share
+several HDs, none the shipped one), `close-pair-move` (all four witnesses name another
 HD, and a row of `classic_id_overrides.tsv` holds the record out of the rule), or
 `no-rule`.
 
