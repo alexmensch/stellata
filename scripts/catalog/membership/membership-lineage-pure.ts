@@ -259,10 +259,13 @@ const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
   'label.suppressed-collision.hd': '2026-11-12', 'label.suppressed-collision.hip': '2026-11-12', 'label.suppressed-collision.hr': '2026-11-12',
 };
 
+const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
+
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
   (f) => {
     const branch = labelBranch(d, f);
-    return [branch, outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`)];
+    const code = outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`);
+    return [branch, d === 'close-pair' ? withParams(code, LABEL_FLIP_PARAMS) : code];
   },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
 
