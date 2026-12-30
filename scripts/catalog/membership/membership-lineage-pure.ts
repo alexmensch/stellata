@@ -499,7 +499,7 @@ const MERGE_BRANCHES: readonly {
   ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
     branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
     description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
-    ...(s === 'entry-relabelled' || s === 'cns5-hip' ? { params: cellParams(c) } : {}),
+    params: cellParams(c),
   }))),
   {
     branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
@@ -564,17 +564,17 @@ const MERGE_BRANCHES: readonly {
       ...confirms.map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'fills', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; no other spine record ships it, and ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}: the record takes the value.`,
-        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
+        params: cellParams(c),
       })),
       ...(DERIVED_ONLY_MOVES_BY_CELL[c] as readonly DerivedOnlyMove[]).map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'moves', s), of: 'derived-only' as const, ledger: 'derived_only' as const,
         description: `${at}; another spine record ships it, ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}, and the rule does not stand by the other record: the value moves onto this record.`,
-        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
+        params: cellParams(c),
       })),
       ...(DIFFERS_SETTLEMENTS_BY_CELL[c] as readonly DiffersSettlement[]).map((s) => ({
         branch: derivedOnlyRuleBranch(c, 'holder', s), of: 'derived-only' as const, ledger: null,
         description: `${at}; another spine record ships it, and for that record ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: it keeps the value.`,
-        ...(s === 'cns5-hip' ? { params: cellParams(c) } : {}),
+        params: cellParams(c),
       })),
     ];
   }),
@@ -619,7 +619,7 @@ const MERGE_BRANCHES: readonly {
   ...DIFFERS_LINKS.flatMap((l) => (DIFFERS_SETTLEMENTS_BY_CELL[l.to] as readonly DiffersSettlement[]).map((s) => ({
     branch: differsSettledBranch(l, s), of: 'differs' as const, ledger: null,
     description: `${differsPrefix(l)}, and ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: the shipped value stands.`,
-    ...(s === 'cns5-hip' ? { params: cellParams(l.to) } : {}),
+    params: cellParams(l.to),
   }))),
 ];
 
