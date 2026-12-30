@@ -3,8 +3,12 @@
 One declaration per table, and everything else about the table derived from
 it: the SQLite definition, the TypeScript row type and the code that moves a
 row between the two. It knows no particular table; the published ones are
-[../schema/](../schema/README.md)'s, and the build store's lineage tables
-bind to the same model.
+[../schema/](../schema/README.md)'s.
+
+It covers what the published tables use. The build store's lineage tables
+([Physical layout](../format/README.md#physical-layout)) also need a column
+holding a 64-bit integer or text, read exactly, and a plain unique index;
+both are stellata-hhaw.62.22's to add.
 
 ## Files
 

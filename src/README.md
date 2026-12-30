@@ -32,7 +32,7 @@ Cloudflare Worker entry, browser client, and the public content site.
   record layout and codec, artefact schemas, and the naming and spectral
   rules both apply. `client/` reaches pipeline code only through it.
 - `catalogue-interface/` — the published interface of the catalogue store.
-  It imports nothing, and other trees import its two entry files alone.
+  It imports nothing, and `client/` and `/scripts/` import its two entry files alone.
 - `site/` — the public content pages, the homepage at `/` among them.
   Authored HTML with one progressive-enhancement script, built by `vite.site.config.ts` into
   the same `dist/` **after** the app build, which is the pass that empties

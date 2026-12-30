@@ -12,8 +12,8 @@ into its own workspace package unchanged.
 
 ## The two entries
 
-Another tree imports one of these two files and nothing else here
-([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)):
+Code under `src/` and `scripts/` imports one of these two files and nothing
+else here; the repo-wide tests under `/tests/` may read inside ([Pipeline-viewer boundary](/tests/README.md#pipeline-viewer-boundary)):
 
 - `declarations.ts` — browser-safe: the table declarations and their row
   types, the kinds and namespaces, the interface version, `classBasis` and

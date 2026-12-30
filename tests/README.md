@@ -155,7 +155,7 @@ integration/             Tests that read the pipeline and the viewer
                          together. Own README.
 pipeline-viewer-boundary.test.ts
                          One-way imports between scripts/ (the pipeline),
-                         src/client/ (the viewer) and the two trees they
+                         src/client/ (the viewer) and the three trees they
                          share. README.md#pipeline-viewer-boundary below.
 catalogue-interface-version.test.ts
                          The catalogue interface's version moves with its
@@ -587,8 +587,8 @@ pinned to reach `scripts/catalog/build-counts.ts` and
 
 ## Pipeline-viewer boundary
 
-`pipeline-viewer-boundary.test.ts` classifies every non-test, non-fixture
-module under `src/` and `scripts/` into a tree and holds each import to its
+`pipeline-viewer-boundary.test.ts` classifies every TypeScript
+module under `src/` and `scripts/`, tests and fixtures included, into a tree and holds each import to its
 direction:
 
 | tree | root | may import |

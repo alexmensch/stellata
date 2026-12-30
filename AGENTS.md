@@ -218,7 +218,7 @@ data/     Reference inputs. Per-source subfolders; LFS coverage
           frozen-external-data policy + per-source orientation.
 public/   Generated artifacts (gitignored). Built from scripts/+data/.
 src/      Worker entry (worker.ts); client/, a folder per subsystem;
-          astro-core/ (physics, primitives) and catalog-format/ (schemas),
+          astro-core/, catalog-format/ and catalogue-interface/,
           shared by client/ and scripts/, imports one way
           (tests/pipeline-viewer-boundary.test.ts).
 docs/     Genuinely cross-cutting docs that don't belong to one

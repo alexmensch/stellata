@@ -9,8 +9,8 @@ a store belongs to whom is the architecture's
 
 - `open-tables.ts` — `openTables(path, tables)`, the one access layer: `scan`
   a table in key order, `find` the rows matching some columns. Read-only.
-  Bound to any declarations, so it reads a build-store part through the
-  catalogue's lineage tables as it reads a published store.
+  Bound to any declarations the [table model](../table-model/README.md) can
+  state, so the catalogue reads a build-store part through its own.
 - `open-catalogue.ts` — `openCatalogue(path)`, the only way into a published
   store.
 - `canonical-dump.ts` — `dumpLines`, `contentHash` over an open database,
