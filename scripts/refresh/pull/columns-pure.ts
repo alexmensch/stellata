@@ -1,6 +1,6 @@
 // A pulled table's columns: the ADQL projection, the reply's schema check, the write order, and the TSV it writes. See README.md#columns.
 
-import { formatExponent, formatFixed, formatRepr } from '../../util/round-pure';
+import { formatExponent, formatFixed, formatRepr } from '../../util/rounding/round-pure';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 import { nullableCell, tsvLine, tsvText } from '../../util/tsv/artifact-pure';
 import type { TapResult } from './tap-pure';
@@ -72,7 +72,7 @@ export function checkedRows(columns: readonly Column[], result: TapResult, label
   }));
 }
 
-/** The columns a FITS reply is read at their stored value, not their declared display: README.md#fits-replies. */
+/** The columns a FITS reply is read at their stored value, not their declared display: fits/README.md#fits-replies. */
 export const storedColumns = (columns: readonly Column[]): readonly string[] =>
   columns.filter(({ format }) => format !== undefined && 'repr' in format && format.stored).map((c) => c.name);
 
@@ -127,6 +127,9 @@ function formatted(file: string, column: Column, cell: string | null): string {
   if ('exp' in format) return formatExponent(value, format.exp);
   return formatRepr(value, format.float32 ? 'float32' : 'double');
 }
+
+/** A data line `formatTsv` wrote, as a row of its written cells. */
+export const tsvRow = (line: string): Row => line.split('\t').map((cell) => (cell === '' ? null : cell));
 
 export function formatTsv(file: string, columns: readonly Column[], rows: readonly Row[]): string {
   const names = columns.map((c) => c.name);

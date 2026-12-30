@@ -17,6 +17,10 @@ Every file is under `data/gaia/`; output and request paths are `DATA_FILES`'
 `DR2_NEIGHBOURHOOD_REQUEST` (`../../sid/dr2-neighbourhood-source.ts`), half
 of the frozen dry-run pair.
 
+Astrometry and GSPC ask only for ids added since their last run, listing the
+ids with no row in `gaia_dr3_{astrometry,gspc}.asked.tsv`
+([Asking only for new ids](../pull/README.md#asking-only-for-new-ids)).
+
 ## Files
 
 - `gaia-request-pure.ts` — the `PullTable`s: `ASTROMETRY_COLUMNS`, the one
@@ -26,7 +30,7 @@ of the frozen dry-run pair.
   declaration, in a leaf of its own so an entry reaches it only when it reads
   it ([Reached means read](../../util/sources/README.md#reached-means-read)).
 - `gaia-request-outputs.ts` — the three `declareOutputs`.
-- `refresh-gaia-{astrometry-catalog,gspc,dr2-neighbourhood}.ts` —
+- `refresh-gaia-{astrometry,gspc,dr2-neighbourhood}.ts` —
   one entry per step, each building its `Pull` over its request.
 - `gaia-request.test.ts` — replies recorded from ESA for each table's spot
   rows (astrometry on 2026-12-09, GSPC and DR2 on 2026-11-08), and ARI's for

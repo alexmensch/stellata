@@ -2,7 +2,7 @@
 
 import { parse } from 'csv-parse/sync';
 
-import { readFitsTable } from './fits-pure';
+import { readFitsTable } from './fits/fits-pure';
 
 export interface TapMirror {
   readonly name: string;
@@ -49,7 +49,13 @@ export const GAIA_DR3_RELEASE = 'Gaia DR3';
 /** The most rows a sliced Gaia pull puts in one slice: at LIMIT_HEADROOM 2 a slice asks 48,001 rows, inside ESA's hard output limit of 50,000. */
 export const GAIA_SLICE_ROWS = 24_000;
 
-export const GAIA: TapArchive = {
+/** An archive whose rows never change under a fixed id: what an incremental pull may ask. */
+export interface FixedArchive extends TapArchive {
+  readonly fixedRows: true;
+}
+
+export const GAIA: FixedArchive = {
+  fixedRows: true,
   mirrors: [
     { name: 'ESA-sync', protocol: 'tap', verified: true, url: 'https://gea.esac.esa.int/tap-server/tap' },
     {
@@ -79,7 +85,7 @@ export function mirrorForms(archive: TapArchive, adql: string): Record<string, s
   return Object.fromEntries(archive.mirrors.map((m) => [m.name, mirrorAdql(m, adql)]).filter(([, text]) => text !== adql));
 }
 
-/** FITS, so a double reaches the TSV as stored: CDS's CSV and CfA's ASU text each round it their own way (README.md#fits-replies). */
+/** FITS, so a double reaches the TSV as stored: CDS's CSV and CfA's ASU text each round it their own way (fits/README.md#fits-replies). */
 export const VIZIER: TapArchive = {
   mirrors: [
     { name: 'CDS', protocol: 'tap', verified: false, url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },

@@ -12,5 +12,6 @@ export const apsisPull = (request: readonly bigint[]): PhasedPull<'table'> => de
   archive: GAIA, outputs: GAIA_APSIS_OUTPUTS, release: GAIA_DR3_RELEASE, table: APSIS_TABLE, request,
 });
 
-export const describe = (): PullDescription => describePhasedPull(apsisPull(ASTROMETRY_REQUEST.read()));
-export const main = (): Promise<void> => runPhasedPull(apsisPull(ASTROMETRY_REQUEST.read()));
+export const pull = (): PhasedPull<'table'> => apsisPull(ASTROMETRY_REQUEST.read());
+export const describe = (): PullDescription => describePhasedPull(pull());
+export const main = (): Promise<void> => runPhasedPull(pull());

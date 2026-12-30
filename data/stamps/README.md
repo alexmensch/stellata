@@ -6,7 +6,9 @@ is the committed record of that step's last run: the hash of every repo
 file it read (a code file by its identity, so a comment-only edit to a
 bake's code leaves it fresh: `scripts/util/code-identity.ts`) and every file
 it wrote, for a pull the hash of its query,
-the services that answered and the upstream release, and for a bake that
+the services that answered (those behind rows it [kept from its last
+run](/scripts/refresh/pull/README.md#asking-only-for-new-ids) included) and the
+upstream release, and for a bake that
 describes itself the hash of its projection of the file it reads
 (`requestFrom`). The design is
 [Freshness](/scripts/pipeline/README.md#freshness--one-mechanism); the one

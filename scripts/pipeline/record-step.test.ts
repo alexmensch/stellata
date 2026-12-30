@@ -12,6 +12,7 @@ import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
 import { holdLocks } from './locks';
 import { tsManualFixture } from './manual-step-fixture';
+import type { Rerun } from './record-args-pure';
 import { owePull, recordStep, type OweOutcome, type RecordOutcome } from './record-step';
 import type { ManualStep, StepEntry } from './step-table/step-table-pure';
 
@@ -71,10 +72,10 @@ Path(${JSON.stringify(at('keyed.tsv'))}).write_text("\\n".join(keys))
 
 const pythonBake = (): ManualStep => ({ name: 'build:bake', kind: 'bake', describes: false, language: 'python', entry: at('steps/bake.py'), outputs: [at('baked.bin')] });
 
-async function record(steps: StepEntry[], name: string, force = false, args: string[] = []): Promise<RecordOutcome> {
+async function record(steps: StepEntry[], name: string, rerun: Rerun = 'stale', args: string[] = []): Promise<RecordOutcome> {
   const loaded = await loadTable({ steps, registryFiles: [] }, { root, deriveInputs: async () => [] });
   if (loaded.kind !== 'loaded') throw new Error(loaded.problems.join('; '));
-  return recordStep(loaded, { root, step: name, force, args, deriveInputs: async () => [], log: () => {} });
+  return recordStep(loaded, { root, step: name, rerun, args, deriveInputs: async () => [], log: () => {} });
 }
 
 const stamp = (name: string) => JSON.parse(readFileSync(pipelineTree(root).manualStamp(name), 'utf8'));
@@ -104,7 +105,7 @@ describe('recordStep', () => {
     const step = pull(`with open(${JSON.stringify(at('runs.ckpt'))}, "a") as f: f.write("run\\n")`);
     await record([step], step.name);
     expect((await record([step], step.name)).kind).toBe('fresh');
-    expect((await record([step], step.name, true)).kind).toBe('recorded');
+    expect((await record([step], step.name, 'all')).kind).toBe('recorded');
     expect(readFileSync(at('runs.ckpt'), 'utf8')).toBe('run\nrun\n');
   });
 
@@ -124,7 +125,7 @@ describe('recordStep', () => {
     const step = pull(`if sys.argv[1:] == ["--only", "x"]:\n    Path(${JSON.stringify(at('pull.tsv'))}).write_text("one slice\\n")`);
     await record([step], step.name);
     const before = readFileSync(pipelineTree(root).manualStamp(step.name), 'utf8');
-    expect(await record([step], step.name, false, ['--only', 'x'])).toEqual({ kind: 'partial' });
+    expect(await record([step], step.name, 'stale', ['--only', 'x'])).toEqual({ kind: 'partial' });
     expect(readFileSync(pipelineTree(root).manualStamp(step.name), 'utf8')).toBe(before);
     expect(fresh(step)).toBe('stale');
   });
@@ -175,6 +176,82 @@ export function main(): void {
       answeredBy: ['mirror-b', 'mirror-a'],
     });
     expect(Object.keys(stamp('fetch:x').inputs)).toEqual(['roster.json']);
+  });
+
+  describe('the last run\'s answers a TypeScript pull is told it may keep', () => {
+    /** A pull that writes what it was granted to granted.ckpt, answered by `service` unless that is empty. */
+    const granting = ({ query = 'Q', release = 'DR3', service = 'esa', incremental = true } = {}) => tsManualFixture(root, {
+      name: 'fetch:x', kind: { kind: 'pull' }, out: at('fetched.tsv'), inputs: [at('ids.tsv')], source: `
+import { writeFileSync } from 'node:fs';
+import { grantedReuse, reportService } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/answered-by'))};
+export const describe = () => ({ query: '${query}', services: ['esa', 'ari'], release: '${release}'${incremental ? ', incremental: true' : ''} });
+export function main(): void {
+  writeFileSync(${JSON.stringify(at('granted.ckpt'))}, JSON.stringify(grantedReuse()));
+  if ('${service}') reportService('${service}');
+  writeFileSync(${JSON.stringify(at('fetched.tsv'))}, 'rows');
+}
+`,
+    });
+    const granted = (): unknown => JSON.parse(readFileSync(at('granted.ckpt'), 'utf8'));
+    const pulled = async (was: Parameters<typeof granting>[0] = {}): Promise<void> => {
+      write('ids.tsv', '1');
+      expect((await (await granting(was)).record()).kind).toBe('recorded');
+      expect(granted()).toBeNull();
+      write('ids.tsv', '1 2');
+    };
+
+    it('are granted, with the services behind them, when only the ids moved', async () => {
+      await pulled();
+      await (await granting()).record();
+      expect(granted()).toEqual({ services: ['esa'], reaskEmpty: false });
+    });
+
+    it('are granted to a fresh pull under --reask-empty, but for the empty ones', async () => {
+      await pulled();
+      const fixture = await granting();
+      await fixture.record();
+      expect((await fixture.record()).kind).toBe('fresh');
+      expect((await fixture.record('empty')).kind).toBe('recorded');
+      expect(granted()).toEqual({ services: ['esa'], reaskEmpty: true });
+    });
+
+    it.each<[string, Parameters<typeof granting>[0], Parameters<typeof granting>[0]]>([
+      ['the query moved', {}, { query: 'Q2' }],
+      ['the release moved', {}, { release: 'DR4' }],
+      ['no service is on record', { service: '' }, {}],
+    ])('are withheld when %s', async (_, was, now) => {
+      await pulled(was);
+      const fixture = await granting(now);
+      expect((await fixture.record('empty')).kind).toBe('failed');
+      expect((await fixture.record()).kind).toBe('recorded');
+      expect(granted()).toBeNull();
+    });
+
+    it('are withheld from a pull that does not describe itself as incremental, which --reask-empty never starts', async () => {
+      await pulled({ incremental: false });
+      const fixture = await granting({ incremental: false });
+      expect(await fixture.record('empty')).toEqual({ kind: 'failed', reason: expect.stringContaining('keeps no list') });
+      expect(fixture.freshness().kind).toBe('stale');
+      await fixture.record();
+      expect(granted()).toBeNull();
+
+      write('req.tsv', 'r1\n');
+      const python = pull(`Path(${JSON.stringify(at('ran.ckpt'))}).write_text("ran")`);
+      await record([python], python.name);
+      rmSync(at('ran.ckpt'));
+      expect((await record([python], python.name, 'empty')).kind).toBe('failed');
+      expect(existsSync(at('ran.ckpt'))).toBe(false);
+    });
+
+    it('are withheld when an output was edited, and under --force', async () => {
+      await pulled();
+      write('fetched.tsv', 'edited');
+      const fixture = await granting();
+      await fixture.record();
+      expect(granted()).toBeNull();
+      await fixture.record('all');
+      expect(granted()).toBeNull();
+    });
   });
 
   it('hashes a TypeScript step\'s inputs before it runs, so an input edited mid-run reads stale', async () => {
