@@ -37,8 +37,7 @@ const measuredLight = {
     ci_source: tag('gaia_relation', 'printed_hip_bv', 'gspc', 'spectral_derived'),
   }),
   spectral_class: nullable(spectralClass),
-  spectral_text: nullable(text),
-  spectral_source: nullable(tag('curated', 'simbad', 'gspspec')),
+  spectral: group({ spectral_text: text, spectral_source: tag('curated', 'simbad', 'gspspec') }),
   temperature: group({
     teff_k: real,
     teff_route: tag('apsis-gspphot', 'apsis-gspspec', 'class-table', 'white-dwarf-sion', 'wolf-rayet-ramp'),

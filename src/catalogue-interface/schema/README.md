@@ -50,7 +50,8 @@ and this file describes them.
   `wd_temperature_index` (`white-dwarf`),
   `teff_route` over `teff_k`, `radius_route` over
   `radius_rsun` and `radius_clamp`, a source tag over its value
-  (`velocity_source` over the `vt_sol_j2016_*` columns); on
+  (`velocity_source` over the `vt_sol_j2016_*` columns, `spectral_source` over
+  `spectral_text`); on
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
   `identifiers`, `namespace` over the designation-structure columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).

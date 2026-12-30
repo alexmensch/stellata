@@ -81,8 +81,7 @@ export const MEASURED_LIGHT: Extract<StarRow['light'], { tag: 'measured' }> = {
   absmag_adjustment: null,
   colour: { ci: -0.05, ci_source: { tag: 'printed_hip_bv' } },
   spectral_class: { tag: 'mk', spectral_letter: { tag: 'B' }, spectral_subclass: 8, luminosity_class: 'V' },
-  spectral_text: 'B8V',
-  spectral_source: { tag: 'simbad' },
+  spectral: { spectral_text: 'B8V', spectral_source: { tag: 'simbad' } },
   temperature: { teff_k: 11400, teff_route: { tag: 'class-table' } },
   radius_route: { tag: 'class-teff', radius: { tag: 'radius_rsun', radius_rsun: 2.9 } },
 };
