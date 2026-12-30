@@ -1,7 +1,7 @@
 // Before/after comparison of build-output hashes. See scripts/util/README.md.
 
 import { sortedEntries } from '../../src/astro-core/order-pure';
-import { parseHeader, type StageHeader } from '../catalog/lineage/baseline/lineage-header-pure';
+import type { StageHeader } from '../catalog/lineage/baseline/lineage-header-pure';
 import type { FileHashes } from './build-stamp';
 import { CODE_FILE } from './import-closure-pure';
 
@@ -14,14 +14,12 @@ export function comparableHeaderText(header: StageHeader): string {
   });
 }
 
-export function withComparableHeaders(
-  hashes: FileHashes,
-  headers: ReadonlySet<string>,
-  readText: (path: string) => string,
-  hash: (text: string) => string,
-): FileHashes {
+/** The hash each output is compared by, for those not compared by their bytes. */
+export type ComparableHashes = ReadonlyMap<string, (path: string) => string>;
+
+export function withComparableHashes(hashes: FileHashes, comparable: ComparableHashes): FileHashes {
   return Object.fromEntries(Object.entries(hashes).map(([path, was]) =>
-    [path, headers.has(path) && was !== null ? hash(comparableHeaderText(parseHeader(readText(path), path))) : was]));
+    [path, was === null ? null : comparable.get(path)?.(path) ?? was]));
 }
 
 export interface OutputDifference {
