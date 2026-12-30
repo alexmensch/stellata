@@ -410,9 +410,10 @@ consume it in two complementary ways:
 1. **Companion promotion.** `scripts/catalog/companions/companion-promotion.ts`
    reads multiples.tsv and promotes the secondary of every physical
    pair the membership manifest holds no record of into a first-class
-   catalog.bin record. Position comes from the row's own Gaia 5p
-   astrometry when available, otherwise from a sky-plane tangent
-   projection of the primary's xyz using the published WDS sep + PA;
+   catalog.bin record. Position comes from the row's own astrometric fit,
+   else its orbit, else the published WDS sep + PA, else its offset from another
+   placed star of the system
+   ([Position](/scripts/catalog/companions/placement/README.md#position));
    absmag is imputed from the primary's absmag plus the WDS
    Δmag when the row inherits its parent's photometry. Promoted
    companions ride catalog.bin with `FLAG_BINARY_COMPANION_ONLY`
