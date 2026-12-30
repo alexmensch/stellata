@@ -1,10 +1,9 @@
 // refresh:iau-wgsn — the IAU WGSN naked-eye catalogue and faint approved names, fetched over plain HTTP and committed verbatim. See README.md.
 
-import { setTimeout as sleep } from 'node:timers/promises';
-
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
-import { TapTransient, withRetry } from '../pull/tap-pure';
+import { LIVE } from '../pull/pull';
+import { withRetry } from '../pull/tap-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
 
@@ -12,17 +11,9 @@ const RETRY_DELAYS_MS = [1_000, 2_000, 4_000];
 const TIMEOUT_MS = 60_000;
 
 /** A network failure retries, as a 5xx does. */
-async function fetchText(url: string): Promise<string> {
-  return withRetry(async () => {
-    let response: Response;
-    try {
-      response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    } catch (err) {
-      throw new TapTransient(`${url}: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    return fetchedText(url, response.status, await response.arrayBuffer());
-  }, RETRY_DELAYS_MS, (ms) => sleep(ms));
-}
+const fetchText = (url: string): Promise<string> => withRetry(
+  async () => fetchedText(url, await LIVE.transport(url, undefined, TIMEOUT_MS)), () => RETRY_DELAYS_MS, LIVE,
+);
 
 export const describe = (): PullDescription => describeWgsn();
 

@@ -34,7 +34,7 @@ type Held =
   | { readonly kind: 'lfs-not-stored' };
 
 /** Not `git lfs smudge`: it fetches over the network, and under GIT_LFS_SKIP_SMUDGE hands back the pointer. */
-function lfsHeld(blob: Buffer, root: string): Held {
+export function lfsHeld(blob: Buffer, root: string): Held {
   const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
   const oid = isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
   if (oid === undefined) return { kind: 'blob' };

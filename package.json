@@ -34,6 +34,7 @@
     "build:wgsn": "tsx scripts/util/launch.ts scripts/pipeline/run.ts build:wgsn",
     "build:naming-parity": "tsx scripts/util/launch.ts scripts/catalog/naming/build-naming-parity.ts",
     "audit:spine-primaries": "tsx scripts/util/launch.ts scripts/catalog/spine/primaries-audit.ts",
+    "audit:touched-systems": "tsx scripts/util/launch.ts scripts/binaries/touched-systems/touched-systems.ts",
     "audit:spine-associations": "tsx scripts/util/launch.ts scripts/catalog/spine/association-audit.ts",
     "build:membership": "tsx scripts/util/launch.ts scripts/pipeline/run.ts build:membership",
     "lineage:codes": "tsx scripts/util/launch.ts scripts/pipeline/run.ts lineage:codes",
@@ -123,7 +124,7 @@
     "typescript": "^5.3.0",
     "unified": "^11.0.5",
     "unist-util-visit": "^5.1.0",
-    "vite": "^8.0.10",
+    "vite": "^8.3.7",
     "vitest": "^4.1.5",
     "wrangler": "^4.84.1"
   }
