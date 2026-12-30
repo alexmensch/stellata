@@ -101,6 +101,9 @@ export const WDS_RHO_OVERFLOW_SENTINEL_ARCSEC = 999.9;
 /** The summary prints ρ to one decimal, so a printed ρ stands for ±half this. */
 export const WDS_SUMM_RHO_STEP_ARCSEC = 0.1;
 
+/** θ is printed to the whole degree. */
+export const WDS_SUMM_THETA_STEP_DEG = 1;
+
 /** A coverage drop below these means the fixed-width offsets shifted. */
 export const WDS_SUMM_PRECISE_COORD_FLOOR = 0.95;
 export const ORB6_PERIOD_COVERAGE_FLOOR = 0.90;

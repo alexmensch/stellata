@@ -10507,3 +10507,10 @@ sid	date	event	code	params	successor	build_version
 988639	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:03434-0934-AB/B"}		
 988640	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:15021+7528-Ea,Eb/Eb"}		
 988641	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:05078+1759-Aa,Ab/Ab"}		
+15573	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:11021-6210-CD/D"}		
+43077	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:20094+3630-MN/N"}		
+124179	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:19444+2903-BE/E"}		
+198184	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:23448+5627-BC/C"}		
+318338	2026-12-30	retire	promotion.dropped.beyond-tidal-limit	{"key":"multiples:14025+0941-BC/C"}		
+988642	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:00240+0346-Aa,Ab/Ab"}		
+988643	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20202-1444-Aa,Ab/Ab"}		

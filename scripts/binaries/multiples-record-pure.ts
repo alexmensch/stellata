@@ -49,14 +49,17 @@ export type OrbitVia = (typeof ORBIT_VIA)[number];
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
  *  `estimatedElements`: Stage 6 fills the ⅓ default q, a circular ω and a Kepler a; a
  *  visual orbit gets only a Kepler a in place of an overweight one:
- *  multiples/README.md#what-each-column-carries */
+ *  multiples/README.md#what-each-column-carries
+ *  `fitsResolvedPositions`: the elements were fitted to the two stars seen apart. */
 export const ORBIT_VIA_PROPERTIES = {
-  orb6: { hasElements: true, regime: 2, estimatedElements: false },
-  gaia_nss: { hasElements: true, regime: 2, estimatedElements: true },
-  orb6_spectroscopic: { hasElements: true, regime: 3, estimatedElements: true },
-  msc: { hasElements: true, regime: 3, estimatedElements: true },
-  none: { hasElements: false, regime: 0, estimatedElements: false },
-} as const satisfies Record<OrbitVia, { hasElements: boolean; regime: 0 | 2 | 3; estimatedElements: boolean }>;
+  orb6: { hasElements: true, regime: 2, estimatedElements: false, fitsResolvedPositions: true },
+  gaia_nss: { hasElements: true, regime: 2, estimatedElements: true, fitsResolvedPositions: false },
+  orb6_spectroscopic: { hasElements: true, regime: 3, estimatedElements: true, fitsResolvedPositions: false },
+  msc: { hasElements: true, regime: 3, estimatedElements: true, fitsResolvedPositions: false },
+  none: { hasElements: false, regime: 0, estimatedElements: false, fitsResolvedPositions: false },
+} as const satisfies Record<OrbitVia, {
+  hasElements: boolean; regime: 0 | 2 | 3; estimatedElements: boolean; fitsResolvedPositions: boolean;
+}>;
 
 /** The routes that carry elements. */
 export type OrbitViaOnFile = {

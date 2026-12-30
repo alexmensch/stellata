@@ -1,16 +1,15 @@
 # Promotion placement
 
-Where companion promotion (`../README.md`) puts a component: its own
-per-component fit, else a WDS (ρ, θ) projection off its anchor record. The
-walk asks; nothing here writes a record.
+Where companion promotion (`../README.md`) puts a component, and what measured
+it there. The walk asks; nothing here writes a record.
 
 ## Files in this area
 
 ```
 scripts/catalog/companions/placement/
   placement.ts (+ test)         resolvePosition (a secondary), resolveEscapePosition
-                                (a pair-row-primary escape), projectFromSepPa and
-                                the tidal gate.
+                                (a pair-row-primary escape), measuredPlace,
+                                projectFromSepPa and the tidal gate.
   anchor-offset-pure.ts (+ test) parseStage6Offset (the anchor columns' parse
                                 boundary) and rebasedAnchorOffset (#re-basing-a-stage-6-offset).
                                 Offsets convert through astro-core's
@@ -20,29 +19,70 @@ scripts/catalog/companions/placement/
 
 ## Position
 
-Prefer the row's own xyz when its astrometry is a real per-component fit —
+A component is placed by a measurement of its own, off a star that has a
+place of its own, or it is not placed. The first of these that answers wins,
+and the mint's `promotion.place.*` row names it:
+
+1. **`own-fit`** — the row's own xyz, where its astrometry is a per-component
+   fit ([An independent fit](#an-independent-fit)). It outranks the pair's
+   orbit, so an orbit that contradicts the star's measured place stays a row of
+   [rule 4](../../validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor)
+   instead of hiding it. Where the pair's primary has no place, a measured
+   place by any other route answers here too, if the row owns an identifier: one
+   without is a place the catalogue may already hold a star at (17439-3239 C).
+2. **`orbit`** — off the pair's primary by R at the separation's epoch, in 3D,
+   from the function the viewer draws the pair with
+   (`relationBaselineOffsetPc`), where the orbit
+   [outranks the pair's WDS separation](#an-orbit-against-a-wds-separation) or
+   the pair has none: an unresolved pair (ρ 0.000 or none) is
+   placed by its orbit, never on its primary.
+3. **`wds-pair`** — off the pair's primary by the WDS separation and position
+   angle, at the primary's distance.
+4. **`root-offset`** — where the pair's primary has no place: the row's own
+   Stage 6 offset, re-based onto a placed star of the system
+   ([below](#re-basing-a-stage-6-offset)).
+
+**The pair's primary** is its record, an earlier row's mint included; else its
+parent component's record; else the primary row's own measured place
+(`measuredPlace`); else where another row of the root measured the parent
+component (HIP 111293 is `A` on a standalone row, and places Aa,Ab's Ab). A row's
+xyz tagged `system_inherited` is its system's place lent to it
+([Where a component is drawn](/scripts/binaries/multiples/README.md#where-a-component-is-drawn)),
+and places nothing.
+
+The anchor is the catalogue record, not the `multiples.tsv` primary row: the two
+differ in precision by ~100 AU for Sirius.
+
+**Not placed**: a pair stating no orbit and no separation or position angle
+(`promotion.dropped.no-position`), a projection
+[past the tidal limit](#projected-separation-tidal-gate), and a component whose
+primary has only a lent place and whose own offset reaches no placed star
+(`promotion.dropped.no-measured-place`, which parks its SID: the star is real and
+returns once something measures it).
+
+### An independent fit
+
 Stage 3's `gaia_5p` with its own Gaia source or `hip2_long_baseline` with its
 own HIP, neither a copy nor copied by the anchor primary
 (`hasIndependentFitRoute`, by `isApartFrom`:
 [Whose star an identifier names](/scripts/binaries/identifier-stars/README.md#who-reads-it)).
-`system_inherited` reproduces the SYSTEM anchor under a different float path,
-and float residue ranges from µpc (Algol Aa↔Ab) to tens of AU (Polaris
-Aa↔Ab), so the route tag, not xyz equality, is the signal. A `gaia_2p` row's place is
+The route tag is the signal, not xyz equality, since the float path leaves
+residue. A `gaia_2p` row's place is
 its own and its depth another catalogue's; whether that is an independent fit
-is open (`stellata-hooj.17.9.14`), so it is projected, as `tycho2`, `cns5` and
-`simbad` rows are. Else project from
-the EXISTING catalog primary's xyz at the published WDS sep+PA — anchoring on
-the catalog record, not the multiples.tsv primary row, avoids the precision
-gap between AT-HYG's 3–4 significant figures and the binaries pipeline's 6
-(Sirius A and B ~100 AU apart). Sub-resolution / unmeasured pairs (WDS ρ
-0.000, or a null sep/pa) have no static placement to bake: with a renderable
-orbit the secondary collocates BIT-IDENTICALLY on the anchor — a placement
-choice for the LOD fallback, not a runtime signal, since the runtime renders
-the offset as R(t) from the elements alone
-(`src/client/binaries/orbit-relation-cache.ts` `baseDiffPc`) — and without
-one the row drops (`promotion.dropped.no-position`): nothing would ever
-separate the records and the collocated star double-counts the blend
-photometry.
+is open (`stellata-hooj.17.9.14`), so it is offset from its primary, as `tycho2`,
+`cns5` and `simbad` rows are.
+
+### An orbit against a WDS separation
+
+An orbit fitted to the two stars' resolved positions, its size published (`orb6`
+with `a_via` `catalog`), outranks the WDS separation: it is a fit to many
+measures, where the summary prints one to 0.1″. Any other orbit does not: its
+size is our estimate, or no resolved position of the pair went into it
+(`fitsResolvedPositions`), so it is no evidence against a separation WDS
+measured. The split is by what the orbit was fitted to, never by how far the two
+disagree, which has no gap to cut at, nor by ORB6 grade, which does not separate
+the orbits that contradict WDS from the rest. Either way the disagreement is a
+row of [rule 4](../../validate/invariants/README.md#4-each-component-sits-within-its-stated-separation-of-its-own-anchor).
 
 ## Projected-separation tidal gate
 
@@ -94,3 +134,8 @@ geometry or the two coincide. It also refuses the chaining letter's own row:
 that letter outranks every resolvable primary, so it reaches promotion only
 with no identifier bound, and the catalogue usually holds its star unlinked —
 placing it would mint a twin of that record.
+
+A secondary re-bases onto `SystemIndex.frameStar`: the root's anchor record, else
+the root's most canonical row with a measured place and a reached offset. The
+second case is geometry alone; it makes no anchor for brightness, motion or
+naming.

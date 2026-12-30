@@ -48,7 +48,9 @@ scripts/catalog/companions/record-index/
 
 ## The parent re-home
 
-An inner pair's primary is forced onto its PARENT component's record: the
+An inner pair's primary with no record under its own synth key, or an identifier
+of its own, is forced onto
+its PARENT component's record: the
 parent pair is `assignParentRelations`' pick
 (`/scripts/binaries/pairs-pure.ts`), and the slot is whichever end of that
 pair carries the parent token, walked outer-first so a deeper nest takes its
@@ -59,7 +61,9 @@ AB already resolved B. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
 all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341, an addition)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A
-parent slot that resolves to nothing leaves the primary on its own resolve.
+parent slot that resolves to nothing leaves the primary on its own resolve. A
+primary with a record of its own stands for no parent and keeps it (θ¹ Ori Bb),
+as in promotion's [Inner-pair re-home](../post-passes/README.md#inner-pair-re-home).
 `rendered` carries the result; `own` keeps each end's own resolve for the
 readers that ask which records a row backs.
 
@@ -104,7 +108,7 @@ row's Gaia source or HIP where its origin says it copies another star's
 so a companion with no record is `null`, not the
 record its donor holds. A copy that names the same star stays. A primary keeps its copy: with no slot of its own it
 stands on the blend's record ([The parent re-home](#the-parent-re-home)).
-`pair-ends-gate.test.ts` holds the built file to it, and names the seven pairs
+`pair-ends-gate.test.ts` holds the built file to it, and names the five pairs
 whose primary does, each with why.
 
 **`bySynth` also carries bridged keys.** A component whose row carries no

@@ -132,15 +132,16 @@ the per-pair flags):
   `R(epoch) + (R(t) − R(epoch))` = `R(t)` exactly. It is never a
   subtraction of two float32 catalog slots: that difference carries any
   WDS/Kepler placement disagreement — interferometric quadrant
-  ambiguity, or the tangent-only WDS bake's missing radial term — into
+  ambiguity, or a measured place with no depth of its own — into
   the rendered orbit centre, and float32-quantises to grid noise for
   tight pairs. That was the displaced-centre bug: the companion orbited
   an empty point and could sweep through the primary once per period
   (Alsephina Ab at 0.562 AU vs apoapsis 0.52 AU). The baked catalog
-  position is now purely a static record + the LOD fallback ([Walk-active LOD](#walk-active-lod)). Sub-resolution pairs (WDS ρ 0.000 / unmeasured)
-  collocate bit-identically on the primary — a placement choice for the
-  fallback, not a runtime signal; they render R(t) around the primary
-  like every other pair, no special baseline path.
+  position is now purely a static record + the LOD fallback ([Walk-active LOD](#walk-active-lod)). Promotion bakes a companion with no
+  fit of its own at this same R(epoch), sub-resolution pairs (WDS ρ 0.000 /
+  unmeasured) included; one with its own fit ships where it was measured, and
+  one whose orbit is no match for its WDS separation where WDS measured it
+  ([Position](/scripts/catalog/companions/placement/README.md#position)).
 - **Tier 2** (`has_orbit & !has_inclination`) — Kepler eval with the
   orbit normal forced to the galactic Z axis. The in-plane (x, y) AU
   position rides directly into the galactic XY basis, which
