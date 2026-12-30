@@ -33,11 +33,13 @@ const EXCEPTIONS: readonly { readonly importer: string; readonly reads: readonly
     .map((importer) => ({ importer, reads: ['date'] as const, why: 'a pull records when its outside data was taken' })),
 ];
 
-const isDate = (node: ts.Node): boolean => ts.isIdentifier(node) && node.text === 'Date';
+const isDate = (node: ts.Node): boolean => (ts.isIdentifier(node) && node.text === 'Date')
+  || (ts.isPropertyAccessExpression(node) && node.name.text === 'Date');
 
 const readsClock = (node: ts.Node): boolean => (ts.isNewExpression(node) && isDate(node.expression) && !node.arguments?.length)
   || (ts.isCallExpression(node) && isDate(node.expression))
-  || (ts.isPropertyAccessExpression(node) && isDate(node.expression) && node.name.text === 'now');
+  || (ts.isPropertyAccessExpression(node) && isDate(node.expression) && node.name.text === 'now')
+  || (ts.isPropertyAccessExpression(node) && node.name.text === 'timeOrigin');
 
 function namesClock(text: string): boolean {
   const visit = (node: ts.Node): boolean => readsClock(node) || ts.forEachChild(node, visit) === true;
@@ -117,7 +119,10 @@ describe('namesClock', () => {
   });
 
   it('sees each way to read the clock', () => {
-    for (const text of ['new Date()', 'new Date', 'Date()', 'Date.now()', 'const now = Date.now;']) expect(namesClock(text), text).toBe(true);
+    for (const text of [
+      'new Date()', 'new Date', 'Date()', 'Date.now()', 'const now = Date.now;',
+      'globalThis.Date.now()', 'new globalThis.Date()', 'performance.timeOrigin + performance.now()',
+    ]) expect(namesClock(text), text).toBe(true);
   });
 
   it('passes a stated date, an elapsed time and a comment', () => {
