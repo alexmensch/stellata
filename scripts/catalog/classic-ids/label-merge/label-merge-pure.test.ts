@@ -490,7 +490,7 @@ describe('the close-pair rule', () => {
 
   it('throws where the move would strand an HR V/50 pairs with another HD', () => {
     expect(() => run([record({ tyc: '1-1-1', hd: 10, hr: 1 })], new Map(), rule(own, [[10, 1]])))
-      .toThrow(/moves to HD 20, which V\/50 pairs with no HR, and would ship HR 1/);
+      .toThrow(`moves to HD 20, which V/50 pairs with no HR, and would ship HR 1: hold it with an empty hd row for ${SRC_A}`);
   });
 });
 

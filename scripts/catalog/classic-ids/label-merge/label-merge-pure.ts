@@ -462,7 +462,7 @@ function closePairMoves(
   const hr = wouldShip('hr');
   const paired = hdHr.get(verdict.hd);
   if (paired === undefined && hr !== null) {
-    throw new Error(`close-pair rule: ${r.tyc} moves to HD ${verdict.hd}, which V/50 pairs with no HR, and would ship HR ${hr}: hold it in classic_id_overrides.tsv`);
+    throw new Error(`close-pair rule: ${r.tyc} moves to HD ${verdict.hd}, which V/50 pairs with no HR, and would ship HR ${hr}: ${holdRow(r)}`);
   }
   if (paired !== undefined && paired !== hr) moves.set('hr', String(paired));
   return moves;
