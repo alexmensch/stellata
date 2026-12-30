@@ -507,7 +507,7 @@ function assertSynthPromotedCompanion(
   const sepAu = sepPc * AU_PER_PC;
   expect(
     sepAu,
-    `${row.systemName} companion ${companion.letter}: catalog.bin xyz sits ${sepAu.toFixed(2)} AU from primary, expected ≤ ${companion.maxSepAuFromPrimary} AU. Companion-promotion's route-based collocation detector likely regressed — secondaries with athyg_position route must tangent-project from the catalog anchor.`,
+    `${row.systemName} companion ${companion.letter}: catalog.bin xyz sits ${sepAu.toFixed(2)} AU from primary, expected ≤ ${companion.maxSepAuFromPrimary} AU. Companion promotion placed it by the wrong witness or off the wrong star (/scripts/catalog/companions/placement/README.md#position).`,
   ).toBeLessThanOrEqual(companion.maxSepAuFromPrimary as number);
 }
 
