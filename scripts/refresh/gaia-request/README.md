@@ -30,7 +30,7 @@ ids with no row in `gaia_dr3_{astrometry,gspc}.asked.tsv`
   declaration, in a leaf of its own so an entry reaches it only when it reads
   it ([Reached means read](../../util/sources/README.md#reached-means-read)).
 - `gaia-request-outputs.ts` — the three `declareOutputs`.
-- `refresh-gaia-{astrometry-catalog,gspc,dr2-neighbourhood}.ts` —
+- `refresh-gaia-{astrometry,gspc,dr2-neighbourhood}.ts` —
   one entry per step, each building its `Pull` over its request.
 - `gaia-request.test.ts` — replies recorded from ESA for each table's spot
   rows (astrometry on 2026-12-09, GSPC and DR2 on 2026-11-08), and ARI's for

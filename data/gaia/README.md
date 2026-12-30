@@ -43,7 +43,7 @@ gaia_dr3_gspc.tsv                      ~31 MB, LFS. Johnson-Kron-Cousins B and
                                        request at 389,777 ids — the ci
                                        cascade's tier below the Table-5.9
                                        relation.
-gaia_dr3_{astrometry,gspc,apsis}.asked.tsv  Under 1 MB each, LFS. What each
+gaia_dr3_{astrometry,gspc,apsis}.asked.tsv  1 MB at most, LFS. What each
                                        table cannot say of the ids asked: those
                                        with no row and, for Apsis, those asked
                                        for by id
