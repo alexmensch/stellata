@@ -366,7 +366,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       .toEqual(Object.fromEntries(HIDDEN_BY_THE_ANGLE.map(([wdsId, comp]) => [`${wdsId} ${comp}`, true])));
   });
 
-  it('places no system on a parallax borrowed over a star\'s own (06422+5038 A, 18277+1918 A)', () => {
+  it('places 06422+5038 A and 18277+1918 A on their own parallaxes', () => {
     expect([distancesOf('06422+5038').get('A')?.toFixed(1), distancesOf('18277+1918').get('A')?.toFixed(1)]).toEqual(['588.3', '138.0']);
   });
 

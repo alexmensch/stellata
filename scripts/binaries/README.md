@@ -185,8 +185,8 @@ scripts/binaries/
                                   tangentOffset, unitChordSq / directionsWithin
                                   (a tolerance test without trig),
                                   predictSecondaryPosition (a WDS ρ, θ
-                                  offset), and the AT-HYG / WDS
-                                  reference epochs. Proper motion
+                                  offset), and the WDS
+                                  reference epoch. Proper motion
                                   propagates through
                                   /scripts/catalog/measured-position/,
                                   as the catalogue's does.

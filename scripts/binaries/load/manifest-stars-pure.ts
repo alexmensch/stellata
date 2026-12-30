@@ -1,15 +1,15 @@
 // The membership manifest as Stages 2-3 read it: each HIP's derived Gaia source, every record placed by the owned position sources, and each record's TYC and GJ. See README.md#the-manifest.
 
-import { raDecFromUnitVector } from '../../../src/astro-core/equatorial-basis';
+import { raDecFromUnitVector, type SkyPosition, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { positionOnMotion, resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
 import { heldWhereMeasured, positionAt, type MeasuredPosition, type Placed } from '../../catalog/measured-position/measured-position-pure';
 import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
-import type { MatchStar } from '../resolve/position-match-pure';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
-import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 
-export interface ManifestStar extends MatchStar {
+/** `raDeg` and `decDeg` at the WDS epoch. */
+export interface ManifestStar extends SkyPosition {
+  readonly hip: number | null;
   readonly gaia: string | null;
   readonly gMag: number | null;
   /** Where it was measured, on the motion it ships with. */
@@ -89,7 +89,7 @@ export function buildManifestIndex(
     if (star === null || star.direction.via === 'cns5' || star.direction.via === 'simbad') continue;
     const position = positionOnMotion(star.direction.value.position, star.pm);
     const { direction, by } = heldWhereMeasured(positionAt(position, WDS_PRECISE_COORD_EPOCH));
-    stars.push({ ...raDecFromUnitVector(direction), hip: r.hip, gaia: r.gaiaSourceId, gMag: star.gaia?.gMag ?? null, position, direction, readings: [direction], placedBy: by });
+    stars.push({ ...raDecFromUnitVector(direction), hip: r.hip, gaia: r.gaiaSourceId, gMag: star.gaia?.gMag ?? null, position, direction, placedBy: by });
   }
   return {
     hipToGaia, hds: { bySource: hdBySource, bySourcelessHip: hdBySourcelessHip }, stars, motionless, hips: seenHips,

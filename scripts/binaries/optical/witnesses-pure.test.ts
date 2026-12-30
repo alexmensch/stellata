@@ -193,13 +193,12 @@ describe('judgePair: moved apart', () => {
   const pair = (over: Partial<WdsPair> = {}) => sixtyOneCyg({ rhoLast: 300.0, ...over });
   /** Under the long-baseline witness's twenty years. */
   const SHORT = 1985;
-  const inherited = (via: 'unresolved' | 'athyg_position' | 'gaia_5p'): ComponentAstrometry =>
+  const inherited = (via: 'unresolved' | 'gaia_5p'): ComponentAstrometry =>
     via === 'unresolved' ? UNRESOLVED_ASTROMETRY : fastMoving({ astrometryVia: via, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
 
   it('engages for a secondary with no parallax of its own', () => {
     expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_rejected');
     expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_kept');
-    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('athyg_position') })).toBe('moved_apart_rejected');
     expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
       .toBe('moved_apart_kept');
   });

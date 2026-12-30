@@ -7,7 +7,7 @@ import { componentsOf, resolveViaOf, type DecomposedPair } from '../resolve/comp
 import type { Stage2Result } from '../resolve/resolve-pairs';
 import { NSS_SYNTHESIS_OUTCOMES, synthesizeNssInnerPairs, type NssSynthesisOutcome } from './nss-inner-pairs-pure';
 import type { AstrometryCounts } from './astrometry-lineage-pure';
-import { ROUTED_VIA, UNRESOLVED_ASTROMETRY, minRhoPerSource, routePairs, type PairAstrometry, type RoutedVia, type SiblingClaimedComponent } from './routes-pure';
+import { ROUTED_VIA, UNRESOLVED_ASTROMETRY, minRhoPerSource, routePairs, type PairAstrometry, type RoutedVia } from './routes-pure';
 
 export interface Stage3Result {
   /** Stage 2's pairs, then the NSS inner pairs: the list Stage 4 walks. */
@@ -15,12 +15,11 @@ export interface Stage3Result {
   readonly astrometry: ReadonlyMap<DecomposedPair, PairAstrometry>;
   /** Each source's closest companion over every pair, the NSS inner ones at 0″: README.md#what-each-route-decides */
   readonly closestCompanion: ReadonlyMap<string, number>;
-  readonly siblingClaimed: readonly SiblingClaimedComponent[];
   /** One per NSS carrier. */
   readonly nssOutcomes: readonly NssSynthesisOutcome[];
 }
 
-/** In place, so the pairs stay the keys of their astrometry and the components the refusals name. */
+/** In place, so the pairs stay the keys of their astrometry. */
 function frozen(p: DecomposedPair): DecomposedPair {
   Object.freeze(p.primary);
   Object.freeze(p.secondary);
@@ -31,14 +30,13 @@ export function attachStage3(resolved: Stage2Result, reference: ReferenceCatalog
   const unplaced = new Map(resolved.pairs.map((p) => [p, { primary: UNRESOLVED_ASTROMETRY, secondary: UNRESOLVED_ASTROMETRY }]));
   const founded = synthesizeNssInnerPairs(resolved.pairs, unplaced, reference.indices).pairs;
   const closestCompanion = minRhoPerSource([...resolved.pairs, ...founded]);
-  const routed = routePairs(resolved.pairs, reference.indices, reference.athyg, closestCompanion);
-  const nss = synthesizeNssInnerPairs(routed.pairs, routed.astrometry, reference.indices);
-  const pairs = Object.freeze([...routed.pairs, ...nss.pairs].map(frozen));
+  const routed = routePairs(resolved.pairs, reference.indices, closestCompanion);
+  const nss = synthesizeNssInnerPairs(resolved.pairs, routed, reference.indices);
+  const pairs = Object.freeze([...resolved.pairs, ...nss.pairs].map(frozen));
   return Object.freeze({
     pairs,
-    astrometry: new Map(pairs.map((p) => [p, Object.freeze({ ...(routed.astrometry.get(p) ?? nss.astrometry.get(p)!) })])),
+    astrometry: new Map(pairs.map((p) => [p, Object.freeze({ ...(routed.get(p) ?? nss.astrometry.get(p)!) })])),
     closestCompanion,
-    siblingClaimed: Object.freeze(routed.siblingClaimed.map((s) => Object.freeze(s))),
     nssOutcomes: Object.freeze([...nss.outcomes]),
   });
 }
@@ -60,7 +58,7 @@ export function nssTally(result: Stage3Result): Record<NssSynthesisOutcome, numb
 }
 
 export type Stage3Counts = Record<
-  'wds_pairs_total' | 'synthesized_nss_inner_pairs' | 'athyg_match_sibling_claimed_rejected' | 'decomposing_pairs' | 'components_total'
+  'wds_pairs_total' | 'synthesized_nss_inner_pairs' | 'decomposing_pairs' | 'components_total'
   | `resolution_${ResolveVia}`,
   number
 >;
@@ -71,7 +69,6 @@ export function stage3Counts(reference: ReferenceCatalogs, result: Stage3Result)
   return {
     wds_pairs_total: reference.pairs.length + synthesized,
     synthesized_nss_inner_pairs: synthesized,
-    athyg_match_sibling_claimed_rejected: result.siblingClaimed.length,
     decomposing_pairs: result.pairs.length,
     components_total: 2 * result.pairs.length,
     ...prefixed('resolution_', resolutionTally(result)),

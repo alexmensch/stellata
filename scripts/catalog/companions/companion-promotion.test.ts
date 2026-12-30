@@ -1863,7 +1863,7 @@ describe('promoteCompanions', () => {
         hip: null, gaiaSourceId: null,
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
+        astrometryVia: 'system_inherited', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.0, paDeg: 43.0, sepPaEpochJd: 2455197.5,
         ...ORBIT_ELEMENTS,
@@ -2006,7 +2006,7 @@ describe('promoteCompanions', () => {
 
   it('projects from sep+PA when the secondary xyz differs from primary only by Stage 3 float residue (HIP-only-system case)', () => {
     // Algol Aa,Ab shape: primary route is hip2_long_baseline, secondary
-    // route is athyg_position. Both anchor on the same AT-HYG row, but
+    // route is system_inherited. Both anchor on the same place, but
     // different float paths through Stage 3 leave a µpc-scale residue
     // (here ~3 µpc on x, ~2 µpc on y, ~3 µpc on z → ~5 µpc total ≈ 1
     // mAU). Strict-equality collocation detection misses this and the
@@ -2035,7 +2035,7 @@ describe('promoteCompanions', () => {
         // far above strict equality.
         x_pc: 14.189411, y_pc: 15.238771, z_pc: 18.072092, distPc: 27.571,
         absmag: -0.112, ci: -0.003, spect: 'B8V',
-        astrometryVia: 'athyg_position', spectVia: 'simbad_source_shared',
+        astrometryVia: 'system_inherited', spectVia: 'simbad_source_shared',
         photometryVia: 'system_inherited', orbitRole: 'secondary',
         sepArcsec: 0.1, paDeg: 304.0, sepPaEpochJd: 2455197.5,
         dmag: 2.48,
@@ -2111,12 +2111,12 @@ describe('promoteCompanions', () => {
     expect(sep).toBeLessThan(1e-3);
   });
 
-  it('drops an athyg_position secondary when sep+PA are unmeasured (null)', () => {
+  it('drops a system_inherited secondary when sep+PA are unmeasured (null)', () => {
     // Spica-shape: an unmeasured pair carries null sep/pa (Stage 6 now
     // emits None for WDS's -1 sentinel — parse-boundary translation). The
     // sep+PA tangent branch has nothing to project, so the row drops.
     const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
+    rows[1].astrometryVia = 'system_inherited';
     rows[1].sepArcsec = null;
     rows[1].paDeg = null;
     const { codes } = promote(rows, [sirius_a_existing], inputs());
@@ -2210,7 +2210,7 @@ describe('promoteCompanions', () => {
     // and its light is already in the anchor's blend photometry —
     // promoting it renders a duplicate star inside the primary's disc.
     const rows = siriusRows();
-    rows[1].astrometryVia = 'athyg_position';
+    rows[1].astrometryVia = 'system_inherited';
     rows[1].sepArcsec = 0.0;
     rows[1].paDeg = 75.0;
     const { codes } = promote(rows, [sirius_a_existing], inputs());

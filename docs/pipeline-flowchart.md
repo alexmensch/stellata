@@ -201,7 +201,7 @@ Double-star catalogues describe *observations* — "a companion at this
 separation and angle" — not identified stars, so the first job is
 deciding which real star each catalogued component actually is. Every
 component is matched to a Gaia source through a ladder of
-identifications (a published orbit's Hipparcos ID, AT-HYG's Gaia ID for
+identifications (a published orbit's Hipparcos ID, the membership list's Gaia ID for
 that star, SIMBAD cross-identifications, Hipparcos double-star records),
 and every candidate match must pass a brightness sanity check: a claimed
 match more than a magnitude fainter than the star it is supposed to be is

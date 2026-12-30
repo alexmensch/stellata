@@ -36,7 +36,7 @@ export function mscOrbit(over: Partial<MscOrbitRow> = {}): MscOrbitRow {
 export function athygRow(over: Partial<AthygRow> = {}): AthygRow {
   return {
     ref: sourceRowRef(ATHYG_CLASSIC_IDS, 1),
-    hip: null, gaia: null, raDeg: 0, decDeg: 0, distPc: 1, vMag: null, pmRaMasyr: null, pmDecMasyr: null,
+    hip: null, gaia: null, vMag: null,
     ...over,
   };
 }

@@ -212,6 +212,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				1352544167118107264	refused_no_defensible_parallax
 				1355289991249793152	refused_no_defensible_parallax
 				1356638714059065472	no_parallax_published
+				1357604806823949056	no_parallax_published
 				1359261667767224576	no_parallax_published
 				1363091988322559104	no_parallax_published
 				1364400407157621120	no_parallax_published
@@ -287,7 +288,6 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				1548558915366298880	refused_no_defensible_parallax
 				1554120279540410112	no_parallax_published
 				1554375881632721280	no_parallax_published
-				1557286048390995200	no_parallax_published
 				1557286048392484864	no_parallax_published
 				1559670717314748928	no_parallax_published
 				1559670717314836864	no_parallax_published
@@ -671,7 +671,6 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				1977294542414001920	no_parallax_published
 				1978044752940192000	no_parallax_published
 				1978189063842785152	refused_no_defensible_parallax
-				197846126597462400	no_parallax_published
 				1978557468965457408	refused_no_defensible_parallax
 				1978640344659132416	no_parallax_published
 				1979013182170930048	refused_no_defensible_parallax
@@ -727,6 +726,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				1996902442504134784	refused_no_defensible_parallax
 				1997432991224802304	refused_no_defensible_parallax
 				1998111733495559808	refused_no_defensible_parallax
+				1998809751581446272	no_parallax_published
 				1998837754766887552	refused_no_defensible_parallax
 				1999784846602313728	no_parallax_published
 				1999803263422112512	refused_no_defensible_parallax
@@ -2169,6 +2169,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				354625283446600576	no_parallax_published
 				3547411406154682496	no_parallax_published
 				3547411406156477440	no_parallax_published
+				354756949962752512	no_parallax_published
 				3548732538097146240	refused_no_defensible_parallax
 				3549061807467546624	no_parallax_published
 				3549061807469078528	no_parallax_published
@@ -2660,6 +2661,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				4284104400316661504	no_parallax_published
 				4284194354100528384	no_parallax_published
 				4286135851113015936	refused_no_defensible_parallax
+				4286952788264436608	no_parallax_published
 				4287218079814248448	no_parallax_published
 				4287918125114429312	no_parallax_published
 				428861113108251904	no_parallax_published
@@ -2755,6 +2757,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				4407714314987340672	refused_no_defensible_parallax
 				4408530732432777472	no_parallax_published
 				4408530736728655104	no_parallax_published
+				4408799464241264896	no_parallax_published
 				4412341369155841152	no_parallax_published
 				4416285214280639744	no_parallax_published
 				442264091123490432	no_parallax_published
@@ -4630,7 +4633,6 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				6449050801200435456	no_parallax_published
 				6452035562953261568	no_parallax_published
 				6453494988545836800	no_parallax_published
-				6456232811155784064	refused_no_defensible_parallax
 				6457374482181682688	refused_no_defensible_parallax
 				6460799387885899648	no_parallax_published
 				6465017324945181184	refused_no_defensible_parallax
@@ -4826,6 +4828,7 @@ tyc	hip	hd	gl	gaia_source_id	reason
 				6820932052058116352	no_parallax_published
 				6820932056353117952	no_parallax_published
 				6822046205229813760	no_parallax_published
+				6824222340605503104	no_parallax_published
 				682566789776717312	no_parallax_published
 				6826142912540161408	no_parallax_published
 				6826142916835367424	no_parallax_published

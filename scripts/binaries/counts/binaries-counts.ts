@@ -74,7 +74,6 @@ export function binariesCounts(r: StageResults, lineage: LineageCounts): StagedC
       star_of_other_letter_rejected,
       position_held_where_measured,
       hip_hipparcos_letter_unconfirmed,
-      athyg_match_sibling_claimed_rejected: s3.athyg_match_sibling_claimed_rejected,
       decomposing_pairs: s3.decomposing_pairs,
       components_total: s3.components_total,
       ...withPrefix(s3, 'resolution_'),

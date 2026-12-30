@@ -3,8 +3,8 @@
 import { ascending } from '../../../src/astro-core/order-pure';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
-/** Best first: `disturbed` is off a Gaia fit the catalogue's distrust gate flags, `borrowed` off a star only a position match names. */
-export const STANDINGS = ['sound', 'disturbed', 'borrowed'] as const;
+/** Best first: `disturbed` is off a Gaia fit the catalogue's distrust gate flags. */
+export const STANDINGS = ['sound', 'disturbed'] as const;
 export type Standing = (typeof STANDINGS)[number];
 
 export interface Reading<T> {

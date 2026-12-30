@@ -291,7 +291,7 @@ describe('resolveViaPosition', () => {
   it('binds a primary to the manifest star at its coord', () => {
     const pair = pairAt({ components: 'Ca,Cb', ra: 217.4296, dec: -62.6795 });
     const { pairs: [r] } = position([decomposed(pair, { primary: {} })], [starAt({ ra: 217.4296, dec: -62.6795, gaia: '5853498713190525696' })]);
-    expect(ids(r.primary)).toMatchObject({ resolveVia: 'position_pm', gaiaSourceId: '5853498713190525696', athygRow: null });
+    expect(ids(r.primary)).toMatchObject({ resolveVia: 'position_pm', gaiaSourceId: '5853498713190525696' });
     expect(r.primary.gaia?.origin).toEqual(OWN);
   });
 

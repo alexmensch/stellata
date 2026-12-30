@@ -12,7 +12,7 @@ import {
   chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
 import { catalogueMagnitudes, cataloguedShares, matchCompanion } from './companion-match/companion-match-pure';
-import { buildStarGrid, pairPositionMatches } from './position-match-pure';
+import { buildStarGrid, nearestStar } from './position-match-pure';
 import {
   componentSides, findOwningPair, pairRows, pairsByDiscoverer, valueOf, working,
   type DecomposedPair, type Draft, type HipRefusal,
@@ -150,17 +150,24 @@ export function resolveViaCcdm(
 export function resolveViaPosition(
   pairs: readonly DecomposedPair[], stars: readonly ManifestStar[], indices: IdentifierIndices, binder: StarBinder,
 ): readonly DecomposedPair[] {
-  const { matches } = pairPositionMatches(pairs, stars, { skip: (_i, c) => c.gaia !== null || !c.isPrimary, guardSiblingHips: false });
-  const sides = componentSides(pairs);
   const w = working(pairs);
   const bindStar = (c: Draft, pair: WdsPair, { gaia, hip, placedBy }: ManifestStar): void => {
     binder.bind(c, { ...foundSource(gaia, VIA_OF_PLACED[placedBy]), hip }, { pair, component: c.component });
   };
-  for (const m of matches) bindStar(w.components[m.componentIdx], sides[m.componentIdx].row, stars[m.starIdx]);
-
+  const grid = buildStarGrid(stars);
   const index = pairsByDiscoverer(pairRows(pairs));
-  const matchedRows = new Set(matches.map((m) => findOwningPair(sides[m.componentIdx].component, index)));
-  const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars), cataloguedShare: cataloguedShares(pairs, stars) };
+  const matchedRows = new Set<WdsPair>();
+  for (const { pair, primary } of w.pairs) {
+    if (primary.gaia !== null) continue;
+    const row = findOwningPair(primary, index);
+    if (row === null || row.precise === null) continue;
+    const star = nearestStar(row.precise, grid, stars);
+    if (star === null) continue;
+    matchedRows.add(row);
+    bindStar(primary, pair, stars[star]);
+  }
+
+  const catalogue = { stars, grid, magnitudeShare: catalogueMagnitudes(stars), cataloguedShare: cataloguedShares(pairs, stars) };
   for (const { pair, primary, secondary } of w.pairs) {
     if (secondary.gaia !== null) continue;
     const position = heldStarPosition(primary, indices);

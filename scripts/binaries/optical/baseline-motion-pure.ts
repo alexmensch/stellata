@@ -160,7 +160,7 @@ export function motionTestimony(e: PairEvidence): Testimony {
 
 /** A side with no independent parallax: one nothing measures, or one that binds no source or HIP and so borrows its place. */
 function borrowsItsPlace(c: ResolvedComponent, a: ComponentAstrometry): boolean {
-  return a.astrometryVia === 'unresolved' || a.astrometryVia === 'athyg_position' || (c.gaia === null && c.hip === null);
+  return a.astrometryVia === 'unresolved' || (c.gaia === null && c.hip === null);
 }
 
 export function movedApart(drift: BaselineDrift | null): Testimony {

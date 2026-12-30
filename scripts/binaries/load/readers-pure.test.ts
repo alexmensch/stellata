@@ -33,8 +33,7 @@ describe('parseAthygRows', () => {
     ].join('\n')));
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({ hip: null, gaia: null });
-    expect(rows[1]).toMatchObject({ hip: 2, gaia: '2341871673090078592', distPc: 219.3, vMag: 9.27 });
-    expect(rows[1].raDeg).toBeCloseTo(0.0008 * 15, 12);
+    expect(rows[1]).toMatchObject({ hip: 2, gaia: '2341871673090078592', vMag: 9.27 });
     expect(rows.map((r) => sourceRowRefText(r.ref))).toEqual(['athyg:1', 'athyg:21']);
   });
 

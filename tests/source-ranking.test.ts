@@ -13,15 +13,15 @@ const ROOT = resolve(__dirname, '..');
 const MEASURED = {
   position: {
     gaia: ['GaiaAstrometryRow.raDeg'], hip2: ['Hip2AstrometryRow.raDeg'], tycho2: ['Tycho2Row.mean'], cns5: ['Cns5Astrometry.raDeg'],
-    simbad: ['SimbadAstrometry.raDeg'], gliese: ['V70aAstrometry.raB1950Deg'], athyg: ['AthygRow.raDeg'],
+    simbad: ['SimbadAstrometry.raDeg'], gliese: ['V70aAstrometry.raB1950Deg'],
   },
   parallax: {
     gaia: ['GaiaAstrometryRow.parallaxMas'], hip2: ['Hip2AstrometryRow.plxMas'], cns5: ['Cns5Astrometry.parallax'],
-    simbad: ['SimbadValueRow.parallax'], gliese: ['GlieseRow.parallax'], athyg: ['AthygRow.distPc'],
+    simbad: ['SimbadValueRow.parallax'], gliese: ['GlieseRow.parallax'],
   },
   'proper motion': {
     gaia: ['GaiaAstrometryRow.pmraMasyr'], hip2: ['Hip2AstrometryRow.pmRaMasyr'], tycho2: ['Tycho2Row.pmRaMasyr'], cns5: ['Cns5Astrometry.pm'],
-    simbad: ['SimbadAstrometry.pm'], gliese: ['V70aAstrometry.pmArcsecYr'], athyg: ['AthygRow.pmRaMasyr'],
+    simbad: ['SimbadAstrometry.pm'], gliese: ['V70aAstrometry.pmArcsecYr'],
   },
   V: {
     gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag'], hip: ['HipPhotometryTables.vmag'], tycho2: ['Tycho2Row.vtMag'],
@@ -69,8 +69,7 @@ const ALLOWED: Record<string, string> = {
   'position | scripts/binaries/resolve/identifier-position-pure.ts': IDENTITY,
   'proper motion | scripts/binaries/resolve/identifier-position-pure.ts': IDENTITY,
   'V | scripts/binaries/load/indices-pure.ts': IDENTITY,
-  'parallax | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
-  'proper motion | scripts/binaries/astrometry/routes-pure.ts': `${HANDS_OVER}, then the AT-HYG position fallback`,
+  'parallax | scripts/binaries/astrometry/routes-pure.ts': HANDS_OVER,
   'parallax | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system, starting from each star\'s by the shared order',
   'proper motion | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system',
   'spectral type | scripts/binaries/components/component-spect-pure.ts': 'the component-letter types, then the shared order',

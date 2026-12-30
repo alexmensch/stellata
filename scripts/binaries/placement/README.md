@@ -67,18 +67,13 @@ once, and V/70A's by value, since it prints a system's figure on each star's row
 A Gaia fit the catalogue's distrust gate flags is **disturbed**, an NSS
 solution refitting it or not: the row's parallax is still the single-star one.
 
-A parallax reached only through an AT-HYG position match is **borrowed**: it is
-another catalogue entry's, matched by place. It ranks behind every one the
-members' own identifiers reach, so it can join a mean but never outrank a
-star's own fit (06422+5038 A, 588.3 pc, against a match's 85.2).
-
 ## One distance
 
 1. Each star is its Stage 3 parallax. The distance starts from the best of
-   them: sound, then disturbed, then borrowed, and within each the smallest error. It need not be
+   them: sound, then disturbed, and within each the smallest error. It need not be
    the primary's, which is often the disturbed one (HIP 19206: 22.40 ± 0.41 mas
    flagged, against its companion's clean 28.11 ± 0.02). But where the primary
-   measures its own parallax, not a borrowed one, at `PRIMARY_PARALLAX_SN_MIN`
+   measures its own parallax at `PRIMARY_PARALLAX_SN_MIN`
    (5) σ or better, only a star within `START_DISTANCE_RATIO_MAX` (1.5) times
    its distance may start: a background star Stage 5 keeps often has the
    smallest error, and would carry the system off (13490-4229 A, 24.6 pc,
@@ -126,7 +121,7 @@ reads the first; Stage 4 sizes an orbit and Stage 6 draws on the second.
 - **A mean of several is inverted.** No published posterior treats an average,
   so a weak one keeps the bias of 1/parallax.
 
-Of <!-- count:build-binaries/system-placement.placed -->12,909<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
+Of <!-- count:build-binaries/system-placement.placed -->12,907<!-- /count --> placed groups, 4,291 sit at a posterior and one at the Cloud's
 distance (2026-12-28); the inversion would put 411 of them over 1 % off, 58
 over 10 %. A Gaia parallax with no posterior on file stops the build, naming
 the source: the pull covers every source this step reads.
@@ -137,7 +132,7 @@ A wide, near system can be deeper than its parallaxes' errors. A kept star at
 3σ or more from its group's distance keeps its own where the depth is at most
 `REAL_DEPTH_RATIO_MAX` (5) times its separation on the sky: a pair tilted at
 random is deeper than that 2 % of the time, and a parallax that is merely wrong
-is far deeper. A borrowed parallax sets no star apart. Of the kept stars that disagree, nine in ten are over 50 times.
+is far deeper. Of the kept stars that disagree, nine in ten are over 50 times.
 
 Those set apart are placed again as groups of their own, with whatever reaches
 the rest only through them. Stars that agree share a distance (Fomalhaut and its
