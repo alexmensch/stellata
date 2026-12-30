@@ -195,9 +195,10 @@ describe('mergeDivergences', () => {
       expect(hd(disposed('issuer_record'))).toEqual([{ disposed: 'issuer_record', from: 'spine:9-9-9' }]);
       expect(hd(disposed('undecided'))).toEqual([{ disposed: 'undecided', queued: 'close-pair-unanswered', held: true }]);
     });
-    it('refuses to move one no other record, or two, ship', () => {
-      expect(() => disposed('issuer_record', [])).toThrow(/hd 300 onto TYC 2-2-2, but 0 other records ship it/);
-      expect(() => disposed('issuer_record', [holder, row({ tyc: '8-8-8', hd: '300' })])).toThrow(/but 2 other records ship it/);
+    it('refuses to move one no other record, two, or another than the one it names ship', () => {
+      expect(() => disposed('issuer_record', [])).toThrow(/off TYC 9-9-9 onto TYC 2-2-2, but it ships on no other record/);
+      expect(() => disposed('issuer_record', [holder, row({ tyc: '8-8-8', hd: '300' })])).toThrow(/ships on TYC 9-9-9, TYC 8-8-8/);
+      expect(() => disposed('issuer_record', [row({ tyc: '8-8-8', hd: '300' })])).toThrow(/ships on TYC 8-8-8: review it again/);
     });
     it('names each cell it settled', () => {
       expect(disposedRefs('2-2-2', disposed('undecided'))).toEqual([{ divergence: 'derived_only', tyc: '2-2-2', cell: 'hd', value: '300' }]);

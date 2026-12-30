@@ -293,7 +293,10 @@ function disposedDerivedOnly(
   const { basis } = disposition;
   if (basis === 'undecided') return { disposed: basis, queued: verdict.queued, held: verdict.held };
   const holders = m.holders(cell, value).filter((h) => h.originKey !== shipped.originKey);
-  if (holders.length !== 1) throw new Error(`derived-only disposition moves ${cell} ${value} onto TYC ${tyc}, but ${holders.length} other records ship it: review it again`);
+  const { leaves } = disposition.move;
+  if (holders.length !== 1 || holders[0].tyc !== leaves) {
+    throw new Error(`derived-only disposition moves ${cell} ${value} off TYC ${leaves} onto TYC ${tyc}, but it ships on ${holders.map((h) => `TYC ${h.tyc}`).join(', ') || 'no other record'}: review it again`);
+  }
   return { disposed: basis, from: holders[0].originKey };
 }
 

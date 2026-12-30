@@ -136,7 +136,8 @@ apart in VT, under the magnitude margin.
 An undecided cell is a row of the invariants'
 [rule 3](../../validate/invariants/README.md#3-each-identifier-names-one-component-or-is-marked-a-blend)
 until a measurement settles it. The build fails on a disposition whose restated
-values have moved, on a move off anything but one record, and on one that
+values have moved, on a move whose number ships on any record but the one it
+`leaves`, and on one that
 settles no queued cell, so a cell a rule starts to settle drops its row here.
 
 Which file takes a decision turns on which source is wrong. An HD the record's
