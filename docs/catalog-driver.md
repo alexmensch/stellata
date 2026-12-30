@@ -1207,9 +1207,9 @@ in this order:
    two, each distance weighed by its own errors.
 2. **The odds of the match against chance**, with the scatter recomputed from
    the data by a test. Such odds may carry an accepted error rate, which states
-   how often being wrong is accepted. Measure that rate, and every other input
-   the odds assume, then propose it to the owner with the evidence; never
-   assume one.
+   how often being wrong is accepted. Measure how often the match is wrong at
+   each candidate rate, and every other input the odds assume, then propose a
+   rate to the owner with that evidence; never assume one.
 3. **A limit derived from a physical or instrumental fact**, citing the fact.
 
 A question to the owner never offers a fitted cut-off as an option. Where none
