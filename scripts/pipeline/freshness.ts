@@ -105,10 +105,10 @@ function stampChanges(stamp: Stamp, outputs: OutputClaims, tree: PipelineTree): 
   ];
 }
 
-/** The services behind the outputs on disk, where they are a pull's recorded answers to the query, release and mirrors it describes now; null where any of that moved or no service is on record. */
+/** The services behind the outputs on disk, where they are an incremental pull's recorded answers to the query, release and mirrors it describes now; null where any of that moved or no service is on record. */
 export function reusableServices(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): readonly string[] | null {
   const read = readManualRecord(step, tree.manualStamp(step.name));
-  if (read.kind !== 'read' || read.record.kind !== 'pull' || now?.kind !== 'pull') return null;
+  if (read.kind !== 'read' || read.record.kind !== 'pull' || now?.kind !== 'pull' || !now.incremental) return null;
   const { record } = read;
   if (record.answeredBy.length === 0 || record.release !== now.release) return null;
   return pullChanges(record, now).length + stampChanges(record.stamp, outputs, tree).length === 0 ? record.answeredBy : null;
@@ -172,7 +172,7 @@ function parseDescription(step: ManualStep, text: string): Description {
   if (typeof query !== 'string' || !isStrings(services) || services.length === 0) {
     throw new Error(`${step.name} --describe: a pull states its query and at least one service`);
   }
-  return { kind: 'pull', query, services, release: optionalString(json.release), request, requestFrom };
+  return { kind: 'pull', query, services, release: optionalString(json.release), incremental: json.incremental === true || undefined, request, requestFrom };
 }
 
 /** A SIMBAD pull's request lists every manifest key: tens of MB, far past spawnSync's 1 MiB default. */

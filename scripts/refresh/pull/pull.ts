@@ -266,21 +266,24 @@ function phaseDescription(phase: Phase, archive: TapArchive): object | string {
   return Object.keys(extras).length > 0 ? { query, ...extras } : query;
 }
 
-const archiveDescription = (archive: TapArchive, release: string | undefined): Pick<PullDescription, 'services' | 'release'> => ({
+const archiveDescription = (
+  { archive, release, incremental }: { readonly archive: TapArchive; readonly release?: string; readonly incremental?: object },
+): Omit<PullDescription, 'query'> => ({
   services: archive.mirrors.map((m) => m.name),
   ...(release === undefined ? {} : { release }),
+  ...(incremental === undefined ? {} : { incremental: true }),
 });
 
 export function describePull<K extends string>(pull: Pull<K>): PullDescription {
   const queries = Object.fromEntries(keysOf(pull.tables).map((k) => [k, tableDescription(pull.tables[k], pull.archive)]));
-  return { query: JSON.stringify(queries), ...archiveDescription(pull.archive, pull.release) };
+  return { query: JSON.stringify(queries), ...archiveDescription(pull) };
 }
 
 export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullDescription & Partial<Projection> {
   const phases = Object.fromEntries(Object.entries(pull.phases).map(([name, p]) => [name, phaseDescription(p, pull.archive)]));
   const tables = Object.fromEntries(keysOf(pull.tables).map((k) => [k, { formats: formatsOf(pull.tables[k]), sortBy: pull.tables[k].sortBy }]));
   const query = { phases, tables, ...(pull.parameters === undefined ? {} : { parameters: pull.parameters }) };
-  return { query: JSON.stringify(query), ...archiveDescription(pull.archive, pull.release), ...pull.request };
+  return { query: JSON.stringify(query), ...archiveDescription(pull), ...pull.request };
 }
 
 const monotonicNow = (): number => performance.now();
@@ -421,7 +424,6 @@ export async function runPhasedPull<K extends string>(
     return rows;
   };
 
-  if (pull.incremental === undefined && reuse?.reaskEmpty) throw new Error('this pull keeps no list of the ids that had no row: re-run it whole with --force');
   const kept = pull.incremental === undefined ? null : incrementalAsk(pull, reuse, askArchive, deps);
   const result = await pull.run(kept?.ask ?? askArchive, deps.log);
   const files = {} as Record<K, string>;

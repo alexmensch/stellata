@@ -278,7 +278,7 @@ pull writes them to the file `PIPELINE_ANSWERED_BY` names
 reads once the step exits 0 and then removes. The other way, it hands a
 TypeScript pull the services behind the outputs on disk where the pull may keep
 their rows (`reusableServices`), never under `--force`; `--reask-empty` runs a
-fresh step too ([Asking only for new
+fresh step too, and refuses one whose describe does not say `incremental` ([Asking only for new
 ids](../refresh/pull/README.md#asking-only-for-new-ids)). `release` is the description's.
 
 ## Loops through committed files

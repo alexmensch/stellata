@@ -182,7 +182,8 @@ committed table.
 
 **`record.ts` decides whether the last run may be reused** (`reusableServices`,
 `../../pipeline/freshness.ts`), and grants it through `../../util/answered-by.ts`.
-It does only where the record's query hash, release and output hashes all still
+It does only for a pull whose describe says `incremental` (beside the query, so
+no record's hash covers it), and only where the record's query hash, release and output hashes all still
 hold, every service it names is still a mirror, and it names one. So a changed
 column, `WHERE`, rounding, order, release or table name asks for everything, as
 does a script run directly. The pull reports the record's services as it reuses

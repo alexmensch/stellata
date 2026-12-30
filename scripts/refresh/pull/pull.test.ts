@@ -274,6 +274,13 @@ describe('a pull that holds its last run\'s rows', () => {
     return both();
   }
 
+  it('says so in its describe, outside the hashed query', () => {
+    const described = describePull(incremental(['1']));
+    expect(described.incremental).toBe(true);
+    expect(described.query).not.toContain('incremental');
+    expect(describePull(pullOf({ stars: STARS, pairs: PAIRS }))).not.toHaveProperty('incremental');
+  });
+
   it('lists the ids with no row, and asks only for added ids, dropping removed ones, to a full pull\'s bytes', async () => {
     const full = await firstRun(['2', '3', '4', '5', '6', '7']);
     expect((await firstRun(['1', '2', '3', '4']))[1]).toBe('source_id\tanswer\n3\tnone\n');
@@ -303,7 +310,6 @@ describe('a pull that holds its last run\'s rows', () => {
     const whole = deps(answering);
     await runPull(incremental(['1', '2', '3'], SPOT), whole.deps, null);
     expect(queriedIds(whole.asked)).toEqual(['1', '2', '3']);
-    await expect(runPull(pullOf({ stars: STARS, pairs: PAIRS }), deps(GOOD).deps, { ...HELD, reaskEmpty: true })).rejects.toThrow(/--force/);
   });
 
   it.each<[string, PullTable['spotRows'], { min: number; max: number }]>([

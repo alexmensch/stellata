@@ -180,6 +180,9 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
         return landed.kind === 'failed' ? landed : { kind: 'settled' };
       }
     }
+    if (options.rerun === 'empty' && !(described?.kind === 'pull' && described.incremental)) {
+      return { kind: 'failed', reason: 'it keeps no list of the ids that had no row, so --reask-empty has none to ask again' };
+    }
     const services = options.rerun === 'all' ? null : reusableServices(step, resolved.outputs, tree, described);
     if (services === null && options.rerun === 'empty') return { kind: 'failed', reason: 'its last run left nothing it may keep: re-run it whole with --force' };
     const reuse = services && { services, reaskEmpty: options.rerun === 'empty' };

@@ -180,11 +180,11 @@ export function main(): void {
 
   describe('the last run\'s answers a TypeScript pull is told it may keep', () => {
     /** A pull that writes what it was granted to granted.ckpt, answered by `service` unless that is empty. */
-    const granting = ({ query = 'Q', release = 'DR3', service = 'esa' } = {}) => tsManualFixture(root, {
+    const granting = ({ query = 'Q', release = 'DR3', service = 'esa', incremental = true } = {}) => tsManualFixture(root, {
       name: 'fetch:x', kind: { kind: 'pull' }, out: at('fetched.tsv'), inputs: [at('ids.tsv')], source: `
 import { writeFileSync } from 'node:fs';
 import { grantedReuse, reportService } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/answered-by'))};
-export const describe = () => ({ query: '${query}', services: ['esa', 'ari'], release: '${release}' });
+export const describe = () => ({ query: '${query}', services: ['esa', 'ari'], release: '${release}'${incremental ? ', incremental: true' : ''} });
 export function main(): void {
   writeFileSync(${JSON.stringify(at('granted.ckpt'))}, JSON.stringify(grantedReuse()));
   if ('${service}') reportService('${service}');
@@ -225,6 +225,22 @@ export function main(): void {
       expect((await fixture.record('empty')).kind).toBe('failed');
       expect((await fixture.record()).kind).toBe('recorded');
       expect(granted()).toBeNull();
+    });
+
+    it('are withheld from a pull that does not describe itself as incremental, which --reask-empty never starts', async () => {
+      await pulled({ incremental: false });
+      const fixture = await granting({ incremental: false });
+      expect(await fixture.record('empty')).toEqual({ kind: 'failed', reason: expect.stringContaining('keeps no list') });
+      expect(fixture.freshness().kind).toBe('stale');
+      await fixture.record();
+      expect(granted()).toBeNull();
+
+      write('req.tsv', 'r1\n');
+      const python = pull(`Path(${JSON.stringify(at('ran.ckpt'))}).write_text("ran")`);
+      await record([python], python.name);
+      rmSync(at('ran.ckpt'));
+      expect((await record([python], python.name, 'empty')).kind).toBe('failed');
+      expect(existsSync(at('ran.ckpt'))).toBe(false);
     });
 
     it('are withheld when an output was edited, and under --force', async () => {
