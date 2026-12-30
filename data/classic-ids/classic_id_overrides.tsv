@@ -11,19 +11,14 @@ gaia_source_id	field	value
 # wrong, which is the only thing this file is for. The full enumeration with
 # dispositions is data/classic-ids/label_flips.tsv.
 #
-# HOLDS ON THE CLOSE-PAIR RULE. The label merge moves a close pair's HD, and the
+# A HOLD ON THE CLOSE-PAIR RULE. The label merge moves a close pair's HD, and the
 # HR with it, where four witnesses agree
 # (/scripts/catalog/simbad/README.md#which-witness-decides-a-close-pairs-hd). An
 # `hd` row with an empty value here keeps the spine's HD and HR instead.
-2517584007848935808	hd	
-# ^ α Psc A. Keeps 12446 / HR 595; the rule names 12447 / HR 596
-#   (stellata-hooj.14).
 5321120641845425024	hd	
-# ^ HIP 41861. Keeps 72737 / HR 3386; the rule names 72738, which V/50 pairs
-#   with no HR, so the move would strand HR 3386 (stellata-hooj.38).
-1337345927125084416	hd	
-# ^ ρ Her A. Keeps 157778 / HR 6484; the rule names 157779 / HR 6485
-#   (stellata-hooj.38).
+# ^ HIP 41861. Keeps 72737 / HR 3386; the rule names 72738. V/50 measured HR 3386
+#   as the pair together (V 5.69, K0III+A3; the stars are 6.03 and 7.09), so the HR
+#   stays on this record and cannot follow the HD (stellata-hooj.38).
 #
 # A MALFORMED SPINE SPELLING the overlay cannot reach: AT-HYG transcribed
 # V/70A's `comp` null marker `-` into the cell, reading GJ 1255-. V/70A's three

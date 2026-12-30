@@ -166,14 +166,16 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('HD numbers the close-pair rul
   // correction, which is the price the section states. The suite above keys on
   // `extra-sibling-rendered` and so cannot see these; the two shapes end in
   // the same place and one fix has to cover both.
-  const FREED = ['24071', '68255', '138917', '200496', '213051', '330122'];
+  const FREED = ['12446', '24071', '68255', '138917', '157778', '200496', '213051', '330122'];
   const SHIPS: Record<string, string> = {
     '24071': '7570-1586-1',
     '138917': '933-1239-1',
     '200496': '5204-1584-2',
     '68255': '1381-1641-1',
     '213051': '5226-1605-2',
+    '157778': '2604-1776-1',
   };
+  const PARKED: Record<string, string> = { '12446': '40-1338-2' };
   // No second Tycho entry names it, so no primary admits it.
   const NO_ROW = ['330122'];
 
@@ -205,11 +207,11 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('HD numbers the close-pair rul
     );
   });
 
-  it('frees six numbers, the mutual swap and the record keeping its own freeing none', () => {
+  it('frees eight numbers, the mutual swap and the record keeping its own freeing none', () => {
     expect(freed).toEqual(FREED);
   });
 
-  it('gives five of them a row that ships', () => {
+  it('gives six of them a row that ships', () => {
     for (const [hd, tyc] of Object.entries(SHIPS)) {
       expect(rowsByHd.get(hd)?.tyc, `HD ${hd}`).toBe(tyc);
       expect(rowsByHd.get(hd)?.sourceId, `HD ${hd} binds a source`).not.toBe('');
@@ -220,9 +222,13 @@ describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('HD numbers the close-pair rul
   // The ratchet: each of these is a designation that resolved before the
   // correction and resolves nowhere after it. One more is a finding, not
   // drift — say why here and move the number, or give the row a distance.
-  it('leaves one resolving nowhere, on no row at all', () => {
+  it('leaves two resolving nowhere, one on a parked row and one on no row at all', () => {
+    for (const [hd, tyc] of Object.entries(PARKED)) {
+      expect(rowsByHd.get(hd), `HD ${hd}`).toEqual({ tyc, sourceId: '' });
+      expect(parkedReason.get(tyc), `HD ${hd} parks`).toBe('no_parallax_published');
+    }
     for (const hd of NO_ROW) expect(rowsByHd.has(hd), `HD ${hd}`).toBe(false);
-    expect(Object.keys(SHIPS).length + NO_ROW.length)
+    expect(Object.keys(SHIPS).length + Object.keys(PARKED).length + NO_ROW.length)
       .toBe(FREED.length);
   });
 });

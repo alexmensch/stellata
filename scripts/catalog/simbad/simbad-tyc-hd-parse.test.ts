@@ -150,8 +150,8 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353371);
-      expect(counts.answered).toBe(331769);
+      expect(counts.bothCells).toBe(353373);
+      expect(counts.answered).toBe(331771);
       expect(counts.silent).toBe(21602);
     });
 
@@ -166,9 +166,9 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
       expect(counts.faithful + counts.vindicating).toBe(counts.dissent);
     });
 
-    // README.md#which-witness-decides-a-close-pairs-hd: the held moves.
-    it('finds 3 rows both witnesses contradict', () => {
-      expect(counts.bothAgainst).toBe(3);
+    // README.md#which-witness-decides-a-close-pairs-hd: the held move.
+    it('finds 1 row both witnesses contradict', () => {
+      expect(counts.bothAgainst).toBe(1);
     });
 
     it('reproduces the two dissents measured by hand against live SIMBAD', () => {
@@ -184,7 +184,7 @@ const SPLIT_INPUTS = [...ADJUDICATION_INPUTS, SRC_SIMBAD_SPTYPE];
 
 /** The records the rule would move but a hold in classic_id_overrides.tsv keeps:
  *  README.md#which-witness-decides-a-close-pairs-hd. */
-const HELD_MOVES = ['2604-1777-1', '40-1338-1', '8568-3121-1'];
+const HELD_MOVES = ['8568-3121-1'];
 
 /** see README.md#which-witness-decides-a-close-pairs-hd */
 const FOUR_WITNESS_REFUSE: string[] = [];
@@ -241,6 +241,8 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
 /** Each record the label merge ships on the rule, with the HD it takes. */
 const RULE_MOVED = {
   '1165987658411302272': 138918,
+  '1337345927125084416': 157779,
+  '2517584007848935808': 12447,
   '2678143182592080768': 213052,
   '3377072212924335488': 42995,
   '4856719713756945664': 24072,
@@ -251,7 +253,7 @@ const RULE_MOVED = {
 };
 
 describe.skipIf(!isReadable(LABEL_FLIPS))('the records the rule moves', () => {
-  it('are these eight', () => {
+  it('are these ten', () => {
     const moved = readArtifact(LABEL_FLIPS).filter((f) => f.disposition === 'close-pair' && f.field === 'hd');
     expect(Object.fromEntries(moved.map((f) => [f.sourceId, Number(f.applied)]))).toEqual(RULE_MOVED);
   });

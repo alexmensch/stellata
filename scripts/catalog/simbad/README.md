@@ -96,7 +96,7 @@ row shows in CI's regenerate-and-diff; its codec is
 ## What the TYC → HD pull adjudicates
 
 Held against the manifest's shipped `hd` and IV/25's HD for the row's own TYC,
-over the 331,769 manifest rows carrying both a TYC and an HD that this file
+over the 331,771 manifest rows carrying both a TYC and an HD that this file
 answers for, both IV/25 and this pull read through their curated corrections
 ([Crossed HD numbers](../classic-ids/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 
@@ -122,8 +122,8 @@ answers for, both IV/25 and this pull read through their curated corrections
   an HD IV/25 does publish for the entry, on the row the lookup dropped. β Lyr
   is the shape — IV/25 gives TYC 2642-2929-1 both 174638 and 174639, SIMBAD
   says 174638, the manifest ships 174638, and nothing disagrees with anything.
-- **SIMBAD and IV/25 agree and the manifest ships a different HD — 3 rows.**
-  Both TYC witnesses against the shipped cell: α Psc A, HD 72737, HD 157778.
+- **SIMBAD and IV/25 agree and the manifest ships a different HD — 1 row.**
+  Both TYC witnesses against the shipped cell: HD 72737.
 
   **Two witnesses agreeing about a TYC is not two witnesses agreeing about the
   RECORD**, and this section read this class as manifest errors "with no
@@ -203,15 +203,15 @@ fourth witness splits them:
 | refuse | 12 | the record's source is the OTHER component, so the TYC cell is the crossed one and the HD stands |
 | silent | 2 | no SIMBAD object for the record's source (TYC 8568-3121-1, 2604-1777-1) |
 
-Over today's manifest the split is move 3 / refuse 0 / silent 0, the three being
-the moves `classic_id_overrides.tsv` holds. A refused
+Over today's manifest the split is move 1 / refuse 0 / silent 0, the one being
+the move `classic_id_overrides.tsv` holds, HIP 41861. A refused
 row's TYC cell is the crossed one, and the pair rule moves all twelve records
 onto their own entry: eleven on the source Gaia cross-matches, the twelfth,
 HD 197312 (HIP 102206), on HIP2's position, Gaia naming no source for it.
 
 **HD and HR move together or not at all.** V/50 pairs an HR with an HD, so
 moving one while the other stays composes a pair no catalogue publishes: every
-row in the move set carries both (α Psc A's HR 595 → 596, and so on), and
+row in that move set carries both (α Psc A's HR 595 → 596, and so on), and
 HD 330123 carries neither.
 
 **ε Bootis is the case the rule exists for, and it lands in `refuse`.** Its
@@ -235,7 +235,7 @@ no answer from the pull at all, f Pup among them, and a rule must leave a row
 whose source has no object alone rather than treat absence as agreement. The
 two of these 23 that were silent (TYC 8568-3121-1 / HD 72737, 2604-1777-1 /
 HD 157778) bound no source then; each now binds one SIMBAD names under the
-row's own TYC, so both sit in the move set.
+row's own TYC, so both are moves: ρ Her A's applied, HIP 41861's held.
 
 The partition is pinned in `simbad-tyc-hd-parse.test.ts`'s *the four-witness
 split, over the committed tables, so a re-pull that moves a row fails the suite
@@ -243,7 +243,7 @@ rather than ageing this section.
 
 **A moved record leaves that partition**, since it ships the HD both TYC
 witnesses name. So the same test pins the records the label merge moves, off
-`label_flips.tsv`, and holds the moves left over to exactly the ones
+`label_flips.tsv`, and holds any move left over to exactly the ones
 `classic_id_overrides.tsv` holds. What a move costs the search index is
 [What a freed number costs](../classic-ids/label-merge/README.md#what-a-freed-number-costs).
 Each moved record's spectral type, keyed on its Gaia source and so independent
