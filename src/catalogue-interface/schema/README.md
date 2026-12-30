@@ -249,12 +249,18 @@ members of many close pairs. Every object in every state keeps its rows.
 **The table states no preference** (owner, A1 and E1, 2026-12-30): no chosen
 display name, and nothing marking one of an object's entries over another. A
 consumer composes a label from these rows and the `component-of` relation;
-every choice among them is the viewer's composer's
+which to show is the viewer's composer's choice
 ([The catalogue boundary](/docs/star-naming.md#10-the-catalogue-boundary)).
 An object can hold several rows in one namespace: both HD numbers of an
 unresolved pair
 ([An alias stops at the blend](/scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend)),
-or two names the authority approved (`Unurgunite` and `Nganurganity`). A
+or two names the authority approved (`Unurgunite` and `Nganurganity`). It
+holds at most one `bayer`, one `flamsteed` and one `gould` row, by a unique
+index on `(sid, namespace)` over those three: where several of the authority's
+rows reach one object, which is the object's own designation is the
+catalogue's to settle
+([The record-side join](/scripts/catalog/naming/README.md#the-record-side-join)).
+`y Cen` belongs to another star than `γ Cen`, and `γ Cen A` names a component. A
 spelling the authority prints as an alternate (`Yunu` in `Yunü (Yunu)`) is an
 `alias` row under `wgsn`. Which object a designation belongs to is settled
 before the row exists, by the catalogue's evidence rules, and is lineage.

@@ -205,7 +205,7 @@ under major 0 it opens its own exact version only.
 | the published store's file name | the interface's declarations entry | `build:store` and every exporter declare the file from it, which is what orders them; the step table's outputs rule admits the interface tree |
 | a part's file name | the catalogue | read by assembly alone |
 | which designations an object carries, their structure and source | the catalogue | the viewer composes a label from them |
-| which designation displays, which of several in one namespace is preferred, and the order a list reads in | the viewer's composer | never stored |
+| which designation displays, which of several approved names, HD or HR numbers is preferred, and the order a list reads in | the viewer's composer | never stored |
 | which relations exist between objects | the catalogue's resolved pairs | an exporter packs what it reads |
 | the order SIDs are minted in | a key the catalogue owns | independent of any draw order |
 | record order, chunking, quantisation, flag bits | the viewer's exporter | never read by a generator as a fact |
