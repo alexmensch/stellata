@@ -33,7 +33,8 @@ fields            = per-field source cascades keyed on gaia_source_id
   — one constant, `MAGNITUDE_FLOOR_V`; `null` would make membership exactly
   the primaries. Changing it re-cuts the catalogue with no other edit;
   deepening past `V ≤ 11` is a re-pull, not a redesign. The manifest's `term`
-  column says which side admitted each row.
+  column says which side admitted each row, `sol` marking the Sun's, which
+  neither lists.
 - Classic stars fainter than any floor (Proxima V = 11.1, the faint
   Gliese tail) ship forever because the membership term never drops on
   magnitude — the "classic rescue tier" IS that term.
@@ -127,9 +128,8 @@ pos_src  dist_src  mag_src  rv_src  pm_src  spect_src
 - The identifier columns carry the values the **build resolved**, not the
   raw cells: `gaia_source_id` has been through the native → HIP-cross-walk
   precedence and both binding gates; the three `multiples.tsv` HD-only
-  primaries carry their backfilled HIP + source_id; and ξ UMa B, the one
-  collocated AT-HYG double promotion merges rather than twins, carries the
-  source_id that merge writes. That is what makes each record's designation
+  primaries carry their backfilled HIP + source_id; and ξ UMa B carries its
+  own Gaia source_id, resolved by the build the file was frozen from. That is what makes each record's designation
   set — and so its SID — identical by construction. Every other column is
   the AT-HYG cell verbatim.
 - `gaia_source_id` is empty on 1,371 rows (the no-Gaia residual). Ids are
@@ -141,8 +141,7 @@ pos_src  dist_src  mag_src  rv_src  pm_src  spect_src
   shipped against a need that never arose — the LMC override's bulk-PM gate
   is fed from the direction cascade and the PM rescue, never from this
   file — and stay because a frozen artifact cannot lose a column either.
-  `mag` has the one reader among them, a coverage counter in
-  `build:membership` ([§ 3.2](#32-retiring-the-spines-consumers--per-column-per-consumer-in-order)). [Where each column comes from](/scripts/catalog/spine/README.md#where-each-column-comes-from)
+  [Where each column comes from](/scripts/catalog/spine/README.md#where-each-column-comes-from)
   owns the column list.
 - There is no separate keep-list file: no-Gaia rows are ordinary
   spine rows with an empty `gaia_source_id`.
@@ -473,7 +472,7 @@ measures the rest in a shadow that moves no row, and writes
 | `tyc` `hip` `hd` `hr` `gl` | `build:membership` — the merge decision, the correction key (`spine-corrections.tsv`), and the label merge's backstop where the overlay asserts nothing (hip <!-- count:membership-manifest/labelSpineOnly.hip -->18,456<!-- /count --> · hd <!-- count:membership-manifest/labelSpineOnly.hd -->12,780<!-- /count --> · hr <!-- count:membership-manifest/labelSpineOnly.hr -->1,696<!-- /count --> · gl <!-- count:membership-manifest/labelSpineOnly.gl -->1,219<!-- /count --> rows, `labelSpineOnly`); gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs); `build:astrometry-request` (spine TYCs narrow the cross-walk; the derivation's candidates) | the link graph above, seeded one row per Tycho-2 star / I/239 HIP / CNS5 entry the way the additions already are ([The additions](/scripts/catalog/membership/additions/README.md#grouping-and-admission)), the pair rule above, and every row of `merge-divergence.tsv` settled by a coded rule in lineage, queued for review, or a ledgered manifest change | `stellata-hooj.17.2` (the shadow and its ledger) → `stellata-hooj.17.11` (the switch) |
 | `flam` | merge backstop (<!-- count:membership-manifest/labelSpineOnly.flam -->692<!-- /count --> rows); 2,604 attested by IV/27A + WGSN, 116 by SIMBAD's frozen identifier pull, <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> dropped to `label-drops.tsv` | IV/27A + WGSN by HD/HIP, then SIMBAD's accepted numbers ([Which SIMBAD numbers are Flamsteed numbers](/scripts/catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)); the <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> refused are ledgered in `data/membership/flamsteed-refusals.tsv`, which `build:membership` derives from SIMBAD and IV/27A without the spine | `stellata-hooj.17.4` (done) |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
-| `proper` | the `Sol` sentinel (`isSol` in the spine, manifest and derivation codecs and in `readStars`); copied to the manifest; companion promotion's collocated-double probe (`readStars`' `printedName`). **Naming reads none of it — `17.3.2` landed** | Sol → the generator emits its one row. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)). Companions → `stellata-hooj.17.14` | `stellata-hooj.17.11.4` (Sol), `stellata-hooj.17.14` |
+| `proper` | the `Sol` sentinel (`isSolRow`), which `build:membership` turns into the Sun's `term` of `sol`; the label merge's review labels. **The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | Sol → the generator emits its one row. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11.4` (Sol), `stellata-hooj.17.14` ✓ |
 | `gaia_source_id` | **none — `17.6` landed.** `derivationOutcome` replaced `derivedVsFrozen`; `differs` / `unreached` collapsed into `bound` / `refused`; the disposition file dropped its `frozen_source_id` column and became a standing overlay keyed on the record, authoritative wherever it keys; the collision keeper rule withholds from both rows | the membership stage's `binding.*`, `admit.*.<class>` and `disposition.*` codes, plus `disposition.asserted` — the <!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count --> ids no committed source proposes, shipping on a cited basis | `stellata-hooj.17.6` ✓ |
 | `mag` | **none — `17.6` landed.** `spineBrightRows` / `spineBrightRowsWithoutOverlayEntry` re-keyed onto the printed-V cascade the binding gate already weighs each row against, reproducing 178 / 114 exactly (Sol named directly, having no gate evidence) | — | `stellata-hooj.17.6` ✓ |
 | `ra` `dec` `dist` `ci` `spect` `rv` `pm_ra` `pm_dec`, six `*_src` | none | none | `stellata-hooj.17.7` |
@@ -489,7 +488,7 @@ measures the rest in a shadow that moves no row, and writes
 | `build:astrometry-request` | the derivation's candidate set, over the spine rows as they stand and with every pair move applied | manifest TYCs; candidates over every manifest row once one derivation runs for all rows | 17.11 |
 | `audit:spine-primaries`, `audit:spine-associations` | the retirement's measurement | retire with the file: attestation already ships as the manifest's `routes`, and admission is the generator's own. The association audit's link tables and `partitionRow` do not retire: `build:membership`'s merge derivation joins on them, so they move under `scripts/catalog/membership/` when the instrument goes | 17.7 |
 | `inherited-spine-guard.test.ts`, `stale_gaia_source_ids.tsv` | the frozen artifact's integrity; the DR2 queue | retire. The queue's live facts already read out of the six dispositions (four `simbad_dr2_object`, two `pair_component`), whose evidence names each DR2 id outright rather than pointing at the file (`17.6`); the guard and the file go with the artifact | 17.6 ✓ / 17.7 |
-| manifest `proper` → `readStars` → naming | **none — `17.3.2` landed** | see the `proper` row | 17.3.2 ✓ |
+| manifest `proper` → `readStars` → naming, companion promotion | **none — `17.3.2` and `17.14` landed** | see the `proper` row | 17.3.2 ✓ / 17.14 ✓ |
 | prose: [§ 3](#3-the-inherited-spine), `data/athyg/`, `data/membership/`, `data/classic-ids/` [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority), `SCIENCE.md`, `README.md`, `docs/star-naming.md`, `docs/science-catalog-ingestion.md`, the doc-figure catalogue-size scan's lower bound (`inherited-spine/rows`) | | the sweep | 17.7 |
 
 **The order.** Each step leaves the spine with strictly fewer readers and
@@ -657,9 +656,8 @@ catalogue pulled first-hand into `data/`. A value we cannot re-pull
 ourselves cannot be defended or refreshed — traceability beats a
 marginally better but unattributable number (decision 2026-08-15,
 `stellata-3bsf.21`). The spine's printed columns are therefore **not a
-tier**: every cascade below is sourced first-hand end to end, and
-`SPINE_PRINTED_COLUMNS` has no build consumer — the spine is read for its
-identifier and binding cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
+tier**: every cascade below is sourced first-hand end to end, and no build
+step reads one — the spine is read for its identifier cells alone ([The spine side](/scripts/catalog/membership/README.md#the-spine-side)).
 
 **One order per measured quantity, for both pipelines.** Position, parallax,
 proper motion, V, B−V and spectral type each have one ranking function, and
@@ -1194,6 +1192,29 @@ HR or GJ on different stars of a system, rank the evidence, highest first:
 Measure a rule's **premise**, not just its acceptance afterwards. A stated rule
 in this space routinely rests on a claim a second witness refutes, and the
 measurement is cheaper than the implementation plus the revert.
+
+**A limit comes from measurement errors or odds, never from a number fitted to
+today's data.** This holds for every limit that decides anything in the
+catalogue, not only identifier rules. A cut-off chosen because it fits — 2″,
+50 mas/yr, 3 or 10 times the error read off the current distribution — is a
+fudge factor: it is picked at one point in time and stops being right when the
+distribution changes, which a scientific product cannot accept. Use instead,
+in this order:
+
+1. **No limit.** The measurements decide between the candidates: the nearer of
+   two, each distance weighed by its own errors.
+2. **The odds of the match against chance**, with the scatter recomputed from
+   the data by a test. Such odds may carry an accepted error rate, which states
+   how often being wrong is accepted. Measure how often the match is wrong at
+   each candidate rate, and every other input the odds assume, then propose a
+   rate to the owner with that evidence; never assume one. A test of whether
+   two measurements agree belongs here too: a multiple of their combined error
+   is allowed only as a stated rate of wrongly calling a true match different,
+   measured on real data and proposed the same way.
+3. **A limit derived from a physical or instrumental fact**, citing the fact.
+
+A question to the owner never offers a fitted cut-off as an option. Where none
+of the three is known to work, say so and propose a design session.
 
 **Ask what the RECORD is, not what one of its designations names.** A record is
 its Gaia binding — the id the manifest justified and `readStars` builds from —

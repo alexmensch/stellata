@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { walkFiles } from './walk-files';
-import { importSpecifiers, isShippedSource } from './import-specifiers';
-import { BROWSER_TREES, treeRoots } from '../scripts/util/source-trees';
+import { importSpecifiers, isRelativeSpecifier, isShippedSource, resolveImportTarget } from './import-specifiers';
+import { BROWSER_TREES, INTERFACE_ENTRIES, treeRoots } from '../scripts/util/source-trees';
 
 const ROOT = resolve(__dirname, '..');
 
@@ -24,6 +24,20 @@ function violationsInSource(src: string): string[] {
   return out;
 }
 
+/** Every repo module the entry loads at run time, itself included. */
+function runtimeClosure(entry: string): string[] {
+  const reached = new Set([entry]);
+  for (const module of reached) {
+    if (!module.endsWith('.ts')) continue;
+    for (const { spec, typeOnly } of importSpecifiers(readFileSync(join(ROOT, module), 'utf8'))) {
+      if (typeOnly || !isRelativeSpecifier(spec)) continue;
+      const target = resolveImportTarget(ROOT, module, spec);
+      reached.add(/\.(ts|json)$/.test(target) ? target : `${target}.ts`);
+    }
+  }
+  return [...reached];
+}
+
 describe('node import boundary', () => {
   it('no module in a browser tree reaches node: or a fixture', () => {
     const offenders: string[] = [];
@@ -34,6 +48,13 @@ describe('node import boundary', () => {
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it('nothing the catalogue interface\'s declarations load reaches node:, and its reader does', () => {
+    const offenders = (entry: string) => runtimeClosure(entry)
+      .flatMap((p) => violationsInSource(readFileSync(join(ROOT, p), 'utf8')).map((v) => `${p}: ${v}`));
+    expect(offenders(INTERFACE_ENTRIES.declarations)).toEqual([]);
+    expect(offenders(INTERFACE_ENTRIES.reader)).toContain('src/catalogue-interface/store/open-tables.ts: value import of node:sqlite');
   });
 
   // The boundary is only worth anything while something actually sits on the

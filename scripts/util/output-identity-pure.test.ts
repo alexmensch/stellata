@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { StageHeader } from '../catalog/lineage/baseline/lineage-header-pure';
 import {
-  comparableHeaderText, diffOutputHashes, formatDifference, isIdentical, withComparableHeaders,
+  comparableHeaderText, diffOutputHashes, formatDifference, isIdentical, withComparableHashes,
 } from './output-identity-pure';
 
 const header: StageHeader = {
@@ -35,23 +35,18 @@ describe('comparableHeaderText', () => {
   });
 });
 
-describe('withComparableHeaders', () => {
-  const headers = new Set(['build/lineage/naming.header.json', 'build/lineage/absent.header.json']);
-  const read = (path: string) => {
-    if (path !== 'build/lineage/naming.header.json') throw new Error(`read ${path}`);
-    return JSON.stringify(header);
-  };
-  const hashed = withComparableHeaders(
-    { 'build/lineage/naming.header.json': 'raw', 'build/lineage/absent.header.json': null, 'public/x.bin': 'x' },
-    headers, read, (text) => `h(${text})`,
+describe('withComparableHashes', () => {
+  const hashed = withComparableHashes(
+    { 'build/a.header.json': 'raw', 'build/absent.header.json': null, 'public/x.bin': 'x' },
+    new Map(['build/a.header.json', 'build/absent.header.json'].map((p) => [p, (path) => `comparable(${path})`])),
   );
 
-  it('hashes a present stage header by its comparable text', () => {
-    expect(hashed['build/lineage/naming.header.json']).toBe(`h(${comparableHeaderText(header)})`);
+  it('hashes a present output by its own comparison', () => {
+    expect(hashed['build/a.header.json']).toBe('comparable(build/a.header.json)');
   });
 
-  it('passes an absent header and any other output through unread', () => {
-    expect(hashed['build/lineage/absent.header.json']).toBe(null);
+  it('passes an absent one and any other output through unread', () => {
+    expect(hashed['build/absent.header.json']).toBe(null);
     expect(hashed['public/x.bin']).toBe('x');
   });
 });

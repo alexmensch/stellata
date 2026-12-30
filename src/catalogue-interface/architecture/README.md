@@ -182,9 +182,10 @@ Rules:
 - **A derived value names its vantage and its epoch.** A value as seen from
   Sol at the reference epoch says so in its column; a value the viewer
   recomputes per frame is stored vantage-free.
-- **Adding a kind** is the SID recipe
+- **Adding a kind** is the SID recipe, a detail-table declaration among its
+  steps,
   ([Adding a future object type](/docs/sid.md#10-adding-a-future-object-type--the-recipe))
-  plus one detail-table declaration plus one generator module.
+  plus one generator module.
 
 The interface's version is `major.minor`. It moves when the declared
 schema's hash moves, and a test fails the build otherwise. A new column or a

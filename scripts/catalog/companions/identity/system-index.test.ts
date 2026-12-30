@@ -5,7 +5,7 @@ import { parseStage6Offset } from '../placement/anchor-offset-pure';
 import { SystemIndex } from './system-index';
 
 describe('SystemIndex', () => {
-  const primary = makeStar({ gaiaSourceId: '100', hip: 32349, printedName: 'Sirius', x: 2.6 });
+  const primary = makeStar({ gaiaSourceId: '100', hip: 32349, x: 2.6 });
   const secondary = makeStar({ gaiaSourceId: '200', x: 2.6 });
 
   it('matches a cursor primary on HIP even with an unmatched Gaia source', () => {

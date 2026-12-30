@@ -15,7 +15,8 @@ its documentation-deprecated alias (DEP0210, v26.11.0), and bundles SQLite
 candidate, since v25.7.0, and unflagged since v23.4.0 (the v26.13.0 API
 docs). It needs no dependency and no native addon built per Node major,
 which `better-sqlite3` does; both drive the same SQLite library, so the file
-format is the library's, not the binding's.
+format is the library's, not the binding's. `@types/node` 26.6 declares
+`DatabaseSync` alone, so the code imports that name.
 
 ### Physical layout
 

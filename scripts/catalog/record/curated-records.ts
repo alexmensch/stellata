@@ -8,7 +8,7 @@ import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-
 import { sameEpoch } from '../measured-position/measured-position-pure';
 import { type DirectionSolution } from '../distance/direction-cascade';
 import type { OriginPlacement } from '../distance/parallax/parallax-cascade';
-import type { ManifestRecord } from '../membership/membership-manifest-tsv';
+import { isSolRecord, type ManifestRecord } from '../membership/membership-manifest-tsv';
 import { curatedSpectralValue, type SpectralValue } from '../spectral/spectral-resolve';
 
 export interface CuratedRecord {
@@ -34,4 +34,4 @@ const SOL: CuratedRecord = {
   spectral: curatedSpectralValue('G2V', (m) => { throw new Error(`Sol: ${m}`); }),
 };
 
-export const CURATED_RECORDS: CuratedRecords = (row) => (row.isSol ? SOL : null);
+export const CURATED_RECORDS: CuratedRecords = (row) => (isSolRecord(row) ? SOL : null);

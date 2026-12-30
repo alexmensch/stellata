@@ -2,24 +2,16 @@ import { describe, expect, it } from 'vitest';
 
 import {
   SPINE_COLUMNS,
-  SPINE_PRINTED_COLUMNS,
-  buildSpineRow,
   spineCounts,
   spineDesignations,
-  type SpinePrintedCells,
   type SpineRow,
 } from './inherited-spine-pure';
 import { INHERITED_SPINE } from './inherited-spine-tsv';
-import { makeStar } from '../parse/star-fixture';
 
-function printed(overrides: Partial<SpinePrintedCells> = {}): SpinePrintedCells {
-  const cells = {} as SpinePrintedCells;
-  for (const column of SPINE_PRINTED_COLUMNS) cells[column] = '';
-  return { ...cells, ...overrides };
-}
+const BLANK = Object.fromEntries(SPINE_COLUMNS.map((c) => [c, ''])) as SpineRow;
 
 function row(overrides: Partial<SpineRow> = {}): SpineRow {
-  return { ...buildSpineRow(makeStar(), printed()), ...overrides };
+  return { ...BLANK, ...overrides };
 }
 
 describe('spine column layout', () => {
@@ -30,31 +22,6 @@ describe('spine column layout', () => {
       'pm_ra', 'pm_dec',
       'pos_src', 'dist_src', 'mag_src', 'rv_src', 'pm_src', 'spect_src',
     ]);
-  });
-
-  it('sources identifiers from the record and everything else from the CSV', () => {
-    expect(SPINE_PRINTED_COLUMNS).not.toContain('hip');
-    expect(SPINE_PRINTED_COLUMNS).toContain('tyc');
-  });
-});
-
-describe('buildSpineRow', () => {
-  it('takes identifiers from the resolved record, printed cells verbatim', () => {
-    const built = buildSpineRow(
-      makeStar({ hip: 32349, hd: 48915, gaiaSourceId: '2947050466531873024' }),
-      printed({ tyc: '5949-2777-1', mag: '-1.44', spect: 'A0m...' }),
-    );
-    expect(built.hip).toBe('32349');
-    expect(built.hd).toBe('48915');
-    expect(built.gaia_source_id).toBe('2947050466531873024');
-    expect(built.tyc).toBe('5949-2777-1');
-    expect(built.spect).toBe('A0m...');
-  });
-
-  it('writes an absent identifier as an empty cell', () => {
-    const built = buildSpineRow(makeStar(), printed());
-    expect(built.hip).toBe('');
-    expect(built.gaia_source_id).toBe('');
   });
 });
 

@@ -71,6 +71,7 @@ import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import {
+  isSolRecord,
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
   type ManifestRecord,
@@ -306,11 +307,15 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // merge-derivation/README.md#disposing-a-queued-pair
   it('puts HIP 84405 on 36 Oph B, and leaves A its own names', () => {
     expect(manifest.filter((r) => r.tyc === '6820-326-1' || r.tyc === '6820-326-2')
-      .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl, r.proper])
+      .map((r) => [r.tyc, r.hip, r.hd, r.hr, r.gl])
       .sort(([a], [b]) => compareCodeUnits(String(a), String(b)))).toEqual([
-      ['6820-326-1', null, 155886, 6402, 'Gl 663A', 'Guniibuu'],
-      ['6820-326-2', 84405, 155885, 6401, null, null],
+      ['6820-326-1', null, 155886, 6402, 'Gl 663A'],
+      ['6820-326-2', 84405, 155885, 6401, null],
     ]);
+  });
+
+  it('marks one row the Sun, on no identifier', () => {
+    expect(manifest.filter(isSolRecord).map(manifestDesignations)).toEqual([['sol:sun']]);
   });
 
   it('matches the pinned row counts', () => {

@@ -98,8 +98,8 @@ and `encodeCatalog` sets the bit from its union.
 
 `Finalised` is the sorted records with each one's SID and display name, built
 only by `finalise`, which throws unless the three pair one-for-one, and is
-what `encodeCatalog` and `buildSearchIndex` take; a record carries only its
-printed name (`printedName`), so no reader can take the one for the other.
+what `encodeCatalog` and `buildSearchIndex` take. A record itself carries no
+display name.
 
 ## Field groups
 
@@ -132,7 +132,7 @@ tests call both to build fixtures.
 A record no source table states — Sol, today — is one `CuratedRecord`: its
 placement, V, direction solution and spectral type, each the value one
 cascade's `curated` tier answers with. `CURATED_RECORDS` maps a manifest row
-to its record on `ManifestRecord.isSol`, the one owner of that identity;
+to its record on `isSolRecord` (the manifest's `term` is `sol`), the one owner of that identity;
 `loadReadStarsInputs` hands it to `readStars` as `curatedRecords`, and the
 walk passes each field to its cascade (`../parse/README.md#per-row-pipeline`).
 No cascade knows which record it is curating.

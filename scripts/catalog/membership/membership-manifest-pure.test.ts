@@ -35,6 +35,7 @@ import { DiffersDispositions } from './merge-derivation/differs-dispositions-pur
 import { PAIR_REVIEW } from './pair-review-tsv';
 import { derivedOnlyDivergences, pairLinksFrom, shippedHolders, type MergeDivergence, type UnwitnessedPosition } from './merge-derivation/merge-derivation-pure';
 import {
+  isSolRecord,
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
   manifestRecord,
@@ -53,7 +54,6 @@ import {
 } from './membership-lineage-pure';
 import { SEEDED_BRANCH, seededCodeCheck } from '../lineage/count-block-fixture';
 import { foldStageLines } from '../lineage/lineage-row-pure';
-import { SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import { BINDING_SOURCES } from './binding/binding-derivation-pure';
 import { LABEL_FIELDS } from '../classic-ids/label-merge/label-merge-pure';
 import { fold } from '../../util/counts/tally-pure';
@@ -642,8 +642,8 @@ describe('buildMembership — the spine side', () => {
       .toEqual(['flam:1:added', 'hr:1:added']);
   });
 
-  it('puts Sol first, on its proper name alone', () => {
-    expect(result.rows[0]).toMatchObject({ proper: 'Sol', binding: 'none', routes: 'proper:sol' });
+  it('puts Sol first, on its own term alone', () => {
+    expect(result.rows[0]).toMatchObject({ term: 'sol', binding: 'none', routes: '' });
     expect(manifestDesignations(result.rows[0])).toEqual(['sol:sun']);
   });
 });
@@ -1197,7 +1197,7 @@ describe('matchSpineToManifest', () => {
   // record onto its sibling and HD 7 the other way, as the overlay does for
   // resolved pairs whose components AT-HYG had crossed.
   const manifest = [
-    manifestRow({ proper: 'Sol' }),
+    manifestRow({ term: 'sol' }),
     manifestRow({ hip: '10', hd: '100001', gaia_source_id: '111' }),
     manifestRow({ hip: '12', hd: '7', gaia_source_id: '222' }),
     manifestRow({ gl: 'GJ 9140', gaia_source_id: '333' }),
@@ -1280,7 +1280,7 @@ describe('membership lineage — per-row facts', () => {
   it('writes ships-none for exactly the spine rows that ship no source, and the V <= 3 split for Sol', () => {
     const unbound = result.rows.filter((r) => r.originKey.startsWith('spine:') && r.gaiaSourceId === null).map((r) => r.originKey);
     expect(rowsOf(result, 'binding.ships-none').map((r) => r.key).sort()).toEqual(unbound.sort());
-    const sol = result.rows.find((r) => r.proper === SOL_PROPER_NAME)!;
+    const sol = result.rows.find(isSolRecord)!;
     expect(rowsOf(result, 'overlay.bright.no-entry').map((r) => r.key)).toEqual([sol.originKey]);
     expect(rowsOf(result, 'overlay.bright.entry')).toEqual([]);
     expect(codes(result)['binding.ungateable']).toBe(2);
@@ -1309,14 +1309,6 @@ describe('membership lineage — per-row facts', () => {
       evidence: gateEvidence(tables, new Map([['6062', 5.1], ['777', 14.0]]), printedHipTable([[60, 5.0]]), new Set(['888', '6060', '777', '6061', '6062'])),
     });
     expect(rowsOf(nullG, 'binding.weighed-null-g').map((r) => paramsOf(r).source_id)).toEqual(['6061']);
-  });
-
-  it('writes an unattested row carrying the value of a proper name no primary publishes', () => {
-    const named = buildMembership({
-      ...withTables({ ...tables, hipI239: new Set([...tables.hipI239, 70]) }),
-      spine: [...spine, spineRow({ tyc: '7-7-1', hip: '70', proper: 'Nonesuch' })],
-    });
-    expect(rowsOf(named, 'unattested.proper').map((r) => paramsOf(r).value)).toEqual(['Nonesuch']);
   });
 
   it('codes a disposition on a row the derivation settled as settled, not queued', () => {

@@ -50,7 +50,6 @@ function primariesFirst(groups: ReadonlyMap<string, PairCursor>): Map<string, Pa
 export class SystemIndex {
   readonly groups: ReadonlyMap<string, PairCursor>;
   private readonly held: HeldRecords;
-  private readonly byProper = new Map<string, number>();
   private readonly rootAnchors = new Map<string, SystemAnchor>();
   private readonly measuredFrames = new Map<string, FrameStar>();
   private readonly componentPlaces = new Map<ComponentKey, ProjectionAnchor>();
@@ -58,9 +57,6 @@ export class SystemIndex {
 
   constructor(rows: readonly MultiplesTsvRow[], stars: readonly NamedStar[]) {
     this.held = new HeldRecords(stars);
-    stars.forEach(({ printedName }, i) => {
-      if (printedName && !this.byProper.has(printedName)) this.byProper.set(printedName, i);
-    });
     const groups = new Map<string, PairCursor>();
     for (const r of rows) {
       let cursor = groups.get(r.systemId);
@@ -112,10 +108,6 @@ export class SystemIndex {
 
   existingOnHip(hip: number): number | undefined {
     return this.held.onHip(hip);
-  }
-
-  existingOnProper(name: string): number | undefined {
-    return this.byProper.get(name);
   }
 
   findOwn(row: MultiplesTsvRow): OwnRecord | null {
