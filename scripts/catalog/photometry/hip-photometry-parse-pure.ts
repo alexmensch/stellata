@@ -23,12 +23,7 @@ export type PrintedHipValue = CitedValue<number>;
  *  so a pair-shaped entry would hand every V consumer a nullable field to
  *  re-check. */
 export interface HipPhotometryTables {
-  /** HIP → printed Johnson V. Three consumers need the same value: the V
-   *  cascade's bright tier, the classic-ID overlay's binding gate — where a
-   *  saturated star's mis-bound source has a G well below the star's
-   *  catalogued V — and the astrometry request, which narrows the gate's
-   *  candidates by it. All key it by HIP rather than through a driver row,
-   *  which is what lets it outlive AT-HYG. */
+  /** HIP → printed Johnson V. */
   vmag: Map<number, PrintedHipValue>;
   /** HIP → printed Johnson B−V, the ci cascade's tier below the synthetic
    *  photometry. */
