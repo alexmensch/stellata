@@ -2,7 +2,7 @@
 
 import type { Check } from '../../util/emit-artifacts';
 import type { Ask, Phase } from '../pull/pull';
-import { SIMBAD_BATCH_SIZE } from '../pull/tap-pure';
+import { SIMBAD_OID_BATCH_SIZE } from '../pull/tap-pure';
 import {
   GAIA_RELEASES, OID, compose, fluxColumns, likePattern, parseIdent,
   type BasicColumn, type FluxBand, type Namespace, type ParsedIdent,
@@ -31,7 +31,7 @@ export interface PhaseSpec {
   readonly fluxes?: readonly FluxBand[];
 }
 
-const byOid = (rowsPerId: number) => ({ kind: 'request', key: 'oidref', batchSize: SIMBAD_BATCH_SIZE, rowsPerId }) as const;
+const byOid = (rowsPerId: number) => ({ kind: 'request', key: 'oidref', batchSize: SIMBAD_OID_BATCH_SIZE, rowsPerId }) as const;
 
 /** An ident phase with the namespaces it asks, so a fetcher reads replies under exactly those. */
 export interface IdentPhase extends Phase {
@@ -62,7 +62,7 @@ export function simbadPhases(spec: PhaseSpec): SimbadPhases {
     basic: {
       from: 'basic',
       columns: [{ name: first.column }, ...rest.map((c) => ({ name: c.column }))],
-      scope: { kind: 'request', key: 'oid', batchSize: SIMBAD_BATCH_SIZE, rowsPerId: 1 },
+      scope: { kind: 'request', key: 'oid', batchSize: SIMBAD_OID_BATCH_SIZE, rowsPerId: 1 },
     },
     idents: identPhase(spec.idents),
     releases: identPhase(GAIA_RELEASES),
