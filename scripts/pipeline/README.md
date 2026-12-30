@@ -192,7 +192,9 @@ generated from ([Reason codes](../catalog/lineage/reason-codes/README.md#the-rul
 `tests/tree-only-outputs.test.ts` holds it: no module in the import closure
 of a TypeScript step (build, pull or bake) or hand-run writer whose outputs
 git tracks reads `releaseAt()` or today's date. A step times itself with
-`../util/stopwatch.ts`. Its `EXCEPTIONS` are three: a perf record, which
+`../util/stopwatch.ts`; a pull reads the wait a service asks for through
+`../util/retry-after.ts`, which hands out a duration and never a date, so the
+guard passes its clock read by name. Its `EXCEPTIONS` are three: a perf record, which
 describes a run made on that version, that day; a SID event's date; and the
 day a pull took its outside data (`source.retrievedUtc`, both `fetch:*`).
 

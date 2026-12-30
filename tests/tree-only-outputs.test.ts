@@ -20,6 +20,9 @@ type Read = 'release version' | 'date';
 
 const VERSION_MODULE = 'scripts/util/release-version.ts';
 
+/** The clock read that becomes a wait: it hands out a duration, so no date leaves it. */
+const WAIT_MODULE = 'scripts/util/retry-after.ts';
+
 const PERF = 'scripts/perf/';
 
 /** `importer` is the module that reads: the one naming the clock, or the one importing the version module. */
@@ -43,6 +46,7 @@ function namesClock(text: string): boolean {
 
 const clockModules = new Map<string, boolean>();
 function isClockModule(module: string): boolean {
+  if (module === WAIT_MODULE) return false;
   let named = clockModules.get(module);
   if (named === undefined) {
     named = /\.m?ts$/.test(module) && namesClock(readFileSync(resolve(REPO_ROOT, module), 'utf8'));
@@ -108,6 +112,10 @@ describe('a step that writes a committed file', () => {
 });
 
 describe('namesClock', () => {
+  it('sees the wait module\'s read, which the guard passes by name', () => {
+    expect(namesClock(readFileSync(resolve(REPO_ROOT, WAIT_MODULE), 'utf8'))).toBe(true);
+  });
+
   it('sees each way to read the clock', () => {
     for (const text of ['new Date()', 'new Date', 'Date()', 'Date.now()', 'const now = Date.now;']) expect(namesClock(text), text).toBe(true);
   });
