@@ -27,7 +27,8 @@ ledger.tsv              sid → canonical_key → kind → first_seen.
                         -lg ledgers are small and regular git.
 events.tsv              sid → date → event (mint | retire | reinstate |
                         merge) → code → params → successor →
-                        build_version. Append-only; written by
+                        build_version, empty on every row allocation
+                        now writes. Append-only; written by
                         allocation alone. Retired sids are never reused;
                         a reinstate cancels one retire or merge
                         (/docs/sid.md#43-ledger--datasidledgertsv counting semantics), so a

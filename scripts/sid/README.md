@@ -279,9 +279,9 @@ Allocation is the sole writer of each partition's events file, apart from the
 one-time migration of the legacy retirement files
 ([Committed ledgers become views](/scripts/catalog/lineage/README.md#committed-ledgers-become-views)) — `sid`, date, event
 (`mint`|`retire`|`reinstate`|`merge`), code, params (`{"key": <origin>}`,
-the decision's or the admitted record's), successor, build version —
-append-only and guarded like the ledger. Events follow from the declared
-effect of the upstream code:
+the decision's or the admitted record's), successor, and a
+build version only older rows state — append-only and guarded like the
+ledger. Events follow from the declared effect of the upstream code:
 
 | Cause | Event |
 |---|---|

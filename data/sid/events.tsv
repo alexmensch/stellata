@@ -10490,20 +10490,20 @@ sid	date	event	code	params	successor	build_version
 988626	2026-12-29	mint	membership.admit.magnitude.runner-up	{"key":"gaia-dr3:6086002094759753856"}		7.5.2
 988627	2026-12-29	mint	membership.admit.hip-omitted.position-named	{"key":"i239:89044"}		7.5.2
 325326	2026-12-29	reinstate	promotion.minted.keyed	{"key":"multiples:20501+2923-AB/B"}		7.5.2
-214845	2026-12-29	merge	allocation.merged.same-class	{"key":"spine:51974"}	138899	7.5.5
-311052	2026-12-29	merge	allocation.merged.same-class	{"key":"spine:284595"}	269525	7.5.5
-328947	2026-12-29	merge	promotion.adopted.own-id	{"key":"multiples:06555+3010-AB/B"}	394928	7.5.5
-988628	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:13446+5142-Aa,Ab/Ab"}		7.5.5
-988629	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:13446+5142-AB/B"}		7.5.5
-988630	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:05078+1759-AB/B"}		7.5.5
-988631	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:07364+0705-AB/B"}		7.5.5
-988632	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:22385-1519-AB/B"}		7.5.5
-988633	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:23597-4405-AB/B"}		7.5.5
-988634	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:05333+4449-AB/B"}		7.5.5
-988635	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:00089+2050-AB/B"}		7.5.5
-988636	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:17077+0722-AB/B"}		7.5.5
-988637	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:21420+2741-Aa,Ab/Ab"}		7.5.5
-988638	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:01114+1526-AB/B"}		7.5.5
-988639	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:03434-0934-AB/B"}		7.5.5
-988640	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:15021+7528-Ea,Eb/Eb"}		7.5.5
-988641	2026-12-29	mint	promotion.minted.synthetic	{"key":"multiples:05078+1759-Aa,Ab/Ab"}		7.5.5
+214845	2026-12-30	merge	allocation.merged.same-class	{"key":"spine:51974"}	138899	
+311052	2026-12-30	merge	allocation.merged.same-class	{"key":"spine:284595"}	269525	
+328947	2026-12-30	merge	promotion.adopted.own-id	{"key":"multiples:06555+3010-AB/B"}	394928	
+988628	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:13446+5142-Aa,Ab/Ab"}		
+988629	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:13446+5142-AB/B"}		
+988630	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:05078+1759-AB/B"}		
+988631	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:07364+0705-AB/B"}		
+988632	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:22385-1519-AB/B"}		
+988633	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:23597-4405-AB/B"}		
+988634	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:05333+4449-AB/B"}		
+988635	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:00089+2050-AB/B"}		
+988636	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17077+0722-AB/B"}		
+988637	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:21420+2741-Aa,Ab/Ab"}		
+988638	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:01114+1526-AB/B"}		
+988639	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:03434-0934-AB/B"}		
+988640	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:15021+7528-Ea,Eb/Eb"}		
+988641	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:05078+1759-Aa,Ab/Ab"}		

@@ -6,8 +6,9 @@ import {
   type LineageLine, type LineageParams, type LineageRow,
 } from '../../catalog/lineage/lineage-row-pure';
 import {
-  kebab, outcomeCode, refusalCode, RETIRED, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
+  kebab, outcomeCode, refusalCode, retired, stageCodes, taggedCodes, withParams, type CodeDeclaration, type Kebab,
 } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
 import { NO_EXCEPTIONS, lineageInvariant, namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { hipDesignation } from '../../sid/sid-pure';
@@ -46,12 +47,36 @@ const GATE_DESCRIPTIONS: Record<Stage2Gate, string> = {
 
 /** Stage 2's per-route sibling gates, replaced by the star-to-letter assignment. */
 const RETIRED_GATES = {
-  'refused.manifest-hip-sibling-claimed': 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
-  'refused.ccdm-sibling-owned': 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
-  'refused.position-match-sibling-claimed': 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
-  'refused.hip-of-disjoint-star': 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
-  'refused.hip-manifest-elsewhere': 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
-  'refused.position-match-primary-source': 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+  'refused.manifest-hip-sibling-claimed': {
+    added: '2026-12-01',
+    retired: '2026-12-25',
+    description: 'A manifest HIP route refused: SIMBAD\'s WDS cross-IDs give the manifest\'s source for the HIP to a hierarchy-disjoint letter of the system.',
+  },
+  'refused.ccdm-sibling-owned': {
+    added: '2026-11-16',
+    retired: '2026-12-25',
+    description: 'A CCDM sibling HIP refused: another hierarchy-disjoint, non-partner letter of the system owns it, by geometry or by binding.',
+  },
+  'refused.position-match-sibling-claimed': {
+    added: '2026-12-01',
+    retired: '2026-12-25',
+    description: 'A manifest position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.',
+  },
+  'refused.hip-of-disjoint-star': {
+    added: '2026-12-01',
+    retired: '2026-12-25',
+    description: 'A HIP refused after the audit: the component holds a Gaia source of its own, a hierarchy-disjoint letter of the system holds the HIP\'s source, and neither ORB6 nor SIMBAD (giving it to that letter line alone) names the HIP on the component\'s letter, its parent or a sub-letter.',
+  },
+  'refused.hip-manifest-elsewhere': {
+    added: '2026-12-01',
+    retired: '2026-12-25',
+    description: 'A HIP refused after the audit: the CCDM route bound the component through Gaia\'s HIP cross-walk, while the membership manifest binds the HIP to a different source another component of the system holds.',
+  },
+  'refused.position-match-primary-source': {
+    added: '2026-12-01',
+    retired: '2026-12-25',
+    description: 'A manifest position match refused: the component is the secondary of a pair wider than the 2″ match tolerance, and the matched star carries the Gaia source its pair primary already holds.',
+  },
 } as const;
 
 const SHAPE_TEXT: Record<BindingShape, string> = {
@@ -73,10 +98,16 @@ const PART_TEXT: Record<VerdictPart, string> = {
   skipped: 'this component keeps its source unchanged.',
 };
 
-type AuditBranch = `audit.${Kebab<BindingShape>}.${Kebab<BindingVerdictKind>}.${VerdictPart}`;
+type VerdictsOf<S extends BindingShape> = (typeof VERDICT_PARTS)[S];
+type AuditBranch = {
+  [S in BindingShape]: {
+    [V in keyof VerdictsOf<S> & BindingVerdictKind]: VerdictsOf<S>[V] extends readonly (infer P extends VerdictPart)[]
+      ? `audit.${Kebab<S>}.${Kebab<V>}.${P}` : never;
+  }[keyof VerdictsOf<S> & BindingVerdictKind];
+}[BindingShape];
 
 function auditBranch(shape: BindingShape, verdict: BindingVerdictKind, part: VerdictPart): AuditBranch {
-  return `audit.${kebab(shape)}.${kebab(verdict)}.${part}`;
+  return `audit.${kebab(shape)}.${kebab(verdict)}.${part}` as AuditBranch;
 }
 
 interface AuditCode {
@@ -91,47 +122,69 @@ const AUDIT_CODES: ReadonlyMap<AuditBranch, AuditCode> = new Map(BINDING_SHAPES.
   ));
 }));
 
+const AUDIT_ADDED: Readonly<Record<AuditBranch, IsoDate>> = {
+  'audit.letter-sources.assigned.refused': '2026-12-25', 'audit.letter-sources.assigned.won': '2026-12-25',
+  'audit.letter-sources.geometric.refused': '2026-11-16', 'audit.letter-sources.geometric.won': '2026-11-16',
+  'audit.letter-sources.skipped-no-reference.skipped': '2026-11-16', 'audit.letter-sources.skipped-photocentre-blend.skipped': '2026-11-16',
+  'audit.letter-sources.unbound-ambiguous.refused': '2026-11-16', 'audit.source-letters.geometric.refused': '2026-11-16',
+  'audit.source-letters.geometric.won': '2026-11-16', 'audit.source-letters.skipped-no-reference.skipped': '2026-11-16',
+  'audit.source-letters.skipped-photocentre-blend.skipped': '2026-11-16', 'audit.source-letters.unbound-ambiguous.refused': '2026-11-16',
+};
+
 function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   const { shape, verdict } = AUDIT_CODES.get(branch)!;
   const part = branch.slice(branch.lastIndexOf('.') + 1) as VerdictPart;
   const description = `${SHAPE_TEXT[shape]}, ${VERDICT_TEXT[verdict]}; ${PART_TEXT[part]}`;
-  const code = part === 'refused' ? refusalCode(description) : outcomeCode(description);
+  const added = AUDIT_ADDED[branch];
+  const code = part === 'refused' ? refusalCode(added, description) : outcomeCode(added, description);
   return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
+/** Every tier but the one whose code declares params. */
+const PLAIN_TIERS = RESOLVE_VIA.filter((via) => via !== 'position_reassigned');
+
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
-  ...taggedCodes('tier.', RESOLVE_VIA, (tier) => outcomeCode(TIER_DESCRIPTIONS[tier])),
-  'tier.position-reassigned': withParams(outcomeCode(TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
-  'refused.orb6-hip-off-coord': refusalCode(GATE_DESCRIPTIONS.orb6_hip_off_coord),
-  'refused.star-of-other-letter': withParams(refusalCode(GATE_DESCRIPTIONS.star_of_other_letter), {
+  ...taggedCodes('tier.', PLAIN_TIERS, {
+    orb6_hip: '2026-11-16', manifest_hip: '2026-12-01', simbad_xid: '2026-11-16', ccdm_hip: '2026-11-16', position_pm: '2026-12-01',
+    position_nopm: '2026-12-01', unresolved: '2026-11-16',
+  }, (added, tier) => outcomeCode(added, TIER_DESCRIPTIONS[tier])),
+  'tier.position-reassigned': withParams(outcomeCode('2026-12-25', TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
+  'refused.orb6-hip-off-coord': refusalCode('2026-11-16', GATE_DESCRIPTIONS.orb6_hip_off_coord),
+  'refused.star-of-other-letter': withParams(refusalCode('2026-12-25', GATE_DESCRIPTIONS.star_of_other_letter), {
     gaia: optional(textParam()), hip: optional(textParam()), owner: textParam(), rank: enumParam(OWNER_RANKS),
     route: textParam(),
   }),
   'hip.hipparcos-letter-unconfirmed': withParams(outcomeCode(
+    '2026-12-25',
     'The component\'s HIP is Hipparcos\'s reference component as its CCDM letter printed it: no position or Hipparcos separation and angle translated that letter into WDS\'s.',
   ), { hip: textParam(), letter: textParam() }),
   'copy.donor-holds-another': withParams(outcomeCode(
+    '2026-12-25',
     'The component\'s Gaia source was bound as a copy of the star of a letter that holds a different source: two stars under one blend group, so the source is the component\'s own.',
   ), { gaia: textParam() }),
   'position.held-where-measured': withParams(outcomeCode(
+    '2026-12-30',
     'No catalogue states a proper motion for the component\'s Gaia source, so every Stage 2 step that weighed its position read it where Gaia measured it, 16 years from the WDS epoch.',
   ), { gaia: textParam() }),
   'simbad.displaced': withParams(outcomeCode(
+    '2026-12-25',
     'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps: its source is bound to a component all the same, and it has no row of its own.',
   ), { gaia: optional(textParam()), hip: optional(textParam()) }),
   'simbad.unheld': withParams(outcomeCode(
+    '2026-12-25',
     'A SIMBAD component object whose Gaia source no component of the system binds, though its letter is on a pair row or another SIMBAD object keeps it.',
   ), { gaia: textParam(), hip: optional(textParam()) }),
-  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d, RETIRED)])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
+  ...Object.fromEntries(Object.entries(RETIRED_GATES).map(([b, d]) => [b, refusalCode(d.added, d.description, retired(d.retired))])) as Record<keyof typeof RETIRED_GATES, CodeDeclaration>,
   'refused.hip-not-hipparcos-reference': withParams(refusalCode(
+    '2026-12-13',
     'A HIP refused after the audit: Hipparcos\'s own record names another letter as the component its astrometry refers to, Gaia\'s HIP cross-match lands on that letter\'s source within 0.1″, and no other letter holds the source; the HIP and its HD move to the letter holding it.',
-    RETIRED,
+    retired('2026-12-25'),
   ), { hip: textParam() }),
   ...Object.fromEntries([...AUDIT_CODES.keys()].map((b) => [b, auditDeclaration(b)])) as Record<AuditBranch, CodeDeclaration>,
-  'audit.source-letters.identity-refuted.won': outcomeCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', RETIRED),
-  'audit.source-letters.identity-refuted.refused': refusalCode('One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', RETIRED),
-  'tier.athyg-gaia-native': outcomeCode('The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', RETIRED),
-  'refused.athyg-match-sibling-claimed': refusalCode('An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', RETIRED),
+  'audit.source-letters.identity-refuted.won': outcomeCode('2026-11-16', 'One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component keeps its source.', 'none', retired('2026-12-25')),
+  'audit.source-letters.identity-refuted.refused': refusalCode('2026-11-16', 'One Gaia source bound to hierarchy-disjoint letters, settled by SIMBAD\'s per-component cross-IDs; this component\'s binding to the source is refused.', retired('2026-12-25')),
+  'tier.athyg-gaia-native': outcomeCode('2026-11-16', 'The component\'s Gaia source is an AT-HYG row\'s own gaia cell, reached through a HIP or a position match.', 'none', retired('2026-12-01')),
+  'refused.athyg-match-sibling-claimed': refusalCode('2026-11-16', 'An AT-HYG position match refused: another hierarchy-disjoint, non-partner letter of the system already binds its HIP.', retired('2026-12-01')),
 });
 
 function tierBranch(via: BoundTier): `tier.${Kebab<BoundTier>}` {

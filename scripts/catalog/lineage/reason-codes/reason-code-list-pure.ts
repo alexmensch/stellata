@@ -2,6 +2,7 @@
 
 import type { CodeEffect, StageCodes } from './reason-codes-pure';
 import { sortUtf8, type LineageRole } from '../lineage-row-pure';
+import type { IsoDate } from '../../../util/iso-date-pure';
 
 export const CODE_STATUSES = ['live', 'retired', 'historical'] as const;
 export type CodeStatusName = (typeof CODE_STATUSES)[number];
@@ -12,19 +13,13 @@ export interface ReasonCodeEntry {
   readonly effect: CodeEffect;
   readonly role: LineageRole;
   readonly status: CodeStatusName;
-  /** The version that retired it; empty unless retired. */
-  readonly retiredIn: string;
-  readonly firstVersion: string;
+  readonly added: IsoDate;
+  /** Null unless retired. */
+  readonly retired: IsoDate | null;
   readonly description: string;
 }
 
-
-/** `version` is called only for what `shipped` (the merge-base list) does not state: a code it lacks, or one it holds live
- *  and the tree retires. see README.md#the-rules */
-export function reasonCodeList(
-  stages: readonly StageCodes<string>[], shipped: readonly Pick<ListedCode, 'code' | 'firstVersion' | 'retiredIn'>[], version: () => string,
-): ReasonCodeEntry[] {
-  const listed = new Map(shipped.map((e) => [e.code, e]));
+export function reasonCodeList(stages: readonly StageCodes<string>[]): ReasonCodeEntry[] {
   const entries: ReasonCodeEntry[] = [];
   const seen = new Set<string>();
   for (const stage of stages) {
@@ -38,8 +33,8 @@ export function reasonCodeList(
         effect: d.effect,
         role: d.role,
         status: d.status.kind,
-        retiredIn: d.status.kind === 'retired' ? listed.get(code)?.retiredIn || version() : '',
-        firstVersion: listed.get(code)?.firstVersion ?? version(),
+        added: d.added,
+        retired: d.status.kind === 'retired' ? d.status.on : null,
         description: d.description,
       });
     }
@@ -49,7 +44,7 @@ export function reasonCodeList(
 
 /** Every code a line can carry that `base` does not list and that declares no params. */
 export function undeclaredNewCodes(
-  base: readonly ListedCode[], stages: readonly StageCodes<string>[],
+  base: readonly Pick<ListedCode, 'code'>[], stages: readonly StageCodes<string>[],
 ): string[] {
   const listed = new Set(base.map((e) => e.code));
   return stages.flatMap((stage) => Object.entries(stage.declarations)
@@ -58,10 +53,9 @@ export function undeclaredNewCodes(
 }
 
 /** A listed code as an older list holds it: a column the list predates is absent. */
-export type ListedCode = Omit<ReasonCodeEntry, 'role'> & { readonly role?: LineageRole };
+export type ListedCode = Omit<ReasonCodeEntry, 'added' | 'retired'> & Partial<Pick<ReasonCodeEntry, 'added' | 'retired'>>;
 
-/** Every code the merge-base listed is still listed with the same stage,
- *  effect, role and description; only its status may move, live to retired. */
+// see README.md#the-rules
 export function appendOnlyViolations(
   base: readonly ListedCode[], current: readonly ReasonCodeEntry[],
 ): string[] {
@@ -73,10 +67,10 @@ export function appendOnlyViolations(
       out.push(`${was.code} was removed or renamed; mark it retired instead`);
       continue;
     }
-    for (const field of ['stage', 'effect', 'description', 'firstVersion'] as const) {
-      if (is[field] !== was[field]) out.push(`${was.code}: ${field} changed from "${was[field]}" to "${is[field]}"`);
+    for (const field of ['stage', 'effect', 'role', 'description', 'added'] as const) {
+      if (was[field] !== undefined && is[field] !== was[field]) out.push(`${was.code}: ${field} changed from "${was[field]}" to "${is[field]}"`);
     }
-    if (was.role !== undefined && is.role !== was.role) out.push(`${was.code}: role changed from "${was.role}" to "${is.role}"`);
+    if (was.retired && is.retired !== was.retired) out.push(`${was.code}: retired changed from "${was.retired}" to "${is.retired}"`);
     if (is.status !== was.status && !(was.status === 'live' && is.status === 'retired')) {
       out.push(`${was.code}: status may only move live → retired, not ${was.status} → ${is.status}`);
     }

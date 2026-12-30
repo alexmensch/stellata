@@ -5,12 +5,12 @@ import {
   compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, foldStageLines, lineageLineKey, lineageLines, lineageRows, paramsOf,
   paramsText, sortLineageLines, sortUtf8, stageLineageLine, stageLineageText, stageRow, type LineageLine, type LineageRow,
 } from './lineage-row-pure';
-import { admissionCode, outcomeCode, refusalCode, RETIRED, stageCodes } from './reason-codes/reason-codes-pure';
+import { admissionCode, outcomeCode, refusalCode, retired, stageCodes } from './reason-codes/reason-codes-pure';
 
 const CODES = stageCodes('demo', {
-  also: outcomeCode('also'),
-  kept: outcomeCode('kept'),
-  'gate.refused': refusalCode('refused by the gate'),
+  also: outcomeCode('2026-01-01', 'also'),
+  kept: outcomeCode('2026-01-01', 'kept'),
+  'gate.refused': refusalCode('2026-01-01', 'refused by the gate'),
 });
 
 function row(key: string, code = 'demo.kept', params: Record<string, string> = {}): LineageRow {
@@ -49,27 +49,27 @@ describe('foldStageLines', () => {
   });
 
   it('refuses a line of another stage', () => {
-    const other = stageCodes('other', { kept: outcomeCode('kept') });
+    const other = stageCodes('other', { kept: outcomeCode('2026-01-01', 'kept') });
     const foreign = stageLineageLine(other, { ...row('spine:1', 'other.kept'), stage: 'other' });
     expect(() => foldStageLines(CODES, [foreign])).toThrow(/"other.kept" is not one of the declared variants/);
   });
 
   it('keys on live codes only, and refuses a line under a retired code', () => {
     const codes = stageCodes('demo', {
-      kept: outcomeCode('kept'),
-      gone: outcomeCode('gone', 'none', RETIRED),
+      kept: outcomeCode('2026-01-01', 'kept'),
+      gone: outcomeCode('2026-01-01', 'gone', 'none', retired('2026-01-02')),
     });
     const kept = stageLineageLine(codes, row('spine:1'));
     const counts = foldStageLines(codes, [kept]);
     expect(counts).toEqual({ 'demo.kept': 1 });
     // @ts-expect-error a retired code is not a key of the stage's counts
     expect(counts['demo.gone']).toBeUndefined();
-    const retired = stageLineageLine(codes, row('spine:2', 'demo.gone'));
-    expect(() => foldStageLines(codes, [retired])).toThrow(/"demo.gone" is not one of the declared variants/);
+    const underRetired = stageLineageLine(codes, row('spine:2', 'demo.gone'));
+    expect(() => foldStageLines(codes, [underRetired])).toThrow(/"demo.gone" is not one of the declared variants/);
   });
 
   it('keys no admission code, and no row may carry one', () => {
-    const codes = stageCodes('demo', { kept: outcomeCode('kept'), 'mint.list': admissionCode('a listed object') });
+    const codes = stageCodes('demo', { kept: outcomeCode('2026-01-01', 'kept'), 'mint.list': admissionCode('2026-01-01', 'a listed object') });
     expect(codes.live).toEqual(['demo.kept']);
     expect(codes.onRows('demo.mint.list')).toBe(false);
     const counts = foldStageLines(codes, [stageLineageLine(codes, row('spine:1'))]);
@@ -83,8 +83,8 @@ describe('foldStageLines', () => {
 
 describe('liveCode', () => {
   const codes = stageCodes('demo', {
-    kept: outcomeCode('kept'),
-    gone: outcomeCode('gone', 'none', RETIRED),
+    kept: outcomeCode('2026-01-01', 'kept'),
+    gone: outcomeCode('2026-01-01', 'gone', 'none', retired('2026-01-02')),
   });
 
   it('answers a live branch with its code, typed as a count-block key', () => {
@@ -168,14 +168,14 @@ describe('the writer', () => {
   });
 
   it('refuses another stage\'s line, and a cell holding a character below tab', () => {
-    const otherCodes = stageCodes('other', { kept: outcomeCode('kept') });
+    const otherCodes = stageCodes('other', { kept: outcomeCode('2026-01-01', 'kept') });
     const other = stageLineageLine(otherCodes, { ...row('spine:2'), stage: 'other', code: 'other.kept' });
     expect(() => stageLineageText(CODES, [other])).toThrow(/a line of another stage in the demo file/);
     expect(() => encodeLineageLine(row('spine:\u0001'))).toThrow(/control character below tab/);
   });
 
   it('refuses an undeclarable code name', () => {
-    expect(() => stageCodes('demo', { 'Bad Name': outcomeCode('x') }))
+    expect(() => stageCodes('demo', { 'Bad Name': outcomeCode('2026-01-01', 'x') }))
       .toThrow(/not lowercase dotted words/);
   });
 });

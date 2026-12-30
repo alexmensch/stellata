@@ -28,12 +28,15 @@ const BINDING_TEXT: Record<AnchorBindingKind, string> = {
 };
 
 export const ANCHORS_CODES = stageCodes(ANCHORS_LINEAGE.stage, {
-  'chosen.sole': outcomeCode('The system\'s anchor: its only kept-pair primary.'),
-  ...taggedCodes('chosen.', ANCHOR_RANK_STEPS, (step) => outcomeCode(
-    `The system's anchor: its most canonical kept-pair primary, ahead of the next on ${STEP_TEXT[step]}.`,
+  'chosen.sole': outcomeCode('2026-11-16', 'The system\'s anchor: its only kept-pair primary.'),
+  ...taggedCodes('chosen.', ANCHOR_RANK_STEPS, { letter: '2026-11-16', length: '2026-11-16', alphabetical: '2026-11-16' }, (added, step) => outcomeCode(
+    added, `The system's anchor: its most canonical kept-pair primary, ahead of the next on ${STEP_TEXT[step]}.`,
   )),
-  ...taggedCodes('ranked-out.', ANCHOR_RANK_STEPS, (step) => refusalCode(`A kept-pair primary the anchor outranked on ${STEP_TEXT[step]}.`)),
-  ...taggedCodes('binding.', ANCHOR_BINDINGS, (kind) => outcomeCode(BINDING_TEXT[kind])),
+  ...taggedCodes('ranked-out.', ANCHOR_RANK_STEPS, { letter: '2026-11-16', length: '2026-11-16', alphabetical: '2026-11-16' }, (added, step) => refusalCode(added, `A kept-pair primary the anchor outranked on ${STEP_TEXT[step]}.`)),
+  ...taggedCodes('binding.', ANCHOR_BINDINGS, {
+    bound: '2026-11-16', re_basable: '2026-11-16', promotion_anchor_unreached: '2026-11-16', no_bound_primary: '2026-11-16',
+    nothing_bound: '2026-11-16', unplaced: '2026-11-16',
+  }, (added, kind) => outcomeCode(added, BINDING_TEXT[kind])),
 });
 
 const primaryRowKey = (p: DecomposedPair): string => componentRowKey(p.pair, p.primary.component);

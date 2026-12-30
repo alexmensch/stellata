@@ -6,14 +6,14 @@ import { codeEffects, outcomeCode, refusalCode, stageCodes } from '../catalog/li
 import { lineageAdmissions, lineageCauses } from './lineage-upstream-pure';
 
 const FIRST = stageCodes('first', {
-  admitted: outcomeCode('Admitted.'),
-  parked: outcomeCode('Parked.', 'park'),
-  folded: outcomeCode('Folded.', 'merge'),
-  'parked.refused': refusalCode('Weighed and refused.'),
+  admitted: outcomeCode('2026-01-01', 'Admitted.'),
+  parked: outcomeCode('2026-01-01', 'Parked.', 'park'),
+  folded: outcomeCode('2026-01-01', 'Folded.', 'merge'),
+  'parked.refused': refusalCode('2026-01-01', 'Weighed and refused.'),
 });
 const SECOND = stageCodes('second', {
-  dropped: outcomeCode('Dropped.', 'retire'),
-  adopted: outcomeCode('Adopted.', 'merge'),
+  dropped: outcomeCode('2026-01-01', 'Dropped.', 'retire'),
+  adopted: outcomeCode('2026-01-01', 'Adopted.', 'merge'),
 });
 const effects = codeEffects([FIRST, SECOND]);
 const ORDER = ['first', 'second'];
