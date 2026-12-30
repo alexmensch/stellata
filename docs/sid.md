@@ -649,7 +649,10 @@ migration**.
    clouds/LG/catalog) and register a resolver domain on attach
    ([§ 8](#8-runtime-resolver-b4)) — deferred resolution then covers late/optional loading for
    free.
-5. **Wire: nothing.** Focus / to / POI fields already carry any-kind
+5. **Declare the kind** in the catalogue interface: `KINDS`, which the
+   ledger's `kind` column is checked against, and its detail table, at the
+   next minor version ([Versioning](/src/catalogue-interface/schema/README.md#versioning)).
+6. **Wire: nothing.** Focus / to / POI fields already carry any-kind
    LEB128 SIDs; older clients degrade per [§ 9.4](#94-migration-semantics--exact-table)'s last rows.
 
 ## 11. Acceptance traceability

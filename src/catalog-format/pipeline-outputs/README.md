@@ -3,7 +3,8 @@
 The names a step's output declaration needs, for the files the pipeline
 writes and the viewer never fetches. They live in this tree because the step
 table imports every outputs module before anything runs, and an outputs
-module may reach only this tree, `/src/astro-core/`, `scripts/util/emit-artifacts`
+module may reach only this tree, `/src/astro-core/`,
+`/src/catalogue-interface/`, `scripts/util/emit-artifacts`
 and `scripts/util/paths` ([Load-time rules](/scripts/pipeline/step-table/README.md#load-time-rules)).
 So a name is here, and the module that reads or writes the file — its codec,
 its build — imports it from here; neither spells it.
