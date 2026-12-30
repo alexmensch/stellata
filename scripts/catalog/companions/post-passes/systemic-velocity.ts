@@ -8,15 +8,15 @@ interface SystemicGroup {
   pairs: { pIdx: number; sIdx: number; q: number }[];
 }
 
-/** Renderable-orbit pairs per WDS root, gathered during the walk and reconciled after it. */
+/** Renderable-orbit pairs per system, gathered during the walk and reconciled after it. */
 export class SystemicGroups {
-  private readonly byRoot = new Map<string, SystemicGroup>();
+  private readonly bySystem = new Map<number, SystemicGroup>();
 
-  add(root: string, anchorIdx: number | null, pIdx: number, sIdx: number, q: number): void {
-    let g = this.byRoot.get(root);
+  add(system: number, anchorIdx: number | null, pIdx: number, sIdx: number, q: number): void {
+    let g = this.bySystem.get(system);
     if (g === undefined) {
       g = { anchorIdx, pairs: [] };
-      this.byRoot.set(root, g);
+      this.bySystem.set(system, g);
     }
     if (g.anchorIdx === null) g.anchorIdx = anchorIdx;
     g.pairs.push({ pIdx, sIdx, q });
@@ -24,7 +24,7 @@ export class SystemicGroups {
 
   /** Writes each group's systemic velocity onto its members, read off the ones a motion was measured for. */
   reconcile(starAt: (idx: number) => NamedStar): void {
-    for (const g of this.byRoot.values()) {
+    for (const g of this.bySystem.values()) {
       const members = g.pairs.flatMap(({ pIdx, sIdx }) => [starAt(pIdx), starAt(sIdx)]);
       const shared = systemicMotion(g, members, starAt);
       if (shared !== null) for (const star of members) star.motion = shared;

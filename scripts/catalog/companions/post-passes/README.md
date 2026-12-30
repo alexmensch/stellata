@@ -22,11 +22,9 @@ scripts/catalog/companions/post-passes/
                                 record map the walk fills, and
                                 reHomeInnerPairs (#inner-pair-re-home).
   systemic-velocity.ts (+ test) SystemicGroups: renderable-orbit pairs per
-                                root, reconciled to one velocity
+                                system, reconciled to one velocity
                                 (#systemic-velocity).
   system-motion.ts (+ test)     lendSystemMotion (#system-motion).
-  system-members-pure.ts        systemRows (#system-members).
-    (+ test)
   system-motion-gate.test.ts    The built catalogue: no system member ships
                                 still beside one that moves; HIP 111293 and
                                 its companion at both ends of the clock.
@@ -73,12 +71,15 @@ authoritative for its token.
 A bound pair's members share one systemic velocity, so the runtime
 epoch-advance never shears a pair; orbital motion stays the elements'
 ([Composition with binary orbital motion](/docs/science-catalog-ingestion.md#current-epoch-star-positions--space-motion-propagation-to-t)).
-Over the renderable-orbit pairs this build resolves, grouped by WDS root: a
+Over the renderable-orbit pairs this build resolves, grouped by
+[system](../identity/README.md#system-members), never by WDS root, which can hold
+unrelated stars (22280+5742 A is 4 pc away, C and E 1,402 pc): a
 lone pair takes the barycentric blend v_sys = (1−q)·v_p + q·v_s, cancelling
-orbital contamination in the per-member PMs to first order, and a root with
-≥2 orbit pairs takes the root anchor's velocity for every member. Only a member
+orbital contamination in the per-member PMs to first order, and a system with
+≥2 orbit pairs takes for every member the root anchor's velocity, or its own
+first pair's primary's where the anchor is of another system. Only a member
 whose motion was measured (`motion.kind`) counts: a blend with a still one
-would slow its partner, so the pair takes the mover's, and a root whose anchor
+would slow its partner, so the pair takes the mover's, and a system whose anchor
 has none its first moving member's. Pairs `binaries.bin`'s runtime
 pairing re-homes, and its Tier-3 static pairs, are not grouped here; harmless
 while Tier-1/2 offsets are elements-owned.
@@ -91,26 +92,9 @@ states a proper motion for it or the sanity ceiling clamped it: 0 there means
 Left so, the clock pulls it off its system.
 
 `lendSystemMotion` gives each such member the whole velocity of the nearest
-member that has one, so the two never part. A lent motion is lent no further, equal
+member of its [system](../identity/README.md#system-members) that has one, so the two never part. A lent motion is lent no further, equal
 distances take the lower origin key, and nothing is lent across the 1 pc tidal
 limit.
-
-### System members
-
-`systemRows` numbers the system of every `multiples.tsv` row, for this pass and
-its gate. Components are one system where:
-
-- **a kept pair joins them**, whatever distance its rows state. A pair whose
-  primary nothing measures states none, and one end can be set apart at a real
-  depth of its own ([Real depth](/scripts/binaries/placement/README.md#real-depth));
-- **they are placed at one distance under one WDS root**
-  ([One distance](/scripts/binaries/placement/README.md#one-distance)), a
-  standalone row included. HIP 111293 is the unpaired `A` of the pair Aa,Ab,
-  whose Aa has no record, so no pair joins it to Ab.
-
-The links join components, not records: 03454+7259 A has no record and is what
-ties B to C. A star Stage 5 rejected is in no kept pair and, with a parallax of its
-own, at no shared distance.
 
 Every member still still at this pass writes one row
 ([Promotion lineage](../promotion-lineage/README.md#promotion-lineage)).

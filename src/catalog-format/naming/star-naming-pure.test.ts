@@ -306,6 +306,17 @@ describe('borrowing the system base', () => {
     expect(label(inputs, 'b')).toBe('Alula Australis B');
   });
 
+  it('leaves an unrelated star listed with the anchor its own identifier, and letters it where it has none (χ Vir D, λ Cyg C)', () => {
+    const inputs: DisplayNameInput<string>[] = [
+      { key: 'chi', set: { bayer: 'χ', hip: 61740, dc: 'Vir' }, component: 'Aa', anchorKey: 'chi' },
+      { key: 'own', set: { hip: 61721 }, component: 'D', anchorKey: 'chi', unrelated: true },
+      { key: 'bare', set: {}, component: 'E', anchorKey: 'chi', unrelated: true },
+      { key: 'shared', set: { hip: 61740 }, component: 'F', anchorKey: 'chi', unrelated: true },
+    ];
+    expect(['own', 'bare', 'shared'].map((key) => label(inputs, key))).toEqual(['HIP 61721', 'χ Vir E', 'χ Vir F']);
+    expect(label(inputs.map((input) => ({ ...input, unrelated: false })), 'own')).toBe('χ Vir D');
+  });
+
   it('trades nothing between two identifiers of one tier', () => {
     const inputs: DisplayNameInput<string>[] = [
       { key: 'a', set: { hip: 31720 }, component: 'A', anchorKey: 'a' },
@@ -350,7 +361,9 @@ describe('displayNamesFromSearchIndex', () => {
       { i: 0, p: 'Sirius', b: 'α', c: 0, cl: 'A', cp: 0 },
       { i: 1, c: 0, cl: 'B', cp: 0 },
       { i: 2, b: 'θ', bx: 1, bc: 'C', c: 1, cl: 'C', cp: 2 },
+      { i: 3, hip: 5, c: 0, cl: 'D', cp: 0, cu: 1 },
     ], CONS);
+    expect(composed.get(3)?.label).toBe('HIP 5');
     expect(composed.get(0)?.label).toBe('Sirius');
     expect(composed.get(1)).toMatchObject({ kind: 'borrowed', label: 'Sirius B', anchorKey: 0 });
     expect(composed.get(2)).toMatchObject({

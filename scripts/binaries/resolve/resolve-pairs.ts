@@ -65,7 +65,7 @@ export function resolveCascade(
   const orb6 = resolveViaOrb6(first, groupOrb6ByPair(inputs.orb6), inputs.indices, binder);
   const simbad = resolveViaSimbad(orb6.pairs, inputs.simbadWdsXids, binder);
   const ccdm = resolveViaCcdm(simbad, inputs.indices, binder);
-  const position = resolveViaPosition(ccdm, inputs.manifestStars, binder);
+  const position = resolveViaPosition(ccdm, inputs.manifestStars, inputs.indices, binder, assignment);
   const known = bindKnownStars(position, refusals, assignment, binder);
   return { pairs: propagateIdentities(known, binder), refusals: orb6.refused };
 }

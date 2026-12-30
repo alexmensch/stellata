@@ -201,7 +201,7 @@ Double-star catalogues describe *observations* — "a companion at this
 separation and angle" — not identified stars, so the first job is
 deciding which real star each catalogued component actually is. Every
 component is matched to a Gaia source through a ladder of
-identifications (a published orbit's Hipparcos ID, AT-HYG's Gaia ID for
+identifications (a published orbit's Hipparcos ID, the membership list's Gaia ID for
 that star, SIMBAD cross-identifications, Hipparcos double-star records),
 and every candidate match must pass a brightness sanity check: a claimed
 match more than a magnitude fainter than the star it is supposed to be is
@@ -374,7 +374,7 @@ genuinely measured depth (Alpha Centauri and Proxima) survives.
 **Missing companions.** Thousands of well-known companions — Sirius B,
 the components of Algol — have no entry of their own in general star
 catalogues. These are minted as first-class objects from the
-multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,206<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,753<!-- /count --> addressed by a synthetic key), positioned by
+multiple-star table (<!-- count:build-catalog/promotion.minted.keyed -->4,205<!-- /count --> keyed on an identifier of their own, <!-- count:build-catalog/promotion.minted.synthetic -->11,672<!-- /count --> addressed by a synthetic key), positioned by
 their own measurement, else by their orbit or measured separation off their
 primary ([Position](/scripts/catalog/companions/placement/README.md#position)), and given an honest brightness:
 a companion never inherits its primary's full brightness, and a row with

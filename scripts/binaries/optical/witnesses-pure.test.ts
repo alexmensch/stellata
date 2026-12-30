@@ -4,7 +4,7 @@ import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-so
 import { wdsPair } from '../../wds/wds-fixture';
 import type { WdsPair } from '../../wds/wds-pure';
 import { measured, type LoosePosition } from '../astrometry/astrometry-fixture';
-import { UNRESOLVED_ASTROMETRY, type ComponentAstrometry, type MeasuredAstrometry } from '../astrometry/routes-pure';
+import { UNRESOLVED_ASTROMETRY, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import { evidence, gaiaRow, plx, sixtyOneCyg, type Case } from './evidence-fixture';
 import { RADIAL_SEPARATION_SIGMA } from './separation-pure';
 import { DISAGREE_TAGS, disagreementOf, judgePair, OPTICAL_REJECT_VIA, tagOf, WITNESSES } from './witnesses-pure';
@@ -193,24 +193,19 @@ describe('judgePair: moved apart', () => {
   const pair = (over: Partial<WdsPair> = {}) => sixtyOneCyg({ rhoLast: 300.0, ...over });
   /** Under the long-baseline witness's twenty years. */
   const SHORT = 1985;
-  const inherited = (via: 'unresolved' | 'athyg_position' | 'gaia_5p'): ComponentAstrometry =>
-    via === 'unresolved' ? UNRESOLVED_ASTROMETRY : fastMoving({ astrometryVia: via, parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null });
 
   it('engages for a secondary with no parallax of its own', () => {
-    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_rejected');
-    expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT }), primaryAst: fastMoving(), secondaryAst: inherited('unresolved') })).toBe('moved_apart_kept');
-    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('athyg_position') })).toBe('moved_apart_rejected');
-    expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT, magPri: 5.5, magSec: 11.0 }), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p') }), 'its primary\'s route, no identifier of its own (ι Crt B)')
-      .toBe('moved_apart_kept');
+    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: UNRESOLVED_ASTROMETRY })).toBe('moved_apart_rejected');
+    expect(classify({ pair: pair({ rhoLast: 5.0, dateFirst: SHORT }), primaryAst: fastMoving(), secondaryAst: UNRESOLVED_ASTROMETRY })).toBe('moved_apart_kept');
   });
 
   it('is silent for a secondary with its own route, and with no primary PM', () => {
-    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: inherited('gaia_5p'), secondaryGaia: '2' })).toBe('magnitude_kept');
-    expect(classify({ pair: pair(), secondaryAst: inherited('unresolved') })).toBe('magnitude_kept');
+    expect(classify({ pair: pair(), primaryAst: fastMoving(), secondaryAst: fastMoving({ parallaxMas: null, parallaxErrorMas: null, pmraMasyr: null, pmdecMasyr: null }), secondaryGaia: '2' })).toBe('magnitude_kept');
+    expect(classify({ pair: pair(), secondaryAst: UNRESOLVED_ASTROMETRY })).toBe('magnitude_kept');
   });
 
   it('lets a PM-less primary borrow its group\'s motion', () => {
-    expect(classify({ pair: pair(), secondaryAst: inherited('unresolved'), systemPm: { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 } }))
+    expect(classify({ pair: pair(), secondaryAst: UNRESOLVED_ASTROMETRY, systemPm: { pmraMasyr: 4100.0, pmdecMasyr: -3200.0 } }))
       .toBe('moved_apart_rejected');
   });
 });

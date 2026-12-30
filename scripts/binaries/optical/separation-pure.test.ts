@@ -133,10 +133,6 @@ describe('disturbedGapTestimony', () => {
     expect(ask(10.0 - gap(DECISIVE_GAP_SIGMA - 0.01))).toBe('silent');
   });
 
-  it('reads a parallax borrowed through a position match, on a side that binds no source', () => {
-    expect(ask(5.0, { secondaryGaia: null, secondaryAst: parallaxOf('2', 5.0, { identifiedBy: 'position_match' }) })).toBe('optical');
-  });
-
   it('holds a side with none to an unsound lent distance, and leaves a sound one to the separation limit unless the other side is disturbed', () => {
     const bare = { secondaryGaia: null, secondaryAst: UNRESOLVED_ASTROMETRY };
     const clean = { rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.03 })] };

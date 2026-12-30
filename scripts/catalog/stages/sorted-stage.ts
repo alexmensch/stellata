@@ -7,6 +7,7 @@ import { serializeSystemMembership } from '../../../src/catalog-format/system-me
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
+import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
@@ -93,7 +94,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     budget: OVERLAP_LINEAGE_BUDGET, invariants: OVERLAP_INVARIANTS, inputs: inputs.stepInputs,
   });
 
-  const { designations: componentDesignations, ...componentCount } = buildComponentDesignations(resolvedPairs);
+  const { designations: componentDesignations, ...componentCount } = buildComponentDesignations(resolvedPairs, systemLookup(systemRows(inputs.multiplesRows)));
   const statuses = multiplicityStatuses(
     records, resolvedMemberIndices(resolvedPairs),
     (sourceId) => inputs.simbadSpectral.bySourceId.get(sourceId)?.otype === SIMBAD_OTYPE_MULTIPLE,

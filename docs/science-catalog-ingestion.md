@@ -440,8 +440,7 @@ with the per-tier counts:
    > 50 mas/yr on either axis (orbit-corrupted 5p PM).
 3. **AT-HYG printed ra/dec as-is** for the residual (30 rows,
    including Sol; ξ UMa is the canonical case — no Gaia source,
-   HIP 55203 excluded from HIP2 as orbit-corrupted). Mirrors
-   Stage 3's `athyg_position`.
+   HIP 55203 excluded from HIP2 as orbit-corrupted).
 
 Distance is resolved the same way, from a parallax this build pulls
 first-hand: an ordered cascade over Gaia DR3, HIP2, CNS5, [Gliese 1991](/data/papers/index.md#gliese1991)

@@ -14,12 +14,14 @@ import { HIP2, type Hip2AstrometryRow } from '../../catalog/sources/hip2-source'
 import { hip2AstrometryRow } from '../../catalog/sources/hip2-fixture';
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import type { ManifestStar } from '../load/manifest-stars-pure';
+import { carryingMotion, sameEpoch } from '../../catalog/measured-position/measured-position-pure';
+import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import type { ComponentSpectralSources, LitIndices } from '../components/component-light';
 import { printedVLookups } from '../../catalog/photometry/v-magnitude-pure';
 import { buildIndices, nssOrigins, type CcdmIndex, type IdentifierIndices } from '../load/indices-pure';
 import { wdsPair } from '../../wds/wds-fixture';
-import { athygRow, gaia5pRow, mscLookup } from '../load/load-fixture';
+import { gaia5pRow, mscLookup } from '../load/load-fixture';
 import type { MscLookup } from '../load/msc-pure';
 import type { SimbadWdsXid } from '../load/simbad-pure';
 import { splitComponents, type Orb6Entry, type WdsPair } from '../../wds/wds-pure';
@@ -110,22 +112,20 @@ export function indices(over: {
 /** A component with its identifiers read bare, for matching against a `Side`. */
 export function ids(c: ResolvedComponent | undefined): Side | undefined {
   if (c === undefined) return undefined;
-  const { gaia, hip, athyg, ...rest } = c;
-  return { ...rest, gaiaSourceId: valueOf(gaia), resolveVia: resolveViaOf(c), hip: valueOf(hip), athygRow: valueOf(athyg) };
+  const { gaia, hip, ...rest } = c;
+  return { ...rest, gaiaSourceId: valueOf(gaia), resolveVia: resolveViaOf(c), hip: valueOf(hip) };
 }
 
 const FIXTURE_GAIA_VIA: GaiaVia = 'simbad_xid';
 
 /** A component's fields, its identifiers given bare; each binds under its
  *  `*Origin`, else as the component's own, a Gaia source by FIXTURE_GAIA_VIA. */
-export type Side = Partial<Omit<ResolvedComponent, 'gaia' | 'hip' | 'athyg'>> & {
+export type Side = Partial<Omit<ResolvedComponent, 'gaia' | 'hip'>> & {
   gaiaSourceId?: string | null;
   resolveVia?: GaiaVia | 'unresolved';
   hip?: number | null;
-  athygRow?: AthygRow | null;
   gaiaOrigin?: IdOrigin;
   hipOrigin?: IdOrigin;
-  athygOrigin?: IdOrigin;
 };
 
 function bindGaia(id: string | null | undefined, via: GaiaVia | 'unresolved' | undefined, origin: IdOrigin | undefined): GaiaBinding | null {
@@ -147,11 +147,11 @@ export function sourced(gaiaSourceId: string | null, via: GaiaVia = FIXTURE_GAIA
 }
 
 export function resolved(over: Side = {}): ResolvedComponent {
-  const { gaiaSourceId, resolveVia, hip, athygRow, gaiaOrigin, hipOrigin, athygOrigin, ...rest } = over;
+  const { gaiaSourceId, resolveVia, hip, gaiaOrigin, hipOrigin, ...rest } = over;
   return {
     wdsId: 'WDS-1', discoverer: 'TST   1', component: 'A', isPrimary: true,
     ...rest,
-    gaia: bindGaia(gaiaSourceId, resolveVia, gaiaOrigin), hip: bind(hip, hipOrigin), athyg: bind(athygRow, athygOrigin),
+    gaia: bindGaia(gaiaSourceId, resolveVia, gaiaOrigin), hip: bind(hip, hipOrigin),
   };
 }
 
@@ -165,20 +165,17 @@ export function pairAt(over: Partial<WdsPair> & { ra?: number; dec?: number }): 
   });
 }
 
-export function athygAt(over: Partial<AthygRow> & { ra: number; dec: number }): AthygRow {
-  const { ra, dec, ...rest } = over;
-  return athygRow({ raDeg: ra, decDeg: dec, ...rest });
-}
-
 /** HIP2 rows at their J1991.25 positions, each keyed on its HIP. */
 export function hip2At(...rows: readonly (Partial<Hip2AstrometryRow> & { hip: number; ra: number; dec: number })[]): Map<number, Hip2AstrometryRow> {
   return new Map(rows.map(({ hip, ra, dec, ...over }) => [hip, hip2AstrometryRow({ raDeg: ra, decDeg: dec, ref: sourceRowRef(HIP2, hip), ...over })]));
 }
 
 /** A manifest star already at the WDS epoch, with a proper motion unless `placedBy` says it is held. */
-export function starAt(over: Partial<Omit<ManifestStar, 'raDeg' | 'decDeg' | 'readings'>> & { ra: number; dec: number }): ManifestStar {
+export function starAt(over: Partial<Omit<ManifestStar, 'raDeg' | 'decDeg'>> & { ra: number; dec: number }): ManifestStar {
   const { ra, dec, ...rest } = over;
-  return { raDeg: ra, decDeg: dec, readings: [unitVectorFromRaDec(ra, dec)], hip: null, gaia: null, placedBy: 'motion', ...rest };
+  const direction = unitVectorFromRaDec(ra, dec);
+  const position = { raDeg: ra, decDeg: dec, epoch: sameEpoch(WDS_PRECISE_COORD_EPOCH), motion: carryingMotion(0, 0) };
+  return { raDeg: ra, decDeg: dec, position, direction, hip: null, gaia: null, gMag: null, placedBy: 'motion', ...rest };
 }
 
 export function xid(wdsId: string, component: string, gaiaSourceId: string | null, hip: number | null = null): SimbadWdsXid {

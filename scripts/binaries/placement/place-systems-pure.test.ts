@@ -35,18 +35,9 @@ describe('placeSystems: one distance', () => {
     expect(p.groups[0].outcome).toMatchObject({ refused: [] });
   });
 
-  it('holds no star to a primary\'s borrowed parallax', () => {
-    expect(masOf(place(system(['AB'], { A: { mas: 33, borrowed: true }, B: { mas: 2, error: 0.02 } })), 'A')).toBe(2);
-  });
-
   it('lets a disturbed fit that agrees outweigh a coarse one it joins (GJ 1245)', () => {
     const p = place(system(['AB'], { A: { mas: 212, error: 4.3 }, B: { mas: 214.5745, error: 0.0476, disturbed: true } }));
     expect(masOf(p, 'A')).toBeCloseTo(214.574, 3);
-  });
-
-  it('never lets a borrowed parallax outrank a star\'s own fit (06422+5038)', () => {
-    const p = place(system(['AB'], { A: { mas: 1.7, error: 0.05, disturbed: true }, B: { mas: 11.7, error: 0.01, borrowed: true } }));
-    expect(masOf(p, 'B')).toBe(1.7);
   });
 
   it('compares two Gaia parallaxes on their common calibration footing: γ¹ For AB, A too bright for the zero-point B takes', () => {
@@ -141,8 +132,11 @@ describe('placeSystems: real depth', () => {
     expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['placed', 'A'], ['apart', 'BCD']]);
   });
 
-  it('is no depth off a borrowed parallax (22375-6706 C)', () => {
-    expect(masOf(place(system(['AB'], { A: { mas: near, error: 0.004 }, B: { ...apartBy(1), borrowed: true } })), 'B')).toBe(near);
+  it('takes with it a close companion whose looser parallax agrees with the star it started from (22375-6706)', () => {
+    const p = place(system(['AB', 'AC'], { A: apartBy(1), B: { mas: (near + far) / 2, error: 0.1 }, C: { mas: near, error: 0.002 } }));
+    expect(p.groups.map((g) => [g.outcome.kind, g.components.join('')])).toEqual([['apart', 'AB']]);
+    expect(masOf(p, 'B')).toBe(masOf(p, 'A'));
+    expect(masOf(p, 'C')).toBe(near);
   });
 
   it('is no depth where the gap is under 3σ of the system\'s distance', () => {

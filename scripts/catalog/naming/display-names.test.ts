@@ -42,7 +42,7 @@ function labelOf(out: DisplayNameResult, i: number): string | undefined {
 }
 
 describe('yieldStatedLetters', () => {
-  const system = (letters: [number, string][]) => new Map(letters.map(([i, comp]): [number, ComponentDesignation] => [i, { comp, primaryIdx: 0 }]));
+  const system = (letters: [number, string][]) => new Map(letters.map(([i, comp]): [number, ComponentDesignation] => [i, { comp, primaryIdx: 0, inSystem: true }]));
 
   it('takes an authority\'s letter from a record where WDS gives it to another of the system, minted or adopted alike (f Pup, ξ Sco)', () => {
     const stars = enterPhase('sorted', [star({ bayer: 'f', bayerComponent: 'C' }), star({}), star({ bayer: 'p', bayerComponent: 'B' })]);
@@ -133,8 +133,8 @@ describe('assignDisplayNames', () => {
   it('borrows the anchor base for a component with nothing of its own', () => {
     const stars = [star({ iauName: 'Sirius', hip: 32349 }), star()];
     const components = new Map<number, ComponentDesignation>([
-      [0, { comp: 'A', primaryIdx: 0 }],
-      [1, { comp: 'B', primaryIdx: 0 }],
+      [0, { comp: 'A', primaryIdx: 0, inSystem: true }],
+      [1, { comp: 'B', primaryIdx: 0, inSystem: true }],
     ]);
     const out = assignDisplayNames(enterPhase('sorted', stars), components, CONSTELLATIONS, new Map(), allocatedSids([1, 2]));
     expect(labelOf(out, 1)).toBe('Sirius B');
@@ -150,7 +150,7 @@ describe('assignDisplayNames', () => {
     // the NAME tiers reach catalog.bin.
     const stars = [star({ bayer: 'θ', bayerSup: 1, desigCon: { via: 'iv27a', index: ORI } }), star()];
     const components = new Map<number, ComponentDesignation>([
-      [1, { comp: 'C', primaryIdx: 0 }],
+      [1, { comp: 'C', primaryIdx: 0, inSystem: true }],
     ]);
     const out = assignDisplayNames(enterPhase('sorted', stars), components, CONSTELLATIONS, new Map(), allocatedSids([1, 2]));
     expect(labelOf(out, 1)).toBe('θ¹ Ori C');

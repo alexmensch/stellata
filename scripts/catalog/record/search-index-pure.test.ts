@@ -24,7 +24,7 @@ describe('buildSearchIndex', () => {
       source({ flam: 67, desigCon: { index: 4 } }),
       source({}),
       source({}),
-    ], [null, null, null, null, 'Vega']), new Map([[3, { comp: 'B', primaryIdx: 0 }]]));
+    ], [null, null, null, null, 'Vega']), new Map([[3, { comp: 'B', primaryIdx: 0, inSystem: true }]]));
     expect(entries.map((e) => e.i)).toEqual([0, 2, 3, 4]);
     expect(entries[3].p).toBe('Vega');
     expect(counts).toEqual({ searchEntries: 4, designationConMismatch: 1 });

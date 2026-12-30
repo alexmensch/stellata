@@ -13,6 +13,8 @@ is a value; adopting a held record or minting a new one is the walk's
 scripts/catalog/companions/identity/
   system-index.ts (+ test)    SystemIndex, built once over the rows and the
                               records held before promotion (#the-system-index).
+  system-members-pure.ts      systemRows and systemLookup (#system-members).
+    (+ test)
   held-records-pure.ts        HeldRecords: the held records by Gaia
     (+ test)                  source and HIP, and the one a row names, read
                               by SystemIndex and by system distance
@@ -44,11 +46,13 @@ single-letter components. Nothing promotion mints is in it: those are
 - **`findExistingPrimary`** — a cursor primary's record: Gaia, then HIP even
   when Gaia is set (70 Oph A holds only its HIP), copies included. An
   unresolvable primary would otherwise run its whole cursor anchor-less.
-- **`rootAnchor`** — the root's canonical primary among those
+- **`anchorOf`** — the root's canonical primary among those
   `findExistingPrimary` resolves, by `isMoreCanonicalAnchor`
-  ([Promoted-companion field inheritance](../README.md#promoted-companion-field-inheritance)).
+  ([Promoted-companion field inheritance](../README.md#promoted-companion-field-inheritance)),
+  for a row of its [system](#system-members) alone
+  ([Outside the anchor's system](../placement/README.md#outside-the-anchors-system)).
 - **`componentPlace`** and **`frameStar`** — where any row of the root measured a
-  component, and the placed star the root's Stage 6 offsets are re-based onto:
+  component, and the placed star of a row's system its Stage 6 offset is re-based onto:
   what promotion places a component from when its pair's primary has no record
   ([Position](../placement/README.md#position)).
 - **`isUnresolvedCompound`** — WDS shorthand for an unresolved aggregate:
@@ -58,6 +62,26 @@ single-letter components. Nothing promotion mints is in it: those are
   B+C aggregate, not a star; promoting it would add a "Keid BC" ~416 AU from
   Keid beside the resolved Keid B and Keid C, double-counting their light
   and position. Counted `promotion.dropped.compound-comp`.
+
+## System members
+
+`systemRows` numbers the system of every `multiples.tsv` row: the one answer to
+which components belong together. The root's anchor (`anchorOf`), the frame an
+offset re-bases onto, the two velocity passes and the
+[component letters](../record-index/README.md#component-letter-search-designations)
+all read it, since one WDS id often holds unrelated stars. Components are one system where:
+
+- **a kept pair joins them**, whatever distance its rows state. A pair whose
+  primary nothing measures states none, and one end can be set apart at a real
+  depth of its own ([Real depth](/scripts/binaries/placement/README.md#real-depth));
+- **they are placed at one distance under one WDS root**
+  ([One distance](/scripts/binaries/placement/README.md#one-distance)), a
+  standalone row included. HIP 111293 is the unpaired `A` of the pair Aa,Ab,
+  whose Aa has no record, so no pair joins it to Ab.
+
+The links join components, not records: 03454+7259 A has no record and is what
+ties B to C. A star Stage 5 rejected is in no kept pair and, with a parallax of its
+own, at no shared distance.
 
 ## Row identity
 

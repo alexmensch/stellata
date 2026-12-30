@@ -419,14 +419,6 @@
       "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 18187-1837 C, its own Gaia 0.699 ± 0.050 mas (RUWE 1.8), takes the 462 pc set by A's Gaia 1.786 ± 0.223 mas (RUWE 6.7). Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
     },
     {
-      "id": "gaia:4243405324556763392",
-      "row": "multiples:20213+0250-AB/B",
-      "layeredDist": 50.956,
-      "finalDist": 236.467,
-      "logRatio": 0.667,
-      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 20213+0250 B, its own Gaia 19.583 ± 0.051 mas (RUWE 2.3), takes the 236 pc set by A's Gaia 4.171 ± 0.144 mas (RUWE 7.6). Its own measurement disagrees; the pairs that keep it in the system rest on: fitting orbit."
-    },
-    {
       "id": "gaia:4268167803943937152",
       "row": "multiples:19121+0237-AB/A",
       "layeredDist": 793.651,
@@ -489,6 +481,14 @@
       "finalDist": 2199.345,
       "logRatio": 0.713,
       "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 08062-2252 B, its own Gaia 2.443 ± 0.225 mas (RUWE 6.9), takes the 2,199 pc set by A's Gaia 0.427 ± 0.046 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: magnitude."
+    },
+    {
+      "id": "gaia:5741511491019282816",
+      "row": "multiples:09276-0840-AB/B",
+      "layeredDist": 240.642,
+      "finalDist": 55.279,
+      "logRatio": -0.639,
+      "reason": "Drawn at its system's distance (multiples.tsv dist_pc): WDS 09276-0840 B, its own Gaia 4.159 ± 0.033 mas (RUWE 1.4), takes the 55 pc set by Alphard's Hipparcos-2 18.09 ± 0.18 mas. Its own measurement disagrees; the pairs that keep it in the system rest on: motion."
     },
     {
       "id": "gaia:5822241384264041344",

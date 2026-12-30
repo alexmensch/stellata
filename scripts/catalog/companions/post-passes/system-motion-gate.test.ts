@@ -15,7 +15,7 @@ import { resolveMultiplesIdx, type CatalogRowIndexMap } from '../record-index/ca
 import { CATALOG_ROW_INDEX_MAP } from '../record-index/catalog-row-index-map-source';
 import { UNLENT_ROWS } from '../promotion-lineage/promotion-lineage-pure';
 import { OPTICAL_DOUBLE_MIN_SEP_PC } from '../../multiplicity/binary-flags-pure';
-import { systemRows } from './system-members-pure';
+import { systemRows } from '../identity/system-members-pure';
 import { readMultiplesTsv } from '../multiples-row';
 
 const skip = !existsSync(publicFile(CATALOG_MANIFEST_FILENAME)) || !existsSync(BUILD_FILES.catalogRowIndexMap);
