@@ -1,6 +1,6 @@
 ---
 name: stellata-pr-review
-description: Stellata's extension of the user-level `pr-review` skill — GPU and VRAM cost, the perf-pin tier, folder-README-first reading, bead and epic drift, and the `reviewed` label. `pr-review` loads it for every review of a stellata pull request, branch or diff; load it directly only if `pr-review` is already in context without it.
+description: Stellata's extension of the user-level `pr-review` skill — GPU and VRAM cost, the perf-pin tier, folder-README-first reading, and bead and epic drift. `pr-review` loads it for every review of a stellata pull request, branch or diff; load it directly only if `pr-review` is already in context without it.
 ---
 
 # Reviewing a stellata PR
@@ -180,16 +180,3 @@ pnpm --silent run audit:touched-systems origin/<base> <head> > <tmp>/objects || 
 
 It prints nothing when no system is touched. A failure says why and leaves no
 file, so `stale_tickets.py` stops rather than report on no systems.
-
-## Mark the PR reviewed once the fixes are on it
-
-`gh pr edit <N> --add-label reviewed`, after the agreed fixes are committed and
-pushed. The label says a review happened and its findings landed, which is what
-a reader of the PR list cannot otherwise tell from a green tick.
-
-Add it only once every agreed finding is pushed — a finding deferred to a bead
-counts as landed, an unpushed commit does not. A review that ends in approval
-with no changes agreed earns it too; a review whose findings the author has not
-acted on does not. Do not wait on CI for it ("Never wait on PR CI checks" in
-the user-level `~/.claude/CLAUDE.md`), and do not treat it as approval to
-merge, which stays a separate per-PR decision.
