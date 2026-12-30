@@ -73,7 +73,9 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
       return m === null ? [] : [m];
     });
     expect(removals.map((m) => `${m.cell} ${m.value}`).sort()).toEqual([
-      'gl GJ 1150', 'gl GJ 369', 'gl GJ 4231', 'gl GJ 854', 'gl Gl 508.1', 'gl Gl 542.2', 'gl Gl 806.1A', 'gl Gl 836.9A',
+      'gl GJ 1017', 'gl GJ 1054B', 'gl GJ 1141A', 'gl GJ 1141B', 'gl GJ 1150', 'gl GJ 3005', 'gl GJ 3491', 'gl GJ 369',
+      'gl GJ 3765', 'gl GJ 3838', 'gl GJ 4103', 'gl GJ 4231', 'gl GJ 42991', 'gl GJ 4327', 'gl GJ 854', 'gl GJ 9342',
+      'gl GJ 9433', 'gl GJ 9793', 'gl Gl 114.1A', 'gl Gl 508.1', 'gl Gl 542.2', 'gl Gl 806.1A', 'gl Gl 836.9A', 'gl Gl 914B',
       'hd 133031', 'hd 15146', 'hd 157789', 'hd 210604', 'hd 2973', 'hd 54649',
     ]);
     const keyValue = (d: string) => d.slice(d.indexOf(':') + 1).replace(/_/g, ' ');
@@ -90,13 +92,15 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
     // Bridging one would declare two distinct stars the same object. HD 164668
     // is the shape: the spine printed it on HIP 88267 (Bodu), the overlay
     // flipped that record to 164669, and the primaries admit 164668 itself.
-    const admittedHd = new Set(
+    const admitted = new Set(
       readArtifact(ADDITIONS_LEDGER)
-        .filter((l) => l.reason.startsWith('admitted:') && l.hd !== null)
-        .map((l) => `hd:${l.hd}`),
+        .filter((l) => l.reason.startsWith('admitted:'))
+        .flatMap(({ hd, gl }) => [
+          ...(hd === null ? [] : [`hd:${hd}`]), ...(gl === null ? [] : [`gl:${gl.replace(/ /g, '_')}`]),
+        ]),
     );
-    const reOwned = removedCanonical.filter((d) => admittedHd.has(d));
-    const orphaned = removedCanonical.filter((d) => !admittedHd.has(d));
+    const reOwned = removedCanonical.filter((d) => admitted.has(d));
+    const orphaned = removedCanonical.filter((d) => !admitted.has(d));
 
     expect(orphaned.filter((d) => !bridgeEndpoints.has(d))).toEqual([]);
     expect(orphaned.sort()).toEqual([
@@ -112,6 +116,7 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
     // records could answer to, so any change to the set is a collision-guard
     // question, not routine drift.
     expect(reOwned.sort()).toEqual([
+      'gl:GJ_3005', 'gl:GJ_3491', 'gl:GJ_3765', 'gl:GJ_3838',
       'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:155885', 'hd:164668',
       'hd:165189', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
       'hd:297632', 'hd:32447', 'hd:42126', 'hd:4757', 'hd:5788', 'hd:58634',
