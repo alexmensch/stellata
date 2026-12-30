@@ -153,6 +153,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     holders: shippedHolders(merged.rows),
     closePairWitnesses,
     cellDispositions: input.cellDispositions,
+    overrides: input.overrides,
     positional: {
       v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
       tycho2: (tyc: string) => tables.tycho2.get(tyc),

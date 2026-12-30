@@ -1110,7 +1110,7 @@ describe('codecs', () => {
     };
     const closePairWitnesses = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
     const pairLinks = pairLinksFrom(t);
-    const m = { ...pairLinks, ...labelLinksFrom(t, pairLinks.links), holders: shippedHolders([]), closePairWitnesses, cellDispositions: new CellDispositions(), positional: { v70a: () => null, tycho2: () => undefined } };
+    const m = { ...pairLinks, ...labelLinksFrom(t, pairLinks.links), holders: shippedHolders([]), overrides: new Map(), closePairWitnesses, cellDispositions: new CellDispositions(), positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
     const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
       .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));

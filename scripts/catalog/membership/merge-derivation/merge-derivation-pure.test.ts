@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { SpineRow } from '../../spine/inherited-spine-pure';
 import { skyPositionAtEpoch } from '../../../../src/astro-core/equatorial-basis';
 import { TYCHO2_MEAN_EPOCH } from '../../measured-position/source-positions-pure';
+import { overrideKey } from '../../classic-ids/label-merge/label-merge-pure';
 import { tycho2Row } from '../../tycho2-fixture';
 import { CellDispositions, type DerivedOnlyDisposition, type DiffersDisposition } from './cell-dispositions-pure';
 import {
@@ -136,6 +137,13 @@ describe('mergeDivergences', () => {
         expect(renumbered('Gl 5', linked([A_ROW], { S2: 'GJ 5' }))).toEqual([]);
         expect(renumbered('Gl 5', linked([A_ROW], {}, [row({ tyc: '9-9-9', gl: 'GJ 1A' })]))).toEqual([]);
         expect(renumbered('Gl 5', linked([A_ROW]), { gl: null })).toEqual([]);
+      });
+      it('but not where a curated override settles the record\'s GJ, stated or kept', () => {
+        for (const value of ['Gl 5', null]) {
+          const overrides = new Map([[overrideKey('S2', 'gl'), value]]);
+          expect(renumbered('Gl 5', { ...linked([A_ROW]), overrides })).toEqual([]);
+        }
+        expect(renumbered('Gl 5', { ...linked([A_ROW]), overrides: new Map([[overrideKey('S2', 'hd'), null]]) })).toHaveLength(1);
       });
     });
   });

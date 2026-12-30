@@ -8,7 +8,7 @@ import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { GlieseRow, V70aAstrometry } from '../../gliese-parse-pure';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { witnessV70a, type WitnessSeparation } from '../positional-witness/positional-witness-pure';
-import { aliasValues, confirmsLabel, formatGlieseDisplay, withAliasValues } from '../../classic-ids/label-merge/label-merge-pure';
+import { aliasValues, confirmsLabel, formatGlieseDisplay, overrideKey, withAliasValues, type LabelOverrides } from '../../classic-ids/label-merge/label-merge-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
 import {
   closePairHdVerdict, type ClosePairVerdict, type ClosePairWitnesses,
@@ -174,6 +174,8 @@ export interface MergeLinks extends PairLinks, LabelLinks {
   holders: (cell: DerivedOnlyCell, value: string) => readonly HolderCells[];
   closePairWitnesses: ClosePairWitnesses;
   cellDispositions: CellDispositions;
+  /** The curated labels, which no renumbering replaces. */
+  overrides: LabelOverrides;
   positional: {
     v70a: (gl: string) => V70aAstrometry | null;
     tycho2: (tyc: string) => Tycho2Row | undefined;
@@ -535,7 +537,8 @@ export function derivedOnlyDivergences(row: SpineRow, merged: HolderCells, m: Me
 export function renumberedDivergences(row: SpineRow, merged: HolderCells, m: MergeLinks): Renumbered[] {
   const { gl: ships } = merged;
   const naming = cns5Naming(merged, m);
-  if (row.gl === '' || ships === null || naming?.by !== 'cns5-hip') return [];
+  const curated = merged.gaiaSourceId !== null && m.overrides.has(overrideKey(merged.gaiaSourceId, 'gl'));
+  if (curated || row.gl === '' || ships === null || naming?.by !== 'cns5-hip') return [];
   const [value] = naming.gls;
   const held = m.holders('gl', value).some((h) => h.originKey !== merged.originKey);
   return held || confirmsLabel('gl', value, ships) ? [] : [{ kind: 'renumbered', cell: 'gl', ships, value, rule: naming.by }];

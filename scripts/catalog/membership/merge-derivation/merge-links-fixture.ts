@@ -51,6 +51,7 @@ export function mergeLinks(l: LinkTables, spine: readonly SpineRow[] = [], posit
     holders: shippedHolders(spine.map(shippedAsIs)),
     closePairWitnesses: { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined },
     cellDispositions: new CellDispositions(),
+    overrides: new Map(),
     positional: { v70a: () => null, tycho2: () => undefined },
   };
 }

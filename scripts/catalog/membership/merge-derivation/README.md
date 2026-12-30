@@ -208,7 +208,9 @@ are the system's number and ship on the primary. Two rows with other stars'
 sources name neither (HIP 102141). A HIP's remaining rows are other stars'.
 
 A spine row's GJ the HIP's row contradicts is **renumbered** to CNS5's
-(`merge.renumbered.gl.cns5-hip`) unless another record ships the new number:
+(`merge.renumbered.gl.cns5-hip`) unless another record ships the new number or
+`classic_id_overrides.tsv` settles the record's GJ, the route for a CNS5 row
+review finds wrong:
 HIP 65109, 69962, 107522 and 102488. Where the record's source has a row, the
 label merge's overlay has already done it.
 
