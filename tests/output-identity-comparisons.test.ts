@@ -45,7 +45,7 @@ describe('identity:diff over lineage stage headers', () => {
     withFolder((dir) => {
       const written = (commit: string, input: string) => {
         const path = join(dir, `${commit}-${input}.json`);
-        writeFileSync(path, JSON.stringify({ stage: 's', commit, inputs: { 'data/a.tsv': input }, files: {} }));
+        writeFileSync(path, JSON.stringify({ stage: 's', commit, inputs: { 'a.tsv': input }, files: {} }));
         return path;
       };
       for (const { spec } of LINEAGE_STAGES) {
