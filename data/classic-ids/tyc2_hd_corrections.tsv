@@ -35,6 +35,21 @@ tyc	hd	authority
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
 #   1066-3553-2), never on IV/25's.
 #
+#   Six pairs whose HDs IV/25 crosses, by what the HD catalogue (III/135A) and
+#   V/50 record of each number against each entry's Tycho-2 VT and BT-VT:
+#     mu Cyg (HD 206826 / 206827). HD prints V 4.73 and 6.08; 2201-2078-1 is
+#     VT 4.75, 2201-2078-2 6.18.
+#     HD 4083 / 4082. HD prints V 8.1 and 8.5; 8466-1343-1 is VT 8.51,
+#     8466-1344-1 8.86.
+#     eps2 Lyr (HD 173607 / 173608). HD prints V 5.14 and 5.37; 3122-3439-1 is
+#     VT 5.25 and Gaia G 5.22, 3122-3439-2 5.38 and 5.40.
+#     55 Eri (HD 30020 / 30021). V/50 prints B-V 0.39 and 0.92; 5321-2146-1 is
+#     BT-VT 0.47, 5321-2147-1 1.00.
+#     HD 166479 / 166480. HD types them F2 and A0; 1567-2517-1 is BT-VT 1.29,
+#     1567-2517-2 0.06.
+#     HD 82072 / 82073. HD types them F5 and A3; 4885-486-1 is BT-VT 1.06,
+#     4885-486-2 0.12.
+#
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
 7167-716-1	83232	simbad
@@ -49,3 +64,15 @@ tyc	hd	authority
 1066-3553-2	187259	simbad
 2772-917-1	224636	simbad
 2772-1532-1	224635	simbad
+2201-2078-1	206826	simbad
+2201-2078-2	206827	simbad
+8466-1343-1	4083	simbad
+8466-1344-1	4082	simbad
+3122-3439-1	173607	simbad
+3122-3439-2	173608	simbad
+5321-2146-1	30020	simbad
+5321-2147-1	30021	simbad
+1567-2517-1	166479	simbad
+1567-2517-2	166480	simbad
+4885-486-1	82072	simbad
+4885-486-2	82073	simbad

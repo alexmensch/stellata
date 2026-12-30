@@ -156,13 +156,13 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
       expect(counts.silent).toBe(21602);
     });
 
-    it('finds 212 dissents, every one on an internally consistent IV/25 entry', () => {
-      expect(counts.dissent).toBe(212);
+    it('finds 200 dissents, every one on an internally consistent IV/25 entry', () => {
+      expect(counts.dissent).toBe(200);
       expect(counts.dissentInconsistent).toBe(0);
     });
 
-    it('splits them 207 manifest-faithful / 5 vindicating the manifest', () => {
-      expect(counts.faithful).toBe(207);
+    it('splits them 195 manifest-faithful / 5 vindicating the manifest', () => {
+      expect(counts.faithful).toBe(195);
       expect(counts.vindicating).toBe(5);
       expect(counts.faithful + counts.vindicating).toBe(counts.dissent);
     });

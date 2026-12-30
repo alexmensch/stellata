@@ -100,14 +100,14 @@ over the 331,771 manifest rows carrying both a TYC and an HD that this file
 answers for, both IV/25 and this pull read through their curated corrections
 ([Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers)) — the two classes, and only the first is reachable without them:
 
-- **SIMBAD shares no HD with IV/25 on the row's own TYC — 212 rows.** IV/25 is
+- **SIMBAD shares no HD with IV/25 on the row's own TYC — 200 rows.** IV/25 is
   internally consistent on every one (`n_hd=1 n_tyc=1`, and its HD→TYC
   direction agrees with its TYC→HD one), so **no committed table could detect
   this class**. It splits two ways, and the split is the load-bearing part:
-  - **207** where the manifest faithfully carries IV/25's HD and SIMBAD
+  - **195** where the manifest faithfully carries IV/25's HD and SIMBAD
     rejects both. Many are mutual swaps between a pair's two entries, and the
-    set is full of named stars: τ Oph, ξ Sco and ε² Lyr (both entries of
-    each), 20 Lyn, 8 Lac, 65 Psc, 55 Eri, ε Ari, μ¹ Cyg.
+    set is full of named stars: τ Oph and ξ Sco (both entries of each),
+    20 Lyn, 8 Lac, 65 Psc, ε Ari.
   - **5 where SIMBAD backs the manifest's shipped HD against IV/25** —
     HD 17479A, HD 18281 and HD 18282 (a mutual swap), HD 213973B,
     HD 224646B. A rule keyed
