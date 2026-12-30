@@ -376,7 +376,7 @@ export function derivedLabelEdits(
   const edits = new Map<string, LabelEdit[]>();
   const edit = (key: string, e: LabelEdit): void => {
     const record = shipped.get(key);
-    if (record === undefined) throw new Error(`derived-only: no spine record ${key} to edit`);
+    if (record === undefined) throw new Error(`label edit: no spine record ${key} to edit`);
     shipped.set(key, applyLabelEdits(record, [e], key));
     edits.set(key, [...(edits.get(key) ?? []), e]);
   };
@@ -384,7 +384,7 @@ export function derivedLabelEdits(
   const land = (cell: DerivedOnlyCell, value: string, key: string): void => {
     const landing = `${cell}:${cell === 'gl' ? normaliseGjKey(value) ?? value : value}`;
     const other = landedOn.get(landing);
-    if (other !== undefined && other !== key) throw new Error(`derived-only: ${cell} ${value} lands on both ${other} and ${key}`);
+    if (other !== undefined && other !== key) throw new Error(`label edit: ${cell} ${value} lands on both ${other} and ${key}`);
     landedOn.set(landing, key);
   };
   const leaving = verdicts.flatMap(({ key, divergence }) => {
@@ -396,9 +396,8 @@ export function derivedLabelEdits(
   for (const { key: from, cell, ships, onto } of leaving) {
     if (onto === null) continue;
     const landing = records.filter((r) => r.tyc === onto);
-    if (landing.length !== 1 || landing[0].originKey === from) {
-      throw new Error(`unlinked: ${cell} ${ships} moves onto TYC ${onto}, which ${landing.length} other spine records sit on`);
-    }
+    if (landing.length !== 1) throw new Error(`label edit: ${cell} ${ships} moves onto TYC ${onto}, which ${landing.length} spine records sit on`);
+    if (landing[0].originKey === from) throw new Error(`label edit: ${cell} ${ships} moves onto TYC ${onto}, the record it leaves`);
     land(cell, ships, landing[0].originKey);
     edit(landing[0].originKey, { cell, change: 'add', value: ships });
   }
@@ -418,7 +417,7 @@ export function derivedLabelEdits(
 export function applyLabelEdits<R extends LabelCells>(record: R, edits: readonly LabelEdit[], key: string): R {
   return edits.reduce((r, { cell, change, value }) => {
     if (change === 'remove') return without(r, cell, value);
-    if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
+    if (answersTo(r)[cell].length > 0) throw new Error(`label edit: ${key} takes ${cell} ${value} into a cell it already fills`);
     return carrying(r, cell, value);
   }, record);
 }
@@ -426,7 +425,7 @@ export function applyLabelEdits<R extends LabelCells>(record: R, edits: readonly
 /** The record with `value` gone from the cell, its first surviving alias promoted into the display cell. */
 function without<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
   const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
-  if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
+  if (kept.length === answersTo(record)[cell].length) throw new Error(`label edit: moving ${cell} ${value} off a record that does not ship it`);
   if (cell === 'gl' || cell === 'hip') return { ...record, [cell]: null };
   return withAliasValues(record, cell, kept.map(Number));
 }

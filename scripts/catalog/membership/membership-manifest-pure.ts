@@ -173,7 +173,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const edits = editsOf(editing);
   for (const i of [...decided.keys(), ...received]) {
     if (edits.has(keyOf(i))) {
-      throw new Error(`derived-only: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
+      throw new Error(`label edit: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
     }
   }
   const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);

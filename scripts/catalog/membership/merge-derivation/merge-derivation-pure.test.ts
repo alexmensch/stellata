@@ -407,7 +407,8 @@ describe('settling an unlinked cell', () => {
     expect(applyLabelEdits(at(B, 'GJ 5B'), swap.get(`spine:${B}`)!, 'b').gl).toBe('GJ 5A');
     expect([...derivedLabelEdits([departure(A, 'GJ 5A', null)], [at(A, 'GJ 5A')]).keys()]).toEqual([`spine:${A}`]);
     expect(() => derivedLabelEdits([departure(A, 'GJ 5A', B)], [at(A, 'GJ 5A')])).toThrow(/onto TYC 1-1-2, which 0/);
-    expect(() => derivedLabelEdits([departure(A, 'GJ 5A', B)], [at(A, 'GJ 5A'), at(B, 'GJ 9')])).toThrow(/already fills/);
+    expect(() => derivedLabelEdits([departure(A, 'GJ 5A', A)], [at(A, 'GJ 5A')])).toThrow(/label edit: gl GJ 5A moves onto TYC 1-1-1, the record it leaves/);
+    expect(() => derivedLabelEdits([departure(A, 'GJ 5A', B)], [at(A, 'GJ 5A'), at(B, 'GJ 9')])).toThrow(/^label edit: .* already fills/);
   });
 
   it('frees a departed GJ for the additions only where no spine record takes it', () => {
