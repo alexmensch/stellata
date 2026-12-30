@@ -11,7 +11,7 @@ import {
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import {
-  mirrorForms, readCsv, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
+  mirrorForms, parseRetryAfter, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
 /** A whole table in one query; `asu` is that query as an ASU mirror asks it, required where the archive has one. */
@@ -253,10 +253,18 @@ const fetchTransport: Transport = async (url, form, timeoutMs) => {
     body: form,
     signal: AbortSignal.timeout(timeoutMs),
   });
-  return { status: response.status, contentType: response.headers.get('content-type') ?? '', body: new Uint8Array(await response.arrayBuffer()) };
+  return {
+    status: response.status,
+    contentType: response.headers.get('content-type') ?? '',
+    body: new Uint8Array(await response.arrayBuffer()),
+    askAgainAtMs: parseRetryAfter(response.headers.get('retry-after'), Date.now()),
+  };
 };
 
-export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: (ms) => sleep(ms), report: reportService, log: console.log };
+/** The live wait between tries, randomly spread so that several pulls refused together do not ask again together. */
+const retrySleep = (ms: number): Promise<void> => sleep(spreadWait(ms, Math.random()));
+
+export const LIVE: TapClientDeps = { transport: fetchTransport, sleep: retrySleep, now: Date.now, report: reportService, log: console.log };
 
 /** The most rows a whole or sliced phase can hold: every query at its limit, or `ask`'s refusal past `maxRows`, which lets at most one more query's limit in. */
 function heldRows(phase: Phase, scope: Exclude<PhaseScope, { kind: 'request' }>, quote: TapArchive['quote']): number {

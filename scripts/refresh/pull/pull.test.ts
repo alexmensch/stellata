@@ -1,13 +1,15 @@
+import { createServer } from 'node:http';
+import { type AddressInfo } from 'node:net';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { pullQueryHash } from '../../pipeline/freshness';
 import { EmissionRefused, declareOutputs } from '../../util/emit-artifacts';
 import {
-  LIMIT_HEADROOM, MAX_TABLE_CELLS, answeredLine, assertTablesFit, batchQueries, describePhasedPull, describePull, phaseLimit,
+  LIVE, LIMIT_HEADROOM, MAX_TABLE_CELLS, answeredLine, assertTablesFit, batchQueries, describePhasedPull, describePull, phaseLimit,
   phaseQueries, queryLimit, runPhasedPull, runPull, type Phase, type PhasedPull, type Pull, type PullTable, type WrittenTable,
 } from './pull';
 import { checkpoint } from './checkpoint';
@@ -242,6 +244,33 @@ describe('runPull', () => {
 
     await runPull(pullOf({ stars: STARS, pairs: withFloor(0.6) }), deps(missingThree).deps);
     expect([read('stars.tsv'), read('pairs.tsv')]).toEqual(['source_id\tparallax\n1\t0.5\n2\t\n', 'source_id\tperiod\n1\t5\n2\t10\n']);
+  });
+});
+
+describe('LIVE', () => {
+  it('sleeps longer than asked by the random spread', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(1);
+    try {
+      const start = performance.now();
+      await LIVE.sleep(100);
+      expect(performance.now() - start).toBeGreaterThan(115);
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it('hands on the wait a refusal\'s Retry-After asks for', async () => {
+    const server = createServer((_, res) => { res.writeHead(503, { 'Retry-After': '7' }).end('busy'); });
+    await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
+    try {
+      const askedMs = Date.now();
+      const reply = await LIVE.transport(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, undefined, 5_000);
+      expect(reply.status).toBe(503);
+      expect(reply.askAgainAtMs).toBeGreaterThanOrEqual(askedMs + 7_000);
+      expect(reply.askAgainAtMs).toBeLessThanOrEqual(Date.now() + 7_000);
+    } finally {
+      server.close();
+    }
   });
 });
 
