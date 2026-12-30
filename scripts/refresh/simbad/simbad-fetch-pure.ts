@@ -11,6 +11,9 @@ import {
 /** The most ids one object holds under one namespace in a batch, on average: sizes an ident batch's limit. */
 export const IDENTS_PER_NAMESPACE = 2;
 
+/** Ids per lookup by id text: README.md#an-id-lookup-asks-200-at-a-time. */
+export const IDENT_LOOKUP_BATCH_SIZE = 200;
+
 export interface SimbadPhases {
   /** Identifier → oid, by exact id. */
   readonly resolve: Phase;
@@ -54,7 +57,7 @@ export function simbadPhases(spec: PhaseSpec): SimbadPhases {
     resolve: {
       from: 'ident',
       columns: [{ name: 'oidref' }, { name: 'id' }],
-      scope: { kind: 'request', key: 'id', batchSize: SIMBAD_BATCH_SIZE, rowsPerId: 1 },
+      scope: { kind: 'request', key: 'id', batchSize: IDENT_LOOKUP_BATCH_SIZE, rowsPerId: 1 },
     },
     basic: {
       from: 'basic',

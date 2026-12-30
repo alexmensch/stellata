@@ -90,6 +90,16 @@ The fake matches the same way (`simbadMatchKey`).
 `resolveOids` refuses any suffix outside
 `[A-Za-z0-9 .+-]` rather than composing a query it cannot quote.
 
+## An id lookup asks 200 at a time
+
+Looking ids up by their text (`id IN ('Gaia DR3 …', …)`, the resolve phase)
+carries `IDENT_LOOKUP_BATCH_SIZE` (200) per query; every query by integer oid
+carries `SIMBAD_BATCH_SIZE` (1,000). SIMBAD-Harvard answers 200 text ids in
+about 0.3 s and returns its proxy's 504 after 60 s on 300 or more, while 1,000
+oids take 0.5 s (2026-12-30). A batch size is no part of a pull's describe, so
+changing one stales no record; it does change each query's text, so a failed
+run's checkpoint is not replayed.
+
 ## An unbibcoded value never reaches the file
 
 [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers) makes the bibcode the source and SIMBAD only
