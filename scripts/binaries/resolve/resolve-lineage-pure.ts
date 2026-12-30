@@ -162,6 +162,10 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
     '2026-12-25',
     'The component\'s Gaia source was bound as a copy of the star of a letter that holds a different source: two stars under one blend group, so the source is the component\'s own.',
   ), { gaia: textParam() }),
+  'position.held-where-measured': withParams(outcomeCode(
+    '2026-12-30',
+    'No catalogue states a proper motion for the component\'s Gaia source, so every Stage 2 step that weighed its position read it where Gaia measured it, 16 years from the WDS epoch.',
+  ), { gaia: textParam() }),
   'simbad.displaced': withParams(outcomeCode(
     '2026-12-25',
     'A SIMBAD component object the star-to-letter assignment moves to a letter another SIMBAD object keeps: its source is bound to a component all the same, and it has no row of its own.',
@@ -209,11 +213,14 @@ export function componentIdParams(c: Pick<ResolvedComponent, 'gaia' | 'hip'>): L
   return idParams(valueOf(c.gaia), valueOf(c.hip));
 }
 
-type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> };
+type LineageInputs = Pick<Stage2Result, 'pairs' | 'refusals' | 'touches' | 'splitCopies' | 'unconfirmedHips' | 'heldSources'> & { readonly simbad: Pick<Stage2Result['simbad'], 'displaced' | 'xids'> };
 
 export function* resolveLineageRows(result: LineageInputs): Generator<LineageRow> {
   for (const { row, component: c } of componentSides(result.pairs)) {
     yield stageRow(RESOLVE_CODES, rowKey(row, c.component), tierBranch(resolveViaOf(c)), componentIdParams(c), []);
+    if (c.gaia !== null && result.heldSources.has(c.gaia.value)) {
+      yield stageRow(RESOLVE_CODES, rowKey(row, c.component), 'position.held-where-measured', { gaia: c.gaia.value }, []);
+    }
   }
   for (const r of result.refusals) {
     const key = rowKey(r.pair, r.component);
@@ -267,6 +274,7 @@ export function resolveCounts(lines: readonly LineageLine[]) {
   }
   return {
     star_of_other_letter_rejected: perCode[RESOLVE_CODES.liveCode('refused.star-of-other-letter')],
+    position_held_where_measured: perCode[RESOLVE_CODES.liveCode('position.held-where-measured')],
     hip_hipparcos_letter_unconfirmed: perCode[RESOLVE_CODES.liveCode('hip.hipparcos-letter-unconfirmed')],
     ...bindingIntegrityCounts([...verdicts.values()]),
   };

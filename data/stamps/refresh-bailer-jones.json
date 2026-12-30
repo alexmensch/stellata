@@ -1,6 +1,6 @@
 {
   "inputs": {
-    "data/gaia/gaia_astrometry_source_id_request.tsv": "fd88c3eb570cea78446910040a67b446129e2996"
+    "data/gaia/gaia_astrometry_source_id_request.tsv": "694046e66e26fb7828a8e0614d7df6c4d7aaf697"
   },
   "outputs": {
     "data/bailer-jones/bailer-jones-dr3.tsv": "64a4ea2841e138281764efc5f4b7771bf6fb260f"

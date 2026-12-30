@@ -68,7 +68,7 @@ describe('resolvePmRescue', () => {
   it('falls past Tycho-2 where the row has no mean solution', () => {
     const res = resolvePmRescue({
       ...NOTHING,
-      tycho2: tycho2Row({ pmRaMasyr: null, pmDecMasyr: null, fromIcrs: true }),
+      tycho2: tycho2Row({ pmRaMasyr: null, pmDecMasyr: null, mean: null }),
       simbad: cited(),
       gaia: null,
     });

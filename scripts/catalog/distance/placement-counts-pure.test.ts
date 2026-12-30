@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { movingAt } from '../measured-position/measured-position-fixture';
 
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
@@ -19,7 +20,7 @@ const PLACED: PlacedPlacement = {
   parallax: { via: 'gliese_plx', value: { mas: 10, errMas: 0.01 }, evidence: [GL], refusals: [] },
   direction: {
     via: 'gaia_5p',
-    value: { srcRaDeg: 0, srcDecDeg: 0, srcEpoch: 2016, srcPmraMasyr: 1, srcPmdecMasyr: 1, velVia: 'gaia_pm' },
+    value: { position: movingAt(0, 0, 2016, [1, 1]), velVia: 'gaia_pm' },
     evidence: [GAIA],
     refusals: [],
   },

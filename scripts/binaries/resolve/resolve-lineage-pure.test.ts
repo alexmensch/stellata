@@ -23,7 +23,7 @@ function stage2(
   const audit = auditBindingIntegrity(biSystem(rows), idx, run.assignment);
   return {
     pairs: enforceBindingVerdicts(audit, idx, run.binder, new Set()), refusals, touches: verdictTouches(audit),
-    verdicts: audit.verdicts, unconfirmedHips, splitCopies: [], simbad: { displaced: [], xids: new Map() },
+    verdicts: audit.verdicts, unconfirmedHips, heldSources: new Set<string>(), splitCopies: [], simbad: { displaced: [], xids: new Map() },
   };
 }
 
@@ -40,6 +40,11 @@ const castor = () => stage2(
 );
 
 describe('resolveLineageRows', () => {
+  it('names each component whose source no catalogue moves', () => {
+    const rows = [...resolveLineageRows({ ...castor(), heldSources: new Set([SC]) })].filter((r) => r.code === 'resolve.position.held-where-measured');
+    expect(rows.map((r) => [r.key, r.params])).toEqual([[`multiples:${BI_WDS}-AC/C`, `{"gaia":"${SC}"}`]]);
+  });
+
   it('writes each component\'s tier, each refusal, each unconfirmed HIP and its part in each verdict under its multiples.tsv row', () => {
     const ac = biSystem([['AC', 10.0, 0.0, [SA, null], [SX, null]]])[0].pair;
     const r = geometric(
@@ -93,6 +98,7 @@ describe('resolveCounts', () => {
     expect(c.touches).toHaveLength(3);
     expect(resolveCounts([...resolveLineageLines(r), ...resolveLineageLines(c)])).toEqual({
       star_of_other_letter_rejected: 2,
+      position_held_where_measured: 0,
       hip_hipparcos_letter_unconfirmed: 1,
       ...bindingIntegrityCounts([...r.verdicts, ...c.verdicts]),
     });

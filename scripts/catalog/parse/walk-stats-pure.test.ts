@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { movingAt } from '../measured-position/measured-position-fixture';
 
 import { sourceRowRef } from '../../util/sources/row-ref-pure';
 import { GLIESE } from '../gliese-source';
@@ -26,7 +27,7 @@ const PLACED: PlacedPlacement = {
   direction: {
     via: 'tycho2',
     value: {
-      srcRaDeg: 0, srcDecDeg: 0, srcEpoch: 2000, srcPmraMasyr: 1, srcPmdecMasyr: 1, velVia: 'tycho2_pm', tycho2Solution: 'mean',
+      position: movingAt(0, 0, 2000, [1, 1]), velVia: 'tycho2_pm', tycho2Solution: 'mean',
     },
     evidence: [TYC_REF],
     refusals: [],

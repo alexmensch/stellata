@@ -1,15 +1,17 @@
 // The membership manifest as Stages 2-3 read it: each HIP's derived Gaia source, every record placed by the owned position sources, and each record's TYC and GJ. See README.md#the-manifest.
 
-import { directionAtEpoch, raDecFromUnitVector } from '../../../src/astro-core/equatorial-basis';
-import { resolveDirection, type DirectionLookups } from '../../catalog/distance/direction-cascade';
+import { raDecFromUnitVector } from '../../../src/astro-core/equatorial-basis';
+import { positionOnMotion, resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
+import { heldWhereMeasured, positionAt, type Placed } from '../../catalog/measured-position/measured-position-pure';
+import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
 import type { ManifestRecord } from '../../catalog/membership/membership-manifest-tsv';
 import type { MatchStar } from '../resolve/position-match-pure';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 
 export interface ManifestStar extends MatchStar {
   readonly gaia: string | null;
-  /** The position's source states a proper motion: `position_pm`, else `position_nopm`. */
-  readonly hasPm: boolean;
+  /** Carried to the WDS epoch on the motion it ships with (`position_pm`), or held where it was measured (`position_nopm`). */
+  readonly placedBy: Placed['by'];
 }
 
 /** What the designation-keyed tiers look a record up by. */
@@ -34,6 +36,9 @@ export interface ManifestIndex {
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hds: ManifestHds;
   readonly stars: readonly ManifestStar[];
+  /** Each bound source whose Gaia fit states no motion, to the one its record ships on: README.md#the-motion-of-a-motionless-source */
+  readonly motionless: ReadonlyMap<string, ResolvedProperMotion>;
+  readonly hips: ReadonlySet<number>;
   /** Only the records carrying either. */
   readonly designations: ManifestDesignations;
 }
@@ -41,17 +46,14 @@ export interface ManifestIndex {
 /** The astrometry request's run of Stage 2: a step may not read the manifest
  *  (/scripts/pipeline/README.md#loops-through-committed-files). */
 export const WITHHELD_MANIFEST: ManifestIndex = Object.freeze({
-  hipToGaia: new Map(), hds: { bySource: new Map(), bySourcelessHip: new Map() }, stars: Object.freeze([]),
+  hipToGaia: new Map(), hds: { bySource: new Map(), bySourcelessHip: new Map() }, stars: Object.freeze([]), motionless: new Map(), hips: new Set<number>(),
   designations: { bySource: new Map(), byHip: new Map() },
 });
 
-export type ManifestPositionSources = Pick<DirectionLookups, 'gaiaAstrometry' | 'hip2' | 'nss' | 'tycho2'>;
-
-/** A record no source places takes no part in the match. A HIP or a Gaia source on two records throws. */
+/** A record no source places, or only CNS5 or SIMBAD does, takes no part in the match. A HIP or a Gaia source on two records throws. */
 export function buildManifestIndex(
-  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl' | 'hd'>>, sources: ManifestPositionSources,
+  records: Iterable<Pick<ManifestRecord, 'hip' | 'tyc' | 'gaiaSourceId' | 'gl' | 'hd'>>, sources: StarSources,
 ): ManifestIndex {
-  const lookups: DirectionLookups = { ...sources, cns5: new Map() };
   const hipToGaia = new Map<number, string>();
   const hdBySource = new Map<string, number | null>();
   const hdBySourcelessHip = new Map<number, number | null>();
@@ -60,6 +62,7 @@ export function buildManifestIndex(
   const seenHips = new Set<number>();
   const seenSources = new Set<string>();
   const stars: ManifestStar[] = [];
+  const motionless = new Map<string, ResolvedProperMotion>();
   for (const r of records) {
     const designations = r.tyc === null && r.gl === null ? null : { tyc: r.tyc, gl: r.gl };
     if (r.hip !== null) {
@@ -75,23 +78,14 @@ export function buildManifestIndex(
       hdBySource.set(r.gaiaSourceId, r.hd);
       if (designations !== null) designationsBySource.set(r.gaiaSourceId, designations);
     }
-    const resolved = resolveDirection(
-      { sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: null, simbad: null, closestCompanionArcsec: null, curated: null }, lookups,
-    );
-    if (resolved.via === 'none') continue;
-    const s = resolved.value;
-    const atWds = directionAtEpoch(
-      { raDeg: s.srcRaDeg, decDeg: s.srcDecDeg }, { pmRaMasyr: s.srcPmraMasyr, pmDecMasyr: s.srcPmdecMasyr },
-      s.srcEpoch, WDS_PRECISE_COORD_EPOCH,
-    );
-    const { raDeg, decDeg } = raDecFromUnitVector(atWds);
-    stars.push({
-      raDeg, decDeg, hip: r.hip, gaia: r.gaiaSourceId, readings: [atWds],
-      hasPm: s.srcPmraMasyr !== null && s.srcPmdecMasyr !== null,
-    });
+    const star = resolveStar({ sourceId: r.gaiaSourceId, hip: r.hip, tyc: r.tyc, gl: r.gl }, null, sources);
+    if (star !== null && star.gaia !== null && gaiaPosition(star.gaia).motion === null) motionless.set(r.gaiaSourceId!, star.pm);
+    if (star === null || star.direction.via === 'cns5' || star.direction.via === 'simbad') continue;
+    const { direction, by } = heldWhereMeasured(positionAt(positionOnMotion(star.direction.value.position, star.pm), WDS_PRECISE_COORD_EPOCH));
+    stars.push({ ...raDecFromUnitVector(direction), hip: r.hip, gaia: r.gaiaSourceId, readings: [direction], placedBy: by });
   }
   return {
-    hipToGaia, hds: { bySource: hdBySource, bySourcelessHip: hdBySourcelessHip }, stars,
+    hipToGaia, hds: { bySource: hdBySource, bySourcelessHip: hdBySourcelessHip }, stars, motionless, hips: seenHips,
     designations: { bySource: designationsBySource, byHip: designationsByHip },
   };
 }
