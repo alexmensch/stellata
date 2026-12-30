@@ -4,7 +4,6 @@ import {
   angularSeparationArcsec, directionAtEpoch, unitVectorFromRaDec, type PositionEpoch, type ProperMotion, type SkyPosition, type UnitVector,
 } from '../../../src/astro-core/equatorial-basis';
 
-/** A proper motion with its standard errors, null where the source states none. */
 export interface CarryingMotion extends ProperMotion {
   readonly pmRaErrorMasyr: number | null;
   readonly pmDecErrorMasyr: number | null;
@@ -16,7 +15,6 @@ export interface MeasuredPosition extends SkyPosition {
   readonly motion: CarryingMotion | null;
 }
 
-/** A position something can carry to any epoch. */
 export interface MovingPosition extends MeasuredPosition {
   readonly motion: CarryingMotion;
 }
@@ -34,7 +32,6 @@ export type PositionAt =
 
 export const sameEpoch = (year: number): PositionEpoch => ({ ra: year, dec: year });
 
-/** Null unless both components are stated. */
 export function carryingMotion(
   pmRaMasyr: number | null, pmDecMasyr: number | null, pmRaErrorMasyr: number | null = null, pmDecErrorMasyr: number | null = null,
 ): CarryingMotion | null {
@@ -93,7 +90,6 @@ export function comparisonEpoch(a: MeasuredPosition, b: MovingPosition): number 
   return (ra * ra * ea + rb * rb * eb) / (ra * ra + rb * rb);
 }
 
-/** How far apart two measured stars stand, met where that is best known. */
 export function separationArcsec(a: MeasuredPosition, b: MovingPosition): number {
   const epoch = comparisonEpoch(a, b);
   const at = positionAt(a, epoch);

@@ -130,7 +130,6 @@ export function routeAstrometry(c: RoutedIdentifiers, closestCompanionArcsec: nu
   });
 }
 
-/** The motion a measured component ships on, as the binaries tests spell one. */
 export function statedMotion({ position: { motion } }: MeasuredAstrometry): StatedProperMotion | null {
   return motion === null ? null : { pmraMasyr: motion.pmRaMasyr, pmdecMasyr: motion.pmDecMasyr };
 }

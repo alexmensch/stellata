@@ -144,7 +144,6 @@ export function directionAtEpoch(
   );
 }
 
-/** `directionAtEpoch` as (ra, dec). */
 export function skyPositionAtEpoch(
   pos: SkyPosition, pm: ProperMotion, fromEpoch: number | PositionEpoch, toEpoch: number,
 ): SkyPosition {

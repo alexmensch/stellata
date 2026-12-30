@@ -23,7 +23,6 @@ export function sourcePosition(source: string, indices: SourceIndices): Measured
 
 const atWdsEpoch = (position: MeasuredPosition): Placed => heldWhereMeasured(positionAt(position, WDS_PRECISE_COORD_EPOCH));
 
-/** The source's place at the WDS epoch, and whether a motion put it there. */
 export function placedSourceAt(source: string, indices: SourceIndices): Placed | null {
   const position = sourcePosition(source, indices);
   return position === null ? null : atWdsEpoch(position);

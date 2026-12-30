@@ -39,7 +39,6 @@ export type Tycho2SolutionKind = 'mean' | 'photocentre' | 'observed';
 export const tycho2Motion = (row: Tycho2Row): CarryingMotion | null =>
   carryingMotion(row.pmRaMasyr, row.pmDecMasyr, row.pmRaErrorMasyr, row.pmDecErrorMasyr);
 
-/** The observed cell, each coordinate at the epoch it was measured at. */
 export function tycho2ObservedPosition(row: Tycho2Row): MeasuredPosition {
   const { raDeg, decDeg, raEpoch, decEpoch } = row.observed;
   return { raDeg, decDeg, epoch: { ra: raEpoch, dec: decEpoch }, motion: tycho2Motion(row) };

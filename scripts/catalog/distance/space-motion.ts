@@ -42,7 +42,6 @@ const settled = (rescue: PmRescueResolution | null, motion: CarryingMotion | nul
 /** A curated record's solution, taken whole: no catalogue is asked for another motion. */
 export const motionAsCurated = ({ position }: DirectionSolution): ResolvedProperMotion => settled(null, position.motion);
 
-/** A star's position, wherever measured, on the motion it ships with. */
 export function positionOnMotion(position: MeasuredPosition, { motion }: ResolvedProperMotion): MeasuredPosition {
   return { ...position, motion };
 }

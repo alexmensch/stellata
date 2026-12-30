@@ -110,15 +110,11 @@ export function hip2PmDisagrees(
   );
 }
 
-/** `via` where the solution states a motion of its own, else `zero`. */
 const solutionOf = (position: MeasuredPosition, via: VelocityVia): DirectionSolution =>
   ({ position, velVia: position.motion === null ? 'zero' : via });
 
 /** Select the astrometric solution one spine row's sky direction comes from,
  *  through the trust cascade. Route semantics + priority order in ./README.md#direction-resolution.
- *
- *  The solution is NOT advanced here: `positionOnMotion` (space-motion.ts) does
- *  that on the motion `resolveProperMotion` settles on, which may be another catalogue's.
  *
  *  `none` only when no tier reaches the row at all. That is a record with no
  *  owned direction, which `/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers` makes a /docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change
