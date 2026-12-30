@@ -143,6 +143,8 @@ same thing — single-use helpers stay with their consumer.
   split f-strings into tokens) and a local identity must equal CI's.
   Changing either normaliser changes every recorded code identity, so it
   re-keys the committed `data/stamps/` records in the same commit.
+- `iso-date-pure.ts` (+ test) — `IsoDate`, a `YYYY-MM-DD` date's type, and
+  `isIsoDate`, true only for a day the calendar holds.
 - `import-closure.ts` / `import-closure-pure.ts` (+ test) — a TypeScript
   build's code inputs. `entryClosure(entries)` is every module the given
   entry files import, read from an esbuild metafile (`entryMetafile`, which
@@ -154,7 +156,7 @@ same thing — single-use helpers stay with their consumer.
 - `release-version.ts` (+ test) — the release version and its tag
   (`TAG_PREFIX`, `TAG_GLOB`, `tagOf`, `versionOfTag`, `parseVersion`), and
   `releaseAt(ref)`, the newest release tag reachable from `ref`: the
-  version every build, site figure and recorded provenance names, since no
+  version every site figure, deploy and perf record names, since no
   file in the tree states one; `releaseCommitAt(ref)`, the commit that
   release was cut at, where the deploy's release plan starts; and
   `releaseOn(commit)`, the newest release a commit itself was tagged as
@@ -192,25 +194,7 @@ same thing — single-use helpers stay with their consumer.
   belongs to, and `BROWSER_TREES`: the one list both import-boundary tests
   (`/tests/README.md#pipeline-viewer-boundary`) and the step table's
   outputs-module walk ([Load-time rules](../pipeline/step-table/README.md#load-time-rules)) read.
-- `round-pure.ts` (+ test) — one rounding, half to even on the double's
-  exact decimal value as a `BigInt`, behind its spellings:
-  `roundHalfEven(x, digits)`, Python's `round`;
-  `roundEach`, the same over each element of a tuple;
-  `formatFixed(x, digits)`, Python's `f"{x:.{digits}f}"` text (a refresh
-  pull's fixed-decimal column format);
-  `formatExponent(x, digits)`, Python's `f"{x:.{digits}e}"` (the exponent
-  format); and
-  `roundSignificant(v, digits)`, significant figures through
-  `toPrecision`. Every number a TypeScript build rounds into a JSON
-  artifact goes through one of them, never `Math.round(x · 10ⁿ) / 10ⁿ`,
-  whose multiply moves near-ties. Beside them, `formatRepr(x, width)`,
-  Python's `repr(x)` of a double or numpy's `str` of a float32: the
-  shortest digits that read back to `x`, no rounding (a refresh pull's
-  shortest-digits column format); and `formatDeclared(x, digits, width)`,
-  a VizieR value at its catalogue's declared `Fw.d`: those shortest digits
-  rounded half away from zero, which reproduces CDS's printed values where
-  rounding the exact binary value does not
-  ([FITS replies](../refresh/pull/README.md#fits-replies)).
+- `rounding/` — the one rounding, and the decimal text of a number. Own README.
 - `seeded-random-pure.ts` (+ test) — `mulberry32(seed)`, the one seeded
   uniform generator: the synthetic faint catalogue's draws
   (`../perf/synthetic-catalog/`) and the SIMBAD validation sample's
@@ -255,6 +239,12 @@ same thing — single-use helpers stay with their consumer.
   [Proving a restructuring byte-identical](#proving-a-restructuring-byte-identical).
 - `counts/` — the one tally (`fold`) and the staged count snapshot
   (`nestByStage` over count blocks, `flattenStages`). Own README.
+- `stopwatch.ts` — a log line's elapsed time, off the monotonic clock, so a
+  step reads no date to time itself.
+- `retry-after.ts` (+ test) — the wait a `Retry-After` header asks for, in
+  milliseconds. A header may name a clock time, so this is the one module of a
+  pull that reads the wall clock to wait; it hands out a duration and never a
+  date ([Committed files depend only on the tree](../pipeline/README.md#committed-files-depend-only-on-the-tree)).
 - `staged-write.ts` — the one stage-then-rename: `writeStaged` writes
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
@@ -334,7 +324,10 @@ same thing — single-use helpers stay with their consumer.
   TypeScript manual step and copies into its record as `answeredBy`. Outside
   `record.ts` it records nothing. Its callers: the refresh pulls' TAP client
   (`../refresh/pull/`) and `fetchHorizonsText`, so both Horizons fetchers
-  record `HORIZONS_SERVICE`.
+  record `HORIZONS_SERVICE`. `grantedReuse()` reads what `record-step.ts`
+  hands back, to a pull whose describe is `MayKeepRows`, through `REUSE_ENV`: the last run's services, where a pull may
+  keep its rows ([Asking only for new
+  ids](../refresh/pull/README.md#asking-only-for-new-ids)).
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,
   and the Node major it must run under. Own README.
 - `step-command-pure.ts` — `rerunCommand(step)`, `pnpm run <step>`: the one
@@ -423,7 +416,7 @@ six minutes), and a dev server on the same checkout serves nothing meanwhile.
    `LINEAGE_STAGES` entry) is hashed without its `commit` and without every
    code-file entry of its `inputs` (`CODE_FILE`, keys and all;
    `comparableHeaderText`), since both differ between any two commits that
-   edit pipeline code; its stage, version, data-file inputs and `files`
+   edit pipeline code; its stage, data-file inputs and `files`
    still count, by path as well as hash, so moving a data input a stage reads
    reads its header changed. The snapshot runs the base commit's own copy of
    this module, so headers compare this way only when the base contains

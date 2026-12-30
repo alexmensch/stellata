@@ -2,6 +2,7 @@
 
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import { outcomeCode, stageCodes, type CodeDeclaration, type StageCounts } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { MULTIPLES_ROW_KEY } from '../multiples-row-key-pure';
@@ -22,20 +23,27 @@ const COPIED: Record<InheritanceKind, string> = {
   partner: 'from its pair\'s primary at a measured or unmeasured ρ',
 };
 
-type Branch<I extends Identifier> = `${I}.own` | `${I}.unbound` | `${I}.inherited.${InheritanceKind}`;
+type OriginBranch = 'own' | 'unbound' | `inherited.${InheritanceKind}`;
+type Branch<I extends Identifier> = `${I}.${OriginBranch}`;
 
-function identifierCodes<I extends Identifier>(id: I): Record<Branch<I>, CodeDeclaration> {
+function identifierCodes<I extends Identifier>(id: I, added: Readonly<Record<OriginBranch, IsoDate>>): Record<Branch<I>, CodeDeclaration> {
   const what = IDENTIFIERS[id];
   return Object.fromEntries([
-    [`${id}.own`, outcomeCode(`The component bound its ${what} itself.`)],
-    ...INHERITANCE_KINDS.map((how) => [`${id}.inherited.${how}`, outcomeCode(`The component's ${what} is copied ${COPIED[how]}.`)]),
-    [`${id}.unbound`, outcomeCode(`The component has no ${what}.`)],
+    [`${id}.own`, outcomeCode(added.own, `The component bound its ${what} itself.`)],
+    ...INHERITANCE_KINDS.map((how) => [`${id}.inherited.${how}`, outcomeCode(added[`inherited.${how}`], `The component's ${what} is copied ${COPIED[how]}.`)]),
+    [`${id}.unbound`, outcomeCode(added.unbound, `The component has no ${what}.`)],
   ]) as Record<Branch<I>, CodeDeclaration>;
 }
 
 export const BINDING_CODES = stageCodes(BINDING_LINEAGE.stage, {
-  ...identifierCodes('gaia'),
-  ...identifierCodes('hip'),
+  ...identifierCodes('gaia', {
+    own: '2026-11-14', unbound: '2026-11-14', 'inherited.blend': '2026-11-14', 'inherited.letter': '2026-11-14', 'inherited.parent': '2026-11-14',
+    'inherited.partner': '2026-11-14',
+  }),
+  ...identifierCodes('hip', {
+    own: '2026-11-14', unbound: '2026-11-14', 'inherited.blend': '2026-11-14', 'inherited.letter': '2026-11-14', 'inherited.parent': '2026-11-14',
+    'inherited.partner': '2026-11-14',
+  }),
 });
 
 /** Binding's count block: its lines folded per live code. */

@@ -7,14 +7,14 @@ import { expect, it } from 'vitest';
 
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
 import { ascending } from '../../../src/astro-core/order-pure';
-import { cellReader, checkedRows, formatTsv, sortRows, storedColumns, type Column, type Row } from './columns-pure';
+import { cellReader, checkedRows, formatTsv, sortRows, storedColumns, tsvRow, type Column, type Row } from './columns-pure';
 import { spotRowCheck } from './gates-pure';
 import type { WrittenTable } from './pull';
 import { cutEdges, sliceCounts, type SliceKey } from './slices-pure';
 import { readCsv, tapClient, type AsuQuery, type TapArchive, type TapClientDeps } from './tap-pure';
 
 /** A test's client deps besides its transport: no backoff, no reporting, no log. */
-export const QUIET_DEPS: Omit<TapClientDeps, 'transport'> = { sleep: async () => {}, now: Date.now, report: () => {}, log: () => {} };
+export const QUIET_DEPS: Omit<TapClientDeps, 'transport'> = { sleep: async () => {}, now: () => performance.now(), report: () => {}, log: () => {} };
 
 export const committedText = (file: string): string => readFileSync(join(REPO_ROOT, file), 'utf8');
 
@@ -24,7 +24,7 @@ export const tsvLines = (text: string): string[] => text.slice(0, -1).split('\n'
 /** A committed table's data lines and their cells, an empty cell as `null`. */
 export function committedRows(file: string): { readonly lines: readonly string[]; readonly rows: readonly Row[] } {
   const [, ...lines] = tsvLines(committedText(file));
-  return { lines, rows: lines.map((line) => line.split('\t').map((cell) => (cell === '' ? null : cell))) };
+  return { lines, rows: lines.map(tsvRow) };
 }
 
 /** The checked rows of a CSV reply's data lines under `columns`' header. */
@@ -92,5 +92,20 @@ export function recordedTableCases(name: string, file: string, table: WrittenTab
   it.skipIf(!readable)('orders the committed table by its sort key, as a pull writes it', () => {
     const { lines, rows } = committedRows(file);
     expect(sortRows(table.columns, rows, table.sortBy, name).map((row) => row.map((c) => c ?? '').join('\t'))).toEqual(lines);
+  });
+}
+
+/** What an incremental pull does with its last run's rows, on the committed `file`: gate the written cells and write them again. */
+export function heldTableCases(name: string, file: string, tableOf: () => WrittenTable): void {
+  const readable = lfsContentReadable(join(REPO_ROOT, file));
+
+  it.skipIf(!readable)('passes its spot rows on the committed table\'s rounded cells', () => {
+    const table = tableOf();
+    const cells = committedRows(file).rows.map(cellReader(table.columns, name));
+    expect(spotRowCheck(name, cells, table.spotRows)).toMatchObject({ kind: 'pass' });
+  });
+
+  it.skipIf(!readable)('writes the committed table\'s own rows back byte for byte', () => {
+    expect(formatTsv(file, tableOf().columns, committedRows(file).rows) === committedText(file)).toBe(true);
   });
 }

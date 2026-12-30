@@ -13,7 +13,7 @@ import type { StageCounts } from '../catalog/lineage/reason-codes/reason-codes-p
 import { countedStageLineage, type LineageBudget, type StageLineageEmission } from '../catalog/lineage/stage-lineage';
 import { allocate, type Upstream } from './allocate-pure';
 import { objectOutcomeRows, type ObjectOutcomeCodes } from './allocation-lineage-pure';
-import { allocationRun, loadRegistry, registryTexts } from './registry-io';
+import { allocationDate, loadRegistry, registryTexts } from './registry-io';
 import { inPartition } from './registry-partitions-pure';
 import {
   siblingArtifactObjects, type SiblingArtifact, type SiblingArtifactSpec, type SiblingItem,
@@ -49,7 +49,7 @@ export function allocateSibling<N extends SiblingPartition, I extends string>(
     ledger: registry.ledger,
     events: registry.events,
     scope: inPartition(spec.ns),
-    ...allocationRun(),
+    date: allocationDate(),
   }, NO_LINEAGE);
   if (allocation.kind === 'failed') {
     throw new Error(

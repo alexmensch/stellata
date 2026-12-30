@@ -247,6 +247,81 @@ describe('runPull', () => {
   });
 });
 
+describe('a pull that holds its last run\'s rows', () => {
+  const HELD = { services: ['ARI-sync'], reaskEmpty: false };
+  const ROWS: Readonly<Record<string, string>> = { 1: '1,0.123449', 2: '2,10.00005', 4: '4,', 5: '5,7.5', 6: '6,8.25' };
+  const answering = (adql: string): string => {
+    const ids = /IN \(([^)]*)\)/.exec(adql)?.[1].split(', ') ?? [];
+    return `source_id,period\n${ids.flatMap((id) => (ROWS[id] ? [`${ROWS[id]}\n`] : [])).reverse().join('')}`;
+  };
+  const incremental = (ids: readonly string[], spot: PullTable['spotRows'] = PAIRS.spotRows, band = { min: 1, max: 9 }): Pull<'pairs'> => ({
+    archive: GAIA,
+    outputs: declareOutputs({ pairs: join(dir, 'pairs.tsv'), asked: join(dir, 'pairs.asked.tsv') }),
+    tables: {
+      pairs: {
+        ...PAIRS, columns: [{ name: 'source_id' }, { name: 'period', format: { fixed: 4, float32: true } }],
+        scope: { ...PAIRS_REQUEST, ids }, spotRows: spot, band,
+      },
+    },
+    incremental: { table: 'pairs' },
+  });
+  const SPOT: PullTable['spotRows'] = [{ key: 'source_id', value: '2', cells: { period: { near: 10, within: 0.01 } } }];
+  const both = (): string[] => ['pairs.tsv', 'pairs.asked.tsv'].map(read);
+  const queriedIds = (asked: readonly string[]): string[] => asked.flatMap((adql) => /IN \(([^)]*)\)/.exec(adql)?.[1].split(', ') ?? []);
+
+  async function firstRun(ids: readonly string[]): Promise<string[]> {
+    await runPull(incremental(ids, SPOT), deps(answering).deps, null);
+    return both();
+  }
+
+  it('says so in its describe, outside the hashed query', () => {
+    const described = describePull(incremental(['1']));
+    expect(described.incremental).toBe(true);
+    expect(described.query).not.toContain('incremental');
+    expect(describePull(pullOf({ stars: STARS, pairs: PAIRS }))).not.toHaveProperty('incremental');
+  });
+
+  it('lists the ids with no row, and asks only for added ids, dropping removed ones, to a full pull\'s bytes', async () => {
+    const full = await firstRun(['2', '3', '4', '5', '6', '7']);
+    expect((await firstRun(['1', '2', '3', '4']))[1]).toBe('source_id\tanswer\n3\tnone\n');
+    const { deps: d, asked, reported } = deps(answering);
+    await runPull(incremental(['2', '3', '4', '5', '6', '7'], SPOT), d, HELD);
+    expect(queriedIds(asked)).toEqual(['5', '6', '7']);
+    expect(both()).toEqual(full);
+    expect(full[1]).toBe('source_id\tanswer\n3\tnone\n7\tnone\n');
+    expect([...new Set(reported)]).toEqual(['ARI-sync', 'ESA-sync']);
+  });
+
+  it('asks nothing when ids only left, still naming the services behind the rows it kept', async () => {
+    await firstRun(['1', '2', '3']);
+    const { deps: d, asked, reported } = deps(answering);
+    const lines: string[] = [];
+    await runPull(incremental(['2', '3'], SPOT), { ...d, log: (line) => lines.push(line) }, HELD);
+    expect([asked, reported]).toEqual([[], ['ARI-sync']]);
+    expect(both()).toEqual(['source_id\tperiod\n2\t10.0000\n', 'source_id\tanswer\n3\tnone\n']);
+    expect(lines.at(-1)).toBe('no archive asked: every row held from the last run');
+  });
+
+  it('asks again for the ids that had no row under reaskEmpty, and for every id with nothing to reuse', async () => {
+    await firstRun(['1', '2', '3']);
+    const reask = deps(answering);
+    await runPull(incremental(['1', '2', '3'], SPOT), reask.deps, { ...HELD, reaskEmpty: true });
+    expect(queriedIds(reask.asked)).toEqual(['3']);
+    const whole = deps(answering);
+    await runPull(incremental(['1', '2', '3'], SPOT), whole.deps, null);
+    expect(queriedIds(whole.asked)).toEqual(['1', '2', '3']);
+  });
+
+  it.each<[string, PullTable['spotRows'], { min: number; max: number }]>([
+    ['a held spot row', [{ key: 'source_id', value: '1', cells: { period: '9' } }], { min: 1, max: 9 }],
+    ['the band over held and new rows together', SPOT, { min: 1, max: 2 }],
+  ])('gates %s, and writes nothing on a failure', async (_, spot, band) => {
+    const before = await firstRun(['1', '2']);
+    await expect(runPull(incremental(['1', '2', '5'], spot, band), deps(answering).deps, HELD)).rejects.toThrow(EmissionRefused);
+    expect(both()).toEqual(before);
+  });
+});
+
 describe('LIVE', () => {
   it('sleeps longer than asked by the random spread', async () => {
     const random = vi.spyOn(Math, 'random').mockReturnValue(1);
@@ -263,11 +338,12 @@ describe('LIVE', () => {
     const server = createServer((_, res) => { res.writeHead(503, { 'Retry-After': '7' }).end('busy'); });
     await new Promise<void>((done) => { server.listen(0, '127.0.0.1', done); });
     try {
-      const askedMs = Date.now();
+      const askedMs = performance.now();
       const reply = await LIVE.transport(`http://127.0.0.1:${(server.address() as AddressInfo).port}`, undefined, 5_000);
       expect(reply.status).toBe(503);
-      expect(reply.askAgainAtMs).toBeGreaterThanOrEqual(askedMs + 7_000);
-      expect(reply.askAgainAtMs).toBeLessThanOrEqual(Date.now() + 7_000);
+      expect(reply.askedWait?.forMs).toBe(7_000);
+      expect(reply.askedWait?.untilMs).toBeGreaterThanOrEqual(askedMs + 7_000);
+      expect(reply.askedWait?.untilMs).toBeLessThanOrEqual(LIVE.now() + 7_000);
     } finally {
       server.close();
     }
@@ -349,7 +425,7 @@ describe('a phased pull', () => {
     ? 'oidref,id\n7,HIP 1\n9,HIP 2\n'
     : 'oid,sp_type\n9,K0\n7,G2V\n');
 
-  const typesPull = (run: PhasedPull<'types'>['run'], extra: Partial<PhasedPull<'types'>> = {}): PhasedPull<'types'> => ({
+  const typesPull = (run: PhasedPull<'types'>['run'], extra: Partial<Pick<PhasedPull<'types'>, 'phases' | 'request' | 'parameters'>> = {}): PhasedPull<'types'> => ({
     archive: SIMBAD,
     outputs: declareOutputs({ types: join(dir, 'types.tsv') }),
     phases: { resolve: RESOLVE, basic: BASIC },
@@ -475,6 +551,18 @@ export function pullsWithoutRequiredGatesDoNotCompile(): PullTable[] {
     { ...ungated, band },
     // @ts-expect-error a table with an empty spot-row list
     { ...ungated, band, spotRows: [] },
+  ];
+}
+
+export function incrementalPullsOfAMovingArchiveDoNotCompile(): Pull<'pairs'>[] {
+  const outputs = declareOutputs({ pairs: 'pairs.tsv', asked: 'pairs.asked.tsv' });
+  const shared = { tables: { pairs: PAIRS }, incremental: { table: 'pairs' } } as const;
+  return [
+    { ...shared, outputs, archive: GAIA },
+    // @ts-expect-error SIMBAD's rows change under a fixed id
+    { ...shared, outputs, archive: SIMBAD },
+    // @ts-expect-error an incremental pull that writes no asked-id file
+    { ...shared, outputs: declareOutputs({ pairs: 'pairs.tsv' }), archive: GAIA },
   ];
 }
 

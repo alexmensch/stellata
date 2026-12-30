@@ -5,7 +5,7 @@ import { polarToTangent, type SkyPosition, type StatedProperMotion, type Tangent
 import { jdOfJulianYear, positionAngleToJ2000, precessionRotationFromJ2000 } from '../../../src/astro-core/precession';
 import { wdsIdPosition, type WdsPair } from '../../wds/wds-pure';
 import { onCommonFooting, type CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
-import type { ComponentAstrometry } from '../astrometry/routes-pure';
+import { statedMotion, type ComponentAstrometry } from '../astrometry/routes-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { ResolvedComponent } from '../resolve/components-pure';
 import { boundSpeedLimitKmS, properMotionMasyr } from './escape-velocity-pure';
@@ -36,13 +36,11 @@ export const CPM_SLIP_MIN_ARCSEC = 10.0;
 export const CPM_DRIFT_REJECT_FRACTION = 0.5;
 export const CPM_DRIFT_KEEP_FLOOR_ARCSEC = 2.0;
 
-/** The primary's own motion, else the one lent to it; a primary stating half a motion is lent none. */
+/** The primary's own motion, else the one lent to it. */
 export function primaryMotionOf(primary: ComponentAstrometry, lentPm: StatedProperMotion | null): PrimaryMotion | null {
-  if (primary.astrometryVia === 'unresolved' || (primary.pmraMasyr === null && primary.pmdecMasyr === null)) {
-    return lentPm === null ? null : { pm: lentPm, of: 'system' };
-  }
-  const { pmraMasyr, pmdecMasyr } = primary;
-  return pmraMasyr === null || pmdecMasyr === null ? null : { pm: { pmraMasyr, pmdecMasyr }, of: 'primary' };
+  const own = primary.astrometryVia === 'unresolved' ? null : statedMotion(primary);
+  if (own !== null) return { pm: own, of: 'primary' };
+  return lentPm === null ? null : { pm: lentPm, of: 'system' };
 }
 
 /** A WDS measure as an offset from J2000's north. */

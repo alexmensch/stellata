@@ -27,11 +27,15 @@ scripts/catalog/distance/
                                   conversion, the sanity ceiling and escape
                                   threshold, and VelocityVia — which
                                   catalogue supplied the PM.
-  space-motion.ts (+ test)        One star's motion from the cascades, in the
-                                  three steps the record walk and a companion's
-                                  mint both take (ownMotionFrom runs all
-                                  three for a mint): resolveProperMotion (the
-                                  direction tier's, else pm-rescue/'s),
+  space-motion.ts (+ test)        One star's motion from the cascades:
+                                  resolveProperMotion (the direction tier's,
+                                  else pm-rescue/'s), the only maker of a
+                                  ResolvedProperMotion
+                                  (#one-motion-per-star), resolveStar (a
+                                  star's direction and that motion off its own
+                                  identifiers), positionOnMotion, and the two
+                                  further steps a record and a companion's
+                                  mint take (ownMotionFrom):
                                   keptRadialVelocity (a term past the ceiling
                                   dropped) and spaceMotion (the clamp, and whether it is measured).
   gaia-distrust.ts (+ test)       `gaiaHas5pSolution`, `gaiaRowIs2p`,
@@ -110,10 +114,10 @@ one trust cascade, which the binaries' Stage 3 calls too
 | Route | Gate | Rows |
 | --- | --- | --- |
 | `gaia_5p` | Default: the row resolves to a source_id with a 5p row (`data/gaia/gaia_dr3_astrometry.tsv`, J2016.0) and non-null parallax. | ~<!-- count:build-catalog/placement.direction.gaia-5p k4 -->930.3k<!-- /count --> |
-| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->368<!-- /count --> |
+| `gaia_2p` | The fall-through for a 2p position-only Gaia row with no HIP2 cover: the Gaia position, no proper motion of its own. | <!-- count:build-catalog/placement.direction.gaia-2p -->367<!-- /count --> |
 | `gaia_nss_systemic` | Source has an NSS two-body orbit AND the 5p fit is flagged unreliable (RUWE / ipd). Same Gaia row values — DR3 refits `gaia_source` to the centre of mass for NSS sources — the tag carries provenance parity with Stage 3. | ~<!-- count:build-catalog/placement.direction.gaia-nss-systemic k3 -->32.1k<!-- /count --> |
 | `hip2_saturated` | No usable Gaia parallax (no source_id, no 5p row, or parallax NULL) and HIP2 covers the HIP. The Gaia-saturated bright set: Sirius, Vega, α Cen, Capella, … (J1991.25). | ~<!-- count:build-catalog/placement.direction.hip2-saturated k2 -->2k<!-- /count --> |
-| `hip2_pm_discrepant` | Gaia 5p present, a companion within 5″ ([the close-companion gate](#the-close-companion-gate)), and the Gaia and HIP2 PMs disagree by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->41<!-- /count --> |
+| `hip2_pm_discrepant` | Gaia 5p present, a companion within 5″ ([the close-companion gate](#the-close-companion-gate)), and the Gaia and HIP2 PMs disagree by > 50 mas/yr on either axis — orbit-corrupted 5p PM; HIP2's long baseline is closer to systemic. | ~<!-- count:build-catalog/placement.direction.hip2-pm-discrepant -->42<!-- /count --> |
 | `tycho2` | No Gaia astrometry row AND no HIP2 row, but the record carries a TYC. Tycho-2's **mean** position (`ra_mdeg`/`de_mdeg`), which the catalogue states at J2000. | <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> mean, <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> photocentre, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> observed |
 | `cns5` | The above, with no TYC but a `gl` CNS5 carries. CNS5's own coordinates, advanced from the row's own `pos_epoch`. | <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> |
 | `simbad` | The bottom tier: SIMBAD's bibcoded J2000 coordinates advanced 16 yr on its own bibcoded PM. Gl 863.1A is the corpus exemplar, and the tier's worst mover at 1372 mas/yr. | <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> |
@@ -142,20 +146,31 @@ The parallax is a separate choice ([The parallax cascade](parallax/README.md#the
 **Every tier states its own epoch, and it is measured rather than assumed.**
 The two Tycho-2 cells were the trap: `ra_mdeg` is stated at J2000 while
 `ep_ra`/`ep_de` date the OBSERVATIONS behind it, and `ra_icrs` is the observed
-position at J1991.25 — so reading either epoch off the column beside it is
-wrong, in opposite directions. [Which position to propagate from](/data/tycho2/README.md#which-position-to-propagate-from)
-carries the measurement; `directionAtEpoch`
-(`src/astro-core/equatorial-basis.ts`) is the single form every tier
-reaches through `directionOnPm`.
+position, each coordinate at the date in `ep_*_icrs_since_1990` — so reading
+the wrong pair of epochs over-advances the row by decades. [Which position to propagate from](/data/tycho2/README.md#which-position-to-propagate-from)
+carries the measurement, and
+[the epoch each source states](../measured-position/README.md#the-epoch-each-source-states)
+is written once, there.
 
 **`resolveDirection` selects a solution; it does not advance one.**
-`DirectionSolution` carries the tier's position, its own epoch and its own PM,
-and **`directionOnPm`** is the single call that advances it — once, in
-`readStars`, on whichever proper motion the row ends up carrying, its tier's or
-the rescue cascade's. Only the caller knows which won, so a cascade that
-returned a direction would be returning one advanced on a motion the row may
-not keep. That single call site is what keeps the position and the velocity
-reading one motion ([The proper-motion rescue cascade](#the-proper-motion-rescue-cascade)).
+`DirectionSolution` carries the tier's measured position, its epoch and its own
+motion; `resolveProperMotion` settles the motion the star ends up on.
+
+<a id="one-motion-per-star"></a>**One motion per star, made in one place.** A
+star's position and its velocity read one motion, and so do the binaries
+pipeline's matches: a Gaia source with no motion of its own is matched on the
+motion its star ships with. `resolveProperMotion` (`space-motion.ts`) and, for a curated record, `motionAsCurated` are
+the only makers of a `ResolvedProperMotion`, whose type carries a key no other
+module can write. `positionOnMotion` takes nothing else, and the record walk,
+Stage 3's `MeasuredAstrometry.position`, the manifest stars and
+`motionlessSources` all put their positions on a motion through it. A
+`MeasuredPosition` can still be built with any motion by hand, as each source's
+own is; `tests/source-ranking.test.ts` lists every module that reads two
+sources' motions. The one input that
+can differ is the companion separation: the catalogue and Stage 3 know it,
+Stage 2 runs before any pair is bound and does not, so it matches the stars
+[the close-companion gate](#the-close-companion-gate) moves to HIP2's motion
+on Gaia's.
 
 It returns the shared cascade shape (`../cascade-result.ts`): the tier and its
 `DirectionSolution`, or `none` — the `no_position` park. A Gaia solution the
@@ -167,7 +182,7 @@ cascade passes over is a refusal on the result: `pm_disagrees_with_hip2` on a
 | `gaia_5p` / `gaia_2p` / `gaia_nss_systemic` | J2016.0 — a zero-Δt no-op |
 | `hip2_*` | J1991.25 |
 | `tycho2` | J2000 — **measured**: over the 1,145 mean-solution rows with a Gaia-grade SIMBAD place above 100 mas/yr, propagating from J2000 lands a median 0.061″ from it against 1.817″ propagating from `ep_ra`/`ep_de`, whose 1967.77–1991.74 spread is the size of the error that buys |
-| `tycho2`, `pflag='X'` rows | J1991.25 — no mean solution exists, so the observed `ra_icrs` is the only position the row has. Their PM comes from `pm-rescue/` instead, and advances this position like any other. Their code is `placement.direction.tycho2.observed`. |
+| `tycho2`, `pflag='X'` rows | the observed cell's own, RA and Dec apart (J1991.25 on the supplement) — no mean solution exists, so it is the only position the row has. Their PM comes from `pm-rescue/` instead, and advances this position like any other. Their code is `placement.direction.tycho2.observed`. |
 | `cns5` | the row's own `pos_epoch` (2016.0 on 5,244 rows, 2000.0 on 406, 1991.25 on 138, 2015.5 on 36, 2016.55 on 3) |
 | `simbad` | J2000.0 — **measured, not assumed**: over the 673 catalogue rows carrying both a SIMBAD position and a Gaia PM above 500 mas/yr, SIMBAD's position matches the Gaia one back-propagated to J2000 to a median 0.000″, and not one row is closer to J2016 |
 
@@ -230,7 +245,7 @@ propagate every position to `getT()`. Full design:
 
 `velocityPcPerYr` (`velocity.ts`) assembles
 `v = v_r·û + d·MAS_TO_RAD·(μ_α*·ê + μ_δ·n̂)` from the tier solution
-`resolveDirection` selected (`DirectionSolution.src*` fields), so position
+`resolveDirection` selected (`DirectionSolution.position`), so position
 and velocity come from one astrometric solution wherever that solution states
 both. Where it states only a position, the PM comes from a designation-keyed
 tier instead — and carries that position to the scene epoch as well as the
@@ -260,8 +275,8 @@ solution — re-key on the record's own designations through
 `pm-rescue/`. `velocityZero` is what survives that: Sol, the rows the ceiling
 clamps, and those the rescue leaves, before promotion's system-motion pass
 ([What reaches it](pm-rescue/README.md#what-reaches-it-and-where-it-goes)). The rescued motion then advances
-the tier's position too (`directionOnPm`), so a Tycho-2 row stating an
-observed J1991.25 position does not track its rate from a 24.75-yr-stale place;
+the tier's position too (`positionOnMotion`), so a Tycho-2 row stating only its
+observed position does not track its rate from a place some 24 years stale;
 a Gaia row is already at J2016.0 and does not move.
 
 `placement.velocity.above-escape` moved when the rv cascade took its SIMBAD tier — a
@@ -333,7 +348,7 @@ than shipping them static. Its README carries the routing, why an owned PM on a
 blend is admissible at all, and what the Gaia-bibcode skip rule costs.
 
 **The rescued motion advances the position as well as the velocity**, through
-the same `directionOnPm` every tier's own PM goes through, so no row tracks a
+the same `positionOnMotion` every tier's own PM goes through, so no row tracks a
 rate from a place its tier left stale. [The rescued motion advances the position too](pm-rescue/README.md#the-rescued-motion-advances-the-position-too)
 carries the check that says it lands right, and [Whether the rescuing
 source should supply the position too](pm-rescue/README.md#whether-the-rescuing-source-should-supply-the-position-too--no) records why it does not.

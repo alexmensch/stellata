@@ -187,9 +187,9 @@ scripts/binaries/
                                   predictSecondaryPosition (a WDS ρ, θ
                                   offset), and the AT-HYG / WDS
                                   reference epochs. Proper motion
-                                  propagates through astro-core's
-                                  directionAtEpoch / skyPositionAtEpoch,
-                                  the formula the catalogue uses.
+                                  propagates through
+                                  /scripts/catalog/measured-position/,
+                                  as the catalogue's does.
   python-float-pure.ts (+ test)   pySum, the compensated sum
                                   multiples.tsv rests on where JavaScript's
                                   left fold differs. Its sibling pyMod, `%`

@@ -2,7 +2,7 @@
 // through the shader's exact raymarch scheme (CPU mirror), matches the
 // physical prediction from any camera position to ±0.1 mag. See /src/client/local-group/emission/README.md.
 
-import { roundHalfEven } from '../../scripts/util/round-pure';
+import { roundHalfEven } from '../../scripts/util/rounding/round-pure';
 import { describe, expect, it } from 'vitest';
 import { MAX_DISTANCE_PC } from '../../src/catalog-format/local-group/local-group-schema';
 import { ALL_OBJECTS, type BuildLgObject, buildObject } from './lg-catalog-fixture';

@@ -60,7 +60,7 @@ one motion:
 | --- | --- | --- |
 | position | `resolveDirection` | [Direction resolution](/scripts/catalog/distance/README.md#direction-resolution) |
 | parallax | `resolveParallax` | [The cascade](/scripts/catalog/distance/parallax/README.md#the-cascade) |
-| motion, where the position's source states none | `resolvePmRescue` | [What reaches it](/scripts/catalog/distance/pm-rescue/README.md#what-reaches-it-and-where-it-goes) |
+| motion, where the position's source states none | `resolveProperMotion` | [One motion per star](/scripts/catalog/distance/README.md#one-motion-per-star) |
 
 The designation-keyed tiers look the component up by the TYC and GJ of its
 manifest record (`manifestDesignations`): the record its Gaia source binds,

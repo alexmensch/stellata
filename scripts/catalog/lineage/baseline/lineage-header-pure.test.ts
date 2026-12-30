@@ -13,7 +13,7 @@ const tree = (commits: Readonly<Record<string, FileHashes>>): InputsAt => (commi
   ({ kind: 'hashed', hashes: Object.fromEntries(paths().map((p) => [p, commits[commit]?.[p] ?? null])) });
 
 const header = (commit: string, inputs: FileHashes = INPUTS): StageHeader => ({
-  stage: 'demo', version: '1.0.0', commit, inputs, files: { 'demo.tsv.gz': 'f1' },
+  stage: 'demo', commit, inputs, files: { 'demo.tsv.gz': 'f1' },
 });
 const intact = (h: StageHeader): HeaderRead => ({ kind: 'read', header: h, onDisk: h.files });
 const checkout = (read: HeaderRead) => ({ kind: 'checkout' as const, header: read });

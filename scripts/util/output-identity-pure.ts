@@ -9,7 +9,6 @@ import { CODE_FILE } from './import-closure-pure';
 export function comparableHeaderText(header: StageHeader): string {
   return JSON.stringify({
     stage: header.stage,
-    version: header.version,
     inputs: sortedEntries(header.inputs).filter(([path]) => !CODE_FILE.test(path)),
     files: sortedEntries(header.files),
   });

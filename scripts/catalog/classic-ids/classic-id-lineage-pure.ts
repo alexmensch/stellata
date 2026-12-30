@@ -5,6 +5,7 @@ import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../line
 import {
   outcomeCode, refusalCode, stageCodes, type CodeDeclaration, type LIVE,
 } from '../lineage/reason-codes/reason-codes-pure';
+import type { IsoDate } from '../../util/iso-date-pure';
 import { hipDesignation } from '../../sid/sid-pure';
 import type { GateReason } from '../membership/binding/binding-gate-pure';
 import { PRINTED_V_TIERS, type PrintedVVia } from '../photometry/v-magnitude-pure';
@@ -24,43 +25,52 @@ const REFUSED = 'and the binding gate refuses every one.';
 
 /** An IV/27A designation kind: Bayer and Flamsteed route alike, through the row's HD, else its HIP. */
 type Iv27aKind = 'bayer' | 'flamsteed';
-type Iv27aBranch<K extends Iv27aKind> = `${K}.${'hd-route' | 'hip-route'}.${'bound' | 'gated'}` | `${K}.no-source`;
+type Iv27aRoute = `${'hd-route' | 'hip-route'}.${'bound' | 'gated'}` | 'no-source';
+type Iv27aBranch<K extends Iv27aKind> = `${K}.${Iv27aRoute}`;
 
-function iv27aCodes<K extends Iv27aKind>(kind: K, label: string): Record<Iv27aBranch<K>, CodeDeclaration<typeof LIVE, true>> {
+function iv27aCodes<K extends Iv27aKind>(
+  kind: K, label: string, added: Readonly<Record<Iv27aRoute, IsoDate>>,
+): Record<Iv27aBranch<K>, CodeDeclaration<typeof LIVE, true>> {
   const viaHd = `The ${label} designation reaches Gaia sources through its IV/27A HD,`;
   const viaHip = `The ${label} designation's IV/27A HD reaches no Gaia source and its HIP reaches one,`;
   return {
-    [`${kind}.hd-route.bound`]: outcomeCode(`${viaHd} ${KEPT}`),
-    [`${kind}.hd-route.gated`]: outcomeCode(`${viaHd} ${REFUSED}`),
-    [`${kind}.hip-route.bound`]: outcomeCode(`${viaHip} ${KEPT}`),
-    [`${kind}.hip-route.gated`]: outcomeCode(`${viaHip} ${REFUSED}`),
-    [`${kind}.no-source`]: outcomeCode(`Neither the ${label} designation's IV/27A HD nor its HIP reaches a Gaia source.`),
+    [`${kind}.hd-route.bound`]: outcomeCode(added['hd-route.bound'], `${viaHd} ${KEPT}`),
+    [`${kind}.hd-route.gated`]: outcomeCode(added['hd-route.gated'], `${viaHd} ${REFUSED}`),
+    [`${kind}.hip-route.bound`]: outcomeCode(added['hip-route.bound'], `${viaHip} ${KEPT}`),
+    [`${kind}.hip-route.gated`]: outcomeCode(added['hip-route.gated'], `${viaHip} ${REFUSED}`),
+    [`${kind}.no-source`]: outcomeCode(added['no-source'], `Neither the ${label} designation's IV/27A HD nor its HIP reaches a Gaia source.`),
   } as Record<Iv27aBranch<K>, CodeDeclaration<typeof LIVE, true>>;
 }
 
 export const CLASSIC_ID_CODES = stageCodes(CLASSIC_IDS_LINEAGE.stage, {
-  'hd.bound': outcomeCode(`The HD's IV/25 Tycho-2 entries reach Gaia sources through the Gaia TYC cross-match, ${KEPT}`),
-  'hd.gated': outcomeCode(`The HD's IV/25 Tycho-2 entries reach Gaia sources through the Gaia TYC cross-match, ${REFUSED}`),
-  'hd.no-source': outcomeCode('None of the HD\'s IV/25 Tycho-2 entries is in the Gaia TYC cross-match.'),
-  'hip.bound': outcomeCode('The Gaia HIP cross-match pairs the HIP with a source the binding gate keeps.'),
-  'hip.gated': outcomeCode('The Gaia HIP cross-match pairs the HIP with a source the binding gate refuses.'),
-  ...iv27aCodes('bayer', 'Bayer'),
-  ...iv27aCodes('flamsteed', 'Flamsteed'),
-  'hr.bound': outcomeCode(`The HR reaches Gaia sources through its V/50 HD, ${KEPT}`),
-  'hr.gated': outcomeCode(`The HR reaches Gaia sources through its V/50 HD, ${REFUSED}`),
-  'hr.no-source': outcomeCode('The HR\'s V/50 HD reaches no Gaia source.'),
-  'hr.no-hd': outcomeCode('V/50 prints no HD for the HR, so no route reaches a Gaia source.'),
-  'gj.edr3.bound': outcomeCode('CNS5 states the GJ designation\'s Gaia source, and the binding gate keeps it.'),
-  'gj.edr3.gated': outcomeCode('CNS5 states the GJ designation\'s Gaia source, and the binding gate refuses it.'),
-  'gj.hip-route.bound': outcomeCode('CNS5 states no Gaia source for the GJ designation and its HIP reaches one, and the binding gate keeps it.'),
-  'gj.hip-route.gated': outcomeCode('CNS5 states no Gaia source for the GJ designation and its HIP reaches one, and the binding gate refuses it.'),
-  'gj.no-source': outcomeCode('CNS5 states no Gaia source for the GJ designation, and no HIP of its reaches one.'),
-  'route.agree': outcomeCode('The IV/27A row\'s HD route and HIP route reach the same Gaia source.'),
-  'route.disagree': outcomeCode('The IV/27A row\'s HD route and HIP route reach different Gaia sources; the HD route keeps its designations and the row is queued for review.'),
-  'route.hip-only': outcomeCode('The IV/27A row\'s HD reaches no Gaia source and its HIP reaches one, so the HIP route carries its designations.'),
-  'gate-mag': refusalCode('A Gaia source the designation reached, refused because its G is more than a magnitude fainter than the printed V.'),
-  'gate-sibling': refusalCode('A Gaia source the designation reached, refused because SIMBAD gives it to a different component of the system the HIP names.'),
-  'unweighed-no-pulled-row': outcomeCode('A Gaia source the designation reached, passed unweighed because the astrometry pull holds no row for it.'),
+  'hd.bound': outcomeCode('2026-11-14', `The HD's IV/25 Tycho-2 entries reach Gaia sources through the Gaia TYC cross-match, ${KEPT}`),
+  'hd.gated': outcomeCode('2026-11-14', `The HD's IV/25 Tycho-2 entries reach Gaia sources through the Gaia TYC cross-match, ${REFUSED}`),
+  'hd.no-source': outcomeCode('2026-11-14', 'None of the HD\'s IV/25 Tycho-2 entries is in the Gaia TYC cross-match.'),
+  'hip.bound': outcomeCode('2026-11-14', 'The Gaia HIP cross-match pairs the HIP with a source the binding gate keeps.'),
+  'hip.gated': outcomeCode('2026-11-14', 'The Gaia HIP cross-match pairs the HIP with a source the binding gate refuses.'),
+  ...iv27aCodes('bayer', 'Bayer', {
+    'hd-route.bound': '2026-11-14', 'hd-route.gated': '2026-11-14', 'hip-route.bound': '2026-11-14', 'hip-route.gated': '2026-11-14',
+    'no-source': '2026-11-14',
+  }),
+  ...iv27aCodes('flamsteed', 'Flamsteed', {
+    'hd-route.bound': '2026-11-14', 'hd-route.gated': '2026-11-14', 'hip-route.bound': '2026-11-14', 'hip-route.gated': '2026-11-14',
+    'no-source': '2026-11-14',
+  }),
+  'hr.bound': outcomeCode('2026-11-14', `The HR reaches Gaia sources through its V/50 HD, ${KEPT}`),
+  'hr.gated': outcomeCode('2026-11-14', `The HR reaches Gaia sources through its V/50 HD, ${REFUSED}`),
+  'hr.no-source': outcomeCode('2026-11-14', 'The HR\'s V/50 HD reaches no Gaia source.'),
+  'hr.no-hd': outcomeCode('2026-11-14', 'V/50 prints no HD for the HR, so no route reaches a Gaia source.'),
+  'gj.edr3.bound': outcomeCode('2026-11-14', 'CNS5 states the GJ designation\'s Gaia source, and the binding gate keeps it.'),
+  'gj.edr3.gated': outcomeCode('2026-11-14', 'CNS5 states the GJ designation\'s Gaia source, and the binding gate refuses it.'),
+  'gj.hip-route.bound': outcomeCode('2026-11-14', 'CNS5 states no Gaia source for the GJ designation and its HIP reaches one, and the binding gate keeps it.'),
+  'gj.hip-route.gated': outcomeCode('2026-11-14', 'CNS5 states no Gaia source for the GJ designation and its HIP reaches one, and the binding gate refuses it.'),
+  'gj.no-source': outcomeCode('2026-11-14', 'CNS5 states no Gaia source for the GJ designation, and no HIP of its reaches one.'),
+  'route.agree': outcomeCode('2026-11-14', 'The IV/27A row\'s HD route and HIP route reach the same Gaia source.'),
+  'route.disagree': outcomeCode('2026-11-14', 'The IV/27A row\'s HD route and HIP route reach different Gaia sources; the HD route keeps its designations and the row is queued for review.'),
+  'route.hip-only': outcomeCode('2026-11-14', 'The IV/27A row\'s HD reaches no Gaia source and its HIP reaches one, so the HIP route carries its designations.'),
+  'gate-mag': refusalCode('2026-11-14', 'A Gaia source the designation reached, refused because its G is more than a magnitude fainter than the printed V.'),
+  'gate-sibling': refusalCode('2026-11-14', 'A Gaia source the designation reached, refused because SIMBAD gives it to a different component of the system the HIP names.'),
+  'unweighed-no-pulled-row': outcomeCode('2026-11-14', 'A Gaia source the designation reached, passed unweighed because the astrometry pull holds no row for it.'),
 });
 
 type Branch = Parameters<typeof CLASSIC_ID_CODES.code>[0];

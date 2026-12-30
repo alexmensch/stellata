@@ -8,7 +8,7 @@ import { lookupGlieseOwnRow } from '../../catalog/gliese-parse-pure';
 import { sourceRowRefText, type AnySourceRowRef } from '../../util/sources/row-ref-pure';
 import type { StatedProperMotion, UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { measuredParallax, type Parallax } from '../astrometry/parallax-pure';
-import { componentHip, designationsOf, sceneDirection, type MeasuredAstrometry } from '../astrometry/routes-pure';
+import { componentHip, designationsOf, sceneDirection, statedMotion, type MeasuredAstrometry } from '../astrometry/routes-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
 import { valueOf, type ResolvedComponent } from '../resolve/components-pure';
 import { gaiaFor } from '../optical/parallax-sides-pure';
@@ -38,10 +38,6 @@ export interface StarMeasurements {
   readonly statedPm: StatedProperMotion | null;
   /** At the scene epoch. */
   readonly direction: UnitVector;
-}
-
-function statedMotion({ pmraMasyr, pmdecMasyr }: MeasuredAstrometry): StatedProperMotion | null {
-  return pmraMasyr === null || pmdecMasyr === null ? null : { pmraMasyr, pmdecMasyr };
 }
 
 const fitStanding = (row: CalibratedGaiaRow): Standing => (gaia5pUnreliable(row) ? 'disturbed' : 'sound');

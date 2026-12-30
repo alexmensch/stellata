@@ -7,8 +7,8 @@ import { paramsText, stageLineageLine, type LineageLine } from '../lineage-row-p
 import { outcomeCode, stageCodes } from '../reason-codes/reason-codes-pure';
 
 const CODES = stageCodes('demo', {
-  ok: outcomeCode('Fine.'),
-  gap: outcomeCode('A gap.'),
+  ok: outcomeCode('2026-01-01', 'Fine.'),
+  gap: outcomeCode('2026-01-01', 'A gap.'),
 });
 
 const line = (key: string, branch: 'ok' | 'gap', params: Record<string, string> = {}): LineageLine =>

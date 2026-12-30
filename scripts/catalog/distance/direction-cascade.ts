@@ -2,11 +2,12 @@
 // HIP2 → Tycho-2 → CNS5 → SIMBAD, with proper-motion propagation to the
 // J2016.0 scene epoch. See ./README.md#direction-resolution.
 
-import { directionAtEpoch, type UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { gaia5pUnreliable, gaiaHas5pSolution } from './gaia-distrust';
 import { type VelocityVia } from './velocity';
-import { HIPPARCOS_EPOCH_JYEAR, J2000_JYEAR } from '../../../src/astro-core/astronomy-constants';
-import { CATALOG_SCENE_EPOCH } from '../../../src/catalog-format/record/catalog-pure';
+import type { MeasuredPosition } from '../measured-position/measured-position-pure';
+import {
+  cns5Position, gaiaPosition, hip2Position, simbadPosition, tycho2Position, type Tycho2SolutionKind,
+} from '../measured-position/source-positions-pure';
 import type { SimbadRecordKeys } from '../simbad/simbad-namespace-ladder-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef, GroupRowRef } from '../../util/sources/row-ref-pure';
@@ -20,12 +21,6 @@ import {
 import type { SimbadAstrometry } from '../simbad/simbad-values-parse';
 import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
 
-export const GAIA_DR3_REF_EPOCH = 2016.0;
-export const HIP2_REF_EPOCH = HIPPARCOS_EPOCH_JYEAR;
-/** SIMBAD states `basic.ra` / `basic.dec` at J2000.0 whatever epoch the
- *  citation measured them at. The pull carries no epoch column, so this is
- *  measured rather than assumed — README.md#direction-resolution. */
-export const SIMBAD_REF_EPOCH = J2000_JYEAR;
 export const HIP2_PM_DELTA_THRESHOLD_MASYR = 50.0;
 /** HIP2's proper motion displaces a disagreeing Gaia one only on a star with a
  *  companion this close: README.md#the-close-companion-gate. */
@@ -80,29 +75,11 @@ export const DIRECTION_VIA_VALUES = [
 
 export type DirectionVia = (typeof DIRECTION_VIA_VALUES)[number];
 
-/** The astrometric solution one tier selected, before it is advanced to the
- *  scene epoch: position (deg) at the epoch that tier states — per coordinate,
- *  because a Tycho-2 mean solution observes the two over different intervals —
- *  and the PM (mas/yr, cos δ-applied) the same solution carries, if any. Fed
- *  to `directionOnPm` for the position and to `velocityPcPerYr` alongside the
- *  final stack distance + RV, both on whichever motion the row ends up with. */
+/** The astrometric solution one tier selected, not advanced: only
+ *  `resolveProperMotion` (space-motion.ts) knows the motion the star ends up on. */
 export interface DirectionSolution {
-  srcRaDeg: number;
-  srcDecDeg: number;
-  srcEpoch: number;
-  srcPmraMasyr: number | null;
-  srcPmdecMasyr: number | null;
-  velVia: VelocityVia;
-}
-
-/** Which of a Tycho-2 row's positions the tier read: its mean solution, a
- *  mean solution that is an unresolved double's photocentre, or the observed
- *  position of a row with no mean solution. */
-export type Tycho2SolutionKind = 'mean' | 'photocentre' | 'observed';
-
-export function tycho2SolutionKind(row: Pick<Tycho2Row, 'fromIcrs' | 'isPhotocentre'>): Tycho2SolutionKind {
-  if (row.fromIcrs) return 'observed';
-  return row.isPhotocentre ? 'photocentre' : 'mean';
+  readonly position: MeasuredPosition;
+  readonly velVia: VelocityVia;
 }
 
 /** A Gaia 5p solution passed over: its PM disagrees with HIP2's (orbit
@@ -115,25 +92,6 @@ export type DirectionResolution = CascadeResult<
     & { tycho2: DirectionSolution & { readonly tycho2Solution: Tycho2SolutionKind } },
   DirectionRefusal
 >;
-
-/** A tier's position advanced to the scene epoch on the motion the row ends up
- *  with — the tier's own where its solution states one, `pm-rescue/`'s where it
- *  does not. The cascade's ONE propagation call site, and the reason
- *  `resolveDirection` returns a solution rather than a direction: only the
- *  caller knows which motion won, and a position advanced on any other is a row
- *  tracking the right rate from the wrong place. Every tier reaching the scene
- *  epoch already (Gaia's J2016.0) is a zero-Δt no-op. */
-export function directionOnPm(
-  solution: DirectionSolution,
-  pmraMasyr: number | null,
-  pmdecMasyr: number | null,
-): UnitVector {
-  return directionAtEpoch(
-    { raDeg: solution.srcRaDeg, decDeg: solution.srcDecDeg },
-    { pmRaMasyr: pmraMasyr, pmDecMasyr: pmdecMasyr },
-    solution.srcEpoch, CATALOG_SCENE_EPOCH,
-  );
-}
 
 /** |Δμ| > 50 mas/yr on either axis between the Gaia 5p and HIP2 PMs — the
  *  catalogue's and the binaries' Stage 3 one gate. Missing PM on either side →
@@ -152,22 +110,11 @@ export function hip2PmDisagrees(
   );
 }
 
-/** The velocity source a tier supplies: its own PM where the solution states
- *  both components, else `zero`. Every tier answers this the same way, so the
- *  tangential term can only go missing for the one stated reason. */
-function pmVelVia(
-  pmRa: number | null,
-  pmDec: number | null,
-  via: VelocityVia,
-): VelocityVia {
-  return pmRa !== null && pmDec !== null ? via : 'zero';
-}
+const solutionOf = (position: MeasuredPosition, via: VelocityVia): DirectionSolution =>
+  ({ position, velVia: position.motion === null ? 'zero' : via });
 
 /** Select the astrometric solution one spine row's sky direction comes from,
  *  through the trust cascade. Route semantics + priority order in ./README.md#direction-resolution.
- *
- *  The solution is NOT advanced here — `directionOnPm` is, once, at the caller,
- *  because the winning motion may be `pm-rescue/`'s rather than this tier's.
  *
  *  `none` only when no tier reaches the row at all. That is a record with no
  *  owned direction, which `/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers` makes a /docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change
@@ -186,18 +133,8 @@ export function resolveDirection(
     via: V, value: Extract<DirectionResolution, { via: V }>['value'], evidence: readonly AnySourceRowRef[],
   ): DirectionResolution => ({ via, value, evidence, refusals }) as DirectionResolution;
 
-  const gaiaSolution = (g: GaiaAstrometryRow): DirectionSolution => ({
-    srcRaDeg: g.raDeg, srcDecDeg: g.decDeg,
-    srcEpoch: GAIA_DR3_REF_EPOCH,
-    srcPmraMasyr: g.pmraMasyr, srcPmdecMasyr: g.pmdecMasyr,
-    velVia: pmVelVia(g.pmraMasyr, g.pmdecMasyr, 'gaia_pm'),
-  });
-  const hip2Solution = (h: Hip2AstrometryRow): DirectionSolution => ({
-    srcRaDeg: h.raDeg, srcDecDeg: h.decDeg,
-    srcEpoch: HIP2_REF_EPOCH,
-    srcPmraMasyr: h.pmRaMasyr, srcPmdecMasyr: h.pmDeMasyr,
-    velVia: pmVelVia(h.pmRaMasyr, h.pmDeMasyr, 'hip2_pm'),
-  });
+  const gaiaSolution = (g: GaiaAstrometryRow) => solutionOf(gaiaPosition(g), 'gaia_pm');
+  const hip2Solution = (h: Hip2AstrometryRow) => solutionOf(hip2Position(h), 'hip2_pm');
 
   if (gaia !== undefined && gaiaHas5pSolution(gaia)) {
     const nss = sourceId !== null ? sources.nss.get(sourceId) : undefined;
@@ -228,39 +165,14 @@ export function resolveDirection(
   // the proper motion that carries it forward wherever its solution has one.
   const tycho2 = tyc !== null ? sources.tycho2.get(tyc) : undefined;
   if (tycho2 !== undefined) {
-    return hit('tycho2', {
-      srcRaDeg: tycho2.raDeg, srcDecDeg: tycho2.decDeg,
-      srcEpoch: tycho2.epoch,
-      srcPmraMasyr: tycho2.pmRaMasyr, srcPmdecMasyr: tycho2.pmDecMasyr,
-      velVia: pmVelVia(tycho2.pmRaMasyr, tycho2.pmDecMasyr, 'tycho2_pm'),
-      tycho2Solution: tycho2SolutionKind(tycho2),
-    }, [tycho2.ref]);
+    const { solution, position } = tycho2Position(tycho2);
+    return hit('tycho2', { ...solutionOf(position, 'tycho2_pm'), tycho2Solution: solution }, [tycho2.ref]);
   }
 
   const cns5 = lookupCns5Astrometry(sources.cns5, gl);
-  if (cns5 !== null) {
-    return hit('cns5', {
-      srcRaDeg: cns5.raDeg, srcDecDeg: cns5.decDeg,
-      srcEpoch: cns5.posEpoch,
-      srcPmraMasyr: cns5.pm?.pmRaMasyr ?? null,
-      srcPmdecMasyr: cns5.pm?.pmDecMasyr ?? null,
-      velVia: pmVelVia(
-        cns5.pm?.pmRaMasyr ?? null, cns5.pm?.pmDecMasyr ?? null, 'cns5_pm',
-      ),
-    }, [cns5.ref]);
-  }
+  if (cns5 !== null) return hit('cns5', solutionOf(cns5Position(cns5), 'cns5_pm'), [cns5.ref]);
 
-  if (simbad !== null) {
-    return hit('simbad', {
-      srcRaDeg: simbad.raDeg, srcDecDeg: simbad.decDeg,
-      srcEpoch: SIMBAD_REF_EPOCH,
-      srcPmraMasyr: simbad.pm?.pmRaMasyr ?? null,
-      srcPmdecMasyr: simbad.pm?.pmDecMasyr ?? null,
-      velVia: pmVelVia(
-        simbad.pm?.pmRaMasyr ?? null, simbad.pm?.pmDecMasyr ?? null, 'simbad_pm',
-      ),
-    }, [simbad.ref]);
-  }
+  if (simbad !== null) return hit('simbad', solutionOf(simbadPosition(simbad), 'simbad_pm'), [simbad.ref]);
 
   if (curated !== null) return hit('curated', curated, []);
 

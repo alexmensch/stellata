@@ -3,7 +3,7 @@
 import { namedExceptionsInvariant, type LineageInvariant } from '../../catalog/lineage/invariants/lineage-invariant-pure';
 import { stageLines, stageRow, type LineageLine, type LineageRow } from '../../catalog/lineage/lineage-row-pure';
 import { enumParam, optional, textParam } from '../../catalog/lineage/reason-codes/code-params-pure';
-import { kebab, outcomeCode, RETIRED, stageCodes, taggedCodes, withParams } from '../../catalog/lineage/reason-codes/reason-codes-pure';
+import { kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams } from '../../catalog/lineage/reason-codes/reason-codes-pure';
 import { rowKeyText } from '../../util/sources/row-ref-pure';
 import { MASS_BRANCHES, type MassBranch, type SpectralMass } from '../masses/mass-estimate-pure';
 import type { MultiplesRecord } from '../multiples-record-pure';
@@ -34,17 +34,20 @@ function readCode(mass: SpectralMass) {
 }
 
 export const MASSES_CODES = stageCodes(MASSES_LINEAGE.stage, {
-  ...taggedCodes('read.', MASS_BRANCHES, (branch) => outcomeCode(`Stage 6 read the component's mass off ${BRANCH_TEXT[branch]}.`)),
-  'read.untyped': withParams(outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so no mass from one.'), READ_PARAMS),
+  ...taggedCodes('read.', MASS_BRANCHES, {
+    main_sequence: '2026-11-16', main_sequence_assumed: '2026-11-16', subgiant: '2026-11-16', giant: '2026-11-16', supergiant: '2026-11-16',
+    white_dwarf: '2026-11-16', carbon_wr: '2026-11-16',
+  }, (added, branch) => outcomeCode(added, `Stage 6 read the component's mass off ${BRANCH_TEXT[branch]}.`)),
+  'read.untyped': withParams(outcomeCode('2026-12-28', 'Stage 6 read the component\'s mass and found no spectral type, so no mass from one.'), READ_PARAMS),
   'read.unreadable-type': withParams(
-    outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so no mass from one.'),
+    outcomeCode('2026-12-28', 'Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so no mass from one.'),
     { ...READ_PARAMS, spect: textParam() },
   ),
-  'read.no-type': outcomeCode('Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', RETIRED),
-  'read.unparsed': outcomeCode('Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', RETIRED),
-  'not-read': outcomeCode('Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', RETIRED),
+  'read.no-type': outcomeCode('2026-11-16', 'Stage 6 read the component\'s mass and found no spectral type, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', retired('2026-12-28')),
+  'read.unparsed': outcomeCode('2026-11-16', 'Stage 6 read the component\'s mass and found a spectral type the parser cannot read, so none: no q comes from spectra, and a Kepler a takes the default primary mass.', 'none', retired('2026-12-28')),
+  'not-read': outcomeCode('2026-11-16', 'Stage 6 read no mass for the component: no orbit, or one whose q is published and whose a is published or not estimated.', 'none', retired('2026-12-28')),
   'no-mass-read': withParams(
-    outcomeCode('Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
+    outcomeCode('2026-12-28', 'Stage 6 read no spectral-type mass for the component: no orbit, or one whose q, and any estimated a, took no mass from a type.'),
     ID_PARAMS,
   ),
 });

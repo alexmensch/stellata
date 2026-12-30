@@ -21,9 +21,9 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
   `emitArtifacts` check.
 - `slices-pure.ts` (+ test) — the sliced scope's key ranges: their ADQL
   conditions, per-slice counts, and cutting edges from a table.
-- `fits-pure.ts` (+ test) — `readFitsTable`, a FITS reply's first binary
-  table as text cells ([FITS replies](#fits-replies)); `fits-fixture.ts`,
-  for tests, writes one from typed cells.
+- `fits/` — a FITS reply read as text cells. Own README.
+- `incremental.ts` — an incremental pull's `ask`; `held-pure.ts` (+ test), the
+  rows and asked ids its last run left, written and read back ([Asking only for new ids](#asking-only-for-new-ids)).
 - `checkpoint.ts` — the resume cache.
 - `recorded-reply.ts` — for a pull's own tests: a reply recorded from the
   archive, CSV lines or an ASU mirror's TSV and FITS pair read through
@@ -156,6 +156,50 @@ slices (`sliceCounts`) and fails, printing the re-cut edges, when one outgrows
 per-mirror check below: `sliceRows × LIMIT_HEADROOM + 1` must fit its hard
 limit, so a pull sized for ESA's 50,000 keeps `sliceRows` at most 24,999.
 
+## Asking only for new ids
+
+A Gaia data release is fixed, so a row fetched once does not change. A pull
+that declares `incremental` asks the archive only for the ids its last run did
+not, and writes the bytes a full pull would. Astrometry, GSPC, Apsis and
+Bailer-Jones declare it. Only a pull of a `FixedArchive` compiles with it, and
+`GAIA` is the one: SIMBAD's content changes under a fixed id.
+
+**The pull's `asked` output lists what the table cannot say itself**: each id
+asked that has no row (`none`) and, where the table also holds rows no id asked
+for (a deep-population pull's magnitude leg, `selection`), each id that has one
+(`row`). Every other row answered an id. So the two files tell an id with no row
+from one never asked, and a removed id's row from a selected one. The file
+depends on the request and on what the archive answers each phase, never on
+which run asked, so a full pull writes the same one, and it is hashed in the
+record like any output.
+
+`incrementalAsk` is where the reuse happens: the selection phase answers with
+its held rows, and the request phase with the held rows of the ids still requested plus
+the archive's for the rest. `run`, the sort and every gate see the whole table
+and cannot tell which rows were held. A held cell is the written, rounded text;
+writing it again gives the same text, and a spot row's tolerance is no finer than
+its column's rounding; `incremental-pulls.test.ts` holds both over the committed
+table of every pull that declares an `asked` output, off its
+entry's exported `pull`.
+
+**`record.ts` decides whether the last run may be reused** (`reusableServices`,
+`../../pipeline/freshness.ts`), and grants it through `../../util/answered-by.ts`.
+It does only for a pull whose describe says `incremental` (beside the query, so
+no record's hash covers it), and only where the record's query hash, release
+and output hashes all still hold, every service it names is still a mirror, and it names one. So a changed
+column, `WHERE`, rounding, order, release or table name asks for everything, as
+does a script run directly. The pull reports the record's services as it reuses
+their rows, so `answeredBy` names every mirror behind the file, held rows
+included, and an unverified one stays caught.
+
+- `pnpm run <pull> --force` asks for everything.
+- `pnpm run <pull> --reask-empty` keeps every row and asks again only for the
+  ids that had none, for a mirror suspected of leaving rows out. A row missing
+  from a selection leg is on no list, so only `--force` finds it.
+
+Either flag still replays [the checkpoint](#the-checkpoint) a failed run left.
+Delete it first where the mirror is the suspect.
+
 ## The checkpoint
 
 Each answered query is cached as CSV (a FITS answer written as the CSV
@@ -163,7 +207,7 @@ Each answered query is cached as CSV (a FITS answer written as the CSV
 check, under
 `<first output>.ckpt/`, named by the hash of the query's text as the
 answering mirror was sent it ([The TAP backend](#the-tap-backend)) and the
-columns read [as stored](#fits-replies), beside the
+columns read [as stored](fits/README.md#fits-replies), beside the
 mirror that answered it; a re-run replays a cached reply (re-checked against
 the limit and the columns) and asks only what is missing. **A replay reports
 its cached mirror**, so the record's `answeredBy` names who answered whichever
@@ -182,7 +226,7 @@ differ per mirror.** `POST <mirror>/sync` with `REQUEST=doQuery`, `LANG=ADQL`,
 `FORMAT=<the archive's format>`, and `MAXREC = limit + 1`. An archive (`GAIA`,
 `VIZIER`, `SIMBAD`) is its mirrors in fallback order, the format its TAP
 mirrors answer in (`csv`, or `fits` where a text reply would round a stored
-double: [FITS replies](#fits-replies)), its retry delays, those for a full
+double: [FITS replies](fits/README.md#fits-replies)), its retry delays, those for a full
 queue where it has them, and how it quotes an
 identifier (VizieR double-quotes every one: table ids carry `/`, columns carry
 case and parentheses).
@@ -209,7 +253,7 @@ twice, `GET <mirror>/asu-tsv?…` and `GET <mirror>/asu-binfits?…`, with
 `-source=<table>&-out=<columns>&<constraints>&-out.max=<limit + 1>` from the
 query's ASU form (`AsuQuery`: each archive column under the name it answers
 as, and `column=value` constraints). `joinAsu` takes the float columns from
-the FITS, at their declared precision ([FITS replies](#fits-replies)), and
+the FITS, at their declared precision ([FITS replies](fits/README.md#fits-replies)), and
 every other cell from the TSV (`readAsuTsv`), whose blank is the catalogue's
 null where both binary writers put a 0 (IV/27A's blank `Fl`, measured
 2026-11-15; the catalogue standard makes a null a blank field). A non-float
@@ -339,47 +383,12 @@ sooner than its schedule or its `Retry-After` says.
 
 **A `Retry-After` header is honoured.** A refusal that states one, in seconds
 or as a date, is waited out for that long when it is longer than the schedule's
-own delay (`withRetry`, from `HttpReply.askAgainAtMs`), on every archive,
+own delay (`withRetry`, from `HttpReply.askedWait`), on every archive,
 `/capabilities` and the WGSN pull's fetch included, and logged. A mirror whose
 waits for one query would pass ten minutes in all (`LONGEST_ASKED_WAIT_MS`) is
 left for the next one instead of being asked sooner than it said, and no later
 query of the run asks it before then (`tapClient`'s `whenAllowed`). ESA's
 queue-full 503 carries no such header (2026-12-29).
-
-## FITS replies
-
-**A VizieR number means what its declared format says, unless its column asks
-for the stored value.** The
-catalogue standard makes a catalogue its ASCII file and ReadMe format
-([Standards for Astronomical Catalogues](https://vizier.cfa.harvard.edu/vizier/catstd/catstd-3.4.htx)),
-and VOTable's `precision` is the meaningful digits "irrespective of the
-number of digits presented"; VizieR's stored doubles carry noise below it
-(`e_pmRA` `0.015000000000000001`). A FITS reply carries the stored value and
-the declared format as `TDISPn`. `readFitsTable` writes an `E` or `D` cell at
-its `TDISPn = 'Fw.d'` (`formatDeclared`: the shortest digits, rounded half
-away from zero, which reproduces all 235,910 of hip2's committed CDS RA/Dec
-cells), or as the shortest digits that read back to it where none is
-declared or an exponent display (`D25.18`) holds every digit a double has;
-any other display format throws. VizieR's display can be shorter than the
-catalogue's own format: SB9's ReadMe declares the period `F16.9`, VizieR
-displays it at `F12.4` and stores it whole. A column formatted
-`{repr: true, stored: true}` is written as the shortest digits that read
-back to the stored value; measure the table against the catalogue's own file
-before setting it. A NaN is `null`. An integer is
-`null` at its `TNULLn`, or at its signed type's minimum where none is
-declared: VizieR writes that for a blank without declaring it (V/50 `HD`,
-CNS5 `GaiaDR3`). A string drops the blanks or NULs at either end, `null` when
-nothing is left: CfA's FITS keeps a right-justified field's leading blanks
-(`  3Alp Lyr` in V/50) where CDS's text replies drop them. Arrays, bit
-fields, heaps and scaled columns throw: no pull asks for one. The table
-states which columns are floats, for [the CfA mirror's join](#the-tap-backend).
-
-A file whose bytes end inside a header block or the rows is `incomplete`,
-which a retry can change: CfA's ASU sends a 1,120-byte `200` reply cut
-inside the primary header, now and then on 2026-11-15 and on 15 of 18 replies
-on 2026-12-28. A run that spends its retries on them keeps every table already
-answered ([The checkpoint](#the-checkpoint)), so run it again. A complete
-file with no table is `no-table`, ASU's answer to a query no row matched.
 
 ## Columns
 
@@ -388,7 +397,7 @@ A table's `Column` list is the one statement of its schema. Each column's
 is its projection when that is not the quoted name (a qualified `t.source_id`,
 which still answers as `source_id`, or an aliased expression); `format`
 is the one place a pull rounds, and it is data: `{fixed: n}`, Python's
-`f"{x:.nf}"` text (`formatFixed`, `../../util/round-pure.ts`), `{exp: n}`,
+`f"{x:.nf}"` text (`formatFixed`, `../../util/rounding/round-pure.ts`), `{exp: n}`,
 Python's `f"{x:.ne}"` (`formatExponent`), or `{repr: true}`, Python's
 `repr(x)` (`formatRepr`). `{flag: true}` is a two-valued
 column written `0`/`1`: ESA prints a BOOLEAN as `true`/`false` and ARI as

@@ -13,21 +13,22 @@ import {
 } from './magnitude-term-pure';
 import { hipReadings } from '../positional-witness/positional-witness-pure';
 import { tycho2Row } from '../../tycho2-fixture';
-import type { Hip2AstrometryRow } from '../../sources/hip2-source';
+import { hip2AstrometryRow } from '../../sources/hip2-fixture';
 import { HIPPARCOS_EPOCH_JYEAR } from '../../../../src/astro-core/astronomy-constants';
 
 const FROM = { file: 'pull.tsv', hint: 'h' };
-const HIP_7 = new Map([[7, { raDeg: 1, decDeg: 2, pmRaMasyr: 0, pmDeMasyr: 0 } as Hip2AstrometryRow]]);
+const HIP_7 = new Map([[7, hip2AstrometryRow({ raDeg: 1, decDeg: 2, pmRaMasyr: 0, pmDeMasyr: 0, pmRaErrorMasyr: 1, pmDeErrorMasyr: 1 })]]);
 const NO_HIPS = hipReadings(new Map(), new Map());
 const select = (text: string, floorV: number) => selectMagnitudeTerm(text, floorV, NO_HIPS, FROM);
 
 const HEADER = [
-  'source_id', 'ra', 'dec', 'parallax', 'pmra', 'pmdec', 'ref_epoch', 'ruwe',
+  'source_id', 'ra', 'dec', 'parallax', 'pmra', 'pmra_error', 'pmdec', 'pmdec_error', 'ref_epoch', 'ruwe',
   'phot_g_mean_mag', 'phot_bp_mean_mag', 'phot_rp_mean_mag',
 ].join('\t');
 
-function row(sourceId: string, g: string, bp: string, rp: string, ra = '1.0', dec = '2.0', pm = '1.0'): string {
-  return [sourceId, ra, dec, '5.0', pm, pm, '2016.0', '1.0', g, bp, rp].join('\t');
+function row(sourceId: string, g: string, bp: string, rp: string, ra = '1.0', dec = '2.0', pm = '0.0'): string {
+  const error = pm === '' ? '' : '0.02';
+  return [sourceId, ra, dec, '5.0', pm, error, pm, error, '2016.0', '1.0', g, bp, rp].join('\t');
 }
 
 // G 10 at BP−RP 0 transforms to V 10.027; G 10.9 at BP−RP 3 to V 12.44.

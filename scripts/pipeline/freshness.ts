@@ -3,6 +3,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
+import type { MayKeepRows } from '../util/answered-by';
 import {
   asStamp, changedSince, fileHashes, inputHashes, readStamp, readStampJson, recordedChanges,
   type FileHashes, type RecordedReads, type Stamp,
@@ -72,7 +73,7 @@ export type ManualRead =
 /** What a manual step prints under `--describe`, with no network call. A bake
  *  prints only its projection. */
 export type Description =
-  | ({ readonly kind: 'pull' } & PullDescription & Projection)
+  | ({ readonly kind: 'pull' } & PullDescription & MayKeepRows & Projection)
   | ({ readonly kind: 'bake' } & Projection);
 
 export const pullQueryHash = ({ query }: Pick<PullDescription, 'query'>): string => hashBytes(query);
@@ -103,6 +104,15 @@ function stampChanges(stamp: Stamp, outputs: OutputClaims, tree: PipelineTree): 
     ...changedSince(stamp.outputs, fileHashes, tree.root),
     ...outputs.files.map(tree.rel).filter((p) => !(p in stamp.outputs)),
   ];
+}
+
+/** The services behind the outputs on disk, where they are an incremental pull's recorded answers to the query, release and mirrors it describes now; null where any of that moved or no service is on record. */
+export function reusableServices(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): readonly string[] | null {
+  const read = readManualRecord(step, tree.manualStamp(step.name));
+  if (read.kind !== 'read' || read.record.kind !== 'pull' || now?.kind !== 'pull' || !now.incremental) return null;
+  const { record } = read;
+  if (record.answeredBy.length === 0 || record.release !== now.release) return null;
+  return pullChanges(record, now).length + stampChanges(record.stamp, outputs, tree).length === 0 ? record.answeredBy : null;
 }
 
 /** A build step's verdict, with the input hashes it was judged on, which its stamp records if it runs. */
@@ -163,7 +173,7 @@ function parseDescription(step: ManualStep, text: string): Description {
   if (typeof query !== 'string' || !isStrings(services) || services.length === 0) {
     throw new Error(`${step.name} --describe: a pull states its query and at least one service`);
   }
-  return { kind: 'pull', query, services, release: optionalString(json.release), request, requestFrom };
+  return { kind: 'pull', query, services, release: optionalString(json.release), incremental: json.incremental === true || undefined, request, requestFrom };
 }
 
 /** A SIMBAD pull's request lists every manifest key: tens of MB, far past spawnSync's 1 MiB default. */

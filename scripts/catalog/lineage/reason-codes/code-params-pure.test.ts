@@ -57,24 +57,24 @@ describe('the param type derives from the declaration', () => {
   });
 
   it('types stageRow\'s params by declaration only in a stage whose every code declares', () => {
-    const declaring = stageCodes('demo', { declared: withParams(outcomeCode('A declared code.'), DECLARED) });
+    const declaring = stageCodes('demo', { declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED) });
     const mixed = stageCodes('demo', {
-      declared: withParams(outcomeCode('A declared code.'), DECLARED), undeclared: outcomeCode('An undeclared code.'),
+      declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED), undeclared: outcomeCode('2026-01-01', 'An undeclared code.'),
     });
     expectTypeOf<RowParams<typeof declaring, 'declared'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
     expectTypeOf<RowParams<typeof mixed, 'declared'>>().toEqualTypeOf<LineageParams>();
   });
 
   it('reads a stage code\'s declared params', () => {
-    const codes = stageCodes('demo', { declared: withParams(outcomeCode('A declared code.'), DECLARED) });
+    const codes = stageCodes('demo', { declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED) });
     expectTypeOf<CodeParams<typeof codes, 'declared'>>().toEqualTypeOf<ParamValues<typeof DECLARED>>();
   });
 });
 
 describe('stageRow over a code that declares its params', () => {
   const codes = stageCodes('demo', {
-    declared: withParams(outcomeCode('A declared code.'), DECLARED),
-    undeclared: outcomeCode('A code not yet declaring its params.'),
+    declared: withParams(outcomeCode('2026-01-01', 'A declared code.'), DECLARED),
+    undeclared: outcomeCode('2026-01-01', 'A code not yet declaring its params.'),
   });
 
   it('writes the params in declaration order', () => {
@@ -93,7 +93,7 @@ describe('stageRow over a code that declares its params', () => {
 describe('withParams', () => {
   it('refuses a param name that is not lowercase snake_case', () => {
     for (const name of ['2', 'Absmag', 'class-index', '_x', 'a__b']) {
-      expect(() => withParams(outcomeCode('A code.'), { [name]: textParam() })).toThrow(`param "${name}"`);
+      expect(() => withParams(outcomeCode('2026-01-01', 'A code.'), { [name]: textParam() })).toThrow(`param "${name}"`);
     }
   });
 });
