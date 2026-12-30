@@ -108,7 +108,7 @@ row's Gaia source or HIP where its origin says it copies another star's
 so a companion with no record is `null`, not the
 record its donor holds. A copy that names the same star stays. A primary keeps its copy: with no slot of its own it
 stands on the blend's record ([The parent re-home](#the-parent-re-home)).
-`pair-ends-gate.test.ts` holds the built file to it, and names the five pairs
+`pair-ends-gate.test.ts` holds the built file to it, and names the pairs
 whose primary does, each with why.
 
 **`bySynth` also carries bridged keys.** A component whose row carries no
@@ -210,10 +210,17 @@ name before they were written:
 Designations read each pair's `own` ends. A letter is root-relative, so a
 component is addressable even when its own pair's primary is not: Rigil's
 `Ba,Bb` pair has an unresolvable Ba, and requiring the primary to resolve
-left Bb with no letter and no base to compose against. Naming needs only the
-letter and the root.
+left Bb with no letter and no base to compose against.
 
-Emitted as the search index's `cl` / `cp` fields —
+**WDS letters every star of an entry, chance alignments included**, so
+`inSystem` says whether the star is of
+[the anchor's system](../identity/README.md#system-members). One that is not
+displays an identifier of its own, and the letter only where it has none:
+12392-0800 D, 406 pc away, is HIP 61721 (χ Vir is at 96 pc), and λ Cyg C stays
+λ Cyg C. Either way "χ Vir D" finds it. A record two roots letter takes the
+letter of its own system.
+
+Emitted as the search index's `cl` / `cp` / `cu` fields —
 [Search index](../../../../src/catalog-format/record/README.md#search-index-publicsearch-indexjson), [Star search](/src/client/typeahead/README.md#star-search),
 and [Two callers, one composer](/src/catalog-format/naming/README.md#two-callers-one-composer).
 `componentDesignations` pins the total.

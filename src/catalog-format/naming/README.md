@@ -67,7 +67,9 @@ relational:
    B's Flamsteed 53 is ξ UMa's). A sky designation that singles the star
    out wins however high the anchor's tier: β² Sco stays β² Sco rather than
    becoming a lettered Acrab, and θ¹ Tau stays θ¹ Tau rather than borrowing
-   θ² Tau's approved name.
+   θ² Tau's approved name. A star WDS lists with the anchor but of another
+   system (`unrelated`) keeps a catalogue number or GCVS serial of its own
+   too: χ Vir D, 310 pc behind χ Vir, is HIP 61721.
 3. **The letter.** Appended to a DESIGNATION only where it has to be: the
    authority attributes the designation to a component (`p Eri A` / `p Eri
    B`, which WDS letters only one of), or a sibling owns the same
@@ -81,11 +83,11 @@ never something the renderer should qualify away.
 
 **The build calls it over `Star`; the runtime calls it over `SearchEntry`.**
 `/scripts/catalog/naming/display-names.ts` and `designationSetOfEntry` (`star-designations.ts`) are the two adapters, and
-`catalog.bin`'s name table carries the NAME tiers alone (<!-- count:build-catalog/nameTableEntries -->728<!-- /count --> records) so
+`catalog.bin`'s name table carries the NAME tiers alone (<!-- count:build-catalog/nameTableEntries -->722<!-- /count --> records) so
 first paint has names while the runtime composes every designation off
 `search-index.json` through the same function. A BORROWED label carries
 its anchor's tier, so `Sirius B` is a name-table entry too — which is why
-the table holds <!-- count:build-catalog/nameTableEntries -->728<!-- /count --> records where the authority names only <!-- count:build-catalog/namingIauNamed -->447<!-- /count -->
+the table holds <!-- count:build-catalog/nameTableEntries -->722<!-- /count --> records where the authority names only <!-- count:build-catalog/namingIauNamed -->447<!-- /count -->
 (the `iau` and `eponym` name codes, own and borrowed, not `namingIauNamed`). That split is why
 `FLAG_HAS_NAME` now means *an authority named this star* — a record
 displaying a designation carries no name-table entry, and

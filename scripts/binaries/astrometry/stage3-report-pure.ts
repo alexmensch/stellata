@@ -11,7 +11,6 @@ export function stage3Report(reference: ReferenceCatalogs, result: Stage3Result)
   const rates = stage3Rates({ ...stage3Counts(reference, result), ...prefixed('astrometry_', routes) });
   return [
     `synthesized ${count(synthesized)} NSS inner pairs (skipped: ${countsListed(skipped)})`,
-    `AT-HYG position fallback: ${count(result.siblingClaimed.length)} matches onto a row another letter already binds`,
     `Resolution: ${countsListed(resolutionTally(result))}`,
     `astrometry routing: ${countsListed(routes)}`,
     `Gaia resolve rate: ${formatShare(rates.gaia_resolve_rate)}; HIP2 fallback rate: ${formatShare(rates.hip2_fallback_rate)}`,

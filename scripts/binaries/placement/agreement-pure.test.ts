@@ -10,8 +10,8 @@ const within = (gap: number) => (a: Reading<number>, b: Reading<number>) => Math
 describe('compareReadings', () => {
   it('ranks standing first whatever the error, then the smaller error, an unstated one last', () => {
     const [clean, coarse, unstated] = [reading(1, 0.1), reading(2, 5), reading(4, null)];
-    const [disturbed, borrowed] = [reading(3, 0.01, 'disturbed'), reading(5, 0.001, 'borrowed')];
-    expect([borrowed, unstated, disturbed, coarse, clean].sort(compareReadings)).toEqual([clean, coarse, unstated, disturbed, borrowed]);
+    const disturbed = reading(3, 0.01, 'disturbed');
+    expect([unstated, disturbed, coarse, clean].sort(compareReadings)).toEqual([clean, coarse, unstated, disturbed]);
   });
 });
 

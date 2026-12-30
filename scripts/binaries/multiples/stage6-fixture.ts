@@ -57,7 +57,7 @@ export function runStage6(
       const [primary, secondary] = specs[i].astrometry ?? [measured(), measured()];
       return [p, { primary, secondary }];
     })),
-    closestCompanion: new Map(), siblingClaimed: [],
+    closestCompanion: new Map(),
     nssOutcomes: [],
   };
   const optical = new Map(pairs.map((p, i) => [p, judged(specs[i].optical ?? 'wds_flag_kept')]));

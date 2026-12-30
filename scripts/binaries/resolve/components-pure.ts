@@ -1,7 +1,6 @@
 // Stage 2's per-component binding and the DecomposedPair every pass reads and returns. See README.md.
 
 import { compoundContains, discovererKey, relatedHier, type DiscovererKey } from '../component-tokens-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import { splitComponents, type WdsPair } from '../../wds/wds-pure';
 import { OWN, RESOLVE_VIA, type GaiaVia, type IdOrigin, type ResolveVia } from '../multiples-record-pure';
 import { groupBy, pushTo } from '../../util/map-buckets-pure';
@@ -85,8 +84,6 @@ export interface ResolvedComponent {
   readonly isPrimary: boolean;
   readonly gaia: GaiaBinding | null;
   readonly hip: Bound<number> | null;
-  /** The position-matched AT-HYG row, for a row whose identifiers no index reaches. */
-  readonly athyg: Bound<AthygRow> | null;
 }
 
 /** A pass's working component. Its star — `gaia`, `hip` — changes only through `./star-value-pure.ts`. */
@@ -98,7 +95,7 @@ type StarField = 'gaia' | 'hip';
 export function unresolvedComponent(pair: WdsPair, component: string, isPrimary: boolean): ResolvedComponent {
   return {
     wdsId: pair.wdsId, discoverer: pair.discoverer, component, isPrimary,
-    gaia: null, hip: null, athyg: null,
+    gaia: null, hip: null,
   };
 }
 

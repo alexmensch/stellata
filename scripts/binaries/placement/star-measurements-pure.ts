@@ -61,10 +61,9 @@ export function starMeasurements(c: ResolvedComponent, a: MeasuredAstrometry, in
     return reading;
   };
   const chosen = measuredParallax(a);
-  /** A place borrowed from another star's Gaia fit carries that star's source, not one the component binds. */
   const chosenSource = chosenGaiaSource(a);
   const chosenRow = chosenSource === null ? null : indices.srcToAstrometry.get(chosenSource) ?? null;
-  const chosenStanding = a.identifiedBy === 'position_match' ? 'borrowed' : chosenRow === null ? 'sound' : fitStanding(chosenRow);
+  const chosenStanding = chosenRow === null ? 'sound' : fitStanding(chosenRow);
   const best = chosen === null ? null : add(chosen, a.parallaxFrom!, chosenSource, chosenRow, chosenStanding, a.parallaxVia === 'gliese_plx');
   const alsoMeasured = (mas: number | null, error: number | null, ref: AnySourceRowRef, row: CalibratedGaiaRow | null, printedInV70a = false): void => {
     if (best !== null && mas !== null && mas > 0 && !belowParallaxSnFloor(mas, error)) add({ parallaxMas: mas, parallaxErrorMas: error }, ref, row === null ? null : String(row.ref.row), row, row === null ? 'sound' : fitStanding(row), printedInV70a);

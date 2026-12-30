@@ -170,6 +170,7 @@ export function assignDisplayNames(
     if (component !== undefined) {
       input.component = component.comp;
       input.anchorKey = component.primaryIdx;
+      input.unrelated = !component.inSystem;
     }
     if (star.bayerComponent !== null) input.statedComponent = star.bayerComponent;
     return input;

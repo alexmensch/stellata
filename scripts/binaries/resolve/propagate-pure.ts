@@ -72,26 +72,20 @@ export function propagateBlendIdentity(
   const seeded: Draft[] = [];
   for (const { pair, primary: p, secondary: s } of w.pairs) {
     if (pair.rhoLast === null || pair.rhoLast > 0) continue;
-    if (s.gaia !== null || s.hip !== null || s.athyg !== null) continue;
+    if (s.gaia !== null || s.hip !== null) continue;
     if (copyBinding(s, p, 'blend', { pair, component: s.component }, binder)) seeded.push(s);
   }
   return { pairs: w.pairs, seeded };
 }
 
-/** Gaia, then HIP, then AT-HYG row: what an in-system donor is ranked by. */
+/** Gaia, then HIP: what an in-system donor is ranked by. */
 function strength(c: ResolvedComponent): number {
-  return (c.gaia !== null ? 4 : 0) + (c.hip !== null ? 2 : 0) + (c.athyg !== null ? 1 : 0);
+  return (c.gaia !== null ? 2 : 0) + (c.hip !== null ? 1 : 0);
 }
 
 /** Fills only what `dst` lacks, each copy inherited from `src` by `how`; true when anything moved. */
 function copyBinding(dst: Draft, src: ResolvedComponent, how: InheritanceKind, site: RefusalSite, binder: StarBinder): boolean {
-  const origin = inheritedFrom(src.component, how);
-  let changed = binder.inherit(dst, src, origin, site);
-  if (dst.athyg === null && src.athyg !== null) {
-    dst.athyg = inheritAs(src.athyg, origin);
-    changed = true;
-  }
-  return changed;
+  return binder.inherit(dst, src, inheritedFrom(src.component, how), site);
 }
 
 /** A donor is read as the pass has left it: one seeded earlier in the walk donates what it was just given. */

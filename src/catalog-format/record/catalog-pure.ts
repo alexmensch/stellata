@@ -639,7 +639,7 @@ export function readNameTable(
 
 // One entry per searchable star written by scripts/catalog/record/search-index-pure.ts and consumed
 // by src/client/typeahead/search.ts. Keys are short
-// (i/p/b/f/c/s/g/hip/hd/hr/gl/cl/cp) for wire size — the index is ~15 MB raw
+// (i/p/b/f/c/s/g/hip/hd/hr/gl/cl/cp/cu) for wire size — the index is ~15 MB raw
 // with hundreds of thousands of entries. Sharing the interface across
 // writer + reader is the contract: drift here ships a broken index.
 export interface SearchEntry {
@@ -674,6 +674,7 @@ export interface SearchEntry {
   gl?: string;   // Gliese / GJ designation
   cl?: string;   // multiple-star component letter (A/B/C/Ab…) — see search.ts
   cp?: number;   // WDS root anchor's record index; base for "<designation> <cl>"
+  cu?: 1;        // the star is not of cp's system, only listed with it
   /** Published spellings that resolve a search and never display — a name
    *  the ladder displaced, or an approved alternate. Strings no structure
    *  implies; every derivable spelling is derived (/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can). */
@@ -771,7 +772,7 @@ export function buildSearchEntry(
   s: SearchEntrySource,
   displayName: string | null,
   i: number,
-  component: { comp: string; primaryIdx: number } | undefined,
+  component: { comp: string; primaryIdx: number; inSystem: boolean } | undefined,
 ): SearchEntry | null {
   // A promoted companion carries none of these — its display name is
   // composed from its WDS root anchor's designation plus its own letter, so
@@ -803,6 +804,7 @@ export function buildSearchEntry(
   if (component) {
     entry.cl = component.comp;
     entry.cp = component.primaryIdx;
+    if (!component.inSystem) entry.cu = 1;
   }
   // Only the constellation-relative designations read `dc`, so an entry
   // findable solely by catalogue number gains nothing from carrying it. Every

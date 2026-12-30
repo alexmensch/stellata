@@ -45,7 +45,7 @@ export function systemStars({ pairs, astrometry }: Pick<Stage3Result, 'pairs' | 
   }));
 }
 
-/** One object per measurement, by its key, in its best standing: a borrowed row is also the reading of the star it is borrowed from. */
+/** One object per measurement, by its key, in its best standing. */
 function sharedReadings(stars: readonly StarMeasurements[]): (r: ParallaxReading) => ParallaxReading {
   const byKey = new Map<string, ParallaxReading>();
   for (const r of stars.flatMap((s) => s.parallaxes).sort(compareReadings)) if (!byKey.has(r.key)) byKey.set(r.key, r);
@@ -58,7 +58,7 @@ const skyRad = (a: UnitVector, b: UnitVector): number => Math.sqrt(unitChordSq(a
 
 /** README.md#real-depth */
 function depthIsReal(star: ParallaxReading, at: UnitVector, system: Parallax, systemAt: UnitVector): boolean {
-  if (star.standing === 'borrowed' || star.error === null || system.parallaxErrorMas === null) return false;
+  if (star.error === null || system.parallaxErrorMas === null) return false;
   if (sigmaApart(star.value, system) < RADIAL_SEPARATION_SIGMA) return false;
   const systemPc = 1000.0 / system.parallaxMas;
   return Math.abs(1000.0 / star.value.parallaxMas - systemPc) <= REAL_DEPTH_RATIO_MAX * skyRad(at, systemAt) * systemPc;
@@ -85,7 +85,7 @@ const bestMeasured = <S extends { readonly best: ParallaxReading }>(stars: reado
 /** The star whose parallax the group's distance starts from: README.md#one-distance */
 function startingStar<S extends { readonly token: string; readonly best: ParallaxReading }>(tokens: Tokens, stars: readonly S[]): S {
   const primary = primaryTokens(tokens);
-  const own = stars.filter((s) => primary.includes(s.token) && s.best.standing !== 'borrowed');
+  const own = stars.filter((s) => primary.includes(s.token));
   if (own.length === 0) return bestMeasured(stars);
   const { parallaxMas, parallaxErrorMas } = bestMeasured(own).best.value;
   const sn = parallaxSignalToNoise(parallaxMas, parallaxErrorMas);
@@ -134,8 +134,18 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
   const apart = refused.filter((s) => depthIsReal(s.best, s.direction, parallax, start.direction));
   const apartTokens = new Set(apart.map((s) => s.token));
   const together = new Set(tokens.filter((t) => !apartTokens.has(t)));
-  const near = reached(members.map((s) => s.token), links, together);
+  const near = reached([start.token], links, together);
   const nearTokens = tokens.filter((t) => near.has(t));
+  const joined = new Map([...links].map(([t, to]) => [t, new Set(to)]));
+  for (const a of apart) for (const b of apart) if (a !== b && agree(a.best, b.best)) addTo(joined, a.token, b.token);
+  const placeParts = (): void => {
+    for (const part of linkedGroups(tokens.filter((t) => !near.has(t)), joined)) placeGroup(placing, part, joined, 'apart');
+  };
+  if (members.some((s) => !near.has(s.token))) {
+    placeGroup(placing, nearTokens as [string, ...string[]], links, kind);
+    placeParts();
+    return;
+  }
 
   const distance = distanceOf(parallax, taken);
   put(placing, nearTokens, parallax, distance, taken);
@@ -144,10 +154,7 @@ function placeGroup(placing: Placing, tokens: Tokens, links: Links, kind: 'place
     const [first, ...rest] = taken.map((r) => r.ref);
     groups.push({ wdsId, components: nearTokens, outcome: { kind, parallax, distance, from: [first, ...rest], refused: left } });
   }
-  if (apart.length === 0) return;
-  const joined = new Map([...links].map(([t, to]) => [t, new Set(to)]));
-  for (const a of apart) for (const b of apart) if (a !== b && agree(a.best, b.best)) addTo(joined, a.token, b.token);
-  for (const part of linkedGroups(tokens.filter((t) => !near.has(t)), joined)) placeGroup(placing, part, joined, 'apart');
+  if (apart.length > 0) placeParts();
 }
 
 const measuresAny = (s: StarMeasurements | undefined): boolean => s !== undefined && (s.best !== null || s.statedPm !== null);

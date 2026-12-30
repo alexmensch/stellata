@@ -142,7 +142,7 @@ name:
   whose nearest mover is drawn over 1 pc from it.
 - `dropped.anchor-is-component` and `brightness.anchor-collocated`: none.
 
-`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->734<!-- /count -->)
+`brightness.unlit` (<!-- count:build-catalog/promotion.brightness.unlit -->739<!-- /count -->)
 is a genuine count, pinned exactly in the snapshot and never listed row by
 row: each is a pair with a renderable orbit whose companion has no
 per-component light yet. Curating types into

@@ -53,7 +53,7 @@ describe('buildManifestIndex', () => {
     const idx = index([record({ hip: 7 })], sources({
       hip2: hip2At({ hip: 7, ra: 100, dec: 0, pmRaMasyr: 1000, pmDeMasyr: 0 }),
     }));
-    expect(angularSeparationArcsec(idx.stars[0].readings[0], unitVectorFromRaDec(100, 0))).toBeCloseTo(8.75, 2);
+    expect(angularSeparationArcsec(idx.stars[0].direction, unitVectorFromRaDec(100, 0))).toBeCloseTo(8.75, 2);
     expect(idx.stars[0].placedBy).toBe('motion');
   });
 
@@ -67,7 +67,7 @@ describe('buildManifestIndex', () => {
     const idx = index([record({ gaiaSourceId: '11', tyc: '1-1-1' })], sources({
       gaiaAstrometry: calibrateGaiaRows([['11', positionOnly]]), tycho2: new Map([['1-1-1', tycho2Row('1-1-1', { pmRaMasyr: 1000, pmDecMasyr: 0 })]]),
     }));
-    expect(angularSeparationArcsec(idx.stars[0].readings[0], unitVectorFromRaDec(100, 0))).toBeCloseTo(16, 5);
+    expect(angularSeparationArcsec(idx.stars[0].direction, unitVectorFromRaDec(100, 0))).toBeCloseTo(16, 5);
     expect(idx.stars[0].placedBy).toBe('motion');
     expect(idx.motionless.get('11')?.motion).toMatchObject({ pmRaMasyr: 1000 });
   });

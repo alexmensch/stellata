@@ -104,7 +104,7 @@ export function parallaxGapTestimony(e: PairEvidence): 'optical' | 'silent' {
 }
 
 export interface PlacedParallaxGap extends ParallaxGap {
-  /** Neither parallax is off a disturbed fit, borrowed, or lent on such alone. */
+  /** Neither parallax is off a disturbed fit, or lent on such alone. */
   readonly sound: boolean;
 }
 

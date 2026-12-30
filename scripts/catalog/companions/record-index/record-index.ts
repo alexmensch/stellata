@@ -1,5 +1,6 @@
 // The row-index sidecar and the post-sort readers of resolvePairs. See README.md.
 
+import type { SystemOf } from '../identity/system-members-pure';
 import { groupPrimaryClaims, type PrimaryClaims } from '../../multiplicity/binary-flags-pure';
 import type { MultiplicityCounts } from '../../multiplicity/multiplicity-stage-pure';
 import { isMoreCanonicalAnchor, tokenLetters } from '../../../binaries/component-tokens-pure';
@@ -86,31 +87,23 @@ export interface ComponentDesignation {
    *  composer and the runtime's "<base> <letter>" search aliases expand
    *  their base from it, so "Alpha Centauri C" / "α Cen C" focus Proxima. */
   primaryIdx: number;
+  /** Whether the star is of the anchor's system, or only listed with it. */
+  inSystem: boolean;
 }
 
-/** A component letter is stated relative to the WDS ROOT, so the base it
- *  attaches to has to be the root's, not the cursor primary's — a cursor
- *  primary is routinely a component of a DIFFERENT root, and composing
- *  against it collides with that root's own letter.
- *
- *  A root may not borrow its identity from a star another root already owns.
- *  Refusing the anchor leaves those records on their own designations, which
- *  is what the gate means by a surviving collision being a data finding
- *  rather than a renderer concession (/docs/star-naming.md#8-parity--the-gate-on-any-naming-change).
- *
- *  The anchor is included with its own comp letter so "α Cen A" focuses it,
- *  and a record shared across pairs takes first-write-wins. */
 type AnchoredPair = ResolvedPair & { readonly own: { readonly primary: number; readonly secondary: number | null } };
 
+/** README.md#component-letter-search-designations */
 export function buildComponentDesignations(
   resolved: readonly ResolvedPair[],
+  systemOf: SystemOf,
 ): Pick<MultiplicityCounts, 'componentDesignations'> & { designations: Map<number, ComponentDesignation> } {
   const anchored = resolved.filter((r): r is AnchoredPair => r.own.primary !== null);
-  const anchors = new Map<string, { comp: string; idx: number }>();
+  const anchors = new Map<string, { comp: string; idx: number; system: number }>();
   for (const { pair, own: { primary } } of anchored) {
     const incumbent = anchors.get(pair.wdsId);
     if (!incumbent || isMoreCanonicalAnchor(pair.primaryComp, incumbent.comp)) {
-      anchors.set(pair.wdsId, { comp: pair.primaryComp, idx: primary });
+      anchors.set(pair.wdsId, { comp: pair.primaryComp, idx: primary, system: systemOf(pair.systemId) });
     }
   }
 
@@ -134,22 +127,25 @@ export function buildComponentDesignations(
   }
 
   const out = new Map<number, ComponentDesignation>();
-  const designate = (idx: number | null, comp: string, anchorIdx: number): void => {
-    if (idx === null || out.has(idx)) return;
-    out.set(idx, { comp, primaryIdx: anchorIdx });
-  };
-  // README.md#component-letter-search-designations: a star's own letter before any compound naming it.
-  for (const compounds of [false, true]) {
-    const letters = (comp: string): boolean => (tokenLetters(comp).size > 1) === compounds;
+  // Its own system's letter first, then a star's own letter before any compound naming it.
+  for (const [inSystem, compounds] of [[true, false], [true, true], [false, false], [false, true]]) {
+    const anchorOf = ({ wdsId, systemId }: ResolvedPair['pair']): { idx: number } | undefined => {
+      const anchor = anchors.get(wdsId);
+      return anchor !== undefined && (anchor.system === systemOf(systemId)) === inSystem ? anchor : undefined;
+    };
+    const designate = (idx: number | null, comp: string, primaryIdx: number): void => {
+      if (idx === null || out.has(idx) || (tokenLetters(comp).size > 1) !== compounds) return;
+      out.set(idx, { comp, primaryIdx, inSystem });
+    };
     for (const { pair, own: { primary, secondary } } of anchored) {
-      const anchor = anchors.get(pair.wdsId);
+      const anchor = anchorOf(pair);
       if (anchor === undefined) continue;
-      if (letters(pair.primaryComp)) designate(primary, pair.primaryComp, anchor.idx);
-      if (secondary !== primary && letters(pair.secondaryComp)) designate(secondary, pair.secondaryComp, anchor.idx);
+      designate(primary, pair.primaryComp, anchor.idx);
+      if (secondary !== primary) designate(secondary, pair.secondaryComp, anchor.idx);
     }
     for (const { pair, own } of resolved) {
-      const anchor = anchors.get(pair.wdsId);
-      if (anchor === undefined || own.secondary === anchor.idx || !letters(pair.secondaryComp)) continue;
+      const anchor = anchorOf(pair);
+      if (anchor === undefined || own.secondary === anchor.idx) continue;
       designate(own.secondary, pair.secondaryComp, anchor.idx);
     }
   }
