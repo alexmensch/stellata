@@ -177,8 +177,9 @@ rows, and the request phase with the held rows of the ids still requested plus
 the archive's for the rest. `run`, the sort and every gate see the whole table
 and cannot tell which rows were held. A held cell is the written, rounded text;
 writing it again gives the same text, and a spot row's tolerance is no finer than
-its column's rounding; `heldTableCases` holds both over each
-committed table.
+its column's rounding; `incremental-pulls.test.ts` holds both over
+the committed table of every pull that declares an `asked` output, off its
+entry's exported `pull`.
 
 **`record.ts` decides whether the last run may be reused** (`reusableServices`,
 `../../pipeline/freshness.ts`), and grants it through `../../util/answered-by.ts`.

@@ -96,15 +96,16 @@ export function recordedTableCases(name: string, file: string, table: WrittenTab
 }
 
 /** What an incremental pull does with its last run's rows, on the committed `file`: gate the written cells and write them again. */
-export function heldTableCases(name: string, file: string, table: WrittenTable): void {
+export function heldTableCases(name: string, file: string, tableOf: () => WrittenTable): void {
   const readable = lfsContentReadable(join(REPO_ROOT, file));
 
   it.skipIf(!readable)('passes its spot rows on the committed table\'s rounded cells', () => {
+    const table = tableOf();
     const cells = committedRows(file).rows.map(cellReader(table.columns, name));
     expect(spotRowCheck(name, cells, table.spotRows)).toMatchObject({ kind: 'pass' });
   });
 
   it.skipIf(!readable)('writes the committed table\'s own rows back byte for byte', () => {
-    expect(formatTsv(file, table.columns, committedRows(file).rows) === committedText(file)).toBe(true);
+    expect(formatTsv(file, tableOf().columns, committedRows(file).rows) === committedText(file)).toBe(true);
   });
 }

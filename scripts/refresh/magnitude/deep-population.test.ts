@@ -8,7 +8,7 @@ import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-fi
 import { EmissionRefused, declareOutputs } from '../../util/emit-artifacts';
 import type { Cell } from '../pull/columns-pure';
 import { describePhasedPull, phaseQueries, runPhasedPull } from '../pull/pull';
-import { QUIET_DEPS, heldTableCases, recordedTableCases } from '../pull/recorded-reply';
+import { QUIET_DEPS, recordedTableCases } from '../pull/recorded-reply';
 import { GAIA, mirrorAdql, textReply, type TapClientDeps } from '../pull/tap-pure';
 import { deepPopulationPull, type DeepPopulationTable } from './deep-population-pure';
 import { APSIS_TABLE, BAILER_JONES_TABLE, MIN_APSIS_SPECTRAL_TYPE, MIN_APSIS_TEFF_LOGG } from './deep-population-tables-pure';
@@ -192,7 +192,6 @@ const APSIS_REPLY = [
 
 describe('the Apsis table', () => {
   recordedTableCases('apsis', DATA_FILES.gaiaApsis, apsisPull([]).tables.table, APSIS_REPLY);
-  heldTableCases('apsis', DATA_FILES.gaiaApsis, apsisPull([]).tables.table);
 });
 
 /** Replies recorded from ESA on 2026-11-09: the spot rows, plus the table's first two rows. */
@@ -208,5 +207,4 @@ const BAILER_JONES_REPLY = [
 
 describe('the Bailer-Jones table', () => {
   recordedTableCases('bailer-jones', DATA_FILES.bailerJones, bailerJonesPull([]).tables.table, BAILER_JONES_REPLY);
-  heldTableCases('bailer-jones', DATA_FILES.bailerJones, bailerJonesPull([]).tables.table);
 });
