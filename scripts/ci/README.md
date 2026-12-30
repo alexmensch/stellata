@@ -121,8 +121,10 @@ differs stales it again on the next push.
 
 **Main keeps one entry.** A pull request restores only main's newest build,
 so after each push to `main` `test.yml`'s `prune-main-builds` job deletes
-every data build saved on `main` but the most recently created, the one the
-restore picks, whatever prefix the others carry. It runs whether or not
+every data build saved on `main` but the newest run's, whatever prefix the
+others carry. The run id and attempt in the key decide which is newest, not
+the creation time: a re-run of an older main run saves last but holds the
+older commit's build. It runs whether or not
 `build-catalog` passed, since a failed run saves too, and is a job of its own
 so that only it holds `actions: write`. `cache-cleanup.yml` deletes a pull
 request's entries when it closes.

@@ -9,7 +9,7 @@ inputs:
     description: Only entries whose key starts with this
     default: ''
   delete:
-    description: jq filter from the entries' `id`, `key` and `createdAt` to the ids to delete
+    description: jq filter from the entries' `id` and `key` to the ids to delete
     default: '.[].id'
 runs:
   using: composite
@@ -20,5 +20,5 @@ runs:
         REF: ${{ inputs.ref }}
         KEY: ${{ inputs.key }}
         DELETE: ${{ inputs.delete }}
-      run: gh cache list --ref "$REF" --key "$KEY" --sort created_at --order desc --limit 1000 --json id,key,createdAt --jq "$DELETE" | xargs -r -n1 gh cache delete
+      run: gh cache list --ref "$REF" --key "$KEY" --limit 1000 --json id,key --jq "$DELETE" | xargs -r -n1 gh cache delete
       shell: bash

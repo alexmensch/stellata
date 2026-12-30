@@ -193,4 +193,6 @@ jobs:
         with:
           ref: ${{ github.ref }}
           key: ${{ env.DATA_BUILD }}
-          delete: '.[1:][].id'
+          delete: >-
+            sort_by(.key | capture("-main-(?<run>\\d+)-(?<attempt>\\d+)$") | [.run, .attempt | tonumber])
+            | .[:-1][].id
