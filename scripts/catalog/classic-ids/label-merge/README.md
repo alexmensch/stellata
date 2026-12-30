@@ -203,6 +203,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   or HR another record keeps throws instead, naming both records
   (`requireUnheldMoves`). A mutual swap goes through, neither value gaining an
   owner (κ¹ / κ² CrA, κ² reached by the overlay alone).
+- **It judges what the overlay proposes, before the guard.** Where the guard
+  then withholds the overlay's HD, the rule is asked again about the spine's, and
+  a `move` throws (`requireSettledHds`).
 - **It can settle on the spine's own value.** Propus is the case: its TYC
   cross-match keys its source to the secondary, so the overlay proposes the
   sibling's HD 253820 and the rule keeps η Gem's 42995. The row records the

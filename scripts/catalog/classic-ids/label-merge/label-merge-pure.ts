@@ -513,6 +513,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
   const hipSpec = specOf('hip');
   applyCollisionGuard(records, proposals, [...hipsHeldElsewhere].map((hip) => cellKey(hipSpec, String(hip))));
   requireUnheldMoves(records, labels, proposals);
+  requireSettledHds(records, labels, proposals, closePair.witnesses);
   partitionExtras(records, proposals, siblingRenderedSourceIds);
 
   for (const p of proposals) {
@@ -653,6 +654,19 @@ function requireUnheldMoves<R extends LabelMergeRecord>(
       return cell !== null && cellKey(spec, cell) === target;
     });
     throw new Error(`close-pair rule: ${labels[recordIdx]} moves to ${spec.field} ${value}, which ${labels[holder]} ships: ${holdRow(records[recordIdx])}`);
+  }
+}
+
+/** Where the guard withheld the overlay's HD the record ships the spine's, which the rule has not judged: README.md#the-close-pair-rule. */
+function requireSettledHds<R extends LabelMergeRecord>(
+  records: readonly R[], labels: readonly string[], proposals: readonly Proposal[], witnesses: ClosePairWitnesses,
+): void {
+  for (const p of proposals) {
+    if (p.spec.field !== 'hd' || !p.suppressed) continue;
+    const r = records[p.recordIdx];
+    const verdict = closePairHdVerdict(r, witnesses);
+    if (r.hd === null || verdict.kind !== 'move') continue;
+    throw new Error(`close-pair rule: ${labels[p.recordIdx]} moves to hd ${verdict.hd}, which the collision guard withheld: ${holdRow(r)}`);
   }
 }
 

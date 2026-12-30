@@ -461,6 +461,12 @@ describe('the close-pair rule', () => {
     expect(keeps({ hr: 2 })).toThrow(`record 0 moves to hr 2, which record 1 ships: ${hold}`);
   });
 
+  it('throws where the guard withholds the HD the rule names, leaving the neighbour\'s', () => {
+    const records = [record({ tyc: '1-1-1', hd: 10 }), record({ gaiaSourceId: SRC_B, hd: 20 })];
+    expect(() => run(records, new Map([[SRC_A, entry({ hd: [20] })]]), rule(own, [])))
+      .toThrow(`record 0 moves to hd 20, which the collision guard withheld: hold it with an empty hd row for ${SRC_A}`);
+  });
+
   it('settles on the spine\'s own value where the overlay names the neighbour, changing no designation', () => {
     const records = [record({ tyc: '1-1-1', hd: 20, hr: 2 })];
     const { flips } = run(records, new Map([[SRC_A, entry({ hd: [10] })]]), rule(own, [[20, 2]]));
