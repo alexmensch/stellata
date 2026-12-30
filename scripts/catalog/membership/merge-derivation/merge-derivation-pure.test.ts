@@ -708,7 +708,7 @@ describe('settling a differs cell', () => {
   });
 
   it('gives a queued HD its disposition, and a cell a rule settles none', () => {
-    const stated: DiffersDisposition = { tyc: '2-2-2', cell: 'hd', ships: '999', derived: ['300'], basis: 'undecided', evidence: 'e' };
+    const stated: DiffersDisposition = { tyc: '2-2-2', cell: 'hd', from: 'tyc', ships: '999', derived: ['300'], basis: 'undecided', evidence: 'e' };
     const at = (iv25: number[], simbad: number[], d: DiffersDisposition = stated) => verdictOf(hdRow, {
       ...mergeLinks(links({})), closePairWitnesses: closePairWitnesses(iv25, simbad, 5), differsDispositions: new DiffersDispositions([d]),
     }, 'hd');

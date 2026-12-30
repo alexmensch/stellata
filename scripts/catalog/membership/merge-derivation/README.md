@@ -338,8 +338,9 @@ HD, and a row of `classic_id_overrides.tsv` holds the record out of the rule), o
 ## Disposing a queued differs cell
 
 `data/membership/differs-dispositions.tsv` is hand-written and read by
-`build:membership`, which never writes it: one row per queued `hd` cell, its
-`tyc`, the value the record `ships` and the ones the primary names (`derived`),
+`build:membership`, which never writes it: one row per queued `hd` link: the
+record's `tyc`, the `cell`, the record cell the link reads (`from`), the value
+the record `ships` and the ones the primary names (`derived`),
 both restated, a `basis` and the `evidence`. Neither basis changes what ships:
 
 - **`issuer_record`** — the catalogue that issued the number puts it on this

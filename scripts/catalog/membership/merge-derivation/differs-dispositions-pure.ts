@@ -4,10 +4,12 @@ import type { Declared } from '../../../util/sources/source';
 import { readTable } from '../../../util/tsv/table-pure';
 import { evidenceOf } from '../../../util/tsv/cell-corrections-pure';
 
-export const DIFFERS_DISPOSITION_COLUMNS = ['tyc', 'cell', 'ships', 'derived', 'basis', 'evidence'] as const;
+export const DIFFERS_DISPOSITION_COLUMNS = ['tyc', 'cell', 'from', 'ships', 'derived', 'basis', 'evidence'] as const;
 /** The cells a disposition can settle. */
 export const DIFFERS_DISPOSED_CELLS = ['hd'] as const;
 export type DiffersDisposedCell = (typeof DIFFERS_DISPOSED_CELLS)[number];
+/** The record cells a primary's link to a disposed cell reads. */
+export const DIFFERS_DISPOSED_FROM = ['tyc', 'hip'] as const;
 /** Meanings: README.md#disposing-a-queued-differs-cell. */
 export const DIFFERS_DISPOSITION_BASES = ['issuer_record', 'undecided'] as const;
 export type DiffersDispositionBasis = (typeof DIFFERS_DISPOSITION_BASES)[number];
@@ -15,6 +17,8 @@ export type DiffersDispositionBasis = (typeof DIFFERS_DISPOSITION_BASES)[number]
 export interface DiffersDisposition {
   tyc: string;
   cell: DiffersDisposedCell;
+  /** The record cell the differing link reads: two links can contradict one cell differently. */
+  from: (typeof DIFFERS_DISPOSED_FROM)[number];
   /** The value the record ships and the ones the primary names, restated: a disposition taken over others is stale. */
   ships: string;
   derived: readonly string[];
@@ -22,29 +26,31 @@ export interface DiffersDisposition {
   evidence: string;
 }
 
-const keyOf = (tyc: string, cell: string): string => `${tyc} ${cell}`;
+interface DisposedLink { readonly tyc: string; readonly cell: string; readonly from: string }
+
+const keyOf = ({ tyc, cell, from }: DisposedLink): string => `${tyc} ${cell} from ${from}`;
 
 export class DiffersDispositions {
-  private readonly byCell = new Map<string, DiffersDisposition>();
+  private readonly byLink = new Map<string, DiffersDisposition>();
 
   constructor(dispositions: Iterable<DiffersDisposition> = []) {
-    for (const d of dispositions) this.byCell.set(keyOf(d.tyc, d.cell), d);
+    for (const d of dispositions) this.byLink.set(keyOf(d), d);
   }
 
-  /** The cell's disposition, null where it has none; throws on one taken over other values. */
-  of(tyc: string, cell: string, ships: string | null, derived: readonly string[]): DiffersDisposition | null {
-    const d = this.byCell.get(keyOf(tyc, cell));
+  /** The link's disposition, null where it has none; throws on one taken over other values. */
+  of(link: DisposedLink, ships: string | null, derived: readonly string[]): DiffersDisposition | null {
+    const d = this.byLink.get(keyOf(link));
     if (d === undefined) return null;
     if (d.ships !== ships || d.derived.join('|') !== derived.join('|')) {
-      throw new Error(`differs disposition for TYC ${tyc} ${cell} was taken over ${d.ships} against ${d.derived.join('|')}, but the record ships ${ships ?? 'none'} against ${derived.join('|')}: review it again`);
+      throw new Error(`differs disposition for TYC ${keyOf(link)} was taken over ${d.ships} against ${d.derived.join('|')}, but the record ships ${ships ?? 'none'} against ${derived.join('|')}: review it again`);
     }
     return d;
   }
 
-  /** Throws where a disposition settled no queued cell. `used` holds the TYC and cell of each that did. */
-  requireAllUsed(used: Iterable<{ tyc: string; cell: string }>): void {
-    const keys = new Set([...used].map((u) => keyOf(u.tyc, u.cell)));
-    const unused = [...this.byCell.keys()].filter((k) => !keys.has(k));
+  /** Throws where a disposition settled no queued cell. `used` holds the link of each that did. */
+  requireAllUsed(used: Iterable<DisposedLink>): void {
+    const keys = new Set([...used].map(keyOf));
+    const unused = [...this.byLink.keys()].filter((k) => !keys.has(k));
     if (unused.length > 0) throw new Error(`differs dispositions settle no queued cell: ${unused.join(', ')}`);
   }
 }
@@ -55,11 +61,12 @@ export function parseDiffersDispositionsTsv(text: string, from: Declared): Diffe
   for (const row of readTable({ ...from, columns: DIFFERS_DISPOSITION_COLUMNS, exact: true }, text)) {
     const tyc = row.requiredText('tyc');
     const cell = row.oneOf('cell', DIFFERS_DISPOSED_CELLS);
-    const key = keyOf(tyc, cell);
+    const from = row.oneOf('from', DIFFERS_DISPOSED_FROM);
+    const key = keyOf({ tyc, cell, from });
     if (seen.has(key)) row.fail(`duplicate ${key}`);
     seen.add(key);
     out.push({
-      tyc, cell,
+      tyc, cell, from,
       ships: row.requiredText('ships'),
       derived: row.requiredText('derived').split('|'),
       basis: row.oneOf('basis', DIFFERS_DISPOSITION_BASES),

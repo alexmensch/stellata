@@ -733,7 +733,7 @@ function differsOf<L extends DiffersLink>(
 ): DiffersOf<L> {
   const byRule: (s: ShippedCells, m: MergeLinks) => DiffersVerdict<L['to']> = DIFFERS_VERDICT[link.to];
   const verdict = byRule(shipped, m);
-  const disposition = 'queued' in verdict ? m.differsDispositions.of(tyc, link.to, ships, derived) : null;
+  const disposition = 'queued' in verdict ? m.differsDispositions.of({ tyc, cell: link.to, from: link.from }, ships, derived) : null;
   return {
     kind: 'differs', link, ships, derived,
     verdict: 'queued' in verdict && disposition !== null ? { disposed: disposition.basis, queued: verdict.queued } : verdict,

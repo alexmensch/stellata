@@ -168,7 +168,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     row, spine.rows[i], derivedOnly[i], mergeLinks, decided.get(i), received.has(i),
   ));
   input.differsDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => divergences[i].flatMap(
-    (d) => (d.kind === 'differs' && 'disposed' in d.verdict ? [{ tyc, cell: d.link.to }] : []),
+    (d) => (d.kind === 'differs' && 'disposed' in d.verdict ? [{ tyc, cell: d.link.to, from: d.link.from }] : []),
   )));
   const merge: KeyedOutcome[] = divergences.flatMap((ds, i) => ds.map(
     (divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } }),
