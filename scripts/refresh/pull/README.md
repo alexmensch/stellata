@@ -22,8 +22,8 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 - `slices-pure.ts` (+ test) — the sliced scope's key ranges: their ADQL
   conditions, per-slice counts, and cutting edges from a table.
 - `fits/` — a FITS reply read as text cells. Own README.
-- `held-pure.ts` (+ test) — the last run's rows and asked ids, written and read
-  back ([Asking only for new ids](#asking-only-for-new-ids)).
+- `incremental.ts` — an incremental pull's `ask`; `held-pure.ts` (+ test), the
+  rows and asked ids its last run left, written and read back ([Asking only for new ids](#asking-only-for-new-ids)).
 - `checkpoint.ts` — the resume cache.
 - `recorded-reply.ts` — for a pull's own tests: a reply recorded from the
   archive, CSV lines or an ASU mirror's TSV and FITS pair read through
@@ -172,7 +172,7 @@ from one never asked, and a removed id's row from a selected one. The file is a
 function of the request and the table alone, so a full pull writes the same one,
 and it is hashed in the record like any output.
 
-`ask` is where the reuse happens: the selection phase answers with its held
+`incrementalAsk` is where the reuse happens: the selection phase answers with its held
 rows, and the request phase with the held rows of the ids still requested plus
 the archive's for the rest. `run`, the sort and every gate see the whole table
 and cannot tell which rows were held. A held cell is the written, rounded text;
