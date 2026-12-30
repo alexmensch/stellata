@@ -311,6 +311,13 @@ describe('resolveViaPosition', () => {
     expect(ids(r.secondary)).toMatchObject({ gaiaSourceId: '222', resolveVia: 'position_pm' });
   });
 
+  it('proposes no star it has just found for the primary, on any row naming that primary (10455-2502)', () => {
+    const at = (components: string) => pairAt({ wdsId: '10455-2502', discoverer: 'I 502', components, ra: 100, dec: 0, rhoLast: 0.4, thetaLast: 0, dateLast: 2000 });
+    const { pairs } = position(['AB', 'AC'].map((c) => decomposed(at(c), { primary: {}, secondary: {} })), [starAt({ ra: 100, dec: 0, gaia: '7' })],
+      indices({ srcToAstrometry: astrometryMap([gaia5pRow({ sourceId: '7', raDeg: 100, decDeg: 0, pmraMasyr: 0, pmdecMasyr: 0 })]) }));
+    expect(pairs.map((p) => [p.primary.gaia?.value, p.secondary.gaia])).toEqual([['7', null], ['7', null]]);
+  });
+
   it('looks for a companion off the star its primary holds on another row, or the assignment gives it (06579-4417)', () => {
     const at = (components: string, over = {}) => pairAt({ wdsId: '06579-4417', components, ra: 100, dec: 0, ...over });
     const bc = decomposed(at('BC', { ra: 100, dec: 0, rhoLast: 30, thetaLast: 0, dateLast: 2000 }), { primary: {}, secondary: {} });

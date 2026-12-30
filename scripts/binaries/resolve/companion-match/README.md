@@ -102,5 +102,5 @@ At ρ ≤ 2″ (`POSITION_TOLERANCE_ARCSEC`) with no star of the companion's own
 pair may be one catalogue star, and which letter that star is belongs to the
 assignment. So a companion the odds leave without one proposes the star within
 2″ of its place: the primary's, or any where the primary holds none. A star the
-position match has just found for the primary on the same row is not proposed
-again.
+position match itself found for the primary is not proposed on any row it found it
+for.

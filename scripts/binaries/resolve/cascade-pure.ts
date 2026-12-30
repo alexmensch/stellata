@@ -174,7 +174,7 @@ export function resolveViaPosition(
     if (row === null || row.precise === null) continue;
     const star = nearestStar(row.precise, grid, stars);
     if (star === null) continue;
-    matchedRows.add(row);
+    matchedRows.add(pair);
     bindStar(primary, pair, stars[star]);
   }
 
