@@ -160,6 +160,9 @@ fan-out of jobs beyond the bare checks:
   output in jobs of their own: a job costs ~45 s of checkout, LFS
   restore and install before it starts, and here that setup would sit
   on the pipeline's critical path.
+- `prune-main-builds` — on a push to `main` only, deletes main's data builds
+  but the newest: [The data build cache](/scripts/ci/README.md#the-data-build-cache).
+  No pull request runs it, so the ruleset never requires it.
 
 **No workflow edit adds a suite.** A new `describe.skipIf` vitest suite
 runs smudged in `build-catalog` whatever it gates on, and a new
@@ -167,6 +170,6 @@ runs smudged in `build-catalog` whatever it gates on, and a new
 running twice, once per job, which buys that no list exists to
 fall out of step.
 
-The `main` ruleset requires these jobs by display name
+The `main` ruleset requires the other jobs by display name
 ([Merge gating](/RELEASING.md#merge-gating)): renaming, merging or splitting a job
 means updating the ruleset's required contexts in the same change.

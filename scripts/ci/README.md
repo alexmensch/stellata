@@ -117,5 +117,12 @@ tracked since the build was saved keeps its committed content. A run that
 built saves even when a step failed: a crashed step's stamp is already
 cleared, and a step that failed
 verification recorded the outputs it built, so a committed copy that still
-differs stales it again on the next push. `cache-cleanup.yml` deletes a pull
+differs stales it again on the next push.
+
+**Main keeps one entry.** A pull request restores only main's newest build,
+so after each push to `main` `test.yml`'s `prune-main-builds` job deletes
+every data build saved on `main` but the most recently created, the one the
+restore picks, whatever prefix the others carry. It runs whether or not
+`build-catalog` passed, since a failed run saves too, and is a job of its own
+so that only it holds `actions: write`. `cache-cleanup.yml` deletes a pull
 request's entries when it closes.

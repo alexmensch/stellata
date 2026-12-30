@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  DATA_BUILD: data-build-
+
 jobs:
   # Warms the shared LFS object cache (see .github/actions/lfs-cache)
   # so the data-consuming jobs below restore ~600 MB from the Actions
@@ -114,7 +117,7 @@ jobs:
       # see /scripts/ci/README.md#the-data-build-cache
       - id: build-cache
         env:
-          PREFIX: data-build-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          PREFIX: ${{ env.DATA_BUILD }}${{ runner.os }}-node${{ steps.node.outputs.node-version }}-py${{ steps.python.outputs.python-version }}-${{ hashFiles('pnpm-lock.yaml') }}-
           RUN: ${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           case "$GITHUB_EVENT_NAME" in
@@ -170,3 +173,21 @@ jobs:
       - name: Deploy asset sizes
         if: ${{ !cancelled() && steps.deploy-build.outcome == 'success' }}
         run: pnpm run check:asset-sizes
+
+  # see /scripts/ci/README.md#the-data-build-cache
+  prune-main-builds:
+    name: Delete main's older data builds
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    needs: build-catalog
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    # Two runs deleting one entry at once would fail the second.
+    concurrency: prune-main-builds
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -o pipefail
+          gh cache list --ref "$GITHUB_REF" --key "$DATA_BUILD" --sort created_at --order desc --limit 1000 --json id --jq '.[1:][].id' | xargs -r -n1 gh cache delete
