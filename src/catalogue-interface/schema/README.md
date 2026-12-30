@@ -68,7 +68,7 @@ it left and why. So a detail column that every shipped object has is
 `NOT NULL` with nothing to except.
 
 Today: <!-- count:build-catalog/recordCount -->980,943<!-- /count --> shipped
-star records; the build parks <!-- count:build-catalog/allocation.parked -->1,972<!-- /count --> SIDs; on 2026-12-11 the `event`
+star records; the build parks <!-- count:build-catalog/allocation.parked -->2,026<!-- /count --> SIDs; on 2026-12-11 the `event`
 column of `data/sid/events.tsv` counts 4,236 merges, 656 retirements and 73
 reinstatements.
 
