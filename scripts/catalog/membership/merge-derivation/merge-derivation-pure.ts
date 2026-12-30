@@ -7,6 +7,7 @@ import { bareGjKey, type PrimaryTables } from '../../spine/primaries-audit-pure'
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { GlieseRow, V70aAstrometry } from '../../gliese-parse-pure';
 import type { Tycho2Row } from '../../tycho2-parse';
+import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { witnessV70a, type WitnessSeparation } from '../positional-witness/positional-witness-pure';
 import { aliasValues, confirmsLabel, formatGlieseDisplay, overrideKey, withAliasValues, type LabelOverrides } from '../../classic-ids/label-merge/label-merge-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
@@ -204,17 +205,26 @@ export interface MergeLinks extends PairLinks, LabelLinks {
 export function labelLinksFrom(tables: PrimaryTables, { hrHd }: Pick<LinkTables, 'hrHd'>): LabelLinks {
   const cns5ByHip = new Map<number, Cns5Named[]>();
   const cns5BySource = new Map<string, string[]>();
-  const cns5ByGj = new Map<string, Cns5Star[]>();
   for (const r of tables.cns5) {
-    const star = { gl: cns5Gl(r)!, sourceId: r.gaiaSourceId, hip: r.hip };
-    const number = gjNumber(star.gl);
+    const star = cns5Star(r);
     if (r.hip !== null) pushTo(cns5ByHip, r.hip, star);
     if (r.gaiaSourceId !== null) pushTo(cns5BySource, r.gaiaSourceId, star.gl);
-    if (number !== null) pushTo(cns5ByGj, number, star);
   }
   const v70aByHd = new Map<number, string[]>();
   for (const r of tables.gliese.byKey.values()) if (r.hd !== null) pushTo(v70aByHd, r.hd, v70aGl(r));
-  return { hdHr: hdToHr(hrHd), cns5ByHip, v70aByHd, cns5BySource, cns5ByGj };
+  return { hdHr: hdToHr(hrHd), cns5ByHip, v70aByHd, cns5BySource, cns5ByGj: cns5StarsByGj(tables.cns5) };
+}
+
+const cns5Star = (r: Cns5Row): Cns5Star => ({ gl: cns5Gl(r)!, sourceId: r.gaiaSourceId, hip: r.hip });
+
+/** CNS5's rows by their bare GJ number. */
+export function cns5StarsByGj(rows: readonly Cns5Row[]): Map<string, Cns5Star[]> {
+  const out = new Map<string, Cns5Star[]>();
+  for (const star of rows.map(cns5Star)) {
+    const number = gjNumber(star.gl);
+    if (number !== null) pushTo(out, number, star);
+  }
+  return out;
 }
 
 /** A GJ's bare number, its component letter dropped; null for a cell that states none. */
@@ -520,7 +530,9 @@ function relabelledOntoEntry(row: SpineRow, shipped: ShippedCells, m: MergeLinks
 }
 
 /** see README.md#settling-an-unlinked-cell */
-function isAnotherStarsByCns5(shipped: ShippedCells, positionRefuted: boolean, m: LabelLinks): boolean {
+export function isAnotherStarsByCns5(
+  shipped: Pick<ShippedCells, 'hip' | 'gl' | 'gaiaSourceId'>, positionRefuted: boolean, m: Pick<LabelLinks, 'cns5ByGj'>,
+): boolean {
   const gl = shipped.gl;
   const number = gl === null ? null : gjNumber(gl);
   if (gl === null || number === null) return false;

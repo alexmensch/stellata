@@ -61,6 +61,8 @@ import {
   isRecordMove, matchSpineToManifest, RECORD_MOVE_KINDS, withRecordMoves, type RecordMove, type SpineMatch,
 } from './spine-match-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { cns5StarsByGj, isAnotherStarsByCns5 } from './merge-derivation/merge-derivation-pure';
+import { CNS5 } from '../classic-ids/cns5-source';
 import {
   MEMBERSHIP_CODES, membershipTotals, mergeBranchesLedgeredAs, type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
@@ -454,6 +456,14 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
 
   it('ends no gl cell on a null marker or other punctuation', () => {
     expect(manifest.map((r) => r.gl).filter((gl) => gl !== null && /[^A-Za-z0-9.]$/.test(gl))).toEqual([]);
+  });
+
+  // merge-derivation/README.md#settling-an-unlinked-cell: the records that own the GJ the CNS5 rule would take off them.
+  it('names three records wrongly when the CNS5 rule is asked of every GJ, so it is asked of unlinked cells alone', () => {
+    const m = { cns5ByGj: cns5StarsByGj(CNS5.read()) };
+    const named = (positionRefuted: boolean) => manifest.filter((r) => isAnotherStarsByCns5(r, positionRefuted, m)).map((r) => r.gl).sort();
+    expect(named(true)).toEqual(['GJ 1245A', 'Gl 273.1', 'Gl 559B']);
+    expect(named(false)).toEqual([]);
   });
 
   // A designation two rows carry keys neither of them (/docs/sid.md#41-same-as-equivalence-graph), so
