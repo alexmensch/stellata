@@ -391,7 +391,7 @@ A table's `Column` list is the one statement of its schema. Each column's
 is its projection when that is not the quoted name (a qualified `t.source_id`,
 which still answers as `source_id`, or an aliased expression); `format`
 is the one place a pull rounds, and it is data: `{fixed: n}`, Python's
-`f"{x:.nf}"` text (`formatFixed`, `../../util/round-pure.ts`), `{exp: n}`,
+`f"{x:.nf}"` text (`formatFixed`, `../../util/rounding/round-pure.ts`), `{exp: n}`,
 Python's `f"{x:.ne}"` (`formatExponent`), or `{repr: true}`, Python's
 `repr(x)` (`formatRepr`). `{flag: true}` is a two-valued
 column written `0`/`1`: ESA prints a BOOLEAN as `true`/`false` and ARI as

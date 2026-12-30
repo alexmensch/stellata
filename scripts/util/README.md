@@ -194,25 +194,7 @@ same thing — single-use helpers stay with their consumer.
   belongs to, and `BROWSER_TREES`: the one list both import-boundary tests
   (`/tests/README.md#pipeline-viewer-boundary`) and the step table's
   outputs-module walk ([Load-time rules](../pipeline/step-table/README.md#load-time-rules)) read.
-- `round-pure.ts` (+ test) — one rounding, half to even on the double's
-  exact decimal value as a `BigInt`, behind its spellings:
-  `roundHalfEven(x, digits)`, Python's `round`;
-  `roundEach`, the same over each element of a tuple;
-  `formatFixed(x, digits)`, Python's `f"{x:.{digits}f}"` text (a refresh
-  pull's fixed-decimal column format);
-  `formatExponent(x, digits)`, Python's `f"{x:.{digits}e}"` (the exponent
-  format); and
-  `roundSignificant(v, digits)`, significant figures through
-  `toPrecision`. Every number a TypeScript build rounds into a JSON
-  artifact goes through one of them, never `Math.round(x · 10ⁿ) / 10ⁿ`,
-  whose multiply moves near-ties. Beside them, `formatRepr(x, width)`,
-  Python's `repr(x)` of a double or numpy's `str` of a float32: the
-  shortest digits that read back to `x`, no rounding (a refresh pull's
-  shortest-digits column format); and `formatDeclared(x, digits, width)`,
-  a VizieR value at its catalogue's declared `Fw.d`: those shortest digits
-  rounded half away from zero, which reproduces CDS's printed values where
-  rounding the exact binary value does not
-  ([FITS replies](../refresh/pull/fits/README.md#fits-replies)).
+- `rounding/` — the one rounding, and the decimal text of a number. Own README.
 - `seeded-random-pure.ts` (+ test) — `mulberry32(seed)`, the one seeded
   uniform generator: the synthetic faint catalogue's draws
   (`../perf/synthetic-catalog/`) and the SIMBAD validation sample's

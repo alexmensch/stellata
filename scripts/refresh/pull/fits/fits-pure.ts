@@ -1,6 +1,6 @@
 // A FITS reply's first binary table as text cells: floats at their declared precision or, where asked, as stored, integers, strings, nulls. See README.md#fits-replies.
 
-import { formatDeclared, formatRepr, type FloatWidth } from '../../../util/round-pure';
+import { formatDeclared, formatRepr, type FloatWidth } from '../../../util/rounding/round-pure';
 
 const BLOCK = 2880;
 const CARD = 80;
