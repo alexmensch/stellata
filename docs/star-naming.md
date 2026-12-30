@@ -256,11 +256,11 @@ blanks trimmed, so the field is read from the right (`81Pi 1Cnc`,
 `Zet1Ant`) and then normalised as an IV/27A cell. A V/50 row reaches through
 the HIP IV/27A links its HD to, since V/50 prints none.
 
-**Gliese prefix.** Display `GJ <number><component>` uniformly. `Gl` (Gliese
-1969) and `GJ` (Gliese–Jahreiß supplements) are both legitimate printed
-forms, so both stay searchable — `normalizeGlKey` already strips the prefix
-— but neither AT-HYG's split (1,414 `Gl` / 1,733 `GJ`) nor a
-classic-vs-supplement flag CNS5 does not carry is reproduced.
+**Gliese prefix.** `Gl` (Gliese 1969) and `GJ` (Gliese–Jahreiß supplements)
+are both legitimate printed forms. A record carries and displays the prefix
+the label merge settled
+([What the merge compares values on](/scripts/catalog/classic-ids/label-merge/README.md#what-the-merge-compares-values-on)),
+and both forms resolve a search: `normalizeGlKey` strips the prefix.
 
 ## 5. Aliases — ship what cannot be derived, derive what can
 

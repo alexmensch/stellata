@@ -234,7 +234,7 @@ its one detail row, and gains columns when a generator finalises a value.
 | --- | --- | --- |
 | `sid` | integer | |
 | `namespace` | text | `hip`, `hd`, `hr`, `gl`, `gaia_dr3`, `tyc`, `synth`, `iau_name`, `eponym`, `printed_name`, `bayer`, `flamsteed`, `gould`, `gcvs`, `wds_component`, `alias`, `sol`, `lg`, `cloud`, `shell` |
-| `value` | text | the designation in canonical form ([Canonical designation forms](/docs/star-naming.md#4-canonical-designation-forms)): a Bayer letter's glyph, a Flamsteed or Gould number alone, never a composed label |
+| `value` | text | the designation in canonical form ([Canonical designation forms](/docs/star-naming.md#4-canonical-designation-forms)): a Bayer letter's glyph, a Flamsteed or Gould number alone, never a composed label. `gcvs` is the name as GCVS prints it, zero padding included (`V0337 Car`); `gl` keeps the prefix the record carries (`Gl 541`, `GJ 1255`) |
 | `source` | tag | what stated that the object carries the designation; see below |
 | `bayer_sup` | integer `NULL` | on `bayer`: the superscript, NULL when the letter has none |
 | `component` | text `NULL` | on `bayer`: the component letter the authority attributes the designation to; NULL where it states none, and where WDS gives that letter to another star of the system |
