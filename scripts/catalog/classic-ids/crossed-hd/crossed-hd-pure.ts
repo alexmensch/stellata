@@ -7,37 +7,47 @@ import { hdNumbers, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import type { Tyc2HdRow } from '../classic-ids-parse';
 
-/** Who settles a Tycho-2 entry's HD. Meanings: README.md#crossed-hd-numbers. */
-export const TYC_HD_AUTHORITIES = [
-  'simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_combined_light', 'hd_extension',
-] as const;
-export type TycHdAuthority = (typeof TYC_HD_AUTHORITIES)[number];
-/** The authorities that rest on a value the issuing catalogue prints for the number, stated in `printed`. */
-const PRINTED_AUTHORITIES: readonly TycHdAuthority[] = ['hd_magnitude', 'v50_colour', 'hd_spectral_type', 'hd_combined_light', 'hd_extension'];
+/** Who settles each operation's HD. Meanings: README.md#crossed-hd-numbers, README.md#a-number-on-the-wrong-entry. */
+const EXCHANGE_AUTHORITIES = ['simbad', 'bsc5_wgsn', 'hd_magnitude', 'v50_colour', 'hd_spectral_type'] as const;
+const REKEY_AUTHORITIES = ['hd_magnitude', 'hd_spectral_type', 'hd_combined_light', 'hd_extension'] as const;
+/** The authorities that rest on no printed value. */
+const UNPRINTED_AUTHORITIES: readonly (typeof EXCHANGE_AUTHORITIES)[number][] = ['simbad', 'bsc5_wgsn'];
+export type RekeyAuthority = (typeof REKEY_AUTHORITIES)[number];
 
-/** One curated statement of the HD a Tycho-2 entry carries. See README.md#crossed-hd-numbers. */
-export interface Tyc2HdCorrection {
-  tyc: string;
-  hd: number;
-  /** The entry IV/25 prints the number on, which carries none once it leaves; null where the row exchanges or adds. */
-  printedOn: string | null;
-  authority: TycHdAuthority;
-  printed: string | null;
-}
+interface Corrected { readonly tyc: string; readonly hd: number }
+/** One curated statement of the HD a Tycho-2 entry carries, by what it does to IV/25. See README.md#crossed-hd-numbers. */
+export type Tyc2HdCorrection =
+  | Corrected & { readonly op: 'exchange'; readonly authority: (typeof EXCHANGE_AUTHORITIES)[number]; readonly printed: string | null }
+  | Corrected & { readonly op: 'rekey'; readonly printedOn: string; readonly authority: RekeyAuthority; readonly printed: string }
+  | Corrected & { readonly op: 'add'; readonly authority: 'hd_extension'; readonly printed: string };
+
+const correctionsOf = <O extends Tyc2HdCorrection['op']>(
+  corrections: readonly Tyc2HdCorrection[], op: O,
+): Extract<Tyc2HdCorrection, { op: O }>[] => corrections.filter((c): c is Extract<Tyc2HdCorrection, { op: O }> => c.op === op);
 
 export function parseTyc2HdCorrectionsTsv(text: string, from: Declared): Tyc2HdCorrection[] {
   const out: Tyc2HdCorrection[] = [];
-  const seen = new Set<string>();
+  const stated = new Set<string>();
   for (const row of readTable({ ...from, columns: ['tyc', 'hd', 'printed_on', 'authority', 'printed'] as const, comments: true }, text)) {
     const tyc = row.requiredText('tyc');
-    if (seen.has(tyc)) row.fail(`states TYC ${tyc}'s HD twice`);
-    seen.add(tyc);
-    const authority = row.oneOf('authority', TYC_HD_AUTHORITIES);
+    const printedOn = row.text('printed_on');
+    for (const entry of printedOn === null ? [tyc] : [tyc, printedOn]) {
+      if (stated.has(entry)) row.fail(`states TYC ${entry}'s HD twice`);
+      stated.add(entry);
+    }
+    const corrected = { tyc, hd: row.int('hd') ?? row.fail('no hd') };
     const printed = row.text('printed');
-    if (PRINTED_AUTHORITIES.includes(authority) !== (printed !== null)) {
+    const authority = row.oneOf('authority', [...EXCHANGE_AUTHORITIES, ...REKEY_AUTHORITIES]);
+    if ((UNPRINTED_AUTHORITIES as readonly string[]).includes(authority) !== (printed === null)) {
       row.fail(`TYC ${tyc}: ${authority} ${printed === null ? 'states no printed value' : 'rests on no printed value'}`);
     }
-    out.push({ tyc, hd: row.int('hd') ?? row.fail('no hd'), printedOn: row.text('printed_on'), authority, printed });
+    if (printedOn !== null) {
+      out.push({ ...corrected, op: 'rekey', printedOn, authority: row.oneOf('authority', REKEY_AUTHORITIES), printed: printed! });
+    } else if (authority === 'hd_extension') {
+      out.push({ ...corrected, op: 'add', authority, printed: printed! });
+    } else {
+      out.push({ ...corrected, op: 'exchange', authority: row.oneOf('authority', EXCHANGE_AUTHORITIES), printed });
+    }
   }
   return out;
 }
@@ -52,8 +62,7 @@ export function plannedTycHdReplacements(
 ): Map<string, number> {
   const out = new Map<string, number>();
   const printedHds: number[] = [];
-  for (const c of corrections) {
-    if (c.printedOn !== null) continue;
+  for (const c of correctionsOf(corrections, 'exchange')) {
     const printed = printedOf(c.tyc);
     if (printed.length === 0 || printed.includes(c.hd)) continue;
     if (printed.length > 1) {
@@ -95,8 +104,7 @@ function rekeyedEntries(
   rows: readonly Tyc2HdRow[], corrections: readonly Tyc2HdCorrection[], from: Declared,
 ): Map<string, string> {
   const out = new Map<string, string>();
-  for (const { tyc, hd, printedOn } of corrections) {
-    if (printedOn === null) continue;
+  for (const { tyc, hd, printedOn } of correctionsOf(corrections, 'rekey')) {
     const touched = rows.filter((r) => r.hd === hd || r.tyc === tyc || r.tyc === printedOn);
     if (touched.length !== 1 || touched[0].tyc !== printedOn || touched[0].hd !== hd) {
       const found = touched.map((r) => `TYC ${r.tyc} HD ${r.hd}`).join(', ') || 'none of them';
@@ -111,7 +119,7 @@ function rekeyedEntries(
 function hdExtensionRows(
   rows: readonly Tyc2HdRow[], corrections: readonly Tyc2HdCorrection[], from: Declared,
 ): Tyc2HdRow[] {
-  return corrections.filter((c) => c.authority === 'hd_extension' && c.printedOn === null).map(({ tyc, hd }) => {
+  return correctionsOf(corrections, 'add').map(({ tyc, hd }) => {
     const printed = rows.find((r) => r.tyc === tyc || r.hd === hd);
     if (printed !== undefined) {
       throw new Error(`${from.file} adds TYC ${tyc} HD ${hd}, but IV/25 prints TYC ${printed.tyc} HD ${printed.hd}: an hd_extension row only fills what IV/25 leaves out.`);

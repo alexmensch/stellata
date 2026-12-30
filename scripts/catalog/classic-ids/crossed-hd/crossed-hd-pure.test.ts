@@ -19,7 +19,7 @@ import { parseTyc2HdTsv, type Tyc2HdRow } from '../classic-ids-parse';
 import { tyc2HdRowKey } from '../tyc2-hd-row-key';
 import { TYC2_HD as TYC2_HD_SOURCE } from '../tyc2-hd-source';
 import {
-  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection, type TycHdAuthority,
+  applySimbadTycHdCorrections, applyTyc2HdCorrections, parseTyc2HdCorrectionsTsv, plannedTycHdReplacements, type Tyc2HdCorrection, type RekeyAuthority,
 } from './crossed-hd-pure';
 import { TYC2_HD_CORRECTIONS } from './tyc2-hd-corrections-source';
 
@@ -96,6 +96,14 @@ describe('Tycho-2 HD corrections', () => {
     expect(() => corrections('1-381-1\t224700\t\tsimbad\t\n1-381-1\t172167\t\tsimbad\t\n')).toThrow(/TYC 1-381-1's HD twice/);
   });
 
+  it('refuses an authority its operation does not take, and an entry two rows state', () => {
+    expect(() => corrections('1-1-1\t5\t\thd_combined_light\t7.4\n')).toThrow(/authority/);
+    expect(() => corrections('1-1-1\t5\t1-1-2\tv50_colour\t0.4\n')).toThrow(/authority/);
+    expect(() => corrections('1-1-1\t5\t1-1-2\tbsc5_wgsn\t\n')).toThrow(/authority/);
+    expect(() => corrections('1-1-1\t5\t1-1-1\thd_magnitude\t8.4\n')).toThrow(/TYC 1-1-1's HD twice/);
+    expect(() => corrections('1-1-1\t5\t1-1-2\thd_magnitude\t8.4\n1-1-3\t5\t1-1-2\thd_magnitude\t8.4\n')).toThrow(/TYC 1-1-2's HD twice/);
+  });
+
   it('throws on an unknown authority or a missing HD', () => {
     expect(() => corrections('1-381-1\t224700\t\thearsay\t\n')).toThrow(/authority/);
     expect(() => corrections('1-381-1\t\t\tsimbad\t\n')).toThrow(/no hd/);
@@ -143,7 +151,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
           return row === undefined ? [] : hdNumbers(row);
         }, 'SIMBAD', FROM).keys(),
       ]);
-      expect(committed.filter((c) => c.authority !== 'hd_extension' && c.printedOn === null && !corrected.has(c.tyc))).toEqual([]);
+      expect(committed.filter((c) => c.op === 'exchange' && !corrected.has(c.tyc))).toEqual([]);
     });
 
     it('each measured pair: the entries order by Tycho-2 as the values printed for their HDs do', () => {
@@ -159,9 +167,9 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       };
       const checked: string[] = [];
       for (const c of committed) {
-        if (!(c.authority in measured) || c.printedOn !== null) continue;
+        if (!(c.authority in measured) || c.op !== 'exchange') continue;
         const { printed, entry, least } = measured[c.authority as keyof typeof measured];
-        const partner = committed.find((o) => o.authority === c.authority && iv25.get(c.tyc)?.has(o.hd));
+        const partner = committed.find((o) => o.op === 'exchange' && o.authority === c.authority && iv25.get(c.tyc)?.has(o.hd));
         expect(partner, `${c.tyc} has no partner entry`).toBeDefined();
         const gap = entry(c.tyc) - entry(partner!.tyc);
         expect(Math.abs(gap), c.tyc).toBeGreaterThanOrEqual(least);
@@ -177,7 +185,7 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       const vt = (tyc: string): number => tycho2.get(tyc)!.vtMag!;
       const colour = (tyc: string): number => tycho2.get(tyc)!.btMag! - vt(tyc);
       const off = (tyc: string, c: Tyc2HdCorrection): number => Math.abs(vt(tyc) - Number(c.printed));
-      const fits: Partial<Record<TycHdAuthority, (c: Tyc2HdCorrection, on: string) => void>> = {
+      const fits: Partial<Record<RekeyAuthority, (c: Tyc2HdCorrection, on: string) => void>> = {
         hd_magnitude: (c, on) => {
           expect(vt(on) - vt(c.tyc), c.tyc).toBeGreaterThanOrEqual(MIN_VT_GAP);
           expect(off(c.tyc, c), c.tyc).toBeLessThan(off(on, c));
@@ -193,13 +201,13 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
           expect(wdsA, c.tyc).toContain(String(tycho2.get(c.tyc)!.hip));
         },
       };
-      const rekeyed = committed.filter((c) => c.printedOn !== null);
+      const rekeyed = committed.flatMap((c) => (c.op === 'rekey' ? [c] : []));
       expect(rekeyed).toHaveLength(15);
       for (const c of rekeyed) {
         if (c.authority === 'hd_extension') continue;
         const check = fits[c.authority];
         expect(check, `${c.tyc}: ${c.authority} checks no re-keyed number`).toBeDefined();
-        check!(c, c.printedOn!);
+        check!(c, c.printedOn);
       }
       expect(() => applyTyc2HdCorrections(rawIv25, committed, FROM)).not.toThrow();
     });

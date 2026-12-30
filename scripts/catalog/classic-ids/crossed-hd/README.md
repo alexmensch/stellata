@@ -35,13 +35,15 @@ catalogue that already prints the stated HD, or prints none for the entry,
 stands. Each loader hard-fails where the catalogue prints several HDs for the
 entry and none is the stated one, and on a set that is not a permutation of
 the HDs it re-points: a correction exchanges numbers between that catalogue's
-own rows and never mints or drops one. An `hd_extension` row is the one that
-adds: it gives IV/25 an entry and an HD that IV/25 prints nowhere, and the
+own rows and never mints or drops one. That is one of a row's three operations,
+which the parser decides (`op`), refusing an authority the operation does not
+take: `exchange`; `rekey`, a row with `printed_on`
+([A number on the wrong entry](#a-number-on-the-wrong-entry)); and `add`, an
+`hd_extension` row without one: it gives IV/25 an entry and an HD that IV/25 prints nowhere, and the
 loader fails where it prints either. Such a row says so (`statedBy`), so its
 lineage key, its origin key and the manifest's `routes` name the corrections
 file (`tyc2-hd-corrections:<tyc>`, `hd:hd_extension`), and the IV/25 counts
-leave it out. A row with `printed_on` re-keys a number
-([A number on the wrong entry](#a-number-on-the-wrong-entry)). `crossed-hd-pure.test.ts` checks every
+leave it out. `crossed-hd-pure.test.ts` checks every
 row against its authority — `hd_magnitude`, `v50_colour` and
 `hd_spectral_type`: the values the HD catalogue or V/50 prints for the pair's
 two numbers (`printed`) order the entries as Tycho-2's `VT` or `BT − VT` does,
