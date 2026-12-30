@@ -8,13 +8,14 @@ import { REPO_ROOT } from '../util/paths';
 import { stepFileName } from '../util/stamp-path-pure';
 import { manualDescription, manualFreshness, type ManualFreshness } from './freshness';
 import { pipelineTree } from './pipeline-tree';
+import type { Rerun } from './record-args-pure';
 import { recordStep, type RecordOutcome } from './record-step';
 import { loadTable } from './step-table/load-table';
 import type { ManualKind, ManualStep, StepEntry } from './step-table/step-table-pure';
 
 export interface TsManualFixture {
   readonly step: ManualStep;
-  readonly record: () => Promise<RecordOutcome>;
+  readonly record: (rerun?: Rerun) => Promise<RecordOutcome>;
   readonly freshness: () => ManualFreshness;
 }
 
@@ -45,7 +46,7 @@ export const OUT = ${declareOutputs.name}({ out: ${JSON.stringify(out)} });
   const tree = pipelineTree(root);
   return {
     step,
-    record: () => recordStep(loaded, { root, step: name, force: false, args: [], deriveInputs: async () => [step.entry, ...inputs], log: () => {} }),
+    record: (rerun = 'stale') => recordStep(loaded, { root, step: name, rerun, args: [], deriveInputs: async () => [step.entry, ...inputs], log: () => {} }),
     freshness: () => manualFreshness(step, { files: [out], families: [] }, tree, manualDescription(step, tree)),
   };
 }

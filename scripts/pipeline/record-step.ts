@@ -3,15 +3,16 @@
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname } from 'node:path';
 
-import { ANSWERED_BY_ENV, readAnsweredBy } from '../util/answered-by';
+import { ANSWERED_BY_ENV, readAnsweredBy, reuseEnv, type Reuse } from '../util/answered-by';
 import {
   fileHashes, ignoredPaths, inputHashes, listingHashes, recordedInputs, type FileHashes, type RecordedReads,
 } from '../util/build-stamp';
 import { CODE_FILE } from '../util/import-closure-pure';
 import {
-  describeChange, manualDescription, manualFreshness, mayOwe, pullQueryHash, readManualRecord, requestHash, stampedOutputs, writeManualRecord,
+  describeChange, manualDescription, manualFreshness, mayOwe, pullQueryHash, readManualRecord, requestHash, reusableServices, stampedOutputs, writeManualRecord,
   type Description, type ManualRecord,
 } from './freshness';
+import type { Rerun } from './record-args-pure';
 import type { LoadedTable } from './step-table/load-table';
 import { holdStepLocks } from './locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
@@ -24,7 +25,7 @@ import {
 export interface RecordOptions {
   readonly root: string;
   readonly step: string;
-  readonly force: boolean;
+  readonly rerun: Rerun;
   readonly args: readonly string[];
   readonly deriveInputs: (entry: string) => Promise<readonly string[]>;
   readonly log: (line: string) => void;
@@ -78,7 +79,7 @@ function manualRecord(step: ManualStep, described: Description | null, reads: Re
 }
 
 async function runAndRead(
-  resolved: ResolvedStep & { readonly step: ManualStep }, described: Description | null, options: RecordOptions, tree: PipelineTree,
+  resolved: ResolvedStep & { readonly step: ManualStep }, described: Description | null, reuse: Reuse | null, options: RecordOptions, tree: PipelineTree,
 ): Promise<Reads | string> {
   const { step } = resolved;
   const entry = tree.abs(step.entry);
@@ -90,7 +91,7 @@ async function runAndRead(
     mkdirSync(dirname(answeredBy), { recursive: true });
     rmSync(answeredBy, { force: true });
     try {
-      const code = await runTs(tree, step.name, entry, options.args, inputs, { ...process.env, [ANSWERED_BY_ENV]: answeredBy });
+      const code = await runTs(tree, step.name, entry, options.args, inputs, { ...process.env, ...reuseEnv(reuse), [ANSWERED_BY_ENV]: answeredBy });
       return code === 0 ? { inputs, services: readAnsweredBy(answeredBy) } : `exited ${code}`;
     } finally {
       rmSync(answeredBy, { force: true });
@@ -168,7 +169,7 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
   return withHeldStep(loaded, options, async ({ resolved, tree, described, land }): Promise<RecordOutcome> => {
     const { step } = resolved;
     const partial = options.args.length > 0;
-    if (!partial && !options.force) {
+    if (!partial && options.rerun === 'stale') {
       const freshness = manualFreshness(step, resolved.outputs, tree, described);
       if (freshness.kind === 'fresh') return { kind: 'fresh' };
       const settled = freshness.kind === 'stale' && freshness.changed.every((c) => c.kind === 'not-owed')
@@ -179,7 +180,10 @@ export async function recordStep(loaded: LoadedTable, options: RecordOptions): P
         return landed.kind === 'failed' ? landed : { kind: 'settled' };
       }
     }
-    const reads = await runAndRead(resolved, described, options, tree);
+    const services = options.rerun === 'all' ? null : reusableServices(step, resolved.outputs, tree, described);
+    if (services === null && options.rerun === 'empty') return { kind: 'failed', reason: 'its last run left nothing it may keep: re-run it whole with --force' };
+    const reuse = services && { services, reaskEmpty: options.rerun === 'empty' };
+    const reads = await runAndRead(resolved, described, reuse, options, tree);
     if (typeof reads === 'string') return { kind: 'failed', reason: reads };
     if (partial) return { kind: 'partial' };
     const files = stampedOutputs(resolved.outputs);

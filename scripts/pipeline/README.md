@@ -232,7 +232,7 @@ A target is a step name, or `data` for every build step on the table.
 
 ## Recording a manual step — `record.ts`
 
-`record.ts <step> [--force | --owe <bead>] [args…]` is every pull's and bake's
+`record.ts <step> [--force | --reask-empty | --owe <bead>] [args…]` is every pull's and bake's
 `package.json` target, so a hand re-run is what keeps its record fresh. It
 takes the step's lock, and the shared locks on the steps writing its inputs,
 as the runner does, plus those on the writers of the files its describe
@@ -256,7 +256,11 @@ and leaves the record as it was. `answeredBy` is the services that answered,
 in first-answer order: a Python pull's run record carries them; a TypeScript
 pull writes them to the file `PIPELINE_ANSWERED_BY` names
 (`build/answered-by/<step>.json`, `../util/answered-by.ts`), which `record.ts`
-reads once the step exits 0 and then removes. `release` is the description's.
+reads once the step exits 0 and then removes. The other way, it hands a
+TypeScript pull the services behind the outputs on disk where the pull may keep
+their rows (`reusableServices`), never under `--force`; `--reask-empty` runs a
+fresh step too ([Asking only for new
+ids](../refresh/pull/README.md#asking-only-for-new-ids)). `release` is the description's.
 
 ## Loops through committed files
 

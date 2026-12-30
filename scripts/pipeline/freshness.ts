@@ -105,6 +105,15 @@ function stampChanges(stamp: Stamp, outputs: OutputClaims, tree: PipelineTree): 
   ];
 }
 
+/** The services behind the outputs on disk, where they are a pull's recorded answers to the query, release and mirrors it describes now; null where any of that moved or no service is on record. */
+export function reusableServices(step: ManualStep, outputs: OutputClaims, tree: PipelineTree, now: Description | null): readonly string[] | null {
+  const read = readManualRecord(step, tree.manualStamp(step.name));
+  if (read.kind !== 'read' || read.record.kind !== 'pull' || now?.kind !== 'pull') return null;
+  const { record } = read;
+  if (record.answeredBy.length === 0 || record.release !== now.release) return null;
+  return pullChanges(record, now).length + stampChanges(record.stamp, outputs, tree).length === 0 ? record.answeredBy : null;
+}
+
 /** A build step's verdict, with the input hashes it was judged on, which its stamp records if it runs. */
 export interface BuildFreshness {
   readonly inputs: FileHashes;
