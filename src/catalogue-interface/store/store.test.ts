@@ -191,7 +191,10 @@ describe('openTables', () => {
       const part = openTables(path, PART);
       expect([...part.scan('note')]).toEqual([{ key_id: 1, body: 'a' }, { key_id: 2, body: 'b' }]);
       expect(part.find('note', { body: 'b' })).toEqual([{ key_id: 2, body: 'b' }]);
+      // @ts-expect-error a column the table does not declare
       expect(() => part.find('note', { nobody: 'b' })).toThrow(/no such column/);
+      // @ts-expect-error a text column matched by a number
+      expect(part.find('note', { body: 1 })).toEqual([]);
       part.close();
     });
   });

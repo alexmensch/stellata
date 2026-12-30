@@ -5,13 +5,13 @@ import { DatabaseSync, type StatementSync } from 'node:sqlite';
 import type { Table, Tables } from '../table-model/declare-pure';
 import { quoteName, quoteNames } from '../table-model/ddl-pure';
 import { rowCodec, type RowCodec, type StoredValue } from '../table-model/row-codec-pure';
-import type { Row } from '../table-model/row-types';
+import type { Match, Row } from '../table-model/row-types';
 
 export interface OpenTables<Ts extends Tables> {
   /** Every row in primary-key order, read as it is consumed. */
   scan<N extends keyof Ts & string>(table: N): IterableIterator<Row<Ts[N]>>;
   /** The rows whose columns equal `match`, in primary-key order. */
-  find<N extends keyof Ts & string>(table: N, match: Readonly<Record<string, string | number>>): Row<Ts[N]>[];
+  find<N extends keyof Ts & string>(table: N, match: Match<Ts[N]>): Row<Ts[N]>[];
   close(): void;
 }
 
@@ -42,11 +42,12 @@ export function openTables<const Ts extends Tables>(path: string, tables: Ts): O
       for (const row of select(name, []).iterate()) yield decode(name, row) as Row<Ts[typeof name]>;
     },
     find(name, match) {
-      const by = Object.keys(match);
+      const wanted: Readonly<Record<string, string | number>> = match;
+      const by = Object.keys(wanted);
       const key = [name, ...by].join(' ');
       const held = finds.get(key) ?? select(name, by);
       finds.set(key, held);
-      return held.all(...Object.values(match)).map((row) => decode(name, row) as Row<Ts[typeof name]>);
+      return held.all(...Object.values(wanted)).map((row) => decode(name, row) as Row<Ts[typeof name]>);
     },
     close: () => db.close(),
   };

@@ -29,6 +29,17 @@ export type FieldsValue<Fs, M extends Mode> = { readonly [K in keyof Fs]: FieldV
 
 type FieldsOf<T> = T extends Table<infer Fs extends Fields> ? Fs : never;
 
+type MatchValue<F> =
+  F extends ScalarColumn<infer S> ? (S extends 'integer' | 'real' ? number : string)
+  : F extends TagColumn<infer V> ? V
+  : F extends Union<infer Cs> ? keyof Cs & string
+  : never;
+
+/** Values to look rows up by, on the columns directly in the table's fields. */
+export type Match<T> = {
+  readonly [K in keyof FieldsOf<T> as MatchValue<FieldsOf<T>[K]> extends never ? never : K]?: MatchValue<FieldsOf<T>[K]>;
+};
+
 export type Row<T> = FieldsValue<FieldsOf<T>, 'read'>;
 /** What a writer supplies: the declared values only. */
 export type NewRow<T> = FieldsValue<FieldsOf<T>, 'write'>;
