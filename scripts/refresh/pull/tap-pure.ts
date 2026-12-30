@@ -13,6 +13,8 @@ export interface TapMirror {
   readonly verified: boolean;
   /** Each table this mirror hosts under another name, keyed by its archive's name for it: the name a query is written in. */
   readonly tables?: Readonly<Record<string, string>>;
+  /** The delays this mirror is retried on instead of its archive's `retryDelaysMs`. */
+  readonly retryDelaysMs?: readonly number[];
 }
 
 export interface TapArchive {
@@ -20,6 +22,8 @@ export interface TapArchive {
   /** What a TAP mirror is asked to answer in: `fits` where a text reply would round a stored double. */
   readonly format: 'csv' | 'fits';
   readonly retryDelaysMs: readonly number[];
+  /** The delays a `TapQueueFull` is retried on instead of `retryDelaysMs`; an archive without them retries it as any other failure. */
+  readonly queueFullDelaysMs?: readonly number[];
   readonly quote: (identifier: string) => string;
 }
 
@@ -51,10 +55,12 @@ export const GAIA: TapArchive = {
     {
       name: 'ARI-sync', protocol: 'tap', verified: true, url: 'https://gaia.ari.uni-heidelberg.de/tap',
       tables: { 'external.gaiaedr3_distance': 'gaiaedr3_complements.distances' },
+      retryDelaysMs: [30_000],
     },
   ],
   format: 'csv',
   retryDelaysMs: [2_000, 4_000, 8_000, 16_000],
+  queueFullDelaysMs: [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)],
   quote: bare,
 };
 
@@ -102,7 +108,18 @@ export interface HttpReply {
   readonly status: number;
   readonly contentType: string;
   readonly body: Uint8Array;
+  /** What its `Retry-After` header asks; absent when it asks for no wait. */
+  readonly askedWait?: AskedWait;
 }
+
+/** A wait a service asked for. */
+export interface AskedWait {
+  readonly forMs: number;
+  /** When it ends, on `TapClientDeps.now`'s clock. */
+  readonly untilMs: number;
+}
+
+export const askedWait = (forMs: number, nowMs: number): AskedWait => ({ forMs, untilMs: nowMs + forMs });
 
 export const textReply = (status: number, contentType: string, text: string): HttpReply =>
   ({ status, contentType, body: new TextEncoder().encode(text) });
@@ -128,6 +145,22 @@ export class TapRefused extends Error {
 
 export class TapTransient extends Error {
   override name = 'TapTransient';
+  readonly askedWait: AskedWait | undefined;
+
+  constructor(private readonly refusal: string, askedWait?: AskedWait) {
+    super(askedWait === undefined ? refusal : `${refusal} (asks for no request for ${Math.ceil(askedWait.forMs / 1_000)} s)`);
+    this.askedWait = askedWait;
+  }
+
+  /** This refusal, of its own class, stating what is left of its wait; `undefined` once the wait is over. */
+  stillAsking(nowMs: number): TapTransient | undefined {
+    const leftMs = this.askedWait === undefined ? 0 : this.askedWait.untilMs - nowMs;
+    return leftMs > 0 ? new (this.constructor as typeof TapTransient)(this.refusal, askedWait(leftMs, nowMs)) : undefined;
+  }
+}
+
+export class TapQueueFull extends TapTransient {
+  override name = 'TapQueueFull';
 }
 
 export interface TapResult {
@@ -229,17 +262,20 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 }
 
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
+const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs/i;
 
 /** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
 export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
   const body = replyText(reply);
   const status = queryStatus(body);
   const text = body.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ');
-  const detail = (status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim()).slice(0, DETAIL_CHARS);
-  const report = `${label}: HTTP ${reply.status}, ${detail}`;
+  const message = status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim();
+  const report = `${label}: HTTP ${reply.status}, ${message.slice(0, DETAIL_CHARS)}`;
   if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
+  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message)) return new TapQueueFull(report, reply.askedWait);
   const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
-  return refused ? new TapRefused(report) : new TapTransient(report);
+  return refused ? new TapRefused(report) : new TapTransient(report, reply.askedWait);
 }
 
 /** The most rows a mirror returns from one sync query, from its `/capabilities`; `null` when it declares none. */
@@ -281,6 +317,8 @@ export interface TapAnswer {
 export interface TapClientDeps {
   readonly transport: Transport;
   readonly sleep: (ms: number) => Promise<void>;
+  /** Elapsed milliseconds, off a clock that never runs back and states no date. */
+  readonly now: () => number;
   readonly report: (service: string) => void;
   readonly log: (line: string) => void;
 }
@@ -292,18 +330,49 @@ export interface TapClient {
 }
 
 const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
+const totalMs = (delaysMs: readonly number[]): number => delaysMs.reduce((total, ms) => total + ms, 0);
+const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
 
-/** `run`, again after each delay until it answers; an error `final` accepts is thrown at once. */
+/** The most a wait is lengthened by, as a share of it: README.md#how-often-a-service-is-asked. */
+export const RETRY_SPREAD = 0.2;
+
+/** `ms` lengthened by `random` (0 to 1) of the spread; never shortened, so no service is asked sooner than it said. */
+export const spreadWait = (ms: number, random: number): number => ms * (1 + RETRY_SPREAD * random);
+
+/** The longest a service's `Retry-After` stretches one call's waits to in all: README.md#how-often-a-service-is-asked. */
+export const LONGEST_ASKED_WAIT_MS = 600_000;
+/** A schedule adding up to this or more is announced in the log when its first wait starts. */
+const LONG_SCHEDULE_MS = 60_000;
+
+/**
+ * `run`, again until it answers, after the next delay of the schedule `delaysFor` its error or the longer wait the
+ * service asked for. Each schedule counts its own tries, under one limit on the call's waits. An error `final`
+ * accepts is thrown at once.
+ */
 export async function withRetry<T>(
-  run: () => Promise<T>, delaysMs: readonly number[], sleep: (ms: number) => Promise<void>, final: (err: unknown) => boolean = fatal,
+  run: () => Promise<T>, delaysFor: (err: unknown) => readonly number[], { sleep, now, log }: Pick<TapClientDeps, 'sleep' | 'now' | 'log'>,
+  final: (err: unknown) => boolean = fatal,
 ): Promise<T> {
-  for (let attempt = 0; ; attempt++) {
+  const tries = new Map<readonly number[], number>();
+  let waitedMs = 0;
+  for (;;) {
     try {
       return await run();
     } catch (err) {
-      if (final(err) || attempt >= delaysMs.length) throw err;
-      await sleep(delaysMs[attempt]);
+      if (final(err)) throw err;
+      const delaysMs = delaysFor(err);
+      const tried = tries.get(delaysMs) ?? 0;
+      if (tried >= delaysMs.length) throw err;
+      tries.set(delaysMs, tried + 1);
+      const askedMs = err instanceof TapTransient && err.askedWait !== undefined ? err.askedWait.untilMs - now() : 0;
+      const waitMs = Math.max(delaysMs[tried], askedMs);
+      waitedMs += waitMs;
+      if (waitedMs > Math.max(LONGEST_ASKED_WAIT_MS, totalMs([...tries.keys()].flat()))) throw err;
+      const longestMs = spreadWait(totalMs(delaysMs), 1);
+      if (tried === 0 && longestMs >= LONG_SCHEDULE_MS) log(`  ${errorText(err)}: retrying for up to ${Math.round(longestMs / 60_000)} minutes`);
+      if (waitMs > delaysMs[tried]) log(`  ${errorText(err)}: waiting ${Math.ceil(waitMs / 1_000)} s, as it asks`);
+      await sleep(waitMs);
     }
   }
 }
@@ -313,15 +382,31 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const order = [...archive.mirrors];
   const caps = new Map<string, Promise<number | null>>();
 
+  const refusals = new Map<string, TapTransient>();
+
+  /** `request`, or the mirror's last refusal again while the time it asked not to be asked before is still to come. */
+  const whenAllowed = async <T>(mirror: TapMirror, request: () => Promise<T>): Promise<T> => {
+    const refusal = refusals.get(mirror.name)?.stillAsking(deps.now());
+    if (refusal !== undefined) throw refusal;
+    try {
+      return await request();
+    } catch (err) {
+      if (err instanceof TapTransient) refusals.set(mirror.name, err);
+      throw err;
+    }
+  };
+
+  const delaysOf = (mirror: TapMirror): readonly number[] => mirror.retryDelaysMs ?? archive.retryDelaysMs;
+
   const capOf = (mirror: TapMirror): Promise<number | null> => {
     if (mirror.protocol === 'asu') return Promise.resolve(null);
     let cap = caps.get(mirror.name);
     if (cap === undefined) {
-      cap = withRetry(async () => {
+      cap = withRetry(() => whenAllowed(mirror, async () => {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
-        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`);
+        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.askedWait);
         return hardRowLimit(replyText(reply));
-      }, archive.retryDelaysMs, deps.sleep, (err) => fatal(err) || timedOut(err));
+      }), () => delaysOf(mirror), deps, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -360,6 +445,12 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     return askAsu(mirror, query, query.asu, limit);
   };
 
+  const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
+    () => whenAllowed(mirror, () => ask(mirror, query, limit)),
+    (err) => (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? delaysOf(mirror),
+    deps,
+  );
+
   return {
     services: archive.mirrors.map((m) => m.name),
     async query(query, limit) {
@@ -372,14 +463,14 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
             tooSmall.push(`${mirror.name} (${cap})`);
             continue;
           }
-          const answer = await withRetry(() => ask(mirror, query, limit), archive.retryDelaysMs, deps.sleep);
+          const answer = await askPatiently(mirror, query, limit);
           order.splice(order.indexOf(mirror), 1);
           order.unshift(mirror);
           deps.report(mirror.name);
           return answer;
         } catch (err) {
           if (fatal(err)) throw err;
-          deps.log(`  ${mirror.name} unavailable: ${err instanceof Error ? err.message : String(err)}`);
+          deps.log(`  ${mirror.name} unavailable: ${errorText(err)}`);
           lastTransient = err;
         }
       }
