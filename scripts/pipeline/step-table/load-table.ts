@@ -18,7 +18,7 @@ import {
 } from './step-table-pure';
 
 const OUTPUTS_MODULE_LEAVES = new Set(['scripts/util/emit-artifacts.ts', 'scripts/util/paths.ts']);
-const SHARED_TREES: ReadonlySet<Tree> = new Set(['catalog-format', 'astro-core']);
+const SHARED_TREES: ReadonlySet<Tree> = new Set(['catalog-format', 'catalogue-interface', 'astro-core']);
 const isWalkable = (module: string): boolean => SHARED_TREES.has(treeOf(module));
 export const WALKABLE = `util/emit-artifacts, util/paths, ${treeRoots(SHARED_TREES).join(', ')}`;
 export const TABLE_LOAD_BUILTINS: ReadonlySet<string> = new Set(['node:path', 'node:crypto']);

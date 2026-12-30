@@ -6,7 +6,7 @@ import type { SidObject } from './allocate-pure';
 import {
   allocationAdmissionCode, objectOutcomeCodes, type AllocationAdmissionCode, type ObjectOutcomeCodes,
 } from './allocation-lineage-pure';
-import type { SidKind } from './sid-pure';
+import type { Kind } from '../../src/catalogue-interface/declarations';
 import { sourceRowRef, sourceRowRefText, type RowKeyed } from '../util/sources/row-ref-pure';
 import {
   CLOUD_PARTITION, LOCAL_GROUP_PARTITION, SIBLING_PARTITIONS, type SiblingPartition,
@@ -18,7 +18,7 @@ import {
 export interface SiblingArtifactSpec<S extends string = string> {
   /** Designation namespace the ledger keys these objects on (/docs/sid.md#3-designation-namespaces). */
   ns: SiblingPartition;
-  kind: SidKind;
+  kind: Kind;
   /** The pnpm script that emits the artifact and allocates `ns`. */
   step: string;
   /** The allocation code a new object of this artifact mints under. */
