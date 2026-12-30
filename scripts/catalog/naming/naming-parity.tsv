@@ -2424,10 +2424,10 @@ synth:synth-05353-0523-Cb	The-1 Ori Cb	θ¹ Ori Cb	no
 synth:synth-05353-0523-Dc	The-1 Ori Dc	θ¹ Ori Dc	no
 synth:synth-05353-0523-H	The-1 Ori H		absent
 synth:synth-05353-0523-I	The-1 Ori I		absent
-synth:synth-05353-0523-Pb	The-1 Ori Pb	θ¹ Ori Pb	no
-synth:synth-05353-0523-Qb	The-1 Ori Qb	θ¹ Ori Qb	no
-synth:synth-05353-0523-Xb	The-1 Ori Xb	θ¹ Ori Xb	no
-synth:synth-05353-0523-Yb	The-1 Ori Yb	θ¹ Ori Yb	no
+synth:synth-05353-0523-Pb	The-1 Ori Pb		absent
+synth:synth-05353-0523-Qb	The-1 Ori Qb		absent
+synth:synth-05353-0523-Xb	The-1 Ori Xb		absent
+synth:synth-05353-0523-Yb	The-1 Ori Yb		absent
 synth:synth-05353-0523-Zb	The-1 Ori Zb		absent
 synth:synth-05353-0524-Cb	The-1 Ori Cb		absent
 synth:synth-05353-0524-Hb	The-1 Ori Hb		absent
@@ -2454,7 +2454,7 @@ synth:synth-05387-0236-Ab	Sig Ori Ab	σ Ori Ab	yes
 synth:synth-05387-0236-B	Sig Ori B	σ Ori B	yes
 synth:synth-05387-0236-Cb	Sig Ori Cb	σ Ori Cb	yes
 synth:synth-05387-0236-Eb	Sig Ori Eb	σ Ori Eb	yes
-synth:synth-05387-0236-Jb	Sig Ori Jb	σ Ori Jb	yes
+synth:synth-05387-0236-Jb	Sig Ori Jb		absent
 synth:synth-05399+3005-Ab	HIP 26658 Ab	V617 Aur Ab	no
 synth:synth-05403+1521-Bb	HIP 26690 Bb	HIP 26692 Bb	no
 synth:synth-05417-0254-B	HIP 26820 B	NSV 16637 B	no
@@ -2934,7 +2934,7 @@ synth:synth-13539-1440-B	HIP 67850 B	NSV 19984 B	no
 synth:synth-13593-6228-Ab	HIP 68339 Ab	V1202 Cen Ab	no
 synth:synth-13593-6228-C	HIP 68339 C	V1202 Cen C	no
 synth:synth-13598-0333-B	HIP 68380 B	204 G. Vir B	no
-synth:synth-14025+0941-C	HIP 68594 C	NSV 06526 C	no
+synth:synth-14025+0941-C	HIP 68594 C		absent
 synth:synth-14060-4111-B	Chi Cen B		absent
 synth:synth-14089-4328-Ab	HIP 69113 Ab	319 G. Cen Ab	no
 synth:synth-14089-4328-E	HIP 69113 E	319 G. Cen E	no
@@ -3178,7 +3178,7 @@ synth:synth-17292-3132-C	HIP 85569 C	V1081 Sco C	no
 synth:synth-17298-0555-B	HIP 85622 B	NSV 08918 B	no
 synth:synth-17311-6041-Ab	Del Ara Ab	δ Ara Ab	yes
 synth:synth-17314+0243-B	HIP 85749 B	152 G. Oph B	no
-synth:synth-17320+0249-E	HIP 85812 E	V2373 Oph E	no
+synth:synth-17320+0249-E	HIP 85812 E		absent
 synth:synth-17321-4420-C	HIP 85818 C	NSV 22409 C	no
 synth:synth-17337+1451-Ab	HIP 85934 Ab	V642 Her Ab	no
 synth:synth-17347-3235-Ac	HIP 86011 Ac	V1036 Sco Ac	no
@@ -3396,7 +3396,7 @@ synth:synth-20086-4618-D	HIP 99245 D	HIP 99233 D	no
 synth:synth-20094+3630-J	HD 191611 J	NSV 12850 J	no
 synth:synth-20094+3630-K	HD 191611 K	NSV 12850 K	no
 synth:synth-20094+3630-L	HD 191611 L	NSV 12850 L	no
-synth:synth-20094+3630-N	HD 191611 N	NSV 12850 N	no
+synth:synth-20094+3630-N	HD 191611 N		absent
 synth:synth-20106+3338-C	HIP 99416 C		absent
 synth:synth-20111-5731-B	HIP 99453 B	NSV 25020 B	no
 synth:synth-20119+3612-C	HIP 99525 C	V1042 Cyg C	no
@@ -3615,7 +3615,7 @@ synth:synth-23040+6324-B	HIP 113907 B	CW Cep B	no
 synth:synth-23040+6324-C	HIP 113907 C	CW Cep C	no
 synth:synth-23069-3854-Ab	Ups Gru Ab	υ Gru Ab	yes
 synth:synth-23069-3854-B	Ups Gru B	υ Gru B	yes
-synth:synth-23069-3854-D	Ups Gru D	υ Gru D	yes
+synth:synth-23069-3854-D	Ups Gru D		absent
 synth:synth-23069-4331-B	The Gru B	θ Gru B	yes
 synth:synth-23069-4331-D	The Gru D	θ Gru D	yes
 synth:synth-23075+2108-Ab	HIP 114189 Ab	V342 Peg Ab	no

@@ -4,6 +4,7 @@ import {
   FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, NO_PARENT, type DecodedBinaryRecord,
 } from '../../../../src/catalog-format/binaries/binaries-format';
 import { keplerRelationParams, relationBaselineOffsetPc } from '../../../../src/catalog-format/binaries/kepler-relation';
+import { equatorialTangentBasisAt, dot, tangentToPolar } from '../../../../src/astro-core/equatorial-basis';
 import { jdOfJulianYear } from '../../../../src/astro-core/precession';
 import { CATALOG_SCENE_EPOCH } from '../../../../src/catalog-format/record/catalog-pure';
 import { RADIAL_SEPARATION_SIGMA } from '../../../binaries/optical/separation-pure';
@@ -28,7 +29,7 @@ const ORBIT: DecodedBinaryRecord = {
   sepArcsec: 0.2, paDeg: 120, sepPaEpochJd: 2455000,
 };
 const wds = (secondaryIdx: number, sepArcsec: number, o: Partial<WdsPair> = {}): WdsPair => ({
-  systemId: SYSTEM, primary: 0, secondary: secondaryIdx, sepArcsec, epochJd: jdOfJulianYear(CATALOG_SCENE_EPOCH), ...o,
+  systemId: SYSTEM, primary: 0, secondary: secondaryIdx, sepArcsec, paDeg: 90, epochJd: jdOfJulianYear(CATALOG_SCENE_EPOCH), ...o,
 });
 const NO_PARALLAX = new Map<number, number | null>([[1, null], [2, null]]);
 const run = (o: Partial<SeparationInputs>) => separationViolations({
@@ -72,8 +73,40 @@ describe('rule 4, orbit pairs', () => {
       .toEqual([SEPARATION_REASONS.orbitCollocated]);
   });
 
-  it('leaves a WDS pair an orbit already judges to the orbit half', () => {
-    expect(run({ records: [PRIMARY, placed(stated)], relations: [{ relation: ORBIT, systemId: SYSTEM }], wdsPairs: [wds(1, 99)] })).toEqual([]);
+  describe('the orbit against its pair\'s WDS measure', () => {
+    const { basis } = equatorialTangentBasisAt(PRIMARY.x, PRIMARY.y, PRIMARY.z)!;
+    const arcsec = (pc: number) => pc / D / ARCSEC_TO_RAD;
+    const seen = tangentToPolar({ eastArcsec: arcsec(dot(stated, basis.east)), northArcsec: arcsec(dot(stated, basis.north)) });
+    const against = (o: Partial<WdsPair>, relation = ORBIT) => reasons({
+      records: [PRIMARY, placed(relationBaselineOffsetPc(relation, keplerRelationParams(relation)!, PRIMARY))],
+      relations: [{ relation, systemId: SYSTEM }],
+      wdsPairs: [wds(1, seen.sepArcsec, { paDeg: seen.paDeg, epochJd: ORBIT.sepPaEpochJd, ...o })],
+    });
+
+    it('passes one WDS\'s printed steps allow', () => {
+      expect(against({})).toEqual([]);
+      expect(against({ sepArcsec: seen.sepArcsec + 0.9 * WDS_SUMM_RHO_STEP_ARCSEC / 2 })).toEqual([]);
+    });
+
+    it('counts one of another size, and one on the far side of the primary', () => {
+      expect(against({ sepArcsec: seen.sepArcsec + 0.2 })).toEqual([SEPARATION_REASONS.orbitWds]);
+      expect(against({ paDeg: seen.paDeg + 180 })).toEqual([SEPARATION_REASONS.orbitWds]);
+    });
+
+    it('counts one an unresolved measure refutes, and judges none a measure with no epoch', () => {
+      expect(against({ sepArcsec: 0, paDeg: null })).toEqual([SEPARATION_REASONS.orbitWds]);
+      expect(against({ sepArcsec: 0, epochJd: null })).toEqual([]);
+    });
+
+    it('evaluates the orbit at each WDS pair\'s own epoch, where two pairs name one relation', () => {
+      const later = ORBIT.sepPaEpochJd! + ORBIT.pDays! / 2;
+      expect(against({ epochJd: later })).toEqual([SEPARATION_REASONS.orbitWds]);
+      expect(against({ epochJd: ORBIT.sepPaEpochJd! + ORBIT.pDays! })).toEqual([]);
+    });
+
+    it('leaves out a Tier-2 orbit, whose direction is a convention', () => {
+      expect(against({ sepArcsec: 99 }, { ...ORBIT, flags: FLAG_HAS_ORBIT })).toEqual([]);
+    });
   });
 
   it('skips a relation with no orbit', () => {

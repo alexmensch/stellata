@@ -29,7 +29,7 @@ export type PairFate =
 /** Two pairs colliding on one relation name the same physical link when, on
  *  each side, their tokens are equal, hierarchy-related or compound-contained
  *  (18025+4414 `AB` vs `Aa,B`). Disjoint letters on either side are two
- *  distinct stars collapsed onto one record (θ¹ Ori `Bb,Bc` vs `Ba,Bc`). */
+ *  distinct stars collapsed onto one record (07096+3828 `A,BD` vs `A,BC`). */
 export function sameRelationAlias(a: MultiplesPair, b: MultiplesPair): boolean {
   const alias = (x: string, y: string): boolean => relatedHier(x, y) || compoundContains(x, y);
   return alias(a.primaryComp, b.primaryComp) && alias(a.secondaryComp, b.secondaryComp);

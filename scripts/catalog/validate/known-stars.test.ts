@@ -83,11 +83,7 @@ interface CorpusCompanion {
   hip: number | null;
   gaiaSourceId: string | null;
   absmag: number;
-  /** Optional pin: companion's catalog.bin xyz must sit within this
-   *  many AU of the primary's catalog.bin xyz. Regression-guards
-   *  synth-promoted secondaries whose tangent-projected position
-   *  depends on companions/placement's route-based collocation
-   *  detector. */
+  /** The companion's catalog.bin xyz must sit within this many AU of the primary's. */
   maxSepAuFromPrimary: number | null;
 }
 
@@ -507,7 +503,7 @@ function assertSynthPromotedCompanion(
   const sepAu = sepPc * AU_PER_PC;
   expect(
     sepAu,
-    `${row.systemName} companion ${companion.letter}: catalog.bin xyz sits ${sepAu.toFixed(2)} AU from primary, expected ≤ ${companion.maxSepAuFromPrimary} AU. Companion-promotion's route-based collocation detector likely regressed — secondaries with athyg_position route must tangent-project from the catalog anchor.`,
+    `${row.systemName} companion ${companion.letter}: catalog.bin xyz sits ${sepAu.toFixed(2)} AU from primary, expected ≤ ${companion.maxSepAuFromPrimary} AU. Companion promotion placed it by the wrong witness or off the wrong star (/scripts/catalog/companions/placement/README.md#position).`,
   ).toBeLessThanOrEqual(companion.maxSepAuFromPrimary as number);
 }
 

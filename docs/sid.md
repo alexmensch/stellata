@@ -315,7 +315,8 @@ deterministic and network-free, and every allocation is a reviewable diff
 in the PR that causes it.
 
 An object that disappears from a build because a stage **parks** it
-(catalogue cut, unplaceable distance) keeps its ledger row with no event
+(catalogue cut, unplaceable distance, a component nothing measured a place
+for) keeps its ledger row with no event
 — the sid is simply absent from the artifacts, and if the object returns
 it resolves to the same SID. A park outranks a retire on the same SID.
 Retirement ([§ 4.3](#43-ledger--datasidledgertsv)) follows only from a stage decision with a retire

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { AU_PER_PC } from '../../../../src/astro-core/astronomy-constants';
 import { makeStar, moving } from '../../parse/star-fixture';
 import { MintedIds } from '../identity/row-identity';
 import { multiplesRow } from '../multiples-fixture';
@@ -29,7 +30,7 @@ describe('ComponentSlots', () => {
 });
 
 describe('reHomeInnerPairs', () => {
-  it('collocates a sub-resolution inner secondary on its parent component, with its velocity', () => {
+  it('places an inner secondary off its parent component by its orbit, with its velocity', () => {
     const castorA = makeStar({ x: 15, motion: moving(1) });
     const castorB = makeStar({ x: 15.001, motion: moving(2) });
     const bb = makeStar({ x: 15, motion: moving(1) });
@@ -41,8 +42,19 @@ describe('reHomeInnerPairs', () => {
     const slots = new ComponentSlots();
     slots.claimByPrimary('07346+3153', 'B', 1);
     slots.claimBySecondary('07346+3153', 'Bb', 2);
-    const moved = reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), (i) => stars[i]);
-    expect(moved).toEqual([bb]);
-    expect([bb.x, bb.motion.x]).toEqual([castorB.x, castorB.motion.x]);
+    const moved = reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => null, (i) => i === 2, (i) => stars[i]);
+    expect(moved).toEqual([{ idx: 2, witness: 'orbit' }]);
+    stars[2] = { ...bb, x: 15 };
+    expect(reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => 1, (i) => i === 2, (i) => stars[i])).toEqual(moved);
+    stars[2] = bb;
+    expect(Math.hypot(bb.x - castorB.x, bb.y - castorB.y, bb.z - castorB.z) * AU_PER_PC).toBeCloseTo(0.03, 6);
+    expect(bb.motion.x).toBe(castorB.motion.x);
+    const bb2 = { ...bb, x: 15 };
+    stars[2] = bb2;
+    expect(reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => 3, () => true, (i) => stars[i])).toEqual([]);
+    const held = { ...bb, x: 15 };
+    stars[2] = held;
+    expect(reHomeInnerPairs([{ primary, secondaries: [secondary] }], slots, new MintedIds(), () => null, () => false, (i) => stars[i])).toEqual([]);
+    expect(held.x).toBe(15);
   });
 });

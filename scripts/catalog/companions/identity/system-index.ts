@@ -1,8 +1,9 @@
 // The system index promotion walks: pair cursors per system, and the records the catalogue already holds. See README.md#the-system-index.
 
-import { isMoreCanonicalAnchor, wdsRootOf } from '../../../binaries/component-tokens-pure';
+import { canonicalCompLetter, componentKey, isMoreCanonicalAnchor, parentComponentToken, wdsRootOf, type ComponentKey } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import type { MultiplesTsvRow } from '../multiples-row';
+import { measuredPlace, type FrameStar, type ProjectionAnchor } from '../placement/placement';
 import { HeldRecords, type OwnRecord } from './held-records-pure';
 
 export interface PairCursor {
@@ -17,12 +18,42 @@ export interface SystemAnchor {
   catalogIdx: number;
 }
 
+/** The pairs in file order, but each after every pair whose secondary its primary stands on: README.md#the-system-index. */
+function primariesFirst(groups: ReadonlyMap<string, PairCursor>): Map<string, PairCursor> {
+  const naming = new Map<ComponentKey, string[]>();
+  for (const [systemId, { primary, secondaries }] of groups) {
+    const root = wdsRootOf(systemId);
+    if (root === null || primary === null) continue;
+    for (const { comp } of secondaries) {
+      const key = componentKey(root, canonicalCompLetter(primary.comp, comp));
+      naming.set(key, [...(naming.get(key) ?? []), systemId]);
+    }
+  }
+  const ordered = new Map<string, PairCursor>();
+  const seen = new Set<string>();
+  const visit = (systemId: string, cursor: PairCursor): void => {
+    if (seen.has(systemId)) return;
+    seen.add(systemId);
+    const root = wdsRootOf(systemId);
+    if (root !== null && cursor.primary !== null) {
+      for (const comp of [parentComponentToken(cursor.primary.comp), cursor.primary.comp]) {
+        for (const id of comp === null ? [] : naming.get(componentKey(root, comp)) ?? []) visit(id, groups.get(id)!);
+      }
+    }
+    ordered.set(systemId, cursor);
+  };
+  for (const [systemId, cursor] of groups) visit(systemId, cursor);
+  return ordered;
+}
+
 /** README.md#the-system-index. */
 export class SystemIndex {
   readonly groups: ReadonlyMap<string, PairCursor>;
   private readonly held: HeldRecords;
   private readonly byProper = new Map<string, number>();
   private readonly rootAnchors = new Map<string, SystemAnchor>();
+  private readonly measuredFrames = new Map<string, FrameStar>();
+  private readonly componentPlaces = new Map<ComponentKey, ProjectionAnchor>();
   private readonly singleLettersByRoot = new Map<string, Set<string>>();
 
   constructor(rows: readonly MultiplesTsvRow[], stars: readonly NamedStar[]) {
@@ -40,7 +71,20 @@ export class SystemIndex {
       if (r.orbitRole === 'primary') cursor.primary = r;
       else cursor.secondaries.push(r);
     }
-    this.groups = groups;
+    this.groups = primariesFirst(groups);
+    for (const row of rows) {
+      const root = wdsRootOf(row.systemId);
+      if (root === null) continue;
+      const measured = measuredPlace(row);
+      const own = this.findOwn(row);
+      const component = componentKey(root, row.comp);
+      if (own !== null) this.componentPlaces.set(component, stars[own.idx]);
+      else if (measured !== null && !this.componentPlaces.has(component)) this.componentPlaces.set(component, measured);
+      const at = row.anchorOffset.kind === 'unreached' ? null : measured;
+      if (at === null) continue;
+      const incumbent = this.measuredFrames.get(root);
+      if (!incumbent || isMoreCanonicalAnchor(row.comp, incumbent.row.comp)) this.measuredFrames.set(root, { row, at });
+    }
     for (const [sysId, cursor] of groups) {
       const root = wdsRootOf(sysId);
       if (root === null) continue;
@@ -84,6 +128,18 @@ export class SystemIndex {
 
   rootAnchor(root: string | null): SystemAnchor | undefined {
     return root === null ? undefined : this.rootAnchors.get(root);
+  }
+
+  /** Where a component was measured, by any row of the root naming it: its held record, else its own place. */
+  componentPlace(root: string | null, comp: string | null): ProjectionAnchor | null {
+    return root === null || comp === null ? null : this.componentPlaces.get(componentKey(root, comp)) ?? null;
+  }
+
+  /** The star the root's Stage 6 offsets are re-based onto: its anchor record, else its most canonical measured row. */
+  frameStar(root: string | null): FrameStar | null {
+    const anchor = this.rootAnchor(root);
+    if (anchor !== undefined) return { row: anchor.primaryRow, at: anchor.star };
+    return root === null ? null : this.measuredFrames.get(root) ?? null;
   }
 
   isUnresolvedCompound(comp: string, root: string): boolean {

@@ -697,6 +697,7 @@ promotion.dropped.collocated-primary	promotion	retire	outcome	live	2026-10-29		A
 promotion.dropped.compound-comp	promotion	retire	outcome	live	2026-10-29		The row's component letter is an unresolved aggregate of components that have rows of their own, so it is not one star.
 promotion.dropped.no-absmag	promotion	retire	outcome	live	2026-10-29		The row has no brightness of its own: no photometry, magnitude difference, WDS magnitude or per-component spectral type, and no renderable orbit.
 promotion.dropped.no-identifier	promotion	retire	outcome	retired	2026-10-29	2026-11-12	The row has no Gaia source, no HIP of its own and no composable synthetic key.
+promotion.dropped.no-measured-place	promotion	park	outcome	live	2026-12-30		The pair's primary has no place of its own, only its system's lent to it, and the row's offset from no placed star of the system is known, so nothing measured says where the row is.
 promotion.dropped.no-position	promotion	retire	outcome	live	2026-10-29		The row has neither an independent fit nor a measured separation and position angle off its anchor.
 promotion.dropped.parked-record	promotion	park	outcome	retired	2026-10-29	2026-11-12	The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record.
 promotion.dropped.parked-record.gaia-5p	promotion	park	outcome	live	2026-11-12		The distance the row states is a parallax a tier above refused, so promoting it would ship the parked record; the row's astrometry route is gaia_5p.
@@ -725,6 +726,10 @@ promotion.pair-anchor.other-record	promotion	none	outcome	live	2026-11-17		The r
 promotion.pair-anchor.own-star	promotion	merge	outcome	live	2026-11-17		The row is a pair's primary resolved to the record params.record, which anchors the pair and carries the row's own Gaia source, HIP or synthetic key, so it is the row's star and a SID keyed on the row's identifiers or synthetic key merges into that record's.
 promotion.parked.primary-unresolved	promotion	park	outcome	live	2026-11-01		A pair's primary resolves to no catalogue record and no escape places it, so it ships no record of its own and its pair runs with no anchor.
 promotion.parked.unpaired	promotion	park	outcome	live	2026-11-01		The row is in no pair, so promotion has no geometry to place it with and ships no record for it.
+promotion.place.orbit	promotion	none	outcome	live	2026-12-30		The minted record sits off its pair's primary by the pair's orbit, evaluated at its separation's epoch.
+promotion.place.own-fit	promotion	none	outcome	live	2026-12-30		The minted record sits where its row's own Gaia or Hipparcos fit measured it.
+promotion.place.root-offset	promotion	none	outcome	live	2026-12-30		The minted record sits off a placed star of its system by the row's own offset from it, composed over the system's WDS pairs.
+promotion.place.wds-pair	promotion	none	outcome	live	2026-12-30		The minted record sits off its pair's primary by the pair's WDS separation and position angle.
 promotion.primary-unresolved	promotion	none	outcome	retired	2026-10-29	2026-11-01	A pair's primary resolves to no catalogue record and no escape places it, so its pair runs with no anchor.
 promotion.repositioned	promotion	merge	outcome	retired	2026-10-29	2026-11-12	An AT-HYG record sitting on the anchor under the anchor's name plus this letter is the component, and moves to the row's position.
 promotion.size.anchor-dimmed	promotion	none	outcome	live	2026-11-15		Anchor dimming re-derived the record's radius from its dimmed absolute magnitude, and no later promotion pass re-sized it; params name the radius route and its inputs.

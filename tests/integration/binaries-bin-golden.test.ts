@@ -28,18 +28,18 @@ const GOLDEN = join(HERE, 'binaries.golden.bin');
 const UPDATE_ENV_VAR = 'UPDATE_BINARIES_GOLDEN';
 const UPDATE_COMMAND = `${UPDATE_ENV_VAR}=1 pnpm vitest run tests/integration/binaries-bin-golden.test.ts`;
 const EXPECTED_COUNTS = {
-  pairs_total: 93,
+  pairs_total: 91,
   pairs_with_orbit: 24,
   pairs_with_inclination: 20,
-  pairs_inner_of_hierarchy: 21,
+  pairs_inner_of_hierarchy: 23,
 };
 const EXPECTED_FATES = {
-  'runtime-pairs.emitted': 62,
-  'runtime-pairs.dropped.primary-unresolved': 16,
+  'runtime-pairs.emitted': 65,
+  'runtime-pairs.dropped.primary-unresolved': 12,
   'runtime-pairs.dropped.secondary-unresolved': 9,
   'runtime-pairs.dropped.degenerate-idx': 1,
   'runtime-pairs.dropped.same-relation-alias': 3,
-  'runtime-pairs.dropped.duplicate-relation': 2,
+  'runtime-pairs.dropped.duplicate-relation': 1,
 };
 
 function fieldAt(recordOffset: number): string {

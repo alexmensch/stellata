@@ -56,7 +56,7 @@ function orbitPairs(relations: readonly DecodedBinaryRecord[], ends: CatalogPair
   });
 }
 
-/** Each drawn pair's ρ and epoch, from the multiples.tsv the pair ends were resolved against. */
+/** Each drawn pair's ρ, θ and epoch, from the multiples.tsv the pair ends were resolved against. */
 function wdsPairs(ends: CatalogPairEnds): WdsPair[] {
   const out: WdsPair[] = [];
   const seen = new Set<string>();
@@ -68,7 +68,7 @@ function wdsPairs(ends: CatalogPairEnds): WdsPair[] {
     if (row.sepPaEpochJd === null && row.sepArcsec !== 0) throw new Error(`multiples.tsv ${row.systemId}: ρ ${row.sepArcsec} with no epoch`);
     out.push({
       systemId: row.systemId, primary: e.primary, secondary: e.secondary,
-      sepArcsec: row.sepArcsec, epochJd: row.sepPaEpochJd,
+      sepArcsec: row.sepArcsec, paDeg: row.paDeg, epochJd: row.sepPaEpochJd,
     });
   }
   return out;

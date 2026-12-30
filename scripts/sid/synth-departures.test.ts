@@ -90,7 +90,7 @@ describe('a synthetic SID whose component now resolves to a record of its own', 
     const origin = 'multiples:00010+0010-AB/B';
     const keyed = makeStar({ originKey: origin, hip: null, gaiaSourceId: GAIA, syntheticId: null });
     const stage = promotionStage(
-      { kind: 'minted', idx: 0, synthetic: false, constellationSplit: false, brightness: { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null } },
+      { kind: 'minted', idx: 0, synthetic: false, place: 'wds-pair', constellationSplit: false, brightness: { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0, adjustment: null } },
       multiplesRow({ systemId: '00010+0010-AB', comp: 'B', gaiaSourceId: GAIA }), [keyed],
     );
     const minted: SidObject = {

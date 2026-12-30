@@ -26,18 +26,20 @@ function resolveEnd(
 function reHomeInnerPrimaries(
   pairs: readonly MultiplesPair[],
   own: readonly PairEnds[],
+  map: CatalogRowIndexMap,
 ): PairEnds[] {
   const parents = assignParentRelations(pairs);
   const primary = own.map((e) => e.primary);
   for (const i of topologicalWalkOrder(parents)) {
     const parentI = parents[i];
-    if (parentI === NO_PARENT) continue;
-    const parentTok = parentComponentToken(pairs[i].primaryComp);
+    const { systemId, primaryComp, primaryOwnGaia, primaryOwnHip } = pairs[i];
+    if (parentI === NO_PARENT || resolveEnd(systemId, primaryOwnGaia, primaryOwnHip, primaryComp, map) !== null) continue;
+    const parentTok = parentComponentToken(primaryComp);
     const pp = pairs[parentI];
     let slot: number | null;
     if (parentTok !== null && pp.primaryComp === parentTok) slot = primary[parentI];
     else if (parentTok !== null && pp.secondaryComp === parentTok) slot = own[parentI].secondary;
-    else throw new Error(`pair ${pairs[i].systemId}: parent pair ${pp.systemId} names no end ${parentTok ?? '(none)'}`);
+    else throw new Error(`pair ${systemId}: parent pair ${pp.systemId} names no end ${parentTok ?? '(none)'}`);
     if (slot !== null) primary[i] = slot;
   }
   return own.map((e, i) => ({ primary: primary[i], secondary: e.secondary }));
@@ -51,7 +53,7 @@ export function resolvePairs(
     primary: resolveEnd(p.systemId, p.primaryGaia, p.primaryHip, p.primaryComp, map),
     secondary: resolveEnd(p.systemId, p.secondaryGaia, p.secondaryHip, p.secondaryComp, map),
   }));
-  const rendered = reHomeInnerPrimaries(pairs, own);
+  const rendered = reHomeInnerPrimaries(pairs, own, map);
   return pairs.map((pair, i) => ({ pair, own: own[i], rendered: rendered[i] }));
 }
 
