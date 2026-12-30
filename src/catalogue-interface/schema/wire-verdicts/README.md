@@ -50,8 +50,10 @@ here are the published schema's
 | 97–99 | reserved | wire |
 
 Fields on the record no byte carries: `hdAlt` / `hrAlt`, `tyc`,
-`printedName`, `syntheticId`, `gcvsName` and the naming fields are
-identifiers; `spectral` is the `spectral_*` columns; `distVia` and `vVia`
+`syntheticId`, `gcvsName` and the naming fields are identifiers;
+`printedName`, the inherited proper name no tier reads, is not published: an
+`iau_name`, `eponym` or `alias` row holds the name, or the composer builds it
+(`Revati B`); `spectral` is the `spectral_*` columns; `distVia` and `vVia`
 are `distance_source` and `v_mag_sol_source`. `plxDistPc`, `plxVia` and
 `originKey` are lineage: the pre-override inversion and the key lineage
 cites a row by.

@@ -279,7 +279,7 @@ and the alias it forces are the exporter's.
 `eponyms`, `name-drops` and `name-overrides`; `sid-registry` for a key the
 registry mints (`synth`, `sol`, `lg`, `cloud`, `shell`); `curated` for Sol's
 name, an `eponym` row. A cloud's or galaxy's `name` and `aliases` are `printed_name` and
-`alias` rows under its own `source` value. A curated override
+`alias` rows under its own `source` value; no star has a `printed_name` row. A curated override
 ([Curation seam](/docs/star-naming.md#7-curation-seam)) is an `iau_name` row
 under `name-overrides`, the source the composer's override tier reads.
 
