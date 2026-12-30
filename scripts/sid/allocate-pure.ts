@@ -6,8 +6,9 @@ import { ALLOCATION_CODES, type AllocationAdmissionCode } from './allocation-lin
 import { retiredSids, type EventRow } from './events-pure';
 import {
   canonicalKeyOf, namespaceRank, parseDesignation, sameAsClasses,
-  type AmbiguousDesignation, type LedgerRow, type SameasEdge, type SidKind,
+  type AmbiguousDesignation, type LedgerRow, type SameasEdge,
 } from './sid-pure';
+import type { Kind } from '../../src/catalogue-interface/declarations';
 
 /** How the object came to be in the build: through a lineage stage's admission row, or by a list the allocating step owns. */
 export type Admission =
@@ -16,7 +17,7 @@ export type Admission =
 
 export interface SidObject {
   readonly designations: readonly string[];
-  readonly kind: SidKind;
+  readonly kind: Kind;
   readonly label: string;
   readonly origin: string;
   readonly admission: Admission;
@@ -233,7 +234,7 @@ export function allocate(input: AllocateInput, upstream: Upstream): Allocation {
     }
   }
 
-  const kindBySid = new Map<number, SidKind>([...ledger, ...minted].map((r) => [r.sid, r.kind]));
+  const kindBySid = new Map<number, Kind>([...ledger, ...minted].map((r) => [r.sid, r.kind]));
   const sidByOrigin = new Map<string, number>();
   const objectOutcomes = objects.map((obj, i): ObjectOutcome | undefined => {
     const outcome = kept[i].length === 0 ? undefined : outcomeByRoot.get(uf.find(kept[i][0]));
