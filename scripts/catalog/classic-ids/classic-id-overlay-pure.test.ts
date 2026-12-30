@@ -39,8 +39,8 @@ const NO_EVIDENCE = bindingEvidence(new Map(), null, NO_PRINTED_V);
 function input(overrides: Partial<OverlayInput> = {}): OverlayInput {
   return {
     tyc2Hd: [
-      { tyc: '3105-2070-1', hd: 172167, nHd: 1, nTyc: 1 },
-      { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1 },
+      { tyc: '3105-2070-1', hd: 172167, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+      { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
     ],
     crossIndex: [
       { hd: 172167, hip: 91262, bayer: 'alf', flamsteed: 3, cst: 'Lyr' },
@@ -83,7 +83,7 @@ describe('buildClassicIdOverlay', () => {
     );
     expect(overlay.has(SIRIUS_SRC)).toBe(false);
     expect(reaches.filter((r) => 'reach' in r && r.reach.kind === 'unreached')).toEqual([
-      { kind: 'hd', hd: 48915, tycs: ['5949-2777-1'], reach: { kind: 'unreached' } },
+      { kind: 'hd', hd: 48915, entries: [{ tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1, statedBy: 'iv25' }], reach: { kind: 'unreached' } },
       { kind: 'bayer', hd: 48915, hip: 32349, value: 'alf CMa', reach: { kind: 'unreached' } },
       { kind: 'flamsteed', hd: 48915, hip: 32349, value: '9 CMa', reach: { kind: 'unreached' } },
       { kind: 'hr', hr: 2491, hd: 48915, reach: { kind: 'unreached' } },
@@ -94,8 +94,8 @@ describe('buildClassicIdOverlay', () => {
     const { overlay, counts } = buildClassicIdOverlay(
       input({
         tyc2Hd: [
-          { tyc: '3105-2070-1', hd: 172167, nHd: 1, nTyc: 2 },
-          { tyc: '5949-2777-1', hd: 172167, nHd: 1, nTyc: 2 },
+          { tyc: '3105-2070-1', hd: 172167, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+          { tyc: '5949-2777-1', hd: 172167, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
         ],
       }),
     );
@@ -150,7 +150,7 @@ describe('applyBindingGate', () => {
 
   function tolimanOverlay(evidenceOverride?: Parameters<typeof applyBindingGate>[1]) {
     return buildClassicIdOverlay(input({
-      tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1 }],
+      tyc2Hd: [{ tyc: '9007-5849-1', hd: 128621, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
       crossIndex: [{ hd: 128621, hip: TOLIMAN_HIP, bayer: 'alf', flamsteed: null, cst: 'Cen' }],
       bsc5: [{ hr: 5460, hd: 128621, name: 'Alp2Cen' }],
       tycToSource: new Map([['9007-5849-1', TOLIMAN_BAD_SRC]]),
@@ -195,8 +195,8 @@ describe('applyBindingGate', () => {
     const bad = '222222222222222222';
     const { counts } = buildClassicIdOverlay(input({
       tyc2Hd: [
-        { tyc: 'a-1-1', hd: 99, nHd: 1, nTyc: 2 },
-        { tyc: 'b-1-1', hd: 99, nHd: 1, nTyc: 2 },
+        { tyc: 'a-1-1', hd: 99, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
+        { tyc: 'b-1-1', hd: 99, nHd: 1, nTyc: 2, statedBy: 'iv25' as const },
       ],
       crossIndex: [],
       bsc5: [],
@@ -499,9 +499,9 @@ describe('overlayRows', () => {
     const { overlay } = buildClassicIdOverlay(
       input({
         tyc2Hd: [
-          { tyc: '3105-2070-1', hd: 172167, nHd: 2, nTyc: 1 },
-          { tyc: '3105-2070-1', hd: 172168, nHd: 2, nTyc: 1 },
-          { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1 },
+          { tyc: '3105-2070-1', hd: 172167, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+          { tyc: '3105-2070-1', hd: 172168, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+          { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
         ],
       }),
     );
@@ -554,9 +554,9 @@ describe('overlayMap', () => {
     const { overlay } = buildClassicIdOverlay(
       input({
         tyc2Hd: [
-          { tyc: '3105-2070-1', hd: 172167, nHd: 2, nTyc: 1 },
-          { tyc: '3105-2070-1', hd: 172168, nHd: 2, nTyc: 1 },
-          { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1 },
+          { tyc: '3105-2070-1', hd: 172167, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+          { tyc: '3105-2070-1', hd: 172168, nHd: 2, nTyc: 1, statedBy: 'iv25' as const },
+          { tyc: '5949-2777-1', hd: 48915, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
         ],
         cns5: [cns5Row({ gj: '721', gjComp: 'A', gaiaSourceId: VEGA_SRC })],
       }),
@@ -583,8 +583,8 @@ describe('magnitudeWeighableSourceIds', () => {
   // tier answers for.
   const walks = {
     tyc2Hd: [
-      { tyc: '1-1-1', hd: 111, nHd: 1, nTyc: 1 },
-      { tyc: '2-2-2', hd: 222, nHd: 1, nTyc: 1 },
+      { tyc: '1-1-1', hd: 111, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
+      { tyc: '2-2-2', hd: 222, nHd: 1, nTyc: 1, statedBy: 'iv25' as const },
     ],
     crossIndex: [],
     bsc5: [],

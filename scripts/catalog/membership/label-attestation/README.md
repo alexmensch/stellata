@@ -26,8 +26,7 @@ lack, and a Flamsteed number IV/27A, WGSN and SIMBAD's accepted numbers
 ([Which SIMBAD numbers are Flamsteed numbers](../../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers))
 all lack for the star, are emptied into `data/membership/label-drops.tsv`: one
 row per cell, keyed on the manifest row as it stands afterwards, under
-`hd_unattested` or `flamsteed_unattested`. Today that is <!-- count:membership-manifest/membership.label-drop.hd-unattested -->1<!-- /count --> HD — HD 336196
-on HIP 90265, where I/239 prints HD 336187 — and <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> Flamsteed numbers the
+`hd_unattested` or `flamsteed_unattested`. Today that is <!-- count:membership-manifest/membership.label-drop.hd-unattested -->0<!-- /count --> HD numbers and <!-- count:membership-manifest/membership.label-drop.flamsteed-unattested -->3<!-- /count --> Flamsteed numbers the
 rule refuses (`1 Ara`, `11 Sgr`, `18 UMi`, each on `flamsteed-refusals.tsv`).
 
 **An attested HD that is another HIP's leaves the row too** (`hd_other_hip`):

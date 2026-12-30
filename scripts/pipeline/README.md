@@ -98,7 +98,8 @@ not its bytes: the SIMBAD pulls read the whole manifest to derive their keys,
 so the record holds the hash of the derived request list, and an edit that
 leaves the list unchanged leaves the pull fresh. The list is computed with no
 network call, under `--describe`. Such a file is named in the record's
-`requestFrom`, never in its inputs: it orders the pull after the file's writer,
+`requestFrom`, never in its inputs, and so is every member its source reads it
+through (`PullRequest` takes the declarations and `filesOf` lists them): it orders the pull after the file's writer,
 so the pull is judged against the manifest this run rebuilt, and is never
 hashed itself.
 

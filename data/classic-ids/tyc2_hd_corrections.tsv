@@ -1,14 +1,19 @@
-tyc	hd	authority
+tyc	hd	authority	printed
 # The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
 # TYC -> HD pull gives it the other entry's. Every reader of either catalogue
 # sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
-# `authority` names who settles the HD, and classic-ids-parse.test.ts checks
-# each row against it: `simbad` (SIMBAD's TYC -> HD pull names it) or
+# `authority` names who settles the HD, `printed` the value it rests on where
+# that is a number's own printed record, and crossed-hd-pure.test.ts checks
+# each row against it: `hd_magnitude` (the HD catalogue's V for the number),
+# `v50_colour` (V/50's B-V) and `hd_spectral_type` (the HD catalogue's type)
+# order the pair's entries as Tycho-2's VT or BT-VT does; `simbad` (SIMBAD's TYC -> HD pull names it) or
 # `bsc5_wgsn` (the entry HIP2's position puts the pair's HIP on carries the
 # HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
 # the other). The loaders hard-fail on a set that is not a permutation of
 # the HDs a catalogue printed: a correction exchanges numbers between that
-# catalogue's own rows, so no HD is minted or lost. `#` in the first column
+# catalogue's own rows, so no HD is minted or lost. `hd_extension` alone adds:
+# an entry and an HD IV/25 prints nowhere, by the HD extension's own position
+# for the number, SIMBAD naming the same HD for the entry. `#` in the first column
 # comments a line; the header stays the first line.
 #
 #   HD 83231 / HD 83232. IV/25 gives 7167-716-1 HD 83231 and 7167-1508-1
@@ -35,17 +40,42 @@ tyc	hd	authority
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
 #   1066-3553-2), never on IV/25's.
 #
+#   mu Cyg (HD 206826 / 206827), HD 4083 / 4082, eps2 Lyr (HD 173607 /
+#   173608), 55 Eri (HD 30020 / 30021), HD 166479 / 166480 and HD 82072 /
+#   82073: IV/25 crosses each pair, by the `printed` values (HD catalogue
+#   III/135A from GAVO's copy, V/50 from HEASARC's, both read 2026-12-30).
+#   eps2 Lyr is the closest: 0.14 apart in VT, 0.18 in Gaia G.
+#
+#   HD 336196 (Ross 709, HIP 90265). IV/25 has no row for 2097-1133-1 or for
+#   the HD. The HD extension charts (HEASARC hdec) list HD 336196 at 276.2714
+#   +24.6459, epoch 1895.5, and at 276.2704 +24.6369; Gaia's fit for Ross 709
+#   (0.45"/yr) puts it 6" from the first in 1895.5 and within 1" of the second
+#   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
+#
 # The class, and the coded rule that would replace this file:
-# /scripts/catalog/classic-ids/README.md#crossed-hd-numbers.
-7167-716-1	83232	simbad
-7167-1508-1	83231	simbad
-9191-1378-1	62154	simbad
-9191-1378-2	62153	simbad
-1209-1833-1	11503	bsc5_wgsn
-1209-1835-1	11502	bsc5_wgsn
-3770-2146-1	48766	simbad
-3770-2146-2	48767	simbad
-1066-3553-1	187260	simbad
-1066-3553-2	187259	simbad
-2772-917-1	224636	simbad
-2772-1532-1	224635	simbad
+# /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
+7167-716-1	83232	simbad	
+7167-1508-1	83231	simbad	
+9191-1378-1	62154	simbad	
+9191-1378-2	62153	simbad	
+1209-1833-1	11503	bsc5_wgsn	
+1209-1835-1	11502	bsc5_wgsn	
+3770-2146-1	48766	simbad	
+3770-2146-2	48767	simbad	
+1066-3553-1	187260	simbad	
+1066-3553-2	187259	simbad	
+2772-917-1	224636	simbad	
+2772-1532-1	224635	simbad	
+2201-2078-1	206826	hd_magnitude	4.73
+2201-2078-2	206827	hd_magnitude	6.08
+8466-1343-1	4083	hd_magnitude	8.1
+8466-1344-1	4082	hd_magnitude	8.5
+3122-3439-1	173607	hd_magnitude	5.14
+3122-3439-2	173608	hd_magnitude	5.37
+5321-2146-1	30020	v50_colour	0.39
+5321-2147-1	30021	v50_colour	0.92
+1567-2517-1	166479	hd_spectral_type	F2
+1567-2517-2	166480	hd_spectral_type	A0
+4885-486-1	82072	hd_spectral_type	F5
+4885-486-2	82073	hd_spectral_type	A3
+2097-1133-1	336196	hd_extension	276.2714 24.6459 1895.5

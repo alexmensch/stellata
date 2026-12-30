@@ -3,7 +3,7 @@
 import { percentOf } from '../../util/counts/tally-pure';
 import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
 import type { Column, Row } from '../pull/columns-pure';
-import type { Ask, Phase, PhasedPull, WrittenTable } from '../pull/pull';
+import type { Ask, Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
 import { SIMBAD } from '../pull/tap-pure';
 import { fetchBasic, identPhase, oidOf, parseLedger, resolveOids, simbadPhases, type ParseLedger } from '../simbad/simbad-fetch-pure';
 import { GAIA_DR3, HD, HIP, MAIN_ID, OID, WDS, compose, identKey, parseIdent, replyJoiner } from '../simbad/simbad-specs-pure';
@@ -51,7 +51,7 @@ export interface XidsInputs {
   readonly components: readonly WdsComponent[];
   readonly overrides: readonly WdsXidOverride[];
   readonly overridesFile: string;
-  readonly requestFrom: readonly string[];
+  readonly requestFrom: PullRequest['requestFrom'];
 }
 
 interface IdentResolution {

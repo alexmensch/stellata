@@ -66,7 +66,7 @@ import {
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
-import { ADDITION_REASONS, COMPONENT_REASON_PREFIX } from './ledger-rows-pure';
+import { ADDITION_REASONS, COMPONENT_REASON_PREFIX, LABEL_DROP_REASONS } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
@@ -511,9 +511,8 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       expect(manifestKeys.has(recordKey(d)), `label drop keys a manifest row: ${recordKey(d)}`).toBe(true);
       expect(['hd', 'flam']).toContain(d.cell);
     }
-    const byReason = new Map<string, number>();
-    for (const d of drops) byReason.set(d.reason, (byReason.get(d.reason) ?? 0) + 1);
-    expect(Object.fromEntries(byReason)).toEqual(expected.labelDropsByReason);
+    expect(Object.fromEntries(LABEL_DROP_REASONS.map((reason) => [reason, drops.filter((d) => d.reason === reason).length])))
+      .toEqual(expected.labelDropsByReason);
   });
 
   // A dropped label is a designation leaving a record, so the identity rules (/docs/catalog-driver.md#7-identity-and-ordering-rules) ask whether it

@@ -10,10 +10,11 @@ import { hipDesignation } from '../../sid/sid-pure';
 import type { GateReason } from '../membership/binding/binding-gate-pure';
 import { PRINTED_V_TIERS, type PrintedVVia } from '../photometry/v-magnitude-pure';
 import { OVERLAY_VALUE_SEPARATOR, type DesignationReach, type GateRefusal, type RouteCheck } from './classic-id-overlay-pure';
+import type { Tyc2HdRowId } from './classic-ids-parse';
 import type { RejectedBindingRow } from './rejected-bindings-tsv';
 import type { HdHipRouteDisagreement } from './route-disagreements-tsv';
 import { CLASSIC_IDS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
-import { ascending } from '../../../src/astro-core/order-pure';
+import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 /** The snapshot's one stage; its `-derived` slot holds the counts no row decides. */
 export const CLASSIC_ID_COUNT_STAGES = [CLASSIC_IDS_LINEAGE.stage] as const;
@@ -118,7 +119,7 @@ export const CLASSIC_ID_INVARIANTS: readonly LineageInvariant[] = [
 
 /** Each source a designation row cites, keyed by its declaration: the build and the unit suite share one. */
 export interface ClassicIdKeys {
-  readonly iv25: (tyc: string) => string;
+  readonly tyc2Hd: (row: Tyc2HdRowId) => string;
   readonly hipXmatch: (hip: number) => string;
   readonly iv27a: (hd: number) => string;
   readonly v50: (hr: number) => string;
@@ -179,9 +180,9 @@ function designationRow(r: DesignationReach, refused: ReadonlyMap<string, GateRe
   );
   switch (r.kind) {
     case 'hd': {
-      const [anchor, ...rest] = [...r.tycs].sort();
+      const [anchor, ...rest] = [...r.entries].sort((a, b) => compareCodeUnits(a.tyc, b.tyc));
       const hd = hdText(r.hd);
-      const d = { key: keys.iv25(anchor), evidence: rest.map(keys.iv25), designation: hd, params: { hd } };
+      const d = { key: keys.tyc2Hd(anchor), evidence: rest.map(keys.tyc2Hd), designation: hd, params: { hd } };
       return r.reach.kind === 'reached'
         ? outcome(d, r.reach.route, r.reach.sources, 'hd.bound', 'hd.gated')
         : none(d, 'hd.no-source');

@@ -38,7 +38,7 @@ const review = ROUTE_DISAGREEMENTS_REVIEW.read();
 describe('HD/HIP route-disagreement review', () => {
   it('disposes every queue row, and nothing else', () => {
     expect(review.map((r) => r.key).sort()).toEqual([...queueKeys].sort());
-    expect(queueKeys).toHaveLength(20);
+    expect(queueKeys).toHaveLength(18);
   });
 
   it('uses closed verdicts, and notes every identity event', () => {
@@ -110,9 +110,9 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
     // question, not routine drift.
     expect(reOwned.sort()).toEqual([
       'hd:100286', 'hd:126128', 'hd:138917', 'hd:139891', 'hd:155885', 'hd:164668',
-      'hd:165189', 'hd:166479', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
-      'hd:297632', 'hd:30020', 'hd:32447', 'hd:42126', 'hd:4757', 'hd:5788', 'hd:58634',
-      'hd:71150', 'hd:76369', 'hd:82072', 'hd:82383', 'hd:93340',
+      'hd:165189', 'hd:169051', 'hd:182219', 'hd:257415', 'hd:266432',
+      'hd:297632', 'hd:32447', 'hd:42126', 'hd:4757', 'hd:5788', 'hd:58634',
+      'hd:71150', 'hd:76369', 'hd:82383', 'hd:93340',
       'hd:99044', 'hd:99103',
     ]);
     expect(reOwned.filter((d) => bridgeEndpoints.has(d))).toEqual([]);
@@ -263,7 +263,7 @@ describe.skipIf(!spineReadable)('the dispositions, against the spine', () => {
 
   it('backs no-identity-event: one record holds both of a disagreement\'s designations', () => {
     expect([...pairHolders].filter(([, holders]) => holders !== 1)).toEqual([]);
-    expect(pairHolders.size).toBe(20);
+    expect(pairHolders.size).toBe(18);
   });
 
   it('backs out-of-scope: no record carries an HD-less V/50 HR number', () => {

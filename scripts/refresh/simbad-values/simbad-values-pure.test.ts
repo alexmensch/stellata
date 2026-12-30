@@ -40,10 +40,10 @@ describe('resolutionChecks', () => {
 
 describe('valuesPull', () => {
   const pull = (records = [record({ gaiaSourceId: '1', binding: 'reviewed', hip: 7 }), record({ hip: 8 })]) =>
-    valuesPull(declareOutputs({ values: 'unused.tsv' }), { records: () => records, gaiaComplete: new Set(), requestFrom: ['manifest.tsv'] });
+    valuesPull(declareOutputs({ values: 'unused.tsv' }), { records: () => records, gaiaComplete: new Set(), requestFrom: [{ file: 'manifest.tsv', hint: 'h' }] });
 
   it('states the cohort\'s keys as its request', () => {
-    expect(pull().request).toEqual({ request: ['source_id:1 hip:7', 'hip:8'], requestFrom: ['manifest.tsv'] });
+    expect(pull().request).toEqual({ request: ['source_id:1 hip:7', 'hip:8'], requestFrom: [{ file: 'manifest.tsv', hint: 'h' }] });
   });
 
   it('writes each oid\'s basic cells, idents and bibcoded fluxes, dropping an unattributed one', async () => {
