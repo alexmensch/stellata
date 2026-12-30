@@ -69,7 +69,9 @@ heads takes the star's motion; what each is called is
 [the letter rule's](../record-index/README.md#component-letter-search-designations).
 A cursor primary no record holds then mints
 on its own fit and its own motion, or not at all
-(`promotion.parked.primary-unresolved`). 02193-0259 C is HD 14411, 746 pc away
+(`promotion.parked.primary-unresolved`). That is only under a root that has an
+anchor (`SystemIndex.rootIsAnchored`): a root with none mints no primary, whatever
+fit it has, which stellata-hooj.31 is to settle. 02193-0259 C is HD 14411, 746 pc away
 behind Mira, and B has no measurement: AB and AC are rejected and BC is kept, so B
 is not placed and C stays the star it is.
 
