@@ -20,7 +20,7 @@
       "pairMemberSiblingBelowSnFloor": 1
     },
     "placement": {
-      "placement.parallax.gaia-dr3-inversion": 962011,
+      "placement.parallax.gaia-dr3-inversion": 962016,
       "placement.parallax.hip2-parallax": 2415,
       "placement.parallax.cns5-plx": 539,
       "placement.parallax.gliese-plx": 23,
@@ -32,7 +32,7 @@
       "placement.parallax.refused.larger-error": 454,
       "placement.parallax.refused.gaia-release": 2166,
       "placement.parallax.refused.hipparcos2": 54,
-      "placement.direction.gaia-5p": 930314,
+      "placement.direction.gaia-5p": 930319,
       "placement.direction.gaia-2p": 367,
       "placement.direction.gaia-nss-systemic": 32094,
       "placement.direction.hip2-saturated": 1990,
@@ -52,8 +52,8 @@
       "placement.pm-rescue.none.gaia-release-refused": 52,
       "placement.pm-rescue.none.unreached": 54,
       "placement.pm-rescue.refused.gaia-release": 56,
-      "placement.rv.gaia-dr3.error-le1": 660158,
-      "placement.rv.gaia-dr3.error-le5": 165369,
+      "placement.rv.gaia-dr3.error-le1": 660162,
+      "placement.rv.gaia-dr3.error-le5": 165370,
       "placement.rv.gaia-dr3.error-le10": 30906,
       "placement.rv.gaia-dr3.error-le20": 10186,
       "placement.rv.gaia-dr3.error-gt20": 2019,
@@ -63,7 +63,7 @@
       "placement.rv.rejected-above-ceiling": 2,
       "placement.rv.refused.no-5p-solution": 487,
       "placement.rv.refused.gaia-release": 440,
-      "placement.distance.bailer-jones": 961889,
+      "placement.distance.bailer-jones": 961894,
       "placement.distance.bailer-jones-absent": 0,
       "placement.distance.lmc-kinematic": 168,
       "placement.distance.lmc-refused-by-own-parallax": 11,
@@ -78,7 +78,7 @@
       "placement.deferred.binary-component": 178
     },
     "placement-derived": {
-      "distBailerJones": 961733,
+      "distBailerJones": 961738,
       "distLmcKinematic": 168,
       "distHip2Parallax": 2414,
       "distCns5Plx": 25,
@@ -87,7 +87,7 @@
       "distPairMemberParallax": 224,
       "distGliesePhotometricPlx": 15,
       "distCurated": 1,
-      "velocityGaiaPm": 962408,
+      "velocityGaiaPm": 962413,
       "velocityHip2Pm": 2031,
       "velocityTycho2Pm": 171,
       "velocityCns5Pm": 24,
@@ -95,7 +95,7 @@
       "velocitySimbadPm": 214,
       "velocityZero": 108,
       "distLowPrecisionParallax": 841,
-      "velocityRvApplied": 904325,
+      "velocityRvApplied": 904330,
       "lmcOverriddenByDistVia.bailer_jones": 156,
       "lmcOverriddenByDistVia.hip2_parallax": 1,
       "lmcOverriddenByDistVia.cns5_plx": 0,
@@ -115,7 +115,7 @@
       "rvGaiaErrorMaxKmS": 39.9898
     },
     "brightness-colour": {
-      "brightness-colour.v.gaia-riello": 963804,
+      "brightness-colour.v.gaia-riello": 963809,
       "brightness-colour.v.printed-hip": 967,
       "brightness-colour.v.tycho2.inside-bt-vt-range": 186,
       "brightness-colour.v.tycho2.outside-bt-vt-range": 6,
@@ -126,11 +126,11 @@
       "brightness-colour.v.refused.colour-out-of-range": 283,
       "brightness-colour.ci.gaia-relation": 882189,
       "brightness-colour.ci.printed-hip-bv": 9333,
-      "brightness-colour.ci.gspc": 12092,
+      "brightness-colour.ci.gspc": 12097,
       "brightness-colour.ci.spectral-derived": 3766,
       "brightness-colour.ci.none": 57604,
       "brightness-colour.ci.refused.uncalibrated": 666,
-      "brightness-colour.ci.refused.colour-out-of-range": 83480,
+      "brightness-colour.ci.refused.colour-out-of-range": 83485,
       "brightness-colour.ci.refused.non-finite": 0,
       "brightness-colour.ci.refused.apsis-teff-renders": 57155,
       "brightness-colour.spectral.curated": 2,
@@ -138,11 +138,11 @@
       "brightness-colour.spectral.simbad.hip": 3561,
       "brightness-colour.spectral.simbad.gj": 20,
       "brightness-colour.spectral.simbad.tyc": 3343,
-      "brightness-colour.spectral.gspspec": 494394,
+      "brightness-colour.spectral.gspspec": 494399,
       "brightness-colour.spectral.none": 6063,
-      "brightness-colour.spectral.refused.gaia-id-contradicts": 9,
+      "brightness-colour.spectral.refused.gaia-id-contradicts": 8,
       "brightness-colour.spectral.refused.unclassifiable": 1577,
-      "brightness-colour.dust.edenhofer2024.absmag-and-ci": 903614,
+      "brightness-colour.dust.edenhofer2024.absmag-and-ci": 903619,
       "brightness-colour.dust.edenhofer2024.absmag-only": 61370
     },
     "coherence": {
@@ -153,7 +153,7 @@
       "coherence.unmoved.at-system-distance": 3719,
       "coherence.unmoved.unplaced": 18,
       "coherence.closer-pair": 12,
-      "coherence.no-pair": 949570
+      "coherence.no-pair": 949575
     },
     "promotion": {
       "promotion.dropped.compound-comp": 206,
@@ -266,13 +266,13 @@
       "gcvsNamed": 15238
     },
     "allocation": {
-      "allocation.resolved": 980895,
-      "allocation.minted": 0,
+      "allocation.resolved": 980896,
+      "allocation.minted": 4,
       "allocation.reinstated": 0,
       "allocation.merged": 0,
       "allocation.merged.same-class": 0,
       "allocation.retired": 0,
-      "allocation.parked": 2039
+      "allocation.parked": 2038
     },
     "naming": {
       "naming.name.own.override": 3,
@@ -283,7 +283,7 @@
       "naming.name.own.bayer-latin": 201,
       "naming.name.own.gould": 935,
       "naming.name.own.gcvs": 13468,
-      "naming.name.own.catalogue": 353661,
+      "naming.name.own.catalogue": 353666,
       "naming.name.borrowed.no-own-designation.override": 0,
       "naming.name.borrowed.no-own-designation.iau": 210,
       "naming.name.borrowed.no-own-designation.eponym": 7,
@@ -342,17 +342,17 @@
       "nameTableEntries": 722
     },
     "records": {
-      "recordCount": 980861,
+      "recordCount": 980866,
       "recordsInFirstChunk": 10413,
       "apsisSourcesUnpulled": 549,
       "gspcSourcesUnpulled": 628368,
       "variableCount": 4352,
-      "gaiaSourceIdResolved": 968902,
-      "apsisMatched": 968353,
-      "apsisTeffEither": 865919
+      "gaiaSourceIdResolved": 968907,
+      "apsisMatched": 968358,
+      "apsisTeffEither": 865924
     },
     "search": {
-      "searchEntries": 391595,
+      "searchEntries": 391600,
       "designationConMismatch": 68
     },
     "boundaries": {

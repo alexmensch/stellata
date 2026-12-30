@@ -367,7 +367,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars) };
     const { bands, foundAt } = calibration(r.pairs, c.indices, catalogue);
     expect(bands.map(({ chance, matched, wrong }) => [...chance, matched, wrong])).toEqual([
-      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 40, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
+      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 41, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
     ]);
     expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
     expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([
