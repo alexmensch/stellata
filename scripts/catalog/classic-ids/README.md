@@ -133,7 +133,7 @@ scripts/catalog/classic-ids/
                                   Also two ratchets on numbers that
                                   reach no record: the withheld-sibling-HD one
                                   (label-merge/README.md#a-withheld-number-attaches-to-no-record-and-that-is-the-answer)
-                                  and the override-freed
+                                  and the rule-freed
                                   one (label-merge/README.md#what-a-freed-number-costs).
   classic-id-overlay-expected.json
                                   Pinned count snapshot. Refresh with

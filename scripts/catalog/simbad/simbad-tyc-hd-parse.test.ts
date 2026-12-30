@@ -4,9 +4,12 @@ import { resolve } from 'node:path';
 import { beforeAll, describe, it, expect } from 'vitest';
 
 import { REPO_ROOT, lfsContentReadable } from '../../util/paths';
+import { artifactRows, isReadable, readArtifact } from '../../util/sources/source';
 import { BSC5 } from '../classic-ids/bsc5-source';
 import { TYC2_HD } from '../classic-ids/tyc2-hd-source';
 import { CLASSIC_ID_OVERRIDES } from '../classic-ids/label-merge/classic-id-overrides-source';
+import { LABEL_FLIPS } from '../classic-ids/label-merge/label-flips-tsv';
+import { overrideKey } from '../classic-ids/label-merge/label-merge-pure';
 import { SIMBAD_TYC_HD } from './simbad-tyc-hd-source';
 import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
 import {
@@ -148,8 +151,8 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353371);
-      expect(counts.answered).toBe(331769);
+      expect(counts.bothCells).toBe(353373);
+      expect(counts.answered).toBe(331771);
       expect(counts.silent).toBe(21602);
     });
 
@@ -164,10 +167,9 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
       expect(counts.faithful + counts.vindicating).toBe(counts.dissent);
     });
 
-    // README.md#which-witness-decides-a-close-pairs-hd: the three the
-    // four-witness rule licenses but no override asserts.
-    it('finds 3 rows both witnesses contradict', () => {
-      expect(counts.bothAgainst).toBe(3);
+    // README.md#which-witness-decides-a-close-pairs-hd: the held move.
+    it('finds 1 row both witnesses contradict', () => {
+      expect(counts.bothAgainst).toBe(1);
     });
 
     it('reproduces the two dissents measured by hand against live SIMBAD', () => {
@@ -179,21 +181,20 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
 
 const SRC_SIMBAD_SPTYPE = AT(SIMBAD_SPTYPE.file);
 const objectOf = (xids: ReadonlyMap<string, SimbadXids>) => (s: string) => xids.get(s)?.oid;
+const readWitnesses = (): ClosePairWitnesses => {
+  const iv = iv25HdSets(TYC2_HD.read());
+  return {
+    iv25Hds: (tyc) => iv.get(tyc),
+    simbadTycHd: SIMBAD_TYC_HD.read(),
+    simbadObjectOf: objectOf(SIMBAD_SPTYPE.read().xids),
+  };
+};
+
 const SPLIT_INPUTS = [...ADJUDICATION_INPUTS, SRC_SIMBAD_SPTYPE];
 
-/** The move set of README.md#which-witness-decides-a-close-pairs-hd: the
- *  rows all four witnesses agree the record's own component is not the one its
- *  HD cell names. Enumerated rather than counted, because the assertion those
- *  rows license moves canonical SID keys and each has to be inspected.
- *
- *  **Eight of the eleven are asserted and so no longer contested.** α Psc
- *  (40-1338-1) stays until promotion's twin guard stops keying on the anchor's
- *  Bayer letter: correcting the record to HD 12447 letters the anchor A, the
- *  guard stops firing on the 02020+0246-AB row, and the row mints a copy of its
- *  own anchor. HD 157778 (2604-1777-1) and HD 72737 (8568-3121-1) entered the
- *  set when their records first bound a source SIMBAD names, and await review.
- *  An empty set here means the rule has no remaining reach. */
-const FOUR_WITNESS_MOVE = ['2604-1777-1', '40-1338-1', '8568-3121-1'];
+/** The records the rule would move but a hold in classic_id_overrides.tsv keeps:
+ *  README.md#which-witness-decides-a-close-pairs-hd. */
+const HELD_MOVES = ['8568-3121-1'];
 
 /** see README.md#which-witness-decides-a-close-pairs-hd */
 const FOUR_WITNESS_REFUSE: string[] = [];
@@ -202,37 +203,44 @@ const FOUR_WITNESS_REFUSE: string[] = [];
  *  is silent and the rule leaves them alone. */
 const FOUR_WITNESS_SILENT: string[] = [];
 
+/** Rows whose TYC witnesses share several HDs, none of them the shipped one. */
+const FOUR_WITNESS_AMBIGUOUS: string[] = [];
+
 describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split', () => {
   let move: string[];
   let refuse: string[];
   let silent: string[];
+  let ambiguous: string[];
+  let held: string[];
 
   beforeAll(() => {
-    const iv = iv25HdSets(TYC2_HD.read());
-    const w: ClosePairWitnesses = {
-      iv25Hds: (tyc) => iv.get(tyc),
-      simbadTycHd: SIMBAD_TYC_HD.read(),
-      simbadObjectOf: objectOf(SIMBAD_SPTYPE.read().xids),
-    };
+    const w = readWitnesses();
 
     // Keyed on the TYC, not the source: a mutual swap is two rows.
     move = [];
     refuse = [];
     silent = [];
+    ambiguous = [];
+    held = [];
+    const overrides = CLASSIC_ID_OVERRIDES.read();
     for (const row of MEMBERSHIP_MANIFEST.rows(readFileSync(SPLIT_INPUTS[2], 'utf-8'))) {
       if (row.tyc === null || row.hd === null) continue;
-      const verdict = closePairHdVerdict(row, w);
-      if (verdict === 'move') move.push(row.tyc);
-      else if (verdict === 'refuse') refuse.push(row.tyc);
-      else if (verdict === 'source-silent') silent.push(row.tyc);
+      if (row.gaiaSourceId !== null && overrides.get(overrideKey(row.gaiaSourceId, 'hd')) === null) held.push(row.tyc);
+      const { kind } = closePairHdVerdict(row, w);
+      if (kind === 'move') move.push(row.tyc);
+      else if (kind === 'refuse') refuse.push(row.tyc);
+      else if (kind === 'source-silent') silent.push(row.tyc);
+      else if (kind === 'ambiguous') ambiguous.push(row.tyc);
     }
-    for (const list of [move, refuse, silent]) list.sort();
+    for (const list of [move, refuse, silent, ambiguous, held]) list.sort();
   });
 
-  it('splits the remaining contested rows three / none / none', () => {
-    expect(move).toEqual(FOUR_WITNESS_MOVE);
+  it('leaves no contested row but the held moves, and no hold the rule would not move', () => {
+    expect(move).toEqual(HELD_MOVES);
+    expect(held).toEqual(HELD_MOVES);
     expect(refuse).toEqual(FOUR_WITNESS_REFUSE);
     expect(silent).toEqual(FOUR_WITNESS_SILENT);
+    expect(ambiguous).toEqual(FOUR_WITNESS_AMBIGUOUS);
   });
 
   // see README.md#which-witness-decides-a-close-pairs-hd
@@ -242,98 +250,18 @@ describe.skipIf(!SPLIT_INPUTS.every(lfsContentReadable))('the four-witness split
   });
 });
 
-const SRC_BSC5 = AT(BSC5.file);
-const SRC_OVERRIDES = AT(CLASSIC_ID_OVERRIDES.file);
-const ASSERTED_INPUTS = [...SPLIT_INPUTS, SRC_BSC5, SRC_OVERRIDES];
-
-/** The one override that keeps the spine's value instead of asserting one:
- *  Propus, whose evidence is the override file's own header. It is a refusal,
- *  so the witnesses below do not apply to it. */
-const REFUSAL_SOURCE_ID = '3377072212924335488';
-
-/** Applying an override takes its row out of the four-witness split above:
- *  `contested` is keyed on the manifest's SHIPPED hd, and an asserted value is
- *  one both TYC witnesses already name, so the row stops being contested the
- *  moment it lands. The decisive witness — SIMBAD's object for the record's own
- *  Gaia source — would then never be weighed on it again. This suite re-derives
- *  all four on the value the file ASSERTS rather than on the cell shipped, so a
- *  re-pull that re-attributes one of the eight fails here. */
-describe.skipIf(!ASSERTED_INPUTS.every(lfsContentReadable))(
-  'the asserted move set, against its own witnesses',
-  () => {
-    let asserted: { sourceId: string; tyc: string; hd: number; hr: number | null }[];
-    let refusals: string[];
-    let ivHd: Map<string, Set<number>>;
-    let simbad: Map<string, SimbadTycHdRow>;
-    let objectOfSource: ClosePairWitnesses['simbadObjectOf'];
-    let hdOfHr: Map<number, number | null>;
-
-    beforeAll(() => {
-      ivHd = iv25HdSets(TYC2_HD.read());
-      simbad = SIMBAD_TYC_HD.read();
-      hdOfHr = new Map(
-        BSC5.read().map((r) => [r.hr, r.hd]),
-      );
-
-      const overrides = CLASSIC_ID_OVERRIDES.read();
-      const hdBySource = new Map<string, number>();
-      const hrBySource = new Map<string, number>();
-      refusals = [];
-      for (const [key, value] of overrides) {
-        const [sourceId, field] = key.split('\t');
-        if (value === null) { refusals.push(sourceId); continue; }
-        if (field === 'hd') hdBySource.set(sourceId, Number(value));
-        if (field === 'hr') hrBySource.set(sourceId, Number(value));
-      }
-
-      const tycOfSource = new Map<string, string>();
-      for (const row of MEMBERSHIP_MANIFEST.rows(readFileSync(SRC_MANIFEST, 'utf-8'))) {
-        if (row.gaiaSourceId !== null && hdBySource.has(row.gaiaSourceId)) {
-          tycOfSource.set(row.gaiaSourceId, row.tyc ?? '');
-        }
-      }
-      asserted = [...hdBySource].map(([sourceId, hd]) => ({
-        sourceId,
-        tyc: tycOfSource.get(sourceId) ?? '',
-        hd,
-        hr: hrBySource.get(sourceId) ?? null,
-      }));
-
-      objectOfSource = objectOf(SIMBAD_SPTYPE.read().xids);
-    });
-
-    it('asserts eight records and refuses one', () => {
-      expect(asserted).toHaveLength(8);
-      expect(refusals).toEqual([REFUSAL_SOURCE_ID]);
-      expect(asserted.filter((a) => a.tyc === '')).toEqual([]);
-    });
-
-    it('has both TYC witnesses naming the asserted HD for the record\'s own entry', () => {
-      for (const { tyc, hd } of asserted) {
-        expect(ivHd.get(tyc), `IV/25 for ${tyc}`).toContain(hd);
-        expect(hdNumbers(simbad.get(tyc)!), `SIMBAD for ${tyc}`).toContain(hd);
-      }
-    });
-
-    it('has the record\'s own source resolving to the component that entry names', () => {
-      for (const { sourceId, tyc } of asserted) {
-        expect(objectOfSource(sourceId), `source ${sourceId}`)
-          .toBe(simbad.get(tyc)!.simbadOid);
-      }
-    });
-
-    // The pair V/50 publishes, not two cells chosen separately: an HR moved
-    // without its HD (or onto an HD V/50 pairs with a third number) composes a
-    // pair no catalogue prints. HD 330123 is the record carrying no HR, and
-    // V/50 carries neither of its numbers — so `hr` absent is only legal where
-    // the asserted HD is absent from V/50 too.
-    it('pairs every asserted HR with its asserted HD in V/50', () => {
-      const hrOfHd = new Map<number, number>();
-      for (const [hr, hd] of hdOfHr) if (hd !== null) hrOfHd.set(hd, hr);
-      for (const { hd, hr } of asserted) {
-        if (hr === null) expect(hrOfHd.has(hd), `V/50 has an HR for HD ${hd}`).toBe(false);
-        else expect(hdOfHr.get(hr), `V/50 pairs HR ${hr}`).toBe(hd);
-      }
-    });
-  },
-);
+describe.skipIf(!isReadable(LABEL_FLIPS) || !isReadable(BSC5) || !SPLIT_INPUTS.every(lfsContentReadable))('the records the rule moves', () => {
+  it('ship an HD the TYC witnesses back, with the HR V/50 pairs with it', () => {
+    const moved = new Map(readArtifact(LABEL_FLIPS)
+      .filter((f) => f.disposition === 'close-pair' && f.field === 'hd').map((f) => [f.sourceId, Number(f.applied)]));
+    const hrOf = new Map(BSC5.read().map((r) => [r.hd, r.hr]));
+    const w = readWitnesses();
+    const shipped = [...artifactRows(MEMBERSHIP_MANIFEST)].filter((r) => r.gaiaSourceId !== null && moved.has(r.gaiaSourceId));
+    expect(shipped).toHaveLength(moved.size);
+    for (const row of shipped) {
+      expect(row.hd, row.tyc!).toBe(moved.get(row.gaiaSourceId!));
+      expect(row.hr, row.tyc!).toBe(hrOf.get(row.hd!) ?? null);
+      expect(closePairHdVerdict(row, w), row.tyc!).toEqual({ kind: 'uncontested' });
+    }
+  });
+});

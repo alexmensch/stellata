@@ -1105,8 +1105,8 @@ describe('codecs', () => {
       gliese: parseGlieseTsv(gliese, GLIESE),
       tycho2: new Map([...tables.tycho2, ['4-1-1', tycho2(9, 90)], ['4-2-1', tycho2(9)]]),
     };
-    const closePair = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
-    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePair, positional: { v70a: () => null, tycho2: () => undefined } };
+    const closePairWitnesses = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
+    const m = { ...pairLinksFrom(t), holders: shippedHolders([]), closePairWitnesses, positional: { v70a: () => null, tycho2: () => undefined } };
     const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
     const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
       .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));
