@@ -49,7 +49,7 @@ one), and atomically replaces its output TSV under `data/`.
 
 Every pnpm target below runs its script through `scripts/pipeline/record.ts`,
 which skips a pull whose `data/stamps/` record is still fresh (`--force`
-re-pulls) and rewrites the record after every run
+re-pulls it whole) and rewrites the record after every run
 ([Recording a manual step](../pipeline/README.md#recording-a-manual-step--recordts)).
 Running a script directly writes no record, so the build then stops on that
 pull. The two Edenhofer pulls are Python in `scripts/dust/`, with their own
@@ -292,6 +292,13 @@ reads them, and `parseGaiaAstrometryTsv` requires the error column;
 its consumer is the build-counts ratchet, not a filter — the cascade takes
 DR3's value whatever error it states
 (`../catalog/distance/radial-velocity/README.md`). The binaries read no rv.
+
+### A moved request asks only for its new ids
+
+`refresh:gaia-astrometry`, `refresh:gaia-gspc`, `refresh:gaia-apsis` and
+`refresh:bailer-jones` keep the rows their last run left and ask only for the
+ids added since; `--force` pulls everything and `--reask-empty` asks again for
+the ids that had no row ([Asking only for new ids](pull/README.md#asking-only-for-new-ids)).
 
 ### Resuming a long pull
 

@@ -16,7 +16,7 @@ gaia_dr3_astrometry.tsv        ~68 MB, LFS. 5p astrometry +
                                        fit used and ecl_lat (the
                                        zero-point's inputs) +
                                        radial_velocity{,_error} for every
-                                       requested source_id (389,670
+                                       requested source_id (389,795
                                        rows) — tier 1 of the direction, rv, V
                                        and ci cascades, the G evidence the
                                        overlay gate and the membership
@@ -34,15 +34,20 @@ gaia_dr3_magnitude_pull.tsv            ~220 MB, LFS. Every gaia_source row at
 gaia_dr3_nss_two_body.tsv              ~90 MB, LFS. NSS two-body orbits.
 gaia_dr3_apsis.tsv                     ~70 MB, LFS. gspphot ∪ gspspec
                                        Teff/logg/[M/H]/A0 + spectraltype_esphs,
-                                       over the deep population (1,288,721).
+                                       over the deep population (1,288,722).
 gaia_dr3_gspc.tsv                      ~31 MB, LFS. Johnson-Kron-Cousins B and
                                        V synthesised from each source's BP/RP
                                        spectrum, + fluxes, flux errors and the
-                                       per-band validated-range flag. 351,728
+                                       per-band validated-range flag. 351,747
                                        rows, pulled against the astrometry
-                                       request at 389,670 ids — the ci
+                                       request at 389,795 ids — the ci
                                        cascade's tier below the Table-5.9
                                        relation.
+gaia_dr3_{astrometry,gspc,apsis}.asked.tsv  Under 1 MB each, LFS. What each
+                                       table cannot say of the ids asked: those
+                                       with no row and, for Apsis, those asked
+                                       for by id
+                                       (/scripts/refresh/pull/README.md#asking-only-for-new-ids).
 gaia_astrometry_source_id_request.tsv     ~7.3 MB, LFS. The one astrometry
                                        source_id request — the classic-ID
                                        binding gate's candidates UNION the

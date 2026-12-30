@@ -17,6 +17,10 @@ Every file is under `data/gaia/`; output and request paths are `DATA_FILES`'
 `DR2_NEIGHBOURHOOD_REQUEST` (`../../sid/dr2-neighbourhood-source.ts`), half
 of the frozen dry-run pair.
 
+Astrometry and GSPC ask only for ids added since their last run, listing the
+ids with no row in `gaia_dr3_{astrometry,gspc}.asked.tsv`
+([Asking only for new ids](../pull/README.md#asking-only-for-new-ids)).
+
 ## Files
 
 - `gaia-request-pure.ts` — the `PullTable`s: `ASTROMETRY_COLUMNS`, the one

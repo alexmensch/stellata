@@ -24,7 +24,7 @@ export interface DeepPopulationTable {
 
 export interface DeepPopulationPull {
   readonly archive: TapArchive;
-  readonly outputs: DeclaredOutputs<'table'>;
+  readonly outputs: DeclaredOutputs<'table' | 'asked'>;
   readonly release: string;
   readonly table: DeepPopulationTable;
   /** The catalogue's source_id request. */
@@ -34,7 +34,7 @@ export interface DeepPopulationPull {
 const SOURCE_ID = 'source_id';
 
 /** The magnitude leg asks every slice of the bound; the request leg only the ids it did not return, so each source answers once. */
-export function deepPopulationPull({ archive, outputs, release, table, request }: DeepPopulationPull): PhasedPull<'table'> {
+export function deepPopulationPull({ archive, outputs, release, table, request }: DeepPopulationPull): PhasedPull<'table', 'asked'> {
   const columns: readonly [Column, ...Column[]] = [{ name: SOURCE_ID }, ...table.values];
   const joined = (c: Column): Column => ({ ...c, select: `t.${c.name}` });
   const { where, scope } = magnitudeBound('g.phot_g_mean_mag');
@@ -54,6 +54,7 @@ export function deepPopulationPull({ archive, outputs, release, table, request }
     outputs,
     release,
     phases: { magnitude, request: remainder },
+    incremental: { table: 'table', asked: 'asked', request: 'request', idColumn: SOURCE_ID, selection: 'magnitude' },
     tables: {
       table: {
         columns,

@@ -8,7 +8,7 @@ import { deepPopulationPull } from './deep-population-pure';
 import { APSIS_TABLE } from './deep-population-tables-pure';
 import { GAIA_APSIS_OUTPUTS } from './magnitude-outputs';
 
-export const apsisPull = (request: readonly bigint[]): PhasedPull<'table'> => deepPopulationPull({
+export const apsisPull = (request: readonly bigint[]): PhasedPull<'table', 'asked'> => deepPopulationPull({
   archive: GAIA, outputs: GAIA_APSIS_OUTPUTS, release: GAIA_DR3_RELEASE, table: APSIS_TABLE, request,
 });
 
