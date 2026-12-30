@@ -45,6 +45,8 @@ describe('resolvePairs', () => {
     const BA = 500000;
     const withBa = { ...castor, bySynth: { ...castor.bySynth, 'synth-07346+3153-Ba': BA } };
     expect(resolvePairs([ab, baBb], withBa)[1].rendered).toEqual({ primary: BA, secondary: BB });
+    const keyed = pair('07346+3153-Ba,Bb', { primaryGaia: '13', primaryOwnGaia: '13', secondaryGaia: '11' });
+    expect(resolvePairs([ab, keyed], { ...castor, byGaia: { ...castor.byGaia, 13: BA } })[1].rendered.primary).toBe(BA);
   });
 
   it('re-homes onto nothing when the parent slot does not resolve', () => {

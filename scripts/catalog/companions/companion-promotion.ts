@@ -747,7 +747,7 @@ export function promoteCompanions(
 
   const { promoted, slots, systemic, noLightAnchors } = walkCursors(index, state, starAt);
 
-  const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, (idx) => idx >= existingStars.length, starAt);
+  const reHomed = reHomeInnerPairs(index.groups.values(), slots, state.minted, (row) => ownRecordIdx(index, state.minted, row, rowSyntheticId(row, null)), (idx) => idx >= existingStars.length, starAt);
   const placedBy = new Map(reHomed.map(({ idx, witness }) => [idx, witness]));
   for (const { outcome } of promoted.values()) {
     if (outcome.kind === 'minted') outcome.place = placedBy.get(outcome.idx) ?? outcome.place;
@@ -778,10 +778,15 @@ export function promoteCompanions(
   };
 }
 
+/** The record that is the row's own star, held or minted. */
+function ownRecordIdx(index: SystemIndex, minted: MintedIds, row: MultiplesTsvRow, synthKey: string): number | null {
+  return index.findOwn(row)?.idx ?? minted.ownOf(row, synthKey);
+}
+
 /** Every record a row names as its own star, under its system. */
 function* systemMembers(index: SystemIndex, minted: MintedIds, rows: readonly MultiplesTsvRow[]): Iterable<SystemMember> {
   for (const { row, synthKey, system } of systemRows(rows)) {
-    const idx = index.findOwn(row)?.idx ?? minted.ownOf(row, synthKey);
+    const idx = ownRecordIdx(index, minted, row, synthKey);
     if (idx !== null) yield { system, idx };
   }
 }

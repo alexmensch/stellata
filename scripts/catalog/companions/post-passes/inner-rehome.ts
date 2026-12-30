@@ -1,7 +1,7 @@
 // Inner-pair re-home: re-place an inner pair's secondary off its true parent component. See README.md#inner-pair-re-home.
 
 import {
-  canonicalCompLetter, composeSyntheticId, parentComponentToken, rowSyntheticId, wdsRootOf,
+  canonicalCompLetter, composeSyntheticId, parentComponentToken, wdsRootOf,
 } from '../../../binaries/component-tokens-pure';
 import type { NamedStar } from '../../parse/stars-parse';
 import { resolvePosition, type PlaceWitness } from '../placement/placement';
@@ -52,12 +52,13 @@ export function reHomeInnerPairs(
   groups: Iterable<PairCursor>,
   slots: ComponentSlots,
   minted: MintedIds,
+  ownRecord: (row: MultiplesTsvRow) => number | null,
   isMint: (idx: number) => boolean,
   starAt: (idx: number) => NamedStar,
 ): ReHomed[] {
   const moved: ReHomed[] = [];
   for (const cursor of groups) {
-    if (cursor.primary === null || minted.ownOf(cursor.primary, rowSyntheticId(cursor.primary, null)) !== null) continue;
+    if (cursor.primary === null || ownRecord(cursor.primary) !== null) continue;
     const parentIdx = parentRecordIdx(cursor.primary, slots, minted);
     if (parentIdx === undefined) continue;
     const parentStar = starAt(parentIdx);

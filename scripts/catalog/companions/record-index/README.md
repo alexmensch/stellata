@@ -48,7 +48,8 @@ scripts/catalog/companions/record-index/
 
 ## The parent re-home
 
-An inner pair's primary with no record under its own synth key is forced onto
+An inner pair's primary with no record under its own synth key, or an identifier
+of its own, is forced onto
 its PARENT component's record: the
 parent pair is `assignParentRelations`' pick
 (`/scripts/binaries/pairs-pure.ts`), and the slot is whichever end of that

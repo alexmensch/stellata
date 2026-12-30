@@ -52,7 +52,7 @@ resolves onto a sibling (Castor A) and the secondary bakes there instead of
 on its true parent component (B). The pass re-runs the placement against the
 parent's resolved slot (`parentRecordIdx`) — its synth record first, then `ComponentSlots` for a
 parent that kept its own Gaia row — by the orbit or the measured sep+PA, and gives the secondary the parent's velocity.
-A primary with a mint of its own
+A primary with a record of its own
 stands for no parent, so its secondary stays off it (θ¹ Ori Bb and Bd). Only a mint moves: a held
 record keeps the place and motion the catalogue measured (σ Ori D). Position only: naming already resolved, and A_V across the sub-arcsec offset
 is below the dust grid's resolution. This makes the baked placement match the
