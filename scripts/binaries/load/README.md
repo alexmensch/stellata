@@ -307,8 +307,8 @@ SIMBAD WDS xid for the system — and aligns a matching blank-components
 ORB6 row to `AB` so the strict `(wds_id, components)` orbit lookup
 reaches the rescued pair. The far larger position-anchored population
 (primary merely position-matches a catalog star — mostly wide optical
-doubles surviving only on the Stage 5 mag-gap backstop) is deferred to
-the full blank→AB ingest (`stellata-dch.83.9`). Rows already consumed as
+doubles surviving only on the Stage 5 mag-gap backstop) is left out
+([Blank-components tail](/docs/science-multiple-star-pipeline.md#blank-components-tail--full-ingest-deliberately-cut)). Rows already consumed as
 ORB6-orphan donors are skipped; and because the implied `AB` pair is
 identified by `wds_id` alone (`dedupWdsPairRows` keys on discoverer
 and runs upstream, so it can't collapse two of them), at most one `AB`
