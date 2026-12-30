@@ -194,8 +194,11 @@ included, and an unverified one stays caught.
 
 - `pnpm run <pull> --force` asks for everything.
 - `pnpm run <pull> --reask-empty` keeps every row and asks again only for the
-  ids that had none, for a mirror suspected of leaving rows out: nothing else
-  asks for those again.
+  ids that had none, for a mirror suspected of leaving rows out. A row missing
+  from a selection leg is on no list, so only `--force` finds it.
+
+Either flag still replays [the checkpoint](#the-checkpoint) a failed run left.
+Delete it first where the mirror is the suspect.
 
 ## The checkpoint
 

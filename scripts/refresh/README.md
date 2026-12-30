@@ -297,8 +297,8 @@ DR3's value whatever error it states
 
 `refresh:gaia-astrometry`, `refresh:gaia-gspc`, `refresh:gaia-apsis` and
 `refresh:bailer-jones` keep the rows their last run left and ask only for the
-ids added since; `--force` pulls everything and `--reask-empty` asks again for
-the ids that had no row ([Asking only for new ids](pull/README.md#asking-only-for-new-ids)).
+ids added since. What `--force` and `--reask-empty` ask for:
+[Asking only for new ids](pull/README.md#asking-only-for-new-ids).
 
 ### Resuming a long pull
 
