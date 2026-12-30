@@ -2,7 +2,7 @@
 
 import { TYC2_HD } from '../../catalog/classic-ids/tyc2-hd-source';
 import { MEMBERSHIP_MANIFEST } from '../../catalog/membership/membership-manifest-tsv';
-import { pairRuleTycs } from '../../catalog/membership/merge-derivation/merge-derivation-pure';
+import { pairRuleTycs } from '../../catalog/membership/merge-derivation/pair-rule/pair-rule-pure';
 import { TYCHO2 } from '../../catalog/tycho2-source';
 import { artifactRows } from '../../util/sources/source';
 import { parseTyc, tycho2Request, type Tyc, type Tycho2Inputs, type Tycho2PullInputs } from './tycho2-pure';

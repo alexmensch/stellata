@@ -151,9 +151,9 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353374);
-      expect(counts.answered).toBe(331772);
-      expect(counts.silent).toBe(21602);
+      expect(counts.bothCells).toBe(353375);
+      expect(counts.answered).toBe(331774);
+      expect(counts.silent).toBe(21601);
     });
 
     it('finds 200 dissents, every one on an internally consistent IV/25 entry', () => {

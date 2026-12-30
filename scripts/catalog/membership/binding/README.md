@@ -361,7 +361,7 @@ the HIP and SIMBAD's letters deciding, or none where the record is the system
 Gaia resolves), `shared_source` (one source two records
 reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
-([Disposing a queued pair](../merge-derivation/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
+([Disposing a queued pair](../merge-derivation/pair-rule/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
 9 keep the derived id, 40 another and 4 none. The nine
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP

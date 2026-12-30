@@ -17,8 +17,8 @@ export interface Tyc2HdRow {
   hd: number;
   nHd: number;
   nTyc: number;
-  /** The file the row is read off: IV/25, or the curated corrections for an entry IV/25 leaves out. */
-  statedBy: 'iv25' | 'hd_extension';
+  /** see crossed-hd/README.md#a-number-on-the-wrong-entry */
+  statedBy: 'iv25' | 'hd_extension' | 'hd_rekeyed';
 }
 
 /** What a row's key is built from. */

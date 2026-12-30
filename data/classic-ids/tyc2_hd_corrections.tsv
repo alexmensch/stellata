@@ -1,4 +1,4 @@
-tyc	hd	authority	printed
+tyc	hd	printed_on	authority	printed
 # The HD a Tycho-2 entry of a resolved pair carries, where IV/25 or SIMBAD's
 # TYC -> HD pull gives it the other entry's. Every reader of either catalogue
 # sees it corrected: IV/25 through TYC2_HD, SIMBAD through SIMBAD_TYC_HD.
@@ -11,8 +11,14 @@ tyc	hd	authority	printed
 # HD V/50 pairs with the HR the IAU WGSN gives that HIP; its partner carries
 # the other). The loaders hard-fail on a set that is not a permutation of
 # the HDs a catalogue printed: a correction exchanges numbers between that
-# catalogue's own rows, so no HD is minted or lost. `hd_extension` alone adds:
-# an entry and an HD IV/25 prints nowhere, by the HD extension's own position
+# catalogue's own rows, so no HD is minted or lost. `printed_on` names the entry
+# IV/25 prints the number on where the pair has one HD between them: the number
+# leaves it for `tyc`, and it carries none. There the authorities test `tyc`
+# against `printed_on`: `hd_magnitude` (the brighter, and nearer the printed V),
+# `hd_spectral_type` (the colour nearer the type) and `hd_combined_light` (the
+# printed V is nearer the pair's combined light than either star's, so the number
+# is the pair's and stays on WDS's primary). `hd_extension` without a
+# `printed_on` adds an entry and an HD IV/25 prints nowhere, by the HD extension's own position
 # for the number, SIMBAD naming the same HD for the entry. `#` in the first column
 # comments a line; the header stays the first line.
 #
@@ -33,8 +39,7 @@ tyc	hd	authority	printed
 #   with HD 11502 and HR 545 with HD 11503: SIMBAD is the crossed catalogue.
 #
 #   HD 48766 / 48767, pi Aql (HD 187259 / 187260), HD 224635 / 224636. IV/25
-#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins
-#   (stellata-hooj.17.11.5.4, owner 2026-12-09):
+#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins:
 #   wherever the two stars' brightness differs measurably, V/50's magnitude
 #   and ADS letter put the HD on SIMBAD's entry (HD 224635 on the brighter
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
@@ -52,30 +57,51 @@ tyc	hd	authority	printed
 #   (0.45"/yr) puts it 6" from the first in 1895.5 and within 1" of the second
 #   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
 #
+#   The fifteen `printed_on` rows (HD catalogue III/135A from GAVO's copy, HD
+#   318327 from HEASARC's hdec, all read 2026-12-30).
+#   Each pair is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
+#   catalogue types Nb. HD 318327's charts give it components A and B, 7381-585-1
+#   and 7381-559-1: the number is the primary's.
+#
 # The class, and the coded rule that would replace this file:
 # /scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers.
-7167-716-1	83232	simbad	
-7167-1508-1	83231	simbad	
-9191-1378-1	62154	simbad	
-9191-1378-2	62153	simbad	
-1209-1833-1	11503	bsc5_wgsn	
-1209-1835-1	11502	bsc5_wgsn	
-3770-2146-1	48766	simbad	
-3770-2146-2	48767	simbad	
-1066-3553-1	187260	simbad	
-1066-3553-2	187259	simbad	
-2772-917-1	224636	simbad	
-2772-1532-1	224635	simbad	
-2201-2078-1	206826	hd_magnitude	4.73
-2201-2078-2	206827	hd_magnitude	6.08
-8466-1343-1	4083	hd_magnitude	8.1
-8466-1344-1	4082	hd_magnitude	8.5
-3122-3439-1	173607	hd_magnitude	5.14
-3122-3439-2	173608	hd_magnitude	5.37
-5321-2146-1	30020	v50_colour	0.39
-5321-2147-1	30021	v50_colour	0.92
-1567-2517-1	166479	hd_spectral_type	F2
-1567-2517-2	166480	hd_spectral_type	A0
-4885-486-1	82072	hd_spectral_type	F5
-4885-486-2	82073	hd_spectral_type	A3
-2097-1133-1	336196	hd_extension	276.2714 24.6459 1895.5
+7167-716-1	83232		simbad	
+7167-1508-1	83231		simbad	
+9191-1378-1	62154		simbad	
+9191-1378-2	62153		simbad	
+1209-1833-1	11503		bsc5_wgsn	
+1209-1835-1	11502		bsc5_wgsn	
+3770-2146-1	48766		simbad	
+3770-2146-2	48767		simbad	
+1066-3553-1	187260		simbad	
+1066-3553-2	187259		simbad	
+2772-917-1	224636		simbad	
+2772-1532-1	224635		simbad	
+2201-2078-1	206826		hd_magnitude	4.73
+2201-2078-2	206827		hd_magnitude	6.08
+8466-1343-1	4083		hd_magnitude	8.1
+8466-1344-1	4082		hd_magnitude	8.5
+3122-3439-1	173607		hd_magnitude	5.14
+3122-3439-2	173608		hd_magnitude	5.37
+5321-2146-1	30020		v50_colour	0.39
+5321-2147-1	30021		v50_colour	0.92
+1567-2517-1	166479		hd_spectral_type	F2
+1567-2517-2	166480		hd_spectral_type	A0
+4885-486-1	82072		hd_spectral_type	F5
+4885-486-2	82073		hd_spectral_type	A3
+2097-1133-1	336196		hd_extension	276.2714 24.6459 1895.5
+1886-480-1	44328	1886-1962-1	hd_magnitude	8.4
+2144-1673-1	188060	2144-1283-1	hd_magnitude	7.41
+2577-1756-1	139691	2577-1755-1	hd_magnitude	6.96
+4142-1235-1	82285	4142-1236-1	hd_combined_light	7.37
+5522-1685-1	105590	5522-1688-1	hd_magnitude	6.78
+6408-1255-1	223621	6408-1357-1	hd_magnitude	8.23
+7005-1776-1	9918	7005-1911-1	hd_spectral_type	A0
+7098-2544-1	53404	7098-155-1	hd_magnitude	8.6
+7449-1417-1	191756	7449-1416-1	hd_magnitude	10.0
+8141-2106-1	60575	8141-2668-1	hd_magnitude	8.5
+823-1350-1	82159	823-1352-1	hd_combined_light	7.7
+8335-163-1	153507	8335-3531-1	hd_magnitude	8.6
+8730-627-1	153432	8730-1145-1	hd_spectral_type	Nb
+8961-2282-1	93796	8961-2172-1	hd_magnitude	8.9
+7381-585-1	318327	7381-559-1	hd_extension	266.5553 -32.0961 1914.59
