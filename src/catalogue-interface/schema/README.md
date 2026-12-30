@@ -269,7 +269,9 @@ before the row exists, by the catalogue's evidence rules, and is lineage.
 
 **Each constellation-relative row carries its own constellation**, so a
 Flamsteed number named for another constellation than the star's Bayer letter
-(16 Lyn, also ψ¹⁰ Aur) is an ordinary `flamsteed` row. The wire's single `dc`
+(16 Lyn, also ψ¹⁰ Aur) is an ordinary `flamsteed` row. One whose
+constellation no source states fails the build (stellata-hhaw.62.10), never
+taking the one the star lies in. The wire's single `dc`
 and the alias it forces are the exporter's.
 
 **`source` values**: `i239`, `iv25`, `v50`, `cns5`, `v70a`, `iv27a`,
