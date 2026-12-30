@@ -3,6 +3,7 @@
     "data/gaia/gaia_astrometry_source_id_request.tsv": "694046e66e26fb7828a8e0614d7df6c4d7aaf697"
   },
   "outputs": {
+    "data/gaia/gaia_dr3_apsis.asked.tsv": "0ae5e147f7592fb7c5d41a4983bd296269188d49",
     "data/gaia/gaia_dr3_apsis.tsv": "9f6fdcef69d39dc9c0cda1fdc182f80c8b667af2"
   },
   "query": "f99b5ece7facfac74cc90bed14c8919866e7b140",
