@@ -39,8 +39,7 @@ tyc	hd	printed_on	authority	printed
 #   with HD 11502 and HR 545 with HD 11503: SIMBAD is the crossed catalogue.
 #
 #   HD 48766 / 48767, pi Aql (HD 187259 / 187260), HD 224635 / 224636. IV/25
-#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins
-#   (stellata-hooj.17.11.5.4, owner 2026-12-09):
+#   and SIMBAD swap each pair's HDs, and SIMBAD's lettering wins:
 #   wherever the two stars' brightness differs measurably, V/50's magnitude
 #   and ADS letter put the HD on SIMBAD's entry (HD 224635 on the brighter
 #   2772-1532-1; HD 187259, the only one V/50 lists alone, on the brighter
@@ -59,7 +58,7 @@ tyc	hd	printed_on	authority	printed
 #   in 1980. I/239 prints HD 336187 for the HIP, which is 2110-1815-1, 12' away.
 #
 #   The fifteen `printed_on` rows (HD catalogue III/135A from GAVO's copy, HD
-#   318327 from HEASARC's hdec, all read 2026-12-30; stellata-hooj.17.11.3.6).
+#   318327 from HEASARC's hdec, all read 2026-12-30).
 #   Each pair is two HIPs sharing one HD. HD 153432 is T Ara, a carbon star the
 #   catalogue types Nb. HD 318327's charts give it components A and B, 7381-585-1
 #   and 7381-559-1: the number is the primary's.
