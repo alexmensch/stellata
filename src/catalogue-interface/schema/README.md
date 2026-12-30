@@ -278,7 +278,7 @@ and the alias it forces are the exporter's.
 `tycho2`, `gaia-dr3`, `gcvs`, `wds`, `wgsn`, `simbad`; the curated tables
 `eponyms`, `name-drops` and `name-overrides`; `sid-registry` for a key the
 registry mints (`synth`, `sol`, `lg`, `cloud`, `shell`); `curated` for Sol's
-name. A cloud's or galaxy's `name` and `aliases` are `printed_name` and
+name, an `eponym` row. A cloud's or galaxy's `name` and `aliases` are `printed_name` and
 `alias` rows under its own `source` value. A curated override
 ([Curation seam](/docs/star-naming.md#7-curation-seam)) is an `iau_name` row
 under `name-overrides`, the source the composer's override tier reads.
