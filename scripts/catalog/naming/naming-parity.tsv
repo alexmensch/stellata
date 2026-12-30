@@ -113,9 +113,8 @@ gaia:176204228775021696	HIP 20573	V590 Per B	yes
 gaia:1762987489783462784	HIP 102490 B	OR Del B	no
 gaia:1763000413344449792	Gam-2 Del A	γ² Del	no
 gaia:1763000482062205056	Gam-2 Del B	γ¹ Del	no
-gaia:1801210503990080896	Mu-1 Cyg B	μ¹ Cyg	no
-gaia:1801210568415251072	μ¹ Cyg	μ² Cyg	no
-gaia:1801211053747997568	HIP 107326	μ² Cyg Da	yes
+gaia:1801210503990080896	Mu-1 Cyg B	μ² Cyg	no
+gaia:1801211053747997568	HIP 107326	μ¹ Cyg Da	yes
 gaia:1804059815365900288	HIP 100506 D	HD 193967 D	no
 gaia:1809456596391861248	HIP 99316 B	NSV 25021 B	no
 gaia:1824681293384501632	Zet Sge C	ζ Sge C	yes
@@ -3529,7 +3528,7 @@ synth:synth-21432+3801-B	HIP 107242 B		absent
 synth:synth-21435+2721-B	HIP 107294 B		no
 synth:synth-21435+2721-C	HIP 107294 C		no
 synth:synth-21435+2721-G	HIP 107294 G		no
-synth:synth-21441+2845-Db	Mu-1 Cyg Db	μ² Cyg Db	no
+synth:synth-21441+2845-Db	Mu-1 Cyg Db	μ¹ Cyg Db	no
 synth:synth-21445+1446-B	HIP 107350 B	HN Peg B	no
 synth:synth-21446+2539-B	Kap Peg B	κ Peg B	yes
 synth:synth-21446+2539-Bb	Kap Peg Bb	κ Peg Bb	yes

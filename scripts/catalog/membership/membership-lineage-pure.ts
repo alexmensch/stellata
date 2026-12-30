@@ -573,10 +573,12 @@ const MERGE_BRANCHES: readonly {
     {
       branch: differsDisposedBranch(l, 'issuer_record'), of: 'differs' as const, ledger: null,
       description: `${differsPrefix(l)}, no rule settles the cell, and a disposition cites the issuing catalogue's own record of the shipped value's star: the shipped value stands.`,
+      params: { cells: enumParam([l.to]), derived: textParam(), evidence: textParam() },
     },
     {
       branch: differsDisposedBranch(l, 'undecided'), of: 'differs' as const, ledger: 'differs' as const,
       description: `${differsPrefix(l)}, no rule settles the cell, and a disposition records that no measurement does either: the shipped value stands until one does.`,
+      params: { cells: enumParam([l.to]), derived: textParam(), evidence: textParam() },
     },
   ]),
   ...DIFFERS_LINKS.flatMap((l) => (DIFFERS_SETTLEMENTS_BY_CELL[l.to] as readonly DiffersSettlement[]).map((s) => ({
