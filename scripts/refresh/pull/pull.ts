@@ -1,14 +1,16 @@
 // A TypeScript pull: its queries asked through one TAP backend with a resume cache, its tables gated and written all or none. See README.md.
 
+import { readFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
-import { reportService } from '../../util/answered-by';
+import { grantedReuse, reportService, type Reuse } from '../../util/answered-by';
 import { emitArtifacts, type Check, type DeclaredOutputs, type Projection, type PullDescription } from '../../util/emit-artifacts';
 import { checkpoint } from './checkpoint';
 import {
   cellReader, checkedRows, formatTsv, projection, sortRows, storedColumns, type Column, type Row, type SortKey,
 } from './columns-pure';
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
+import { askedText, readHeld, withoutEmpty, type HeldRows } from './held-pure';
 import { sliceConditions, type SliceEdges } from './slices-pure';
 import {
   mirrorForms, parseRetryAfter, readCsv, spreadWait, tapClient, type ArchiveQuery, type AsuQuery, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
@@ -64,11 +66,14 @@ export interface PullTable extends WrittenTable {
   readonly scope: Scope;
 }
 
-export interface Pull<K extends string> {
+/** `A` names the output listing asked ids (README.md#asking-only-for-new-ids), for a pull that has one. */
+export interface Pull<K extends string, A extends string = never> {
   readonly archive: TapArchive;
-  readonly outputs: DeclaredOutputs<K>;
+  readonly outputs: DeclaredOutputs<K | A>;
   readonly tables: Readonly<Record<K, PullTable>>;
   readonly release?: string;
+  /** A request-scoped table asked only for ids its last run did not. */
+  readonly incremental?: { readonly table: K; readonly asked: A };
 }
 
 /** A phase's ids come at run time, from earlier answers; a whole-table or sliced phase states the most rows it may return, all queries together. */
@@ -94,10 +99,22 @@ export interface PhasedResult<K extends string> {
   readonly checks: readonly Check[];
 }
 
+/** What a pull keeps between runs (README.md#asking-only-for-new-ids): each phase is named by its key in `phases`. */
+export interface Incremental<K extends string, A extends string> {
+  readonly table: K;
+  readonly asked: A;
+  /** The request-scoped phase, its ids bare integers. */
+  readonly request: string;
+  /** The declared column that answers with the request id. */
+  readonly idColumn: string;
+  /** The phase whose rows no id asks for, where `table` holds one's. */
+  readonly selection?: string;
+}
+
 /** A pull whose later queries depend on earlier answers. It may ask only the phases it declares, so its describe states every query it can send. */
-export interface PhasedPull<K extends string> {
+export interface PhasedPull<K extends string, A extends string = never> {
   readonly archive: TapArchive;
-  readonly outputs: DeclaredOutputs<K>;
+  readonly outputs: DeclaredOutputs<K | A>;
   readonly phases: Readonly<Record<string, Phase>>;
   readonly tables: Readonly<Record<K, WrittenTable>>;
   readonly release?: string;
@@ -105,6 +122,7 @@ export interface PhasedPull<K extends string> {
   readonly request?: Projection;
   /** What decides the bytes besides the queries and formats (a seed, a draw's targets), so a change to it stales the record. */
   readonly parameters?: object;
+  readonly incremental?: Incremental<K, A>;
   run(ask: Ask, log: (line: string) => void): Promise<PhasedResult<K>>;
 }
 
@@ -235,12 +253,12 @@ const archiveDescription = (archive: TapArchive, release: string | undefined): P
   ...(release === undefined ? {} : { release }),
 });
 
-export function describePull<K extends string>(pull: Pull<K>): PullDescription {
+export function describePull<K extends string, A extends string = never>(pull: Pull<K, A>): PullDescription {
   const queries = Object.fromEntries(keysOf(pull.tables).map((k) => [k, tableDescription(pull.tables[k], pull.archive)]));
   return { query: JSON.stringify(queries), ...archiveDescription(pull.archive, pull.release) };
 }
 
-export function describePhasedPull<K extends string>(pull: PhasedPull<K>): PullDescription & Partial<Projection> {
+export function describePhasedPull<K extends string, A extends string = never>(pull: PhasedPull<K, A>): PullDescription & Partial<Projection> {
   const phases = Object.fromEntries(Object.entries(pull.phases).map(([name, p]) => [name, phaseDescription(p, pull.archive)]));
   const tables = Object.fromEntries(keysOf(pull.tables).map((k) => [k, { formats: formatsOf(pull.tables[k]), sortBy: pull.tables[k].sortBy }]));
   const query = { phases, tables, ...(pull.parameters === undefined ? {} : { parameters: pull.parameters }) };
@@ -283,16 +301,22 @@ function assertPhasesFit(phases: Readonly<Record<string, Phase>>, quote: TapArch
   }
 }
 
-export function assertTablesFit<K extends string>(pull: Pull<K>): void {
+export function assertTablesFit<K extends string, A extends string = never>(pull: Pull<K, A>): void {
   assertPhasesFit(phased(pull).phases, pull.archive.quote);
 }
 
+function requestIdColumn({ scope }: PullTable, table: string): string {
+  if (scope.kind !== 'request') throw new Error(`${table}: only a request-scoped table can be asked for new ids alone`);
+  return scope.idColumn;
+}
+
 /** The static pull as phases: one per table, each asked once with its own ids, its coverage computed over them. */
-function phased<K extends string>(pull: Pull<K>): PhasedPull<K> {
+function phased<K extends string, A extends string>({ incremental, ...pull }: Pull<K, A>): PhasedPull<K, A> {
   const phases = Object.fromEntries(keysOf(pull.tables).map((k) => [k, phaseOf(pull.tables[k])])) as Record<K, Phase>;
   return {
     ...pull,
     phases,
+    ...(incremental && { incremental: { ...incremental, request: incremental.table, idColumn: requestIdColumn(pull.tables[incremental.table], incremental.table) } }),
     async run(ask) {
       const rows = {} as Record<K, Row[]>;
       const checks: Check[] = [];
@@ -308,7 +332,9 @@ function phased<K extends string>(pull: Pull<K>): PhasedPull<K> {
   };
 }
 
-export const runPull = <K extends string>(pull: Pull<K>, deps: TapClientDeps = LIVE): Promise<void> => runPhasedPull(phased(pull), deps);
+export const runPull = <K extends string, A extends string = never>(
+  pull: Pull<K, A>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
+): Promise<void> => runPhasedPull(phased(pull), deps, reuse);
 
 /** Which mirror answered, in the archive's terms: its first mirror, or the fallbacks it was unreachable for; `answered` in first-answer order. */
 export function answeredLine(archive: TapArchive, answered: readonly string[]): string {
@@ -322,8 +348,27 @@ export function answeredLine(archive: TapArchive, answered: readonly string[]): 
     : `${primary.name} unreachable, answered by ${mirrors}`;
 }
 
+/** The last run's rows, or null where every id is to be asked. */
+function rowsOnDisk<K extends string, A extends string>({ incremental, outputs: { files }, tables }: PhasedPull<K, A>, reuse: Reuse | null): HeldRows | null {
+  if (incremental === undefined) {
+    if (reuse?.reaskEmpty) throw new Error('this pull keeps no list of the ids that had no row: re-run it whole with --force');
+    return null;
+  }
+  if (reuse === null) return null;
+  const { table, asked, idColumn, selection } = incremental;
+  const held = readHeld({
+    table: { file: files[table], columns: tables[table].columns, text: readFileSync(files[table], 'utf8') },
+    asked: { file: files[asked], text: readFileSync(files[asked], 'utf8') },
+    idColumn,
+    hasSelection: selection !== undefined,
+  });
+  return reuse.reaskEmpty ? withoutEmpty(held) : held;
+}
+
 /** The resume cache sits beside the first output and goes only once every output has landed. */
-export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps: TapClientDeps = LIVE): Promise<void> {
+export async function runPhasedPull<K extends string, A extends string = never>(
+  pull: PhasedPull<K, A>, deps: TapClientDeps = LIVE, reuse: Reuse | null = grantedReuse(),
+): Promise<void> {
   assertPhasesFit(pull.phases, pull.archive.quote);
   assertAsuForms(pull.archive, pull.phases);
   const named = new Map(Object.entries(pull.phases).map(([name, phase]) => [phase, name]));
@@ -336,9 +381,12 @@ export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps:
   };
   const client = tapClient(pull.archive, { ...deps, report });
 
-  const ask: Ask = async (phase, ids) => {
-    const name = named.get(phase);
-    if (name === undefined) throw new Error('a phase the pull does not declare cannot be asked: its describe would not state it');
+  const { incremental } = pull;
+  const held = rowsOnDisk(pull, reuse);
+  if (held !== null) for (const service of reuse?.services ?? []) deps.report(service);
+  const answeredIds = new Map<string, Row[]>();
+
+  const askArchive = async (name: string, phase: Phase, ids?: readonly string[]): Promise<Row[]> => {
     const limit = phaseLimit(phase);
     const queries = archiveQueries(phase, ids, pull.archive.quote);
     const rows: Row[] = [];
@@ -365,8 +413,35 @@ export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps:
     return rows;
   };
 
+  /** The held rows of `ids`, and the archive's for the ids it was never asked. */
+  const askNew = async (name: string, phase: Phase, idColumn: string, requested: readonly string[]): Promise<Row[]> => {
+    const ids = [...new Set(requested)];
+    const unasked = ids.filter((id) => !held?.answered.has(id));
+    if (held !== null) deps.log(`  ${name}: ${ids.length - unasked.length} ids held from the last run, asking for ${unasked.length}`);
+    const cellOf = cellReader(phase.columns, name);
+    for (const id of ids) answeredIds.set(id, [...held?.answered.get(id) ?? []]);
+    for (const row of await askArchive(name, phase, unasked)) {
+      const id = cellOf(row)(idColumn) ?? '';
+      const rows = answeredIds.get(id);
+      if (rows === undefined) throw new Error(`${name}: the archive answered ${idColumn}="${id}", which was not asked`);
+      rows.push(row);
+    }
+    return ids.flatMap((id) => answeredIds.get(id) ?? []);
+  };
+
+  const ask: Ask = async (phase, ids) => {
+    const name = named.get(phase);
+    if (name === undefined) throw new Error('a phase the pull does not declare cannot be asked: its describe would not state it');
+    if (name === incremental?.request && ids !== undefined) return askNew(name, phase, incremental.idColumn, ids);
+    if (name === incremental?.selection && held !== null) {
+      deps.log(`  ${name}: ${held.selected.length} rows held from the last run`);
+      return [...held.selected];
+    }
+    return askArchive(name, phase, ids);
+  };
+
   const result = await pull.run(ask, deps.log);
-  const files = {} as Record<K, string>;
+  const files = {} as Record<K | A, string>;
   const checks: Check[] = [...result.checks];
   for (const key of keys) {
     const table = pull.tables[key];
@@ -374,7 +449,11 @@ export async function runPhasedPull<K extends string>(pull: PhasedPull<K>, deps:
     checks.push(bandCheck(key, rows.length, table.band), spotRowCheck(key, rows.map(cellReader(table.columns, key)), table.spotRows));
     files[key] = formatTsv(pull.outputs.files[key], table.columns, sortRows(table.columns, rows, table.sortBy, key));
   }
-  emitArtifacts({ outputs: pull.outputs, files, checks });
+  if (incremental !== undefined) {
+    const { asked, idColumn, selection } = incremental;
+    files[asked] = askedText(pull.outputs.files[asked], idColumn, answeredIds, selection !== undefined);
+  }
+  emitArtifacts<K | A>({ outputs: pull.outputs, files, checks });
   cache.clear();
-  deps.log(answeredLine(pull.archive, answered));
+  deps.log(answered.length === 0 && held !== null ? 'no archive asked: every row held from the last run' : answeredLine(pull.archive, answered));
 }

@@ -76,7 +76,7 @@ export function oversizedSlices<T extends SliceKey>(
   };
 }
 
-/** A written table's recorded reply against its committed `file`, as cases of the enclosing `describe`: its lines, its spot rows, its order. */
+/** A written table's recorded reply against its committed `file`, as cases of the enclosing `describe`: its lines, its spot rows, and its own rows re-written, as an incremental pull does. */
 export function recordedTableCases(name: string, file: string, table: WrittenTable, reply: readonly string[] | RecordedAsu): void {
   const readable = lfsContentReadable(join(REPO_ROOT, file));
 
@@ -89,8 +89,8 @@ export function recordedTableCases(name: string, file: string, table: WrittenTab
     expect(spotRowCheck(name, rows.map(cellReader(table.columns, name)), table.spotRows).kind).toBe('pass');
   });
 
-  it.skipIf(!readable)('orders the committed table by its sort key, as a pull writes it', () => {
-    const { lines, rows } = committedRows(file);
-    expect(sortRows(table.columns, rows, table.sortBy, name).map((row) => row.map((c) => c ?? '').join('\t'))).toEqual(lines);
+  it.skipIf(!readable)('writes the committed table\'s own rows back byte for byte, in its sort key\'s order', () => {
+    const { rows } = committedRows(file);
+    expect(formatTsv(file, table.columns, sortRows(table.columns, rows, table.sortBy, name)) === committedText(file)).toBe(true);
   });
 }

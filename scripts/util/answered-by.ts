@@ -1,8 +1,22 @@
-// Which network services answered a TypeScript pull, handed back to record.ts through a file. See README.md (answered-by.ts entry).
+// What passes between record.ts and a TypeScript pull: the services that answered it, and the last run's answers it may keep. See README.md (answered-by.ts entry).
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 export const ANSWERED_BY_ENV = 'PIPELINE_ANSWERED_BY';
+export const REUSE_ENV = 'PIPELINE_REUSE';
+
+/** The outputs on disk are the last run's, to the same query. */
+export interface Reuse {
+  /** Every service behind a row of them. */
+  readonly services: readonly string[];
+  /** Ask again for the ids that had no row. */
+  readonly reaskEmpty: boolean;
+}
+
+export const reuseEnv = (reuse: Reuse | null): NodeJS.ProcessEnv => ({ [REUSE_ENV]: JSON.stringify(reuse) });
+
+/** Null outside `record.ts`, and wherever it finds the last run's answers unfit to keep: ask for everything. */
+export const grantedReuse = (): Reuse | null => JSON.parse(process.env[REUSE_ENV] ?? 'null') as Reuse | null;
 
 export function readAnsweredBy(file: string): string[] {
   if (!existsSync(file)) return [];

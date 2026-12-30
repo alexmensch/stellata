@@ -332,7 +332,10 @@ same thing — single-use helpers stay with their consumer.
   `build_stamp.report_service`: appends `name`, once, to the file
   `ANSWERED_BY_ENV` names, which `../pipeline/record-step.ts` creates for a
   TypeScript manual step and copies into its record as `answeredBy`. Outside
-  `record.ts` it records nothing. Its callers: the refresh pulls' TAP client
+  `record.ts` it records nothing. `grantedReuse()` reads what `record-step.ts`
+  hands back through `REUSE_ENV`: the last run's services, where a pull may
+  keep its rows ([Asking only for new
+  ids](../refresh/pull/README.md#asking-only-for-new-ids)). Its callers: the refresh pulls' TAP client
   (`../refresh/pull/`) and `fetchHorizonsText`, so both Horizons fetchers
   record `HORIZONS_SERVICE`.
 - `heap-budget/` — the CI heap budget a heavy build step runs capped at,

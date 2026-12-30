@@ -22,6 +22,8 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 - `slices-pure.ts` (+ test) — the sliced scope's key ranges: their ADQL
   conditions, per-slice counts, and cutting edges from a table.
 - `fits/` — a FITS reply read as text cells. Own README.
+- `held-pure.ts` (+ test) — the last run's rows and asked ids, written and read
+  back ([Asking only for new ids](#asking-only-for-new-ids)).
 - `checkpoint.ts` — the resume cache.
 - `recorded-reply.ts` — for a pull's own tests: a reply recorded from the
   archive, CSV lines or an ASU mirror's TSV and FITS pair read through
@@ -153,6 +155,43 @@ slices (`sliceCounts`) and fails, printing the re-cut edges, when one outgrows
 `sliceRows`. Whether a mirror can serve a slice is the TAP backend's
 per-mirror check below: `sliceRows × LIMIT_HEADROOM + 1` must fit its hard
 limit, so a pull sized for ESA's 50,000 keeps `sliceRows` at most 24,999.
+
+## Asking only for new ids
+
+A Gaia data release is fixed, so a row fetched once does not change. A pull
+that declares `incremental` asks the archive only for the ids its last run did
+not, and writes the bytes a full pull would. Astrometry, GSPC, Apsis and
+Bailer-Jones declare it. A SIMBAD pull may not: its content changes under a
+fixed id.
+
+**The pull's `asked` output lists what the table cannot say itself**: each id
+asked that has no row (`none`) and, where the table also holds rows no id asked
+for (a deep-population pull's magnitude leg, `selection`), each id that has one
+(`row`). Every other row answered an id. So the two files tell an id with no row
+from one never asked, and a removed id's row from a selected one. The file is a
+function of the request and the table alone, so a full pull writes the same one,
+and it is hashed in the record like any output.
+
+`ask` is where the reuse happens: the selection phase answers with its held
+rows, and the request phase with the held rows of the ids still requested plus
+the archive's for the rest. `run`, the sort and every gate see the whole table
+and cannot tell which rows were held. A held cell is the written, rounded text;
+writing it again gives the same text, which `recordedTableCases` holds over each
+committed table.
+
+**`record.ts` decides whether the last run may be reused** (`reusableServices`,
+`../../pipeline/freshness.ts`), and grants it through `../../util/answered-by.ts`.
+It does only where the record's query hash, release and output hashes all still
+hold, every service it names is still a mirror, and it names one. So a changed
+column, `WHERE`, rounding, order, release or table name asks for everything, as
+does a script run directly. The pull reports the record's services as it reuses
+their rows, so `answeredBy` names every mirror behind the file, held rows
+included, and an unverified one stays caught.
+
+- `pnpm run <pull> --force` asks for everything.
+- `pnpm run <pull> --reask-empty` keeps every row and asks again only for the
+  ids that had none, for a mirror suspected of leaving rows out: nothing else
+  asks for those again.
 
 ## The checkpoint
 
