@@ -259,7 +259,8 @@ one step:
    comparison until it has an exporter. The same holds for count snapshots, ledger views and the
    run-to-run diff.
 3. With every artefact matching, one change points the viewer's build at
-   the exporters. Its revert restores the old path.
+   the exporters. Its revert restores the old path until the composer leaves
+   the generator, directly before step 4; from then on both are reverted.
 4. The old path is deleted, the surviving wire layouts move into the
    viewer, and the boundary test holds the viewer to the interface and
    astro-core alone.
