@@ -424,7 +424,7 @@ Each choice has one owner:
 | Choice | Owner | Rule |
 |---|---|---|
 | which object a designation belongs to, and which one Bayer, Flamsteed and Gould designation is the object's own | the catalogue, with lineage | the evidence rules of [§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it), the label merge, and [the record-side join](/scripts/catalog/naming/README.md#the-record-side-join) |
-| which of an object's several approved names, HD numbers or HR numbers is preferred | the composer | approved names: the shortest; HD and HR: the lowest number |
+| which of an object's several approved names, HD numbers or HR numbers is preferred | the composer | approved names: the shortest, ties by code-unit order; HD and HR: the lowest number |
 | which namespace displays, and the order a list reads in | the composer | below |
 
 **The viewer has two orders.** The label takes the first hit of

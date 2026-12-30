@@ -262,7 +262,9 @@ catalogue's to settle
 ([The record-side join](/scripts/catalog/naming/README.md#the-record-side-join)).
 `y Cen` belongs to another star than `γ Cen`, and `γ Cen A` names a component. A
 spelling the authority prints as an alternate (`Yunu` in `Yunü (Yunu)`) is an
-`alias` row under `wgsn`. Which object a designation belongs to is settled
+`alias` row under `wgsn`. An approved name ending in a component letter has no
+row on an object a bare approved name also reaches: `Albireo A` names a
+component of Albireo. Which object a designation belongs to is settled
 before the row exists, by the catalogue's evidence rules, and is lineage.
 
 **Each constellation-relative row carries its own constellation**, so a
