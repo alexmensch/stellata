@@ -6,14 +6,14 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { LINEAGE_REPO_LAYOUT, stageHeaderFile } from '../../src/catalog-format/pipeline-outputs/lineage-files';
 import { CATALOGUE_STORE_FILE, PUBLISHED_TABLES } from '../../src/catalogue-interface/declarations';
-import { fileContentHash } from '../../src/catalogue-interface/reader';
+import { fileContentHash, openCatalogue, StoreRefusedError } from '../../src/catalogue-interface/reader';
 import { parseHeader } from '../catalog/lineage/baseline/lineage-header-pure';
 import { LINEAGE_STAGES } from '../catalog/lineage/lineage-stages';
 import { fileHashes, readStamp, type FileHashes } from './build-stamp';
 import { STAMP_DIR } from './stamp-path-pure';
 import { comparableHeaderText, diffOutputHashes, formatDifference, isIdentical, withComparableHashes, type ComparableHashes } from './output-identity-pure';
 import { PUBLIC_DIR, REPO_ROOT } from './paths';
-import { hashBytes } from './stamp-hash';
+import { hashBytes, hashFile } from './stamp-hash';
 
 const SNAPSHOT = resolve(REPO_ROOT, 'build/output-identity.json');
 
@@ -46,7 +46,17 @@ function publicFiles(): string[] {
 const comparableHeaderHash = (path: string): string =>
   hashBytes(comparableHeaderText(parseHeader(readFileSync(resolve(REPO_ROOT, path), 'utf8'), path)));
 
-const storeContentHash = (path: string): string => fileContentHash(resolve(REPO_ROOT, path), PUBLISHED_TABLES);
+/** By its bytes where this reader does not open its version, so it reads as changed beside one it does. */
+function storeContentHash(path: string): string {
+  const file = resolve(REPO_ROOT, path);
+  try {
+    openCatalogue(file).close();
+  } catch (refused) {
+    if (refused instanceof StoreRefusedError) return hashFile(file);
+    throw refused;
+  }
+  return fileContentHash(file, PUBLISHED_TABLES);
+}
 
 export const COMPARABLE_HASHES: ComparableHashes = new Map([
   ...LINEAGE_STAGES.map(({ spec }) => [stageHeaderFile(LINEAGE_REPO_LAYOUT.current, spec.stage), comparableHeaderHash] as const),

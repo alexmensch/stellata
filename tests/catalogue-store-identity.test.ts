@@ -28,4 +28,12 @@ describe('identity:diff over the catalogue store', () => {
       expect(compared(b)).not.toBe(compared(a));
     });
   });
+
+  it('compares a store of another interface version by its bytes', () => {
+    withFolder((dir) => {
+      const path = join(dir, 'other.sqlite');
+      writeStore(path, SAMPLE_ROWS, '9.0');
+      expect(compared(path)).toBe(hashBytes(readFileSync(path)));
+    });
+  });
 });
