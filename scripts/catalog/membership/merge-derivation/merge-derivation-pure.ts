@@ -331,11 +331,17 @@ function disposedDerivedOnly(
   return { disposed: basis, from: holders[0].originKey };
 }
 
+/** A GJ leaving its record, null for any other divergence. */
+function departureOf(d: MergeDivergence): (UnlinkedLeaves & { readonly cell: 'gl' }) | null {
+  return d.kind === 'unlinked' && d.cell === 'gl' && 'leaves' in d.verdict ? { cell: d.cell, ...d.verdict } : null;
+}
+
 /** The cells of one row's divergences a disposition settled, for `CellDispositions.requireAllUsed`. */
 export function disposedRefs(tyc: string, divergences: readonly MergeDivergence[]): DisposedRef[] {
   return divergences.flatMap((d): DisposedRef[] => {
     if (d.kind === 'unlinked') {
-      const by = 'disposed' in d.verdict || ('leaves' in d.verdict && d.verdict.leaves === 'disposed') ? d.verdict : null;
+      const departure = departureOf(d);
+      const by = 'disposed' in d.verdict ? d.verdict : departure?.leaves === 'disposed' ? departure : null;
       return by === null ? [] : [{ divergence: 'unlinked', tyc: tyc === '' ? null : tyc, cell: d.cell, ships: by.ships }];
     }
     if ((d.kind !== 'differs' && d.kind !== 'derived-only') || !('disposed' in d.verdict)) return [];
@@ -381,8 +387,10 @@ export function derivedLabelEdits(
     if (other !== undefined && other !== key) throw new Error(`derived-only: ${cell} ${value} lands on both ${other} and ${key}`);
     landedOn.set(landing, key);
   };
-  const leaving = verdicts.flatMap(({ key, divergence: d }) => (
-    d.kind === 'unlinked' && 'leaves' in d.verdict ? [{ key, cell: d.cell as 'gl', ...d.verdict }] : []));
+  const leaving = verdicts.flatMap(({ key, divergence }) => {
+    const departure = departureOf(divergence);
+    return departure === null ? [] : [{ key, ...departure }];
+  });
   // Every departure before any landing: two records can exchange their numbers.
   for (const { key, cell, ships } of leaving) edit(key, { cell, change: 'remove', value: ships });
   for (const { key: from, cell, ships, onto } of leaving) {
@@ -626,7 +634,7 @@ export function renumberedDivergences(row: SpineRow, merged: HolderCells, m: Mer
 /** The spine rows without the GJs that left their record for a star no spine record is, which the additions may then admit. */
 export function withoutDepartedGjs(rows: readonly SpineRow[], divergences: readonly (readonly MergeDivergence[])[]): SpineRow[] {
   return rows.map((row, i) => (
-    divergences[i].some((d) => d.kind === 'unlinked' && 'leaves' in d.verdict && d.verdict.onto === null) ? { ...row, gl: '' } : row));
+    divergences[i].some((d) => departureOf(d)?.onto === null) ? { ...row, gl: '' } : row));
 }
 
 /** `edited` is the record with `edits` already applied, `row` the spine row with `decided` already applied; `received`:
