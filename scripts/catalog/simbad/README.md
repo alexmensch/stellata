@@ -138,8 +138,7 @@ answers for, both IV/25 and this pull read through their curated corrections
   agree it ships ([Applying the pair rule](../membership/merge-derivation/README.md#applying-the-pair-rule)).
   Why neither can be re-flagged here: [Which witness decides a close pair's HD](#which-witness-decides-a-close-pairs-hd).
 
-So 210 shipped HD cells are contradicted and 5 are vindicated against the
-printed index. Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
+Three more pairs SIMBAD vindicated — HD 48766 / 48767, π Aql
 and HD 224635 / 224636 — left the class once IV/25's swapped numbers were
 corrected to SIMBAD's lettering, and γ Ari left it the other way, its pull
 corrected to IV/25's on V/50 and the IAU WGSN's authority
