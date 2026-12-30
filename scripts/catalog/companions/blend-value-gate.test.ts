@@ -34,9 +34,9 @@ describe.skipIf(skip)('blend-value gate', () => {
   const records = (lit: boolean): number[] => Array.from({ length: columns.count }, (_, i) => i)
     .filter((i) => recordHasLight(columns.flags[i]) === lit);
 
-  it('withholds light from 734 components, every one a promoted companion carrying no measurement', () => {
+  it('withholds light from 739 components, every one a promoted companion carrying no measurement', () => {
     const dark = records(false);
-    expect(dark).toHaveLength(734);
+    expect(dark).toHaveLength(739);
     expect(dark.length).toBe(committedBuildCounts()['promotion.brightness.unlit']);
     for (const i of dark) {
       expect(columns.flags[i] & FLAG_BINARY_COMPANION_ONLY).toBe(FLAG_BINARY_COMPANION_ONLY);
@@ -66,7 +66,7 @@ describe.skipIf(skip)('blend-value gate', () => {
     expect(committedBuildCounts().companionAnchorNoLight).toBe(0);
   });
 
-  it('ships 440 lit companions brighter than their primary with no magnitude of their own', () => {
+  it('ships 434 lit companions brighter than their primary with no magnitude of their own', () => {
     const ends = CATALOG_PAIR_ENDS.read().pairs;
     const brighter = readMultiplesTsv()
       .filter((row) => row.orbitRole === 'secondary' && !PHOTOMETRY_VIA_IS_OWN[row.photometryVia])
@@ -74,6 +74,6 @@ describe.skipIf(skip)('blend-value gate', () => {
       .filter((e) => e !== undefined && e.primary !== null && e.secondary !== null && e.primary !== e.secondary
         && recordHasLight(columns.flags[e.primary]) && recordHasLight(columns.flags[e.secondary])
         && columns.absmag[e.secondary] < columns.absmag[e.primary]);
-    expect(brighter).toHaveLength(440);
+    expect(brighter).toHaveLength(434);
   });
 });

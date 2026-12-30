@@ -286,7 +286,7 @@ describe('resolveViaCcdm', () => {
 
 describe('resolveViaPosition', () => {
   const position = (pairs: DecomposedPair[], stars: ReturnType<typeof starAt>[], idx = indices(), xids: Parameters<typeof binderOver>[2] = new Map()) =>
-    through(pairs, idx, (b) => resolveViaPosition(pairs, stars, b) as DecomposedPair[], xids);
+    through(pairs, idx, (b) => resolveViaPosition(pairs, stars, idx, b) as DecomposedPair[], xids);
 
   it('binds a primary to the manifest star at its coord', () => {
     const pair = pairAt({ components: 'Ca,Cb', ra: 217.4296, dec: -62.6795 });

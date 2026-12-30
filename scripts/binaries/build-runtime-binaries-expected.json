@@ -1,15 +1,15 @@
 {
   "stages": {
     "encode": {
-      "pairs_total": 21203,
-      "pairs_with_orbit": 3993,
-      "pairs_with_inclination": 3390,
-      "pairs_inner_of_hierarchy": 2439
+      "pairs_total": 21179,
+      "pairs_with_orbit": 3999,
+      "pairs_with_inclination": 3394,
+      "pairs_inner_of_hierarchy": 2437
     },
     "runtime-pairs": {
-      "runtime-pairs.emitted": 18028,
-      "runtime-pairs.dropped.primary-unresolved": 2037,
-      "runtime-pairs.dropped.secondary-unresolved": 1125,
+      "runtime-pairs.emitted": 18007,
+      "runtime-pairs.dropped.primary-unresolved": 2036,
+      "runtime-pairs.dropped.secondary-unresolved": 1123,
       "runtime-pairs.dropped.degenerate-idx": 8,
       "runtime-pairs.dropped.same-relation-alias": 4,
       "runtime-pairs.dropped.duplicate-relation": 1

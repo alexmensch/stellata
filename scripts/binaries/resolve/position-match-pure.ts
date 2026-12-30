@@ -38,32 +38,36 @@ export function buildStarGrid(stars: readonly MatchStar[]): StarGrid {
   return grid;
 }
 
+/** Every star in the cells a match at `pos` could come from. */
+export function starsAround(pos: SkyPosition, grid: StarGrid): number[] {
+  const cosDec = Math.max(Math.cos(pos.decDeg * DEG_TO_RAD), COS_DEC_FLOOR);
+  const raWindow = Math.min(180, Math.max(1, Math.ceil(1 / cosDec)) + GRID_PAD_CELLS);
+  const decWindow = 1 + GRID_PAD_CELLS;
+  const baseRa = Math.trunc(pos.raDeg) % 360;
+  const baseDec = Math.trunc(pos.decDeg) + 90;
+  const cells = new Set<number>();
+  for (let dDec = -decWindow; dDec <= decWindow; dDec++) {
+    for (let dRa = -raWindow; dRa <= raWindow; dRa++) cells.add(cellKey(pyMod(baseRa + dRa, 360), baseDec + dDec));
+  }
+  return [...cells].flatMap((cell) => grid.get(cell) ?? []);
+}
+
 export function findNearestStar(
   pos: SkyPosition, grid: StarGrid, stars: readonly MatchStar[], toleranceArcsec: number,
   excludeIdx: number | null, reading: number,
 ): number | null {
-  const cosDec = Math.max(Math.cos(pos.decDeg * DEG_TO_RAD), COS_DEC_FLOOR);
-  const raWindow = Math.max(1, Math.ceil(1 / cosDec)) + GRID_PAD_CELLS;
-  const decWindow = 1 + GRID_PAD_CELLS;
-  const baseRa = Math.trunc(pos.raDeg) % 360;
-  const baseDec = Math.trunc(pos.decDeg) + 90;
   const q = unitVectorFromRaDec(pos.raDeg, pos.decDeg);
 
   let bestIdx: number | null = null;
   let best = Infinity;
-  for (let dDec = -decWindow; dDec <= decWindow; dDec++) {
-    for (let dRa = -raWindow; dRa <= raWindow; dRa++) {
-      const raCell = pyMod(baseRa + dRa, 360);
-      for (const i of grid.get(cellKey(raCell, baseDec + dDec)) ?? []) {
-        if (i === excludeIdx) continue;
-        const cand = stars[i].readings[reading];
-        if (cand === undefined) continue;
-        const d = unitChordSq(cand, q);
-        if (d < best) {
-          best = d;
-          bestIdx = i;
-        }
-      }
+  for (const i of starsAround(pos, grid)) {
+    if (i === excludeIdx) continue;
+    const cand = stars[i].readings[reading];
+    if (cand === undefined) continue;
+    const d = unitChordSq(cand, q);
+    if (d < best) {
+      best = d;
+      bestIdx = i;
     }
   }
   return bestIdx === null || best > chordSqForTolerance(toleranceArcsec) ? null : bestIdx;

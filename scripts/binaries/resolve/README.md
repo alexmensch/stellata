@@ -55,7 +55,10 @@ scripts/binaries/resolve/
   position-match-pure.ts       The position match, over any MatchStar
                                list: the 1° grid, the nearest-star search
                                by reading, pairPositionMatches. Stage 2
-                               matches manifest stars; Stage 3, AT-HYG.
+                               matches primaries to manifest stars; Stage 3,
+                               both sides to AT-HYG.
+  companion-match/             Which manifest star a companion is, by the
+                               odds against an unrelated one (own README).
   sibling-identity-pure.ts     HipClaims and the disjoint-letter test
     (+ test)                   Stage 3's AT-HYG position match applies.
   propagate-pure.ts            propagateWithinSystem,
@@ -166,7 +169,7 @@ AT-HYG binding retires with its AT-HYG read (stellata-hooj.17). The counts
 fold into the snapshot's `component-binding` stage ([Composition, not counting](../counts/README.md#composition-not-counting)).
 
 `BINDING_LINEAGE_BUDGET` pins 1.1 MB and 2 s for two rows per component,
-over the stage's <!-- count:build-binaries/multiples_rows_emitted -->50,488<!-- /count --> components.
+over the stage's <!-- count:build-binaries/multiples_rows_emitted -->50,451<!-- /count --> components.
 On 2026-11-16, with the manifest's position tier binding more sources, the
 stage came to 1,000,943 bytes gzipped in 531–585 ms across two runs, neither
 diffing against a baseline. A branch that changes this stage's
@@ -204,10 +207,9 @@ refusal per line, each verdict once by its `wds`, shape
 and `contested` label however many components it weighed. The keys keep their
 names in the snapshot's `resolve` block ([Counts](#counts)).
 
-`RESOLVE_INVARIANTS` allows an `audit.*.unbound-ambiguous.refused` row only
-for the 4 rows it names, from 2 conflicts ([Invariants](/scripts/catalog/lineage/invariants/README.md)): a
-new ambiguous unbinding fails the build by key, and a fix that clears one
-fails until it is struck off the list.
+`RESOLVE_INVARIANTS` allows no `audit.*.unbound-ambiguous.refused` row
+([Invariants](/scripts/catalog/lineage/invariants/README.md)): an ambiguous
+unbinding fails the build by key.
 
 `RESOLVE_LINEAGE_BUDGET` pins 1.2 MB and 3 s: 93,639 rows came to 1,045,173
 bytes gzipped in 306 ms, 151 of it the baseline (2026-12-23). The 3 s is CI's: diffing against a baseline there, the
@@ -263,14 +265,14 @@ explains the expectation, it does not excuse a miss.
 `pairPositionMatches` takes any list of `MatchStar`s, each with its
 readings: directions tried in order, every star's first reading before any
 star's second, nearest within 2″ (`POSITION_TOLERANCE_ARCSEC`). Stage
-2's stars are the membership manifest's, one reading each at the WDS epoch
-([The manifest](../load/README.md#the-manifest)); Stage 3's AT-HYG rows
+2 gives it its primaries alone, against the membership manifest's stars, one reading each at the WDS epoch
+([The manifest](../load/README.md#the-manifest)), and finds companions by
+[the odds](companion-match/README.md) once those are bound; Stage 3's AT-HYG rows
 carry two ([The AT-HYG position fallback](../astrometry/README.md#the-at-hyg-position-fallback)).
 The grid search reaches a cell past the query's neighbours each way, so a
 high-PM star gridded in a neighbouring cell is still a candidate. A
 secondary whose own match misses rides its primary's star, inherited from it
-(`blend` at ρ = 0, else `partner`); Stage 2 binds only `own` matches, Stage 3
-takes both.
+(`blend` at ρ = 0, else `partner`), in Stage 3 alone.
 
 ## One star value
 
@@ -323,7 +325,7 @@ component carries a source without a tier, and `gaia_resolve_rate`
 | `manifest_hip` | ORB6's HIP routes through the membership manifest's `gaia_source_id` for that HIP when Gaia's published HIP→DR3 cross-walk misses. The manifest's binding is derived from four committed sources and has passed both binding gates ([The binding derivation](/scripts/catalog/membership/binding/README.md)). A CCDM sibling's HIP that falls through to the manifest tags `ccdm_hip`. |
 | `simbad_xid` | The component is in `data/simbad/simbad_wds_xids.tsv` — SIMBAD's curated `(WDS-J id, component letter) → (Gaia DR3 source_id, HIP)` map. Reaches sub-arcsec components that ORB6 doesn't enumerate (η Cas A/B/C, ξ UMa A/B, ζ Cnc A/B/C, α Cen A/B/Proxima). |
 | `ccdm_hip` | The pair's WDS id matches a Hipparcos CCDM identifier; one of the CCDM-sibling HIPs sits within 10″ of the WDS precise coord, each HIP placed by its Hipparcos-2 row (PM-propagated from J1991.25), else its cross-walked Gaia source. Routes that HIP through Gaia's HIP cross-walk, then the manifest; candidates are offered nearest first, and the first the assignment admits binds (Rigel's BC row sits 9.4″ from HIP 24436, which the assignment gives A, so B and C take nothing from it). A carried HIP among the candidates is offered alone. |
-| `position_pm` / `position_nopm` | The component's WDS position (a primary's precise coord, a secondary's (ρ, θ) prediction) matches a membership manifest star within 2″ ([The position match](#the-position-match)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the star was carried to the WDS epoch on the motion it ships with, `position_nopm` when no catalogue states one and it was held where it was measured. A matched star with no Gaia source binds only its HIP. |
+| `position_pm` / `position_nopm` | A membership manifest star is the component's: a primary's within 2″ of the pair's precise coord ([The position match](#the-position-match)), a companion's where the star is over 100 times likelier to be it than an unrelated one ([The companion match](companion-match/README.md)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the star was carried to the WDS epoch on the motion it ships with, `position_nopm` when no catalogue states one and it was held where it was measured. A matched star with no Gaia source binds only its HIP. |
 | `position_reassigned` | A source no route found for this component, which the star-to-letter assignment places on it by a measured position. A letter Gaia splits from its partner takes the star it is seated on; a source a route found for another letter moves to its own: 05295+3540's SIMBAD cross-IDs give A's star to B and B's to A, and each takes the other's. |
 | `unresolved` | All strategies missed. The component still binds a HIP whenever any tier surfaced one — Stage 3's HIP2 long-baseline fallback can attach astrometry to a Gaia-source-less Sirius A or α Cen B from the bare HIP. |
 
@@ -344,7 +346,7 @@ HIP2 fallback. Unverifiable bindings (no V, source outside the
 astrometry pull, no G) are trusted. Counted `xwalk_hip_mag_rejected` /
 `athyg_gaia_mag_rejected` in the Stage-7 snapshot.
 
-Stage 2 and Stage 3 share `pairPositionMatches` to walk the
+Stage 3's `pairPositionMatches` walks the
 pair-iteration cascade (primary match against the WDS precise_coord, then
 predicted-secondary match with the primary's star excluded, with the
 wide-pair short-circuit at the WDS overflow sentinel `999.9″` —
@@ -362,8 +364,7 @@ coordinate.
 The two stages compose:
 
 - **Stage 2** binds identifiers — the matched manifest star's `gaia` and
-  `hip`. Binds only `own` matches: an inherited match would carry the
-  primary's Gaia source onto the secondary.
+  `hip`.
 - **Stage 3** synthesizes astrometry — `routePairs`
   routes any remaining `unresolved` component through the same
   match against AT-HYG, taking inherited matches too, so

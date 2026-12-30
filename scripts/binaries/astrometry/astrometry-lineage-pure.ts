@@ -203,9 +203,6 @@ export const ASTROMETRY_INVARIANTS: readonly LineageInvariant[] = [
     ASTROMETRY_CODES, 'route.unresolved.identifier-bound',
     'every component that binds a Gaia source, a HIP or an AT-HYG row gets astrometry, but the rows named',
     new Map([
-      ...unresolvedRows('binds a HIP that HIP2 does not carry, with no Gaia source and no AT-HYG match', [
-        ['18072-1854', 'A,BC', 'BC'],
-      ]),
       ...unresolvedRows('Sirius B: binds a Gaia source whose fit is curated out', [
         ['06451-1643', 'AB', 'B'], ['06451-1643', 'Ba,Bb', 'Ba'], ['06451-1643', 'Ba,Bb', 'Bb'],
       ]),

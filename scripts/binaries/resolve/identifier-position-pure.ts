@@ -4,6 +4,7 @@ import { positionOnMotion } from '../../catalog/distance/space-motion';
 import { heldWhereMeasured, positionAt, type MeasuredPosition, type Placed } from '../../catalog/measured-position/measured-position-pure';
 import { gaiaPosition, hip2Position } from '../../catalog/measured-position/source-positions-pure';
 import type { IdentifierIndices } from '../load/indices-pure';
+import type { ResolvedComponent } from './components-pure';
 import { WDS_PRECISE_COORD_EPOCH } from '../sky-geometry-pure';
 
 /** A star within this of a predicted position is the one predicted: below the
@@ -26,6 +27,14 @@ const atWdsEpoch = (position: MeasuredPosition): Placed => heldWhereMeasured(pos
 export function placedSourceAt(source: string, indices: SourceIndices): Placed | null {
   const position = sourcePosition(source, indices);
   return position === null ? null : atWdsEpoch(position);
+}
+
+/** The star a component holds: its Gaia source's position, else its HIP's Hipparcos-2 one. */
+export function heldStarPosition(c: Pick<ResolvedComponent, 'gaia' | 'hip'>, indices: SourceIndices & Pick<IdentifierIndices, 'hipToHip2'>): MeasuredPosition | null {
+  const bySource = c.gaia === null ? null : sourcePosition(c.gaia.value, indices);
+  if (bySource !== null || c.hip === null) return bySource;
+  const row = indices.hipToHip2.get(c.hip.value);
+  return row === undefined ? null : hip2Position(row);
 }
 
 /** The HIP's Hipparcos-2 position, else its cross-matched Gaia source's. */

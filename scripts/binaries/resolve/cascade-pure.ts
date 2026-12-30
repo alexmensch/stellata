@@ -11,12 +11,13 @@ import { measuredOffset, type Orb6Entry, type WdsPair } from '../../wds/wds-pure
 import {
   chordSqForTolerance, directionsWithin, predictSecondaryPosition, unitChordSq,
 } from '../sky-geometry-pure';
-import { pairPositionMatches } from './position-match-pure';
+import { catalogueMagnitudes, cataloguedShares, matchCompanion } from './companion-match/companion-match-pure';
+import { buildStarGrid, pairPositionMatches } from './position-match-pure';
 import {
-  componentSides, findOwningPair, pairRows, pairsByDiscoverer, working,
+  componentSides, findOwningPair, pairRows, pairsByDiscoverer, valueOf, working,
   type DecomposedPair, type Draft, type HipRefusal,
 } from './components-pure';
-import { placedHipAt } from './identifier-position-pure';
+import { heldStarPosition, placedHipAt } from './identifier-position-pure';
 import { foundSource, type StarBinder } from './star-value-pure';
 
 /** A star measured at the WDS epoch itself needed no motion, and has none. */
@@ -145,22 +146,26 @@ export function resolveViaCcdm(
   return w.pairs;
 }
 
-/** Each own match binds the matched manifest star's source and HIP, through the assignment. */
+/** README.md#what-each-tier-decides (`position_pm`). Primaries bind first: a companion is looked for off its primary's own star. */
 export function resolveViaPosition(
-  pairs: readonly DecomposedPair[], stars: readonly ManifestStar[], binder: StarBinder,
+  pairs: readonly DecomposedPair[], stars: readonly ManifestStar[], indices: IdentifierIndices, binder: StarBinder,
 ): readonly DecomposedPair[] {
-  const { matches } = pairPositionMatches(pairs, stars, { skip: (_i, c) => c.gaia !== null, guardSiblingHips: false });
+  const { matches } = pairPositionMatches(pairs, stars, { skip: (_i, c) => c.gaia !== null || !c.isPrimary, guardSiblingHips: false });
   const sides = componentSides(pairs);
   const w = working(pairs);
-  const out = w.components;
-  for (const m of matches) {
-    if (m.origin.kind !== 'own') continue;
-    const c = out[m.componentIdx];
-    const star = stars[m.starIdx];
-    binder.bind(
-      c, { ...foundSource(star.gaia, VIA_OF_PLACED[star.placedBy]), hip: star.hip },
-      { pair: sides[m.componentIdx].row, component: c.component },
-    );
+  const bindStar = (c: Draft, pair: WdsPair, { gaia, hip, placedBy }: ManifestStar): void => {
+    binder.bind(c, { ...foundSource(gaia, VIA_OF_PLACED[placedBy]), hip }, { pair, component: c.component });
+  };
+  for (const m of matches) bindStar(w.components[m.componentIdx], sides[m.componentIdx].row, stars[m.starIdx]);
+
+  const index = pairsByDiscoverer(pairRows(pairs));
+  const matchedRows = new Set(matches.map((m) => findOwningPair(sides[m.componentIdx].component, index)));
+  const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars), cataloguedShare: cataloguedShares(pairs, stars) };
+  for (const { pair, primary, secondary } of w.pairs) {
+    if (secondary.gaia !== null) continue;
+    const position = heldStarPosition(primary, indices);
+    const star = matchCompanion(pair, position === null ? null : { gaia: valueOf(primary.gaia), hip: valueOf(primary.hip), position, matchedHere: matchedRows.has(pair) }, catalogue);
+    if (star !== null) bindStar(secondary, pair, stars[star]);
   }
   return w.pairs;
 }

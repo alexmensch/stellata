@@ -137,9 +137,9 @@ describe('astrometryCounts', () => {
 
 describe('ASTROMETRY_INVARIANTS', () => {
   it('fails a component that binds an identifier yet gets no astrometry, unless named', () => {
-    const r = stage3([['A,BC', { hip: 9 }, UNRESOLVED_ASTROMETRY, { hip: 31157 }, UNRESOLVED_ASTROMETRY]], undefined, '18072-1854');
+    const r = stage3([['AB', { hip: 9 }, UNRESOLVED_ASTROMETRY, { gaiaSourceId: '7' }, UNRESOLVED_ASTROMETRY]], undefined, '06451-1643');
     const [held] = invariantViolations(ASTROMETRY_INVARIANTS, sortLineageLines(astrometryLineageLines(r, NONE)));
-    expect(held.rows.map((row) => row.key)).toEqual(['multiples:18072-1854-A,BC/A']);
-    expect(held.stale).toHaveLength(3);
+    expect(held.rows.map((row) => row.key)).toEqual(['multiples:06451-1643-AB/A']);
+    expect(held.stale).toHaveLength(2);
   });
 });

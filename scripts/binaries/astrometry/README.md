@@ -181,9 +181,9 @@ both unresolved codes into `astrometry_unresolved`. The fallback's refusals
 stay in `stage3Counts`' `athyg_match_sibling_claimed_rejected`, a `resolve`
 key.
 
-`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 4 it
-names ([Invariants](/scripts/catalog/lineage/invariants/README.md)): one binds
-a HIP that HIP2 does not carry, and Sirius B's three an excluded Gaia fit. A new one fails
+`ASTROMETRY_INVARIANTS` allows an `identifier-bound` row only for the 3 it
+names ([Invariants](/scripts/catalog/lineage/invariants/README.md)): Sirius B's,
+which bind an excluded Gaia fit. A new one fails
 the build by key, and a fix that clears one fails until it is struck off.
 
 `ASTROMETRY_LINEAGE_BUDGET` pins 3.2 MB and 5 s: the routes, the parallax

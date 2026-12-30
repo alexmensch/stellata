@@ -152,8 +152,8 @@ system placement does ([What counts as a measurement](../placement/README.md#wha
 one borrowed through a position match included, so a pair cannot be kept on
 two parallaxes the placement then finds 10σ apart. A side with none is held to
 the distance lent to it, where that or the other side's is unsound. Checked on the pairs an orbit, a listing
-or motion decides: at 3–10σ it would split 348 real pairs to catch 18 chance
-ones, and at 10σ up 33 to catch 302 (`build-binaries.test.ts` pins both).
+or motion decides: at 3–10σ it would split 348 real pairs to catch 19 chance
+ones, and at 10σ up 32 to catch 318 (`build-binaries.test.ts` pins both).
 
 ### Comparing two Gaia rows
 
@@ -221,7 +221,7 @@ of their combined error **and** by more than the sum of:
 Each of the three errs to keeping. Two stars at one velocity are common, so it
 never keeps. It ranks last but for the magnitudes because it is the witness most
 often wrong. Tried on the pairs no other weak witness can judge, nearly all with
-a flagged Gaia fit, it rejects 5 of 171 that an orbit, a listing or motion shows
+a flagged Gaia fit, it rejects 5 of 172 that an orbit, a listing or motion shows
 to be real and catches 13 of 19 that motion shows to be optical
 (`build-binaries.test.ts` pins both). A tighter threshold loses the true
 rejections as fast as the false ones.
