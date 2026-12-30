@@ -1,8 +1,8 @@
 # Published schema v1
 
-The columns of every published table, the verdict on every field the viewer's
-artefacts carry today, the destination of every pipeline folder, and the
-versioning rule. The table shape and its rules are the architecture's
+The columns of every published table, the destination of every pipeline
+folder, and the versioning rule; the verdict on every field the viewer's
+artefacts carry today is in [wire-verdicts/](wire-verdicts/README.md). The table shape and its rules are the architecture's
 ([Published schema](../architecture/README.md#published-schema)); this file
 fills them in. The interface's declarations are written from it, and once
 they exist they are the authority and this file describes them.
@@ -37,6 +37,7 @@ they exist they are the authority and this file describes them.
   `radius_rsun` and `radius_clamp`, a source tag over its value
   (`velocity_source` over the `vt_sol_j2016_*` columns); on
   `galaxy`, `emission_family` over the `emission_*` and `bulge_*` columns; on
+  `identifiers`, `namespace` over the designation-structure columns; on
   `relations`, `kind` over `parent_relation_id` and `pair_orbit` (`pair`).
 - **A detail row exists for a `shipped` object only**
   ([Object states](#object-states)).
@@ -233,15 +234,54 @@ its one detail row, and gains columns when a generator finalises a value.
 | --- | --- | --- |
 | `sid` | integer | |
 | `namespace` | text | `hip`, `hd`, `hr`, `gl`, `gaia_dr3`, `tyc`, `synth`, `iau_name`, `eponym`, `printed_name`, `bayer`, `flamsteed`, `gould`, `gcvs`, `wds_component`, `alias`, `sol`, `lg`, `cloud`, `shell` |
-| `value` | text | |
-| `source` | tag | the catalogue the designation comes from; its value list is stellata-hhaw.62.37's |
+| `value` | text | the designation in canonical form ([Canonical designation forms](/docs/star-naming.md#4-canonical-designation-forms)): a Bayer letter's glyph, a Flamsteed or Gould number alone, never a composed label. `gcvs` is the name as GCVS prints it, zero padding included (`V0337 Car`); `gl` keeps the prefix the record carries (`Gl 541`, `GJ 1255`) |
+| `source` | tag | what stated that the object carries the designation; see below |
+| `bayer_sup` | integer `NULL` | on `bayer`: the superscript, NULL when the letter has none |
+| `component` | text `NULL` | on `bayer`: the component letter the authority attributes the designation to; NULL where it states none, and where WDS gives that letter to another star of the system |
+| `gould_half` | `Cap` \| `Cau` `NULL` | on `gould`: Serpens' halves, numbered separately |
+| `designation_constellation` | IAU abbreviation `NULL` | on `bayer`, `flamsteed` and `gould`, never NULL there: the constellation this designation is named for, which need not be the one the star lies in |
+| `designation_constellation_source` | tag `NULL` | beside it: `wgsn`, `iv27a`, `simbad`, `gcvs`, or `anchor` for a companion that takes its system anchor's |
 
-Lookup is by `(namespace, value)`, which is not unique: HD numbered both
+The primary key is `(sid, namespace, value)`. Lookup is by
+`(namespace, value)`, which is not unique: HD numbered both
 members of many close pairs. Every object in every state keeps its rows.
-The authority, tier and rank columns, the structure of a constellation-
-relative designation (Bayer glyph, superscript, attributed component,
-designation constellation) and whether one chosen name is published are
-stellata-hhaw.62.37's.
+
+**The table states no preference** (owner, A1 and E1, 2026-12-30): no chosen
+display name, and nothing marking one of an object's entries over another. A
+consumer composes a label from these rows and the `component-of` relation;
+which to show is the viewer's composer's choice
+([The catalogue boundary](/docs/star-naming.md#10-the-catalogue-boundary)).
+An object can hold several rows in one namespace: both HD numbers of an
+unresolved pair
+([An alias stops at the blend](/scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend)),
+or two names the authority approved (`Unurgunite` and `Nganurganity`). It
+holds at most one `bayer`, one `flamsteed` and one `gould` row, by a unique
+index on `(sid, namespace)` over those three: where several of the authority's
+rows reach one object, which is the object's own designation is the
+catalogue's to settle
+([The record-side join](/scripts/catalog/naming/README.md#the-record-side-join)).
+`y Cen` belongs to another star than `γ Cen`, and `γ Cen A` names a component. A
+spelling the authority prints as an alternate (`Yunu` in `Yunü (Yunu)`) is an
+`alias` row under `wgsn`. An approved name ending in a component letter has no
+row on an object a bare approved name also reaches: `Albireo A` names a
+component of Albireo. Which object a designation belongs to is settled
+before the row exists, by the catalogue's evidence rules, and is lineage.
+
+**Each constellation-relative row carries its own constellation**, so a
+Flamsteed number named for another constellation than the star's Bayer letter
+(16 Lyn, also ψ¹⁰ Aur) is an ordinary `flamsteed` row. One whose
+constellation no source states fails the build (stellata-hhaw.62.10), never
+taking the one the star lies in. The wire's single `dc`
+and the alias it forces are the exporter's.
+
+**`source` values**: `i239`, `iv25`, `v50`, `cns5`, `v70a`, `iv27a`,
+`tycho2`, `gaia-dr3`, `gcvs`, `wds`, `wgsn`, `simbad`; the curated tables
+`eponyms`, `name-drops` and `name-overrides`; `sid-registry` for a key the
+registry mints (`synth`, `sol`, `lg`, `cloud`, `shell`); `curated` for Sol's
+name, an `eponym` row. A cloud's or galaxy's `name` and `aliases` are `printed_name` and
+`alias` rows under its own `source` value; no star has a `printed_name` row. A curated override
+([Curation seam](/docs/star-naming.md#7-curation-seam)) is an `iau_name` row
+under `name-overrides`, the source the composer's override tier reads.
 
 ## `relations`
 
@@ -276,110 +316,9 @@ geometry: `p_days`, `t_jd`, `e`, `a_au`, `i_rad`, `omega_rad`,
 
 ## Verdicts on today's wire fields
 
-**Data** is a column (named); **wire** is the exporter's alone;
-**lineage** stays in the build-store part.
-
-### `catalog.bin` header, name table and manifest
-
-| Field | Verdict |
-| --- | --- |
-| magic, version, count, `nameTableOffset`, `nameTableLength`, reserved bytes 20–31 | wire |
-| name table | wire — the display names, composed per stellata-hhaw.62.37 |
-| manifest `chunkBytes`, `totalBytes` | wire — transport chunking |
-| manifest `sidSuccessors` | data — `objects.successor_sid` |
-| record order (apparent V from Sol at J2016.0, brightest first) | wire — the exporter computes the key from `absmag`, `av_sol_j2016` and the position (`apparentVFromSol`); no-light records sort last, keyless |
-
-### `catalog.bin` record
-
-| Bytes | Field | Verdict |
-| --- | --- | --- |
-| 0–11 | x, y, z (float32) | data — `x_pc`… at float64; float32 is the packing |
-| 12–15 | absmag | data — `absmag`; NULL on no light |
-| 16–19 | ci | data — `ci`; the 0.65 / solar fallback for a missing value is wire |
-| 20–23 | physicalRadius | data — `radius_rsun`; the 1 R☉ stand-in, the unknown-class radius the exporter recomputes from the 5000 K row, and the clamp bound, are wire |
-| 24–27 | companionIdx | data — a `geometric-neighbour-j2016` relation; `0xFFFFFFFF` is wire |
-| 28–31 | nameOffset | wire |
-| 32 | spectClass | data — `spectral_class` + `spectral_letter`; the byte code is wire |
-| 33 | luminosityClass | data — `luminosity_class`; `255` is wire |
-| 34 | constellation index | data — `constellation_sol_j2016`; the index and `255` are wire |
-| 35 bit 0 | has_name | wire — derived from the composed name |
-| 35 bit 1 | is_sol | data — the `sol:sun` identifier |
-| 35 bit 2 | has_bayer | wire — derived from the `bayer` identifier |
-| 35 bit 3 | binary_companion_only | data — `record_origin = promoted` |
-| 35 bit 4 | is_binary_primary | wire — the union of the `pair` relations' `a_sid` |
-| 35 bit 5 | binary_companion_synthetic | wire — derived: a `synth` identifier and no other |
-| 35 bit 6 | no_light | data — `light` |
-| 36 | variability amplitude (0.05 mag) | data — `variability_amplitude_mag`; quantisation and `0` are wire |
-| 37 | variability type | data — `variability_type`; `0` is wire |
-| 38–39 | variability period (0.1 d) | data — `variability_period_d`; quantisation and `0` are wire |
-| 40–43 | HIP | data — `hip` identifier; `0` is wire |
-| 44–51 | Gaia DR3 source_id | data — `gaia_dr3` identifier; `0` is wire |
-| 52–79 | seven Apsis parameters | data — the `*_gspphot` / `*_gspspec` columns; `NaN` is wire |
-| 80–83 | sid | data — `sid`; `NO_SID` is wire |
-| 84–95 | vx, vy, vz | data — `vt_sol_j2016_*` and `rv_sol_km_s`, a star with a `star_shared_velocity` row by its `rule` over the parts it names; the sum along the J2016.0 line of sight, a `0` for an absent part, the blend over those zeros, float32 and `(0, 0, 0)` are wire |
-| 96 | multiplicity_status | data — `multiplicity` |
-| 97–99 | reserved | wire |
-
-Fields on the record no byte carries: `hdAlt` / `hrAlt`, `tyc`,
-`printedName`, `syntheticId`, `gcvsName` and the naming fields are
-identifiers; `spectral` is the `spectral_*` columns; `distVia` and `vVia`
-are `distance_source` and `v_mag_sol_source`. `plxDistPc`, `plxVia` and
-`originKey` are lineage: the pre-override inversion and the key lineage
-cites a row by.
-
-### `binaries.bin`
-
-| Field | Verdict |
-| --- | --- |
-| header: magic, version, count, reserved bytes 12–15 | wire |
-| record reserved bytes 68–71 | wire |
-| `primaryIdx`, `secondaryIdx` | data — `a_sid`, `b_sid`; record indices are wire |
-| `parentRelation` | data — `parent_relation_id`; `NO_PARENT` is wire |
-| `pDays` … `sepPaEpochJd` | data — `pair_orbit`; `NaN`, float32 and the `JD − J2000` offset are wire |
-| `FLAG_HAS_ORBIT`, `FLAG_HAS_INCLINATION` | wire — `hasRenderableOrbit` over the stored elements |
-| `FLAG_IS_INNER_OF_HIERARCHY` | wire — `parent_relation_id` is set |
-| record order (outer before inner) | wire |
-
-Which pairs exist, which end is primary and which duplicate is dropped
-are the catalogue's, before the exporter reads them (stellata-hhaw.62.9).
-
-### `search-index.json`
-
-| Key | Verdict |
-| --- | --- |
-| `i` | wire — record index |
-| `p` | wire — the composed display name (stellata-hhaw.62.37) |
-| `b`, `bx`, `bc`, `f`, `gd`, `gh`, `dc`, `g`, `hip`, `hd`, `hr`, `hda`, `hra`, `gl`, `al`, `cl` | data — identifiers, their structure stellata-hhaw.62.37's |
-| `c` | data — `constellation_sol_j2016` (a copy of byte 34) |
-| `s` | data — `spectral_text` |
-| `cp` | data — a `component-of` relation |
-| entry set (records with a typeable identifier) | wire |
-
-### `clouds.json` and `local-group.json`
-
-Data: every column in [`cloud`](#cloud) and [`galaxy`](#galaxy); `name`,
-`aliases` and `id` are identifiers (`id` in the `cloud` / `lg` namespace,
-the registry's canonical key); `sid` is `objects.sid`; `embedded` is data,
-empty today: an embedded O/early-B star is a `star` row, and the
-cross-match adds a star-to-cloud relation kind carrying `log_qh` and
-`cavity_radius_pc` at a minor version. Wire: `version`, `count`, each row's array
-packing, `distance` (the centroid's norm), `sigmaS` (the class's σ_s from
-the noise model), `seed` (a hash of the key), `inGrid` (the centroid
-against the dust cube), the whole noise model and `envelopeFadeStart`.
-
-### `system-membership.json`
-
-Data: each system's tree, its `sources` (the evidence that linked two or
-more of its records, which the tree does not record) and each record's
-no-record companions, held in a
-table of their own whose columns are stellata-hhaw.62.43's, added at a minor
-version (owner, 2026-12-13). `relations` cannot rebuild them:
-a record's `wds_component` identifier does not say where the tree places
-it, nor under which of several claiming WDS ids, and the gates that shape a
-system are the catalogue's judgements
-([System membership](/scripts/catalog/system-membership/README.md)). Wire:
-`version`, record indices (a leaf is a `sid` in the store), the order of
-systems, of a group's children and of each list, and the JSON packing.
+Which field of `catalog.bin`, `binaries.bin`, `search-index.json`,
+`clouds.json`, `local-group.json` and `system-membership.json` is data, wire
+or lineage: [wire-verdicts/](wire-verdicts/README.md).
 
 ## Destinations
 
@@ -392,7 +331,7 @@ every package, which stays at the root through stellata-hhaw.51.
 | Folder | Destination |
 | --- | --- |
 | `record/` | per export group: the column vocabularies (`CATALOG_SCENE_EPOCH`, `DIST_VIA_VALUES`, the `VAR_TYPE_*` names, `MULTIPLICITY_*`) → interface, each as its column's enum; the curated Sol constants (`SOL_PROPER_NAME`, `SOL_*_V_MAGNITUDE`) → catalogue; the layout, codes, sentinels, chunk plan and `SearchEntry` → viewer |
-| `naming/` | viewer — the composer (stellata-hhaw.62.37) |
+| `naming/` | viewer — the composer, the designation list and the search corpus; `greek-forms.ts` → astro-core, read by the catalogue's normalisers too |
 | `spectral/` | catalogue — the MK parser and radius chain; `spectral-record-bytes.ts` and the shader's `LUM_CLASS_*` byte codes are viewer wire. The focus card's `classifyFromSimbad` / `tempKelvin` imports leave with stellata-hhaw.62.29 and .30 |
 | `binaries/`, `boundaries/`, `clouds/`, `local-group/`, `public-artifacts/` | viewer |
 | `ephemerides/`, `probes/` | viewer |
