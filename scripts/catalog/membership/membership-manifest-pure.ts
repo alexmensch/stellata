@@ -114,7 +114,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
   const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycs(tables.iv25.map((r) => r.tyc), tables.tycho2));
 
-  const closePair: ClosePairWitnesses = {
+  const closePairWitnesses: ClosePairWitnesses = {
     iv25Hds: (tyc) => pairLinks.links.tycHd.get(tyc),
     simbadTycHd: input.simbadTycHd,
     simbadObjectOf: (sourceId) => tables.simbadBySourceId.get(sourceId)?.oid,
@@ -125,7 +125,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
   ) => spineSide({
     kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
-    closePair: { witnesses: closePair, hdHr: pairLinks.hdHr },
+    closePair: { witnesses: closePairWitnesses, hdHr: pairLinks.hdHr },
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
     hipsForAdditions: hipsForAdditions(decided),
   });
@@ -144,7 +144,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const mergeLinks = {
     ...pairLinks,
     holders: shippedHolders(merged.rows),
-    closePair,
+    closePairWitnesses,
     positional: {
       v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
       tycho2: (tyc: string) => tables.tycho2.get(tyc),
