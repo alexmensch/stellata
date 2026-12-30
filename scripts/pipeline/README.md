@@ -189,9 +189,11 @@ same commit fails its check, or goes quietly wrong, once a tag is published.
 A date such a file states is written by the author in the declaration it is
 generated from ([Reason codes](../catalog/lineage/reason-codes/README.md#the-rules)).
 
-`tests/tree-only-outputs.test.ts` holds it: no module in the import closure
-of a TypeScript step (build, pull or bake) or hand-run writer whose outputs
-git tracks reads `releaseAt()` or today's date. A step times itself with
+`tests/tree-only-outputs.test.ts` holds it: no TypeScript module in the import
+closure of a step or hand-run writer whose outputs git tracks, or of the script
+that runs it, reads `releaseAt()` or today's date. That covers `record.ts`,
+which writes every manual step's committed stamp; the body of a Python step is
+outside it. A step times itself with
 `../util/stopwatch.ts`; a pull reads the wait a service asks for through
 `../util/retry-after.ts`, which hands out a duration and never a date, so the
 guard passes its clock read by name. Its `EXCEPTIONS` are three: a perf record, which

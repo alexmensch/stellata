@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 
 import { loadDeclaredOutputs } from '../scripts/pipeline/step-table/load-table';
 import { NON_STEP_WRITERS } from '../scripts/pipeline/step-table/non-step-writers';
-import { claims, claimsOf, type OutputsRef } from '../scripts/pipeline/step-table/step-table-pure';
+import { claims, claimsOf, isBuild, type OutputsRef } from '../scripts/pipeline/step-table/step-table-pure';
 import { STEPS } from '../scripts/pipeline/step-table/steps';
 import { pipelineTree } from '../scripts/pipeline/pipeline-tree';
 import { gitFiles } from '../scripts/util/git-files';
@@ -84,18 +84,31 @@ async function writesCommitted(ref: OutputsRef): Promise<boolean> {
 
 const scripts = packageScripts();
 const CANDIDATES: readonly { readonly name: string; readonly entries: readonly string[]; readonly outputs: readonly OutputsRef[] }[] = [
-  ...STEPS.steps.filter((s) => s.language === 'ts').map((s) => ({ name: s.name, entries: [s.entry], outputs: [s.outputs] })),
+  ...STEPS.steps.filter(isBuild).map((s) => ({ name: s.name, entries: [s.entry, ...tsxEntries(scripts, s.name)], outputs: [s.outputs] })),
   ...Object.entries(NON_STEP_WRITERS).flatMap(([name, w]) => ('outputs' in w ? [{ name, entries: tsxEntries(scripts, name), outputs: w.outputs }] : [])),
 ];
+
+/** Every manual step commits its record in data/stamps/, which the recorder its script runs writes, a Python step's included. */
+const MANUAL = STEPS.steps.flatMap((s) => (isBuild(s) ? [] : [[s.name, [...(s.language === 'ts' ? [s.entry] : []), ...tsxEntries(scripts, s.name)]] as const]));
+
+/** Scripts that rewrite a committed file and are neither a step nor shaped like one. */
+const REWRITERS = ['docs:figures', 'worktree:include'];
 
 const WRITERS: readonly (readonly [string, readonly string[]])[] = [
   ...(await Promise.all(CANDIDATES.map(async (c) => ((await Promise.all(c.outputs.map(writesCommitted))).some(Boolean)
     ? [[c.name, c.entries] as const] : [])))).flat(),
+  ...MANUAL,
+  ...REWRITERS.map((name) => [name, tsxEntries(scripts, name)] as const),
   ...Object.keys(scripts).map((name) => [name, tsxEntries(scripts, name)] as const)
     .filter(([, entries]) => entries.some((entry) => entry.startsWith(PERF))),
 ];
 
 describe('a step that writes a committed file', () => {
+  it('is examined with the script that runs it, never as an empty list', () => {
+    expect(WRITERS.filter(([, entries]) => entries.length === 0).map(([name]) => name)).toEqual([]);
+    expect(MANUAL.filter(([, entries]) => !entries.includes('scripts/pipeline/record.ts')).map(([name]) => name)).toEqual([]);
+  });
+
   it('is found among the build steps, the pulls, the hand-run writers and the perf instruments', () => {
     expect(WRITERS.map(([name]) => name)).toEqual(expect.arrayContaining(['lineage:codes', 'build:catalog', 'build:local-group', 'refresh:gaia-hip', 'fetch:probes', 'perf', 'perf:pin']));
   });
