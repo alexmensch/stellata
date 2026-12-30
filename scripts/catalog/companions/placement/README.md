@@ -57,7 +57,8 @@ differ in precision by ~100 AU for Sirius.
 (`promotion.dropped.no-position`), a projection
 [past the tidal limit](#projected-separation-tidal-gate), and a component whose
 primary has only a lent place and whose own offset reaches no placed star
-(`promotion.dropped.no-measured-place`).
+(`promotion.dropped.no-measured-place`, which parks its SID: the star is real and
+returns once something measures it).
 
 ### An independent fit
 
