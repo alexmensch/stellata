@@ -171,7 +171,9 @@ magnitude pull's, so the catalogue pull alone would flag a published spine
 cell the manifest re-sourced to the magnitude term. They are enumerated with their DR3 status in
 `data/athyg/stale_gaia_source_ids.tsv` (`STALE_GAIA_SOURCE_IDS`,
 `stale-gaia-source-ids-source.ts`), and three assertions here keep that
-queue honest: it is exactly the spine's unpublished source_ids, every one
+queue honest: none of the six has a row in either pull, and any other spine
+source_id without one was never asked for (the request reads no spine cell);
+every one
 of them reaches the SIMBAD values pull, and no successor id it names is
 itself a spine cell — which would put two records on one SIMBAD row and
 trip the values parser's duplicate-key throw.
