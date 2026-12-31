@@ -137,7 +137,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn, missExceededByOnePercent } = evidence;
     const stands = decisions.filter((d) => d.basis === 'issuer_record');
     expect(stands.filter((d) => !(missOn(d.ships, d.tyc) < missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
-    expect(stands).toHaveLength(5);
+    expect(stands.map((d) => d.ships)).toEqual(['Gl 421.1B', 'Gl 533.1', 'GJ 1100']);
   });
 
   it('puts a number on the star CNS5\'s own positions for it, carried back, lie on', () => {
@@ -156,7 +156,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn, missExceededByOnePercent } = evidence;
     const nowhere = decisions.filter((d) => d.basis === 'other_star' && d.onto === null);
     expect(nowhere.filter((d) => !(missOn(d.ships, d.tyc) > missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
-    expect(nowhere.map((d) => d.ships)).toEqual(['GJ 4103', 'GJ 42991']);
+    expect(nowhere.map((d) => d.ships)).toEqual([]);
   });
 
   const SWAPPED = ['GJ 1141B', 'GJ 1141A'];
@@ -165,7 +165,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn } = evidence;
     const moves = decisions.flatMap((d) => (d.basis === 'other_star' && d.onto !== null && !SWAPPED.includes(d.ships) ? [{ ...d, onto: d.onto }] : []));
     expect(moves.filter((d) => !(missOn(d.ships, d.onto) < missOn(d.ships, d.tyc))).map((d) => d.ships)).toEqual([]);
-    expect(moves.map((d) => d.ships)).toEqual(['GJ 9793', 'GJ 9342', 'GJ 9433', 'GJ 1017']);
+    expect(moves.map((d) => d.ships)).toEqual(['GJ 1017']);
   });
 
   it('swaps GJ 1141 A and B, which V/70A gives one motion, into the order of their brightness', () => {

@@ -18,6 +18,9 @@ scripts/catalog/membership/seeding/
                            takes), a seed's cells (seedHds, seedGls), and
                            seedRulings, what the reviewed cell dispositions
                            say of them. Pure.
+  ruling-checks-pure.ts    requireRulingsHold: each cell disposition still
+    (+ test)               rests on what the primaries print, and still
+                           changes a record. Pure.
   seed-rows-pure.ts        seedRows: one row per roster line in line order,
                            the folds, the Sun's row, and seedOutcomes, their
                            lineage. Tested through
@@ -86,6 +89,17 @@ HD 222834, 6″ from the entry IV/25 gives it to: SIMBAD names it on both, as
 A [cell disposition](../merge-derivation/README.md#disposing-a-queued-cell)
 overrides both: the HD it says ships is shown, one it moves is gone from the
 entry it leaves, and an undecided one is not taken from its holder.
+
+### A ruling that no longer holds
+
+`requireRulingsHold` fails the build on a cell disposition whose evidence has
+moved: a `differs` row whose `derived` is no longer what its `from` link reads,
+or whose `ships` the other link no longer prints; a `derived_only` row whose HD
+IV/25 no longer gives the entry; a row naming a place no roster record is seeded
+on. It also fails on one that changes no record, found by seeding the roster a
+second time under no ruling. An `undecided` `differs` row is exempt from the
+second test, since it records an open question the default happens to answer the
+same way (HD 18281, HD 18282).
 
 ## The GJ of a seed
 

@@ -12,8 +12,9 @@ import type { WitnessSeparation } from '../positional-witness/positional-witness
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import { entryOf, placeHips, type BindsUnderGates, type HipPlacement } from './hip-placement-pure';
 import {
-  hdsOfOtherEntries, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeedLinks, type SeedPlace,
+  hdsOfOtherEntries, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeedLinks, type SeedRulings,
 } from './seed-records-pure';
+import { requireRulingsHold, type SeedLabels } from './ruling-checks-pure';
 import type { SpineRoster } from './spine-roster-pure';
 
 /** A record's cells before its binding and the label merge. */
@@ -47,18 +48,21 @@ export function seedRows(input: {
   binds: BindsUnderGates;
 }): SeededRows {
   const { tables, idx, links, roster } = input;
-  const rulings = seedRulings(input.cellDispositions);
+  const dispositions = [...input.cellDispositions];
+  const rulings = seedRulings(dispositions);
   const placed = placeHips(tables.hipI239, links, input.pairDispositions, rulings.blends, input.binds);
   const places = rosterSeeds(seedPlaces(idx.tycToHds.keys(), placed), roster, placed, links.links.tycHd);
   const anotherStars = hdsOfOtherEntries(places.values(), links, input, idx);
-  const seeds = new Map([...places].map(([line, place]): [number, { place: SeedPlace; hds: number[] }] => [
-    line, { place, hds: seedHds(place, links, input, anotherStars, rulings.hd) },
-  ]));
-  const gls = seedGls(seeds, tables, links, rulings.gl);
+  const labelled = ({ hd, gl }: Pick<SeedRulings, 'hd' | 'gl'>): Map<number, SeedLabels> => {
+    const withHds = new Map([...places].map(([line, place]) => [line, { place, hds: seedHds(place, links, input, anotherStars, hd) }]));
+    const gls = seedGls(withHds, tables, links, gl);
+    return new Map([...withHds].map(([line, seed]) => [line, { ...seed, gl: gls.get(line) ?? null }]));
+  };
+  const seeds = labelled(rulings);
+  requireRulingsHold(dispositions, { placed, links: links.links, ruled: seeds.values(), unruled: labelled(seedRulings([])).values() });
 
-  const rows: SeededRow[] = [...seeds].map(([line, { place, hds }]) => {
+  const rows: SeededRow[] = [...seeds].map(([line, { place, hds, gl }]) => {
     const hr = hds.flatMap((hd) => links.hdHr.get(hd) ?? [])[0] ?? null;
-    const gl = gls.get(line) ?? null;
     return {
       line, gl, placement: place.hip === null ? null : placed.get(place.hip)!,
       row: {
@@ -67,7 +71,7 @@ export function seedRows(input: {
       },
     };
   });
-  const lineOfGl = new Map([...gls].map(([line, { gl }]) => [normaliseGjKey(gl)!, line]));
+  const lineOfGl = new Map([...seeds].flatMap(([line, { gl }]) => (gl === null ? [] : [[normaliseGjKey(gl.gl)!, line] as const])));
   const folds = new Map<number, number>();
   for (const [gl, line] of roster.gls) {
     if (seeds.has(line)) continue;
