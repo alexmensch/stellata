@@ -15,7 +15,6 @@ import {
   gouldDesignation,
   superscript,
 } from './star-naming-pure';
-import { ascending } from '../../astro-core/order-pure';
 
 export { designationSetOfEntry, formatGcvsDesignation, superscript };
 
@@ -52,14 +51,13 @@ export function starDesignations(
   // record is what both catalogue numbers reach — listing both is what makes
   // that legible, rather than a card denying a number the search box just
   // accepted (/scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend).
-  // Sorted, so the line does not depend on overlay cell order.
   if (entry.hr !== undefined) {
-    for (const hr of [entry.hr, ...(entry.hra ?? [])].sort(ascending)) {
+    for (const hr of [entry.hr, ...(entry.hra ?? [])]) {
       out.push(`HR ${hr}`);
     }
   }
   if (entry.hd !== undefined) {
-    for (const hd of [entry.hd, ...(entry.hda ?? [])].sort(ascending)) {
+    for (const hd of [entry.hd, ...(entry.hda ?? [])]) {
       out.push(`HD ${hd}`);
     }
   }

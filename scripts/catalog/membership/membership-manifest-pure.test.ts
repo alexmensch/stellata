@@ -468,10 +468,10 @@ describe('buildMembership — the spine side', () => {
     }));
   });
 
-  // The display cell is not privileged: when it is the cell no primary
+  // The `hd` cell is not privileged: when it is the cell no primary
   // attests, the first alias that survives takes its place rather than the
   // record shipping HD-less beside an HD a primary does publish.
-  it('promotes a surviving hd alias into the display cell', () => {
+  it('promotes a surviving hd alias into the hd cell', () => {
     const promoted = buildMembership({
       ...input,
       spine: [...spine, spineRow({ tyc: '5-5-1', hd: '70002', gaia_source_id: '1515' })],

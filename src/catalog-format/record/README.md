@@ -379,8 +379,10 @@ wire is a composed string and nothing parses one; [Two callers, one composer](..
 owns the rest.
 
 `hda`/`hra` carry the further HD / HR numbers a record answers to but does
-not display — the manifest's `hd_alt` / `hr_alt` cells
-([An alias stops at the blend](../../../scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend)). The `s` field carries
+not display. The build picks which: `hd` / `hr` is the lowest number across the
+manifest's `hd` + `hd_alt` (`hr` + `hr_alt`) cells, `withPreferredNumbers`
+([Several numbers, one shown](../naming/README.md#several-numbers-one-shown);
+[An alias stops at the blend](../../../scripts/catalog/classic-ids/label-merge/README.md#an-alias-stops-at-the-blend)). The `s` field carries
 the raw spectral designation the spectral resolver settled on ("G2 V",
 "M1.5Iab-b", "K0III+K7V", …) for the hover tooltip display. The `g` field carries the GCVS variable-star
 designation (`R CrB`, `VY CMa`, `V0645 Cen`) the cross-match attaches

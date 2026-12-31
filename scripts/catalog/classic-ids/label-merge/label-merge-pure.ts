@@ -65,20 +65,20 @@ export type AliasField = (typeof ALIAS_FIELDS)[number];
 export const HD_HR_DISPOSITIONS = ['close-pair', 'extra-alias', 'extra-sibling-rendered'] as const satisfies readonly LabelDisposition[];
 export type HdHrDisposition = (typeof HD_HR_DISPOSITIONS)[number];
 
-/** A record's alias fields: each a displayed value and the further values it answers to. */
+/** A record's alias fields: each its cell and the further values it answers to. */
 export type AliasCells = Pick<LabelMergeRecord, 'hd' | 'hdAlt' | 'hr' | 'hrAlt'>;
 
-/** Every value an alias field answers to, the displayed one first. */
+/** Every value an alias field answers to, the cell's first. */
 export function aliasValues(r: AliasCells, field: AliasField): number[] {
-  const [shown, alt] = field === 'hd' ? [r.hd, r.hdAlt] : [r.hr, r.hrAlt];
-  return shown === null ? [...alt] : [shown, ...alt];
+  const [cell, alt] = field === 'hd' ? [r.hd, r.hdAlt] : [r.hr, r.hrAlt];
+  return cell === null ? [...alt] : [cell, ...alt];
 }
 
-/** The record with the field answering to `values`: the first displayed, the rest as aliases. */
+/** The record with the field answering to `values`: the first in the cell, the rest as aliases. */
 export function withAliasValues<R extends AliasCells>(r: R, field: AliasField, values: readonly number[]): R {
-  const shown = values[0] ?? null;
+  const cell = values[0] ?? null;
   const alt = values.slice(1);
-  return field === 'hd' ? { ...r, hd: shown, hdAlt: alt } : { ...r, hr: shown, hrAlt: alt };
+  return field === 'hd' ? { ...r, hd: cell, hdAlt: alt } : { ...r, hr: cell, hrAlt: alt };
 }
 
 /** The fields a disposition can be written on. */
@@ -672,9 +672,9 @@ function requireSettledHds<R extends LabelMergeRecord>(
 /** The field's `writeAlt` is only the first of the gates.
  *
  *  An alias also has to clear the collision guard's own rule, which
- *  `applyCollisionGuard` cannot apply for it: aliases are not display cells, so
+ *  `applyCollisionGuard` cannot apply for it: aliases are not the `hd` / `hr` cell, so
  *  the guard's tally never sees them, and an alias equal to a value another
- *  record DISPLAYS would go ambiguous under `/docs/sid.md#41-same-as-equivalence-graph` and cost both
+ *  record holds in its cell would go ambiguous under `/docs/sid.md#41-same-as-equivalence-graph` and cost both
  *  records the key. Such a value is withheld to `extra-dropped`. */
 function partitionExtras<R extends LabelMergeRecord>(
   records: readonly R[],

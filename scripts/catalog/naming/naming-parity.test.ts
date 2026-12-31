@@ -108,7 +108,7 @@ describe.runIf(FIXTURES_READY)('naming parity ledger', () => {
   });
 
   it('every ledger row is a change, keyed once', () => {
-    // The pre-ladder label is knowable only from the committed `old`
+    // The previous label is knowable only from the committed `old`
     // column, so a change the ledger omits is unreachable from here — a
     // re-seed is what enumerates the set (README.md#the-parity-ledger).
     const enumerated = new Set(parity.map((row) => row.key));
