@@ -247,7 +247,8 @@ describe('tapClient', () => {
     it('is waited out on SIMBAD\'s full-queue delays, then given up on', async () => {
       const { client, sleeps, reported } = refusedWith(TOO_BUSY, 1_000);
       await expect(client(harvardOnly).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
-      expect(sleeps.map((ms) => ms / 1_000)).toEqual([2, 4, 8, 16, 32, 60, 120, 120, 120, 120]);
+      expect(SIMBAD.queueFullDelaysMs).toBe(GAIA.queueFullDelaysMs);
+      expect(sleeps).toEqual(SIMBAD.queueFullDelaysMs);
       expect(reported).toEqual([]);
     });
 
