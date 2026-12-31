@@ -3,11 +3,18 @@ import { resolve } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { ascending } from '../../../../src/astro-core/order-pure';
 import { lfsContentReadable, REPO_ROOT } from '../../../util/paths';
+import { isReadable, readArtifact } from '../../../util/sources/source';
 import { printedMisfit } from '../../classic-ids/crossed-hd/printed-fit-pure';
+import { glieseProperMotion } from '../../gliese-astrometry-pure';
+import { lookupGliese } from '../../gliese-parse-pure';
+import { GLIESE } from '../../gliese-source';
 import { SIMBAD_TYC_HD } from '../../simbad/simbad-tyc-hd-source';
+import { HIP2 } from '../../sources/hip2-source';
 import { TYCHO2 } from '../../tycho2-source';
 import { SIMBAD_WDS_XIDS, wdsPrimaryHips } from '../binding/simbad-wds-xids-source';
+import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { CellDispositions, parseCellDispositionsTsv } from './cell-dispositions-pure';
 import { CELL_DISPOSITIONS } from './cell-dispositions-source';
 
@@ -102,5 +109,62 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
     });
     expect(misfits).toEqual([]);
     expect(moves).toHaveLength(6);
+  });
+});
+
+describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))('the committed GJ decisions', () => {
+  const gliese = GLIESE.read();
+  const hip2 = HIP2.read().astrometry;
+  const tycho2 = TYCHO2.read();
+  const manifest = readArtifact(MEMBERSHIP_MANIFEST);
+  const hipOn = new Map(manifest.flatMap((r) => (r.tyc === null || r.hip === null ? [] : [[r.tyc, r.hip] as const])));
+  const decisions = parseCellDispositionsTsv(readFileSync(resolve(REPO_ROOT, CELL_DISPOSITIONS.file), 'utf-8'), FROM)
+    .flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'gl' ? [d] : []));
+
+  /** How far V/70A's motion for the GJ is from HIP2's for the star, mas/yr; null where either prints none. */
+  const motionMiss = (gl: string, hip: number | null | undefined): number | null => {
+    const printed = glieseProperMotion(lookupGliese(gliese, gl));
+    const star = hip === null || hip === undefined ? undefined : hip2.get(hip);
+    if (printed === null || star === undefined || star.pmRaMasyr === null || star.pmDeMasyr === null) return null;
+    return Math.hypot(printed.pmRaMasyr - star.pmRaMasyr, printed.pmDecMasyr - star.pmDeMasyr);
+  };
+  const missOn = (gl: string, tyc: string | null): number => motionMiss(gl, tyc === null ? null : hipOn.get(tyc)) ?? NaN;
+
+  /** The misses of the GJs whose star V/70A's own HD column confirms. */
+  const confirmed = manifest.flatMap(({ gl, hd, hip }) => {
+    if (gl === null || hd === null || lookupGliese(gliese, gl)?.hd !== hd) return [];
+    const miss = motionMiss(gl, hip);
+    return miss === null ? [] : [miss];
+  }).sort(ascending);
+  const missExceededByOnePercent = confirmed[Math.floor(0.99 * confirmed.length)];
+
+  it('lets a number stand only where the star moves as V/70A prints', () => {
+    const stands = decisions.filter((d) => d.basis === 'issuer_record');
+    expect(stands.filter((d) => !(missOn(d.ships, d.tyc) < missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
+    expect(stands).toHaveLength(4);
+  });
+
+  it('takes a number off a star, with none to put it on, only where under one confirmed star in a hundred misses by as much', () => {
+    const nowhere = decisions.filter((d) => d.basis === 'other_star' && d.onto === null);
+    expect(nowhere.filter((d) => !(missOn(d.ships, d.tyc) > missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
+    expect(nowhere.map((d) => d.ships)).toEqual(['GJ 4103', 'GJ 42991']);
+  });
+
+  const SWAPPED = ['GJ 1141B', 'GJ 1141A'];
+
+  it('moves a number onto the star whose motion is the nearer to V/70A\'s', () => {
+    const moves = decisions.flatMap((d) => (d.basis === 'other_star' && d.onto !== null && !SWAPPED.includes(d.ships) ? [{ ...d, onto: d.onto }] : []));
+    expect(moves.filter((d) => !(missOn(d.ships, d.onto) < missOn(d.ships, d.tyc))).map((d) => d.ships)).toEqual([]);
+    expect(moves.map((d) => d.ships)).toEqual(['GJ 9793', 'GJ 9342', 'GJ 9433', 'GJ 1017']);
+  });
+
+  it('swaps GJ 1141 A and B, which V/70A gives one motion, into the order of their brightness', () => {
+    const [b, a] = SWAPPED.map((ships) => {
+      const d = decisions.find((x) => x.ships === ships);
+      const onto = d?.basis === 'other_star' ? d.onto : null;
+      return { printed: lookupGliese(gliese, ships)?.vMag ?? NaN, vt: tycho2.get(onto ?? '')?.vtMag ?? NaN };
+    });
+    expect(a.printed).toBeLessThan(b.printed);
+    expect(a.vt).toBeLessThan(b.vt);
   });
 });
