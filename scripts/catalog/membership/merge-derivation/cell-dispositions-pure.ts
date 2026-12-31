@@ -51,16 +51,16 @@ export type DerivedOnlyDisposition = Disposed & { readonly divergence: 'derived_
 /** `ships` is the value the record ships that only AT-HYG ties to it. */
 export type UnlinkedDisposition = {
   readonly divergence: 'unlinked';
-  /** Null where the record has none. */
-  readonly tyc: string | null;
   readonly ships: string;
   readonly evidence: string;
 } & (
-  | { readonly cell: 'hip'; readonly basis: 'blend' | 'simbad_entry' }
-  /** `hip` names the record where it has no Tycho-2 entry. */
-  | { readonly cell: 'gl'; readonly basis: 'issuer_record' | 'cns5_position' | 'blend'; readonly hip: number | null }
+  | { readonly cell: 'hip'; readonly tyc: string; readonly basis: 'blend' | 'simbad_entry' }
+  /** The record, by its Tycho-2 entry or by its HIP where it has none. */
+  | { readonly cell: 'gl'; readonly basis: 'issuer_record' | 'cns5_position' | 'blend' } & (
+    | { readonly tyc: string; readonly hip: null }
+    | { readonly tyc: null; readonly hip: number })
   /** `onto` is the Tycho-2 entry of the record the number names, null where no spine record is that star. */
-  | { readonly cell: 'gl'; readonly basis: 'other_star'; readonly onto: string | null });
+  | { readonly cell: 'gl'; readonly tyc: string; readonly basis: 'other_star'; readonly onto: string | null });
 
 export type CellDisposition = DiffersDisposition | DerivedOnlyDisposition | UnlinkedDisposition;
 
@@ -94,16 +94,17 @@ function unlinkedDisposition(row: DispositionRow): UnlinkedDisposition {
   const cell = row.oneOf('cell', UNLINKED_DISPOSED_CELLS);
   if (cell !== 'gl' || row.text('tyc') !== null) requireBlank(row, ['from']);
   const ships = row.requiredText('ships');
-  const at = { divergence: 'unlinked', tyc: row.text('tyc'), ships, evidence: evidenceOf(row, 'evidence', ships) } as const;
+  const at = { divergence: 'unlinked', ships, evidence: evidenceOf(row, 'evidence', ships) } as const;
   if (cell === 'gl') {
     const basis = row.oneOf('basis', UNLINKED_BASES_BY_CELL.gl);
-    if (basis === 'other_star') return { ...at, cell, basis, onto: row.text('onto') };
+    if (basis === 'other_star') return { ...at, cell, tyc: row.requiredText('tyc'), basis, onto: row.text('onto') };
     requireBlank(row, ['onto']);
-    const hip = at.tyc === null ? row.int('from') ?? row.fail('a GJ row names its record by tyc, or by its HIP in from') : null;
-    return { ...at, cell, basis, hip };
+    const tyc = row.text('tyc');
+    return tyc !== null ? { ...at, cell, basis, tyc, hip: null }
+      : { ...at, cell, basis, tyc, hip: row.int('from') ?? row.fail('a GJ row names its record by tyc, or by its HIP in from') };
   }
   requireBlank(row, ['onto']);
-  return { ...at, cell, basis: row.oneOf('basis', UNLINKED_BASES_BY_CELL.hip) };
+  return { ...at, cell, tyc: row.requiredText('tyc'), basis: row.oneOf('basis', UNLINKED_BASES_BY_CELL.hip) };
 }
 
 function dispositionOf(row: DispositionRow): CellDisposition {

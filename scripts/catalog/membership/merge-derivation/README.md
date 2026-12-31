@@ -55,8 +55,8 @@ decision is a disposition.
 ## Disposing an unlinked cell
 
 An `unlinked` row settles a GJ or HIP no primary's link puts on its star. It
-states the value the record `ships`; its `tyc` is empty where the record has no
-Tycho-2 entry, and a GJ row then names the record's HIP in `from`.
+states the value the record `ships`. A GJ row's `tyc` is empty where the record
+has no Tycho-2 entry, and the row then names the record's HIP in `from`.
 
 | `basis` | Cell | Effect |
 |---|---|---|

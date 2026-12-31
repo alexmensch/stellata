@@ -63,9 +63,10 @@ describe('parseCellDispositionsTsv', () => {
   });
 
   it('reads an unlinked GJ\'s and HIP\'s dispositions, a record with no TYC included', () => {
-    expect(parse(UNLINKED, '\tunlinked\thip\t\t77\t\tblend\t\t\t\t\tcombined V')).toEqual([
+    expect(parse(UNLINKED, '3-3-3\tunlinked\thip\t\t77\t\tblend\t\t\t\t\tcombined V', '\tunlinked\tgl\t78\tGJ 6\t\tblend\t\t\t\t\tone star')).toEqual([
       { ...LEAVING, basis: 'other_star', onto: '2-2-2', evidence: 'motion' },
-      { divergence: 'unlinked', tyc: null, cell: 'hip', ships: '77', basis: 'blend', evidence: 'combined V' },
+      { divergence: 'unlinked', tyc: '3-3-3', cell: 'hip', ships: '77', basis: 'blend', evidence: 'combined V' },
+      { divergence: 'unlinked', tyc: null, hip: 78, cell: 'gl', ships: 'GJ 6', basis: 'blend', evidence: 'one star' },
     ]);
     expect(parse(UNLINKED.replace('2-2-2', ''))).toMatchObject([{ basis: 'other_star', onto: null }]);
   });
@@ -75,6 +76,7 @@ describe('parseCellDispositionsTsv', () => {
     expect(() => parse(UNLINKED.replace('other_star', 'undecided'))).toThrow(/basis/);
     expect(() => parse(UNLINKED.replace('other_star', 'issuer_record'))).toThrow(/states no onto/);
     expect(() => parse(UNLINKED.replace('\tgl\t', '\thd\t'))).toThrow(/cell/);
+    expect(() => parse('\tunlinked\thip\t\t77\t\tblend\t\t\t\t\te')).toThrow(/tyc/);
     expect(() => parse(UNLINKED, UNLINKED)).toThrow(/duplicate 1-1-1 gl GJ 5 unlinked/);
     expect(() => parse('1-1-1\tderived_only\thd\t\t\t11\tundecided\t\t2-2-2\t\t\te')).toThrow(/states no onto/);
   });

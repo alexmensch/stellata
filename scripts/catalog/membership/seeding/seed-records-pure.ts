@@ -276,12 +276,11 @@ export function seedRulings(dispositions: Iterable<CellDisposition>): SeedRuling
   for (const d of dispositions) {
     if (d.divergence === 'differs') hd.ships.set(d.tyc, Number(d.ships));
     else if (d.divergence === 'derived_only') refuse(hd.refused, d.basis === 'issuer_record' ? d.move.leaves : d.tyc, Number(d.value));
-    else if (d.cell === 'hip') { if (d.tyc !== null) blends.set(Number(d.ships), d.tyc); }
+    else if (d.cell === 'hip') blends.set(Number(d.ships), d.tyc);
     else if (d.basis !== 'other_star') {
-      if (d.tyc === null) gl.shipsOnHip.set(d.hip!, d.ships);
+      if (d.tyc === null) gl.shipsOnHip.set(d.hip, d.ships);
       else gl.ships.set(d.tyc, d.ships);
-    } else if (d.tyc === null) throw new Error(`seeding: the ${d.ships} disposition names no Tycho-2 entry it leaves`);
-    else {
+    } else {
       refuse(gl.refused, d.tyc, normaliseGjKey(d.ships)!);
       if (d.onto !== null) gl.ships.set(d.onto, d.ships);
     }
