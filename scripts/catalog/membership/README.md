@@ -360,7 +360,9 @@ and an admitted addition keyed on its Gaia id alone, each throw.
 ## Heap
 
 `loadAndDecide` in `build-membership-manifest.ts` loads the tables and runs
-`decideMembership`, returning only `MembershipDecisions`, so the tables and
+`decideMembership`, returning only `MembershipDecisions` and the Tycho-2
+cover's verdict (`tycho2Cover`: a shipped entry with no Tycho-2 row fails the
+build, since `refresh:tycho2` [may be owed](../../pipeline/README.md#an-owed-re-pull)), so the tables and
 the phases' indexes are unreachable before `membershipRecords` builds the
 identity rows, lineage and ledgers. Nothing in `MembershipDecisions` may hold a
 table, nor a closure over one: held through that step they run the build out

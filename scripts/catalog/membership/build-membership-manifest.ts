@@ -2,7 +2,7 @@
 // the record-parity additions ledger (/docs/catalog-driver.md#61-record-parity) and the binding review queue, plus the label
 // merge's review queue. See README.md.
 
-import { emitArtifacts } from '../../util/emit-artifacts';
+import { emitArtifacts, type Check } from '../../util/emit-artifacts';
 import { stepInputHashes } from '../../util/step-input-hashes';
 import { artifactRows, readArtifact } from '../../util/sources/source';
 import { MEMBERSHIP_OUTPUTS } from './membership-manifest-outputs';
@@ -25,6 +25,7 @@ import { loadBindingEvidence, loadHipVMag, measuredPositions } from './binding/b
 import { HIP2 } from '../sources/hip2-source';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { gaiaHas5pSolution } from '../distance/gaia-distrust';
+import { tycho2Cover } from '../tycho2-cover-pure';
 import { CLASSIC_ID_OVERLAY, overlayMap } from '../classic-ids/classic-id-overlay-tsv';
 import { CLASSIC_ID_OVERRIDES } from '../classic-ids/label-merge/classic-id-overrides-source';
 import {
@@ -64,7 +65,9 @@ function baselineBindingRows(baselineDir: string): Iterable<LineageRow> {
 }
 
 /** A function of its own so the tables it reads are unreachable once it returns: README.md#heap. */
-export async function loadAndDecide(): Promise<{ decisions: MembershipDecisions; magnitudeBlock: ReturnType<typeof magnitudeTermBlock> }> {
+export async function loadAndDecide(): Promise<{
+  decisions: MembershipDecisions; tycho2Check: Check; magnitudeBlock: ReturnType<typeof magnitudeTermBlock>;
+}> {
   const spine = readArtifact(INHERITED_SPINE);
   const tables = await loadPrimaryTables();
   const { evidence, gaiaAstrometry, wdsXids } = loadBindingEvidence(
@@ -96,11 +99,12 @@ export async function loadAndDecide(): Promise<{ decisions: MembershipDecisions;
     },
     keys: ORIGIN_KEYS,
   });
-  return { decisions, magnitudeBlock: magnitudeTermBlock(magnitudeTerm) };
+  const shippedTycs = new Set(decisions.rows.flatMap(({ tyc }) => tyc ?? []));
+  return { decisions, tycho2Check: tycho2Cover(shippedTycs, tables.tycho2), magnitudeBlock: magnitudeTermBlock(magnitudeTerm) };
 }
 
 export async function main(): Promise<void> {
-  const { decisions, magnitudeBlock } = await loadAndDecide();
+  const { decisions, tycho2Check, magnitudeBlock } = await loadAndDecide();
   console.log(magnitudeTermSummary(magnitudeBlock));
   const result = membershipRecords(decisions);
 
@@ -142,7 +146,7 @@ export async function main(): Promise<void> {
       ...lineage.files,
     },
     members: lineage.members,
-    checks: [...lineage.checks, countSnapshotCheck(MEMBERSHIP_COUNTS, {
+    checks: [...lineage.checks, tycho2Check, countSnapshotCheck(MEMBERSHIP_COUNTS, {
       actual: nestByStage(MEMBERSHIP_COUNT_STAGES, [
         { stage: 'magnitude-term', block: magnitudeBlock },
         { stage: 'membership', block: { kind: 'counted', counts: lineage.counts } },

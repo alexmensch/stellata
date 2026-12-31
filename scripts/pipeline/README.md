@@ -144,8 +144,10 @@ worktree has no `.venv` ([Python environment](../dust/README.md#python-environme
 
 ### An owed re-pull
 
-While SIMBAD is down, a pull the step table marks `owable` can be **owed**:
-its request has moved, and the build goes on from its last answers. Two are,
+While a pull's service is down, one the step table marks `owable` can be **owed**:
+its request has moved, and the build goes on from its last answers. Three are.
+`refresh:tycho2`: `build:membership` fails on a shipped entry with no Tycho-2
+row (`tycho2Cover`), so none is read as an entry Tycho-2 lacks.
 `refresh:simbad-sptype` and `refresh:simbad-values`: a key they never asked
 reaches no row, and the reader goes on to its next source or witness, or
 queues the record. What `simbad_sptype.tsv` can then miss is a second object
@@ -170,12 +172,12 @@ owes the re-pull. The rest of the record stays as the last real run left it.
 - A real run rewrites the record without it. A mark left when the request has
   moved back to the pulled one stales the pull, and `pnpm run <pull>` then
   clears it without a query.
-- **Until the re-pull, a fresh build no longer means every key was asked.** A
+- **Until a SIMBAD re-pull, a fresh build no longer means every key was asked.** A
   record whose key is new falls to the next tier of its cascade and nothing
   names it. So the change that owes a pull notes on the bead the request lines
   that moved (the `request` list of `pnpm exec tsx scripts/util/launch.ts
   <the pull's script> --describe`, on main and on the branch, diffed) and what to check
-  once SIMBAD answers.
+  once the service answers.
 - Synthetic answers belong in unit tests, never in `data/simbad/`.
 
 Manual-step stamps are committed because frozen data needs a committed record

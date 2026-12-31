@@ -13,8 +13,9 @@ What the tables are for and which position a consumer propagates from:
   formats and spot rows, the kept-share band and `tycho2Pull`.
 - `tyc-request.ts` — the TYC request read off the manifest
   (`MEMBERSHIP_MANIFEST`) and IV/25 (`TYC2_HD`), both named in the record's
-  `requestFrom` with IV/25's HD corrections, which move no TYC, so an HD-only
-  correction leaves both pulls fresh (`tyc-request.test.ts`): `readTycho2Inputs`, with the manifest's HIPs, which this pull
+  `requestFrom` with IV/25's HD corrections: one that changes only an HD leaves
+  both pulls fresh, one that moves an HD to another entry can move a TYC
+  (`tyc-request.test.ts`): `readTycho2Inputs`, with the manifest's HIPs, which this pull
   reads; `readTycRequest`, with every Tycho-2 pair's entries, which
   `refresh:simbad-tyc-hd` asks.
 - `refresh-tycho2.ts` — the entry. `tycho2-outputs.ts`, its `declareOutputs`.
