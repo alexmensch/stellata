@@ -107,7 +107,10 @@ declaration names its one kind, so the compiler pairs tables with kinds.
 **A `planet` is a planet, a dwarf planet or a moon** (owner, A1,
 2026-12-31). A moon is a `planet` whose `orbits` host is itself a `planet`:
 the relation alone says so, and a reader listing planets without moons
-filters on the host's kind.
+filters on the host's kind. That needs every shipped Sol-system `planet` to
+have exactly one `orbits` host, which `crossTableViolations` checks once
+stellata-hhaw.62.48 lands; [`relations`](#relations) says when hosts are
+written.
 
 | Kind | Table | Rows in the `data/sid/ledger*.tsv` `kind` column, 2026-12-11 |
 | --- | --- | --- |
