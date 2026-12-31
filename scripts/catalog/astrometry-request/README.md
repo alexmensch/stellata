@@ -2,7 +2,7 @@
 
 The source_id list the one Gaia 5p pull is made against. `pnpm run
 build:astrometry-request` emits `data/gaia/gaia_astrometry_source_id_request.tsv`
-— **389,776** ids, the union of four contributions the table's
+— **389,661** ids, the union of four contributions the table's
 consumers need ([The request is a union](#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull and not on the
 `build:catalog` path: this is **input preparation** for `scripts/refresh/`,
 which is why it sits beside the record build rather than inside it
@@ -87,10 +87,10 @@ different sets, so the request is the union of all four:
 
 | Contribution | Ids | Consumer |
 |---|---|---|
-| `../classic-ids/`' binding-gate candidates | 354,987 | the gate's `phot_g_mean_mag` evidence |
-| `../membership/`' binding-derivation candidates | 377,210, +22,455 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to: the corrected spine's rows both as they stand and with every move the pair rule's Gaia test makes, and every pair-review disposition, applied, so either entry a queued pair can ship on is covered ([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)), and every addition item `additionItemCells` enumerates over each arrangement, admitted or not; and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
-| `../../binaries/`' Stage 2 candidates | 21,950, +12,307 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
-| `binding-review-dispositions.tsv`' `keep_source_id` column | 49, +27 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
+| `../classic-ids/`' binding-gate candidates | 354,986 | the gate's `phot_g_mean_mag` evidence |
+| `../membership/`' binding-derivation candidates | 377,283, +22,297 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to, off every entry and HIP the primaries seed and every CNS5 and V/70A number (`primariesCells`, [Every cell a binding starts from](../membership/seeding/README.md#every-cell-a-binding-starts-from)); and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
+| `../../binaries/`' Stage 2 candidates | 21,950, +12,351 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
+| `binding-review-dispositions.tsv`' `keep_source_id` column | 47, +27 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
 
 `build:astrometry-request` prints every figure in this table — each
 contribution's own size and its increment over the ones above it — so all four
@@ -103,12 +103,8 @@ side**: the manifest generator weighs candidates before it writes a binding,
 so the candidates cannot be read off the manifest column — the column is the
 outcome — nor off its identifier cells, since which addition items admission
 turns into rows is an output of the build this request feeds.
-`additionItemCells` reads them off the primaries and the corrected spine
-instead, before any label edit. `decideMembership` enumerates them again
-without the GJs that left their record
-([Settling an unlinked cell](../membership/merge-derivation/README.md#settling-an-unlinked-cell)),
-which adds the CNS5 stars those free; their sources are requested because the
-spine row still printing the GJ proposes CNS5's source for it. Requesting them all, whatever a row ends up bound to, is what lets
+`primariesCells` reads them off the primaries, one cell per identifier, whether
+or not admission makes a row of it. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.
@@ -173,9 +169,9 @@ whole overlay — only the <!-- count:classic-id-overlay/gateSkippedNoPrintedV -
 without a printed V a `G` decides nothing.
 
 The gate's contribution therefore reads the same tables the derivation's does,
-and this script loads them once: the 2.5 M-row TYC cross-walk narrowed to
-IV/25's Tycho ids UNION the spine's (the gate walks IV/25's, the derivation
-the spine's), plus Tycho-2 and Gliese for the two lower V tiers. The widening
+and this script loads them once, the 2.5 M-row TYC cross-walk narrowed to
+IV/25's Tycho ids and the Tycho-2 pull's, plus Tycho-2 and Gliese for the two lower
+V tiers. Those tiers
 cost 295 ids on the request and is what lets the gate see a mis-binding on a
 row with no Hipparcos V at all.
 
@@ -189,8 +185,7 @@ and the derivation through membership lineage's
 `binding.unweighed-no-pulled-row` invariant, which names each record and
 source ([Invariants](../lineage/invariants/README.md)). Neither fires today: every
 requested id has a row in the pull.
-HD 2094 B's source, which only the spine's uncorrected TYC reached
-([Correcting a merge decision](../membership/spine-corrections/README.md#correcting-a-merge-decision)), is not requested and has no row here: it ships as a
+HD 2094 B's source, on a Tycho-2 entry that seeds no record, is not requested and has no row here: it ships as a
 magnitude-term row on the magnitude pull's own astrometry, which is why the
 spine guard reads both pulls ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).
 What no request can fix is `gateSkippedNullGMag` (<!-- count:classic-id-overlay/gateSkippedNullGMag -->112<!-- /count -->) and

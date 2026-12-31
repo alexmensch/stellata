@@ -26,7 +26,7 @@ simbad_wds_xids.tsv        ~1.2 MB, LFS. Per-WDS-component (Gaia DR3,
 simbad_wds_sptype.tsv      ~0.25 MB, LFS. 23,604 rows. sp_type per WDS
                            component oid, the rows build:binaries reads —
                            see README.md#the-wds-keyed-sp_type-pull.
-simbad_tyc_hd.tsv          ~11 MB, LFS. 336,351 rows. SIMBAD's own HD
+simbad_tyc_hd.tsv          ~11 MB, LFS. 336,354 rows. SIMBAD's own HD
                            attribution per Tycho-2 entry, keyed on TYC —
                            see README.md#the-tyc--hd-pull. Read through
                            SIMBAD_TYC_HD, with data/classic-ids/
@@ -137,8 +137,8 @@ digit width still read low-to-high; the order ranks nothing.
 A Tycho entry SIMBAD holds no HD for is **absent from the file**, so
 `has(tyc) === false` reads as "SIMBAD attributes no HD here" and never as "not
 asked": the request covers every TYC IV/25 or the manifest mentions, and
-every entry of a Tycho-2 pair. The 2026-11-17 pull asked 378,119, resolved
-378,106 and wrote 336,351 rows, 2,896 carrying more than one HD.
+every entry of a Tycho-2 pair. The 2026-12-31 pull asked 378,120, resolved
+378,107 and wrote 336,354 rows, 2,896 carrying more than one HD.
 
 Measured at the 2026-09-09 pull (8.6 min):
 
@@ -247,9 +247,8 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   flag, [Multiplicity status](/scripts/catalog/multiplicity/README.md#multiplicity-status)) +
   `build:membership` and `build:astrometry-request`, whose binding
   derivation reads its cross-IDs (`scripts/catalog/spine/primaries-tables.ts`).
-- `simbad_tyc_hd.tsv` → `build:membership`, the pair rule's check on a move
-  onto the other entry of a Tycho-2 pair
-  ([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
+- `simbad_tyc_hd.tsv` → `build:membership`, one of the witnesses for the HD a
+  record ships ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and `scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`'s adjudication.
 - `simbad_wds_sptype.tsv` → `scripts/binaries/build-binaries.ts` Stage 6
   (per-component sp_type, beats AT-HYG's system-inherited string).

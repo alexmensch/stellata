@@ -13,11 +13,9 @@ import {
   outcomeCode, refusalCode, retired, stageCodes, withParams, LIVE, type CodeDeclaration, type Retired, type StageCodes, type StageCounts,
 } from '../lineage/reason-codes/reason-codes-pure';
 import type { IsoDate } from '../../util/iso-date-pure';
-import { decimalParam, enumParam, optional, textParam, type ParamDeclarations, type ParamValues } from '../lineage/reason-codes/code-params-pure';
-import { PAIR_DISPOSITION_BASES } from './pair-review-dispositions-pure';
+import { decimalParam, enumParam, optional, textParam, type ParamValues } from '../lineage/reason-codes/code-params-pure';
 import { GATE_REASONS, type GateReason } from './binding/binding-gate-pure';
 import type { IdentifierCell } from '../spine/primaries-audit-pure';
-import { SPINE_CORRECTION_CELLS, type SpineCorrectionCell } from './spine-corrections/spine-corrections-pure';
 import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure';
 import { BINDING_SOURCES, type BindingSource } from './binding/binding-derivation-pure';
 import {
@@ -29,24 +27,10 @@ import {
 } from './ledger-rows-pure';
 import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding-review-dispositions-pure';
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
+import { GL_RUNGS, HD_SEED_REASONS, type GlRung, type SeededHd } from './seeding/seed-records-pure';
+import { RETIRED_MERGE_CODES } from './retired-merge-codes';
 import {
-  DERIVED_ONLY_CELLS, DERIVED_ONLY_CONFIRMS_BY_CELL, DERIVED_ONLY_MOVES_BY_CELL, DIFFERS_LINKS, DIFFERS_SETTLEMENTS_BY_CELL,
-  isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
-  type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
-  type MergeDivergence,
-  type UnlinkedLeaves,
-  type UnlinkedSettlement,
-  type UnlinkedStands,
-} from './merge-derivation/merge-derivation-pure';
-import { landingEntry } from './merge-derivation/label-edits-pure';
-import {
-  PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness,
-} from './merge-derivation/pair-rule/pair-rule-pure';
-import { DISPOSED_CELLS, type CellDispositionBasis, type DisposedCell, type UnlinkedDisposedCell } from './merge-derivation/cell-dispositions-pure';
-import type { WitnessSeparation } from './positional-witness/positional-witness-pure';
-import { KEY_CELLS, type KeyCell } from '../spine/association-audit-pure';
-import {
-  PAIR_REVIEW_REASONS, type MergeDivergenceKind, type MergeDivergenceRow, type PairReviewReason, type PairReviewRow,
+  SPINE_DIFF_CELLS, SPINE_DIFF_CHANGES, type MergeDivergenceRow, type PairReviewReason, type PairReviewRow, type SpineDiff, type SpineDiffCell, type SpineDiffChange,
 } from './ledger-rows-pure';
 import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { milliCell } from '../../util/tsv/artifact-pure';
@@ -207,8 +191,6 @@ const UNATTESTED_BRANCHES = {
 
 const LABEL_DROP_BRANCHES = {
   flamsteed_unattested: 'label-drop.flamsteed-unattested',
-  hd_unattested: 'label-drop.hd-unattested',
-  hd_other_hip: 'label-drop.hd-other-hip',
 } as const satisfies Record<LabelDropReason, string>;
 
 const DISPOSITION_DESCRIPTIONS = {
@@ -348,386 +330,79 @@ const LEAD_DESCRIPTIONS = {
   simbad: 'The winner rests on SIMBAD\'s cross-IDs alone.',
 } as const satisfies Record<BindingSource, string>;
 
+const PAIR = 'Tycho-2 gives the record\'s HIP to two or more entries, and';
 const PAIR_REVIEW_DESCRIPTIONS = {
   unwitnessed: 'the Gaia HIP cross-match names no source for the HIP, and HIP2\'s position falls on no entry or on more than one',
   no_entry_matches: 'no entry\'s Gaia TYC cross-match names the HIP\'s source',
   several_match: 'more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
-  gate_refused: 'one entry\'s Gaia TYC cross-match names the HIP\'s source, and the binding gates refuse that source for the moved record',
-  simbad_refused: 'Gaia\'s cross-matches or HIP2\'s position name one entry, and SIMBAD\'s TYC-to-HD cross-identification names that entry by HDs the moved record does not ship',
+  gate_refused: 'the entry whose Gaia source is the HIP\'s does not bind that source under the binding gates',
 } as const satisfies Record<PairReviewReason, string>;
-
-const RETIRED_HELD_DESCRIPTIONS = {
-  free: 'no other spine row carries it',
-  held: 'another spine row already carries it',
-} as const;
-
 const PAIR_REVIEW_BRANCHES = {
-  unwitnessed: 'merge.pair.review.unwitnessed',
-  no_entry_matches: 'merge.pair.review.no-entry-matches',
-  several_match: 'merge.pair.review.several-match',
-  gate_refused: 'merge.pair.review.gate-refused',
-  simbad_refused: 'merge.pair.review.simbad-refused-move',
+  unwitnessed: 'seed.hip.queued.unwitnessed',
+  no_entry_matches: 'seed.hip.queued.no-entry-matches',
+  several_match: 'seed.hip.queued.several-match',
+  gate_refused: 'seed.hip.queued.gate-refused',
 } as const satisfies Record<PairReviewReason, string>;
+
 type PairReviewBranch = (typeof PAIR_REVIEW_BRANCHES)[PairReviewReason];
-type DerivedOnlyBranch = {
-  [C in DerivedOnlyCell]:
-    | `merge.derived-only.${C}.${'shipped' | 'queued'}`
-    | `merge.derived-only.${C}.fills.${DerivedOnlyConfirm<C>}`
-    | `merge.derived-only.${C}.moves.${DerivedOnlyMove<C>}`
-    | `merge.derived-only.${C}.holder.${DiffersSettlement<C>}`;
-}[DerivedOnlyCell] | 'merge.derived-only.gl.refused.cns5-other-star' | DerivedOnlyDisposedBranch;
-const derivedOnlyDisposedBranch = (c: DisposedCell, basis: CellDispositionBasis) =>
-  `merge.derived-only.${c}.${basis === 'undecided' ? 'undecided' : 'moves.disposed'}` as const;
-type DerivedOnlyDisposedBranch = ReturnType<typeof derivedOnlyDisposedBranch>;
-const derivedOnlyBranch = (c: DerivedOnlyCell, outcome: 'shipped' | 'queued'): DerivedOnlyBranch =>
-  `merge.derived-only.${c}.${outcome}`;
-const derivedOnlyRuleBranch = <C extends DerivedOnlyCell>(
-  c: C, outcome: 'fills' | 'moves' | 'holder', rule: DiffersSettlement<C>,
-): DerivedOnlyBranch => `merge.derived-only.${c}.${outcome}.${rule}` as DerivedOnlyBranch;
-function derivedOnlyVerdictBranch(c: DerivedOnlyCell, v: DerivedOnlyVerdict): DerivedOnlyBranch {
-  if ('disposed' in v) return derivedOnlyDisposedBranch(c as DisposedCell, v.disposed);
-  if ('settled' in v) return derivedOnlyBranch(c, 'shipped');
-  if ('fills' in v) return derivedOnlyRuleBranch(c, 'fills', v.fills);
-  if ('holder' in v) return derivedOnlyRuleBranch(c, 'holder', v.holder);
-  if ('moves' in v) return derivedOnlyRuleBranch(c, 'moves', v.moves);
-  if ('refused' in v) return `merge.derived-only.gl.refused.${v.refused}`;
-  return derivedOnlyBranch(c, 'queued');
-}
-type DiffersBranchOf<L> = L extends DiffersLink ? `merge.differs.${L['to']}.${L['from']}` : never;
-type DiffersBranch = DiffersBranchOf<DiffersLink>;
-const differsBranch = (l: DiffersLink): DiffersBranch => `merge.differs.${l.to}.${l.from}` as DiffersBranch;
-type DiffersSettledBranch = {
-  [K in DiffersLink['key']]: Extract<DiffersLink, { key: K }> extends infer L extends DiffersLink
-    ? `merge.differs.${L['to']}.${L['from']}.${DiffersSettlement<L['to']>}` : never;
-}[DiffersLink['key']];
-const differsSettledBranch = <L extends DiffersLink>(l: L, s: DiffersSettlement<L['to']>): DiffersSettledBranch =>
-  `${differsBranch(l)}.${s}` as DiffersSettledBranch;
 
-const DIFFERS_SETTLEMENT_DESCRIPTIONS = {
-  'close-pair-uncontested': 'the close-pair rule\'s two TYC witnesses agree, and one names the HD the record ships',
-  'close-pair-refuse': 'the close-pair rule finds the record\'s Gaia source is another SIMBAD object than its TYC\'s, so the TYC cell is the crossed one and the HD stands',
-  'v50-pair': 'V/50 pairs the shipped HR with the shipped HD',
-  'cns5-source': 'CNS5\'s row for the record\'s own Gaia source names the shipped GJ',
-  'cns5-hip': 'CNS5 has no row for the record\'s own Gaia source, and its row for the record\'s HIP names the shipped GJ',
-} as const satisfies Record<DiffersSettlement, string>;
+const HIP_SEED_BRANCHES = { position: 'seed.hip.hip2-position', gaia: 'seed.hip.gaia', disposed: 'seed.hip.disposed', ruled: 'seed.hip.ruled' } as const;
+const HIP_SEED_PARAMS = { entry: textParam(), evidence: textParam() } as const;
+const glSeedBranch = (r: GlRung): `seed.gl.${GlRung}` => `seed.gl.${r}`;
+const GL_SEED_DESCRIPTIONS = {
+  disposition: 'a committed cell disposition gives it',
+  'cns5-source': 'CNS5\'s row for the record\'s own Gaia source names it',
+  'cns5-hip': 'CNS5\'s row for the record\'s HIP names it',
+  'v70a-hd': 'V/70A prints it beside the record\'s HD',
+  'v70a-position': 'V/70A\'s position for it falls on the record\'s Tycho-2 entry alone',
+  simbad: 'SIMBAD\'s object for the record\'s Gaia source carries it, and V/70A prints it with no HD',
+  'v70a-row': 'V/70A alone names the star, and the inherited roster lists the number',
+} as const satisfies Record<GlRung, string>;
 
-const derivedOnlyPrefix = (c: DerivedOnlyCell): string =>
-  `A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty`;
+const hdSeedBranch = (w: SeededHd['why']): `seed.hd.${SeededHd['why']}` => `seed.hd.${w}`;
+const HD_SEED_DESCRIPTIONS = {
+  disposed: 'the record ships this HD on a committed cell disposition, over the ones its links print',
+  refused: 'a committed cell disposition puts this HD, which a link prints for the record, on another entry',
+  'undecided-shown': 'the record ships this HD while a committed cell disposition says no measurement decides between it and the one another link prints',
+  'undecided-refused': 'the record does not take this HD, which IV/25 prints for it, while a committed cell disposition says no measurement decides whose it is',
+  withheld: 'this HD, printed beside the record\'s HIP, is the star\'s on the named entry, and the record does not take it',
+  'of-hip': 'IV/25 has none for the record\'s entry, and I/239 or IV/27A prints this one beside its HIP',
+} as const satisfies Record<SeededHd['why'], string>;
 
-const DERIVED_ONLY_CONFIRM_DESCRIPTIONS = {
-  'close-pair-uncontested': 'the close-pair rule\'s two TYC witnesses for the record agree, and one names the value',
-  'v50-pair': 'V/50 pairs the value with the record\'s shipped HD',
-  'cns5-source': 'CNS5\'s row for the record\'s own Gaia source names the value',
-  'cns5-hip': 'CNS5 has no row for the record\'s own Gaia source, and its row for the record\'s HIP names the value',
-} as const satisfies Record<DerivedOnlyConfirm, string>;
-
-const differsPrefix = (l: DiffersLink): string =>
-  `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values naming none the record answers to after the label merge, outside the pair rule`;
-
-type DiffersQueuedBranch =`${DiffersBranch}.queued`;
-const differsDisposedBranch = (l: DisposableLink, basis: CellDispositionBasis) =>
-  `merge.differs.${l.to}.${l.from}.${basis === 'undecided' ? 'undecided' : 'disposed'}` as const;
-type DiffersDisposedBranch = ReturnType<typeof differsDisposedBranch>;
-
-const differsQueuedBranch = (l: DiffersLink): DiffersQueuedBranch => `${differsBranch(l)}.queued`;
-
-const UNLINKED_DESCRIPTION = 'Neither the primaries\' own cross-references nor the Gaia and SIMBAD witnesses connect every identifier the spine row carries; only AT-HYG associates them.';
-
-type UnlinkedQueuedBranch = `merge.unlinked.${KeyCell}.queued`;
-type UnlinkedSettledBranch = { [C in KeyCell]: `merge.unlinked.${C}.${UnlinkedSettlement<C>}` }[KeyCell];
-const unlinkedQueuedBranch = (c: KeyCell): UnlinkedQueuedBranch => `merge.unlinked.${c}.queued`;
-const unlinkedSettledBranch = <C extends KeyCell>(c: C, s: UnlinkedSettlement<C>): UnlinkedSettledBranch =>
-  `merge.unlinked.${c}.${s}` as UnlinkedSettledBranch;
-const UNLINKED_STANDS_BRANCHES = {
-  issuer_record: 'merge.unlinked.gl.disposed',
-  blend: 'merge.unlinked.hip.blend',
-} as const satisfies Record<UnlinkedStands[UnlinkedDisposedCell], string>;
-const UNLINKED_LEAVES_BRANCHES = {
-  'cns5-other-star': 'merge.unlinked.gl.leaves.cns5-other-star',
-  disposed: 'merge.unlinked.gl.leaves.disposed',
-} as const satisfies Record<UnlinkedLeaves['leaves'], string>;
-type UnlinkedDecidedBranch =
-  | (typeof UNLINKED_STANDS_BRANCHES)[keyof typeof UNLINKED_STANDS_BRANCHES]
-  | (typeof UNLINKED_LEAVES_BRANCHES)[keyof typeof UNLINKED_LEAVES_BRANCHES];
-
-const UNLINKED_SETTLEMENT_DESCRIPTIONS = {
-  ...DIFFERS_SETTLEMENT_DESCRIPTIONS,
-  'not-shipped': 'an earlier rule — the pair rule, the label merge or a label drop — already moved the spine\'s value off the record, and that rule\'s row is the decision',
-  'v70a-position': 'V/70A\'s position for the shipped GJ, carried to the record\'s own Tycho-2 entry, lands inside the witness tolerance',
-  'entry-relabelled': 'the record no longer ships the HD or HR the spine row carried, and ships in their place the Tycho-2 entry\'s own (IV/25\'s HD for the entry, V/50\'s HR for that HD), so it ships the entry\'s star under its own names',
-} as const satisfies Record<UnlinkedSettlement, string>;
-
-const unlinkedPrefix = (c: KeyCell): string =>
-  `Neither the primaries' own cross-references nor the Gaia and SIMBAD witnesses connect the spine row's ${c} to its other identifiers; only AT-HYG associates them`;
-
-type MergeBranch =
-  | 'merge.pair.confirmed' | 'merge.pair.moves' | 'merge.pair.moves-record'
-  | PairDisposedBranch
-  | 'merge.pair.hip2.confirmed' | 'merge.pair.hip2.moves' | 'merge.pair.hip2.moves-record'
-  | UnlinkedQueuedBranch | UnlinkedSettledBranch | UnlinkedDecidedBranch
-  | 'merge.renumbered.gl.cns5-hip'
-  | PairReviewBranch | DerivedOnlyBranch | DiffersQueuedBranch | DiffersSettledBranch | DiffersDisposedBranch;
-
-const PAIR_DISPOSED_BRANCHES = {
-  unnamed: {
-    stays: 'merge.pair.disposed',
-    entry: 'merge.pair.disposed',
-    record: 'merge.pair.disposed-record',
-    addition: 'merge.pair.disposed-addition',
-  },
-  named: {
-    stays: 'merge.pair.disposed-named',
-    entry: 'merge.pair.disposed-named',
-    record: 'merge.pair.disposed-named-record',
-    addition: 'merge.pair.disposed-named-addition',
-  },
-} as const satisfies Record<PairDisposedOwner, Record<PairDisposedTarget, string>>;
-type PairDisposedBranch = (typeof PAIR_DISPOSED_BRANCHES)[PairDisposedOwner][PairDisposedTarget];
-const PAIR_DISPOSED_DESCRIPTIONS = {
-  unnamed: 'the pair rule names no owner, and a committed pair-review disposition',
-  named: 'HIP2\'s position or Gaia\'s cross-matches name one entry, and a committed pair-review disposition decides in the rule\'s place: it',
-} as const satisfies Record<PairDisposedOwner, string>;
-
-const PAIR = 'Tycho-2 gives the spine row\'s HIP to two or more entries, and';
-const PAIR_HIP2_FALLS = {
-  confirmed: 'falls on the spine entry alone.',
-  moves: 'falls on another entry alone, so the pair rule moves the record onto that entry.',
-  'moves-record': 'falls on the entry another spine record sits on alone, so the pair rule moves the HIP onto that record.',
-} as const;
-
-/** The params of a merge code about one cell. */
-const cellParams = (cell: KeyCell): ParamDeclarations => ({ cells: enumParam([cell]), derived: textParam(), evidence: textParam() });
-
-/** Every merge code with the divergence it records and the merge-divergence.tsv kind it writes, if any: the one table the declarations and the ledger view read. */
-const MERGE_BRANCHES: readonly {
-  branch: MergeBranch;
-  of: MergeDivergence['kind'];
-  ledger: MergeDivergenceKind | null;
-  description: string;
-  params?: ParamDeclarations;
-}[] = [
-  ...KEY_CELLS.map((c) => ({
-    branch: unlinkedQueuedBranch(c), of: 'unlinked' as const, ledger: 'unlinked' as const,
-    description: `${unlinkedPrefix(c)}, and no rule settles the cell: it is queued for review and the shipped value stands.`,
-  })),
-  ...KEY_CELLS.flatMap((c) => (UNLINKED_SETTLEMENTS_BY_CELL[c] as readonly UnlinkedSettlement[]).map((s) => ({
-    branch: unlinkedSettledBranch(c, s), of: 'unlinked' as const, ledger: null,
-    description: `${unlinkedPrefix(c)}, and ${UNLINKED_SETTLEMENT_DESCRIPTIONS[s]}.`,
-    params: cellParams(c),
-  }))),
-  {
-    branch: UNLINKED_STANDS_BRANCHES.issuer_record, of: 'unlinked', ledger: null,
-    description: `${unlinkedPrefix('gl')}, no rule settles the cell, and a disposition cites V/70A's own record of the star: the shipped value stands.`,
-    params: cellParams('gl'),
-  },
-  {
-    branch: UNLINKED_STANDS_BRANCHES.blend, of: 'unlinked', ledger: null,
-    description: `${unlinkedPrefix('hip')}, and a disposition cites Hipparcos's measurement of the pair as one star: the number is the pair's, and stands on its primary.`,
-    params: cellParams('hip'),
-  },
-  {
-    branch: UNLINKED_LEAVES_BRANCHES['cns5-other-star'], of: 'unlinked', ledger: 'unlinked',
-    description: `${unlinkedPrefix('gl')}, V/70A's position does not confirm it, and every CNS5 row for the number names another star: it leaves the record.`,
-    params: cellParams('gl'),
-  },
-  {
-    branch: UNLINKED_LEAVES_BRANCHES.disposed, of: 'unlinked', ledger: 'unlinked',
-    description: `${unlinkedPrefix('gl')}, no rule settles the cell, and a disposition cites V/70A's own record of another star: it leaves the record, for the one that star is where the spine holds it.`,
-    params: cellParams('gl'),
-  },
-  {
-    branch: 'merge.pair.confirmed', of: 'pair-confirmed', ledger: null,
-    description: `${PAIR} the HIP's Gaia source is the spine entry's own.`,
-  },
-  {
-    branch: 'merge.pair.moves', of: 'pair-moves', ledger: null,
-    description: `${PAIR} the HIP's Gaia source is another entry's, so the pair rule moves the record onto that entry.`,
-  },
-  {
-    branch: 'merge.pair.moves-record', of: 'pair-moves', ledger: 'pair_moves',
-    description: `${PAIR} the HIP's Gaia source is the entry another spine record sits on, so the pair rule moves the HIP onto that record.`,
-  },
-  ...([
-    ['confirmed', 'pair-confirmed', null],
-    ['moves', 'pair-moves', null],
-    ['moves-record', 'pair-moves', 'pair_moves'],
-  ] as const).map(([what, of, ledger]) => ({
-    branch: `merge.pair.hip2.${what}` as const, of, ledger,
-    description: `${PAIR} HIP2's position ${PAIR_HIP2_FALLS[what]}`,
-    params: { cells: enumParam(['hip']), derived: textParam(), evidence: textParam() },
-  })),
-  ...PAIR_DISPOSED_OWNERS.flatMap((owner) => {
-    const at = `${PAIR} ${PAIR_DISPOSED_DESCRIPTIONS[owner]}`;
-    const branches = PAIR_DISPOSED_BRANCHES[owner];
-    const params = { cells: enumParam(['hip']), derived: textParam(), evidence: enumParam(PAIR_DISPOSITION_BASES) };
-    const newParams = owner === 'named' ? { params } : {};
-    return [
-      {
-        branch: branches.entry, of: 'pair-disposed' as const, ledger: null,
-        description: `${at} puts the HIP on the entry it names.`,
-        ...newParams,
-      },
-      {
-        branch: branches.record, of: 'pair-disposed' as const, ledger: 'pair_moves' as const,
-        description: `${at} moves the HIP onto the entry another spine record sits on.`,
-        ...newParams,
-      },
-      {
-        branch: branches.addition, of: 'pair-disposed' as const, ledger: 'hip_leaves' as const,
-        description: `${at} puts the HIP on an entry no spine record sits on, IV/25 giving the two entries HDs and none shared: the HIP leaves the record for that star's addition, and the record keeps its entry and labels.`,
-        params,
-      },
-    ];
-  }),
-  ...PAIR_REVIEW_REASONS.map((r) => ({
-    branch: PAIR_REVIEW_BRANCHES[r], of: 'pair-review' as const, ledger: null,
-    description: `${PAIR} the pair rule names no owner: ${PAIR_REVIEW_DESCRIPTIONS[r]}.`,
-  })),
-  ...DERIVED_ONLY_CELLS.flatMap((c) => {
-    const at = derivedOnlyPrefix(c);
-    const confirms = DERIVED_ONLY_CONFIRMS_BY_CELL[c] as readonly DerivedOnlyConfirm[];
-    return [
-      {
-        branch: derivedOnlyBranch(c, 'shipped'), of: 'derived-only' as const, ledger: null,
-        description: `${at}, and the record already answers to the value after the label merge, whose row is the decision.`,
-      },
-      {
-        branch: derivedOnlyBranch(c, 'queued'), of: 'derived-only' as const, ledger: 'derived_only' as const,
-        description: `${at}, and no rule settles which record the value belongs to: it is queued for review and the shipped cells stand.`,
-      },
-      ...confirms.map((s) => ({
-        branch: derivedOnlyRuleBranch(c, 'fills', s), of: 'derived-only' as const, ledger: null,
-        description: `${at}; no other spine record ships it, and ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}: the record takes the value.`,
-        params: cellParams(c),
-      })),
-      ...(DERIVED_ONLY_MOVES_BY_CELL[c] as readonly DerivedOnlyMove[]).map((s) => ({
-        branch: derivedOnlyRuleBranch(c, 'moves', s), of: 'derived-only' as const, ledger: 'derived_only' as const,
-        description: `${at}; another spine record ships it, ${DERIVED_ONLY_CONFIRM_DESCRIPTIONS[s]}, and the rule does not stand by the other record: the value moves onto this record.`,
-        params: cellParams(c),
-      })),
-      ...(DIFFERS_SETTLEMENTS_BY_CELL[c] as readonly DiffersSettlement[]).map((s) => ({
-        branch: derivedOnlyRuleBranch(c, 'holder', s), of: 'derived-only' as const, ledger: null,
-        description: `${at}; another spine record ships it, and for that record ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: it keeps the value.`,
-        params: cellParams(c),
-      })),
-    ];
-  }),
-  ...DISPOSED_CELLS.flatMap((c) => [
-    {
-      branch: derivedOnlyDisposedBranch(c, 'issuer_record'), of: 'derived-only' as const, ledger: 'derived_only' as const,
-      description: `${derivedOnlyPrefix(c)}; another spine record ships it, no rule settles which record it belongs to, and a disposition cites the issuing catalogue's own record of this star: the value moves onto this record.`,
-      params: cellParams(c),
-    },
-    {
-      branch: derivedOnlyDisposedBranch(c, 'undecided'), of: 'derived-only' as const, ledger: 'derived_only' as const,
-      description: `${derivedOnlyPrefix(c)}, no rule settles which record it belongs to, and a disposition records that no measurement does either: the shipped cells stand until one does.`,
-      params: cellParams(c),
-    },
-  ]),
-  {
-    branch: 'merge.derived-only.gl.refused.cns5-other-star', of: 'derived-only', ledger: null,
-    description: `${derivedOnlyPrefix('gl')}, and CNS5 prints it on another row than the record's own, so the number is another star's: the shipped cells stand.`,
-    params: cellParams('gl'),
-  },
-  {
-    branch: 'merge.renumbered.gl.cns5-hip', of: 'renumbered', ledger: 'renumbered',
-    description: 'The record ships a gl value, CNS5 has no row for its own Gaia source, and CNS5\'s row for its HIP names another number no other spine record ships: the record takes CNS5\'s.',
-    params: cellParams('gl'),
-  },
-  ...DIFFERS_LINKS.map((l) => ({
-    branch: differsQueuedBranch(l), of: 'differs' as const, ledger: 'differs' as const,
-    description: `${differsPrefix(l)}, and no rule settles the cell: it is queued for review and the shipped value stands.`,
-  })),
-  ...DIFFERS_LINKS.filter(isDisposableLink).flatMap((l) => [
-    {
-      branch: differsDisposedBranch(l, 'issuer_record'), of: 'differs' as const, ledger: null,
-      description: `${differsPrefix(l)}, no rule settles the cell, and a disposition cites the issuing catalogue's own record of the shipped value's star: the shipped value stands.`,
-      params: cellParams(l.to),
-    },
-    {
-      branch: differsDisposedBranch(l, 'undecided'), of: 'differs' as const, ledger: 'differs' as const,
-      description: `${differsPrefix(l)}, no rule settles the cell, and a disposition records that no measurement does either: the shipped value stands until one does.`,
-      params: cellParams(l.to),
-    },
-  ]),
-  ...DIFFERS_LINKS.flatMap((l) => (DIFFERS_SETTLEMENTS_BY_CELL[l.to] as readonly DiffersSettlement[]).map((s) => ({
-    branch: differsSettledBranch(l, s), of: 'differs' as const, ledger: null,
-    description: `${differsPrefix(l)}, and ${DIFFERS_SETTLEMENT_DESCRIPTIONS[s]}: the shipped value stands.`,
-    params: cellParams(l.to),
-  }))),
-];
-
-/** The merge codes whose rows `merge-divergence.tsv` records as `kind`. */
-export function mergeBranchesLedgeredAs(kind: MergeDivergenceKind): MergeBranch[] {
-  return MERGE_BRANCHES.filter((d) => d.ledger === kind).map((d) => d.branch);
-}
-
-const MERGE_ADDED: Readonly<Record<MergeBranch, IsoDate>> = {
-  'merge.unlinked.gl.disposed': '2026-12-30', 'merge.unlinked.hip.blend': '2026-12-30',
-  'merge.unlinked.gl.leaves.cns5-other-star': '2026-12-30', 'merge.unlinked.gl.leaves.disposed': '2026-12-30',
-  'merge.derived-only.hd.moves.disposed': '2026-12-30', 'merge.derived-only.hd.undecided': '2026-12-30',
-  'merge.derived-only.gl.fills.cns5-hip': '2026-12-30', 'merge.derived-only.gl.holder.cns5-hip': '2026-12-30',
-  'merge.derived-only.gl.moves.cns5-hip': '2026-12-30', 'merge.derived-only.gl.refused.cns5-other-star': '2026-12-30',
-  'merge.differs.gl.hd.cns5-hip': '2026-12-30', 'merge.differs.gl.hip.cns5-hip': '2026-12-30',
-  'merge.renumbered.gl.cns5-hip': '2026-12-30', 'merge.unlinked.gl.cns5-hip': '2026-12-30',
-  'merge.derived-only.gl.fills.cns5-source': '2026-12-09', 'merge.derived-only.gl.holder.cns5-source': '2026-12-09',
-  'merge.derived-only.gl.moves.cns5-source': '2026-12-09', 'merge.derived-only.gl.queued': '2026-12-09',
-  'merge.derived-only.gl.shipped': '2026-12-09', 'merge.derived-only.hd.fills.close-pair-uncontested': '2026-12-09',
-  'merge.derived-only.hd.holder.close-pair-refuse': '2026-12-09', 'merge.derived-only.hd.holder.close-pair-uncontested': '2026-12-09',
-  'merge.derived-only.hd.queued': '2026-12-09', 'merge.derived-only.hd.shipped': '2026-12-09', 'merge.derived-only.hip.queued': '2026-12-09',
-  'merge.derived-only.hip.shipped': '2026-12-09', 'merge.derived-only.hr.fills.v50-pair': '2026-12-09',
-  'merge.derived-only.hr.holder.v50-pair': '2026-12-09', 'merge.derived-only.hr.moves.v50-pair': '2026-12-09',
-  'merge.derived-only.hr.queued': '2026-12-09', 'merge.derived-only.hr.shipped': '2026-12-09', 'merge.differs.gl.hd.cns5-source': '2026-11-16',
-  'merge.differs.gl.hd.queued': '2026-11-16', 'merge.differs.gl.hip.cns5-source': '2026-11-16', 'merge.differs.gl.hip.queued': '2026-11-16',
-  'merge.differs.hd.hip.close-pair-refuse': '2026-11-16', 'merge.differs.hd.hip.close-pair-uncontested': '2026-11-16',
-  'merge.differs.hd.hip.disposed': '2026-12-30', 'merge.differs.hd.hip.undecided': '2026-12-30',
-  'merge.differs.hd.tyc.disposed': '2026-12-30', 'merge.differs.hd.tyc.undecided': '2026-12-30',
-  'merge.differs.hd.hip.queued': '2026-11-16', 'merge.differs.hd.tyc.close-pair-refuse': '2026-11-16',
-  'merge.differs.hd.tyc.close-pair-uncontested': '2026-11-16', 'merge.differs.hd.tyc.queued': '2026-11-16',
-  'merge.differs.hip.tyc.queued': '2026-11-16', 'merge.differs.hr.hd.queued': '2026-11-16', 'merge.differs.hr.hd.v50-pair': '2026-11-16',
-  'merge.pair.confirmed': '2026-11-14', 'merge.pair.disposed': '2026-11-16', 'merge.pair.disposed-addition': '2026-12-13',
-  'merge.pair.disposed-named': '2026-12-26', 'merge.pair.disposed-named-addition': '2026-12-26', 'merge.pair.disposed-named-record': '2026-12-26',
-  'merge.pair.disposed-record': '2026-11-16', 'merge.pair.hip2.confirmed': '2026-12-26', 'merge.pair.hip2.moves': '2026-12-26',
-  'merge.pair.hip2.moves-record': '2026-12-26', 'merge.pair.moves': '2026-11-14', 'merge.pair.moves-record': '2026-11-16',
-  'merge.pair.review.gate-refused': '2026-11-16', 'merge.pair.review.no-entry-matches': '2026-11-14',
-  'merge.pair.review.several-match': '2026-11-14', 'merge.pair.review.simbad-refused-move': '2026-11-18',
-  'merge.pair.review.unwitnessed': '2026-11-18', 'merge.unlinked.gl.cns5-source': '2026-11-17', 'merge.unlinked.gl.not-shipped': '2026-11-17',
-  'merge.unlinked.gl.queued': '2026-11-17', 'merge.unlinked.gl.v70a-position': '2026-11-17', 'merge.unlinked.hd.close-pair-refuse': '2026-11-17',
-  'merge.unlinked.hd.close-pair-uncontested': '2026-11-17', 'merge.unlinked.hd.not-shipped': '2026-11-17', 'merge.unlinked.hd.queued': '2026-11-17',
-  'merge.unlinked.hip.not-shipped': '2026-11-17', 'merge.unlinked.hip.queued': '2026-11-17', 'merge.unlinked.hr.not-shipped': '2026-11-17',
-  'merge.unlinked.hr.queued': '2026-11-17', 'merge.unlinked.hr.v50-pair': '2026-11-17', 'merge.unlinked.tyc.entry-relabelled': '2026-12-13',
-  'merge.unlinked.tyc.not-shipped': '2026-11-17', 'merge.unlinked.tyc.queued': '2026-11-17',
+const pairReviewCode = (r: PairReviewReason) => withParams(
+  outcomeCode('2026-12-31', `${PAIR} ${PAIR_REVIEW_DESCRIPTIONS[r]}: the HIP seeds a record on no entry and is queued for review.`),
+  { entries: textParam(), evidence: textParam() },
+);
+/** What put a record's HIP on its Tycho-2 entry where Tycho-2 alone does not, and what gave it its GJ, or an HD IV/25 alone does not. */
+const SEED_CODES = {
+  'seed.hip.hip2-position': withParams(outcomeCode('2026-12-31', `${PAIR} HIP2's position falls on this one alone.`), HIP_SEED_PARAMS),
+  'seed.hip.gaia': withParams(outcomeCode('2026-12-31', `${PAIR} the HIP's Gaia source is this one's.`), HIP_SEED_PARAMS),
+  'seed.hip.disposed': withParams(outcomeCode('2026-12-31', `${PAIR} a committed pair-review disposition puts it on this one.`), HIP_SEED_PARAMS),
+  'seed.hip.ruled': withParams(outcomeCode('2026-12-31', 'Tycho-2 names the record\'s HIP on no entry, and a committed cell disposition puts it on this one.'), HIP_SEED_PARAMS),
+  'seed.hip.queued.unwitnessed': pairReviewCode('unwitnessed'),
+  'seed.hip.queued.no-entry-matches': pairReviewCode('no_entry_matches'),
+  'seed.hip.queued.several-match': pairReviewCode('several_match'),
+  'seed.hip.queued.gate-refused': pairReviewCode('gate_refused'),
+  ...Object.fromEntries(GL_RUNGS.map((r) => [
+    glSeedBranch(r), withParams(outcomeCode('2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
+  ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,
+  ...Object.fromEntries(HD_SEED_REASONS.map((w) => [
+    hdSeedBranch(w), withParams(outcomeCode('2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
+  ])) as unknown as Record<`seed.hd.${SeededHd['why']}`, CodeDeclaration<typeof LIVE>>,
 };
 
-const MERGE_CODES = Object.fromEntries(MERGE_BRANCHES.map(({ branch, description, params }) => {
-  const code = outcomeCode(MERGE_ADDED[branch], description);
-  return [branch, params === undefined ? code : withParams(code, params)];
-})) as Record<MergeBranch, CodeDeclaration<typeof LIVE>>;
-
-const RETIRED_PAIR_POSITION_ADDED: Readonly<Record<keyof typeof PAIR_HIP2_FALLS, IsoDate>> = {
-  confirmed: '2026-11-18', moves: '2026-11-18', 'moves-record': '2026-11-18',
-};
-
-const RETIRED_DERIVED_ONLY_ADDED: Readonly<Record<DerivedOnlyCell, Readonly<Record<'free' | 'held', IsoDate>>>> = {
-  hip: { free: '2026-11-14', held: '2026-11-14' },
-  hd: { free: '2026-11-14', held: '2026-11-14' },
-  hr: { free: '2026-11-14', held: '2026-11-14' },
-  gl: { free: '2026-11-14', held: '2026-11-14' },
-};
-
-const RETIRED_DERIVED_ONLY_CODES = Object.fromEntries(DERIVED_ONLY_CELLS.flatMap((c) => (['free', 'held'] as const).map((h) => [
-  `merge.derived-only.${c}.${h}`,
-  outcomeCode(RETIRED_DERIVED_ONLY_ADDED[c][h], `A primary's own link puts a ${c} value on the spine row where the spine leaves the cell empty; ${RETIRED_HELD_DESCRIPTIONS[h]}.`, 'none', retired('2026-12-09')),
-]))) as Record<`merge.derived-only.${DerivedOnlyCell}.${'free' | 'held'}`, CodeDeclaration<Retired>>;
-
-const RETIRED_DIFFERS_ADDED: Readonly<Record<DiffersLink['key'], IsoDate>> = {
-  'hip<tyc': '2026-11-14', 'hd<tyc': '2026-11-14', 'hd<hip': '2026-11-14', 'hr<hd': '2026-11-14', 'gl<hip': '2026-11-14', 'gl<hd': '2026-11-14',
-};
-
-const RETIRED_DIFFERS_CODES = Object.fromEntries(DIFFERS_LINKS.map((l) => [
-  differsBranch(l),
-  outcomeCode(RETIRED_DIFFERS_ADDED[l.key], `A primary's own link from the spine row's ${l.from} fills its ${l.to} with values that leave out the spine's, outside the pair rule.`, 'none', retired('2026-11-16')),
-])) as Record<DiffersBranch, CodeDeclaration<Retired>>;
+const spineDiffBranch = (c: SpineDiffCell | 'tyc', change: SpineDiffChange): `spine-diff.${SpineDiffCell | 'tyc'}.${SpineDiffChange}` => `spine-diff.${c}.${change}`;
+const SPINE_DIFF_DESCRIPTIONS = {
+  added: 'the record ships a value the inherited spine\'s row left empty',
+  removed: 'the record ships no value where the inherited spine\'s row printed one',
+  replaced: 'the record answers to another value than the inherited spine\'s row printed',
+} as const satisfies Record<SpineDiffChange, string>;
+const SPINE_DIFF_BRANCHES = (['tyc', ...SPINE_DIFF_CELLS] as const).flatMap((cell) => SPINE_DIFF_CHANGES.map((change) => ({ cell, change, branch: spineDiffBranch(cell, change) })));
+const SPINE_DIFF_PARAMS = { spine: textParam(), ships: textParam() } as const;
+/** Written after the records are decided: spine-comparison/README.md. */
+const SPINE_DIFF_CODES = Object.fromEntries(SPINE_DIFF_BRANCHES.map(({ cell, change, branch }) => [
+  branch, withParams(outcomeCode('2026-12-31', `Compared once the records were decided, on ${cell}: ${SPINE_DIFF_DESCRIPTIONS[change]}.`), SPINE_DIFF_PARAMS),
+])) as unknown as Record<(typeof SPINE_DIFF_BRANCHES)[number]['branch'], CodeDeclaration<typeof LIVE>>;
 
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
   prefix: P, added: Readonly<Record<O, Readonly<Record<S, IsoDate>>>>, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
@@ -865,22 +540,12 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'unattested.gl': outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'),
   'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.', 'none', retired('2026-12-30')),
   'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.'),
-  'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.'),
-  'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.'),
-  'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.'),
-  ...MERGE_CODES,
-  'merge.unlinked': outcomeCode('2026-11-14', UNLINKED_DESCRIPTION, 'none', retired('2026-11-17')),
-  ...Object.fromEntries((Object.keys(PAIR_HIP2_FALLS) as (keyof typeof PAIR_HIP2_FALLS)[]).map((what) => [
-    `merge.pair.position.${what}`,
-    outcomeCode(
-      RETIRED_PAIR_POSITION_ADDED[what],
-      `${PAIR} Gaia cross-matches the HIP to no source, and HIP2's position ${PAIR_HIP2_FALLS[what]}`, 'none', retired('2026-12-26'),
-    ),
-  ])),
-  'merge.pair.review.no-hip-source': outcomeCode('2026-11-14', `${PAIR} the pair rule names no owner: the Gaia HIP cross-match names no source for the HIP.`, 'none', retired('2026-11-18')),
-  'merge.pair.review.simbad-refused': outcomeCode('2026-11-16', `${PAIR} the pair rule names no owner: one entry's Gaia TYC cross-match names the HIP's source, and SIMBAD's TYC-to-HD cross-identification names that entry by HDs the moved record does not ship.`, 'none', retired('2026-11-18')),
-  ...RETIRED_DIFFERS_CODES,
-  ...RETIRED_DERIVED_ONLY_CODES,
+  'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.', 'none', retired('2026-12-31')),
+  'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.', 'none', retired('2026-12-31')),
+  'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.', 'none', retired('2026-12-31')),
+  ...SEED_CODES,
+  ...SPINE_DIFF_CODES,
+  ...RETIRED_MERGE_CODES,
 });
 
 
@@ -989,15 +654,18 @@ export type MembershipOutcome =
   }
   | { readonly kind: 'route-disagree'; readonly tycSourceId: string; readonly hipSourceId: string }
   | { readonly kind: 'blocked-designation'; readonly designations: readonly string[] }
-  | { readonly kind: 'merge'; readonly divergence: MergeDivergence }
+  | { readonly kind: 'seed-hip'; readonly by: keyof typeof HIP_SEED_BRANCHES; readonly entry: string; readonly evidence: string }
+  | { readonly kind: 'seed-hip-queued'; readonly reason: PairReviewReason; readonly entries: readonly string[]; readonly evidence: string }
+  | ({ readonly kind: 'seed-hd' } & SeededHd)
+  | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
+  | { readonly kind: 'spine-diff'; readonly diff: SpineDiff }
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
   | {
     readonly kind: 'label-drop';
     readonly reason: LabelDropReason;
     readonly cell: LabelDropCell;
     readonly value: string;
-  }
-  | { readonly kind: 'hd-other-hip-simbad-silent'; readonly value: string };
+  };
 
 export interface KeyedOutcome {
   readonly key: string;
@@ -1037,7 +705,11 @@ type ParamsOf<B extends Branch> =
   : B extends `addition-binding.${string}` ? Candidate
   : B extends `label-drop.${string}` ? { cell: string; value: string }
   : B extends `unattested.${UnattestedCell}` ? { value: string }
-  : B extends MergeBranch ? Pick<MergeDivergenceRow, 'cells' | 'derived' | 'evidence'>
+  : B extends PairReviewBranch ? { entries: string; evidence: string }
+  : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
+  : B extends `seed.gl.${GlRung}` ? { gl: string }
+  : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
+  : B extends `spine-diff.${string}` ? { spine: string; ships: string }
   : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
   : Record<string, never>;
 
@@ -1144,114 +816,14 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       });
     case 'label-drop':
       return row(key, LABEL_DROP_BRANCHES[o.reason], { cell: o.cell, value: o.value });
-    case 'hd-other-hip-simbad-silent':
-      return row(key, 'label-drop.not-taken.hd-simbad-silent', { cell: 'hd', value: o.value });
-    case 'merge': return mergeRow(key, o.divergence);
+    case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
+    case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
+    case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
+    case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
+    case 'spine-diff': return row(key, spineDiffBranch(o.diff.cell, o.diff.change), { spine: o.diff.spine, ships: o.diff.ships });
     default: {
       const unmapped: never = o;
       throw new Error(`membership outcome with no row mapping: ${JSON.stringify(unmapped)}`);
-    }
-  }
-}
-
-const separationsEvidence = (separations: readonly WitnessSeparation[]): string =>
-  separations.map((s) => `${s.tyc} ${s.separationArcsec.toFixed(3)}"`).join('|');
-
-/** The HIP's Gaia source, or every entry's separation from HIP2's carried position. */
-function pairWitnessEvidence(w: PairWitness): string {
-  return w.by === 'gaia' ? w.sourceId : separationsEvidence(w.separations);
-}
-
-/** The queue reason, and for an unwitnessed pair what HIP2's position found. */
-function pairQueuedEvidence(q: PairQueued): string {
-  if (q.reason !== 'unwitnessed') return q.reason;
-  if (q.position.kind === 'no-hip2-position') return 'unwitnessed; no-hip2-position';
-  return `unwitnessed; ${q.position.kind}; ${separationsEvidence(q.position.separations)}`;
-}
-
-/** `held` where another spine record ships the value, then the rule's verdict. */
-function derivedOnlyEvidence(v: DerivedOnlyVerdict): string {
-  if ('disposed' in v) {
-    return v.disposed === 'undecided' ? `${v.held ? 'held' : 'free'}; undecided, ${v.queued}` : `held; ${v.disposed}; from ${v.from}`;
-  }
-  if ('settled' in v) return v.settled;
-  if ('fills' in v) return `free; ${v.fills}`;
-  if ('holder' in v) return `held; ${v.holder}`;
-  if ('moves' in v) return `held; ${v.moves}; from ${v.from}`;
-  if ('refused' in v) return v.refused;
-  return `${v.held ? 'held' : 'free'}; ${v.queued}`;
-}
-
-const DERIVED_ONLY_MOVE_EVIDENCE = /^held; [^;]+; from (\S+)$/;
-
-const renumberedEvidence = (ships: string, rule: string): string => `ships ${ships}; ${rule}`;
-const RENUMBERED_EVIDENCE = /^ships ([^;]+); [^;]+$/;
-
-const unlinkedLeavesEvidence = (v: UnlinkedLeaves): string =>
-  `leaves ${v.ships}; ${v.leaves}; onto ${landingEntry(v) ?? 'no spine record'}`;
-const UNLINKED_LEAVES_EVIDENCE = /; leaves ([^;]+); [^;]+; onto /;
-
-/** The value a ledger row's edit took off a record, read back from its evidence: a derived-only move's off the record
- *  holding it, a renumbering's and an unlinked departure's off its own. Null where the row edits nothing. */
-export function labelRemovalOf(r: MergeDivergenceRow): { cell: string; value: string } | null {
-  if (r.divergence === 'derived_only') return DERIVED_ONLY_MOVE_EVIDENCE.test(r.evidence) ? { cell: r.cells, value: r.derived } : null;
-  const evidence = r.divergence === 'renumbered' ? RENUMBERED_EVIDENCE : r.divergence === 'unlinked' ? UNLINKED_LEAVES_EVIDENCE : null;
-  const ships = evidence?.exec(r.evidence)?.[1];
-  return ships === undefined ? null : { cell: r.cells, value: ships };
-}
-
-function mergeRow(key: string, d: MergeDivergence): LineageRow {
-  switch (d.kind) {
-    case 'unlinked': {
-      const witness = d.separations.length === 0 ? '' : `; v70a ${d.separations[0].separationArcsec.toFixed(1)}"`;
-      const params = { cells: d.cell, derived: d.witnessed };
-      if ('settled' in d.verdict) {
-        return row(key, unlinkedSettledBranch(d.cell, d.verdict.settled), { ...params, evidence: `${d.published}${witness}` });
-      }
-      if ('disposed' in d.verdict) {
-        return row(key, UNLINKED_STANDS_BRANCHES[d.verdict.disposed], { ...params, evidence: `${d.published}; ${d.verdict.disposed}${witness}` });
-      }
-      if ('leaves' in d.verdict) {
-        return row(key, UNLINKED_LEAVES_BRANCHES[d.verdict.leaves], { ...params, evidence: `${d.published}; ${unlinkedLeavesEvidence(d.verdict)}${witness}` });
-      }
-      return row(key, unlinkedQueuedBranch(d.cell), { ...params, evidence: `${d.published}; ${d.verdict.queued}${witness}` });
-    }
-    case 'pair-confirmed':
-      return row(key, d.witness.by === 'gaia' ? 'merge.pair.confirmed' : 'merge.pair.hip2.confirmed', {
-        cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
-      });
-    case 'pair-moves': {
-      const prefix = d.witness.by === 'gaia' ? 'merge.pair' : 'merge.pair.hip2';
-      return row(key, d.onto === 'entry' ? `${prefix}.moves` : `${prefix}.moves-record`, {
-        cells: 'hip', derived: d.owner, evidence: pairWitnessEvidence(d.witness),
-      });
-    }
-    case 'pair-disposed':
-      return row(key, PAIR_DISPOSED_BRANCHES[d.owner][d.onto], {
-        cells: 'hip', derived: d.keep, evidence: d.basis,
-      });
-    case 'pair-review':
-      return row(key, PAIR_REVIEW_BRANCHES[d.reason], { cells: 'hip', derived: d.entries.join('|'), evidence: pairQueuedEvidence(d) });
-    case 'derived-only':
-      return row(key, derivedOnlyVerdictBranch(d.cell, d.verdict), {
-        cells: d.cell, derived: d.value, evidence: derivedOnlyEvidence(d.verdict),
-      });
-    case 'renumbered':
-      return row(key, 'merge.renumbered.gl.cns5-hip', { cells: d.cell, derived: d.value, evidence: renumberedEvidence(d.ships, d.rule) });
-    case 'differs': {
-      const evidence = `from ${d.link.from}; ships ${d.ships ?? 'none'}`;
-      const params = { cells: d.link.to, derived: d.derived.join('|') };
-      if ('settled' in d.verdict) {
-        return row(key, differsSettledBranch(d.link, d.verdict.settled), { ...params, evidence });
-      }
-      if (isDisposable(d) && 'disposed' in d.verdict) {
-        return row(key, differsDisposedBranch(d.link, d.verdict.disposed), { ...params, evidence: `${evidence}; ${d.verdict.disposed}, ${d.verdict.queued}` });
-      }
-      return row(key, differsQueuedBranch(d.link), { ...params, evidence: `${evidence}; ${d.verdict.queued}` });
-    }
-    default: {
-      const unmapped: never = d;
-      throw new Error(`merge divergence with no row mapping: ${JSON.stringify(unmapped)}`);
     }
   }
 }
@@ -1308,9 +880,8 @@ export function membershipLedgers(
     }
   };
 
-  const merged = new Map<string, [MergeDivergenceKind, MergeBranch]>(MERGE_BRANCHES.flatMap(({ branch, ledger }) => (
-    ledger === null ? [] : [[MEMBERSHIP_CODES.code(branch), [ledger, branch]] as const]
-  )));
+  const diffs = new Map<string, { cell: SpineDiffCell; change: SpineDiffChange; branch: (typeof SPINE_DIFF_BRANCHES)[number]['branch'] }>(SPINE_DIFF_BRANCHES.flatMap(({ cell, change, branch }) => (
+    cell === 'tyc' ? [] : [[MEMBERSHIP_CODES.code(branch), { cell, change, branch }] as const])));
   const pairReviews = invert(PAIR_REVIEW_BRANCHES);
   const out: MembershipLedgers = {
     ledger: [], bindingReview: [], labelDrops: [], flips: [], mergeDivergence: [], pairReview: [],
@@ -1325,13 +896,14 @@ export function membershipLedgers(
     const flip = flipBranches.get(r.code);
     const queue = queued.get(r.code);
     const disposal = disposed.get(r.code);
-    const merge = merged.get(r.code);
+    const diff = diffs.get(r.code);
     const pairReview = pairReviews.get(r.code);
     if (pairReview !== undefined) {
-      const { derived } = paramsAs(r, pairReview[1]);
-      out.pairReview.push({ ...tuple(of(r.key)), entries: derived.split('|'), reason: pairReview[0] });
-    } else if (merge !== undefined) {
-      out.mergeDivergence.push({ ...tuple(of(r.key)), divergence: merge[0], ...paramsAs(r, merge[1]) });
+      const { entries } = paramsAs(r, pairReview[1]);
+      out.pairReview.push({ ...tuple(of(r.key)), entries: entries.split('|'), reason: pairReview[0] });
+    } else if (diff !== undefined) {
+      const { spine, ships } = paramsAs(r, diff.branch);
+      out.mergeDivergence.push({ ...tuple(of(r.key)), cell: diff.cell, change: diff.change, spine, ships });
     } else if (addition !== undefined) out.ledger.push({ ...tuple(of(r.key)), reason: addition });
     else if (r.code === MEMBERSHIP_CODES.code('component')) {
       const { designation } = paramsAs(r, 'component');
@@ -1364,8 +936,7 @@ export type MembershipDerivedCounts = Readonly<Record<
   | 'sharedDesignations'
   | 'rowsWithHdAlt'
   | 'rowsWithHrAlt'
-  | 'flamsteedRefusals'
-  | `spineCellsCorrected.${SpineCorrectionCell}`,
+  | 'flamsteedRefusals',
   number
 >>;
 
@@ -1466,7 +1037,7 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
       + `source on the spine ${n('addition-binding.on-spine')}, gate-refused ${n('addition-binding.refused')}, `
       + `shared ${n('addition-binding.shared')}, contested ${n('addition-binding.contested')}, `
       + `TYC/HIP route disagreement ${n('addition-binding.route-disagree')}, blocked designation ${n('addition.blocked-designation')}`,
-    `spine corrections: ${n('fold')} rows folded, ${list(SPINE_CORRECTION_CELLS, (c) => derived[`spineCellsCorrected.${c}`])} cells set; `
+    `seeding: ${list(GL_RUNGS, (r) => n(glSeedBranch(r)))} GJs; ${n('fold')} spine rows folded; `
       + `${derived.sharedDesignations} designations on two rows; ${derived.rowsWithHdAlt} rows with an HD alias, ${derived.rowsWithHrAlt} with an HR alias`,
     `unattested cells: ${list(UNATTESTED_CELLS, (c) => n(UNATTESTED_BRANCHES[c]))}; `
       + `labels dropped: ${list(LABEL_DROP_REASONS, (r) => t.labelDropsByReason[r])}`,

@@ -17,7 +17,7 @@ const ID_COLS = ['tyc', 'hip', 'hd', 'hr', 'gl', 'flam', 'bayer', 'proper', 'gai
 export async function main(): Promise<void> {
   const outDir = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length) ?? null;
   const spine = readArtifact(INHERITED_SPINE);
-  const tables = await loadPrimaryTables(spine.map((r) => r.tyc).filter((t) => t !== ''));
+  const tables = await loadPrimaryTables();
   const links = linkTablesFrom(tables);
   const audit = auditAssociations(spine, links);
   console.log(formatAssociationReport(audit.summary));

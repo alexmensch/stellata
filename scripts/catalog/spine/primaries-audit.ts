@@ -74,7 +74,7 @@ export async function main(): Promise<void> {
   const outDir = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length) ?? null;
 
   const spine = readArtifact(INHERITED_SPINE);
-  const tables = await loadPrimaryTables(spine.map((r) => r.tyc).filter((t) => t !== ''));
+  const tables = await loadPrimaryTables();
   const athygHd: AthygHdProvenance = tallyAthygHdProvenance(athygHdCells());
 
   if (outDir !== null) mkdirSync(outDir, { recursive: true });

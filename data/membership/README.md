@@ -46,7 +46,7 @@ simbad_sourced_distances.tsv
                          record (build-catalog/distSimbadPlx counts them); a
                          row carrying neither cell addresses no record
                          (`stellata-hooj.15`).
-binding-review.tsv       Regular git. The 359 spine rows and addition
+binding-review.tsv       Regular git. The spine rows and addition
                          groups the derivation cannot settle alone or a
                          review already settled — contested · collision ·
                          unconfirmed · disposed — with every source's
@@ -73,58 +73,36 @@ binding-review-dispositions.tsv
                          (tycho2_position · v70a_astrometry ·
                          simbad_dr2_object · gaia_photometry · pair_component
                          · shared_source) and the
-                         measured evidence. 55 rows:
-                         9 take the derived id, 4 ship none (44 Boo,
-                         GJ 3775, GJ 3981, psi Vel), 42 another — 31 of those an id
-                         only the cited basis stands behind
-                         (membership.disposition.asserted). A kept value rides the manifest
+                         measured evidence. It takes the derived id,
+                         ships none (44 Boo, GJ 3775, GJ 3981, psi Vel) or
+                         names another, most of those an id only the cited
+                         basis stands behind; counts are the
+                         `membership.disposition.*` codes. A kept value rides the manifest
                          as binding=reviewed.
-spine-corrections.tsv    Regular git. Hand-curated: where review found
-                         AT-HYG's MERGE DECISION wrong, which no other curated
-                         file covers. Keyed on tyc/hip/hd/gl, one row per
-                         correction, under `set` (rewrite one cell — `tyc`
-                         only, since every other identifier is the label
-                         merge's) or `fold` (this row is another's duplicate;
-                         `value` names it). 2 rows. Every field is checked and
-                         a fold's survivor must answer to everything the folded
-                         row did (/scripts/catalog/membership/spine-corrections/README.md#correcting-a-merge-decision).
 flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every SIMBAD
                          `* NN Con` number the Flamsteed rule refuses on a
                          manifest star, with IV/27A's evidence
                          (/scripts/catalog/simbad/README.md#the-refused-numbers).
                          37 rows.
 label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parity label ledger: every
-                         spine Flamsteed / HD cell no primary attests, or HD
-                         I/239 and SIMBAD give to another HIP whose record ships it, keyed on
+                         spine Flamsteed cell no primary attests, keyed on
                          the manifest row it left, under
-                         flamsteed_unattested (3) · hd_unattested (0) ·
-                         hd_other_hip (1).
-merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
-                         row's merge decision departs from what the
-                         primaries' own links derive — unlinked ·
-                         pair_moves · hip_leaves · derived_only ·
-                         renumbered · differs —
-                         with the derived value and its witness. Its
-                         pair_moves rows are the pair rule's HIP moves onto
-                         another spine record, its hip_leaves rows a HIP
-                         leaving for an addition's own star; parity gate (i)
-                         reads those two kinds. Its unlinked rows are a GJ
-                         that left the record, its derived_only rows a value
-                         moved between records or an undecided cell, its
-                         renumbered rows a GJ replaced by CNS5's, and its
-                         differs rows an undecided cell that moves nothing
-                         (/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger).
+                         flamsteed_unattested (3).
+merge-divergence.tsv     Regular git. Pipeline-derived. Every label a record
+                         ships otherwise than the inherited spine's row
+                         printed it: the cell, the change (added · removed ·
+                         replaced) and both values. Written once the records
+                         are decided; parity gate (i) and the SID key check
+                         read it (/scripts/catalog/membership/spine-comparison/README.md).
 pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
-cell-dispositions.tsv    Regular git. Hand-curated. Each queued cell a
-                         review settled: an HD `differs` one confirmed as shipped
-                         or a `derived_only` one moved onto the record its
-                         issuing catalogue names (`issuer_record`), or either
-                         left `undecided`; an `unlinked` GJ that stands
-                         (`issuer_record`) or leaves (`other_star`), or a HIP that
-                         is a pair's (`blend`); with the evidence
+cell-dispositions.tsv    Regular git. Hand-curated. Each cell a review
+                         settled where the primaries' links do not: the HD an
+                         entry ships, the entry an HD belongs to, or that
+                         neither is decided; the star a GJ or a HIP names;
+                         with the evidence
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed
@@ -163,14 +141,14 @@ reviewer an oid instead of the rows. Any further small file here needs one too.
 
 ## Inputs
 
-The frozen inherited spine (`../athyg/inherited-spine.tsv`, as the record of
-AT-HYG's merge decisions, its `gaia_source_id` column read only as the diff
-surface for the derived binding), the primaries the audit reads
+The frozen inherited spine (`../athyg/inherited-spine.tsv`, for
+[what the seeding still reads](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine)
+and as the parity baseline), the primaries the audit reads
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
-`../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the pair
-rule's SIMBAD check, `../simbad/simbad_idents.tsv` for the Flamsteed
-attestation and the `hd_other_hip` drop, the `gl:` bridges of
+`../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
+a seed, `../simbad/simbad_idents.tsv` for the Flamsteed
+attestation, the `gl:` bridges of
 `../sid/sameas-overrides.tsv`, the binding gates' evidence
 (`../gaia/gaia_dr3_astrometry.tsv` for G,
 `../hipparcos/hip_main_vmag.tsv` for printed V,
@@ -180,7 +158,7 @@ overlay `../classic-ids/classic_id_overlay.tsv`,
 `../classic-ids/cross_index_corrections.tsv` (which IV/27A arrives through, so
 an addition's Flamsteed number carries the correction too), and
 this folder's own `binding-review-dispositions.tsv`,
-`pair-review-dispositions.tsv`, `cell-dispositions.tsv`, `spine-corrections.tsv`,
+`pair-review-dispositions.tsv`, `cell-dispositions.tsv`,
 `sibling-rendered.tsv` and `sibling-unrendered.tsv`. It reads no
 `../binaries/multiples.tsv`: `build:binaries` reads the manifest. Licence follows the inputs: CC-BY-SA-4.0 through the
 spine.

@@ -3,9 +3,9 @@
 Whether a catalogue position names one of a set of Tycho-2 entries: the
 position is brought to the entry's own epoch and equinox, and each entry's
 separation from it is tested against the source's tolerance. One helper for
-both settling surfaces — the unlinked GJ cells of
-`data/membership/merge-divergence.tsv`, which the merge derivation settles
-with it, and the pair rule, whose first step it is
+both settling surfaces — the GJ of a seed no HD links
+([The GJ of a seed](../seeding/README.md#the-gj-of-a-seed)) and the pair rule, whose
+first step it is
 ([Connected is not unique](../merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule))
 — and, through the same Hipparcos tolerance, whether a HIP's position names
 one Gaia source: the binding derivation's identity witness
@@ -58,8 +58,8 @@ the cell's RA was measured at and its Dec to the Dec's, which differ per row
 on the main table and are J1991.25 on the supplement
 ([Which position to propagate from](/data/tycho2/README.md#which-position-to-propagate-from)).
 The mean position will not do: both entries of a `pflag='P'` pair carry the
-same mean position, the blend's photocentre, and 315 of the 1,046 spine pairs
-whose HIP Gaia cross-matches to no source are that shape. A HIP with no HIP2
+same mean position, the blend's photocentre, and 315 of the 1,046 roster pairs
+whose HIP Gaia cross-matches to no source were that shape (2026-11-16). A HIP with no HIP2
 proper motion cannot be witnessed (`hipparcosAstrometry` returns null); none of
 those 1,046 lacks one.
 
@@ -76,40 +76,34 @@ of known matches below, so no verdict turns on them.
 
 ## The tolerances
 
-Measured 2026-11-16 over the committed tables. The verdict counts are pinned
-in `positional-witness-spread.test.ts`.
+Measured 2026-11-16 over the committed tables, and re-counted 2026-12-31 over
+every pair and every GJ the test names. `positional-witness-spread.test.ts` pins
+the later counts.
 
-**`HIPPARCOS_WITNESS_TOLERANCE_ARCSEC = 0.4`.** Over those 1,046
-HIPs, carried HIP2 lands on the nearer entry's observed cell
+**`HIPPARCOS_WITNESS_TOLERANCE_ARCSEC = 0.4`.** Over the 1,051
+pair HIPs Gaia cross-matches to no source, carried HIP2 lands on the nearer entry's observed cell
 within 0.18″ at the 99th percentile (median 0.013″); the nearer separations
 run continuously to 0.36″, then two pairs Hipparcos measured as one sit at
 1.05″ (HIP 17750) and 1.23″ (HIP 94223). Uncarried, the 99th percentile was
 0.39″ and every one of the five fast movers past 0.5″ read `none`. The other
 entry sits a median 2.81″ away and as close as 0.12″. 0.4″ is the tightest
-value above every right entry but the two blends: **1,034 match, 2 none
-(those two), 10 several** — close pairs whose other entry is inside it too.
+value above every right entry but the two blends: **1,038 match, 2 none
+(those two), 11 several** — close pairs whose other entry is inside it too.
 At 0.3″ HIP 30953's right entry (0.36″) would read `none`; at 0.5″ six more
-pairs read `several`, at 1.0″ 141 do, and at the V/70A witness's 15″ 1,024
+pairs read `several`, at 1.0″ 141 do, and at the V/70A witness's 15″ 1,029
 do, which is why one tolerance cannot serve both sources.
 
 **`V70A_WITNESS_TOLERANCE_ARCSEC = 15`.** The 22 `v70a_astrometry`
 dispositions (`data/membership/binding-review-dispositions.tsv`) put V/70A
 0.7–12.1″ from the Gaia source each keeps, apart from two slips in V/70A's
 own coordinates: Gl 629.3 at 99.9″ and GJ 1001 at 117.2″, both kept on proper
-motion rather than position. Over the 130 unlinked GJ cells of the corrected
-spine — each spine GJ against its row's own TYC — the separations run
-continuously to 13.5″ and then jump to 20.7″, and 15″ sits in that gap,
-above every known match: **100 match, 29 none**, and one GJ has no V/70A
-astrometry. The `none` ones run from 20.7″ to past 600″, and the
-separation does not say whose star the number is: V/70A's own motion and
+motion rather than position. Over the 130 GJs AT-HYG alone joined to a Tycho-2
+entry the separations ran continuously to 13.5″ and then jumped to 20.7″, and 15″
+sat in that gap. Over the 784 records shipping a GJ V/70A prints without an HD,
+713 lie inside it, the largest at 14.5″ and the next at 15.5″. The separation does
+not say whose star the number is: V/70A's own motion and
 brightness put it on the record for four of them, at 20.7″, 35″, 37″ and 77″
-([Disposing an unlinked cell](../merge-derivation/README.md#disposing-an-unlinked-cell)). `positional-witness-spread.test.ts` rebuilds that population
-and pins all of it.
-
-The merge derivation runs the witness on every unlinked GJ the record still
-ships ([Settling an unlinked cell](../merge-derivation/README.md#settling-an-unlinked-cell)),
-so its `membership.merge.unlinked.gl.*` counts cover fewer cells: the
-label merge has already relabelled some of the 130.
+([Disposing an unlinked cell](../merge-derivation/README.md#disposing-an-unlinked-cell)).
 
 What 15″ cannot separate: a neighbouring Tycho-2 entry inside it. Gl 369's
 V/70A place is 0.7″ from TYC 5483-418-1 and 410″ from the TYC its row carries;

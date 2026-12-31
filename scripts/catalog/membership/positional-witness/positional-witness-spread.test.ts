@@ -10,20 +10,16 @@ import { HIP2 } from '../../sources/hip2-source';
 import type { Tycho2Row } from '../../tycho2-parse';
 import { TYCHO2 } from '../../tycho2-source';
 import { readArtifact } from '../../../util/sources/source';
-import { INHERITED_SPINE } from '../../spine/inherited-spine-tsv';
-import { linkTablesFrom, partitionRow } from '../../spine/association-audit-pure';
 import { loadPrimaryTables } from '../../spine/primaries-tables';
-import { applySpineCorrections } from '../spine-corrections/spine-corrections-pure';
-import { SPINE_CORRECTIONS } from '../spine-corrections/spine-corrections-source';
+import { MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import { pairLinksFrom } from '../merge-derivation/pair-rule/pair-rule-pure';
-import { spineIds } from '../../spine/inherited-spine-pure';
 import {
   HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, V70A_WITNESS_TOLERANCE_ARCSEC,
   hipparcosAstrometry, witnessHipparcos, witnessV70a, type WitnessVerdict,
 } from './positional-witness-pure';
 
 const readable = [
-  DATA_FILES.tycho2Main, DATA_FILES.tycho2Suppl1, DATA_FILES.gliese, DATA_FILES.hip2, INHERITED_SPINE.file,
+  DATA_FILES.tycho2Main, DATA_FILES.tycho2Suppl1, DATA_FILES.gliese, DATA_FILES.hip2, MEMBERSHIP_MANIFEST.file,
 ].every((f) => lfsContentReadable(resolve(REPO_ROOT, f)));
 
 /** The largest separation at or under the tolerance and the smallest above it: the gap the constant sits in. */
@@ -50,45 +46,32 @@ describe.skipIf(!readable)('the witness over the populations it settles (README.
     return entry;
   });
 
-  it("witnesses every spine pair whose HIP Gaia cross-matches to no source on HIP2's position", async () => {
-    const spine = readArtifact(INHERITED_SPINE);
-    const { kept } = applySpineCorrections(spine, SPINE_CORRECTIONS.read());
-    const { links, hipEntries } = pairLinksFrom(await loadPrimaryTables(spine.map((r) => r.tyc).filter((t) => t !== '')));
+  it("witnesses every pair whose HIP Gaia cross-matches to no source on HIP2's position", async () => {
+    const { links, hipEntries } = pairLinksFrom(await loadPrimaryTables());
     const hip2 = HIP2.read().astrometry;
-    const pairs = kept.flatMap((row) => {
-      const hip = spineIds(row).hip;
-      const entries = hip === null ? [] : hipEntries.get(hip) ?? [];
-      return hip !== null && entries.length > 1 && entries.includes(row.tyc) && links.sourceOf.hip(hip) === null
-        ? [{ hip, entries }] : [];
-    });
-    const verdicts = pairs.map(({ hip: hipNumber, entries }) => {
+    const pairs = [...hipEntries].filter(([hip, entries]) => entries.length > 1 && links.sourceOf.hip(hip) === null);
+    const verdicts = pairs.flatMap(([hipNumber, entries]) => {
       const row = hip2.get(hipNumber);
       const hip = row === undefined ? null : hipparcosAstrometry(row);
-      if (hip === null) throw new Error(`HIP ${hipNumber}: no HIP2 position and proper motion`);
-      return witnessHipparcos(hip, candidates(entries));
+      return hip === null ? [] : [witnessHipparcos(hip, candidates(entries))];
     });
-    expect(pairs.length).toBe(1046);
-    expect(tallyKinds(verdicts)).toEqual({ match: 1034, none: 2, several: 10 });
+    expect([pairs.length, verdicts.length]).toEqual([1051, 1051]);
+    expect(tallyKinds(verdicts)).toEqual({ match: 1038, none: 2, several: 11 });
     const nearest = verdicts.map((v) => v.separations[0].separationArcsec);
     expect(gapAround(nearest, HIPPARCOS_WITNESS_TOLERANCE_ARCSEC, 2)).toEqual([0.36, 1.05]);
     const insideV70aTolerance = verdicts.filter(
       (v) => v.separations.filter((s) => s.separationArcsec <= V70A_WITNESS_TOLERANCE_ARCSEC).length > 1,
     );
-    expect(insideV70aTolerance.length).toBe(1024);
+    expect(insideV70aTolerance.length).toBe(1029);
   }, 120_000);
 
-  it("tests every unlinked GJ cell's V/70A position against the row's own TYC", async () => {
-    const spine = readArtifact(INHERITED_SPINE);
-    const { kept } = applySpineCorrections(spine, SPINE_CORRECTIONS.read());
-    const links = linkTablesFrom(await loadPrimaryTables(spine.map((r) => r.tyc).filter((t) => t !== '')));
-    const rows = kept.filter((row) => row.tyc !== '' && partitionRow(row, links)?.minority.witnessed.includes('gl') === true);
+  it("tests V/70A's position for each GJ it prints no HD for against the record's own TYC", () => {
     const gliese = GLIESE.read();
-    const astrometry = rows.map((row) => ({ row, a: lookupGliese(gliese, row.gl)?.astrometryB1950 ?? null }));
-    const witnessed = astrometry.flatMap(({ row, a }) => (a === null ? [] : [witnessV70a(a, candidates([row.tyc]))]));
-    expect(rows.length).toBe(130);
-    expect(astrometry.length - witnessed.length).toBe(1);
-    expect(tallyKinds(witnessed)).toEqual({ match: 100, none: 29, several: 0 });
-    const own = witnessed.map((v) => v.separations[0].separationArcsec);
-    expect(gapAround(own, V70A_WITNESS_TOLERANCE_ARCSEC, 1)).toEqual([13.5, 20.7]);
+    const own = readArtifact(MEMBERSHIP_MANIFEST).flatMap(({ tyc, gl }) => {
+      const row = tyc === null || gl === null || !tycho2.has(tyc) ? null : lookupGliese(gliese, gl);
+      return row === null || row.hd !== null || row.astrometryB1950 === null ? []
+        : [witnessV70a(row.astrometryB1950, candidates([tyc!])).separations[0].separationArcsec];
+    });
+    expect([own.length, own.filter((s) => s <= V70A_WITNESS_TOLERANCE_ARCSEC).length, ...gapAround(own, V70A_WITNESS_TOLERANCE_ARCSEC, 1)]).toEqual([784, 713, 14.5, 15.5]);
   }, 120_000);
 });

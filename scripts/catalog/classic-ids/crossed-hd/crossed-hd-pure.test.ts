@@ -7,7 +7,9 @@ import { angularSeparationArcsec, skyPositionAtEpoch, unitVectorFromRaDec } from
 import { REPO_ROOT, lfsContentReadable } from '../../../util/paths';
 import { readArtifact } from '../../../util/sources/source';
 import { wdsPrimaryHips } from '../../membership/binding/simbad-wds-xids-source';
-import { hipparcosAstrometry, witnessHipparcos } from '../../membership/positional-witness/positional-witness-pure';
+import { hipparcosAstrometry, witnessHipparcos, witnessV70a } from '../../membership/positional-witness/positional-witness-pure';
+import { lookupGliese } from '../../gliese-parse-pure';
+import { GLIESE } from '../../gliese-source';
 import { WGSN_NAMES } from '../../naming/wgsn-names-tsv';
 import { iv25HdSets } from '../../simbad/close-pair-hd-pure';
 import { hdNumbers, parseSimbadTycHdTsv, type SimbadTycHdRow } from '../../simbad/simbad-tyc-hd-parse';
@@ -178,9 +180,9 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
       const tycho2 = TYCHO2.read();
       const evidence = { tycho2, wdsPrimaryHips: wdsPrimaryHips() };
       const rekeyed = committed.flatMap((c) => (c.op === 'rekey' ? [c] : []));
-      expect(rekeyed).toHaveLength(15);
+      expect(rekeyed).toHaveLength(16);
       const misfits = rekeyed.flatMap(({ tyc: to, printedOn: off, authority, printed }) => {
-        const misfit = authority === 'hd_extension' ? null : printedMisfit({ authority, printed, to, off }, evidence);
+        const misfit = authority === 'hd_extension' || authority === 'v70a_position' ? null : printedMisfit({ authority, printed, to, off }, evidence);
         return misfit === null ? [] : [`${to}: ${misfit}`];
       });
       expect(misfits).toEqual([]);
@@ -196,6 +198,18 @@ describe.skipIf(![TYC2_HD_SOURCE.file, SIMBAD_TYC_HD.file, TYCHO2.file].every((f
         const { mean, pmRaMasyr, pmDecMasyr } = tycho2.get(c.tyc)!;
         const at = skyPositionAtEpoch(mean!, { pmRaMasyr: pmRaMasyr!, pmDecMasyr: pmDecMasyr! }, 2000, epoch);
         expect(angularSeparationArcsec(unitVectorFromRaDec(at.raDeg, at.decDeg), unitVectorFromRaDec(raDeg, decDeg)), c.tyc).toBeLessThan(CHART_POSITION_ARCSEC);
+      }
+    });
+
+    it('each `v70a_position` row: V/70A prints the HD for the entry its own position falls on, not the one IV/25 prints it on', () => {
+      const tycho2 = TYCHO2.read();
+      const gliese = GLIESE.read();
+      const rows = committed.flatMap((c) => (c.op === 'rekey' && c.authority === 'v70a_position' ? [c] : []));
+      expect(rows).toHaveLength(1);
+      for (const c of rows) {
+        const row = lookupGliese(gliese, c.printed)!;
+        expect(row.hd, c.printed).toBe(c.hd);
+        expect(witnessV70a(row.astrometryB1950!, [tycho2.get(c.tyc)!, tycho2.get(c.printedOn)!])).toMatchObject({ kind: 'match', tyc: c.tyc });
       }
     });
 

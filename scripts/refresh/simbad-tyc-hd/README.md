@@ -25,11 +25,10 @@ The TYC part of `refresh:tycho2`'s
 and IV/25's, one `1-381-1` key each, without the manifest HIPs only the
 Tycho-2 pull keeps rows by — plus every entry of a Tycho-2 pair: each entry
 whose HIP Tycho-2 gives to another entry too (`pairEntries`, read off the
-committed Tycho-2 tables). Those are the entries the pair rule can move a HIP
-onto, and the build's SIMBAD check reads only them and IV/25's
-([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
-so whichever entry a move lands on was asked. `pairRuleTycs` is the
-one set both read, so the two cannot drift. `readTycRequest` builds it; its
+committed Tycho-2 tables). Those are the entries a HIP can sit on
+([Placing a HIP](/scripts/catalog/membership/seeding/README.md#placing-a-hip)),
+so whichever one it lands on was asked. `pairRuleTycs` is the
+set. `readTycRequest` builds it; its
 describe states every key, off the manifest, IV/25 and Tycho-2, so any of the
 three moving stales the record.
 
@@ -66,7 +65,7 @@ Rows are written in `tyc` text order.
 
 - **Band** 300,000–380,000 rows: the requested TYCs SIMBAD resolves and
   holds an HD for, so it tracks that intersection rather than either input.
-  336,351 at the committed pull.
+  336,354 at the committed pull.
 - **Spot rows**: eight close pairs whose two Tycho entries carry adjacent HD
   numbers (f Eri A/B, τ Oph A/B, α Psc A, ε Boo B, κ¹/κ² CrA) — the shape the
   table exists to adjudicate.

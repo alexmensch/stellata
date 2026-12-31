@@ -1,33 +1,30 @@
-// decideMembership wires the membership phases in order — corrections, the pair rule, spine bindings, spine side, the merge derivation, folds, additions, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, folds, additions, the comparison with the spine, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
-import { fold, prefixed } from '../../util/counts/tally-pure';
+import { prefixed } from '../../util/counts/tally-pure';
 import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
 import type { SpineRow } from '../spine/inherited-spine-pure';
-import { indexPrimaries, spineKeys, type PrimaryTables } from '../spine/primaries-audit-pure';
+import { indexPrimaries, type PrimaryTables } from '../spine/primaries-audit-pure';
 import { admitAdditions } from './additions/admission-pure';
+import { heldKeys } from './additions/addition-items-pure';
 import type { BindingEvidence } from './binding/binding-gate-pure';
 import { ownCandidates, queuedIdentities, rowDeriver } from './binding/binding-outcomes-pure';
 import type { PositionEvidence } from './binding/binding-derivation-pure';
 import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
-import {
-  derivedOnlyDivergences, disposedRefs, labelLinksFrom, type MergeDivergence,
-  mergeDivergences, renumberedDivergences, shippedHolders, unlinkedDivergences,
-} from './merge-derivation/merge-derivation-pure';
-import { applyLabelEdits, derivedLabelEdits, withoutDepartedGjs, type LabelEdit } from './merge-derivation/label-edits-pure';
-import {
-  hipsForAdditions, pairLinksFrom, pairRuleTycs, requestedTycHds, settlePairRule, type PairDecision,
-} from './merge-derivation/pair-rule/pair-rule-pure';
-import type { ClosePairWitnesses } from '../simbad/close-pair-hd-pure';
+import { labelLinksFrom } from './seeding/label-links-pure';
+import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
+import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
+import { spineRoster } from './seeding/spine-roster-pure';
+import { spineDiffs } from './spine-comparison/spine-comparison-pure';
+import { foldOutcomes } from './spine-comparison/fold-check-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { lookupGliese } from '../gliese-parse-pure';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
-import type { CellDispositions } from './merge-derivation/cell-dispositions-pure';
+import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
 import { requireWitnessedKeeps, type PairDisposition } from './pair-review-dispositions-pure';
 import type { MagnitudeTermSelection } from './magnitude-term/magnitude-term-pure';
 import {
@@ -45,11 +42,6 @@ import {
   type ManifestRecord,
 } from './membership-manifest-tsv';
 import { spineSide } from './spine-side-pure';
-import type { SpineSettlement } from './binding/spine-settle-pure';
-import { foldOutcomes } from './spine-corrections/fold-check-pure';
-import {
-  applySpineCorrections, SPINE_CORRECTION_CELLS, type SpineCorrectionRow,
-} from './spine-corrections/spine-corrections-pure';
 
 /** The snapshot's stages in pipeline order; each has a `-derived` slot beside it. */
 export const MEMBERSHIP_COUNT_STAGES = ['magnitude-term', 'membership'] as const;
@@ -70,15 +62,12 @@ export interface MembershipInput {
   /** The committed dispositions of the binding review queue, by
    *  `bindingReviewKey`. */
   dispositions: ReadonlyMap<string, BindingDispositionRow>;
-  /** The committed corrections to AT-HYG's merge decisions
-   *  (spine-corrections/README.md). */
-  corrections: readonly SpineCorrectionRow[];
-  /** SIMBAD's TYC→HD pull, which can refuse a pair move (merge-derivation/pair-rule/README.md#applying-the-pair-rule). */
+  /** SIMBAD's TYC→HD pull, one of the close-pair rule's witnesses. */
   simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
   /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/pair-rule/README.md#disposing-a-queued-pair). */
   pairDispositions: ReadonlyMap<number, PairDisposition>;
   /** The committed dispositions of the queued cells (merge-derivation/README.md#disposing-a-queued-cell). */
-  cellDispositions: CellDispositions;
+  cellDispositions: readonly CellDisposition[];
   /** `magnitude-term/README.md#the-union-dedupes-on-the-derived-binding`. */
   magnitudeTerm: MagnitudeTermSelection | null;
   /** Whether the pulled astrometry gives this source a parallax — what decides
@@ -95,7 +84,6 @@ export interface MembershipDecisions {
   unshippedIdentity: IdentityRow[];
   flamsteedRefusals: FlamsteedRefusalRow[];
   labelMerge: LabelMergeCounts;
-  corrections: readonly SpineCorrectionRow[];
 }
 
 export interface MembershipResult extends MembershipLedgers {
@@ -107,10 +95,8 @@ export interface MembershipResult extends MembershipLedgers {
 }
 
 export function decideMembership(input: MembershipInput): MembershipDecisions {
-  const { tables, evidence, keys, corrections } = input;
+  const { tables, evidence, keys } = input;
   const idx = indexPrimaries(tables);
-  const correctedSpine = applySpineCorrections(input.spine, corrections);
-  const { corrected, keptSpineIndex, folds } = correctedSpine;
   const pairLinks = pairLinksFrom(tables);
   const labelLinks = labelLinksFrom(tables, pairLinks.links);
   requireWitnessedKeeps(input.pairDispositions, {
@@ -119,77 +105,34 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     positionWitness: pairLinks.positionWitness,
   });
   const derive = rowDeriver(tables, idx, evidence, input.positions);
-  const keyOf = (keptRow: number): string => keys.spine(keptSpineIndex[keptRow]);
-  const tycHds = requestedTycHds(input.simbadTycHd, pairRuleTycs(tables.iv25.map((r) => r.tyc), tables.tycho2));
-
-  const closePairWitnesses: ClosePairWitnesses = {
-    iv25Hds: (tyc) => pairLinks.links.tycHd.get(tyc),
-    simbadTycHd: input.simbadTycHd,
-    simbadObjectOf: (sourceId) => tables.simbadBySourceId.get(sourceId)?.oid,
-  };
-
-  const runSpineSide = (
-    rows: readonly SpineRow[], decided: ReadonlyMap<number, PairDecision>, settled: SpineSettlement['rows'],
-    labelEdits: ReadonlyMap<string, readonly LabelEdit[]>,
-  ) => spineSide({
-    kept: rows, keyOf, settled, overlay: input.overlay, overrides: input.overrides,
-    closePair: { witnesses: closePairWitnesses, hdHr: labelLinks.hdHr },
-    siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, labelEdits,
-    hipsForAdditions: hipsForAdditions(decided),
+  const { rows: seeded, folds, hipsElsewhere } = seedRows({
+    tables, idx, links: { ...pairLinks, ...labelLinks }, roster: spineRoster(input.spine),
+    pairDispositions: input.pairDispositions, cellDispositions: input.cellDispositions, simbadTycHd: input.simbadTycHd,
+    binds: (tyc, hip, sourceId) => derive({ tyc, hip: String(hip), gl: '' }).derived.sourceId === sourceId,
   });
-  const pair = settlePairRule(
-    correctedSpine.kept, pairLinks, (row) => derive(row).derived.sourceId, input.pairDispositions, tycHds,
-    ({ rows, decided }) => {
-      const settlement = settleSpineBindings({
-        kept: rows, keyOf, derive, dispositions: input.dispositions, evidence, tables,
-      });
-      const spine = runSpineSide(rows, decided, settlement.rows, new Map());
-      return { value: { settlement, spine }, shippedHd: (i) => spine.rows[i].hd };
+  const kept = seeded.map(({ row }) => row);
+  const keyOf = (i: number): string => keys.spine(seeded[i].line);
+  const settlement = settleSpineBindings({ kept, keyOf, derive, dispositions: input.dispositions, evidence, tables });
+  const spine = spineSide({
+    kept, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
+    closePair: {
+      witnesses: {
+        iv25Hds: (tyc) => pairLinks.links.tycHd.get(tyc),
+        simbadTycHd: input.simbadTycHd,
+        simbadObjectOf: (sourceId) => tables.simbadBySourceId.get(sourceId)?.oid,
+      },
+      hdHr: labelLinks.hdHr,
     },
-  );
-  const { rows: kept, decided, received, value: { settlement, spine: merged } } = pair;
-  const mergeLinks = {
-    ...pairLinks,
-    ...labelLinks,
-    holders: shippedHolders(merged.rows),
-    closePairWitnesses,
-    cellDispositions: input.cellDispositions,
-    overrides: input.overrides,
-    positional: {
-      v70a: (gl: string) => lookupGliese(tables.gliese, gl)?.astrometryB1950 ?? null,
-      tycho2: (tyc: string) => tables.tycho2.get(tyc),
-    },
-  };
-  const editsOf = (verdicts: readonly (readonly MergeDivergence[])[]) => derivedLabelEdits(
-    verdicts.flatMap((ds, i) => ds.map((divergence) => ({ key: keyOf(i), divergence }))), merged.rows,
-  );
-  const linked = kept.map((row, i) => [
-    ...derivedOnlyDivergences(row, merged.rows[i], mergeLinks), ...renumberedDivergences(row, merged.rows[i], mergeLinks),
-  ]);
-  const linkedEdits = editsOf(linked);
-  const editing = kept.map((row, i) => [
-    ...unlinkedDivergences(row, applyLabelEdits(merged.rows[i], linkedEdits.get(keyOf(i)) ?? [], keyOf(i)), mergeLinks),
-    ...linked[i],
-  ]);
-  const edits = editsOf(editing);
-  for (const i of [...decided.keys(), ...received]) {
-    if (edits.has(keyOf(i))) {
-      throw new Error(`label edit: ${keyOf(i)} is a pair-rule record, whose labels the SIMBAD check read as merged; it takes no label edit`);
-    }
-  }
-  const spine = edits.size === 0 ? merged : runSpineSide(kept, decided, settlement.rows, edits);
-  const divergences = kept.map((row, i) => mergeDivergences(
-    row, spine.rows[i], editing[i], edits.get(keyOf(i)) ?? [], mergeLinks, decided.get(i), received.has(i),
-  ));
-  input.cellDispositions.requireAllUsed(kept.flatMap(({ tyc }, i) => disposedRefs(tyc, divergences[i])));
-  const merge: KeyedOutcome[] = divergences.flatMap((ds, i) => ds.map(
-    (divergence) => ({ key: keyOf(i), outcome: { kind: 'merge' as const, divergence } }),
-  ));
-  const folded = foldOutcomes(folds, corrected, spine.rows, keys.spine);
+    siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, hipsElsewhere,
+  });
+  const recordOfLine = new Map(seeded.map(({ line }, i) => [line, spine.rows[i]]));
+  const folded = foldOutcomes(folds, input.spine, recordOfLine, keys.spine);
   const additions = admitAdditions({
-    tables, idx, spineKeys: spineKeys(withoutDepartedGjs(kept, divergences)), spineRecords: spine.records, derive, keys,
+    tables, idx, spineKeys: heldKeys(kept, tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
+  const compared = [...recordOfLine].flatMap(([line, record]) => spineDiffs(input.spine[line], record)
+    .map((diff): KeyedOutcome => ({ key: keys.spine(line), outcome: { kind: 'spine-diff', diff } })));
   const primariesRows = [...spine.rows, ...additions.rows];
   const magnitude = magnitudeTermRows(
     input.magnitudeTerm, primariesRows,
@@ -204,12 +147,11 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   return {
     rows,
     outcomes: [
-      ...settlement.outcomes, ...spine.outcomes, ...merge, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...compared, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
     unshippedIdentity: [...folded.identity, ...additions.identity],
     flamsteedRefusals: refusalRows(tables.simbadFlamsteed, catalogueKeys(rows)),
     labelMerge: spine.mergeCounts,
-    corrections,
   };
 }
 
@@ -224,7 +166,7 @@ export function membershipRecords(decisions: MembershipDecisions): MembershipRes
   const sorted = sortManifestRecords(rows);
   return {
     rows: sorted, ...ledgers, lineage, identity, flamsteedRefusals,
-    derived: derivedCounts(sorted, decisions.labelMerge, decisions.corrections, flamsteedRefusals),
+    derived: derivedCounts(sorted, decisions.labelMerge, flamsteedRefusals),
   };
 }
 
@@ -239,8 +181,7 @@ function catalogueKeys(rows: readonly ManifestRecord[]): CatalogueKeys {
 }
 
 function derivedCounts(
-  sorted: readonly ManifestRecord[], merge: LabelMergeCounts, corrections: readonly SpineCorrectionRow[],
-  flamsteedRefusals: readonly FlamsteedRefusalRow[],
+  sorted: readonly ManifestRecord[], merge: LabelMergeCounts, flamsteedRefusals: readonly FlamsteedRefusalRow[],
 ): MembershipDerivedCounts {
   const owners = new Map<string, number>();
   for (const row of sorted) {
@@ -254,8 +195,5 @@ function derivedCounts(
     rowsWithHdAlt: sorted.filter((r) => r.hdAlt.length > 0).length,
     rowsWithHrAlt: sorted.filter((r) => r.hrAlt.length > 0).length,
     flamsteedRefusals: flamsteedRefusals.length,
-    ...prefixed('spineCellsCorrected.', fold(
-      SPINE_CORRECTION_CELLS, corrections.filter((r) => r.op === 'set'), (r) => r.cell,
-    )),
   };
 }

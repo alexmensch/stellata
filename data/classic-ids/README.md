@@ -14,8 +14,8 @@ tyc2_hd_corrections.tsv            Hand-curated. The HD each settled entry
                                    of a Tycho-2 pair carries, with its
                                    authority; IV/25 and SIMBAD's TYC → HD
                                    pull are both read corrected by it;
-                                   forty rows: twelve pairs, one entry
-                                   IV/25 leaves out, and fifteen numbers
+                                   41 rows: twelve pairs, one entry
+                                   IV/25 leaves out, and sixteen numbers
                                    it prints on the pair's other star
                                    (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers).
 cross_index.tsv                    ~94 KB, LFS. Bayer / Flamsteed ↔ HD/HR/HIP
@@ -51,13 +51,12 @@ rejected_bindings.tsv              Pipeline-derived review queue —
 label_flips.tsv                    Pipeline-derived, and by
                                    `build:membership` rather than by this
                                    folder's build — that is where the merge
-                                   runs. EVERY departure the merge makes from
-                                   the spine's labels, with a disposition
-                                   each — the parity ledger
-                                   `/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change` requires;
-                                   the derived-only fills, moves and GJ renumberings applied
-                                   after the merge are lineage rows instead
-                                   (/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell).
+                                   runs. EVERY change the merge makes to
+                                   the seeded labels, with a disposition
+                                   each; what the records ship otherwise than
+                                   the spine printed is
+                                   data/membership/merge-divergence.tsv
+                                   (/scripts/catalog/membership/spine-comparison/README.md).
 classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
@@ -240,7 +239,7 @@ route agreements, not the <!-- count:classic-id-overlay/classic-ids.route.disagr
 the overlay row itself carries — deliberately not on AT-HYG, which the overlay
 has to outlive. `gateableVia` partitions what it reaches: **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count -->**
 (`data/hipparcos/hip_main_vmag.tsv`), **tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count -->** (`VT − 0.090(BT − VT)`
-on a TYC that IV/25 routes to that very source), **gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,053<!-- /count -->**. Only
+on a TYC that IV/25 routes to that very source), **gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,052<!-- /count -->**. Only
 `gateSkippedNoPrintedV` — **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count -->** rows — has no V to hold G against;
 the sibling arm, which keys on a HIP, still weighs it, as it does on the
 record side.
@@ -276,15 +275,15 @@ every spine row carrying the identifier, `reproduces` the subset the overlay
 confirms. The remainder is the overlay disagreeing (a flip, [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) precedence) or
 asserting nothing:
 
-| Identifier | Spine rows keyed | Overlay reproduces | | Flips |
-|---|---|---|---|---|
-| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,513<!-- /count --> | 95.6% | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->36<!-- /count --> |
-| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,192<!-- /count --> | 84.3% | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
-| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,288<!-- /count --> | 80.9% | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->21<!-- /count --> |
-| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->1,843<!-- /count --> | 58.6% | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->79<!-- /count --> |
-| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | 74.5% | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
+| Identifier | Spine rows keyed | Overlay reproduces | Flips |
+|---|---|---|---|
+| hd | <!-- count:inherited-spine/nonEmpty.hd -->293,328<!-- /count --> | <!-- count:membership-manifest/labelAgree.hd -->280,700<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hd -->5<!-- /count --> |
+| hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
+| hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
+| gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
+| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->149<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->4<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->206<!-- /count -->,
+Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->,
 flam <!-- count:membership-manifest/membership.label.added.flam -->67<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
@@ -300,7 +299,7 @@ disagreement). `bayer` is no longer scored: the two catalogues' spellings
 (`alf` vs `Alp`) are the naming ladder's gate, so the merge never touches that
 cell.
 
-**<!-- count:membership-manifest/labelNoOverlayEntry -->14,917<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->141<!-- /count --> bind no source, and the
+**<!-- count:membership-manifest/labelNoOverlayEntry -->14,916<!-- /count --> spine rows get no overlay entry at all** — <!-- count:membership-manifest/membership.binding.ships-none -->140<!-- /count --> bind no source, and the
 rest bind one that neither best-neighbour walk carries. That population is
 concentrated at the bright end exactly as [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)'s bright
 tier predicts: **<!-- count:membership-manifest/membership.overlay.bright.no-entry -->114<!-- /count --> rows at V ≤ 3 have no overlay row**, against <!-- count:membership-manifest/membership.overlay.bright.entry -->64<!-- /count --> that do, Vega,
@@ -330,15 +329,10 @@ Three structural bounds behind the shortfalls:
    the prose, and correct it here if it has drifted. The pinned
    `labelAgree.gl` / `labelSpineOnly.gl` pair is the only gated number.
 
-`gl`'s flips run high for its size because the comparison scores the COMPONENT
-the two sides name, not the bare number: 13 of the <!-- count:membership-manifest/membership.label.overlay-wins.gl -->79<!-- /count --> are a swapped component
-letter CNS5 states on its own Gaia-keyed row
-([The gl comparison is specificity-aware](/scripts/catalog/classic-ids/label-merge/README.md#the-gl-comparison-is-specificity-aware)).
-
 None of this loses a record or a label: [§ 1](/docs/catalog-driver.md#1-the-driver-model)
 defines labels as *overlay + spine backstop*, and the inherited spine
 preserves every record's designation set. The measurement's real content
-is that the backstop is **load-bearing for 4–42% of each identifier**,
+is that the backstop is **load-bearing for every identifier**,
 not a rare fallback — which is why the merge is a union and never the overlay
 alone, and why the parity gate (`stellata-cns.7`) checks the union.
 
