@@ -1,7 +1,6 @@
 // Test-only builders for Stage 2's inputs and records.
 
 import type { ManifestDesignations, ManifestHds } from '../load/manifest-stars-pure';
-import type { AthygRow } from '../load/athyg-pure';
 import { emptyGlieseIndex, type GlieseIndex } from '../../catalog/gliese-parse-pure';
 import { emptySimbadValueIndex, type SimbadValueIndex } from '../../catalog/simbad/simbad-values-parse';
 import type { Cns5Astrometry } from '../../catalog/classic-ids/classic-ids-parse';
@@ -46,7 +45,6 @@ export function ccdmIndex(rows: readonly { hip: number; ccdm: string }[]): CcdmI
 }
 
 export function indices(over: {
-  athyg?: readonly AthygRow[];
   hipToGaia?: ReadonlyMap<number, string>;
   hipMatchArcsec?: ReadonlyMap<number, number>;
   /** A bare letter is an entry printing no ρ / θ. */
@@ -77,11 +75,11 @@ export function indices(over: {
   const tycho2 = over.tycho2 ?? new Map();
   const gliese = over.gliese ?? emptyGlieseIndex();
   const built = buildIndices({
-    athyg: over.athyg ?? [],
     hip2,
     hipToGaia: over.hipToGaia ?? new Map(),
     hipMatchArcsec: over.hipMatchArcsec ?? new Map(),
     hipReferenceComponent: new Map([...(over.hipReferenceComponent ?? [])].map(([hip, r]) => [hip, typeof r === 'string' ? { letter: r, offset: null } : r])),
+    hipVMag: over.hipVMag ?? new Map(),
     hipToManifestGaia: over.hipToManifestGaia ?? new Map(),
     manifestHds: { bySource: over.manifestHds?.bySource ?? new Map(), bySourcelessHip: over.manifestHds?.bySourcelessHip ?? new Map() },
     manifestMotions: new Map(), manifestHips: new Set(over.hipToManifestGaia?.keys()),
@@ -97,7 +95,6 @@ export function indices(over: {
     ccdm: ccdmIndex(over.ccdm ?? []),
     simbadWdsSpectra: over.simbadWdsSpectra ?? new Map(),
     componentSptypeOverrides: over.componentSptypeOverrides ?? new Map(),
-    athygGaiaMagRejected: [],
     msc: mscLookup(over.msc),
   });
   return {

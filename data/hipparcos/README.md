@@ -85,8 +85,9 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   `resolveColourIndex`, via `parseHipPhotometryTsv`) as those tiers, and the
   classic-ID overlay's binding gate (`scripts/catalog/classic-ids/`) — which
   needs a V keyed by a designation the overlay itself carries, not by an
-  AT-HYG row, so the gate survives AT-HYG's retirement.
-  [The binding gate](/data/classic-ids/README.md#the-binding-gate). All share the one parser.
+  AT-HYG row ([The binding gate](/data/classic-ids/README.md#the-binding-gate)) — and
+  `build:binaries` Stage 1's magnitude gate on the HIP cross-walk
+  ([What each tier decides](/scripts/binaries/resolve/README.md#what-each-tier-decides)). All share the one parser.
   `scripts/catalog/spine/primaries-tables.ts` reads the `hip` and `hd`
   columns as I/239's attestation sets — the HIPs the catalogue publishes,
   and the HD numbers it names for them, the route behind `hd:i239` in the

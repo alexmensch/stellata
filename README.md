@@ -365,7 +365,7 @@ the terms of their origin, set out in
   [van Leeuwen 2007](/data/papers/index.md#vanleeuwen2007), via CDS/VizieR (`I/311`); *A&A*
   copyright, on ESA Hipparcos data.
 - **Wide binaries from Gaia EDR3** (chance-alignment ratios) —
-  [El-Badry 2021](/data/papers/index.md#elbadry2021), via CDS/VizieR (`J/MNRAS/506/2269`);
+  [El-Badry 2021](/data/papers/index.md#elbadry2021), via the author's [Zenodo release](https://zenodo.org/records/4435257);
   [CC BY 4.0](https://zenodo.org/records/4435257).
 - **Washington Double Star Catalog + ORB6** (double-star geometry and
   visual orbits) — U.S. Naval Observatory,

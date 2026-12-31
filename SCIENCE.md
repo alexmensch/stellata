@@ -201,9 +201,10 @@ enough to see it.
   here rather than to any printed cell. It reaches every one of the
   TYC-bearing membership rows; propagating from those J2000.0 positions is
   what fixes the printed cells' unpropagated staleness (~27″ worst case).
-- **El-Badry wide binaries** (`J/MNRAS/506/2269/catalog`, the pairs whose
-  sources the binaries pipeline can bind, at `data/wide-binaries/`):
-  [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-28.
+- **El-Badry wide binaries** (the author's release,
+  [Zenodo 4435257](https://zenodo.org/records/4435257), at
+  `data/wide-binaries/`):
+  [El-Badry 2021](/data/papers/index.md#elbadry2021). Retrieved 2026-12-31.
   Licence [CC BY 4.0](https://zenodo.org/records/4435257) ([terms](/data/README.md#licences-of-catalogue-tables)). Each Gaia pair's chance-alignment ratio, one of
   the witnesses that decides whether a WDS pair is a real binary.
 - **Gliese third catalogue of nearby stars** (`V/70A/catalog`, whole table

@@ -144,6 +144,9 @@ Hipparcos on its HIP, else Tycho-2's `VT − 0.090(BT − VT)` on its TYC, else
 Gliese's `Vmag` on its GJ cell — all three through `printedV` over the
 evidence's `printedVLookups`, the one walk and bundle both gates read them by
 ([The V cascade](../../photometry/README.md#the-v-cascade)).
+The binaries' Stage 1 calls the magnitude arm alone (`magnitudeOutcome`), on
+Gaia's HIP cross-walk and Hipparcos's V
+([What each tier decides](/scripts/binaries/resolve/README.md#what-each-tier-decides)).
 The Tycho-2 arm is what reaches
 the HD-only rows: a best-neighbour walk landing on a faint neighbour of a
 Tycho star has no HIP to be caught by, and 32 fills sat more than a magnitude

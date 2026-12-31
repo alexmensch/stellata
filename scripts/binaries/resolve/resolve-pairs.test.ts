@@ -88,8 +88,7 @@ describe('astrometryRequestIds', () => {
   const result = (pairs: DecomposedPair[], verdicts: BindingVerdict[] = []): Stage2Result =>
     ({ pairs, refusals: [], synthesizedSeeds: [], verdicts, touches: [], splitCopies: [], unconfirmedHips: [], heldSources: new Set(), simbad: { xids: new Map(), spectra: new Map(), displaced: [] } });
   const pair = (wdsId: string, primary: Side, secondary: Side) => decomposed(wdsPair({ wdsId, components: 'AB' }), { primary, secondary });
-  const withRejects = (xwalk: IdentifierIndices['xwalkMagRejected'], athyg: IdentifierIndices['athygGaiaMagRejected']) =>
-    ({ ...indices(), xwalkMagRejected: xwalk, athygGaiaMagRejected: athyg });
+  const withRejects = (xwalkMagRejected: IdentifierIndices['xwalkMagRejected']) => ({ ...indices(), xwalkMagRejected });
 
   it('is every bound source once, an unbound component adding nothing', () => {
     const pairs = [
@@ -108,9 +107,9 @@ describe('astrometryRequestIds', () => {
     };
     const ids = astrometryRequestIds(
       result([pair('X', { gaiaSourceId: '111', resolveVia: 'orb6_hip' }, {})], [verdict]),
-      withRejects([{ hip: 1, sourceId: '333' }, { hip: 2, sourceId: '111' }], [{ hip: null, sourceId: '444' }]),
+      withRejects([{ hip: 1, sourceId: '333' }, { hip: 2, sourceId: '111' }]),
     );
-    expect([...ids].sort()).toEqual(['111', '333', '444', '555']);
-    expect(ids.size).toBe(4);
+    expect([...ids].sort()).toEqual(['111', '333', '555']);
+    expect(ids.size).toBe(3);
   });
 });

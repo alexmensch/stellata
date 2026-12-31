@@ -11,9 +11,8 @@ import {
 /** Magnitude-consistency gate for Gaia source bindings, which the binaries
  *  pipeline's Stage 1 reads too. A bound source more than this much fainter in G
  *  than the star's V is not the star — Gaia's fit fails on saturated
- *  bright stars, so both AT-HYG's `gaia` cell and the
- *  hipparcos2_best_neighbour cross-walk can land on a resolvable
- *  companion or background star instead (Toliman → a G=20.95 source,
+ *  bright stars, so the hipparcos2_best_neighbour cross-walk can land on
+ *  a resolvable companion or background star instead (Toliman → a G=20.95 source,
  *  Castor → Castor B's source). */
 export const GAIA_BINDING_G_MINUS_V_REJECT_MAG = 1.0;
 
@@ -243,7 +242,7 @@ export function measuredSource(hip: number | null, positions: MeasuredPositions)
 export function weighBinding(
   sourceId: string, row: GateRow, evidence: BindingEvidence,
 ): BindingVerdict {
-  const magnitude = magnitudeOutcome(sourceId, row.printedV, evidence);
+  const magnitude = magnitudeOutcome(sourceId, row.printedV?.vMag ?? null, evidence);
   return { magnitude, sibling: magnitude === 'rejected' ? 'not_run' : siblingOutcome(sourceId, row, evidence.wdsXids) };
 }
 
@@ -256,11 +255,11 @@ export function siblingOutcome(sourceId: string, row: SiblingRow, wdsXids: Simba
   return sourceId === row.measured ? 'measured' : 'rejected';
 }
 
-function magnitudeOutcome(
-  sourceId: string, printedV: PrintedV | null, evidence: BindingEvidence,
+export function magnitudeOutcome(
+  sourceId: string, printedVMag: number | null, evidence: Pick<BindingEvidence, 'gMagOf' | 'hasPulledRow'>,
 ): MagnitudeOutcome {
-  if (printedV === null) return 'no_printed_v';
+  if (printedVMag === null) return 'no_printed_v';
   const g = evidence.gMagOf(sourceId);
   if (g === null) return evidence.hasPulledRow(sourceId) ? 'null_g' : 'no_pulled_row';
-  return gMinusVRejects(g, printedV.vMag) ? 'rejected' : 'consistent';
+  return gMinusVRejects(g, printedVMag) ? 'rejected' : 'consistent';
 }
