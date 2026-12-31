@@ -531,13 +531,13 @@ function relabelledOntoEntry(row: SpineRow, shipped: ShippedCells, m: MergeLinks
 
 /** see README.md#settling-an-unlinked-cell */
 export function isAnotherStarsByCns5(
-  shipped: Pick<ShippedCells, 'hip' | 'gl' | 'gaiaSourceId'>, positionRefuted: boolean, m: Pick<LabelLinks, 'cns5ByGj'>,
+  shipped: Pick<ShippedCells, 'hip' | 'gl' | 'gaiaSourceId'>, letters: 'exact' | 'system', m: Pick<LabelLinks, 'cns5ByGj'>,
 ): boolean {
   const gl = shipped.gl;
   const number = gl === null ? null : gjNumber(gl);
   if (gl === null || number === null) return false;
   const rows = (m.cns5ByGj.get(number) ?? []).filter((r) => (
-    positionRefuted ? confirmsLabel('gl', r.gl, gl) : normaliseGjKey(r.gl) === normaliseGjKey(gl)));
+    letters === 'system' ? confirmsLabel('gl', r.gl, gl) : normaliseGjKey(r.gl) === normaliseGjKey(gl)));
   const same = (a: string | number | null, b: string | number | null): boolean => a !== null && a === b;
   const differs = (a: string | number | null, b: string | number | null): boolean => a !== null && b !== null && a !== b;
   return rows.length > 0 && rows.every((r) => (
@@ -570,7 +570,7 @@ function unlinkedOf(
   if ('settled' in verdict) return { ...base, cell, verdict } as Unlinked;
   const weighed = cell === 'gl' ? { ...base, ...v70aVerdict(judged, m) } : { ...base, verdict };
   if (!('queued' in weighed.verdict)) return { ...weighed, cell } as Unlinked;
-  if (cell === 'gl' && isAnotherStarsByCns5(judged, weighed.verdict.queued === 'v70a-none', m)) {
+  if (cell === 'gl' && isAnotherStarsByCns5(judged, weighed.verdict.queued === 'v70a-none' ? 'system' : 'exact', m)) {
     return { ...weighed, cell, verdict: { leaves: 'cns5-other-star', onto: null, ships: judged.gl! } };
   }
   return { ...weighed, cell, verdict: unlinkedDisposed(row.tyc, cell, row[cell], m) ?? weighed.verdict } as Unlinked;

@@ -249,7 +249,7 @@ evidence. The other reasons are the `differs` ones. The counts are the
 carries another Gaia source or HIP. The rule is asked only of an unlinked GJ
 the witness did not match, and a row lettered otherwise than the number
 (`GJ 914` for `Gl 914B`) counts only where V/70A's position fell outside the
-tolerance, since it may name the system. Both limits carry the rule: asked of
+tolerance (`letters: 'system'`), since it may name the system. Both limits carry the rule: asked of
 every manifest GJ it names records that own theirs, because CNS5's one row
 under the number is the system's or a sibling's (Gl 559B, GJ 1245A).
 `../membership-manifest-gate.test.ts` holds that list.

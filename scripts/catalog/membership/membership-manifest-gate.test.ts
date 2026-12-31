@@ -461,9 +461,9 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // merge-derivation/README.md#settling-an-unlinked-cell: the records that own the GJ the CNS5 rule would take off them.
   it('names three records wrongly when the CNS5 rule is asked of every GJ, so it is asked of unlinked cells alone', () => {
     const m = { cns5ByGj: cns5StarsByGj(CNS5.read()) };
-    const named = (positionRefuted: boolean) => manifest.filter((r) => isAnotherStarsByCns5(r, positionRefuted, m)).map((r) => r.gl).sort();
-    expect(named(true)).toEqual(['GJ 1245A', 'Gl 273.1', 'Gl 559B']);
-    expect(named(false)).toEqual([]);
+    const named = (letters: 'exact' | 'system') => manifest.filter((r) => isAnotherStarsByCns5(r, letters, m)).map((r) => r.gl).sort();
+    expect(named('system')).toEqual(['GJ 1245A', 'Gl 273.1', 'Gl 559B']);
+    expect(named('exact')).toEqual([]);
   });
 
   // A designation two rows carry keys neither of them (/docs/sid.md#41-same-as-equivalence-graph), so
