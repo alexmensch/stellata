@@ -177,7 +177,7 @@ sid	canonical_key	kind	first_seen
 
 - `sid` — uint32, dense, strictly ascending, never reused.
 - `canonical_key` — [§ 4.2](#42-canonical-key--stability-first); unique across the registry.
-- `kind` — `star | cloud | galaxy | planet` (extensible enum; the
+- `kind` — one of `KINDS` in the catalogue interface (extensible enum; the
   runtime does NOT read this — kind at runtime comes from which
   artifact carries the sid, [§ 8](#8-runtime-resolver-b4)).
 - `first_seen` — ISO date of the allocation batch; frozen thereafter.
