@@ -45,7 +45,7 @@ I/239 HIP with no HD link to its Tycho-2 star (19 such, plus 4 CNS5 rows),
 where the raw walks alone left two records for one star.
 
 **Admission applies the collision guard's rule at the door.** A group takes
-only designations **no record already answers to** — display cell or alias,
+only designations **no record already answers to** — cell or alias,
 compared on `hd` / `hr` / `hip` / normalised GJ — and only a raw source no
 spine record carries. A designation on two records names a granularity and
 keys no SID ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)), so attaching one another record holds would

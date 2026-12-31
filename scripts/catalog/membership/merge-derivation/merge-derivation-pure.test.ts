@@ -373,7 +373,7 @@ describe('settling an unlinked cell', () => {
       .toEqual({ settled: 'not-shipped' });
   });
 
-  it('judges the spine\'s value where the record ships it only as an alias, not the display HD', () => {
+  it('judges the spine\'s value where the record ships it only as an alias, not the HD cell', () => {
     const hdRow = row({ tyc: '2-2-2', hip: '20', hd: '999' });
     const m = {
       ...mergeLinks(links({})),

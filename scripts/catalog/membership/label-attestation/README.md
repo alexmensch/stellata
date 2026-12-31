@@ -21,7 +21,7 @@ scripts/catalog/membership/label-attestation/
 ## The unattested labels leave the row
 
 **A label no primary attests leaves the row.** After the merge, an HD —
-display cell or alias — that IV/25, V/50 and I/239's own `HD` column all
+cell or alias — that IV/25, V/50 and I/239's own `HD` column all
 lack, and a Flamsteed number IV/27A, WGSN and SIMBAD's accepted numbers
 ([Which SIMBAD numbers are Flamsteed numbers](../../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers))
 all lack for the star, are emptied into `data/membership/label-drops.tsv`: one
@@ -56,5 +56,5 @@ of a dropped binding and the reason neither queue writes a SID event. A
 Flamsteed number is not a designation at all, so it cannot move a key. An
 HD can, so the gate states the rule rather than the coincidence: whatever keys
 the row after the drop must already outrank the cell it lost. Dropping the
-display HD promotes the first surviving alias into it, so the cell a record
+`hd` cell promotes the first surviving alias into it, so the cell a record
 publishes stays the one a primary attests.

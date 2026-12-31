@@ -576,12 +576,12 @@ describe('designation constellation from IV/27A', () => {
 describe('alias fields', () => {
   const cells = { hd: 10, hdAlt: [11, 12], hr: null, hrAlt: [7] };
 
-  it('reads every value a field answers to, the displayed one first', () => {
+  it('reads every value a field answers to, the cell first', () => {
     expect(aliasValues(cells, 'hd')).toEqual([10, 11, 12]);
     expect(aliasValues(cells, 'hr')).toEqual([7]);
   });
 
-  it('writes the first value to the display cell and the rest as aliases, leaving the other field', () => {
+  it('writes the first value to the cell and the rest as aliases, leaving the other field', () => {
     expect(withAliasValues(cells, 'hd', [12])).toEqual({ ...cells, hd: 12, hdAlt: [] });
     expect(withAliasValues(cells, 'hr', [])).toEqual({ ...cells, hr: null, hrAlt: [] });
   });
