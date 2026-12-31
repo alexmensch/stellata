@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import { A, B, links, ON_B, SEPARATIONS } from '../merge-derivation/merge-links-fixture';
 import { placeHips, type HipPlacement } from './hip-placement-pure';
-import { glieseTsv } from '../../gliese-fixture';
+import { glieseRow, glieseTsv } from '../../gliese-fixture';
+import { v70aPositionAt } from '../../gliese-astrometry-pure';
+import { tycho2Row } from '../../tycho2-fixture';
 import { parseGlieseTsv } from '../../gliese-parse-pure';
 import { GLIESE } from '../../gliese-source';
 import type { PrimaryTables } from '../../spine/primaries-audit-pure';
@@ -154,6 +156,16 @@ describe('a seed\'s GJ', () => {
 
   it('gives a number two seeds claim by one rung to neither', () => {
     expect(gls({ x: { tyc: A, hip: null, hds: [300] }, y: { tyc: B, hip: null, hds: [300] } })).toEqual({});
+  });
+
+  it.each([[89.3, 40], [-89.6, 200], [10, 359.99], [0, 0.001]])('finds the entry on V/70A\'s place at declination %d', (decB1950Deg, raB1950Deg) => {
+    const astrometryB1950 = { raB1950Deg, decB1950Deg, pmArcsecYr: 0, pmPaDeg: 0 };
+    const near = tycho2Row('7-7-7', v70aPositionAt(astrometryB1950, 2000));
+    const placed = {
+      gliese: { byKey: new Map([['9', glieseRow('9', { astrometryB1950 })]]) }, tycho2: new Map([['7-7-7', near]]), simbadBySourceId: new Map(), simbadSourceless: [],
+    } as unknown as PrimaryTables;
+    const seeds = new Map([['x', { place: { tyc: '7-7-7', hip: null }, hds: [] }]]);
+    expect(seedGls(seeds, placed, seedLinks(), NO_RULINGS.gl).get('x')).toEqual({ gl: 'Gl 9', by: 'v70a-position' });
   });
 
   it('moves a number a disposition calls another star\'s onto the entry it names', () => {

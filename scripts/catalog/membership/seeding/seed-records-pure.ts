@@ -1,9 +1,12 @@
 // The roster's records seeded from the primaries' own links: each one's entry, HIP, HD, HR and GJ. See README.md.
 
 import { pyMod } from '../../../../src/astro-core/angles';
+import { DEG_TO_RAD, J2000_JYEAR } from '../../../../src/astro-core/astronomy-constants';
+import type { SkyPosition } from '../../../../src/astro-core/equatorial-basis';
 import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
 import { confirmsLabel, formatGlieseDisplay } from '../../classic-ids/label-merge/label-merge-pure';
+import { v70aPositionAt } from '../../gliese-astrometry-pure';
 import { lookupGliese, type GlieseIndex, type GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { LinkTables } from '../../spine/association-audit-pure';
@@ -201,24 +204,35 @@ export function seedGls<K>(
   return chosen;
 }
 
+/** Past the witness's 15″ and any entry's motion between the epochs compared. */
+const SEARCH_RADIUS_DEG = 0.1;
+const degreeCell = (ra: number, dec: number): string => `${Math.floor(ra)},${Math.floor(dec)}`;
+
+/** Every 1° cell within the search radius of a place. */
+function cellsNear({ raDeg, decDeg }: SkyPosition): string[] {
+  const poleward = Math.abs(decDeg) + SEARCH_RADIUS_DEG;
+  const raHalf = poleward >= 90 ? 180 : Math.min(180, SEARCH_RADIUS_DEG / Math.cos(poleward * DEG_TO_RAD));
+  const cells = new Set<string>();
+  for (let dec = Math.floor(decDeg - SEARCH_RADIUS_DEG); dec <= Math.floor(decDeg + SEARCH_RADIUS_DEG); dec++) {
+    for (let ra = Math.floor(raDeg - raHalf); ra <= Math.floor(raDeg + raHalf); ra++) cells.add(degreeCell(pyMod(ra, 360), dec));
+  }
+  return [...cells];
+}
+
 /** The V/70A rows with no HD, by the one entry of `tycs` each one's carried position falls on. */
 function positionalGls(tables: PrimaryTables, tycs: Iterable<string>): Map<string, GlieseRow[]> {
-  const cell = (ra: number, dec: number): string => `${Math.floor(ra)},${Math.floor(dec)}`;
   const byCell = new Map<string, string[]>();
   for (const tyc of tycs) {
     const entry = tables.tycho2.get(tyc);
-    if (entry !== undefined) pushTo(byCell, cell(entry.observed.raDeg, entry.observed.decDeg), tyc);
+    if (entry !== undefined) pushTo(byCell, degreeCell(entry.observed.raDeg, entry.observed.decDeg), tyc);
   }
   const out = new Map<string, GlieseRow[]>();
   for (const g of tables.gliese.byKey.values()) {
     const a = g.astrometryB1950;
     if (a === null || g.hd !== null) continue;
-    const near: string[] = [];
-    for (let dRa = -2; dRa <= 3; dRa++) {
-      for (let dDec = -1; dDec <= 1; dDec++) near.push(...byCell.get(cell(pyMod(a.raB1950Deg + dRa, 360), a.decB1950Deg + dDec)) ?? []);
-    }
+    const near = cellsNear(v70aPositionAt(a, J2000_JYEAR)).flatMap((c) => byCell.get(c) ?? []);
     if (near.length === 0) continue;
-    const verdict = witnessV70a(a, [...new Set(near)].map((tyc) => tables.tycho2.get(tyc)!));
+    const verdict = witnessV70a(a, near.map((tyc) => tables.tycho2.get(tyc)!));
     if (verdict.kind === 'match') pushTo(out, verdict.tyc, g);
   }
   return out;
