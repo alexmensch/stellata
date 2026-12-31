@@ -5,8 +5,9 @@ import type { LinkTables } from '../../spine/association-audit-pure';
 import type { WitnessVerdict } from '../positional-witness/positional-witness-pure';
 import { CellDispositions } from './cell-dispositions-pure';
 import {
-  derivedOnlyDivergences, mergeDivergences, shippedHolders, unlinkedDivergences, type HolderCells, type LabelEdit, type MergeDivergence, type MergeLinks,
+  derivedOnlyDivergences, mergeDivergences, shippedHolders, unlinkedDivergences, type HolderCells, type MergeDivergence, type MergeLinks,
 } from './merge-derivation-pure';
+import type { LabelEdit } from './label-edits-pure';
 import type { PairDecision } from './pair-rule/pair-rule-pure';
 
 export function row(cells: Partial<SpineRow>): SpineRow {

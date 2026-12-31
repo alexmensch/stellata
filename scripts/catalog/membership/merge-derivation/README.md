@@ -24,9 +24,10 @@ scripts/catalog/membership/merge-derivation/
                              with each differs, unlinked and derived-only
                              cell's verdict; renumberedDivergences;
                              unlinkedDivergences;
-                             shippedHolders (the records shipping each value);
-                             derivedLabelEdits (the fills, moves,
-                             renumberings and departures as per-cell edits),
+                             shippedHolders (the records shipping each value).
+                             Pure.
+  label-edits-pure.ts        derivedLabelEdits (the fills, moves,
+    (+ test)                 renumberings and departures as per-cell edits),
                              applyLabelEdits, and withoutDepartedGjs, the
                              spine rows the additions are measured against. Pure.
   merge-links-fixture.ts     The link tables and rows both folders' tests use.

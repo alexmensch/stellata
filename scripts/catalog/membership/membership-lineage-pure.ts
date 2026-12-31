@@ -31,13 +31,14 @@ import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
 import {
   DERIVED_ONLY_CELLS, DERIVED_ONLY_CONFIRMS_BY_CELL, DERIVED_ONLY_MOVES_BY_CELL, DIFFERS_LINKS, DIFFERS_SETTLEMENTS_BY_CELL,
-  isDisposable, isDisposableLink, landingEntry, UNLINKED_SETTLEMENTS_BY_CELL,
+  isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
   type MergeDivergence,
   type UnlinkedLeaves,
   type UnlinkedSettlement,
   type UnlinkedStands,
 } from './merge-derivation/merge-derivation-pure';
+import { landingEntry } from './merge-derivation/label-edits-pure';
 import {
   PAIR_DISPOSED_OWNERS, type PairDisposedOwner, type PairDisposedTarget, type PairQueued, type PairWitness,
 } from './merge-derivation/pair-rule/pair-rule-pure';

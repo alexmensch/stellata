@@ -16,9 +16,10 @@ import { settleSpineBindings } from './binding/spine-settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import {
-  applyLabelEdits, derivedLabelEdits, derivedOnlyDivergences, disposedRefs, labelLinksFrom, type LabelEdit, type MergeDivergence,
-  mergeDivergences, renumberedDivergences, shippedHolders, unlinkedDivergences, withoutDepartedGjs,
+  derivedOnlyDivergences, disposedRefs, labelLinksFrom, type MergeDivergence,
+  mergeDivergences, renumberedDivergences, shippedHolders, unlinkedDivergences,
 } from './merge-derivation/merge-derivation-pure';
+import { applyLabelEdits, derivedLabelEdits, withoutDepartedGjs, type LabelEdit } from './merge-derivation/label-edits-pure';
 import {
   hipsForAdditions, pairLinksFrom, pairRuleTycs, requestedTycHds, settlePairRule, type PairDecision,
 } from './merge-derivation/pair-rule/pair-rule-pure';
