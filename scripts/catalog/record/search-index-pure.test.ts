@@ -30,4 +30,11 @@ describe('buildSearchIndex', () => {
     expect(counts).toEqual({ searchEntries: 4, designationConMismatch: 1 });
     expect(searchIndexSummary(counts, 3 * 1024 * 1024)).toBe('4 searchable entries, 3.00 MB');
   });
+
+  it('shows the lowest HD and HR number a record answers to, the rest as aliases', () => {
+    const { entries } = buildSearchIndex(finalised([
+      source({ hd: 281098, hdAlt: [35908], hr: 7002, hrAlt: [7001] }),
+    ], [null]), new Map());
+    expect(entries).toEqual([{ i: 0, hd: 35908, hda: [281098], hr: 7001, hra: [7002], c: 3 }]);
+  });
 });

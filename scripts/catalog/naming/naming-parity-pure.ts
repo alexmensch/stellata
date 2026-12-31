@@ -45,7 +45,7 @@ export type ParityRecord =
 
 export interface ParityRow {
   key: string;
-  /** The label this record displayed before the naming ladder landed.
+  /** The label this record displayed before the change that listed it.
    *  FROZEN: it is the string a user could have typed. */
   old: string;
   record: ParityRecord;

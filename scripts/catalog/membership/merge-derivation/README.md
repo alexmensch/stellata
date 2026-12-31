@@ -71,7 +71,7 @@ form. `differs` is the filled-cell side of the same links — HIP by Tycho-2's
 column, HD by IV/25 and by the HIP's I/239 and IV/27A rows, HR by V/50, GJ by
 CNS5 and by V/70A — read off the spine row's cells, one row per link whose
 values name nothing the record ships in that cell once the label merge has
-run: its display value or an alias, a GJ compared on the merge's own
+run: its cell or an alias, a GJ compared on the merge's own
 [specificity rule](../../classic-ids/label-merge/README.md#the-gl-comparison-is-specificity-aware).
 A spine cell the merge already moved onto the primary's value therefore
 writes no row, its label flip being the decision; a pair of HDs swapped

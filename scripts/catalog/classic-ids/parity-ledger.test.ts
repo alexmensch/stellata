@@ -125,7 +125,7 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
 
 describe.skipIf(!isReadable(MEMBERSHIP_MANIFEST))('withheld sibling HD numbers', () => {
   // label-merge/README.md#a-withheld-number-attaches-to-no-record-and-that-is-the-answer. Six of
-  // the withheld numbers are the display cell of an admitted manifest row of
+  // the withheld numbers are the `hd` cell of an admitted manifest row of
   // their own, and every one of those rows parks — which is what says the
   // numbers are unreachable for want of a distance rather than a label rule.
   // One of them shipping is the signal to revisit that section, so it fails

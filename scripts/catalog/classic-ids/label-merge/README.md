@@ -56,8 +56,10 @@ constellation those cells carry reaches the build through the separate
 designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
 
 Record fields are single-valued while overlay cells are not, so where the
-overlay asserts several values the field takes ONE for display and the rest go
-to the record's alias list — `hdAlt` / `hrAlt`, queued as `extra-alias`. The
+overlay asserts several values the field takes ONE and the rest go
+to the record's alias list — `hdAlt` / `hrAlt`, queued as `extra-alias`.
+Which of them displays is the composer's rule
+([Several numbers, one shown](/src/catalog-format/naming/README.md#several-numbers-one-shown)). The
 record answers to every one of them: they become extra keys on the search
 index's `hdMap` / `hrMap` ([Star search](/src/client/typeahead/README.md#star-search)) and
 extra `hd:` / `hr:` designations in its same-as class ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)).
@@ -123,7 +125,7 @@ keeps no pair for, so their one record holds both components' light. SIMBAD
 files HD 122939 on the A object itself, beside HD 122938.
 
 An alias also clears [The collision guard](#the-collision-guard)'s rule, which the guard itself
-cannot apply — aliases are not display cells, so its tally never sees them.
+cannot apply — aliases are not the `hd` / `hr` cell, so its tally never sees them.
 Those are withheld to `extra-dropped`; 0 fire today, measured and guarded.
 
 The **<!-- count:membership-manifest/sharedDesignations -->67<!-- /count -->** ambiguous designations SID allocation drops are spine-side component
@@ -154,7 +156,7 @@ and each figure refutes a cheaper rule that looks available:
 - **Of the 9, five have a second Tycho entry both IV/25 and SIMBAD give the
   number to** — TYC 2013-959-2, 103-2864-2, 1065-3144-2, 4522-1564-2 and
   8707-1990-2. Every one of those five, plus TYC 1655-484-2, is **already a
-  manifest row carrying the withheld HD as its display cell**
+  manifest row carrying the withheld HD as its `hd` cell**
   ([The additions](../../membership/additions/README.md#grouping-and-admission)). Handing the number to a
   promoted companion as well would put two claimants on a designation an
   existing row keys, which is what admission's collision guard and
