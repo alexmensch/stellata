@@ -1,4 +1,4 @@
-// Every identifier a primaries record can bind from. See README.md#every-cell-a-record-can-bind-from.
+// Every identifier a primaries record can bind from. See README.md#every-cell-a-binding-starts-from.
 
 import type { PrimaryIndex, PrimaryTables } from '../../spine/primaries-audit-pure';
 import { cns5Gl } from '../additions/addition-items-pure';

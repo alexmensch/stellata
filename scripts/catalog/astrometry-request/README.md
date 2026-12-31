@@ -88,7 +88,7 @@ different sets, so the request is the union of all four:
 | Contribution | Ids | Consumer |
 |---|---|---|
 | `../classic-ids/`' binding-gate candidates | 354,986 | the gate's `phot_g_mean_mag` evidence |
-| `../membership/`' binding-derivation candidates | 377,283, +22,297 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to, off every entry and HIP the primaries seed and every CNS5 and V/70A number (`primariesCells`, [Every cell a record can bind from](../membership/seeding/README.md#every-cell-a-record-can-bind-from)); and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
+| `../membership/`' binding-derivation candidates | 377,283, +22,297 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to, off every entry and HIP the primaries seed and every CNS5 and V/70A number (`primariesCells`, [Every cell a binding starts from](../membership/seeding/README.md#every-cell-a-binding-starts-from)); and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
 | `../../binaries/`' Stage 2 candidates | 21,950, +12,351 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
 | `binding-review-dispositions.tsv`' `keep_source_id` column | 47, +27 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
 

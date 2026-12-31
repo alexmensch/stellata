@@ -123,7 +123,7 @@ function gjEvidence() {
     return miss === null ? [] : [miss];
   }).sort(ascending);
   const missExceededByOnePercent = confirmed[Math.floor(0.99 * confirmed.length)];
-  return { gliese, tycho2, decisions, missOn, missExceededByOnePercent };
+  return { gliese, hip2, hipOn, tycho2, decisions, missOn, missExceededByOnePercent };
 }
 
 describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))('the committed GJ decisions', () => {
@@ -139,6 +139,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
   });
 
   it('puts a number on the star CNS5\'s own positions for it, carried back, lie on', () => {
+    const { decisions, hip2, hipOn } = evidence;
     const cns5 = CNS5.read();
     const rows = decisions.filter((d) => d.basis === 'cns5_position');
     expect(rows.map((d) => d.ships)).toEqual(['GJ 4224A']);

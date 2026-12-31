@@ -101,7 +101,7 @@ A number two seeds claim goes to the one the earlier rung names, or to neither
 on a tie. Then a seed left with several components of one system takes the
 first no other seed holds. A disposition decides before any rung.
 
-## Every cell a record can bind from
+## Every cell a binding starts from
 
 `primariesCells` lists each place and each CNS5 and V/70A number once, for the
 astrometry request to pull every source a record's binding can weigh. It reads
