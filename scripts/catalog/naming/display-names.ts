@@ -8,6 +8,8 @@ import type { DesignationCon, StatedDesignationCon } from '../classic-ids/design
 import {
   isApprovedName,
   resolveDisplayNames,
+  withPreferredNumbers,
+  type CatalogueNumbers,
   type DesignationSet,
   type DisplayName,
   type DisplayNameInput,
@@ -15,7 +17,7 @@ import {
 import type { AllocatedSids, Sorted } from '../record/record-phase';
 
 /** Structural subset of `Star` the display-name pass reads. */
-export interface DisplayNameSource {
+export interface DisplayNameSource extends CatalogueNumbers {
   iauName: string | null;
   eponym: string | null;
   bayer: string | null;
@@ -26,8 +28,6 @@ export interface DisplayNameSource {
   gouldHalf: string | null;
   gcvsName: string | null;
   hip: number | null;
-  hd: number | null;
-  hr: number | null;
   gl: string | null;
   conIndex: number;
   desigCon: DesignationCon;
@@ -57,6 +57,7 @@ export function designationSetOf(
 ): DesignationSet {
   const con = dc.from === 'none' ? undefined
     : constellations[dc.from === 'designation' ? dc.con.index : dc.index];
+  const { hd, hr } = withPreferredNumbers(star);
   const set: DesignationSet = {};
   if (override !== undefined) set.override = override;
   if (star.iauName !== null) set.iauName = star.iauName;
@@ -68,8 +69,8 @@ export function designationSetOf(
   if (star.gouldHalf !== null) set.gouldHalf = star.gouldHalf;
   if (star.gcvsName !== null) set.gcvs = star.gcvsName;
   if (star.hip !== null) set.hip = star.hip;
-  if (star.hd !== null) set.hd = star.hd;
-  if (star.hr !== null) set.hr = star.hr;
+  if (hd !== null) set.hd = hd;
+  if (hr !== null) set.hr = hr;
   if (star.gl !== null) set.gl = star.gl;
   if (con !== undefined) set.dc = con.code;
   return set;

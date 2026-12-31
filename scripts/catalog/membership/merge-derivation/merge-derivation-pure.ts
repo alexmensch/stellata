@@ -369,7 +369,7 @@ export function applyLabelEdits<R extends LabelCells>(record: R, edits: readonly
   }, record);
 }
 
-/** The record with `value` gone from the cell, its first surviving alias promoted into the display cell. */
+/** The record with `value` gone from the cell, its first surviving alias promoted into it. */
 function without<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
   const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
   if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
