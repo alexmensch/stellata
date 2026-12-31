@@ -232,7 +232,7 @@ shipped value standing while it waits.
 
 | Cell | Settles as |
 |---|---|
-| any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop or a derived-only move — already moved the spine's value off the record, and that rule's row is the decision |
+| any | `not-shipped`: an earlier rule — the pair rule, the label merge, a label drop, a derived-only move or a renumbering — already moved the spine's value off the record, and that rule's row is the decision |
 | `hd`, `hr` | the `differs` rule for the cell, above |
 | `gl` | `cns5-source` or `cns5-hip`, else `v70a-position`: the [positional witness](../positional-witness/README.md) puts V/70A's position for the shipped GJ inside its tolerance of the record's own Tycho-2 entry |
 | `tyc` | `entry-relabelled`: the record no longer ships the HD or HR the spine row carried (a cell the spine left empty passes), and ships the entry's own in their place (IV/25's HD for the entry, V/50's HR for that HD), so it ships the entry's star under its own names; the spine rows of 65 Psc (HIP 3885) and 36 Oph (HIP 84405) put one star's Tycho-2 entry beside the other's HD and HR |
