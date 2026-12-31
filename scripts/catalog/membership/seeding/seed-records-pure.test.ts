@@ -9,19 +9,20 @@ import { GLIESE } from '../../gliese-source';
 import type { PrimaryTables } from '../../spine/primaries-audit-pure';
 import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
 import {
-  printedGl, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeedLinks, type SeedPlace, type SpineRoster,
+  printedGl, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeedLinks, type SeedPlace,
 } from './seed-records-pure';
+import type { SpineRoster } from './spine-roster-pure';
 
 const pairLinks = (position = ON_B as typeof ON_B | null) => ({
   links: links({}), hipEntries: new Map([[10, [A, B]], [20, ['2-2-2']]]), positionWitness: () => position,
 });
 const seedLinks = (): SeedLinks => ({
-  ...pairLinks(), hdHr: new Map(), cns5ByHip: new Map(), v70aByHd: new Map(), cns5BySource: new Map(), cns5ByGj: new Map(),
+  ...pairLinks(), hdHr: new Map(), cns5ByHip: new Map(), v70aByHd: new Map(), cns5BySource: new Map(),
 });
 const NONE: ReadonlyMap<number, string> = new Map();
 const disposition = (keepEntry: string, entries: readonly string[] = [A, B]) =>
   ({ hip: 10, entries, keepEntry, basis: 'hip2_position', evidence: 'x' }) as unknown as PairDisposition;
-const roster = (tycs: Record<string, number>, hips: Record<number, number>): SpineRoster => ({
+const roster = (tycs: Record<string, number>, hips: Record<number, number>): Pick<SpineRoster, 'lineOfTyc' | 'lineOfHip'> => ({
   lineOfTyc: (tyc) => tycs[tyc] ?? null, lineOfHip: (hip) => hips[hip] ?? null,
 });
 
@@ -56,8 +57,8 @@ describe('placeHips', () => {
 });
 
 describe('rosterSeeds', () => {
-  const seedsOf = (placed: Map<number, HipPlacement>, r: SpineRoster) =>
-    rosterSeeds(seedPlaces([A, B], placed), r, placed);
+  const seedsOf = (placed: Map<number, HipPlacement>, r: Pick<SpineRoster, 'lineOfTyc' | 'lineOfHip'>) =>
+    rosterSeeds(seedPlaces([A, B], placed), r, placed, new Map([[A, new Set([1])], [B, new Set([2])]]));
 
   it('carries a line with its HIP onto the other entry of the pair', () => {
     const placed = placeHips([10], pairLinks(), new Map(), NONE);
@@ -82,7 +83,7 @@ const at = (tyc: string, rest: object) => ({ tyc, evidence: 'x', ...rest }) as u
 
 describe('a seed\'s HD', () => {
   const hds = (place: SeedPlace, held: number[] = [], rulings = NO_RULINGS) =>
-    seedHds(place, seedLinks(), noAnswer, new Set(held), rulings.hd);
+    seedHds(place, seedLinks(), noAnswer, (hd) => held.includes(hd), rulings.hd);
 
   it('takes IV/25\'s for the entry, and the HIP\'s where IV/25 has none', () => {
     expect(hds({ tyc: '2-2-2', hip: 10 })).toEqual([300]);
@@ -95,7 +96,7 @@ describe('a seed\'s HD', () => {
 
   it('shows the HIP\'s HD where SIMBAD names it for the entry, over IV/25\'s', () => {
     const answer = { simbadTycHd: new Map([['2-2-2', { hdIdents: ['100A'], simbadOid: 1, mainId: null }]]) } as unknown as Parameters<typeof seedHds>[2];
-    expect(seedHds({ tyc: '2-2-2', hip: 10 }, seedLinks(), answer, new Set(), NO_RULINGS.hd)[0]).toBe(100);
+    expect(seedHds({ tyc: '2-2-2', hip: 10 }, seedLinks(), answer, () => false, NO_RULINGS.hd)[0]).toBe(100);
   });
 
   it('follows a disposition: the ruled HD shown, a moved one gone from the entry it leaves, an undecided one not taken', () => {
@@ -112,7 +113,7 @@ describe('a seed\'s HD', () => {
 
 describe('a seed\'s GJ', () => {
   const gliese = parseGlieseTsv(glieseTsv('Gl 165\tAB\t9.0\t\t\t\t\t\t300', 'Gl 170\tA\t9.0\t\t\t\t\t\t100', 'Gl 170\tB\t9.5\t\t\t\t\t\t100'), GLIESE);
-  const tables = { gliese, tycho2: new Map(), simbadBySourceId: new Map() } as unknown as PrimaryTables;
+  const tables = { gliese, tycho2: new Map(), simbadBySourceId: new Map(), simbadSourceless: [] } as unknown as PrimaryTables;
   const gls = (places: Record<string, SeedPlace & { hds: number[] }>, extra: Partial<SeedLinks> = {}, rulings = NO_RULINGS) => Object.fromEntries(
     [...seedGls(new Map(Object.entries(places).map(([k, { hds, ...place }]) => [k, { place, hds }])), tables,
       { ...seedLinks(), v70aByHd: new Map([[300, ['GJ 165AB']], [100, ['GJ 170A', 'GJ 170B']]]), ...extra }, rulings.gl)].map(([k, v]) => [k, v.gl]));

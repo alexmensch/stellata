@@ -247,9 +247,8 @@ which is exactly what `tests/artifact-freshness.test.ts` fails on.
   flag, [Multiplicity status](/scripts/catalog/multiplicity/README.md#multiplicity-status)) +
   `build:membership` and `build:astrometry-request`, whose binding
   derivation reads its cross-IDs (`scripts/catalog/spine/primaries-tables.ts`).
-- `simbad_tyc_hd.tsv` → `build:membership`, the pair rule's check on a move
-  onto the other entry of a Tycho-2 pair
-  ([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
+- `simbad_tyc_hd.tsv` → `build:membership`, one of the witnesses for the HD a
+  record ships ([The HD of a seed](/scripts/catalog/membership/seeding/README.md#the-hd-of-a-seed)),
   and `scripts/catalog/simbad/simbad-tyc-hd-parse.test.ts`'s adjudication.
 - `simbad_wds_sptype.tsv` → `scripts/binaries/build-binaries.ts` Stage 6
   (per-component sp_type, beats AT-HYG's system-inherited string).

@@ -2,11 +2,8 @@
 
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import type { BindingCells } from '../binding/binding-derivation-pure';
-import type { SpineRow } from '../../spine/inherited-spine-pure';
 import {
   findAdditions,
-  indexPrimaries,
-  spineKeys,
   type HdAddition,
   type HipAddition,
   type PrimaryIndex,
@@ -54,11 +51,4 @@ export function additionCohortItems(
       key: `cns5:${cns5.cns5}`, hd: null, hip: null, cns5,
     })),
   ];
-}
-
-/** ../../astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise. */
-export function additionItemCells(
-  tables: PrimaryTables, kept: readonly SpineRow[],
-): BindingCells[] {
-  return additionCohortItems(tables, spineKeys(kept), indexPrimaries(tables)).map((i) => additionCells([i]));
 }

@@ -1,8 +1,8 @@
 # Seeding — the roster's records from the primaries' own links
 
 Which Tycho-2 entry, HIP, HD, HR and GJ name one star, derived from the
-primaries alone. `build:membership`'s spine side is to start from these
-records, so that no merge decision is read from the inherited spine
+primaries alone. `build:membership`'s spine side starts from these records, so
+no merge decision is read from the inherited spine
 ([§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order)).
 The labels a record ends on are still the label merge's
 (`../../classic-ids/label-merge/README.md`), which runs over them.
@@ -18,7 +18,34 @@ scripts/catalog/membership/seeding/
                            takes), a seed's cells (seedHds, seedGls), and
                            seedRulings, what the reviewed cell dispositions
                            say of them. Pure.
+  seed-rows-pure.ts        seedRows: one row per roster line in line order,
+                           the folds, the Sun's row, and seedOutcomes, their
+                           lineage. Tested through
+                           ../membership-manifest-pure.test.ts. Pure.
+  spine-roster-pure.ts     spineRoster, the one door to the spine. Pure.
+  label-links-pure.ts      The HD, HR, GJ and HIP links the seeds read,
+                           indexed. Pure.
+  primaries-cells-pure.ts  primariesCells, for build:astrometry-request. Pure.
 ```
+
+## What is still read from the spine
+
+`SpineRoster` hands out four things, and no field of it says which identifiers
+shared a row:
+
+- **Which line carried an identifier**, one lookup each for TYC, HIP and GJ. A
+  record's origin key is still its line number (`stellata-hooj.17.13`), and the
+  roster decides which records take the label merge and which are additions
+  (`stellata-hooj.17.20`).
+- **The GJs of the 261 stars only V/70A names**, which no primary cohort here
+  seeds (`stellata-hooj.17.19`).
+- **The Sun's line**, the one with no identifier. No primary lists the Sun, so
+  `seedRows` writes its row.
+- **The Flamsteed cell**, the label merge's backstop (`stellata-hooj.17.12`).
+
+A line whose one GJ another line's record already carries is that record's
+duplicate and **folds** onto it: VV Lyn, which AT-HYG carried as HIP 36626 and
+again as `Gl 277A` alone. A line that reaches no primary fails the build.
 
 ## Placing a HIP
 
@@ -38,9 +65,9 @@ HIP 118240, a star 62″ from the one IV/25 gives that HD to.
 
 `SpineRoster` answers one question per identifier — which line carried this
 TYC, or this HIP — and never which two sat on one line. A seed whose HIP is on
-a line takes that line, on its own entry's line where it has one. A HIP that a
-`hip2_position` disposition puts on an entry with no line leaves the line to
-the other entry's seed (36 Oph, μ Dra, 53 Aqr).
+a line takes that line, on its own entry's line where it has one. Where a
+pair-review disposition gives the HIP to an entry IV/25 numbers apart from the
+other, the line stays with the other entry's seed (36 Oph, μ Dra, 53 Aqr).
 
 ## The HD of a seed
 
@@ -48,8 +75,12 @@ IV/25's for the seed's entry. Where the HIP's own printed HD is one that IV/25
 or SIMBAD gives the entry, that one is shown and IV/25's others are aliases,
 as the [close-pair rule](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)
 lets either witness name it. With no IV/25 row, the HD I/239 and IV/27A print for
-the HIP, less any that IV/25 gives a roster entry carrying no HIP, which is
-another star's. A pair's two HIPs can both print one HD; both keep it.
+the HIP, less any that is another star's (`hdsOfOtherEntries`): one IV/25 gives a
+roster entry carrying no HIP, or one IV/25 and SIMBAD's TYC → HD pull both give
+an entry Tycho-2 names no HIP on, SIMBAD not naming it on this one. The second
+splits what AT-HYG made one row of: HD 224598 (V 8.3) from HIP 118240 (V 11.4,
+62″ away), HD 25035 from HIP 18600, HD 63229 from HIP 38014 and HD 222834 from
+HIP 117081. A pair's two HIPs can both print one HD; both keep it.
 
 A [cell disposition](../merge-derivation/README.md#disposing-a-queued-cell)
 overrides both: the HD it says ships is shown, one it moves is gone from the
@@ -69,3 +100,10 @@ V/70A prints under `Gl` keeps that prefix.
 A number two seeds claim goes to the one the earlier rung names, or to neither
 on a tie. Then a seed left with several components of one system takes the
 first no other seed holds. A disposition decides before any rung.
+
+## Every cell a record can bind from
+
+`primariesCells` lists each place and each CNS5 and V/70A number once, for the
+astrometry request to pull every source a record's binding can weigh. It reads
+no spine, so a GJ that leaves one star's record is covered on the star CNS5
+gives it to ([The request](../../astrometry-request/README.md)).

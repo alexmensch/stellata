@@ -34,7 +34,7 @@ import {
   spineDesignations,
   type SpineRow,
 } from '../spine/inherited-spine-pure';
-import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
+import { INHERITED_SPINE, spineLine } from '../spine/inherited-spine-tsv';
 import { ASTROMETRY_REQUEST_OUTPUTS } from '../astrometry-request/astrometry-request-outputs';
 import { readSourceIdRequest, unrequestedBindings } from '../astrometry-request/export-astrometry-request-pure';
 import { BINDING_REVIEW_DISPOSITIONS } from './binding/binding-review-dispositions-source';
@@ -53,22 +53,17 @@ import { gaiaPosition } from '../measured-position/source-positions-pure';
 import { HIPPARCOS_FORWARD_TOLERANCE_ARCSEC, hipparcosAstrometry, hipReadings, placedSources, type HipReadings } from './positional-witness/positional-witness-pure';
 import type { NearSource } from './positional-witness/positional-witness-pure';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
-import { applySpineCorrections, type SpineFold } from './spine-corrections/spine-corrections-pure';
-import { SPINE_CORRECTIONS } from './spine-corrections/spine-corrections-source';
 import { MEMBERSHIP_COUNTS } from './membership-manifest-expected-json';
 import { committedSnapshot } from '../../util/sources/source';
-import {
-  isRecordMove, matchSpineToManifest, RECORD_MOVE_KINDS, withRecordMoves, type RecordMove, type SpineMatch,
-} from './spine-match-pure';
+import { matchSpineToManifest, withSpineDiffs, type SpineMatch } from './spine-match-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
-import { cns5StarsByGj, isAnotherStarsByCns5 } from './merge-derivation/merge-derivation-pure';
-import { CNS5 } from '../classic-ids/cns5-source';
 import {
-  MEMBERSHIP_CODES, membershipTotals, mergeBranchesLedgeredAs, type MembershipCounts, type MembershipDerivedCounts,
+  MEMBERSHIP_CODES, membershipTotals, type MembershipCounts, type MembershipDerivedCounts,
 } from './membership-lineage-pure';
 import { flattenStages } from '../../util/counts/count-stages-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import { ADDITION_REASONS, COMPONENT_REASON_PREFIX, LABEL_DROP_REASONS } from './ledger-rows-pure';
+import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
@@ -89,7 +84,7 @@ const REQUEST_PATH = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 const committedRequest = (): Set<string> => new Set(readSourceIdRequest(
   readFileSync(REQUEST_PATH, 'utf-8'), { file: REQUEST_PATH, hint: 'Run `pnpm run build:astrometry-request`.' },
 ).map(String));
-const POSITION_NAMED_ROWS = 232;
+const POSITION_NAMED_ROWS = 231;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 88745];
@@ -150,14 +145,9 @@ const MOTIONLESS_DISPUTED_HIPS = 49;
 
 describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () => {
   let spine: SpineRow[];
-  /** Every spine row with its corrected cells, in file order — the keys a
-   *  disposition joins on once a correction has moved one. */
-  let corrected: SpineRow[];
-  let folds: SpineFold[];
   let manifest: ManifestRecord[];
-  let recordMoves: RecordMove[];
-  /** `corrected` with the pair rule's HIP moves onto other spine records applied. */
-  let moved: SpineRow[];
+  /** The spine with every cell its record ships otherwise, off merge-divergence.tsv. */
+  let shipped: SpineRow[];
   let match: SpineMatch;
   /** SIMBAD's one source per HIP, as the identity witness reads it. */
   let simbadByHip: Map<number, string | null>;
@@ -171,15 +161,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const sptype = SIMBAD_SPTYPE.read();
     simbadByHip = indexSimbadSources(sptype.xids, sptype.sourcelessXids).byHip;
     spine = INHERITED_SPINE.parse(readFileSync(SPINE_PATH, 'utf-8'));
-    ({ corrected, folds } = applySpineCorrections(
-      spine,
-      SPINE_CORRECTIONS.read(),
-    ));
     manifest = MEMBERSHIP_MANIFEST.parse(readFileSync(MANIFEST_PATH, 'utf-8'));
-    recordMoves = readArtifact(MERGE_DIVERGENCE).filter(isRecordMove);
-    moved = withRecordMoves(corrected, recordMoves);
+    const lineOf = new Map(manifest.flatMap((r) => (r.originKey.startsWith('spine:') ? [[recordKey(r), Number(r.originKey.slice('spine:'.length)) - spineLine(0)]] : [])));
+    shipped = withSpineDiffs(spine, readArtifact(MERGE_DIVERGENCE), (d) => lineOf.get(recordKey(d)) ?? -1);
     match = matchSpineToManifest(
-      moved.map(spineDesignations),
+      shipped.map(spineDesignations),
       manifest,
       SAMEAS_OVERRIDES.read(),
     );
@@ -316,6 +302,14 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     ]);
   });
 
+  // seeding/README.md#the-hd-of-a-seed: IV/25 and SIMBAD give each HD to the other star.
+  it('splits the rows AT-HYG made of two stars: the HIP on its own, the HD on the entry both catalogues name', () => {
+    const at = (of: (r: ManifestRecord) => boolean) => manifest.filter((r) => r.term === 'primaries' && of(r)).map((r) => [r.tyc, r.hip, r.hd, r.gaiaSourceId]);
+    expect(at((r) => r.hd === 224598)).toEqual([['4289-758-1', null, 224598, '2017236741826492032']]);
+    expect(at((r) => r.hip === 118240)).toEqual([['4289-638-1', 118240, null, '2017236707466750464']]);
+    expect(at((r) => r.hd === 222834 || r.hip === 117081).map(([tyc, hip, hd]) => [tyc, hip, hd]).sort()).toEqual([['6984-1016-1', null, 222834], ['6984-1487-1', 117081, null]]);
+  });
+
   it('marks one row the Sun, on no identifier', () => {
     expect(manifest.filter(isSolRecord).map(manifestDesignations)).toEqual([['sol:sun']]);
   });
@@ -330,23 +324,16 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // record (/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries: the residual is zero), so there is
   // no drop list for a spine row to land on instead.
   //
-  // A FOLD is the one way two spine rows may share a manifest row, and
-  // spine-corrections.tsv says exactly which pairs: the count is pinned and
-  // each pair is checked, so a fold cannot arrive by any other route and a
-  // second row landing on someone else's record still fails here.
+  // A FOLD is the one way two spine rows may share a manifest row: AT-HYG carried
+  // VV Lyn twice, once as a GJ alone. The pair is named, so no other can arrive.
   it('(i) maps every spine row to exactly one manifest row', () => {
     expect(match.unmatched.slice(0, 20).map((i) => spine[i])).toEqual([]);
     expect(match.multiple.slice(0, 20).map((i) => spine[i])).toEqual([]);
     const targets = match.manifestIndex.filter((i): i is number => i !== null);
     expect(targets.length - new Set(targets).size).toBe(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
-    expect(folds).toHaveLength(snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
-    expect(recordMoves).toHaveLength(RECORD_MOVE_KINDS.flatMap(mergeBranchesLedgeredAs)
-      .reduce((n, b) => n + snapshot[MEMBERSHIP_CODES.liveCode(b)], 0));
-    for (const { foldedRow, survivorRow } of folds) {
-      expect(match.manifestIndex[foldedRow], bindingReviewKey(spine[foldedRow]))
-        .toBe(match.manifestIndex[survivorRow]);
-      expect(match.manifestIndex[foldedRow]).not.toBeNull();
-    }
+    const byTarget = new Map<number, number[]>();
+    match.manifestIndex.forEach((target, line) => { if (target !== null) byTarget.set(target, [...(byTarget.get(target) ?? []), line]); });
+    expect([...byTarget.values()].filter((lines) => lines.length > 1).map((lines) => lines.map((l) => spine[l].gl))).toEqual([['Gl 277A', 'Gl 277A']]);
   });
 
   // (ii) Every manifest row no spine row reaches is on the additions ledger
@@ -458,14 +445,6 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(manifest.map((r) => r.gl).filter((gl) => gl !== null && /[^A-Za-z0-9.]$/.test(gl))).toEqual([]);
   });
 
-  // merge-derivation/README.md#settling-an-unlinked-cell: the records that own the GJ the CNS5 rule would take off them.
-  it('names three records wrongly when the CNS5 rule is asked of every GJ, so it is asked of unlinked cells alone', () => {
-    const m = { cns5ByGj: cns5StarsByGj(CNS5.read()) };
-    const named = (letters: 'exact' | 'system') => manifest.filter((r) => isAnotherStarsByCns5(r, letters, m)).map((r) => r.gl).sort();
-    expect(named('system')).toEqual(['GJ 1245A', 'Gl 273.1', 'Gl 559B']);
-    expect(named('exact')).toEqual([]);
-  });
-
   // A designation two rows carry keys neither of them (/docs/sid.md#41-same-as-equivalence-graph), so
   // the row it would have keyed falls to its next rung — the Gaia id, or
   // nothing. Admission refuses one an existing record answers to, which leaves
@@ -492,17 +471,13 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   // Every disposed row ships the value its disposition settled on, under
   // `reviewed`, or none — and no `reviewed` binding exists without one.
   it('carries every disposed binding as reviewed, and no other', () => {
-    // Keyed on the row the generator derived from: the corrected cells with
-    // every pair move applied — the HIP moves `moved` carries, and the TYC the
-    // manifest row ended on.
-    const bySpineKey = new Map<string, ManifestRecord>();
-    moved.forEach((row, i) => {
-      const target = match.manifestIndex[i];
-      if (target !== null) bySpineKey.set(bindingReviewKey({ ...row, tyc: manifest[target].tyc ?? '' }), manifest[target]);
-    });
+    // Keyed on the seeded cells, whose GJ the label merge can still replace and whose HD may be an alias since.
+    const bySeed = (r: { tyc: string; hip: string; hd: string; gl: string }) => manifest.filter((m) => m.term === 'primaries'
+      && (r.tyc === '' ? m.tyc === null : m.tyc === r.tyc) && (r.hip === '' || m.hip === Number(r.hip))
+      && (r.tyc !== '' || r.hip !== '' || (m.gl !== null && confirmsLabel('gl', r.gl, m.gl))));
     for (const [key, d] of dispositions) {
-      const row = bySpineKey.get(key);
-      if (row === undefined) throw new Error(`binding disposition ${key} keys no derived spine row`);
+      const [row, ...others] = bySeed(d);
+      expect([row === undefined, others.length], key).toEqual([false, 0]);
       const value = d.keep_source_id;
       expect([row.gaiaSourceId, row.binding], key)
         .toEqual([value === '' ? null : value, value === '' ? 'none' : 'reviewed']);
@@ -519,7 +494,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     const manifestKeys = new Set(manifest.map(recordKey));
     for (const d of drops) {
       expect(manifestKeys.has(recordKey(d)), `label drop keys a manifest row: ${recordKey(d)}`).toBe(true);
-      expect(['hd', 'flam']).toContain(d.cell);
+      expect(d.cell).toBe('flam');
     }
     expect(Object.fromEntries(LABEL_DROP_REASONS.map((reason) => [reason, drops.filter((d) => d.reason === reason).length])))
       .toEqual(expected.labelDropsByReason);

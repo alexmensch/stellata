@@ -6,23 +6,23 @@ plus AT-HYG's printed cells. The contract is [§ 3](/docs/catalog-driver.md#3-th
 the spine is load-bearing rather than a rare fallback is
 [Coverage](/data/classic-ids/README.md#coverage--the-overlay-is-a-union-term-not-the-label-authority).
 
-**Six readers, and the record build is not one of them.** `readStars` walks
+**Five readers, and the record build is not one of them.** `readStars` walks
 the membership manifest (`../membership/README.md`), which this file is an
-input to and a baseline for. What the spine still supplies is the one thing no
-primary does: **which designations name one star**. `build:membership` reads
-it for those merge decisions and for the label cells the merge starts from,
-deriving each row's Gaia binding from committed evidence alone
+input to and a baseline for. `build:membership` reads it for **which stars are on
+the roster** and for the Flamsteed cells its label merge falls back on
+([What is still read from the spine](../membership/seeding/README.md#what-is-still-read-from-the-spine)):
+which designations name one star comes from the primaries' own links. It compares
+the finished records with these rows, and
+derives each row's Gaia binding from committed evidence alone
 ([The four sources, in precedence order](../membership/binding/README.md#the-four-sources-in-precedence-order)); the
 manifest's parity gate (i) reads it as the baseline every manifest row must
 account for; `../classic-ids/parity-ledger.test.ts` backs two dispositions
-against its cells; `../astrometry-request/` reads its TYCs to narrow the
-cross-walk and its rows for the derivation's candidates; the two audits here
+against its cells; the two audits here
 measure it; the guard below pins it. Which column each reads, what replaces
 it and the order they leave in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-column-per-consumer-in-order).
 
-**The file is frozen, so a merge decision review finds wrong is corrected in
-`data/membership/spine-corrections.tsv`** — a committed, evidenced row the
-manifest applies — never by an edit here ([Correcting a merge decision](../membership/spine-corrections/README.md#correcting-a-merge-decision)).
+**The file is frozen**, and a row that merges two stars needs no edit here: the
+records are seeded from the primaries, which keep the two apart.
 
 **Nothing regenerates it.** The one-shot generator
 retired with the driver swap: it ran `readStars` over the AT-HYG CSV, and that
@@ -49,8 +49,8 @@ scripts/catalog/spine/
                                   ledger's replay); `parse` materialises for
                                   the callers
                                   that index rows or walk them twice —
-                                  build:membership, the audit, the guard, the
-                                  manifest gate and ../astrometry-request/.
+                                  build:membership, the audit, the guard and
+                                  the manifest gate.
   inherited-spine-guard.test.ts   Assertions over the COMMITTED artifact —
                                   byte identity, counts, keyless rows, Sol,
                                   duplicate source_ids (README.md#why-a-guard-not-a-rebuild), plus the stale-source_id queue
@@ -82,8 +82,8 @@ scripts/catalog/spine/
     (+ test)                      cross-references connect every identifier
                                   it carries (README.md#the-association-audit).
                                   Its link tables and partitionRow are also
-                                  on the build path: ../membership/merge-
-                                  derivation/ joins on them.
+                                  on the build path: ../membership/seeding/
+                                  joins on them.
   association-audit.ts            `pnpm run audit:spine-associations` —
                                   prints the report; --out=<dir> writes the
                                   rows behind it.
@@ -210,11 +210,9 @@ spine to the records that ship, which is what the retired
 `inherited-spine-parity.test.ts` did directly.
 
 The property both rest on: **every departure from the spine's designation set
-is accounted for by an enumerated file**, never by a relaxed comparison. The
-classic-ID label layer moves designations off the spine's inherited cells by
-design ([§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia)), and `data/classic-ids/label_flips.tsv` — flips,
-additions, suppressions and dropped extras — with the derived-only fills, moves and GJ
-renumberings applied after the merge ([Settling a derived-only cell](../membership/merge-derivation/README.md#settling-a-derived-only-cell))
+is accounted for by an enumerated file**, never by a relaxed comparison:
+`data/membership/merge-divergence.tsv`
+([The ledger](../membership/spine-comparison/README.md#the-ledger))
 is the COMPLETE enumeration of that delta. That is what keeps every SID preserved by construction, and a
 queue failing to list one departure fails the gate.
 

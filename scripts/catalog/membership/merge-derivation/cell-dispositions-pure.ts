@@ -1,4 +1,4 @@
-// The queued cells' dispositions: columns, reader, lookup. See README.md#disposing-a-queued-cell.
+// The reviewed cells' dispositions: columns and reader. See README.md#disposing-a-queued-cell.
 
 import { PRINTED_FIT_AUTHORITIES, type PrintedFitAuthority } from '../../classic-ids/crossed-hd/printed-fit-pure';
 import type { Declared } from '../../../util/sources/source';
@@ -17,12 +17,11 @@ const CELL_DISPOSITION_BASES = ['issuer_record', 'undecided'] as const;
 export type CellDispositionBasis = (typeof CELL_DISPOSITION_BASES)[number];
 /** What can settle an unlinked cell. Meanings: README.md#disposing-an-unlinked-cell. */
 const UNLINKED_BASES_BY_CELL = {
-  hip: ['blend'],
-  gl: ['issuer_record', 'other_star'],
+  hip: ['blend', 'simbad_entry'],
+  gl: ['issuer_record', 'cns5_position', 'blend', 'other_star'],
 } as const;
 export type UnlinkedDisposedCell = keyof typeof UNLINKED_BASES_BY_CELL;
 const UNLINKED_DISPOSED_CELLS = Object.keys(UNLINKED_BASES_BY_CELL) as UnlinkedDisposedCell[];
-export const isUnlinkedDisposedCell = (cell: string): cell is UnlinkedDisposedCell => (UNLINKED_DISPOSED_CELLS as readonly string[]).includes(cell);
 
 interface Disposed {
   readonly tyc: string;
@@ -57,61 +56,20 @@ export type UnlinkedDisposition = {
   readonly ships: string;
   readonly evidence: string;
 } & (
-  | { readonly cell: 'hip'; readonly basis: 'blend' }
-  | { readonly cell: 'gl'; readonly basis: 'issuer_record' }
+  | { readonly cell: 'hip'; readonly basis: 'blend' | 'simbad_entry' }
+  /** `hip` names the record where it has no Tycho-2 entry. */
+  | { readonly cell: 'gl'; readonly basis: 'issuer_record' | 'cns5_position' | 'blend'; readonly hip: number | null }
   /** `onto` is the Tycho-2 entry of the record the number names, null where no spine record is that star. */
   | { readonly cell: 'gl'; readonly basis: 'other_star'; readonly onto: string | null });
 
 export type CellDisposition = DiffersDisposition | DerivedOnlyDisposition | UnlinkedDisposition;
 
-/** What names the cell a disposition settles. */
-export type DisposedRef =
-  | { readonly divergence: 'differs'; readonly tyc: string; readonly cell: string; readonly from: string }
-  | { readonly divergence: 'derived_only'; readonly tyc: string; readonly cell: string; readonly value: string }
-  | { readonly divergence: 'unlinked'; readonly tyc: string | null; readonly cell: string; readonly ships: string };
-
-function keyOf(r: DisposedRef): string {
-  switch (r.divergence) {
-    case 'differs': return `${r.tyc} ${r.cell} from ${r.from}`;
-    case 'derived_only': return `${r.tyc} ${r.cell} ${r.value} derived only`;
-    case 'unlinked': return `${r.tyc ?? 'no TYC'} ${r.cell} ${r.ships} unlinked`;
-  }
-}
-
-export class CellDispositions {
-  private readonly byKey = new Map<string, CellDisposition>();
-
-  constructor(dispositions: Iterable<CellDisposition> = []) {
-    for (const d of dispositions) this.byKey.set(keyOf(d), d);
-  }
-
-  /** A derived-only value's disposition, null where it has none. */
-  ofValue(ref: Extract<DisposedRef, { divergence: 'derived_only' }>): DerivedOnlyDisposition | null {
-    const d = this.byKey.get(keyOf(ref));
-    return d?.divergence === 'derived_only' ? d : null;
-  }
-
-  /** An unlinked value's disposition, null where it has none. */
-  ofUnlinked(ref: Extract<DisposedRef, { divergence: 'unlinked' }>): UnlinkedDisposition | null {
-    const d = this.byKey.get(keyOf(ref));
-    return d?.divergence === 'unlinked' ? d : null;
-  }
-
-  /** A differs link's basis; throws on one taken over other values. */
-  basisOfLink(ref: Extract<DisposedRef, { divergence: 'differs' }>, ships: string | null, derived: readonly string[]): CellDispositionBasis | null {
-    const d = this.byKey.get(keyOf(ref));
-    if (d === undefined || d.divergence !== 'differs') return null;
-    if (d.ships !== ships || d.derived.join('|') !== derived.join('|')) {
-      throw new Error(`differs disposition for TYC ${keyOf(ref)} was taken over ${d.ships} against ${d.derived.join('|')}, but the record ships ${ships ?? 'none'} against ${derived.join('|')}: review it again`);
-    }
-    return d.basis;
-  }
-
-  /** Throws where a disposition settled no queued cell. `used` names each cell one did. */
-  requireAllUsed(used: Iterable<DisposedRef>): void {
-    const keys = new Set([...used].map(keyOf));
-    const unused = [...this.byKey.keys()].filter((k) => !keys.has(k));
-    if (unused.length > 0) throw new Error(`cell dispositions settle no queued cell: ${unused.join(', ')}`);
+/** What names the cell a disposition settles; two rows may not share one. */
+function keyOf(d: CellDisposition): string {
+  switch (d.divergence) {
+    case 'differs': return `${d.tyc} ${d.cell} from ${d.from}`;
+    case 'derived_only': return `${d.tyc} ${d.cell} ${d.value} derived only`;
+    case 'unlinked': return `${d.tyc ?? 'no TYC'} ${d.cell} ${d.ships} unlinked`;
   }
 }
 
@@ -132,15 +90,17 @@ function moveEvidence(row: DispositionRow): MoveEvidence {
 }
 
 function unlinkedDisposition(row: DispositionRow): UnlinkedDisposition {
-  requireBlank(row, ['from', 'derived', 'leaves', 'authority', 'printed']);
+  requireBlank(row, ['derived', 'leaves', 'authority', 'printed']);
   const cell = row.oneOf('cell', UNLINKED_DISPOSED_CELLS);
+  if (cell !== 'gl' || row.text('tyc') !== null) requireBlank(row, ['from']);
   const ships = row.requiredText('ships');
   const at = { divergence: 'unlinked', tyc: row.text('tyc'), ships, evidence: evidenceOf(row, 'evidence', ships) } as const;
   if (cell === 'gl') {
     const basis = row.oneOf('basis', UNLINKED_BASES_BY_CELL.gl);
     if (basis === 'other_star') return { ...at, cell, basis, onto: row.text('onto') };
     requireBlank(row, ['onto']);
-    return { ...at, cell, basis };
+    const hip = at.tyc === null ? row.int('from') ?? row.fail('a GJ row names its record by tyc, or by its HIP in from') : null;
+    return { ...at, cell, basis, hip };
   }
   requireBlank(row, ['onto']);
   return { ...at, cell, basis: row.oneOf('basis', UNLINKED_BASES_BY_CELL.hip) };

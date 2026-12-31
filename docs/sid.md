@@ -240,14 +240,13 @@ SID the ladder loses into the one it keeps, under
 `allocation.merged.same-class`, whichever stage moved the key, keyed on the
 record carrying the losing key or, where only a curated same-as edge brings
 it into the class, on that edge (`sameas:<a>|<b>`). Or a stage
-decides the merge itself: a `fold` row in
-`data/membership/spine-corrections.tsv` saying AT-HYG carried one star
-twice, promotion adopting a record as the component it names, or a pair
+decides the merge itself: `build:membership` folding a spine row whose one
+Gliese number another record carries, promotion adopting a record as the component it names, or a pair
 primary resolving to a record that carries its own HIP, Gaia source or
 synthetic key (`promotion.pair-anchor.own-star`). The
 fold is for the duplicate the derivation cannot dissolve on its own,
-because the twin holds the very source the survivor would otherwise
-derive (VV Lyn, SID 324680 → 324702). A stage's decision on the losing
+because the twin shares no identifier with the survivor but that number
+(VV Lyn, SID 324680 → 324702). A stage's decision on the losing
 SID outranks the class: a merge into another record, or a retire or
 park while its key still names a record in service, fails the
 allocation.

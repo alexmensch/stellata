@@ -104,11 +104,10 @@ HD 62154 (CD-73 375, `9191-1378-2` / `9191-1378-1`): without it the HIP 36914
 record on `9191-1378-2` ships HD 62154, and both stars compose the Gould
 designation 15 G. Vol. γ Ari (HD 11502 / 11503), HD 48766 / 48767, π Aql
 (HD 187259 / 187260) and HD 224635 / 224636: Gaia and HIP2 put each HIP on
-the entry that, once corrected, carries the record's own HD. Corrected, the
-pair rule's ordinary move carries the record onto that star and the label
-merge gives it the entry's own HD and HR; the vacated entry is admitted as a
+the entry that, once corrected, carries the record's own HD. Corrected, each HIP
+ships its entry's own HD and HR, and the pair's other entry is admitted as a
 record of its own
-([Applying the pair rule](../../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)).
+([Placing a HIP](../../membership/seeding/README.md#placing-a-hip)).
 On γ Ari it is SIMBAD that is corrected, and the record keeps HD 11502 /
 HR 546 on Mesarthim's star; HD 48766 / 48767 (HIP 32609) is among the
 six undecided; π Aql and HD 224635 / 224636 are among the nine a measurement does.

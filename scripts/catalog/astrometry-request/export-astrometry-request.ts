@@ -17,29 +17,22 @@ import {
   indexSimbadSources,
 } from '../membership/binding/binding-derivation-pure';
 import { BINDING_REVIEW_DISPOSITIONS } from '../membership/binding/binding-review-dispositions-source';
+import { CELL_DISPOSITIONS } from '../membership/merge-derivation/cell-dispositions-source';
+import { pairLinksFrom } from '../membership/merge-derivation/pair-rule/pair-rule-pure';
 import { PAIR_REVIEW_DISPOSITIONS } from '../membership/pair-review-dispositions-source';
-import { additionItemCells } from '../membership/additions/addition-items-pure';
-import { applyEveryPairMove, pairLinksFrom } from '../membership/merge-derivation/pair-rule/pair-rule-pure';
-import { applySpineCorrections } from '../membership/spine-corrections/spine-corrections-pure';
-import { SPINE_CORRECTIONS } from '../membership/spine-corrections/spine-corrections-source';
+import { primariesCells } from '../membership/seeding/primaries-cells-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
-import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
-import { indexCns5 } from '../spine/primaries-audit-pure';
+import { indexCns5, indexPrimaries } from '../spine/primaries-audit-pure';
 import { loadPrimaryTables } from '../spine/primaries-tables';
-import { readArtifact } from '../../util/sources/source';
 import { emitArtifacts } from '../../util/emit-artifacts';
 
 const OUT = ASTROMETRY_REQUEST_OUTPUTS.files.request;
 
 /** Both binding gates' candidates, off one load of the primary tables: the
- *  gate's Tycho-2 / Gliese arms read the tables the derivation's do, and the TYC
- *  cross-walk covers IV/25's Tycho ids as well as the spine's for the gate. */
+ *  gate's Tycho-2 / Gliese arms read the tables the derivation's do. */
 async function bindingCandidates(): Promise<{ gate: Set<string>; derivation: Set<string> }> {
-  const spine = readArtifact(INHERITED_SPINE);
-  const corrected = applySpineCorrections(spine, SPINE_CORRECTIONS.read()).kept;
-  const tables = await loadPrimaryTables(corrected.map((r) => r.tyc).filter((t) => t !== ''));
+  const tables = await loadPrimaryTables();
   const printedV = printedVLookups(loadHipVMag(), tables.tycho2, tables.gliese);
-  const moved = applyEveryPairMove(corrected, pairLinksFrom(tables), PAIR_REVIEW_DISPOSITIONS.read());
   const gate = magnitudeWeighableSourceIds(
     joinOverlayCandidates({
       tyc2Hd: tables.iv25,
@@ -52,7 +45,7 @@ async function bindingCandidates(): Promise<{ gate: Set<string>; derivation: Set
     printedV,
   );
   const derivation = derivationCandidateSourceIds(
-    [corrected, moved].flatMap((rows) => [...rows, ...additionItemCells(tables, rows)]), tables, indexCns5(tables.cns5).cns5ByOwnKey,
+    primariesCells(tables, indexPrimaries(tables), pairLinksFrom(tables), PAIR_REVIEW_DISPOSITIONS.read(), CELL_DISPOSITIONS.read()), tables, indexCns5(tables.cns5).cns5ByOwnKey,
     indexSimbadSources(tables.simbadBySourceId, tables.simbadSourceless),
   );
   for (const id of (await readFloorSelection(hipReadings(HIP2.read().astrometry, tables.tycho2)))?.nearHipSourceIds ?? []) derivation.add(id);

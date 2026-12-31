@@ -169,8 +169,7 @@ than none:
 
 `applyCellSets(rows, sets, table)` takes the corrected table's own key,
 getter and copy-with-cell, so it applies to a typed record and to a raw
-cell array alike. Its callers: `data/membership/spine-corrections.tsv`'s
-`set` rows (`../../catalog/membership/`),
+cell array alike. Its callers:
 `data/iau-wgsn/wgsn_faints_corrections.tsv`, over wgsnFaints.csv's split
 CSV cells (`../../catalog/naming/`), and
 `data/msc/msc_orbits_corrections.tsv`, over the MSC's velocities
