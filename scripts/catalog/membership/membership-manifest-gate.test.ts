@@ -79,7 +79,7 @@ import {
 } from './membership-manifest-tsv';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
-import { compareCodeUnits } from '../../../src/astro-core/order-pure';
+import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
 
 const SPINE_PATH = resolve(REPO_ROOT, INHERITED_SPINE.file);
 const MANIFEST_PATH = resolve(REPO_ROOT, MEMBERSHIP_MANIFEST.file);
@@ -326,7 +326,7 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
       const answer = simbad.get(tyc);
       return answer === undefined || hdNumbers(answer).includes(hd) ? [] : [hip];
     });
-    expect(contradicted.sort((a, b) => a - b)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
+    expect(contradicted.sort(ascending)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });
 
   it('marks one row the Sun, on no identifier', () => {
