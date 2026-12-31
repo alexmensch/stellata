@@ -9,6 +9,10 @@
     "CfA"
   ],
   "release": "VizieR I/259/tyc2, VizieR I/259/suppl_1",
+  "owed": {
+    "request": "7eb188a250e1b57b7e73cfbc35a82e86972453bc",
+    "bead": "stellata-hhaw.70.1"
+  },
   "request": "556a4dd70c768f24f70015aa3e89ddef7e9b9a9f",
   "requestFrom": [
     "data/membership/membership-manifest.tsv",

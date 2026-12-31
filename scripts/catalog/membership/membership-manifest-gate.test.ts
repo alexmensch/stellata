@@ -302,12 +302,12 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     ]);
   });
 
-  // seeding/README.md#the-hd-of-a-seed: IV/25 and SIMBAD give each HD to the other star.
-  it('splits the rows AT-HYG made of two stars: the HIP on its own, the HD on the entry both catalogues name', () => {
+  // seeding/README.md#the-hd-of-a-seed: IV/25 and SIMBAD give HD 224598 to the other star.
+  it('splits a row AT-HYG made of two stars, and keeps an HD SIMBAD names on both stars of a pair with the HIP', () => {
     const at = (of: (r: ManifestRecord) => boolean) => manifest.filter((r) => r.term === 'primaries' && of(r)).map((r) => [r.tyc, r.hip, r.hd, r.gaiaSourceId]);
     expect(at((r) => r.hd === 224598)).toEqual([['4289-758-1', null, 224598, '2017236741826492032']]);
     expect(at((r) => r.hip === 118240)).toEqual([['4289-638-1', 118240, null, '2017236707466750464']]);
-    expect(at((r) => r.hd === 222834 || r.hip === 117081).map(([tyc, hip, hd]) => [tyc, hip, hd]).sort()).toEqual([['6984-1016-1', null, 222834], ['6984-1487-1', 117081, null]]);
+    expect(at((r) => r.hd === 222834 || r.hip === 117081).map(([tyc, hip, hd]) => [tyc, hip, hd]).sort()).toEqual([['6984-1487-1', 117081, 222834]]);
   });
 
   it('marks one row the Sun, on no identifier', () => {

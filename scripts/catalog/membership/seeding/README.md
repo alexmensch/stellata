@@ -79,8 +79,9 @@ the HIP, less any that is another star's (`hdsOfOtherEntries`): one IV/25 gives 
 roster entry carrying no HIP, or one IV/25 and SIMBAD's TYC → HD pull both give
 an entry Tycho-2 names no HIP on, SIMBAD not naming it on this one. The second
 splits what AT-HYG made one row of: HD 224598 (V 8.3) from HIP 118240 (V 11.4,
-62″ away), HD 25035 from HIP 18600, HD 63229 from HIP 38014 and HD 222834 from
-HIP 117081. A pair's two HIPs can both print one HD; both keep it.
+62″ away), HD 25035 from HIP 18600 and HD 63229 from HIP 38014. HIP 117081 keeps
+HD 222834, 6″ from the entry IV/25 gives it to: SIMBAD names it on both, as
+222834A and 222834B. A pair's two HIPs can both print one HD; both keep it.
 
 A [cell disposition](../merge-derivation/README.md#disposing-a-queued-cell)
 overrides both: the HD it says ships is shown, one it moves is gone from the
