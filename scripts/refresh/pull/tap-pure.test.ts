@@ -219,6 +219,12 @@ describe('tapClient', () => {
       expect(sleeps).toEqual(GAIA.retryDelaysMs);
     });
 
+    it('leaves a mirror with delays of its own on them', async () => {
+      const { client, sleeps } = fake(({ url }) => (url.endsWith('/capabilities') ? capabilities(null) : QUEUE_FULL));
+      await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[1]] }).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
+      expect(sleeps).toEqual(GAIA.mirrors[1].retryDelaysMs);
+    });
+
     it('leaves any other failure the archive\'s own delays, on its own count', async () => {
       const other = esaAnswers(Array<HttpReply>(1_000).fill(OVERLOADED));
       await other.client(GAIA).query({ adql: 'Q' }, 10);
@@ -277,12 +283,6 @@ describe('tapClient', () => {
       await expect(refusal).rejects.toThrow(TapTransient);
       await expect(refusal).rejects.not.toBeInstanceOf(TapQueueFull);
       expect(sleeps).toEqual([1_000, 2_000, 4_000]);
-    });
-
-    it('leaves a mirror with delays of its own on them', async () => {
-      const { client, sleeps } = refusedWith(TOO_BUSY, 1_000);
-      await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[1]] }).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
-      expect(sleeps).toEqual([30_000]);
     });
   });
 
