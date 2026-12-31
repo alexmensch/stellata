@@ -10,10 +10,11 @@ its two Gaia sources and its chance-alignment ratio, written to
 
 - `wide-binaries-pure.ts` — `CATALOG_FILE` (the published file and its
   checksum), the columns, the gates and `wideBinariesTable`.
-- `refresh-wide-binaries.ts` — the entry, and the download.
+- `refresh-wide-binaries.ts` — the entry.
   `wide-binaries-outputs.ts`, its `declareOutputs`.
-- `kept-download.ts` (+ test) — `keepDownload`, the kept file and its
-  checksum.
+- `kept-download.ts` (+ test) — `downloadFile`, retried as
+  [the WGSN pull](../iau-wgsn/README.md) is, and `keepDownload`, the kept file
+  and its checksum.
 - `wide-binaries.test.ts` — the table and its gates over a small FITS file,
   and the committed table's size and spot pair.
 

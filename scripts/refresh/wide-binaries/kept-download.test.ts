@@ -4,12 +4,40 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { keepDownload } from './kept-download';
+import { QUIET_DEPS } from '../pull/recorded-reply';
+import { downloadFile, keepDownload } from './kept-download';
 
 const PACKED = gzipSync('a table');
 const PUBLISHED = { url: 'https://example.org/table.gz', md5: createHash('md5').update(PACKED).digest('hex') };
+
+describe('downloadFile', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'download-'));
+  const to = join(folder, 'table.gz');
+  afterAll(() => rmSync(folder, { recursive: true }));
+  const answering = (...statuses: number[]) => {
+    const asked: string[] = [];
+    const get = (async (url: string) => {
+      asked.push(url);
+      return new Response(new Uint8Array(PACKED), { status: statuses[asked.length - 1] });
+    }) as typeof fetch;
+    return { asked, get };
+  };
+
+  it('asks again after a 5xx and a 429, then writes the body', async () => {
+    const { asked, get } = answering(503, 429, 200);
+    await downloadFile(PUBLISHED.url, to, QUIET_DEPS, get);
+    expect(asked).toHaveLength(3);
+    expect(readFileSync(to).equals(PACKED)).toBe(true);
+  });
+
+  it('asks once where it is refused', async () => {
+    const { asked, get } = answering(403);
+    await expect(downloadFile(PUBLISHED.url, to, QUIET_DEPS, get)).rejects.toThrow(`${PUBLISHED.url}: HTTP 403`);
+    expect(asked).toHaveLength(1);
+  });
+});
 
 describe('keepDownload', () => {
   let folder: string;
