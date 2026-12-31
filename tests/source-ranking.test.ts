@@ -32,7 +32,7 @@ const MEASURED = {
     gliese: ['GlieseRow.bMinusV'],
   },
   'spectral type': {
-    simbad: ['SimbadSpectralRow.spType'], simbadWds: ['IdentifierIndices.simbadWdsSpectra'], msc: ['MscLookup.spectByComp'],
+    simbad: ['SimbadSpectralRow.spType'], simbadWds: ['IdentifierIndices.simbadWdsSpectra', 'TypedWdsObject.spType'], msc: ['MscLookup.spectByComp'],
     curated: ['IdentifierIndices.componentSptypeOverrides', 'SpectralSources.sptypeOverrides'], esphs: ['ApsisRow.spectraltypeEsphs'],
     gliese: ['GlieseRow.spectral'],
   },
@@ -72,6 +72,7 @@ const ALLOWED: Record<string, string> = {
   'parallax | scripts/binaries/astrometry/routes-pure.ts': HANDS_OVER,
   'parallax | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system, starting from each star\'s by the shared order',
   'proper motion | scripts/binaries/placement/star-measurements-pure.ts': 'averages every measurement of a system',
+  'spectral type | scripts/binaries/components/component-light.ts': 'fills one SIMBAD object\'s type from its other pull, and hands each source to the shared order',
   'spectral type | scripts/binaries/components/component-spect-pure.ts': 'the component-letter types, then the shared order',
 };
 
