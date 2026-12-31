@@ -320,10 +320,8 @@ queues for review rather than withholding — 227 such rows shipped under the
 frozen column because the cell corroborated the winner, and withholding them
 once the cell went would have dropped 227 bindings to express less confidence
 than the derivation has. A disposition may still name a different value —
-Gl 563.2 A is the shape: the CNS5 route reads the spine's own `gl` cell, so
-AT-HYG's swapped letter sends it to CNS5's A row, which is the OTHER
-component's source, while SIMBAD binds the star the HIP names. CNS5 itself
-letters the two the way SIMBAD and the HIP do.
+psi Vel (Gl 351 A) is the shape: the walks bind Gaia's A, while the HIP names the
+pair Hipparcos measured as one light, so its disposition ships no source.
 
 A **collision** is one source two spine rows derive: a Gaia source on two
 records keys neither ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)), so **both** are withheld and
@@ -366,7 +364,8 @@ reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/pair-rule/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
 had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-9 keep the derived id, 40 another and 4 none. The nine
+<!-- count:membership-manifest/membership.disposition.derived.queued -->1<!-- /count --> queued and <!-- count:membership-manifest/membership.disposition.derived.settled -->8<!-- /count --> settled rows keep the derived id,
+<!-- count:membership-manifest/membership.disposition.other.queued -->1<!-- /count --> and <!-- count:membership-manifest/membership.disposition.other.settled -->37<!-- /count --> another, and <!-- count:membership-manifest/membership.disposition.none.settled -->4<!-- /count --> settled ones none. The nine that keep it
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC
