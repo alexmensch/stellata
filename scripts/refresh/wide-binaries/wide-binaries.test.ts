@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -15,28 +14,26 @@ const FILE = fitsBytes(
   [{ name: 'parallax1', form: 'D' }, { name: 'source_id1', form: 'K' }, { name: 'source_id2', form: 'K' }, { name: 'R_chance_align', form: 'D' }],
   [[1, ...SPOT], [2, 594595272471808n, 594599568167552n, 1.7]],
 );
-const PUBLISHED = { ...CATALOG_FILE, md5: createHash('md5').update(FILE).digest('hex') };
 const TWO_ROWS = { ...WIDE_BINARIES_TABLE, band: { min: 2, max: 2 } };
 
 async function* whole(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
   yield bytes;
 }
 
-const table = (published = PUBLISHED, spec = TWO_ROWS) => wideBinariesTable('wide.tsv', whole(FILE), (bytes) => bytes, published, spec);
+const table = (spec = TWO_ROWS) => wideBinariesTable('wide.tsv', whole(FILE), spec);
 
 describe('the run', () => {
   it('keeps every pair and its two sources and ratio, whatever the ratio, in source order', async () => {
-    const { text, checksum, checks } = await table();
+    const { text, checks } = await table();
     expect(text).toBe([
       'source_id_1\tsource_id_2\tchance_alignment_ratio', '594595272471808\t594599568167552\t1.7',
       '5076493465171096704\t5076493465169359744\t2.6895535968095087e-08', '',
     ].join('\n'));
-    expect([checksum, ...checks].map((c) => c.kind)).toEqual(['pass', 'pass', 'pass']);
+    expect(checks.map((c) => c.kind)).toEqual(['pass', 'pass']);
   });
 
-  it('fails a file whose checksum is not the published one, and one short of the catalogue', async () => {
-    expect((await table(CATALOG_FILE)).checksum.kind).toBe('fail');
-    expect((await table(PUBLISHED, WIDE_BINARIES_TABLE)).checks.map((c) => c.kind)).toEqual(['fail', 'pass']);
+  it('fails a file short of the catalogue', async () => {
+    expect((await table(WIDE_BINARIES_TABLE)).checks.map((c) => c.kind)).toEqual(['fail', 'pass']);
   });
 
   it('describes the file, its checksum and the columns, and reads nothing else', () => {

@@ -1,0 +1,27 @@
+// A published file kept on disk until its table lands, its checksum settled before anything reads it. See README.md#the-download-is-kept-until-the-table-lands.
+
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { dirname } from 'node:path';
+
+import type { PublishedFile } from './wide-binaries-pure';
+
+/** Leaves the published file at `path`, by `download` where none is kept; one with another checksum is deleted and throws. */
+export async function keepDownload(
+  path: string, { url, md5 }: Pick<PublishedFile, 'url' | 'md5'>, download: (to: string) => Promise<void>, log: (line: string) => void,
+): Promise<void> {
+  if (existsSync(path)) log(`reading the download kept at ${path}`);
+  else {
+    log(`downloading ${url}`);
+    mkdirSync(dirname(path), { recursive: true });
+    await download(`${path}.part`);
+    renameSync(`${path}.part`, path);
+  }
+  const hash = createHash('md5');
+  for await (const chunk of createReadStream(path)) hash.update(chunk as Uint8Array);
+  const received = hash.digest('hex');
+  if (received !== md5) {
+    rmSync(path);
+    throw new Error(`${url}: md5 ${received}, not the published ${md5}: a damaged download, or the record changed. Deleted; run it again`);
+  }
+}

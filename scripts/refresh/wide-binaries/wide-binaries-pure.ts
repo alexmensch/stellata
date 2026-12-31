@@ -1,7 +1,5 @@
 // El-Badry 2021's wide-binary catalogue: the author's file, the columns kept of it, and its gates. See README.md.
 
-import { createHash } from 'node:crypto';
-
 import type { Check, PullDescription } from '../../util/emit-artifacts';
 import { cellReader, formatTsv, sortRows, type Row } from '../pull/columns-pure';
 import { bandCheck, near, spotRowCheck } from '../pull/gates-pure';
@@ -44,33 +42,19 @@ export const WIDE_BINARIES_TABLE: WrittenTable = {
   }],
 };
 
-export function describeWideBinaries({ service, release, url, md5 }: PublishedFile = CATALOG_FILE): PullDescription {
+export function describeWideBinaries(): PullDescription {
+  const { service, release, url, md5 } = CATALOG_FILE;
   return { query: JSON.stringify({ url, md5, columns: COLUMNS, sortBy: WIDE_BINARIES_TABLE.sortBy }), services: [service], release };
 }
 
-function checksumCheck({ url, md5 }: PublishedFile, received: string): Check {
-  return received === md5
-    ? { kind: 'pass', report: `${url}: md5 ${md5}` }
-    : { kind: 'fail', message: `${url}: md5 ${received}, not the published ${md5}: a damaged download, or the record changed` };
-}
-
-/** The table's text and its gates, off the packed file's bytes; `unpack` is gunzip. */
+/** The table's text and its gates, off the unpacked file's bytes. */
 export async function wideBinariesTable(
-  file: string, packed: AsyncIterable<Uint8Array>, unpack: (bytes: AsyncIterable<Uint8Array>) => AsyncIterable<Uint8Array>,
-  published: PublishedFile = CATALOG_FILE, table: WrittenTable = WIDE_BINARIES_TABLE,
-): Promise<{ readonly text: string; readonly checksum: Check; readonly checks: readonly Check[] }> {
-  const md5 = createHash('md5');
-  async function* hashed(): AsyncGenerator<Uint8Array> {
-    for await (const chunk of packed) {
-      md5.update(chunk);
-      yield chunk;
-    }
-  }
+  file: string, unpacked: AsyncIterable<Uint8Array>, table: WrittenTable = WIDE_BINARIES_TABLE,
+): Promise<{ readonly text: string; readonly checks: readonly Check[] }> {
   const rows: Row[] = [];
-  for await (const row of streamFitsRows(unpack(hashed()), COLUMNS.map((c) => c.select))) rows.push(row);
+  for await (const row of streamFitsRows(unpacked, COLUMNS.map((c) => c.select))) rows.push(row);
   return {
     text: formatTsv(file, table.columns, sortRows(table.columns, rows, table.sortBy, file)),
-    checksum: checksumCheck(published, md5.digest('hex')),
     checks: [
       bandCheck('pairs', rows.length, table.band),
       spotRowCheck('pairs', rows.map(cellReader(table.columns, 'pairs')), table.spotRows),

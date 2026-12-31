@@ -10,8 +10,10 @@ its two Gaia sources and its chance-alignment ratio, written to
 
 - `wide-binaries-pure.ts` — `CATALOG_FILE` (the published file and its
   checksum), the columns, the gates and `wideBinariesTable`.
-- `refresh-wide-binaries.ts` — the entry: the download, and the cache.
+- `refresh-wide-binaries.ts` — the entry, and the download.
   `wide-binaries-outputs.ts`, its `declareOutputs`.
+- `kept-download.ts` (+ test) — `keepDownload`, the kept file and its
+  checksum.
 - `wide-binaries.test.ts` — the table and its gates over a small FITS file,
   and the committed table's size and spot pair.
 
@@ -32,12 +34,13 @@ request, and a re-pull is another 1.4 GB.
 The packed file sits in `data/wide-binaries/wide_binaries.tsv.ckpt/`
 (gitignored), named by its checksum, and is removed once the table is written,
 as [the TAP checkpoint](../pull/README.md#the-checkpoint) is: a failed gate
-re-runs with no download. A file with the wrong checksum is deleted. One
-fetched another way can be put there under that name; the checksum gate reads
-it the same. Zenodo answers 403 to a network it judges too busy (2026-12-31).
+re-runs with no download. Its checksum is settled on every run, before it is
+unpacked, and a file with another one is deleted: a damaged gzip fails in the
+unpacker, short of any later gate. A file fetched another way can be put there
+under that name and is checked the same. Zenodo answers 403 to a network it judges too busy (2026-12-31).
 
 ## Gates
 
-- **Checksum**: the md5 Zenodo publishes.
+- **Checksum**: the md5 Zenodo publishes, before the file is read.
 - **Rows**: exactly `CATALOG_ROWS`.
 - **Spot row**: γ¹ For AB, a pair the catalogue all but rules out as chance.
