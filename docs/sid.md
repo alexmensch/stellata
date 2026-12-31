@@ -179,7 +179,7 @@ sid	canonical_key	kind	first_seen
 
 - `sid` — uint32, dense, strictly ascending, never reused.
 - `canonical_key` — [§ 4.2](#42-canonical-key--stability-first); unique across the registry.
-- `kind` — one of `KINDS` in the catalogue interface (extensible enum; the
+- `kind` — one of [`KINDS`](/src/catalogue-interface/schema/README.md#files) (extensible enum; the
   runtime does NOT read this — kind at runtime comes from which
   artifact carries the sid, [§ 8](#8-runtime-resolver-b4)).
 - `first_seen` — ISO date of the allocation batch; frozen thereafter.
@@ -651,7 +651,7 @@ migration**.
    clouds/LG/catalog) and register a resolver domain on attach
    ([§ 8](#8-runtime-resolver-b4)) — deferred resolution then covers late/optional loading for
    free.
-5. **Declare the kind** in the catalogue interface: `KINDS`, which the
+5. **Declare the kind** in the catalogue interface: [`KINDS`](/src/catalogue-interface/schema/README.md#files), which the
    ledger's `kind` column is checked against, and its detail table, at the
    next minor version ([Versioning](/src/catalogue-interface/schema/README.md#versioning)).
 6. **Wire: nothing.** Focus / to / POI fields already carry any-kind
