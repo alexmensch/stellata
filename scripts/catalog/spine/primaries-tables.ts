@@ -60,12 +60,12 @@ export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<
 }
 
 /** `keepTycs` narrows the 2.5 M-row TYC cross-walk to the Tycho ids the caller
- *  will look up — IV/25's, every entry Tycho-2 names a HIP on, and the caller's. */
+ *  will look up — IV/25's, every entry of the Tycho-2 pull, and the caller's. */
 export async function loadPrimaryTables(keepTycs: Iterable<string>): Promise<PrimaryTables> {
   const iv25 = TYC2_HD.read();
   const tycho2 = TYCHO2.read();
   const keep = new Set<string>(iv25.map((r) => r.tyc));
-  for (const [tyc, { hip }] of tycho2) if (hip !== null) keep.add(tyc);
+  for (const tyc of tycho2.keys()) keep.add(tyc);
   for (const tyc of keepTycs) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();

@@ -1,12 +1,15 @@
 // The roster's records seeded from the primaries' own links: each one's entry, HIP, HD, HR and GJ. See README.md.
 
 import { pyMod } from '../../../../src/astro-core/angles';
-import { ascending } from '../../../../src/astro-core/order-pure';
+import { ascending, compareCodeUnits } from '../../../../src/astro-core/order-pure';
 import { pushTo } from '../../../util/map-buckets-pure';
 import { confirmsLabel, formatGlieseDisplay } from '../../classic-ids/label-merge/label-merge-pure';
 import { lookupGliese, type GlieseIndex, type GlieseRow } from '../../gliese-parse-pure';
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import { bareGjKey, type PrimaryTables } from '../../spine/primaries-audit-pure';
+import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
+import { hdNumbers } from '../../simbad/simbad-tyc-hd-parse';
+import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
 import type { LabelLinks } from '../merge-derivation/merge-derivation-pure';
 import type { PairLinks } from '../merge-derivation/pair-rule/pair-rule-pure';
 import { witnessV70a } from '../positional-witness/positional-witness-pure';
@@ -80,48 +83,85 @@ export function printedGl(g: Pick<GlieseRow, 'name' | 'comp'>): string {
   return prefix === 'Gl' ? `Gl ${cell}` : formatGlieseDisplay(cell);
 }
 
-/** A CNS5 number under the prefix V/70A prints for its system. */
-function cns5Printed(gl: string, gliese: GlieseIndex): string {
-  const key = normaliseGjKey(gl);
-  const system = key === null ? null : ['', 'A', 'AB'].map((c) => lookupGliese(gliese, `GJ ${bareGjKey(key)}${c}`)).find((g) => g !== null);
-  return system != null && system.name.startsWith('Gl ') ? gl.replace(/^GJ/, 'Gl') : gl;
-}
+/** The bare numbers V/70A prints under `Gl`. */
+const glNumbers = (gliese: GlieseIndex): Set<string> => new Set([...gliese.byKey.values()].flatMap(
+  (g) => (g.name.startsWith('Gl ') ? [bareGjKey(normaliseGjKey(printedGl(g))!)] : [])));
 
-type GlRung = 'cns5-hip' | 'v70a-hd' | 'cns5-source' | 'simbad' | 'v70a-position';
+const GL_RUNGS = ['disposition', 'cns5-source', 'cns5-hip', 'v70a-hd', 'v70a-position', 'simbad'] as const;
+export type GlRung = (typeof GL_RUNGS)[number];
+export interface SeededGl { readonly gl: string; readonly by: GlRung }
+/** The numbers each rung names for one seed, in the rungs' order. */
+type GlProposal = readonly (readonly [GlRung, readonly string[]])[];
 
-/** see README.md#the-gj-of-a-seed */
-export function seedGl(
-  place: SeedPlace, hds: readonly number[], tables: PrimaryTables, links: SeedLinks, positional: ReadonlyMap<string, readonly GlieseRow[]>,
-): { readonly gl: string; readonly by: GlRung } | null {
+function proposedGls(
+  place: SeedPlace, hds: readonly number[], tables: PrimaryTables, links: SeedLinks,
+  positional: ReadonlyMap<string, readonly GlieseRow[]>, printedAsGl: ReadonlySet<string>, rulings: GlRulings,
+): GlProposal {
+  const ruled = rulings.ships.get(place.tyc ?? '');
+  if (ruled !== undefined) return [['disposition', [ruled]]];
+  const refused = rulings.refused.get(place.tyc ?? '');
   const sources = [
     place.tyc === null ? null : links.links.sourceOf.tyc(place.tyc), place.hip === null ? null : links.links.sourceOf.hip(place.hip),
   ].filter((s) => s !== null);
+  const cns5 = (gl: string): string => {
+    const key = normaliseGjKey(gl)!;
+    const number = bareGjKey(key);
+    return `${printedAsGl.has(number) ? 'Gl' : 'GJ'} ${number}${key.slice(number.length, number.length + 1)}`;
+  };
   const ofHip = place.hip === null ? [] : links.cns5ByHip.get(place.hip) ?? [];
   const unsourced = ofHip.filter((r) => r.sourceId === null);
-  const simbad = sources.flatMap((s) => tables.simbadBySourceId.get(s)?.gj ?? []).flatMap((gj) => {
-    const row = lookupGliese(tables.gliese, gj);
-    return row === null || row.hd !== null ? [] : [printedGl(row)];
-  });
-  const cns5 = firstSole([
-    ['cns5-source', sources.flatMap((s) => links.cns5BySource.get(s) ?? []).map((gl) => cns5Printed(gl, tables.gliese))],
-    ['cns5-hip', (unsourced.length > 0 ? unsourced : ofHip).map((r) => cns5Printed(r.gl, tables.gliese))],
-  ]);
-  const v70a = firstSole([
+  const proposals: GlProposal = [
+    ['cns5-source', sources.flatMap((s) => links.cns5BySource.get(s) ?? []).map(cns5)],
+    ['cns5-hip', (unsourced.length > 0 ? unsourced : ofHip).map((r) => cns5(r.gl))],
     ['v70a-hd', hds.flatMap((hd) => (links.v70aByHd.get(hd) ?? []).map((gl) => printedGl(lookupGliese(tables.gliese, gl)!)))],
     ['v70a-position', (place.tyc === null ? [] : positional.get(place.tyc) ?? []).map(printedGl)],
-    ['simbad', simbad],
-  ]);
-  return cns5 !== null && (v70a === null || !confirmsLabel('gl', cns5.gl, v70a.gl)) ? cns5 : v70a;
+    ['simbad', sources.flatMap((s) => tables.simbadBySourceId.get(s)?.gj ?? []).flatMap((gj) => {
+      const row = lookupGliese(tables.gliese, gj);
+      return row === null || row.hd !== null ? [] : [printedGl(row)];
+    })],
+  ];
+  return proposals.map(([by, named]) => [by, [...new Set(named)].filter((gl) => refused?.has(normaliseGjKey(gl)!) !== true)] as const);
 }
 
-function firstSole(
-  rungs: readonly (readonly [GlRung, readonly string[]])[],
-): { readonly gl: string; readonly by: GlRung } | null {
-  for (const [by, named] of rungs) {
-    const distinct = [...new Set(named)];
-    if (distinct.length === 1) return { gl: distinct[0], by };
+const sole = (p: GlProposal, rungs: readonly GlRung[]): SeededGl | null => {
+  const hit = p.find(([by, named]) => rungs.includes(by) && named.length === 1);
+  return hit === undefined ? null : { gl: hit[1][0], by: hit[0] };
+};
+
+/** Each seed's GJ, by its key in `seeds`: README.md#the-gj-of-a-seed */
+export function seedGls<K>(
+  seeds: ReadonlyMap<K, { readonly place: SeedPlace; readonly hds: readonly number[] }>, tables: PrimaryTables, links: SeedLinks, rulings: GlRulings,
+): Map<K, SeededGl> {
+  const positional = positionalGls(tables, [...seeds.values()].flatMap(({ place }) => place.tyc ?? []));
+  const printedAsGl = glNumbers(tables.gliese);
+  const proposals = new Map([...seeds].map(([k, { place, hds }]) => [k, proposedGls(place, hds, tables, links, positional, printedAsGl, rulings)]));
+  const chosen = new Map<K, SeededGl>();
+  for (const [k, p] of proposals) {
+    const issued = sole(p, ['disposition', 'cns5-source', 'cns5-hip']);
+    const v70a = sole(p, ['v70a-hd', 'v70a-position', 'simbad']);
+    const gl = issued !== null && (v70a === null || !confirmsLabel('gl', issued.gl, v70a.gl)) ? issued : v70a;
+    if (gl !== null) chosen.set(k, gl);
   }
-  return null;
+  const holders = new Map<string, K[]>();
+  for (const [k, { gl }] of chosen) pushTo(holders, normaliseGjKey(gl)!, k);
+  for (const keys of holders.values()) {
+    if (keys.length < 2) continue;
+    const best = Math.min(...keys.map((k) => GL_RUNGS.indexOf(chosen.get(k)!.by)));
+    const kept = keys.filter((k) => GL_RUNGS.indexOf(chosen.get(k)!.by) === best);
+    for (const k of keys) if (kept.length > 1 || k !== kept[0]) chosen.delete(k);
+  }
+  const held = new Set([...chosen.values()].map(({ gl }) => normaliseGjKey(gl)!));
+  for (const [k, p] of proposals) {
+    if (chosen.has(k)) continue;
+    for (const [by, named] of p) {
+      const free = named.filter((gl) => !held.has(normaliseGjKey(gl)!)).sort(compareCodeUnits);
+      if (named.length < 2 || free.length === 0 || new Set(free.map((gl) => bareGjKey(normaliseGjKey(gl)!))).size > 1) continue;
+      chosen.set(k, { gl: free[0], by });
+      held.add(normaliseGjKey(free[0])!);
+      break;
+    }
+  }
+  return chosen;
 }
 
 /** The V/70A rows with no HD whose carried position falls on each entry alone among those within a degree cell. */
@@ -147,11 +187,50 @@ export function positionalGls(tables: PrimaryTables, tycs: Iterable<string>): Ma
   return out;
 }
 
-/** The HDs of a seed: IV/25's for its entry, else its HIP's own less any an entry with no HIP holds.
- *  see README.md#the-hd-of-a-seed */
-export function seedHds(place: SeedPlace, links: SeedLinks, heldWithoutHip: ReadonlySet<number>): number[] {
-  const printed = place.tyc === null ? undefined : links.links.tycHd.get(place.tyc);
-  if (printed !== undefined && printed.size > 0) return [...printed].sort(ascending);
-  const ofHip = place.hip === null ? undefined : links.links.hipHd.get(place.hip);
-  return [...ofHip ?? []].filter((hd) => !heldWithoutHip.has(hd)).sort(ascending);
+/** The HDs of a seed, the displayed one first: README.md#the-hd-of-a-seed */
+export function seedHds(
+  place: SeedPlace, links: SeedLinks, witness: Pick<ClosePairWitnesses, 'simbadTycHd'>, heldWithoutHip: ReadonlySet<number>, rulings: HdRulings,
+): number[] {
+  const refused = rulings.refused.get(place.tyc ?? '');
+  const stands = (hd: number): boolean => refused?.has(hd) !== true;
+  const ofHip = [...(place.hip === null ? undefined : links.links.hipHd.get(place.hip)) ?? []].filter(stands);
+  const printed = [...(place.tyc === null ? undefined : links.links.tycHd.get(place.tyc)) ?? []].filter(stands);
+  if (printed.length === 0) return ofHip.filter((hd) => !heldWithoutHip.has(hd)).sort(ascending);
+  const answer = place.tyc === null ? undefined : witness.simbadTycHd.get(place.tyc);
+  const named = new Set([...printed, ...answer === undefined ? [] : hdNumbers(answer)]);
+  const ruled = rulings.ships.get(place.tyc ?? '');
+  const shown = ruled ?? ofHip.find((hd) => named.has(hd)) ?? printed[0];
+  return [shown, ...printed.filter((hd) => hd !== shown)];
+}
+
+/** What the cell dispositions say of an entry's HD: README.md#the-hd-of-a-seed */
+export interface HdRulings {
+  readonly ships: ReadonlyMap<string, number>;
+  readonly refused: ReadonlyMap<string, ReadonlySet<number>>;
+}
+
+export interface GlRulings {
+  readonly ships: ReadonlyMap<string, string>;
+  readonly refused: ReadonlyMap<string, ReadonlySet<string>>;
+}
+
+export interface SeedRulings { readonly hd: HdRulings; readonly gl: GlRulings; readonly blends: ReadonlyMap<number, string> }
+
+export function seedRulings(dispositions: Iterable<CellDisposition>): SeedRulings {
+  const hd = { ships: new Map<string, number>(), refused: new Map<string, Set<number>>() };
+  const gl = { ships: new Map<string, string>(), refused: new Map<string, Set<string>>() };
+  const blends = new Map<number, string>();
+  const refuse = <V>(by: Map<string, Set<V>>, tyc: string, v: V): void => { by.set(tyc, (by.get(tyc) ?? new Set<V>()).add(v)); };
+  for (const d of dispositions) {
+    if (d.divergence === 'differs') hd.ships.set(d.tyc, Number(d.ships));
+    else if (d.divergence === 'derived_only') refuse(hd.refused, d.basis === 'issuer_record' ? d.move.leaves : d.tyc, Number(d.value));
+    else if (d.cell === 'hip') { if (d.tyc !== null) blends.set(Number(d.ships), d.tyc); }
+    else if (d.tyc === null) throw new Error(`seeding: the ${d.ships} disposition names no Tycho-2 entry`);
+    else if (d.basis === 'issuer_record') gl.ships.set(d.tyc, d.ships);
+    else {
+      refuse(gl.refused, d.tyc, normaliseGjKey(d.ships)!);
+      if (d.onto !== null) gl.ships.set(d.onto, d.ships);
+    }
+  }
+  return { hd, gl, blends };
 }

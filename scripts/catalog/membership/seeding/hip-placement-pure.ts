@@ -9,11 +9,13 @@ export type HipPlacement =
   | { readonly kind: 'disposed'; readonly entry: string; readonly disposition: PairDisposition }
   /** One HIP on two or more entries, and nothing names which: the HIP seeds a record on no entry. */
   | { readonly kind: 'queued'; readonly entries: readonly string[]; readonly queued: PairQueued }
+  /** Tycho-2 names the HIP on no entry, and a reviewed cell disposition does. */
+  | { readonly kind: 'ruled'; readonly entry: string }
   | { readonly kind: 'no-entry' };
 
 export const entryOf = (p: HipPlacement): string | null => ('entry' in p ? p.entry : null);
 
-function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | undefined): HipPlacement {
+function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | undefined, ruled: ReadonlyMap<number, string>): HipPlacement {
   const entries = m.hipEntries.get(hip) ?? [];
   if (disposition !== undefined) {
     if ([...disposition.entries].sort().join('|') !== entries.join('|')) {
@@ -21,7 +23,10 @@ function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | unde
     }
     return { kind: 'disposed', entry: disposition.keepEntry, disposition };
   }
-  if (entries.length === 0) return { kind: 'no-entry' };
+  if (entries.length === 0) {
+    const entry = ruled.get(hip);
+    return entry === undefined ? { kind: 'no-entry' } : { kind: 'ruled', entry };
+  }
   if (entries.length === 1) return { kind: 'sole', entry: entries[0] };
   const verdict = pairOwner(hip, entries, m);
   return 'owner' in verdict
@@ -30,12 +35,12 @@ function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | unde
 }
 
 export function placeHips(
-  hips: Iterable<number>, m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>,
+  hips: Iterable<number>, m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>, ruled: ReadonlyMap<number, string>,
 ): Map<number, HipPlacement> {
   const placed = new Map<number, HipPlacement>();
   const holder = new Map<string, number>();
   for (const hip of hips) {
-    const placement = placeHip(hip, m, dispositions.get(hip));
+    const placement = placeHip(hip, m, dispositions.get(hip), ruled);
     placed.set(hip, placement);
     const entry = entryOf(placement);
     if (entry === null) continue;
