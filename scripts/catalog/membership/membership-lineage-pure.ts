@@ -27,7 +27,7 @@ import {
 } from './ledger-rows-pure';
 import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding-review-dispositions-pure';
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
-import { GL_RUNGS, type GlRung } from './seeding/seed-records-pure';
+import { GL_RUNGS, HD_SEED_REASONS, type GlRung, type SeededHd } from './seeding/seed-records-pure';
 import { RETIRED_MERGE_CODES } from './retired-merge-codes';
 import {
   SPINE_DIFF_CELLS, SPINE_DIFF_CHANGES, type MergeDivergenceRow, type PairReviewReason, type PairReviewRow, type SpineDiff, type SpineDiffCell, type SpineDiffChange,
@@ -359,11 +359,21 @@ const GL_SEED_DESCRIPTIONS = {
   'v70a-row': 'V/70A alone names the star, and the inherited roster lists the number',
 } as const satisfies Record<GlRung, string>;
 
+const hdSeedBranch = (w: SeededHd['why']): `seed.hd.${SeededHd['why']}` => `seed.hd.${w}`;
+const HD_SEED_DESCRIPTIONS = {
+  disposed: 'the record ships this HD on a committed cell disposition, over the ones its links print',
+  refused: 'a committed cell disposition puts this HD, which a link prints for the record, on another entry',
+  'undecided-shown': 'the record ships this HD while a committed cell disposition says no measurement decides between it and the one another link prints',
+  'undecided-refused': 'the record does not take this HD, which IV/25 prints for it, while a committed cell disposition says no measurement decides whose it is',
+  withheld: 'this HD, printed beside the record\'s HIP, is the star\'s on the named entry, and the record does not take it',
+  'of-hip': 'IV/25 has none for the record\'s entry, and I/239 or IV/27A prints this one beside its HIP',
+} as const satisfies Record<SeededHd['why'], string>;
+
 const pairReviewCode = (r: PairReviewReason) => withParams(
   outcomeCode('2026-12-31', `${PAIR} ${PAIR_REVIEW_DESCRIPTIONS[r]}: the HIP seeds a record on no entry and is queued for review.`),
   { entries: textParam(), evidence: textParam() },
 );
-/** What put a record's HIP on its Tycho-2 entry where Tycho-2 alone does not, and what gave it its GJ. */
+/** What put a record's HIP on its Tycho-2 entry where Tycho-2 alone does not, and what gave it its GJ, or an HD IV/25 alone does not. */
 const SEED_CODES = {
   'seed.hip.hip2-position': withParams(outcomeCode('2026-12-31', `${PAIR} HIP2's position falls on this one alone.`), HIP_SEED_PARAMS),
   'seed.hip.gaia': withParams(outcomeCode('2026-12-31', `${PAIR} the HIP's Gaia source is this one's.`), HIP_SEED_PARAMS),
@@ -376,6 +386,9 @@ const SEED_CODES = {
   ...Object.fromEntries(GL_RUNGS.map((r) => [
     glSeedBranch(r), withParams(outcomeCode('2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
   ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,
+  ...Object.fromEntries(HD_SEED_REASONS.map((w) => [
+    hdSeedBranch(w), withParams(outcomeCode('2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
+  ])) as unknown as Record<`seed.hd.${SeededHd['why']}`, CodeDeclaration<typeof LIVE>>,
 };
 
 const spineDiffBranch = (c: SpineDiffCell | 'tyc', change: SpineDiffChange): `spine-diff.${SpineDiffCell | 'tyc'}.${SpineDiffChange}` => `spine-diff.${c}.${change}`;
@@ -643,6 +656,7 @@ export type MembershipOutcome =
   | { readonly kind: 'blocked-designation'; readonly designations: readonly string[] }
   | { readonly kind: 'seed-hip'; readonly by: keyof typeof HIP_SEED_BRANCHES; readonly entry: string; readonly evidence: string }
   | { readonly kind: 'seed-hip-queued'; readonly reason: PairReviewReason; readonly entries: readonly string[]; readonly evidence: string }
+  | ({ readonly kind: 'seed-hd' } & SeededHd)
   | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
   | { readonly kind: 'spine-diff'; readonly diff: SpineDiff }
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
@@ -694,6 +708,7 @@ type ParamsOf<B extends Branch> =
   : B extends PairReviewBranch ? { entries: string; evidence: string }
   : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
   : B extends `seed.gl.${GlRung}` ? { gl: string }
+  : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
   : B extends `spine-diff.${string}` ? { spine: string; ships: string }
   : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
   : Record<string, never>;
@@ -803,6 +818,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
       return row(key, LABEL_DROP_BRANCHES[o.reason], { cell: o.cell, value: o.value });
     case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
+    case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
     case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
     case 'spine-diff': return row(key, spineDiffBranch(o.diff.cell, o.diff.change), { spine: o.diff.spine, ships: o.diff.ships });
     default: {

@@ -501,6 +501,12 @@ membership.seed.gl.simbad	membership	none	outcome	live	2026-12-31		The record's 
 membership.seed.gl.v70a-hd	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A prints it beside the record's HD.
 membership.seed.gl.v70a-position	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A's position for it falls on the record's Tycho-2 entry alone.
 membership.seed.gl.v70a-row	membership	none	outcome	live	2026-12-31		The record's Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.
+membership.seed.hd.disposed	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: the record ships this HD on a committed cell disposition, over the ones its links print.
+membership.seed.hd.of-hip	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: IV/25 has none for the record's entry, and I/239 or IV/27A prints this one beside its HIP.
+membership.seed.hd.refused	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: a committed cell disposition puts this HD, which a link prints for the record, on another entry.
+membership.seed.hd.undecided-refused	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: the record does not take this HD, which IV/25 prints for it, while a committed cell disposition says no measurement decides whose it is.
+membership.seed.hd.undecided-shown	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: the record ships this HD while a committed cell disposition says no measurement decides between it and the one another link prints.
+membership.seed.hd.withheld	membership	none	outcome	live	2026-12-31		The record's HD before the label merge: this HD, printed beside the record's HIP, is the star's on the named entry, and the record does not take it.
 membership.seed.hip.disposed	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and a committed pair-review disposition puts it on this one.
 membership.seed.hip.gaia	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and the HIP's Gaia source is this one's.
 membership.seed.hip.hip2-position	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and HIP2's position falls on this one alone.

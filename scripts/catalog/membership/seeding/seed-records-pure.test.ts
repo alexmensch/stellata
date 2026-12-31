@@ -91,7 +91,9 @@ const at = (tyc: string, rest: object) => ({ tyc, evidence: 'x', ...rest }) as u
 
 describe('a seed\'s HD', () => {
   const hds = (place: SeedPlace, held: number[] = [], rulings = NO_RULINGS) =>
-    seedHds(place, seedLinks(), noAnswer, (hd) => held.includes(hd), rulings.hd);
+    seedHds(place, seedLinks(), noAnswer, (hd) => (held.includes(hd) ? '9-9-9' : null), rulings.hd).hds;
+  const why = (place: SeedPlace, held: number[] = [], rulings = NO_RULINGS) =>
+    seedHds(place, seedLinks(), noAnswer, (hd) => (held.includes(hd) ? '9-9-9' : null), rulings.hd).reasons;
 
   it('takes IV/25\'s for the entry, and the HIP\'s where IV/25 has none', () => {
     expect(hds({ tyc: '2-2-2', hip: 10 })).toEqual([300]);
@@ -104,7 +106,7 @@ describe('a seed\'s HD', () => {
 
   it('shows the HIP\'s HD where SIMBAD names it for the entry, over IV/25\'s', () => {
     const answer = { simbadTycHd: new Map([['2-2-2', { hdIdents: ['100A'], simbadOid: 1, mainId: null }]]) } as unknown as Parameters<typeof seedHds>[2];
-    expect(seedHds({ tyc: '2-2-2', hip: 10 }, seedLinks(), answer, () => false, NO_RULINGS.hd)[0]).toBe(100);
+    expect(seedHds({ tyc: '2-2-2', hip: 10 }, seedLinks(), answer, () => null, NO_RULINGS.hd).hds[0]).toBe(100);
   });
 
   it('follows a disposition: the ruled HD shown, a moved one gone from the entry it leaves, an undecided one not taken', () => {
@@ -116,6 +118,15 @@ describe('a seed\'s HD', () => {
     expect(hds({ tyc: '2-2-2', hip: null }, [], ruled)[0]).toBe(301);
     expect(hds({ tyc: B, hip: 10 }, [], ruled)).toEqual([]);
     expect(hds({ tyc: A, hip: 10 }, [], ruled)).toEqual([]);
+    expect(why({ tyc: '2-2-2', hip: null }, [], ruled)).toEqual([{ why: 'undecided-shown', hd: 301, holder: null }]);
+    expect(why({ tyc: B, hip: 10 }, [], ruled)).toEqual([{ why: 'refused', hd: 100, holder: null }]);
+    expect(why({ tyc: A, hip: 10 }, [], ruled)).toEqual([{ why: 'undecided-refused', hd: 100, holder: null }]);
+  });
+
+  it('says where an HD came from unless it is IV/25\'s, and which entry holds one it leaves out', () => {
+    expect(why({ tyc: '2-2-2', hip: 10 })).toEqual([]);
+    expect(why({ tyc: A, hip: 10 })).toEqual([{ why: 'of-hip', hd: 100, holder: null }]);
+    expect(why({ tyc: A, hip: 10 }, [100])).toEqual([{ why: 'withheld', hd: 100, holder: '9-9-9' }]);
   });
 });
 

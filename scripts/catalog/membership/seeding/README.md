@@ -78,7 +78,7 @@ IV/25's for the seed's entry. Where the HIP's own printed HD is one that IV/25
 or SIMBAD gives the entry, that one is shown and IV/25's others are aliases,
 as the [close-pair rule](../../simbad/README.md#which-witness-decides-a-close-pairs-hd)
 lets either witness name it. With no IV/25 row, the HD I/239 and IV/27A print for
-the HIP, less any that is another star's (`hdsOfOtherEntries`): one IV/25 gives a
+the HIP, less any that is another star's (`hdHolders`): one IV/25 gives a
 roster entry carrying no HIP, or one IV/25 and SIMBAD's TYC → HD pull both give
 an entry Tycho-2 names no HIP on, SIMBAD not naming it on this one. The second
 splits what AT-HYG made one row of: HD 224598 (V 8.3) from HIP 118240 (V 11.4,
@@ -89,6 +89,9 @@ HD 222834, 6″ from the entry IV/25 gives it to: SIMBAD names it on both, as
 A [cell disposition](../merge-derivation/README.md#disposing-a-queued-cell)
 overrides both: the HD it says ships is shown, one it moves is gone from the
 entry it leaves, and an undecided one is not taken from its holder.
+
+Every HD that is not simply IV/25's for the entry writes a `seed.hd.*` lineage
+row saying why, and a withheld one names the entry that holds it.
 
 ### A ruling that no longer holds
 

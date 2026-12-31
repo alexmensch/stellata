@@ -11,7 +11,7 @@ import { bareGjKey, type PrimaryIndex, type PrimaryTables } from '../../spine/pr
 import type { SimbadXids } from '../../spectral/spectral-resolve';
 import type { ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import { hdNumbers } from '../../simbad/simbad-tyc-hd-parse';
-import type { CellDisposition } from '../merge-derivation/cell-dispositions-pure';
+import type { CellDisposition, CellDispositionBasis } from '../merge-derivation/cell-dispositions-pure';
 import type { LabelLinks } from './label-links-pure';
 import type { PairLinks } from '../merge-derivation/pair-rule/pair-rule-pure';
 import { witnessV70a } from '../positional-witness/positional-witness-pure';
@@ -224,40 +224,69 @@ function positionalGls(tables: PrimaryTables, tycs: Iterable<string>): Map<strin
   return out;
 }
 
-/** The HDs of a seed, the displayed one first: README.md#the-hd-of-a-seed */
+export const HD_SEED_REASONS = ['disposed', 'refused', 'undecided-shown', 'undecided-refused', 'withheld', 'of-hip'] as const;
+/** Why a seed carries an HD, or lacks one a link prints, where that is not simply IV/25's word for its entry. */
+export interface SeededHd {
+  readonly why: (typeof HD_SEED_REASONS)[number];
+  readonly hd: number;
+  /** The entry that holds a withheld HD, null for every other reason. */
+  readonly holder: string | null;
+}
+/** `hds`: the displayed one first. */
+export interface SeedHds { readonly hds: readonly number[]; readonly reasons: readonly SeededHd[] }
+
+/** The entry of the other star an HD printed beside a HIP is, null where it is this seed's: README.md#the-hd-of-a-seed */
+export type HolderOf = (hd: number, place: SeedPlace) => string | null;
+
+/** README.md#the-hd-of-a-seed */
 export function seedHds(
-  place: SeedPlace, links: SeedLinks, witness: Pick<ClosePairWitnesses, 'simbadTycHd'>, anotherStars: (hd: number, place: SeedPlace) => boolean, rulings: HdRulings,
-): number[] {
-  const refused = rulings.refused.get(place.tyc ?? '');
+  place: SeedPlace, links: SeedLinks, witness: Pick<ClosePairWitnesses, 'simbadTycHd'>, holderOf: HolderOf, rulings: HdRulings,
+): SeedHds {
+  const entry = place.tyc ?? '';
+  const refused = rulings.refused.get(entry);
+  const linked = [...(place.hip === null ? undefined : links.links.hipHd.get(place.hip)) ?? []];
+  const onEntry = [...links.links.tycHd.get(entry) ?? []];
+  const reasons: SeededHd[] = [...new Set([...linked, ...onEntry])].flatMap((hd) => {
+    const basis = refused?.get(hd);
+    return basis === undefined ? [] : [{ why: basis === 'undecided' ? 'undecided-refused' : 'refused', hd, holder: null }];
+  });
   const stands = (hd: number): boolean => refused?.has(hd) !== true;
-  const ofHip = [...(place.hip === null ? undefined : links.links.hipHd.get(place.hip)) ?? []].filter(stands);
-  const printed = [...(place.tyc === null ? undefined : links.links.tycHd.get(place.tyc)) ?? []].filter(stands);
-  if (printed.length === 0) return ofHip.filter((hd) => !anotherStars(hd, place)).sort(ascending);
+  const ofHip = linked.filter(stands);
+  const printed = onEntry.filter(stands);
+  if (printed.length === 0) {
+    const hds: number[] = [];
+    for (const hd of ofHip.sort(ascending)) {
+      const holder = holderOf(hd, place);
+      if (holder === null) hds.push(hd);
+      reasons.push({ why: holder === null ? 'of-hip' : 'withheld', hd, holder });
+    }
+    return { hds, reasons };
+  }
   const answer = place.tyc === null ? undefined : witness.simbadTycHd.get(place.tyc);
   const named = new Set([...printed, ...answer === undefined ? [] : hdNumbers(answer)]);
-  const ruled = rulings.ships.get(place.tyc ?? '');
-  const shown = ruled ?? ofHip.find((hd) => named.has(hd)) ?? printed[0];
-  return [shown, ...printed.filter((hd) => hd !== shown)];
+  const ruled = rulings.ships.get(entry);
+  if (ruled !== undefined) reasons.push({ why: ruled.basis === 'undecided' ? 'undecided-shown' : 'disposed', hd: ruled.hd, holder: null });
+  const shown = ruled?.hd ?? ofHip.find((hd) => named.has(hd)) ?? printed[0];
+  return { hds: [shown, ...printed.filter((hd) => hd !== shown)], reasons };
 }
 
-/** Whether an HD printed beside a HIP is another entry's star's: README.md#the-hd-of-a-seed */
-export function hdsOfOtherEntries(
+export function hdHolders(
   places: Iterable<SeedPlace>, links: SeedLinks, { simbadTycHd }: Pick<ClosePairWitnesses, 'simbadTycHd'>, idx: Pick<PrimaryIndex, 'hdToTycs'>,
-): (hd: number, place: SeedPlace) => boolean {
-  const heldWithoutHip = new Set([...places].flatMap(
-    ({ tyc, hip }) => (hip === null && tyc !== null ? [...links.links.tycHd.get(tyc) ?? []] : [])));
+): HolderOf {
+  const heldWithoutHip = new Map([...places].flatMap(
+    ({ tyc, hip }) => (hip === null && tyc !== null ? [...links.links.tycHd.get(tyc) ?? []].map((hd) => [hd, tyc] as const) : [])));
   const named = (tyc: string | null, hd: number): boolean => {
     const answer = tyc === null ? undefined : simbadTycHd.get(tyc);
     return answer !== undefined && hdNumbers(answer).includes(hd);
   };
-  return (hd, { tyc: own }) => heldWithoutHip.has(hd) || (!named(own, hd) && (idx.hdToTycs.get(hd) ?? []).some(
-    (tyc) => tyc !== own && !links.links.tycHip.has(tyc) && named(tyc, hd)));
+  return (hd, { tyc: own }) => heldWithoutHip.get(hd) ?? (named(own, hd) ? null : (idx.hdToTycs.get(hd) ?? []).find(
+    (tyc) => tyc !== own && !links.links.tycHip.has(tyc) && named(tyc, hd)) ?? null);
 }
 
 /** What the cell dispositions say of an entry's HD: README.md#the-hd-of-a-seed */
 export interface HdRulings {
-  readonly ships: ReadonlyMap<string, number>;
-  readonly refused: ReadonlyMap<string, ReadonlySet<number>>;
+  readonly ships: ReadonlyMap<string, { readonly hd: number; readonly basis: CellDispositionBasis }>;
+  readonly refused: ReadonlyMap<string, ReadonlyMap<number, CellDispositionBasis>>;
 }
 
 export interface GlRulings {
@@ -269,19 +298,20 @@ export interface GlRulings {
 export interface SeedRulings { readonly hd: HdRulings; readonly gl: GlRulings; readonly blends: ReadonlyMap<number, string> }
 
 export function seedRulings(dispositions: Iterable<CellDisposition>): SeedRulings {
-  const hd = { ships: new Map<string, number>(), refused: new Map<string, Set<number>>() };
+  const hd = { ships: new Map<string, { hd: number; basis: CellDispositionBasis }>(), refused: new Map<string, Map<number, CellDispositionBasis>>() };
   const gl = { ships: new Map<string, string>(), shipsOnHip: new Map<number, string>(), refused: new Map<string, Set<string>>() };
   const blends = new Map<number, string>();
-  const refuse = <V>(by: Map<string, Set<V>>, tyc: string, v: V): void => { by.set(tyc, (by.get(tyc) ?? new Set<V>()).add(v)); };
   for (const d of dispositions) {
-    if (d.divergence === 'differs') hd.ships.set(d.tyc, Number(d.ships));
-    else if (d.divergence === 'derived_only') refuse(hd.refused, d.basis === 'issuer_record' ? d.move.leaves : d.tyc, Number(d.value));
-    else if (d.cell === 'hip') blends.set(Number(d.ships), d.tyc);
+    if (d.divergence === 'differs') hd.ships.set(d.tyc, { hd: Number(d.ships), basis: d.basis });
+    else if (d.divergence === 'derived_only') {
+      const tyc = d.basis === 'issuer_record' ? d.move.leaves : d.tyc;
+      hd.refused.set(tyc, (hd.refused.get(tyc) ?? new Map<number, CellDispositionBasis>()).set(Number(d.value), d.basis));
+    } else if (d.cell === 'hip') blends.set(Number(d.ships), d.tyc);
     else if (d.basis !== 'other_star') {
       if (d.tyc === null) gl.shipsOnHip.set(d.hip, d.ships);
       else gl.ships.set(d.tyc, d.ships);
     } else {
-      refuse(gl.refused, d.tyc, normaliseGjKey(d.ships)!);
+      gl.refused.set(d.tyc, (gl.refused.get(d.tyc) ?? new Set<string>()).add(normaliseGjKey(d.ships)!));
       if (d.onto !== null) gl.ships.set(d.onto, d.ships);
     }
   }

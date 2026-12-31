@@ -12,7 +12,7 @@ import type { WitnessSeparation } from '../positional-witness/positional-witness
 import type { PairDisposition } from '../pair-review-dispositions-pure';
 import { entryOf, placeHips, type BindsUnderGates, type HipPlacement } from './hip-placement-pure';
 import {
-  hdsOfOtherEntries, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeedLinks, type SeedRulings,
+  hdHolders, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeededHd, type SeedLinks, type SeedRulings,
 } from './seed-records-pure';
 import { requireRulingsHold, type SeedLabels } from './ruling-checks-pure';
 import type { SpineRoster } from './spine-roster-pure';
@@ -25,6 +25,7 @@ export interface SeededRow {
   readonly row: SeedRow;
   readonly placement: HipPlacement | null;
   readonly gl: SeededGl | null;
+  readonly hdReasons: readonly SeededHd[];
 }
 
 export interface SeededRows {
@@ -52,19 +53,19 @@ export function seedRows(input: {
   const rulings = seedRulings(dispositions);
   const placed = placeHips(tables.hipI239, links, input.pairDispositions, rulings.blends, input.binds);
   const places = rosterSeeds(seedPlaces(idx.tycToHds.keys(), placed), roster, placed, links.links.tycHd);
-  const anotherStars = hdsOfOtherEntries(places.values(), links, input, idx);
-  const labelled = ({ hd, gl }: Pick<SeedRulings, 'hd' | 'gl'>): Map<number, SeedLabels> => {
-    const withHds = new Map([...places].map(([line, place]) => [line, { place, hds: seedHds(place, links, input, anotherStars, hd) }]));
+  const holderOf = hdHolders(places.values(), links, input, idx);
+  const labelled = ({ hd, gl }: Pick<SeedRulings, 'hd' | 'gl'>): Map<number, SeedLabels & { readonly reasons: readonly SeededHd[] }> => {
+    const withHds = new Map([...places].map(([line, place]) => [line, { place, ...seedHds(place, links, input, holderOf, hd) }]));
     const gls = seedGls(withHds, tables, links, gl);
     return new Map([...withHds].map(([line, seed]) => [line, { ...seed, gl: gls.get(line) ?? null }]));
   };
   const seeds = labelled(rulings);
   requireRulingsHold(dispositions, { placed, links: links.links, ruled: seeds.values(), unruled: labelled(seedRulings([])).values() });
 
-  const rows: SeededRow[] = [...seeds].map(([line, { place, hds, gl }]) => {
+  const rows: SeededRow[] = [...seeds].map(([line, { place, hds, gl, reasons }]) => {
     const hr = hds.flatMap((hd) => links.hdHr.get(hd) ?? [])[0] ?? null;
     return {
-      line, gl, placement: place.hip === null ? null : placed.get(place.hip)!,
+      line, gl, hdReasons: reasons, placement: place.hip === null ? null : placed.get(place.hip)!,
       row: {
         ...EMPTY, tyc: place.tyc ?? '', hip: nullableCell(place.hip), hd: nullableCell(hds[0] ?? null), hr: nullableCell(hr),
         gl: gl?.gl ?? '', flam: nullableCell(roster.flamOf(line)),
@@ -77,9 +78,9 @@ export function seedRows(input: {
     if (seeds.has(line)) continue;
     const holder = lineOfGl.get(normaliseGjKey(gl)!);
     if (holder !== undefined) folds.set(line, holder);
-    else rows.push({ line, placement: null, gl: { gl, by: 'v70a-row' }, row: { ...EMPTY, gl, flam: nullableCell(roster.flamOf(line)) } });
+    else rows.push({ line, placement: null, hdReasons: [], gl: { gl, by: 'v70a-row' }, row: { ...EMPTY, gl, flam: nullableCell(roster.flamOf(line)) } });
   }
-  rows.push({ line: roster.sun, placement: null, gl: null, row: { ...EMPTY, sun: true } });
+  rows.push({ line: roster.sun, placement: null, hdReasons: [], gl: null, row: { ...EMPTY, sun: true } });
   requireEveryLine(rows, folds, roster);
   const carried = new Set([...places.values()].map(({ hip }) => hip));
   return {
@@ -103,11 +104,12 @@ function queuedEvidence(q: PairQueued): string {
   return q.position.kind === 'no-hip2-position' ? q.position.kind : `${q.position.kind}; ${separations(q.position.separations)}`;
 }
 
-/** What Tycho-2 alone does not say of a seeded row: how its HIP reached its entry, and its GJ the record. */
-export function seedOutcomes({ placement, gl }: SeededRow, key: string): KeyedOutcome[] {
+/** What Tycho-2 alone does not say of a seeded row: how its HIP reached its entry, and its HD and GJ the record. */
+export function seedOutcomes({ placement, gl, hdReasons }: SeededRow, key: string): KeyedOutcome[] {
   const hip = (by: 'position' | 'gaia' | 'disposed' | 'ruled', entry: string, evidence: string): KeyedOutcome =>
     ({ key, outcome: { kind: 'seed-hip', by, entry, evidence } });
-  const out: KeyedOutcome[] = gl === null ? [] : [{ key, outcome: { kind: 'seed-gl', ...gl } }];
+  const out: KeyedOutcome[] = hdReasons.map((r) => ({ key, outcome: { kind: 'seed-hd', ...r } }));
+  if (gl !== null) out.push({ key, outcome: { kind: 'seed-gl', ...gl } });
   switch (placement?.kind) {
     case 'witnessed': return [hip(placement.witness.by, placement.entry, witnessEvidence(placement.witness)), ...out];
     case 'disposed': return [hip('disposed', placement.entry, placement.disposition.basis), ...out];
