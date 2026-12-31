@@ -13,7 +13,7 @@ export interface TapMirror {
   readonly verified: boolean;
   /** Each table this mirror hosts under another name, keyed by its archive's name for it: the name a query is written in. */
   readonly tables?: Readonly<Record<string, string>>;
-  /** The delays this mirror is retried on instead of its archive's `retryDelaysMs`. */
+  /** The delays this mirror is retried on, a `TapQueueFull` included, instead of its archive's. */
   readonly retryDelaysMs?: readonly number[];
 }
 
@@ -42,6 +42,9 @@ export interface ArchiveQuery {
   readonly stored?: readonly string[];
 }
 
+/** Ten minutes in all: README.md#how-often-a-service-is-asked. */
+const QUEUE_FULL_DELAYS_MS: readonly number[] = [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)];
+
 const bare = (identifier: string): string => identifier;
 
 export const GAIA_DR3_RELEASE = 'Gaia DR3';
@@ -66,7 +69,7 @@ export const GAIA: FixedArchive = {
   ],
   format: 'csv',
   retryDelaysMs: [2_000, 4_000, 8_000, 16_000],
-  queueFullDelaysMs: [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)],
+  queueFullDelaysMs: QUEUE_FULL_DELAYS_MS,
   quote: bare,
 };
 
@@ -107,6 +110,7 @@ export const SIMBAD: TapArchive = {
   ],
   format: 'csv',
   retryDelaysMs: [1_000, 2_000, 4_000],
+  queueFullDelaysMs: QUEUE_FULL_DELAYS_MS,
   quote: bare,
 };
 
@@ -278,7 +282,8 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 }
 
 const SERVICE_UNAVAILABLE = 503;
-const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs/i;
+/** ESA's message, then SIMBAD's. */
+const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs|TAP service too busy/i;
 
 /** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
 export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
@@ -411,7 +416,8 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     }
   };
 
-  const delaysOf = (mirror: TapMirror): readonly number[] => mirror.retryDelaysMs ?? archive.retryDelaysMs;
+  const delaysOf = (mirror: TapMirror, err: unknown): readonly number[] =>
+    mirror.retryDelaysMs ?? (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? archive.retryDelaysMs;
 
   const capOf = (mirror: TapMirror): Promise<number | null> => {
     if (mirror.protocol === 'asu') return Promise.resolve(null);
@@ -421,7 +427,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
         if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.askedWait);
         return hardRowLimit(replyText(reply));
-      }), () => delaysOf(mirror), deps, (err) => fatal(err) || timedOut(err));
+      }), (err) => delaysOf(mirror, err), deps, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -462,7 +468,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
 
   const askPatiently = (mirror: TapMirror, query: ArchiveQuery, limit: number): Promise<TapAnswer> => withRetry(
     () => whenAllowed(mirror, () => ask(mirror, query, limit)),
-    (err) => (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? delaysOf(mirror),
+    (err) => delaysOf(mirror, err),
     deps,
   );
 

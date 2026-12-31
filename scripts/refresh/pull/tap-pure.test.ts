@@ -231,6 +231,48 @@ describe('tapClient', () => {
     });
   });
 
+  describe('SIMBAD\'s TAP service is too busy (503)', () => {
+    const simbadError = (message: string): HttpReply =>
+      textReply(503, 'text/xml', `<VOTABLE><RESOURCE type="results"><INFO name="QUERY_STATUS" value="ERROR">${message}</INFO></RESOURCE></VOTABLE>`);
+    const TOO_BUSY = simbadError('TAP service too busy! No connection available for the moment. You should try later or create an asynchronous query');
+    const harvardOnly: TapArchive = { ...SIMBAD, mirrors: [SIMBAD.mirrors[1]] };
+    const refusedWith = (reply: HttpReply, times: number) => {
+      let left = times;
+      return fake(({ url }) => {
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        return left-- > 0 ? reply : csv(rowsCsv(1));
+      });
+    };
+
+    it('is waited out on SIMBAD\'s full-queue delays, then given up on', async () => {
+      const { client, sleeps, reported } = refusedWith(TOO_BUSY, 1_000);
+      await expect(client(harvardOnly).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
+      expect(sleeps.map((ms) => ms / 1_000)).toEqual([2, 4, 8, 16, 32, 60, 120, 120, 120, 120]);
+      expect(reported).toEqual([]);
+    });
+
+    it('answers once a connection is free', async () => {
+      const { client, sleeps, reported } = refusedWith(TOO_BUSY, 5);
+      await client(harvardOnly).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(SIMBAD.queueFullDelaysMs!.slice(0, 5));
+      expect(reported).toEqual(['SIMBAD-Harvard']);
+    });
+
+    it('is told apart from any other 503, which keeps the archive\'s own delays', async () => {
+      const { client, sleeps } = refusedWith(simbadError('Service temporarily unavailable'), 1_000);
+      const refusal = client(harvardOnly).query({ adql: 'Q' }, 10);
+      await expect(refusal).rejects.toThrow(TapTransient);
+      await expect(refusal).rejects.not.toBeInstanceOf(TapQueueFull);
+      expect(sleeps).toEqual([1_000, 2_000, 4_000]);
+    });
+
+    it('leaves a mirror with delays of its own on them', async () => {
+      const { client, sleeps } = refusedWith(TOO_BUSY, 1_000);
+      await expect(client({ ...GAIA, mirrors: [GAIA.mirrors[1]] }).query({ adql: 'Q' }, 10)).rejects.toThrow(TapQueueFull);
+      expect(sleeps).toEqual([30_000]);
+    });
+  });
+
   describe('refusals of both kinds in turn', () => {
     const BUSY = textReply(503, 'text/html', '<html>Server overloaded</html>');
     const FULL = textReply(503, 'text/html', '<html>maximum number of synchronous queued jobs (150) reached</html>');

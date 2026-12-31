@@ -360,7 +360,7 @@ saying "maximum number of synchronous queued jobs (150) reached"
 (`TapQueueFull`); it does not say whose jobs count towards the 150. The
 refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
 (2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
-(`GAIA`'s `queueFullDelaysMs`: 11 tries at most), and only then is ARI asked.
+(`QUEUE_FULL_DELAYS_MS`: 11 tries at most), and only then is ARI asked.
 The pauses grow so that a long refusal is asked about less often. A schedule of
 a minute or more logs one line when its first wait starts. Every other
 transient failure keeps the archive's `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s),
@@ -369,8 +369,14 @@ ESA's 429 included: it refused 24 runs 10 minutes apart across 5.5 hours
 one query, so neither uses up or refills the other's tries (`withRetry`).
 Neither schedule is part of a pull's describe: changing one stales no record.
 
+**A busy SIMBAD is waited out on the same ten-minute schedule** (`SIMBAD`'s
+`queueFullDelaysMs`). Harvard refuses with a 503 whose `QUERY_STATUS` says "TAP
+service too busy! No connection available for the moment", also a
+`TapQueueFull`, and as intermittently: four probes 12 s apart got 503, 200, 503,
+503 (2026-12-31). Any other transient failure keeps SIMBAD's 1, 2, 4 s.
+
 **ARI is asked twice for a query, 30 s apart** (its mirror's own
-`retryDelaysMs`, which stand in for the archive's). It is the only mirror
+`retryDelaysMs`, which stand in for both of the archive's schedules). It is the only mirror
 behind ESA, so a query both refuse ends the pull, and each restart asks ARI
 again: on 2026-12-29 it refused all five tries of every query it was sent, 11
 queries in three hours. Two tries span the time the five did.
