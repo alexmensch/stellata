@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-basis';
 import { ascending } from '../../../../src/astro-core/order-pure';
@@ -98,7 +98,7 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
   });
 });
 
-describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))('the committed GJ decisions', () => {
+function gjEvidence() {
   const gliese = GLIESE.read();
   const hip2 = HIP2.read().astrometry;
   const tycho2 = TYCHO2.read();
@@ -123,8 +123,16 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     return miss === null ? [] : [miss];
   }).sort(ascending);
   const missExceededByOnePercent = confirmed[Math.floor(0.99 * confirmed.length)];
+  return { gliese, tycho2, decisions, missOn, missExceededByOnePercent };
+}
+
+describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))('the committed GJ decisions', () => {
+  // A skipped suite's body still runs at collection, where the tables may be LFS pointers.
+  let evidence: ReturnType<typeof gjEvidence>;
+  beforeAll(() => { evidence = gjEvidence(); });
 
   it('lets a number stand only where the star moves as V/70A prints', () => {
+    const { decisions, missOn, missExceededByOnePercent } = evidence;
     const stands = decisions.filter((d) => d.basis === 'issuer_record');
     expect(stands.filter((d) => !(missOn(d.ships, d.tyc) < missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
     expect(stands).toHaveLength(5);
@@ -142,6 +150,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
   });
 
   it('takes a number off a star, with none to put it on, only where under one confirmed star in a hundred misses by as much', () => {
+    const { decisions, missOn, missExceededByOnePercent } = evidence;
     const nowhere = decisions.filter((d) => d.basis === 'other_star' && d.onto === null);
     expect(nowhere.filter((d) => !(missOn(d.ships, d.tyc) > missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
     expect(nowhere.map((d) => d.ships)).toEqual(['GJ 4103', 'GJ 42991']);
@@ -150,12 +159,14 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
   const SWAPPED = ['GJ 1141B', 'GJ 1141A'];
 
   it('moves a number onto the star whose motion is the nearer to V/70A\'s', () => {
+    const { decisions, missOn } = evidence;
     const moves = decisions.flatMap((d) => (d.basis === 'other_star' && d.onto !== null && !SWAPPED.includes(d.ships) ? [{ ...d, onto: d.onto }] : []));
     expect(moves.filter((d) => !(missOn(d.ships, d.onto) < missOn(d.ships, d.tyc))).map((d) => d.ships)).toEqual([]);
     expect(moves.map((d) => d.ships)).toEqual(['GJ 9793', 'GJ 9342', 'GJ 9433', 'GJ 1017']);
   });
 
   it('swaps GJ 1141 A and B, which V/70A gives one motion, into the order of their brightness', () => {
+    const { decisions, gliese, tycho2 } = evidence;
     const [b, a] = SWAPPED.map((ships) => {
       const d = decisions.find((x) => x.ships === ships);
       const onto = d?.basis === 'other_star' ? d.onto : null;
