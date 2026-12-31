@@ -112,8 +112,18 @@ function field(header: Header, n: number, stored: ReadonlySet<string>): Field {
   }
 }
 
-/** The first BINTABLE after the primary HDU, the `stored` columns' floats as their shortest exact digits; a header or table cut short is `incomplete`, an unreadable structure throws. */
-export function readFitsTable(bytes: Uint8Array, stored: ReadonlySet<string> = new Set()): FitsTable {
+/** Where a table's rows lie in its file, and how each field reads. */
+interface TableLayout {
+  readonly kind: 'layout';
+  readonly fields: readonly Field[];
+  readonly rowBytes: number;
+  readonly rowCount: number;
+  /** The first row's offset in the file. */
+  readonly rowsAt: number;
+}
+
+/** The first BINTABLE after the primary HDU, read off the file's leading bytes; `incomplete` where they end inside a header, an unreadable structure throws. */
+export function readTableLayout(bytes: Uint8Array, stored: ReadonlySet<string> = new Set()): TableLayout | Exclude<FitsTable, { kind: 'table' }> {
   const primary = readHeader(bytes, 0);
   if (primary === null) return { kind: 'incomplete', reason: `${bytes.length} bytes end inside the primary header` };
   if (primary.header.get('SIMPLE') !== 'T') throw new Error('not a FITS file: SIMPLE is not T');
@@ -127,16 +137,24 @@ export function readFitsTable(bytes: Uint8Array, stored: ReadonlySet<string> = n
   if (integerCard(header, 'PCOUNT') !== 0) throw new Error('FITS table has a heap; variable-length columns are not read');
 
   const rowBytes = integerCard(header, 'NAXIS1');
-  const rowCount = integerCard(header, 'NAXIS2');
   const fields = Array.from({ length: integerCard(header, 'TFIELDS') }, (_, i) => field(header, i + 1, stored));
   const width = fields.reduce((sum, f) => sum + f.width, 0);
   if (width !== rowBytes) throw new Error(`FITS table: columns span ${width} bytes, NAXIS1 says ${rowBytes}`);
-  const dataEnd = extension.end + rowBytes * rowCount;
-  if (dataEnd > bytes.length) return { kind: 'incomplete', reason: `${bytes.length} bytes end inside ${rowCount} rows of ${rowBytes} bytes` };
+  return { kind: 'layout', fields, rowBytes, rowCount: integerCard(header, 'NAXIS2'), rowsAt: extension.end };
+}
+
+/** The first BINTABLE after the primary HDU, the `stored` columns' floats as their shortest exact digits; a header or table cut short is `incomplete`, an unreadable structure throws. */
+export function readFitsTable(bytes: Uint8Array, stored: ReadonlySet<string> = new Set()): FitsTable {
+  const layout = readTableLayout(bytes, stored);
+  if (layout.kind !== 'layout') return layout;
+  const { fields, rowBytes, rowCount, rowsAt } = layout;
+  if (rowsAt + rowBytes * rowCount > bytes.length) {
+    return { kind: 'incomplete', reason: `${bytes.length} bytes end inside ${rowCount} rows of ${rowBytes} bytes` };
+  }
 
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const rows: (string | null)[][] = [];
-  for (let r = 0, at = extension.end; r < rowCount; r++) {
+  for (let r = 0, at = rowsAt; r < rowCount; r++) {
     const row: (string | null)[] = [];
     for (const f of fields) {
       row.push(f.read(view, at));
