@@ -8,8 +8,8 @@
       "motionless_sources_tycho2": 3141,
       "motionless_sources_cns5": 22,
       "motionless_sources_gliese": 28,
-      "motionless_sources_simbad": 1924,
-      "motionless_sources_held": 3830
+      "motionless_sources_simbad": 1921,
+      "motionless_sources_held": 3833
     },
     "subdivide": {
       "synthesized_orb6_orphan_pairs": 33,
@@ -19,7 +19,7 @@
     "resolve": {
       "blank_components_rescued": 2111,
       "star_of_other_letter_rejected": 2585,
-      "position_held_where_measured": 902,
+      "position_held_where_measured": 905,
       "hip_hipparcos_letter_unconfirmed": 225,
       "decomposing_pairs": 45600,
       "components_total": 91200,
@@ -94,7 +94,7 @@
       "spect_msc": 4012,
       "spect_curated_hip": 0,
       "spect_simbad_source": 2410,
-      "spect_simbad_source_shared": 1991,
+      "spect_simbad_source_shared": 1990,
       "spect_simbad_hip": 985,
       "spect_simbad_gj": 1,
       "spect_simbad_gj_shared": 1,
@@ -102,7 +102,7 @@
       "spect_simbad_tyc_shared": 3,
       "spect_gspspec": 11169,
       "spect_gspspec_shared": 128,
-      "spect_none": 18060
+      "spect_none": 18061
     },
     "component-binding": {
       "component-binding.gaia.own": 33948,
