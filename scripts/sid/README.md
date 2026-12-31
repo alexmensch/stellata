@@ -329,7 +329,8 @@ Per catalog record: `hip:` + `gaia_dr3:` from the record fields,
 stripped), `sol:sun` from `FLAG_IS_SOL`. Clouds and Local Group carry
 their artifact `id` slugs; planets, moons, and probes all come from
 `data/sid/sol-objects.tsv`, which is scoped by system membership rather
-than object class — the row's `kind` column carries the class (the
+than object class — the row's `kind` column carries the kind, `planet` for a
+moon too ([Detail tables](/src/catalogue-interface/schema/README.md#detail-tables--one-per-kind)) (the
 `sun` row is not a second object: it rides the Sol record, realising
 the [§ 7](/docs/sid.md#7-storage--sid-in-every-artifact) same-as edge). Boundary shells come from
 `data/sid/shell-objects.tsv` (same `key\tkind` format, `shell:` ns).

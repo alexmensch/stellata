@@ -104,12 +104,20 @@ relation to its host; the Sun is a `star` row. A new kind — a cluster or
 association (stellata-jwh4), say — adds one table at a minor version. Each
 declaration names its one kind, so the compiler pairs tables with kinds.
 
+**A `planet` is a planet, a dwarf planet or a moon** (owner, A1,
+2026-12-31). A moon is a `planet` whose `orbits` host is itself a `planet`:
+the relation alone says so, and a reader listing planets without moons
+filters on the host's kind. That needs every shipped Sol-system `planet` to
+have exactly one `orbits` host, which `crossTableViolations` checks once
+stellata-hhaw.62.48 lands; [`relations`](#relations) says when hosts are
+written.
+
 | Kind | Table | Rows in the `data/sid/ledger*.tsv` `kind` column, 2026-12-11 |
 | --- | --- | --- |
 | `star` | `star` | 987,346 (the Sun among them) |
 | `cloud` | `cloud` | 96 |
 | `galaxy` | `galaxy` | 123, all Local Group |
-| `planet` | `planet` | 27, moons among them (stellata-hhaw.62.41 decides whether a moon is a kind) |
+| `planet` | `planet` | 27: the 8 planets, Pluto and 18 moons |
 | `probe` | `probe` | 5 |
 | `shell` | `shell` | 2 |
 
