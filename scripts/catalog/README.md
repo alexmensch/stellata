@@ -172,6 +172,8 @@ scripts/catalog/
                                   measured-position/ chooses between. Feeds the
                                   direction, PM-rescue and V cascades and
                                   membership/positional-witness/.
+  tycho2-cover-pure.ts (+ test)   tycho2Cover: every manifest TYC has a row
+                                  in data/tycho2/, or its pair's entry does.
   tycho2-fixture.ts               Test-only Tycho2Row builder: suites in
                                   distance/, parse/, spine/ and membership/
                                   build these rows, and a field added to the

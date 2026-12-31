@@ -10,7 +10,7 @@ import { describePhasedPull, phaseQueries, type Ask, type Phase } from '../pull/
 import { recordedTableCases, type RecordedAsu } from '../pull/recorded-reply';
 import { VIZIER } from '../pull/tap-pure';
 import {
-  MAIN, SUPPL1, TYC1_MAX, TYC1_MIN, bandPhase, keptBand, membershipCover, pairCarriedAsOneStar, parseTyc, requestLines,
+  MAIN, SUPPL1, TYC1_MAX, TYC1_MIN, bandPhase, keptBand, parseTyc, requestLines,
   tyc1Bands, tycho2Pull, tycho2Request, tycho2RequestLines, unscannable, type Tycho2Request,
 } from './tycho2-pure';
 
@@ -79,26 +79,6 @@ describe('the kept band', () => {
   it('floors both ends of the share', () => {
     expect(keptBand({ min: 0.98, max: 1 }, 372_618)).toEqual({ min: 365_165, max: 372_618 });
     expect(keptBand({ min: 0.004, max: 0.012 }, 372_618)).toEqual({ min: 1_490, max: 4_471 });
-  });
-});
-
-describe('the cover gate', () => {
-  const reached = (...keys: string[]) => new Set(keys);
-
-  it('passes a full cover', () => {
-    expect(membershipCover(new Set(['1-2-1']), reached('1-2-1', '5-5-1')).kind).toBe('pass');
-  });
-
-  it('fails an unreached primary as a membership event', () => {
-    const check = membershipCover(new Set(['1-2-1', '3-4-1']), reached('1-2-1'));
-    expect(check.kind).toBe('fail');
-    expect(check.kind === 'fail' && check.message).toMatch(/3-4-1.*membership event/);
-  });
-
-  it('admits a component whose pair entry Tycho-2 carries as one star, never a primary by its own entry', () => {
-    expect(membershipCover(new Set(['1-2-1', '1-2-2']), reached('1-2-1')).kind).toBe('pass');
-    expect(membershipCover(new Set(['3-4-2']), reached('1-2-1')).kind).toBe('fail');
-    expect(pairCarriedAsOneStar('1-2-1', reached('1-2-1'))).toBe(false);
   });
 });
 

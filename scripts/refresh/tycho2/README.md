@@ -10,8 +10,7 @@ What the tables are for and which position a consumer propagates from:
 ## Files
 
 - `tycho2-pure.ts` — the request set, the TYC1 bands, both tables' columns,
-  formats and spot rows, the kept-share band, the cover gate and
-  `tycho2Pull`.
+  formats and spot rows, the kept-share band and `tycho2Pull`.
 - `tyc-request.ts` — the TYC request read off the manifest
   (`MEMBERSHIP_MANIFEST`) and IV/25 (`TYC2_HD`), both named in the record's
   `requestFrom` with IV/25's HD corrections, which move no TYC, so an HD-only
@@ -73,7 +72,7 @@ re-run costs no network.
   matching HIPs fails the pull rather than sliding inside a share band: main
   TYC 102-835-2 (HIP 23752, whose record sits on 102-835-1), supplement TYC
   9088-1001-2 (HIP 95517).
-- **The cover gate** (`membershipCover`): every manifest TYC reaches a row of
+- **The cover gate** (`tycho2Cover`, `../../catalog/tycho2-cover-pure.ts`): every manifest TYC reaches a row of
   either table, or is a `TYC3>1` component whose pair's `TYC3=1` entry was
   reached, Tycho-2 having merged it into the pair. Anything else fails the
   emission as a membership event to adjudicate.

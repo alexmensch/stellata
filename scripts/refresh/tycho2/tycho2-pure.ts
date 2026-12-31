@@ -1,7 +1,8 @@
-// Tycho-2's two tables filtered to the TYCs the manifest and IV/25 mention and the manifest's HIPs: the request set, the TYC1 bands, the phased pull and its cover gate. See README.md.
+// Tycho-2's two tables filtered to the TYCs the manifest and IV/25 mention and the manifest's HIPs: the request set, the TYC1 bands, and the phased pull. See README.md.
 
 import { compareCodeUnits } from '../../../src/astro-core/order-pure';
-import type { Check, DeclaredOutputs } from '../../util/emit-artifacts';
+import { sampleTycs, tycho2Cover } from '../../catalog/tycho2-cover-pure';
+import type { DeclaredOutputs } from '../../util/emit-artifacts';
 import { cellReader, type Row, type SortKey } from '../pull/columns-pure';
 import { near, type RowBand, type SpotRow } from '../pull/gates-pure';
 import type { Phase, PhasedPull, PullRequest, WrittenTable } from '../pull/pull';
@@ -154,30 +155,6 @@ function keptTyc(table: Tycho2Table, { request, hips }: Tycho2PullInputs): (row:
   };
 }
 
-/** A component IV/25 resolves that Tycho-2 merged into its pair's TYC3=1 entry, so it never had a row to pull. */
-export function pairCarriedAsOneStar(key: string, reached: ReadonlySet<string>): boolean {
-  const [tyc1, tyc2, tyc3] = key.split('-').map(Number);
-  return tyc3 > 1 && reached.has(tycKey([tyc1, tyc2, 1]));
-}
-
-const SHOWN = 10;
-const sample = (keys: readonly string[]): string => `${keys.slice(0, SHOWN).join(', ')}${keys.length > SHOWN ? ' …' : ''}`;
-
-/** Every manifest TYC reaches a table row, or its pair's entry does: README.md#gates. */
-export function membershipCover(membership: ReadonlySet<string>, reached: ReadonlySet<string>): Check {
-  const missing = [...membership].filter((key) => !reached.has(key));
-  const merged = missing.filter((key) => pairCarriedAsOneStar(key, reached));
-  const report = `manifest TYCs reached: ${membership.size - missing.length}/${membership.size}, plus ${merged.length} carried by a pair entry`;
-  const unresolved = missing.filter((key) => !pairCarriedAsOneStar(key, reached)).sort(compareCodeUnits);
-  if (unresolved.length === 0) return { kind: 'pass', report };
-  return {
-    kind: 'fail',
-    report,
-    message: `${unresolved.length} manifest TYC(s) reach neither I/259 table, and no pair entry of theirs was reached either (${sample(unresolved)}) `
-      + '— adjudicate as a membership event before committing this pull. A component\'s pair entry is visible here only when the request set names it too.',
-  };
-}
-
 export interface Tycho2Inputs {
   readonly request: Tycho2Request;
   /** The files the request is read off, which order the pull after their writers. */
@@ -211,7 +188,7 @@ export function tycho2Pull(outputs: DeclaredOutputs<Tycho2Key>, inputs: Tycho2Pu
       const outside = unscannable(request.mentioned);
       if (outside.length > 0) {
         throw new Error(`${outside.length} mentioned TYC(s) fall outside the scanned TYC1 span [${TYC1_MIN}, ${TYC1_MAX}] `
-          + `(${sample(outside)}); widen the span or fix the request set`);
+          + `(${sampleTycs(outside)}); widen the span or fix the request set`);
       }
       log(`mentioned TYCs: ${request.mentioned.size} (manifest ${request.membership.size} ∪ IV/25 ${request.mentioned.size - request.membership.size} new), plus rows naming one of ${hips.size} manifest HIPs`);
       const kept = { main: new Map<string, Row>(), suppl1: new Map<string, Row>() };
@@ -228,7 +205,7 @@ export function tycho2Pull(outputs: DeclaredOutputs<Tycho2Key>, inputs: Tycho2Pu
       const reached = new Set([...kept.main.keys(), ...kept.suppl1.keys()]);
       return {
         rows: { main: [...kept.main.values()], suppl1: [...kept.suppl1.values()] },
-        checks: [membershipCover(request.membership, reached)],
+        checks: [tycho2Cover(request.membership, reached)],
       };
     },
   };
