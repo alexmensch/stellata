@@ -275,15 +275,15 @@ alias rather than going unsearchable.
 `naming-parity.test.ts`:
 
 - **`naming-parity.tsv`** — one row per record whose displayed name changed
-  when the ladder landed: `key` (the same gaia → hip → synth identity the
-  runtime binaries loader resolves records through), `old`, `new`, and
-  `resolves`. The `old` column is FROZEN: it is the string a user could
+  when the ladder landed or in a re-seeded change after it: `key` (the same
+  gaia → hip → synth identity the runtime binaries loader resolves records
+  through), `old`, `new`, and `resolves`. The `old` column is FROZEN: it is the string a user could
   have typed, and `resolves` records whether it still reaches that record.
   A record the catalogue no longer carries reads `resolves = absent` with
   an empty `new`; an empty `new` on a `yes` / `no` row is a record that now
-  displays the runtime's identifier fallback. 3,670 changes: 222
+  displays the runtime's identifier fallback. 3,656 changes: 280
   absent records, most a synthetic companion merged into the record the
-  catalogue already held, and 66 fallbacks. `absent` is read off the frozen key, so a record
+  catalogue already held, and 51 fallbacks. `absent` is read off the frozen key, so a record
   that gains a Gaia binding after its row was seeded reads `absent` under
   its old `hip:` key while the catalogue still carries it (λ Equ,
   107 Aqr A, 59 G. Cet, τ Scl A, γ¹ CrA, θ¹ Ori A, L² Pup, λ Cas, f Pup,
@@ -297,7 +297,7 @@ The gate is stated over strings with EXTERNAL provenance — every name the
 authority approves, every cited eponym and dropped name, and the three AT-HYG
 component names the ladder composes must reach a record.
 A string the build composed itself has no external existence, so [§ 5](/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets
-it disappear with the composition that made it; 1,797 do, and the ledger's
+it disappear with the composition that made it; 1,753 do, and the ledger's
 `resolves` column is where each one is reviewable.
 
 `pnpm run build:naming-parity` refreshes `new`, `resolves` and the
