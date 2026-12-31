@@ -22,11 +22,17 @@ import { componentIdentifierStars, isApartFrom } from '../identifier-stars/ident
 import type { IdOrigin } from '../multiples-record-pure';
 import { primaryMotionOf } from './baseline-motion-pure';
 import type { PairEvidence } from './evidence-pure';
+import type { WideBinaries } from './wide-binary-pure';
 import { isRejectedVia, type Judgement, type OpticalVia, type WitnessName } from './witnesses-pure';
 
 export const DEFAULT_TOTAL_MASS = 2 * UNKNOWN_COMPONENT_MASS_MSUN;
 export const plx = (parallaxMas: number, parallaxErrorMas: number | null): Parallax => ({ parallaxMas, parallaxErrorMas });
 export const gaiaRow = (sourceId: string, over: Partial<GaiaAstrometryRow>): GaiaAstrometryRow => gaia5pRow({ sourceId, ...over });
+
+/** A catalogue listing only these pairs. */
+export const wideBinariesOf = (...listed: readonly (readonly [a: string, b: string, ratio: number])[]): WideBinaries => ({
+  ratio: (a, b) => listed.find(([x, y]) => (x === a && y === b) || (x === b && y === a))?.[2],
+});
 
 export interface Case {
   notes?: string;
@@ -89,7 +95,7 @@ export function evidence(c: Case = {}): PairEvidence {
     totalMassMsun: c.totalMassMsun ?? DEFAULT_TOTAL_MASS,
     subPairMotion: { slowKmS: c.budget ?? 0, fastKmS: c.fastBudget ?? 0 },
     curatedRejection: c.curatedRejection ?? false,
-    wideBinaries: c.wideBinaries ?? new Map(),
+    wideBinaries: c.wideBinaries ?? wideBinariesOf(),
     indices: ix,
   };
 }

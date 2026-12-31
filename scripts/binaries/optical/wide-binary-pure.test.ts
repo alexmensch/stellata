@@ -24,8 +24,8 @@ describe('wideBinaryTestimony', () => {
 
 it('leaves out a pair with a source it was not read for, and throws when asked about one', () => {
   const read = table('100\t99\t0.1', '100\t7\t0.2');
-  expect(read.get('100|99')).toBe(0.1);
-  expect(() => read.get('100|7')).toThrow('100|7 names a source it was not read for');
+  expect(read.ratio('100', '99')).toBe(0.1);
+  expect(() => read.ratio('100', '7')).toThrow('not read for source 7');
 });
 
 it('refuses a table listing one pair twice, in either order', () => {

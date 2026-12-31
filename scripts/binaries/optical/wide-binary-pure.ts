@@ -7,8 +7,10 @@ import type { PairEvidence } from './evidence-pure';
 /** The paper's high-confidence cut on its ratio of chance to real density, about 90 % bound. */
 export const CHANCE_ALIGNMENT_RATIO_MAX = 0.1;
 
-/** Each listed pair's chance-alignment ratio, whichever source is named first. */
-export type WideBinaries = Pick<ReadonlyMap<string, number>, 'get'>;
+export interface WideBinaries {
+  /** The pair's chance-alignment ratio, whichever source is named first; undefined where the catalogue lists no such pair. */
+  ratio(a: string, b: string): number | undefined;
+}
 
 const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
@@ -25,15 +27,15 @@ export function parseWideBinaries(table: string | Uint8Array, from: Declared, so
     out.set(key, row.requiredFloat('chance_alignment_ratio'));
   }
   return {
-    get: (key) => {
-      if (key.split('|').some((source) => !sources.has(source))) throw new Error(`${from.file}: ${key} names a source it was not read for`);
-      return out.get(key);
+    ratio: (a, b) => {
+      for (const source of [a, b]) if (!sources.has(source)) throw new Error(`${from.file}: it was not read for source ${source}`);
+      return out.get(pairKey(a, b));
     },
   };
 }
 
 export function wideBinaryTestimony({ pair: { primary, secondary }, wideBinaries }: PairEvidence): 'physical' | 'silent' {
   if (primary.gaia === null || secondary.gaia === null) return 'silent';
-  const ratio = wideBinaries.get(pairKey(primary.gaia.value, secondary.gaia.value));
+  const ratio = wideBinaries.ratio(primary.gaia.value, secondary.gaia.value);
   return ratio !== undefined && ratio < CHANCE_ALIGNMENT_RATIO_MAX ? 'physical' : 'silent';
 }
