@@ -259,6 +259,18 @@ describe('tapClient', () => {
       expect(reported).toEqual(['SIMBAD-Harvard']);
     });
 
+    it('is waited out at Harvard before IDIA is asked, when CDS is gone', async () => {
+      const { client, syncCalls, sleeps, reported } = fake(({ url }) => {
+        if (url.includes('unistra')) return textReply(404, 'text/html', '<html>not found</html>');
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        return url.includes('harvard') ? TOO_BUSY : csv(rowsCsv(1));
+      });
+      await client(SIMBAD).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual([...SIMBAD.retryDelaysMs, ...SIMBAD.queueFullDelaysMs!]);
+      expect(syncCalls().at(-1)?.url).toBe('https://simbad.idia.ac.za/simbad/sim-tap/sync');
+      expect(reported).toEqual(['SIMBAD-IDIA']);
+    });
+
     it('is told apart from any other 503, which keeps the archive\'s own delays', async () => {
       const { client, sleeps } = refusedWith(simbadError('Service temporarily unavailable'), 1_000);
       const refusal = client(harvardOnly).query({ adql: 'Q' }, 10);
@@ -386,17 +398,6 @@ describe('tapClient', () => {
     });
     await client(SIMBAD).query({ adql: 'Q' }, 10);
     expect(reported).toEqual(['SIMBAD-Harvard']);
-  });
-
-  it('SIMBAD: asks IDIA when CDS is gone and Harvard refuses the query as too busy', async () => {
-    const { client, syncCalls, reported } = fake(({ url }) => {
-      if (url.includes('unistra')) return textReply(404, 'text/html', '<html>not found</html>');
-      if (url.endsWith('/capabilities')) return capabilities(null);
-      return url.includes('harvard') ? textReply(503, 'text/html', '<html>TAP service too busy</html>') : csv(rowsCsv(1));
-    });
-    await client(SIMBAD).query({ adql: 'Q' }, 10);
-    expect(syncCalls().at(-1)?.url).toBe('https://simbad.idia.ac.za/simbad/sim-tap/sync');
-    expect(reported).toEqual(['SIMBAD-IDIA']);
   });
 
   it('falls back past a mirror whose /sync answers a page of its own on a 4xx', async () => {
