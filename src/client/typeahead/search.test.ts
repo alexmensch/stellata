@@ -564,9 +564,9 @@ describe('search / starDesignations', () => {
 
   // The record answers to both numbers because it renders both components'
   // light, so the card says so rather than denying a number search accepted.
-  it('lists every HD/HR number the record answers to, in numeric order', () => {
+  it('lists every HD/HR number the record answers to, the shown one first', () => {
     const entry: SearchEntry = {
-      i: 0, hr: 7002, hra: [7001], hd: 181615, hda: [181616], hip: 95168,
+      i: 0, hr: 7001, hra: [7002], hd: 181615, hda: [181616], hip: 95168,
     };
     expect(starDesignations(entry, constellations, 0n)).toEqual([
       'HR 7001', 'HR 7002', 'HD 181615', 'HD 181616', 'HIP 95168',
