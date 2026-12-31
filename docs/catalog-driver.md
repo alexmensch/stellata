@@ -462,7 +462,9 @@ SIMBAD's TYC→HD cross-identification contradict the move, the row is queued an
 The cells a primary fills where the spine row leaves them empty, and the filled
 cells a primary's link fills with other values, are on the same surface. `build:membership` applies the pair rule
 ([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
-measures the rest in a shadow that moves no row, and writes
+the derived-only fills and moves, the GJ renumberings and the unlinked
+departures ([Merge derivation](/scripts/catalog/membership/merge-derivation/README.md)), and writes
+the moves and whatever is undecided to
 `data/membership/merge-divergence.tsv`, counts pinned under
 `membership.merge.*` ([The divergence ledger](/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger)).
 
@@ -517,11 +519,15 @@ is held by the gates that remain:
 
 **Expected movement, stated in advance.** Records: **zero** drops at every
 step — [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s residual is zero, so every row keeps an attested key; the primaries rows
-(376,909) and their binding classes hold across the epic except as this
+and their binding classes hold across the epic except as this
 paragraph enumerates. `17.6` moved none of them, as predicted. Merge
-decisions: `17.2` moves nothing; `17.11` moves exactly the rows of
-`merge-divergence.tsv` it settles — the unlinked cells each settled by a
-coded rule or a disposition (the table above), and the
+decisions: `17.2` moves nothing; `17.11` moves exactly what it settles — the
+unlinked cells each settled by a
+coded rule or a disposition (the table above), the empty cells a primary fills
+and the values it moves between records
+([Settling a derived-only cell](/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell)),
+the GJs CNS5 renumbers
+([The GJ of a HIP](/scripts/catalog/membership/merge-derivation/README.md#the-gj-of-a-hip)), and the
 records the pair rule moves onto the other entry of their Tycho-2 pair, each
 keeping its SID (they key on HIP or HD) while its TYC, position, V, proper
 motion and binding move; `17.3.2` changed the displayed labels
