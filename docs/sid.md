@@ -73,7 +73,9 @@ Current namespaces:
 
 The `sol` namespace is scoped by **system membership, not object
 class** — moons and probes key on it rather than on namespaces of their
-own, and their ledger `kind` (`planet` / `probe`) carries the class.
+own. The ledger `kind` says `probe` for a probe and `planet` for a moon,
+whose host relation is what makes it one
+([Detail tables](/src/catalogue-interface/schema/README.md#detail-tables--one-per-kind)).
 The separate `moon:` / `probe:` namespaces once reserved here are
 therefore retired unclaimed; nothing keys on them.
 
