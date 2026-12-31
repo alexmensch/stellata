@@ -281,7 +281,6 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 }
 
 const SERVICE_UNAVAILABLE = 503;
-/** ESA's message, then SIMBAD's. */
 const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs|TAP service too busy/i;
 
 /** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
