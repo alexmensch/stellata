@@ -96,6 +96,11 @@ export function hipDesignation(hip: number): string {
   return `hip:${hip}`;
 }
 
+/** The `gl:` designation of a raw GJ cell, never of a normalised key. */
+export function glDesignation(cell: string): string {
+  return `gl:${cell.trim().replace(/\s+/g, '_')}`;
+}
+
 /** hipDesignation's inverse; throws on any other designation. */
 export function hipOfDesignation(d: string): number {
   const { ns, key } = parseDesignation(d);
@@ -121,7 +126,7 @@ export function starDesignations(f: StarDesignationFields): string[] {
   for (const hd of f.hdAlt) d.push(`hd:${hd}`);
   if (f.hr !== null) d.push(`hr:${f.hr}`);
   for (const hr of f.hrAlt) d.push(`hr:${hr}`);
-  if (f.gl) d.push(`gl:${f.gl.trim().replace(/\s+/g, '_')}`);
+  if (f.gl) d.push(glDesignation(f.gl));
   if (f.syntheticId) d.push(synthDesignation(f.syntheticId));
   if (f.gaiaSourceId !== null) d.push(`gaia_dr3:${f.gaiaSourceId}`);
   return d;

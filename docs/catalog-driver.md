@@ -87,7 +87,8 @@ Caveats verified at the gate:
   never a stored form.
 - **CNS5 beats hand-rolling Gliese**: modern, curated, carries
   GJ ↔ Gaia EDR3 (same source_id space as DR3) ↔ HIP directly, plus
-  component structure. V/70A (CNS3) is not ingested. **CNS5 is
+  component structure. V/70A (CNS3, `data/gliese/`) supplies values and
+  positions and attests GJ numbers; no star is admitted on it alone. **CNS5 is
   volume-limited to 25 pc**, which bounds it to ~62% of AT-HYG's `gl`
   labels (measured at ingest, 2026-07-28): 91% of the 1,126 misses lie
   beyond 25 pc (median 31 pc, p90 89 pc), in the Gliese-Jahreiß / NLTT
@@ -330,8 +331,8 @@ answers to** — a designation on two records keys no SID ([§ 4.1](/docs/sid.md
 so attaching one another record holds would cost that record its key. The claim
 set is the spine's after the label merge and grows as each group is admitted,
 so an earlier addition blocks a later one exactly as a spine row does. That
-lands its records under four reasons — `hd_link_gap` 54,813 · `hd_omitted` 5,063 ·
-`hip_omitted` 425 · `cns5_census` 3,352 — and ledgers **<!-- count:membership-manifest/membership.component -->337<!-- /count -->** groups as
+lands its records under four reasons — `hd_link_gap` · `hd_omitted` ·
+`hip_omitted` · `cns5_census` — and ledgers **<!-- count:membership-manifest/membership.component -->337<!-- /count -->** groups as
 `component:<anchor>`, not as records. They are not the ~90 bright-double
 secondaries above, which reach the manifest as HD-addition records or as second
 HD numbers on spine TYCs: five are the second of such a pair with neither
@@ -424,19 +425,19 @@ its HIP, so a witness reading it would reach them. Those 134 are the **connectiv
 residual — rows whose cells nothing but AT-HYG joins — not the whole
 merge-decision surface, which the next paragraph widens. Over the corrected
 rows each carries one unlinked cell, and
-`build:membership` settles each on the rule that decides that cell elsewhere,
-queueing the rest with the shipped value standing
+`build:membership` settles each on the rule that decides that cell elsewhere
+or on a reviewed disposition
 ([Settling an unlinked cell](/scripts/catalog/membership/merge-derivation/README.md#settling-an-unlinked-cell)):
 
-| Pattern | Settled | Queued |
+| Pattern | Settled by a rule | Settled by a disposition |
 |---|---|---|
-| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->32<!-- /count --> an earlier rule already relabelled (the label merge's CNS5 renumberings and A/B swaps of Gl 150.1, 421 and 563.2; the derived-only moves of GJ 1150, 854, 369 and 4231); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->2<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry | <!-- count:membership-manifest/membership.merge.unlinked.gl.queued -->20<!-- /count -->: 19 the witness puts outside its 15″ (20.7″–652″), 1 with no V/70A position |
-| `hip` with a GJ only | — | Gl 863.1A / HIP 111293: no Tycho-2 entry and no Gaia source; SIMBAD's object is the GJ 863.1 pair, which Gaia DR3 resolves into two 2-parameter sources 0.44″ apart |
+| `gl` off a TYC+HIP row (no HD) | <!-- count:membership-manifest/membership.merge.unlinked.gl.not-shipped -->32<!-- /count --> an earlier rule already relabelled (the label merge's CNS5 renumberings and A/B swaps of Gl 150.1, 421 and 563.2; the derived-only moves of GJ 1150, 854, 369 and 4231); <!-- count:membership-manifest/membership.merge.unlinked.gl.cns5-source -->2<!-- /count --> by CNS5's row for the record's source; <!-- count:membership-manifest/membership.merge.unlinked.gl.v70a-position -->77<!-- /count --> by the [positional witness](/scripts/catalog/membership/positional-witness/README.md) against the record's own Tycho-2 entry; <!-- count:membership-manifest/membership.merge.unlinked.gl.leaves.cns5-other-star -->8<!-- /count --> leave the record, CNS5 giving the number to another star | <!-- count:membership-manifest/membership.merge.unlinked.gl.disposed -->4<!-- /count --> stand, V/70A's position being the slip; <!-- count:membership-manifest/membership.merge.unlinked.gl.leaves.disposed -->8<!-- /count --> leave the record, V/70A's motion and brightness being another star's |
+| `hip` with a GJ only | — | Gl 863.1A / HIP 111293: the pair's number, which Hipparcos measured as one star and Gaia DR3 resolves into two 2-parameter sources 0.44″ apart; it ships on the primary |
 | `hd` off TYC+HIP | <!-- count:membership-manifest/membership.merge.unlinked.hd.not-shipped -->1<!-- /count --> already off the record: HD 96600 on HIP 54335 as another HIP's ([The unattested labels leave the row](/scripts/catalog/membership/label-attestation/README.md#the-unattested-labels-leave-the-row)) | — |
 | `hr` off TYC+HIP+HD | <!-- count:membership-manifest/membership.merge.unlinked.hr.v50-pair -->1<!-- /count -->: HR 4401, which V/50 pairs with the HD 99104 the record ships | — |
-| `hip` off TYC+HD+HR+GJ | — | HIP 55203 on ξ UMa A, the pair Hipparcos measured as one: I/239 and IV/27A give its HD to B, SIMBAD the HIP to the system ([The identifier columns are read, never re-derived](/scripts/catalog/spine/README.md#the-identifier-columns-are-read-never-re-derived)) |
+| `hip` off TYC+HD+HR+GJ | — | HIP 55203 on ξ UMa A: the pair's number, Hipparcos's V 3.79 being A and B together; I/239 and IV/27A give its HD to B, SIMBAD the HIP to the system ([The identifier columns are read, never re-derived](/scripts/catalog/spine/README.md#the-identifier-columns-are-read-never-re-derived)) |
 
-The two `hip` rows are the <!-- count:membership-manifest/membership.merge.unlinked.hip.queued -->2<!-- /count --> of `membership.merge.unlinked.hip.queued`.
+The two `hip` rows are the <!-- count:membership-manifest/membership.merge.unlinked.hip.blend -->2<!-- /count --> of `membership.merge.unlinked.hip.blend`.
 
 **Connected is not unique, so the 134 is not the whole surface.** Tycho-2's
 own `hip` column gives 5,961 spine HIPs (the sum of the `membership.merge.pair.*`
@@ -461,7 +462,9 @@ SIMBAD's TYC→HD cross-identification contradict the move, the row is queued an
 The cells a primary fills where the spine row leaves them empty, and the filled
 cells a primary's link fills with other values, are on the same surface. `build:membership` applies the pair rule
 ([Applying the pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)),
-measures the rest in a shadow that moves no row, and writes
+the derived-only fills and moves, the GJ renumberings and the unlinked
+departures ([Merge derivation](/scripts/catalog/membership/merge-derivation/README.md)), and writes
+the moves and whatever is undecided to
 `data/membership/merge-divergence.tsv`, counts pinned under
 `membership.merge.*` ([The divergence ledger](/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger)).
 
@@ -515,18 +518,21 @@ is held by the gates that remain:
 
 **Expected movement, stated in advance.** Records: **zero** drops at every
 step — [§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)'s residual is zero, so every row keeps an attested key; the primaries rows
-(376,909) and their binding classes hold across the epic except as this
+and their binding classes hold across the epic except as this
 paragraph enumerates. `17.6` moved none of them, as predicted. Merge
-decisions: `17.2` moves nothing; `17.11` moves exactly the rows of
-`merge-divergence.tsv` it settles — the unlinked cells each settled by a
-coded rule or queued (the table above), and the
+decisions: `17.2` moves nothing; `17.11` moves exactly what it settles — the
+unlinked cells each settled by a
+coded rule or a disposition (the table above), the empty cells a primary fills
+and the values it moves between records
+([Settling a derived-only cell](/scripts/catalog/membership/merge-derivation/README.md#settling-a-derived-only-cell)),
+the GJs CNS5 renumbers
+([The GJ of a HIP](/scripts/catalog/membership/merge-derivation/README.md#the-gj-of-a-hip)), and the
 records the pair rule moves onto the other entry of their Tycho-2 pair, each
 keeping its SID (they key on HIP or HD) while its TYC, position, V, proper
 motion and binding move; `17.3.2` changed the displayed labels
 `scripts/catalog/naming/naming-parity.tsv` enumerates — 268 G. Cet with
 its companions, and 96 G. Psc, now search-only aliases; `17.4` restored 116 Flamsteed labels,
-moving no record and no key. Identity: at most the Gl 863.1A split, a
-review outcome on ξ UMa's shared HIP, and the one `pair_moves` row whose owner
+moving no record and no key. Identity: the CNS5 stars a freed GJ admits, and the one `pair_moves` row whose owner
 is itself a spine record — HIP 7751, which the spine puts on HD 10360 /
 GJ 66A (TYC 8478-1394-2) and Gaia on TYC 8478-1394-1, the HD 10361 / GJ 66B
 record. The HIP alone moves between the two records, and allocation follows

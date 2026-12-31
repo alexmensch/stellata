@@ -82,14 +82,14 @@ is no longer the fit to two figures.
 ## The limit
 
 `CHANCE_MAX` is where the rule's matches stay as often right as the 1 % says: 17 of
-the 4,504 it accepts are wrong, 0.4 %, and of the next 40 it would accept, stated at
+the 4,504 it accepts are wrong, 0.4 %, and of the next 41 it would accept, stated at
 1–3 %, 6 are. Over the companions SIMBAD identifies, their share fitted over themselves:
 
 | Chance the rule states | Matched | Wrong |
 | --- | --- | --- |
 | under 0.1 % | 4,391 | 16 |
 | 0.1–1 % | 113 | 1 |
-| 1–3 % | 40 | 6 |
+| 1–3 % | 41 | 6 |
 | 3–10 % | 20 | 5 |
 
 At 1 % it finds 97.6 % of the stars the catalogue holds, at 0.1 % 95.2 %, and the

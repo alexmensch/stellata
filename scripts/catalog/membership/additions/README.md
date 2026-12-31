@@ -52,17 +52,17 @@ keys no SID ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)), so attaching 
 cost that record its key for nothing. The claim set is the spine's after the
 label merge and **grows as each group is admitted**, so the rule reads the same
 whether the record already answering is a spine row or an earlier addition.
-The consequences, measured 2026-09-29:
+The consequences:
 
 | Outcome | Groups | What it is |
 |---|---|---|
-| `admitted:hd_link_gap` | 54,813 | IV/25 star, lowest admitted HD < 100,000 — AT-HYG's link defect |
-| `admitted:hd_omitted` | 5,063 | IV/25 star, HD ≥ 100,000 |
-| `admitted:hip_omitted` | 425 | I/239 HIP with no IV/25 star |
-| `admitted:cns5_census` | 3,352 | CNS5 `GJ 1xxxx` row |
-| `component:<anchor>` | 465 | every designation it arrived with is another record's. 460 are the second Tycho-2 entry of a resolved pair whose HD (and, through Tycho-2's `hip`, HIP) a spine record carries; 5 are the second of a pair neither component of which is on the spine. Not a row; ledgered onto the record it resolves to. Five left the class when the curated HD corrections freed the number their anchor was wrongly displaying ([Curated overrides](../../classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them)) |
-| source left empty, on a spine record | 133 | Gaia fitted one source where Tycho-2 resolved two stars |
-| source left empty, gate refused | 170 | the derivation reached candidates and both gates refused every one |
+| `admitted:hd_link_gap` | <!-- count:membership-manifest/membership.admit.hd-link-gap.crosswalk-gated -->52,473<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hd-link-gap.simbad-corroborated -->2,180<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hd-link-gap.none -->168<!-- /count --> unbound | IV/25 star, lowest admitted HD < 100,000 — AT-HYG's link defect |
+| `admitted:hd_omitted` | <!-- count:membership-manifest/membership.admit.hd-omitted.crosswalk-gated -->2,879<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hd-omitted.simbad-corroborated -->1,635<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hd-omitted.none -->562<!-- /count --> unbound | IV/25 star, HD ≥ 100,000 |
+| `admitted:hip_omitted` | <!-- count:membership-manifest/membership.admit.hip-omitted.crosswalk-gated -->147<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.hip-omitted.simbad-corroborated -->145<!-- /count --> by SIMBAD + <!-- count:membership-manifest/membership.admit.hip-omitted.position-named -->4<!-- /count --> by position + <!-- count:membership-manifest/membership.admit.hip-omitted.none -->129<!-- /count --> unbound | I/239 HIP with no IV/25 star |
+| `admitted:cns5_census` | <!-- count:membership-manifest/membership.admit.cns5-census.crosswalk-gated -->2,842<!-- /count --> by cross-walk + <!-- count:membership-manifest/membership.admit.cns5-census.none -->515<!-- /count --> unbound | a CNS5 row whose GJ no spine record holds: the `GJ 1xxxx` numbers, and one freed by leaving another star's record ([Settling an unlinked cell](../merge-derivation/README.md#settling-an-unlinked-cell)) |
+| `component:<anchor>` | <!-- count:membership-manifest/membership.component -->337<!-- /count --> | every designation it arrived with is another record's. Of the 465 on 2026-09-29, 460 were the second Tycho-2 entry of a resolved pair whose HD (and, through Tycho-2's `hip`, HIP) a spine record carries, and 5 the second of a pair neither component of which is on the spine. Not a row; ledgered onto the record it resolves to. Five left the class when the curated HD corrections freed the number their anchor was wrongly displaying ([Curated overrides](../../classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them)) |
+| source left empty, on a spine record | <!-- count:membership-manifest/membership.addition-binding.on-spine -->27<!-- /count --> | Gaia fitted one source where Tycho-2 resolved two stars |
+| source left empty, gate refused | <!-- count:membership-manifest/membership.addition-binding.refused -->146<!-- /count --> | the derivation reached candidates and both gates refused every one |
 
 The audit's headline cohort sizes (60,344 / 566 / 3,362) are pre-grouping and
 pre-admission; the table above is what the manifest carries.

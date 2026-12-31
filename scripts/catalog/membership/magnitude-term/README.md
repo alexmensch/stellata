@@ -104,8 +104,8 @@ run's derivation moved.
 and loses precision silently as a float64, so a numeric key merges distinct
 sources without erroring.
 
-Measured 2026-12-30, the union holds 375,415 bound source_ids, 331,749 of them
-in the kept set, so 598,180 rows are the term's own and the union is 973,595
+Measured 2026-12-30, the union holds 375,420 bound source_ids, 331,749 of them
+in the kept set, so 598,180 rows are the term's own and the union is 973,600
 source_ids; the count snapshot holds the term's rows as its
 `admit.magnitude.*` codes. The record total that implies, once promotion and parking
 apply: [The record total the floor implies](#the-record-total-the-floor-implies--measured), below.
@@ -145,13 +145,13 @@ the committed build (`recordCount` in `../../build-catalog-expected.json`):
 | term | projected | measured | now |
 |---|---|---|---|
 | `V <= 11` source_ids from the pull | 929,929 | 929,929 | <!-- count:membership-manifest/magnitudeTerm.kept -->929,929<!-- /count --> |
-| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,415 |
+| distinct `gaia_source_id` in the manifest | 370,994 | 370,994 | 375,420 |
 | in both | 327,701 | 327,701 | 331,749 |
-| source_id union | 973,222 | 973,222 | 973,595 |
+| source_id union | 973,222 | 973,222 | 973,600 |
 | manifest rows carrying no `gaia_source_id` | + 5,938 | + 5,938 | + 1,515 |
 | companions promoted to their own record | + 16,226 | **+ 14,656** | + <!-- count:build-catalog/promotion.minted.keyed -->4,205<!-- /count --> keyed + <!-- count:build-catalog/promotion.minted.synthetic -->11,672<!-- /count --> synthetic |
 | rows parked, so never a record | − 10,429 | **− 10,748** | − (<!-- count:build-catalog/placement.park.no-parallax-published -->7,085<!-- /count --> + <!-- count:build-catalog/placement.park.refused-no-defensible-parallax -->2,226<!-- /count --> + <!-- count:build-catalog/placement.park.no-v-magnitude -->637<!-- /count --> + <!-- count:build-catalog/placement.park.no-position -->0<!-- /count -->) |
-| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,861<!-- /count -->** |
+| **records** | ~984,957 | **983,068** | **<!-- count:build-catalog/recordCount -->980,866<!-- /count -->** |
 
 The manifest side reproduced exactly: `build:membership` at the floor wrote
 979,160 rows and every primaries-side count held. Both build-side terms
@@ -191,7 +191,7 @@ structure. At the floor the same bins read 113,478 · 298,221 · 482,489, rising
 to the floor with no turnover. The additions land where the 2026-09-14 working
 predicted, 250 pc – 2.5 kpc concentrated toward the plane.
 
-**43,666 of the manifest's bindings sit outside the kept set** — stars fainter
+**43,671 of the manifest's bindings sit outside the kept set** — stars fainter
 than the floor that the classic-ID term keeps deliberately (Proxima, `V ≈
 11.1`), plus the pull rows no transform served that a designation reaches
 anyway. The floor bounds the magnitude term, never the catalogue.

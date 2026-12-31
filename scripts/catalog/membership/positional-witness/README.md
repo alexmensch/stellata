@@ -100,9 +100,10 @@ motion rather than position. Over the 130 unlinked GJ cells of the corrected
 spine — each spine GJ against its row's own TYC — the separations run
 continuously to 13.5″ and then jump to 20.7″, and 15″ sits in that gap,
 above every known match: **100 match, 29 none**, and one GJ has no V/70A
-astrometry. The `none` ones from 20.7″ to about 50″ are not known either way
-and go to review with their separations; beyond them the separations run
-past 600″. `positional-witness-spread.test.ts` rebuilds that population
+astrometry. The `none` ones run from 20.7″ to past 600″, and the
+separation does not say whose star the number is: V/70A's own motion and
+brightness put it on the record for four of them, at 20.7″, 35″, 37″ and 77″
+([Disposing an unlinked cell](../merge-derivation/README.md#disposing-an-unlinked-cell)). `positional-witness-spread.test.ts` rebuilds that population
 and pins all of it.
 
 The merge derivation runs the witness on every unlinked GJ the record still

@@ -104,7 +104,11 @@ so the candidates cannot be read off the manifest column — the column is the
 outcome — nor off its identifier cells, since which addition items admission
 turns into rows is an output of the build this request feeds.
 `additionItemCells` reads them off the primaries and the corrected spine
-instead, the same enumeration `decideMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
+instead, before any label edit. `decideMembership` enumerates them again
+without the GJs that left their record
+([Settling an unlinked cell](../membership/merge-derivation/README.md#settling-an-unlinked-cell)),
+which adds the CNS5 stars those free; their sources are requested because the
+spine row still printing the GJ proposes CNS5's source for it. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.
