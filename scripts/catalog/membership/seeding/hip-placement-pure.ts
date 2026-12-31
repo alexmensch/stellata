@@ -1,0 +1,49 @@
+// Which Tycho-2 entry each I/239 HIP sits on, from the primaries alone. See README.md#placing-a-hip.
+
+import type { PairDisposition } from '../pair-review-dispositions-pure';
+import { pairOwner, type PairLinks, type PairQueued, type PairWitness } from '../merge-derivation/pair-rule/pair-rule-pure';
+
+export type HipPlacement =
+  | { readonly kind: 'sole'; readonly entry: string }
+  | { readonly kind: 'witnessed'; readonly entry: string; readonly witness: PairWitness }
+  | { readonly kind: 'disposed'; readonly entry: string; readonly disposition: PairDisposition }
+  /** One HIP on two or more entries, and nothing names which: the HIP seeds a record on no entry. */
+  | { readonly kind: 'queued'; readonly entries: readonly string[]; readonly queued: PairQueued }
+  | { readonly kind: 'no-entry' };
+
+export const entryOf = (p: HipPlacement): string | null => ('entry' in p ? p.entry : null);
+
+function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | undefined): HipPlacement {
+  const entries = m.hipEntries.get(hip) ?? [];
+  if (disposition !== undefined) {
+    if ([...disposition.entries].sort().join('|') !== entries.join('|')) {
+      throw new Error(`pair-review disposition for HIP ${hip} restates ${disposition.entries.join('|')}, but the pair is ${entries.join('|')}: review it again`);
+    }
+    return { kind: 'disposed', entry: disposition.keepEntry, disposition };
+  }
+  if (entries.length === 0) return { kind: 'no-entry' };
+  if (entries.length === 1) return { kind: 'sole', entry: entries[0] };
+  const verdict = pairOwner(hip, entries, m);
+  return 'owner' in verdict
+    ? { kind: 'witnessed', entry: verdict.owner, witness: verdict.witness }
+    : { kind: 'queued', entries, queued: verdict };
+}
+
+export function placeHips(
+  hips: Iterable<number>, m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>,
+): Map<number, HipPlacement> {
+  const placed = new Map<number, HipPlacement>();
+  const holder = new Map<string, number>();
+  for (const hip of hips) {
+    const placement = placeHip(hip, m, dispositions.get(hip));
+    placed.set(hip, placement);
+    const entry = entryOf(placement);
+    if (entry === null) continue;
+    const other = holder.get(entry);
+    if (other !== undefined) throw new Error(`seeding: HIP ${other} and HIP ${hip} both sit on Tycho-2 entry ${entry}`);
+    holder.set(entry, hip);
+  }
+  const unread = [...dispositions.keys()].filter((hip) => !placed.has(hip));
+  if (unread.length > 0) throw new Error(`pair-review dispositions name HIPs I/239 does not list: ${unread.join(', ')}`);
+  return placed;
+}

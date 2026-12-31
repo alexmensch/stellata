@@ -18,7 +18,6 @@ import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { artifactRows } from '../../util/sources/source';
 import { TYCHO2 } from '../tycho2-source';
 import { loadStoredEdges } from '../../sid/stored-edges';
-import { pairRuleTycs } from '../membership/merge-derivation/pair-rule/pair-rule-pure';
 import {
   addKeyed, glAliasesFromEdges,
   type BindingTables, type PrimaryTables, type WgsnKeys,
@@ -61,11 +60,12 @@ export async function loadBindingTables(keepTycs: ReadonlySet<string>): Promise<
 }
 
 /** `keepTycs` narrows the 2.5 M-row TYC cross-walk to the Tycho ids the caller
- *  will look up — IV/25's, the caller's, and every entry the pair rule weighs. */
+ *  will look up — IV/25's, every entry Tycho-2 names a HIP on, and the caller's. */
 export async function loadPrimaryTables(keepTycs: Iterable<string>): Promise<PrimaryTables> {
   const iv25 = TYC2_HD.read();
   const tycho2 = TYCHO2.read();
-  const keep = new Set<string>(pairRuleTycs(iv25.map((r) => r.tyc), tycho2));
+  const keep = new Set<string>(iv25.map((r) => r.tyc));
+  for (const [tyc, { hip }] of tycho2) if (hip !== null) keep.add(tyc);
   for (const tyc of keepTycs) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();

@@ -161,6 +161,8 @@ scripts/catalog/membership/
   positional-witness/             Whether a V/70A or Hipparcos position
                                   names one of a set of Tycho-2 entries,
                                   and the measured tolerances. Own README.
+  seeding/                        Each roster record's entry, HIP, HD, HR and
+                                  GJ from the primaries' own links. Own README.
   spine-corrections/              The curated corrections to AT-HYG's merge
                                   decisions, and the spine they leave. Own
                                   README.
