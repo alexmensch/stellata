@@ -16,12 +16,12 @@ const DISPOSED_FROM = ['tyc', 'hip'] as const;
 const CELL_DISPOSITION_BASES = ['issuer_record', 'undecided'] as const;
 export type CellDispositionBasis = (typeof CELL_DISPOSITION_BASES)[number];
 /** What can settle an unlinked cell. Meanings: README.md#disposing-an-unlinked-cell. */
-export const UNLINKED_BASES_BY_CELL = {
+const UNLINKED_BASES_BY_CELL = {
   hip: ['blend'],
   gl: ['issuer_record', 'other_star'],
 } as const;
 export type UnlinkedDisposedCell = keyof typeof UNLINKED_BASES_BY_CELL;
-const UNLINKED_DISPOSED_CELLS = ['hip', 'gl'] as const satisfies readonly UnlinkedDisposedCell[];
+const UNLINKED_DISPOSED_CELLS = Object.keys(UNLINKED_BASES_BY_CELL) as UnlinkedDisposedCell[];
 export const isUnlinkedDisposedCell = (cell: string): cell is UnlinkedDisposedCell => (UNLINKED_DISPOSED_CELLS as readonly string[]).includes(cell);
 
 interface Disposed {
