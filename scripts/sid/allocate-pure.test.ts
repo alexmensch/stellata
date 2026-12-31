@@ -108,8 +108,8 @@ describe('allocate: resolution and minting', () => {
     expect(a.outcomes).toEqual([{ kind: 'resolved', sid: 1, via: 'gaia_dr3:594599568167552' }]);
   });
 
-  // A HIP-less record whose overlay cell holds a LOWER second HD than the one it
-  // displays: the alternative sorts ahead of the stored key, so recomputing the
+  // A HIP-less record whose overlay cell holds a LOWER second HD than its
+  // `hd` cell: the alternative sorts ahead of the stored key, so recomputing the
   // key would re-key it; reading the ledger keeps the sid.
   it('a lower alternative HD joins the class without moving the stored key', () => {
     const designations = starDesignations({
