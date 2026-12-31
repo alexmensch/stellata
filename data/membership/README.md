@@ -46,7 +46,7 @@ simbad_sourced_distances.tsv
                          record (build-catalog/distSimbadPlx counts them); a
                          row carrying neither cell addresses no record
                          (`stellata-hooj.15`).
-binding-review.tsv       Regular git. The 359 spine rows and addition
+binding-review.tsv       Regular git. The spine rows and addition
                          groups the derivation cannot settle alone or a
                          review already settled — contested · collision ·
                          unconfirmed · disposed — with every source's
@@ -73,11 +73,11 @@ binding-review-dispositions.tsv
                          (tycho2_position · v70a_astrometry ·
                          simbad_dr2_object · gaia_photometry · pair_component
                          · shared_source) and the
-                         measured evidence. 55 rows:
-                         9 take the derived id, 4 ship none (44 Boo,
-                         GJ 3775, GJ 3981, psi Vel), 42 another — 31 of those an id
-                         only the cited basis stands behind
-                         (membership.disposition.asserted). A kept value rides the manifest
+                         measured evidence. It takes the derived id,
+                         ships none (44 Boo, GJ 3775, GJ 3981, psi Vel) or
+                         names another, most of those an id only the cited
+                         basis stands behind; counts are the
+                         `membership.disposition.*` codes. A kept value rides the manifest
                          as binding=reviewed.
 flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every SIMBAD
                          `* NN Con` number the Flamsteed rule refuses on a
@@ -141,14 +141,14 @@ reviewer an oid instead of the rows. Any further small file here needs one too.
 
 ## Inputs
 
-The frozen inherited spine (`../athyg/inherited-spine.tsv`, as the record of
-AT-HYG's merge decisions, its `gaia_source_id` column read only as the diff
-surface for the derived binding), the primaries the audit reads
+The frozen inherited spine (`../athyg/inherited-spine.tsv`, for
+[what the seeding still reads](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine)
+and as the parity baseline), the primaries the audit reads
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
-`../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the pair
-rule's SIMBAD check, `../simbad/simbad_idents.tsv` for the Flamsteed
-attestation and the `hd_other_hip` drop, the `gl:` bridges of
+`../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
+a seed, `../simbad/simbad_idents.tsv` for the Flamsteed
+attestation, the `gl:` bridges of
 `../sid/sameas-overrides.tsv`, the binding gates' evidence
 (`../gaia/gaia_dr3_astrometry.tsv` for G,
 `../hipparcos/hip_main_vmag.tsv` for printed V,
