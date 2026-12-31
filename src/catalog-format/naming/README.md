@@ -101,5 +101,5 @@ A record that answers to several HD or HR numbers shows the lowest of each
 numbers, `designationSetOf` for the label and `buildSearchIndex` for
 `search-index.json`'s `hd` / `hr`, so the wire already carries the choice and
 the runtime makes none. The manifest's `hd` cell is the label merge's pick, not
-the shown number: they differ on 5 records (HD 281098 shows as HD 35908), and
-SID allocation and the authority joins read the cells.
+the shown number (the row whose cell is HD 281098 shows as HD 35908); SID
+allocation and the authority joins read the cells.
