@@ -56,8 +56,10 @@ constellation those cells carry reaches the build through the separate
 designation-keyed route ([The designation constellation](../designation-constellation/README.md#the-designation-constellation)).
 
 Record fields are single-valued while overlay cells are not, so where the
-overlay asserts several values the field takes ONE for display and the rest go
-to the record's alias list — `hdAlt` / `hrAlt`, queued as `extra-alias`. The
+overlay asserts several values the field takes ONE and the rest go
+to the record's alias list — `hdAlt` / `hrAlt`, queued as `extra-alias`.
+Which of them displays is the composer's rule
+([Several numbers, one shown](/src/catalog-format/naming/README.md#several-numbers-one-shown)). The
 record answers to every one of them: they become extra keys on the search
 index's `hdMap` / `hrMap` ([Star search](/src/client/typeahead/README.md#star-search)) and
 extra `hd:` / `hr:` designations in its same-as class ([§ 4.1](/docs/sid.md#41-same-as-equivalence-graph)).

@@ -27,6 +27,8 @@ function star(over: Partial<DisplayNameSource> = {}): DisplayNameSource {
     hip: null,
     hd: null,
     hr: null,
+    hdAlt: [],
+    hrAlt: [],
     gl: null,
     conIndex: NO_CONSTELLATION_INDEX,
     desigCon: NO_DESIGNATION_CON,
@@ -71,6 +73,12 @@ describe('assignDisplayNames', () => {
     expect(out.displayNames).toEqual(['Sirius', null, null]);
     expect(out.records.map(({ name }) => (name.kind === 'unlabelled' ? null : name.tier))).toEqual(['iau', 'bayer', 'catalogue']);
     expect(labelOf(out, 1)).toBe('θ¹ Ori');
+  });
+
+  it('labels a record with several HD or HR numbers by the lowest', () => {
+    const stars = [star({ hd: 281098, hdAlt: [35908] }), star({ hr: 7002, hrAlt: [7001] })];
+    const out = assignDisplayNames(enterPhase('sorted', stars), noComponents, CONSTELLATIONS, new Map(), allocatedSids([1, 2]));
+    expect([labelOf(out, 0), labelOf(out, 1)]).toEqual(['HD 35908', 'HR 7001']);
   });
 
   it('renders a designation against dc, never the positional constellation', () => {

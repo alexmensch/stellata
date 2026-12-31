@@ -10,6 +10,7 @@ import {
   ownDesignation,
   resolveDisplayNames,
   superscript,
+  withPreferredNumbers,
   type DesignationSet,
   type DisplayNameInput,
 } from './star-naming-pure';
@@ -18,6 +19,20 @@ const label = (
   inputs: readonly DisplayNameInput<string>[],
   key: string,
 ): string | undefined => resolveDisplayNames(inputs).get(key)?.label;
+
+describe('withPreferredNumbers', () => {
+  it('shows the lowest HD and the lowest HR, the rest ascending', () => {
+    expect(withPreferredNumbers({ hip: 1, hd: 300, hdAlt: [200, 100], hr: 7002, hrAlt: [7001] }))
+      .toEqual({ hip: 1, hd: 100, hdAlt: [200, 300], hr: 7001, hrAlt: [7002] });
+    expect(withPreferredNumbers({ hd: 100, hdAlt: [200], hr: null, hrAlt: [] }))
+      .toEqual({ hd: 100, hdAlt: [200], hr: null, hrAlt: [] });
+  });
+
+  it('hands back a record with at most one of each unchanged', () => {
+    const one = { hd: 300, hdAlt: [], hr: null, hrAlt: [] };
+    expect(withPreferredNumbers(one)).toBe(one);
+  });
+});
 
 describe('rendering', () => {
   it('renders a Bayer designation from the glyph and its index', () => {

@@ -94,3 +94,12 @@ displaying a designation carries no name-table entry, and
 `/scripts/catalog/catalog-lookup.ts`'s `name:` record refs resolve through the composer
 for exactly that reason.
 
+## Several numbers, one shown
+
+A record that answers to several HD or HR numbers shows the lowest of each
+(`withPreferredNumbers`). The build applies it at its two reads of a record's
+numbers, `designationSetOf` for the label and `buildSearchIndex` for
+`search-index.json`'s `hd` / `hr`, so the wire already carries the choice and
+the runtime makes none. The manifest's `hd` cell is the label merge's pick, not
+the shown number: they differ on 5 records (HD 281098 shows as HD 35908), and
+SID allocation and the authority joins read the cells.

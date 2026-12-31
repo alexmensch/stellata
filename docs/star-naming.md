@@ -163,6 +163,7 @@ Display resolution order, first hit wins:
    since an ambiguous HD reaches two records where a HIP reaches one.
    Reversing it is still open as a deliberate change — measured, not
    accidental.
+   Of several HD or HR numbers the lowest displays ([§ 10](#10-the-catalogue-boundary)).
 9. **Gaia DR3, then `SID #<n>`** — the runtime's last resort
    (`resolveStarName`), not the composer's: neither is a designation a
    catalogue published, neither reaches the search index, and composing

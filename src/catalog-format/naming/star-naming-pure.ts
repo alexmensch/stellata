@@ -8,6 +8,7 @@ import {
   type SearchEntry,
 } from '../record/catalog-pure';
 import { GREEK_GLYPHS } from './greek-forms';
+import { ascending } from '../../astro-core/order-pure';
 
 // The ladder stops at the catalogue tier. Its Gaia tail and the `SID #<n>`
 // last resort below it are the runtime's `resolveStarName`
@@ -85,6 +86,26 @@ export interface DesignationSet {
    *  designation is NAMED for. Absent leaves those tiers unrenderable and
    *  the ladder falls through. */
   dc?: string;
+}
+
+export interface CatalogueNumbers {
+  hd: number | null;
+  hr: number | null;
+  hdAlt: readonly number[];
+  hrAlt: readonly number[];
+}
+
+function lowestFirst(shown: number | null, others: readonly number[]): [number | null, readonly number[]] {
+  if (others.length === 0) return [shown, others];
+  const [lowest, ...rest] = [...(shown === null ? [] : [shown]), ...others].sort(ascending);
+  return [lowest, rest];
+}
+
+export function withPreferredNumbers<T extends CatalogueNumbers>(star: T): T {
+  if (star.hdAlt.length === 0 && star.hrAlt.length === 0) return star;
+  const [hd, hdAlt] = lowestFirst(star.hd, star.hdAlt);
+  const [hr, hrAlt] = lowestFirst(star.hr, star.hrAlt);
+  return { ...star, hd, hdAlt, hr, hrAlt };
 }
 
 const SUPERSCRIPT_DIGITS = ['⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹'];
