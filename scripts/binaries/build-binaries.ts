@@ -75,7 +75,7 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   for (const line of stage2Report(resolved)) log(line);
   const astrometry = attachStage3(resolved, reference);
   for (const line of stage3Report(reference, astrometry)) log(line);
-  const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values);
+  const light = loadComponentLight(lightKeys(astrometry.pairs, reference.simbadWdsXids.values(), reference.indices), reference.indices.values, reference.typedWdsSources);
   const indices: LitIndices = { ...reference.indices, light };
   const masses = pairMasses(astrometry.pairs, indices);
   const bailerJones = BAILER_JONES.read();

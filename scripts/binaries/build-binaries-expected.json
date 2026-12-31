@@ -93,16 +93,16 @@
       "spect_simbad": 11298,
       "spect_msc": 4012,
       "spect_curated_hip": 0,
-      "spect_simbad_source": 2410,
-      "spect_simbad_source_shared": 1990,
+      "spect_simbad_source": 2420,
+      "spect_simbad_source_shared": 1991,
       "spect_simbad_hip": 985,
       "spect_simbad_gj": 1,
       "spect_simbad_gj_shared": 1,
       "spect_simbad_tyc": 327,
       "spect_simbad_tyc_shared": 3,
-      "spect_gspspec": 11169,
+      "spect_gspspec": 11162,
       "spect_gspspec_shared": 128,
-      "spect_none": 18061
+      "spect_none": 18057
     },
     "component-binding": {
       "component-binding.gaia.own": 33948,
@@ -124,7 +124,7 @@
       "system-placement.unplaced.primary-unmeasured": 342,
       "system-placement.unplaced.nothing-measured": 4004,
       "system-placement.left-out": 1786,
-      "system-placement.unconfirmed": 15864
+      "system-placement.unconfirmed": 15865
     },
     "pairs": {
       "pairs.duplicate-row": 1,
@@ -133,12 +133,12 @@
       "pairs.blank-enumerated": 1,
       "pairs.optical.fitting-orbit-kept": 4421,
       "pairs.optical.wide-binary-kept": 2316,
-      "pairs.optical.motion-kept": 2355,
+      "pairs.optical.motion-kept": 2354,
       "pairs.optical.wds-flag-kept": 3875,
       "pairs.optical.gaia-pair-kept": 2297,
       "pairs.optical.mixed-parallax-kept": 204,
       "pairs.optical.moved-apart-kept": 18,
-      "pairs.optical.magnitude-kept": 13407,
+      "pairs.optical.magnitude-kept": 13408,
       "pairs.rejected.curated": 1,
       "pairs.rejected.parallax-gap": 3227,
       "pairs.rejected.motion": 1111,

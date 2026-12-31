@@ -10,7 +10,7 @@ import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { MSC_ORBITS } from './msc-source';
 import { FIXTURE } from './load-fixture';
 import { applyMscVelocityCorrections, parseMscOrbits, parseMscSystems, parseMscVelocityCorrections } from './msc-pure';
-import { joinSimbadWdsSpectra, parseSimbadWdsXids, parseSptypeByOid } from './simbad-pure';
+import { joinSimbadWdsSpectra, parseSimbadWdsXids, parseSptypeByOid, typedWdsSources } from './simbad-pure';
 
 const tsv = (text: string) => columnTable(FIXTURE, text);
 
@@ -149,6 +149,10 @@ describe('SIMBAD WDS cross-IDs and spectra', () => {
     expect(joinSimbadWdsSpectra(spByOid, xids)).toEqual(new Map([
       [componentKey('04153-0739', 'A'), 'K0V'],
       [componentKey('04153-0739', 'B'), 'DA2.9'],
+    ]));
+    expect(typedWdsSources(spByOid, xids.values())).toEqual(new Map([
+      ['3195919528989223040', { simbadOid: 702026, spType: 'K0V' }],
+      ['3195919254111315712', { simbadOid: 701944, spType: 'DA2.9' }],
     ]));
   });
 });
