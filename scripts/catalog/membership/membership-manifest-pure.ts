@@ -7,8 +7,9 @@ import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
 import type { SpineRow } from '../spine/inherited-spine-pure';
-import { indexPrimaries, spineKeys, type PrimaryTables } from '../spine/primaries-audit-pure';
+import { indexPrimaries, type PrimaryTables } from '../spine/primaries-audit-pure';
 import { admitAdditions } from './additions/admission-pure';
+import { heldKeys } from './additions/addition-items-pure';
 import type { BindingEvidence } from './binding/binding-gate-pure';
 import { ownCandidates, queuedIdentities, rowDeriver } from './binding/binding-outcomes-pure';
 import type { PositionEvidence } from './binding/binding-derivation-pure';
@@ -21,7 +22,6 @@ import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
 import { spineRoster } from './seeding/spine-roster-pure';
 import { spineDiffs } from './spine-comparison/spine-comparison-pure';
 import { foldOutcomes } from './spine-comparison/fold-check-pure';
-import { lookupGliese } from '../gliese-parse-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../simbad/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
@@ -128,7 +128,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   const recordOfLine = new Map(seeded.map(({ line }, i) => [line, spine.rows[i]]));
   const folded = foldOutcomes(folds, input.spine, recordOfLine, keys.spine);
   const additions = admitAdditions({
-    tables, idx, spineKeys: spineKeys(kept.map((row) => (lookupGliese(tables.gliese, row.gl) === null ? { ...row, gl: '' } : row))), spineRecords: spine.records, derive, keys,
+    tables, idx, spineKeys: heldKeys(kept, tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
   const compared = [...recordOfLine].flatMap(([line, record]) => spineDiffs(input.spine[line], record)

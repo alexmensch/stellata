@@ -19,8 +19,9 @@ scripts/catalog/membership/additions/
                            build:astrometry-request enumerates them without
                            reaching the manifest's declaration
                            (../../../util/sources/README.md#reached-means-read).
-                           Unit-tested in ../membership-manifest-pure.test.ts,
-                           over that suite's primaries fixture.
+    (+ test)               Also unit-tested in
+                           ../membership-manifest-pure.test.ts, over that
+                           suite's primaries fixture.
   admission-pure.ts        admitAdditions: the claim set seeded from the
                            spine side, the grouping, each group's
                            derivation, the admission order and the
@@ -85,6 +86,15 @@ and matching the bare number as well ledgers 21 CNS5 component stars away as
 components of their own primaries. Whether the system is represented at all is
 the cohort filter's question, and `spineKeys` answers it against the bare
 number there.
+
+### A number only CNS5 issues is not held
+
+The cohort filter matches a GJ on its bare number, so a record holding
+`GJ 9681A` would mark the whole system held and CNS5's `GJ 9681B` would never be
+enumerated. `heldKeys` therefore leaves out a record's GJ that V/70A does not
+print: CNS5's row for it is enumerated and grouped back onto that record as a
+component, and the system's other CNS5 stars are admitted. Seven stars rest on it
+(GJ 871.1B, 2060C, 2123C, 9118B, 9316C, 9476B, 9681B).
 
 <!-- count:membership-manifest/membership.addition.blocked-designation -->2<!-- /count --> admitted rows ship without a designation their primaries publish
 (`addition.blocked-designation`): TYC 8188-4142-1 on HIP 50798 without

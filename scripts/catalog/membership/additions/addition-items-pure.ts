@@ -1,9 +1,12 @@
 // The additions' items and their binding cells. See README.md.
 
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
+import { lookupGliese, type GlieseIndex } from '../../gliese-parse-pure';
+import type { SpineRow } from '../../spine/inherited-spine-pure';
 import type { BindingCells } from '../binding/binding-derivation-pure';
 import {
   findAdditions,
+  spineKeys,
   type HdAddition,
   type HipAddition,
   type PrimaryIndex,
@@ -38,6 +41,11 @@ export function additionCells(items: readonly AdditionCohorts[]): BindingCells {
     hip: hip === null ? '' : String(hip.hip),
     gl: cns5Gl(soleItem(items, 'cns5')) ?? '',
   };
+}
+
+/** What the enumeration counts as held, less each GJ only CNS5 issues. See README.md#a-number-only-cns5-issues-is-not-held. */
+export function heldKeys(records: Iterable<Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'>>, gliese: GlieseIndex): SpineKeys {
+  return spineKeys([...records].map((r) => (lookupGliese(gliese, r.gl) === null ? { ...r, gl: '' } : r)));
 }
 
 export function additionCohortItems(
