@@ -18,7 +18,7 @@ import { addKeyed, type PrimaryIndex, type PrimaryTables } from '../spine/primar
 import type { SpineSettlement } from './binding/spine-settle-pure';
 import { attestedLabels, routedRow } from './label-attestation/label-attestation-pure';
 import type { KeyedOutcome } from './membership-lineage-pure';
-import { applyLabelEdits, type LabelEdit } from './merge-derivation/merge-derivation-pure';
+import { applyLabelEdits, type LabelEdit } from './merge-derivation/label-edits-pure';
 import { labelledManifestRecord, type ManifestRecord } from './membership-manifest-tsv';
 
 export interface SpineSide {

@@ -9,7 +9,6 @@ import { canonicalCompLetter, componentKey, wdsRootOf } from './component-tokens
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
 import { buildManifestIndex } from './load/manifest-stars-pure';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
-import { readBindableSources } from '../refresh/wide-binaries/bindable-sources';
 import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
@@ -112,7 +111,6 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     expect(Object.isFrozen(c)).toBe(true);
     expect(Object.isFrozen(c.pairs)).toBe(true);
     expect(Object.isFrozen(c.pairs[0])).toBe(true);
-    expect(Object.isFrozen(c.athyg)).toBe(true);
     expect(Object.isFrozen(c.indices)).toBe(true);
   });
 
@@ -127,8 +125,6 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
     const weighed = [...astrometryRequestIds(r, c.indices)];
     expect(weighed.filter((id) => !requested.has(id))).toEqual([]);
-    const { bindable } = await readBindableSources();
-    expect(weighed.filter((id) => !bindable.has(id)), 'the wide-binaries pull keeps pairs of these').toEqual([]);
   });
 
   // see /scripts/catalog/membership/binding/README.md#the-star-a-hips-position-names
@@ -367,7 +363,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const catalogue = { stars, grid: buildStarGrid(stars), magnitudeShare: catalogueMagnitudes(stars) };
     const { bands, foundAt } = calibration(r.pairs, c.indices, catalogue);
     expect(bands.map(({ chance, matched, wrong }) => [...chance, matched, wrong])).toEqual([
-      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 40, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
+      [0, 0.001, 4391, 16], [0.001, 0.01, 113, 1], [0.01, 0.03, 41, 6], [0.03, 0.1, 20, 5], [0.1, 0.3, 17, 4], [0.3, 1, 26, 13],
     ]);
     expect([0.03, CHANCE_MAX, 0.001].map((limit) => Number((100 * foundAt(limit)).toFixed(1)))).toEqual([98.4, 97.6, 95.2]);
     expect(turnedMatches(r.pairs, c.indices, catalogue, 10, [CHANCE_MAX])).toEqual([

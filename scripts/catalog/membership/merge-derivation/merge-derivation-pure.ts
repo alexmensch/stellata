@@ -7,14 +7,19 @@ import { bareGjKey, type PrimaryTables } from '../../spine/primaries-audit-pure'
 import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import type { GlieseRow, V70aAstrometry } from '../../gliese-parse-pure';
 import type { Tycho2Row } from '../../tycho2-parse';
+import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
 import { witnessV70a, type WitnessSeparation } from '../positional-witness/positional-witness-pure';
-import { aliasValues, confirmsLabel, formatGlieseDisplay, overrideKey, withAliasValues, type LabelOverrides } from '../../classic-ids/label-merge/label-merge-pure';
+import { confirmsLabel, formatGlieseDisplay, overrideKey, type LabelOverrides } from '../../classic-ids/label-merge/label-merge-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
 import {
   closePairHdVerdict, type ClosePairVerdict, type ClosePairWitnesses,
 } from '../../simbad/close-pair-hd-pure';
 import { cns5Gl } from '../additions/addition-items-pure';
-import { DISPOSED_CELLS, type CellDispositionBasis, type CellDispositions, type DisposedCell, type DisposedRef } from './cell-dispositions-pure';
+import {
+  DISPOSED_CELLS, isUnlinkedDisposedCell, type CellDispositionBasis, type CellDispositions, type DisposedCell, type DisposedRef,
+  type UnlinkedDisposedCell, type UnlinkedDisposition,
+} from './cell-dispositions-pure';
+import { answersTo, carrying, type LabelEdit } from './label-edits-pure';
 import { pairVerdict, type PairDecision, type PairDivergence, type PairLinks } from './pair-rule/pair-rule-pure';
 
 /** The cells a spine row can leave empty that a primary's link fills. */
@@ -118,9 +123,18 @@ export const UNLINKED_SETTLEMENTS_BY_CELL = {
 } as const satisfies Record<KeyCell, readonly string[]>;
 export type UnlinkedSettlement<C extends KeyCell = KeyCell> = (typeof UNLINKED_SETTLEMENTS_BY_CELL)[C][number];
 type V70aQueueReason = 'v70a-none' | 'no-v70a-astrometry' | 'no-tycho2-entry';
+type UnlinkedQueueReason = DiffersQueueReason | V70aQueueReason;
+/** `onto`: the landing record's Tycho-2 entry, if any. see README.md#settling-an-unlinked-cell */
+export type UnlinkedLeaves = { readonly ships: string } & (
+  | { readonly leaves: 'cns5-other-star' }
+  | { readonly leaves: 'disposed'; readonly onto: string | null });
+/** see README.md#disposing-an-unlinked-cell */
+export type UnlinkedStands = { [C in UnlinkedDisposedCell]: Exclude<Extract<UnlinkedDisposition, { cell: C }>['basis'], 'other_star'> };
 export type UnlinkedVerdict<C extends KeyCell = KeyCell> =
   | { readonly settled: UnlinkedSettlement<C> }
-  | { readonly queued: DiffersQueueReason | V70aQueueReason };
+  | (C extends UnlinkedDisposedCell ? { readonly disposed: UnlinkedStands[C]; readonly ships: string } : never)
+  | (C extends 'gl' ? UnlinkedLeaves : never)
+  | { readonly queued: UnlinkedQueueReason };
 
 type UnlinkedOf<C extends KeyCell> = {
   readonly kind: 'unlinked';
@@ -159,6 +173,7 @@ export type MergeDivergence =
 
 /** One CNS5 row's GJ, in the record's form, and the Gaia source the row carries. */
 export interface Cns5Named { readonly gl: string; readonly sourceId: string | null }
+interface Cns5Star extends Cns5Named { readonly hip: number | null }
 
 /** What the label cells are derived from. */
 export interface LabelLinks {
@@ -169,6 +184,7 @@ export interface LabelLinks {
   v70aByHd: ReadonlyMap<number, readonly string[]>;
   /** CNS5's rows by their own Gaia source, in the record's GJ form. */
   cns5BySource: ReadonlyMap<string, readonly string[]>;
+  cns5ByGj: ReadonlyMap<string, readonly Cns5Star[]>;
 }
 
 export interface MergeLinks extends PairLinks, LabelLinks {
@@ -188,12 +204,30 @@ export function labelLinksFrom(tables: PrimaryTables, { hrHd }: Pick<LinkTables,
   const cns5ByHip = new Map<number, Cns5Named[]>();
   const cns5BySource = new Map<string, string[]>();
   for (const r of tables.cns5) {
-    if (r.hip !== null) pushTo(cns5ByHip, r.hip, { gl: cns5Gl(r)!, sourceId: r.gaiaSourceId });
-    if (r.gaiaSourceId !== null) pushTo(cns5BySource, r.gaiaSourceId, cns5Gl(r)!);
+    const star = cns5Star(r);
+    if (r.hip !== null) pushTo(cns5ByHip, r.hip, star);
+    if (r.gaiaSourceId !== null) pushTo(cns5BySource, r.gaiaSourceId, star.gl);
   }
   const v70aByHd = new Map<number, string[]>();
   for (const r of tables.gliese.byKey.values()) if (r.hd !== null) pushTo(v70aByHd, r.hd, v70aGl(r));
-  return { hdHr: hdToHr(hrHd), cns5ByHip, v70aByHd, cns5BySource };
+  return { hdHr: hdToHr(hrHd), cns5ByHip, v70aByHd, cns5BySource, cns5ByGj: cns5StarsByGj(tables.cns5) };
+}
+
+const cns5Star = (r: Cns5Row): Cns5Star => ({ gl: cns5Gl(r)!, sourceId: r.gaiaSourceId, hip: r.hip });
+
+export function cns5StarsByGj(rows: readonly Cns5Row[]): Map<string, Cns5Star[]> {
+  const out = new Map<string, Cns5Star[]>();
+  for (const star of rows.map(cns5Star)) {
+    const number = gjNumber(star.gl);
+    if (number !== null) pushTo(out, number, star);
+  }
+  return out;
+}
+
+/** A GJ's bare number, its component letter dropped; null for a cell that states none. */
+function gjNumber(gl: string): string | null {
+  const key = normaliseGjKey(gl);
+  return key === null ? null : bareGjKey(key);
 }
 
 export function hdToHr(hrHd: ReadonlyMap<number, number>): Map<number, number> {
@@ -257,11 +291,6 @@ function cns5Naming(
   return row === undefined || others.length > 0 ? null : { gls: [row.gl], by: 'cns5-hip' };
 }
 
-/** The record as it would ship carrying `value` in `cell`. */
-function carrying<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
-  return cell === 'gl' ? { ...record, gl: value } : { ...record, [cell]: Number(value) };
-}
-
 /** see README.md#settling-a-derived-only-cell */
 function derivedOnlyVerdict<C extends DerivedOnlyCell>(
   cell: C, value: string, shipped: HolderCells, m: MergeLinks,
@@ -307,6 +336,11 @@ function disposedDerivedOnly(
 /** The cells of one row's divergences a disposition settled, for `CellDispositions.requireAllUsed`. */
 export function disposedRefs(tyc: string, divergences: readonly MergeDivergence[]): DisposedRef[] {
   return divergences.flatMap((d): DisposedRef[] => {
+    if (d.kind === 'unlinked') {
+      const { verdict } = d;
+      return 'disposed' in verdict || ('leaves' in verdict && verdict.leaves === 'disposed')
+        ? [{ divergence: 'unlinked', tyc: tyc === '' ? null : tyc, cell: d.cell, ships: verdict.ships }] : [];
+    }
     if ((d.kind !== 'differs' && d.kind !== 'derived-only') || !('disposed' in d.verdict)) return [];
     return [d.kind === 'differs'
       ? { divergence: 'differs', tyc, cell: d.link.to, from: d.link.from }
@@ -320,83 +354,22 @@ function isOtherStarsGj(gl: string, shipped: ShippedCells, m: LabelLinks): boole
   return naming !== null && !naming.gls.includes(gl) && (m.cns5ByHip.get(shipped.hip!) ?? []).some((r) => r.gl === gl);
 }
 
-/** One change to one cell of a record: a fill, a move's landing and a renumbering's new value add; a move's departure
- *  and a renumbering's old value remove. */
-export interface LabelEdit {
-  readonly cell: DerivedOnlyCell;
-  readonly change: 'add' | 'remove';
-  readonly value: string;
-}
-
-/** The identifier cells a derived-only edit reads and writes. */
-type LabelCells = Pick<ShippedCells, 'hip' | 'hd' | 'hdAlt' | 'hr' | 'hrAlt' | 'gl'>;
-
-/** see README.md#settling-a-derived-only-cell */
-export function derivedLabelEdits(
-  verdicts: readonly { readonly key: string; readonly divergence: MergeDivergence }[],
-  records: readonly HolderCells[],
-): Map<string, LabelEdit[]> {
-  const shipped = new Map<string, LabelCells>(records.map((r) => [r.originKey, r]));
-  const edits = new Map<string, LabelEdit[]>();
-  const edit = (key: string, e: LabelEdit): void => {
-    const record = shipped.get(key);
-    if (record === undefined) throw new Error(`derived-only: no spine record ${key} to edit`);
-    shipped.set(key, applyLabelEdits(record, [e], key));
-    edits.set(key, [...(edits.get(key) ?? []), e]);
-  };
-  const landedOn = new Map<string, string>();
-  for (const { key, divergence: d } of verdicts) {
-    const moves = d.kind === 'derived-only' && 'from' in d.verdict ? d.verdict.from : null;
-    if (d.kind !== 'renumbered' && (d.kind !== 'derived-only' || (moves === null && !('fills' in d.verdict)))) continue;
-    const { cell, value } = d;
-    const landing = `${cell}:${cell === 'gl' ? normaliseGjKey(value) ?? value : value}`;
-    const other = landedOn.get(landing);
-    if (other !== undefined && other !== key) throw new Error(`derived-only: ${cell} ${value} lands on both ${other} and ${key}`);
-    landedOn.set(landing, key);
-    if (d.kind === 'renumbered') edit(key, { cell, change: 'remove', value: d.ships });
-    edit(key, { cell, change: 'add', value });
-    if (moves !== null) edit(moves, { cell, change: 'remove', value });
-  }
-  return edits;
-}
-
-/** The record with each edit applied in order; throws on an add into a filled cell or a remove of a value it lacks. */
-export function applyLabelEdits<R extends LabelCells>(record: R, edits: readonly LabelEdit[], key: string): R {
-  return edits.reduce((r, { cell, change, value }) => {
-    if (change === 'remove') return without(r, cell, value);
-    if (answersTo(r)[cell].length > 0) throw new Error(`derived-only: ${key} takes ${cell} ${value} into a cell it already fills`);
-    return carrying(r, cell, value);
-  }, record);
-}
-
-/** The record with `value` gone from the cell, its first surviving alias promoted into it. */
-function without<R extends LabelCells>(record: R, cell: DerivedOnlyCell, value: string): R {
-  const kept = answersTo(record)[cell].filter((v) => !confirmsLabel(cell, value, v));
-  if (kept.length === answersTo(record)[cell].length) throw new Error(`derived-only: moving ${cell} ${value} off a record that does not ship it`);
-  if (cell === 'gl' || cell === 'hip') return { ...record, [cell]: null };
-  return withAliasValues(record, cell, kept.map(Number));
-}
-
 /** Every shipped record by each value it answers to, for `MergeLinks.holders`. */
 export function shippedHolders(records: readonly HolderCells[]): MergeLinks['holders'] {
   const byCell: Record<DerivedOnlyCell, Map<string, HolderCells[]>> = {
     hip: new Map(), hd: new Map(), hr: new Map(), gl: new Map(),
   };
-  const glBase = (gl: string): string | null => {
-    const key = normaliseGjKey(gl);
-    return key === null ? null : bareGjKey(key);
-  };
   for (const r of records) {
     const values = answersTo(r);
     for (const cell of ['hip', 'hd', 'hr'] as const) for (const v of values[cell]) pushTo(byCell[cell], v, r);
     for (const gl of values.gl) {
-      const base = glBase(gl);
+      const base = gjNumber(gl);
       if (base !== null) pushTo(byCell.gl, base, r);
     }
   }
   return (cell, value) => {
     if (cell !== 'gl') return byCell[cell].get(value) ?? [];
-    const base = glBase(value);
+    const base = gjNumber(value);
     return (base === null ? [] : byCell.gl.get(base) ?? []).filter((r) => confirmsLabel('gl', value, r.gl!));
   };
 }
@@ -434,16 +407,6 @@ const DIFFERS_VERDICT: { [C in DiffersCell]: (shipped: ShippedCells, m: MergeLin
   hip: () => ({ queued: 'no-rule' }),
 };
 
-/** Every value the record answers to in each label cell: display and aliases. */
-function answersTo(shipped: LabelCells): Record<DiffersCell, readonly string[]> {
-  return {
-    hip: shipped.hip === null ? [] : [String(shipped.hip)],
-    hd: aliasValues(shipped, 'hd').map(String),
-    hr: aliasValues(shipped, 'hr').map(String),
-    gl: shipped.gl === null ? [] : [shipped.gl],
-  };
-}
-
 const NOT_WITNESSED: readonly WitnessSeparation[] = [];
 
 function v70aVerdict(shipped: ShippedCells, m: MergeLinks): Pick<UnlinkedOf<'gl'>, 'verdict' | 'separations'> {
@@ -471,6 +434,30 @@ function relabelledOntoEntry(row: SpineRow, shipped: ShippedCells, m: MergeLinks
 }
 
 /** see README.md#settling-an-unlinked-cell */
+export function isAnotherStarsByCns5(
+  shipped: Pick<ShippedCells, 'hip' | 'gl' | 'gaiaSourceId'>, letters: 'exact' | 'system', m: Pick<LabelLinks, 'cns5ByGj'>,
+): boolean {
+  const gl = shipped.gl;
+  const number = gl === null ? null : gjNumber(gl);
+  if (gl === null || number === null) return false;
+  const rows = (m.cns5ByGj.get(number) ?? []).filter((r) => (
+    letters === 'system' ? confirmsLabel('gl', r.gl, gl) : normaliseGjKey(r.gl) === normaliseGjKey(gl)));
+  const same = (a: string | number | null, b: string | number | null): boolean => a !== null && a === b;
+  const differs = (a: string | number | null, b: string | number | null): boolean => a !== null && b !== null && a !== b;
+  return rows.length > 0 && rows.every((r) => (
+    !same(r.hip, shipped.hip) && !same(r.sourceId, shipped.gaiaSourceId)
+    && (differs(r.hip, shipped.hip) || differs(r.sourceId, shipped.gaiaSourceId))));
+}
+
+/** see README.md#disposing-an-unlinked-cell */
+function unlinkedDisposed(tyc: string, cell: KeyCell, ships: string, m: MergeLinks): UnlinkedVerdict | null {
+  if (!isUnlinkedDisposedCell(cell)) return null;
+  const d = m.cellDispositions.ofUnlinked({ divergence: 'unlinked', tyc: tyc === '' ? null : tyc, cell, ships });
+  if (d === null) return null;
+  return d.basis === 'other_star' ? { leaves: 'disposed', onto: d.onto, ships } : { disposed: d.basis, ships };
+}
+
+/** see README.md#settling-an-unlinked-cell */
 function unlinkedOf(
   cell: KeyCell, row: SpineRow, partition: { witnessed: string; published: string }, shipped: ShippedCells, m: MergeLinks,
 ): Unlinked {
@@ -484,8 +471,21 @@ function unlinkedOf(
   }
   const judged = carrying(shipped, cell, row[cell]);
   const verdict = DIFFERS_VERDICT[cell](judged, m);
-  if (cell === 'gl' && !('settled' in verdict)) return { ...base, cell, ...v70aVerdict(judged, m) };
-  return { ...base, cell, verdict } as Unlinked;
+  if ('settled' in verdict) return { ...base, cell, verdict } as Unlinked;
+  const weighed = cell === 'gl' ? { ...base, ...v70aVerdict(judged, m) } : { ...base, verdict };
+  if (!('queued' in weighed.verdict)) return { ...weighed, cell } as Unlinked;
+  if (cell === 'gl' && isAnotherStarsByCns5(judged, weighed.verdict.queued === 'v70a-none' ? 'system' : 'exact', m)) {
+    return { ...weighed, cell, verdict: { leaves: 'cns5-other-star', ships: judged.gl! } };
+  }
+  return { ...weighed, cell, verdict: unlinkedDisposed(row.tyc, cell, row[cell], m) ?? weighed.verdict } as Unlinked;
+}
+
+/** One row's unlinked cells, weighed against the record with its derived-only and renumbering edits applied. */
+export function unlinkedDivergences(row: SpineRow, edited: ShippedCells, m: MergeLinks): Unlinked[] {
+  const partition = partitionRow(row, m.links);
+  return partition === null ? [] : partition.minority.witnessed.map((cell) => unlinkedOf(
+    cell, row, { witnessed: partition.partition.witnessed, published: partition.partition.published }, edited, m,
+  ));
 }
 
 function differsOf<L extends DiffersLink>(
@@ -552,10 +552,6 @@ export function mergeDivergences(
   row: SpineRow, edited: HolderCells, editing: readonly MergeDivergence[], edits: readonly LabelEdit[], m: MergeLinks,
   decided?: PairDecision, received = false,
 ): MergeDivergence[] {
-  const partition = partitionRow(row, m.links);
-  const unlinked: MergeDivergence[] = partition === null ? [] : partition.minority.witnessed.map((cell) => unlinkedOf(
-    cell, row, { witnessed: partition.partition.witnessed, published: partition.partition.published }, edited, m,
-  ));
   const ids = spineIds(row);
   const pair = pairVerdict(row, ids.hip, m);
   if (!received && decided === undefined && pair.divergence?.kind === 'pair-moves') {
@@ -563,7 +559,6 @@ export function mergeDivergences(
   }
   const verdict = received ? null : decided ?? pair.divergence;
   return [
-    ...unlinked,
     ...(verdict === null ? [] : [verdict]),
     ...editing,
     ...differsCells(row, ids, edited, received || verdict !== null, m, edits),

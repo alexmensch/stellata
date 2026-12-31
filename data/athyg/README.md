@@ -116,15 +116,12 @@ in: [§ 3.2](/docs/catalog-driver.md#32-retiring-the-spines-consumers--per-colum
 `../membership/membership-manifest.tsv`; membership is that file less the
 [§ 6.1](/docs/catalog-driver.md#61-record-parity) parks. Reference epoch J2000.0.
 
-`athyg_33_classic_ids.csv` is **no longer an input to the record build, and no
-refresh script reads it.** It stays committed as the spine's provenance and for
+**No build and no refresh script reads `athyg_33_classic_ids.csv`.** It stays committed as the spine's provenance and for
 consumers that walk the upstream cells directly, all naming it through
 `ATHYG_CLASSIC_IDS` (`scripts/catalog/spine/athyg-classic-ids-source.ts`) on
 the TypeScript side: `pnpm run audit:spine-primaries` (the `hd` / `hyg`
-tallies), `scripts/catalog/parse/constellations/iau-athyg-agreement.test.ts`
-(the boundary-epoch cross-check against the editorial `con` column), and
-`scripts/binaries/load/athyg-pure.ts` (Stage 1's AT-HYG reader, on the
-`build:binaries` path, not `build:catalog`).
+tallies) and `scripts/catalog/parse/constellations/iau-athyg-agreement.test.ts`
+(the boundary-epoch cross-check against the editorial `con` column).
 
 Every request set is derived from the membership term — the spine's own
 columns first, and the manifest's since the record build swapped onto it

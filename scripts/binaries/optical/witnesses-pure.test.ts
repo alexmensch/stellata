@@ -5,7 +5,7 @@ import { wdsPair } from '../../wds/wds-fixture';
 import type { WdsPair } from '../../wds/wds-pure';
 import { measured, type LoosePosition } from '../astrometry/astrometry-fixture';
 import { UNRESOLVED_ASTROMETRY, type MeasuredAstrometry } from '../astrometry/routes-pure';
-import { evidence, gaiaRow, plx, sixtyOneCyg, type Case } from './evidence-fixture';
+import { evidence, gaiaRow, plx, sixtyOneCyg, wideBinariesOf, type Case } from './evidence-fixture';
 import { RADIAL_SEPARATION_SIGMA } from './separation-pure';
 import { DISAGREE_TAGS, disagreementOf, judgePair, OPTICAL_REJECT_VIA, tagOf, WITNESSES } from './witnesses-pure';
 
@@ -33,10 +33,10 @@ describe('judgePair: long-baseline motion', () => {
 describe('judgePair: wide binary', () => {
   it('keeps a listed pair over a separation past the limit and a WDS optical flag', () => {
     const split: Case = {
-      primaryGaia: '1', secondaryGaia: '2', wideBinaries: new Map([['1|2', 1e-8]]),
+      primaryGaia: '1', secondaryGaia: '2', wideBinaries: wideBinariesOf(['1', '2', 1e-8]),
       rows: [gaiaRow('1', { parallaxMas: 10.0, parallaxErrorMas: 0.05 }), gaiaRow('2', { parallaxMas: 9.7, parallaxErrorMas: 0.05 })],
     };
-    expect(classify({ ...split, wideBinaries: new Map() })).toBe('separation_rejected');
+    expect(classify({ ...split, wideBinaries: wideBinariesOf() })).toBe('separation_rejected');
     expect(classify(split)).toBe('wide_binary_kept');
     expect(classify({ ...split, pair: wdsPair({ notes: 'U   ' }) })).toBe('wide_binary_kept');
   });
@@ -234,7 +234,7 @@ describe('the rank', () => {
   const farApart = [side('1', 10.0), side('2', 5.0)];
   const apart = [side('1', 10.0), side('2', 9.7)];
   const moving: Case = { primaryGaia: '1', secondaryGaia: '2', primaryAst: fastMoving() };
-  const listed = new Map([['1|2', 1e-8]]);
+  const listed = wideBinariesOf(['1', '2', 1e-8]);
   const still = (notes: string) => sixtyOneCyg({ notes });
 
   it.each<[string, Case, string, string | null]>([

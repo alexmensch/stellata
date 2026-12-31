@@ -25,7 +25,7 @@ flowchart TD
     SIMBAD["SIMBAD<br/>spectral types · cross-identifications ·<br/>cited values"]
     GCVS["GCVS<br/>variable-star periods and amplitudes"]
     WDS["WDS · ORB6 · MSC<br/>double stars · published orbits ·<br/>multiple-system hierarchies"]
-    ATHYG["AT-HYG v3.3, frozen<br/>which identifiers name one star ·<br/>still read by double-star matching"]
+    ATHYG["AT-HYG v3.3, frozen<br/>which identifiers name one star"]
     EDEN["Edenhofer et al. 3D dust map"]
     ZUCKER["Zucker et al.<br/>molecular-cloud catalogues"]
     PELG["Pelgrims et al.<br/>Local Bubble surface"]
@@ -106,7 +106,6 @@ flowchart TD
   HIP --> MULT
   SIMBAD --> MULT
   WDS --> MULT
-  ATHYG --> MULT
 
   GAIA --> IDN
   CLASSIC --> IDN
@@ -190,10 +189,9 @@ catalogue, the variable-star catalogue, the Stellarium figures, the
 nearby-galaxy database, the cloud and Local Bubble tables.
 
 AT-HYG, the compiled catalogue Stellata was first built from, no longer
-decides anything about what ships. It stays committed, frozen, for two
-jobs: it is the record of AT-HYG's decisions about which identifiers name
-one star — something no primary catalogue publishes — and the double-star
-matching below still uses it as one route to a star's identity.
+decides anything about what ships. It stays committed, frozen, for one
+job: it is the record of AT-HYG's decisions about which identifiers name
+one star — something no primary catalogue publishes.
 
 ## Multiple-star assembly
 
@@ -335,7 +333,7 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,804<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
+<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,809<!-- /count --> stars. Gaia's detectors saturate on the brightest stars, so
 those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->967<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
 and the Gliese catalogue (<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->). The B−V colour index follows a similar

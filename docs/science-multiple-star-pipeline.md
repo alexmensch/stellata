@@ -112,7 +112,7 @@ orchestrates seven stages with explicit per-component provenance.
 See `scripts/binaries/README.md` for the engineer-level walk-through; the
 astronomer-relevant summary:
 
-1. **Load** WDS + ORB6 + AT-HYG + GCVS + CCDM + HIP2 + Gaia
+1. **Load** WDS + ORB6 + the membership manifest + CCDM + Hipparcos + HIP2 + Gaia
    cross-walks + Gaia astrometry + Gaia NSS + SIMBAD WDS xids +
    SIMBAD per-component spectra into identifier-keyed indices.
 2. **Resolve each WDS component to a Gaia DR3 source_id** via a strict
@@ -324,7 +324,7 @@ pairs) is tracked as its own follow-up.
   bind the HIPs per-component; Stage 3 routes both through HIP2
   long-baseline (5″ companion gate engages on the AB pair). Proxima
   (HIP 70890) is the wider WDS member and resolves to its Gaia
-  source via AT-HYG-native; its Gaia 5p astrometry rides through.
+  source via its SIMBAD cross-ID; its Gaia 5p astrometry rides through.
   Phase 5 will eventually derive the AB orbital geometry from the
   ORB6 grade-1 visual orbit (P = 79.91 yr, the canonical reference
   fit).

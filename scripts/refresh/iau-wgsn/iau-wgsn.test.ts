@@ -29,10 +29,11 @@ describe('the WGSN gates', () => {
     expect(kinds('faints', `${[header, ...lines.filter((l) => !l.startsWith('10001,'))].join('\n')}`)).toEqual(['pass', 'pass', 'fail']);
   });
 
-  it('read a 200 as UTF-8 with its byte-order mark dropped, retry a 5xx, refuse any other status', () => {
+  it('read a 200 as UTF-8 with its byte-order mark dropped, retry a 5xx and a 429, refuse any other status', () => {
     const fetched = (status: number, text = '', askedWait?: AskedWait) => () => fetchedText('u', { ...textReply(status, 'text/csv', text), askedWait });
     expect(fetched(200, '\uFEFFNEC,Name\nτ\n')()).toBe('NEC,Name\nτ\n');
     expect(fetched(503)).toThrow(TapTransient);
+    expect(fetched(429)).toThrow(TapTransient);
     const wait = { forMs: 5_000, untilMs: 9_000 };
     expect(fetched(503, '', wait)).toThrow(expect.objectContaining({ askedWait: wait }));
     expect(fetched(404)).toThrow(TapRefused);

@@ -9,7 +9,7 @@ hold and how the build reads them: [data/iau-wgsn/README.md](/data/iau-wgsn/READ
 
 - `iau-wgsn-pure.ts` — each file's URL, header, row band, named-row floor and
   spot rows; the gates over a file's text; the pull's description; what a
-  reply's status means (`fetchedText`: a 5xx retries, any other non-200
+  reply's status means (`fetchedText`: a 5xx or a 429 retries, any other non-200
   refuses).
 - `refresh-iau-wgsn.ts` — the entry: fetch each file through the TAP
   backend's `withRetry` (a network failure retries too, a `Retry-After`
