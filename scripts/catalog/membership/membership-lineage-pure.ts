@@ -31,7 +31,7 @@ import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
 import {
   DERIVED_ONLY_CELLS, DERIVED_ONLY_CONFIRMS_BY_CELL, DERIVED_ONLY_MOVES_BY_CELL, DIFFERS_LINKS, DIFFERS_SETTLEMENTS_BY_CELL,
-  isDisposable, isDisposableLink, UNLINKED_SETTLEMENTS_BY_CELL,
+  isDisposable, isDisposableLink, landingEntry, UNLINKED_SETTLEMENTS_BY_CELL,
   type DerivedOnlyCell, type DerivedOnlyConfirm, type DerivedOnlyMove, type DerivedOnlyVerdict, type DiffersLink, type DiffersSettlement, type DisposableLink,
   type MergeDivergence,
   type UnlinkedLeaves,
@@ -1186,8 +1186,8 @@ const DERIVED_ONLY_MOVE_EVIDENCE = /^held; [^;]+; from (\S+)$/;
 const renumberedEvidence = (ships: string, rule: string): string => `ships ${ships}; ${rule}`;
 const RENUMBERED_EVIDENCE = /^ships ([^;]+); [^;]+$/;
 
-const unlinkedLeavesEvidence = ({ leaves, onto, ships }: UnlinkedLeaves): string =>
-  `leaves ${ships}; ${leaves}; ${onto === null ? 'onto no spine record' : `onto ${onto}`}`;
+const unlinkedLeavesEvidence = (v: UnlinkedLeaves): string =>
+  `leaves ${v.ships}; ${v.leaves}; onto ${landingEntry(v) ?? 'no spine record'}`;
 const UNLINKED_LEAVES_EVIDENCE = /; leaves ([^;]+); [^;]+; onto /;
 
 /** The value a ledger row's edit took off a record, read back from its evidence: a derived-only move's off the record

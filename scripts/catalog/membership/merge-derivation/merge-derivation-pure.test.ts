@@ -366,7 +366,7 @@ describe('settling an unlinked cell', () => {
     const far = atJ2000(334.4, 15.4, 208.0508, -64.0310);
     const verdict = (rows: { gl: string; sourceId: string | null; hip: number | null }[], astrometry: typeof gl852 | null = gl852) =>
       unlinked(glRow, { ...witnessing(far, astrometry), cns5ByGj: new Map([['852.1', rows]]) })[0].verdict;
-    const leaves = { leaves: 'cns5-other-star', onto: null, ships: 'Gl 852.1' };
+    const leaves = { leaves: 'cns5-other-star', ships: 'Gl 852.1' };
     expect(verdict([{ gl: 'GJ 852.1', sourceId: 'S7', hip: null }])).toEqual(leaves);
     expect(verdict([{ gl: 'GJ 852.1A', sourceId: 'S7', hip: 99 }])).toEqual(leaves);
     expect(verdict([{ gl: 'GJ 852.1', sourceId: 'S7', hip: null }], null)).toEqual(leaves);

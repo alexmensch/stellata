@@ -124,11 +124,10 @@ export type UnlinkedSettlement<C extends KeyCell = KeyCell> = (typeof UNLINKED_S
 type V70aQueueReason = 'v70a-none' | 'no-v70a-astrometry' | 'no-tycho2-entry';
 type UnlinkedQueueReason = DiffersQueueReason | V70aQueueReason;
 /** `onto`: the landing record's Tycho-2 entry, if any. see README.md#settling-an-unlinked-cell */
-export type UnlinkedLeaves = {
-  readonly leaves: 'cns5-other-star' | 'disposed';
-  readonly onto: string | null;
-  readonly ships: string;
-};
+export type UnlinkedLeaves = { readonly ships: string } & (
+  | { readonly leaves: 'cns5-other-star' }
+  | { readonly leaves: 'disposed'; readonly onto: string | null });
+export const landingEntry = (v: UnlinkedLeaves): string | null => (v.leaves === 'disposed' ? v.onto : null);
 /** see README.md#disposing-an-unlinked-cell */
 export type UnlinkedStands = { [C in UnlinkedDisposedCell]: Exclude<Extract<UnlinkedDisposition, { cell: C }>['basis'], 'other_star'> };
 export type UnlinkedVerdict<C extends KeyCell = KeyCell> =
@@ -341,18 +340,18 @@ function disposedDerivedOnly(
   return { disposed: basis, from: holders[0].originKey };
 }
 
-/** A GJ leaving its record, null for any other divergence. */
-function departureOf(d: MergeDivergence): (UnlinkedLeaves & { readonly cell: 'gl' }) | null {
-  return d.kind === 'unlinked' && d.cell === 'gl' && 'leaves' in d.verdict ? { cell: d.cell, ...d.verdict } : null;
+function departureOf(d: MergeDivergence): { readonly cell: 'gl'; readonly ships: string; readonly onto: string | null } | null {
+  return d.kind === 'unlinked' && d.cell === 'gl' && 'leaves' in d.verdict
+    ? { cell: d.cell, ships: d.verdict.ships, onto: landingEntry(d.verdict) } : null;
 }
 
 /** The cells of one row's divergences a disposition settled, for `CellDispositions.requireAllUsed`. */
 export function disposedRefs(tyc: string, divergences: readonly MergeDivergence[]): DisposedRef[] {
   return divergences.flatMap((d): DisposedRef[] => {
     if (d.kind === 'unlinked') {
-      const departure = departureOf(d);
-      const by = 'disposed' in d.verdict ? d.verdict : departure?.leaves === 'disposed' ? departure : null;
-      return by === null ? [] : [{ divergence: 'unlinked', tyc: tyc === '' ? null : tyc, cell: d.cell, ships: by.ships }];
+      const { verdict } = d;
+      return 'disposed' in verdict || ('leaves' in verdict && verdict.leaves === 'disposed')
+        ? [{ divergence: 'unlinked', tyc: tyc === '' ? null : tyc, cell: d.cell, ships: verdict.ships }] : [];
     }
     if ((d.kind !== 'differs' && d.kind !== 'derived-only') || !('disposed' in d.verdict)) return [];
     return [d.kind === 'differs'
@@ -571,7 +570,7 @@ function unlinkedOf(
   const weighed = cell === 'gl' ? { ...base, ...v70aVerdict(judged, m) } : { ...base, verdict };
   if (!('queued' in weighed.verdict)) return { ...weighed, cell } as Unlinked;
   if (cell === 'gl' && isAnotherStarsByCns5(judged, weighed.verdict.queued === 'v70a-none' ? 'system' : 'exact', m)) {
-    return { ...weighed, cell, verdict: { leaves: 'cns5-other-star', onto: null, ships: judged.gl! } };
+    return { ...weighed, cell, verdict: { leaves: 'cns5-other-star', ships: judged.gl! } };
   }
   return { ...weighed, cell, verdict: unlinkedDisposed(row.tyc, cell, row[cell], m) ?? weighed.verdict } as Unlinked;
 }
