@@ -434,7 +434,7 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
   and the **HR** is V/50's for it;
 - a **GJ** is CNS5's by Gaia source or HIP, else V/70A's by HD or by position
   ([The GJ of a seed](/scripts/catalog/membership/seeding/README.md#the-gj-of-a-seed)):
-  <!-- count:membership-manifest/membership.seed.gl.v70a-hd -->1,315<!-- /count --> by V/70A's HD, <!-- count:membership-manifest/membership.seed.gl.v70a-position -->696<!-- /count --> by its position,
+  <!-- count:membership-manifest/membership.seed.gl.v70a-hd -->1,315<!-- /count --> by V/70A's HD, <!-- count:membership-manifest/membership.seed.gl.v70a-position -->698<!-- /count --> by its position,
   <!-- count:membership-manifest/membership.seed.gl.cns5-source -->269<!-- /count --> and <!-- count:membership-manifest/membership.seed.gl.cns5-hip -->34<!-- /count --> by CNS5;
 - what no link decides is a **reviewed cell disposition**
   ([Disposing a queued cell](/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell)),

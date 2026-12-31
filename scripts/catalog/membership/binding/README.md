@@ -363,9 +363,10 @@ Gaia resolves), `shared_source` (one source two records
 reach, held by the one whose light it is). The pair-review dispositions keep
 a set of their own
 ([Disposing a queued pair](../merge-derivation/pair-rule/README.md#disposing-a-queued-pair)). Each disposition's code says what it kept and whether the derivation
-had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Today
-<!-- count:membership-manifest/membership.disposition.derived.queued -->1<!-- /count --> queued and <!-- count:membership-manifest/membership.disposition.derived.settled -->8<!-- /count --> settled rows keep the derived id,
-<!-- count:membership-manifest/membership.disposition.other.queued -->1<!-- /count --> and <!-- count:membership-manifest/membership.disposition.other.settled -->37<!-- /count --> another, and <!-- count:membership-manifest/membership.disposition.none.settled -->4<!-- /count --> settled ones none. The nine that keep it
+had queued the row: `disposition.<derived|other|none>.<queued|settled>`. Rows that
+keep the derived id: <!-- count:membership-manifest/membership.disposition.derived.queued -->1<!-- /count --> queued, <!-- count:membership-manifest/membership.disposition.derived.settled -->8<!-- /count --> settled. That name
+another: <!-- count:membership-manifest/membership.disposition.other.queued -->1<!-- /count --> and <!-- count:membership-manifest/membership.disposition.other.settled -->37<!-- /count -->. That ship none: <!-- count:membership-manifest/membership.disposition.none.settled -->4<!-- /count -->, all settled.
+The nine that keep it
 are the four DR2 ids SIMBAD carries a DR3 successor for, HD 2094 (the HIP
 record follows its canonical key onto the primary), Gl 225.2 A, HD 199461
 (SIMBAD names the brighter of a blended pair whose fainter member the TYC
