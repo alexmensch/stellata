@@ -304,14 +304,11 @@ enough to see it.
   [§ 5](docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers), where SIMBAD is the index and the
   bibcode is the source. Values SIMBAD publishes without one are
   dropped at write time rather than shipped for a consumer to filter,
-  so every column's value count equals its bibcode count. Scoped to an
-  enumerated cohort (the spine rows whose printed cell is non-first-order,
-  plus the no-Gaia tier — the one request set still keyed on the spine rather
-  than the manifest), keyed `gaia_source_id` → HIP → TYC → GJ, and committed
+  so every column's value count equals its bibcode count. Committed
   as `data/simbad/simbad_values.tsv` (<!-- count:build-catalog/simbadValuesEntries -->115,634<!-- /count --> rows, ~29 MB, LFS).
   Refresh: `pnpm run refresh:simbad-values`. Fluxes come from the
   long-format `flux` table rather than the `allfluxes` view, which
-  publishes no bibcode. Retrieved 2026-08-15; per-cohort coverage in
+  publishes no bibcode. The cohort asked, and its coverage:
   [The values pull](data/simbad/README.md#the-values-pull). Same citation as above.
 - **Gaia DR2↔(E)DR3 cross-match** (`gaiadr3.dr2_neighbourhood`):
   [Torra 2021](/data/papers/index.md#torra2021) — the DPAC-published mapping between DR2 and (E)DR3 source_ids
