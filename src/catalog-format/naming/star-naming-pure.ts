@@ -95,16 +95,15 @@ export interface CatalogueNumbers {
   hrAlt: readonly number[];
 }
 
-function lowestFirst(shown: number | null, others: readonly number[]): [number | null, readonly number[]] {
-  if (others.length === 0) return [shown, others];
-  const [lowest, ...rest] = [...(shown === null ? [] : [shown]), ...others].sort(ascending);
-  return [lowest, rest];
+function lowestFirst(numbers: readonly (number | null)[]): [number | null, number[]] {
+  const [lowest, ...rest] = numbers.filter((n) => n !== null).sort(ascending);
+  return [lowest ?? null, rest];
 }
 
 export function withPreferredNumbers<T extends CatalogueNumbers>(star: T): T {
   if (star.hdAlt.length === 0 && star.hrAlt.length === 0) return star;
-  const [hd, hdAlt] = lowestFirst(star.hd, star.hdAlt);
-  const [hr, hrAlt] = lowestFirst(star.hr, star.hrAlt);
+  const [hd, hdAlt] = lowestFirst([star.hd, ...star.hdAlt]);
+  const [hr, hrAlt] = lowestFirst([star.hr, ...star.hrAlt]);
   return { ...star, hd, hdAlt, hr, hrAlt };
 }
 
