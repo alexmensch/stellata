@@ -499,13 +499,13 @@ paragraph enumerates. `17.6` moved none of them, as predicted. Merge
 decisions: `17.2` moves nothing; `17.11` moves what `merge-divergence.tsv` lists
 and the records the pair rule puts on the other entry of their Tycho-2 pair, each
 keeping its SID (they key on HIP or HD) while its TYC, position, V, proper
-motion and binding move. The switch itself splits four rows AT-HYG made of two
+motion and binding move. The switch itself splits three rows AT-HYG made of two
 stars, HD 224598 and HIP 118240 among them, each HD's star shipping under its own
 name where it was an unnamed magnitude-term record; `17.3.2` changed the displayed labels
 `scripts/catalog/naming/naming-parity.tsv` enumerates — 268 G. Cet with
 its companions, and 96 G. Psc, now search-only aliases; `17.4` restored 116 Flamsteed labels,
-moving no record and no key. Identity: the CNS5 stars a freed GJ admits, and the one `pair_moves` row whose owner
-is itself a spine record — HIP 7751, which the spine puts on HD 10360 /
+moving no record and no key. Identity: the CNS5 stars a freed GJ admits, and the one HIP whose pair's
+other entry is itself a spine record — HIP 7751, which the spine puts on HD 10360 /
 GJ 66A (TYC 8478-1394-2) and Gaia on TYC 8478-1394-1, the HD 10361 / GJ 66B
 record. The HIP alone moves between the two records, and allocation follows
 [§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv) unchanged: GJ 66B now carries
