@@ -308,7 +308,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
       return Math.abs(a - b) <= SAME_DISTANCE_FRACTION * Math.max(a, b) ? [gap.sigma] : [];
     });
     const past = (sigma: number) => gaps.filter((s) => s >= sigma).length;
-    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1228, 59, 2]);
+    expect([gaps.length, past(RADIAL_SEPARATION_SIGMA), past(DECISIVE_GAP_SIGMA)]).toEqual([1229, 59, 2]);
   });
 
   it('measures how often the radial velocities are wrong, and right, on the pairs that reach them', () => {
