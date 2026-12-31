@@ -6,6 +6,8 @@ it.
 
 - `fits-pure.ts` (+ test) — `readFitsTable`, a FITS reply's first binary
   table as text cells.
+- `fits-stream.ts` (+ test) — `streamFitsRows`, the named columns of a table
+  too large to hold ([A file read as a stream](#a-file-read-as-a-stream)).
 - `fits-fixture.ts` — for tests: a FITS table written from typed cells.
 
 ## FITS replies
@@ -42,3 +44,11 @@ inside the primary header, now and then on 2026-11-15 and on 15 of 18 replies
 on 2026-12-28. A run that spends its retries on them keeps every table already
 answered ([The checkpoint](../README.md#the-checkpoint)), so run it again. A complete
 file with no table is `no-table`, ASU's answer to a query no row matched.
+
+## A file read as a stream
+
+`streamFitsRows` reads a published FITS file off its byte stream, for a table
+whose bytes would not fit in memory: El-Badry 2021's is 1.8 GB unpacked
+([Wide-binaries pull](../../wide-binaries/README.md)). It takes the columns by
+name and reads them as stored. It has no `incomplete` to return: rows already
+handed on cannot be taken back, so a file cut short throws.
