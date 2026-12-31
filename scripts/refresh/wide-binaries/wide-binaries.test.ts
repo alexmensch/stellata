@@ -1,62 +1,54 @@
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { declareOutputs } from '../../util/emit-artifacts';
-import { REPO_ROOT } from '../../util/paths';
-import { describePhasedPull, phaseQueries, type Ask } from '../pull/pull';
-import { recordedTableCases } from '../pull/recorded-reply';
-import { VIZIER } from '../pull/tap-pure';
-import { bandPhase, CATALOG_ROWS, recnoBands, RECNO_BAND_ROWS, WIDE_BINARIES_TABLE, wideBinariesPull } from './wide-binaries-pure';
+import { lfsContentReadable, REPO_ROOT } from '../../util/paths';
+import { fitsBytes } from '../pull/fits/fits-fixture';
+import { committedText } from '../pull/recorded-reply';
+import { CATALOG_FILE, CATALOG_ROWS, describeWideBinaries, WIDE_BINARIES_TABLE, wideBinariesTable } from './wide-binaries-pure';
 
-const OUTPUTS = declareOutputs({ pairs: 'wide_binaries.tsv' });
-const SPOT_BAND = [807967, 807967] as const;
+/** The spot pair's row, and one that sorts before it. */
+const SPOT = [5076493465171096704n, 5076493465169359744n, 2.6895535968095087e-8] as const;
+const FILE = fitsBytes(
+  [{ name: 'parallax1', form: 'D' }, { name: 'source_id1', form: 'K' }, { name: 'source_id2', form: 'K' }, { name: 'R_chance_align', form: 'D' }],
+  [[1, ...SPOT], [2, 594595272471808n, 594599568167552n, 1.7]],
+);
+const PUBLISHED = { ...CATALOG_FILE, md5: createHash('md5').update(FILE).digest('hex') };
+const TWO_ROWS = { ...WIDE_BINARIES_TABLE, band: { min: 2, max: 2 } };
 
-describe('the committed table', () => {
-  const { scope } = bandPhase(SPOT_BAND);
-  if (scope.kind !== 'whole-table' || scope.asu === undefined) throw new Error('no ASU form');
-  recordedTableCases('pairs', DATA_FILES.wideBinaries, WIDE_BINARIES_TABLE, {
-    stem: join(REPO_ROOT, 'scripts/refresh/wide-binaries/spot.cfa'), asu: scope.asu,
-  });
-});
+async function* whole(bytes: Uint8Array): AsyncGenerator<Uint8Array> {
+  yield bytes;
+}
 
-describe('the record bands', () => {
-  it('cover every record exactly once, the last clamped to the catalogue\'s size', () => {
-    const bands = recnoBands();
-    expect(bands[0][0]).toBe(1);
-    expect(bands.at(-1)![1]).toBe(CATALOG_ROWS);
-    expect(bands.slice(1).every(([lo], i) => lo === bands[i][1] + 1)).toBe(true);
-    expect(bands.every(([lo, hi]) => hi - lo < RECNO_BAND_ROWS)).toBe(true);
-  });
-
-  it('ask one quoted range query per band, and the same range of CfA\'s ASU', () => {
-    const phase = bandPhase([1, 50_000]);
-    expect(phaseQueries(phase, undefined, VIZIER.quote)[0]).toContain('FROM "J/MNRAS/506/2269/catalog" WHERE "recno" BETWEEN 1 AND 50000');
-    expect(phase.scope.kind === 'whole-table' && phase.scope.asu?.constraints).toEqual({ recno: '1..50000' });
-  });
-});
+const table = (published = PUBLISHED, spec = TWO_ROWS) => wideBinariesTable('wide.tsv', whole(FILE), (bytes) => bytes, published, spec);
 
 describe('the run', () => {
-  const pull = wideBinariesPull(OUTPUTS, { bindable: new Set(['10', '9', '30']), requestFrom: [{ file: 'request.tsv', hint: 'h' }, { file: 'pull.tsv', hint: 'h' }] });
-  const run = (first: readonly (readonly string[])[]) => {
-    let asked = 0;
-    const ask: Ask = async () => (asked++ === 0 ? first.map((row) => [...row]) : []);
-    return pull.run(ask, () => {});
-  };
-
-  it('keeps a pair only where both sources are bindable, whatever its ratio', async () => {
-    const { rows } = await run([['10', '9', '1e-08'], ['30', '10', '1.7'], ['10', '20', '0.01'], ['20', '9', '0.01']]);
-    expect(rows.pairs).toEqual([['10', '9', '1e-08'], ['30', '10', '1.7']]);
+  it('keeps every pair and its two sources and ratio, whatever the ratio, in source order', async () => {
+    const { text, checksum, checks } = await table();
+    expect(text).toBe([
+      'source_id_1\tsource_id_2\tchance_alignment_ratio', '594595272471808\t594599568167552\t1.7',
+      '5076493465171096704\t5076493465169359744\t2.6895535968095087e-08', '',
+    ].join('\n'));
+    expect([checksum, ...checks].map((c) => c.kind)).toEqual(['pass', 'pass', 'pass']);
   });
 
-  it('fails a scan that did not see the whole catalogue', async () => {
-    expect((await run([['10', '9', '1e-08']])).checks.map((c) => c.kind)).toEqual(['fail']);
+  it('fails a file whose checksum is not the published one, and one short of the catalogue', async () => {
+    expect((await table(CATALOG_FILE)).checksum.kind).toBe('fail');
+    expect((await table(PUBLISHED, WIDE_BINARIES_TABLE)).checks.map((c) => c.kind)).toEqual(['fail', 'pass']);
   });
 
-  it('describes a query per band and the bindable sources as its request', () => {
-    const described = describePhasedPull(pull);
-    expect(Object.keys(JSON.parse(described.query).phases)).toHaveLength(recnoBands().length);
-    expect(described.request).toEqual(['10', '30', '9']);
+  it('describes the file, its checksum and the columns, and reads nothing else', () => {
+    const { query, services, ...rest } = describeWideBinaries();
+    expect(JSON.parse(query)).toMatchObject({ url: CATALOG_FILE.url, md5: CATALOG_FILE.md5 });
+    expect(services).toEqual(['zenodo.org']);
+    expect(rest).toEqual({ release: CATALOG_FILE.release });
   });
+});
+
+it.runIf(lfsContentReadable(join(REPO_ROOT, DATA_FILES.wideBinaries)))('the committed table holds the whole catalogue and its spot pair', () => {
+  const text = committedText(DATA_FILES.wideBinaries);
+  expect(text.split('\n')).toHaveLength(CATALOG_ROWS + 2);
+  expect(text).toContain(`\n${SPOT[0]}\t${SPOT[1]}\t2.6895535968095087e-08\n`);
 });

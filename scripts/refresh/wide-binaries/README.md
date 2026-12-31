@@ -1,46 +1,43 @@
 # Wide-binaries pull
 
-`refresh:wide-binaries`: [El-Badry 2021](/data/papers/index.md#elbadry2021)'s
-catalogue of wide-binary candidates (VizieR `J/MNRAS/506/2269/catalog`) cut to
-the pairs whose two sources `build:binaries` can bind, written to
-`data/wide-binaries/wide_binaries.tsv` on the TypeScript runtime
-([pull/README.md](../pull/README.md)) as a phased pull. What the table says and
-who reads it: [data/wide-binaries/README.md](/data/wide-binaries/README.md).
+`refresh:wide-binaries`: every pair of
+[El-Badry 2021](/data/papers/index.md#elbadry2021)'s wide-binary catalogue,
+its two Gaia sources and its chance-alignment ratio, written to
+`data/wide-binaries/wide_binaries.tsv`. What the table says and who reads it:
+[data/wide-binaries/README.md](/data/wide-binaries/README.md).
 
 ## Files
 
-- `wide-binaries-pure.ts` — the columns, record bands, gates and
-  `wideBinariesPull`.
-- `bindable-sources.ts` — `readBindableSources`, the request set.
-- `refresh-wide-binaries.ts` — the entry. `wide-binaries-outputs.ts`, its
-  `declareOutputs`.
-- `spot.cfa.{tsv,fits}` — CfA's replies to one query, the spot row's.
-- `wide-binaries.test.ts` — the bands, the filter and gates over a faked
-  `ask`, and the recorded reply replayed into the committed table.
+- `wide-binaries-pure.ts` — `CATALOG_FILE` (the published file and its
+  checksum), the columns, the gates and `wideBinariesTable`.
+- `refresh-wide-binaries.ts` — the entry: the download, and the cache.
+  `wide-binaries-outputs.ts`, its `declareOutputs`.
+- `wide-binaries.test.ts` — the table and its gates over a small FITS file,
+  and the committed table's size and spot pair.
 
-## The request set
+## The source
 
-A pair is kept when both its sources are in the astrometry request
-(`ASTROMETRY_REQUEST`) or the magnitude pull (`MAGNITUDE_PULL`), together
-every source Stage 2 can bind, which `build-binaries.test.ts` holds through
-`readBindableSources`. The request alone loses pairs whose stars only the
-magnitude term reaches. Both files are the record's `requestFrom`, so a moved
-one stales the pull.
+The author's release, Zenodo record 4435257, which VizieR's
+`J/MNRAS/506/2269/catalog` copies: the same 1,817,594 rows, and over the 9,091
+pairs compared (2026-12-31) the same ratios to the last bit. One gzipped FITS
+file, 1.4 GB packed and 1.8 GB unpacked, so it is read as a stream
+([A file read as a stream](../pull/fits/README.md#a-file-read-as-a-stream)).
 
-## Record bands, not ids
+The whole catalogue is written, not the pairs the build can bind today: a cut
+keyed on the astrometry request stales the pull at every change to that
+request, and a re-pull is another 1.4 GB.
 
-The catalogue is scanned whole in `recno` bands of `RECNO_BAND_ROWS`, one
-declared phase each, and filtered as each band lands, as
-[Tycho-2 is](../tycho2/README.md#bands-not-a-key-filter). `recno` is VizieR's
-own row number. Asking by source id is ruled out: past about 100 ids in one
-query CfA answers empty with HTTP 200 (2026-12-25).
+## The download is kept until the table lands
+
+The packed file sits in `data/wide-binaries/wide_binaries.tsv.ckpt/`
+(gitignored), named by its checksum, and is removed once the table is written,
+as [the TAP checkpoint](../pull/README.md#the-checkpoint) is: a failed gate
+re-runs with no download. A file with the wrong checksum is deleted. One
+fetched another way can be put there under that name; the checksum gate reads
+it the same. Zenodo answers 403 to a network it judges too busy (2026-12-31).
 
 ## Gates
 
-- **Rows scanned**: exactly `CATALOG_ROWS`, the published catalogue's size, so
-  an empty or short band fails the pull.
-- **Kept pairs**: `KEPT_BAND`.
+- **Checksum**: the md5 Zenodo publishes.
+- **Rows**: exactly `CATALOG_ROWS`.
 - **Spot row**: γ¹ For AB, a pair the catalogue all but rules out as chance.
-
-Every ratio is kept, whatever its size: the threshold is Stage 5's
-(`CHANCE_ALIGNMENT_RATIO_MAX`).

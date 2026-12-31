@@ -9,7 +9,6 @@ import { canonicalCompLetter, componentKey, wdsRootOf } from './component-tokens
 import { ASTROMETRY_REQUEST } from '../refresh/gaia-request/astrometry-request-source';
 import { buildManifestIndex } from './load/manifest-stars-pure';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
-import { readBindableSources } from '../refresh/wide-binaries/bindable-sources';
 import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
@@ -126,8 +125,6 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     const requested = new Set([...ASTROMETRY_REQUEST.read().map(String), ...await readMagnitudeTermSourceIds()]);
     const weighed = [...astrometryRequestIds(r, c.indices)];
     expect(weighed.filter((id) => !requested.has(id))).toEqual([]);
-    const { bindable } = await readBindableSources();
-    expect(weighed.filter((id) => !bindable.has(id)), 'the wide-binaries pull keeps pairs of these').toEqual([]);
   });
 
   // see /scripts/catalog/membership/binding/README.md#the-star-a-hips-position-names

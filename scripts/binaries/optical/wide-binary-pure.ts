@@ -8,20 +8,28 @@ import type { PairEvidence } from './evidence-pure';
 export const CHANCE_ALIGNMENT_RATIO_MAX = 0.1;
 
 /** Each listed pair's chance-alignment ratio, whichever source is named first. */
-export type WideBinaries = ReadonlyMap<string, number>;
+export type WideBinaries = Pick<ReadonlyMap<string, number>, 'get'>;
 
 const pairKey = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 const COLUMNS = ['source_id_1', 'source_id_2', 'chance_alignment_ratio'] as const;
 
-export function parseWideBinaries(text: string, from: Declared): WideBinaries {
+/** The pairs whose two sources are both in `sources`; asking for a source outside it throws, since its pairs were never read. */
+export function parseWideBinaries(table: string | Uint8Array, from: Declared, sources: ReadonlySet<string>): WideBinaries {
   const out = new Map<string, number>();
-  for (const row of readTable({ ...from, columns: COLUMNS }, text)) {
-    const key = pairKey(row.requiredSourceId('source_id_1'), row.requiredSourceId('source_id_2'));
+  for (const row of readTable({ ...from, columns: COLUMNS }, table)) {
+    const [a, b] = [row.requiredSourceId('source_id_1'), row.requiredSourceId('source_id_2')];
+    if (!sources.has(a) || !sources.has(b)) continue;
+    const key = pairKey(a, b);
     if (out.has(key)) row.fail(`${key} is listed twice`);
     out.set(key, row.requiredFloat('chance_alignment_ratio'));
   }
-  return out;
+  return {
+    get: (key) => {
+      if (key.split('|').some((source) => !sources.has(source))) throw new Error(`${from.file}: ${key} names a source it was not read for`);
+      return out.get(key);
+    },
+  };
 }
 
 export function wideBinaryTestimony({ pair: { primary, secondary }, wideBinaries }: PairEvidence): 'physical' | 'silent' {
