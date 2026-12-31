@@ -282,9 +282,9 @@ alias rather than going unsearchable.
   user could have typed, and `resolves` records whether it still reaches that record.
   A record the catalogue no longer carries reads `resolves = absent` with
   an empty `new`; an empty `new` on a `yes` / `no` row is a record that now
-  displays the runtime's identifier fallback. 3,656 changes: 280
-  absent records, most a synthetic companion merged into the record the
-  catalogue already held, and 51 fallbacks. `absent` is read off the frozen key, so a record
+  displays the runtime's identifier fallback. Most
+  absent records are a synthetic companion merged into the record the
+  catalogue already held. `absent` is read off the frozen key, so a record
   that gains a Gaia binding after its row was seeded reads `absent` under
   its old `hip:` key while the catalogue still carries it (λ Equ,
   107 Aqr A, 59 G. Cet, τ Scl A, γ¹ CrA, θ¹ Ori A, L² Pup, λ Cas, f Pup,
@@ -298,11 +298,11 @@ The gate is stated over strings with EXTERNAL provenance — every name the
 authority approves, every cited eponym and dropped name, and the three AT-HYG
 component names the ladder composes must reach a record.
 A string the build composed itself has no external existence, so [§ 5](/docs/star-naming.md#5-aliases--ship-what-cannot-be-derived-derive-what-can) lets
-it disappear with the composition that made it; 1,753 do, and the ledger's
+it disappear with the composition that made it, and the ledger's
 `resolves` column is where each one is reviewable.
 
 `pnpm run build:naming-parity` refreshes `new`, `resolves` and the
-duplicate list, and prints the figures above. `new` and the duplicates are
+duplicate list, and prints the count of each class. `new` and the duplicates are
 a view of the [naming lineage](#naming-lineage): `builtLabels` reads each
 record's label off its name row, joined to its record index through its
 SID (`allocation.sids` and catalog.bin's SID column), so no reader
