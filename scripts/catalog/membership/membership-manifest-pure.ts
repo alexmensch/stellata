@@ -104,13 +104,14 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     vtOf: (tyc) => tables.tycho2.get(tyc)?.vtMag ?? null,
     positionWitness: pairLinks.positionWitness,
   });
+  const derive = rowDeriver(tables, idx, evidence, input.positions);
   const { rows: seeded, folds, hipsElsewhere } = seedRows({
     tables, idx, links: { ...pairLinks, ...labelLinks }, roster: spineRoster(input.spine),
     pairDispositions: input.pairDispositions, cellDispositions: input.cellDispositions, simbadTycHd: input.simbadTycHd,
+    binds: (tyc, hip, sourceId) => derive({ tyc, hip: String(hip), gl: '' }).derived.sourceId === sourceId,
   });
   const kept = seeded.map(({ row }) => row);
   const keyOf = (i: number): string => keys.spine(seeded[i].line);
-  const derive = rowDeriver(tables, idx, evidence, input.positions);
   const settlement = settleSpineBindings({ kept, keyOf, derive, dispositions: input.dispositions, evidence, tables });
   const spine = spineSide({
     kept, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,

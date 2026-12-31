@@ -335,11 +335,13 @@ const PAIR_REVIEW_DESCRIPTIONS = {
   unwitnessed: 'the Gaia HIP cross-match names no source for the HIP, and HIP2\'s position falls on no entry or on more than one',
   no_entry_matches: 'no entry\'s Gaia TYC cross-match names the HIP\'s source',
   several_match: 'more than one entry\'s Gaia TYC cross-match names the HIP\'s source',
+  gate_refused: 'the entry whose Gaia source is the HIP\'s does not bind that source under the binding gates',
 } as const satisfies Record<PairReviewReason, string>;
 const PAIR_REVIEW_BRANCHES = {
   unwitnessed: 'seed.hip.queued.unwitnessed',
   no_entry_matches: 'seed.hip.queued.no-entry-matches',
   several_match: 'seed.hip.queued.several-match',
+  gate_refused: 'seed.hip.queued.gate-refused',
 } as const satisfies Record<PairReviewReason, string>;
 
 type PairReviewBranch = (typeof PAIR_REVIEW_BRANCHES)[PairReviewReason];
@@ -370,6 +372,7 @@ const SEED_CODES = {
   'seed.hip.queued.unwitnessed': pairReviewCode('unwitnessed'),
   'seed.hip.queued.no-entry-matches': pairReviewCode('no_entry_matches'),
   'seed.hip.queued.several-match': pairReviewCode('several_match'),
+  'seed.hip.queued.gate-refused': pairReviewCode('gate_refused'),
   ...Object.fromEntries(GL_RUNGS.map((r) => [
     glSeedBranch(r), withParams(outcomeCode('2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
   ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,

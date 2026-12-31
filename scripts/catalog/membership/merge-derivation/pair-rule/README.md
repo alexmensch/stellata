@@ -41,9 +41,10 @@ star.
 
 A HIP on its entry takes the entry's own HD, HR, position, V and proper motion.
 The pair's other entry is a record of its own where IV/25 gives it an HD
-([The additions](../../additions/README.md)). The binding gates still weigh
-whatever source the entry proposes, so a HIP Gaia's cross-matches placed on a
-source the gates refuse ships unbound rather than elsewhere
+([The additions](../../additions/README.md)). Where Gaia placed the HIP, the
+entry must also bind the source that placed it: if the binding gates refuse it,
+Gaia's cross-match and Gaia's brightness contradict each other and the pair is
+queued as `gate_refused`
 ([Both gates weigh every candidate](../../binding/README.md#both-gates-weigh-every-candidate)).
 
 ## The pair-review queue
@@ -52,7 +53,7 @@ source the gates refuse ships unbound rather than elsewhere
 one row per HIP the pair rule names no owner for: `entries`, every Tycho-2
 entry naming the HIP, and `reason` — `unwitnessed` (no HIP source and no one
 entry by position), `no_entry_matches` or `several_match` (the entries whose
-Gaia source is the HIP's). It is a view of the `seed.hip.queued.*` lineage rows
+Gaia source is the HIP's), or `gate_refused` (above). It is a view of the `seed.hip.queued.*` lineage rows
 over the roster's records.
 
 ## Disposing a queued pair

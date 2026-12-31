@@ -19,6 +19,7 @@ const pairLinks = (position = ON_B as typeof ON_B | null) => ({
 const seedLinks = (): SeedLinks => ({
   ...pairLinks(), hdHr: new Map(), cns5ByHip: new Map(), v70aByHd: new Map(), cns5BySource: new Map(),
 });
+const BINDS = () => true;
 const NONE: ReadonlyMap<number, string> = new Map();
 const disposition = (keepEntry: string, entries: readonly string[] = [A, B]) =>
   ({ hip: 10, entries, keepEntry, basis: 'hip2_position', evidence: 'x' }) as unknown as PairDisposition;
@@ -28,31 +29,38 @@ const roster = (tycs: Record<string, number>, hips: Record<number, number>): Pic
 
 describe('placeHips', () => {
   it('takes the only entry, the witnessed one of a pair, and no entry for a HIP Tycho-2 lacks', () => {
-    const placed = placeHips([10, 20, 30], pairLinks(), new Map(), NONE);
+    const placed = placeHips([10, 20, 30], pairLinks(), new Map(), NONE, BINDS);
     expect(placed.get(10)).toEqual({ kind: 'witnessed', entry: B, witness: { by: 'position', separations: SEPARATIONS } });
     expect(placed.get(20)).toEqual({ kind: 'sole', entry: '2-2-2' });
     expect(placed.get(30)).toEqual({ kind: 'no-entry' });
   });
 
   it('queues a pair nothing decides, on no entry', () => {
-    const queued = placeHips([10], pairLinks(null), new Map(), NONE).get(10)!;
+    const queued = placeHips([10], pairLinks(null), new Map(), NONE, BINDS).get(10)!;
     expect(queued.kind).toBe('queued');
     expect(seedPlaces([], new Map([[10, queued]]))).toEqual([{ tyc: null, hip: 10 }]);
   });
 
+  it('queues a pair only Gaia decides where the entry would not bind the source it named', () => {
+    const byGaia = { ...pairLinks(null), links: links({ [B]: 'S1' }) };
+    const place = (binds: boolean) => placeHips([10], byGaia, new Map(), NONE, (tyc, hip, source) => binds && tyc === B && hip === 10 && source === 'S1').get(10);
+    expect(place(true)).toEqual({ kind: 'witnessed', entry: B, witness: { by: 'gaia', sourceId: 'S1' } });
+    expect(place(false)).toEqual({ kind: 'queued', entries: [A, B], queued: { reason: 'gate_refused' } });
+  });
+
   it('lets a disposition decide over the witness, and refuses one restating another pair', () => {
-    expect(placeHips([10], pairLinks(), new Map([[10, disposition(A)]]), NONE).get(10)).toMatchObject({ kind: 'disposed', entry: A });
-    expect(() => placeHips([10], pairLinks(), new Map([[10, disposition(A, [A, '9-9-9'])]]), NONE)).toThrow(/review it again/);
+    expect(placeHips([10], pairLinks(), new Map([[10, disposition(A)]]), NONE, BINDS).get(10)).toMatchObject({ kind: 'disposed', entry: A });
+    expect(() => placeHips([10], pairLinks(), new Map([[10, disposition(A, [A, '9-9-9'])]]), NONE, BINDS)).toThrow(/review it again/);
   });
 
   it('puts a HIP Tycho-2 names nowhere on the entry a cell disposition gives it', () => {
-    expect(placeHips([30], pairLinks(), new Map(), new Map([[30, '8-8-8']])).get(30)).toEqual({ kind: 'ruled', entry: '8-8-8' });
+    expect(placeHips([30], pairLinks(), new Map(), new Map([[30, '8-8-8']]), BINDS).get(30)).toEqual({ kind: 'ruled', entry: '8-8-8' });
   });
 
   it('refuses two HIPs on one entry, and a disposition for a HIP that is not listed', () => {
     const shared = { ...pairLinks(), hipEntries: new Map([[20, ['2-2-2']], [21, ['2-2-2']]]) };
-    expect(() => placeHips([20, 21], shared, new Map(), NONE)).toThrow(/HIP 20 and HIP 21 both sit on Tycho-2 entry 2-2-2/);
-    expect(() => placeHips([20], pairLinks(), new Map([[10, disposition(A)]]), NONE)).toThrow(/does not list: 10/);
+    expect(() => placeHips([20, 21], shared, new Map(), NONE, BINDS)).toThrow(/HIP 20 and HIP 21 both sit on Tycho-2 entry 2-2-2/);
+    expect(() => placeHips([20], pairLinks(), new Map([[10, disposition(A)]]), NONE, BINDS)).toThrow(/does not list: 10/);
   });
 });
 
@@ -61,17 +69,17 @@ describe('rosterSeeds', () => {
     rosterSeeds(seedPlaces([A, B], placed), r, placed, new Map([[A, new Set([1])], [B, new Set([2])]]));
 
   it('carries a line with its HIP onto the other entry of the pair', () => {
-    const placed = placeHips([10], pairLinks(), new Map(), NONE);
+    const placed = placeHips([10], pairLinks(), new Map(), NONE, BINDS);
     expect([...seedsOf(placed, roster({ [A]: 0 }, { 10: 0 }))]).toEqual([[0, { tyc: B, hip: 10 }]]);
   });
 
   it('leaves a line on its own entry where a disposition gives the HIP to a star of its own', () => {
-    const placed = placeHips([10], pairLinks(), new Map([[10, disposition(B)]]), NONE);
+    const placed = placeHips([10], pairLinks(), new Map([[10, disposition(B)]]), NONE, BINDS);
     expect([...seedsOf(placed, roster({ [A]: 0 }, { 10: 0 }))]).toEqual([[0, { tyc: A, hip: null }]]);
   });
 
   it('keeps two lines on their own entries when the HIP moves between them', () => {
-    const placed = placeHips([10], pairLinks(), new Map(), NONE);
+    const placed = placeHips([10], pairLinks(), new Map(), NONE, BINDS);
     expect([...seedsOf(placed, roster({ [A]: 0, [B]: 1 }, { 10: 0 }))])
       .toEqual(expect.arrayContaining([[0, { tyc: A, hip: null }], [1, { tyc: B, hip: 10 }]]));
   });

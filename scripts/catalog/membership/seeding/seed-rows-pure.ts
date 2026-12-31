@@ -10,7 +10,7 @@ import type { PairQueued, PairWitness } from '../merge-derivation/pair-rule/pair
 import type { KeyedOutcome } from '../membership-lineage-pure';
 import type { WitnessSeparation } from '../positional-witness/positional-witness-pure';
 import type { PairDisposition } from '../pair-review-dispositions-pure';
-import { entryOf, placeHips, type HipPlacement } from './hip-placement-pure';
+import { entryOf, placeHips, type BindsUnderGates, type HipPlacement } from './hip-placement-pure';
 import {
   hdsOfOtherEntries, rosterSeeds, seedGls, seedHds, seedPlaces, seedRulings, type SeededGl, type SeedLinks, type SeedPlace,
 } from './seed-records-pure';
@@ -44,10 +44,11 @@ export function seedRows(input: {
   pairDispositions: ReadonlyMap<number, PairDisposition>;
   cellDispositions: Iterable<CellDisposition>;
   simbadTycHd: ClosePairWitnesses['simbadTycHd'];
+  binds: BindsUnderGates;
 }): SeededRows {
   const { tables, idx, links, roster } = input;
   const rulings = seedRulings(input.cellDispositions);
-  const placed = placeHips(tables.hipI239, links, input.pairDispositions, rulings.blends);
+  const placed = placeHips(tables.hipI239, links, input.pairDispositions, rulings.blends, input.binds);
   const places = rosterSeeds(seedPlaces(idx.tycToHds.keys(), placed), roster, placed, links.links.tycHd);
   const anotherStars = hdsOfOtherEntries(places.values(), links, input, idx);
   const seeds = new Map([...places].map(([line, place]): [number, { place: SeedPlace; hds: number[] }] => [

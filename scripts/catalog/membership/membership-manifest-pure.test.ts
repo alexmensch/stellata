@@ -1225,8 +1225,10 @@ describe('buildMembership — the pair rule', () => {
       hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
     }]]);
 
-    it('ships no source where nothing measured which star the HIP is', () => {
-      expect(hip90(lettered({}))).toMatchObject({ tyc: '5-5-2', gaiaSourceId: null });
+    it('queues the pair, on no entry, where Gaia alone placed the HIP and the gates refuse its source', () => {
+      const refused = lettered({});
+      expect(hip90(refused)).toMatchObject({ tyc: null, gaiaSourceId: null });
+      expect(refused.pairReview.map((r) => [r.hip, r.entries, r.reason])).toEqual([[90, ['5-5-1', '5-5-2'], 'gate_refused']]);
     });
 
     it('binds the source its own position names, placed by the rule or by a disposition', () => {

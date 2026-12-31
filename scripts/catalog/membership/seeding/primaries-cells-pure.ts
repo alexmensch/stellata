@@ -13,7 +13,7 @@ export function primariesCells(
   tables: PrimaryTables, idx: Pick<PrimaryIndex, 'tycToHds'>, links: PairLinks,
   pairDispositions: ReadonlyMap<number, PairDisposition>, cellDispositions: Iterable<CellDisposition>,
 ): BindingCells[] {
-  const placed = placeHips(tables.hipI239, links, pairDispositions, seedRulings(cellDispositions).blends);
+  const placed = placeHips(tables.hipI239, links, pairDispositions, seedRulings(cellDispositions).blends, () => true);
   const gls = new Set([...tables.cns5.map((r) => cns5Gl(r)!), ...[...tables.gliese.byKey.values()].map(printedGl)]);
   return [
     ...seedPlaces(idx.tycToHds.keys(), placed).map(({ tyc, hip }) => ({ tyc: tyc ?? '', hip: hip === null ? '' : String(hip), gl: '' })),

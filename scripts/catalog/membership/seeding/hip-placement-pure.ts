@@ -13,9 +13,14 @@ export type HipPlacement =
   | { readonly kind: 'ruled'; readonly entry: string }
   | { readonly kind: 'no-entry' };
 
+/** Whether a record of this entry and HIP binds the source under the gates. */
+export type BindsUnderGates = (tyc: string, hip: number, sourceId: string) => boolean;
+
 export const entryOf = (p: HipPlacement): string | null => ('entry' in p ? p.entry : null);
 
-function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | undefined, ruled: ReadonlyMap<number, string>): HipPlacement {
+function placeHip(
+  hip: number, m: PairLinks, disposition: PairDisposition | undefined, ruled: ReadonlyMap<number, string>, binds: BindsUnderGates,
+): HipPlacement {
   const entries = m.hipEntries.get(hip) ?? [];
   if (disposition !== undefined) {
     if ([...disposition.entries].sort().join('|') !== entries.join('|')) {
@@ -29,18 +34,20 @@ function placeHip(hip: number, m: PairLinks, disposition: PairDisposition | unde
   }
   if (entries.length === 1) return { kind: 'sole', entry: entries[0] };
   const verdict = pairOwner(hip, entries, m);
-  return 'owner' in verdict
-    ? { kind: 'witnessed', entry: verdict.owner, witness: verdict.witness }
-    : { kind: 'queued', entries, queued: verdict };
+  if (!('owner' in verdict)) return { kind: 'queued', entries, queued: verdict };
+  const { owner, witness } = verdict;
+  if (witness.by === 'gaia' && !binds(owner, hip, witness.sourceId)) return { kind: 'queued', entries, queued: { reason: 'gate_refused' } };
+  return { kind: 'witnessed', entry: owner, witness };
 }
 
 export function placeHips(
   hips: Iterable<number>, m: PairLinks, dispositions: ReadonlyMap<number, PairDisposition>, ruled: ReadonlyMap<number, string>,
+  binds: BindsUnderGates,
 ): Map<number, HipPlacement> {
   const placed = new Map<number, HipPlacement>();
   const holder = new Map<string, number>();
   for (const hip of hips) {
-    const placement = placeHip(hip, m, dispositions.get(hip), ruled);
+    const placement = placeHip(hip, m, dispositions.get(hip), ruled, binds);
     placed.set(hip, placement);
     const entry = entryOf(placement);
     if (entry === null) continue;

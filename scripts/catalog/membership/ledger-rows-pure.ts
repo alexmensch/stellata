@@ -86,9 +86,9 @@ export interface MergeDivergenceRow extends RecordIdentifiers, Omit<SpineDiff, '
   cell: SpineDiffCell;
 }
 
-/** Why the pair rule names no owner for a HIP two Tycho-2 entries carry. */
+/** Why a HIP two Tycho-2 entries carry sits on neither. */
 export const PAIR_REVIEW_REASONS = [
-  'unwitnessed', 'no_entry_matches', 'several_match',
+  'unwitnessed', 'no_entry_matches', 'several_match', 'gate_refused',
 ] as const;
 export type PairReviewReason = (typeof PAIR_REVIEW_REASONS)[number];
 
