@@ -31,7 +31,7 @@ import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
-import { CellDispositions } from './merge-derivation/cell-dispositions-pure';
+import { CellDispositions, type UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import { derivedOnlyDivergences, labelLinksFrom, shippedHolders, type MergeDivergence } from './merge-derivation/merge-derivation-pure';
 import { pairLinksFrom, type UnwitnessedPosition } from './merge-derivation/pair-rule/pair-rule-pure';
@@ -1539,5 +1539,37 @@ describe('buildMembership — derived-only edits', () => {
   it('weighs the holder\'s unlinked GJ against the record after the move', () => {
     expect(codes(moved)['merge.unlinked.gl.not-shipped']).toBe(1);
     expect(codes(moved)['merge.unlinked.gl.queued']).toBe(0);
+  });
+
+  describe('a GJ that leaves its record', () => {
+    /** The same two records, CNS5's one row for GJ 900 being neither's. */
+    const leaving = (gaiaSourceId: string | null, dispositions: UnlinkedDisposition[] = []): MembershipResult => {
+      const t: PrimaryTables = {
+        ...moveTables, cns5: [...tables.cns5, { cns5: 8, gj: '900', gjComp: null, gaiaSourceId, hip: null, astrometry: null }],
+      };
+      return buildMembership({
+        ...input,
+        spine: [...spine, spineRow({ tyc: '8-1-1', hip: '80' }), spineRow({ tyc: '8-2-1', hip: '81', gl: 'Gl 900' })],
+        tables: t,
+        evidence: gateEvidence(t, new Map([['777', 14.0]]), new Map(), new Set(['888', '6060', '777', '8080', '8181', '9090'])),
+        cellDispositions: new CellDispositions(dispositions),
+      });
+    };
+    const shipping = (r: MembershipResult) => r.rows.filter((x) => x.gl !== null && /900$/.test(x.gl))
+      .map(({ tyc, gl, gaiaSourceId, originKey }) => ({ tyc, gl, gaiaSourceId, originKey }));
+
+    it('frees CNS5\'s own star for the additions', () => {
+      const r = leaving('9090');
+      expect(codes(r)['merge.unlinked.gl.leaves.cns5-other-star']).toBe(1);
+      expect(shipping(r)).toEqual([{ tyc: null, gl: 'GJ 900', gaiaSourceId: '9090', originKey: 'cns5:8' }]);
+    });
+
+    it('lands on the record a disposition names, admitting no addition for it', () => {
+      const r = leaving(null, [
+        { divergence: 'unlinked', tyc: '8-2-1', cell: 'gl', ships: 'Gl 900', basis: 'other_star', onto: '8-1-1', evidence: 'e' },
+      ]);
+      expect(codes(r)['merge.unlinked.gl.leaves.disposed']).toBe(1);
+      expect(shipping(r)).toMatchObject([{ tyc: '8-1-1', gl: 'Gl 900', gaiaSourceId: '8080' }]);
+    });
   });
 });
