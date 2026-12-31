@@ -47,6 +47,16 @@ Gaia's cross-match and Gaia's brightness contradict each other and the pair is
 queued as `gate_refused`
 ([Both gates weigh every candidate](../../binding/README.md#both-gates-weigh-every-candidate)).
 
+### SIMBAD's name for the entry
+
+A HIP on the wrong entry of a pair ships its sibling's HD, so
+`../../membership-manifest-gate.test.ts` holds each record the rule, a
+disposition or a ruling placed to SIMBAD's TYC → HD answer for its entry, and
+fails on a new one it contradicts. Six are pinned, by HIP, each a close pair
+whose HDs IV/25 and SIMBAD give differently; which star each number names is
+`stellata-hooj.46.4.1`'s to decide from the HD catalogue's own magnitudes. A
+failure on another HIP is a misplaced record to review, never a name to add.
+
 ## The pair-review queue
 
 `data/membership/pair-review.tsv`, keyed on the record's five identifier cells,

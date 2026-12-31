@@ -67,6 +67,10 @@ import { confirmsLabel } from '../classic-ids/label-merge/label-merge-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
+import { CELL_DISPOSITIONS } from './merge-derivation/cell-dispositions-source';
+import { pairEntries } from './merge-derivation/pair-rule/pair-rule-pure';
+import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
+import { hdNumbers } from '../simbad/simbad-tyc-hd-parse';
 import {
   isSolRecord,
   MEMBERSHIP_MANIFEST,
@@ -88,6 +92,8 @@ const POSITION_NAMED_ROWS = 231;
 const POSITION_DISPUTED_ROWS = 1;
 // Each is a magnitude refusal: binding/README.md#the-star-a-hips-position-names.
 const PLACED_ELSEWHERE_HIPS: readonly number[] = [14669, 23873, 88745];
+// merge-derivation/pair-rule/README.md#simbads-name-for-the-entry
+const PAIR_HDS_SIMBAD_CONTRADICTS: readonly number[] = [3885, 13914, 78727, 88404, 96858, 107241];
 // Close pairs whose WGSN HIP and HR name different components; a new name here is a mislettered pair to fix, not to list.
 const WGSN_HIP_HR_SPLIT = ['Guniibuu', 'Tegmine'];
 
@@ -308,6 +314,19 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
     expect(at((r) => r.hd === 224598)).toEqual([['4289-758-1', null, 224598, '2017236741826492032']]);
     expect(at((r) => r.hip === 118240)).toEqual([['4289-638-1', 118240, null, '2017236707466750464']]);
     expect(at((r) => r.hd === 222834 || r.hip === 117081).map(([tyc, hip, hd]) => [tyc, hip, hd]).sort()).toEqual([['6984-1487-1', 117081, 222834]]);
+  });
+
+  it('ships an HD SIMBAD gives another star on no pair entry a HIP was placed on, but the pinned ones', () => {
+    const cells = CELL_DISPOSITIONS.read();
+    const placedOn = new Set([...pairEntries(TYCHO2.read()), ...cells.flatMap((d) => (d.divergence === 'unlinked' && d.cell === 'hip' ? [d.tyc] : []))]);
+    const disposed = new Set(cells.flatMap((d) => (d.divergence === 'differs' ? [d.tyc] : [])));
+    const simbad = SIMBAD_TYC_HD.read();
+    const contradicted = manifest.flatMap(({ tyc, hip, hd }) => {
+      if (tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc)) return [];
+      const answer = simbad.get(tyc);
+      return answer === undefined || hdNumbers(answer).includes(hd) ? [] : [hip];
+    });
+    expect(contradicted.sort((a, b) => a - b)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });
 
   it('marks one row the Sun, on no identifier', () => {
