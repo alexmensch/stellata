@@ -376,10 +376,10 @@ service too busy! No connection available for the moment", also a
 503 (2026-12-31). Any other transient failure keeps SIMBAD's 1, 2, 4 s.
 
 **ARI is asked twice for a query, 30 s apart** (its mirror's own
-`retryDelaysMs`, which stand in for both of the archive's schedules). It is the only mirror
-behind ESA, so a query both refuse ends the pull, and each restart asks ARI
-again: on 2026-12-29 it refused all five tries of every query it was sent, 11
-queries in three hours. Two tries span the time the five did.
+`retryDelaysMs`, which stand in for both of the archive's schedules). It is the
+only mirror behind ESA, so a query both refuse ends the pull, and each restart
+asks ARI again: on 2026-12-29 it refused all five tries of every query it was
+sent, 11 queries in three hours. Two tries span the time the five did.
 
 **Every wait is lengthened by a random 0 to 20 %** (`RETRY_SPREAD`, in
 `retrySleep`), so pulls refused at the same moment do not ask again at the
