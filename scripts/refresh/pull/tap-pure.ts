@@ -42,7 +42,6 @@ export interface ArchiveQuery {
   readonly stored?: readonly string[];
 }
 
-/** Ten minutes in all: README.md#how-often-a-service-is-asked. */
 const QUEUE_FULL_DELAYS_MS: readonly number[] = [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)];
 
 const bare = (identifier: string): string => identifier;
