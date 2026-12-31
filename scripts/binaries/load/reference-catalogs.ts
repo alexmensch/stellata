@@ -9,14 +9,12 @@ import { GAIA_ASTROMETRY } from '../../catalog/sources/gaia-astrometry-source';
 import { GAIA_NSS } from '../../catalog/sources/gaia-nss-source';
 import { HIP_CCDM } from '../../catalog/multiplicity/hip-ccdm-source';
 import { HIP_PHOTOMETRY } from '../../catalog/photometry/hip-photometry-source';
-import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
-import { ATHYG_CLASSIC_IDS } from '../../catalog/spine/athyg-classic-ids-source';
+import type { PrintedHipValue, ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 import { SIMBAD_WDS_XIDS } from '../../catalog/membership/binding/simbad-wds-xids-source';
 import { bandCheck, type RowBand } from '../../refresh/pull/gates-pure';
 import type { Check } from '../../util/emit-artifacts';
 import { fold, prefixed } from '../../util/counts/tally-pure';
 import type { ComponentKey, DiscovererKey, PairRowKey } from '../component-tokens-pure';
-import { parseAthygRows, type AthygRow } from './athyg-pure';
 import {
   BLANK_RESCUE_OUTCOMES, rescueBlankComponents, type BlankRescueDecision,
 } from './blank-rescue-pure';
@@ -26,7 +24,7 @@ import {
 import { ASTROMETRY_EXCLUSIONS } from './astrometry-exclusions-source';
 import { applyAstrometryExclusions, parseNssOrbits, type AstrometryExclusionOutcome, type NssOrbitRow } from './gaia-pure';
 import {
-  buildIndices, nssOrigins, parseCcdmIndex, scrubAthygGaia, type CcdmIndex, type IdentifierIndices,
+  buildIndices, nssOrigins, parseCcdmIndex, type CcdmIndex, type IdentifierIndices,
   MOTIONLESS_OUTCOMES, motionlessOutcome,
 } from './indices-pure';
 import {
@@ -67,7 +65,7 @@ import { WITHHELD_MANIFEST, buildManifestIndex, type ManifestStar } from './mani
 export const ROW_BANDS = {
   wdsSumm: { min: 140_000, max: 174_000 },
   orb6: { min: 3_600, max: 4_500 },
-  athyg: { min: 280_000, max: 345_000 },
+  hipVMag: { min: 106_000, max: 130_000 },
   ccdm: { min: 100_000, max: 140_000 },
   hip2: { min: 106_000, max: 130_000 },
 } as const satisfies Record<string, RowBand>;
@@ -85,12 +83,12 @@ export interface Stage1Inputs {
   readonly wdsSumm: readonly WdsPair[];
   readonly orb6: Orb6Parse;
   readonly orb6ComponentOverrides: ReadonlyMap<DiscovererKey, string>;
-  readonly athyg: readonly AthygRow[];
   readonly ccdm: CcdmIndex;
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
+  readonly hipVMag: ReadonlyMap<number, PrintedHipValue>;
   readonly tycToGaia: TycSources;
   readonly nss: ReadonlyMap<string, NssOrbitRow>;
   readonly astrometry: ReadonlyMap<string, GaiaAstrometryRow>;
@@ -115,8 +113,6 @@ export interface ReferenceCatalogs {
   readonly synthesizedMscPairs: readonly WdsPair[];
   /** Curated letters applied, blank rows under a rescued system aligned to AB. */
   readonly orb6: readonly Orb6Entry[];
-  /** `gaia` emptied where the magnitude gate refused it. */
-  readonly athyg: readonly AthygRow[];
   readonly indices: IdentifierIndices;
   /** README.md#the-manifest */
   readonly manifestStars: readonly ManifestStar[];
@@ -147,7 +143,6 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
 
   const exclusion = applyAstrometryExclusions(inputs.astrometry, inputs.astrometryExclusions);
   const srcToAstrometry = calibrateGaiaRows(exclusion.kept);
-  const scrubbed = scrubAthygGaia(inputs.athyg, srcToAstrometry);
   const byDesignation = inputs.manifest.kind === 'withheld'
     ? { tycho2: new Map(), cns5: new Map(), gliese: emptyGlieseIndex(), simbadValues: emptySimbadValueIndex() }
     : inputs.manifest;
@@ -163,11 +158,11 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
 
   const msc = buildMscLookup(inputs.msc.systems, inputs.msc.orbits, inputs.msc.components);
   const indices = buildIndices({
-    athyg: scrubbed.rows,
     hip2: inputs.hip2,
     hipToGaia: inputs.hipToGaia,
     hipMatchArcsec: inputs.hipMatchArcsec,
     hipReferenceComponent: inputs.hipReferenceComponent,
+    hipVMag: inputs.hipVMag,
     hipToManifestGaia: manifest.hipToGaia,
     manifestHds: manifest.hds,
     manifestDesignations: manifest.designations,
@@ -181,7 +176,6 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     ccdm: inputs.ccdm,
     simbadWdsSpectra: joinSimbadWdsSpectra(inputs.simbadSptypeByOid, inputs.simbadWdsXids),
     componentSptypeOverrides: inputs.componentSptypeOverrides,
-    athygGaiaMagRejected: scrubbed.rejected,
     msc,
   });
 
@@ -194,7 +188,6 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     synthesizedOrb6Pairs: freezeAll(orphans),
     synthesizedMscPairs: freezeAll(mscPairs.pairs),
     orb6: freezeAll([...rescue.orb6]),
-    athyg: freezeAll([...scrubbed.rows]),
     indices: Object.freeze(indices),
     manifestStars: manifest.stars,
     simbadWdsXids: inputs.simbadWdsXids,
@@ -208,7 +201,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     checks: Object.freeze([
       bandCheck('WDS summary parse', inputs.wdsSumm.length, ROW_BANDS.wdsSumm),
       bandCheck('ORB6 parse', inputs.orb6.entries.length, ROW_BANDS.orb6),
-      bandCheck('AT-HYG parse', inputs.athyg.length, ROW_BANDS.athyg),
+      bandCheck('Hipparcos V parse', inputs.hipVMag.size, ROW_BANDS.hipVMag),
       bandCheck('CCDM parse', inputs.ccdm.rows, ROW_BANDS.ccdm),
       bandCheck('HIP2 parse', inputs.hip2.size, ROW_BANDS.hip2),
     ]),
@@ -220,6 +213,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
 export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Promise<ReferenceCatalogs> {
   const simbadXids = parseSimbadWdsXids(SIMBAD_WDS_XIDS.read());
   const hipMatch = GAIA_HIP_XMATCH.read();
+  const hipparcos = HIP_PHOTOMETRY.read();
   const astrometry = GAIA_ASTROMETRY.read();
   const records = manifest === 'read' ? [...artifactRows(MEMBERSHIP_MANIFEST)] : [];
   await addMagnitudeTermAstrometry(astrometry, magnitudeTermSourceIds(records));
@@ -227,12 +221,12 @@ export async function loadReferenceCatalogs(manifest: ManifestInput['kind']): Pr
     wdsSumm: WDS_SUMM.read(),
     orb6: ORB6.read(),
     orb6ComponentOverrides: ORB6_COMPONENT_OVERRIDES.read(),
-    athyg: parseAthygRows(ATHYG_CLASSIC_IDS.read()),
     ccdm: parseCcdmIndex(HIP_CCDM.read()),
     hip2: HIP2.read().astrometry,
     hipToGaia: hipMatch.sources,
     hipMatchArcsec: hipMatch.arcsec,
-    hipReferenceComponent: HIP_PHOTOMETRY.read().referenceComponent,
+    hipReferenceComponent: hipparcos.referenceComponent,
+    hipVMag: hipparcos.vmag,
     tycToGaia: await GAIA_TYC_XMATCH.read(),
     nss: parseNssOrbits(GAIA_NSS.read(), GAIA_NSS),
     astrometry,
@@ -255,7 +249,6 @@ export function stage1Counts(c: ReferenceCatalogs) {
   return {
     msc_orbits_unmapped: c.indices.msc.nOrbitsUnmapped,
     xwalk_hip_mag_rejected: c.indices.xwalkMagRejected.length,
-    athyg_gaia_mag_rejected: c.indices.athygGaiaMagRejected.length,
     synthesized_orb6_orphan_pairs: c.synthesizedOrb6Pairs.length,
     synthesized_msc_inner_pairs: msc.synthesized,
     blank_components_rescued: rescue.rescued,

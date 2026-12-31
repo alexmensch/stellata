@@ -31,7 +31,8 @@ scripts/binaries/optical/
                                   the separation-limit, decisive-gap and
                                   disturbed-gap witnesses.
   wide-binary-pure.ts (+ test)    The wide-binary witness, and the parse of
-                                  El-Badry 2021's table.
+                                  El-Badry 2021's table, kept to the
+                                  sources asked.
   wide-binaries-source.ts         WIDE_BINARIES, that table declared.
   escape-velocity-pure.ts         Escape and transverse velocity, and the
     (+ test)                      safety factor every velocity test shares;

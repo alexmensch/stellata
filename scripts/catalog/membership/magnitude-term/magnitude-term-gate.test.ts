@@ -52,10 +52,10 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
   });
 
   it('unions onto the primaries at the record total the floor implies', () => {
-    expect(boundSourceIds.size).toBe(375_415);
+    expect(boundSourceIds.size).toBe(375_420);
     const newcomers = magnitudeTermNewcomers(selection.keptSourceIds, boundSourceIds);
     expect(newcomers.length).toBe(598_180);
-    expect(boundSourceIds.size + newcomers.length).toBe(973_595);
+    expect(boundSourceIds.size + newcomers.length).toBe(973_600);
   });
 
   it('is the union the committed manifest already carries', () => {
@@ -69,7 +69,7 @@ describe.skipIf(!readable)('the floor over the committed pull', () => {
       if (boundSourceIds.has(sourceId)) both++;
     }
     expect(both).toBe(331_749);
-    expect(boundSourceIds.size - both).toBe(43_666);
+    expect(boundSourceIds.size - both).toBe(43_671);
   });
 
   it('reads the 5p astrometry of exactly the sources it is handed', async () => {

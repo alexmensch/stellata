@@ -11,7 +11,7 @@ import {
   type PrimaryTables,
   type SpineKeys,
 } from '../../spine/primaries-audit-pure';
-import { compareDesignations } from '../../../sid/sid-pure';
+import { compareDesignations, glDesignation } from '../../../sid/sid-pure';
 import { UnionFind } from '../../../util/union-find-pure';
 import { nullableCell } from '../../../util/tsv/artifact-pure';
 import { identityRow, type IdentityCells, type IdentityRow } from '../../lineage/identity/identity-pure';
@@ -82,12 +82,6 @@ interface Claims {
    *  drops any raw source two addition groups reach, so no admitted row can
    *  take a source another group would have. */
   gaia: Set<string>;
-}
-
-/** The `gl:` designation a record answers to — `starDesignations`' form, which
- *  is the raw cell and not the normalised key. */
-function glDesignation(cell: string): string {
-  return `gl:${cell.trim().replace(/\s+/g, '_')}`;
 }
 
 /** Matched on the normalised key alone, LETTER INCLUDED — never the bare

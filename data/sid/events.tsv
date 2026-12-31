@@ -10619,3 +10619,7 @@ sid	date	event	code	params	successor	build_version
 988655	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:08069+2530-Aa,Ab/Ab"}		
 988656	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:17089+6925-Aa,Ab/Ab"}		
 988657	2026-12-30	mint	promotion.minted.synthetic	{"key":"multiples:20399+1115-Ca,Cb/Cb"}		
+988658	2026-12-30	mint	membership.admit.cns5-census.crosswalk-gated	{"key":"cns5:3236"}		
+988659	2026-12-30	mint	membership.admit.cns5-census.crosswalk-gated	{"key":"cns5:2056"}		
+988660	2026-12-30	mint	membership.admit.cns5-census.crosswalk-gated	{"key":"cns5:3525"}		
+988661	2026-12-30	mint	membership.admit.cns5-census.crosswalk-gated	{"key":"cns5:18"}		

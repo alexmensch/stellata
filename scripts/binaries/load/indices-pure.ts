@@ -2,22 +2,20 @@
 
 import type { Hip2AstrometryRow } from '../../catalog/sources/hip2-source';
 import type { TycSources } from '../../catalog/parse/gaia-xmatch';
-import { gMinusVRejects } from '../../catalog/membership/binding/binding-gate-pure';
+import { magnitudeOutcome } from '../../catalog/membership/binding/binding-gate-pure';
 import type { ColumnTable } from '../../util/tsv/table-pure';
 import type { ComponentKey } from '../component-tokens-pure';
-import type { AthygRow } from './athyg-pure';
 import type { NssOrbitRow } from './gaia-pure';
 import type { MscLookup } from './msc-pure';
-import type { GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import type { ManifestDesignations, ManifestHds, ManifestIndex } from './manifest-stars-pure';
 import type { DirectionLookups } from '../../catalog/distance/direction-cascade';
 import { resolveStar, type ResolvedProperMotion, type StarSources } from '../../catalog/distance/space-motion';
 import { gaiaPosition } from '../../catalog/measured-position/source-positions-pure';
-import type { ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
+import { printedByHip, type PrintedHipValue, type ReferenceComponent } from '../../catalog/photometry/hip-photometry-parse-pure';
 
 export interface RejectedBinding {
-  readonly hip: number | null;
+  readonly hip: number;
   readonly sourceId: string;
 }
 
@@ -56,36 +54,12 @@ export interface IdentifierIndices {
   /** Curated MK type, keyed on the raw multiples.tsv comp form. */
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
   readonly xwalkMagRejected: readonly RejectedBinding[];
-  readonly athygGaiaMagRejected: readonly RejectedBinding[];
   readonly msc: MscLookup;
 }
 
 /** Gaia's HIP cross-walk, else the membership manifest's derived source. */
 export function sourceForHip(hip: number, indices: Pick<IdentifierIndices, 'hipToGaia' | 'hipToManifestGaia'>): string | null {
   return indices.hipToGaia.get(hip) ?? indices.hipToManifestGaia.get(hip) ?? null;
-}
-
-/** A bound source more than the threshold fainter in G than the star's V
- *  cannot carry the light the HIP names. Missing V, an unpulled source or a
- *  missing G is unverifiable, and trusted. */
-function magInconsistent(
-  vMag: number | null, sourceId: string, astrometry: ReadonlyMap<string, GaiaAstrometryRow>,
-): boolean {
-  if (vMag === null) return false;
-  const gMag = astrometry.get(sourceId)?.gMag ?? null;
-  return gMag !== null && gMinusVRejects(gMag, vMag);
-}
-
-export function scrubAthygGaia(
-  athyg: readonly AthygRow[], astrometry: ReadonlyMap<string, GaiaAstrometryRow>,
-): { rows: readonly AthygRow[]; rejected: readonly RejectedBinding[] } {
-  const rejected: RejectedBinding[] = [];
-  const rows = athyg.map((row) => {
-    if (row.gaia === null || !magInconsistent(row.vMag, row.gaia, astrometry)) return row;
-    rejected.push({ hip: row.hip, sourceId: row.gaia });
-    return { ...row, gaia: null };
-  });
-  return { rows, rejected };
 }
 
 export interface CcdmIndex {
@@ -115,12 +89,11 @@ export function parseCcdmIndex(table: ColumnTable): CcdmIndex {
 }
 
 export interface IndexInputs {
-  /** Already through `scrubAthygGaia`. */
-  readonly athyg: readonly AthygRow[];
   readonly hip2: ReadonlyMap<number, Hip2AstrometryRow>;
   readonly hipToGaia: ReadonlyMap<number, string>;
   readonly hipMatchArcsec: ReadonlyMap<number, number>;
   readonly hipReferenceComponent: ReadonlyMap<number, ReferenceComponent>;
+  readonly hipVMag: ReadonlyMap<number, PrintedHipValue>;
   readonly hipToManifestGaia: ReadonlyMap<number, string>;
   readonly manifestHds: ManifestHds;
   readonly manifestDesignations: ManifestDesignations;
@@ -136,7 +109,6 @@ export interface IndexInputs {
   readonly ccdm: CcdmIndex;
   readonly simbadWdsSpectra: ReadonlyMap<ComponentKey, string>;
   readonly componentSptypeOverrides: ReadonlyMap<ComponentKey, string>;
-  readonly athygGaiaMagRejected: readonly RejectedBinding[];
   readonly msc: MscLookup;
 }
 
@@ -168,18 +140,17 @@ export function motionlessOutcome({ rescue }: ResolvedProperMotion): MotionlessO
 }
 
 /** The lookups, with the magnitude gate applied to the HIP → DR3 cross-walk
- *  (keyed on the HIP's AT-HYG V) before its inverse is taken, so no rejected
- *  source is ever attributed to the HIP. A later AT-HYG row wins a shared
- *  identifier. */
+ *  (against Hipparcos's printed V) before its inverse is taken, so no rejected
+ *  source is ever attributed to the HIP. */
 export function buildIndices(inputs: IndexInputs): IdentifierIndices {
-  const hipToAthyg = new Map<number, AthygRow>();
-  for (const row of inputs.athyg) if (row.hip !== null) hipToAthyg.set(row.hip, row);
-
+  const gaia = {
+    gMagOf: (sourceId: string) => inputs.srcToAstrometry.get(sourceId)?.gMag ?? null,
+    hasPulledRow: (sourceId: string) => inputs.srcToAstrometry.has(sourceId),
+  };
   const xwalkMagRejected: RejectedBinding[] = [];
   const hipToGaia = new Map<number, string>();
   for (const [hip, sourceId] of inputs.hipToGaia) {
-    const athygRow = hipToAthyg.get(hip);
-    if (athygRow !== undefined && magInconsistent(athygRow.vMag, sourceId, inputs.srcToAstrometry)) {
+    if (magnitudeOutcome(sourceId, printedByHip(inputs.hipVMag, hip)?.value ?? null, gaia) === 'rejected') {
       xwalkMagRejected.push({ hip, sourceId });
       continue;
     }
@@ -213,7 +184,6 @@ export function buildIndices(inputs: IndexInputs): IdentifierIndices {
     simbadWdsSpectra: inputs.simbadWdsSpectra,
     componentSptypeOverrides: inputs.componentSptypeOverrides,
     xwalkMagRejected,
-    athygGaiaMagRejected: inputs.athygGaiaMagRejected,
     msc: inputs.msc,
   };
 }

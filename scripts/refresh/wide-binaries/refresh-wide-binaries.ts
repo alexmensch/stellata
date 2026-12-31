@@ -1,12 +1,27 @@
-// refresh:wide-binaries — El-Badry 2021's candidate pairs whose two sources build:binaries can bind, each with its chance-alignment ratio. See README.md.
+// refresh:wide-binaries — every pair of El-Badry 2021's wide-binary catalogue with its chance-alignment ratio, off the author's own release. See README.md.
 
-import type { PullDescription } from '../../util/emit-artifacts';
-import { describePhasedPull, runPhasedPull } from '../pull/pull';
-import { readBindableSources } from './bindable-sources';
+import { createReadStream, rmSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { createGunzip } from 'node:zlib';
+
+import { reportService } from '../../util/answered-by';
+import { emitArtifacts } from '../../util/emit-artifacts';
+import { REPO_ROOT } from '../../util/paths';
+import { LIVE } from '../pull/pull';
+import { downloadFile, keepDownload } from './kept-download';
 import { WIDE_BINARIES_OUTPUTS } from './wide-binaries-outputs';
-import { wideBinariesPull } from './wide-binaries-pure';
+import { CATALOG_FILE, describeWideBinaries, wideBinariesTable } from './wide-binaries-pure';
 
-const pull = async () => wideBinariesPull(WIDE_BINARIES_OUTPUTS, await readBindableSources());
+const OUT = WIDE_BINARIES_OUTPUTS.files.pairs;
+/** README.md#the-download-is-kept-until-the-table-lands */
+const KEPT = resolve(REPO_ROOT, `${OUT}.ckpt`, `${CATALOG_FILE.md5}.fits.gz`);
 
-export const describe = async (): Promise<PullDescription> => describePhasedPull(await pull());
-export const main = async (): Promise<void> => runPhasedPull(await pull());
+export const describe = () => describeWideBinaries();
+
+export async function main(): Promise<void> {
+  await keepDownload(KEPT, CATALOG_FILE, (to) => downloadFile(CATALOG_FILE.url, to, LIVE), LIVE.log);
+  const { text, checks } = await wideBinariesTable(OUT, createReadStream(KEPT).compose(createGunzip()));
+  emitArtifacts({ outputs: WIDE_BINARIES_OUTPUTS, files: { pairs: text }, checks });
+  reportService(CATALOG_FILE.service);
+  rmSync(dirname(KEPT), { recursive: true });
+}

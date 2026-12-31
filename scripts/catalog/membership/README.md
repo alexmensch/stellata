@@ -73,7 +73,9 @@ scripts/catalog/membership/
                                   — the pair rule, binding/spine-settle and
                                   the spine side (repeated until SIMBAD's
                                   check refuses no move), the derived-only
-                                  verdicts and GJ renumberings, the spine side again with their
+                                  verdicts and GJ renumberings, the
+                                  unlinked verdicts on the records those
+                                  leave, the spine side again with their
                                   edits, the rest of the merge derivation
                                   on the edited records, the fold check,
                                   additions/admission, the magnitude rows —
@@ -221,7 +223,8 @@ on the frozen cell**, and this build writes the resulting
 `data/classic-ids/label_flips.tsv`. **The merge happens once, here**, and one
 producer is what says that queue, with the merge derivation's label edits applied
 after it ([Settling a derived-only cell](merge-derivation/README.md#settling-a-derived-only-cell),
-[The GJ of a HIP](merge-derivation/README.md#the-gj-of-a-hip)),
+[The GJ of a HIP](merge-derivation/README.md#the-gj-of-a-hip),
+[Settling an unlinked cell](merge-derivation/README.md#settling-an-unlinked-cell)),
 enumerates every departure from the spine's cells — the property
 [Parity is the manifest's gate now](../spine/README.md#parity-is-the-manifests-gate-now) rests on.
 The record build reads the manifest's cells as final and
@@ -288,7 +291,7 @@ else reads the spine. The file, its checks and the folds' identity rule:
 ## The additions
 
 The primaries' rows the spine lacks — IV/25 Tycho-2 stars, I/239 HIPs, CNS5
-census rows — are grouped into stars, bound through the spine's own
+census rows, one whose GJ just left another star's record included — are grouped into stars, bound through the spine's own
 derivation and admitted under the collision guard's rule, or ledgered onto
 the record they resolve to. The cohorts, the grouping, admission and its
 outcomes, and why admission is not a promise of a record:

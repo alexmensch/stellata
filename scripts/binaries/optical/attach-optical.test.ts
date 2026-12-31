@@ -8,6 +8,7 @@ import { NO_ORBIT } from '../orbits/select-orbit-pure';
 import type { DecomposedPair } from '../resolve/components-pure';
 import { astrometryMap, decomposed, indices } from '../resolve/resolve-fixture';
 import { attachStage5, opticalTally, stage5Rates } from './attach-optical';
+import { wideBinariesOf } from './evidence-fixture';
 import { OPTICAL_VIA, tagOf } from './witnesses-pure';
 import { stage5Report } from './stage5-report-pure';
 
@@ -32,7 +33,7 @@ function run(pairs: readonly DecomposedPair[], masses: readonly number[]) {
     const at = { parallax: { parallaxMas: 21.2, parallaxErrorMas: 0.1 }, distPc: 1000 / 21.2, basis: 'sound' as const, pm: null, direction: { x: 1, y: 0, z: 0 } };
     return { primary: at, secondary: at };
   } }, {
-    indices: ix, masses: new Map(pairs.map((p, i) => [p, masses[i]])), rejections: new Map(), wideBinaries: new Map(),
+    indices: ix, masses: new Map(pairs.map((p, i) => [p, masses[i]])), rejections: new Map(), wideBinaries: wideBinariesOf(),
   });
 }
 

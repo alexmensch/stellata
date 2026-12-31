@@ -1,6 +1,5 @@
 // Test-only builders for the Stage 1 row types.
 
-import type { AthygRow } from './athyg-pure';
 import { GAIA_ASTROMETRY, type GaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-source';
 import type { MscLookup, MscOrbitRow, MscSystemRow } from './msc-pure';
 import { gaiaAstrometryRow } from '../../catalog/sources/gaia-astrometry-fixture';
@@ -30,13 +29,6 @@ export function mscOrbit(over: Partial<MscOrbitRow> = {}): MscOrbitRow {
     ...over,
   };
   return { ...fields, origin: over.origin ?? groupRowRef(MSC_ORBITS, fields, [1]) };
-}
-
-export function athygRow(over: Partial<AthygRow> = {}): AthygRow {
-  return {
-    hip: null, gaia: null, vMag: null,
-    ...over,
-  };
 }
 
 /** A 5p row; `sourceId` keys its ref. */

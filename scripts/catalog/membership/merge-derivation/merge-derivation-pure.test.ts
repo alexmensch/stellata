@@ -5,11 +5,11 @@ import { skyPositionAtEpoch } from '../../../../src/astro-core/equatorial-basis'
 import { TYCHO2_MEAN_EPOCH } from '../../measured-position/source-positions-pure';
 import { overrideKey } from '../../classic-ids/label-merge/label-merge-pure';
 import { tycho2Row } from '../../tycho2-fixture';
-import { CellDispositions, type DerivedOnlyDisposition, type DiffersDisposition } from './cell-dispositions-pure';
+import { CellDispositions, type DerivedOnlyDisposition, type DiffersDisposition, type UnlinkedDisposition } from './cell-dispositions-pure';
 import {
-  applyLabelEdits, derivedLabelEdits, disposedRefs, hdToHr, renumberedDivergences,
-  type HolderCells, type LabelEdit, type MergeDivergence, type MergeLinks, type ShippedCells,
+  disposedRefs, hdToHr, renumberedDivergences, type HolderCells, type MergeDivergence, type MergeLinks,
 } from './merge-derivation-pure';
+import type { LabelEdit } from './label-edits-pure';
 import { A, B, divergences, links, mergeLinks, row, shippedAsIs } from './merge-links-fixture';
 
 describe('hdToHr', () => {
@@ -222,59 +222,6 @@ describe('mergeDivergences', () => {
     });
   });
 
-  describe('derivedLabelEdits', () => {
-    const record = (originKey: string, cells: Partial<ShippedCells>) => ({
-      tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey, ...cells,
-    });
-    const derivedOnly = (cell: 'hd' | 'hr' | 'gl', value: string, verdict: unknown) =>
-      ({ kind: 'derived-only', cell, value, verdict }) as MergeDivergence;
-
-    it('puts a fill on its record and a move on its record, off the one it leaves', () => {
-      const edits = derivedLabelEdits([
-        { key: 'a', divergence: derivedOnly('hd', '300', { fills: 'close-pair-uncontested' }) },
-        { key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) },
-        { key: 'd', divergence: derivedOnly('hr', '9', { moves: 'v50-pair', from: 'e' }) },
-        { key: 'a', divergence: derivedOnly('gl', 'GJ 1', { queued: 'no-rule', held: false }) },
-        { key: 'f', divergence: derivedOnly('hd', '7', { disposed: 'issuer_record', from: 'g' }) },
-        { key: 'a', divergence: derivedOnly('hd', '8', { disposed: 'undecided', queued: 'no-rule', held: true }) },
-      ], [record('a', {}), record('b', {}), record('c', { gl: 'Gl 854' }), record('d', {}), record('e', { hr: 9, hrAlt: [10] }), record('f', {}), record('g', { hd: 7 })]);
-      expect(Object.fromEntries(edits)).toEqual({
-        a: [{ cell: 'hd', change: 'add', value: '300' }],
-        f: [{ cell: 'hd', change: 'add', value: '7' }],
-        g: [{ cell: 'hd', change: 'remove', value: '7' }],
-        b: [{ cell: 'gl', change: 'add', value: 'GJ 854' }],
-        c: [{ cell: 'gl', change: 'remove', value: 'GJ 854' }],
-        d: [{ cell: 'hr', change: 'add', value: '9' }],
-        e: [{ cell: 'hr', change: 'remove', value: '9' }],
-      });
-      expect(applyLabelEdits(record('e', { hr: 9, hrAlt: [10] }), edits.get('e')!, 'e')).toMatchObject({ hr: 10, hrAlt: [] });
-    });
-
-    it('replaces a renumbered GJ', () => {
-      const edits = derivedLabelEdits(
-        [{ key: 'a', divergence: { kind: 'renumbered', cell: 'gl', ships: 'Gl 508.1', value: 'GJ 9441', rule: 'cns5-hip' } }], [record('a', { gl: 'Gl 508.1' })],
-      );
-      expect(applyLabelEdits(record('a', { gl: 'Gl 508.1' }), edits.get('a')!, 'a').gl).toBe('GJ 9441');
-    });
-
-    it('changes only the edited cell, so a label attestation will drop is still there for it to drop', () => {
-      const merged = record('a', { hd: 5, hdAlt: [6], hr: 7 });
-      expect(applyLabelEdits(merged, [{ cell: 'gl', change: 'add', value: 'GJ 1' }], 'a'))
-        .toEqual({ ...merged, gl: 'GJ 1' });
-    });
-
-    it('refuses a fill into a filled cell, and a move off a record not shipping the value', () => {
-      expect(() => derivedLabelEdits([{ key: 'a', divergence: derivedOnly('hd', '300', { fills: 'close-pair-uncontested' }) }], [record('a', { hd: 5 })]))
-        .toThrow(/a takes hd 300 into a cell it already fills/);
-      expect(() => derivedLabelEdits([{ key: 'b', divergence: derivedOnly('gl', 'GJ 854', { moves: 'cns5-source', from: 'c' }) }], [record('b', {}), record('c', {})]))
-        .toThrow(/moving gl GJ 854 off a record that does not ship it/);
-      expect(() => derivedLabelEdits([
-        { key: 'a', divergence: derivedOnly('hr', '9', { fills: 'v50-pair' }) },
-        { key: 'b', divergence: derivedOnly('hr', '9', { fills: 'v50-pair' }) },
-      ], [record('a', {}), record('b', {})])).toThrow(/hr 9 lands on both a and b/);
-    });
-  });
-
   it('reports the identifiers only AT-HYG associates, one divergence per cell', () => {
     const d = divergences(row({ tyc: '2-2-2', hip: '20', hd: '999' }), mergeLinks(links({})));
     expect(d[0]).toEqual({
@@ -360,6 +307,38 @@ describe('settling an unlinked cell', () => {
     expect(unlinked(glRow, witnessing(far))[0].verdict).toEqual({ queued: 'v70a-none' });
     expect(unlinked(glRow, witnessing(far, null))[0]).toMatchObject({ verdict: { queued: 'no-v70a-astrometry' }, separations: [] });
     expect(unlinked(glRow, witnessing(undefined))[0].verdict).toEqual({ queued: 'no-tycho2-entry' });
+  });
+
+  it('takes a GJ off a record where every CNS5 row for it names another star', () => {
+    const far = atJ2000(334.4, 15.4, 208.0508, -64.0310);
+    const verdict = (rows: { gl: string; sourceId: string | null; hip: number | null }[], astrometry: typeof gl852 | null = gl852) =>
+      unlinked(glRow, { ...witnessing(far, astrometry), cns5ByGj: new Map([['852.1', rows]]) })[0].verdict;
+    const leaves = { leaves: 'cns5-other-star', ships: 'Gl 852.1' };
+    expect(verdict([{ gl: 'GJ 852.1', sourceId: 'S7', hip: null }])).toEqual(leaves);
+    expect(verdict([{ gl: 'GJ 852.1A', sourceId: 'S7', hip: 99 }])).toEqual(leaves);
+    expect(verdict([{ gl: 'GJ 852.1', sourceId: 'S7', hip: null }], null)).toEqual(leaves);
+    expect(verdict([{ gl: 'GJ 852.1A', sourceId: 'S7', hip: 99 }], null)).toEqual({ queued: 'no-v70a-astrometry' });
+    expect(verdict([{ gl: 'GJ 852.1', sourceId: 'S7', hip: 20 }])).toEqual({ queued: 'v70a-none' });
+    expect(verdict([{ gl: 'GJ 852.1', sourceId: null, hip: null }])).toEqual({ queued: 'v70a-none' });
+    expect(verdict([])).toEqual({ queued: 'v70a-none' });
+  });
+
+  it('settles a queued GJ or HIP by its disposition, and names the cell it used', () => {
+    const at = { divergence: 'unlinked', tyc: '2-2-2', cell: 'gl', ships: 'Gl 852.1', evidence: 'e' } as const;
+    const disposing = (d: UnlinkedDisposition): MergeLinks => ({
+      ...witnessing(atJ2000(334.4, 15.4, 0, 0)), cellDispositions: new CellDispositions([d]),
+    });
+    const [stands] = unlinked(glRow, disposing({ ...at, basis: 'issuer_record' }));
+    expect(stands.verdict).toEqual({ disposed: 'issuer_record', ships: 'Gl 852.1' });
+    const [leaves] = unlinked(glRow, disposing({ ...at, basis: 'other_star', onto: '3-3-3' }));
+    expect(leaves.verdict).toEqual({ leaves: 'disposed', onto: '3-3-3', ships: 'Gl 852.1' });
+    for (const d of [stands, leaves]) {
+      expect(disposedRefs('2-2-2', [d])).toEqual([{ divergence: 'unlinked', tyc: '2-2-2', cell: 'gl', ships: 'Gl 852.1' }]);
+    }
+    const hipRow = row({ hip: '77', gl: 'GJ 1234' });
+    const blend = { divergence: 'unlinked', tyc: null, cell: 'hip', ships: '77', basis: 'blend', evidence: 'e' } as const;
+    expect(unlinked(hipRow, { ...mergeLinks(links({})), cellDispositions: new CellDispositions([blend]) })[0].verdict)
+      .toEqual({ disposed: 'blend', ships: '77' });
   });
 
   it('settles a GJ CNS5\'s row for the record\'s own source names before the witness runs', () => {

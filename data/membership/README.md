@@ -12,9 +12,10 @@ membership-manifest.tsv  LFS. One row per admitted record: final
                          the primary attesting each cell, `term` — which
                          side of /docs/catalog-driver.md#1-the-driver-model's union admitted
                          the row, or `sol` — and `origin_key`, the record's lineage
-                         key. 975,110 rows: 376,929 `primaries`,
-                         598,180 `magnitude` at the V <= 11 floor and the Sun
-                         (scripts/catalog/membership/magnitude-term/README.md).
+                         key. The `magnitude` rows sit at the V <= 11 floor
+                         (scripts/catalog/membership/magnitude-term/README.md);
+                         counts are the `membership.admit.*` codes in
+                         scripts/catalog/membership/membership-manifest-expected.json.
 additions-ledger.tsv     LFS. The /docs/catalog-driver.md#61-record-parity ledger for everything the
                          primaries admit that the spine lacked: one row per
                          group, keyed on the same five identifier cells as
@@ -101,26 +102,29 @@ label-drops.tsv          Regular git. The /docs/catalog-driver.md#62-label-parit
 merge-divergence.tsv     Regular git. Pipeline-derived. Where each spine
                          row's merge decision departs from what the
                          primaries' own links derive — unlinked ·
-                         pair_moves · hip_leaves · derived_only · differs —
+                         pair_moves · hip_leaves · derived_only ·
+                         renumbered · differs —
                          with the derived value and its witness. Its
                          pair_moves rows are the pair rule's HIP moves onto
                          another spine record, its hip_leaves rows a HIP
-                         leaving for an addition's own star; parity gate
-                         (i) reads both; a
-                         derived_only row is a value moved between records or a
-                         cell queued for review, and the other kinds move no
-                         manifest row: the surface the switch off the spine
-                         settles
+                         leaving for an addition's own star; parity gate (i)
+                         reads those two kinds. Its unlinked rows are a GJ
+                         that left the record, its derived_only rows a value
+                         moved between records or an undecided cell, its
+                         renumbered rows a GJ replaced by CNS5's, and its
+                         differs rows an undecided cell that moves nothing
                          (/scripts/catalog/membership/merge-derivation/README.md#the-divergence-ledger).
 pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
-cell-dispositions.tsv    Regular git. Hand-curated. Each queued HD cell a
-                         review settled: a `differs` one confirmed as shipped
+cell-dispositions.tsv    Regular git. Hand-curated. Each queued cell a
+                         review settled: an HD `differs` one confirmed as shipped
                          or a `derived_only` one moved onto the record its
                          issuing catalogue names (`issuer_record`), or either
-                         left `undecided`, with the evidence
+                         left `undecided`; an `unlinked` GJ that stands
+                         (`issuer_record`) or leaves (`other_star`), or a HIP that
+                         is a pair's (`blend`); with the evidence
                          (/scripts/catalog/membership/merge-derivation/README.md#disposing-a-queued-cell).
 pair-review-dispositions.tsv
                          Regular git. Hand-curated. The entry each disposed

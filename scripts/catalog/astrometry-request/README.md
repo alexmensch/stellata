@@ -2,7 +2,7 @@
 
 The source_id list the one Gaia 5p pull is made against. `pnpm run
 build:astrometry-request` emits `data/gaia/gaia_astrometry_source_id_request.tsv`
-— **389,795** ids, the union of four contributions the table's
+— **389,776** ids, the union of four contributions the table's
 consumers need ([The request is a union](#the-request-is-a-union-and-why-that-is-not-a-compromise)). Not a network pull and not on the
 `build:catalog` path: this is **input preparation** for `scripts/refresh/`,
 which is why it sits beside the record build rather than inside it
@@ -88,8 +88,8 @@ different sets, so the request is the union of all four:
 | Contribution | Ids | Consumer |
 |---|---|---|
 | `../classic-ids/`' binding-gate candidates | 354,987 | the gate's `phot_g_mean_mag` evidence |
-| `../membership/`' binding-derivation candidates | 377,242, +22,487 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to: the corrected spine's rows both as they stand and with every move the pair rule's Gaia test makes, and every pair-review disposition, applied, so either entry a queued pair can ship on is covered ([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)), and every addition item `additionItemCells` enumerates over each arrangement, admitted or not; and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
-| `../../binaries/`' Stage 2 candidates | 22,056, +12,294 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
+| `../membership/`' binding-derivation candidates | 377,210, +22,455 beyond the gate's | the derivation's `phot_g_mean_mag` evidence — every source any primaries row could be bound to: the corrected spine's rows both as they stand and with every move the pair rule's Gaia test makes, and every pair-review disposition, applied, so either entry a queued pair can ship on is covered ([Applying the pair rule](../membership/merge-derivation/pair-rule/README.md#applying-the-pair-rule)), and every addition item `additionItemCells` enumerates over each arrangement, admitted or not; and every magnitude-pull source near a HIP (`nearHipSourceIds`) |
+| `../../binaries/`' Stage 2 candidates | 21,950, +12,307 beyond the two above | the binaries' Stages 1–6 — every source a component resolves to and every candidate a Stage 2 gate weighs — and the parallax cascade's `pair_member_parallax` tier, whose pair members are a subset |
 | `binding-review-dispositions.tsv`' `keep_source_id` column | 49, +27 beyond the three above | the record build: a reviewed binding's direction / rv / V / ci cascades |
 
 `build:astrometry-request` prints every figure in this table — each
@@ -104,7 +104,11 @@ so the candidates cannot be read off the manifest column — the column is the
 outcome — nor off its identifier cells, since which addition items admission
 turns into rows is an output of the build this request feeds.
 `additionItemCells` reads them off the primaries and the corrected spine
-instead, the same enumeration `decideMembership` derives. Requesting them all, whatever a row ends up bound to, is what lets
+instead, before any label edit. `decideMembership` enumerates them again
+without the GJs that left their record
+([Settling an unlinked cell](../membership/merge-derivation/README.md#settling-an-unlinked-cell)),
+which adds the CNS5 stars those free; their sources are requested because the
+spine row still printing the GJ proposes CNS5's source for it. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.
@@ -136,8 +140,8 @@ carries it. It runs them with the manifest withheld, since a step may not
 read it: the two Stage 2 tiers that read the manifest bind manifest
 `gaia_source_id`s, which this request (primaries) or the magnitude pull
 (the magnitude term) already covers, and `../../binaries/build-binaries.test.ts`
-measures that ([The manifest](../../binaries/load/README.md#the-manifest)). Stage 1's magnitude gate reads this pull — a cross-walk or AT-HYG
-binding whose `G` disagrees with its V is refused — so the request depends on
+measures that ([The manifest](../../binaries/load/README.md#the-manifest)). Stage 1's magnitude gate reads this pull — a cross-walk
+binding whose `G` disagrees with Hipparcos's V is refused — so the request depends on
 the pull it requests: a kept loop
 ([Loops through committed files](../../pipeline/README.md#loops-through-committed-files)).
 The stale-pull stop is its convergence check. The share keeps a refused

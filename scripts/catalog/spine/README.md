@@ -76,9 +76,8 @@ scripts/catalog/spine/
                                   cross-IDs, …), so one file has one parse.
   athyg-classic-ids-source.ts     AT-HYG's classic-ID CSV, declared. Its
                                   read is a table each reader takes its
-                                  own columns from: the primaries audit's
-                                  hd / hyg cells, and the binaries
-                                  pipeline's Stage 1 AT-HYG rows.
+                                  own columns from; the primaries audit
+                                  takes hd / hyg.
   association-audit-pure.ts       Per row, whether the primaries' own
     (+ test)                      cross-references connect every identifier
                                   it carries (README.md#the-association-audit).

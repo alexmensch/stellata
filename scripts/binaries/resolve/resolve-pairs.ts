@@ -238,7 +238,7 @@ export function astrometryRequestIds(result: Stage2Result, indices: IdentifierIn
   for (const p of result.pairs) {
     for (const c of [p.primary, p.secondary]) if (c.gaia !== null) ids.add(c.gaia.value);
   }
-  for (const r of [...indices.xwalkMagRejected, ...indices.athygGaiaMagRejected]) ids.add(r.sourceId);
+  for (const r of indices.xwalkMagRejected) ids.add(r.sourceId);
   for (const id of bindingAuditSourceIds(result.verdicts)) ids.add(id);
   for (const r of result.refusals) if (r.gate === 'star_of_other_letter' && r.gaia !== null) ids.add(r.gaia);
   return ids;
