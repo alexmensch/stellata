@@ -184,7 +184,6 @@ export interface LabelLinks {
   v70aByHd: ReadonlyMap<number, readonly string[]>;
   /** CNS5's rows by their own Gaia source, in the record's GJ form. */
   cns5BySource: ReadonlyMap<string, readonly string[]>;
-  /** CNS5's rows by their bare GJ number. */
   cns5ByGj: ReadonlyMap<string, readonly Cns5Star[]>;
 }
 
@@ -216,7 +215,6 @@ export function labelLinksFrom(tables: PrimaryTables, { hrHd }: Pick<LinkTables,
 
 const cns5Star = (r: Cns5Row): Cns5Star => ({ gl: cns5Gl(r)!, sourceId: r.gaiaSourceId, hip: r.hip });
 
-/** CNS5's rows by their bare GJ number. */
 export function cns5StarsByGj(rows: readonly Cns5Row[]): Map<string, Cns5Star[]> {
   const out = new Map<string, Cns5Star[]>();
   for (const star of rows.map(cns5Star)) {
