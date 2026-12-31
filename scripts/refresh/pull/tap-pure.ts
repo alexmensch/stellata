@@ -283,17 +283,27 @@ export function queryStatus(body: string): { readonly value: string; readonly me
 const SERVICE_UNAVAILABLE = 503;
 const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs|TAP service too busy/i;
 
-/** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
-export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
+function failureText(reply: HttpReply, label: string) {
   const body = replyText(reply);
   const status = queryStatus(body);
   const text = body.replace(/<(style|script)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]*>/g, ' ');
   const message = status ? `${status.value}: ${status.message}` : text.replace(/\s+/g, ' ').trim();
-  const report = `${label}: HTTP ${reply.status}, ${message.slice(0, DETAIL_CHARS)}`;
-  if (status !== null && PERMANENT_FAULT.test(status.message)) return new TapRefused(report);
-  if (reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message)) return new TapQueueFull(report, reply.askedWait);
-  const refused = status !== null && reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
-  return refused ? new TapRefused(report) : new TapTransient(report, reply.askedWait);
+  return { status, message, report: `${label}: HTTP ${reply.status}, ${message.slice(0, DETAIL_CHARS)}` };
+}
+
+/** A reply that says nothing against the query, as the transient error it carries. */
+function transientError(reply: HttpReply, label: string): TapTransient {
+  const { message, report } = failureText(reply, label);
+  const queueFull = reply.status === SERVICE_UNAVAILABLE && SYNC_QUEUE_FULL.test(message);
+  return new (queueFull ? TapQueueFull : TapTransient)(report, reply.askedWait);
+}
+
+/** A reply that is not CSV, as the error it carries: refused when the archive's own message names a query fault or comes with a 4xx other than 429. */
+export function replyError(reply: HttpReply, label: string): TapRefused | TapTransient {
+  const { status, report } = failureText(reply, label);
+  const clientError = reply.status >= 400 && reply.status < 500 && reply.status !== TOO_MANY_REQUESTS;
+  const refused = status !== null && (clientError || PERMANENT_FAULT.test(status.message));
+  return refused ? new TapRefused(report) : transientError(reply, label);
 }
 
 /** The most rows a mirror returns from one sync query, from its `/capabilities`; `null` when it declares none. */
@@ -423,7 +433,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
     if (cap === undefined) {
       cap = withRetry(() => whenAllowed(mirror, async () => {
         const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
-        if (reply.status !== 200) throw new TapTransient(`${mirror.name} /capabilities: HTTP ${reply.status}`, reply.askedWait);
+        if (reply.status !== 200) throw transientError(reply, `${mirror.name} /capabilities`);
         return hardRowLimit(replyText(reply));
       }), (err) => delaysOf(mirror, err), deps, (err) => fatal(err) || timedOut(err));
       cap.catch(() => caps.delete(mirror.name));

@@ -277,6 +277,17 @@ describe('tapClient', () => {
       expect(reported).toEqual(['SIMBAD-IDIA']);
     });
 
+    it('is waited out on /capabilities too', async () => {
+      let left = 5;
+      const { client, sleeps, reported } = fake(({ url }) => {
+        if (!url.endsWith('/capabilities')) return csv(rowsCsv(1));
+        return left-- > 0 ? TOO_BUSY : capabilities(null);
+      });
+      await client(harvardOnly).query({ adql: 'Q' }, 10);
+      expect(sleeps).toEqual(SIMBAD.queueFullDelaysMs!.slice(0, 5));
+      expect(reported).toEqual(['SIMBAD-Harvard']);
+    });
+
     it('is told apart from any other 503, which keeps the archive\'s own delays', async () => {
       const { client, sleeps } = refusedWith(simbadError('Service temporarily unavailable'), 1_000);
       const refusal = client(harvardOnly).query({ adql: 'Q' }, 10);
