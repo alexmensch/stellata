@@ -384,15 +384,13 @@ equals the manifest's, over every manifest row less the [§ 6.1](#61-record-pari
 assertion holds the admission rule itself: no designation an addition carries
 sits on a second manifest row, which is what says every mint keys `hd:` /
 `hip:` / `gl:` rather than falling through to a Gaia id. The frozen spine stays
-committed as the baseline (i)
-and (ii) read **and as the generator's input**: it is the one record of
-AT-HYG's merge decisions — which designations name one star — that no primary
-supplies, so `build:membership` reads it for those, applies the corrections
-review found (`data/membership/spine-corrections.tsv`, the only curated file
-that can reach a merge decision) and re-keys every row on
-the designations the primaries publish; its `gaia_source_id` column is read
-only to diff the derived binding against, and `build:classic-ids` does not read
-it at all. The record build's own label merge retires with the swap: labels and
+committed as the baseline (i) and (ii) read. `build:membership` reads no merge
+decision from it: which designations name one star is
+[seeded from the primaries' own links](/scripts/catalog/membership/seeding/README.md),
+and what the build still takes from the spine, the roster itself and the
+Flamsteed backstop among it, is that README's
+[one list](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
+`build:classic-ids` does not read it at all. The record build's own label merge retires with the swap: labels and
 membership come from one join, and `readStars` reads the manifest's cells as
 final, so there is no second designation set to flip against. The merge itself
 runs in `build:membership`, keyed on the DERIVED binding rather than the frozen
