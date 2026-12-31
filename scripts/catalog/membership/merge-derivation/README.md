@@ -185,9 +185,12 @@ record names it — GJ 1150, 854 and 369 by its source, GJ 4231 by its HIP.
 The queue reasons are the `differs` ones plus `close-pair-refuse`,
 `close-pair-held`, `both-confirmed`, `several-holders` and `ships-other` (the
 rule confirms the value but the record's single cell already ships another).
-`derivedLabelEdits` turns the fills, moves and renumberings into per-cell edits by origin
-key — one value added or removed — failing where two of them land one value on
-two records (each verdict read the holders before any edit), and
+`derivedLabelEdits` turns the unlinked departures
+([Settling an unlinked cell](#settling-an-unlinked-cell)), fills, moves and
+renumberings into per-cell edits by origin key — one value added or removed.
+Every departure comes off its record before any lands, so two records can
+exchange numbers, and the rest follow. It fails where two edits land one value
+on two records (each verdict read the holders before any edit), and
 `decideMembership` runs the spine side again with them applied
 (`applyLabelEdits`) to the label merge's records, before attestation. Each
 edit touches its own cell alone, so a label attestation drops is still there

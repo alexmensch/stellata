@@ -371,7 +371,6 @@ export interface LabelEdit {
   readonly value: string;
 }
 
-/** The identifier cells a derived-only edit reads and writes. */
 type LabelCells = Pick<ShippedCells, 'hip' | 'hd' | 'hdAlt' | 'hr' | 'hrAlt' | 'gl'>;
 
 /** see README.md#settling-a-derived-only-cell */
