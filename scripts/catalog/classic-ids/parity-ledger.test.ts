@@ -10,6 +10,7 @@ import { ROUTE_DISAGREEMENTS } from './route-disagreements-tsv';
 import { SAMEAS_OVERRIDES } from '../../sid/sameas-source';
 import { artifactRows, isReadable, readArtifact } from '../../util/sources/source';
 import { LEDGERS } from '../../sid/ledger-tsv';
+import { glDesignation } from '../../sid/sid-pure';
 import { INHERITED_SPINE } from '../spine/inherited-spine-tsv';
 import { BSC5 } from './bsc5-source';
 import {
@@ -96,7 +97,7 @@ describe.skipIf(!ledgerReadable)('label delta vs the SID ledger', () => {
       readArtifact(ADDITIONS_LEDGER)
         .filter((l) => l.reason.startsWith('admitted:'))
         .flatMap(({ hd, gl }) => [
-          ...(hd === null ? [] : [`hd:${hd}`]), ...(gl === null ? [] : [`gl:${gl.replace(/ /g, '_')}`]),
+          ...(hd === null ? [] : [`hd:${hd}`]), ...(gl === null ? [] : [glDesignation(gl)]),
         ]),
     );
     const reOwned = removedCanonical.filter((d) => admitted.has(d));
