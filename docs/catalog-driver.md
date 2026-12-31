@@ -333,7 +333,7 @@ so attaching one another record holds would cost that record its key. The claim
 set is the spine's after the label merge and grows as each group is admitted,
 so an earlier addition blocks a later one exactly as a spine row does. That
 lands its records under four reasons — `hd_link_gap` · `hd_omitted` ·
-`hip_omitted` · `cns5_census` — and ledgers **<!-- count:membership-manifest/membership.component -->350<!-- /count -->** groups as
+`hip_omitted` · `cns5_census` — and ledgers **<!-- count:membership-manifest/membership.component -->351<!-- /count -->** groups as
 `component:<anchor>`, not as records. They are not the ~90 bright-double
 secondaries above, which reach the manifest as HD-addition records or as second
 HD numbers on spine TYCs: five are the second of such a pair with neither
