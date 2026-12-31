@@ -9,8 +9,8 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 
 - `tap-pure.ts` (+ test) — the backend: the three archives, the TAP sync
   query and the ASU URL, the reply's classification, `csvText`, `tapClient`,
-  `withRetry` (which the WGSN
-  pull's plain fetch shares), `SIMBAD_OID_BATCH_SIZE`, the integer
+  `withRetry` and `assertFileAnswered` (which the WGSN and wide-binaries
+  pulls' plain fetches share), `SIMBAD_OID_BATCH_SIZE`, the integer
   oids one SIMBAD `IN (…)` batch may carry, and `GAIA_SLICE_ROWS`, the rows one
   sliced Gaia query holds.
 - `unverified-mirrors.test.ts` — no committed `data/stamps/` record answered by

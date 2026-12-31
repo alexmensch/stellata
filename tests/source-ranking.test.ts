@@ -24,8 +24,8 @@ const MEASURED = {
     simbad: ['SimbadAstrometry.pm'], gliese: ['V70aAstrometry.pmArcsecYr'],
   },
   V: {
-    gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag'], hip: ['HipPhotometryTables.vmag'], tycho2: ['Tycho2Row.vtMag'],
-    gliese: ['GlieseRow.vMag'], athyg: ['AthygRow.vMag'],
+    gaia: ['GaiaAstrometryRow.gMag', 'GaiaPhotometry.gMag'], hip: ['HipPhotometryTables.vmag', 'IndexInputs.hipVMag'], tycho2: ['Tycho2Row.vtMag'],
+    gliese: ['GlieseRow.vMag'],
   },
   'B−V': {
     gaia: ['GaiaPhotometry.bpMag', 'GaiaAstrometryRow.bpMag'], hip: ['HipPhotometryTables.bv', 'PhotometrySources.hipBv'], gspc: ['GspcColour.bMinusV'],

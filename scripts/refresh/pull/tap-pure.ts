@@ -169,6 +169,16 @@ export class TapQueueFull extends TapTransient {
   override name = 'TapQueueFull';
 }
 
+const TOO_MANY_REQUESTS = 429;
+
+/** A plain file's reply unless it is a 200: a 5xx or a 429 is transient, any other status refused. */
+export function assertFileAnswered(url: string, { status, askedWait }: Pick<HttpReply, 'status' | 'askedWait'>): void {
+  if (status === 200) return;
+  const report = `${url}: HTTP ${status}`;
+  if (status >= 500 || status === TOO_MANY_REQUESTS) throw new TapTransient(report, askedWait);
+  throw new TapRefused(report);
+}
+
 export interface TapResult {
   readonly columns: readonly string[];
   /** An empty cell, the archives' masked value, reads `null`. */
@@ -267,7 +277,6 @@ export function queryStatus(body: string): { readonly value: string; readonly me
   return match ? { value: match[1], message: (match[2] ?? '').replace(/\s+/g, ' ').trim() } : null;
 }
 
-const TOO_MANY_REQUESTS = 429;
 const SERVICE_UNAVAILABLE = 503;
 const SYNC_QUEUE_FULL = /maximum number of synchronous queued jobs/i;
 

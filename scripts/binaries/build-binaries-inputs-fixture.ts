@@ -5,7 +5,7 @@ import { GAIA_TYC_XMATCH } from '../catalog/parse/gaia-tyc-xmatch-source';
 import { GAIA_NSS } from '../catalog/sources/gaia-nss-source';
 import { HIP2 } from '../catalog/sources/hip2-source';
 import { HIP_CCDM } from '../catalog/multiplicity/hip-ccdm-source';
-import { ATHYG_CLASSIC_IDS } from '../catalog/spine/athyg-classic-ids-source';
+import { HIP_PHOTOMETRY } from '../catalog/photometry/hip-photometry-source';
 import { SIMBAD_WDS_XIDS } from '../catalog/membership/binding/simbad-wds-xids-source';
 import { GAIA_ASTROMETRY } from '../catalog/sources/gaia-astrometry-source';
 import { MEMBERSHIP_MANIFEST } from '../catalog/membership/membership-manifest-tsv';
@@ -23,7 +23,7 @@ import { SIMBAD_WDS_SPTYPE } from './load/simbad-wds-sptype-source';
 export const BUILD_BINARIES_INPUTS = [
   WDS_SUMM, ORB6, ORB6_COMPONENT_OVERRIDES, COMPONENT_SPTYPE_OVERRIDES, ASTROMETRY_EXCLUSIONS, OPTICAL_PAIR_REJECTIONS,
   MSC_SYSTEMS, MSC_ORBITS, MSC_COMPONENTS, GAIA_ASTROMETRY, SIMBAD_WDS_SPTYPE, SIMBAD_WDS_XIDS,
-  ATHYG_CLASSIC_IDS, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
+  HIP_PHOTOMETRY, HIP_CCDM, HIP2, GAIA_HIP_XMATCH, GAIA_TYC_XMATCH, GAIA_NSS, MEMBERSHIP_MANIFEST, MAGNITUDE_PULL, TYCHO2,
   WIDE_BINARIES, BAILER_JONES,
 ];
 
