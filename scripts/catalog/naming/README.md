@@ -275,10 +275,11 @@ alias rather than going unsearchable.
 `naming-parity.test.ts`:
 
 - **`naming-parity.tsv`** — one row per record whose displayed name changed
-  when the ladder landed or in a re-seeded change after it: `key` (the same
-  gaia → hip → synth identity the runtime binaries loader resolves records
-  through), `old`, `new`, and `resolves`. The `old` column is FROZEN: it is the string a user could
-  have typed, and `resolves` records whether it still reaches that record.
+  when the ladder landed, or in a deliberate label change after it: `key` (the
+  same gaia → hip → synth identity the runtime binaries loader resolves
+  records through), `old`, `new`, and `resolves`. The `old` column is FROZEN:
+  it is the label displayed before the change that listed the row, the string a
+  user could have typed, and `resolves` records whether it still reaches that record.
   A record the catalogue no longer carries reads `resolves = absent` with
   an empty `new`; an empty `new` on a `yes` / `no` row is a record that now
   displays the runtime's identifier fallback. 3,656 changes: 280
@@ -308,9 +309,14 @@ SID (`allocation.sids` and catalog.bin's SID column), so no reader
 re-composes a label. `resolves` asks the search corpus.
 `naming-parity.test.ts` reads the same labels, and checks that the runtime's
 composition off `search-index.json` reaches every one of them. `key` and `old` carry forward from
-the committed file; `NAMING_PARITY_SEED=<key/old TSV>` re-seeds them, which
-is what a deliberate wholesale naming change needs and nothing else should
-touch.
+the committed file.
+
+**Every deliberate change to a displayed label re-seeds the ledger**, however
+few records it moves: run with `NAMING_PARITY_SEED=<key/old TSV>` holding every
+committed `key` / `old` pair plus each newly changed record's previous label.
+The seed replaces the whole map, so one holding the new rows alone drops the
+rest. No test can see an omitted row, since the build no longer knows the
+previous label.
 
 ## Naming lineage
 
