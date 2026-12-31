@@ -384,7 +384,7 @@ queries in three hours. Two tries span the time the five did.
 **Every wait is lengthened by a random 0 to 20 %** (`RETRY_SPREAD`, in
 `retrySleep`), so pulls refused at the same moment do not ask again at the
 same moment. The 120 s pauses spread over 24 s, and the ten-minute wait for
-ESA takes ten to twelve. A wait is never shortened: a service is asked no
+a full queue takes ten to twelve. A wait is never shortened: a service is asked no
 sooner than its schedule or its `Retry-After` says.
 
 **A `Retry-After` header is honoured.** A refusal that states one, in seconds
