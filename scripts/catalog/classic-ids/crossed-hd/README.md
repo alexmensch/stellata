@@ -128,8 +128,8 @@ that one number, on that one entry, for the pair. SIMBAD's pull is read as it
 stands: it names each of these numbers on `tyc`, and on some pairs its lettered
 form on the companion too.
 
-Fifteen numbers today, one per pair, each checked against the HD catalogue's
-printed value by the authority:
+Sixteen numbers today, one per pair, each checked against the value its
+authority names:
 
 - `hd_magnitude` (10): `tyc` is the brighter entry, by at least the pair test's
   margin, and the nearer to the printed V.
@@ -140,6 +140,8 @@ printed value by the authority:
   ([a blend keeps its number](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it))
   and stays on the entry SIMBAD letters WDS A.
 - `hd_extension` (1): HD 318327's charts put it on HIP 86961's entry.
+- `v70a_position` (1): V/70A prints HD 66020 for Gl 296, whose own position and
+  motion fall on `7663-2861-1`; IV/25 prints it on a star of VT 12.75, 126″ north.
 
 **The HD is on the brighter star.** Over the 569 Tycho-2 pairs 8–50″ apart, both
 entries brighter than VT 10.5 and at least 0.15 mag apart, that carry one HD on
