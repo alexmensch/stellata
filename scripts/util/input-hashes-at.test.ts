@@ -8,8 +8,18 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { inputHashes } from './build-stamp';
 import { tsIdentity } from './code-identity';
-import { inputHashesAt, onDiskHashes } from './input-hashes-at';
+import { inputHashesAt, lfsOidOf, lfsPointerOid, onDiskHashes } from './input-hashes-at';
 import { hashBytes } from './stamp-hash';
+
+describe('lfsOidOf', () => {
+  it('names the content and its pointer alike, and only the pointer as one', () => {
+    const content = Buffer.from('tyc\thip\n');
+    const oid = createHash('sha256').update(content).digest('hex');
+    const pointer = Buffer.from(`version https://git-lfs.github.com/spec/v1\noid sha256:${oid}\nsize ${content.length}\n`);
+    expect([lfsOidOf(content), lfsOidOf(pointer)]).toEqual([oid, oid]);
+    expect([lfsPointerOid(content), lfsPointerOid(pointer)]).toEqual([undefined, oid]);
+  });
+});
 
 describe('inputHashesAt', () => {
   let root: string;

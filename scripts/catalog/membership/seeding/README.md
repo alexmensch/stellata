@@ -27,6 +27,9 @@ scripts/catalog/membership/seeding/
                            ../membership-manifest-pure.test.ts. Pure.
   seed-origin-pure.ts      seedOrigins: the primary's row each seed is
     (+ test)               founded on, its lineage origin key. Pure.
+  fold-check-pure.ts       foldOutcomes: a folded line's lineage and identity
+                           rows, and the check that its survivor answers to
+                           every designation it did. Pure.
   spine-roster-pure.ts     spineRoster, the one door to the spine. Pure.
   label-links-pure.ts      The HD, HR, GJ and HIP links the seeds read,
                            indexed. Pure.
@@ -48,7 +51,10 @@ shared a row:
 
 A line whose one GJ another line's record already carries is that record's
 duplicate and **folds** onto it: VV Lyn, which AT-HYG carried as HIP 36626 and
-again as `Gl 277A` alone. A line that reaches no primary fails the build.
+again as `Gl 277A` alone. A fold is a merge, not a drop: the build fails where
+the survivor lacks a designation the folded line carried, and the folded row's
+SID retires with the survivor's as successor
+([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). A line that reaches no primary fails the build.
 
 ## Placing a HIP
 
@@ -82,8 +88,9 @@ that star, component letter included: where it lists the system's components
 alone, or files the star under another number (Gl 157.1, its GJ 9140), V/70A's
 row is the record's. The key is the founding row's, so it stays where the label
 merge re-spells the GJ. The Sun's is CNS5's row 0. A folded line's is
-its own GJ's row, and a GJ in neither catalogue fails the build. How many
-lines each catalogue founds is pinned in `../membership-manifest-gate.test.ts`.
+its own GJ's row, and a GJ in neither catalogue fails the build. A record whose
+founding row moves is a re-key, counted by catalogue
+([The summary](../release-baseline/README.md#the-summary)).
 
 ## The HD of a seed
 

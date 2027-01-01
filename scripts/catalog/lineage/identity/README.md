@@ -59,9 +59,8 @@ diffs as removed and added. A cited row that the new key names leaves `evidence`
 where a row never cites its own origin ([Row contract](../README.md#row-contract)).
 
 `decideMembership` gives every spine line its new key, the folded line's own
-included, and refuses two lines on one. `membership-manifest-gate.test.ts` holds
-the committed manifest to it: each line but the folded one is re-founded by
-exactly one record. `refoundingOf` matches the two builds' identity files, and
+included, and refuses two lines on one; a line that reaches no primary fails the
+build. `refoundingOf` matches the two builds' identity files, and
 the build prints how many of the baseline's old keys it matched.
 
 ## The identity row

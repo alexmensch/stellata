@@ -91,8 +91,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   (`pnpm run build:membership` → `data/membership/`), its parity gate and the
   [§ 6.1](/docs/catalog-driver.md#61-record-parity) ledgers. `parse/` reads it through `MEMBERSHIP_MANIFEST`, its codec.
 - `spine/` — AT-HYG's merge decisions, frozen: `data/athyg/inherited-spine.tsv`,
-  its codec and byte guard. Read by `build:membership` and the manifest gate,
-  never by `build:catalog`.
+  its codec and byte guard. Read by `build:membership`, never by
+  `build:catalog`.
 - `lineage/` — record lineage: every stage's per-record decision with its
   reason code and cited source rows, keyed on the record's origin source
   row; the trace command, the run-to-run diff, and the committed ledgers as
