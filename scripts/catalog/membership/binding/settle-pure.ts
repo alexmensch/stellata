@@ -81,6 +81,8 @@ function bindingOutcome(derived: DerivedBinding, withheld: boolean): Exclude<Bin
 
 /** How the record's HIP names the source its derivation reached, strongest first; `HIP_SILENT` where it does not. */
 const HIP_SILENT = 3;
+/** Ahead of every HIP: a review gave the record the source. */
+const REVIEWED = -1;
 function hipWitness({ derived, gate }: Pick<DerivedRecordBinding, 'derived' | 'gate'>): number {
   const { sourceId } = derived;
   if (gate.placed?.sourceId === sourceId || derived.boundBy === 'position') return 0;
@@ -89,17 +91,21 @@ function hipWitness({ derived, gate }: Pick<DerivedRecordBinding, 'derived' | 'g
 }
 
 /** see README.md#a-source-two-records-reach */
-function deriveBindings(records: readonly SeedRow[], derive: RowDeriver): RecordBinding[] {
+function deriveBindings(
+  records: readonly SeedRow[], derive: RowDeriver, dispositionOfRecord: (record: SeedRow) => BindingDispositionRow | undefined,
+): RecordBinding[] {
+  const disposed = records.map(dispositionOfRecord);
   const reached = records.map((row) => (row.by === 'sun' ? null : { ...derive(row), yielded: new Set<string>() }));
   for (;;) {
     const holders = new Map<string, number[]>();
     reached.forEach((r, i) => {
-      if (r !== null && r.derived.sourceId !== null) pushTo(holders, r.derived.sourceId, i);
+      const claims = r !== null && r.derived.sourceId !== null && (disposed[i]?.keep_source_id ?? r.derived.sourceId) === r.derived.sourceId;
+      if (claims) pushTo(holders, r.derived.sourceId!, i);
     });
     const shared = [...holders].filter(([, at]) => at.length > 1);
     let moved = false;
     for (const [sourceId, at] of shared) {
-      const witness = at.map((i) => hipWitness(reached[i]!));
+      const witness = at.map((i) => (disposed[i] === undefined ? hipWitness(reached[i]!) : REVIEWED));
       const best = Math.min(...witness);
       const owners = at.filter((_, n) => witness[n] === best);
       if (best === HIP_SILENT || owners.length > 1) continue;
@@ -112,7 +118,7 @@ function deriveBindings(records: readonly SeedRow[], derive: RowDeriver): Record
     }
     if (moved) continue;
     const collisions = new Set(shared.map(([sourceId]) => sourceId));
-    requireNoPositionCollision(reached.map((r) => r?.derived ?? null), collisions, 'bindings');
+    requireNoPositionCollision(reached.map((r, i) => (disposed[i] === undefined ? r?.derived ?? null : null)), collisions, 'bindings');
     return reached.map((r): RecordBinding => (r === null ? { outcome: 'sol' } : {
       ...r,
       yielded: [...r.yielded].map((sourceId) => ({ sourceId, to: holders.get(sourceId)?.[0] ?? null })),
@@ -225,7 +231,8 @@ export function settleBindings(input: {
   tables: PrimaryTables;
 }): Settlement {
   const { records, keyOf, dispositions, evidence, tables } = input;
-  const bindings = deriveBindings(records, input.derive);
+  const dispositionOfRecord = (row: SeedRow) => dispositions.get(bindingReviewKey(row));
+  const bindings = deriveBindings(records, input.derive, dispositionOfRecord);
   const outcomes: KeyedOutcome[] = [];
   const identityQueue: IdentityQueueCandidate[] = [];
   const unshipped: UnshippedCandidate[] = [];
@@ -236,9 +243,8 @@ export function settleBindings(input: {
     outcomes.push({ key, outcome: recordBindingOutcome(row, b, tables, evidence.wdsXids) });
     let s: SettledBinding = { value: null, binding: 'none' };
     if (b.outcome !== 'sol') {
-      const reviewKey = bindingReviewKey(row);
-      const disposition = dispositions.get(reviewKey);
-      if (disposition !== undefined) applied.add(reviewKey);
+      const disposition = dispositionOfRecord(row);
+      if (disposition !== undefined) applied.add(bindingReviewKey(row));
       const r = settleRow(row, key, b, keyOf, disposition, evidence, tables);
       if (disposition === undefined && r.settled.value === null) {
         identityQueue.push(...identityQueueCandidate(key, row, b.derived, b.gate, tables));

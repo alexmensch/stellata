@@ -312,6 +312,9 @@ the next one its links name: μ¹ Cyg B's and γ Vir B's GJ is on CNS5's one row
 the pair, whose source is A's, and each ends on its own through SIMBAD. It writes
 `binding.yielded`, citing the record that ended up with the source.
 
+A review disposition is read first: a record whose disposition ships another value
+claims nothing, and one whose disposition keeps the source holds it over any HIP.
+
 Where no HIP names it, or two name it equally well, nothing ranks the records:
 both are withheld and queued as a `collision` (`binding.no-owner`), since a Gaia
 source on two records keys neither

@@ -52,6 +52,13 @@ describe('a source two records reach', () => {
     expect(settle({ 1: { tyc: 'S' }, 2: { tyc: 'S' } })).toEqual({ ships: [null, null], yielded: [] });
   });
 
+  it('is not claimed by a record whose review ships another value, and is by one whose review keeps it', () => {
+    const links = { 1: { tyc: 'S', hip: 'S' }, 2: { tyc: 'S' } };
+    const review = (keep: string, of: Partial<BindingDispositionRow>) => settle(links, {}, {}, [{ derived_source_id: 'S', keep_source_id: keep, ...of }]);
+    expect(review('', { tyc: '1', hip: '1' })).toEqual({ ships: [null, 'S'], yielded: [] });
+    expect(review('S', { tyc: '2' })).toEqual({ ships: [null, 'S'], yielded: [['1', 'S', '2']] });
+  });
+
   it('cites the record that ends up with it, not the one it was first left to', () => {
     // 1 leaves S to 2, whom only SIMBAD names it for; 3 reaches S by Gaia's HIP cross-match once 4 has taken T from it.
     expect(settle(
