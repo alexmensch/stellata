@@ -25,9 +25,10 @@ it, and a probe that works becomes a pull without a rewrite.
 **Never report SIMBAD as down from one failed probe, or from one service.**
 Check its status page, then ask the main service and each mirror in order,
 more than once. A `tapClient(SIMBAD, …)` probe asks them all; a raw POST or a
-browser check must repeat the query on each. SIMBAD-IDIA's copy is older than
-the committed data, so no pull asks it: read `service` on an answer before
-comparing it with a committed table. The page, the list and the test for "down": [The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend).
+browser check must repeat the query on each. A mirror may hold an older copy
+than the committed data, and a pull skips one marked refused: read `service` on
+an answer before comparing it with a committed table. The page, the list and the
+test for "down": [The TAP backend](/scripts/refresh/pull/tap/README.md#the-tap-backend).
 
 **Which service hosts what is a property of the table, not a preference** —
 an ESA→CDS fallback on `gaiadr3.*` reports "table not found" and hides the
