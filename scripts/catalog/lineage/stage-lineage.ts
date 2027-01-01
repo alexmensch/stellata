@@ -16,6 +16,7 @@ import {
 } from './baseline/lineage-header-pure';
 import { readStageHeader, stageEmission, stageProvenance, streamLineage } from './lineage-io';
 import { invariantCheck, invariantViolations, type LineageInvariant } from './invariants/lineage-invariant-pure';
+import { refoundedLines, type Refounding } from './identity/refounding-pure';
 import { phaseClock } from './storage/phase-clock-pure';
 import { LINEAGE_LAYOUT } from './storage/lineage-layout-pure';
 import { foldStageLines, sortLineageLines, stageLineageText, type LineageLine } from './lineage-row-pure';
@@ -45,6 +46,8 @@ export interface StageLineageRun<F extends string, S extends string> {
   readonly render: (sorted: readonly LineageLine[]) => Readonly<Record<F, string | Uint8Array>>;
   /** Built only when a diff runs, from the baseline directory it reads. */
   readonly joins: (baselineDir: string) => readonly DiffJoin[];
+  /** The new origin key of each baseline record re-founded since, null when none was: identity/README.md#re-founding. */
+  readonly refounding?: (baselineDir: string) => Refounding | null;
   readonly budget: LineageBudget;
   /** Checked over `lines`; a violation fails the emission. */
   readonly invariants: readonly LineageInvariant[];
@@ -175,6 +178,7 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
   readonly invariants: readonly LineageInvariant[];
   readonly inputs: FileHashes;
   readonly upstream?: UpstreamLineage;
+  readonly refounding?: StageLineageRun<F, S>['refounding'];
 } & ([Exclude<F, S>] extends [never]
   ? { readonly siblings?: never }
   : { readonly siblings: () => Readonly<Record<Exclude<F, S>, string | Uint8Array>> });
@@ -182,7 +186,7 @@ export type NamedStage<F extends string, S extends F, C extends StageCodes<strin
 export function namedStageRun<F extends string, S extends F, C extends StageCodes<string, S>>(
   stage: NamedStage<F, S, C>,
 ): StageLineageRun<F, S> {
-  const { spec, codes, siblings, upstream } = stage;
+  const { spec, codes, siblings, upstream, refounding } = stage;
   return {
     layout: LINEAGE_LAYOUT,
     spec,
@@ -195,6 +199,7 @@ export function namedStageRun<F extends string, S extends F, C extends StageCode
     invariants: stage.invariants,
     argv: process.argv.slice(2),
     ...(upstream === undefined ? {} : { upstream }),
+    ...(refounding === undefined ? {} : { refounding }),
   };
 }
 
@@ -213,7 +218,9 @@ export function stageLineage<F extends string, S extends string>(
   let diff: Uint8Array | null = null;
   if (plan.kind === 'diff') {
     const dir = source.kind === 'against' ? source.dir : run.layout[plan.from === 'previous' ? 'previous' : 'current'];
-    const found = clock.lap('diff', () => diffLineage(streamLineage(stageFile(dir, run.diffed)), sorted));
+    const baseline = () => streamLineage(stageFile(dir, run.diffed));
+    const refounding = clock.lap('re-founding', () => run.refounding?.(dir) ?? null);
+    const found = clock.lap('diff', () => diffLineage(refounding === null ? baseline() : refoundedLines(baseline, refounding), sorted));
     changes = tallyKeyChanges(found);
     diff = clock.lap('joins and diff text', () => stageDiffText(found, run.joins(dir)));
   } else if (plan.kind === 'refused') {

@@ -15,8 +15,12 @@ scripts/catalog/lineage/identity/
                                  codec those ledgers share and recordKey,
                                  the joined tuple a ledger row and a
                                  manifest row match on.
-  spine-origin-key.test.ts       The spine origin key is the physical line
-                                 and unique; the spine guard keeps it stable.
+  refounding-pure.ts (+ test)    refoundingOf, the old key → new key map of a
+                                 baseline keyed on spine lines, and
+                                 refoundedLines, its lines under the new keys
+                                 (#re-founding).
+  refounding.ts                  baselineRefounding: that map, off a baseline
+                                 folder's identity file.
 ```
 
 ## The origin key
@@ -28,7 +32,8 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 | Record founded by | Origin key |
 |---|---|
-| a spine row | its line number in the frozen `data/athyg/inherited-spine.tsv` |
+| a roster line ([Seeding](../../membership/seeding/README.md)) | its seed's Tycho-2 row, else its I/239 HIP, else its CNS5 row, else its V/70A row ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
+| the Sun | CNS5's row for it, `cns5:0` |
 | an addition group | the group anchor's source row — its IV/25 star, else its I/239 HIP, else its CNS5 row; the other members are evidence |
 | a magnitude-term row | its Gaia DR3 `source_id` |
 | a promoted companion | its `multiples.tsv` `(system_id, comp)` |
@@ -37,18 +42,25 @@ exists, so its rows are keyed on the catalogue row stating each designation
 | a cloud or Local Group object | its record in `clouds.json` / `local-group.json`, by slug (`clouds:<slug>`, `local-group:<slug>`) |
 | (no record) a same-class SID merge whose key only a stored same-as edge carries | that edge: `sameas:` followed by its two designations ([SID events](/scripts/sid/README.md#sid-events)) |
 
-The spine's line number is stable because the file is frozen and
-byte-guarded, and it covers Sol, whose identifier cells are empty; its
-identifier cells are not the key, since a curated correction can rewrite
-`tyc`. `spine-origin-key.test.ts` pins the key to the physical line and unique;
-it is identical across builds because the spine guard pins the file's bytes.
+## Re-founding
 
-Retiring the spine re-founds each spine record on a first-order catalogue
-row, so its origin key changes while the star does not. That PR writes a
-one-time map from spine line to new origin key — every line maps to
-exactly one new key or a ledgered drop, checked by a test — and the diff
-applies it across that transition, so those records diff as a changed
-source rather than a deletion and an addition, and no SID event follows.
+A baseline built while a roster record's key was its spine line
+(`spine:<line>`) holds the same records under other keys. The diff reads such a
+baseline through the old → new map (`StageLineageRun.refounding`), in `key`,
+`params` and `evidence` alike, so a record shows only what else changed and
+never as one deleted and another added. The map is derived, not committed: an
+old key is the current record whose identity row states the same five cells and
+designations. A record whose identity also changed, or that shares it with
+another, keeps its old key, and
+diffs as removed and added. Two effects of the new keys' sort order remain in
+a diff: an [overlap](../../overlap/README.md#overlap-lineage) row moves to
+whichever of its pair now sorts first, and a motion lent between two
+equally near members ([System motion](../../companions/post-passes/README.md#system-motion))
+names the one that does.
+
+`membership-manifest-gate.test.ts` holds the map itself over the committed
+files: every spine line reaches exactly one new key, each its own but the folded
+line's.
 
 ## The identity row
 

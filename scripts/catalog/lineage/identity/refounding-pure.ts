@@ -1,0 +1,48 @@
+// A baseline written before its spine-founded records were keyed on a primary's row, read under their new origin keys. See README.md#re-founding.
+
+import { compareUtf8, sortLineageLines, type LineageLine } from '../lineage-row-pure';
+import { IDENTITY_COLUMNS, type IdentityRow } from './identity-pure';
+
+const SPINE_KEY = 'spine:';
+const SPINE_KEYS = /\bspine:\d+/g;
+
+/** Each old key's new one. */
+export type Refounding = ReadonlyMap<string, string>;
+
+const contentOf = (row: IdentityRow): string => IDENTITY_COLUMNS.filter((c) => c !== 'key').map((c) => String(row[c])).join('\t');
+
+/** see README.md#re-founding */
+export function refoundingOf(before: Iterable<IdentityRow>, current: Iterable<IdentityRow>): Refounding {
+  const oldKeys = new Map<string, string | null>();
+  for (const row of before) {
+    if (!row.key.startsWith(SPINE_KEY)) continue;
+    const content = contentOf(row);
+    oldKeys.set(content, oldKeys.has(content) ? null : row.key);
+  }
+  const out = new Map<string, string>();
+  const shared = new Set<string>();
+  for (const row of current) {
+    const old = oldKeys.get(contentOf(row));
+    if (old === undefined || old === null) continue;
+    if (out.has(old)) shared.add(old);
+    out.set(old, row.key);
+  }
+  for (const old of shared) out.delete(old);
+  return out;
+}
+
+/** `lines`, in lineage order, with every old key they hold replaced, in lineage order again. */
+export function* refoundedLines(lines: () => Iterable<LineageLine>, refounding: Refounding): Generator<LineageLine> {
+  const moved: LineageLine[] = [];
+  for (const line of lines()) {
+    if (line.includes(SPINE_KEY)) moved.push(line.replace(SPINE_KEYS, (old) => refounding.get(old) ?? old) as LineageLine);
+  }
+  const sorted = sortLineageLines(moved);
+  let next = 0;
+  for (const line of lines()) {
+    if (line.includes(SPINE_KEY)) continue;
+    while (next < sorted.length && compareUtf8(sorted[next], line) < 0) yield sorted[next++];
+    yield line;
+  }
+  while (next < sorted.length) yield sorted[next++];
+}

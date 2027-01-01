@@ -39,7 +39,9 @@ scripts/catalog/stages/
                            startCatalogBuild, the staged-output sweep and
                            the input hashes taken before any stage runs.
   catalog-stage-lineage.ts The lineage stages' shared declaration against
-                           membership's upstream.
+                           membership's upstream, and the one re-founding
+                           their diffs read a baseline through
+                           (../lineage/identity/README.md#re-founding).
 ```
 
 ## The phases
