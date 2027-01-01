@@ -1150,9 +1150,8 @@ place: name the study as what was read, and say the origin was not.
    own authors is unread: that page names no licence
    ([Provenance](/data/sb9/README.md#provenance)).
 
-Reporting an error to the catalogue that prints it has a further gate, the
-errata register (`data/errata/`): a source independent of every catalogue that
-prints the error.
+Reporting an error to the catalogue that prints it goes through the errata
+register, `data/errata/README.md`, which has its own bar.
 
 **Which witness decides an identifier's star.** The same rule worked out for
 identifiers. When sources put one identifier or name, of any catalogue, on
