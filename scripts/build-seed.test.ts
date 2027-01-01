@@ -141,13 +141,13 @@ describe('build-seed.sh', () => {
     expect(log()).toEqual(['start']);
   });
 
-  it('pushes the beads database before its build gets a slot', async () => {
-    writeFileSync(join(dir, 'hold'), '');
-    const { child, done } = startSeed(0);
-    await until(() => log().includes('start'));
-    expect(bdCalls()).toEqual(['dolt push']);
+  it('has pushed the beads database when stopped with its build still queued', async () => {
+    const { child, done } = startSeed(0, 0, 0, { HEAVY_LOAD_CMD: 'echo 999999' });
+    await until(() => queueEntries(join(dir, 'heavy')).length === 1);
     child.kill('SIGTERM');
     await done;
+    expect(bdCalls()).toEqual(['dolt push']);
+    expect(log()).toEqual([]);
   });
 
   it('still builds after a failed push, then names it and exits with its own status', async () => {
