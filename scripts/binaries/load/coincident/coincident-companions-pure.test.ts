@@ -50,6 +50,13 @@ describe('parseCoincidentCompanions', () => {
     expect(() => parse(row)).toThrow(message);
   });
 
+  it.each([
+    ['two rows merging into one entry', 'AB\tAD\tone-star\tAD'],
+    ['a row merging into an entry another row drops', 'AC\tAD\tone-star\tAD'],
+  ])('refuses %s', (_, second) => {
+    expect(() => parse(`${WDS}\tAB\tAC\tone-star\tAC\twhy`, `${WDS}\t${second}\twhy`)).toThrow('another one-star row already merges');
+  });
+
   it('refuses a pair listed twice', () => {
     const row = `${WDS}\tAB\tAC\ttwo-stars\t\twhy`;
     expect(() => parse(row, row)).toThrow('listed twice');

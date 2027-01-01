@@ -56,7 +56,7 @@ The dropped entry is a `pairs.one-star` lineage row whose effect is `merge`, so
 a SID keyed on the dropped letter merges into the star's
 ([Pairs lineage](../../README.md#pairs-lineage)).
 
-A one-star row throws when WDS no longer carries both entries, no longer puts
+The table refuses a second one-star row on either entry. A one-star row throws when WDS no longer carries both entries, no longer puts
 them at one place, or measures one from the other, and when SIMBAD holds an
 object under each letter.
 

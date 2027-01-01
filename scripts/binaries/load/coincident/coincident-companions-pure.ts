@@ -55,6 +55,7 @@ const verdictLabel = (c: CuratedCoincidence): string => coincidenceLabel(c.wdsId
 export function parseCoincidentCompanions(text: string, from: Declared): CuratedCoincidence[] {
   const out: CuratedCoincidence[] = [];
   const seen = new Set<string>();
+  const merging = new Set<string>();
   const columns = ['wds_id', 'first', 'second', 'verdict', 'magnitudes_from', 'reason'] as const;
   for (const row of readTable({ ...from, columns, comments: true }, text)) {
     const [wdsId, fields] = [row.requiredText('wds_id'), [row.requiredText('first'), row.requiredText('second')]];
@@ -73,6 +74,11 @@ export function parseCoincidentCompanions(text: string, from: Declared): Curated
       if (from !== null) row.fail(`${label}: only a one-star row takes magnitudes from an entry`);
       out.push({ ...entries, verdict });
     } else if (from === first.components || from === second.components) {
+      for (const { components } of [first, second]) {
+        const entry = `${wdsId} ${components}`;
+        if (merging.has(entry)) row.fail(`${label}: another one-star row already merges ${components}`);
+        merging.add(entry);
+      }
       out.push({ ...entries, verdict, magnitudesFrom: from === first.components ? 'first' : 'second' });
     } else {
       row.fail(`${label}: magnitudes_from names neither entry`);
