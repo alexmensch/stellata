@@ -1166,8 +1166,8 @@ list theirs).
 1. **The origin, as it recorded the identifier.** A HIP means what Hipparcos
    measured: its own position, and for a double-star entry the component its
    astrometry refers to. An HD means the star the HD catalogue printed, a
-   Flamsteed number the star Flamsteed catalogued, a Bayer letter the star Bayer
-   lettered, a variable-star name the star the GCVS gave it to, a proper name
+   Flamsteed number the star Flamsteed catalogued, a Bayer letter the star first
+   given it, a variable-star name the star the GCVS gave it to, a proper name
    the star the IAU approved it for, a component letter the one WDS assigns.
    Any other identifier reads the same way.
 2. **A position measurement.** The issuing catalogue's position, carried to
