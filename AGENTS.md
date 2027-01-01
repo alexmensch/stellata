@@ -305,8 +305,7 @@ never a justification. What this project adds:
 ---
 
 **Everything below this line is `bd`'s generated block, edited by hand, and
-has the LOWEST precedence in this file.** If `bd setup claude` restores a
-`bd dolt push` line in it, undo that. Where it conflicts with a rule above
+has the LOWEST precedence in this file.** Where it conflicts with a rule above
 or with a standing global rule, the rule above wins. Specifically, its
 "Session Completion" checklist does **not** override [Git workflow](#git-workflow--stellata-gates): the push
 it mandates is to the session's feature branch (never `main`), and merging
