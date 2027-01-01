@@ -58,8 +58,7 @@ Three tiers, all snapshot-pinned:
   end-to-end guard on the two most user-visible per-star properties),
   per-companion (HIP, source_id, absmag) tuples, and optional
   GCVS variability pins (var_type / var_period_days / var_amp_mag —
-  published values quantised through `encodeAmpUnits` /
-  `encodePeriodUnits` before comparison; `var_type=none` asserts a
+  published values, matched exactly; `var_type=none` asserts a
   record is NOT variable). Coverage spans one pin per population
   dimension: nearest M dwarf, halo subdwarf, white dwarfs (single +
   promoted-companion), carbon star, Wolf-Rayet, O supergiant, each
@@ -180,9 +179,8 @@ preserved. To add a star or system:
    absmag in the `companions` column as
    `comp_letter:hip:gaia_id:absmag` tuples joined by semicolons.
 3. For GCVS variables, pin `var_type` (`pulsating` / `eclipsing` /
-   `other`) plus the PUBLISHED (unquantised) `var_period_days` and
-   `var_amp_mag` (max − min); the test applies the byte encoding
-   before comparing. `var_type=none` on a non-variable guards against
+   `other`) plus the published `var_period_days` and
+   `var_amp_mag` (max − min). `var_type=none` on a non-variable guards against
    false-positive cross-matches. Use the spectral string the resolver
    actually consumed (`data/simbad/simbad_sptype.tsv`) when SIMBAD's
    live sp_type differs — the corpus pins pipeline behaviour, with the

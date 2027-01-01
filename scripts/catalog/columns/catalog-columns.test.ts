@@ -22,7 +22,7 @@ type Row = Pick<WireStarRecord, 'x' | 'y' | 'z' | 'absmag' | 'ci'>;
 
 const wire = (row: Row): WireStarRecord => ({
   ...row, vx: 0, vy: 0, vz: 0, physRadius: 1, companionIdx: NO_COMPANION, nameOffset: 0, spectClass: 4, lumClass: 2,
-  conIndex: 0, flags: 0, ampUnits: 0, periodUnits: 0, varType: 0, hip: 0, gaiaSourceId: 0n,
+  conIndex: 0, flags: 0, ampUnits: 0, periodDays: 0, varType: 0, hip: 0, gaiaSourceId: 0n,
   apsis: Object.fromEntries(APSIS_FIELDS.map((f) => [f, NO_APSIS])) as WireStarRecord['apsis'], sid: 1, multiplicityStatus: 0,
 });
 

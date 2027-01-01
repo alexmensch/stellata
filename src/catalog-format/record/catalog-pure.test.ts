@@ -20,7 +20,6 @@ import {
   RECORD_LAYOUT,
   HEADER_FIELD_SIZES,
   RECORD_FIELD_SIZES,
-  RECORD_RESERVED_TAIL_BYTES,
   MULTIPLICITY_SINGLE,
   MULTIPLICITY_RESOLVED,
   MULTIPLICITY_UNRESOLVED,
@@ -32,10 +31,8 @@ import {
   NAME_TABLE_PADDING,
   NAME_LENGTH_PREFIX_BYTES,
   AMP_MAG_PER_UNIT,
-  PERIOD_DAYS_PER_UNIT,
   RECORD_FIELD_KINDS,
   encodeAmpUnits,
-  encodePeriodUnits,
   decodeRecordColumn,
   decodeRecordColumnBig,
   readCatalogHeader,
@@ -104,23 +101,21 @@ describe('catalog-pure / binary-format constants', () => {
       expect(off, `${name} leaves a gap or overlaps`).toBe(expected);
       expected = off + RECORD_FIELD_SIZES[name];
     }
-    expect(expected + RECORD_RESERVED_TAIL_BYTES).toBe(RECORD_SIZE);
+    expect(expected).toBe(RECORD_SIZE);
   });
 
-  it('magic + version identify the v10 format', () => {
-    expect(MAGIC).toBe('HYGA');
-    expect(BINARY_VERSION).toBe(10);
+  it('magic + version identify the v11 format', () => {
+    expect(MAGIC).toBe('HYGB');
+    expect(BINARY_VERSION).toBe(11);
   });
 
-  it('record fields cover the v9 byte plan (Apsis 7×float32 at 52..79, sid uint32 at 80, velocity 3×float32 at 84..95, multiplicity uint8 at 96)', () => {
+  it('record fields cover the v11 byte plan (multiplicity uint8 at 36, amplitude uint16 at 38, Apsis 7×float32 at 52..79, sid uint32 at 80, velocity 3×float32 at 84..95, period float32 at 96)', () => {
     expect(RECORD_LAYOUT.gaiaSourceId).toBe(44);
     expect(RECORD_LAYOUT.gaiaSourceId + 8).toBe(52); // gaiaSourceId end
     expect(RECORD_SIZE).toBe(100);
-    // varType uint8 sits between ampUnits (36) and period (38).
-    expect(RECORD_LAYOUT.ampUnits + 1).toBe(RECORD_LAYOUT.varType);
+    expect(RECORD_LAYOUT.multiplicityStatus).toBe(36);
     expect(RECORD_LAYOUT.varType).toBe(37);
-    expect(RECORD_LAYOUT.varType + 1).toBe(RECORD_LAYOUT.period);
-    expect(RECORD_LAYOUT.period).toBe(38);
+    expect(RECORD_LAYOUT.ampUnits).toBe(38);
     // hip (uint32 at 40) immediately precedes gaiaSourceId.
     expect(RECORD_LAYOUT.hip + 4).toBe(RECORD_LAYOUT.gaiaSourceId);
     // Apsis bank: gspphot (4 floats) then gspspec (3 floats), each 4 bytes,
@@ -141,11 +136,7 @@ describe('catalog-pure / binary-format constants', () => {
     expect(RECORD_LAYOUT.vx).toBe(84);
     expect(RECORD_LAYOUT.vy).toBe(88);
     expect(RECORD_LAYOUT.vz).toBe(92);
-    // v9 multiplicity uint8 after the velocity bank; the reserved tail pads
-    // the stride back to a multiple of 4.
-    expect(RECORD_LAYOUT.vz + 4).toBe(RECORD_LAYOUT.multiplicityStatus);
-    expect(RECORD_LAYOUT.multiplicityStatus).toBe(96);
-    expect(RECORD_LAYOUT.multiplicityStatus + 1 + RECORD_RESERVED_TAIL_BYTES).toBe(RECORD_SIZE);
+    expect(RECORD_LAYOUT.periodDays).toBe(96);
     expect(RECORD_SIZE % 4).toBe(0);
   });
 
@@ -246,7 +237,7 @@ describe('catalog-pure / record reader surface', () => {
     absmag: -1.75, ci: 0.5, physRadius: 12.5,
     companionIdx: 4242, nameOffset: 18,
     spectClass: 3, lumClass: 4, conIndex: 87, flags: 0x15,
-    ampUnits: 200, periodUnits: 40_000, varType: VAR_TYPE_ECLIPSING,
+    ampUnits: 10_900, periodDays: 0.06342, varType: VAR_TYPE_ECLIPSING,
     hip: 120_404, gaiaSourceId: 4_658_107_884_688_023_040n,
     apsis: {
       teffGspphot: 5772, loggGspphot: 4.44, mhGspphot: -0.5, azeroGspphot: 0.25,
@@ -275,7 +266,7 @@ describe('catalog-pure / record reader surface', () => {
     expect(readRecordField(view, off, 'conIndex')).toBe(DISTINCT.conIndex);
     expect(readRecordField(view, off, 'flags')).toBe(DISTINCT.flags);
     expect(readRecordField(view, off, 'ampUnits')).toBe(DISTINCT.ampUnits);
-    expect(readRecordField(view, off, 'period')).toBe(DISTINCT.periodUnits);
+    expect(readRecordField(view, off, 'periodDays')).toBe(Math.fround(DISTINCT.periodDays));
     expect(readRecordField(view, off, 'varType')).toBe(DISTINCT.varType);
     expect(readRecordField(view, off, 'hip')).toBe(DISTINCT.hip);
     expect(readRecordField(view, off, 'sid')).toBe(DISTINCT.sid);
@@ -329,26 +320,29 @@ describe('catalog-pure / record reader surface', () => {
     }
   });
 
-  it('scale de-quantises the amplitude + period bytes back to physical units', () => {
-    const view = writeOne(DISTINCT);
+  it('scale de-quantises the amplitude back to magnitudes', () => {
     const amp = new Float32Array(1);
-    const period = new Float32Array(1);
-    decodeRecordColumn(view, span(1), 'ampUnits', amp, { scale: AMP_MAG_PER_UNIT });
-    decodeRecordColumn(view, span(1), 'period', period, { scale: PERIOD_DAYS_PER_UNIT });
-    expect(amp[0]).toBeCloseTo(10, 6);      // 200 × 0.05 mag
-    expect(period[0]).toBeCloseTo(4000, 3); // 40000 × 0.1 d
+    decodeRecordColumn(writeOne(DISTINCT), span(1), 'ampUnits', amp, { scale: AMP_MAG_PER_UNIT });
+    expect(amp[0]).toBeCloseTo(10.9, 6);
   });
 
-  it('the quantisation steps are the exact inverse of the encoders', () => {
-    // AMP_MAG_PER_UNIT / PERIOD_DAYS_PER_UNIT are the decode-side spelling
-    // of encodeAmpUnits / encodePeriodUnits' factors; a drift in either
-    // silently rescales every shipped variability value.
-    for (const mag of [0, 0.05, 0.35, 1.2, 9.4, 12.75]) {
+  it('the amplitude round-trips at the catalogue\'s own precision, from Altair up', () => {
+    for (const mag of [0.004, 0.02, 0.35, 1.2, 9.4, 10.9]) {
       expect(encodeAmpUnits(mag) * AMP_MAG_PER_UNIT).toBeCloseTo(mag, 10);
     }
-    for (const days of [0, 0.1, 4.4, 146.5, 409.2, 6553.5]) {
-      expect(encodePeriodUnits(days) * PERIOD_DAYS_PER_UNIT).toBeCloseTo(days, 10);
-    }
+  });
+
+  it('refuses an amplitude the field would store as 0 or cannot hold', () => {
+    for (const mag of [0, 0.0004, -1, Number.NaN, 65.536]) expect(() => encodeAmpUnits(mag)).toThrow(/does not fit/);
+    expect(encodeAmpUnits(65.535)).toBe(0xffff);
+  });
+
+  it('the period round-trips to float32 precision across the GCVS range', () => {
+    const days = [0.0043, 0.02, 0.054964438, 6000, 29000];
+    const stored = days.map((periodDays) => readRecordField(writeOne({ ...DISTINCT, periodDays }), HEADER_SIZE, 'periodDays'));
+    expect(stored).toEqual(days.map(Math.fround));
+    const worst = Math.max(...stored.map((p, i) => Math.abs(p / days[i] - 1)));
+    expect(worst).toBe(3.396078596118457e-8);
   });
 
   it('readCatalogHeader returns the written header and rejects foreign buffers', () => {

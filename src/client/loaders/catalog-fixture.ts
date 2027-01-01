@@ -36,7 +36,7 @@ export const baseStar: StarRecord = {
   conIndex: 0,
   flags: 0,
   ampUnits: 0,
-  periodUnits: 0,
+  periodDays: 0,
   varType: 0,
   hip: 0,
   gaiaSourceId: 0n,

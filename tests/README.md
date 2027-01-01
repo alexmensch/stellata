@@ -47,17 +47,13 @@ cadence-layer-declarations.test.ts
                          app runs — the invariant was previously asserted
                          in three READMEs and enforced by nothing
                          (/src/client/scene/README.md#declaring-how-time-moves-a-layer).
-cadence-pulsation-bound.test.ts
-                         Tripwire on the render cadence's 30 s cap: the
-                         shipped catalogue's fastest unsuppressed variable
-                         must not pulse a JND faster than that, or "one
-                         frame per 30 s at 1×" silently stops being true.
-                         Pinned at the measured 32.36 s, not bounded — the
-                         margin is 8 % and rests on the period field's
-                         0.1 d quantum, so a refresh has to trip
-                         something. Imports the runtime's own
-                         buildPulsationSuppressMask rather than
-                         re-deriving the eclipser rule. Self-skips when
+cadence-fast-pulsators.test.ts
+                         Pins which shipped pulsators can ask the render
+                         gate for a frame inside its 30 s cap, by period —
+                         the list the star layer walks every rendered
+                         frame, so a refresh that grows it has to trip
+                         something. Imports the runtime's own predicate
+                         and buildPulsationSuppressMask. Self-skips when
                          public/ is unbuilt.
 citation-index.test.ts   The citation index, the tree's citations and the
                          private paper store agree. The checks are listed

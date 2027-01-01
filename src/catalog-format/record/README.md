@@ -1,6 +1,6 @@
 # Catalog record — the on-disk contract
 
-The shapes the build writes and the runtime reads: the v10 `catalog.bin` record
+The shapes the build writes and the runtime reads: the v11 `catalog.bin` record
 layout with both directions of its codec, the record order, the transport chunk
 plan, and the
 `search-index.json` wire entry. `catalog-pure.ts` is the single statement of
@@ -12,7 +12,7 @@ viewer's readers all import it, and it imports nothing
 
 ```
 src/catalog-format/record/
-  catalog-pure.ts (+ test)        The v10 binary layout and its codec, the
+  catalog-pure.ts (+ test)        The v11 binary layout and its codec, the
                                   chunk plan, the SearchEntry wire shape, the
                                   DistVia enum, the record's field
                                   encodings, the aliased-id index the
@@ -78,12 +78,13 @@ Three consequences for anything addressing a record by index:
 ## Binary catalog format (`public/catalog.bin.<i>` + manifest)
 
 Fixed-size records in apparent-V order ([Record order](#record-order)). Current version is
-**v10** with a 100-byte stride. Magic and version step together
-(v3=`HYG3` … v9=`HYG9`, v10=`HYGA` — the field is four ASCII bytes, so v10
-takes the next character rather than a second digit). v10 moved the name table
-ahead of the records and changed no record byte; v9 appended a `uint8`
-`multiplicity_status` at byte 96 (bytes 97–99 reserved, zero-filled, so
-the stride stays a multiple of 4) — see [Multiplicity status](../../../scripts/catalog/multiplicity/README.md#multiplicity-status). v8
+**v11** with a 100-byte stride. Magic and version step together
+(v3=`HYG3` … v9=`HYG9`, v10=`HYGA`, v11=`HYGB` — the field is four ASCII bytes,
+so v10 on takes the next character rather than a second digit). v11 states the
+variability period as `float32` days at byte 96 and the amplitude as a `uint16`
+in 0.001 mag at byte 38; v10 moved the name table
+ahead of the records and changed no record byte; v9 added a `uint8`
+`multiplicity_status`, at byte 36 since v11 — see [Multiplicity status](../../../scripts/catalog/multiplicity/README.md#multiplicity-status). v8
 appended three `float32` space-motion velocity components (`vx/vy/vz`,
 pc/yr) at bytes 84–95 — see [Space-motion velocity](../../../scripts/catalog/distance/README.md#space-motion-velocity). v7 appended a `uint32` `sid` (Stellata ID)
 at byte 80 — see [SID allocation](/scripts/catalog/README.md#sid-allocation). v5 appended a `uint64` Gaia
@@ -97,8 +98,8 @@ keyed by the v5 `gaia_source_id` field — see [Gaia DR3 Apsis surfacing](../../
 for its coverage and the runtime colour-LUT re-key it enables.
 
 - Header (32 bytes)
-  - 0–3   ASCII `HYGA`
-  - 4–7   `uint32` version (currently 10)
+  - 0–3   ASCII `HYGB`
+  - 4–7   `uint32` version (currently 11)
   - 8–11  `uint32` count
   - 12–15 `uint32` nameTableOffset (= `HEADER_SIZE`; readers indirect through
                           the field rather than assuming it)
@@ -137,7 +138,11 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           the display name, `has_bayer` from the naming
                           ladder's Bayer letter, `is_binary_primary` from the
                           [binary-primary claims](../../../scripts/catalog/multiplicity/README.md#binary-primary-claims).
-  - 36    `uint8`        **variability amplitude** in 0.05 mag units (0 = not variable)
+  - 36    `uint8`        **multiplicity_status** (`MULTIPLICITY_*`:
+                          0=single, 1=resolved — a multiples.tsv member
+                          row backs the record, 2=unresolved — SIMBAD
+                          otype `**` with nothing resolved). See
+                          [Multiplicity status](../../../scripts/catalog/multiplicity/README.md#multiplicity-status).
   - 37    `uint8`        **variability type** (`VAR_TYPE_*`: 0=unknown,
                           1=pulsating, 2=eclipsing, 3=other; 4+ refine
                           pulsating into families — 4=Mira, 5=semiregular,
@@ -151,7 +156,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           surface as multi-star systems, never intrinsic
                           variables (both gates read this byte alone, not
                           `binaries.bin`).
-  - 38–39 `uint16`       **variability period** in 0.1 days (0 = not variable, max 6553.5 d)
+  - 38–39 `uint16`       **variability amplitude** in 0.001 mag units (0 = not variable)
   - 40–43 `uint32`       **HIP** (Hipparcos number; 0 = no HIP). Only ~37%
                           of the catalogue carries HIP — the rest are filled
                           with 0 and fall back to row-index addressing in
@@ -193,13 +198,7 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           [Space-motion velocity](../../../scripts/catalog/distance/README.md#space-motion-velocity).
   - 88–91 `float32`      **vy** — space-motion velocity y (pc/yr).
   - 92–95 `float32`      **vz** — space-motion velocity z (pc/yr).
-  - 96    `uint8`        **multiplicity_status** (`MULTIPLICITY_*`:
-                          0=single, 1=resolved — a multiples.tsv member
-                          row backs the record, 2=unresolved — SIMBAD
-                          otype `**` with nothing resolved). See
-                          [Multiplicity status](../../../scripts/catalog/multiplicity/README.md#multiplicity-status).
-  - 97–99 reserved (zero-filled; `RECORD_RESERVED_TAIL_BYTES` — a field
-                          taking a reserved byte still bumps the version).
+  - 96–99 `float32`      **variability period** in days (0 = not variable)
 - Name table: length-prefixed UTF-8 strings (`uint16` length then bytes).
   **Offset 0 is reserved** as the "no name" sentinel (2 zero bytes of
   padding); real names start at offset ≥ 2. It sits **ahead of** the records
@@ -213,10 +212,14 @@ Luminosity class encoding (Morgan–Keenan):
 (giant), 5=II (bright giant), 6=Ib, 7=Iab, 8=Ia, 9=Ia+/0 (hypergiant),
 255=unknown`.
 
-Amplitude encoding saturates at 255 × 0.05 = 12.75 mag; periods over
-6553.5 days clamp to the uint16 max. Both limits cover the vast
-majority of real variables (a few multi-decade symbiotics and extreme
-eclipsers clip but those render imperceptibly slowly anyway).
+**Period and amplitude keep GCVS's own precision.** Every shipped amplitude is
+a whole number of 0.001 mag steps, and float32 is the width the viewer holds a
+period in. A period error multiplies by every cycle since the epoch, so a
+coarser one puts a short-period star at the wrong phase: 1e-4 of an RR Lyrae's
+half day is several whole cycles over 75 years. `encodeAmpUnits` throws on an
+amplitude that would store as 0, which reads as not variable, and
+`distinctPeriods` in `build-catalog-expected.json` counts the distinct periods
+written per variability class.
 
 The byte plan above is encoded once in `src/catalog-format/record/catalog-pure.ts` as
 `HEADER_LAYOUT`, `RECORD_LAYOUT`, `RECORD_FIELD_KINDS`, `HEADER_SIZE`,
@@ -291,7 +294,7 @@ reconstructs the source buffer byte-for-byte.
 limit). Two things follow from the ramp, and both are the point:
 
 - **Chunk 0 is the first-paint payload.** Measured on today's build:
-  **<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records, 717 KB gzipped, ending at apparent V 6.62** — in
+  **<!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> records, 730 KB gzipped, ending at apparent V 6.65** — in
   apparent-V order ([Record order](#record-order)) that is the naked-eye sky, and it is
   smaller than every other artifact boot fetches, so the star catalogue
   stops being the thing first paint waits on. `recordsInFirstChunk` in
@@ -308,17 +311,17 @@ limit). Two things follow from the ramp, and both are the point:
 
   | chunk | raw | gz | cumulative gz | records | faintest V |
   | --- | --- | --- | --- | --- | --- |
-  | 0 | 1 MiB | 717 KB | 717 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> | 6.62 |
-  | 1 | 2 MiB | 1.48 MB | 2.19 MB | 31,384 | 7.63 |
-  | 2 | 4 MiB | 2.93 MB | 5.12 MB | 73,327 | 8.43 |
-  | 3 | 8 MiB | 5.77 MB | 10.89 MB | 157,213 | 9.17 |
-  | 4 | 16 MiB | 11.33 MB | 22.22 MB | 324,985 | 9.90 |
-  | 5 | 16 MiB | 11.20 MB | 33.42 MB | 492,757 | 10.33 |
-  | 6 | 16 MiB | 11.16 MB | 44.59 MB | 660,529 | 10.64 |
-  | 7 | 16 MiB | 11.16 MB | 55.75 MB | 828,301 | 10.88 |
-  | 8 | 14.43 MiB | 9.82 MB | 65.57 MB | <!-- count:build-catalog/recordCount -->980,866<!-- /count --> | 32.21 |
+  | 0 | 1 MiB | 730 KB | 730 KB | <!-- count:build-catalog/recordsInFirstChunk -->10,413<!-- /count --> | 6.65 |
+  | 1 | 2 MiB | 1.49 MB | 2.22 MB | 31,384 | 7.65 |
+  | 2 | 4 MiB | 2.96 MB | 5.18 MB | 73,327 | 8.44 |
+  | 3 | 8 MiB | 5.81 MB | 10.99 MB | 157,213 | 9.18 |
+  | 4 | 16 MiB | 11.44 MB | 22.43 MB | 324,985 | 9.91 |
+  | 5 | 16 MiB | 11.31 MB | 33.74 MB | 492,758 | 10.33 |
+  | 6 | 16 MiB | 11.28 MB | 45.02 MB | 660,530 | 10.64 |
+  | 7 | 16 MiB | 11.27 MB | 56.29 MB | 828,302 | 10.88 |
+  | 8 | 14.55 MiB | 9.98 MB | 66.27 MB | <!-- count:build-catalog/recordCount -->980,866<!-- /count --> | 26.60 |
 
-  The last row's faintest V is an LMC-distance record at the 50 kpc cutoff,
+  The last row's faintest V is a promoted companion at 3.6 pc with M_V 28.8,
   not a bad sort — the column is each chunk's faintest, so it tracks the
   population's tail rather than a bound.
 

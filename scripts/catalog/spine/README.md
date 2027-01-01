@@ -420,7 +420,7 @@ Pins: the `membership.binding.*` and `membership.disposition.*` codes in
   a blend's), 50 spectral strings. Multiplicity carries a share of it:
   `multiplicityUnresolved` +81, `multiplicityResolved` +39, `ccdmFlagged` +68,
   `componentDesignations` +35, `binaryPairs` +14, `renderableCompanionWinged`
-  +1, all of them record fields — byte 96 drives the chart-mode wings, so a
+  +1, all of them record fields — `multiplicity_status` drives the chart-mode wings, so a
   gained binding reaches the multiplicity term and not only photometry.
   The median V move is the [Riello 2021](/data/papers/index.md#riello2021)
   transform replacing a printed cell, inside

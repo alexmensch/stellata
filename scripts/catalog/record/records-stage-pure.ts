@@ -1,7 +1,7 @@
-// The records stage's count block over the sorted records, and the variability units each record writes. See README.md.
+// The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, encodePeriodUnits } from '../../../src/catalog-format/record/catalog-pure';
-import { percentOf } from '../../util/counts/tally-pure';
+import { encodeAmpUnits, VAR_TYPE_NAMES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
+import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
 import type { Sorted } from './record-phase';
 
 /** The records stage's count block. */
@@ -17,9 +17,12 @@ export type RecordsCounts = {
    *  shortfall MOVING (../../refresh/README.md#the-staleness-gate--pin-the-shortfall-never-the-numerator). */
   apsisSourcesUnpulled: number;
   gspcSourcesUnpulled: number;
-  /** Stars with both nonzero amplitude and period after quantisation —
-   *  drives the shader's "is variable" sentinel. */
+  /** Stars written with a period and an amplitude — what the shader's
+   *  "is variable" test passes. */
   variableCount: number;
+  /** Distinct periods written, by variability class: an encoding that
+   *  collapses periods onto each other moves these. */
+  distinctPeriods: Record<VarTypeName, number>;
   /** Records emitted with a non-zero Gaia DR3 source_id at
    *  RECORD_LAYOUT.gaiaSourceId. The manifest carries one on all but its
    *  no-Gaia residual; a sharp drop here means the builder lost the
@@ -38,6 +41,7 @@ export interface RecordsStageRecord {
   readonly gaiaSourceId: string | null;
   readonly periodDays: number;
   readonly amplitudeMag: number;
+  readonly varType: number;
 }
 
 interface ApsisTeff {
@@ -45,10 +49,10 @@ interface ApsisTeff {
   readonly teffGspspec: number | null;
 }
 
-/** A record's quantised amplitude and period; both zero unless GCVS gave it a period and an amplitude. */
-export function variabilityUnits(r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag'>): { ampUnits: number; periodUnits: number } {
-  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodUnits: 0 };
-  return { ampUnits: encodeAmpUnits(r.amplitudeMag), periodUnits: encodePeriodUnits(r.periodDays) };
+/** A record's amplitude and period as written; both zero unless GCVS gave it a period and an amplitude. */
+export function wireVariability(r: Pick<RecordsStageRecord, 'periodDays' | 'amplitudeMag'>): { ampUnits: number; periodDays: number } {
+  if (!(r.periodDays > 0 && r.amplitudeMag > 0)) return { ampUnits: 0, periodDays: 0 };
+  return { ampUnits: encodeAmpUnits(r.amplitudeMag), periodDays: Math.fround(r.periodDays) };
 }
 
 export function recordsCounts(
@@ -63,13 +67,18 @@ export function recordsCounts(
     apsisSourcesUnpulled: 0,
     gspcSourcesUnpulled: 0,
     variableCount: 0,
+    distinctPeriods: emptyTallyPartition(VAR_TYPE_NAMES),
     gaiaSourceIdResolved: 0,
     apsisMatched: 0,
     apsisTeffEither: 0,
   };
+  const periods = VAR_TYPE_NAMES.map(() => new Set<number>());
   for (const r of records) {
-    const { ampUnits, periodUnits } = variabilityUnits(r);
-    if (ampUnits > 0 && periodUnits > 0) counts.variableCount++;
+    const { periodDays } = wireVariability(r);
+    if (periodDays > 0) {
+      counts.variableCount++;
+      periods[r.varType].add(periodDays);
+    }
     if (r.gaiaSourceId === null) continue;
     counts.gaiaSourceIdResolved++;
     const row = apsis.get(r.gaiaSourceId);
@@ -80,6 +89,7 @@ export function recordsCounts(
     }
     if (!gspc.has(r.gaiaSourceId)) counts.gspcSourcesUnpulled++;
   }
+  VAR_TYPE_NAMES.forEach((name, code) => { counts.distinctPeriods[name] = periods[code].size; });
   return counts;
 }
 
