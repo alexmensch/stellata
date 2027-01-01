@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { gitIn } from '../util/git-provenance';
+import { DUST_MIRROR } from '../dust/dust-mirror-source';
+import { listingFiles } from '../util/sources/source';
 import { folderReads } from '../util/step-inputs';
 import { downstreamOf, stalesLine, staleSteps } from './stale-steps';
 import type { LoadedTable } from './step-table/load-table';
@@ -136,7 +138,10 @@ describe('downstreamOf', () => {
 describe('folderReads', () => {
   it('takes in a mirror step\'s data files, on disk or not, and no other file beside them', async () => {
     const takesIn = await folderReads('scripts/dust/sync-dust.ts');
-    expect(['data/dust/chunk_0_0_0.bin', 'data/dust/chunk_9_9_9.bin', 'data/dust/README.md'].map(takesIn)).toEqual([true, true, false]);
+    const { file: dir } = DUST_MIRROR;
+    const listed = listingFiles(DUST_MIRROR.files());
+    expect([...listed, `${dir}/chunk_9_9_9.bin`].filter((file) => !takesIn(file))).toEqual([]);
+    expect(takesIn(`${dir}/README.md`)).toBe(false);
   });
 });
 
