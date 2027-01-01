@@ -35,7 +35,8 @@ step with whatever is actually on screen.
   (the cadence idles only at or under live rate, so in practice the two
   coincide). It is the largest step that nothing drawn can turn into a
   visible change, where "visible" means a quarter of a device pixel of
-  on-screen motion or 1 % of a body's own flux.
+  on-screen motion or one
+  [visible step](../../visible-step/README.md) of brightness.
 - **`contribute`** — the contribution census
   ([Declaring what a layer can put on screen](../../scene/contribution/README.md#declaring-what-a-layer-can-put-on-screen)):
   how many layers declare `always` versus `gated`, and how many gated
