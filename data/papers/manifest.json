@@ -1435,6 +1435,14 @@
       "bytes": 2321205
     }
   ],
+  "wagman1987": [
+    {
+      "file": "wagman1987.pdf",
+      "source_url": "https://articles.adsabs.harvard.edu/pdf/1987JHA....18..209W",
+      "sha256": "46b6588b95b36bf41adf37c4963fd98e8d40d503f133da82988d26b392fea245",
+      "bytes": 252698
+    }
+  ],
   "wainscoat1992": [
     {
       "file": "wainscoat1992.pdf",

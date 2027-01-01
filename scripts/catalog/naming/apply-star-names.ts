@@ -9,8 +9,6 @@ import {
   buildDesignationConIndex, designationConstellation, type DesignationConIndex,
 } from '../classic-ids/designation-constellation/designation-constellation-pure';
 import { CROSS_INDEX } from '../classic-ids/cross-index-source';
-import { classifySimbadFlamsteed, type SimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
-import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
 import { alternateNames, buildWgsnIndex, pickNameRow, type WgsnNameRow } from './wgsn-index-pure';
 import type { DesignationRow } from './wgsn-tables-pure';
 import { WGSN_DESIGNATIONS } from './wgsn-designations-tsv';
@@ -27,19 +25,15 @@ export interface StarNamingInputs {
   nameDrops: NameDropRow[];
   /** IV/27A's designation constellations, the tier below the authority's. */
   designationCons: DesignationConIndex;
-  /** SIMBAD's Flamsteed numbers the rule accepts, the tier below IV/27A's. */
-  simbadFlamsteed: SimbadFlamsteed;
 }
 
 export function loadStarNamingInputs(): StarNamingInputs {
-  const crossIndex = CROSS_INDEX.read();
   return {
     names: readArtifact(WGSN_NAMES),
     designations: readArtifact(WGSN_DESIGNATIONS),
     eponyms: EPONYMS.read(),
     nameDrops: NAME_DROPS.read(),
-    designationCons: buildDesignationConIndex(crossIndex),
-    simbadFlamsteed: classifySimbadFlamsteed(SIMBAD_IDENTS.read(), crossIndex),
+    designationCons: buildDesignationConIndex(CROSS_INDEX.read()),
   };
 }
 
@@ -80,7 +74,6 @@ export function starNamingSummary(counts: StarNamingCounts): string {
 export function applyStarNames<S extends NamingSource>(
   stars: Records<'walked', S>,
   inputs: StarNamingInputs,
-  constellations: readonly { code: string }[],
 ): { named: Records<'walked', S & NamingFields>; counts: StarNamingCounts } {
   const index = buildWgsnIndex(inputs.names, inputs.designations);
   const strings = buildStringDesignationIndex(inputs.eponyms, inputs.nameDrops);
@@ -98,7 +91,7 @@ export function applyStarNames<S extends NamingSource>(
 
   const named = attach(stars, (star): NamingFields => {
     const fields: NamingFields = {
-      desigCon: designationConstellation(inputs.designationCons, inputs.simbadFlamsteed, star),
+      desigCon: designationConstellation(inputs.designationCons, star),
       iauName: null,
       eponym: null,
       bayer: null,
@@ -133,7 +126,7 @@ export function applyStarNames<S extends NamingSource>(
       fields.bayerComponent = bayer.component;
       if (bayer.component !== null) counts.namingBayerComponent++;
       counts.namingBayer++;
-      authorityDesignationConstellation(fields, star.flam, bayer.dc, 'wgsn-bayer', constellations);
+      authorityDesignationConstellation(fields, bayer.dc, 'wgsn-bayer');
     }
 
     const gould = index.gouldOf(keys);
@@ -142,7 +135,7 @@ export function applyStarNames<S extends NamingSource>(
       fields.gouldHalf = gould.half;
       counts.namingGould++;
       if (fields.bayer === null) {
-        authorityDesignationConstellation(fields, star.flam, gould.dc, 'wgsn-gould', constellations);
+        authorityDesignationConstellation(fields, gould.dc, 'wgsn-gould');
       }
     }
 
@@ -161,20 +154,12 @@ export function applyStarNames<S extends NamingSource>(
  *  (`../classic-ids/designation-constellation/README.md#the-designation-constellation`). */
 function authorityDesignationConstellation(
   fields: NamingFields,
-  flam: number | null,
   dc: string,
   via: 'wgsn-bayer' | 'wgsn-gould',
-  constellations: readonly { code: string }[],
 ): void {
   const idx = CON_INDEX.get(dc.toLowerCase());
   if (idx === undefined) return;
   const prior = fields.desigCon;
-  const displaced = prior.via !== 'none' && prior.index !== idx ? prior.index : null;
-  if (displaced !== null) {
-    const code = constellations[displaced]?.code;
-    if (flam !== null && code !== undefined) {
-      fields.aliases.push(`${flam} ${code}`);
-    }
-  }
+  const displaced = prior.via === 'iv27a' && prior.index !== idx ? prior.index : null;
   fields.desigCon = { via, index: idx, displaced };
 }

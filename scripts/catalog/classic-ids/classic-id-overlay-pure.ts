@@ -29,15 +29,14 @@ export const OVERLAY_VALUE_SEPARATOR = '|';
 
 /** Every classic designation the frozen joins attach to one Gaia DR3
  *  source. `gj` is a bare CNS5 number with its component letter appended
- *  ("551C"); `bayer` / `flamsteed` carry IV/27A's constellation
- *  ("alf Lyr", "3 Lyr"). Each list is sorted and deduplicated. */
+ *  ("551C"); `bayer` carries IV/27A's constellation
+ *  ("alf Lyr"). Each list is sorted and deduplicated. */
 export interface OverlayEntry {
   hd: number[];
   hr: number[];
   hip: number[];
   gj: string[];
   bayer: string[];
-  flamsteed: string[];
 }
 
 export type ClassicIdOverlay = Map<string, OverlayEntry>;
@@ -144,13 +143,11 @@ export interface OverlayJoinCounts {
   overlayHip: number;
   overlayGj: number;
   overlayBayer: number;
-  overlayFlamsteed: number;
 
   sourcesWithMultipleHd: number;
   sourcesWithMultipleHr: number;
   sourcesWithMultipleGj: number;
   sourcesWithMultipleBayer: number;
-  sourcesWithMultipleFlamsteed: number;
   hdOnMultipleSources: number;
 
   /** Rows the binding gate dropped, split by which gate fired, plus the rows
@@ -181,7 +178,7 @@ export interface OverlayJoin {
 function entryFor(overlay: ClassicIdOverlay, sourceId: string): OverlayEntry {
   let entry = overlay.get(sourceId);
   if (!entry) {
-    entry = { hd: [], hr: [], hip: [], gj: [], bayer: [], flamsteed: [] };
+    entry = { hd: [], hr: [], hip: [], gj: [], bayer: [] };
     overlay.set(sourceId, entry);
   }
   return entry;
@@ -208,7 +205,7 @@ export type DesignationReach =
   | { readonly kind: 'hd'; readonly hd: number; readonly entries: readonly Tyc2HdRowId[]; readonly reach: Reach<'tyc'> }
   | { readonly kind: 'hip'; readonly hip: number; readonly source: string }
   | {
-    readonly kind: 'bayer' | 'flamsteed';
+    readonly kind: 'bayer';
     readonly hd: number;
     readonly hip: number | null;
     readonly value: string;
@@ -254,7 +251,6 @@ function overlayOf(reaches: readonly DesignationReach[]): ClassicIdOverlay {
       case 'hd': for (const s of sourcesOf(r)) addValue(entryFor(overlay, s).hd, r.hd); break;
       case 'hip': addValue(entryFor(overlay, r.source).hip, r.hip); break;
       case 'bayer': for (const s of sourcesOf(r)) addValue(entryFor(overlay, s).bayer, r.value); break;
-      case 'flamsteed': for (const s of sourcesOf(r)) addValue(entryFor(overlay, s).flamsteed, r.value); break;
       case 'hr': for (const s of sourcesOf(r)) addValue(entryFor(overlay, s).hr, r.hr); break;
       case 'gj':
         for (const s of sourcesOf(r)) {
@@ -275,7 +271,6 @@ function overlayOf(reaches: readonly DesignationReach[]): ClassicIdOverlay {
     entry.hip.sort(ascending);
     entry.gj.sort();
     entry.bayer.sort();
-    entry.flamsteed.sort();
   }
   return overlay;
 }
@@ -338,9 +333,6 @@ export function joinOverlayCandidates(walks: OverlayWalks): OverlayCandidates {
       : reachOf('hip', hipRoute === undefined ? [] : [hipRoute]);
     if (row.cst === null) continue;
     if (row.bayer !== null) reaches.push({ kind: 'bayer', hd: row.hd, hip: row.hip, value: `${row.bayer} ${row.cst}`, reach });
-    if (row.flamsteed !== null) {
-      reaches.push({ kind: 'flamsteed', hd: row.hd, hip: row.hip, value: `${row.flamsteed} ${row.cst}`, reach });
-    }
   }
 
   for (const row of bsc5) {
@@ -429,13 +421,11 @@ export function buildClassicIdOverlay(input: OverlayInput): OverlayJoin {
       overlayHip: withValues((e) => e.hip),
       overlayGj: withValues((e) => e.gj),
       overlayBayer: withValues((e) => e.bayer),
-      overlayFlamsteed: withValues((e) => e.flamsteed),
 
       sourcesWithMultipleHd: withMultiple((e) => e.hd),
       sourcesWithMultipleHr: withMultiple((e) => e.hr),
       sourcesWithMultipleGj: withMultiple((e) => e.gj),
       sourcesWithMultipleBayer: withMultiple((e) => e.bayer),
-      sourcesWithMultipleFlamsteed: withMultiple((e) => e.flamsteed),
       hdOnMultipleSources: [...hdToSources.values()].filter((s) => s.length > 1).length,
 
       gateRejectedMag: gate.refused.filter((r) => r.reason === 'mag').length,
