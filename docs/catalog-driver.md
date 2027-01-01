@@ -1119,7 +1119,7 @@ keep-list file separate from the membership term; re-deriving a Gaia
 *binding* from a raw cross-walk without the [§ 4](#4-how-hd-reaches-gaia) gate — a frozen
 designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries)), it never binds one.
 
-## 9. Testing a proposed identifier rule before building it
+## 9. Settling a disputed fact, and testing a rule before building it
 
 **Read a disputed fact's origin before saying who is right, whatever the
 field.** The **origin** is whoever first recorded, measured or granted the

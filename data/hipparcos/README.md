@@ -56,7 +56,7 @@ in v6 bit 4) and `scripts/binaries/build-binaries.ts` Stage 2
   (HIP 84405, 36 Oph, reads `BA` and matches B at 0.015″). CCDM letters
   usually equal WDS's but nothing guarantees it, which is why a reader
   checks the letter against the star Gaia's match lands on
-  ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+  ([Which witness decides an identifier's star](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 - **`theta`, `rho`** (H63, H64): the second `m_hip` component's position
   angle and separation from the first, as Hipparcos measured them at
   J1991.25; blank where the entry printed none. The binaries' star-to-letter
