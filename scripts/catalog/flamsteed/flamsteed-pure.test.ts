@@ -7,8 +7,9 @@ import { CON_INDEX, CONSTELLATIONS } from '../parse/constellations/constellation
 import { artifactRows } from '../../util/sources/source';
 import { flamsteedRow } from './flamsteed-fixture';
 import {
-  flamsteedIndex, flamsteedRuns, flamsteedText, MAX_RUN_GAP, numberedIdent, parseFlamsteed, printedClaims, type SimbadIdentsObject, type StarKeys,
+  flamsteedIndex, flamsteedRuns, flamsteedText, MAX_RUN_GAP, numberedIdent, parseFlamsteed, printedClaims, type StarKeys,
 } from './flamsteed-pure';
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 
 const IV27A: CrossIndexRow[] = [
   { hd: 100, hip: 10, bayer: null, flamsteed: 5, cst: 'Sgr' },

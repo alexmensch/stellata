@@ -6,15 +6,7 @@ import { pushTo } from '../../util/map-buckets-pure';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 import type { DesignationRow } from '../naming/wgsn-tables-pure';
 import { CON_INDEX, CONSTELLATIONS } from '../parse/constellations/constellations';
-
-/** One object of data/simbad/simbad_idents.tsv. */
-export interface SimbadIdentsObject {
-  readonly oid: number;
-  readonly hips: readonly number[];
-  readonly hds: readonly number[];
-  readonly sourceIds: readonly string[];
-  readonly idents: readonly string[];
-}
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 
 /** In the order a star's number is taken from them. */
 export const FLAMSTEED_SOURCES = ['wgsn', 'iv27a', 'simbad'] as const;

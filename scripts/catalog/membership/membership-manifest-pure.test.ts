@@ -58,7 +58,8 @@ import { printedHipTable } from '../photometry/photometry-fixture';
 import type { PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
 import { NO_MEASURED_POSITIONS } from './binding/measured-positions-fixture';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { flamsteedIndex, flamsteedText, type SimbadIdentsObject } from '../flamsteed/flamsteed-pure';
+import { flamsteedIndex, flamsteedText } from '../flamsteed/flamsteed-pure';
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 
 const FROM = { file: 'fixture.tsv', hint: 'h' };

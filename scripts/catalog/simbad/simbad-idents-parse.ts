@@ -2,7 +2,15 @@
 
 import type { Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
-import type { SimbadIdentsObject } from '../flamsteed/flamsteed-pure';
+
+/** One object of data/simbad/simbad_idents.tsv. */
+export interface SimbadIdentsObject {
+  readonly oid: number;
+  readonly hips: readonly number[];
+  readonly hds: readonly number[];
+  readonly sourceIds: readonly string[];
+  readonly idents: readonly string[];
+}
 
 /** The table's column names, in file order. */
 export const IDENTS_COLUMN = {
