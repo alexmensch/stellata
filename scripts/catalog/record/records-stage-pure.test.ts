@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { apsisCoverageSummary, recordsCounts, wireVariability } from './records-stage-pure';
 import { enterPhase } from './record-phase';
-import { VAR_TYPE_DSCT, VAR_TYPE_UNKNOWN } from '../../../src/catalog-format/record/catalog-pure';
+import { VAR_TYPE_DSCT, VAR_TYPE_ECLIPSING, VAR_TYPE_UNKNOWN } from '../../../src/catalog-format/record/catalog-pure';
 
 const record = (gaiaSourceId: string | null, periodDays = 0, amplitudeMag = 0, varType: number = VAR_TYPE_UNKNOWN) => (
   { gaiaSourceId, periodDays, amplitudeMag, varType });
