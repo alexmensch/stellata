@@ -213,7 +213,7 @@ export function buildChartCatalogTables(cat: CompleteCatalog): ChartCatalogTable
       if (!m) conStars.set(conIdx, { stars: [i], minAppMag: Infinity });
       else m.stars.push(i);
     }
-    // Rings are intrinsic-only; eclipsers surface via the wings glyph,
+    // Rings are intrinsic-only; pair variables surface via the wings glyph,
     // not a ring. See README.md#label-engine--glyphs Variable rings.
     if (
       periodDays[i] > 0 &&

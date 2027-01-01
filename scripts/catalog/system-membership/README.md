@@ -125,7 +125,7 @@ Per record, emitted as evidenced — whether the companion is also a record in
 the same system is unknowable from the evidence, so a record drawing a
 partner can carry one too (owner decision 2026-11-15):
 
-- `eclipsing-partner` — `varType == VAR_TYPE_ECLIPSING`.
+- `eclipsing-partner` — `isPairVariable(varType)`: an eclipsing or ellipsoidal type.
 - `simbad-multiple` — `multiplicityStatus == MULTIPLICITY_UNRESOLVED`
   (`../multiplicity/README.md#multiplicity-status`).
 - `ccdm-companion` — the record is the only catalogue member of its CCDM or

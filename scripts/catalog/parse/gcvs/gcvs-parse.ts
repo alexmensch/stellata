@@ -5,6 +5,7 @@ import {
   VAR_TYPE_CEPHEID,
   VAR_TYPE_DSCT,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   VAR_TYPE_MIRA,
   VAR_TYPE_OTHER,
   VAR_TYPE_PULSATING,
@@ -61,13 +62,12 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
   const t = rawType.trim().toUpperCase();
   if (!t) return VAR_TYPE_UNKNOWN;
   // Eclipsing-binary prefixes anywhere in the string. EA / EB / EW are
-  // GCVS's three canonical eclipsing classes; ELL is ellipsoidal (no
-  // primary minimum, but the modulation is geometric, same suppression
-  // logic applies). E* catches the bare "E" form GCVS uses on
-  // unclassified eclipsing systems. EP (eclipsing-by-planet) is
+  // GCVS's three canonical eclipsing classes; E* catches the bare "E"
+  // form GCVS uses on unclassified eclipsing systems. EP (eclipsing-by-planet) is
   // deliberately NOT here — a transiting-planet host is not a stellar
   // multiple, so it must earn no wings and fall through to VAR_TYPE_OTHER.
-  if (/\bE([ABW]|LL)?\b/.test(t)) return VAR_TYPE_ECLIPSING;
+  if (/\bE[ABW]?\b/.test(t)) return VAR_TYPE_ECLIPSING;
+  if (/\bELL\b/.test(t)) return VAR_TYPE_ELLIPSOIDAL;
   // Intrinsic pulsators, identified by a family prefix at the start of a
   // GCVS type component (split on the composite separators + / |), each
   // mapped to its refined subtype so the runtime can drive the per-type
@@ -114,9 +114,9 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
   }
   // Anything GCVS classifies that isn't eclipsing or a pulsator —
   // cataclysmic (UG*, ZAND), eruptive (FU, GCAS, IN*), rotating
-  // (ACV, BY, RS, ELL, FKCOM), X-ray binaries (X*) — falls through
-  // here. The shader's pulsation gate doesn't fire on these (varType
-  // != ECLIPSING), so they keep their GCVS-amplitude modulation as
+  // (ACV, BY, RS, FKCOM), X-ray binaries (X*) — falls through
+  // here. The pulsation gate (isPairVariable) doesn't fire on these, so
+  // they keep their GCVS-amplitude modulation as
   // before. The category exists primarily for hover-tooltip
   // disambiguation and future per-type rendering.
   return VAR_TYPE_OTHER;
@@ -138,10 +138,7 @@ export function isPlanetaryTransitOnly(rawType: string | null | undefined): bool
 export interface VarStarData {
   periodDays: number;
   amplitudeMag: number;
-  /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. VAR_TYPE_ECLIPSING
-   *  drives the runtime pulsation-suppress gate and chart-mode ring
-   *  exclusion (eclipsers earn wings instead); otherwise informational
-   *  for hover tooltips. */
+  /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
 }
 

@@ -2,10 +2,8 @@
 // attribute. See /src/client/binaries/eclipse/README.md#pulsation-gate-for-eclipsing-binaries.
 import { isPairVariable } from '../../../catalog-format/record/catalog-pure';
 
-/** Per-instance pulsation-suppress mask: 1.0 on every eclipsing binary
- *  (varType == ECLIPSING), 0.0 elsewhere. Eclipsers are extrinsically
- *  variable, so the GCVS-amplitude radial pulsation is gated off for
- *  them regardless of whether they carry a renderable orbit. */
+/** Per-instance pulsation-suppress mask: 1.0 on every pair variable, 0.0
+ *  elsewhere, whether or not the record carries a renderable orbit. */
 export function buildPulsationSuppressMask(varType: Uint8Array): Float32Array {
   const mask = new Float32Array(varType.length);
   writePulsationSuppressMask(varType, mask, 0, varType.length);
@@ -13,8 +11,8 @@ export function buildPulsationSuppressMask(varType: Uint8Array): Float32Array {
 }
 
 /** `buildPulsationSuppressMask` over one record window, into a mask the
- *  caller owns. Zero reads as "not suppressed", so an undecoded eclipsing
- *  binary would pulsate cosmetically until its window lands. */
+ *  caller owns. Zero reads as "not suppressed", so an undecoded pair
+ *  variable would pulsate cosmetically until its window lands. */
 export function writePulsationSuppressMask(
   varType: Uint8Array,
   mask: Float32Array,

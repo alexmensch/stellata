@@ -173,7 +173,7 @@ export interface OpticalDoubleContext {
 // same-group sibling with a Gaia-quality distance sits farther than
 // ctx.minSepPc in 3D. It never fires on mere absence of physical evidence, so
 // a noisy parallax can't strip a real pair. Returns false when any holds:
-//  - the member is a component of a kept physical pair, or eclipsing — the
+//  - the member is a component of a kept physical pair, or a pair variable — the
 //    geometric claim is honoured upstream, by groupPrimaryClaims skipping a
 //    group with a claimed member;
 //  - the member lacks a Gaia-quality distance (separation untrustworthy);
@@ -283,8 +283,7 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
   return out;
 }
 
-/** Every eclipsing record no earlier claimant took (../parse/gcvs/README.md): eclipsers surface as multi-star
- *  systems, not intrinsic-variable rings. */
+/** See ./README.md#binary-primary-claims. */
 export function eclipsingClaims(
   stars: Sorted<{ readonly varType: number; readonly flags: number }>,
   claimed: ReadonlySet<number>,

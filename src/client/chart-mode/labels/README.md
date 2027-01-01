@@ -101,8 +101,8 @@ gate, so the names appear with the camera still. The tables are kept across
 
 **Variable rings** are **intrinsic-only** — the ring set gates on
 `periodDays > 0 && amplitudeMag > 0 && !isPairVariable(varType)`.
-Eclipsing binaries are extrinsically variable (line-of-sight
-occlusion, not the star's own output), so they surface via the wings
+Eclipsing and ellipsoidal pairs are extrinsically variable (the pair
+turning, not the star's own output), so they surface via the wings
 glyph instead and never draw a ring. Rings size to the bright-extreme
 magnitude (`appMag - amplitude/2`) plus a `VARIABLE_RING_MIN_GAP_PX = 1.0`
 radial gap, so the ring stays visibly outside the inner disc even at

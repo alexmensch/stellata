@@ -11,11 +11,12 @@ import {
 } from './physical-format';
 import * as catalogRecord from '../../catalog-format/record/catalog-pure';
 
-const { VAR_TYPE_ECLIPSING, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE, VAR_TYPE_UNKNOWN } = catalogRecord;
+const { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, VAR_TYPE_MIRA, VAR_TYPE_RR_LYRAE, VAR_TYPE_UNKNOWN } = catalogRecord;
 
-const NON_ECLIPSING_VAR_TYPES = Object.entries(catalogRecord)
-  .filter(([name]) => name.startsWith('VAR_TYPE_') && name !== 'VAR_TYPE_ECLIPSING')
-  .map(([, code]) => code as number);
+const INTRINSIC_VAR_TYPES = Object.entries(catalogRecord)
+  .filter(([name]) => name.startsWith('VAR_TYPE_'))
+  .map(([, code]) => code as number)
+  .filter((code) => !catalogRecord.isPairVariable(code));
 
 describe('formatSolarRadii', () => {
   it('widens precision as the value shrinks', () => {
@@ -65,13 +66,17 @@ describe('formatVariability', () => {
     expect(formatVariability(VAR_TYPE_RR_LYRAE, 0.567, 1.0)?.value).toBe('Period 0.57d · Δmag 1.0');
   });
 
-  it('labels an eclipser "Eclipsing binary" and every other type "Variable"', () => {
+  it('labels each pair class by name and every other type "Variable"', () => {
     expect(formatVariability(VAR_TYPE_ECLIPSING, 2.867, 1.3)).toEqual({
       label: 'Eclipsing binary',
       value: 'Period 2.87d · Δmag 1.3',
     });
-    expect(NON_ECLIPSING_VAR_TYPES).toContain(VAR_TYPE_MIRA);
-    for (const varType of NON_ECLIPSING_VAR_TYPES) {
+    expect(formatVariability(VAR_TYPE_ELLIPSOIDAL, 4.0146, 0.1)).toEqual({
+      label: 'Ellipsoidal variable',
+      value: 'Period 4.01d · Δmag 0.1',
+    });
+    expect(INTRINSIC_VAR_TYPES).toContain(VAR_TYPE_MIRA);
+    for (const varType of INTRINSIC_VAR_TYPES) {
       expect(formatVariability(varType, 332, 7.6)?.label).toBe('Variable');
     }
   });

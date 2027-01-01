@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import * as catalogRecord from './catalog-pure';
 import {
   VAR_TYPE_ECLIPSING,
   type SearchEntry,
@@ -555,5 +556,16 @@ describe('catalog-pure / transport chunking', () => {
   it('assembleCatalogChunks throws on total-bytes mismatch', () => {
     const manifest: CatalogManifest = { chunkBytes: [4], totalBytes: 8 };
     expect(() => assembleCatalogChunks([new Uint8Array(4)], manifest)).toThrow(/size mismatch/);
+  });
+});
+
+describe('isPairVariable', () => {
+  it('holds for the eclipsing and ellipsoidal codes alone, and no two codes collide', () => {
+    const codes = Object.entries(catalogRecord)
+      .filter(([name]) => name.startsWith('VAR_TYPE_'))
+      .map(([name, code]) => [name, code as number] as const);
+    expect(new Set(codes.map(([, code]) => code)).size).toBe(codes.length);
+    expect(codes.filter(([, code]) => catalogRecord.isPairVariable(code)).map(([name]) => name).sort())
+      .toEqual(['VAR_TYPE_ECLIPSING', 'VAR_TYPE_ELLIPSOIDAL']);
   });
 });

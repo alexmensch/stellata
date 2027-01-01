@@ -19,6 +19,7 @@ import {
   VAR_TYPE_CEPHEID,
   VAR_TYPE_DSCT,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   VAR_TYPE_MIRA,
   VAR_TYPE_OTHER,
   VAR_TYPE_PULSATING,
@@ -443,12 +444,22 @@ describe('gcvs-parse / parseGcvsNumber', () => {
 });
 
 describe('gcvs-parse / classifyGcvsVarType', () => {
-  it('classifies eclipsing prefixes: EA / EB / EW / ELL / E', () => {
+  it('classifies eclipsing prefixes: EA / EB / EW / E', () => {
     expect(classifyGcvsVarType('EA')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('EB')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('EW')).toBe(VAR_TYPE_ECLIPSING);
-    expect(classifyGcvsVarType('ELL')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('E')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
+  it('classifies ELL as ellipsoidal, composites and uncertain types included', () => {
+    for (const t of ['ELL', 'ELL:', 'ELL/RS', 'ELL+BCEP', 'DSCTC+ELL']) {
+      expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_ELLIPSOIDAL);
+    }
+  });
+
+  it('classifies an ellipsoidal type with an eclipsing component as eclipsing', () => {
+    expect(classifyGcvsVarType('EA+ELL')).toBe(VAR_TYPE_ECLIPSING);
+    expect(classifyGcvsVarType('ELL+E:')).toBe(VAR_TYPE_ECLIPSING);
   });
 
   it('classifies EP (eclipsing-by-planet) as OTHER, not eclipsing', () => {

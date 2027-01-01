@@ -139,15 +139,17 @@ for its coverage and the runtime colour-LUT re-key it enables.
                           [binary-primary claims](../../../scripts/catalog/multiplicity/README.md#binary-primary-claims).
   - 36    `uint8`        **variability amplitude** in 0.05 mag units (0 = not variable)
   - 37    `uint8`        **variability type** (`VAR_TYPE_*`: 0=unknown,
-                          1=pulsating, 2=eclipsing, 3=other; 4+ refine
+                          1=pulsating, 2=eclipsing, 3=other,
+                          9=ellipsoidal; 4–8 refine
                           pulsating into families — 4=Mira, 5=semiregular,
                           6=Cepheid, 7=RR Lyr, 8=DSCT-class — keying the
                           runtime per-type radius/colour-swing table,
                           `pulsation-params-pure.ts`). Every
-                          `VAR_TYPE_ECLIPSING` record also gets
+                          record `isPairVariable` holds for (eclipsing or
+                          ellipsoidal) also gets
                           `FLAG_BINARY_PRIMARY` (chart-mode wings) and is
                           suppressed from cosmetic runtime pulsation —
-                          eclipsers are extrinsically variable, so they
+                          both vary because a close pair turns, so they
                           surface as multi-star systems, never intrinsic
                           variables (both gates read this byte alone, not
                           `binaries.bin`).

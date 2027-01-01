@@ -60,20 +60,22 @@ Most catalog stars aren't variable, but the ones that are tend to be the
 astronomically interesting ones (Betelgeuse, Mira, Algol, Cepheids, etc.).
 
 Each row's `varType` comes from `classifyGcvsVarType` (`gcvs-parse.ts`):
-GCVS EA/EB/EW/ELL/E → `VAR_TYPE_ECLIPSING`, the pulsator families →
-`VAR_TYPE_PULSATING`, everything else → `VAR_TYPE_OTHER`. A bare
+GCVS EA/EB/EW/E → `VAR_TYPE_ECLIPSING`; ELL with none of those →
+`VAR_TYPE_ELLIPSOIDAL` (a close pair whose stretched shapes change the
+light as they turn, with no eclipse); the pulsator families →
+`VAR_TYPE_PULSATING` or the family's own code; everything else → `VAR_TYPE_OTHER`. A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic
 pulsator, `isPlanetaryTransitOnly`) is dropped from the cross-match
 entirely — its dip is extrinsic occlusion by a planet, not the star's
 own output, and it is not a stellar multiple, so it earns neither an
 intrinsic-variable ring/pulse nor multi-star wings and renders as an
 ordinary star. `EP+DSCT` and the like keep the pulsator's ring.
-Eclipsing binaries are extrinsically variable, so the third claimant of
+Both pair classes vary because the pair turns (`isPairVariable`), so the third claimant of
 `FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `eclipsingClaims`
 (`../../multiplicity/binary-flags-pure.ts`), claims every
-`VAR_TYPE_ECLIPSING` record the geometric and CCDM claims left
+record of either class the geometric and CCDM claims left
 (`eclipsingWinged` in build-counts); the runtime also suppresses their
-cosmetic pulsation by this byte alone. They surface as multi-star
+cosmetic pulsation by the same test. They surface as multi-star
 systems, never intrinsic-variable rings. The fourth claimant covers
 physical pairs none of these three reach — [Binary-primary claims](../../multiplicity/README.md#binary-primary-claims).
 

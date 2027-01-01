@@ -16,7 +16,7 @@ import {
 } from '../../scripts/catalog/distance/velocity';
 import { equatorialTangentBasisAt } from '../../src/astro-core/equatorial-basis';
 import {
-  FLAG_BINARY_COMPANION_ONLY, FLAG_BINARY_PRIMARY, VAR_TYPE_ECLIPSING, CATALOG_MANIFEST_FILENAME,
+  FLAG_BINARY_COMPANION_ONLY, FLAG_BINARY_PRIMARY, VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, isPairVariable, CATALOG_MANIFEST_FILENAME,
 } from '../../src/catalog-format/record/catalog-pure';
 import {
   parseBinaries,
@@ -646,18 +646,18 @@ describe.runIf(FIXTURES_READY)('a named component and its Gaia source are one re
 });
 
 describe.runIf(FIXTURES_READY)('eclipsing-binary variability honesty', () => {
-  it('every VAR_TYPE_ECLIPSING record carries FLAG_BINARY_PRIMARY (wings, not a ring)', () => {
-    let eclipsers = 0;
+  it('every eclipsing or ellipsoidal record carries FLAG_BINARY_PRIMARY (wings, not a ring)', () => {
+    const seen = new Set<number>();
     const missing: number[] = [];
     for (const r of catalog.records()) {
-      if (r.varType !== VAR_TYPE_ECLIPSING) continue;
-      eclipsers++;
+      if (!isPairVariable(r.varType)) continue;
+      seen.add(r.varType);
       if ((r.flags & FLAG_BINARY_PRIMARY) === 0) missing.push(r.i);
     }
-    expect(eclipsers, 'catalog carries eclipsing binaries').toBeGreaterThan(0);
+    expect([...seen].sort(), 'catalog carries both pair classes').toEqual([VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL]);
     expect(
       missing,
-      `eclipsing records missing the wings bit (indices): ${missing.slice(0, 10).join(', ')}`,
+      `pair-variable records missing the wings bit (indices): ${missing.slice(0, 10).join(', ')}`,
     ).toEqual([]);
   });
 

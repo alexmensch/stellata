@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   VAR_TYPE_UNKNOWN,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   FLAG_NO_LIGHT,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
@@ -363,13 +364,14 @@ describe('binary-flags-pure / isOpticalDoubleMember', () => {
 });
 
 describe('binary-flags-pure / eclipsingClaims', () => {
-  it('claims each eclipsing record no earlier claimant took, and counts only those', () => {
+  it('claims each eclipsing or ellipsoidal record no earlier claimant took, and counts only those', () => {
     const stars = enterPhase('sorted', [
       { varType: VAR_TYPE_ECLIPSING, flags: 0 },
       { varType: VAR_TYPE_ECLIPSING, flags: 0 },
       { varType: 0, flags: 0 },
+      { varType: VAR_TYPE_ELLIPSOIDAL, flags: 0 },
     ]);
-    expect(eclipsingClaims(stars, new Set([1]))).toEqual({ claims: [0], counts: { eclipsingWinged: 1 } });
+    expect(eclipsingClaims(stars, new Set([1]))).toEqual({ claims: [0, 3], counts: { eclipsingWinged: 2 } });
   });
   it('never claims a no-light record, which is not drawn', () => {
     const stars = enterPhase('sorted', [{ varType: VAR_TYPE_ECLIPSING, flags: FLAG_NO_LIGHT }]);

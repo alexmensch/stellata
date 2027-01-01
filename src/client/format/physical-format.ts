@@ -3,7 +3,7 @@
 
 import { RELIEF_BODIES } from '../../astro-core/baker-constants';
 import { apparentMagnitude } from '../../astro-core/perceptual-magnitude';
-import { VAR_TYPE_ECLIPSING } from '../../catalog-format/record/catalog-pure';
+import { VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL } from '../../catalog-format/record/catalog-pure';
 import { fmtDist } from '../ui/distance-util';
 
 const EARTH_RADIUS_KM = RELIEF_BODIES.earth.radiusKm;
@@ -75,6 +75,11 @@ export function planetPeriodYears(semiMajorAxisAu: number): number {
   return Math.pow(semiMajorAxisAu, 1.5);
 }
 
+const PAIR_VARIABLE_LABELS: Readonly<Record<number, string>> = {
+  [VAR_TYPE_ECLIPSING]: 'Eclipsing binary',
+  [VAR_TYPE_ELLIPSOIDAL]: 'Ellipsoidal variable',
+};
+
 /** Value reads "Period 332d · Δmag 7.6"; null when the record carries no
  *  period/amplitude (not variable). */
 export function formatVariability(
@@ -86,7 +91,7 @@ export function formatVariability(
   const periodStr =
     periodDays >= 10 ? `${periodDays.toFixed(0)}d` : `${periodDays.toFixed(2)}d`;
   return {
-    label: varType === VAR_TYPE_ECLIPSING ? 'Eclipsing binary' : 'Variable',
+    label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
     value: `Period ${periodStr} · Δmag ${amplitudeMag.toFixed(1)}`,
   };
 }
