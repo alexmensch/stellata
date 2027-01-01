@@ -106,11 +106,11 @@ founds no record, a designation of the record concerned, and why, as the
 
 | `reason` | Rows | What the named record is |
 |---|---|---|
-| `every_hd` | <!-- count:membership-manifest/membership.on-record.every-hd -->0<!-- /count --> | the holder of every HD IV/25 gives the entry ([above](#an-entry-that-is-a-component)). The entry may still have a Gliese number of its own (`stellata-hooj.46.10`) |
+| `every_hd` | <!-- count:membership-manifest/membership.on-record.every-hd -->336<!-- /count --> | the holder of every HD IV/25 gives the entry ([above](#an-entry-that-is-a-component)). The entry may still have a Gliese number of its own (`stellata-hooj.46.10`) |
 | `same_number` | <!-- count:membership-manifest/membership.on-record.same-number -->0<!-- /count --> | the star of an earlier CNS5 row of the number |
 | `same_source` | <!-- count:membership-manifest/membership.on-record.same-source -->0<!-- /count --> | the star on the Gaia source the row binds |
 | `same_hip` | <!-- count:membership-manifest/membership.on-record.same-hip -->0<!-- /count --> | the star of the HIP the row prints, the row binding no source |
-| `companion` | <!-- count:membership-manifest/membership.on-record.companion -->0<!-- /count --> | **another star**: CNS5 prints the system's HIP on each component, and the row binds a source of its own. The ledger does not say it is drawn (`stellata-hooj.50.2`) |
+| `companion` | <!-- count:membership-manifest/membership.on-record.companion -->19<!-- /count --> | **another star**: CNS5 prints the system's HIP on each component, and the row binds a source of its own. The ledger does not say it is drawn (`stellata-hooj.50.2`) |
 
 Every IV/25 entry and I/239 HIP is on a record or on that ledger
 (`../membership-manifest-gate.test.ts`). A Gaia source a row leaves goes to the
