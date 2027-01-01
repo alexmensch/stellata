@@ -86,6 +86,9 @@ labels.
   `msc`; pair `dmag`/`mag_pri`/`mag_sec` fill where WDS has none; the mass
   ratio q from K1/K2, then the pair-side masses, off the row whose period is
   the drawn orbit's).
+- `scripts/catalog/build-catalog.ts` — `msc_systems.tsv`'s observing codes and
+  periods, for which companion eclipses an eclipsing star
+  (`scripts/catalog/companions/eclipsing-pair/`).
 
 ## Refresh
 
