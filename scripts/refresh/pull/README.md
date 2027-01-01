@@ -362,7 +362,8 @@ Its service works: full pulls of `refresh:simbad-sptype` (966,484 rows) and
 live checks pass (2027-01-01): a complete answer, an empty cell read as null,
 the overflow at `limit + 1`, an unknown column refused; its `/capabilities`
 states a hard limit of 2,000,000 rows. Its flag turns true only once that
-`MAX(update_date)` is no older than the copy behind the committed tables.
+`MAX(update_date)` is no older than the copy behind the committed tables:
+2026-10-14, and a SIMBAD re-pull that lands updates this date.
 
 **The two CDS mirrors, `CDS` and `SIMBAD-CDS`, are unmeasured, and the first
 PR one of them answers verifies that mirror before it lands.** CDS
