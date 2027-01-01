@@ -223,7 +223,8 @@ The push is here because every landing runs `build:seed`, and it is what
 carries beads state to the remote (`refs/dolt/data`): bd's git hooks push
 nothing. It runs ahead of the `heavy.sh` queue, so a run stopped while its
 build is queued has already pushed, and a run stopped mid-push leaves the push
-to the one that replaces it. A failed push never stops the build: the run
+to the one that replaces it. A push that fails, or is still going after 300 s
+(`SYNC_TIMEOUT_S`), never stops the build: the run
 prints `beads sync failed` and, when the build succeeded, exits 75.
 
 Each run registers `build/build-seed/<start ns>.<pid>`

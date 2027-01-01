@@ -158,6 +158,12 @@ describe('build-seed.sh', () => {
     expect(entries()).toEqual([]);
   });
 
+  it('gives up on a push that hangs, and still builds', async () => {
+    const run = await seed(0, 0, 0, { SYNC_SECONDS: String(OUTLASTS_ANY_STOP_S), SYNC_TIMEOUT_S: '1' });
+    expect(run.code).toBe(SYNC_FAILED);
+    expect(log()).toEqual(['start', 'done']);
+  });
+
   it("names a failed push and keeps the build's status when both fail", async () => {
     const run = await seed(0, 3, 0, { SYNC_EXIT: '5' });
     expect(run.code).toBe(3);

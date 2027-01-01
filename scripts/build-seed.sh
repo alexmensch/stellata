@@ -8,6 +8,7 @@ cd "$(dirname "$0")/.."
 . scripts/run-queue.sh
 runs=build/build-seed
 SYNC_FAILED=75
+SYNC_TIMEOUT_S=${SYNC_TIMEOUT_S:-300}
 mkdir -p "$runs"
 me=
 
@@ -40,7 +41,7 @@ for entry in "$runs"/*; do
   fi
 done
 
-bd dolt push &
+timeout -k 10 "$SYNC_TIMEOUT_S" bd dolt push &
 synced=0
 wait $! || synced=$?
 
