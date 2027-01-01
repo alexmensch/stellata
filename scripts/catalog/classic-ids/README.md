@@ -118,6 +118,8 @@ scripts/catalog/classic-ids/
                                   thresholds, `weighBinding` — is
                                   ../membership/binding/'s; this module
                                   imports it. Pure.
+  cross-index-corrections-source.ts  CROSS_INDEX_CORRECTIONS, that file
+                                  declared.
   cross-index-source.ts           CROSS_INDEX — IV/27A as every consumer
                                   reads it, declared: the
                                   frozen table with

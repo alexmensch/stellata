@@ -49,7 +49,7 @@ function declaredEntries(name: string, value: unknown): [string, DeclaredValue][
 function useOf(name: string, value: DeclaredValue, texts: readonly string[]): DeclaredUse {
   const n = escapeRegExp(name);
   const read = {
-    source: new RegExp(`\\b${n}\\.read\\(`),
+    source: new RegExp(`\\b${n}\\.read\\(|\\bsourceText\\(\\s*${n}\\b`),
     artifact: new RegExp(`\\b(readArtifact|artifactRows|artifactText|streamArtifact)\\(\\s*${n}\\b`),
     snapshot: new RegExp(`\\b${n}\\b`),
   }[value.kind];

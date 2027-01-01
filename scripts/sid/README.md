@@ -97,8 +97,8 @@ synth-departures.test.ts  The pairs and promotion stages' rows through
 catalog-objects.ts        catalogSidObjects: build:catalog's objects in
                           allocation order (its records, then the sol and
                           shell lists).
-sameas-source.ts          SAMEAS_OVERRIDES and SAMEAS_BRIDGES: the curated
-                          edges, and data/sid/bridges/ as a folder source
+sameas-source.ts          SAMEAS_OVERRIDES: the curated edges.
+sameas-bridges-source.ts  SAMEAS_BRIDGES: data/sid/bridges/ as a folder source
                           whose *.tsv files are its members, so a new
                           bridge changes a reader's input set.
 object-mints-source.ts    SOL_OBJECTS, SHELL_OBJECTS — the sol: / shell:

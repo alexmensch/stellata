@@ -72,7 +72,9 @@ changes it.
 
 `source.read(...)` and `readArtifact(artifact)` / `artifactRows(artifact)`
 (a generator) / `streamArtifact(artifact, onRecord)` are the reads;
-`artifactText(artifact)` is the file as written, for a reader that hashes its
+`sourceText(source)` is a source's own file as written, for a reader that
+needs what the catalogue prints before its corrections, or a column the parse
+drops; `artifactText(artifact)` is an artifact's, for a reader that hashes its
 lines (the SID ledger's head).
 
 `isReadable(declared)` is the presence predicate itself (present and not an
@@ -138,7 +140,7 @@ to it, and the report and on-demand writers of the step table's
 line names, and audits and validators are not steps. A writer whose commands
 `scriptParts` cannot classify fails the test. `declaredInputs(closure)` classifies each reached
 declaration by the calls in the closure's other modules: `read` (a source's
-`.read(`, an artifact read, a snapshot named), `written` (an artifact's `serialize` /
+`.read(` or `sourceText(`, an artifact read, a snapshot named), `written` (an artifact's `serialize` /
 `encodeLine`), `both`, or `unused`. A step's data inputs are the `read` and
 `both` ones (`isRead`), so a step never depends on its own output and an
 artifact it reads and rewrites stays an input; the test fails any step with

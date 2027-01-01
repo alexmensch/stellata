@@ -9,7 +9,8 @@ import { LOCAL_GROUP_COUNTS } from './build-local-group-expected-json';
 import { sweepStaged } from '../util/emit-artifacts';
 import { LOCAL_GROUP_JSON } from './local-group-json';
 import { LOCAL_GROUP_OUTPUTS } from './local-group-outputs';
-import { LG_ALIASES, LG_OVERRIDES, LVDB } from './local-group-source';
+import { LG_OVERRIDES } from './lg-overrides-source';
+import { LG_ALIASES, LVDB } from './local-group-source';
 import { parseLvdb } from './local-group-parse';
 import {
   applyAliasMeta,
