@@ -43,6 +43,7 @@ repeat them.
 | 47 Oph | HIP 85397 (HR 6496, HD 157968) | HIP 85365 (HR 6493, HD 157950): Wikipedia, SIMBAD, IV/27A | p. 219: "In Serpens, HR 6496 … *Sky atlas* erroneously assigns 47 Oph to HR 6493." The IAU list agrees |
 | 38 Oph | HIP 84605 (HD 156252), which is also 31 Sco | U Oph (HIP 84500, HR 6414): IV/27A | p. 219: the first Bright Star Catalogue gave it to U Oph, "which was repeated in later editions", until the fourth corrected it |
 | 18 UMi | HIP 76695 (HD 141652) | HIP 78661 (HD 145622): IV/27A | p. 223 lists it as HD 141652. SIMBAD agrees |
+| 30 Sco | HIP 84478 (HD 156026), 36 Oph's wide companion | 36 Oph C: the IAU list | p. 221 lists 30 Sco as HD 156026, in Ophiuchus. 36 Oph is the close pair 12′ away, HIP 84405 |
 | 1 Sgr · 11 Sgr | HIP 89153 (HR 6801) · HIP 88943 (HD 165921) | 11 Sgr on HIP 89153: IV/27A | p. 221: later astronomers "have somehow confused 1 Sgr with 11 Sgr", *Sky Atlas* among them, after two errors in Flamsteed's own reduction. The IAU list has 1 Sgr right |
 
 HIP 85365 carries no Flamsteed number, and a search for `47 Oph` finds HIP 85397
@@ -50,7 +51,8 @@ alone.
 
 Some printed numbers go unshown because they are past his count for the
 constellation: 47 Tuc, 68 Cas, 212 Pup, 33 Vel and 70 Sgr from the IAU list, and
-145 CMa, 256 Cru and others from IV/27A. Flamsteed observed from Greenwich and
+145 CMa, 256 Cru and others from IV/27A. 74 Cnc (IV/27A, SIMBAD) goes unshown
+because the paper finds no star where he put it. Flamsteed observed from Greenwich and
 numbered no star at all in Tucana or Vela.
 
 ### How 47 Oph came to sit on the wrong star

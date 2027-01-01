@@ -1,6 +1,7 @@
 // The numbers the Flamsteed rule refuses on a catalogue star, as ledger rows. See README.md#the-refused-numbers.
 
-import { flamsteedText, type FlamsteedIndex, type FlamsteedRefusalReason, type FlamsteedSource } from './flamsteed-pure';
+import { type FlamsteedIndex, type FlamsteedRefusalReason, type FlamsteedSource } from './flamsteed-pure';
+import { flamsteedText } from './flamsteed-text-pure';
 
 export interface FlamsteedRefusalRow {
   readonly source: FlamsteedSource;

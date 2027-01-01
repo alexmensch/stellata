@@ -7,7 +7,7 @@ import { GLIESE } from '../gliese-source';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
 import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
-import { flamsteedRow } from '../flamsteed/flamsteed-fixture';
+import { catalogueFixture, flamsteedRow } from '../flamsteed/flamsteed-fixture';
 import { glieseTsv } from '../gliese-fixture';
 import { SPINE_COLUMNS, type SpineRow } from './inherited-spine-pure';
 import {
@@ -46,7 +46,7 @@ const IV27A: CrossIndexRow[] = [
   { hd: 123456, hip: null, bayer: 'bet', flamsteed: 7, cst: 'Cas' },
 ];
 
-/** HIP 20's object: `5 Cas` sits inside Cas's unbroken run, `40 Cas` past it. */
+/** HIP 20's object: `5 Cas` is inside the count the fixture gives Cas, `40 Cas` past it. */
 const SIMBAD_OBJECTS: SimbadIdentsObject[] = [{ oid: 1, hips: [20], hds: [], sourceIds: [], idents: ['* 5 Cas', '* 40 Cas'] }];
 
 const tables: PrimaryTables = {
@@ -83,7 +83,9 @@ const tables: PrimaryTables = {
     hip: new Set<number>(),
   },
   tycho2: new Map([['1-1-1', tycho2(8.5, 10)], ['1-2-1', tycho2(10.2)], ['9-9-1', tycho2(11.7)]]),
-  flamsteed: flamsteedIndex([flamsteedRow(12, 'Cas', { hd: 900001 })], IV27A, SIMBAD_OBJECTS),
+  flamsteed: flamsteedIndex({
+    catalogue: catalogueFixture({ And: 1, Cas: 12 }), wgsn: [flamsteedRow(12, 'Cas', { hd: 900001 })], iv27a: IV27A, simbad: SIMBAD_OBJECTS,
+  }),
   tycToSource: new Map([['1-1-1', '111'], ['1-2-1', '222'], ['9-9-1', '999']]),
   hipToSource: new Map([[10, '111'], [20, '333']]),
   simbadSourceless: [],

@@ -5,7 +5,8 @@ import {
   type HdHrDisposition, type AliasField, type LabelDisposition, type LabelField, type LabelFlip,
 } from '../classic-ids/label-merge/label-merge-pure';
 import { recordIdentifiersOf, type IdentityRow } from '../lineage/identity/identity-pure';
-import { flamsteedText, FLAMSTEED_SOURCES, type FlamsteedSource, type SourcedFlamsteed } from '../flamsteed/flamsteed-pure';
+import { FLAMSTEED_SOURCES, type FlamsteedSource, type SourcedFlamsteed } from '../flamsteed/flamsteed-pure';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
 import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
@@ -190,9 +191,10 @@ const UNATTESTED_BRANCHES = {
 } as const satisfies Record<UnattestedCell, string>;
 
 const FLAMSTEED_CODES = {
-  'flamsteed.wgsn': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP.'), { designation: textParam() }),
-  'flamsteed.iv27a': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number IV/27A gives its HD or HIP, inside the constellation\'s unbroken run; the IAU WGSN list gives it none.'), { designation: textParam() }),
-  'flamsteed.simbad': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number SIMBAD gives its HD or HIP, inside the constellation\'s unbroken run; neither the IAU WGSN list nor IV/27A gives the star one, nor the number to another star.'), { designation: textParam() }),
+  'flamsteed.wagman': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number Wagman 1987 identifies its HD as in Flamsteed\'s own catalogue.'), { designation: textParam() }),
+  'flamsteed.wgsn': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP; Wagman 1987 identifies it with none, and the number is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+  'flamsteed.iv27a': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number IV/27A gives its HD or HIP; Wagman 1987 and the IAU WGSN list give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+  'flamsteed.simbad': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number SIMBAD gives its HD or HIP; Wagman 1987, the IAU WGSN list and IV/27A give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
 } as const satisfies Record<`flamsteed.${FlamsteedSource}`, CodeDeclaration<typeof LIVE>>;
 
 const DISPOSITION_DESCRIPTIONS = {

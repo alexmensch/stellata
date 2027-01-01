@@ -74,10 +74,9 @@ the per-class counts, `wgsn-expected.json` pins them:
   a row keying no faints row, or restating the cell's current value, fails
   `build:wgsn` — so a refresh that fixes the cells upstream retires its row
   rather than leaving it to do nothing.
-- **NEC.csv prints `47 Oph` on HIP 85397**, a V 6.2 star its own constellation
-  cell puts in Serpens; IV/27A and SIMBAD give the number to HIP 85365, V 4.5 in
-  Ophiuchus. `wgsn_nec_corrections.tsv` empties the cell, and fails `build:wgsn`
-  once the file prints anything else there.
+- **NEC.csv's row for 22 Crt A prints its HD number in the HIP column**, and
+  HIP 100893 is another star. `wgsn_nec_corrections.tsv` sets the cell to
+  HIP 56620, and fails `build:wgsn` once the file prints anything else there.
 - `82 G. Eri[3]` carries a footnote marker; stripped.
 - Gould numbered Serpens' halves separately (`4 G. Ser Cap` ≠
   `4 G. Ser Cau`), so the half is part of the designation and rides its

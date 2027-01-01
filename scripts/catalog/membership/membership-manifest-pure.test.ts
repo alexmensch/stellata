@@ -58,7 +58,9 @@ import { printedHipTable } from '../photometry/photometry-fixture';
 import type { PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
 import { NO_MEASURED_POSITIONS } from './binding/measured-positions-fixture';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { flamsteedIndex, flamsteedText } from '../flamsteed/flamsteed-pure';
+import { catalogueFixture } from '../flamsteed/flamsteed-fixture';
+import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
 import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
 
@@ -197,7 +199,7 @@ const tables: PrimaryTables = {
     ['3-1-1', tycho2(11)], ['3-2-1', tycho2(11)], ['3-3-1', tycho2(11, 50)],
     ['3-4-1', tycho2(11)],
   ]),
-  flamsteed: flamsteedIndex([], IV27A, SIMBAD_OBJECTS),
+  flamsteed: flamsteedIndex({ catalogue: catalogueFixture({ And: 1, Cas: 7 }), wgsn: [], iv27a: IV27A, simbad: SIMBAD_OBJECTS }),
   tycToSource,
   hipToSource: new Map([[10, '111'], [20, '333'], [30, '444'], [40, '999'], [50, '1414']]),
   simbadSourceless: [],
@@ -474,7 +476,7 @@ describe('buildMembership — the spine side', () => {
   it('ledgers the numbers the rule refuses on a catalogue star, and only those', () => {
     expect(result.flamsteedRefusals).toEqual([{
       source: 'simbad', simbadOid: 1, hip: '10', hd: '', designation: '30 Cas',
-      reason: 'beyond_run', evidence: 'the unbroken run in Cas ends at 7',
+      reason: 'past_count', evidence: 'Flamsteed numbered 7 stars in Cas',
     }]);
     expect(result.derived.flamsteedRefusals).toBe(1);
   });

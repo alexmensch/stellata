@@ -141,9 +141,10 @@
       "membership.label.extra-dropped.hd": 0,
       "membership.label.extra-dropped.hr": 0,
       "membership.label.extra-dropped.gl": 0,
-      "membership.flamsteed.wgsn": 1484,
-      "membership.flamsteed.iv27a": 1276,
-      "membership.flamsteed.simbad": 169,
+      "membership.flamsteed.wagman": 375,
+      "membership.flamsteed.wgsn": 1384,
+      "membership.flamsteed.iv27a": 1166,
+      "membership.flamsteed.simbad": 2,
       "membership.unattested.hip": 0,
       "membership.unattested.hr": 0,
       "membership.unattested.gl": 0,
@@ -183,8 +184,8 @@
       "membership.spine-diff.gl.added": 248,
       "membership.spine-diff.gl.removed": 18,
       "membership.spine-diff.gl.replaced": 88,
-      "membership.spine-diff.flam.added": 146,
-      "membership.spine-diff.flam.removed": 3,
+      "membership.spine-diff.flam.added": 141,
+      "membership.spine-diff.flam.removed": 1,
       "membership.spine-diff.flam.replaced": 1
     },
     "membership-derived": {
@@ -200,7 +201,7 @@
       "sharedDesignations": 67,
       "rowsWithHdAlt": 102,
       "rowsWithHrAlt": 0,
-      "flamsteedRefusals": 62
+      "flamsteedRefusals": 117
     }
   }
 }

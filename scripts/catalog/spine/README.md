@@ -240,7 +240,8 @@ questions, one pass over the rows:
   `flam` `proper`), which primary publishes it: HD by IV/25, then V/50, then
   I/239's own `HD` column. A row none of whose carried cells is attested
   exists on AT-HYG's authority alone. **0 rows** do; 51 carried one
-  unattested *label* (1 HDE number and 4 Flamsteed cells, and
+  unattested *label* (1 HDE number and 4 Flamsteed cells, 2 since the
+  Flamsteed rule reads his own catalogue, measured 2027-01-01, and
   46 proper names, which [naming settles](../naming/README.md#string-designations);
   measured 2026-11-16, SIMBAD's accepted numbers attesting 116 Flamsteed cells).
 - **Identity** — the spine's `gaia_source_id` against what the raw TYC / HIP /

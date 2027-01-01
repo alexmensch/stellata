@@ -174,6 +174,8 @@ getter and copy-with-cell, so it applies to a typed record and to a raw
 cell array alike. Its callers:
 `data/iau-wgsn/wgsn_faints_corrections.tsv`, over wgsnFaints.csv's split
 CSV cells, `data/iau-wgsn/wgsn_nec_corrections.tsv`, over NEC.csv's (both
-`../../catalog/naming/`), and
+`../../catalog/naming/`),
+`data/flamsteed/wagman1987_corrections.tsv`, over the paper's HD cells
+(`../../catalog/flamsteed/`), and
 `data/msc/msc_orbits_corrections.tsv`, over the MSC's velocities
 (`../../binaries/load/`).

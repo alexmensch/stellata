@@ -79,9 +79,8 @@ binding-review-dispositions.tsv
                          basis stands behind; counts are the
                          `membership.disposition.*` codes. A kept value rides the manifest
                          as binding=reviewed.
-flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every IV/27A
-                         and SIMBAD number the Flamsteed rule refuses on a
-                         manifest star, with the evidence
+flamsteed-refusals.tsv   Regular git. Pipeline-derived. Every number the
+                         Flamsteed rule refuses on a manifest star, with the evidence
                          (/scripts/catalog/flamsteed/README.md#the-refused-numbers).
 merge-divergence.tsv     Regular git. Pipeline-derived. Every label a record
                          ships otherwise than the inherited spine's row
@@ -142,8 +141,8 @@ and as the parity baseline), the primaries the audit reads
 (`../classic-ids/`, `../gliese/`, `../hipparcos/` with I/239's `hd` column,
 `../tycho2/`, `../iau-wgsn/`, the two `../gaia/` cross-walks,
 `../simbad/simbad_sptype.tsv`), `../simbad/simbad_tyc_hd.tsv` for the HD of
-a seed, `../simbad/simbad_idents.tsv` for the Flamsteed
-attestation, the `gl:` bridges of
+a seed, `../simbad/simbad_idents.tsv` and `../flamsteed/` for the Flamsteed
+numbers, the `gl:` bridges of
 `../sid/sameas-overrides.tsv`, the binding gates' evidence
 (`../gaia/gaia_dr3_astrometry.tsv` for G,
 `../hipparcos/hip_main_vmag.tsv` for printed V,

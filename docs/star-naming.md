@@ -141,7 +141,7 @@ Display resolution order, first hit wins:
    uppercase, and the two halves are read differently: nobody writes `50 UMa`
    for α UMa, while atlases and observing lists print `15 UMa` rather than
    `f UMa`. Splitting the tier moves the Latin-letter records off tier 3:
-   those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->193<!-- /count --> keep their own
+   those with a Flamsteed number take it back, and <!-- count:build-catalog/naming.name.own.bayer-latin -->194<!-- /count --> keep their own
    letter, having none to lose to (`naming.name.own.bayer-latin`; borrowed
    Latin-letter labels count under the borrowed `bayer-latin` codes). The
    Greek records, <!-- count:build-catalog/naming.name.own.bayer -->1,230<!-- /count --> displaying their own letter, are untouched.
@@ -226,7 +226,7 @@ the estimates this section carried from the gate's probe):
 - SIMBAD-form rows `* kap01 Scl B` (264) carry a component — parse letter,
   index and component, not just the letter.
 - The two files carry 5,031 non-empty cells, 5 of which spell null
-  (literal `null`). The 5,026 classified: <!-- count:wgsn/cellBayer -->1,724<!-- /count --> Bayer · <!-- count:wgsn/cellFlamsteed -->1,520<!-- /count --> Flamsteed ·
+  (literal `null`). The 5,026 classified: <!-- count:wgsn/cellBayer -->1,724<!-- /count --> Bayer · <!-- count:wgsn/cellFlamsteed -->1,521<!-- /count --> Flamsteed ·
   <!-- count:wgsn/cellGould -->938<!-- /count --> Gould · <!-- count:wgsn/cellVariable -->615<!-- /count --> variable (routed to tier 6, never tier 3) · <!-- count:wgsn/cellNonStellar -->132<!-- /count -->
   non-stellar dropped (`NGC 129`, `M 31`, `NAME SMC`, clusters) · <!-- count:wgsn/cellOtherCatalogue -->95<!-- /count -->
   other-catalogue dropped (BD / CD / Gliese / survey ids) · <!-- count:wgsn/cellCorrupt -->1<!-- /count --> corrupt (a
@@ -328,7 +328,7 @@ Two couplings the composer gets right, both latent bugs before it:
   attribute (hover line, focus-card Constellation row, `highlightCon`,
   chart centroids).
 - **One composer, both sides.** `catalog.bin`'s name table carries the
-  authority tiers — <!-- count:build-catalog/nameTableEntries -->723<!-- /count --> records, so first paint has names — and the
+  authority tiers — <!-- count:build-catalog/nameTableEntries -->722<!-- /count --> records, so first paint has names — and the
   runtime composes every designation below them off `search-index.json`
   through the same pure function, so the two cannot drift.
 

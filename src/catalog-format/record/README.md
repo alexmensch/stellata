@@ -409,7 +409,7 @@ Coverage is bounded by what decomposes in `multiples.tsv`
 dropdown's context line; `dc` is the constellation a designation is *named*
 for, and is the one every alias and display label but a Flamsteed number's is built against. `dc`
 ships only where the two diverge AND the entry carries a
-constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->123<!-- /count -->** entries,
+constellation-relative designation (`b`/`f`/`gd`/`g`/`cl`) — **<!-- count:build-catalog/designationConMismatch -->125<!-- /count -->** entries,
 `designationConMismatch` — so the reader's `designationConIndex(dc, c)`
 fallback carries the rest at no wire cost. `fc` is the Flamsteed number's own
 constellation, shipped only where it is neither (16 Lyn is ψ¹⁰ Aur), and

@@ -61,7 +61,7 @@ identifier spine (unreproducible, unauditable, component-level
 cross-IDs churn). SIMBAD supplies enrichment values only (sp_type, WDS
 cross-IDs, and [§ 5](#5-per-field-cascades-and-rescue-tiers)'s bibcoded bottom-of-cascade value tiers) — never
 identity. From a frozen pull it may supply one **label value**, a Flamsteed number, below
-the IAU list and IV/27A and inside the run they bound
+every printed source and within the count Flamsteed gave the constellation
 ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)). A label keys no
 record, so this hands SIMBAD no identity. The authoritative source per identifier:
 
@@ -204,11 +204,10 @@ extension's own position attests HD 336196 for HIP 90265
 ([Crossed HD numbers](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)). Of the 120 Flamsteed cells — 119 once the label merge
 corrected HD 85762's 8 to IV/27A's 9 Sex — IV/27A, the whole 3,690-row VizieR
 table, publishes none, and SIMBAD's frozen identifier pull
-(`data/simbad/simbad_idents.tsv`) attests 116 under the Flamsteed rule
+(`data/simbad/simbad_idents.tsv`) and [Wagman 1987](/data/papers/index.md#wagman1987) between them attest 118 under the Flamsteed rule
 ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)). The
-3 the rule refuses — `1 Ara`, `11 Sgr`, `18 UMi` — are
-on `data/membership/flamsteed-refusals.tsv`
-with the evidence (measured 2026-11-16).
+one it refuses, `1 Ara`, is on `data/membership/flamsteed-refusals.tsv`
+with the evidence (measured 2027-01-01).
 
 **A Flamsteed cell is checked by value; a Bayer cell only by star.** The
 number in the cell has to be the number IV/27A or WGSN publishes for that
@@ -442,7 +441,7 @@ Every label that ends other than the spine printed it is a row of
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
 | `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup per identifier; the 261 GJs only V/70A names; the comparison `merge-divergence.tsv` is; gate (i) through `spineDesignations`; `parity-ledger.test.ts` (the <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> HD/HIP route-disagreement pairs, the HD-less HRs) | the seeds above; one path for every record, and a V/70A cohort | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` (the V/70A stars), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` (the comparison) |
-| `flam` | **none — `17.12` landed.** | the IAU list, then IV/27A, then SIMBAD, inside each constellation's unbroken run ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)); the refused are on `data/membership/flamsteed-refusals.tsv` | `stellata-hooj.17.4` ✓, `stellata-hooj.17.12` ✓ |
+| `flam` | **none — `17.12` landed.** | Flamsteed's own catalogue, then the IAU list, IV/27A and SIMBAD, within his count for the constellation ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)); the refused are on `data/membership/flamsteed-refusals.tsv` | `stellata-hooj.17.4` ✓, `stellata-hooj.17.12` ✓ |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
 | `proper` | gate (i)'s `Sol` sentinel (`isSolRow`), through `spineDesignations`. **The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
 | `gaia_source_id` | **none — `17.6` landed.** `derivationOutcome` replaced `derivedVsFrozen`; `differs` / `unreached` collapsed into `bound` / `refused`; the disposition file dropped its `frozen_source_id` column and became a standing overlay keyed on the record, authoritative wherever it keys; the collision keeper rule withholds from both rows | the membership stage's `binding.*`, `admit.*.<class>` and `disposition.*` codes, plus `disposition.asserted` — the <!-- count:membership-manifest/membership.disposition.asserted -->30<!-- /count --> ids no committed source proposes, shipping on a cited basis | `stellata-hooj.17.6` ✓ |

@@ -4,7 +4,7 @@ import { defineArtifact, nullableCell } from '../../util/tsv/artifact-pure';
 import { compareSourceIds, idCell, idListCell, sourceIdCell } from '../../util/tsv/table-pure';
 import { canonicalKeyOf, compareDesignations, starDesignations } from '../../sid/sid-pure';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
-import { flamsteedText, parseFlamsteed } from '../flamsteed/flamsteed-pure';
+import { flamsteedText, parseFlamsteed } from '../flamsteed/flamsteed-text-pure';
 import { BINDING_CLASSES, type BindingClass } from './ledger-rows-pure';
 import type { LabelMergeRecord } from '../classic-ids/label-merge/label-merge-pure';
 import type { Flamsteed } from '../../../src/catalog-format/record/catalog-pure';

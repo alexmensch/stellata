@@ -263,7 +263,7 @@ merge started ([The designation constellation](../classic-ids/designation-conste
 so <!-- count:build-catalog/naming.dc.wgsn-bayer -->2,046<!-- /count --> records render against the constellation of the
 authority's Bayer designation and <!-- count:build-catalog/naming.dc.wgsn-gould -->936<!-- /count --> against its Gould one. It
 serves the Bayer and Gould designations; a Flamsteed number renders in its own
-constellation, which differs on <!-- count:build-catalog/naming.dc.flamsteed-own -->27<!-- /count --> records (`naming.dc.flamsteed-own`: 16 Lyn
+constellation, which differs on <!-- count:build-catalog/naming.dc.flamsteed-own -->29<!-- /count --> records (`naming.dc.flamsteed-own`: 16 Lyn
 is also ψ¹⁰ Aur).
 
 ## The parity ledger

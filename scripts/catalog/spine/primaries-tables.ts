@@ -12,6 +12,8 @@ import { CROSS_INDEX } from '../classic-ids/cross-index-source';
 import { GLIESE } from '../gliese-source';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
+import { flamsteedCatalogue } from '../flamsteed/wagman-pure';
+import { WAGMAN_COUNTS, WAGMAN_STARS } from '../flamsteed/wagman-source';
 import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
 import { HIP2 } from '../sources/hip2-source';
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
@@ -62,10 +64,11 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
   for (const tyc of tycho2.keys()) keep.add(tyc);
   const i239 = HIP_PHOTOMETRY.read();
   const iv27a = CROSS_INDEX.read();
+  const v50 = BSC5.read();
   return {
     ...await loadBindingTables(keep),
     iv25,
-    v50: BSC5.read(),
+    v50,
     iv27a,
     gliese: GLIESE.read(),
     hipI239: i239.hips,
@@ -74,6 +77,11 @@ export async function loadPrimaryTables(): Promise<PrimaryTables> {
     hip2: HIP2.read(),
     wgsn: readWgsn(),
     tycho2,
-    flamsteed: flamsteedIndex(artifactRows(WGSN_DESIGNATIONS), iv27a, SIMBAD_IDENTS.read()),
+    flamsteed: flamsteedIndex({
+      catalogue: flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), v50),
+      wgsn: artifactRows(WGSN_DESIGNATIONS),
+      iv27a,
+      simbad: SIMBAD_IDENTS.read(),
+    }),
   };
 }

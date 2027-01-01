@@ -69,7 +69,7 @@ Keyed on the DESIGNATION, deliberately, where the label overlay is keyed on
 from the manifest on, so this field never misplaces one: 54 And is φ Per, and its
 number renders in Andromeda whatever `desigCon` says. The Flamsteed-only records
 absent from IV/27A take `desigCon` from that number too:
-<!-- count:build-catalog/naming.dc.flamsteed -->173<!-- /count --> records (`naming.dc.flamsteed`).
+<!-- count:build-catalog/naming.dc.flamsteed -->175<!-- /count --> records (`naming.dc.flamsteed`).
 
 **GCVS fills the field only where the tiers above left it empty**; the records whose
 Bayer, Flamsteed or Gould designation then renders against it are

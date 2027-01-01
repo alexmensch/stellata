@@ -79,8 +79,8 @@ layout, its codec, the chunk plan and the search-index wire entry — is
   (`pnpm run build:classic-ids` → `data/classic-ids/`) and the per-identifier
   label merge `build:membership` runs and writes the queue for. The record
   build takes only the designation-constellation cascade, over `readStars`.
-- `flamsteed/` — which Flamsteed number a star carries: one rule over the IAU
-  list, IV/27A and SIMBAD, and the numbers it refuses.
+- `flamsteed/` — which Flamsteed number a star carries: one rule over his
+  own catalogue, the IAU list, IV/27A and SIMBAD, and the numbers it refuses.
 - `sources/` — the Gaia DR3 astrometry, HIP2 and Gaia NSS tables: each row
   schema with its parse and declaration, imported by every cascade that reads
   those rows.

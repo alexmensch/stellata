@@ -1,63 +1,118 @@
 source	simbad_oid	hip	hd	designation	reason	evidence
-iv27a		8240	10934	120 Phe	beyond_run	Phe has no unbroken run
-iv27a		37379	61772	140 Pup	beyond_run	the unbroken run in Pup ends at 22
-iv27a		35210	56577	145 CMa	beyond_run	the unbroken run in CMa ends at 31
-iv27a		40282	69194	16 Vel	beyond_run	Vel has no unbroken run
-iv27a		37853	63077	171 Pup	beyond_run	the unbroken run in Pup ends at 22
-iv27a		38146	63660	188 Pup	beyond_run	the unbroken run in Pup ends at 22
-iv27a		92204	174343	205 Dra	beyond_run	the unbroken run in Dra ends at 80
-iv27a		33779	53047	23 Car	beyond_run	Car has no unbroken run
-iv27a			108250	256 Cru	beyond_run	Cru has no unbroken run
-iv27a		26001	37297	28 Dor	beyond_run	Dor has no unbroken run
-iv27a		25776	39780	31 Men	beyond_run	Men has no unbroken run
-iv27a		61136	108968	35 Cru	beyond_run	Cru has no unbroken run
-iv27a		27890	40409	36 Dor	beyond_run	Dor has no unbroken run
-iv27a		61966	110335	39 Cru	beyond_run	Cru has no unbroken run
-iv27a		79490	145384	39 Nor	beyond_run	Nor has no unbroken run
-iv27a		30932	46355	61 Pic	beyond_run	Pic has no unbroken run
-iv27a		28756	41534	72 Col	beyond_run	Col has no unbroken run
-iv27a		15510	20794	82 Eri	beyond_run	the unbroken run in Eri ends at 69
-iv27a		58799	104747	89 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	365467	76695	141652	18 UMi	another_star	IV/27A gives 18 UMi to HD 145622
-simbad	451256	40875	69548	58 Cam	beyond_run	the unbroken run in Cam ends at 57
-simbad	712372	20922	28497	228 Eri	beyond_run	the unbroken run in Eri ends at 69
-simbad	920259	32968	49968	87 Gem	beyond_run	the unbroken run in Gem ends at 85
-simbad	950292	34081	53704	59 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	965817	34802	55719	70 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	998742	37223	61641	138 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	1004482	37636	62141	192 Gem	beyond_run	the unbroken run in Gem ends at 85
-simbad	1524185	13121	17471	16 Tri	beyond_run	the unbroken run in Tri ends at 15
-simbad	1785049	54487	96738	53 LMi	beyond_run	the unbroken run in LMi ends at 52
-simbad	1797581	54360	96616	46 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	2228203	67819	120987	286 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	2490962	84605	156252	38 Oph	another_star	IV/27A gives 38 Oph to HD 156247
-simbad	2509939	80975	148898	90 Oph	beyond_run	the unbroken run in Oph ends at 74
-simbad	2511489	85242	157588	191 Oph	beyond_run	the unbroken run in Oph ends at 74
-simbad	2515688	88943	165921	11 Sgr	another_star	IV/27A gives 11 Sgr to HD 166464
-simbad	2579131		144069	51 Lib	beyond_run	the unbroken run in Lib ends at 50
-simbad	2600853	91726	172748	2 Sct	beyond_run	Sct has no unbroken run
-simbad	2963260	34899	56022	72 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	2978470	34834	55892	71 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	2994793	37174	61715	142 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	2995935	34059	53811	61 Pup	beyond_run	the unbroken run in Pup ends at 22
-simbad	3019740	42177	73340	47 Vel	beyond_run	Vel has no unbroken run
-simbad	3068024	26368	37935	29 Dor	beyond_run	Dor has no unbroken run
-simbad	3099755	47717	84461	154 Vel	beyond_run	Vel has no unbroken run
-simbad	3145869	48589	86118	163 Car	beyond_run	Car has no unbroken run
-simbad	3166971	12871	17504	20 Hor	beyond_run	Hor has no unbroken run
-simbad	3176303	45571	80671	128 Car	beyond_run	Car has no unbroken run
-simbad	3207222	50847	90264	191 Car	beyond_run	Car has no unbroken run
-simbad	3207423	50083	88981	184 Car	beyond_run	Car has no unbroken run
-simbad	3214925	56518	100733	44 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	3221547	54461	96919	261 Car	beyond_run	Car has no unbroken run
-simbad	3223820	51438	91375	202 Car	beyond_run	Car has no unbroken run
-simbad	3232615	56573	100825	45 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	3269824	56862	101379|101380	12 Mus	beyond_run	Mus has no unbroken run
-simbad	3282644	59184	105416	93 Cen	beyond_run	the unbroken run in Cen ends at 5
-simbad	3316721	65522	116458	67 Mus	beyond_run	Mus has no unbroken run
-simbad	3379867	72773	130701|130702	26 Cir	beyond_run	Cir has no unbroken run
-simbad	3405240	110478	212087	161 Gru	beyond_run	Gru has no unbroken run
-simbad	3423278	73095	131562	36 Lup	beyond_run	the unbroken run in Lup ends at 5
-simbad	3525017	84720	156274	41 Ara	beyond_run	Ara has no unbroken run
-simbad	3525685	86092	159217	1 Ara	beyond_run	Ara has no unbroken run
-simbad	11584640	69929	125248	236 Vir	beyond_run	the unbroken run in Vir ends at 110
+iv27a		89153	166464	11 Sgr	another_star	Wagman 1987 gives 11 Sgr to HD 165921
+iv27a		8240	10934	120 Phe	past_count	Flamsteed numbered no stars in Phe
+iv27a		37379	61772	140 Pup	past_count	Flamsteed numbered 22 stars in Pup
+iv27a		35210	56577	145 CMa	past_count	Flamsteed numbered 31 stars in CMa
+iv27a		40282	69194	16 Vel	past_count	Flamsteed numbered no stars in Vel
+iv27a		37853	63077	171 Pup	past_count	Flamsteed numbered 22 stars in Pup
+iv27a		78661	145622	18 UMi	another_star	Wagman 1987 gives 18 UMi to HD 141652
+iv27a		38146	63660	188 Pup	past_count	Flamsteed numbered 22 stars in Pup
+iv27a		92204	174343	205 Dra	past_count	Flamsteed numbered 80 stars in Dra
+iv27a		38423	64379	212 Pup	past_count	Flamsteed numbered 22 stars in Pup
+iv27a		33779	53047	23 Car	past_count	Flamsteed numbered no stars in Car
+iv27a			108250	256 Cru	past_count	Flamsteed numbered no stars in Cru
+iv27a		26001	37297	28 Dor	past_count	Flamsteed numbered no stars in Dor
+iv27a		25776	39780	31 Men	past_count	Flamsteed numbered no stars in Men
+iv27a		61136	108968	35 Cru	past_count	Flamsteed numbered no stars in Cru
+iv27a		27890	40409	36 Dor	past_count	Flamsteed numbered no stars in Dor
+iv27a		84500	156247	38 Oph	another_star	Wagman 1987 gives 38 Oph to HD 156252
+iv27a		61966	110335	39 Cru	past_count	Flamsteed numbered no stars in Cru
+iv27a		79490	145384	39 Nor	past_count	Flamsteed numbered no stars in Nor
+iv27a		85365	157950	47 Oph	another_star	Wagman 1987 gives 47 Oph to HD 157968
+iv27a		30932	46355	61 Pic	past_count	Flamsteed numbered no stars in Pic
+iv27a		3478	4142	68 Cas	past_count	Flamsteed numbered 55 stars in Cas
+iv27a		28756	41534	72 Col	past_count	Flamsteed numbered no stars in Col
+iv27a		44838	78347	74 Cnc	no_star	74 Cnc is no star at the place Flamsteed gave
+iv27a		15510	20794	82 Eri	past_count	Flamsteed numbered 69 stars in Eri
+iv27a		58799	104747	89 Cen	past_count	Flamsteed numbered 5 stars in Cen
+iv27a		42794	75747	9 Cha	past_count	Flamsteed numbered no stars in Cha
+simbad	23092	3478	4142	68 Cas	past_count	Flamsteed numbered 55 stars in Cas
+simbad	273636	92204	174343|174344	205 Dra	past_count	Flamsteed numbered 80 stars in Dra
+simbad	712372	20922	28497	228 Eri	past_count	Flamsteed numbered 69 stars in Eri
+simbad	865957	28756	41534	72 Col	past_count	Flamsteed numbered no stars in Col
+simbad	920259	32968	49968	87 Gem	past_count	Flamsteed numbered 85 stars in Gem
+simbad	950292	34081	53704	59 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	962432	35210	56577	145 CMa	past_count	Flamsteed numbered 31 stars in CMa
+simbad	965817	34802	55719	70 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	991680	37379	61772	140 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	998742	37223	61641	138 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	1004482	37636	62141	192 Gem	past_count	Flamsteed numbered 85 stars in Gem
+simbad	1013019	38146	63660	188 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	1016441	37853	63077	171 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	1604250	44838	78347	74 Cnc	no_star	74 Cnc is no star at the place Flamsteed gave
+simbad	1797581	54360	96616	46 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	1901040	58799	104747	89 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	2228203	67819	120987	286 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	2509939	80975	148898	90 Oph	past_count	Flamsteed numbered 74 stars in Oph
+simbad	2511489	85242	157588	191 Oph	past_count	Flamsteed numbered 74 stars in Oph
+simbad	2519444	89980	168574	70 Sgr	past_count	Flamsteed numbered 65 stars in Sgr
+simbad	2600853	91726	172748	2 Sct	past_count	Flamsteed numbered no stars in Sct
+simbad	2624489	85365	157950	47 Oph	another_star	Wagman 1987 gives 47 Oph to HD 157968
+simbad	2963260	34899	56022	72 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	2978470	34834	55892	71 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	2994793	37174	61715	142 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	2995810	33779	53047	23 Car	past_count	Flamsteed numbered no stars in Car
+simbad	2995935	34059	53811	61 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	3000889	15510	20794	82 Eri	past_count	Flamsteed numbered 69 stars in Eri
+simbad	3005989	41616	72108	33 Vel	past_count	Flamsteed numbered no stars in Vel
+simbad	3007320	40282	69194	16 Vel	past_count	Flamsteed numbered no stars in Vel
+simbad	3019740	42177	73340	47 Vel	past_count	Flamsteed numbered no stars in Vel
+simbad	3022521	30932	46355	61 Pic	past_count	Flamsteed numbered no stars in Pic
+simbad	3052504	27890	40409	36 Dor	past_count	Flamsteed numbered no stars in Dor
+simbad	3053152	26001	37297	28 Dor	past_count	Flamsteed numbered no stars in Dor
+simbad	3068024	26368	37935	29 Dor	past_count	Flamsteed numbered no stars in Dor
+simbad	3099755	47717	84461	154 Vel	past_count	Flamsteed numbered no stars in Vel
+simbad	3140342	8240	10934	120 Phe	past_count	Flamsteed numbered no stars in Phe
+simbad	3145869	48589	86118	163 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3166971	12871	17504	20 Hor	past_count	Flamsteed numbered no stars in Hor
+simbad	3176303	45571	80671	128 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3207222	50847	90264	191 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3207423	50083	88981	184 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3214925	56518	100733	44 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	3221547	54461	96919	261 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3223820	51438	91375	202 Car	past_count	Flamsteed numbered no stars in Car
+simbad	3224703	42794	75747	9 Cha	past_count	Flamsteed numbered no stars in Cha
+simbad	3232615	56573	100825	45 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	3243034	25776	39780	31 Men	past_count	Flamsteed numbered no stars in Men
+simbad	3269824	56862	101379|101380	12 Mus	past_count	Flamsteed numbered no stars in Mus
+simbad	3280200	1902	2051	47 Tuc	past_count	Flamsteed numbered no stars in Tuc
+simbad	3282644	59184	105416	93 Cen	past_count	Flamsteed numbered 5 stars in Cen
+simbad	3296957	61136	108968	35 Cru	past_count	Flamsteed numbered no stars in Cru
+simbad	3313191	61966	110335	39 Cru	past_count	Flamsteed numbered no stars in Cru
+simbad	3316721	65522	116458	67 Mus	past_count	Flamsteed numbered no stars in Mus
+simbad	3379867	72773	130701|130702	26 Cir	past_count	Flamsteed numbered no stars in Cir
+simbad	3405240	110478	212087	161 Gru	past_count	Flamsteed numbered no stars in Gru
+simbad	3423278	73095	131562	36 Lup	past_count	Flamsteed numbered 5 stars in Lup
+simbad	3460203	79490	145384	39 Nor	past_count	Flamsteed numbered no stars in Nor
+simbad	3525017	84720	156274	41 Ara	past_count	Flamsteed numbered no stars in Ara
+simbad	3525685	86092	159217	1 Ara	past_count	Flamsteed numbered no stars in Ara
+simbad	5620463	38423	64379	212 Pup	past_count	Flamsteed numbered 22 stars in Pup
+simbad	11584640	69929	125248	236 Vir	past_count	Flamsteed numbered 110 stars in Vir
+wagman			83240	1 Sex	second_number	the star goes by 10 Leo
+wagman			149121	11 Oph	second_number	the star goes by 28 Her
+wagman			112989	13 CVn	second_number	the star goes by 37 Com
+wagman			151217	17 Oph	second_number	the star goes by 43 Her
+wagman			10476	2 Ari	second_number	the star goes by 107 Psc
+wagman			35497	23 Aur	second_number	the star goes by 112 Tau
+wagman			207203	27 Aqr	second_number	the star goes by 11 Peg
+wagman			156252	31 Sco	second_number	the star goes by 38 Oph
+wagman			39283	32 Cam	second_number	the star goes by 30 Aur
+wagman			111397	36 Vir	second_number	the star goes by 29 Com
+wagman			6118	40 And	second_number	the star goes by 69 Psc
+wagman			10380	51 Cet	second_number	the star goes by 106 Psc
+wagman			148112	51 Ser	second_number	the star goes by 24 Her
+wagman			129433	53 Hya	second_number	the star goes by 4 Lib
+wagman			96738	53 LMi	second_number	the star goes by 67 Leo
+wagman			69548	58 Cam	second_number	the star goes by 30 Lyn
+wagman			130694	6 Lib	second_number	the star goes by 58 Hya
+wagman			206067	6 Peg	second_number	the star goes by 25 Aqr
+wagman			216956	79 Aqr	second_number	the star goes by 24 PsA
+wagman			121130	87 UMa	second_number	the star goes by 10 Dra
+wagman			17093	88 Cet	second_number	the star goes by 38 Ari
+wagman			17206	90 Cet	second_number	the star goes by 1 Eri
+wgsn		38423	64379	212 Pup	past_count	Flamsteed numbered 22 stars in Pup
+wgsn		41616	72108	33 Vel	past_count	Flamsteed numbered no stars in Vel
+wgsn		84478	156026	36 Oph	outranked	Wagman 1987 gives the star 30 Sco
+wgsn		1902	2051	47 Tuc	past_count	Flamsteed numbered no stars in Tuc
+wgsn		3478	4142	68 Cas	past_count	Flamsteed numbered 55 stars in Cas
+wgsn		89980	168574	70 Sgr	past_count	Flamsteed numbered 65 stars in Sgr
