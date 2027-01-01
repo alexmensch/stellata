@@ -123,11 +123,10 @@ be pulled.
 inherits.** `scripts/catalog/tycho2-parse.ts` indexes on the full
 `TYC1-TYC2-TYC3` and the direction cascade looks the record's own TYC up in
 it, so a `TYC3=2` component draws nothing from Tycho-2 whichever verdict this
-gate reaches. What covers the 18 is the cascade either side of Tycho-2, never
-Tycho-2 itself: all 18 carry SIMBAD astrometry in
-`data/simbad/simbad_values.tsv`, the tier below — 15 have no Gaia binding at
-all and depend on it, and 3 carry a `gaia_source_id` the 5p tier above reaches
-first. **This gate measures the pull's reach, never a
+gate reaches. All 18 have SIMBAD astrometry in
+`data/simbad/simbad_values.tsv`, yet one alone ships, 5619-1257-2, placed by its
+Gaia 5p solution; the other 17, two with a Gaia source, park for want of a
+usable parallax. **This gate measures the pull's reach, never a
 record's placement** — an unreached TYC does not imply an unplaced record, and
 reading it that way is what the pre-manifest wording got wrong.
 
@@ -205,9 +204,8 @@ republish; a re-pull is warranted only when the request set moves.
   the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
   outside the BT/VT transform's range. The rest of the no-Gaia astrometry cohort:
   <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> rows route CNS5 on a GJ
-  number and <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> route SIMBAD, the latter including the `TYC3>1`
-  components Tycho-2 merged into their pair, which carry a TYC that reaches no
-  row of its own ([The request set](#the-request-set--manifest--iv25), [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
+  number and <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> route SIMBAD, none of them carrying a TYC
+  ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
 - The same parse feeds the **PM rescue cascade**
   (`scripts/catalog/distance/pm-rescue/README.md`) on a further **<!-- count:build-catalog/placement.pm-rescue.tycho2 -->99<!-- /count -->** rows.
   These carry a Gaia position but a 2p solution Gaia fitted no proper motion
