@@ -1,6 +1,6 @@
 // A baseline written before its spine-founded records were keyed on a primary's row, read under their new origin keys. See README.md#re-founding.
 
-import { compareUtf8, sortLineageLines, type LineageLine } from '../lineage-row-pure';
+import { compareUtf8, decodeLineageLine, encodeLineageLine, evidenceTexts, sortLineageLines, type LineageLine } from '../lineage-row-pure';
 import { IDENTITY_COLUMNS, type IdentityRow } from './identity-pure';
 
 const SPINE_KEY = 'spine:';
@@ -31,11 +31,16 @@ export function refoundingOf(before: Iterable<IdentityRow>, current: Iterable<Id
   return out;
 }
 
+function refoundedLine(line: LineageLine, refounding: Refounding): LineageLine {
+  const row = decodeLineageLine(line.replace(SPINE_KEYS, (old) => refounding.get(old) ?? old) as LineageLine);
+  return encodeLineageLine({ ...row, evidence: evidenceTexts(row.key, row.evidence) }) as LineageLine;
+}
+
 /** `lines`, in lineage order, with every old key they hold replaced, in lineage order again. */
 export function* refoundedLines(lines: () => Iterable<LineageLine>, refounding: Refounding): Generator<LineageLine> {
   const moved: LineageLine[] = [];
   for (const line of lines()) {
-    if (line.includes(SPINE_KEY)) moved.push(line.replace(SPINE_KEYS, (old) => refounding.get(old) ?? old) as LineageLine);
+    if (line.includes(SPINE_KEY)) moved.push(refoundedLine(line, refounding));
   }
   const sorted = sortLineageLines(moved);
   let next = 0;

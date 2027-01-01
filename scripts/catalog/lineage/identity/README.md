@@ -52,11 +52,8 @@ never as one deleted and another added. The map is derived, not committed: an
 old key is the current record whose identity row states the same five cells and
 designations. A record whose identity also changed, or that shares it with
 another, keeps its old key, and
-diffs as removed and added. Two effects of the new keys' sort order remain in
-a diff: an [overlap](../../overlap/README.md#overlap-lineage) row moves to
-whichever of its pair now sorts first, and a motion lent between two
-equally near members ([System motion](../../companions/post-passes/README.md#system-motion))
-names the one that does.
+diffs as removed and added. A cited row that the new key names leaves `evidence`,
+where a row never cites its own origin ([Row contract](../README.md#row-contract)).
 
 `membership-manifest-gate.test.ts` holds the map itself over the committed
 files: every spine line reaches exactly one new key, each its own but the folded

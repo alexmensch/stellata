@@ -39,6 +39,11 @@ describe('refoundedLines', () => {
     ]));
   });
 
+  it('stops citing the row a record is now founded on', () => {
+    const cited = [line('spine:4', 's.a', '', ['i259:1-1-1', 'i239:5'])];
+    expect([...refoundedLines(() => cited, refounding)]).toEqual([line('i259:1-1-1', 's.a', '', ['i239:5'])]);
+  });
+
   it('leaves the diff only what else changed', () => {
     const current = sortLineageLines([
       line('iv25:3-3-1', 's.a', '', ['cns5:7']), line('gaia-dr3:5', 's.a'), line('i259:1-1-1', 's.c'),
