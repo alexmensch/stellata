@@ -47,7 +47,7 @@ model directly at **[stellata.xyz/app](https://stellata.xyz/app)**.
   silhouettes traced directly from the [Edenhofer 2024](/data/papers/index.md#edenhofer2024) field, and dim the
   diffuse background behind them.
 
-- **Variable stars pulsate.** ~2,800 stars cross-matched with GCVS
+- **Variable stars pulsate.** ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> stars cross-matched with GCVS
   pulse at their true catalogue period on the model clock — brightness,
   disc radius, and colour all swing together. Open the time scrubber
   (`T`) to accelerate time and watch a Cepheid or Mira run through a
@@ -265,7 +265,7 @@ navigation (orbit, zoom, pan) works the same everywhere.
 
 ## Known limitations
 
-- **Only ~2,800 variables pulse** — the pulsating types among the
+- **Only ~<!-- count:build-catalog/pulsatingCount sig2 -->3,000<!-- /count --> variables pulse** — the pulsating types among the
   ~<!-- count:build-catalog/variableCount sig3 -->4,560<!-- /count --> cross-matched against GCVS (via Gaia, HIP or HD) with a
   parseable period and amplitude. Eclipsing and ellipsoidal binaries
   carry a period but do not pulse. Variables without a cross-reference, or whose GCVS
