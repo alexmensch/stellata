@@ -193,7 +193,7 @@ invalidates from the frame loop whenever it moves past `VISIBLE_STEP_FLOOR_MAG`;
 `Ω_px` moves only on a resize or an FOV change; a statistic lands only
 off a rendered frame's reduction; and camera pose renders. What is left
 is a drift of the applied cut under one visible step, which renders nothing and can leave
-a verdict stale by under 0.01 mag of exposure — invisible by the same
+a verdict stale by that much exposure — invisible by the same
 definition the verdict uses. [§ 3.5](/docs/science-hdr-pipeline.md#35-skipping-a-diffuse-emitter-the-display-cannot-show--the-share-bound) carries
 the enumeration; adding a fifth reason means redoing it.
 

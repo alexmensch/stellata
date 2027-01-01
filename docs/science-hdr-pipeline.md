@@ -1477,7 +1477,7 @@ instrument or the trim (`onChange` → invalidate) or the applied cut
 (the frame loop invalidates when it moved past `VISIBLE_STEP_FLOOR_MAG`); `Ω_px`
 through resize or FOV; the statistic lands only off a rendered frame's
 reduction; camera pose renders. A drift under one visible step of the applied cut renders
-nothing and can leave the verdict stale by under 0.01 mag of exposure —
+nothing and can leave the verdict stale by that much exposure —
 invisible by the same definition. The obligation [A skipped layer reports nothing](/src/client/scene/contribution/README.md#a-skipped-layer-reports-nothing)
 states is discharged by construction, not by
 a scheduler.
