@@ -339,14 +339,34 @@ each in turn, so one such error shows only that this query was not served: a
 busy mirror answers some queries and refuses others (Harvard answered 1 of 14
 on 2026-12-25).
 
+**SIMBAD-IDIA is refused: its copy is about six months older than the one
+behind the committed tables**, so a pull it answers would take the catalogue
+back. Measured 2027-01-01:
+
+- `SELECT MAX(update_date) FROM basic` on IDIA answers 2026-04-22. CDS's home
+  page says Harvard's copy holds data ingested up to 2026-10-14 and gives no
+  date for IDIA's. Harvard answered every committed SIMBAD table, and did not
+  answer this query (504).
+- Two papers the committed tables cite, `2026ApJ..1007...43G` and
+  `2026A&A...711A.229C`, are missing from IDIA's `ref` table. The four stars
+  typed from them (HD 202206, HD 306234, BD+57 359, LS V +34 12) have an
+  older or an unreferenced type there.
+- IDIA's highest `oid` is 28408265; 193 rows of `simbad_sptype.tsv` and 454 of
+  `simbad_idents.tsv` are of objects numbered past it.
+
+Its service works: full pulls of `refresh:simbad-sptype` (966,484 rows) and
+`refresh:simbad-idents` (149,419 rows) completed through it on 2026-12-29. Its
+live checks pass (2027-01-01): a complete answer, an empty cell read as null,
+the overflow at `limit + 1`, an unknown column refused; its `/capabilities`
+states a hard limit of 2,000,000 rows. Its flag turns true only once that
+`MAX(update_date)` is no older than the copy behind the committed tables.
+
 **The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
-first PR a mirror answers verifies that mirror before it lands.** CDS
-Strasbourg was unreachable from 2026-11-05, SIMBAD-IDIA has accepted
-connections without answering on every probe (2026-12-23, 2026-12-25), and
-Harvard mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a
-BOM, the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
-`/capabilities` limit and error body, and whether CDS's TAP answers
-`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard) passed
+first PR either CDS one answers verifies that mirror before it lands.** CDS
+Strasbourg was unreachable from 2026-11-05, and Harvard mirrors SIMBAD's TAP
+but not VizieR's. So SIMBAD-CDS's CSV dialect (quoting, a BOM, the empty cell),
+each CDS mirror's `/capabilities` limit and error body, and whether CDS's TAP
+answers `FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard) passed
 its checks on 2026-11-15: a complete answer, nulls, the overflow at `limit +
 1`, an unknown column refused. `IDIA` and `China-VO` passed the same checks on
 2027-01-01, and every VizieR pull was compared from each alone ([Each mirror
@@ -354,10 +374,10 @@ against the committed
 files](../vizier/README.md#each-mirror-against-the-committed-files)). Each
 mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails on any
 committed `data/stamps/` record whose `answeredBy` names an unverified mirror,
-a Python pull's included, so the PR that first reaches one cannot land until it
-runs that mirror's live checks (stellata-hhaw.45.29.9 for the two CDS ones,
-stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here, fixes whatever the
-checks find and sets the flag. They are separate hosts and may return apart, so
+a Python pull's included. So the PR that first reaches a CDS one cannot land
+until it runs that mirror's live checks (stellata-hhaw.45.29.9), records its
+limit here, fixes whatever the checks find and sets the flag; a pull
+SIMBAD-IDIA answers is not committed. They are separate hosts and may return apart, so
 each mirror passes on its own.
 
 ## Columns

@@ -13,7 +13,7 @@ export interface TapMirror {
   readonly url: string;
   /** `asu`: VizieR's ASU interface, for a mirror that serves no TAP. */
   readonly protocol: 'tap' | 'asu';
-  /** False until the live checks in README.md#the-tap-backend pass against it; a committed record it answered fails the suite. */
+  /** False until it meets what README.md#the-tap-backend asks of it; a committed record it answered fails the suite. */
   readonly verified: boolean;
   /** Each table this mirror hosts under another name, keyed by its archive's name for it: the name a query is written in. */
   readonly tables?: Readonly<Record<string, string>>;
@@ -428,7 +428,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
 
 const UNVERIFIED = new Set([GAIA, VIZIER, SIMBAD].flatMap((a) => a.mirrors).filter((m) => !m.verified).map((m) => m.name));
 
-/** The mirrors in a record's `answeredBy` that have not passed their live checks. */
+/** The mirrors in a record's `answeredBy` whose `verified` flag is false. */
 export function unverifiedAnswers(answeredBy: readonly string[]): string[] {
   return answeredBy.filter((name) => UNVERIFIED.has(name));
 }
