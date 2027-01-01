@@ -14,7 +14,7 @@ import {
   resolvedMemberIndices,
 } from '../companions/record-index/record-index';
 import {
-  binaryPrimaries, buildHipToIndex, eclipsingClaims, groupPrimaryClaims, inferBinaries,
+  binaryPrimaries, buildHipToIndex, pairVariableClaims, groupPrimaryClaims, inferBinaries,
 } from '../multiplicity/binary-flags-pure';
 import { HIP_CCDM } from '../multiplicity/hip-ccdm-source';
 import {
@@ -75,10 +75,10 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   const rowIndexMap = buildCatalogRowIndexMap(records, inputs.synthGaiaBridges);
   const resolvedPairs = resolvePairs(pairsFromRows(inputs.multiplesRows), rowIndexMap);
-  const { primaries: binaryPrimaryIndices, counts: [, ccdm, eclipsing, renderableWings] } = binaryPrimaries(
+  const { primaries: binaryPrimaryIndices, counts: [, ccdm, pairVariables, renderableWings] } = binaryPrimaries(
     (claimed) => groupPrimaryClaims(records, binaries.mutual, claimed),
     (claimed) => ccdmClaims(records, doubles, claimed),
-    (claimed) => eclipsingClaims(records, claimed),
+    (claimed) => pairVariableClaims(records, claimed),
     (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   );
 
@@ -105,7 +105,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   });
   console.log(`  ${systemMembershipSummary(systems.counts)}`);
   const multiplicity: MultiplicityCounts = {
-    ...binaries.counts, ...ccdm, ...eclipsing, ...renderableWings,
+    ...binaries.counts, ...ccdm, ...pairVariables, ...renderableWings,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
   console.log(`  ${multiplicitySummary(multiplicity)}`);
@@ -123,13 +123,13 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
   console.log('Parsing GCVS variable-star catalogue...');
   const gcvsTime = stopwatch();
-  const gcvsData = GCVS.read();
+  const gcvs = GCVS.read();
   const xref = GCVS_CROSSID.read();
   const crosswalkTime = stopwatch();
   const hipToGaia = GAIA_HIP_XMATCH.read().sources;
   console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${crosswalkTime()}`);
   bridgeGcvsByGaia(xref, hipToGaia);
-  const variable = applyVariability(sorted, gcvsData, xref);
+  const variable = applyVariability(sorted, gcvs, xref);
   console.log(`  ${gcvsSummary(variable.counts)} in ${gcvsTime()}`);
   return variable;
 }

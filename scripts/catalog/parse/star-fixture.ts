@@ -44,6 +44,7 @@ export function makeStar(overrides: Partial<Star> = {}): Star {
     periodDays: 0,
     amplitudeMag: 0,
     varType: 0,
+    pairComponent: false,
     gcvsName: null,
     plxDistPc: null,
     plxVia: null,

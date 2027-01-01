@@ -6,6 +6,7 @@ import {
   FLAG_BINARY_PRIMARY,
   NO_CONSTELLATION_INDEX,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   FLAG_NO_LIGHT,
 } from '../../../catalog-format/record/catalog-pure';
 import { makeEmptyCatalog } from '../../loaders/catalog-mock';
@@ -330,18 +331,18 @@ describe('chart-labels / filterByDistAndSpect', () => {
 
 describe('chart-labels / buildChartCatalogTables', () => {
   it('buckets members, rings intrinsic variables, wings primaries', () => {
-    const cat = makeEmptyCatalog(4);
-    cat.constellation.set([3, NO_CONSTELLATION_INDEX, 3, 7]);
-    cat.periodDays.set([10, 10, 0, 10]);
-    cat.amplitudeMag.set([1, 1, 0, 1]);
-    cat.varType.set([0, VAR_TYPE_ECLIPSING, 0, 0]);
-    cat.flags.set([0, FLAG_BINARY_PRIMARY, FLAG_BINARY_PRIMARY, 0]);
+    const cat = makeEmptyCatalog(5);
+    cat.constellation.set([3, NO_CONSTELLATION_INDEX, 3, 7, NO_CONSTELLATION_INDEX]);
+    cat.periodDays.set([10, 10, 0, 10, 10]);
+    cat.amplitudeMag.set([1, 1, 0, 1, 1]);
+    cat.varType.set([0, VAR_TYPE_ECLIPSING, 0, 0, VAR_TYPE_ELLIPSOIDAL]);
+    cat.flags.set([0, FLAG_BINARY_PRIMARY, FLAG_BINARY_PRIMARY, 0, FLAG_BINARY_PRIMARY]);
 
     const t = buildChartCatalogTables(assumeComplete(cat));
 
     expect([...t.conStars.entries()].map(([k, m]) => [k, m.stars])).toEqual([[3, [0, 2]], [7, [3]]]);
     expect(t.variableIdxs).toEqual([0, 3]);
-    expect(t.binaryIdxs).toEqual([1, 2]);
+    expect(t.binaryIdxs).toEqual([1, 2, 4]);
   });
 });
 
