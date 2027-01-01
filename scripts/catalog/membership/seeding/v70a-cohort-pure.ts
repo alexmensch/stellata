@@ -91,13 +91,14 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
   if (tyc !== null) return listedAs('star_on_record', `TYC ${tyc}`);
   const disposition = ctx.dispositions.get(bindingReviewKey(glCells(gl)));
-  if (disposition === undefined && derived.ranked.length === 0 && own === undefined) {
-    if (census.some((r) => r.gaiaSourceId !== null)) return listedAs('cns5_components', census.map((r) => `GJ ${r.gj}${r.gjComp ?? ''}`).join('|'));
-    if (objects.length === 0) return listedAs('unidentified', '');
-  }
   const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
-  const other = sources.flatMap((id) => seededOn.get(id) ?? [])[0] ?? (sources.length === 0 && disposition === undefined ? first : null);
-  return other === null ? { kind: 'seeds', sources } : listedAs('component', other);
+  const taken = sources.flatMap((id) => seededOn.get(id) ?? [])[0];
+  if (taken !== undefined) return listedAs('component', taken);
+  if (disposition !== undefined || sources.length > 0) return { kind: 'seeds', sources };
+  if (first !== null) return listedAs('component', first);
+  if (derived.ranked.length > 0 || own !== undefined) return { kind: 'seeds', sources };
+  if (census.some((r) => r.gaiaSourceId !== null)) return listedAs('cns5_components', census.map((r) => cns5Gl(r)!).join('|'));
+  return objects.length > 0 ? { kind: 'seeds', sources } : listedAs('unidentified', '');
 }
 
 export function v70aCohort(input: Omit<Context, 'objectsOf'> & {

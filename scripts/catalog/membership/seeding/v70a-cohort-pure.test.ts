@@ -94,6 +94,12 @@ describe('v70aCohort', () => {
     })).toMatchObject({ gls: ['Gl 1A'], listed: [['Gl 1B', 'component', 'Gl 1A']] });
   });
 
+  it('makes a row nothing held names the component of an earlier star under its number', () => {
+    const rows = [star('Gl 1', 'A'), star('Gl 1', 'B')];
+    expect(cohort(rows, { derives: { 'Gl 1A': 'a' } }).listed).toEqual([['Gl 1B', 'component', 'Gl 1A']]);
+    expect(cohort(rows, { derives: { 'Gl 1A': 'a' }, cns5: [census(1, '1', 'C', 'c')] }).listed).toEqual([['Gl 1B', 'component', 'Gl 1A']]);
+  });
+
   it('leaves a system entry no source is held for to the components CNS5 numbers', () => {
     expect(cohort([star('NN 3001')], {
       sourceless: [object({ gj: '3001' })], cns5: [census(1, '3001', 'A', 'a'), census(2, '3001', 'B', null)],
