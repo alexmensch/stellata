@@ -124,11 +124,11 @@ export function requireNoPositionCollision(
   }
 }
 
-/** The sources more than one row or group reaches. */
-export function heldMoreThanOnce(sourceIds: Iterable<string | null>): Set<string> {
+/** The values held more than once. */
+export function heldMoreThanOnce(values: Iterable<string | null>): Set<string> {
   const seen = new Set<string>();
   const repeated = new Set<string>();
-  for (const id of sourceIds) {
+  for (const id of values) {
     if (id === null) continue;
     if (seen.has(id)) repeated.add(id);
     else seen.add(id);

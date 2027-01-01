@@ -195,7 +195,7 @@ never a membership decision — so the walk throws, naming the row.
    Every solution propagates rather than shipping its source's own
    epoch, so a row no tier reaches resolves to `none` and **parks** as
    `no_position`: a distance with no direction has nothing to multiply. **One
-   row**, HIP 88759 — a HIP-only addition a bound sibling's parallax placed and
+   row**, HIP 88759 — a HIP on no Tycho-2 entry, which a bound sibling's parallax placed and
    printed HIP photometry lit, for which SIMBAD resolves no object at all, so
    the coordinate tier has nothing to serve it either. Every other row of that
    shape reaches SIMBAD coordinates ([The values pull](/data/simbad/README.md#the-values-pull)).

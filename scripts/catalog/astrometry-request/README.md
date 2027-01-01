@@ -101,10 +101,10 @@ make the four sum to the total above.
 **The derivation's contribution is the gate's shape again, on the record
 side**: the manifest generator weighs candidates before it writes a binding,
 so the candidates cannot be read off the manifest column — the column is the
-outcome — nor off its identifier cells, since which addition items admission
-turns into rows is an output of the build this request feeds.
+outcome — nor off its identifier cells, since which rows found a record
+is an output of the build this request feeds.
 `primariesCells` reads them off the primaries, one cell per identifier, whether
-or not admission makes a row of it. Requesting them all, whatever a row ends up bound to, is what lets
+or not a record comes of it. Requesting them all, whatever a row ends up bound to, is what lets
 the generator fail on any candidate it weighs with no pulled row, as the
 overlay's `classic-ids.unweighed-no-pulled-row` invariant does. A disposition can keep an id no
 candidate walk reaches, so the kept ids are requested on their own.

@@ -442,7 +442,7 @@ export function rowResolver({
       directions,
     );
     // A record-parity park (/docs/catalog-driver.md#61-record-parity), not a drop: no tier states where this row is, so its
-    // distance has nothing to multiply. Mostly HIP-only additions a bound
+    // distance has nothing to multiply. Mostly HIPs on no Tycho-2 entry a bound
     // sibling placed and printed HIP photometry lit, which no positional tier
     // reaches — the SIMBAD values cohort is still keyed on the spine and holds
     // no row for them.

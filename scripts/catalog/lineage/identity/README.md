@@ -9,7 +9,7 @@ scripts/catalog/lineage/identity/
                                  constructor, and its file; refuses two
                                  records on one key. RECORD_KEY_COLUMNS,
                                  the five-cell tuple every ledger keyed on
-                                 a record (parked, additions, label drops)
+                                 a record (parked, component, binding review)
                                  spells its columns from, and its typed
                                  form RecordIdentifiers with the cell
                                  codec those ledgers share and recordKey,
@@ -77,10 +77,10 @@ allocation's. A later stage writes its columns to a file of its
 own (`allocation.sids.tsv.gz`: key → SID), rotated with that stage and
 never by rewriting membership's; the identity row is the join of those files
 on the origin key. A record membership does not admit — a listed V/70A row, a
-component group — still gets one, keyed on the cells it arrived with, so
+component's row — still gets one, keyed on the cells it arrived with, so
 trace finds it. The ledger views and trace take their key columns from
 this row, never re-deriving them — except where the deciding stage's input
-cells ARE the ledger's key: `binding-review.tsv` keys on the spine cells
+cells ARE the ledger's key: `binding-review.tsv` keys on the seeded cells
 the derivation weighed, which its curated dispositions join on, so those
 ride membership's `membership.binding.*` row's `params`. A parked or dropped record never gets an
 index or a SID: it has no `allocation.sids` row, and a SID it once held
