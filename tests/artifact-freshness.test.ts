@@ -18,7 +18,6 @@ const resolved = [...loaded.steps.values()];
 const builds = resolved.flatMap((r) => (isBuild(r.step) ? [{ step: r.step, resolved: r }] : []));
 const manuals = resolved.flatMap((r) => (isBuild(r.step) ? [] : [{ step: r.step, resolved: r }]));
 
-
 const jsonIn = (folder: string): string[] => (existsSync(folder)
   ? readdirSync(folder).filter((name) => name.endsWith('.json')).sort()
   : []);
