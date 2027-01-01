@@ -1,6 +1,7 @@
 // The parity gate's spine ↔ manifest matcher. See README.md#the-parity-gate.
 
 import { compareDesignations, sameAsClasses, type SameasEdge } from '../../sid/sid-pure';
+import { nullableCell } from '../../util/tsv/artifact-pure';
 import type { SpineRow } from '../spine/inherited-spine-pure';
 import type { MergeDivergenceRow } from './ledger-rows-pure';
 import { isSolRecord, manifestDesignations, type ManifestRecord } from './membership-manifest-tsv';
@@ -54,7 +55,7 @@ export function matchSpineToManifest(
   return { manifestIndex, unmatched, multiple, unreached };
 }
 
-/** The spine row a record re-founds, by its index: its entry's, else its HIP's, else the one whose lone GJ founds it; null for an addition. */
+/** The spine row a record re-founds, by its index: its entry's, else its HIP's, else the one whose lone GJ founds it; null for a record keyed otherwise, an addition. */
 export function spineRowOf(
   spine: readonly SpineRow[], originOf: SeedOriginOf,
 ): (record: Pick<ManifestRecord, 'tyc' | 'hip' | 'term' | 'originKey'>) => number | null {
@@ -63,9 +64,12 @@ export function spineRowOf(
     tyc === '' && hip === '' && gl !== '' ? [[originOf({ tyc, hip, gl, sun: false }), line] as const] : [])));
   return ({ tyc, hip, term, originKey }) => {
     if (isSolRecord({ term })) return roster.sun;
+    const placed = tyc !== null || hip !== null;
+    if (!placed || originKey !== originOf({ tyc: nullableCell(tyc), hip: nullableCell(hip), gl: '', sun: false })) {
+      return loneGls.get(originKey) ?? null;
+    }
     const own = tyc === null ? null : roster.lineOfTyc(tyc);
-    const carried = hip === null ? null : roster.lineOfHip(hip);
-    return own ?? carried ?? loneGls.get(originKey) ?? null;
+    return own ?? (hip === null ? null : roster.lineOfHip(hip));
   };
 }
 

@@ -378,8 +378,11 @@ describe.skipIf(!inputsReadable)('membership manifest ↔ inherited spine', () =
   it('(i) re-founds every spine row on exactly one primary row, its own but for the fold', () => {
     const keys = match.manifestIndex.map((i) => manifest[i!].originKey);
     expect(Object.fromEntries(tally(keys.map((key) => [key.split(':')[0]])))).toEqual(SPINE_ROWS_FOUNDED_ON);
+    const refounded = manifest.flatMap((r) => rowOf(r) ?? []);
+    expect(refounded.length).toBe(spine.length - snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
+    expect(new Set(refounded).size).toBe(refounded.length);
     const own = match.manifestIndex.flatMap((i, line) => (rowOf(manifest[i!]) === line ? [keys[line]] : []));
-    expect(own.length).toBe(spine.length - snapshot[MEMBERSHIP_CODES.liveCode('fold')]);
+    expect(own.length).toBe(refounded.length);
     expect(new Set(own).size).toBe(own.length);
     expect(manifest.filter((r) => r.originKey.startsWith('spine:'))).toEqual([]);
   });

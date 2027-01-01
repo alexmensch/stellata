@@ -283,7 +283,9 @@ arithmetic and label-flips replay:
   resolves a record by — `sameAsClasses` (`../../sid/sid-pure.ts`) over the
   manifest's designations plus `data/sid/sameas-overrides.tsv`, ambiguous
   designations dropped — the row keyed on its first ladder-ranked
-  designation the graph knows. `../classic-ids/parity-ledger.test.ts` holds every
+  designation the graph knows. Each line but the folded one is re-founded by
+  exactly one record (`spineRowOf`), and how many lines each primary founds is
+  pinned. `../classic-ids/parity-ledger.test.ts` holds every
   SID canonical key the ledger takes off a record to another record that ships
   it, or to a same-as bridge.
 - **(ii)** the manifest rows no spine row reaches are exactly the
