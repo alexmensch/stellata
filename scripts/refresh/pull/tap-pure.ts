@@ -175,7 +175,7 @@ function readFits(reply: HttpReply, stored: readonly string[], limit: number, la
 const ASU_ERROR = /^#\s*(?:INFO\s+)?Error\b/i;
 const ASU_UNAVAILABLE = /not currently reachable|no connection|postgres connect error/i;
 
-/** An `asu-tsv` reply: a header, a units line and a dashes line before the rows; a blank cell is null, every cell trimmed. */
+/** An `asu-tsv` reply: a header, a units line and a dashes line before the rows, a blank line after them; a blank cell is null, every cell trimmed. */
 export function readAsuTsv(text: string, limit: number, label: string): TapResult {
   const error = text.split('\n').find((line) => ASU_ERROR.test(line));
   if (error !== undefined) {
@@ -184,6 +184,7 @@ export function readAsuTsv(text: string, limit: number, label: string): TapResul
   }
   const lines = text.split('\n').filter((line) => line !== '' && !line.startsWith('#'));
   if (lines.length === 0) return { columns: [], rows: [] };
+  if (!text.endsWith('\n\n')) throw new TapTransient(`${label}: TSV reply cut short (no blank line after its rows)`);
   const [header, , dashes, ...data] = lines;
   if (dashes === undefined || !/^[-\t]+$/.test(dashes)) throw new TapRefused(`${label}: an asu-tsv reply without its dashes line`);
   const cells = (line: string): (string | null)[] => line.split('\t').map((cell) => cell.trim() || null);
@@ -364,9 +365,9 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const askAsu = async (mirror: TapMirror, { adql, stored = [] }: ArchiveQuery, query: AsuQuery, limit: number): Promise<TapAnswer> => {
     const tsv = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(tsv, 'text')) throw replyError(tsv, mirror.name);
+    const text = readAsuTsv(replyText(tsv), limit, mirror.name);
     const fits = await deps.transport(asuUrl(mirror, 'asu-binfits', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(fits, 'fits')) throw replyError(fits, mirror.name);
-    const text = readAsuTsv(replyText(tsv), limit, mirror.name);
     const storedFits = query.columns.filter((c) => stored.includes(c.name)).map((c) => asuFitsName(c.archive));
     return answered(mirror, adql, joinAsu(query, text, readFits(fits, storedFits, limit, mirror.name), mirror.name));
   };

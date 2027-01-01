@@ -463,7 +463,7 @@ describe('tapClient', () => {
     ));
     const tsvText = (rows: readonly Row[], header = 'HD\tFl\tRA(ICRS)') => [
       '#', '#INFO\tservice_protocol=ASU', '#Column\te_plx\t(F5.2)\tError in parallax', '', header, ' \t \tdeg', '------\t---\t------------',
-      ...rows.map(([hd, fl, ra]) => `${String(hd).padStart(6)}\t${fl === null ? '   ' : String(fl).padStart(3)}\t${ra.toFixed(8).padStart(12)}`), '',
+      ...rows.map(([hd, fl, ra]) => `${String(hd).padStart(6)}\t${fl === null ? '   ' : String(fl).padStart(3)}\t${ra.toFixed(8).padStart(12)}`), '', '',
     ].join('\n');
     const tsv = (rows: readonly Row[], header?: string) => textReply(200, 'text/tab-separated-values', tsvText(rows, header));
     const asu = (rows: readonly Row[], replies: { tsv?: () => HttpReply; fits?: () => HttpReply } = {}) => ({ url }: Call) => {
@@ -537,6 +537,23 @@ describe('tapClient', () => {
       expect(replies).toBe(3);
     });
 
+    it('retries a TSV cut inside its last row, which would otherwise read as blank cells', async () => {
+      let replies = 0;
+      const whole = tsvText(ROWS);
+      const cut = whole.slice(0, whole.lastIndexOf('\t'));
+      const { client } = fake(asu(ROWS, { tsv: () => textReply(200, 'text/tab-separated-values', replies++ === 0 ? cut : whole) }));
+      expect((await client(ARCHIVE).query(QUERY, 5)).result.rows[1]).toEqual(['3', '33', '104.55089542']);
+      expect(replies).toBe(2);
+    });
+
+    it('asks for no FITS when the TSV says the database is unreachable', async () => {
+      const down = textReply(200, 'text/tab-separated-values', '#INFO\tError=The database is not currently reachable.\n');
+      const { client, calls } = fake(asu(ROWS, { tsv: () => down }));
+      await expect(client(ARCHIVE).query(QUERY, 5)).rejects.toThrow(TapTransient);
+      expect(calls.filter((c) => c.url.includes('/asu-tsv'))).toHaveLength(ARCHIVE.retryDelaysMs.length + 1);
+      expect(calls.filter((c) => c.url.includes('/asu-binfits'))).toHaveLength(0);
+    });
+
     it('reads no rows from a TSV with none and a FITS file with no table', async () => {
       const { client } = fake(asu([], { fits: () => fits(fitsBytes(null)) }));
       expect((await client(ARCHIVE).query(QUERY, 5)).result).toEqual({ columns: ['hd', 'flamsteed', 'ra'], rows: [] });
@@ -550,7 +567,7 @@ describe('tapClient', () => {
     });
 
     it('reads a data cell naming an outage as data', () => {
-      const reply = 'name\n----\n----\nno connection\n';
+      const reply = 'name\n----\n----\nno connection\n\n';
       expect(readAsuTsv(reply, 5, 'CfA')).toEqual({ columns: ['name'], rows: [['no connection']] });
     });
 

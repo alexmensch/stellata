@@ -9,9 +9,8 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 
 - `tap-pure.ts` (+ test) — the backend: the three archives, the TAP sync
   query and the ASU URL, the reply's classification, `csvText`, `tapClient`,
-  `SIMBAD_OID_BATCH_SIZE`, the integer
-  oids one SIMBAD `IN (…)` batch may carry, and `GAIA_SLICE_ROWS`, the rows one
-  sliced Gaia query holds.
+  `SIMBAD_OID_BATCH_SIZE`, the integer oids one SIMBAD `IN (…)` batch may
+  carry, and `GAIA_SLICE_ROWS`, the rows one sliced Gaia query holds.
 - `unverified-mirrors.test.ts` — no committed `data/stamps/` record answered by
   a mirror whose `verified` flag is false.
 - `columns-pure.ts` (+ test) — a table's `Column` list and everything derived
@@ -260,7 +259,10 @@ null where both binary writers put a 0 (IV/27A's blank `Fl`, measured
 cell both report with a value must agree, and a float must be null in both
 or in neither (the TSV prints it shorter, so its text cannot be compared),
 else the pair is refused as not of the same rows; differing row counts are
-transient. Each reply's leading columns must
+transient, and so is a TSV with no blank line after its rows, which every whole
+reply ends in: a cut inside the last row would otherwise read as that row's
+blanks. The FITS is asked for only once the TSV has read whole, so a mirror
+whose database is down costs one request a try. Each reply's leading columns must
 be the asked ones in order, else it is refused: ASU silently drops a column
 it does not know. Its FITS spells a name's parentheses as underscores
 (`RA(ICRS)` answers as `RA_ICRS_`; `B-V` keeps its hyphen), and
