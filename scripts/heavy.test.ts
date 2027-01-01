@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 const HEAVY = join(__dirname, 'heavy.sh');
 
 const STUB = `echo "start $1" >> log
-sleep "$2"
+if [ "$2" = hold ]; then until [ -e "release-$1" ]; do sleep 0.05; done; else sleep "$2"; fi
 echo "done $1" >> log
 exit "\${3:-0}"
 `;
@@ -39,7 +39,7 @@ interface Opts {
   loadFile?: string;
 }
 
-function heavy(label: string, seconds: number, opts: Opts = {}) {
+function heavy(label: string, seconds: number | 'hold', opts: Opts = {}) {
   const child = spawn('bash', [HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
     cwd: dir,
     env: {
@@ -70,6 +70,7 @@ const peak = (): number => {
   return Math.max(...log().map((l) => (live += l.startsWith('start') ? 1 : -1)));
 };
 const tickets = (): string[] => readdirSync(queue).filter((name) => name !== '.lock');
+const release = (label: string) => writeFileSync(join(dir, `release-${label}`), '');
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function until(pred: () => boolean): Promise<void> {
@@ -171,11 +172,12 @@ describe('heavy.sh', () => {
     const started = (label: string) => until(() => log().includes(`start ${label}`));
 
     it('queued last, starts before every waiter and never stops the running job', async () => {
-      const a = heavy('a', 2);
+      const a = heavy('a', 'hold');
       await started('a');
       const b = await queued(2, 'b', 0);
       const c = await queued(3, 'c', 0);
       const l = await queued(4, 'l', 0, { landing: true });
+      release('a');
       const runs = await Promise.all([a, b, c, l].map((r) => r.done));
       expect(runs.map((r) => r.code)).toEqual([0, 0, 0, 0]);
       expect(log()).toEqual(['start a', 'done a', 'start l', 'done l', 'start b', 'done b', 'start c', 'done c']);
@@ -183,23 +185,27 @@ describe('heavy.sh', () => {
     }, 30_000);
 
     it('takes the next of two slots and keeps the limit', async () => {
-      const a = heavy('a', 2, { slots: 2 });
+      const a = heavy('a', 'hold', { slots: 2 });
       await started('a');
-      const b = heavy('b', 4, { slots: 2 });
+      const b = heavy('b', 'hold', { slots: 2 });
       await started('b');
       const c = await queued(3, 'c', 0.5, { slots: 2 });
       const l = await queued(4, 'l', 1, { slots: 2, landing: true });
+      release('a');
+      await started('c');
+      release('b');
       await Promise.all([a, b, c, l].map((r) => r.done));
       expect(log().filter((line) => line.startsWith('start'))).toEqual(['start a', 'start b', 'start l', 'start c']);
       expect(peak()).toBe(2);
     }, 30_000);
 
     it('landing jobs keep arrival order among themselves', async () => {
-      const a = heavy('a', 2);
+      const a = heavy('a', 'hold');
       await started('a');
       const b = await queued(2, 'b', 0);
       const l1 = await queued(3, 'l1', 0, { landing: true });
       const l2 = await queued(4, 'l2', 0, { landing: true });
+      release('a');
       await Promise.all([a, b, l1, l2].map((r) => r.done));
       expect(log().filter((line) => line.startsWith('start'))).toEqual(['start a', 'start l1', 'start l2', 'start b']);
     }, 30_000);
@@ -207,23 +213,29 @@ describe('heavy.sh', () => {
     it('passes a job still waiting on load, which then counts the jobs running behind it', async () => {
       writeFileSync(join(dir, 'load-x'), '9');
       const x = await queued(1, 'x', 0, { slots: 2, loadFile: 'load-x' });
-      const y = heavy('y', 3, { slots: 2 });
+      const y = heavy('y', 'hold', { slots: 2 });
       await started('y');
-      const l = heavy('l', 2, { slots: 2, landing: true });
+      const l = heavy('l', 'hold', { slots: 2, landing: true });
       await started('l');
       writeFileSync(join(dir, 'load-x'), '0');
+      await pause(1000);
+      expect(log()).toEqual(['start y', 'start l']);
+      release('l');
+      await started('x');
+      release('y');
       await Promise.all([x, y, l].map((r) => r.done));
-      expect(log().slice(0, 4)).toEqual(['start y', 'start l', 'done l', 'start x']);
       expect(peak()).toBe(2);
     }, 30_000);
 
     it('a dead landing ticket is cleared and holds nobody back', async () => {
-      const a = heavy('a', 2);
+      const a = heavy('a', 'hold');
       await started('a');
       const b = await queued(2, 'b', 0);
       const l = await queued(3, 'l', 0, { landing: true });
       expect(tickets().sort()[0]).toMatch(new RegExp(`^0\\d+\\.${l.child.pid}$`));
       l.child.kill('SIGKILL');
+      await l.done;
+      release('a');
       await Promise.all([a.done, l.done]);
       expect((await b.done).stderr).toContain(`clearing the dead holder ${l.child.pid}`);
       expect(log()).toEqual(['start a', 'done a', 'start b', 'done b']);
@@ -231,10 +243,11 @@ describe('heavy.sh', () => {
     }, 30_000);
 
     it('joins in arrival order while a ticket from an older heavy.sh is live', async () => {
-      const older = spawn('bash', ['-c', 'sleep 1; :', 'heavy.sh'], { stdio: 'ignore' });
-        writeFileSync(join(queue, `1000000000000000000.${older.pid}`), 'pnpm test\n');
+      const older = spawn('bash', ['-c', 'sleep 30; :', 'heavy.sh'], { stdio: 'ignore' });
+      writeFileSync(join(queue, `1000000000000000000.${older.pid}`), 'pnpm test\n');
       const b = await queued(2, 'b', 0);
       const l = await queued(3, 'l', 0, { landing: true });
+      older.kill('SIGKILL');
       expect((await l.done).stderr).toContain('an older heavy.sh is queued');
       await b.done;
       expect(log()).toEqual(['start b', 'done b', 'start l', 'done l']);
