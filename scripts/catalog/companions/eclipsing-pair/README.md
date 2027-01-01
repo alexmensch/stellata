@@ -53,7 +53,7 @@ when each is the other's nearest in period, beyond coincidence.
 
 `COINCIDENCE_RATE` (0.5 %) is how often an unrelated orbit may pass for the
 one sought, the error rate the owner accepts
-([§ 9](/docs/catalog-driver.md#9-testing-a-proposed-identifier-rule-before-building-it)).
+([§ 9](/docs/catalog-driver.md#9-settling-a-disputed-fact-and-testing-a-rule-before-building-it)).
 `coincidenceOdds` counts it from every drawn orbit's period, so it moves with
 the data. Measured 2027-01-01 on 1,446 eclipse periods against 3,999 drawn
 orbits:
