@@ -1,62 +1,62 @@
 // Which build steps a branch's changed files stale, read off the step table. See README.md#files.
 
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+
 import { inputHashes } from '../util/build-stamp';
+import { filesChangedSince } from '../util/git-files';
 import { gitIn } from '../util/git-provenance';
 import { CODE_FILE } from '../util/import-closure-pure';
 import { inputHashesAt } from '../util/input-hashes-at';
 import { pipelineTree } from './pipeline-tree';
 import type { LoadedTable } from './step-table/load-table';
-import { claims, isBuild, reaches } from './step-table/step-table-pure';
+import { claims, isBuild, reaches, type OutputClaims } from './step-table/step-table-pure';
 
 export interface StaleOptions {
-  /** The merge-base with main and with each other head this branch holds: a file is this branch's change only
-   *  where it differs from all of them. */
-  readonly bases: readonly string[];
+  /** The commit this branch's own changes are measured from: `withoutBranch`'s. */
+  readonly base: string;
   readonly root: string;
   /** For a step's entry, whether a folder it reads takes in a repo-relative path. */
   readonly folderReads: (entry: string) => Promise<(file: string) => boolean>;
 }
 
-const inEvery = (lists: readonly (readonly string[])[]): string[] =>
-  lists[0].filter((p) => lists.every((list) => list.includes(p)));
+const MERGED_AS = ['-c', 'user.name=stales', '-c', 'user.email=stales@localhost'];
 
-/** Repo-relative, deleted and untracked files included. */
-function changedFiles(bases: readonly string[], root: string): { readonly all: string[]; readonly deleted: string[] } {
-  const listed = (...argv: string[]): string[] => gitIn(root, ...argv).split('\0').filter(Boolean);
-  const diff = ['diff', '--name-only', '--no-renames', '-z'];
-  return {
-    all: [...inEvery(bases.map((b) => listed(...diff, b))), ...listed('ls-files', '-z', '--others', '--exclude-standard')],
-    deleted: inEvery(bases.map((b) => listed(...diff, '--diff-filter=D', b))),
-  };
+/** One commit holding everything `heads` do. A file they conflict on holds the markers, so it differs from any resolution. */
+export function withoutBranch(heads: readonly string[], root: string): string {
+  return heads.reduce((merged, head) => {
+    const run = spawnSync('git', ['merge-tree', '--write-tree', '--no-messages', merged, head], { cwd: root, encoding: 'utf8' });
+    if (run.status !== 0 && run.status !== 1) throw new Error(`git merge-tree exited ${run.status}: ${run.stderr.trim()}`);
+    const [tree] = run.stdout.split('\n');
+    return gitIn(root, ...MERGED_AS, 'commit-tree', tree, '-p', merged, '-p', head, '-m', 'the heads a branch holds');
+  });
 }
 
-/** The code files among `paths` that compute what they did at one of `bases`. */
-function sameCode(paths: readonly string[], bases: readonly string[], root: string): Set<string> {
+/** The code files among `paths` that compute what they did at `base`. */
+function sameCode(paths: readonly string[], base: string, root: string): Set<string> {
   const now = inputHashes(paths.map(pipelineTree(root).abs), root);
-  return new Set(bases.flatMap((base) => {
-    const then = inputHashesAt(base, now, root);
-    if (then.kind === 'unknown') throw new Error(then.reason);
-    return paths.filter((p) => now[p] === then.hashes[p]);
-  }));
+  const then = inputHashesAt(base, now, root);
+  if (then.kind === 'unknown') throw new Error(then.reason);
+  return new Set(paths.filter((p) => now[p] === then.hashes[p]));
 }
 
-/** Each stale build step with the changed files it reads or writes. */
+/** Each stale build step with the changed files it reads or writes: a code file it reads counts by what it
+ *  computes, one it writes by its bytes, as its stamp does. */
 export async function staleSteps(
-  { steps }: Pick<LoadedTable, 'steps'>, { bases, root, folderReads }: StaleOptions,
+  { steps }: Pick<LoadedTable, 'steps'>, { base, root, folderReads }: StaleOptions,
 ): Promise<Map<string, string[]>> {
   const { abs, rel } = pipelineTree(root);
-  const changed = changedFiles(bases, root);
-  const touched = new Map<string, string[]>();
+  const changed = filesChangedSince(root, base);
+  const deleted = changed.filter((p) => !existsSync(abs(p)));
+  const builds: { readonly name: string; readonly read: ReadonlySet<string>; readonly outputs: OutputClaims }[] = [];
   for (const [name, { step, reads, outputs }] of steps) {
     if (!isBuild(step)) continue;
-    const read = new Set(reads.map(rel));
-    const takesIn = changed.deleted.length === 0 ? () => false : await folderReads(step.entry);
-    const gone = new Set(changed.deleted.filter(takesIn));
-    touched.set(name, changed.all.filter((p) => read.has(p) || gone.has(p) || claims(outputs, abs(p))));
+    const gone = deleted.length === 0 ? [] : deleted.filter(await folderReads(step.entry));
+    builds.push({ name, read: new Set([...reads.map(rel), ...gone]), outputs });
   }
-  const unmoved = sameCode([...new Set([...touched.values()].flat())].filter((p) => CODE_FILE.test(p)), bases, root);
-  return new Map([...touched]
-    .map(([name, files]) => [name, files.filter((p) => !unmoved.has(p))] as const)
+  const unmoved = sameCode(changed.filter((p) => CODE_FILE.test(p) && builds.some(({ read }) => read.has(p))), base, root);
+  return new Map(builds
+    .map(({ name, read, outputs }) => [name, changed.filter((p) => claims(outputs, abs(p)) || (read.has(p) && !unmoved.has(p)))] as const)
     .filter(([, files]) => files.length > 0));
 }
 

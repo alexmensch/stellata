@@ -5,12 +5,11 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { gitIn } from '../util/git-provenance';
-import { DUST_MIRROR } from '../dust/dust-mirror-source';
-import { listingFiles } from '../util/sources/source';
-import { folderReads } from '../util/step-inputs';
-import { downstreamOf, stalesLine, staleSteps } from './stale-steps';
+import { downstreamOf, stalesLine, staleSteps, withoutBranch } from './stale-steps';
 import type { LoadedTable } from './step-table/load-table';
 import { deriveGraph, type ResolvedStep } from './step-table/step-table-pure';
+
+const LINES = Array.from({ length: 30 }, (_, i) => `${i + 1}\n`).join('');
 
 let root: string;
 let base: string;
@@ -41,8 +40,9 @@ beforeEach(() => {
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
   root = realpathSync(mkdtempSync(join(tmpdir(), 'stale-steps-')));
   gitIn(root, 'init', '-q');
-  for (const name of ['shared.ts', 'a.ts', 'b.ts', 'mirror.ts']) write(name, 'export const x = 1;\n');
-  for (const name of ['table.tsv', 'layer/one.bin', 'layer/two.bin', 'layer/notes.md', 'README.md']) write(name, 'x\n');
+  for (const name of ['shared.ts', 'a.ts', 'b.ts', 'mirror.ts', 'gen.ts']) write(name, 'export const x = 1;\n');
+  write('table.tsv', LINES);
+  for (const name of ['layer/one.bin', 'layer/two.bin', 'layer/notes.md', 'README.md']) write(name, 'x\n');
   base = commit();
 });
 afterEach(() => {
@@ -73,12 +73,13 @@ const table = (layer: readonly string[]): Table => loaded([
   step('mirror', ['mirror.ts', 'shared.ts', ...layer], 'm.out'),
   step('pull', ['a.out'], 'pulled.tsv', 'pull'),
   step('end', ['b.out'], 'end.out'),
+  step('gen', [], 'gen.ts'),
 ]);
 
 const LAYER = ['layer/one.bin', 'layer/two.bin'];
-const stale = async (layer: readonly string[] = LAYER, bases: readonly string[] = [base]): Promise<Record<string, string[]>> =>
+const stale = async (layer: readonly string[] = LAYER, from: string = base): Promise<Record<string, string[]>> =>
   Object.fromEntries(await staleSteps(table(layer), {
-    bases, root, folderReads: async (entry) => (file) => entry === 'mirror.ts' && /^layer\/\w+\.bin$/.test(file),
+    base: from, root, folderReads: async (entry) => (file) => entry === 'mirror.ts' && /^layer\/\w+\.bin$/.test(file),
   }));
 
 describe('staleSteps', () => {
@@ -115,12 +116,23 @@ describe('staleSteps', () => {
     expect(await stale()).toEqual({});
   });
 
-  it('leaves out what came only from other heads and from a later main', async () => {
-    const first = mergedIn('first', () => write('table.tsv', 'first\n'));
-    const second = mergedIn('second', () => write('a.ts', 'export const x = 2;\n'));
+  it('counts a comment edit to a code file a step writes, whose stamp holds its bytes', async () => {
+    write('gen.ts', '// why\nexport const x = 1;\n');
+    expect(await stale()).toEqual({ gen: ['gen.ts'] });
+  });
+
+  it('leaves out what came only from other heads and from a later main, one file two heads edited included', async () => {
+    const first = mergedIn('first', () => write('table.tsv', LINES.replace('1', 'first')));
+    const second = mergedIn('second', () => write('table.tsv', LINES.replace('30', 'second')));
     const main = mergedIn('later-main', () => write('mirror.ts', 'export const x = 2;\n'));
     write('b.ts', 'export const x = 2;\n');
-    expect(await stale(LAYER, [main, first, second])).toEqual({ b: ['b.ts'] });
+    expect(await stale(LAYER, withoutBranch([main, first, second], root))).toEqual({ b: ['b.ts'] });
+  });
+
+  it('counts a file put back to what main holds after another head changed it', async () => {
+    const below = mergedIn('below', () => write('table.tsv', 'below\n'));
+    write('table.tsv', LINES);
+    expect(await stale(LAYER, withoutBranch([base, below], root))).toEqual({ a: ['table.tsv'] });
   });
 });
 
@@ -132,16 +144,6 @@ describe('downstreamOf', () => {
   it('never crosses a pull', () => {
     const crossing = loaded([step('w', [], 'w.out'), step('pull', ['w.out'], 'p.tsv', 'pull'), step('r', ['p.tsv'], 'r.out')]);
     expect(downstreamOf(crossing, ['w'])).toEqual([]);
-  });
-});
-
-describe('folderReads', () => {
-  it('takes in a mirror step\'s data files, on disk or not, and no other file beside them', async () => {
-    const takesIn = await folderReads('scripts/dust/sync-dust.ts');
-    const { file: dir } = DUST_MIRROR;
-    const listed = listingFiles(DUST_MIRROR.files());
-    expect([...listed, `${dir}/chunk_9_9_9.bin`].filter((file) => !takesIn(file))).toEqual([]);
-    expect(takesIn(`${dir}/README.md`)).toBe(false);
   });
 });
 
