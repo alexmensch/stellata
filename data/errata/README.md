@@ -64,7 +64,8 @@ and an `outcome`, each resting on the one before.
 - **`approved`** is the day the owner approved the report. **Only the owner's own
   approval goes here**; an agent never fills it in for them.
 - **`sent`** is the day it went out and **`text`** the passage as sent.
-- **`outcome`** is `fixed` (the catalogue corrected it) or `withdrawn` (the
+- **`outcome`** is `fixed` (the catalogue corrected it, and our correction went
+  with the re-pull) or `withdrawn` (the
   catalogue was right, or the error is not one to report), with an
   `outcome_note`. Either can close an erratum at any stage.
 
@@ -79,6 +80,7 @@ row stays as the record.
   remove the correction, and record the outcome if the error was reported;
 - `verified_against` naming no indexed source, or one that prints the error;
 - `sent` without `approved`, or dated before it;
+- `fixed` on an erratum a correction still states;
 - a reported erratum whose correction is gone and has no outcome.
 
 A table under `data/` that no step writes, and neither feeds the register nor is

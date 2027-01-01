@@ -41,6 +41,9 @@ function unsound(verdict: Verdict, errata: readonly Erratum[], papers: ReadonlyM
     out.push(sent === null ? `${id}: no correction states this error; remove its verdict`
       : `${id} was reported and its correction is gone: say whether it was fixed or withdrawn`);
   }
+  if (own !== undefined && outcome?.kind === 'fixed') {
+    out.push(`${id} is marked fixed, and ${own.statedIn} still corrects it: re-pull the catalogue and remove the correction`);
+  }
   if (verified === null) return out;
   const carriers = own === undefined ? [parseErratumId(id)] : errata.filter((e) => e.error === own.error);
   if (!papers.has(verified.against)) out.push(`${id}: verified against "${verified.against}", no key of the citation index`);

@@ -48,6 +48,10 @@ describe('buildRegister', () => {
     expect(against('wenger2000', [erratum('iv25'), erratum('simbad')])).toThrow(/is SIMBAD itself and prints the error/);
   });
 
+  it('fails an error marked fixed while a correction still states it', () => {
+    expect(() => build([erratum('iv25')], [verdict({ outcome: { kind: 'fixed', note: 'in 2028' } })])).toThrow(/is marked fixed, and fixture\/c\.tsv still corrects it/);
+  });
+
   it('fails a reported error whose correction is gone without an outcome', () => {
     expect(() => build([], [verdict(SENT)])).toThrow(/was reported and its correction is gone/);
     expect(build([], [verdict({ ...SENT, outcome: { kind: 'fixed', note: 'in 2028' } })])).toEqual([]);
