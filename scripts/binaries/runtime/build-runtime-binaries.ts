@@ -2,21 +2,21 @@
 
 import { relative } from 'node:path';
 
-import { CATALOG_PAIR_ENDS } from '../catalog/companions/record-index/catalog-pair-ends-source';
-import { emitArtifacts } from '../util/emit-artifacts';
-import { REPO_ROOT } from '../util/paths';
-import { countSnapshotCheck } from '../util/snapshot-check';
-import { handedFileHash, stepInputHashes } from '../util/step-input-hashes';
-import { readArtifact } from '../util/sources/source';
-import { MULTIPLES_TSV } from './multiples-tsv';
+import { CATALOG_PAIR_ENDS } from '../../catalog/companions/record-index/catalog-pair-ends-source';
+import { emitArtifacts } from '../../util/emit-artifacts';
+import { REPO_ROOT } from '../../util/paths';
+import { countSnapshotCheck } from '../../util/snapshot-check';
+import { handedFileHash, stepInputHashes } from '../../util/step-input-hashes';
+import { readArtifact } from '../../util/sources/source';
+import { MULTIPLES_TSV } from '../multiples-tsv';
 import { RUNTIME_BINARIES_COUNTS } from './build-runtime-binaries-expected-json';
 import { RUNTIME_BINARIES_OUTPUTS } from './runtime-binaries-outputs';
 import { encodeRuntimeBinaries, multiplesHandshake } from './runtime-binaries-pure';
 import {
   RUNTIME_PAIRS_CODES, RUNTIME_PAIRS_INVARIANTS, RUNTIME_PAIRS_LINEAGE_BUDGET, runtimePairsLineageLines,
 } from './runtime-pairs-lineage-pure';
-import { countedStageLineage, namedStageRun } from '../catalog/lineage/stage-lineage';
-import { RUNTIME_PAIRS_LINEAGE } from '../../src/catalog-format/pipeline-outputs/lineage-files';
+import { countedStageLineage, namedStageRun } from '../../catalog/lineage/stage-lineage';
+import { RUNTIME_PAIRS_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
 const log = (msg: string): void => console.log(`[build-runtime-binaries] ${msg}`);
 

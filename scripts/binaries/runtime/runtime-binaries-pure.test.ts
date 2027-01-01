@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT,
   type BinaryRecord,
-} from '../../src/catalog-format/binaries/binaries-format';
-import type { CatalogRowIndexMap } from '../catalog/companions/record-index/catalog-row-index-map-pure';
-import { resolvePairs } from '../catalog/companions/record-index/pair-resolution-pure';
-import { ORBIT, pair } from './pair-fixture';
-import type { MultiplesPair } from './pairs-pure';
+} from '../../../src/catalog-format/binaries/binaries-format';
+import type { CatalogRowIndexMap } from '../../catalog/companions/record-index/catalog-row-index-map-pure';
+import { resolvePairs } from '../../catalog/companions/record-index/pair-resolution-pure';
+import { ORBIT, pair } from '../pair-fixture';
+import type { MultiplesPair } from '../pairs-pure';
 import { multiplesHandshake, planRecords, sameRelationAlias, type PairFate } from './runtime-binaries-pure';
 
 function map(over: Partial<CatalogRowIndexMap> = {}): CatalogRowIndexMap {

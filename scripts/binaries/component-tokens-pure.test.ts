@@ -30,6 +30,9 @@ describe('isComponentToken', () => {
 describe('pairComponentTokens', () => {
   it('re-anchors a truncated secondary', () => {
     expect(pairComponentTokens('Aa1,2')).toEqual(['Aa1', 'Aa2']);
+    expect(pairComponentTokens('Aa,b1')).toEqual(['Aa', 'Ab1']);
+    expect(pairComponentTokens('Aa,b2')).toEqual(['Aa', 'Ab2']);
+    expect(pairComponentTokens('Aab,c')).toEqual(['Aab', 'Ac']);
     expect(pairComponentTokens('AB')).toEqual(['A', 'B']);
     expect(pairComponentTokens('')).toBeNull();
   });

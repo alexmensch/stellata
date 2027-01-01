@@ -6,7 +6,9 @@ import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/
 import { exactDates, kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
-import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
+import type { WdsPair } from '../wds/wds-pure';
+import { componentRowKey } from './multiples-row-key-pure';
+import { pairSyntheticIds, rowSyntheticId, syntheticIdIn } from './component-tokens-pure';
 import type { BlankRescueOutcome } from './load/blank-rescue-pure';
 import type { ReferenceCatalogs } from './load/reference-catalogs';
 import type { Stage6Result } from './multiples/attach-multiples';
@@ -14,7 +16,7 @@ import type { MultiplesRecord } from './multiples-record-pure';
 import type { Stage5Result } from './optical/attach-optical';
 import { ANSWERS } from './optical/evidence-pure';
 import {
-  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, keeps, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
+  DISAGREE_TAGS, DISAGREEMENTS, disagreementOf, HEARD_WITNESSES, isRejectedVia, OPTICAL_KEPT_VIA, OPTICAL_REJECT_VIA,
   OPTICAL_VIA_PROPERTIES, tagOf,
   type Judgement, type OpticalVia, type RejectedVia,
 } from './optical/witnesses-pure';
@@ -79,6 +81,7 @@ const DISAGREE_ADDED = exactDates(DISAGREE_TAGS, {
 
 export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
   'duplicate-row': outcomeCode('2026-11-15', 'A WDS summary row repeating another\'s wds_id, discoverer and components; the more-observed row is kept.'),
+  'one-star': withParams(outcomeCode('2027-01-01', 'A WDS entry naming the star another entry of its primary names; the star ships under the earlier letter, and a SID keyed on this entry\'s letter merges into it.', 'merge'), {}),
   ...taggedCodes('blank-', Object.keys(UNPAIRED_BLANKS) as UnpairedBlank[], { deferred: '2026-11-15', donor: '2026-11-15', enumerated: '2026-11-15' }, (added, b) => outcomeCode(added, UNPAIRED_BLANKS[b])),
   ...taggedCodes('optical.', OPTICAL_KEPT_VIA, {
     fitting_orbit_kept: '2026-12-28', gaia_pair_kept: '2026-12-28', magnitude_kept: '2026-12-28', mixed_parallax_kept: '2026-12-28',
@@ -115,9 +118,9 @@ export const PAIRS_CODES = stageCodes(PAIRS_LINEAGE.stage, {
 export type PairsCounts = StageCounts<typeof PAIRS_CODES>;
 
 export interface PairDecisions {
-  readonly reference: Pick<ReferenceCatalogs, 'wdsDedup' | 'blankRescue'>;
+  readonly reference: Pick<ReferenceCatalogs, 'wdsDedup' | 'mergedEntries' | 'blankRescue'>;
   readonly optical: Stage5Result;
-  readonly multiples: Pick<Stage6Result, 'droppedNoPosition'> & {
+  readonly multiples: Pick<Stage6Result, 'placed' | 'droppedNoPosition'> & {
     readonly rows: readonly Pick<MultiplesRecord, 'systemId' | 'comp' | 'orbitRole'>[];
   };
 }
@@ -145,6 +148,9 @@ export function* pairsLineageRows({ reference, optical, multiples }: PairDecisio
   for (const { row, outcome } of reference.wdsDedup) {
     if (outcome === 'dropped') yield stageRow(PAIRS_CODES, sourceRowRefText(row.origin), 'duplicate-row', {}, []);
   }
+  for (const { verdict, dropped, kept } of reference.mergedEntries) {
+    yield stageRow(PAIRS_CODES, sourceRowRefText(dropped.origin), 'one-star', {}, [componentRowKey(kept, verdict.first.comp)]);
+  }
   for (const d of reference.blankRescue) {
     if (d.outcome === 'rescued') continue;
     const evidence = d.outcome === 'donor' ? d.donatedTo.map((p) => sourceRowRefText(p.origin)) : [];
@@ -169,18 +175,18 @@ const NO_IDS = { tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null } 
 
 const sideSyntheticIds = (p: DecomposedPair) => pairSyntheticIds(p.primary.wdsId, p.primary.component, p.secondary.component);
 
-/** One identity row per pair Stage 5 rejected or Stage 6 could not place that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's retire or park. */
-export function pairsIdentity({ optical, multiples }: Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
+/** One identity row per entry merged into another, and per pair Stage 5 rejected or Stage 6 could not place, that names a component no multiples.tsv row composes, carrying that component's synthetic key, so a SID keyed on it joins the pair's merge, retire or park. */
+export function pairsIdentity({ reference, optical, multiples }: { readonly reference: Pick<ReferenceCatalogs, 'mergedEntries'> } & Pick<PairDecisions, 'optical' | 'multiples'>): IdentityRow[] {
   const named = multiplesSyntheticIds(multiples.rows);
-  const unplaced = new Set(multiples.droppedNoPosition);
+  const placed = new Set(multiples.placed);
   const rows: IdentityRow[] = [];
-  for (const [p, judgement] of optical.optical) {
-    if (keeps(judgement) && !unplaced.has(p)) continue;
-    const departed = [...new Set(sideSyntheticIds(p))].filter((id) => !named.has(id));
-    if (departed.length === 0) continue;
-    rows.push(identityRow(
-      sourceRowRefText(p.pair.origin), recordKeyCells(NO_IDS), departed.map(synthDesignation),
-    ));
+  const depart = ({ origin }: WdsPair, ids: readonly string[]): void => {
+    const departed = [...new Set(ids)].filter((id) => !named.has(id));
+    if (departed.length > 0) rows.push(identityRow(sourceRowRefText(origin), recordKeyCells(NO_IDS), departed.map(synthDesignation)));
+  };
+  for (const { verdict, dropped } of reference.mergedEntries) depart(dropped, [syntheticIdIn(verdict.wdsId, verdict.second.letter)]);
+  for (const p of optical.optical.keys()) {
+    if (!placed.has(p)) depart(p.pair, sideSyntheticIds(p));
   }
   return rows;
 }

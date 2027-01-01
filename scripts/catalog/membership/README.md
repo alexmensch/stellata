@@ -73,6 +73,8 @@ scripts/catalog/membership/
                                   additions/admission, the comparison with the
                                   spine, the magnitude rows — and joins their
                                   rows and outcomes.
+                                  It keys each spine line, refusing two on
+                                  one primary row.
                                   membershipRecords writes those up as the
                                   sorted rows, lineage, identity and
                                   ledgers (#heap). The test covers every
@@ -81,7 +83,8 @@ scripts/catalog/membership/
                                   settled bindings, each row's Flamsteed
                                   number, one manifest row per seeded row, the label flips' outcomes. Pure.
   spine-match-pure.ts             matchSpineToManifest, the parity gate's
-                                  spine ↔ manifest matcher, and withSpineDiffs,
+                                  spine ↔ manifest matcher, spineRowOf, the
+                                  line a record re-founds, and withSpineDiffs,
                                   the spine rows with what their records ship.
                                   Pure.
   retired-merge-codes.ts          The lineage codes of the retired merge
@@ -282,7 +285,9 @@ arithmetic and label-flips replay:
   resolves a record by — `sameAsClasses` (`../../sid/sid-pure.ts`) over the
   manifest's designations plus `data/sid/sameas-overrides.tsv`, ambiguous
   designations dropped — the row keyed on its first ladder-ranked
-  designation the graph knows. `../classic-ids/parity-ledger.test.ts` holds every
+  designation the graph knows. Each line but the folded one is re-founded by
+  exactly one record (`spineRowOf`), and how many lines each primary founds is
+  pinned. `../classic-ids/parity-ledger.test.ts` holds every
   SID canonical key the ledger takes off a record to another record that ships
   it, or to a same-as bridge.
 - **(ii)** the manifest rows no spine row reaches are exactly the
