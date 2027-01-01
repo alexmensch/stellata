@@ -74,6 +74,10 @@ import {
   manifestDesignations,
   type ManifestRecord,
 } from './membership-manifest-tsv';
+import { GLIESE } from '../gliese-source';
+import { lookupGlieseOwnRow } from '../gliese-parse-pure';
+import { V70A_LISTED } from './v70a-listed-tsv';
+import { ORIGIN_KEYS } from './origin-keys';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
@@ -339,7 +343,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     });
     expect(problems.slice(0, 20)).toEqual([]);
     expect(problems).toHaveLength(0);
-  }, 180_000);
+  });
 
   it('(ii) ledgers every addition, and nothing else, under the record-parity enum', () => {
     const ledger = ADDITIONS_LEDGER.parse(readFileSync(LEDGER_PATH, 'utf-8'));
@@ -367,6 +371,18 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
       const anchor = c.reason.slice(COMPONENT_REASON_PREFIX.length);
       expect(designations.has(anchor), `anchor ${anchor} is a manifest designation`).toBe(true);
     }
+  });
+
+  // seeding/README.md#the-rows-it-lists
+  it.skipIf(!isReadable(GLIESE))('puts every V/70A row on a record or on the coded list, never both', () => {
+    const gliese = GLIESE.read();
+    const answered = new Set(manifest.flatMap(({ gl }) => lookupGlieseOwnRow(gliese, gl)?.ref.row ?? []));
+    const founding = new Set(manifest.map(({ originKey }) => originKey));
+    const listed = new Set(readArtifact(V70A_LISTED).map((r) => `${r.name}|${r.comp}`));
+    const stars = [...new Set(gliese.byKey.values())].filter((r) => r.name !== 'Sun');
+    const misfiled = stars.filter((r) => (answered.has(r.ref.row) || founding.has(ORIGIN_KEYS.v70a(r.ref.row))) === listed.has(`${r.name}|${r.comp}`));
+    expect(misfiled.map((r) => `${r.name}${r.comp}`)).toEqual([]);
+    expect(stars.filter((r) => listed.has(`${r.name}|${r.comp}`))).toHaveLength(listed.size);
   });
 
   it('keys every row on a designation and carries no duplicate source_id', () => {

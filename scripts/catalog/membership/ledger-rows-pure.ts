@@ -67,6 +67,22 @@ export interface PairReviewRow extends RecordIdentifiers {
   reason: PairReviewReason;
 }
 
+/** Why a V/70A row founds no record: seeding/README.md#the-v70a-cohort. */
+export const V70A_LISTED_REASONS = [
+  'component', 'hd_on_record', 'star_on_record', 'cns5_components', 'unidentified',
+] as const;
+export type V70aListedReason = (typeof V70A_LISTED_REASONS)[number];
+
+export const V70A_LISTED_COLUMNS = ['name', 'comp', 'reason', 'evidence'] as const;
+/** see seeding/README.md#the-rows-it-lists */
+export interface V70aListedRow {
+  /** V/70A's own `name` and `comp` cells. */
+  name: string;
+  comp: string;
+  reason: V70aListedReason;
+  evidence: string;
+}
+
 /** How the row's `gaia_source_id` is justified: README.md#columns. */
 export const BINDING_CLASSES = [
   'crosswalk_gated', 'simbad_corroborated', 'reviewed', 'position_witnessed', 'gaia_native', 'none',

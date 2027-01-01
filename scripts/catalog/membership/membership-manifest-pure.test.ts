@@ -247,7 +247,7 @@ const byTyc = new Map(result.rows.map((r) => [r.tyc, r]));
 
 describe('buildMembership — the spine side', () => {
   it('derives every spine binding on the committed sources alone', () => {
-    expect(totals(result).spineRows).toBe(6);
+    expect(totals(result).spineAdmits).toBe(6);
     expect(byTyc.get('1-1-1')?.binding).toBe('crosswalk_gated');
     expect(byTyc.get('1-2-1')?.binding).toBe('simbad_corroborated');
     expect(byTyc.get('1-2-1')?.gaiaSourceId).toBe('222');
@@ -554,28 +554,26 @@ describe('buildMembership — the spine side', () => {
   });
 });
 
-describe('a spine row whose one GJ another record carries', () => {
-  const twin = (cells: Partial<SpineRow>) => buildMembership({ ...input, spine: [...spine, spineRow(cells)] });
+describe('buildMembership — the V/70A cohort', () => {
+  const gliese = parseGlieseTsv(glieseTsv(
+    'Gl 165\tAB\t9.0\t\t\t\t\t\t', 'NN 3001\t\t12.0\t\t\t\t\t\t', 'NN 3002\t\t12.0\t\t\t\t\t\t',
+  ), GLIESE);
+  const t: PrimaryTables = {
+    ...tables, gliese, simbadBySourceId: new Map([...tables.simbadBySourceId, ['3001', { oid: 9, hip: null, tyc: null, gj: '3001' }]]),
+  };
+  const cohort = buildMembership(withTables(t));
 
-  it('folds onto that record, which keeps the key', () => {
-    const folded = twin({ gl: 'Gl 165A' });
-    expect(codes(folded).fold).toBe(1);
-    expect(folded.rows.filter((r) => r.gl === 'Gl 165A').map((r) => r.hip)).toEqual([20]);
-    expect(totals(folded).manifestRows).toBe(totals(result).manifestRows);
+  it('seeds a star only V/70A names on its own row, whatever the spine lists', () => {
+    expect(cohort.rows.filter((r) => r.originKey.startsWith('v70a:'))).toMatchObject([
+      { gl: 'GJ 3001', gaiaSourceId: '3001', originKey: 'v70a:3001', term: 'primaries' },
+    ]);
+    const listed = buildMembership({ ...withTables(t), spine: [...spine, spineRow({ gl: 'GJ 3002' })] });
+    expect(listed.rows).toEqual(cohort.rows);
   });
 
-  it('files the folded line under its own GJ\'s row, apart from the survivor\'s key', () => {
-    const fold = twin({ gl: 'Gl 165A' }).lineage.find((r) => r.code === MEMBERSHIP_CODES.code('fold'))!;
-    expect([fold.key, fold.evidence]).toEqual(['cns5:1', ['i239:20']]);
-  });
-
-  it('refuses two lines one primary row founds', () => {
-    expect(() => buildMembership({ ...input, spine: [...spine, spineRow({ gl: 'Gl 165A' }), spineRow({ gl: 'Gl 165B' })] }))
-      .toThrow(/cns5:1 founds two spine lines/);
-  });
-
-  it('is refused where the survivor does not answer to all the row did', () => {
-    expect(() => twin({ gl: 'Gl 165A', hd: '4242' })).toThrow(/loses hd:4242/);
+  it('lists the row nothing held identifies, and no row a record answers to', () => {
+    expect(cohort.v70aListed).toEqual([{ name: 'NN 3002', comp: '', reason: 'unidentified', evidence: '' }]);
+    expect(codes(cohort)['v70a-listed.unidentified']).toBe(1);
   });
 });
 
@@ -983,16 +981,16 @@ describe('membership lineage', () => {
   });
   const sorted = (rows: readonly LineageRow[]) => sortLineageLines(rows.map((r) => stageLineageLine(MEMBERSHIP_CODES, r)));
 
-  it('writes an admission row for every record, folded and component ones included', () => {
+  it('writes an admission row for every record, and one for each component', () => {
     const admitted = new Set(result.lineage
-      .filter((r) => /^membership\.(admit\.[a-z0-9.-]+|component|fold)$/.test(r.code)).map((r) => r.key));
+      .filter((r) => /^membership\.(admit\.[a-z0-9.-]+|component)$/.test(r.code)).map((r) => r.key));
     expect(new Set(result.identity.map((r) => r.key))).toEqual(admitted);
     expect(result.lineage.every((r) => MEMBERSHIP_CODES.has(r.code))).toBe(true);
   });
 
   it('folds totals that agree with the manifest and the spine it was built from', () => {
     expect(totals(result).manifestRows).toBe(result.rows.length);
-    expect(totals(result).spineRows).toBe(input.spine.length);
+    expect(totals(result).spineAdmits).toBe(input.spine.length);
     expect(totals(result).reviewRows).toBe(result.bindingReview.length);
     expect(totals(result).bindingByClass).toEqual(fold(BINDING_CLASSES, result.rows, (r) => r.binding));
   });

@@ -465,8 +465,7 @@ output counts — stars kept, matches made, companions minted, records set
 aside and why — against an expected snapshot, so any unexplained drift
 fails the build instead of shipping silently. The lineage tripwires above
 run on every build, and a parity test holds the membership list to
-account: every AT-HYG row maps to exactly one membership row (bar a
-reviewed handful folded together as duplicates), every addition has a
+account: every difference from the last release's is on a list, every addition has a
 reason, and the built catalogue carries exactly the designations the
 membership list does, less the records set aside. A corpus of named stars and a
 random SIMBAD sample are compared against the built catalogue, and

@@ -357,11 +357,11 @@ because it snapshots a build that no longer exists; the primaries-derived
 membership is a pure function of committed inputs, so it can be, and that
 is what replaces the byte guard with a regenerate-and-diff. The swap emits a
 committed **membership manifest** (`data/membership/membership-manifest.tsv`,
-the spine's <!-- count:inherited-spine/rows -->313,257<!-- /count --> rows less the one folded, plus the admitted additions) — one
+the records seeded from the primaries, plus the admitted additions) — one
 row per admitted record: admitting designations, route, source_id and its
 provenance class — regenerated in CI and diffed like
 `classic_id_overlay.tsv`. Those counts are sums of the membership stage's
-`membership.admit.*` and `membership.fold` codes in
+`membership.admit.*` codes in
 `scripts/catalog/membership/membership-manifest-expected.json`, which the gate
 pins — so read them there rather than from any prose restating them. Columns
 and sort order: [Columns](/scripts/catalog/membership/README.md#columns). The gate
@@ -429,7 +429,7 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
 
 | Column | Readers today | Owned replacement | Child |
 |---|---|---|---|
-| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup per identifier; the 261 GJs only V/70A names | the seeds above; one path for every record, and a V/70A cohort | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` (the V/70A stars), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` ✓ (the comparison and gate (i)) |
+| `tyc` `hip` `hd` `hr` `gl` | `build:membership` — which stars are on the roster, one lookup each by `tyc` and `hip` | the seeds above, and the [V/70A cohort](/scripts/catalog/membership/seeding/README.md#the-v70a-cohort); one path for every record | `stellata-hooj.17.11` ✓ (the merge decisions), `stellata-hooj.17.19` ✓ (the stars on no Tycho-2 entry and no HIP), `stellata-hooj.17.20` (the roster), `stellata-hooj.17.5` ✓ (the comparison and gate (i)) |
 | `flam` | **none — `17.12` landed.** | Flamsteed's own catalogue, then the IAU list, IV/27A and SIMBAD, within his count for the constellation ([The rule](/scripts/catalog/flamsteed/README.md#the-rule)); the refused are on `data/membership/flamsteed-refusals.tsv` | `stellata-hooj.17.4` ✓, `stellata-hooj.17.12` ✓ |
 | `bayer` | **none — `17.3.1` landed.** The manifest carries no Bayer column; naming takes every Bayer designation from WGSN, then IV/27A, then V/50, by HR/HD/HIP ([The union policy](/scripts/catalog/naming/README.md#the-union-policy)) | the AT-HYG Bayer cells the union reaches no record with are frozen in `data/naming/bayer_drops.tsv` — ξ UMa B alone, whose designation the authority keys on the A record | `stellata-hooj.17.3.1` ✓ |
 | `proper` | **none. The manifest carries no `proper` column, and naming and companion promotion read none of it — `17.3.2` and `17.14` landed** | The generator writes the Sun's row itself. Naming: the 445 matched at retirement (2026-11-18) → WGSN by identifier; Albireo B, Kaewkosin and Maru → `data/naming/name_overrides.tsv`, SID-keyed; 24 string designations displayed from `data/naming/eponyms.tsv`, each citing a SIMBAD ident or the authority's Gould row; 19 names no source composes or attests on `data/naming/name_drops.tsv`, shipped as search-only aliases; 3 component-letter names compose by borrowing, the other 5 being among those 19 ([String designations](/scripts/catalog/naming/README.md#string-designations)) | `stellata-hooj.17.11` ✓ (the Sun's row), `stellata-hooj.17.14` ✓ |
@@ -441,7 +441,7 @@ read from the spine ([Seeding](/scripts/catalog/membership/seeding/README.md)):
 
 | Consumer | What it needs | Replacement | Child |
 |---|---|---|---|
-| `build:membership`, spine side | which stars are on the roster | the seeds ✓; the Flamsteed rule ✓; one path for every record; the V/70A cohort | 17.11 ✓, 17.12 ✓ / 17.19, 17.20 |
+| `build:membership`, spine side | which stars are on the roster | the seeds ✓; the Flamsteed rule ✓; the V/70A cohort ✓; one path for every record | 17.11 ✓, 17.12 ✓, 17.19 ✓ / 17.20 |
 | `build:membership`, binding | a reference to diff the derivation against | none — see `gaia_source_id` above | 17.6 |
 | manifest gate (i) | **none — `17.5` landed** | the last release's manifest, pinned by sha256 to its release tag; every difference, `origin_key` included, is on two generated lists ([The release baseline](/scripts/catalog/membership/release-baseline/README.md)) | 17.5 ✓ |
 | `parity-ledger.test.ts` | **none — `17.5` landed** | the manifest | 17.5 ✓ |
@@ -464,8 +464,8 @@ is held by the gates that remain:
    drop ledger regenerates from spine cells.
 4. `17.2` — the merge decisions measured: the shadow derivation and its
    divergence ledger, moving no row.
-5. `17.11` — the switch: the records seeded from the primaries. **Landed**, and `17.12` took the Flamsteed numbers off it. `17.19` and `17.20`
-   take the V/70A stars and the roster off the spine after it.
+5. `17.11` — the switch: the records seeded from the primaries. **Landed**, `17.12` took the Flamsteed numbers off the spine and `17.19` the Gliese numbers. `17.20`
+   takes the roster off it.
 6. `17.5` — the baseline swap, after `17.11` so the manifest the gate adopts is
    the re-derived one. **Landed**.
 7. `17.9` — `build:binaries` off the AT-HYG CSV (below). **Landed**.
@@ -502,8 +502,7 @@ None from `17.6`, `17.5`, `17.7`.
 Bindings: none — `17.6` restated the verdicts and moved no id, confirmed on a
 build. Pins that retired with `17.6`: `derivedVsFrozen`, `derivedContestedMatch`
 and the frozen-relative verdict names. Pins still to retire with the file:
-the spine admission and fold codes (`membership.admit.spine.*`,
-`membership.fold`), the byte pin, both audits' counts.
+the spine admission codes (`membership.admit.spine.*`), the byte pin, both audits' counts.
 
 **The residual curation file — one or three.** Neither: no new file of the
 167-row shape. The 1 HD is disposed. The Flamsteed numbers and the 26

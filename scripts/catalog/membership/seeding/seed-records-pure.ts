@@ -95,7 +95,7 @@ export function printedGl(g: Pick<GlieseRow, 'name' | 'comp'>): string {
 const glNumbers = (gliese: GlieseIndex): Set<string> => new Set([...gliese.byKey.values()].flatMap(
   (g) => (g.name.startsWith('Gl ') ? [bareGjKey(normaliseGjKey(printedGl(g))!)] : [])));
 
-export const GL_RUNGS = ['disposition', 'cns5-source', 'cns5-hip', 'v70a-hd', 'v70a-position', 'simbad', 'v70a-row'] as const;
+export const GL_RUNGS = ['disposition', 'cns5-source', 'cns5-hip', 'v70a-hd', 'v70a-position', 'simbad', 'v70a-cohort'] as const;
 export type GlRung = (typeof GL_RUNGS)[number];
 export interface SeededGl { readonly gl: string; readonly by: GlRung }
 /** The numbers each rung names for one seed, in the rungs' order. */

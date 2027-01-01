@@ -99,6 +99,9 @@ pair-review.tsv          Regular git. Pipeline-derived. One row per HIP of
                          a Tycho-2 pair the pair rule names no owner for:
                          the pair's entries and why
                          (/scripts/catalog/membership/merge-derivation/pair-rule/README.md#the-pair-review-queue).
+v70a-listed.tsv          Regular git. Pipeline-derived. Every V/70A row no
+                         record answers to, with its coded reason and the
+                         evidence (/scripts/catalog/membership/seeding/README.md#the-rows-it-lists).
 cell-dispositions.tsv    Regular git. Hand-curated. Each cell a review
                          settled where the primaries' links do not: the HD an
                          entry ships, the entry an HD belongs to, or that
@@ -131,8 +134,8 @@ sibling-unrendered.tsv   Regular git. Hand-curated: the Gaia sources SIMBAD's
                          names has a pair in multiples.tsv.
 ```
 
-The four ledgers above that `build:membership` writes — additions, binding
-review, Flamsteed refusals, pair review — and
+The five ledgers above that `build:membership` writes — additions, binding
+review, Flamsteed refusals, pair review, V/70A listing — and
 `../classic-ids/label_flips.tsv`, are views of the stage's lineage
 ([Membership lineage](/scripts/catalog/membership/README.md#membership-lineage)):
 no code writes their rows except by generating them from it.

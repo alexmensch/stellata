@@ -393,6 +393,7 @@ export function admitAdditions(input: {
   idx: PrimaryIndex;
   /** The keys of the spine as the corrections leave it, which the cohorts are measured against. */
   spineKeys: SpineKeys;
+  coveredCns5: ReadonlySet<number>;
   /** The spine side's label-merged records: the claims admission starts from. */
   spineRecords: readonly LabelMergeRecord[];
   derive: RowDeriver;
@@ -401,7 +402,7 @@ export function admitAdditions(input: {
 }): AdditionsPhase {
   const { tables, idx, derive, keys } = input;
   const claims = spineClaims(input.spineRecords);
-  const items: AdditionItem[] = additionCohortItems(tables, input.spineKeys, idx).map((i) => ({
+  const items: AdditionItem[] = additionCohortItems(tables, input.spineKeys, idx, input.coveredCns5).map((i) => ({
     ...i, ...derive(additionCells([i])),
   }));
   const index = indexAdditions(tables);

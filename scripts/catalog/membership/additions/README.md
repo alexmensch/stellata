@@ -87,6 +87,12 @@ components of their own primaries. Whether the system is represented at all is
 the cohort filter's question, and `spineKeys` answers it against the bare
 number there.
 
+### A number the V/70A cohort seeds is not held
+
+`heldKeys` counts the records of places alone. A number the
+[V/70A cohort](../seeding/README.md#the-v70a-cohort) seeds leaves CNS5's rows for
+it enumerated, less the ones the cohort answers for (`coveredCns5`).
+
 ### A number only CNS5 issues is not held
 
 The cohort filter matches a GJ on its bare number, so a record holding

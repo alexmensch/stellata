@@ -21,7 +21,8 @@ import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure'
 import { BINDING_SOURCES, type BindingSource } from './binding/binding-derivation-pure';
 import {
   BINDING_REVIEW_COLUMNS, COMPONENT_REASON_PREFIX,
-  ADDITION_REASONS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS,
+  ADDITION_REASONS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS, V70A_LISTED_REASONS,
+  type V70aListedReason, type V70aListedRow,
   type BindingClass,
   type AdditionLedgerRow, type AdditionReason, type BindingReviewRow, type BindingReviewVerdict,
   type OwnCandidate, type OwnCandidateReason,
@@ -365,7 +366,7 @@ const GL_SEED_DESCRIPTIONS = {
   'v70a-hd': 'V/70A prints it beside the record\'s HD',
   'v70a-position': 'V/70A\'s position for it falls on the record\'s Tycho-2 entry alone',
   simbad: 'SIMBAD\'s object for the record\'s Gaia source carries it, and V/70A prints it with no HD',
-  'v70a-row': 'V/70A alone names the star, and the inherited roster lists the number',
+  'v70a-cohort': 'V/70A prints it for a star no seeded Tycho-2 entry or HIP is',
 } as const satisfies Record<GlRung, string>;
 
 const hdSeedBranch = (w: SeededHd['why']): `seed.hd.${SeededHd['why']}` => `seed.hd.${w}`;
@@ -377,6 +378,26 @@ const HD_SEED_DESCRIPTIONS = {
   withheld: 'this HD, printed beside the record\'s HIP, is the star\'s on the named entry, and the record does not take it',
   'of-hip': 'IV/25 has none for the record\'s entry, and I/239 or IV/27A prints this one beside its HIP',
 } as const satisfies Record<SeededHd['why'], string>;
+
+const V70A_LISTED_BRANCHES = {
+  component: 'v70a-listed.component',
+  hd_on_record: 'v70a-listed.hd-on-record',
+  star_on_record: 'v70a-listed.star-on-record',
+  cns5_components: 'v70a-listed.cns5-components',
+  unidentified: 'v70a-listed.unidentified',
+} as const satisfies Record<V70aListedReason, string>;
+type V70aListedBranch = (typeof V70A_LISTED_BRANCHES)[V70aListedReason];
+const V70A_LISTED_DESCRIPTIONS = {
+  component: 'another component of its system, or another number of its star, is on a record, which the evidence names',
+  hd_on_record: 'it prints the HD of a star seeded from a Tycho-2 entry or a HIP',
+  star_on_record: 'SIMBAD or CNS5 puts the number on a star seeded from the Tycho-2 entry or HIP the evidence names',
+  cns5_components: 'no source is held for the system entry it prints, and CNS5 numbers the system\'s stars one by one, each admitted from there',
+  unidentified: 'no held table says which star the number is',
+} as const satisfies Record<V70aListedReason, string>;
+const V70A_LISTED_PARAMS = { name: textParam(), comp: textParam(), evidence: textParam() } as const;
+const V70A_LISTED_CODES = Object.fromEntries(V70A_LISTED_REASONS.map((r) => [
+  V70A_LISTED_BRANCHES[r], withParams(outcomeCode('2027-01-01', `The V/70A row founds no record, and none answers to its number: ${V70A_LISTED_DESCRIPTIONS[r]}.`), V70A_LISTED_PARAMS),
+])) as unknown as Record<V70aListedBranch, CodeDeclaration<typeof LIVE>>;
 
 const pairReviewCode = (r: PairReviewReason) => withParams(
   outcomeCode('2026-12-31', `${PAIR} ${PAIR_REVIEW_DESCRIPTIONS[r]}: the HIP seeds a record on no entry and is queued for review.`),
@@ -392,8 +413,9 @@ const SEED_CODES = {
   'seed.hip.queued.no-entry-matches': pairReviewCode('no_entry_matches'),
   'seed.hip.queued.several-match': pairReviewCode('several_match'),
   'seed.hip.queued.gate-refused': pairReviewCode('gate_refused'),
+  'seed.gl.v70a-row': withParams(outcomeCode('2026-12-31', 'The record\'s Gliese number before the label merge: V/70A alone names the star, and the inherited roster lists the number.', 'none', retired('2027-01-01')), { gl: textParam() }),
   ...Object.fromEntries(GL_RUNGS.map((r) => [
-    glSeedBranch(r), withParams(outcomeCode('2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
+    glSeedBranch(r), withParams(outcomeCode(r === 'v70a-cohort' ? '2027-01-01' : '2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
   ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,
   ...Object.fromEntries(HD_SEED_REASONS.map((w) => [
     hdSeedBranch(w), withParams(outcomeCode('2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
@@ -414,7 +436,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
     crosswalk_gated: '2026-11-12', simbad_corroborated: '2026-11-12', reviewed: '2026-11-12', position_witnessed: '2026-12-29', none: '2026-11-12',
   }, ADMIT_DESCRIPTIONS.spine, SPINE_BINDING_CLASSES),
   ...retiredPositionCode('admit.spine', '2026-11-18', ADMIT_DESCRIPTIONS.spine),
-  fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge'),
+  fold: outcomeCode('2026-10-29', 'Review found the spine row duplicates another spine row; it folds onto that row and its SID merges into the survivor\'s.', 'merge', retired('2027-01-01')),
   'admit.hd-link-gap': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_link_gap'], 'none', retired('2026-11-12')),
   'admit.hd-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hd_omitted'], 'none', retired('2026-11-12')),
   'admit.hip-omitted': outcomeCode('2026-10-29', ADMIT_DESCRIPTIONS['admitted:hip_omitted'], 'none', retired('2026-11-12')),
@@ -542,6 +564,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.', 'none', retired('2026-12-31')),
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.', 'none', retired('2026-12-31')),
   ...SEED_CODES,
+  ...V70A_LISTED_CODES,
   ...RETIRED_SPINE_DIFF_CODES,
   ...RETIRED_MERGE_CODES,
 });
@@ -551,7 +574,6 @@ export type BindingReviewCells = Omit<BindingReviewRow, 'verdict'>;
 
 export type MembershipOutcome =
   | { readonly kind: 'admit-spine'; readonly binding: PrimariesBindingClass }
-  | { readonly kind: 'fold'; readonly survivor: string }
   | {
     readonly kind: 'admit-addition';
     readonly reason: AdditionReason;
@@ -656,6 +678,7 @@ export type MembershipOutcome =
   | { readonly kind: 'seed-hip-queued'; readonly reason: PairReviewReason; readonly entries: readonly string[]; readonly evidence: string }
   | ({ readonly kind: 'seed-hd' } & SeededHd)
   | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
+  | { readonly kind: 'v70a-listed' } & V70aListedRow
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
   | ({ readonly kind: 'flamsteed' } & SourcedFlamsteed);
 
@@ -701,6 +724,7 @@ type ParamsOf<B extends Branch> =
   : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
   : B extends `seed.gl.${GlRung}` ? { gl: string }
   : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
+  : B extends V70aListedBranch ? Omit<V70aListedRow, 'reason'>
   : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
   : Record<string, never>;
 
@@ -735,7 +759,6 @@ function paramsAs<B extends Branch>(r: LineageRow, branch: B): ParamsOf<B> {
 export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): LineageRow {
   switch (o.kind) {
     case 'admit-spine': return row(key, spineAdmitBranch(o.binding), {});
-    case 'fold': return row(key, 'fold', {}, [o.survivor]);
     case 'admit-addition': return row(key, additionAdmitBranch(o.reason, o.binding), {}, o.members);
     case 'component': return row(key, 'component', { designation: o.designation }, o.members);
     case 'admit-magnitude':
@@ -809,6 +832,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
     case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
+    case 'v70a-listed': return row(key, V70A_LISTED_BRANCHES[o.reason], { name: o.name, comp: o.comp, evidence: o.evidence });
     case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
     default: {
       const unmapped: never = o;
@@ -830,6 +854,7 @@ export interface MembershipLedgers {
   bindingReview: BindingReviewRow[];
   flips: LabelFlip[];
   pairReview: PairReviewRow[];
+  v70aListed: V70aListedRow[];
 }
 
 export function membershipLedgers(
@@ -858,8 +883,9 @@ export function membershipLedgers(
   const tuple = (id: IdentityRow) => recordIdentifiersOf(id);
 
   const pairReviews = invert(PAIR_REVIEW_BRANCHES);
+  const v70aListings = invert(V70A_LISTED_BRANCHES);
   const out: MembershipLedgers = {
-    ledger: [], bindingReview: [], flips: [], pairReview: [],
+    ledger: [], bindingReview: [], flips: [], pairReview: [], v70aListed: [],
   };
   const review = new Map<string, BindingReviewRow>();
   const reviewRow = (verdict: BindingReviewVerdict, cells: BindingReviewCells): BindingReviewRow => (
@@ -871,10 +897,12 @@ export function membershipLedgers(
     const queue = queued.get(r.code);
     const disposal = disposed.get(r.code);
     const pairReview = pairReviews.get(r.code);
+    const listing = v70aListings.get(r.code);
     if (pairReview !== undefined) {
       const { entries } = paramsAs(r, pairReview[1]);
       out.pairReview.push({ ...tuple(of(r.key)), entries: entries.split('|'), reason: pairReview[0] });
-    } else if (addition !== undefined) out.ledger.push({ ...tuple(of(r.key)), reason: addition });
+    } else if (listing !== undefined) out.v70aListed.push({ ...paramsAs(r, listing[1]), reason: listing[0] });
+    else if (addition !== undefined) out.ledger.push({ ...tuple(of(r.key)), reason: addition });
     else if (r.code === MEMBERSHIP_CODES.code('component')) {
       const { designation } = paramsAs(r, 'component');
       out.ledger.push({ ...tuple(of(r.key)), reason: `${COMPONENT_REASON_PREFIX}${designation}` });
@@ -972,7 +1000,6 @@ export function membershipTotals(counts: MembershipCounts) {
     ownCandidates: Object.fromEntries(Object.entries(OWN_CANDIDATE_BRANCHES).map(([r, b]) => [r, n(b)])) as Record<OwnCandidateReason, number>,
     additionLeads,
     spineAdmits,
-    spineRows: spineAdmits + n('fold'),
     additionsByReason,
     bindingByClass,
     additions,
@@ -990,8 +1017,8 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
   const t = membershipTotals(counts);
   const list = <K extends string>(keys: readonly K[], of: (k: K) => number): string => keys.map((k) => `${k} ${of(k)}`).join(', ');
   const lines = [
-    `manifest: ${t.manifestRows} rows — ${t.spineAdmits} from the spine `
-      + `(${n('fold')} folded), ${t.additions} admitted (${list(ADDITION_REASONS, (r) => t.additionsByReason[r])}), `
+    `manifest: ${t.manifestRows} rows — ${t.spineAdmits} seeded, `
+      + `${t.additions} admitted (${list(ADDITION_REASONS, (r) => t.additionsByReason[r])}), `
       + `${t.magnitudeRows} from the magnitude term; ${n('component')} groups resolve onto an existing record; `
       + `bindings ${list(BINDING_CLASSES, (c) => t.bindingByClass[c])}`,
     `derivation: ${list(DERIVATION_OUTCOMES, (o) => t.derivation[o])}; `
@@ -1003,7 +1030,7 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
       + `source on the spine ${n('addition-binding.on-spine')}, gate-refused ${n('addition-binding.refused')}, `
       + `shared ${n('addition-binding.shared')}, contested ${n('addition-binding.contested')}, `
       + `TYC/HIP route disagreement ${n('addition-binding.route-disagree')}, blocked designation ${n('addition.blocked-designation')}`,
-    `seeding: ${list(GL_RUNGS, (r) => n(glSeedBranch(r)))} GJs; ${n('fold')} spine rows folded; `
+    `seeding: ${list(GL_RUNGS, (r) => n(glSeedBranch(r)))} GJs; V/70A rows founding no record: ${list(V70A_LISTED_REASONS, (r) => n(V70A_LISTED_BRANCHES[r]))}; `
       + `${derived.sharedDesignations} designations on two rows; ${derived.rowsWithHdAlt} rows with an HD alias, ${derived.rowsWithHrAlt} with an HR alias`,
     `unattested cells: ${list(UNATTESTED_CELLS, (c) => n(UNATTESTED_BRANCHES[c]))}; `
       + `Flamsteed numbers: ${list(FLAMSTEED_SOURCES, (by) => n(`flamsteed.${by}`))}`,
