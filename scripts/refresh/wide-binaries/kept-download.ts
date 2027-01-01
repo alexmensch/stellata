@@ -8,7 +8,7 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream } from 'node:stream/web';
 
 import { retryAfterMs } from '../../util/retry-after';
-import { askedWait, assertFileAnswered, withRetry, type TapClientDeps } from '../pull/tap-pure';
+import { askedWait, assertFileAnswered, withRetry, type RetryDeps } from '../pull/retry/retry-pure';
 import type { PublishedFile } from './wide-binaries-pure';
 
 const RETRY_DELAYS_MS = [5_000, 30_000, 120_000];
@@ -16,7 +16,7 @@ const DOWNLOAD_TIMEOUT_MS = 60 * 60_000;
 
 /** `url`'s body streamed to `to`, from the start again after a network failure, a 5xx or a 429. */
 export const downloadFile = (
-  url: string, to: string, deps: Pick<TapClientDeps, 'sleep' | 'now' | 'log'>, get: typeof fetch = fetch,
+  url: string, to: string, deps: RetryDeps, get: typeof fetch = fetch,
 ): Promise<void> => withRetry(async () => {
   const response = await get(url, { signal: AbortSignal.timeout(DOWNLOAD_TIMEOUT_MS) });
   const waitMs = retryAfterMs(response.headers.get('retry-after'));

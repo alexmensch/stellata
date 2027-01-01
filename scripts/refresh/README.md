@@ -219,7 +219,7 @@ outputs.
 Every pull that queries an archive is on `pull/`, the TypeScript runtime: one backend, TAP in CSV
 or FITS and VizieR's ASU on the CfA mirror, a query-keyed resume cache,
 required gates and an all-or-none write ([pull/README.md](pull/README.md)).
-Two fetch published files over plain HTTP and take only its gates:
+Two fetch published files over plain HTTP and take only its gates and retries:
 `refresh:iau-wgsn` ([iau-wgsn/](iau-wgsn/README.md)) and
 `refresh:wide-binaries` ([wide-binaries/](wide-binaries/README.md)).
 

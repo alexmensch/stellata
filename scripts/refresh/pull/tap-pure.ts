@@ -3,6 +3,10 @@
 import { parse } from 'csv-parse/sync';
 
 import { readFitsTable } from './fits/fits-pure';
+import {
+  QUEUE_FULL_DELAYS_MS, TOO_MANY_REQUESTS, TapOverflow, TapQueueFull, TapRefused, TapTransient, errorText, fatal, withRetry,
+  type AskedWait, type RetryDeps,
+} from './retry/retry-pure';
 
 export interface TapMirror {
   readonly name: string;
@@ -41,8 +45,6 @@ export interface ArchiveQuery {
   /** The answered columns a FITS reply is read at their stored value. */
   readonly stored?: readonly string[];
 }
-
-const QUEUE_FULL_DELAYS_MS: readonly number[] = [2_000, 4_000, 8_000, 16_000, 32_000, 60_000, ...Array<number>(4).fill(120_000)];
 
 const bare = (identifier: string): string => identifier;
 
@@ -121,15 +123,6 @@ export interface HttpReply {
   readonly askedWait?: AskedWait;
 }
 
-/** A wait a service asked for. */
-export interface AskedWait {
-  readonly forMs: number;
-  /** When it ends, on `TapClientDeps.now`'s clock. */
-  readonly untilMs: number;
-}
-
-export const askedWait = (forMs: number, nowMs: number): AskedWait => ({ forMs, untilMs: nowMs + forMs });
-
 export const textReply = (status: number, contentType: string, text: string): HttpReply =>
   ({ status, contentType, body: new TextEncoder().encode(text) });
 
@@ -141,46 +134,6 @@ export type Transport = (url: string, form: URLSearchParams | undefined, timeout
 export const QUERY_TIMEOUT_MS = 300_000;
 /** `/capabilities` runs no query, so a mirror silent this long is passed over: README.md#the-tap-backend. */
 export const CAPABILITIES_TIMEOUT_MS = 60_000;
-
-/** More rows than the query's limit: permanent, since every mirror truncates the same query alike. */
-export class TapOverflow extends Error {
-  override name = 'TapOverflow';
-}
-
-/** The archive refused the query itself, or the reply is not one a retry can change. */
-export class TapRefused extends Error {
-  override name = 'TapRefused';
-}
-
-export class TapTransient extends Error {
-  override name = 'TapTransient';
-  readonly askedWait: AskedWait | undefined;
-
-  constructor(private readonly refusal: string, askedWait?: AskedWait) {
-    super(askedWait === undefined ? refusal : `${refusal} (asks for no request for ${Math.ceil(askedWait.forMs / 1_000)} s)`);
-    this.askedWait = askedWait;
-  }
-
-  /** This refusal, of its own class, stating what is left of its wait; `undefined` once the wait is over. */
-  stillAsking(nowMs: number): TapTransient | undefined {
-    const leftMs = this.askedWait === undefined ? 0 : this.askedWait.untilMs - nowMs;
-    return leftMs > 0 ? new (this.constructor as typeof TapTransient)(this.refusal, askedWait(leftMs, nowMs)) : undefined;
-  }
-}
-
-export class TapQueueFull extends TapTransient {
-  override name = 'TapQueueFull';
-}
-
-const TOO_MANY_REQUESTS = 429;
-
-/** A plain file's reply unless it is a 200: a 5xx or a 429 is transient, any other status refused. */
-export function assertFileAnswered(url: string, { status, askedWait }: Pick<HttpReply, 'status' | 'askedWait'>): void {
-  if (status === 200) return;
-  const report = `${url}: HTTP ${status}`;
-  if (status >= 500 || status === TOO_MANY_REQUESTS) throw new TapTransient(report, askedWait);
-  throw new TapRefused(report);
-}
 
 export interface TapResult {
   readonly columns: readonly string[];
@@ -342,13 +295,9 @@ export interface TapAnswer {
   readonly sent: string;
 }
 
-export interface TapClientDeps {
+export interface TapClientDeps extends RetryDeps {
   readonly transport: Transport;
-  readonly sleep: (ms: number) => Promise<void>;
-  /** Elapsed milliseconds, off a clock that never runs back and states no date. */
-  readonly now: () => number;
   readonly report: (service: string) => void;
-  readonly log: (line: string) => void;
 }
 
 export interface TapClient {
@@ -357,53 +306,7 @@ export interface TapClient {
   query(query: ArchiveQuery, limit: number): Promise<TapAnswer>;
 }
 
-const fatal = (err: unknown): boolean => err instanceof TapRefused || err instanceof TapOverflow;
-const totalMs = (delaysMs: readonly number[]): number => delaysMs.reduce((total, ms) => total + ms, 0);
-const errorText = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 const timedOut = (err: unknown): boolean => err instanceof Error && err.name === 'TimeoutError';
-
-/** The most a wait is lengthened by, as a share of it: README.md#how-often-a-service-is-asked. */
-export const RETRY_SPREAD = 0.2;
-
-/** `ms` lengthened by `random` (0 to 1) of the spread; never shortened, so no service is asked sooner than it said. */
-export const spreadWait = (ms: number, random: number): number => ms * (1 + RETRY_SPREAD * random);
-
-/** The longest a service's `Retry-After` stretches one call's waits to in all: README.md#how-often-a-service-is-asked. */
-export const LONGEST_ASKED_WAIT_MS = 600_000;
-/** A schedule adding up to this or more is announced in the log when its first wait starts. */
-const LONG_SCHEDULE_MS = 60_000;
-
-/**
- * `run`, again until it answers, after the next delay of the schedule `delaysFor` its error or the longer wait the
- * service asked for. Each schedule counts its own tries, under one limit on the call's waits. An error `final`
- * accepts is thrown at once.
- */
-export async function withRetry<T>(
-  run: () => Promise<T>, delaysFor: (err: unknown) => readonly number[], { sleep, now, log }: Pick<TapClientDeps, 'sleep' | 'now' | 'log'>,
-  final: (err: unknown) => boolean = fatal,
-): Promise<T> {
-  const tries = new Map<readonly number[], number>();
-  let waitedMs = 0;
-  for (;;) {
-    try {
-      return await run();
-    } catch (err) {
-      if (final(err)) throw err;
-      const delaysMs = delaysFor(err);
-      const tried = tries.get(delaysMs) ?? 0;
-      if (tried >= delaysMs.length) throw err;
-      tries.set(delaysMs, tried + 1);
-      const askedMs = err instanceof TapTransient && err.askedWait !== undefined ? err.askedWait.untilMs - now() : 0;
-      const waitMs = Math.max(delaysMs[tried], askedMs);
-      waitedMs += waitMs;
-      if (waitedMs > Math.max(LONGEST_ASKED_WAIT_MS, totalMs([...tries.keys()].flat()))) throw err;
-      const longestMs = spreadWait(totalMs(delaysMs), 1);
-      if (tried === 0 && longestMs >= LONG_SCHEDULE_MS) log(`  ${errorText(err)}: retrying for up to ${Math.round(longestMs / 60_000)} minutes`);
-      if (waitMs > delaysMs[tried]) log(`  ${errorText(err)}: waiting ${Math.ceil(waitMs / 1_000)} s, as it asks`);
-      await sleep(waitMs);
-    }
-  }
-}
 
 /** The answering mirror moves to the front, so a mirror that is down costs its retries once per run. */
 export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {

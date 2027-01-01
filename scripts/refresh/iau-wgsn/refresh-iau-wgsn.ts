@@ -3,7 +3,7 @@
 import { reportService } from '../../util/answered-by';
 import { emitArtifacts, type PullDescription } from '../../util/emit-artifacts';
 import { LIVE } from '../pull/pull';
-import { withRetry } from '../pull/tap-pure';
+import { withRetry } from '../pull/retry/retry-pure';
 import { IAU_WGSN_OUTPUTS } from './iau-wgsn-outputs';
 import { WGSN_FILES, describeWgsn, fetchedText, wgsnChecks, wgsnService, type WgsnKey } from './iau-wgsn-pure';
 
