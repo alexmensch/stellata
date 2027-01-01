@@ -37,3 +37,39 @@ describe('visibleSteps', () => {
     expect(visibleSteps(0.5, 0)).toBe(0);
   });
 });
+
+// Barten 1999 (/data/papers/index.md#barten1999), at its display-viewer constants.
+function contrastSensitivity(cyclesPerDeg: number, cdPerM2: number, sizeDeg: number): number {
+  const pupilMm = 5 - 3 * Math.tanh(0.4 * Math.log10((cdPerM2 * sizeDeg ** 2) / 40 ** 2));
+  const blurDeg = Math.hypot(0.5 / 60, (0.08 / 60) * pupilMm);
+  const trolands = ((Math.PI * pupilMm ** 2) / 4) * cdPerM2
+    * (1 - (pupilMm / 9.7) ** 2 + (pupilMm / 12.4) ** 4);
+  const optics = Math.exp(-2 * (Math.PI * blurDeg * cyclesPerDeg) ** 2);
+  const perArea = 1 / sizeDeg ** 2 + 1 / 12 ** 2 + (cyclesPerDeg / 15) ** 2;
+  const photonNoise = 1 / (0.03 * 1.2274e6 * trolands);
+  const neuralNoise = 3e-8 / (1 - Math.exp(-((cyclesPerDeg / 7) ** 2)));
+  return optics / 3 / Math.sqrt((2 / 0.1) * perArea * (photonNoise + neuralNoise));
+}
+
+function bestSensitivity(fromCyclesPerDeg: number, cdPerM2: number, sizeDeg: number): number {
+  let best = 0;
+  for (let u = fromCyclesPerDeg; u < 40; u += 0.02) best = Math.max(best, contrastSensitivity(u, cdPerM2, sizeDeg));
+  return best;
+}
+
+describe('the rule against the contrast-sensitivity model', () => {
+  const CSS_PX_DEG = 0.0213;
+
+  it('the model reproduces its published minimum detectable contrast', () => {
+    expect(2 / 1.27 / bestSensitivity(0.02, 100, 60)).toBeCloseTo(0.0021814, 6);
+  });
+
+  it.each([5, 10, 14, 20, 40])('is within a fifth of the model at %s px', (widthPx) => {
+    const diameterDeg = widthPx * CSS_PX_DEG;
+    const squareDeg = (diameterDeg * Math.sqrt(Math.PI)) / 2;
+    for (const cdPerM2 of [50, 100, 200, 500]) {
+      const threshold = 2 / bestSensitivity(Math.max(0.5, 0.5 / diameterDeg), cdPerM2, squareDeg);
+      expect(Math.abs(threshold / visibleStep(widthPx) - 1)).toBeLessThan(0.2);
+    }
+  });
+});

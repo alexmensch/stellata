@@ -29,16 +29,16 @@ two real stars does worse, and that comparison has no bearing here.
 ## Where it comes from
 
 - **Wide patches**: the DICOM grayscale display function
-  ([PS3.14 Annex B](https://dicom.nema.org/medical/dicom/2024c/output/chtml/part14/chapter_B.html))
-  tabulates the just-noticeable luminance step for a 2° patch: 0.82 % at
+  ([NEMA 2024](/data/papers/index.md#nema2024), Table B-1) tabulates the
+  just-noticeable luminance step for a 2° target: 0.82 % at
   50 cd/m², 0.75 % at 100, 0.71 % at 200, 0.68 % at 400. The tone curve
   compresses a star's flux on its way to the screen, so over most of its range
   1 % of flux displays as about that.
-- **Narrower things**: Barten's 1999 contrast-sensitivity model, which that
-  standard rests on, as implemented in
-  [colour-science](https://colour.readthedocs.io/en/master/_modules/colour/contrast/barten1999.html).
-  Run for a disc of each width at 50–500 cd/m², its threshold follows
-  40 % / width to within a fifth from 5 to 40 px.
+- **Narrower things**: the contrast-sensitivity model of
+  [Barten 1999](/data/papers/index.md#barten1999), at its constants for a display
+  viewer. Run for a disc of each width at 50–500 cd/m², its threshold follows
+  40 % / width to within a fifth from 5 to 40 px. `visible-step-pure.test.ts`
+  evaluates the model and holds the rule to it.
 - **The pixel** is the CSS reference pixel, 0.0213° at arm's length.
 
 Both describe a steady side-by-side comparison. How much easier a sudden step
