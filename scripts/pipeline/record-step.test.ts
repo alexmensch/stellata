@@ -137,6 +137,15 @@ describe('recordStep', () => {
     expect(existsSync(pipelineTree(root).manualStamp(step.name))).toBe(false);
   });
 
+  it('fails a fresh step whose lock holder died while it was judged', async () => {
+    write('req.tsv', 'r1\n');
+    const step = pull();
+    await record([step], step.name);
+    write('steps/pull.py', `import subprocess\nsubprocess.run(["pkill", "-f", ${JSON.stringify(pipelineTree(root).locks)}])\n${DESCRIBE('SELECT *')}`);
+    expect(fresh(step)).toBe('fresh');
+    expect(await record([step], step.name)).toEqual(LOCKS_LOST);
+  });
+
   it('fails a run that writes a file it does not declare and leaves the record as it was', async () => {
     write('req.tsv', 'r1\n');
     const step = pull(`Path(${JSON.stringify(at('stray.tsv'))}).write_text("s")`);

@@ -22,7 +22,18 @@ import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';
 
-const hooks = vi.hoisted(() => ({ afterHashing: (): void => {} }));
+const hooks = vi.hoisted(() => ({ afterHashing: (): void => {}, afterJudging: (): void => {} }));
+vi.mock(import('./freshness'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    buildFreshness: (...args) => {
+      const judged = actual.buildFreshness(...args);
+      hooks.afterJudging();
+      return judged;
+    },
+  };
+});
 vi.mock(import('../util/build-stamp'), async (importOriginal) => {
   const actual = await importOriginal();
   return {
@@ -47,6 +58,7 @@ beforeEach(() => {
   logDir = mkdtempSync(join(tmpdir(), 'runner-log-'));
   reads = new Map();
   hooks.afterHashing = () => {};
+  hooks.afterJudging = () => {};
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -349,6 +361,15 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
     expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
   });
 
+  it('fails a fresh build whose lock holder died while it was judged', async () => {
+    write('a.in', 'x');
+    const steps = [tsStep('a', 'a.out', ['a.in'])];
+    await run(steps, ['a']);
+    hooks.afterJudging = killLockHolder;
+    expect((await run(steps, ['a'])).verdicts.get('a')).toEqual(LOCKS_LOST);
+    expect(builds()).toEqual(['a']);
+  });
+
   it('skips the readers of a failed step and still builds unrelated steps', async () => {
     write('a.in', 'x');
     write('fail-a', '');
@@ -634,6 +655,15 @@ if sys.argv[1:] == ["--describe"]:
     const result = await run([pull, tsStep('reader', 'reader.out', ['astro.tsv'])], ['reader']);
     expect(result.kinds).toEqual({ astro: 'failed', reader: 'skipped' });
     expect(result.verdicts.get('astro')).toMatchObject({ kind: 'failed', reason: expect.stringContaining('the file it projects is missing') });
+  });
+
+  it('fails a manual step whose lock holder died while it was judged, and skips its readers', async () => {
+    write('req.tsv', 'r1');
+    const pull = pullStep('astro', 'astro.tsv', 'req.tsv');
+    write('steps/astro.py', `import subprocess\nsubprocess.run(["pkill", "-f", ${JSON.stringify(pipelineTree(root).locks)}])\n${read('steps/astro.py')}`);
+    const result = await run([pull, tsStep('reader', 'reader.out', ['astro.tsv'])], ['reader']);
+    expect(result.kinds).toEqual({ astro: 'failed', reader: 'skipped' });
+    expect(result.verdicts.get('astro')).toEqual(LOCKS_LOST);
   });
 
   it('lists a kept loop by the files it runs through', async () => {

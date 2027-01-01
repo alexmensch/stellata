@@ -77,18 +77,11 @@ class Run {
   private async visit(resolved: ResolvedStep): Promise<Verdict> {
     const { step } = resolved;
     const held = await holdStepLocks(this.tree.locks, this.loaded, step.name, isBuild(step), this.options.log);
-    if (!isBuild(step)) {
-      try {
-        return manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
-      } catch (err) {
-        return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
-      } finally {
-        await held.release();
-      }
-    }
     try {
-      const verdict = await this.build(resolved, step, held);
-      return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
+      const verdict = isBuild(step)
+        ? await this.buildVerified(resolved, step, held)
+        : manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
+      return verdict.kind === 'failed' || await held.stillHeld() ? verdict : LOCKS_LOST;
     } catch (err) {
       return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
     } finally {
@@ -96,11 +89,16 @@ class Run {
     }
   }
 
+  private async buildVerified(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
+    const verdict = await this.build(resolved, step, held);
+    return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
+  }
+
   private async build(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
     const { tree } = this;
     const stampFile = tree.buildStamp(step.name);
     const judged = buildFreshness(step, resolved, tree);
-    if (judged.freshness.kind === 'fresh' && !this.forced(step.name)) return await held.stillHeld() ? judged.freshness : LOCKS_LOST;
+    if (judged.freshness.kind === 'fresh' && !this.forced(step.name)) return judged.freshness;
     const capped = step.heap === 'ci-budget';
     if (capped) {
       const runtime = heapRuntimeVerdict(nodeRuntime());

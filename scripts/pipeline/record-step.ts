@@ -14,7 +14,7 @@ import {
 } from './freshness';
 import type { Rerun } from './record-args-pure';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks, LOCKS_LOST } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runRecorded, runTs, type RunRecord } from './processes';
 import {
@@ -112,6 +112,7 @@ interface HeldStep {
   readonly tree: PipelineTree;
   /** Described under the locks: the answer before them only names the files to lock. */
   readonly described: Description | null;
+  readonly stillHeld: HeldLocks['stillHeld'];
   /** Writes the step's record, unless the locks died with their holder. */
   readonly land: (record: ManualRecord) => Promise<{ readonly kind: 'landed' } | { readonly kind: 'failed'; readonly reason: string }>;
 }
@@ -132,6 +133,7 @@ async function withHeldStep<T>(
       resolved: { ...resolved, step },
       tree,
       described: manualDescription(step, tree),
+      stillHeld: held.stillHeld,
       land: async (record) => {
         if (!await held.stillHeld()) return LOCKS_LOST;
         writeManualRecord(tree.manualStamp(step.name), record);
@@ -166,12 +168,12 @@ export async function owePull(loaded: LoadedTable, options: Pick<RecordOptions, 
 }
 
 export async function recordStep(loaded: LoadedTable, options: RecordOptions): Promise<RecordOutcome> {
-  return withHeldStep(loaded, options, async ({ resolved, tree, described, land }): Promise<RecordOutcome> => {
+  return withHeldStep(loaded, options, async ({ resolved, tree, described, stillHeld, land }): Promise<RecordOutcome> => {
     const { step } = resolved;
     const partial = options.args.length > 0;
     if (!partial && options.rerun === 'stale') {
       const freshness = manualFreshness(step, resolved.outputs, tree, described);
-      if (freshness.kind === 'fresh') return { kind: 'fresh' };
+      if (freshness.kind === 'fresh') return await stillHeld() ? { kind: 'fresh' } : LOCKS_LOST;
       const settled = freshness.kind === 'stale' && freshness.changed.every((c) => c.kind === 'not-owed')
         ? readManualRecord(step, tree.manualStamp(step.name)) : null;
       if (settled?.kind === 'read' && settled.record.kind === 'pull') {
