@@ -176,7 +176,7 @@ AT-HYG cell matches this table's unpropagated mean position to 8 decimal
 places, so it lacked the 6.5″ the star moves from J2000 to J2016.
 
 At 408 mas/yr it tells the two epochs of [Which position to propagate
-from](#which-position-to-propagate-from) apart: it lands 0.113″ from Gaia's own place on the J2000 epoch
+from](#which-position-to-propagate-from) apart: it lands 0.116″ from Gaia's own place on the J2000 epoch
 and 3.7″ away on the observation epochs. Gaia's 5p solution places the star in
 the catalogue, so its row in `scripts/catalog/validate/sky-position-corpus.tsv`
 checks the Gaia tier.
