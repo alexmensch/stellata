@@ -11,7 +11,7 @@ import { stampedInputMap } from '../util/step-input-hashes';
 import { rerunCommand } from '../util/step-command-pure';
 import { buildFreshness, describeChange, manualDescription, manualFreshness, stampedOutputs, type Change } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runTs } from './processes';
 import {
@@ -87,8 +87,7 @@ class Run {
       }
     }
     try {
-      const verdict = await this.build(resolved, step);
-      if (held.died()) return { kind: 'failed', reason: 'its lock holder died while it ran' };
+      const verdict = await this.build(resolved, step, held);
       return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
     } catch (err) {
       return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
@@ -97,11 +96,11 @@ class Run {
     }
   }
 
-  private async build(resolved: ResolvedStep, step: BuildStep): Promise<Verdict> {
+  private async build(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
     const { tree } = this;
     const stampFile = tree.buildStamp(step.name);
     const judged = buildFreshness(step, resolved, tree);
-    if (judged.freshness.kind === 'fresh' && !this.forced(step.name)) return judged.freshness;
+    if (judged.freshness.kind === 'fresh' && !this.forced(step.name)) return await held.stillHeld() ? judged.freshness : LOCKS_LOST;
     const capped = step.heap === 'ci-budget';
     if (capped) {
       const runtime = heapRuntimeVerdict(nodeRuntime());
@@ -115,6 +114,7 @@ class Run {
     const { inputs } = judged;
     const code = await runTs(tree, step.name, tree.abs(step.entry), [], inputs, capped ? heapCappedEnv(env, HEAP_BUDGET_MIB) : env);
     if (code !== 0) return { kind: 'failed', reason: `exited ${code}${capped ? HEAP_CAP_NOTE : ''}` };
+    if (!await held.stillHeld()) return LOCKS_LOST;
     return this.land(stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
   }
 

@@ -2,6 +2,7 @@
 
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
+import { createInterface } from 'node:readline';
 
 import { stepFileName } from '../util/stamp-path-pure';
 import { REPO_ROOT } from '../util/paths';
@@ -25,10 +26,13 @@ export function lockSpecs({ step, exclusive, shared }: StepLocks): string[] {
   return names.map((n) => `${exclusive && n === step ? 'ex' : 'sh'}:${stepFileName(n)}`);
 }
 
+export const LOCKS_LOST = { kind: 'failed', reason: 'its lock holder died while it ran' } as const;
+
 export interface HeldLocks {
   readonly pid: number;
-  /** True once the holder exited before `release`: the kernel dropped its locks. */
-  readonly died: () => boolean;
+  /** Asks the holder, whose answer proves every lock held since it was taken.
+   *  Node learns of an exit late, so an exit event not yet seen proves nothing. */
+  readonly stillHeld: () => Promise<boolean>;
   readonly release: () => Promise<void>;
 }
 
@@ -36,28 +40,22 @@ export async function holdLocks(lockDir: string, locks: StepLocks, onWait: () =>
   const child = spawn('python3', [HOLDER, lockDir, ...lockSpecs(locks)], { stdio: ['pipe', 'pipe', 'inherit'] });
   child.stdin.on('error', () => {});
   const exited = new Promise<void>((done) => { child.once('exit', () => done()); });
+  const failedToStart = new Promise<never>((_, fail) => { child.once('error', fail); });
+  const answers = createInterface({ input: child.stdout })[Symbol.asyncIterator]();
+  const answered = async (): Promise<boolean> => !(await answers.next()).done;
   const notice = setTimeout(onWait, WAIT_NOTICE_MS);
   try {
-    await new Promise<void>((done, fail) => {
-      let out = '';
-      child.stdout.on('data', (chunk: Buffer) => {
-        out += chunk.toString();
-        if (out.includes('locked\n')) done();
-      });
-      void exited.then(() => fail(new Error(`lock holder for ${locks.step} exited before locking`)));
-      child.once('error', fail);
-    });
+    if (!await Promise.race([answered(), failedToStart])) throw new Error(`lock holder for ${locks.step} exited before locking`);
   } finally {
     clearTimeout(notice);
   }
-  let releasing = false;
-  let diedEarly = false;
-  void exited.then(() => { if (!releasing) diedEarly = true; });
   return {
     pid: child.pid!,
-    died: () => diedEarly,
+    stillHeld: () => {
+      child.stdin.write('held?\n');
+      return answered();
+    },
     release: async () => {
-      releasing = true;
       child.stdin.end();
       await exited;
     },

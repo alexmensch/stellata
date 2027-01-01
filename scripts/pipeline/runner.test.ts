@@ -311,6 +311,20 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
     expect(read('a.out')).toBe('a(x)1');
   });
 
+  it('fails a build whose lock holder died, and leaves no stamp to read as fresh', async () => {
+    write('a.in', 'x');
+    const step = tsStep('a', 'a.out', ['a.in']);
+    const source = read('steps/a.ts');
+    write('steps/a.ts', `import { execFileSync } from 'node:child_process';\n${source.replace(/\}\n$/, `  execFileSync('pkill', ['-f', ${JSON.stringify(pipelineTree(root).locks)}]);\n}\n`)}`);
+    const { verdicts, status } = await run([step], ['a']);
+    expect(read('a.out')).toBe('a(x)');
+    expect(verdicts.get('a')).toEqual({ kind: 'failed', reason: 'its lock holder died while it ran' });
+    expect(status).toBe(1);
+    expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
+    write('steps/a.ts', source);
+    expect((await run([step], ['a'])).kinds).toEqual({ a: 'built' });
+  });
+
   it('skips the readers of a failed step and still builds unrelated steps', async () => {
     write('a.in', 'x');
     write('fail-a', '');
