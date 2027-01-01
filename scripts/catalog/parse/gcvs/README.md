@@ -66,8 +66,8 @@ light as they turn, with no eclipse); the pulsator families →
 `VAR_TYPE_PULSATING` or the family's own code; everything else →
 `VAR_TYPE_OTHER`.
 
-**A composite type carries one period, and it is its first component's.**
-Measured on the shipped stars that are both (2027-01-01): where the pair is
+**Where a type names both a pulsator and a close pair, its one period is the
+first one's.** Measured on the shipped stars (2027-01-01): where the pair is
 listed first (`EA+DSCTC`, 23 stars) the period fits an orbit; where the
 pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
 orbits of 5.95 and 1,053 d. So a pulsator listed first decides the class, and
