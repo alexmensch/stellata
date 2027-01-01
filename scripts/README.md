@@ -228,9 +228,8 @@ A stopped run exits only once every process its build started is gone
 (`stop_group`, `run-queue.sh`): TERM each second to the build's process group
 and every group below it, then KILL after 30 s (`STOP_WAIT_S`). `heavy.sh` and
 pnpm each give their command a group of its own, so the build's first group is
-never the whole of it. A run still queued in `heavy.sh` frees its ticket. A
-stop that lands in the instant the build starts can be held by bash until the
-build ends; the newer run waits for that too.
+never the whole of it. A run still queued in `heavy.sh` frees its ticket.
+TERM is resent because a process forked an instant before can drop the first.
 `scripts/build-seed.test.ts` pins the single build, the stop and the KILL. The superseded run exits 0 with
 `superseded by a newer build:seed`; any other exit is the build's own status.
 Nothing is forced — the step that was interrupted has no stamp and reruns,
