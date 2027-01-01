@@ -32,7 +32,7 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
     const sourceId = sky.derives?.[tyc || gl] ?? null;
     const reached = sourceId ?? sky.refused?.[gl];
     return { derived: {
-      sourceId, ranked: reached === undefined ? [] : [{ sourceId: reached }], rejected: sourceId === null && reached !== undefined ? [{ sourceId: reached }] : [],
+      sourceId, ranked: reached === undefined ? [] : [{ sourceId: reached }],
     } };
   }) as unknown as RowDeriver;
   const cns5 = sky.cns5 ?? [];
@@ -82,8 +82,8 @@ describe('v70aCohort', () => {
     expect(cohort(rows, { derives: { 'GJ 3001': 'crossed', '1-1-1': 'other' } }).gls).toEqual(['GJ 3001']);
   });
 
-  it('takes no place from the object of a source the gates refused', () => {
-    expect(cohort([star('NN 3001')], { refused: { 'GJ 3001': 's' }, objects: { s: object({ hip: 10 }) } }).gls).toEqual(['GJ 3001']);
+  it('takes the place SIMBAD names on a source the gates refuse: GJ 3450B is HIP 36642', () => {
+    expect(cohort([star('NN 3001')], { refused: { 'GJ 3001': 's' }, objects: { s: object({ hip: 10 }) } }).listed).toEqual([['NN 3001', 'star_on_record', 'HIP 10']]);
   });
 
   it('leaves the later components of a number a place carries to that place, and judges an earlier one', () => {

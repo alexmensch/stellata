@@ -82,8 +82,9 @@ V/70A's rows, by number and then component, in this order:
 1. A place carries the number: the row is that place's **component**, unless it
    is an earlier component than the place's own (Gl 333.2 A, whose B is a place).
 2. The HD it prints, SIMBAD's object for it, CNS5's `hip` or a place binding its
-   Gaia source makes it a place. An
-   object reached only through a source the binding gates refuse does not count.
+   Gaia source makes it a place. A
+   source the binding gates refuse still says whose number it is: GJ 3450 B is
+   HIP 36642, whose own record the same gate leaves unbound.
 3. A Gaia source an earlier row took, or none beside an earlier row's: that
    star's component.
 4. Something held names its star — a Gaia source the
