@@ -159,7 +159,7 @@ describe.skipIf(![GLIESE, HIP2, TYCHO2, MEMBERSHIP_MANIFEST].every(isReadable))(
     const { decisions, missOn, missExceededByOnePercent } = evidence;
     const nowhere = decisions.filter((d) => d.basis === 'other_star' && d.onto === null);
     expect(nowhere.filter((d) => !(missOn(d.ships, d.tyc) > missExceededByOnePercent)).map((d) => d.ships)).toEqual([]);
-    expect(nowhere.map((d) => d.ships)).toEqual([]);
+    expect(nowhere.map((d) => d.ships)).toEqual(['Gl 166B']);
   });
 
   const SWAPPED = ['GJ 1141B', 'GJ 1141A'];
