@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # `pnpm run worktree:include` then `pnpm run build:data` through heavy.sh's gate, first stopping every older build:seed in this checkout.
 set -euo pipefail
-# Job control puts the build in its own process group, so one signal stops all of it.
+# Job control gives the build its own process group, which stop_group needs to signal it without signalling this script.
 set -m
 
 cd "$(dirname "$0")/.."

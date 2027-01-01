@@ -112,7 +112,7 @@ while :; do
 done
 
 echo "heavy: running $*" >&2
-# Job control gives the command its own process group, so stop_group reaches every descendant.
+# Job control gives the command its own process group, which stop_group needs to signal it without signalling this script.
 set -m
 "$@" &
 status=0
