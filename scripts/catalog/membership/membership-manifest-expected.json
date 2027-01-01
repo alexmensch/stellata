@@ -168,25 +168,7 @@
       "membership.seed.hd.undecided-shown": 7,
       "membership.seed.hd.undecided-refused": 3,
       "membership.seed.hd.withheld": 13,
-      "membership.seed.hd.of-hip": 384,
-      "membership.spine-diff.tyc.added": 0,
-      "membership.spine-diff.tyc.removed": 0,
-      "membership.spine-diff.tyc.replaced": 304,
-      "membership.spine-diff.hip.added": 1,
-      "membership.spine-diff.hip.removed": 5,
-      "membership.spine-diff.hip.replaced": 0,
-      "membership.spine-diff.hd.added": 157,
-      "membership.spine-diff.hd.removed": 10,
-      "membership.spine-diff.hd.replaced": 45,
-      "membership.spine-diff.hr.added": 5,
-      "membership.spine-diff.hr.removed": 0,
-      "membership.spine-diff.hr.replaced": 29,
-      "membership.spine-diff.gl.added": 248,
-      "membership.spine-diff.gl.removed": 18,
-      "membership.spine-diff.gl.replaced": 88,
-      "membership.spine-diff.flam.added": 141,
-      "membership.spine-diff.flam.removed": 1,
-      "membership.spine-diff.flam.replaced": 1
+      "membership.seed.hd.of-hip": 384
     },
     "membership-derived": {
       "labelNoOverlayEntry": 14916,
@@ -201,7 +183,23 @@
       "sharedDesignations": 67,
       "rowsWithHdAlt": 102,
       "rowsWithHrAlt": 0,
-      "flamsteedRefusals": 117
+      "flamsteedRefusals": 117,
+      "release.added": 0,
+      "release.dropped": 0,
+      "release.column-added": 0,
+      "release.column-dropped": 0,
+      "release.cell.tyc": 0,
+      "release.cell.hip": 0,
+      "release.cell.hd": 0,
+      "release.cell.hd_alt": 0,
+      "release.cell.hr": 0,
+      "release.cell.hr_alt": 0,
+      "release.cell.gl": 0,
+      "release.cell.flam": 0,
+      "release.cell.gaia_source_id": 0,
+      "release.cell.binding": 0,
+      "release.cell.routes": 0,
+      "release.cell.term": 0
     }
   }
 }

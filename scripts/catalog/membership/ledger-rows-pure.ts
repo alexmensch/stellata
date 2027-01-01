@@ -54,25 +54,6 @@ export type BindingReviewRow = Record<Exclude<(typeof BINDING_REVIEW_COLUMNS)[nu
   verdict: BindingReviewVerdict;
 };
 
-/** The label cells the shipped records are compared with the spine's on, and how each can differ. see spine-comparison/README.md */
-export const SPINE_DIFF_CELLS = ['hip', 'hd', 'hr', 'gl', 'flam'] as const;
-export type SpineDiffCell = (typeof SPINE_DIFF_CELLS)[number];
-export const SPINE_DIFF_CHANGES = ['added', 'removed', 'replaced'] as const;
-export type SpineDiffChange = (typeof SPINE_DIFF_CHANGES)[number];
-export interface SpineDiff {
-  readonly cell: SpineDiffCell | 'tyc';
-  readonly change: SpineDiffChange;
-  /** Empty where the side has no value. */
-  readonly spine: string;
-  readonly ships: string;
-}
-
-export const MERGE_DIVERGENCE_COLUMNS = [...RECORD_KEY_COLUMNS, 'cell', 'change', 'spine', 'ships'] as const;
-/** see spine-comparison/README.md */
-export interface MergeDivergenceRow extends RecordIdentifiers, Omit<SpineDiff, 'cell'> {
-  cell: SpineDiffCell;
-}
-
 /** Why a HIP two Tycho-2 entries carry sits on neither. */
 export const PAIR_REVIEW_REASONS = [
   'unwitnessed', 'no_entry_matches', 'several_match', 'gate_refused',

@@ -29,9 +29,9 @@ import {
 import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding-review-dispositions-pure';
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
 import { GL_RUNGS, HD_SEED_REASONS, type GlRung, type SeededHd } from './seeding/seed-records-pure';
-import { RETIRED_MERGE_CODES } from './retired-merge-codes';
+import { RETIRED_MERGE_CODES, RETIRED_SPINE_DIFF_CODES } from './retired-merge-codes';
 import {
-  SPINE_DIFF_CELLS, SPINE_DIFF_CHANGES, type MergeDivergenceRow, type PairReviewReason, type PairReviewRow, type SpineDiff, type SpineDiffCell, type SpineDiffChange,
+  type PairReviewReason, type PairReviewRow,
 } from './ledger-rows-pure';
 import { MEMBERSHIP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { milliCell } from '../../util/tsv/artifact-pure';
@@ -400,19 +400,6 @@ const SEED_CODES = {
   ])) as unknown as Record<`seed.hd.${SeededHd['why']}`, CodeDeclaration<typeof LIVE>>,
 };
 
-const spineDiffBranch = (c: SpineDiffCell | 'tyc', change: SpineDiffChange): `spine-diff.${SpineDiffCell | 'tyc'}.${SpineDiffChange}` => `spine-diff.${c}.${change}`;
-const SPINE_DIFF_DESCRIPTIONS = {
-  added: 'the record ships a value the inherited spine\'s row left empty',
-  removed: 'the record ships no value where the inherited spine\'s row printed one',
-  replaced: 'the record answers to another value than the inherited spine\'s row printed',
-} as const satisfies Record<SpineDiffChange, string>;
-const SPINE_DIFF_BRANCHES = (['tyc', ...SPINE_DIFF_CELLS] as const).flatMap((cell) => SPINE_DIFF_CHANGES.map((change) => ({ cell, change, branch: spineDiffBranch(cell, change) })));
-const SPINE_DIFF_PARAMS = { spine: textParam(), ships: textParam() } as const;
-/** Written after the records are decided: spine-comparison/README.md. */
-const SPINE_DIFF_CODES = Object.fromEntries(SPINE_DIFF_BRANCHES.map(({ cell, change, branch }) => [
-  branch, withParams(outcomeCode('2026-12-31', `Compared once the records were decided, on ${cell}: ${SPINE_DIFF_DESCRIPTIONS[change]}.`), SPINE_DIFF_PARAMS),
-])) as unknown as Record<(typeof SPINE_DIFF_BRANCHES)[number]['branch'], CodeDeclaration<typeof LIVE>>;
-
 function ledCodes<P extends string, O extends string, S extends BindingSource>(
   prefix: P, added: Readonly<Record<O, Readonly<Record<S, IsoDate>>>>, descriptions: Readonly<Record<O, string>>, leads: readonly S[],
 ): Record<`${P}.${O}.${S}`, CodeDeclaration<typeof LIVE>> {
@@ -555,7 +542,7 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.', 'none', retired('2026-12-31')),
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.', 'none', retired('2026-12-31')),
   ...SEED_CODES,
-  ...SPINE_DIFF_CODES,
+  ...RETIRED_SPINE_DIFF_CODES,
   ...RETIRED_MERGE_CODES,
 });
 
@@ -669,7 +656,6 @@ export type MembershipOutcome =
   | { readonly kind: 'seed-hip-queued'; readonly reason: PairReviewReason; readonly entries: readonly string[]; readonly evidence: string }
   | ({ readonly kind: 'seed-hd' } & SeededHd)
   | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
-  | { readonly kind: 'spine-diff'; readonly diff: SpineDiff }
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
   | ({ readonly kind: 'flamsteed' } & SourcedFlamsteed);
 
@@ -715,7 +701,6 @@ type ParamsOf<B extends Branch> =
   : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
   : B extends `seed.gl.${GlRung}` ? { gl: string }
   : B extends `seed.hd.${SeededHd['why']}` ? { hd: string; holder: string }
-  : B extends `spine-diff.${string}` ? { spine: string; ships: string }
   : B extends LabelBranch ? Pick<LabelFlip, 'label' | 'spine' | 'overlay' | 'applied'>
   : Record<string, never>;
 
@@ -825,7 +810,6 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
     case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
     case 'seed-gl': return row(key, glSeedBranch(o.by), { gl: o.gl });
-    case 'spine-diff': return row(key, spineDiffBranch(o.diff.cell, o.diff.change), { spine: o.diff.spine, ships: o.diff.ships });
     default: {
       const unmapped: never = o;
       throw new Error(`membership outcome with no row mapping: ${JSON.stringify(unmapped)}`);
@@ -845,7 +829,6 @@ export interface MembershipLedgers {
   ledger: AdditionLedgerRow[];
   bindingReview: BindingReviewRow[];
   flips: LabelFlip[];
-  mergeDivergence: MergeDivergenceRow[];
   pairReview: PairReviewRow[];
 }
 
@@ -874,11 +857,9 @@ export function membershipLedgers(
   };
   const tuple = (id: IdentityRow) => recordIdentifiersOf(id);
 
-  const diffs = new Map<string, { cell: SpineDiffCell; change: SpineDiffChange; branch: (typeof SPINE_DIFF_BRANCHES)[number]['branch'] }>(SPINE_DIFF_BRANCHES.flatMap(({ cell, change, branch }) => (
-    cell === 'tyc' ? [] : [[MEMBERSHIP_CODES.code(branch), { cell, change, branch }] as const])));
   const pairReviews = invert(PAIR_REVIEW_BRANCHES);
   const out: MembershipLedgers = {
-    ledger: [], bindingReview: [], flips: [], mergeDivergence: [], pairReview: [],
+    ledger: [], bindingReview: [], flips: [], pairReview: [],
   };
   const review = new Map<string, BindingReviewRow>();
   const reviewRow = (verdict: BindingReviewVerdict, cells: BindingReviewCells): BindingReviewRow => (
@@ -889,14 +870,10 @@ export function membershipLedgers(
     const flip = flipBranches.get(r.code);
     const queue = queued.get(r.code);
     const disposal = disposed.get(r.code);
-    const diff = diffs.get(r.code);
     const pairReview = pairReviews.get(r.code);
     if (pairReview !== undefined) {
       const { entries } = paramsAs(r, pairReview[1]);
       out.pairReview.push({ ...tuple(of(r.key)), entries: entries.split('|'), reason: pairReview[0] });
-    } else if (diff !== undefined) {
-      const { spine, ships } = paramsAs(r, diff.branch);
-      out.mergeDivergence.push({ ...tuple(of(r.key)), cell: diff.cell, change: diff.change, spine, ships });
     } else if (addition !== undefined) out.ledger.push({ ...tuple(of(r.key)), reason: addition });
     else if (r.code === MEMBERSHIP_CODES.code('component')) {
       const { designation } = paramsAs(r, 'component');

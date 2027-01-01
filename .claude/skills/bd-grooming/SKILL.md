@@ -191,6 +191,5 @@ Run the full `pnpm test` before pushing — the README-size pins move when docs
 move. Verify with `bd memories` and `bd ready` afterwards:
 both should be meaningfully shorter and reflect actual scope.
 
-Memory writes persist to local Dolt immediately but reach the remote via
-`bd dolt push`, which the pre-push git hook runs. A grooming pass that only
-touches memories, with no `git push` after it, needs that command by hand.
+Memory writes persist to local Dolt immediately and reach the remote with the
+next landing's `build:seed`.

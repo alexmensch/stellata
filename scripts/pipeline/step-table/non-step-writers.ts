@@ -14,6 +14,7 @@ export const NON_STEP_WRITERS: Readonly<Record<string, NonStepWriter>> = {
   'build:lut': { kind: 'on-demand', outputs: [{ module: 'scripts/colour/blackbody-lut-outputs.ts', name: 'LUT_OUTPUTS' }] },
   'build:naming-parity': { kind: 'on-demand', outputs: [{ module: 'scripts/catalog/naming/naming-parity-outputs.ts', name: 'NAMING_PARITY_OUTPUTS' }] },
   'build:vaidman-table': { kind: 'on-demand', outputs: [{ module: 'scripts/distance-validation/vaidman-outputs.ts', name: 'VAIDMAN_OUTPUTS' }] },
+  'advance:release-baseline': { kind: 'on-demand', outputs: [{ module: 'scripts/catalog/membership/release-baseline/release-manifest-outputs.ts', name: 'RELEASE_MANIFEST_OUTPUTS' }] },
   'build:client': { kind: 'vite' },
   'build:site': { kind: 'vite' },
   'build:seed': { kind: 'seed' },
