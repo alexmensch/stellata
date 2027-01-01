@@ -222,7 +222,7 @@ is a pass either way and only one of the causes is fixable:
 | `gateSkippedNullGMag` | <!-- count:classic-id-overlay/gateSkippedNullGMag -->112<!-- /count --> | rows Gaia has, with `phot_g_mean_mag` null. Silently accepted too, and no request can supply it — the residual the gate's reach does not cover. |
 
 `gateableVia` partitions the rows the gate could weigh by which tier supplied
-their V — **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count --> · tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count --> · gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,053<!-- /count -->** — and
+their V — **printed_hip <!-- count:classic-id-overlay/gateableVia.printed_hip -->99,799<!-- /count --> · tycho2 <!-- count:classic-id-overlay/gateableVia.tycho2 -->254,135<!-- /count --> · gliese <!-- count:classic-id-overlay/gateableVia.gliese -->1,052<!-- /count -->** — and
 `gateSkippedNoPrintedV` is what is left: **<!-- count:classic-id-overlay/gateSkippedNoPrintedV -->2,737<!-- /count -->** rows no printed tier reaches
 at all, whether or not the sibling arm then refused them, so the partition
 always sums to the rows weighed. None of them carries a HIP, so that arm has
@@ -312,8 +312,7 @@ two stars' distances, and each removing one row of
 `applyCrossIndexCorrections` hard-fails on a correction that would do nothing
 (the `hd` states no designation) or would orphan one (`belongs_to` does not
 state the identical cells), because a curated file that silently does nothing
-is worse than none — the same discipline [Correcting a merge decision](../membership/spine-corrections/README.md#correcting-a-merge-decision)
-states for spine corrections.
+is worse than none.
 
 **A mechanical discriminator was measured and NOT adopted.** Of the 185 groups,
 41 have exactly one member V/50 carries an HR for, and on every one of those 41

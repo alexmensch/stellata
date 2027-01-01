@@ -11,6 +11,7 @@ import { compareCountSnapshot } from '../../util/counts/compare-counts-pure';
 import { GAIA_ASTROMETRY } from '../sources/gaia-astrometry-source';
 import { MAGNITUDE_PULL } from '../membership/magnitude-term/magnitude-pull-source';
 import { SIMBAD_VALUES } from '../simbad/simbad-values-source';
+import { ASTROMETRY_REQUEST } from '../../refresh/gaia-request/astrometry-request-source';
 import { REPO_ROOT, isLfsPointer } from '../../util/paths';
 import { isReadable, openDeclared, type Declared } from '../../util/sources/source';
 import { readTable } from '../../util/tsv/table-pure';
@@ -96,7 +97,7 @@ describe.skipIf(!available)('committed inherited spine', () => {
 
 // Why both 5p pulls: README.md#six-source_ids-dr3-does-not-publish.
 const staleInputs: readonly Declared[] = [
-  INHERITED_SPINE, GAIA_ASTROMETRY, MAGNITUDE_PULL, SIMBAD_VALUES,
+  INHERITED_SPINE, GAIA_ASTROMETRY, ASTROMETRY_REQUEST, MAGNITUDE_PULL, SIMBAD_VALUES,
 ];
 
 describe.skipIf(!staleInputs.every(isReadable))(
@@ -115,11 +116,14 @@ describe.skipIf(!staleInputs.every(isReadable))(
       reachedOids = new Set(keyColumn(SIMBAD_VALUES, 'simbad_oid'));
     });
 
-    it('enumerates exactly the spine rows the 5p pull cannot key', () => {
+    it('enumerates every spine source_id with no row in either 5p pull, but those neither was asked for', () => {
+      const asked = new Set(ASTROMETRY_REQUEST.read());
+      const queued = new Set(queue.map((r) => r.gaia_source_id));
       const unpublished = INHERITED_SPINE.parse(text!)
         .map((r) => r.gaia_source_id)
         .filter((id) => id !== '' && !published.has(id));
-      expect(new Set(unpublished)).toEqual(new Set(queue.map((r) => r.gaia_source_id)));
+      expect(new Set(unpublished.filter((id) => queued.has(id)))).toEqual(queued);
+      expect(unpublished.filter((id) => !queued.has(id) && asked.has(BigInt(id)))).toEqual([]);
     });
 
     it('reaches every one of them through a widened SIMBAD namespace', () => {

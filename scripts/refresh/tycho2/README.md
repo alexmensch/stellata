@@ -10,12 +10,12 @@ What the tables are for and which position a consumer propagates from:
 ## Files
 
 - `tycho2-pure.ts` — the request set, the TYC1 bands, both tables' columns,
-  formats and spot rows, the kept-share band, the cover gate and
-  `tycho2Pull`.
+  formats and spot rows, the kept-share band and `tycho2Pull`.
 - `tyc-request.ts` — the TYC request read off the manifest
   (`MEMBERSHIP_MANIFEST`) and IV/25 (`TYC2_HD`), both named in the record's
-  `requestFrom` with IV/25's HD corrections, which move no TYC, so an HD-only
-  correction leaves both pulls fresh (`tyc-request.test.ts`): `readTycho2Inputs`, with the manifest's HIPs, which this pull
+  `requestFrom` with IV/25's HD corrections: one that changes only an HD leaves
+  both pulls fresh, one that moves an HD to another entry can move a TYC
+  (`tyc-request.test.ts`): `readTycho2Inputs`, with the manifest's HIPs, which this pull
   reads; `readTycRequest`, with every Tycho-2 pair's entries, which
   `refresh:simbad-tyc-hd` asks.
 - `refresh-tycho2.ts` — the entry. `tycho2-outputs.ts`, its `declareOutputs`.
@@ -73,7 +73,7 @@ re-run costs no network.
   matching HIPs fails the pull rather than sliding inside a share band: main
   TYC 102-835-2 (HIP 23752, whose record sits on 102-835-1), supplement TYC
   9088-1001-2 (HIP 95517).
-- **The cover gate** (`membershipCover`): every manifest TYC reaches a row of
+- **The cover gate** (`tycho2Cover`, `../../catalog/tycho2-cover-pure.ts`): every manifest TYC reaches a row of
   either table, or is a `TYC3>1` component whose pair's `TYC3=1` entry was
   reached, Tycho-2 having merged it into the pair. Anything else fails the
   emission as a membership event to adjudicate.

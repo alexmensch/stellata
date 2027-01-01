@@ -12,19 +12,16 @@ contract is [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia).
 scripts/catalog/classic-ids/label-merge/
   label-merge-pure.ts (+ test)    The merge itself: the per-identifier rule,
                                   the collision guard, the close-pair rule,
-                                  the curated overrides,
-                                  the designation delta, and
-                                  the unnetted removals the parity ledger's
-                                  canonical-key audit reads. Pure.
+                                  and the curated overrides. Pure.
   label-flips-tsv.ts              LABEL_FLIPS, the review queue's codec.
   classic-id-overrides-source.ts  CLASSIC_ID_OVERRIDES, the curated
                                   overrides, declared (../../../util/sources/).
 ```
 
 `mergeClassicIdLabels` (`label-merge-pure.ts`) runs in **one place**, and one
-producer is what makes `label_flips.tsv` describe the labels it ships; the
-derived-only fills, moves and GJ renumberings after it are lineage rows
-([Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)).
+producer is what makes `label_flips.tsv` describe the labels it changes. It
+starts from the seeded cells ([Seeding](../../membership/seeding/README.md)), so
+the ledger's `spine` column is the value the record was seeded with.
 
 **The key is the DERIVED binding** ([The four sources, in precedence order](../../membership/binding/README.md#the-four-sources-in-precedence-order)).
 Keyed on the frozen cell a label
@@ -184,12 +181,11 @@ Scored against the POST-merge assignment, on the designation a value would key
 neither value gaining an owner. A fixpoint, not one pass: withholding one
 proposal can re-expose a value its partner had proposed to vacate.
 
-**A HIP a pair disposition gives to an addition counts as held**
-(`hipsHeldElsewhere`), though no spine record carries it yet: admission hands
-it to the addition after this merge runs
-([Disposing a queued pair](../../membership/merge-derivation/pair-rule/README.md#disposing-a-queued-pair)).
-Without it the overlay re-adds the HIP to the record the disposition took it
-off — 36 Oph A, whose source's CNS5 row names HIP 84405.
+**A HIP on a record outside the merge counts as held** (`hipsHeldElsewhere`):
+admission hands it to its addition after this merge runs
+([Which seed a line takes](../../membership/seeding/README.md#which-seed-a-line-takes)).
+Without it the overlay re-adds the HIP to the pair's other star: 36 Oph A, whose
+source's CNS5 row names HIP 84405.
 
 ## The close-pair rule
 
@@ -215,7 +211,7 @@ about the HD each record would ship, the overlay's proposal included, and on a
   sibling's HD 253820 and the rule keeps η Gem's 42995. The row records the
   decision and moves no designation.
 - **A record that would ship no HD is not asked**; that cell is
-  [Settling a derived-only cell](../../membership/merge-derivation/README.md#settling-a-derived-only-cell)'s.
+  [the seed's](../../membership/seeding/README.md#the-hd-of-a-seed).
 - **Witnesses that share several HDs move nothing** (`ambiguous`): the record
   keeps its HD, and the test below pins that none is in that state.
 - **A curated `hd` row outranks it**: an empty value is a hold.
@@ -229,11 +225,11 @@ V/50, and pins the move held.
 `data/classic-ids/classic_id_overrides.tsv` pins one record's one identifier —
 an explicit value, or empty for "keep the spine's". It is for the case
 [§ 4](/docs/catalog-driver.md#4-how-hd-reaches-gaia) names: review finding the CDS join wrong. It holds
-**2 rows**, in two shapes. The count is the `membership.label.override-spine.*`
-and `membership.label.override-value.*` codes summed in
+**1 row**. The count is the `membership.label.override-spine.*` and
+`membership.label.override-value.*` codes summed in
 `../../membership/membership-manifest-expected.json`.
 
-**One is a hold on the close-pair rule** (HIP 41861): an empty `hd` keeps the
+**It is a hold on the close-pair rule** (HIP 41861): an empty `hd` keeps the
 spine's HD, and the HR with it. Its HR 3386 is the pair's in V/50
 ([Hoffleit 1991](/data/papers/index.md#hoffleit1991); the file states the
 evidence), and a blend's number stays on the brighter star
@@ -241,17 +237,8 @@ evidence), and a blend's number stays on the brighter star
 so it cannot follow the HD. The test pinning the hold fails one the rule would
 no longer move.
 
-**One is a malformed spine spelling the overlay cannot reach.** AT-HYG
-transcribed V/70A's `comp` null marker `-` into HIP 102970's cell, reading
-`GJ 1255-`; the overlay asserts no GJ for its source, so the backstop would
-keep that spelling. The row pins `GJ 1255`, the V/70A row whose HD is the
-record's own. `../../membership/membership-manifest-gate.test.ts` asserts no
-manifest `gl` cell ends in punctuation, so a second such cell fails there
-rather than shipping.
-
-A CNS5 renumbering the overlay cannot key, its row carrying the record's HIP and
-no Gaia source, is no override: the merge derivation applies it after the merge
-([The GJ of a HIP](../../membership/merge-derivation/README.md#the-gj-of-a-hip)).
+`../../membership/membership-manifest-gate.test.ts` asserts no manifest `gl` cell
+ends in punctuation.
 
 An override is applied before the collision guard and before the extras
 partition, so a curated value neither suppresses nor aliases: it is what the

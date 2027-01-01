@@ -17,15 +17,12 @@ import {
   LABEL_DISPOSITIONS,
   LABEL_FIELD_SPECS,
   LABEL_FIELDS,
-  labelFlipDesignationDelta,
   mergeClassicIdLabels,
   parseLabelOverridesTsv,
-  spineDesignationsRemovedBy,
   withAliasValues,
   type ClosePairRule,
   type LabelDisposition,
   type LabelField,
-  type LabelFlip,
   type LabelMergeRecord,
 } from './label-merge-pure';
 import {
@@ -319,18 +316,6 @@ describe('mergeClassicIdLabels', () => {
 
   // An alias adds a designation without displacing the spine's, which is the
   // one place the delta's two questions part company.
-  it('an aliased extra adds a designation and removes none', () => {
-    const records = [record({ hd: 172167 })];
-    const { flips } = merge(
-      records, new Map([[SRC_A, entry({ hd: [172167, 172168] })]]),
-    );
-    expect([...labelFlipDesignationDelta(flips)]).toEqual([['hd:172168', 1]]);
-    expect(spineDesignationsRemovedBy(flips)).toEqual([]);
-  });
-
-  // The p Eridani / Gl 277A shape: HIP 7751 already keys record A off the
-  // spine, so attaching it to B would make it ambiguous and cost BOTH records
-  // their SID key (/docs/sid.md#41-same-as-equivalence-graph).
   it('withholds an addition that would make another record\'s key ambiguous', () => {
     const records = [record({ hip: 7751, hd: 10360 }), record({
       gaiaSourceId: SRC_B, hd: 10361,
@@ -345,7 +330,7 @@ describe('mergeClassicIdLabels', () => {
     expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
   });
 
-  it('withholds a HIP a pair disposition gave to an addition, which no spine record yet carries', () => {
+  it('withholds a HIP of a record outside the merge', () => {
     const records = [record({ hd: 155886 })];
     const overlay = new Map([[SRC_A, entry({ hip: [84405] })]]);
     const { flips, routed } = merge(records, overlay, new Map(), new Set(), new Set([84405]));
@@ -472,8 +457,6 @@ describe('the close-pair rule', () => {
     const { flips } = run(records, new Map([[SRC_A, entry({ hd: [10] })]]), rule(own, [[20, 2]]));
     expect(records[0]).toMatchObject({ hd: 20, hr: 2 });
     expect(flips).toMatchObject([{ field: 'hd', spine: '20', overlay: '10', applied: '20', disposition: 'close-pair' }]);
-    expect(spineDesignationsRemovedBy(flips)).toEqual([]);
-    expect([...labelFlipDesignationDelta(flips)]).toEqual([]);
   });
 
   it('leaves a held record as the spine has it, HR included', () => {
@@ -483,7 +466,7 @@ describe('the close-pair rule', () => {
     expect(flips.map((f) => f.disposition)).toEqual(['override-spine']);
   });
 
-  it('leaves a record that would ship no HD to the derived-only cells', () => {
+  it('leaves a record that would ship no HD to the seeds', () => {
     const records = [record({ tyc: '1-1-1' })];
     expect(run(records, new Map(), rule(own, [])).flips).toEqual([]);
   });
@@ -505,45 +488,6 @@ describe('labelFlipsTsv', () => {
       'gaia_source_id\tlabel\tfield\tspine\toverlay\tapplied\tdisposition',
     );
     expect(lines.map((l) => l.split('\t')[2])).toEqual(['field', 'hd', 'hr']);
-  });
-});
-
-describe('spineDesignationsRemovedBy', () => {
-  function flip(over: Partial<LabelFlip>): LabelFlip {
-    return {
-      sourceId: SRC_A, label: 'record 0', field: 'hr',
-      spine: '5505', overlay: '5506', applied: '5506',
-      disposition: 'overlay-wins', ...over,
-    };
-  }
-
-  it('reports the spine value of every disposition that writes over it', () => {
-    expect(spineDesignationsRemovedBy([
-      flip({}),
-      flip({ field: 'hd', spine: '10360', applied: '10361', disposition: 'override-value' }),
-    ])).toEqual(['hr:5505', 'hd:10360']);
-  });
-
-  it('reports nothing where the record keeps the spine value', () => {
-    expect(spineDesignationsRemovedBy([
-      flip({ applied: '5505', disposition: 'override-spine' }),
-      flip({ applied: '5505', disposition: 'suppressed-collision' }),
-      flip({ applied: '5507', disposition: 'extra-dropped' }),
-      flip({ spine: '', disposition: 'added' }),
-      flip({ field: 'flam', spine: '24', applied: '25' }),
-    ])).toEqual([]);
-  });
-
-  // What separates this from the delta: a designation the merge moves from one
-  // record to another still leaves the first record's same-as class, so a
-  // ledger row keyed on it needs a bridge — the net-zero delta cannot say so.
-  it('reports a designation the delta nets away', () => {
-    const moved = [
-      flip({ spine: '5505', applied: '5506' }),
-      flip({ sourceId: SRC_B, spine: '5506', applied: '5505' }),
-    ];
-    expect(labelFlipDesignationDelta(moved)).toEqual(new Map([['hr:5506', 0], ['hr:5505', 0]]));
-    expect(spineDesignationsRemovedBy(moved)).toEqual(['hr:5505', 'hr:5506']);
   });
 });
 

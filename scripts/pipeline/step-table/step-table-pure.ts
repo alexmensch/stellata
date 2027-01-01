@@ -28,7 +28,7 @@ export interface BuildStep extends StepBase {
 export type ManualKind =
   | {
     readonly kind: 'pull';
-    /** Its readers take a key it never asked as no answer, never as SIMBAD's silence. See ../README.md#an-owed-re-pull. */
+    /** Its readers take a key it never asked as no answer, never as the service's silence, or a build check fails on one. See ../README.md#an-owed-re-pull. */
     readonly owable?: true;
   }
   | { readonly kind: 'bake'; readonly describes: boolean };

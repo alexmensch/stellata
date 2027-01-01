@@ -1,26 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import type { IdentityRow } from '../lineage/identity/identity-pure';
-import { componentsOfBindingLineage, identityLookup, labelRemovalOf, membershipLineageRow, multiplesComponentJoin } from './membership-lineage-pure';
+import { componentsOfBindingLineage, identityLookup, membershipLineageRow, multiplesComponentJoin } from './membership-lineage-pure';
 import { paramsOf, type LineageRow } from '../lineage/lineage-row-pure';
-import type { MergeDivergenceRow } from './ledger-rows-pure';
-
-describe('labelRemovalOf', () => {
-  const ledgerRow = (divergence: MergeDivergenceRow['divergence'], evidence: string): MergeDivergenceRow =>
-    ({ tyc: null, hip: 109980, hd: null, gl: 'GJ 854', gaiaSourceId: null, divergence, cells: 'gl', derived: 'GJ 854', evidence });
-
-  it('reads a move and a renumbering back, and nothing from a fill, a holder or a queued row', () => {
-    expect(labelRemovalOf(ledgerRow('derived_only', 'held; cns5-source; from spine:297388'))).toEqual({ cell: 'gl', value: 'GJ 854' });
-    expect(labelRemovalOf(ledgerRow('renumbered', 'ships Gl 836.9A; cns5-hip'))).toEqual({ cell: 'gl', value: 'Gl 836.9A' });
-    expect(labelRemovalOf(ledgerRow('unlinked', 'tyc+hip | gl; leaves GJ 1017; disposed; onto 8030-1173-1; v70a 506.5"')))
-      .toEqual({ cell: 'gl', value: 'GJ 1017' });
-    expect(labelRemovalOf(ledgerRow('unlinked', 'tyc+hip | gl; v70a-none; v70a 506.5"'))).toBeNull();
-    for (const evidence of ['free; cns5-source', 'held; cns5-source', 'held; close-pair-held', 'free; no-rule']) {
-      expect(labelRemovalOf(ledgerRow('derived_only', evidence))).toBeNull();
-    }
-    expect(labelRemovalOf(ledgerRow('differs', 'held; cns5-source; from spine:1'))).toBeNull();
-  });
-});
 
 const identity = (key: string, hip: string): IdentityRow =>
   ({ key, tyc: '', hip, hd: '', gl: '', gaia_source_id: '', designations: [] });

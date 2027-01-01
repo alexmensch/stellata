@@ -70,7 +70,7 @@ export const MANUAL_STEPS: readonly ManualStep[] = [
     { kind: 'pull' }, 'refresh:iau-wgsn', 'scripts/refresh/iau-wgsn/refresh-iau-wgsn.ts', 'scripts/refresh/iau-wgsn/iau-wgsn-outputs.ts', 'IAU_WGSN_OUTPUTS',
   ),
   tsManual(
-    { kind: 'pull' }, 'refresh:tycho2', 'scripts/refresh/tycho2/refresh-tycho2.ts', 'scripts/refresh/tycho2/tycho2-outputs.ts', 'TYCHO2_OUTPUTS',
+    { kind: 'pull', owable: true }, 'refresh:tycho2', 'scripts/refresh/tycho2/refresh-tycho2.ts', 'scripts/refresh/tycho2/tycho2-outputs.ts', 'TYCHO2_OUTPUTS',
   ),
   tsManual(
     { kind: 'pull' }, 'refresh:wide-binaries', 'scripts/refresh/wide-binaries/refresh-wide-binaries.ts',

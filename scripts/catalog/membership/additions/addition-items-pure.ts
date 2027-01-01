@@ -1,11 +1,11 @@
 // The additions' items and their binding cells. See README.md.
 
 import type { Cns5Row } from '../../classic-ids/classic-ids-parse';
-import type { BindingCells } from '../binding/binding-derivation-pure';
+import { lookupGliese, type GlieseIndex } from '../../gliese-parse-pure';
 import type { SpineRow } from '../../spine/inherited-spine-pure';
+import type { BindingCells } from '../binding/binding-derivation-pure';
 import {
   findAdditions,
-  indexPrimaries,
   spineKeys,
   type HdAddition,
   type HipAddition,
@@ -43,6 +43,11 @@ export function additionCells(items: readonly AdditionCohorts[]): BindingCells {
   };
 }
 
+/** What the enumeration counts as held, less each GJ only CNS5 issues. See README.md#a-number-only-cns5-issues-is-not-held. */
+export function heldKeys(records: Iterable<Pick<SpineRow, 'tyc' | 'hip' | 'hd' | 'hr' | 'gl'>>, gliese: GlieseIndex): SpineKeys {
+  return spineKeys([...records].map((r) => (lookupGliese(gliese, r.gl) === null ? { ...r, gl: '' } : r)));
+}
+
 export function additionCohortItems(
   tables: PrimaryTables, spine: SpineKeys, idx: PrimaryIndex,
 ): AdditionCohortItem[] {
@@ -54,11 +59,4 @@ export function additionCohortItems(
       key: `cns5:${cns5.cns5}`, hd: null, hip: null, cns5,
     })),
   ];
-}
-
-/** ../../astrometry-request/README.md#the-request-is-a-union-and-why-that-is-not-a-compromise. */
-export function additionItemCells(
-  tables: PrimaryTables, kept: readonly SpineRow[],
-): BindingCells[] {
-  return additionCohortItems(tables, spineKeys(kept), indexPrimaries(tables)).map((i) => additionCells([i]));
 }

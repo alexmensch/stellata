@@ -16,25 +16,21 @@ import { tycho2Row } from '../tycho2-fixture';
 import { GLIESE } from '../gliese-source';
 import { glieseTsv } from '../gliese-fixture';
 import { decideMembership, membershipRecords, type MembershipInput, type MembershipResult } from './membership-manifest-pure';
-import { matchSpineToManifest, withRecordMoves } from './spine-match-pure';
+import { matchSpineToManifest, withSpineDiffs } from './spine-match-pure';
 import {
   parseBindingDispositionsTsv,
   type BindingDispositionRow,
 } from './binding/binding-review-dispositions-pure';
-import { additionItemCells } from './additions/addition-items-pure';
-import type { SpineCorrectionRow } from './spine-corrections/spine-corrections-pure';
 import { ADDITIONS_LEDGER } from './additions-ledger-tsv';
 import {
   ADDITION_REASONS, BINDING_CLASSES, COMPONENT_REASON_PREFIX, LABEL_DROP_COLUMNS, LEDGER_COLUMNS,
 } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
-import { bindingReviewKey, type LabelDropCell } from './ledger-rows-pure';
+import { bindingReviewKey, type LabelDropCell, type MergeDivergenceRow } from './ledger-rows-pure';
 import { LABEL_DROPS } from './label-drops-tsv';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
-import { CellDispositions, type UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
+import type { CellDisposition, UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
-import { derivedOnlyDivergences, labelLinksFrom, shippedHolders, type MergeDivergence } from './merge-derivation/merge-derivation-pure';
-import { pairLinksFrom, type UnwitnessedPosition } from './merge-derivation/pair-rule/pair-rule-pure';
 import {
   isSolRecord,
   MEMBERSHIP_MANIFEST,
@@ -191,7 +187,6 @@ const tables: PrimaryTables = {
   hipI239: new Set([10, 20, 30, 40, 50, 70]),
   hdI239: new Set<number>(),
   i239HipHd: new Map<number, number>(),
-  simbadHdsByHip: new Map<number, Set<number>>(),
   glAliases: new Map<string, string[]>(),
   hip2: { hips: new Set<number>(), astrometry: new Map() },
   wgsn: {
@@ -246,10 +241,9 @@ const input = {
   evidence: gateEvidence(tables),
   positions: { ...NO_MEASURED_POSITIONS, keptNearHip: new Map() },
   dispositions: new Map<string, BindingDispositionRow>(),
-  corrections: [] as SpineCorrectionRow[],
   simbadTycHd: new Map<string, SimbadTycHdRow>(),
   pairDispositions: new Map(),
-  cellDispositions: new CellDispositions(),
+  cellDispositions: [] as CellDisposition[],
   magnitudeTerm: null,
   publishesGaiaParallax: (_sourceId: string) => true,
   keys: ORIGIN_KEYS,
@@ -330,6 +324,7 @@ describe('buildMembership — the spine side', () => {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
         tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
+        tycho2: new Map([...tables.tycho2, ['6-6-1', tycho2(11, 60)]]),
         hipToSource: new Map([...tables.hipToSource, [60, '6061']]),
       },
     };
@@ -338,7 +333,7 @@ describe('buildMembership — the spine side', () => {
       .toMatchObject({ gaiaSourceId: '6061', binding: 'crosswalk_gated' });
     expect(differing.bindingReview.map((r) => r.tyc)).not.toContain('6-6-1');
     expect(derivation(differing).bound).toBe(4);
-    const key = bindingReviewKey({ tyc: '6-6-1', hip: '60', hd: '600', gl: '' });
+    const key = bindingReviewKey({ tyc: '6-6-1', hip: '60', hd: '', gl: '' });
     const reverted = buildMembership({
       ...differingInput,
       dispositions: new Map([[key, disposition({
@@ -376,11 +371,11 @@ describe('buildMembership — the spine side', () => {
     expect(contested.bindingReview).toContainEqual(expect.objectContaining({
       hip: '70', verdict: 'contested', derived_source_id: '7070', candidates: 'hip:7070|simbad:7071',
     }));
-    const key = bindingReviewKey({ tyc: '', hip: '70', hd: '70000', gl: '' });
+    const key = bindingReviewKey({ tyc: '', hip: '70', hd: '', gl: '' });
     const settled = buildMembership({
       ...contestedInput,
       dispositions: new Map([[key, disposition({
-        tyc: '', hip: '70', hd: '70000', derived_source_id: '7070',
+        tyc: '', hip: '70', hd: '', derived_source_id: '7070',
         keep_source_id: '7071', basis: 'gaia_photometry',
       })]]),
     });
@@ -434,6 +429,7 @@ describe('buildMembership — the spine side', () => {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
         tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
+        tycho2: new Map([...tables.tycho2, ['6-6-1', tycho2(11, 60)]]),
         hipToSource: new Map([...tables.hipToSource, [60, '6062']]),
       },
       evidence: gateEvidence(tables, new Map([['6061', 12.0], ['6062', 5.1], ['333', 8.5]]), printedHipTable([[60, 5.0]]), null),
@@ -468,88 +464,13 @@ describe('buildMembership — the spine side', () => {
     }));
   });
 
-  // The `hd` cell is not privileged: when it is the cell no primary
-  // attests, the first alias that survives takes its place rather than the
-  // record shipping HD-less beside an HD a primary does publish.
-  it('promotes a surviving hd alias into the hd cell', () => {
-    const promoted = buildMembership({
-      ...input,
-      spine: [...spine, spineRow({ tyc: '5-5-1', hd: '70002', gaia_source_id: '1515' })],
-      tables: {
-        ...tables,
-        hdI239: new Set([70003]),
-        tycToSource: new Map([...tycToSource, ['5-5-1', '1515']]),
-      },
-      overlay: new Map([...overlay, ['1515', entry({ hd: [70002, 70003] })]]),
-    });
-    expect(promoted.rows.find((r) => r.tyc === '5-5-1')).toMatchObject({ hd: 70003 });
-    expect(promoted.labelDrops).toContainEqual(expect.objectContaining({
-      cell: 'hd', value: 70002, reason: 'hd_unattested',
-    }));
-  });
-
-  describe('an HD I/239 and SIMBAD both give to another spine HIP', () => {
-    const withOther = (t: Partial<PrimaryTables>) => buildMembership({
-      ...withTables({
-        ...tables,
-        hdI239: new Set([70100]),
-        i239HipHd: new Map([[71, 70100]]),
-        simbadHdsByHip: new Map([[71, new Set([70100])]]),
-        ...t,
-      }),
-      spine: [...spine, spineRow({ hip: '72', hd: '70100' }), spineRow({ hip: '71', hd: '70100' })],
-    });
-
-    it('leaves the record whose own HIP I/239 prints no HD for', () => {
-      const built = withOther({});
-      expect(built.rows.find((r) => r.hip === 72)).toMatchObject({ hd: null });
-      expect(built.rows.find((r) => r.hip === 71)).toMatchObject({ hd: 70100 });
-      expect(built.labelDrops).toContainEqual(expect.objectContaining({
-        hip: 72, cell: 'hd', value: 70100, reason: 'hd_other_hip',
-      }));
-    });
-
-    it.each([
-      ['I/239 prints an HD for the record\'s own HIP', { i239HipHd: new Map([[71, 70100], [72, 70101]]) }],
-      ['SIMBAD gives the other HIP another HD', { simbadHdsByHip: new Map([[71, new Set([70109])]]) }],
-      ['no spine record carries the other HIP', { i239HipHd: new Map([[73, 70100]]), simbadHdsByHip: new Map([[73, new Set([70100])]]) }],
-    ])('keeps the HD where %s', (_, t) => {
-      const built = withOther(t);
-      expect(built.rows.find((r) => r.hip === 72)).toMatchObject({ hd: 70100 });
-      expect(built.labelDrops.some((d) => d.reason === 'hd_other_hip')).toBe(false);
-      expect(codes(built)['label-drop.not-taken.hd-simbad-silent']).toBe(0);
-    });
-
-    it('keeps the HD, and says so in lineage, where SIMBAD\'s pull holds no object for the other HIP', () => {
-      const built = withOther({ simbadHdsByHip: new Map<number, Set<number>>() });
-      expect(built.rows.find((r) => r.hip === 72)).toMatchObject({ hd: 70100 });
-      expect(built.labelDrops.some((d) => d.reason === 'hd_other_hip')).toBe(false);
-      expect(codes(built)['label-drop.not-taken.hd-simbad-silent']).toBe(1);
-    });
-
-    it('keeps the HD where the other HIP\'s record ships a different HD', () => {
-      const built = buildMembership({
-        ...withTables({
-          ...tables,
-          hdI239: new Set([70100, 70101]),
-          i239HipHd: new Map([[71, 70100]]),
-          simbadHdsByHip: new Map([[71, new Set([70100])]]),
-        }),
-        spine: [...spine, spineRow({ hip: '72', hd: '70100' }), spineRow({ hip: '71', hd: '70101' })],
-      });
-      expect(built.rows.find((r) => r.hip === 72)).toMatchObject({ hd: 70100 });
-      expect(built.labelDrops.some((d) => d.reason === 'hd_other_hip')).toBe(false);
-    });
-  });
-
-  it('drops the spine labels no primary attests onto the label ledger', () => {
+  it('takes no HD the primaries do not print, and drops a Flamsteed number none attests onto the label ledger', () => {
     const row = result.rows.find((r) => r.hip === 70)!;
     expect(row).toMatchObject({ hd: null, flam: null, routes: 'hip:i239' });
     expect(result.labelDrops).toEqual([
-      { tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'hd', value: 70000, reason: 'hd_unattested' },
       { tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'flam', value: 5, reason: 'flamsteed_unattested' },
     ]);
-    expect(totals(result).labelDropsByReason).toEqual({ flamsteed_unattested: 1, hd_unattested: 1, hd_other_hip: 0 });
+    expect(totals(result).labelDropsByReason).toEqual({ flamsteed_unattested: 1 });
   });
 
   it('leaves an empty Flamsteed cell empty whatever SIMBAD numbers the star', () => {
@@ -592,7 +513,7 @@ describe('buildMembership — the spine side', () => {
       evidence: gateEvidence(tables, new Map([['6062', 8.0]]), printedHipTable([[60, 5.0]]), null),
       magnitudeTerm: { keptSourceIds: new Set(['6062']), keptNearHip: new Map(), nearHipSourceIds: new Set<string>(), counts: { rows: 1, kept: 1, above_floor: 0, no_v: 0 } },
     };
-    const key = bindingReviewKey({ tyc: '', hip: '60', hd: '600', gl: '' });
+    const key = bindingReviewKey({ tyc: '', hip: '60', hd: '', gl: '' });
     const hip60 = (r: MembershipResult) => r.bindingReview.filter((row) => row.hip === '60');
 
     it('queues where the magnitude term admits the source SIMBAD names', () => {
@@ -625,7 +546,7 @@ describe('buildMembership — the spine side', () => {
       const settled = buildMembership({
         ...unconfirmedInput,
         dispositions: new Map([[key, disposition({
-          tyc: '', hip: '60', hd: '600', keep_source_id: '', basis: 'tycho2_position',
+          tyc: '', hip: '60', hd: '', keep_source_id: '', basis: 'tycho2_position',
         })]]),
       });
       expect(hip60(settled).map((r) => r.verdict)).toEqual(['disposed']);
@@ -640,7 +561,7 @@ describe('buildMembership — the spine side', () => {
     expect(row.flam).toBe(1);
     expect(row.routes).toBe('hd:iv25|hr:v50|hip:i239|flam:iv27a|tyc:tycho2');
     expect(result.flips.map((f) => `${f.field}:${f.applied}:${f.disposition}`).sort())
-      .toEqual(['flam:1:added', 'hr:1:added']);
+      .toEqual(['flam:1:added']);
   });
 
   it('puts Sol first, on its own term alone', () => {
@@ -649,114 +570,22 @@ describe('buildMembership — the spine side', () => {
   });
 });
 
-function correction(cells: Partial<SpineCorrectionRow>): SpineCorrectionRow {
-  return {
-    tyc: '', hip: '', hd: '', gl: '', op: 'set', cell: 'tyc', value: '',
-    evidence: 'measured', ...cells,
-  } as SpineCorrectionRow;
-}
+describe('a spine row whose one GJ another record carries', () => {
+  const twin = (cells: Partial<SpineRow>) => buildMembership({ ...input, spine: [...spine, spineRow(cells)] });
 
-// The spine is frozen, so a merge decision review finds wrong is corrected by a
-// committed row here — the one class of defect no other curated file covers.
-describe('spine corrections', () => {
-  it('derives and attests a set cell from the corrected value, not the frozen one', () => {
-    const fixed = buildMembership({
-      ...input,
-      tables: { ...tables, tycToSource: new Map([...tycToSource, ['1-9-1', '999']]) },
-      corrections: [correction({ tyc: '1-2-1', hd: '5', cell: 'tyc', value: '1-9-1' })],
-    });
-    const row = fixed.rows.find((r) => r.hd === 5)!;
-    expect(row).toMatchObject({ tyc: '1-9-1', gaiaSourceId: '999' });
-    expect(fixed.derived['spineCellsCorrected.tyc']).toBe(1);
-    expect(codes(fixed).fold).toBe(0);
-  });
-
-  it('folds a duplicate row onto its survivor and leaves the survivor keying it', () => {
-    const twin = spineRow({ gl: 'Gl 165A', gaia_source_id: '333' });
-    const folded = buildMembership({
-      ...input,
-      spine: [...spine, twin],
-      corrections: [correction({
-        gl: 'Gl 165A', op: 'fold', cell: '',
-        value: bindingReviewKey({ tyc: '7-7-1', hip: '20', hd: '', gl: 'Gl 165A' }),
-      })],
-    });
+  it('folds onto that record, which keeps the key', () => {
+    const folded = twin({ gl: 'Gl 165A' });
     expect(codes(folded).fold).toBe(1);
-    expect(folded.rows.filter((r) => r.gl === 'Gl 165A')).toHaveLength(1);
-    expect(folded.rows.find((r) => r.gl === 'Gl 165A'))
-      .toMatchObject({ hip: 20, gaiaSourceId: '333' });
+    expect(folded.rows.filter((r) => r.gl === 'Gl 165A').map((r) => r.hip)).toEqual([20]);
     expect(totals(folded).manifestRows).toBe(totals(result).manifestRows);
   });
 
-  // The fold asserts a merge, so the survivor has to answer to everything the
-  // folded row did — otherwise it is a silent record drop.
-  it('refuses a fold whose survivor does not answer to the folded designations', () => {
-    const twin = spineRow({ hd: '4242', gl: 'Gl 165A' });
-    expect(() => buildMembership({
-      ...input,
-      spine: [...spine, twin],
-      tables: { ...tables, hdI239: new Set([4242]) },
-      corrections: [correction({
-        hd: '4242', gl: 'Gl 165A', op: 'fold', cell: '',
-        value: bindingReviewKey({ tyc: '7-7-1', hip: '20', hd: '', gl: 'Gl 165A' }),
-      })],
-    })).toThrow(/loses hd:4242/);
-  });
-
-  it('refuses a key no spine row carries, rather than silently doing nothing', () => {
-    expect(() => buildMembership({
-      ...input,
-      corrections: [correction({ tyc: '404-404-1', cell: 'tyc', value: '1-9-1' })],
-    })).toThrow(/matches no spine row/);
-  });
-
-  it('refuses a set writing the value the spine already states', () => {
-    expect(() => buildMembership({
-      ...input,
-      corrections: [correction({ tyc: '1-2-1', hd: '5', cell: 'tyc', value: '1-2-1' })],
-    })).toThrow(/the value the spine already states/);
-  });
-
-  it('refuses a fold onto a row that is itself folded', () => {
-    expect(() => buildMembership({
-      ...input,
-      spine: [
-        ...spine,
-        spineRow({ gl: 'Gl 165B', gaia_source_id: '444' }),
-        spineRow({ gl: 'Gl 165C', gaia_source_id: '555' }),
-      ],
-      corrections: [
-        correction({
-          gl: 'Gl 165C', op: 'fold', cell: '',
-          value: bindingReviewKey({ tyc: '', hip: '', hd: '', gl: 'Gl 165B' }),
-        }),
-        correction({
-          gl: 'Gl 165B', op: 'fold', cell: '',
-          value: bindingReviewKey({ tyc: '7-7-1', hip: '20', hd: '', gl: 'Gl 165A' }),
-        }),
-      ],
-    })).toThrow(/a fold target is itself folded/);
-  });
-
-  // What makes spine-corrections' empty-key refusal necessary: the empty key
-  // resolves, to the Sun, rather than failing to match.
-  it('keys Sol on the empty key', () => {
-    expect(bindingReviewKey(spine[0])).toBe(bindingReviewKey({
-      tyc: '', hip: '', hd: '', gl: '',
-    }));
+  it('is refused where the survivor does not answer to all the row did', () => {
+    expect(() => twin({ gl: 'Gl 165A', hd: '4242' })).toThrow(/loses hd:4242/);
   });
 });
 
 describe('buildMembership — the additions', () => {
-  it('enumerates every addition item\'s cells off the primaries and the spine alone', () => {
-    const cells = additionItemCells(tables, spine);
-    expect(cells).toContainEqual({ tyc: '2-3-1', hip: '', gl: '' });
-    expect(cells).toContainEqual({ tyc: '', hip: '40', gl: '' });
-    expect(cells).toContainEqual({ tyc: '', hip: '', gl: 'GJ 10001' });
-    expect(cells.filter((c) => c.tyc === '1-1-1')).toEqual([]);
-    expect(cells).toHaveLength(12 + 3 + 3); // IV/25 TYCs, I/239 HIPs, CNS5 rows the spine lacks
-  });
-
   it('admits an IV/25 star and merges the HIP Tycho-2 names for it into one row', () => {
     const row = byTyc.get('2-1-1')!;
     expect(row).toMatchObject({
@@ -1077,9 +906,9 @@ describe('codecs', () => {
     expect(() => ADDITIONS_LEDGER.parse(`${ledger}1-1-1\t\t\t\t01\tadmitted:hd_omitted\n`))
       .toThrow(new RegExp(`${ADDITIONS_LEDGER.file}:2:`));
     const drops = `${LABEL_DROP_COLUMNS.join('\t')}\n`;
-    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\thd\t\thd_unattested\n`))
+    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\tflam\t\tflamsteed_unattested\n`))
       .toThrow(new RegExp(`${LABEL_DROPS.file}:2: value`));
-    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\tbayer\t5\thd_unattested\n`))
+    expect(() => LABEL_DROPS.parse(`${drops}\t70\t\t\t\tbayer\t5\tflamsteed_unattested\n`))
       .toThrow(new RegExp(`${LABEL_DROPS.file}:2: cell`));
   });
 
@@ -1087,90 +916,22 @@ describe('codecs', () => {
     const key = 'spine:9';
     const identity = new Map([[key, identityRow(key, { tyc: '', hip: '70', hd: '', gl: '', gaia_source_id: '' }, [])]]);
     const dropRow = (cell: string, value: string) => membershipLineageRow({
-      key, outcome: { kind: 'label-drop', reason: 'hd_unattested', cell: cell as LabelDropCell, value },
+      key, outcome: { kind: 'label-drop', reason: 'flamsteed_unattested', cell: cell as LabelDropCell, value },
     });
-    expect(() => membershipLedgers([dropRow('hd', '')], identity)).toThrow(/spine:9's label drop: the value is empty/);
-    expect(() => membershipLedgers([dropRow('bayer', '5')], identity)).toThrow(/spine:9's label drop: "bayer" is not one of hd \| flam/);
-    expect(membershipLedgers([dropRow('hd', '70000')], identity).labelDrops).toEqual([{
-      tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'hd', value: 70000, reason: 'hd_unattested',
+    expect(() => membershipLedgers([dropRow('flam', '')], identity)).toThrow(/spine:9's label drop: the value is empty/);
+    expect(() => membershipLedgers([dropRow('bayer', '5')], identity)).toThrow(/spine:9's label drop: "bayer" is not one of flam/);
+    expect(membershipLedgers([dropRow('flam', '5')], identity).labelDrops).toEqual([{
+      tyc: null, hip: 70, hd: null, gl: null, gaiaSourceId: null, cell: 'flam', value: 5, reason: 'flamsteed_unattested',
     }]);
   });
 
-  it('builds the merge links from the primaries, writing every GJ in the record\'s form', () => {
-    const gliese = glieseTsv(
-      'Wo 9390\tA\t9.0\t\t\t\t\t\t300',
-      'NN 3002\t\t9.0\t\t\t\t\t\t301',
-    );
-    const t: PrimaryTables = {
-      ...tables,
-      iv25: [...tables.iv25, { tyc: '4-1-1', hd: 300, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }, { tyc: '4-2-1', hd: 301, nHd: 1, nTyc: 1, statedBy: 'iv25' as const }],
-      cns5: [...tables.cns5, { cns5: 9, gj: '9390', gjComp: 'A', gaiaSourceId: null, hip: 90, astrometry: null }],
-      gliese: parseGlieseTsv(gliese, GLIESE),
-      tycho2: new Map([...tables.tycho2, ['4-1-1', tycho2(9, 90)], ['4-2-1', tycho2(9)]]),
-    };
-    const closePairWitnesses = { iv25Hds: () => undefined, simbadTycHd: new Map(), simbadObjectOf: () => undefined };
-    const pairLinks = pairLinksFrom(t);
-    const m = { ...pairLinks, ...labelLinksFrom(t, pairLinks.links), holders: shippedHolders([]), overrides: new Map(), closePairWitnesses, cellDispositions: new CellDispositions(), positional: { v70a: () => null, tycho2: () => undefined } };
-    const shipsNothing = { tyc: null, hip: null, hd: null, hdAlt: [], hr: null, hrAlt: [], gl: null, gaiaSourceId: null, originKey: 'spine:0' };
-    const derivedOnly = (row: SpineRow) => derivedOnlyDivergences(row, shipsNothing, m)
-      .flatMap((d) => (d.kind === 'derived-only' ? [`${d.cell}:${d.value}`] : []));
-    expect(derivedOnly(spineRow({ tyc: '4-1-1' }))).toEqual(['hip:90', 'hd:300', 'gl:GJ 9390A']);
-    expect(derivedOnly(spineRow({ tyc: '4-2-1' }))).toEqual(['hd:301', 'gl:GJ 3002']);
-    expect(derivedOnly(spineRow({ tyc: '2-1-1', hd: '60' }))).toEqual(['hip:30', 'hr:2']);
-    expect(derivedOnly(spineRow({ tyc: '7-7-1', hip: '20' }))).toEqual(['gl:GJ 165AB']);
-  });
-
-  it('cites what HIP2\'s position found on an unwitnessed queue row', () => {
-    const evidenceOf = (position: UnwitnessedPosition): string => (JSON.parse(membershipLineageRow({
-      key: 'spine:9',
-      outcome: { kind: 'merge', divergence: { kind: 'pair-review', hip: 70, entries: ['1-1-1', '1-1-2'], reason: 'unwitnessed', position } },
-    }).params) as { evidence: string }).evidence;
-    const separations = [{ tyc: '1-1-1', separationArcsec: 0.11 }, { tyc: '1-1-2', separationArcsec: 0.12 }];
-    expect(evidenceOf({ kind: 'several', tycs: ['1-1-1', '1-1-2'], separations }))
-      .toBe('unwitnessed; several; 1-1-1 0.110"|1-1-2 0.120"');
-    expect(evidenceOf({ kind: 'no-hip2-position' })).toBe('unwitnessed; no-hip2-position');
-  });
-
-  it('ledgers every merge divergence but a confirmed pair and a move onto an entry, queues a review, and round-trips both', () => {
-    const key = 'spine:9';
-    const identity = new Map([[key, identityRow(key, { tyc: '1-1-1', hip: '70', hd: '', gl: '', gaia_source_id: '' }, [])]]);
-    const merge = (divergence: MergeDivergence) => membershipLineageRow({ key, outcome: { kind: 'merge', divergence } });
-    const ids = { tyc: '1-1-1', hip: 70, hd: null, gl: null, gaiaSourceId: null };
-    const hip2Near = [{ tyc: '1-1-4', separationArcsec: 0.0134 }, { tyc: '1-1-1', separationArcsec: 2.81 }];
-    const { mergeDivergence: ledger, pairReview } = membershipLedgers([
-      merge({ kind: 'pair-confirmed', hip: 70, owner: '1-1-1', witness: { by: 'gaia', sourceId: '5' } }),
-      merge({ kind: 'pair-moves', hip: 70, owner: '1-1-2', witness: { by: 'gaia', sourceId: '5' }, onto: 'entry' }),
-      merge({ kind: 'pair-moves', hip: 70, owner: '1-1-3', witness: { by: 'gaia', sourceId: '5' }, onto: 'record' }),
-      merge({ kind: 'pair-confirmed', hip: 70, owner: '1-1-1', witness: { by: 'position', separations: hip2Near } }),
-      merge({ kind: 'pair-moves', hip: 70, owner: '1-1-2', witness: { by: 'position', separations: hip2Near }, onto: 'entry' }),
-      merge({ kind: 'pair-moves', hip: 70, owner: '1-1-4', witness: { by: 'position', separations: hip2Near }, onto: 'record' }),
-      merge({
-        kind: 'pair-review', hip: 70, entries: ['1-1-1', '1-1-2'], reason: 'unwitnessed',
-        position: { kind: 'several', tycs: ['1-1-1', '1-1-2'], separations: hip2Near },
-      }),
-      merge({ kind: 'derived-only', cell: 'hd', value: '400', verdict: { queued: 'no-rule', held: false } }),
-      merge({ kind: 'derived-only', cell: 'hd', value: '401', verdict: { settled: 'shipped' } }),
-      merge({
-        kind: 'unlinked', cell: 'gl', witnessed: 'tyc+hip | gl', published: 'tyc | hip | gl',
-        verdict: { queued: 'v70a-none' }, separations: [{ tyc: '1-1-1', separationArcsec: 20.71 }],
-      }),
-      merge({
-        kind: 'unlinked', cell: 'gl', witnessed: 'tyc+hip | gl', published: 'tyc | hip | gl',
-        verdict: { settled: 'v70a-position' }, separations: [{ tyc: '1-1-1', separationArcsec: 5.3 }],
-      }),
-    ], identity);
-    expect(ledger).toHaveLength(4);
-    expect(ledger).toEqual(expect.arrayContaining([
-      { ...ids, divergence: 'pair_moves', cells: 'hip', derived: '1-1-3', evidence: '5' },
-      { ...ids, divergence: 'pair_moves', cells: 'hip', derived: '1-1-4', evidence: '1-1-4 0.013"|1-1-1 2.810"' },
-      { ...ids, divergence: 'derived_only', cells: 'hd', derived: '400', evidence: 'free; no-rule' },
-      { ...ids, divergence: 'unlinked', cells: 'gl', derived: 'tyc+hip | gl', evidence: 'tyc | hip | gl; v70a-none; v70a 20.7"' },
-    ]));
-    expect(pairReview).toEqual([{ ...ids, entries: ['1-1-1', '1-1-2'], reason: 'unwitnessed' }]);
-    const text = MERGE_DIVERGENCE.serialize(ledger);
+  it('ledgers every label a record ships otherwise than the spine printed it, and round-trips the ledger', () => {
+    const at = result.mergeDivergence.filter((r) => r.tyc === '1-1-1').map(({ cell, change, spine: was, ships }) => [cell, change, was, ships]);
+    expect(at).toEqual([['hr', 'added', '', '1'], ['flam', 'added', '', '1']]);
+    expect(result.mergeDivergence.filter((r) => r.hip === 70).map((r) => [r.cell, r.change, r.spine, r.ships]))
+      .toEqual([['hd', 'removed', '70000', ''], ['flam', 'removed', '5', '']]);
+    const text = MERGE_DIVERGENCE.serialize(result.mergeDivergence);
     expect(MERGE_DIVERGENCE.serialize(MERGE_DIVERGENCE.parse(text))).toBe(text);
-    const queue = PAIR_REVIEW.serialize(pairReview);
-    expect(PAIR_REVIEW.serialize(PAIR_REVIEW.parse(queue))).toBe(queue);
   });
 
   it('parses dispositions under the closed enums, refusing an unstated basis or evidence', () => {
@@ -1239,40 +1000,20 @@ describe('matchSpineToManifest', () => {
   });
 });
 
-describe('withRecordMoves', () => {
-  const spine = [
-    spineRow({ tyc: '8-1-2', hip: '77', hd: '60' }),
-    spineRow({ tyc: '8-1-1', hd: '61' }),
-  ];
-  const manifest = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-1', hip: '77', hd: '61' })];
+describe('withSpineDiffs', () => {
+  const rows = [spineRow({ hip: '77', hd: '60' }), spineRow({ hd: '61' })];
+  const diff = (cells: Partial<MergeDivergenceRow>): MergeDivergenceRow =>
+    ({ tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null, cell: 'hip', change: 'removed', spine: '77', ships: '', ...cells });
 
-  it('matches both spine rows on their own records once the HIP has moved', () => {
-    const moved = withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]);
-    expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' }), spineRow({ tyc: '8-1-1', hip: '77', hd: '61' })]);
-    expect(matchSpineToManifest(moved.map(spineDesignations), manifest, []).manifestIndex).toEqual([0, 1]);
-    expect(matchSpineToManifest(spine.map(spineDesignations), manifest, []).manifestIndex).toEqual([1, 1]);
+  it('puts what each record ships in place of what the spine printed', () => {
+    const lines = [0, 1];
+    expect(withSpineDiffs(rows, [diff({}), diff({ change: 'added', spine: '', ships: '77' })], () => lines.shift()!))
+      .toEqual([spineRow({ hd: '60' }), spineRow({ hip: '77', hd: '61' })]);
   });
 
-  it('matches the spine row on its record\'s own HD when the HIP leaves for an addition on no spine row', () => {
-    const withAddition = [manifestRow({ tyc: '8-1-2', hd: '60' }), manifestRow({ tyc: '8-1-3', hip: '77', hd: '62' })];
-    for (const hd of ['60', '62']) {
-      const lone = [spineRow({ tyc: '8-1-2', hip: '77', hd })];
-      const moved = withRecordMoves(lone, [{ divergence: 'hip_leaves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]);
-      expect(moved).toEqual([spineRow({ tyc: '8-1-2', hd: '60' })]);
-      expect(matchSpineToManifest(moved.map(spineDesignations), withAddition, []).manifestIndex).toEqual([0]);
-    }
-  });
-
-  it('refuses a move naming no spine row, or one onto a row that carries a HIP', () => {
-    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-9', hd: null, gl: null, derived: '8-1-1' }])).toThrow(/8-1-9 -> 8-1-1/);
-    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-1', hd: 61, gl: null, derived: '8-1-2' }])).toThrow(/8-1-1 -> 8-1-2/);
-  });
-
-  it('refuses a record move whose receiver is no spine row, and a HIP leaving for an addition onto a spine row', () => {
-    expect(() => withRecordMoves(spine, [{ divergence: 'pair_moves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-3' }]))
-      .toThrow(/pair_moves 8-1-2 -> 8-1-3/);
-    expect(() => withRecordMoves(spine, [{ divergence: 'hip_leaves', tyc: '8-1-2', hd: 60, gl: null, derived: '8-1-1' }]))
-      .toThrow(/hip_leaves 8-1-2 -> 8-1-1/);
+  it('refuses a ledger row stating another value than the spine prints, or no line of it', () => {
+    expect(() => withSpineDiffs(rows, [diff({ spine: '78' })], () => 0)).toThrow(/line 0 prints hip "77", not "78"/);
+    expect(() => withSpineDiffs(rows, [diff({})], () => 9)).toThrow(/line 9/);
   });
 });
 
@@ -1305,6 +1046,7 @@ describe('membership lineage — per-row facts', () => {
       tables: {
         ...tables,
         hipI239: new Set([...tables.hipI239, 60]),
+        tycho2: new Map([...tables.tycho2, ['6-6-1', tycho2(11, 60)]]),
         tycToSource: new Map([...tycToSource, ['6-6-1', '6061']]),
         hipToSource: new Map([...tables.hipToSource, [60, '6062']]),
       },
@@ -1430,25 +1172,24 @@ describe('buildMembership — the pair rule', () => {
     tables: pairTables,
     evidence: gateEvidence(pairTables, new Map([['777', 14.0], ['5050', 8.6]]), new Map(), new Set(['888', '6060', '777', '5050'])),
   };
-  const simbadNames = (hd: string) => new Map([['5-5-2', { hdIdents: [hd], simbadOid: 1, mainId: null }]]);
   const hip90 = (r: MembershipResult) => r.rows.find((row) => row.hip === 90);
 
   it('moves the record onto the entry Gaia names', () => {
     const moved = buildMembership(pairInput);
     expect(hip90(moved)?.tyc).toBe('5-5-2');
-    expect(codes(moved)['merge.pair.moves']).toBe(1);
+    expect(codes(moved)['seed.hip.gaia']).toBe(1);
   });
 
-  it('queues the move SIMBAD names the new entry by another HD for, on a later pass', () => {
-    const queued = buildMembership({ ...pairInput, simbadTycHd: simbadNames('502') });
-    expect(hip90(queued)?.tyc).toBe('5-5-1');
-    expect(queued.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'simbad_refused']]);
+  it('queues a pair nothing decides, its record on no entry', () => {
+    const queued = buildMembership({ ...pairInput, tables: { ...pairTables, tycToSource: new Map([...tycToSource]) } });
+    expect(hip90(queued)?.tyc).toBeNull();
+    expect(queued.pairReview.map((r) => [r.hip, r.reason, r.entries])).toEqual([[90, 'no_entry_matches', ['5-5-1', '5-5-2']]]);
+    expect(PAIR_REVIEW.parse(PAIR_REVIEW.serialize(queued.pairReview))).toEqual(queued.pairReview);
   });
 
-  it('settles a SIMBAD-refused pair by its disposition', () => {
+  it('leaves the record on its own entry where a disposition gives the HIP to a star of its own', () => {
     const disposed = buildMembership({
       ...pairInput,
-      simbadTycHd: simbadNames('502'),
       pairDispositions: new Map([[90, {
         hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
       }]]),
@@ -1456,9 +1197,8 @@ describe('buildMembership — the pair rule', () => {
     expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', hd: 501, term: 'primaries' });
     expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
-    expect(codes(disposed)['merge.pair.disposed-named-addition']).toBe(1);
-    expect(disposed.mergeDivergence.filter((r) => r.divergence === 'hip_leaves').map((r) => [r.tyc, r.derived]))
-      .toEqual([['5-5-1', '5-5-2']]);
+    expect(disposed.mergeDivergence.filter((r) => r.cell === 'hip').map((r) => [r.tyc, r.change, r.spine]))
+      .toEqual([['5-5-1', 'removed', '90']]);
   });
 
   describe('a HIP SIMBAD letters as the other star', () => {
@@ -1485,10 +1225,10 @@ describe('buildMembership — the pair rule', () => {
       hip: 90, entries: ['5-5-1', '5-5-2'], keepEntry: '5-5-2', basis: 'pair_component' as const, evidence: 'sep 0.2"',
     }]]);
 
-    it('queues where nothing measured which star the HIP is', () => {
-      const queued = lettered({});
-      expect(queued.pairReview.map((r) => [r.hip, r.reason])).toEqual([[90, 'gate_refused']]);
-      expect(queued.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: 90, gaiaSourceId: null });
+    it('queues the pair, on no entry, where Gaia alone placed the HIP and the gates refuse its source', () => {
+      const refused = lettered({});
+      expect(hip90(refused)).toMatchObject({ tyc: null, gaiaSourceId: null });
+      expect(refused.pairReview.map((r) => [r.hip, r.entries, r.reason])).toEqual([[90, ['5-5-1', '5-5-2'], 'gate_refused']]);
     });
 
     it('binds the source its own position names, placed by the rule or by a disposition', () => {
@@ -1504,16 +1244,11 @@ describe('buildMembership — the pair rule', () => {
       expect(codes(disposed)['addition-binding.gate-sibling']).toBe(1);
     });
   });
-
-  it('refuses a derived-only edit on a record the pair rule moved', () => {
-    const t = { ...pairTables, cns5: [...pairTables.cns5, { cns5: 9, gj: '900', gjComp: null, gaiaSourceId: '5050', hip: 90, astrometry: null }] };
-    expect(() => buildMembership({ ...pairInput, tables: t })).toThrow(/is a pair-rule record/);
-  });
 });
 
-describe('buildMembership — derived-only edits', () => {
-  /** HIP 80 bound to 8080, which CNS5 numbers GJ 900; HIP 81 on TYC 8-2-1, bound to 8181, ships Gl 900,
-   *  which no primary links to the rest of its row. */
+describe('buildMembership — a GJ the spine prints on another star', () => {
+  /** HIP 80 bound to 8080, which CNS5 numbers GJ 900; HIP 81 on TYC 8-2-1, bound to 8181, carries Gl 900 in the
+   *  spine, which no primary links to the rest of its row. */
   const moveTables: PrimaryTables = {
     ...tables,
     cns5: [...tables.cns5, { cns5: 8, gj: '900', gjComp: null, gaiaSourceId: '8080', hip: 80, astrometry: null }],
@@ -1530,15 +1265,10 @@ describe('buildMembership — derived-only edits', () => {
   });
   const onTyc = (tyc: string) => moved.rows.find((r) => r.tyc === tyc);
 
-  it('moves a GJ CNS5 places on this record by its own source off the record holding it', () => {
-    expect(codes(moved)['merge.derived-only.gl.moves.cns5-source']).toBe(1);
+  it('puts it on the record CNS5 names by its own source', () => {
+    expect(codes(moved)['seed.gl.cns5-source']).toBe(1);
     expect(onTyc('8-1-1')?.gl).toBe('GJ 900');
     expect(onTyc('8-2-1')?.gl).toBeNull();
-  });
-
-  it('weighs the holder\'s unlinked GJ against the record after the move', () => {
-    expect(codes(moved)['merge.unlinked.gl.not-shipped']).toBe(1);
-    expect(codes(moved)['merge.unlinked.gl.queued']).toBe(0);
   });
 
   describe('a GJ that leaves its record', () => {
@@ -1552,7 +1282,7 @@ describe('buildMembership — derived-only edits', () => {
         spine: [...spine, spineRow({ tyc: '8-1-1', hip: '80' }), spineRow({ tyc: '8-2-1', hip: '81', gl: 'Gl 900' })],
         tables: t,
         evidence: gateEvidence(t, new Map([['777', 14.0]]), new Map(), new Set(['888', '6060', '777', '8080', '8181', '9090'])),
-        cellDispositions: new CellDispositions(dispositions),
+        cellDispositions: dispositions,
       });
     };
     const shipping = (r: MembershipResult) => r.rows.filter((x) => x.gl !== null && /900$/.test(x.gl))
@@ -1560,7 +1290,6 @@ describe('buildMembership — derived-only edits', () => {
 
     it('frees CNS5\'s own star for the additions', () => {
       const r = leaving('9090');
-      expect(codes(r)['merge.unlinked.gl.leaves.cns5-other-star']).toBe(1);
       expect(shipping(r)).toEqual([{ tyc: null, gl: 'GJ 900', gaiaSourceId: '9090', originKey: 'cns5:8' }]);
     });
 
@@ -1568,7 +1297,7 @@ describe('buildMembership — derived-only edits', () => {
       const r = leaving(null, [
         { divergence: 'unlinked', tyc: '8-2-1', cell: 'gl', ships: 'Gl 900', basis: 'other_star', onto: '8-1-1', evidence: 'e' },
       ]);
-      expect(codes(r)['merge.unlinked.gl.leaves.disposed']).toBe(1);
+      expect(codes(r)['seed.gl.disposition']).toBe(1);
       expect(shipping(r)).toMatchObject([{ tyc: '8-1-1', gl: 'Gl 900', gaiaSourceId: '8080' }]);
     });
   });
