@@ -44,11 +44,11 @@ export const MEMBERSHIP_LINEAGE_BUDGET = { gzipBytes: 41_000_000, writeMs: 20_00
 /** The text form of each record's origin SourceRowRef (../lineage/identity/README.md),
  *  built by the caller, which holds the declarations. */
 export interface OriginKeys {
-  /** By the row's index in the committed spine. */
-  spine(index: number): string;
+  tycho2(tyc: string): string;
   tyc2Hd(row: Tyc2HdRowId): string;
   i239(hip: number): string;
   cns5(id: number): string;
+  v70a(key: string): string;
   gaia(sourceId: string): string;
 }
 

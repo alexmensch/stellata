@@ -27,7 +27,7 @@ const ORDER = LINEAGE_STAGES.map((s) => s.codes.stage);
 
 const SYNTH_SID = 7;
 const ANCHOR_SID = 3;
-const anchor: SidObject = { designations: ['hip:100'], kind: 'star', label: 'anchor', origin: 'spine:1', admission: { kind: 'lineage' } };
+const anchor: SidObject = { designations: ['hip:100'], kind: 'star', label: 'anchor', origin: 'i259:1', admission: { kind: 'lineage' } };
 
 function upstreamOf(stages: readonly { stage: string; lines: readonly LineageLine[]; identity: readonly IdentityRow[] }[]): Upstream {
   return {
@@ -77,7 +77,7 @@ describe('a synthetic SID whose pair Stage 5 now rejects', () => {
 describe('a synthetic SID whose component now resolves to a record of its own', () => {
   const GAIA = '2595463996992115840';
   const promotionStage = (outcome: RowOutcome, row: PromotedRow['row'], stars: Parameters<typeof enterPhase<'promoted', Star>>[1]) => {
-    const promoted: PromotedRow = { row, via: 'secondary', outcome, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' };
+    const promoted: PromotedRow = { row, via: 'secondary', outcome, anchor: 'i259:1', systemAnchor: 'i259:1', synthKey: 'synth-00010+0010-B' };
     const { lineage, identity, mintSynth } = promotionLineage([promoted], enterPhase('promoted', stars), new Set(['hip:100']), new Map(), NO_MOTIONS);
     return { stage: PROMOTION_CODES.stage, lines: lineage.map((r) => stageLineageLine(PROMOTION_CODES, r)), identity, mintSynth };
   };
@@ -113,8 +113,8 @@ describe('a synthetic SID whose component now resolves to a record of its own', 
     const primary = multiplesRow({ systemId: '00010+0010-BC', comp: 'B', orbitRole: 'primary' });
     const dropped = multiplesRow({ systemId: '00010+0010-AB', comp: 'B' });
     const rows: PromotedRow[] = [
-      { row: primary, via: 'primary', outcome: { kind: 'pair-anchor', ownStar: true }, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' },
-      { row: dropped, via: 'secondary', outcome: { kind: 'dropped', reason: 'beyond-tidal-limit' }, anchor: 'spine:1', systemAnchor: 'spine:1', synthKey: 'synth-00010+0010-B' },
+      { row: primary, via: 'primary', outcome: { kind: 'pair-anchor', ownStar: true }, anchor: 'i259:1', systemAnchor: 'i259:1', synthKey: 'synth-00010+0010-B' },
+      { row: dropped, via: 'secondary', outcome: { kind: 'dropped', reason: 'beyond-tidal-limit' }, anchor: 'i259:1', systemAnchor: 'i259:1', synthKey: 'synth-00010+0010-B' },
     ];
     const { lineage, identity } = promotionLineage(rows, enterPhase('promoted', []), new Set(['hip:100']), new Map(), NO_MOTIONS);
     const a = allocateOver([anchor], upstreamOf([{ stage: PROMOTION_CODES.stage, lines: lineage.map((r) => stageLineageLine(PROMOTION_CODES, r)), identity }]));

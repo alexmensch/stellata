@@ -72,7 +72,7 @@ describe('system distance coherence', () => {
   it('refuses a move past the scope cutoff or the speed ceiling, naming the record and its row', () => {
     const to = (distPc: number, o: Partial<Star> = {}) => () => decide([star({ gaiaSourceId: '1', x: 100, ...o })], [{ systemId: '00001+0001-AB', comp: 'B', gaiaSourceId: '1', distPc }]);
     expect(to(MAX_DIST_PC)).not.toThrow();
-    expect(to(MAX_DIST_PC * 1.001)).toThrow(/spine:1 moves to 50050 pc on multiples:00001\+0001-AB\/B, past MAX_DIST_PC/);
+    expect(to(MAX_DIST_PC * 1.001)).toThrow(/i259:1 moves to 50050 pc on multiples:00001\+0001-AB\/B, past MAX_DIST_PC/);
     const motion = moving(0, VELOCITY_SANITY_CEILING_PC_YR / 2);
     expect(to(199, { motion })).not.toThrow();
     expect(to(201, { motion })).toThrow(/past the sanity ceiling/);

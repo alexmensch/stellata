@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { BSC5 } from '../classic-ids/bsc5-source';
 import { CROSS_INDEX } from '../classic-ids/cross-index-source';
@@ -7,11 +7,11 @@ import { WGSN_DESIGNATIONS } from '../naming/wgsn-designations-tsv';
 import { CON_INDEX } from '../parse/constellations/constellations';
 import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
-import { artifactRows } from '../../util/sources/source';
+import { artifactRows, isReadable } from '../../util/sources/source';
 import { catalogueFixture, flamsteedRow } from './flamsteed-fixture';
 import { flamsteedIndex, type FlamsteedIndex, type StarKeys } from './flamsteed-pure';
 import { flamsteedText, numberedIdent, parseFlamsteed } from './flamsteed-text-pure';
-import { flamsteedCatalogue } from './wagman-pure';
+import { flamsteedCatalogue, type FlamsteedCatalogue } from './wagman-pure';
 import { WAGMAN_COUNTS, WAGMAN_STARS } from './wagman-source';
 
 const CATALOGUE = catalogueFixture({ Sgr: 30, Lyr: 5, Sco: 9 }, {
@@ -113,9 +113,13 @@ describe('flamsteedIndex', () => {
   });
 });
 
-describe('the rule over the committed tables', () => {
-  const catalogue = flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), BSC5.read());
-  const committed = flamsteedIndex({ catalogue, wgsn: artifactRows(WGSN_DESIGNATIONS), iv27a: CROSS_INDEX.read(), simbad: SIMBAD_IDENTS.read() });
+describe.skipIf(![BSC5, CROSS_INDEX, SIMBAD_IDENTS].every(isReadable))('the rule over the committed tables', () => {
+  let catalogue: FlamsteedCatalogue;
+  let committed: FlamsteedIndex;
+  beforeAll(() => {
+    catalogue = flamsteedCatalogue(WAGMAN_STARS.read(), WAGMAN_COUNTS.read(), BSC5.read());
+    committed = flamsteedIndex({ catalogue, wgsn: artifactRows(WGSN_DESIGNATIONS), iv27a: CROSS_INDEX.read(), simbad: SIMBAD_IDENTS.read() });
+  });
 
   it('puts every number the paper identifies on its star', () => {
     const missed = catalogue.numbers.filter(({ object }) => object === 'star').flatMap(({ flamsteed, hds, secondOf }) => {

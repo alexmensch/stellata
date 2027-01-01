@@ -52,8 +52,8 @@ function failed(a: Allocation): readonly string[] {
 
 describe('allocate: resolution and minting', () => {
   const objects: SidObject[] = [
-    star('spine:1', 'sol:sun', 'hd:1'),
-    star('spine:2', 'hip:32349', 'hd:48915', 'gaia_dr3:9'),
+    star('i259:1', 'sol:sun', 'hd:1'),
+    star('i259:2', 'hip:32349', 'hd:48915', 'gaia_dr3:9'),
     star('magnitude:5', 'gaia_dr3:594599568167552'),
     star('multiples:04357+1010/Aa,Ab', 'synth:04357+1010-Aa,Ab'),
     { designations: ['cloud:orion-a'], kind: 'cloud', label: 'cloud orion-a', origin: 'clouds:orion-a', admission: { kind: 'declared', code: 'allocation.mint.cloud' } },
@@ -73,8 +73,8 @@ describe('allocate: resolution and minting', () => {
     ]);
     expect(a.outcomes.map((o) => o.sid)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(a.events.map((e) => [e.sid, e.event, e.code, e.params])).toEqual([
-      [1, 'mint', ADMIT, '{"key":"spine:1"}'],
-      [2, 'mint', ADMIT, '{"key":"spine:2"}'],
+      [1, 'mint', ADMIT, '{"key":"i259:1"}'],
+      [2, 'mint', ADMIT, '{"key":"i259:2"}'],
       [3, 'mint', ADMIT, '{"key":"magnitude:5"}'],
       [4, 'mint', ADMIT, '{"key":"multiples:04357+1010/Aa,Ab"}'],
       [5, 'mint', 'allocation.mint.cloud', '{"key":"clouds:orion-a"}'],
@@ -94,14 +94,14 @@ describe('allocate: resolution and minting', () => {
   });
 
   it('refuses to mint an object no stage admits, naming it', () => {
-    expect(failed(run({ objects: [star('spine:9', 'hip:9')] }))).toEqual([
-      'spine:9 {hip:9}: no lineage stage records the decision that admitted it, so it cannot be minted',
+    expect(failed(run({ objects: [star('i259:9', 'hip:9')] }))).toEqual([
+      'i259:9 {hip:9}: no lineage stage records the decision that admitted it, so it cannot be minted',
     ]);
   });
 
   it('never re-keys: a later-acquired stronger designation joins the class', () => {
     const a = allocated(run({
-      objects: [star('spine:1', 'hip:7', 'gaia_dr3:594599568167552')],
+      objects: [star('i259:1', 'hip:7', 'gaia_dr3:594599568167552')],
       ledger: [row(1, 'gaia_dr3:594599568167552')],
     }));
     expect(a.outcomes.map((o) => o.sid)).toEqual([1]);
@@ -116,7 +116,7 @@ describe('allocate: resolution and minting', () => {
       isSol: false, hip: null, hd: 281098, hr: null, hdAlt: [35908], hrAlt: [],
       gl: null, gaiaSourceId: null, syntheticId: null,
     });
-    const a = allocated(run({ objects: [star('spine:1', ...designations)], ledger: [row(1, 'hd:281098')] }));
+    const a = allocated(run({ objects: [star('i259:1', ...designations)], ledger: [row(1, 'hd:281098')] }));
     expect(a.outcomes.map((o) => o.sid)).toEqual([1]);
   });
 
@@ -131,9 +131,9 @@ describe('allocate: resolution and minting', () => {
 
   it('a stored edge puts two objects in one class, under one SID', () => {
     const a = allocated(run({
-      objects: [star('spine:1', 'hip:1'), star('magnitude:5', 'gaia_dr3:5')],
+      objects: [star('i259:1', 'hip:1'), star('magnitude:5', 'gaia_dr3:5')],
       storedEdges: [{ a: 'hip:1', b: 'gaia_dr3:5' }],
-    }, upstream({}, { 'spine:1': ADMIT, 'magnitude:5': ADMIT })));
+    }, upstream({}, { 'i259:1': ADMIT, 'magnitude:5': ADMIT })));
     expect(a.minted.map((m) => m.canonicalKey)).toEqual(['hip:1']);
     expect(a.outcomes.map((o) => o.sid)).toEqual([1, 1]);
   });
@@ -148,15 +148,15 @@ describe('allocate: resolution and minting', () => {
   });
 
   it('errors on a keyless object', () => {
-    expect(failed(run({ objects: [star('spine:1', 'hd:1'), star('spine:2', 'hd:1')] }))).toEqual([
-      'spine:1: no usable designation (keyless)', 'spine:2: no usable designation (keyless)',
+    expect(failed(run({ objects: [star('i259:1', 'hd:1'), star('i259:2', 'hd:1')] }))).toEqual([
+      'i259:1: no usable designation (keyless)', 'i259:2: no usable designation (keyless)',
     ]);
   });
 });
 
 describe('allocate: SIDs that leave the build', () => {
   const ledger = [row(1, 'hip:1'), row(2, 'gaia_dr3:2')];
-  const live = [star('spine:1', 'hip:1')];
+  const live = [star('i259:1', 'hip:1')];
 
   it('a coded removal writes exactly one retire event carrying its code and upstream decision', () => {
     const up = upstream({ 'gaia_dr3:2': { decisions: [decision('multiples:X/B', 'promotion.dropped.no-absmag', 'retire')], seenBy: ['promotion'] } });
@@ -170,7 +170,7 @@ describe('allocate: SIDs that leave the build', () => {
 
   it('a park writes no event: the SID stays live, absent from this build, and is asked about on every run', () => {
     const up = upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
     });
     const a = allocated(run({ objects: live, ledger }, up));
     expect(a.events).toEqual([]);
@@ -194,14 +194,14 @@ describe('allocate: SIDs that leave the build', () => {
 
   it('a merge writes a merge event naming the SID its target record carries', () => {
     const a = allocated(run({ objects: live, ledger }, upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:9', 'membership.fold', 'merge', 'spine:1')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:9', 'membership.fold', 'merge', 'i259:1')], seenBy: ['membership'] },
     })));
     expect(a.events.map((e) => [e.sid, e.event, e.code, e.successor])).toEqual([[2, 'merge', 'membership.fold', 1]]);
   });
 
   it('lists the keys no decision explains on the failure, for the synth candidate report', () => {
     const a = run({ objects: live, ledger: [...ledger, row(3, 'synth:04357+1010-B')] }, upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
     }));
     expect(a.kind === 'failed' && a.unexplained).toEqual(['synth:04357+1010-B']);
   });
@@ -217,31 +217,31 @@ describe('allocate: SIDs that leave the build', () => {
 
   it('fails closed on a merge mixed with another removal', () => {
     const errors = failed(run({ objects: live, ledger }, upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:9', 'membership.fold', 'merge', 'spine:1'), decision('spine:9', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:9', 'membership.fold', 'merge', 'i259:1'), decision('i259:9', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
     })));
     expect(errors[0]).toMatch(/a merge mixed with other removals/);
   });
 
   it('fails closed on a merge whose target carries no SID in this build', () => {
     const errors = failed(run({ objects: live, ledger }, upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:9', 'membership.fold', 'merge', 'spine:404')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:9', 'membership.fold', 'merge', 'i259:404')], seenBy: ['membership'] },
     })));
     expect(errors[0]).toMatch(/reach no single SID/);
   });
 
   it('names the ambiguity when an orphan\'s key is now carried by two objects', () => {
     const errors = failed(run({
-      objects: [star('spine:1', 'hip:1', 'hd:9'), star('spine:3', 'hip:3', 'hd:9')],
+      objects: [star('i259:1', 'hip:1', 'hd:9'), star('i259:3', 'hip:3', 'hd:9')],
       ledger: [row(1, 'hip:1'), row(2, 'hd:9'), row(3, 'hip:3')],
     }));
     expect(errors).toEqual([
-      'sid 2 (hd:9) left the build: 2 objects now carry its key, so it names none of them; a bridge in sameas-overrides.tsv to the one it was must say which: spine:1 {hip:1, hd:9}; spine:3 {hip:3, hd:9}',
+      'sid 2 (hd:9) left the build: 2 objects now carry its key, so it names none of them; a bridge in sameas-overrides.tsv to the one it was must say which: i259:1 {hip:1, hd:9}; i259:3 {hip:3, hd:9}',
     ]);
   });
 
   it('only a SID keyed in the caller\'s scope can leave its build', () => {
     const a = allocated(run({ objects: live, ledger: [...ledger, row(3, 'cloud:gone', 'cloud')] }, upstream({
-      'gaia_dr3:2': { decisions: [decision('spine:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('i259:7', 'placement.park.no-position', 'park')], seenBy: ['membership'] },
     })));
     expect(a.removals.map((r) => r.sid)).toEqual([2]);
   });
@@ -255,11 +255,11 @@ describe('allocate: SIDs that leave the build', () => {
 
 describe('allocate: two active SIDs in one class', () => {
   const ledger = [row(1, 'hip:1'), row(2, 'gaia_dr3:2')];
-  const objects = [star('spine:1', 'hip:1', 'gaia_dr3:2')];
+  const objects = [star('i259:1', 'hip:1', 'gaia_dr3:2')];
 
   it('merges the loser into the survivor when its decision says so', () => {
     const a = allocated(run({ objects, ledger }, upstream({
-      'gaia_dr3:2': { decisions: [decision('magnitude:2', 'membership.fold', 'merge', 'spine:1')], seenBy: ['membership'] },
+      'gaia_dr3:2': { decisions: [decision('magnitude:2', 'membership.fold', 'merge', 'i259:1')], seenBy: ['membership'] },
     })));
     expect(a.outcomes.map((o) => o.sid)).toEqual([1]);
     expect(a.events.map((e) => [e.sid, e.event, e.successor])).toEqual([[2, 'merge', 1]]);
@@ -271,31 +271,31 @@ describe('allocate: two active SIDs in one class', () => {
       const a = allocated(run({ objects, ledger }, upstream(causes)));
       expect(a.outcomes.map((o) => o.sid)).toEqual([1]);
       expect(a.events.map((e) => [e.sid, e.event, e.code, e.params, e.successor])).toEqual([
-        [2, 'merge', 'allocation.merged.same-class', '{"key":"spine:1"}', 1],
+        [2, 'merge', 'allocation.merged.same-class', '{"key":"i259:1"}', 1],
       ]);
-      expect(a.removals).toMatchObject([{ kind: 'merged', sid: 2, into: 1, decision: { stage: 'allocation', origin: 'spine:1' } }]);
+      expect(a.removals).toMatchObject([{ kind: 'merged', sid: 2, into: 1, decision: { stage: 'allocation', origin: 'i259:1' } }]);
     }
   });
 
   it('keys the same-class merge on the class member that carries the loser\'s key', () => {
     const a = allocated(run({
-      objects: [star('spine:1', 'hip:1'), star('spine:7', 'hd:7', 'gaia_dr3:2')],
+      objects: [star('i259:1', 'hip:1'), star('i259:7', 'hd:7', 'gaia_dr3:2')],
       storedEdges: [{ a: 'hip:1', b: 'hd:7' }],
       ledger,
     }));
-    expect(a.events.map((e) => [e.sid, e.params, e.successor])).toEqual([[2, '{"key":"spine:7"}', 1]]);
+    expect(a.events.map((e) => [e.sid, e.params, e.successor])).toEqual([[2, '{"key":"i259:7"}', 1]]);
   });
 
   it('keys the same-class merge on the stored edge when no class member carries the loser\'s key', () => {
     const a = allocated(run({
-      objects: [star('spine:1', 'hip:1')],
+      objects: [star('i259:1', 'hip:1')],
       storedEdges: [{ a: 'hip:1', b: 'gaia_dr3:2' }],
       ledger,
     }));
     expect(a.events.map((e) => [e.sid, e.event, e.code, e.params, e.successor])).toEqual([
       [2, 'merge', 'allocation.merged.same-class', '{"key":"sameas:hip:1|gaia_dr3:2"}', 1],
     ]);
-    expect(a.removals).toMatchObject([{ decision: { origin: 'sameas:hip:1|gaia_dr3:2', into: 'spine:1' } }]);
+    expect(a.removals).toMatchObject([{ decision: { origin: 'sameas:hip:1|gaia_dr3:2', into: 'i259:1' } }]);
   });
 
   it('fails closed when a stage retires or parks a loser the class keeps in service', () => {
@@ -318,18 +318,18 @@ describe('allocate: a retired class reappears', () => {
   const ledger = [row(1, 'hip:1')];
 
   it('reinstates the original SID under the code of the decision that admitted it', () => {
-    const a = allocated(run({ objects: [star('spine:1', 'hip:1')], ledger, events: [ev(1, 'retire')] }, upstream({}, { 'spine:1': ADMIT })));
+    const a = allocated(run({ objects: [star('i259:1', 'hip:1')], ledger, events: [ev(1, 'retire')] }, upstream({}, { 'i259:1': ADMIT })));
     expect(a.outcomes.map((o) => o.sid)).toEqual([1]);
     expect(a.minted).toEqual([]);
     expect(a.events.map((e) => [e.sid, e.event, e.code])).toEqual([[1, 'reinstate', ADMIT]]);
   });
 
   it('fails closed with no admitting decision', () => {
-    expect(failed(run({ objects: [star('spine:1', 'hip:1')], ledger, events: [ev(1, 'retire')] }))[0]).toMatch(/cannot be reinstated/);
+    expect(failed(run({ objects: [star('i259:1', 'hip:1')], ledger, events: [ev(1, 'retire')] }))[0]).toMatch(/cannot be reinstated/);
   });
 
   it('a reinstated SID resolves with no new event', () => {
-    const a = allocated(run({ objects: [star('spine:1', 'hip:1')], ledger, events: [ev(1, 'retire'), ev(1, 'reinstate')] }));
+    const a = allocated(run({ objects: [star('i259:1', 'hip:1')], ledger, events: [ev(1, 'retire'), ev(1, 'reinstate')] }));
     expect(a.events).toEqual([]);
   });
 });
