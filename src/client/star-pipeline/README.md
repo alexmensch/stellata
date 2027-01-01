@@ -120,7 +120,9 @@ that is not a star position: the four source attributes, the layer
 (`pulsation/README.md`), `StarLocalCluster` (`local-pass/README.md`) and
 the core-mask gate, plus the CPU mirrors every size and pick question is
 answered from — `renderedSizePx`, `peakDiscSizePx`, `chartDiscPxFor`,
-`pickPrefilterSizePx`, `resolveStarPick`, `passRoutingFor`.
+`pickPrefilterSizePx`, `resolveStarPick`, `drawnWidthPx`, `passRoutingFor`.
+`drawnWidthPx` is the one answer to how wide a star is drawn this frame, in
+either mode; both brightness rates, the pulse's and the eclipse's, take it.
 
 **It does not own `StarFrame`, and cannot.** `BinariesAttachment` needs the
 frame's position arrays at construction and the pipeline needs the

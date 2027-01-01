@@ -124,7 +124,7 @@ this field deliberately shares none of its screen-pixel LOD.
 
 A dip's slope is `targets` differenced against `prevTargets` over the
 elapsed sim time, in [visible steps](../../visible-step/README.md) at the
-width the dimmed star is drawn; the two maps ping-pong at the top of `update`, so the
+width the dimmed star is drawn, a star drawn nowhere reporting nothing; the two maps ping-pong at the top of `update`, so the
 pair costs no allocation. Exact, zero through totality on its own, and no
 model of stellar radii or shadow speeds — the planet field's dims use the
 same mechanism.

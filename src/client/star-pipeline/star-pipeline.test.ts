@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { VAR_TYPE_ECLIPSING } from '../../catalog-format/record/catalog-pure';
 import type { BinariesData } from '../binaries/binaries-loader';
 import type { BinaryOrbitPathLayer } from '../binaries/orbit-paths/binary-orbit-path-layer';
+import { renderedSizeComponents } from '../camera/controls/star-physics';
 import { chartDiscPxForAppMag } from '../chart-mode/chart-disc-pure';
 import { DEFAULT_FILTER, type FilterState } from '../filters/filter-state';
 import { FloatingOrigin } from '../frame/floating-origin';
@@ -277,6 +278,27 @@ describe('StarPipeline — per-star answers', () => {
     h.pipeline.setHiddenStar(null);
     expect(h.uniforms.uHideFocusIdx.value).toBe(NO_INSTANCE);
     expect(h.pipeline.resolveStarPick(0).visible).toBe(true);
+  });
+});
+
+describe('StarPipeline — the drawn width', () => {
+  it('is the realistic footprint, or the ink disc in chart mode', () => {
+    const h = makeHarness({ nearStar: true });
+    expect(h.pipeline.drawnWidthPx(0)).toBe(h.pipeline.renderedSizePx(0));
+
+    h.filter.chart = true;
+    const { appMag } = renderedSizeComponents({
+      catalog: h.catalog, camPos: h.camera.position, localPositions: h.frame.localPositions,
+      uniforms: h.uniforms, filter: h.filter, suppressPulsation: h.pipeline.suppressPulsation,
+    }, 0, { appMag: 0, appSizePx: 0, physSizePx: 0, physSizePxUncapped: 0 });
+    expect(h.pipeline.drawnWidthPx(0)).toBe(h.pipeline.chartDiscPxFor(appMag));
+    expect(h.pipeline.drawnWidthPx(0)).not.toBe(h.pipeline.renderedSizePx(0));
+  });
+
+  it('is null for a star the frame does not draw', () => {
+    const h = makeHarness({ nearStar: true });
+    h.pipeline.setHiddenStar(0);
+    expect(h.pipeline.drawnWidthPx(0)).toBeNull();
   });
 });
 

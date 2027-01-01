@@ -3,9 +3,8 @@
 import type * as THREE from 'three';
 import type { BinariesAttachment } from '../binaries/binaries-attachment';
 import { DIM_FLOOR } from '../binaries/eclipse/eclipse-photometry-pure';
-import type { ResolvedCandidate } from '../camera/controls/star-geometry';
 import * as starPhysics from '../camera/controls/star-physics';
-import { resolveStarPickVisibility } from '../camera/controls/star-pick-visibility-pure';
+import { resolveStarPickVisibility, type StarPickVisibility } from '../camera/controls/star-pick-visibility-pure';
 import { chartDiscPxForAppMag, type ChartDiscParams } from '../chart-mode/chart-disc-pure';
 import type { SurvivorCountsRead } from '../debug/survivor-counts';
 import { mark as perfMark, measure as perfMeasure } from '../debug/perf-hud';
@@ -108,7 +107,7 @@ export class StarPipeline {
       suppressPulsation: this.suppressPulsationMask,
       localPositionInto: (idx, out) => frame.localPositionInto(idx, out),
       radiusPc: (idx) => catalog.physicalRadius[idx] * R_SUN_PC,
-      drawnWidthPx: (idx) => (this.resolveStarPick(idx).visible ? this.pickPrefilterSizePx(idx) : null),
+      drawnWidthPx: (idx) => this.drawnWidthPx(idx),
       modelDays: () => uniforms.uModelDays.value,
     });
 
@@ -241,9 +240,9 @@ export class StarPipeline {
 
   /** Whether the renderer puts a pixel on screen for this star, and the disc
    *  radius it actually draws — the pick gate proper, as against
-   *  `drawCutoffMag`'s intrinsic-magnitude prefilter. Runs per pick
-   *  candidate, never per frame. */
-  resolveStarPick(idx: number): ResolvedCandidate {
+   *  `drawCutoffMag`'s intrinsic-magnitude prefilter. Runs per candidate of a
+   *  pick or a cadence walk, never over the catalogue. */
+  resolveStarPick(idx: number): StarPickVisibility {
     const { deps } = this;
     // No A_V answer errs toward pickable: the fallback path still dims the
     // star, and reproducing its march on the CPU needs the voxel grid the
@@ -265,6 +264,13 @@ export class StarPipeline {
       thresholdMag: deps.exposure.getThresholdMag(),
       whitePoint: deps.emitterUniforms.uWhitePoint.value,
     });
+  }
+
+  /** The width the star is drawn at this frame, chart mode's disc included;
+   *  null when it puts nothing on screen. */
+  drawnWidthPx(idx: number): number | null {
+    const { visible, drawnPx } = this.resolveStarPick(idx);
+    return visible ? drawnPx : null;
   }
 
   /** Debug-HUD view of the disc/glow routing for one star at a given eclipse

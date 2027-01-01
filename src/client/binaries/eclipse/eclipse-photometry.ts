@@ -189,21 +189,20 @@ export class EclipsePhotometryField {
 
   /** The fastest dip slope over the pairs that reached the dim walk, in
    *  visible steps of the back component at its drawn width. */
-  cadenceReport(simDtS: number, drawnWidthPx: (idx: number) => number): CadenceReport {
+  cadenceReport(simDtS: number, drawnWidthPx: (idx: number) => number | null): CadenceReport {
     if (!(Number.isFinite(simDtS) && simDtS !== 0)) return CADENCE_REPORT_STILL;
     let observedBrightnessSteps = 0;
-    for (const [idx, dim] of this.targets) {
+    const observe = (idx: number, change: number) => {
+      const widthPx = drawnWidthPx(idx);
+      if (widthPx === null) return;
       observedBrightnessSteps = fasterRate(
-        observedBrightnessSteps,
-        visibleSteps(Math.abs(dim - (this.prevTargets.get(idx) ?? 1)), drawnWidthPx(idx)),
-      );
-    }
+        observedBrightnessSteps, visibleSteps(Math.abs(change), widthPx));
+    };
+    for (const [idx, dim] of this.targets) observe(idx, dim - (this.prevTargets.get(idx) ?? 1));
     // A dip that ENDED this frame has no entry in `targets` and would
     // otherwise be missed on the way back up.
     for (const [idx, prev] of this.prevTargets) {
-      if (this.targets.has(idx)) continue;
-      observedBrightnessSteps = fasterRate(
-        observedBrightnessSteps, visibleSteps(Math.abs(1 - prev), drawnWidthPx(idx)));
+      if (!this.targets.has(idx)) observe(idx, 1 - prev);
     }
     return {
       screenPxPerSimS: 0,

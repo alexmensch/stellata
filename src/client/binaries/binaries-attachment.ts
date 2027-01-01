@@ -52,8 +52,9 @@ export interface BinariesAttachmentDeps {
   /** Runs after the orbit walk and before eclipse photometry, whose line of
    *  sight reads the camera this moves. */
   rideFocal: (walkedPositions: WalkedPositions) => void;
-  /** The width a star is drawn at, CSS px. Read only once frames render. */
-  drawnWidthPx: (idx: number) => number;
+  /** The width a star is drawn at, CSS px; null when it puts nothing on
+   *  screen. Read only once frames render. */
+  drawnWidthPx: (idx: number) => number | null;
   invalidate: (reason: string) => void;
 }
 

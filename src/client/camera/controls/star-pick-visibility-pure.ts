@@ -30,14 +30,23 @@ export interface StarPickVisibilityArgs {
   whitePoint: number;
 }
 
-export function resolveStarPickVisibility(a: StarPickVisibilityArgs): ResolvedCandidate {
-  if (a.focalHidden) return { visible: false, hitRadius: 0 };
+export type StarPickVisibility = ResolvedCandidate & {
+  /** Diameter of the ink this frame draws, CSS px; 0 when it draws none. */
+  drawnPx: number;
+};
+
+const NOT_DRAWN: StarPickVisibility = { visible: false, hitRadius: 0, drawnPx: 0 };
+
+export function resolveStarPickVisibility(a: StarPickVisibilityArgs): StarPickVisibility {
+  if (a.focalHidden) return NOT_DRAWN;
   const c = a.components;
 
   if (a.chartDiscPx !== null) {
+    const visible = c.appMag <= a.limitMag;
     return {
-      visible: c.appMag <= a.limitMag,
+      visible,
       hitRadius: discHitRadiusPx(a.chartDiscPx),
+      drawnPx: visible ? a.chartDiscPx : 0,
     };
   }
 
@@ -47,7 +56,7 @@ export function resolveStarPickVisibility(a: StarPickVisibilityArgs): ResolvedCa
   // mirroring the dim there would hide a star that is on screen.
   const pass = colourPassFor(c.appSizePx, c.physSizePx);
   const dim = pass === STAR_PASS_GLOW ? a.eclipseDim : 1;
-  if (dim <= 0) return { visible: false, hitRadius: 0 };
+  if (dim <= 0) return NOT_DRAWN;
 
   // The shader folds the dim into appMag BEFORE deriving pxSize, so a
   // dimmed star draws a smaller quad as well as a fainter one; without the
@@ -55,15 +64,14 @@ export function resolveStarPickVisibility(a: StarPickVisibilityArgs): ResolvedCa
   const appMag = dim < 1 ? c.appMag - 2.5 * Math.log10(dim) : c.appMag;
   const appSizePx = dim < 1 ? a.appSizePxForMag(appMag) : c.appSizePx;
 
-  return {
-    visible: emitterPutsInkOnScreen({
-      appMag,
-      exposure: a.exposure,
-      thresholdMag: a.thresholdMag,
-      physRadiusPx: 0.5 * c.physSizePxUncapped,
-      whitePoint: a.whitePoint,
-      tapered: pass === STAR_PASS_GLOW,
-    }),
-    hitRadius: discHitRadiusPx(Math.max(appSizePx, c.physSizePx)),
-  };
+  const visible = emitterPutsInkOnScreen({
+    appMag,
+    exposure: a.exposure,
+    thresholdMag: a.thresholdMag,
+    physRadiusPx: 0.5 * c.physSizePxUncapped,
+    whitePoint: a.whitePoint,
+    tapered: pass === STAR_PASS_GLOW,
+  });
+  const quadPx = Math.max(appSizePx, c.physSizePx);
+  return { visible, hitRadius: discHitRadiusPx(quadPx), drawnPx: visible ? quadPx : 0 };
 }
