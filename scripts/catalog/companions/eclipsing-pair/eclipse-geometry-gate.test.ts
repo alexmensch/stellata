@@ -11,13 +11,13 @@ import { CATALOG_MANIFEST_FILENAME, recordHasLight } from '../../../../src/catal
 import { publicFile } from '../../../util/paths';
 import { loadCatalog } from '../../catalog-lookup';
 import { CATALOG_PAIR_ENDS } from '../record-index/catalog-pair-ends-source';
-import { eclipseGeometry } from './eclipse-geometry-pure';
+import { eclipseGeometry, type EclipseGeometry } from './eclipse-geometry-pure';
 
 const BINARIES = publicFile(PUBLIC_FILES.binaries);
 const skip = ![BINARIES, publicFile(CATALOG_MANIFEST_FILENAME), BUILD_FILES.catalogPairEnds].every(existsSync);
 
 /** The eclipsing pairs whose own tilt and radii, as shipped, bring neither star in front of the other. */
-const DO_NOT_LINE_UP: Readonly<Record<string, string>> = {
+const DO_NOT_LINE_UP: Readonly<Record<string, Exclude<EclipseGeometry, 'eclipses'>>> = {
   '06328-1110-AB': 'misses unless the companion is large',
   '15169-6057-Aa1,Aa2': 'misses unless the companion is large',
   '18098-1533-AB': 'misses',
@@ -42,6 +42,6 @@ describe.skipIf(skip)('eclipsing pairs of the built file', () => {
       );
       return geometry === 'eclipses' ? [] : [[systemId, geometry] as const];
     });
-    expect(Object.fromEntries(found.sort())).toEqual(DO_NOT_LINE_UP);
+    expect(Object.fromEntries(found)).toEqual(DO_NOT_LINE_UP);
   });
 });
