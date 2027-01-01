@@ -166,8 +166,8 @@ than none:
 - **every `set` keys a row** of the table it corrects, and
 - **every `set` changes the cell** — restating the value already there means
   the correction is stale, and `applyCellSets` fails it rather than carry it;
-- **a `set` with a `was` also fails once the cell reads anything else**, so an
-  upstream change is reviewed, not overwritten.
+- **every `set` states what the cell reads (`was`), and fails once it reads
+  anything else**, so an upstream change is reviewed, not overwritten.
 
 `applyCellSets(rows, sets, table)` takes the corrected table's own key,
 getter and copy-with-cell, so it applies to a typed record and to a raw

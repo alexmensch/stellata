@@ -27,12 +27,12 @@ wgsn_designations.tsv          Derived. One row per normalised designation:
                                half, component, HIP / HR / HD, source
                                (nec / faints / iv27a / v50).
 wgsn_nec_corrections.tsv       Hand-curated. NEC.csv cells other sources
-                               refute, set right the same way, each row also
-                               stating what the file prints: nec, column,
+                               refute, set right the same way: nec, column,
                                printed, value, evidence. One row today.
 wgsn_faints_corrections.tsv    Hand-curated. wgsnFaints.csv cells that are
                                not what their column says, set right before
-                               the parse reads them: wgsn_id, column, value,
+                               the parse reads them: wgsn_id, column,
+                               printed (what the file states), value,
                                evidence. Three rows today, the Vmag cells
                                below.
 ```
@@ -71,7 +71,7 @@ the per-class counts, `wgsn-expected.json` pins them:
   `wgsn_faints_corrections.tsv` empties those three cells, each row with its
   evidence, before the parse sees them. The file keeps the corrections
   discipline the spine's has ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections)):
-  a row keying no faints row, or restating the cell's current value, fails
+  a row keying no faints row, or whose cell no longer reads `printed`, fails
   `build:wgsn` — so a refresh that fixes the cells upstream retires its row
   rather than leaving it to do nothing.
 - **NEC.csv's row for 22 Crt A prints its HD number in the HIP column**, and

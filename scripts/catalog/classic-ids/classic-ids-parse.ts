@@ -2,6 +2,7 @@
 // data/classic-ids/. See /data/classic-ids/README.md#provenance.
 import type { Declared } from '../../util/sources/source';
 import { sourceRowRef, type RowKeyed, type OneRowRef } from '../../util/sources/row-ref-pure';
+import { evidenceOf } from '../../util/tsv/cell-corrections-pure';
 import { readTable } from '../../util/tsv/table-pure';
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
 import { citedParallax, type CitedParallax } from '../cited-parallax';
@@ -97,15 +98,16 @@ export function parseCrossIndexTsv(text: string, from: Declared): CrossIndexRow[
 export interface CrossIndexCorrection {
   hd: number;
   belongsTo: number;
+  evidence: string;
 }
 
 export function parseCrossIndexCorrectionsTsv(text: string, from: Declared): CrossIndexCorrection[] {
   const out: CrossIndexCorrection[] = [];
-  for (const row of readTable({ ...from, columns: ['hd', 'belongs_to'] as const, comments: true }, text)) {
+  for (const row of readTable({ ...from, columns: ['hd', 'belongs_to', 'evidence'] as const, comments: true }, text)) {
     const hd = row.int('hd');
     const belongsTo = row.int('belongs_to');
     if (hd === null || belongsTo === null) return row.failIncompletePair('hd', 'belongs_to');
-    out.push({ hd, belongsTo });
+    out.push({ hd, belongsTo, evidence: evidenceOf(row, 'evidence', `HD ${hd}`) });
   }
   return out;
 }
