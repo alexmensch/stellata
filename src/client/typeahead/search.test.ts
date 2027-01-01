@@ -127,29 +127,32 @@ describe('search / buildBayerLabels', () => {
 });
 
 describe('search / buildComponentLabels', () => {
-  const CEN = { code: 'Cen', name: 'Centauri' };
+  const CONS = [{ code: 'Cen', name: 'Centauri' }, { code: 'And', name: 'Andromedae' }];
+  const labelsOf = (primary: SearchEntry, comp: string): string[] => buildComponentLabels(primary, CONS, comp).map(({ label }) => label);
+
   it('expands "<system> <letter>" across every Bayer + Flamsteed form', () => {
-    const primary: SearchEntry = { i: 0, b: 'α', bx: 1, f: 21, c: 0 };
-    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', CEN, 'C');
-    expect(labels).toContain('Alpha Cen C');
-    expect(labels).toContain('Alpha Centauri C');
-    expect(labels).toContain('α Cen C');
-    expect(labels).toContain('Alf Cen C');
-    expect(labels).toContain('21 Cen C');
-    expect(labels).toContain('21 Centauri C');
+    expect(labelsOf({ i: 0, b: 'α', bx: 1, f: 21, c: 0 }, 'C')).toEqual(expect.arrayContaining([
+      'Alpha Cen C', 'Alpha Centauri C', 'α Cen C', 'Alf Cen C', '21 Cen C', '21 Centauri C',
+    ]));
   });
 
   it('drops the Bayer index — the base is the system, not α¹', () => {
-    const primary: SearchEntry = { i: 0, b: 'α', bx: 1, c: 0 };
-    const labels = buildComponentLabels(primary, 'Cen', 'Centauri', CEN, 'B');
+    const labels = labelsOf({ i: 0, b: 'α', bx: 1, c: 0 }, 'B');
     expect(labels).not.toContain('α¹ Cen B');
     expect(labels).toContain('α Cen B');
+  });
+
+  it('names the Flamsteed form for the number\'s own constellation, and ranks its full name as an expansion', () => {
+    const labels = buildComponentLabels({ i: 0, b: 'φ', f: 54, fc: 1, c: 0 }, CONS, 'B');
+    expect(labels).toContainEqual({ label: '54 And B', conExpansion: false });
+    expect(labels).toContainEqual({ label: '54 Andromedae B', conExpansion: true });
+    expect(labels).toContainEqual({ label: 'φ Centauri B', conExpansion: true });
   });
 
   it('returns nothing when the primary has no Bayer or Flamsteed', () => {
     // A proper-name-only primary yields no base: "Rigil Kentaurus C" would be
     // wrong (the proper names component A, not the system).
-    expect(buildComponentLabels({ i: 0, p: 'Sol', c: 0 }, 'Cen', 'Centauri', CEN, 'B')).toEqual([]);
+    expect(labelsOf({ i: 0, p: 'Sol', c: 0 }, 'B')).toEqual([]);
   });
 });
 
@@ -283,40 +286,26 @@ describe('search / formatGcvsDesignation', () => {
 });
 
 describe('search / buildGcvsLabels', () => {
-  it('emits the abbreviated form plus a con-name-expanded variant', () => {
-    expect(buildGcvsLabels('V0645 Cen', 'Cen', 'Centauri')).toEqual([
-      'V645 Cen',
-      'V645 Centauri',
+  const CONS = [
+    { code: 'Cen', name: 'Centauri' }, { code: 'CrB', name: 'Coronae Borealis' }, { code: 'Peg', name: 'Pegasi' }, { code: 'Dor', name: 'Doradus' },
+  ];
+  const labelsOf = (designation: string): string[] => buildGcvsLabels(designation, CONS).map(({ label }) => label);
+
+  it('emits the abbreviated form plus one expanded to the constellation the name itself ends in', () => {
+    expect(buildGcvsLabels('V0645 Cen', CONS)).toEqual([
+      { label: 'V645 Cen', conExpansion: false },
+      { label: 'V645 Centauri', conExpansion: true },
     ]);
-    expect(buildGcvsLabels('VY CMa', 'CMa', 'Canis Majoris')).toEqual([
-      'VY CMa',
-      'VY Canis Majoris',
-    ]);
+    expect(labelsOf('R crb')).toEqual(['R crb', 'R Coronae Borealis']);
   });
 
-  it('emits only the abbreviated form when no constellation name is known', () => {
-    expect(buildGcvsLabels('R CrB', '', '')).toEqual(['R CrB']);
-  });
-
-  // 6,079 of the 14,148 GCVS-named entries end in a serial or a field number
-  // rather than an abbreviation. Rewriting that token invented designations
-  // that do not exist, in constellations the number has nothing to do with.
-  it('never expands a trailing token that is not the constellation code', () => {
-    expect(buildGcvsLabels('NSV 04199', 'Lup', 'Lupi')).toEqual(['NSV 04199']);
+  it('never expands a trailing token that is no constellation abbreviation', () => {
+    expect(labelsOf('NSV 04199')).toEqual(['NSV 04199']);
     // The V-number padding strip is anchored at the start of the designation,
     // so a Magellanic field number keeps its zeros — one label either way.
-    expect(buildGcvsLabels('LMC V0471', 'Dor', 'Doradus')).toEqual(['LMC V0471']);
-    expect(buildGcvsLabels('SMC V0018', 'Tuc', 'Tucanae')).toEqual(['SMC V0018']);
-    // A component letter fused onto the abbreviation is not the abbreviation:
-    // the expansion this used to emit ("EQ Pegasi") dropped the component.
-    expect(buildGcvsLabels('EQ PegA', 'Peg', 'Pegasi')).toEqual(['EQ PegA']);
-  });
-
-  it('matches the abbreviation case-insensitively', () => {
-    expect(buildGcvsLabels('R crb', 'CrB', 'Coronae Borealis')).toEqual([
-      'R crb',
-      'R Coronae Borealis',
-    ]);
+    expect(labelsOf('LMC V0471')).toEqual(['LMC V0471']);
+    // A component letter fused onto the abbreviation is not the abbreviation.
+    expect(labelsOf('EQ PegA')).toEqual(['EQ PegA']);
   });
 });
 

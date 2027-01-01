@@ -198,15 +198,12 @@ at the start, so `LMC V0471` keeps its zeros). A variable with no
 proper/Bayer/Flamsteed name (VY CMa, RR Lyr) takes its GCVS designation
 as its display label via `buildStarLabels`.
 
-**The expansion is gated on the trailing token BEING the entry's
-constellation code**, not on the entry having a constellation. 6,079 of
-the 14,148 GCVS-named entries end in something else — NSV serials
-(`NSV 04199`) and Magellanic field numbers (`LMC V0471`) — and rewriting
-that token emitted "NSV Lupus" / "LMC Dorado": a designation that does not
-exist, in a constellation the number has nothing to do with. Gating on the
-entry's own code rather than on "is some IAU abbreviation" is equivalent
-today (zero entries disagree, since the build's `desigCon` is set *from* the
-designation) and stays correct if they ever diverge.
+**The expansion is gated on the trailing token BEING an IAU abbreviation**, and
+takes that constellation, never the entry's: a variable is named for the
+constellation it was found in, and its Flamsteed number can be another's
+(V520 Per is 61 And). 6,079 of the 14,148 GCVS-named entries end in something
+else — NSV serials (`NSV 04199`) and Magellanic field numbers (`LMC V0471`) —
+and rewriting that token would invent a designation.
 
 **Multiple-star component aliases.** A component whose SearchEntry carries
 `cl` (WDS letter) + `cp` (its WDS root's naming anchor) gets extra fuzzy
