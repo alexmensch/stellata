@@ -75,7 +75,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   const rowIndexMap = buildCatalogRowIndexMap(records, inputs.synthGaiaBridges);
   const resolvedPairs = resolvePairs(pairsFromRows(inputs.multiplesRows), rowIndexMap);
-  const { primaries: binaryPrimaryIndices, counts: [, ccdm, eclipsing, renderableWings] } = binaryPrimaries(
+  const { primaries: binaryPrimaryIndices, counts: [, ccdm, pairVariables, renderableWings] } = binaryPrimaries(
     (claimed) => groupPrimaryClaims(records, binaries.mutual, claimed),
     (claimed) => ccdmClaims(records, doubles, claimed),
     (claimed) => pairVariableClaims(records, claimed),
@@ -105,7 +105,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   });
   console.log(`  ${systemMembershipSummary(systems.counts)}`);
   const multiplicity: MultiplicityCounts = {
-    ...binaries.counts, ...ccdm, ...eclipsing, ...renderableWings,
+    ...binaries.counts, ...ccdm, ...pairVariables, ...renderableWings,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
   console.log(`  ${multiplicitySummary(multiplicity)}`);
