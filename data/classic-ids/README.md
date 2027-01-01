@@ -66,7 +66,7 @@ classic_id_overrides.tsv           Hand-curated. The escape
 
 Every table is a whole-table column slice pulled from VizieR by
 `scripts/refresh/vizier/refresh-classic-ids.ts` (`pnpm run refresh:classic-ids`):
-CDS, or the CfA mirror when CDS is unreachable, named in the stamp's
+CDS, or a mirror of it when CDS is unreachable, named in the stamp's
 `answeredBy` (`data/stamps/refresh-classic-ids.json`). Verified against
 VizieR 2026-07-28; re-pulled from CfA 2026-11-15. Cite the paper per
 table. Licences, by [each table's origin](/data/README.md#licences-of-catalogue-tables):

@@ -14,7 +14,8 @@ import {
 } from './pull';
 import { checkpoint } from './checkpoint';
 import { QUIET_DEPS } from './recorded-reply';
-import { GAIA, SIMBAD, TapOverflow, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
+import { TapOverflow } from './retry/retry-pure';
+import { GAIA, SIMBAD, VIZIER, mirrorAdql, textReply, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
 
 let dir: string;
 beforeEach(() => { dir = mkdtempSync(join(tmpdir(), 'pull-')); });

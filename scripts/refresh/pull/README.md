@@ -1,7 +1,7 @@
 # Pull — the TypeScript refresh runtime
 
 What a TypeScript pull does when it runs: one backend for Gaia, VizieR and
-SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on the step table
+SIMBAD, over TAP and, for VizieR's mirrors after CDS, ASU. A pull is a `pull` step on the step table
 ([Step kinds](../../pipeline/README.md#step-kinds)); the runner never runs it,
 `record.ts` does, and its committed record is `data/stamps/<step>.json`.
 
@@ -9,10 +9,8 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 
 - `tap-pure.ts` (+ test) — the backend: the three archives, the TAP sync
   query and the ASU URL, the reply's classification, `csvText`, `tapClient`,
-  `withRetry` and `assertFileAnswered` (which the WGSN and wide-binaries
-  pulls' plain fetches share), `SIMBAD_OID_BATCH_SIZE`, the integer
-  oids one SIMBAD `IN (…)` batch may carry, and `GAIA_SLICE_ROWS`, the rows one
-  sliced Gaia query holds.
+  `SIMBAD_OID_BATCH_SIZE`, the integer oids one SIMBAD `IN (…)` batch may
+  carry, and `GAIA_SLICE_ROWS`, the rows one sliced Gaia query holds.
 - `unverified-mirrors.test.ts` — no committed `data/stamps/` record answered by
   a mirror whose `verified` flag is false.
 - `columns-pure.ts` (+ test) — a table's `Column` list and everything derived
@@ -22,6 +20,7 @@ SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on t
 - `slices-pure.ts` (+ test) — the sliced scope's key ranges: their ADQL
   conditions, per-slice counts, and cutting edges from a table.
 - `fits/` — a FITS reply read as text cells. Own README.
+- `retry/` — how a request fails and how often a service is asked. Own README.
 - `incremental.ts` — an incremental pull's `ask`; `held-pure.ts` (+ test), the
   rows and asked ids its last run left, written and read back ([Asking only for new ids](#asking-only-for-new-ids)).
 - `checkpoint.ts` — the resume cache.
@@ -260,18 +259,22 @@ null where both binary writers put a 0 (IV/27A's blank `Fl`, measured
 cell both report with a value must agree, and a float must be null in both
 or in neither (the TSV prints it shorter, so its text cannot be compared),
 else the pair is refused as not of the same rows; differing row counts are
-transient. Each reply's leading columns must
-be the asked ones in order, else it is refused: ASU silently drops a column
-it does not know. Its FITS spells a name's parentheses as underscores
-(`RA(ICRS)` answers as `RA_ICRS_`; `B-V` keeps its hyphen), and
-`asuFitsName` matches that. It appends link columns of its own (`recno`,
-Hipparcos' `Sn`), which are cut. A FITS file with no table is no rows. An
-ASU mirror has no `/capabilities` and no hard row limit. A TSV's `#…Error`
-comment line is transient when it names an unreachable database (the
-messages measured: "not currently reachable", "Postgres connect error"),
-and refused as a query fault otherwise. Only a whole-table scope carries an ASU
-form, and a pull whose archive has an ASU mirror refuses, before any query,
-a phase without one; the form is part of its describe.
+transient, and so is a TSV with no blank line after its rows, which every whole
+reply ends in: a cut inside the last row would otherwise read as that row's
+blanks. **A reply of no rows is transient too**, TSV or FITS: a reply cut
+before its rows looks the same, and every table and band asked over ASU holds
+rows. The FITS is asked for only once the TSV has read whole, so a mirror whose
+database is down costs one request a try. Each reply's leading columns must be
+the asked ones in order, else it is refused: ASU silently drops a column it
+does not know. Its FITS spells a name's parentheses as underscores (`RA(ICRS)`
+answers as `RA_ICRS_`; `B-V` keeps its hyphen), and `asuFitsName` matches that.
+It appends link columns of its own (`recno`, Hipparcos' `Sn`), which are cut.
+An ASU mirror has no `/capabilities` and no hard row limit. A TSV's `#…Error`
+comment line is transient when it names an unreachable database (the messages
+measured: "not currently reachable", "Postgres connect error"), and refused as
+a query fault otherwise. Only a whole-table scope carries an ASU form, and a
+pull whose archive has an ASU mirror refuses, before any query, a phase without
+one; the form is part of its describe.
 
 **Overflow is refused by row count, never by a status flag.** A CSV reply
 carries no `QUERY_STATUS`: truncated at MAXREC it is HTTP 200 with exactly
@@ -287,16 +290,18 @@ truncates at its own hard output limit whatever MAXREC asks. The client reads
 each mirror's hard limit from its `/capabilities` once per run
 (`hardRowLimit`; none declared means none) and sends a query only to mirrors
 that can hold `n + 1`. When none can, the query is refused as one to batch.
-A `/capabilities` reply other than 200 is about the mirror, never the query,
-so it is transient on any status, a full queue waited out as a query's is, and
-the next mirror is tried. The request runs no query, so it has its own 60 s
-timeout (`CAPABILITIES_TIMEOUT_MS`; a query has 300 s) and a timeout is not
-retried: a mirror that accepts the connection and never answers costs 60 s, not
-four query timeouts. Harvard has taken 34 s to answer a one-row query
-(2026-12-25), so the timeout stays well above that.
-Measured 2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000.
-CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
-(2026-11-15).
+
+**A mirror's first request of a run is a short one**, so a silent mirror is
+found before a query is spent on it: `/capabilities` on a TAP mirror, and on an
+ASU mirror, which has none, one row of the query's own table. It has its own 60
+s timeout (`PROBE_TIMEOUT_MS`; a query has 300 s) and a timeout is not retried:
+a mirror that accepts the connection and never answers costs 60 s, not four
+query timeouts. Harvard has taken 34 s to answer a one-row query (2026-12-25),
+so the timeout stays well above that. A `/capabilities` reply other than 200 is
+about the mirror, never the query, so it is transient on any status, a full
+queue waited out as a query's is, and the next mirror is tried. Measured
+2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000. CfA's ASU
+states none and returned a 155,282-row Tycho-2 band whole (2026-11-15).
 
 **The archive's own error message is what classifies a failure.** A failed
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO
@@ -305,7 +310,7 @@ naming the clause it rejected (`queryStatus`). A message naming a query fault
 carry one, and so is any other message on a 4xx but 429 (ESA's limit of 50
 queued jobs per user, which every pull shares as the user "anonymous").
 Everything else is transient (retried as
-[How often a service is asked](#how-often-a-service-is-asked) says, then the
+[How often a service is asked](retry/README.md) says, then the
 next mirror): a 5xx, a 429, a 4xx with no such message, a network failure, a
 2xx in another format than asked, a FITS reply cut short. Only the parsed
 message is matched for a query fault: a proxy's HTML page saying "not found" is
@@ -333,68 +338,24 @@ on 2026-12-25).
 
 **The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
 first PR a mirror answers verifies that mirror before it lands.** CDS
-Strasbourg was unreachable from 2026-11-05, IDIA has accepted connections
-without answering on every probe (2026-12-23, 2026-12-25), and Harvard
-mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a BOM,
-the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
+Strasbourg was unreachable from 2026-11-05, SIMBAD-IDIA has accepted
+connections without answering on every probe (2026-12-23, 2026-12-25), and
+Harvard mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a
+BOM, the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
 `/capabilities` limit and error body, and whether CDS's TAP answers
-`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard)
-passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
-`limit + 1`, an unknown column refused.
-Each mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails
-on any committed `data/stamps/` record whose `answeredBy` names an unverified
-mirror, a Python pull's included, so the PR that first reaches one cannot
-land until it runs that mirror's live checks (stellata-hhaw.45.29.9 for the
-two CDS ones, stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here,
-fixes whatever the checks find and sets the flag. They are separate hosts and
-may return apart, so each mirror passes on its own.
-
-## How often a service is asked
-
-A pull sends one request at a time, and sends a refused one again only after a
-pause.
-
-**A full ESA sync queue is waited out for about ten minutes, not the archive's
-delays.** ESA refuses a sync query while 150 are queued, with a 503 HTML page
-saying "maximum number of synchronous queued jobs (150) reached"
-(`TapQueueFull`); it does not say whose jobs count towards the 150. The
-refusals are intermittent: probes seconds apart got 1 answer in 3, then 1 in 6
-(2026-12-29). So it is retried after 2, 4, 8, 16, 32 and 60 s, then every 120 s
-(`QUEUE_FULL_DELAYS_MS`: 11 tries at most), and only then is ARI asked.
-The pauses grow so that a long refusal is asked about less often. A schedule of
-a minute or more logs one line when its first wait starts. Every other
-transient failure keeps the archive's `retryDelaysMs` (Gaia's: 2, 4, 8, 16 s),
-ESA's 429 included: it refused 24 runs 10 minutes apart across 5.5 hours
-(2026-12-02), which no wait of minutes outlasts. The two are counted apart over
-one query, so neither uses up or refills the other's tries (`withRetry`).
-Neither schedule is part of a pull's describe: changing one stales no record.
-
-**A busy SIMBAD is waited out on the same ten-minute schedule** (`SIMBAD`'s
-`queueFullDelaysMs`). Harvard refuses with a 503 whose `QUERY_STATUS` says "TAP
-service too busy! No connection available for the moment", also a
-`TapQueueFull`, and as intermittently: four probes 12 s apart got 503, 200, 503,
-503 (2026-12-31). Any other transient failure keeps SIMBAD's 1, 2, 4 s.
-
-**ARI is asked twice for a query, 30 s apart** (its mirror's own
-`retryDelaysMs`, which stand in for both of the archive's schedules). It is the
-only mirror behind ESA, so a query both refuse ends the pull, and each restart
-asks ARI again: on 2026-12-29 it refused all five tries of every query it was
-sent, 11 queries in three hours. Two tries span the time the five did.
-
-**Every wait is lengthened by a random 0 to 20 %** (`RETRY_SPREAD`, in
-`retrySleep`), so pulls refused at the same moment do not ask again at the
-same moment. The 120 s pauses spread over 24 s, and the ten-minute wait for
-a full queue takes ten to twelve. A wait is never shortened: a service is asked no
-sooner than its schedule or its `Retry-After` says.
-
-**A `Retry-After` header is honoured.** A refusal that states one, in seconds
-or as a date, is waited out for that long when it is longer than the schedule's
-own delay (`withRetry`, from `HttpReply.askedWait`), on every archive,
-`/capabilities` and the WGSN pull's fetch included, and logged. A mirror whose
-waits for one query would pass ten minutes in all (`LONGEST_ASKED_WAIT_MS`) is
-left for the next one instead of being asked sooner than it said, and no later
-query of the run asks it before then (`tapClient`'s `whenAllowed`). ESA's
-queue-full 503 carries no such header (2026-12-29).
+`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard) passed
+its checks on 2026-11-15: a complete answer, nulls, the overflow at `limit +
+1`, an unknown column refused. `IDIA` and `China-VO` passed the same checks on
+2027-01-01, and every VizieR pull was compared from each alone ([Each mirror
+against the committed
+files](../vizier/README.md#each-mirror-against-the-committed-files)). Each
+mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails on any
+committed `data/stamps/` record whose `answeredBy` names an unverified mirror,
+a Python pull's included, so the PR that first reaches one cannot land until it
+runs that mirror's live checks (stellata-hhaw.45.29.9 for the two CDS ones,
+stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here, fixes whatever the
+checks find and sets the flag. They are separate hosts and may return apart, so
+each mirror passes on its own.
 
 ## Columns
 
