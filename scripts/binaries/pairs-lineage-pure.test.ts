@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { SEEDED_BRANCH, seededCodeCheck } from '../catalog/lineage/count-block-fixture';
 import { foldStageLines, sortLineageLines, stageLineageText } from '../catalog/lineage/lineage-row-pure';
 import { blankPair, orb6Entry, wdsPair } from '../wds/wds-fixture';
+import { companionEntry } from './load/coincident/coincident-companions-pure';
 import { mscOrbit } from './load/load-fixture';
 import { nssRow } from './orbits/nss-fixture';
 import { subResolutionPair } from './load/subdivide-pure';
@@ -29,12 +30,15 @@ const nss = decomposed(subResolutionPair(nssRow({ sourceId: GAIA }).origin, '000
 const duplicate = wdsPair({ wdsId: '17247-3412', discoverer: 'WSI  62', components: 'CD' });
 const mergedInto = wdsPair({ wdsId: '00010+0010', discoverer: 'BAL   1', components: 'AB' });
 const merged = wdsPair({ wdsId: '00010+0010', discoverer: 'DAM   1', components: 'AC' });
+const oneStar = {
+  verdict: { wdsId: '00010+0010', first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'first' }, dropped: merged, kept: mergedInto,
+} as const;
 const donor = blankPair('00003+0003', 'HO    3');
 
 const decisions: PairDecisions = {
   reference: {
     wdsDedup: [{ row: duplicate, outcome: 'dropped' }, { row: kept.pair, outcome: 'kept' }],
-    mergedEntries: [{ dropped: merged, kept: mergedInto }],
+    mergedEntries: [oneStar],
     blankRescue: [
       { row: blankPair('00002+0002', 'BU    2'), outcome: 'rescued' },
       { row: blankPair('00006+0006'), outcome: 'deferred' },
@@ -137,7 +141,7 @@ describe('pairsIdentity', () => {
   });
 
   it('names a merged entry\'s dropped letter alone, unless a row still composes it', () => {
-    const reference = { mergedEntries: [{ dropped: merged, kept: mergedInto }] };
+    const reference = { mergedEntries: [oneStar] };
     const identity = (rows: readonly Row[]) => pairsIdentity({ reference, optical: { optical: new Map() }, multiples: { placed: [], droppedNoPosition: [], rows } });
     expect(identity([]).map((r) => [r.key, r.designations])).toEqual([['wds:00010+0010/DAM   1/AC', ['synth:00010+0010-C']]]);
     expect(identity([{ systemId: '00010+0010-_C', comp: 'C', orbitRole: 'standalone' }])).toEqual([]);

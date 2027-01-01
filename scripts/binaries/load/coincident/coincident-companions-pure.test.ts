@@ -7,7 +7,7 @@ import { FIXTURE, mscLookup } from '../load-fixture';
 import { mscPairKey } from '../msc-pure';
 import type { SimbadWdsXid } from '../simbad-pure';
 import {
-  atOnePlace, coincidenceCheck, coincidences, mergeOneStarEntries, parseCoincidentCompanions, xidsOnKeptLetters, type CuratedCoincidence,
+  atOnePlace, coincidenceCheck, companionEntry, coincidences, mergeOneStarEntries, parseCoincidentCompanions, xidsOnKeptLetters, type CuratedCoincidence,
 } from './coincident-companions-pure';
 
 const WDS = '08480+0308';
@@ -17,18 +17,25 @@ const entry = (components: string, over: Partial<WdsPair> = {}): WdsPair => (
 const ab = entry('AB', { discoverer: 'BAL2347' });
 const ac = entry('AC', { discoverer: 'DAM1485', magSec: 12.3 });
 const elsewhere = entry('AD', { rhoLast: 9 });
-const oneStar: CuratedCoincidence = { wdsId: WDS, first: 'AB', second: 'AC', verdict: 'one-star', magnitudesFrom: 'second' };
-const twoStars: CuratedCoincidence = { wdsId: WDS, first: 'AB', second: 'AC', verdict: 'two-stars' };
+const oneStar: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second' };
+const twoStars: CuratedCoincidence = { wdsId: WDS, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'two-stars' };
 const NO_MSC = mscLookup();
 const MSC_BC = mscLookup({ pairMags: new Map([[mscPairKey(WDS, 'C', 'B'), { vmagPri: null, vmagSec: 14 }]]) });
 
 const HEADER = 'wds_id\tfirst\tsecond\tverdict\tmagnitudes_from\treason';
 const parse = (...rows: readonly string[]) => parseCoincidentCompanions(`${[HEADER, ...rows].join('\n')}\n`, FIXTURE);
 
+describe('companionEntry', () => {
+  it('carries the canonical letter beside the one multiples.tsv writes', () => {
+    expect(companionEntry('Aa1,2')).toEqual({ components: 'Aa1,2', letter: 'Aa2', comp: '2' });
+    expect(companionEntry('')).toBeNull();
+  });
+});
+
 describe('parseCoincidentCompanions', () => {
   it('reads each verdict, a one-star row naming the entry its magnitudes come from', () => {
     expect(parse(`${WDS}\tAB\tAC\tone-star\tAC\twhy`, `${WDS}\tAE\tAF\tundecided\t\twhy`)).toEqual([
-      oneStar, { wdsId: WDS, first: 'AE', second: 'AF', verdict: 'undecided' },
+      oneStar, { wdsId: WDS, first: companionEntry('AE'), second: companionEntry('AF'), verdict: 'undecided' },
     ]);
   });
 
@@ -71,7 +78,7 @@ describe('mergeOneStarEntries', () => {
   it('drops the later letter and ships the earlier on the magnitudes the verdict names', () => {
     const { pairs, merged } = mergeOneStarEntries([ab, elsewhere, ac], [oneStar], NO_MSC);
     expect(pairs).toEqual([{ ...ab, magSec: 12.3 }, elsewhere]);
-    expect(merged).toEqual([{ dropped: ac, kept: { ...ab, magSec: 12.3 } }]);
+    expect(merged).toEqual([{ verdict: oneStar, dropped: ac, kept: { ...ab, magSec: 12.3 } }]);
     expect(mergeOneStarEntries([ab, ac], [{ ...oneStar, magnitudesFrom: 'first' }], NO_MSC).pairs).toEqual([ab]);
   });
 

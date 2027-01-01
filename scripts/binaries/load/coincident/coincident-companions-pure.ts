@@ -6,7 +6,7 @@ import type { Check } from '../../../util/emit-artifacts';
 import { groupBy } from '../../../util/map-buckets-pure';
 import type { Declared } from '../../../util/sources/source';
 import { readTable } from '../../../util/tsv/table-pure';
-import { measuredOffset, WDS_SUMM_RHO_STEP_ARCSEC, WDS_SUMM_THETA_STEP_DEG, type WdsPair } from '../../../wds/wds-pure';
+import { measuredOffset, splitComponents, WDS_SUMM_RHO_STEP_ARCSEC, WDS_SUMM_THETA_STEP_DEG, type WdsPair } from '../../../wds/wds-pure';
 import { compareAnchorRank, componentKey, pairComponentTokens, tokenLetters, type ComponentKey } from '../../component-tokens-pure';
 import { mscPairKey, type MscLookup } from '../msc-pure';
 import type { SimbadWdsXid } from '../simbad-pure';
@@ -17,14 +17,24 @@ type Verdict =
   | { readonly verdict: 'one-star'; readonly magnitudesFrom: 'first' | 'second' }
   | { readonly verdict: 'two-stars' | 'undecided' };
 
-/** Two pair entries of one system by their components fields, the earlier companion letter first. */
+/** One pair entry by its components field, and the companion it names. */
+export interface CompanionEntry {
+  readonly components: string;
+  /** The companion's canonical letter (`Aa1,2` → Aa2). */
+  readonly letter: string;
+  /** The companion as multiples.tsv writes it (`Aa1,2` → 2). */
+  readonly comp: string;
+}
+
+/** Two pair entries of one system, the earlier companion letter first. */
 export type CuratedCoincidence = Verdict & {
   readonly wdsId: string;
-  readonly first: string;
-  readonly second: string;
+  readonly first: CompanionEntry;
+  readonly second: CompanionEntry;
 };
 
 export interface MergedEntry {
+  readonly verdict: CuratedCoincidence;
   /** The entry that leaves. */
   readonly dropped: WdsPair;
   /** The entry that ships, on the magnitudes the verdict names. */
@@ -33,20 +43,27 @@ export interface MergedEntry {
 
 type MscPairs = Pick<MscLookup, 'pairMags' | 'orbitsByPair'>;
 
-const companionOf = (components: string): string | null => pairComponentTokens(components)?.[1] ?? null;
-const coincidenceLabel = (c: Pick<CuratedCoincidence, 'wdsId' | 'first' | 'second'>): string => `${c.wdsId} ${c.first} / ${c.second}`;
+/** Null for a field naming no one pair. */
+export function companionEntry(components: string): CompanionEntry | null {
+  const [written, canonical] = [splitComponents(components), pairComponentTokens(components)];
+  return written === null || canonical === null ? null : { components, letter: canonical[1], comp: written[1] };
+}
+
+const coincidenceLabel = (wdsId: string, first: string, second: string): string => `${wdsId} ${first} / ${second}`;
+const verdictLabel = (c: CuratedCoincidence): string => coincidenceLabel(c.wdsId, c.first.components, c.second.components);
 
 export function parseCoincidentCompanions(text: string, from: Declared): CuratedCoincidence[] {
   const out: CuratedCoincidence[] = [];
   const seen = new Set<string>();
   const columns = ['wds_id', 'first', 'second', 'verdict', 'magnitudes_from', 'reason'] as const;
   for (const row of readTable({ ...from, columns, comments: true }, text)) {
-    const entries = { wdsId: row.requiredText('wds_id'), first: row.requiredText('first'), second: row.requiredText('second') };
-    const label = coincidenceLabel(entries);
-    const letters = [companionOf(entries.first), companionOf(entries.second)];
-    if (letters[0] === null || letters[1] === null || compareAnchorRank(letters[0], letters[1]) >= 0) {
-      row.fail(`${label}: "first" names the entry with the earlier companion letter`);
+    const [wdsId, fields] = [row.requiredText('wds_id'), [row.requiredText('first'), row.requiredText('second')]];
+    const label = coincidenceLabel(wdsId, fields[0], fields[1]);
+    const [first, second] = fields.map(companionEntry);
+    if (first === null || second === null || compareAnchorRank(first.letter, second.letter) >= 0) {
+      return row.fail(`${label}: "first" names the entry with the earlier companion letter`);
     }
+    const entries = { wdsId, first, second };
     if (seen.has(label)) row.fail(`${label} is listed twice`);
     seen.add(label);
     row.requiredText('reason');
@@ -55,8 +72,8 @@ export function parseCoincidentCompanions(text: string, from: Declared): Curated
     if (verdict !== 'one-star') {
       if (from !== null) row.fail(`${label}: only a one-star row takes magnitudes from an entry`);
       out.push({ ...entries, verdict });
-    } else if (from === entries.first || from === entries.second) {
-      out.push({ ...entries, verdict, magnitudesFrom: from === entries.first ? 'first' : 'second' });
+    } else if (from === first.components || from === second.components) {
+      out.push({ ...entries, verdict, magnitudesFrom: from === first.components ? 'first' : 'second' });
     } else {
       row.fail(`${label}: magnitudes_from names neither entry`);
     }
@@ -93,21 +110,21 @@ export function mergeOneStarEntries(
   const bySystem = groupBy(pairs.filter((p) => listed.has(p.wdsId)), (p) => p.wdsId);
   const replaced = new Map<WdsPair, WdsPair | null>();
   const merged = oneStar.map((c): MergedEntry => {
-    const label = coincidenceLabel(c);
+    const label = verdictLabel(c);
     const system = bySystem.get(c.wdsId) ?? [];
-    const only = (components: string): WdsPair => {
+    const only = ({ components }: CompanionEntry): WdsPair => {
       const rows = system.filter((p) => p.components === components);
       if (rows.length !== 1) throw new Error(`${label}: WDS has ${rows.length} ${components} entries, not one`);
       return rows[0];
     };
     const [first, second] = [only(c.first), only(c.second)];
     if (!atOnePlace(first, second)) throw new Error(`${label}: listed as one star, but WDS no longer puts both entries at one place`);
-    const apart = measuredApart(c.wdsId, companionOf(c.first)!, companionOf(c.second)!, system, msc);
+    const apart = measuredApart(c.wdsId, c.first.letter, c.second.letter, system, msc);
     if (apart !== null) throw new Error(`${label}: listed as one star, but ${apart} measures one from the other`);
     const { magPri, magSec } = c.magnitudesFrom === 'first' ? first : second;
     const kept = { ...first, magPri, magSec };
     replaced.set(first, kept).set(second, null);
-    return { dropped: second, kept };
+    return { verdict: c, dropped: second, kept };
   });
   return {
     pairs: pairs.flatMap((p) => {
@@ -123,9 +140,7 @@ export function xidsOnKeptLetters(
   xids: ReadonlyMap<ComponentKey, SimbadWdsXid>, merged: readonly MergedEntry[],
 ): ReadonlyMap<ComponentKey, SimbadWdsXid> {
   const out = new Map(xids);
-  for (const { dropped, kept } of merged) {
-    const { wdsId } = kept;
-    const [from, component] = [companionOf(dropped.components)!, companionOf(kept.components)!];
+  for (const { verdict: { wdsId, first: { letter: component }, second: { letter: from } } } of merged) {
     const xid = out.get(componentKey(wdsId, from));
     if (xid === undefined) continue;
     if (out.has(componentKey(wdsId, component))) throw new Error(`${wdsId}: ${component} and ${from} are listed as one star, but SIMBAD holds an object for each`);
@@ -159,11 +174,11 @@ export function coincidences(
         if ([...tokenLetters(a.letter)].some((l) => tokenLetters(b.letter).has(l))) continue;
         if (!atOnePlace(a.row, b.row)) continue;
         if (measuredApart(wdsId, a.letter, b.letter, allBySystem.get(wdsId) ?? [], msc) !== null) continue;
-        open.add(coincidenceLabel({ wdsId, first: a.row.components, second: b.row.components }));
+        open.add(coincidenceLabel(wdsId, a.row.components, b.row.components));
       }
     });
   }
-  const verdicts = new Set(curated.filter((c) => c.verdict !== 'one-star').map(coincidenceLabel));
+  const verdicts = new Set(curated.filter((c) => c.verdict !== 'one-star').map(verdictLabel));
   return {
     unaccounted: [...open].filter((label) => !verdicts.has(label)),
     stale: [...verdicts].filter((label) => !open.has(label)),

@@ -6,9 +6,9 @@ import { enumParam, optional, textParam } from '../catalog/lineage/reason-codes/
 import { exactDates, kebab, outcomeCode, retired, stageCodes, taggedCodes, withParams, type StageCounts } from '../catalog/lineage/reason-codes/reason-codes-pure';
 import { synthDesignation } from '../sid/sid-pure';
 import { sourceRowRefText } from '../util/sources/row-ref-pure';
-import { splitComponents, type WdsPair } from '../wds/wds-pure';
+import type { WdsPair } from '../wds/wds-pure';
 import { componentRowKey } from './multiples-row-key-pure';
-import { pairSyntheticIds, rowSyntheticId } from './component-tokens-pure';
+import { pairSyntheticIds, rowSyntheticId, syntheticIdIn } from './component-tokens-pure';
 import type { BlankRescueOutcome } from './load/blank-rescue-pure';
 import type { ReferenceCatalogs } from './load/reference-catalogs';
 import type { Stage6Result } from './multiples/attach-multiples';
@@ -148,8 +148,8 @@ export function* pairsLineageRows({ reference, optical, multiples }: PairDecisio
   for (const { row, outcome } of reference.wdsDedup) {
     if (outcome === 'dropped') yield stageRow(PAIRS_CODES, sourceRowRefText(row.origin), 'duplicate-row', {}, []);
   }
-  for (const { dropped, kept } of reference.mergedEntries) {
-    yield stageRow(PAIRS_CODES, sourceRowRefText(dropped.origin), 'one-star', {}, [componentRowKey(kept, splitComponents(kept.components)![1])]);
+  for (const { verdict, dropped, kept } of reference.mergedEntries) {
+    yield stageRow(PAIRS_CODES, sourceRowRefText(dropped.origin), 'one-star', {}, [componentRowKey(kept, verdict.first.comp)]);
   }
   for (const d of reference.blankRescue) {
     if (d.outcome === 'rescued') continue;
@@ -184,7 +184,7 @@ export function pairsIdentity({ reference, optical, multiples }: { readonly refe
     const departed = [...new Set(ids)].filter((id) => !named.has(id));
     if (departed.length > 0) rows.push(identityRow(sourceRowRefText(origin), recordKeyCells(NO_IDS), departed.map(synthDesignation)));
   };
-  for (const { dropped } of reference.mergedEntries) depart(dropped, [pairSyntheticIds(dropped.wdsId, ...splitComponents(dropped.components)!)[1]]);
+  for (const { verdict, dropped } of reference.mergedEntries) depart(dropped, [syntheticIdIn(verdict.wdsId, verdict.second.letter)]);
   for (const p of optical.optical.keys()) {
     if (!placed.has(p)) depart(p.pair, sideSyntheticIds(p));
   }
