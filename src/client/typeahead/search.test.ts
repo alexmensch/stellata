@@ -18,7 +18,7 @@ import {
   type SearchEntry,
 } from './search';
 import { displayNamesFromSearchIndex } from '../../catalog-format/naming/star-naming-pure';
-import type { SearchIndex as SearchIndexLike } from '../../catalog-format/naming/search-corpus';
+import { constellationsByCode, type SearchIndex as SearchIndexLike } from '../../catalog-format/naming/search-corpus';
 import { makeEmptyCatalog } from '../loaders/catalog-mock';
 import { FLAG_NO_LIGHT } from '../../catalog-format/record/catalog-pure';
 import { assumeComplete, type Catalog } from '../loaders/catalog-loader';
@@ -286,9 +286,9 @@ describe('search / formatGcvsDesignation', () => {
 });
 
 describe('search / buildGcvsLabels', () => {
-  const CONS = [
+  const CONS = constellationsByCode([
     { code: 'Cen', name: 'Centauri' }, { code: 'CrB', name: 'Coronae Borealis' }, { code: 'Peg', name: 'Pegasi' }, { code: 'Dor', name: 'Doradus' },
-  ];
+  ]);
   const labelsOf = (designation: string): string[] => buildGcvsLabels(designation, CONS).map(({ label }) => label);
 
   it('emits the abbreviated form plus one expanded to the constellation the name itself ends in', () => {

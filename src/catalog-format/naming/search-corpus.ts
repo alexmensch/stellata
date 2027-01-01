@@ -97,10 +97,12 @@ export function buildBayerLabels(
 // The expansion is gated on the trailing token BEING an IAU abbreviation: NSV
 // serials and Magellanic field numbers end in something else, and rewriting
 // that token invents a designation that does not exist.
-export function buildGcvsLabels(designation: string, constellations: readonly Constellation[]): SearchLabel[] {
+export const constellationsByCode = (constellations: readonly Constellation[]): ReadonlyMap<string, Constellation> => (
+  new Map(constellations.map((con) => [con.code.toLowerCase(), con])));
+
+export function buildGcvsLabels(designation: string, byCode: ReadonlyMap<string, Constellation>): SearchLabel[] {
   const desig = formatGcvsDesignation(designation);
-  const trailing = desig.split(/\s+/).pop()?.toLowerCase();
-  const con = constellations.find(({ code }) => code.toLowerCase() === trailing);
+  const con = byCode.get(desig.split(/\s+/).pop()?.toLowerCase() ?? '');
   return [
     { label: desig, conExpansion: false },
     ...(con === undefined ? [] : [{ label: desig.replace(/\s+\S+$/, ` ${con.name}`), conExpansion: true }]),
@@ -195,6 +197,7 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     else flamMap.set(key, [e]);
   };
 
+  const conByCode = constellationsByCode(constellations);
   for (const entry of raw) {
     // Every alias below is a DESIGNATION, so it is built against the
     // designation's constellation; `displayCon` is the dropdown's context
@@ -254,7 +257,7 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     // designation for those.
     if (entry.g) {
       const gcvsPrimary = primary ?? formatGcvsDesignation(entry.g);
-      for (const label of buildGcvsLabels(entry.g, constellations)) {
+      for (const label of buildGcvsLabels(entry.g, conByCode)) {
         fuzzyEntries.push({ kind: 'star', index: entry.i, ...label, primary: gcvsPrimary, displayCon });
       }
     }
