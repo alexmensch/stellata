@@ -62,10 +62,9 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         disputed fact's origin before calling a source
                         wrong, which witness decides an identifier's
                         star, and what may set a limit in a catalogue
-                        rule. Spans
-                        scripts/catalog/, scripts/binaries/,
-                        scripts/refresh/, data/, url-state, and the SID
-                        ledger.
+                        rule. Spans scripts/catalog/,
+                        scripts/binaries/, scripts/refresh/, data/,
+                        url-state, and the SID ledger.
 convention-deviations.md  Where what we show knowingly differs from
                         common usage or a naming authority, and why: one
                         section per decision, Flamsteed numbers first.
