@@ -206,6 +206,6 @@ export function unaccounted(before: ManifestTable, after: readonly ManifestRecor
     ...[...baseline.keys()].map((key) => `${key}: a release record the manifest lacks, not listed as dropped`),
     ...[...added].map((key) => `${key}: listed as added, and no manifest record`),
     ...[...wasKey.keys()].map((key) => `${key}: listed as re-keyed, and no manifest record`),
-    ...[...edits.keys()].map((key) => `${key.replace('\t', ' ')}: listed as changed, and no manifest record`),
+    ...[...edits.keys()].map((key) => `${key.replaceAll('\t', ' ')}: listed as changed, and no manifest record`),
   ];
 }
