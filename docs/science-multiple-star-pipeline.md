@@ -626,7 +626,7 @@ consume it in two complementary ways:
      split would fabricate skew. Total system light is preserved exactly;
      `ci` stays the shared (combined) colour.
 
-2. **Runtime artifact.** `scripts/binaries/build-runtime-binaries.ts`
+2. **Runtime artifact.** `scripts/binaries/runtime/build-runtime-binaries.ts`
    emits `public/binaries.bin` — one record per kept physical pair,
    carrying Kepler elements (when known) plus the sep+PA the
    `BinaryOrbitField` uses for per-frame orbital evaluation.
@@ -635,7 +635,7 @@ consume it in two complementary ways:
 
 Implementation: `scripts/binaries/build-binaries.ts` for the WDS+ORB6
 pipeline (engineer walk-through in `scripts/binaries/README.md`);
-`scripts/binaries/build-runtime-binaries.ts` for the runtime artifact;
+`scripts/binaries/runtime/build-runtime-binaries.ts` for the runtime artifact;
 `scripts/catalog/build-catalog.ts` + `visual-doubles.ts` +
 `companion-promotion.ts` for the catalog-side passes (see
 [Geometric binary inference](/scripts/catalog/multiplicity/README.md#geometric-binary-inference)
