@@ -81,7 +81,7 @@ describe.skipIf(!built)('designation constellation on the wire', () => {
     expect(forms(7607)).toEqual(expect.arrayContaining(['υ Per', '51 And']));
   });
 
-  it('finds only its own star under the number a Bayer constellation used to misplace', () => {
+  it('finds one star under a number in its own constellation, and another under that number in the Bayer letter\'s', () => {
     const holders = (form: string): (number | undefined)[] => index
       .filter((e) => e.f !== undefined && `${e.f} ${CONSTELLATIONS[flamsteedConIndex(e)].code}` === form).map((e) => e.hip);
     expect(['16 Lyn', '16 Aur', '51 And', '51 Per'].map(holders)).toEqual([[33485], [24727], [7607], [19812]]);
