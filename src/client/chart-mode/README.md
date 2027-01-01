@@ -268,31 +268,11 @@ variable case:
 
 ## Binary indication coverage
 
-Wings are driven by `flags` bit 4. Three build-time passes set that bit:
+Wings are driven by `flags` bit 4 (`FLAG_BINARY_PRIMARY`), which the
+catalogue build sets and chart mode only reads. Which stars get it, and from
+what evidence, is [Binary-primary claims](/scripts/catalog/multiplicity/README.md#binary-primary-claims).
 
-- **Geometric inference** in the catalogue build (`scripts/catalog/stages/sorted-stage.ts`) — finds AT-HYG rows
-  where both components of a pair survive the classic_ids cut
-  (~14 systems; α Cen-style cases).
-- **CCDM + MultFlag HIP-keyed cross-match** — every Hipparcos star
-  carries a `CCDM` column linking it to the Catalog of the
-  Components of Double and Multiple stars ([Dommanget 1994](/data/papers/index.md#dommanget1994)).
-  CCDM alone is too permissive (tags ~19k stars including many
-  wide line-of-sight optical pairs like Vega and Pollux), so the
-  build gates it with Hipparcos's own `MultFlag` — keep only
-  `{C, G, O}` (component / resolved-in-field / orbit-known); drop
-  blank, `V`, and `X`. A small curated `KNOWN_VISUAL_DOUBLES` map
-  in `scripts/catalog/multiplicity/visual-doubles.ts` recovers canonical pairs Hipparcos
-  modelled as single stars (Polaris, ε¹ Lyr, 61 Cyg A/B). Surfaces
-  Sirius, Mizar, Castor, α Cen, Albireo, γ And, ε Lyr, 70 Oph,
-  Procyon, Algol, etc. without the optical-pair tail.
-- **Eclipsing and ellipsoidal binaries** — every record whose GCVS
-  type names a close pair (EA/EB/EW/E or ELL; EP eclipsing-by-planet
-  excluded) that the two passes above didn't already flag. Where the pair
-  is what varies, the star earns wings and no variable ring; a pulsator in
-  such a pair (`BCEP+E:`) has both (see [Label engine + glyphs](labels/README.md#label-engine--glyphs),
-  Variable rings).
-
-All three passes hit the same flag bit, so chart-mode rendering is
-agnostic to which source flagged a given star. The build-time filter
-rationale + parser format are in the catalog build's CCDM cross-match
-section.
+A star whose variability is a close pair turning (eclipsing or ellipsoidal)
+earns wings and no variable ring. A pulsator in such a pair (Shaula, GCVS
+`BCEP+E:`) has both ([Label engine + glyphs](labels/README.md#label-engine--glyphs),
+Variable rings).
