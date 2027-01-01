@@ -3,7 +3,7 @@
 // the raw cross-walks, and the records the primaries admit that the spine lacks.
 
 import { normaliseGjKey } from '../simbad/simbad-namespace-ladder-pure';
-import { acceptedFlamsteed, type SimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
+import type { FlamsteedIndex, FlamsteedSource } from '../flamsteed/flamsteed-pure';
 import type {
   Bsc5Row,
   Cns5Row,
@@ -42,9 +42,6 @@ export interface WgsnKeys {
   names: ReadonlySet<string>;
   hd: ReadonlySet<number>;
   hip: ReadonlySet<number>;
-  /** Flamsteed numbers WGSN publishes, by the star's own HD / HIP. */
-  flamByHd: ReadonlyMap<number, ReadonlySet<number>>;
-  flamByHip: ReadonlyMap<number, ReadonlySet<number>>;
 }
 
 /** The tables a Gaia binding is derived from — the four sources
@@ -77,8 +74,7 @@ export interface PrimaryTables extends BindingTables {
   hip2: Hip2Table;
   wgsn: WgsnKeys;
   tycho2: ReadonlyMap<string, Tycho2Row>;
-  /** SIMBAD's `* NN Con` numbers the Flamsteed rule accepts (../simbad/README.md#which-simbad-numbers-are-flamsteed-numbers). */
-  simbadFlamsteed: SimbadFlamsteed;
+  flamsteed: FlamsteedIndex;
 }
 
 /** Exact `number+comp` keys, per-letter aliases and bare numbers, all through
@@ -104,8 +100,6 @@ export interface PrimaryIndex extends Cns5Index {
   v50Hd: Set<number>;
   iv27aHd: Set<number>;
   iv27aHip: Set<number>;
-  iv27aFlamByHd: Map<number, Set<number>>;
-  iv27aFlamByHip: Map<number, Set<number>>;
 }
 
 export function addKeyed(by: Map<number, Set<number>>, key: number, value: number): void {
@@ -132,17 +126,10 @@ export function indexPrimaries(t: PrimaryTables): PrimaryIndex {
   for (const r of t.v50) if (r.hd !== null) v50Hd.add(r.hd);
   const iv27aHd = new Set(t.iv27a.map((r) => r.hd));
   const iv27aHip = new Set<number>();
-  const iv27aFlamByHd = new Map<number, Set<number>>();
-  const iv27aFlamByHip = new Map<number, Set<number>>();
-  for (const r of t.iv27a) {
-    if (r.hip !== null) iv27aHip.add(r.hip);
-    if (r.flamsteed === null) continue;
-    addKeyed(iv27aFlamByHd, r.hd, r.flamsteed);
-    if (r.hip !== null) addKeyed(iv27aFlamByHip, r.hip, r.flamsteed);
-  }
+  for (const r of t.iv27a) if (r.hip !== null) iv27aHip.add(r.hip);
   return {
     hdToTycs, correctedHds, tycToHds, hrSet, v50Hd, iv27aHd, iv27aHip,
-    iv27aFlamByHd, iv27aFlamByHip, ...indexCns5(t.cns5),
+    ...indexCns5(t.cns5),
   };
 }
 
@@ -228,7 +215,7 @@ export type GlAttestation = 'cns5' | 'v70a' | null;
  *  the naming ladder's normalisers, which are `../naming/`'s to own. `flam` is
  *  compared by value — README.md#the-primaries-audit states the asymmetry. */
 export type BayerAttestation = 'iv27a' | 'wgsn' | null;
-export type FlamAttestation = 'iv27a' | 'wgsn' | 'simbad' | null;
+export type FlamAttestation = FlamsteedSource | null;
 export type ProperAttestation = 'wgsn' | 'sol' | null;
 
 /** Which frozen primary attests each classical designation the row carries.
@@ -244,9 +231,10 @@ export interface Attestation {
   tyc: 'tycho2' | null;
 }
 
-export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl', 'flam'] as const;
+/** The cells a manifest row can carry with no primary behind them; its Flamsteed number comes with its source. */
+export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl'] as const;
 export type IdentifierCell = (typeof IDENTIFIER_CELLS)[number];
-export type ClassicalCell = IdentifierCell | 'bayer' | 'proper';
+export type ClassicalCell = IdentifierCell | 'bayer' | 'flam' | 'proper';
 export const CLASSICAL_CELLS: readonly ClassicalCell[] = [
   'hd', 'hr', 'hip', 'gl', 'bayer', 'flam', 'proper',
 ];
@@ -277,22 +265,9 @@ function attestBayer(
   return null;
 }
 
-function publishesFlam(
-  by: ReadonlyMap<number, ReadonlySet<number>>, key: number | null, flam: number,
-): boolean {
-  return key !== null && (by.get(key)?.has(flam) ?? false);
-}
-
-function attestFlam(
-  flam: number, hd: number | null, hip: number | null,
-  idx: PrimaryIndex, tables: PrimaryTables,
-): FlamAttestation {
-  if (publishesFlam(idx.iv27aFlamByHd, hd, flam)
-    || publishesFlam(idx.iv27aFlamByHip, hip, flam)) return 'iv27a';
-  if (publishesFlam(tables.wgsn.flamByHd, hd, flam)
-    || publishesFlam(tables.wgsn.flamByHip, hip, flam)) return 'wgsn';
-  if (acceptedFlamsteed(tables.simbadFlamsteed, hd, hip, flam) !== undefined) return 'simbad';
-  return null;
+function attestFlam(flam: number, star: Pick<Identifiers, 'hd' | 'hip'>, tables: PrimaryTables): FlamAttestation {
+  const sourced = tables.flamsteed.of({ hds: star.hd === null ? [] : [star.hd], hip: star.hip });
+  return sourced?.flamsteed.number === flam ? sourced.by : null;
 }
 
 /** A spine row's identifier cells, as the audit reads them. */
@@ -307,7 +282,6 @@ export interface Identifiers {
   hd: number | null;
   hr: number | null;
   gl: string | null;
-  flam: number | null;
 }
 
 const nonEmpty = (cell: string): string | null => (cell === '' ? null : cell);
@@ -323,18 +297,19 @@ export function attestSpineRow(
     hd: intCell(row.hd),
     hr: intCell(row.hr),
     gl: nonEmpty(row.gl),
-    flam: intCell(row.flam),
   };
+  const flam = intCell(row.flam);
   const bayer = nonEmpty(row.bayer);
   const proper = nonEmpty(row.proper);
   const attestation: Attestation = {
     ...attestIdentifiers(ids, tables, idx).attestation,
+    flam: flam === null ? null : attestFlam(flam, ids, tables),
     bayer: bayer === null ? null : attestBayer(ids.hd, ids.hip, idx, tables.wgsn),
     proper: proper === null
       ? null
       : isSolRow(row) ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
   };
-  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), bayer: bayer !== null, proper: proper !== null });
+  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), flam: flam !== null, bayer: bayer !== null, proper: proper !== null });
 }
 
 export function attestIdentifiers(
@@ -342,13 +317,12 @@ export function attestIdentifiers(
   tables: PrimaryTables,
   idx: PrimaryIndex,
 ): RowAttestation<IdentifierCell> {
-  const { hd, hr, hip, flam, gl, tyc } = ids;
+  const { hd, hr, hip, gl, tyc } = ids;
   const attestation: Pick<Attestation, IdentifierCell | 'tyc'> = {
     hd: hd === null ? null : attestHd(hd, idx, tables),
     hr: hr === null ? null : idx.hrSet.has(hr) ? 'v50' : null,
     hip: hip === null ? null : tables.hipI239.has(hip) ? 'i239' : null,
     gl: gl === null ? null : attestGl(gl, idx, tables.gliese),
-    flam: flam === null ? null : attestFlam(flam, hd, hip, idx, tables),
     tyc: tyc !== null && tables.tycho2.has(tyc) ? 'tycho2' : null,
   };
   return summarise(IDENTIFIER_CELLS, attestation, carriedCells(ids));
@@ -357,7 +331,6 @@ export function attestIdentifiers(
 function carriedCells(ids: Identifiers): Record<IdentifierCell, boolean> {
   return {
     hd: ids.hd !== null, hr: ids.hr !== null, hip: ids.hip !== null, gl: ids.gl !== null,
-    flam: ids.flam !== null,
   };
 }
 

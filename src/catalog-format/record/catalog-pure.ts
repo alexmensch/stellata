@@ -656,6 +656,7 @@ export interface SearchEntry {
   gh?: string;   // Gould Serpens half (Cap / Cau), part of the designation
   c?: number;    // positional constellation index (255 = none, omitted)
   dc?: number;   // designation's constellation index, only when it differs from c
+  fc?: number;   // the Flamsteed number's own, only when it differs from dc ?? c
   s?: string;    // spectral designation, cleaned for display
   g?: string;    // GCVS variable-star designation (R CrB, VY CMa, V0645 Cen)
   hip?: number;  // Hipparcos catalogue number
@@ -678,6 +679,14 @@ export interface SearchEntry {
   al?: string[];
 }
 
+/** A Flamsteed number and the constellation it is numbered in, which need not
+ *  be the one the star's Bayer letter is named for (54 And is φ Per). */
+export interface Flamsteed {
+  readonly number: number;
+  /** In the `CONSTELLATIONS` index space. */
+  readonly conIndex: number;
+}
+
 // Structural subset of Star the search index draws from. Local so this
 // module stays free of the stars-parse import (which depends on it).
 export interface SearchEntrySource {
@@ -687,7 +696,7 @@ export interface SearchEntrySource {
   gould: number | null;
   gouldHalf: string | null;
   aliases: readonly string[];
-  flam: number | null;
+  flam: Flamsteed | null;
   hip: number | null;
   hd: number | null;
   hr: number | null;
@@ -715,6 +724,11 @@ export function designationConIndex(
     return desigConIndex;
   }
   return positionalConIndex ?? NO_CONSTELLATION_INDEX;
+}
+
+/** The constellation an entry's Flamsteed number is in. */
+export function flamsteedConIndex(entry: Pick<SearchEntry, 'c' | 'dc' | 'fc'>): number {
+  return entry.fc ?? designationConIndex(entry.dc, entry.c);
 }
 
 // Sole writer of the SearchEntry wire shape (buildSearchIndex calls it);
@@ -785,7 +799,7 @@ export function buildSearchEntry(
   if (s.bayer) entry.b = s.bayer;
   if (s.bayerSup !== null) entry.bx = s.bayerSup;
   if (s.bayerComponent !== null) entry.bc = s.bayerComponent;
-  if (s.flam !== null) entry.f = s.flam;
+  if (s.flam !== null) entry.f = s.flam.number;
   if (s.gould !== null) entry.gd = s.gould;
   if (s.gouldHalf !== null) entry.gh = s.gouldHalf;
   if (s.aliases.length > 0) entry.al = [...s.aliases];
@@ -812,6 +826,7 @@ export function buildSearchEntry(
   if (hasConRelativeDesignation && 'index' in s.desigCon && s.desigCon.index !== s.conIndex) {
     entry.dc = s.desigCon.index;
   }
+  if (s.flam !== null && s.flam.conIndex !== flamsteedConIndex(entry)) entry.fc = s.flam.conIndex;
   return entry;
 }
 

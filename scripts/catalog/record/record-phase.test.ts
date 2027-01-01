@@ -38,8 +38,8 @@ describe('record phases', () => {
       ],
       [
         // @ts-expect-error naming runs before promotion
-        () => applyStarNames(promoted, namingInputs, []),
-        () => applyStarNames(walked, namingInputs, []),
+        () => applyStarNames(promoted, namingInputs),
+        () => applyStarNames(walked, namingInputs),
       ],
       [
         // @ts-expect-error coherence runs before promotion

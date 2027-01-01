@@ -64,6 +64,10 @@ catalog-driver.md       DURABLE CONTRACT for how membership,
                         scripts/catalog/, scripts/binaries/,
                         scripts/refresh/, data/, url-state, and the SID
                         ledger.
+convention-deviations.md  Where what we show knowingly differs from
+                        common usage or a naming authority, and why: one
+                        section per decision, Flamsteed numbers first.
+                        Add a section when a decision like that is made.
 star-naming.md          Design gate for the naming-authority epic:
                         the IAU WGSN authority ladder, canonical
                         designation forms + their normalisers, the

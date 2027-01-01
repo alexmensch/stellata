@@ -1,11 +1,12 @@
-// build:membership as a lineage stage: its reason codes, outcome union and serialiser, the four ledgers as views, and its count blocks with their totals and log. See README.md#membership-lineage.
+// build:membership as a lineage stage: its reason codes, outcome union and serialiser, the ledgers as views, and its count blocks with their totals and log. See README.md#membership-lineage.
 
 import {
   LABEL_DISPOSITIONS, LABEL_FIELDS, dispositionFields,
   type HdHrDisposition, type AliasField, type LabelDisposition, type LabelField, type LabelFlip,
 } from '../classic-ids/label-merge/label-merge-pure';
 import { recordIdentifiersOf, type IdentityRow } from '../lineage/identity/identity-pure';
-import { idCell, oneOfCell } from '../../util/tsv/table-pure';
+import { FLAMSTEED_SOURCES, type FlamsteedSource, type SourcedFlamsteed } from '../flamsteed/flamsteed-pure';
+import { flamsteedText } from '../flamsteed/flamsteed-text-pure';
 import type { DiffJoin } from '../lineage/lineage-diff-pure';
 import { lineageInvariant, NO_EXCEPTIONS, type LineageInvariant } from '../lineage/invariants/lineage-invariant-pure';
 import { paramsOf, stageRow, type LineageParams, type LineageRow } from '../lineage/lineage-row-pure';
@@ -20,10 +21,10 @@ import { BRIGHT_TIER_MAG_CEILING } from '../classic-ids/classic-id-overlay-pure'
 import { BINDING_SOURCES, type BindingSource } from './binding/binding-derivation-pure';
 import {
   BINDING_REVIEW_COLUMNS, COMPONENT_REASON_PREFIX,
-  ADDITION_REASONS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS, LABEL_DROP_CELLS, LABEL_DROP_REASONS,
+  ADDITION_REASONS, BINDING_CLASSES, BINDING_REVIEW_VERDICTS,
   type BindingClass,
   type AdditionLedgerRow, type AdditionReason, type BindingReviewRow, type BindingReviewVerdict,
-  type LabelDropCell, type LabelDropReason, type LabelDropRow, type OwnCandidate, type OwnCandidateReason,
+  type OwnCandidate, type OwnCandidateReason,
 } from './ledger-rows-pure';
 import { BINDING_DISPOSITIONS, type BindingDisposition } from './binding/binding-review-dispositions-pure';
 import { percentOf, sumOf } from '../../util/counts/tally-pure';
@@ -179,7 +180,7 @@ export const DISPOSITION_QUEUES = ['queued', 'settled'] as const;
 export type DispositionQueue = (typeof DISPOSITION_QUEUES)[number];
 type DispositionBranch = `disposition.${BindingDisposition}.${DispositionQueue}`;
 
-/** The classical cells a manifest row can ship unattested: `hd` and `flam` leave the row instead (label-attestation/README.md#the-unattested-labels-leave-the-row). */
+/** The classical cells a manifest row can ship unattested: `hd` fails the build instead (label-attestation/README.md). */
 export const UNATTESTED_CELLS = ['hip', 'hr', 'gl'] as const satisfies readonly IdentifierCell[];
 export type UnattestedCell = (typeof UNATTESTED_CELLS)[number];
 
@@ -189,9 +190,12 @@ const UNATTESTED_BRANCHES = {
   gl: 'unattested.gl',
 } as const satisfies Record<UnattestedCell, string>;
 
-const LABEL_DROP_BRANCHES = {
-  flamsteed_unattested: 'label-drop.flamsteed-unattested',
-} as const satisfies Record<LabelDropReason, string>;
+const FLAMSTEED_CODES = {
+  'flamsteed.wagman': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number Wagman 1987 identifies its HD as in Flamsteed\'s own catalogue.'), { designation: textParam() }),
+  'flamsteed.wgsn': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number the IAU WGSN list gives its HD or HIP; Wagman 1987 identifies it with none, and the number is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+  'flamsteed.iv27a': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number IV/27A gives its HD or HIP; Wagman 1987 and the IAU WGSN list give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+  'flamsteed.simbad': withParams(outcomeCode('2027-01-01', 'The record takes the Flamsteed number SIMBAD gives its HD or HIP; Wagman 1987, the IAU WGSN list and IV/27A give the star none and the number to no other star, and it is within Flamsteed\'s count for the constellation.'), { designation: textParam() }),
+} as const satisfies Record<`flamsteed.${FlamsteedSource}`, CodeDeclaration<typeof LIVE>>;
 
 const DISPOSITION_DESCRIPTIONS = {
   derived: 'A committed review disposition confirms the derived Gaia source.',
@@ -235,19 +239,20 @@ const RETIRED_LABEL_CODES = Object.fromEntries((Object.keys(RETIRED_LABEL_ADDED)
 )) as Record<`label.${RetiredLabelDisposition}`, CodeDeclaration<Retired>>;
 
 const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
-  'label.added.flam': '2026-11-12', 'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
+  'label.added.gl': '2026-11-12', 'label.added.hd': '2026-11-12', 'label.added.hip': '2026-11-12',
   'label.added.hr': '2026-11-12', 'label.close-pair.hd': '2026-12-30', 'label.close-pair.hr': '2026-12-30', 'label.extra-alias.hd': '2026-11-12', 'label.extra-alias.hr': '2026-11-12',
-  'label.extra-dropped.flam': '2026-11-12', 'label.extra-dropped.gl': '2026-11-12', 'label.extra-dropped.hd': '2026-11-12',
+  'label.extra-dropped.gl': '2026-11-12', 'label.extra-dropped.hd': '2026-11-12',
   'label.extra-dropped.hip': '2026-11-12', 'label.extra-dropped.hr': '2026-11-12', 'label.extra-sibling-rendered.hd': '2026-11-12',
-  'label.extra-sibling-rendered.hr': '2026-11-12', 'label.overlay-wins.flam': '2026-11-12', 'label.overlay-wins.gl': '2026-11-12',
+  'label.extra-sibling-rendered.hr': '2026-11-12', 'label.overlay-wins.gl': '2026-11-12',
   'label.overlay-wins.hd': '2026-11-12', 'label.overlay-wins.hip': '2026-11-12', 'label.overlay-wins.hr': '2026-11-12',
-  'label.override-spine.flam': '2026-11-12', 'label.override-spine.gl': '2026-11-12', 'label.override-spine.hd': '2026-11-12',
-  'label.override-spine.hip': '2026-11-12', 'label.override-spine.hr': '2026-11-12', 'label.override-value.flam': '2026-11-12',
+  'label.override-spine.gl': '2026-11-12', 'label.override-spine.hd': '2026-11-12',
+  'label.override-spine.hip': '2026-11-12', 'label.override-spine.hr': '2026-11-12',
   'label.override-value.gl': '2026-11-12', 'label.override-value.hd': '2026-11-12', 'label.override-value.hip': '2026-11-12',
-  'label.override-value.hr': '2026-11-12', 'label.suppressed-collision.flam': '2026-11-12', 'label.suppressed-collision.gl': '2026-11-12',
+  'label.override-value.hr': '2026-11-12', 'label.suppressed-collision.gl': '2026-11-12',
   'label.suppressed-collision.hd': '2026-11-12', 'label.suppressed-collision.hip': '2026-11-12', 'label.suppressed-collision.hr': '2026-11-12',
 };
 
+const RETIRED_FLAM_DISPOSITIONS = ['added', 'overlay-wins', 'override-spine', 'override-value', 'suppressed-collision', 'extra-dropped'] as const;
 const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
@@ -256,6 +261,10 @@ const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => disposi
     return [branch, withParams(outcomeCode(LABEL_ADDED[branch], `${LABEL_DESCRIPTIONS[d]} Identifier: ${f}.`), LABEL_FLIP_PARAMS)];
   },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
+
+const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(RETIRED_FLAM_DISPOSITIONS.map((d) => [
+  `label.${d}.flam`, withParams(outcomeCode('2026-11-12', `${LABEL_DESCRIPTIONS[d]} Identifier: flam.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
+])) as unknown as Record<`label.${(typeof RETIRED_FLAM_DISPOSITIONS)[number]}.flam`, CodeDeclaration<Retired>>;
 
 const ADMIT_DESCRIPTIONS = {
   spine: 'An AT-HYG spine row becomes a manifest row on the merge decision it records.',
@@ -533,13 +542,15 @@ export const MEMBERSHIP_CODES = stageCodes(MEMBERSHIP_LINEAGE.stage, {
   'addition-binding.gate-sibling': refusalCode('2026-11-12', 'An addition group\'s binding candidate refused because SIMBAD gives that Gaia source to a different component of the group\'s system.'),
   'addition-binding.runner-up': refusalCode('2026-11-12', 'An addition group\'s binding candidate that passed both gates but lost to a higher-ranked one.'),
   ...RETIRED_LABEL_CODES,
+  ...RETIRED_FLAM_LABEL_CODES,
   ...LABEL_CODES,
+  ...FLAMSTEED_CODES,
   'unattested.hip': outcomeCode('2026-11-12', 'The record ships a HIP no primary attests for it.'),
   'unattested.hr': outcomeCode('2026-11-12', 'The record ships an HR number no primary attests for it.'),
   'unattested.bayer': outcomeCode('2026-11-12', 'The record ships a Bayer designation no primary attests for it.', 'none', retired('2026-11-16')),
   'unattested.gl': outcomeCode('2026-11-12', 'The record ships a GJ designation no primary attests for it.'),
   'unattested.proper': outcomeCode('2026-11-12', 'The record ships a proper name no primary publishes; its disposition is the IAU-WGSN authority\'s.', 'none', retired('2026-12-30')),
-  'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.'),
+  'label-drop.flamsteed-unattested': outcomeCode('2026-10-29', 'No primary publishes this Flamsteed number for the star, so it leaves the record.', 'none', retired('2027-01-01')),
   'label-drop.hd-unattested': outcomeCode('2026-10-29', 'No HD primary publishes this HD number for the star, so it leaves the record.', 'none', retired('2026-12-31')),
   'label-drop.hd-other-hip': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP, and I/239 and SIMBAD both give this HD to another HIP whose spine record ships it, so it leaves the record.', 'none', retired('2026-12-31')),
   'label-drop.not-taken.hd-simbad-silent': outcomeCode('2026-11-17', 'I/239 prints no HD for the record\'s HIP and gives this HD to another HIP whose spine record ships it, but SIMBAD\'s identifier pull holds no object for that HIP, so the HD stays.', 'none', retired('2026-12-31')),
@@ -660,12 +671,7 @@ export type MembershipOutcome =
   | { readonly kind: 'seed-gl'; readonly by: GlRung; readonly gl: string }
   | { readonly kind: 'spine-diff'; readonly diff: SpineDiff }
   | { readonly kind: 'label-flip'; readonly flip: Omit<LabelFlip, 'sourceId'> }
-  | {
-    readonly kind: 'label-drop';
-    readonly reason: LabelDropReason;
-    readonly cell: LabelDropCell;
-    readonly value: string;
-  };
+  | ({ readonly kind: 'flamsteed' } & SourcedFlamsteed);
 
 export interface KeyedOutcome {
   readonly key: string;
@@ -703,7 +709,7 @@ type ParamsOf<B extends Branch> =
   : B extends 'addition-binding.route-disagree' ? { tyc_source_id: string; hip_source_id: string }
   : B extends 'addition.blocked-designation' ? { designations: string }
   : B extends `addition-binding.${string}` ? Candidate
-  : B extends `label-drop.${string}` ? { cell: string; value: string }
+  : B extends `flamsteed.${FlamsteedSource}` ? { designation: string }
   : B extends `unattested.${UnattestedCell}` ? { value: string }
   : B extends PairReviewBranch ? { entries: string; evidence: string }
   : B extends (typeof HIP_SEED_BRANCHES)[keyof typeof HIP_SEED_BRANCHES] ? { entry: string; evidence: string }
@@ -814,8 +820,7 @@ export function membershipLineageRow({ key, outcome: o }: KeyedOutcome): Lineage
         label: o.flip.label, spine: o.flip.spine,
         overlay: o.flip.overlay, applied: o.flip.applied,
       });
-    case 'label-drop':
-      return row(key, LABEL_DROP_BRANCHES[o.reason], { cell: o.cell, value: o.value });
+    case 'flamsteed': return row(key, `flamsteed.${o.by}`, { designation: flamsteedText(o.flamsteed) });
     case 'seed-hip': return row(key, HIP_SEED_BRANCHES[o.by], { entry: o.entry, evidence: o.evidence });
     case 'seed-hip-queued': return row(key, PAIR_REVIEW_BRANCHES[o.reason], { entries: o.entries.join('|'), evidence: o.evidence });
     case 'seed-hd': return row(key, hdSeedBranch(o.why), { hd: String(o.hd), holder: o.holder ?? '' });
@@ -839,7 +844,6 @@ const byCode = <V extends string, B extends Branch>(values: readonly V[], branch
 export interface MembershipLedgers {
   ledger: AdditionLedgerRow[];
   bindingReview: BindingReviewRow[];
-  labelDrops: LabelDropRow[];
   flips: LabelFlip[];
   mergeDivergence: MergeDivergenceRow[];
   pairReview: PairReviewRow[];
@@ -851,7 +855,6 @@ export function membershipLedgers(
   const additionReasons = new Map<string, AdditionReason>(ADDITION_REASONS.flatMap(
     (r) => ADDITION_BINDING_CLASSES.map((c) => [MEMBERSHIP_CODES.code(additionAdmitBranch(r, c)), r] as const),
   ));
-  const dropReasons = invert(LABEL_DROP_BRANCHES);
   const flipBranches = new Map<string, { disposition: LabelDisposition; field: LabelField; branch: LabelBranch }>(
     LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
       (f) => [MEMBERSHIP_CODES.code(labelBranch(d, f)), { disposition: d, field: f, branch: labelBranch(d, f) }] as const,
@@ -870,21 +873,12 @@ export function membershipLedgers(
     return id;
   };
   const tuple = (id: IdentityRow) => recordIdentifiersOf(id);
-  const dropped = (key: string, cell: string, value: string): Pick<LabelDropRow, 'cell' | 'value'> => {
-    try {
-      const number = idCell(value);
-      if (number === null) throw new Error('the value is empty');
-      return { cell: oneOfCell(cell, LABEL_DROP_CELLS), value: number };
-    } catch (e) {
-      throw new Error(`membership lineage: ${key}'s label drop: ${(e as Error).message}`);
-    }
-  };
 
   const diffs = new Map<string, { cell: SpineDiffCell; change: SpineDiffChange; branch: (typeof SPINE_DIFF_BRANCHES)[number]['branch'] }>(SPINE_DIFF_BRANCHES.flatMap(({ cell, change, branch }) => (
     cell === 'tyc' ? [] : [[MEMBERSHIP_CODES.code(branch), { cell, change, branch }] as const])));
   const pairReviews = invert(PAIR_REVIEW_BRANCHES);
   const out: MembershipLedgers = {
-    ledger: [], bindingReview: [], labelDrops: [], flips: [], mergeDivergence: [], pairReview: [],
+    ledger: [], bindingReview: [], flips: [], mergeDivergence: [], pairReview: [],
   };
   const review = new Map<string, BindingReviewRow>();
   const reviewRow = (verdict: BindingReviewVerdict, cells: BindingReviewCells): BindingReviewRow => (
@@ -892,7 +886,6 @@ export function membershipLedgers(
   );
   for (const r of rows) {
     const addition = additionReasons.get(r.code);
-    const drop = dropReasons.get(r.code);
     const flip = flipBranches.get(r.code);
     const queue = queued.get(r.code);
     const disposal = disposed.get(r.code);
@@ -908,9 +901,6 @@ export function membershipLedgers(
     else if (r.code === MEMBERSHIP_CODES.code('component')) {
       const { designation } = paramsAs(r, 'component');
       out.ledger.push({ ...tuple(of(r.key)), reason: `${COMPONENT_REASON_PREFIX}${designation}` });
-    } else if (drop !== undefined) {
-      const { cell, value } = paramsAs(r, drop[1]);
-      out.labelDrops.push({ ...tuple(of(r.key)), ...dropped(r.key, cell, value), reason: drop[0] });
     } else if (flip !== undefined) {
       out.flips.push({
         sourceId: of(r.key).gaia_source_id, field: flip.field, ...paramsAs(r, flip.branch), disposition: flip.disposition,
@@ -932,7 +922,7 @@ export type MembershipCounts = StageCounts<typeof MEMBERSHIP_CODES>;
 export type MembershipDerivedCounts = Readonly<Record<
   | 'labelNoOverlayEntry'
   | `labelAgree.${LabelField}`
-  | `labelSpineOnly.${LabelField}`
+  | `labelOverlaySilent.${LabelField}`
   | 'sharedDesignations'
   | 'rowsWithHdAlt'
   | 'rowsWithHrAlt'
@@ -1015,7 +1005,6 @@ export function membershipTotals(counts: MembershipCounts) {
     dispositions: Object.fromEntries(BINDING_DISPOSITIONS.map(
       (d) => [d, sum(DISPOSITION_QUEUES.map((q): LiveBranch => `disposition.${d}.${q}`))],
     )) as Record<BindingDisposition, number>,
-    labelDropsByReason: Object.fromEntries(Object.entries(LABEL_DROP_BRANCHES).map(([r, b]) => [r, n(b)])) as Record<LabelDropReason, number>,
   };
 }
 
@@ -1040,15 +1029,15 @@ export function membershipSummary(counts: MembershipCounts, derived: MembershipD
     `seeding: ${list(GL_RUNGS, (r) => n(glSeedBranch(r)))} GJs; ${n('fold')} spine rows folded; `
       + `${derived.sharedDesignations} designations on two rows; ${derived.rowsWithHdAlt} rows with an HD alias, ${derived.rowsWithHrAlt} with an HR alias`,
     `unattested cells: ${list(UNATTESTED_CELLS, (c) => n(UNATTESTED_BRANCHES[c]))}; `
-      + `labels dropped: ${list(LABEL_DROP_REASONS, (r) => t.labelDropsByReason[r])}`,
+      + `Flamsteed numbers: ${list(FLAMSTEED_SOURCES, (by) => n(`flamsteed.${by}`))}`,
     `label merge: ${derived.labelNoOverlayEntry} spine rows have no overlay entry at all (${n('binding.ships-none')} ship no `
       + `source; the rest ship one absent from both cross-walks), including ${n('overlay.bright.no-entry')} of `
-      + `${n('overlay.bright.no-entry') + n('overlay.bright.entry')} rows at V <= ${BRIGHT_TIER_MAG_CEILING}. Those labels ride the inherited spine, not the overlay.`,
+      + `${n('overlay.bright.no-entry') + n('overlay.bright.entry')} rows at V <= ${BRIGHT_TIER_MAG_CEILING}. Those labels are the seeds', not the overlay's.`,
   ];
   for (const field of LABEL_FIELDS) {
     const of = (d: LabelDisposition): number => (dispositionFields(d).includes(field) ? n(labelBranch(d, field)) : 0);
     const covered = derived[`labelAgree.${field}`];
-    const keyed = covered + of('overlay-wins') + derived[`labelSpineOnly.${field}`];
+    const keyed = covered + of('overlay-wins') + derived[`labelOverlaySilent.${field}`];
     lines.push(
       `  ${field.padEnd(6)} ${String(covered).padStart(7)} / ${String(keyed).padStart(7)} (${percentOf(covered, keyed)}) — `
         + list(LABEL_DISPOSITIONS, of),

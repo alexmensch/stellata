@@ -5,7 +5,9 @@ import type { Tycho2Row } from '../tycho2-parse';
 import { tycho2Row } from '../tycho2-fixture';
 import { GLIESE } from '../gliese-source';
 import type { CrossIndexRow } from '../classic-ids/classic-ids-parse';
-import { classifySimbadFlamsteed, type SimbadIdentsObject } from '../simbad/simbad-flamsteed-pure';
+import { flamsteedIndex } from '../flamsteed/flamsteed-pure';
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
+import { catalogueFixture, flamsteedRow } from '../flamsteed/flamsteed-fixture';
 import { glieseTsv } from '../gliese-fixture';
 import { SPINE_COLUMNS, type SpineRow } from './inherited-spine-pure';
 import {
@@ -44,8 +46,8 @@ const IV27A: CrossIndexRow[] = [
   { hd: 123456, hip: null, bayer: 'bet', flamsteed: 7, cst: 'Cas' },
 ];
 
-/** HIP 20's object: `5 Cas` sits inside IV/27A's Cas range, `9 Cas` past it. */
-const SIMBAD_OBJECTS: SimbadIdentsObject[] = [{ oid: 1, hips: [20], hds: [], sourceIds: [], idents: ['* 5 Cas', '* 9 Cas'] }];
+/** HIP 20's object: `5 Cas` is inside the count the fixture gives Cas, `40 Cas` past it. */
+const SIMBAD_OBJECTS: SimbadIdentsObject[] = [{ oid: 1, hips: [20], hds: [], sourceIds: [], idents: ['* 5 Cas', '* 40 Cas'] }];
 
 const tables: PrimaryTables = {
   iv25: [
@@ -79,11 +81,11 @@ const tables: PrimaryTables = {
     names: new Set(['Alpheratz']),
     hd: new Set([900001]),
     hip: new Set<number>(),
-    flamByHd: new Map([[900001, new Set([12])]]),
-    flamByHip: new Map<number, Set<number>>(),
   },
   tycho2: new Map([['1-1-1', tycho2(8.5, 10)], ['1-2-1', tycho2(10.2)], ['9-9-1', tycho2(11.7)]]),
-  simbadFlamsteed: classifySimbadFlamsteed(SIMBAD_OBJECTS, IV27A),
+  flamsteed: flamsteedIndex({
+    catalogue: catalogueFixture({ And: 1, Cas: 12 }), wgsn: [flamsteedRow(12, 'Cas', { hd: 900001 })], iv27a: IV27A, simbad: SIMBAD_OBJECTS,
+  }),
   tycToSource: new Map([['1-1-1', '111'], ['1-2-1', '222'], ['9-9-1', '999']]),
   hipToSource: new Map([[10, '111'], [20, '333']]),
   simbadSourceless: [],
@@ -169,7 +171,7 @@ describe('attestSpineRow', () => {
 
   it('attests a Flamsteed number SIMBAD gives the star only where the Flamsteed rule accepts it', () => {
     expect(attestSpineRow(row({ hip: '20', flam: '5' }), tables, idx).attestation.flam).toBe('simbad');
-    expect(attestSpineRow(row({ hip: '20', flam: '9' }), tables, idx).unattested).toEqual(['flam']);
+    expect(attestSpineRow(row({ hip: '20', flam: '40' }), tables, idx).unattested).toEqual(['flam']);
   });
 
   it('attests a Bayer cell on the star, not the letter, and falls back to WGSN', () => {

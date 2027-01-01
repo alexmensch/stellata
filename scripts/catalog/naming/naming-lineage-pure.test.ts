@@ -22,7 +22,7 @@ describe('namingLineageRows', () => {
   it('writes the winning tier, every lower tier it refused, and the constellation the set renders against', () => {
     const records: NamedRecord[] = [{
       name: { kind: 'own', label: 'Alrakis', tier: 'iau', letter: null },
-      set: { iauName: 'Alrakis', bayer: 'μ', bayerSup: 1, flamsteed: 21, hip: 83608, dc: 'Dra' },
+      set: { iauName: 'Alrakis', bayer: 'μ', bayerSup: 1, flamsteed: { num: 21, dc: 'Dra' }, hip: 83608, dc: 'Dra' },
       dc: { from: 'designation', con: { via: 'wgsn-bayer', index: DRA, displaced: HER } },
     }];
     expect(brief(records, [rec('spine:1')])).toEqual([
@@ -155,11 +155,11 @@ describe('namingLineageRows: every letter and constellation source', () => {
       },
       {
         name: { kind: 'own', label: '21 Dra', tier: 'flamsteed', letter: null },
-        set: { flamsteed: 21, dc: 'Dra' }, dc: { from: 'designation', con: { via: 'gcvs', index: DRA } },
+        set: { flamsteed: { num: 21, dc: 'Dra' }, dc: 'Dra' }, dc: { from: 'designation', con: { via: 'gcvs', index: DRA } },
       },
       {
         name: { kind: 'own', label: '22 Her', tier: 'flamsteed', letter: null },
-        set: { flamsteed: 22, dc: 'Her' }, dc: { from: 'designation', con: { via: 'anchor', index: HER } },
+        set: { flamsteed: { num: 22, dc: 'Her' }, dc: 'Her' }, dc: { from: 'designation', con: { via: 'anchor', index: HER } },
       },
     ];
     expect(brief(records, [rec('spine:1'), rec('spine:2'), rec('spine:3')])
@@ -208,7 +208,7 @@ describe('namingLabels', () => {
 describe('NAMING_INVARIANTS', () => {
   it('names a record whose sky designation has no constellation to render against', () => {
     const records: NamedRecord[] = [
-      { name: { kind: 'own', label: 'HIP 1', tier: 'catalogue', letter: null }, set: { flamsteed: 21, hip: 1 }, dc: { from: 'none' } },
+      { name: { kind: 'own', label: 'HIP 1', tier: 'catalogue', letter: null }, set: { bayer: 'μ', hip: 1 }, dc: { from: 'none' } },
       { name: { kind: 'own', label: 'HIP 2', tier: 'catalogue', letter: null }, set: { hip: 2 }, dc: { from: 'none' } },
     ];
     const [none] = invariantViolations(NAMING_INVARIANTS, namingLineageLines(records, enterPhase('sorted', [rec('spine:1'), rec('spine:2')]), CONS));
