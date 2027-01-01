@@ -333,8 +333,8 @@ across the model.
 **Brightness and colour index.** A star's visual (Johnson V) magnitude is
 transformed from Gaia's own broadband measurements through a published
 relation ([Riello 2021](/data/papers/index.md#riello2021)), which covers
-<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->963,810<!-- /count --> stars at Gaia's own colour and
-<!-- count:build-catalog/brightness-colour.v.gaia-riello.tycho2-colour -->0<!-- /count --> more at Tycho-2's, where a close neighbour's light is mixed
+<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->960,364<!-- /count --> stars at Gaia's own colour and
+<!-- count:build-catalog/brightness-colour.v.gaia-riello.tycho2-colour -->3,446<!-- /count --> more at Tycho-2's, where a close neighbour's light is mixed
 into Gaia's. Gaia's detectors saturate on the brightest stars, so
 those fall back to Hipparcos's printed V (<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->), then Tycho-2
 (<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> inside its colour range, <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> outside)
