@@ -9,6 +9,9 @@ Scripts that `.github/workflows/` runs.
 - `vitest-no-skip.ts`, `vitest-skips-pure.ts` (+ test) — the whole vitest
   suite, failing on any test that did not run, below; locally
   `pnpm run test:no-skip`.
+- `lfs-cache-action.test.ts` — `.github/actions/lfs-cache` falls back to an
+  earlier cache when a table changes, and prunes what the commit does not
+  list. LFS downloads are paid for, and a full one is about 1.9 GB.
 - `toolchain-pins.test.ts` — `.python-version` and `.nvmrc` each name an
   exact patch release ([The data build cache](#the-data-build-cache)).
 

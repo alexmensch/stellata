@@ -1,9 +1,8 @@
 # Restores LFS objects from the shared Actions cache instead of pulling
-# from GitHub's LFS store in every job (data/ is ~600 MB; every data job ×
-# every push would burn the LFS bandwidth quota). The `lfs-data` job warms the
-# cache once per LFS-content change; downstream jobs restore and smudge
-# locally. `git lfs pull` after a restore verifies objects and downloads
-# nothing; on a cache miss (eviction race) it falls back to a real pull.
+# ~1.9 GB from GitHub's metered LFS store in every data job. A changed table
+# misses the exact key and falls back to the newest earlier cache the run can
+# read, so `git lfs pull` downloads only what that cache lacks. The `lfs-data`
+# job saves the new entry; the prune keeps the fallback from growing it.
 name: lfs-cache
 description: Smudge LFS files from the shared Actions object cache
 runs:
@@ -15,5 +14,11 @@ runs:
       with:
         path: .git/lfs
         key: lfs-${{ hashFiles('.lfs-assets-id') }}
-    - run: git lfs pull && rm .lfs-assets-id
+        restore-keys: lfs-
+    - run: git lfs pull
+      shell: bash
+    - name: Prune objects this commit does not list
+      run: |
+        find .git/lfs/objects -type f | { grep -vFf .lfs-assets-id || true; } | xargs rm -f
+        rm .lfs-assets-id
       shell: bash
