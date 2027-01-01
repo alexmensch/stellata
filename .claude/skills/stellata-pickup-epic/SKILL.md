@@ -122,9 +122,9 @@ build: tell the user, and hold no launch or landing for it. Stellata's seeding d
 checkout one landing behind
 ([Building in a worktree](/scripts/README.md#building-in-a-worktree)), so
 `pickup-epic`'s Launch rule applies unnarrowed.
-It is heavy: never from a `GPU_REQUEST` until `GPU_DONE`; one still queued
-at a `GPU_REQUEST` is stopped, and a landing that finishes in that window
-starts it at `RESUME`.
+It is heavy: never from a `GPU_REQUEST` until `GPU_DONE`; one still queued,
+or still pushing beads, at a `GPU_REQUEST` is stopped and started again at
+`RESUME`, as is one owed by a landing that finishes in that window.
 
 ## The `SMOKE:` line
 
