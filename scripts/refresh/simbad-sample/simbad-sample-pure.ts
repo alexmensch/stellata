@@ -6,7 +6,7 @@ import { mulberry32 } from '../../util/seeded-random-pure';
 import type { Row } from '../pull/columns-pure';
 import type { SpotRow } from '../pull/gates-pure';
 import type { PhasedPull, Phase, WrittenTable } from '../pull/pull';
-import { SIMBAD } from '../pull/tap-pure';
+import { SIMBAD } from '../pull/tap/tap-pure';
 import { fetchIdents, oidOf, parseLedger, simbadPhases } from '../simbad/simbad-fetch-pure';
 import { countFilled, floorCheck } from '../simbad/simbad-rows-pure';
 import { GAIA_DR3, HIP, OID } from '../simbad/simbad-specs-pure';
