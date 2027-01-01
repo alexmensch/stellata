@@ -1,14 +1,31 @@
-import { describe, expect, it } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { lfsContentReadable } from '../../../util/paths';
 import { QUIET_DEPS } from '../recorded-reply';
-import { reportRefusedMirrors } from './refused-mirrors';
+import { highestCommitted, reportRefusedMirrors } from './refused-mirrors';
 import { PROBE_TIMEOUT_MS, SIMBAD, VIZIER, isRefused, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
 
-async function linesFor(answer: HttpReply, archive: TapArchive = SIMBAD) {
+let dir: string;
+let archive: TapArchive;
+beforeAll(() => {
+  dir = mkdtempSync(join(tmpdir(), 'refused-'));
+  const files = ['a.tsv', 'b.tsv'].map((name) => join(dir, name));
+  writeFileSync(files[0], 'simbad_oid\tsp_type\n7\tG2V\n900\tK0\n');
+  writeFileSync(files[1], 'wds_id\tsimbad_oid\n00001+0001\t1000\n00002+0002\t\n');
+  const [main, ...rest] = SIMBAD.mirrors.map((m) => (isRefused(m) ? { ...m, standing: { ...m.standing, committed: { files, column: 'simbad_oid' } } } : m));
+  archive = { ...SIMBAD, mirrors: [main, ...rest] };
+});
+afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+async function linesFor(answer: HttpReply, asked: TapArchive = archive) {
   const lines: string[] = [];
   const urls: string[] = [];
   const reported: string[] = [];
-  await reportRefusedMirrors(archive, {
+  await reportRefusedMirrors(asked, {
     ...QUIET_DEPS,
     log: (line) => { lines.push(line); },
     report: (service) => { reported.push(service); },
@@ -20,24 +37,23 @@ async function linesFor(answer: HttpReply, archive: TapArchive = SIMBAD) {
   return { lines, urls, reported };
 }
 
-const newest = (cell: string): HttpReply => textReply(200, 'text/csv', `newest\n${cell}\n`);
+const newest = (oid: string): HttpReply => textReply(200, 'text/csv', `newest_oid,newest_date\n${oid},"2026-04-22"\n`);
 
 describe('reportRefusedMirrors', () => {
   it('asks only the refused mirror, and never reports it as a pull\'s answer', async () => {
-    const { urls, reported } = await linesFor(newest('"2026-04-22"'));
+    const { urls, reported } = await linesFor(newest('999'));
     expect(urls.every((url) => url.startsWith('https://simbad.idia.ac.za/'))).toBe(true);
     expect(reported).toEqual([]);
   });
 
   it.each([
-    ['2026-04-22', /still refused/],
-    ['2026-10-13', /still refused/],
-    ['2026-10-14', /may be verified now/],
-    ['2027-03-01', /may be verified now/],
+    ['999', /object 999, newest record 2026-04-22; .*object 1000, so it is older and still refused/],
+    ['1000', /object 1000, newest record 2026-04-22; .*worth checking/],
+    ['1001', /worth checking/],
     ['', /answered "".*still refused/],
-    ['soon', /answered "soon".*still refused/],
-  ])('newest record "%s"', async (date, expected) => {
-    const { lines } = await linesFor(newest(`"${date}"`));
+    ['many', /answered "many".*still refused/],
+  ])('highest object "%s"', async (oid, expected) => {
+    const { lines } = await linesFor(newest(oid));
     expect(lines.at(-1)).toMatch(expected);
   });
 
@@ -51,7 +67,7 @@ describe('reportRefusedMirrors', () => {
     ['busy', () => textReply(503, 'text/html', 'TAP service too busy')],
   ] as const)('asks a %s mirror once, on the short timeout', async (_, answer) => {
     const timeouts: number[] = [];
-    await reportRefusedMirrors(SIMBAD, {
+    await reportRefusedMirrors(archive, {
       ...QUIET_DEPS,
       report: () => {},
       transport: async (_url, form, timeoutMs) => {
@@ -65,6 +81,21 @@ describe('reportRefusedMirrors', () => {
 
   it('is silent for an archive with no refused mirror', async () => {
     expect((await linesFor(newest('x'), VIZIER)).lines).toEqual([]);
+  });
+});
+
+describe('highestCommitted', () => {
+  const { committed } = SIMBAD.mirrors.filter(isRefused)[0].standing;
+
+  it.skipIf(!committed.files.every(lfsContentReadable))('reads every committed SIMBAD table, and finds objects past IDIA\'s 28408265', () => {
+    expect(committed.files.length).toBe(7);
+    for (const file of committed.files) expect(highestCommitted({ ...committed, files: [file] }), file).toBeGreaterThan(28_408_265);
+  });
+
+  it('throws where no table holds a number', () => {
+    const empty = join(dir, 'empty.tsv');
+    writeFileSync(empty, 'simbad_oid\n');
+    expect(() => highestCommitted({ files: [empty], column: 'simbad_oid' })).toThrow(/no simbad_oid/);
   });
 });
 

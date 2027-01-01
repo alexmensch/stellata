@@ -2,6 +2,7 @@
 
 import { parse } from 'csv-parse/sync';
 
+import { DATA_FILES } from '../../../../src/catalog-format/pipeline-outputs/data-files';
 import { readFitsTable } from '../fits/fits-pure';
 import {
   QUEUE_FULL_DELAYS_MS, TOO_MANY_REQUESTS, TapOverflow, TapQueueFull, TapRefused, TapTransient, errorText, fatal, withRetry,
@@ -10,10 +11,10 @@ import {
 
 /** A working mirror whose copy is older than the committed data: no pull asks it, an ad-hoc probe does. */
 export interface Refused {
-  /** ADQL answering one cell, the ISO date of the copy's newest record. */
-  readonly newestRecord: string;
-  /** The ISO date the copy behind the committed tables runs to. */
-  readonly mustReach: string;
+  /** ADQL answering one row: the highest object number the copy holds, and the date of its newest record. */
+  readonly newest: string;
+  /** The committed tables the archive's pulls write, and their object-number column: the number the copy must reach. */
+  readonly committed: { readonly files: readonly string[]; readonly column: string };
 }
 
 export interface TapMirror {
@@ -119,7 +120,10 @@ export const SIMBAD: TapArchive = {
     { name: 'SIMBAD-Harvard', protocol: 'tap', standing: 'verified', url: 'https://simbad.cfa.harvard.edu/simbad/sim-tap' },
     {
       name: 'SIMBAD-IDIA', protocol: 'tap', url: 'https://simbad.idia.ac.za/simbad/sim-tap',
-      standing: { newestRecord: 'SELECT MAX(update_date) AS newest FROM basic', mustReach: '2026-10-14' },
+      standing: {
+        newest: 'SELECT MAX(oid) AS newest_oid, MAX(update_date) AS newest_date FROM basic',
+        committed: { files: Object.values(DATA_FILES).filter((file) => file.includes('/simbad/')), column: 'simbad_oid' },
+      },
     },
   ],
   format: 'csv',
@@ -128,7 +132,7 @@ export const SIMBAD: TapArchive = {
   quote: bare,
 };
 
-export const isRefused = (mirror: TapMirror): mirror is TapMirror & { readonly standing: Refused } => typeof mirror.standing === 'object';
+export const isRefused = (mirror: TapMirror): mirror is Omit<TapMirror, 'standing'> & { readonly standing: Refused } => typeof mirror.standing === 'object';
 
 /** The archive as a pull asks it: without its refused mirrors. */
 export function pullArchive(archive: TapArchive): TapArchive {

@@ -127,9 +127,9 @@ the status page: it answers while the TAP service does not, carries any
 outage notice and links both mirrors. **SIMBAD is down when repeated queries
 each end in a transient error from every mirror asked**: all three for an
 ad-hoc probe, SIMBAD-CDS and SIMBAD-Harvard for a pull, which never asks a
-refused one. `tapClient(SIMBAD, …)` asks each in turn, so one such error shows only that this query was not served: a
-busy mirror answers some queries and refuses others (Harvard answered 1 of 14
-on 2026-12-25).
+refused one. `tapClient(SIMBAD, …)` asks each in turn, so one such error shows
+only that this query was not served: a busy mirror answers some queries and
+refuses others (Harvard answered 1 of 14 on 2026-12-25).
 
 **SIMBAD-IDIA is refused: its copy is about six months older than the one
 behind the committed tables**, so a pull it answered would take the catalogue
@@ -157,15 +157,19 @@ the overflow at `limit + 1`, an unknown column refused; its `/capabilities`
 states a hard limit of 2,000,000 rows.
 
 **A pull that runs out of mirrors asks a refused one how new its copy is**, and
-logs whether it has caught up: one one-row query, about 4 s. The query and the
-date to reach are the mirror's `standing` in `tap-pure.ts`; a SIMBAD re-pull
-that lands moves `mustReach` to the date of the copy that answered, as CDS's
-home page gives it. Once it has caught up, its standing becomes `'verified'`.
+logs the answer: one one-row query, about 4 s, for the highest object number
+(`oid`) the copy holds and the date of its newest record. It compares the
+number with the highest in the committed SIMBAD tables, read from the tables
+themselves. A lower one is an older copy. **One that has reached it is only
+worth checking**: a number dates an object's creation, not its last edit. What
+then decides is the comparison above, made again: the papers the committed rows
+cite are in its `ref` table, and rows pulled from it match the committed ones or
+are newer. Only then does its standing become `'verified'`.
 By hand:
 
 ```bash
 curl -s https://simbad.idia.ac.za/simbad/sim-tap/sync -d REQUEST=doQuery -d LANG=ADQL -d FORMAT=csv \
-  --data-urlencode 'QUERY=SELECT MAX(update_date) AS newest FROM basic'
+  --data-urlencode 'QUERY=SELECT MAX(oid) AS newest_oid, MAX(update_date) AS newest_date FROM basic'
 ```
 
 ## Verifying a mirror

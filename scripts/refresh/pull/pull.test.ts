@@ -456,14 +456,14 @@ describe('a phased pull', () => {
       transport: async (url, form) => {
         const adql = form?.get('QUERY') ?? '';
         if (form) asked.push(`${new URL(url).host} ${adql}`);
-        if (url.includes('idia')) return form ? textReply(200, 'text/csv', 'newest\n"2026-04-22"\n') : textReply(200, 'text/xml', '<capabilities/>');
+        if (url.includes('idia')) return form ? textReply(200, 'text/csv', 'newest_oid,newest_date\n,\n') : textReply(200, 'text/xml', '<capabilities/>');
         if (url.includes('unistra') || adql.includes('FROM basic')) return textReply(504, 'text/html', 'Gateway Time-out');
         return form ? textReply(200, 'text/csv', SIMBAD_ANSWER(adql)) : textReply(200, 'text/xml', '<capabilities/>');
       },
     };
     await expect(runPhasedPull(typesPull(twoPhases), d)).rejects.toThrow(/504/);
-    expect(asked.filter((a) => a.includes('idia'))).toEqual(['simbad.idia.ac.za SELECT MAX(update_date) AS newest FROM basic']);
-    expect(lines.some((line) => /SIMBAD-IDIA.*2026-04-22.*still refused/.test(line))).toBe(true);
+    expect(asked.filter((a) => a.includes('idia'))).toEqual(['simbad.idia.ac.za SELECT MAX(oid) AS newest_oid, MAX(update_date) AS newest_date FROM basic']);
+    expect(lines.some((line) => /SIMBAD-IDIA: .*still refused/.test(line))).toBe(true);
     expect(readdirSync(join(dir, 'types.tsv.ckpt')).filter((f) => f.endsWith('.csv'))).toHaveLength(1);
   });
 
