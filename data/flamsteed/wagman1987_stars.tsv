@@ -1,0 +1,462 @@
+# Flamsteed's missing stars: each number of his 1725 catalogue the Bright Star
+# Catalogue does not print, and what it names. Transcribed by hand from Wagman
+# 1987 (pp. 212-223) as printed. See README.md.
+con	number	object	hr	hd	v	second_of	page
+And	33	nebula	182				212
+And	40	star	291			69 Psc	212
+And	54	star	496				212
+And	61	star		14134	6.55		212
+Aqr	8	star		199828	6.6		212
+Aqr	9	star		200004	6.6		212
+Aqr	10	star		199944	6.6		212
+Aqr	14	star		202466	7.6		212
+Aqr	24	star		206058	6.63		212
+Aqr	27	star	8328			11 Peg	212
+Aqr	37	star		210422	6.7		212
+Aqr	40	star		210845	7.1		212
+Aqr	54	star		212741	7.1		212
+Aqr	61	star		214028	6.7		212
+Aqr	64	star		214572	7.2		212
+Aqr	65	star		215097	7.2		212
+Aqr	72	star		216182	7.2		212
+Aqr	75	star		216567	7.1		212
+Aqr	79	star	8728			24 PsA	212
+Aqr	80	none					212
+Aqr	84	star		218081	7.5		212
+Aqr	85	star		218173	6.9		212
+Aqr	87	star		218331	7.4		212
+Aql	1	star	6973				212
+Aql	2	star	7020				212
+Aql	3	star	7032				212
+Aql	6	star	7063				212
+Aql	7	star		174532	6.9		212
+Aql	9	star	7149				213
+Aql	33	none					213
+Aql	34	none					213
+Aql	40	none					213
+Aql	43	none					213
+Ari	2	star	493			107 Psc	213
+Ari	3	star	515				213
+Ari	18	none					213
+Ari	23	star		14305	6.9		213
+Ari	25	star		15228	6.49		213
+Ari	28	none					213
+Ari	44	star		18091	7.0		213
+Ari	50	star		18654	7.0		213
+Ari	51	star		18803	6.62		213
+Aur	1	star	1533				213
+Aur	12	star		33988	6.88		213
+Aur	23	star	1791			112 Tau	213
+Aur	28	star		38604	6.9		213
+Cam	6	star		31189	6.9		213
+Cam	13	none					213
+Cam	20	star		36770	7.5		213
+Cam	21	star		37136	6.7		213
+Cam	22	star		37070	7.02		213
+Cam	25	star		37735	6.8		213
+Cam	27	none					213
+Cam	28	star		38129	6.8		213
+Cam	32	star	2029			30 Aur	213
+Cam	33	star		39724	7.1		213
+Cam	34	star	2079				213
+Cam	35	star	2123				213
+Cam	38	star		41783	7.2		213
+Cam	39	star		41782	6.7		213
+Cam	41	star		47005	6.6		213
+Cam	44	star		55944	7.4		213
+Cam	45	star		56099	7.7		213
+Cam	46	star		56243	6.9		213
+Cam	48	star		60844	7.1		213
+Cam	50	star	2969				213
+Cam	52	star	3077				213
+Cam	54	star	3119				213
+Cam	55	star	3182				213
+Cam	56	star	3221				213
+Cam	57	star	3245				214
+Cam	58	star	3254			30 Lyn	214
+Cnc	6	star	3149				214
+Cnc	7	star		66347	6.8		214
+Cnc	11	star		67402	6.9		214
+Cnc	13	star		67690	6.8		214
+Cnc	26	none					214
+Cnc	38	star		73575	6.66		214
+Cnc	40	star		73666	6.61		214
+Cnc	42	star		73785	6.85		214
+Cnc	44	star		74200	7.9		214
+Cnc	52	star		75558	7.2		214
+Cnc	56	none					214
+Cnc	68	star		77230	7.1		214
+Cnc	71	star		77892	8.0		214
+Cnc	73	none					214
+Cnc	74	none					214
+Cnc	78	star		78479	7.19		214
+Cnc	80	star		79009	6.89		214
+Cnc	83	star		80218	6.6		214
+CVn	1	star	4654				214
+CVn	13	star	4924			37 Com	214
+CVn	16	star		114427	7.18		214
+CVn	18	star		114674	7.16		214
+CVn	22	none					214
+CMa	3	star	2296				214
+CMi	12	none					214
+Cap	13	star		196348	6.76		214
+Cap	21	star		199947	6.5		214
+Cap	26	star		201301	6.8		214
+Cap	38	star		205306	7.1		214
+Cap	50	star		207061	7.1		214
+Cas	3	none					214
+Cas	29	none					214
+Cas	41	none					214
+Cas	51	star		12441	7.5		214
+Cas	54	star		12800	6.8		214
+Cep	15	star		209744	6.71		215
+Cet	4	star	11				215
+Cet	5	star	14				215
+Cet	11	star		2629	7.6		215
+Cet	15	star		3512	6.68		215
+Cet	24	none					215
+Cet	29	star		6734	6.46		215
+Cet	35	star		7218	6.9		215
+Cet	36	star		7268	6.9		215
+Cet	40	star		7727	6.52		215
+Cet	41	star		7812	7.0		215
+Cet	51	star	489			106 Psc	215
+Cet	54	star	534				215
+Cet	58	star		12020	6.6		215
+Cet	62	star		13228	7.1		215
+Cet	74	none					215
+Cet	79	star		16141	6.83		215
+Cet	85	star	797				215
+Cet	88	star	812			38 Ari	215
+Cet	90	star	818			1 Eri	215
+Com	1	star		104452	6.6		215
+Com	10	star		107276	6.69		215
+Com	19	none					215
+Com	33	star		111892	7.0		215
+Com	34	none					215
+Crt	1	star	4156				215
+Crt	2	star	4171				215
+Crt	3	star	4214				215
+Crt	4	star	4232				215
+Crt	5	star		94046	6.6		215
+Crt	6	star	4251				215
+Crt	8	star	4302				215
+Crt	9	star	4314				216
+Crt	10	star	4334				216
+Crt	17	star	4443|4444				216
+Crt	18	star	4449				216
+Crt	19	star	4450				216
+Crt	20	star	4458				216
+Crt	22	star	4469				216
+Crt	23	star	4473				216
+Crt	25	star	4494				216
+Crt	26	star	4503				216
+Crt	28	star	4552				216
+Crt	29	star	4565				216
+Crt	31	star	4590				216
+Cyg	3	star	7386				216
+Cyg	5	none					216
+Cyg	38	none					216
+Dra	29	star		160538	6.55		216
+Dra	38	star		169027	6.8		216
+Dra	56	none					216
+Dra	62	none					216
+Dra	70	none					216
+Dra	72	star		194666	8.5		216
+Dra	77	star	8112				216
+Dra	78	star	8324				216
+Dra	79	star		208509	6.6		216
+Dra	80	star	8473				216
+Equ	2	star		200256	7.4		216
+Eri	12	star	963				216
+Eri	29	star		24371	7.1		216
+Eri	31	none					216
+Eri	44	star	1415				216
+Eri	49	star	1469				216
+Gem	2	star		41543	6.72		216
+Gem	4	star		42216	6.82		216
+Gem	10	star		43740	6.6		216
+Gem	11	star		43818	6.92		216
+Gem	12	star		43836	6.95		216
+Gem	14	star		44974	6.6		217
+Gem	15	star		45352	6.6		217
+Gem	17	none					217
+Gem	20	star		46136	6.28		217
+Gem	21	none					217
+Gem	22	star		46516	6.9		217
+Gem	23	star		46781	6.7		217
+Gem	29	none					217
+Gem	49	star		55156	7.07		217
+Gem	50	none					217
+Gem	67	star		60081	6.6		217
+Gem	72	none					217
+Gem	73	none					217
+Gem	84	star		64092	7.1		217
+Her	3	star	5963				217
+Her	12	star		146169	6.8		217
+Her	13	star		146279	7.5		217
+Her	14	star		145675	6.67		217
+Her	15	star		146452	7.6		217
+Her	17	star		146604	6.5		217
+Her	18	star		146915	7.1		217
+Her	19	star		147025	6.6		217
+Her	23	star	6110				217
+Her	26	star		148616	6.9		217
+Her	31	star		149141	6.7		217
+Her	32	star		149420	6.7		217
+Her	33	star		149805	6.9		217
+Her	38	star		150525	6.8		217
+Her	41	star		151090	6.58		217
+Her	46	star		151237	7.3		217
+Her	48	star		151937	6.58		217
+Her	55	none					217
+Her	62	star		155104	6.8		217
+Her	66	star	6433				217
+Her	71	none					217
+Her	80	none					217
+Her	81	none					217
+Hya	8	none					217
+Hya	25	star		80105	7.07		217
+Hya	36	none					217
+Hya	43	star		91369	7.7		217
+Hya	53	star	5484			4 Lib	217
+Leo	9	star		83273	6.65		217
+Leo	11	star		83343	6.64		217
+Leo	12	star		83469	7.21		217
+Leo	21	star		85259	6.7		218
+Leo	25	none					218
+Leo	26	star		86359	7.6		218
+Leo	28	none					218
+Leo	33	star		88233	7.8		218
+Leo	38	none					218
+Leo	50	star		92196	6.6		218
+Leo	57	star		94738	6.8		218
+Leo	66	star		96855	6.8		218
+Leo	71	star		98824	7.03		218
+Leo	82	star		99305	6.7		218
+LMi	1	star	3409				218
+LMi	2	star		73427	6.8		218
+LMi	3	star		73508	6.8		218
+LMi	4	star	3423				218
+LMi	5	star	3499				218
+LMi	6	star	3723				218
+LMi	12	none					218
+LMi	14	star		84453	6.82		218
+LMi	15	star	3881				218
+LMi	16	star		85029	6.7		218
+LMi	17	star		85373	6.8		218
+LMi	18	star		86012	6.6		218
+LMi	25	star		89572	6.7		218
+LMi	26	star		89892	7.1		218
+LMi	29	star		90250	6.52		218
+LMi	36	star		92000	6.6		218
+LMi	39	star		92371	7.0		218
+LMi	45	star		94218	7.5		218
+LMi	47	star	4256				218
+LMi	49	star		94671	7.3		218
+LMi	51	star		96094	7.64		218
+LMi	52	star		96418	6.87		218
+LMi	53	star	4332			67 Leo	218
+Lib	1	none					218
+Lib	3	star		128756	8.09		218
+Lib	6	star	5526			58 Hya	218
+Lib	10	star		131027	6.82		218
+Lib	14	star		131992	7.2		218
+Lib	22	star		133800	6.39		218
+Lib	30	star		136801	6.47		218
+Lib	33	star		137949	6.69		218
+Lib	51	star	5977|5978				218
+Lyn	3	star		43749	7.2		218
+Lyn	9	star		43618	6.5		218
+Lyn	10	star		46635	7.1		219
+Lyn	17	star		53633	6.7		219
+Lyn	20	star		57066	6.86		219
+Lyn	37	star	3697				219
+Lyn	39	star		80608	7.1		219
+Lyn	41	star	3743				219
+Lyn	44	star	3870				219
+Mon	4	star		42116	6.8		219
+Mon	9	star		45418	6.5		219
+Mon	23	star		55533	6.8		219
+Mon	30	star	3314				219
+Mon	31	star	3459				219
+Oph	6	none					219
+Oph	11	star	6158			28 Her	219
+Oph	15	star		150937	6.9		219
+Oph	17	star	6228			43 Her	219
+Oph	18	star		151659	7.1		219
+Oph	22	star		152534	7.0		219
+Oph	28	star		154021	6.7		219
+Oph	31	star		154132	6.8		219
+Oph	32	star	6337				219
+Oph	33	star	6341				219
+Oph	34	star	6342				219
+Oph	38	star		156252	7.1		219
+Oph	46	none					219
+Oph	47	star	6496				219
+Oph	48	none					219
+Oph	50	star		158527	7.4		219
+Oph	54	star		159466	6.7		219
+Oph	56	star		159610	7.3		219
+Oph	59	none					219
+Oph	63	star	6672				219
+Oph	65	none					219
+Ori	12	none					219
+Ori	26	none					219
+Ori	65	none					219
+Ori	76	none					219
+Ori	77	star	2334				219
+Ori	78	star	2335				219
+Peg	6	star	8277			25 Aqr	220
+Peg	76	star		222683	6.4		220
+Peg	83	star		223792	6.7		220
+Per	6	star	645				220
+Per	19	none					220
+Psc	11	star		221147	6.5		220
+Psc	12	star		221146	7.1		220
+Psc	15	star		221833	6.6		220
+Psc	23	star	9035				220
+Psc	37	star		1243	7.5		220
+Psc	38	star		1317	6.66		220
+Psc	39	star		1352	7.5		220
+Psc	40	star		1563	6.61		220
+Psc	43	star		2035	6.7		220
+Psc	45	star		2140	6.78		220
+Psc	46	star		2410	6.6		220
+Psc	49	star		2714	6.9		220
+Psc	50	none					220
+Psc	56	none					220
+Psc	70	star		6077	7.9		220
+Psc	76	star		6476	6.6		220
+Psc	92	star		8442	6.8		220
+Psc	95	star		8875	7.0		220
+Psc	96	star		9024	6.7		220
+Psc	100	star		9656	7.3		220
+Psc	103	star		10113	7.1		220
+Psc	104	star		10135	6.76		220
+Psc	108	none					220
+PsA	1	star	8039				220
+PsA	2	star	8076				220
+PsA	3	star	8110				220
+PsA	4	star	8135				220
+PsA	11	star		208851			220
+PsA	20	star		215452	6.9		220
+Pup	13	star	3145				220
+Pup	17	none					220
+Sge	3	star		182571	6.82		220
+Sge	14	star	7664				220
+Sgr	1	star	6801				221
+Sgr	2	star		160042	6.2		221
+Sgr	5	star		164031	6.7		221
+Sgr	8	none					221
+Sgr	11	star		165921	7.28		221
+Sgr	12	star		166767	6.59		221
+Sgr	17	star		167570	7.1		221
+Sgr	23	star		170457	7.0		221
+Sgr	31	star		174596	6.7		221
+Sgr	48	star		182391	7.1		221
+Sgr	64	star	7671				221
+Sco	24	star	6196				221
+Sco	28	star	6350				221
+Sco	29	star		155685	6.9		221
+Sco	30	star		156026	6.34		221
+Sco	31	star		156252		38 Oph	221
+Sco	32	star		156992	6.6		221
+Sco	33	star	6474				221
+Ser	1	star	5573				221
+Ser	2	star	5594				221
+Ser	17	star		139216	6.25		221
+Ser	29	star		141040	6.8		221
+Ser	30	star	5875				221
+Ser	33	none					221
+Ser	42	none					221
+Ser	46	star		144937	6.74		221
+Ser	48	star	6035				221
+Ser	49	star		145958	6.68		221
+Ser	51	star	6117			24 Her	221
+Ser	52	none					221
+Ser	54	none					221
+Ser	62	star	7135				221
+Sex	1	star	3827			10 Leo	222
+Sex	2	star	3834				222
+Sex	3	star		84882	7.1		222
+Sex	5	star		85294	7.1		222
+Sex	9	star		85762	6.65		222
+Sex	10	star	3926				222
+Sex	11	star	3938				222
+Sex	16	star		88048	6.8		222
+Sex	20	star		88697	7.22		222
+Sex	21	star		88764	6.97		222
+Sex	24	star		90043	6.6		222
+Sex	26	star		90473	6.31		222
+Sex	27	star		90485	6.54		222
+Sex	28	none					222
+Sex	31	star		91011	6.99		222
+Sex	32	star		91256	7.2		222
+Sex	34	star		92749	6.7		222
+Sex	37	star	4207				222
+Sex	38	star		93431	7.0		222
+Sex	39	star		93704	7.1		222
+Tau	3	none					222
+Tau	8	none					222
+Tau	9	star		22374	6.65		222
+Tau	15	none					222
+Tau	24	star		23629	6.29		222
+Tau	26	star		23822	6.47		222
+Tau	34	planet					222
+Tau	55	star		27383	6.89		222
+Tau	82	none					222
+Tau	84	star		28595	6.34		222
+Tau	100	none					222
+Tau	101	star		31845	6.76		222
+Tau	107	star		33121	6.5		222
+Tau	124	none					222
+Tau	127	star		37940	6.8		222
+Tau	128	star		38219	6.8		222
+Tau	138	none					222
+Tau	140	star		40545	6.91		222
+Tau	141	star	2116				222
+Tri	1	star		10407	7.4		222
+Tri	16	star	830				222
+UMa	7	none					222
+UMa	10	star	3579				222
+UMa	19	star	3664				222
+UMa	20	star		80130	7.4		222
+UMa	21	star		81104	7.8		222
+UMa	40	star		93075	7.1		223
+UMa	72	star		108346	7.04		223
+UMa	87	star	5226			10 Dra	223
+UMi	2	star	285				223
+UMi	6	star		130834	7.4		223
+UMi	8	star		133086	6.84		223
+UMi	9	star		133621	6.66		223
+UMi	10	star		134584	7.2		223
+UMi	12	star		136727	7.3		223
+UMi	14	star		137686	7.4		223
+UMi	17	star		143803	6.9		223
+UMi	18	star		141652	7.3		223
+Vir	14	star		107161	7.0		223
+Vir	18	none					223
+Vir	19	none					223
+Vir	22	none					223
+Vir	23	none					223
+Vir	24	none					223
+Vir	28	star		110418	6.78		223
+Vir	36	star	4865			29 Com	223
+Vir	39	star		112036	7.8		223
+Vir	42	none					223
+Vir	45	none					223
+Vir	52	none					223
+Vir	56	star		115062	6.94		223
+Vir	58	star		115466	7.3		223
+Vir	62	star		115903	6.73		223
+Vir	77	star		117878	7.04		223
+Vir	81	star		118511	7.9		223
+Vir	88	star		120235	6.5		223
+Vir	91	none					223
+Vir	94	star		123177	6.53		223
+Vir	97	star		124248	7.3		223
+Vir	101	star	5352				223
+Vir	103	star		125817	6.8		223
+Vul	11	nova	7539				223
+Vul	34	star	8165				223

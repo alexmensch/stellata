@@ -153,7 +153,6 @@ scripts/catalog/classic-ids/
 hd        IV/25 hd → tyc → gaia_dr3_tyc_xmatch → source_id      (primary)
 hr        V/50 hr → hd → the hd route
 bayer     IV/27A hd → the hd route, else its own hip → hip walk
-flamsteed same as bayer
 hip       gaia_dr3_hip_xmatch, plus CNS5's own hip column
 gj        CNS5's EDR3 source_id, else its hip → hip walk
 ```
@@ -257,7 +256,7 @@ states it:
 |---|---|---|
 | HD | its IV/25 entry with the lowest Tycho-2 id in string order (`iv25:<tyc>`); the others are evidence | HD number |
 | HIP | Gaia's HIP cross-match (`gaia-dr3-hip:<hip>`), the table HIP enters this stage from | cross-match entry |
-| Bayer, Flamsteed | IV/27A (`iv27a:<hd>`) | designation |
+| Bayer | IV/27A (`iv27a:<hd>`) | designation |
 | HR | V/50 (`v50:<hr>`) | HR number |
 | GJ | CNS5 (`cns5:<cns5 id>`) | CNS5 row |
 

@@ -164,7 +164,7 @@ One row per Gaia DR3 source_id, written by
 (`pnpm run build:classic-ids`). Columns:
 
 ```
-gaia_source_id  hd  hr  hip  gj  bayer  flamsteed
+gaia_source_id  hd  hr  hip  gj  bayer
 ```
 
 - Cells are `|`-separated lists. Nothing is single-valued by
@@ -174,8 +174,9 @@ gaia_source_id  hd  hr  hip  gj  bayer  flamsteed
 - `gj` is a bare CNS5 number with its component letter appended
   (`551C`). The `Gl` vs `GJ` prefix AT-HYG prints is a display choice and
   is deliberately not baked in here.
-- `bayer` / `flamsteed` carry IV/27A's constellation (`alf Lyr`,
-  `3 Lyr`).
+- `bayer` carries IV/27A's constellation (`alf Lyr`). Its Flamsteed numbers
+  reach a record through
+  [one rule](/scripts/catalog/flamsteed/README.md#the-rule).
 - Rows are sorted by numeric source_id (ids exceed 2^53, so the sort is
   BigInt, matching the astrometry request files).
 
@@ -220,7 +221,7 @@ that fired — so their sum, **426**, is the queue's size
 
 A firing gate drops the **whole row**, not just its `hip` cell: if the source
 is not the star then every designation keyed on it is misattributed, and the
-labels ride the inherited spine exactly as they do for a record the build
+labels keep their seeded values exactly as they do for a record the build
 scrubs. The dropped bindings are enumerated in `rejected_bindings.tsv`, one row
 per refused source, grouped from the lineage's refused rows
 ([Classic-ID lineage](/scripts/catalog/classic-ids/README.md#classic-id-lineage))
@@ -281,10 +282,8 @@ asserting nothing:
 | hip | <!-- count:inherited-spine/nonEmpty.hip -->117,652<!-- /count --> | <!-- count:membership-manifest/labelAgree.hip -->99,193<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hip -->0<!-- /count --> |
 | hr | <!-- count:inherited-spine/nonEmpty.hr -->9,013<!-- /count --> | <!-- count:membership-manifest/labelAgree.hr -->7,312<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.hr -->1<!-- /count --> |
 | gl | <!-- count:inherited-spine/nonEmpty.gl -->3,147<!-- /count --> | <!-- count:membership-manifest/labelAgree.gl -->2,125<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.gl -->7<!-- /count --> |
-| flam | <!-- count:inherited-spine/nonEmpty.flam -->2,724<!-- /count --> | <!-- count:membership-manifest/labelAgree.flam -->2,030<!-- /count --> | <!-- count:membership-manifest/membership.label.overlay-wins.flam -->2<!-- /count --> |
 
-Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->,
-flam <!-- count:membership-manifest/membership.label.added.flam -->67<!-- /count -->.
+Additions the spine had no value for: hd <!-- count:membership-manifest/membership.label.added.hd -->0<!-- /count -->, hr <!-- count:membership-manifest/membership.label.added.hr -->0<!-- /count -->, gl <!-- count:membership-manifest/membership.label.added.gl -->0<!-- /count -->.
 
 Measured after the merge moved onto the DERIVED binding
 ([The four sources, in precedence order](/scripts/catalog/membership/binding/README.md#the-four-sources-in-precedence-order)).
@@ -327,14 +326,14 @@ Three structural bounds behind the shortfalls:
    These four figures are derived, not pinned — recompute them from
    `classic_id_overlay.tsv` + the spine's `dist` column rather than trusting
    the prose, and correct it here if it has drifted. The pinned
-   `labelAgree.gl` / `labelSpineOnly.gl` pair is the only gated number.
+   `labelAgree.gl` / `labelOverlaySilent.gl` pair is the only gated number.
 
-None of this loses a record or a label: [§ 1](/docs/catalog-driver.md#1-the-driver-model)
-defines labels as *overlay + spine backstop*, and the inherited spine
-preserves every record's designation set. The measurement's real content
-is that the backstop is **load-bearing for every identifier**,
-not a rare fallback — which is why the merge is a union and never the overlay
-alone, and why the parity gate (`stellata-cns.7`) checks the union.
+None of this loses a record or a label: every record starts from cells seeded
+off the primaries' own designation links
+([Seeding](/scripts/catalog/membership/seeding/README.md)), and the overlay is
+merged onto them. The overlay says nothing for a large share of every
+identifier (`labelOverlaySilent`), so the labels are the union of the two and
+never the overlay alone.
 
 ## Consumed by
 

@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { CON_INDEX, CONSTELLATIONS } from '../parse/constellations/constellations';
+import { CON_INDEX } from '../parse/constellations/constellations';
 import { makeStar } from '../parse/star-fixture';
 import { applyStarNames, starNamingSummary } from './apply-star-names';
 import type { DesignationRow } from './wgsn-tables-pure';
 import { enterPhase } from '../record/record-phase';
-import { classifySimbadFlamsteed } from '../simbad/simbad-flamsteed-pure';
 import { FLAG_IS_SOL, SOL_PROPER_NAME } from '../../../src/catalog-format/record/catalog-pure';
 import type { EponymRow, NameDropRow } from './string-designations-pure';
 
@@ -22,15 +21,14 @@ const apply = (
 ) => applyStarNames(enterPhase('walked', stars), {
   names: [], designations, eponyms, nameDrops,
   designationCons: { byHd: new Map(iv27aByHd.map(([hd, code]) => [hd, con(code)])), byHip: new Map() },
-  simbadFlamsteed: classifySimbadFlamsteed([], []),
-}, CONSTELLATIONS);
+});
 
 describe('applyStarNames: the designation constellation', () => {
   it('records the IV/27A constellation the authority\'s Bayer designation displaced (16 Lyn is ψ¹⁰ Aur)', () => {
-    const star = makeStar({ hd: 49878, flam: 16 });
+    const star = makeStar({ hd: 49878, flam: { number: 16, conIndex: con('Lyn') } });
     apply([star], [row({ letter: 'ψ', sup: 10, dc: 'Aur', hd: 49878 })], [[49878, 'Lyn']]);
     expect(star.desigCon).toEqual({ via: 'wgsn-bayer', index: con('Aur'), displaced: con('Lyn') });
-    expect(star.aliases).toContain('16 Lyn');
+    expect(star.aliases).toEqual([]);
   });
 
   it('displaces nothing where the authority agrees with IV/27A', () => {

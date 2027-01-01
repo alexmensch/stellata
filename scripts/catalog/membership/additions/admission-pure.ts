@@ -36,7 +36,7 @@ import {
   type RowDeriver,
   type UnshippedCandidate,
 } from '../binding/binding-outcomes-pure';
-import { attestRow, routedRow } from '../label-attestation/label-attestation-pure';
+import { labelledRow } from '../label-attestation/label-attestation-pure';
 import type { AdditionReason } from '../ledger-rows-pure';
 import {
   LED_ADDITION_OUTCOMES,
@@ -122,8 +122,6 @@ interface AdditionItem extends AdditionCohortItem {
 interface AdditionIndex {
   hrByHd: Map<number, number[]>;
   hipByHdIv27a: Map<number, number[]>;
-  flamByHd: Map<number, number>;
-  flamByHip: Map<number, number>;
 }
 
 function indexAdditions(tables: PrimaryTables): AdditionIndex {
@@ -133,14 +131,7 @@ function indexAdditions(tables: PrimaryTables): AdditionIndex {
     pushKeyed(hrByHd, r.hd, r.hr);
   }
   const hipByHdIv27a = crossIndexHipsByHd(tables.iv27a);
-  const flamByHd = new Map<number, number>();
-  const flamByHip = new Map<number, number>();
-  for (const r of tables.iv27a) {
-    if (r.flamsteed === null) continue;
-    if (!flamByHd.has(r.hd)) flamByHd.set(r.hd, r.flamsteed);
-    if (r.hip !== null && !flamByHip.has(r.hip)) flamByHip.set(r.hip, r.flamsteed);
-  }
-  return { hrByHd, hipByHdIv27a, flamByHd, flamByHip };
+  return { hrByHd, hipByHdIv27a };
 }
 
 /** Two TYC items are two Tycho-2 stars whatever the best-neighbour walk
@@ -339,9 +330,6 @@ function admitGroup(
       gl = null;
     }
   }
-  let flam: number | null = null;
-  for (const hd of hds) flam ??= index.flamByHd.get(hd) ?? null;
-  if (hip !== null) flam ??= index.flamByHip.get(hip) ?? null;
 
   if (hds.length === 0 && hip === null && gl === null) {
     // Ledgered under the designations it arrived with; the first blocked one
@@ -367,7 +355,7 @@ function admitGroup(
   const record: LabelMergeRecord = {
     tyc: hdItem?.tyc ?? null,
     gaiaSourceId: source,
-    hip, hd: hds[0] ?? null, hr: hrs[0] ?? null, gl, flam,
+    hip, hd: hds[0] ?? null, hr: hrs[0] ?? null, gl,
     hdAlt: hds.slice(1), hrAlt: hrs.slice(1),
   };
   const row = labelledManifestRecord(
@@ -488,7 +476,7 @@ export function admitAdditions(input: {
       );
     }
     claimRecord(claims, a.verdict.record);
-    const attested = routedRow(attestRow(a.verdict.row, tables, idx));
+    const attested = labelledRow(a.verdict.row, tables, idx);
     out.outcomes.push(...attested.outcomes);
     out.rows.push(attested.row);
   }
