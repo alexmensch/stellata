@@ -1157,8 +1157,8 @@ register, `data/errata/README.md`, which has its own bar.
 identifiers. When sources put one identifier or name, of any catalogue, on
 different stars, rank the evidence, highest first. A rank is silent when it has
 been read and does not say. Ranks 1 and 2 both start from the origin's own
-record, so while that is unread rank 3 decides nothing either: a shipped row
-resting on a curated listing alone is undecided
+record, so while that is unread rank 3 decides nothing either: where
+listings disagree, a shipped row resting on one of them alone is undecided
 ([the crossed HD pairs](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
 list theirs).
 
