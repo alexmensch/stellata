@@ -11,7 +11,6 @@ export interface PullToCheck {
   readonly described: Description;
 }
 
-/** A Python pull's inputs are known only from a run, so they come from its committed record. */
 async function inputsOf({ step, outputs, described }: PullToCheck, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree): Promise<string[]> {
   if (step.language === 'ts') return (await derivedInputs({ step, outputs }, described, deriveInputs, tree)).map(tree.rel);
   const read = readManualRecord(step, tree.manualStamp(step.name));
