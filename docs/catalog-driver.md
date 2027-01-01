@@ -1125,14 +1125,17 @@ designation may admit a record ([§ 3.1](#31-retiring-the-spine--the-membership-
 field.** The **origin** is whoever first recorded, measured or granted the
 fact: the catalogue that issued a number, the survey that measured a magnitude,
 the body that approved a name, the authors or agency that set a table's terms.
-Everything else that prints it is a copy.
+Everything else that prints it is a copy. Where the origin is out of reach, a
+published study that worked from it and reports what it says can be read in its
+place: name the study as what was read, and say the origin was not.
 
 1. **No source is called wrong, misprinted or outranked until the origin has
    been read.** This covers a question to the owner, a correction row, a rule
    and a ticket's stated cause. State what the origin says and where: table and
    column, or paper and page. SIMBAD and IV/27A agree against the IAU list on
-   47 Oph, yet [Wagman 1987](/data/papers/index.md#wagman1987), p. 219, working
-   from Flamsteed's own catalogue, shows the IAU list right.
+   47 Oph, yet [Wagman 1987](/data/papers/index.md#wagman1987), p. 219, a study
+   of Flamsteed's own catalogue, which we have not read, shows the IAU list
+   right.
 2. **Copies that agree are one witness, not several.** A cross-index and SIMBAD
    repeating one listing do not outvote the source they disagree with. Nor does
    SIMBAD alone refute IV/25 on a Tycho-2 star's HD: neither issued the number.
