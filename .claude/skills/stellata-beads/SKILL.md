@@ -84,8 +84,10 @@ happen**:
 
 - **A catalogue or pipeline defect** — the root cause is a value, identity,
   placement or record that `scripts/` builds or `data/` holds, even when a user
-  can see it → `stellata-hooj`, or a narrower topic epic the bug is an instance
-  of (a Cepheid distance → `stellata-wf08`). `hooj` is the catalogue's bug queue.
+  can see it → the sub-epic of `stellata-hooj` whose Scope line covers that root
+  cause, never `stellata-hooj` itself. List them with
+  `bd list --parent stellata-hooj --type epic --limit 0`, and read a candidate's
+  Scope with `bd show`. None covers it → ask the owner.
 - **Any other defect reachable by a user on the shipped path** →
   `stellata-uadc`.
 - **A defect that only reproduces on a path still being migrated** → the epic
