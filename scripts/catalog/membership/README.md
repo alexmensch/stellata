@@ -192,7 +192,7 @@ gaia_source_id  binding  routes  term  origin_key
 - `routes` names the primary attesting each classical cell
   (`hd:iv25|hip:i239|gl:cns5|tyc:tycho2`), computed by the audit's
   `attestIdentifiers` over the merged cells. A cell absent from the list is one
-  no primary publishes; an unattested Flamsteed or HD cell fails the build.
+  no primary publishes; an unattested HD cell fails the build.
 - `flam` is the whole designation, number and constellation (`37 Psc`): the
   number's constellation is not always the one the star's Bayer letter is named
   for ([The rule](../flamsteed/README.md#the-rule)).

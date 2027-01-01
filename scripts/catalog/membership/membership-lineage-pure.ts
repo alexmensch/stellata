@@ -180,7 +180,7 @@ export const DISPOSITION_QUEUES = ['queued', 'settled'] as const;
 export type DispositionQueue = (typeof DISPOSITION_QUEUES)[number];
 type DispositionBranch = `disposition.${BindingDisposition}.${DispositionQueue}`;
 
-/** The classical cells a manifest row can ship unattested: `hd` and `flam` fail the build instead (label-attestation/README.md). */
+/** The classical cells a manifest row can ship unattested: `hd` fails the build instead (label-attestation/README.md). */
 export const UNATTESTED_CELLS = ['hip', 'hr', 'gl'] as const satisfies readonly IdentifierCell[];
 export type UnattestedCell = (typeof UNATTESTED_CELLS)[number];
 

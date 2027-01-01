@@ -21,5 +21,6 @@ merge that moves the HD moves the number with it. Each writes a
 ([§ 7](/docs/catalog-driver.md#7-identity-and-ordering-rules)), so gaining or
 losing one writes no SID event.
 
-Every HD and Flamsteed number comes off a primary, and `labelledRow` fails the
-build on one none attests.
+The index hands each Flamsteed number over with its source, which is its route.
+Every HD comes off a primary, and `labelledRow` fails the build on one none
+attests.

@@ -231,9 +231,10 @@ export interface Attestation {
   tyc: 'tycho2' | null;
 }
 
-export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl', 'flam'] as const;
+/** The cells a manifest row can carry with no primary behind them; its Flamsteed number comes with its source. */
+export const IDENTIFIER_CELLS = ['hd', 'hr', 'hip', 'gl'] as const;
 export type IdentifierCell = (typeof IDENTIFIER_CELLS)[number];
-export type ClassicalCell = IdentifierCell | 'bayer' | 'proper';
+export type ClassicalCell = IdentifierCell | 'bayer' | 'flam' | 'proper';
 export const CLASSICAL_CELLS: readonly ClassicalCell[] = [
   'hd', 'hr', 'hip', 'gl', 'bayer', 'flam', 'proper',
 ];
@@ -281,7 +282,6 @@ export interface Identifiers {
   hd: number | null;
   hr: number | null;
   gl: string | null;
-  flam: number | null;
 }
 
 const nonEmpty = (cell: string): string | null => (cell === '' ? null : cell);
@@ -297,18 +297,19 @@ export function attestSpineRow(
     hd: intCell(row.hd),
     hr: intCell(row.hr),
     gl: nonEmpty(row.gl),
-    flam: intCell(row.flam),
   };
+  const flam = intCell(row.flam);
   const bayer = nonEmpty(row.bayer);
   const proper = nonEmpty(row.proper);
   const attestation: Attestation = {
     ...attestIdentifiers(ids, tables, idx).attestation,
+    flam: flam === null ? null : attestFlam(flam, ids, tables),
     bayer: bayer === null ? null : attestBayer(ids.hd, ids.hip, idx, tables.wgsn),
     proper: proper === null
       ? null
       : isSolRow(row) ? 'sol' : tables.wgsn.names.has(proper) ? 'wgsn' : null,
   };
-  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), bayer: bayer !== null, proper: proper !== null });
+  return summarise(CLASSICAL_CELLS, attestation, { ...carriedCells(ids), flam: flam !== null, bayer: bayer !== null, proper: proper !== null });
 }
 
 export function attestIdentifiers(
@@ -316,13 +317,12 @@ export function attestIdentifiers(
   tables: PrimaryTables,
   idx: PrimaryIndex,
 ): RowAttestation<IdentifierCell> {
-  const { hd, hr, hip, flam, gl, tyc } = ids;
+  const { hd, hr, hip, gl, tyc } = ids;
   const attestation: Pick<Attestation, IdentifierCell | 'tyc'> = {
     hd: hd === null ? null : attestHd(hd, idx, tables),
     hr: hr === null ? null : idx.hrSet.has(hr) ? 'v50' : null,
     hip: hip === null ? null : tables.hipI239.has(hip) ? 'i239' : null,
     gl: gl === null ? null : attestGl(gl, idx, tables.gliese),
-    flam: flam === null ? null : attestFlam(flam, ids, tables),
     tyc: tyc !== null && tables.tycho2.has(tyc) ? 'tycho2' : null,
   };
   return summarise(IDENTIFIER_CELLS, attestation, carriedCells(ids));
@@ -331,7 +331,6 @@ export function attestIdentifiers(
 function carriedCells(ids: Identifiers): Record<IdentifierCell, boolean> {
   return {
     hd: ids.hd !== null, hr: ids.hr !== null, hip: ids.hip !== null, gl: ids.gl !== null,
-    flam: ids.flam !== null,
   };
 }
 
