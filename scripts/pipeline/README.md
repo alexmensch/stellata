@@ -214,7 +214,8 @@ A target is a step name, or `data` for every build step on the table.
 2. Walk the steps the targets reach, in derived order.
    - A `build` step whose inputs include the output of a stale manual step or
      a failed step (transitively) is skipped. A step fails when it crashes,
-     a check refuses its emission, or its post-run declaration check fails.
+     a check refuses its emission, its post-run declaration check fails, or
+     its lock holder died (`locks.ts` in [Files](#files)).
    - Any other `build` step: take its lock, then check its stamp, then run or
      skip, then release. Taking the lock before the check is what lets a run
      that waited see the fresh stamp and skip.
@@ -351,7 +352,10 @@ The table's own files are in [step-table/](step-table/README.md#files).
   `lock_holder.py` child that takes each `flock` (Node has none) in
   step-name order and holds them until its stdin closes, so the locks go
   when the run exits however it exits. A holder that dies while its step
-  runs has lost the locks with it, so the runner fails that step. `lockSpecs`
+  runs has lost the locks with it, so the runner and `record.ts` each ask it
+  (`stillHeld`) between hashing the outputs and writing the step's stamp or
+  record, and again before a verdict stands, and fail the step when it does
+  not answer. `lockSpecs`
   is that order; `holdStepLocks` takes a step's locks within a loaded table,
   for the runner and `record.ts` alike. A lock
   file is `build/locks/<step>`, `:` written `-` (`util/stamp-path-pure.ts`'s
@@ -374,8 +378,8 @@ The table's own files are in [step-table/](step-table/README.md#files).
   marked `heap: 'ci-budget'` starts with its heap capped at the CI budget,
   and fails unrun under a Node major other than `.nvmrc`'s
   ([CI heap budget](../util/heap-budget/README.md)). The runner
-  writes every build stamp itself once a step exits 0 and its declared
-  outputs exist: inputs hashed before the run, those it also wrote (and,
+  writes every build stamp itself once a step exits 0, its declared
+  outputs exist and its lock holder still answers: inputs hashed before the run, those it also wrote (and,
   under `--update-snapshots`, all of them) re-hashed after
   (`stampedInputMap`, `../util/step-input-hashes.ts`).
   `pipeline-tree.ts` is the run's one root: table paths resolve against it,
