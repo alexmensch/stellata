@@ -8,13 +8,21 @@ import {
   type AskedWait, type RetryDeps,
 } from './retry/retry-pure';
 
+/** A working mirror whose copy is older than the committed data: no pull asks it, an ad-hoc probe does. */
+export interface Refused {
+  /** ADQL answering one cell, the ISO date of the copy's newest record. */
+  readonly newestRecord: string;
+  /** The ISO date the copy behind the committed tables runs to. */
+  readonly mustReach: string;
+}
+
 export interface TapMirror {
   readonly name: string;
   readonly url: string;
   /** `asu`: VizieR's ASU interface, for a mirror that serves no TAP. */
   readonly protocol: 'tap' | 'asu';
-  /** False until it meets what README.md#the-tap-backend asks of it; a committed record it answered fails the suite. */
-  readonly verified: boolean;
+  /** What README.md#the-tap-backend asks of a mirror before it is `verified`; a committed record any other mirror answered fails the suite. */
+  readonly standing: 'verified' | 'unmeasured' | Refused;
   /** Each table this mirror hosts under another name, keyed by its archive's name for it: the name a query is written in. */
   readonly tables?: Readonly<Record<string, string>>;
   /** The delays this mirror is retried on, a `TapQueueFull` included, instead of its archive's. */
@@ -61,9 +69,9 @@ export interface FixedArchive extends TapArchive {
 export const GAIA: FixedArchive = {
   fixedRows: true,
   mirrors: [
-    { name: 'ESA-sync', protocol: 'tap', verified: true, url: 'https://gea.esac.esa.int/tap-server/tap' },
+    { name: 'ESA-sync', protocol: 'tap', standing: 'verified', url: 'https://gea.esac.esa.int/tap-server/tap' },
     {
-      name: 'ARI-sync', protocol: 'tap', verified: true, url: 'https://gaia.ari.uni-heidelberg.de/dr3_tap',
+      name: 'ARI-sync', protocol: 'tap', standing: 'verified', url: 'https://gaia.ari.uni-heidelberg.de/dr3_tap',
       tables: { 'external.gaiaedr3_distance': 'gaiaedr3_complements.distances' },
       retryDelaysMs: [30_000],
     },
@@ -92,10 +100,10 @@ export function mirrorForms(archive: TapArchive, adql: string): Record<string, s
 /** FITS, so a double reaches the TSV as stored: CDS's CSV and ASU's text each round it their own way (fits/README.md#fits-replies). */
 export const VIZIER: TapArchive = {
   mirrors: [
-    { name: 'CDS', protocol: 'tap', verified: false, url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },
-    { name: 'CfA', protocol: 'asu', verified: true, url: 'https://vizier.cfa.harvard.edu/viz-bin' },
-    { name: 'IDIA', protocol: 'asu', verified: true, url: 'https://vizier.idia.ac.za/viz-bin' },
-    { name: 'China-VO', protocol: 'asu', verified: true, url: 'https://vizier.china-vo.org/viz-bin' },
+    { name: 'CDS', protocol: 'tap', standing: 'unmeasured', url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },
+    { name: 'CfA', protocol: 'asu', standing: 'verified', url: 'https://vizier.cfa.harvard.edu/viz-bin' },
+    { name: 'IDIA', protocol: 'asu', standing: 'verified', url: 'https://vizier.idia.ac.za/viz-bin' },
+    { name: 'China-VO', protocol: 'asu', standing: 'verified', url: 'https://vizier.china-vo.org/viz-bin' },
   ],
   format: 'fits',
   retryDelaysMs: [1_000, 2_000, 4_000],
@@ -107,15 +115,25 @@ export const SIMBAD_OID_BATCH_SIZE = 1_000;
 
 export const SIMBAD: TapArchive = {
   mirrors: [
-    { name: 'SIMBAD-CDS', protocol: 'tap', verified: false, url: 'https://simbad.cds.unistra.fr/simbad/sim-tap' },
-    { name: 'SIMBAD-Harvard', protocol: 'tap', verified: true, url: 'https://simbad.cfa.harvard.edu/simbad/sim-tap' },
-    { name: 'SIMBAD-IDIA', protocol: 'tap', verified: false, url: 'https://simbad.idia.ac.za/simbad/sim-tap' },
+    { name: 'SIMBAD-CDS', protocol: 'tap', standing: 'unmeasured', url: 'https://simbad.cds.unistra.fr/simbad/sim-tap' },
+    { name: 'SIMBAD-Harvard', protocol: 'tap', standing: 'verified', url: 'https://simbad.cfa.harvard.edu/simbad/sim-tap' },
+    {
+      name: 'SIMBAD-IDIA', protocol: 'tap', url: 'https://simbad.idia.ac.za/simbad/sim-tap',
+      standing: { newestRecord: 'SELECT MAX(update_date) AS newest FROM basic', mustReach: '2026-10-14' },
+    },
   ],
   format: 'csv',
   retryDelaysMs: [1_000, 2_000, 4_000],
   queueFullDelaysMs: QUEUE_FULL_DELAYS_MS,
   quote: bare,
 };
+
+/** The archive as a pull asks it: without its refused mirrors. */
+export function pullArchive(archive: TapArchive): TapArchive {
+  const [first, ...rest] = archive.mirrors.filter((m) => typeof m.standing === 'string');
+  if (first === undefined) throw new Error('every mirror of the archive is refused, so no pull can ask it');
+  return { ...archive, mirrors: [first, ...rest] };
+}
 
 export interface HttpReply {
   readonly status: number;
@@ -426,9 +444,9 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 }
 
-const UNVERIFIED = new Set([GAIA, VIZIER, SIMBAD].flatMap((a) => a.mirrors).filter((m) => !m.verified).map((m) => m.name));
+const UNVERIFIED = new Set([GAIA, VIZIER, SIMBAD].flatMap((a) => a.mirrors).filter((m) => m.standing !== 'verified').map((m) => m.name));
 
-/** The mirrors in a record's `answeredBy` whose `verified` flag is false. */
+/** The mirrors in a record's `answeredBy` that are not `verified`. */
 export function unverifiedAnswers(answeredBy: readonly string[]): string[] {
   return answeredBy.filter((name) => UNVERIFIED.has(name));
 }

@@ -479,8 +479,8 @@ describe('tapClient', () => {
   describe('FITS and ASU', () => {
     const ARCHIVE: TapArchive = {
       mirrors: [
-        { name: 'TAP', protocol: 'tap', verified: true, url: 'https://tap.example/tap' },
-        { name: 'ASU', protocol: 'asu', verified: true, url: 'https://asu.example/viz-bin' },
+        { name: 'TAP', protocol: 'tap', standing: 'verified', url: 'https://tap.example/tap' },
+        { name: 'ASU', protocol: 'asu', standing: 'verified', url: 'https://asu.example/viz-bin' },
       ],
       format: 'fits',
       retryDelaysMs: [0],

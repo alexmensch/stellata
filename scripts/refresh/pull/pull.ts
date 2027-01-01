@@ -13,9 +13,10 @@ import {
 import { bandCheck, coverageCheck, spotRowCheck, type Coverage, type RowBand, type SpotRow } from './gates-pure';
 import { incrementalAsk } from './incremental';
 import { sliceConditions, type SliceEdges } from './slices-pure';
-import { askedWait, spreadWait } from './retry/retry-pure';
+import { reportRefusedMirrors } from './refused-mirrors';
+import { askedWait, fatal, spreadWait } from './retry/retry-pure';
 import {
-  mirrorForms, readCsv, tapClient,
+  mirrorForms, pullArchive, readCsv, tapClient,
   type ArchiveQuery, type AsuQuery, type FixedArchive, type TapAnswer, type TapArchive, type TapResult, type TapClientDeps, type Transport,
 } from './tap-pure';
 
@@ -278,7 +279,7 @@ function phaseDescription(phase: Phase, archive: TapArchive): object | string {
 const archiveDescription = (
   { archive, release, incremental }: { readonly archive: TapArchive; readonly release?: string; readonly incremental?: object },
 ): Omit<PullDescription, 'query'> & MayKeepRows => ({
-  services: archive.mirrors.map((m) => m.name),
+  services: pullArchive(archive).mirrors.map((m) => m.name),
   ...(release === undefined ? {} : { release }),
   ...(incremental === undefined ? {} : { incremental: true }),
 });
@@ -406,7 +407,18 @@ export async function runPhasedPull<K extends string>(
     if (!answered.includes(service)) answered.push(service);
     deps.report(service);
   };
-  const client = tapClient(pull.archive, { ...deps, report });
+  const archive = pullArchive(pull.archive);
+  const client = tapClient(archive, { ...deps, report });
+  const refused = new Set(pull.archive.mirrors.filter((m) => !archive.mirrors.includes(m)).map((m) => m.name));
+
+  const askClient = async (query: ArchiveQuery, limit: number): Promise<TapAnswer> => {
+    try {
+      return await client.query(query, limit);
+    } catch (err) {
+      if (!fatal(err)) await reportRefusedMirrors(pull.archive, deps);
+      throw err;
+    }
+  };
 
   const askArchive: Ask = async (phase, ids) => {
     const name = named.get(phase);
@@ -416,11 +428,11 @@ export async function runPhasedPull<K extends string>(
     const rows: Row[] = [];
     for (const [i, query] of queries.entries()) {
       const forms = [query.adql, ...Object.values(mirrorForms(pull.archive, query.adql))];
-      const cached = forms.map((text) => cache.load(cacheKey(text, query.stored))).find((c) => c !== null) ?? null;
+      const cached = forms.map((text) => cache.load(cacheKey(text, query.stored))).find((c) => c !== null && !refused.has(c.service ?? '')) ?? null;
       let answer: TapAnswer | null = null;
       let result: TapResult;
       if (cached === null) {
-        answer = await client.query(query, limit);
+        answer = await askClient(query, limit);
         result = answer.result;
       } else {
         if (cached.service) report(cached.service);
@@ -450,5 +462,5 @@ export async function runPhasedPull<K extends string>(
   if (pull.incremental === undefined || kept === null) emitArtifacts<K>({ outputs: pull.outputs, files, checks });
   else emitArtifacts<K | 'asked'>({ outputs: pull.outputs, files: { ...files, asked: kept.askedText() }, checks });
   cache.clear();
-  deps.log(answered.length === 0 && kept !== null && reuse !== null ? 'no archive asked: every row held from the last run' : answeredLine(pull.archive, answered));
+  deps.log(answered.length === 0 && kept !== null && reuse !== null ? 'no archive asked: every row held from the last run' : answeredLine(archive, answered));
 }

@@ -15,7 +15,7 @@ import { lfsContentReadable, publicRepoPath, PUBLIC_DIR, REPO_ROOT } from '../..
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { CATALOG_MANIFEST_FILENAME } from '../../../src/catalog-format/record/catalog-pure';
-import { SIMBAD, VIZIER } from '../../refresh/pull/tap-pure';
+import { SIMBAD, VIZIER, pullArchive } from '../../refresh/pull/tap-pure';
 import { describeStep, mayOwe, readManualRecord } from '../freshness';
 import type { LoadedTable } from './load-table';
 import { MANUAL_STEPS } from './manual-step-outputs';
@@ -153,7 +153,7 @@ describe('the step table', () => {
   it.skipIf(!lfsContentReadable(MANIFEST)).each(pulls.filter(mayOwe).map((step) => [step.name, step] as const))(
     'the owable %s derives its request and asks one archive alone',
     (_, step) => {
-      expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: (step.name === 'refresh:tycho2' ? VIZIER : SIMBAD).mirrors.map((m) => m.name) });
+      expect(describeStep(step, tree)).toMatchObject({ request: expect.any(Array), services: pullArchive(step.name === 'refresh:tycho2' ? VIZIER : SIMBAD).mirrors.map((m) => m.name) });
     },
   );
 

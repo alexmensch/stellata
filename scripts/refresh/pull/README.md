@@ -12,7 +12,9 @@ SIMBAD, over TAP and, for VizieR's mirrors after CDS, ASU. A pull is a `pull` st
   `SIMBAD_OID_BATCH_SIZE`, the integer oids one SIMBAD `IN (…)` batch may
   carry, and `GAIA_SLICE_ROWS`, the rows one sliced Gaia query holds.
 - `unverified-mirrors.test.ts` — no committed `data/stamps/` record answered by
-  a mirror whose `verified` flag is false.
+  a mirror that is not `verified`.
+- `refused-mirrors.ts` (+ test) — whether a refused mirror's copy has caught up
+  with the committed data ([The TAP backend](#the-tap-backend)).
 - `columns-pure.ts` (+ test) — a table's `Column` list and everything derived
   from it: the projection, the reply's schema check, the TSV.
 - `gates-pure.ts` (+ test) — the row band, spot rows and coverage, each an
@@ -334,14 +336,16 @@ from a seeded checkpoint.
 `SIMBAD` in `tap-pure.ts`. CDS's home page, https://simbad.u-strasbg.fr, is
 the status page: it answers while the TAP service does not, carries any
 outage notice and links both mirrors. **SIMBAD is down when repeated queries
-each end in a transient error from all three.** `tapClient(SIMBAD, …)` asks
-each in turn, so one such error shows only that this query was not served: a
+each end in a transient error from every mirror asked**: all three for an
+ad-hoc probe, SIMBAD-CDS and SIMBAD-Harvard for a pull, which never asks a
+refused one. `tapClient(SIMBAD, …)` asks each in turn, so one such error shows only that this query was not served: a
 busy mirror answers some queries and refuses others (Harvard answered 1 of 14
 on 2026-12-25).
 
 **SIMBAD-IDIA is refused: its copy is about six months older than the one
-behind the committed tables**, so a pull it answers would take the catalogue
-back and is not committed. Measured 2027-01-01:
+behind the committed tables**, so a pull it answered would take the catalogue
+back. A pull leaves it out of its mirrors and its describe (`pullArchive`), and
+asks again for any reply it left in a checkpoint. Measured 2027-01-01:
 
 - `SELECT MAX(update_date) FROM basic` on IDIA answers 2026-04-22. CDS's home
   page says Harvard's copy holds data ingested up to 2026-10-14 and gives no
@@ -361,9 +365,19 @@ Its service works: full pulls of `refresh:simbad-sptype` (966,484 rows) and
 `refresh:simbad-idents` (149,419 rows) completed through it on 2026-12-29. Its
 live checks pass (2027-01-01): a complete answer, an empty cell read as null,
 the overflow at `limit + 1`, an unknown column refused; its `/capabilities`
-states a hard limit of 2,000,000 rows. Its flag turns true only once that
-`MAX(update_date)` is no older than the copy behind the committed tables:
-2026-10-14, and a SIMBAD re-pull that lands updates this date.
+states a hard limit of 2,000,000 rows.
+
+**A pull that runs out of mirrors asks a refused one how new its copy is**, and
+logs whether it has caught up: one one-row query, about 4 s. The query and the
+date to reach are the mirror's `standing` in `tap-pure.ts`; a SIMBAD re-pull
+that lands moves `mustReach` to the date of the copy that answered, as CDS's
+home page gives it. Once it has caught up, its standing becomes `'verified'`.
+By hand:
+
+```bash
+curl -s https://simbad.idia.ac.za/simbad/sim-tap/sync -d REQUEST=doQuery -d LANG=ADQL -d FORMAT=csv \
+  --data-urlencode 'QUERY=SELECT MAX(update_date) AS newest FROM basic'
+```
 
 **The two CDS mirrors, `CDS` and `SIMBAD-CDS`, are unmeasured, and the first
 PR one of them answers verifies that mirror before it lands.** CDS
@@ -376,11 +390,11 @@ its checks on 2026-11-15: a complete answer, nulls, the overflow at `limit +
 2027-01-01, and every VizieR pull was compared from each alone ([Each mirror
 against the committed
 files](../vizier/README.md#each-mirror-against-the-committed-files)). Each
-mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails on any
-committed `data/stamps/` record whose `answeredBy` names an unverified mirror,
+mirror's `standing` is the gate: `unverified-mirrors.test.ts` fails on any
+committed `data/stamps/` record whose `answeredBy` names a mirror not `verified`,
 a Python pull's included. So the PR that first reaches a CDS one cannot land
 until it runs that mirror's live checks (stellata-hhaw.45.29.9), records its
-limit here, fixes whatever the checks find and sets the flag. The two CDS
+limit here, fixes whatever the checks find and sets it `verified`. The two CDS
 mirrors are separate hosts and may return apart, so each passes on its own.
 
 ## Columns
