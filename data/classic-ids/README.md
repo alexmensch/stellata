@@ -183,8 +183,8 @@ HD→TYC→source_id and HIP→source_id routes land on different sources
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
 resolution. Each is disposed in `hd_hip_route_disagreements_review.tsv`:
-`no-identity-event` (11) where one record holds both designations, so the
-disagreement is over which component's source the walks bound; `split` (7)
+`no-identity-event` where one record holds both designations, so the
+disagreement is over which component's source the walks bound; `split`
 where the pair is two records, the HIP on one and the HD on the other
 ([The swap parity ledger](/scripts/catalog/spine/README.md#the-swap-parity-ledger)).
 
