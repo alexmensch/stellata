@@ -14,8 +14,8 @@ env:
 
 jobs:
   # Warms the shared LFS object cache (see .github/actions/lfs-cache)
-  # so the data-consuming jobs below restore ~600 MB from the Actions
-  # cache instead of each pulling it from the LFS store.
+  # so the data-consuming jobs below restore it from the Actions cache
+  # instead of each pulling from the LFS store.
   lfs-data:
     name: Data cache (LFS)
     runs-on: ubuntu-latest
