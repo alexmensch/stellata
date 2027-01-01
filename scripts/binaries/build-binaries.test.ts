@@ -14,7 +14,7 @@ import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
 import { runStages, type StageResults } from './build-binaries';
-import { BUILD_BINARIES_INPUTS, FULL_RUN_TIMEOUT_MS } from './build-binaries-inputs-fixture';
+import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -91,7 +91,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
-  }, FULL_RUN_TIMEOUT_MS);
+  });
 
   it('returns the orbits and verdicts every pair gets at the settled placement, no system left on an older one', () => {
     const orbits = attachStage4(s3, c, results.placement);

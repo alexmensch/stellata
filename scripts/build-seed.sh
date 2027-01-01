@@ -20,7 +20,7 @@ trap 'stop_build; exit 130' INT
 trap 'stop_build; exit 129' HUP
 
 # Register before scanning: of two concurrent runs, at least one then sees the other.
-me=$(queue_register "$runs" '')
+me=$(queue_locked "$runs" queue_add "$runs" '')
 ticket=${me##*/}
 ticket=${ticket%.*}
 for entry in "$runs"/*; do
