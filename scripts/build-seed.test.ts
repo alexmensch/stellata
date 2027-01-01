@@ -1,13 +1,14 @@
-// build-seed.sh against a stub checkout whose build:data is a sleep that flags any overlap, through heavy.sh on a private queue.
+// build-seed.sh against a stub checkout whose build:data flags any overlap and waits while a hold file exists, through heavy.sh on a private queue.
 import { spawn, spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const STUB = `mkdir live 2>/dev/null || echo overlap >> log
+const STUB = `trap 'rmdir live; exit 143' TERM
+mkdir live 2>/dev/null || echo overlap >> log
 echo start >> log
-trap 'rmdir live; exit 143' TERM
+while [ -e hold ]; do sleep 0.05; done
 sleep "$STUB_SECONDS" & wait $!
 rmdir live
 echo done >> log
@@ -35,25 +36,26 @@ beforeEach(() => {
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function seed(seconds: number, exit = 0, includeExit = 0): Promise<Run> {
+function startSeed(seconds: number, exit = 0, includeExit = 0) {
   const child = spawn('bash', [join(dir, 'scripts', 'build-seed.sh')], {
     env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0' },
   });
   let stdout = '';
   child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
-  return new Promise((resolve) => child.on('close', (code) => resolve({ code, stdout })));
+  const done = new Promise<Run>((resolve) => child.on('close', (code) => resolve({ code, stdout })));
+  return { child, done };
 }
 
-const log = (): string[] => readFileSync(join(dir, 'log'), 'utf8').trim().split('\n');
+const seed = (...args: Parameters<typeof startSeed>): Promise<Run> => startSeed(...args).done;
+
+const log = (): string[] => {
+  const path = join(dir, 'log');
+  return existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n') : [];
+};
 const entries = (): string[] => readdirSync(join(dir, 'build', 'build-seed')).filter((name) => name !== '.lock');
 
-async function untilStarted(): Promise<void> {
-  for (;;) {
-    try {
-      if (log().includes('start')) return;
-    } catch {}
-    await new Promise((r) => setTimeout(r, 50));
-  }
+async function until(pred: () => boolean): Promise<void> {
+  while (!pred()) await new Promise((r) => setTimeout(r, 20));
 }
 
 describe('build-seed.sh', () => {
@@ -75,7 +77,7 @@ describe('build-seed.sh', () => {
 
   it("stops an older run's build before starting its own", async () => {
     const older = seed(10);
-    await untilStarted();
+    await until(() => log().includes('start'));
     const [a, b] = await Promise.all([older, seed(0)]);
     expect(a.code).toBe(0);
     expect(a.stdout).toContain('superseded by a newer build:seed');
@@ -85,10 +87,22 @@ describe('build-seed.sh', () => {
   });
 
   it('never runs two builds at once when several start together', async () => {
-    const runs = await Promise.all([seed(1), seed(1), seed(1)]);
-    expect(runs.map((r) => r.code)).toEqual([0, 0, 0]);
+    const hold = join(dir, 'hold');
+    writeFileSync(hold, '');
+    const runs = [startSeed(1), startSeed(1), startSeed(1)];
+    const joined = new Set<number>();
+    await until(() => {
+      const registered = existsSync(join(dir, 'build', 'build-seed')) ? entries() : [];
+      runs.forEach(({ child }, i) => {
+        if (child.exitCode !== null || registered.some((name) => name.endsWith(`.${child.pid}`))) joined.add(i);
+      });
+      return joined.size === runs.length;
+    });
+    rmSync(hold);
+    const ended = await Promise.all(runs.map((run) => run.done));
+    expect(ended.map((run) => run.code)).toEqual([0, 0, 0]);
     expect(log()).not.toContain('overlap');
-    expect(log().filter((line) => line === 'done')).toHaveLength(1);
+    expect(log().at(-1)).toBe('done');
     expect(entries()).toEqual([]);
   });
 
