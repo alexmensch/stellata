@@ -108,40 +108,25 @@ protocol.
 ### What a branch stales
 
 Landing a PR stales a build step for every other branch when it changes an
-input the step's stamp records, a source file the step imports included
+input of that step, a source file the step imports included
 ([Preprocessor idempotency](/scripts/README.md#preprocessor-idempotency)).
-From a worktree that holds `build/stamps/`, with the work committed:
+`pnpm -s run stales` prints the `STALES:` line, then the changed files behind
+each step. It compares with main; on a stacked PR, or a branch holding a
+pre-merged head, pass the base branch or that head: `pnpm -s run stales <ref>`.
 
-```bash
-readers() { jq -rn --rawfile p /dev/stdin '($p | split("\n") | map(select(. != ""))) as $p
-  | inputs | .inputs as $in | [$p[] | select(in($in))] | select(length > 0)
-  | "\(input_filename | sub(".*/"; "") | rtrimstr(".json") | sub("-"; ":")): \(join(" "))"' build/stamps/*.json; }
-git diff --name-only --no-renames origin/<base>...HEAD | readers
-```
-
-Each line is a stale step and the changed files it reads; no line is
-`STALES: none`. `<base>` is the PR's base branch; on a branch holding a
-pre-merged head, put that head in place of `origin/<base>`.
-
-- **Downstream steps** go stale only if a listed step's outputs change. Name
-  them from `jq -r '.outputs | keys[]' build/stamps/<step>.json | readers`
-  (`build:wgsn`'s file is `build-wgsn.json`), repeated for each step it prints.
-- **Comment-only edits** to a code file stale nothing, though the command
-  lists them. `pnpm exec vitest run tests/artifact-freshness.test.ts` tells:
-  run before the rebuild, on stamps that were fresh without the change, it
-  fails for exactly the steps the change stales directly.
-- **Run the command again after the rebuild**, before `READY_TO_LAND`: a
-  committed output the rebuild changed is then in the diff, and its readers
-  are listed.
-
-The line names build steps only, since every sync reruns `pnpm test` anyway:
-
-| The PR changes | Line |
+| The PR changes | Line printed |
 | --- | --- |
 | docs, skills or CI only | `STALES: none` |
 | runtime code no build step imports | `STALES: none` |
-| `scripts/util/build-stamp.ts`, which some steps import | `STALES: build:binaries, build:binaries-runtime, build:catalog, build:classic-ids, build:clouds, build:local-group, build:membership` |
-| `data/iau-wgsn/wgsn_nec_corrections.tsv`, a source table | `STALES: build:wgsn; if its outputs change, also build:astrometry-request, build:binaries, build:binaries-runtime, build:catalog, build:clouds, build:local-group, build:membership` |
+| a file some build steps import | `STALES: <each step that imports it>`, with an `if` as below when other steps read their outputs |
+| a source table or a build step's own code | `STALES: <each step that reads it>; if their outputs change, also <each step downstream>` |
+
+- **Before the first long gate**, run it for `PR_OPEN` and keep the `if`.
+- **After the rebuild**, run it again for `READY_TO_LAND`: a committed output
+  that changed now counts as a changed file. Drop from the `if` each step the
+  rebuild reported fresh.
+
+The line names build steps only, since every sync reruns `pnpm test` anyway.
 
 ## Versions are derived
 

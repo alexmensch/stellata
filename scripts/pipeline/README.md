@@ -401,6 +401,9 @@ The table's own files are in [step-table/](step-table/README.md#files).
   step](#recording-a-manual-step--recordts): `recordStep` and the
   `RecordOutcome` union (`fresh`, `settled`, `recorded`, `partial`, `failed`);
   `owePull` and its `OweOutcome` (`owed`, `refused`).
+- `stales.ts` / `stale-steps.ts` (+ test) — `pnpm run stales [<base>]`: the
+  build steps whose inputs differ from the merge-base with `<base>` (default
+  main), and the build steps downstream of them.
 - `manual-step-fixture.ts` — test support: `tsManualFixture` writes a
   TypeScript pull or bake and its outputs module under a fixture root and
   hands back its `record()` and `freshness()`, for every suite that records
