@@ -120,7 +120,13 @@ export interface VarStarData {
   amplitudeMag: number;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
-  pairComponent: boolean;
+}
+
+export interface GcvsMain {
+  /** Entries with a usable period and amplitude. */
+  variables: Map<string, VarStarData>;
+  /** Every entry whose type names a close pair, with a period or not. */
+  closePairs: Set<string>;
 }
 
 export interface VarStarXref {
@@ -141,8 +147,9 @@ const GCVS_MAIN_COL_PERIOD = 10;
 const GCVS_CROSSID_COL_LEFT = 0;   // "<CATALOG> <NUM>"
 const GCVS_CROSSID_COL_RIGHT = 1;  // "= <GCVS_NAME>"
 
-export function parseGcvsMain(text: string): Map<string, VarStarData> {
-  const out = new Map<string, VarStarData>();
+export function parseGcvsMain(text: string): GcvsMain {
+  const variables = new Map<string, VarStarData>();
+  const closePairs = new Set<string>();
   for (const fields of splitPipeDelimited(text)) {
     if (fields.length < GCVS_MAIN_MIN_FIELDS) continue;
     const name = normalizeGcvsName(fields[GCVS_MAIN_COL_NAME] ?? '');
@@ -150,6 +157,7 @@ export function parseGcvsMain(text: string): Map<string, VarStarData> {
     // A bare transiting-planet host is neither an intrinsic variable nor
     // a stellar multiple — drop it so it renders as an ordinary star.
     if (isPlanetaryTransitOnly(fields[GCVS_MAIN_COL_TYPE])) continue;
+    if (hasPairComponent(fields[GCVS_MAIN_COL_TYPE])) closePairs.add(name);
     const minMagRaw = (fields[GCVS_MAIN_COL_MIN_MAG] ?? '').trim();
     const maxMag = parseGcvsNumber(fields[GCVS_MAIN_COL_MAX_MAG] ?? '');
     const minMag = parseGcvsNumber(minMagRaw);
@@ -166,9 +174,9 @@ export function parseGcvsMain(text: string): Map<string, VarStarData> {
         ? minMag - maxMag // min is dimmer (higher number) than max
         : null;
     if (amp === null || amp <= 0) continue;
-    out.set(name, { periodDays, amplitudeMag: amp, varType, pairComponent: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]) });
+    variables.set(name, { periodDays, amplitudeMag: amp, varType });
   }
-  return out;
+  return { variables, closePairs };
 }
 
 export function parseGcvsCrossref(text: string): VarStarXref {
@@ -286,7 +294,7 @@ export function gcvsSummary(c: GcvsCounts): string {
 // independent, so aperiodic variables stay findable by name.
 export function applyVariability<S extends VariabilitySource>(
   stars: Sorted<S>,
-  gcvsData: Map<string, VarStarData>,
+  gcvs: GcvsMain,
   xref: VarStarXref,
 ): { records: Sorted<S & VariableFields>; counts: GcvsCounts } {
   let matchedByGaia = 0;
@@ -311,6 +319,7 @@ export function applyVariability<S extends VariabilitySource>(
     }
     if (!gcvsName || !source) return fields;
     fields.gcvsName = gcvsName;
+    fields.pairComponent = gcvs.closePairs.has(gcvsName);
     named++;
     // A GCVS designation names its own constellation (LT Vul is Vulpecula's
     // whatever any catalogue column says), but it fills `desigCon` only
@@ -325,19 +334,18 @@ export function applyVariability<S extends VariabilitySource>(
         && s.desigCon.via === 'none') {
       s.desigCon = { via: 'gcvs', index: desigCon };
     }
-    const data = gcvsData.get(gcvsName);
+    const data = gcvs.variables.get(gcvsName);
     if (!data) return fields;
     fields.periodDays = data.periodDays;
     fields.amplitudeMag = data.amplitudeMag;
     fields.varType = data.varType;
-    fields.pairComponent = data.pairComponent;
     if (source === 'gaia') matchedByGaia++;
     else if (source === 'hip') matchedByHip++;
     else matchedByHd++;
     return fields;
   });
   return { records, counts: {
-    gcvsEntries: gcvsData.size,
+    gcvsEntries: gcvs.variables.size,
     gcvsHipXrefs: xref.byHip.size,
     gcvsHdXrefs: xref.byHd.size,
     gcvsGaiaXrefs: xref.byGaia.size,

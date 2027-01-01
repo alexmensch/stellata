@@ -123,13 +123,13 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 function variability<S extends VariabilitySource>(sorted: Sorted<S>) {
   console.log('Parsing GCVS variable-star catalogue...');
   const gcvsTime = stopwatch();
-  const gcvsData = GCVS.read();
+  const gcvs = GCVS.read();
   const xref = GCVS_CROSSID.read();
   const crosswalkTime = stopwatch();
   const hipToGaia = GAIA_HIP_XMATCH.read().sources;
   console.log(`  Gaia DR3 ↔ HIP cross-walk: ${hipToGaia.size} entries in ${crosswalkTime()}`);
   bridgeGcvsByGaia(xref, hipToGaia);
-  const variable = applyVariability(sorted, gcvsData, xref);
+  const variable = applyVariability(sorted, gcvs, xref);
   console.log(`  ${gcvsSummary(variable.counts)} in ${gcvsTime()}`);
   return variable;
 }

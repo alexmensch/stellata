@@ -28,6 +28,7 @@ describe('record phases', () => {
     const sorted = enterPhase('sorted', [makeStar()]);
     const sids = allocatedSids([1]);
     const xref = { byHip: new Map(), byHd: new Map(), byGaia: new Map() };
+    const gcvs = { variables: new Map(), closePairs: new Set<string>() };
     // Each refused call beside the same call in its own phase, which must
     // compile, so a refusal can only come from the tag.
     const refusedBesideInPlace = [
@@ -73,8 +74,8 @@ describe('record phases', () => {
       ],
       [
         // @ts-expect-error variability fills desigCon only where IV/27A left it empty
-        () => applyVariability(walked, new Map(), xref),
-        () => applyVariability(sorted, new Map(), xref),
+        () => applyVariability(walked, gcvs, xref),
+        () => applyVariability(sorted, gcvs, xref),
       ],
       [
         // @ts-expect-error display names take the sorted records

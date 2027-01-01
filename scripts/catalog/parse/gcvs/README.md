@@ -73,7 +73,9 @@ pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
 orbits of 5.95 and 1,053 d. So a pulsator listed first decides the class, and
 otherwise a close pair anywhere in the type does. `pairComponent`
 (`hasPairComponent`) records separately that the type names a close pair, so
-those six pulsate and keep their wings.
+those six pulsate and keep their wings. It is read off every named entry,
+with a period or not: alf Tri (`ELL`, no period) has wings and no variability
+line.
 
 A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic
