@@ -82,7 +82,7 @@ const PAIR_VARIABLE_LABELS: Readonly<Record<number, string>> = {
 };
 
 // Each row's `below` is the first value its unit does not take.
-const VARIABILITY_PERIOD_UNITS = [
+const PERIOD_UNITS = [
   { unit: 'min', perDay: 24 * 60, below: 60, decimals: 1 },
   { unit: 'h', perDay: 24, below: 24, decimals: 1 },
   { unit: 'd', perDay: 1, below: 10, decimals: 2 },
@@ -91,8 +91,8 @@ const VARIABILITY_PERIOD_UNITS = [
 ] as const;
 
 /** "6.8 min", "1.5 h", "2.87 d", "329 d", "27.1 yr". */
-function formatVariabilityPeriod(periodDays: number): string {
-  for (const { unit, perDay, below, decimals } of VARIABILITY_PERIOD_UNITS) {
+export function formatPeriod(periodDays: number): string {
+  for (const { unit, perDay, below, decimals } of PERIOD_UNITS) {
     const text = (periodDays * perDay).toFixed(decimals);
     if (Number(text) < below) return `${text} ${unit}`;
   }
@@ -111,7 +111,7 @@ export function formatVariability(
   const swing = Number(fine) < 0.01 ? fine : amplitudeMag.toFixed(2);
   return {
     label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
-    value: `Period ${formatVariabilityPeriod(periodDays)} · Δmag ${swing}`,
+    value: `Period ${formatPeriod(periodDays)} · Δmag ${swing}`,
   };
 }
 

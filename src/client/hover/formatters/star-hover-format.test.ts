@@ -252,7 +252,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 4.8 AU');
-    expect(out.lines).toContain('P = 79.91 yr · e = 0.52');
+    expect(out.lines).toContain('P = 79.9 yr · e = 0.52');
   });
 
   it('Tier 2: secondary card flags the unknown plane, and still quotes ρ, P and e', () => {
@@ -272,7 +272,7 @@ describe('formatStarHover — binary companions', () => {
     const out = formatStarHover(1, D_CAM, ctx);
     expect(out.name).toBe('Sirius B');
     expect(out.lines).toContain('Orbits Sirius A · ρ = 6.5 AU');
-    expect(out.lines).toContain('P = 9.21 yr · e = 0.35 (unknown orbital plane)');
+    expect(out.lines).toContain('P = 9.2 yr · e = 0.35 (unknown orbital plane)');
   });
 
   it('Tier 3: secondary card quotes the static sep + PA at its epoch', () => {

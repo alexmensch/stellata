@@ -7,6 +7,7 @@ import {
   formatKm,
   formatMagnitude,
   formatSolarRadii,
+  formatPeriod,
   formatVariability,
 } from './physical-format';
 import {
@@ -80,6 +81,10 @@ describe('formatVariability', () => {
     expect(value(9.997, 1)).toBe('Period 10 d · Δmag 1.00');
     expect(value(365.2, 1)).toBe('Period 365 d · Δmag 1.00');
     expect(value(365.6, 1)).toBe('Period 1.0 yr · Δmag 1.00');
+  });
+
+  it('writes the longest orbits in years', () => {
+    expect(formatPeriod(79.91 * 365.25)).toBe('79.9 yr');
   });
 
   it('labels each pair class by name and every other type "Variable"', () => {
