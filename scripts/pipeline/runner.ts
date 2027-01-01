@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
-import { clearStamp, inputHashes, writeStamp, type FileHashes } from '../util/build-stamp';
+import { clearStamp, inputHashes, landStamp, stampOf, type FileHashes } from '../util/build-stamp';
 import { nodeRuntime } from '../util/heap-budget/heap-budget';
 import { HEAP_BUDGET_MIB, HEAP_CAP_NOTE, heapCappedEnv, heapRuntimeVerdict } from '../util/heap-budget/heap-budget-pure';
 import { PIPELINE_STEP_ENV, UPDATE_SNAPSHOTS_ENV } from '../util/snapshot-check';
@@ -11,7 +11,7 @@ import { stampedInputMap } from '../util/step-input-hashes';
 import { rerunCommand } from '../util/step-command-pure';
 import { buildFreshness, describeChange, manualDescription, manualFreshness, stampedOutputs, type Change } from './freshness';
 import type { LoadedTable } from './step-table/load-table';
-import { holdStepLocks } from './locks';
+import { holdStepLocks, LOCKS_LOST, type HeldLocks } from './locks';
 import { pipelineTree, type PipelineTree } from './pipeline-tree';
 import { runTs } from './processes';
 import {
@@ -77,19 +77,11 @@ class Run {
   private async visit(resolved: ResolvedStep): Promise<Verdict> {
     const { step } = resolved;
     const held = await holdStepLocks(this.tree.locks, this.loaded, step.name, isBuild(step), this.options.log);
-    if (!isBuild(step)) {
-      try {
-        return manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
-      } catch (err) {
-        return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
-      } finally {
-        await held.release();
-      }
-    }
     try {
-      const verdict = await this.build(resolved, step);
-      if (held.died()) return { kind: 'failed', reason: 'its lock holder died while it ran' };
-      return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
+      const verdict = isBuild(step)
+        ? await this.buildVerified(resolved, step, held)
+        : manualFreshness(step, resolved.outputs, this.tree, manualDescription(step, this.tree));
+      return verdict.kind === 'failed' || await held.stillHeld() ? verdict : LOCKS_LOST;
     } catch (err) {
       return { kind: 'failed', reason: err instanceof Error ? err.message : String(err) };
     } finally {
@@ -97,7 +89,12 @@ class Run {
     }
   }
 
-  private async build(resolved: ResolvedStep, step: BuildStep): Promise<Verdict> {
+  private async buildVerified(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
+    const verdict = await this.build(resolved, step, held);
+    return this.options.verifyCommitted && !blocks(verdict) ? this.verifyCommitted(step.name, resolved.outputs, verdict) : verdict;
+  }
+
+  private async build(resolved: ResolvedStep, step: BuildStep, held: HeldLocks): Promise<Verdict> {
     const { tree } = this;
     const stampFile = tree.buildStamp(step.name);
     const judged = buildFreshness(step, resolved, tree);
@@ -115,7 +112,7 @@ class Run {
     const { inputs } = judged;
     const code = await runTs(tree, step.name, tree.abs(step.entry), [], inputs, capped ? heapCappedEnv(env, HEAP_BUDGET_MIB) : env);
     if (code !== 0) return { kind: 'failed', reason: `exited ${code}${capped ? HEAP_CAP_NOTE : ''}` };
-    return this.land(stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
+    return this.land(held, stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
   }
 
   private verifyCommitted(name: string, outputs: OutputClaims, verdict: Verdict): Verdict {
@@ -126,10 +123,12 @@ class Run {
     };
   }
 
-  private land(stampFile: string, resolved: ResolvedStep, inputs: FileHashes): Verdict {
+  private async land(held: HeldLocks, stampFile: string, resolved: ResolvedStep, inputs: FileHashes): Promise<Verdict> {
     const missing = resolved.outputs.files.filter((p) => !existsSync(p));
     if (missing.length > 0) return { kind: 'failed', reason: `declared outputs not written: ${missing.map(this.tree.rel).join(', ')}` };
-    writeStamp(stampFile, inputs, stampedOutputs(resolved.outputs), this.tree.root);
+    const stamp = stampOf(inputs, stampedOutputs(resolved.outputs), this.tree.root);
+    if (!await held.stillHeld()) return LOCKS_LOST;
+    landStamp(stampFile, stamp);
     return { kind: 'built' };
   }
 }
