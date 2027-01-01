@@ -1,5 +1,7 @@
 // Which drawn companion eclipses each eclipsing star: a catalogue's flag, else the nearest period. See README.md.
 
+import { groupBy, pushTo } from '../../../util/map-buckets-pure';
+
 /** How often an unrelated orbit may pass for the one sought. README.md#the-coincidence-rate */
 export const COINCIDENCE_RATE = 0.005;
 
@@ -66,24 +68,13 @@ function listedAsDrawn(
   return out;
 }
 
-function groupBy<K, T>(items: readonly T[], keysOf: (item: T) => readonly K[]): Map<K, T[]> {
-  const out = new Map<K, T[]>();
-  for (const item of items) {
-    for (const key of keysOf(item)) {
-      const group = out.get(key);
-      if (group) group.push(item);
-      else out.set(key, [item]);
-    }
-  }
-  return out;
-}
-
 /** One verdict per star that is an end of a drawn orbit. */
 export function eclipseVerdicts(
   stars: readonly EclipsingStar[], all: readonly DrawnOrbit[], listedOf: (wdsId: string) => readonly ListedPair[],
 ): EclipseVerdict[] {
-  const byRecord = groupBy(all, (o) => o.ends);
-  const bySystem = groupBy(all, (o) => [o.wdsId]);
+  const byRecord = new Map<number, DrawnOrbit[]>();
+  for (const o of all) for (const end of o.ends) pushTo(byRecord, end, o);
+  const bySystem = groupBy(all, (o) => o.wdsId);
   return stars.flatMap(({ record, periodDays }): EclipseVerdict[] => {
     const own = byRecord.get(record);
     if (own === undefined) return [];

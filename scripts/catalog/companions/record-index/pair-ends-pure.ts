@@ -12,14 +12,16 @@ export interface CatalogPairEnds {
   readonly multiplesSha1: string;
   /** Keyed by multiples.tsv system_id. */
   readonly pairs: ReadonlyMap<string, PairEnds>;
+  /** The pairs whose eclipses give a GCVS star its period, by system_id: ../eclipsing-pair/README.md. */
+  readonly eclipsing: ReadonlySet<string>;
 }
 
-export function serializeCatalogPairEnds(multiplesSha1: string, pairs: ReadonlyMap<string, PairEnds>): string {
+export function serializeCatalogPairEnds({ multiplesSha1, pairs, eclipsing }: CatalogPairEnds): string {
   const cells = Object.fromEntries([...pairs].map(([systemId, e]) => [systemId, [e.primary, e.secondary]]));
-  return JSON.stringify({ multiplesSha1, pairs: cells }) + '\n';
+  return JSON.stringify({ multiplesSha1, pairs: cells, eclipsing: [...eclipsing] }) + '\n';
 }
 
-/** Throws on a missing sha1 or section, or a cell that is not two record indices or nulls. */
+/** Throws on a missing sha1 or section, a cell that is not two record indices or nulls, or an eclipsing pair not listed. */
 export function parseCatalogPairEnds(text: string): CatalogPairEnds {
   const raw = JSON.parse(text) as Record<string, unknown>;
   const multiplesSha1 = readMultiplesSha1(raw, 'catalog pair ends');
@@ -34,5 +36,9 @@ export function parseCatalogPairEnds(text: string): CatalogPairEnds {
     }
     pairs.set(systemId, { primary: cell[0], secondary: cell[1] });
   }
-  return { multiplesSha1, pairs };
+  if (!Array.isArray(raw.eclipsing)) throw new Error('catalog pair ends: section eclipsing is missing');
+  for (const systemId of raw.eclipsing) {
+    if (!pairs.has(systemId)) throw new Error(`catalog pair ends: eclipsing names ${JSON.stringify(systemId)}, no pair of the file`);
+  }
+  return { multiplesSha1, pairs, eclipsing: new Set<string>(raw.eclipsing) };
 }

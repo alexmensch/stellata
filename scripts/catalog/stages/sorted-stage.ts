@@ -4,10 +4,12 @@
 
 import { OVERLAP_LINEAGE } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 import { serializeSystemMembership } from '../../../src/catalog-format/system-membership/system-membership-format';
+import { MSC_SYSTEMS } from '../../binaries/load/msc-source';
 import { pairsFromRows } from '../../binaries/pairs-pure';
 import type { FileHashes } from '../../util/build-stamp';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import { systemLookup, systemRows } from '../companions/identity/system-members-pure';
+import { decideEclipsingPairs, drawnOrbits, eclipsingStars, listedPairs } from '../companions/eclipsing-pair/eclipsing-pairs';
 import { resolvePairs } from '../companions/record-index/pair-resolution-pure';
 import {
   buildCatalogRowIndexMap, buildComponentDesignations, renderableCompanionClaims, renderableOrbitRelations,
@@ -37,6 +39,7 @@ import { GCVS, GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
+import { GAIA_NSS } from '../sources/gaia-nss-source';
 import { SIMBAD_OTYPE_MULTIPLE } from '../spectral/spectral-resolve';
 import { buildSystemMembership, lentDistanceRecords, systemMembershipSummary } from '../system-membership/system-membership-pure';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
@@ -82,6 +85,16 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     (claimed) => renderableCompanionClaims(resolvedPairs, records, claimed),
   );
 
+  const eclipsing = decideEclipsingPairs(
+    eclipsingStars(records),
+    drawnOrbits(resolvedPairs, inputs.multiplesRows, { table: GAIA_NSS.read(), from: GAIA_NSS }),
+    listedPairs(MSC_SYSTEMS.read()),
+  );
+  console.log(`  eclipsing companions: ${eclipsing.systemIds.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
+  for (const v of eclipsing.verdicts.filter((v) => v.orbit !== v.byPeriod)) {
+    console.log(`    ${overlapLabel(records[v.record], v.record)}: ${v.settledBy} names ${v.orbit?.systemId ?? 'none'}, the period ${v.byPeriod?.systemId ?? 'none'}`);
+  }
+
   const overlaps = physicalOverlaps(
     records, shippedPosition, orbitChainExemption(renderableOrbitRelations(resolvedPairs)),
   );
@@ -105,13 +118,14 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
   });
   console.log(`  ${systemMembershipSummary(systems.counts)}`);
   const multiplicity: MultiplicityCounts = {
-    ...binaries.counts, ...ccdm, ...pairVariables, ...renderableWings,
+    ...binaries.counts, ...ccdm, ...pairVariables, ...renderableWings, ...eclipsing.counts,
     ...componentCount, ...statuses.counts, ...systems.counts,
   };
   console.log(`  ${multiplicitySummary(multiplicity)}`);
 
   return {
     records, figureLines, gcvsCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicity,
+    eclipsingPairs: eclipsing.systemIds,
     binaryPrimaries: binaryPrimaryIndices,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),

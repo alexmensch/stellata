@@ -12,7 +12,22 @@ scripts/catalog/companions/eclipsing-pair/
                                    eclipsing star that is an end of a drawn
                                    orbit. coincidenceOdds and
                                    COINCIDENCE_RATE.
+  eclipsing-pairs.ts (+ test)      decideEclipsingPairs over the sorted
+                                   records: the drawn orbits off the
+                                   resolved pairs, the MSC's pairs, which
+                                   orbits are Gaia's eclipsing solutions,
+                                   and the counts.
+  eclipse-geometry-pure.ts         Whether an orbit of known tilt brings its
+    (+ test)                       two stars in line as seen from Sol.
+  eclipse-geometry-gate.test.ts    That, on the built file's eclipsing pairs
+                                   (#the-geometry-check).
 ```
+
+`../../stages/sorted-stage.ts` runs it after the pair resolution, and the
+chosen pairs' system_ids are `build/catalog-pair-ends.json`'s `eclipsing`
+section. `build:binaries-runtime` copies each onto its record as
+`FLAG_ECLIPSES` and refuses to emit if one has no record; the viewer's cards
+read the flag ([Shared field formatters](/src/client/format/README.md)).
 
 ## The order
 
@@ -55,3 +70,16 @@ settled it, so the catalogues' flags test the period rule. On the 62 stars
 with a drawn orbit the two never disagree: 24 companions named by the MSC, 2 by
 Gaia and 11 by period; 20 stars whose eclipsing pair the MSC lists and nothing
 draws; 5 with no companion near the eclipse period.
+
+The `eclipsing*` counts of the catalogue's `multiplicity` block pin each of
+those, `eclipsingPeriodDisagrees` the disagreements, which the build log names.
+
+## The geometry check
+
+An eclipse needs the stars to line up as seen from Sol, so a pair's own tilt
+and radii test the choice. They cannot make it: 17 of the 40 true eclipsing
+orbits measured had no tilt. `eclipse-geometry-gate.test.ts` holds every
+eclipsing pair of known tilt to it and names the ones that do not line up. Each
+is a suspect tilt or radius rather than a wrong companion, since its period is
+the eclipses': υ Sgr at 50°, W Ser, and two whose companion's size is not
+measured (HR CMa, δ Cir).

@@ -54,7 +54,9 @@ fixed-size record per physical pair carrying Kepler elements + sep/PA
 `/src/catalog-format/binaries/` owns. It resolves nothing itself, so a
 pair the file does not carry throws, and it refuses to emit when the
 file's `multiplesSha1` is not the `multiples.tsv` it reads (a catalogue
-built from another copy). `pnpm run build:binaries-runtime`; loaded by
+built from another copy). The file's `eclipsing` pairs become `FLAG_ECLIPSES`
+([Which companion eclipses](../../catalog/companions/eclipsing-pair/README.md)),
+and one with no record of its own stops the build. `pnpm run build:binaries-runtime`; loaded by
 `src/client/binaries/binaries-loader.ts`.
 
 ## Shared slots and duplicate relations

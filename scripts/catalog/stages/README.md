@@ -24,7 +24,8 @@ scripts/catalog/stages/
                            sorted records — figures, geometric binaries,
                            GCVS, the CCDM evidence, pair resolution, the
                            four binary-primary claimants in their one
-                           combine, overlaps, component designations,
+                           combine, which companion eclipses, overlaps,
+                           component designations,
                            multiplicity statuses and system membership.
   allocation-stage.ts      allocationStage: SID allocation, throwing before
                            anything is staged when it fails

@@ -34,7 +34,8 @@ scripts/catalog/multiplicity/
     (+ test)                      multiplicity count block, which each pass
                                   returns its share of under its snapshot
                                   key (system membership's included,
-                                  ../system-membership/README.md#counts);
+                                  ../system-membership/README.md#counts,
+                                  and ../companions/eclipsing-pair/'s);
                                   its log line; and
                                   multiplicityStatuses (#multiplicity-status).
   visual-doubles.ts (+ test)      The CCDM cross-match: parseHipCcdm,

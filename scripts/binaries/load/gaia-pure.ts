@@ -117,12 +117,14 @@ function pickNssSolution(candidates: readonly NssCandidate[]): NssSolution {
   return ranked.reduce((best, c) => (compareRanked(c, best) < 0 ? c : best)).row;
 }
 
-/** source_id → its orbit. README.md#gaia-nss-one-solution-per-source */
-export function parseNssOrbits(table: ColumnTable, from: RowKeyed<string, 'group'>): Map<string, NssOrbitRow> {
+/** source_id → its orbit, for every source or only `sources`. README.md#gaia-nss-one-solution-per-source */
+export function parseNssOrbits(
+  table: ColumnTable, from: RowKeyed<string, 'group'>, sources?: ReadonlySet<string>,
+): Map<string, NssOrbitRow> {
   const bySource = new Map<string, [NssCandidate, ...NssCandidate[]]>();
   for (const row of table(NSS_COLUMNS)) {
     const sourceId = row.sourceId('source_id');
-    if (sourceId === null) continue;
+    if (sourceId === null || sources?.has(sourceId) === false) continue;
     const candidate: NssCandidate = {
       line: row.line,
       significance: row.float('significance'),

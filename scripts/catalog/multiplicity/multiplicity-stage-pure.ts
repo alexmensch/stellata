@@ -3,11 +3,12 @@
 import {
   MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE, MULTIPLICITY_UNRESOLVED,
 } from '../../../src/catalog-format/record/catalog-pure';
+import type { EclipsingCounts } from '../companions/eclipsing-pair/eclipsing-pairs';
 import type { SystemMembershipCounts } from '../system-membership/system-membership-pure';
 import type { Sorted } from '../record/record-phase';
 
 /** The multiplicity stage's count block; system membership's share is ../system-membership/README.md#counts. */
-export type MultiplicityCounts = MultiplicityPassCounts & SystemMembershipCounts;
+export type MultiplicityCounts = MultiplicityPassCounts & EclipsingCounts & SystemMembershipCounts;
 
 /** The flag, CCDM and status passes' share of the block. */
 export type MultiplicityPassCounts = {

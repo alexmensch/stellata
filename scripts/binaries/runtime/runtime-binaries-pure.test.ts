@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-  FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT,
+  FLAG_ECLIPSES, FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT,
   type BinaryRecord,
 } from '../../../src/catalog-format/binaries/binaries-format';
 import type { CatalogRowIndexMap } from '../../catalog/companions/record-index/catalog-row-index-map-pure';
@@ -14,8 +14,10 @@ function map(over: Partial<CatalogRowIndexMap> = {}): CatalogRowIndexMap {
   return { byGaia: { 1: 100, 2: 200, 3: 300, 4: 400 }, byHip: {}, bySynth: {}, ...over };
 }
 
-function plan(pairs: MultiplesPair[], parents: number[], m: CatalogRowIndexMap = map()) {
-  return planRecords(pairs, parents, pairs.map((_, i) => i), resolvePairs(pairs, m).map((r) => r.rendered));
+const NONE: ReadonlySet<string> = new Set();
+
+function plan(pairs: MultiplesPair[], parents: number[], m: CatalogRowIndexMap = map(), eclipsing = NONE) {
+  return planRecords(pairs, parents, pairs.map((_, i) => i), resolvePairs(pairs, m).map((r) => r.rendered), eclipsing);
 }
 
 /** Plans top-level pairs in input order. */
@@ -128,6 +130,15 @@ describe('planRecords', () => {
     }
   });
 
+  it('flags the pair the catalogue says eclipses, and refuses to drop it', () => {
+    const pairs = [pair('00000+0000-AB', ORBIT), pair('00000+0000-CD', { ...ORBIT, primaryGaia: '3', secondaryGaia: '4' })];
+    const planned = plan(pairs, [NO_PARENT, NO_PARENT], map(), new Set(['00000+0000-CD']));
+    expect(planned.records.map((r) => r.flags & FLAG_ECLIPSES)).toEqual([0, FLAG_ECLIPSES]);
+    expect(planned.counts.pairs_eclipsing).toBe(1);
+    const unresolved = [pair('00000+0000-AB', { ...ORBIT, secondaryGaia: '999' })];
+    expect(() => plan(unresolved, [NO_PARENT], map(), new Set(['00000+0000-AB']))).toThrow(/1 pairs eclipse, 0 of them emitted/);
+  });
+
   it('a WDS-truncated secondary resolves through its canonical synth key (Algol Aa1,2)', () => {
     const planned = planFlat(
       [pair('03082+4057-Aa1,2', { primaryGaia: null, primaryHip: 14576, secondaryGaia: null })],
@@ -150,8 +161,8 @@ describe('planRecords walk', () => {
   it('refuses a walk that skips a pair or visits one twice', () => {
     const pairs = [pair('00000+0000-AB'), pair('00000+0000-CD', { primaryGaia: '3', secondaryGaia: '4' })];
     const ends = resolvePairs(pairs, map()).map((r) => r.rendered);
-    expect(() => planRecords(pairs, [NO_PARENT, NO_PARENT], [0, 0], ends)).toThrow(/each of 2 pairs once/);
-    expect(() => planRecords(pairs, [NO_PARENT, NO_PARENT], [0], ends)).toThrow(/each of 2 pairs once/);
+    expect(() => planRecords(pairs, [NO_PARENT, NO_PARENT], [0, 0], ends, NONE)).toThrow(/each of 2 pairs once/);
+    expect(() => planRecords(pairs, [NO_PARENT, NO_PARENT], [0], ends, NONE)).toThrow(/each of 2 pairs once/);
   });
 });
 
