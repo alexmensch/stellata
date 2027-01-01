@@ -1,6 +1,7 @@
 # Cells of wagman1987_stars.tsv other evidence refutes, set right as the table is
 # read. `designation` keys the row, `printed` is what the paper states, `value`
-# replaces it. A row whose cell no longer reads `printed` fails the build.
+# replaces it, `fault` is /data/errata/README.md#the-fault-column.
+# A row whose cell no longer reads `printed` fails the build.
 designation	column	printed	value	fault	evidence
 9 Lyn	hd	43618	46318	wagman1987/9 Lyn/HD	two digits transposed: HD 43618 is at declination -65.5, never above Greenwich's horizon, and HD 46318 at +56.4 in Lynx. The paper's V 6.5 is HD 46318's 6.56, its GC 8549 falls between 3 Lyn's 8140 and 10 Lyn's 8606 as HD 46318 does in right ascension, and SIMBAD names HD 46318 `* 9 Lyn`
 20 Lyn	hd	57066	57066|57067	ours	the paper's V 6.86 is the combined light of the 15 arcsec pair HD 57066 (7.49) and HD 57067 (7.72), which Flamsteed saw as one star

@@ -9,6 +9,7 @@
 #                       (/scripts/wds/README.md#the-components-field).
 #   simbad_oid        — SIMBAD basic.oid; the pull reads its main_id, Gaia
 #                       DR3 source_id and HIP through it.
+#   fault             — /data/errata/README.md#the-fault-column
 #   reason            — why, so the row can be audited; required.
 
 wds_id	component	simbad_oid	fault	reason

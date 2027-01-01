@@ -6,7 +6,7 @@
 # this file as the top tier of the spectral cascade
 # (spect_via=curated), ahead of the SIMBAD join.
 #
-# Schema (4 tab-separated columns):
+# Columns:
 #   wds_id      — WDS positional anchor (e.g. "03082+4057").
 #   component   — component designator EXACTLY as emitted in the
 #                 multiples.tsv comp column, i.e. the raw WDS pair-cell
@@ -14,6 +14,7 @@
 #                 emits its secondary as comp="2" (canonical Aa2).
 #   sp_type     — SIMBAD-canonical MK string (classifyFromSimbad must
 #                 parse it).
+#   fault       — /data/errata/README.md#the-fault-column
 #   source      — literature reference for the classification.
 wds_id	component	sp_type	fault	source
 03082+4057	2	K0IV	ours	Algol Aa2 — Kolbas 2015 (/data/papers/index.md#kolbas2015) (early-K subgiant, Teff 4900 K; K0IV is a representative type)

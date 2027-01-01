@@ -3,9 +3,10 @@
 # so no SIMBAD tier of the spectral resolver reaches it. Read as the
 # resolver's curated tier (/scripts/catalog/spectral/README.md#the-resolver).
 #
-# Schema (3 tab-separated columns):
+# Columns:
 #   hip      — the record's HIP number.
 #   sp_type  — SIMBAD-canonical MK string (classifyFromSimbad must parse it).
+#   fault    — /data/errata/README.md#the-fault-column
 #   source   — literature reference for the classification.
 hip	sp_type	fault	source
 36850	A1.5IV+	ours	Castor A (alf Gem) — SIMBAD * alf Gem A sp_type=A1.5IV+, Gray 2003 (/data/papers/index.md#gray2003)

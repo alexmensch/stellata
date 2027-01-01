@@ -24,6 +24,7 @@
 #                                         Sol; a, b perpendicular (in the
 #                                         transverse plane, galactic-aligned
 #                                         choice for the basis seed).
+#   fault             — /data/errata/README.md#the-fault-column
 #   source             — primary structural reference, cited by index
 #                         label and pointer. Documentation: the build does
 #                         not read it. It credits the values its paper
