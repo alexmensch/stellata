@@ -101,6 +101,14 @@ export function overridesHeldCheck(overrides: readonly WdsXidOverride[], held: R
     : { kind: 'fail', message: `${file} pins ${missing.length} objects SIMBAD's basic table does not hold: ${missing.join(', ')}`, report };
 }
 
+/** An override pinning the object SIMBAD's own ids already reach: SIMBAD has closed the gap the row was written for. */
+export function overridesNeededCheck(overrides: readonly WdsXidOverride[], reached: ReadonlyMap<string, number>, file: string): Check {
+  const idle = overrides.filter((o) => reached.get(componentId(o)) === o.oid).map((o) => `${componentId(o)} → ${o.oid}`);
+  return idle.length === 0
+    ? { kind: 'pass', report: `overrides: ${overrides.length} on a component SIMBAD's ids do not bind so` }
+    : { kind: 'fail', message: `${file} pins ${idle.length} objects SIMBAD's own ids now reach: ${idle.join(', ')}. Remove the row, and close its erratum (/data/errata/README.md#what-fails-the-build)` };
+}
+
 export function xidsPull(outputs: DeclaredOutputs<'xids'>, inputs: XidsInputs): PhasedPull<'xids'> {
   const { components, overrides } = inputs;
   assertOverridesOnComponents(overrides, components, inputs.overridesFile);
@@ -139,6 +147,7 @@ export function xidsPull(outputs: DeclaredOutputs<'xids'>, inputs: XidsInputs): 
         for (const conflict of cascade.conflicts) log(`  cascade bound neither of the objects named for ${conflict}`);
         for (const answer of cascade.folded) log(`  cascade alias answered only case-folded, bound to none: ${answer}`);
       }
+      const needed = overridesNeededCheck(overrides, oids, inputs.overridesFile);
       for (const o of overrides) oids.set(componentId(o), o.oid);
 
       const letters = new Map<number, Set<string>>();
@@ -176,7 +185,7 @@ export function xidsPull(outputs: DeclaredOutputs<'xids'>, inputs: XidsInputs): 
         rows.push([c.wdsId, c.component, String(oid), basic.get(oid)?.[MAIN_ID.column] ?? null, sourceId, hip]);
       }
       log(`rows: ${rows.length}, ${withGaia} with a Gaia DR3 source_id, ${withHip} with a HIP`);
-      return { rows: { xids: rows }, checks: [ledger.check('idents'), overridesHeldCheck(overrides, new Set(basic.keys()), inputs.overridesFile)] };
+      return { rows: { xids: rows }, checks: [ledger.check('idents'), overridesHeldCheck(overrides, new Set(basic.keys()), inputs.overridesFile), needed] };
     },
   };
 }
