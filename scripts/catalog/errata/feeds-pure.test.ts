@@ -5,7 +5,7 @@ import type { Tyc2HdRow } from '../classic-ids/classic-ids-parse';
 import type { FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { erratumId } from './erratum-pure';
-import { cellErrata, faultErrata, flamsteedErrata, observedErrata, tyc2HdErrata } from './feeds-pure';
+import { cellErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, observedErrata, tyc2HdErrata } from './feeds-pure';
 
 const FROM = { file: 'fixture/rows.tsv', hint: 'Curate it.' };
 const faulted = (rows: string) => faultErrata(`k\tships\tfault\tevidence\n${rows}`, FROM, {
@@ -31,6 +31,21 @@ describe('cellErrata', () => {
   it('turns an added correction row into an erratum, an empty cell reading as absent', () => {
     const [row] = cellErrata('wgsn_id\tcolumn\tprinted\tvalue\tevidence\n7\tVmag\tG1.0\t\ta G\n', FROM, 'wgsn', { column: 'wgsn_id', prefix: 'wgsnFaints' });
     expect([erratumId(row), row.printed, row.corrected]).toEqual(['wgsn/wgsnFaints 7/Vmag', ['G1.0'], []]);
+  });
+});
+
+describe('mscErrata', () => {
+  it('states an orbit\'s two velocities as one cell', () => {
+    const [row] = mscErrata('wds_id\tsyst\tper\tprinted_k1_kms\tprinted_k2_kms\tk1_kms\tk2_kms\tevidence\n1+1\tA,B\t9.5\t10.0\t13.8\t13.8\t10.0\twhy\n', FROM);
+    expect([erratumId(row), row.printed, row.corrected]).toEqual(['msc/WDS 1+1 A,B P=9.5/K1,K2', ['10.0', '13.8'], ['13.8', '10.0']]);
+  });
+});
+
+describe('crossIndexErrata', () => {
+  it('states the designation IV/27A prints on the row, and whose it is', () => {
+    const printed = [10, 11].map((hd) => ({ hd, hip: null, bayer: 'm', flamsteed: 23, cst: 'Ori' }));
+    const [row] = crossIndexErrata(printed, [{ hd: 10, belongsTo: 11, evidence: 'why' }], FROM.file);
+    expect([erratumId(row), row.printed, row.corrected, row.evidence]).toEqual(['iv27a/HD 10/Designation', ['23 m Ori'], [], "The designation is HD 11's. why"]);
   });
 });
 

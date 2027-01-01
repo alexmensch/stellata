@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { walkFiles } from '../../../tests/walk-files';
 import { loadedRepoTable } from '../../pipeline/step-table/repo-table';
 import { REPO_ROOT } from '../../util/paths';
+import { readArtifact } from '../../util/sources/source';
 import { describeCommittedRoundTrip } from '../../util/tsv/committed-round-trip';
 import { ERRATA_REGISTER } from './errata-tsv';
 import { OBSERVED_ERRATA } from './observed-source';
@@ -76,6 +77,13 @@ describe('errata feeds', () => {
   it('name only tables on disk, each once', () => {
     expect(named.filter((f) => !tables.includes(f))).toEqual([]);
     expect(new Set(named).size).toBe(named.length);
+  });
+});
+
+describe('the committed register', () => {
+  it('holds 47 Oph as one error IV/27A and SIMBAD carry, and the IAU list does not', () => {
+    expect(readArtifact(ERRATA_REGISTER).filter((r) => r.error === '47 Oph').map((r) => r.id))
+      .toEqual(['iv27a/HD 157950/Designation', 'simbad/HD 157950/Designation']);
   });
 });
 

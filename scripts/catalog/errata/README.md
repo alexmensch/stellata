@@ -26,8 +26,11 @@ scripts/catalog/errata/
   errata-outputs.ts           ERRATA_OUTPUTS.
   build-errata.ts             `pnpm run build:errata`.
   report-errata.ts            `pnpm run errata:report <recipient>`.
+  fault-fixture.ts            withOurs, test support for the files that carry
+                              `fault`.
   errata-coverage.test.ts     Every hand-kept or corrections-type table
-                              under data/ is a feed or exempt.
+                              under data/ is a feed or exempt; 47 Oph in the
+                              committed register.
 ```
 
 ## The feeds

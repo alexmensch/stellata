@@ -28,6 +28,7 @@ import {
 import { BINDING_REVIEW } from './binding-review-tsv';
 import { bindingReviewKey, type MergeDivergenceRow } from './ledger-rows-pure';
 import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { withOurs } from '../errata/fault-fixture';
 import type { CellDisposition, UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import {
@@ -907,7 +908,7 @@ describe('codecs', () => {
 
   it('parses dispositions under the closed enums, refusing an unstated basis or evidence', () => {
     const header = 'tyc\thip\thd\tgl\tderived_source_id\tkeep_source_id\tbasis\tfault\tevidence\n';
-    const cells = (rest: string): string => `9-8-1\t\t40\t\t\t${rest.replace(/\t([^\t]*)$/, '\tours\t$1')}\n`;
+    const cells = (rest: string): string => `${withOurs(`9-8-1\t\t40\t\t\t${rest}`)}\n`;
     const row = (rest: string): string => `${header}${cells(rest)}`;
     const parsed = parseBindingDispositionsTsv(row('888\ttycho2_position\tsep 0.1"'), FROM);
     expect(parsed.get(HD40_KEY)).toEqual(disposition({ evidence: 'sep 0.1"' }));
