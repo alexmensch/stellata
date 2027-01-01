@@ -1,4 +1,4 @@
-# Sourced by heavy.sh and build-seed.sh: ticket files named <start ns>.<pid>, their lock and liveness, and stopping a process group.
+# Sourced by heavy.sh and build-seed.sh: ticket files named [prefix]<start ns>.<pid>, their lock and liveness, and stopping a process group.
 
 # Runs <command…> in a subshell holding the queue's file lock. python locks the subshell's own descriptor,
 # so the kernel releases it when the subshell exits, however it exits.
@@ -11,7 +11,7 @@ queue_locked() {
   ) 9> "$queue/.lock"
 }
 
-# Call under queue_locked: the stamp is taken and the ticket written under one lock, so tickets appear in the order their names sort.
+# Call under queue_locked: the stamp is taken and the ticket written under one lock, so tickets with the same prefix appear in the order their names sort.
 queue_add() {
   local queue=$1 content=$2 prefix=${3:-} stamp path
   stamp=$(python3 -c 'import time; print(time.time_ns())') || return 1

@@ -179,10 +179,10 @@ built, so the next build there sees them rewritten and rebuilds.
 `bash scripts/heavy.sh [--landing] <command…>` runs the command once it holds
 one of `HEAVY_SLOTS` (default 2) slots shared by every checkout and worktree
 on the machine, and the 1-minute load average is below the core count. Each
-run writes a ticket `<start ns>.<pid>` into `$TMPDIR/stellata-heavy/`: the
+run writes a ticket `[0]<start ns>.<pid>` into `$TMPDIR/stellata-heavy/`: the
 command, then a last line `waiting`, `waiting-landing` or `running`. Registering and claiming a
-slot each happen under one file lock (`.lock`), so tickets appear in the order
-their names sort and two waiters never claim the same slot. A ticket whose
+slot each happen under one file lock (`.lock`), so tickets of one kind appear in
+the order their names sort and two waiters never claim the same slot. A ticket whose
 process is gone is cleared on sight.
 
 - **Order.** A waiter starts once fewer live tickets than slots either sort
