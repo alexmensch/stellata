@@ -160,7 +160,8 @@ scripts/binaries/
                                   multiples.tsv row composes, a pair's
                                   rows keyed as its sides are),
                                   canonicalCompLetter (WDS
-                                  truncation re-anchored: Aa1,2 → Aa2),
+                                  truncation re-anchored: Aa1,2 → Aa2 and
+                                  Aa,b1 → Ab1),
                                   parentComponentToken, isComponentToken,
                                   and relatedHier / compoundContains — the
                                   test planRecords uses to tell one link

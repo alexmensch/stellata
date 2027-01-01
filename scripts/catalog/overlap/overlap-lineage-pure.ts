@@ -16,7 +16,6 @@ export type OverlapCounts = StageCounts<typeof OVERLAP_CODES>;
 
 const KNOWN_OVERLAPS = new Map([
   [namedRow('multiples:00335+4006-Aa,Ab/Ab', { other: 'multiples:00335+4006-Aa1,Aa2/Aa2' }), 'WDS 00335+4006: Ab of Aa,Ab and Aa2 of Aa1,Aa2, both given the separation WDS measured for AB'],
-  [namedRow('multiples:04331+2410-Aa,b1/b1', { other: 'multiples:04331+2410-Aa,b2/b2' }), 'WDS 04331+2410: b1 and b2, siblings of Aa'],
   [namedRow('multiples:10333+0622-AB/B', { other: 'multiples:10333+0622-AC/C' }), 'WDS 10333+0622: B and C, siblings of A'],
   [namedRow('multiples:14089-4328-AD/D', { other: 'multiples:14089-4328-AE/E' }), 'WDS 14089-4328: D and E, siblings of A'],
 ]);

@@ -17,7 +17,6 @@
 wds_id	first	second	verdict	magnitudes_from	reason
 00321+3538	AB	AD	one-star	AD	Gaia has one source here (366113324527863296, 2.63″ at 99°, G 11.94). D was measured in 2017 alone, at 2.8″ / 97°, where B stood by 2023. Listed at 12.9 (B) and 11.9 (D).
 03459+2552	AB	AC	one-star	AB	Gaia has one source here (70035355933666304, 1.58″ at 275°, G 15.66). C was measured once, in 1996, the year of B's first measure and 0.08″ from it. Listed at 15.6 (B) and 13.3 (C).
-04331+2410	Aa,b1	Aa,b2	two-stars		Elias 12: wds_notes.txt cites two orbits of the pair it letters Ab1,Ab2, each letter measured 27 times from Aa.
 06012+3516	AC	AD	one-star	AD	Gaia has one source here (3451985101220374400, 4.01″ at 173°, G 11.19). D's first measure from A, 4.6″ / 167° in 2015, is WDS's measure of C from B. Listed at 11.8 (C) and 11.2 (D).
 08480+0308	AB	AC	one-star	AC	Gaia has one source here (581063995173966208, 3.95″ at 204°, G 12.25). Both entries print the same first measure of 1910 and the same last one. Listed at 10.8 (B) and 12.3 (C).
 19344+4106	AB	AC	two-stars		KOI-652: Keck adaptive optics measures B and C 0.065″ apart, Evans 2024 (/data/papers/index.md#evans2024).

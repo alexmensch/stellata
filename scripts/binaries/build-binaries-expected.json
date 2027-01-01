@@ -18,7 +18,7 @@
     },
     "resolve": {
       "blank_components_rescued": 2111,
-      "star_of_other_letter_rejected": 2582,
+      "star_of_other_letter_rejected": 2583,
       "position_held_where_measured": 905,
       "hip_hipparcos_letter_unconfirmed": 225,
       "decomposing_pairs": 45594,
@@ -124,7 +124,7 @@
       "system-placement.unplaced.primary-unmeasured": 342,
       "system-placement.unplaced.nothing-measured": 4004,
       "system-placement.left-out": 1786,
-      "system-placement.unconfirmed": 15862
+      "system-placement.unconfirmed": 15861
     },
     "pairs": {
       "pairs.duplicate-row": 1,

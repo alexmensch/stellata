@@ -10629,3 +10629,4 @@ sid	date	event	code	params	successor	build_version
 329523	2027-01-01	merge	pairs.one-star	{"key":"wds:06012+3516/HO  511/AD"}	329526	
 985613	2027-01-01	merge	pairs.one-star	{"key":"wds:08480+0308/DAM1485/AC"}	984972	
 987701	2027-01-01	merge	pairs.one-star	{"key":"wds:21291+1211/BAR  56/AC"}	323259	
+988167	2027-01-01	merge	allocation.merged.same-class	{"key":"multiples:04331+2410-Aa,b2/b2"}	321634	
