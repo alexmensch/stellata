@@ -3,14 +3,14 @@
 import {
   FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT, encodeBinaries,
   hasRenderableOrbit, type BinaryRecord,
-} from '../../src/catalog-format/binaries/binaries-format';
-import type { PairEnds } from '../catalog/companions/record-index/pair-ends-pure';
-import { distinctEnds } from '../catalog/companions/record-index/pair-resolution-pure';
-import { compoundContains, relatedHier } from './component-tokens-pure';
+} from '../../../src/catalog-format/binaries/binaries-format';
+import type { PairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
+import { distinctEnds } from '../../catalog/companions/record-index/pair-resolution-pure';
+import { compoundContains, relatedHier } from '../component-tokens-pure';
 import {
   assignParentRelations, pairsFromRows, topologicalWalkOrder, type MultiplesPair, type PairRow,
-} from './pairs-pure';
-import type { Check } from '../util/emit-artifacts';
+} from '../pairs-pure';
+import type { Check } from '../../util/emit-artifacts';
 
 /** The snapshot `build-runtime-binaries-expected.json` pins, as its `encode` stage. */
 export type RuntimeBinariesCounts = {
