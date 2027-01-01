@@ -93,11 +93,19 @@ describe('the repo\'s vitest config', () => {
 
 describe('a run stuck in an endless loop', () => {
   let root: string;
-  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'stuck-run-')); });
-  afterEach(() => { rmSync(root, { recursive: true, force: true }); });
+  let pids: string;
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'stuck-run-'));
+    pids = join(root, 'pids');
+  });
+  afterEach(() => {
+    for (const pid of existsSync(pids) ? startedPids() : []) if (isAlive(pid)) process.kill(pid, 'SIGKILL');
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  const startedPids = () => readFileSync(pids, 'utf8').split(' ').map(Number);
 
   it('fails, names the file, and leaves no worker or worker\'s child behind', async () => {
-    const pids = join(root, 'pids');
     const config = (ticks: number) => `
       import { stuckRunWatchdog } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/stuck-run/stuck-run.ts'))};
       export default {
@@ -114,7 +122,7 @@ describe('a run stuck in an endless loop', () => {
       });`);
     const stuckRun = (ticks: number) => {
       writeFileSync(join(root, 'vitest.config.ts'), config(ticks));
-      const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8' });
+      const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8', timeout: CHILD_WAIT_MS });
       expect(run.status).toBe(1);
       return run;
     };
@@ -123,7 +131,7 @@ describe('a run stuck in an endless loop', () => {
     let run = stuckRun(ticks);
     while (!existsSync(pids)) run = stuckRun(ticks *= 2);
     expect(run.stderr).toMatch(/Stuck run: [^]*loop\.test\.ts/);
-    const started = readFileSync(pids, 'utf8').split(' ').map(Number);
+    const started = startedPids();
     expect(started).toHaveLength(2);
     // A killed process answers until it is reaped.
     await vi.waitUntil(() => !started.some(isAlive), { timeout: CHILD_WAIT_MS });
