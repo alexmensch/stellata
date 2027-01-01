@@ -33,10 +33,15 @@ type Held =
   | { readonly kind: 'lfs-object'; readonly path: string }
   | { readonly kind: 'lfs-not-stored' };
 
+/** The object id an LFS pointer names; undefined for any other blob. */
+export function lfsPointerOid(blob: Buffer): string | undefined {
+  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
+  return isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+}
+
 /** Not `git lfs smudge`: it fetches over the network, and under GIT_LFS_SKIP_SMUDGE hands back the pointer. */
 export function lfsHeld(blob: Buffer, root: string): Held {
-  const text = blob.length < LFS_POINTER_MAX_BYTES ? blob.toString('utf8') : '';
-  const oid = isLfsPointer(text) ? LFS_OID.exec(text)?.[1] : undefined;
+  const oid = lfsPointerOid(blob);
   if (oid === undefined) return { kind: 'blob' };
   const path = join(lfsStorage(root), 'objects', oid.slice(0, 2), oid.slice(2, 4), oid);
   return existsSync(path) ? { kind: 'lfs-object', path } : { kind: 'lfs-not-stored' };
