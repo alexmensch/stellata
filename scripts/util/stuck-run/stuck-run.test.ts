@@ -1,0 +1,132 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createVitest, type TestCase, type TestModule } from 'vitest/node';
+
+import { REPO_ROOT } from '../paths';
+import { StuckRunWatchdog, QUIET_PERIOD } from './stuck-run';
+
+const QUIET_MS = QUIET_PERIOD.tickMs * QUIET_PERIOD.ticks;
+
+const moduleOf = (path: string) => ({ id: path, relativeModuleId: path }) as TestModule;
+const testIn = (module: TestModule, fullName: string) => ({ module, fullName }) as TestCase;
+const A = moduleOf('a.test.ts');
+const B = moduleOf('b.test.ts');
+
+describe('the watchdog', () => {
+  let stuck: (readonly string[])[];
+  let watchdog: StuckRunWatchdog;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    stuck = [];
+    watchdog = new StuckRunWatchdog((running) => stuck.push(running));
+    watchdog.onTestRunStart();
+  });
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('waits 15 minutes', () => {
+    expect(QUIET_MS).toBe(15 * 60_000);
+  });
+
+  it('reports a silent run once, naming each running file and the test it is in', () => {
+    watchdog.onTestModuleQueued(A);
+    watchdog.onTestModuleQueued(B);
+    watchdog.onTestCaseReady(testIn(A, 'suite > waits'));
+    vi.advanceTimersByTime(QUIET_MS - 1);
+    expect(stuck).toEqual([]);
+    vi.advanceTimersByTime(QUIET_MS);
+    expect(stuck).toEqual([['a.test.ts > suite > waits', 'b.test.ts']]);
+  });
+
+  const EVENTS: readonly [string, () => void][] = [
+    ['a file queued', () => watchdog.onTestModuleQueued(B)],
+    ['a file loaded', () => watchdog.onTestModuleCollected()],
+    ['a file finished', () => watchdog.onTestModuleEnd(B)],
+    ['a test started', () => watchdog.onTestCaseReady(testIn(A, 't'))],
+    ['a test finished', () => watchdog.onTestCaseResult(testIn(A, 't'))],
+    ['a setup step started', () => watchdog.onHookStart()],
+    ['a setup step finished', () => watchdog.onHookEnd()],
+  ];
+  it.each(EVENTS)('starts the wait again on %s', (_, happen) => {
+    watchdog.onTestModuleQueued(A);
+    vi.advanceTimersByTime(QUIET_MS - 1);
+    happen();
+    vi.advanceTimersByTime(QUIET_MS - QUIET_PERIOD.tickMs);
+    expect(stuck).toEqual([]);
+    vi.advanceTimersByTime(QUIET_PERIOD.tickMs);
+    expect(stuck).toHaveLength(1);
+  });
+
+  it('names no finished file or test', () => {
+    watchdog.onTestModuleQueued(A);
+    watchdog.onTestModuleQueued(B);
+    watchdog.onTestCaseReady(testIn(A, 't'));
+    watchdog.onTestCaseResult(testIn(A, 't'));
+    watchdog.onTestModuleEnd(B);
+    vi.advanceTimersByTime(QUIET_MS);
+    expect(stuck).toEqual([['a.test.ts']]);
+  });
+
+  it('is silent once the run has ended', () => {
+    watchdog.onTestRunEnd();
+    vi.advanceTimersByTime(2 * QUIET_MS);
+    expect(stuck).toEqual([]);
+  });
+});
+
+describe('the repo\'s vitest config', () => {
+  it('sets no time limit, and runs the watchdog under a --reporter of the command line\'s', async () => {
+    const vitest = await createVitest('test', { root: REPO_ROOT, watch: false, reporters: ['json'] });
+    try {
+      expect([vitest.config.testTimeout, vitest.config.hookTimeout]).toEqual([0, 0]);
+      expect(vitest.config.reporters.filter((r) => r instanceof Object && r.constructor.name === StuckRunWatchdog.name)).toHaveLength(1);
+    } finally {
+      await vitest.close();
+    }
+  });
+});
+
+describe('a run stuck in an endless loop', () => {
+  let root: string;
+  beforeEach(() => { root = mkdtempSync(join(tmpdir(), 'stuck-run-')); });
+  afterEach(() => { rmSync(root, { recursive: true, force: true }); });
+
+  it('fails, names the file, and leaves no worker or worker\'s child behind', async () => {
+    const pids = join(root, 'pids');
+    writeFileSync(join(root, 'vitest.config.ts'), `
+      import { stuckRunWatchdog } from ${JSON.stringify(join(REPO_ROOT, 'scripts/util/stuck-run/stuck-run.ts'))};
+      export default {
+        plugins: [stuckRunWatchdog({ tickMs: 100, ticks: 30 })],
+        test: { globals: true, testTimeout: 0, include: ['*.test.ts'] },
+      };`);
+    writeFileSync(join(root, 'loop.test.ts'), `
+      import { spawn } from 'node:child_process';
+      import { writeFileSync } from 'node:fs';
+      it('loops', () => {
+        const child = spawn('sleep', ['600']);
+        writeFileSync(${JSON.stringify(pids)}, process.pid + ' ' + child.pid);
+        for (;;);
+      });`);
+    const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toMatch(/Stuck run: [^]*loop\.test\.ts/);
+    // A loaded machine can reach the short wait before the worker starts its test.
+    const started = existsSync(pids) ? readFileSync(pids, 'utf8').split(' ').map(Number) : [];
+    // A killed process answers until it is reaped.
+    await vi.waitUntil(() => !started.some(isAlive), { timeout: 60_000 });
+  });
+});
+
+function isAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
