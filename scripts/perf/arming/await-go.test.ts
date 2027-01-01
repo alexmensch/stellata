@@ -6,7 +6,6 @@ import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, utimesSync, wr
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CHILD_WAIT_MS } from '../../util/stuck-run/stuck-run';
 import { PERF_GO_MAX_AGE_S, PERF_GO_WAIT_S } from './perf-go-lib';
 
 const SCRIPT = resolve(__dirname, 'await-go.sh');
@@ -20,7 +19,6 @@ function run(env: Record<string, string>): Promise<Exit> {
   return new Promise((done) => {
     const child = spawn('bash', [SCRIPT], {
       cwd: repo,
-      timeout: CHILD_WAIT_MS,
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, ...env },
     });
     let stdout = '';

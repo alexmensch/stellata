@@ -6,8 +6,7 @@ only hang detector.
 
 - `stuck-run.ts` (+ test) — `StuckRunWatchdog`, a vitest reporter that counts
   silence; `stuckRunWatchdog()`, the plugin `vitest.config.ts` loads, which
-  prints what was running, stops every process below vitest and exits 1;
-  `CHILD_WAIT_MS`, how long a test waits on a process it started.
+  prints what was running, stops every process below vitest and exits 1.
 - `descendants.ts` (+ test) — `stopDescendants(pid)`: SIGKILL to every process
   below `pid`, found in one `ps` listing.
 
@@ -22,6 +21,10 @@ It runs in vitest's main process, so a worker in an endless loop, which no
 limit inside that worker can interrupt, is caught like a promise that never
 settles. Such a worker may block before its message naming the test is sent;
 the report then names the file alone.
+
+A test that waits on a script of its own needs no bound: unless every worker
+is stuck, the other files have all run and printed their results by the time
+the watchdog fires.
 
 Silence is counted in 30 s ticks rather than read off a clock, so a laptop
 asleep for an hour mid-run wakes to one late tick, not an hour's silence.

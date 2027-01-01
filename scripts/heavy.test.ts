@@ -3,9 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-
-import { CHILD_WAIT_MS } from './util/stuck-run/stuck-run';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 const HEAVY = join(__dirname, 'heavy.sh');
 
@@ -35,7 +33,6 @@ afterEach(() => rmSync(dir, { recursive: true, force: true }));
 function heavy(label: string, seconds: number, opts: { slots?: number; exit?: number; loadWaitS?: number } = {}) {
   const child = spawn('bash', [HEAVY, 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
     cwd: dir,
-    timeout: CHILD_WAIT_MS,
     env: {
       ...process.env,
       HEAVY_DIR: queue,
@@ -62,7 +59,9 @@ const log = (): string[] => {
 const tickets = (): string[] => readdirSync(queue).filter((name) => name !== '.lock');
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-const until = (pred: () => boolean) => vi.waitUntil(pred, { timeout: CHILD_WAIT_MS });
+async function until(pred: () => boolean): Promise<void> {
+  while (!pred()) await pause(50);
+}
 
 describe('heavy.sh', () => {
   it("returns the command's exit status and frees its slot", async () => {

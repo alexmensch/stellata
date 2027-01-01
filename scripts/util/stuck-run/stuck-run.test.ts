@@ -7,9 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createVitest, type TestCase, type TestModule } from 'vitest/node';
 
 import { REPO_ROOT } from '../paths';
-import { CHILD_WAIT_MS, StuckRunWatchdog, QUIET_PERIOD, stuckMessage } from './stuck-run';
+import { StuckRunWatchdog, QUIET_PERIOD, stuckMessage } from './stuck-run';
 
 const QUIET_MS = QUIET_PERIOD.tickMs * QUIET_PERIOD.ticks;
+/** Bounded here because a broken watchdog is what this suite looks for, and the outer run's is the same code. */
+const INNER_RUN_LIMIT_MS = QUIET_MS / 3;
 
 const moduleOf = (path: string) => ({ id: path, relativeModuleId: path }) as TestModule;
 const testIn = (module: TestModule, fullName: string) => ({ module, fullName }) as TestCase;
@@ -133,7 +135,7 @@ describe('a run stuck in an endless loop', () => {
       });`);
     const stuckRun = (ticks: number) => {
       writeFileSync(join(root, 'vitest.config.ts'), config(ticks));
-      const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8', timeout: CHILD_WAIT_MS });
+      const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8', timeout: INNER_RUN_LIMIT_MS });
       expect(run.status).toBe(1);
       return run;
     };
@@ -145,7 +147,7 @@ describe('a run stuck in an endless loop', () => {
     const started = startedPids();
     expect(started).toHaveLength(2);
     // A killed process answers until it is reaped.
-    await vi.waitUntil(() => !started.some(isAlive), { timeout: CHILD_WAIT_MS });
+    await vi.waitUntil(() => !started.some(isAlive), { timeout: INNER_RUN_LIMIT_MS });
   });
 });
 
