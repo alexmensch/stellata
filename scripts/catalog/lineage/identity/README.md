@@ -33,11 +33,11 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 | Record founded by | Origin key |
 |---|---|
-| a roster line ([Seeding](../../membership/seeding/README.md)) | its seed's Tycho-2 row, else its I/239 HIP ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
+| a primaries star ([Seeding](../../membership/seeding/README.md)) | its Tycho-2 row, else its I/239 HIP, else CNS5's row for its GJ ([The origin of a seed](../../membership/seeding/README.md#the-origin-of-a-seed)) |
 | the Sun | CNS5's row for it, `cns5:0` |
 | a star of the V/70A cohort | CNS5's row for its GJ, else its V/70A row |
 | (no record) a V/70A row on `data/membership/v70a-listed.tsv` | its V/70A row |
-| an addition group | the group anchor's source row — its IV/25 star, else its I/239 HIP, else its CNS5 row; the other members are evidence |
+| (no record) a primary's row on `data/membership/component-ledger.tsv` | its Tycho-2 or CNS5 row |
 | a magnitude-term row | its Gaia DR3 `source_id` |
 | a promoted companion | its `multiples.tsv` `(system_id, comp)` |
 | (no record) a `multiples.tsv` component's binding | its row, the same `(system_id, comp)` |
@@ -47,8 +47,8 @@ exists, so its rows are keyed on the catalogue row stating each designation
 
 ## Re-founding
 
-A baseline built while a roster record's key was its spine line
-(`spine:<line>`) holds the same records under other keys. The diff reads such a
+A baseline built while a record's key was its spine line (`spine:<line>`) or its
+IV/25 row (`iv25:<tyc>`) holds the same records under other keys. The diff reads such a
 baseline through the old → new map (`baselineKeys`), in `key`,
 `params` and `evidence` alike, so a record shows only what else changed and
 never as one deleted and another added. The map is derived, not committed, from
@@ -61,8 +61,7 @@ diffs as removed and added. A cited row that the new key names leaves `evidence`
 where a row never cites its own origin ([Row contract](../README.md#row-contract)).
 
 `decideMembership` keys every record on the row that founds it and refuses two
-on one; a spine line that reaches no primary fails the
-build. `refoundingOf` matches the two builds' identity files, and
+on one. `refoundingOf` matches the two builds' identity files, and
 the build prints how many of the baseline's old keys it matched.
 
 ## The identity row
