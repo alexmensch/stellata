@@ -10,6 +10,7 @@ import {
   SOLAR_BV_FALLBACK,
   type ApsisRow,
   type DistVia,
+  type Flamsteed,
 } from '../../../src/catalog-format/record/catalog-pure';
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CitedValue } from '../cascade-result';
@@ -127,7 +128,7 @@ export interface WalkedStar {
    *  ledger through `starDesignations`. */
   hdAlt: number[];
   hrAlt: number[];
-  flam: number | null;
+  flam: Flamsteed | null;
   gl: string | null;
   /** Tycho-2 designation. Build-time only — never written to the binary; it
    *  exists so a record reaches the SIMBAD TYC namespace, the largest of the
