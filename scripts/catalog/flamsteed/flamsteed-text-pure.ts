@@ -1,9 +1,10 @@
 // A Flamsteed designation's one text form, `37 Psc`, and its readers.
 
 import type { Flamsteed } from '../../../src/catalog-format/record/catalog-pure';
+import { flamsteedDesignation } from '../../../src/catalog-format/naming/star-naming-pure';
 import { CON_INDEX, CONSTELLATIONS } from '../parse/constellations/constellations';
 
-export const flamsteedText = (f: Flamsteed): string => `${f.number} ${CONSTELLATIONS[f.conIndex].code}`;
+export const flamsteedText = (f: Flamsteed): string => flamsteedDesignation(f.number, CONSTELLATIONS[f.conIndex].code);
 
 export function conIndexOf(con: string, of: string): number {
   const conIndex = CON_INDEX.get(con.toLowerCase());

@@ -128,6 +128,10 @@ export function bayerDesignation(glyph: string, sup: number | undefined, dc: str
   return `${glyph}${sup === undefined ? '' : superscript(sup)} ${dc}`;
 }
 
+export function flamsteedDesignation(num: number, con: string): string {
+  return `${num} ${con}`;
+}
+
 export function gouldDesignation(num: number, half: string | undefined, dc: string): string {
   return `${num} G. ${dc}${half ? ` ${half}` : ''}`;
 }
@@ -150,7 +154,7 @@ export function designationAtTier(
     return d.gl || null;
   }
   if (tier === 'flamsteed') {
-    return d.flamsteed === undefined ? null : `${d.flamsteed.num} ${d.flamsteed.dc}`;
+    return d.flamsteed === undefined ? null : flamsteedDesignation(d.flamsteed.num, d.flamsteed.dc);
   }
   // The constellation-relative tiers are unrenderable without the
   // constellation the designation is NAMED for, so the ladder falls past

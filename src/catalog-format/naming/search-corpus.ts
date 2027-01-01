@@ -12,6 +12,7 @@ import { GREEK_SPELLINGS } from './greek-forms';
 import {
   bayerDesignation,
   displayNamesFromSearchIndex,
+  flamsteedDesignation,
   gouldDesignation,
   isLettered,
 } from './star-naming-pure';
@@ -122,8 +123,7 @@ export function buildComponentLabels(
     }
   }
   if (primary.f !== undefined && flamCon.code) {
-    labels.add(`${primary.f} ${flamCon.code} ${comp}`);
-    labels.add(`${primary.f} ${flamCon.name} ${comp}`);
+    for (const con of [flamCon.code, flamCon.name]) labels.add(`${flamsteedDesignation(primary.f, con)} ${comp}`);
   }
   if (primary.gd !== undefined && conCode) {
     labels.add(`${gouldDesignation(primary.gd, primary.gh, conCode)} ${comp}`);
@@ -302,17 +302,16 @@ export function buildSearchIndex<Kind extends string = 'star'>(
     // findable without echoing the raw query.
     const flamCon = constellationAt(flamsteedConIndex(entry), constellations);
     if (entry.f !== undefined && flamCon.code) {
-      const desig = `${entry.f} ${flamCon.code}`;
+      const desig = flamsteedDesignation(entry.f, flamCon.code);
       const flamEntry: FuzzyEntry<Kind | 'star'> = {
         kind: 'star', index: entry.i, label: desig, primary: primary ?? desig, displayCon,
       };
-      addFlam(`${entry.f} ${flamCon.code.toLowerCase()}`, flamEntry);
-      addFlam(`${entry.f} ${flamCon.name.toLowerCase()}`, flamEntry);
+      for (const con of [flamCon.code, flamCon.name]) addFlam(flamsteedDesignation(entry.f, con.toLowerCase()), flamEntry);
       if (hasNamedDisplay) {
         fuzzyEntries.push(flamEntry);
         fuzzyEntries.push({
           ...flamEntry,
-          label: `${entry.f} ${flamCon.name}`,
+          label: flamsteedDesignation(entry.f, flamCon.name),
           conExpansion: flamCon.name !== '',
         });
       }
