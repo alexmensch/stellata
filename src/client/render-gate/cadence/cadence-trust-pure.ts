@@ -9,16 +9,7 @@ import {
 } from './clock-cadence-pure';
 
 /** How far past the scheduling threshold an observation may land before
- *  the declaration counts as wrong.
- *
- *  Set to the safety factor, which places the violation line exactly at
- *  `CADENCE_VISIBLE_STEP_DEVICE_PX`: the net fires if and only if
- *  something moved a step a viewer could have SEEN between two rendered
- *  frames. Brightness schedules at one visible step with no such margin, so
- *  its line sits at two. Anything smaller is inside the margin the factor bought and is
- *  not worth a report — including the one tick of overshoot the `>=` due
- *  test allows, and the difference between a secant velocity over the last
- *  step and the tangent at its end. */
+ *  the declaration counts as wrong. See README.md#the-safety-net. */
 export const CADENCE_TRUST_TOLERANCE = CADENCE_SAFETY_FACTOR;
 
 /** Budget multiplier applied on each violation. Halving is enough to
