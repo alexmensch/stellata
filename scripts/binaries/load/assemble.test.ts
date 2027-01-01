@@ -37,6 +37,7 @@ function inputs(over: Partial<Stage1Inputs> = {}): Stage1Inputs {
     ]),
     astrometryExclusions: new Map([['99', 'blend']]),
     opticalPairRejections: new Map(),
+    coincidentCompanions: [],
     simbadWdsXids: new Map(),
     simbadSptypeByOid: new Map(),
     componentSptypeOverrides: new Map(),

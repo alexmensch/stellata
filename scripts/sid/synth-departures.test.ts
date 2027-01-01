@@ -52,7 +52,7 @@ describe('a synthetic SID whose pair Stage 5 now rejects', () => {
   });
   const pairsStage = (via: OpticalVia, rows: PairDecisions['multiples']['rows']) => {
     const decisions: PairDecisions = {
-      reference: { wdsDedup: [], blankRescue: [] },
+      reference: { wdsDedup: [], mergedEntries: [], blankRescue: [] },
       optical: { optical: new Map([[pair, judged(via)]]) },
       multiples: { droppedNoPosition: [], rows },
     };

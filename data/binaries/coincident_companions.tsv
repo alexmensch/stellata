@@ -1,0 +1,27 @@
+# Hand-curated verdicts on two companions WDS lists for one primary at one
+# place (to the step it prints), where neither a WDS row nor the MSC measures
+# one from the other. build:binaries fails on a shipped pair with no row here,
+# and on a row it no longer needs.
+# Rules: /scripts/binaries/load/coincident/README.md.
+#
+# Schema (6 tab-separated columns):
+#   wds_id           — WDS positional anchor (e.g. "08480+0308").
+#   first, second    — the two entries' WDS components fields as written, the
+#                      earlier companion letter first.
+#   verdict          — one-star: the second entry merges into the first.
+#                      two-stars / undecided: both ship.
+#   magnitudes_from  — one-star only: the entry whose magnitudes the star
+#                      takes, the one closer to Gaia's G.
+#   reason           — the evidence. Gaia is every DR3 source within 12″ of
+#                      the primary, read from the archive on 2027-01-01.
+wds_id	first	second	verdict	magnitudes_from	reason
+00321+3538	AB	AD	one-star	AD	Gaia has one source here (366113324527863296, 2.63″ at 99°, G 11.94). D was measured in 2017 alone, at 2.8″ / 97°, where B stood by 2023. Listed at 12.9 (B) and 11.9 (D).
+03459+2552	AB	AC	one-star	AB	Gaia has one source here (70035355933666304, 1.58″ at 275°, G 15.66). C was measured once, in 1996, the year of B's first measure and 0.08″ from it. Listed at 15.6 (B) and 13.3 (C).
+04331+2410	Aa,b1	Aa,b2	two-stars		Elias 12: wds_notes.txt cites two orbits of the pair it letters Ab1,Ab2, each letter measured 27 times from Aa.
+06012+3516	AC	AD	one-star	AD	Gaia has one source here (3451985101220374400, 4.01″ at 173°, G 11.19). D's first measure from A, 4.6″ / 167° in 2015, is WDS's measure of C from B. Listed at 11.8 (C) and 11.2 (D).
+08480+0308	AB	AC	one-star	AC	Gaia has one source here (581063995173966208, 3.95″ at 204°, G 12.25). Both entries print the same first measure of 1910 and the same last one. Listed at 10.8 (B) and 12.3 (C).
+19344+4106	AB	AC	two-stars		KOI-652: Keck adaptive optics measures B and C 0.065″ apart, Evans 2024 (/data/papers/index.md#evans2024).
+20114+2217	AB	AC	undecided		Measured 45° apart in 1967 (1.3″ / 336° and 1.5″ / 291°) and at one place in 2016, where Gaia has one source (1829852575752594560, 1.49″ at 343°, G 12.33).
+21086-2112	AE	AF	two-stars		chi Cap: a tight pair of companions resolved in 2007 and again in 2008, both moving with the star, Vigan 2012 (/data/papers/index.md#vigan2012).
+21291+1211	AB	AC	one-star	AC	Gaia has one source here (1745950973723823744, 1.28″ at 42°, G 12.27), SIMBAD's BD+11 4571C. Listed at 14.8 (B) and 13.02 (C).
+21379+2743	AC	AD	one-star	AC	Gaia has one source here (1800808220172866048, 3.34″ at 16°, G 12.53), SIMBAD's BD+27 4120B, and the MSC lists C alone. Both entries are listed at 15.0.

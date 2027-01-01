@@ -27,11 +27,14 @@ const msc = decomposed(subResolutionPair(
 ));
 const nss = decomposed(subResolutionPair(nssRow({ sourceId: GAIA }).origin, '00005+0005', 'GNSS', 'Aa,Ab', null));
 const duplicate = wdsPair({ wdsId: '17247-3412', discoverer: 'WSI  62', components: 'CD' });
+const mergedInto = wdsPair({ wdsId: '00010+0010', discoverer: 'BAL   1', components: 'AB' });
+const merged = wdsPair({ wdsId: '00010+0010', discoverer: 'DAM   1', components: 'AC' });
 const donor = blankPair('00003+0003', 'HO    3');
 
 const decisions: PairDecisions = {
   reference: {
     wdsDedup: [{ row: duplicate, outcome: 'dropped' }, { row: kept.pair, outcome: 'kept' }],
+    mergedEntries: [{ dropped: merged, kept: mergedInto }],
     blankRescue: [
       { row: blankPair('00002+0002', 'BU    2'), outcome: 'rescued' },
       { row: blankPair('00006+0006'), outcome: 'deferred' },
@@ -49,6 +52,7 @@ describe('pairsLineageRows', () => {
   it('writes a row per decided pair row, keyed on the row that founded it', () => {
     expect([...pairsLineageRows(decisions)].map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
       ['wds:17247-3412/WSI  62/CD', 'pairs.duplicate-row', '', []],
+      ['wds:00010+0010/DAM   1/AC', 'pairs.one-star', '', ['multiples:00010+0010-AB/B']],
       ['wds:00006+0006/TST   1/', 'pairs.blank-deferred', '', []],
       ['wds:00003+0003/HO    3/', 'pairs.blank-donor', '', ['orb6:00003+0003/HO    3/Aa,Ab']],
       ['wds:00007+0007/TST   1/', 'pairs.blank-enumerated', '', []],
@@ -81,13 +85,13 @@ describe('pairsLineageRows', () => {
 });
 
 describe('PAIRS_CODES', () => {
-  it('declares one code per Stage 5 tag and per disagreement beside the duplicate, three blank and unplaced codes', () => {
-    expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + DISAGREE_TAGS.length + 5);
+  it('declares one code per Stage 5 tag and per disagreement beside the duplicate, one-star, three blank and unplaced codes', () => {
+    expect(PAIRS_CODES.live).toHaveLength(OPTICAL_VIA.length + DISAGREE_TAGS.length + 6);
   });
 
   it('folds one row per decision, a position-less pair counted under its tag and unplaced both', () => {
     const counts = foldStageLines(PAIRS_CODES, pairsLineageLines(decisions));
-    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(9);
+    expect(Object.values(counts).reduce((a, b) => a + b, 0)).toBe(10);
     expect([counts['pairs.optical.magnitude-kept'], counts['pairs.unplaced']]).toEqual([1, 1]);
   });
 
@@ -114,7 +118,7 @@ describe('pairsIdentity', () => {
   const truncated = pairIn('00009+0009', 'STF   9', 'Aa1,2');
   type Row = PairDecisions['multiples']['rows'][number];
   const identityOf = (rows: readonly Row[], optical: ReadonlyMap<DecomposedPair, Judgement>, droppedNoPosition: readonly DecomposedPair[] = []) => (
-    pairsIdentity({ optical: { optical }, multiples: { droppedNoPosition, rows } }).map((r) => [r.key, r.designations])
+    pairsIdentity({ reference: { mergedEntries: [] }, optical: { optical }, multiples: { droppedNoPosition, rows } }).map((r) => [r.key, r.designations])
   );
 
   it('names each side of a rejected pair no multiples.tsv row composes, keyed on the pair', () => {
@@ -130,6 +134,14 @@ describe('pairsIdentity', () => {
       ['wds:00008+0008/STF   8/AB', ['synth:00008+0008-B']],
     ]);
     expect(identityOf([a, b], new Map([[rejected, judged('separation_rejected')]]))).toEqual([]);
+  });
+
+  it('names a merged entry\'s dropped letter alone, unless a row still composes it', () => {
+    const reference = { mergedEntries: [{ dropped: merged, kept: mergedInto }] };
+    const identity = (rows: readonly Row[]) => pairsIdentity({ reference, optical: { optical: new Map() }, multiples: { droppedNoPosition: [], rows } });
+    expect(identity([]).map((r) => [r.key, r.designations])).toEqual([['wds:00010+0010/DAM   1/AC', ['synth:00010+0010-C']]]);
+    expect(identity([{ systemId: '00010+0010-_C', comp: 'C', orbitRole: 'standalone' }])).toEqual([]);
+    expect(PAIRS_CODES.declarations['one-star'].effect).toBe('merge');
   });
 
   it('names each side of a pair no stage could place, unless a row composes it', () => {

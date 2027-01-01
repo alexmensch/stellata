@@ -49,6 +49,14 @@ optical_pair_rejections.tsv     Hand-curated WDS pair rows the
                                 on (wds_id, components); every entry
                                 cites its refutation through the
                                 citation index. Plain git, as above.
+coincident_companions.tsv       Hand-curated verdicts on two companions WDS
+                                lists at one place for one primary: one star
+                                entered twice (08480+0308 B and C), two
+                                stars, or undecided. A one-star row's entries
+                                merge at Stage 1; the build fails on such a
+                                pair with no row
+                                (/scripts/binaries/load/coincident/README.md).
+                                Plain git, as above.
 spot_check_ground_truth.tsv     SIMBAD-verified expected Stage 2
                                 resolutions for ~90 well-known
                                 (wds_id, component) rows. Read by the

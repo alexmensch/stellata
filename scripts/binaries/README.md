@@ -391,6 +391,7 @@ form, components as printed), an MSC inner pair's first orbit row's key
 | Code | Written for |
 | --- | --- |
 | `pairs.duplicate-row` | a WDS row the duplicate collapse dropped; the kept row shares its key |
+| `pairs.one-star` | a WDS row naming the star another entry names, merged into it, that entry's `multiples.tsv` row as evidence ([The merge](load/coincident/README.md#the-merge)); effect `merge` |
 | `pairs.blank-deferred` / `-donor` / `-enumerated` | a blank-components row the rescue did not rescue ([Blank-components rescue](load/README.md#blank-components-rescue)); a donor cites the ORB6 orphans it donated to as evidence |
 | `pairs.optical.<tag>` | every pair Stage 5 kept, one code per keeping `OPTICAL_VIA` tag, underscores as dashes |
 | `pairs.rejected.<tier>` | every pair Stage 5 rejected, one code per rejecting tag less its `_rejected`; effect `retire` |
@@ -399,8 +400,8 @@ form, components as printed), an MSC inner pair's first orbit row's key
 
 A decomposed pair's `params` carry each side's letter and, where bound, its
 Gaia source bare and its HIP as `hip:` — the forms trace matches a query on.
-Every code but `pairs.rejected.*` and `pairs.unplaced` is an outcome with
-no removal effect. A side of such a pair that no
+Every code but `pairs.one-star`, `pairs.rejected.*` and `pairs.unplaced` is an
+outcome with no removal effect. A side of such a pair that no
 `multiples.tsv` row composes (`pairSyntheticIds` / `rowSyntheticId`; the
 secondary on its canonical letter) left the file because of that
 decision, so the stage writes an identity row

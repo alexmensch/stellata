@@ -21,6 +21,8 @@ import {
 import { stage3Report } from './astrometry/stage3-report-pure';
 import { lightKeys, loadComponentLight, type LitIndices } from './components/component-light';
 import { loadReferenceCatalogs, type ReferenceCatalogs } from './load/reference-catalogs';
+import { coincidenceCheck, coincidences, type Coincidences } from './load/coincident/coincident-companions-pure';
+import { COINCIDENT_COMPANIONS } from './load/coincident/coincident-companions-source';
 import { stage1Report } from './load/stage1-report-pure';
 import { pairMasses } from './masses/pair-masses';
 import { ANCHORS_CODES, ANCHORS_INVARIANTS, ANCHORS_LINEAGE_BUDGET, anchorsLineageLines } from './multiples/anchors-lineage-pure';
@@ -28,6 +30,7 @@ import { attachStage6, type Stage6Result } from './multiples/attach-multiples';
 import { MASSES_CODES, MASSES_INVARIANTS, MASSES_LINEAGE_BUDGET, massesLineageLines } from './multiples/masses-lineage-pure';
 import { stage6Report } from './multiples/stage6-report-pure';
 import type { Stage5Reads, Stage5Result } from './optical/attach-optical';
+import { keeps } from './optical/witnesses-pure';
 import { WIDE_BINARIES } from './optical/wide-binaries-source';
 import { stage5Report } from './optical/stage5-report-pure';
 import { resolveStage2, type Stage2Result } from './resolve/resolve-pairs';
@@ -92,6 +95,13 @@ export async function runStages(log: (line: string) => void): Promise<StageResul
   return { reference, resolved, astrometry, orbits, optical, placement, systemReads: { closerSides, readingsOf }, opticalReads, multiples };
 }
 
+/** load/coincident/README.md#the-check */
+export function shippedCoincidences({ reference, optical, multiples }: Pick<StageResults, 'reference' | 'optical' | 'multiples'>): Coincidences {
+  const unplaced = new Set(multiples.droppedNoPosition);
+  const shipped = [...optical.optical].flatMap(([p, judgement]) => (keeps(judgement) && !unplaced.has(p) ? [p.pair] : []));
+  return coincidences(shipped, reference.pairs, reference.coincidentCompanions, reference.indices.msc);
+}
+
 const log = (line: string): void => console.log(`[build-binaries] ${line}`);
 
 /** One binaries lineage stage's run, its files named for it, over the step's input hashes. */
@@ -124,7 +134,7 @@ export async function main(): Promise<void> {
   }), SYSTEM_PLACEMENT_CODES);
   const pairs = countedStageLineage(binariesRun(inputs, {
     spec: PAIRS_LINEAGE, codes: PAIRS_CODES, lines: () => pairsLineageLines({ reference, optical, multiples }), budget: PAIRS_LINEAGE_BUDGET,
-    invariants: [], siblings: () => ({ 'pairs.identity': identityText(pairsIdentity({ optical, multiples })) }),
+    invariants: [], siblings: () => ({ 'pairs.identity': identityText(pairsIdentity({ reference, optical, multiples })) }),
   }), PAIRS_CODES);
   const anchors = stageLineage(binariesRun(inputs, {
     spec: ANCHORS_LINEAGE, codes: ANCHORS_CODES, lines: () => anchorsLineageLines(multiples.anchors), budget: ANCHORS_LINEAGE_BUDGET,
@@ -146,6 +156,7 @@ export async function main(): Promise<void> {
     checks: [
       ...reference.checks,
       ...lineage.checks,
+      coincidenceCheck(shippedCoincidences(results), COINCIDENT_COMPANIONS),
       countSnapshotCheck(BUILD_BINARIES_COUNTS, {
         actual: binariesCounts(results, { binding: binding.counts, resolve: resolve.counts, astrometry: astrometry.counts, orbits: orbits.counts, placement: placement.counts, pairs: pairs.counts }),
         failureLabel: 'build-binaries count',
