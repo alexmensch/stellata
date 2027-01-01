@@ -4,6 +4,7 @@ import { lookupGlieseOwnRow, type GlieseIndex } from '../../gliese-parse-pure';
 import { identityRow, type IdentityRow } from '../../lineage/identity/identity-pure';
 import type { KeyedOutcome, OriginKeys } from '../membership-lineage-pure';
 import type { ManifestRecord } from '../membership-manifest-tsv';
+import { glDesignation } from '../../../sid/sid-pure';
 import { printedGl } from './seed-records-pure';
 import type { V70aListed } from './v70a-cohort-pure';
 
@@ -18,6 +19,6 @@ export function listedRows(
       key: keys.v70a(row.ref.row), outcome: { kind: 'v70a-listed', reason, name: row.name, comp: row.comp, evidence },
     })),
     identity: unanswered.map(({ row }) => identityRow(
-      keys.v70a(row.ref.row), { tyc: '', hip: '', hd: '', gl: printedGl(row), gaia_source_id: '' }, [])),
+      keys.v70a(row.ref.row), { tyc: '', hip: '', hd: '', gl: printedGl(row), gaia_source_id: '' }, [glDesignation(printedGl(row))])),
   };
 }

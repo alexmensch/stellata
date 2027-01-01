@@ -574,6 +574,7 @@ describe('buildMembership — the V/70A cohort', () => {
   it('lists the row nothing held identifies, and no row a record answers to', () => {
     expect(cohort.v70aListed).toEqual([{ name: 'NN 3002', comp: '', reason: 'unidentified', evidence: '' }]);
     expect(codes(cohort)['v70a-listed.unidentified']).toBe(1);
+    expect(cohort.identity.find((r) => r.key === 'v70a:3002')?.designations).toEqual(['gl:GJ_3002']);
   });
 });
 
