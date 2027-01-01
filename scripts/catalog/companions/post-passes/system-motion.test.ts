@@ -10,16 +10,16 @@ const lend = (stars: ReturnType<typeof makeStar>[], systems = stars.map(() => 0)
 
 describe('lendSystemMotion', () => {
   it('gives a still member the whole velocity of the nearest one that moves', () => {
-    const far = makeStar({ x: 20, y: 0.01, motion: moving(9), originKey: 'spine:1' });
-    const near = makeStar({ x: 20, y: 0.001, motion: moving(1, 2, 3), originKey: 'spine:2' });
-    const star = still({ x: 20, motion: { kind: 'unmeasured', x: 5, y: 0, z: 0 }, originKey: 'spine:3' });
+    const far = makeStar({ x: 20, y: 0.01, motion: moving(9), originKey: 'i259:1' });
+    const near = makeStar({ x: 20, y: 0.001, motion: moving(1, 2, 3), originKey: 'i259:2' });
+    const star = still({ x: 20, motion: { kind: 'unmeasured', x: 5, y: 0, z: 0 }, originKey: 'i259:3' });
     expect(lend([far, near, star])).toEqual([{ kind: 'lent', star, from: near }]);
     expect(star.motion).toEqual(moving(1, 2, 3));
   });
 
   it('never lends a lent motion on, and breaks a tie on the origin key, whatever the row order', () => {
-    const a = makeStar({ x: 20, motion: moving(1), originKey: 'spine:1' });
-    const b = makeStar({ x: 20, motion: moving(2), originKey: 'spine:2' });
+    const a = makeStar({ x: 20, motion: moving(1), originKey: 'i259:1' });
+    const b = makeStar({ x: 20, motion: moving(2), originKey: 'i259:2' });
     const stars = [still({ x: 20 }), b, a, still({ x: 20 })];
     expect(lend(stars).map((o) => (o.kind === 'lent' ? o.from : null))).toEqual([a, a]);
   });

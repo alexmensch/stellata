@@ -289,11 +289,9 @@ resolving to the wrong star is worse than one resolving to nothing. No second
 Tycho entry names HD 330122 — the case [A withheld number attaches to no record](#a-withheld-number-attaches-to-no-record-and-that-is-the-answer) already
 describes for the withheld set.
 
-The split is a ratchet, not a note: the *HD numbers the close-pair rule frees* case in
-`../parity-ledger.test.ts` pins which six ship and which two do not, so a ninth freed
-number, or one of these eight changing side, fails rather than ageing this
-table. It keys on the `close-pair` disposition where the withheld ratchet
-keys on `extra-sibling-rendered`, which is why they are two suites and not one.
+`../parity-ledger.test.ts` fails once a record ships HD 330122, and
+[the release baseline's gate](../../membership/release-baseline/README.md#the-gate)
+on any other number a record shipped at the last release and none does now.
 
 ## What the merge compares values on
 
@@ -323,7 +321,7 @@ walk. Two key `gl:` and nothing else, so the relabel renames the canonical key
 and identity rides a `data/sid/sameas-overrides.tsv` bridge as the Gliese
 renumberings do: `GJ 3196A`→`B`, `GJ 4378A`→`B`, each a star whose pair sibling
 holds its own GJ number (`GJ 3197`, `GJ 4379`), so no second record can claim
-the retired spelling — `../parity-ledger.test.ts` pins that bridged set. On
+the retired spelling. On
 GJ 4378 the letter is contested (SIMBAD and `multiples.tsv` both root the star
 as WDS J23573-1259**A**); precedence takes CNS5's B, and `stellata-3bsf.47`
 adjudicates.

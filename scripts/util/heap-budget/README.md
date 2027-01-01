@@ -108,9 +108,12 @@ PIPELINE_STEP_INPUTS=build/catalog-inputs.json PIPELINE_STEP=build:catalog \
 ### build:membership
 
 `build:membership` completes at `--max-old-space-size=2800` and runs out of
-heap at 2,700 (Node 26.15, 2026-12-28, the step run with `--any-baseline` so its
-lineage diff ran against a baseline from the same inputs): 20% under the
-budget. The peak is the end of the membership phases, the input tables and the
+heap at 2,700 (Node 26.15, 2027-01-01, the step run with `--any-baseline` so its
+lineage diff ran against a baseline from the same inputs, and against a
+[release baseline](../../catalog/membership/release-baseline/README.md) whose
+every roster record, 313,256, was under another key): 20% under the
+budget. The peak is the end of the membership phases, before the release
+baseline is read, the input tables and the
 phases' indexes still held; both are released before the identity rows, lineage
 and ledgers are built ([Heap](../../catalog/membership/README.md#heap)). Held
 through that step, the build ran out at 3,300, and intermittently at the 3,481

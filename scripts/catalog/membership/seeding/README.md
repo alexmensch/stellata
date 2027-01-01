@@ -25,6 +25,11 @@ scripts/catalog/membership/seeding/
                            the folds, the Sun's row, and seedOutcomes, their
                            lineage. Tested through
                            ../membership-manifest-pure.test.ts. Pure.
+  seed-origin-pure.ts      seedOrigins: the primary's row each seed is
+    (+ test)               founded on, its lineage origin key. Pure.
+  fold-check-pure.ts       foldOutcomes: a folded line's lineage and identity
+                           rows, and the check that its survivor answers to
+                           every designation it did. Pure.
   spine-roster-pure.ts     spineRoster, the one door to the spine. Pure.
   label-links-pure.ts      The HD, HR, GJ and HIP links the seeds read,
                            indexed. Pure.
@@ -36,18 +41,20 @@ scripts/catalog/membership/seeding/
 `SpineRoster` hands out three things, and no field of it says which identifiers
 shared a row:
 
-- **Which line carried an identifier**, one lookup each for TYC, HIP and GJ. A
-  record's origin key is still its line number (`stellata-hooj.17.13`), and the
+- **Which line carried an identifier**, one lookup each for TYC, HIP and GJ. The
   roster decides which records take the label merge and which are additions
   (`stellata-hooj.17.20`).
-- **The GJs of the 261 stars only V/70A names**, which no primary cohort here
-  seeds (`stellata-hooj.17.19`).
-- **The Sun's line**, the one with no identifier. No primary lists the Sun, so
-  `seedRows` writes its row.
+- **The GJs of the 975 stars on no Tycho-2 entry and no HIP**, which no primary
+  cohort here seeds; 261 of them only V/70A names (`stellata-hooj.17.19`).
+- **The Sun's line**, the one with no identifier. CNS5's row for the Sun states
+  neither number nor position, so `seedRows` writes its row.
 
 A line whose one GJ another line's record already carries is that record's
 duplicate and **folds** onto it: VV Lyn, which AT-HYG carried as HIP 36626 and
-again as `Gl 277A` alone. A line that reaches no primary fails the build.
+again as `Gl 277A` alone. A fold is a merge, not a drop: the build fails where
+the survivor lacks a designation the folded line carried, and the folded row's
+SID retires with the survivor's as successor
+([§ 4.3](/docs/sid.md#43-ledger--datasidledgertsv)). A line that reaches no primary fails the build.
 
 ## Placing a HIP
 
@@ -70,6 +77,20 @@ TYC, or this HIP — and never which two sat on one line. A seed whose HIP is on
 a line takes that line, on its own entry's line where it has one. Where a
 pair-review disposition gives the HIP to an entry IV/25 numbers apart from the
 other, the line stays with the other entry's seed (36 Oph, μ Dra, 53 Aqr).
+
+## The origin of a seed
+
+The row that founds the record, and the key all its
+[lineage](../../lineage/identity/README.md#the-origin-key) is filed under: its
+Tycho-2 entry (`i259:`), else its HIP's I/239 row (`i239:`), else CNS5's row for
+its GJ (`cns5:`), else V/70A's (`v70a:`). CNS5's row counts only where it numbers
+that star, component letter included: where it lists the system's components
+alone, or files the star under another number (Gl 157.1, its GJ 9140), V/70A's
+row is the record's. The key is the founding row's, so it stays where the label
+merge re-spells the GJ. The Sun's is CNS5's row 0. A folded line's is
+its own GJ's row, and a GJ in neither catalogue fails the build. A record whose
+founding row moves is a re-key, counted by catalogue
+([The summary](../release-baseline/README.md#the-summary)).
 
 ## The HD of a seed
 

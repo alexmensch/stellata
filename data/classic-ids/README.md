@@ -53,10 +53,7 @@ label_flips.tsv                    Pipeline-derived, and by
                                    folder's build — that is where the merge
                                    runs. EVERY change the merge makes to
                                    the seeded labels, with a disposition
-                                   each; what the records ship otherwise than
-                                   the spine printed is
-                                   data/membership/merge-divergence.tsv
-                                   (/scripts/catalog/membership/spine-comparison/README.md).
+                                   each.
 classic_id_overrides.tsv           Hand-curated. The escape
                                    hatch for a CDS join review finds wrong
                                    (/scripts/catalog/classic-ids/label-merge/README.md#curated-overrides-and-what-does-not-belong-in-them).
@@ -185,10 +182,10 @@ HD→TYC→source_id and HIP→source_id routes land on different sources
 (every pair differs only in its low digits — resolved close pairs where
 the two walks pick different components). The HD route is the authority;
 these are a review queue for the parity ledger, not a mechanical
-resolution. All <!-- count:classic-id-overlay/classic-ids.route.disagree -->18<!-- /count --> are disposed `no-identity-event` in
-`hd_hip_route_disagreements_review.tsv`: in every row one spine record
-holds both designations, so the disagreement is over which component's
-source the walks bound, never over which record the star is
+resolution. Each is disposed in `hd_hip_route_disagreements_review.tsv`:
+`no-identity-event` where one record holds both designations, so the
+disagreement is over which component's source the walks bound; `split`
+where the pair is two records, the HIP on one and the HD on the other
 ([The swap parity ledger](/scripts/catalog/spine/README.md#the-swap-parity-ledger)).
 
 ## The binding gate

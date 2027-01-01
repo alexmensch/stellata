@@ -1,4 +1,4 @@
-// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, folds, additions, the comparison with the spine, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, folds, additions, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
@@ -19,9 +19,9 @@ import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import { labelLinksFrom } from './seeding/label-links-pure';
 import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
 import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
+import { seedOrigins } from './seeding/seed-origin-pure';
 import { spineRoster } from './seeding/spine-roster-pure';
-import { spineDiffs } from './spine-comparison/spine-comparison-pure';
-import { foldOutcomes } from './spine-comparison/fold-check-pure';
+import { foldOutcomes } from './seeding/fold-check-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
@@ -94,6 +94,17 @@ export interface MembershipResult extends MembershipLedgers {
   derived: MembershipDerivedCounts;
 }
 
+/** One primary row founds one line: two on it would file two records' lineage under one key. */
+function lineKeys(keyed: readonly (readonly [number, string])[]): ReadonlyMap<number, string> {
+  const lineOf = new Map<string, number>();
+  for (const [line, key] of keyed) {
+    const other = lineOf.get(key);
+    if (other !== undefined) throw new Error(`seeding: ${key} founds two spine lines, ${other} and ${line}`);
+    lineOf.set(key, line);
+  }
+  return new Map(keyed);
+}
+
 export function decideMembership(input: MembershipInput): MembershipDecisions {
   const { tables, evidence, keys } = input;
   const idx = indexPrimaries(tables);
@@ -111,7 +122,12 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     binds: (tyc, hip, sourceId) => derive({ tyc, hip: String(hip), gl: '' }).derived.sourceId === sourceId,
   });
   const kept = seeded.map(({ row }) => row);
-  const keyOf = (i: number): string => keys.spine(seeded[i].line);
+  const originOf = seedOrigins(tables, idx, keys);
+  const keyOfLine = lineKeys([
+    ...seeded.map(({ line, row }) => [line, originOf(row)] as const),
+    ...[...folds.keys()].map((line) => [line, originOf({ tyc: '', hip: '', gl: input.spine[line].gl, sun: false })] as const),
+  ]);
+  const keyOf = (i: number): string => keyOfLine.get(seeded[i].line)!;
   const settlement = settleSpineBindings({ kept, keyOf, derive, dispositions: input.dispositions, evidence, tables });
   const spine = spineSide({
     kept, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
@@ -126,13 +142,11 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, hipsElsewhere,
   });
   const recordOfLine = new Map(seeded.map(({ line }, i) => [line, spine.rows[i]]));
-  const folded = foldOutcomes(folds, input.spine, recordOfLine, keys.spine);
+  const folded = foldOutcomes(folds, input.spine, recordOfLine, (line) => keyOfLine.get(line)!);
   const additions = admitAdditions({
     tables, idx, spineKeys: heldKeys(kept, tables.gliese), spineRecords: spine.records, derive, keys,
     publishesGaiaParallax: input.publishesGaiaParallax,
   });
-  const compared = [...recordOfLine].flatMap(([line, record]) => spineDiffs(input.spine[line], record)
-    .map((diff): KeyedOutcome => ({ key: keys.spine(line), outcome: { kind: 'spine-diff', diff } })));
   const primariesRows = [...spine.rows, ...additions.rows];
   const magnitude = magnitudeTermRows(
     input.magnitudeTerm, primariesRows,
@@ -147,7 +161,7 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
   return {
     rows,
     outcomes: [
-      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...compared, ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...folded.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
     unshippedIdentity: [...folded.identity, ...additions.identity],
     flamsteedRefusals: refusalRows(tables.flamsteed, catalogueKeys(rows)),

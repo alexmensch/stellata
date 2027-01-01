@@ -78,8 +78,9 @@ same thing — single-use helpers stay with their consumer.
   re-hashes a recorded map with the hasher that wrote it, so an output
   rewritten by anything other than this build — an older commit's build, a
   write through a symlink, a partial copy — reads as stale. The runner is the
-  only writer: `clearStamp` before a step runs, `writeStamp` once it exits 0,
-  refusing a missing output and landing the stamp by rename, so a stamp on
+  only writer: `clearStamp` before a step runs, then once it exits 0
+  `stampOf`, which hashes the outputs and refuses a missing one, and
+  `landStamp`, which writes the stamp by rename, so a stamp on
   disk is whole or absent; an unparseable one still reads as no stamp. The
   freshness verdict over a stamp is `../pipeline/freshness.ts`'s.
   `build_stamp.py` is the Python step recorder below, pinned by
@@ -185,6 +186,8 @@ same thing — single-use helpers stay with their consumer.
   local object its pointer names, never fetched, so no network call and no
   `GIT_LFS_SKIP_SMUDGE` pointer read as content: `lfsHeld`), `unknown` where
   git holds no copy — a git-ignored input, or LFS content not stored locally;
+  `lfsPointerOid(blob)`, the object id an LFS pointer names; `lfsOidOf(bytes)`,
+  the id of a pointer or of the content itself;
   `onDiskHashes(paths, hashed)`, a map over `paths` taking what it is handed
   and hashing the rest from disk. Kept out
   of `git-provenance.ts` so the perf instruments reading that do not load the
@@ -250,7 +253,7 @@ same thing — single-use helpers stay with their consumer.
   `<path>.staged` beside its target (same filesystem, so the rename is
   atomic) — the bytes given, or a copy of `{copyFrom}`'s file, which never
   holds it in memory (the mirrors' layers run to ~140 MB) — `landStaged` renames it over the target, and `discardStaged` removes
-  a leftover. `writeStamp` and `emitArtifacts` are its two callers, and
+  a leftover. `landStamp` and `emitArtifacts` are its two callers, and
   `clearStamp` discards a stamp's leftover too.
 - `emit-artifacts.ts` (+ test) — `emitArtifacts({outputs, files, checks})`,
   the one way a TypeScript pipeline step writes its outputs. Every

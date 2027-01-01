@@ -110,7 +110,7 @@ stored-edges.ts           loadStoredEdges: overrides plus bridges, the
                           registry file.
 catalog-designations.ts   Designation set per BUILT catalog record, from
                           catalog.bin + the two public/ sidecars (README.md#designation-extraction--where-each-namespace-comes-from). Shared by trace and
-                          the inherited spine's parity gate.
+                          the membership parity gate.
 registry-partitions-pure.ts  partitionOf / inPartition (a namespace's
                           owner, and the scope its allocation runs
                           under) and registryHint. The partitions
@@ -282,7 +282,8 @@ Allocation is the sole writer of each partition's events file, apart from the
 one-time migration of the legacy retirement files
 ([Committed ledgers become views](/scripts/catalog/lineage/README.md#committed-ledgers-become-views)) — `sid`, date, event
 (`mint`|`retire`|`reinstate`|`merge`), code, params (`{"key": <origin>}`,
-the decision's or the admitted record's), successor, and a
+the decision's or the admitted record's, as keyed on that date: `spine:<line>`
+is a line of `data/athyg/inherited-spine.tsv`), successor, and a
 build version only older rows state — append-only and guarded like the
 ledger. Events follow from the declared effect of the upstream code:
 
