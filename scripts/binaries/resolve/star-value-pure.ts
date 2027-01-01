@@ -27,7 +27,13 @@ export const foundSource = (gaia: string | null, via: GaiaVia): FoundSource => (
 export type StarRoute = GaiaVia | InheritanceKind | 'hip_of_source' | 'audit';
 
 /** The tier a star the assignment itself supplies is bound under. */
-export const viaOfRank = (rank: OwnerRank): GaiaVia => (rank === 'simbad' ? 'simbad_xid' : 'position_reassigned');
+export const viaOfRank = (rank: OwnerRank): GaiaVia => {
+  switch (rank) {
+    case 'simbad': return 'simbad_xid';
+    case 'gliese_letter': return 'gliese_letter';
+    default: return 'position_reassigned';
+  }
+};
 
 export type RefusalSink = (site: RefusalSite, refusal: Omit<StarRefusal, keyof RefusalSite | 'gate'>) => void;
 

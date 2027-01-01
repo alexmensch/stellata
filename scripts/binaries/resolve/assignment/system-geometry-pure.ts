@@ -39,6 +39,8 @@ export interface PlacedSystem extends SystemGeometry {
   /** Gaia blend groups two stars or more sit on, none of them told apart: README.md#where-gaia-splits-a-pair */
   readonly crowded: ReadonlySet<string>;
   readonly seats: Seats;
+  /** Those of `seats` the Gliese catalogue's letters decided. */
+  readonly lettered: Seats;
 }
 
 /** The primary of the group whose letters no entry of survey `id` splits. */
@@ -215,6 +217,33 @@ export function seatMeasuredPairs(geo: SystemGeometry, stars: readonly MeasuredS
     const [[from, to]] = matches;
     if ([...seats].some(([l, { source }]) => (source === from.source && l !== primary) || (source === to.source && l !== secondary))) continue;
     seats.set(primary, from).set(secondary, to);
+  }
+  return seats;
+}
+
+/** The Gliese numbers' letters, both ways. */
+export interface GlieseLetters {
+  /** A source's number, without its letter. */
+  readonly numberOf: (source: string) => string | null;
+  readonly starOf: (number: string, letter: string) => SeatedStar | null;
+}
+
+/** README.md#where-the-gliese-catalogue-letters-a-pair */
+export function seatGliesePairs(geo: SystemGeometry, stars: readonly SeatedStar[], gliese: GlieseLetters, measured: Seats): Seats {
+  const seats = new Map<string, SeatedStar>();
+  const numbers = [...new Set(stars.flatMap(({ source }) => gliese.numberOf(source) ?? []))];
+  const taken = (letter: string) => [...measured.keys(), ...seats.keys()].some((l) => holdsAsOwn(l, letter) || holdsAsOwn(letter, l));
+  for (const row of geo.rows) {
+    const tokens = pairComponentTokens(row.components);
+    if (tokens === null || !isUnresolved(row) || !tokens.every(isSingleLetterToken) || tokens[0] === tokens[1] || tokens.some(taken)) continue;
+    const named = numbers.flatMap((n) => {
+      const [primary, secondary] = tokens.map((t) => gliese.starOf(n, t));
+      return primary === null || secondary === null ? [] : [[primary, secondary] as const];
+    });
+    if (named.length !== 1) continue;
+    const held = new Set([...measured.values()].map(({ source }) => source));
+    if (named[0].some(({ source }) => held.has(source))) continue;
+    seats.set(tokens[0], named[0][0]).set(tokens[1], named[0][1]);
   }
   return seats;
 }

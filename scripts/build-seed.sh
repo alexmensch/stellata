@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # `pnpm run worktree:include` then `pnpm run build:data` through heavy.sh's gate, first stopping every older build:seed in this checkout.
 set -euo pipefail
-# Job control puts the build in its own process group, so one signal stops all of it.
+# Job control gives the build its own process group, which stop_group needs to signal it without signalling this script.
 set -m
 
 cd "$(dirname "$0")/.."
@@ -9,11 +9,10 @@ cd "$(dirname "$0")/.."
 runs=build/build-seed
 mkdir -p "$runs"
 me=
-build=
 
 stop_build() {
-  [ -n "$build" ] && stop_group "$build"
-  [ -n "$me" ] && rm -f "$me"
+  stop_jobs
+  if [ -n "$me" ]; then rm -f "$me"; fi
 }
 trap 'stop_build; echo "build:seed: superseded by a newer build:seed"; exit 0' TERM
 trap 'stop_build; exit 130' INT
@@ -41,8 +40,7 @@ for entry in "$runs"/*; do
 done
 
 { pnpm run worktree:include && bash scripts/heavy.sh pnpm run build:data; } &
-build=$!
 status=0
-wait "$build" || status=$?
+wait $! || status=$?
 rm -f "$me"
 exit "$status"

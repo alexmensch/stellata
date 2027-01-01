@@ -180,6 +180,31 @@ describe('where Gaia splits a pair', () => {
   });
 });
 
+describe('where the Gliese catalogue letters a pair', () => {
+  /** Gl 65: WDS's last measure, 0.5″ near periastron, fits no offset between the stars, and its coordinate is nearer B. */
+  const over = (rho: number, gls: readonly [string, string], simbadWdsXids: AssignmentInputs['simbadWdsXids'] = new Map()) => assignment({
+    pairs: [row('AB', rho, 208)], simbadWdsXids,
+    idx: {
+      srcToAstrometry: astrometryMap([biAstro('1', 2.5, 0), biAstro('2', 0, 1.6)]),
+      manifestDesignations: { bySource: new Map([['1', { tyc: null, gl: gls[0] }], ['2', { tyc: null, gl: gls[1] }]]), byHip: new Map() },
+    },
+  });
+  const letters = (a: ReturnType<typeof assignment>) => ['A', 'B'].map((l) => a.starOf(WDS, l));
+
+  it('gives each letter the star its number letters, where no measurement tells them apart', () => {
+    const a = over(0.5, ['Gl 65A', 'Gl 65B']);
+    expect(letters(a)).toEqual([{ source: '1', rank: 'gliese_letter' }, { source: '2', rank: 'gliese_letter' }]);
+    expect(a.admit(WDS, 'A', { gaia: '2', hip: null }).kind).toBe('refused');
+  });
+
+  it('reads no letters off two numbers, a pair wider than Gaia\'s blend, or a star SIMBAD letters', () => {
+    expect(letters(over(0.5, ['Gl 65A', 'Gl 66B']))).toEqual([null, null]);
+    expect(letters(over(46, ['Gl 65A', 'Gl 65B']))).toEqual([null, null]);
+    const listed = over(0.5, ['Gl 65A', 'Gl 65B'], new Map([[componentKey(WDS, 'H'), xid(WDS, 'H', '1')]]));
+    expect(letters(listed).map((k) => k?.rank ?? null)).not.toContain('gliese_letter');
+  });
+});
+
 describe('hipOwner', () => {
   it('confirms Hipparcos\'s reference letter where its tight cross-match lands on that letter', () => {
     const a = assignment({

@@ -202,11 +202,11 @@ process is gone is cleared on sight.
   server, another session); after `HEAVY_LOAD_WAIT_S` (default 600 s) of load
   at or above the cores, the command runs anyway.
 
-The exit status is the command's; TERM, INT or HUP stops the command's whole
-process group, then frees the ticket. Who runs what through it, and who passes
+The exit status is the command's; TERM, INT or HUP stops the command and every
+process group below it, then frees the ticket. Who runs what through it, and who passes
 `--landing`: [Heavy commands share the CPU](/.claude/skills/stellata-pickup-epic/SKILL.md#heavy-commands-share-the-cpu).
 `scripts/heavy.test.ts` pins the slots, the order, `--landing`, the dead-ticket
-clear and the load condition. The ticket name, the lock, the liveness check
+clear, the signals and the load condition. The ticket name, the lock, the liveness check
 and the process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
 `build-seed.sh` alike.
 
@@ -221,11 +221,16 @@ lineage baseline a worktree diffs against.
 Each run registers `build/build-seed/<start ns>.<pid>`
 before looking at the others, then stops every older live run and waits for it
 to exit, or exits at once if a newer one is registered; so the newest run
-builds and no two ever build at the same time, however many start together. A
-stopped run takes its build's whole process group down (TERM, then KILL after
-30 s) before exiting — a run still queued in `heavy.sh` frees its ticket — and an
+builds and no two ever build at the same time, however many start together. An
 entry whose process is gone is deleted on sight.
-`scripts/build-seed.test.ts` pins all of this. The superseded run exits 0 with
+
+A stopped run exits only once every process its build started is gone
+(`stop_group`, `run-queue.sh`): TERM each second to the build's process group
+and every group below it, then KILL after 30 s (`STOP_WAIT_S`). `heavy.sh` and
+pnpm each give their command a group of its own, so the build's first group is
+never the whole of it. A run still queued in `heavy.sh` frees its ticket.
+TERM is resent because a process forked an instant before can drop the first.
+`scripts/build-seed.test.ts` pins the single build, the stop and the KILL. The superseded run exits 0 with
 `superseded by a newer build:seed`; any other exit is the build's own status.
 Nothing is forced — the step that was interrupted has no stamp and reruns,
 every step that finished skips ([Preprocessor idempotency](#preprocessor-idempotency)).

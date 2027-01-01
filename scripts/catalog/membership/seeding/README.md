@@ -117,7 +117,7 @@ by its number or as the row that founds it, in V/70A's own `name` and `comp`, so
 | `component` | <!-- count:membership-manifest/membership.v70a-listed.component -->359<!-- /count --> | the GJ of the record that holds the number, or of the one on the same source |
 | `hd_on_record` | <!-- count:membership-manifest/membership.v70a-listed.hd-on-record -->47<!-- /count --> | the HD, a place's |
 | `star_on_record` | <!-- count:membership-manifest/membership.v70a-listed.star-on-record -->6<!-- /count --> | the place's HIP or TYC |
-| `cns5_components` | <!-- count:membership-manifest/membership.v70a-listed.cns5-components -->15<!-- /count --> | CNS5's numbers for the system's stars |
+| `cns5_components` | <!-- count:membership-manifest/membership.v70a-listed.cns5-components -->12<!-- /count --> | CNS5's numbers for the system's stars |
 | `unidentified` | <!-- count:membership-manifest/membership.v70a-listed.unidentified -->140<!-- /count --> | empty: SIMBAD is asked about the manifest's own numbers, so its silence on one of these says nothing. Identifying them is `stellata-hooj.50.1` |
 
 ## The origin of a seed

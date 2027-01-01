@@ -4,6 +4,9 @@ import { raDecFromUnitVector } from '../../../../src/astro-core/equatorial-basis
 import { compareAnchorRank, type ComponentKey } from '../../component-tokens-pure';
 import type { IdentifierIndices } from '../../load/indices-pure';
 import type { SimbadWdsXid } from '../../load/simbad-pure';
+import { bareGjKey } from '../../../catalog/spine/primaries-audit-pure';
+import { normaliseGjKey } from '../../../catalog/simbad/simbad-namespace-ladder-pure';
+import type { Designations } from '../../load/manifest-stars-pure';
 import { groupOrb6ByPair } from '../../orbits/catalog-elements-pure';
 import { addTo, groupBy, pushTo } from '../../../util/map-buckets-pure';
 import type { Orb6Entry, WdsPair } from '../../../wds/wds-pure';
@@ -11,15 +14,15 @@ import { POSITION_TOLERANCE_ARCSEC, placedHipAt, placedSourceAt } from '../ident
 import { referenceByGeometry } from './hipparcos-reference-pure';
 import { holdsAsOwn, primaryLetter } from './letters-pure';
 import {
-  blendOf, neighbourSearch, positionVerdict, seatMeasuredPairs, systemGeometry,
-  type MeasuredStar, type PlacedSystem, type StarId, type SystemGeometry,
+  blendOf, neighbourSearch, positionVerdict, seatGliesePairs, seatMeasuredPairs, systemGeometry,
+  type GlieseLetters, type MeasuredStar, type PlacedSystem, type SeatedStar, type StarId, type SystemGeometry,
 } from './system-geometry-pure';
 
 /** Hipparcos's reference component is the one its cross-match lands on within this. */
 export const HIPPARCOS_MATCH_ARCSEC = 0.1;
 /** How the owner was decided; README.md carries the order each identifier's evidence is asked in. */
 export const OWNER_RANKS = [
-  'hipparcos_reference', 'position', 'hipparcos_geometry', 'hipparcos_letter', 'blend_primary', 'simbad',
+  'hipparcos_reference', 'position', 'hipparcos_geometry', 'hipparcos_letter', 'blend_primary', 'simbad', 'gliese_letter',
 ] as const;
 export type OwnerRank = (typeof OWNER_RANKS)[number];
 
@@ -64,7 +67,7 @@ export interface StarAssignment {
 export interface AssignmentInputs {
   readonly pairs: readonly WdsPair[];
   readonly orb6: readonly Orb6Entry[];
-  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'srcToAstrometry' | 'motionlessSources'>;
+  readonly indices: Pick<IdentifierIndices, 'hipparcosReference' | 'hipToHip2' | 'hipToGaia' | 'srcToAstrometry' | 'motionlessSources' | 'manifestDesignations'>;
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
 }
 
@@ -73,6 +76,24 @@ function simbadLine(letters: readonly string[]): string | null {
   if (letters.length === 0) return null;
   const sorted = letters.map(primaryLetter).sort(compareAnchorRank);
   return sorted.every((t) => holdsAsOwn(sorted[0], t)) ? sorted[0] : null;
+}
+
+function glieseLetters(bySource: ReadonlyMap<string, Pick<Designations, 'gl'>>, starAt: (source: string) => SeatedStar | null): GlieseLetters {
+  const sourceOf = new Map<string, string>();
+  const numbers = new Map<string, string>();
+  for (const [source, { gl }] of bySource) {
+    const key = normaliseGjKey(gl);
+    if (key === null || bareGjKey(key) === key) continue;
+    sourceOf.set(key, source);
+    numbers.set(source, bareGjKey(key));
+  }
+  return {
+    numberOf: (source) => numbers.get(source) ?? null,
+    starOf: (number, letter) => {
+      const source = sourceOf.get(`${number}${letter}`);
+      return source === undefined ? null : starAt(source);
+    },
+  };
 }
 
 export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
@@ -109,6 +130,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   }));
   const starBySource = new Map(measuredStars.map((s) => [s.source, s]));
   const starsNear = neighbourSearch(measuredStars);
+  const gliese = glieseLetters(indices.manifestDesignations.bySource, (source) => starBySource.get(source) ?? null);
 
   const placeSystem = (wdsId: string): PlacedSystem => {
     const rows = rowsBySystem.get(wdsId) ?? [];
@@ -121,7 +143,13 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       const o = sourceOwnerIn(geo, wdsId, star.source, new Set());
       return { ...star, letter: o.kind === 'owned' ? o.owner.letter : null };
     });
-    const seats = seatMeasuredPairs(geo, stars);
+    const measuredSeats = seatMeasuredPairs(geo, stars);
+    const unlisted = { ...gliese, starOf: (number: string, letter: string) => {
+      const star = gliese.starOf(number, letter);
+      return star !== null && simbadSources.get(wdsId)?.has(star.source) ? null : star;
+    } };
+    const lettered = seatGliesePairs(geo, stars, unlisted, measuredSeats);
+    const seats = new Map([...measuredSeats, ...lettered]);
     const placed = seats.size === 0 ? geo : systemGeometry(rows, seats);
     const starsPerGroup = new Map<string, number>();
     for (const { source } of candidates) {
@@ -130,7 +158,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
       const group = blendOf(placed, o.owner.letter, 'gaia');
       starsPerGroup.set(group, (starsPerGroup.get(group) ?? 0) + 1);
     }
-    return { ...placed, seats, crowded: new Set([...starsPerGroup].filter(([, n]) => n > 1).map(([g]) => g)) };
+    return { ...placed, seats, lettered, crowded: new Set([...starsPerGroup].filter(([, n]) => n > 1).map(([g]) => g)) };
   };
   const geometries = new Map<string, PlacedSystem>();
   const geometryOf = (wdsId: string): PlacedSystem => {
@@ -198,7 +226,7 @@ export function buildStarAssignment(inputs: AssignmentInputs): StarAssignment {
   /** The one star known, before any route runs, of the letters `names`: a seated one, else SIMBAD-listed. */
   const knownStar = (wdsId: string, names: (letter: string) => boolean): KnownStar | null => {
     const seated = [...geometryOf(wdsId).seats].find(([l]) => names(l));
-    if (seated !== undefined) return { source: seated[1].source, rank: 'position' };
+    if (seated !== undefined) return { source: seated[1].source, rank: geometryOf(wdsId).lettered.has(seated[0]) ? 'gliese_letter' : 'position' };
     const listed = [...(simbadSources.get(wdsId) ?? [])].flatMap((source) => {
       const o = sourceOwner(wdsId, source);
       return o.kind === 'owned' && names(o.owner.letter) ? [{ source, rank: o.owner.rank }] : [];
