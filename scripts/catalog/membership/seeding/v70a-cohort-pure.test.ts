@@ -43,7 +43,7 @@ function cohort(rows: readonly string[], sky: Sky = {}) {
     } as unknown as PrimaryTables,
     idx: indexCns5(cns5),
     placeGls: sky.placeGls ?? [],
-    places: { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set([100]), onSource: new Map([['crossed', { tyc: '1-1-1', hip: null }]]) },
+    places: { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set([100]), onSource: new Map([['crossed', { place: { tyc: '1-1-1', hip: null }, hds: [] }]]) },
     derive,
     dispositions: new Map((sky.dispositions ?? []).map(
       (d) => [bindingReviewKey({ tyc: '', hip: '', hd: '', gl: d.gl }), d as unknown as BindingDispositionRow])),

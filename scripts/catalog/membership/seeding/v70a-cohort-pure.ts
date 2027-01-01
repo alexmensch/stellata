@@ -37,36 +37,39 @@ export interface V70aCohort {
   readonly covered: readonly CoveredCns5[];
 }
 
-/** The Tycho-2 entries and HIPs the primaries list. */
+/** The Tycho-2 entries and HIPs that found a record. */
 export interface Places {
   readonly tycs: ReadonlySet<string>;
   readonly hips: ReadonlySet<number>;
   readonly hds: ReadonlySet<number>;
   /** The place a Gaia cross-match, or SIMBAD's object for it, gives each source to. */
-  readonly onSource: ReadonlyMap<string, SeedPlace>;
+  readonly onSource: ReadonlyMap<string, FoundingSeed>;
 }
 
-export function placesOf(places: Iterable<SeedPlace>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd, tycToSource, hipToSource, simbadBySourceId }: Pick<PrimaryTables, 'i239HipHd' | 'tycToSource' | 'hipToSource' | 'simbadBySourceId'>): Places {
-  const onSource = new Map<string, SeedPlace>();
-  const ofTyc = new Map<string, SeedPlace>();
-  const ofHip = new Map<number, SeedPlace>();
-  for (const place of places) {
-    const { tyc, hip } = place;
-    if (tyc !== null) ofTyc.set(tyc, place);
-    if (hip !== null) ofHip.set(hip, place);
-    for (const id of [tyc === null ? null : tycToSource.get(tyc), hip === null ? null : hipToSource.get(hip)]) if (id) onSource.set(id, place);
+/** A seeded place, and the HDs its record takes. */
+export interface FoundingSeed { readonly place: SeedPlace; readonly hds: readonly number[] }
+
+export function placesOf(seeds: Iterable<FoundingSeed>, { hdToTycs }: Pick<PrimaryIndex, 'hdToTycs'>, { i239HipHd, tycToSource, hipToSource, simbadBySourceId }: Pick<PrimaryTables, 'i239HipHd' | 'tycToSource' | 'hipToSource' | 'simbadBySourceId'>): Places {
+  const onSource = new Map<string, FoundingSeed>();
+  const ofTyc = new Map<string, FoundingSeed>();
+  const ofHip = new Map<number, FoundingSeed>();
+  for (const seed of seeds) {
+    const { tyc, hip } = seed.place;
+    if (tyc !== null) ofTyc.set(tyc, seed);
+    if (hip !== null) ofHip.set(hip, seed);
+    for (const id of [tyc === null ? null : tycToSource.get(tyc), hip === null ? null : hipToSource.get(hip)]) if (id) onSource.set(id, seed);
   }
   for (const [sourceId, { tyc, hip }] of simbadBySourceId) {
-    const place = (hip === null ? undefined : ofHip.get(hip)) ?? (tyc === null ? undefined : ofTyc.get(tyc));
-    if (place !== undefined && !onSource.has(sourceId)) onSource.set(sourceId, place);
+    const seed = (hip === null ? undefined : ofHip.get(hip)) ?? (tyc === null ? undefined : ofTyc.get(tyc));
+    if (seed !== undefined && !onSource.has(sourceId)) onSource.set(sourceId, seed);
   }
   return { tycs: new Set(ofTyc.keys()), hips: new Set(ofHip.keys()), hds: new Set([...hdToTycs.keys(), ...i239HipHd.values()]), onSource };
 }
 
-/** The place whose own binding is the source. */
-export function placeBinding(sourceId: string | null, { onSource }: Places, derive: RowDeriver): SeedPlace | null {
-  const place = sourceId === null ? undefined : onSource.get(sourceId);
-  return place !== undefined && derive(placeCells(place)).derived.sourceId === sourceId ? place : null;
+/** The seed whose own binding is the source. */
+export function seedBinding(sourceId: string | null, { onSource }: Places, derive: RowDeriver): FoundingSeed | null {
+  const seed = sourceId === null ? undefined : onSource.get(sourceId);
+  return seed !== undefined && derive(placeCells(seed.place)).derived.sourceId === sourceId ? seed : null;
 }
 
 const letterOf = (gl: string): string => normaliseGjKey(gl)!.slice(bareGjKey(normaliseGjKey(gl)!).length);
@@ -114,8 +117,8 @@ function judge(row: GlieseRow, gl: string, { holder, census, first, seededOn }: 
   if (hip !== null) return listedAs('star_on_record', `HIP ${hip}`);
   const tyc = objects.map((o) => o.tyc).find((t) => t !== null && places.tycs.has(t)) ?? null;
   if (tyc !== null) return listedAs('star_on_record', `TYC ${tyc}`);
-  const placed = placeBinding(derived.sourceId, places, ctx.derive);
-  if (placed !== null) return listedAs('star_on_record', placed.hip !== null ? `HIP ${placed.hip}` : `TYC ${placed.tyc}`);
+  const placed = seedBinding(derived.sourceId, places, ctx.derive)?.place;
+  if (placed !== undefined) return listedAs('star_on_record', placed.hip !== null ? `HIP ${placed.hip}` : `TYC ${placed.tyc}`);
   const disposition = ctx.dispositions.get(bindingReviewKey(glCells(gl)));
   const sources = [derived.sourceId, disposition?.keep_source_id].filter((id): id is string => Boolean(id));
   const taken = sources.flatMap((id) => seededOn.get(id) ?? [])[0];

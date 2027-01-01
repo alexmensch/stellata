@@ -7,8 +7,8 @@ import { normaliseGjKey } from '../../simbad/simbad-namespace-ladder-pure';
 import { bareGjKey, CNS5_SUN, cns5RowFor, type PrimaryIndex, type PrimaryTables } from '../../spine/primaries-audit-pure';
 import type { ComponentReason } from '../ledger-rows-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
-import { glNumbers, underPrintedPrefix, type SeedPlace } from './seed-records-pure';
-import { placeBinding, type Places, type V70aCohort } from './v70a-cohort-pure';
+import { glNumbers, underPrintedPrefix } from './seed-records-pure';
+import { seedBinding, type Places, type V70aCohort } from './v70a-cohort-pure';
 
 /** A CNS5 row that founds no record, why, and a designation of the record the reason names. */
 export interface CensusOnRecord { readonly row: Cns5Row; readonly of: string; readonly reason: Exclude<ComponentReason, 'every_hd'> }
@@ -19,7 +19,7 @@ export interface Cns5Census {
   readonly onRecord: readonly CensusOnRecord[];
 }
 
-export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, designationOf, derive }: {
+export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, derive }: {
   readonly tables: Pick<PrimaryTables, 'cns5' | 'gliese' | 'glAliases'>;
   readonly idx: Pick<PrimaryIndex, 'cns5ByOwnKey'>;
   /** Each GJ a place's record carries. */
@@ -28,8 +28,6 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
   readonly systemGls: readonly string[];
   readonly cohort: Pick<V70aCohort, 'gls' | 'onSource' | 'covered'>;
   readonly places: Places;
-  /** A designation of the record a place's star is on. */
-  readonly designationOf: (place: SeedPlace) => string;
   readonly derive: RowDeriver;
 }): Cns5Census {
   const systemsHeld = new Set(systemGls.filter((gl) => lookupGliese(tables.gliese, gl) !== null).map((gl) => bareGjKey(normaliseGjKey(gl)!)));
@@ -49,10 +47,10 @@ export function cns5Census({ tables, idx, placeGls, systemGls, cohort, places, d
     if (systemsHeld.has(bareGjKey(key)) || held.has(key) || ownRows.has(row)) continue;
     const { sourceId } = derive({ tyc: '', hip: '', gl }).derived;
     const sharing = sourceId === null ? undefined : onSource.get(sourceId);
-    const place = placeBinding(sourceId, places, derive);
+    const seed = seedBinding(sourceId, places, derive);
     if (seeded.has(key)) onRecord.push({ row, of: glDesignation(gl), reason: 'same_number' });
     else if (sharing !== undefined) onRecord.push({ row, of: glDesignation(sharing), reason: 'same_source' });
-    else if (place !== null) onRecord.push({ row, of: designationOf(place), reason: 'same_source' });
+    else if (seed !== null) onRecord.push({ row, of: seed.place.hip === null ? `hd:${seed.hds[0]}` : `hip:${seed.place.hip}`, reason: 'same_source' });
     else if (row.hip !== null && places.hips.has(row.hip)) onRecord.push({ row, of: `hip:${row.hip}`, reason: sourceId === null ? 'same_hip' : 'companion' });
     else {
       gls.push(gl);

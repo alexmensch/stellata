@@ -13,8 +13,8 @@ const row = (cns5: number, gj: string, gjComp: string | null = null, over: Parti
   ({ cns5, gj, gjComp, gaiaSourceId: null, hip: null, astrometry: null, ...over });
 
 const gliese = parseGlieseTsv(glieseTsv('Gl 65\tA\t12.0\t\t\t\t\t\t', 'Gl 86\tA\t6.0\t\t\t\t\t\t', 'Gl 537\tA\t9.0\t\t\t\t\t\t'), GLIESE);
-const PLACE = { tyc: '1-1-1', hip: 10 };
-const places: Places = { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set(), onSource: new Map([['S1', PLACE]]) };
+const SEED = { place: { tyc: '1-1-1', hip: 10 }, hds: [100] };
+const places: Places = { tycs: new Set(['1-1-1']), hips: new Set([10]), hds: new Set(), onSource: new Map([['S1', SEED]]) };
 /** Every row binds the source CNS5 prints for it, and the place binds S1. */
 const census = (cns5: Cns5Row[], over: Partial<Parameters<typeof cns5Census>[0]> = {}) => {
   const idx = indexCns5(cns5);
@@ -22,7 +22,7 @@ const census = (cns5: Cns5Row[], over: Partial<Parameters<typeof cns5Census>[0]>
   const derive = (({ tyc, gl }) => ({ derived: { sourceId: tyc === '' ? sourceOf.get(gl.replace(/^Gl /, 'GJ ')) ?? null : 'S1' } })) as RowDeriver;
   const r = cns5Census({
     tables: { cns5, gliese, glAliases: new Map([['157.1', ['9140']]]) }, idx, placeGls: [], systemGls: [], cohort: { gls: [], onSource: new Map(), covered: [] },
-    places, designationOf: () => 'hip:10', derive, ...over,
+    places, derive, ...over,
   });
   return { gls: r.gls, onRecord: r.onRecord.map(({ row: { cns5: id }, of, reason }) => [id, of, reason]) };
 };
@@ -49,6 +49,11 @@ describe('cns5Census', () => {
     expect(census([row(1, '30', null, { hip: 10 }), row(2, '31', null, { gaiaSourceId: 'S1' }), row(3, '32'), row(4, '32'), row(5, '33', 'B', { hip: 10, gaiaSourceId: 'S7' })])).toEqual({
       gls: ['GJ 32'], onRecord: [[1, 'hip:10', 'same_hip'], [2, 'hip:10', 'same_source'], [4, 'gl:GJ_32', 'same_number'], [5, 'hip:10', 'companion']],
     });
+  });
+
+  it('names a record with no HIP by the HD it ships', () => {
+    const onEntry = { ...places, onSource: new Map([['S1', { place: { tyc: '1-1-1', hip: null }, hds: [101] }]]) };
+    expect(census([row(1, '31', null, { gaiaSourceId: 'S1' })], { places: onEntry }).onRecord).toEqual([[1, 'hd:101', 'same_source']]);
   });
 
   it('seeds one star for two numbers on one source', () => {

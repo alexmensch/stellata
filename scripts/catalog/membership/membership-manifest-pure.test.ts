@@ -617,6 +617,15 @@ describe('buildMembership — one record a star', () => {
     expect(result.derived.sharedDesignations).toBe(0);
   });
 
+  it('seeds the CNS5 star on a component entry\'s source, since that entry is no record', () => {
+    const r = buildMembership(withTables({
+      ...tables, tycToSource: new Map([...tycToSource, ['2-6-1', '2626']]),
+      cns5: [...tables.cns5, { cns5: 9, gj: '10005', gjComp: null, gaiaSourceId: '2626', hip: null, astrometry: null }],
+    }));
+    expect(r.components.map((c) => c.tyc)).toContain('2-6-1');
+    expect(r.rows.find((x) => x.gl === 'GJ 10005')).toMatchObject({ gaiaSourceId: '2626', originKey: 'cns5:9' });
+  });
+
   it('gives an HD two entries bind under to the one whose source has a parallax (HD 86269)', () => {
     const pair = (publishesGaiaParallax: (sourceId: string) => boolean) => buildMembership({
       ...withTables({

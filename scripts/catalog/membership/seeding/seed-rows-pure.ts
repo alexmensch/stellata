@@ -107,11 +107,10 @@ export function seedRows(input: SeedInput): SeededRows {
     };
   });
   const placeGls = rows.flatMap(({ gl }) => gl?.gl ?? []);
-  const listed = placesOf(places, idx, tables);
-  const cohort = v70aCohort({ tables, idx, placeGls, places: listed, derive, dispositions: input.dispositions });
+  const founding = placesOf(seeds, idx, tables);
+  const cohort = v70aCohort({ tables, idx, placeGls, places: founding, derive, dispositions: input.dispositions });
   const census = cns5Census({
-    tables, idx, placeGls, systemGls: rows.flatMap(({ row, gl }) => (row.tyc === '' ? [] : gl?.gl ?? [])), cohort, places: listed, derive,
-    designationOf: ({ tyc, hip }) => (hip === null ? `hd:${idx.tycToHds.get(tyc!)![0].hd}` : `hip:${hip}`),
+    tables, idx, placeGls, systemGls: rows.flatMap(({ row, gl }) => (row.tyc === '' ? [] : gl?.gl ?? [])), cohort, places: founding, derive,
   });
   rows.push(
     ...cohort.gls.map(ofGl('v70a-cohort', 'v70a-cohort')), ...census.gls.map(ofGl('cns5-census', 'cns5')),
