@@ -12,6 +12,8 @@ Scripts that `.github/workflows/` runs.
 - `lfs-cache-action.test.ts` — `.github/actions/lfs-cache` falls back to an
   earlier cache when a table changes, and prunes what the commit does not
   list. LFS downloads are paid for, and a full one is about 1.9 GB.
+- `workflow-steps-fixture.ts` — a workflow's or composite action's steps
+  read as text, for the tests that pin them.
 - `toolchain-pins.test.ts` — `.python-version` and `.nvmrc` each name an
   exact patch release ([The data build cache](#the-data-build-cache)).
 
