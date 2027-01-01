@@ -18,7 +18,6 @@ const resolved = [...loaded.steps.values()];
 const builds = resolved.flatMap((r) => (isBuild(r.step) ? [{ step: r.step, resolved: r }] : []));
 const manuals = resolved.flatMap((r) => (isBuild(r.step) ? [] : [{ step: r.step, resolved: r }]));
 
-const HASHING_TIMEOUT_MS = 120_000;
 
 const jsonIn = (folder: string): string[] => (existsSync(folder)
   ? readdirSync(folder).filter((name) => name.endsWith('.json')).sort()
@@ -53,7 +52,7 @@ describe.skipIf(jsonIn(BUILD_STAMP_DIR).length === 0)('once any build step has r
     it(step.name, () => {
       expect(buildFreshness(step, r, tree).freshness, `${step.name} is stale against these files — rebuild with: ${rerunCommand(step.name)}`)
         .toEqual({ kind: 'fresh' });
-    }, HASHING_TIMEOUT_MS);
+    });
   }
 });
 
@@ -62,6 +61,6 @@ describe('every manual step\'s committed record matches the disk', () => {
     it.skipIf(onLfsStub(step))(step.name, () => {
       expect(manualFreshness(step, r.outputs, tree, null), `${step.name}'s record is stale against these files — re-run: ${rerunCommand(step.name)}`)
         .toEqual({ kind: 'fresh' });
-    }, HASHING_TIMEOUT_MS);
+    });
   }
 });

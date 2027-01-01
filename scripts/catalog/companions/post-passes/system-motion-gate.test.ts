@@ -26,7 +26,7 @@ describe.skipIf(skip)('system motion gate', () => {
   beforeAll(async () => {
     c = await readCatalogColumns(['x', 'y', 'z', 'vx', 'vy', 'vz']);
     map = CATALOG_ROW_INDEX_MAP.read();
-  }, 120000);
+  });
 
   const isStill = (i: number): boolean => c.vx[i] === 0 && c.vy[i] === 0 && c.vz[i] === 0;
 

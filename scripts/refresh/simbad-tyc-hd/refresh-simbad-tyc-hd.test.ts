@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { DATA_FILES } from '../../../src/catalog-format/pipeline-outputs/data-files';
 import { declareOutputs } from '../../util/emit-artifacts';
 import { REPO_ROOT, isLfsPointerFile } from '../../util/paths';
-import { REPLAY_TIMEOUT_MS, replayedTable } from '../simbad/simbad-test-fixtures';
+import { replayedTable } from '../simbad/simbad-test-fixtures';
 import { readTycRequest } from '../tycho2/tyc-request';
 import { tycHdPull } from './simbad-tyc-hd-pure';
 import { tycHdFake } from './simbad-tyc-hd-replay-pure';
@@ -20,5 +20,5 @@ describe.skipIf(INPUTS.some(isLfsPointerFile))('the committed simbad_tyc_hd.tsv'
     const request = readTycRequest();
     const replayed = await replayedTable((file) => tycHdPull(declareOutputs({ tycHd: file }), request), tycHdFake(committed, DATA_FILES.simbadTycHd));
     expect(replayed === committed).toBe(true);
-  }, REPLAY_TIMEOUT_MS);
+  });
 });
