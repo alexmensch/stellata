@@ -21,12 +21,15 @@ export function descendantsIn(listing: string, root: number): number[] {
   return found;
 }
 
-export function stopDescendants(root: number): void {
+/** Signals every one before throwing for those it could not. */
+export function stopDescendants(root: number, kill: (pid: number) => void = (pid) => process.kill(pid, 'SIGKILL')): void {
+  const failures: unknown[] = [];
   for (const pid of descendantsIn(execFileSync('ps', ['-axo', 'pid=,ppid='], { encoding: 'utf8' }), root)) {
     try {
-      process.kill(pid, 'SIGKILL');
+      kill(pid);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ESRCH') throw error;
+      if ((error as NodeJS.ErrnoException).code !== 'ESRCH') failures.push(error);
     }
   }
+  if (failures.length > 0) throw new AggregateError(failures, failures.map(String).join('; '));
 }

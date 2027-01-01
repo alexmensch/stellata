@@ -87,7 +87,11 @@ function failRun(period: QuietPeriod): OnStuck {
   return (running) => {
     // process.exit drops whatever an async write still holds.
     writeSync(2, `\n${stuckMessage(running, (period.tickMs * period.ticks) / 60_000)}\n`);
-    stopDescendants(process.pid);
+    try {
+      stopDescendants(process.pid);
+    } catch (error) {
+      writeSync(2, `Its workers may still be running: ${String(error)}\n`);
+    }
     process.exit(1);
   };
 }
