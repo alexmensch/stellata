@@ -519,24 +519,24 @@ membership.seed.hip.queued.no-entry-matches	membership	none	outcome	live	2026-12
 membership.seed.hip.queued.several-match	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and more than one entry's Gaia TYC cross-match names the HIP's source: the HIP seeds a record on no entry and is queued for review.
 membership.seed.hip.queued.unwitnessed	membership	none	outcome	live	2026-12-31		Tycho-2 gives the record's HIP to two or more entries, and the Gaia HIP cross-match names no source for the HIP, and HIP2's position falls on no entry or on more than one: the HIP seeds a record on no entry and is queued for review.
 membership.seed.hip.ruled	membership	none	outcome	live	2026-12-31		Tycho-2 names the record's HIP on no entry, and a committed cell disposition puts it on this one.
-membership.spine-diff.flam.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.flam.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.flam.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on flam: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.gl.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.gl.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.gl.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on gl: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hd.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hd.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hd.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hd: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hip.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hip.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hip.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hip: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.hr.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.hr.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.hr.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on hr: the record answers to another value than the inherited spine's row printed.
-membership.spine-diff.tyc.added	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record ships a value the inherited spine's row left empty.
-membership.spine-diff.tyc.removed	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record ships no value where the inherited spine's row printed one.
-membership.spine-diff.tyc.replaced	membership	none	outcome	live	2026-12-31		Compared once the records were decided, on tyc: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.flam.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.flam.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.flam.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on flam: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.gl.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.gl.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.gl.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on gl: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hd.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hd.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hd.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hd: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hip.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hip.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hip.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hip: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.hr.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.hr.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.hr.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on hr: the record answers to another value than the inherited spine's row printed.
+membership.spine-diff.tyc.added	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record ships a value the inherited spine's row left empty.
+membership.spine-diff.tyc.removed	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record ships no value where the inherited spine's row printed one.
+membership.spine-diff.tyc.replaced	membership	none	outcome	retired	2026-12-31	2027-01-01	Compared once the records were decided, on tyc: the record answers to another value than the inherited spine's row printed.
 membership.unattested.bayer	membership	none	outcome	retired	2026-11-12	2026-11-16	The record ships a Bayer designation no primary attests for it.
 membership.unattested.gl	membership	none	outcome	live	2026-11-12		The record ships a GJ designation no primary attests for it.
 membership.unattested.hip	membership	none	outcome	live	2026-11-12		The record ships a HIP no primary attests for it.

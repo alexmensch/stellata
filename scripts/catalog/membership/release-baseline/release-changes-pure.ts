@@ -1,0 +1,172 @@
+// What the manifest holds otherwise than the last release's, and the check that the written lists account for all of it. See README.md.
+
+import type { SameasEdge } from '../../../sid/sid-pure';
+import { RECORD_KEY_COLUMNS, type IdentityCells } from '../../lineage/identity/identity-pure';
+import {
+  manifestDesignations, manifestIdentity, MANIFEST_COLUMNS, MEMBERSHIP_MANIFEST, type ManifestColumn, type ManifestRecord,
+} from '../membership-manifest-tsv';
+import { pairRecords } from './record-pairing-pure';
+
+/** A manifest row's cells under the columns its own header names. */
+export type ManifestCells = Readonly<Record<string, string>>;
+
+export interface ManifestTable {
+  readonly columns: readonly string[];
+  readonly rows: Iterable<ManifestCells>;
+}
+
+export const RELEASE_CHANGES = ['added', 'dropped', 'cell', 'column-added', 'column-dropped'] as const;
+export type ReleaseChangeKind = (typeof RELEASE_CHANGES)[number];
+
+/** `cell` names the column a `cell` or `column-*` change is on; `was` and `now` are a `cell` change's values. A dropped record states the baseline's cells. */
+export interface ReleaseChange extends IdentityCells {
+  readonly change: ReleaseChangeKind;
+  readonly origin_key: string;
+  readonly cell: string;
+  readonly was: string;
+  readonly now: string;
+}
+
+/** One record's origin key, in the last release and now. */
+export interface Rekey {
+  readonly was: string;
+  readonly now: string;
+}
+
+export interface ReleaseDiff {
+  readonly changes: readonly ReleaseChange[];
+  readonly rekeys: readonly Rekey[];
+}
+
+const KEY = 'origin_key' satisfies ManifestColumn;
+const cellsOf: (record: ManifestRecord) => ManifestCells = MEMBERSHIP_MANIFEST.encode;
+
+export function designationsOf(cells: ManifestCells): string[] {
+  const fail = (message: string): never => { throw new Error(`${cells[KEY]}: ${message}`); };
+  return manifestDesignations(manifestIdentity((c) => cells[c] ?? fail(`no ${c} column`), fail));
+}
+
+const changeOf = (change: ReleaseChangeKind, cells: ManifestCells, cell = '', was = '', now = ''): ReleaseChange => ({
+  change, origin_key: cells[KEY] ?? '', ...Object.fromEntries(RECORD_KEY_COLUMNS.map((c) => [c, cells[c] ?? ''])) as unknown as IdentityCells, cell, was, now,
+});
+
+const without = (columns: readonly string[], others: readonly string[]): string[] => columns.filter((c) => !others.includes(c));
+
+/** The designations in `of`, with every one a stored edge chain joins to them. */
+function reachable(of: Iterable<string>, edges: readonly SameasEdge[]): Set<string> {
+  const out = new Set(of);
+  for (let size = -1; size !== out.size;) {
+    size = out.size;
+    for (const { a, b } of edges) if (out.has(a) || out.has(b)) out.add(a).add(b);
+  }
+  return out;
+}
+
+/** Holds neither side's cells beyond the records that differ: build:membership runs this near its heap cap. */
+export function releaseDiff(before: ManifestTable, after: readonly ManifestRecord[], storedEdges: readonly SameasEdge[]): ReleaseDiff {
+  const shared = before.columns.filter((c) => (MANIFEST_COLUMNS as readonly string[]).includes(c));
+  const byKey = new Map(after.map((record, i) => [record.originKey, i]));
+  const unchanged = new Set<number>();
+  const beforeRest: ManifestCells[] = [];
+  for (const cells of before.rows) {
+    const at = byKey.get(cells[KEY]);
+    const now = at === undefined ? undefined : cellsOf(after[at]);
+    if (at !== undefined && shared.every((c) => cells[c] === now![c])) unchanged.add(at);
+    else beforeRest.push(cells);
+  }
+  const changed = after.filter((_, i) => !unchanged.has(i));
+  const rest = changed.map(cellsOf);
+  const beforeSets = beforeRest.map(designationsOf);
+  const restSets = changed.map(manifestDesignations);
+  const near = reachable([...beforeSets, ...restSets].flat(), storedEdges);
+  // An unchanged record sharing a designation with a changed one makes it key neither, as in SID allocation.
+  const context = near.size === 0 ? [] : after.flatMap((record, i) => {
+    if (!unchanged.has(i)) return [];
+    const designations = manifestDesignations(record);
+    return designations.some((d) => near.has(d)) ? [designations] : [];
+  });
+  const { pairs, dropped, added } = pairRecords(beforeSets, [...restSets, ...context], storedEdges);
+  const changes: ReleaseChange[] = [
+    ...without(before.columns, MANIFEST_COLUMNS).map((c) => changeOf('column-dropped', {}, c)),
+    ...without(MANIFEST_COLUMNS, before.columns).map((c) => changeOf('column-added', {}, c)),
+    ...dropped.map((i) => changeOf('dropped', beforeRest[i])),
+    ...added.filter((i) => i < rest.length).map((i) => changeOf('added', rest[i])),
+  ];
+  const rekeys: Rekey[] = [];
+  for (const [b, a] of pairs) {
+    const was = beforeRest[b];
+    const now = rest[a];
+    if (now === undefined) {
+      changes.push(changeOf('dropped', was));
+      continue;
+    }
+    for (const c of shared) if (c !== KEY && was[c] !== now[c]) changes.push(changeOf('cell', now, c, was[c], now[c]));
+    if (was[KEY] !== now[KEY]) rekeys.push({ was: was[KEY], now: now[KEY] });
+  }
+  return { changes, rekeys };
+}
+
+const sourceOf = (key: string): string => key.slice(0, key.indexOf(':'));
+
+/** see README.md#the-summary */
+export type ReleaseDiffCounts = Readonly<Record<
+  | `release.${Exclude<ReleaseChangeKind, 'cell'>}`
+  | `release.cell.${Exclude<ManifestColumn, 'origin_key'>}`
+  | `release.rekeyed.${string}`,
+  number
+>>;
+
+export function releaseDiffCounts({ changes, rekeys }: ReleaseDiff): ReleaseDiffCounts {
+  const counts: Record<string, number> = {};
+  for (const kind of RELEASE_CHANGES) if (kind !== 'cell') counts[`release.${kind}`] = 0;
+  for (const c of MANIFEST_COLUMNS) if (c !== KEY) counts[`release.cell.${c}`] = 0;
+  for (const { change, cell } of changes) counts[change === 'cell' ? `release.cell.${cell}` : `release.${change}`]++;
+  const rekeyed = rekeys.map(({ was, now }) => `release.rekeyed.${sourceOf(was)}.${sourceOf(now)}`).sort();
+  for (const name of rekeyed) counts[name] = (counts[name] ?? 0) + 1;
+  return counts as ReleaseDiffCounts;
+}
+
+/** Every way `diff` fails to turn `before` into `after`, cell for cell; empty when it accounts for all of it. */
+export function unaccounted(before: ManifestTable, after: readonly ManifestRecord[], diff: ReleaseDiff): string[] {
+  const problems: string[] = [];
+  const of = (kind: ReleaseChangeKind) => diff.changes.filter((c) => c.change === kind);
+  const keys = (kind: ReleaseChangeKind) => new Set(of(kind).map((c) => c.origin_key));
+  const columns = (kind: ReleaseChangeKind) => of(kind).map((c) => c.cell).sort().join();
+  if (columns('column-added') !== without(MANIFEST_COLUMNS, before.columns).sort().join()) problems.push('column-added rows do not name the columns the release lacks');
+  if (columns('column-dropped') !== without(before.columns, MANIFEST_COLUMNS).sort().join()) problems.push('column-dropped rows do not name the columns the manifest lacks');
+
+  const baseline = new Map<string, ManifestCells>();
+  for (const cells of before.rows) baseline.set(cells[KEY], cells);
+  const added = keys('added');
+  const wasKey = new Map(diff.rekeys.map((r) => [r.now, r.was]));
+  const edits = new Map<string, ReleaseChange>(of('cell').map((c) => [`${c.origin_key}\t${c.cell}`, c]));
+  const shared = before.columns.filter((c) => c !== KEY && (MANIFEST_COLUMNS as readonly string[]).includes(c));
+  for (const record of after) {
+    const now = cellsOf(record);
+    const key = record.originKey;
+    if (added.delete(key)) continue;
+    const from = wasKey.get(key) ?? key;
+    wasKey.delete(key);
+    const was = baseline.get(from);
+    if (was === undefined) {
+      problems.push(`${key}: no release record, and not listed as added`);
+      continue;
+    }
+    baseline.delete(from);
+    for (const c of shared) {
+      const edit = edits.get(`${key}\t${c}`);
+      edits.delete(`${key}\t${c}`);
+      if (was[c] === now[c] ? edit !== undefined : edit?.was !== was[c] || edit.now !== now[c]) {
+        problems.push(`${key}: ${c} "${was[c]}" -> "${now[c]}", listed as ${edit === undefined ? 'unchanged' : `"${edit.was}" -> "${edit.now}"`}`);
+      }
+    }
+  }
+  for (const key of keys('dropped')) if (!baseline.delete(key)) problems.push(`${key}: listed as dropped, and the manifest holds it or the release never did`);
+  return [
+    ...problems,
+    ...[...baseline.keys()].map((key) => `${key}: a release record the manifest lacks, not listed as dropped`),
+    ...[...added].map((key) => `${key}: listed as added, and no manifest record`),
+    ...[...wasKey.keys()].map((key) => `${key}: listed as re-keyed, and no manifest record`),
+    ...[...edits.keys()].map((key) => `${key.replace('\t', ' ')}: listed as changed, and no manifest record`),
+  ];
+}

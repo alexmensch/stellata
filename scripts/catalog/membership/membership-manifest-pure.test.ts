@@ -7,7 +7,7 @@ import {
   type OverlayEntry,
 } from '../classic-ids/classic-id-overlay-pure';
 import { parseGlieseTsv } from '../gliese-parse-pure';
-import { SPINE_COLUMNS, spineDesignations, type SpineRow } from '../spine/inherited-spine-pure';
+import { SPINE_COLUMNS, type SpineRow } from '../spine/inherited-spine-pure';
 import type { PrimaryTables } from '../spine/primaries-audit-pure';
 import { printedVLookups } from '../photometry/v-magnitude-pure';
 import { bindingEvidence } from './binding/binding-gate-pure';
@@ -16,7 +16,6 @@ import { tycho2Row } from '../tycho2-fixture';
 import { GLIESE } from '../gliese-source';
 import { glieseTsv } from '../gliese-fixture';
 import { decideMembership, membershipRecords, type MembershipInput, type MembershipResult } from './membership-manifest-pure';
-import { matchSpineToManifest, withSpineDiffs } from './spine-match-pure';
 import {
   parseBindingDispositionsTsv,
   type BindingDispositionRow,
@@ -26,17 +25,13 @@ import {
   ADDITION_REASONS, BINDING_CLASSES, COMPONENT_REASON_PREFIX, LEDGER_COLUMNS,
 } from './ledger-rows-pure';
 import { BINDING_REVIEW } from './binding-review-tsv';
-import { bindingReviewKey, type MergeDivergenceRow } from './ledger-rows-pure';
-import { MERGE_DIVERGENCE } from './merge-divergence-tsv';
+import { bindingReviewKey } from './ledger-rows-pure';
 import type { CellDisposition, UnlinkedDisposition } from './merge-derivation/cell-dispositions-pure';
 import { PAIR_REVIEW } from './pair-review-tsv';
 import {
   isSolRecord,
   MEMBERSHIP_MANIFEST,
   manifestDesignations,
-  manifestRecord,
-  type ManifestColumn,
-  type ManifestRecord,
 } from './membership-manifest-tsv';
 import { diffLineage, stageDiffText } from '../lineage/lineage-diff-pure';
 import {
@@ -83,11 +78,6 @@ function spineRow(cells: Partial<SpineRow>): SpineRow {
   const out = {} as SpineRow;
   for (const c of SPINE_COLUMNS) out[c] = cells[c] ?? '';
   return out;
-}
-
-function manifestRow(cells: Partial<Record<ManifestColumn, string>>): ManifestRecord {
-  const defaults: Partial<Record<ManifestColumn, string>> = { binding: 'none', term: 'primaries', origin_key: 'i259:1-1-1' };
-  return manifestRecord((c) => cells[c] ?? defaults[c] ?? '', (m) => { throw new Error(m); });
 }
 
 function tycho2(vtMag: number, hip: number | null = null): Tycho2Row {
@@ -905,15 +895,6 @@ describe('codecs', () => {
       .toThrow(new RegExp(`${ADDITIONS_LEDGER.file}:2:`));
   });
 
-  it('ledgers every label a record ships otherwise than the spine printed it, and round-trips the ledger', () => {
-    const at = result.mergeDivergence.filter((r) => r.tyc === '1-1-1').map(({ cell, change, spine: was, ships }) => [cell, change, was, ships]);
-    expect(at).toEqual([['hr', 'added', '', '1'], ['flam', 'added', '', '1']]);
-    expect(result.mergeDivergence.filter((r) => r.hip === 70).map((r) => [r.cell, r.change, r.spine, r.ships]))
-      .toEqual([['hd', 'removed', '70000', ''], ['flam', 'removed', '5', '']]);
-    const text = MERGE_DIVERGENCE.serialize(result.mergeDivergence);
-    expect(MERGE_DIVERGENCE.serialize(MERGE_DIVERGENCE.parse(text))).toBe(text);
-  });
-
   it('parses dispositions under the closed enums, refusing an unstated basis or evidence', () => {
     const header = 'tyc\thip\thd\tgl\tderived_source_id\tkeep_source_id\tbasis\tevidence\n';
     const row = (rest: string): string => `${header}9-8-1\t\t40\t\t\t${rest}\n`;
@@ -931,68 +912,6 @@ describe('codecs', () => {
     const again = buildMembership(input);
     expect(MEMBERSHIP_MANIFEST.serialize(again.rows)).toBe(MEMBERSHIP_MANIFEST.serialize(result.rows));
     expect(ADDITIONS_LEDGER.serialize(again.ledger)).toBe(ADDITIONS_LEDGER.serialize(result.ledger));
-  });
-});
-
-describe('matchSpineToManifest', () => {
-  // Rows 2 and 7 are a mutual HD swap: the merge moved HD 6 off the HIP 12
-  // record onto its sibling and HD 7 the other way, as the overlay does for
-  // resolved pairs whose components AT-HYG had crossed.
-  const manifest = [
-    manifestRow({ term: 'sol' }),
-    manifestRow({ hip: '10', hd: '100001', gaia_source_id: '111' }),
-    manifestRow({ hip: '12', hd: '7', gaia_source_id: '222' }),
-    manifestRow({ gl: 'GJ 9140', gaia_source_id: '333' }),
-    manifestRow({ hd: '50', gaia_source_id: '444' }),
-    manifestRow({ hd: '50', gaia_source_id: '555' }),
-    manifestRow({ hd: '70' }),
-    manifestRow({ hip: '13', hd: '6', gaia_source_id: '777' }),
-  ];
-  const designations = [
-    spineRow({ proper: 'Sol' }),
-    spineRow({ hip: '10', hd: '100001', gaia_source_id: '111' }),
-    spineRow({ hip: '12', hd: '6', gaia_source_id: '222' }),
-    spineRow({ gl: 'Gl 157.1', gaia_source_id: '333' }),
-    spineRow({ hd: '50' }),
-    spineRow({ hd: '999' }),
-    spineRow({ hip: '13', hd: '7', gaia_source_id: '777' }),
-  ].map(spineDesignations);
-  const match = matchSpineToManifest(designations, manifest, [
-    { a: 'gl:Gl_157.1', b: 'gl:GJ_9140' },
-  ]);
-
-  it('keys each spine row on its canonical designation, through a bridge where one is stored', () => {
-    expect(match.manifestIndex.slice(0, 4)).toEqual([0, 1, 2, 3]);
-  });
-
-  it('resolves both sides of a mutual swap to their own rows', () => {
-    expect(match.manifestIndex[6]).toBe(7);
-  });
-
-  it('drops a designation two manifest rows carry, so it keys through nothing', () => {
-    expect(match.unmatched).toEqual([4, 5]);
-    expect(match.multiple).toEqual([]);
-  });
-
-  it('reports the manifest rows no spine row reaches', () => {
-    expect(match.unreached).toEqual([4, 5, 6]);
-  });
-});
-
-describe('withSpineDiffs', () => {
-  const rows = [spineRow({ hip: '77', hd: '60' }), spineRow({ hd: '61' })];
-  const diff = (cells: Partial<MergeDivergenceRow>): MergeDivergenceRow =>
-    ({ tyc: null, hip: null, hd: null, gl: null, gaiaSourceId: null, cell: 'hip', change: 'removed', spine: '77', ships: '', ...cells });
-
-  it('puts what each record ships in place of what the spine printed', () => {
-    const lines = [0, 1];
-    expect(withSpineDiffs(rows, [diff({}), diff({ change: 'added', spine: '', ships: '77' })], () => lines.shift()!))
-      .toEqual([spineRow({ hd: '60' }), spineRow({ hip: '77', hd: '61' })]);
-  });
-
-  it('refuses a ledger row stating another value than the spine prints, or no line of it', () => {
-    expect(() => withSpineDiffs(rows, [diff({ spine: '78' })], () => 0)).toThrow(/line 0 prints hip "77", not "78"/);
-    expect(() => withSpineDiffs(rows, [diff({})], () => 9)).toThrow(/line 9/);
   });
 });
 
@@ -1176,8 +1095,6 @@ describe('buildMembership — the pair rule', () => {
     expect(hip90(disposed)).toMatchObject({ tyc: '5-5-2', hd: 501, term: 'primaries' });
     expect(disposed.rows.find((row) => row.tyc === '5-5-1')).toMatchObject({ hip: null, hd: 500 });
     expect(disposed.pairReview).toEqual([]);
-    expect(disposed.mergeDivergence.filter((r) => r.cell === 'hip').map((r) => [r.tyc, r.change, r.spine]))
-      .toEqual([['5-5-1', 'removed', '90']]);
   });
 
   describe('a HIP SIMBAD letters as the other star', () => {
