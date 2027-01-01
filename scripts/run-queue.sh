@@ -19,10 +19,6 @@ queue_add() {
   printf '%s\n' "$content" > "$path" && echo "$path"
 }
 
-queue_register() {
-  queue_locked "$1" queue_add "$1" "$2"
-}
-
 queue_live() {
   local name=${1##*/}
   grep -q "$2" <<< "$(ps -o command= -p "${name##*.}" 2>/dev/null)"
