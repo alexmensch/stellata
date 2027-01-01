@@ -206,7 +206,7 @@ describe('formatStarHover', () => {
       varType: new Uint8Array([VAR_TYPE_ECLIPSING, 0, 0]),
       periodDays: new Float32Array([2.867, 0, 0]),
       amplitudeMag: new Float32Array([1.3, 0, 0]),
-      binaries: { status: 'ready', value: makeBinaries([makeRelation({ flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES })]) },
+      binaries: { status: 'ready', value: makeBinaries([makeRelation({ flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES.primary })]) },
     });
     expect(formatStarHover(0, D_CAM, ctx).lines.find((l) => l.startsWith('Eclipsing binary'))).toMatch(/ · with Mira$/);
   });

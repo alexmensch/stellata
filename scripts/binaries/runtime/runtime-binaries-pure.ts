@@ -4,7 +4,7 @@ import {
   FLAG_ECLIPSES, FLAG_HAS_INCLINATION, FLAG_HAS_ORBIT, FLAG_IS_INNER_OF_HIERARCHY, NO_PARENT, encodeBinaries,
   hasRenderableOrbit, type BinaryRecord,
 } from '../../../src/catalog-format/binaries/binaries-format';
-import type { CatalogPairEnds, PairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
+import type { CatalogPairEnds, EclipsingPairs, PairEnds } from '../../catalog/companions/record-index/pair-ends-pure';
 import { distinctEnds } from '../../catalog/companions/record-index/pair-resolution-pure';
 import { compoundContains, relatedHier } from '../component-tokens-pure';
 import {
@@ -59,7 +59,7 @@ export function planRecords(
   parents: readonly number[],
   walkOrder: readonly number[],
   ends: readonly PairEnds[],
-  eclipsing: ReadonlySet<string>,
+  eclipsing: EclipsingPairs,
 ): { records: BinaryRecord[]; fates: PairFate[]; counts: RuntimeBinariesCounts } {
   assertVisitsEachOnce(walkOrder, pairs.length);
   const addresses = ends.map(addressed);
@@ -98,7 +98,8 @@ export function planRecords(
     if (hasOrbit) { flags |= FLAG_HAS_ORBIT; counts.pairs_with_orbit++; }
     if (hasInclination) { flags |= FLAG_HAS_INCLINATION; counts.pairs_with_inclination++; }
     if (parentRelation !== NO_PARENT) { flags |= FLAG_IS_INNER_OF_HIERARCHY; counts.pairs_inner_of_hierarchy++; }
-    if (eclipsing.has(p.systemId)) { flags |= FLAG_ECLIPSES; counts.pairs_eclipsing++; }
+    const eclipsed = eclipsing.get(p.systemId);
+    if (eclipsed !== undefined) { for (const end of eclipsed) flags |= FLAG_ECLIPSES[end]; counts.pairs_eclipsing++; }
     inputToOutput.set(i, records.length);
     records.push({ primaryIdx, secondaryIdx, flags, parentRelation, ...p.elements });
   }

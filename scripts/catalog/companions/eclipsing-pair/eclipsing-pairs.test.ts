@@ -11,7 +11,7 @@ import type { PairEnds } from '../record-index/pair-ends-pure';
 import type { ResolvedPair } from '../record-index/pair-resolution-pure';
 import { GAIA_NSS } from '../../sources/gaia-nss-source';
 import type { DrawnOrbit, EclipseVerdict } from './eclipsing-pair-pure';
-import { drawnOrbits, eclipsingCounts, eclipsingStars, listedPairs } from './eclipsing-pairs';
+import { drawnOrbits, eclipsingCounts, eclipsingPairs, eclipsingStars, listedPairs } from './eclipsing-pairs';
 
 const NSS_HEADER = [
   'source_id', 'nss_solution_type', 'period', 't_periastron', 'eccentricity',
@@ -70,6 +70,16 @@ describe('eclipsingStars', () => {
       star(VAR_TYPE_ECLIPSING, 2.867, 1.27), star(VAR_TYPE_ELLIPSOIDAL, 4, 0.1),
       star(VAR_TYPE_ECLIPSING, 0, 1), star(VAR_TYPE_ECLIPSING, 3, 0),
     ])).toEqual([{ record: 0, periodDays: 2.867 }]);
+  });
+});
+
+describe('eclipsingPairs', () => {
+  it('names each pair once, with every end a verdict was for', () => {
+    const o = (systemId: string, ends: [number, number]) => ({ systemId, ends }) as unknown as DrawnOrbit;
+    const both = o('AB', [1, 2]);
+    const v = (record: number, orbit: DrawnOrbit | null): EclipseVerdict => ({ record, settledBy: 'msc', orbit, byPeriod: orbit });
+    expect(eclipsingPairs([v(1, both), v(2, both), v(4, o('CD', [3, 4])), v(5, null)]))
+      .toEqual(new Map([['AB', new Set(['primary', 'secondary'])], ['CD', new Set(['secondary'])]]));
   });
 });
 

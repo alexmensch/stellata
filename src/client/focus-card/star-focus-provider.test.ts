@@ -142,7 +142,7 @@ describe('createStarFocusProvider', () => {
       const provider = createStarFocusProvider(config);
       return { value: rowValue(provider.format(0).rows, 'Eclipsing binary'), companion: provider.format(1).name };
     };
-    const { value, companion } = eclipsingRow(FLAG_ECLIPSES);
+    const { value, companion } = eclipsingRow(FLAG_ECLIPSES.primary);
     expect(value).toMatch(new RegExp(` · with ${companion}$`));
     expect(eclipsingRow(0).value).not.toContain('with');
   });

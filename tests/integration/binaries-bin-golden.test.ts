@@ -27,8 +27,8 @@ const FIXTURE_ROW_INDEX_MAP = join(HERE, 'fixture-row-index-map.json');
 const GOLDEN = join(HERE, 'binaries.golden.bin');
 const UPDATE_ENV_VAR = 'UPDATE_BINARIES_GOLDEN';
 const UPDATE_COMMAND = `${UPDATE_ENV_VAR}=1 pnpm vitest run tests/integration/binaries-bin-golden.test.ts`;
-/** Algol's Aa2. */
-const ECLIPSING = new Set(['03082+4057-Aa1,2']);
+/** Algol, by its Aa2. */
+const ECLIPSING = new Map([['03082+4057-Aa1,2', new Set(['primary' as const])]]);
 const EXPECTED_COUNTS = {
   pairs_total: 91,
   pairs_with_orbit: 24,

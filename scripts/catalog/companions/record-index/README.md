@@ -33,7 +33,8 @@ scripts/catalog/companions/record-index/
   pair-ends-pure.ts (+ test) PairEnds, and catalog-pair-ends.json's
                              serializer and parse, which throws on a
                              missing section or sha1, a malformed cell or
-                             an eclipsing pair it does not list.
+                             an eclipsing pair it does not list or that
+                             names no end.
   catalog-pair-ends-source.ts
                              CATALOG_PAIR_ENDS, that file declared.
   pair-ends-gate.test.ts     The built file: no companion end reached
@@ -80,8 +81,8 @@ build consumed, taken from the runner's handed input map:
 - `build/catalog-pair-ends.json`, each pair's `rendered` ends keyed by
   system_id (`[primary, secondary]`, `null` where an end addresses no
   record; `pair-ends-pure.ts`, declared as `CATALOG_PAIR_ENDS` in
-  `catalog-pair-ends-source.ts`), and `eclipsing`, the system_ids of the
-  pairs that eclipse a GCVS star ([Which companion eclipses](../eclipsing-pair/README.md)). `build:binaries-runtime` reads this file
+  `catalog-pair-ends-source.ts`), and `eclipsing`, the pairs that
+  eclipse a GCVS star and which ends are that star ([Which companion eclipses](../eclipsing-pair/README.md)). `build:binaries-runtime` reads this file
   alone and resolves nothing.
 
 Record indices are only true for that copy of `multiples.tsv`, so

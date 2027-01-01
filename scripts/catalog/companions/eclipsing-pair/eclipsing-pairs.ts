@@ -1,13 +1,14 @@
 // The sorted records' eclipse verdicts, off the resolved pairs, the MSC and Gaia's orbits. See README.md.
 
-import { hasRenderableOrbit } from '../../../../src/catalog-format/binaries/binaries-format';
+import { hasRenderableOrbit, type PairEnd } from '../../../../src/catalog-format/binaries/binaries-format';
 import { VAR_TYPE_ECLIPSING, hasMeasuredVariability } from '../../../../src/catalog-format/record/catalog-pure';
 import { NSS_SOLUTION_TYPES, parseNssOrbits } from '../../../binaries/load/gaia-pure';
 import type { MscSystemRow } from '../../../binaries/load/msc-pure';
 import type { MultiplesRecordFields } from '../../../binaries/multiples-record-pure';
-import { pushTo } from '../../../util/map-buckets-pure';
+import { addTo, pushTo } from '../../../util/map-buckets-pure';
 import type { RowKeyed } from '../../../util/sources/row-ref-pure';
 import type { ColumnTable } from '../../../util/tsv/table-pure';
+import type { EclipsingPairs } from '../record-index/pair-ends-pure';
 import { distinctEnds, type ResolvedPair } from '../record-index/pair-resolution-pure';
 import {
   eclipseVerdicts, type DrawnOrbit, type EclipseVerdict, type EclipsingStar, type ListedPair,
@@ -93,12 +94,21 @@ export function eclipsingCounts(verdicts: readonly EclipseVerdict[]): EclipsingC
   };
 }
 
+/** Each named orbit's pair, and which of its ends the verdict was for. */
+export function eclipsingPairs(verdicts: readonly EclipseVerdict[]): EclipsingPairs {
+  const out = new Map<string, Set<PairEnd>>();
+  for (const { record, orbit } of verdicts) {
+    if (orbit !== null) addTo(out, orbit.systemId, record === orbit.ends[0] ? 'primary' : 'secondary');
+  }
+  return out;
+}
+
 export function decideEclipsingPairs(
   stars: readonly EclipsingStar[], orbits: readonly DrawnOrbit[], listed: ReadonlyMap<string, readonly ListedPair[]>,
-): { systemIds: ReadonlySet<string>; verdicts: readonly EclipseVerdict[]; counts: EclipsingCounts } {
+): { pairs: EclipsingPairs; verdicts: readonly EclipseVerdict[]; counts: EclipsingCounts } {
   const verdicts = eclipseVerdicts(stars, orbits, (wdsId) => listed.get(wdsId) ?? []);
   return {
-    systemIds: new Set(verdicts.flatMap((v) => v.orbit?.systemId ?? [])),
+    pairs: eclipsingPairs(verdicts),
     verdicts,
     counts: eclipsingCounts(verdicts),
   };

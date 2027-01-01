@@ -14,7 +14,7 @@ const MAP = { byGaia: { 1: 100, 2: 320 }, byHip: {}, bySynth: {} };
 
 function lines(pairs: MultiplesPair[]) {
   const { fates } = planRecords(
-    pairs, pairs.map(() => NO_PARENT), pairs.map((_, i) => i), resolvePairs(pairs, MAP).map((r) => r.rendered), new Set(),
+    pairs, pairs.map(() => NO_PARENT), pairs.map((_, i) => i), resolvePairs(pairs, MAP).map((r) => r.rendered), new Map(),
   );
   return runtimePairsLineageLines(pairs, fates);
 }

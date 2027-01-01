@@ -85,7 +85,8 @@ star-companion-format.ts  Binary-role card lines, read from
                           UNKNOWN_BRIGHTNESS_SUFFIX, "(unknown
                           brightness)"), and the hover-composed
                           companionLines. eclipsingCompanionName is the
-                          other end of the star's FLAG_ECLIPSES pair,
+                          other end of the pair FLAG_ECLIPSES marks
+                          for the star,
                           decided by the build
                           (/scripts/catalog/companions/eclipsing-pair/),
                           never by comparing periods here.

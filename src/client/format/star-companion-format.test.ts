@@ -260,12 +260,15 @@ describe('system membership', () => {
 
 describe('eclipsingCompanionName', () => {
   const outer = makeRelation({ secondaryIdx: 1, flags: FLAG_HAS_ORBIT });
-  const inner = makeRelation({ secondaryIdx: 2, flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES });
+  const inner = makeRelation({ secondaryIdx: 2, flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES.primary });
 
-  it('names the other end of the flagged pair, from either end', () => {
+  it('names the other end of the pair flagged for the star, and none for that other end', () => {
     const ctx = ctxOf([outer, inner]);
     expect(eclipsingCompanionName(0, ctx)).toBe('Sirius C');
-    expect(eclipsingCompanionName(2, ctx)).toBe('Sirius A');
+    expect(eclipsingCompanionName(2, ctx)).toBeNull();
+    const forSecondary = ctxOf([outer, { ...inner, flags: FLAG_HAS_ORBIT | FLAG_ECLIPSES.secondary }]);
+    expect(eclipsingCompanionName(2, forSecondary)).toBe('Sirius A');
+    expect(eclipsingCompanionName(0, forSecondary)).toBeNull();
   });
 
   it('is null where no pair of the star is flagged', () => {

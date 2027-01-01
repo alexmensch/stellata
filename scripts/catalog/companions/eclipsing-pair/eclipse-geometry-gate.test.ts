@@ -30,9 +30,9 @@ describe.skipIf(skip)('eclipsing pairs of the built file', () => {
     const { pairs, eclipsing } = CATALOG_PAIR_ENDS.read();
     const bytes = readFileSync(BINARIES);
     const relations = decodeBinaries(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
-    const flagged = new Map(relations.filter((r) => (r.flags & FLAG_ECLIPSES) !== 0).map((r) => [`${r.primaryIdx},${r.secondaryIdx}`, r]));
+    const flagged = new Map(relations.filter((r) => (r.flags & (FLAG_ECLIPSES.primary | FLAG_ECLIPSES.secondary)) !== 0).map((r) => [`${r.primaryIdx},${r.secondaryIdx}`, r]));
     expect(flagged.size).toBe(eclipsing.size);
-    const found = [...eclipsing].flatMap((systemId) => {
+    const found = [...eclipsing.keys()].flatMap((systemId) => {
       const { primary, secondary } = pairs.get(systemId)!;
       const params = keplerRelationParams(flagged.get(`${primary},${secondary}`)!)!;
       if (params.tier === 2) return [];

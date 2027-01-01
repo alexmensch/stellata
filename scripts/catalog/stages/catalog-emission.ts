@@ -25,7 +25,7 @@ import { boundaryArtifactSummary, renderBoundaryArtifact } from '../boundaries/b
 import { BUILD_CATALOG_COUNTS } from '../build-catalog-expected-json';
 import { CATALOG_COUNT_STAGES, type CatalogCountStage } from '../build-counts';
 import { CATALOG_CHUNK_DIR, CATALOG_OUTPUTS } from '../catalog-outputs';
-import { serializeCatalogPairEnds } from '../companions/record-index/pair-ends-pure';
+import { serializeCatalogPairEnds, type EclipsingPairs } from '../companions/record-index/pair-ends-pure';
 import { OWN_DISTANCE_ERRORS, ownDistanceErrorRows } from '../distance/parallax/own-distance-errors-tsv';
 import type { MultiplesTsvRow } from '../companions/multiples-row';
 import type { ResolvedPair } from '../companions/record-index/pair-resolution-pure';
@@ -171,7 +171,7 @@ interface CatalogEmissionInputs extends Pick<PreAllocation, 'sortedKey'> {
   readonly componentDesignations: ReadonlyMap<number, ComponentDesignation>;
   readonly rowIndexMap: CatalogRowIndexMap;
   readonly resolvedPairs: readonly ResolvedPair[];
-  readonly eclipsingPairs: ReadonlySet<string>;
+  readonly eclipsingPairs: EclipsingPairs;
   readonly systemMembership: string;
   readonly coherenceMoves: CoherenceMoves;
   readonly ownDistanceErrors: string;

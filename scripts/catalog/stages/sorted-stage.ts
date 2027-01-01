@@ -90,7 +90,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
     drawnOrbits(resolvedPairs, inputs.multiplesRows, { table: GAIA_NSS.read(), from: GAIA_NSS }),
     listedPairs(MSC_SYSTEMS.read()),
   );
-  console.log(`  eclipsing companions: ${eclipsing.systemIds.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
+  console.log(`  eclipsing companions: ${eclipsing.pairs.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);
   for (const v of periodDisagreements(eclipsing.verdicts)) {
     console.log(`    ${overlapLabel(records[v.record], v.record)}: ${v.settledBy} names ${v.orbit?.systemId ?? 'none'}, the period ${v.byPeriod?.systemId ?? 'none'}`);
   }
@@ -125,7 +125,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   return {
     records, figureLines, gcvsCounts, componentDesignations, rowIndexMap, resolvedPairs, overlapEmission, multiplicity,
-    eclipsingPairs: eclipsing.systemIds,
+    eclipsingPairs: eclipsing.pairs,
     binaryPrimaries: binaryPrimaryIndices,
     multiplicityStatus: statuses.status,
     systemMembership: serializeSystemMembership(systems.membership),
