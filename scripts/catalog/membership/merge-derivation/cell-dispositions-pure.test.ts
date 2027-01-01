@@ -27,8 +27,8 @@ import { CELL_DISPOSITIONS } from './cell-dispositions-source';
 const CNS5_POSITION_ARCSEC = 2;
 
 const FROM = { file: 'cell-dispositions.tsv', hint: 'h' };
-const HEADER = 'tyc\tdivergence\tcell\tfrom\tships\tderived\tbasis\tleaves\tonto\tauthority\tprinted\tevidence\n';
-const parse = (...rows: string[]) => parseCellDispositionsTsv(HEADER + rows.map((r) => `${r}\n`).join(''), FROM);
+const HEADER = 'tyc\tdivergence\tcell\tfrom\tships\tderived\tbasis\tleaves\tonto\tauthority\tprinted\tfault\tevidence\n';
+const parse = (...rows: string[]) => parseCellDispositionsTsv(HEADER + rows.map((r) => `${r.replace(/\t([^\t]*)$/, '\tours\t$1')}\n`).join(''), FROM);
 const ROW = '1-1-1\tdiffers\thd\ttyc\t10\t11|12\tundecided\t\t\t\t\tequal V';
 const DERIVED = '1-1-1\tderived_only\thd\t\t\t11\tissuer_record\t1-1-2\t\thd_magnitude\t8.4\tbrighter';
 const UNLINKED = '1-1-1\tunlinked\tgl\t\tGJ 5\t\tother_star\t\t2-2-2\t\t\tmotion';

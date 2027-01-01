@@ -5,7 +5,7 @@ import type { Declared } from '../../../util/sources/source';
 import { readTable, type TableRow } from '../../../util/tsv/table-pure';
 import { evidenceOf } from '../../../util/tsv/cell-corrections-pure';
 
-export const CELL_DISPOSITION_COLUMNS = ['tyc', 'divergence', 'cell', 'from', 'ships', 'derived', 'basis', 'leaves', 'onto', 'authority', 'printed', 'evidence'] as const;
+export const CELL_DISPOSITION_COLUMNS = ['tyc', 'divergence', 'cell', 'from', 'ships', 'derived', 'basis', 'leaves', 'onto', 'authority', 'printed', 'fault', 'evidence'] as const;
 const DISPOSED_DIVERGENCES = ['differs', 'derived_only', 'unlinked'] as const;
 /** The cells a differs or derived-only disposition can settle. */
 export const DISPOSED_CELLS = ['hd'] as const;

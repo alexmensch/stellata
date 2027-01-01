@@ -70,11 +70,11 @@
 # (local-group.ts → computeVisibleLabels) — no per-object threshold
 # column. The MW-inside guard is the only exception, and it applies
 # globally rather than per-object.
-name	a_pc	b_pc	c_pc	orient	source	ra_deg	dec_deg	distance_kpc	m_v	profile	n_sersic	r_d_pc	bulge_to_total	bulge_re_pc	bulge_n	source_profile	color
-LMC	4500	4500	1000	disc:i=32,pa=135	van der Marel 2014 (/data/papers/index.md#vandermarel2014)					disc		1500				van der Marel 2001 (/data/papers/index.md#vandermarel2001b)
-SMC	3730	4960	6000	los	Subramanian 2012 (/data/papers/index.md#subramanian2012)
-Sagittarius	2616	942	1000	pa:102	Ibata 1997 (/data/papers/index.md#ibata1997)
-M 32	1600	1200	1200	pa:159	McConnachie 2012 (/data/papers/index.md#mcconnachie2012)						1.5					Graham 2002 (/data/papers/index.md#graham2002)
-NGC 205	2700	1500	1500	pa:170	McConnachie 2012 (/data/papers/index.md#mcconnachie2012)
-M31	15000	15000	500	disc:i=77,pa=37	McConnachie 2018 (/data/papers/index.md#mcconnachie2018)	10.6847	41.2687	776	3.44	disc		5300	0.31	1000	2.2	Courteau 2011 (/data/papers/index.md#courteau2011)
-M33	8500	8500	400	disc:i=54,pa=22	Corbelli 2014 (/data/papers/index.md#corbelli2014)	23.4625	30.6602	840	5.72	disc		1800				Corbelli 2014 (/data/papers/index.md#corbelli2014)
+name	a_pc	b_pc	c_pc	orient	fault	source	ra_deg	dec_deg	distance_kpc	m_v	profile	n_sersic	r_d_pc	bulge_to_total	bulge_re_pc	bulge_n	source_profile	color
+LMC	4500	4500	1000	disc:i=32,pa=135	ours	van der Marel 2014 (/data/papers/index.md#vandermarel2014)					disc		1500				van der Marel 2001 (/data/papers/index.md#vandermarel2001b)
+SMC	3730	4960	6000	los	ours	Subramanian 2012 (/data/papers/index.md#subramanian2012)
+Sagittarius	2616	942	1000	pa:102	ours	Ibata 1997 (/data/papers/index.md#ibata1997)
+M 32	1600	1200	1200	pa:159	ours	McConnachie 2012 (/data/papers/index.md#mcconnachie2012)						1.5					Graham 2002 (/data/papers/index.md#graham2002)
+NGC 205	2700	1500	1500	pa:170	ours	McConnachie 2012 (/data/papers/index.md#mcconnachie2012)
+M31	15000	15000	500	disc:i=77,pa=37	ours	McConnachie 2018 (/data/papers/index.md#mcconnachie2018)	10.6847	41.2687	776	3.44	disc		5300	0.31	1000	2.2	Courteau 2011 (/data/papers/index.md#courteau2011)
+M33	8500	8500	400	disc:i=54,pa=22	ours	Corbelli 2014 (/data/papers/index.md#corbelli2014)	23.4625	30.6602	840	5.72	disc		1800				Corbelli 2014 (/data/papers/index.md#corbelli2014)
