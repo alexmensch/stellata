@@ -32,13 +32,12 @@ Tycho-2 states two positions per star, at two different epochs.
 **`ep_ra` / `ep_de` are not the mean position's epoch**, and reading them as one
 is the trap this table exists to close: they date the observations, the position
 they produced is referred to J2000, and advancing from them adds `2000 - ep_ra`
-of extra motion to every row. Those epochs run 1967.77–1991.74 in the direction
-tier's own cohort and **1918.34–1992.47** across the whole table, so the error
-reaches 32 yr on a tier row and 81.7 yr at the table's worst — decades, not
-months. Nothing reads them.
+of extra motion to every row. Those epochs run 1957.24–1991.85 in the direction
+tier's own cohort and **1913.72–1992.47** across the whole table, so the error
+reaches 42.8 yr on a tier row and 86.3 yr at the table's worst. Nothing reads them.
 
 ```bash
-awk -F'\t' 'NR>1 && $7!="" {if (m==""||$7<m) m=$7} END {print m, 2000-m}' \
+awk -F'\t' 'NR>1 {for (c=7; c<=8; c++) if ($c!="" && (m==""||$c<m)) m=$c} END {print m, 2000-m}' \
   data/tycho2/tycho2_main.tsv
 ```
 
@@ -46,12 +45,13 @@ Both epochs are **measured, not assumed** — the same discipline
 [Direction resolution](../../scripts/catalog/distance/README.md#direction-resolution) applies to the
 SIMBAD tier:
 
-- Over the 1,145 rows carrying a mean solution, a Gaia-grade SIMBAD position and
-  a proper motion above 100 mas/yr, propagating from J2000 lands a median
-  **0.061″** from SIMBAD's own J2016 place (p90 0.284″) against **1.817″**
-  (p90 5.427″) propagating from `ep_ra`/`ep_de`. Expressed as years of each
-  star's own motion, the second reads a median 8.97 yr adrift, and dividing that
-  by `2000 - ep_ra` gives **1.009** — the signature of a position that sits at
+- Over the 3,182 rows with a mean solution, a proper motion above 100 mas/yr and a
+  SIMBAD position cited to Gaia DR2 or EDR3 (`simbad_values.tsv`, by TYC,
+  2027-01-01), propagating from J2000 lands a median
+  **0.070″** from SIMBAD's own J2016 place (p90 0.268″) against **1.564″**
+  (p90 3.618″) propagating from `ep_ra`/`ep_de`. Expressed as years of each
+  star's own motion, the second reads a median 9.51 yr adrift, and dividing that
+  by `2000 - ep_ra` gives **1.014** — the signature of a position that sits at
   J2000.
 - The main table prints each observed coordinate's own epoch (`EpRA-1990`,
   `EpDE-1990`): RA 1991.02–1992.11, Dec 1990.72–1992.28, RA mean **1991.70**
@@ -88,12 +88,13 @@ supplement only where the main table has no row.
 ## The request set — manifest ∪ IV/25
 
 The pull derives the mentioned-TYC set (`tycho2Request`, `scripts/refresh/tycho2/`) from the
-membership manifest's `tyc` column (372,164) unioned with IV/25's own TYCs
-(302 more than the manifest already names), for 372,466 requested. The pull
-also keeps every row whose `hip` names one of the manifest's 118,218 HIPs, so
-both entries Tycho-2 gives a HIP are in the table for the pair rule
+membership manifest's `tyc` column (372,177) unioned with IV/25's own TYCs
+and the entries its re-keyed HD corrections moved an HD off (336 more than the
+manifest already names), for 372,513 requested. The pull also keeps every row
+whose `hip` names one of the manifest's 118,218 HIPs, so both entries
+Tycho-2 gives a HIP are in the table for the pair rule
 ([The request set](/scripts/refresh/tycho2/README.md#the-request-set)):
-2,643 main and 3,197 supplement rows (every supplement one `flag='H'`) that
+2,608 main and 3,185 supplement rows (every supplement one `flag='H'`) that
 no TYC names.
 
 `refresh:simbad-tyc-hd` asks the same TYCs and every Tycho-2 pair's entries:
@@ -102,19 +103,19 @@ both pulls build the TYC part through one `tycInputs`
 triples, so they cover the same entries and a differently-spelled cell cannot
 drift them apart.
 
-Coverage, re-measured 2026-11-16 against the committed tables:
+Coverage, re-measured 2027-01-01 against the committed tables:
 
 | Cohort | Requested | Reached |
 |---|---|---|
-| Manifest TYCs | 372,164 | 372,146 |
-| IV/25-only TYCs | 302 | 300 |
-| Union | 372,466 | 372,446 |
+| Manifest TYCs | 372,177 | 372,159 |
+| TYCs off IV/25 and its corrections alone | 336 | 334 |
+| Union | 372,513 | 372,493 |
 
 The refresh hard-fails on a manifest TYC that reaches neither table **and**
-whose pair entry is unreached too. All 371,375 manifest TYCs with `TYC3=1`
+whose pair entry is unreached too. All 371,328 manifest TYCs with `TYC3=1`
 reach Tycho-2, so a primary that misses is a membership event for [§ 6](/docs/catalog-driver.md#6-parity--the-gate-on-any-membership-change) to
 adjudicate, or an upstream regression — not a refresh landing short. The whole
-residual sits in the 789-row component cohort (`TYC3>1`), 771 of which reach,
+residual sits in the 849-row component cohort (`TYC3>1`), 831 of which reach,
 and Tycho-2 carries the pair's `TYC3=1` entry for all 18 that do not: it lists
 as one star a pair IV/25 resolves, so the component's own row never existed to
 be pulled.
@@ -123,17 +124,16 @@ be pulled.
 inherits.** `scripts/catalog/tycho2-parse.ts` indexes on the full
 `TYC1-TYC2-TYC3` and the direction cascade looks the record's own TYC up in
 it, so a `TYC3=2` component draws nothing from Tycho-2 whichever verdict this
-gate reaches. What covers the 18 is the cascade either side of Tycho-2, never
-Tycho-2 itself: all 18 carry SIMBAD astrometry in
-`data/simbad/simbad_values.tsv`, the tier below — 16 have no Gaia binding at
-all and depend on it, and 2 carry a `crosswalk_gated` `gaia_source_id` the 5p
-tier above reaches first. **This gate measures the pull's reach, never a
+gate reaches. All 18 have SIMBAD astrometry in
+`data/simbad/simbad_values.tsv`, yet one alone ships, 5619-1257-2, placed by its
+Gaia 5p solution; the other 17, two with a Gaia source, park for want of a
+usable parallax. **This gate measures the pull's reach, never a
 record's placement** — an unreached TYC does not imply an unplaced record, and
 reading it that way is what the pre-manifest wording got wrong.
 
 One limit to know: `reached` is the filtered pull, so a pair entry is visible
 to the gate only when the pull keeps it — the request set names it, or its
-`hip` names a manifest HIP. 673 of the 969 requested `TYC3>1` components have
+`hip` names a manifest HIP. 685 of the 1,020 requested `TYC3>1` components have
 no pair primary in the TYC request set (counted over TYCs alone; a primary
 carrying a manifest HIP is kept anyway), and an unreached one whose primary
 is kept by neither would fail the gate even where Tycho-2 carries the pair. None
@@ -156,7 +156,8 @@ identifier. Its ADQL parser rejects `CAST`, and without one its Postgres
 backend overflows int32 composing `TYC1*1000000 + TYC2*10 + TYC3` into a
 single key. Restricting by TYC1 alone saves nothing either — the manifest
 mentions all 9,537 regions. The range scans are cheap (~2 min for the
-whole 2,539,913-row main table), so the pull transfers the table and
+whole 2,539,913-row main table from CDS, under an hour for both tables from IDIA),
+so the pull transfers the table and
 keeps 15% of it.
 
 **Every band reply is checkpointed**, as any TypeScript pull's is
@@ -170,17 +171,16 @@ half-committed failing pull can never read as fresh.
 
 ## The pinned row
 
-`TYC 3694-2544-1` (HD 14039) is the highest-proper-motion row of the 41
-Tycho-2-placed stars, so pinning it holds both the printed tier this
-ingest replaced and the J2000 mean cell that replaces it. Its printed
+`TYC 3694-2544-1` (HD 14039) is the main table's spot row on `ra_mdeg`, so every
+pull checks its J2000 mean cell. Its printed
 AT-HYG cell matches this table's unpropagated mean position to 8 decimal
-places — the ~27″ staleness measured rather than asserted.
+places, so it lacked the 6.5″ the star moves from J2000 to J2016.
 
-It is also the corpus pin for the whole tier, through the only `hd:` record ref
-in the repo (`scripts/catalog/validate/sky-position-corpus.tsv`). Being the
-tier's fastest mover is what makes it the row that pins [Which position to
-propagate from](#which-position-to-propagate-from) above: it lands 0.113″ from Gaia's own place on the J2000 epoch
-and 3.7″ away on the observation epochs.
+At 408 mas/yr it tells the two epochs of [Which position to propagate
+from](#which-position-to-propagate-from) apart: it lands 0.116″ from Gaia's own place on the J2000 epoch
+and 3.7″ away on the observation epochs. Gaia's 5p solution places the star in
+the catalogue, so its row in `scripts/catalog/validate/sky-position-corpus.tsv`
+checks the Gaia tier.
 
 ## Provenance
 
@@ -189,7 +189,8 @@ and 3.7″ away on the observation epochs.
   `scripts/refresh/pull/tap-pure.ts`'s `VIZIER`: CDS, or a mirror of it when
   CDS is unreachable. The stamp (`data/stamps/refresh-tycho2.json`,
   `answeredBy`) names which answered.
-- **Retrieved**: 2026-08-25; re-pulled from CfA 2026-11-16 with the rows naming a manifest HIP.
+- **Retrieved**: 2026-08-25; re-pulled from CfA 2026-11-16 with the rows naming a manifest HIP, and from
+  IDIA 2027-01-01 on a moved request, to the same bytes.
 - **Licence**: CC BY-NC 3.0 IGO, on its [ReadMe](https://vizier.cfa.harvard.edu/ftp/cats/I/259/ReadMe); credit ESA
   ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)). Cite
   [Høg 2000](/data/papers/index.md#hog2000).
@@ -201,11 +202,11 @@ republish; a re-pull is warranted only when the request set moves.
 
 - `scripts/catalog/tycho2-parse.ts` → the direction, PM and V cascades'
   `tycho2` tier, on <!-- count:build-catalog/placement.direction.tycho2.mean -->68<!-- /count --> direction rows placed from the mean solution, <!-- count:build-catalog/placement.direction.tycho2.observed -->8<!-- /count --> from
-  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and **3,794** V rows. It is the bulk of
-  the no-Gaia astrometry cohort, not all of it: **4** rows route CNS5 on a GJ
-  number and **222** route SIMBAD, the latter including the `TYC3>1`
-  components Tycho-2 merged into their pair, which carry a TYC that reaches no
-  row of its own ([The request set](#the-request-set--manifest--iv25), [§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
+  the observed cell and <!-- count:build-catalog/placement.direction.tycho2.photocentre -->4<!-- /count --> on a photocentre, and <!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count --> + <!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count --> V rows, inside and
+  outside the BT/VT transform's range. The rest of the no-Gaia astrometry cohort:
+  <!-- count:build-catalog/placement.direction.cns5 -->2<!-- /count --> rows route CNS5 on a GJ
+  number and <!-- count:build-catalog/placement.direction.simbad -->94<!-- /count --> route SIMBAD, none of them carrying a TYC
+  ([§ 5](/docs/catalog-driver.md#5-per-field-cascades-and-rescue-tiers)).
 - `BT − VT`, its errors and `prox` give the colour of a close pair's star where
   Gaia's mixes in its neighbour
   ([Whose colour it is](/scripts/catalog/photometry/gaia-photometry/README.md#whose-colour-it-is)).
@@ -221,7 +222,7 @@ republish; a re-pull is warranted only when the request set moves.
   `observed` with its two epochs, on every row it is handed.
 
 Every count above is pinned in `scripts/catalog/build-catalog-expected.json`
-(`placement.direction.tycho2.*`, `vTycho2`, `placement.pm-rescue.tycho2`) and moves with membership —
+(`placement.direction.tycho2.*`, `brightness-colour.v.tycho2.*`, `placement.pm-rescue.tycho2`) and moves with membership —
 read it rather than this list when they disagree.
 
 The parser keeps both positions, `mean` (null where the row has no mean
