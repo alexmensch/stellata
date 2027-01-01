@@ -100,7 +100,7 @@ gate, so the names appear with the camera still. The tables are kept across
 `stop()` and dropped by `dispose()`.
 
 **Variable rings** are **intrinsic-only** — the ring set gates on
-`periodDays > 0 && amplitudeMag > 0 && varType !== VAR_TYPE_ECLIPSING`.
+`periodDays > 0 && amplitudeMag > 0 && !isPairVariable(varType)`.
 Eclipsing binaries are extrinsically variable (line-of-sight
 occlusion, not the star's own output), so they surface via the wings
 glyph instead and never draw a ring. Rings size to the bright-extreme

@@ -4,7 +4,7 @@
 import type { UnitVector } from '../../../src/astro-core/equatorial-basis';
 import { ascending } from '../../../src/astro-core/order-pure';
 import {
-  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, VAR_TYPE_ECLIPSING,
+  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, isPairVariable,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   EVIDENCE_SOURCES, NO_RECORD_COMPANIONS, nodeRecords,
@@ -127,7 +127,7 @@ function companionsOf(inputs: SystemMembershipInputs, ccdmSingles: ReadonlySet<n
   const out = new Map<number, NoRecordCompanion[]>();
   inputs.records.forEach((s, i) => {
     const has: Record<NoRecordCompanion, boolean> = {
-      'eclipsing-partner': s.varType === VAR_TYPE_ECLIPSING,
+      'eclipsing-partner': isPairVariable(s.varType),
       'simbad-multiple': inputs.multiplicityStatus[i] === MULTIPLICITY_UNRESOLVED,
       'ccdm-companion': ccdmSingles.has(i),
     };

@@ -1,6 +1,6 @@
 // Pulsation-suppress mask for the star vertex shader's iSuppressPulsation
 // attribute. See /src/client/binaries/eclipse/README.md#pulsation-gate-for-eclipsing-binaries.
-import { VAR_TYPE_ECLIPSING } from '../../../catalog-format/record/catalog-pure';
+import { isPairVariable } from '../../../catalog-format/record/catalog-pure';
 
 /** Per-instance pulsation-suppress mask: 1.0 on every eclipsing binary
  *  (varType == ECLIPSING), 0.0 elsewhere. Eclipsers are extrinsically
@@ -22,6 +22,6 @@ export function writePulsationSuppressMask(
   end: number,
 ): void {
   for (let i = first; i < end; i++) {
-    if (varType[i] === VAR_TYPE_ECLIPSING) mask[i] = 1;
+    if (isPairVariable(varType[i])) mask[i] = 1;
   }
 }

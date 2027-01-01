@@ -1,7 +1,7 @@
 // Binary inference and the wings-bit claimants. See README.md.
 
 import {
-  VAR_TYPE_ECLIPSING,
+  isPairVariable,
   recordHasLight,
   type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
@@ -185,7 +185,7 @@ export function isOpticalDoubleMember(
   ctx: OpticalDoubleContext,
 ): boolean {
   const p = stars[memberIdx];
-  if (p.varType === VAR_TYPE_ECLIPSING) return false;
+  if (isPairVariable(p.varType)) return false;
   if (p.hip !== null && ctx.physicalHips.has(p.hip)) return false;
   if (p.gaiaSourceId !== null && ctx.physicalGaia.has(p.gaiaSourceId)) return false;
   if (!hasGaiaQualityDistance(p.distVia)) return false;
@@ -291,7 +291,7 @@ export function eclipsingClaims(
 ): PrimaryClaims<Pick<MultiplicityCounts, 'eclipsingWinged'>> {
   const claims: number[] = [];
   stars.forEach((s, i) => {
-    if (s.varType === VAR_TYPE_ECLIPSING && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
+    if (isPairVariable(s.varType) && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
   });
   return { claims, counts: { eclipsingWinged: claims.length } };
 }

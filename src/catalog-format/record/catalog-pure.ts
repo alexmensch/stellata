@@ -60,6 +60,11 @@ export const VAR_TYPE_CEPHEID = 6;
 export const VAR_TYPE_RR_LYRAE = 7;
 export const VAR_TYPE_DSCT = 8;
 
+/** The light varies because a close pair turns, not because a star's own output changes. */
+export function isPairVariable(varType: number): boolean {
+  return varType === VAR_TYPE_ECLIPSING;
+}
+
 // Multiplicity status stored at RECORD_LAYOUT.multiplicityStatus.
 // `resolved` = the record participates in a multiples.tsv system (a
 // companion is resolved in the model); `unresolved` = SIMBAD flags the

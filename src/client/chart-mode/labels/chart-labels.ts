@@ -6,7 +6,7 @@ import {
   FLAG_BINARY_PRIMARY,
   NO_CONSTELLATION_INDEX,
   recordHasLight,
-  VAR_TYPE_ECLIPSING,
+  isPairVariable,
 } from '../../../catalog-format/record/catalog-pure';
 import type { CompleteCatalog } from '../../loaders/catalog-loader';
 import type { LateState } from '../../util/late/late';
@@ -218,7 +218,7 @@ export function buildChartCatalogTables(cat: CompleteCatalog): ChartCatalogTable
     if (
       periodDays[i] > 0 &&
       amplitudeMag[i] > 0 &&
-      varType[i] !== VAR_TYPE_ECLIPSING
+      !isPairVariable(varType[i])
     ) {
       variableIdxs.push(i);
     }
