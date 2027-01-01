@@ -99,7 +99,7 @@ the PR, not the post-merge deploy.
 
 Every build step — the catalogue chain (`build:binaries`, `lineage:codes`,
 the four generators `build:classic-ids`, `build:wgsn`,
-`build:astrometry-request` and `build:membership`, `build:catalog` and
+`build:astrometry-request` and `build:membership`, `build:errata`, `build:catalog` and
 `build:binaries-runtime`), the two layer emitters `build:clouds` and
 `build:local-group`, and the six `build:<layer>-sync` mirrors — runs
 through the step table's runner ([pipeline/README.md](pipeline/README.md)):
@@ -112,7 +112,7 @@ snapshot it reads — and every output it wrote, and the step is fresh while bot
 is cleared before the step runs and written only once it exits 0 with its
 declared outputs in place, so a failed or interrupted build always reruns.
 Unstamped families (the lineage baseline and diff) are never recorded. A
-no-op `build:data` (all sixteen build steps fresh, every manual step checked)
+no-op `build:data` (all seventeen build steps fresh, every manual step checked)
 takes about ten seconds on a warm page cache, measured 2026-11-04; the mirrors'
 ~0.5 GB of inputs and outputs are re-hashed within it.
 

@@ -1,0 +1,164 @@
+// The errata each corrections file states, one function per file shape. See README.md#the-feeds.
+
+import type { Declared } from '../../util/sources/source';
+import { readTable } from '../../util/tsv/table-pure';
+import type { CrossIndexCorrection, CrossIndexRow, Tyc2HdRow } from '../classic-ids/classic-ids-parse';
+import type { Tyc2HdCorrection } from '../classic-ids/crossed-hd/crossed-hd-pure';
+import type { FlamsteedSource } from '../flamsteed/flamsteed-pure';
+import type { FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
+import { iv25HdSets } from '../simbad/close-pair-hd-pure';
+import { hdNumbers, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
+import { ABSENT, defaultError, parseErratumId, parseFault, type CatalogueKey, type CellAtFault, type Erratum } from './erratum-pure';
+
+type Statement = Pick<Erratum, 'printed' | 'corrected' | 'evidence' | 'statedIn'>;
+
+const erratum = (cell: CellAtFault, statement: Statement): Erratum => ({ ...cell, error: defaultError(cell), ...statement });
+
+const orAbsent = (cell: string): string => (cell === '' ? ABSENT : cell);
+
+/** A cell spreadsheet-quoted in its file, as its author wrote it. */
+const unquoted = (cell: string): string => (/^".*"$/.test(cell) ? cell.slice(1, -1).replaceAll('""', '"') : cell);
+
+export interface FaultTable<C extends string> {
+  readonly columns: readonly C[];
+  /** The column holding the row's reason. */
+  readonly evidence: C;
+  /** What the row restates of the cell at fault; omitted where the file's rows restate nothing. */
+  readonly states?: (cells: Readonly<Record<C, string>>) => Pick<Erratum, 'printed' | 'corrected'>;
+}
+
+/** A file whose rows are not all source errors: each says which cell is at fault. */
+export function faultErrata<C extends string>(text: string, from: Declared, table: FaultTable<C>): Erratum[] {
+  const columns = [...table.columns, table.evidence, 'fault'];
+  return [...readTable({ file: from.file, hint: from.hint, columns, comments: true }, text)].flatMap((row) => {
+    const cells = row.cells() as Readonly<Record<C | 'fault', string>>;
+    let faults: CellAtFault[];
+    try {
+      faults = parseFault(cells.fault);
+    } catch (e) {
+      return row.fail((e as Error).message);
+    }
+    if (faults.length === 0) return [];
+    const evidence = unquoted(row.requiredText(table.evidence));
+    const states = table.states?.(cells) ?? { printed: null, corrected: null };
+    return faults.map((cell) => erratum(cell, { ...states, evidence, statedIn: from.file }));
+  });
+}
+
+/** A file of `printed` → `value` cells of one catalogue: every row is a source error. */
+export function cellErrata(
+  text: string, from: Declared, catalogue: CatalogueKey, key: { readonly column: string; readonly prefix: string },
+): Erratum[] {
+  const columns = [key.column, 'column', 'printed', 'value', 'evidence'];
+  return [...readTable({ file: from.file, hint: from.hint, columns, comments: true }, text)].map((row) => erratum(
+    { catalogue, object: `${key.prefix} ${row.requiredText(key.column)}`, column: row.requiredText('column') },
+    { printed: orAbsent(row.raw('printed')), corrected: orAbsent(row.raw('value')), evidence: row.requiredText('evidence'), statedIn: from.file },
+  ));
+}
+
+const MSC_COLUMNS = ['wds_id', 'syst', 'per', 'printed_k1_kms', 'printed_k2_kms', 'k1_kms', 'k2_kms', 'evidence'] as const;
+
+export function mscErrata(text: string, from: Declared): Erratum[] {
+  return [...readTable({ file: from.file, hint: from.hint, columns: MSC_COLUMNS, comments: true }, text)].map((row) => {
+    const c = row.cells();
+    return erratum(
+      { catalogue: 'msc', object: `WDS ${c.wds_id} ${c.syst} P=${c.per}`, column: 'K1,K2' },
+      { printed: `${c.printed_k1_kms},${c.printed_k2_kms}`, corrected: `${c.k1_kms},${c.k2_kms}`, evidence: c.evidence, statedIn: from.file },
+    );
+  });
+}
+
+const designationOf = ({ bayer, flamsteed, cst }: CrossIndexRow): string => [flamsteed, bayer, cst].filter((p) => p !== null).join(' ');
+
+export function crossIndexErrata(
+  printed: readonly CrossIndexRow[], corrections: readonly CrossIndexCorrection[], statedIn: string,
+): Erratum[] {
+  return corrections.map(({ hd, belongsTo, evidence }) => erratum(
+    { catalogue: 'iv27a', object: `HD ${hd}`, column: 'Bayer-Flamsteed' },
+    {
+      printed: printed.filter((r) => r.hd === hd).map(designationOf).join('|'),
+      corrected: ABSENT,
+      evidence: `The designation is HD ${belongsTo}'s. ${evidence}`,
+      statedIn,
+    },
+  ));
+}
+
+type Authority = Tyc2HdCorrection['authority'];
+
+/** Why the HD is the entry's, by who settles it; null where the number is the pair's, so which entry carries it is our convention. */
+const TYC2_HD_EVIDENCE: Record<Authority, ((c: Tyc2HdCorrection) => string) | null> = {
+  simbad: () => 'SIMBAD names the number on this entry',
+  bsc5_wgsn: () => "V/50 pairs the number with the HR the IAU list gives this entry's HIP",
+  hd_magnitude: (c) => `the HD catalogue prints V ${c.printed} for the number, which fits this entry of the pair`,
+  v50_colour: (c) => `V/50 prints B-V ${c.printed} for the number, which fits this entry of the pair`,
+  hd_spectral_type: (c) => `the HD catalogue types the number ${c.printed}, which fits this entry of the pair`,
+  hd_extension: (c) => `the HD extension charts put the number on this entry (RA, Dec, epoch ${c.printed})`,
+  v70a_position: (c) => `V/70A prints the number for ${c.printed}, whose own position is this entry's`,
+  hd_combined_light: null,
+};
+
+/** An `add` fills what IV/25 leaves out, so no catalogue prints it wrong. */
+export function tyc2HdErrata(
+  corrections: readonly Tyc2HdCorrection[],
+  { iv25, simbad }: { readonly iv25: readonly Tyc2HdRow[]; readonly simbad: ReadonlyMap<string, SimbadTycHdRow> },
+  statedIn: string,
+): Erratum[] {
+  const iv25Hds = iv25HdSets(iv25);
+  const printedIn = (tyc: string): (readonly [CatalogueKey, readonly number[]])[] => {
+    const row = simbad.get(tyc);
+    return [['iv25', [...(iv25Hds.get(tyc) ?? [])]], ['simbad', row === undefined ? [] : hdNumbers(row)]];
+  };
+  return corrections.flatMap((c) => {
+    const why = TYC2_HD_EVIDENCE[c.authority];
+    if (why === null || c.op === 'add') return [];
+    const evidence = `HD ${c.hd} is TYC ${c.tyc}'s: ${why(c)}.`;
+    if (c.op === 'rekey') {
+      return [erratum(
+        { catalogue: 'iv25', object: `TYC ${c.printedOn}`, column: 'HD' },
+        { printed: String(c.hd), corrected: ABSENT, evidence, statedIn },
+      )];
+    }
+    return printedIn(c.tyc)
+      .filter(([, hds]) => hds.length > 0 && !hds.includes(c.hd))
+      .map(([catalogue, hds]) => erratum(
+        { catalogue, object: `TYC ${c.tyc}`, column: 'HD' },
+        { printed: hds.join('|'), corrected: String(c.hd), evidence, statedIn },
+      ));
+  });
+}
+
+const FLAMSTEED_CATALOGUE: Record<FlamsteedSource, CatalogueKey> = {
+  wagman: 'wagman1987', wgsn: 'wgsn', iv27a: 'iv27a', simbad: 'simbad',
+};
+
+/** A refused number that a better source puts on another star; the other refusals name no wrong source. */
+export function flamsteedErrata(refusals: readonly FlamsteedRefusalRow[], statedIn: string): Erratum[] {
+  return refusals.filter((r) => r.reason === 'another_star').map((r) => ({
+    catalogue: FLAMSTEED_CATALOGUE[r.source],
+    object: r.hd === '' ? `HIP ${r.hip}` : `HD ${r.hd}`,
+    column: 'Flamsteed',
+    error: r.designation,
+    printed: r.designation,
+    corrected: null,
+    evidence: r.evidence,
+    statedIn,
+  }));
+}
+
+const OBSERVED_COLUMNS = ['id', 'error', 'printed', 'corrected', 'evidence'] as const;
+
+/** The hand-kept errors no corrections file holds. */
+export function observedErrata(text: string, from: Declared): Erratum[] {
+  return [...readTable({ ...from, columns: OBSERVED_COLUMNS, comments: true, exact: true }, text)].map((row) => {
+    const cell = parseErratumId(row.requiredText('id'));
+    return {
+      ...cell,
+      error: row.text('error') ?? defaultError(cell),
+      printed: row.requiredText('printed'),
+      corrected: row.requiredText('corrected'),
+      evidence: row.requiredText('evidence'),
+      statedIn: from.file,
+    };
+  });
+}

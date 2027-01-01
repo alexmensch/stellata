@@ -1,0 +1,76 @@
+// What an erratum is: one cell one published catalogue prints wrong. See README.md.
+
+export const RECIPIENTS = {
+  'cds-simbad': 'SIMBAD, CDS',
+  'cds-vizier': 'VizieR, CDS',
+  'iau-wgsn': 'IAU Working Group on Star Names',
+  msc: 'Multiple Star Catalog, A. Tokovinin',
+  'usno-wds': 'Washington Double Star Catalog, USNO',
+  athyg: 'AT-HYG, astronexus',
+  jha: 'Journal for the History of Astronomy',
+} as const;
+export type Recipient = keyof typeof RECIPIENTS;
+
+interface Catalogue {
+  readonly name: string;
+  readonly recipient: Recipient;
+  /** Its entry in /data/papers/index.md, null where it has none. */
+  readonly paper: string | null;
+}
+
+export const CATALOGUES = {
+  simbad: { name: 'SIMBAD', recipient: 'cds-simbad', paper: 'wenger2000' },
+  iv25: { name: 'IV/25 (Tycho-2 to HD)', recipient: 'cds-vizier', paper: 'fabricius2002a' },
+  iv27a: { name: 'IV/27A (HD-DM-GC-HR-HIP-Bayer-Flamsteed)', recipient: 'cds-vizier', paper: 'kostjuk2002' },
+  i239: { name: 'I/239 (Hipparcos main catalogue)', recipient: 'cds-vizier', paper: 'esa1997' },
+  v70a: { name: 'V/70A (Gliese-Jahreiss)', recipient: 'cds-vizier', paper: 'gliese1991' },
+  wgsn: { name: 'IAU WGSN star-name lists', recipient: 'iau-wgsn', paper: null },
+  msc: { name: 'Multiple Star Catalog', recipient: 'msc', paper: 'tokovinin2018' },
+  wds: { name: 'Washington Double Star Catalog', recipient: 'usno-wds', paper: 'mason2001' },
+  athyg: { name: 'AT-HYG', recipient: 'athyg', paper: null },
+  wagman1987: { name: "Wagman 1987, Flamsteed's Missing Stars", recipient: 'jha', paper: 'wagman1987' },
+} as const satisfies Record<string, Catalogue>;
+export type CatalogueKey = keyof typeof CATALOGUES;
+
+/** A cell that prints nothing, as against one whose reading the row does not restate. */
+export const ABSENT = '(absent)';
+
+/** The cell at fault: an erratum's identity. */
+export interface CellAtFault {
+  readonly catalogue: CatalogueKey;
+  readonly object: string;
+  readonly column: string;
+}
+
+export interface Erratum extends CellAtFault {
+  /** Shared by every catalogue that prints the same error. */
+  readonly error: string;
+  /** Null where the correcting row does not restate it. */
+  readonly printed: string | null;
+  readonly corrected: string | null;
+  readonly evidence: string;
+  /** The file that holds the correction, repo-relative. */
+  readonly statedIn: string;
+}
+
+export const erratumId = ({ catalogue, object, column }: CellAtFault): string => `${catalogue}/${object}/${column}`;
+
+export const defaultError = ({ object, column }: CellAtFault): string => `${object} ${column}`;
+
+const ID = /^([^/]+)\/([^/]+)\/([^/]+)$/;
+
+export function parseErratumId(text: string): CellAtFault {
+  const [, catalogue = '', object = '', column = ''] = ID.exec(text) ?? [];
+  if (!Object.hasOwn(CATALOGUES, catalogue)) {
+    throw new Error(`"${text}" is no <catalogue>/<object>/<column> with a catalogue of ${Object.keys(CATALOGUES).join(', ')}`);
+  }
+  return { catalogue: catalogue as CatalogueKey, object, column };
+}
+
+const OURS = 'ours';
+
+/** A `fault` cell: `ours`, or the cells at fault. See /data/errata/README.md#the-fault-column. */
+export function parseFault(cell: string): CellAtFault[] {
+  if (cell === '') throw new Error(`fault is blank: name the catalogue cell at fault, or "${OURS}"`);
+  return cell === OURS ? [] : cell.split('|').map(parseErratumId);
+}

@@ -1,0 +1,73 @@
+# Errata — the register of catalogue errors
+
+Builds `data/errata/errata.tsv` from every file that corrects a catalogue, and
+drafts the reports. What counts as an erratum, the hand-kept files and the
+rules are [`data/errata/README.md`](/data/errata/README.md).
+
+## Files in this area
+
+```
+scripts/catalog/errata/
+  erratum-pure.ts             Erratum, its id, the catalogues and who
+                              maintains each, and the fault cell's parse.
+  feeds-pure.ts (+ test)      A file's rows as errata, one function per
+                              shape of file.
+  read-register.ts            FEEDS, every file that feeds the register;
+                              readRegister reads them, observed.tsv,
+                              reports.tsv and the held tables.
+  register-pure.ts (+ test)   buildRegister: each erratum with its verdict,
+                              or every reason the two do not hold together.
+                              The test covers the report's draft too.
+  verdicts-pure.ts (+ test)   reports.tsv's parse and the status it gives.
+  report-pure.ts              draftReport, one recipient's text.
+  observed-source.ts          OBSERVED_ERRATA, observed.tsv declared.
+  verdicts-source.ts          ERRATA_VERDICTS, reports.tsv declared.
+  errata-tsv.ts               ERRATA_REGISTER, the register's codec.
+  errata-outputs.ts           ERRATA_OUTPUTS.
+  build-errata.ts             `pnpm run build:errata`.
+  report-errata.ts            `pnpm run errata:report <recipient>`.
+  errata-coverage.test.ts     Every hand-kept or corrections-type table
+                              under data/ is a feed or exempt.
+```
+
+## The feeds
+
+| Shape | Files | An erratum is |
+|---|---|---|
+| `cellErrata` | the two IAU lists' corrections | every row |
+| `mscErrata` | the MSC velocity corrections | every row |
+| `crossIndexErrata` | the IV/27A corrections | every row |
+| `tyc2HdErrata` | the Tycho-2 HD corrections | every catalogue, IV/25 or SIMBAD, that prints another number on the entry |
+| `flamsteedErrata` | the refused Flamsteed numbers | an `another_star` row |
+| `faultErrata` | every override, disposition and mixed corrections file | each cell its `fault` names |
+
+Two kinds of Tycho-2 HD row name no error: `hd_combined_light`, where the number
+is the pair's and which entry carries it is our convention, and a row that adds
+a number IV/25 leaves out.
+
+A new file is one line in `FEEDS`, or an entry with its reason in the coverage
+test's `EXEMPT`. The test takes every table no pipeline step writes, whatever it
+is called, and a step's own output whose name says it refuses or overrules.
+
+## The check against the catalogue
+
+A feed reads what the catalogue prints, before our corrections, through
+`sourceText`. Three places notice an upstream fix:
+
+- **the corrections' own loaders** fail once the corrected cell reads anything
+  but `printed` ([Cell corrections](/scripts/util/tsv/README.md#cell-corrections),
+  [Crossed HD numbers](../classic-ids/crossed-hd/README.md#crossed-hd-numbers));
+- **`heldCells`** looks up every erratum on an HD number in IV/25, SIMBAD or
+  I/239, or a magnitude in I/239, and `buildRegister` fails one no longer printed;
+- **`refresh:simbad-wds-xids`** fails an override whose object SIMBAD's own ids
+  now reach.
+
+The rest have no cell to compare: a V/70A position or parallax, a SIMBAD
+component letter, AT-HYG's TYC and a WDS pair row. Those close by hand.
+
+## Drafting a report
+
+`pnpm run errata:report <recipient>` prints one draft to the terminal from the
+recipient's `verified` and `approved` errata not yet sent. It sends nothing and
+writes nothing. Once the owner has approved it and sent it, each erratum's row in
+`reports.tsv` takes `approved`, `sent` and its passage as sent.

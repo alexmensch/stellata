@@ -64,6 +64,13 @@ export const STEPS: StepTable = {
       heap: 'ci-budget',
     },
     {
+      name: 'build:errata',
+      kind: 'build',
+      language: 'ts',
+      entry: 'scripts/catalog/errata/build-errata.ts',
+      outputs: { module: 'scripts/catalog/errata/errata-outputs.ts', name: 'ERRATA_OUTPUTS' },
+    },
+    {
       name: 'build:catalog',
       kind: 'build',
       language: 'ts',

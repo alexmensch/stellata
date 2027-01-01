@@ -1,0 +1,11 @@
+id	error	printed	corrected	evidence
+# Catalogue errors no corrections file holds. `id` is <catalogue>/<object>/<column>;
+# `error` ties the catalogues printing one error together, blank for the object
+# and column. See README.md.
+iv25/TYC 1230-1424-1/HD		18519	18520	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 1230-1424-2/HD		18520	18519	HIP 13914 (eps Ari): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5675-662-1/HD		164764	164765	HIP 88404 (tau Oph): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5675-662-2/HD		164765	164764	HIP 88404 (tau Oph): IV/25 gives each of the pair's entries the other's HD; the HD catalogue's or V/50's own record of the two numbers orders the entries as SIMBAD does (/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)
+iv25/TYC 5313-183-1/HD		26976	(absent)	HD 26976 is 40 Eri B; IV/25 puts it on a background star
+i239/HIP 53953/Vmag	GJ 1141 magnitudes	11.640	11.50	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.50 and its companion at 11.63, Tycho-2 agrees (VT 11.80, 11.90), and Hipparcos alone prints it the fainter
+i239/HIP 53947/Vmag	GJ 1141 magnitudes	11.350	11.63	HIP 53953 and HIP 53947 carry each other's brightness order: Gaia puts this star at V 11.63 and its companion at 11.50, Tycho-2 agrees (VT 11.90, 11.80), and Hipparcos alone prints it the brighter
