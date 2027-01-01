@@ -37,7 +37,6 @@ const TIER_DESCRIPTIONS: Record<BoundTier, string> = {
   position_pm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating a proper motion, propagated to the WDS epoch.',
   position_nopm: 'The component\'s WDS position matched a membership manifest star placed by an owned source stating no proper motion.',
   position_reassigned: 'The component\'s Gaia source is one no route found for it, which the star-to-letter assignment places on this component by a measured position.',
-  gliese_letter: 'The component\'s Gaia source is the membership manifest star whose Gliese number carries the component\'s letter, in a system where that number letters both stars of the pair.',
   unresolved: 'The component has no Gaia source: every tier missed, or the audit unbound it.',
 };
 
@@ -141,8 +140,8 @@ function auditDeclaration(branch: AuditBranch): CodeDeclaration {
   return verdict === 'assigned' ? withParams(code, { wds: textParam(), contested: textParam(), gaia: textParam(), winner: textParam() }) : code;
 }
 
-/** Every tier but the ones whose codes declare params. */
-const PLAIN_TIERS = RESOLVE_VIA.filter((via) => via !== 'position_reassigned' && via !== 'gliese_letter');
+/** Every tier but the one whose code declares params. */
+const PLAIN_TIERS = RESOLVE_VIA.filter((via) => via !== 'position_reassigned');
 
 export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
   ...taggedCodes('tier.', PLAIN_TIERS, {
@@ -150,7 +149,6 @@ export const RESOLVE_CODES = stageCodes(RESOLVE_LINEAGE.stage, {
     position_nopm: '2026-12-01', unresolved: '2026-11-16',
   }, (added, tier) => outcomeCode(added, TIER_DESCRIPTIONS[tier])),
   'tier.position-reassigned': withParams(outcomeCode('2026-12-25', TIER_DESCRIPTIONS.position_reassigned), { gaia: textParam(), hip: optional(textParam()) }),
-  'tier.gliese-letter': withParams(outcomeCode('2027-01-01', TIER_DESCRIPTIONS.gliese_letter), { gaia: textParam(), hip: optional(textParam()) }),
   'refused.orb6-hip-off-coord': refusalCode('2026-11-16', GATE_DESCRIPTIONS.orb6_hip_off_coord),
   'refused.star-of-other-letter': withParams(refusalCode('2026-12-25', GATE_DESCRIPTIONS.star_of_other_letter), {
     gaia: optional(textParam()), hip: optional(textParam()), owner: textParam(), rank: enumParam(OWNER_RANKS),

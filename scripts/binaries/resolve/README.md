@@ -100,7 +100,7 @@ every pass takes `DecomposedPair`s and returns new ones:
    already [knows](assignment/README.md#where-gaia-splits-a-pair) it is, else
    one a route found for another letter and a measured position gives this
    one: `simbad_xid` where SIMBAD alone decided it, else
-   `position_reassigned`, or `gliese_letter`. A
+   `position_reassigned`. A
    compound takes its primary's star, and only where a route found it another
    of its own members'.
 3. `propagateWithinSystem`; `propagateBlendIdentity`, and
@@ -319,7 +319,6 @@ component carries a source without a tier, and `gaia_resolve_rate`
 | `ccdm_hip` | The pair's WDS id matches a Hipparcos CCDM identifier; one of the CCDM-sibling HIPs sits within 10″ of the WDS precise coord, each HIP placed by its Hipparcos-2 row (PM-propagated from J1991.25), else its cross-walked Gaia source. Routes that HIP through Gaia's HIP cross-walk, then the manifest; candidates are offered nearest first, and the first the assignment admits binds (Rigel's BC row sits 9.4″ from HIP 24436, which the assignment gives A, so B and C take nothing from it). A carried HIP among the candidates is offered alone. |
 | `position_pm` / `position_nopm` | A membership manifest star is the component's: a primary's within 2″ of the pair's precise coord ([The position match](#the-position-match)), a companion's where the star is over 100 times likelier to be it than an unrelated one ([The companion match](companion-match/README.md)); the star's `gaia_source_id` binds, and its HIP when the component has none. `position_pm` when the star was carried to the WDS epoch on the motion it ships with, `position_nopm` when no catalogue states one and it was held where it was measured. A matched star with no Gaia source binds only its HIP. |
 | `position_reassigned` | A source no route found for this component, which the star-to-letter assignment places on it by a measured position. A letter Gaia splits from its partner takes the star it is seated on; a source a route found for another letter moves to its own: 05295+3540's SIMBAD cross-IDs give A's star to B and B's to A, and each takes the other's. |
-| `gliese_letter` | The component's star is the one the manifest's Gliese number letters as WDS does, in a close pair no measurement tells apart ([Where the Gliese catalogue letters a pair](assignment/README.md#where-the-gliese-catalogue-letters-a-pair)): Gl 65 and Gl 473. |
 | `unresolved` | All strategies missed. The component still binds a HIP whenever any tier surfaced one — Stage 3's HIP2 long-baseline fallback can attach astrometry to a Gaia-source-less Sirius A or α Cen B from the bare HIP. |
 
 Before any tier runs, Stage 1's `buildIndices` applies a one-sided

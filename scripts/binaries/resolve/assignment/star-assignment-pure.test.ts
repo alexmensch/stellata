@@ -180,28 +180,32 @@ describe('where Gaia splits a pair', () => {
   });
 });
 
-describe('where the Gliese catalogue letters a pair', () => {
-  /** Gl 65: WDS's last measure, 0.5″ near periastron, fits no offset between the stars, and its coordinate is nearer B. */
-  const over = (rho: number, gls: readonly [string, string], simbadWdsXids: AssignmentInputs['simbadWdsXids'] = new Map()) => assignment({
-    pairs: [row('AB', rho, 208)], simbadWdsXids,
-    idx: {
-      srcToAstrometry: astrometryMap([biAstro('1', 2.5, 0), biAstro('2', 0, 1.6)]),
-      manifestDesignations: { bySource: new Map([['1', { tyc: null, gl: gls[0] }], ['2', { tyc: null, gl: gls[1] }]]), byHip: new Map() },
-    },
+describe('where only the published orbit seats a close pair', () => {
+  /** A quarter turn from Gaia's epoch to WDS's 2024 measure: 1.5″ at 270° in 2016, at 0° in 2024. */
+  const orbit = orb6Entry({
+    wdsId: WDS, components: 'AB', pVal: 32, pUnit: 'y', aVal: 1.5, aUnit: 'a', e: 0, iDeg: 0,
+    nodeDeg: 0, periastronDeg: 0, t0Val: 2024, t0Unit: 'y', grade: 2,
   });
-  const letters = (a: ReturnType<typeof assignment>) => ['A', 'B'].map((l) => a.starOf(WDS, l));
+  const seats = (theta: number, a: readonly [number, number], b: readonly [number, number], hipToManifestGaia: ReadonlyMap<number, string> = new Map()) => {
+    const known = assignment({
+      pairs: [row('AB', 1.5, theta, { dateLast: 2024 })], orb6: [orbit],
+      idx: { srcToAstrometry: astrometryMap([biAstro('1', ...a), biAstro('2', ...b)]), hipToManifestGaia },
+    });
+    return ['A', 'B'].map((l) => known.starOf(WDS, l)?.source ?? null);
+  };
 
-  it('gives each letter the star its number letters, where no measurement tells them apart', () => {
-    const a = over(0.5, ['Gl 65A', 'Gl 65B']);
-    expect(letters(a)).toEqual([{ source: '1', rank: 'gliese_letter' }, { source: '2', rank: 'gliese_letter' }]);
-    expect(a.admit(WDS, 'A', { gaia: '2', hip: null }).kind).toBe('refused');
+  it('gives each letter its star at Gaia\'s epoch, whichever star is nearer the coordinate (Wolf 424)', () => {
+    expect(seats(0, [0, 0], [-1.5, 0])).toEqual(['1', '2']);
+    expect(seats(0, [-1.5, 0], [0, 0])).toEqual(['2', '1']);
   });
 
-  it('reads no letters off two numbers, a pair wider than Gaia\'s blend, or a star SIMBAD letters', () => {
-    expect(letters(over(0.5, ['Gl 65A', 'Gl 66B']))).toEqual([null, null]);
-    expect(letters(over(46, ['Gl 65A', 'Gl 65B']))).toEqual([null, null]);
-    const listed = over(0.5, ['Gl 65A', 'Gl 65B'], new Map([[componentKey(WDS, 'H'), xid(WDS, 'H', '1')]]));
-    expect(letters(listed).map((k) => k?.rank ?? null)).not.toContain('gliese_letter');
+  it('reaches a partner past the coordinate\'s own radius (Gl 65 A)', () => {
+    expect(seats(0, [2.6, 0], [1.1, 0])).toEqual(['1', '2']);
+  });
+
+  it('distrusts an orbit that runs against WDS\'s last measure, and leaves a star a HIP identifies alone', () => {
+    expect(seats(180, [0, 0], [-1.5, 0])).toEqual([null, null]);
+    expect(seats(0, [0, 0], [-1.5, 0], new Map([[7, '2']]))).toEqual([null, null]);
   });
 });
 

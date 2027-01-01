@@ -14,9 +14,12 @@ scripts/binaries/resolve/assignment/
                               star.
   system-geometry-pure.ts     systemGeometry (where each letter sits, and the
                               blend groups per survey), seatMeasuredPairs,
-                              seatGliesePairs, positionVerdict, offsetSense.
+                              positionVerdict, offsetSense.
   hipparcos-reference-pure.ts referenceByGeometry: the WDS letter
                               Hipparcos's own ρ / θ name.
+  visual-orbit-pure.ts        visualOrbit, a pair's published orbit as an
+                              offset at any year, and confirmedOrbitOffset,
+                              the one its last measure bears out.
   star-assignment-pure.ts     buildStarAssignment: hipOwner, sourceOwner,
     (+ test)                  starOf and admit over one run's pair rows,
                               ORB6, Hipparcos reference components, HIP2,
@@ -62,21 +65,18 @@ which outrank any row's coordinate. A row is tried when:
   A WDS precise coordinate sits on the secondary, or between the stars, in
   some resolved pairs (ε Boo, μ CMa, β Lep).
 
+A ρ ≤ 2″ row whose last measure no two stars run along is tried once more, on
+its best visual ORB6 orbit at Gaia's epoch: Gl 65 turned from 2.3″ at 10° in
+2016 to 0.5″ at 208° in 2024, and Wolf 424 half a turn. The orbit speaks only
+where it reproduces that last measure at some time in its year, since a
+published orbit is often drawn from the other star, 180° out; and only where no
+HIP and no SIMBAD letter already identifies either star. The second star is
+looked for at the orbit's offset from the first, which can lie past the 2″.
+
 A compound (`AB` in `AB,C`) seats as its primary's letter while its letters
 are one star. SIMBAD's letters and brightness never decide a seat: the WDS
 magnitudes' order contradicts Gaia's no more often in close pairs than in wide
 ones, so a contradiction is not evidence of a θ flipped by 180°.
-
-### Where the Gliese catalogue letters a pair
-
-A pair WDS last measured at ρ ≤ 2″ whose letters no offset seats takes its
-seats from the manifest's Gliese numbers, where one number letters two stars as
-the row does and one of them lies near the pair: Gl 65 A and B, a 26-year orbit
-last measured near periastron, whose WDS coordinate sits nearer B. A star SIMBAD
-lists in the system is left to SIMBAD's letter, and a wide pair is never read
-this way, since the two catalogues letter wide systems apart (Gl 195 A and B are
-Capella's H and L). Without it the primary takes the nearer star and its
-companion is drawn a second time beside that star's own record.
 
 `starOf` hands a letter its star before any route runs: the one it is seated
 on, else the one SIMBAD-listed source it owns.

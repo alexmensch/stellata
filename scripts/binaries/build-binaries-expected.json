@@ -18,8 +18,8 @@
     },
     "resolve": {
       "blank_components_rescued": 2111,
-      "star_of_other_letter_rejected": 2588,
-      "position_held_where_measured": 902,
+      "star_of_other_letter_rejected": 2587,
+      "position_held_where_measured": 903,
       "hip_hipparcos_letter_unconfirmed": 225,
       "decomposing_pairs": 45596,
       "components_total": 91192,
@@ -27,11 +27,10 @@
       "resolution_manifest_hip": 1712,
       "resolution_simbad_xid": 32470,
       "resolution_ccdm_hip": 4134,
-      "resolution_position_pm": 12718,
+      "resolution_position_pm": 12719,
       "resolution_position_nopm": 254,
-      "resolution_position_reassigned": 810,
-      "resolution_gliese_letter": 4,
-      "resolution_unresolved": 37804,
+      "resolution_position_reassigned": 814,
+      "resolution_unresolved": 37803,
       "binding_conflicts_source_letters": 16,
       "binding_conflicts_letter_sources": 1,
       "arbitrated_geometric": 3,
@@ -44,7 +43,7 @@
       "astrometry_gaia_nss_systemic": 2147,
       "astrometry_hip2_long_baseline": 3289,
       "astrometry_gaia_5p": 46567,
-      "astrometry_gaia_2p": 1647,
+      "astrometry_gaia_2p": 1648,
       "astrometry_tycho2": 0,
       "astrometry_cns5": 0,
       "astrometry_simbad": 0,
@@ -54,7 +53,7 @@
       "astrometry_parallax_cns5_plx": 11,
       "astrometry_parallax_simbad_plx": 22,
       "astrometry_parallax_gliese_photometric_plx": 19,
-      "astrometry_unresolved": 37542
+      "astrometry_unresolved": 37541
     },
     "orbits": {
       "orbit_orb6": 3270,

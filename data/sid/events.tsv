@@ -10631,7 +10631,7 @@ sid	date	event	code	params	successor	build_version
 987701	2027-01-01	merge	pairs.one-star	{"key":"wds:21291+1211/BAR  56/AC"}	323259	
 988167	2027-01-01	merge	allocation.merged.same-class	{"key":"multiples:04331+2410-Aa,b2/b2"}	321634	
 329455	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:08582+1945-AB/B"}	988675	
-985527	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:12335+0901-AB/B"}	988665	
+985527	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:12335+0901-AB/B"}	327211	
 985827	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:07549-2920-AB/B"}	988668	
 986117	2027-01-01	merge	promotion.adopted.own-id	{"key":"multiples:18411+2447-AB/B"}	988674	
 986370	2027-01-01	retire	promotion.dropped.no-absmag	{"key":"multiples:22173-0847-Ba,Bb/Bb"}		
