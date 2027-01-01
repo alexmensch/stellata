@@ -199,6 +199,19 @@ describe('heavy.sh', () => {
       expect(peak()).toBe(2);
     }, 30_000);
 
+    it('waiting on load with slots free, is not overtaken by a job whose load check would pass', async () => {
+      writeFileSync(join(dir, 'load-b'), '9');
+      writeFileSync(join(dir, 'load-l'), '9');
+      const b = await queued(1, 'b', 0, { slots: 2, loadFile: 'load-b' });
+      const l = await queued(2, 'l', 0, { slots: 2, loadFile: 'load-l', landing: true });
+      writeFileSync(join(dir, 'load-b'), '0');
+      await pause(1000);
+      expect(log()).toEqual([]);
+      writeFileSync(join(dir, 'load-l'), '0');
+      await Promise.all([b.done, l.done]);
+      expect(log()[0]).toBe('start l');
+    }, 30_000);
+
     it('landing jobs keep arrival order among themselves', async () => {
       const a = heavy('a', 'hold');
       await started('a');

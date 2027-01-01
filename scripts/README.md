@@ -180,7 +180,7 @@ built, so the next build there sees them rewritten and rebuilds.
 one of `HEAVY_SLOTS` (default 2) slots shared by every checkout and worktree
 on the machine, and the 1-minute load average is below the core count. Each
 run writes a ticket `<start ns>.<pid>` into `$TMPDIR/stellata-heavy/`: the
-command, then a last line `waiting` or `running`. Registering and claiming a
+command, then a last line `waiting`, `waiting-landing` or `running`. Registering and claiming a
 slot each happen under one file lock (`.lock`), so tickets appear in the order
 their names sort and two waiters never claim the same slot. A ticket whose
 process is gone is cleared on sight.
@@ -189,8 +189,8 @@ process is gone is cleared on sight.
   ahead of it or are `running`; without `--landing`, that is arrival order.
 - **`--landing`** prefixes the ticket's name with `0`, which sorts it ahead of
   every stamp: it takes the next free slot, before every job whose command
-  has not started, one waiting only on load included. Landing tickets keep
-  arrival order among themselves. A running command is never stopped.
+  has not started, one waiting only on load included, and no job behind it
+  starts until it has. Landing tickets keep arrival order among themselves. A running command is never stopped.
 - **Older scripts in the queue.** A worktree on an older branch runs its own
   `heavy.sh`, whose tickets have no state line and which counts only the names
   ahead of its own. While such a ticket is live, `--landing` joins in arrival

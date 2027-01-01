@@ -33,6 +33,7 @@ trap 'cleanup; exit 129' HUP
 
 command_line=$*
 waiting=waiting
+waiting_landing=waiting-landing
 running=running
 # Sorts a landing ticket ahead of every nanosecond stamp.
 landing_prefix=0
@@ -44,15 +45,16 @@ state() { tail -n 1 "$1" 2>/dev/null; }
 older_script_queued() {
   local entry
   for entry in "$queue"/*; do
-    case $(state "$entry") in "$waiting" | "$running") continue ;; esac
+    case $(state "$entry") in "$waiting" | "$waiting_landing" | "$running") continue ;; esac
     queue_live "$entry" heavy.sh && return 0
   done
   return 1
 }
 
 enter() {
-  local prefix=
+  local prefix= state=$waiting
   if [ -n "$landing" ]; then
+    state=$waiting_landing
     # A ticket with no state is from a heavy.sh that counts only the names before its own:
     # one sorting in ahead of it could start while it runs unseen.
     if older_script_queued; then
@@ -61,7 +63,7 @@ enter() {
       prefix=$landing_prefix
     fi
   fi
-  queue_add "$queue" "$command_line"$'\n'"$waiting" "$prefix"
+  queue_add "$queue" "$command_line"$'\n'"$state" "$prefix"
 }
 
 slot_free() {
@@ -74,6 +76,8 @@ slot_free() {
       rm -f "$entry"
       continue
     fi
+    # With slots free but load high, whoever polled first as load dips would start.
+    [ "$(state "$entry")" = "$waiting_landing" ] && return 1
     n=$((n + 1))
     [ "$n" -ge "$slots" ] && return 1
   done
