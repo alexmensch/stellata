@@ -32,8 +32,17 @@ export const CATALOGUES = {
 } as const satisfies Record<string, Catalogue>;
 export type CatalogueKey = keyof typeof CATALOGUES;
 
-/** A cell that prints nothing, as against one whose reading the row does not restate. */
-export const ABSENT = '(absent)';
+/** What a cell reads: every value it holds, none where it prints nothing. */
+export type Reading = readonly string[];
+
+const ABSENT = '(absent)';
+const VALUE_SEPARATOR = '|';
+
+/** A reading's one text form, `(absent)` for a cell that prints nothing. */
+export const readingText = (reading: Reading): string => (reading.length === 0 ? ABSENT : reading.join(VALUE_SEPARATOR));
+
+/** A cell's text as its reading; an empty text, like `(absent)`, prints nothing. */
+export const parseReading = (text: string): Reading => (text === '' || text === ABSENT ? [] : text.split(VALUE_SEPARATOR));
 
 /** The cell at fault: an erratum's identity. */
 export interface CellAtFault {
@@ -46,8 +55,8 @@ export interface Erratum extends CellAtFault {
   /** Shared by every catalogue that prints the same error. */
   readonly error: string;
   /** Null where the correcting row does not restate it. */
-  readonly printed: string | null;
-  readonly corrected: string | null;
+  readonly printed: Reading | null;
+  readonly corrected: Reading | null;
   readonly evidence: string;
   /** The file that holds the correction, repo-relative. */
   readonly statedIn: string;

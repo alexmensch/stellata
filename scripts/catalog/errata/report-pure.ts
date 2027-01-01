@@ -1,13 +1,13 @@
 // One recipient's report, drafted from verified errata not yet sent. See README.md#drafting-a-report.
 
-import { ABSENT, CATALOGUES, RECIPIENTS, type Recipient } from './erratum-pure';
+import { CATALOGUES, RECIPIENTS, type Reading, type Recipient } from './erratum-pure';
 import type { RegisterRow } from './register-pure';
 
 const reportable = ({ status }: RegisterRow): boolean => status === 'verified' || status === 'approved';
 
 const sentence = (text: string): string => (/[.!?]"?$/.test(text) ? text : `${text}.`);
 
-const cellText = (cell: string): string => (cell === ABSENT ? 'nothing' : `"${cell}"`);
+const cellText = (reading: Reading): string => (reading.length === 0 ? 'nothing' : reading.map((v) => `"${v}"`).join(' and '));
 
 /** What an erratum was checked against, as the report names it. */
 export type CheckOf = (id: string) => { readonly source: string; readonly note: string };

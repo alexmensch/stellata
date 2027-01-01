@@ -9,14 +9,14 @@ import { cellErrata, faultErrata, flamsteedErrata, observedErrata, tyc2HdErrata 
 
 const FROM = { file: 'fixture/rows.tsv', hint: 'Curate it.' };
 const faulted = (rows: string) => faultErrata(`k\tships\tfault\tevidence\n${rows}`, FROM, {
-  columns: ['ships'], evidence: 'evidence', states: (c) => ({ printed: null, corrected: c.ships }),
+  columns: ['ships'], evidence: 'evidence', states: (c) => ({ printed: null, corrected: [c.ships] }),
 });
 
 describe('faultErrata', () => {
   it('states one erratum per cell at fault, and none for a row that is ours', () => {
     const rows = faulted('a\t5\tiv25/TYC 1-1-1/HD|simbad/TYC 1-1-1/HD\t"both ""wrong"""\nb\t6\tours\twhy\n');
     expect(rows.map(erratumId)).toEqual(['iv25/TYC 1-1-1/HD', 'simbad/TYC 1-1-1/HD']);
-    expect(rows[0]).toMatchObject({ error: 'TYC 1-1-1 HD', corrected: '5', evidence: 'both "wrong"', statedIn: FROM.file });
+    expect(rows[0]).toMatchObject({ error: 'TYC 1-1-1 HD', corrected: ['5'], evidence: 'both "wrong"', statedIn: FROM.file });
   });
 
   it('fails a blank fault, an unknown catalogue and a faulted row without evidence', () => {
@@ -29,7 +29,7 @@ describe('faultErrata', () => {
 describe('cellErrata', () => {
   it('turns an added correction row into an erratum, an empty cell reading as absent', () => {
     const [row] = cellErrata('wgsn_id\tcolumn\tprinted\tvalue\tevidence\n7\tVmag\tG1.0\t\ta G\n', FROM, 'wgsn', { column: 'wgsn_id', prefix: 'wgsnFaints' });
-    expect([erratumId(row), row.printed, row.corrected]).toEqual(['wgsn/wgsnFaints 7/Vmag', 'G1.0', '(absent)']);
+    expect([erratumId(row), row.printed, row.corrected]).toEqual(['wgsn/wgsnFaints 7/Vmag', ['G1.0'], []]);
   });
 });
 
@@ -43,13 +43,13 @@ describe('tyc2HdErrata', () => {
   it('names only the catalogue that prints the other number', () => {
     expect(errata('1-1-1\t10\t\tsimbad\t\n1-1-2\t11\t\tsimbad\t\n', {
       iv25: [iv25('1-1-1', 11), iv25('1-1-2', 11)], simbad: new Map([simbad('1-1-1', '10A'), simbad('1-1-2', '10')]),
-    })).toEqual([['iv25/TYC 1-1-1/HD', '11', '10'], ['simbad/TYC 1-1-2/HD', '10', '11']]);
+    })).toEqual([['iv25/TYC 1-1-1/HD', ['11'], ['10']], ['simbad/TYC 1-1-2/HD', ['10'], ['11']]]);
   });
 
   it('puts a number on the wrong entry against that entry, and leaves out a blend and a filled gap', () => {
     expect(errata('1-1-1\t10\t1-1-2\thd_magnitude\t8.1\n2-1-1\t20\t2-1-2\thd_combined_light\t7.7\n3-1-1\t30\t\thd_extension\t1 2 3\n', {
       iv25: [iv25('1-1-2', 10), iv25('2-1-2', 20)], simbad: new Map(),
-    })).toEqual([['iv25/TYC 1-1-2/HD', '10', '(absent)']]);
+    })).toEqual([['iv25/TYC 1-1-2/HD', ['10'], []]]);
   });
 });
 
@@ -67,7 +67,7 @@ describe('flamsteedErrata', () => {
 describe('observedErrata', () => {
   it('requires what the catalogue prints, and names an unnamed error by its cell', () => {
     const header = 'id\terror\tprinted\tcorrected\tevidence\n';
-    expect(observedErrata(`${header}i239/HIP 1/HD\t\t5\t6\twhy\n`, FROM)[0]).toMatchObject({ error: 'HIP 1 HD', printed: '5' });
+    expect(observedErrata(`${header}i239/HIP 1/HD\t\t5\t6\twhy\n`, FROM)[0]).toMatchObject({ error: 'HIP 1 HD', printed: ['5'] });
     expect(() => observedErrata(`${header}i239/HIP 1/HD\t\t\t6\twhy\n`, FROM)).toThrow(/printed: is empty/);
   });
 });

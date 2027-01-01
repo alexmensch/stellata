@@ -28,7 +28,7 @@ import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { hdNumbers, parseSimbadTycHdTsv } from '../simbad/simbad-tyc-hd-parse';
 import { SIMBAD_TYC_HD } from '../simbad/simbad-tyc-hd-source';
 import { SPTYPE_OVERRIDES } from '../spectral/sptype-overrides-source';
-import { ABSENT, type Erratum } from './erratum-pure';
+import { parseReading, type Erratum } from './erratum-pure';
 import {
   cellErrata, crossIndexErrata, faultErrata, flamsteedErrata, mscErrata, tyc2HdErrata, type FaultTable,
 } from './feeds-pure';
@@ -62,13 +62,13 @@ export const FEEDS: readonly Feed[] = [
   {
     file: WAGMAN_CORRECTIONS.file,
     errata: () => faults(WAGMAN_CORRECTIONS, {
-      columns: ['printed', 'value'], evidence: 'evidence', states: (c) => ({ printed: c.printed, corrected: c.value }),
+      columns: ['printed', 'value'], evidence: 'evidence', states: (c) => ({ printed: parseReading(c.printed), corrected: parseReading(c.value) }),
     }, sourceText(WAGMAN_CORRECTIONS)),
   },
   {
     file: WDS_XIDS_OVERRIDES.file,
     errata: () => faults(WDS_XIDS_OVERRIDES, {
-      columns: ['wds_id', 'component'], evidence: 'reason', states: (c) => ({ printed: ABSENT, corrected: `WDS J${c.wds_id}${c.component}` }),
+      columns: ['wds_id', 'component'], evidence: 'reason', states: (c) => ({ printed: [], corrected: [`WDS J${c.wds_id}${c.component}`] }),
     }, sourceText(WDS_XIDS_OVERRIDES)),
   },
   {
@@ -76,7 +76,7 @@ export const FEEDS: readonly Feed[] = [
     errata: () => faults(CELL_DISPOSITIONS, {
       columns: ['divergence', 'ships', 'derived'],
       evidence: 'evidence',
-      states: (c) => (c.divergence === 'unlinked' ? { printed: null, corrected: null } : { printed: c.derived, corrected: c.ships || ABSENT }),
+      states: (c) => (c.divergence === 'unlinked' ? { printed: null, corrected: null } : { printed: parseReading(c.derived), corrected: parseReading(c.ships) }),
     }, sourceText(CELL_DISPOSITIONS)),
   },
   { file: BINDING_REVIEW_DISPOSITIONS.file, errata: () => faults(BINDING_REVIEW_DISPOSITIONS, { columns: [], evidence: 'evidence' }, sourceText(BINDING_REVIEW_DISPOSITIONS)) },

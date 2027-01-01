@@ -8,13 +8,11 @@ import type { FlamsteedSource } from '../flamsteed/flamsteed-pure';
 import type { FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import { iv25HdSets } from '../simbad/close-pair-hd-pure';
 import { hdNumbers, type SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
-import { ABSENT, defaultError, parseErratumId, parseFault, type CatalogueKey, type CellAtFault, type Erratum } from './erratum-pure';
+import { defaultError, parseErratumId, parseFault, parseReading, type CatalogueKey, type CellAtFault, type Erratum } from './erratum-pure';
 
 type Statement = Pick<Erratum, 'printed' | 'corrected' | 'evidence' | 'statedIn'>;
 
 const erratum = (cell: CellAtFault, statement: Statement): Erratum => ({ ...cell, error: defaultError(cell), ...statement });
-
-const orAbsent = (cell: string): string => (cell === '' ? ABSENT : cell);
 
 /** A cell spreadsheet-quoted in its file, as its author wrote it. */
 const unquoted = (cell: string): string => (/^".*"$/.test(cell) ? cell.slice(1, -1).replaceAll('""', '"') : cell);
@@ -52,7 +50,7 @@ export function cellErrata(
   const columns = [key.column, 'column', 'printed', 'value', 'evidence'];
   return [...readTable({ file: from.file, hint: from.hint, columns, comments: true }, text)].map((row) => erratum(
     { catalogue, object: `${key.prefix} ${row.requiredText(key.column)}`, column: row.requiredText('column') },
-    { printed: orAbsent(row.raw('printed')), corrected: orAbsent(row.raw('value')), evidence: row.requiredText('evidence'), statedIn: from.file },
+    { printed: parseReading(row.raw('printed')), corrected: parseReading(row.raw('value')), evidence: row.requiredText('evidence'), statedIn: from.file },
   ));
 }
 
@@ -63,7 +61,7 @@ export function mscErrata(text: string, from: Declared): Erratum[] {
     const c = row.cells();
     return erratum(
       { catalogue: 'msc', object: `WDS ${c.wds_id} ${c.syst} P=${c.per}`, column: 'K1,K2' },
-      { printed: `${c.printed_k1_kms},${c.printed_k2_kms}`, corrected: `${c.k1_kms},${c.k2_kms}`, evidence: c.evidence, statedIn: from.file },
+      { printed: [c.printed_k1_kms, c.printed_k2_kms], corrected: [c.k1_kms, c.k2_kms], evidence: c.evidence, statedIn: from.file },
     );
   });
 }
@@ -76,8 +74,8 @@ export function crossIndexErrata(
   return corrections.map(({ hd, belongsTo, evidence }) => erratum(
     { catalogue: 'iv27a', object: `HD ${hd}`, column: 'Bayer-Flamsteed' },
     {
-      printed: printed.filter((r) => r.hd === hd).map(designationOf).join('|'),
-      corrected: ABSENT,
+      printed: printed.filter((r) => r.hd === hd).map(designationOf),
+      corrected: [],
       evidence: `The designation is HD ${belongsTo}'s. ${evidence}`,
       statedIn,
     },
@@ -116,14 +114,14 @@ export function tyc2HdErrata(
     if (c.op === 'rekey') {
       return [erratum(
         { catalogue: 'iv25', object: `TYC ${c.printedOn}`, column: 'HD' },
-        { printed: String(c.hd), corrected: ABSENT, evidence, statedIn },
+        { printed: [String(c.hd)], corrected: [], evidence, statedIn },
       )];
     }
     return printedIn(c.tyc)
       .filter(([, hds]) => hds.length > 0 && !hds.includes(c.hd))
       .map(([catalogue, hds]) => erratum(
         { catalogue, object: `TYC ${c.tyc}`, column: 'HD' },
-        { printed: hds.join('|'), corrected: String(c.hd), evidence, statedIn },
+        { printed: hds.map(String), corrected: [String(c.hd)], evidence, statedIn },
       ));
   });
 }
@@ -139,7 +137,7 @@ export function flamsteedErrata(refusals: readonly FlamsteedRefusalRow[], stated
     object: r.hd === '' ? `HIP ${r.hip}` : `HD ${r.hd}`,
     column: 'Flamsteed',
     error: r.designation,
-    printed: r.designation,
+    printed: [r.designation],
     corrected: null,
     evidence: r.evidence,
     statedIn,
@@ -155,8 +153,8 @@ export function observedErrata(text: string, from: Declared): Erratum[] {
     return {
       ...cell,
       error: row.text('error') ?? defaultError(cell),
-      printed: row.requiredText('printed'),
-      corrected: row.requiredText('corrected'),
+      printed: parseReading(row.requiredText('printed')),
+      corrected: parseReading(row.requiredText('corrected')),
       evidence: row.requiredText('evidence'),
       statedIn: from.file,
     };
