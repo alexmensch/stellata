@@ -166,18 +166,18 @@ export function csvText(columns: readonly string[], rows: readonly (readonly (st
 
 type FloatsTable = TapResult & { readonly floats: readonly boolean[] };
 
-/** A FITS reply's table, `limit` rows or fewer, `null` for a file with none; a reply cut short is transient. */
-function readFits(reply: HttpReply, stored: readonly string[], limit: number, label: string): FloatsTable | null {
+/** A FITS reply's table, `limit` rows or fewer; a reply cut short, or a file with no table, is transient. */
+function readFits(reply: HttpReply, stored: readonly string[], limit: number, label: string): FloatsTable {
   const table = readFitsTable(reply.body, new Set(stored));
   if (table.kind === 'incomplete') throw new TapTransient(`${label}: FITS reply cut short (${table.reason})`);
-  if (table.kind === 'no-table') return null;
+  if (table.kind === 'no-table') throw new TapTransient(`${label}: a FITS reply with no table`);
   return { ...withinLimit({ columns: table.columns, rows: table.rows }, limit, label), floats: table.floats };
 }
 
 const ASU_ERROR = /^#\s*(?:INFO\s+)?Error\b/i;
 const ASU_UNAVAILABLE = /not currently reachable|no connection|postgres connect error/i;
 
-/** An `asu-tsv` reply: a header, a units line and a dashes line before the rows, a blank line after them; a blank cell is null, every cell trimmed. */
+/** An `asu-tsv` reply: a header, a units line and a dashes line before the rows, a blank line after them; a blank cell is null, every cell trimmed. One with no rows is transient: README.md#the-tap-backend. */
 export function readAsuTsv(text: string, limit: number, label: string): TapResult {
   const error = text.split('\n').find((line) => ASU_ERROR.test(line));
   if (error !== undefined) {
@@ -185,10 +185,7 @@ export function readAsuTsv(text: string, limit: number, label: string): TapResul
     throw ASU_UNAVAILABLE.test(error) ? new TapTransient(report) : new TapRefused(report);
   }
   const lines = text.split('\n').filter((line) => line !== '' && !line.startsWith('#'));
-  if (lines.length === 0) {
-    if (!/^#Column\t/m.test(text)) throw new TapTransient(`${label}: TSV reply cut short (${text.length} characters, no column described)`);
-    return { columns: [], rows: [] };
-  }
+  if (lines.length === 0) throw new TapTransient(`${label}: a TSV reply with no rows`);
   if (!text.endsWith('\n\n')) throw new TapTransient(`${label}: TSV reply cut short (no blank line after its rows)`);
   const [header, , dashes, ...data] = lines;
   if (dashes === undefined || !/^[-\t]+$/.test(dashes)) throw new TapRefused(`${label}: an asu-tsv reply without its dashes line`);
@@ -201,7 +198,7 @@ export const asuFitsName = (archive: string): string => archive.replace(/[()]/g,
 
 /** A reply's leading columns must be the asked ones, in order: ASU silently drops a column it does not know, and appends link columns of its own. */
 function askedColumns(result: TapResult, asked: readonly string[], label: string): TapResult {
-  if (result.rows.length > 0 && asked.some((name, i) => result.columns[i] !== name)) {
+  if (asked.some((name, i) => result.columns[i] !== name)) {
     throw new TapRefused(`${label}: ASU answered columns [${result.columns.join(', ')}] for the asked [${asked.join(', ')}]`);
   }
   return { columns: asked, rows: result.rows.map((row) => row.slice(0, asked.length)) };
@@ -212,14 +209,14 @@ function askedColumns(result: TapResult, asked: readonly string[], label: string
  * cell from its TSV, whose blanks are the catalogue's nulls where its binary writers put a 0 or a type minimum. A cell
  * both report with a value must agree, or the two replies are not of the same rows.
  */
-export function joinAsu(query: AsuQuery, tsv: TapResult, fits: FloatsTable | null, label: string): TapResult {
+export function joinAsu(query: AsuQuery, tsv: TapResult, fits: FloatsTable, label: string): TapResult {
   const names = query.columns.map((c) => c.name);
   const text = askedColumns(tsv, query.columns.map((c) => c.archive), label);
-  const binary = fits === null ? { columns: [], rows: [] } : askedColumns(fits, query.columns.map((c) => asuFitsName(c.archive)), label);
+  const binary = askedColumns(fits, query.columns.map((c) => asuFitsName(c.archive)), label);
   if (text.rows.length !== binary.rows.length) {
     throw new TapTransient(`${label}: ASU answered ${text.rows.length} TSV rows and ${binary.rows.length} FITS rows to one query`);
   }
-  const floats = fits?.floats ?? [];
+  const { floats } = fits;
   const rows = text.rows.map((row, r) => row.map((cell, i) => {
     const exact = binary.rows[r][i];
     const disagree = floats[i] ? (cell === null) !== (exact === null) : cell !== null && exact !== null && cell !== exact;
@@ -377,7 +374,6 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
       return { body, result: readCsv(body, limit, mirror.name), service: mirror.name, sent };
     }
     const result = readFits(reply, stored, limit, mirror.name);
-    if (result === null) throw new TapTransient(`${mirror.name}: a TAP FITS reply with no table`);
     return answered(mirror, sent, { columns: result.columns, rows: result.rows });
   };
 

@@ -580,8 +580,9 @@ describe('tapClient', () => {
       expect(replies).toBe(3);
     });
 
-    it('reads a TSV that ends before its column lines as cut short, not as no rows', () => {
-      for (const cut of ['', '#\n#   VizieR Astronomical Server\n\n#RESOURCE=\n#Name:\n#Title:']) {
+    it('reads a TSV that ends before its rows as cut short, wherever it ends', () => {
+      const preamble = '#\n#   VizieR Astronomical Server\n\n#RESOURCE=\n#Name:\n#Title:';
+      for (const cut of ['', preamble, `${preamble}\n#Column\te_plx\t(F5.2)\tError in parallax\n`]) {
         expect(() => readAsuTsv(cut, 5, 'IDIA')).toThrow(TapTransient);
       }
     });
@@ -594,16 +595,24 @@ describe('tapClient', () => {
       expect(calls.filter((c) => c.url.includes('/asu-binfits'))).toHaveLength(0);
     });
 
-    it('reads no rows from a TSV with none and a FITS file with no table', async () => {
-      const { client } = fake(asu([], { fits: () => fits(fitsBytes(null)) }));
-      expect((await client(ARCHIVE).query(QUERY, 5)).result).toEqual({ columns: ['hd', 'flamsteed', 'ra'], rows: [] });
+    it('retries an answer of no rows, which a reply cut short looks like, and keeps only the whole one', async () => {
+      const noRows = tsvText([]).split('\n').slice(0, 3).join('\n') + '\n';
+      let fitsAsked = 0;
+      let tsvAsked = 0;
+      const { client } = fake(asu(ROWS, {
+        tsv: () => (tsvAsked++ === 1 ? textReply(200, 'text/tab-separated-values', noRows) : tsv(ROWS)),
+        fits: () => (fitsAsked++ === 0 ? fits(fitsBytes(null)) : binfits(ROWS)),
+      }));
+      expect((await client({ ...ARCHIVE, retryDelaysMs: [0, 0] }).query(QUERY, 5)).result.rows).toHaveLength(2);
+      expect([tsvAsked, fitsAsked]).toEqual([4, 2]);
     });
 
     it('reads an unreachable database in the TSV as transient, and any other error line as a query fault', () => {
       expect(() => readAsuTsv('#INFO\tError=The database is not currently reachable.\n', 5, 'CfA')).toThrow(TapTransient);
       expect(() => readAsuTsv('#INFO\tError=Postgres connect error\n', 5, 'CfA')).toThrow(TapTransient);
       expect(() => readAsuTsv('#INFO\tError=Unknown constraint column\n', 5, 'CfA')).toThrow(TapRefused);
-      expect(readAsuTsv('#Column\te_plx\t(F5.2)\tError in parallax\n', 5, 'CfA')).toEqual({ columns: [], rows: [] });
+      const described = '#Column\te_plx\t(F5.2)\tError in parallax\ne_plx\nmas\n-----\n  0.1\n\n';
+      expect(readAsuTsv(described, 5, 'CfA').rows).toEqual([['0.1']]);
     });
 
     it('reads a data cell naming an outage as data', () => {

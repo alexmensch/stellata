@@ -261,21 +261,20 @@ or in neither (the TSV prints it shorter, so its text cannot be compared),
 else the pair is refused as not of the same rows; differing row counts are
 transient, and so is a TSV with no blank line after its rows, which every whole
 reply ends in: a cut inside the last row would otherwise read as that row's
-blanks. A TSV that describes no column is cut short too, not an answer of no
-rows: IDIA under load sends `200` with an empty body, and China-VO one that
-stops in its preamble (2027-01-01). The FITS is asked for only once the TSV has
-read whole, so a mirror whose database is down costs one request a try. Each
-reply's leading columns must be the asked ones in order, else it is refused:
-ASU silently drops a column it does not know. Its FITS spells a name's
-parentheses as underscores (`RA(ICRS)` answers as `RA_ICRS_`; `B-V` keeps its
-hyphen), and `asuFitsName` matches that. It appends link columns of its own
-(`recno`, Hipparcos' `Sn`), which are cut. A FITS file with no table is no
-rows. An ASU mirror has no `/capabilities` and no hard row limit. A TSV's
-`#…Error` comment line is transient when it names an unreachable database (the
-messages measured: "not currently reachable", "Postgres connect error"), and
-refused as a query fault otherwise. Only a whole-table scope carries an ASU
-form, and a pull whose archive has an ASU mirror refuses, before any query, a
-phase without one; the form is part of its describe.
+blanks. **A reply of no rows is transient too**, TSV or FITS: a reply cut
+before its rows looks the same, and every table and band asked over ASU holds
+rows. The FITS is asked for only once the TSV has read whole, so a mirror whose
+database is down costs one request a try. Each reply's leading columns must be
+the asked ones in order, else it is refused: ASU silently drops a column it
+does not know. Its FITS spells a name's parentheses as underscores (`RA(ICRS)`
+answers as `RA_ICRS_`; `B-V` keeps its hyphen), and `asuFitsName` matches that.
+It appends link columns of its own (`recno`, Hipparcos' `Sn`), which are cut.
+An ASU mirror has no `/capabilities` and no hard row limit. A TSV's `#…Error`
+comment line is transient when it names an unreachable database (the messages
+measured: "not currently reachable", "Postgres connect error"), and refused as
+a query fault otherwise. Only a whole-table scope carries an ASU form, and a
+pull whose archive has an ASU mirror refuses, before any query, a phase without
+one; the form is part of its describe.
 
 **Overflow is refused by row count, never by a status flag.** A CSV reply
 carries no `QUERY_STATUS`: truncated at MAXREC it is HTTP 200 with exactly

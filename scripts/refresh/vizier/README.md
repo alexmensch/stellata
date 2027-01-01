@@ -60,8 +60,7 @@ for byte with `data/`, whose files CfA answered:
 - **`cns5.tsv`: China-VO cannot answer it.** Its FITS writer stops at CNS5's
   `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
   name="HIP"`) and sends a file with no table, on every try; 14 of them come
-  whole. The TSV's 5,909 rows then meet 0 FITS rows, so `refresh:classic-ids`
-  fails there and writes nothing.
+  whole. `refresh:classic-ids` therefore fails there and writes nothing.
 - **`tycho2_main.tsv`: one row leaves**, TYC 7663-2713-1, which the request no
   longer names; its request moved after the committed pull, and no other row
   differs.
