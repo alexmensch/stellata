@@ -1,6 +1,5 @@
 // Checks the data inputs a pull declares against what its record would hold. See README.md#a-pulls-inputs-are-declared.
 
-import { CODE_FILE } from '../../util/import-closure-pure';
 import { readManualRecord, type Description } from '../freshness';
 import type { PipelineTree } from '../pipeline-tree';
 import { derivedInputs, type RecordOptions } from '../record-step';
@@ -18,8 +17,7 @@ async function inputsOf({ step, outputs, described }: PullToCheck, deriveInputs:
   const read = readManualRecord(step, tree.manualStamp(step.name));
   if (read.kind !== 'read') throw new Error(`${step.name} has no readable record`);
   const { stamp, recorded } = read.record;
-  return [...Object.keys(stamp.inputs), ...Object.keys(recorded?.listings ?? {}), ...Object.keys(recorded?.probes ?? {})]
-    .filter((path) => !CODE_FILE.test(path));
+  return [...Object.keys(stamp.inputs), ...Object.keys(recorded?.listings ?? {}), ...Object.keys(recorded?.probes ?? {})];
 }
 
 export async function pullInputProblems(pull: PullToCheck, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree): Promise<string[]> {
