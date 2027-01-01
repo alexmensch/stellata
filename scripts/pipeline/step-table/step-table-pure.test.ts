@@ -15,7 +15,7 @@ function ts(name: string, outputs: string[], reads: string[] = []): ResolvedStep
 
 function pull(name: string, outputs: string[], reads: string[]): ResolvedStep {
   return {
-    step: { name, kind: 'pull', language: 'python', entry: `/r/${name}.py`, outputs },
+    step: { name, kind: 'pull', inputs: [], language: 'python', entry: `/r/${name}.py`, outputs },
     outputs: { files: outputs, families: [] },
     reads,
   };

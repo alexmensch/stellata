@@ -107,7 +107,7 @@ if sys.argv[1:] == ["--describe"]:
 `);
   write(out, 'pulled');
   writeManualStamp(name, out, [request, ...reads], queryText);
-  return { name, kind: 'pull', language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeManualStamp(name: string, out: string, reads: string[], queryText: string): void {
@@ -128,7 +128,7 @@ if sys.argv[1:] == ["--describe"]:
     print(json.dumps({"query": "SELECT *", "services": ["esa"], "request": lines}))
 `);
   write(out, 'pulled');
-  return { name, kind: 'pull', owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
+  return { name, kind: 'pull', inputs: [], owable, language: 'python', entry: at(`steps/${name}.py`), outputs: [at(out)] };
 }
 
 function writeDerivedStamp(name: string, out: string, manifest: string, request: string[], owed?: OwedPull): void {
