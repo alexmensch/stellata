@@ -36,6 +36,7 @@ export const RECORD_LAYOUT = {
 export const FLAG_HAS_ORBIT = 0x1;
 export const FLAG_HAS_INCLINATION = 0x2;
 export const FLAG_IS_INNER_OF_HIERARCHY = 0x4;
+export const FLAG_ECLIPSES = 0x8;
 
 export const NO_PARENT = -1;
 

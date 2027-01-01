@@ -47,6 +47,10 @@ Flag bits on each record:
   ([Tier mapping](/src/client/binaries/README.md#tier-mapping)).
 - `FLAG_IS_INNER_OF_HIERARCHY` (`0x4`) — the pair sits inside another (Algol
   Aa1,Aa2 inside Aa,Ab); `parent_relation` is the outer pair's record index.
+- `FLAG_ECLIPSES` (`0x8`) — the pair whose eclipses give its GCVS star its
+  period, as the catalogue build decides
+  ([Which companion eclipses](/scripts/catalog/companions/eclipsing-pair/README.md)).
+  Unset says no more than that none was decided.
 
 Records are written outer-before-inner, so `parent_relation` is always below
 the child's own index and one forward pass evaluates parents first.
