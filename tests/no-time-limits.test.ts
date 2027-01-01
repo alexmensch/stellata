@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { gitFiles, presentFiles } from '../scripts/util/git-files';
 import { REPO_ROOT } from '../scripts/util/paths';
 
-const HOOKS = new Set(['beforeAll', 'beforeEach', 'afterAll', 'afterEach', 'onTestFinished', 'onTestFailed']);
+const HOOKS = new Set(['beforeAll', 'beforeEach', 'afterAll', 'afterEach', 'aroundAll', 'aroundEach', 'onTestFinished', 'onTestFailed']);
 const CASES = new Set(['it', 'test', 'describe', 'suite']);
 /** `it.each(rows)` and its like return the function that takes the case. */
 const BUILDERS = new Set(['each', 'for', 'skipIf', 'runIf', 'extend']);
@@ -19,18 +19,21 @@ function rootName(node: ts.Expression): string {
   return ts.isIdentifier(node) ? node.text : '';
 }
 
-const isBuilder = ({ expression }: ts.CallExpression): boolean =>
-  ts.isPropertyAccessExpression(expression) && BUILDERS.has(expression.name.text);
+/** The function a call names last: `beforeEach` for both `beforeEach()` and `test.beforeEach()`. */
+const calledName = ({ expression }: ts.CallExpression): string =>
+  (ts.isPropertyAccessExpression(expression) ? expression.name.text : ts.isIdentifier(expression) ? expression.text : '');
 
+/** A spread counts: what it holds is out of sight here. */
 const namesLimit = (node: ts.Node): boolean => ts.isObjectLiteralExpression(node)
-  && node.properties.some((p) => p.name !== undefined && ts.isIdentifier(p.name) && LIMIT_OPTIONS.has(p.name.text));
+  && node.properties.some((p) => ts.isSpreadAssignment(p)
+    || ((ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && LIMIT_OPTIONS.has(p.name.text)));
 
 function setsLimit(call: ts.CallExpression): boolean {
-  const root = rootName(call.expression);
+  const called = calledName(call);
   const args = call.arguments;
-  if (HOOKS.has(root)) return args.length > 1;
-  if (root === 'vi') return ts.isPropertyAccessExpression(call.expression) && call.expression.name.text === 'setConfig' && args.some(namesLimit);
-  if (!CASES.has(root) || isBuilder(call)) return false;
+  if (HOOKS.has(called)) return args.length > 1;
+  if (called === 'setConfig') return args.some(namesLimit);
+  if (!CASES.has(rootName(call.expression)) || BUILDERS.has(called)) return false;
   // (name, body) or (name, options, body): anything after the body is a limit.
   return args.some(namesLimit) || args.length > (args.length > 1 && ts.isObjectLiteralExpression(args[1]) ? 3 : 2);
 }
@@ -52,11 +55,17 @@ describe('time limits on tests', () => {
     'it("a", body, LIMIT_MS)',
     'it("a", { timeout: 5_000 }, () => {})',
     'describe("a", { timeout: 5_000 }, () => {})',
+    'it("a", { "timeout": 5_000 }, () => {})',
+    'it("a", { ...SLOW }, () => {})',
     'it.skipIf(x)("a", () => {}, 5_000)',
     'it.skipIf(x).each(rows)("a", () => {}, 5_000)',
     'it.each`a`("a", () => {}, 5_000)',
     'beforeAll(async () => {}, 5_000)',
+    'test.beforeEach(() => {}, 5_000)',
+    'aroundEach(async (run) => {}, 5_000)',
+    'aroundAll(async (run) => {}, 5_000)',
     'vi.setConfig({ testTimeout: 5_000 })',
+    'vitest.setConfig({ hookTimeout: 5_000 })',
   ])('finds the one in %s', (text) => {
     expect(limitLines(text)).toEqual([1]);
   });
