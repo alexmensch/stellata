@@ -25,7 +25,9 @@ Read each with `bd show <id>`.
 ## Bring main in — gates, release level
 
 The gates are `pnpm run typecheck && bash scripts/heavy.sh pnpm test`
-([Heavy commands](/scripts/README.md#heavy-commands--heavysh)).
+([Heavy commands](/scripts/README.md#heavy-commands--heavysh)). Who adds
+`--landing` to it:
+[Heavy commands share the CPU](/.claude/skills/stellata-pickup-epic/SKILL.md#heavy-commands-share-the-cpu).
 
 Syncing is required by the ruleset
 ([Merge gating](/RELEASING.md#merge-gating)). No version is ever in conflict: the PR carries a release level label
