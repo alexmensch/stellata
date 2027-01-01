@@ -24,9 +24,9 @@ display names ride the finalised catalogue, never a record.
 ```
 scripts/catalog/naming/
   wgsn-nec-source.ts            WGSN_NEC and WGSN_FAINTS, declared
-  wgsn-faints-source.ts         (../../util/sources/); the faints source
-                                applies its curated corrections file, a
-                                member of the declaration.
+  wgsn-faints-source.ts         (../../util/sources/); each applies its
+                                curated corrections file, a member of the
+                                declaration.
   wgsn-parse-pure.ts (+ test)   NEC.csv / wgsnFaints.csv parsers — comma
                                 CSV with quoted cells, split through
                                 ../../util/tsv/'s splitCsvLine against a

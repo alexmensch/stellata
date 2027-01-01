@@ -27,13 +27,14 @@ The first source that gives the star a number wins:
 
 1. **The IAU WGSN list** — the naming authority
    ([§ 2](/docs/star-naming.md#2-authority--one-source-approves-names-everything-else-compiles-them)).
-   Its numbers always count.
+   Its numbers always count, less a printed cell other sources refute
+   (`data/iau-wgsn/wgsn_nec_corrections.tsv`: 47 Oph).
 2. **IV/27A** ([Kostjuk 2002](/data/papers/index.md#kostjuk2002)), inside the
    constellation's unbroken run.
 3. **SIMBAD**'s `* NN Con` idents, inside the run, where neither source above
    gives that number to any star.
 
-<!-- count:membership-manifest/membership.flamsteed.wgsn -->1,485<!-- /count --> records take the IAU list's, <!-- count:membership-manifest/membership.flamsteed.iv27a -->1,276<!-- /count --> IV/27A's and
+<!-- count:membership-manifest/membership.flamsteed.wgsn -->1,484<!-- /count --> records take the IAU list's, <!-- count:membership-manifest/membership.flamsteed.iv27a -->1,276<!-- /count --> IV/27A's and
 <!-- count:membership-manifest/membership.flamsteed.simbad -->169<!-- /count --> SIMBAD's (`membership.flamsteed.*`).
 
 A star SIMBAD alone gives two numbers fails the build: nothing ranks them. One

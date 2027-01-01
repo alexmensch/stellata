@@ -165,12 +165,15 @@ than none:
 - **every row states its evidence** — `evidenceOf` fails one that does not;
 - **every `set` keys a row** of the table it corrects, and
 - **every `set` changes the cell** — restating the value already there means
-  the correction is stale, and `applyCellSets` fails it rather than carry it.
+  the correction is stale, and `applyCellSets` fails it rather than carry it;
+- **a `set` with a `was` also fails once the cell reads anything else**, so an
+  upstream change is reviewed, not overwritten.
 
 `applyCellSets(rows, sets, table)` takes the corrected table's own key,
 getter and copy-with-cell, so it applies to a typed record and to a raw
 cell array alike. Its callers:
 `data/iau-wgsn/wgsn_faints_corrections.tsv`, over wgsnFaints.csv's split
-CSV cells (`../../catalog/naming/`), and
+CSV cells, `data/iau-wgsn/wgsn_nec_corrections.tsv`, over NEC.csv's (both
+`../../catalog/naming/`), and
 `data/msc/msc_orbits_corrections.tsv`, over the MSC's velocities
 (`../../binaries/load/`).

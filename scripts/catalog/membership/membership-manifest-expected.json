@@ -141,7 +141,7 @@
       "membership.label.extra-dropped.hd": 0,
       "membership.label.extra-dropped.hr": 0,
       "membership.label.extra-dropped.gl": 0,
-      "membership.flamsteed.wgsn": 1485,
+      "membership.flamsteed.wgsn": 1484,
       "membership.flamsteed.iv27a": 1276,
       "membership.flamsteed.simbad": 169,
       "membership.unattested.hip": 0,
@@ -183,7 +183,7 @@
       "membership.spine-diff.gl.added": 248,
       "membership.spine-diff.gl.removed": 18,
       "membership.spine-diff.gl.replaced": 88,
-      "membership.spine-diff.flam.added": 147,
+      "membership.spine-diff.flam.added": 146,
       "membership.spine-diff.flam.removed": 3,
       "membership.spine-diff.flam.replaced": 1
     },

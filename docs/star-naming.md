@@ -177,7 +177,7 @@ designation, which is a stronger test than the label needing to be unique:
 a sibling that owns the designation and then borrows a higher tier
 displays a lettered form of it regardless, so δ Cep A keeps its letter
 beside δ Cep C/D/E even though nothing else displays the bare base.
-<!-- count:build-catalog/naming.letter.sibling-owns -->63<!-- /count --> own labels carry a letter because a sibling owns the designation,
+<!-- count:build-catalog/naming.letter.sibling-owns -->62<!-- /count --> own labels carry a letter because a sibling owns the designation,
 <!-- count:build-catalog/naming.letter.stated -->43<!-- /count --> because the authority attributes it to that component. Where the authority names a
 specific component, that name attaches to that record alone; siblings
 resolve down the ladder on their own. WDS assigns the letter, though: where
@@ -226,7 +226,7 @@ the estimates this section carried from the gate's probe):
 - SIMBAD-form rows `* kap01 Scl B` (264) carry a component — parse letter,
   index and component, not just the letter.
 - The two files carry 5,031 non-empty cells, 5 of which spell null
-  (literal `null`). The 5,026 classified: <!-- count:wgsn/cellBayer -->1,724<!-- /count --> Bayer · <!-- count:wgsn/cellFlamsteed -->1,521<!-- /count --> Flamsteed ·
+  (literal `null`). The 5,026 classified: <!-- count:wgsn/cellBayer -->1,724<!-- /count --> Bayer · <!-- count:wgsn/cellFlamsteed -->1,520<!-- /count --> Flamsteed ·
   <!-- count:wgsn/cellGould -->938<!-- /count --> Gould · <!-- count:wgsn/cellVariable -->615<!-- /count --> variable (routed to tier 6, never tier 3) · <!-- count:wgsn/cellNonStellar -->132<!-- /count -->
   non-stellar dropped (`NGC 129`, `M 31`, `NAME SMC`, clusters) · <!-- count:wgsn/cellOtherCatalogue -->95<!-- /count -->
   other-catalogue dropped (BD / CD / Gliese / survey ids) · <!-- count:wgsn/cellCorrupt -->1<!-- /count --> corrupt (a

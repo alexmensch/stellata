@@ -87,6 +87,20 @@ describe('flamsteedIndex', () => {
   });
 });
 
+describe('the two printed sources, over the committed tables', () => {
+  it('never put one number on unrelated stars', () => {
+    const keysBy = new Map<string, Map<string, Set<string>>>();
+    for (const { source, flamsteed, hds, hips } of printedClaims(artifactRows(WGSN_DESIGNATIONS), CROSS_INDEX.read())) {
+      const of = keysBy.get(flamsteedText(flamsteed)) ?? new Map<string, Set<string>>();
+      const keys = of.get(source) ?? new Set<string>();
+      for (const key of [...hds.map((hd) => `hd:${hd}`), ...hips.map((hip) => `hip:${hip}`)]) keys.add(key);
+      keysBy.set(flamsteedText(flamsteed), of.set(source, keys));
+    }
+    const parted = [...keysBy].filter(([, of]) => of.size === 2 && [...of.get('wgsn')!].every((key) => !of.get('iv27a')!.has(key)));
+    expect(parted.map(([text]) => text)).toEqual([]);
+  });
+});
+
 describe('the unbroken run, over the committed tables', () => {
   const claims = printedClaims(artifactRows(WGSN_DESIGNATIONS), CROSS_INDEX.read());
 

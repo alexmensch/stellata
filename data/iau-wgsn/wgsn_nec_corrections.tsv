@@ -1,0 +1,7 @@
+# Cells of the frozen NEC.csv another source and the file itself refute, set
+# right before the parse reads them. One row per cell: `nec` keys the row,
+# `column` names the CSV column, `printed` is what the file states, `value`
+# replaces it (empty = the file states no value), `evidence` says why. A row
+# keying no NEC row, or whose cell no longer reads `printed`, fails build:wgsn.
+nec	column	printed	value	evidence
+6539	Bayer/other	47 Oph		HIP 85397 (HD 157968, V 6.2): the file's own constellation cell says Serpens, and IV/27A and SIMBAD both give 47 Oph to HIP 85365 (HD 157950, V 4.5) in Ophiuchus, 7.4 deg away, whose NEC row (6531) states no designation
