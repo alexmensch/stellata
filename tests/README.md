@@ -550,7 +550,8 @@ measured at 47.7 s in one full-suite run beside other sessions' builds, and
 166 tests ran over 1 s in another (2027-01-01).
 
 A stuck run is caught by the watchdog, which fails a run in which nothing at
-all starts or finishes for 15 minutes and names what was running
+all starts or finishes for its
+[quiet period](../scripts/util/stuck-run/README.md#why-15-minutes) and names what was running
 ([Stuck runs](../scripts/util/stuck-run/README.md)). A test that waits on
 a process it started bounds that wait itself, passing `CHILD_WAIT_MS`
 (`stuck-run.ts`) to its `vi.waitUntil` and `spawn`.
