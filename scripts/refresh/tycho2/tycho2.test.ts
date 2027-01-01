@@ -57,7 +57,7 @@ describe('the TYC1 bands', () => {
     expect(tyc1Bands(1000).at(-1)?.[1]).toBe(TYC1_MAX);
   });
 
-  it('ask one quoted range query per band and table, and the same range of CfA\'s ASU', () => {
+  it('ask one quoted range query per band and table, and the same range of its mirrors\' ASU', () => {
     const phase = bandPhase(MAIN, [401, 800]);
     const [query] = phaseQueries(phase, undefined, VIZIER.quote);
     expect(query).toContain('FROM "I/259/tyc2" WHERE "TYC1" BETWEEN 401 AND 800');
@@ -125,6 +125,6 @@ describe('the run', () => {
     const described = describePhasedPull(tycho2Pull(OUTPUTS, { request, requestFrom: [{ file: 'm', hint: 'h' }, { file: 't', hint: 'h' }], hips }));
     expect(Object.keys(JSON.parse(described.query).phases)).toHaveLength(48);
     expect(described.request).toEqual(['1-2-1', '4-5-1', '9000-3-1', 'HIP 77']);
-    expect(described.services).toEqual(['CDS', 'CfA']);
+    expect(described.services).toEqual(VIZIER.mirrors.map((m) => m.name));
   });
 });

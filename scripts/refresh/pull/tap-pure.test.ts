@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { fitsBytes } from './fits/fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
+import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from './retry/retry-pure';
 import {
-  askedWait, CAPABILITIES_TIMEOUT_MS, GAIA, LONGEST_ASKED_WAIT_MS, QUERY_TIMEOUT_MS, RETRY_SPREAD, SIMBAD, TapOverflow, TapQueueFull, TapRefused, TapTransient, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, spreadWait, tapClient, textReply,
+  PROBE_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -79,11 +80,6 @@ describe('queryStatus and hardRowLimit', () => {
   });
 });
 
-it('spreadWait lengthens a wait by up to a fifth, and never shortens it', () => {
-  expect(RETRY_SPREAD).toBe(0.2);
-  expect([0, 0.5, 1].map((random) => spreadWait(120_000, random))).toEqual([120_000, 132_000, 144_000]);
-});
-
 describe('tapClient', () => {
   it.each([['Gaia', GAIA], ['SIMBAD', SIMBAD]] as const)(
     '%s: a truncated answer raises, and no other mirror is asked',
@@ -103,6 +99,22 @@ describe('tapClient', () => {
     await expect(client(VIZIER).query({ adql: 'SELECT id FROM t', asu }, 5)).rejects.toThrow(TapOverflow);
     expect(syncCalls()[0].form?.get('FORMAT')).toBe('fits');
     expect(calls.some((c) => c.url.includes('cfa'))).toBe(false);
+  });
+
+  it('VizieR: falls back from CDS to CfA, then IDIA, then China-VO', async () => {
+    const asu = { source: 't', columns: [{ archive: 'ID', name: 'id' }], constraints: {} };
+    const hosts = ['tapvizier.u-strasbg.fr', 'vizier.cfa.harvard.edu', 'vizier.idia.ac.za', 'vizier.china-vo.org'];
+    for (const [down, service] of ['CDS', 'CfA', 'IDIA', 'China-VO'].entries()) {
+      const { client, calls, reported } = fake(({ url }) => {
+        if (hosts.indexOf(new URL(url).host) < down) return new Error('connect ETIMEDOUT');
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        return url.includes('/asu-tsv') ? textReply(200, 'text/tab-separated-values', 'ID\n \n--\n 1\n\n') : fits(fitsBytes([{ name: 'ID', form: 'J' }], [[1]]));
+      });
+      const { result } = await client(VIZIER).query({ adql: 'SELECT "ID" AS id FROM "t"', asu }, 5);
+      expect(result.rows).toEqual([['1']]);
+      expect([...new Set(calls.map((c) => new URL(c.url).host))]).toEqual(hosts.slice(0, down + 1));
+      expect(reported).toEqual([service]);
+    }
   });
 
   it('skips a mirror whose hard cap cannot hold limit + 1', async () => {
@@ -427,11 +439,29 @@ describe('tapClient', () => {
     });
     await client(SIMBAD).query({ adql: 'Q' }, 10);
     expect(calls.map((c) => [new URL(c.url).host, c.timeoutMs])).toEqual([
-      ['simbad.cds.unistra.fr', CAPABILITIES_TIMEOUT_MS],
-      ['simbad.cfa.harvard.edu', CAPABILITIES_TIMEOUT_MS],
+      ['simbad.cds.unistra.fr', PROBE_TIMEOUT_MS],
+      ['simbad.cfa.harvard.edu', PROBE_TIMEOUT_MS],
       ['simbad.cfa.harvard.edu', QUERY_TIMEOUT_MS],
     ]);
     expect(reported).toEqual(['SIMBAD-Harvard']);
+  });
+
+  it('asks an ASU mirror silent on its first row once, on the short timeout, before the next one', async () => {
+    const asu = { source: 't', columns: [{ archive: 'ID', name: 'id' }], constraints: {} };
+    const { client, calls, reported } = fake(({ url }) => {
+      if (!url.includes('china-vo')) return Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+      return url.includes('/asu-tsv') ? textReply(200, 'text/tab-separated-values', 'ID\n \n--\n 1\n\n') : fits(fitsBytes([{ name: 'ID', form: 'J' }], [[1]]));
+    });
+    await client(VIZIER).query({ adql: 'Q', asu }, 5);
+    expect(calls.map((c) => [new URL(c.url).host, new URL(c.url).searchParams.get('-out.max'), c.timeoutMs])).toEqual([
+      ['tapvizier.u-strasbg.fr', null, PROBE_TIMEOUT_MS],
+      ['vizier.cfa.harvard.edu', '1', PROBE_TIMEOUT_MS],
+      ['vizier.idia.ac.za', '1', PROBE_TIMEOUT_MS],
+      ['vizier.china-vo.org', '1', PROBE_TIMEOUT_MS],
+      ['vizier.china-vo.org', '6', QUERY_TIMEOUT_MS],
+      ['vizier.china-vo.org', '6', QUERY_TIMEOUT_MS],
+    ]);
+    expect(reported).toEqual(['China-VO']);
   });
 
   it('a query fault fails at once, with the archive\'s own message, on either status', async () => {
@@ -467,7 +497,7 @@ describe('tapClient', () => {
     ));
     const tsvText = (rows: readonly Row[], header = 'HD\tFl\tRA(ICRS)') => [
       '#', '#INFO\tservice_protocol=ASU', '#Column\te_plx\t(F5.2)\tError in parallax', '', header, ' \t \tdeg', '------\t---\t------------',
-      ...rows.map(([hd, fl, ra]) => `${String(hd).padStart(6)}\t${fl === null ? '   ' : String(fl).padStart(3)}\t${ra.toFixed(8).padStart(12)}`), '',
+      ...rows.map(([hd, fl, ra]) => `${String(hd).padStart(6)}\t${fl === null ? '   ' : String(fl).padStart(3)}\t${ra.toFixed(8).padStart(12)}`), '', '',
     ].join('\n');
     const tsv = (rows: readonly Row[], header?: string) => textReply(200, 'text/tab-separated-values', tsvText(rows, header));
     const asu = (rows: readonly Row[], replies: { tsv?: () => HttpReply; fits?: () => HttpReply } = {}) => ({ url }: Call) => {
@@ -490,8 +520,8 @@ describe('tapClient', () => {
       const { client, calls, reported } = fake(asu(ROWS));
       const answer = await client(ARCHIVE).query(QUERY, 5);
       const asked = calls.map((c) => new URL(c.url)).filter((u) => u.host === 'asu.example');
-      expect(asked.map((u) => u.pathname)).toEqual(['/viz-bin/asu-tsv', '/viz-bin/asu-binfits']);
-      expect([...asked[1].searchParams]).toEqual([['-source', 'IV/27A/catalog'], ['-out', 'HD,Fl,RA(ICRS)'], ['HD', '1..800'], ['-out.max', '6']]);
+      expect(asked.map((u) => u.pathname)).toEqual(['/viz-bin/asu-tsv', '/viz-bin/asu-tsv', '/viz-bin/asu-binfits']);
+      expect([...asked[2].searchParams]).toEqual([['-source', 'IV/27A/catalog'], ['-out', 'HD,Fl,RA(ICRS)'], ['HD', '1..800'], ['-out.max', '6']]);
       expect(answer.result).toEqual({ columns: ['hd', 'flamsteed', 'ra'], rows: [['493', null, '1.50000000'], ['3', '33', '104.55089542']] });
       expect(reported).toEqual(['ASU']);
     });
@@ -541,20 +571,52 @@ describe('tapClient', () => {
       expect(replies).toBe(3);
     });
 
-    it('reads no rows from a TSV with none and a FITS file with no table', async () => {
-      const { client } = fake(asu([], { fits: () => fits(fitsBytes(null)) }));
-      expect((await client(ARCHIVE).query(QUERY, 5)).result).toEqual({ columns: ['hd', 'flamsteed', 'ra'], rows: [] });
+    it('retries a TSV cut inside its last row, which would otherwise read as blank cells', async () => {
+      let replies = 0;
+      const whole = tsvText(ROWS);
+      const cut = whole.slice(0, whole.lastIndexOf('\t'));
+      const { client } = fake(asu(ROWS, { tsv: () => textReply(200, 'text/tab-separated-values', replies++ === 1 ? cut : whole) }));
+      expect((await client(ARCHIVE).query(QUERY, 5)).result.rows[1]).toEqual(['3', '33', '104.55089542']);
+      expect(replies).toBe(3);
+    });
+
+    it('reads a TSV that ends before its rows as cut short, wherever it ends', () => {
+      const preamble = '#\n#   VizieR Astronomical Server\n\n#RESOURCE=\n#Name:\n#Title:';
+      for (const cut of ['', preamble, `${preamble}\n#Column\te_plx\t(F5.2)\tError in parallax\n`]) {
+        expect(() => readAsuTsv(cut, 5, 'IDIA')).toThrow(TapTransient);
+      }
+    });
+
+    it('asks for no FITS when the TSV says the database is unreachable', async () => {
+      const down = textReply(200, 'text/tab-separated-values', '#INFO\tError=The database is not currently reachable.\n');
+      const { client, calls } = fake(asu(ROWS, { tsv: () => down }));
+      await expect(client(ARCHIVE).query(QUERY, 5)).rejects.toThrow(TapTransient);
+      expect(calls.filter((c) => c.url.includes('/asu-tsv'))).toHaveLength(ARCHIVE.retryDelaysMs.length + 1);
+      expect(calls.filter((c) => c.url.includes('/asu-binfits'))).toHaveLength(0);
+    });
+
+    it('retries an answer of no rows, which a reply cut short looks like, and keeps only the whole one', async () => {
+      const noRows = tsvText([]).split('\n').slice(0, 3).join('\n') + '\n';
+      let fitsAsked = 0;
+      let tsvAsked = 0;
+      const { client } = fake(asu(ROWS, {
+        tsv: () => (tsvAsked++ === 1 ? textReply(200, 'text/tab-separated-values', noRows) : tsv(ROWS)),
+        fits: () => (fitsAsked++ === 0 ? fits(fitsBytes(null)) : binfits(ROWS)),
+      }));
+      expect((await client({ ...ARCHIVE, retryDelaysMs: [0, 0] }).query(QUERY, 5)).result.rows).toHaveLength(2);
+      expect([tsvAsked, fitsAsked]).toEqual([4, 2]);
     });
 
     it('reads an unreachable database in the TSV as transient, and any other error line as a query fault', () => {
       expect(() => readAsuTsv('#INFO\tError=The database is not currently reachable.\n', 5, 'CfA')).toThrow(TapTransient);
       expect(() => readAsuTsv('#INFO\tError=Postgres connect error\n', 5, 'CfA')).toThrow(TapTransient);
       expect(() => readAsuTsv('#INFO\tError=Unknown constraint column\n', 5, 'CfA')).toThrow(TapRefused);
-      expect(readAsuTsv('#Column\te_plx\t(F5.2)\tError in parallax\n', 5, 'CfA')).toEqual({ columns: [], rows: [] });
+      const described = '#Column\te_plx\t(F5.2)\tError in parallax\ne_plx\nmas\n-----\n  0.1\n\n';
+      expect(readAsuTsv(described, 5, 'CfA').rows).toEqual([['0.1']]);
     });
 
     it('reads a data cell naming an outage as data', () => {
-      const reply = 'name\n----\n----\nno connection\n';
+      const reply = 'name\n----\n----\nno connection\n\n';
       expect(readAsuTsv(reply, 5, 'CfA')).toEqual({ columns: ['name'], rows: [['no connection']] });
     });
 
