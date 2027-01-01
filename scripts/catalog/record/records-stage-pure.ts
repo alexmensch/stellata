@@ -1,6 +1,6 @@
 // The records stage's count block over the sorted records, and the variability fields each record writes. See README.md.
 
-import { encodeAmpUnits, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
+import { encodeAmpUnits, isPairVariable, VAR_TYPE_NAMES, VAR_TYPES, type VarTypeName } from '../../../src/catalog-format/record/catalog-pure';
 import { emptyTallyPartition, percentOf } from '../../util/counts/tally-pure';
 import type { Sorted } from './record-phase';
 
@@ -20,6 +20,8 @@ export type RecordsCounts = {
   /** Stars written with a period and an amplitude — what the shader's
    *  "is variable" test passes. */
   variableCount: number;
+  /** The variables that pulse: every one but the pair variables. */
+  pulsatingCount: number;
   /** Distinct periods written, by variability class: an encoding that
    *  collapses periods onto each other moves these. */
   distinctPeriods: Record<VarTypeName, number>;
@@ -67,6 +69,7 @@ export function recordsCounts(
     apsisSourcesUnpulled: 0,
     gspcSourcesUnpulled: 0,
     variableCount: 0,
+    pulsatingCount: 0,
     distinctPeriods: emptyTallyPartition(VAR_TYPE_NAMES),
     gaiaSourceIdResolved: 0,
     apsisMatched: 0,
@@ -77,6 +80,7 @@ export function recordsCounts(
     const { periodDays } = wireVariability(r);
     if (periodDays > 0) {
       counts.variableCount++;
+      if (!isPairVariable(r.varType)) counts.pulsatingCount++;
       periods.get(r.varType)!.add(periodDays);
     }
     if (r.gaiaSourceId === null) continue;
