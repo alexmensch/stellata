@@ -14,7 +14,7 @@ scripts/binaries/resolve/assignment/
                               star.
   system-geometry-pure.ts     systemGeometry (where each letter sits, and the
                               blend groups per survey), seatMeasuredPairs,
-                              positionVerdict, offsetSense.
+                              seatGliesePairs, positionVerdict, offsetSense.
   hipparcos-reference-pure.ts referenceByGeometry: the WDS letter
                               Hipparcos's own ρ / θ name.
   star-assignment-pure.ts     buildStarAssignment: hipOwner, sourceOwner,
@@ -66,6 +66,17 @@ A compound (`AB` in `AB,C`) seats as its primary's letter while its letters
 are one star. SIMBAD's letters and brightness never decide a seat: the WDS
 magnitudes' order contradicts Gaia's no more often in close pairs than in wide
 ones, so a contradiction is not evidence of a θ flipped by 180°.
+
+### Where the Gliese catalogue letters a pair
+
+A pair WDS last measured at ρ ≤ 2″ whose letters no offset seats takes its
+seats from the manifest's Gliese numbers, where one number letters two stars as
+the row does and one of them lies near the pair: Gl 65 A and B, a 26-year orbit
+last measured near periastron, whose WDS coordinate sits nearer B. A star SIMBAD
+lists in the system is left to SIMBAD's letter, and a wide pair is never read
+this way, since the two catalogues letter wide systems apart (Gl 195 A and B are
+Capella's H and L). Without it the primary takes the nearer star and its
+companion is drawn a second time beside that star's own record.
 
 `starOf` hands a letter its star before any route runs: the one it is seated
 on, else the one SIMBAD-listed source it owns.
