@@ -59,12 +59,13 @@ describe('appMagCameraDisplay', () => {
 
 describe('formatVariability', () => {
   const value = (periodDays: number, amplitudeMag: number) =>
-    formatVariability(VAR_TYPE_MIRA, periodDays, amplitudeMag)?.value;
+    formatVariability(VAR_TYPE_MIRA, Math.fround(periodDays), Math.fround(amplitudeMag))?.value;
 
   it.each([
     ['Alpha Circini', 0.004737, 0.03, 'Period 6.8 min · Δmag 0.03'],
     ['Gamma Equulei', 0.00868, 0.19, 'Period 12.5 min · Δmag 0.19'],
     ['Altair', 0.0634, 0.004, 'Period 1.5 h · Δmag 0.004'],
+    ['a swing of exactly 0.01', 0.0542, 0.01, 'Period 1.3 h · Δmag 0.01'],
     ['RR Lyrae', 0.56686776, 1.06, 'Period 13.6 h · Δmag 1.06'],
     ['Delta Cephei', 5.366, 0.89, 'Period 5.37 d · Δmag 0.89'],
     ['Mira', 329, 8.5, 'Period 329 d · Δmag 8.50'],

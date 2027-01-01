@@ -107,7 +107,8 @@ export function formatVariability(
   amplitudeMag: number,
 ): { label: string; value: string } | null {
   if (!(periodDays > 0) || !(amplitudeMag > 0)) return null;
-  const swing = amplitudeMag.toFixed(amplitudeMag < 0.01 ? 3 : 2);
+  const fine = amplitudeMag.toFixed(3);
+  const swing = Number(fine) < 0.01 ? fine : amplitudeMag.toFixed(2);
   return {
     label: PAIR_VARIABLE_LABELS[varType] ?? 'Variable',
     value: `Period ${formatVariabilityPeriod(periodDays)} · Δmag ${swing}`,
