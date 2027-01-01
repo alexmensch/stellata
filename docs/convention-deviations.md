@@ -80,8 +80,8 @@ Star Catalogue for HR 6493; the fifth edition's name column does not print it.
 ### Where we depart from the paper itself
 
 - **9 Lyn** is HIP 31526 (HD 46318). The paper prints HD 43618, two digits
-  transposed: its magnitude, 6.5, is HD 46318's 6.56 and not HD 43618's 6.85, and
-  SIMBAD names HD 46318.
+  transposed: that star is at declination −65.5°, never above Greenwich's horizon,
+  and the paper's magnitude, 6.5, is HD 46318's 6.56.
 - **20 Lyn** is both stars of a 15″ pair, HIP 35731 and HIP 35726. The paper gives one
   HD number, 57066, with magnitude 6.86, which is the two stars' combined light (7.49
   and 7.72).

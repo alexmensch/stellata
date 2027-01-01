@@ -33,6 +33,17 @@ totals the paper states — 2,935 stars, 22 duplicates, 83 that cannot be locate
 and Uranus — and to its magnitudes: each star's printed V against Hipparcos's,
 which a misread HD digit would break.
 
+**Four stars miss Hipparcos's V by more than 0.6, and each is the right star.**
+SIMBAD gives each the same number, and the General Catalogue number the paper
+prints beside the HD falls where the star's right ascension puts it.
+
+| Number | Paper V | Hipparcos V | |
+|---|---|---|---|
+| 2 Equ | 7.4 | 6.72 | a 2.9″ pair: 6.72 is both stars' light, 7.4 about one's |
+| 81 Vir | 7.9 | 7.05 | a 2.7″ pair, likewise |
+| 14 Aqr | 7.6 | 6.45 | the variable IW Aqr, a red star (B−V 1.6) |
+| 3 Lib | 8.09 | 7.18 | unexplained: one star in Hipparcos |
+
 ## Reading the stars table
 
 - **`object`** — `star`, or what else the number names: `nebula` (33 And, M 31),

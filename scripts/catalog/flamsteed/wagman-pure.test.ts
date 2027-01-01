@@ -50,6 +50,7 @@ describe('the committed transcription, against the totals the paper states', () 
     expect(counts.get(CON_INDEX.get('tuc')!)).toBeUndefined();
   });
 
+  // Why each of the four is still the right star: /data/flamsteed/README.md#provenance.
   it('names stars of the magnitude it prints, to 0.6, save four', () => {
     const { hdByHip, vmag } = HIP_PHOTOMETRY.read();
     const hipOf = new Map([...hdByHip].map(([hip, hd]) => [hd, hip]));
