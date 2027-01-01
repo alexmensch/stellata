@@ -351,9 +351,10 @@ unless another home is named; the committed gates are
   `merge` or `reinstate` event; there were no presence events (membership is
   1:1 with the prior build) and no merges or splits. The complete
   identity surface is the five CNS5 Gliese renumberings, bridged in
-  `data/sid/sameas-overrides.tsv`; a later label change that moves an
-  unbridged canonical key off its record fails
-  [the release baseline's gate](../membership/release-baseline/README.md#the-gate).
+  `data/sid/sameas-overrides.tsv`; a later label change that leaves an
+  unbridged canonical key on no record fails
+  [the release baseline's gate](../membership/release-baseline/README.md#the-gate),
+  and one that moves to another record must not be bridged.
 - **Review queues, disposed.** The two queues the ledger owns. Each
   HD/HIP route disagreement is two cross-walks binding different components
   of a resolved pair: one record holds both designations and the HD route

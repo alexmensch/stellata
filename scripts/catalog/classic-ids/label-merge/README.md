@@ -289,9 +289,10 @@ resolving to the wrong star is worse than one resolving to nothing. No second
 Tycho entry names HD 330122 — the case [A withheld number attaches to no record](#a-withheld-number-attaches-to-no-record-and-that-is-the-answer) already
 describes for the withheld set.
 
-`../parity-ledger.test.ts` fails once a record ships HD 330122, and
-[the release baseline's gate](../../membership/release-baseline/README.md#the-gate)
-on any other number a record shipped at the last release and none does now.
+`../parity-ledger.test.ts` fails once a record ships HD 330122. Any other number
+a record shipped at the last release and none does now is a `designation-gone`
+row and a moved count, which `build:membership` refuses until it is accepted
+([The summary](../../membership/release-baseline/README.md#the-summary)).
 
 ## What the merge compares values on
 
