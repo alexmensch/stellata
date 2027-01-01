@@ -502,7 +502,7 @@ change that costs nothing says why, or shows a table of `~`.
 
 **The character is the mark, wherever it sits on the line.** The guard
 takes every row key a marked line names — `<scenario>|<backend>`, an
-optional `|compute`, emphasis and punctuation stripped — and demands an
+optional `|compute` or `|cpu`, emphasis and punctuation stripped — and demands an
 `accepted:` line for each, so reporting one inline (`all ~ except
 **lg|webgpu|compute +0.44 ✗** (compaction, not refill)`) is as binding as a
 pasted table row. A marked line naming no key fails on its own text: there

@@ -12,7 +12,7 @@ import {
 } from '../../src/client/debug/frame-cost/passes/passes-pure';
 import type { FramePacing } from '../../src/client/scene/frame-loop/frame-loop';
 import {
-  COMPUTE_ROW, CPU_ROW, DEFAULT_DWELL_FRAMES, DEFAULT_DWELL_PACING, DWELL_PACINGS, DWELL_READBACK_EVERY_FRAMES,
+  SUB_ROWS, DEFAULT_DWELL_FRAMES, DEFAULT_DWELL_PACING, DWELL_PACINGS, DWELL_READBACK_EVERY_FRAMES,
   THROUGHPUT_WINDOW_FRAMES,
 } from './dwell/dwell-pure';
 import { DEFAULT_SWEEP_SCALES } from './sweep/sweep-pure';
@@ -184,7 +184,7 @@ export function usage(): string {
     '  --baseline <path>        diff this run against a saved one and print the verdicts',
     '  --pin <path>             dwell: write this run as the perf pin (with --json; /RELEASING.md#perf-pin)',
     '  --against-pin <path>     dwell: verdicts against a pin; a ✗ or a refused row exits 1',
-    '  --accept <scenario>|<backend>[|compute|cpu]:<bead>  dwell, with --pin: accept a ✗ and pin its value, repeatable',
+    `  --accept ${ACCEPT_FORM}:<bead>  dwell, with --pin: accept a ✗ and pin its value, repeatable`,
     `  --cooldown-ms <n>        idle between contexts so each starts cold    (default ${ARG_DEFAULTS.cooldownMs})`,
     'Contexts run in the scenario order given; all = the canon order.',
     'Exit codes: 0 ok · 1 scenario failed / refused / software adapter · 2 bad flags or unreachable url · 3 not armed',
@@ -220,7 +220,8 @@ const MODE_ONLY_FLAGS: Readonly<Record<string, readonly Mode[]>> = {
   accept: ['dwell'],
 };
 
-const ACCEPT_KEY = new RegExp(`^(${SCENARIO_NAMES.join('|')})\\|(${BACKENDS.join('|')})(\\|(?:${COMPUTE_ROW}|${CPU_ROW}))?$`);
+const ACCEPT_KEY = new RegExp(`^(${SCENARIO_NAMES.join('|')})\\|(${BACKENDS.join('|')})(\\|(?:${SUB_ROWS.join('|')}))?$`);
+const ACCEPT_FORM = `<scenario>|<backend>[|${SUB_ROWS.join('|')}]`;
 
 /** The whole canon in canon order. Order, not membership: a pin's rows are
  *  only ever compared against a row taken at the same position, so a
@@ -236,7 +237,7 @@ export function parseAccept(raw: string): AcceptedMark {
   const key = at < 0 ? raw : raw.slice(0, at);
   const bead = at < 0 ? '' : raw.slice(at + 1).trim();
   if (!ACCEPT_KEY.test(key) || bead.length === 0) {
-    throw new ArgError(`--accept takes <scenario>|<backend>[|${COMPUTE_ROW}|${CPU_ROW}]:<bead-id>; got '${raw}'`);
+    throw new ArgError(`--accept takes ${ACCEPT_FORM}:<bead-id>; got '${raw}'`);
   }
   return { key, bead };
 }
@@ -463,7 +464,7 @@ export function pinUsage(): string {
     'Usage: pnpm run perf:pin -- <run.json.gz>... [flags]',
     '  <run.json.gz>...         saved --json runs of ONE commit, any order; a row comes from the newest holding it sound',
     '  --pin <path>             the pin to write                          (default scripts/perf/pins/<adapter slug>.json)',
-    '  --accept <scenario>|<backend>[|compute|cpu]:<bead>  accept a ✗ against the pin being replaced, repeatable',
+    `  --accept ${ACCEPT_FORM}:<bead>  accept a ✗ against the pin being replaced, repeatable`,
     '  --dry-run                print the rows, their runs and the verdicts; write nothing',
     'Exit codes: 0 written (or a clean dry run) · 1 refused · 2 bad flags or an unreadable run file',
   ].join('\n');
