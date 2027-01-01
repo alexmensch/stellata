@@ -7,7 +7,7 @@ motion and V-magnitude cascades here for TYC-bearing records with no
 Gaia solution.
 
 ```
-tycho2_main.tsv     372,629 rows from I/259/tyc2. Mean position
+tycho2_main.tsv     372,630 rows from I/259/tyc2. Mean position
                     (ra_mdeg/de_mdeg), the observation epochs behind it
                     (ep_ra/ep_de), proper motion + errors, BT/VT + errors,
                     prox, HIP, pflag, and the observed ra_icrs/de_icrs.
@@ -89,9 +89,10 @@ supplement only where the main table has no row.
 
 The pull derives the mentioned-TYC set (`tycho2Request`, `scripts/refresh/tycho2/`) from the
 membership manifest's `tyc` column (372,177) unioned with IV/25's own TYCs
-(335 more than the manifest already names), for 372,512 requested. The pull
-also keeps every row whose `hip` names one of the manifest's 118,218 HIPs, so
-both entries Tycho-2 gives a HIP are in the table for the pair rule
+and the entries its re-keyed HD corrections moved an HD off (336 more than the
+manifest already names), for 372,513 requested. The pull also keeps every row
+whose `hip` names one of the manifest's 118,218 HIPs, so both entries
+Tycho-2 gives a HIP are in the table for the pair rule
 ([The request set](/scripts/refresh/tycho2/README.md#the-request-set)):
 2,608 main and 3,185 supplement rows (every supplement one `flag='H'`) that
 no TYC names.
@@ -107,8 +108,8 @@ Coverage, re-measured 2027-01-01 against the committed tables:
 | Cohort | Requested | Reached |
 |---|---|---|
 | Manifest TYCs | 372,177 | 372,159 |
-| IV/25-only TYCs | 335 | 333 |
-| Union | 372,512 | 372,492 |
+| TYCs off IV/25 and its corrections alone | 336 | 334 |
+| Union | 372,513 | 372,493 |
 
 The refresh hard-fails on a manifest TYC that reaches neither table **and**
 whose pair entry is unreached too. All 371,328 manifest TYCs with `TYC3=1`
@@ -189,7 +190,7 @@ checks the Gaia tier.
   CDS is unreachable. The stamp (`data/stamps/refresh-tycho2.json`,
   `answeredBy`) names which answered.
 - **Retrieved**: 2026-08-25; re-pulled from CfA 2026-11-16 with the rows naming a manifest HIP, and from
-  IDIA 2027-01-01 on a moved request.
+  IDIA 2027-01-01 on a moved request, to the same bytes.
 - **Licence**: CC BY-NC 3.0 IGO, on its [ReadMe](https://vizier.cfa.harvard.edu/ftp/cats/I/259/ReadMe); credit ESA
   ([Licences of catalogue tables](/data/README.md#licences-of-catalogue-tables)). Cite
   [Høg 2000](/data/papers/index.md#hog2000).

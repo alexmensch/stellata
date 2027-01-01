@@ -50,7 +50,8 @@ both forms.
 ### Each mirror against the committed files
 
 Each pull answered by one mirror alone into a scratch folder and compared byte
-for byte with `data/`, whose files CfA answered but Tycho-2's, which are IDIA's:
+for byte with `data/`, whose files CfA had answered (Tycho-2's were since re-pulled
+from IDIA, to the same bytes):
 
 | Mirror | Measured | Result |
 |---|---|---|
