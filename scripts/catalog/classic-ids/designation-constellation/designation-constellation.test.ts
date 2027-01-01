@@ -3,9 +3,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { loadCatalog } from '../../catalog-lookup';
+import { flamsteedText } from '../../flamsteed/flamsteed-text-pure';
+import { pushTo } from '../../../util/map-buckets-pure';
+import { angularSeparationArcsec } from '../../../../src/astro-core/equatorial-basis';
 import { committedBuildCounts } from '../../build-counts';
-import type { SearchEntry } from '../../../../src/catalog-format/record/catalog-pure';
-import { CON_INDEX } from '../../parse/constellations/constellations';
+import { flamsteedConIndex, type SearchEntry } from '../../../../src/catalog-format/record/catalog-pure';
+import { starDesignations } from '../../../../src/catalog-format/naming/star-designations';
+import { CON_INDEX, CONSTELLATIONS } from '../../parse/constellations/constellations';
 import { publicFile } from '../../../util/paths';
 import { PUBLIC_FILES } from '../../../../src/catalog-format/public-artifacts/public-artifacts';
 
@@ -68,6 +73,34 @@ describe.skipIf(!built)('designation constellation on the wire', () => {
     // has to leave with the Flamsteed number or the wrong star keeps `m Ori`.
     expect(byHd.get(35148)?.b).toBeUndefined();
     expect(byHd.get(222561)?.b).toBeUndefined();
+  });
+
+  it('puts a Flamsteed number in its own constellation where the Bayer letter is another\'s', () => {
+    const forms = (hip: number): string[] => starDesignations(byHip.get(hip)!, CONSTELLATIONS, 0n);
+    expect(forms(33485)).toEqual(expect.arrayContaining(['ψ¹⁰ Aur', '16 Lyn']));
+    expect(forms(7607)).toEqual(expect.arrayContaining(['υ Per', '51 And']));
+  });
+
+  it('finds one star under a number in its own constellation, and another under that number in the Bayer letter\'s', () => {
+    const holders = (form: string): (number | undefined)[] => index
+      .filter((e) => e.f !== undefined && `${e.f} ${CONSTELLATIONS[flamsteedConIndex(e)].code}` === form).map((e) => e.hip);
+    expect(['16 Lyn', '16 Aur', '51 And', '51 Per'].map(holders)).toEqual([[33485], [24727], [7607], [19812]]);
+  });
+
+  /** Above the widest pair IV/27A prints one number on, 58 Cet at 152″, and far below 47 Oph's two stars at 7.4°. */
+  const SAME_SYSTEM_ARCSEC = 180;
+
+  it('puts one Flamsteed number on one system: linked by its WDS anchor, or a close pair', async () => {
+    const catalog = await loadCatalog();
+    const holders = new Map<string, SearchEntry[]>();
+    for (const e of index) if (e.f !== undefined) pushTo(holders, flamsteedText({ number: e.f, conIndex: flamsteedConIndex(e) }), e);
+    const parted = [...holders].flatMap(([text, [first, ...rest]]) => rest.flatMap((e) => {
+      if ((e.cp ?? e.i) === (first.cp ?? first.i)) return [];
+      const apart = angularSeparationArcsec(catalog.record(first.i), catalog.record(e.i));
+      return apart > SAME_SYSTEM_ARCSEC ? [text] : [];
+    }));
+    // IV/25 puts 40 Eri B's HD number on a background star.
+    expect(parted).toEqual(['40 Eri']);
   });
 
   it('emits dc on exactly the pinned population', () => {

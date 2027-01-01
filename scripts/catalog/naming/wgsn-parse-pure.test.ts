@@ -5,6 +5,7 @@ import {
   FAINTS_HEADER,
   NEC_HEADER,
   parseFaintsCorrections,
+  parseNecCorrections,
   parseNecCsv,
   parseWgsnFaintsCsv,
 } from './wgsn-parse-pure';
@@ -21,7 +22,7 @@ describe('parseNecCsv', () => {
       NEC_HEADER,
       '5,,HIP 88,0.269,-48.8,5.698,5.489,G6/8III,9081,224834,τ Phoenicis,Phoenix,546.06,0.911,,',
       '3,,,0.143,-53.09,6.48,6.415,~,_,224782A,null,Phoenix,193.01,0.616,,',
-    ].join('\n'), NEC);
+    ].join('\n'), NEC, NO_CORRECTIONS);
     expect(rows).toHaveLength(2);
     expect(rows[0]).toMatchObject({
       hip: 88, hr: 9081, hd: 224834, hdComponent: null,
@@ -37,7 +38,7 @@ describe('parseNecCsv', () => {
       NEC_HEADER,
       '1,,HIP 518A,0.1,1.0,5.0,4.9,G0,-,62264AB,κ Ceti,Cetus,10,0.6,,',
       '2,,-,0.2,2.0,6.0,5.9,B9,-,-,* bet Cen B,Centaurus,20,0.1,,',
-    ].join('\n'), NEC);
+    ].join('\n'), NEC, NO_CORRECTIONS);
     expect(rows[0]).toMatchObject({
       hip: 518, hipComponent: 'A', hr: null, hd: 62264, hdComponent: 'AB',
     });
@@ -48,12 +49,12 @@ describe('parseNecCsv', () => {
 
   it('fails loudly on a key shape neither parsed nor a null spelling', () => {
     const line = '1,,HIP 518 A,0.1,1.0,5.0,4.9,G0,,1,,Cetus,10,0.6,,';
-    expect(() => parseNecCsv([NEC_HEADER, line].join('\n'), NEC))
+    expect(() => parseNecCsv([NEC_HEADER, line].join('\n'), NEC, NO_CORRECTIONS))
       .toThrow(/unparsed HIP cell "HIP 518 A"/);
   });
 
   it('rejects a drifted header', () => {
-    expect(() => parseNecCsv('NEC,Name,HIP\n1,,', NEC)).toThrow(/header drifted/);
+    expect(() => parseNecCsv('NEC,Name,HIP\n1,,', NEC, NO_CORRECTIONS)).toThrow(/header drifted/);
   });
 });
 
@@ -80,6 +81,21 @@ describe('parseWgsnFaintsCsv', () => {
       '10002,Toliman,HIP 71683,219.9,-60.83,-0.01,G2,,128620,,Centaurus,4.4,0.71,,,14396-6050B',
     ].join('\n'), FAINTS, NO_CORRECTIONS);
     expect(rows[0].wds).toBe('14396-6050B');
+  });
+});
+
+describe('NEC.csv corrections', () => {
+  const ROW = '4468,,HIP 100893A,174.1456078,-33.57005998,5.89,,~,4469,100893A,* 22 Crt A,Crater,,,,';
+  const parsed = (csvRow: string) => parseNecCsv([NEC_HEADER, csvRow].join('\n'), NEC, {
+    sets: parseNecCorrections('nec\tcolumn\tprinted\tvalue\tevidence\n4468\tHIP\tHIP 100893A\tHIP 56620A\tx\n', CORRECTIONS), file: CORRECTIONS.file,
+  });
+
+  it('sets the cell it refutes before the parse reads it', () => {
+    expect(parsed(ROW)[0]).toMatchObject({ hip: 56620, hipComponent: 'A', hd: 100893 });
+  });
+
+  it('fails once the file states something else there', () => {
+    expect(() => parsed(ROW.replace('HIP 100893A', 'HIP 1A'))).toThrow(/corrects HIP "HIP 100893A", but the .* states "HIP 1A"/);
   });
 });
 

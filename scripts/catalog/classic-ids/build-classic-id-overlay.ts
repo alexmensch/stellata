@@ -44,7 +44,7 @@ function logOverlay(
   console.log(
     `overlay: ${overlay.size} source_ids — hd ${counts.overlayHd}, ` +
       `hip ${counts.overlayHip}, hr ${counts.overlayHr}, gj ${counts.overlayGj}, ` +
-      `bayer ${counts.overlayBayer}, flamsteed ${counts.overlayFlamsteed}`,
+      `bayer ${counts.overlayBayer}`,
   );
   console.log(
     `HD→TYC route: ${counts.tycResolvedToSource} / ${counts.tyc2HdDistinctTyc} ` +

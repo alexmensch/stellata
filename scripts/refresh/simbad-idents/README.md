@@ -24,7 +24,7 @@ Two scopes, set by what each class costs over the whole of SIMBAD (counted
 on SIMBAD-Harvard):
 
 - **Whole-sky**: `* ` (Bayer and Flamsteed, and every other number SIMBAD
-  writes in the `NN Con` form, [Which SIMBAD numbers are Flamsteed numbers](../../catalog/simbad/README.md#which-simbad-numbers-are-flamsteed-numbers)),
+  writes in the `NN Con` form, [The Flamsteed rule](../../catalog/flamsteed/README.md#the-rule)),
   `** ` (double-star discoverer codes), `Gmb ` (Groombridge), `NAME `, `LAL `,
   `Ross `, `Wolf ` — 153,260 ids in one query (2026-11-18), 132,504 of them
   `** ` and 41 `Gmb `.
