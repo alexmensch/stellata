@@ -27,7 +27,7 @@ import {
   stageFile, stageFileName, type LineageLayout, type StageLineageSpec, type StageOutputKey,
 } from '../../../src/catalog-format/pipeline-outputs/lineage-files';
 
-const README = 'scripts/catalog/lineage/identity/README.md#re-founding';
+const README = '/scripts/catalog/lineage/identity/README.md#re-founding';
 
 /** The stage's measured cost, pinned so lineage cannot quietly grow. See storage/README.md#format-and-budgets. */
 export interface LineageBudget {
