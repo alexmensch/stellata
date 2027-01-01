@@ -36,6 +36,7 @@ import { LMC_DISTANCE_PC } from '../catalog/distance/refinement/distance-overrid
 import { tagOf, WITNESSES, type OpticalVia, type WitnessName } from './optical/witnesses-pure';
 import { fold } from '../util/counts/tally-pure';
 import type { Stage6Result } from './multiples/attach-multiples';
+import { OWN } from './multiples-record-pure';
 import { MULTIPLES_TSV, MULTIPLES_TSV_PATH } from './multiples-tsv';
 import { astrometryRequestIds, type Stage2Result } from './resolve/resolve-pairs';
 import { calibration, fitMagnitudeDifference, fitMissScatter, fitSample, turnedMatches } from './resolve/companion-match/fit-fixture';
@@ -433,6 +434,13 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('encodes Stage 6\'s records to the committed multiples.tsv, byte for byte', () => {
     expect(MULTIPLES_TSV.serialize(s6.rows) === readFileSync(MULTIPLES_TSV_PATH, 'utf8')).toBe(true);
+  });
+
+  it('leaves no component untyped whose own source SIMBAD types under any WDS letter', () => {
+    const untyped = s6.rows.filter((row) => row.spectVia === 'none' && row.gaiaOrigin === OWN && row.gaiaSourceId !== null && c.typedWdsSources.has(row.gaiaSourceId));
+    expect(untyped.map((row) => [row.systemId, row.comp])).toEqual([]);
+    const carinae = s6.rows.find((row) => row.systemId === '10444-6000-Ab1,Ab2' && row.comp === 'Ab1');
+    expect([carinae?.spect, carinae?.spectVia]).toEqual(['O8III+O9V', 'simbad_source_shared']);
   });
 
   it('hands main frozen rows, and logs the Stage 6 lines', () => {

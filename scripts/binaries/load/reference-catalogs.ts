@@ -31,7 +31,7 @@ import {
   buildMscLookup, type MscComponentRow, type MscOrbitRow, type MscSystemRow,
 } from './msc-pure';
 import { MSC_COMPONENTS, MSC_ORBITS, MSC_SYSTEMS } from './msc-source';
-import { joinSimbadWdsSpectra, parseSimbadWdsXids, type SimbadWdsXid } from './simbad-pure';
+import { joinSimbadWdsSpectra, parseSimbadWdsXids, typedWdsSources, type SimbadWdsXid, type TypedWdsObject } from './simbad-pure';
 import { SIMBAD_WDS_SPTYPE } from './simbad-wds-sptype-source';
 import {
   MSC_SYNTHESIS_OUTCOMES, applyOrb6ComponentOverrides, synthesizeMscInnerPairs, synthesizeOrb6OrphanPairs,
@@ -117,6 +117,7 @@ export interface ReferenceCatalogs {
   /** README.md#the-manifest */
   readonly manifestStars: readonly ManifestStar[];
   readonly simbadWdsXids: ReadonlyMap<ComponentKey, SimbadWdsXid>;
+  readonly typedWdsSources: ReadonlyMap<string, TypedWdsObject>;
   /** Pair rows Stage 5 rejects before any measured tier, each with its reason. */
   readonly opticalPairRejections: ReadonlyMap<PairRowKey, string>;
   readonly wdsDedup: readonly WdsDedupDecision[];
@@ -191,6 +192,7 @@ export function assembleReferenceCatalogs(inputs: Stage1Inputs): ReferenceCatalo
     indices: Object.freeze(indices),
     manifestStars: manifest.stars,
     simbadWdsXids: inputs.simbadWdsXids,
+    typedWdsSources: typedWdsSources(inputs.simbadSptypeByOid, inputs.simbadWdsXids.values()),
     opticalPairRejections: inputs.opticalPairRejections,
     wdsDedup: Object.freeze([...deduped.decisions]),
     orb6Grades: Object.freeze([...inputs.orb6.grades]),
