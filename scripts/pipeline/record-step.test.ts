@@ -10,7 +10,7 @@ import { REPO_ROOT } from '../util/paths';
 import { manualDescription, manualFreshness, pullQueryHash, requestHash } from './freshness';
 import { loadTable } from './step-table/load-table';
 import { pipelineTree } from './pipeline-tree';
-import { holdLocks } from './locks';
+import { holdLocks, LOCKS_LOST } from './locks';
 import { tsManualFixture } from './manual-step-fixture';
 import type { Rerun } from './record-args-pure';
 import { owePull, recordStep, type OweOutcome, type RecordOutcome } from './record-step';
@@ -133,7 +133,7 @@ describe('recordStep', () => {
   it('fails a run whose lock holder died and leaves the record as it was', async () => {
     write('req.tsv', 'r1\n');
     const step = pull(`import subprocess\nsubprocess.run(["pkill", "-f", ${JSON.stringify(pipelineTree(root).locks)}])`);
-    expect(await record([step], step.name)).toEqual({ kind: 'failed', reason: 'its lock holder died while it ran' });
+    expect(await record([step], step.name)).toEqual(LOCKS_LOST);
     expect(existsSync(pipelineTree(root).manualStamp(step.name))).toBe(false);
   });
 

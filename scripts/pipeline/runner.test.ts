@@ -17,6 +17,7 @@ import {
   importTimeProblems, loadTable, TABLE_LOAD_BUILTINS, WALKABLE, walkOutputsModules, type Loaded,
 } from './step-table/load-table';
 import { buildFiles } from './build-files';
+import { LOCKS_LOST } from './locks';
 import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';
@@ -318,7 +319,7 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
     write('steps/a.ts', `import { execFileSync } from 'node:child_process';\n${source.replace(/\}\n$/, `  execFileSync('pkill', ['-f', ${JSON.stringify(pipelineTree(root).locks)}]);\n}\n`)}`);
     const { verdicts, status } = await run([step], ['a']);
     expect(read('a.out')).toBe('a(x)');
-    expect(verdicts.get('a')).toEqual({ kind: 'failed', reason: 'its lock holder died while it ran' });
+    expect(verdicts.get('a')).toEqual(LOCKS_LOST);
     expect(status).toBe(1);
     expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
     write('steps/a.ts', source);
