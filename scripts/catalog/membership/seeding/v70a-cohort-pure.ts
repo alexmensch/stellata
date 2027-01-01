@@ -11,7 +11,7 @@ import { cns5Gl } from '../additions/addition-items-pure';
 import type { RowDeriver } from '../binding/binding-outcomes-pure';
 import type { BindingDispositionRow } from '../binding/binding-review-dispositions-pure';
 import { bindingReviewKey, type V70aListedReason } from '../ledger-rows-pure';
-import { printedGl, type SeedPlace } from './seed-records-pure';
+import { printedGl, v70aRowsByNumber, type SeedPlace } from './seed-records-pure';
 
 /** A V/70A row that founds no record. `evidence` is the designation or source the reason rests on, empty where nothing names the star. */
 export interface V70aListed {
@@ -47,17 +47,6 @@ export function placesOf(places: Iterable<SeedPlace>, { hdToTycs }: Pick<Primary
 
 const letterOf = (gl: string): string => normaliseGjKey(gl)!.slice(bareGjKey(normaliseGjKey(gl)!).length);
 const glCells = (gl: string) => ({ tyc: '', hip: '', hd: '', gl });
-
-/** V/70A's rows of stars, by bare number, each number's in component order. */
-function rowsByNumber(tables: Pick<PrimaryTables, 'gliese'>): Map<string, GlieseRow[]> {
-  const out = new Map<string, GlieseRow[]>();
-  const rows = [...new Set(tables.gliese.byKey.values())].sort((a, b) => compareCodeUnits(a.ref.row, b.ref.row));
-  for (const row of rows) {
-    const key = normaliseGjKey(printedGl(row));
-    if (key !== null) pushTo(out, bareGjKey(key), row);
-  }
-  return out;
-}
 
 interface Context {
   readonly tables: PrimaryTables;
@@ -133,7 +122,7 @@ export function v70aCohort(input: Omit<Context, 'objectsOf'> & {
   const listed: V70aListed[] = [];
   const coveredCns5 = new Set<number>();
   const seededOn = new Map<string, string>();
-  for (const [number, rows] of rowsByNumber(tables)) {
+  for (const [number, rows] of v70aRowsByNumber(tables.gliese)) {
     const census = cns5Of.get(number) ?? [];
     let first: string | null = null;
     for (const row of rows) {

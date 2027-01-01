@@ -59,6 +59,10 @@ describe('v70aCohort', () => {
     expect(listed).toEqual([['NN 3006', 'unidentified', '']]);
   });
 
+  it('judges no row for the Sun', () => {
+    expect(cohort([star('Sun'), star('NN 3001')])).toMatchObject({ gls: [], listed: [['NN 3001', 'unidentified', '']] });
+  });
+
   it('lists a row whose star is a place, by the HD it prints or by SIMBAD\'s or CNS5\'s word', () => {
     expect(cohort([star('Gl 1', '', '100'), star('Gl 2', '', '999'), star('Gl 3'), star('Gl 4'), star('Gl 5')], {
       derives: { 'Gl 2': 's2', 'Gl 3': 's3' }, objects: { s3: object({ tyc: '1-1-1' }) },

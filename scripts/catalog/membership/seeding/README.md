@@ -15,7 +15,8 @@ scripts/catalog/membership/seeding/
                            on. Pure.
   seed-records-pure.ts     seedPlaces (every entry and HIP a star is seeded
     (+ test)               from), rosterSeeds (which seed each roster line
-                           takes), a seed's cells (seedHds, seedGls), and
+                           takes), a seed's cells (seedHds, seedGls),
+                           v70aRowsByNumber, V/70A's rows of stars, and
                            seedRulings, what the reviewed cell dispositions
                            say of them. Pure.
   ruling-checks-pure.ts    requireRulingsHold: each cell disposition still
@@ -107,7 +108,7 @@ by its number or as the row that founds it, in V/70A's own `name` and `comp`, so
 | `hd_on_record` | <!-- count:membership-manifest/membership.v70a-listed.hd-on-record -->47<!-- /count --> | the HD, a place's |
 | `star_on_record` | <!-- count:membership-manifest/membership.v70a-listed.star-on-record -->6<!-- /count --> | the place's HIP or TYC |
 | `cns5_components` | <!-- count:membership-manifest/membership.v70a-listed.cns5-components -->15<!-- /count --> | CNS5's numbers for the system's stars |
-| `unidentified` | <!-- count:membership-manifest/membership.v70a-listed.unidentified -->141<!-- /count --> | empty: SIMBAD is asked about the manifest's own numbers, so its silence on one of these says nothing. Identifying them is `stellata-hooj.50.1` |
+| `unidentified` | <!-- count:membership-manifest/membership.v70a-listed.unidentified -->140<!-- /count --> | empty: SIMBAD is asked about the manifest's own numbers, so its silence on one of these says nothing. Identifying them is `stellata-hooj.50.1` |
 
 ## The origin of a seed
 

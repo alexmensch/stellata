@@ -78,6 +78,7 @@ import { GLIESE } from '../gliese-source';
 import { lookupGlieseOwnRow } from '../gliese-parse-pure';
 import { V70A_LISTED } from './v70a-listed-tsv';
 import { ORIGIN_KEYS } from './origin-keys';
+import { v70aRowsByNumber } from './seeding/seed-records-pure';
 import { PUBLIC_FILES } from '../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
 import { ascending, compareCodeUnits } from '../../../src/astro-core/order-pure';
@@ -379,7 +380,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const answered = new Set(manifest.flatMap(({ gl }) => lookupGlieseOwnRow(gliese, gl)?.ref.row ?? []));
     const founding = new Set(manifest.map(({ originKey }) => originKey));
     const listed = new Set(readArtifact(V70A_LISTED).map((r) => `${r.name}|${r.comp}`));
-    const stars = [...new Set(gliese.byKey.values())].filter((r) => r.name !== 'Sun');
+    const stars = [...v70aRowsByNumber(gliese).values()].flat();
     const misfiled = stars.filter((r) => (answered.has(r.ref.row) || founding.has(ORIGIN_KEYS.v70a(r.ref.row))) === listed.has(`${r.name}|${r.comp}`));
     expect(misfiled.map((r) => `${r.name}${r.comp}`)).toEqual([]);
     expect(stars.filter((r) => listed.has(`${r.name}|${r.comp}`))).toHaveLength(listed.size);
