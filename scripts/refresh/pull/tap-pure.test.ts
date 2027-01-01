@@ -101,6 +101,22 @@ describe('tapClient', () => {
     expect(calls.some((c) => c.url.includes('cfa'))).toBe(false);
   });
 
+  it('VizieR: falls back from CDS to CfA, then IDIA, then China-VO', async () => {
+    const asu = { source: 't', columns: [{ archive: 'ID', name: 'id' }], constraints: {} };
+    const hosts = ['tapvizier.u-strasbg.fr', 'vizier.cfa.harvard.edu', 'vizier.idia.ac.za', 'vizier.china-vo.org'];
+    for (const [down, service] of ['CDS', 'CfA', 'IDIA', 'China-VO'].entries()) {
+      const { client, calls, reported } = fake(({ url }) => {
+        if (hosts.indexOf(new URL(url).host) < down) return new Error('connect ETIMEDOUT');
+        if (url.endsWith('/capabilities')) return capabilities(null);
+        return url.includes('/asu-tsv') ? textReply(200, 'text/tab-separated-values', 'ID\n \n--\n 1\n\n') : fits(fitsBytes([{ name: 'ID', form: 'J' }], [[1]]));
+      });
+      const { result } = await client(VIZIER).query({ adql: 'SELECT "ID" AS id FROM "t"', asu }, 5);
+      expect(result.rows).toEqual([['1']]);
+      expect([...new Set(calls.map((c) => new URL(c.url).host))]).toEqual(hosts.slice(0, down + 1));
+      expect(reported).toEqual([service]);
+    }
+  });
+
   it('skips a mirror whose hard cap cannot hold limit + 1', async () => {
     const { client, syncCalls, reported } = fake(({ url }) => {
       if (url.endsWith('/capabilities')) return capabilities(url.includes('esac') ? 50_000 : 10_000_000);

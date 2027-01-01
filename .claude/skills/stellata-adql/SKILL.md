@@ -16,8 +16,7 @@ This file is the query-language layer above it.
 
 Every query goes through the TypeScript backend: `tapClient` in
 `scripts/refresh/pull/tap-pure.ts`, over `GAIA` (ESA, ARI Heidelberg
-fallback), `VIZIER` (CDS, Harvard CfA fallback) or `SIMBAD` (CDS, then its
-mirrors). It retries,
+fallback), `VIZIER` or `SIMBAD` (each CDS, then its mirrors). It retries,
 refuses overflow by row count and a query fault by the archive's message
 ([The TAP backend](/scripts/refresh/pull/README.md#the-tap-backend)). An
 ad-hoc probe is a `tsx` script calling it — cheaper than re-deriving any of

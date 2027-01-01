@@ -1,7 +1,7 @@
 # Pull — the TypeScript refresh runtime
 
 What a TypeScript pull does when it runs: one backend for Gaia, VizieR and
-SIMBAD, over TAP and, for VizieR's CfA mirror, ASU. A pull is a `pull` step on the step table
+SIMBAD, over TAP and, for VizieR's mirrors after CDS, ASU. A pull is a `pull` step on the step table
 ([Step kinds](../../pipeline/README.md#step-kinds)); the runner never runs it,
 `record.ts` does, and its committed record is `data/stamps/<step>.json`.
 
@@ -333,23 +333,23 @@ each in turn, so one such error shows only that this query was not served: a
 busy mirror answers some queries and refuses others (Harvard answered 1 of 14
 on 2026-12-25).
 
-**The `CDS`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are unverified, and the
-first PR a mirror answers verifies that mirror before it lands.** CDS
-Strasbourg was unreachable from 2026-11-05, IDIA has accepted connections
-without answering on every probe (2026-12-23, 2026-12-25), and Harvard
-mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting, a BOM,
-the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
+**The `CDS`, `IDIA`, `China-VO`, `SIMBAD-CDS` and `SIMBAD-IDIA` mirrors are
+unverified, and the first PR a mirror answers verifies that mirror before it
+lands.** CDS Strasbourg was unreachable from 2026-11-05, SIMBAD-IDIA has
+accepted connections without answering on every probe (2026-12-23, 2026-12-25),
+and Harvard mirrors SIMBAD's TAP but not VizieR's. So the CSV dialect (quoting,
+a BOM, the empty cell) of SIMBAD-CDS and SIMBAD-IDIA, each unverified mirror's
 `/capabilities` limit and error body, and whether CDS's TAP answers
-`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard)
-passed its checks on 2026-11-15: a complete answer, nulls, the overflow at
-`limit + 1`, an unknown column refused.
-Each mirror's `verified` flag is the gate: `unverified-mirrors.test.ts` fails
-on any committed `data/stamps/` record whose `answeredBy` names an unverified
-mirror, a Python pull's included, so the PR that first reaches one cannot
-land until it runs that mirror's live checks (stellata-hhaw.45.29.9 for the
-two CDS ones, stellata-hooj.49.5 for SIMBAD-IDIA), records its limit here,
-fixes whatever the checks find and sets the flag. They are separate hosts and
-may return apart, so each mirror passes on its own.
+`FORMAT=fits` are unmeasured. The `CfA` mirror (VizieR's ASU at Harvard) passed
+its checks on 2026-11-15: a complete answer, nulls, the overflow at `limit +
+1`, an unknown column refused. Each mirror's `verified` flag is the gate:
+`unverified-mirrors.test.ts` fails on any committed `data/stamps/` record whose
+`answeredBy` names an unverified mirror, a Python pull's included, so the PR
+that first reaches one cannot land until it runs that mirror's live checks
+(stellata-hhaw.45.29.9 for the two CDS ones, stellata-hooj.49.5 for
+SIMBAD-IDIA), records its limit here, fixes whatever the checks find and sets
+the flag. They are separate hosts and may return apart, so each mirror passes
+on its own.
 
 ## Columns
 

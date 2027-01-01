@@ -36,7 +36,7 @@ CNS5 `GaiaDR3`). A string drops the blanks or NULs at either end, `null` when
 nothing is left: CfA's FITS keeps a right-justified field's leading blanks
 (`  3Alp Lyr` in V/50) where CDS's text replies drop them. Arrays, bit
 fields, heaps and scaled columns throw: no pull asks for one. The table
-states which columns are floats, for [the CfA mirror's join](../README.md#the-tap-backend).
+states which columns are floats, for [an ASU mirror's join](../README.md#the-tap-backend).
 
 A file whose bytes end inside a header block or the rows is `incomplete`,
 which a retry can change: CfA's ASU sends a 1,120-byte `200` reply cut

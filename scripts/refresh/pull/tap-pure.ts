@@ -89,11 +89,13 @@ export function mirrorForms(archive: TapArchive, adql: string): Record<string, s
   return Object.fromEntries(archive.mirrors.map((m) => [m.name, mirrorAdql(m, adql)]).filter(([, text]) => text !== adql));
 }
 
-/** FITS, so a double reaches the TSV as stored: CDS's CSV and CfA's ASU text each round it their own way (fits/README.md#fits-replies). */
+/** FITS, so a double reaches the TSV as stored: CDS's CSV and ASU's text each round it their own way (fits/README.md#fits-replies). */
 export const VIZIER: TapArchive = {
   mirrors: [
     { name: 'CDS', protocol: 'tap', verified: false, url: 'https://tapvizier.u-strasbg.fr/TAPVizieR/tap' },
     { name: 'CfA', protocol: 'asu', verified: true, url: 'https://vizier.cfa.harvard.edu/viz-bin' },
+    { name: 'IDIA', protocol: 'asu', verified: false, url: 'https://vizier.idia.ac.za/viz-bin' },
+    { name: 'China-VO', protocol: 'asu', verified: false, url: 'https://vizier.china-vo.org/viz-bin' },
   ],
   format: 'fits',
   retryDelaysMs: [1_000, 2_000, 4_000],
@@ -203,7 +205,7 @@ function askedColumns(result: TapResult, asked: readonly string[], label: string
 }
 
 /**
- * The CfA mirror's two replies to one query as one: floats from its FITS, at their declared precision, every other
+ * An ASU mirror's two replies to one query as one: floats from its FITS, at their declared precision, every other
  * cell from its TSV, whose blanks are the catalogue's nulls where its binary writers put a 0 or a type minimum. A cell
  * both report with a value must agree, or the two replies are not of the same rows.
  */

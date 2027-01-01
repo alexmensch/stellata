@@ -36,15 +36,16 @@ or not at all; there is no per-table run.
   and every query one quoted whole-table query to CDS with the same table's
   ASU form for CfA.
 
-## Two mirrors, one answer
+## Any mirror, one answer
 
-`VIZIER` asks CDS's TAP first and falls back to the CfA (Harvard) mirror,
-which serves VizieR's ASU interface and no TAP
+`VIZIER` asks CDS's TAP first and falls back to CfA (Harvard), then IDIA
+(South Africa), then China-VO, each asked over VizieR's ASU interface
 ([The TAP backend](../pull/README.md#the-tap-backend)). A float reaches the
-TSV at its catalogue's declared precision from either mirror's FITS, CfA's
-other cells come from its text reply, whose blanks are the catalogue's nulls,
-and a table sorts totally ([Order](#order)), so a pull either mirror answers
-writes the same bytes. `vizierQuery` states each query once as both forms.
+TSV at its catalogue's declared precision from any mirror's FITS, an ASU
+mirror's other cells come from its text reply, whose blanks are the
+catalogue's nulls, and a table sorts totally ([Order](#order)), so a pull any
+mirror answers writes the same bytes. `vizierQuery` states each query once as
+both forms.
 
 ## Columns and formats
 
