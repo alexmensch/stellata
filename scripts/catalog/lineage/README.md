@@ -315,9 +315,10 @@ component's `multiples.tsv` row. Its contract lives beside its module, in
 ## The pairs stage
 
 `build:binaries` writes it too, after system-placement: every WDS pair row
-the binaries stages decide — a duplicate, a blank row left out, each Stage 5
+the binaries stages decide — a duplicate, an entry merged into another of the
+same star, a blank row left out, each Stage 5
 verdict and disagreement, a position-less drop — keyed on the row that founded the pair, and
-an identity row naming each component a Stage 5 rejection removes. Its
+an identity row naming each component such a decision removes. Its
 contract lives beside its module, in
 [Pairs lineage](/scripts/binaries/README.md#pairs-lineage).
 

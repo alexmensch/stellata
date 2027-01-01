@@ -81,7 +81,9 @@ scripts/binaries/
                                   and masses
                                   (multiples/README.md#masses-lineage)
                                   lineage stages
-                                  to emitArtifacts behind the row bands and
+                                  to emitArtifacts behind the row bands, the
+                                  companions-at-one-place check
+                                  (load/coincident/README.md#the-check) and
                                   Stage 7's count snapshot check. The test
                                   runs the stages over the committed
                                   inputs, holds the records to the
@@ -105,7 +107,8 @@ scripts/binaries/
   pairs-lineage-pure.ts (+ test)  PAIRS_CODES and pairsLineageLines: every
                                   pair row the stages decide, as the pairs
                                   lineage stage (#pairs-lineage); pairsIdentity,
-                                  the components a rejection removes;
+                                  the components a merge, rejection or
+                                  missing distance removes;
                                   pairParams, which the orbits stage writes too.
   load/ resolve/ astrometry/      Stages 1-7, one folder each (#the-stages).
   orbits/ optical/ multiples/
@@ -238,8 +241,8 @@ scripts/binaries/
 Inputs and outputs live in their own folders, each with its own README
 this file does not restate: `data/wds/` (WDS summary / notes / refs +
 ORB6 orbits, read through `../wds/`), `data/msc/` (MSC hierarchy / orbit /
-component tables), `data/binaries/` (the `multiples.tsv` output plus the
-curated `component_sptype_overrides.tsv` and `orb6_component_overrides.tsv`).
+component tables), `data/binaries/` (the `multiples.tsv` output and the curated
+tables).
 
 ## Pipeline at a glance
 
@@ -275,8 +278,7 @@ Three build steps in order, with `data/binaries/multiples.tsv` and
    The Gaia ids Stage 2 weighs are not an output: `build:astrometry-request`
    runs Stages 1–2 itself and unions them into the one astrometry request
    (`../catalog/astrometry-request/`). Every output lands through `emitArtifacts`
-   only once the input row bands and the count snapshot check pass, so a
-   drifted count writes nothing. `pnpm run build:binaries`.
+   only once every check passes, so a drifted count writes nothing. `pnpm run build:binaries`.
 2. **Single-star catalogue build** (`scripts/catalog/build-catalog.ts`).
    Reads the membership manifest + multiples.tsv + the SIMBAD sp_type / Gaia Apsis /
    [Bailer-Jones 2021](/data/papers/index.md#bailerjones2021) / Gaia
@@ -339,9 +341,10 @@ secondary on its canonical letter) left the file because of that
 decision, so the stage writes an identity row
 (`pairs.identity.tsv.gz`, `pairsIdentity`) under the pair's key carrying
 each such side's `synth:` key. SID allocation joins a ledger key that left
-the build to that row and retires it under the rejection's code, or parks it:
-an unplaced pair is still two stars, with no distance this build stands behind,
-and a park outranks a retire
+the build to that row: a merged entry's merges into the star that entry named,
+a rejected pair's retires, and an unplaced pair's parks. An unplaced pair is
+still two stars, with no distance this build stands behind, and a park outranks
+a retire
 ([SID events](/scripts/sid/README.md#sid-events)). A side a kept pair still
 ships stays promotion's to decide. Its counts fold into the snapshot's
 `pairs` stage ([Composition, not counting](counts/README.md#composition-not-counting)).
