@@ -49,6 +49,10 @@ another does not say which is wrong, `hd_combined_light` and `hd_extension`, whe
 the number is the pair's and which entry carries it is our convention, and a row
 that adds a number IV/25 leaves out.
 
+A Flamsteed number refused as `outranked` is a choice between two names in use
+(the IAU list's 36 Oph C is 30 Sco), and one past his count is another
+catalogue's numbering: neither is a misprint.
+
 A new file is one line in `FEEDS`, or an entry with its reason in the coverage
 test's `EXEMPT`. The test takes every table no pipeline step writes, whatever it
 is called, and a step's own output whose name says it refuses or overrules.
