@@ -58,7 +58,9 @@ scripts/util/sources/
   bare CI test job derives input sets over LFS pointer stubs. `read` opens
   every member and hands them to the parse as `input.members` (in declared
   order) and `input.member(file)`, which refuses a file the list did not
-  name; no parse opens a file itself, so one it reads cannot escape the
+  name. A member that is a declared source of its own (each corrections file) is
+  read through its `.read()`, which makes its own presence check; it is listed so
+  `files()` names it. No parse opens a file itself, so one it reads cannot escape the
   presence check or the input set. `tests/source-declarations.test.ts` fails
   on an `openDeclared` call outside `source.ts`.
 
