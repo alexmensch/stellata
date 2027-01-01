@@ -363,8 +363,9 @@ same thing — single-use helpers stay with their consumer.
   git's file list (tracked, optionally untracked-but-not-ignored), for a scan
   whose scope is the repo rather than a folder list; `presentFiles`, the names
   that are regular files on disk — git still lists a tracked file deleted but
-  not staged, and a symlink (`CLAUDE.md`) would double its target; and
-  `lfsTracked`, which of those names Git LFS stores. Shared by the repo-meta
+  not staged, and a symlink (`CLAUDE.md`) would double its target;
+  `lfsTracked`, which of those names Git LFS stores; and `filesChangedSince`,
+  what differs from a commit, deleted and untracked files included. Shared by the repo-meta
   suites under `tests/` and `doc-figures/`; `git-files.test.ts` pins the
   deleted, symlinked and untracked cases over a throwaway repo.
 - `horizons-response.ts` — the JPL Horizons endpoint, the two API limits
