@@ -1,12 +1,15 @@
 // Whether a refused mirror's copy has caught up with the committed data, asked when a pull has no other mirror left. See README.md#the-tap-backend.
 
 import { errorText } from './retry/retry-pure';
-import { tapClient, type Refused, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
+import { PROBE_TIMEOUT_MS, tapClient, type Refused, type TapArchive, type TapClientDeps, type TapMirror } from './tap-pure';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Asked once, on the short timeout: the pull has already failed, and its error waits on this. */
 async function verdict(archive: TapArchive, mirror: TapMirror, { newestRecord, mustReach }: Refused, deps: TapClientDeps): Promise<string> {
-  const client = tapClient({ ...archive, mirrors: [mirror] }, { ...deps, report: () => {} });
+  const client = tapClient({ ...archive, mirrors: [{ ...mirror, retryDelaysMs: [] }] }, {
+    ...deps, report: () => {}, transport: (url, form) => deps.transport(url, form, PROBE_TIMEOUT_MS),
+  });
   const { result } = await client.query({ adql: newestRecord }, 1);
   const newest = result.rows[0]?.[0] ?? '';
   if (!ISO_DATE.test(newest)) return `answered "${newest}" for its newest record's date; still refused`;

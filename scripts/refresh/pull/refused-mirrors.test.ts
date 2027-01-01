@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { QUIET_DEPS } from './recorded-reply';
 import { reportRefusedMirrors } from './refused-mirrors';
-import { SIMBAD, VIZIER, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
+import { PROBE_TIMEOUT_MS, SIMBAD, VIZIER, pullArchive, textReply, type HttpReply, type TapArchive } from './tap-pure';
 
 async function linesFor(answer: HttpReply, archive: TapArchive = SIMBAD) {
   const lines: string[] = [];
@@ -44,6 +44,23 @@ describe('reportRefusedMirrors', () => {
   it('says so when the mirror does not answer', async () => {
     const { lines } = await linesFor(textReply(504, 'text/html', 'Gateway Time-out'));
     expect(lines.at(-1)).toMatch(/SIMBAD-IDIA: did not say how new its copy is.*504/);
+  });
+
+  it.each([
+    ['silent', () => { throw new DOMException('timed out', 'TimeoutError'); }],
+    ['busy', () => textReply(503, 'text/html', 'TAP service too busy')],
+  ] as const)('asks a %s mirror once, on the short timeout', async (_, answer) => {
+    const timeouts: number[] = [];
+    await reportRefusedMirrors(SIMBAD, {
+      ...QUIET_DEPS,
+      report: () => {},
+      transport: async (_url, form, timeoutMs) => {
+        if (!form) return textReply(200, 'text/xml', '<capabilities/>');
+        timeouts.push(timeoutMs);
+        return answer();
+      },
+    });
+    expect(timeouts).toEqual([PROBE_TIMEOUT_MS]);
   });
 
   it('is silent for an archive with no refused mirror', async () => {
