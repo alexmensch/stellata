@@ -678,6 +678,18 @@ Rep. Prog. Phys. 65, 1741-1783 (2002) · [doi:10.1088/0034-4885/65/12/201](https
 |---|---|---|---|---|
 | Uranus main-ring radii (Table 1) | 6 41837, 5 42234, 4 42570, α 44718, β 45661, η 47175, γ 47627, δ 48300, λ 50023, ε 51149 km | verified | p. 1747, Table 1 | “6 41 837 0.3 <1% q > 3.5” |
 
+<a id="evans2024"></a>
+### Evans 2024 — Orbital Architectures of Planet-Hosting Binaries III. Testing Mutual Inclinations of Stellar and Planetary Orbits in Triple-Star Systems
+
+MNRAS 534, 575-607 (2024) · [doi:10.1093/mnras/stae2095](https://doi.org/10.1093/mnras/stae2095) · [arXiv:2409.02223](https://arxiv.org/abs/2409.02223)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| KOI-652 is a triple system already known before this work |  | verified | p. 3 | “previously identified triple systems KOI-0005, KOI-0652, KOI-2032” |
+| Relative astrometry of KOI-652 B and C, first epoch | 65.0 ± 1.2 mas at 290.9 ± 1.2° (2014-06-12) | verified | p. 21 | “KOI-0652 BC        2014-06-12    56820.44        65.0 ± 1.2     290.9 ± 1.2” |
+
 <a id="fabricius2002a"></a>
 ### Fabricius 2002a — Henry Draper catalogue identifications for Tycho-2 stars
 
@@ -2376,6 +2388,18 @@ ApJ 423, 681 (1994) · [doi:10.1086/173847](https://doi.org/10.1086/173847) · [
 | Claim | Value | Status | Page | Passage |
 |---|---|---|---|---|
 | log-normal volume-density PDF of compressible, transonic flow (2D simulation, rms Mach number 0.58, local maximum 1.85) |  | verified | p. 682, Sect. 1; p. 686, Sects. 4.2–4.3; p. 687, Fig. 3 | “shows that the density pdf is, at least in the transonic regime, very well approximated by a lognormal distribution” |
+
+<a id="vigan2012"></a>
+### Vigan 2012 — The International Deep Planet Survey I. The frequency of wide-orbit massive planets around A-stars
+
+A&A 544, A9 (2012) · [doi:10.1051/0004-6361/201218991](https://doi.org/10.1051/0004-6361/201218991) · [arXiv:1206.4048](https://arxiv.org/abs/1206.4048)
+
+- **Copy:** `submittedVersion`
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| HIP 104365 has a tight pair of companions | ~9.57″ at ~14.8° | verified | p. 9 | “A very tight pair of companions was detected at a separation of” |
+| Both companions move with HIP 104365, and are bound to each other | projected separation 9.8 AU | verified | p. 9 | “it is extremely likely that they are gravitationally bound together” |
 
 <a id="vondrak2011"></a>
 ### Vondrák 2011 — New precession expressions, valid for long time intervals

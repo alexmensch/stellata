@@ -25,48 +25,48 @@ const PARKED = '5000000000000000001';
 const IDENTITY = [
   'key\ttyc\thip\thd\tgl\tgaia_source_id\tdesignations',
   `gaia-dr3:${PARKED}\t\t\t\t\t${PARKED}\tgaia_dr3:${PARKED}`,
-  'spine:3\t1-2-1\t\t5\t\t222\thd:5|gaia_dr3:222',
-  'spine:4\t1-2-2\t\t5\t\t\thd:5',
+  'i259:3\t1-2-1\t\t5\t\t222\thd:5|gaia_dr3:222',
+  'i259:4\t1-2-2\t\t5\t\t\thd:5',
 ].join('\n') + '\n';
 
 const MEMBERSHIP = [
   'stage\tkey\trole\tcode\tparams\tevidence',
   `membership\tgaia-dr3:${PARKED}\toutcome\tmembership.admit.magnitude\t\t`,
-  'membership\tspine:3\toutcome\tmembership.admit.spine\t\t',
-  'membership\tspine:3\toutcome\tmembership.binding.bound\t{"derived_source_id":"222"}\t',
-  `membership\tspine:3\trefused\tmembership.binding.gate-mag\t{"source_id":"${REFUSED_ONLY}","via":"tyc"}\t`,
-  'membership\tspine:4\toutcome\tmembership.fold\t\tspine:3',
+  'membership\ti259:3\toutcome\tmembership.admit.spine\t\t',
+  'membership\ti259:3\toutcome\tmembership.binding.bound\t{"derived_source_id":"222"}\t',
+  `membership\ti259:3\trefused\tmembership.binding.gate-mag\t{"source_id":"${REFUSED_ONLY}","via":"tyc"}\t`,
+  'membership\ti259:4\toutcome\tmembership.fold\t\ti259:3',
 ].join('\n') + '\n';
 
-/** spine:3's placement: Gaia's fit passed over for Hipparcos-2's on its proper
+/** i259:3's placement: Gaia's fit passed over for Hipparcos-2's on its proper
  *  motion; the magnitude-term star parks, unlit. */
 const PLACEMENT = [
   'stage\tkey\trole\tcode\tparams\tevidence',
   `placement\tgaia-dr3:${PARKED}\toutcome\tplacement.parallax.gaia-dr3-inversion\t\t`,
   `placement\tgaia-dr3:${PARKED}\toutcome\tplacement.park.no-v-magnitude\t{"tyc":"","hip":"","hd":"","gl":"","gaia_source_id":"${PARKED}"}\t`,
-  'placement\tspine:3\toutcome\tplacement.direction.hip2-pm-discrepant\t\ti311:37',
-  'placement\tspine:3\toutcome\tplacement.parallax.gaia-dr3-inversion\t\tgaia-dr3-astrometry:222',
-  'placement\tspine:3\toutcome\tplacement.rv.none\t\t',
-  'placement\tspine:3\trefused\tplacement.direction.refused.pm-disagrees-with-hip2\t{"tier":"gaia_5p"}\tgaia-dr3-astrometry:222',
+  'placement\ti259:3\toutcome\tplacement.direction.hip2-pm-discrepant\t\ti311:37',
+  'placement\ti259:3\toutcome\tplacement.parallax.gaia-dr3-inversion\t\tgaia-dr3-astrometry:222',
+  'placement\ti259:3\toutcome\tplacement.rv.none\t\t',
+  'placement\ti259:3\trefused\tplacement.direction.refused.pm-disagrees-with-hip2\t{"tier":"gaia_5p"}\tgaia-dr3-astrometry:222',
 ].join('\n') + '\n';
 
-/** spine:3's brightness and colour: V printed by Hipparcos past a saturated
+/** i259:3's brightness and colour: V printed by Hipparcos past a saturated
  *  Gaia row, a SIMBAD type after one row refused on another star's Gaia id,
  *  a printed colour, and the A_V it was de-extincted by. */
 const BRIGHTNESS_COLOUR = [
   'stage\tkey\trole\tcode\tparams\tevidence',
-  'brightness-colour\tspine:3\toutcome\tbrightness-colour.ci.printed-hip-bv\t\ti239:37',
-  'brightness-colour\tspine:3\toutcome\tbrightness-colour.dust.edenhofer2024.absmag-and-ci\t{"av":"0.0412"}\t',
-  'brightness-colour\tspine:3\toutcome\tbrightness-colour.spectral.simbad\t{"namespace":"hip"}\tsimbad-sptype:42',
-  'brightness-colour\tspine:3\toutcome\tbrightness-colour.v.printed-hip\t\ti239:37',
-  'brightness-colour\tspine:3\trefused\tbrightness-colour.spectral.refused.gaia-id-contradicts\t{"tier":"simbad","namespace":"source_id"}\tsimbad-sptype:43',
-  'brightness-colour\tspine:3\trefused\tbrightness-colour.v.refused.uncalibrated\t{"tier":"gaia_riello"}\tgaia-dr3-astrometry:222',
+  'brightness-colour\ti259:3\toutcome\tbrightness-colour.ci.printed-hip-bv\t\ti239:37',
+  'brightness-colour\ti259:3\toutcome\tbrightness-colour.dust.edenhofer2024.absmag-and-ci\t{"av":"0.0412"}\t',
+  'brightness-colour\ti259:3\toutcome\tbrightness-colour.spectral.simbad\t{"namespace":"hip"}\tsimbad-sptype:42',
+  'brightness-colour\ti259:3\toutcome\tbrightness-colour.v.printed-hip\t\ti239:37',
+  'brightness-colour\ti259:3\trefused\tbrightness-colour.spectral.refused.gaia-id-contradicts\t{"tier":"simbad","namespace":"source_id"}\tsimbad-sptype:43',
+  'brightness-colour\ti259:3\trefused\tbrightness-colour.v.refused.uncalibrated\t{"tier":"gaia_riello"}\tgaia-dr3-astrometry:222',
 ].join('\n') + '\n';
 
 const SIZE = [
   'stage\tkey\trole\tcode\tparams\tevidence',
-  'size\tspine:3\toutcome\tsize.apsis-teff\t{"absmag":"1.2345","solution":"gspspec","class_index":"stated"}\tgaia-dr3-apsis:222|simbad-sptype:42',
-  'size\tspine:3\trefused\tsize.refused.apsis-teff-out-of-window\t{"solution":"gspphot"}\tgaia-dr3-apsis:222',
+  'size\ti259:3\toutcome\tsize.apsis-teff\t{"absmag":"1.2345","solution":"gspspec","class_index":"stated"}\tgaia-dr3-apsis:222|simbad-sptype:42',
+  'size\ti259:3\trefused\tsize.refused.apsis-teff-out-of-window\t{"solution":"gspphot"}\tgaia-dr3-apsis:222',
 ].join('\n') + '\n';
 
 const BACKGROUND = '5877748442128924544';
@@ -144,25 +144,25 @@ describe('traceRecords over the fixture lineage', () => {
 
   it('finds the record that refused a source no identity row carries', () => {
     const records = trace(`gaia_dr3:${REFUSED_ONLY}`);
-    expect(records.map((r) => r.key)).toEqual(['spine:3']);
+    expect(records.map((r) => r.key)).toEqual(['i259:3']);
     expect(records[0].rows.map((r) => r.code)).toContain('membership.binding.gate-mag');
   });
 
   it('finds every record a designation names, the folded one by its evidence too', () => {
-    expect(trace('hd:5').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
-    expect(trace('spine:3').map((r) => r.key)).toEqual(['spine:4']);
+    expect(trace('hd:5').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
+    expect(trace('i259:3').map((r) => r.key)).toEqual(['i259:4']);
   });
 
   it('finds a SID through its canonical key and a name through its record\'s designations', () => {
-    expect(trace('sid:7').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
-    expect(trace('Fixture Star').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
+    expect(trace('sid:7').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
+    expect(trace('Fixture Star').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
     expect(() => trace('sid:8')).toThrow(/SID 8 is not in the ledger/);
     expect(() => trace('Nobody')).toThrow(/no catalogue record is named "Nobody"/);
   });
 
   it('finds a name ignoring case and accents, refusing a fold that reaches two records', () => {
-    expect(trace('fixture star').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
-    expect(trace('Yunu').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
+    expect(trace('fixture star').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
+    expect(trace('Yunu').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
     expect(() => trace('a car')).toThrow(/"a car" reaches more than one record: "a Car" \(record 1\), "A Car" \(record 2\)/);
   });
 
@@ -188,29 +188,29 @@ const MINTED = '6000000000000000001';
 
 /** A system anchored on HD 5's record, which anchor dimming re-sized: its AB
  *  pair's rows, the minted B's size, and a CD sub-pair whose primary is a
- *  record of its own (spine:9) under the same system anchor. Another system's
- *  row cites spine:99 only. */
+ *  record of its own (i259:9) under the same system anchor. Another system's
+ *  row cites i259:99 only. */
 const PROMOTION = [
   'stage\tkey\trole\tcode\tparams\tevidence',
-  'promotion\tmultiples:S-AB/A\toutcome\tpromotion.pair-anchor.own-star\t{"via":"primary","record":"spine:3"}\tspine:3',
+  'promotion\tmultiples:S-AB/A\toutcome\tpromotion.pair-anchor.own-star\t{"via":"primary","record":"i259:3"}\ti259:3',
   'promotion\tmultiples:S-AB/B\toutcome\tpromotion.brightness.dmag-imputed\t\t',
   'promotion\tmultiples:S-AB/B\toutcome\tpromotion.colour.spectral-derived\t\t',
   'promotion\tmultiples:S-AB/B\toutcome\tpromotion.dust.edenhofer2024.absmag-only\t{"av":"0.0123"}\t',
-  'promotion\tmultiples:S-AB/B\toutcome\tpromotion.minted.keyed\t{"via":"secondary"}\tspine:3',
+  'promotion\tmultiples:S-AB/B\toutcome\tpromotion.minted.keyed\t{"via":"secondary"}\ti259:3',
   'promotion\tmultiples:S-AB/B\toutcome\tpromotion.size.mint\t{"route":"class-teff","absmag":"4.5600","class_index":"stated"}\t',
-  'promotion\tmultiples:S-CD/C\toutcome\tpromotion.pair-anchor.own-star\t{"via":"primary","record":"spine:9"}\tspine:9|spine:3',
-  'promotion\tmultiples:S-CD/D\toutcome\tpromotion.adopted.earlier-mint\t{"record":"spine:9","via":"secondary"}\tspine:9|spine:3',
-  'promotion\tmultiples:T-AB/B\toutcome\tpromotion.minted.synthetic\t{"via":"secondary"}\tspine:99',
-  'promotion\tspine:3\toutcome\tpromotion.existing.anchor-dimmed\t{"absmag":"1.4000"}\tmultiples:S-AB/B',
-  'promotion\tspine:3\toutcome\tpromotion.size.anchor-dimmed\t{"route":"class-teff","absmag":"1.4000","class_index":"stated"}\t',
+  'promotion\tmultiples:S-CD/C\toutcome\tpromotion.pair-anchor.own-star\t{"via":"primary","record":"i259:9"}\ti259:9|i259:3',
+  'promotion\tmultiples:S-CD/D\toutcome\tpromotion.adopted.earlier-mint\t{"record":"i259:9","via":"secondary"}\ti259:9|i259:3',
+  'promotion\tmultiples:T-AB/B\toutcome\tpromotion.minted.synthetic\t{"via":"secondary"}\ti259:99',
+  'promotion\ti259:3\toutcome\tpromotion.existing.anchor-dimmed\t{"absmag":"1.4000"}\tmultiples:S-AB/B',
+  'promotion\ti259:3\toutcome\tpromotion.size.anchor-dimmed\t{"route":"class-teff","absmag":"1.4000","class_index":"stated"}\t',
 ].join('\n') + '\n';
 
-/** Coherence moved spine:3 onto its system's distance. */
+/** Coherence moved i259:3 onto its system's distance. */
 const COHERENCE = [
   'stage\tkey\trole\tcode\tparams\tevidence',
-  'coherence\tspine:3\toutcome\tcoherence.moved\t{"from_pc":"52","to_pc":"50"}\tmultiples:S-AB/A',
-  'coherence\tspine:3\toutcome\tcoherence.moved.brightness\t{"absmag":"4.1000"}\t',
-  'coherence\tspine:3\toutcome\tcoherence.moved.size\t{"factor":"1.041400"}\t',
+  'coherence\ti259:3\toutcome\tcoherence.moved\t{"from_pc":"52","to_pc":"50"}\tmultiples:S-AB/A',
+  'coherence\ti259:3\toutcome\tcoherence.moved.brightness\t{"absmag":"4.1000"}\t',
+  'coherence\ti259:3\toutcome\tcoherence.moved.size\t{"factor":"1.041400"}\t',
 ].join('\n') + '\n';
 
 const PROMOTION_IDENTITY = [
@@ -283,7 +283,7 @@ describe('traceRecords over a promoted system', () => {
 
   it('finds every component row that cites the anchor\'s record, its own pair or as system anchor', () => {
     expect(traceSystem('hd:5').map((r) => r.key)).toEqual([
-      'multiples:S-AB/A', 'multiples:S-AB/B', 'multiples:S-CD/C', 'multiples:S-CD/D', 'spine:3', 'spine:4',
+      'i259:3', 'i259:4', 'multiples:S-AB/A', 'multiples:S-AB/B', 'multiples:S-CD/C', 'multiples:S-CD/D',
     ]);
   });
 
@@ -321,8 +321,7 @@ describe('traceRecords over a promoted system', () => {
   });
 
   it('finds a minted companion through the identity row promotion writes for it', () => {
-    const [minted] = traceSystem(MINTED);
-    expect(minted.key).toBe('multiples:S-AB/B');
+    const minted = traceSystem(MINTED).find((r) => r.key === 'multiples:S-AB/B')!;
     expect(minted.rows.map((r) => r.code)).toEqual([
       'component-binding.gaia.own', 'component-binding.hip.unbound',
       'promotion.brightness.dmag-imputed', 'promotion.colour.spectral-derived',
@@ -331,22 +330,22 @@ describe('traceRecords over a promoted system', () => {
   });
 });
 
-/** SID 9 (gaia_dr3:333) merged into 7 by spine:4's fold; SID 11 parks with the magnitude-term star. */
+/** SID 9 (gaia_dr3:333) merged into 7 by i259:4's fold; SID 11 parks with the magnitude-term star. */
 const ALLOCATION = [
   'stage\tkey\trole\tcode\tparams\tevidence',
   `allocation\tgaia-dr3:${PARKED}\toutcome\tallocation.parked\t{"sid":"11","canonical_key":"gaia_dr3:${PARKED}","cause":"placement.park.no-v-magnitude"}\t`,
-  'allocation\tspine:3\toutcome\tallocation.resolved\t\t',
-  'allocation\tspine:4\toutcome\tallocation.merged\t{"sid":"9","canonical_key":"gaia_dr3:333","cause":"membership.fold","successor":"7"}\t',
+  'allocation\ti259:3\toutcome\tallocation.resolved\t\t',
+  'allocation\ti259:4\toutcome\tallocation.merged\t{"sid":"9","canonical_key":"gaia_dr3:333","cause":"membership.fold","successor":"7"}\t',
 ].join('\n') + '\n';
 
 describe('traceRecords through allocation', () => {
   const withAllocation = [...stages, { stage: 'allocation', rows: () => lineageRows(ALLOCATION, 'fixture/allocation.tsv') }];
   const traceSid = (query: string) => traceRecords(
-    queryTerms(parseTraceQuery(query), LOOKUPS), identity, [{ key: 'spine:3', sid: 7 }], withAllocation,
+    queryTerms(parseTraceQuery(query), LOOKUPS), identity, [{ key: 'i259:3', sid: 7 }], withAllocation,
   );
 
   it('follows a merged SID to the decision that merged it and on to its successor\'s record', () => {
-    expect(traceSid('sid:9').map((r) => r.key)).toEqual(['spine:3', 'spine:4']);
+    expect(traceSid('sid:9').map((r) => r.key)).toEqual(['i259:3', 'i259:4']);
   });
 
   it('finds a parked SID under the origin of the decision that parked it', () => {
@@ -393,7 +392,7 @@ describe('pnpm run trace', () => {
 
   it('prints every stage\'s rows for the record a Gaia id names', () => {
     const out = run(REFUSED_ONLY);
-    expect(out.split('\n')[0]).toBe('spine:3');
+    expect(out.split('\n')[0]).toBe('i259:3');
     expect(out).toMatch(/refused  membership\.binding\.gate-mag/);
   });
 
@@ -429,7 +428,7 @@ describe('pnpm run trace', () => {
   });
 
   it('reads the promotion stage and its identity file', () => {
-    expect(run(MINTED).split('\n')[0]).toBe('multiples:S-AB/B');
+    expect(run(MINTED).split('\n')).toContain('multiples:S-AB/B');
   });
 
   it('prints a component\'s binding provenance before its promotion rows', () => {
@@ -473,9 +472,9 @@ describe('pnpm run trace', () => {
 
   it('names the pass that set each component\'s shipped radius and absmag, with its inputs', () => {
     const out = run('hd:5');
-    expect(out).toMatch(/spine:3\n[\s\S]*size\.apsis-teff[\s\S]*promotion\.existing\.anchor-dimmed +\{"absmag":"1\.4000"\} +evidence multiples:S-AB\/B/);
+    expect(out).toMatch(/i259:3\n[\s\S]*size\.apsis-teff[\s\S]*promotion\.existing\.anchor-dimmed +\{"absmag":"1\.4000"\} +evidence multiples:S-AB\/B/);
     expect(out).toMatch(/promotion\.size\.anchor-dimmed +\{"route":"class-teff","absmag":"1\.4000","class_index":"stated"\}/);
-    expect(out).toMatch(/spine:3\n[\s\S]*coherence\.moved\.brightness +\{"absmag":"4\.1000"\}/);
+    expect(out).toMatch(/i259:3\n[\s\S]*coherence\.moved\.brightness +\{"absmag":"4\.1000"\}/);
     expect(out).toMatch(/coherence\.moved\.size +\{"factor":"1\.041400"\}/);
     expect(out).toMatch(/multiples:S-AB\/B\n[\s\S]*promotion\.size\.mint +\{"route":"class-teff","absmag":"4\.5600","class_index":"stated"\}/);
   });

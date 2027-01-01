@@ -75,7 +75,7 @@ build consumed, taken from the runner's handed input map:
 
 - `build/catalog-row-index-map.json`, the three lookup sections — `byGaia`,
   `byHip`, `bySynth` — read by the naming-parity build, the frozen corpora
-  and the golden's fixture cut (`/scripts/binaries/golden/README.md`).
+  and the golden's fixture cut (`/scripts/binaries/runtime/golden/README.md`).
 - `build/catalog-pair-ends.json`, each pair's `rendered` ends keyed by
   system_id (`[primary, secondary]`, `null` where an end addresses no
   record; `pair-ends-pure.ts`, declared as `CATALOG_PAIR_ENDS` in
@@ -97,7 +97,7 @@ file through.
 `resolvePairs` is the one walk over the pairs, and every reader takes its
 answer: the wings pass, the overlap gate's exemption, the multiplicity member
 set, the component designations, and — through `catalog-pair-ends.json` —
-the `binaries.bin` writer (`/scripts/binaries/runtime-binaries-pure.ts`).
+the `binaries.bin` writer (`/scripts/binaries/runtime/runtime-binaries-pure.ts`).
 `/tests/integration/multi-star-regression.test.ts`
 still pins the baked catalogue against the real artifact.
 
@@ -128,10 +128,10 @@ each other.
 
 The three claimants of `FLAG_BINARY_PRIMARY` ahead of this one
 ([Binary-primary claims](../../multiplicity/README.md#binary-primary-claims):
-geometric, CCDM, eclipsing) are all
+geometric, CCDM, pair variable) are all
 keyed on evidence unaligned with the *presence of a rendered companion*.
 A physical pair wider than the `0.005 pc` geometric cell, not CCDM
-`C/G/O`, and not eclipsing (16 Cyg A, whose promoted placement exceeds
+`C/G/O`, and not a pair variable (16 Cyg A, whose promoted placement exceeds
 the geometric cell) shows a companion or a live orbit with no wings on
 the anchor. `renderableCompanionClaims`, the last claimant, closes that gap:
 

@@ -13,8 +13,8 @@ import { mscPairKey } from './load/msc-pure';
 import { secondaryShare } from './masses/mass-estimate-pure';
 import { mscMassEvidence } from './masses/msc-mass-evidence-pure';
 import type { QVia } from './multiples-record-pure';
-import { runStages, type StageResults } from './build-binaries';
-import { BUILD_BINARIES_INPUTS, FULL_RUN_TIMEOUT_MS } from './build-binaries-inputs-fixture';
+import { runStages, shippedCoincidences, type StageResults } from './build-binaries';
+import { BUILD_BINARIES_INPUTS } from './build-binaries-inputs-fixture';
 import type { Stage3Result } from './astrometry/attach-astrometry';
 import { binariesCounts } from './counts/binaries-counts';
 import { BUILD_BINARIES_COUNTS } from './build-binaries-expected-json';
@@ -91,7 +91,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
     results = await runStages((line) => log.push(line));
     ({ reference: c, resolved: r, astrometry: s3, orbits: s4, optical: s5, multiples: s6 } = results);
     evidence = [...stage5Evidence(s3, s4, results.systemReads, results.opticalReads)];
-  }, FULL_RUN_TIMEOUT_MS);
+  });
 
   it('returns the orbits and verdicts every pair gets at the settled placement, no system left on an older one', () => {
     const orbits = attachStage4(s3, c, results.placement);
@@ -106,6 +106,14 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('passes every row-band check', () => {
     expect(c.checks.filter((check) => check.kind === 'fail')).toEqual([]);
+  });
+
+  it('merges the six WDS entries curated as one star, and accounts for every other companion at one place', () => {
+    expect(c.mergedEntries.map(({ kept, dropped }) => `${kept.wdsId} ${kept.components} ${dropped.components} ${kept.magSec}`)).toEqual([
+      '00321+3538 AB AD 11.9', '03459+2552 AB AC 15.6', '06012+3516 AC AD 11.2', '08480+0308 AB AC 12.3',
+      '21291+1211 AB AC 13.02', '21379+2743 AC AD 15',
+    ]);
+    expect(shippedCoincidences(results)).toEqual({ unaccounted: [], stale: [] });
   });
 
   it('is frozen', () => {
@@ -350,7 +358,7 @@ describe.skipIf(![...BUILD_BINARIES_INPUTS, ASTROMETRY_REQUEST, SPOT_CHECK_GROUN
 
   it('holds the companion match to the scatter the companions SIMBAD identifies have today', () => {
     const { misses, magnitudeDifferences } = fitSample(r.pairs, c.indices);
-    expect([misses.primary_star.length, misses.wds_coordinate.length, magnitudeDifferences.length]).toEqual([11_803, 11_803, 11_731]);
+    expect([misses.primary_star.length, misses.wds_coordinate.length, magnitudeDifferences.length]).toEqual([11_804, 11_804, 11_732]);
     for (const from of ['primary_star', 'wds_coordinate'] as const) {
       const fitted = fitMissScatter(misses[from]);
       expect([from, twoFigures(fitted.baseArcsec), twoFigures(fitted.perArcsec)]).toEqual([from, MISS_SCATTER[from].baseArcsec, MISS_SCATTER[from].perArcsec]);

@@ -83,7 +83,7 @@ describe('await-go', () => {
     expect(r.stdout.trim().split('\n')).toHaveLength(1);
     expect(r.stdout).toMatch(/ARMED/);
     expect(r.stdout).toContain(join(repo, '.perf-go'));
-  }, 15_000);
+  });
 
   it('exits 1 with a message when no marker arrives before the timeout', async () => {
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '1' });
@@ -91,7 +91,7 @@ describe('await-go', () => {
     expect(r.stdout).toBe('');
     expect(r.stderr).toMatch(/not armed/);
     expect(r.stderr).toContain('GPU_DONE unarmed');
-  }, 15_000);
+  });
 
   it('defaults its timeout to PERF_GO_WAIT_S', async () => {
     const clock = join(bin, 'clock');
@@ -99,13 +99,13 @@ describe('await-go', () => {
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '' });
     expect(r.code).toBe(1);
     expect(r.stderr).toContain(`after ${PERF_GO_WAIT_S} s`);
-  }, 15_000);
+  });
 
   it('treats a stale marker as absent', async () => {
     arm(PERF_GO_MAX_AGE_S + 60);
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '1' });
     expect(r.code).toBe(1);
-  }, 15_000);
+  });
 
   it('warns on stderr and holds the launch when another session is busy in the repo', async () => {
     sessions([
@@ -120,7 +120,7 @@ describe('await-go', () => {
     expect(r.stderr).toMatch(/WARNING.*busy/);
     expect(r.stderr).toContain('pickup-x');
     expect(r.stderr).not.toContain('elsewhere');
-  }, 15_000);
+  });
 
   it('does not count its own session as busy', async () => {
     sessions([{ pid: process.pid, name: 'self', cwd: repo, status: 'busy' }]);
@@ -128,7 +128,7 @@ describe('await-go', () => {
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '10' });
     expect(r.stdout).toMatch(/Launch the runner now/);
     expect(r.stderr).toBe('');
-  }, 15_000);
+  });
 
   it('does not count a live pickup-epic coordinator as busy', async () => {
     sessions([{ pid: 999_999, name: 'epic x', cwd: repo, status: 'busy' }]);
@@ -137,7 +137,7 @@ describe('await-go', () => {
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '10' });
     expect(r.stdout).toMatch(/Launch the runner now/);
     expect(r.stderr).toBe('');
-  }, 15_000);
+  });
 
   it('still warns about the coordinator when bd cannot be read', async () => {
     sessions([{ pid: 999_999, name: 'epic x', cwd: repo, status: 'busy' }]);
@@ -146,7 +146,7 @@ describe('await-go', () => {
     const r = await run({ PERF_GO_POLL_S: '0.2', PERF_GO_TIMEOUT_S: '10' });
     expect(r.stdout).toMatch(/Ask Alex/);
     expect(r.stderr).toContain('epic x');
-  }, 15_000);
+  });
 
   it.each([
     ['cannot be read', 'exit 1'],
@@ -158,5 +158,5 @@ describe('await-go', () => {
     expect(r.code).toBe(0);
     expect(r.stderr).toMatch(/check skipped/);
     expect(r.stdout).toMatch(/Ask Alex/);
-  }, 15_000);
+  });
 });

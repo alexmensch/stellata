@@ -34,7 +34,7 @@ const BASE: BaselineContext = {
 
 function text(source: string): Uint8Array {
   return stageLineageText(CODES, [stageLineageLine(CODES, {
-    stage: 'demo', key: 'spine:2', role: 'outcome', code: 'demo.kept', params: paramsText({ source }), evidence: [],
+    stage: 'demo', key: 'i259:2', role: 'outcome', code: 'demo.kept', params: paramsText({ source }), evidence: [],
   })]);
 }
 
@@ -132,7 +132,7 @@ describe('stage rotation', () => {
     run('one');
     const before = snapshot();
     const line = stageLineageLine(CODES, {
-      stage: 'demo', key: 'spine:9', role: 'outcome', code: 'demo.kept', params: '', evidence: [],
+      stage: 'demo', key: 'i259:9', role: 'outcome', code: 'demo.kept', params: '', evidence: [],
     });
     const emission = stageLineage({
       layout, spec: SPEC, inputs: {}, diffed: 'demo', lines: () => [line],
@@ -143,7 +143,7 @@ describe('stage rotation', () => {
       argv: [],
     });
     const failed = emission.checks.filter((c) => c.kind === 'fail');
-    expect(failed.map((c) => c.kind === 'fail' && c.message.split('\n')[1])).toEqual(['  spine:9\tdemo.kept\t']);
+    expect(failed.map((c) => c.kind === 'fail' && c.message.split('\n')[1])).toEqual(['  i259:9\tdemo.kept\t']);
     const outputs = declareOutputs(stageOutputFiles(layout, SPEC), stageFamilies(layout, SPEC));
     expect(() => emitArtifacts({ outputs, files: emission.files, members: emission.members, checks: emission.checks }))
       .toThrow(EmissionRefused);
@@ -171,7 +171,7 @@ describe('stage rotation', () => {
 
   it('a counted stage hands back its count block, folded from the lines it wrote', () => {
     const line = stageLineageLine(CODES, {
-      stage: 'demo', key: 'spine:9', role: 'outcome', code: 'demo.kept', params: '', evidence: [],
+      stage: 'demo', key: 'i259:9', role: 'outcome', code: 'demo.kept', params: '', evidence: [],
     });
     const emission = countedStageLineage({
       layout, spec: SPEC, inputs: {}, diffed: 'demo', lines: () => [line, line],

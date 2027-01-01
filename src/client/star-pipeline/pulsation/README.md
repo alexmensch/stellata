@@ -1,7 +1,7 @@
 # Variable-star pulsation
 
 The two pure tables driving variable-star pulsation: the per-type
-{ρ radius-swing, ΔB−V colour-swing} params and the eclipsing-binary
+{ρ radius-swing, ΔB−V colour-swing} params and the pair-variable
 suppress mask. Both are built at catalog load and consumed as
 per-instance attributes by `../../webgpu/star/star-vertex-tsl.ts`.
 
@@ -21,9 +21,9 @@ src/client/star-pipeline/pulsation/
                                  Vitest-pinned.
   pulsation-suppress-pure.ts     buildPulsationSuppressMask(varType): the
     (+ test)                     per-instance iSuppressPulsation mask
-                                 (1 on every eclipsing binary — an eclipse
-                                 is orbital geometry, not a radius swing,
-                                 and BinaryOrbitField already renders it).
+                                 (1 on every eclipsing or ellipsoidal pair,
+                                 isPairVariable — the light is orbital
+                                 geometry, not a radius swing).
                                  Vitest-pinned.
 ```
 

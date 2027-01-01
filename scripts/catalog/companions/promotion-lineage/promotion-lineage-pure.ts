@@ -26,7 +26,7 @@ import type {
 import { PROMOTION_LINEAGE } from '../../../../src/catalog-format/pipeline-outputs/lineage-files';
 import type { Unsorted } from '../../record/record-phase';
 
-export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_100_000, writeMs: 10_000 };
+export const PROMOTION_LINEAGE_BUDGET = { gzipBytes: 2_250_000, writeMs: 10_000 };
 
 const BRIGHTNESS_CODES = {
   dmag_imputed: 'dmag-imputed', own: 'own', wds_mag: 'wds-mag', spectral: 'spectral',

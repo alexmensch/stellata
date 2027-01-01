@@ -2,9 +2,9 @@
 
 import type {
   CatalogRowIndexMap, CatalogRowIndexSidecar,
-} from '../../catalog/companions/record-index/catalog-row-index-map-pure';
-import type { MultiplesRecord } from '../multiples-record-pure';
-import { wdsRootOf } from '../component-tokens-pure';
+} from '../../../catalog/companions/record-index/catalog-row-index-map-pure';
+import type { MultiplesRecord } from '../../multiples-record-pure';
+import { wdsRootOf } from '../../component-tokens-pure';
 
 export const FIXTURE_SYSTEMS: readonly string[] = [
   '00003-4417', '00004+7305', '00005+2031', '00006-5306', '00008+1659', '00012+1357',
