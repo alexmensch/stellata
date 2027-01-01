@@ -141,7 +141,7 @@ was built from, and the lineage diff checks that against the merge-base's
 Every listed file is an output of a step `build:seed` runs
 ([Seeding builds](#seeding-builds--buildseed)), so refreshing the main
 checkout's seed is that one command. The list itself is gitignored and
-`build:seed` writes it first, from the step table (`pnpm run
+`build:seed` writes it before building, from the step table (`pnpm run
 worktree:include`, [Derived checks](pipeline/README.md#derived-checks)):
 every file, stamped output family and stamp of those steps under `public/` or
 `build/`, and nothing else, so nothing a stamp records can be missing from a
