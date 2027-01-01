@@ -269,8 +269,7 @@ export class StarPipeline {
   /** The width the star is drawn at this frame, chart mode's disc included;
    *  null when it puts nothing on screen. */
   drawnWidthPx(idx: number): number | null {
-    const { visible, drawnPx } = this.resolveStarPick(idx);
-    return visible ? drawnPx : null;
+    return this.resolveStarPick(idx).drawnPx;
   }
 
   /** Debug-HUD view of the disc/glow routing for one star at a given eclipse

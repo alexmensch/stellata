@@ -31,11 +31,11 @@ export interface StarPickVisibilityArgs {
 }
 
 export type StarPickVisibility = ResolvedCandidate & {
-  /** Diameter of the ink this frame draws, CSS px; 0 when it draws none. */
-  drawnPx: number;
+  /** Diameter of the ink this frame draws, CSS px; null when it draws none. */
+  drawnPx: number | null;
 };
 
-const NOT_DRAWN: StarPickVisibility = { visible: false, hitRadius: 0, drawnPx: 0 };
+const NOT_DRAWN: StarPickVisibility = { visible: false, hitRadius: 0, drawnPx: null };
 
 export function resolveStarPickVisibility(a: StarPickVisibilityArgs): StarPickVisibility {
   if (a.focalHidden) return NOT_DRAWN;
@@ -46,7 +46,7 @@ export function resolveStarPickVisibility(a: StarPickVisibilityArgs): StarPickVi
     return {
       visible,
       hitRadius: discHitRadiusPx(a.chartDiscPx),
-      drawnPx: visible ? a.chartDiscPx : 0,
+      drawnPx: visible ? a.chartDiscPx : null,
     };
   }
 
@@ -73,5 +73,5 @@ export function resolveStarPickVisibility(a: StarPickVisibilityArgs): StarPickVi
     tapered: pass === STAR_PASS_GLOW,
   });
   const quadPx = Math.max(appSizePx, c.physSizePx);
-  return { visible, hitRadius: discHitRadiusPx(quadPx), drawnPx: visible ? quadPx : 0 };
+  return { visible, hitRadius: discHitRadiusPx(quadPx), drawnPx: visible ? quadPx : null };
 }
