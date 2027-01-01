@@ -170,7 +170,7 @@ same thing — single-use helpers stay with their consumer.
   checkout: `headCommit`, `headState` (HEAD and whether
   the tree is dirty), `onMainBranch` (HEAD is on the branch `MAIN_REF`
   tracks; false when detached), `inHeadHistory` (whether a commit is HEAD or an
-  ancestor of it) and `mergeBaseWithMain` (null with no `origin/main` or in a
+  ancestor of it), `mergeBase` (throws for a ref git cannot find) and `mergeBaseWithMain` (null with no `origin/main` or in a
   shallow clone), and `fileAtMergeBase`, a file as the merge-base holds it — `absent`
   when it is new on the branch, kept apart from `no-merge-base`. The lineage
   header, perf's `gitMeta` and the two merge-base guards read it. `gitIn` is
@@ -205,6 +205,8 @@ same thing — single-use helpers stay with their consumer.
   closure reads (`sources/`), and nothing else, so a file merely sitting
   beside a module is no step's input; the runner derives each
   TypeScript step's inputs with it ([The step table](../pipeline/step-table/README.md#the-step-table--stepsts)).
+  `folderReads(entry)` answers whether a folder the entry reads takes in a path,
+  on disk or not, which finds the reader of a deleted file.
   `stepEntries(name)` is a step's entry: its `steps.ts` entry when the step is
   on the table (`package.json` then names only `run.ts`), else each `tsx` entry
   its `package.json` script chains; `stepInputPaths(name)` is
