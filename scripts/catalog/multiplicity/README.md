@@ -27,7 +27,7 @@ scripts/catalog/multiplicity/
                                   run), the optical-double gate CCDM's
                                   consults
                                   (isOpticalDoubleMember, per member),
-                                  eclipsing (eclipsingClaims) — and
+                                  pair variables (pairVariableClaims) — and
                                   binaryPrimaries, the one combine
                                   (#binary-primary-claims). Pure.
   multiplicity-stage-pure.ts      MultiplicityCounts, the snapshot's
@@ -215,7 +215,7 @@ same predicate to every member of a group
   when it is a component of a kept physical pair in
   `data/binaries/multiples.tsv` (the binaries pipeline's Stage-5
   optical filter already vetted it as bound — the `physicalHips` /
-  `physicalGaia` sets), when it is eclipsing (extrinsic wings
+  `physicalGaia` sets), when its GCVS type names a close pair (extrinsic wings
   earned), or when the geometric claim already took a member of its group
   (honoured upstream: `groupPrimaryClaims` skips the group before the gate
   runs). The curated `KNOWN_VISUAL_DOUBLES` HIPs are folded
@@ -274,8 +274,8 @@ and the precedence is that call's argument order:
 1. **Geometric** — `groupPrimaryClaims` over the mutual pairs, the brighter of each
    ([Geometric binary inference](#geometric-binary-inference)).
 2. **CCDM** — `ccdmClaims` ([CCDM double-star cross-match](#ccdm-double-star-cross-match)).
-3. **Eclipsing** — `eclipsingClaims`, every lit `VAR_TYPE_ECLIPSING` record
-   not yet claimed (`../parse/gcvs/README.md`).
+3. **Pair variables** — `pairVariableClaims`, every lit record
+   whose GCVS type names a close pair (`pairComponent`) not yet claimed (`../parse/gcvs/README.md`).
 4. **Renderable companions** — `renderableCompanionClaims`
    ([Renderable-companion wings](../companions/record-index/README.md#renderable-companion-wings)).
 

@@ -8,7 +8,7 @@ import { REPO_ROOT } from '../../util/paths';
 import type { Row } from '../pull/columns-pure';
 import { describePhasedPull, phaseQueries, type Ask, type Phase } from '../pull/pull';
 import { recordedTableCases, type RecordedAsu } from '../pull/recorded-reply';
-import { VIZIER } from '../pull/tap-pure';
+import { VIZIER } from '../pull/tap/tap-pure';
 import {
   MAIN, SUPPL1, TYC1_MAX, TYC1_MIN, bandPhase, keptBand, parseTyc, requestLines,
   tyc1Bands, tycho2Pull, tycho2Request, tycho2RequestLines, unscannable, type Tycho2Request,

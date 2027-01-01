@@ -30,6 +30,11 @@ artifact-freshness.test.ts  Every stamp, judged as the runner judges it
                          disk, its `--describe` aside (the runner's check).
                          Self-skips the build cases with nothing built, and
                          a manual record whose files are LFS pointer stubs.
+beads-sync-instructions.test.ts
+                         No line of AGENTS.md or a project skill names
+                         `bd dolt push`: build:seed runs it
+                         (/scripts/README.md#seeding-builds--buildseed), and
+                         a second push beside it can race it.
 bundle-content.test.ts   Deployed-bundle guard: no source-tree file
                          types (.md/.txt/.py/.ts) under public/, no
                          `.staged` output a killed build left in public/
@@ -57,7 +62,7 @@ cadence-pulsation-bound.test.ts
                          0.1 d quantum, so a refresh has to trip
                          something. Imports the runtime's own
                          buildPulsationSuppressMask rather than
-                         re-deriving the eclipser rule. Self-skips when
+                         re-deriving the pair-variable rule. Self-skips when
                          public/ is unbuilt.
 citation-index.test.ts   The citation index, the tree's citations and the
                          private paper store agree. The checks are listed

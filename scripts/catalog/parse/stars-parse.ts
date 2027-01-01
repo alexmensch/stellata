@@ -203,6 +203,7 @@ export interface VariableFields {
   periodDays: number;       // 0 = not a variable known to GCVS
   amplitudeMag: number;     // 0 if not variable
   varType: number;          // VAR_TYPE_* enum from classifyGcvsVarType
+  pairComponent: boolean;   // its GCVS type names a close pair, whichever component varType took
   gcvsName: string | null;  // GCVS designation (R CrB, VY CMa, V0645 Cen); null when not cross-matched
 }
 

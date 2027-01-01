@@ -34,6 +34,7 @@ export interface StarHoverFormatContext extends CompanionFormatContext {
   // vertex attribute); 255 marks "no constellation".
   constellation: Float32Array;
   constellations: ReadonlyArray<{ name: string }>;
+  varType: Uint8Array;
   periodDays: Float32Array;
   amplitudeMag: Float32Array;
   /** Kind-generic membership queries (Stellata.systemMembership) —
@@ -66,6 +67,7 @@ export function formatStarHover(
     flags,
     constellation,
     constellations,
+    varType,
     periodDays,
     amplitudeMag,
   } = ctx;
@@ -87,8 +89,8 @@ export function formatStarHover(
     formatSpectral(raw, spectClass[idx], luminosityClass[idx], spectralIsEstimated(raw, flags[idx])),
   );
   if (spect) lines.push(spect);
-  const variability = formatVariability(periodDays[idx], amplitudeMag[idx]);
-  if (variability) lines.push(`Variable · ${variability}`);
+  const variability = formatVariability(varType[idx], periodDays[idx], amplitudeMag[idx]);
+  if (variability) lines.push(`${variability.label} · ${variability.value}`);
   lines.push(...companionLines(idx, ctx));
   return { name, lines };
 }

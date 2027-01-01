@@ -1,6 +1,6 @@
 ---
 name: stellata-pr-cleanup
-description: Stellata's extension of the user-level `pr-cleanup` skill — bead IDs and closing, the pnpm gates, the derived version, the ruleset that gates merges, and rebuilding main's seeded artifacts after landing. `pr-cleanup` loads it for every landing of a stellata PR; load it directly only if `pr-cleanup` is already in context without it.
+description: Stellata's extension of the user-level `pr-cleanup` skill — bead IDs and closing, the pnpm gates, the derived version, the ruleset that gates merges, and the post-landing step that syncs beads and rebuilds main's seeded artifacts. `pr-cleanup` loads it for every landing of a stellata PR; load it directly only if `pr-cleanup` is already in context without it.
 ---
 
 # Landing a stellata PR
@@ -40,12 +40,9 @@ label to pick here.
 
 ```bash
 bd close <id> [<id>...] --reason="Shipped in PR #<N> (squash merged)."
-bd dolt push
 ```
 
-`bd dolt push` is required here. The pre-push git hook syncs bd state on
-`git push`, and there is no `git push` left after this point — see the
-`stellata-beads` skill.
+The closes reach the remote with `build:seed`, the last step below.
 
 ## Worktree, branches, main — sanity check
 
@@ -61,6 +58,9 @@ without a cold catalogue build. A landing that leaves a lineage stage's
 inputs alone skips that stage, and its seeded baseline stays usable while
 its inputs match the merge-base's
 ([The verdict](/scripts/catalog/lineage/baseline/README.md#the-verdict--one-map-comparison)).
+
+The same command first pushes the beads database to its remote, so it runs on
+every landing, one that changes no build input included.
 
 Run it from the main checkout with Bash `run_in_background: true`, after
 every `pr-cleanup` step has finished:
@@ -79,9 +79,10 @@ concurrent `/pr-cleanup` runs never build side by side ([Seeding builds](/script
 
 Report the landing without waiting on it. When the background task exits,
 report its exit status. `superseded by a newer build:seed` with exit 0 is
-a newer landing taking over, not a failure. Any other non-zero exit means
-main's artifacts are stale or partial, so name the failing step — never retry
-it on your own.
+a newer landing taking over, not a failure. Exit 75 means the build is good
+and only the beads push failed: report the `beads sync failed` line; the next
+landing pushes again. Any other non-zero exit means main's artifacts are
+stale or partial, so name the failing step. Never retry either on your own.
 
 ## Deviations — stellata additions
 

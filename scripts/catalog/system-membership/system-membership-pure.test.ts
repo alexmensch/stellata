@@ -3,7 +3,7 @@ import { moving } from '../parse/star-fixture';
 
 import { unitVectorFromRaDec } from '../../../src/astro-core/equatorial-basis';
 import {
-  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, VAR_TYPE_ECLIPSING, type DistVia,
+  FLAG_BINARY_COMPANION_ONLY, MULTIPLICITY_UNRESOLVED, type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
 import {
   serializeSystemMembership, type SystemNode,
@@ -25,7 +25,7 @@ function star(wdsId: string, distPc: number, over: Partial<MembershipRecord> = {
   const u = unitVectorFromRaDec(p.raDeg, p.decDeg);
   return {
     x: u.x * distPc, y: u.y * distPc, z: u.z * distPc,
-    absmag: 5, hip: null, gaiaSourceId: null, distVia: 'bailer_jones' as DistVia, varType: 0, flags: 0, ...over,
+    absmag: 5, hip: null, gaiaSourceId: null, distVia: 'bailer_jones' as DistVia, pairComponent: false, flags: 0, ...over,
   };
 }
 
@@ -55,7 +55,7 @@ function fixture(): SystemMembershipInputs {
     star(OTHER, 60, { hip: 110 }), star(OTHER, 110, { hip: 111 }),
     star(OTHER, 80), star(OTHER, 80),
     star(OTHER, 90), star(OTHER, 90, { flags: FLAG_BINARY_COMPANION_ONLY }),
-    star(OTHER, 20, { varType: VAR_TYPE_ECLIPSING }), star(OTHER, 21), star(OTHER, 22, { hip: 118 }),
+    star(OTHER, 20, { pairComponent: true }), star(OTHER, 21), star(OTHER, 22, { hip: 118 }),
   ];
   const multiplicityStatus = new Uint8Array(records.length);
   multiplicityStatus[17] = MULTIPLICITY_UNRESOLVED;

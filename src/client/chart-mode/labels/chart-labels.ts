@@ -6,7 +6,7 @@ import {
   FLAG_BINARY_PRIMARY,
   NO_CONSTELLATION_INDEX,
   recordHasLight,
-  VAR_TYPE_ECLIPSING,
+  isPairVariable,
 } from '../../../catalog-format/record/catalog-pure';
 import type { CompleteCatalog } from '../../loaders/catalog-loader';
 import type { LateState } from '../../util/late/late';
@@ -213,12 +213,12 @@ export function buildChartCatalogTables(cat: CompleteCatalog): ChartCatalogTable
       if (!m) conStars.set(conIdx, { stars: [i], minAppMag: Infinity });
       else m.stars.push(i);
     }
-    // Rings are intrinsic-only; eclipsers surface via the wings glyph,
+    // Rings are intrinsic-only; pair variables surface via the wings glyph,
     // not a ring. See README.md#label-engine--glyphs Variable rings.
     if (
       periodDays[i] > 0 &&
       amplitudeMag[i] > 0 &&
-      varType[i] !== VAR_TYPE_ECLIPSING
+      !isPairVariable(varType[i])
     ) {
       variableIdxs.push(i);
     }

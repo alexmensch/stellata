@@ -247,16 +247,16 @@ replies.
 ### SIMBAD
 
 The services a SIMBAD pull asks, the status page to check first, and when
-SIMBAD counts as down: [The TAP backend](pull/README.md#the-tap-backend).
+SIMBAD counts as down: [The TAP backend](pull/tap/README.md#the-tap-backend).
 
 ### Gaia TAP: synchronous endpoints only
 
 Every `gaiadr3.*` pull asks a `/sync` endpoint — ESA primary, ARI Heidelberg
 fallback, whose table names differ from ESA's
-([The TAP backend](pull/README.md#the-tap-backend)). The ESA archive's
+([The TAP backend](pull/tap/README.md#the-tap-backend)). The ESA archive's
 ASYNC path intermittently 500s on result retrieval while its sync endpoint
 stays healthy, so nothing reaches Gaia any other way. The pulls do
-it through `pull/`'s backend ([The TAP backend](pull/README.md#the-tap-backend)),
+it through `pull/`'s backend ([The TAP backend](pull/tap/README.md#the-tap-backend)),
 and every one is TypeScript.
 
 Check ESA's
@@ -266,12 +266,12 @@ both, and `refresh:bailer-jones` takes a Gaia archive's copy rather than
 VizieR's because only the Gaia archives join it to a magnitude
 ([Why the pull is Gaia-side](/data/bailer-jones/README.md#why-the-pull-is-gaia-side));
 ARI is sent it under its own table name
-([The TAP backend](pull/README.md#the-tap-backend)).
+([The TAP backend](pull/tap/README.md#the-tap-backend)).
 
 **MAXREC is load-bearing.** A truncated CSV sync reply is HTTP 200 with
 exactly MAXREC rows and no status at all, so the backend asks for one row more
 than it will accept and refuses by row count
-([The TAP backend](pull/README.md#the-tap-backend)), reading each mirror's
+([The TAP backend](pull/tap/README.md#the-tap-backend)), reading each mirror's
 hard output limit from its `/capabilities` and routing around it; the
 whole-table and magnitude-bounded pulls are sliced to fit ESA's 50,000
 ([gaia-whole-table/](gaia-whole-table/README.md), [magnitude/](magnitude/README.md)).

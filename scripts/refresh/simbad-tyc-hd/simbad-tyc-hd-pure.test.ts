@@ -10,7 +10,7 @@ import { bandCheck, spotRowCheck } from '../pull/gates-pure';
 import { phaseLimit, runPhasedPull } from '../pull/pull';
 import { QUIET_DEPS } from '../pull/recorded-reply';
 import { TapOverflow } from '../pull/retry/retry-pure';
-import { textReply } from '../pull/tap-pure';
+import { textReply } from '../pull/tap/tap-pure';
 import { fakeAsk } from '../simbad/simbad-fake-pure';
 import { MAIN_ID } from '../simbad/simbad-specs-pure';
 import { simbad } from '../simbad/simbad-test-fixtures';
