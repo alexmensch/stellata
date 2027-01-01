@@ -23,7 +23,7 @@ function rootName(node: ts.Expression): string {
 const calledName = ({ expression }: ts.CallExpression): string =>
   (ts.isPropertyAccessExpression(expression) ? expression.name.text : ts.isIdentifier(expression) ? expression.text : '');
 
-/** A spread counts: what it holds is out of sight here. */
+/** A spread counts, as does a config passed by name: what it holds is out of sight here. */
 const namesLimit = (node: ts.Node): boolean => ts.isObjectLiteralExpression(node)
   && node.properties.some((p) => ts.isSpreadAssignment(p)
     || ((ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && LIMIT_OPTIONS.has(p.name.text)));
@@ -32,7 +32,7 @@ function setsLimit(call: ts.CallExpression): boolean {
   const called = calledName(call);
   const args = call.arguments;
   if (HOOKS.has(called)) return args.length > 1;
-  if (called === 'setConfig') return args.some(namesLimit);
+  if (called === 'setConfig') return args.some((arg) => !ts.isObjectLiteralExpression(arg) || namesLimit(arg));
   if (!CASES.has(rootName(call.expression)) || BUILDERS.has(called)) return false;
   // (name, body) or (name, options, body): anything after the body is a limit.
   return args.some(namesLimit) || args.length > (args.length > 1 && ts.isObjectLiteralExpression(args[1]) ? 3 : 2);
@@ -65,6 +65,7 @@ describe('time limits on tests', () => {
     'aroundEach(async (run) => {}, 5_000)',
     'aroundAll(async (run) => {}, 5_000)',
     'vi.setConfig({ testTimeout: 5_000 })',
+    'vi.setConfig(SLOW)',
     'vitest.setConfig({ hookTimeout: 5_000 })',
   ])('finds the one in %s', (text) => {
     expect(limitLines(text)).toEqual([1]);
