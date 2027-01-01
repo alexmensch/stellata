@@ -65,9 +65,12 @@ for byte with `data/`, whose files CfA answered:
   longer names; its request moved after the committed pull, and no other row
   differs.
 
-China-VO loses its own database for minutes at a time, and IDIA sends empty
-replies under load: a pull either ends this way keeps its answered queries
-([The checkpoint](../pull/README.md#the-checkpoint)), so run it again.
+China-VO loses its own database for minutes at a time, when it answers `200`
+with an error line or a text reply that stops in its preamble, and IDIA under
+load answers `200` with an empty body (2027-01-01). Each is retried ([The TAP
+backend](../pull/README.md#the-tap-backend)); a pull either ends this way keeps
+its answered queries ([The checkpoint](../pull/README.md#the-checkpoint)), so
+run it again.
 
 ## Columns and formats
 
