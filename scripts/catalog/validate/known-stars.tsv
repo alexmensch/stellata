@@ -69,9 +69,9 @@
 #                           (companion record .periodDays). Empty when
 #                           the system lacks a well-determined orbit or
 #                           the pipeline does not propagate one.
-# var_type                  Optional GCVS variability pin: "pulsating" /
-#                           "eclipsing" / "ellipsoidal" / "other" asserts record.varType
-#                           against the catalog-pure VAR_TYPE_* enum;
+# var_type                  Optional GCVS variability pin: a key of
+#                           VAR_TYPE_TOKENS (known-stars.test.ts) asserts
+#                           record.varType against the VAR_TYPE_* enum;
 #                           "none" asserts the record carries NO
 #                           variability (varType, period, amplitude all
 #                           zero). Empty = no varType assertion.
