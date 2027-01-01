@@ -11,7 +11,8 @@ scripts/catalog/photometry/gaia-photometry/
                             both relations share), `GatedValue` — a
                             relation's value or the gate that refused it —
                             and the ascending-powers polynomial evaluator.
-  star-colour-pure.ts       correctedFluxExcess (Riello 2021's C*),
+  star-colour-pure.ts       correctedFluxExcess (C* of
+                            Riello 2021 (/data/papers/index.md#riello2021)),
     (+ test)                separatedColour (BP−RP off a Tycho-2 entry),
                             tycho2ColourOf (which entry is the star's),
                             starColour, the choice between the two, and
@@ -27,7 +28,7 @@ so the algebra downstream reads the numbers the gate accepted.
 Gaia measures `G` by fitting each star's image, and BP and RP by summing the
 light in a window a few arcseconds across. In a close pair `G` is one star's
 and `BP − RP` is both stars'. `starColour` takes the colour from the star's own
-Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all four hold:
+Tycho-2 `BT − VT` ([Riello 2021](/data/papers/index.md#riello2021), Table C.2) where all four hold:
 
 - **Gaia's colour is mixed**: the corrected flux excess C\* is above
   `MIXED_COLOUR_EXCESS`. C\* is BP plus RP light over G light, less its value
@@ -42,7 +43,8 @@ Tycho-2 `BT − VT` (Riello 2021, Table C.2) where all four hold:
   0.20 and 0.23 where Gaia's misses by 0.01 and 0.05 (2027-01-01).
 - **Tycho-2 measured the star apart** (`separatedColour`): its entry has
   another within `MIXING_NEIGHBOUR_ARCSEC` (3.5″, the long side of the BP/RP
-  window), a colour error under `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside
+  window, [Riello 2021](/data/papers/index.md#riello2021) Sect. 9.3), a colour error
+  under `TYCHO2_COLOUR_ERROR_MAX`, and `BT − VT` inside
   the relations' range, cut at 1.7 because past it they hold for M giants only.
 - **The entry is the star's own light**
   ([below](#the-entry-must-be-the-stars-own-light)).
@@ -63,7 +65,8 @@ Membership's magnitude term selects on Gaia's row alone
 ### The entry must be the star's own light
 
 A TYC or a cross-match can name a neighbour's entry. So the G that entry's
-bands predict (Riello 2021's `G − VT` in `BT − VT`) has to come within
+bands predict ([Riello 2021](/data/papers/index.md#riello2021)'s `G − VT` in
+`BT − VT`) has to come within
 `ENTRY_G_TOLERANCE` of the star's own. Over the 3,480 stars the other tests
 pass, the gap's median is 0.04 mag and its 98th percentile 0.27. By gap, with
 the same `Hp` residuals as the next section (2027-01-01):
@@ -81,9 +84,13 @@ brighter, and draws blue.
 ### Where the excess bound comes from
 
 Hipparcos measured the components of many pairs separately in its own `Hp`
-band (`I/239` `h_dm_com`), which neither colour enters. Residual of `G − Hp`
-against Riello 2021's `G − Hp` relation at each colour, over the stars with all
-three (2027-01-01):
+band, which neither colour enters: `I/239` `h_dm_com`, 24,590 rows, read from
+VizieR's IDIA mirror and not kept in the repo. A component with an `Hp` error
+up to 0.03 is joined to the Gaia source within 0.5″ of its J1991.25 place, the
+source carried back on its own motion, where no other is within twice that
+distance and `G` is within 1.5 mag of `Hp`. Residual of `G − Hp` against
+[Riello 2021](/data/papers/index.md#riello2021)'s `G − Hp` relation at each colour,
+over the stars with all three (2027-01-01):
 
 | C\* | n | Gaia's colour, median / p90 | Tycho-2's, median / p90 |
 |---|---|---|---|
@@ -95,7 +102,14 @@ three (2027-01-01):
 | 0.5 – 1 | 410 | 0.026 / 0.083 | 0.018 / 0.054 |
 | above 1 | 388 | 0.046 / 0.142 | 0.024 / 0.064 |
 
-The two cross at 0.1. Tycho-2's own V is worse than either: above C\* 1 its
+The two cross at 0.1.
+
+The same residuals at C\* above 0.1 set `TYCHO2_COLOUR_ERROR_MAX`: Tycho-2's
+median / p90 is 0.029 / 0.074 against Gaia's 0.035 / 0.120 at a colour error of
+0.05 – 0.075 (239 stars), and 0.034 / 0.098 against 0.033 / 0.107 at 0.075 – 0.1
+(92), where it stops helping.
+
+Tycho-2's own V is worse than either: above C\* 1 its
 p90 against the `Hp`-derived V is 0.140, where the transform gives 0.115 at
 Gaia's colour and 0.064 at Tycho-2's.
 

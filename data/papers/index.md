@@ -1917,6 +1917,10 @@ A&A 649, A3 · [doi:10.1051/0004-6361/202039587](https://doi.org/10.1051/0004-63
 | G − V validity range | −0.5 < BP−RP < 5.0 | verified | p. 31, Table C.1 | “G − V = f (GBP − GRP ) −0.5 < GBP − GRP < 5.0” |
 | G − V is negative across the validity range (V fainter than G), peak −0.02680 at BP−RP 0.0331 |  | verified | p. 32, Table C.2 | “G−V -0.02704 0.01424 -0.2156 0.01426” |
 | BP − RP cubic in BT − VT coefficients | 0.02621, 1.458, −0.6176, 0.1817 | verified | p. 32, Table C.2 | “GBP − GRP 0.02621 1.458 -0.6176 0.1817 0.06834” |
+| G − VT cubic in BT − VT coefficients | −0.01072, −0.2870, 0.05807, −0.06791 | verified | p. 32, Table C.2 | “G − VT -0.01072 -0.2870 0.05807 -0.06791 0.06084” |
+| G − VT from BT − VT: validity range | −0.2 < BT−VT < 2.0 | verified | p. 31, Table C.1 | “G − VT = f (BT − VT ) −0.2 < BT − VT < 2.0” |
+| G − Hp cubic in BP − RP coefficients, for −0.5 < BP−RP < 4.0 | −0.01008, −0.2309, −0.1300, 0.01894 | verified | p. 32, Table C.2; range p. 31, Table C.1 | “G − Hp -0.01008 -0.2309 -0.1300 0.01894 0.06066” |
+| Size of a BP or RP window | 3.5 × 2.1 arcsec | verified | p. 22, Sect. 9.3 | “the size of a BP and RP window is approximately 3.5 × 2.1 arcsec (AL×AC)” |
 | BP − RP from BT − VT: validity range, and M giants only past 1.7 | −0.3 < BT−VT < 2.0 | verified | p. 31, Table C.1 and note d | “GBP − GRP = f (BT − VT ) −0.3 < BT − VT < 2.0”; “For BT − VT > 1.7 this is only valid for M giants.” |
 | BP/RP flux excess of an isolated star against BP − RP | 1.154360 + 0.033772x + 0.032277x² below 0.5; 1.162004 + 0.011464x + 0.049255x² − 0.005879x³ to 4.0; 1.057572 + 0.140537x above | verified | p. 13, Table 2 | “a0 1.154360 1.162004 1.057572” |
 | Scatter of the corrected flux excess C* with G | 0.0059898 + 8.817481×10⁻¹² G^7.618399 | verified | p. 22, eq. 18 | “with c0 = 0.0059898, c1 = 8.817481 · 10−12 , and m = 7.618399” |

@@ -28,11 +28,12 @@ export const RIELLO_BP_RP_FROM_BT_VT_COEFFS = [0.02621, 1.458, -0.6176, 0.1817] 
 export const RIELLO_G_MINUS_VT_COEFFS = [-0.01072, -0.2870, 0.05807, -0.06791] as const;
 /** Where both relations above start to hold. */
 export const RIELLO_BT_VT_MIN = -0.2;
-/** Table C.1 note: redder than this the relation holds for M giants only. */
+/** Table C.1 of the same, its note: redder than this the relation holds for M giants only. */
 export const RIELLO_BT_VT_GIANT_ONLY = 1.7;
 
 /** The long side of Gaia's BP/RP window (Riello 2021, /data/papers/index.md#riello2021). */
 export const MIXING_NEIGHBOUR_ARCSEC = 3.5;
+/** README.md#where-the-excess-bound-comes-from */
 export const TYCHO2_COLOUR_ERROR_MAX = 0.1;
 
 /** README.md#the-entry-must-be-the-stars-own-light */
@@ -56,7 +57,7 @@ export interface StarColour {
   readonly evidence: readonly AnySourceRowRef[];
 }
 
-/** Riello 2021's C*: how far the BP and RP light together exceeds what the star's own G allows at its colour. */
+/** C* of Riello 2021 (/data/papers/index.md#riello2021): how far the BP and RP light together exceeds what the star's own G allows at its colour. */
 export function correctedFluxExcess({ gMag, bpMag, rpMag, bpMinusRp }: CalibratedPhotometry): number {
   const flux = (zeroPoint: number, mag: number): number => 10 ** (0.4 * (zeroPoint - mag));
   const factor = (flux(EDR3_ZERO_POINT.bp, bpMag) + flux(EDR3_ZERO_POINT.rp, rpMag)) / flux(EDR3_ZERO_POINT.g, gMag);
