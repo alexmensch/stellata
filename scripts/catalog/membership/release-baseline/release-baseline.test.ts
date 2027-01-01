@@ -16,8 +16,7 @@ import { pushTo } from '../../../util/map-buckets-pure';
 import { REPO_ROOT } from '../../../util/paths';
 import { artifactRows, isReadable, readArtifact } from '../../../util/sources/source';
 import { recordIdentifiersOf, recordKey } from '../../lineage/identity/identity-pure';
-import { ADDITIONS_LEDGER } from '../additions-ledger-tsv';
-import { COMPONENT_REASON_PREFIX } from '../ledger-rows-pure';
+import { COMPONENT_LEDGER } from '../component-ledger-tsv';
 import { ORIGIN_KEYS } from '../origin-keys';
 import { manifestDesignations, MEMBERSHIP_MANIFEST } from '../membership-manifest-tsv';
 import type { ReleaseChange, ReleaseChangeKind } from './release-changes-pure';
@@ -62,7 +61,7 @@ describe('the release baseline', () => {
   });
 });
 
-const readable = [MEMBERSHIP_MANIFEST, LEDGERS[CATALOG_PARTITION], ADDITIONS_LEDGER].every(isReadable);
+const readable = [MEMBERSHIP_MANIFEST, LEDGERS[CATALOG_PARTITION], COMPONENT_LEDGER].every(isReadable);
 
 describe.skipIf(!readable)('the designations and records that left since the last release', () => {
   let changes: ReleaseChange[];
@@ -107,7 +106,7 @@ describe.skipIf(!readable)('the designations and records that left since the las
 
   // A magnitude-term record's one reason is the floor: ../magnitude-term/README.md#the-column-is-the-ledger.
   it('gives every dropped primaries record a survivor, a retirement or a component row', () => {
-    const components = new Set(readArtifact(ADDITIONS_LEDGER).filter((l) => l.reason.startsWith(COMPONENT_REASON_PREFIX)).map(recordKey));
+    const components = new Set(readArtifact(COMPONENT_LEDGER).map(recordKey));
     const unexplained = named('dropped').filter((c) => c.origin_key !== ORIGIN_KEYS.gaia(c.gaia_source_id)
       && !designationsNamed(c).some((d) => shipped.has(d) || retired.has(d)) && !components.has(recordKey(recordIdentifiersOf(c))));
     expect(unexplained).toEqual([]);

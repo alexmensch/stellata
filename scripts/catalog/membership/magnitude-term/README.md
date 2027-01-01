@@ -115,24 +115,42 @@ every primaries-side count holds byte for byte, which is
 what says the term adds and moves nothing on the manifest side. The record side
 is not additive: [What the floor moves that was already there](#what-the-floor-moves-that-was-already-there).
 
+## A primaries row's unshipped candidate
+
+The union dedupes on bound source_ids only
+([The union dedupes on the derived binding](#the-union-dedupes-on-the-derived-binding)),
+so a source a primaries record could bind but does not comes back as a second,
+unnamed record. Each such row's code is `admit.magnitude.<reason>`, citing the
+proposing row's origin: why the record did not ship it. `MEMBERSHIP_INVARIANTS`
+fails the build on any `admit.magnitude.withheld` row, a source a derivation won
+and its record was kept from
+([Invariants](../../lineage/invariants/README.md)). A derived source a
+`pair_component` disposition declines counts as `component`, since the review
+names it the other star of the pair (44 Boo A's derivation reaching i Boo B), and
+so does the source of an entry that founds no record
+([An entry that is a component](../seeding/README.md#an-entry-that-is-a-component));
+any other disposition that declines it leaves it `withheld`. `runner_up` and
+`component` are allowed because most of their rows are a resolved pair's second
+star; the defects inside them — a star drawn twice, a designation on the wrong
+component, an unrelated star ledgered as a component, a pair's light counted
+twice — each carry their own fix and check.
+
 ## The column is the ledger
 
 A magnitude-term row carries no classical cell, `binding` `gaia_native` and
 `term` `magnitude`. That column is what says a record is present on its
 brightness rather than on a primary naming it, and it is the whole ledger for
 this cohort — every row of it has the same admission reason, and the manifest
-already names which rows those are. An `additions-ledger.tsv` entry per row
-would restate the column once per row.
+already names which rows those are.
 
 `gaia_native` is a fifth binding class rather than `none`, which means an empty
 cell: these rows' `gaia_source_id` is the pull row itself, justified by nothing
 because there is nothing between the source and the record.
 
 **Every one keys its SID on `gaia_dr3:`** — they hold no designation that could
-key anything else. That is the opposite of the primaries' own additions, whose admission
-throws on a row keyed on its Gaia id alone: an admitted group falling through to
-its Gaia id means the admission rule leaked, while a magnitude row doing so is
-the term working.
+key anything else. That is the opposite of a primaries record, which
+throws when its Gaia id is its only key
+([The primaries' rows](../README.md#the-primaries-rows)).
 
 ## The record total the floor implies — measured
 

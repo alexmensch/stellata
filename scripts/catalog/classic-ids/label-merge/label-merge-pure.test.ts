@@ -55,7 +55,6 @@ function merge(
   overlay: ClassicIdOverlay,
   overrides = new Map<string, string | null>(),
   siblingRenderedSourceIds: ReadonlySet<string> = new Set<string>(),
-  hipsHeldElsewhere: ReadonlySet<number> = new Set<number>(),
   closePair: ClosePairRule = NO_WITNESSES,
 ) {
   const result = mergeClassicIdLabels({
@@ -65,7 +64,6 @@ function merge(
     overrides,
     closePair,
     siblingRenderedSourceIds,
-    hipsHeldElsewhere,
   });
   const routed = Object.fromEntries(LABEL_DISPOSITIONS.map((d) => [d, fold(
     LABEL_FIELDS, result.flips.filter((f) => f.disposition === d), (f) => f.field,
@@ -330,18 +328,6 @@ describe('mergeClassicIdLabels', () => {
     expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
   });
 
-  it('withholds a HIP of a record outside the merge', () => {
-    const records = [record({ hd: 155886 })];
-    const overlay = new Map([[SRC_A, entry({ hip: [84405] })]]);
-    const { flips, routed } = merge(records, overlay, new Map(), new Set(), new Set([84405]));
-    expect(records[0].hip).toBeNull();
-    expect(routed['suppressed-collision'].hip).toBe(1);
-    expect(flips.map((f) => f.disposition)).toEqual(['suppressed-collision']);
-    const unheld = [record({ hd: 155886 })];
-    merge(unheld, overlay);
-    expect(unheld[0].hip).toBe(84405);
-  });
-
   it('allows a mutual swap, where neither value gains an owner', () => {
     const records = [record({ hd: 4082 }), record({ gaiaSourceId: SRC_B, hd: 4083 })];
     const { routed } = merge(records, new Map([
@@ -416,7 +402,7 @@ describe('the close-pair rule', () => {
   }
   const run = (
     records: LabelMergeRecord[], overlay: ClassicIdOverlay, closePair: ClosePairRule, overrides = new Map<string, string | null>(),
-  ) => merge(records, overlay, overrides, new Set(), new Set(), closePair);
+  ) => merge(records, overlay, overrides, new Set(), closePair);
   const own = [{ tyc: '1-1-1', sourceId: SRC_A, hd: 20 }];
 
   it('moves HD to the witnessed number and HR to the one V/50 pairs with it', () => {

@@ -59,7 +59,7 @@ rides ([Hierarchical walk](/src/client/binaries/README.md#hierarchical-walk)).
 Castor Ba carries A's blended source, so its own resolve lands on A's record;
 AB already resolved B. Where a component carries no identifier of its own
 AND its parent does, the re-home is the only thing that resolves the pair at
-all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341, an addition)
+all: WDS 02536-6420's Ba resolves to nothing while B (HD 18341)
 and synth Bb both ship, and `binaries.bin` renders the pair through B. A
 parent slot that resolves to nothing leaves the primary on its own resolve. A
 primary with a record of its own stands for no parent and keeps it (θ¹ Ori Bb),

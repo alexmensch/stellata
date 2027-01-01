@@ -263,7 +263,7 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 
 | Ledger | Generated from |
 |---|---|
-| `data/membership/additions-ledger.tsv` | membership admission rows |
+| `data/membership/component-ledger.tsv` | membership `component` and `cns5-on-record` rows |
 | `data/membership/binding-review.tsv` | membership binding-verdict rows |
 | `data/classic-ids/label_flips.tsv` | membership label-merge rows |
 | `data/classic-ids/rejected_bindings.tsv` | classic-id binding-verdict `refused` rows |

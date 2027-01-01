@@ -1,26 +1,24 @@
-// decideMembership wires the membership phases in order — the seeds, their bindings, the spine side, additions, magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
+// decideMembership wires the membership phases in order — the seeds, their bindings, their rows, the magnitude term — and membershipRecords writes up what they decided. Contract: /docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries.
 
 import type { ClassicIdOverlay } from '../classic-ids/classic-id-overlay-pure';
 import type { LabelMergeCounts, LabelOverrides } from '../classic-ids/label-merge/label-merge-pure';
+import { glDesignation } from '../../sid/sid-pure';
 import { prefixed } from '../../util/counts/tally-pure';
 import type { IdentityRow } from '../lineage/identity/identity-pure';
 import { identityRow } from '../lineage/identity/identity-pure';
 import type { LineageRow } from '../lineage/lineage-row-pure';
-import type { SpineRow } from '../spine/inherited-spine-pure';
 import { indexPrimaries, type PrimaryTables } from '../spine/primaries-audit-pure';
-import { admitAdditions } from './additions/admission-pure';
-import { heldKeys } from './additions/addition-items-pure';
 import type { BindingEvidence } from './binding/binding-gate-pure';
 import { heldMoreThanOnce, ownCandidates, queuedIdentities, rowDeriver } from './binding/binding-outcomes-pure';
 import type { PositionEvidence } from './binding/binding-derivation-pure';
-import { settleSpineBindings } from './binding/spine-settle-pure';
+import { settleBindings } from './binding/settle-pure';
 import type { BindingDispositionRow } from './binding/binding-review-dispositions-pure';
 import { magnitudeTermRows } from './magnitude-term/magnitude-rows-pure';
 import { labelLinksFrom } from './seeding/label-links-pure';
 import { pairLinksFrom } from './merge-derivation/pair-rule/pair-rule-pure';
-import { isPlaced, seedOutcomes, seedRows } from './seeding/seed-rows-pure';
+import { componentRows } from './seeding/component-rows-pure';
+import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
 import { seedOrigins } from './seeding/seed-origin-pure';
-import { spineRoster } from './seeding/spine-roster-pure';
 import { coveredRows, listedRows } from './seeding/v70a-listing-pure';
 import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
@@ -41,15 +39,14 @@ import {
   sortManifestRecords,
   type ManifestRecord,
 } from './membership-manifest-tsv';
-import { spineSide } from './spine-side-pure';
+import { primariesRows } from './primaries-rows-pure';
 
 /** The snapshot's stages in pipeline order; each has a `-derived` slot beside it. */
 export const MEMBERSHIP_COUNT_STAGES = ['magnitude-term', 'membership'] as const;
 
 export interface MembershipInput {
-  spine: readonly SpineRow[];
   tables: PrimaryTables;
-  /** The committed post-gate overlay the spine side's label merge reads:
+  /** The committed post-gate overlay the label merge reads:
    *  `has(source)` is the HD-route gate's verdict (/docs/catalog-driver.md#4-how-hd-reaches-gaia). */
   overlay: ClassicIdOverlay;
   overrides: LabelOverrides;
@@ -71,7 +68,7 @@ export interface MembershipInput {
   /** `magnitude-term/README.md#the-union-dedupes-on-the-derived-binding`. */
   magnitudeTerm: MagnitudeTermSelection | null;
   /** Whether the pulled astrometry gives this source a parallax — what decides
-   *  which of two groups contesting a designation ships (additions/README.md). */
+   *  which of two entries contesting an HD ships (seeding/README.md#an-entry-that-is-a-component). */
   publishesGaiaParallax: (sourceId: string) => boolean;
   keys: OriginKeys;
 }
@@ -80,7 +77,7 @@ export interface MembershipInput {
 export interface MembershipDecisions {
   rows: ManifestRecord[];
   outcomes: KeyedOutcome[];
-  /** The records the phases ship no manifest row for: the V/70A and CNS5 rows the cohort lists and the component groups. */
+  /** The primaries' rows that found no record: those the V/70A cohort lists, and the components. */
   unshippedIdentity: IdentityRow[];
   flamsteedRefusals: FlamsteedRefusalRow[];
   labelMerge: LabelMergeCounts;
@@ -112,17 +109,17 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
     positionWitness: pairLinks.positionWitness,
   });
   const derive = rowDeriver(tables, idx, evidence, input.positions);
-  const { rows: seeded, cohort, hipsElsewhere } = seedRows({
-    tables, idx, links: { ...pairLinks, ...labelLinks }, roster: spineRoster(input.spine),
-    pairDispositions: input.pairDispositions, cellDispositions: input.cellDispositions, simbadTycHd: input.simbadTycHd,
-    derive, dispositions: input.dispositions,
+  const { rows: seeded, cohort, components } = seedRows({
+    tables, idx, links: { ...pairLinks, ...labelLinks }, pairDispositions: input.pairDispositions,
+    cellDispositions: input.cellDispositions, simbadTycHd: input.simbadTycHd, derive, dispositions: input.dispositions,
+    publishesGaiaParallax: input.publishesGaiaParallax,
   });
-  const kept = seeded.map(({ row }) => row);
-  const originKeys = requireDistinct(kept.map(seedOrigins(tables, idx, keys)));
+  const seeds = seeded.map(({ row }) => row);
+  const originKeys = requireDistinct(seeds.map(seedOrigins(tables, idx, keys)));
   const keyOf = (i: number): string => originKeys[i];
-  const settlement = settleSpineBindings({ kept, keyOf, derive, dispositions: input.dispositions, evidence, tables });
-  const spine = spineSide({
-    kept, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
+  const settlement = settleBindings({ records: seeds, keyOf, derive, dispositions: input.dispositions, evidence, tables });
+  const primaries = primariesRows({
+    seeds, keyOf, settled: settlement.rows, overlay: input.overlay, overrides: input.overrides,
     closePair: {
       witnesses: {
         iv25Hds: (tyc) => pairLinks.links.tycHd.get(tyc),
@@ -131,34 +128,32 @@ export function decideMembership(input: MembershipInput): MembershipDecisions {
       },
       hdHr: labelLinks.hdHr,
     },
-    siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx, hipsElsewhere,
+    siblingRenderedSourceIds: input.siblingRenderedSourceIds, tables, idx,
   });
-  const additions = admitAdditions({
-    tables, idx, coveredCns5: new Set(cohort.covered.map(({ row }) => row.cns5)),
-    spineKeys: heldKeys(kept.filter(isPlaced), tables.gliese), spineRecords: spine.records, derive, keys,
-    publishesGaiaParallax: input.publishesGaiaParallax,
-  });
-  const primariesRows = [...spine.rows, ...additions.rows];
+  const shippedGl = new Map(seeds.flatMap(({ gl }, i) => {
+    const shipped = primaries.rows[i].gl;
+    return gl === '' || shipped === null ? [] : [[glDesignation(gl), glDesignation(shipped)] as const];
+  }));
+  const onRecord = componentRows(components, derive, keys, shippedGl);
   const magnitude = magnitudeTermRows(
-    input.magnitudeTerm, primariesRows,
-    ownCandidates([...settlement.unshipped, ...additions.unshipped]), keys.gaia,
+    input.magnitudeTerm, primaries.rows, ownCandidates([...settlement.unshipped, ...onRecord.unshipped]), keys.gaia,
   );
 
   const identityQueue = queuedIdentities(
-    [...settlement.identityQueue, ...additions.identityQueue],
+    settlement.identityQueue,
     new Set(magnitude.rows.flatMap((r) => (r.gaiaSourceId === null ? [] : [r.gaiaSourceId]))),
   );
-  const rows = [...primariesRows, ...magnitude.rows];
-  const listed = listedRows(cohort.listed, primariesRows, tables.gliese, keys);
+  const rows = [...primaries.rows, ...magnitude.rows];
+  const listed = listedRows(cohort.listed, primaries.rows, tables.gliese, keys);
   const covered = coveredRows(cohort.covered, keys);
   return {
     rows,
     outcomes: [
-      ...settlement.outcomes, ...spine.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...listed.outcomes, ...covered.outcomes, ...additions.outcomes, ...magnitude.outcomes, ...identityQueue,
+      ...settlement.outcomes, ...primaries.outcomes, ...seeded.flatMap((r, i) => seedOutcomes(r, keyOf(i))), ...listed.outcomes, ...covered.outcomes, ...onRecord.outcomes, ...magnitude.outcomes, ...identityQueue,
     ],
-    unshippedIdentity: [...listed.identity, ...covered.identity, ...additions.identity],
+    unshippedIdentity: [...listed.identity, ...covered.identity, ...onRecord.identity],
     flamsteedRefusals: refusalRows(tables.flamsteed, catalogueKeys(rows)),
-    labelMerge: spine.mergeCounts,
+    labelMerge: primaries.mergeCounts,
   };
 }
 

@@ -288,8 +288,6 @@ export interface LabelMergeInput<R extends LabelMergeRecord> {
    *  rendered set by design — withholding one alias too many is reviewable,
    *  leaving one on the wrong record is not. */
   siblingRenderedSourceIds: ReadonlySet<string>;
-  /** see README.md#the-collision-guard */
-  hipsHeldElsewhere: ReadonlySet<number>;
 }
 
 export interface LabelMergeResult {
@@ -363,7 +361,7 @@ function closePairMoves(
 export function mergeClassicIdLabels<R extends LabelMergeRecord>(
   input: LabelMergeInput<R>,
 ): LabelMergeResult {
-  const { records, labels, overlay, overrides, closePair, siblingRenderedSourceIds, hipsHeldElsewhere } = input;
+  const { records, labels, overlay, overrides, closePair, siblingRenderedSourceIds } = input;
   const counts = emptyLabelMergeCounts();
   const flips: LabelFlip[] = [];
   const proposals: Proposal[] = [];
@@ -395,8 +393,7 @@ export function mergeClassicIdLabels<R extends LabelMergeRecord>(
     }
   });
 
-  const hipSpec = specOf('hip');
-  applyCollisionGuard(records, proposals, [...hipsHeldElsewhere].map((hip) => cellKey(hipSpec, String(hip))));
+  applyCollisionGuard(records, proposals);
   requireUnheldMoves(records, labels, proposals);
   requireSettledHds(records, labels, proposals, closePair.witnesses);
   partitionExtras(records, proposals, siblingRenderedSourceIds);
@@ -489,7 +486,6 @@ const tally = (values: Iterable<string>): Map<string, number> => {
 function applyCollisionGuard<R extends LabelMergeRecord>(
   records: readonly R[],
   proposals: readonly Proposal[],
-  heldElsewhere: readonly string[],
 ): void {
   const spineOwners = tally(cellsOf(records, (r, spec) => spec.read(r)));
 
@@ -499,7 +495,7 @@ function applyCollisionGuard<R extends LabelMergeRecord>(
   const shipped = shippedCell(proposals);
 
   for (let pass = 0; ; pass++) {
-    const owners = tally([...heldElsewhere, ...cellsOf(records, shipped)]);
+    const owners = tally(cellsOf(records, shipped));
     let changed = false;
     for (const p of movers) {
       if (p.value === null) continue;

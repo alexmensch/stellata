@@ -189,7 +189,7 @@ HD 2094 B's source, on a Tycho-2 entry that seeds no record, is not requested an
 magnitude-term row on the magnitude pull's own astrometry, which is why the
 spine guard reads both pulls ([Six source_ids DR3 does not publish](../spine/README.md#six-source_ids-dr3-does-not-publish)).
 What no request can fix is `gateSkippedNullGMag` (<!-- count:classic-id-overlay/gateSkippedNullGMag -->112<!-- /count -->) and
-`derivedWeighedNullGMag` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->77<!-- /count -->): sources Gaia has a row for and publishes no
+`derivedWeighedNullGMag` (<!-- count:membership-manifest/membership.binding.weighed-null-g -->112<!-- /count -->): sources Gaia has a row for and publishes no
 `phot_g_mean_mag` for, which stay unvettable at any request size.
 
 ## What the pulled set feeds
