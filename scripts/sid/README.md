@@ -110,7 +110,7 @@ stored-edges.ts           loadStoredEdges: overrides plus bridges, the
                           registry file.
 catalog-designations.ts   Designation set per BUILT catalog record, from
                           catalog.bin + the two public/ sidecars (README.md#designation-extraction--where-each-namespace-comes-from). Shared by trace and
-                          the inherited spine's parity gate.
+                          the membership parity gate.
 registry-partitions-pure.ts  partitionOf / inPartition (a namespace's
                           owner, and the scope its allocation runs
                           under) and registryHint. The partitions

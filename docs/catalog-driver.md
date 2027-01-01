@@ -373,11 +373,11 @@ equals the manifest's, over every manifest row less the [§ 6.1](#61-record-pari
 assertion holds the admission rule itself: no designation an addition carries
 sits on a second manifest row, which is what says every mint keys `hd:` /
 `hip:` / `gl:` rather than falling through to a Gaia id. `build:membership` reads no merge
-decision from it: which designations name one star is
+decision from the frozen spine: which designations name one star is
 [seeded from the primaries' own links](/scripts/catalog/membership/seeding/README.md),
 and what the build still takes from the spine, the roster itself first, is that README's
 [one list](/scripts/catalog/membership/seeding/README.md#what-is-still-read-from-the-spine).
-`build:classic-ids` does not read it at all. The record build's own label merge retires with the swap: labels and
+`build:classic-ids` does not read the spine at all. The record build's own label merge retires with the swap: labels and
 membership come from one join, and `readStars` reads the manifest's cells as
 final, so there is no second designation set to flip against. The merge itself
 runs in `build:membership`, keyed on the DERIVED binding rather than the frozen

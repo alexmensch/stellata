@@ -25,7 +25,7 @@ The CSV is frozen **external** data under the policy in
 must stay exempt.** `data/athyg/*.tsv` is a blanket LFS rule written for the 40 MB spine,
 so a new file here is LFS by default — which for a review queue defeats the
 point twice over: `git diff` shows an oid instead of the rows a reviewer is
-meant to check, and a checkout without LFS hands the parity gate a pointer
+meant to check, and a checkout without LFS hands the spine's guard a pointer
 where it expects a header. Any further small file added here needs its own
 `!filter` line.
 
