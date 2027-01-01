@@ -329,6 +329,7 @@ const HD_SEED_DESCRIPTIONS = {
   'undecided-shown': 'the record ships this HD while a committed cell disposition says no measurement decides between it and the one another link prints',
   'undecided-refused': 'the record does not take this HD, which IV/25 prints for it, while a committed cell disposition says no measurement decides whose it is',
   withheld: 'this HD, printed beside the record\'s HIP, is the star\'s on the named entry, and the record does not take it',
+  unasked: 'I/239 or IV/27A prints this HD beside the record\'s HIP, IV/25 gives it to another entry, or gives the record\'s another number, and SIMBAD has not been asked which HD the record\'s entry has; the record does not take it until it is',
   'held-elsewhere': 'IV/25 gives the record\'s entry this HD, and it ships on the named entry or HIP, whose it is too',
   'of-hip': 'IV/25 has none for the record\'s entry, and I/239 or IV/27A prints this one beside its HIP',
 } as const satisfies Record<SeededHd['why'], string>;
@@ -394,7 +395,7 @@ const SEED_CODES = {
     glSeedBranch(r), withParams(outcomeCode(r === 'v70a-cohort' || r === 'cns5-census' ? '2027-01-01' : '2026-12-31', `The record's Gliese number before the label merge: ${GL_SEED_DESCRIPTIONS[r]}.`), { gl: textParam() }),
   ])) as unknown as Record<`seed.gl.${GlRung}`, CodeDeclaration<typeof LIVE>>,
   ...Object.fromEntries(HD_SEED_REASONS.map((w) => [
-    hdSeedBranch(w), withParams(outcomeCode(w === 'held-elsewhere' ? '2027-01-01' : '2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
+    hdSeedBranch(w), withParams(outcomeCode(w === 'held-elsewhere' || w === 'unasked' ? '2027-01-01' : '2026-12-31', `The record's HD before the label merge: ${HD_SEED_DESCRIPTIONS[w]}.`), { hd: textParam(), holder: textParam() }),
   ])) as unknown as Record<`seed.hd.${SeededHd['why']}`, CodeDeclaration<typeof LIVE>>,
 };
 

@@ -118,21 +118,28 @@ describe('hdHolders', () => {
     hdHolders([{ tyc: A, hip: 10 }, { tyc: B, hip: null }], printedOn, simbad)(100, place);
 
   it('leaves an HD printed beside a HIP to the entry IV/25 gives it, unless SIMBAD names it on the HIP\'s own', () => {
-    expect(holder(named('999'), { tyc: A, hip: 10 })).toBe(B);
+    expect(holder(named('999'), { tyc: A, hip: 10 })).toEqual({ entry: B, asked: true });
     expect(holder(named('100A'), { tyc: A, hip: 10 })).toBeNull();
-    expect(holder(named('999'), { tyc: null, hip: 10 })).toBe(B);
+    expect(holder(named('999'), { tyc: null, hip: 10 })).toEqual({ entry: B, asked: true });
+  });
+
+  it('says so where SIMBAD was never asked about the HIP\'s own entry, and not where it gives that entry no HD', () => {
+    expect(holder({ simbadTycHd: new Map() }, { tyc: A, hip: 10 })).toEqual({ entry: B, asked: false });
+    expect(holder({ simbadTycHd: new Map([[A, 'no-hd']]) }, { tyc: A, hip: 10 })).toEqual({ entry: B, asked: true });
   });
 });
 
-const noAnswer = { simbadTycHd: new Map() };
+const noHd = { simbadTycHd: new Map([A, B, '2-2-2'].map((tyc) => [tyc, 'no-hd' as const])) };
+const neverAsked = { simbadTycHd: new Map() };
 const NO_RULINGS = seedRulings([]);
 const at = (tyc: string, rest: object) => ({ tyc, evidence: 'x', ...rest }) as unknown as CellDisposition;
 
 describe('a seed\'s HD', () => {
+  const asked = true;
   const hds = (place: SeedPlace, held: number[] = [], rulings = NO_RULINGS) =>
-    seedHds(place, seedLinks(), noAnswer, (hd) => (held.includes(hd) ? '9-9-9' : null), rulings.hd).hds;
+    seedHds(place, seedLinks(), noHd, (hd) => (held.includes(hd) ? { entry: '9-9-9', asked } : null), rulings.hd).hds;
   const why = (place: SeedPlace, held: number[] = [], rulings = NO_RULINGS) =>
-    seedHds(place, seedLinks(), noAnswer, (hd) => (held.includes(hd) ? '9-9-9' : null), rulings.hd).reasons;
+    seedHds(place, seedLinks(), noHd, (hd) => (held.includes(hd) ? { entry: '9-9-9', asked } : null), rulings.hd).reasons;
 
   it('takes IV/25\'s for the entry, and the HIP\'s where IV/25 has none', () => {
     expect(hds({ tyc: '2-2-2', hip: 10 })).toEqual([300]);
@@ -171,6 +178,13 @@ describe('a seed\'s HD', () => {
     expect(why({ tyc: '2-2-2', hip: 10 })).toEqual([]);
     expect(why({ tyc: A, hip: 10 })).toEqual([{ why: 'of-hip', hd: 100, holder: null }]);
     expect(why({ tyc: A, hip: 10 }, [100])).toEqual([{ why: 'withheld', hd: 100, holder: '9-9-9' }]);
+  });
+
+  it('leaves an HD SIMBAD was never asked about off the record, as waiting for it', () => {
+    const unasked = (place: SeedPlace, holder: string | null) =>
+      seedHds(place, seedLinks(), neverAsked, () => (holder === null ? null : { entry: holder, asked: false }), NO_RULINGS.hd);
+    expect(unasked({ tyc: A, hip: 10 }, '9-9-9')).toEqual({ hds: [], reasons: [{ why: 'unasked', hd: 100, holder: '9-9-9' }] });
+    expect(unasked({ tyc: '2-2-2', hip: 10 }, null)).toEqual({ hds: [300], reasons: [{ why: 'unasked', hd: 100, holder: null }] });
   });
 });
 

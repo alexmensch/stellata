@@ -25,7 +25,7 @@ const spot = (tyc: string, hd: string, mainId: string) => ({ key: TYC_HD.tyc, va
 export const TYC_HD_TABLE: WrittenTable = {
   columns: TYC_HD_COLUMNS,
   sortBy: [{ column: TYC_HD.tyc, as: 'text' }],
-  band: { min: 300_000, max: 380_000 },
+  band: { min: 340_000, max: 420_000 },
   spotRows: [
     spot('7570-1585-1', '24072', '* f Eri A'),
     spot('7570-1586-1', '24071', '* f Eri B'),
@@ -46,20 +46,17 @@ const leadingNumber = (hd: string): number => {
 /** By the HD number, then the whole suffix, so a pair's two numbers read adjacently whatever their widths and a bare number precedes its lettered forms. */
 export const hdOrder = (a: string, b: string): number => leadingNumber(a) - leadingNumber(b) || compareCodeUnits(a, b);
 
-/** One row per TYC that resolved to an object holding an HD: README.md#the-table. */
+/** One row per TYC asked, blank past its key where SIMBAD names no HD: README.md#the-table. */
 export function tycHdRows(
   tycs: readonly string[], oidByTyc: ReadonlyMap<string, number>,
   hdsByOid: ReadonlyMap<number, ReadonlyMap<string, ReadonlySet<string>>>, basic: ReadonlyMap<number, BasicCells>,
 ): Row[] {
-  const rows: Row[] = [];
-  for (const tyc of tycs) {
+  return tycs.map((tyc): Row => {
     const oid = oidByTyc.get(tyc);
-    if (oid === undefined) continue;
-    const hds = hdsByOid.get(oid)?.get(HD_LETTERED.name);
-    if (hds === undefined || hds.size === 0) continue;
-    rows.push([tyc, String(oid), basic.get(oid)?.[MAIN_ID.column] ?? null, [...hds].sort(hdOrder).join('|')]);
-  }
-  return rows;
+    const hds = oid === undefined ? undefined : hdsByOid.get(oid)?.get(HD_LETTERED.name);
+    if (oid === undefined || hds === undefined || hds.size === 0) return [tyc, null, null, null];
+    return [tyc, String(oid), basic.get(oid)?.[MAIN_ID.column] ?? null, [...hds].sort(hdOrder).join('|')];
+  });
 }
 
 export function tycHdPull(outputs: DeclaredOutputs<'tycHd'>, { request, requestFrom }: Tycho2Inputs): PhasedPull<'tycHd'> {
@@ -79,7 +76,8 @@ export function tycHdPull(outputs: DeclaredOutputs<'tycHd'>, { request, requestF
       const hds = await fetchIdentSets(ask, CORE.idents, oids, ledger);
       const basic = await fetchBasic(ask, CORE, oids);
       const rows = tycHdRows(tycs, oidByTyc, hds, basic);
-      log(`rows: ${rows.length}, ${rows.map(cellReader(TYC_HD_COLUMNS, 'tycHd')).filter((cell) => cell(TYC_HD.hd)?.includes('|')).length} carrying more than one HD`);
+      const named = rows.flatMap((row) => cellReader(TYC_HD_COLUMNS, 'tycHd')(row)(TYC_HD.hd) ?? []);
+      log(`rows: ${rows.length}, ${named.length} with an HD, ${named.filter((hd) => hd.includes('|')).length} carrying more than one`);
       return { rows: { tycHd: rows }, checks: [ledger.check('idents')] };
     },
   };

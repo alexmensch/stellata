@@ -3,7 +3,7 @@
 // and /docs/catalog-driver.md#4-how-hd-reaches-gaia.
 import type { Declared } from '../../../util/sources/source';
 import { intCell, readTable, textCell } from '../../../util/tsv/table-pure';
-import { closePairHdVerdict, type ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
+import { closePairHdVerdict, type ClosePairVerdict, type ClosePairWitnesses } from '../../simbad/close-pair-hd-pure';
 import type { SeedRow } from '../../membership/seeding/seed-rows-pure';
 import {
   glieseCellKey,
@@ -332,6 +332,15 @@ const holdRow = (r: LabelMergeRecord): string =>
 
 const NO_MOVES: ReadonlyMap<LabelField, string> = new Map();
 
+/** The rule's verdict on a record shipping `hd`, refused where SIMBAD was never asked about its entry. */
+function settledVerdict(r: LabelMergeRecord, hd: number | null, witnesses: ClosePairWitnesses): ClosePairVerdict {
+  const verdict = closePairHdVerdict({ tyc: r.tyc, gaiaSourceId: r.gaiaSourceId, hd }, witnesses);
+  if (verdict.kind === 'unasked') {
+    throw new Error(`close-pair rule: ${r.tyc} would ship HD ${hd}, which IV/25 does not print for it, and SIMBAD was never asked: re-run refresh:simbad-tyc-hd, or ${holdRow(r)}`);
+  }
+  return verdict;
+}
+
 /** The HD and HR the close-pair rule puts on a record in place of the ones it would ship: README.md#the-close-pair-rule. */
 function closePairMoves(
   r: LabelMergeRecord, entry: OverlayEntry | undefined, { witnesses, hdHr }: ClosePairRule,
@@ -343,7 +352,7 @@ function closePairMoves(
   };
   const hd = wouldShip('hd');
   if (hd === null) return NO_MOVES;
-  const verdict = closePairHdVerdict({ tyc: r.tyc, gaiaSourceId: r.gaiaSourceId, hd }, witnesses);
+  const verdict = settledVerdict(r, hd, witnesses);
   if (verdict.kind !== 'move') return NO_MOVES;
   const moves = new Map<LabelField, string>([['hd', String(verdict.hd)]]);
   const hr = wouldShip('hr');
@@ -549,7 +558,7 @@ function requireSettledHds<R extends LabelMergeRecord>(
   for (const p of proposals) {
     if (p.spec.field !== 'hd' || !p.suppressed) continue;
     const r = records[p.recordIdx];
-    const verdict = closePairHdVerdict(r, witnesses);
+    const verdict = settledVerdict(r, r.hd, witnesses);
     if (r.hd === null || verdict.kind !== 'move') continue;
     throw new Error(`close-pair rule: ${labels[p.recordIdx]} moves to hd ${verdict.hd}, which the collision guard withheld: ${holdRow(r)}`);
   }

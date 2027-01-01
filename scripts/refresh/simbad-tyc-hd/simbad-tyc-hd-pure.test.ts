@@ -26,10 +26,11 @@ describe('tycHdRows', () => {
       .toEqual([['7570-1585-1', '1', '* f Eri A', '24072']]);
   });
 
-  it('ships nothing for an unresolved TYC, or one whose object holds no HD', () => {
-    expect(tycHdRows(['1-1-1'], new Map(), new Map(), new Map())).toEqual([]);
-    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), hds(1), new Map())).toEqual([]);
-    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), new Map(), new Map())).toEqual([]);
+  it('writes the key alone for an unresolved TYC, or one whose object holds no HD', () => {
+    const asked = [['1-1-1', null, null, null]];
+    expect(tycHdRows(['1-1-1'], new Map(), new Map(), new Map())).toEqual(asked);
+    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), hds(1), new Map())).toEqual(asked);
+    expect(tycHdRows(['1-1-1'], new Map([['1-1-1', 1]]), new Map(), new Map())).toEqual(asked);
   });
 
   it('joins every HD an object holds rather than picking one', () => {

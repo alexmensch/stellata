@@ -433,6 +433,13 @@ describe('the close-pair rule', () => {
     expect(keeps({ hr: 2 })).toThrow(`record 0 moves to hr 2, which record 1 ships: ${hold}`);
   });
 
+  it('throws where SIMBAD was never asked about an entry IV/25 prints another HD for', () => {
+    const { witnesses, hdHr } = rule(own, []);
+    const unasked = { witnesses: { ...witnesses, simbadTycHd: new Map() }, hdHr };
+    expect(() => run([record({ tyc: '1-1-1', hd: 10 })], new Map(), unasked)).toThrow('SIMBAD was never asked: re-run refresh:simbad-tyc-hd');
+    expect(() => run([record({ tyc: '1-1-1', hd: 20 })], new Map(), unasked)).not.toThrow();
+  });
+
   it('throws where the guard withholds the HD the rule names, leaving the neighbour\'s', () => {
     const records = [record({ tyc: '1-1-1', hd: 10 }), record({ gaiaSourceId: SRC_B, hd: 20 })];
     expect(() => run(records, new Map([[SRC_A, entry({ hd: [20] })]]), rule(own, [])))

@@ -204,6 +204,9 @@ about the HD each record would ship, the overlay's proposal included, and on a
   decision and moves no designation.
 - **A record that would ship no HD is not asked**; that cell is
   [the seed's](../../membership/seeding/README.md#the-hd-of-a-seed).
+- **An entry SIMBAD was never asked about throws** (`unasked`) where the record
+  would ship an HD IV/25 does not print for it: the rule cannot judge it until
+  `refresh:simbad-tyc-hd` runs.
 - **Witnesses that share several HDs move nothing** (`ambiguous`): the record
   keeps its HD, and the test below pins that none is in that state.
 - **A curated `hd` row outranks it**: an empty value is a hold.

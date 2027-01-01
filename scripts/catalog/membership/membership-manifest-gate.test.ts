@@ -326,7 +326,7 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
     const contradicted = manifest.flatMap(({ tyc, hip, hd }) => {
       if (tyc === null || hip === null || hd === null || !placedOn.has(tyc) || disposed.has(tyc)) return [];
       const answer = simbad.get(tyc);
-      return answer === undefined || hdNumbers(answer).includes(hd) ? [] : [hip];
+      return answer === undefined || answer === 'no-hd' || hdNumbers(answer).includes(hd) ? [] : [hip];
     });
     expect(contradicted.sort(ascending)).toEqual(PAIR_HDS_SIMBAD_CONTRADICTS);
   });

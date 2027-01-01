@@ -15,7 +15,7 @@ import { MEMBERSHIP_MANIFEST } from '../membership/membership-manifest-tsv';
 import {
   hdNumbers,
   parseSimbadTycHdTsv,
-  type SimbadTycHdRow,
+  type SimbadTycHdIndex,
 } from './simbad-tyc-hd-parse';
 import { SIMBAD_SPTYPE } from '../spectral/simbad-sptype-source';
 import type { SimbadXids } from '../spectral/spectral-resolve';
@@ -44,29 +44,30 @@ describe('parseSimbadTycHdTsv', () => {
     const row = parseSimbadTycHdTsv(
       tsv(['1-1-1', '9', '', '12447|12448']), TYC_HD_FROM,
     ).get('1-1-1')!;
-    expect(row.hdIdents).toEqual(['12447', '12448']);
+    expect(row).toMatchObject({ hdIdents: ['12447', '12448'] });
   });
 
   it('preserves a component letter on the ident', () => {
     const row = parseSimbadTycHdTsv(
       tsv(['1-1-1', '9', '', '24071B']), TYC_HD_FROM,
     ).get('1-1-1')!;
-    expect(row.hdIdents).toEqual(['24071B']);
+    expect(row).toMatchObject({ hdIdents: ['24071B'] });
   });
 
   it('reads a blank main_id as null', () => {
-    expect(parseSimbadTycHdTsv(tsv(['1-1-1', '9', '', '1']), TYC_HD_FROM).get('1-1-1')!.mainId)
-      .toBeNull();
+    expect(parseSimbadTycHdTsv(tsv(['1-1-1', '9', '', '1']), TYC_HD_FROM).get('1-1-1')).toMatchObject({ mainId: null });
   });
 
-  it('skips a row missing its key, oid or HD rather than indexing a partial', () => {
-    const index = parseSimbadTycHdTsv(tsv(
-      ['', '9', 'x', '1'],
-      ['2-2-2', '', 'x', '1'],
-      ['3-3-3', '9', 'x', ''],
-      ['4-4-4', '9', 'x', '1'],
-    ), TYC_HD_FROM);
-    expect([...index.keys()]).toEqual(['4-4-4']);
+  it('tells an entry SIMBAD gives no HD from one it was never asked about', () => {
+    const index = parseSimbadTycHdTsv(tsv(['3-3-3', '', '', ''], ['4-4-4', '9', 'x', '1']), TYC_HD_FROM);
+    expect(index.get('3-3-3')).toBe('no-hd');
+    expect(index.has('5-5-5')).toBe(false);
+  });
+
+  it('fails on a row missing its key, or carrying an object or an HD without the other', () => {
+    for (const row of [['', '9', 'x', '1'], ['2-2-2', '', 'x', '1'], ['3-3-3', '9', 'x', '']]) {
+      expect(() => parseSimbadTycHdTsv(tsv(row), TYC_HD_FROM)).toThrow();
+    }
   });
 
   it('hard-fails on a header missing a column, so a truncated pull cannot read as empty', () => {
@@ -113,7 +114,7 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     // Read in beforeAll, never at collection: a skipped suite still evaluates
     // its body, so a pointer stub on a checkout without `git lfs pull` would
     // throw here rather than skip.
-    let simbad: Map<string, SimbadTycHdRow>;
+    let simbad: SimbadTycHdIndex;
     let counts: Record<string, number>;
 
     beforeAll(() => {
@@ -126,7 +127,7 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
       simbad = SIMBAD_TYC_HD.read();
 
       counts = {
-        bothCells: 0, answered: 0, silent: 0,
+        bothCells: 0, answered: 0, silent: 0, unasked: 0,
         dissent: 0, dissentInconsistent: 0, faithful: 0, vindicating: 0,
         bothAgainst: 0,
       };
@@ -134,7 +135,8 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
         if (tyc === null || shipped === null) continue;
         counts.bothCells += 1;
         const answer = simbad.get(tyc);
-        if (answer === undefined) { counts.silent += 1; continue; }
+        if (answer === undefined) { counts.unasked += 1; continue; }
+        if (answer === 'no-hd') { counts.silent += 1; continue; }
         counts.answered += 1;
         const printed = iv.get(tyc);
         if (printed === undefined) continue;
@@ -151,9 +153,10 @@ describe.skipIf(!ADJUDICATION_INPUTS.every(lfsContentReadable))(
     });
 
     it('answers for the stated share of the rows carrying both cells', () => {
-      expect(counts.bothCells).toBe(353375);
+      expect(counts.bothCells).toBe(353378);
       expect(counts.answered).toBe(331777);
-      expect(counts.silent).toBe(21598);
+      expect(counts.silent).toBe(21600);
+      expect(counts.unasked).toBe(1);
     });
 
     it('finds 200 dissents, every one on an internally consistent IV/25 entry', () => {

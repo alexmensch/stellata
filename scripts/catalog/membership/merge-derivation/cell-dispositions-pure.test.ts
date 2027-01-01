@@ -89,7 +89,10 @@ describe.skipIf(![TYCHO2.file, SIMBAD_TYC_HD.file, SIMBAD_WDS_XIDS.file].every((
   it('each number\'s printed value, or SIMBAD\'s bare HD, fits the entry it moves to over the one it leaves', () => {
     const evidence = { tycho2: TYCHO2.read(), wdsPrimaryHips: wdsPrimaryHips() };
     const simbad = SIMBAD_TYC_HD.read();
-    const barely = (tyc: string, hd: string): boolean => simbad.get(tyc)?.hdIdents.includes(hd) === true;
+    const barely = (tyc: string, hd: string): boolean => {
+      const answer = simbad.get(tyc);
+      return answer !== undefined && answer !== 'no-hd' && answer.hdIdents.includes(hd);
+    };
     const misfits = moves.flatMap(({ tyc: to, value, move }) => {
       if (move.authority === 'simbad') return barely(to, value) && !barely(move.leaves, value) ? [] : [`${to}: SIMBAD does not name it alone HD ${value}`];
       const misfit = printedMisfit({ authority: move.authority, printed: move.printed, to, off: move.leaves }, evidence);

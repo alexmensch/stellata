@@ -230,19 +230,19 @@ function positionalGls(tables: PrimaryTables, tycs: Iterable<string>): Map<strin
   return out;
 }
 
-export const HD_SEED_REASONS = ['disposed', 'refused', 'undecided-shown', 'undecided-refused', 'withheld', 'held-elsewhere', 'of-hip'] as const;
+export const HD_SEED_REASONS = ['disposed', 'refused', 'undecided-shown', 'undecided-refused', 'withheld', 'unasked', 'held-elsewhere', 'of-hip'] as const;
 /** Why a seed carries an HD, or lacks one a link prints, where that is not simply IV/25's word for its entry. */
 export interface SeededHd {
   readonly why: (typeof HD_SEED_REASONS)[number];
   readonly hd: number;
-  /** The entry, or the HIP on none, that holds an HD this one does not take; null for every other reason. */
+  /** The entry, or the HIP on none, that holds an HD this one does not take; null where none does, and for every other reason. */
   readonly holder: string | null;
 }
 /** `hds`: the displayed one first. */
 export interface SeedHds { readonly hds: readonly number[]; readonly reasons: readonly SeededHd[] }
 
-/** The entry of the other star an HD printed beside a HIP is, null where it is this seed's: README.md#the-hd-of-a-seed */
-export type HolderOf = (hd: number, place: SeedPlace) => string | null;
+/** The entry of the other star an HD printed beside a HIP is, null where it is this seed's; `asked` false where SIMBAD, never asked, could say otherwise: README.md#the-hd-of-a-seed */
+export type HolderOf = (hd: number, place: SeedPlace) => { readonly entry: string; readonly asked: boolean } | null;
 
 /** README.md#the-hd-of-a-seed */
 export function seedHds(
@@ -264,15 +264,16 @@ export function seedHds(
     for (const hd of ofHip.sort(ascending)) {
       const holder = holderOf(hd, place);
       if (holder === null) hds.push(hd);
-      reasons.push({ why: holder === null ? 'of-hip' : 'withheld', hd, holder });
+      reasons.push(holder === null ? { why: 'of-hip', hd, holder } : { why: holder.asked ? 'withheld' : 'unasked', hd, holder: holder.entry });
     }
     return { hds, reasons };
   }
-  const answer = place.tyc === null ? undefined : witness.simbadTycHd.get(place.tyc);
+  const answer = witness.simbadTycHd.get(entry);
   const simbad = answer === undefined ? [] : hdNumbers(answer);
   const named = new Set([...printed, ...printed.some((hd) => simbad.includes(hd)) ? [] : simbad]);
   const ruled = rulings.ships.get(entry);
   if (ruled !== undefined) reasons.push({ why: ruled.basis === 'undecided' ? 'undecided-shown' : 'disposed', hd: ruled.hd, holder: null });
+  else if (answer === undefined) for (const hd of ofHip) if (!named.has(hd)) reasons.push({ why: 'unasked', hd, holder: null });
   const shown = ruled?.hd ?? ofHip.find((hd) => named.has(hd)) ?? printed[0];
   return { hds: [shown, ...printed.filter((hd) => hd !== shown)], reasons };
 }
@@ -283,8 +284,12 @@ export function hdHolders(
   const heldWithoutHip = new Map([...places].flatMap(
     ({ tyc, hip }) => (hip === null && tyc !== null ? [...links.links.tycHd.get(tyc) ?? []].map((hd) => [hd, tyc] as const) : [])));
   return (hd, { tyc }) => {
-    const answer = tyc === null ? undefined : simbadTycHd.get(tyc);
-    return answer !== undefined && hdNumbers(answer).includes(hd) ? null : heldWithoutHip.get(hd) ?? null;
+    const entry = heldWithoutHip.get(hd);
+    if (entry === undefined) return null;
+    if (tyc === null) return { entry, asked: true };
+    const answer = simbadTycHd.get(tyc);
+    if (answer === undefined) return { entry, asked: false };
+    return hdNumbers(answer).includes(hd) ? null : { entry, asked: true };
   };
 }
 

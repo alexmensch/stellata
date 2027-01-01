@@ -218,7 +218,11 @@ overrides both: the HD it says ships is shown, one it moves is gone from the
 entry it leaves, and an undecided one is not taken from its holder.
 
 Every HD that is not simply IV/25's for the entry writes a `seed.hd.*` lineage
-row saying why, and a withheld one names the entry that holds it.
+row saying why, and a withheld one names the entry that holds it. Where SIMBAD
+was never asked about the HIP's own entry, which only a build on an
+[owed](../../../pipeline/README.md#an-owed-re-pull) pull meets, an HD it could still
+name there stays off the record under `seed.hd.unasked`: HD 348058 stays with
+TYC 1571-96-1, IV/25's entry, and not with HIP 89018's 1571-704-1.
 
 ### A ruling that no longer holds
 

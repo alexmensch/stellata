@@ -19,7 +19,7 @@ import { componentRows } from './seeding/component-rows-pure';
 import { seedOutcomes, seedRows } from './seeding/seed-rows-pure';
 import { seedOrigins } from './seeding/seed-origin-pure';
 import { coveredRows, listedRows } from './seeding/v70a-listing-pure';
-import type { SimbadTycHdRow } from '../simbad/simbad-tyc-hd-parse';
+import type { SimbadTycHdIndex } from '../simbad/simbad-tyc-hd-parse';
 import { refusalRows, type CatalogueKeys, type FlamsteedRefusalRow } from '../flamsteed/flamsteed-refusals-pure';
 import type { CellDisposition } from './merge-derivation/cell-dispositions-pure';
 import { requireWitnessedKeeps, type PairDisposition } from './pair-review-dispositions-pure';
@@ -59,7 +59,7 @@ export interface MembershipInput {
    *  `bindingReviewKey`. */
   dispositions: ReadonlyMap<string, BindingDispositionRow>;
   /** SIMBAD's TYC→HD pull, one of the close-pair rule's witnesses. */
-  simbadTycHd: ReadonlyMap<string, SimbadTycHdRow>;
+  simbadTycHd: SimbadTycHdIndex;
   /** The committed dispositions of the pair-review queue, by HIP (merge-derivation/pair-rule/README.md#disposing-a-queued-pair). */
   pairDispositions: ReadonlyMap<number, PairDisposition>;
   /** The committed dispositions of the queued cells (merge-derivation/README.md#disposing-a-queued-cell). */

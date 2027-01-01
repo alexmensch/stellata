@@ -48,10 +48,11 @@ three moving stales the record.
 
 ## The table
 
-One row per TYC that resolved to an object holding an HD. A TYC SIMBAD does
-not hold, or whose object holds no HD, ships nothing: absence from the file
-is the answer "SIMBAD attributes no HD here". Two TYCs SIMBAD folds onto one
-object each ship their own row.
+One row per TYC asked. A TYC SIMBAD does not hold, or whose object holds no HD,
+is a row with its key alone: that is the answer "SIMBAD attributes no HD here",
+and a TYC with no row was never asked, which is what a build on an
+[owed](/scripts/pipeline/README.md#an-owed-re-pull) request must tell apart. Two
+TYCs SIMBAD folds onto one object each ship their own row.
 
 `hd` is every HD the object holds, `|`-separated, never one picked: an
 unresolved pair's entry carries both components' numbers, and that is the
@@ -63,9 +64,8 @@ Rows are written in `tyc` text order.
 
 ## Gates
 
-- **Band** 300,000–380,000 rows: the requested TYCs SIMBAD resolves and
-  holds an HD for, so it tracks that intersection rather than either input.
-  336,354 at the committed pull.
+- **Band** 340,000–420,000 rows, one per requested TYC: 378,120 at the committed
+  pull. The spot rows, not the band, catch a SIMBAD that names no HDs.
 - **Spot rows**: eight close pairs whose two Tycho entries carry adjacent HD
   numbers (f Eri A/B, τ Oph A/B, α Psc A, ε Boo B, κ¹/κ² CrA) — the shape the
   table exists to adjudicate.
@@ -76,7 +76,6 @@ Rows are written in `tyc` text order.
 
 The replay test answers each committed row's TYC under its object, padded as
 SIMBAD stores it, and each object's `main_id` and HD ids (`tycHdFake`), runs
-the pull over the committed manifest and IV/25, and holds the output to the
-committed bytes. The record was written from that replay, its replies
-seeded into the checkpoint, so its `answeredBy` is empty. Its first live run
-is a re-pull like any other.
+the pull over the TYCs the table says were asked, and holds the output to the
+committed bytes. Its key-alone rows were written by that replay over the request
+the last live run sent, whose hash is the record's, so no row was asked again.
