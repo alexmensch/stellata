@@ -351,8 +351,8 @@ The table's own files are in [step-table/](step-table/README.md#files).
   step-name order and holds them until its stdin closes, so the locks go
   when the run exits however it exits. A holder that dies while its step
   runs has lost the locks with it, so the runner and `record.ts` each ask it
-  (`stillHeld`) before writing the step's stamp or record, and fail the step
-  unrecorded when it does not answer. `lockSpecs`
+  (`stillHeld`) between hashing the outputs and writing the step's stamp or
+  record, and fail the step unrecorded when it does not answer. `lockSpecs`
   is that order; `holdStepLocks` takes a step's locks within a loaded table,
   for the runner and `record.ts` alike. A lock
   file is `build/locks/<step>`, `:` written `-` (`util/stamp-path-pure.ts`'s

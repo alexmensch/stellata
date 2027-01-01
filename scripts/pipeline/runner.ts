@@ -3,7 +3,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
-import { clearStamp, inputHashes, writeStamp, type FileHashes } from '../util/build-stamp';
+import { clearStamp, inputHashes, landStamp, stampOf, type FileHashes } from '../util/build-stamp';
 import { nodeRuntime } from '../util/heap-budget/heap-budget';
 import { HEAP_BUDGET_MIB, HEAP_CAP_NOTE, heapCappedEnv, heapRuntimeVerdict } from '../util/heap-budget/heap-budget-pure';
 import { PIPELINE_STEP_ENV, UPDATE_SNAPSHOTS_ENV } from '../util/snapshot-check';
@@ -114,8 +114,7 @@ class Run {
     const { inputs } = judged;
     const code = await runTs(tree, step.name, tree.abs(step.entry), [], inputs, capped ? heapCappedEnv(env, HEAP_BUDGET_MIB) : env);
     if (code !== 0) return { kind: 'failed', reason: `exited ${code}${capped ? HEAP_CAP_NOTE : ''}` };
-    if (!await held.stillHeld()) return LOCKS_LOST;
-    return this.land(stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
+    return this.land(held, stampFile, resolved, rehashed(inputs, this.options.updateSnapshots ? 'all' : resolved.outputs.files, tree));
   }
 
   private verifyCommitted(name: string, outputs: OutputClaims, verdict: Verdict): Verdict {
@@ -126,10 +125,12 @@ class Run {
     };
   }
 
-  private land(stampFile: string, resolved: ResolvedStep, inputs: FileHashes): Verdict {
+  private async land(held: HeldLocks, stampFile: string, resolved: ResolvedStep, inputs: FileHashes): Promise<Verdict> {
     const missing = resolved.outputs.files.filter((p) => !existsSync(p));
     if (missing.length > 0) return { kind: 'failed', reason: `declared outputs not written: ${missing.map(this.tree.rel).join(', ')}` };
-    writeStamp(stampFile, inputs, stampedOutputs(resolved.outputs), this.tree.root);
+    const stamp = stampOf(inputs, stampedOutputs(resolved.outputs), this.tree.root);
+    if (!await held.stillHeld()) return LOCKS_LOST;
+    landStamp(stampFile, stamp);
     return { kind: 'built' };
   }
 }

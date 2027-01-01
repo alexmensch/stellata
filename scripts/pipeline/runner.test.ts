@@ -4,7 +4,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fileHashes, type FileHashes } from '../util/build-stamp';
 import { escapeRegExp } from '../util/escape-regexp';
@@ -22,6 +22,19 @@ import { pipelineTree } from './pipeline-tree';
 import { runSteps, type RunOptions, type Verdict } from './runner';
 import type { StepEntry, StepTable } from './step-table/step-table-pure';
 
+const hooks = vi.hoisted(() => ({ afterHashing: (): void => {} }));
+vi.mock(import('../util/build-stamp'), async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    stampOf: (...args) => {
+      const stamp = actual.stampOf(...args);
+      hooks.afterHashing();
+      return stamp;
+    },
+  };
+});
+
 let root: string;
 let logDir: string;
 let reads: Map<string, string[]>;
@@ -33,6 +46,7 @@ beforeEach(() => {
   execFileSync('git', ['init', '-q'], { cwd: root });
   logDir = mkdtempSync(join(tmpdir(), 'runner-log-'));
   reads = new Map();
+  hooks.afterHashing = () => {};
 });
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
@@ -45,6 +59,7 @@ const write = (name: string, text: string): void => {
   writeFileSync(at(name), text);
 };
 const read = (name: string): string => readFileSync(at(name), 'utf8');
+const killLockHolder = (): void => { execFileSync('pkill', ['-f', pipelineTree(root).locks]); };
 const log = (): string => join(logDir, 'log');
 const builds = (): string[] => (existsSync(log()) ? readFileSync(log(), 'utf8').trim().split('\n') : []);
 
@@ -324,6 +339,14 @@ export const OUT = declareOutputs({ out: ${JSON.stringify(at('a.out'))}, rewritt
     expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
     write('steps/a.ts', source);
     expect((await run([step], ['a'])).kinds).toEqual({ a: 'built' });
+  });
+
+  it('leaves no stamp when the lock holder dies while the outputs are hashed', async () => {
+    write('a.in', 'x');
+    hooks.afterHashing = killLockHolder;
+    const { verdicts } = await run([tsStep('a', 'a.out', ['a.in'])], ['a']);
+    expect(verdicts.get('a')).toEqual(LOCKS_LOST);
+    expect(existsSync(pipelineTree(root).buildStamp('a'))).toBe(false);
   });
 
   it('skips the readers of a failed step and still builds unrelated steps', async () => {
