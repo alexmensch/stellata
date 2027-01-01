@@ -61,7 +61,7 @@ describe('COLOUR_ERRORS', () => {
       if (star === null || star.bpMinusRp < RIELLO_BP_RP_MIN || star.bpMinusRp > RIELLO_BP_RP_MAX) return [];
       return [colourPair(star, separatedColour(tycho2.get(tyc))!)];
     });
-  }, 240_000);
+  });
 
   it('is what the stars give, and what either half of them gives', () => {
     expect(pairs).toHaveLength(7113);
@@ -71,7 +71,7 @@ describe('COLOUR_ERRORS', () => {
       const byHalf = estimate(pairs.filter((_, i) => i % 2 === half));
       for (const name of NAMES) expect(Math.abs(byHalf[name] / COLOUR_ERRORS[name] - 1), name).toBeLessThan(0.1);
     }
-  }, 240_000);
+  });
 
   // Pinned, so an error that grows or shrinks past what the stars show fails alike. A normal error covers 0.683 and 0.954.
   it('covers the differences seen, whatever range Gaia\'s excess light leaves', () => {
