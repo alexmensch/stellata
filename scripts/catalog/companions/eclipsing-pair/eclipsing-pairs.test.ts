@@ -5,31 +5,17 @@ import {
 } from '../../../../src/catalog-format/record/catalog-pure';
 import type { MscSystemRow } from '../../../binaries/load/msc-pure';
 import { ORBIT, pair, type PairOver } from '../../../binaries/pair-fixture';
-import type { OrbitVia } from '../../../binaries/multiples-record-pure';
-import { columnTable } from '../../../util/tsv/table-pure';
+import { GAIA_SOLUTIONS, type GaiaSolution } from '../../../binaries/multiples-record-pure';
 import type { PairEnds } from '../record-index/pair-ends-pure';
 import type { ResolvedPair } from '../record-index/pair-resolution-pure';
-import { GAIA_NSS } from '../../sources/gaia-nss-source';
 import type { DrawnOrbit, EclipseVerdict } from './eclipsing-pair-pure';
 import { drawnOrbits, eclipsingCounts, eclipsingPairs, eclipsingStars, listedPairs } from './eclipsing-pairs';
-
-const NSS_HEADER = [
-  'source_id', 'nss_solution_type', 'period', 't_periastron', 'eccentricity',
-  'a_thiele_innes', 'b_thiele_innes', 'f_thiele_innes', 'g_thiele_innes',
-  'inclination', 'arg_periastron', 'mass_ratio', 'semi_amplitude_primary', 'semi_amplitude_secondary', 'significance',
-];
-
-function nss(solutions: Readonly<Record<string, string>>) {
-  const lines = Object.entries(solutions).map(([source, type]) =>
-    [source, type, ...NSS_HEADER.slice(2).map(() => '')].join('\t'));
-  return { table: columnTable({ file: 'fixture/nss.tsv', hint: 'h' }, [NSS_HEADER.join('\t'), ...lines, ''].join('\n')), from: GAIA_NSS };
-}
 
 function resolved(systemId: string, rendered: PairEnds, over: PairOver = ORBIT): ResolvedPair {
   return { pair: pair(systemId, over), own: rendered, rendered };
 }
 
-const row = (systemId: string, orbitVia: OrbitVia) => ({ systemId, orbitRole: 'primary' as const, orbitVia });
+const row = (systemId: string, gaiaSolution: GaiaSolution | null = null) => ({ systemId, gaiaSolution });
 const ENDS = { primary: 10, secondary: 11 };
 
 describe('drawnOrbits', () => {
@@ -40,18 +26,16 @@ describe('drawnOrbits', () => {
       resolved('00000+0000-AD', { primary: 10, secondary: null }),
       resolved('00000+0000-AE', { primary: 10, secondary: 10 }),
     ];
-    expect(drawnOrbits(pairs, pairs.map((p) => row(p.pair.systemId, 'orb6')), nss({}))).toEqual([
+    expect(drawnOrbits(pairs, pairs.map((p) => row(p.pair.systemId)))).toEqual([
       { systemId: '00000+0000-AB', wdsId: '00000+0000', ends: [10, 11], periodDays: ORBIT.pDays, gaiaEclipsing: false },
     ]);
   });
 
-  it('marks an orbit eclipsing only where the drawn orbit is Gaia\'s eclipsing solution', () => {
-    const eclipsing = (orbitVia: OrbitVia, type: string) =>
-      drawnOrbits([resolved('00000+0000-AB', ENDS)], [row('00000+0000-AB', orbitVia)], nss({ 1: type }))[0].gaiaEclipsing;
-    expect(eclipsing('gaia_nss', 'EclipsingBinary')).toBe(true);
-    expect(eclipsing('gaia_nss', 'EclipsingSpectro')).toBe(true);
-    expect(eclipsing('gaia_nss', 'SB2')).toBe(false);
-    expect(eclipsing('orb6', 'EclipsingBinary')).toBe(false);
+  it('marks an orbit eclipsing where Gaia fitted it to eclipses', () => {
+    const eclipsing = (solution: GaiaSolution | null) =>
+      drawnOrbits([resolved('00000+0000-AB', ENDS)], [row('00000+0000-AB', solution)])[0].gaiaEclipsing;
+    expect(GAIA_SOLUTIONS.filter(eclipsing)).toEqual(['EclipsingBinary', 'EclipsingSpectro']);
+    expect(eclipsing(null)).toBe(false);
   });
 });
 

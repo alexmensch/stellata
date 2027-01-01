@@ -39,7 +39,6 @@ import { GCVS, GCVS_CROSSID } from '../parse/gcvs/gcvs-source';
 import type { ReadStarsInputs } from '../parse/read-stars-inputs';
 import type { MultiplicityFields, NamedStar } from '../parse/stars-parse';
 import { attach, type Sorted } from '../record/record-phase';
-import { GAIA_NSS } from '../sources/gaia-nss-source';
 import { SIMBAD_OTYPE_MULTIPLE } from '../spectral/spectral-resolve';
 import { buildSystemMembership, lentDistanceRecords, systemMembershipSummary } from '../system-membership/system-membership-pure';
 import { catalogCountedStageLineage } from './catalog-stage-lineage';
@@ -87,7 +86,7 @@ export function sortedPasses(sorted: Sorted, inputs: SortedPassInputs) {
 
   const eclipsing = decideEclipsingPairs(
     eclipsingStars(records),
-    drawnOrbits(resolvedPairs, inputs.multiplesRows, { table: GAIA_NSS.read(), from: GAIA_NSS }),
+    drawnOrbits(resolvedPairs, inputs.multiplesRows),
     listedPairs(MSC_SYSTEMS.read()),
   );
   console.log(`  eclipsing companions: ${eclipsing.pairs.size} named for ${eclipsing.verdicts.length} eclipsing stars on a drawn orbit`);

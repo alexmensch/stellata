@@ -14,9 +14,10 @@ scripts/catalog/companions/eclipsing-pair/
                                    COINCIDENCE_RATE.
   eclipsing-pairs.ts (+ test)      decideEclipsingPairs over the sorted
                                    records: the drawn orbits off the
-                                   resolved pairs, the MSC's pairs, which
-                                   orbits are Gaia's eclipsing solutions,
-                                   and the counts.
+                                   resolved pairs, which of them are Gaia's
+                                   eclipsing solutions (multiples.tsv's
+                                   gaia_solution), the MSC's pairs, and the
+                                   counts.
   eclipse-geometry-pure.ts         Whether an orbit of known tilt brings its
     (+ test)                       two stars in line as seen from Sol.
   eclipse-geometry-gate.test.ts    That, on the built file's eclipsing pairs

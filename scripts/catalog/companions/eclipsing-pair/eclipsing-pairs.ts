@@ -1,13 +1,11 @@
-// The sorted records' eclipse verdicts, off the resolved pairs, the MSC and Gaia's orbits. See README.md.
+// The sorted records' eclipse verdicts, off the resolved pairs, multiples.tsv and the MSC. See README.md.
 
 import { hasRenderableOrbit, type PairEnd } from '../../../../src/catalog-format/binaries/binaries-format';
 import { VAR_TYPE_ECLIPSING, hasMeasuredVariability } from '../../../../src/catalog-format/record/catalog-pure';
-import { NSS_SOLUTION_TYPES, parseNssOrbits } from '../../../binaries/load/gaia-pure';
+import { isEclipsingSolution } from '../../../binaries/load/gaia-pure';
 import type { MscSystemRow } from '../../../binaries/load/msc-pure';
 import type { MultiplesRecordFields } from '../../../binaries/multiples-record-pure';
 import { addTo, pushTo } from '../../../util/map-buckets-pure';
-import type { RowKeyed } from '../../../util/sources/row-ref-pure';
-import type { ColumnTable } from '../../../util/tsv/table-pure';
 import type { EclipsingPairs } from '../record-index/pair-ends-pure';
 import { distinctEnds, type ResolvedPair } from '../record-index/pair-resolution-pure';
 import {
@@ -28,31 +26,17 @@ export function listedPairs(systems: readonly MscSystemRow[]): ReadonlyMap<strin
   return out;
 }
 
-export interface NssTable {
-  readonly table: ColumnTable;
-  readonly from: RowKeyed<string, 'group'>;
-}
-
 /** Every pair drawn on an orbit, in input order. */
 export function drawnOrbits(
   pairs: readonly ResolvedPair[],
-  rows: readonly Pick<MultiplesRecordFields, 'systemId' | 'orbitRole' | 'orbitVia'>[],
-  nss: NssTable,
+  rows: readonly Pick<MultiplesRecordFields, 'systemId' | 'gaiaSolution'>[],
 ): DrawnOrbit[] {
-  const onGaiaOrbit = new Set(rows.flatMap((r) => (r.orbitRole === 'primary' && r.orbitVia === 'gaia_nss' ? [r.systemId] : [])));
-  const gaiaSourceOf = (pair: ResolvedPair['pair']) => (onGaiaOrbit.has(pair.systemId) ? pair.primaryGaia : null);
-  const sources = new Set(pairs.flatMap(({ pair }) => gaiaSourceOf(pair) ?? []));
-  const orbits = parseNssOrbits(nss.table, nss.from, sources);
-  const gaiaEclipsing = (pair: ResolvedPair['pair']): boolean => {
-    const source = gaiaSourceOf(pair);
-    const type = source === null ? undefined : orbits.get(source)?.solutionType;
-    return type !== undefined && NSS_SOLUTION_TYPES.get(type)?.kind === 'eclipsing';
-  };
+  const gaiaEclipsing = new Set(rows.flatMap((r) => (r.gaiaSolution !== null && isEclipsingSolution(r.gaiaSolution) ? [r.systemId] : [])));
   return pairs.flatMap(({ pair, rendered }): DrawnOrbit[] => {
     if (!distinctEnds(rendered) || !hasRenderableOrbit(pair.elements)) return [];
     return [{
       systemId: pair.systemId, wdsId: pair.wdsId, ends: [rendered.primary, rendered.secondary],
-      periodDays: pair.elements.pDays, gaiaEclipsing: gaiaEclipsing(pair),
+      periodDays: pair.elements.pDays, gaiaEclipsing: gaiaEclipsing.has(pair.systemId),
     }];
   });
 }

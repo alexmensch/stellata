@@ -45,6 +45,13 @@ export type AstrometryVia = (typeof ASTROMETRY_VIA)[number];
 
 export type OrbitVia = (typeof ORBIT_VIA)[number];
 
+/** The Gaia DR3 `nss_solution_type`s an orbit can be read from. */
+export const GAIA_SOLUTIONS = [
+  'Orbital', 'OrbitalAlternative', 'OrbitalAlternativeValidated', 'OrbitalTargetedSearch', 'OrbitalTargetedSearchValidated',
+  'AstroSpectroSB1', 'EclipsingBinary', 'EclipsingSpectro', 'SB1', 'SB1C', 'SB2', 'SB2C',
+] as const;
+export type GaiaSolution = (typeof GAIA_SOLUTIONS)[number];
+
 /** `hasElements`: the route selected orbital elements. `regime`: the legacy
  *  column's 2 (a measured orbit) / 3 (spectroscopic or compiled) / 0 (none).
  *  `estimatedElements`: Stage 6 fills the ⅓ default q, a circular ω and a Kepler a; a
@@ -142,6 +149,8 @@ export interface MultiplesRecordFields {
   regime: number;
   astrometryVia: AstrometryVia;
   orbitVia: OrbitVia;
+  /** Which Gaia solution a `gaia_nss` orbit is; null on every other route. */
+  gaiaSolution: GaiaSolution | null;
   spectVia: SpectVia;
   photometryVia: PhotometryVia;
   aVia: (typeof A_VIA)[number];

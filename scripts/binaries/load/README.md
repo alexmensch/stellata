@@ -191,8 +191,7 @@ measures.
 ## Gaia NSS: one solution per source
 
 Gaia DR3 publishes several two-body solutions for some sources, and the
-stages read one orbit per source, as does the catalogue's eclipsing-pair pass,
-for the sources it names. `parseNssOrbits` (`gaia-pure.ts`) keeps
+stages read one orbit per source. `parseNssOrbits` (`gaia-pure.ts`) keeps
 the best by `nss_solution_type`'s tier (`NSS_PICK_TIERS`, one per type in
 `NSS_SOLUTION_TYPES`):
 
