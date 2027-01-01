@@ -110,6 +110,8 @@ describe('defineFolder', () => {
     });
     expect(src.files()).toEqual({ kind: 'listed', files: [`${rel}/a.tsv`, `${rel}/sub/b.tsv`] });
     expect(src.read()).toEqual(['A', 'B']);
+    expect(['a.tsv', 'sub/gone.tsv', 'README.md', 'other/c.tsv'].filter((name) => src.takesIn(`${rel}/${name}`)))
+      .toEqual(['a.tsv', 'sub/gone.tsv']);
   });
 
   it('fails a missing folder with its hint', () => {
