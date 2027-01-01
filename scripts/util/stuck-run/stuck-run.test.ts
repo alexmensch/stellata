@@ -137,13 +137,14 @@ describe('a run stuck in an endless loop', () => {
       writeFileSync(join(root, 'vitest.config.ts'), config(ticks));
       const run = spawnSync(join(REPO_ROOT, 'node_modules/.bin/vitest'), ['run', '--root', root], { cwd: root, encoding: 'utf8', timeout: INNER_RUN_LIMIT_MS });
       expect(run.status).toBe(1);
+      expect(run.stderr).toContain('Stuck run: ');
       return run;
     };
     // A loaded machine can reach a short quiet period before the loop starts.
     let ticks = 30;
     let run = stuckRun(ticks);
     while (!existsSync(pids)) run = stuckRun(ticks *= 2);
-    expect(run.stderr).toMatch(/Stuck run: [^]*loop\.test\.ts/);
+    expect(run.stderr).toMatch(/Still running:[^]*loop\.test\.ts/);
     const started = startedPids();
     expect(started).toHaveLength(2);
     // A killed process answers until it is reaped.
