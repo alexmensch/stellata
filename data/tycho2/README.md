@@ -32,13 +32,12 @@ Tycho-2 states two positions per star, at two different epochs.
 **`ep_ra` / `ep_de` are not the mean position's epoch**, and reading them as one
 is the trap this table exists to close: they date the observations, the position
 they produced is referred to J2000, and advancing from them adds `2000 - ep_ra`
-of extra motion to every row. Those epochs run 1967.77–1991.74 in the direction
-tier's own cohort and **1918.34–1992.47** across the whole table, so the error
-reaches 32 yr on a tier row and 81.7 yr at the table's worst — decades, not
-months. Nothing reads them.
+of extra motion to every row. Those epochs run 1957.24–1991.85 in the direction
+tier's own cohort and **1913.72–1992.47** across the whole table, so the error
+reaches 42.8 yr on a tier row and 86.3 yr at the table's worst. Nothing reads them.
 
 ```bash
-awk -F'\t' 'NR>1 && $7!="" {if (m==""||$7<m) m=$7} END {print m, 2000-m}' \
+awk -F'\t' 'NR>1 {for (c=7; c<=8; c++) if ($c!="" && (m==""||$c<m)) m=$c} END {print m, 2000-m}' \
   data/tycho2/tycho2_main.tsv
 ```
 
