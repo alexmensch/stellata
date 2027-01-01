@@ -195,7 +195,8 @@ process is gone is cleared on sight.
   `heavy.sh`, whose tickets have no state line and which counts only the names
   ahead of its own. While such a ticket is live, `--landing` joins in arrival
   order and says so, because a job sorting in ahead of one already running
-  could exceed the slots. An old waiter that arrives after a landing ticket
+  could exceed the slots; a later landing job joins behind it in turn. An old
+  waiter that arrives after a landing ticket
   counts it as ahead, like any other.
 - **Load** is the second gate, for work started outside the script (a dev
   server, another session); after `HEAVY_LOAD_WAIT_S` (default 600 s) of load

@@ -261,9 +261,24 @@ describe('heavy.sh', () => {
       const b = await queued(2, 'b', 0);
       const l = await queued(3, 'l', 0, { landing: true });
       older.kill('SIGKILL');
-      expect((await l.done).stderr).toContain('an older heavy.sh is queued');
+      expect((await l.done).stderr).toContain('joins in arrival order');
       await b.done;
       expect(log()).toEqual(['start b', 'done b', 'start l', 'done l']);
+    }, 30_000);
+
+    it('joins behind a landing job that joined in arrival order, once the older ticket is gone', async () => {
+      const older = spawn('bash', ['-c', 'sleep 30; :', 'heavy.sh'], { stdio: 'ignore' });
+      const a = heavy('a', 'hold');
+      await started('a');
+      writeFileSync(join(queue, `1000000000000000000.${older.pid}`), 'pnpm test\n');
+      const l1 = await queued(3, 'l1', 0, { landing: true });
+      older.kill('SIGKILL');
+      await new Promise((resolve) => older.on('close', resolve));
+      rmSync(join(queue, `1000000000000000000.${older.pid}`));
+      const l2 = await queued(3, 'l2', 0, { landing: true });
+      release('a');
+      await Promise.all([a, l1, l2].map((r) => r.done));
+      expect(log().filter((line) => line.startsWith('start'))).toEqual(['start a', 'start l1', 'start l2']);
     }, 30_000);
   });
 });
