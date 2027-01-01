@@ -1,5 +1,5 @@
 // The Gaia DR3 broadband bundle and the validity gate every published
-// relation over it shares. See README.md#the-published-relations.
+// relation over it shares. See ../README.md#the-published-relations.
 
 /** The three Gaia DR3 broadband magnitudes a published relation reads.
  *  Structurally satisfied by `GaiaAstrometryRow`. */
@@ -15,13 +15,21 @@ export interface GaiaPhotometry {
  *  |ΔV| distribution — see README.md#where-the-validity-bound-comes-from. */
 export const GAIA_PHOTOMETRY_SATURATION_G = 4.0;
 
-/** G and BP−RP as plain numbers, for a row whose photometry sits in the regime
+/** The three bands as plain numbers, and their BP−RP. */
+export interface CalibratedPhotometry {
+  readonly gMag: number;
+  readonly bpMag: number;
+  readonly rpMag: number;
+  readonly bpMinusRp: number;
+}
+
+/** The bands as plain numbers, for a row whose photometry sits in the regime
  *  the published relations were calibrated on — every band present and finite,
  *  and G above the saturation bound. Null otherwise; each relation applies its
  *  own colour range on top. */
 export function calibratedPhotometry(
   photometry: GaiaPhotometry | null,
-): { gMag: number; bpMinusRp: number } | null {
+): CalibratedPhotometry | null {
   if (!photometry) return null;
   const { gMag, bpMag, rpMag } = photometry;
   if (gMag === null || bpMag === null || rpMag === null) return null;
@@ -29,7 +37,7 @@ export function calibratedPhotometry(
     return null;
   }
   if (gMag < GAIA_PHOTOMETRY_SATURATION_G) return null;
-  return { gMag, bpMinusRp: bpMag - rpMag };
+  return { gMag, bpMag, rpMag, bpMinusRp: bpMag - rpMag };
 }
 
 /** Why a relation does not apply to a row's photometry: it fails

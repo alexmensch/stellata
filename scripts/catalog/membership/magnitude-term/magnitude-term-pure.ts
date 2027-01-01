@@ -5,7 +5,7 @@ import type { ManifestRecord } from '../membership-manifest-tsv';
 import type { Declared } from '../../../util/sources/source';
 import { readTable, tableLineReader, type TableRow } from '../../../util/tsv/table-pure';
 import { rielloVMagnitude } from '../../photometry/v-magnitude-pure';
-import type { GaiaPhotometry } from '../../photometry/gaia-photometry-pure';
+import type { GaiaPhotometry } from '../../photometry/gaia-photometry/gaia-photometry-pure';
 import type { CountBlock } from '../../../util/counts/count-stages-pure';
 import { prefixed } from '../../../util/counts/tally-pure';
 import { pushTo } from '../../../util/map-buckets-pure';

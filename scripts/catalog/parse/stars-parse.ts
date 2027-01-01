@@ -73,6 +73,7 @@ import {
   lookupGlieseOwnRow,
   type GlieseIndex,
 } from '../gliese-parse-pure';
+import { separatedColour } from '../photometry/gaia-photometry/star-colour-pure';
 import { ciIsObserved, resolveColourIndex } from '../photometry/colour-index-pure';
 import type { GspcColour } from '../photometry/gspc-parse';
 import { printedByHip, type PrintedHipValue } from '../photometry/hip-photometry-parse-pure';
@@ -416,8 +417,10 @@ export function rowResolver({
       tycho2: simbadKeys.tyc === null ? [] : [simbadKeys.tyc],
       gliese: simbadKeys.gl === null ? [] : [simbadKeys.gl],
     }, printedVLookup);
+    const tycho2Colour = separatedColour(simbadKeys.tyc === null ? undefined : directions.tycho2.get(simbadKeys.tyc));
     const vRes = resolveVMagnitude({
       photometry: gaiaRow,
+      tycho2Colour,
       printed,
       curatedV: curated?.vMagnitude ?? null,
     });
@@ -517,6 +520,7 @@ export function rowResolver({
     const gspc = gaiaSourceId ? gspcMap.get(gaiaSourceId) ?? null : null;
     const ciRes = resolveColourIndex({
       photometry: gaiaRow,
+      tycho2Colour,
       gspc,
       printedHipBv: printedByHip(hipBv, hip),
       apsisTeff: citedApsisTeff,
@@ -524,7 +528,7 @@ export function rowResolver({
         ? { value: spectralClassCi(spectInfo), evidence: spectral.via === 'none' ? [] : spectral.evidence }
         : null,
     });
-    let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value;
+    let ci = ciRes.via === 'none' ? SOLAR_BV_FALLBACK : ciRes.value.bMinusV;
 
     // Build-time de-extinction: absmag and an observed ci are
     // observed-convention (embed the real Sol→star A_V), so subtract

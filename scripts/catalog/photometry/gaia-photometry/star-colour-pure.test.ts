@@ -1,0 +1,112 @@
+import { describe, expect, it } from 'vitest';
+
+import { sourceRowRef } from '../../../util/sources/row-ref-pure';
+import { tycho2Row } from '../../tycho2-fixture';
+import { TYCHO2 } from '../../tycho2-source';
+import { resolveColourIndex } from '../colour-index-pure';
+import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
+import { photometry, PHOTOMETRY_REF } from '../photometry-fixture';
+import {
+  correctedFluxExcess, EDR3_ZERO_POINT, EXCESS_LOCUS, MIXED_COLOUR_EXCESS, RIELLO_BP_RP_FROM_BT_VT_COEFFS,
+  RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour,
+} from './star-colour-pure';
+import { resolveVMagnitude } from '../v-magnitude-pure';
+
+const excess = (p: GaiaPhotometry): number => correctedFluxExcess(calibratedPhotometry(p)!);
+
+/** pi Aql A and B, 1.4 arcsec apart: Gaia DR3 and Tycho-2 1066-3553, with V from Hipparcos's per-component Hp. */
+const PI_AQL = {
+  A: {
+    gaia: photometry({ gMag: 6.036328, bpMag: 6.218755, rpMag: 5.306313 }), hipparcosV: 6.324,
+    tycho2: tycho2Row('1066-3553-2', { btMag: 7.442, btMagError: 0.015, vtMag: 6.336, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
+  },
+  B: {
+    gaia: photometry({ gMag: 6.785214, bpMag: 6.398796, rpMag: 5.924928 }), hipparcosV: 6.745,
+    tycho2: tycho2Row('1066-3553-1', { btMag: 6.814, btMagError: 0.015, vtMag: 6.754, vtMagError: 0.01, nearestEntryArcsec: 1.4 }),
+  },
+};
+
+describe('the published constants', () => {
+  it('carries Riello 2021\'s zero points, excess locus and BT−VT relation', () => {
+    expect(EDR3_ZERO_POINT).toEqual({ g: 25.6874, bp: 25.3385, rp: 24.7479 });
+    expect(EXCESS_LOCUS.map(({ below, coeffs }) => [below, ...coeffs])).toEqual([
+      [0.5, 1.154360, 0.033772, 0.032277], [4, 1.162004, 0.011464, 0.049255, -0.005879], [Infinity, 1.057572, 0.140537],
+    ]);
+    expect([...RIELLO_BP_RP_FROM_BT_VT_COEFFS]).toEqual([0.02621, 1.458, -0.6176, 0.1817]);
+    expect([RIELLO_BT_VT_MIN, RIELLO_BT_VT_GIANT_ONLY]).toEqual([-0.3, 1.7]);
+  });
+});
+
+describe('correctedFluxExcess', () => {
+  it('is near zero on an isolated star (Gaia DR3 7632157690368)', () => {
+    expect(Math.abs(excess({ gMag: 8.068802, bpMag: 8.554075, rpMag: 7.419995 }))).toBeLessThan(0.02);
+  });
+
+  it('reads the neighbour\'s light in both of pi Aql\'s colours', () => {
+    expect(excess(PI_AQL.A.gaia)).toBeCloseTo(0.229, 2);
+    expect(excess(PI_AQL.B.gaia)).toBeCloseTo(0.787, 2);
+  });
+});
+
+describe('separatedColour', () => {
+  const split = { btMag: 9.6, btMagError: 0.02, vtMag: 9, vtMagError: 0.02, nearestEntryArcsec: 2 };
+  const of = (over: Partial<typeof split> | { nearestEntryArcsec: null }) => separatedColour(tycho2Row('1-1-1', { ...split, ...over }));
+
+  it('turns a split entry\'s BT−VT into BP−RP, citing the entry', () => {
+    expect(of({})).toEqual({ value: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), ref: sourceRowRef(TYCHO2, '1-1-1') });
+  });
+
+  it('is null where Tycho-2 lists no entry that near, since its light is then the pair\'s', () => {
+    expect(of({ nearestEntryArcsec: null })).toBeNull();
+    expect(of({ nearestEntryArcsec: 5.1 })).toBeNull();
+    expect(separatedColour(undefined)).toBeNull();
+  });
+
+  it('is null on a missing band, a poor colour, or one outside the relation', () => {
+    expect(separatedColour(tycho2Row('1-1-1', { ...split, btMag: null }))).toBeNull();
+    expect(of({ btMagError: 0.1 })).toBeNull();
+    expect(of({ btMag: 8.6 })).toBeNull();
+    expect(of({ btMag: 10.8 })).toBeNull();
+  });
+});
+
+describe('starColour', () => {
+  const clean = photometry({ gMag: 8.068802, bpMag: 8.554075, rpMag: 7.419995 });
+  const tycho2 = separatedColour(PI_AQL.B.tycho2)!;
+
+  it('keeps Gaia\'s colour on an unmixed star, whatever Tycho-2 offers', () => {
+    expect(excess(clean)).toBeLessThan(MIXED_COLOUR_EXCESS);
+    expect(starColour(clean, tycho2)).toMatchObject({ colourFrom: 'gaia', colourRef: PHOTOMETRY_REF });
+  });
+
+  it('keeps Gaia\'s mixed colour where Tycho-2 offers none', () => {
+    expect(starColour(PI_AQL.B.gaia, null)).toMatchObject({ colourFrom: 'gaia', bpMinusRp: expect.closeTo(0.473868, 6) });
+  });
+
+  it('is null on a row no relation applies to', () => {
+    expect(starColour(photometry({ bpMag: null }), tycho2)).toBeNull();
+  });
+});
+
+describe('a mixed colour through both cascades', () => {
+  const resolve = ({ gaia, tycho2 }: (typeof PI_AQL)['A']) => {
+    const sources = { photometry: gaia, tycho2Colour: separatedColour(tycho2) };
+    return {
+      v: resolveVMagnitude({ ...sources, printed: null, curatedV: null }),
+      ci: resolveColourIndex({ ...sources, gspc: null, printedHipBv: null, apsisTeff: null, spectralCi: null }),
+    };
+  };
+
+  it.each(['A', 'B'] as const)('puts pi Aql %s within 0.1 mag of its Hipparcos V', (letter) => {
+    const { v } = resolve(PI_AQL[letter]);
+    if (v.via !== 'gaia_riello') throw new Error(`answered by ${v.via}`);
+    expect(v.value.colourFrom).toBe('tycho2');
+    expect(Math.abs(v.value.vMag - PI_AQL[letter].hipparcosV)).toBeLessThan(0.1);
+  });
+
+  it('cites G and the colour for V, and the colour alone for B−V', () => {
+    const { v, ci } = resolve(PI_AQL.B);
+    expect(v).toMatchObject({ evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
+    expect(ci).toMatchObject({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(0.038, 3), colourFrom: 'tycho2' }, evidence: [PI_AQL.B.tycho2.ref] });
+  });
+});

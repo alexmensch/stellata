@@ -14,7 +14,7 @@ import {
   ciIsObserved,
 } from './colour-index-pure';
 import { RIELLO_BP_RP_MIN, rielloGMinusV } from './v-magnitude-pure';
-import { GAIA_PHOTOMETRY_SATURATION_G, type GatedValue } from './gaia-photometry-pure';
+import { GAIA_PHOTOMETRY_SATURATION_G, type GatedValue } from './gaia-photometry/gaia-photometry-pure';
 import { PHOTOMETRY_REF, atColour, photometry, printedHipTable } from './photometry-fixture';
 import { GAIA_GSPC } from './gspc-source';
 import { HIP_PHOTOMETRY } from './hip-photometry-source';
@@ -150,6 +150,7 @@ describe('gspcBMinusV', () => {
 
 describe('resolveColourIndex cascade', () => {
   const sources = (overrides: Partial<Parameters<typeof resolveColourIndex>[0]> = {}) => ({
+    tycho2Colour: null,
     photometry: null,
     gspc: { bMinusV: 2.1, inValidatedRange: false, ref: GSPC_REF },
     printedHipBv: printedHipTable([[7, 1.2]]).get(7)!,
@@ -160,8 +161,7 @@ describe('resolveColourIndex cascade', () => {
 
   it('takes the Gaia relation when it applies, marked observed', () => {
     const r = resolveColourIndex(sources({ photometry: atColour(0.8) }));
-    expect(r).toEqual({ via: 'gaia_relation', value: expect.any(Number), evidence: [PHOTOMETRY_REF], refusals: [] });
-    expect(r).toMatchObject({ value: valueOf(gaiaBMinusV(atColour(0.8))) });
+    expect(r).toEqual({ via: 'gaia_relation', value: { bMinusV: valueOf(gaiaBMinusV(atColour(0.8))), colourFrom: 'gaia' }, evidence: [PHOTOMETRY_REF], refusals: [] });
     expect(ciIsObserved(r.via)).toBe(true);
   });
 
@@ -170,20 +170,20 @@ describe('resolveColourIndex cascade', () => {
     // outside the standardisation that ties it to the ground system, and
     // every corpus row carrying both prefers printed.
     expect(resolveColourIndex(sources({ photometry: atColour(2.5) }))).toMatchObject({
-      via: 'printed_hip_bv', value: 1.2, evidence: [HIP_REF],
+      via: 'printed_hip_bv', value: { bMinusV: 1.2 }, evidence: [HIP_REF],
     });
     expect(ciIsObserved('printed_hip_bv')).toBe(true);
   });
 
   it('falls to the synthetic colour where no printed one exists', () => {
     expect(resolveColourIndex(sources({ photometry: atColour(2.5), printedHipBv: null })))
-      .toMatchObject({ via: 'gspc', value: 2.1, evidence: [GSPC_REF] });
+      .toMatchObject({ via: 'gspc', value: { bMinusV: 2.1 }, evidence: [GSPC_REF] });
     expect(ciIsObserved('gspc')).toBe(true);
   });
 
   it('skips a non-finite printed colour rather than propagating it', () => {
     expect(resolveColourIndex(sources({ photometry: atColour(2.5), printedHipBv: { value: NaN, ref: HIP_REF } })))
-      .toMatchObject({ via: 'gspc', value: 2.1 });
+      .toMatchObject({ via: 'gspc', value: { bMinusV: 2.1 } });
   });
 
   it('skips the synthetic tier past its bound and with no photometry row', () => {
@@ -199,7 +199,7 @@ describe('resolveColourIndex cascade', () => {
   // time (companionCiIsObserved gates on the same contract).
   it('derives the spectral colour only for a no-Apsis star, marked intrinsic', () => {
     expect(resolveColourIndex(sources({ gspc: null, printedHipBv: null })))
-      .toEqual({ via: 'spectral_derived', value: 1.4, evidence: [SPECTRAL_REF], refusals: [] });
+      .toEqual({ via: 'spectral_derived', value: { bMinusV: 1.4 }, evidence: [SPECTRAL_REF], refusals: [] });
     expect(ciIsObserved('spectral_derived')).toBe(false);
     expect(resolveColourIndex(sources({ gspc: null, printedHipBv: null, apsisTeff: { value: 5200, ref: APSIS_REF } })))
       .toEqual({

@@ -3,9 +3,10 @@
 import { absoluteMagnitude } from '../../../src/astro-core/perceptual-magnitude';
 import type { CalibratedGaiaRow } from '../../catalog/distance/gaia-calibration/calibrated-row-pure';
 import { resolveColourIndex } from '../../catalog/photometry/colour-index-pure';
+import { separatedColour } from '../../catalog/photometry/gaia-photometry/star-colour-pure';
 import { printedV, resolveVMagnitude } from '../../catalog/photometry/v-magnitude-pure';
 import { componentHip, designationsOf, type RoutedIdentifiers } from '../astrometry/routes-pure';
-import type { ComponentLight, LitIndices } from '../components/component-light';
+import type { LitIndices } from '../components/component-light';
 import type { IdentifierIndices } from '../load/indices-pure';
 import type { PhotometryVia } from '../multiples-record-pure';
 import { isApartFrom, type IdentifierStars } from '../identifier-stars/identifier-stars-pure';
@@ -41,18 +42,19 @@ interface Light {
 }
 
 /** README.md#photometry */
-function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { photometry }: ComponentLight): Light | null {
+function lightOf({ gaia, hip, tyc, gl }: PhotometryKeys, { light: { photometry }, values }: LitIndices): Light | null {
   const listed = <T>(key: T | null): T[] => (key === null ? [] : [key]);
+  const tycho2Colour = separatedColour(tyc === null ? undefined : values.directions.tycho2.get(tyc));
   const v = resolveVMagnitude({
-    photometry: gaia, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
+    photometry: gaia, tycho2Colour, printed: printedV({ printed_hip: listed(hip), tycho2: listed(tyc), gliese: listed(gl) }, photometry.printedV), curatedV: null,
   });
   if (v.via === 'curated') throw new Error('component photometry: the curated tier answered without being offered');
   if (v.via === 'none') return null;
   const ci = resolveColourIndex({
-    photometry: gaia, gspc: gaia === null ? null : photometry.gspc.get(gaia.ref.row) ?? null,
+    photometry: gaia, tycho2Colour, gspc: gaia === null ? null : photometry.gspc.get(gaia.ref.row) ?? null,
     printedHipBv: hip === null ? null : photometry.hipBv.get(hip) ?? null, apsisTeff: null, spectralCi: null,
   });
-  return { vMag: v.value.vMag, ci: ci.via === 'none' ? null : ci.value, via: v.via };
+  return { vMag: v.value.vMag, ci: ci.via === 'none' ? null : ci.value.bMinusV, via: v.via };
 }
 
 /** A pair's end as its light is keyed: what it is bound to, and whose star each identifier names. */
@@ -88,8 +90,8 @@ export function componentPhotometry(
   if (distPc === null) return NO_PHOTOMETRY;
   const lit = ({ vMag, ci }: Light, photometryVia: PhotometryVia): ComponentPhotometry =>
     ({ absmag: absoluteMagnitude(vMag, distPc), ci, photometryVia });
-  const light = lightOf(own ?? keys, indices.light);
+  const light = lightOf(own ?? keys, indices);
   if (light !== null) return lit(light, light.via);
-  const shared = own === null ? null : lightOf(keys, indices.light);
+  const shared = own === null ? null : lightOf(keys, indices);
   return shared === null ? NO_PHOTOMETRY : lit(shared, 'system_inherited');
 }

@@ -9,12 +9,9 @@ pipeline that consumes this is [Per-row pipeline](../parse/README.md#per-row-pip
 
 ```
 scripts/catalog/photometry/
-  gaia-photometry-pure.ts        The GaiaPhotometry band bundle, the
-    (+ test)                     saturation bound, calibratedPhotometry
-                                 (the validity gate both relations share),
-                                 `GatedValue` — a relation's value or the
-                                 gate that refused it — and the
-                                 ascending-powers polynomial evaluator. Pure.
+  gaia-photometry/               The Gaia bands, their validity gate and
+                                 whose colour the relations read
+                                 (own README).
   v-magnitude-pure.ts (+ test)   Riello 2021 (/data/papers/index.md#riello2021)
                                  G−V relation, the gated
                                  transform over it, the V cascade, which
@@ -91,16 +88,17 @@ That shared provenance is what makes `B − V = (G − V) − (G − B)` a publi
 quantity rather than a composed guess: same independent variable, same fit
 population, and `G` cancels out of the difference entirely.
 
-`calibratedPhotometry` is the gate both apply first — every band present and
-finite, and `G` above `GAIA_PHOTOMETRY_SATURATION_G` — returning the values
-rather than a boolean, so the algebra downstream reads the very numbers the
-gate accepted instead of re-deriving them behind non-null assertions. Each
+Both cascades read G and `BP − RP` through `starColour`
+([Whose colour it is](gaia-photometry/README.md#whose-colour-it-is)), which
+applies the gate the relations share and takes the colour from the star's own
+Tycho-2 entry where a close neighbour's light is mixed into Gaia's. Each
 relation then applies its own colour range on top.
 
 ## The V cascade
 
 ```
-V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside the relation's validity
+V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside the relation's validity,
+                       BP−RP being Gaia's or, where that is mixed, Tycho-2's
   → printed HIP V      data/hipparcos/hip_main_vmag.tsv (I/239 Vmag)
   → Tycho-2 V          VT − 0.090(BT−VT), SP-1200 Sect. 1.3, on the record's TYC
   → Gliese Vmag        data/gliese/gliese_v70a.tsv, on the record's GJ
@@ -108,7 +106,8 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
 ```
 
 Per-tier routing, the stage's count block over every row that reached the V step
-([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello -->963,810<!-- /count -->** ·
+([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->963,810<!-- /count -->** at Gaia's own colour and
+**<!-- count:build-catalog/brightness-colour.v.gaia-riello.tycho2-colour -->0<!-- /count -->** at Tycho-2's ·
 `printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count -->** inside its counted
 colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->** · `curated`
 **<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->637<!-- /count -->** — rows no tier lights, which park
@@ -160,7 +159,8 @@ B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
   → none                              the record bakes SOLAR_BV_FALLBACK
 ```
 
-Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation -->882,189<!-- /count -->** ·
+Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.gaia-colour -->882,189<!-- /count -->** at Gaia's
+own colour and **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.tycho2-colour -->0<!-- /count -->** at Tycho-2's ·
 `printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,333<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,099<!-- /count -->** ·
 `spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,602<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under
@@ -312,11 +312,9 @@ measured tiers below rather than to a derived colour.
 
 A printed tier publishes one magnitude per catalogue entry, and a close pair is
 one entry, so `printed_hip`, `tycho2` and `gliese` V all sum every component
-the catalogue failed to split. Each of the two below `printed_hip` has a second
-reason of its own: a Tycho-2 `pflag='P'` row's photometry is an unresolved
-double's photocentre rather than one star's, and a Gliese cell naming a
-component V/70A never resolved falls back to the system entry (`Gl 165A` reads
-the `Gl 165 AB` row). `gaia_riello` does not: Gaia deblends a large part of
+the catalogue failed to split. A Gliese cell naming a component V/70A never
+resolved also falls back to the system entry (`Gl 165A` reads the `Gl 165 AB`
+row). `gaia_riello` does not: Gaia deblends a large part of
 the sub-arcsec population into per-component sources, and on 2,971 of the pairs
 whose secondary row carries the primary's source_id the transformed V lands
 nearer WDS's component-A magnitude than the pair blend in ~46% of cases —
@@ -341,36 +339,6 @@ photometry is missing or outside the transform's validity*, and the
 band missing, and colours outside the published range all land there without
 anything applying a magnitude threshold from outside. A star is never
 routed by how famous it is.
-
-## Where the validity bound comes from
-
-`GAIA_PHOTOMETRY_SATURATION_G = 4.0` is calibrated, not assumed. Joining
-HIP → source_id → (G, BP, RP) over the 98,920 rows carrying both a printed
-`I/239` V and in-range Gaia photometry gives the median |V_printed −
-V_transformed| per G bin:
-
-| G | 2.5–3 | 3–3.5 | 3.5–4 | 4–4.5 | 5–5.5 | 7–8 | 9–9.5 | 10.5–11 | 11–11.5 |
-|---|---|---|---|---|---|---|---|---|---|
-| median &#124;ΔV&#124; | 0.056 | 0.041 | 0.022 | 0.012 | 0.012 | 0.013 | 0.013 | 0.026 | 0.039 |
-
-The agreement is flat at ~0.012–0.013 mag — comfortably inside the relation's
-own σ = 0.03017 — from G ≈ 4 upward, and degrades monotonically below it as
-Gaia's CCDs saturate. The knee is at **G = 4.0**, where the median doubles
-against the bin above it.
-
-**The faint-end rise past G ≈ 10 is the printed side degrading, not the
-transform**, so it earns no upper bound: Hipparcos photometry loses precision
-toward its own limit while Gaia's improves. Reading that rise as a transform
-failure and capping the tier there would hand the faintest stars to the
-*worse* of the two sources.
-
-Three joined rows sit at G > 15 against a bright printed V (|ΔV| up to 19.7).
-Those are cross-walk mis-bindings, not photometry, and never reach this
-cascade: the binding gates (`weighBinding`) refuse them in the manifest
-generator, and the record build reads the surviving binding off the
-manifest column rather than re-deciding it ([The identifier columns are read, never re-derived](../membership/README.md#the-identifier-columns-are-read-never-re-derived);
-[The binding gate](/data/classic-ids/README.md#the-binding-gate)
-for the same gate on the label side).
 
 ## Brightness-colour lineage
 

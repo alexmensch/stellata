@@ -7,8 +7,9 @@ import {
   type GaiaPhotometry,
   type GatedValue,
   type PhotometryRefusal,
-} from './gaia-photometry-pure';
+} from './gaia-photometry/gaia-photometry-pure';
 import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
+import { starColour, type StarColour } from './gaia-photometry/star-colour-pure';
 import type { GspcColour } from './gspc-parse';
 import type { PrintedHipValue } from './hip-photometry-parse-pure';
 import { RIELLO_BP_RP_MIN, rielloGMinusV, type CitedPhotometry } from './v-magnitude-pure';
@@ -56,9 +57,12 @@ export function gaiaGMinusB(bpMinusRp: number): number {
  *  colour alone — the saturation gate stays because it marks the regime the
  *  relations were fitted in, not because G enters the algebra. */
 export function gaiaBMinusV(photometry: GaiaPhotometry): GatedValue {
-  const calibrated = calibratedPhotometry(photometry);
-  if (calibrated === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { bpMinusRp } = calibrated;
+  return relationBMinusV(calibratedPhotometry(photometry));
+}
+
+function relationBMinusV(star: Pick<StarColour, 'bpMinusRp'> | null): GatedValue {
+  if (star === null) return { kind: 'refused', reason: 'uncalibrated' };
+  const { bpMinusRp } = star;
   const blueBound = Math.max(RIELLO_BP_RP_MIN, GAIA_G_MINUS_B_BP_RP_MIN);
   if (bpMinusRp < blueBound || bpMinusRp > GAIA_G_MINUS_B_GIANT_ONLY_BP_RP) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
@@ -129,14 +133,22 @@ export type ColourIndexRefusal = CascadeRefusal<
   PhotometryRefusal | 'non_finite' | 'apsis_teff_renders'
 >;
 
+interface ColourIndex { readonly bMinusV: number }
+
+type ColourIndexValues = UniformValues<Exclude<CiVia, 'gaia_relation'>, ColourIndex> & {
+  readonly gaia_relation: ColourIndex & Pick<StarColour, 'colourFrom'>;
+};
+
 /** B−V. `none` is a row no tier colours; the record takes `SOLAR_BV_FALLBACK`. */
-export type ColourIndexResolution = CascadeResult<UniformValues<CiVia, number>, ColourIndexRefusal>;
+export type ColourIndexResolution = CascadeResult<ColourIndexValues, ColourIndexRefusal>;
 
 /** One row's candidate colours, one per tier below the relation. Named rather
  *  than positional because three of them are nullable and a swap would
  *  silently reorder the cascade while still typechecking. */
 export interface ColourIndexSources {
   photometry: CitedPhotometry | null;
+  /** `separatedColour` of the star's own Tycho-2 entry. */
+  tycho2Colour: CitedValue<number> | null;
   /** Gaia synthetic photometry for this source, or null where the pull has
    *  no row for it (9% of the request set) or only one band. */
   gspc: GspcColour | null;
@@ -164,17 +176,21 @@ export interface ColourIndexSources {
  *  Apsis star will never render is work whose only effect would be to move the
  *  routing counts. */
 export function resolveColourIndex(
-  { photometry, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
+  { photometry, tycho2Colour, gspc, printedHipBv, apsisTeff, spectralCi }: ColourIndexSources,
 ): ColourIndexResolution {
   const refusals: ColourIndexRefusal[] = [];
   const hit = (
-    via: Exclude<CiVia, 'none'>, value: number, evidence: readonly AnySourceRowRef[],
-  ): ColourIndexResolution => ({ via, value, evidence, refusals });
+    via: Exclude<CiVia, 'none' | 'gaia_relation'>, bMinusV: number, evidence: readonly AnySourceRowRef[],
+  ): ColourIndexResolution => ({ via, value: { bMinusV }, evidence, refusals });
 
   if (photometry !== null) {
-    const transformed = gaiaBMinusV(photometry);
-    if (transformed.kind === 'value') return hit('gaia_relation', transformed.value, [photometry.ref]);
-    refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
+    const star = starColour(photometry, tycho2Colour);
+    const transformed = relationBMinusV(star);
+    if (star !== null && transformed.kind === 'value') {
+      const { colourFrom, colourRef } = star;
+      return { via: 'gaia_relation', value: { bMinusV: transformed.value, colourFrom }, evidence: [colourRef], refusals };
+    }
+    if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
   }
   if (printedHipBv !== null) {
     if (Number.isFinite(printedHipBv.value)) return hit('printed_hip_bv', printedHipBv.value, [printedHipBv.ref]);

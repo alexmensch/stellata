@@ -7,10 +7,11 @@ import {
   type GaiaPhotometry,
   type GatedValue,
   type PhotometryRefusal,
-} from './gaia-photometry-pure';
-import type { CascadeResult, CascadeRefusal, UniformValues } from '../cascade-result';
+} from './gaia-photometry/gaia-photometry-pure';
+import type { CascadeResult, CascadeRefusal, CitedValue, UniformValues } from '../cascade-result';
 import { lookupGliese, type GlieseIndex } from '../gliese-parse-pure';
 import { printedByHip, type PrintedHipValue } from './hip-photometry-parse-pure';
+import { starColour, type StarColour } from './gaia-photometry/star-colour-pure';
 import type { Tycho2Row } from '../tycho2-parse';
 import type { AnySourceRowRef } from '../../util/sources/row-ref-pure';
 
@@ -58,7 +59,8 @@ export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal>
 
 interface VMagnitude { readonly vMag: number }
 
-type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2'>, VMagnitude> & {
+type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello'>, VMagnitude> & {
+  readonly gaia_riello: VMagnitude & Pick<StarColour, 'colourFrom'>;
   readonly tycho2: VMagnitude & Pick<Tycho2VResolution, 'outsideRange'>;
 };
 
@@ -70,6 +72,8 @@ export type CitedPhotometry = GaiaPhotometry & { readonly ref: AnySourceRowRef }
 
 export interface VMagnitudeSources {
   photometry: CitedPhotometry | null;
+  /** `separatedColour` of the star's own Tycho-2 entry. */
+  tycho2Colour: CitedValue<number> | null;
   printed: PrintedV | null;
   /** The record's curated V (`../record/curated-records.ts`). */
   curatedV: number | null;
@@ -85,9 +89,12 @@ export function rielloGMinusV(bpMinusRp: number): number {
  *  it: a band missing or non-finite, or G below the saturation bound
  *  (`uncalibrated`), or the colour outside the published range. */
 export function rielloVMagnitude(photometry: GaiaPhotometry): GatedValue {
-  const calibrated = calibratedPhotometry(photometry);
-  if (calibrated === null) return { kind: 'refused', reason: 'uncalibrated' };
-  const { gMag, bpMinusRp } = calibrated;
+  return rielloVAtColour(calibratedPhotometry(photometry));
+}
+
+function rielloVAtColour(star: Pick<StarColour, 'gMag' | 'bpMinusRp'> | null): GatedValue {
+  if (star === null) return { kind: 'refused', reason: 'uncalibrated' };
+  const { gMag, bpMinusRp } = star;
   if (bpMinusRp < RIELLO_BP_RP_MIN || bpMinusRp > RIELLO_BP_RP_MAX) {
     return { kind: 'refused', reason: 'colour_out_of_range' };
   }
@@ -214,15 +221,18 @@ export function printedV(keys: PrintedVKeys, lookups: PrintedVLookups): PrintedV
  *  tier is a condition rather than a magnitude cut, and why there is no SIMBAD
  *  tier — in README.md#the-v-cascade. */
 export function resolveVMagnitude(
-  { photometry, printed, curatedV }: VMagnitudeSources,
+  { photometry, tycho2Colour, printed, curatedV }: VMagnitudeSources,
 ): VMagnitudeResolution {
   const refusals: VMagnitudeRefusal[] = [];
   if (photometry !== null) {
-    const transformed = rielloVMagnitude(photometry);
-    if (transformed.kind === 'value') {
-      return { via: 'gaia_riello', value: { vMag: transformed.value }, evidence: [photometry.ref], refusals };
+    const star = starColour(photometry, tycho2Colour);
+    const transformed = rielloVAtColour(star);
+    if (star !== null && transformed.kind === 'value') {
+      const { colourFrom, colourRef } = star;
+      const evidence = colourFrom === 'gaia' ? [photometry.ref] : [photometry.ref, colourRef];
+      return { via: 'gaia_riello', value: { vMag: transformed.value, colourFrom }, evidence, refusals };
     }
-    refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
+    if (transformed.kind === 'refused') refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
   }
   if (printed !== null) {
     const evidence = [printed.ref];
