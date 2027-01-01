@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { REPO_ROOT, isLfsPointerFile } from '../../util/paths';
 import { readArtifact } from '../../util/sources/source';
 import { SIMBAD_IDENTS } from '../simbad/simbad-idents-source';
-import type { SimbadIdentsObject } from '../simbad/simbad-flamsteed-pure';
+import type { SimbadIdentsObject } from '../simbad/simbad-idents-parse';
 import { expandSimbadIdent, identAttests, type EponymRow } from './string-designations-pure';
 import { EPONYMS, NAME_DROPS } from './string-designations-source';
 import { SIMBAD_SHORT_FORMS } from './simbad-short-forms-source';

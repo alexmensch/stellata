@@ -262,7 +262,6 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 | Ledger | Generated from |
 |---|---|
 | `data/membership/additions-ledger.tsv` | membership admission rows |
-| `data/membership/label-drops.tsv` | membership label-drop rows |
 | `data/membership/binding-review.tsv` | membership binding-verdict rows |
 | `data/classic-ids/label_flips.tsv` | membership label-merge rows |
 | `data/classic-ids/rejected_bindings.tsv` | classic-id binding-verdict `refused` rows |
@@ -270,7 +269,7 @@ still regenerated and diffed by CI, so a PR diff keeps showing the change:
 | `data/membership/parked-ledger.tsv` | placement park rows |
 
 `binding-review.tsv` and `rejected_bindings.tsv` are then two filters over
-one row type. Every one is a view now: the first four of membership's
+one row type. Every one is a view now: the first three of membership's
 ([Membership lineage](../membership/README.md#membership-lineage)), the two
 classic-ID queues of `classic-ids`' ([Classic-ID lineage](../classic-ids/README.md#classic-id-lineage)),
 and `parked-ledger.tsv` of placement's ([Placement lineage](../distance/README.md#placement-lineage)).

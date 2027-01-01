@@ -11,8 +11,6 @@ export interface SpineRoster {
   readonly gls: readonly (readonly [string, number])[];
   /** The line carrying no identifier, the Sun's. */
   readonly sun: number;
-  /** The label merge's Flamsteed backstop. */
-  flamOf: (line: number) => number | null;
 }
 
 export function spineRoster(spine: readonly SpineRow[]): SpineRoster {
@@ -37,6 +35,5 @@ export function spineRoster(spine: readonly SpineRow[]): SpineRoster {
     lines: spine.length, gls, sun: bare[0],
     lineOfTyc: (tyc) => byTyc.get(tyc) ?? null,
     lineOfHip: (hip) => byHip.get(hip) ?? null,
-    flamOf: (line) => { const flam = textCell(spine[line].flam); return flam === null ? null : Number(flam); },
   };
 }

@@ -7,6 +7,7 @@ import { SPINE_DIFF_CELLS, type SpineDiff, type SpineDiffCell } from '../ledger-
 import type { ManifestRecord } from '../membership-manifest-tsv';
 
 function values(r: ManifestRecord, cell: SpineDiffCell): string[] {
+  if (cell === 'flam') return r.flam === null ? [] : [String(r.flam.number)];
   const cells = cell === 'hd' ? [r.hd, ...r.hdAlt] : cell === 'hr' ? [r.hr, ...r.hrAlt] : [r[cell]];
   return cells.flatMap((v) => (v === null ? [] : [String(v)]));
 }
@@ -19,7 +20,7 @@ export function spineDiffs(row: SpineRow, record: ManifestRecord): SpineDiff[] {
     ...(tyc === row.tyc ? [] : [differs('tyc', row.tyc, tyc)]),
     ...SPINE_DIFF_CELLS.flatMap((cell) => {
       const ships = values(record, cell);
-      const same = row[cell] === '' ? ships.length === 0 : ships.some((v) => confirmsLabel(cell, v, row[cell]));
+      const same = row[cell] === '' ? ships.length === 0 : ships.some((v) => (cell === 'flam' ? v === row[cell] : confirmsLabel(cell, v, row[cell])));
       return same ? [] : [differs(cell, row[cell], ships[0] ?? '')];
     }),
   ];

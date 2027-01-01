@@ -4,6 +4,7 @@
 
 import {
   designationConIndex,
+  flamsteedConIndex,
   NO_CONSTELLATION_INDEX,
   type SearchEntry,
 } from '../record/catalog-pure';
@@ -11,6 +12,7 @@ import { ASCII_GREEK } from './greek-forms';
 import {
   bayerDesignation,
   designationSetOfEntry,
+  flamsteedDesignation,
   formatGcvsDesignation,
   gouldDesignation,
   superscript,
@@ -37,7 +39,8 @@ export function starDesignations(
   const out: string[] = [];
   if (entry.p) out.push(entry.p);
   if (entry.b && conCode) out.push(bayerDesignation(entry.b, entry.bx, conCode));
-  if (entry.f !== undefined && conCode) out.push(`${entry.f} ${conCode}`);
+  const flamCon = constellations[flamsteedConIndex(entry)];
+  if (entry.f !== undefined && flamCon !== undefined) out.push(flamsteedDesignation(entry.f, flamCon.code));
   if (entry.gd !== undefined && conCode) {
     out.push(gouldDesignation(entry.gd, entry.gh, conCode));
   }

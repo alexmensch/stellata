@@ -88,7 +88,9 @@ export const NAMING_CODES = stageCodes(NAMING_LINEAGE.stage, {
   'dc.wgsn-bayer': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation the IAU WGSN Bayer designation is named for.'),
   'dc.wgsn-gould': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation the IAU WGSN Gould designation is named for.'),
   'dc.iv27a': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation IV/27A gives its HD or HIP number.'),
-  'dc.simbad': outcomeCode('2026-11-16', 'The record\'s Flamsteed number renders against the constellation SIMBAD names it in, IV/27A carrying no row for the star.'),
+  'dc.simbad': outcomeCode('2026-11-16', 'The record\'s Flamsteed number renders against the constellation SIMBAD names it in, IV/27A carrying no row for the star.', 'none', retired('2027-01-01')),
+  'dc.flamsteed': withParams(outcomeCode('2027-01-01', 'The record\'s designations render against the constellation its own Flamsteed number is in, IV/27A carrying no row for the star.'), { con: textParam() }),
+  'dc.flamsteed-own': withParams(outcomeCode('2027-01-01', 'The record\'s Flamsteed number renders against its own constellation, which is not the one its other designations are named for.'), { con: textParam() }),
   'dc.gcvs': outcomeCode('2026-11-06', 'The record\'s designations render against the constellation its GCVS designation names.'),
   'dc.anchor': outcomeCode('2026-11-06', 'The record\'s designations render against the designation constellation of its system anchor.'),
   'dc.positional': outcomeCode('2026-11-06', 'No tier states a designation constellation, so the record\'s designations render against the constellation its position lies in.'),
@@ -172,6 +174,7 @@ export function* namingLineageRows(
     const gave = yielded.get(i);
     if (gave !== undefined) yield row('letter.yielded-to-wds', { comp: gave.comp, record: stars[gave.to].originKey });
     if (!hasSkyDesignation(set)) continue;
+    if (set.flamsteed !== undefined && set.dc !== undefined && set.flamsteed.dc !== set.dc) yield row('dc.flamsteed-own', { con: set.flamsteed.dc });
     if (dc.from === 'none') {
       yield row('dc.none', {});
       continue;
@@ -183,7 +186,7 @@ export function* namingLineageRows(
     const source = dc.con;
     const con = constellations[source.index].code;
     switch (source.via) {
-      case 'iv27a': case 'simbad': case 'gcvs': case 'anchor':
+      case 'iv27a': case 'flamsteed': case 'gcvs': case 'anchor':
         yield row(`dc.${source.via}`, { con });
         break;
       case 'wgsn-bayer': case 'wgsn-gould':
