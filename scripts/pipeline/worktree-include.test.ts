@@ -8,7 +8,7 @@ let loaded: LoadedTable;
 
 beforeAll(async () => {
   loaded = await loadedRepoTable();
-}, 60_000);
+});
 
 describe('the worktree include', () => {
   it('renders from the repo table', () => {
