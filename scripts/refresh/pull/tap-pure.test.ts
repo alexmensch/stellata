@@ -123,7 +123,7 @@ describe('tapClient', () => {
       return csv(rowsCsv(2));
     });
     await client(GAIA).query({ adql: 'Q' }, 60_000);
-    expect(syncCalls().map((c) => c.url)).toEqual(['https://gaia.ari.uni-heidelberg.de/tap/sync']);
+    expect(syncCalls().map((c) => c.url)).toEqual([`${GAIA.mirrors[1].url}/sync`]);
     expect(reported).toEqual(['ARI-sync']);
   });
 
@@ -133,7 +133,7 @@ describe('tapClient', () => {
       return url.endsWith('/capabilities') ? capabilities(null) : csv(rowsCsv(1));
     });
     await client(GAIA).query({ adql: 'Q' }, 10);
-    expect(syncCalls().map((c) => c.url)).toEqual(['https://gaia.ari.uni-heidelberg.de/tap/sync']);
+    expect(syncCalls().map((c) => c.url)).toEqual([`${GAIA.mirrors[1].url}/sync`]);
     expect(reported).toEqual(['ARI-sync']);
   });
 

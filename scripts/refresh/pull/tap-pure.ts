@@ -63,7 +63,7 @@ export const GAIA: FixedArchive = {
   mirrors: [
     { name: 'ESA-sync', protocol: 'tap', verified: true, url: 'https://gea.esac.esa.int/tap-server/tap' },
     {
-      name: 'ARI-sync', protocol: 'tap', verified: true, url: 'https://gaia.ari.uni-heidelberg.de/tap',
+      name: 'ARI-sync', protocol: 'tap', verified: true, url: 'https://gaia.ari.uni-heidelberg.de/dr3_tap',
       tables: { 'external.gaiaedr3_distance': 'gaiaedr3_complements.distances' },
       retryDelaysMs: [30_000],
     },
