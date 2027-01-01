@@ -49,12 +49,8 @@ export function parseGcvsNumber(s: string): number | null {
   return Number.isFinite(v) ? v : null;
 }
 
-// Family → subtype: DCEP/CEP/CW/WVIR are the classical + Type-II Cepheid
-// strip; BCEP (β Cep) is a short-period low-amplitude p-mode pulsator,
-// grouped with the DSCT-class low-amp set; SR + L are red-giant /
-// supergiant semiregulars; RV (RV Tauri, ambiguous post-AGB) takes the
-// generic pulsating default. A longer family comes before one it contains,
-// so the single letters M and L are last.
+// Matched by startsWith: an entry that begins with another must come before it.
+// RV takes the generic code, its class being ambiguous (post-AGB).
 const PULSATOR_PREFIXES: readonly (readonly [string, number])[] = [
   ['DCEP', VAR_TYPE_CEPHEID], ['BCEP', VAR_TYPE_DSCT], ['CEP', VAR_TYPE_CEPHEID],
   ['DSCT', VAR_TYPE_DSCT], ['GDOR', VAR_TYPE_DSCT], ['SXPHE', VAR_TYPE_DSCT],
