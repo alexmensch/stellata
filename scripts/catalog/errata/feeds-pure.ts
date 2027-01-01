@@ -97,7 +97,7 @@ const TYC2_HD_EVIDENCE: Record<Authority, ((c: Tyc2HdCorrection) => string) | nu
   hd_extension: null,
 };
 
-/** An `add` fills what IV/25 leaves out, so no catalogue prints it wrong. */
+/** An `add` fills what IV/25 leaves out; what another catalogue prints for the star is observed.tsv's. */
 export function tyc2HdErrata(
   corrections: readonly Tyc2HdCorrection[],
   { iv25, simbad }: { readonly iv25: readonly Tyc2HdRow[]; readonly simbad: ReadonlyMap<string, SimbadTycHdRow> },
