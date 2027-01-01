@@ -38,9 +38,9 @@ beforeEach(() => {
 
 afterEach(() => rmSync(dir, { recursive: true, force: true }));
 
-function startSeed(seconds: number, exit = 0, includeExit = 0) {
+function startSeed(seconds: number, exit = 0, includeExit = 0, env: NodeJS.ProcessEnv = {}) {
   const child = spawn('bash', [join(dir, 'scripts', 'build-seed.sh')], {
-    env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0' },
+    env: { ...process.env, STUB_SECONDS: String(seconds), STUB_EXIT: String(exit), INCLUDE_EXIT: String(includeExit), HEAVY_DIR: join(dir, 'heavy'), HEAVY_POLL_S: '0.1', HEAVY_LOAD_CMD: 'echo 0', ...env },
   });
   let stdout = '';
   child.stdout.on('data', (chunk: Buffer) => (stdout += chunk.toString()));
@@ -114,6 +114,15 @@ describe('build-seed.sh', () => {
     expect(run.stdout).toContain('superseded by a newer build:seed');
     expect(log()).not.toContain('done');
     expect(entries()).toEqual([]);
+  });
+
+  it('kills a build that ignores TERM, though pnpm runs it in a process group of its own', async () => {
+    writeFileSync(join(dir, 'stub.sh'), `trap '' TERM\necho start >> log\nsleep ${OUTLASTS_ANY_STOP_S}\necho done >> log\n`);
+    const { child, done } = startSeed(0, 0, 0, { STOP_WAIT_S: '2' });
+    await until(() => log().includes('start'));
+    child.kill('SIGTERM');
+    expect((await done).stdout).toContain('superseded by a newer build:seed');
+    expect(log()).toEqual(['start']);
   });
 
   it('removes and ignores an entry whose run is dead', async () => {
