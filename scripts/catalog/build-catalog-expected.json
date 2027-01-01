@@ -348,16 +348,18 @@
       "apsisSourcesUnpulled": 549,
       "gspcSourcesUnpulled": 628444,
       "variableCount": 4564,
+      "pulsatingCount": 3043,
       "distinctPeriods": {
         "unknown": 1,
         "pulsating": 21,
-        "eclipsing": 1525,
-        "other": 726,
+        "eclipsing": 1443,
+        "other": 727,
         "mira": 373,
-        "semiregular": 689,
+        "semiregular": 690,
         "cepheid": 315,
         "rrlyrae": 175,
-        "dsct": 389
+        "dsct": 394,
+        "ellipsoidal": 75
       },
       "gaiaSourceIdResolved": 968908,
       "apsisMatched": 968359,
