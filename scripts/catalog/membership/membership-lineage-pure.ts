@@ -252,8 +252,7 @@ const LABEL_ADDED: Readonly<Record<LabelBranch, IsoDate>> = {
   'label.suppressed-collision.hd': '2026-11-12', 'label.suppressed-collision.hip': '2026-11-12', 'label.suppressed-collision.hr': '2026-11-12',
 };
 
-/** The label merge's Flamsteed codes: the numbers are taken by `../flamsteed/` since. */
-const FLAM_LABEL_DISPOSITIONS = ['added', 'overlay-wins', 'override-spine', 'override-value', 'suppressed-collision', 'extra-dropped'] as const;
+const RETIRED_FLAM_DISPOSITIONS = ['added', 'overlay-wins', 'override-spine', 'override-value', 'suppressed-collision', 'extra-dropped'] as const;
 const LABEL_FLIP_PARAMS = { label: textParam(), spine: textParam(), overlay: textParam(), applied: textParam() };
 
 const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => dispositionFields(d).map(
@@ -263,9 +262,9 @@ const LABEL_CODES = Object.fromEntries(LABEL_DISPOSITIONS.flatMap((d) => disposi
   },
 ))) as Record<LabelBranch, CodeDeclaration<typeof LIVE>>;
 
-const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(FLAM_LABEL_DISPOSITIONS.map((d) => [
+const RETIRED_FLAM_LABEL_CODES = Object.fromEntries(RETIRED_FLAM_DISPOSITIONS.map((d) => [
   `label.${d}.flam`, withParams(outcomeCode('2026-11-12', `${LABEL_DESCRIPTIONS[d]} Identifier: flam.`, 'none', retired('2027-01-01')), LABEL_FLIP_PARAMS),
-])) as unknown as Record<`label.${(typeof FLAM_LABEL_DISPOSITIONS)[number]}.flam`, CodeDeclaration<Retired>>;
+])) as unknown as Record<`label.${(typeof RETIRED_FLAM_DISPOSITIONS)[number]}.flam`, CodeDeclaration<Retired>>;
 
 const ADMIT_DESCRIPTIONS = {
   spine: 'An AT-HYG spine row becomes a manifest row on the merge decision it records.',
