@@ -47,6 +47,28 @@ catalogue's nulls, and a table sorts totally ([Order](#order)), so a pull any
 mirror answers writes the same bytes. `vizierQuery` states each query once as
 both forms.
 
+### Each mirror against the committed files
+
+Each pull answered by one mirror alone into a scratch folder and compared byte
+for byte with `data/`, whose files CfA answered:
+
+| Mirror | Measured | Result |
+|---|---|---|
+| China-VO | 2027-01-01 | every file the same but two, below |
+
+- **`cns5.tsv`: China-VO cannot answer it.** Its FITS writer stops at CNS5's
+  `HIP` column when asked for the pull's 17 columns (`Unclosed tag <FIELD
+  name="HIP"`) and sends a file with no table, on every try; 14 of them come
+  whole. The TSV's 5,909 rows then meet 0 FITS rows, so `refresh:classic-ids`
+  fails there and writes nothing.
+- **`tycho2_main.tsv`: one row leaves**, TYC 7663-2713-1, which the request no
+  longer names; its request moved after the committed pull, and no other row
+  differs.
+
+China-VO loses its own database for minutes at a time, and IDIA sends empty
+replies under load: a pull either ends this way keeps its answered queries
+([The checkpoint](../pull/README.md#the-checkpoint)), so run it again.
+
 ## Columns and formats
 
 VizieR's column names are case-sensitive and its table ids carry `/`, so
