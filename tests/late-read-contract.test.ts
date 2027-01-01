@@ -174,6 +174,7 @@ const NULLABLE_SHELL_RETURNS: Readonly<Record<string, string>> = {
   'milkyway.contributionSkip': 'verdict: null is "no skip applies this frame"',
   'extinction.avMagAt': 'no answer: no dust, the A/B fallback or a cold mirror; the pick decides',
   'extinction.countInFrame': 'no answer until the prepass has dispatched a view',
+  'starPipeline.drawnWidthPx': 'verdict: null is "the frame draws no ink for this star"',
   'picker.pickStarHit': 'verdict: null is "nothing under the pointer"',
   'picker.pickKindHit': 'verdict: null is "nothing under the pointer"',
   'picker.pickAnyKindHit': 'verdict: null is "nothing under the pointer"',
