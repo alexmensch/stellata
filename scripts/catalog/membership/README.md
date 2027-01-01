@@ -55,7 +55,7 @@ scripts/catalog/membership/
                                   module's, so no phase reaches a declaration.
   membership-lineage-pure.ts      This stage's lineage: reason codes, the
     (+ test)                      outcome union and its serialiser, the
-                                  six ledgers as views of it
+                                  ledgers as views of it
                                   (#membership-lineage), its count blocks'
                                   types, membershipTotals and the build
                                   log's summary, and the change

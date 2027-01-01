@@ -23,7 +23,8 @@ scripts/catalog/classic-ids/designation-constellation/
   designation-constellation.test.ts
                                   Pins the cascade's output on the WIRE
                                   (ρ Aql, 15 LMi, Fomalhaut C) against the
-                                  built search index.
+                                  built search index, and that one Flamsteed
+                                  number is on one system across all of it.
 ```
 
 ## The designation constellation
