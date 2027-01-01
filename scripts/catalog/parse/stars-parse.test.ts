@@ -251,6 +251,26 @@ describe('readStars defers a companion no parallax places to promotion', () => {
   });
 });
 
+describe('readStars defers a record a same-as edge names as a companion', () => {
+  const walk = (row: object, hd: number) => readStarsDiscarding(
+    manifestRows([{ ...AT_ORIGIN_SIGHTLINE, hd: '137108', ...row }]),
+    { ...BASE_OPTIONS, directions: AT_ORIGIN_DIRECTIONS(), bridgedCompanions: new Map([[hd, 'synth-15232+3017-B']]) },
+  );
+
+  it('whatever parallax reaches it, and hands on its identifiers under the synthetic key', () => {
+    const { stars, stats, counts } = walk({}, 137108);
+    expect(stars).toHaveLength(0);
+    expect(stats.parked).toHaveLength(0);
+    expect(counts[placement('deferred.bridged-component')]).toBe(1);
+    expect(stats.deferred.get('synth-15232+3017-B')).toMatchObject({ hd: 137108, gaiaSourceId: null });
+  });
+
+  it('but not one no edge names, nor one with a Gaia source', () => {
+    expect(walk({}, 1).counts[placement('deferred.bridged-component')]).toBe(0);
+    expect(walk({ gaia_source_id: '5' }, 137108).counts[placement('deferred.bridged-component')]).toBe(0);
+  });
+});
+
 describe('readStars record layout', () => {
   it('keeps a record in V8\'s fast layout once every later field group is attached', () => {
     v8.setFlagsFromString('--allow-natives-syntax');

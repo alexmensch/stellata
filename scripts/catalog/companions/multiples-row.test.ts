@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inheritedFrom } from '../../binaries/multiples-record-pure';
 import { multiplesRow } from './multiples-fixture';
-import { companionOwnGaiaSources } from './multiples-row';
+import { bridgedCompanions, companionOwnGaiaSources } from './multiples-row';
 
 describe('companionOwnGaiaSources', () => {
   it('takes a secondary\'s own source, never a primary\'s nor a blend it shares with its primary', () => {
@@ -22,5 +22,16 @@ describe('companionOwnGaiaSources', () => {
       multiplesRow({ systemId: 'X-A,BC', comp: 'BC', orbitRole: 'secondary', gaiaSourceId: '2' }),
     ];
     expect([...companionOwnGaiaSources(rows)]).toEqual([]);
+  });
+});
+
+describe('bridgedCompanions', () => {
+  it('keeps an edge whose synthetic key a secondary mints under, and drops one no row does', () => {
+    const rows = [
+      multiplesRow({ systemId: '15232+3017-AB', comp: 'A', orbitRole: 'primary' }),
+      multiplesRow({ systemId: '15232+3017-AB', comp: 'B', orbitRole: 'secondary' }),
+    ];
+    const edges = new Map([[137108, 'synth-15232+3017-B'], [137107, 'synth-15232+3017-A'], [9, 'synth-00000+0000-B']]);
+    expect([...bridgedCompanions(rows, edges)]).toEqual([[137108, 'synth-15232+3017-B']]);
   });
 });

@@ -168,7 +168,12 @@ mint (`companionOwnGaiaSources`) — **defers** under
 companion promotion mints that component carrying the source and the row's
 identifier cells (`DeferredIdentity`, the walk's `deferred` map), so the record
 ships as the companion and keeps its SID. A deferred row promotion does not
-mint leaves its SID with no decision, and allocation fails naming it. The
+mint leaves its SID with no decision, and allocation fails naming it. A row
+with no Gaia source or HIP that a same-as edge (`data/sid/sameas-overrides.tsv`,
+`synth:` ↔ `hd:`) names as a component with no identifier of its own in
+`multiples.tsv` defers the same way, whatever parallax reaches it
+(`placement.deferred.bridged-component`, `bridgedCompanions`): promotion mints that
+component on its synthetic key, so the star is drawn once (η CrB B, α Com B). The
 companion is placed from its pair, never by a parallax step 0 refused: the
 walk's `refused` list hands promotion those of every row left unplaced, parked
 or deferred ([Refused-parallax refusal](../companions/identity/README.md#refused-parallax-refusal)). A

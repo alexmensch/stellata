@@ -1,6 +1,6 @@
 // A multiples.tsv row as promotion reads it: the record's fields with its Stage 6 anchor offset already parsed.
 
-import { isComponentToken } from '../../binaries/component-tokens-pure';
+import { isComponentToken, rowSyntheticId } from '../../binaries/component-tokens-pure';
 import { ownStarGaia, rowIdentifierStars, type IdentifierStars } from '../../binaries/identifier-stars/identifier-stars-pure';
 import { MULTIPLES_TSV } from '../../binaries/multiples-tsv';
 import type { GaiaFields, HipFields, MultiplesRecord, MultiplesRecordFields } from '../../binaries/multiples-record-pure';
@@ -36,6 +36,12 @@ export function companionOwnGaiaSources(rows: readonly MultiplesTsvRow[]): Reado
     const source = row.orbitRole === 'secondary' && isComponentToken(row.comp) ? ownStarGaia(row) : null;
     return source === null ? [] : [source];
   }));
+}
+
+/** The same-as edges by HD whose synthetic key a single-component secondary mints under. */
+export function bridgedCompanions(rows: readonly MultiplesTsvRow[], synthKeyOfHd: ReadonlyMap<number, string>): ReadonlyMap<number, string> {
+  const mintable = new Set(rows.flatMap((row) => (row.orbitRole === 'secondary' && isComponentToken(row.comp) ? [rowSyntheticId(row, null)] : [])));
+  return new Map([...synthKeyOfHd].filter(([, key]) => mintable.has(key)));
 }
 
 export function readMultiplesTsv(): MultiplesTsvRow[] {

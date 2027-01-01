@@ -617,7 +617,8 @@ function promoteRow(
   const desigCon = inheritAnchor === null
     ? NO_DESIGNATION_CON : inheritedDesignationCon(inheritAnchor.desigCon);
 
-  const deferred = companionGaia === null ? undefined : state.deferred.get(companionGaia);
+  const mintKey = companionGaia ?? (usesSynth ? synthId : null);
+  const deferred = mintKey === null ? undefined : state.deferred.get(mintKey);
   if (deferred !== undefined && deferred.hip !== null && companionHip !== null && deferred.hip !== companionHip) {
     throw new Error(
       `companion promotion: Gaia ${companionGaia} is HIP ${deferred.hip} on its deferred manifest row but HIP ${companionHip} on multiples.tsv ${row.systemId} ${row.comp}`,
@@ -683,7 +684,7 @@ export interface PromotionInputs {
   refusals: RefusalIndex;
   gaiaAstrometry: Map<string, CalibratedGaiaRow>;
   synthGaiaBridges: Map<string, string>;
-  /** The walk's deferred rows by Gaia source: the record a keyed mint of that source ships as (../parse/README.md#per-row-pipeline). */
+  /** The walk's deferred rows by mint key: the record the mint on that key ships as (../parse/README.md#per-row-pipeline). */
   deferred: ReadonlyMap<string, DeferredIdentity>;
 }
 
@@ -710,7 +711,7 @@ export function promoteCompanions(
     recuratedMembers: new Map(),
     rewrites: new Map(),
     ownMotions: new Map(),
-    deferredHipSources: new Map([...inputs.deferred.values()].flatMap((d) => (d.hip === null ? [] : [[d.hip, d.gaiaSourceId] as const]))),
+    deferredHipSources: new Map([...inputs.deferred.values()].flatMap((d) => (d.hip === null || d.gaiaSourceId === null ? [] : [[d.hip, d.gaiaSourceId] as const]))),
   };
   const starAt = (idx: number): NamedStar =>
     idx < existingStars.length ? existingStars[idx] : state.newStars[idx - existingStars.length];

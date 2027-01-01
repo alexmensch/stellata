@@ -20,7 +20,8 @@ import {
 import { pairsFromRows } from '../../../binaries/pairs-pure';
 import { resolvePairs } from './pair-resolution-pure';
 import type { CatalogRowIndexMap } from './catalog-row-index-map-pure';
-import { REPO_ROOT } from '../../../util/paths';
+import { REPO_ROOT, publicFile } from '../../../util/paths';
+import { PUBLIC_FILES } from '../../../../src/catalog-format/public-artifacts/public-artifacts';
 import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
 import { resolve } from 'node:path';
 import { enterPhase } from '../../record/record-phase';
@@ -454,6 +455,19 @@ describe.skipIf(!BRIDGE_FIXTURES_READY)('the same-as bridge, over the built cata
   it('reaches at least one source this catalogue admits', () => {
     const admitted = [...bridges].filter(([, g]) => map.byGaia[g] !== undefined);
     expect(admitted.length).toBeGreaterThan(0);
+  });
+
+  it('draws no lettered Gliese star beside the companion of its letter', () => {
+    interface Entry { i: number; gl?: string; hip?: number; cl?: string; cp?: number }
+    const entries = JSON.parse(readFileSync(publicFile(PUBLIC_FILES.searchIndex), 'utf-8')) as Entry[];
+    const companion = new Map<string, number>(entries.flatMap((e) => (e.cl !== undefined && e.cp !== undefined ? [[`${e.cp} ${e.cl}`, e.i] as const] : [])));
+    const primary = new Map(entries.flatMap((e) => (e.gl?.endsWith('A') === true ? [[e.gl.slice(0, -1), e.i] as const] : [])));
+    const twinned = entries.flatMap(({ i, gl, hip, cl }) => {
+      const [, number, letter] = /^(.*\d)([B-Z])$/.exec(gl ?? '') ?? [];
+      const other = letter === undefined ? undefined : companion.get(`${primary.get(number)} ${letter}`);
+      return hip !== undefined || cl !== undefined || other === undefined || other === i ? [] : [gl];
+    });
+    expect(twinned).toEqual([]);
   });
 
   it('never leaves one physical star on two records', () => {

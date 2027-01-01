@@ -15,7 +15,7 @@ export interface WalkStats {
   parked: ParkedRecord[];
   /** Every row left unplaced with a parallax refused, parked or deferred. */
   refused: readonly RefusedRecord[];
-  /** Keyed on the Gaia source the companion promotion mints for each deferred row. */
+  /** By `mintKey`. */
   deferred: ReadonlyMap<string, DeferredIdentity>;
   placementDerived: PlacementDerivedCounts;
   velocityClampedSample: string[];    // per-clamped-star "id: speed @ dist" for build-log review
@@ -61,7 +61,7 @@ export function walkStatsFold(): { add(outcome: RowOutcome): void; result(): Wal
       const refusal = refusedRecord(outcome.placement);
       if (refusal !== null) refused.push(refusal);
       if (outcome.kind === 'parked') parked.push(parkedRecord(outcome.placement));
-      else deferred.set(outcome.identity.gaiaSourceId, outcome.identity);
+      else deferred.set(outcome.identity.mintKey, outcome.identity);
     },
     result: () => ({
       total, parked, refused, deferred, placementDerived: derived.result(),

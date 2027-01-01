@@ -24,6 +24,7 @@ import { catalogRecordDesignations } from '../../sid/catalog-designations';
 import {
   glDesignation,
   SYNTH_RUNTIME_PREFIX,
+  hdSyntheticBridges,
   syntheticGaiaBridges,
 } from '../../sid/sid-pure';
 import { loadStoredEdges } from '../../sid/stored-edges';
@@ -523,10 +524,11 @@ describe.skipIf(!inputsReadable)('membership manifest', () => {
       // A row placement defers ships as the companion promotion mints for its Gaia source (/scripts/catalog/parse/README.md#per-row-pipeline).
       const manifestGaia = new Set(manifest.filter((row) => !parked.has(recordKey(row)))
         .flatMap(manifestDesignations).filter((d) => d.startsWith('gaia_dr3:')));
+      const deferredByHd = new Set([...hdSyntheticBridges(loadStoredEdges()).keys()].map((hd) => `hd:${hd}`));
       const fromBuild = tally(
         catalogRecordDesignations(catalog, searchIndex, bySynth).flatMap((r) => {
           if ((r.flags & FLAG_BINARY_COMPANION_ONLY) === 0) return [r.designations];
-          return r.designations.some((d) => manifestGaia.has(d))
+          return r.designations.some((d) => manifestGaia.has(d) || deferredByHd.has(d))
             ? [r.designations.filter((d) => !d.startsWith('synth:') || bridgedSynth.has(d))] : [];
         }),
       );

@@ -191,6 +191,7 @@ export const PLACEMENT_CODES = stageCodes(PLACEMENT_LINEAGE.stage, {
   'park.no-v-magnitude': outcomeCode('2026-10-30', 'No V tier lights the record, so it has no brightness.', PARK),
   'park.no-position': outcomeCode('2026-10-30', 'No direction tier states where the record is on the sky.', PARK),
   'deferred.binary-component': outcomeCode('2026-12-01', 'No parallax tier reaches the record, but a multiples.tsv secondary carries its Gaia source as its own, so companion promotion places it from its pair.'),
+  'deferred.bridged-component': outcomeCode('2027-01-01', 'The record has no Gaia source or HIP, and a same-as edge names it as a component multiples.tsv lists with no identifier of its own, so companion promotion places it from its pair.'),
 });
 
 type Branch = Parameters<typeof PLACEMENT_CODES.code>[0];
@@ -244,9 +245,17 @@ export type Placement =
   }
   | {
     readonly kind: 'deferred-to-component';
+    readonly by: 'gaia-source';
     readonly key: string;
     readonly ids: RecordIdentifiers;
     readonly parallax: Extract<ParallaxResolution, { via: 'none' }>;
+  }
+  | {
+    /** Deferred on its identity alone, before any tier is asked. */
+    readonly kind: 'deferred-to-component';
+    readonly by: 'same-as';
+    readonly key: string;
+    readonly ids: RecordIdentifiers;
   }
   | {
     readonly kind: 'placed';
@@ -348,8 +357,8 @@ export function placementLineageRows(p: Placement): LineageRow[] {
       park(p);
       return out;
     case 'deferred-to-component':
-      parallax(p.parallax);
-      row('deferred.binary-component', none, []);
+      if (p.by === 'gaia-source') parallax(p.parallax);
+      row(p.by === 'gaia-source' ? 'deferred.binary-component' : 'deferred.bridged-component', none, []);
       return out;
     case 'placed': {
       parallax(p.parallax);
@@ -409,6 +418,7 @@ export function parkedRecord(p: ParkedPlacement): ParkedRecord {
 
 /** Null where a tier placed the row, or none refused a parallax on it. */
 export function refusedRecord(p: ParkedPlacement | DeferredPlacement): RefusedRecord | null {
+  if (p.kind === 'deferred-to-component' && p.by === 'same-as') return null;
   if (p.parallax.via !== 'none' || p.parallax.refusals.length === 0) return null;
   const { gaiaSourceId, hip } = p.ids;
   return { gaiaSourceId, hip, refusedPlxMas: p.parallax.refusals.map((r) => r.mas), originKey: p.key };

@@ -69,6 +69,18 @@ export function syntheticGaiaBridges(edges: SameasEdge[]): Map<string, string> {
   return bridges;
 }
 
+/** HD → runtime synthetic id: /scripts/catalog/parse/README.md#per-row-pipeline. */
+export function hdSyntheticBridges(edges: readonly SameasEdge[]): Map<number, string> {
+  const bridges = new Map<number, string>();
+  for (const { a, b } of edges) {
+    for (const [synth, hd] of [[a, b], [b, a]]) {
+      if (!synth.startsWith('synth:') || !hd.startsWith('hd:')) continue;
+      bridges.set(Number(hd.slice('hd:'.length)), `${SYNTH_RUNTIME_PREFIX}${synth.slice('synth:'.length)}`);
+    }
+  }
+  return bridges;
+}
+
 export interface StarDesignationFields {
   isSol: boolean;
   hip: number | null;
