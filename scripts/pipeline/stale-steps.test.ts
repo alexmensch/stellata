@@ -5,7 +5,8 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { gitIn } from '../util/git-provenance';
-import { changedFiles, downstreamOf, stalesLine, staleSteps } from './stale-steps';
+import { folderReads } from '../util/step-inputs';
+import { downstreamOf, stalesLine, staleSteps } from './stale-steps';
 import type { LoadedTable } from './step-table/load-table';
 import { deriveGraph, type ResolvedStep } from './step-table/step-table-pure';
 
@@ -16,16 +17,31 @@ const write = (name: string, text: string): void => {
   writeFileSync(join(root, name), text);
 };
 
+const AS = ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false'];
+function commit(): string {
+  gitIn(root, 'add', '.');
+  gitIn(root, ...AS, 'commit', '-qm', 'c');
+  return gitIn(root, 'rev-parse', 'HEAD');
+}
+/** A commit on a branch of its own off `base`, merged into this one. */
+function mergedIn(name: string, change: () => void): string {
+  const here = gitIn(root, 'rev-parse', '--abbrev-ref', 'HEAD');
+  gitIn(root, 'checkout', '-q', '-b', name, base);
+  change();
+  const head = commit();
+  gitIn(root, 'checkout', '-q', here);
+  gitIn(root, ...AS, 'merge', '-q', '--no-ff', '-m', 'm', name);
+  return head;
+}
+
 beforeEach(() => {
   vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null');
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1');
   root = realpathSync(mkdtempSync(join(tmpdir(), 'stale-steps-')));
   gitIn(root, 'init', '-q');
   for (const name of ['shared.ts', 'a.ts', 'b.ts', 'mirror.ts']) write(name, 'export const x = 1;\n');
-  for (const name of ['table.tsv', 'layer/one.bin', 'layer/two.bin', 'README.md']) write(name, 'x\n');
-  gitIn(root, 'add', '.');
-  gitIn(root, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'base');
-  base = gitIn(root, 'rev-parse', 'HEAD');
+  for (const name of ['table.tsv', 'layer/one.bin', 'layer/two.bin', 'layer/notes.md', 'README.md']) write(name, 'x\n');
+  base = commit();
 });
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -41,23 +57,26 @@ function step(name: string, reads: readonly string[], out: string, kind: 'build'
   };
 }
 
-function table(layer: readonly string[]): Pick<LoadedTable, 'steps' | 'graph'> {
-  const steps = [
-    step('a', ['a.ts', 'shared.ts', 'table.tsv'], 'a.out'),
-    step('b', ['b.ts', 'a.out', 'pulled.tsv'], 'b.out'),
-    step('mirror', ['mirror.ts', 'shared.ts', ...layer], 'm.out'),
-    step('pull', ['a.out'], 'pulled.tsv', 'pull'),
-    step('end', ['b.out'], 'end.out'),
-  ];
+type Table = Pick<LoadedTable, 'steps' | 'graph'>;
+
+function loaded(steps: readonly ResolvedStep[]): Table {
   const derived = deriveGraph(steps, []);
   if (derived.kind !== 'ordered') throw new Error(derived.problems.join('\n'));
   return { steps: new Map(steps.map((s) => [s.step.name, s])), graph: derived.graph };
 }
 
+const table = (layer: readonly string[]): Table => loaded([
+  step('a', ['a.ts', 'shared.ts', 'table.tsv'], 'a.out'),
+  step('b', ['b.ts', 'a.out', 'pulled.tsv'], 'b.out'),
+  step('mirror', ['mirror.ts', 'shared.ts', ...layer], 'm.out'),
+  step('pull', ['a.out'], 'pulled.tsv', 'pull'),
+  step('end', ['b.out'], 'end.out'),
+]);
+
 const LAYER = ['layer/one.bin', 'layer/two.bin'];
-const stale = async (layer: readonly string[] = LAYER): Promise<Record<string, string[]>> =>
-  Object.fromEntries(await staleSteps(table(layer), changedFiles(base, root), {
-    base, root, sourcesOf: async (entry) => (entry === 'mirror.ts' ? ['layer'] : ['table.tsv']),
+const stale = async (layer: readonly string[] = LAYER, bases: readonly string[] = [base]): Promise<Record<string, string[]>> =>
+  Object.fromEntries(await staleSteps(table(layer), {
+    bases, root, folderReads: async (entry) => (file) => entry === 'mirror.ts' && /^layer\/\w+\.bin$/.test(file),
   }));
 
 describe('staleSteps', () => {
@@ -80,7 +99,26 @@ describe('staleSteps', () => {
 
   it('sees a file deleted from a folder a step reads, which its inputs no longer list', async () => {
     rmSync(join(root, 'layer/two.bin'));
+    rmSync(join(root, 'layer/notes.md'));
     expect(await stale(['layer/one.bin'])).toEqual({ mirror: ['layer/two.bin'] });
+  });
+
+  it('names the step that writes a changed output, with the step that reads it', async () => {
+    write('b.out', 'edited\n');
+    expect(await stale()).toEqual({ b: ['b.out'], end: ['b.out'] });
+  });
+
+  it('never hashes a code file no build step reads', async () => {
+    write('pull.py', 'def (:\n');
+    expect(await stale()).toEqual({});
+  });
+
+  it('leaves out what came only from other heads and from a later main', async () => {
+    const first = mergedIn('first', () => write('table.tsv', 'first\n'));
+    const second = mergedIn('second', () => write('a.ts', 'export const x = 2;\n'));
+    const main = mergedIn('later-main', () => write('mirror.ts', 'export const x = 2;\n'));
+    write('b.ts', 'export const x = 2;\n');
+    expect(await stale(LAYER, [main, first, second])).toEqual({ b: ['b.ts'] });
   });
 });
 
@@ -90,19 +128,24 @@ describe('downstreamOf', () => {
   });
 
   it('never crosses a pull', () => {
-    const steps = [step('w', [], 'w.out'), step('pull', ['w.out'], 'p.tsv', 'pull'), step('r', ['p.tsv'], 'r.out')];
-    const derived = deriveGraph(steps, []);
-    if (derived.kind !== 'ordered') throw new Error('rejected');
-    expect(downstreamOf({ steps: new Map(steps.map((s) => [s.step.name, s])), graph: derived.graph }, ['w'])).toEqual([]);
+    const crossing = loaded([step('w', [], 'w.out'), step('pull', ['w.out'], 'p.tsv', 'pull'), step('r', ['p.tsv'], 'r.out')]);
+    expect(downstreamOf(crossing, ['w'])).toEqual([]);
+  });
+});
+
+describe('folderReads', () => {
+  it('takes in a mirror step\'s data files, on disk or not, and no other file beside them', async () => {
+    const takesIn = await folderReads('scripts/dust/sync-dust.ts');
+    expect(['data/dust/chunk_0_0_0.bin', 'data/dust/chunk_9_9_9.bin', 'data/dust/README.md'].map(takesIn)).toEqual([true, true, false]);
   });
 });
 
 describe('stalesLine', () => {
   it.each([
-    [new Map(), [], 'STALES: none'],
-    [new Map([['a', ['x']], ['b', ['x']]]), [], 'STALES: a, b'],
-    [new Map([['a', ['x']]]), ['b', 'end'], 'STALES: a; if their outputs change, also b, end'],
-  ])('%#', (direct, downstream, line) => {
+    ['STALES: none', new Map(), []],
+    ['STALES: a, b', new Map([['a', ['x']], ['b', ['x']]]), []],
+    ['STALES: a; if their outputs change, also b, end', new Map([['a', ['x']]]), ['b', 'end']],
+  ])('prints %s', (line, direct, downstream) => {
     expect(stalesLine(direct, downstream)).toBe(line);
   });
 });

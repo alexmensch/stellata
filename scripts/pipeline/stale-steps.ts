@@ -6,56 +6,58 @@ import { CODE_FILE } from '../util/import-closure-pure';
 import { inputHashesAt } from '../util/input-hashes-at';
 import { pipelineTree } from './pipeline-tree';
 import type { LoadedTable } from './step-table/load-table';
-import { isBuild } from './step-table/step-table-pure';
+import { claims, isBuild, reaches } from './step-table/step-table-pure';
 
-export interface ChangedFiles {
-  /** Repo-relative, deleted ones included. */
-  readonly all: readonly string[];
-  readonly deleted: readonly string[];
+export interface StaleOptions {
+  /** The merge-base with main and with each other head this branch holds: a file is this branch's change only
+   *  where it differs from all of them. */
+  readonly bases: readonly string[];
+  readonly root: string;
+  /** For a step's entry, whether a folder it reads takes in a repo-relative path. */
+  readonly folderReads: (entry: string) => Promise<(file: string) => boolean>;
 }
 
-export function changedFiles(base: string, root: string): ChangedFiles {
+const inEvery = (lists: readonly (readonly string[])[]): string[] =>
+  lists[0].filter((p) => lists.every((list) => list.includes(p)));
+
+/** Repo-relative, deleted and untracked files included. */
+function changedFiles(bases: readonly string[], root: string): { readonly all: string[]; readonly deleted: string[] } {
   const listed = (...argv: string[]): string[] => gitIn(root, ...argv).split('\0').filter(Boolean);
   const diff = ['diff', '--name-only', '--no-renames', '-z'];
   return {
-    all: [...listed(...diff, base), ...listed('ls-files', '-z', '--others', '--exclude-standard')],
-    deleted: listed(...diff, '--diff-filter=D', base),
+    all: [...inEvery(bases.map((b) => listed(...diff, b))), ...listed('ls-files', '-z', '--others', '--exclude-standard')],
+    deleted: inEvery(bases.map((b) => listed(...diff, '--diff-filter=D', b))),
   };
 }
 
-export interface StaleOptions {
-  readonly base: string;
-  readonly root: string;
-  /** The repo-relative file or folder of each source a step's entry reads. */
-  readonly sourcesOf: (entry: string) => Promise<readonly string[]>;
+/** The code files among `paths` that compute what they did at one of `bases`. */
+function sameCode(paths: readonly string[], bases: readonly string[], root: string): Set<string> {
+  const now = inputHashes(paths.map(pipelineTree(root).abs), root);
+  return new Set(bases.flatMap((base) => {
+    const then = inputHashesAt(base, now, root);
+    if (then.kind === 'unknown') throw new Error(then.reason);
+    return paths.filter((p) => now[p] === then.hashes[p]);
+  }));
 }
 
-function sameCode(paths: readonly string[], base: string, root: string): Set<string> {
-  const tree = pipelineTree(root);
-  const now = inputHashes(paths.map(tree.abs), root);
-  const then = inputHashesAt(base, now, root);
-  if (then.kind === 'unknown') throw new Error(then.reason);
-  return new Set(paths.filter((p) => now[p] === then.hashes[p]));
-}
-
-/** Each stale build step with the changed files it reads. A step no longer lists a file deleted from a
- *  folder it reads, so any file deleted under that folder counts. */
+/** Each stale build step with the changed files it reads or writes. */
 export async function staleSteps(
-  { steps }: Pick<LoadedTable, 'steps'>, changed: ChangedFiles, { base, root, sourcesOf }: StaleOptions,
+  { steps }: Pick<LoadedTable, 'steps'>, { bases, root, folderReads }: StaleOptions,
 ): Promise<Map<string, string[]>> {
-  const { rel } = pipelineTree(root);
-  const unmoved = sameCode(changed.all.filter((p) => CODE_FILE.test(p)), base, root);
-  const moved = changed.all.filter((p) => !unmoved.has(p));
-  const stale = new Map<string, string[]>();
-  for (const [name, { step, reads }] of steps) {
+  const { abs, rel } = pipelineTree(root);
+  const changed = changedFiles(bases, root);
+  const touched = new Map<string, string[]>();
+  for (const [name, { step, reads, outputs }] of steps) {
     if (!isBuild(step)) continue;
     const read = new Set(reads.map(rel));
-    const folders = changed.deleted.length === 0 ? [] : await sourcesOf(step.entry);
-    const gone = new Set(changed.deleted.filter((p) => folders.some((f) => p.startsWith(`${f}/`))));
-    const files = moved.filter((p) => read.has(p) || gone.has(p));
-    if (files.length > 0) stale.set(name, files);
+    const takesIn = changed.deleted.length === 0 ? () => false : await folderReads(step.entry);
+    const gone = new Set(changed.deleted.filter(takesIn));
+    touched.set(name, changed.all.filter((p) => read.has(p) || gone.has(p) || claims(outputs, abs(p))));
   }
-  return stale;
+  const unmoved = sameCode([...new Set([...touched.values()].flat())].filter((p) => CODE_FILE.test(p)), bases, root);
+  return new Map([...touched]
+    .map(([name, files]) => [name, files.filter((p) => !unmoved.has(p))] as const)
+    .filter(([, files]) => files.length > 0));
 }
 
 /** The build steps that read, at any remove, what the named ones write; the named ones left out. Never through a
@@ -63,9 +65,7 @@ export async function staleSteps(
 export function downstreamOf({ steps, graph }: Pick<LoadedTable, 'steps' | 'graph'>, names: readonly string[]): string[] {
   const builds = (name: string): boolean => isBuild(steps.get(name)!.step);
   const edges = [...graph.edges, ...graph.registryEdges].filter((e) => builds(e.to));
-  const reached = new Set(names);
-  for (const at of reached) for (const e of edges) if (e.from === at) reached.add(e.to);
-  return graph.order.filter((n) => reached.has(n) && !names.includes(n));
+  return graph.order.filter((n) => !names.includes(n) && names.some((from) => reaches(edges, from, n)));
 }
 
 export function stalesLine(stale: ReadonlyMap<string, unknown>, downstream: readonly string[]): string {

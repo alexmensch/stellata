@@ -108,11 +108,12 @@ protocol.
 ### What a branch stales
 
 Landing a PR stales a build step for every other branch when it changes an
-input of that step, a source file the step imports included
+input or an output of that step, a source file the step imports included
 ([Preprocessor idempotency](/scripts/README.md#preprocessor-idempotency)).
 `pnpm -s run stales` prints the `STALES:` line, then the changed files behind
-each step. It compares with main; on a stacked PR, or a branch holding a
-pre-merged head, pass the base branch or that head: `pnpm -s run stales <ref>`.
+each step. Pass it every other head the branch holds, so their changes are not
+counted as this branch's: a stacked PR's base branch and each pre-merged head,
+`pnpm -s run stales <ref> <ref>`. Main always counts.
 
 | The PR changes | Line printed |
 | --- | --- |
@@ -122,9 +123,9 @@ pre-merged head, pass the base branch or that head: `pnpm -s run stales <ref>`.
 | a source table or a build step's own code | `STALES: <each step that reads it>; if their outputs change, also <each step downstream>` |
 
 - **Before the first long gate**, run it for `PR_OPEN` and keep the `if`.
-- **After the rebuild**, run it again for `READY_TO_LAND`: a committed output
-  that changed now counts as a changed file. Drop from the `if` each step the
-  rebuild reported fresh.
+- **After the rebuild**, run it again for `READY_TO_LAND`, and send a line with
+  no `if`: a step under it that the rebuild reported `built` joins the list, and
+  one reported `fresh` is dropped.
 
 The line names build steps only, since every sync reruns `pnpm test` anyway.
 
