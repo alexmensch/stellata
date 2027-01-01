@@ -560,6 +560,20 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
     expect(classifyGcvsVarType('ACV+DSCTC')).toBe(VAR_TYPE_DSCT);
   });
 
+  it('classifies LPB, the long-period pulsating B stars, with SPB and not with the red L types', () => {
+    for (const t of ['LPB', 'LPB:', 'SPB']) expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_DSCT);
+  });
+
+  it('reads a bare family marked uncertain as that family', () => {
+    const uncertain: [string, number][] = [
+      ['BCEP:', VAR_TYPE_DSCT], ['ACYG:', VAR_TYPE_DSCT], ['GDOR:', VAR_TYPE_DSCT],
+      ['SR:', VAR_TYPE_SEMIREGULAR], ['L:', VAR_TYPE_SEMIREGULAR], ['M:', VAR_TYPE_MIRA],
+      ['CEP:', VAR_TYPE_CEPHEID], ['RR:', VAR_TYPE_RR_LYRAE], ['RV:', VAR_TYPE_PULSATING],
+    ];
+    for (const [t, family] of uncertain) expect(classifyGcvsVarType(t), t).toBe(family);
+    expect(classifyGcvsVarType('SR:+E')).toBe(VAR_TYPE_SEMIREGULAR);
+  });
+
   it('classifies cataclysmic / eruptive / rotating as OTHER', () => {
     expect(classifyGcvsVarType('UGSU')).toBe(VAR_TYPE_OTHER);
     expect(classifyGcvsVarType('ZAND')).toBe(VAR_TYPE_OTHER);

@@ -57,17 +57,17 @@ const PULSATOR_PREFIXES: readonly (readonly [string, number])[] = [
   ['PVTEL', VAR_TYPE_DSCT], ['ACYG', VAR_TYPE_DSCT], ['ROAP', VAR_TYPE_DSCT],
   ['WVIR', VAR_TYPE_CEPHEID], ['CW', VAR_TYPE_CEPHEID],
   ['RR', VAR_TYPE_RR_LYRAE], ['RV', VAR_TYPE_PULSATING],
-  ['SPB', VAR_TYPE_DSCT],
+  ['SPB', VAR_TYPE_DSCT], ['LPB', VAR_TYPE_DSCT],
   ['SR', VAR_TYPE_SEMIREGULAR],
   ['ZZ', VAR_TYPE_DSCT],
   ['M', VAR_TYPE_MIRA], ['L', VAR_TYPE_SEMIREGULAR],
 ];
 
-/** A GCVS type component's pulsator family, or null. A letter after the prefix is a subtype ("DCEPS"). */
+/** A GCVS type component's pulsator family, or null. A letter after the prefix is a subtype ("DCEPS"), a colon marks the type uncertain ("SR:"). */
 function pulsatorFamily(component: string): number | null {
   for (const [prefix, family] of PULSATOR_PREFIXES) {
     const tail = component.slice(prefix.length);
-    if (component.startsWith(prefix) && (tail === '' || /^[A-Z0-9()/.]/.test(tail))) return family;
+    if (component.startsWith(prefix) && (tail === '' || /^[A-Z0-9()/.:]/.test(tail))) return family;
   }
   return null;
 }

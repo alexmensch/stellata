@@ -64,7 +64,9 @@ GCVS EA/EB/EW/E → `VAR_TYPE_ECLIPSING`; ELL with none of those →
 `VAR_TYPE_ELLIPSOIDAL` (a close pair whose stretched shapes change the
 light as they turn, with no eclipse); the pulsator families →
 `VAR_TYPE_PULSATING` or the family's own code; everything else →
-`VAR_TYPE_OTHER`.
+`VAR_TYPE_OTHER`. GCVS's uncertainty mark (`SR:`) does not change the
+class. `LPB`, a blue long-period pulsating B star, is matched ahead of the
+red `L` types and takes SPB's class.
 
 **Where a type names both a pulsator or spotted rotator and a close pair, its
 one period is the first one's.** Measured on the shipped stars (2027-01-01): where the pair is
