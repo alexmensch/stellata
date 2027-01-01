@@ -14,6 +14,7 @@ import {
   MULTIPLICITY_RESOLVED, MULTIPLICITY_SINGLE,
   MULTIPLICITY_UNRESOLVED,
   VAR_TYPE_ECLIPSING,
+  VAR_TYPE_ELLIPSOIDAL,
   VAR_TYPE_OTHER,
   VAR_TYPE_PULSATING,
   VAR_TYPE_UNKNOWN,
@@ -124,6 +125,7 @@ const VAR_TYPE_TOKENS = {
   none: VAR_TYPE_UNKNOWN,
   pulsating: VAR_TYPE_PULSATING,
   eclipsing: VAR_TYPE_ECLIPSING,
+  ellipsoidal: VAR_TYPE_ELLIPSOIDAL,
   other: VAR_TYPE_OTHER,
   mira: VAR_TYPE_MIRA,
   semiregular: VAR_TYPE_SEMIREGULAR,
@@ -721,6 +723,7 @@ describe.runIf(FIXTURES_READY)('known-stars corpus', () => {
       expect(types.has('cepheid'), 'expected ≥1 Cepheid pin').toBe(true);
       expect(types.has('dsct'), 'expected ≥1 DSCT-class pin').toBe(true);
       expect(types.has('eclipsing'), 'expected ≥1 eclipsing pin').toBe(true);
+      expect(types.has('ellipsoidal'), 'expected ≥1 ellipsoidal pin').toBe(true);
       expect(types.has('none'), 'expected ≥1 none guard').toBe(true);
     });
     it.each(VAR_PINNED)('$systemName', (row) => {

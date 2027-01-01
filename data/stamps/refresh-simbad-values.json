@@ -1,7 +1,5 @@
 {
-  "inputs": {
-    "src/catalogue-interface/schema/schema-versions.json": "a4fb640354e06977ae7e5297f857e649b505b250"
-  },
+  "inputs": {},
   "outputs": {
     "data/simbad/simbad_values.tsv": "13f7790c138c26ffebc93cee144c04412f93d2b9"
   },
