@@ -1,9 +1,11 @@
 // heavy.sh against a private queue folder, a stub command that logs overlap, and a load read from a file.
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { signalSelfAfterLaunch } from './run-queue-fixture';
 
 const HEAVY = join(__dirname, 'heavy.sh');
 
@@ -37,10 +39,11 @@ interface Opts {
   loadWaitS?: number;
   landing?: boolean;
   loadFile?: string;
+  script?: string;
 }
 
 function heavy(label: string, seconds: number | 'hold', opts: Opts = {}) {
-  const child = spawn('bash', [HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
+  const child = spawn('bash', [opts.script ?? HEAVY, ...(opts.landing ? ['--landing'] : []), 'sh', 'stub.sh', label, String(seconds), String(opts.exit ?? 0)], {
     cwd: dir,
     env: {
       ...process.env,
@@ -149,6 +152,16 @@ describe('heavy.sh', () => {
     expect((await a.done).code).toBe(code);
     expect(tickets()).toEqual([]);
     expect(spawnSync('pgrep', ['-f', `sleep ${marker}`]).status).toBe(1);
+  });
+
+  it('a holder stopped the moment it launches its command leaves nothing running', async () => {
+    const script = join(dir, 'heavy.sh');
+    copyFileSync(HEAVY, script);
+    copyFileSync(join(__dirname, 'run-queue.sh'), join(dir, 'run-queue.sh'));
+    signalSelfAfterLaunch(script, /^"\$@" &$/m);
+    expect((await heavy('a', 1, { script }).done).code).toBe(143);
+    expect(log()).not.toContain('done a');
+    expect(tickets()).toEqual([]);
   });
 
   it('a waiter stopped by TERM leaves the queue', async () => {

@@ -32,3 +32,10 @@ stop_group() {
   done
   kill -KILL -- "-$1" 2>/dev/null || true
 }
+
+# Stops what the calling shell started under `set -m`. The job table holds a job from the moment it starts; a pid
+# saved on the next line is still empty for a signal arriving in between, and that job would outlive its queue entry.
+stop_jobs() {
+  local group
+  for group in $(jobs -p); do stop_group "$group"; done
+}

@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { signalSelfAfterLaunch } from './run-queue-fixture';
+
 const STUB = `trap 'rmdir live; exit 143' TERM
 mkdir live 2>/dev/null || echo overlap >> log
 echo start >> log
@@ -103,6 +105,14 @@ describe('build-seed.sh', () => {
     expect(ended.map((run) => run.code)).toEqual([0, 0, 0]);
     expect(log()).not.toContain('overlap');
     expect(log().at(-1)).toBe('done');
+    expect(entries()).toEqual([]);
+  });
+
+  it('a run stopped the moment it launches its build leaves no build running', async () => {
+    signalSelfAfterLaunch(join(dir, 'scripts', 'build-seed.sh'), /^\{ .*\} &$/m);
+    const run = await seed(1);
+    expect(run.stdout).toContain('superseded by a newer build:seed');
+    expect(log()).not.toContain('done');
     expect(entries()).toEqual([]);
   });
 

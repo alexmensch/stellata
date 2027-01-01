@@ -206,7 +206,7 @@ The exit status is the command's; TERM, INT or HUP stops the command's whole
 process group, then frees the ticket. Who runs what through it, and who passes
 `--landing`: [Heavy commands share the CPU](/.claude/skills/stellata-pickup-epic/SKILL.md#heavy-commands-share-the-cpu).
 `scripts/heavy.test.ts` pins the slots, the order, `--landing`, the dead-ticket
-clear and the load condition. The ticket name, the lock, the liveness check
+clear, the signals and the load condition. The ticket name, the lock, the liveness check
 and the process-group stop are `run-queue.sh`'s, sourced by `heavy.sh` and
 `build-seed.sh` alike.
 
@@ -223,7 +223,7 @@ before looking at the others, then stops every older live run and waits for it
 to exit, or exits at once if a newer one is registered; so the newest run
 builds and no two ever build at the same time, however many start together. A
 stopped run takes its build's whole process group down (TERM, then KILL after
-30 s) before exiting — a run still queued in `heavy.sh` frees its ticket — and an
+30 s) before exiting, even when the stop lands as the build launches (`stop_jobs`, `run-queue.sh`) — a run still queued in `heavy.sh` frees its ticket — and an
 entry whose process is gone is deleted on sight.
 `scripts/build-seed.test.ts` pins all of this. The superseded run exits 0 with
 `superseded by a newer build:seed`; any other exit is the build's own status.

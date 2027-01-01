@@ -9,10 +9,9 @@ cd "$(dirname "$0")/.."
 runs=build/build-seed
 mkdir -p "$runs"
 me=
-build=
 
 stop_build() {
-  [ -n "$build" ] && stop_group "$build"
+  stop_jobs
   [ -n "$me" ] && rm -f "$me"
 }
 trap 'stop_build; echo "build:seed: superseded by a newer build:seed"; exit 0' TERM
@@ -41,8 +40,7 @@ for entry in "$runs"/*; do
 done
 
 { pnpm run worktree:include && bash scripts/heavy.sh pnpm run build:data; } &
-build=$!
 status=0
-wait "$build" || status=$?
+wait $! || status=$?
 rm -f "$me"
 exit "$status"
