@@ -51,7 +51,7 @@ afterEach(() => {
 function step(name: string, reads: readonly string[], out: string, kind: 'build' | 'pull' = 'build'): ResolvedStep {
   const entry = `${name}.ts`;
   return {
-    step: { name, kind, language: 'ts', entry, outputs: { module: entry, name: 'OUT' } },
+    step: { name, language: 'ts', entry, outputs: { module: entry, name: 'OUT' }, ...(kind === 'pull' ? { kind, inputs: [] } : { kind }) },
     reads: reads.map((p) => join(root, p)),
     outputs: { files: [join(root, out)], families: [] },
   };
