@@ -32,6 +32,13 @@ holds to. `refresh:simbad-tyc-hd` asks the same TYCs and every Tycho-2
 pair's entries
 ([The request](../simbad-tyc-hd/README.md#the-request)).
 
+IV/25 is read with its HD corrections applied, so a re-keyed HD's request names
+the entry it moved to. The entry IV/25 prints it on (the correction's
+`printed_on`) is asked too, and by this pull only: the check on a
+`v70a_position` correction compares both entries' positions
+([Crossed HD numbers](/scripts/catalog/classic-ids/crossed-hd/README.md#crossed-hd-numbers)),
+and no other source may name the first.
+
 A row is also kept when its `hip` names a manifest HIP. Tycho-2 gives one HIP
 to both entries of a resolved pair, and the pair rule
 ([The pair rule](/scripts/catalog/membership/merge-derivation/pair-rule/README.md#connected-is-not-unique--the-pair-rule))
@@ -64,8 +71,8 @@ re-run costs no network.
 - **Kept share**, per table: kept rows as a share of the mentioned TYCs,
   floored at both ends (main 0.98–1.01, supplement 0.008–0.024), so a request
   that moves moves the band with it. The rows kept by HIP alone push both
-  above the TYC-only share: measured 2026-11-16, main 1.0004 (2,643 rows a
-  manifest HIP names and no TYC does), supplement 0.0159 (3,197, every one a
+  above the TYC-only share: measured 2027-01-01, main 1.0003 (2,608 rows a
+  manifest HIP names and no TYC does), supplement 0.0159 (3,185, every one a
   `flag='H'` Hipparcos star).
 - **Spot rows**: the main table's on `ra_mdeg` (TYC 3694-2544-1, HD 14039,
   carries no HIP, and the TYC is three columns); the supplement's on `hip` 6.
