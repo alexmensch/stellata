@@ -467,6 +467,20 @@ describe('a phased pull', () => {
     expect(readdirSync(join(dir, 'types.tsv.ckpt')).filter((f) => f.endsWith('.csv'))).toHaveLength(1);
   });
 
+  it('asks a refused mirror nothing when the query itself is at fault', async () => {
+    const hosts: string[] = [];
+    const fault = '<INFO name="QUERY_STATUS" value="ERROR">Unknown column "sp_typ"</INFO>';
+    const d: TapClientDeps = {
+      ...deps(SIMBAD_ANSWER).deps,
+      transport: async (url, form) => {
+        hosts.push(new URL(url).host);
+        return form ? textReply(400, 'application/xml', fault) : textReply(200, 'text/xml', '<capabilities/>');
+      },
+    };
+    await expect(runPhasedPull(typesPull(twoPhases), d)).rejects.toThrow(/Unknown column/);
+    expect(hosts.filter((host) => host.includes('idia'))).toEqual([]);
+  });
+
   it('asks again for a reply a refused mirror left in the checkpoint', async () => {
     const adql = "SELECT oidref, id FROM ident WHERE id IN ('HIP 1', 'HIP 2')";
     checkpoint(join(dir, 'types.tsv.ckpt')).save(adql, { body: 'oidref,id\n1,HIP 1\n', service: 'SIMBAD-IDIA' });
