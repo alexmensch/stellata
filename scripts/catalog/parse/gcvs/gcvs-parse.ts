@@ -112,13 +112,6 @@ export function classifyGcvsVarType(rawType: string | null | undefined): number 
       }
     }
   }
-  // Anything GCVS classifies that isn't eclipsing or a pulsator —
-  // cataclysmic (UG*, ZAND), eruptive (FU, GCAS, IN*), rotating
-  // (ACV, BY, RS, FKCOM), X-ray binaries (X*) — falls through
-  // here. The pulsation gate (isPairVariable) doesn't fire on these, so
-  // they keep their GCVS-amplitude modulation as
-  // before. The category exists primarily for hover-tooltip
-  // disambiguation and future per-type rendering.
   return VAR_TYPE_OTHER;
 }
 
