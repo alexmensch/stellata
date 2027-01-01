@@ -49,68 +49,59 @@ export function parseGcvsNumber(s: string): number | null {
   return Number.isFinite(v) ? v : null;
 }
 
+// Family → subtype: DCEP/CEP/CW/WVIR are the classical + Type-II Cepheid
+// strip; BCEP (β Cep) is a short-period low-amplitude p-mode pulsator,
+// grouped with the DSCT-class low-amp set; SR + L are red-giant /
+// supergiant semiregulars; RV (RV Tauri, ambiguous post-AGB) takes the
+// generic pulsating default. A longer family comes before one it contains,
+// so the single letters M and L are last.
+const PULSATOR_PREFIXES: readonly (readonly [string, number])[] = [
+  ['DCEP', VAR_TYPE_CEPHEID], ['BCEP', VAR_TYPE_DSCT], ['CEP', VAR_TYPE_CEPHEID],
+  ['DSCT', VAR_TYPE_DSCT], ['GDOR', VAR_TYPE_DSCT], ['SXPHE', VAR_TYPE_DSCT],
+  ['PVTEL', VAR_TYPE_DSCT], ['ACYG', VAR_TYPE_DSCT], ['ROAP', VAR_TYPE_DSCT],
+  ['WVIR', VAR_TYPE_CEPHEID], ['CW', VAR_TYPE_CEPHEID],
+  ['RR', VAR_TYPE_RR_LYRAE], ['RV', VAR_TYPE_PULSATING],
+  ['SPB', VAR_TYPE_DSCT],
+  ['SR', VAR_TYPE_SEMIREGULAR],
+  ['ZZ', VAR_TYPE_DSCT],
+  ['M', VAR_TYPE_MIRA], ['L', VAR_TYPE_SEMIREGULAR],
+];
+
+/** A GCVS type component's pulsator family, or null. A letter after the prefix is a subtype ("DCEPS"). */
+function pulsatorFamily(component: string): number | null {
+  for (const [prefix, family] of PULSATOR_PREFIXES) {
+    const tail = component.slice(prefix.length);
+    if (component.startsWith(prefix) && (tail === '' || /^[A-Z0-9()/.]/.test(tail))) return family;
+  }
+  return null;
+}
+
+// EP (eclipsed by a planet) must not match: a transiting planet's host is
+// not a stellar multiple.
+const ECLIPSING_COMPONENT = /\bE[ABW]?\b/;
+const ELLIPSOIDAL_COMPONENT = /\bELL\b/;
+
+/** Whether a GCVS type names a close pair anywhere in it: eclipsing (E, EA, EB, EW) or ellipsoidal. */
+export function hasPairComponent(rawType: string): boolean {
+  const t = rawType.toUpperCase();
+  return ECLIPSING_COMPONENT.test(t) || ELLIPSOIDAL_COMPONENT.test(t);
+}
+
 /** Classify a GCVS variability-type column ("EA", "EA/RS", "M", "DCEP",
- *  "RRAB", "SR", "ZAND", "UGSU", ...) into the runtime enum.
- *
- *  Composite types ("EA+RS", "EA/RS", "EA/DM") are classified as
- *  eclipsing whenever the eclipsing-binary prefix appears anywhere in
- *  the string — the geometric-occlusion signal is the real photometric
- *  driver, and superimposing a synthetic intrinsic pulsation on top
- *  would double-count the eclipse depth. */
+ *  "RRAB", "SR", "ZAND", "UGSU", ...) into the runtime enum. Composite
+ *  types: ./README.md. */
 export function classifyGcvsVarType(rawType: string | null | undefined): number {
   if (!rawType) return VAR_TYPE_UNKNOWN;
   const t = rawType.trim().toUpperCase();
   if (!t) return VAR_TYPE_UNKNOWN;
-  // Eclipsing-binary prefixes anywhere in the string. EA / EB / EW are
-  // GCVS's three canonical eclipsing classes; E* catches the bare "E"
-  // form GCVS uses on unclassified eclipsing systems. EP (eclipsing-by-planet) is
-  // deliberately NOT here — a transiting-planet host is not a stellar
-  // multiple, so it must earn no wings and fall through to VAR_TYPE_OTHER.
-  if (/\bE[ABW]?\b/.test(t)) return VAR_TYPE_ECLIPSING;
-  if (/\bELL\b/.test(t)) return VAR_TYPE_ELLIPSOIDAL;
-  // Intrinsic pulsators, identified by a family prefix at the start of a
-  // GCVS type component (split on the composite separators + / |), each
-  // mapped to its refined subtype so the runtime can drive the per-type
-  // radius/colour-swing table. Only the base family is listed; GCVS's
-  // trailing subtype letters ("DCEP"→"DCEPS", "CW"→"CWA/CWB",
-  // "RV"→"RVA/RVB", "L"→"LB/LC") are accepted by the tail gate below, so
-  // the list never has to enumerate every subtype. Order matters: the
-  // longer of two nested families comes first so it wins the `startsWith`
-  // ("DCEP"/"BCEP" before "CEP"). "M" and "L" are LAST — a bare single
-  // letter would otherwise shadow a longer family sharing that initial.
-  //
-  // Family → subtype rationale: DCEP/CEP/CW/WVIR are the classical +
-  // Type-II Cepheid instability strip; BCEP (β Cep) is a short-period
-  // low-amplitude p-mode pulsator, grouped with the DSCT-class low-amp
-  // set (DSCT/GDOR/SXPHE/ROAP/SPB/PVTEL/ACYG/ZZ). SR + L are red-giant /
-  // supergiant semiregulars; M is the Mira archetype. RV (RV Tauri,
-  // ambiguous post-AGB) falls to the generic pulsating default.
-  const pulsatorPrefixes: [string, number][] = [
-    ['DCEP', VAR_TYPE_CEPHEID], ['BCEP', VAR_TYPE_DSCT], ['CEP', VAR_TYPE_CEPHEID],
-    ['DSCT', VAR_TYPE_DSCT], ['GDOR', VAR_TYPE_DSCT], ['SXPHE', VAR_TYPE_DSCT],
-    ['PVTEL', VAR_TYPE_DSCT], ['ACYG', VAR_TYPE_DSCT], ['ROAP', VAR_TYPE_DSCT],
-    ['WVIR', VAR_TYPE_CEPHEID], ['CW', VAR_TYPE_CEPHEID],
-    ['RR', VAR_TYPE_RR_LYRAE], ['RV', VAR_TYPE_PULSATING],
-    ['SPB', VAR_TYPE_DSCT],
-    ['SR', VAR_TYPE_SEMIREGULAR],
-    ['ZZ', VAR_TYPE_DSCT],
-    ['M', VAR_TYPE_MIRA], ['L', VAR_TYPE_SEMIREGULAR],
-  ];
-  for (const part of t.split(/[+/|]/)) {
-    const p = part.trim();
-    if (!p) continue;
-    for (const [pre, subtype] of pulsatorPrefixes) {
-      if (p.startsWith(pre)) {
-        // The tail after the family prefix must be a GCVS subtype
-        // continuation: trailing subtype letters, a digit, a paren, or
-        // end-of-string. No non-pulsator GCVS code shares a pulsator
-        // family's prefix, so a letter tail is always a subtype — never
-        // a coincidental longer word. A non-matching tail falls through
-        // to the next prefix.
-        const tail = p.slice(pre.length);
-        if (tail === '' || /^[A-Z0-9()/.]/.test(tail)) return subtype;
-      }
-    }
+  const parts = t.split(/[+/|]/).map((p) => p.trim()).filter(Boolean);
+  const leading = pulsatorFamily(parts[0]);
+  if (leading !== null) return leading;
+  if (ECLIPSING_COMPONENT.test(t)) return VAR_TYPE_ECLIPSING;
+  if (ELLIPSOIDAL_COMPONENT.test(t)) return VAR_TYPE_ELLIPSOIDAL;
+  for (const part of parts) {
+    const family = pulsatorFamily(part);
+    if (family !== null) return family;
   }
   return VAR_TYPE_OTHER;
 }
@@ -133,6 +124,7 @@ export interface VarStarData {
   amplitudeMag: number;
   /** Encoded VAR_TYPE_* from `classifyGcvsVarType`. */
   varType: number;
+  pairComponent: boolean;
 }
 
 export interface VarStarXref {
@@ -178,7 +170,7 @@ export function parseGcvsMain(text: string): Map<string, VarStarData> {
         ? minMag - maxMag // min is dimmer (higher number) than max
         : null;
     if (amp === null || amp <= 0) continue;
-    out.set(name, { periodDays, amplitudeMag: amp, varType });
+    out.set(name, { periodDays, amplitudeMag: amp, varType, pairComponent: hasPairComponent(fields[GCVS_MAIN_COL_TYPE]) });
   }
   return out;
 }
@@ -306,7 +298,7 @@ export function applyVariability<S extends VariabilitySource>(
   let matchedByHd = 0;
   let named = 0;
   const records = attach(stars, (s): VariableFields => {
-    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, gcvsName: null };
+    const fields: VariableFields = { periodDays: 0, amplitudeMag: 0, varType: 0, pairComponent: false, gcvsName: null };
     let gcvsName: string | undefined;
     let source: 'gaia' | 'hip' | 'hd' | null = null;
     if (s.gaiaSourceId !== null) {
@@ -341,7 +333,8 @@ export function applyVariability<S extends VariabilitySource>(
     if (!data) return fields;
     fields.periodDays = data.periodDays;
     fields.amplitudeMag = data.amplitudeMag;
-    fields.varType = data.varType ?? VAR_TYPE_UNKNOWN;
+    fields.varType = data.varType;
+    fields.pairComponent = data.pairComponent;
     if (source === 'gaia') matchedByGaia++;
     else if (source === 'hip') matchedByHip++;
     else matchedByHd++;

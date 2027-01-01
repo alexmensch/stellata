@@ -27,7 +27,7 @@ export type MultiplicityPassCounts = {
    *  pair / pair-variable / geometric evidence. See isOpticalDoubleMember. */
   ccdmSuppressedOptical: number;
   /** FLAG_BINARY_PRIMARY claims the pair-variable claimant made:
-   *  isPairVariable records the geometric and CCDM claims left. */
+   *  pairComponent records the geometric and CCDM claims left. */
   pairVariableWinged: number;
   /** FLAG_BINARY_PRIMARY claims the renderable-companion claimant made
    *  (../companions/record-index/README.md#renderable-companion-wings). Canopus, 16 Cyg A. */

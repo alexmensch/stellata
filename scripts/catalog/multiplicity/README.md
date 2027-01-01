@@ -215,7 +215,7 @@ same predicate to every member of a group
   when it is a component of a kept physical pair in
   `data/binaries/multiples.tsv` (the binaries pipeline's Stage-5
   optical filter already vetted it as bound — the `physicalHips` /
-  `physicalGaia` sets), when it is eclipsing or ellipsoidal (extrinsic wings
+  `physicalGaia` sets), when its GCVS type names a close pair (extrinsic wings
   earned), or when the geometric claim already took a member of its group
   (honoured upstream: `groupPrimaryClaims` skips the group before the gate
   runs). The curated `KNOWN_VISUAL_DOUBLES` HIPs are folded
@@ -275,7 +275,7 @@ and the precedence is that call's argument order:
    ([Geometric binary inference](#geometric-binary-inference)).
 2. **CCDM** — `ccdmClaims` ([CCDM double-star cross-match](#ccdm-double-star-cross-match)).
 3. **Pair variables** — `pairVariableClaims`, every lit record
-   `isPairVariable` holds for (eclipsing or ellipsoidal) not yet claimed (`../parse/gcvs/README.md`).
+   whose GCVS type names a close pair (`pairComponent`) not yet claimed (`../parse/gcvs/README.md`).
 4. **Renderable companions** — `renderableCompanionClaims`
    ([Renderable-companion wings](../companions/record-index/README.md#renderable-companion-wings)).
 

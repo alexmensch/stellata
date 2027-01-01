@@ -1,7 +1,6 @@
 // Binary inference and the wings-bit claimants. See README.md.
 
 import {
-  isPairVariable,
   recordHasLight,
   type DistVia,
 } from '../../../src/catalog-format/record/catalog-pure';
@@ -150,7 +149,7 @@ export interface OpticalDoubleStar {
   gaiaSourceId: string | null;
   /** The tier this record's own distance came from — see `hasGaiaQualityDistance`. */
   distVia: DistVia | null;
-  varType: number;
+  pairComponent: boolean;
 }
 
 export interface OpticalDoubleContext {
@@ -185,7 +184,7 @@ export function isOpticalDoubleMember(
   ctx: OpticalDoubleContext,
 ): boolean {
   const p = stars[memberIdx];
-  if (isPairVariable(p.varType)) return false;
+  if (p.pairComponent) return false;
   if (p.hip !== null && ctx.physicalHips.has(p.hip)) return false;
   if (p.gaiaSourceId !== null && ctx.physicalGaia.has(p.gaiaSourceId)) return false;
   if (!hasGaiaQualityDistance(p.distVia)) return false;
@@ -285,12 +284,12 @@ export function mutualPairs(nearest: ArrayLike<number>): (readonly [number, numb
 
 /** See ./README.md#binary-primary-claims. */
 export function pairVariableClaims(
-  stars: Sorted<{ readonly varType: number; readonly flags: number }>,
+  stars: Sorted<{ readonly pairComponent: boolean; readonly flags: number }>,
   claimed: ReadonlySet<number>,
 ): PrimaryClaims<Pick<MultiplicityCounts, 'pairVariableWinged'>> {
   const claims: number[] = [];
   stars.forEach((s, i) => {
-    if (isPairVariable(s.varType) && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
+    if (s.pairComponent && recordHasLight(s.flags) && !claimed.has(i)) claims.push(i);
   });
   return { claims, counts: { pairVariableWinged: claims.length } };
 }

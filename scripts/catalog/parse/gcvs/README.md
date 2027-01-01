@@ -63,20 +63,32 @@ Each row's `varType` comes from `classifyGcvsVarType` (`gcvs-parse.ts`):
 GCVS EA/EB/EW/E → `VAR_TYPE_ECLIPSING`; ELL with none of those →
 `VAR_TYPE_ELLIPSOIDAL` (a close pair whose stretched shapes change the
 light as they turn, with no eclipse); the pulsator families →
-`VAR_TYPE_PULSATING` or the family's own code; everything else → `VAR_TYPE_OTHER`. A bare
+`VAR_TYPE_PULSATING` or the family's own code; everything else →
+`VAR_TYPE_OTHER`.
+
+**A composite type carries one period, and it is its first component's.**
+Measured on the shipped stars that are both (2027-01-01): where the pair is
+listed first (`EA+DSCTC`, 23 stars) the period fits an orbit; where the
+pulsator is (`BCEP+E:`, 6 stars) it is a pulsation, 0.21 d for Shaula against
+orbits of 5.95 and 1,053 d. So a pulsator listed first decides the class, and
+otherwise a close pair anywhere in the type does. `pairComponent`
+(`hasPairComponent`) records separately that the type names a close pair, so
+those six pulsate and keep their wings.
+
+A bare
 transiting-planet host (GCVS EP with no superimposed intrinsic
 pulsator, `isPlanetaryTransitOnly`) is dropped from the cross-match
 entirely — its dip is extrinsic occlusion by a planet, not the star's
 own output, and it is not a stellar multiple, so it earns neither an
 intrinsic-variable ring/pulse nor multi-star wings and renders as an
 ordinary star. `EP+DSCT` and the like keep the pulsator's ring.
-Both pair classes vary because the pair turns (`isPairVariable`), so the third claimant of
+The third claimant of
 `FLAG_BINARY_PRIMARY` (the chart-mode wings bit), `pairVariableClaims`
 (`../../multiplicity/binary-flags-pure.ts`), claims every
-record of either class the geometric and CCDM claims left
-(`pairVariableWinged` in build-counts); the runtime also suppresses their
-cosmetic pulsation by the same test. They surface as multi-star
-systems, never intrinsic-variable rings. The fourth claimant covers
+`pairComponent` record the geometric and CCDM claims left
+(`pairVariableWinged` in build-counts). The two pair classes vary because
+the pair turns, so the runtime suppresses their cosmetic pulsation and chart
+ring by `isPairVariable` on the class. The fourth claimant covers
 physical pairs none of these three reach — [Binary-primary claims](../../multiplicity/README.md#binary-primary-claims).
 
 Both GCVS files are tracked via Git LFS rather than downloaded at build

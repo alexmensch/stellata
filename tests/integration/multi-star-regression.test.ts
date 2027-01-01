@@ -16,7 +16,7 @@ import {
 } from '../../scripts/catalog/distance/velocity';
 import { equatorialTangentBasisAt } from '../../src/astro-core/equatorial-basis';
 import {
-  FLAG_BINARY_COMPANION_ONLY, FLAG_BINARY_PRIMARY, VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, isPairVariable, CATALOG_MANIFEST_FILENAME,
+  FLAG_BINARY_COMPANION_ONLY, FLAG_BINARY_PRIMARY, VAR_TYPE_DSCT, VAR_TYPE_ECLIPSING, VAR_TYPE_ELLIPSOIDAL, isPairVariable, CATALOG_MANIFEST_FILENAME,
 } from '../../src/catalog-format/record/catalog-pure';
 import {
   parseBinaries,
@@ -667,6 +667,15 @@ describe.runIf(FIXTURES_READY)('eclipsing-binary variability honesty', () => {
     const a = algol as CatalogRecord;
     expect(a.varType).toBe(VAR_TYPE_ECLIPSING);
     expect(a.flags & FLAG_BINARY_PRIMARY).not.toBe(0);
+  });
+
+  it('Shaula, a pulsator in a close pair (GCVS BCEP+E:), pulsates at its own 0.21 d and keeps its wings', () => {
+    const shaula = lookupByName(catalog, 'Shaula');
+    expect(shaula, 'Shaula in catalog.bin').not.toBeNull();
+    const s = shaula as CatalogRecord;
+    expect(s.varType).toBe(VAR_TYPE_DSCT);
+    expect(s.periodDays).toBeLessThan(1);
+    expect(s.flags & FLAG_BINARY_PRIMARY).not.toBe(0);
   });
 });
 

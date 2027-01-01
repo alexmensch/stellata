@@ -285,11 +285,11 @@ Wings are driven by `flags` bit 4. Three build-time passes set that bit:
   modelled as single stars (Polaris, ε¹ Lyr, 61 Cyg A/B). Surfaces
   Sirius, Mizar, Castor, α Cen, Albireo, γ And, ε Lyr, 70 Oph,
   Procyon, Algol, etc. without the optical-pair tail.
-- **Eclipsing and ellipsoidal binaries** — every record `isPairVariable`
-  holds for (GCVS EA/EB/EW/E and ELL; EP eclipsing-by-planet excluded)
-  that the two passes above didn't already flag. Their variability is
-  the geometry of a stellar multiple, so they earn wings, not a
-  variable ring (see [Label engine + glyphs](labels/README.md#label-engine--glyphs),
+- **Eclipsing and ellipsoidal binaries** — every record whose GCVS
+  type names a close pair (EA/EB/EW/E or ELL; EP eclipsing-by-planet
+  excluded) that the two passes above didn't already flag. Where the pair
+  is what varies, the star earns wings and no variable ring; a pulsator in
+  such a pair (`BCEP+E:`) has both (see [Label engine + glyphs](labels/README.md#label-engine--glyphs),
   Variable rings).
 
 All three passes hit the same flag bit, so chart-mode rendering is

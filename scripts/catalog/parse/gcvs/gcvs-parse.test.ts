@@ -5,6 +5,7 @@ import {
   gcvsSummary,
   bridgeGcvsByGaia,
   classifyGcvsVarType,
+  hasPairComponent,
   gcvsDesignationConIndex,
   isPlanetaryTransitOnly,
   normalizeGcvsName,
@@ -36,9 +37,9 @@ const conIndexOf = (code: string): number =>
   CONSTELLATIONS.findIndex((c) => c.code.toLowerCase() === code);
 
 const GCVS: Map<string, VarStarData> = new Map([
-  ['R And', { periodDays: 409.2, amplitudeMag: 9.4, varType: 1 }],
-  ['S Aql', { periodDays: 146.5, amplitudeMag: 3.6, varType: 1 }],
-  ['T Vul', { periodDays: 4.4, amplitudeMag: 0.5, varType: 1 }],
+  ['R And', { periodDays: 409.2, amplitudeMag: 9.4, varType: 1, pairComponent: false }],
+  ['S Aql', { periodDays: 146.5, amplitudeMag: 3.6, varType: 1, pairComponent: false }],
+  ['T Vul', { periodDays: 4.4, amplitudeMag: 0.5, varType: 1, pairComponent: false }],
 ]);
 
 function gcvsMain(lines: string[]): string {
@@ -56,6 +57,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('bet Cen')).toEqual({
       periodDays: 0.3,
       amplitudeMag: 0.045,
+      pairComponent: false,
       varType: VAR_TYPE_DSCT, // BCEP → low-amplitude p-mode bucket
     });
   });
@@ -68,6 +70,7 @@ describe('gcvs-parse / parseGcvsMain amplitude notation', () => {
     expect(out.get('R Vir')).toEqual({
       periodDays: 145.63,
       amplitudeMag: 6.0,
+      pairComponent: false,
       varType: VAR_TYPE_MIRA, // M → Mira
     });
   });
@@ -452,7 +455,7 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
   });
 
   it('classifies ELL as ellipsoidal, composites and uncertain types included', () => {
-    for (const t of ['ELL', 'ELL:', 'ELL/RS', 'ELL+BCEP', 'DSCTC+ELL']) {
+    for (const t of ['ELL', 'ELL:', 'ELL/RS', 'ELL+BCEP', 'ELL:+DSCTC']) {
       expect(classifyGcvsVarType(t), t).toBe(VAR_TYPE_ELLIPSOIDAL);
     }
   });
@@ -460,6 +463,26 @@ describe('gcvs-parse / classifyGcvsVarType', () => {
   it('classifies an ellipsoidal type with an eclipsing component as eclipsing', () => {
     expect(classifyGcvsVarType('EA+ELL')).toBe(VAR_TYPE_ECLIPSING);
     expect(classifyGcvsVarType('ELL+E:')).toBe(VAR_TYPE_ECLIPSING);
+  });
+
+  it('lets a pulsator listed first decide, and still records the close pair', () => {
+    const shipped: [string, number][] = [
+      ['BCEP+E:', VAR_TYPE_DSCT], ['DSCTC+E:', VAR_TYPE_DSCT], ['DSCTC+E', VAR_TYPE_DSCT],
+      ['SRA+EA', VAR_TYPE_SEMIREGULAR], ['DSCTC+ELL', VAR_TYPE_DSCT], ['BCEP+ELL:', VAR_TYPE_DSCT],
+    ];
+    for (const [t, varType] of shipped) {
+      expect(classifyGcvsVarType(t), t).toBe(varType);
+      expect(hasPairComponent(t), t).toBe(true);
+    }
+  });
+
+  it('lets a close pair listed first decide over a pulsator', () => {
+    expect(classifyGcvsVarType('EA+DSCTC')).toBe(VAR_TYPE_ECLIPSING);
+    expect(classifyGcvsVarType('ELL+BCEP')).toBe(VAR_TYPE_ELLIPSOIDAL);
+  });
+
+  it('finds no close pair in a pulsator, a planet host or a bare rotator', () => {
+    for (const t of ['M', 'DSCTC', 'EP', 'EP+DSCT', 'RS']) expect(hasPairComponent(t), t).toBe(false);
   });
 
   it('classifies EP (eclipsing-by-planet) as OTHER, not eclipsing', () => {
