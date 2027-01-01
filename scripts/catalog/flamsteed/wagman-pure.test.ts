@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { HIP_PHOTOMETRY } from '../photometry/hip-photometry-source';
 import { CON_INDEX } from '../parse/constellations/constellations';
+import { isReadable } from '../../util/sources/source';
 import { flamsteedText } from './flamsteed-text-pure';
 import { correctWagmanStars, flamsteedCatalogue, parseWagmanCorrections, parseWagmanCounts, parseWagmanStars } from './wagman-pure';
 import { WAGMAN_COUNTS, WAGMAN_STARS } from './wagman-source';
@@ -51,7 +52,7 @@ describe('the committed transcription, against the totals the paper states', () 
   });
 
   // Why each of the four is still the right star: /data/flamsteed/README.md#provenance.
-  it('names stars of the magnitude it prints, to 0.6, save four', () => {
+  it.skipIf(!isReadable(HIP_PHOTOMETRY))('names stars of the magnitude it prints, to 0.6, save four', () => {
     const { hdByHip, vmag } = HIP_PHOTOMETRY.read();
     const hipOf = new Map([...hdByHip].map(([hip, hd]) => [hd, hip]));
     const compared = rows.flatMap(({ flamsteed, hds, v }) => {
