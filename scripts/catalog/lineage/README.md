@@ -215,7 +215,9 @@ and a worktree without them is not stale.
 Which baseline a build may diff against — the per-stage header, what it
 records and when the diff refuses — is [Choosing the baseline](baseline/README.md).
 A stage diff is a merge-join of two files sorted by that
-one comparator: keys added, removed and changed.
+one comparator: keys added, removed and changed. A baseline whose records were
+keyed otherwise is read under their new keys, or refused when it cannot be
+([Re-founding](identity/README.md#re-founding)).
 
 Every stage diff writes `build/lineage-diff/<stage>.tsv` — outside
 `build/lineage/`, so a worktree's seed never carries another checkout's
@@ -315,9 +317,10 @@ component's `multiples.tsv` row. Its contract lives beside its module, in
 ## The pairs stage
 
 `build:binaries` writes it too, after system-placement: every WDS pair row
-the binaries stages decide — a duplicate, a blank row left out, each Stage 5
+the binaries stages decide — a duplicate, an entry merged into another of the
+same star, a blank row left out, each Stage 5
 verdict and disagreement, a position-less drop — keyed on the row that founded the pair, and
-an identity row naming each component a Stage 5 rejection removes. Its
+an identity row naming each component such a decision removes. Its
 contract lives beside its module, in
 [Pairs lineage](/scripts/binaries/README.md#pairs-lineage).
 
@@ -400,4 +403,4 @@ contract lives beside its module, in [Overlap lineage](../overlap/README.md#over
 `build:binaries-runtime` writes it, after naming: every `multiples.tsv`
 pair's fate in `binaries.bin`, keyed on the pair's secondary row. Its
 contract lives beside its module, in
-[Runtime-pairs lineage](/scripts/binaries/README.md#runtime-pairs-lineage).
+[Runtime-pairs lineage](/scripts/binaries/runtime/README.md#runtime-pairs-lineage).

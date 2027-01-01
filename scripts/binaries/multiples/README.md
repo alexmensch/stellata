@@ -47,7 +47,8 @@ scripts/binaries/multiples/
 `Stage6Result.rows` is the file's row order: two rows per kept, placed pair in
 Stage 3's pair order, then the standalone rows in the SIMBAD cross-ID file's
 order. A kept pair with neither side placed is not
-a row; the pair itself is in `droppedNoPosition`, which the `pairs` lineage
+a row: the pairs the file carries are `placed`, and that one is in
+`droppedNoPosition`, which the `pairs` lineage
 stage reads ([Pairs lineage](../README.md#pairs-lineage)). `mscMagFills`
 names the pairs whose magnitudes came from the MSC. `massReads` carries every
 row, in file order, with the spectral-type mass `orbitFields` read for it and

@@ -8,7 +8,7 @@ import { PAIRS_CODES } from '../../binaries/pairs-lineage-pure';
 import { SYSTEM_PLACEMENT_CODES } from '../../binaries/placement/placement-lineage-pure';
 import { BINDING_CODES } from '../../binaries/resolve/binding-lineage-pure';
 import { RESOLVE_CODES } from '../../binaries/resolve/resolve-lineage-pure';
-import { RUNTIME_PAIRS_CODES } from '../../binaries/runtime-pairs-lineage-pure';
+import { RUNTIME_PAIRS_CODES } from '../../binaries/runtime/runtime-pairs-lineage-pure';
 import { ALLOCATION_CODES } from '../../sid/allocation-lineage-pure';
 import { SIBLING_ARTIFACTS } from '../../sid/sibling-artifacts-pure';
 import { CLASSIC_ID_CODES } from '../classic-ids/classic-id-lineage-pure';

@@ -25,17 +25,17 @@ const NO_MOTIONS = { own: new Map(), still: [] };
 const row = multiplesRow({ systemId: '22266-1645-AB', comp: 'B' });
 const rowOnOwnSource = multiplesRow({ systemId: '22266-1645-AB', comp: 'B', gaiaSourceId: '2595284016771502080' });
 const promoted = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}): PromotedRow => (
-  { row, via: 'secondary', outcome, anchor: 'spine:7', systemAnchor: 'spine:7', synthKey: 'synth-22266-1645-B', ...anchors }
+  { row, via: 'secondary', outcome, anchor: 'i259:7', systemAnchor: 'i259:7', synthKey: 'synth-22266-1645-B', ...anchors }
 );
-const recordKey = (idx: number): string => `spine:${idx}`;
+const recordKey = (idx: number): string => `i259:${idx}`;
 const own: LitBrightness = { source: 'own', spectMsFromOwnAbsmag: false, ci: 'own', av: 0.12345, adjustment: null };
 const rowsOf = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}) => decisionRows(promotionDecision(promoted(outcome, anchors), recordKey));
 const outcomeRow = (outcome: RowOutcome, anchors: Partial<PromotedRow> = {}) => rowsOf(outcome, anchors)[0];
 
 const OUTCOMES: RowOutcome[] = [
   { kind: 'dropped', reason: 'compound-comp' },
-  { kind: 'dropped', reason: 'parked-record', parked: 'spine:2', viaGaia5p: true, ownedFit: true },
-  { kind: 'dropped', reason: 'parked-record', parked: 'spine:2', viaGaia5p: false, ownedFit: false },
+  { kind: 'dropped', reason: 'parked-record', parked: 'i259:2', viaGaia5p: true, ownedFit: true },
+  { kind: 'dropped', reason: 'parked-record', parked: 'i259:2', viaGaia5p: false, ownedFit: false },
   { kind: 'adopted', idx: 3, via: 'earlier-mint' },
   { kind: 'adopted', idx: 4, via: 'own-hip', desigConFromAnchor: true, recurated: null },
   { kind: 'minted', idx: 5, synthetic: true, place: 'wds-pair', brightness: { source: 'wds_mag', spectMsFromOwnAbsmag: true, ci: 'spectral_derived', av: 0.5, adjustment: null }, constellationSplit: true },
@@ -78,19 +78,19 @@ describe('promotionDecision', () => {
   it('names a mint on its own motion, and what each member with none was lent', () => {
     const refs = [sourceRowRef(TYCHO2, '1-1-1'), sourceRowRef(TYCHO2, '1-1-1')];
     const cited = { motion: makeStar().motion, via: 'tycho2_pm' as const, evidence: refs };
-    expect(ownMotionRows({ originKey: 'spine:7', motion: cited.motion }, cited).map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
-      ['spine:7', 'promotion.motion.own', '{"via":"tycho2_pm"}', ['i259:1-1-1']],
+    expect(ownMotionRows({ originKey: 'i259:7', motion: cited.motion }, cited).map((r) => [r.key, r.code, r.params, r.evidence])).toEqual([
+      ['i259:7', 'promotion.motion.own', '{"via":"tycho2_pm"}', ['i259:1-1-1']],
     ]);
-    expect(ownMotionRows({ originKey: 'spine:7', motion: makeStar().motion }, cited)).toEqual([]);
-    const star = makeStar({ originKey: 'spine:8' });
-    const other = makeStar({ originKey: 'spine:9' });
+    expect(ownMotionRows({ originKey: 'i259:7', motion: makeStar().motion }, cited)).toEqual([]);
+    const star = makeStar({ originKey: 'i259:8' });
+    const other = makeStar({ originKey: 'i259:9' });
     expect([
       stillMemberRow({ kind: 'lent', star, from: other }), stillMemberRow({ kind: 'none-moves', star }),
       stillMemberRow({ kind: 'beyond-tidal-limit', star, nearest: other }),
     ].map((r) => [r.key, r.code, r.evidence])).toEqual([
-      ['spine:8', 'promotion.motion.lent', ['spine:9']],
-      ['spine:8', 'promotion.motion.unlent.none-moves', []],
-      ['spine:8', 'promotion.motion.unlent.beyond-tidal-limit', ['spine:9']],
+      ['i259:8', 'promotion.motion.lent', ['i259:9']],
+      ['i259:8', 'promotion.motion.unlent.none-moves', []],
+      ['i259:8', 'promotion.motion.unlent.beyond-tidal-limit', ['i259:9']],
     ]);
   });
 
@@ -121,7 +121,7 @@ describe('promotionDecision', () => {
     ]);
     expect(adjusted({ ...own, source: 'dmag_imputed', adjustment: { pass: 'anchor-re-split', anchorIdx: 2 } })).toEqual([
       ['promotion.brightness.dmag-imputed', {}],
-      ['promotion.brightness.anchor-re-split', { record: 'spine:2' }],
+      ['promotion.brightness.anchor-re-split', { record: 'i259:2' }],
     ]);
   });
 
@@ -140,7 +140,7 @@ describe('promotionDecision', () => {
 
   it('names an adopted record by its origin key and the re-curation it took', () => {
     const r = outcomeRow({ kind: 'adopted', idx: 4, via: 'own-id', desigConFromAnchor: false, recurated: 'wds_mag' });
-    expect(paramsOf(r)).toEqual({ via: 'secondary', record: 'spine:4', recurated: 'wds_mag' });
+    expect(paramsOf(r)).toEqual({ via: 'secondary', record: 'i259:4', recurated: 'wds_mag' });
   });
 
   it('codes a held record adopted through copied identifiers alone apart', () => {
@@ -161,20 +161,20 @@ describe('promotionDecision', () => {
   it('names the record a merge-effect drop merges into', () => {
     const r = outcomeRow({ kind: 'dropped', reason: 'anchor-is-component', idx: 7 });
     expect(r.code).toBe('promotion.dropped.anchor-is-component');
-    expect(paramsOf(r)).toEqual({ via: 'secondary', record: 'spine:7' });
+    expect(paramsOf(r)).toEqual({ via: 'secondary', record: 'i259:7' });
   });
 
   it('cites the parked record whose refused parallax the row would re-serve', () => {
-    const r = outcomeRow({ kind: 'dropped', reason: 'parked-record', parked: 'spine:2', viaGaia5p: false, ownedFit: false });
-    expect(r.evidence).toEqual(['spine:7', 'spine:2']);
+    const r = outcomeRow({ kind: 'dropped', reason: 'parked-record', parked: 'i259:2', viaGaia5p: false, ownedFit: false });
+    expect(r.evidence).toEqual(['i259:7', 'i259:2']);
   });
 
   it('cites the anchor and a distinct system anchor, never the row itself', () => {
     const cite = (anchors: Partial<PromotedRow>): readonly string[] => outcomeRow({ kind: 'primary-unresolved' }, anchors).evidence;
-    expect(cite({})).toEqual(['spine:7']);
-    expect(cite({ anchor: 'gaia-dr3:9', systemAnchor: 'spine:7' })).toEqual(['gaia-dr3:9', 'spine:7']);
+    expect(cite({})).toEqual(['i259:7']);
+    expect(cite({ anchor: 'gaia-dr3:9', systemAnchor: 'i259:7' })).toEqual(['gaia-dr3:9', 'i259:7']);
     expect(cite({ anchor: null, systemAnchor: null })).toEqual([]);
-    expect(cite({ anchor: 'multiples:22266-1645-AB/B' })).toEqual(['spine:7']);
+    expect(cite({ anchor: 'multiples:22266-1645-AB/B' })).toEqual(['i259:7']);
   });
 });
 
@@ -306,11 +306,11 @@ describe('rewriteRows', () => {
     route: 'class-teff', rSun: 1.2, absmag: 4.56789, teffK: 5800, classIndex: 'stated', clamp: null, refusedTeff: null,
   };
   const whiteDwarf: RadiusResolution = { route: 'white-dwarf', rSun: 0.013, refusedTeff: null };
-  const rows = (rewrite: RecordRewrite) => rewriteRows('spine:3', rewrite, recordKey);
+  const rows = (rewrite: RecordRewrite) => rewriteRows('i259:3', rewrite, recordKey);
 
   it('keys every row on the rewritten record, uncited, its last sizing pass first with that radius\'s route params', () => {
     const [size] = rows({ sizing: { pass: 'blend-split', radius: classTeff }, brightness: [] });
-    expect(size).toMatchObject({ key: 'spine:3', role: 'outcome', code: 'promotion.size.blend-split', evidence: [] });
+    expect(size).toMatchObject({ key: 'i259:3', role: 'outcome', code: 'promotion.size.blend-split', evidence: [] });
     expect(paramsOf(size)).toEqual({ route: 'class-teff', absmag: '4.5679', class_index: 'stated' });
     expect(paramsOf(rows({ sizing: { pass: 'mint', radius: whiteDwarf }, brightness: [] })[0])).toEqual({ route: 'white-dwarf' });
   });
@@ -327,23 +327,23 @@ describe('rewriteRows', () => {
       'promotion.size.anchor-re-split', 'promotion.existing.recurated.wds-mag', 'promotion.existing.anchor-re-split',
     ]);
     expect(paramsOf(out[1])).toEqual({ absmag: '11.3600', av: '0.0123', ci_via: 'own' });
-    expect(paramsOf(out[2])).toEqual({ absmag: '11.4000', record: 'spine:7' });
+    expect(paramsOf(out[2])).toEqual({ absmag: '11.4000', record: 'i259:7' });
     const [, held, dimmed] = rows({
       sizing: { pass: 'anchor-dimmed', radius: classTeff },
       brightness: [
         { pass: 'recurated', source: 'held', absmag: 9, fromPc: 10, toPc: 12.5, avFrom: 0.1, avTo: 0.2 },
-        { pass: 'anchor-dimmed', absmag: 1.2, members: ['spine:9', 'multiples:S-AB/B'] },
+        { pass: 'anchor-dimmed', absmag: 1.2, members: ['i259:9', 'multiples:S-AB/B'] },
       ],
     });
     expect(held.code).toBe('promotion.existing.recurated.held');
     expect(paramsOf(held)).toEqual({ absmag: '9.0000', from_pc: '10', to_pc: '12.5', av_from: '0.1000', av_to: '0.2000' });
     expect(dimmed.code).toBe('promotion.existing.anchor-dimmed');
     expect(paramsOf(dimmed)).toEqual({ absmag: '1.2000' });
-    expect(dimmed.evidence).toEqual(['multiples:S-AB/B', 'spine:9']);
+    expect(dimmed.evidence).toEqual(['i259:9', 'multiples:S-AB/B']);
   });
 
   it('adds the rewrites to the stage\'s lines, each a code the writer accepts', () => {
-    const star = makeStar({ originKey: 'spine:3' });
+    const star = makeStar({ originKey: 'i259:3' });
     const { lineage } = promotionLineage([], enterPhase('promoted', [star]), new Set(), new Map([[star, {
       sizing: { pass: 'recurated', radius: classTeff },
       brightness: [{ pass: 'recurated', source: 'spectral', absmag: 5, av: 0, ci: 'spectral_derived' }],
@@ -366,7 +366,7 @@ describe('PROMOTION_INVARIANTS', () => {
   const anchorIsComponent: RowOutcome = { kind: 'dropped', reason: 'anchor-is-component', idx: 7 };
   const sameasBridge: RowOutcome = { kind: 'adopted', idx: 3, via: 'sameas-bridge', desigConFromAnchor: false, recurated: null };
 
-  const mover = makeStar({ originKey: 'spine:9' });
+  const mover = makeStar({ originKey: 'i259:9' });
   const unlentLines = (keys: readonly string[]) => keys.map((originKey) => (
     stageLineageLine(PROMOTION_CODES, stillMemberRow({ kind: 'beyond-tidal-limit', star: makeStar({ originKey }), nearest: mover }))
   ));
@@ -388,10 +388,10 @@ describe('PROMOTION_INVARIANTS', () => {
       ...linesOf(['multiples:00001+0001-AB/B'], anchorIsComponent), ...linesOf(bridged, sameasBridge),
       ...linesOf(['multiples:00002+0002-AB/B'], { kind: 'minted', idx: 5, synthetic: true, place: 'wds-pair', brightness: anchorCollocated, constellationSplit: false }),
       ...linesOf(['multiples:00003+0003-BC/C'], { kind: 'adopted', idx: 3, via: 'own-id', desigConFromAnchor: false, recurated: null }),
-      ...unlentLines([...unlent, 'spine:4']),
+      ...unlentLines([...unlent, 'i259:4']),
     ];
     expect(violations(lines).map((v) => v.rows.map((r) => r.key))).toEqual([
-      ['multiples:00001+0001-AB/B'], [], ['multiples:00002+0002-AB/B'], ['spine:4'],
+      ['multiples:00001+0001-AB/B'], [], ['multiples:00002+0002-AB/B'], ['i259:4'],
       ['multiples:00003+0003-BC/C'],
     ]);
   });

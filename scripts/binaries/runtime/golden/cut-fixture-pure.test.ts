@@ -2,12 +2,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-import { REPO_ROOT } from '../../util/paths';
-import { readTable } from '../../util/tsv/table-pure';
-import { MULTIPLES_TSV } from '../multiples-tsv';
-import { MULTIPLES_HEADER, multiplesLine } from '../multiples-tsv-fixture';
+import { REPO_ROOT } from '../../../util/paths';
+import { readTable } from '../../../util/tsv/table-pure';
+import { MULTIPLES_TSV } from '../../multiples-tsv';
+import { MULTIPLES_HEADER, multiplesLine } from '../../multiples-tsv-fixture';
 import { FIXTURE_SYSTEMS, cutMultiples, cutRowIndexMap } from './cut-fixture-pure';
-import { wdsRootOf } from '../component-tokens-pure';
+import { wdsRootOf } from '../../component-tokens-pure';
 
 const RECORDS = MULTIPLES_TSV.parse([
   MULTIPLES_HEADER,
@@ -44,8 +44,8 @@ describe('cutRowIndexMap', () => {
 
 describe('committed fixture', () => {
   it('holds exactly the FIXTURE_SYSTEMS', () => {
-    const tsv = readFileSync(resolve(REPO_ROOT, 'scripts/binaries/golden/fixture-multiples.tsv'), 'utf8');
-    const fixture = { file: 'scripts/binaries/golden/fixture-multiples.tsv', columns: ['system_id'] as const, hint: 'Re-cut it.' };
+    const tsv = readFileSync(resolve(REPO_ROOT, 'scripts/binaries/runtime/golden/fixture-multiples.tsv'), 'utf8');
+    const fixture = { file: 'scripts/binaries/runtime/golden/fixture-multiples.tsv', columns: ['system_id'] as const, hint: 'Re-cut it.' };
     const systems = new Set([...readTable(fixture, tsv)].map((r) => wdsRootOf(r.raw('system_id'))));
     expect([...systems].sort()).toEqual([...FIXTURE_SYSTEMS].sort());
   });

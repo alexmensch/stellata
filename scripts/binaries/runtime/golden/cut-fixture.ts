@@ -3,14 +3,14 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { MULTIPLES_TSV } from '../multiples-tsv';
-import { readArtifact } from '../../util/sources/source';
-import { REPO_ROOT } from '../../util/paths';
-import { hashBytes } from '../../util/stamp-hash';
+import { MULTIPLES_TSV } from '../../multiples-tsv';
+import { readArtifact } from '../../../util/sources/source';
+import { REPO_ROOT } from '../../../util/paths';
+import { hashBytes } from '../../../util/stamp-hash';
 import { FIXTURE_SYSTEMS, cutMultiples, cutRowIndexMap } from './cut-fixture-pure';
-import { BUILD_FILES } from '../../../src/catalog-format/pipeline-outputs/build-files';
+import { BUILD_FILES } from '../../../../src/catalog-format/pipeline-outputs/build-files';
 
-const HERE = resolve(REPO_ROOT, 'scripts/binaries/golden');
+const HERE = resolve(REPO_ROOT, 'scripts/binaries/runtime/golden');
 
 const multiples = cutMultiples(
   readArtifact(MULTIPLES_TSV), FIXTURE_SYSTEMS,

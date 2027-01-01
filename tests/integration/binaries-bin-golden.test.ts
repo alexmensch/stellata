@@ -1,4 +1,4 @@
-// binaries.bin golden: the pair resolution and the runtime encoder on a committed fixture, byte for byte. See /scripts/binaries/golden/README.md.
+// binaries.bin golden: the pair resolution and the runtime encoder on a committed fixture, byte for byte. See /scripts/binaries/runtime/golden/README.md.
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -9,8 +9,8 @@ import {
   HEADER_SIZE, RECORD_LAYOUT, RECORD_SIZE,
 } from '../../src/catalog-format/binaries/binaries-format';
 import { MULTIPLES_TSV } from '../../scripts/binaries/multiples-tsv';
-import { encodeRuntimeBinaries, type RuntimeBinaries } from '../../scripts/binaries/runtime-binaries-pure';
-import { RUNTIME_PAIRS_CODES, runtimePairsLineageLines } from '../../scripts/binaries/runtime-pairs-lineage-pure';
+import { encodeRuntimeBinaries, type RuntimeBinaries } from '../../scripts/binaries/runtime/runtime-binaries-pure';
+import { RUNTIME_PAIRS_CODES, runtimePairsLineageLines } from '../../scripts/binaries/runtime/runtime-pairs-lineage-pure';
 import { foldStageLines } from '../../scripts/catalog/lineage/lineage-row-pure';
 import { parseCatalogRowIndexMap } from '../../scripts/catalog/companions/record-index/catalog-row-index-map-pure';
 import {
@@ -21,7 +21,7 @@ import { pairsFromRows } from '../../scripts/binaries/pairs-pure';
 import { REPO_ROOT } from '../../scripts/util/paths';
 import { hashBytes } from '../../scripts/util/stamp-hash';
 
-const HERE = resolve(REPO_ROOT, 'scripts/binaries/golden');
+const HERE = resolve(REPO_ROOT, 'scripts/binaries/runtime/golden');
 const FIXTURE_MULTIPLES = join(HERE, 'fixture-multiples.tsv');
 const FIXTURE_ROW_INDEX_MAP = join(HERE, 'fixture-row-index-map.json');
 const GOLDEN = join(HERE, 'binaries.golden.bin');

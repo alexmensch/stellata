@@ -121,6 +121,7 @@ export async function main(): Promise<void> {
       identityLookup(result.identity, () => readIdentity(stageFile(baselineDir, MEMBERSHIP_LINEAGE.identity!))),
       componentsOfBindingLineage(baselineBindingRows(baselineDir)),
     )],
+    membershipIdentity: () => result.identity,
     budget: MEMBERSHIP_LINEAGE_BUDGET,
     invariants: MEMBERSHIP_INVARIANTS,
     argv: process.argv.slice(2),
