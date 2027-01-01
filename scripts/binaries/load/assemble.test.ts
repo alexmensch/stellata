@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { discovererKey } from '../component-tokens-pure';
+import { componentKey, discovererKey, pairRowKey } from '../component-tokens-pure';
 import { blankPair, orb6Entry, wdsPair } from '../../wds/wds-fixture';
+import { companionEntry, type CuratedCoincidence } from './coincident/coincident-companions-pure';
 import { gaia5pRow, mscOrbit, mscSystem } from './load-fixture';
 import { assembleReferenceCatalogs, stage1Counts, type Stage1Inputs } from './reference-catalogs';
+import type { SimbadWdsXid } from './simbad-pure';
 import { stage1Report } from './stage1-report-pure';
 import { printedHipTable } from '../../catalog/photometry/photometry-fixture';
 
@@ -62,6 +64,35 @@ describe('assembleReferenceCatalogs', () => {
     expect(c.blankRescue.map((d) => d.outcome)).toEqual(['rescued', 'donor']);
     expect(c.wdsDedup.map((d) => d.outcome)).toEqual(['dropped', 'kept', 'kept', 'kept']);
     expect(c.orb6Overrides).toEqual(['unchanged', 'applied']);
+  });
+
+  describe('with two entries curated as one star', () => {
+    const W = '40000+0000';
+    const pair = (components: string, magSec: number) => wdsPair({ wdsId: W, components, magSec });
+    const xid: SimbadWdsXid = { wdsId: W, component: 'C', simbadOid: 7, simbadMainId: 'X', gaiaSourceId: '5', hip: null };
+    const verdict: CuratedCoincidence = { wdsId: W, first: companionEntry('AB')!, second: companionEntry('AC')!, verdict: 'one-star', magnitudesFrom: 'second' };
+    const over: Partial<Stage1Inputs> = {
+      wdsSumm: [pair('AB', 10), pair('AC', 12)], coincidentCompanions: [verdict],
+      simbadWdsXids: new Map([[componentKey(W, 'C'), xid]]), simbadSptypeByOid: new Map([[7, 'M2']]),
+    };
+
+    it('ships the merged pair alone, SIMBAD\'s object and type under the letter it keeps', () => {
+      const merged = assembleReferenceCatalogs(inputs(over));
+      expect(merged.pairs.filter((p) => p.wdsId === W).map((p) => [p.components, p.magSec])).toEqual([['AB', 12]]);
+      expect([...merged.simbadWdsXids]).toEqual([[componentKey(W, 'B'), { ...xid, component: 'B' }]]);
+      expect([...merged.indices.simbadWdsSpectra]).toEqual([[componentKey(W, 'B'), 'M2']]);
+    });
+
+    it.each([
+      ['an ORB6 orbit', { orb6: { entries: [orb6Entry({ wdsId: W, components: 'AC' })], grades: ['graded'] } }],
+      ['an MSC pair', { msc: { systems: [mscSystem({ wdsId: W, sec: 'C' })], orbits: [], components: [] } }],
+      ['an MSC orbit', { msc: { systems: [], orbits: [mscOrbit({ wdsId: W, syst: 'A,C' })], components: [] } }],
+      ['an MSC component', { msc: { systems: [], orbits: [], components: [{ wdsId: W, comp: 'C', spt: '', vmag: null }] } }],
+      ['a curated spectral type', { componentSptypeOverrides: new Map([[componentKey(W, 'C'), 'M2']]) }],
+      ['a curated optical rejection', { opticalPairRejections: new Map([[pairRowKey(W, 'AC'), 'why']]) }],
+    ] satisfies readonly (readonly [string, Partial<Stage1Inputs>])[])('refuses to lose %s filed under the dropped letter', (_, filed) => {
+      expect(() => assembleReferenceCatalogs(inputs({ ...over, ...filed }))).toThrow('C is also named by');
+    });
   });
 
   it('drops excluded astrometry before the magnitude gate weighs the HIP cross-walk', () => {
