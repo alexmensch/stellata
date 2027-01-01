@@ -85,17 +85,17 @@ describe('parseWgsnFaintsCsv', () => {
 });
 
 describe('NEC.csv corrections', () => {
-  const ROW = '6539,,HIP 85397,261.7,-12.5,6.2,6.1,F7V,6496,157968,47 Oph,Serpens,147.6,0.5,,';
+  const ROW = '4468,,HIP 100893A,174.1456078,-33.57005998,5.89,,~,4469,100893A,* 22 Crt A,Crater,,,,';
   const parsed = (csvRow: string) => parseNecCsv([NEC_HEADER, csvRow].join('\n'), NEC, {
-    sets: parseNecCorrections('nec\tcolumn\tprinted\tvalue\tevidence\n6539\tBayer/other\t47 Oph\t\tx\n', CORRECTIONS), file: CORRECTIONS.file,
+    sets: parseNecCorrections('nec\tcolumn\tprinted\tvalue\tevidence\n4468\tHIP\tHIP 100893A\tHIP 56620A\tx\n', CORRECTIONS), file: CORRECTIONS.file,
   });
 
-  it('empties the cell it refutes', () => {
-    expect(parsed(ROW)[0].bayerOther).toBeNull();
+  it('sets the cell it refutes before the parse reads it', () => {
+    expect(parsed(ROW)[0]).toMatchObject({ hip: 56620, hipComponent: 'A', hd: 100893 });
   });
 
   it('fails once the file states something else there', () => {
-    expect(() => parsed(ROW.replace('47 Oph', '48 Oph'))).toThrow(/corrects Bayer\/other "47 Oph", but the .* states "48 Oph"/);
+    expect(() => parsed(ROW.replace('HIP 100893A', 'HIP 1A'))).toThrow(/corrects HIP "HIP 100893A", but the .* states "HIP 1A"/);
   });
 });
 
