@@ -2383,6 +2383,28 @@ A&A 534, A22 (2011) · [doi:10.1051/0004-6361/201117274](https://doi.org/10.1051
 | periodic-term form and ecliptic-pole vector construction | C cos(2πT/P) + S sin(2πT/P); (P, −Q cos ε0 − W sin ε0, −Q sin ε0 + W cos ε0) | verified | p. 4, Sect. 4.1; p. 14 | “VEC(2) = - Q*C - Z*S” |
 | matches IAU 2006 at J2000; within 100 µas in the 20th–21st centuries; a few arcseconds over the historical period |  | verified | p. 4, Sect. 4.1; p. 11, Sect. 6.4; p. 1, Abstract | “changes in the 20th and 21st centuries that are rather less than 100 μas” |
 
+<a id="wagman1987"></a>
+### Wagman 1987 — Flamsteed's Missing Stars
+
+J. Hist. Astron. 18, 209-223 (1987) · [doi:10.1177/002182868701800305](https://doi.org/10.1177/002182868701800305) · [1987JHA....18..209W](https://ui.adsabs.harvard.edu/abs/1987JHA....18..209W)
+
+- **Copy:** `ADS scan of published article` — image-only scan: no text layer, rows read from the page images; PDF page n is printed page 208 + n
+- **Note:** The tables on pp. 212-223 are printed sideways
+
+| Claim | Value | Status | Page | Passage |
+|---|---|---|---|---|
+| stars in Flamsteed's 1725 catalogue | 2,935 | verified | p. 209 | “In all, the first Astronomer Royal, in his “Catalogus Britannicus” of 1725, catalogued a total of 2935 stars visible from the Royal Observatory at Greenwich.” |
+| duplicates, unlocatable stars and Uranus among them | 22, 83 and 1 | verified | p. 209 | “Flamsteed's catalogue includes 22 duplicate stars; 83 stars that, for one reason or another—mathematical error, clock error, reduction error, etc.—cannot be located; and one observation of the planet Uranus” |
+| why numbers went missing after 1930 |  | verified | p. 209 | “some stars shifted from one constellation to another, and consequently their Flamsteed numbers have been dropped in order to avoid confusion” |
+| the list with the Bright Star Catalogue's covers every star |  | verified | p. 210 | “provides a complete accounting for all of Flamsteed's 2935 stars that originally appeared in his catalogue of 1725.” |
+| count per constellation |  | verified | p. 209 | “Next to each constellation's name is the total number of stars that Flamsteed originally assigned to the constellation.” |
+| 47 Oph | HR 6496 | verified | p. 219 | “In Serpens, HR 6496, BF 2387, BAC 5888. Sky atlas erroneously assigns 47 Oph to HR 6493.” |
+| 38 Oph | HD 156252, same as 31 Sco | verified | p. 219 | “Same as 31 Sco, in Ophiuchus, HD 156252, 7.1V, BF 2366 and Table A, p. 645, BAC 5822. Sky atlas erroneously assigns 38 Oph to the variable U Oph, HR 6414. The 1st BS made the same mistake, which was repeated in later editions.” |
+| 18 UMi | HD 141652 | verified | p. 223 | “HD 141652, 7.3V, Sky atlas, BF 2220, BAC 5274.” |
+| 1 Sgr and 11 Sgr | HR 6801 and HD 165921 | verified | p. 221 | “In sum, 1 Sgr is HR 6801 as correctly noted by Pickering; 11 Sgr is HD 165921” |
+| 9 Lyn | HD 43618, V 6.5 | verified | p. 218 | “HD 43618, 6.5V, Sky atlas, GC 8549.” |
+| 20 Lyn | HD 57066, V 6.86 | verified | p. 219 | “HD 57066, 6.86V, Sky atlas, BS Suppl.” |
+
 <a id="wainscoat1992"></a>
 ### Wainscoat 1992 — A model of the 8-25 micron point source infrared sky
 
