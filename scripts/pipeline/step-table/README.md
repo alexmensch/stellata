@@ -76,20 +76,20 @@ output nor a file git ignores (scratch).
 ## A pull's inputs are declared
 
 An input a pull does not need stales it on an edit that moves nothing it asks,
-and a re-pull waits on an archive that may be down. So each
-pull's entry states as `inputs` every data file its record may hold, and
-`steps.test.ts` holds each pull to it, with no run and no network call. On a gained input, one of:
+and a re-pull waits on an archive that may be down. So each pull's entry states
+as `inputs` every data file its record may hold, and `steps.test.ts` holds
+each pull to it, with no network call. On a gained input, one of:
 
 - cut the import, or the source member, that brings the file in;
 - name it in `requestFrom`, if it only works out what to ask;
 - add it to the entry's `inputs`, if an edit to it should re-run the pull.
 
 A TypeScript pull's set is what `record.ts` would record now
-(`derivedInputs`, `../record-step.ts`), so the change that adds the import
-fails. A Python pull's reads are known only from a run, so its set is its
-committed record's, listings and probes included, and the re-run that first
-records the file fails. The check needs each pull's `--describe`, so it is
-skipped while the manifest is an unsmudged LFS pointer.
+(`derivedInputs`, `../record-step.ts`). A Python pull's reads are known only
+from a run, so the check rehearses it: the pull's own code under the recorder,
+its download stubbed (`/scripts/dust/rehearse_pull.py`). Either way the change
+that adds the input fails, before any re-pull. The check needs each pull's
+`--describe`, so it is skipped while the manifest is an unsmudged LFS pointer.
 
 ## Load-time rules
 

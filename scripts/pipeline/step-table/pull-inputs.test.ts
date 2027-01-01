@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { REPO_ROOT } from '../../util/paths';
@@ -71,11 +71,30 @@ describe('pullInputProblems', () => {
       .toEqual([`${NAME} no longer takes gone.tsv as an input: drop it from the pull's declared inputs`]);
   });
 
-  it('reads a Python pull\'s inputs, listings and probes from its record', async () => {
-    const step: PullStep = { name: NAME, kind: 'pull', inputs: ['request.tsv'], language: 'python', entry: 'pull.py', outputs: ['pull.tsv'] };
-    write(relative(root, pipelineTree(root).manualStamp(NAME)), JSON.stringify({
-      inputs: { 'request.tsv': 'h' }, outputs: {}, query: 'q', recorded: { listings: { chunks: 'h' }, probes: { 'flag.txt': true } },
-    }));
-    expect(await problems(step)).toEqual([...gained('chunks'), ...gained('flag.txt')]);
+  function plantPythonPull(body: string): PullStep {
+    write('request.tsv', 'r1\n');
+    write('pull.py', `
+from pathlib import Path
+import edenhofer2024
+Path(${JSON.stringify(at('request.tsv'))}).read_text()
+${body}`);
+    return { name: NAME, kind: 'pull', inputs: ['request.tsv'], language: 'python', entry: at('pull.py'), outputs: ['pull.tsv'] };
+  }
+
+  it('names the pull and a file, a listing and a probe its Python code gained, found with nothing downloaded', async () => {
+    write('versions.json', '{}');
+    write('chunks/a.bin', 'a');
+    const step = plantPythonPull(`
+import os
+from scripts.util.build_stamp import probe
+Path(${JSON.stringify(at('versions.json'))}).read_text()
+os.listdir(${JSON.stringify(at('chunks'))})
+probe(Path(${JSON.stringify(at('flag.txt'))}))
+edenhofer2024.main("main")`);
+    expect(await problems(step)).toEqual([...gained('versions.json'), ...gained('chunks'), ...gained('flag.txt')]);
+  });
+
+  it('fails a Python pull whose rehearsal never reaches the download', async () => {
+    await expect(problems(plantPythonPull(''))).rejects.toThrow(`${NAME}, rehearsed: exited 1`);
   });
 });

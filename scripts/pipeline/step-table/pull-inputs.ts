@@ -1,8 +1,14 @@
 // Checks the data inputs a pull declares against what its record would hold. See README.md#a-pulls-inputs-are-declared.
 
-import { readManualRecord, type Description } from '../freshness';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+import { REPO_ROOT } from '../../util/paths';
+import type { Description } from '../freshness';
 import type { PipelineTree } from '../pipeline-tree';
-import { derivedInputs, type RecordOptions } from '../record-step';
+import { runRecorded } from '../processes';
+import { derivedInputs, pythonReads, type RecordOptions } from '../record-step';
 import type { OutputClaims, PullStep } from './step-table-pure';
 
 export interface PullToCheck {
@@ -11,12 +17,25 @@ export interface PullToCheck {
   readonly described: Description;
 }
 
-async function inputsOf({ step, outputs, described }: PullToCheck, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree): Promise<string[]> {
-  if (step.language === 'ts') return (await derivedInputs({ step, outputs }, described, deriveInputs, tree)).map(tree.rel);
-  const read = readManualRecord(step, tree.manualStamp(step.name));
-  if (read.kind !== 'read') throw new Error(`${step.name} has no readable record`);
-  const { stamp, recorded } = read.record;
-  return [...Object.keys(stamp.inputs), ...Object.keys(recorded?.listings ?? {}), ...Object.keys(recorded?.probes ?? {})];
+/** A Python pull's run with its download stubbed. See /scripts/dust/README.md#the-edenhofer-2024-pulls. */
+const REHEARSAL = resolve(REPO_ROOT, 'scripts/dust/rehearse_pull.py');
+
+async function rehearsedInputs({ step, outputs, described }: PullToCheck, tree: PipelineTree): Promise<string[]> {
+  const scratch = mkdtempSync(join(tmpdir(), 'rehearsal-'));
+  try {
+    const rehearsed = { ...tree, record: () => join(scratch, 'run.json') };
+    const run = await runRecorded(rehearsed, step.name, REHEARSAL, [tree.abs(step.entry)], process.env);
+    const reads = pythonReads({ step, outputs }, described, run, tree);
+    if (typeof reads === 'string') throw new Error(`${step.name}, rehearsed: ${reads}`);
+    return [reads.inputs, reads.recorded?.listings ?? {}, reads.recorded?.probes ?? {}].flatMap(Object.keys);
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+async function inputsOf(pull: PullToCheck, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree): Promise<string[]> {
+  if (pull.step.language === 'python') return rehearsedInputs(pull, tree);
+  return (await derivedInputs(pull, pull.described, deriveInputs, tree)).map(tree.rel);
 }
 
 export async function pullInputProblems(pull: PullToCheck, deriveInputs: RecordOptions['deriveInputs'], tree: PipelineTree): Promise<string[]> {
