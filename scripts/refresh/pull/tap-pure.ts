@@ -134,8 +134,8 @@ const replyText = (reply: HttpReply): string => new TextDecoder().decode(reply.b
 export type Transport = (url: string, form: URLSearchParams | undefined, timeoutMs: number) => Promise<HttpReply>;
 
 export const QUERY_TIMEOUT_MS = 300_000;
-/** `/capabilities` runs no query, so a mirror silent this long is passed over: README.md#the-tap-backend. */
-export const CAPABILITIES_TIMEOUT_MS = 60_000;
+/** A mirror's first request of a run asks for its `/capabilities` or one row, so a mirror silent this long is passed over: README.md#the-tap-backend. */
+export const PROBE_TIMEOUT_MS = 60_000;
 
 export interface TapResult {
   readonly columns: readonly string[];
@@ -336,15 +336,29 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   const delaysOf = (mirror: TapMirror, err: unknown): readonly number[] =>
     mirror.retryDelaysMs ?? (err instanceof TapQueueFull ? archive.queueFullDelaysMs : undefined) ?? archive.retryDelaysMs;
 
-  const capOf = (mirror: TapMirror): Promise<number | null> => {
-    if (mirror.protocol === 'asu') return Promise.resolve(null);
+  const tsvText = async (mirror: TapMirror, query: AsuQuery, limit: number, timeoutMs: number): Promise<string> => {
+    const reply = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit), undefined, timeoutMs);
+    if (!answers(reply, 'text')) throw replyError(reply, mirror.name);
+    return replyText(reply);
+  };
+
+  /** A mirror's first request of a run, short and not retried on a timeout, so a silent mirror is passed over: its hard row limit. */
+  const probe = async (mirror: TapMirror, { asu }: ArchiveQuery): Promise<number | null> => {
+    if (mirror.protocol === 'tap') {
+      const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, PROBE_TIMEOUT_MS);
+      if (reply.status !== 200) throw transientError(reply, `${mirror.name} /capabilities`);
+      return hardRowLimit(replyText(reply));
+    }
+    if (asu !== undefined) readAsuTsv(await tsvText(mirror, asu, 0, PROBE_TIMEOUT_MS), Infinity, mirror.name);
+    return null;
+  };
+
+  const capOf = (mirror: TapMirror, query: ArchiveQuery): Promise<number | null> => {
     let cap = caps.get(mirror.name);
     if (cap === undefined) {
-      cap = withRetry(() => whenAllowed(mirror, async () => {
-        const reply = await deps.transport(`${mirror.url}/capabilities`, undefined, CAPABILITIES_TIMEOUT_MS);
-        if (reply.status !== 200) throw transientError(reply, `${mirror.name} /capabilities`);
-        return hardRowLimit(replyText(reply));
-      }), (err) => delaysOf(mirror, err), deps, (err) => fatal(err) || timedOut(err));
+      cap = withRetry(
+        () => whenAllowed(mirror, () => probe(mirror, query)), (err) => delaysOf(mirror, err), deps, (err) => fatal(err) || timedOut(err),
+      );
       cap.catch(() => caps.delete(mirror.name));
       caps.set(mirror.name, cap);
     }
@@ -368,9 +382,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
   };
 
   const askAsu = async (mirror: TapMirror, { adql, stored = [] }: ArchiveQuery, query: AsuQuery, limit: number): Promise<TapAnswer> => {
-    const tsv = await deps.transport(asuUrl(mirror, 'asu-tsv', query, limit), undefined, QUERY_TIMEOUT_MS);
-    if (!answers(tsv, 'text')) throw replyError(tsv, mirror.name);
-    const text = readAsuTsv(replyText(tsv), limit, mirror.name);
+    const text = readAsuTsv(await tsvText(mirror, query, limit, QUERY_TIMEOUT_MS), limit, mirror.name);
     const fits = await deps.transport(asuUrl(mirror, 'asu-binfits', query, limit), undefined, QUERY_TIMEOUT_MS);
     if (!answers(fits, 'fits')) throw replyError(fits, mirror.name);
     const storedFits = query.columns.filter((c) => stored.includes(c.name)).map((c) => asuFitsName(c.archive));
@@ -396,7 +408,7 @@ export function tapClient(archive: TapArchive, deps: TapClientDeps): TapClient {
       let lastTransient: unknown = null;
       for (const mirror of [...order]) {
         try {
-          const cap = await capOf(mirror);
+          const cap = await capOf(mirror, query);
           if (cap !== null && cap < limit + 1) {
             tooSmall.push(`${mirror.name} (${cap})`);
             continue;

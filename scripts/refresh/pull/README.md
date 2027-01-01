@@ -263,19 +263,19 @@ transient, and so is a TSV with no blank line after its rows, which every whole
 reply ends in: a cut inside the last row would otherwise read as that row's
 blanks. A TSV that describes no column is cut short too, not an answer of no
 rows: IDIA under load sends `200` with an empty body, and China-VO one that
-stops in its preamble (2027-01-01). The FITS is asked for only once the TSV has read whole, so a mirror
-whose database is down costs one request a try. Each reply's leading columns must
-be the asked ones in order, else it is refused: ASU silently drops a column
-it does not know. Its FITS spells a name's parentheses as underscores
-(`RA(ICRS)` answers as `RA_ICRS_`; `B-V` keeps its hyphen), and
-`asuFitsName` matches that. It appends link columns of its own (`recno`,
-Hipparcos' `Sn`), which are cut. A FITS file with no table is no rows. An
-ASU mirror has no `/capabilities` and no hard row limit. A TSV's `#…Error`
-comment line is transient when it names an unreachable database (the
-messages measured: "not currently reachable", "Postgres connect error"),
-and refused as a query fault otherwise. Only a whole-table scope carries an ASU
-form, and a pull whose archive has an ASU mirror refuses, before any query,
-a phase without one; the form is part of its describe.
+stops in its preamble (2027-01-01). The FITS is asked for only once the TSV has
+read whole, so a mirror whose database is down costs one request a try. Each
+reply's leading columns must be the asked ones in order, else it is refused:
+ASU silently drops a column it does not know. Its FITS spells a name's
+parentheses as underscores (`RA(ICRS)` answers as `RA_ICRS_`; `B-V` keeps its
+hyphen), and `asuFitsName` matches that. It appends link columns of its own
+(`recno`, Hipparcos' `Sn`), which are cut. A FITS file with no table is no
+rows. An ASU mirror has no `/capabilities` and no hard row limit. A TSV's
+`#…Error` comment line is transient when it names an unreachable database (the
+messages measured: "not currently reachable", "Postgres connect error"), and
+refused as a query fault otherwise. Only a whole-table scope carries an ASU
+form, and a pull whose archive has an ASU mirror refuses, before any query, a
+phase without one; the form is part of its describe.
 
 **Overflow is refused by row count, never by a status flag.** A CSV reply
 carries no `QUERY_STATUS`: truncated at MAXREC it is HTTP 200 with exactly
@@ -291,16 +291,18 @@ truncates at its own hard output limit whatever MAXREC asks. The client reads
 each mirror's hard limit from its `/capabilities` once per run
 (`hardRowLimit`; none declared means none) and sends a query only to mirrors
 that can hold `n + 1`. When none can, the query is refused as one to batch.
-A `/capabilities` reply other than 200 is about the mirror, never the query,
-so it is transient on any status, a full queue waited out as a query's is, and
-the next mirror is tried. The request runs no query, so it has its own 60 s
-timeout (`CAPABILITIES_TIMEOUT_MS`; a query has 300 s) and a timeout is not
-retried: a mirror that accepts the connection and never answers costs 60 s, not
-four query timeouts. Harvard has taken 34 s to answer a one-row query
-(2026-12-25), so the timeout stays well above that.
-Measured 2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000.
-CfA's ASU states none and returned a 155,282-row Tycho-2 band whole
-(2026-11-15).
+
+**A mirror's first request of a run is a short one**, so a silent mirror is
+found before a query is spent on it: `/capabilities` on a TAP mirror, and on an
+ASU mirror, which has none, one row of the query's own table. It has its own 60
+s timeout (`PROBE_TIMEOUT_MS`; a query has 300 s) and a timeout is not retried:
+a mirror that accepts the connection and never answers costs 60 s, not four
+query timeouts. Harvard has taken 34 s to answer a one-row query (2026-12-25),
+so the timeout stays well above that. A `/capabilities` reply other than 200 is
+about the mirror, never the query, so it is transient on any status, a full
+queue waited out as a query's is, and the next mirror is tried. Measured
+2026-11-05: ESA 50,000, ARI 10,000,000, SIMBAD-Harvard 2,000,000. CfA's ASU
+states none and returned a 155,282-row Tycho-2 band whole (2026-11-15).
 
 **The archive's own error message is what classifies a failure.** A failed
 query's reply is a VOTable whatever FORMAT asked for, its `QUERY_STATUS` INFO

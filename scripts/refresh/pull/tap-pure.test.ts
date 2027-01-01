@@ -4,7 +4,7 @@ import { fitsBytes } from './fits/fits-fixture';
 import { QUIET_DEPS } from './recorded-reply';
 import { askedWait, LONGEST_ASKED_WAIT_MS, TapOverflow, TapQueueFull, TapRefused, TapTransient } from './retry/retry-pure';
 import {
-  CAPABILITIES_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
+  PROBE_TIMEOUT_MS, GAIA, QUERY_TIMEOUT_MS, SIMBAD, VIZIER, csvText, readAsuTsv, hardRowLimit, mirrorAdql, mirrorForms, queryStatus, readCsv, tapClient, textReply,
   type AsuQuery, type HttpReply, type TapArchive, type Transport,
 } from './tap-pure';
 
@@ -439,11 +439,29 @@ describe('tapClient', () => {
     });
     await client(SIMBAD).query({ adql: 'Q' }, 10);
     expect(calls.map((c) => [new URL(c.url).host, c.timeoutMs])).toEqual([
-      ['simbad.cds.unistra.fr', CAPABILITIES_TIMEOUT_MS],
-      ['simbad.cfa.harvard.edu', CAPABILITIES_TIMEOUT_MS],
+      ['simbad.cds.unistra.fr', PROBE_TIMEOUT_MS],
+      ['simbad.cfa.harvard.edu', PROBE_TIMEOUT_MS],
       ['simbad.cfa.harvard.edu', QUERY_TIMEOUT_MS],
     ]);
     expect(reported).toEqual(['SIMBAD-Harvard']);
+  });
+
+  it('asks an ASU mirror silent on its first row once, on the short timeout, before the next one', async () => {
+    const asu = { source: 't', columns: [{ archive: 'ID', name: 'id' }], constraints: {} };
+    const { client, calls, reported } = fake(({ url }) => {
+      if (!url.includes('china-vo')) return Object.assign(new Error('timed out'), { name: 'TimeoutError' });
+      return url.includes('/asu-tsv') ? textReply(200, 'text/tab-separated-values', 'ID\n \n--\n 1\n\n') : fits(fitsBytes([{ name: 'ID', form: 'J' }], [[1]]));
+    });
+    await client(VIZIER).query({ adql: 'Q', asu }, 5);
+    expect(calls.map((c) => [new URL(c.url).host, new URL(c.url).searchParams.get('-out.max'), c.timeoutMs])).toEqual([
+      ['tapvizier.u-strasbg.fr', null, PROBE_TIMEOUT_MS],
+      ['vizier.cfa.harvard.edu', '1', PROBE_TIMEOUT_MS],
+      ['vizier.idia.ac.za', '1', PROBE_TIMEOUT_MS],
+      ['vizier.china-vo.org', '1', PROBE_TIMEOUT_MS],
+      ['vizier.china-vo.org', '6', QUERY_TIMEOUT_MS],
+      ['vizier.china-vo.org', '6', QUERY_TIMEOUT_MS],
+    ]);
+    expect(reported).toEqual(['China-VO']);
   });
 
   it('a query fault fails at once, with the archive\'s own message, on either status', async () => {
@@ -502,8 +520,8 @@ describe('tapClient', () => {
       const { client, calls, reported } = fake(asu(ROWS));
       const answer = await client(ARCHIVE).query(QUERY, 5);
       const asked = calls.map((c) => new URL(c.url)).filter((u) => u.host === 'asu.example');
-      expect(asked.map((u) => u.pathname)).toEqual(['/viz-bin/asu-tsv', '/viz-bin/asu-binfits']);
-      expect([...asked[1].searchParams]).toEqual([['-source', 'IV/27A/catalog'], ['-out', 'HD,Fl,RA(ICRS)'], ['HD', '1..800'], ['-out.max', '6']]);
+      expect(asked.map((u) => u.pathname)).toEqual(['/viz-bin/asu-tsv', '/viz-bin/asu-tsv', '/viz-bin/asu-binfits']);
+      expect([...asked[2].searchParams]).toEqual([['-source', 'IV/27A/catalog'], ['-out', 'HD,Fl,RA(ICRS)'], ['HD', '1..800'], ['-out.max', '6']]);
       expect(answer.result).toEqual({ columns: ['hd', 'flamsteed', 'ra'], rows: [['493', null, '1.50000000'], ['3', '33', '104.55089542']] });
       expect(reported).toEqual(['ASU']);
     });
@@ -557,9 +575,9 @@ describe('tapClient', () => {
       let replies = 0;
       const whole = tsvText(ROWS);
       const cut = whole.slice(0, whole.lastIndexOf('\t'));
-      const { client } = fake(asu(ROWS, { tsv: () => textReply(200, 'text/tab-separated-values', replies++ === 0 ? cut : whole) }));
+      const { client } = fake(asu(ROWS, { tsv: () => textReply(200, 'text/tab-separated-values', replies++ === 1 ? cut : whole) }));
       expect((await client(ARCHIVE).query(QUERY, 5)).result.rows[1]).toEqual(['3', '33', '104.55089542']);
-      expect(replies).toBe(2);
+      expect(replies).toBe(3);
     });
 
     it('reads a TSV that ends before its column lines as cut short, not as no rows', () => {
