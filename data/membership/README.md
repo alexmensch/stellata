@@ -3,7 +3,8 @@
 Pipeline-derived, like `../binaries/multiples.tsv`: written by
 `pnpm run build:membership` (`scripts/catalog/membership/`; `parked-ledger.tsv`
 and `simbad_sourced_distances.tsv` by `build:catalog`), regenerated and diffed in CI, never hand-edited — except
-the six files marked hand-curated below, which the build reads as input. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
+the files marked hand-curated below, which the build reads as input, and the two
+`release-manifest*` files, which `pnpm run advance:release-baseline` writes. Contract: [§ 3.1](/docs/catalog-driver.md#31-retiring-the-spine--the-membership-rule-measured-against-the-primaries).
 
 ```
 membership-manifest.tsv  LFS. One row per admitted record: final
@@ -89,9 +90,10 @@ release-manifest.tsv     LFS. The baseline: a byte copy of
                          (/scripts/catalog/membership/release-baseline/README.md#the-baseline).
 release-manifest-head.json
                          Regular git. Which release that is, and its sha256.
-release-changes.tsv      Regular git. Pipeline-derived. Every record added,
-                         dropped or holding a cell otherwise since that
-                         release, `origin_key` apart, with both values
+release-changes.tsv      Regular git. Pipeline-derived. Every difference
+                         from that release but a changed `origin_key`:
+                         records, cells, columns, and designations gone or
+                         moved
                          (/scripts/catalog/membership/release-baseline/README.md#the-two-lists).
 release-rekeys.tsv       LFS. Pipeline-derived. Every record whose
                          `origin_key` changed since that release, old and new.
@@ -140,9 +142,9 @@ review, Flamsteed refusals, pair review, V/70A listing — and
 ([Membership lineage](/scripts/catalog/membership/README.md#membership-lineage)):
 no code writes their rows except by generating them from it.
 
-`data/membership/*.tsv` is a blanket LFS rule, so the small files carry their
-own `!filter` lines in `.gitattributes` — a review queue on LFS shows a
-reviewer an oid instead of the rows. Any further small file here needs one too.
+The LFS files here are named one by one in `.gitattributes`, and any other is
+regular git: a review queue on LFS shows a reviewer an oid instead of the rows.
+A new large file needs a line of its own.
 
 ## Inputs
 

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { emitArtifacts } from '../../../util/emit-artifacts';
 import { lfsOidOf, lfsPointerOid } from '../../../util/input-hashes-at';
 import { REPO_ROOT } from '../../../util/paths';
-import { headText } from './release-head-pure';
+import { headText, RELIST_COMMAND } from './release-head-pure';
 import { RELEASE_MANIFEST_OUTPUTS } from './release-manifest-outputs';
 import { newestReleaseManifest } from './release-manifests';
 
@@ -18,5 +18,5 @@ export function main(): void {
     outputs: RELEASE_MANIFEST_OUTPUTS,
     files: { manifest: manifest.toString('utf8'), head: headText({ release, sha256 }) },
   });
-  console.log(`baseline: release ${release}'s manifest (${sha256}). Next: pnpm run build:membership --update-snapshots`);
+  console.log(`baseline: release ${release}'s manifest (${sha256}). Next: ${RELIST_COMMAND}`);
 }

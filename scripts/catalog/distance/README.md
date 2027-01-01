@@ -181,7 +181,7 @@ cascade passes over is a refusal on the result: `pm_disagrees_with_hip2` on a
 |---|---|
 | `gaia_5p` / `gaia_2p` / `gaia_nss_systemic` | J2016.0 — a zero-Δt no-op |
 | `hip2_*` | J1991.25 |
-| `tycho2` | J2000 — **measured**: over the 1,145 mean-solution rows with a Gaia-grade SIMBAD place above 100 mas/yr, propagating from J2000 lands a median 0.061″ from it against 1.817″ propagating from `ep_ra`/`ep_de`, whose 1967.77–1991.74 spread is the size of the error that buys |
+| `tycho2` | J2000, not `ep_ra`/`ep_de` — **measured**: [Which position to propagate from](/data/tycho2/README.md#which-position-to-propagate-from) |
 | `tycho2`, `pflag='X'` rows | the observed cell's own, RA and Dec apart (J1991.25 on the supplement) — no mean solution exists, so it is the only position the row has. Their PM comes from `pm-rescue/` instead, and advances this position like any other. Their code is `placement.direction.tycho2.observed`. |
 | `cns5` | the row's own `pos_epoch` (2016.0 on 5,244 rows, 2000.0 on 406, 1991.25 on 138, 2015.5 on 36, 2016.55 on 3) |
 | `simbad` | J2000.0 — **measured, not assumed**: over the 673 catalogue rows carrying both a SIMBAD position and a Gaia PM above 500 mas/yr, SIMBAD's position matches the Gaia one back-propagated to J2000 to a median 0.000″, and not one row is closer to J2016 |

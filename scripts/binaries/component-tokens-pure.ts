@@ -46,9 +46,10 @@ export function rowSyntheticId(
   return pairSyntheticIds(synthWdsRoot(row.systemId, row.comp), pairPrimaryComp, row.comp)[1];
 }
 
-/** Re-anchor WDS prefix truncation on a secondary's comp: Stage 6 writes
- *  `"2"` for the secondary of `"Aa1,2"`, whose canonical form is `"Aa2"`.
- *  Every synthetic id and display letter keys on the canonical form. */
+/** Re-anchor WDS prefix truncation on a secondary's comp: WDS drops what the
+ *  two sides share, so Stage 6 writes `"2"` for the Aa2 of `"Aa1,2"` and
+ *  `"b1"` for the Ab1 of `"Aa,b1"`. Every synthetic id and display letter
+ *  keys on the canonical form. */
 export function canonicalCompLetter(
   primaryComp: string,
   secondaryComp: string,
@@ -58,6 +59,7 @@ export function canonicalCompLetter(
   if (sec && /^\d+$/.test(sec) && pri.length >= 2 && /\d$/.test(pri)) {
     return pri.slice(0, -1) + sec;
   }
+  if (/^[a-z]\d?$/.test(sec) && /^[A-Z][a-z]/.test(pri)) return pri.charAt(0) + sec;
   return sec;
 }
 

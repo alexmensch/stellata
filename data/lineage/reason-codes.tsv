@@ -648,6 +648,7 @@ pairs.disagree.wide-binary-over-separation	pairs	none	outcome	live	2026-12-28		S
 pairs.disagree.wide-binary-over-wds-flag	pairs	none	outcome	live	2026-12-28		Stage 5's wide binary witness decided the pair against its wds flag witness, written beside the pair's verdict.
 pairs.duplicate-row	pairs	none	outcome	live	2026-11-15		A WDS summary row repeating another's wds_id, discoverer and components; the more-observed row is kept.
 pairs.no-position	pairs	none	outcome	retired	2026-11-15	2026-12-28	A pair Stage 5 kept with no position on either side and no system anchor, so it never reaches multiples.tsv.
+pairs.one-star	pairs	merge	outcome	live	2027-01-01		A WDS entry naming the star another entry of its primary names; the star ships under the earlier letter, and a SID keyed on this entry's letter merges into it.
 pairs.optical.asymm-kept	pairs	none	outcome	retired	2026-11-15	2026-12-28	Stage 5 kept the pair: one side's Gaia parallax agrees with the other's HIP2 anchor.
 pairs.optical.asymm-rejected	pairs	none	outcome	retired	2026-11-15	2026-11-17	Stage 5 rejected the pair: one side's Gaia parallax disagrees with the other's HIP2 anchor.
 pairs.optical.cpm-baseline-kept	pairs	none	outcome	retired	2026-11-15	2026-12-28	Stage 5 kept the pair: its WDS separation held still while the primary moved.

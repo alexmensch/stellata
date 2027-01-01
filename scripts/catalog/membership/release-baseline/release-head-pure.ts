@@ -17,6 +17,8 @@ export function parseHead(text: string): ReleaseHead {
   return { release, sha256 };
 }
 
+export const RELIST_COMMAND = 'pnpm run build:membership --update-snapshots';
+
 export interface BaselineFacts {
   readonly head: ReleaseHead;
   /** The manifest git holds at the head's release tag; null where the tag is gone. */
@@ -36,7 +38,7 @@ export function baselineProblems({ head, tagged, copy, manifest, manifestAtBase,
   else if (tagged !== head.sha256) problems.push(`release ${head.release}'s manifest is ${tagged}, not the head's ${head.sha256}`);
   if (copy !== head.sha256) problems.push(`the baseline copy is ${copy}, not the head's ${head.sha256}`);
   if (manifest !== manifestAtBase && head.release !== newest.release && head.sha256 !== newest.sha256) {
-    problems.push(`this branch changes the manifest and the baseline is release ${head.release}'s, not ${newest.release}'s: run \`pnpm run advance:release-baseline\`, then \`pnpm run build:membership\``);
+    problems.push(`this branch changes the manifest and the baseline is release ${head.release}'s, not ${newest.release}'s: run \`pnpm run advance:release-baseline\`, then \`${RELIST_COMMAND}\``);
   }
   return problems;
 }
