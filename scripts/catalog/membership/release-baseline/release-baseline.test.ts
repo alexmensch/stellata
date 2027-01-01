@@ -84,7 +84,7 @@ describe.skipIf(!readable)('the designations and records that left since the las
     for (const record of artifactRows(MEMBERSHIP_MANIFEST)) {
       for (const d of manifestDesignations(record)) if (asked.has(d)) shipped.add(d);
     }
-  }, 180_000);
+  });
 
   const named = (kind: ReleaseChangeKind) => changes.filter((c) => c.change === kind);
 
