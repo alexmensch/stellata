@@ -237,9 +237,10 @@ table, or qualifying a column (`mirrorAdql`). ARI hosts ESA's
 `external.gaiaedr3_distance` as `gaiaedr3_complements.distances`; every other
 table a Gaia pull reads is `gaiadr3.*` on both. **ARI serves each release
 set at its own address**: DR3 and earlier at `/dr3_tap`, which `GAIA` asks, and
-only DR4 at `/tap`, which refuses every table the pulls read as unknown. On
-2027-01-01 rows of every Gaia pull's table, 1,000 to 2,000 ids each, answered
-from `/dr3_tap` as the committed lines byte for byte. A pull's describe
+DR4 at `/tap`, whose table list holds none the pulls read (2027-01-01) and
+which refuses `gaiadr3.gaia_source` as unknown (2026-12-09). On 2027-01-01 rows
+of every Gaia pull's table, 1,000 to 2,000 ids each, answered from `/dr3_tap`
+as the committed lines byte for byte. A pull's describe
 states each mirror's differing query beside its template (`mirrors`), so a
 changed name on either stales the record; the checkpoint keys a reply on the
 text its mirror was sent and replays it whichever mirror is up. A renamed copy
