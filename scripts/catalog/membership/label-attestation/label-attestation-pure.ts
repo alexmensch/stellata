@@ -14,17 +14,17 @@ export function labelledRow(merged: ManifestRecord, tables: PrimaryTables, idx: 
   const row: ManifestRecord = { ...merged, flam: sourced?.flamsteed ?? null };
   const key = row.originKey;
   const outcomes: KeyedOutcome[] = sourced === null ? [] : [{ key, outcome: { kind: 'flamsteed', ...sourced } }];
-  const { attestation, unattested } = attestIdentifiers({ ...row, flam: row.flam?.number ?? null }, tables, idx);
+  const { attestation, unattested } = attestIdentifiers({ ...row, flam: null }, tables, idx);
   const routes: string[] = [];
   for (const cell of IDENTIFIER_CELLS) {
-    const by = attestation[cell];
+    const by = cell === 'flam' ? sourced?.by ?? null : attestation[cell];
     if (by !== null) routes.push(`${cell}:${by}`);
   }
   if (attestation.tyc !== null) routes.push('tyc:tycho2');
   const routed = { ...row, routes: joinManifestValues(routes) };
   const cells = MEMBERSHIP_MANIFEST.encode(routed);
   for (const cell of unattested) {
-    if (cell === 'hd' || cell === 'flam') throw new Error(`manifest row ${key} ships an unattested ${cell} cell (${cells[cell]}); both come off a primary`);
+    if (cell === 'hd' || cell === 'flam') throw new Error(`manifest row ${key} ships an unattested ${cell} cell (${cells[cell]}), which only a primary supplies`);
     outcomes.push({ key, outcome: { kind: 'unattested', cell, value: cells[cell] } });
   }
   return { row: routed, outcomes };
