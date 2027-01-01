@@ -91,15 +91,15 @@ population, and `G` cancels out of the difference entirely.
 
 Both cascades read G and `BP − RP` through `starColour`
 ([Whose colour it is](gaia-photometry/README.md#whose-colour-it-is)), which
-applies the gate the relations share and takes the colour with the smaller
-error, Gaia's or the star's own Tycho-2 entry's. Each
+applies the gate the relations share and combines Gaia's colour with the
+star's own Tycho-2 entry's, each weighted by its error. Each
 relation then applies its own colour range on top.
 
 ## The V cascade
 
 ```
 V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside the relation's validity,
-                       BP−RP being Gaia's or, where that is mixed, Tycho-2's
+                       BP−RP being Gaia's, or combined with Tycho-2's
   → printed HIP V      data/hipparcos/hip_main_vmag.tsv (I/239 Vmag)
   → Tycho-2 V          VT − 0.090(BT−VT), SP-1200 Sect. 1.3, on the record's TYC
   → Gliese Vmag        data/gliese/gliese_v70a.tsv, on the record's GJ
@@ -108,7 +108,7 @@ V = G − f(BP−RP)      Riello 2021 (/data/papers/index.md#riello2021), inside
 
 Per-tier routing, the stage's count block over every row that reached the V step
 ([Brightness-colour lineage](#brightness-colour-lineage)): `gaia_riello` **<!-- count:build-catalog/brightness-colour.v.gaia-riello.gaia-colour -->960,432<!-- /count -->** at Gaia's own colour and
-**<!-- count:build-catalog/brightness-colour.v.gaia-riello.tycho2-colour -->3,378<!-- /count -->** at Tycho-2's ·
+**<!-- count:build-catalog/brightness-colour.v.gaia-riello.combined-colour -->3,378<!-- /count -->** combined with Tycho-2's ·
 `printed_hip` **<!-- count:build-catalog/brightness-colour.v.printed-hip -->966<!-- /count -->** · `tycho2` **<!-- count:build-catalog/brightness-colour.v.tycho2.inside-bt-vt-range -->186<!-- /count -->** inside its counted
 colour range and **<!-- count:build-catalog/brightness-colour.v.tycho2.outside-bt-vt-range -->6<!-- /count -->** outside · `gliese` **<!-- count:build-catalog/brightness-colour.v.gliese -->20<!-- /count -->** · `curated`
 **<!-- count:build-catalog/brightness-colour.v.curated -->1<!-- /count -->**, residual `none` **<!-- count:build-catalog/brightness-colour.v.none -->637<!-- /count -->** — rows no tier lights, which park
@@ -161,7 +161,7 @@ B−V = (G−V)(BP−RP) − (G−B)(BP−RP)    inside both relations' validity
 ```
 
 Per-tier routing over the shipped records: `gaia_relation` **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.gaia-colour -->878,811<!-- /count -->** at Gaia's
-own colour and **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.tycho2-colour -->3,378<!-- /count -->** at Tycho-2's ·
+own colour and **<!-- count:build-catalog/brightness-colour.ci.gaia-relation.combined-colour -->3,378<!-- /count -->** combined with Tycho-2's ·
 `printed_hip_bv` **<!-- count:build-catalog/brightness-colour.ci.printed-hip-bv -->9,333<!-- /count -->** · `gspc` **<!-- count:build-catalog/brightness-colour.ci.gspc -->12,099<!-- /count -->** ·
 `spectral_derived` **<!-- count:build-catalog/brightness-colour.ci.spectral-derived -->3,766<!-- /count -->** · `none` **<!-- count:build-catalog/brightness-colour.ci.none -->57,602<!-- /count -->**, which
 bakes the solar colour. The relation carries the bulk; the two measured tiers under

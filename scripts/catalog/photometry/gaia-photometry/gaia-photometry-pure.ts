@@ -9,10 +9,7 @@ export interface GaiaPhotometry {
   rpMag: number | null;
 }
 
-/** Gaia's CCD response saturates on the brightest sources, so `phot_g_mean_mag`
- *  below this bound is systematically unreliable and the printed tier takes
- *  over regardless of colour. Calibrated against the printed-vs-transformed
- *  |ΔV| distribution — see README.md#where-the-validity-bound-comes-from. */
+/** README.md#where-the-validity-bound-comes-from */
 export const GAIA_PHOTOMETRY_SATURATION_G = 4.0;
 
 /** Riello 2021 (/data/papers/index.md#riello2021) Table C.1: the `G − V` cubic's range, past which it diverges. */

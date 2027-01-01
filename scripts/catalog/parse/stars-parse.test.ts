@@ -762,12 +762,12 @@ describe('the walk\'s colour for a star whose Gaia colour mixes in its neighbour
     })(record);
     const { brightness } = outcome;
     if (brightness?.kind !== 'shipped' || brightness.v.via !== 'gaia_riello' || brightness.ci.via !== 'gaia_relation') throw new Error(outcome.kind);
-    return [brightness.v.value.colourFrom, brightness.ci.value.colourFrom];
+    return [brightness.v.value.tycho2Weight !== null, brightness.ci.value.tycho2Weight !== null];
   };
 
-  it('is Tycho-2\'s, by the record\'s own TYC or by its source\'s match', () => {
-    expect(shipped({ tyc: TYC }, false)).toEqual(['tycho2', 'tycho2']);
-    expect(shipped({}, true)).toEqual(['tycho2', 'tycho2']);
-    expect(shipped({}, false)).toEqual(['gaia', 'gaia']);
+  it('takes in Tycho-2\'s, by the record\'s own TYC or by its source\'s match', () => {
+    expect(shipped({ tyc: TYC }, false)).toEqual([true, true]);
+    expect(shipped({}, true)).toEqual([true, true]);
+    expect(shipped({}, false)).toEqual([false, false]);
   });
 });

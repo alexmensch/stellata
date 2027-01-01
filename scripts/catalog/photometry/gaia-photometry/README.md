@@ -11,15 +11,16 @@ scripts/catalog/photometry/gaia-photometry/
                             both relations share), `GatedValue` — a
                             relation's value or the gate that refused it —
                             and the ascending-powers polynomial evaluator.
-  star-colour-pure.ts       possibleColours and gaiaColourError (how far
-    (+ test)                Gaia's colour may be from the star's own),
+  star-colour-pure.ts       possibleColours and colourRange (how far Gaia's
+    (+ test)                colour may be from the star's own),
                             separatedColour (BP−RP off a Tycho-2 entry, with
                             its error), tycho2ColourOf (which entry is the
-                            star's), starColour, the choice between the two,
-                            and throughRelation, a relation at that choice.
-  star-colour-calibration.test.ts
-                            Tycho-2's stated error against what it misses by
-                            on the stars Gaia measured alone.
+                            star's), COLOUR_ERRORS, starColour, the two
+                            colours combined, and throughRelation, a relation
+                            at that colour.
+  colour-errors.test.ts     COLOUR_ERRORS estimated again from the committed
+                            tables, and how often those errors cover the
+                            differences seen.
 ```
 
 `calibratedPhotometry` asks for every band present and finite, and `G` above
@@ -32,15 +33,19 @@ Gaia measures `G` by fitting each star's image, and BP and RP by summing the
 light in a 3.5″ × 2.1″ window ([Riello 2021](/data/papers/index.md#riello2021)
 Sect. 9.3). In a close pair `G` is one star's and `BP − RP` is both stars'.
 
-**The colour with the smaller error wins** (`starColour`), between Gaia's own
-and the one the star's Tycho-2 entry gives ([Riello 2021](/data/papers/index.md#riello2021),
-Table C.2, from `BT − VT`). No limit decides it: how mixed Gaia's colour is, how
-well Tycho-2 measured its own, and whether the entry is the star's at all each
-enter as error ([Each colour's error](#each-colours-error)).
+**The colour is Gaia's and Tycho-2's combined, each weighted by its error**
+(`starColour`), where the star's own Tycho-2 entry gives one ([Riello 2021](/data/papers/index.md#riello2021),
+Table C.2, from `BT − VT`) and Gaia's has excess light. No limit decides
+anything: how mixed Gaia's colour is, how well Tycho-2 measured its own, and
+whether the entry is the star's at all each enter as error
+([Each colour's error](#each-colours-error)). With no excess light, or no entry,
+Gaia's colour stands alone.
 
 `separatedColour` offers an entry only where Tycho-2 split the star from a
-neighbour inside that window (`MIXING_NEIGHBOUR_ARCSEC`), since any other entry
-mixes the same light, and where `BT − VT` is in the relations' published range,
+neighbour within 3.5″ (`MIXING_NEIGHBOUR_ARCSEC`), since any other entry mixes
+the same light: past that, two windows each centred on its own star never
+overlap at any scan angle. The paper expects blending always inside 1.05″ and
+at some scan angles to 1.75″, each star's light against the other's window, and where `BT − VT` is in the relations' published range,
 cut at 1.7 because past it they hold for M giants only. An unsplit entry's V is
 the pair's: a median 0.28 mag brighter than the transform's (5,281 rows,
 2027-01-01).
@@ -56,32 +61,44 @@ Membership's magnitude term selects on Gaia's row alone
 
 ### Each colour's error
 
-**Gaia's** (`gaiaColourError`) comes from one physical fact: a neighbour only
-adds light. [Riello 2021](/data/papers/index.md#riello2021) (Table 2) gives the BP plus RP light
-an isolated star has for its G and colour, so the star's own colour is one at
-which an isolated star of its `G` gives no more BP, and no more RP, than was
-measured (`possibleColours`). With no excess light that is Gaia's colour alone
-and the error is 0. With excess it is a range, and the error is the
-root-mean-square distance from Gaia's colour across it, the neighbour's colour
-being unknown. A red star's range stays narrow on the blue side, so a red giant
-keeps its colour.
+**Gaia's** starts from a physical fact: a neighbour only adds light. [Riello 2021](/data/papers/index.md#riello2021)
+(Table 2) gives the BP plus RP light an isolated star has for its G and colour,
+so the star's own colour is one at which an isolated star of its `G` gives no
+more BP, and no more RP, than was measured (`possibleColours`). With no excess
+light that is Gaia's colour alone. With excess it is a range, and `colourRange`
+is the root-mean-square distance from Gaia's colour across it. Most neighbours
+are near the star in colour and shift it by a small part of that range (`near`);
+a share of them (`farShare`) shifts it by much more (`far`).
 
-**Tycho-2's** adds three terms in quadrature: the relation's published scatter,
-0.068; the errors on BT and VT, through its slope; and how far the `G` the
-entry's bands predict ([Riello 2021](/data/papers/index.md#riello2021), `G − VT`) misses the
-star's own. An entry holding a neighbour's light misses by magnitudes, so it
-loses: 22 PsA's companion matches 22 PsA's own entry, three magnitudes brighter.
-On the 1,709 separated stars whose excess is within 0.02 of none, the miss in colour grows one
-for one with that miss in `G`:
+**Tycho-2's** adds three terms in quadrature: its own scatter about the star's
+colour (`entryScatter`); the errors on BT and VT, through the relation's slope;
+and `perGMiss` times how far the `G` the entry's bands predict ([Riello 2021](/data/papers/index.md#riello2021),
+`G − VT`) misses the star's own, beyond what that prediction's error explains.
+An entry holding a neighbour's light misses by magnitudes and gets almost no
+weight: 22 PsA's companion matches 22 PsA's own entry, three magnitudes
+brighter.
 
-| miss in G | n | miss in colour, rms | stated error, rms |
+The five scales in `COLOUR_ERRORS` are not chosen. They are the values under
+which the differences between the two colours are likeliest, over every star
+whose one separated entry Gaia's cross-match names (7,113, 2027-01-01); either
+half of the stars gives them within 10%. Hipparcos has no part in the estimate.
+`colour-errors.test.ts` estimates them again and pins how often the errors
+cover what is seen, so one too large fails like one too small. A right error
+covers 0.68 and 0.95:
+
+| range of Gaia's colour | n | within the 0.68 bound | within the 0.95 bound |
 |---|---|---|---|
-| under 0.1 | 1,501 | 0.058 | 0.088 |
-| 0.1 – 0.2 | 147 | 0.124 | 0.172 |
-| 0.2 – 0.4 | 48 | 0.240 | 0.321 |
-| above 0.4 | 13 | 0.435 | 0.654 |
+| 0 | 161 | 0.68 | 0.95 |
+| under 0.05 | 2,314 | 0.72 | 0.96 |
+| 0.05 – 0.1 | 845 | 0.66 | 0.94 |
+| 0.1 – 0.2 | 887 | 0.62 | 0.91 |
+| 0.2 – 0.4 | 1,064 | 0.68 | 0.93 |
+| 0.4 – 0.8 | 1,185 | 0.71 | 0.97 |
+| above 0.8 | 657 | 0.70 | 0.98 |
+| all | 7,113 | 0.69 | 0.95 |
 
-`star-colour-calibration.test.ts` recomputes the check on the committed tables.
+A star with less BP and RP light than an isolated one has no range and keeps
+Gaia's colour; the first row, all such stars, shows that colour holds.
 
 ### Against Hipparcos
 
@@ -92,21 +109,30 @@ up to 0.03 is joined to the Gaia source within 0.5″ of its J1991.25 place, the
 source carried back on its own motion, where no other is within twice that
 distance and `G` is within 1.5 mag of `Hp`. Residual of `G − Hp` against
 [Riello 2021](/data/papers/index.md#riello2021)'s `G − Hp` relation at each colour, median /
-90th percentile (2027-01-01):
+90th percentile, by the range of Gaia's colour (2027-01-01):
 
-| | n | Gaia's colour | Tycho-2's | the rule's |
+| range | n | Gaia's colour | Tycho-2's | combined |
 |---|---|---|---|---|
-| every separated star | 4,646 | 0.015 / 0.057 | 0.016 / 0.054 | 0.014 / 0.044 |
-| where the rule takes Tycho-2's | 2,312 | 0.021 / 0.079 | 0.016 / 0.054 | |
-| where it keeps Gaia's | 2,334 | 0.013 / 0.034 | 0.016 / 0.053 | |
+| 0 | 95 | 0.012 / 0.030 | 0.016 / 0.052 | 0.012 / 0.030 |
+| under 0.05 | 1,707 | 0.013 / 0.030 | 0.015 / 0.047 | 0.013 / 0.030 |
+| 0.05 – 0.1 | 621 | 0.012 / 0.041 | 0.016 / 0.050 | 0.012 / 0.040 |
+| 0.1 – 0.2 | 596 | 0.015 / 0.057 | 0.015 / 0.055 | 0.014 / 0.047 |
+| 0.2 – 0.4 | 596 | 0.017 / 0.066 | 0.015 / 0.051 | 0.015 / 0.044 |
+| 0.4 – 0.8 | 601 | 0.025 / 0.085 | 0.017 / 0.058 | 0.018 / 0.053 |
+| above 0.8 | 430 | 0.043 / 0.140 | 0.025 / 0.068 | 0.027 / 0.066 |
+| all | 4,646 | 0.015 / 0.057 | 0.016 / 0.054 | 0.014 / 0.044 |
 
-Tycho-2's own V is no better than today's transform: against the `Hp`-derived V
-of the 410 most mixed stars its 90th percentile is 0.152, where the transform
-gives 0.115 at Gaia's colour and 0.067 at Tycho-2's.
+Tycho-2's own V is no substitute. Over the 412 of these stars whose BP and RP
+light exceeds an isolated star's by more than their `G` light, the 90th
+percentile of V against the `Hp`-derived one is 0.154 for Tycho-2's, 0.116 for
+the transform at Gaia's colour and 0.066 at the combined one.
 
 ## Where the validity bound comes from
 
-`GAIA_PHOTOMETRY_SATURATION_G = 4.0` is calibrated, not assumed. Joining
+`GAIA_PHOTOMETRY_SATURATION_G = 4.0` is where the paper stops trusting its own
+BP/RP check, "as for brighter magnitudes the effects of saturation are still too
+large" ([Riello 2021](/data/papers/index.md#riello2021) Sect. 9.4). The catalogue's own
+stars agree. Joining
 HIP → source_id → (G, BP, RP) over the 98,920 rows carrying both a printed
 `I/239` V and in-range Gaia photometry gives the median |V_printed −
 V_transformed| per G bin:

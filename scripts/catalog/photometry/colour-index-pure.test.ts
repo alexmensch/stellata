@@ -155,7 +155,7 @@ describe('resolveColourIndex cascade', () => {
 
   it('takes the Gaia relation when it applies, marked observed', () => {
     const r = resolveColourIndex(sources({ photometry: atColour(0.8) }));
-    expect(r).toEqual({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(valueOf(gaiaBMinusV({ bpMinusRp: 0.8 })), 12), colourFrom: 'gaia' }, evidence: [PHOTOMETRY_REF], refusals: [] });
+    expect(r).toEqual({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(valueOf(gaiaBMinusV({ bpMinusRp: 0.8 })), 12), tycho2Weight: null }, evidence: [PHOTOMETRY_REF], refusals: [] });
     expect(ciIsObserved(r.via)).toBe(true);
   });
 

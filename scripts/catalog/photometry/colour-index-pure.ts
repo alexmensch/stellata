@@ -130,7 +130,7 @@ export type ColourIndexRefusal = CascadeRefusal<
 interface ColourIndex { readonly bMinusV: number }
 
 type ColourIndexValues = UniformValues<Exclude<CiVia, 'gaia_relation'>, ColourIndex> & {
-  readonly gaia_relation: ColourIndex & Pick<StarColour, 'colourFrom'>;
+  readonly gaia_relation: ColourIndex & Pick<StarColour, 'tycho2Weight'>;
 };
 
 /** B−V. `none` is a row no tier colours; the record takes `SOLAR_BV_FALLBACK`. */
@@ -180,8 +180,8 @@ export function resolveColourIndex(
   if (photometry !== null) {
     const transformed = throughRelation(photometry, tycho2Colour, gaiaBMinusV);
     if (transformed.kind === 'value') {
-      const { value: bMinusV, colourFrom, evidence } = transformed;
-      return { via: 'gaia_relation', value: { bMinusV, colourFrom }, evidence, refusals };
+      const { value: bMinusV, tycho2Weight, evidence } = transformed;
+      return { via: 'gaia_relation', value: { bMinusV, tycho2Weight }, evidence, refusals };
     }
     refusals.push({ tier: 'gaia_relation', reason: transformed.reason, ref: photometry.ref });
   }

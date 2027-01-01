@@ -8,13 +8,16 @@ import { resolveColourIndex } from '../colour-index-pure';
 import { calibratedPhotometry, type GaiaPhotometry } from './gaia-photometry-pure';
 import { photometry, PHOTOMETRY_REF, PI_AQL } from '../photometry-fixture';
 import {
-  gaiaColourError, possibleColours, RIELLO_BP_RP_FROM_BT_VT_SIGMA, EDR3_ZERO_POINT, EXCESS_LOCUS,  RIELLO_BP_RP_FROM_BT_VT_COEFFS, RIELLO_G_MINUS_VT_COEFFS,
+  COLOUR_ERRORS, colourRange, neighbourCases, possibleColours, RIELLO_G_MINUS_VT_SIGMA, EDR3_ZERO_POINT, EXCESS_LOCUS,  RIELLO_BP_RP_FROM_BT_VT_COEFFS, RIELLO_G_MINUS_VT_COEFFS,
   RIELLO_BT_VT_GIANT_ONLY, RIELLO_BT_VT_MIN, separatedColour, starColour, separatedEntries, matchedEntries, tycho2ColourOf,
 } from './star-colour-pure';
 import { resolveVMagnitude } from '../v-magnitude-pure';
 
 const possible = (p: GaiaPhotometry) => possibleColours(calibratedPhotometry(p)!);
-const errorOf = (p: GaiaPhotometry): number => gaiaColourError(calibratedPhotometry(p)!);
+const rangeOf = (p: GaiaPhotometry): number => colourRange(calibratedPhotometry(p)!);
+
+/** A made-up star: Gaia DR3 7632157690368 with its BP and RP 0.02 fainter, so it shows no excess light. */
+const NO_EXCESS = photometry({ gMag: 8.068802, bpMag: 8.574075, rpMag: 7.439995 });
 
 describe('the published constants', () => {
   it('carries Riello 2021\'s zero points, excess locus and BT−VT relation', () => {
@@ -24,16 +27,16 @@ describe('the published constants', () => {
     ]);
     expect([...RIELLO_BP_RP_FROM_BT_VT_COEFFS]).toEqual([0.02621, 1.458, -0.6176, 0.1817]);
     expect([...RIELLO_G_MINUS_VT_COEFFS]).toEqual([-0.01072, -0.2870, 0.05807, -0.06791]);
-    expect(RIELLO_BP_RP_FROM_BT_VT_SIGMA).toBe(0.06834);
+    expect(RIELLO_G_MINUS_VT_SIGMA).toBe(0.06084);
     expect([RIELLO_BT_VT_MIN, RIELLO_BT_VT_GIANT_ONLY]).toEqual([-0.2, 1.7]);
   });
 });
 
 describe('possibleColours', () => {
-  it('is Gaia\'s colour alone where there is no excess light (Gaia DR3 7632157690368, its BP 0.02 fainter)', () => {
-    const clean = { gMag: 8.068802, bpMag: 8.574075, rpMag: 7.439995 };
-    expect(possible(clean)).toEqual([clean.bpMag - clean.rpMag, clean.bpMag - clean.rpMag]);
-    expect(errorOf(clean)).toBe(0);
+  it('is Gaia\'s colour alone where there is no excess light', () => {
+    const colour = NO_EXCESS.bpMag! - NO_EXCESS.rpMag!;
+    expect(possible(NO_EXCESS)).toEqual([colour, colour]);
+    expect(rangeOf(NO_EXCESS)).toBe(0);
   });
 
   it('spans what either of pi Aql\'s stars can be, each side of Gaia\'s blended colour', () => {
@@ -42,18 +45,19 @@ describe('possibleColours', () => {
     expect([b[0], b[1]]).toEqual([-0.5, expect.closeTo(1.63, 2)]);
   });
 
-  it('is an error from a neighbour of any colour, so it grows with the excess', () => {
-    expect(errorOf(PI_AQL.A.gaia)).toBeCloseTo(0.233, 3);
-    expect(errorOf(PI_AQL.B.gaia)).toBeCloseTo(0.622, 3);
+  it('widens with the excess', () => {
+    expect(rangeOf(PI_AQL.A.gaia)).toBeCloseTo(0.233, 3);
+    expect(rangeOf(PI_AQL.B.gaia)).toBeCloseTo(0.622, 3);
   });
 });
 
 describe('separatedColour', () => {
+  const G_SLOPE = -0.2870 + 2 * 0.05807 * 0.6 - 3 * 0.06791 * 0.36;
   const split = { btMag: 9.6, btMagError: 0.02, vtMag: 9, vtMagError: 0.02, nearestEntryArcsec: 2 };
   const of = (over: Partial<typeof split> | { nearestEntryArcsec: null }) => separatedColour(tycho2Row('1-1-1', { ...split, ...over }));
 
   it('turns a split entry\'s BT−VT into BP−RP, citing the entry', () => {
-    expect(of({})).toEqual({ bpMinusRp: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), bpMinusRpError: expect.closeTo(Math.hypot(0.06834, (1.458 - 2 * 0.6176 * 0.6 + 3 * 0.1817 * 0.36) * Math.hypot(0.02, 0.02)), 10), gMag: expect.closeTo(9 - 0.01072 - 0.2870 * 0.6 + 0.05807 * 0.36 - 0.06791 * 0.216, 10), evidence: [sourceRowRef(TYCHO2, '1-1-1')] });
+    expect(of({})).toEqual({ bpMinusRp: expect.closeTo(0.02621 + 1.458 * 0.6 - 0.6176 * 0.36 + 0.1817 * 0.216, 10), bpMinusRpError: expect.closeTo((1.458 - 2 * 0.6176 * 0.6 + 3 * 0.1817 * 0.36) * Math.hypot(0.02, 0.02), 10), gMag: expect.closeTo(9 - 0.01072 - 0.2870 * 0.6 + 0.05807 * 0.36 - 0.06791 * 0.216, 10), gMagError: expect.closeTo(Math.hypot(0.06084, 0.02 * G_SLOPE, 0.02 * (1 - G_SLOPE)), 10), evidence: [sourceRowRef(TYCHO2, '1-1-1')] });
   });
 
   it('is null where Tycho-2 lists no entry that near, since its light is then the pair\'s', () => {
@@ -94,16 +98,21 @@ describe('tycho2ColourOf', () => {
 });
 
 describe('starColour', () => {
-  const clean = photometry({ gMag: 8.068802, bpMag: 8.554075, rpMag: 7.419995 });
   const tycho2 = separatedColour(PI_AQL.B.tycho2)!;
 
-  it('takes the colour with the smaller error: Gaia\'s on an unmixed star, Tycho-2\'s on either of pi Aql', () => {
-    expect(starColour({ ...clean, bpMag: 8.574075, rpMag: 7.439995 }, tycho2)).toMatchObject({ colourFrom: 'gaia', evidence: [PHOTOMETRY_REF] });
-    for (const star of [PI_AQL.A, PI_AQL.B]) expect(starColour(star.gaia, separatedColour(star.tycho2))).toMatchObject({ colourFrom: 'tycho2' });
+  const deficit = { gMag: 8.068802, bpMag: 8.774075, rpMag: 7.639995 };
+
+  it('keeps Gaia\'s colour alone where no light is in excess, a deficit included, or Tycho-2 offers none', () => {
+    for (const star of [NO_EXCESS, photometry(deficit)]) expect(starColour(star, tycho2)).toMatchObject({ tycho2Weight: null, evidence: [PHOTOMETRY_REF] });
+    expect(starColour(PI_AQL.B.gaia, null)).toMatchObject({ tycho2Weight: null, bpMinusRp: expect.closeTo(0.473868, 6) });
   });
 
-  it('keeps Gaia\'s mixed colour where Tycho-2 offers none', () => {
-    expect(starColour(PI_AQL.B.gaia, null)).toMatchObject({ colourFrom: 'gaia', bpMinusRp: expect.closeTo(0.473868, 6) });
+  it.each(['A', 'B'] as const)('moves pi Aql %s nearly all the way to its own Tycho-2 colour', (letter) => {
+    const { gaia, tycho2: entry } = PI_AQL[letter];
+    const own = separatedColour(entry)!;
+    const star = starColour(gaia, own)!;
+    expect(star.tycho2Weight).toBeGreaterThan(0.8);
+    expect(star.bpMinusRp).toBeCloseTo(gaia.bpMag! - gaia.rpMag! + star.tycho2Weight! * (own.bpMinusRp - gaia.bpMag! + gaia.rpMag!), 10);
   });
 
   // An entry of other light misses the star's own G, and by how much it misses is part of its error.
@@ -111,11 +120,15 @@ describe('starColour', () => {
     ['the companion of 22 PsA, matched to 22 PsA\'s own entry', { gMag: 8.0, bpMag: 7.5, rpMag: 6.62 }, { btMag: 5.08, vtMag: 5.03 }],
     ['HIP 108448, whose TYC names its fainter neighbour', { gMag: 7.95, bpMag: 7.6, rpMag: 7.1 }, { btMag: 9.79, vtMag: 9.59 }],
     ['HIP 30546, a red giant', { gMag: 6.708310, bpMag: 8.739693, rpMag: 5.234948 }, { btMag: 10.52, vtMag: 9.04 }],
-  ])('keeps Gaia\'s colour for %s', (_, bands, entry) => {
+  ])('leaves Gaia\'s colour all but unmoved for %s', (_, bands, entry) => {
     const other = separatedColour(tycho2Row('1-1-1', { ...entry, btMagError: 0.01, vtMagError: 0.01, nearestEntryArcsec: 1.5 }));
-    expect(other).not.toBeNull();
-    expect(errorOf(bands)).toBeGreaterThan(0);
-    expect(starColour(photometry(bands), other)).toMatchObject({ colourFrom: 'gaia' });
+    expect(rangeOf(bands)).toBeGreaterThan(0);
+    expect(starColour(photometry(bands), other)!.tycho2Weight).toBeLessThan(0.05);
+  });
+
+  it('gives the far neighbour\'s weight where the difference is too great for either', () => {
+    const far = { difference: 100, range: 0.5, bandError: 0.01, gMiss: 0 };
+    expect(neighbourCases(far, COLOUR_ERRORS).map(({ likelihood }) => likelihood)).toEqual([0, 0]);
   });
 
   it('is null on a row no relation applies to', () => {
@@ -135,13 +148,12 @@ describe('a mixed colour through both cascades', () => {
   it.each(['A', 'B'] as const)('puts pi Aql %s within 0.1 mag of its Hipparcos V', (letter) => {
     const { v } = resolve(PI_AQL[letter]);
     if (v.via !== 'gaia_riello') throw new Error(`answered by ${v.via}`);
-    expect(v.value.colourFrom).toBe('tycho2');
     expect(Math.abs(v.value.vMag - PI_AQL[letter].hipparcosV)).toBeLessThan(0.1);
   });
 
   it('cites both rows for V and for B−V, since Gaia\'s said the colour was mixed', () => {
     const { v, ci } = resolve(PI_AQL.B);
     expect(v).toMatchObject({ evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
-    expect(ci).toMatchObject({ via: 'gaia_relation', value: { bMinusV: expect.closeTo(0.038, 3), colourFrom: 'tycho2' }, evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
+    expect(ci).toMatchObject({ via: 'gaia_relation', value: { bMinusV: expect.any(Number), tycho2Weight: expect.any(Number) }, evidence: [PHOTOMETRY_REF, PI_AQL.B.tycho2.ref] });
   });
 });

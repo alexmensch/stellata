@@ -130,16 +130,16 @@ describe('brightnessColourLineageRows', () => {
     expect(tycho2(true)).toEqual(['v.tycho2.outside-bt-vt-range']);
   });
 
-  it('codes the Gaia relations by whose colour they read', () => {
-    const codes = (colourFrom: 'gaia' | 'tycho2') => summary({
+  it('codes the Gaia relations by whether Tycho-2\'s colour was weighed in, with its share', () => {
+    const codes = (tycho2Weight: number | null) => summary({
       kind: 'shipped', key: KEY,
-      v: { via: 'gaia_riello', value: { vMag: 9, colourFrom }, evidence: [PHOTOMETRY_REF, TYCHO2_REF], refusals: [] },
+      v: { via: 'gaia_riello', value: { vMag: 9, tycho2Weight }, evidence: [PHOTOMETRY_REF, TYCHO2_REF], refusals: [] },
       spectral: { via: 'gspspec', value: G2V, evidence: [APSIS_REF], refusals: [] },
-      ci: { via: 'gaia_relation', value: { bMinusV: 0.5, colourFrom }, evidence: [TYCHO2_REF], refusals: [] },
+      ci: { via: 'gaia_relation', value: { bMinusV: 0.5, tycho2Weight }, evidence: [TYCHO2_REF], refusals: [] },
       dust: null,
-    }).map((r) => r.code);
-    expect(codes('gaia')).toEqual(['v.gaia-riello.gaia-colour', 'spectral.gspspec', 'ci.gaia-relation.gaia-colour']);
-    expect(codes('tycho2')).toEqual(['v.gaia-riello.tycho2-colour', 'spectral.gspspec', 'ci.gaia-relation.tycho2-colour']);
+    }).map((r) => (r.params.tycho2_weight === undefined ? r.code : `${r.code} ${r.params.tycho2_weight}`));
+    expect(codes(null)).toEqual(['v.gaia-riello.gaia-colour', 'spectral.gspspec', 'ci.gaia-relation.gaia-colour']);
+    expect(codes(0.87654)).toEqual(['v.gaia-riello.combined-colour 0.877', 'spectral.gspspec', 'ci.gaia-relation.combined-colour 0.877']);
   });
 
   it('encodes its rows as stage lines that decode back', () => {

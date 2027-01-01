@@ -57,7 +57,7 @@ export type VMagnitudeRefusal = CascadeRefusal<'gaia_riello', PhotometryRefusal>
 interface VMagnitude { readonly vMag: number }
 
 type VMagnitudeValues = UniformValues<Exclude<VVia, 'tycho2' | 'gaia_riello'>, VMagnitude> & {
-  readonly gaia_riello: VMagnitude & Pick<StarColour, 'colourFrom'>;
+  readonly gaia_riello: VMagnitude & Pick<StarColour, 'tycho2Weight'>;
   readonly tycho2: VMagnitude & Pick<Tycho2VResolution, 'outsideRange'>;
 };
 
@@ -223,8 +223,8 @@ export function resolveVMagnitude(
   if (photometry !== null) {
     const transformed = throughRelation(photometry, tycho2Colour, rielloVAtColour);
     if (transformed.kind === 'value') {
-      const { value: vMag, colourFrom, evidence } = transformed;
-      return { via: 'gaia_riello', value: { vMag, colourFrom }, evidence, refusals };
+      const { value: vMag, tycho2Weight, evidence } = transformed;
+      return { via: 'gaia_riello', value: { vMag, tycho2Weight }, evidence, refusals };
     }
     refusals.push({ tier: 'gaia_riello', reason: transformed.reason, ref: photometry.ref });
   }
